@@ -174,6 +174,7 @@
     "title": "Kort og sikker indtastning",
     "items": [
       "Agenter bruger kort til alt, du bør beslutte eller udfylde: et mailudkast, der skal sendes, et valg mellem muligheder, en plan der skal godkendes.",
+      "Hvis Nessie ikke kan vise et kort, vises der et resumé i tekstform i samtalen, hvis det er tilgængeligt.",
       "Vælg en mulighed på det hvide kort i samtalen. Nogle kort lader dig vælge flere. Når du sender dit svar, viser samtalen, hvem der svarede.",
       "Dit valg kan få et nyt felt til at dukke op, f.eks. et lokale til et fysisk møde. Hvis du ændrer dit valg, og feltet forsvinder, ses der bort fra dit svar i det felt.",
       "Fold detaljerne ud for at se kortets data uden at bede agenten om en ny besked.",

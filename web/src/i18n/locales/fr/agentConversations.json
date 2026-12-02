@@ -174,6 +174,7 @@
     "title": "Cartes et saisie sécurisée",
     "items": [
       "Les agents utilisent des cartes pour tout ce que vous devez décider ou compléter : un brouillon d’e-mail à envoyer, un choix entre plusieurs options, un plan à approuver.",
+      "Si Nessie ne peut pas afficher une carte, vous en verrez un résumé dans la conversation, s’il est disponible.",
       "Choisissez une option sur la carte blanche dans la conversation. Certaines cartes permettent plusieurs choix. Une fois la réponse envoyée, la conversation indique qui a répondu.",
       "Votre choix peut faire apparaître un champ, par exemple la salle pour une réunion en présentiel. Si vous changez de choix et que le champ disparaît, la valeur que vous y avez saisie est ignorée.",
       "Dépliez les détails pour consulter les données de la carte sans demander un autre message à l’agent.",

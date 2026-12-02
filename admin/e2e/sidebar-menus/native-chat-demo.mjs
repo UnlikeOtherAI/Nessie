@@ -5,6 +5,7 @@
 //   POST /api/threads/:threadId/messages      api/src/contracts/messaging.ts (CreateThreadMessageBodySchema),
 //                                             api/src/routes/thread-message-create.ts
 //   GET  /api/threads/:threadId/messages      same contract; `?rootMessageId=` lists a root's replies
+//   POST /api/threads/:threadId/messages/:messageId/card-text  returns text for a card the client cannot display
 //   GET  /api/integrations/products           api/src/routes/integrations/products.ts (`research` block)
 //   *    …/deep-water/research-runs…          packages/schemas/src/deep-water-briefs.ts and
 //                                             api/src/routes/integrations/research-run*.ts
@@ -12,6 +13,7 @@
 // Only the Product team is the writer. Another team's selection gets what the API gives a person who
 // is not in the thread or the team: a 404 for a thread, a "DeepWater is off" for research.
 import { channels, conversationId, ids, me } from './fixtures.mjs'
+import { futureCardMessage, futureCardText } from './native-chat-demo-card-text.mjs'
 
 const MESSAGE_LIMIT = 4000
 const TOPIC_MIN = 3
@@ -31,6 +33,9 @@ const parse = body => {
 }
 const isUuid = value => typeof value === 'string' && uuidPattern.test(value)
 const sameKeys = (value, allowed) => Object.keys(value).every(key => allowed.includes(key))
+// Match ClientLanguageTagSchema without requiring a build of the schemas package for the demo.
+const localePattern = /^[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*$/
+const cardTextLanguages = new Set(['en', 'cs', 'de', 'fr', 'it', 'es'])
 
 // DEEP_WATER_DEFAULT_BRIEF_SETTINGS in packages/schemas/src/deep-water-brief-vocabulary.ts.
 const defaultSettings = () => ({
@@ -49,13 +54,14 @@ const noViewer = { canCancel: false, canEdit: false, canRetryDelivery: false, ca
  * `threads`       every thread a write may land in: `Map<threadId, { channelId, agentIds }>`. A thread with
  *                 an agent is an agent conversation, the only place Set goal exists.
  * `seeds`         `Map<threadId, message[]>` of top-level messages that exist before anyone writes.
+ * `cardText`      `(message, language) => string | null` for the demo's scripted card summaries.
  *
  * Where this fixture is deliberately simpler than the API: the planner's first answer, a reply's answer
  * and a launch all settle inside the request that asks for them (the API answers 202 and settles them
  * later through the worker and a realtime event, which this fixture has no stream for), the research
  * card the worker posts into the thread at Start is not posted, and a pasted credential is not refused.
  */
-export function createNativeChatDemo({ viewer, threads, seeds, now = () => new Date() }) {
+export function createNativeChatDemo({ viewer, threads, seeds, cardText, now = () => new Date() }) {
   const posted = new Map()
   const overlay = new Map()
   const sends = new Map()
@@ -163,6 +169,23 @@ export function createNativeChatDemo({ viewer, threads, seeds, now = () => new D
       : root ? everyMessage(thread).filter(m => m.rootMessageId === root)
         : topLevel(thread).map(m => overlay.get(m.id) ?? m)
     return ok({ data, meta: pageMeta() })
+  }
+
+  function readCardText({ thread, wanted, body, product }) {
+    if (!isUuid(thread) || !isUuid(wanted)) return failure(400, 'VALIDATION_ERROR', 'Invalid path parameters')
+    if (Buffer.byteLength(body) > 256) return failure(413, 'FST_ERR_CTP_BODY_TOO_LARGE', 'Request body is too large')
+    const { value } = parse(body)
+    const locale = typeof value?.locale === 'string' ? value.locale.trim() : ''
+    if (locale.length > 35 || !localePattern.test(locale) || !sameKeys(value, ['locale'])) {
+      return failure(400, 'VALIDATION_ERROR', 'Invalid locale')
+    }
+    if (!product || !threads.has(thread)) return failure(404, 'THREAD_NOT_FOUND', 'Thread not found')
+    const message = find(thread, wanted)
+    if (!message) return failure(404, 'MESSAGE_NOT_FOUND', 'Message not found')
+    const language = locale.toLowerCase().split('-')[0]
+    const selectedLanguage = cardTextLanguages.has(language) ? language : 'en'
+    const text = message.role !== 'assistant' || message.deletedAt ? null : cardText?.(message, selectedLanguage) ?? null
+    return ok({ data: { text } })
   }
 
   // ── DeepWater ──────────────────────────────────────────────────────────────
@@ -313,9 +336,10 @@ export function createNativeChatDemo({ viewer, threads, seeds, now = () => new D
         validUntil: new Date(at.getTime() + 60_000).toISOString() } })
     }
     if (pathname === RUNS || pathname.startsWith(RUNS + '/')) return researchRoute({ method, pathname, body, product })
-    const one = /^\/api\/threads\/([^/]+)\/messages(?:\/([^/]+))?$/.exec(pathname)
+    const one = /^\/api\/threads\/([^/]+)\/messages(?:\/([^/]+)(\/card-text)?)?$/.exec(pathname)
     if (!one) return null
-    const [, thread, wanted] = one
+    const [, thread, wanted, cardTextPath] = one
+    if (cardTextPath) return method === 'POST' ? readCardText({ thread, wanted, body, product }) : null
     if (!wanted) {
       if (method === 'POST') return createMessage({ thread, body, headers, product })
       if (method === 'GET') return listMessages({ thread, query, product })
@@ -338,6 +362,9 @@ export function createSidebarChat({ seeds, now }) {
   const rooms = [ids.watercooler, ids.general].map(roomId => channels.find(item => item.id === roomId))
   const cto = channels.find(item => item.id === ids.ctoDm)
   const agentThread = { channelId: cto.id, agentIds: [ids.cto] }
+  const previewSeeds = new Map(seeds)
+  const futureThread = futureCardMessage.threadId
+  previewSeeds.set(futureThread, [...(previewSeeds.get(futureThread) ?? []), futureCardMessage])
   return createNativeChatDemo({
     viewer: { id: me.user.id, displayName: me.user.displayName, teamId: ids.team },
     threads: new Map([
@@ -345,7 +372,8 @@ export function createSidebarChat({ seeds, now }) {
       [cto.defaultThreadId, agentThread],
       ...Array.from({ length: 20 }, (_, index) => [conversationId(ids.cto, index), agentThread]),
     ]),
-    seeds,
+    seeds: previewSeeds,
+    cardText: futureCardText,
     now,
   })
 }

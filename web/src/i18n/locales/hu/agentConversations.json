@@ -174,6 +174,7 @@
     "title": "Kártyák és biztonságos bevitel",
     "items": [
       "Az ügynökök kártyákat használnak mindenre, amiről Önnek kell döntenie vagy amit ki kell töltenie: küldendő e-mail-tervezet, választás lehetőségek között, jóváhagyandó terv.",
+      "Ha a Nessie nem tud megjeleníteni egy kártyát, a beszélgetésben szöveges összefoglalót látsz, ha van ilyen.",
       "Válasszon egy lehetőséget a beszélgetésben megjelenő fehér kártyán. Egyes kártyákon több lehetőséget is megjelölhet. A válasz elküldése után a beszélgetésben látható, hogy ki válaszolt.",
       "A választástól függően újabb mező jelenhet meg, például a helyiség neve személyes találkozó esetén. Ha módosítja a választását, és a mező eltűnik, a rendszer figyelmen kívül hagyja a mezőbe írt választ.",
       "Nyissa meg a részleteket a kártya adatainak megtekintéséhez. Ehhez nem kell új üzenetet kérnie az ügynöktől.",

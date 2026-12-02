@@ -174,6 +174,7 @@
     "title": "Kartu dan entri aman",
     "items": [
       "Agen menggunakan kartu untuk apa pun yang perlu Anda putuskan atau isi: draf email yang akan dikirim, pilihan di antara beberapa opsi, atau rencana untuk disetujui.",
+      "Jika Nessie tidak dapat menampilkan kartu, Anda akan melihat ringkasan teks di percakapan jika tersedia.",
       "Pilih salah satu opsi pada kartu putih di percakapan. Beberapa kartu memungkinkan Anda memilih lebih dari satu opsi. Setelah jawaban dikirim, percakapan menampilkan siapa yang menjawab.",
       "Pilihan Anda dapat memunculkan kolom lain, misalnya nama ruangan untuk pertemuan tatap muka. Jika Anda mengubah pilihan dan kolom itu menghilang, isinya akan diabaikan.",
       "Buka detail untuk memeriksa data pada kartu tanpa meminta pesan baru dari agen.",

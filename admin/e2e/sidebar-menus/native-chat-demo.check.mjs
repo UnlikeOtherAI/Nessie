@@ -33,13 +33,11 @@ const approval = { id: approvalId, content: 'Publish the meeting notes?', create
 const update = { id: updateId, content: 'Project update', createdAt: '2026-11-25T10:00:00Z' }
 const general = channels.find(room => room.id === ids.general)
 const futureId = '00000001-0000-4000-8000-000000000401'
-const future = { id: futureId, threadId: general.defaultThreadId, channelId: general.id, role: 'assistant',
-  content: 'A newer Nessie sent a card this app cannot draw yet.', createdAt: '2026-11-25T10:02:00Z' }
 let server
 let base
 
 before(async () => {
-  const seeds = new Map([[thread, [approval, update]], [general.defaultThreadId, [future]]])
+  const seeds = new Map([[thread, [approval, update]]])
   const chat = createSidebarChat({ seeds })
   server = createServer(async (req, res) => {
     let body = ''
@@ -64,6 +62,7 @@ const call = async (method, path, who, body) => {
 }
 const list = async (path, who = product) => (await call('GET', path, who)).json.data
 const messages = (target = thread) => '/api/threads/' + target + '/messages'
+const cardTextPath = (target, messageId) => messages(target) + '/' + messageId + '/card-text'
 
 describe('messages', () => {
   it('starts as the demo has always been: the approval and the project update, nothing else', async () => {
@@ -160,8 +159,51 @@ describe('General', () => {
     assert.deepEqual(read.map(item => item.id), [futureId])
     const one = (await call('GET', messages(general.defaultThreadId) + '/' + futureId, product)).json.data.message
     assert.equal(one.id, futureId)
+    assert.equal(one.content, '')
+    const surface = one.chatSurface.createSurface
+    const deliveryCard = surface.components.find(component => component.component === 'FutureWidget')
+    assert.equal(deliveryCard.id, 'FutureWidget')
+    assert.deepEqual(deliveryCard.source, { '@path': '/source' })
+    assert.deepEqual(deliveryCard.delivery, { '@path': '/delivery' })
+    assert.deepEqual(surface.dataModel.source, { threadId: general.defaultThreadId, messageId: futureId })
+    assert.deepEqual(surface.dataModel.delivery,
+      { topic: 'Demo delivery', previousDay: 'Thursday', newDay: 'Friday', actionRequired: false })
+    assert.deepEqual(one.metadata.cardTextPresentation, { version: 1, cards: [{ title: 'Demo delivery', fields: [
+      { label: 'Previous day', value: 'Thursday' }, { label: 'New day', value: 'Friday' },
+      { label: 'Action required', value: false },
+    ] }] })
     assert.ok(!(await list(messages())).some(item => item.id === futureId))
     assert.deepEqual(await list(messages(general.defaultThreadId), billing), [])
+  })
+
+  it('returns scripted text in the requested locale without changing the original message', async () => {
+    const target = cardTextPath(general.defaultThreadId, futureId)
+    const english = await call('POST', target, product, { locale: 'en-GB' })
+    assert.deepEqual(english, { status: 200,
+      json: { data: { text: 'The demo delivery moved from Thursday to Friday. No action is needed.' } } })
+    const czech = await call('POST', target, product, { locale: 'cs-CZ' })
+    assert.deepEqual(czech, { status: 200,
+      json: { data: { text: 'Ukázková dodávka byla přesunuta ze čtvrtka na pátek. Není třeba nic dělat.' } } })
+    assert.deepEqual(await call('POST', target, product, { locale: 'EN-US' }), english)
+    assert.deepEqual(await call('POST', target, product, { locale: 'ja' }), english)
+    assert.deepEqual((await list(messages(general.defaultThreadId))).map(item => [item.id, item.content]), [[futureId, '']])
+  })
+
+  it('returns null when the fixture has no summary and rejects invalid or out-of-scope requests', async () => {
+    const locale = { locale: 'en-GB' }
+    const target = cardTextPath(general.defaultThreadId, futureId)
+    assert.deepEqual(await call('POST', target, product, { locale: 'de' }),
+      { status: 200, json: { data: { text: null } } })
+    assert.deepEqual(await call('POST', cardTextPath(thread, updateId), product, locale),
+      { status: 200, json: { data: { text: null } } })
+    assert.equal((await call('POST', target, billing, locale)).status, 404)
+    assert.equal((await call('POST', cardTextPath(thread, futureId), product, locale)).status, 404)
+    assert.equal((await call('POST', cardTextPath(general.defaultThreadId, uuid()), product, locale)).status, 404)
+    assert.equal((await call('POST', cardTextPath(general.defaultThreadId, 'invalid'), product, locale)).status, 400)
+    assert.equal((await call('POST', target, product, { locale: 'x'.repeat(256) })).status, 413)
+    for (const body of [{}, { locale: 'en_GB' }, { locale: 42 }, { locale: 'en-GB', text: 'Injected' }]) {
+      assert.equal((await call('POST', target, product, body)).status, 400)
+    }
   })
 })
 

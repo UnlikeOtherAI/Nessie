@@ -174,6 +174,7 @@
     "title": "Kaardid ja turvaline sisestus",
     "items": [
       "Agendid kasutavad kaarte kõige jaoks, mille üle pead otsustama või mida pead täitma: e-kirja mustand, mida saata, valik variantide vahel, plaan kinnitamiseks.",
+      "Kui Nessie ei saa kaarti kuvada, näed vestluses tekstilist kokkuvõtet, kui see on saadaval.",
       "Vali vestluses valgel kaardil sobiv vastus. Mõnel kaardil saad valida mitu vastust. Pärast vastuse saatmist on vestluses näha, kes vastas.",
       "Sinu valik võib avada lisavälja, näiteks ruumi määramiseks kohapealse kohtumise puhul. Kui muudad valikut ja väli kaob, jäetakse sellele väljale sisestatu arvestamata.",
       "Ava üksikasjad, et vaadata kaardi andmeid ilma agendilt uut sõnumit küsimata.",
