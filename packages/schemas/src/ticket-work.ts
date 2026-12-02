@@ -279,6 +279,13 @@ export const AGENT_REMINDER_PURPOSE = 'agent.reminder'
 /** `check_back_in`'s bounds, in minutes, and what the tool says when a value is outside them. */
 export const CHECK_BACK_IN_MINUTES = { min: 5, max: 1440 } as const
 
+/**
+ * Live ticket work is checked at least this often: a longer `check_back_in`
+ * there is shortened to it, and a run that ends without a pending reminder
+ * gets one this far out (`ensureTicketWorkCheckBack`).
+ */
+export const TICKET_WORK_CHECK_BACK_MAX_MINUTES = 60
+
 /** How long a reminder's note may be: a line, never a plan. */
 export const AGENT_REMINDER_NOTE_MAX_CHARS = 280
 

@@ -17,6 +17,11 @@ test('built-in board labels follow the viewer locale while authored labels remai
     assert.equal(projectBoardName({ name: 'Main board', systemNameKey: null }, t), 'Main board')
     assert.equal(projectBoardColumnName({ name: 'To do', systemNameKey: null }, t), 'To do')
 
+    // A screen's own translator (the trigger editor uses `triggers`) still names built-in boards.
+    const triggers = i18n.getFixedT('cs', 'triggers')
+    assert.equal(projectBoardName({ name: 'Main board', systemNameKey: 'main' }, triggers), 'Hlavní nástěnka')
+    assert.equal(projectBoardColumnName({ name: 'To do', systemNameKey: 'todo' }, triggers), 'K udělání')
+
     await i18n.changeLanguage('en-US')
     assert.equal(
       projectBoardColumnName({ name: 'Custom stage', systemNameKey: null }, i18n.getFixedT('en-US', 'projects')),

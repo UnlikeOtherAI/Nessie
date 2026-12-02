@@ -136,7 +136,7 @@ export const ComputerDetailContent = ({ teamId, teamName, viewerUserId }: Comput
         slots={{
           activity: computer.canManage && data.record?.scope.kind === 'private'
             ? <ExecutorStandingAccessPanel executorId={executorId} /> : undefined,
-          notice: <ComputerOwnerConfirmation executorId={executorId} owner={data.record?.pairedByViewer === true} />,
+          notice: <ComputerOwnerConfirmation executorId={executorId} />,
           overview: computer.canManage && data.access
             ? <ExecutorLocalMcpPanel descriptorRevisions={data.access.descriptorRevisions ?? []}
               localMcp={data.access.localMcp} /> : undefined,
