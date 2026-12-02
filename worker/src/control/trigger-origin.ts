@@ -5,8 +5,8 @@ import {
   extractTriggerLaunchOrigin,
   isJsonRecord, type LiveEntitlements,
 } from '@nessie/runtime'
-import { readSentryWebhookSettings,
-  type AgentTriggerType, type UoaSessionIdentity } from '@nessie/schemas'
+import { HumanAuthorizationOriginSchema, readSentryWebhookSettings,
+  type AgentTriggerType, type HumanAuthorizationOrigin, type UoaSessionIdentity } from '@nessie/schemas'
 
 export type TriggerExecutionOrigin = {
   organizationId: string
@@ -18,6 +18,13 @@ export type TriggerExecutionOrigin = {
    */
   uoaIdentity?: UoaSessionIdentity
   userId: string | null
+  /**
+   * A team-wide schedule's payer: the person who armed it
+   * (docs/standards/trigger-visibility.md). The run acts as the agent, so this
+   * is never its `userId`; admission asks only whether that person may still
+   * authorize the team's automation.
+   */
+  authorizer?: HumanAuthorizationOrigin
 }
 
 /**
@@ -154,10 +161,11 @@ export const resolveTriggerExecutionOrigin = (input: {
 
   const trustedAutonomousSchedule =
     config?.['createdViaTool'] === true
-  if (
-    (input.triggerType === 'scheduled' || input.triggerType === 'interval')
-    && !trustedAutonomousSchedule
-  ) {
+  const isSchedule = input.triggerType === 'scheduled' || input.triggerType === 'interval'
+  // A team-wide schedule carries nobody: it acts as the agent, and the person
+  // who armed it only pays for it.
+  const authorizer = isSchedule ? HumanAuthorizationOriginSchema.safeParse(config?.['authorizerOrigin']) : null
+  if (isSchedule && !trustedAutonomousSchedule && !authorizer?.success) {
     throw new TriggerLaunchOriginError(
       'launch_origin_invalid',
       'this legacy user-facing schedule has no authenticated launch origin',
@@ -172,12 +180,20 @@ export const resolveTriggerExecutionOrigin = (input: {
       'its agent organization no longer matches the target',
     )
   }
+  if (authorizer?.success && (authorizer.data.organizationId !== organizationId
+    || authorizer.data.teamId !== input.agent.teamId)) {
+    throw new TriggerLaunchOriginError(
+      'launch_origin_invalid',
+      'the team it was set up in no longer matches its agent',
+    )
+  }
 
   return {
     organizationId,
     ...(input.agent.projectId ? { projectId: input.agent.projectId } : {}),
     ...(input.agent.teamId ? { teamId: input.agent.teamId } : {}),
     userId: null,
+    ...(authorizer?.success ? { authorizer: authorizer.data } : {}),
   }
 }
 

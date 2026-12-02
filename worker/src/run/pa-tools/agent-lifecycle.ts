@@ -5,13 +5,14 @@ import {
   deleteAgentTrigger,
   checkPolicy,
   isAgentAccessibleToActor,
+  isTriggerVisibleTo,
   listAgentTriggers,
   loadChannelForAgentManagement,
   standingPolicyTriggerEditSentence,
   unbindAgentFromChannel,
   updateAgentTrigger,
 } from '@nessie/team-admin'
-import { AgentTriggerStatusSchema, parseAgentId } from '@nessie/schemas'
+import { AgentTriggerStatusSchema, AgentTriggerVisibilitySchema, parseAgentId, parseUserId } from '@nessie/schemas'
 import { z } from 'zod'
 
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
@@ -49,7 +50,8 @@ export const runAgentTriggerListTool = async (
   await requireAccessibleAgent(context, agentId)
   await assertOwnTriggerScope(context, member, agentId)
   if (operatorProjectId) await assertAgentOfProject(context, agentId, operatorProjectId)
-  const records = await listAgentTriggers(context.prisma, agentId)
+  // Its team-wide triggers, and the asking person's own private ones (docs/standards/trigger-visibility.md).
+  const records = await listAgentTriggers(context.prisma, agentId, { authorUserId: null, viewerUserId: member.userId })
   const scoped = face === 'project_operator' ? new Set((await context.prisma.agentTrigger.findMany({
     where: { agentId, targetChannel: { AND: [channelInTeamWhere(member.teamId),
       ...(operatorProjectId ? [{ projectId: operatorProjectId }] : [])] } }, select: { id: true },
@@ -61,7 +63,7 @@ export const runAgentTriggerListTool = async (
       ? 'This agent has no triggers.'
       : triggers.map((trigger) =>
         `- ${triggerLink(trigger)} | type=${trigger.type} | status=${trigger.done ? 'done' : trigger.status}`
-        + ` | enabled=${trigger.enabled}`,
+        + ` | enabled=${trigger.enabled} | visibility=${trigger.visibility}`,
       ).join('\n'),
     toolName: 'agent_trigger_list',
   }
@@ -77,6 +79,7 @@ const AgentTriggerUpdateInputSchema = z.object({
   nextRunAt: z.string().nullable().optional(),
   targetChannelId: Id.nullable().optional(),
   targetThreadId: Id.nullable().optional(),
+  visibility: AgentTriggerVisibilitySchema.optional(),
 })
 
 export const runAgentTriggerUpdateTool = async (
@@ -92,7 +95,8 @@ export const runAgentTriggerUpdateTool = async (
       agent: { organizationId: member.organizationId },
     },
   })
-  if (!trigger?.agentId || !await isAgentAccessibleToActor(
+  // Somebody else's private trigger is not found, exactly as a missing one.
+  if (!trigger?.agentId || !isTriggerVisibleTo(trigger, member.userId) || !await isAgentAccessibleToActor(
     context.prisma,
     member.actorContext,
     trigger.agentId,
@@ -116,6 +120,14 @@ export const runAgentTriggerUpdateTool = async (
     throw new Error('Changing a shared email destination requires a live requester.')
   }
   const uoaIdentity = context.actorContext.actionContext.uoaIdentity
+  // Changing whose it is takes the asking person's own session, as a create does (`runAgentTriggerCreateTool`).
+  const launchOrigin = args.visibility !== undefined && member.teamId ? {
+    organizationId: member.organizationId,
+    ...(context.actorContext.tenant.projectId ? { projectId: context.actorContext.tenant.projectId } : {}),
+    teamId: member.teamId,
+    ...(uoaIdentity ? { uoaIdentity } : {}),
+    userId: parseUserId(member.userId),
+  } : undefined
   const updated = await updateAgentTrigger(context.prisma, {
     organizationId: member.organizationId,
     triggerId: trigger.id,
@@ -123,6 +135,7 @@ export const runAgentTriggerUpdateTool = async (
     actorContext: member.actorContext,
     actor: { requestId: member.actorContext.actionContext.requestId, userId: member.actorContext.actor.actorId },
     editor: { userId: member.userId, ...(uoaIdentity ? { uoaIdentity } : {}) },
+    ...(launchOrigin ? { launchOrigin } : {}),
   })
   if (!updated) throw new Error('Trigger configuration is invalid.')
   const scope = await describeResolvedTriggerScope(context, member, updated)
@@ -143,7 +156,8 @@ export const runAgentTriggerUpdateTool = async (
   return {
     inputSummary: `triggerId=${args.triggerId}`,
     outputPreview: [
-      `Updated ${triggerLink(updated)} | status=${updated.status} | enabled=${updated.enabled}`,
+      `Updated ${triggerLink(updated)} | status=${updated.status} | enabled=${updated.enabled}`
+        + ` | visibility=${updated.visibility}`,
       // The one machine-access consequence an edit can have, said as the editor warns it.
       ...(updated.machineAccess ? [standingPolicyTriggerEditSentence(updated.machineAccess)] : []),
       ...scope,
@@ -164,9 +178,9 @@ export const runAgentTriggerDeleteTool = async (
       id: triggerId,
       agent: { organizationId: member.organizationId },
     },
-    select: { agentId: true, id: true, scopeProjectId: true, targetChannelId: true, targetThreadId: true },
+    select: { agentId: true, config: true, id: true, scopeProjectId: true, targetChannelId: true, targetThreadId: true },
   })
-  if (!trigger?.agentId || !await isAgentAccessibleToActor(
+  if (!trigger?.agentId || !isTriggerVisibleTo(trigger, member.userId) || !await isAgentAccessibleToActor(
     context.prisma,
     member.actorContext,
     trigger.agentId,

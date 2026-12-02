@@ -75,6 +75,11 @@ export const TriggerDetail = ({ registry, trigger }: TriggerDetailProps) => {
       <KeyValueList
         items={[
           { label: t('facts.target'), value: formatTriggerTarget(trigger, registry) },
+          // Whose access its runs have: why it can, or cannot, read something.
+          ...(trigger.agentId && trigger.visibility
+            ? [{ label: t('visibility.label'),
+                value: t(trigger.visibility === 'private' ? 'visibility.privateFact' : 'visibility.teamFact') }]
+            : []),
           ...(acts ? [] : [{ label: t('facts.schedule'), value: getScheduleSummary(trigger) }]),
           ...(!trigger.done && trigger.status === 'active'
             && (trigger.nextRunAt || trigger.type === 'scheduled' || trigger.type === 'interval')

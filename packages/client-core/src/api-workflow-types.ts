@@ -7,6 +7,13 @@ export type AgentTriggerRecord = {
   // them for an agent target and never for a workflow.
   type: 'manual' | 'scheduled' | 'webhook' | 'event' | 'interval' | 'ticket_changed' | 'document_changed'
   status: 'active' | 'paused' | 'error' | 'needs_reauthorization'
+  /**
+   * Whose it is: `private` is its owner's alone and runs with their access;
+   * `team` is read by everybody who can use its agent and runs with the
+   * agent's own. The server always answers it; a row cached before it existed
+   * has none and reads as `team`.
+   */
+  visibility?: 'private' | 'team'
   enabled: boolean
   name?: string
   description?: string

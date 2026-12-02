@@ -1521,6 +1521,10 @@ Triggers are first-class records. An agent may have zero, one, or many triggers.
 
 > An agent with one or more automatic triggers can still be triggered manually. Trigger rows control automatic activation, not exclusive activation.
 
+### Private and team-wide
+
+Every trigger is private or team-wide. A private trigger is read and changed by its owner alone, and every run it starts acts as that person, so the agent reaches the files and connected accounts they reach. A team-wide trigger is read by everybody who can use its agent, and its runs act as the agent itself, with the access the agent has in the team. A person chooses on a shared agent for `manual`, `scheduled`, `interval`, `webhook` and open `event` triggers; left out, a schedule is private and anything else team-wide. The rule, who chooses, and what a change moves are in [trigger visibility](standards/trigger-visibility.md).
+
 ### Trigger Config Examples
 
 **Scheduled — daily standup digest at 9am London time:**
@@ -1886,6 +1890,7 @@ The agent detail page in admin shows:
 - **Webhook secrets** are generated server-side (32 bytes, base64url), returned once on creation, stored as bcrypt hash. Cannot be retrieved — only rotated.
 - **Event subscriptions** respect org/project boundaries. An agent in project A cannot subscribe to events from project B.
 - **Scheduled agents** inherit all existing permission constraints: tool policy, budget limits, approval gates.
+- **A trigger's visibility decides whose access its runs have.** A private trigger's run acts as its owner; a team-wide one acts as the agent and never carries a person's private reach ([trigger visibility](standards/trigger-visibility.md)).
 - **Manual trigger** via API requires the caller to have `agent:trigger` permission on the target agent.
 - **Webhook IP allowlisting** is optional but recommended for known sources (GitHub, Stripe, etc.).
 - **Rate limits** prevent webhook flood attacks from creating unbounded runs.

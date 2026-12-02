@@ -142,7 +142,7 @@ Bulk document selection, ZIP downloads, move/delete and their focused checks fol
 
 Finance mock source checks follow [Finance mocks](docs/testing/finance-mock.md); live reference, capability, money, schedule and local UI tasks follow the [Clients–Finance focused catalog](docs/testing/focused-gates/clients-finance.md).
 
-Board creation, settings and `ticket_board_create` have no style option; board storage, atomic column moves and removal follow [boards](docs/standards/board-lifecycle.md). Connected GitHub issue triage and direct-chat trigger setup follow [internal events](docs/standards/internal-events.md#connected-github-issue-triage) and [their focused gate](docs/testing/focused-gates.md#conversational-github-issue-triage).
+Board creation, settings and `ticket_board_create` have no style option; board storage, atomic column moves and removal follow [boards](docs/standards/board-lifecycle.md). Connected GitHub issue triage and direct-chat trigger setup follow [internal events](docs/standards/internal-events.md#connected-github-issue-triage) and [their focused gate](docs/testing/focused-gates.md#conversational-github-issue-triage). A trigger is private (its owner's alone, and its runs act as them) or team-wide (its runs act as the agent), derived from the identity it carries: read [trigger visibility](docs/standards/trigger-visibility.md) before changing who reads a trigger or who its run acts as.
 
 ## Ports
 

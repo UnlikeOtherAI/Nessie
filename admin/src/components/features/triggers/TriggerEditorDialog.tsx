@@ -202,7 +202,8 @@ export const TriggerEditorDialog = ({
 
   // Existing email edits preserve their saved source and filter.
   const payloadFor = (current: TriggerFormState) => buildSubmitPayload(
-    catalogueOffered && !isEmail ? current : { ...current, internalEvent: undefined }, mode, trigger, mode === 'create' ? webhookSigningSecret : undefined)
+    catalogueOffered && !isEmail ? current : { ...current, internalEvent: undefined }, mode, trigger,
+    mode === 'create' ? webhookSigningSecret : undefined, selectedAgent)
 
   const showInvalid = (result: Extract<BuildSubmitResult, { error: string }>) => {
     if (result.field) setFieldErrors({ [result.field]: result.error })
@@ -255,6 +256,7 @@ export const TriggerEditorDialog = ({
         enabled: payload.enabled,
         config: payload.config,
         nextRunAt: payload.nextRunAt ?? undefined,
+        visibility: payload.visibility,
         ...(trigger.agentId && current.targetChannelId && eventChannel !== 'event_owned'
           ? { targetChannelId: current.targetChannelId }
           : {}),
@@ -326,14 +328,9 @@ export const TriggerEditorDialog = ({
         }
 
         const created = await createAgentTrigger.mutateAsync({
+          ...payload,
           agentId: form.agentId,
           type: form.triggerType,
-          name: payload.name,
-          description: payload.description,
-          enabled: payload.enabled,
-          config: payload.config,
-          webhookSigningSecret: payload.webhookSigningSecret,
-          nextRunAt: payload.nextRunAt,
           ...(ownChannel ? {} : { targetChannelId: form.targetChannelId }),
           ...(!ownChannel && defaultTarget?.targetKind === 'agent' && defaultTarget.targetThreadId
             && form.targetChannelId === defaultTarget.targetChannelId

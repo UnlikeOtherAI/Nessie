@@ -46,6 +46,9 @@ import {
   personalAssistantTriggerAuthorWhere,
   type AgentTriggerHolder,
 } from './personal-assistant-triggers.js'
+import { visibleTriggerWhere, type TriggerVisibility } from './trigger-visibility.js'
+import { changeTriggerVisibility } from './trigger-visibility-change.js'
+import type { ScheduledTriggerLaunchOrigin } from '@nessie/schemas'
 
 export type AgentTriggerScope = { organizationId: string; triggerId: string }
 
@@ -88,7 +91,7 @@ export const agentTriggerHolderWhere = (
   holder: AgentTriggerHolder,
 ): Prisma.AgentTriggerWhereInput =>
   holder.authorUserId === null
-    ? { agentId }
+    ? { AND: [{ agentId }, visibleTriggerWhere(holder.viewerUserId ?? null)] }
     : { AND: [{ agentId }, personalAssistantTriggerAuthorWhere(holder.authorUserId, holder.teamId)] }
 
 /**
@@ -171,7 +174,9 @@ export type AgentTriggerUpdateResult = AgentTriggerRecord & { machineAccess?: St
  * document trigger's space).
  */
 export type AgentTriggerWriteOptions = { actor?: StandingPolicyActor; editor?: AgentTriggerEditor;
-  actorContext?: AuthorizedActionContext }
+  actorContext?: AuthorizedActionContext
+  /** The editor's live session, for a save that changes whose the trigger is (`changeTriggerVisibility`). */
+  launchOrigin?: ScheduledTriggerLaunchOrigin }
 
 type AgentTriggerUpdateInput = {
   webhookSigningSecret?: string
@@ -183,6 +188,7 @@ type AgentTriggerUpdateInput = {
   status?: AgentTriggerStatus
   targetChannelId?: string | null
   targetThreadId?: string | null
+  visibility?: TriggerVisibility
 }
 
 /**
@@ -363,7 +369,7 @@ export const updateAgentTrigger = async (
   const existing = await prisma.agentTrigger.findFirst({
     where: agentTriggerScopeWhere(scope),
     select: {
-      agent: { select: { agentKind: true } },
+      agent: { select: { agentKind: true, visibility: true } },
       agentId: true, config: true, enabled: true, eventName: true, id: true, scopeRef: true, targetChannelId: true,
       targetThreadId: true, type: true, signingSecret: true, status: true,
     },
@@ -375,6 +381,9 @@ export const updateAgentTrigger = async (
     throw new TriggerConfigRefusalError([{ path: 'enabled',
       reason: 'Use Reauthorize or Resume to repair this Sentry trigger before enabling it.' }])
   }
+  // Whose it is, changed over before anything else reads its identity; null when the save leaves that alone.
+  const reidentified = await changeTriggerVisibility(prisma, { existing, requested: input.visibility,
+    actorContext: options.actorContext, origin: options.launchOrigin })
   if (existing.type === 'ticket_changed') return updateTicketChangedTrigger(prisma, existing, input, options)
   if (existing.type === 'document_changed') {
     return updateDocumentChangedTrigger(prisma, existing, input, options.editor ?? null)
@@ -401,7 +410,8 @@ export const updateAgentTrigger = async (
       : { channelId: existing.targetChannelId, threadId: existing.targetThreadId }
     : targetChanged ? null : { channelId: null, threadId: null }
   if (!target || (agentId && (!target.channelId || !target.threadId))) return null
-  const author = extractTriggerEffectiveUserId(existing.config)
+  const identified = reidentified ?? existing.config
+  const author = extractTriggerEffectiveUserId(identified)
   // A Personal Assistant trigger stays in its author's own PA conversation, in
   // the team of the conversation it already posts into.
   if (targetChanged && existing.agent?.agentKind === 'personal_assistant' && !(author && target.channelId
@@ -411,8 +421,8 @@ export const updateAgentTrigger = async (
     }))) return null
   const status = input.status ?? (input.enabled === undefined ? undefined : input.enabled ? 'active' : 'paused')
   const config = input.config === undefined
-    ? existing.config
-    : mergeTriggerConfigPreservingIdentity(existing.config, input.config)
+    ? identified
+    : mergeTriggerConfigPreservingIdentity(identified, input.config)
   const normalizedConfig = existing.type === 'webhook' ? ensureWebhookConfig(config) : config
   if (existing.type === 'webhook' && Boolean(isJsonRecord(existing.config) && existing.config.sentry)
     !== Boolean(isJsonRecord(normalizedConfig) && normalizedConfig.sentry)) {
@@ -425,7 +435,7 @@ export const updateAgentTrigger = async (
   }
   if (existing.type === 'scheduled' && input.config !== undefined && !parseScheduledCronConfig(normalizedConfig)) return null
   if (existing.type === 'interval' && input.config !== undefined && !parseIntervalMinutes(normalizedConfig)) return null
-  const shouldPersistConfig = existing.type === 'webhook' ? input.config !== undefined || !extractWebhookApiKey(existing.config) : input.config !== undefined
+  const shouldPersistConfig = reidentified !== null || (existing.type === 'webhook' ? input.config !== undefined || !extractWebhookApiKey(existing.config) : input.config !== undefined)
   const timingKeys = existing.type === 'interval' ? ['interval_minutes', 'until'] : ['cron', 'timezone', 'until']
   const previousConfig = isJsonRecord(existing.config) ? existing.config : {}
   const configRecord = isJsonRecord(normalizedConfig) ? normalizedConfig : {}

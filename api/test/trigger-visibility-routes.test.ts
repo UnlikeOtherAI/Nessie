@@ -1,0 +1,210 @@
+import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
+import test from 'node:test'
+
+import { PrismaClient } from '@prisma/client'
+import Fastify from 'fastify'
+import { AuthorizedActionContextSchema, RunExecuteJobPayloadSchema } from '@nessie/schemas'
+import { isAgentTriggerAccessibleToActor, resolveAgentTriggerHolder } from '@nessie/team-admin'
+import { queueTriggerRun } from '@nessie/worker'
+
+import { registerTriggerRoutes } from '../src/routes/triggers.js'
+import { createLocalHumanAuthorityFixture } from './fixtures/local-human-authority.js'
+
+/**
+ * Private or team-wide, through the real routes and the real fire
+ * (docs/standards/trigger-visibility.md): what a create stamps, who then
+ * reads and changes the trigger, whose identity its run carries, and what a
+ * change of visibility moves.
+ */
+const databaseTest = process.env.DATABASE_URL ? test : test.skip
+
+type Json = Record<string, unknown>
+
+databaseTest('a private trigger is its owner\'s and runs as them; a team-wide one is the team\'s and runs as the agent',
+  async () => {
+    const prisma = new PrismaClient()
+    const app = Fastify({ logger: false })
+    const suffix = randomUUID()
+    const [owner, colleague] = await Promise.all(['Owner', 'Colleague'].map((displayName) =>
+      prisma.user.create({ data: { uoaSub: null, displayName: `${displayName} ${suffix.slice(0, 6)}` } })))
+    const organization = await prisma.organization.create({ data: { name: `Trigger visibility ${suffix}` } })
+    try {
+      const project = await prisma.project.create({ data: { organizationId: organization.id, name: 'Project' } })
+      const team = await prisma.team.create({ data: { projectId: project.id, name: 'Team' } })
+      await prisma.project.update({ where: { id: project.id }, data: { teamId: team.id } })
+      for (const [user, role] of [[owner!, 'owner'], [colleague!, 'admin']] as const) {
+        await prisma.organizationMember.create({ data: { organizationId: organization.id, userId: user.id, role } })
+        await prisma.teamMember.create({ data: { userId: user.id, teamId: team.id, role: 'admin' } })
+        await prisma.projectMember.create({ data: { userId: user.id, projectId: project.id, role: 'owner' } })
+      }
+      const channel = await prisma.channel.create({ data: {
+        organizationId: organization.id, projectId: project.id, teamId: team.id, label: 'Automation',
+        slug: `automation-${suffix.slice(0, 8)}`, type: 'standard', visibility: 'private',
+        members: { create: [{ userId: owner!.id }, { userId: colleague!.id }] },
+      } })
+      const threads = await Promise.all([1, 2, 3].map(() => prisma.thread.create({ data: { channelId: channel.id } })))
+      const agent = await prisma.agent.create({ data: {
+        organizationId: organization.id, projectId: project.id, teamId: team.id, name: 'Shared agent',
+        agentKind: 'shared',
+      } })
+      await prisma.agentBinding.create({ data: { agentId: agent.id, channelId: channel.id } })
+
+      let signedIn = owner!
+      const sourceFor = (user: { id: string }, role: string) => AuthorizedActionContextSchema.parse({
+        actor: { actorType: 'user', actorId: user.id, roles: [role] },
+        tenant: { organizationId: organization.id, projectId: project.id, teamId: team.id },
+        actionContext: { requestId: randomUUID() },
+      })
+      const authority = createLocalHumanAuthorityFixture(prisma)
+      registerTriggerRoutes(app, {
+        prisma, ...authority,
+        requireActorContext: authority.install(app,
+          () => sourceFor(signedIn, signedIn.id === owner!.id ? 'owner' : 'admin')),
+        requireUserActor: () => true, requireOrgAdmin: () => true,
+        isAgentAccessibleToActor: async () => true,
+        // The real gates: these are what the change is.
+        resolveAgentTriggerHolder: (actor: Parameters<typeof resolveAgentTriggerHolder>[1], id: string) =>
+          resolveAgentTriggerHolder(prisma, actor, id),
+        isTriggerAccessibleToActor: (actor: Parameters<typeof resolveAgentTriggerHolder>[1],
+          record: { agentId?: string; id: string }) => record.agentId
+          ? isAgentTriggerAccessibleToActor(prisma, actor, { agentId: record.agentId, id: record.id })
+          : Promise.resolve(false),
+        isTriggerTargetWritableByActor: async () => true,
+      } as unknown as Parameters<typeof registerTriggerRoutes>[1])
+
+      const create = async (payload: Json) => {
+        const response = await app.inject({ method: 'POST', url: `/api/agents/${agent.id}/triggers`, payload })
+        assert.equal(response.statusCode, 201, response.body)
+        return response.json().data as { id: string; visibility: string; config: Json }
+      }
+      const stored = async (id: string) =>
+        (await prisma.agentTrigger.findUniqueOrThrow({ where: { id } })).config as Json
+      const originOf = (user: { id: string }) =>
+        ({ organizationId: organization.id, projectId: project.id, teamId: team.id, userId: user.id })
+
+      // ── What a create stamps ────────────────────────────────────────────
+      const mine = await create({ type: 'webhook', name: 'My webhook', visibility: 'private',
+        targetThreadId: threads[0]!.id, config: { prompt: 'Read my notes' } })
+      assert.equal(mine.visibility, 'private')
+      const mineConfig = await stored(mine.id)
+      assert.equal(mineConfig['createdByUserId'], owner!.id, 'every fire acts as its owner')
+      assert.deepEqual(mineConfig['launchOrigin'], originOf(owner!))
+      assert.equal(Object.hasOwn(mineConfig, 'authorizerOrigin'), false)
+      assert.equal(Object.hasOwn(mine.config, 'createdByUserId'), false, 'the identity never leaves the server')
+
+      const teams = await create({ type: 'scheduled', name: 'Team schedule', visibility: 'team',
+        targetThreadId: threads[1]!.id, config: { cron: '0 9 * * 1-5', timezone: 'UTC', prompt: 'Post the report' } })
+      assert.equal(teams.visibility, 'team')
+      const teamsConfig = await stored(teams.id)
+      assert.deepEqual(teamsConfig['authorizerOrigin'], originOf(owner!), 'who armed it pays for it')
+      for (const key of ['createdByUserId', 'launchOrigin', 'carriedAuthority']) {
+        assert.equal(Object.hasOwn(teamsConfig, key), false, `a team-wide schedule carries nobody: ${key}`)
+      }
+
+      // Nobody says: a schedule is its creator's, anything woken from outside the team's.
+      const defaultSchedule = await create({ type: 'interval', name: 'Default interval',
+        targetThreadId: threads[2]!.id, config: { interval_minutes: 60 } })
+      assert.equal(defaultSchedule.visibility, 'private')
+      const defaultWebhook = await create({ type: 'webhook', name: 'Default webhook', targetThreadId: threads[2]!.id })
+      assert.equal(defaultWebhook.visibility, 'team')
+      assert.deepEqual((await stored(defaultWebhook.id))['authorizerOrigin'], originOf(owner!))
+
+      // ── Who reads and changes it ────────────────────────────────────────
+      const listNames = async () => {
+        const response = await app.inject({ method: 'GET', url: `/api/agents/${agent.id}/triggers` })
+        assert.equal(response.statusCode, 200, response.body)
+        return (response.json().data as Array<{ name: string }>).map((row) => row.name).sort()
+      }
+      assert.deepEqual(await listNames(), ['Default interval', 'Default webhook', 'My webhook', 'Team schedule'])
+      signedIn = colleague!
+      assert.deepEqual(await listNames(), ['Default webhook', 'Team schedule'],
+        'an organisation admin reads the team\'s, and nobody\'s private ones')
+      const doors: Array<[string, string, Json?]> = [
+        ['GET', `/api/triggers/${mine.id}`],
+        ['GET', `/api/triggers/${mine.id}/history`],
+        ['PUT', `/api/triggers/${mine.id}`, { name: 'Taken' }],
+        ['PUT', `/api/triggers/${mine.id}`, { visibility: 'team' }],
+        ['POST', `/api/triggers/${mine.id}/pause`],
+        ['POST', `/api/triggers/${mine.id}/resume`],
+        ['POST', `/api/triggers/${mine.id}/fire`, { dedupeKey: 'x' }],
+        ['DELETE', `/api/triggers/${mine.id}`],
+      ]
+      for (const [method, url, payload] of doors) {
+        const refused = await app.inject({ method: method as 'GET', url, ...(payload ? { payload } : {}) })
+        assert.equal(refused.statusCode, 404, `${method} ${url}: somebody else's private trigger is not found`)
+      }
+      assert.equal((await stored(mine.id))['createdByUserId'], owner!.id, 'and nothing about it moved')
+      const readable = await app.inject({ method: 'GET', url: `/api/triggers/${teams.id}` })
+      assert.equal(readable.statusCode, 200, readable.body)
+
+      // ── Whose identity its run carries ──────────────────────────────────
+      const fire = async (id: string, type: 'webhook' | 'scheduled', threadId: string) => {
+        const trigger = await prisma.agentTrigger.findUniqueOrThrow({ where: { id } })
+        await queueTriggerRun(prisma, {
+          dedupeKey: `visibility:${randomUUID()}`, source: type === 'webhook' ? 'webhook' : 'scheduler',
+          payload: { fired: true }, humanAuthorityAdmission: authority.humanAuthority,
+          trigger: { ...trigger, agentId: agent.id, targetChannelId: channel.id, targetThreadId: threadId, type,
+            agent: { agentKind: 'shared', organizationId: organization.id, projectId: project.id, teamId: team.id } },
+        })
+        const queued = await prisma.queueJob.findFirstOrThrow({ where: { topic: 'run.execute', AND: [
+          { payload: { path: ['actorContext', 'tenant', 'organizationId'], equals: organization.id } },
+          { payload: { path: ['threadId'], equals: threadId } },
+        ] } })
+        return RunExecuteJobPayloadSchema.parse(queued.payload).actorContext
+      }
+      const privateRun = await fire(mine.id, 'webhook', threads[0]!.id)
+      assert.equal(privateRun.actor.actorType, 'agent')
+      assert.equal(privateRun.actionContext.effectiveUserId, owner!.id,
+        'a private webhook\'s run acts as its owner, so it reads what they read')
+      assert.equal(privateRun.actionContext.authorizerOrigin, undefined)
+
+      const teamRun = await fire(teams.id, 'scheduled', threads[1]!.id)
+      assert.equal(teamRun.actor.actorType, 'agent')
+      assert.equal(teamRun.actionContext.effectiveUserId, undefined,
+        'a team-wide schedule\'s run acts as the agent, with nobody\'s private access')
+      assert.deepEqual(teamRun.actionContext.authorizerOrigin, originOf(owner!))
+      assert.deepEqual(teamRun.tenant, { organizationId: organization.id, projectId: project.id, teamId: team.id })
+
+      // ── What a change of visibility moves ───────────────────────────────
+      const change = async (id: string, visibility: 'private' | 'team') => {
+        const response = await app.inject({ method: 'PUT', url: `/api/triggers/${id}`, payload: { visibility } })
+        assert.equal(response.statusCode, 200, response.body)
+        return response.json().data as { visibility: string }
+      }
+      // The colleague takes the team's schedule for themself: it is theirs now, and the owner's no longer.
+      assert.equal((await change(teams.id, 'private')).visibility, 'private')
+      const taken = await stored(teams.id)
+      assert.equal(taken['createdByUserId'], colleague!.id)
+      assert.deepEqual(taken['launchOrigin'], originOf(colleague!))
+      assert.equal(Object.hasOwn(taken, 'authorizerOrigin'), false)
+      assert.equal(taken['cron'], '0 9 * * 1-5', 'nothing else about it moved')
+      assert.equal(taken['prompt'], 'Post the report')
+      signedIn = owner!
+      assert.equal((await app.inject({ method: 'GET', url: `/api/triggers/${teams.id}` })).statusCode, 404)
+
+      // Its owner gives it back: it carries nobody again, and the team reads it.
+      signedIn = colleague!
+      assert.equal((await change(teams.id, 'team')).visibility, 'team')
+      const given = await stored(teams.id)
+      assert.deepEqual(given['authorizerOrigin'], originOf(colleague!))
+      for (const key of ['createdByUserId', 'launchOrigin', 'carriedAuthority']) {
+        assert.equal(Object.hasOwn(given, key), false, `given to the team it carries nobody: ${key}`)
+      }
+      signedIn = owner!
+      assert.equal((await app.inject({ method: 'GET', url: `/api/triggers/${teams.id}` })).statusCode, 200)
+
+      // Saying what it already is changes nothing, and needs no new capture.
+      const before = await stored(mine.id)
+      assert.equal((await change(mine.id, 'private')).visibility, 'private')
+      assert.deepEqual(await stored(mine.id), before)
+    } finally {
+      await app.close()
+      await prisma.queueJob.deleteMany({ where: {
+        payload: { path: ['actorContext', 'tenant', 'organizationId'], equals: organization.id },
+      } })
+      await prisma.organization.delete({ where: { id: organization.id } })
+      await prisma.user.deleteMany({ where: { id: { in: [owner!.id, colleague!.id] } } })
+      await prisma.$disconnect()
+    }
+  })

@@ -123,6 +123,21 @@ export const assertTriggerRunAdmission = async (
   if (executionOrigin.userId && authority?.status !== 'allowed') {
     throw new TriggerLaunchOriginError('uoa_identity_unverifiable', 'its original authorization is no longer valid')
   }
+  // A team-wide schedule acts as nobody, but somebody armed it and pays for
+  // it. When that person may no longer authorize the team's automation the
+  // schedule stops here, with the remedy a person can take, rather than
+  // queueing a run every occurrence that can never start.
+  const payer = executionOrigin.authorizer
+  if (payer) {
+    const standing = await (humanAuthorityAdmission ?? createUoaHumanAdmission(prisma))({
+      organizationId: payer.organizationId, teamId: payer.teamId, userId: payer.userId,
+      uoaIdentity: payer.uoaIdentity })
+    if (standing.status === 'unavailable') throw new HumanAuthorityDeferredError('unavailable')
+    if (standing.status !== 'allowed') {
+      throw new TriggerLaunchOriginError('uoa_identity_unverifiable',
+        'the person who set it up can no longer authorize it')
+    }
+  }
   if (organization.externalOrgId) await assertTriggerExecutionOriginTenant(prisma, executionOrigin,
     authority?.status === 'allowed' ? authority.entitlements : undefined)
   if (thread.channel.dashboardId && !await prisma.dashboard.findFirst({

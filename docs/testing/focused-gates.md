@@ -112,6 +112,10 @@ Document-trigger configuration and live reader permissions use
 `turbo run test:document-triggers --filter=@nessie/team-admin` with a migrated
 `DATABASE_URL` exported; see [document triggers](../standards/document-triggers.md#tests-that-hold-these-rules).
 
+Private and team-wide triggers (who reads one, and whose access its run has) use
+`turbo run test:trigger-visibility` on team-admin, API, worker and admin with a migrated
+`DATABASE_URL` exported; see [trigger visibility](../standards/trigger-visibility.md#tests-that-hold-these-rules).
+
 Whole-file preparation, research, source access, indexing recovery and bulk document actions use
 `turbo run test:document-workflow` on worker, API, knowledge and admin with
 `DATABASE_URL` exported. Run the headless admin `test:e2e:document-preview`

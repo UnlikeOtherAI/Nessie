@@ -1084,5 +1084,15 @@
     "setup": "Dans Sentry, créez une intégration interne et abonnez-vous aux webhooks de problèmes (issue). Pour chaque événement, ajoutez les webhooks d’erreurs (error). Collez cette URL dans l’intégration.",
     "invalid": "Choisissez une organisation, un projet, un tableau, un type de ticket et une épopée pour chaque projet Sentry.",
     "secretRequired": "Saisissez le secret client Sentry."
+  },
+  "visibility": {
+    "label": "À qui il est destiné",
+    "private": "Privé",
+    "team": "Pour toute l’équipe",
+    "privateHelp": "Vous seul voyez ce déclencheur. Il s’exécute en votre nom : l’agent peut donc utiliser les fichiers et les comptes connectés auxquels vous avez accès.",
+    "teamHelp": "Toutes les personnes qui peuvent utiliser cet agent voient ce déclencheur. Il s’exécute en tant qu’agent, avec l’accès dont l’agent dispose dans cette équipe, et jamais avec le vôtre.",
+    "privateTitle": "Vous seul voyez ce déclencheur, et il s’exécute avec votre accès",
+    "privateFact": "Privé. Vous seul le voyez, et il s’exécute avec votre accès aux fichiers et aux comptes connectés.",
+    "teamFact": "Pour toute l’équipe. Toutes les personnes qui peuvent utiliser cet agent le voient, et il s’exécute avec l’accès propre de l’agent."
   }
 }

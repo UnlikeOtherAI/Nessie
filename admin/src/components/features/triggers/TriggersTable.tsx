@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { DataTable, type DataTableColumn } from '../../shared/DataTable'
 import { Pill } from '../../primitives/Pill'
 import { triggerStateSentence } from '../../../lib/status-sentences'
+import { TriggerVisibilityPill } from './TriggerVisibilityField'
 import { formatRelativeTime, formatTimestamp, formatTriggerTarget, getScheduleSummary, getTriggerHealthMessage,
   getTriggerTone, getTriggerTypeLabel, type TriggerRegistryMaps } from './trigger-presentation'
 
@@ -26,7 +27,7 @@ export const TriggersTable = ({ emptyMessage, isLoading, onOpen, registry, trigg
       {row.status === 'error' || row.status === 'needs_reauthorization' ?
         <span className="block text-xs text-[color:var(--danger-text)]">{getTriggerHealthMessage(row)}</span> : null}
       <div className="mt-1 flex flex-wrap items-center gap-2 text-xs">
-        {status(row)}<span>{getTriggerTypeLabel(row)}</span>
+        {status(row)}<TriggerVisibilityPill visibility={row.visibility} /><span>{getTriggerTypeLabel(row)}</span>
         {/* A done one-off has no next run; when it ran is what is left to say. */}
         {row.done
           ? <span data-testid="trigger-last-run">{t('table.lastRan')}: {formatTimestamp(row.lastFiredAt)}</span>

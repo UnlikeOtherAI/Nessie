@@ -2,7 +2,7 @@ import { Prisma, type PrismaClient } from '@prisma/client'
 import { agentInTeamWhere, workflowInstallationInTeamWhere } from '@nessie/db'
 import { buildPage, decodeKeysetCursor, resolvePageLimit, type PaginationParams } from '@nessie/schemas'
 import { buildAgentVisibilityWhere, doneOneOffScheduleWhere, liveTriggerWhere,
-  personalAssistantTriggerAuthorWhere } from '@nessie/team-admin'
+  personalAssistantTriggerAuthorWhere, visibleTriggerWhere } from '@nessie/team-admin'
 import { mapTriggerRecord, TRIGGER_ADMIN_AUDIENCE } from './trigger-shared.js'
 
 /** The caller's own Personal Assistant triggers (`personal-assistant-triggers.ts` in @nessie/team-admin). */
@@ -26,6 +26,10 @@ export const triggerIndexWhere = (
 ): Prisma.AgentTriggerWhereInput => ({
   OR: [
     {
+      // An agent's team-wide triggers, and the viewer's own private ones on it
+      // (docs/standards/trigger-visibility.md): nobody else's, for an
+      // organisation owner or admin either.
+      ...visibleTriggerWhere(userId),
       agent: {
         AND: [agentInTeamWhere(teamId), buildAgentVisibilityWhere({ organizationId, userId })],
         agentKind: 'shared',

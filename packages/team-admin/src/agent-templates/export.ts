@@ -38,6 +38,7 @@ import { AgentStoreError } from '../agent-store/errors.js'
 import { agentGrantNeeds, agentReachedApps } from '../agent-store/publish/agent-facts.js'
 import { loadSourceChecklists, loadSourceDocuments } from '../agent-store/publish/sources.js'
 import { isOrganisationModelLane } from '../model-lanes.js'
+import { visibleTriggerWhere } from '../trigger-visibility.js'
 import { readTeamInterface } from '../team-interface.js'
 import { resolveLiveAgentPackage } from './catalogue.js'
 import {
@@ -154,17 +155,21 @@ const recordOf = (value: unknown): Record<string, unknown> =>
 
 /**
  * The agent's triggers as the import note describes them. A person's one-off
- * or exact message is theirs, not the agent's.
+ * or exact message is theirs, not the agent's, and so is somebody else's
+ * private trigger: the package carries the team's, and the downloader's own
+ * (docs/standards/trigger-visibility.md).
  */
 const loadTriggers = async (
   prisma: PrismaClient,
   agentId: string,
   checklistNames: ReadonlyMap<string, string>,
+  viewerUserId: string | null,
 ): Promise<ExportedTrigger[]> => {
   const rows = await prisma.agentTrigger.findMany({
     orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
     select: { config: true, description: true, name: true, type: true },
-    where: { agentId, type: { not: 'manual' }, workflowInstallationId: null },
+    where: { AND: [{ agentId, type: { not: 'manual' }, workflowInstallationId: null },
+      visibleTriggerWhere(viewerUserId)] },
   })
   return rows.flatMap((row): ExportedTrigger[] => {
     const config = recordOf(row.config)
@@ -249,7 +254,8 @@ const collectAgent = async (
       body, path: documentPath(document.folder, document.title, paths), role: document.role, title: document.title,
     })
   }
-  const triggers = await loadTriggers(prisma, agent.id, new Map(checklists.map((item) => [item.id, item.name])))
+  const triggers = await loadTriggers(prisma, agent.id, new Map(checklists.map((item) => [item.id, item.name])),
+    actor.actor.actorType === 'user' ? actor.actor.actorId : null)
   const portrait = await loadPortrait(deps, agent, place.organizationId, memberId)
   if (portrait === 'unreadable') leftOut.push({ agent: agent.name, kind: 'picture', name: null })
   const ownModel = !isOrganisationModelLane(agent)

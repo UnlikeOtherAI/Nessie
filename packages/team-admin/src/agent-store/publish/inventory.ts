@@ -98,7 +98,7 @@ export const loadPublishSources = async (
     loadSourceDocuments(prisma, agent),
     loadSourceMemories(prisma, agent),
     loadSourceChecklists(prisma, agent),
-    loadSourceSchedules(prisma, agent),
+    loadSourceSchedules(prisma, agent, actor.actor.actorType === 'user' ? actor.actor.actorId : null),
   ])
   const readable = await deps.readableMemoryIds(actor, agent.id, memories.travelling.map((memory) => memory.id))
   const latest = listing?.versions[0] ?? null

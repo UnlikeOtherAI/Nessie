@@ -1084,5 +1084,15 @@
     "setup": "In Sentry, create an internal integration and subscribe to issue webhooks. For every-event mode, also subscribe to error webhooks. Paste this URL into the integration.",
     "invalid": "Choose an organisation, project, board, ticket type and an epic for each Sentry project.",
     "secretRequired": "Enter the Sentry client secret."
+  },
+  "visibility": {
+    "label": "Who it is for",
+    "private": "Private",
+    "team": "Team-wide",
+    "privateHelp": "Only you see this trigger. It runs as you, so the agent can use the files and connected accounts you can.",
+    "teamHelp": "Everyone who can use this agent sees this trigger. It runs as the agent, with the access the agent has in this team, and never with yours.",
+    "privateTitle": "Only you see this trigger, and it runs with your access",
+    "privateFact": "Private. Only you see it, and it runs with your access to files and connected accounts.",
+    "teamFact": "Team-wide. Everyone who can use this agent sees it, and it runs with the agent’s own access."
   }
 }
