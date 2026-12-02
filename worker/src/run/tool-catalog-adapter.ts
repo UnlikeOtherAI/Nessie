@@ -27,9 +27,22 @@ const catalogInputSchema = (tool: BuiltinToolDefinition): Record<string, unknown
   // Claude rejects a root anyOf. In draft-07 a schema dependency on a
   // required field checks the same whole input, including each branch's
   // required and additionalProperties rules.
-  if ('anyOf' in derived && tool.parameters.required?.includes('action')) {
+  if ('anyOf' in derived && derived.anyOf && tool.parameters.required?.includes('action')) {
     const { anyOf, ...root } = derived
-    return { ...tool.parameters, ...root, dependencies: { action: { anyOf } }, type: 'object' }
+    // Tool clients use the root property types to encode arguments. In
+    // particular, a CRM object scope must arrive as an object, not JSON text.
+    const fieldTypes = new Map<string, string | undefined>()
+    for (const variant of anyOf) {
+      if (!('properties' in variant)) continue
+      for (const [name, field] of Object.entries(variant.properties)) {
+        const type = field && typeof field === 'object' && 'type' in field && typeof field.type === 'string'
+          ? field.type : undefined
+        fieldTypes.set(name, !fieldTypes.has(name) || fieldTypes.get(name) === type ? type : undefined)
+      }
+    }
+    const properties = { ...Object.fromEntries(Array.from(fieldTypes, ([name, type]) =>
+      [name, type === 'array' ? { type, items: {} } : type ? { type } : {}])), ...tool.parameters.properties }
+    return { ...tool.parameters, ...root, properties, dependencies: { action: { anyOf } }, type: 'object' }
   }
   return { ...tool.parameters, ...derived, type: 'object' }
 }
