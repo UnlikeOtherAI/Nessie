@@ -7,8 +7,9 @@
   "where": {
     "title": "Où le trouver",
     "items": [
-      "Dans la version préliminaire pour iPhone (iOS 17 ou version ultérieure), ouvrez la conversation depuis la carte de demande d’approbation ou d’autorisation pour y répondre.",
-      "Sur iPhone, ouvrez une conversation et touchez Messages pour afficher les autres rubriques, dont les fichiers. Pour revenir en arrière, touchez le bouton de retour ou balayez l’écran depuis le bord gauche.",
+      "Sur iPhone (l’aperçu, iOS 17 ou version ultérieure), commencez par l’onglet <strong>Canaux</strong> et ouvrez la conversation. Les cartes d’approbation et d’autorisation apparaissent dans la conversation : vous y répondez à cet endroit. Il n’est pas nécessaire d’ouvrir la conversation dans un navigateur.",
+      "Sur iPhone, les sections d’une conversation, comme <strong>Fichiers</strong>, sont visibles dans la conversation elle-même. Choisissez-en une pour l’ouvrir. Pour revenir en arrière, touchez le bouton Retour ou balayez depuis le bord gauche de l’écran.",
+      "Sur iPhone, utilisez les outils de la zone de message pour des tâches comme joindre des fichiers, fixer un objectif ou lancer une recherche approfondie. Les outils affichés dépendent de l’agent, de votre équipe et de vos autorisations.",
       "Dans le menu d’un message, copiez son lien pour l’ouvrir dans la conversation de la bonne équipe, ou marquez-le comme non lu pour vous.",
       "Ouvrez <strong>Messages non lus</strong> dans <strong>Canaux</strong> pour voir les messages comptés sur l’onglet. Seuls les messages non lus des canaux dont vous êtes membre sont comptés. Chaque fois que vous rejoignez un canal, le compteur de messages non lus repart de zéro.",
       "Dans <strong>Canaux</strong>, chaque section repliée affiche le nombre total d’éléments non lus qu’elle contient.",
@@ -148,7 +149,8 @@
       "Certaines cartes proposent plusieurs réponses. La proposition de l’Agent Designer, par exemple, comporte <strong>Accepter</strong>, <strong>Modifier</strong> et <strong>Refuser</strong>.",
       "Si vous êtes la personne qui doit approuver mais ne pouvez pas voir cette conversation, la carte arrive aussi dans votre conversation avec l’Assistant personnel.",
       "Pour les e-mails envoyés depuis votre propre Gmail, <strong>Approuver et ne plus demander</strong> ou <strong>Ne plus demander avant d’envoyer un e-mail</strong> (<strong>pour aujourd’hui</strong>, <strong>pour 30 jours</strong> ou <strong>jusqu’à ce que je le désactive</strong>) enregistre une règle. Vous pouvez la retirer dans <strong>Comptes connectés</strong>. Elle ne s’applique jamais à une planification ni à une automatisation.",
-      "Il n’existe pas de liste séparée des approbations. Elles se trouvent toujours dans la conversation dont elles sont issues."
+      "Il n’existe pas de liste séparée des approbations. Elles se trouvent toujours dans la conversation dont elles sont issues.",
+      "Répondez à une carte d’approbation ou d’autorisation avec les commandes de la carte elle-même, sur iPhone comme sur le web. Si une carte vous demande de vous connecter à un fournisseur, faites-le depuis la carte."
     ],
     "figureAlt": "Une carte de l’Agent Designer proposant un agent commercial, avec les boutons Accepter, Modifier et Refuser",
     "figureCaption": "Une carte réunit la question et la réponse au même endroit."
@@ -235,7 +237,8 @@
       "Si une conversation ne peut pas démarrer, votre message reste dans la zone de saisie et la raison s’affiche au-dessus, de sorte que rien de ce que vous avez écrit n’est perdu.",
       "Une fois que vous avez une conversation avec un agent, sa page d’accueil affiche <strong>Commencer par la dernière conversation</strong> dans le coin inférieur. Lorsque cette option est activée, choisir l’agent dans le menu ouvre votre dernière conversation au lieu de la page d’accueil. Pour revenir à la page d’accueil, choisissez à nouveau l’agent depuis cette conversation ; vous pourrez alors désactiver l’option.",
       "Un agent peut planifier un travail pour plus tard lorsque vous le lui demandez ; voir <automations>déclencheurs et automatisations</automations>.",
-      "Pour lire ou modifier les instructions, les outils et le modèle d’un agent, appuyez sur <strong>Ouvrir la page de l’agent</strong> dans la barre de titre de votre conversation avec lui ; voir <agents>agents</agents>."
+      "Pour lire ou modifier les instructions, les outils et le modèle d’un agent, appuyez sur <strong>Ouvrir la page de l’agent</strong> dans la barre de titre de votre conversation avec lui ; voir <agents>agents</agents>.",
+      "Une conversation qui s’exécute sur une IA locale ne peut répondre que tant que le modèle local est disponible. Si elle ne répond pas, vérifiez que le modèle fonctionne ou réessayez plus tard ; voir <localModels>les modèles locaux</localModels>."
     ]
   }
 }

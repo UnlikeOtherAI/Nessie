@@ -7,8 +7,9 @@
   "where": {
     "title": "Mistä sen löytää",
     "items": [
-      "Avaa iPhonen esikatseluversiossa (iOS 17 tai uudempi) keskustelu hyväksyntä- tai käyttöoikeuskortista ja vastaa pyyntöön.",
-      "Avaa iPhonessa keskustelu ja napauta Viestit, niin näet muut osiot, kuten tiedostot. Palaa takaisin napauttamalla paluupainiketta tai pyyhkäisemällä näytön vasemmasta reunasta oikealle.",
+      "iPhonessa (esikatselu, iOS 17 tai uudempi) aloita <strong>Kanavat</strong>-välilehdeltä ja avaa keskustelu. Hyväksyntä- ja käyttöoikeuskortit näkyvät keskustelussa, joten vastaat niihin siellä. Keskustelua ei tarvitse avata selaimessa.",
+      "iPhonessa keskustelun osiot, kuten <strong>Tiedostot</strong>, näkyvät keskustelussa itsessään. Avaa osio valitsemalla se. Palaat takaisin napauttamalla takaisin-painiketta tai pyyhkäisemällä näytön vasemmasta reunasta.",
+      "iPhonessa käytä viestikentän työkaluja esimerkiksi tiedostojen liittämiseen, tavoitteen asettamiseen tai syvätutkimuksen aloittamiseen. Näkyvät työkalut riippuvat agentista, tiimistäsi ja käyttöoikeuksistasi.",
       "Kopioi viestin valikosta linkki, joka avaa viestin oikean tiimin keskustelussa, tai merkitse viesti itsellesi lukemattomaksi.",
       "Avaa <strong>Kanavat</strong>-näkymässä <strong>Lukemattomat viestit</strong>, niin näet välilehden laskuriin sisältyvät viestit. Vain niiden kanavien lukemattomat viestit lasketaan mukaan, joiden jäsen olet. Kun liityt kanavalle, lukemattomien viestien määrä alkaa nollasta.",
       "Kohdassa <strong>Kanavat</strong> kukin suljettu osio näyttää, montako lukematonta kohdetta siinä on.",
@@ -148,7 +149,8 @@
       "Joissakin korteissa on useampi vastausvaihtoehto. Agent Designerin ehdotuksessa on esimerkiksi <strong>Hyväksy</strong>, <strong>Muokkaa</strong> ja <strong>Hylkää</strong>.",
       "Jos sinun pitää hyväksyä asia, mutta et näe kyseistä keskustelua, kortti tulee myös Personal Assistant -keskusteluusi.",
       "Omasta Gmailistasi lähtevästä sähköpostista <strong>Hyväksy, äläkä kysy uudelleen</strong> tai <strong>Lopeta sähköpostin lähettämisen kysyminen</strong> (<strong>tänään</strong>, <strong>30 päivän ajan</strong> tai <strong>kunnes kytken pois</strong>) tallentaa säännön. Voit perua sen kohdassa <strong>Yhdistetyt tilit</strong>. Sääntö ei koskaan koske aikataulua tai automaatiota.",
-      "Hyväksyntöjen erillistä luetteloa ei ole. Ne ovat aina siinä keskustelussa, josta ne tulivat."
+      "Hyväksyntöjen erillistä luetteloa ei ole. Ne ovat aina siinä keskustelussa, josta ne tulivat.",
+      "Vastaa hyväksyntä- tai käyttöoikeuskorttiin kortin omilla säätimillä, iPhonessa kuten verkossakin. Jos kortti pyytää kirjautumaan palveluntarjoajaan, tee se kortista."
     ],
     "figureAlt": "Agent Designerin kortti, joka ehdottaa myyntiagenttia, ja vaihtoehdot Hyväksy, Muokkaa ja Hylkää",
     "figureCaption": "Kortti on kysymys ja vastaus samassa paikassa."
@@ -235,7 +237,8 @@
       "Jos keskustelua ei voi aloittaa, viestisi pysyy kentässä ja syy näkyy sen yläpuolella, joten mitään kirjoittamaasi ei menetetä.",
       "Kun olet keskustellut agentin kanssa, sen aloitussivun alakulmassa näkyy <strong>Aloita viimeisimmästä keskustelusta</strong>. Kun se on päällä, valikosta agentin valitseminen avaa viimeisimmän keskustelusi aloitussivun sijaan. Palaa aloitussivulle valitsemalla agentti uudelleen kyseisestä keskustelusta; siellä voit kytkeä asetuksen pois.",
       "Agentti voi aikatauluttaa työtä myöhemmäksi, kun pyydät sitä; katso <automations>triggerit ja automaatiot</automations>.",
-      "Agentin ohjeiden, työkalujen ja mallin lukemiseen tai muuttamiseen paina keskustelusi otsikkopalkissa <strong>Avaa agentin sivu</strong>; katso <agents>agentit</agents>."
+      "Agentin ohjeiden, työkalujen ja mallin lukemiseen tai muuttamiseen paina keskustelusi otsikkopalkissa <strong>Avaa agentin sivu</strong>; katso <agents>agentit</agents>.",
+      "Paikallisella tekoälyllä toimiva keskustelu voi vastata vain, kun paikallinen malli on käytettävissä. Jos se ei vastaa, tarkista, että malli on käynnissä, tai yritä myöhemmin uudelleen; katso <localModels>paikalliset mallit</localModels>."
     ]
   }
 }

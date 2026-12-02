@@ -7,8 +7,9 @@
   "where": {
     "title": "Onde o encontrar",
     "items": [
-      "Na versão de pré-visualização para iPhone (iOS 17 ou posterior), abra a conversa a partir do cartão de aprovação ou de permissões para responder.",
-      "No iPhone, abra uma conversa e toque em Mensagens para ver as outras secções, como a dos ficheiros. Para voltar, toque no botão de retrocesso ou deslize o dedo a partir da margem esquerda do ecrã.",
+      "No iPhone (a pré-visualização, iOS 17 ou posterior), comece no separador <strong>Canais</strong> e abra a conversa. Os cartões de aprovação e de permissões aparecem na conversa, por isso responde-lhes aí. Não precisa de abrir a conversa num navegador.",
+      "No iPhone, as secções de uma conversa, como <strong>Ficheiros</strong>, estão visíveis na própria conversa. Escolha uma para a abrir. Para voltar, toque no botão de retroceder ou deslize a partir do limite esquerdo do ecrã.",
+      "No iPhone, use as ferramentas da caixa de mensagem para tarefas como anexar ficheiros, definir um objetivo ou iniciar uma pesquisa aprofundada. As ferramentas apresentadas dependem do agente, da sua equipa e das suas permissões.",
       "No menu da mensagem, copie a ligação para a abrir na equipa e na conversa certas ou marque-a como não lida para si.",
       "Abra <strong>Mensagens por ler</strong> em <strong>Canais</strong> para ver as mensagens incluídas na contagem do separador. Só são contabilizadas as mensagens não lidas dos canais de que faz parte. Sempre que entra num canal, a contagem de mensagens não lidas começa do zero.",
       "Em <strong>Canais</strong>, cada secção recolhida mostra o número total de itens por ler que contém.",
@@ -148,7 +149,8 @@
       "Alguns cartões oferecem mais de uma resposta. A proposta do Designer de Agentes, por exemplo, tem <strong>Aceitar</strong>, <strong>Editar</strong> e <strong>Recusar</strong>.",
       "Se é a pessoa que deve aprovar mas não consegue ver essa conversa, o cartão chega também à sua conversa com o Assistente Pessoal.",
       "Para email do seu próprio Gmail, <strong>Aprovar e não perguntar novamente</strong> ou <strong>Parar de perguntar antes de enviar email</strong> (<strong>por hoje</strong>, <strong>durante 30 dias</strong> ou <strong>até eu desativar</strong>) guarda uma regra. Pode revogá-la em <strong>Contas ligadas</strong>. Nunca se aplica a um agendamento ou a uma automatização.",
-      "Não existe uma lista separada de aprovações. Estão sempre na conversa de onde vieram."
+      "Não existe uma lista separada de aprovações. Estão sempre na conversa de onde vieram.",
+      "Responda a um cartão de aprovação ou de permissão com os controlos do próprio cartão, no iPhone como na web. Se um cartão lhe pedir para iniciar sessão num fornecedor, faça-o a partir do cartão."
     ],
     "figureAlt": "Um cartão do Designer de Agentes a propor um agente de vendas, com Aceitar, Editar e Recusar",
     "figureCaption": "Um cartão é a pergunta e a resposta no mesmo lugar."
@@ -235,7 +237,8 @@
       "Se uma conversa não puder ser iniciada, a sua mensagem fica na caixa e o motivo aparece por cima, para que nada do que escreveu se perca.",
       "Depois de ter uma conversa com um agente, a página de abertura mostra <strong>Começar com a conversa mais recente</strong> no canto inferior. Com a opção ativa, escolher o agente no menu abre a sua conversa mais recente em vez da página de abertura. Escolha o agente de novo a partir da própria conversa para voltar à página de abertura, onde a pode desativar.",
       "Um agente pode agendar trabalho para mais tarde quando lho pede; veja <automations>gatilhos e automatizações</automations>.",
-      "Para ler ou alterar as instruções, ferramentas e modelo de um agente, carregue em <strong>Abrir página do agente</strong> na barra de título da sua conversa com ele; veja <agents>agentes</agents>."
+      "Para ler ou alterar as instruções, ferramentas e modelo de um agente, carregue em <strong>Abrir página do agente</strong> na barra de título da sua conversa com ele; veja <agents>agentes</agents>.",
+      "Uma conversa que funciona com IA local só pode responder enquanto o modelo local estiver disponível. Se não responder, verifique se o modelo está em execução ou tente mais tarde; consulte <localModels>os modelos locais</localModels>."
     ]
   }
 }

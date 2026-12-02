@@ -7,8 +7,9 @@
   "where": {
     "title": "Sådan finder du den",
     "items": [
-      "I prøveversionen til iPhone (iOS 17 eller nyere) kan du svare ved at åbne samtalen fra kortet med anmodningen om godkendelse eller tilladelse.",
-      "Åbn en samtale på iPhone, og tryk på Beskeder for at se de tilgængelige sektioner, f.eks. filer. Gå tilbage ved at trykke på tilbageknappen eller stryge ind fra skærmens venstre kant.",
+      "På iPhone (forhåndsvisningen, iOS 17 eller nyere) skal du starte fra fanen <strong>Kanaler</strong> og åbne samtalen. Godkendelses- og tilladelseskort vises i samtalen, så du svarer på dem dér. Du behøver ikke åbne samtalen i en browser.",
+      "På iPhone er en samtales sektioner, f.eks. <strong>Filer</strong>, synlige i selve samtalen. Vælg en for at åbne den. Du går tilbage ved at trykke på tilbageknappen eller stryge ind fra skærmens venstre kant.",
+      "På iPhone bruger du beskedfeltets værktøjer til opgaver som at vedhæfte filer, sætte et mål eller starte dyb research. Hvilke værktøjer der vises, afhænger af agenten, dit team og dine tilladelser.",
       "Kopiér linket i beskedens menu for at åbne den i det rette team og den rette samtale, eller markér den som ulæst for dig selv.",
       "Åbn <strong>Ulæste beskeder</strong> under <strong>Kanaler</strong> for at se beskederne bag tallet på fanen. Kun ulæste beskeder i kanaler, du er medlem af, tæller med. Når du tilmelder dig en kanal, starter antallet af ulæste beskeder på nul.",
       "Under <strong>Kanaler</strong> viser hver sammenfoldet sektion det samlede antal ulæste elementer i sektionen.",
@@ -148,7 +149,8 @@
       "Nogle kort tilbyder mere end ét svar. Agentdesignerens forslag har fx <strong>Accepter</strong>, <strong>Rediger</strong> og <strong>Afvis</strong>.",
       "Hvis du er den person, der skal godkende, men ikke kan se den samtale, kommer kortet også til din Personlige assistent-samtale.",
       "For mail fra din egen Gmail gemmer <strong>Godkend, og spørg ikke igen</strong> eller <strong>Stop med at spørge før afsendelse af mail</strong> (<strong>for i dag</strong>, <strong>for 30 dage</strong> eller <strong>indtil jeg slår det fra</strong>) en regel. Du kan tage den tilbage under <strong>Forbundne konti</strong>. Den gælder aldrig for en plan eller en automatisering.",
-      "Der findes ingen særskilt liste over godkendelser. De ligger altid i den samtale, de kom fra."
+      "Der findes ingen særskilt liste over godkendelser. De ligger altid i den samtale, de kom fra.",
+      "Svar på et godkendelses- eller tilladelseskort med kortets egne knapper, på iPhone ligesom på nettet. Hvis et kort beder dig logge ind hos en udbyder, gør du det fra kortet."
     ],
     "figureAlt": "Et kort fra Agentdesigneren, der foreslår en salgsagent, med Accepter, Rediger og Afvis",
     "figureCaption": "Et kort er spørgsmålet og svaret samlet ét sted."
@@ -235,7 +237,8 @@
       "Hvis en samtale ikke kan startes, bliver din besked i boksen, og årsagen vises over den, så intet af det, du har skrevet, går tabt.",
       "Når du har en samtale med en agent, viser dens startside <strong>Start med seneste samtale</strong> i nederste hjørne. Når det er slået til, åbner valg af agenten i menuen din seneste samtale i stedet for startsiden. Vælg agenten igen inde i samtalen for at komme tilbage til startsiden, hvor du kan slå det fra.",
       "En agent kan planlægge arbejde til senere, når du beder om det; se <automations>triggere og automatiseringer</automations>.",
-      "For at læse eller ændre en agents instruktioner, værktøjer og model skal du trykke på <strong>Åbn agentens side</strong> i titellinjen i din samtale med den; se <agents>agenter</agents>."
+      "For at læse eller ændre en agents instruktioner, værktøjer og model skal du trykke på <strong>Åbn agentens side</strong> i titellinjen i din samtale med den; se <agents>agenter</agents>.",
+      "En samtale, der kører på lokal AI, kan kun svare, mens den lokale model er tilgængelig. Svarer den ikke, så tjek at modellen kører, eller prøv igen senere; se <localModels>lokale modeller</localModels>."
     ]
   }
 }

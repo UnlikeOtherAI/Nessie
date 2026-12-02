@@ -15,6 +15,7 @@ import { DocFigure } from './doc-media'
 const tags = linkTags({
   agents: '/docs/agents',
   automations: '/docs/agent-automations',
+  localModels: '/docs/local-models',
 })
 
 export const AgentConversationsPage = () => {
