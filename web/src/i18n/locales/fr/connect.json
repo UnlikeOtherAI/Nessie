@@ -95,7 +95,7 @@
     "steps": [
       "Basculez vers l'équipe que vous souhaitez ajouter.",
       "Ouvrez <strong>Vos paramètres › Sécurité › Nessie MCP</strong>, ouvrez le programme et sélectionnez le bouton <strong>Ajouter</strong> pour cette équipe.",
-      "Si le programme peut lire les courriels, choisissez les boîtes de courrier pour cette équipe et sélectionnez <strong>Ajouter l'équipe avec ces boîtes de courrier</strong> ou <strong>Ajouter l'équipe sans courrier</strong>."
+      "Vous autorisez l’accès une seule fois pour toutes vos équipes. Pour partager des boîtes mail dans une autre équipe, ouvrez le programme dans cette équipe et choisissez les boîtes avant de confirmer."
     ],
     "after": [
       "Pour inclure toutes les équipes que vous pouvez utiliser, ouvrez le programme dans l'équipe où vous l'avez connecté et sélectionnez <strong>Autoriser toutes les équipes</strong> lorsque cela est disponible."

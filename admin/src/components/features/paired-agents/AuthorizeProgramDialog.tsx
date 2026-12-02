@@ -11,7 +11,7 @@ import { Dialog } from '../../shared/Dialog'
 import { FormActions, FormError, FormSuccess } from '../../shared/FormActions'
 import { AuthorizationTeamsProgress } from './AuthorizationTeamsProgress'
 import { AuthorizeProgramTeams } from './AuthorizeProgramTeams'
-import { otherAccessibleTeams, pendingTeamLabel } from './authorization-team-steps'
+import { pendingTeamLabel } from './authorization-team-steps'
 import { MailboxChoices, useMailboxSelection } from './MailboxChoices'
 import { PairingDecision, useGrantedScopes, usePairingTenantReady } from './PairingDecision'
 import { useAuthorizationTeamSteps } from './useAuthorizationTeamSteps'
@@ -68,8 +68,6 @@ export const AuthorizeProgramDialog = ({
     decide.mutate(
       {
         allTeams: approve && allTeams,
-        additionalTeams: approve && allTeams && granted.includes('mail_read')
-          ? otherAccessibleTeams(me).map(team => ({ organizationRef: team.organizationId, teamRef: team.teamId })) : [],
         approve,
         mailboxSelections: approve && granted.includes('mail_read') ? mailboxes : [],
         requestId,
