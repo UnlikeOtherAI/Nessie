@@ -1,4 +1,5 @@
 import Combine
+import os
 import SwiftUI
 import UIKit
 
@@ -45,6 +46,9 @@ final class PhoneStackHost: NSObject, UINavigationControllerDelegate, UIGestureR
 
   static weak var current: PhoneStackHost?
   static var backlog: [String] = []
+  /// What the stack was told and what it showed, at debug level: `log stream --level debug
+  /// --predicate 'category == "stack"'`. Kinds and counts only, never an address or a name.
+  static let log = Logger(subsystem: "com.unlikeotherai.nessie", category: "stack")
   /// The layer the page publishes the shell's own controls under (`SHELL_LAYER_KEY`).
   static let shellLayer = "shell"
 
@@ -211,7 +215,12 @@ final class PhoneStackHost: NSObject, UINavigationControllerDelegate, UIGestureR
   // MARK: - Messages
 
   func receive(_ json: String) {
-    guard let message = try? JSONDecoder().decode(StackMessage.self, from: Data(json.utf8)) else { return }
+    guard let message = try? JSONDecoder().decode(StackMessage.self, from: Data(json.utf8)) else {
+      Self.log.error("a message could not be read")
+      return
+    }
+    Self.log.debug(
+      "told \(message.t, privacy: .public) \(message.kind ?? "", privacy: .public) depth \(message.depth ?? -1)")
     adoptWeb()
     switch message.t {
     case "reset": idle()
