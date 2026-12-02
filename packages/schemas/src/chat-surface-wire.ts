@@ -41,13 +41,18 @@ export const chatComponentCardKinds = {
   allowed_by_rule: 'RuleReceipt',
 } as const
 
+/** A message has a display-only projection and no corresponding visual component. */
+export const CHAT_CARD_TEXT_COMPONENT = 'CardTextPresentation' as const
+
 export type ChatComponentName = typeof chatComponentMessageParts[keyof typeof chatComponentMessageParts]
   | typeof chatComponentCardKinds[keyof typeof chatComponentCardKinds]
 const names = new Set<string>([...Object.values(chatComponentMessageParts), ...Object.values(chatComponentCardKinds)])
 const nameSchema = z.custom<ChatComponentName>(value => typeof value === 'string' && names.has(value))
 const sourceBinding = z.object({ '@path': z.literal('/source') }).strict()
 const componentId = z.string().regex(/^[\p{XID_Start}_][\p{XID_Continue}]*$/u)
-const childNode = z.object({ id: componentId, component: nameSchema, source: sourceBinding }).strict()
+const childNode = z.object({
+  id: componentId, component: nameSchema.or(z.literal(CHAT_CARD_TEXT_COMPONENT)), source: sourceBinding,
+}).strict()
 const columnNode = z.object({
   id: z.literal('root'), component: z.literal('Column'), '@catalogId': z.literal(BASIC_CATALOG_ID),
   children: z.array(componentId).max(names.size),
@@ -81,6 +86,7 @@ export function readChatComponents(
   for (const id of root.children) {
     const node = nodes.get(id)
     if (!node || node.component === 'Column' || node.id !== node.component) return
+    if (node.component === CHAT_CARD_TEXT_COMPONENT) continue
     result.push(node.component)
   }
   return result

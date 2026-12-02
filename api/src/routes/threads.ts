@@ -39,6 +39,7 @@ import { registerCreateThreadMessageRoute } from './thread-message-create.js'
 import { registerAnnouncementConfirmationRoutes } from './announcement-confirmations.js'
 import { registerThreadReplyRoutes } from './thread-replies.js'
 import { registerThreadActivityRoutes } from './thread-activity.js'
+import { registerThreadCardTextRoute } from './thread-card-text.js'
 import { registerThreadStreamRoute } from './thread-stream.js'
 import { registerUnreadDirectMessageRoutes } from './unread-direct-messages.js'
 import type { RouteDeps } from './types.js'
@@ -105,6 +106,7 @@ export const registerThreadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
   })
 
   registerCreateThreadMessageRoute(app, deps)
+  registerThreadCardTextRoute(app, deps)
   registerAnnouncementConfirmationRoutes(app, deps)
   registerThreadReplyRoutes(app, deps)
   // Live document composition (bootstrap + address-bar retarget). Split out for
