@@ -2,25 +2,6 @@ import SwiftUI
 
 typealias ChatAction = (String, String) -> Void
 
-enum ChatDestination {
-  // The native router accepts precisely the channel views it owns. Settings,
-  // tools and installation flows are handed to the existing application shell.
-  static func owns(_ path: String) -> Bool {
-    if ["/channels", "/threads", "/unread-messages"].contains(path) { return true }
-    let parts = path.split(separator: "/")
-    guard parts.count >= 2, parts[0] == "channels", UUID(uuidString: String(parts[1])) != nil else {
-      return false
-    }
-    if parts.count == 2 { return true }
-    if parts.count == 3 { return ["files", "info", "search"].contains(String(parts[2])) }
-    guard parts.count >= 4, parts[2] == "threads", UUID(uuidString: String(parts[3])) != nil else {
-      return false
-    }
-    return parts.count == 4
-      || (parts.count == 6 && parts[4] == "replies" && UUID(uuidString: String(parts[5])) != nil)
-  }
-}
-
 struct ChatWorkspace: View {
   @EnvironmentObject private var palette: ChatPalette
   let api: ChatAPI

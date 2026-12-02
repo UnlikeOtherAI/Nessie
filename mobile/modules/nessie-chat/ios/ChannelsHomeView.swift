@@ -244,11 +244,6 @@ struct RecentChannel: Hashable {
   let title: String
 }
 
-/// A screen the home pushes: a conversation path the chat page understands.
-struct ChannelsRoute: Hashable {
-  let path: String
-}
-
 /// What the Channels home asks of the navigation stack that hosts it. The stack owns
 /// every screen above the home, so the home only says which conversation to open.
 final class ChannelsHomeNavigation: ObservableObject {
@@ -514,15 +509,5 @@ struct ChannelsTeamButton: View {
     }
     .fixedSize()
     .foregroundStyle(palette.railInk)
-  }
-}
-
-extension ChannelsRoute {
-  /// The paths the native chat page draws (`ChatWorkspace.swift`).
-  static func isNative(_ path: String) -> Bool {
-    if ["/threads", "/unread-messages"].contains(path) { return true }
-    let parts = path.split(separator: "/")
-    guard parts.count >= 2, parts[0] == "channels", UUID(uuidString: String(parts[1])) != nil else { return false }
-    return parts.count == 2 || (parts.count >= 4 && parts[2] == "threads") || (parts.count == 3 && parts[2] == "info")
   }
 }

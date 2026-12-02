@@ -102,6 +102,10 @@ creation control on the Channels list only.
 
 ## Opening a conversation
 
+From Channels, tapping an unread message or a search result opens its full
+address in the web conversation so it can jump to the message. Plain room
+and reply paths open in the native stack.
+
 A screen opens with what the previous one already knew. The Channels home
 remembers its reads for the team (`ChatSeeds`): a conversation's name, star and
 menu are in the bar before the push, and the page draws from that directory
@@ -188,7 +192,10 @@ Signed out, the page has the whole window, as on an iPhone.
 - `pnpm --filter @nessie/mobile test`: `native-stack.test.ts` covers the bar
   translation, every icon's symbol, the message parsers and the iPad's sections;
   `native-shell.test.ts` covers what an iPad with its own columns advertises.
-- The Swift side has no unit suite. Build the preview app and follow
+- Compile `mobile/modules/nessie-chat/ios/ChatDestination.swift` with
+  `mobile/test/chat-destination/main.swift` using `swiftc` and run the binary
+  to check which message links the native stack hands to the web conversation.
+- Build the preview app and follow
   [the interface demo](../../interface/README.md#run-the-demo) on a simulator.
   The stack logs what it was told and what it showed at debug level, kinds and
   counts only: `xcrun simctl spawn <udid> log stream --level debug --predicate

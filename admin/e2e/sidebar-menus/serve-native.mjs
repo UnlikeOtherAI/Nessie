@@ -48,7 +48,7 @@ const fixtures = new Map([...teamNames.keys()].map(team => [team, createSidebarM
   session: account => session(account, team),
   unreadMessages: [{ channelId: channel.id, channelLabel: channel.label, unreadCount: 3,
     latestMessage: { content: update.content, createdAt: update.createdAt },
-    href: '/channels/' + channel.id + '/threads/' + thread }],
+    href: '/channels/' + channel.id + '/threads/' + thread + '?message=' + update.id }],
 })]))
 let favoriteState = null
 const server = await createServer({
