@@ -65,9 +65,11 @@ export const grantNewAssistantPrivateMailboxAccess = async (
       delegationMode: 'act_as_requesting_user', deletedAt: null, systemManaged: true },
   })
   if (!agent) return
-  const owner = agent.ownerUserId ? { ownerUserId: agent.ownerUserId } : { ownerUserId: { not: null } }
+  // An organisation's assistant serves every member; one that belongs to a person serves that person.
   const mailboxes = await tx.mailboxConnection.findMany({
-    select: { id: true, ownerUserId: true }, where: { organizationId: input.organizationId, teamId: null, ...owner },
+    select: { id: true, ownerUserId: true },
+    where: { organizationId: input.organizationId, teamId: null,
+      ownerUserId: agent.ownerUserId ?? { not: null } },
   })
   await tx.mailboxConnectionAgentAccess.createMany({
     data: mailboxes.flatMap((mailbox) => mailbox.ownerUserId ? [{
@@ -79,11 +81,11 @@ export const grantNewAssistantPrivateMailboxAccess = async (
   const google = await tx.commsConnection.findMany({
     select: { grantedScopes: true, id: true, ownerUserId: true },
     where: { organizationId: input.organizationId, provider: 'google', status: { not: 'disconnected' },
-      transferredAt: null, ...owner },
+      transferredAt: null, ...(agent.ownerUserId ? { ownerUserId: agent.ownerUserId } : {}) },
   })
   await tx.gmailMailboxAgentAccess.createMany({
-    data: google.flatMap((connection) => connection.ownerUserId && hasGmailMailboxScopes(connection.grantedScopes)
-      ? [{ agentId: input.agentId, connectionId: connection.id, ownerUserId: connection.ownerUserId }] : []),
+    data: google.filter((connection) => hasGmailMailboxScopes(connection.grantedScopes)).map((connection) =>
+      ({ agentId: input.agentId, connectionId: connection.id, ownerUserId: connection.ownerUserId })),
     skipDuplicates: true,
   })
 }
