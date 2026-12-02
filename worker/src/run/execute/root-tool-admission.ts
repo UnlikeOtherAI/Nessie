@@ -21,10 +21,15 @@ export class RootToolOutcomeUnknownError extends Error {
 export const runRootBudgetedTool = async <T>(prisma: PrismaClient, input: {
   rootRunId: string; runId: string; toolCallId: string; child?: boolean; toolName?: string;
   activeMs?: number; orchestration?: boolean; signal?: AbortSignal
+  /**
+   * The tool's usage is fully known even when it throws: a built-in with no
+   * effect outside Nessie spends one tool call and the time measured here.
+   */
+  knownUsageOnFailure?: boolean
 }, work: (signal: AbortSignal, expiresBy?: Date) => Promise<T>): Promise<T> => {
   input.signal?.throwIfAborted()
   const execution = invocationExecutionOf(input.runId)
-  const { toolName, ...admission } = input
+  const { toolName, knownUsageOnFailure, ...admission } = input
   const owned = { ...admission, execution }
   const reservation = await reserveRootToolCall(prisma, owned).catch(rethrowRootBudgetAdmission)
   if (reservation.replay && reservation.orchestration && input.orchestration && execution) {
@@ -78,9 +83,13 @@ export const runRootBudgetedTool = async <T>(prisma: PrismaClient, input: {
     // ended the call on purpose: its time is known to here, and an unknown
     // state would refuse the Continue that follows a Pause. Whether its effect
     // happened stays the effect ledger's question (`tool-effect-ledger.ts`).
+    // A built-in read that failed (a working-context page, a catalogue load)
+    // cost its one call and its time, both known here; settling it unknown
+    // refused every later inference and ended the whole run as
+    // `root_usage_unknown`.
     const interrupted = runInterruptionOf(controller.signal, error) !== null
     await settleRootToolCall(prisma, { ...owned,
-      status: reservation.orchestration || interrupted ? 'confirmed' : 'unknown',
+      status: reservation.orchestration || interrupted || knownUsageOnFailure ? 'confirmed' : 'unknown',
       activeMs: reservation.orchestration ? 0 : Date.now() - startedAt })
     throw error
   } finally {
