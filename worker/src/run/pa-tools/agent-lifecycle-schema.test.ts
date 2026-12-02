@@ -11,7 +11,8 @@ test('Agent Designer trigger update exposes every editable lifecycle field', () 
     'targetChannelId', 'targetThreadId', 'triggerId', 'visibility',
   ])
   // Whose the trigger is, as the editor asks it (docs/standards/trigger-visibility.md).
-  assert.deepEqual(tool.parameters.properties?.['visibility']?.enum, ['private', 'team'])
+  const visibility = tool.parameters.properties['visibility'] as { enum?: string[] } | undefined
+  assert.deepEqual(visibility?.enum, ['private', 'team'])
   assert.deepEqual(tool.parameters.required, ['triggerId'])
   assert.equal(tool.identityDelegatedOnly, true)
 })
