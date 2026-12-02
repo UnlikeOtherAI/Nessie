@@ -2,9 +2,11 @@ import {
   MailAutomationSettingsInputSchema, MailAutomationSettingsSchema, MailSyncSettingsSchema, SetMailSyncSettingsSchema,
   UpdateMailboxConnectionProgramInputSchema, parseListedAccountId, type AuthorizedActionContext,
 } from '@nessie/schemas'
+import { selectedTeamIdOf } from '@nessie/db'
 import {
-  MailboxConnectionError, listMailboxConnectionsForUser, loadManageableMailboxConnection,
-  mailAutomationSettings, mailSyncSettings, readEditableMailboxConnection, verifyMailboxConnection,
+  CommsConnectionManagementError, MailboxConnectionError, listMailboxConnectionsForUser,
+  loadManageableMailboxConnection, mailAutomationSettings, mailSyncSettings, queueOwnedCommsConnectionSync,
+  readEditableMailboxConnection, verifyMailboxConnection,
 } from '@nessie/team-admin'
 import { z } from 'zod'
 import { mailboxActingMember } from '../../routes/mailbox-connections.js'
@@ -174,6 +176,30 @@ export const clientsMailAccountTools = (): McpToolDefinition[] => [
       return mailboxAnswer(async () => verifyMailboxConnection(context.prisma,
         await loadManageableMailboxConnection(context.prisma, test),
         { encryptionSecret: deps.encryptionKeyRing, sourceActor: actor }))
+    }),
+  },
+  {
+    name: 'nessie_clients_mail_account_resync', title: 'Sync a Google account again', effect: 'write',
+    description: 'Queue a fresh sync of a Google account you own and selected for this program, as Sync again on its page does. Pass comms:<id> from nessie_clients_mailbox_connect_result_get. It reads nothing back and changes no permission; an account that needs signing in again is repaired by the person with nessie_clients_mailbox_connect_start. A Microsoft account is synced again by the person on its page.',
+    inputSchema: { accountId },
+    run: (context, input) => withAccounts(context, 'clients_write', async (_runtime, actor) => {
+      const selected = account(input.accountId)
+      if (selected.kind !== 'comms') {
+        throw new CommsChannelError(409, 'NOT_A_PROVIDER_ACCOUNT',
+          'Only a Google account is synced again. Check an IMAP/SMTP account with nessie_clients_mailbox_test.')
+      }
+      await requireSelectedAccount(context, selected)
+      try {
+        await queueOwnedCommsConnectionSync(context.prisma, {
+          connectionId: selected.id, organizationId: actor.tenant.organizationId,
+          teamId: selectedTeamIdOf(actor.tenant), userId: actor.actor.actorId,
+        })
+      } catch (error) {
+        if (!(error instanceof CommsConnectionManagementError)) throw error
+        throw new CommsChannelError(error.code === 'CONNECTION_NOT_FOUND' ? 404 : 409,
+          error.code === 'CONNECTION_NOT_FOUND' ? 'ACCOUNT_NOT_FOUND' : error.code, error.message)
+      }
+      return { queued: true }
     }),
   },
   {
