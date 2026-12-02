@@ -1,5 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
-import { SmsDomainError } from './sms-domain.js'
+import { personalSmsScope } from './personal-sms-scope.js'
+import { SmsDomainError, lockSmsNumber } from './sms-domain.js'
 import { buildAgentActorContext, startAgentRun } from './agent-run-start.js'
 import { captureRunBillingOrigin } from './run-billing-origin.js'
 import { createHash } from 'node:crypto'
@@ -38,7 +39,8 @@ export const requestPersonalGuestBooking = async (prisma: PrismaClient, input: {
   if (!await input.authorize()) throw new SmsDomainError('SMS_BOOKING_AUTHORITY_UNAVAILABLE')
   const owner = await captureRunBillingOrigin(prisma, { organizationId: input.organizationId,
     teamId: input.teamId, grantorUserId: input.ownerUserId })
-  if (!owner?.uoaIdentity) throw new SmsDomainError('SMS_BOOKING_OWNER_UNAVAILABLE')
+  const identity = owner?.uoaIdentity
+  if (!identity) throw new SmsDomainError('SMS_BOOKING_OWNER_UNAVAILABLE')
   const key = personalGuestBookingKey(input.origin)
   const purpose = input.origin.kind === 'sms' ? PERSONAL_SMS_BOOKING_PURPOSE : PERSONAL_VOICE_BOOKING_PURPOSE
   const source = input.origin.kind === 'sms' ? 'SMS' : 'telephone'
@@ -61,6 +63,40 @@ export const requestPersonalGuestBooking = async (prisma: PrismaClient, input: {
       }
       return
     }
+    await lockSmsNumber(tx, input.numberId)
+    const allocation = await tx.smsAllocation.findFirst({
+      where: { id: input.allocationId, numberId: input.numberId, endedAt: null,
+        personalOwnerSub: identity.subject,
+        endpoint: { organizationId: input.organizationId, teamId: input.teamId } },
+      include: { endpoint: true, number: true, voiceBinding: true },
+    })
+    if (!allocation) throw new SmsDomainError('GUEST_BOOKING_BINDING_CHANGED')
+    const origin = input.origin
+    if (origin.kind === 'sms') {
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${allocation.endpointId}))`
+      const [receipt, delegate] = await Promise.all([
+        tx.smsReceipt.findFirst({ where: { id: origin.receiptId, allocationId: allocation.id } }),
+        tx.commsEndpointAgentAccess.findFirst({ where: { endpointId: allocation.endpointId,
+          agentId: input.responderId, grantedByUserId: input.grantorUserId,
+          mode: 'auto', updatedAt: new Date(origin.delegateRevision) } }),
+      ])
+      if (!receipt || personalSmsScope(receipt, allocation) !== 'personal_guest' || !delegate) {
+        throw new SmsDomainError('GUEST_BOOKING_BINDING_CHANGED')
+      }
+    } else {
+      const call = await tx.phoneCall.findFirst({ where: { id: origin.callId, allocationId: allocation.id,
+        organizationId: input.organizationId, teamId: input.teamId,
+        direction: 'inbound', callerAccessScope: 'personal_guest', callerSubject: origin.callerSubject,
+        callerTokenVersion: origin.callerTokenVersion, agentId: input.responderId, bindingRevision: origin.bindingRevision,
+        endedAt: null, billingState: 'reserved', callerProofExpiresAt: { gt: new Date() } },
+      select: { id: true } })
+      const binding = allocation.voiceBinding
+      if (!call || !allocation.number.voiceAllowed || (binding
+        ? !binding.inboundEnabled || binding.agentId !== input.responderId || binding.revision !== origin.bindingRevision
+        : input.agentId !== input.responderId)) {
+        throw new SmsDomainError('GUEST_BOOKING_BINDING_CHANGED')
+      }
+    }
     if (input.origin.kind === 'voice') {
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`voice-bookings:${input.origin.callId}`}))`
       const count = await tx.smsOperation.count({ where: { organizationId: input.organizationId,
@@ -75,6 +111,22 @@ export const requestPersonalGuestBooking = async (prisma: PrismaClient, input: {
         ] } })
       if (daily >= 30) throw new SmsDomainError('GUEST_BOOKING_LIMIT')
     }
+    const sourceKey = { guestBookingAllocationId: allocation.id, guestBookingKind: origin.kind }
+    const trigger = await tx.agentTrigger.upsert({
+      where: { guestBookingAllocationId_guestBookingKind: sourceKey },
+      create: { ...sourceKey, agentId: input.agentId, type: 'event' },
+      update: {},
+      select: { id: true, agentId: true, enabled: true, status: true },
+    })
+    if (trigger.agentId !== input.agentId || !trigger.enabled || trigger.status !== 'active') {
+      throw new SmsDomainError('GUEST_BOOKING_BINDING_CHANGED')
+    }
+    const deliveredAt = new Date()
+    const delivery = await tx.agentTriggerDelivery.create({ data: {
+      id: key, triggerId: trigger.id, dedupeKey: key, source: purpose,
+      status: 'delivered', deliveredAt,
+    }, select: { id: true } })
+    await tx.agentTrigger.update({ where: { id: trigger.id }, data: { lastFiredAt: deliveredAt } })
     // This isolated thread is reachable in the owner's PA Conversations list.
     // The guest's SMS renderer never reads it or any approval/run output.
     const thread = await tx.thread.create({ data: { channelId: input.channelId, agentId: input.agentId,
@@ -86,8 +138,9 @@ export const requestPersonalGuestBooking = async (prisma: PrismaClient, input: {
         + 'Do not read private events, contact anyone, change these fields, or claim booking before approval.\n'
         + JSON.stringify(booking), metadata: { personalGuestBookingRequestId: key } } })
     const actorContext = buildAgentActorContext({ ...input, threadId: thread.id,
-      effectiveUserId: input.ownerUserId, uoaIdentity: owner.uoaIdentity, source: purpose })
+      effectiveUserId: input.ownerUserId, uoaIdentity: identity, source: purpose })
     const run = await startAgentRun(tx, { ...input, threadId: thread.id, messageId: kickoff.id, actorContext,
+      triggerId: trigger.id, triggerDeliveryId: delivery.id,
       purpose: `Ask the owner to confirm a teammate’s ${source} scheduling request` })
     await tx.smsOperation.create({ data: { organizationId: input.organizationId, key,
       numberId: input.numberId, actorUserId: input.grantorUserId, kind: personalGuestBookingKind(purpose), state: 'claimed',

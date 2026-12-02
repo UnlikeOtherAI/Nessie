@@ -6167,6 +6167,9 @@ model RunThreadPendingMessage {
 model AgentTrigger {
   personalInferenceAuthorization Json? @map("personal_inference_authorization")
   personalInferenceAuthorizationRevision Int @default(0) @map("personal_inference_authorization_revision")
+  guestBookingAllocationId String?                   @map("guest_booking_allocation_id") @db.Uuid
+  guestBookingKind         String?                   @map("guest_booking_kind")
+  guestBookingAllocation   SmsAllocation?            @relation(fields: [guestBookingAllocationId], references: [id], onDelete: Cascade)
   personalSmsAccessId      String?                   @unique @map("personal_sms_access_id") @db.Uuid
   personalSmsAccess        CommsEndpointAgentAccess? @relation(fields: [personalSmsAccessId], references: [id], onDelete: Cascade)
   crmWatchId               String?                   @unique @map("crm_watch_id") @db.Uuid
@@ -6256,6 +6259,7 @@ model AgentTrigger {
   // 20260530170400_trigger_index_prune — it is a strict prefix of the 5-col
   // index below, which already serves every query the shorter one could.
   @@index([type, enabled, status, nextRunAt, schedulerClaimedAt])
+  @@unique([guestBookingAllocationId, guestBookingKind], map: "agent_triggers_guest_booking_source_key")
   @@map("agent_triggers")
 }
 
@@ -15439,6 +15443,7 @@ model SmsAllocation {
   receipts SmsReceipt[]
   voiceBinding PhoneVoiceBinding?
   phoneCalls PhoneCall[]
+  guestBookingTriggers AgentTrigger[]
   @@index([numberId, endedAt])
   @@map("sms_allocations")
 }
