@@ -126,6 +126,8 @@ runDatabaseTest('an assignment start acknowledges; ended work, no starter and an
     return prisma.agentTicketWork.create({ data: {
       organizationId: s.organizationId, triggerId: null, agentId: input.agentId ?? s.agentId, taskId: other.id,
       projectId: s.projectId, threadId: work.threadId, status: input.status, startedByUserId: input.startedByUserId,
+      // Ended work must say when and why (agent_ticket_work_ended_known).
+      ...(['done', 'cancelled', 'failed'].includes(input.status) ? { endedAt: new Date(), endedReason: 'left_flow' } : {}),
     } })
   }
   const privateAgent = await prisma.agent.create({ data: { organizationId: s.organizationId, teamId: s.teamId,
