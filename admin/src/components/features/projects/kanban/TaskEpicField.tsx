@@ -56,6 +56,7 @@ export const TaskEpicField = ({
   waitingForBoard = false,
 }: TaskEpicFieldProps) => {
   const { t } = useTranslation('projects')
+  const { t: commonT } = useTranslation('common')
   const ticketLink = useTicketLink(projectId)
   const typesQuery = useBoardTaskTypes(projectId, boardId)
   // The epic chosen in this dialog, as the picker found it; otherwise the
@@ -97,7 +98,7 @@ export const TaskEpicField = ({
             : shown
               ? shown.title ?? t('task.untitled')
               // Still reading the epic: not yet known to be untitled.
-              : epicQuery.isError ? t('task.untitled') : t('common:loading')}
+              : epicQuery.isError ? t('task.untitled') : commonT('loading')}
         </span>
         <Icon className="text-[color:var(--tx3)]" name="chevronDown" size="xs" />
       </TicketSearchPicker>
