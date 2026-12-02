@@ -12,11 +12,11 @@ Register the wire key and registry entry together and test parity. Supply the st
 
 ### First conversation and setup ownership
 
-Keep the existing setup-step vocabulary. Use the existing project-channel row and INSTALL.md and IMPORT.md to direct the hirer to the other prerequisites. Test an ordinary member hiring without a computer or admin rights. Every unmet prerequisite names who can resolve it and where.
+Extend the [built-in package mapper](../../packages/team-admin/src/agent-templates/built-in.ts) to carry install and afterImport text. Test that both documents arrive and the shelf opens the first conversation. Keep the existing setup-step vocabulary. Use the existing project-channel row and INSTALL.md and IMPORT.md to direct the hirer to the other prerequisites. Test an ordinary member hiring without a computer or admin rights. Every unmet prerequisite names who can resolve it and where.
 
 | Prerequisite | Person and doorway |
 | --- | --- |
-| Channel and board tools | Bind the CTO to a project channel. The agent owner or organisation admin grants lists access on the agent. |
+| Channel and board tools | Bind the CTO to a project channel. The agent owner or organisation admin grants lists access on the agent. During trigger setup, inspect the effective ticket_read, ticket_comment_add and ticket_move tool requirements. Report and resolve missing permissions through the existing authorized provisioning path. The lists grant alone is insufficient. |
 | Board admission and target | A board editor opens Configure Board Settings → Project Manager and confirms the saved board, column, CTO and target. |
 | Machine and repository | The computer owner assigns the CTO in Computers and configures an isolated repository workspace and scoped branch-writing credential. |
 | Optional project operator | An organisation owner or admin grants project_operator for eligible project conversations. |
@@ -33,17 +33,27 @@ Use a real CTO conversation to verify every increment that changes what a hire d
 
 The combined admission mode excludes assign-on-pickup. Reject conflicting assignment-only or overlapping pickup rules under the board lock. Record the human assignment provenance and a monotonic assignment revision with the assignment. Clearing or changing the assignee invalidates that proof even if the former agent later returns. Refuse both an untrusted assignment followed by a human move and an authorized assignment followed by an unauthorized move.
 
+On start and re-entry, read the current trigger version, membership, assignment generation and column under the ticket lock. Test A→B→A before delayed dispatch, a move out of Do before pickup, and a trigger edit before settlement. For the opted-in workflow, enforce the delivery condition in the common mutations reached by ticket_move and ticket_transition before teardown can record Done. Test both routes.
+
+### Before any implementing or reviewing session launches
+
+1. Reserve a single writer durably at ticket level across computers, with the work and assignment generation, repository, branch, machine and an idempotent launch attempt. Persist intent before dispatch and reconcile its receipt. An ambiguous launch retains the reservation. Successor work waits until the old repository write authority is fenced and its last push reconciled. Leases alone cannot prevent a disconnected process writing to GitHub.
+2. Require an enforceably read-only reviewer profile and a separate implementing identity. On the test repository prove that the reviewer cannot push and that the implementer cannot merge, enable auto-merge or enter the merge queue. Include host-side automation in setup inspection. Recheck these controls before issuing credentials.
+3. Bind the PR using the authorized create operation and a host read of repository ID, PR number, expected branch, writer, base and head. Refuse an unrelated PR discovered in another worktree. Record each criterion version and tested head. A later head, changed criterion or changed base invalidates affected proof. Preserve the host's merge result and deployed artifact provenance separately for squash, rebase and queue merges.
+
+Run isolated database races for same-owner reconnect, duplicate late delivery after reassignment, and takeover after an ambiguous push. Assert one writer, preserved ownership and no silent replay. These gates precede the first Testing handoff. [Current session guard](../../worker/src/run/ticket-work-coding-sessions.ts) · [Current PR observations](../../packages/executor-manage/src/ticket-work-session-observations.ts)
+
 ## 3. Bind proof to the ticket and deliver to Testing
 
 - [ ] Extend the existing session observations and ticket activity with criterion, result, source, repository, exact revision, environment, artifact or preview reference, digest where applicable and verification time. Separate CI status, hands-on observation, review, approval, merge and deployment. Unknown or stale evidence leaves the criterion open.
 - [ ] Route implementation, builds and verification through an authorized Nessie Computer. Keep development on its scoped coding session. Use an available machine's reviewed capability for the required platform. Identify missing hardware or credentials explicitly. Keep receipts on the work record across restarts.
 - [ ] Ask the reviewer to inspect the recorded PR, send concrete corrections to the implementer, and let the CTO compare evidence against the acceptance criteria. Expose the outcome through existing board/ticket surfaces and scoped notifications. A change to the head must invalidate affected evidence.
-- [ ] Prove a tester can open the exact artifact from the ticket in a fresh session. Test inaccessible artifacts, stale preview revisions, missing recovery evidence and a new push after a successful build. Offer an existing preview or a build artifact first. AppBuildBox integration can follow independently.
+- [ ] Prove a tester can open the exact artifact from the ticket in a fresh session. Test inaccessible artifacts, stale preview revisions, missing recovery evidence and a new push after a successful build. Use a project-provided, tester-accessible HTTPS preview for the first slice. Check its revision from the running environment. A later downloadable artifact needs explicit agent publication and audience controls; ordinary ticket attachments currently require a human uploader. AppBuildBox integration can follow independently.
 
 ## 4. Maintain PRs and deliver for approval or merge
 
 - [ ] Add repository-scoped host events and reconciliation to the ticket lifecycle. Cover failing CI, human and approved bot feedback, unannounced base-branch conflicts, closed/reopened PRs and a deleted source branch. Reuse the current session wake, deduplication, reminders and accounting. Preserve holds and ownership across restarts.
-- [ ] Implement validated, ranked findings, optional deeper review, read-only enforcement, bounded repair and re-review, per-ticket cumulative spending and an explicit escalation. Add on-demand review and authorized adoption of existing human-authored PRs once ownership can be verified.
+- [ ] Implement validated, ranked findings, optional deeper review, bounded repair and re-review, per-ticket cumulative spending and an explicit escalation. Add on-demand review and authorized adoption of existing human-authored PRs once ownership can be verified.
 - [ ] Implement protected-base policy, independent human approval, stale-approval invalidation and required repository checks. Exercise a real GitHub test repository with branch protection and the configured merge method. Test a blocked merge, a successful merge, and a synthetic merge-queue candidate where applicable.
 - [ ] Deliver Final Approval only to an eligible approver. For Done on merge, require a trusted merge readback and notify the requester. For Done on deployment, require the intended environment revision and acceptance result. An approval request, green check or queued deployment cannot close the ticket by itself.
 
