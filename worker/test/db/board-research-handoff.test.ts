@@ -8,6 +8,7 @@ import { Prisma } from '@prisma/client'
 import { loadConfig } from '@nessie/config'
 import { createNativeKnowledgeProvider } from '@nessie/knowledge'
 import { resolveDeepCrmPerson } from '@nessie/runtime'
+import { TICKET_WORK_STARTED_ACK_TOPIC } from '@nessie/schemas'
 import { endTicketWorkForTrigger } from '@nessie/team-admin'
 import { dispatchBoardResearch } from '../../src/control/board-research-dispatch.js'
 import { dispatchBoardResearchHandoff } from '../../src/control/board-research-handoff.js'
@@ -122,6 +123,10 @@ test('scoped dossier persists and reads its full bytes with chunks and links, sk
     const coordinatorWork = await f.prisma.agentTicketWork.findFirstOrThrow({ where: { taskId: f.first.id,
       agentId: f.coordinator.id } })
     assert.equal(coordinatorWork.boardResearchAuthorization, null)
+    // No person started the handed-off work, so nobody is told it started.
+    assert.equal(coordinatorWork.startedByUserId, null)
+    assert.equal(await f.prisma.queueJob.count({ where: { topic: TICKET_WORK_STARTED_ACK_TOPIC,
+      payload: { path: ['workId'], equals: coordinatorWork.id } } }), 0)
     const coordinator = { ...f.actorContext, actor: { actorId: f.coordinator.id, actorType: 'agent' as const },
       actionContext: { requestId: randomUUID(), purpose: 'ticket.work' } }
     assert.deepEqual(resolveDeepCrmPerson(coordinator, { externalOrgId: f.organization.externalOrgId!,
