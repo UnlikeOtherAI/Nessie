@@ -76,9 +76,22 @@ export function useNativeChatPreview(
       void preferences?.setPreferencesAsync({ showFloatingActionButton: false }).catch(() => undefined)
     }
   }, [])
-  const [admissions, setScreens] = useState<Admission[]>([])
+  const [admissions, setAdmissions] = useState<Admission[]>([])
   const [destination, setDestination] = useState<Destination | null>(null)
-  const [columns, setColumns] = useState<Column[]>([])
+  const [columns, setColumnState] = useState<Column[]>([])
+  // The native stack is told about a list or a screen at once, and can answer (a list says it
+  // is on screen) before React has committed the state that message caused. What a native
+  // event is checked against is therefore kept beside the state, never read from a render.
+  const liveColumns = useRef<Column[]>([])
+  const liveAdmissions = useRef<Admission[]>([])
+  const setColumns = (change: (current: Column[]) => Column[]) => {
+    liveColumns.current = change(liveColumns.current)
+    setColumnState(liveColumns.current)
+  }
+  const setScreens = (change: (current: Admission[]) => Admission[]) => {
+    liveAdmissions.current = change(liveAdmissions.current)
+    setAdmissions(liveAdmissions.current)
+  }
   const [webMenuOpen, setWebMenuOpen] = useState(false)
   const [creationOwner, setCreationOwner] = useState<string | null>(null)
   const [stackTop, setStackTop] = useState<NativeStackTop>(NATIVE_STACK_IDLE)
@@ -102,7 +115,9 @@ export function useNativeChatPreview(
     unavailableMenus.current.clear()
     setCreationOwner(null)
     sendNativeStack({ t: 'reset' })
-    chatModule?.retire(''); setScreens([]); setColumns([]); setDestination(null); setWebMenuOpen(false)
+    liveColumns.current = []
+    liveAdmissions.current = []
+    chatModule?.retire(''); setAdmissions([]); setColumnState([]); setDestination(null); setWebMenuOpen(false)
   }, [])
   const receiveColumn = (raw: unknown, source: string) => {
     if (!chatModule || !isNativeFileExportSource(source, ADMIN_URL) || !raw || typeof raw !== 'object') return
@@ -231,14 +246,15 @@ export function useNativeChatPreview(
   }
   const send = ({ nativeEvent }: { nativeEvent: NativeChatAction }) => {
     if (webMenuOpen) return
-    const column = columns.find(item => nativeEvent.owner === item.kind + '/' + item.owner)
+    const column = liveColumns.current.find(item => nativeEvent.owner === item.kind + '/' + item.owner)
     if (column) {
       if (nativeEvent.columnRevision !== column.revision) return
       const detail = { owner: column.owner, epoch: column.epoch, revision: column.revision, id: nativeEvent.id,
         to: nativeEvent.value || undefined }
       const name = 'nessie:' + column.kind + (nativeEvent.id === 'presented' ? '-presented' : '-command')
       runScript(`window.dispatchEvent(new CustomEvent('${name}',{detail:${JSON.stringify(detail)}}))`)
-    } else if (screens.some(screen => screen.owner === nativeEvent.owner)) {
+    } else if (liveAdmissions.current.some(screen => screen.owner === nativeEvent.owner
+      && screen.path !== '/channels-home')) {
       sendAction(nativeEvent)
     }
   }
@@ -269,7 +285,8 @@ export function useNativeChatPreview(
           else if (nativeEvent.id !== 'state') onShell?.(nativeEvent.id, nativeEvent.value)
           return
         }
-        const owner = admissions.find(item => item.path === '/channels-home' && item.owner === nativeEvent.owner)
+        const owner = liveAdmissions.current.find(item => item.path === '/channels-home'
+          && item.owner === nativeEvent.owner)
         if (owner) homeAction(nativeEvent, owner.owner)
         else send({ nativeEvent })
       }} />

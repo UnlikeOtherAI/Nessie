@@ -104,6 +104,10 @@ final class PadColumns: NSObject, UINavigationControllerDelegate {
   /// Only the shell sends the sections, so they outlive a stack view React mounts again.
   static var remembered = Sections.empty
 
+  /// Beside a list column the page counts a section's root and its details as one floor,
+  /// which its registry numbers 1 (`surfaceScreen` in the admin). Anything deeper is pushed.
+  static let floorDepth = 1
+
   let split = UISplitViewController(style: .doubleColumn)
   let list = UINavigationController()
   private let state = PadSectionsState()
@@ -118,6 +122,7 @@ final class PadColumns: NSObject, UINavigationControllerDelegate {
   /// The person went back to the sections; the page still stands where it was.
   private var browsing = false
   private var signedIn = false
+  private var covered = false
   private var wide = true
   private var wanted: [UIViewController] = []
   private var settling: DispatchWorkItem?
@@ -195,10 +200,18 @@ final class PadColumns: NSObject, UINavigationControllerDelegate {
     refreshBars()
   }
 
-  /// A dialog the page opened belongs to the detail; the list waits behind it.
+  /// A dialog the page opened belongs to the detail, and a section's list waits behind it:
+  /// its rows are the page's own, and the page takes no press while a dialog is up. The
+  /// sections stay in use, so choosing one leaves Search or a menu the way a tab does.
   func setEnabled(_ enabled: Bool) {
-    list.view.isUserInteractionEnabled = enabled
-    list.view.alpha = enabled ? 1 : 0.55
+    covered = !enabled
+    applyCover()
+  }
+
+  private func applyCover() {
+    let waits = covered && list.viewControllers.count > 1
+    if list.view.isUserInteractionEnabled == waits { list.view.isUserInteractionEnabled = !waits }
+    list.view.alpha = waits ? 0.55 : 1
   }
 
   // MARK: - What the shell and the page say
@@ -297,6 +310,7 @@ final class PadColumns: NSObject, UINavigationControllerDelegate {
     let current = list.viewControllers
     if current.elementsEqual(next, by: { $0 === $1 }) {
       wanted = next
+      applyCover()
       return
     }
     // UIKit is still moving the column: decide again when it has stopped.
@@ -314,6 +328,7 @@ final class PadColumns: NSObject, UINavigationControllerDelegate {
     } else {
       list.popToRootViewController(animated: animated)
     }
+    applyCover()
   }
 
   private func refreshBars() {
@@ -357,5 +372,6 @@ final class PadColumns: NSObject, UINavigationControllerDelegate {
       wanted = [root]
       browsing = true
     }
+    applyCover()
   }
 }

@@ -56,7 +56,15 @@ extension PhoneStackHost {
     }
     guard barWaiters.isEmpty else { return }
     if let web = screens.last as? WebScreenController, let route, route.kind == "web" {
-      if web.layerKey != key { web.layerKey = key }
+      if web.layerKey != key {
+        web.layerKey = key
+        // Another page took this screen's place. Its bar follows when the page publishes it;
+        // until then the screen shows no other page's title or controls.
+        if bars[key] == nil, web.bar != nil {
+          web.bar = nil
+          StackBarBuilder.apply(nil, to: web, root: screens.count == 1, palette: palette, actions: actions(key))
+        }
+      }
       // The screen the page stands on is the one its current history entry belongs to.
       web.ledgerKey = route.key
       web.address = route.address
@@ -149,6 +157,7 @@ extension PhoneStackHost {
     webPush?.cancel()
     webPush = nil
     _ = takeTabSwitch()
+    let floor = route.depth <= PadColumns.floorDepth
     if route.kind == "chat" {
       guard let owner = admissions.first(where: {
         $0.value.routeKey == route.key && $0.value.generation == route.generation
@@ -165,7 +174,7 @@ extension PhoneStackHost {
       let chat = ChatScreenController(
         api: api, path: api.path, ledgerKey: route.key, titleHint: pad?.pressedTitle, palette: palette
       ) { [weak self] screen, id, value in self?.conversation(screen, id, value) }
-      if route.depth == 0 || screens.isEmpty {
+      if floor || screens.isEmpty {
         show([chat], animated: false, fade: true)
       } else if let top = screens.last as? WebScreenController, samePage(top.address, route.address) {
         // The same conversation, handed from the page to the app: it changes in place.
@@ -175,28 +184,28 @@ extension PhoneStackHost {
       }
       return
     }
-    guard route.depth == 0 else {
+    guard floor else {
       // A page that sits deeper goes over what is there, as on an iPhone.
       reconcileWeb(route)
       return
     }
-    if let floor = screens.first as? WebScreenController {
+    if let first = screens.first as? WebScreenController {
       // The page itself says which of its layers the floor shows. Screens above it leave:
       // by the pop they were pushed with when this is the way back, at once for another row.
       guard screens.count > 1 else { return }
-      if floor.ledgerKey == route.key {
-        show([floor], animated: true)
+      if first.ledgerKey == route.key {
+        show([first], animated: true)
       } else {
-        floor.hold(until: .route(route.key))
-        show([floor], animated: false, fade: true)
-        settlePainted(floor)
+        first.hold(until: .route(route.key))
+        show([first], animated: false, fade: true)
+        settlePainted(first)
       }
       return
     }
-    let floor = webScreen(layer: layer, title: pad?.pressedTitle)
-    floor.hold(until: .route(route.key))
-    show([floor], animated: false, fade: !navigation.viewControllers.isEmpty)
-    settlePainted(floor)
+    let first = webScreen(layer: layer, title: pad?.pressedTitle)
+    first.hold(until: .route(route.key))
+    show([first], animated: false, fade: !navigation.viewControllers.isEmpty)
+    settlePainted(first)
   }
 
   /// How deep a layer sits in the page's stack, read from its key (`section:depth:key`).
