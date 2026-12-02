@@ -19,6 +19,7 @@ import { useMetaConnectFlow } from '../../components/features/comms/useMetaConne
 import { WhatsAppTemplatesLine } from '../../components/features/comms/outreach-templates/WhatsAppTemplatesLine'
 import { SharedMailReconnectNotice } from './SharedMailReconnectNotice'
 import { MailAiAppsDoorway } from '../../components/features/paired-agents/MailAiAppsDoorway'
+import { EditMailbox } from '../../components/features/mailbox-connections/EditMailbox'
 import { WhatsAppChannel } from './WhatsAppChannel'
 
 const EmailChannel = ({ endpoint }: { endpoint: CommsEndpoint }) => {
@@ -30,6 +31,9 @@ const EmailChannel = ({ endpoint }: { endpoint: CommsEndpoint }) => {
         status={<span className="text-sm text-[color:var(--tx3)]">{t(`accounts.status.${endpoint.status}`)}</span>}
       />
       {endpoint.provider === 'whatsapp' ? <WhatsAppTemplatesLine /> : null}
+      {/* A channel on a connected mailbox is edited here: its name, password and servers. */}
+      {endpoint.mailboxConnectionId && endpoint.canManage && endpoint.status !== 'disconnected'
+        ? <div className="pb-3"><EditMailbox connectionId={endpoint.mailboxConnectionId} /></div> : null}
       <SharedMailReconnectNotice endpoint={endpoint} />
       <ChannelIncomingSection endpoint={endpoint} />
       {!endpoint.historyComplete ? <p className="mt-3 text-sm text-[color:var(--tx3)]">{t('accounts.historyIncomplete')}</p> : null}

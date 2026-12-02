@@ -13,6 +13,7 @@ import type {
 import { mailboxConnectionKeys } from './keys'
 import { accountKeys } from '../accounts/keys'
 import { connectedMailKeys } from '../mail/keys'
+import { customerCommsKeys } from '../comms/keys'
 import { useApiClient } from '../../providers/ApiClientProvider'
 
 export type MailboxConnectionList = { connections: MailboxConnectionRecord[] }
@@ -128,6 +129,54 @@ export const useTestMailboxConnection = () => {
       void queryClient.invalidateQueries({ queryKey: mailboxConnectionKeys.list })
       void queryClient.invalidateQueries({ queryKey: accountKeys.all })
       void queryClient.invalidateQueries({ queryKey: connectedMailKeys.accounts() })
+    },
+  })
+}
+
+/** The connection an edit form starts from; the server answers only for people who may save it. */
+export const useEditableMailbox = (connectionId: string) => {
+  const apiClient = useApiClient()
+  return useQuery({
+    queryFn: () => apiClient.get<MailboxConnectionRecord>(`/api/mailbox-connections/${connectionId}`),
+    queryKey: mailboxConnectionKeys.editable(connectionId),
+    // A form must open on what is stored now, never on a remembered copy.
+    staleTime: 0,
+  })
+}
+
+/**
+ * What an edit sends: only what the person changed. A field left out keeps its
+ * stored value, and an absent password keeps the stored one.
+ */
+export type UpdateMailboxInput = {
+  connectionId: string
+  label?: string
+  username?: string
+  password?: string
+  imapHost?: string
+  imapPort?: number
+  imapSecurity?: MailboxTransportSecurity
+  smtpHost?: string
+  smtpPort?: number
+  smtpSecurity?: MailboxTransportSecurity
+}
+
+export const useUpdateMailbox = () => {
+  const apiClient = useApiClient()
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ connectionId, ...changes }: UpdateMailboxInput) =>
+      apiClient.patch<MailboxConnectionRecord>(`/api/mailbox-connections/${connectionId}`, changes),
+    // The edit form is this mutation's failure surface: it names the server
+    // that refused, so the app-wide toast must not land on top of it.
+    onError: () => undefined,
+    onSuccess: (connection) => {
+      queryClient.setQueryData(mailboxConnectionKeys.editable(connection.id), connection)
+      void queryClient.invalidateQueries({ queryKey: mailboxConnectionKeys.list })
+      void queryClient.invalidateQueries({ queryKey: accountKeys.all })
+      void queryClient.invalidateQueries({ queryKey: connectedMailKeys.accounts() })
+      // In Clients the mailbox is listed by its channel, which carries the same name.
+      void queryClient.invalidateQueries({ queryKey: customerCommsKeys.endpoints() })
     },
   })
 }

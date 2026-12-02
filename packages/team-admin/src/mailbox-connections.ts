@@ -322,6 +322,62 @@ export type CreateMailboxConnectionInput = {
   smtpSecurity?: MailSecurity | null
 }
 
+type MailboxLegInput = { host?: string | null; port?: number | null; security?: MailSecurity | null }
+
+/**
+ * Resolve and prove a mailbox's sign-in: the one path a connect and an edit
+ * share, so an edited mailbox is held to exactly what a new one is.
+ *
+ * A Clients-only mailbox (`restricted`) signs in as its own address, on its
+ * provider's registered servers or its own domain's, because a member connects
+ * it without an administrator: it must not become a way to aim a team
+ * credential at an arbitrary host.
+ */
+export const resolveMailboxSignIn = async (input: {
+  address: string
+  restricted: boolean
+  username?: string | null
+  password: string
+  server?: string | null
+  imapHost?: string | null
+  imapPort?: number | null
+  imapSecurity?: MailSecurity | null
+  smtpHost?: string | null
+  smtpPort?: number | null
+  smtpSecurity?: MailSecurity | null
+}) => {
+  const { address } = input
+  const username = input.username?.trim() || address
+  if (input.restricted && username.toLowerCase() !== address) {
+    throw new MailboxConnectionError('invalid_address', 'Sign in with the address you want to connect.')
+  }
+  const domain = input.restricted ? parseMailboxDiscoveryAddress(address).domain : null
+  const provider = domain ? providerForDomain(domain) : undefined
+  const registered = provider?.passwordConfig
+  if (domain && !registered && [input.server, input.imapHost, input.smtpHost].some((host) => {
+    const hostname = host?.trim().toLowerCase().replace(/\.$/, '')
+    return hostname && hostname !== domain && !hostname.endsWith('.' + domain)
+  })) {
+    throw new MailboxConnectionError('not_permitted', 'Use a mail server on your email address’s domain.')
+  }
+  const password = provider?.family === 'google' ? input.password.replaceAll(' ', '') : input.password
+  const leg = (host?: string | null, port?: number | null, security?: MailSecurity | null): MailboxLegInput =>
+    ({ host: host ?? null, port: port ?? null, security: security ?? null })
+  const resolution = await resolveMailboxEndpoints(
+    {
+      address,
+      password,
+      username,
+      ...(input.server ? { server: input.server } : {}),
+      imap: registered?.imap ?? leg(input.imapHost, input.imapPort, input.imapSecurity),
+      smtp: registered?.smtp ?? leg(input.smtpHost, input.smtpPort, input.smtpSecurity),
+    },
+    mailboxDialOptions(),
+  )
+  if (!resolution.imap.ok || !resolution.smtp.ok) throw mailboxResolutionRefusal(resolution)
+  return { imap: resolution.imap.endpoint, password, smtp: resolution.smtp.endpoint, username }
+}
+
 /**
  * Connect a mailbox.
  *
@@ -365,42 +421,8 @@ export const createMailboxConnection = async (
     }
   }
 
-  const username = input.username?.trim() || address
-  if (restrictedSetup && username.toLowerCase() !== address) {
-    throw new MailboxConnectionError('invalid_address', 'Sign in with the address you want to connect.')
-  }
-  const domain = restrictedSetup ? parseMailboxDiscoveryAddress(address).domain : null
-  const provider = domain ? providerForDomain(domain) : undefined
-  const registered = provider?.passwordConfig
-  if (domain && !registered && [input.server, input.imapHost, input.smtpHost].some((host) => {
-    const hostname = host?.trim().toLowerCase().replace(/\.$/, '')
-    return hostname && hostname !== domain && !hostname.endsWith('.' + domain)
-  })) {
-    throw new MailboxConnectionError('not_permitted', 'Use a mail server on your email address’s domain.')
-  }
-  const password = provider?.family === 'google' ? input.password.replaceAll(' ', '') : input.password
-  const resolution = await resolveMailboxEndpoints(
-    {
-      address,
-      password,
-      username,
-      ...(input.server ? { server: input.server } : {}),
-      imap: registered?.imap ?? {
-        host: input.imapHost ?? null,
-        port: input.imapPort ?? null,
-        security: input.imapSecurity ?? null,
-      },
-      smtp: registered?.smtp ?? {
-        host: input.smtpHost ?? null,
-        port: input.smtpPort ?? null,
-        security: input.smtpSecurity ?? null,
-      },
-    },
-    mailboxDialOptions(),
-  )
-  if (!resolution.imap.ok || !resolution.smtp.ok) throw mailboxResolutionRefusal(resolution)
-  const imap = resolution.imap.endpoint
-  const smtp = resolution.smtp.endpoint
+  const { imap, password, smtp, username } = await resolveMailboxSignIn({ ...input, address,
+    restricted: restrictedSetup })
 
   try {
     const created = await prisma.$transaction(async (tx) => {

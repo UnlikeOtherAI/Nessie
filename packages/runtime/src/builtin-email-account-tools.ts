@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import {
   CLIENTS_SERVICE_CONFIGURE_TOOL_ID, CommsEndpointServiceInputSchema, EmailCommsAgentModeSchema,
-  MailAutomationSettingsInputSchema, SetMailSyncSettingsSchema,
+  MailAutomationSettingsInputSchema, SetMailSyncSettingsSchema, UpdateMailboxConnectionProgramInputSchema,
 } from '@nessie/schemas'
 
 import type { BuiltinToolDefinition } from './builtin-tools-types.js'
@@ -12,6 +12,7 @@ export const EMAIL_ACCOUNT_CONNECT_TOOL_ID = 'email_account_connect'
 export const EMAIL_ACCOUNT_CHECK_TOOL_ID = 'email_account_check'
 export const EMAIL_ACCOUNT_DISCONNECT_TOOL_ID = 'email_account_disconnect'
 export const EMAIL_ACCOUNT_AGENT_ACCESS_TOOL_ID = 'email_account_agent_access'
+export const EMAIL_ACCOUNT_UPDATE_TOOL_ID = 'email_account_update'
 export const EMAIL_ACCOUNT_ACTIONS_READ_TOOL_ID = 'email_account_actions_read'
 export const EMAIL_ACCOUNT_ACTIONS_SET_TOOL_ID = 'email_account_actions_set'
 export const EMAIL_ACCOUNT_CLIENTS_ACCESS_TOOL_ID = 'email_account_clients_access'
@@ -34,6 +35,11 @@ const EmailAccountAgentAccessToolInputSchema = z.object({
   agentId: z.string().uuid(),
   allowed: z.boolean(),
 }).strict()
+
+/** The edit a person makes in the mailbox's Edit form, without the password: that is typed, never passed. */
+const EmailAccountUpdateToolInputSchema = UpdateMailboxConnectionProgramInputSchema.extend({
+  accountId: z.string().uuid(),
+}).strict().refine((input) => Object.keys(input).length > 1, 'Name at least one field to change')
 
 const EmailAccountSyncSettingsInputSchema = EmailAccountReferenceToolInputSchema.extend({
   pollIntervalMinutes: SetMailSyncSettingsSchema.shape.pollIntervalMinutes.optional(),
@@ -81,6 +87,7 @@ const EMAIL_ACCOUNT_TOOL_INPUT_SCHEMAS = {
   [EMAIL_ACCOUNT_CHECK_TOOL_ID]: EmailAccountReferenceToolInputSchema,
   [EMAIL_ACCOUNT_DISCONNECT_TOOL_ID]: EmailAccountReferenceToolInputSchema,
   [EMAIL_ACCOUNT_AGENT_ACCESS_TOOL_ID]: EmailAccountAgentAccessToolInputSchema,
+  [EMAIL_ACCOUNT_UPDATE_TOOL_ID]: EmailAccountUpdateToolInputSchema,
 } as const
 
 export const isEmailAccountTool = (toolName: string): boolean =>
@@ -319,6 +326,37 @@ export const EMAIL_ACCOUNT_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     personalAssistantOnly: true,
     safe: false,
     summary: 'Grant or revoke one agent’s access to an IMAP/SMTP mailbox.',
+  },
+  {
+    category: 'email-calendar',
+    description:
+      'Edit an IMAP/SMTP mailbox the requesting person manages, in place: rename it (label), or change its '
+      + 'username or mail servers. Send only the fields to change. New sign-in settings are checked with the '
+      + 'stored password before anything is saved, and a rename also renames its Clients channel. The address '
+      + 'cannot be changed. Never ask for or accept a password: the person types a new one in Edit at the '
+      + 'returned settingsUrl. Google and Microsoft accounts have nothing to edit here.',
+    id: EMAIL_ACCOUNT_UPDATE_TOOL_ID,
+    inputSchema: EmailAccountUpdateToolInputSchema,
+    label: 'Edit Email Account',
+    parameters: {
+      properties: {
+        accountId: { description: 'The mailbox accountId returned by email_account_list.', type: 'string' },
+        label: { description: 'A new name, up to 120 characters.', type: 'string' },
+        username: { description: 'A new sign-in username.', type: 'string' },
+        imapHost: { description: 'Incoming (IMAP) server host name.', type: 'string' },
+        imapPort: { maximum: 65535, minimum: 1, type: 'integer' },
+        imapSecurity: { enum: ['tls', 'starttls'], type: 'string' },
+        smtpHost: { description: 'Outgoing (SMTP) server host name.', type: 'string' },
+        smtpPort: { maximum: 65535, minimum: 1, type: 'integer' },
+        smtpSecurity: { enum: ['tls', 'starttls'], type: 'string' },
+      },
+      required: ['accountId'],
+      type: 'object',
+    },
+    personalAssistantOnly: true,
+    requiresLiveRequester: true,
+    safe: false,
+    summary: 'Rename a connected mailbox or change its username or mail servers.',
   },
 ]
 

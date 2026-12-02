@@ -271,5 +271,13 @@
     "draftUnavailable": "This provider draft cannot be updated.",
     "chooseSendAction": "Choose a mailbox send action.",
     "undoUnavailable": "This send cannot be undone."
+  },
+  "edit": {
+    "button": "Edit",
+    "title": "Edit email account",
+    "help": "Change the name, the password or the mail servers. Nessie checks new sign-in settings before it saves them.",
+    "passwordKeep": "Leave empty to keep the current password",
+    "failed": "Could not save these settings.",
+    "loadFailed": "Could not load this email account."
   }
 }

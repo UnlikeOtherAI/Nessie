@@ -5,6 +5,7 @@ import {
   DiscoverMailboxConnectionBodySchema,
   MailboxDiscoveryResultSchema,
   SetMailboxAgentAccessBodySchema,
+  UpdateMailboxConnectionBodySchema,
   isAdminActor,
   type AuthorizedActionContext,
   type MailboxDiscoveryExistingConnection,
@@ -22,6 +23,7 @@ import {
   listMailboxConnectionsForUser,
   loadManageableMailboxConnection,
   presentMailboxConnection,
+  readEditableMailboxConnection,
   setMailboxAgentAccess,
   verifyMailboxConnection,
   type MailboxActingMember,
@@ -30,6 +32,7 @@ import {
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { isCommsProviderConnectable } from './comms/oauth-config.js'
 import { emitAuditEvent } from '../services/audit.js'
+import { editMailboxConnection } from '../services/mailbox-connection-edit.js'
 import { mailboxDiscoveryTelemetry } from '../services/mailbox-discovery-telemetry.js'
 import type { RouteDeps } from './types.js'
 import { registerPrivateMailboxTransferRoutes } from './private-mailbox-transfer.js'
@@ -287,6 +290,40 @@ export const registerMailboxConnectionRoutes = (
         resourceType: 'mailbox_connection',
       })
       return reply.code(201).send(createApiResponse(connection))
+    } catch (error) {
+      return refuse(reply, error)
+    }
+  })
+
+  // ── GET /api/mailbox-connections/:id ──────────────────────────────────────
+  // What the edit form starts from, for the people who may save it: a Clients
+  // address is edited by its channel's manager, who has no other read of it.
+  app.get('/api/mailbox-connections/:id', async (request, reply) => {
+    const actorContext = requireActorContext(request, reply)
+    if (!actorContext) return reply
+    const { id } = request.params as { id: string }
+    try {
+      return reply.send(createApiResponse(await readEditableMailboxConnection(prisma, {
+        actor: actingMember(actorContext), connectionId: id, organizationId: actorContext.tenant.organizationId,
+      })))
+    } catch (error) {
+      return refuse(reply, error)
+    }
+  })
+
+  // ── PATCH /api/mailbox-connections/:id ────────────────────────────────────
+  // Edit in place: a rename is saved as it stands, and anything that changes
+  // the sign-in is proved against the mail servers before it is stored.
+  app.patch('/api/mailbox-connections/:id', async (request, reply) => {
+    const actorContext = requireActorContext(request, reply)
+    if (!actorContext || !requireUserActor(actorContext, reply)) return reply
+    const { id } = request.params as { id: string }
+    const body = parseInput(UpdateMailboxConnectionBodySchema, request.body, reply)
+    if (!body) return reply
+    try {
+      return reply.send(createApiResponse(await editMailboxConnection(
+        { encryptionKeyRing, prisma }, actorContext, actingMember(actorContext), id, body,
+      )))
     } catch (error) {
       return refuse(reply, error)
     }

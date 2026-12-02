@@ -271,5 +271,13 @@
     "draftUnavailable": "Este borrador del proveedor no se puede actualizar.",
     "chooseSendAction": "Selecciona una acción de envío del buzón.",
     "undoUnavailable": "Este envío no se puede deshacer."
+  },
+  "edit": {
+    "button": "Editar",
+    "title": "Editar cuenta de correo",
+    "help": "Cambia el nombre, la contraseña o los servidores de correo. Nessie comprueba los nuevos datos de acceso antes de guardarlos.",
+    "passwordKeep": "Déjalo vacío para conservar la contraseña actual",
+    "failed": "No se pudieron guardar estos ajustes.",
+    "loadFailed": "No se pudo cargar esta cuenta de correo."
   }
 }

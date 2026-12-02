@@ -15,6 +15,11 @@ import { isUsableEmailAddress } from './mailbox-onboarding'
 
 type MailboxManualSettingsProps = {
   address: string
+  /**
+   * Editing a connected mailbox rather than connecting one: the address is its
+   * identity and stays fixed, and an empty password keeps the stored one.
+   */
+  edit?: boolean
   error: string | null
   imapHost: string
   imapPort: string
@@ -102,6 +107,7 @@ const ServerSettings = ({
 
 export const MailboxManualSettings = ({
   address,
+  edit = false,
   error,
   imapHost,
   imapPort,
@@ -133,7 +139,7 @@ export const MailboxManualSettings = ({
   const [fieldErrors, setFieldErrors] = useState<{ address?: string; password?: string }>({})
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    const errors = {
+    const errors = edit ? {} : {
       ...(!isUsableEmailAddress(address) ? { address: t('setup.validEmail') } : {}),
       ...(!password ? { password: commonT('required') } : {}),
     }
@@ -143,25 +149,27 @@ export const MailboxManualSettings = ({
   return (
   <form className="grid gap-4" noValidate onSubmit={submit}>
     <div className="grid gap-1">
-      <h3 className="text-lg font-semibold text-[color:var(--tx)]">{t('setup.manualTitle')}</h3>
+      <h3 className="text-lg font-semibold text-[color:var(--tx)]">{edit ? address : t('setup.manualTitle')}</h3>
       <p className="text-sm text-[color:var(--tx2)]">
-        {t('setup.manualHelp')}
+        {edit ? t('edit.help') : t('setup.manualHelp')}
       </p>
     </div>
-    <FormField error={fieldErrors.address} label={t('setup.email')} required>
-      <Input
-        autoCapitalize="none"
-        autoComplete="email"
-        onChange={(event) => {
-          setFieldErrors((current) => ({ ...current, address: undefined }))
-          onAddressChange(event.target.value)
-        }}
-        placeholder="name@company.com"
-        required
-        type="email"
-        value={address}
-      />
-    </FormField>
+    {edit ? null : (
+      <FormField error={fieldErrors.address} label={t('setup.email')} required>
+        <Input
+          autoCapitalize="none"
+          autoComplete="email"
+          onChange={(event) => {
+            setFieldErrors((current) => ({ ...current, address: undefined }))
+            onAddressChange(event.target.value)
+          }}
+          placeholder="name@company.com"
+          required
+          type="email"
+          value={address}
+        />
+      </FormField>
+    )}
     <MailboxConnectionIdentityFields
       label={label}
       onLabelChange={onLabelChange}
@@ -195,14 +203,15 @@ export const MailboxManualSettings = ({
         value={username}
       />
     </label>
-    <FormField error={fieldErrors.password} label={t('setup.password')} required>
+    <FormField error={fieldErrors.password} label={t('setup.password')} required={!edit}>
       <Input
-        autoComplete="current-password"
+        autoComplete={edit ? 'new-password' : 'current-password'}
         onChange={(event) => {
           setFieldErrors((current) => ({ ...current, password: undefined }))
           onPasswordChange(event.target.value)
         }}
-        required
+        placeholder={edit ? t('edit.passwordKeep') : undefined}
+        required={!edit}
         type="password"
         value={password}
       />
@@ -214,10 +223,10 @@ export const MailboxManualSettings = ({
     <FormError>{error}</FormError>
     <div className="flex flex-wrap gap-2">
       <button className="admin-button admin-button-primary" disabled={pending || (scope === 'team' && !teamId)} type="submit">
-        {pending ? t('setup.connecting') : t('setup.connect')}
+        {edit ? commonT(pending ? 'saving' : 'save') : pending ? t('setup.connecting') : t('setup.connect')}
       </button>
       <button className="admin-button admin-button-secondary" onClick={onBack} type="button">
-        {t('setup.back')}
+        {edit ? commonT('cancel') : t('setup.back')}
       </button>
     </div>
   </form>
