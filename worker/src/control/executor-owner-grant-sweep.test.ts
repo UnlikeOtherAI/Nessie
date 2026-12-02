@@ -48,7 +48,8 @@ const harness = (answers: Record<string, number>) => {
     },
     $transaction: async (work: (client: unknown) => Promise<unknown>) => work(tx),
   } as unknown as PrismaClient
-  const fetchImpl = async (url: URL, init?: RequestInit) => {
+  // Shaped as the pinned transport's own fetch; only the body is read.
+  const fetchImpl = async (url: URL, init?: { body?: unknown }) => {
     const body = JSON.parse(String(init?.body ?? '{}')) as Record<string, unknown>
     uoa.push({ path: url.pathname, body })
     const id = decodeURIComponent(url.pathname.split('/')[3] ?? '').replace(/^handle-/u, '')
