@@ -2,7 +2,11 @@
 
 Deliver this plan first. Runtime changes follow in separate reviewable increments. The first customer journey starts at the Admin agents catalogue and ends with a tester opening the revision their ticket describes. The implementation trial and its active production checks remain with their existing owner. [Baseline and evidence limit](baseline.md)
 
-## 1. Offer the CTO on the official shelf
+## Release order
+
+Develop the hire package and setup in an isolated installation. Keep the production recruit key off the offered shelf and refuse direct hires until stages 2 and 3 pass together. Test this gate through both the shelf and hire endpoint, including published-template overrides. Enable the catalogue offer once the fresh-hire-to-Testing journey passes. Testing is the initial default; expose additional targets only when their own evidence and permission checks pass. A public hire must never fall through to the generic merge-and-Done kickoff.
+
+## 1. Prepare the official shelf offer
 
 - [ ] Inspect the current published template and the shipped [recruit registry](../../packages/team-admin/src/recruits/registry.ts) and [offer resolver](../../packages/team-admin/src/recruits/offered.ts). Preserve an existing published override. Use one stable CTO recruit key and the established recruit/package, hire and first-conversation paths. Do not identify a CTO by display name.
 - [ ] Supply the first-party work-team offer for anyone entitled to hire in Admin. Follow existing interface and audience rules. Ship the engineering method inside the built-in package with no required published skill, following Advertising Agent. Include setup documents. Keep customer configuration and machine access out of the package. Support a fresh installation without any seed team, private CTO or platform operator creating a listing by hand.
@@ -43,6 +47,12 @@ On start and re-entry, read the current trigger version, membership, assignment 
 
 Run isolated database races for same-owner reconnect, duplicate late delivery after reassignment, and takeover after an ambiguous push. Assert one writer, preserved ownership and no silent replay. These gates precede the first Testing handoff. [Current session guard](../../worker/src/run/ticket-work-coding-sessions.ts) · [Current PR observations](../../packages/executor-manage/src/ticket-work-session-observations.ts)
 
+### Repository binding and upgrade
+
+Use the existing project board-source configuration to identify an already connected GitHub repository where applicable. A native or non-GitHub board also needs a project-to-repository binding, independent of its ticket source. Confirm the immutable host repository ID, base, authorized installation and machine root in project setup. A BoardSource or its user's OAuth cannot grant a background installation access. Recheck installation scope on every host operation. [Board source authority](../standards/board-source-authority.md)
+
+Add nullable versioned fields or relations for repository binding, assignment revision, policy version and trusted evidence. Migrate saved rules to legacy mode. Historical work and observations retain their provenance; leave new proofs unknown. Start assignment revision at a defined zero with no human authorization, then increment on a fresh authorized assignment. Never infer approval or an authenticated writer from old URLs or current assignee alone. Snapshot the effective target at admission; later changes to the board default affect new work. A live target change requires an authorized ticket action and fresh evaluation. For new-mode closure, teardown consumes the host-confirmed merge observation. Cover upgrade, restart and a legacy live ticket beside a newly admitted one.
+
 ## 3. Bind proof to the ticket and deliver to Testing
 
 - [ ] Extend the existing session observations and ticket activity with criterion, result, source, repository, exact revision, environment, artifact or preview reference, digest where applicable and verification time. Separate CI status, hands-on observation, review, approval, merge and deployment. Unknown or stale evidence leaves the criterion open.
@@ -61,7 +71,7 @@ Run isolated database races for same-owner reconnect, duplicate late delivery af
 
 - [ ] Give a freshly hired CTO one goal requiring two dependent tickets. It explains the order, writes observable criteria, and identifies which ticket can start. A board editor authorizes the first one in Do.
 - [ ] Deliberately omit a relevant recovery check from an otherwise green change. The CTO must detect the gap, obtain evidence, hand off at Testing, explain why the next ticket can start and respect its authorization. Then have a board editor authorize B. Implement and hand it off on a revision containing A’s accepted change. A failed A blocks B’s handoff. For the pilot, record the predecessor link and required revision in the brief and have the CTO verify them. Unattended sequencing requires a durable dependency relation. Use the actual CTO conversation, Admin board and Nessie Computer, not a simulated success message.
-- [ ] Disconnect the computer during work, reassign the ticket, then deliver the old result twice. Confirm one implementation, no mutation by the former owner, no completion credited to the new owner and one correctly scoped notification. Revoke a machine grant and verify subsequent commands fail.
+- [ ] Disconnect the computer during work, reassign the ticket, then deliver the old result twice. Confirm one implementation, no mutation by the former owner, no completion credited to the new owner and one correctly scoped notification. Have one person hire, another own and grant the computer, and a third authorized editor assign. Revoke machine access before assignment and mid-ticket. Confirm dispatch is fenced in both cases.
 - [ ] Capture ticket activity, actual revision and environment, PR/check links, machine outcome and evidence for each criterion. Distinguish source, focused tests, hosted checks, promotion and signed-in acceptance in the PR. Update product docs and translations for each user-facing increment.
 
 Future work can add pre-authorized sequences of named tickets, optional hosted preview provisioning and richer review-depth selection. Each depends on the preceding authorization, recovery and evidence contracts. A project can use the core workflow with its own computers and repositories.
