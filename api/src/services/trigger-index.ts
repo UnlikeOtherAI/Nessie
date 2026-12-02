@@ -26,6 +26,7 @@ export const triggerIndexWhere = (
 ): Prisma.AgentTriggerWhereInput => ({
   crmWatchId: null,
   personalSmsAccessId: null,
+  guestBookingAllocationId: null,
   OR: [
     {
       agent: {

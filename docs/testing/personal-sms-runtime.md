@@ -34,6 +34,9 @@ the original receipt's inference operation commit with that run.
 
 A `personal_inference` operation claims each original receipt before paid work.
 Owner retries reuse the canonical durable run and its checkpoint continuations.
+Each guest calendar request that reaches owner review records a delivery on its
+private standing trigger for that allocation and source. The number’s SMS and
+voice settings control whether their corresponding requests can start a run.
 Guest retries never invoke their bounded model turn again, even if the responder
 changes. A lost guest model result remains uncertain; there is no provider-result
 recovery endpoint, so it cannot safely regenerate that response. A new SMS is a
