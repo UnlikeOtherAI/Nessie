@@ -13,7 +13,8 @@ const input = z.object({ hostname: z.string().min(1).max(254) }).strict()
 
 export function registerCustomDomainRoutes(app: FastifyInstance, deps: RouteDeps, rosterDeps: UoaRosterDeps) {
   const { prisma, teamHostBaseDomain } = deps
-  const address = (externalTeamId: string) => resolveTeamAppUrl({ prisma, teamHostBaseDomain, rosterDeps }, externalTeamId)
+  const address = (externalTeamId: string) =>
+    resolveTeamAppUrl({ prisma, teamHostBaseDomain, rosterDeps }, externalTeamId)
 
   async function context(request: FastifyRequest, reply: FastifyReply) {
     const actor = deps.requireActorContext(request, reply)
@@ -60,7 +61,9 @@ export function registerCustomDomainRoutes(app: FastifyInstance, deps: RouteDeps
       const where = { teamId: team.teamId }
       const current = await tx.teamCustomDomain.findUnique({ where })
       if (current?.hostname === hostname) return current
-      return tx.teamCustomDomain.upsert({ where, create: { ...where, hostname, challenge }, update: { hostname, challenge } })
+      return tx.teamCustomDomain.upsert({
+        where, create: { ...where, hostname, challenge }, update: { hostname, challenge },
+      })
     })
     return createApiResponse({ domain, target: team.target, canonical: team.canonical })
   })

@@ -220,18 +220,9 @@ export const createAppRouter = (basename = '/') => createBrowserRouter([
     // Eager, like the shell roots: it explains a lazy screen that failed to load.
     errorElement: <RouteErrorPage />,
     children: [
-  {
-    path: '/',
-    element: <RootRouteRedirect />,
-  },
-  {
-    path: '/bootstrap',
-    element: <BootstrapPage />,
-  },
-  {
-    path: '/login',
-    element: <LoginRoute />,
-  },
+  { path: '/', element: <RootRouteRedirect /> },
+  { path: '/bootstrap', element: <BootstrapPage /> },
+  { path: '/login', element: <LoginRoute /> },
   ...createPublicRoutes(suspended),
   // A redirect has no stack screen; resolve the saved bookmark before mounting the shell.
   { path: '/knowledge-base/pages/:pageId', element: <KnowledgePageRedirect /> },
