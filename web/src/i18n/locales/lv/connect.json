@@ -95,7 +95,7 @@
     "steps": [
       "Pārslēdzieties uz komandu, kuru vēlaties pievienot.",
       "Atveriet <strong>Your settings › Security › Nessie MCP</strong>, atveriet programmu un šai komandai atlasiet pogu <strong>Add</strong>.",
-      "Ja programma var lasīt pastu, izvēlieties šīs komandas pastkastes un atlasiet <strong>Add team with these mailboxes</strong> vai <strong>Add team without mail</strong>."
+      "Piekļuvi visām savām komandām apstipriniet vienreiz. Lai kopīgotu citas komandas pastkastes, atveriet programmu šajā komandā un pirms apstiprināšanas izvēlieties pastkastes."
     ],
     "after": [
       "Lai iekļautu visas komandas, ko varat izmantot, atveriet programmu komandā, kurā to pievienojāt, un, ja pieejams, atlasiet <strong>Allow all teams</strong>."

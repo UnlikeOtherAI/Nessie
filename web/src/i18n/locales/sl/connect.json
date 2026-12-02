@@ -95,7 +95,7 @@
     "steps": [
       "Preklopite na ekipo, ki jo želite dodati.",
       "Odprite <strong>Vaše nastavitve › Varnost › Nessie MCP</strong>, odprite program in za to ekipo izberite gumb <strong>Dodaj</strong>.",
-      "Če program lahko bere pošto, izberite nabiralnike za to ekipo in izberite <strong>Dodaj ekipo s temi nabiralniki</strong> ali <strong>Dodaj ekipo brez pošte</strong>."
+      "Dostop za vse svoje ekipe odobrite enkrat. Če želite deliti poštne predale druge ekipe, odprite program v tej ekipi in pred potrditvijo izberite predale."
     ],
     "after": [
       "Če želite vključiti vsako ekipo, ki jo lahko uporabljate, odprite program v ekipi, kjer ste ga povezali, in izberite <strong>Dovoli vse ekipe</strong>, ko je na voljo."

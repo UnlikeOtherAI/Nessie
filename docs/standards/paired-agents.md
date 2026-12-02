@@ -326,9 +326,12 @@ registration when an authorization server does not advertise them.
 Removing pre-consent credentials expires their outstanding action requests and retains
 the credential ID on both expired and completed approvals. People reconnect from their program.
 
-The team is the data boundary, and a credential is approved in the team its
-person is standing in. The OAuth consent screen may also let the program into
-this account's other teams of the same organisation. Each further team is
+Choosing **All my teams** completes OAuth consent in the current team. UOA-backed
+connections check live team access when the program makes a call. Mail access
+covers only the mailboxes selected. To add mailboxes in another team, open
+the program under **Your settings › Security › Nessie MCP** in that team.
+
+For an explicitly selected set of teams, each further team is
 recorded **only from a session in that team**: a team's UOA identity is proof
 captured at a UOA sign-in to it, which bills that team and signs its model
 calls, and one derived from another team's would be a locally minted identity.

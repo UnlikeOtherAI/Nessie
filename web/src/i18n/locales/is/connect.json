@@ -95,7 +95,7 @@
     "steps": [
       "Skiptu yfir í teymið sem þú vilt bæta við.",
       "Opnaðu <strong>Your settings › Security › Nessie MCP</strong>, opnaðu forritið og veldu <strong>Add</strong>-hnappinn fyrir teymið.",
-      "Ef forritið getur lesið póst skaltu velja pósthólf fyrir þetta teymi og velja <strong>Add team with these mailboxes</strong> eða <strong>Add team without mail</strong>."
+      "Þú samþykkir aðgang einu sinni fyrir öll teymin þín. Til að deila pósthólfum í öðru teymi skaltu opna forritið í því teymi og velja pósthólfin áður en þú staðfestir."
     ],
     "after": [
       "Til að taka með öll teymi sem þú getur notað skaltu opna forritið í teyminu þar sem þú tengdir það og velja <strong>Allow all teams</strong> þegar það er í boði."

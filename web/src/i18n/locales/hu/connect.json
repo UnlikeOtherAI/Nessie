@@ -95,7 +95,7 @@
     "steps": [
       "Válts arra a csapatra, amelyet hozzá szeretnél adni.",
       "Nyisd meg a <strong>Saját beállítások › Biztonság › Nessie MCP</strong> menüt, nyisd meg a programot, és válaszd ki a csapatnál a <strong>Hozzáadás</strong> gombot.",
-      "Ha a program képes leveleket olvasni, válaszd ki a csapat postafiókjait, majd válaszd a <strong>Csapat hozzáadása ezekkel a postafiókokkal</strong> vagy a <strong>Csapat hozzáadása levél nélkül</strong> lehetőséget."
+      "Az összes csapatodhoz egyszer kell jóváhagynod a hozzáférést. Ha egy másik csapat postaládáit szeretnéd megosztani, nyisd meg a programot abban a csapatban, és a megerősítés előtt válaszd ki a postaládákat."
     ],
     "after": [
       "Minden használható csapatod felvételéhez nyisd meg a programot abban a csapatban, ahol csatlakoztattad, és ha elérhető, válaszd az <strong>Összes csapat engedélyezése</strong> lehetőséget."

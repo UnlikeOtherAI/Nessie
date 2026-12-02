@@ -14,19 +14,6 @@ import { activeTeam, teamsFromMe, type Team } from '../../../lib/teams'
  * this screen kept.
  */
 
-/** The teams the approval screen offers beside the current one: this account's, in this organisation. */
-export const otherAccessibleTeams = (me: MeResponse | null): Team[] => {
-  const current = activeTeam(me)
-  if (!current) return []
-  const seen = new Set([current.teamId])
-  // A local team is listed once per project it owns; it is one team here.
-  return teamsFromMe(me).filter((team) => {
-    if (team.account || seen.has(team.teamId)) return false
-    seen.add(team.teamId)
-    return true
-  })
-}
-
 export const pendingTeamLabel = (me: MeResponse | null, pending: AuthorizationPendingTeam) =>
   teamsFromMe(me).find(team => team.organizationId === pending.organizationRef
     && team.teamId === pending.teamRef)?.label ?? pending.teamRef

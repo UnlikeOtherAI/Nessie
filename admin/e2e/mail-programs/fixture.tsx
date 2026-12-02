@@ -106,7 +106,11 @@ const client = {
     }
     const back = '/e2e/mail-programs/index.html?surface=returned'
     if (path === '/api/mcp/agent-access/decide') return { approved: body.approve }
-    if (path === '/api/mcp/agent-access/authorization/decide') return { approved: true, redirectTo: back, remaining: [] }
+    if (path === '/api/mcp/agent-access/authorization/decide') {
+      // Persist across the OAuth callback navigation so the journey can inspect what Allow sent.
+      sessionStorage.setItem('mailProgramsDecision', JSON.stringify(body))
+      return { approved: true, redirectTo: back, remaining: [] }
+    }
     if (path === '/api/mcp/agent-access/authorization/teams') return { remaining: [] }
     if (path === '/api/mcp/agent-access/authorization/finish') return { approved: true, redirectTo: back, remaining: [] }
     throw new Error(`Unhandled POST ${path}`)

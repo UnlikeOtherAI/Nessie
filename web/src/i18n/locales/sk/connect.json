@@ -95,7 +95,7 @@
     "steps": [
       "Prepnite na tím, ktorý chcete pridať.",
       "Otvorte <strong>Vaše nastavenia › Zabezpečenie › Nessie MCP</strong>, otvorte program a pri danom tíme vyberte tlačidlo <strong>Pridať</strong>.",
-      "Ak program dokáže čítať poštu, vyberte schránky pre tento tím a zvoľte <strong>Pridať tím s týmito schránkami</strong> alebo <strong>Pridať tím bez pošty</strong>."
+      "Prístup pre všetky svoje tímy schválite raz. Ak chcete zdieľať schránky v inom tíme, otvorte v ňom program a pred potvrdením vyberte schránky."
     ],
     "after": [
       "Ak chcete zahrnúť každý tím, ktorý môžete používať, otvorte program v tíme, v ktorom ste ho pripojili, a ak je to dostupné, vyberte <strong>Povoliť všetky tímy</strong>."
