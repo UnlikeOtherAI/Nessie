@@ -4,7 +4,8 @@ import {
   CrmScopeParamsSchema, CrmRecordParamsSchema, CrmRecordKindSchema, CrmRecordWriteSchema,
   CrmFieldWriteSchema, CrmFieldArchiveSchema, CrmContinuationSchema, CrmObjectSchema,
   CrmRecordDetailSchema, CrmDirectorySchema, CrmMutationResultSchema, MAX_PAGE_LIMIT,
-  ClientProfileRoleSchema, CrmRecordLifecycleSchema, CrmRecordStateSchema,
+  ClientProfileRoleSchema, CrmRecordLifecycleSchema, CrmRecordStateSchema, CrmRevisionsSchema,
+  CrmBulkUpsertSchema, CrmBulkUpsertResultSchema, CrmBulkTaskParamsSchema, CRM_BULK_UPSERT_MAX_BYTES,
 } from '@nessie/schemas'
 import type { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify'
 import { z } from 'zod'
@@ -46,7 +47,8 @@ export const registerCommsCrmRecordRoutes = (app: FastifyInstance, deps: RouteDe
     try { return createApiResponse(await action()) }
     catch (error) {
       if (error instanceof CrmRecordError) return sendApiError(reply, error.status, error.code, error.code,
-        undefined, error.createAttemptState ? { createAttemptState: error.createAttemptState } : undefined)
+        undefined, error.createAttemptState ? { createAttemptState: error.createAttemptState }
+          : error.rowIndex !== undefined ? { rowIndex: error.rowIndex } : undefined)
       if (sendCustomerProviderError(reply, error)) return reply
       if (error instanceof z.ZodError) return sendApiError(reply, 502, 'CRM_INVALID_RESPONSE', 'CRM_INVALID_RESPONSE')
       throw error
@@ -68,6 +70,29 @@ export const registerCommsCrmRecordRoutes = (app: FastifyInstance, deps: RouteDe
     const params = parseInput(CrmScopeParamsSchema, request.params, reply, 'params')
     if (!actor || !params) return reply
     return answer(reply, async () => CrmObjectSchema.parse(await service.schema(actor, params)))
+  })
+  app.get(`${scopedBase}/revisions`, async (request, reply) => {
+    const actor = actorFor(request, reply)
+    const params = parseInput(CrmScopeParamsSchema, request.params, reply, 'params')
+    if (!actor || !params) return reply
+    return answer(reply, async () => CrmRevisionsSchema.parse(await service.revisions(actor, params)))
+  })
+  // Room for DeepCRM's 10,000-row limit; the service refuses rows over CRM_BULK_UPSERT_MAX_BYTES.
+  app.post(`${scopedBase}/records/bulk-upsert`, { bodyLimit: CRM_BULK_UPSERT_MAX_BYTES + 1024 * 1024 },
+    async (request, reply) => {
+      const actor = actorFor(request, reply, true)
+      const params = parseInput(CrmScopeParamsSchema, request.params, reply, 'params')
+      const body = parseInput(CrmBulkUpsertSchema, request.body, reply)
+      if (!actor || !params || !body) return reply
+      return answer(reply, async () => CrmBulkUpsertResultSchema.parse(await service.bulkUpsert(actor, params, body)))
+    })
+  app.get(`${scopedBase}/records/bulk-upsert/:taskId`, async (request, reply) => {
+    const actor = actorFor(request, reply)
+    const params = parseInput(CrmBulkTaskParamsSchema, request.params, reply, 'params')
+    if (!actor || !params) return reply
+    if (!deps.requireUserActor(actor, reply)) return reply
+    const { taskId, ...scope } = params
+    return answer(reply, async () => CrmBulkUpsertResultSchema.parse(await service.bulkTask(actor, scope, taskId)))
   })
   app.get(`${scopedBase}/records/:recordId`, async (request, reply) => {
     const actor = actorFor(request, reply)

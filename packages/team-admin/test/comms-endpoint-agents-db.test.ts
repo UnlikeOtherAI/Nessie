@@ -302,6 +302,7 @@ databaseTest('candidates are the visible team agents not yet added; channels are
     const candidates = async (endpointId = fixture.facebookEndpointId) => (await listCommsEndpointAgentCandidates(
       prisma, {
       organizationId: fixture.organizationId, endpointId, teamId: fixture.teamId, viewerUserId: fixture.memberId,
+      uoaMembershipVerified: false,
     })).agents.map((agent) => agent.name)
     assert.deepEqual(await candidates(), ['Juno', 'Mira'])
     await set(fixture, { agentId: agents.juno, mode: 'auto' })
@@ -320,6 +321,24 @@ databaseTest('candidates are the visible team agents not yet added; channels are
       agentId: agents.juno, teamId: fixture.teamId }),
       [], 'a disconnected channel is no channel')
     assert.deepEqual(await candidates(), [], 'nothing is eligible on a disconnected channel')
+  })
+})
+
+databaseTest('a UOA person is offered their unbound team agents only with live UOA membership', async () => {
+  await withAgents(async (fixture) => {
+    const { prisma } = fixture
+    // A UOA-bound person has no local membership row that proves them current; UOA does.
+    await prisma.user.update({ where: { id: fixture.memberId }, data: { uoaSub: `uoa-${randomUUID()}` } })
+    try {
+      const candidates = async (uoaMembershipVerified: boolean) => (await listCommsEndpointAgentCandidates(prisma, {
+        organizationId: fixture.organizationId, endpointId: fixture.facebookEndpointId, teamId: fixture.teamId,
+        viewerUserId: fixture.memberId, uoaMembershipVerified,
+      })).agents.map((agent) => agent.name)
+      assert.deepEqual(await candidates(false), [], 'unverified, an agent with no channel binding is not reachable')
+      assert.deepEqual(await candidates(true), ['Juno', 'Mira'])
+    } finally {
+      await prisma.user.update({ where: { id: fixture.memberId }, data: { uoaSub: null } })
+    }
   })
 })
 

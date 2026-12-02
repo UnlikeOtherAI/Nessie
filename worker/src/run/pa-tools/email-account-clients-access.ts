@@ -47,6 +47,7 @@ export const runEmailAccountClientsAccessTool = async (
     const candidates = await listCommsEndpointAgentCandidates(context.prisma, {
       organizationId: member.organizationId, endpointId: endpoint.id,
       teamId: member.teamId, viewerUserId: member.userId,
+      uoaMembershipVerified: member.uoaMembershipVerified === true,
     })
     if (!current && !candidates.agents.some((agent) => agent.agentId === agentId)) {
       throw new Error('Choose an eligible shared agent from this Clients channel’s candidates.')
@@ -71,7 +72,8 @@ export const runEmailAccountClientsAccessTool = async (
       viewerUserId: member.userId }, { humanAuthority: context.humanAuthorityAdmission,
       assuranceResolver: context.uoaAssuranceResolver }),
     listCommsEndpointAgentCandidates(context.prisma, { organizationId: member.organizationId, endpointId: endpoint.id,
-      teamId: member.teamId, viewerUserId: member.userId }),
+      teamId: member.teamId, viewerUserId: member.userId,
+      uoaMembershipVerified: member.uoaMembershipVerified === true }),
   ])
   const currentMailbox = await context.prisma.mailboxConnection.findFirst({ where: {
     id: accountId, organizationId: member.organizationId, teamId: member.teamId, ownerUserId: null,

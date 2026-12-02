@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { CrmOptionStyleSchema } from './crm-option-style.js'
-import { CrmDirectorySchema, CrmObjectSchema, CrmRecordDetailSchema } from './comms-crm-records.js'
+import { CrmDirectorySchema, CrmObjectSchema, CrmRecordDetailSchema, CrmRevisionsSchema } from './comms-crm-records.js'
 
 export const ClientProfileRoleSchema = z.enum([
   'person',
@@ -182,6 +182,10 @@ export const presentCrmCatalog = (value: unknown) => {
 export const presentCrmObject = (value: unknown) => {
   const schema = CrmObjectSchema.parse(value)
   return { ...schema, schemaVersion: presentRevision(schema.schemaVersion) }
+}
+export const presentCrmRevisions = (value: unknown) => {
+  const revisions = CrmRevisionsSchema.parse(value)
+  return { ...revisions, schemaVersion: presentRevision(revisions.schemaVersion) }
 }
 export const presentCrmRecordDetail = (value: unknown) => {
   const detail = CrmRecordDetailSchema.parse(value)

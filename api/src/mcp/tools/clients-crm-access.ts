@@ -17,7 +17,8 @@ export const withCrm = async <T>(context: McpToolContext, required: 'clients_rea
     try { return await work(context.clients!.crm!, { provider: 'deepcrm', teamId: selected.teamId }) }
     catch (error) {
       if (error instanceof CrmRecordError) return { code: error.code, error: error.code,
-        ...(error.createAttemptState ? { details: { createAttemptState: error.createAttemptState } } : {}) }
+        ...(error.createAttemptState ? { details: { createAttemptState: error.createAttemptState } } : {}),
+        ...(error.rowIndex !== undefined ? { details: { rowIndex: error.rowIndex } } : {}) }
       throw error
     }
   })

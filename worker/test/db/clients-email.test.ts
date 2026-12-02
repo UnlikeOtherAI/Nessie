@@ -358,7 +358,7 @@ databaseTest('email delegation refuses foreign/private agents and revocation, re
       where: { id: fixture.teamId } })).projectId, name: 'Other team' } })
     await prisma.agent.update({ where: { id: agentId }, data: { teamId: otherTeam.id } })
     const candidates = await listCommsEndpointAgentCandidates(prisma, { organizationId, endpointId,
-      teamId: fixture.teamId, viewerUserId: memberId })
+      teamId: fixture.teamId, viewerUserId: memberId, uoaMembershipVerified: false })
     assert.equal(candidates.agents.some((agent) => agent.agentId === agentId), false)
     await assert.rejects(fixture.grant('auto', endpointId), /cannot answer/)
     await prisma.agent.update({ where: { id: agentId }, data: { teamId: fixture.teamId, visibility: 'private' } })

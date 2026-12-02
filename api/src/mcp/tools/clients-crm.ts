@@ -1,9 +1,10 @@
 import {
-  ClientProfileRoleSchema, CrmFieldArchiveSchema, CrmFieldWriteSchema, CrmJournalQuerySchema,
+  ClientProfileRoleSchema, CrmBulkUpsertSchema, CrmFieldArchiveSchema, CrmFieldWriteSchema, CrmJournalQuerySchema,
   CrmJournalWriteSchema, CrmObjectDefineWriteSchema, CrmRecordKindSchema, CrmRecordLifecycleSchema,
   CrmRecordStateSchema, CrmRecordWriteSchema,
   CrmRelationWriteSchema, CrmContinuationSchema,
   decodeCrmRevisionFields, presentCrmCatalog, presentCrmObject, presentCrmDirectory, presentCrmRecordDetail,
+  presentCrmRevisions,
 } from '@nessie/schemas'
 import { z } from 'zod'
 
@@ -21,6 +22,7 @@ const List = z.object({ kind: CrmRecordKindSchema, objectId: objectId.optional()
   role: ClientProfileRoleSchema.optional(), query: z.string().trim().min(1).max(200).optional(),
   recordState: CrmRecordStateSchema.default('active'),
   cursor: z.string().max(2048).optional(), limit: z.number().int().min(1).max(100).default(25) }).strict()
+const taskId = z.string().uuid().describe('The taskId nessie_clients_crm_records_bulk_upsert returned.')
 const Relations = z.object({ relationId: z.string().min(1).max(200), direction: z.enum(['from', 'to']),
   history: z.boolean().optional(), cursor: z.string().max(2048).optional(),
   limit: z.number().int().min(1).max(100).default(25) }).strict()
@@ -41,6 +43,14 @@ export const clientsCrmTools = (): McpToolDefinition[] => [
       + 'Use kind objects with objectId for custom objects; contacts and businesses use the team’s standard mapping.',
     run: (context, input) => withCrm(context, 'clients_read', (crm, scope) =>
       crm.records.schema(context.actorContext, { ...scope, ...Scope.parse(input) }).then(presentCrmObject)),
+  },
+  {
+    name: 'nessie_clients_crm_revisions_get', title: 'Read CRM write revisions', effect: 'read',
+    inputSchema: Scope.shape,
+    description: 'Read only the authorityVersion and schemaVersion a write to this CRM object needs, without its '
+      + 'fields. Use it before each write after the first schema read: every write moves authorityVersion on.',
+    run: (context, input) => withCrm(context, 'clients_read', (crm, scope) =>
+      crm.records.revisions(context.actorContext, { ...scope, ...Scope.parse(input) }).then(presentCrmRevisions)),
   },
   {
     name: 'nessie_clients_crm_record_list', title: 'Find CRM records', effect: 'read', inputSchema: List.shape,
@@ -91,6 +101,29 @@ export const clientsCrmTools = (): McpToolDefinition[] => [
     run: (context, input) => withCrm(context, 'clients_write', (crm, scope) =>
       crm.records.write(context.actorContext, { ...scope, ...Scope.parse({ kind: input.kind,
         objectId: input.objectId }) }, { ...decodeCrmRevisionFields(Create.parse(input.record)), operation: 'create' })),
+  },
+  {
+    name: 'nessie_clients_crm_records_bulk_upsert', title: 'Create or update many CRM records', effect: 'write',
+    inputSchema: { ...Scope.shape, upsert: CrmBulkUpsertSchema },
+    description: 'Queue 1–10,000 rows of one CRM object as a single write, matched on a unique field: a row whose '
+      + 'matchField value already exists updates that record, any other row creates one. Uses one authority/schema '
+      + 'revision for all rows. Linked-record fields are refused; link them with relation_write. Each row is '
+      + 'checked against the live schema first, then the CRM applies its own policy per row. Returns a task; read '
+      + 'its progress and per-row result with nessie_clients_crm_records_bulk_status_get. Reuse the '
+      + 'idempotencyKey with the identical body after a lost response. Nothing is sent to customers.',
+    run: (context, input) => withCrm(context, 'clients_write', (crm, scope) =>
+      crm.records.bulkUpsert(context.actorContext, { ...scope, ...Scope.parse({ kind: input.kind,
+        objectId: input.objectId }) }, decodeCrmRevisionFields(CrmBulkUpsertSchema.parse(input.upsert)))),
+  },
+  {
+    name: 'nessie_clients_crm_records_bulk_status_get', title: 'Read a CRM bulk upsert', effect: 'read',
+    inputSchema: { ...Scope.shape, taskId },
+    description: 'Read a bulk upsert started with nessie_clients_crm_records_bulk_upsert: working, completed, failed '
+      + 'or cancelled, with its suggested poll interval. Once completed, also returns how many records were created '
+      + 'and updated and which rows failed, by row index.',
+    run: (context, input) => withCrm(context, 'clients_read', (crm, scope) =>
+      crm.records.bulkTask(context.actorContext, { ...scope, ...Scope.parse({ kind: input.kind,
+        objectId: input.objectId }) }, taskId.parse(input.taskId))),
   },
   {
     name: 'nessie_clients_crm_record_confirm', title: 'Confirm an exact CRM change', effect: 'write',

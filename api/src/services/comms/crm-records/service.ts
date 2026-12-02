@@ -28,6 +28,8 @@ import { createCrmConfirmation } from './confirmation.js'
 import { crmCreateAuthorityHash } from './create-attempt.js'
 import { CRM_CONFIRMATION_PURPOSE, type CrmFinishInput } from './confirmation-state.js'
 import { createCrmProfileProvisioning } from './profile-provisioning.js'
+import { createCrmBulkRecords } from './bulk.js'
+import type { resolveCrmTaskCall } from './resolution.js'
 
 /** A delegated DeepCRM search may hide an existing row; its native unique
  * constraint must still reject a duplicate create across record ACLs. */
@@ -75,6 +77,7 @@ export const createCrmRecordService = (deps: {
   encryptionKeyRing: EncryptionKeyRingInput
   resolveAuthorityProvider?: typeof resolveCrmAuthorityProvider
   resolveProvider?: typeof resolveCrmRecordProvider
+  resolveTaskCall?: typeof resolveCrmTaskCall
 }) => {
   const { authorityFor, locked, providerFor: authorityProviderFor } = createCrmAuthorityAccess(deps)
   const providerFor = (actor: AuthorizedActionContext, scope: CrmScope, authority: CommsCrmAuthority) =>
@@ -177,7 +180,17 @@ export const createCrmRecordService = (deps: {
   const confirm = createCrmConfirmation({ ...deps, authorityFor, locked, schemaFor, providerFor,
     authorityProviderFor, finish })
   const provisioning = createCrmProfileProvisioning(deps)
+  const bulk = createCrmBulkRecords({ ...deps, authorityFor, locked, schemaFor, providerFor, authorityProviderFor })
   return {
+    ...bulk,
+    /** Only the revisions a write needs, so a writer need not read the whole object schema again. */
+    async revisions(actor: AuthorizedActionContext, scope: CrmScope) {
+      const authority = await authorityFor(actor, scope)
+      const schema = await schemaFor(actor, scope, authority)
+      return { teamId: schema.teamId, provider: schema.provider, objectId: schema.objectId,
+        objectType: schema.objectType, authorityId: schema.authorityId, authorityVersion: schema.authorityVersion,
+        schemaVersion: schema.schemaVersion }
+    },
     async findExactEmail(actor: AuthorizedActionContext, scope: CrmScope,
       email: string): Promise<string[]> {
       const authority = await authorityFor(actor, scope)

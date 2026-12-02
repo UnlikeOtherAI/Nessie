@@ -1,5 +1,6 @@
 import {
   CommsEndpointAgentInputSchema, CommsAccountActivitySchema, CommsActivityHistorySchema, PaginationParamsSchema,
+  type AuthorizedActionContext,
 } from '@nessie/schemas'
 import { z } from 'zod'
 
@@ -11,6 +12,7 @@ import { CLIENTS_UNAVAILABLE, clientsCall } from '../clients-runtime.js'
 import type { CommsEndpointAgentAccess } from '../../services/comms/endpoint-agent-access.js'
 import { requireScope } from '../scopes.js'
 import type { McpToolContext, McpToolDefinition } from '../tool-context.js'
+import { withClientsPerson } from './clients-person.js'
 
 /*
  * Which agents answer a Clients channel, in which role, with which
@@ -23,14 +25,17 @@ import type { McpToolContext, McpToolDefinition } from '../tool-context.js'
 
 const agentId = z.string().uuid().describe('A team agent id.')
 
+// A change saves its grantor's authority, so it runs with the person's authority prepared (`withClientsPerson`).
 const withAgents = async <T>(context: McpToolContext, required: 'clients_read' | 'clients_write',
-  work: (access: CommsEndpointAgentAccess) => Promise<T>) => {
+  work: (access: CommsEndpointAgentAccess, actor: AuthorizedActionContext) => Promise<T>) => {
   requireScope(context.scopes, required)
   const access = context.clients?.endpointAgents
   if (!access) return CLIENTS_UNAVAILABLE
   return clientsCall(async () => {
     try {
-      return await work(access)
+      return required === 'clients_write'
+        ? await withClientsPerson(context, actor => work(access, actor))
+        : await work(access, context.actorContext)
     } catch (error) {
       // A grantor whose UOA authority is gone is told the channel does not exist, as the route says.
       if (error instanceof Error && error.message === 'UOA_AUTHORIZATION_DENIED') {
@@ -102,9 +107,9 @@ export const clientsChannelAgentTools = (): McpToolDefinition[] => [
       questionChannelId: CommsEndpointAgentInputSchema.shape.questionChannelId
         .describe('A project channel the agent belongs to. Pass null to clear it.'),
     },
-    run: (context, input) => withAgents(context, 'clients_write', (access) => {
+    run: (context, input) => withAgents(context, 'clients_write', (access, actor) => {
       const { endpointId: channel, agentId: agent, ...settings } = input
-      return access.set(context.actorContext, endpointId.parse(channel), agentId.parse(agent),
+      return access.set(actor, endpointId.parse(channel), agentId.parse(agent),
         CommsEndpointAgentInputSchema.parse(settings))
     }),
   },
@@ -112,8 +117,8 @@ export const clientsChannelAgentTools = (): McpToolDefinition[] => [
     name: 'nessie_clients_channel_agent_remove', title: 'Remove a channel\'s agent', effect: 'delete',
     description: 'Take an agent off a Clients channel you manage. Its role and instructions there are removed.',
     inputSchema: { endpointId, agentId },
-    run: (context, input) => withAgents(context, 'clients_write', (access) =>
-      access.remove(context.actorContext, endpointId.parse(input.endpointId), agentId.parse(input.agentId))),
+    run: (context, input) => withAgents(context, 'clients_write', (access, actor) =>
+      access.remove(actor, endpointId.parse(input.endpointId), agentId.parse(input.agentId))),
   },
   {
     name: 'nessie_agent_clients_channels_list', title: 'List an agent\'s Clients channels', effect: 'read',
