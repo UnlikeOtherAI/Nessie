@@ -97,7 +97,11 @@
     "evidenceEntry": "{{source}} {{score}}{{trusted}}",
     "trusted": "vertrauenswürdig",
     "noEvidence": "keine",
-    "existingAssistant": "Dein persönlicher Assistent kann es bereits nutzen, sofern du das unter „Agents mit Zugriff“ nicht abgeschaltet hast."
+    "existingAssistant": "Dein persönlicher Assistent kann es bereits nutzen, sofern du das unter „Agents mit Zugriff“ nicht abgeschaltet hast.",
+    "adoptLead": "Du hast diese Adresse für Kunden verbunden.",
+    "adoptHelp": "Nutze sie auch als dein privates Postfach, mit dem Passwort, das Nessie bereits hat. Dein persönlicher Assistent kann dann darin arbeiten, und ihr Kanal in Kunden bleibt, wie er ist.",
+    "adoptAction": "Als mein privates Postfach nutzen",
+    "adoptFailed": "Diese Adresse konnte nicht als dein privates Postfach hinzugefügt werden. Versuche es erneut."
   },
   "panel": {
     "teamTitle": "Gemeinsame Postfächer",

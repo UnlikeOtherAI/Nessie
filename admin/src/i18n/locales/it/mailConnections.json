@@ -97,7 +97,11 @@
     "evidenceEntry": "{{source}} {{score}}{{trusted}}",
     "trusted": "affidabile",
     "noEvidence": "nessuna",
-    "existingAssistant": "Il tuo assistente personale può già usarlo, a meno che tu non l’abbia disattivato in Agenti con accesso."
+    "existingAssistant": "Il tuo assistente personale può già usarlo, a meno che tu non l’abbia disattivato in Agenti con accesso.",
+    "adoptLead": "Hai collegato questo indirizzo per Clienti.",
+    "adoptHelp": "Usalo anche come tua casella privata, con la password che Nessie ha già. Il tuo assistente personale potrà lavorarci, e il suo canale in Clienti resta com’è.",
+    "adoptAction": "Usa come mia casella privata",
+    "adoptFailed": "Impossibile aggiungere questo indirizzo come tua casella privata. Riprova."
   },
   "panel": {
     "teamTitle": "Caselle condivise",

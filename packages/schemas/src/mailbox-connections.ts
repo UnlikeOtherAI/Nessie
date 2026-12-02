@@ -285,6 +285,11 @@ export const MailboxDiscoveryExistingConnectionSchema = z.object({
   kind: z.enum(['comms_connection', 'mailbox_connection']),
   /** Present for a Model A mailbox so the correct existing card can open. */
   scope: MailboxConnectionScopeSchema.optional(),
+  /**
+   * An address this person connected for Clients only. It is not their private
+   * mailbox yet, and they can take it as one without typing its password again.
+   */
+  adoptable: z.literal(true).optional(),
 })
 export type MailboxDiscoveryExistingConnection = z.infer<typeof MailboxDiscoveryExistingConnectionSchema>
 

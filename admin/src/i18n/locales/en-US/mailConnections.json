@@ -97,7 +97,11 @@
     "evidenceEntry": "{{source}} {{score}}{{trusted}}",
     "trusted": "trusted",
     "noEvidence": "none",
-    "existingAssistant": "Your Personal Assistant can already use it, unless you switched that off under Agents with access."
+    "existingAssistant": "Your Personal Assistant can already use it, unless you switched that off under Agents with access.",
+    "adoptLead": "You connected this address for Clients.",
+    "adoptHelp": "Use it as your private mailbox too, with the password Nessie already has. Your Personal Assistant can then work in it, and its Clients channel stays as it is.",
+    "adoptAction": "Use as my private mailbox",
+    "adoptFailed": "This address could not be added as your private mailbox. Try again."
   },
   "panel": {
     "teamTitle": "Shared mailboxes",

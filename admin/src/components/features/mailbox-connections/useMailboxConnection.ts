@@ -9,7 +9,9 @@ import type {
 } from '../../../lib/api-client'
 import { useCommsProviders } from '../../../facades/connections/hooks'
 import { useAuthorizeCommsConnection } from '../../../facades/connections/authorization'
-import { useConnectMailbox, useDiscoverMailbox } from '../../../facades/mailbox-connections/hooks'
+import {
+  useAdoptClientsMailbox, useConnectMailbox, useDiscoverMailbox,
+} from '../../../facades/mailbox-connections/hooks'
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import {
   commsOAuthProvider,
@@ -66,6 +68,7 @@ export const useMailboxConnection = ({
 }: MailboxConnectionFormProps) => {
   const { t } = useTranslation('mailConnections')
   const connect = useConnectMailbox()
+  const adopt = useAdoptClientsMailbox()
   const { mutateAsync: discoverMailbox } = useDiscoverMailbox()
   const authorization = useAuthorizeCommsConnection()
   const openRoute = useOpenRoute()
@@ -408,6 +411,20 @@ export const useMailboxConnection = ({
     if (existing) void openRoute(existingMailboxPath(existing) + (existingQuery ?? ''))
   }
 
+  /** Their own Clients-only address becomes their private mailbox too, and the flow goes on as a connect does. */
+  const adoptExisting = () => {
+    const existing = discovery?.existingConnection
+    if (!existing?.adoptable) return
+    clearFeedback()
+    adopt.mutate(existing.id, {
+      onError: (cause) => failWith(cause, t('setup.adoptFailed')),
+      onSuccess: (connection) => {
+        onConnected?.(connection)
+        close()
+      },
+    })
+  }
+
   const showManual = () => {
     clearFeedback()
     setScreen('manual')
@@ -441,7 +458,7 @@ export const useMailboxConnection = ({
     beginOAuth, clearError, close, connect, connectMailbox, continueFromAddress,
     continueWithDiscovery, diagnosis, discovery, emailInput, error, form, helpOpen,
     isDiscovering, isSubmittingDiscovery: isSubmittingDiscovery || authorization.isPending,
-    legToFix, notice, open, providerAvailability,
+    legToFix, notice, open, providerAvailability, adoptExisting, isAdopting: adopt.isPending,
     openExisting, returnToAddress, screen, set, setHelpOpen, setNotice, setOpen,
     showManual, t, technicalDetails
   }

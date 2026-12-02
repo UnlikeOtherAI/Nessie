@@ -11,6 +11,7 @@ import {
   readEditableMailboxConnection,
   updateMailboxConnection,
 } from '../src/mailbox-connection-update.js'
+import { adoptableClientsMailbox, adoptClientsMailboxAsPrivate } from '../src/mailbox-adopt.js'
 import { MailboxConnectionError, type resolveMailboxSignIn } from '../src/mailbox-connections.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
@@ -337,4 +338,57 @@ dbTest('a disconnected Clients address and a mailbox handed over mid-edit are no
     { ...f.target(f.personal, f.as(f.owner)), password: 'mine-no-longer' }, { encryptionSecret: key, resolveSignIn }),
   { refusal: 'connection_not_found' })
   assert.equal(await password(f.prisma, f.personal.id), 'stored-password', 'the new owner’s mailbox keeps its credential')
+})
+
+// An address a member connected for Clients before Personal existed is theirs, and was never their
+// private mailbox: they take it as one from what is stored, and the team's channel is not touched.
+dbTest('a member takes their Clients-only address as their private mailbox without typing its password', async (t) => {
+  const f = await fixture(t)
+  const assistant = await f.prisma.agent.create({ data: {
+    agentKind: 'personal_assistant', delegationMode: 'act_as_requesting_user', name: 'Personal Assistant',
+    organizationId: f.organization.id, systemManaged: true, surfacePolicy: 'dm_only', visibility: 'team',
+  } })
+  const offer = (userId: string) => adoptableClientsMailbox(f.prisma, {
+    address: f.clients.address, organizationId: f.organization.id, teamId: f.team.id, userId })
+  assert.deepEqual(await offer(f.member.id), { id: f.clients.id }, 'discovery offers it to the member who connected it')
+  assert.equal(await offer(f.admin.id), null, 'and to nobody else, an admin included')
+
+  const adopted = await adoptClientsMailboxAsPrivate(f.prisma, f.target(f.clients, f.as(f.member)))
+  assert.notEqual(adopted.id, f.clients.id, 'a mailbox of their own, beside the team’s')
+  assert.deepEqual([adopted.scope, adopted.ownerUserId, adopted.teamId, adopted.address, adopted.imapHost],
+    ['user', f.member.id, null, f.clients.address, 'imap.example.test'])
+  assert.equal(await password(f.prisma, adopted.id), 'stored-password', 'the same password, sealed again nowhere new')
+  assert.deepEqual(adopted.agentIds, [assistant.id], 'its owner’s assistant starts allowed, as on any private connect')
+
+  const source = await f.prisma.mailboxConnection.findUniqueOrThrow({ where: { id: f.clients.id } })
+  assert.deepEqual([source.clientsOnly, source.teamId, source.ownerUserId, source.status, source.ownershipRevision],
+    [true, f.team.id, null, 'active', 0], 'the Clients address is exactly as it was')
+  assert.equal(await password(f.prisma, f.clients.id), 'stored-password')
+  assert.equal((await f.prisma.commsEndpoint.findUniqueOrThrow({ where: { id: f.clientsChannel.id } }))
+    .mailboxConnectionId, f.clients.id, 'and so is its channel')
+
+  await assert.rejects(adoptClientsMailboxAsPrivate(f.prisma, f.target(f.clients, f.as(f.member))),
+    { refusal: 'address_taken' }, 'once is enough')
+  for (const [connection, actor] of [
+    [f.clients, f.as(f.admin, 'admin')], [f.clients, f.as(f.outsider)],
+    [f.shared, f.as(f.admin, 'admin')], [f.personal, f.as(f.owner)],
+  ] as const) {
+    await assert.rejects(adoptClientsMailboxAsPrivate(f.prisma, f.target(connection, actor)),
+      { refusal: 'connection_not_found' }, 'only a Clients-only address, and only its own member')
+  }
+})
+
+dbTest('a Clients-only address is not taken by a member who no longer manages its channel or left the team', async (t) => {
+  const f = await fixture(t)
+  await f.prisma.commsEndpointGrant.deleteMany({ where: { endpointId: f.clientsChannel.id, userId: f.member.id } })
+  await assert.rejects(adoptClientsMailboxAsPrivate(f.prisma, f.target(f.clients, f.as(f.member))),
+    { refusal: 'connection_not_found' })
+  assert.equal(await adoptableClientsMailbox(f.prisma, { address: f.clients.address,
+    organizationId: f.organization.id, teamId: f.team.id, userId: f.member.id }), null)
+  await f.prisma.commsEndpointGrant.create({ data: { endpointId: f.clientsChannel.id, userId: f.member.id,
+    role: 'manager', grantedByUserId: f.member.id } })
+  await f.prisma.teamMember.delete({ where: { teamId_userId: { teamId: f.team.id, userId: f.member.id } } })
+  await assert.rejects(adoptClientsMailboxAsPrivate(f.prisma, f.target(f.clients, f.as(f.member))),
+    { refusal: 'connection_not_found' })
+  assert.equal(await f.prisma.mailboxConnection.count({ where: { ownerUserId: f.member.id } }), 0)
 })

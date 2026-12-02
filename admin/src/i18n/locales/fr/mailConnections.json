@@ -97,7 +97,11 @@
     "evidenceEntry": "{{source}} {{score}}{{trusted}}",
     "trusted": "source fiable",
     "noEvidence": "aucun",
-    "existingAssistant": "Votre assistant personnel peut déjà l’utiliser, sauf si vous l’avez désactivé dans Agents autorisés."
+    "existingAssistant": "Votre assistant personnel peut déjà l’utiliser, sauf si vous l’avez désactivé dans Agents autorisés.",
+    "adoptLead": "Vous avez connecté cette adresse pour Clients.",
+    "adoptHelp": "Utilisez-la aussi comme votre boîte privée, avec le mot de passe que Nessie possède déjà. Votre assistant personnel pourra alors y travailler, et son canal dans Clients reste tel quel.",
+    "adoptAction": "Utiliser comme ma boîte privée",
+    "adoptFailed": "Impossible d’ajouter cette adresse comme votre boîte privée. Réessayez."
   },
   "panel": {
     "teamTitle": "Boîtes partagées",

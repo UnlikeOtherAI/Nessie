@@ -97,7 +97,11 @@
     "evidenceEntry": "{{source}} {{score}}{{trusted}}",
     "trusted": "de confianza",
     "noEvidence": "ninguna",
-    "existingAssistant": "Tu asistente personal ya puede usarla, salvo que lo hayas desactivado en Agentes con acceso."
+    "existingAssistant": "Tu asistente personal ya puede usarla, salvo que lo hayas desactivado en Agentes con acceso.",
+    "adoptLead": "Conectaste esta dirección para Clientes.",
+    "adoptHelp": "Úsala también como tu buzón privado, con la contraseña que Nessie ya tiene. Tu asistente personal podrá trabajar en él, y su canal en Clientes se queda como está.",
+    "adoptAction": "Usar como mi buzón privado",
+    "adoptFailed": "No se pudo añadir esta dirección como tu buzón privado. Inténtalo de nuevo."
   },
   "panel": {
     "teamTitle": "Buzones compartidos",
