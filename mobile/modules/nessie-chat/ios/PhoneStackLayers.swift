@@ -239,7 +239,7 @@ extension PhoneStackHost {
     switch id {
     case "navigate":
       guard value.hasPrefix("/") else { return }
-      if ChannelsRoute.isNative(value) { openFromHome(value) } else { send(home.api.owner, "present-web", value, nil) }
+      if ChatPath.canOpenFromChannels(value) { openFromHome(value) } else { send(home.api.owner, "present-web", value, nil) }
     case "back", "close":
       if let screen, screens.last === screen { show(Array(screens.dropLast()), animated: true) }
     case "present-web":

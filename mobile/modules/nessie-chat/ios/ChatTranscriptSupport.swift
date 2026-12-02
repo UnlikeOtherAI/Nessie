@@ -1,23 +1,5 @@
 import SwiftUI
 
-/// A conversation address: `/channels/<room>/threads/<thread>/replies/<root>`, optionally followed by
-/// `?message=<id>` to open at one message. The query is never part of an address segment.
-enum ChatPath {
-  static func parts(_ path: String) -> [String] {
-    let address = path.split(separator: "?", maxSplits: 1, omittingEmptySubsequences: false).first ?? ""
-    return address.split(separator: "/").map(String.init)
-  }
-
-  static func query(_ path: String, _ name: String) -> String? {
-    URLComponents(string: path)?.queryItems?.first { $0.name == name }?.value
-  }
-
-  /// The message a link asks to open at, when it is one.
-  static func message(_ path: String) -> String? {
-    query(path, "message").flatMap { UUID(uuidString: $0) == nil ? nil : $0 }
-  }
-}
-
 extension ChatValue {
   /// The webhook that posted this message, named as it was named then. A message carries it only
   /// when neither a person nor an agent wrote it.

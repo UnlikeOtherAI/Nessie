@@ -1,0 +1,37 @@
+"""Run the iPhone chat model checks and type-check the decision views against the simulator SDK."""
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+
+
+def main():
+    tests = Path(__file__).resolve().parents[1]
+    sources = tests.parent / "modules" / "nessie-chat" / "ios"
+    suites = {
+        "channels-home": ["ChatWire", "Catalogue.generated", "ChannelsHome"],
+        "chat-markdown": ["ChatMarkdownParser"],
+        "chat-cards": ["ChatWire", "ChatCardCatalogue"],
+        "chat-drafts": ["ChatDraftStore", "ChatSecretScan", "ChatDrafts"],
+        "chat-path": ["ChatPath"],
+        "companion-actions": ["ChatWire", "NativeCompanionPlans"],
+    }
+    with tempfile.TemporaryDirectory() as temporary:
+        for name, files in suites.items():
+            binary = Path(temporary) / name
+            subprocess.run(["xcrun", "swiftc", "-swift-version", "5", "-o", binary,
+                            *(sources / (file + ".swift") for file in files),
+                            tests / name / "main.swift"], check=True)
+            subprocess.run([binary], check=True, timeout=60)
+
+    subprocess.run([sys.executable, tests / "native-approval" / "run.py"], check=True)
+    sdk = subprocess.check_output(["xcrun", "--sdk", "iphonesimulator", "--show-sdk-path"], text=True).strip()
+    views = ["ChatWire", "ChatCardShell", "NativeCardSupport", "NativeCompanionPlans", "NativeCompanionSupport",
+             "NativeResearchActions", "NativeOutcomeCard", "NativeWorkflowRunCard", "NativeConnectCards"]
+    subprocess.run(["xcrun", "swiftc", "-typecheck", "-sdk", sdk, "-target", "arm64-apple-ios17.0-simulator",
+                    *(sources / (file + ".swift") for file in views),
+                    tests / "companion-actions" / "TypecheckStubs.swift"], check=True)
+
+
+if __name__ == "__main__":
+    main()

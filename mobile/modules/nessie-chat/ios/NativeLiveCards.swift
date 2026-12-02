@@ -111,64 +111,6 @@ struct ProgressCard: View {
   }
 }
 
-// MARK: - DeepWater research
-
-/// One research run, as this viewer may see it. Its report opens in Documents.
-struct ResearchCard: View {
-  @EnvironmentObject private var palette: ChatPalette
-  let card: ChatCardContext
-
-  var body: some View {
-    ChatCardResource(
-      api: card.api,
-      path: "/api/integrations/products/deep-water/research-runs/" + card.metadata["researchRunRef"]["runId"].text,
-      twin: card.twin,
-      refresh: { ["starting", "running", "drafting"].contains($0["status"].text) ? 20 : nil }, content: content)
-  }
-
-  private func label(_ status: String) -> (text: String, tone: ChatCardTone) {
-    switch status {
-    case "starting": return (L("Starting"), ChatCardTone.accent)
-    case "drafting": return (L("Agreeing the brief"), ChatCardTone.accent)
-    case "running": return (L("Researching"), ChatCardTone.accent)
-    case "completed": return (L("Finished"), ChatCardTone.success)
-    case "failed": return (L("Didn’t finish"), ChatCardTone.danger)
-    default: return (L("Cancelled"), ChatCardTone.neutral)
-    }
-  }
-
-  private func content(_ run: ChatValue) -> some View {
-    let status = label(run["status"].text)
-    let name = [run["title"].text, run["topic"].text].first { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
-    let progress = run["progress"]
-    let report = run["report"]
-    let sources = run["sourceCount"]
-    return ChatCardShell {
-      ChatCardHeader(
-        eyebrow: L("Research"), title: name ?? L("Research"), pill: status.text, tone: status.tone)
-      if progress.isObject && ["starting", "running"].contains(run["status"].text) {
-        if progress["percent"] != .null {
-          ProgressView(value: Double(progress["percent"].count), total: 100)
-        }
-        Text(progress["note"].text).font(.caption).foregroundStyle(palette.textMuted)
-      }
-      if run["status"].text == "failed", !run["failure"]["message"].text.isEmpty {
-        Text(run["failure"]["message"].text).font(.caption).foregroundStyle(palette.danger)
-      }
-      if sources != .null {
-        Text(String(format: L("Sources: %lld"), Int64(sources.count))).font(.caption)
-          .foregroundStyle(palette.textMuted)
-      }
-      if report["spaceId"].isUUID && report["pageId"].isUUID {
-        ChatCardLink(title: L("Open report")) {
-          card.navigate(
-            "/knowledge-base/spaces/" + report["spaceId"].text + "?pageId=" + report["pageId"].text)
-        }
-      }
-    }
-  }
-}
-
 // MARK: - A conversation, a dashboard, a table, a workflow
 
 /// A live doorway into another conversation. It holds no state of its own.

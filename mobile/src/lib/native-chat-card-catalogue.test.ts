@@ -34,7 +34,7 @@ const interactive = strings(ios('NativeInteractiveChatCard.swift'), 'static let 
 // Components that change something: the actionable-card work owns them, and until it draws one the
 // web conversation does.
 const mutating = ['AgentCard', 'Approval', 'AppSetup', 'ContinueRun', 'RestartRun', 'Permissions', 'ConnectComms',
-  'ConnectEmail', 'Outcome', 'ResearchNotice', 'WorkflowRun']
+  'ConnectEmail', 'Outcome', 'Research', 'ResearchNotice', 'WorkflowRun']
 
 test('the Swift catalogue lists the web components in the web order', () => {
   assert.equal(webParts.length, 27)
@@ -51,7 +51,7 @@ test('every catalogue component has one disposition and display cards never chan
   // Everything else is drawn from the Basic catalogue by the A2UI renderer.
   const rest = [...all].filter(name => !displayed.includes(name) && !mutating.includes(name))
   assert.deepEqual(rest, ['IntegrationResults'])
-  for (const name of interactive) assert.ok(mutating.includes(name), `${name} is drawn as an interactive card`)
+  assert.deepEqual([...interactive].sort(), [...mutating].sort())
 })
 
 test('text that a card replaces matches the web and is kept when the card is only a hand-off', () => {

@@ -163,11 +163,14 @@ private struct NativeDestination: View {
   }
 }
 struct LocalizedChatRoot<Content: View>: View {
+  @State private var phase: ScenePhase = .inactive
   @ObservedObject var palette: ChatPalette
   let content: Content
 
   var body: some View {
     content.environmentObject(palette)
+      .environment(\.scenePhase, phase)
+      .background { ChatWindowPhase(phase: $phase).frame(width: 0, height: 0).accessibilityHidden(true) }
       .environment(\.colorScheme, palette.contentScheme)
       .environment(\.locale, Locale(identifier: palette.values["language"] ?? "en-GB"))
   }

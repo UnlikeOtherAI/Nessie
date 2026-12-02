@@ -1,17 +1,11 @@
 import SwiftUI
 
-/// The interactive components of a chat message surface, answered natively on iPhone.
-///
-/// `ChatCards` draws the surface in order and calls this view for every catalogue component named in
-/// `handles`; every other component goes to the web presenter. Each flow is the same contract the web and Android cards use: the message carries only a
-/// pointer, the viewer-scoped API says what this person may press, a press is claimed once by the server,
-/// and nothing a person types as a secret is kept after it is sent. What a card cannot do natively (a
-/// provider's sign-in, the customer and outreach forms, DeepWater's brief) continues in the conversation's
-/// web presenter through `openInWeb`, or in the system browser.
+/// Routes validated message components to their viewer-scoped decisions and service connections.
 struct NativeInteractiveChatCard: View {
   /// Catalogue component names this view draws. Names without a native flow open the web presenter.
   static let handles: Set<String> = [
-    "AgentCard", "Approval", "AppSetup", "ContinueRun", "RestartRun", "Permissions"
+    "AgentCard", "Approval", "AppSetup", "ContinueRun", "RestartRun", "Permissions",
+    "Research", "ResearchNotice", "WorkflowRun", "Outcome", "ConnectComms", "ConnectEmail"
   ]
 
   let api: ChatAPI
@@ -49,6 +43,18 @@ struct NativeInteractiveChatCard: View {
       NativeRunActionCard(api: api, message: message, kind: .restartRun, openInWeb: openInWeb, changed: runChanged)
     case "Permissions":
       NativeScopeRequestCard(message: message, navigate: navigate)
+    case "Research":
+      NativeResearchActions(api: api, message: message, notice: false, navigate: navigate, openInWeb: openInWeb)
+    case "ResearchNotice":
+      NativeResearchActions(api: api, message: message, notice: true, navigate: navigate, openInWeb: openInWeb)
+    case "WorkflowRun":
+      NativeWorkflowRunCard(api: api, message: message, navigate: navigate)
+    case "Outcome":
+      NativeOutcomeCard(api: api, message: message, navigate: navigate, openInWeb: openInWeb)
+    case "ConnectComms":
+      NativeConnectCommsCard(api: api, message: message, navigate: navigate)
+    case "ConnectEmail":
+      NativeConnectEmailCard(api: api, message: message, navigate: navigate)
     default:
       NativeCardHandoff(openInWeb: openInWeb)
     }

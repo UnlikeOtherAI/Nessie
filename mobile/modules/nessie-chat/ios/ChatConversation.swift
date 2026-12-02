@@ -74,7 +74,6 @@ struct ChatConversation: View {
     if let page = api.preparedTranscript, page.thread == thread, page.root == root {
       seed = page
       seedIsFresh = true
-      _preparedOwner = State(initialValue: api.owner)
     } else if !inline, let page = ChatSeeds.shared.transcript(api.generation, thread: thread, root: root) {
       // The messages from the last visit show at once; the first read replaces them.
       seed = page
@@ -89,7 +88,6 @@ struct ChatConversation: View {
   private var rows: [ChatValue] { store.rows }
   private var parent: ChatValue? { store.parent }
   private var cursor: String? { store.cursor }
-  @State private var preparedOwner: String?
   @State private var lastAcknowledgedMessage: String?
   /// The first message this person had not seen when they opened the conversation.
   @State private var unreadAnchor: String?
@@ -159,9 +157,8 @@ struct ChatConversation: View {
   }
   @MainActor private func observe() async {
     guard api.isActive else { return }
-    do {
-      if preparedOwner == api.owner { preparedOwner = nil } else { try await refresh() }
-    } catch where !Task.isCancelled && api.isActive { self.error = error.localizedDescription } catch {}
+    // An active conversation refreshes after a return from the background even if it already has rows.
+    store.requestRefresh()
     // A dropped stream is retried with a growing pause; a stream that held for a while starts over.
     var pause: UInt64 = 1_500_000_000
     while !Task.isCancelled && api.isActive {
@@ -699,6 +696,9 @@ struct ChatConversation: View {
     .foregroundStyle(palette.text).tint(palette.link)
     .background(palette.surface)
     .environment(\.chatCardRevisions, cardRevisions)
+    .task(id: [api.owner, thread, root ?? ""]) {
+      if !store.fresh { store.requestRefresh() }
+    }
     .task(id: [api.owner, thread, root ?? "", scenePhase == .active ? "active" : "inactive"]) {
       guard scenePhase == .active else { return }
       if inline {

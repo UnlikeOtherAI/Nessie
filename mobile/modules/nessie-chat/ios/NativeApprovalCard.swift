@@ -5,6 +5,7 @@ struct NativeApprovalEnv {
   let api: ChatAPI
   let id: String
   let gate: ChatValue
+  let messageText: String
   let approval: ChatValue
   /// The card and the request both say pending, nobody has answered it here and it has not run out.
   let active: Bool
@@ -68,7 +69,8 @@ struct NativeApprovalCard: View {
   }
 
   private var env: NativeApprovalEnv {
-    NativeApprovalEnv(api: api, id: approvalID, gate: gate, approval: approval, active: active, busy: busy,
+    NativeApprovalEnv(api: api, id: approvalID, gate: gate, messageText: message["content"].text,
+      approval: approval, active: active, busy: busy,
       refusals: refusals, navigate: navigate, openInWeb: openInWeb, decide: resolve)
   }
 

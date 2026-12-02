@@ -62,7 +62,7 @@ struct NativeToolApproval: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 10) {
-      Text(headline).font(.headline)
+      if headline != env.messageText { Text(headline).font(.headline) }
       if !context["audience"].text.isEmpty { Text(context["audience"].text).font(.subheadline.weight(.semibold)) }
       if !context["boundaryReason"].text.isEmpty {
         let reason = context["boundaryReason"].text

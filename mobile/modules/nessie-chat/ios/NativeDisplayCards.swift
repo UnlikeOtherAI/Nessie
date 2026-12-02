@@ -30,7 +30,7 @@ struct NativeDisplayCard: View {
   static let handles: Set<String> = [
     "SelectedEvidence", "MessageReference", "VoiceCall", "DashboardWidgets", "Dashboard", "Tickets",
     "RecordList", "Mail", "Specialists", "SearchResults", "Progress", "Handoff", "Conversation",
-    "Research", "Outbox", "Table", "WorkflowPreview", "TicketWorkEvent", "RuleReceipt"
+    "Outbox", "Table", "WorkflowPreview", "TicketWorkEvent", "RuleReceipt"
   ]
   let card: ChatCardContext
   let component: String
@@ -50,7 +50,6 @@ struct NativeDisplayCard: View {
     case "Progress": ProgressCard(card: card)
     case "Handoff": HandoffCard(card: card)
     case "Conversation": ConversationCard(card: card)
-    case "Research": ResearchCard(card: card)
     case "Outbox": OutboxCard(card: card)
     case "Table": TableCard(card: card)
     case "WorkflowPreview": WorkflowPreviewCard(card: card)
