@@ -210,8 +210,9 @@ test('any live sign-in of the owner renews, even after the pairing proof was era
     const unrelatedId = unrelated.actionContext.uoaIdentity!.assuranceCredentialId!
     await f.raw.uoaAssuranceCredential.update({ where: { id: unrelatedId }, data: { revokedAt: new Date() } })
     await assert.rejects(f.prisma.$transaction(tx => assertExecutorOwnerRenewal(tx, unrelated, f.executorId)))
-    await assert.rejects(f.prisma.$transaction(tx => assertExecutorOwnerRenewal(tx, await f.actorFor(f.memberId),
-      f.executorId)), 'another person never renews')
+    const member = await f.actorFor(f.memberId)
+    await assert.rejects(f.prisma.$transaction(tx => assertExecutorOwnerRenewal(tx, member, f.executorId)),
+      'another person never renews')
     const legacy = await f.raw.executor.create({ data: { organizationId: f.organizationId,
       pairingOwnerUserId: f.ownerId,
       pairingTeamId: f.externalTeamId, pairingUoaIdentity: f.owner.actionContext.uoaIdentity,
