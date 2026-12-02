@@ -4,6 +4,8 @@ import { ExecutorError, EXECUTOR_ERROR_CODES, renewExecutorOwnerInTransaction } 
 import type { AuthorizedActionContext, UoaSessionIdentity } from '@nessie/schemas'
 import { UoaSessionIdentitySchema } from '@nessie/schemas'
 import { pairingAuthorityForActor } from './executor-pairing-identity.js'
+import { attachExecutorOwnerGrant } from './executor-owner-grant.js'
+import type { AgentGrantDeps } from './mcp-agent/agent-connection-grant.js'
 
 type Database = PrismaClient | Prisma.TransactionClient
 type OwnerProofRow = {
@@ -15,13 +17,17 @@ function signInAgain(): never {
   throw new ExecutorError(EXECUTOR_ERROR_CODES.FRESH_VERIFICATION_REQUIRED, 'Sign in to Nessie again, then confirm.')
 }
 
-/** A captured proof is usable while its encrypted custody is live; UOA still decides each use. */
-const liveProof = async (db: Database, value: unknown): Promise<boolean> => {
+/**
+ * A captured proof (a sign-in's, or the computer's own grant) is usable while its encrypted custody is
+ * live; UOA still decides each use. `signIn` admits only a person's own sign-in, never a program's grant.
+ */
+const liveProof = async (db: Database, value: unknown, signIn = false): Promise<boolean> => {
   const identity = UoaSessionIdentitySchema.safeParse(value)
   if (!identity.success || identity.data.tokenVersion === null || !identity.data.assuranceCredentialId) return false
   const proof = await db.uoaAssuranceCredential.findUnique({ where: { id: identity.data.assuranceCredentialId },
-    select: { revokedAt: true, expiresAt: true } })
-  return Boolean(proof && !proof.revokedAt && proof.expiresAt.getTime() > Date.now())
+    select: { kind: true, revokedAt: true, expiresAt: true } })
+  return Boolean(proof && !proof.revokedAt && proof.expiresAt.getTime() > Date.now()
+    && (!signIn || proof.kind === 'session'))
 }
 
 /**
@@ -63,13 +69,16 @@ export const executorOwnerConfirmationNeededForViewer = async (
 }
 
 /**
- * The pairing owner attaches their current original proof to a computer whose
- * captured proof is missing or spent. It is the owner's explicit act from a live
- * session, verified like a pairing claim, never a later login reused silently;
- * a proof from the current UOA token epoch is never replaced, so delegations bound to it keep their source.
+ * The pairing owner restores a computer whose owner proof is missing or spent, from any live sign-in
+ * of their own: the same UOA person, organisation and team, verified like a pairing claim. The
+ * sign-in used at pairing is not needed, so a pruned proof recovers without pairing again. It is
+ * the owner's explicit act, never a later login reused silently; a proof from the current UOA
+ * token epoch is never replaced, so delegations bound to it keep their source. A replaced proof
+ * becomes the computer's own grant (`attachExecutorOwnerGrant`) when this deployment issues them.
  */
 export const confirmExecutorOwner = async (
   prisma: PrismaClient, actor: AuthorizedActionContext, executorId: string, deps: UoaOrgRequestDeps = {},
+  grants?: AgentGrantDeps,
 ): Promise<{ confirmed: true }> => {
   const userId = actor.actor.actorType === 'user' ? actor.actor.actorId : notFound()
   const executor = await prisma.executor.findFirst({ where: {
@@ -82,16 +91,20 @@ export const confirmExecutorOwner = async (
     await prisma.$transaction(tx => renewExecutorOwnerInTransaction(tx, actor, executorId))
     return { confirmed: true }
   }
-  // Existing session generations require original custody continuity. An older computer
-  // can enroll future starts explicitly, without adopting any retained history.
+  // The existing owner generation keeps its history. An older computer can enroll
+  // future starts explicitly, without adopting any retained history.
   const identity = actor.actionContext.uoaIdentity
-  if (!identity || !await liveProof(prisma, identity)) signInAgain()
+  if (!identity || !await liveProof(prisma, identity, true)) signInAgain()
   // The same live UOA read a pairing claim makes, scoped to the selected team.
   const authority = await pairingAuthorityForActor(prisma, actor, deps)
   if (executor.pairingTeamId && !authority.options.teams.some((team) => team.id === executor.pairingTeamId)) {
     throw new ExecutorError(EXECUTOR_ERROR_CODES.SCOPE_ENTITLEMENT_DENIED,
       'Switch to the team this computer is paired to, then confirm.')
   }
-  await prisma.$transaction(tx => renewExecutorOwnerInTransaction(tx, authority.actorContext, executorId))
+  const { ownerProofReplaced } = await prisma.$transaction(tx =>
+    renewExecutorOwnerInTransaction(tx, authority.actorContext, executorId))
+  if (ownerProofReplaced && grants) {
+    await attachExecutorOwnerGrant(prisma, grants, executorId, { replaces: executor.pairingUoaIdentity })
+  }
   return { confirmed: true }
 }

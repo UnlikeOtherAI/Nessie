@@ -75,7 +75,8 @@ export {
 export { prepareExecutorPrivateSessionOwner, consumeExecutorPrivateSessionOwner,
   executorPrivateSessionOwnerScope, originalExecutorOwnerEvidence,
   type PreparedExecutorPrivateSessionOwner } from './executor-private-session-owner.js'
-export { assertExecutorOwnerRenewal, renewExecutorOwnerInTransaction } from './executor-owner-renewal.js'
+export { assertExecutorOwnerRenewal, renewExecutorOwnerInTransaction,
+  replaceExecutorOwnerProofWithGrant } from './executor-owner-renewal.js'
 export {
   EXECUTOR_CODING_SESSION_CLOSE_TTL_MS,
   executorCodingSessionOwnerAgentIds,
