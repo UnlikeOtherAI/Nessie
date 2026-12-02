@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import type { PrismaClient } from '@prisma/client'
-import type { ExecutorCodingSessionsFacts } from '@nessie/schemas'
+import { AuthorizedActionContextSchema, type ExecutorCodingSessionsFacts } from '@nessie/schemas'
 
 import { CODING_SESSION_TOOL_NAMES } from './coding-session-tools.js'
 import type { ExecutorCommandOutcome } from './executor-command-dispatch.js'
@@ -39,11 +39,12 @@ test('bare UUID ownership and reviewed bridge facts cannot offer tools without t
   // No actor at all: the owner is admitted live (any sign-in of theirs) before tools are offered.
   assert.equal(await codingSessionsOffer(candidates(OWNER), [binding()], true), null)
   // A bare owner UUID with a saved identity but no live admission carrier.
-  assert.equal(await codingSessionsOffer(candidates(OWNER), [binding({ executorId: OWNER })], true, {
-    actor: { actorType: 'user', actorId: OWNER }, tenant: { organizationId: OWNER, teamId: OWNER },
-    actionContext: { requestId: 'saved', uoaIdentity: { subject: 'owner', organizationId: 'org', teamId: 'team',
-      tokenVersion: 1, assuranceCredentialId: SESSION } },
-  }), null)
+  assert.equal(await codingSessionsOffer(candidates(OWNER), [binding({ executorId: OWNER })], true,
+    AuthorizedActionContextSchema.parse({
+      actor: { actorType: 'user', actorId: OWNER }, tenant: { organizationId: OWNER, teamId: OWNER },
+      actionContext: { requestId: 'saved', uoaIdentity: { subject: 'owner', organizationId: 'org', teamId: 'team',
+        tokenVersion: 1, assuranceCredentialId: SESSION } },
+    })), null)
   // Someone else on the owner's private machine.
   assert.equal(await codingSessionsOffer(candidates(OTHER), [binding()], true), null)
   // The owner on a shared machine.
