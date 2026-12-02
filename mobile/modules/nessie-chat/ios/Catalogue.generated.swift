@@ -192,6 +192,7 @@ struct MenuEntry: Codable, Hashable {
   let ancestor: Bool?
   let emphasized: Bool?
   let starred: Bool?
+  let presence: String?
   let accessories: [MenuAccessory]?
   let commands: [MenuCommand]
   let reorder: MenuReorder?

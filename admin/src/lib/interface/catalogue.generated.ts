@@ -170,6 +170,7 @@ export type MenuEntry = {
   ancestor?: boolean
   emphasized?: boolean
   starred?: boolean
+  presence?: string
   accessories?: MenuAccessory[]
   commands: MenuCommand[]
   reorder?: MenuReorder

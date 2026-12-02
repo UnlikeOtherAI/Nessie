@@ -20,6 +20,7 @@ final class ChannelsHomeStore: ObservableObject {
   let api: ChatAPI
   private var pages: [String: ChatAPI] = [:]
   private var events: Task<Void, Never>?
+  private var readiness: Task<Void, Never>?
   private var lastEventID = ""
   private var retryDelay: Duration = .seconds(1)
   private var pending: Task<Void, Never>?
@@ -52,12 +53,42 @@ final class ChannelsHomeStore: ObservableObject {
   func start() async {
     guard api.isActive else { return }
     await reload()
-    if !Task.isCancelled { listen() }
+    if !Task.isCancelled {
+      listen()
+      watchReadiness()
+    }
+  }
+
+  /// Whether each local agent's computer answers: read beside the menu, and again every half
+  /// minute, which is how long the web waits too. The answers expire by their own time.
+  private func watchReadiness() {
+    guard readiness == nil else { return }
+    readiness = Task { [weak self] in
+      while !Task.isCancelled {
+        guard let self, self.api.isActive else { return }
+        await self.readReadiness()
+        try? await Task.sleep(for: .seconds(30))
+      }
+    }
+  }
+
+  private func readReadiness() async {
+    guard let agents = data?.availabilityCandidates.prefix(32), !agents.isEmpty else { return }
+    var read: [String: ChannelsHomeData.Availability] = [:]
+    for agent in agents {
+      guard api.isActive, !Task.isCancelled else { return }
+      if let known = await ChannelsHomeData.readAvailability(of: agent, api) { read[agent.id] = known }
+    }
+    guard api.isActive, !Task.isCancelled, data != nil, data?.availability != read else { return }
+    data?.availability = read
+    compose()
   }
 
   func stop() {
     events?.cancel()
     events = nil
+    readiness?.cancel()
+    readiness = nil
     pending?.cancel()
     for page in pages.values { page.retire() }
     pages = [:]
@@ -72,8 +103,10 @@ final class ChannelsHomeStore: ObservableObject {
   func reload() async {
     guard api.isActive else { return }
     do {
-      let fresh = try await ChannelsHomeData.read(api)
+      var fresh = try await ChannelsHomeData.read(api)
       guard api.isActive, !Task.isCancelled else { return }
+      // What is known about the agents' computers outlives a re-read of the menu.
+      fresh.availability = data?.availability ?? [:]
       api.cachedHome = fresh
       data = fresh
       problem = nil
@@ -101,8 +134,8 @@ final class ChannelsHomeStore: ObservableObject {
         MenuEntry(id: $0.id, kind: $0.kind, depth: $0.depth, title: $0.title, hint: $0.hint, count: $0.count,
           countLabel: $0.countLabel, unread: nil, unreadLabel: nil, badge: $0.badge, badgeLabel: $0.badgeLabel,
           icon: $0.icon, avatar: $0.avatar, glyph: $0.glyph, expanded: $0.expanded, selected: $0.selected,
-          ancestor: $0.ancestor, emphasized: $0.emphasized, starred: $0.starred, accessories: $0.accessories,
-          commands: $0.commands, reorder: $0.reorder, reorderGroup: $0.reorderGroup)
+          ancestor: $0.ancestor, emphasized: $0.emphasized, starred: $0.starred, presence: $0.presence,
+          accessories: $0.accessories, commands: $0.commands, reorder: $0.reorder, reorderGroup: $0.reorderGroup)
       })
     }
     menu = next

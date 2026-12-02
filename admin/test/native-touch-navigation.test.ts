@@ -405,7 +405,8 @@ test('native creation follows the pinned column on phones while sidebar tablets 
   const activeNativeLane = /nativeCreationColumn = !nativeHome && !tablet && !creationSuspended/
   const channelsColumn = /&& splitBar && showBar && listColumn\?\.section === 'channels'/
   assert.match(nativeFrame, new RegExp(activeNativeLane.source + '\\s+' + channelsColumn.source))
-  assert.match(nativeFrame, /showBar && IS_IPAD \? \(\s*<IpadNativeChrome/)
+  // An iPad that draws its own columns has no floating toolbar either.
+  assert.match(nativeFrame, /showBar && IS_IPAD && !nativeStack \? \(\s*<IpadNativeChrome/)
   assert.match(nativeFrame, /nativeListColumnClearanceScript\(/)
   assert.match(nativeShell, /--nessie-native-list-column-clearance/)
   assert.match(styles, /--nessie-native-list-column-clearance, 0px/)
