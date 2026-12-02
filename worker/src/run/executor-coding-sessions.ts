@@ -2,7 +2,11 @@ import type { PrismaClient } from '@prisma/client'
 import { executorCodingSessionsAllowed, prepareExecutorPrivateSessionOwner,
   consumeExecutorPrivateSessionOwner } from '@nessie/executor-manage'
 import { prepareSavedActorHumanAuthority } from '@nessie/runtime'
-import { ExecutorCodingSessionsFactsSchema, type ExecutorCodingSessionsFacts } from '@nessie/schemas'
+import {
+  ExecutorCodingSessionsFactsSchema,
+  type ExecutorCodingAgentName,
+  type ExecutorCodingSessionsFacts,
+} from '@nessie/schemas'
 import type { ToolSchemaDescriptor } from '@nessie/runtime'
 
 import {
@@ -16,6 +20,7 @@ import {
   CODING_BRIDGE_TOOL,
   CODING_SESSION_TOOL_NAMES,
   codingBridgeArguments,
+  codingChoiceRefusal,
   codingSessionDescriptors,
   type CodingSessionToolName,
 } from './coding-session-tools.js'
@@ -311,10 +316,16 @@ export const createExecutorCodingSessions = (input: {
   const schemaOf = new Map(descriptors.map((descriptor) => [descriptor.toolName, descriptor.inputSchema]))
   return {
     descriptors,
-    execute: (toolName, modelArgs, providerToolCallId, hooks = {}) => {
+    execute: async (toolName, modelArgs, providerToolCallId, hooks = {}) => {
       // The builtins' rule, against the tool's own schema: `"4096"` for an
       // integer, an object sent as a JSON string.
       const args = coerceToolArgumentsToSchema(schemaOf.get(toolName), modelArgs)
+      if (toolName === CODING_SESSION_TOOL_NAMES.start) {
+        // A model or effort the chosen agent does not take is the model's to correct, before the machine is asked.
+        const { agent } = codingBridgeArguments(toolName, args, input.facts) as { agent: ExecutorCodingAgentName }
+        const refused = codingChoiceRefusal(input.facts, agent, args)
+        if (refused) return { correctable: true, inputSummary: summarizeToolInput(args), output: refused, success: false }
+      }
       return toolName === CODING_SESSION_TOOL_NAMES.wait && args.wait !== false
         ? wait(args, providerToolCallId, hooks)
         : once(toolName, args, providerToolCallId, hooks)

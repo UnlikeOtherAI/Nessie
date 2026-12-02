@@ -106,6 +106,19 @@ choose another authorized computer, or use `check_back_in` with a note and delay
 on an unreachable machine is not assumed finished; the workflow must account for
 uncertain outcomes before repeating its changes elsewhere.
 
+The agent chooses the coding agent itself, from the Claude Code and Codex the
+computer's reviewed coding sessions offer (never its terminal), and the model and
+thinking effort from the lists those facts state per agent; when one agent is
+missing, signed out, failing or stuck it starts the other without asking. A
+computer too old to state the lists runs its own defaults. A ticket holds at
+most one implementing session and, once its pull request is open, one
+independent review session (`role: "reviewer"`, preferably the other agent or a
+different model) per computer. The reviewer is told the pull request from the
+work record, never by the model, and its real findings go back to the
+implementing session. Session tools without a `sessionId` act on the
+implementing session unless they name the reviewer, so a call never guesses
+between the two (`worker/src/run/ticket-work-coding-sessions.ts`).
+
 A coding session ending a turn, failing, being interrupted or closing wakes its
 ticket. Reports without session information do not imply that sessions closed.
 Reminders remain one per work record and can be cancelled by a board editor.
