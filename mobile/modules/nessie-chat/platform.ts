@@ -27,7 +27,7 @@ export type NativeMoreEvent =
   | { type: 'order'; ids: string[] }
   | { type: 'visibility'; visible: boolean }
 const nativeChat = Platform.OS === 'ios' ? requireOptionalNativeModule<ChatModule>('NessieChat') : null
+const isPad = Platform.OS === 'ios' && Platform.isPad
 /** An iPad is offered the module only by a build that draws the iPad's own columns. */
-export const getChatModule = () => nativeChat && (!Platform.isPad || nativeChat.padStackVersion === 1)
-  ? nativeChat : null
+export const getChatModule = () => nativeChat && (!isPad || nativeChat.padStackVersion === 1) ? nativeChat : null
 export const getChatScreen = loadNativeChatView

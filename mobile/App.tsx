@@ -463,7 +463,8 @@ const Shell = (): React.JSX.Element => {
       }
       const bar = msg?.type === 'nessie:screen-bar' ? parseScreenBarMessage(msg) : null
       if (bar?.layerKey) {
-        const slots = !padStack ? undefined : bar.layerKey === SHELL_LAYER_KEY ? PAD_LIST_BAR_SLOTS : PAD_DETAIL_BAR_SLOTS
+        const slots = !padStack ? undefined
+          : bar.layerKey === SHELL_LAYER_KEY ? PAD_LIST_BAR_SLOTS : PAD_DETAIL_BAR_SLOTS
         sendNativeStack({ t: 'bar', layerKey: bar.layerKey,
           bar: bar.bar ? nativeStackBar(bar.bar, display.windowWidth, slots) : null })
       }
