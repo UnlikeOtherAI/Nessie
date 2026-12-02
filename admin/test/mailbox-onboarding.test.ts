@@ -6,10 +6,10 @@ import type {
   MailboxConnectionDiagnosis,
   MailboxDiscoveryResult,
 } from '../src/lib/api-client.js'
-import { connectionAnchorId } from '../src/lib/connection-anchor.js'
 import { mailboxDiscoveryRequest } from '../src/facades/mailbox-connections/hooks.js'
 import {
   commsOAuthProvider,
+  existingMailboxPath,
   failingLeg,
   mailboxConnectionDiagnosis,
   nextStepAfterConnectFailure,
@@ -319,20 +319,20 @@ test('technical details still name the domain when discovery never returned', ()
   assert.equal(mailboxAddressDomain('not-an-address'), null)
 })
 
-test('existing native and live connection results share one reachable anchor', () => {
-  const native = discovery({
-    existingConnection: { id: 'native-connection', kind: 'comms_connection' },
-  })
-  const live = discovery({
-    existingConnection: { id: 'live-connection', kind: 'mailbox_connection', scope: 'user' },
-  })
+// The step used to scroll to an anchor that only the account's own page
+// carries, so "Open existing" did nothing from chat, Clients or settings.
+test('an already connected account opens on its own page, from any doorway', () => {
   assert.equal(
-    connectionAnchorId(native.existingConnection?.id ?? ''),
-    'connection-native-connection',
+    existingMailboxPath({ id: 'native-connection', kind: 'comms_connection' }),
+    '/settings/accounts/comms:native-connection',
   )
   assert.equal(
-    connectionAnchorId(live.existingConnection?.id ?? ''),
-    'connection-live-connection',
+    existingMailboxPath({ id: 'live-connection', kind: 'mailbox_connection', scope: 'user' }),
+    '/settings/accounts/mailbox:live-connection',
+  )
+  assert.equal(
+    existingMailboxPath({ id: 'team-connection', kind: 'mailbox_connection', scope: 'team' }),
+    '/admin/connections/mailbox:team-connection',
   )
 })
 

@@ -8,10 +8,10 @@ import type {
   MailboxDiscoveryResult,
   MailboxTransportSecurity,
 } from '../../../lib/api-client'
-import { connectionAnchorId } from '../../../lib/connection-anchor'
 import { useCommsProviders } from '../../../facades/connections/hooks'
 import { useAuthorizeCommsConnection } from '../../../facades/connections/authorization'
 import { useConnectMailbox, useDiscoverMailbox } from '../../../facades/mailbox-connections/hooks'
+import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import {
   commsOAuthProvider,
   failingLeg,
@@ -22,6 +22,7 @@ import {
   mailboxConnectionDiagnosis,
   mailboxErrorCode,
   mailboxErrorMessage,
+  existingMailboxPath,
   mailboxTechnicalDetails,
   nextMailboxOnboardingStep,
   nextStepAfterConnectFailure,
@@ -140,6 +141,7 @@ export const useMailboxConnection = ({
   const connect = useConnectMailbox()
   const { mutateAsync: discoverMailbox } = useDiscoverMailbox()
   const authorization = useAuthorizeCommsConnection()
+  const openRoute = useOpenRoute()
   const commsProviders = useCommsProviders()
   const [open, setOpenState] = useState(startOpen)
   const setOpen = useCallback((next: boolean) => {
@@ -468,14 +470,15 @@ export const useMailboxConnection = ({
     })
   }
 
-  const revealExisting = () => {
-    const id = discovery?.existingConnection?.id
+  /**
+   * "Open existing" opens the account. It used to scroll to an anchor that only
+   * the account's own page carries, so from chat, Clients and settings alike it
+   * closed the dialog and showed nothing.
+   */
+  const openExisting = () => {
+    const existing = discovery?.existingConnection
     close()
-    if (id) {
-      window.requestAnimationFrame(() => {
-        document.getElementById(connectionAnchorId(id))?.scrollIntoView({ block: 'center' })
-      })
-    }
+    if (existing) void openRoute(existingMailboxPath(existing))
   }
 
   const showManual = () => {
@@ -512,7 +515,7 @@ export const useMailboxConnection = ({
     continueWithDiscovery, diagnosis, discovery, emailInput, error, form, helpOpen,
     isDiscovering, isSubmittingDiscovery: isSubmittingDiscovery || authorization.isPending,
     legToFix, notice, open, providerAvailability,
-    returnToAddress, revealExisting, screen, set, setHelpOpen, setNotice, setOpen,
+    openExisting, returnToAddress, screen, set, setHelpOpen, setNotice, setOpen,
     showManual, t, technicalDetails
   }
 }

@@ -35,6 +35,7 @@ import {
   mailboxDialOptions,
   type MailboxConnectionRow,
 } from './mailbox-connection-endpoints.js'
+import { grantOwnerAssistantMailboxAccess } from './mailbox-agent-access.js'
 
 /**
  * SMTP/IMAP mailbox connection lifecycle — agent email Model A.
@@ -438,9 +439,14 @@ export const createMailboxConnection = async (
           keyVersion: toEncryptionKeyRing(options.encryptionSecret).activeVersion,
         },
       })
-      return connection
+      // A private mailbox is its owner's assistant's to work in from the start.
+      const agentIds = connection.ownerUserId ? await grantOwnerAssistantMailboxAccess(tx, {
+        connectionId: connection.id, organizationId: input.organizationId,
+        ownerUserId: connection.ownerUserId, source: 'mailbox',
+      }) : []
+      return { ...connection, agentAccess: agentIds.map((agentId) => ({ agentId })) }
     })
-    return presentMailboxConnection({ ...created, agentAccess: [] })
+    return presentMailboxConnection(created)
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
       throw new MailboxConnectionError(

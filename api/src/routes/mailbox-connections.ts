@@ -18,6 +18,7 @@ import {
   MailboxConnectionError,
   createMailboxConnection,
   deleteMailboxConnection,
+  hasGmailMailboxScopes,
   listMailboxConnectionsForUser,
   loadManageableMailboxConnection,
   presentMailboxConnection,
@@ -177,16 +178,23 @@ export const registerMailboxConnectionRoutes = (
     // account-existence oracle for somebody else's connection.
     if (input.provider === 'google' || input.provider === 'microsoft') {
       const comms = await prisma.commsConnection.findFirst({
-        select: { id: true },
+        select: { grantedScopes: true, id: true, status: true },
         where: {
           externalUserId: storedAddress,
           organizationId: input.organizationId,
           ownerUserId: input.actor.userId,
           provider: input.provider,
+          status: { not: 'disconnected' },
           teamId: input.actor.teamId,
         },
       })
-      if (comms) return { id: comms.id, kind: 'comms_connection' }
+      // A Google sign-in whose mail does not work now (no mail permission, or it
+      // needs signing in again) is not a connected mailbox. Answering "already
+      // connected" would end the flow that repairs it: Google's sign-in adds the
+      // permission to that same account.
+      const mailWorks = input.provider !== 'google'
+        || (comms?.status === 'active' && hasGmailMailboxScopes(comms.grantedScopes))
+      if (comms && mailWorks) return { id: comms.id, kind: 'comms_connection' }
     }
     return undefined
   }

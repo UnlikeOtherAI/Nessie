@@ -1,5 +1,7 @@
 import type { AuthorizedActionContext } from '@nessie/schemas'
-import { captureCommsSourceAuthority, recordCommsConnectionHealth } from '@nessie/team-admin'
+import {
+  captureCommsSourceAuthority, grantOwnerAssistantMailboxAccess, hasGmailMailboxScopes, recordCommsConnectionHealth,
+} from '@nessie/team-admin'
 import type { PrismaClient } from '@prisma/client'
 import {
   computeScopeHash,
@@ -85,17 +87,21 @@ export const persistConnectedAccount = async (
     }
     const authorizationOrigin = await captureCommsSourceAuthority(tx, { organizationId: input.organizationId,
       teamId: input.teamId, userId: input.userId }, input.sourceActor)
-    const connection = await tx.commsConnection.upsert({
-      where: {
-        organizationId_teamId_ownerUserId_provider_externalTenantId_externalUserId: {
-          organizationId: input.organizationId,
-          teamId: input.teamId,
-          ownerUserId: input.userId,
-          provider: input.provider,
-          externalTenantId: connect.externalTenantId,
-          externalUserId: connect.externalUserId,
-        },
+    const identity = {
+      organizationId_teamId_ownerUserId_provider_externalTenantId_externalUserId: {
+        organizationId: input.organizationId,
+        teamId: input.teamId,
+        ownerUserId: input.userId,
+        provider: input.provider,
+        externalTenantId: connect.externalTenantId,
+        externalUserId: connect.externalUserId,
       },
+    }
+    const previous = input.provider === 'google'
+      ? await tx.commsConnection.findUnique({ where: identity, select: { grantedScopes: true, status: true } })
+      : null
+    const connection = await tx.commsConnection.upsert({
+      where: identity,
       create: {
         authorizationOrigin,
         organizationId: input.organizationId,
@@ -166,6 +172,15 @@ export const persistConnectedAccount = async (
           status: 'pending',
         },
       })
+    }
+
+    // Gmail that this sign-in makes usable is a private mailbox like any other: its owner's
+    // assistant starts allowed. A reconnect of mail that already worked keeps the owner's choice.
+    const hadMail = previous !== null && previous.status !== 'disconnected'
+      && hasGmailMailboxScopes(previous.grantedScopes)
+    if (input.provider === 'google' && !hadMail && hasGmailMailboxScopes(connect.grantedScopes)) {
+      await grantOwnerAssistantMailboxAccess(tx, { connectionId: connection.id,
+        organizationId: input.organizationId, ownerUserId: input.userId, source: 'gmail' })
     }
 
     // Connecting again is the explicit recovery: the account works again.
