@@ -40,8 +40,10 @@ import { getIphoneTabBarHostHeight } from './src/lib/iphone-tab-bar'
 import { nativeTeamPickerAvailable, useNativeTeamPicker } from './src/components/NativeTeamPicker'
 import { androidDockGeometry } from './src/lib/android-tablet-dock'
 import {
-  chatApiOrigin, chatPreviewEnabled, nativeChatPalette, useNativeChatPreview,
+  chatApiOrigin, chatPreviewEnabled, nativeChatPalette, nativeStackEnabled, sendNativeStack, useNativeChatPreview,
 } from './src/components/NativeChatPreview'
+import { nativeStackBar, parseNativeStackMessage } from './src/lib/native-stack'
+import { parseScreenBarMessage } from '@nessie/screen-bar'
 import {
   nativeChannelsHomeEnabled, nativeMoreEnabled, onNativeMore, presentNativeMore,
   updateNativeMorePalette, useSharedSessionReady,
@@ -187,6 +189,12 @@ const Shell = (): React.JSX.Element => {
     if (nativeMoreEnabled) updateNativeMorePalette(morePalette)
   }, [morePalette])
   const chatPreview = useNativeChatPreview(runScript, nativeLocale, refreshStatusInk)
+  // One system navigation stack draws every phone screen; a wider layout keeps the page's own.
+  const phoneStack = nativeStackEnabled && nativeFormFactor === 'phone'
+  const stackOverlay = phoneStack && chatPreview.webOverlay(presentation.creationSuspended)
+  useEffect(() => {
+    if (phoneStack) sendNativeStack({ t: 'overlay', open: stackOverlay })
+  }, [phoneStack, stackOverlay])
   useEffect(() => {
     if (!nativeChannelsHomeEnabled) return
     let active = true
@@ -268,6 +276,7 @@ const Shell = (): React.JSX.Element => {
   useEffect(() => {
     runScript(nativeShellInfoScript({
       channelsHome: nativeChannelsHomeEnabled, teamPicker: nativeTeamPickerAvailable, chatPreview: chatPreviewEnabled && nativeFormFactor !== 'tablet', chatApiOrigin,
+      nativeStack: nativeStackEnabled && nativeFormFactor === 'phone',
       appIcon,
       bottomInset: insets.bottom,
       clientId: pushSurfaceClientId.current,
@@ -429,6 +438,19 @@ const Shell = (): React.JSX.Element => {
       chatPreview.receive(msg, event.nativeEvent.url)
       return
     }
+    if (phoneStack && isNativeFileExportSource(event.nativeEvent.url, ADMIN_URL)) {
+      // The iPhone's navigation stack hears the page's layer changes and bars in the order they came.
+      const layer = parseNativeStackMessage(msg)
+      if (layer) {
+        sendNativeStack(layer)
+        return
+      }
+      const bar = msg?.type === 'nessie:screen-bar' ? parseScreenBarMessage(msg) : null
+      if (bar?.layerKey) {
+        sendNativeStack({ t: 'bar', layerKey: bar.layerKey,
+          bar: bar.bar ? nativeStackBar(bar.bar, display.windowWidth) : null })
+      }
+    }
     if (typeof msg?.type === 'string' && msg.type.startsWith('nessie:voice-call-')) {
       if (!isNativeFileExportSource(event.nativeEvent.url, ADMIN_URL)) return
       if (msg.type === 'nessie:voice-call-observe') {
@@ -555,7 +577,12 @@ const Shell = (): React.JSX.Element => {
     else setNativeMoreOpen(event.visible)
   }), [])
 
-  const onIndexChange = (next: number): void => applyNativeTabIndexChange({
+  const onIndexChange = (next: number): void => {
+    // A tab the person chose replaces the stack; the one they are on returns it to its list.
+    if (phoneStack) sendNativeStack({ t: 'tab', key: navigationTabs[next]?.key ?? '', reselect: next === index })
+    changeTabIndex(next)
+  }
+  const changeTabIndex = (next: number): void => applyNativeTabIndexChange({
     tabs: navigationTabs,
     closeSearchOverlay: nativeActions.closeSearchOverlay,
     closeTransientMenus: nativeActions.closeTransientMenus,
@@ -576,13 +603,23 @@ const Shell = (): React.JSX.Element => {
     loadInShell: (targetUrl) => runScript(`window.location.assign(${JSON.stringify(targetUrl)})`),
   })
 
+  const stackBottom = display.keyboardOpen ? 0 : getIphoneTabBarHostHeight(display.insets.bottom)
   return (
     <>
     <NativeShellFrame nativeChatActive={chatPreview.active} stableChatFrame={chatPreview.stableFrame}
+      nativeStack={phoneStack ? {
+        top: chatPreview.stackTop,
+        render: (theme, creationClearance) => chatPreview.renderStack(theme, stackBottom, creationClearance),
+      } : undefined}
+      recovery={connectionRecoveryVisible ? (
+        <NativeConnectionRecovery copy={nativeCopy.connection} onRetry={bootRecovery.fullRefreshWebView}
+          presentation={presentation} retrying={bootRecovery.loadState === 'retrying'} />
+      ) : null}
       onMore={nativeMoreEnabled ? () => presentNativeMore(
         navigationTabs, index, NATIVE_MORE_TAB_INDEX, morePalette,
       ) : undefined}
-      renderNativeHome={chatPreview.homeShowing && (!presentation.creationSuspended || chatPreview.nativeSheetOpen)
+      renderNativeHome={!phoneStack && chatPreview.homeShowing
+        && (!presentation.creationSuspended || chatPreview.nativeSheetOpen)
         && !connectionRecoveryVisible
         && navigationTabs[index]?.key === 'channels' ? (theme, creationClearance) => chatPreview.renderHome(theme,
         display.keyboardOpen ? 0 : getIphoneTabBarHostHeight(display.insets.bottom), creationClearance) : null}
@@ -602,7 +639,8 @@ const Shell = (): React.JSX.Element => {
       lastKnownScreen={lastKnownScreen} nativeActions={nativeActions} nativeCopy={nativeCopy}
       onIndexChange={onIndexChange} onScreenBarTransitionEnd={onScreenBarTransitionEnd}
       presentation={presentation} runScript={runScript} screenBarState={screenBarState}>
-        <MobileAdminWebView chatActive={chatPreview.coversWeb}
+        <MobileAdminWebView chatActive={phoneStack
+          ? chatPreview.stackTop.kind !== 'web' && chatPreview.stackTop.kind !== 'none' : chatPreview.coversWeb}
           appIcon={appIcon}
           backgroundColor={presentation.background}
           bottomInset={insets.bottom}
@@ -657,10 +695,6 @@ const Shell = (): React.JSX.Element => {
           webRef={webRef}
           webviewKey={bootRecovery.webviewKey}
         />
-        {connectionRecoveryVisible ? (
-          <NativeConnectionRecovery copy={nativeCopy.connection} onRetry={bootRecovery.fullRefreshWebView}
-            presentation={presentation} retrying={bootRecovery.loadState === 'retrying'} />
-        ) : null}
     </NativeShellFrame>
     {teamPicker.render(presentation, nativeLocale)}
     <DictationPaletteProvider palette={presentation.chatColors}>

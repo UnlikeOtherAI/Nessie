@@ -304,24 +304,6 @@ export const createProjectForUser = async (
     select: { id: true },
   })
   if (!team) throw new ProjectValidationError('Team not found in this organization')
-  const organization = await prisma.organization.findUnique({
-    where: { id: input.organizationId }, select: { externalOrgId: true },
-  })
-  if (organization?.externalOrgId) {
-    // Any member of the organisation may create a project (resource-authority.ts
-    // rule 1), in a team they are in, or in any team as an owner or admin:
-    // the same rule as below, read from UnlikeOtherAI's live answer.
-    const live = await input.resolveLiveEntitlements?.()
-    const allowed = live?.kind === 'uoa'
-      && live.organizationId === input.organizationId
-      && live.userId === input.userId
-      && (live.teamIds.includes(team.id) || isAdminRole(live.organizationRole))
-    if (!allowed) throw new ProjectValidationError('You are not allowed to create a project in that team')
-    const project = await prisma.$transaction((tx) => createProjectInTransaction(tx, {
-      name, organizationId: input.organizationId, teamId: team.id, visibility, memberUserIds: [input.userId],
-    }))
-    return mapProjectRecord(project)
-  }
   const [teamMember, organizationMember] = await Promise.all([
     prisma.teamMember.findUnique({
       where: { teamId_userId: { teamId: team.id, userId: input.userId } },
@@ -332,12 +314,23 @@ export const createProjectForUser = async (
       select: { deactivatedAt: true, role: true },
     }),
   ])
-  if (
-    !organizationMember
-    || organizationMember.deactivatedAt
-    || (!teamMember && organizationMember.role !== 'owner' && organizationMember.role !== 'admin')
-  ) {
-    throw new ProjectValidationError('You are not allowed to create a project in that team')
+  const locallyAllowed = Boolean(organizationMember && !organizationMember.deactivatedAt
+    && (teamMember || organizationMember.role === 'owner' || organizationMember.role === 'admin'))
+  if (!locallyAllowed) {
+    // A bound organisation keeps no local membership rows for people who joined
+    // after UnlikeOtherAI became its membership authority (team-principal.ts), so
+    // their right to create a project is UnlikeOtherAI's live answer: any member
+    // of the organisation, in a team they are in, or any team as owner or admin
+    // (resource-authority.ts rule 1). Asked only when no local row allows it.
+    const organization = await prisma.organization.findUnique({
+      where: { id: input.organizationId }, select: { externalOrgId: true },
+    })
+    const live = organization?.externalOrgId ? await input.resolveLiveEntitlements?.() : undefined
+    const liveAllowed = live?.kind === 'uoa'
+      && live.organizationId === input.organizationId
+      && live.userId === input.userId
+      && (live.teamIds.includes(team.id) || isAdminRole(live.organizationRole))
+    if (!liveAllowed) throw new ProjectValidationError('You are not allowed to create a project in that team')
   }
   const project = await prisma.$transaction((tx) => createProjectInTransaction(tx, {
     name, organizationId: input.organizationId, teamId: team.id, visibility, memberUserIds: [input.userId],

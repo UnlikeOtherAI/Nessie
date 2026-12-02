@@ -376,21 +376,31 @@ export const registerAuthLoginRoute = (
         let uoaSessionIdentity: UoaSessionIdentity | undefined
         if (uoaSession && verifiedUoaTeam?.organizationId && verifiedUoaTeam.teamId) {
           const uoaIdentity = uoaSession.identity
-          // Recovery refreshed exactly the Nessie link inside the resolver
-          // transaction (epoch + directory/active tuple, atomically with the
-          // membership upserts). Running the generic all-products sync here
-          // could upsert an UNRELATED first-party link and strand an
-          // otherwise committed recovery, so it stays an ordinary-login step.
+          const productLinks = {
+            email: identity.email,
+            externalSubject: uoaIdentity.externalSubject,
+            organizationId: context.organizationId,
+            uoaTokenVersion: uoaIdentity.uoaTokenVersion,
+            userId: context.userId,
+            team: uoaIdentity.team,
+          }
           if (!recoveryClaims) {
-            await syncUoaProductAccountLinks(prisma, {
-              email: identity.email,
-              externalSubject: uoaIdentity.externalSubject,
-              organizationId: context.organizationId,
-              uoaTokenVersion: uoaIdentity.uoaTokenVersion,
-              userId: context.userId,
-              team: uoaIdentity.team,
-              teamDirectory: uoaSession.teamDirectory,
-            })
+            await syncUoaProductAccountLinks(prisma, { ...productLinks, teamDirectory: uoaSession.teamDirectory })
+          } else {
+            // Recovery refreshed exactly the Nessie link inside the resolver
+            // transaction (epoch + directory/active tuple, atomically with the
+            // membership upserts), and must not be stranded by a failure here.
+            // But a cross-org reauthorization is also how a person first enters
+            // an organisation they just created, and without the other
+            // first-party links (DeepWater carries Ledger's identity) no agent
+            // there can reach a model. So the same sync a login runs follows
+            // the committed recovery, best-effort; the next login or team
+            // switch repeats it.
+            try {
+              await syncUoaProductAccountLinks(prisma, productLinks)
+            } catch (error) {
+              request.log.warn({ err: error }, 'first-party account links were not synced after a recovery login')
+            }
           }
           uoaSessionIdentity = {
             organizationId: verifiedUoaTeam.organizationId,

@@ -68,6 +68,11 @@ struct ChatConversation: View {
       _parent = State(initialValue: page.parent)
       _cursor = State(initialValue: page.cursor)
       _preparedOwner = State(initialValue: api.owner)
+    } else if !inline, let page = ChatSeeds.shared.transcript(api.generation, thread: thread, root: root) {
+      // The messages from the last visit show at once; the first read replaces them.
+      _rows = State(initialValue: page.messages)
+      _parent = State(initialValue: page.parent)
+      _cursor = State(initialValue: page.cursor)
     }
   }
   @State private var rows: [ChatValue] = []
@@ -130,6 +135,7 @@ struct ChatConversation: View {
     let request = transcriptRequest
     let page = try await ChatTranscriptPage.read(api, thread: thread, root: root, before: older ? cursor : nil)
     guard older || request == transcriptRequest else { return }
+    if !older && !inline { ChatSeeds.shared.remember(page, generation: api.generation) }
     var fetched = page.messages
     if !older { parent = page.parent }
     let keep =

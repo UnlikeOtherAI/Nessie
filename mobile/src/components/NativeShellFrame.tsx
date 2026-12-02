@@ -35,6 +35,7 @@ import { NativeCreationMenu } from './NativeCreationMenu'
 import { NativeLaunchArtwork } from './NativeLaunchArtwork'
 import { IphoneNativeTabBar } from './IphoneNativeTabBar'
 import { withProjectShortcutPictures } from '../lib/project-shortcuts'
+import { nativeStackTopIsList, type NativeStackTop } from '../lib/native-stack'
 import { NativeScreenBar } from './NativeScreenBar'
 import type { TabDef } from '../lib/tabs'
 
@@ -42,7 +43,21 @@ const IS_IPAD = Platform.OS === 'ios' && Platform.isPad
 const IS_ANDROID = Platform.OS === 'android'
 const NATIVE_SPLIT_CREATION_LANE_INSET = 16
 
+/**
+ * The iPhone's own navigation stack (modules/nessie-chat/ios/PhoneStack.swift): one system
+ * navigation controller that draws every screen and the one bar above them. It carries
+ * the admin document inside its web screens, so this frame draws no bar of its own and
+ * places nothing over the WebView.
+ */
+export type NativeStackFrame = {
+  top: NativeStackTop
+  render: (presentation: NativeShellPresentation, creationClearance: number) => React.ReactNode
+}
+
 type Props = PropsWithChildren<{
+  nativeStack?: NativeStackFrame
+  /** Drawn over the stack: the connection recovery screen. */
+  recovery?: React.ReactNode
   stableChatFrame?: boolean
   nativeChatActive?: boolean
   /**
@@ -77,6 +92,7 @@ type Props = PropsWithChildren<{
 
 /** Owns native chrome, unsafe edges and clearance around the persistent WebView. */
 export const NativeShellFrame = ({
+  nativeStack, recovery,
   nativeChatActive, stableChatFrame, renderNativeChat, renderNativeHome, renderNativeSheets, nativeChannelsRoot,
   creationOverlayOpen,
   onMore, blurTargetRef, children, currentPath,
@@ -122,6 +138,8 @@ export const NativeShellFrame = ({
 
   // Hide the tab bar until we know the user is past the login/bootstrap gate.
   const nativeHome = Boolean(renderNativeHome)
+  // The stack shows its bar from the first screen the signed-in page names.
+  const stackShowing = nativeStack?.top.bar === true && !connectionRecoveryVisible
   const pastAuthGate = nativeHome
     || (!connectionRecoveryVisible && currentPath != null && !isAuthGateRoute(currentPath))
   const showBar = pastAuthGate && (nativeHome || (currentPath !== null && !isFullScreenTaskRoute(currentPath)))
@@ -131,11 +149,12 @@ export const NativeShellFrame = ({
     duoLayout.right, insets.right, showDuoRail ? DUO_TAB_RAIL_WIDTH + 2 * DUO_TAB_RAIL_GAP : 0,
   ) : 0
   const isTabRoot = lastKnownScreen.type === 'root'
-  const dockOverList = nativeHome || isTabRoot
+  // The tab bar is tinted for what is under it: a section's list, or the work surface of a page.
+  const dockOverList = nativeStack ? nativeStackTopIsList(nativeStack.top) : nativeHome || isTabRoot
   const dockSurface = (dockOverList ? focusedPresentation.listSurface : focusedPresentation.chatColors?.surface) || bg
   const dockText = (dockOverList ? focusedPresentation.listText : focusedPresentation.chatColors?.text)
     || phoneHeaderText
-  const showNativeScreenBar = !nativeChatActive && !nativeHome
+  const showNativeScreenBar = !nativeStack && !nativeChatActive && !nativeHome
     && shouldShowNativeScreenBar({ isIpad: IS_IPAD, pastAuthGate })
   // The web owns layout: its shell descriptor is the authoritative split row.
   const splitBar = largePhoneLandscape
@@ -146,7 +165,10 @@ export const NativeShellFrame = ({
   const showNativePhoneCreationActions = !tablet && channelsTabSelected && shouldShowNativePhoneCreationControl({
     bandShowing: showNativeScreenBar, isTabRoot,
     leading: currentNativeScreenBar(screenBarState)?.leading ?? null,
-    nativeChannelsRoot: nativeHome ? nativeChannelsRoot : null,
+    nativeChannelsRoot: nativeStack
+      ? nativeStack.top.kind === 'home' ? nativeChannelsRoot
+        : nativeStack.top.kind === 'menu' && isTabRoot && lastKnownScreen.section === 'channels'
+      : nativeHome ? nativeChannelsRoot : null,
     section: lastKnownScreen.section, showTabBar: showBar, split: splitBar,
     suspended: creationSuspended,
   })
@@ -203,20 +225,21 @@ export const NativeShellFrame = ({
   })
   // The frame ends at the keyboard's top edge (src/lib/keyboard-overlap.ts), so
   // WebKit has nothing to pan and the page keeps its header and history.
+  // The stack lays the document out inside its own screens; React's wrapper keeps one size.
   const webviewLayerStyle = {
     ...styles.webviewLayer,
     left: contentLeft,
     right: contentRight,
-    top: webviewInsets.top,
-    bottom: Math.max(webviewInsets.bottom, keyboardOverlap),
+    top: nativeStack ? 0 : webviewInsets.top,
+    bottom: nativeStack ? 0 : Math.max(webviewInsets.bottom, keyboardOverlap),
   }
   const navigationState = withProjectShortcutPictures(
     createNativeTabNavigationState(index, attentionBadges, nativeCopy.tabs, navigationTabs),
     presentation.projectShortcuts,
   )
-  const hasNativeStatusBackdrop = Boolean(nativeChatActive) || nativeHome || showNativeScreenBar
+  const hasNativeStatusBackdrop = stackShowing || Boolean(nativeChatActive) || nativeHome || showNativeScreenBar
     || (tablet && showBar)
-  const nativeStatusBackdropIsDark = nativeChatActive || nativeHome || showNativeScreenBar
+  const nativeStatusBackdropIsDark = stackShowing || nativeChatActive || nativeHome || showNativeScreenBar
     ? isDark(phoneHeaderSurface)
     : isDark(bg)
 
@@ -236,6 +259,7 @@ export const NativeShellFrame = ({
     }
   }, [
     barStyle, currentPath, hasNativeStatusBackdrop, initialLoadPending, nativeChatActive, nativeHome, statusInkRevision,
+    nativeStack?.top.kind, nativeStack?.top.depth,
   ])
 
   return (
@@ -250,12 +274,24 @@ export const NativeShellFrame = ({
         <View style={styles.fill} pointerEvents={nativeHome ? 'none' : 'auto'}
           accessibilityElementsHidden={nativeHome} importantForAccessibility={nativeHome ? 'no-hide-descendants' : 'auto'}>
           {children}
+          {nativeStack ? null : recovery}
         </View>
         {renderNativeHome?.(focusedPresentation, showNativePhoneCreationActions ? NATIVE_CREATION_LANE_CLEARANCE : 0)}
-        {!nativeHome && !connectionRecoveryVisible && renderNativeChat(focusedPresentation, false, 0)}
+        {!nativeStack && !nativeHome && !connectionRecoveryVisible && renderNativeChat(focusedPresentation, false, 0)}
       </BlurTargetView>
 
-      {stableChatFrame && !nativeHome && !connectionRecoveryVisible && (
+      {nativeStack ? (
+        <View style={[styles.webviewLayer, { left: contentLeft, right: contentRight, top: 0, bottom: 0 }]}>
+          {nativeStack.render(focusedPresentation, showNativePhoneCreationActions ? NATIVE_CREATION_LANE_CLEARANCE : 0)}
+        </View>
+      ) : null}
+      {nativeStack && recovery ? (
+        <View style={[styles.webviewLayer, { left: contentLeft, right: contentRight, top: 0, bottom: 0 }]}>
+          {recovery}
+        </View>
+      ) : null}
+
+      {!nativeStack && stableChatFrame && !nativeHome && !connectionRecoveryVisible && (
         <View pointerEvents="box-none" style={[styles.webviewLayer, { left: contentLeft, right: contentRight,
           top: insets.top, bottom: Math.max(webviewInsets.bottom, keyboardOverlap) }]}>
           {renderNativeChat(focusedPresentation, true, webviewInsets.top - insets.top)}
