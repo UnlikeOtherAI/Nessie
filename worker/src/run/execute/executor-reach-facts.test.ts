@@ -405,16 +405,29 @@ test('a standing bind reads as bound, lists only the ticket\'s own sessions, and
     + 'nessie)'), block)
 })
 
-test('a standing refusal is its own line, and nothing else is read', async () => {
+test('ticket work with no computer is told so, and nothing else is read', async () => {
   const { calls, prisma } = stubPrisma()
   const facts = await loadExecutorReachFacts(prisma, {
     agentId, channelId, hostOutput: null, lease: undefined, organizationId, personUserId: null, runId,
     standing: { bound: false, coding: [] },
     toolNames: LOCAL_APPS,
   })
-  assert.equal(facts, null)
+  assert.deepEqual(facts, { kind: 'ticket_no_computer', bound: false })
   assert.deepEqual(calls, [])
-  assert.equal(buildExecutorReachBlock(facts), null)
+  const block = buildExecutorReachBlock(facts) ?? ''
+  assert.match(block, /^You have no machine tools this turn\. None of the computers granted to you/)
+  assert.match(block, /Do not search for other tools\. Comment on the ticket naming what is missing/)
+})
+
+test('a ticket computer bound without coding sessions says what its owner must do', async () => {
+  const { prisma } = stubPrisma()
+  const facts = await loadExecutorReachFacts(prisma, {
+    agentId, channelId, hostOutput: null, lease: undefined, organizationId, personUserId: null, runId,
+    standing: { bound: true, coding: [] },
+    toolNames: new Set<string>(),
+  })
+  assert.deepEqual(facts, { kind: 'ticket_no_computer', bound: true })
+  assert.match(buildExecutorReachBlock(facts) ?? '', /offers you no coding sessions: on its Computers page its owner/)
 })
 
 test('a machine with no interactive terminal is still told as coding tools', async () => {

@@ -5,6 +5,7 @@ import {
   AGENT_REMINDER_CAPS,
   AGENT_REMINDER_NOTE_MAX_CHARS,
   CHECK_BACK_IN_MINUTES,
+  TICKET_WORK_CHECK_BACK_MAX_MINUTES,
   TICKET_WORK_LIVE_STATUSES,
 } from '@nessie/schemas'
 
@@ -44,7 +45,7 @@ export type AgentReminderSetInput = {
 }
 
 export type AgentReminderSetResult =
-  | { ok: true; reminder: { id: string; dueAt: Date; note: string }; replaced: boolean }
+  | { ok: true; reminder: { id: string; dueAt: Date; note: string }; replaced: boolean; minutes: number }
   | { ok: false; refusal: string }
 
 const refuse = (refusal: string): AgentReminderSetResult => ({ ok: false, refusal })
@@ -95,7 +96,7 @@ const setTicketWorkReminder = async (
     },
     select: { id: true, dueAt: true, note: true },
   })
-  return { ok: true, reminder, replaced: count > 0 }
+  return { ok: true, reminder, replaced: count > 0, minutes: input.minutes }
 }
 
 /**
@@ -169,7 +170,7 @@ const setConversationReminder = async (
     },
     select: { id: true, dueAt: true, note: true },
   })
-  return { ok: true, reminder, replaced: false }
+  return { ok: true, reminder, replaced: false, minutes: input.minutes }
 }
 
 export const setAgentReminder = async (
@@ -183,11 +184,50 @@ export const setAgentReminder = async (
     return refuse(`Keep note to ${AGENT_REMINDER_NOTE_MAX_CHARS} characters: it is a line on the ticket, not a plan.`)
   }
   const now = input.now ?? new Date()
-  const dueAt = new Date(now.getTime() + input.minutes * 60_000)
+  // Live ticket work is checked at least hourly: a longer wait is shortened.
+  const minutes = input.workId ? Math.min(input.minutes, TICKET_WORK_CHECK_BACK_MAX_MINUTES) : input.minutes
+  const dueAt = new Date(now.getTime() + minutes * 60_000)
   return prisma.$transaction((tx) => (input.workId
-    ? setTicketWorkReminder(tx, { ...input, workId: input.workId, dueAt, note })
+    ? setTicketWorkReminder(tx, { ...input, minutes, workId: input.workId, dueAt, note })
     : setConversationReminder(tx, { ...input, dueAt, note, now })))
 }
+
+/** The note on the reminder a run gets when it ends live work without one. */
+export const TICKET_WORK_HOURLY_CHECK_NOTE = 'Hourly progress check: the ticket is still yours.'
+
+/**
+ * A `ticket.work` run that leaves live, unparked work with no pending
+ * reminder gets one `TICKET_WORK_CHECK_BACK_MAX_MINUTES` out, so an assigned
+ * ticket is never left unchecked for more than an hour — a coding session that
+ * hangs, CI that never reports, an agent that forgot to set one. Returns
+ * whether it set one. Never fails the run it follows.
+ */
+export const ensureTicketWorkCheckBack = async (
+  prisma: PrismaClient,
+  input: { workId: string; runId: string | null; now?: Date },
+): Promise<boolean> => prisma.$transaction(async (tx) => {
+  await tx.$queryRaw(Prisma.sql`SELECT id FROM agent_ticket_work WHERE id = ${input.workId}::uuid FOR UPDATE`)
+  const work = await tx.agentTicketWork.findUnique({
+    where: { id: input.workId },
+    select: { agentId: true, threadId: true, status: true },
+  })
+  if (!work?.threadId || work.status === 'parked'
+    || !(TICKET_WORK_LIVE_STATUSES as readonly string[]).includes(work.status)) return false
+  const pending = await tx.agentReminder.count({ where: { workId: input.workId, status: 'pending' } })
+  if (pending > 0) return false
+  const now = input.now ?? new Date()
+  await tx.agentReminder.create({
+    data: {
+      agentId: work.agentId,
+      threadId: work.threadId,
+      workId: input.workId,
+      dueAt: new Date(now.getTime() + TICKET_WORK_CHECK_BACK_MAX_MINUTES * 60_000),
+      note: TICKET_WORK_HOURLY_CHECK_NOTE,
+      createdByRunId: input.runId,
+    },
+  })
+  return true
+})
 
 /**
  * A person pressed Cancel on the ticket's chip. The caller checked that they

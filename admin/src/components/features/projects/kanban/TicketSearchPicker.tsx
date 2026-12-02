@@ -120,7 +120,7 @@ export const TicketSearchPicker = ({
         aria-expanded={open}
         aria-haspopup="dialog"
         aria-label={label}
-        className={triggerClassName ?? 'admin-input flex w-full items-center gap-2 text-left disabled:opacity-60'}
+        className={triggerClassName ?? 'admin-input flex w-full min-w-0 max-w-full items-center gap-2 text-left disabled:opacity-60'}
         disabled={disabled}
         id={id}
         onClick={() => setOpen((current) => !current)}
