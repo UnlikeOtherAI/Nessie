@@ -36,6 +36,18 @@ They run locally on request, never in GitHub Actions; the rules are in
   `PROJECT_DOCS_SCREENSHOT_DIRECTORY` outside the worktree to preserve evidence.
   This checks the UI contract; existing API knowledge tests own server access
   and canonical provisioning.
+- **Mailbox edit browser coverage:** run
+  `pnpm --filter @nessie/admin test:e2e:mailbox-edit` manually. At 1280 and
+  390 px, against a mocked API in the real admin, it opens **Edit** on a
+  mailbox's account page and asserts the posted payload as well as the screen:
+  a rename posts the name alone, an unchanged form posts nothing, moving a mail
+  server asks for the password before any request, and a refused sign-in keeps
+  the dialog open with the reason. It also walks Connect email with an address
+  that is already connected and checks **Open existing** lands on that account.
+  The mail servers are the fixture's verdict; proving a sign-in is the
+  database-backed `test:private-mailboxes` gate in `@nessie/team-admin`.
+  Screenshots go to `NESSIE_MAILBOX_EDIT_ARTIFACTS_DIR`, or
+  `~/.cache/nessie-test-evidence/mailbox-edit` outside the checkout.
 - **Mailbox onboarding browser coverage:** run
   `pnpm --filter @nessie/admin test:e2e:mailbox-onboarding` manually. It covers
   Google OAuth from personal and team entry points at 1280 and 390 px: an empty
