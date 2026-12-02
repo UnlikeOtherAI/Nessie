@@ -1,0 +1,164 @@
+import SwiftUI
+
+/// An ordinary tool gate or publication, and every email send: what the agent wants to do, who finds out, the
+/// exact arguments, and for a send the complete frozen email. Send is offered only once that email is on screen.
+struct NativeToolApproval: View {
+  @EnvironmentObject private var palette: ChatPalette
+  let env: NativeApprovalEnv
+  let mail: NativeMailSource?
+  var conversationPath: String?
+  @State private var draft: NativeMailDraft?
+  @State private var draftFailed = false
+
+  private var gate: ChatValue { env.gate }
+  private var context: ChatValue { env.context }
+  private var canApprove: Bool {
+    guard env.active, !env.busy else { return false }
+    guard let mail else { return true }
+    return draft.map(mail.sendable) ?? false
+  }
+
+  private var headline: String {
+    if !context["headline"].text.isEmpty { return context["headline"].text }
+    if !env.approval["reason"].text.isEmpty { return env.approval["reason"].text }
+    switch gate["action"].text {
+    case "knowledge.page.publish": return L("A page is waiting to be published.")
+    case "agent.todo_template.publish": return L("A to-do template is waiting for approval.")
+    default:
+      let tool = gate["toolName"].text
+      return String(format: L("The agent is waiting before it can run %@."), tool.isEmpty ? gate["action"].text : tool)
+    }
+  }
+
+  /// The thing being decided, when it has a page of its own.
+  private var subject: (label: String, path: String)? {
+    let page = context["pageId"].text
+    let space = context["spaceId"].text
+    if gate["action"].text == "knowledge.page.publish", UUID(uuidString: page) != nil, UUID(uuidString: space) != nil {
+      return (L("Open page"), "/knowledge-base?spaceId=" + space + "&pageId=" + page)
+    }
+    let agent = env.approval["agentId"].text
+    if gate["action"].text == "agent.todo_template.publish", UUID(uuidString: agent) != nil {
+      return (L("Open to-dos"), "/admin/agents/" + agent + "?tab=activity")
+    }
+    return nil
+  }
+
+  @MainActor private func readDraft() async {
+    guard let mail, env.active else { return }
+    draft = nil
+    draftFailed = false
+    do {
+      let read = try await env.api.get(mail.path(approval: env.id))
+      if let parsed = NativeMailDraft(read, approvalID: env.id) {
+        draft = parsed
+      } else {
+        draftFailed = true
+      }
+    } catch {
+      if !Task.isCancelled { draftFailed = true }
+    }
+  }
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 10) {
+      Text(headline).font(.headline)
+      if !context["audience"].text.isEmpty { Text(context["audience"].text).font(.subheadline.weight(.semibold)) }
+      if !context["boundaryReason"].text.isEmpty {
+        let reason = context["boundaryReason"].text
+        let prompt = L("Your assistant wasn’t sure this fits your note, so it’s asking.")
+        Text(mail != nil ? reason : prompt + " " + reason).font(.caption).foregroundStyle(palette.textMuted)
+      }
+      details
+      mailDraft
+      if let subject { NativeCardButton(title: subject.label) { env.navigate(subject.path) } }
+      if let path = conversationPath.flatMap(NativeCardLinks.appPath) {
+        NativeCardButton(title: L("Open conversation")) { env.navigate(path) }
+      }
+      if env.active {
+        HStack {
+          NativeCardButton(title: mail != nil ? L("Send") : L("Approve"), prominent: true, disabled: !canApprove) {
+            env.decide("approved", nil, nil)
+          }
+          NativeCardButton(title: L("Cancel"), disabled: env.busy) { env.decide("rejected", nil, nil) }
+          if env.busy { ProgressView() }
+        }
+      }
+    }
+    .task(id: env.id + (env.active ? "#live" : "#closed")) { await readDraft() }
+  }
+
+  @ViewBuilder private var details: some View {
+    let summary = context["inputSummary"].text
+    if !summary.isEmpty, mail == nil {
+      if context["contentPreview"].yes {
+        Text(summary).font(.caption.monospaced()).textSelection(.enabled)
+      } else {
+        DisclosureGroup(L("Details")) {
+          Text(summary).font(.caption.monospaced()).textSelection(.enabled)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }.font(.caption)
+      }
+    }
+  }
+
+  /// The complete frozen email, shown before anyone can send it.
+  @ViewBuilder private var mailDraft: some View {
+    if let mail, env.active {
+      if let draft {
+        NativeMailDraftView(draft: draft, showsHTML: mail.rendersHTML)
+      } else if draftFailed {
+        Text(L("The complete email can no longer be read. It cannot be approved."))
+          .font(.caption).foregroundStyle(palette.danger)
+      } else {
+        HStack { ProgressView(); Text(L("Loading the full email to send…")).font(.caption) }
+      }
+    }
+  }
+}
+
+/// A customer reply. The channel it goes out on decides how it is drawn: an email is its complete frozen draft,
+/// anything else the ordinary card. A request the viewer's channels cannot classify is not answered here.
+struct NativeClientsReplyApproval: View {
+  @EnvironmentObject private var palette: ChatPalette
+  let env: NativeApprovalEnv
+  @State private var provider: String?
+  @State private var failed = false
+
+  private var conversationPath: String? {
+    let id = env.context["commsConversationId"].text
+    return provider == "email" && UUID(uuidString: id) != nil ? "/comms/conversations/" + id : nil
+  }
+
+  @MainActor private func classify() async {
+    provider = nil
+    failed = false
+    let endpoint = env.context["commsEndpointId"].text
+    guard UUID(uuidString: endpoint) != nil else {
+      failed = true
+      return
+    }
+    do {
+      let read = try await env.api.get("/api/comms/endpoints")
+      let match = read["endpoints"].items.first { NativeApprovalModel.sameID($0["id"].text, endpoint) }
+      if let kind = match?["provider"].text, !kind.isEmpty { provider = kind } else { failed = true }
+    } catch {
+      if !Task.isCancelled { failed = true }
+    }
+  }
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 10) {
+      if let provider {
+        NativeToolApproval(env: env, mail: provider == "email" ? NativeMailSource(tool: "clients_reply") : nil,
+          conversationPath: conversationPath)
+      } else if failed {
+        Text(L("Approval details are no longer available.")).font(.caption).foregroundStyle(palette.danger)
+        NativeCardHandoff(openInWeb: env.openInWeb)
+      } else {
+        ProgressView()
+      }
+    }
+    .task(id: env.id) { await classify() }
+  }
+}
