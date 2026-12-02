@@ -239,7 +239,8 @@
       "Svetainės pokalbio agentas skaito tik aplankus, kuriuos pasirinkote, kad ir ką galėtų matyti kitur.",
       "Agentas siunčia ne daugiau nei 8 automatinius atsakymus per valandą ir 30 per dieną vienam pokalbiui.",
       "El. pašto adresas, prijungtas kaip <strong>Asmeninis</strong>, lieka jūsų pašto dėžute, pažymėta <strong>Tik jums</strong>. Jis tampa komandos kanalu tik tada, kai jį bendrinate.",
-      "Norėdami pervadinti el. pašto adresą arba nustatyti jam naują slaptažodį, pasirinkite <strong>Atidaryti pašto dėžutės nustatymus</strong> arba atidarykite jo kanalą ir paspauskite <strong>Redaguoti</strong>. Niekas neatjungiama, o viskas, kas nustatyta šiam adresui, lieka kaip buvę."
+      "Norėdami pervadinti el. pašto adresą arba nustatyti jam naują slaptažodį, pasirinkite <strong>Atidaryti pašto dėžutės nustatymus</strong> arba atidarykite jo kanalą ir paspauskite <strong>Redaguoti</strong>. Niekas neatjungiama, o viskas, kas nustatyta šiam adresui, lieka kaip buvę.",
+      "Adresas, kurį prijungėte tik Klientams, gali tapti ir jūsų asmenine pašto dėžute. Įveskite jį lange <strong>Prijungti el. paštą</strong> ir pasirinkite <strong>Naudoti kaip mano asmeninę pašto dėžutę</strong>. Nessie naudoja jau turimą slaptažodį, o Klientų kanalas lieka toks, koks yra."
     ]
   },
   "recovery": {

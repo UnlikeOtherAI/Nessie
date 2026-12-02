@@ -239,7 +239,8 @@
       "Een agent van de websitechat leest alleen de mappen die jij hebt gekozen, wat hij elders ook mag zien.",
       "Een agent verstuurt hooguit 8 automatische antwoorden per uur en 30 per dag naar één gesprek.",
       "Een e-mailadres dat je als <strong>Persoonlijk</strong> koppelt, blijft je eigen post, gemarkeerd met <strong>Alleen jij</strong>. Het wordt pas een teamkanaal als je het deelt.",
-      "Als je een e-mailadres een andere naam of een nieuw wachtwoord wilt geven, kies je <strong>Postbusinstellingen openen</strong> of open je het kanaal ervan en druk je op <strong>Bewerken</strong>. Er wordt niets ontkoppeld, en alles wat voor het adres is ingesteld blijft zoals het is."
+      "Als je een e-mailadres een andere naam of een nieuw wachtwoord wilt geven, kies je <strong>Postbusinstellingen openen</strong> of open je het kanaal ervan en druk je op <strong>Bewerken</strong>. Er wordt niets ontkoppeld, en alles wat voor het adres is ingesteld blijft zoals het is.",
+      "Een adres dat je alleen voor Clients hebt gekoppeld, kan ook je privémailbox worden. Vul het in bij <strong>E-mail koppelen</strong> en kies <strong>Gebruiken als mijn privémailbox</strong>. Nessie gebruikt het wachtwoord dat het al heeft, en het kanaal in Clients blijft zoals het is."
     ]
   },
   "recovery": {

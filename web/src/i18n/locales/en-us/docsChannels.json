@@ -239,7 +239,8 @@
       "A website chat agent reads only the folders you chose, whatever else it may see elsewhere.",
       "An agent sends at most 8 automatic replies an hour and 30 a day to one conversation.",
       "An email address you connect as <strong>Personal</strong> stays your own mail, marked <strong>Only you</strong>. It becomes a team channel only if you share it.",
-      "To rename an email address or give it a new password, choose <strong>Open mailbox settings</strong> or open its channel, then press <strong>Edit</strong>. Nothing is disconnected, and everything set up for the address stays as it is."
+      "To rename an email address or give it a new password, choose <strong>Open mailbox settings</strong> or open its channel, then press <strong>Edit</strong>. Nothing is disconnected, and everything set up for the address stays as it is.",
+      "An address you connected only for Clients can become your private mailbox too. Enter it in <strong>Connect email</strong> and choose <strong>Use as my private mailbox</strong>. Nessie uses the password it already has, and the Clients channel stays as it is."
     ]
   },
   "recovery": {
