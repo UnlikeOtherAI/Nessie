@@ -160,6 +160,7 @@ export const useCreateAgentTrigger = () => {
       void queryClient.invalidateQueries({ queryKey: triggerKeys.all })
       void queryClient.invalidateQueries({ queryKey: agentKeys.all })
       void queryClient.invalidateQueries({ queryKey: taskKeys.boardWorkAll })
+      void queryClient.invalidateQueries({ queryKey: taskKeys.workAll })
       void queryClient.invalidateQueries({
         queryKey: agentKeys.triggers(variables.agentId),
       })
@@ -177,6 +178,7 @@ export const usePauseTrigger = () => {
       void queryClient.invalidateQueries({ queryKey: triggerKeys.all })
       void queryClient.invalidateQueries({ queryKey: agentKeys.all })
       void queryClient.invalidateQueries({ queryKey: taskKeys.boardWorkAll })
+      void queryClient.invalidateQueries({ queryKey: taskKeys.workAll })
     },
   })
 }
@@ -191,6 +193,7 @@ export const useResumeTrigger = () => {
       void queryClient.invalidateQueries({ queryKey: triggerKeys.all })
       void queryClient.invalidateQueries({ queryKey: agentKeys.all })
       void queryClient.invalidateQueries({ queryKey: taskKeys.boardWorkAll })
+      void queryClient.invalidateQueries({ queryKey: taskKeys.workAll })
     },
   })
 }
@@ -215,6 +218,7 @@ export const useReauthorizeTrigger = () => {
       void queryClient.invalidateQueries({ queryKey: triggerKeys.all })
       void queryClient.invalidateQueries({ queryKey: agentKeys.all })
       void queryClient.invalidateQueries({ queryKey: taskKeys.boardWorkAll })
+      void queryClient.invalidateQueries({ queryKey: taskKeys.workAll })
     },
   })
 }
@@ -243,6 +247,7 @@ export const useUpdateTrigger = () => {
       void queryClient.invalidateQueries({ queryKey: triggerKeys.all })
       void queryClient.invalidateQueries({ queryKey: agentKeys.all })
       void queryClient.invalidateQueries({ queryKey: taskKeys.boardWorkAll })
+      void queryClient.invalidateQueries({ queryKey: taskKeys.workAll })
       void queryClient.invalidateQueries({ queryKey: workflowKeys.installations })
       // A save that paused or lowered machine access moves the section that shows it.
       if (saved.machineAccess) void queryClient.invalidateQueries({ queryKey: standingPolicyKeys.all })
@@ -260,6 +265,7 @@ export const useDeleteTrigger = () => {
       void queryClient.invalidateQueries({ queryKey: triggerKeys.all })
       void queryClient.invalidateQueries({ queryKey: agentKeys.all })
       void queryClient.invalidateQueries({ queryKey: taskKeys.boardWorkAll })
+      void queryClient.invalidateQueries({ queryKey: taskKeys.workAll })
     },
   })
 }
@@ -313,6 +319,7 @@ export const useFireTrigger = () => {
       void queryClient.invalidateQueries({ queryKey: triggerKeys.all })
       void queryClient.invalidateQueries({ queryKey: agentKeys.all })
       void queryClient.invalidateQueries({ queryKey: taskKeys.boardWorkAll })
+      void queryClient.invalidateQueries({ queryKey: taskKeys.workAll })
       void queryClient.invalidateQueries({ queryKey: runKeys.all })
     },
   })

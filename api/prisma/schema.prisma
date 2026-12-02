@@ -6165,6 +6165,8 @@ model RunThreadPendingMessage {
 }
 
 model AgentTrigger {
+  retiredAt DateTime? @map("retired_at")
+  ticketEventsAfter DateTime? @map("ticket_events_after")
   personalInferenceAuthorization Json? @map("personal_inference_authorization")
   personalInferenceAuthorizationRevision Int @default(0) @map("personal_inference_authorization_revision")
   id                       String                    @id @default(uuid()) @db.Uuid
@@ -7820,6 +7822,7 @@ model TemporaryContextSession {
 }
 
 model Task {
+  assignmentRevision Int @default(0) @map("assignment_revision")
   id                      String                   @id @default(uuid()) @db.Uuid
   runId                   String?                  @map("run_id") @db.Uuid
   agentId                 String?                  @map("agent_id") @db.Uuid

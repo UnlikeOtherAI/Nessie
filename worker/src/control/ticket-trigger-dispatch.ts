@@ -63,6 +63,7 @@ type LoadedEvent = {
   /** The author a `session` or `token` origin names: the member. */
   by: string | null
   boardId: string | null
+  requestedTriggerId: string | null
   task: { id: string; projectId: string }
 }
 
@@ -120,14 +121,19 @@ const readEvent = async (
   } else {
     boardId = (await resolveTaskHomeBoard(prisma, row.task))?.id ?? null
   }
+  const request = row.payload as { triggerId?: unknown; assigneeAgentId?: string } | null
+  const requestedTriggerId = row.eventType === 'work_start_requested' && typeof request?.triggerId === 'string'
+    ? request.triggerId : null
+  if (row.eventType === 'work_start_requested' && !requestedTriggerId) return null
   return {
+    requestedTriggerId,
     id: row.id,
     eventType: row.eventType,
     createdAt: row.createdAt,
     facts: {
       eventType: row.eventType, origin, toColumnId, fromColumnId, answeredWorkIds: answeredWorkIdsOf(row.payload),
       ticketTypeId: row.task.typeId,
-      assignedAgentId: row.eventType === 'assigned'
+      assignedAgentId: row.eventType === 'assigned' || row.eventType === 'work_start_requested'
         ? ((row.payload as { assigneeAgentId?: string } | null)?.assigneeAgentId ?? null)
         : row.task.assigneeAgentId,
     },
@@ -257,6 +263,11 @@ export const dispatchTicketEvent = async (
     ? await prisma.agentTrigger.findMany({
         where: {
           type: 'ticket_changed',
+          retiredAt: null,
+          AND: [
+            { OR: [{ ticketEventsAfter: null }, { ticketEventsAfter: { lt: event.createdAt } }] },
+            ...(event.requestedTriggerId ? [{ id: event.requestedTriggerId }] : []),
+          ],
           enabled: true,
           status: 'active',
           agent: { organizationId: job.organizationId },
@@ -301,7 +312,7 @@ export const dispatchTicketEvent = async (
       columnsByBoard.set(boardId, columns)
     }
     const work = await readWork(prisma, row.id, event)
-    if (config.data.boardResearch && !work) {
+    if (config.data.boardResearch && !work && !event.requestedTriggerId) {
       await dispatchBoardResearch(prisma, { organizationId: job.organizationId, triggerId: row.id },
         options.humanAuthorityAdmission)
       continue

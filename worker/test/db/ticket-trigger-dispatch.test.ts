@@ -15,6 +15,8 @@ import {
   captureScheduledLaunchOrigin,
   createProjectTask,
   createTaskComment,
+  deleteAgentTrigger,
+  recordTaskEvent,
   moveProjectTaskToColumn,
 } from '@nessie/team-admin'
 
@@ -300,6 +302,40 @@ runDatabaseTest('a board editor\'s own move starts work once, however often the 
       outcome: 'pickup', wakeReason: 'pickup', workId: undefined,
     },
   )
+})
+
+runDatabaseTest('resume ignores queued moves, and a one-shot start targets one retained trigger', async (t) => {
+  const prisma = new PrismaClient()
+  const s = await seed(prisma)
+  t.after(async () => { await s.cleanup(); await prisma.$disconnect() })
+  const { calls, seam } = recordingSeam()
+  const task = await newTask(prisma, s)
+  await move(prisma, s, task.id, s.columns.inProgress, SESSION)
+  const queued = await latestEvent(prisma, task.id, 'column_entered')
+  const { config } = await prisma.agentTrigger.findUniqueOrThrow({ where: { id: s.triggerId } })
+  const assignmentConfig = { ...(config as Record<string, string>), onAssignment: true }
+  await prisma.agentTrigger.update({ where: { id: s.triggerId },
+    data: { ticketEventsAfter: queued.createdAt, config: assignmentConfig } })
+  const seen = new Set<string>()
+  await drain(prisma, task.id, seam, seen)
+  assert.equal(calls.length, 0)
+
+  const other = await prisma.agentTrigger.create({ data: { agentId: s.agentId, type: 'ticket_changed',
+    scopeBoardId: s.boardId, scopeProjectId: s.projectId, targetChannelId: s.channelId, config: assignmentConfig } })
+  await prisma.task.update({ where: { id: task.id }, data: { assigneeAgentId: s.agentId } })
+  const event = await prisma.$transaction((tx) => recordTaskEvent(tx, { taskId: task.id,
+    eventType: 'work_start_requested', payload: { by: s.editorId, origin: SESSION,
+      triggerId: s.triggerId, assigneeAgentId: s.agentId, assignmentRevision: 0 } }))
+  await drain(prisma, task.id, seam, seen)
+  assert.equal(calls.length, 1)
+  assert.equal(await deliveryFor(prisma, other.id, event.id), null)
+
+  assert.equal(await deleteAgentTrigger(prisma, { organizationId: s.organizationId, triggerId: s.triggerId },
+    { actor: { userId: s.editorId } }), true)
+  const retired = await prisma.agentTrigger.findUniqueOrThrow({ where: { id: s.triggerId } })
+  assert.ok(retired.retiredAt)
+  assert.equal(retired.enabled, false)
+  assert.equal((await deliveryFor(prisma, s.triggerId, event.id))?.status, 'delivered')
 })
 
 runDatabaseTest('an agent\'s move, a token\'s move, and agent\'s, token\'s and a source\'s create each start nothing', async (t) => {

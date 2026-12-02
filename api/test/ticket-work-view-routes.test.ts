@@ -72,7 +72,7 @@ const seed = async (prisma: PrismaClient) => {
       config: ticketConfig([doing!.id], 12), scopeBoardId: board.id, scopeProjectId: project.id,
     },
   })
-  // Disabled: its column starts nothing, so no badge.
+  // The board keeps the disabled trigger visible on its own column.
   const paused = await prisma.agentTrigger.create({
     data: {
       agentId: reviewer!.id, type: 'ticket_changed', targetChannelId: room.id, enabled: false, status: 'paused',
@@ -105,7 +105,7 @@ const seed = async (prisma: PrismaClient) => {
     teamId: team.id,
     board, closed, closedRecord, cto: cto!, doing: doing!, editor: editor!, finished, member: member!,
     ordinaryThread, organization, outsider: outsider!, paused, project, room, stopped, todo: todo!, trigger,
-    working, workingRecord,
+    working, workingRecord, done: done!, reviewer: reviewer!,
     cleanup: async () => {
       await prisma.organization.deleteMany({ where: { id: organization.id } })
       await prisma.user.deleteMany({ where: { id: { in: [editor!.id, member!.id, outsider!.id] } } })
@@ -254,8 +254,9 @@ dbTest('the board says which columns start work, which cards work is on, and who
     )
     assert.equal(status, 200)
     assert.deepEqual(data.pickups, [
-      { agentId: s.cto.id, agentName: 'CTO', columnId: s.doing.id, triggerId: s.trigger.id },
-    ], 'the disabled trigger\'s column starts nothing')
+      { agentId: s.cto.id, agentName: 'CTO', columnId: s.doing.id, triggerId: s.trigger.id, triggerName: 'Pick up' },
+      { agentId: s.reviewer.id, agentName: 'Reviewer', columnId: s.done.id, triggerId: s.paused.id, inactive: true },
+    ])
     assert.deepEqual(
       data.cards.map((card) => [card.taskId, card.status, card.stateReason]).sort(),
       [

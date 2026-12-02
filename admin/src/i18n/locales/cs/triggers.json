@@ -66,6 +66,8 @@
     "stopped": "Tento plán se zastavil",
     "takeOver": "Převzít a znovu ověřit",
     "fired": "Spouštěč byl spuštěn — běh se objeví níže mezi nedávnými doručeními.",
+    "ticketStartQueued": "Spuštění úkolu bylo zařazeno do fronty.",
+    "deleteTicketWarning": "Automatizace úkolů se zastaví a historie práce zůstane dostupná.",
     "deleteWarning": "Smazání spouštěče nelze vrátit. Spouštěč s historií doručení nelze smazat; místo toho jej pozastavte.",
     "deleteTitle": "Smazat tento spouštěč?",
     "backToAutomations": "Zpět na Automatizace"
