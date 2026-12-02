@@ -223,8 +223,7 @@ const Fixture = () => {
       <main className="flex min-h-screen min-w-0 flex-1 flex-col">
         {page === 'computer' ? (
           <ComputerPage actions={noActions} computer={computer} now={NOW} onBack={() => undefined}
-            slots={{ notice: <ComputerOwnerConfirmation executorId={computer.id}
-              owner={params.get('owner') === 'unconfirmed'} /> }}
+            slots={{ notice: <ComputerOwnerConfirmation executorId={computer.id} /> }}
             teamName={TEAM} users={USERS} />
         ) : (
           <ComputersHome
