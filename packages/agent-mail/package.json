@@ -25,18 +25,18 @@
     "test:newsletter": "node --test --test-concurrency=1 --import tsx test/mime-and-events.test.ts test/mailbox-protocols.test.ts test/smtp-refusal.test.ts test/delivery-report.test.ts"
   },
   "dependencies": {
-    "@aws-sdk/client-s3": "^3.1068.0",
-    "@aws-sdk/client-sesv2": "^3.1124.0",
-    "@aws-sdk/client-sns": "^3.1124.0",
+    "@aws-sdk/client-s3": "^3.1184.0",
+    "@aws-sdk/client-sesv2": "^3.1184.0",
+    "@aws-sdk/client-sns": "^3.1184.0",
     "@nessie/runtime": "workspace:*",
     "@nessie/schemas": "workspace:*",
-    "mailparser": "^3.9.20",
-    "postcss": "8.5.26",
-    "sanitize-html": "^2.17.7"
+    "mailparser": "^3.15.2",
+    "postcss": "8.5.34",
+    "sanitize-html": "^2.18.2"
   },
   "devDependencies": {
-    "@types/mailparser": "^3.4.6",
-    "@types/node": "^20.19.24",
-    "@types/sanitize-html": "^2.16.1"
+    "@types/mailparser": "^3.9.0",
+    "@types/node": "^20.19.43",
+    "@types/sanitize-html": "^2.16.2"
   }
 }

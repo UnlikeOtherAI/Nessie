@@ -22,6 +22,6 @@
     "zod": "^3.25.76"
   },
   "devDependencies": {
-    "@types/node": "^20.19.24"
+    "@types/node": "^20.19.43"
   }
 }

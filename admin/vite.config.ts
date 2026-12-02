@@ -65,12 +65,9 @@ const LOCALE_NAMESPACE = /[\\/]i18n[\\/]locales[\\/]([^\\/]+)[\\/]([^\\/]+)\.jso
 
 type ModuleInfoLookup = { getModuleInfo: (id: string) => { importers: readonly string[] } | null }
 
-// A few helpers import an en-GB namespace directly as default copy. Left to
-// Rollup, those JSON modules land in the entry chunk and the en-GB catalog
-// chunk imports the entry — which is still awaiting that very catalog in
-// main.tsx's top-level await, so the page never renders. Each such namespace
-// gets a chunk of its own that both import instead, so a helper on a lazy
-// screen still loads its copy only with that screen.
+// A few helpers import an en-GB namespace directly as default copy. Give
+// each shared namespace its own chunk so the catalog can load independently
+// of the shell and a lazy screen loads its copy when needed.
 // scripts/check-bundle-budget.mjs fails the build if a locale chunk imports the entry again.
 const bundleChunk = (id: string, { getModuleInfo }: ModuleInfoLookup): string | undefined => {
   const [, locale, namespace] = LOCALE_NAMESPACE.exec(id) ?? []

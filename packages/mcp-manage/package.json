@@ -33,13 +33,13 @@
     "@nessie/team-admin": "workspace:*",
     "@nessie/runtime": "workspace:*",
     "@nessie/schemas": "workspace:*",
-    "@prisma/client": "^6.17.1",
-    "ajv": "^8.18.0",
+    "@prisma/client": "^6.19.3",
+    "ajv": "^8.20.0",
     "zod": "^3.25.76",
     "@nessie/board-sources": "workspace:*",
     "@nessie/xero-connect": "workspace:*"
   },
   "devDependencies": {
-    "@types/node": "^20.19.24"
+    "@types/node": "^20.19.43"
   }
 }

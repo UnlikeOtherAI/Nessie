@@ -15,7 +15,7 @@ transcribe-cpp = "=0.4.2"
 sysinfo = "0.37"
 axum = "0.8"
 tokio = { version = "1", features = ["rt", "net", "sync", "time"] }
-libsqlite3-sys = { version = "0.35", features = ["bundled"] }
+libsqlite3-sys = { version = "0.40", features = ["bundled"] }
 # Phone keyboard receiver: HTTPS with a pinned self-signed certificate, mDNS and a pairing QR.
 hyper = { version = "1", features = ["server", "http1"] }
 hyper-util = { version = "0.1", features = ["tokio", "service"] }
