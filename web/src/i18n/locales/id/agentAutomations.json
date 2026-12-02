@@ -70,7 +70,8 @@
     "steps": [
       "Buka pemicu berdasarkan namanya. Untuk jadwal atau interval, periksa <strong>Proses berikutnya</strong>. Pemicu dapat tetap <strong>Aktif</strong> meskipun proses terakhirnya gagal, jadi periksa juga hasil terbaru.",
       "Di bagian <strong>Pengiriman terbaru</strong>, temukan waktu dan sumber percobaan. <strong>Terkirim</strong> berarti proses telah dimulai. Periksa status proses dan percakapan tujuan untuk melihat hasilnya. <strong>Gagal</strong> pada pengiriman berarti proses tidak dapat dimulai. <strong>Dilewati</strong> dapat berarti tidak ada yang perlu dilakukan atau proses sebelumnya masih berlangsung. Baca alasan di samping hasil jika muncul.",
-      "Untuk percobaan yang lebih lama, gunakan <strong>Halaman berikutnya</strong> atau ubah <strong>Item per halaman</strong>. Jika pemicu memerlukan perhatian, ikuti petunjuk di halamannya sebelum mencoba lagi."
+      "Untuk percobaan yang lebih lama, gunakan <strong>Halaman berikutnya</strong> atau ubah <strong>Item per halaman</strong>. Jika pemicu memerlukan perhatian, ikuti petunjuk di halamannya sebelum mencoba lagi.",
+      "Buka log proses berpikir di percakapan untuk melihat pemicu yang memulai proses, jika Anda memiliki akses ke pemicu itu."
     ]
   },
   "subscriptions": {

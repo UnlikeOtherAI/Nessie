@@ -70,7 +70,8 @@
     "steps": [
       "Apri il trigger per nome. Per una pianificazione o un intervallo, controlla <strong>Next run</strong>. Un trigger può essere <strong>On</strong> anche quando la sua ultima esecuzione è fallita, quindi controlla anche l'esito più recente.",
       "Sotto <strong>Recent deliveries</strong>, trova l'ora e la fonte del tentativo. <strong>Delivered</strong> significa che un'esecuzione è iniziata. Controlla il suo stato di esecuzione e la conversazione di destinazione per il risultato. <strong>Failed</strong> su una consegna significa che l'esecuzione non è riuscita a partire. <strong>Skipped</strong> può significare che non c'era nulla da fare o che la precedente esecuzione era ancora in corso. Leggi il motivo accanto al risultato quando ne compare uno.",
-      "Per un tentativo più vecchio, usa <strong>Next page</strong> o cambia <strong>Items per page</strong>. Se il trigger richiede attenzione, segui le istruzioni sulla sua pagina prima di riprovarlo."
+      "Per un tentativo più vecchio, usa <strong>Next page</strong> o cambia <strong>Items per page</strong>. Se il trigger richiede attenzione, segui le istruzioni sulla sua pagina prima di riprovarlo.",
+      "Apri il registro del ragionamento nella conversazione per vedere quale attivatore ha avviato l’esecuzione, se puoi accedervi."
     ]
   },
   "subscriptions": {

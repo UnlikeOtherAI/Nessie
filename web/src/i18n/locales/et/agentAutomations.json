@@ -70,7 +70,8 @@
     "steps": [
       "Ava trigger nime järgi. Kellenduse või intervalli puhul kontrolli <strong>Next run</strong>. Trigger võib olla <strong>On</strong>, isegi kui selle viimane käivitus ebaõnnestus, nii et kontrolli ka viimast tulemust.",
       "<strong>Recent deliveries</strong> all, leia katse aeg ja allikas. <strong>Delivered</strong> tähendab, et käivitus algas. Kontrolli selle run status ja sihtkoht conversation tulemust. <strong>Failed</strong> ülekannel tähendab, et käivitus ei saanud alata. <strong>Skipped</strong> võib tähendada, et ei olnud midagi teha või varasem käivitus oli veel käimas. Leia põhjus tulemuste kõrval, kui üks ilmub.",
-      "Vanemale katsele kasuta <strong>Next page</strong> või muuda <strong>Items per page</strong>. Kui trigger vajab tähelepanu, järgi selle lehe juhiseid enne taas proovimist."
+      "Vanemale katsele kasuta <strong>Next page</strong> või muuda <strong>Items per page</strong>. Kui trigger vajab tähelepanu, järgi selle lehe juhiseid enne taas proovimist.",
+      "Ava vestluses mõttekäigu logi, et näha, milline päästik käivituse algatas, kui sul on sellele juurdepääs."
     ]
   },
   "subscriptions": {

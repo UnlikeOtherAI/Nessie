@@ -70,7 +70,8 @@
     "steps": [
       "Deschideți declanșatorul după nume. Pentru o programare sau un interval, verificați <strong>Următoarea rulare</strong>. Un declanșator poate fi <strong>Activat</strong> chiar dacă ultima rulare a eșuat, așa că verificați și cel mai recent rezultat.",
       "În <strong>Livrări recente</strong>, găsiți ora și sursa încercării. <strong>Livrat</strong> înseamnă că a început o rulare. Verificați starea rulării și conversația de destinație pentru rezultat. <strong>Eșuat</strong> la o livrare înseamnă că rularea nu a putut începe. <strong>Omise</strong> poate însemna că nu era nimic de făcut sau că rularea anterioară era încă în desfășurare. Citiți motivul de lângă rezultat, atunci când apare.",
-      "Pentru o încercare mai veche, folosiți <strong>Pagina următoare</strong> sau schimbați <strong>Elemente pe pagină</strong>. Dacă declanșatorul necesită atenție, urmați instrucțiunile de pe pagina lui înainte de a încerca din nou."
+      "Pentru o încercare mai veche, folosiți <strong>Pagina următoare</strong> sau schimbați <strong>Elemente pe pagină</strong>. Dacă declanșatorul necesită atenție, urmați instrucțiunile de pe pagina lui înainte de a încerca din nou.",
+      "Deschide jurnalul de raționament din conversație pentru a vedea ce declanșator a pornit execuția, dacă ai acces la el."
     ]
   },
   "subscriptions": {
