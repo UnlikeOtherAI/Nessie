@@ -358,6 +358,11 @@ struct ChatWaitingCard: Hashable {
   let card: String
   let message: String
   let root: String
+
+  func messageReference(channel: String, thread: String) -> ChatValue {
+    .object(["id": .string(message), "channelId": .string(channel), "threadId": .string(thread),
+      "rootMessageId": root.isEmpty ? .null : .string(root)])
+  }
 }
 
 /// An agent is waiting on this person's answer: say so above the composer, and let them answer
@@ -380,7 +385,8 @@ struct ChatWaitingBanner: View {
   private func load() async {
     var path = "/api/threads/" + thread + "/waiting-card?channelId=" + channel
     if let root { path += "&rootMessageId=" + root }
-    guard let found = try? await api.get(path)["card"], found != .null, UUID(uuidString: found["cardId"].text) != nil,
+    guard let found = try? await api.get(path)["card"], found["cardId"].isUUID, found["messageId"].isUUID,
+      found["rootMessageId"].text.isEmpty || found["rootMessageId"].isUUID,
       api.isActive, !Task.isCancelled
     else {
       if api.isActive, !Task.isCancelled { waiting = nil }
@@ -389,10 +395,15 @@ struct ChatWaitingBanner: View {
     let next = ChatWaitingCard(
       card: found["cardId"].text, message: found["messageId"].text, root: found["rootMessageId"].text)
     if waiting != next {
+      presenter = .null
       waiting = next
       expanded = false
     }
-    if let card = try? await api.get("/api/agent-cards/" + next.card), !Task.isCancelled { presenter = card }
+    let card = try? await api.get("/api/agent-cards/" + next.card)
+    guard api.isActive, !Task.isCancelled, waiting == next else { return }
+    if let card, NativeAgentCardModel(card: card).matches(id: next.card, message: next.messageReference(channel: channel, thread: thread)) {
+      presenter = card
+    } else { presenter = .null }
   }
 
   var body: some View {
@@ -412,10 +423,11 @@ struct ChatWaitingBanner: View {
           }
           if expanded {
             ScrollView {
-              AgentCard(api: api, id: waiting.card, navigate: navigate, openInWeb: {
-                let target = [channel, thread, waiting.root.isEmpty ? waiting.message : waiting.root, waiting.message]
-                openMessage(target.joined(separator: "/"))
-              })
+              let message = waiting.messageReference(channel: channel, thread: thread)
+              NativeAgentCard(api: api, id: waiting.card, message: message, navigate: navigate,
+                openInWeb: chatMessageReference(channelID: channel, message: message).map { target in
+                  { openMessage(target) }
+                })
             }.frame(maxHeight: 320)
           }
         }

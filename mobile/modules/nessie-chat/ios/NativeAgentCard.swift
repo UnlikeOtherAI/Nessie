@@ -6,6 +6,7 @@ import SwiftUI
 /// press is claimed once by the server.
 struct NativeAgentCard: View {
   @EnvironmentObject private var palette: ChatPalette
+  @Environment(\.chatCardRevisions) private var revisions
   @Environment(\.scenePhase) private var scenePhase
   let api: ChatAPI
   let id: String
@@ -27,6 +28,7 @@ struct NativeAgentCard: View {
   @MainActor private func load() async {
     do {
       let read = try await api.get("/api/agent-cards/" + id)
+      guard api.isActive, !Task.isCancelled else { return }
       guard NativeAgentCardModel(card: read).matches(id: id, message: message) else {
         card = .null
         problem = L("This card is unavailable.")
@@ -34,7 +36,7 @@ struct NativeAgentCard: View {
       }
       card = read
       problem = nil
-    } catch { problem = error.localizedDescription }
+    } catch where !Task.isCancelled && api.isActive { problem = error.localizedDescription } catch {}
   }
 
   // MARK: Pressing
@@ -241,7 +243,7 @@ struct NativeAgentCard: View {
         }
       }
     }
-    .task(id: id) { await load() }
+    .task(id: id + "/" + revisions.revision(id)) { await load() }
     .onChange(of: scenePhase) { _, phase in
       // Coming back from the browser or another screen: the card may have been answered or signed in meanwhile.
       if phase == .active, card != .null { Task { await load() } }

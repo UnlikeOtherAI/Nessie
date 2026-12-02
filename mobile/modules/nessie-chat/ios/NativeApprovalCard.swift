@@ -7,6 +7,7 @@ import SwiftUI
 /// changes, outreach batches, DeepCRM continuations, ticket comments and customer replies) stay on the web.
 struct NativeApprovalCard: View {
   @EnvironmentObject private var palette: ChatPalette
+  @Environment(\.chatCardRevisions) private var revisions
   let api: ChatAPI
   let message: ChatValue
   let navigate: (String) -> Void
@@ -139,7 +140,7 @@ struct NativeApprovalCard: View {
         NativeCardProblem(message: problem, retry: { Task { await load() } }, openInWeb: openInWeb)
       }
     }
-    .task(id: approvalID) { if !needsWeb { await load() } }
+    .task(id: approvalID + "/" + revisions.revision(approvalID)) { if !needsWeb { await load() } }
   }
 
   @ViewBuilder private var approvalBody: some View {

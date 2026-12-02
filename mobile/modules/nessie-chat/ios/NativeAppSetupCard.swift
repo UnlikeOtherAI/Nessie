@@ -8,6 +8,7 @@ import SwiftUI
 /// Apps that ask for an address, or for the person's own API client, continue on the web.
 struct NativeAppSetupCard: View {
   @EnvironmentObject private var palette: ChatPalette
+  @Environment(\.chatCardRevisions) private var revisions
   @Environment(\.scenePhase) private var scenePhase
   let api: ChatAPI
   let message: ChatValue
@@ -146,7 +147,7 @@ struct NativeAppSetupCard: View {
         NativeCardProblem(message: problem, retry: { Task { await load() } }, openInWeb: openInWeb)
       }
     }
-    .task(id: requestID) { await load() }
+    .task(id: requestID + "/" + revisions.revision(requestID)) { await load() }
     .onChange(of: scenePhase) { _, phase in
       if phase == .active, card != .null { Task { await load() } }
     }

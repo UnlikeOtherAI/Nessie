@@ -52,9 +52,9 @@ final class ChatDraftStore {
   private let folder: URL
   private let queue = DispatchQueue(label: "works.nessie.chat.drafts", qos: .utility)
 
-  init(scope: ChatDraftScope) {
+  init(scope: ChatDraftScope, directory: URL? = nil) {
     let key = [scope.endpoint.absoluteString, scope.user, scope.organization, scope.team].joined(separator: "|")
-    let root = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
+    let root = directory ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
       ?? FileManager.default.temporaryDirectory
     folder = root.appendingPathComponent("NessieChatDrafts", isDirectory: true)
       .appendingPathComponent(Self.digest(key), isDirectory: true)

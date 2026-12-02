@@ -114,6 +114,7 @@ enum ChatComposerSheet: String, Identifiable {
     }
     .onChange(of: scenePhase) { _, phase in
       guard phase != .active else { return }
+      draft.flush()
       dictation.cancel()
       voice.discard()
     }
