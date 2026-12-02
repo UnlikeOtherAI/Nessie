@@ -68,3 +68,12 @@ export const mailboxEditChanges = (
       ? { smtpSecurity: values.smtpSecurity } : {}),
   }
 }
+
+/**
+ * Moving a server to another host needs the password typed with it: the route
+ * never sends a stored password to a host it was not proved on, and saying so
+ * on the field is kinder than a refusal after the round trip.
+ */
+export const mailboxEditNeedsPassword = (
+  changes: Omit<UpdateMailboxInput, 'connectionId'>,
+): boolean => !changes.password && (changes.imapHost !== undefined || changes.smtpHost !== undefined)

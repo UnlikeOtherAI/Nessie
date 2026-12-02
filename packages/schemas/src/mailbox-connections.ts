@@ -90,7 +90,9 @@ export type CreateMailboxConnectionBody = z.infer<typeof CreateMailboxConnection
  * and is never changed here; everything else a person gave when connecting can
  * be. A field left out keeps its stored value, so a rename sends `label` alone.
  * Any sign-in or server field makes the server prove the new settings, with the
- * new password or the stored one, before anything is saved.
+ * new password or the stored one, before anything is saved. A mail server
+ * moved to another host needs `password`: a stored password is only ever sent
+ * to the hosts it was proved on.
  */
 export const UpdateMailboxConnectionBodySchema = z.object({
   label: z.string().trim().min(1).max(120).optional(),
@@ -106,14 +108,16 @@ export const UpdateMailboxConnectionBodySchema = z.object({
 }).strict().refine((body) => Object.values(body).some((value) => value !== undefined), 'Nothing to change')
 export type UpdateMailboxConnectionBody = z.infer<typeof UpdateMailboxConnectionBodySchema>
 
-/** What a program may change: the same edit without the password, which a person types into Nessie. */
+/**
+ * What a program may change. It carries no password, which a person types into
+ * Nessie, and therefore no mail server either: moving a mailbox to another host
+ * sends its password there, so that step needs the password typed afresh.
+ */
 export const UpdateMailboxConnectionProgramInputSchema = z.object({
   label: z.string().trim().min(1).max(120).optional(),
   username: z.string().trim().min(1).max(320).optional(),
-  imapHost: hostname.optional(),
   imapPort: port.optional(),
   imapSecurity: MailboxTransportSecuritySchema.optional(),
-  smtpHost: hostname.optional(),
   smtpPort: port.optional(),
   smtpSecurity: MailboxTransportSecuritySchema.optional(),
 }).strict()

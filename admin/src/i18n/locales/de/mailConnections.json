@@ -278,6 +278,7 @@
     "help": "Ändere den Namen, das Passwort oder die Mailserver. Nessie prüft neue Anmeldedaten, bevor sie gespeichert werden.",
     "passwordKeep": "Leer lassen, um das aktuelle Passwort zu behalten",
     "failed": "Diese Einstellungen konnten nicht gespeichert werden.",
-    "loadFailed": "Dieses E-Mail-Konto konnte nicht geladen werden."
+    "loadFailed": "Dieses E-Mail-Konto konnte nicht geladen werden.",
+    "passwordForServer": "Gib das Passwort ein, um dieses Postfach auf einen anderen Mailserver umzustellen."
   }
 }

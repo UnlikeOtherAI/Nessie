@@ -278,6 +278,7 @@
     "help": "Cambia il nome, la password o i server di posta. Nessie verifica i nuovi dati di accesso prima di salvarli.",
     "passwordKeep": "Lascia vuoto per mantenere la password attuale",
     "failed": "Impossibile salvare queste impostazioni.",
-    "loadFailed": "Impossibile caricare questo account email."
+    "loadFailed": "Impossibile caricare questo account email.",
+    "passwordForServer": "Inserisci la password per spostare questa casella su un altro server di posta."
   }
 }

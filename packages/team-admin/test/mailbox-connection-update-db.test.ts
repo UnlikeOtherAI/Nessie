@@ -124,20 +124,40 @@ dbTest('a new password is proved, sealed and brings a mailbox that needed signin
   assert.ok(row.lastVerifiedAt)
 })
 
-dbTest('a server moved to another host is resolved afresh with the stored password', async (t) => {
+dbTest('a stored password is only ever sent to the hosts it was proved on', async (t) => {
+  const f = await fixture(t)
+  const mail = servers()
+  const target = f.target(f.shared, f.as(f.admin, 'admin'))
+  for (const moved of [{ imapHost: 'mail.elsewhere.test' }, { smtpHost: 'smtp.elsewhere.test', smtpPort: 587 }]) {
+    await assert.rejects(updateMailboxConnection(f.prisma, { ...target, ...moved }, { encryptionSecret: key, ...mail }),
+      { refusal: 'credential_rejected' }, 'a server move needs the password typed with it')
+  }
+  assert.equal(mail.dialled.length, 0, 'the refusal comes before any dial: nothing was sent anywhere')
+  // The same hosts, another port, transport or username: the stored password proves it where it already works.
+  const saved = await updateMailboxConnection(f.prisma,
+    { ...target, imapHost: 'IMAP.example.test', smtpPort: 587, smtpSecurity: 'starttls', username: 'support' },
+    { encryptionSecret: key, ...mail })
+  const [dial] = mail.dialled
+  assert.equal(dial?.password, 'stored-password')
+  assert.deepEqual([dial?.imapHost, dial?.imapPort, dial?.smtpHost, dial?.smtpPort, dial?.smtpSecurity, dial?.username],
+    ['imap.example.test', 993, 'smtp.example.test', 587, 'starttls', 'support'])
+  assert.deepEqual([saved.smtpPort, saved.smtpSecurity, saved.username], [587, 'starttls', 'support'])
+  assert.equal(await password(f.prisma, f.shared.id), 'stored-password')
+})
+
+dbTest('a server moved to another host with its password is resolved afresh', async (t) => {
   const f = await fixture(t)
   const mail = servers()
   const saved = await updateMailboxConnection(f.prisma,
-    { ...f.target(f.shared, f.as(f.admin, 'admin')), imapHost: 'mail.new.test', smtpPort: 587, smtpSecurity: 'starttls' },
+    { ...f.target(f.shared, f.as(f.admin, 'admin')), imapHost: 'mail.new.test', password: 'typed-password' },
     { encryptionSecret: key, ...mail })
   const [dial] = mail.dialled
-  assert.equal(dial?.password, 'stored-password', 'no password was typed, so the stored one proves the change')
+  assert.equal(dial?.password, 'typed-password')
   assert.deepEqual([dial?.imapHost, dial?.imapPort, dial?.imapSecurity], ['mail.new.test', null, null],
     'the old port and transport belonged to the old server')
-  assert.deepEqual([dial?.smtpHost, dial?.smtpPort, dial?.smtpSecurity], ['smtp.example.test', 587, 'starttls'])
-  assert.deepEqual([saved.imapHost, saved.imapPort, saved.smtpPort, saved.smtpSecurity],
-    ['mail.new.test', 993, 587, 'starttls'], 'what answered is what is stored')
-  assert.equal(await password(f.prisma, f.shared.id), 'stored-password')
+  assert.deepEqual([dial?.smtpHost, dial?.smtpPort, dial?.smtpSecurity], ['smtp.example.test', 465, 'tls'])
+  assert.deepEqual([saved.imapHost, saved.imapPort], ['mail.new.test', 993], 'what answered is what is stored')
+  assert.equal(await password(f.prisma, f.shared.id), 'typed-password')
 })
 
 dbTest('settings the mail server refuses change nothing', async (t) => {

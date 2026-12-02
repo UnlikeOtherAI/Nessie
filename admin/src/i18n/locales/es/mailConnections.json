@@ -278,6 +278,7 @@
     "help": "Cambia el nombre, la contraseña o los servidores de correo. Nessie comprueba los nuevos datos de acceso antes de guardarlos.",
     "passwordKeep": "Déjalo vacío para conservar la contraseña actual",
     "failed": "No se pudieron guardar estos ajustes.",
-    "loadFailed": "No se pudo cargar esta cuenta de correo."
+    "loadFailed": "No se pudo cargar esta cuenta de correo.",
+    "passwordForServer": "Introduce la contraseña para mover este buzón a otro servidor de correo."
   }
 }

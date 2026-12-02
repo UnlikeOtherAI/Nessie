@@ -176,19 +176,20 @@ test('recovery cadence shares strict API bounds and keeps read/set/reset distinc
   }
 })
 
-test('an edit names what to change and can never carry a password or a new address', () => {
+test('an edit names what to change and can never carry a password, an address or a mail server', () => {
   const accountId = '00000000-0000-4000-8000-000000000001'
   const update = EMAIL_ACCOUNT_TOOL_DEFINITIONS.find((tool) => tool.id === 'email_account_update')
   assert.equal(update?.requiresLiveRequester, true)
   assert.equal(update?.safe, false)
-  for (const forbidden of ['password', 'address', 'server']) {
+  // A host is refused with the password: moving a mailbox sends its stored password to the new server.
+  for (const forbidden of ['password', 'address', 'server', 'imapHost', 'smtpHost']) {
     assert.equal(update?.parameters.properties[forbidden], undefined)
     assert.throws(() => parseEmailAccountToolArgs('email_account_update', { accountId, [forbidden]: 'x@example.com' }))
   }
   assert.match(update?.description ?? '', /Never ask for or accept a password/)
   const rename = { accountId, label: 'Front desk' }
   assert.deepEqual(parseEmailAccountToolArgs('email_account_update', rename), rename)
-  const servers = { accountId, imapHost: 'mail.example.org', smtpPort: 587, smtpSecurity: 'starttls' }
+  const servers = { accountId, imapPort: 993, smtpPort: 587, smtpSecurity: 'starttls' }
   assert.deepEqual(parseEmailAccountToolArgs('email_account_update', servers), servers)
   assert.throws(() => parseEmailAccountToolArgs('email_account_update', { accountId }), /at least one field/)
   assert.throws(() => parseEmailAccountToolArgs('email_account_update', { accountId, smtpPort: 70000 }))

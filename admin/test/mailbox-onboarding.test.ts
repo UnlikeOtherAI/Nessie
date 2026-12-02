@@ -7,7 +7,9 @@ import type {
   MailboxConnectionRecord,
   MailboxDiscoveryResult,
 } from '../src/lib/api-client.js'
-import { mailboxEditChanges, mailboxEditValues } from '../src/components/features/mailbox-connections/mailbox-edit.js'
+import {
+  mailboxEditChanges, mailboxEditNeedsPassword, mailboxEditValues,
+} from '../src/components/features/mailbox-connections/mailbox-edit.js'
 import { mailboxDiscoveryRequest } from '../src/facades/mailbox-connections/hooks.js'
 import {
   commsOAuthProvider,
@@ -466,4 +468,13 @@ test('a server moved to another host does not carry the old server’s port with
     { smtpPort: 587, smtpSecurity: 'starttls' })
   assert.deepEqual(mailboxEditChanges(connected, { ...opened, imapPort: 'not a port', smtpSecurity: '' }), {},
     'an unusable port and Automatic are the absence of an instruction')
+})
+
+test('moving a mail server asks for the password before anything is sent', () => {
+  const opened = mailboxEditValues(connected)
+  const moved = mailboxEditChanges(connected, { ...opened, smtpHost: 'smtp.example.org' })
+  assert.equal(mailboxEditNeedsPassword(moved), true, 'a stored password is never sent to a new host')
+  assert.equal(mailboxEditNeedsPassword({ ...moved, password: 'typed' }), false)
+  assert.equal(mailboxEditNeedsPassword(mailboxEditChanges(connected, { ...opened, smtpPort: '587' })), false,
+    'the same host on another port needs nothing more')
 })
