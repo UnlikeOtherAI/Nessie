@@ -190,6 +190,7 @@
     "title": "Cards and secure entry",
     "items": [
       "Agents use cards for anything you should decide or fill in: an email draft to send, a choice between options, a plan to approve.",
+      "If Nessie can’t display a card, you’ll see a text summary in the conversation when one is available.",
       "On a white card in the conversation, choose an option. Some cards let you choose several. When you submit your answer, the conversation shows who answered.",
       "Your choice can reveal another field, such as a room for an in-person meeting. If you change your choice and the field disappears, your answer to that field is ignored.",
       "Expand the details to inspect the data on a card without requesting another message from the agent.",
