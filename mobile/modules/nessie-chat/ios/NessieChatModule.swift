@@ -193,6 +193,26 @@ struct NativeChatStatusInkObserver: UIViewControllerRepresentable {
   func updateUIViewController(_ controller: UIViewController, context: Context) {}
 
   private final class Observer: UIViewController {
+    private var lastSize = CGSize.zero
+    private var restore: Task<Void, Never>?
+
+    override func viewDidLayoutSubviews() {
+      super.viewDidLayoutSubviews()
+      guard view.window != nil, view.bounds.size != lastSize else { return }
+      lastSize = view.bounds.size
+      // UIKit updates its ink again as a sheet expands from medium to large.
+      restore?.cancel()
+      restore = Task {
+        do { try await Task.sleep(for: .milliseconds(150)) } catch { return }
+        NativeChatStatusInk.refresh?()
+      }
+    }
+
+    override func viewDidDisappear(_ animated: Bool) {
+      super.viewDidDisappear(animated)
+      restore?.cancel()
+    }
+
     override func viewDidAppear(_ animated: Bool) {
       super.viewDidAppear(animated)
       NativeChatStatusInk.refresh?()

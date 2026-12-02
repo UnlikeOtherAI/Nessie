@@ -83,7 +83,9 @@ enum ChatComposerSheet: String, Identifiable {
       inputBar
     }
     .padding(.horizontal, 12).padding(.vertical, 6)
-    .sheet(item: presented) { sheetContent($0) }
+    .sheet(
+      item: presented, onDismiss: { NativeChatStatusInk.refresh?() },
+      content: { destination in sheetContent(destination).background(NativeChatStatusInkObserver()) })
     .fileImporter(isPresented: $showFiles, allowedContentTypes: [.item], allowsMultipleSelection: true) { result in
       guard case .success(let urls) = result else { return }
       Task { await model.attach(urls: urls) }
