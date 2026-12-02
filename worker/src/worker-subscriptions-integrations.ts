@@ -40,9 +40,11 @@ import {
   AgentEmailRetentionJobPayloadSchema,
   AgentEmailSendJobPayloadSchema,
   TICKET_WORK_SESSION_TOPIC,
+  TICKET_WORK_STARTED_ACK_TOPIC,
   TICKET_WORK_SWEEP_TOPIC,
   TICKET_WORK_THREAD_MESSAGE_TOPIC,
   TicketWorkSessionJobPayloadSchema,
+  TicketWorkStartedAckJobPayloadSchema,
   TicketWorkSweepJobPayloadSchema,
   TicketWorkThreadMessageJobPayloadSchema,
   TRIGGER_DOCUMENT_DISPATCH_TOPIC,
@@ -78,6 +80,7 @@ import { dispatchBoardResearch } from './control/board-research-dispatch.js'
 import { dispatchBoardResearchHandoff } from './control/board-research-handoff.js'
 import { dispatchTicketThreadMessage } from './control/ticket-thread-message-dispatch.js'
 import { dispatchTicketWorkSession } from './control/ticket-work-session-wake.js'
+import { acknowledgeTicketWorkStarted } from './control/ticket-work-started-ack.js'
 import { runTicketWorkSweep } from './control/ticket-work-sweep.js'
 import { enqueueBoardSourceHealthAlert } from './queue.js'
 import { registerExecutionRunners } from './control/execution.js'
@@ -251,6 +254,16 @@ subscribe(
   async (job) => {
     const payload = TicketWorkSessionJobPayloadSchema.parse(job.payload)
     await dispatchTicketWorkSession(prisma, payload, { humanAuthorityAdmission: deps.humanAuthorityAdmission })
+  },
+  { signal: abortSignal },
+)
+
+// A person's own assignment or move started ticket work: the agent tells them
+// so in their conversation with it, as its own message.
+subscribe(
+  TICKET_WORK_STARTED_ACK_TOPIC,
+  async (job) => {
+    await acknowledgeTicketWorkStarted(prisma, TicketWorkStartedAckJobPayloadSchema.parse(job.payload))
   },
   { signal: abortSignal },
 )

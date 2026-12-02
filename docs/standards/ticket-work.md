@@ -96,6 +96,38 @@ Ended work cannot mutate the ticket or bind a computer. Shared work threads are
 readable to ticket readers and steerable by current board editors. Private work
 threads remain owner-only.
 
+## Started-work acknowledgement
+
+When a person's own assignment or move starts work, the agent tells that person
+so in their conversation with it. Code posts it, never the model.
+
+- **Queue.** `startTicketWork` enqueues `ticket-work.started-ack`
+  (`{organizationId, workId}`, idempotency key `ticket-work-started-ack:<workId>`)
+  in the pickup transaction when the work has a `startedByUserId`. A
+  board-research handoff has none and queues nothing. The pickup never opens
+  the conversation itself: a new shared DM can lose a unique-key race to the
+  person opening it, and that error would abort the pickup's transaction.
+- **Where.** The handler (`worker/src/control/ticket-work-started-ack.ts`) uses
+  the shared DM of a team agent (`agentKind: shared`, `surfacePolicy: shared`,
+  `visibility: team`, not system-managed) in the project's team
+  (`projectOwningTeamId`), the same DM `findOrCreateAgentDmChannel` opens, and
+  opens it if needed. A private agent posts only when the starter is its owner,
+  into its home. Any other agent, a starter outside the organisation, or work
+  that already ended gets nothing.
+- **What.** One `assistant` message by the agent whose id is the work id, so a
+  retry posts nothing twice: `Started work on "<title>" (<key>) on <board> in
+  <project>. I'll post progress in the ticket's work thread.` The title is
+  quoted, on one line and cut at 120 characters.
+  `metadata.ticketWorkStarted = {schemaVersion: 1, workId, taskId}` is the
+  `TicketWorkStarted` card's pointer ([agent cards](agent-cards.md)). It
+  carries the work project's basis, plus the agent's for a private agent, and
+  pushes like any agent DM message, without a preview.
+- **Context.** It is an ordinary assistant turn, so a later run in that
+  conversation reads it as something the agent said. System rows would be left
+  out of the window.
+- **Clients.** The admin draws the card in place of the text. Mobile and API
+  readers keep the text, which is also what search and the agent see.
+
 ## Computers and waiting
 
 [Computers](ticket-work-machine-access.md) is the authority for machine access.

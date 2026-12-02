@@ -73,6 +73,18 @@ runDatabaseTest('explicit private assignment runs in owner home with exact board
   assert.equal(thread.channelId, channel.id)
   assert.equal(thread.title, 'Private ticket work')
   assert.equal(run.principalUserId, null)
+  // The owner who assigned it hears from the agent in its home, as its own
+  // message, under the work project's and the private agent's basis.
+  const ack = await prisma.message.findUniqueOrThrow({ where: { id: work.id },
+    include: { thread: true, basisScopes: { select: { scopeType: true, scopeId: true } } } })
+  assert.equal(ack.thread.channelId, channel.id)
+  assert.notEqual(ack.threadId, work.threadId)
+  assert.deepEqual([ack.role, ack.agentId], ['assistant', s.agentId])
+  assert.deepEqual(ack.metadata, { ticketWorkStarted: { schemaVersion: 1, workId: work.id, taskId: task.id } })
+  assert.deepEqual(ack.basisScopes.map(row => `${row.scopeType}:${row.scopeId}`).sort(),
+    [`agent:${s.agentId}`, `project:${s.projectId}`])
+  assert.equal(await prisma.channel.count({ where: { organizationId: s.organizationId, type: 'dm' } }), 1,
+    'no shared DM is opened for a private agent')
   const kickoffJob = await prisma.queueJob.findFirstOrThrow({
     where: { topic: 'run.execute', payload: { path: ['runId'], equals: run.id } },
   })

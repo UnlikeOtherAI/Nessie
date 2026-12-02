@@ -4,7 +4,9 @@ import { localFixtureAdmission, prepareLocalFixtureActor } from '../../test-harn
 import { Prisma, type PrismaClient } from '@prisma/client'
 import {
   TICKET_WORK_PURPOSE,
+  TICKET_WORK_STARTED_ACK_TOPIC,
   TICKET_WORK_THREAD_MESSAGE_TOPIC,
+  TicketWorkStartedAckJobPayloadSchema,
   TicketWorkThreadMessageJobPayloadSchema,
   TRIGGER_TICKET_DISPATCH_TOPIC,
   TriggerTicketDispatchJobPayloadSchema,
@@ -14,6 +16,7 @@ import {
 import { captureScheduledLaunchOrigin, createProjectTask, moveProjectTaskToColumn } from '@nessie/team-admin'
 
 import { dispatchTicketThreadMessage } from '../../src/control/ticket-thread-message-dispatch.js'
+import { acknowledgeTicketWorkStarted } from '../../src/control/ticket-work-started-ack.js'
 import { dispatchTicketEvent } from '../../src/control/ticket-trigger-dispatch.js'
 import { createConsumedSourceSink } from '../../src/run/execute/disclosure-basis.js'
 import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
@@ -145,7 +148,12 @@ export const seedTicketWork = async (prisma: PrismaClient, options: TicketWorkSe
       await prisma.$executeRaw(Prisma.sql`
         DELETE FROM queue_jobs
         WHERE payload->>'organizationId' = ${organization.id}
-           OR payload->'actorContext'->'tenant'->>'organizationId' = ${organization.id}`)
+           OR payload->'actorContext'->'tenant'->>'organizationId' = ${organization.id}
+           OR payload->>'messageId' IN (
+             SELECT m.id::text FROM messages m
+             JOIN threads t ON t.id = m.thread_id
+             JOIN channels c ON c.id = t.channel_id
+             WHERE c.organization_id = ${organization.id}::uuid)`)
       await prisma.organization.deleteMany({ where: { id: organization.id } })
       await prisma.user.deleteMany({ where: { id: { in: [editor!.id, outsider!.id] } } })
     },
@@ -243,6 +251,17 @@ export const drainTicketJobs = async (prisma: PrismaClient, s: TicketWorkSeed, s
       await dispatchTicketThreadMessage(prisma, TicketWorkThreadMessageJobPayloadSchema.parse(job.payload),
         { humanAuthorityAdmission: localFixtureAdmission(prisma) })
     }
+  }
+  // A start those dispatches made queued the agent's acknowledgement to its
+  // starter: posted now, as the worker would right after the pickup commits.
+  const acks = await prisma.queueJob.findMany({
+    where: { topic: TICKET_WORK_STARTED_ACK_TOPIC, payload: { path: ['organizationId'], equals: s.organizationId } },
+    orderBy: { enqueuedAt: 'asc' },
+  })
+  for (const job of acks) {
+    if (seen.has(job.id)) continue
+    seen.add(job.id)
+    await acknowledgeTicketWorkStarted(prisma, TicketWorkStartedAckJobPayloadSchema.parse(job.payload))
   }
 }
 
