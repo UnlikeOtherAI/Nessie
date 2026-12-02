@@ -140,12 +140,15 @@ export function createNativeChatDemo({ viewer, threads, seeds, now = () => new D
     list.push(created)
     if (input.rootMessageId) {
       const root = find(thread, input.rootMessageId)
-      overlay.set(root.id, { ...root, replyCount: (root.replyCount ?? 0) + 1, unreadReplyCount: 0,
-        lastReplyAt: created.createdAt, replyParticipantIds: [...new Set([...(root.replyParticipantIds ?? []), viewer.id])] })
+      overlay.set(root.id, {
+        ...root, replyCount: (root.replyCount ?? 0) + 1, unreadReplyCount: 0, lastReplyAt: created.createdAt,
+        replyParticipantIds: [...new Set([...(root.replyParticipantIds ?? []), viewer.id])],
+      })
       // "Also send to #channel" is a second, top-level copy pointing back at the reply thread.
       if (input.alsoSendToChannel) {
         list.push(message(thread, { content: input.content }, {
-          metadata: { mentions: { agentIds: mentions, userIds: [] }, replyBroadcast: { rootMessageId: input.rootMessageId } } }))
+          metadata: { mentions: metadata.mentions, replyBroadcast: { rootMessageId: input.rootMessageId } },
+        }))
       }
     }
     posted.set(thread, list)
@@ -238,7 +241,7 @@ export function createNativeChatDemo({ viewer, threads, seeds, now = () => new D
     return ok({ data: brief }, 202)
   }
 
-  function researchRoute({ method, pathname, query, body, product }) {
+  function researchRoute({ method, pathname, body, product }) {
     if (method === 'GET' && pathname === RUNS) {
       const items = product ? [...briefs.values()].reverse().map(run) : []
       return ok({ data: { items, meta: pageMeta() } })
@@ -309,7 +312,7 @@ export function createNativeChatDemo({ viewer, threads, seeds, now = () => new D
       return ok({ data: { availability: state, reason, revision: 1, serverTime: at.toISOString(),
         validUntil: new Date(at.getTime() + 60_000).toISOString() } })
     }
-    if (pathname === RUNS || pathname.startsWith(RUNS + '/')) return researchRoute({ method, pathname, query, body, product })
+    if (pathname === RUNS || pathname.startsWith(RUNS + '/')) return researchRoute({ method, pathname, body, product })
     const one = /^\/api\/threads\/([^/]+)\/messages(?:\/([^/]+))?$/.exec(pathname)
     if (!one) return null
     const [, thread, wanted] = one

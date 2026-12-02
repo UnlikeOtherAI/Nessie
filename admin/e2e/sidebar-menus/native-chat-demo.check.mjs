@@ -39,7 +39,8 @@ let server
 let base
 
 before(async () => {
-  const chat = createSidebarChat({ seeds: new Map([[thread, [approval, update]], [general.defaultThreadId, [future]]]) })
+  const seeds = new Map([[thread, [approval, update]], [general.defaultThreadId, [future]]])
+  const chat = createSidebarChat({ seeds })
   server = createServer(async (req, res) => {
     let body = ''
     for await (const chunk of req) body += chunk

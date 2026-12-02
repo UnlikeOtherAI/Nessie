@@ -27,7 +27,8 @@ const swiftParts = [...swiftCatalogue.slice(swiftCatalogue.indexOf('static let m
   swiftCatalogue.indexOf('/// `metadata.card.kind`')).matchAll(/\("([A-Za-z]+)", "([A-Za-z]+)"\)/g)]
   .map(match => [match[1], match[2]])
 const swiftKinds = [...swiftCatalogue.slice(swiftCatalogue.indexOf('static let cardKinds'),
-  swiftCatalogue.indexOf('static let known')).matchAll(/"([a-z_]+)": "([A-Za-z]+)"/g)].map(match => [match[1], match[2]])
+  swiftCatalogue.indexOf('static let known')).matchAll(/"([a-z_]+)": "([A-Za-z]+)"/g)]
+  .map(match => [match[1], match[2]])
 
 const displayed = strings(ios('NativeDisplayCards.swift'), 'static let handles: Set<String> = [', ']')
 const interactive = strings(ios('NativeInteractiveChatCard.swift'), 'static let handles: Set<String> = [', ']')
@@ -61,7 +62,8 @@ test('text that a card replaces matches the web and is kept when the card is onl
   assert.deepEqual(replacing.filter(name => webReplaced.includes(name)), webReplaced)
   assert.deepEqual(replacing.filter(name => !webReplaced.includes(name)).sort(), ['RecordList', 'Table', 'VoiceCall'])
   const dispatcher = ios('ChatCards.swift')
-  assert.match(dispatcher, /static func replacesText[\s\S]*draws\(\$0\) && ChatCardCatalogue\.replacing\.contains\(\$0\)/)
+  assert.match(dispatcher,
+    /static func replacesText[\s\S]*draws\(\$0\) && ChatCardCatalogue\.replacing\.contains\(\$0\)/)
   assert.match(ios('ChatConversation.swift'), /!m\["content"\]\.text\.isEmpty && !ChatCards\.replacesText\(m\)/)
 })
 

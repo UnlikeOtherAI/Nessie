@@ -39,7 +39,8 @@ const approvalRecord = {
   taskId: null, runId: null, agentId: ids.cto, agentAccessCredentialId: null, requesterId: ids.user,
   action: gate.action, reason: approval.content, context: {}, status: gate.status, resolverId: null,
   resolvedAt: null, resolution: null, resolutionNote: null, requiredApproverRole: null, toolName: null,
-  expiresAt: new Date(Date.now() + 86_400_000).toISOString(), createdAt: approval.createdAt, updatedAt: approval.createdAt,
+  expiresAt: new Date(Date.now() + 86_400_000).toISOString(),
+  createdAt: approval.createdAt, updatedAt: approval.createdAt,
 }
 const update = message('00000001-0000-4000-8000-000000000301', 'Project update',
   'IntegrationResults', { uiCards: [result] }, '2026-11-25T10:00:00Z')
@@ -96,7 +97,8 @@ const server = await createServer({
           ? ids.team : /^Bearer sidebar-menus-fixture\/([\w-]+)$/.exec(authorization ?? '')?.[1]
         const product = selected === ids.team
         const approvalPath = '/api/approvals/' + gate.approvalId
-        if (!product && [approvalPath, approvalPath + '/resolve', messagesPath + '/' + approval.id].includes(url.pathname)) {
+        const approvalRoutes = [approvalPath, approvalPath + '/resolve', messagesPath + '/' + approval.id]
+        if (!product && approvalRoutes.includes(url.pathname)) {
           return fulfill({ status: 404, json: { error: { message: 'Approval not found' } } })
         }
         let body = ''
@@ -112,8 +114,12 @@ const server = await createServer({
         }
         if (req.method === 'POST' && url.pathname === approvalPath + '/resolve') {
           const { resolution, note } = JSON.parse(body || '{}')
-          if (!['approved', 'rejected'].includes(resolution)) return fulfill({ status: 400, json: { error: { message: 'Invalid resolution' } } })
-          if (gate.status !== 'pending') return fulfill({ status: 409, json: { error: { message: 'Approval already resolved' } } })
+          if (!['approved', 'rejected'].includes(resolution)) {
+            return fulfill({ status: 400, json: { error: { message: 'Invalid resolution' } } })
+          }
+          if (gate.status !== 'pending') {
+            return fulfill({ status: 409, json: { error: { message: 'Approval already resolved' } } })
+          }
           const now = new Date().toISOString()
           gate.status = resolution
           Object.assign(approvalRecord, { status: resolution, resolverId: ids.user, resolvedAt: now,
