@@ -219,7 +219,12 @@ extension PhoneStackHost {
   var home: HomeScreenController? { screens.first as? HomeScreenController }
 
   func openFromHome(_ path: String) {
-    guard let home, let api = home.store.page(path) else { return }
+    guard let home, path.hasPrefix("/") else { return }
+    guard ChatDestination.owns(path) else {
+      send(home.api.owner, "present-web", path, nil)
+      return
+    }
+    guard let api = home.store.page(path) else { return }
     if (screens.last as? ChatScreenController)?.path == path { return }
     let chat = ChatScreenController(
       api: api, path: path, ledgerKey: nil, titleHint: nil, palette: palette
@@ -238,18 +243,11 @@ extension PhoneStackHost {
     guard let home else { return }
     switch id {
     case "navigate":
-      guard value.hasPrefix("/") else { return }
-      if ChannelsRoute.isNative(value) { openFromHome(value) } else { send(home.api.owner, "present-web", value, nil) }
+      openFromHome(value)
     case "back", "close":
       if let screen, screens.last === screen { show(Array(screens.dropLast()), animated: true) }
     case "present-web":
       send(home.api.owner, id, value.isEmpty ? (screen?.path ?? "/channels") : value, nil)
-    case "present-message":
-      // channel/thread/root/message: open that conversation natively.
-      let parts = value.split(separator: "/").map(String.init)
-      guard parts.count == 4, parts.allSatisfy({ UUID(uuidString: $0) != nil }) else { return }
-      let room = "/channels/" + parts[0] + "/threads/" + parts[1]
-      openFromHome(parts[2] == parts[3] ? room : room + "/replies/" + parts[2])
     default:
       // Sections, sheets and anything else that is still a web screen.
       send(home.api.owner, id, value, nil)
