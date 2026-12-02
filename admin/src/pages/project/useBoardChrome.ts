@@ -79,11 +79,12 @@ export type BoardChrome = {
 export const useBoardChrome = (
   projectId: string | undefined,
   boardId: string | undefined,
+  canModify: boolean,
 ): BoardChrome => {
   const tasksQuery = useBoardTasks(projectId, boardId)
   const savedCards = useSavedBoardCards(projectId, boardId)
   const isRestored = tasksQuery.data === undefined && savedCards !== undefined
-  const typesQuery = useBoardTaskTypes(projectId, boardId)
+  const typesQuery = useBoardTaskTypes(canModify ? projectId : undefined, boardId)
   const { data: assignableUsers = [] } = useTaskAssignees()
   const { me } = useAuthSession()
   const currentUserId = me?.user.id ?? null
