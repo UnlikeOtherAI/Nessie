@@ -247,7 +247,7 @@ export const setCommsEndpointAgentAccess = async (
       const authorizationOrigin = await captureCommsSourceAuthority(tx, {
         organizationId: input.organizationId, teamId: endpoint.teamId, userId: input.actorUserId,
       }, input.sourceActor)
-      await tx.commsEndpointAgentAccess.upsert({
+      const access = await tx.commsEndpointAgentAccess.upsert({
         where: key,
         create: {
           organizationId: input.organizationId, endpointId: endpoint.id, agentId: input.agentId,
@@ -258,6 +258,15 @@ export const setCommsEndpointAgentAccess = async (
         update: { mode: input.mode, grantedByUserId: input.actorUserId, authorizationOrigin,
           questionRevision: { increment: 1 }, ...questionTarget, ...instructions },
       })
+      if (personalAllocation) {
+        const enabled = access.mode === 'auto'
+        const state = { enabled, status: enabled ? 'active' as const : 'paused' as const }
+        await tx.agentTrigger.upsert({
+          where: { personalSmsAccessId: access.id },
+          create: { type: 'event', agentId: access.agentId, personalSmsAccessId: access.id, ...state },
+          update: state,
+        })
+      }
       if (room) await bindCommsRoomAgent(tx, { channelId: room.id, agentId: input.agentId })
       // Every save, the instructions included, moves the fence: a reply prepared
       // under the old role or the old instructions is not sent.
