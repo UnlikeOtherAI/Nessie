@@ -423,7 +423,10 @@ export const createDeepCrmRecordProvider = (input: {
         attribute: field.key,
         name: field.label,
         description: field.description,
-        ...(optionsChanged ? { config } : {}),
+        // A changed active choice set on an attribute whose records hold choices needs DeepCRM's
+        // key-recompute backfill; without this opt-in it refuses with SCHEMA_CONFLICT. DeepCRM
+        // only queues the backfill when the active set changed and records reference choices.
+        ...(optionsChanged ? { config, recompute_keys: true } : {}),
       })
     },
     async archiveField(key) {

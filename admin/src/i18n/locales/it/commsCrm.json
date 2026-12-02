@@ -418,6 +418,7 @@
       "CRM_FIELD_NOT_FOUND": "La modifica non è stata salvata. Controlla i permessi CRM e riprova.",
       "CRM_AUTHORITY_CHANGED": "Il CRM è cambiato. Ricarica la pagina prima di salvare.",
       "CRM_SCHEMA_CHANGED": "Il CRM è cambiato. Ricarica la pagina prima di salvare.",
+      "CRM_SCHEMA_CONFLICT": "Il CRM ha rifiutato la modifica perché è in conflitto con la definizione attuale del campo. Non è stato salvato nulla.",
       "CRM_RECORD_CHANGED": "Il CRM è cambiato. Ricarica la pagina prima di salvare.",
       "CRM_AFFILIATION_PLACE_REQUIRED": "Compila i campi obbligatori. Un’affiliazione richiede una persona e un’azienda o una sede.",
       "CRM_OBSERVATION_PERIOD_INVALID": "Scegli date valide; l’inizio non può essere successivo alla fine.",
