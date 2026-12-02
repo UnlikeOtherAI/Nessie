@@ -1,4 +1,5 @@
 import {
+  advertisingOperation,
   AgentAvatarBackgroundColorSchema,
   AgentAvatarStyleSchema,
   AgentEffortSchema,
@@ -106,6 +107,9 @@ export const UpdateAgentBodySchema = z.object({
   role: NonEmptyStringSchema.optional(),
   systemPrompt: z.string().optional(),
   toolPolicy: z.record(z.string(), z.boolean()).optional(),
+  advertisingToolChanges: z.record(
+    z.string().refine(name => Boolean(advertisingOperation(name))), z.boolean(),
+  ).optional(),
   /** A tier of the organisation's models; sent without `provider`/`model`. */
   modelTier: AgentModelTierSchema.optional(),
   /**

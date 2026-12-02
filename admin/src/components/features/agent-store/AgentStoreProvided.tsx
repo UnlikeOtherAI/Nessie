@@ -40,6 +40,10 @@ const recruitCopy = (recruit: NessieRecruitSummary, t: TFunction<'recruits'>): R
     }
   }
   switch (recruit.key) {
+    case 'advertising-agent': {
+      const name = t('recruit.advertising.name')
+      return { name, summary: t('recruit.advertising.summary'), unavailable: t('shelf.unavailable', { name }) }
+    }
     case 'sales-director':
       return {
         name: t('recruit.salesDirector.name'),
@@ -243,7 +247,7 @@ export const AgentStoreProvided = ({ keys }: { keys?: readonly string[] }) => {
                           <span>
                             {/* The app's own sentence is about the Sales Director; a template gets a plain one. */}
                             {!recruit.canHire ? t('shelf.cannotHire')
-                              : recruit.listing ? t('shelf.beforeHireGeneric') : t('shelf.beforeHire')}
+                              : recruit.listing || recruit.key !== 'sales-director' ? t('shelf.beforeHireGeneric') : t('shelf.beforeHire')}
                           </span>
                         )
                         : <RecruitUnavailable recruit={recruit} sentence={copy.unavailable} />}

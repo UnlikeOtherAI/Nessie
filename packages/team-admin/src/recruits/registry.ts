@@ -1,6 +1,7 @@
 import type { PortableAgentSkillPolicy } from '@nessie/knowledge'
 import type { TeamInterface } from '@nessie/schemas'
 
+import { advertisingAgent } from './advertising-agent.js'
 import { FAMILY_RECRUITS } from './family/registry.js'
 import {
   SALES_DIRECTOR_INSTRUCTIONS,
@@ -36,6 +37,7 @@ export const NESSIE_RECRUITS: readonly NessieRecruit[] = [
     pageSkillSlugs: SALES_DIRECTOR_PAGE_SKILL_SLUGS,
     setupSteps: ['project_channel', 'clients_role', 'research', 'client_records_connected', 'client_records'],
   },
+  advertisingAgent,
   ...FAMILY_RECRUITS,
 ]
 
@@ -55,5 +57,5 @@ export const nessieRecruitsOfferedIn = (teamInterface: TeamInterface): readonly 
  */
 export const recruitSkillPolicy = (recruit: NessieRecruit): PortableAgentSkillPolicy => ({
   mode: 'all_published',
-  selections: [{ loadMode: 'always', slug: recruit.skillSlug }],
+  selections: recruit.skillSlug ? [{ loadMode: 'always', slug: recruit.skillSlug }] : [],
 })

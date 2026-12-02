@@ -134,7 +134,9 @@ export const getApprovalRequest = async (
     },
     include: { ticketCommentPublication: { select: { state: true, commentId: true } } },
   })
-  return approval ? mapApprovalRequest(withTicketPublicationStatus(approval)) : null
+  const personId = actorContext.actor.actorType === 'user' && !actorContext.actionContext.agentCredentialId &&
+    !actorContext.actionContext.machinePurpose ? actorContext.actor.actorId : undefined
+  return approval ? mapApprovalRequest(withTicketPublicationStatus(approval), personId) : null
 }
 
 export const resolveApprovalRequest = async (
@@ -163,7 +165,7 @@ export const resolveApprovalRequest = async (
     return { error: 'FINANCE_REVIEW_REQUIRED' as const, approval: mapApprovalRequest(approval) }
   // A message to customers, one or a batch, is sent on a person's own press, never a paired program's.
   if (resolution === 'approved'
-    && (approval.toolName === 'clients_reply' || approval.action === APPROVAL_ACTIONS.clientsBatchSend
+    && (approval.toolName?.startsWith('adgoes_') || approval.toolName === 'clients_reply' || approval.action === APPROVAL_ACTIONS.clientsBatchSend
       || approval.action === APPROVAL_ACTIONS.clientsRecordApply)
     && (actorContext.actor.actorType !== 'user' || actorContext.actionContext.agentCredentialId)) {
     return { error: 'APPROVER_REQUIRED' as const, approval: mapApprovalRequest(withTicketPublicationStatus(approval)) }

@@ -56,6 +56,7 @@
     "note": "Inbyggda verktyg är på om du inte stänger av dem; anslutna appar och skyddade verktyg är av från början."
   },
   "hire": {
+    "advertising": "Anställ annonsagenten i agentbutiken och öppna samtalet. Fråga vilka kunder teamet har tillgång till med din UnlikeOtherAI-inloggning. Välj kund innan du frågar om en kampanj. Kontrollera konto, belopp och datum innan du godkänner en ändring. Om resultatet är oklart, be agenten kontrollera kampanjen innan du försöker igen. Kontrollera annonsmaterialet och den faktiska målgruppen före publicering. Kontrollera även produkten och budet på Amazon. Hos Amazon och Microsoft reserveras beloppet för perioden lokalt. Dagsutgifterna kan överstiga genomsnittet och leverantören har inte bekräftat något totalt tak. Öppna kundens material från den godkända begäran för att ladda upp en bild eller video. Be om teamets varningar och besluten i revisionsloggen. Begäran om godkännande innehåller en länk till plattformens officiella budgetregler. Om kampanjen ändras medan du granskar den, be agenten att visa den aktuella versionen och lägga fram ett nytt förslag.",
     "title": "Anlita en agent som Nessie tillhandahåller",
     "intro": "Nessie tillhandahåller agenter som är gjorda för ett jobb. Den första är <strong>Säljchefen</strong>: Den hittar jobb åt företaget och hjälper till att vinna dem enligt Nessies säljmetod. När du anlitar den kommer den in i ditt team som en delad agent som du äger. Du ändrar dess instruktioner, modell och verktyg som på vilken agent du än har gjort själv.",
     "steps": [

@@ -35,7 +35,7 @@ export type NessieRecruit = {
   personality: string
   role: string
   /** The platform skill the agent reads at the start of every task. */
-  skillSlug: string
+  skillSlug: string | null
   /** The skills holding the pages that skill's index names. The agent reads them on demand. */
   pageSkillSlugs: readonly string[]
   /**
