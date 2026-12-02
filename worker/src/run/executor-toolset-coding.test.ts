@@ -156,7 +156,8 @@ test('the owner’s run gets managed and existing coding tools, and the generic 
 test('the start tool names the reviewed folders and agents, and its schema is real', async () => {
   const offered = await toolset().built
   const start = offered.descriptors.find((descriptor) => descriptor.toolName === 'coding_session_start')!
-  assert.match(start.description, /^Start Claude Code on this machine with a task in one of these folders: nessie\. /)
+  assert.match(start.description, /^Start a coding agent on this machine with a task in one of these folders: /)
+  assert.match(start.description, /folders: nessie\. Agent: Claude Code \("claude"\), the only one offered\. /)
   assert.match(start.description, /you never write code yourself/)
   const schema = start.inputSchema as { properties: Record<string, { enum?: string[] }>; required: string[] }
   assert.deepEqual(schema.required, ['root', 'task'])
