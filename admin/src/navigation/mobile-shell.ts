@@ -7,6 +7,7 @@ import {
   type NativeShellInfo,
 } from '../lib/native-shell'
 import { deriveNavigationLayout, type NavigationLayout } from './layout'
+import { useNativePadStack } from './native-stack'
 
 export const useNativeShellInfo = (): NativeShellInfo | null => {
   const [info, setInfo] = useState<NativeShellInfo | null>(() => readNativeShellInfo())
@@ -123,9 +124,12 @@ export const useNavigationLayout = (): NavigationLayout => {
   const viewport = useViewport()
   const tabletMin = useTabletViewport()
   const largePhoneLandscape = useNativeLargePhoneLandscapeApp()
+  // An iPad that draws the list column itself gives the page the detail
+  // column alone, at any window width: the page is always two columns there.
+  const padStack = useNativePadStack()
   return deriveNavigationLayout({
     narrow: !viewport.atLeast.md,
-    tabletMin,
+    tabletMin: tabletMin || padStack,
     reactNativeWebView: isReactNativeWebView(),
     largePhoneLandscape,
   })
@@ -136,9 +140,11 @@ export const useNavigationLayout = (): NavigationLayout => {
 // useNavigationLayout() directly.
 export const usePhoneLayout = (): boolean => useNavigationLayout() === 'single'
 
-// Native phone stacks have one bar on iOS and Android; split layouts keep web headers.
+// Native phone stacks have one bar on iOS and Android; split layouts keep web
+// headers, except on an iPad whose shell draws the detail column's bar itself.
 export const useNativeScreenBar = (): boolean => {
   const nativePhone = useNativePhoneApp()
   const layout = useNavigationLayout()
-  return nativePhone && layout === 'single'
+  const padStack = useNativePadStack()
+  return padStack || (nativePhone && layout === 'single')
 }

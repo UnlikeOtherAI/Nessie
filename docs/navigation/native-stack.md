@@ -4,13 +4,15 @@ Chapter of [Navigation — how it is done](overview.md), beside
 [the native shell contract](native-shell.md). On an iPhone build that advertises
 `nativeStack: 1`, one system navigation controller draws every phone screen and
 the one bar above them. A native screen and a web page are pushed, popped and
-swiped the same way. The page still decides where a route leads.
+swiped the same way. The page still decides where a route leads. An iPad build
+that advertises it keeps that stack for the detail and draws the sections and a
+section's list in a column of its own ([iPad](#ipad)).
 
-Status: implemented for the iPhone preview build
+Status: implemented for the iPhone and iPad preview build
 (`EXPO_PUBLIC_NATIVE_CHAT_PREVIEW=1`). The pull request that introduced it says
 what was exercised on a simulator and what was not.
-Android, tablets, the large-phone landscape layout and store builds keep the
-shell described in [the native shell contract](native-shell.md).
+Android, Android tablets, the large-phone landscape layout and store builds keep
+the shell described in [the native shell contract](native-shell.md).
 
 ## What changed
 
@@ -67,12 +69,13 @@ stack one by one, in the order they came (`chatModule.stackMessage`,
 
 | From the page | Carries | The stack |
 | --- | --- | --- |
-| `nessie:chat-preview { destination }` | `kind` (`menu`, `chat`, `web`), history `key`, `address`, `parent`, `generation` | chooses the presenter and whether this is a return |
+| `nessie:chat-preview { destination }` | `kind` (`menu`, `chat`, `web`), history `key`, `address`, `parent`, `depth`, `generation` | chooses the presenter and whether this is a return |
 | `nessie:stack-change` | `id`, `direction`, `from`, `to` (layer keys) | pictures the outgoing page, commits, pushes or pops |
 | `nessie:stack-painted` | the change `id`, or the history `key` | shows the live document in the screen that waited |
 | `nessie:stack-state` | `layerKey`, `swipeBack` | names the layer on top; arms or disarms the edge swipe |
 | `nessie:screen-bar` | the shared descriptor per layer | draws the bar (`StackBarBuilder`) |
-| `nessie:menu-column`, `nessie:channel-panel` | a list or panel and its bounds | draws a section's list, or a control inside its web screen |
+| `nessie:menu-column`, `nessie:channel-panel` | a list or panel and its bounds; `ownColumn` on an iPad's section list | draws a section's list, or a control inside its web screen |
+| `nessie:stack-list` (iPad) | `section`, or null when the section has no list | shows that list in the list column, or returns it to the sections |
 
 The shell resolves a descriptor before the stack sees it: each icon becomes a
 system symbol (`SCREEN_BAR_SF_SYMBOLS`, one per `ScreenBarIcon`, checked by the
@@ -119,13 +122,60 @@ cleared with it.
   without a bar.
 - When the view leaves the window the WebView goes back to React's wrapper.
 
+## iPad
+
+An iPad has room for two things at once, so the stack is one of two columns
+(`PadColumns`, `mobile/modules/nessie-chat/ios/PadColumns.swift`, a
+`UISplitViewController`):
+
+| Column | Holds | Drawn by |
+| --- | --- | --- |
+| List | the app's sections, and over them the list of the section the page stands in | SwiftUI: the shell's tabs, then `MenuColumnView` from the page's `MenuColumn` |
+| Detail | the navigation stack described above | native conversations and web screens, as on an iPhone |
+
+The page's rail, its list column and the floating toolbar are gone. The
+sections column carries the team switcher and the account; alerts, search, Focus
+and the rest of the shell's own controls fold into its More. The Channels list
+offers what the iPhone's creation button offers.
+
+What differs from an iPhone:
+
+- **The page stays two columns.** `useNavigationLayout()` is `split` at every
+  window width, and the page's own list column is mounted beside the window
+  (`NativeListColumn`), not in it: the WebView shows the detail and nothing
+  else, so a dialog the page opens is centred in the detail column. The list
+  keeps publishing its rows and answering presses; `useNativeCatalogue` skips
+  its on-screen test for that one column and marks the message `ownColumn`.
+- **The first detail is the floor.** A destination says how deep it sits
+  (`depth`, from the surface registry for the `split` layout). Depth 0 replaces
+  what the detail column shows; only a deeper screen is pushed over it. The
+  floor has no Back: the list is the way out. Pressing another row never
+  stacks a second conversation over the first.
+- **The list column follows the page.** The shell says which section the
+  person chose and which one the page stands in (`sections`); the page says
+  whether that section has a list (`nessie:stack-list`). The column shows the
+  list when both sections agree and the list exists, and the sections
+  otherwise: Documents, whose first column is its own browser, and Search, which
+  opens over the page. Going back to the sections with the system's control
+  moves nothing in the detail.
+- **A panel beside a screen keeps its own header.** On the page a `panel`
+  header is a second pane of the same screen there, not a screen over it, so it
+  is not published to the bar (`ScreenHeader`).
+- **A narrow window keeps both columns.** Below 700 points the list comes over
+  the detail from the leading edge instead of standing beside it. The columns
+  never fold into one stack.
+
+Signed out, the page has the whole window, as on an iPhone.
+
 ## Checks
 
 - `pnpm --filter @nessie/admin exec node scripts/run-tests.mjs unit "test/native-stack.test.ts"`:
   the hold, the commit, the timeout and the capability.
 - `pnpm --filter @nessie/admin exec node scripts/run-tests.mjs ui "test/native-stack-viewport.test.ts"`:
-  the page holds, swaps and reports on a real stack; a frozen stack keeps its screen.
+  the page holds, swaps and reports on a real stack; a frozen stack keeps its
+  screen; an iPad's detail column hands over a deeper screen and swaps a row in place.
 - `pnpm --filter @nessie/mobile test`: `native-stack.test.ts` covers the bar
-  translation, every icon's symbol and the message parsers.
+  translation, every icon's symbol, the message parsers and the iPad's sections;
+  `native-shell.test.ts` covers what an iPad with its own columns advertises.
 - The Swift side has no unit suite. Build the preview app and follow
   [the interface demo](../../interface/README.md#run-the-demo) on a simulator.

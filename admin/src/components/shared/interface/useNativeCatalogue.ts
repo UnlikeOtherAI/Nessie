@@ -4,11 +4,19 @@ import { nativeChromeSuspended, subscribeNativeChromeSuspended } from '../../../
 import { siteAgentPageRoots } from '../../../lib/site-agent-page'
 import { isCurrentTeamContent, readTeamContentContext, subscribeTeamContent } from '../../../lib/team-content-context'
 
+// An iPad shell draws the section's list in a column of its own, so the page keeps its
+// copy beside the window (NativeListColumn): there is no place on screen to test.
+const inOwnColumn = (root: HTMLElement) => root.closest('[data-nessie-native-list-column]') !== null
+
 function catalogueFrame(root: HTMLElement) {
   const box = root.getBoundingClientRect()
-  if (nativeChromeSuspended() || !root.isConnected || root.closest('[inert],[hidden],[aria-hidden="true"]') || box.width <= 0 || box.height <= 0
-    || box.top < -1 || box.left < -1 || box.right > innerWidth + 1 || box.bottom > innerHeight + 1) return null
+  if (nativeChromeSuspended() || !root.isConnected || root.closest('[inert],[hidden],[aria-hidden="true"]')
+    || box.width <= 0 || box.height <= 0) return null
+  const ownColumn = inOwnColumn(root)
+  if (!ownColumn
+    && (box.top < -1 || box.left < -1 || box.right > innerWidth + 1 || box.bottom > innerHeight + 1)) return null
   if (!siteAgentPageRoots(document).some(layer => layer.contains(root))) return null
+  if (ownColumn) return { left: 0, top: 0, width: box.width, height: box.height }
   const points = [[.5, .5], [.25, .25], [.25, .75], [.75, .25], [.75, .75]] as const
   if (points.some(([x, y]) => {
     const target = document.elementFromPoint(box.left + box.width * x, box.top + box.height * y)
@@ -96,7 +104,9 @@ export function useNativeCatalogue(root: RefObject<HTMLElement | null>, nav: Ref
       unavailableEpoch = 0
       signature = next.signature
       publishedEpoch = next.epoch
-      post({ revision: ++revision, model: next.model, bounds: next.bounds })
+      // `ownColumn` tells the shell this is the section's list itself, not a list inside a page.
+      post({ revision: ++revision, model: next.model, bounds: next.bounds,
+        ...(inOwnColumn(element) ? { ownColumn: true } : null) })
     }
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(() => { frame = 0; publish() })

@@ -198,6 +198,20 @@ test('the Android dock republishes its clearance as the shell changes', () => {
   assert.equal(values.get('--nessie-native-bottom-overlay'), '0px')
 })
 
+test('an iPad that draws its own columns asks the page for neither its rail nor its toolbar', () => {
+  const { window } = runShellScript(nativeShellInfoScript({
+    appIcon: null, bottomInset: 20, clientId: 'tablet', formFactor: 'ipad', nativeStack: true,
+    chatPreview: true, chatApiOrigin: 'https://api.example',
+    pendingPushPath: null, platform: 'ios',
+    voiceCall: false, connectorAuthorizationAcknowledgement: true, fileExport: true,
+    authCallbackUrl: 'nessie://auth/callback', app: 'nessie',
+  }))
+  const shell = window.__nessieNativeShell as { navigation: string; tabletToolbar: boolean; nativeStack?: number }
+  assert.equal(shell.navigation, 'tabs')
+  assert.equal(shell.tabletToolbar, false)
+  assert.equal(shell.nativeStack, 1)
+})
+
 for (const formFactor of ['ipad', 'tablet'] as const) {
   test(formFactor + ' advertises sidebar navigation before web content loads', () => {
     const { window } = runShellScript(nativeShellInfoScript({

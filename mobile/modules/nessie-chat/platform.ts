@@ -12,6 +12,8 @@ type ChatModule = {
   phoneStackVersion?: number
   /** One message for that stack, in the order it happened (src/lib/native-stack.ts). */
   stackMessage?(json: string): void
+  /** The iPad's sections and list column beside that stack (ios/PadColumns.swift). */
+  padStackVersion?: number
   prepareSharedSession?(site: string, origin: string): Promise<void>
   updateMorePalette?(palette: Record<string, string>): void
   presentMore?(request: string, palette: Record<string, string>): void
@@ -24,6 +26,8 @@ export type NativeMoreEvent =
   | { type: 'select'; id: string }
   | { type: 'order'; ids: string[] }
   | { type: 'visibility'; visible: boolean }
-export const getChatModule = () => Platform.OS === 'ios' && !Platform.isPad
-  ? requireOptionalNativeModule<ChatModule>('NessieChat') : null
+const nativeChat = Platform.OS === 'ios' ? requireOptionalNativeModule<ChatModule>('NessieChat') : null
+/** An iPad is offered the module only by a build that draws the iPad's own columns. */
+export const getChatModule = () => nativeChat && (!Platform.isPad || nativeChat.padStackVersion === 1)
+  ? nativeChat : null
 export const getChatScreen = loadNativeChatView

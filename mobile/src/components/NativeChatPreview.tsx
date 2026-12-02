@@ -16,6 +16,7 @@ import {
 type ColumnBounds = { left: number; top: number; width: number; height: number }
 type Destination = {
   generation: string; key: string; address: string; parent: string | null; kind: 'chat' | 'menu' | 'web'
+  depth?: number
 }
 type Admission = { owner: string; path: string; generation: string; routeKey?: string }
 type Column = {
@@ -32,8 +33,9 @@ const chatModule = (__DEV__ || process.env.EXPO_PUBLIC_RELEASE_CHANNEL === 'dire
 export const chatApiOrigin = nativeChatApiOrigin(ADMIN_URL, process.env.EXPO_PUBLIC_CHAT_API_ORIGIN)
 export const chatPreviewEnabled = Boolean(chatModule && chatApiOrigin)
 /**
- * The iPhone presents every screen, web ones included, in one system navigation
- * stack (modules/nessie-chat/ios/PhoneStack.swift). The stack reduces the page's
+ * The app presents the page's screens, web ones included, in a system navigation
+ * stack (modules/nessie-chat/ios/PhoneStack.swift): every screen on an iPhone, the
+ * detail beside its own list column on an iPad. The stack reduces the page's
  * messages itself, so they are handed to it one by one in the order they came.
  */
 export const nativeStackEnabled = chatPreviewEnabled && Platform.OS === 'ios'
@@ -105,9 +107,9 @@ export function useNativeChatPreview(
   const receiveColumn = (raw: unknown, source: string) => {
     if (!chatModule || !isNativeFileExportSource(source, ADMIN_URL) || !raw || typeof raw !== 'object') return
     const { type, owner, epoch: sourceEpoch, retire: remove, bounds, model, revision,
-      generation, routeKey, departing } = raw as {
+      generation, routeKey, departing, ownColumn } = raw as {
       type?: string; owner: string; generation?: string; routeKey?: string; epoch?: number
-      retire?: boolean; departing?: boolean; bounds?: ColumnBounds
+      retire?: boolean; departing?: boolean; ownColumn?: boolean; bounds?: ColumnBounds
       model?: { entries?: unknown[]; controls?: unknown[] }; revision: number
     }
     const kind = type === 'nessie:channel-panel' ? 'panel' : 'menu'
@@ -129,7 +131,9 @@ export function useNativeChatPreview(
       drawnScope.current = generation
     }
     if (kind === 'panel') sendNativeStack({ t: 'panel', owner, revision, bounds, panel: model })
-    else if (routeKey && generation) sendNativeStack({ t: 'menu', owner, generation, routeKey, revision, model, bounds })
+    else if (routeKey && generation) {
+      sendNativeStack({ t: 'menu', owner, generation, routeKey, revision, model, bounds, own: ownColumn === true })
+    }
     else sendNativeStack({ t: 'column', owner, revision, model, bounds })
     const column: Column = { kind, owner, generation, routeKey, epoch: sourceEpoch, revision, bounds,
       json: JSON.stringify({ model, revision }) }
@@ -150,7 +154,8 @@ export function useNativeChatPreview(
         if (next.kind === 'web' || drawnScope.current !== next.generation) drawnScope.current = undefined
         for (const key of unavailableMenus.current) if (key !== next.key) unavailableMenus.current.delete(key)
         sendNativeStack({ t: 'destination', kind: next.kind, key: next.key, address: next.address,
-          parent: next.parent, generation: next.generation })
+          parent: next.parent, generation: next.generation,
+          depth: typeof next.depth === 'number' && Number.isSafeInteger(next.depth) && next.depth > 0 ? next.depth : 0 })
         setDestination(next)
       }
       return
@@ -245,8 +250,14 @@ export function useNativeChatPreview(
         if (nativeEvent.owner === home.owner) homeAction(nativeEvent, home.owner)
       }} />
   }
-  /** The iPhone's navigation stack: one view, for as long as the shell is on screen. */
-  const renderStack = (theme: NativeShellPresentation, bottom: number, creationClearance: number) => {
+  /**
+   * The navigation stack: one view, for as long as the shell is on screen. `onShell` hears
+   * what the iPad's own column asks of the shell: a section, something to create.
+   */
+  const renderStack = (
+    theme: NativeShellPresentation, bottom: number, creationClearance: number,
+    onShell?: (id: string, value: string) => void,
+  ) => {
     if (!Screen || !nativeStackEnabled) return null
     return <Screen owner="stack"
       palette={{ ...nativeChatPalette(theme, bottom, locale), creationClearance: String(creationClearance) }}
@@ -255,6 +266,7 @@ export function useNativeChatPreview(
           const top = nativeEvent.id === 'state' ? parseNativeStackTop(nativeEvent.value) : null
           if (top) setStackTop(current => current.kind === top.kind && current.depth === top.depth
             && current.bar === top.bar ? current : top)
+          else if (nativeEvent.id !== 'state') onShell?.(nativeEvent.id, nativeEvent.value)
           return
         }
         const owner = admissions.find(item => item.path === '/channels-home' && item.owner === nativeEvent.owner)

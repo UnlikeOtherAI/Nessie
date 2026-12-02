@@ -6,7 +6,7 @@ import {
   publishNativeStackState,
   requestNativeStackChange,
 } from '../src/navigation/native-stack'
-import { supportsNativeStack } from '../src/lib/native-shell'
+import { nativeStackForm, supportsNativeStack } from '../src/lib/native-shell'
 
 // The page side of the native stack handoff: it says which layer follows, holds
 // the present one, and swaps exactly once.
@@ -71,7 +71,7 @@ test('the page says where it stands and whether an edge swipe may leave', () => 
   assert.deepEqual(posted, [{ type: 'nessie:stack-state', layerKey: 'projects:1:project', swipeBack: true }])
 }))
 
-test('only a phone shell that draws the stack and shares the page\'s API takes the hand-over', () => {
+test('a phone or iPad shell that draws the stack and shares the page\'s API takes the hand-over', () => {
   const previous = Object.getOwnPropertyDescriptor(globalThis, 'window')
   Object.defineProperty(globalThis, 'window', {
     configurable: true, writable: true, value: { location: { origin: 'https://app.example' } },
@@ -81,7 +81,11 @@ test('only a phone shell that draws the stack and shares the page\'s API takes t
     assert.equal(supportsNativeStack({ ...shell, nativeStack: 1 }), true)
     assert.equal(supportsNativeStack(shell), false, 'an older installed shell keeps the page\'s own motion')
     assert.equal(supportsNativeStack({ ...shell, nativeStack: 1, formFactor: 'large-phone-landscape' }), false)
-    assert.equal(supportsNativeStack({ ...shell, nativeStack: 1, formFactor: 'ipad' }), false)
+    assert.equal(supportsNativeStack({ ...shell, nativeStack: 1, formFactor: 'tablet' }), false)
+    assert.equal(nativeStackForm({ ...shell, nativeStack: 1 }), 'phone')
+    assert.equal(nativeStackForm({ ...shell, nativeStack: 1, formFactor: 'ipad' }), 'pad',
+      'an iPad draws the list column itself and keeps the stack for the detail')
+    assert.equal(nativeStackForm({ ...shell, formFactor: 'ipad' }), null, 'an older iPad build keeps the page\'s columns')
     assert.equal(supportsNativeStack({ ...shell, nativeStack: 1, chatApiOrigin: 'https://other.example' }), false)
     assert.equal(supportsNativeStack(null), false)
   } finally {
