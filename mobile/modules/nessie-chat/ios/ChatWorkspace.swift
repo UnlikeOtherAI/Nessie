@@ -320,17 +320,21 @@ struct AgentChatHome: View {
             .textFieldStyle(.roundedBorder).disabled(composerDraft.sending)
           Button {
             guard !composerDraft.sending else { return }
+            guard ChatSecretScan.detect(composerDraft.text).isEmpty else {
+              sendError = L("Nessie detected a credential")
+              return
+            }
             composerDraft.sending = true
             sendError = nil
             let text = composerDraft.text
-            let key = composerDraft.messageKey
+            let key = composerDraft.beginConversation()
             Task {
               defer { composerDraft.sending = false }
               do {
                 let r = try await api.get(
                   "/api/agents/" + agent.id + "/conversations", "POST",
                   ["channelId": channel.id, "message": text, "clientMessageId": key.uuidString])
-                if composerDraft.messageKey == key { composerDraft.clear() }
+                if composerDraft.conversationKey == key { composerDraft.clear() }
                 open(r["conversation"].id)
               } catch { sendError = error.localizedDescription }
             }

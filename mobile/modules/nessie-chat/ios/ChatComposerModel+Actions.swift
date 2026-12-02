@@ -1,5 +1,6 @@
 import Foundation
 import PhotosUI
+import SwiftUI
 import UniformTypeIdentifiers
 
 /// One file the person chose, read only when its turn to upload comes.

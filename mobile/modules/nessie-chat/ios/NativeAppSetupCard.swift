@@ -218,7 +218,7 @@ struct NativeAppSetupCard: View {
   private func trustLabel(_ trust: String, builtIn: Bool) -> String {
     switch trust {
     case "reviewed": L("Reviewed by Nessie")
-    case "made": builtIn ? L("Built into Nessie") : L("Made by Nessie")
+    case "made": if builtIn { L("Built into Nessie") } else { L("Made by Nessie") }
     case "blocked": L("Blocked")
     default: L("Not reviewed")
     }

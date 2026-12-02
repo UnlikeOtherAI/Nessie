@@ -92,7 +92,8 @@ enum ChatComposerSheet: String, Identifiable {
       isPresented: $showPhotos, selection: $photos, maxSelectionCount: max(1, remainingFiles),
       matching: .any(of: [.images, .videos])
     )
-    .onChange(of: photos) { _, items in
+    .onChange(of: photos, initial: false) {
+      let items = photos
       guard !items.isEmpty else { return }
       Task {
         await model.attach(photos: items)

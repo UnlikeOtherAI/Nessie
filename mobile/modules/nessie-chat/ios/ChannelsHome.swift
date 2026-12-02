@@ -488,7 +488,7 @@ extension ChannelsHomeData {
     }
     /// The rooms the rows open, for marking a whole section read.
     /// Nil when there are none: an empty scope would mean everything.
-    func rooms(of rows: [MenuEntry]) -> HomeReadScope? {
+    func readScope(for rows: [MenuEntry]) -> HomeReadScope? {
       let channels = rows.compactMap { row -> String? in
         guard case .open(.path(let path)) = actions[row.id + "#open"], path.hasPrefix("/channels/") else { return nil }
         return String(path.dropFirst("/channels/".count))
@@ -569,7 +569,7 @@ extension ChannelsHomeData {
     }
     if !starredOrder.isEmpty {
       section("starred", L("Starred"), unread: total(starredRows.filter { $0.depth <= 1 }), icon: "star",
-        read: rooms(of: starredRows), rows: starredRows)
+        read: readScope(for: starredRows), rows: starredRows)
     }
 
     // Projects: starred projects and rooms are drawn in Starred only.
@@ -615,7 +615,7 @@ extension ChannelsHomeData {
     if !starredPerson(viewerID) { direct.append(personRow(people[0])) }
     direct += productAssistants.filter { !starredChannels.contains($0.room.id) }.map { productAssistantRow($0) }
     direct += agentRows + groupRows + others.map { personRow($0) }
-    section("dms", L("Direct messages"), unread: total(direct), read: rooms(of: direct), rows: direct)
+    section("dms", L("Direct messages"), unread: total(direct), read: readScope(for: direct), rows: direct)
 
     return ChannelsHomeMenu(column: MenuColumn(id: "channels", label: L("Channels"), entries: entries),
       actions: actions, context: context)

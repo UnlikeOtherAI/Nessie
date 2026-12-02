@@ -47,7 +47,7 @@ struct NativeCardBlockView: View {
     case "chips":
       VStack(alignment: .leading, spacing: 2) {
         if !label.isEmpty { Text(label).bold() }
-        Text(field["items"].items.map(\.text).joined(separator: " · "))
+        Text(field["items"].items.map(\.text).joined(separator: " Â· "))
       }
     case "details":
       DisclosureGroup(field["summary"].text) {
@@ -89,7 +89,7 @@ struct NativeCardBlockView: View {
         }
       }
       ForEach(Array(field["edges"].items.enumerated()), id: \.offset) { _, edge in
-        Text(edge["from"].text + " → " + edge["to"].text).font(.caption)
+        Text(edge["from"].text + " â†’ " + edge["to"].text).font(.caption)
       }
     }
   }
@@ -146,8 +146,7 @@ struct NativeCardBlockView: View {
         text: Binding(get: { words }, set: { form = model.typed(field, text: String($0.prefix(500)), form) })
       ).textFieldStyle(.roundedBorder).disabled(disabled)
       if model.quickAction != nil, field["mode"].text == "single",
-        !words.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-      {
+        !words.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
         Button(L("Send")) { answerQuickly(form) }.disabled(disabled)
       }
     }
@@ -198,41 +197,42 @@ struct NativePortraitPicker: View {
 
   private static let genders = ["woman", "man", "nonBinary"]
   private static let hair = [
-    "black", "darkBrown", "lightBrown", "blond", "auburn", "red", "grey", "white", "noHair", "other",
+    "black", "darkBrown", "lightBrown", "blond", "auburn", "red", "grey", "white", "noHair", "other"
   ]
   private static let skin = ["veryLight", "light", "lightMedium", "medium", "mediumDark", "dark", "deep"]
 
   private var style: String { form.values["portraitStyle"]?.text ?? "" }
 
+  private static let optionLabels = [
+    "photo": "Real person",
+    "illustrated": "Illustrated person",
+    "character": "Character",
+    "abstract": "Abstract",
+    "house": "House style",
+    "woman": "Woman",
+    "man": "Man",
+    "nonBinary": "Non-binary",
+    "black": "Black",
+    "darkBrown": "Dark brown",
+    "lightBrown": "Light brown",
+    "blond": "Blond",
+    "auburn": "Auburn",
+    "red": "Red",
+    "grey": "Grey",
+    "white": "White",
+    "noHair": "No hair",
+    "other": "Another colour",
+    "veryLight": "Very light",
+    "light": "Light",
+    "lightMedium": "Light-medium",
+    "medium": "Medium",
+    "mediumDark": "Medium-dark",
+    "dark": "Dark",
+    "deep": "Deep"
+  ]
+
   private static func name(_ key: String) -> String {
-    switch key {
-    case "photo": L("Real person")
-    case "illustrated": L("Illustrated person")
-    case "character": L("Character")
-    case "abstract": L("Abstract")
-    case "house": L("House style")
-    case "woman": L("Woman")
-    case "man": L("Man")
-    case "nonBinary": L("Non-binary")
-    case "black": L("Black")
-    case "darkBrown": L("Dark brown")
-    case "lightBrown": L("Light brown")
-    case "blond": L("Blond")
-    case "auburn": L("Auburn")
-    case "red": L("Red")
-    case "grey": L("Grey")
-    case "white": L("White")
-    case "noHair": L("No hair")
-    case "other": L("Another colour")
-    case "veryLight": L("Very light")
-    case "light": L("Light")
-    case "lightMedium": L("Light-medium")
-    case "medium": L("Medium")
-    case "mediumDark": L("Medium-dark")
-    case "dark": L("Dark")
-    case "deep": L("Deep")
-    default: key
-    }
+    optionLabels[key].map { L($0) } ?? key
   }
 
   var body: some View {

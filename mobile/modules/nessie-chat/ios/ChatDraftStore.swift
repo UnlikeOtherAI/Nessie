@@ -37,6 +37,7 @@ struct ChatStoredDraft: Codable, Equatable {
   var agents: [String: String] = [:]
   var people: [String: String] = [:]
   var attempt: ChatSendAttempt?
+  var conversationKey: UUID?
 
   /// Nothing worth keeping: no words, no files and no send waiting on an answer.
   var isEmpty: Bool {

@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Chat tools, interactive cards and local AI status in the iPhone preview",
+  "changes": [
+    "See which local agents can reach their computer in Channels. Long-press a room to star it or mark its messages read.",
+    "Open the + menu in a conversation to attach files, set a goal, start research or choose a computer. Reopen a conversation on the same iPhone to continue its draft.",
+    "Answer agent questions and review supported approval cards in the conversation."
+  ]
+}

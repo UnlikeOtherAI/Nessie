@@ -11,7 +11,7 @@ import SwiftUI
 struct NativeInteractiveChatCard: View {
   /// Catalogue component names this view draws. Names without a native flow open the web presenter.
   static let handles: Set<String> = [
-    "AgentCard", "Approval", "AppSetup", "ContinueRun", "RestartRun", "Permissions",
+    "AgentCard", "Approval", "AppSetup", "ContinueRun", "RestartRun", "Permissions"
   ]
 
   let api: ChatAPI

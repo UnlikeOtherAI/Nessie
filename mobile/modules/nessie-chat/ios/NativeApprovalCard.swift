@@ -29,7 +29,7 @@ struct NativeApprovalCard: View {
 
   /// Kinds whose approval is another feature's own form.
   private static let webActions: Set<String> = [
-    "deepcrm.tool.continue", "clients.batch.send", "clients.record.apply",
+    "deepcrm.tool.continue", "clients.batch.send", "clients.record.apply"
   ]
 
   private var needsWeb: Bool {

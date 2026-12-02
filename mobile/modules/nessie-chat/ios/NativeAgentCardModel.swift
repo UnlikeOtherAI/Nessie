@@ -143,7 +143,7 @@ struct NativeAgentCardModel {
       if case .number = raw { return raw }
       let text = raw.text.trimmingCharacters(in: .whitespaces)
       guard text.range(of: #"^[+-]?(?:\d+[.,]?\d*|[.,]\d+)$"#, options: .regularExpression) != nil,
-        let number = Double(text.replacingOccurrences(of: ",", with: "."))
+        let number = Double(text.replacingOccurrences(of: ",", with: ".")), number.isFinite
       else { return nil }
       return .number(number)
     case "date":
@@ -158,7 +158,8 @@ struct NativeAgentCardModel {
     case "select":
       return field["options"].items.contains { $0["value"] == raw } ? raw : nil
     default:
-      let limit = field["maxLength"].count > 0 ? field["maxLength"].count : Self.defaultInputLimit
+      let configuredLimit = field["maxLength"].count
+      let limit = configuredLimit > 0 ? configuredLimit : Self.defaultInputLimit
       if case .string(let text) = raw, text.utf16.count <= limit { return raw }
       return nil
     }

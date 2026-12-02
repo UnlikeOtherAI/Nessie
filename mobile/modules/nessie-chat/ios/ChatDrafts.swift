@@ -13,7 +13,15 @@ struct ChatDraftScope: Equatable {
 /// started is written at once (`flush`), so a relaunch finds the words, the uploaded files and any send whose
 /// outcome was never confirmed. While `attempt` is set the words and files are fixed: only a retry may change it.
 @Observable final class ChatComposerDraft {
-  var text = "" { didSet { if text != oldValue { changed() } } }
+  var text = "" {
+    didSet {
+      if text != oldValue {
+        conversationKey = nil
+        changed()
+      }
+    }
+  }
+  private(set) var conversationKey: UUID?
   var alsoSend = false { didSet { if alsoSend != oldValue { changed() } } }
   var attachments: [ChatDraftFile] = [] { didSet { if attachments != oldValue { changed() } } }
   /// Agents picked from the `@` list, by id. Only an agent still named in the text is addressed.
@@ -34,7 +42,7 @@ struct ChatDraftScope: Equatable {
 
   var stored: ChatStoredDraft {
     ChatStoredDraft(text: text, alsoSend: alsoSend, attachments: attachments, agents: agents, people: people,
-      attempt: attempt)
+      attempt: attempt, conversationKey: conversationKey)
   }
 
   /// Attaches the draft to its file and fills it with what that file holds.
@@ -47,6 +55,7 @@ struct ChatDraftScope: Equatable {
       agents = saved.agents
       people = saved.people
       attempt = saved.attempt
+      conversationKey = saved.conversationKey
     }
     restoring = false
     persist = { store.write(destination, $0) }
@@ -67,6 +76,16 @@ struct ChatDraftScope: Equatable {
     persist?(stored)
   }
 
+  /// Starting an agent conversation uses its own endpoint. A retry of the same
+  /// opening message keeps its key, including when the app has relaunched.
+  func beginConversation() -> UUID {
+    if let conversationKey { return conversationKey }
+    let key = UUID()
+    conversationKey = key
+    flush()
+    return key
+  }
+
   /// A sent or discarded draft: nothing is left of it on the device.
   func clear() {
     restoring = true
@@ -76,6 +95,7 @@ struct ChatDraftScope: Equatable {
     agents.removeAll()
     people.removeAll()
     attempt = nil
+    conversationKey = nil
     restoring = false
     flush()
   }

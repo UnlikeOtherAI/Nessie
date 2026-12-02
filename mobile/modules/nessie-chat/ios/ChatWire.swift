@@ -38,7 +38,7 @@ enum ChatValue: Hashable, Decodable {
     return []
   }
   var count: Int {
-    if case .number(let n) = self { return Int(n) }
+    if case .number(let n) = self { return Int(exactly: n.rounded(.towardZero)) ?? 0 }
     return 0
   }
   var yes: Bool { self == .flag(true) }

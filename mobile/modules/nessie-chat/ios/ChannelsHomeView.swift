@@ -23,6 +23,7 @@ final class ChannelsHomeStore: ObservableObject {
   private var readiness: Task<Void, Never>?
   /// When each local agent's computer was last asked, and which agents were asked.
   private var availabilityReadAt = Date.distantPast
+  private var availabilityRequest = UUID()
   private var candidateIDs: Set<String> = []
   private var lastEventID = ""
   private var retryDelay: Duration = .seconds(1)
@@ -30,6 +31,7 @@ final class ChannelsHomeStore: ObservableObject {
   init(api: ChatAPI) {
     self.api = api
     data = api.cachedHome
+    candidateIDs = Set(data?.availabilityCandidates.map(\.id) ?? [])
     collapsed = Set(UserDefaults.standard.stringArray(forKey: "nessie.channels.collapsed." + scope) ?? [])
     recents = readRecents()
     compose()
@@ -91,17 +93,30 @@ final class ChannelsHomeStore: ObservableObject {
   }
 
   private func readReadiness() async {
-    guard let agents = data?.availabilityCandidates.prefix(32), !agents.isEmpty else { return }
-    var read: [String: ChannelsHomeData.Availability] = [:]
-    for agent in agents {
-      guard api.isActive, !Task.isCancelled else { return }
-      if let known = await ChannelsHomeData.readAvailability(of: agent, api) { read[agent.id] = known }
+    let request = UUID()
+    availabilityRequest = request
+    guard let agents = data?.availabilityCandidates else { return }
+    // Publish each small batch as it arrives, including the rows past the first screen.
+    let batchSize = 6
+    for start in stride(from: 0, to: agents.count, by: batchSize) {
+      guard api.isActive, !Task.isCancelled, request == availabilityRequest else { return }
+      let batch = agents[start..<min(start + batchSize, agents.count)]
+      let answers = await withTaskGroup(of: (String, ChannelsHomeData.Availability?).self) { group in
+        for agent in batch {
+          group.addTask { [api] in (agent.id, await ChannelsHomeData.readAvailability(of: agent, api)) }
+        }
+        var answers: [(String, ChannelsHomeData.Availability?)] = []
+        for await answer in group { answers.append(answer) }
+        return answers
+      }
+      guard api.isActive, !Task.isCancelled, request == availabilityRequest, var current = data else { return }
+      for (id, answer) in answers where candidateIDs.contains(id) { current.availability[id] = answer }
+      if current.availability != data?.availability {
+        data = current
+        compose()
+      }
     }
-    guard api.isActive, !Task.isCancelled, data != nil else { return }
     availabilityReadAt = Date()
-    guard data?.availability != read else { return }
-    data?.availability = read
-    compose()
   }
 
   /// Mark what is waiting read, then read the home again so every count follows.
@@ -139,6 +154,7 @@ final class ChannelsHomeStore: ObservableObject {
     readiness?.cancel()
     readiness = nil
     availabilityReadAt = .distantPast
+    availabilityRequest = UUID()
     candidateIDs = []
     pending?.cancel()
     for page in pages.values { page.retire() }
@@ -157,14 +173,15 @@ final class ChannelsHomeStore: ObservableObject {
       var fresh = try await ChannelsHomeData.read(api)
       guard api.isActive, !Task.isCancelled else { return }
       // What is known about the agents' computers outlives a re-read of the menu.
-      fresh.availability = data?.availability ?? [:]
+      let candidates = Set(fresh.availabilityCandidates.map(\.id))
+      fresh.availability = data?.availability.filter { candidates.contains($0.key) } ?? [:]
       api.cachedHome = fresh
       data = fresh
       problem = nil
       compose()
       // An agent that has just appeared is asked about at once, not at the next round.
-      let candidates = Set(fresh.availabilityCandidates.map(\.id))
       if candidates != candidateIDs {
+        availabilityRequest = UUID()
         candidateIDs = candidates
         if readiness != nil { Task { [weak self] in await self?.readReadiness() } }
       }

@@ -801,9 +801,9 @@ The development build enables the [interface catalogue](../../interface/README.m
 New messages appear while you have a conversation open. Opening a reply thread marks its visible replies as read as they arrive.
 Use **More actions → Open in web** on an iPhone chat screen for the full
 admin view. The iPhone account menu also offers **Open in web** for language
-and status settings. Native composer drafts return when you reopen the same
-channel, conversation or reply in the iPhone preview. They stay in the app's
-memory for the current account and team and clear when the web session reloads.
+and status settings. Tap **+** beside the message field to attach files, mention someone, set a goal or start research. The research brief opens in the conversation’s web view.
+
+When you reopen a conversation or reply thread on the same iPhone, the composer restores your text and uploaded files. Drafts stay on that device and are scoped to the server, account, organisation and team. Drafts containing a detected credential are excluded from disk storage.
 
 Xcode asks for approval of the A2UI schema generator on first build. Review the generator at the revision in `mobile/modules/nessie-chat/a2ui-package.json` and trust that plug-in. The EAS iOS worker installs the same revision-specific approval. A package update requires reviewing the generator again.
 

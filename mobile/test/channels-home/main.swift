@@ -2,7 +2,7 @@ import Foundation
 
 // Host check of what the iPhone Channels home composes: product assistants, presence, readiness
 // dots and the long-press actions. Built with ChatWire, Catalogue.generated and ChannelsHome
-// (docs/testing/native-channels-home.md); no simulator.
+// (docs/plans/2026-11-26-native-channels-home.md); no simulator.
 
 func L(_ key: String) -> String { key }
 func chatDate(_ text: String) -> Date? {

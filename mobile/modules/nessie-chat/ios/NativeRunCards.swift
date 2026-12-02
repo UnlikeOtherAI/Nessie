@@ -68,21 +68,20 @@ struct NativeScopeRequestCard: View {
   private static let google: Set<String> = [
     "gmail.read", "gmail.compose", "gmail.send", "gmail.modify", "calendar.read", "calendar.freebusy",
     "calendar.write", "meet.create", "contacts.read", "drive.read", "docs.read", "docs.write", "sheets.read",
-    "sheets.write", "slides.read",
+    "sheets.write", "slides.read"
   ]
   private static let microsoft: Set<String> = [
     "mail.read", "calendar.read", "calendar.write", "teams.teams.read", "teams.channels.read",
     "teams.channels.send", "teams.chats.read", "teams.chats.send", "teams.meetings.create", "onedrive.read",
-    "sharepoint.read", "excel.write",
+    "sharepoint.read", "excel.write"
   ]
 
-  private var request: (provider: String, capability: String, connect: Bool)? {
+  private var request: (provider: String, capability: String)? {
     let card = message["metadata"]["card"]
     let id = card["capabilityId"].text
-    let connect = card["remedy"].text == "connect"
     switch card["kind"].text {
-    case "google_scope_request" where Self.google.contains(id): return ("google", id, connect)
-    case "microsoft_scope_request" where Self.microsoft.contains(id): return ("microsoft", id, connect)
+    case "google_scope_request" where Self.google.contains(id): return ("google", id)
+    case "microsoft_scope_request" where Self.microsoft.contains(id): return ("microsoft", id)
     default: return nil
     }
   }
@@ -91,15 +90,16 @@ struct NativeScopeRequestCard: View {
     if let request {
       let copy = request.provider + "Capability." + request.capability
       let google = request.provider == "google"
+      let connect = message["metadata"]["card"]["remedy"].text == "connect"
       NativeCardPanel {
-        Text(request.connect
+        Text(connect
           ? (google ? L("Google account needed") : L("Microsoft account needed")) : L("Permission needed"))
           .font(.caption.weight(.semibold)).foregroundStyle(palette.textMuted)
         Text(L(copy + ".label")).font(.headline)
         Text(L(copy + ".description")).font(.subheadline)
         NativeCardButton(
-          title: google ? (request.connect ? L("Connect Google") : L("Manage Google services"))
-            : (request.connect ? L("Connect Microsoft") : L("Manage Microsoft 365")),
+          title: google ? (connect ? L("Connect Google") : L("Manage Google services"))
+            : (connect ? L("Connect Microsoft") : L("Manage Microsoft 365")),
           prominent: true
         ) { navigate(google ? "/settings/google" : "/admin/apps/integrations/microsoft-365") }
       }
