@@ -29,6 +29,7 @@ opens. Reads need `clients_read`, changes `clients_write`.
 | `nessie_clients_mailbox_get` | Reads one account the person may edit: name, username, mail servers and status, with `canChangeServers` and `canChangeUsername`. No agent list. |
 | `nessie_clients_mailbox_update` | Renames it, or changes its username, ports or transport security, in place. Nessie signs in with the stored password to check a new sign-in before saving it. A shared mailbox's servers and username change only for an owner or admin. |
 | `nessie_clients_mailbox_test` | Runs **Test** on the person's own account or a shared one they administer: signs in with the stored password and checks receiving and sending. |
+| `nessie_clients_mail_account_resync` | Queues a fresh sync of a selected Google account, as **Sync again** does. |
 | `nessie_clients_mail_account_sync_get`, `_sync_set` | Reads or sets the recovery check, 1 to 1440 minutes, for `mailbox:<id>` or `comms:<id>`. |
 | `nessie_clients_mail_account_actions_get`, `_actions_set` | Reads or replaces Incoming mail actions for the selected team. |
 
@@ -49,7 +50,10 @@ that decide who else may use a mailbox or a number: **Agents with access**,
 **Share with team**, **Transfer ownership**, and connecting or sharing a mobile
 number as a Clients channel. **Disconnect** on a personal or shared mailbox has
 no paired tool either; a Clients channel is disconnected with
-`nessie_clients_channel_disconnect`. The Personal Assistant, inside Nessie, is a
+`nessie_clients_channel_disconnect` and renamed with
+`nessie_clients_channel_rename`. Taking a Clients-only address as a private
+mailbox, and setting up a WhatsApp number (which happens in Meta's own sign-up
+window), are a person's own session too. The Personal Assistant, inside Nessie, is a
 different caller: on its person's own turn it can change which agents use an
 IMAP/SMTP mailbox and, with approval, disconnect an account
 ([personal-assistant tools](../personal-assistant-tools.md)).

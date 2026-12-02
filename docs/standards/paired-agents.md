@@ -510,7 +510,9 @@ conversation note, claim and update routes and tools share
   human-only; publishing a Knowledge page, saved replies included; hiring
   a Nessie recruit; and deciding who else may use a mailbox or number of
   yours (agents with access, sharing it with the team, transferring it), with
-  disconnecting a personal or shared mailbox. A personal WhatsApp or mobile
+  disconnecting a personal or shared mailbox; taking a Clients-only address as
+  a private mailbox; and setting up a WhatsApp number, which happens in Meta's
+  own sign-up window. A personal WhatsApp or mobile
   number's conversations are its owner's alone and are not shown to a
   program. A program’s read never sends a read receipt or a typing
   indicator.

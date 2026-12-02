@@ -224,7 +224,8 @@ its own name. See [Tool sections](standards/paired-agents.md#tool-sections).
   explains audience review and the browser step for entering a form challenge secret.
 - **Clients Inbox:** Filter by channel, assignee or CRM stage. Use
   `nessie_clients_sender_get` for a sender’s history and
-  `nessie_clients_conversation_tickets_list` for a conversation’s linked tickets.
+  `nessie_clients_conversation_tickets_list` for a conversation’s linked tickets,
+  and `nessie_clients_conversation_ticket_draft` then `_ticket_create` to make one.
   Read received files, images and drafts awaiting you. Change whether a message
   needs a reply or ask the channel agent to prepare one. Open the tool’s review path in
   Nessie to decide a proposal or approve an email. Resuming automatic replies

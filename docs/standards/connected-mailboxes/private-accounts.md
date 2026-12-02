@@ -30,10 +30,10 @@ people connected their mail gets the same grants when it is first provisioned
 which came first. The migration's rows carry no audit entry of their own.
 
 What this does **not** cover: Microsoft 365 has no mail an agent reads, so no
-grant exists to give; and an address a member connected for Clients only
-(`clientsOnly`, from before Add channel offered Personal and Team) stays a
-team-owned address that no assistant uses, and connecting it privately makes a
-second connection. Asking a person to allow their
+grant exists to give. An address a member connected for Clients only
+(`clientsOnly`, from before Add channel offered Personal and Team) is a
+team-owned channel that no assistant uses; its member takes it as their private
+mailbox as [below](#a-clients-only-address-of-your-own). Asking a person to allow their
 own assistant afterwards read as a second, different connection, and sent them
 back to a connect form that could only answer "already connected".
 
@@ -163,6 +163,38 @@ reported. **Open existing** opens the account's page (`existingMailboxPath`)
 and keeps what the doorway was on its way to do (`existingQuery`): from Add
 channel › Team it opens the share review, as a fresh connect does.
 
+## A Clients-only address of your own
+
+Before Add channel offered Personal and Team, a member's own address in Clients
+was a team-owned, Clients-only mailbox. Connecting it privately asked for its
+password a second time and made an unrelated account. Discovery now recognises
+it (`adoptableClientsMailbox`: Clients-only, in this team, connected by the
+caller, who still manages its channel or it has none) and answers
+`existingConnection.adoptable`. Connect email then offers **Use as my private
+mailbox** instead of a password field, from every doorway, and goes on as a
+connect does.
+
+`POST /api/mailbox-connections/:id/adopt` (`adoptClientsMailboxAsPrivate`)
+writes a private mailbox of the member's own from what is stored: the same
+address, servers and sealed password, so nothing is typed and nothing is
+dialled, and its owner's assistant starts allowed. **The Clients channel and
+its mailbox are not touched.** Their history, audience, grants and agents are a
+team channel's; turning the team's row into a person's would move them. The two
+are separate accounts on one address from then on, as a private connect of it
+has always made them, each edited and disconnected on its own. Who holds a
+mailbox is a person's decision: the route takes their own session and refuses a
+program's credential, and no tool calls it.
+
+## Every email channel has Edit
+
+A channel on an IMAP/SMTP mailbox opens that mailbox's Edit. A Google-backed
+email channel has no stored sign-in, so its **Edit** renames the channel
+(`renameChannel`, `POST /api/comms/endpoints/:id/label`,
+`nessie_clients_channel_rename`) and says its password and sign-in stay with
+Google; the same route renames a mailbox-backed channel and its mailbox
+together. A Google or Microsoft account's own page says its name, address and
+password are its provider's, which is why it has no Edit.
+
 ## Programs and the page
 
 A program reaches Edit four ways, each over the same function
@@ -182,5 +214,17 @@ The person's authority decides what may be edited, by the rule above. One thing
 is added for an agent: **a person's own mailbox is an agent's only where that
 person allowed this agent to use it** (its row under Agents with access). The
 grant that lets an agent work in a mailbox is the one that lets it see and edit
-that mailbox's settings; a team's mailbox needs no such row. A save is a team
-write for the run's disclosure check, because a name is words the run chose.
+that mailbox's settings; a team's mailbox needs no such row. A save is an exact
+write, like the other Clients management writes: once the run has read private
+material it goes ahead only when the person's own request asks for exactly that
+change to that named account (`authorizeCrmWriteDisclosure`).
+
+**The rest of Clients** reaches an agent through two more Clients tools, over
+the paired MCP server's own Clients tools (`api/src/mcp/clients-workspace.ts`):
+`clients_workspace_read` lists the sections, describes named tools and runs any
+read; `clients_workspace_change` runs any other change or removal by name, and
+is approved by the person on a card for each call. They run as the live
+requesting person with `clients_read`, or `clients_read` and `clients_write`,
+and never `clients_send`, so sending to a customer, placing a call and buying a
+number stay with the person. A Clients action therefore gains an agent the day
+it gains an MCP tool, and neither does what the person could not.
