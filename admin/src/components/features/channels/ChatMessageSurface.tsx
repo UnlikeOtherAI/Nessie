@@ -33,12 +33,14 @@ import { WorkflowRunCard } from './WorkflowRunCard'
 import { OutboxRequestCard } from '../comms/outbox/OutboxRequestCard'
 import { ReferenceListPresentation } from './ReferenceListPresentation'
 // A card that brings another feature with it loads with the first message that
-// shows one (docs/standards/admin/first-load.md): the ticket list and the board
-// cards it draws, the mail reader and composer, the mailbox connection form,
+// shows one (docs/standards/admin/first-load.md): the ticket list, the
+// started-work card and the board cards they draw, the mail reader and composer, the mailbox connection form,
 // research and dashboards. Each has a fallback of its own waiting shape, so the
 // feed does not move when the code arrives.
 const TaskListPresentation = lazyDoorway(() => import('./TaskListPresentation')
   .then(module => module.TaskListPresentation))
+const TicketWorkStartedCard = lazyDoorway(() => import('./TicketWorkStartedCard')
+  .then(module => module.TicketWorkStartedCard))
 const MailSurfaceDoorwayChip = lazyDoorway(() => import('./MailSurfaceDoorway')
   .then(module => module.MailSurfaceDoorwayChip))
 const EmailAccountConnectCard = lazyDoorway(() => import('./EmailAccountConnectCard')
@@ -76,7 +78,7 @@ interface ChatSurfaceProps {
 }
 
 const replacesText = new Set<ChatComponentName>([
-  'AgentCard', 'SearchResults', 'Research', 'Outbox', 'Tickets', 'Specialists', 'Outcome',
+  'AgentCard', 'SearchResults', 'Research', 'Outbox', 'Tickets', 'Specialists', 'Outcome', 'TicketWorkStarted',
 ])
 
 /** A catalog node can read only the contribution of its enclosing message.
@@ -173,6 +175,9 @@ export function ChatMessageSurface({
       case 'WorkflowRun': return <WorkflowRunCard projectedReceipt={projectedReceipt} metadata={metadata} />
       case 'WorkflowPreview': return <WorkflowPreviewCard metadata={{ workflowPreview: metadata?.workflowPreview }} />
       case 'TicketWorkEvent': return null // This event owns the system row in ChannelMessageFeed.
+      case 'TicketWorkStarted': return <Suspense fallback={<TicketListFallback count={1} />}>
+        <TicketWorkStartedCard metadata={metadata} projectedReceipt={projectedReceipt} />
+      </Suspense>
     }
   }
   return (
