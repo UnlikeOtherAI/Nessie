@@ -950,7 +950,7 @@
       },
       "agents_write": {
         "label": "Vytvářet a upravovat agenty",
-        "detail": "Vytvářet agenty, které budete vlastnit, měnit pokyny a úroveň modelu u agentů, které můžete upravovat, a přidávat jim podřízené agenty. Vypnuto, dokud tuto možnost nezapnete."
+        "detail": "Vytvářet agenty, které budete vlastnit. U agentů, které můžete upravovat, měnit nastavení, AGENTS.md a personality.md, dovednosti, podřízené agenty, vzpomínky, kanály, spouštěče, nástroje, cloudový prohlížeč a počítače, vždy jen v rozsahu vašich oprávnění. Vypnuto, dokud tuto možnost nezapnete."
       },
       "calendar_read": {
         "label": "Číst kalendář týmu",
