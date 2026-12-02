@@ -215,6 +215,63 @@ databaseTest('MCP can edit and schedule Outbox email with the selected team’s 
   assert.equal(scheduled.payload.message.cc, args.cc[0])
 })
 
+// A connected email account's settings, as its page offers them: a program may
+// read and rename it and change how it signs in on the servers it already
+// uses, and can never name a password or another mail server.
+databaseTest('a program edits an email account in place and can never move its password', async (t) => {
+  const prisma = new PrismaClient()
+  const fixture = await createOverviewFixture(prisma)
+  t.after(async () => { await fixture.cleanup(); await prisma.$disconnect() })
+  const organizationId = fixture.org.id
+  const mailbox = (data: { address: string; label: string; ownerUserId: string }) =>
+    prisma.mailboxConnection.create({ data: { ...data, organizationId, username: data.address,
+      imapHost: 'imap.example.test', imapPort: 993, smtpHost: 'smtp.example.test', smtpPort: 587 } })
+  const mine = await mailbox({ address: 'me@example.test', label: 'Work mail', ownerUserId: fixture.me.id })
+  const theirs = await mailbox({ address: 'mate@example.test', label: 'Mate', ownerUserId: fixture.mate.id })
+  const client = await connect(fixture, ['clients_read', 'clients_write'])
+  const reader = await connect(fixture, ['clients_read'])
+  t.after(async () => { await client.close(); await reader.close() })
+
+  const listed = await client.call('nessie_clients_mailbox_list')
+  assert.deepEqual(listed.payload.connections.map((row: { id: string }) => row.id), [mine.id],
+    'a colleague’s own mailbox is nobody else’s to list')
+  assert.equal((await client.call('nessie_clients_mailbox_get', { mailboxConnectionId: mine.id })).payload.label,
+    'Work mail')
+  assert.equal((await client.call('nessie_clients_mailbox_get', { mailboxConnectionId: theirs.id })).payload.code,
+    'CONNECTION_NOT_FOUND')
+
+  const renamed = await client.call('nessie_clients_mailbox_update', { mailboxConnectionId: mine.id, label: 'Front desk' })
+  assert.equal(renamed.isError, false)
+  assert.equal(renamed.payload.label, 'Front desk')
+  assert.equal(JSON.stringify(renamed.payload).includes('password'), false)
+  const audit = await prisma.auditLog.findFirstOrThrow({ where: { resourceId: mine.id, action: 'mailbox.connection.updated' } })
+  assert.deepEqual((audit.metadata as { changed: string[] }).changed, ['label'], 'which field changed, never a value')
+
+  // A password or a mail server is not a field a program has: the call is refused before any service runs.
+  for (const forbidden of [{ password: 'guess' }, { imapHost: 'mail.elsewhere.test' }, { smtpHost: 'smtp.elsewhere.test' },
+    { address: 'other@example.test' }]) {
+    const refused = await client.call('nessie_clients_mailbox_update', { mailboxConnectionId: mine.id, ...forbidden })
+    assert.ok(refused.isError || typeof refused.payload.code === 'string', JSON.stringify(forbidden))
+  }
+  assert.equal((await client.call('nessie_clients_mailbox_update', { mailboxConnectionId: mine.id })).payload.code,
+    'NOTHING_TO_CHANGE')
+  assert.equal((await client.call('nessie_clients_mailbox_update',
+    { mailboxConnectionId: theirs.id, label: 'Mine now' })).payload.code, 'CONNECTION_NOT_FOUND')
+  const readOnly = await reader.call('nessie_clients_mailbox_update', { mailboxConnectionId: mine.id, label: 'Read only' })
+  assert.ok(readOnly.isError || typeof readOnly.payload.code === 'string', 'a read-only program changes nothing')
+  const stored = await prisma.mailboxConnection.findUniqueOrThrow({ where: { id: mine.id } })
+  assert.deepEqual([stored.label, stored.imapHost, stored.smtpHost, stored.address],
+    ['Front desk', 'imap.example.test', 'smtp.example.test', 'me@example.test'])
+
+  // The account page's own settings, read and saved through the same functions.
+  const accountId = `mailbox:${mine.id}`
+  const cadence = await client.call('nessie_clients_mail_account_sync_set', { accountId, pollIntervalMinutes: 30 })
+  assert.equal(cadence.payload.pollIntervalMinutes, 30)
+  assert.equal((await client.call('nessie_clients_mail_account_sync_get', { accountId })).payload.pollIntervalMinutes, 30)
+  assert.equal((await client.call('nessie_clients_mail_account_sync_get',
+    { accountId: `mailbox:${theirs.id}` })).payload.code, 'ACCOUNT_NOT_FOUND')
+})
+
 test('customer messages, calls, SMS purchases and paid settlement require clients_send', async () => {
   // Run every tool without clients_send. Other tools fail later on the empty context.
   const held = (['boards_read', 'boards_write', 'documents_read', 'documents_write', 'clients_read',
