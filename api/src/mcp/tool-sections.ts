@@ -2,8 +2,11 @@ import type { T3CatalogToolServices } from '@nessie/executor-manage'
 import type { CodingSessionToolGateway } from '@nessie/executor-manage/coding-session-tools'
 
 import type { McpToolDefinition } from './tool-context.js'
+import { agentAccessTools } from './tools/agent-access.js'
+import { agentSettingsTools } from './tools/agent-settings.js'
 import { agentTelephoneVoiceTools } from './tools/agent-telephone-voice.js'
 import { agentTemplateTools } from './tools/agent-templates.js'
+import { agentTriggerTools } from './tools/agent-triggers.js'
 import { agentTools } from './tools/agents.js'
 import { deleteTicketTool } from './tools/task-delete.js'
 import { boardTools } from './tools/boards.js'
@@ -118,9 +121,13 @@ export const nessieMcpToolSections = (
   {
     id: 'agents',
     title: 'Agents',
-    summary: 'Find and configure the team’s AI agents, templates, sub-agents and telephone voices.',
+    summary: 'Find and configure the team’s AI agents: settings, instructions, skills, memory, tools and computers, '
+      + 'conversations, triggers, templates, sub-agents and telephone voices.',
     tools: [
       ...agentTools(),
+      ...agentAccessTools(),
+      ...agentSettingsTools(),
+      ...agentTriggerTools(),
       ...agentTemplateTools(),
       ...agentTelephoneVoiceTools(),
     ],
