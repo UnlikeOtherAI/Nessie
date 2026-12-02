@@ -174,7 +174,9 @@ export const mintPrivateAssignmentProof = async (
   f: Awaited<ReturnType<typeof privateAssignmentFixture>>, userId: string,
   input: { sameFamily: boolean; subject?: string; tokenVersion?: number },
 ) => {
-  const previous = await f.raw.uoaAssuranceCredential.findUniqueOrThrow({ where: { id: f.proofs.get(userId)! } })
+  // The previous sign-in may already be pruned, as when a test erases the pairing proof: a new family needs none.
+  const previous = await f.raw.uoaAssuranceCredential.findUnique({ where: { id: f.proofs.get(userId)! } })
+  if (input.sameFamily && !previous) throw new Error('No previous sign-in to share a family with')
   if (input.subject !== undefined) {
     f.subjects.set(userId, input.subject)
     await f.raw.user.update({ where: { id: userId }, data: { uoaSub: input.subject } })
@@ -183,8 +185,9 @@ export const mintPrivateAssignmentProof = async (
   const id = randomUUID(), subject = f.subjects.get(userId)!
   await f.raw.uoaAssuranceCredential.create({ data: { id, subject, assuranceId: subject,
     organizationId: f.externalOrgId, teamId: f.externalTeamId, tokenVersion: f.tokenVersions.get(userId)!,
-    familyId: input.sameFamily ? previous.familyId : randomUUID(),
-    connectionId: input.sameFamily ? previous.connectionId : randomUUID(), clientDomain: previous.clientDomain,
+    familyId: input.sameFamily && previous ? previous.familyId : randomUUID(),
+    connectionId: input.sameFamily && previous ? previous.connectionId : randomUUID(),
+    clientDomain: previous?.clientDomain ?? assignmentSettings.sourceDomain,
     expiresAt: new Date(Date.now() + 600_000),
     ...encryptWithKeyRing(toEncryptionKeyRing(f.encryption), 'uoa.assurance', `fixture-${id}`) } })
   f.proofs.set(userId, id)
