@@ -71,9 +71,15 @@ extension ChatComposerView {
       HStack(alignment: .top) {
         Text(notice).font(.caption).foregroundStyle(palette.danger)
         Spacer(minLength: 8)
+        if dictation.needsSettings, dictation.error != nil,
+          let settings = URL(string: UIApplication.openSettingsURLString)
+        {
+          Button(L("Open Settings")) { UIApplication.shared.open(settings) }.font(.caption)
+        }
         Button(L("Dismiss")) {
           model.error = nil
           dictation.error = nil
+          dictation.needsSettings = false
           voice.error = nil
         }.font(.caption)
       }
@@ -276,7 +282,8 @@ extension ChatComposerView {
         sheet = .emoji
       },
       ChatComposerAction(
-        id: "voice", symbol: "waveform", title: L("Record voice message"), enabled: editable && room
+        id: "voice", symbol: "waveform", title: L("Record voice message"),
+        enabled: editable && room && !dictation.active
       ) {
         sheet = nil
         Task { await voice.start() }

@@ -111,6 +111,16 @@ enum ChatComposerSheet: String, Identifiable {
       Text(String(format: L("This message is longer than %lld characters. Send it as a text file instead?"),
         Int64(ChatComposerLimits.characters)))
     }
+    .confirmationDialog(
+      L("Dictation isn’t ready on this iPhone"), isPresented: questionShown, titleVisibility: .visible,
+      presenting: dictation.question
+    ) { question in
+      if question.canSetUp { Button(L("Set up dictation")) { Task { await dictation.setUpDevice() } } }
+      if question.canUseTeam { Button(L("Use your team’s voice model")) { Task { await dictation.useTeamModel() } } }
+      Button(L("Cancel"), role: .cancel) { dictation.question = nil }
+    } message: { question in
+      Text(dictationQuestion(question))
+    }
     .onChange(of: scenePhase) { _, phase in
       guard phase != .active else { return }
       dictation.cancel()
@@ -121,6 +131,24 @@ enum ChatComposerSheet: String, Identifiable {
       voice.discard()
       draft.flush()
     }
+  }
+
+  private var questionShown: Binding<Bool> {
+    Binding(get: { dictation.question != nil }, set: { if !$0 { dictation.question = nil } })
+  }
+
+  /// Says why this iPhone cannot dictate, and what the team's model would do with the audio.
+  private func dictationQuestion(_ question: ChatDictation.Question) -> String {
+    let reason =
+      switch question.reason {
+      case .missing: L("Local English dictation is not on this iPhone yet. Once downloaded, it works offline.")
+      case .downloading: L("Local English dictation is still downloading.")
+      case .off: L("Local English dictation is turned off on this iPhone.")
+      case .unsupported: L("This iPhone can’t run Local English dictation.")
+      case .failed: L("Local English dictation could not start. Open dictation to check it.")
+      }
+    guard question.canUseTeam else { return reason }
+    return reason + " " + L("Your team’s voice model sends the audio to your team’s speech service.")
   }
 
   private var oversizeShown: Binding<Bool> {
@@ -167,7 +195,7 @@ enum ChatComposerSheet: String, Identifiable {
         Task { try? await model.refresh() }
       }
     case .browser:
-      ChatBrowserSheet(api: api, model: model) { sheet = nil }
+      ChatBrowserSheet(api: api, model: model, thread: context.thread, navigate: navigate) { sheet = nil }
     case .secret:
       ChatSecretCaptureSheet(model: model, context: context)
     case .audience:
@@ -191,6 +219,7 @@ enum ChatComposerSheet: String, Identifiable {
   }
 
   func dictate() {
+    guard !voice.recording else { return }
     Task {
       await dictation.toggle { transcript in
         guard !draft.locked else { return }
