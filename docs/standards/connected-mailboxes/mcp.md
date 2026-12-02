@@ -3,13 +3,16 @@
 - `nessie_clients_mailbox_connect_start` (`clients_write`) returns a Google
   or Microsoft consent address for a personal connected account. The person
   signs in and approves access on the provider's page. To connect an
-  IMAP/SMTP or Clients-only mailbox, use the `imap_smtp` option to get the
-  secure form at **Clients > Channels > Add channel > Email**. The person
-  enters the password in that form.
+  IMAP/SMTP mailbox, use the `imap_smtp` option: it returns the address of
+  **Clients > Channels**, where the person presses **Add channel**, chooses
+  **Email** and then **Personal** or **Team**, and enters the password. That
+  is the doorway people use, so the result is the same Personal or Team
+  mailbox, and a Personal one is the private mailbox the owner's assistant
+  works in. Read it back with `nessie_clients_mailbox_list`.
 - `nessie_clients_mailbox_connect_result_get` (`clients_read`) reads your
   connected accounts for the requested OAuth provider in the selected team.
-  For a Clients-only mailbox, finish the wizard or find it with
-  `nessie_clients_channel_mailboxes_list` and add it as a channel.
+  A mailbox an earlier version connected for Clients only is still listed by
+  `nessie_clients_channel_mailboxes_list`, to add as a channel.
 
 ## A connected account's settings
 
@@ -28,8 +31,9 @@ opens. Reads need `clients_read`, changes `clients_write`.
 
 No tool takes a password or a mail server. A new password, and moving an
 account to another mail server, are typed by the person in **Edit** on the
-account's page. The person also decides who else may use a mailbox: **Agents
-with access**, **Share with team** and **Transfer ownership** refuse a
+account's page. The person also decides who else may use a mailbox or a
+number: **Agents with access**, **Share with team**, **Transfer ownership**,
+and connecting or sharing a mobile number as a Clients channel, refuse a
 program's credential. **Disconnect** on a personal or shared mailbox stays on
 its page as well; a Clients channel is disconnected with
 `nessie_clients_channel_disconnect`.
