@@ -1,10 +1,10 @@
 import { StringDecoder } from 'node:string_decoder'
 import { PassThrough, Readable, Transform } from 'node:stream'
 import { pipeline } from 'node:stream/promises'
-import StreamJson from 'stream-json'
-import Pick from 'stream-json/filters/Pick.js'
-import StreamArray from 'stream-json/streamers/StreamArray.js'
-import StreamValues from 'stream-json/streamers/StreamValues.js'
+import parser from 'stream-json/parser.js'
+import pick from 'stream-json/filters/pick.js'
+import streamArray from 'stream-json/streamers/stream-array.js'
+import streamValues from 'stream-json/streamers/stream-values.js'
 import type { TaskSetSource } from '@nessie/schemas'
 import { TASK_SET_SOURCE_LIMITS, TaskSetSourceError, type TaskSetSourceRecord } from './task-set-records.js'
 
@@ -43,12 +43,12 @@ export async function* taskSetJsonRecords(
   const parts = path?.startsWith('/')
     ? path.slice(1).split('/').map((part) => part.replace(/~1/g, '/').replace(/~0/g, '~'))
     : path ? [path] : null
-  const selected = parts ? Pick.pick({
+  const selected = parts ? pick.asStream({
     filter: (stack) => stack.length === parts.length
       && stack.every((part, index) => part !== null && String(part) === parts[index]),
     once: true,
   }) : new PassThrough({ objectMode: true })
-  const reading = pipeline(stream, StreamJson.parser(), selected, recordBudget(), tokens)
+  const reading = pipeline(stream, parser.asStream(), selected, recordBudget(), tokens)
   // The iterator observes this same failure; attach immediately so a fast parser cannot reject unhandled.
   void reading.catch(() => undefined)
   const iterator = tokens[Symbol.asyncIterator]()
@@ -62,7 +62,7 @@ export async function* taskSetJsonRecords(
     for (;;) { const next = await iterator.next(); if (next.done) break; yield next.value as JsonToken }
   })())
   const assembled = (first.value as JsonToken).name === 'startArray'
-    ? StreamArray.streamArray() : StreamValues.streamValues()
+    ? streamArray.asStream() : streamValues.asStream()
   const assembling = pipeline(remainder, assembled)
   void assembling.catch(() => undefined)
   let ordinal = 0

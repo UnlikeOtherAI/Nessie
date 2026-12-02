@@ -21,7 +21,7 @@ const schema = JSON.parse(readFileSync(new URL('./fixtures/mcp-server-card.schem
 // Trusting one proxy hop, as production does: an alias's requests arrive
 // through the public site's proxy with its host forwarded.
 const buildApp = async (integrations: Record<string, unknown> = {}, mcpAliasOrigins: string[] = []) => {
-  const app = Fastify({ trustProxy: 1 })
+  const app = Fastify({ trustProxy: 'loopback' })
   await app.register(cors, createApiCorsOptions({ allowedOrigins: new Set(), mode: 'selfHosted' }))
   registerMcpDiscoveryRoutes(app, {
     config: { api: { mcpAliasOrigins, publicUrl: 'https://api.example.test' }, integrations, mode: 'selfHosted' },

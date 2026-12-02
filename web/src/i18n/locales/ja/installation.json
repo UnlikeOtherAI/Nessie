@@ -106,7 +106,7 @@
     "heading": "TLS 対応のドメインを設定する",
     "origins": "導入環境では、公開サイト、admin、API の 3 つのホスト名を使用します。<strong>admin と API のオリジンは互換ではありません。</strong> <code>Dockerfile.admin</code> はビルド時に <code>VITE_API_BASE_URL</code> をバンドルに埋め込むため、デスクトップビルドに内包するものを含め、ビルドするすべての admin 成果物で API のオリジンを指定する必要があります。admin 自身のオリジンを指定すると、<code>/api/auth/providers</code> が admin の HTML シェルを返し、ログイン画面が「Loading providers...」のままになります。",
     "proxy": "本番環境では Caddy が TLS を終端します。HTTP-01 でホスト名ごとの証明書を取得するため、DNS プロバイダープラグインは不要です。プロキシを admin と web コンテナのポート 80、および API の内部ポートに向けてください。",
-    "hops": "API の前段にあるプロキシの数を <code>NESSIE_API_TRUSTED_PROXY_HOPS</code> に設定してください。単一のリバースプロキシの背後なら 1 です。既定値は <code>0</code> で、<code>X-Forwarded-For</code> を完全に無視します。この設定は認証のレート制限にも使われます。値が小さすぎると全クライアントがプロキシの制限枠を共有し、大きすぎるとクライアントが送信元アドレスを偽装できます。まず控えめな値にして、計測してください。",
+    "hops": "<code>NESSIE_API_TRUSTED_PROXY_HOPS</code> に API の手前にあるプロキシの数を設定し、<code>NESSIE_API_TRUSTED_PROXY_PEERS</code> に各プロキシの IP アドレス、CIDR 範囲、または <code>dns:proxy</code> のようなサービス名を指定します。既定で信頼されるのはループバックアドレスだけです。ホップ数が既定の 0 の場合、API は接続元アドレスを使ってログイン試行回数を制限します。",
     "subdomains": "組織とチームごとに異なるサブドメインを使うこともできますが、既定では無効です。<code>NESSIE_TEAM_HOST_BASE_DOMAIN</code> で制御し、未設定の場合はホスト名によるテナントのルーティングを行いません。証明書発行の制御項目 <code>NESSIE_TLS_CHECK_KEY</code> が未設定の間はすべてを拒否します。この機能を使わない導入環境では、これが適切な既定動作です。",
     "health": {
       "heading": "ヘルスチェック",

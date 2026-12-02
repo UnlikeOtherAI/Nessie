@@ -154,7 +154,6 @@ export const PdfPreview = ({ title, url, onReady, publicRead = false }: {
     content?.signal.addEventListener('abort', abort, { once: true })
     if (content?.signal.aborted) abort()
     const active = () => !request.signal.aborted && (!content || isCurrentTeamContent(content))
-    let document: PDFDocumentProxy | null = null
     let loadingTask: ReturnType<typeof import('pdfjs-dist').getDocument> | null = null
     setState({ document: null, error: false, loading: true })
     setZoom(null)
@@ -184,7 +183,7 @@ export const PdfPreview = ({ title, url, onReady, publicRead = false }: {
         workerUrl.searchParams.set('nessie-worker-mime', `2-${attempt}`)
         pdfjs.GlobalWorkerOptions.workerSrc = workerUrl.href
         loadingTask = pdfjs.getDocument({ data: bytes })
-        document = await loadingTask.promise
+        const document = await loadingTask.promise
         if (active()) setState({ document, error: false, loading: false })
       } catch {
         if (active()) setState({ document: null, error: true, loading: false })
@@ -194,7 +193,6 @@ export const PdfPreview = ({ title, url, onReady, publicRead = false }: {
       request.abort()
       content?.signal.removeEventListener('abort', abort)
       void loadingTask?.destroy()
-      if (document && !loadingTask) void document.destroy()
     }
   }, [url, attempt, publicRead])
 

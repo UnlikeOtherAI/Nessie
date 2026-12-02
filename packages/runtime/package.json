@@ -101,25 +101,25 @@
     "test:finance-native-agent": "node --test --test-concurrency=1 --import tsx test/finance-native-operation-source.test.ts"
   },
   "dependencies": {
-    "@aws-sdk/client-s3": "^3.1124.0",
-    "@aws-sdk/lib-storage": "^3.1124.0",
-    "@aws-sdk/s3-request-presigner": "^3.1124.0",
+    "@aws-sdk/client-s3": "^3.1184.0",
+    "@aws-sdk/lib-storage": "^3.1184.0",
+    "@aws-sdk/s3-request-presigner": "^3.1184.0",
     "@hyzyla/pdfium": "^2.1.13",
     "@nessie/db": "workspace:*",
     "@nessie/schemas": "workspace:*",
-    "@prisma/client": "^6.17.1",
+    "@prisma/client": "^6.19.3",
     "@unlikeotherai/kelpie-shared": "0.1.7",
-    "cron-parser": "^5.10.2",
-    "markdown-it": "^14.2.0",
-    "pg": "^8.16.3",
-    "sharp": "^0.35.3",
-    "tldts": "^7.4.11",
-    "undici": "^8.11.2",
+    "cron-parser": "^5.10.7",
+    "markdown-it": "^14.3.3",
+    "pg": "^8.23.1",
+    "sharp": "^0.35.6",
+    "tldts": "^7.6.4",
+    "undici": "^8.14.0",
     "zod": "^3.25.76",
     "@nessie/executor-support": "workspace:*"
   },
   "devDependencies": {
-    "@types/markdown-it": "^14.1.2",
-    "@types/pg": "^8.15.5"
+    "@types/markdown-it": "^14.2.0",
+    "@types/pg": "^8.23.1"
   }
 }
