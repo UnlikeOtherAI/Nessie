@@ -70,7 +70,8 @@
     "steps": [
       "Obre el disparador pel nom. Per a una programació o un interval, comprova <strong>Propera execució</strong>. Un disparador pot estar <strong>Activat</strong> encara que l’última execució hagi fallat, així que comprova també el resultat més recent.",
       "A <strong>Entregues recents</strong>, troba l’hora i l’origen de l’intent. <strong>Entregat</strong> vol dir que s’ha iniciat una execució. Comprova l’estat de l’execució i la conversa de destinació per veure’n el resultat. <strong>Ha fallat</strong> en una entrega vol dir que l’execució no s’ha pogut iniciar. <strong>Omesa</strong> pot voler dir que no hi havia res a fer o que l’execució anterior encara continuava. Llegeix el motiu que hi ha al costat del resultat quan n’aparegui un.",
-      "Per a un intent més antic, fes servir <strong>Pàgina següent</strong> o canvia <strong>Elements per pàgina</strong>. Si el disparador necessita atenció, segueix les instruccions de la seva pàgina abans de tornar-ho a provar."
+      "Per a un intent més antic, fes servir <strong>Pàgina següent</strong> o canvia <strong>Elements per pàgina</strong>. Si el disparador necessita atenció, segueix les instruccions de la seva pàgina abans de tornar-ho a provar.",
+      "Obre el registre del procés de pensament de la conversa per veure quin activador ha iniciat l’execució, si hi tens accés."
     ]
   },
   "subscriptions": {

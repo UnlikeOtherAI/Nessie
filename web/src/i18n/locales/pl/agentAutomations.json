@@ -70,7 +70,8 @@
     "steps": [
       "Otwórz wyzwalacz według nazwy. W przypadku harmonogramu lub interwału sprawdź <strong>Następne uruchomienie</strong>. Wyzwalacz może być <strong>Włączony</strong>, nawet gdy jego ostatnie uruchomienie się nie powiodło, dlatego sprawdź też najnowszy wynik.",
       "W sekcji <strong>Ostatnie dostarczenia</strong> znajdź godzinę i źródło próby. <strong>Dostarczono</strong> oznacza, że uruchomienie się rozpoczęło. Sprawdź jego status oraz rozmowę docelową, aby zobaczyć wynik. <strong>Niepowodzenie</strong> dostarczenia oznacza, że uruchomienie nie mogło się rozpocząć. <strong>Pominięto</strong> może oznaczać, że nie było nic do zrobienia albo wcześniejsze uruchomienie wciąż trwało. Gdy pojawi się uzasadnienie, przeczytaj je obok wyniku.",
-      "W przypadku starszej próby użyj opcji <strong>Następna strona</strong> albo zmień ustawienie <strong>Elementów na stronę</strong>. Jeśli wyzwalacz wymaga uwagi, przed ponowną próbą wykonaj instrukcje na jego stronie."
+      "W przypadku starszej próby użyj opcji <strong>Następna strona</strong> albo zmień ustawienie <strong>Elementów na stronę</strong>. Jeśli wyzwalacz wymaga uwagi, przed ponowną próbą wykonaj instrukcje na jego stronie.",
+      "Otwórz dziennik rozumowania w rozmowie, aby sprawdzić, który wyzwalacz rozpoczął wykonanie, jeśli masz do niego dostęp."
     ]
   },
   "subscriptions": {

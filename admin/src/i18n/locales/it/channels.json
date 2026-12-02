@@ -942,6 +942,8 @@
     },
     "thoughtProcess": {
       "thoughtTitle": "Processo di pensiero",
+      "startedBy": "Avviato da",
+      "trigger": "Attivatore",
       "closeThought": "Chiudi processo di pensiero",
       "truncated": "I pensieri precedenti sono stati rimossi da questo registro.",
       "stillThinking": "Sta ancora pensando — aggiornamento in tempo reale.",

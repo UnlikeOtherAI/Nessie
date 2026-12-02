@@ -56,6 +56,7 @@ export type GlobalAgentBriefInput = {
   destinationChannelId: string
   /** Distinguishes a redelivery of the same request from a fresh one. */
   idempotencyKey: string
+  launchParentRunId?: string
   metadata: Prisma.InputJsonValue
   organizationId: string
   /** Already scoped to the destination DM by the caller. */
@@ -77,6 +78,7 @@ export type GlobalAgentBriefQueue = {
         actorContext: AuthorizedActionContext
         channelId: string
         interactive: boolean
+        launchParentRunId?: string
         messageId: string
       }
     },
@@ -131,6 +133,7 @@ export const deliverGlobalAgentBrief = async (
       actorContext: requesterActorContext,
       channelId: input.destinationChannelId,
       interactive: true,
+      launchParentRunId: input.launchParentRunId,
       messageId: brief.id,
     },
     threadId: input.threadId,
@@ -142,6 +145,7 @@ export const deliverGlobalAgentBrief = async (
   const run = await tx.run.create({
     data: {
       agentId: input.agentId,
+      launchParentRunId: input.launchParentRunId,
       replyPlacement: 'channel',
       status: 'pending',
       threadId: input.threadId,

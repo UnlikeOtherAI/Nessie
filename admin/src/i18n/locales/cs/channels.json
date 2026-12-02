@@ -944,6 +944,8 @@
     },
     "thoughtProcess": {
       "thoughtTitle": "Průběh uvažování",
+      "startedBy": "Spustil",
+      "trigger": "Spouštěč",
       "closeThought": "Zavřít průběh uvažování",
       "truncated": "Starší část tohoto záznamu byla zkrácena.",
       "stillThinking": "Stále přemýšlí — záznam se průběžně aktualizuje.",

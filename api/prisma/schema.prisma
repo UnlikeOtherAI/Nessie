@@ -5377,6 +5377,12 @@ model Run {
   /// Canonical ticket-work lineage, written only by server admission and retained on continuation.
   ticketWorkId                        String?                         @map("ticket_work_id") @db.Uuid
   triggerDeliveryId                   String?                         @unique @map("trigger_delivery_id") @db.Uuid
+  /// Immediate causal parent for launches that open a separate run.
+  launchParentRunId                   String?                         @map("launch_parent_run_id") @db.Uuid
+  /// Original queued messages consumed by the drain, even when it synthesizes a kickoff.
+  drainedMessageIds                   String[]                        @default([]) @map("drained_message_ids") @db.Uuid
+  /// Receipts folded into this run, in arrival order. The primary receipt remains the admission authority.
+  drainedTriggerDeliveryIds           String[]                        @default([]) @map("drained_trigger_delivery_ids") @db.Uuid
   status                              RunStatus                       @default(pending)
   startedAt                           DateTime?                       @map("started_at")
   finishedAt                          DateTime?                       @map("finished_at")
@@ -6135,6 +6141,7 @@ model RunThreadPendingMessage {
   actorContext      Json                  @map("actor_context") @db.JsonB
   creditBudgetIntent Json?                 @map("credit_budget_intent") @db.JsonB
   creditBudgetAuthorizerContext Json?         @map("credit_budget_authorizer_context") @db.JsonB
+  launchParentRunId String?               @map("launch_parent_run_id") @db.Uuid
   // Trigger provenance of a pended trigger fire (null for chat/mailbox
   // pends). When the LATEST pending row carries it, the drain copies it onto
   // the batched follow-up run so trigger delivery dedupe and audit keep their

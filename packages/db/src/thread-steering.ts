@@ -92,6 +92,7 @@ const findChatSteers = async (prisma: PrismaClient, input: SteeringSlot): Promis
       promptOverride: null,
       todoTemplateId: null,
       triggerDeliveryId: null,
+      launchParentRunId: null,
       triggerId: null,
       message: {
         agentCardResponses: { none: {} },

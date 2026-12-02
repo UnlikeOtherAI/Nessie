@@ -70,7 +70,8 @@
     "steps": [
       "Otevřete spouštěč podle názvu. U plánu nebo intervalu zkontrolujte <strong>Další spuštění</strong>. Spouštěč může být <strong>Zapnutý</strong>, i když jeho poslední spuštění selhalo, proto zkontrolujte i nejnovější výsledek.",
       "V části <strong>Nedávná doručení</strong> najděte čas a zdroj pokusu. <strong>Doručeno</strong> znamená, že se spuštění zahájilo. Zkontrolujte jeho stav a cílovou konverzaci. <strong>Selhalo</strong> znamená, že se spuštění nepodařilo zahájit. <strong>Přeskočeno</strong> může znamenat, že nebylo co dělat nebo že stále probíhalo předchozí spuštění. Pokud se zobrazí, přečtěte si důvod vedle výsledku.",
-      "U staršího pokusu použijte <strong>Další stránka</strong> nebo změňte <strong>Počet položek na stránku</strong>. Pokud spouštěč vyžaduje pozornost, před dalším pokusem postupujte podle pokynů na jeho stránce."
+      "U staršího pokusu použijte <strong>Další stránka</strong> nebo změňte <strong>Počet položek na stránku</strong>. Pokud spouštěč vyžaduje pozornost, před dalším pokusem postupujte podle pokynů na jeho stránce.",
+      "V konverzaci otevřete záznam myšlenkového procesu. Uvidíte spouštěč, který běh zahájil, pokud k němu máte přístup."
     ]
   },
   "subscriptions": {
