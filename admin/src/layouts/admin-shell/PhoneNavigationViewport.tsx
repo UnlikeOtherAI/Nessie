@@ -30,6 +30,7 @@ import {
 } from './phone-navigation-stack'
 import { NAV_MOTION, runStackTransition, type StackTransitionRun } from '../../navigation/motion'
 import { publishCurrentLayerKey, publishScreenTransition } from '../../navigation/screen-bar'
+import { publishNativeStackState, requestNativeStackChange, useNativeStack } from '../../navigation/native-stack'
 import { useStackTransitionGuard } from '../../navigation/useStackSettled'
 import { useReducedMotion } from '../../navigation/reduced-motion'
 import type { NavigationLayout } from '../../navigation/layout'
@@ -49,6 +50,11 @@ import {
 
 type PhoneNavigationViewportProps = {
   children: ReactNode
+  // A native screen covers this stack (an installed shell's own conversation
+  // over a web page): the stack keeps the screen it was on, live and
+  // untouched, so the shell can return to it without a reload or a redraw.
+  // The route and children handed in while frozen are ignored.
+  frozen?: boolean
   // `single` is the one stack over the whole content region; `split` is
   // the stack inside a pinned list column's detail area, where the root is
   // the column itself, in-parent nested rows swap in place, and no edge
@@ -70,7 +76,10 @@ type ActiveTransition = {
   // Whether the leaving screen held focus when the transition began; the
   // settle reads it to decide where focus lands (docs/navigation/overview.md §12).
   outgoingHadFocus: boolean
-  phase: 'preparing' | 'running'
+  // `held`: an installed shell with its own navigation stack runs the motion.
+  // The outgoing layer stays on screen until the shell commits the change
+  // (navigation/native-stack.ts); nothing here animates.
+  phase: 'held' | 'preparing' | 'running'
   toLayerKey: string
 }
 
@@ -87,10 +96,13 @@ const TRANSITION_FALLBACK_SLACK_MS = 100
 // layout one sits in each detail column (docs/navigation/overview.md §4–§6).
 export const PhoneNavigationViewport = ({
   children,
+  frozen = false,
   layout = 'single',
   pathname,
   seed,
 }: PhoneNavigationViewportProps) => {
+  // One bar and one motion on the installed shell's stack; `split` keeps the web's.
+  const nativeStack = useNativeStack() && layout === 'single'
   const navigate = useOpenRoute()
   const { key: locationKey, state: locationState } = useLocation()
   const menuReturnTo = readMenuReturnTo(pathname, locationState)
@@ -167,6 +179,13 @@ export const PhoneNavigationViewport = ({
     // A push closes the soft keyboard on purpose, not as a side effect of
     // the outgoing layer becoming inert.
     if (direction === 'forward') blurBeforePush(active)
+    if (nativeStack) {
+      transitionId.current += 1
+      commitTransition({
+        direction, fromLayerKey, id: transitionId.current, outgoingHadFocus, phase: 'held', toLayerKey,
+      })
+      return
+    }
     // Announced as the transition starts, from this layout effect — ahead of
     // the bridge's passive effect, and well ahead of the incoming layer
     // mounting and publishing its own descriptor. Only `single` announces: a
@@ -191,13 +210,26 @@ export const PhoneNavigationViewport = ({
       phase: direction === 'forward' && !reducedMotion ? 'preparing' : 'running',
       toLayerKey,
     })
-  }, [commitTransition, layout, reducedMotion])
+  }, [commitTransition, layout, nativeStack, reducedMotion])
+
+  // The shell's commit is the whole transition on a native stack: the layers
+  // swap in one frame, under the shell's picture of the outgoing screen.
+  const heldId = transition?.phase === 'held' ? transition.id : null
+  useLayoutEffect(() => {
+    const held = transitionRef.current
+    if (heldId === null || !held || held.id !== heldId) return undefined
+    return requestNativeStackChange(
+      { direction: held.direction, from: held.fromLayerKey, to: held.toLayerKey },
+      () => finishTransition(heldId),
+    )
+  }, [finishTransition, heldId])
 
   // Route children are captured only after the route commits. Until this
   // layout effect, React continues to render the previous stack unchanged;
   // a retained lower layer can therefore never receive the incoming route's
   // children for a frame.
   useLayoutEffect(() => {
+    if (frozen) return
     const current = stackRef.current
     const committed = committedPhoneNavigationRoute(current)
     const payload: LayerPayload = { kind: 'screen', locationContext, screen: children }
@@ -245,6 +277,7 @@ export const PhoneNavigationViewport = ({
     commitStack,
     commitTransition,
     finishTransition,
+    frozen,
     layout,
     locationContext,
     menuReturnTo,
@@ -412,6 +445,16 @@ export const PhoneNavigationViewport = ({
   const gestureArmed = backAction?.kind === 'route'
     || (backAction?.kind === 'owner' && backAction.swipeable && topEntry.key === backAction.id)
 
+  // The shell's own edge swipe pops this layer, so it must know before the
+  // finger lands whether Back here is a plain return or something that can
+  // refuse (an editor mid-save, an open dialog).
+  const swipeBack = !frozen && stack.currentIndex > 0 && transition === null && gestureArmed
+  // Every history entry reports, even one that reuses its layer: the shell reads which
+  // screen a route belongs to from the report that follows it.
+  useEffect(() => {
+    if (nativeStack && !frozen) publishNativeStackState({ layerKey: topEntry.layerKey, swipeBack })
+  }, [frozen, locationKey, nativeStack, swipeBack, topEntry.layerKey])
+
   const performGestureBack = useCallback(() => {
     const activeTransition = transitionRef.current
     if (activeTransition) finishTransition(activeTransition.id)
@@ -443,7 +486,7 @@ export const PhoneNavigationViewport = ({
   usePhoneBackSwipeGesture({
     layerKey: topEntry.layerKey,
     locationKey,
-    enabled: layout === 'single' && stack.currentIndex > 0 && transition === null && gestureArmed,
+    enabled: layout === 'single' && !nativeStack && stack.currentIndex > 0 && transition === null && gestureArmed,
     onCommit: performGestureBack,
     // The gesture's own settle, which `startTransition` never sees: the
     // viewport suppresses the route animation because this already ran it.
