@@ -95,7 +95,7 @@
     "steps": [
       "Cambia al equipo que quieres añadir.",
       "Abre <strong>Tus ajustes › Seguridad › Nessie MCP</strong>, abre el programa y selecciona el botón <strong>Añadir</strong> de ese equipo.",
-      "Si el programa puede leer el correo, elige los buzones de este equipo y selecciona <strong>Añadir equipo con estos buzones</strong> o <strong>Añadir equipo sin correo</strong>."
+      "Apruebas el acceso una sola vez para todos tus equipos. Para compartir buzones de otro equipo, abre el programa en ese equipo y elige los buzones antes de confirmar."
     ],
     "after": [
       "Para incluir todos los equipos que puedes usar, abre el programa en el equipo donde lo conectaste y selecciona <strong>Permitir todos los equipos</strong>, si está disponible."

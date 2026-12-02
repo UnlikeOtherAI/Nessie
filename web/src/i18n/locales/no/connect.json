@@ -95,7 +95,7 @@
     "steps": [
       "Bytt til teamet du vil legge til.",
       "Åpne <strong>Dine innstillinger › Sikkerhet › Nessie MCP</strong>, åpne programmet og velg <strong>Legg til</strong>-knappen for det teamet.",
-      "Hvis programmet kan lese e-post, velger du postkassene for dette teamet og velger <strong>Legg til team med disse postkassene</strong> eller <strong>Legg til team uten e-post</strong>."
+      "Du godkjenner tilgangen én gang for alle teamene dine. Vil du dele postbokser i et annet team, åpner du programmet i det teamet og velger postboksene før du bekrefter."
     ],
     "after": [
       "Hvis du vil inkludere alle teamene du kan bruke, åpner du programmet i teamet der du koblet det til, og velger <strong>Tillat alle team</strong> når det er tilgjengelig."

@@ -95,7 +95,7 @@
     "steps": [
       "Prijeđite na tim koji želite dodati.",
       "Otvorite <strong>Vaše postavke › Sigurnost › Nessie MCP</strong>, otvorite program i odaberite gumb <strong>Dodaj</strong> za taj tim.",
-      "Ako program može čitati poštu, odaberite poštanske sandučiće za ovaj tim i odaberite <strong>Dodaj tim s tim sandučićima</strong> ili <strong>Dodaj tim bez pošte</strong>."
+      "Pristup svim svojim timovima odobravate jednom. Za dijeljenje poštanskih sandučića u drugom timu otvorite program u tom timu i odaberite sandučiće prije potvrde."
     ],
     "after": [
       "Da biste uključili svaki tim koji možete koristiti, otvorite program u timu u kojem ste ga povezali i odaberite <strong>Dopusti sve timove</strong> kada je dostupno."

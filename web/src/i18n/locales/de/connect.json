@@ -95,7 +95,7 @@
     "steps": [
       "Wechseln Sie zu dem Team, das Sie hinzufügen möchten.",
       "Öffnen Sie <strong>Ihre Einstellungen › Sicherheit › Nessie MCP</strong>, öffnen Sie das Programm und wählen Sie für dieses Team die Schaltfläche <strong>Hinzufügen</strong>.",
-      "Wenn das Programm E-Mails lesen darf, wählen Sie die Mailboxen für dieses Team aus und wählen Sie <strong>Team mit diesen Mailboxen hinzufügen</strong> oder <strong>Team ohne Mail hinzufügen</strong>."
+      "Du genehmigst den Zugriff einmal für alle deine Teams. Um Postfächer in einem anderen Team freizugeben, öffne dort das Programm und wähle die Postfächer aus, bevor du bestätigst."
     ],
     "after": [
       "Um alle Teams einzuschließen, die Sie nutzen dürfen, öffnen Sie das Programm in dem Team, in dem Sie es verbunden haben, und wählen Sie, sofern verfügbar, <strong>Alle Teams erlauben</strong>."

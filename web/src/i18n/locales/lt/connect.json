@@ -95,7 +95,7 @@
     "steps": [
       "Perjunkite į komandą, kurią norite pridėti.",
       "Atidarykite <strong>Jūsų nustatymai › Sauga › Nessie MCP</strong>, atidarykite programą ir pasirinkite tos komandos mygtuką <strong>Pridėti</strong>.",
-      "Jei programa gali skaityti paštą, pasirinkite šios komandos pašto dėžutes ir pasirinkite <strong>Pridėti komandą su šiomis pašto dėžutėmis</strong> arba <strong>Pridėti komandą be pašto</strong>."
+      "Prieigą prie visų savo komandų patvirtinate vieną kartą. Norėdami bendrinti kitos komandos pašto dėžutes, atverkite programą toje komandoje ir prieš patvirtindami pasirinkite dėžutes."
     ],
     "after": [
       "Norėdami įtraukti visas komandas, kurias galite naudoti, atidarykite programą komandoje, kurioje ją prijungėte, ir, jei galima, pasirinkite <strong>Leisti visas komandas</strong>."

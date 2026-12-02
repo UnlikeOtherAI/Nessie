@@ -95,7 +95,7 @@
     "steps": [
       "Vaihda joukkueeseen, jonka haluat lisätä.",
       "Avaa <strong>Asetuksesi › Suojaus › Nessie MCP</strong>, avaa ohjelma ja valitse kyseisen tiimin <strong>Lisää</strong>-painike.",
-      "Jos ohjelma osaa lukea viestejä, valitse tämän tiimin postilaatikot ja valitse <strong>Lisää tiimi näiden postilaatikoiden kanssa</strong> tai <strong>Lisää tiimi ilman postia</strong>."
+      "Hyväksyt käyttöoikeuden kerralla kaikille tiimeillesi. Jos haluat jakaa toisen tiimin postilaatikoita, avaa ohjelma kyseisessä tiimissä ja valitse postilaatikot ennen vahvistamista."
     ],
     "after": [
       "Jos haluat sisällyttää kaikki käytettävät tiimit, avaa ohjelma tiimissä, johon liitit sen, ja valitse <strong>Salli kaikki tiimit</strong>, kun se on saatavilla."

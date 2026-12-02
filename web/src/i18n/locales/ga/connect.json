@@ -95,7 +95,7 @@
     "steps": [
       "Athraigh go dtí an fhoireann is mian leat a chur leis.",
       "Oscail <strong>Your settings › Security › Nessie MCP</strong>, oscail an clár agus roghnaigh an cnaipe <strong>Add</strong> don fhoireann sin.",
-      "Más féidir leis an gclár ríomhphost a léamh, roghnaigh na boscaí poist don fhoireann seo agus roghnaigh <strong>Add team with these mailboxes</strong> nó <strong>Add team without mail</strong>."
+      "Ní gá duit rochtain a cheadú ach uair amháin do na foirne go léir. Chun boscaí poist a roinnt i bhfoireann eile, oscail an clár san fhoireann sin agus roghnaigh na boscaí poist sula ndeimhníonn tú."
     ],
     "after": [
       "Chun gach foireann is féidir leat a úsáid a áireamh, oscail an clár san fhoireann inar cheangail tú é agus roghnaigh <strong>Allow all teams</strong> nuair atá sé ar fáil."
