@@ -93,7 +93,7 @@
     "steps": [
       "Switch to the team you want to add.",
       "Open <strong>Your settings › Security › Nessie MCP</strong>, open the program and select the <strong>Add</strong> button for that team.",
-      "If the program can read mail, choose the mailboxes for this team and select <strong>Add team with these mailboxes</strong> or <strong>Add team without mail</strong>."
+      "You approve once for all your teams. To share mailboxes in another team, open the program in that team and choose its mailboxes before you confirm."
     ],
     "after": [
       "To include every team you can use, open the program in the team where you connected it and select <strong>Allow all teams</strong> when available."

@@ -104,6 +104,7 @@ export const decideAgentAuthorization = async (
 
   const morePending = input.approve
     && input.grant === 'authorization_code'
+    && !input.allTeams
     && (input.pendingTeams?.length ?? 0) > 0
   const minted = input.approve && input.grant === 'authorization_code' && !morePending
     ? mintAuthorizationCode()

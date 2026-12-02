@@ -95,7 +95,7 @@
     "steps": [
       "Lülitu meeskonnale, mida soovid lisada.",
       "Ava <strong>Your settings › Security › Nessie MCP</strong>, ava programm ja vali selle meeskonna juures nupp <strong>Add</strong>.",
-      "Kui programm saab e-kirju lugeda, vali selle meeskonna postkastid ja vali <strong>Add team with these mailboxes</strong> või <strong>Add team without mail</strong>."
+      "Annad kõigile oma tiimidele juurdepääsu ühe kinnitusega. Teise tiimi postkastide jagamiseks ava programm selles tiimis ja vali enne kinnitamist postkastid."
     ],
     "after": [
       "Kõigi kasutatavate meeskondade kaasamiseks ava programm meeskonnas, kus selle ühendasid, ja vali võimaluse korral <strong>Allow all teams</strong>."

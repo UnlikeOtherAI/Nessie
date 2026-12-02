@@ -95,6 +95,10 @@ try {
     await capture(page, 'oauth-consent', width)
     await dialog.getByRole('button', { name: 'Allow', exact: true }).click()
     await page.getByText('Returned to the program').waitFor()
+    const decision = await page.evaluate(() => JSON.parse(sessionStorage.getItem('mailProgramsDecision')))
+    assert.equal(decision.allTeams, true)
+    assert.deepEqual(decision.additionalTeams ?? [], [], 'account-wide consent never queues team switches')
+    assert.deepEqual(decision.mailboxSelections, ['token-sales-support'])
 
     // The linked request expires while the server's earlier resume lookup still lists it.
     // Dismissal stays final even if that lookup settles after the dialog closes.

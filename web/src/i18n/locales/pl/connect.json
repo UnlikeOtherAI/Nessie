@@ -95,7 +95,7 @@
     "steps": [
       "Przełącz się do zespołu, który chcesz dodać.",
       "Otwórz <strong>Twoje ustawienia › Bezpieczeństwo › Nessie MCP</strong>, otwórz program i wybierz przycisk <strong>Dodaj</strong> dla tego zespołu.",
-      "Jeśli program może czytać pocztę, wybierz skrzynki pocztowe dla tego zespołu i wybierz <strong>Dodaj zespół z tymi skrzynkami pocztowymi</strong> lub <strong>Dodaj zespół bez poczty</strong>."
+      "Dostęp do wszystkich swoich zespołów zatwierdzasz raz. Aby udostępnić skrzynki pocztowe innego zespołu, otwórz w nim program i wybierz skrzynki przed zatwierdzeniem."
     ],
     "after": [
       "Aby uwzględnić wszystkie zespoły, których możesz używać, otwórz program w zespole, w którym go połączyłeś, i wybierz <strong>Zezwól na wszystkie zespoły</strong>, gdy jest dostępny."

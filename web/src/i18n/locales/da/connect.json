@@ -95,7 +95,7 @@
     "steps": [
       "Skift til det team, du vil tilføje.",
       "Åbn <strong>Dine indstillinger › Sikkerhed › Nessie MCP</strong>, åbn programmet, og vælg knappen <strong>Tilføj</strong> for det pågældende team.",
-      "Hvis programmet kan læse mail, skal du vælge postkasserne for dette team og vælge <strong>Tilføj team med disse postkasser</strong> eller <strong>Tilføj team uden mail</strong>."
+      "Du godkender adgang én gang for alle dine teams. Hvis du vil dele postkasser i et andet team, skal du åbne programmet i det team og vælge postkasserne, før du bekræfter."
     ],
     "after": [
       "Hvis du vil medtage alle teams, du kan bruge, skal du åbne programmet i det team, hvor du forbandt det, og vælge <strong>Tillad alle teams</strong>, når det er muligt."

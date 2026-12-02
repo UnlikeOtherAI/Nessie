@@ -95,7 +95,7 @@
     "steps": [
       "Passa al team che vuoi aggiungere.",
       "Apri <strong>Impostazioni › Sicurezza › Nessie MCP</strong>, apri il programma e seleziona il pulsante <strong>Add</strong> per quel team.",
-      "Se il programma può leggere la posta, scegli le caselle di posta per questo team e seleziona <strong>Add team with these mailboxes</strong> o <strong>Add team without mail</strong>."
+      "Approvi l’accesso una sola volta per tutti i tuoi team. Per condividere caselle di posta di un altro team, apri il programma in quel team e scegli le caselle prima di confermare."
     ],
     "after": [
       "Per includere ogni team che puoi usare, apri il programma nel team in cui lo hai collegato e seleziona <strong>Allow all teams</strong> quando disponibile."

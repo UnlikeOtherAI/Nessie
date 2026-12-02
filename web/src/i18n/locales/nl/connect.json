@@ -95,7 +95,7 @@
     "steps": [
       "Schakel over naar het team dat je wilt toevoegen.",
       "Open <strong>Je instellingen › Beveiliging › Nessie MCP</strong>, open het programma en selecteer voor dat team de knop <strong>Toevoegen</strong>.",
-      "Kan het programma e-mail lezen, kies dan de mailboxen voor dit team en selecteer <strong>Team met deze mailboxen toevoegen</strong> of <strong>Team zonder e-mail toevoegen</strong>."
+      "Je geeft één keer toestemming voor al je teams. Wil je postvakken van een ander team delen, open dan het programma in dat team en kies de postvakken voordat je bevestigt."
     ],
     "after": [
       "Wil je elk team opnemen dat je kunt gebruiken, open dan het programma in het team waarin je het hebt verbonden en selecteer waar beschikbaar <strong>Alle teams toestaan</strong>."
