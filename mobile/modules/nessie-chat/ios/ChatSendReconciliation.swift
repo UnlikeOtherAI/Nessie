@@ -67,46 +67,20 @@ enum ChatSendReconciliation {
     let state: PendingState
   }
 
-  /// The row that stands for a send until the server's own row arrives. It is drawn from the attempt itself, so
-  /// a relaunch shows the same row for the same key. Nothing is drawn once the source post is acknowledged
-  /// (the transcript owns it then), for a send with no words (its files arrive with the refetch), or once a
-  /// row of the person's own with the same words, made since the attempt began, is in the transcript.
+  /// The row that stands for a send until its request is acknowledged or its own visible row arrives.
+  /// The attempt survives a relaunch with the same key. A file-only send shows its files after the refetch.
   static func pendingRow(
     attempt: ChatSendAttempt?, sending: Bool, transcript: [ChatValue], userID: String
   ) -> PendingRow? {
-    guard let attempt, !attempt.sourcePosted, !attempt.content.isEmpty,
-      !arrived(attempt, in: transcript, userID: userID)
-    else { return nil }
-    return PendingRow(id: attempt.clientMessageId, content: attempt.content, state: sending ? .sending : .unconfirmed)
-  }
-
-  /// The server does not return a message's retry key, so the row is matched by who wrote it, what it says and
-  /// when. The window opens a little before the attempt began so a clock a few seconds off cannot hide a
-  /// message that did arrive.
-  static func arrived(_ attempt: ChatSendAttempt, in transcript: [ChatValue], userID: String) -> Bool {
-    let opened = attempt.startedAt.flatMap(date).map { $0.addingTimeInterval(-clockSlack) }
-    return transcript.contains { row in
-      guard row["role"].text == "user", row["deletedAt"] == .null, row["content"].text == attempt.content,
-        row["userId"].text == userID || row["author"].id == userID
-      else { return false }
-      guard let opened else { return true }
-      return date(row["createdAt"].text).map { $0 >= opened } ?? true
+    guard let attempt, !attempt.sourcePosted, !attempt.content.isEmpty else { return nil }
+    // Older servers omit the key. Keep the pending row until the request is acknowledged in that case.
+    let arrived = transcript.contains { row in
+      row["clientMessageId"].text == attempt.clientMessageId
+        && row["role"].text == "user" && row["deletedAt"] == .null && !row["restricted"].yes
+        && (row["userId"].text == userID || row["author"].id == userID)
     }
-  }
-
-  static let clockSlack: TimeInterval = 30
-
-  static func stamp(_ moment: Date = Date()) -> String {
-    let formatter = ISO8601DateFormatter()
-    formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-    return formatter.string(from: moment)
-  }
-
-  static func date(_ text: String) -> Date? {
-    let fractional = ISO8601DateFormatter()
-    fractional.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-    if let found = fractional.date(from: text) { return found }
-    return ISO8601DateFormatter().date(from: text)
+    guard !arrived else { return nil }
+    return PendingRow(id: attempt.clientMessageId, content: attempt.content, state: sending ? .sending : .unconfirmed)
   }
 }
 

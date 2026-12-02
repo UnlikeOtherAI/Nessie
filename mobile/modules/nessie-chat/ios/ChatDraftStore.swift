@@ -35,8 +35,6 @@ struct ChatSendAttempt: Codable, Equatable {
   // The fields below were added after attempts were first stored; every one is optional so an attempt written
   // by an earlier build still reads.
   var presenceMentions: [Presence]?
-  /// When the attempt began, which dates the row that stands for it in the transcript.
-  var startedAt: String?
   /// Set, and written to the device, before the first request leaves. An attempt without it provably never
   /// reached the server, so a refusal of its first request is final; with it, a refusal is not.
   var requested: Bool?

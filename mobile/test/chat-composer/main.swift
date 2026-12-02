@@ -85,8 +85,7 @@ func attempt(requested: Bool? = false, posted: Bool = false) -> ChatSendAttempt 
     rootMessageId: nil, alsoSendToChannel: false, channelMentionUserIds: [alex],
     directCopies: [.init(userId: outsider, clientMessageId: "copy-1")], sourcePosted: posted,
     explicitGoalIntent: false, requiresConfirmation: false, kelpieDeviceId: nil,
-    presenceMentions: [.init(agentId: paAgent, principalUserId: alex)],
-    startedAt: ChatSendReconciliation.stamp(), requested: requested)
+    presenceMentions: [.init(agentId: paAgent, principalUserId: alex)], requested: requested)
 }
 
 func canonical(_ body: [String: Any]) -> String {
@@ -116,7 +115,7 @@ let legacy = Data(
   """.utf8)
 let old = try! JSONDecoder().decode(ChatSendAttempt.self, from: legacy)
 check(old.requested != false, "an attempt stored before the request was recorded is treated as requested")
-check(old.presenceMentions == nil && old.startedAt == nil, "an older stored attempt still reads")
+check(old.presenceMentions == nil, "an older stored attempt still reads")
 
 // The draft keeps the attempt across a relaunch and lets it go only when told to.
 let scope = ChatDraftScope(
@@ -140,17 +139,19 @@ check(cleared.attempt == nil && cleared.text.isEmpty, "an acknowledged send leav
 
 // MARK: The row in the transcript
 
-func message(_ id: String, user: String, content: String, at moment: Date, role: String = "user", deleted: Bool = false)
-  -> ChatValue
-{
+func message(
+  user: String, content: String, key: String? = nil, role: String = "user",
+  deleted: Bool = false, restricted: Bool = false
+) -> ChatValue {
   object([
-    "id": text(id), "role": text(role), "userId": text(user), "content": text(content),
-    "createdAt": text(ChatSendReconciliation.stamp(moment)), "deletedAt": deleted ? text("2026-12-02T00:00:00Z") : .null,
+    "role": text(role), "userId": text(user), "content": text(content),
+    "createdAt": text(ISO8601DateFormatter().string(from: Date())),
+    "clientMessageId": key.map(text) ?? .null, "restricted": restricted ? .flag(true) : .null,
+    "deletedAt": deleted ? text("2026-12-02T00:00:00Z") : .null,
   ])
 }
 
 let sent = attempt()
-let now = Date()
 func row(_ transcript: [ChatValue], sending: Bool = false, _ candidate: ChatSendAttempt? = sent)
   -> ChatSendReconciliation.PendingRow?
 {
@@ -160,23 +161,28 @@ let words = sent.content
 check(row([])?.state == .unconfirmed, "an attempt with no answer is shown as not confirmed")
 check(row([], sending: true)?.state == .sending, "an attempt with its request out is shown as sending")
 check(row([])?.id == "key-1" && row([])?.content == words, "the row is drawn from the attempt itself")
+let previousSend = message(user: me, content: words, key: "key-earlier")
+check(row([previousSend]) != nil, "a recent send with the same words and author leaves the current attempt pending")
 check(
-  row([message("m1", user: me, content: words, at: now.addingTimeInterval(1))]) == nil,
-  "the server's row replaces the pending one")
+  row([previousSend, message(user: me, content: words, key: "key-1")]) == nil,
+  "the row for this attempt's key replaces the pending one")
 check(
-  row([message("m1", user: me, content: words, at: now.addingTimeInterval(-600))]) != nil,
-  "an identical message from before the attempt is not this send")
+  row([message(user: me, content: "edited", key: "key-1")]) == nil,
+  "the same send still owns its transcript row after an edit")
 check(
-  row([message("m1", user: alex, content: words, at: now.addingTimeInterval(1))]) != nil,
-  "someone else's identical message is not this send")
+  row([message(user: me, content: words)]) != nil,
+  "an unkeyed row from an older server leaves the attempt pending until an acknowledgment")
 check(
-  row([message("m1", user: me, content: "something else", at: now.addingTimeInterval(1))]) != nil,
-  "a different message of the person's own is not this send")
+  row([message(user: alex, content: words, key: "key-1")]) != nil,
+  "another author's row leaves the attempt pending even with the same key")
 check(
-  row([message("m1", user: me, content: words, at: now.addingTimeInterval(1), deleted: true)]) != nil,
+  row([message(user: me, content: words, key: "key-1", deleted: true)]) != nil,
   "a deleted row does not stand for the send")
 check(
-  row([message("m1", user: me, content: words, at: now.addingTimeInterval(1), role: "assistant")]) != nil,
+  row([message(user: me, content: words, key: "key-1", restricted: true)]) != nil,
+  "a withheld row does not stand for the send")
+check(
+  row([message(user: me, content: words, key: "key-1", role: "assistant")]) != nil,
   "only a person's own message stands for the send")
 check(row([], attempt(posted: true)) == nil, "once the source is accepted the transcript owns it")
 check(row([], nil) == nil, "no attempt, no row")

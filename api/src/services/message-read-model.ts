@@ -308,6 +308,7 @@ export const listThreadMessages = async (
     /** The reader's selected team; a basis is judged inside it. */
     teamId?: string | null
     viewerUserId?: string
+    includeAuthorSendKeys?: boolean
     uoaIdentity?: UoaSessionIdentity
   } = {},
 ): Promise<ListThreadMessagesPage> => {
@@ -475,7 +476,13 @@ export const listThreadMessages = async (
               return !hasUnattributedChannelSource
                 && (authors.size === 0 || (authors.size === 1 && authors.has(viewer.userId)))
             })(),
-        ), unreadReplyCount: unreadReplies.get(row.id) ?? 0 })), options.organizationId && options.teamId ? {
+        ),
+          ...(options.includeAuthorSendKeys && viewer.kind === 'user' && viewer.userId === row.userId
+            && row.role === 'user' && row.clientMessageId && !row.deletedAt && !withheldIds.has(row.id)
+            ? { clientMessageId: row.clientMessageId }
+            : {}),
+          unreadReplyCount: unreadReplies.get(row.id) ?? 0,
+        })), options.organizationId && options.teamId ? {
           organizationId: options.organizationId,
           teamId: options.teamId, uoaIdentity: options.uoaIdentity,
         } : undefined, options.personDisplays),
