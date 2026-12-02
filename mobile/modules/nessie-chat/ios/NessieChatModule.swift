@@ -78,7 +78,18 @@ public final class NessieChatModule: Module {
         ChatCreationPresenter.dismissIfRetired()
       }
     }
-    Events("onMore", "onCreation", "onStatusInk")
+    Events("onMore", "onCreation", "onStatusInk", "onDictation")
+    // The message box's dictation asks the app's own dictation engine through these (ChatDictationBridge.swift).
+    Constant("dictationVersion") { 1 }
+    Function("dictationConnected") { (connected: Bool) in
+      DispatchQueue.main.async { MainActor.assumeIsolated { ChatDictationBridge.connect(connected) } }
+    }
+    Function("dictationReply") { (id: String, json: String) in
+      DispatchQueue.main.async { MainActor.assumeIsolated { ChatDictationBridge.reply(id, json) } }
+    }
+    Function("dictationEvent") { (json: String) in
+      DispatchQueue.main.async { MainActor.assumeIsolated { ChatDictationBridge.event(json) } }
+    }
     Function("presentCreation") { (owner: String, palette: [String: String]) in
       DispatchQueue.main.async { [weak self] in
         guard let self, let api = ChatSessions.shared.sessions[owner], let kind = ChatNewItem(path: api.path) else { return }
@@ -92,6 +103,7 @@ public final class NessieChatModule: Module {
       let module = self
       Task { @MainActor in
         NativeChatStatusInk.refresh = { [weak module] in module?.sendEvent("onStatusInk", [:]) }
+        ChatDictationBridge.send = { [weak module] command in module?.sendEvent("onDictation", command) }
         MoreSheetPresenter.send = { [weak module] event in
           module?.sendEvent("onMore", event)
           if event["type"] as? String == "order", let ids = event["ids"] as? [String],
