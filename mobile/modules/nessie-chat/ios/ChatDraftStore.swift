@@ -14,6 +14,12 @@ struct ChatSendAttempt: Codable, Equatable {
     let userId: String
     let clientMessageId: String
   }
+  /// A Personal Assistant is addressed by the agent and the person it answers for together; a name is not an
+  /// address, and two people's assistants can share one.
+  struct Presence: Codable, Equatable {
+    let agentId: String
+    let principalUserId: String
+  }
   let clientMessageId: String
   let content: String
   var attachmentIds: [String]
@@ -26,6 +32,14 @@ struct ChatSendAttempt: Codable, Equatable {
   var explicitGoalIntent: Bool
   var requiresConfirmation: Bool
   var kelpieDeviceId: String?
+  // The fields below were added after attempts were first stored; every one is optional so an attempt written
+  // by an earlier build still reads.
+  var presenceMentions: [Presence]?
+  /// When the attempt began, which dates the row that stands for it in the transcript.
+  var startedAt: String?
+  /// Set, and written to the device, before the first request leaves. An attempt without it provably never
+  /// reached the server, so a refusal of its first request is final; with it, a refusal is not.
+  var requested: Bool?
 }
 
 /// What survives a restart for one composer: its words, the files already uploaded, who was picked, and an

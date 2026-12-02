@@ -130,6 +130,12 @@ struct ChatConversation: View {
   private var base: String { "/api/threads/" + thread }
   private var roomPath: String { "/channels/" + channel.id + "/threads/" + thread }
   private var displayRows: [ChatValue] { (parent.map { [$0] } ?? []) + rows }
+  /// The send this conversation's composer holds, while the transcript has no row of its own for it.
+  private var pendingSendID: String? {
+    let draft = api.drafts.composer(channel: channel.id, thread: thread, replyRoot: root)
+    return ChatSendReconciliation.pendingRow(
+      attempt: draft.attempt, sending: draft.sending, transcript: rows, userID: api.userID)?.id
+  }
   @MainActor private func refresh(older: Bool = false) async throws {
     if older { await store.loadOlder() } else { try await store.refresh() }
   }
@@ -629,6 +635,7 @@ struct ChatConversation: View {
         case .message(let m): transcriptRow(m)
         }
       }
+      ChatPendingSendRow(api: api, channel: channel.id, thread: thread, root: root, transcript: rows)
       ForEach(runs) { run in
         if !run.text.isEmpty {
           ChatStreamingRow(api: api, run: run, identity: runIdentity(run), mentions: mentions)
@@ -675,6 +682,11 @@ struct ChatConversation: View {
               }
               .onChange(of: live.runs.map { $0.text.count + $0.thoughts.count }) { _, _ in
                 if atEnd { scroll.scrollTo("end", anchor: .bottom) }
+              }
+              .task(id: pendingSendID) {
+                guard root == nil, pendingSendID != nil else { return }
+                await Task.yield()
+                if !Task.isCancelled { scroll.scrollTo("end", anchor: .bottom) }
               }
             }
           }

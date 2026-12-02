@@ -7,13 +7,15 @@ struct ChatComposerContext {
   let thread: String
   let root: String?
   let agents: [ChatValue]
-  let mentions: ChatMentions
+  var mentions: ChatMentions
   /// Every room the person can see, for the `#` list.
   var rooms: [ChatValue] = []
   /// The room is a conversation with one agent, which is what a goal is set with.
   var conversationHasAgent = false
   /// The Personal Assistant's own conversation, where a run on a computer is not offered.
   var assistantRoom = false
+  /// What the surface lets the box offer; a family team's chats get a plain one.
+  var policy = ChatComposerPolicy.work
 
   /// A standard room may ask a mentioned outsider to join; a DM or a system conversation may not.
   var mayAskToInvite: Bool { channel["type"].text == "standard" && channel["systemChannelType"].text.isEmpty }
@@ -37,6 +39,8 @@ enum ChatComposerLimits {
     let content: String
     let agentIDs: [String]
     let goal: Bool
+    /// Personal Assistants addressed by the agent and the person each answers for.
+    var presences: [ChatSendAttempt.Presence] = []
   }
   struct Delivery {
     let channelMentionUserIDs: [String]
@@ -55,6 +59,7 @@ enum ChatComposerLimits {
     let kind: ChatDetectedSecret.Kind
     let replacement: String
     let agentIDs: [String]
+    var presences: [ChatSendAttempt.Presence] = []
     /// The project the secret may be saved to beside Personal; never preselected.
     let projectID: String?
     /// The text was too long to post and is being sent as a file.
@@ -107,10 +112,6 @@ enum ChatComposerLimits {
     (error as? ChatFailure)?.message ?? (error.localizedDescription.isEmpty ? fallback : error.localizedDescription)
   }
 
-  private func addressedAgents(in text: String) -> [String] {
-    draft.agents.filter { text.contains("@" + $0.value) }.keys.sorted()
-  }
-
   /// Send what is typed, or repeat the send that is waiting for an answer.
   func submit(_ context: ChatComposerContext, goal: Bool = false) async {
     guard !busy, !draft.attachmentBusy else { return }
@@ -122,7 +123,17 @@ enum ChatComposerLimits {
     let typed = draft.text.trimmingCharacters(in: .whitespacesAndNewlines)
     guard goal ? !typed.isEmpty : (!typed.isEmpty || !draft.attachments.isEmpty) else { return }
     let content = goal ? String(format: L("Set a goal and continue until it is finished: %@"), typed) : typed
-    await compose(Turn(content: content, agentIDs: addressedAgents(in: typed), goal: goal), context)
+    let addressed = context.mentions.addressedAgents(in: typed, picked: draft.agents)
+    if addressed.ambiguous {
+      error = L("Pick each assistant again from the @ menu. Two of them have the same name.")
+      return
+    }
+    if addressed.missing {
+      error = L("A mentioned assistant is no longer in this conversation. Update the mention before sending.")
+      return
+    }
+    await compose(
+      Turn(content: content, agentIDs: addressed.plain, goal: goal, presences: addressed.presences), context)
   }
 
   /// The checks a send passes before a request: length, credentials, then who a mention reaches.
@@ -148,6 +159,9 @@ enum ChatComposerLimits {
   func start(
     _ turn: Turn, delivery: Delivery?, _ context: ChatComposerContext, extraFiles: [String] = []
   ) async {
+    // One attempt per draft: a send that began while another composer on this destination was still asking
+    // about its audience must not replace the one already made.
+    guard draft.attempt == nil else { return }
     let announcement = context.channel["adminOnlyPosting"].yes && context.channel["visibility"].text == "public"
     let attempt = ChatSendAttempt(
       clientMessageId: UUID().uuidString, content: turn.content,
@@ -159,31 +173,20 @@ enum ChatComposerLimits {
       },
       sourcePosted: false, explicitGoalIntent: turn.goal,
       requiresConfirmation: requiresConfirmation && announcement && context.root == nil,
-      kelpieDeviceId: browser?.id)
+      kelpieDeviceId: browser?.id, presenceMentions: turn.presences.isEmpty ? nil : turn.presences,
+      startedAt: ChatSendReconciliation.stamp(), requested: false)
     draft.attempt = attempt
     draft.flush()
     await deliver(attempt, context)
   }
 
-  private static func body(_ attempt: ChatSendAttempt) -> [String: Any] {
-    var body: [String: Any] = ["content": attempt.content, "clientMessageId": attempt.clientMessageId]
-    if !attempt.attachmentIds.isEmpty { body["attachmentIds"] = attempt.attachmentIds }
-    if !attempt.agentIds.isEmpty {
-      body["agentMentions"] = attempt.agentIds.map { ["type": "agent", "agentId": $0] }
-    }
-    if attempt.explicitGoalIntent { body["explicitGoalIntent"] = true }
-    if let ids = attempt.channelMentionUserIds { body["channelMentionUserIds"] = ids }
-    if let root = attempt.rootMessageId {
-      body["rootMessageId"] = root
-      body["alsoSendToChannel"] = attempt.alsoSendToChannel
-    }
-    if attempt.requiresConfirmation { body["requiresConfirmation"] = true }
-    if let device = attempt.kelpieDeviceId { body["kelpieDeviceId"] = device }
-    return body
-  }
-
-  /// Posts the attempt, then each direct copy, and lets the draft go only once everything is acknowledged.
+  /// Posts the attempt, then each direct copy, and lets the draft go only once everything is acknowledged. The
+  /// post is repeated with the same key on every retry, and it is what shows whether the source still stands:
+  /// a send is never settled by a refusal of its retry.
   func deliver(_ saved: ChatSendAttempt, _ context: ChatComposerContext) async {
+    // The draft's own flag is the claim, so a second composer on the same destination (an iPad column beside
+    // the full screen) cannot send the same attempt while this one is out.
+    guard !draft.sending, draft.attempt?.clientMessageId == saved.clientMessageId else { return }
     working = true
     draft.sending = true
     defer {
@@ -191,22 +194,31 @@ enum ChatComposerLimits {
       draft.sending = false
     }
     var attempt = saved
+    // Only an attempt that was never requested can be settled by a refusal; one stored before this was
+    // recorded is treated as requested.
+    let mayHaveBeenAccepted = attempt.requested != false
     do {
-      if !attempt.sourcePosted {
-        let base = "/api/threads/" + context.thread + "/messages"
-        let result = try await api.get(base, "POST", Self.body(attempt))
-        track(result, context)
-        if !attempt.directCopies.isEmpty {
-          guard result["message"]["content"].text == attempt.content, result["message"]["deletedAt"] == .null else {
-            throw ChatFailure(message: L("The message changed before its direct copies were sent."))
-          }
-          attempt.sourcePosted = true
-          draft.attempt = attempt
-          draft.flush()
+      if attempt.requested != true {
+        attempt.requested = true
+        draft.attempt = attempt
+        draft.flush()
+      }
+      let base = "/api/threads/" + context.thread + "/messages"
+      let result = try await api.get(base, "POST", ChatSendReconciliation.requestBody(attempt))
+      guard draft.attempt?.clientMessageId == attempt.clientMessageId else { return }
+      track(result, context)
+      if !attempt.directCopies.isEmpty {
+        // Accepted, so only the copies are outstanding from here on, whatever the source turns out to say.
+        attempt.sourcePosted = true
+        draft.attempt = attempt
+        draft.flush()
+        guard result["message"]["content"].text == attempt.content, result["message"]["deletedAt"] == .null else {
+          throw ChatSourceChanged(message: L("The message changed before its direct copies were sent."))
         }
       }
       for copy in attempt.directCopies {
         try await sendDirect(copy, content: attempt.content)
+        guard draft.attempt?.clientMessageId == attempt.clientMessageId else { return }
         attempt.directCopies.removeAll { $0 == copy }
         draft.attempt = attempt
         draft.flush()
@@ -215,7 +227,7 @@ enum ChatComposerLimits {
       requiresConfirmation = false
       try? await refresh(attempt)
     } catch {
-      settle(error, attempt)
+      settle(error, attempt, mayHaveBeenAccepted: mayHaveBeenAccepted)
     }
   }
 
@@ -229,15 +241,21 @@ enum ChatComposerLimits {
       ["content": content, "clientMessageId": copy.clientMessageId, "directTextRecipientId": copy.userId])
   }
 
-  /// A refusal says no message was made, so the draft unlocks with the reason; anything else leaves the
-  /// attempt in place and the composer offers the same request again.
-  private func settle(_ failure: Error, _ attempt: ChatSendAttempt) {
-    guard !(failure is CancellationError), api.isActive else { return }
-    // Once the post exists only its direct copies are outstanding, and the composer says so while the attempt stays.
-    if !attempt.sourcePosted, let refused = failure as? ChatFailure, refused.refusedDefinitively {
+  /// A refusal of the first request says no message was made, so the draft unlocks with the reason. Anything
+  /// else leaves the attempt in place, with its key and its audience, and the composer offers the same request
+  /// again; a refusal that someone can act on (a sign-in, an access) is said without settling it.
+  private func settle(_ failure: Error, _ attempt: ChatSendAttempt, mayHaveBeenAccepted: Bool) {
+    guard !(failure is CancellationError), api.isActive, draft.attempt?.clientMessageId == attempt.clientMessageId
+    else { return }
+    switch ChatSendReconciliation.settlement(
+      failure, mayHaveBeenAccepted: mayHaveBeenAccepted, sourcePosted: attempt.sourcePosted)
+    {
+    case .unlock(let reason):
       draft.attempt = nil
       draft.flush()
-      error = refused.message
+      error = reason
+    case .keep(let notice):
+      error = notice
     }
   }
 
