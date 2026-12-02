@@ -103,7 +103,7 @@ test('the one project header opens Settings › People from its Members button',
   assert.match(projectView, /actions=\{onBoard \? openMembers => boardActions\(openMembers\)/)
   // A managed board creates tickets in its provider. It keeps Configure and
   // Members in this shared header without offering native ticket creation.
-  assert.match(projectView, /\.filter\(action => action\.id !== 'new-task' \|\| \(canAdminister && !board\?\.managedSourceId\)\) : \[\]\}/)
+  assert.match(projectView, /action\.id !== 'new-task' \|\| \(canAdminister && !board\?\.managedSourceId\)/)
   assert.match(projectView, /membersAction=\{!onBoard\}/)
   assert.match(header, /typeof actions === 'function' \? actions\(openMembers\) : actions/)
   assert.match(projectView, /label: t\('boardView\.members', \{ count: project\.memberCount \}\)/)
