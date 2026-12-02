@@ -20,6 +20,7 @@ struct NativeInteractiveChatCard: View {
   let component: String
   let navigate: (String) -> Void
   let openInWeb: (() -> Void)?
+  let runChanged: () -> Void
 
   private var agentCardID: String? {
     let pointer = message["metadata"]["agentCard"]
@@ -43,9 +44,9 @@ struct NativeInteractiveChatCard: View {
     case "AppSetup":
       NativeAppSetupCard(api: api, message: message, navigate: navigate, openInWeb: openInWeb)
     case "ContinueRun":
-      NativeRunActionCard(api: api, message: message, kind: .continueRun, openInWeb: openInWeb)
+      NativeRunActionCard(api: api, message: message, kind: .continueRun, openInWeb: openInWeb, changed: runChanged)
     case "RestartRun":
-      NativeRunActionCard(api: api, message: message, kind: .restartRun, openInWeb: openInWeb)
+      NativeRunActionCard(api: api, message: message, kind: .restartRun, openInWeb: openInWeb, changed: runChanged)
     case "Permissions":
       NativeScopeRequestCard(message: message, navigate: navigate)
     default:

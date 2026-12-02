@@ -80,6 +80,7 @@ struct ChatFailure: LocalizedError {
   /// What the server answered, when it did: a refusal carries its status and its machine code.
   var status: Int?
   var code = ""
+  var details: ChatValue = .null
   var errorDescription: String? { message }
   /// A 4xx answer is known not to have accepted a request. Transport failures and 5xx leave the outcome unknown.
   var refusedDefinitively: Bool {

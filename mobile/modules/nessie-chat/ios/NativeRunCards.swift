@@ -8,6 +8,7 @@ struct NativeRunActionCard: View {
   let message: ChatValue
   let kind: Kind
   let openInWeb: (() -> Void)?
+  let changed: () -> Void
   @State private var busy = false
   @State private var done = false
   @State private var problem: String?
@@ -33,6 +34,7 @@ struct NativeRunActionCard: View {
       do {
         try await api.get("/api/runs/" + run + (kind == .continueRun ? "/continue" : "/restart"), "POST", [:])
         done = true
+        changed()
       } catch {
         problem = error.localizedDescription
       }

@@ -21,8 +21,8 @@ final class ChannelsHomeStore: ObservableObject {
   private var pages: [String: ChatAPI] = [:]
   private var events: Task<Void, Never>?
   private var readiness: Task<Void, Never>?
-  /// When each local agent's computer was last asked, and which agents were asked.
-  private var availabilityReadAt = Date.distantPast
+  private var peoplePresence: Task<Void, Never>?
+  private var availabilityExpiry: Task<Void, Never>?
   private var availabilityRequest = UUID()
   private var candidateIDs: Set<String> = []
   private var lastEventID = ""
@@ -72,15 +72,23 @@ final class ChannelsHomeStore: ObservableObject {
     readiness = Task { [weak self] in
       while !Task.isCancelled {
         guard let self, self.api.isActive else { return }
-        await self.readLive()
-        try? await Task.sleep(for: .seconds(20))
+        await self.readReadiness()
+        try? await Task.sleep(for: .seconds(30))
+      }
+    }
+    peoplePresence = Task { [weak self] in
+      while !Task.isCancelled {
+        do { try await Task.sleep(for: .seconds(20)) } catch { return }
+        guard let self, self.api.isActive else { return }
+        await self.readPresence()
       }
     }
   }
 
-  func readLive(force: Bool = false) async {
-    await readPresence()
-    if force || Date().timeIntervalSince(availabilityReadAt) >= 30 { await readReadiness() }
+  func readLive() async {
+    async let people: Void = readPresence()
+    await readReadiness()
+    await people
   }
 
   private func readPresence() async {
@@ -113,10 +121,10 @@ final class ChannelsHomeStore: ObservableObject {
       for (id, answer) in answers where candidateIDs.contains(id) { current.availability[id] = answer }
       if current.availability != data?.availability {
         data = current
+        api.cachedHome = current
         compose()
       }
     }
-    availabilityReadAt = Date()
   }
 
   /// Mark what is waiting read, then read the home again so every count follows.
@@ -153,7 +161,10 @@ final class ChannelsHomeStore: ObservableObject {
     events = nil
     readiness?.cancel()
     readiness = nil
-    availabilityReadAt = .distantPast
+    peoplePresence?.cancel()
+    peoplePresence = nil
+    availabilityExpiry?.cancel()
+    availabilityExpiry = nil
     availabilityRequest = UUID()
     candidateIDs = []
     pending?.cancel()
@@ -201,7 +212,20 @@ final class ChannelsHomeStore: ObservableObject {
 
   private func compose() {
     guard let data else { return }
-    var next = data.menu(collapsed: collapsed)
+    let now = Date()
+    // A published answer stops being current at validUntil even if its next network read stalls.
+    availabilityExpiry?.cancel()
+    let expiry = data.availability.values.lazy.filter {
+      ($0.state == "online" || $0.state == "offline") && $0.until > now
+    }.map(\.until).min()
+    if let expiry {
+      availabilityExpiry = Task { [weak self] in
+        do { try await Task.sleep(for: .seconds(min(expiry.timeIntervalSince(now), 86_400))) } catch { return }
+        guard let self, self.api.isActive else { return }
+        self.compose()
+      }
+    }
+    var next = data.menu(collapsed: collapsed, now: now)
     if focused {
       // Focus mode mutes attention cues, as the web menu does.
       next.column = MenuColumn(id: next.column.id, label: next.column.label, entries: next.column.entries.map {
@@ -428,7 +452,7 @@ struct ChannelsHomeView: View {
           .frame(maxWidth: .infinity, maxHeight: .infinity).background(palette.list)
           .refreshable {
             await store.reload()
-            await store.readLive(force: true)
+            await store.readLive()
           }
       } else if let problem = store.problem {
         ContentUnavailableView {

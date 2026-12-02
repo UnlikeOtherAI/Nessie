@@ -28,22 +28,6 @@ extension ChatValue {
     return name
   }
 
-  /// The run a budget-stop notice can continue: continuable, with a checkpoint to resume from.
-  var continuableRun: String? {
-    let stop = self["metadata"]["runStop"]
-    guard stop["continuable"].yes, !stop["checkpointId"].text.isEmpty, !stop["runId"].text.isEmpty,
-      !stop["stopReason"].text.isEmpty
-    else { return nil }
-    return stop["runId"].text
-  }
-
-  /// The failed run whose request a notice can start again.
-  var restartableRun: String? {
-    let restart = self["metadata"]["runRestart"]
-    guard restart["restartable"].yes, !restart["runId"].text.isEmpty else { return nil }
-    return restart["runId"].text
-  }
-
   /// A copy of a reply into the channel names the thread it came from.
   var broadcastRoot: String? {
     let root = self["metadata"]["replyBroadcast"]["rootMessageId"].text

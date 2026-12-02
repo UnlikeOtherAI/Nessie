@@ -136,8 +136,10 @@ struct ChatConversation: View {
     if older { await store.loadOlder() } else { try await store.refresh() }
   }
   private func isVisible(_ m: ChatValue) -> Bool {
-    m["role"].text != "system" || (workEventLabel(m["metadata"]["ticketWorkEvent"]["kind"].text) != nil
-      && !m["metadata"]["ticketWorkEvent"]["summary"].text.isEmpty)
+    if m["role"].text != "system" { return true }
+    let event = m["metadata"]["ticketWorkEvent"]
+    return ChatCards.plan(m).components.contains("TicketWorkEvent")
+      && workEventLabel(event["kind"].text) != nil && !event["summary"].text.isEmpty
   }
   /// Which message the person had not read when they came here. Taken before the conversation is
   /// marked read, from the room's own count; a room's count includes its threads' replies, so
@@ -497,11 +499,8 @@ struct ChatConversation: View {
                 }
               }
           }
-          ChatCards(channel: channel, api: api, message: m, navigate: navigate)
+          ChatCards(channel: channel, api: api, message: m, navigate: navigate, runChanged: store.requestRefresh)
           if m["attachmentCount"] != .number(0) { MessageFiles(api: api, messageID: m.id) }
-          if m.continuableRun != nil || m.restartableRun != nil {
-            ChatRunNotice(api: api, message: m) { store.requestRefresh() }
-          }
           if let origin = m.broadcastRoot, root == nil {
             Button(L("from a thread")) { navigate(roomPath + "/replies/" + origin) }
               .font(.caption2.weight(.semibold)).foregroundStyle(palette.link)

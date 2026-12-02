@@ -17,6 +17,7 @@ struct ChatCards: View {
   let api: ChatAPI
   let message: ChatValue
   let navigate: (String) -> Void
+  let runChanged: () -> Void
 
   static func plan(_ message: ChatValue) -> ChatCardCatalogue.Plan {
     ChatCardCatalogue.plan(
@@ -54,7 +55,7 @@ struct ChatCards: View {
         } else if NativeInteractiveChatCard.handles.contains(component) {
           NativeInteractiveChatCard(
             api: api, channel: channel, message: message, component: component, navigate: navigate,
-            openInWeb: openInWeb)
+            openInWeb: openInWeb, runChanged: runChanged)
         }
       }
       if let openInWeb, needsWeb { ChatCardLink(title: L("Open conversation"), action: openInWeb) }

@@ -167,60 +167,6 @@ struct ChatReplySummary: View {
   }
 }
 
-/// Continue and Restart under the notice a stopped or failed run left.
-struct ChatRunNotice: View {
-  @EnvironmentObject private var palette: ChatPalette
-  let api: ChatAPI
-  let message: ChatValue
-  let changed: () -> Void
-  @State private var busy = false
-  @State private var finished = false
-  @State private var outcome: (text: String, failed: Bool)?
-
-  private func act(_ run: String, restart: Bool) {
-    guard !busy else { return }
-    busy = true
-    outcome = nil
-    Task {
-      defer { busy = false }
-      do {
-        try await api.get("/api/runs/" + run + (restart ? "/restart" : "/continue"), "POST", [:])
-        finished = true
-        outcome = (L(restart ? "Run restarted" : "Run continued"), false)
-        changed()
-      } catch {
-        if Task.isCancelled { return }
-        let reason = error.localizedDescription
-        let fallback = L(restart ? "Could not restart the run" : "Could not continue the run")
-        outcome = (reason.isEmpty ? fallback : reason, true)
-      }
-    }
-  }
-
-  private func button(_ title: String, run: String, restart: Bool) -> some View {
-    Button {
-      act(run, restart: restart)
-    } label: {
-      Text(busy ? L(restart ? "Restarting…" : "Continuing…") : title)
-        .font(.footnote.weight(.semibold)).foregroundStyle(palette.contentOnAccent)
-        .padding(.horizontal, 14).frame(minHeight: 44)
-        .background(palette.contentAccent, in: RoundedRectangle(cornerRadius: 10))
-    }.disabled(busy).opacity(busy ? 0.6 : 1)
-  }
-
-  var body: some View {
-    VStack(alignment: .leading, spacing: 6) {
-      if !finished {
-        if let run = message.continuableRun { button(L("Continue"), run: run, restart: false) }
-        if let run = message.restartableRun { button(L("Restart"), run: run, restart: true) }
-      }
-      if let outcome {
-        Text(outcome.text).font(.caption).foregroundStyle(outcome.failed ? palette.danger : palette.textMuted)
-      }
-    }
-  }
-}
-
 func chatThoughtLabel(_ thought: ChatThought) -> String {
   switch thought.kind {
   case "status":
