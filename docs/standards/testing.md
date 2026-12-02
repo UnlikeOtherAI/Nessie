@@ -156,10 +156,10 @@ a missing Prisma delegate is not a revoked user scenario.
 
 ## CI with isolated databases
 
-CI runs the package suites as eight legs of the `test-legs` job, each on its
+CI runs the package suites across the API shard and package test jobs, each on its
 own runner with its own freshly migrated Postgres, and the required `Test`
 check passes only when every leg did. `CI_TEST_GROUP` selects a leg and
-`CI_TEST_SHARD` (`i/n`) splits it: the API suite in three shards, the worker's
+`CI_TEST_SHARD` (`i/n`) splits it: the API suite in twenty shards, the worker's
 unit suite, its database suite in two shards, the executor packages
 (`@nessie/executor`, `@nessie/executor-manage`, `@nessie/mcp-manage`, the last
 eight minutes of the leg they used to share), and every other package. A leg
@@ -175,6 +175,10 @@ suites on a two-vCPU runner a session host took half a minute just to load.
 The split replaced one runner that held every suite
 and took 25-31 minutes. No build runs while tests import its output. What a
 leg skips because it already passed is in [Turbo's cache in CI](#turbos-cache-in-ci).
+
+The CI install action shares installed workspace packages through GitHub Actions storage. An exact hit skips the frozen install and its private-package preparation. The key covers the runner platform, Node version, dependency declarations, lockfiles, patches and install configuration. Editing test scripts keeps the cache warm. Workspace install hooks force a fresh install because they can read source or generate files outside the cached directories. On a miss, pnpm can reuse its package store and pinned tool download. Once main saves an install, branches with the same inputs can restore it. A new lockfile used only on one branch warms that branch until it lands on main.
+
+API preparation checks out the tested revision and its pinned submodules once. A weekly Git bundle from main seeds common history across branches. Preparation generates Prisma, builds the prerequisites and uploads the source and outputs as a single Actions artifact. Twenty runners unpack that revision and each migrates its own database. The small fixture databases disable PostgreSQL JIT so repeated entitlement queries spend their time executing against the fixtures instead of compiling query plans.
 
 Linux test legs install tmux before running the executor's interactive tests,
 from the package lists the runner image already has. The lists are refreshed
@@ -337,10 +341,10 @@ mechanisms, all in `.github/workflows/ci.yml`:
   (`turbo.json`). CI migrates a new database on every run, so that is
   everything a suite reads, and an unchanged package's pass is replayed. This
   also avoids re-testing unchanged inputs when root changes require full scope.
-- **The API and worker legs** run a package script Turbo does not, so they are
+- **The worker legs** run a package script Turbo does not, so they are
   skipped by the same hash with the script and shard added
   (`scripts/ci-tests.mjs`: `legPassKey`), recorded as a `test-pass-<key>` cache
-  entry when the leg passes.
+  entry when the leg passes. The API records one pass for the complete suite after all twenty shards succeed. The nightly run bypasses both pass lookups.
 
 - **The app image's build** (`infrastructure/docker/Dockerfile.app`) reads the
   same cache through the runner's network: its 36 lint and build tasks hash to
