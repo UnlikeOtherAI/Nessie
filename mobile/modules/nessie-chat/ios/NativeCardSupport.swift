@@ -1,17 +1,8 @@
 import SwiftUI
 import UIKit
 
-/// The one frame every interactive card draws in, the same material the display cards use.
-struct NativeCardPanel<Content: View>: View {
-  private let content: Content
-  init(@ViewBuilder content: () -> Content) { self.content = content() }
-  var body: some View {
-    VStack(alignment: .leading, spacing: 10) { content }
-      .padding(12)
-      .frame(maxWidth: .infinity, alignment: .leading)
-      .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 12))
-  }
-}
+/// All interactive and display cards share the conversation's themed surface.
+typealias NativeCardPanel<Content: View> = ChatCardShell<Content>
 
 /// "Open conversation": the web presenter of the same message, for what a card does not do natively.
 struct NativeCardHandoff: View {
@@ -122,5 +113,29 @@ struct NativeCardStatus: View {
       .padding(.horizontal, 8).padding(.vertical, 3)
       .foregroundStyle(warning ? palette.warning : palette.textMuted)
       .background((warning ? palette.warning : palette.textMuted).opacity(0.14), in: Capsule())
+  }
+}
+
+/// Live state that open cards read to know they should read themselves again. A card id moves its
+/// own revision; `everything` moves when something changed that names no card.
+struct ChatCardRevisions: Equatable {
+  var byCard: [String: Int] = [:]
+  var everything = 0
+
+  func revision(_ card: String) -> String { String(everything) + "/" + String(byCard[card] ?? 0) }
+
+  mutating func bump(_ card: String?) {
+    if let card, !card.isEmpty { byCard[card, default: 0] += 1 } else { everything += 1 }
+  }
+}
+
+private struct ChatCardRevisionsKey: EnvironmentKey {
+  static let defaultValue = ChatCardRevisions()
+}
+
+extension EnvironmentValues {
+  var chatCardRevisions: ChatCardRevisions {
+    get { self[ChatCardRevisionsKey.self] }
+    set { self[ChatCardRevisionsKey.self] = newValue }
   }
 }

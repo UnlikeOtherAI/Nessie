@@ -1,10 +1,30 @@
 import SwiftUI
 
+/// What a decision view needs from the card around it.
+struct NativeApprovalEnv {
+  let api: ChatAPI
+  let id: String
+  let gate: ChatValue
+  let approval: ChatValue
+  /// The card and the request both say pending, nobody has answered it here and it has not run out.
+  let active: Bool
+  let busy: Bool
+  /// Counts refused presses, so a view that read something before the press reads it again.
+  let refusals: Int
+  let navigate: (String) -> Void
+  let openInWeb: (() -> Void)?
+  let decide: (_ resolution: String, _ note: String?, _ revision: Int?) -> Void
+
+  var context: ChatValue { approval["context"] }
+}
+
 /// The in-conversation doorway of a suspended tool gate or a proposed publication
 /// (`metadata.approvalGate`). It resolves the opaque approval id through the same viewer-scoped endpoint as
-/// the web card and answers it with `POST /api/approvals/:id/resolve`. An email is approved only after its
-/// complete frozen draft has been read and shown. Requests that need their own form (customer record
-/// changes, outreach batches, DeepCRM continuations, ticket comments and customer replies) stay on the web.
+/// the web card and answers it with `POST /api/approvals/:id/resolve`. Each kind shows exactly what the person
+/// authorises before a press is offered: an email's complete frozen draft, a ticket comment and its
+/// screenshots, an outreach batch as the person reads it, a customer record change as the viewer reads it, and
+/// DeepCRM's request with the viewer's standing. A kind whose authority sits elsewhere is read-only here and
+/// says where it is answered.
 struct NativeApprovalCard: View {
   @EnvironmentObject private var palette: ChatPalette
   @Environment(\.chatCardRevisions) private var revisions
@@ -13,53 +33,20 @@ struct NativeApprovalCard: View {
   let navigate: (String) -> Void
   let openInWeb: (() -> Void)?
   @State private var approval: ChatValue = .null
-  @State private var draft: ChatValue = .null
-  @State private var draftFailed = false
   @State private var problem: String?
   @State private var busy = false
   @State private var settled: String?
+  @State private var refusals = 0
 
   private var gate: ChatValue { message["metadata"]["approvalGate"] }
   private var approvalID: String { gate["approvalId"].text }
-  private var tool: String { gate["toolName"].text }
-  private var context: ChatValue { approval["context"] }
-  private var status: String { settled ?? (approval == .null ? gate["status"].text : approval["status"].text) }
-  private var active: Bool {
-    gate["status"].text == "pending" && approval["status"].text == "pending" && settled == nil
-  }
+  private var kind: NativeApprovalKind { .of(gate: gate, approval: approval) }
+  private var active: Bool { NativeApprovalModel.isLive(gate: gate, approval: approval, settled: settled) }
 
-  /// Kinds whose approval is another feature's own form.
-  private static let webActions: Set<String> = [
-    "deepcrm.tool.continue", "clients.batch.send", "clients.record.apply"
-  ]
-
-  private var needsWeb: Bool {
-    Self.webActions.contains(gate["action"].text) || Self.webActions.contains(approval["action"].text)
-      || tool == "clients_reply" || (tool == "ticket_comment_add" && context["publicationPreview"].yes)
-  }
-
-  private var draftPath: String? {
-    switch tool {
-    case "gmail_draft_send": "/api/gmail/drafts/approvals/" + approvalID + "/draft"
-    case "email_send": "/api/agent-email/approvals/" + approvalID + "/draft"
-    case "email_subscribers_send": "/api/agent-email/approvals/" + approvalID + "/subscriber-email"
-    case "mailbox_send": "/api/mailbox-connections/approvals/" + approvalID + "/draft"
-    default: nil
-    }
-  }
-  private var isMail: Bool { draftPath != nil }
-  private var canApprove: Bool { active && !busy && (!isMail || draft != .null) }
-
-  private var headline: String {
-    if !context["headline"].text.isEmpty { return context["headline"].text }
-    if !approval["reason"].text.isEmpty { return approval["reason"].text }
-    switch gate["action"].text {
-    case "knowledge.page.publish": return L("A page is waiting to be published.")
-    case "agent.todo_template.publish": return L("A to-do template is waiting for approval.")
-    default:
-      let named = tool.isEmpty ? gate["action"].text : tool
-      return String(format: L("The agent is waiting before it can run %@."), named)
-    }
+  private var status: String {
+    if let settled { return settled }
+    let read = approval == .null ? gate["status"].text : approval["status"].text
+    return read == "pending" && NativeApprovalModel.isExpired(approval) ? "expired" : read
   }
 
   private var statusLabel: String {
@@ -72,147 +59,94 @@ struct NativeApprovalCard: View {
     }
   }
 
+  private var title: String {
+    if kind == .ticketPublication, status == "approved" { return L("Action approved") }
+    guard kind == .deepCrm, let deep = NativeDeepCrmContext(approval["context"]["deepCrm"]) else {
+      return L("Needs your approval")
+    }
+    return L(deep.kind == .confirm ? "Confirmation needed · DeepCRM" : "Approval needed · DeepCRM")
+  }
+
+  private var env: NativeApprovalEnv {
+    NativeApprovalEnv(api: api, id: approvalID, gate: gate, approval: approval, active: active, busy: busy,
+      refusals: refusals, navigate: navigate, openInWeb: openInWeb, decide: resolve)
+  }
+
   // MARK: Reading and answering
 
-  @MainActor private func load() async {
+  @MainActor private func load(clearProblem: Bool = true) async {
     guard UUID(uuidString: approvalID) != nil else {
       problem = L("Approval details are no longer available.")
       return
     }
     do {
       let read = try await api.get("/api/approvals/" + approvalID)
-      guard read.id == approvalID else { throw ChatFailure(message: L("Approval details are no longer available.")) }
-      approval = read
-      problem = nil
-      if gate["status"].text == "pending", read["status"].text == "pending", let draftPath {
-        do {
-          draft = try await api.get(draftPath)
-          draftFailed = false
-        } catch {
-          draft = .null
-          draftFailed = true
-        }
+      guard NativeApprovalModel.bound(gate: gate, approval: read) else {
+        throw ChatFailure(message: L("Approval details are no longer available."))
       }
-    } catch { problem = L("Approval details are no longer available.") }
+      approval = read
+      if clearProblem { problem = nil }
+    } catch {
+      if Task.isCancelled { return }
+      approval = .null
+      problem = L("Approval details are no longer available.")
+    }
   }
 
-  private func resolve(_ resolution: String) {
-    guard active, !busy, resolution == "rejected" || canApprove else { return }
+  /// One answer, sent once. The server decides whether this person may give it and whether the request still
+  /// stands; a refusal is shown in the server's own words and the request is read again.
+  private func resolve(_ resolution: String, _ note: String?, _ revision: Int?) {
+    guard active, !busy, resolution == "approved" || resolution == "rejected" else { return }
+    var body: [String: Any] = ["resolution": resolution]
+    if let note = note?.trimmingCharacters(in: .whitespacesAndNewlines), !note.isEmpty {
+      body["note"] = String(note.prefix(2000))
+    }
+    if resolution == "approved", let revision, revision > 0 { body["outreachReview"] = ["expectedRevision": revision] }
     busy = true
+    problem = nil
     Task {
       defer { busy = false }
       do {
-        try await api.get("/api/approvals/" + approvalID + "/resolve", "POST", ["resolution": resolution])
+        try await api.get("/api/approvals/" + approvalID + "/resolve", "POST", body)
         settled = resolution
-        draft = .null
         await load()
-      } catch { problem = L("Could not resolve approval") + ": " + error.localizedDescription }
+      } catch {
+        problem = L("Could not resolve approval") + ": " + error.localizedDescription
+        refusals += 1
+        await load(clearProblem: false)
+      }
     }
-  }
-
-  /// The thing being decided, when it has a page of its own.
-  private var subject: (label: String, path: String)? {
-    let page = context["pageId"].text
-    let space = context["spaceId"].text
-    if gate["action"].text == "knowledge.page.publish", UUID(uuidString: page) != nil, UUID(uuidString: space) != nil {
-      return (L("Open page"), "/knowledge-base?spaceId=" + space + "&pageId=" + page)
-    }
-    let agent = approval["agentId"].text
-    if gate["action"].text == "agent.todo_template.publish", UUID(uuidString: agent) != nil {
-      return (L("Open to-dos"), "/admin/agents/" + agent + "?tab=activity")
-    }
-    return nil
   }
 
   // MARK: Drawing
 
   var body: some View {
     NativeCardPanel {
-      if needsWeb {
-        Text(L("Needs your approval")).font(.caption.weight(.semibold)).foregroundStyle(palette.warning)
-        NativeCardHandoff(openInWeb: openInWeb)
-      } else if approval == .null, problem == nil {
+      if approval == .null, problem == nil {
         ProgressView()
       } else if approval != .null {
-        approvalBody
+        HStack {
+          Text(title).font(.caption.weight(.semibold)).foregroundStyle(palette.warning)
+          Spacer()
+          if !active { NativeCardStatus(text: statusLabel) }
+        }
+        decision
       }
       if let problem {
         NativeCardProblem(message: problem, retry: { Task { await load() } }, openInWeb: openInWeb)
       }
     }
-    .task(id: approvalID + "/" + revisions.revision(approvalID)) { if !needsWeb { await load() } }
+    .task(id: approvalID + "/" + revisions.revision(approvalID)) { await load() }
   }
 
-  @ViewBuilder private var approvalBody: some View {
-    HStack {
-      Text(L("Needs your approval")).font(.caption.weight(.semibold)).foregroundStyle(palette.warning)
-      Spacer()
-      if !active { NativeCardStatus(text: statusLabel) }
-    }
-    Text(headline).font(.headline)
-    if !context["audience"].text.isEmpty { Text(context["audience"].text).font(.subheadline.weight(.semibold)) }
-    if !context["boundaryReason"].text.isEmpty {
-      let reason = context["boundaryReason"].text
-      Text(isMail ? reason : L("Your assistant wasn’t sure this fits your note, so it’s asking.") + " " + reason)
-        .font(.caption).foregroundStyle(palette.textMuted)
-    }
-    details
-    mailDraft
-    if let subject { NativeCardButton(title: subject.label) { navigate(subject.path) } }
-    if active {
-      HStack {
-        NativeCardButton(title: isMail ? L("Send") : L("Approve"), prominent: true, disabled: !canApprove) {
-          resolve("approved")
-        }
-        NativeCardButton(title: L("Cancel"), disabled: busy) { resolve("rejected") }
-        if busy { ProgressView() }
-      }
-    }
-  }
-
-  @ViewBuilder private var details: some View {
-    let summary = context["inputSummary"].text
-    if !summary.isEmpty, !isMail {
-      if context["contentPreview"].yes {
-        Text(summary).font(.caption.monospaced()).textSelection(.enabled)
-      } else {
-        DisclosureGroup(L("Details")) {
-          Text(summary).font(.caption.monospaced()).textSelection(.enabled)
-            .frame(maxWidth: .infinity, alignment: .leading)
-        }.font(.caption)
-      }
-    }
-  }
-
-  /// The complete frozen email, shown before anyone can send it.
-  @ViewBuilder private var mailDraft: some View {
-    if isMail, active {
-      if draft != .null {
-        VStack(alignment: .leading, spacing: 4) {
-          row(L("From"), draft["mailboxAddress"].text)
-          row(L("To"), draft["to"].items.map(\.text).joined(separator: ", "))
-          if !draft["cc"].items.isEmpty { row(L("Cc"), draft["cc"].items.map(\.text).joined(separator: ", ")) }
-          if !draft["bcc"].items.isEmpty { row(L("Bcc"), draft["bcc"].items.map(\.text).joined(separator: ", ")) }
-          row(L("Subject"), draft["subject"].text)
-          Divider()
-          Text(draft["text"].text).textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading)
-          ForEach(Array(draft["attachments"].items.enumerated()), id: \.offset) { _, file in
-            Label(file["filename"].text, systemImage: "paperclip").font(.caption)
-          }
-        }
-      } else if draftFailed {
-        Text(L("The complete email can no longer be read. It cannot be approved."))
-          .font(.caption).foregroundStyle(palette.danger)
-      } else {
-        HStack { ProgressView(); Text(L("Loading the full email to send…")).font(.caption) }
-      }
-    }
-  }
-
-  private func row(_ label: String, _ value: String) -> some View {
-    HStack(alignment: .firstTextBaseline) {
-      Text(label).font(.caption).foregroundStyle(palette.textMuted).frame(width: 64, alignment: .leading)
-      Text(value).textSelection(.enabled)
+  @ViewBuilder private var decision: some View {
+    switch kind {
+    case .deepCrm: NativeDeepCrmApproval(env: env)
+    case .outreach: NativeOutreachApproval(env: env)
+    case .record: NativeRecordApproval(env: env)
+    case .ticketPublication: NativeTicketApproval(env: env)
+    case .clientsReply: NativeClientsReplyApproval(env: env)
+    case .tool: NativeToolApproval(env: env, mail: NativeMailSource.of(tool: gate["toolName"].text))
     }
   }
 }

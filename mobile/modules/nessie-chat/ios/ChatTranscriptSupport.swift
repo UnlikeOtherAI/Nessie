@@ -176,27 +176,3 @@ final class ChatAvatarStore {
     return "data:" + type + ";base64," + data.base64EncodedString()
   }
 }
-
-/// Live state that open cards read to know they should read themselves again. A card id moves its
-/// own revision; `everything` moves when something changed that names no card.
-struct ChatCardRevisions: Equatable {
-  var byCard: [String: Int] = [:]
-  var everything = 0
-
-  func revision(_ card: String) -> String { String(everything) + "/" + String(byCard[card] ?? 0) }
-
-  mutating func bump(_ card: String?) {
-    if let card, !card.isEmpty { byCard[card, default: 0] += 1 } else { everything += 1 }
-  }
-}
-
-private struct ChatCardRevisionsKey: EnvironmentKey {
-  static let defaultValue = ChatCardRevisions()
-}
-
-extension EnvironmentValues {
-  var chatCardRevisions: ChatCardRevisions {
-    get { self[ChatCardRevisionsKey.self] }
-    set { self[ChatCardRevisionsKey.self] = newValue }
-  }
-}

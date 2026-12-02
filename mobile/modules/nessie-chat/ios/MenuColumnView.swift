@@ -287,9 +287,15 @@ private struct MenuColumnEntry: View {
   }
   private var accessibilityState: String {
     let expansion = entry.expanded.map { L($0 ? "Expanded" : "Collapsed") }
-    let presence: String? = entry.presence.flatMap {
-      $0 == "online" ? L("Online") : $0 == "away" ? L("Away")
-        : $0 == "offline" || $0 == "unavailable" ? L("Offline") : nil
+    let presence: String? = entry.presence.flatMap { state in
+      switch state {
+      case "online", "active": L("Online")
+      case "away": L("Away")
+      case "offline": L("Offline")
+      case "unavailable": L("Local model offline")
+      case "unknown": L("Local model availability unknown")
+      default: nil
+      }
     }
     let details = [entry.hint, presence, entry.countLabel ?? entry.count, entry.unreadLabel ?? entry.unread,
       entry.badgeLabel ?? entry.badge, expansion].compactMap { $0 }
