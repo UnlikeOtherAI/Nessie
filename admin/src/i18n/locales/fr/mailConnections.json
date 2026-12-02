@@ -96,7 +96,8 @@
     "evidenceLine": "Éléments : {{evidence}}",
     "evidenceEntry": "{{source}} {{score}}{{trusted}}",
     "trusted": "source fiable",
-    "noEvidence": "aucun"
+    "noEvidence": "aucun",
+    "existingAssistant": "Votre assistant personnel peut déjà l’utiliser, sauf si vous l’avez désactivé dans Agents autorisés."
   },
   "panel": {
     "teamTitle": "Boîtes partagées",

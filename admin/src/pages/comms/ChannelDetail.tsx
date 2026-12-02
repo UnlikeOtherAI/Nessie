@@ -20,6 +20,7 @@ import { WhatsAppTemplatesLine } from '../../components/features/comms/outreach-
 import { SharedMailReconnectNotice } from './SharedMailReconnectNotice'
 import { MailAiAppsDoorway } from '../../components/features/paired-agents/MailAiAppsDoorway'
 import { EditMailbox } from '../../components/features/mailbox-connections/EditMailbox'
+import { RenameChannel } from './RenameChannel'
 import { WhatsAppChannel } from './WhatsAppChannel'
 
 const EmailChannel = ({ endpoint }: { endpoint: CommsEndpoint }) => {
@@ -33,7 +34,11 @@ const EmailChannel = ({ endpoint }: { endpoint: CommsEndpoint }) => {
       {endpoint.provider === 'whatsapp' ? <WhatsAppTemplatesLine /> : null}
       {/* A channel on a connected mailbox is edited here; the server says who may. */}
       {endpoint.mailboxConnectionId && endpoint.canEditMailbox
-        ? <div className="pb-3"><EditMailbox connectionId={endpoint.mailboxConnectionId} /></div> : null}
+        ? <div className="pb-3"><EditMailbox connectionId={endpoint.mailboxConnectionId} /></div>
+        // A Google-backed email channel has no stored sign-in to edit: its name is what there is to change.
+        : endpoint.provider === 'email' && !endpoint.mailboxConnectionId && endpoint.canManage
+          && endpoint.status !== 'disconnected'
+          ? <div className="pb-3"><RenameChannel endpoint={endpoint} /></div> : null}
       <SharedMailReconnectNotice endpoint={endpoint} />
       <ChannelIncomingSection endpoint={endpoint} />
       {!endpoint.historyComplete ? <p className="mt-3 text-sm text-[color:var(--tx3)]">{t('accounts.historyIncomplete')}</p> : null}

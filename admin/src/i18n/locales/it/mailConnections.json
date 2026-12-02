@@ -96,7 +96,8 @@
     "evidenceLine": "Prove: {{evidence}}",
     "evidenceEntry": "{{source}} {{score}}{{trusted}}",
     "trusted": "affidabile",
-    "noEvidence": "nessuna"
+    "noEvidence": "nessuna",
+    "existingAssistant": "Il tuo assistente personale può già usarlo, a meno che tu non l’abbia disattivato in Agenti con accesso."
   },
   "panel": {
     "teamTitle": "Caselle condivise",

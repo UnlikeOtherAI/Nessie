@@ -96,7 +96,8 @@
     "evidenceLine": "Důkazy: {{evidence}}",
     "evidenceEntry": "{{source}} {{score}}{{trusted}}",
     "trusted": "důvěryhodný zdroj",
-    "noEvidence": "žádné"
+    "noEvidence": "žádné",
+    "existingAssistant": "Váš osobní asistent s ním už může pracovat, pokud jste to nevypnuli v části Agenti s přístupem."
   },
   "panel": {
     "teamTitle": "Sdílené schránky",
