@@ -15,6 +15,8 @@ import {
 } from '@nessie/agent-mail'
 import {
   MailboxConnectionError,
+  adoptableClientsMailbox,
+  adoptClientsMailboxAsPrivate,
   createMailboxConnection,
   deleteMailboxConnection,
   gmailInboxUsable,
@@ -143,6 +145,16 @@ export const registerMailboxConnectionRoutes = (
     })
     if (own) return { id: own.id, kind: 'mailbox_connection', scope: 'user' }
 
+    // Their own address, connected for Clients before Personal existed: offered as their private mailbox,
+    // from what is already stored, instead of asking for its password a second time.
+    if (input.scope !== 'team') {
+      const clients = await adoptableClientsMailbox(prisma, {
+        address: storedAddress, organizationId: input.organizationId, teamId: input.actor.teamId,
+        userId: input.actor.userId,
+      })
+      if (clients) return { adoptable: true, id: clients.id, kind: 'mailbox_connection', scope: 'team' }
+    }
+
     // A shared connection is an existence hint only in the selected team.
     // Restricted mail uses its Clients channel; never reveal another person's setup.
     if (
@@ -270,6 +282,35 @@ export const registerMailboxConnectionRoutes = (
         actorContext,
         // The address and the scope; never the username or the password.
         metadata: { address: connection.address, scope: connection.scope },
+        outcome: 'success',
+        resourceId: connection.id,
+        resourceType: 'mailbox_connection',
+      })
+      return reply.code(201).send(createApiResponse(connection))
+    } catch (error) {
+      return refuse(reply, error)
+    }
+  })
+
+  // ── POST /api/mailbox-connections/:id/adopt ───────────────────────────────
+  // A member takes the address they connected for Clients only as their private
+  // mailbox too. Who holds a mailbox is a person's decision: no program's credential.
+  app.post('/api/mailbox-connections/:id/adopt', async (request, reply) => {
+    const actorContext = requireActorContext(request, reply)
+    if (!actorContext || !requireUserActor(actorContext, reply)) return reply
+    if (actorContext.actionContext.agentCredentialId) {
+      sendApiError(reply, 403, 'USER_REQUIRED', 'Take a mailbox as your own in your own session.')
+      return reply
+    }
+    const { id } = request.params as { id: string }
+    try {
+      const connection = await adoptClientsMailboxAsPrivate(prisma, {
+        actor: actingMember(actorContext), connectionId: id, organizationId: actorContext.tenant.organizationId,
+      })
+      await emitAuditEvent(prisma, {
+        action: 'mailbox.connection.created',
+        actorContext,
+        metadata: { address: connection.address, adoptedFromClientsMailbox: id, scope: 'user' },
         outcome: 'success',
         resourceId: connection.id,
         resourceType: 'mailbox_connection',

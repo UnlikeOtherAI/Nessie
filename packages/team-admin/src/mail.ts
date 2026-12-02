@@ -83,6 +83,8 @@ export {
   mailboxPersonalAssistantWhere, setMailboxAgentAccess,
 } from './mailbox-agent-access.js'
 
+export { adoptableClientsMailbox, adoptClientsMailboxAsPrivate } from './mailbox-adopt.js'
+
 export {
   loadEditableMailboxConnection,
   mailboxEditAuthority,

@@ -97,7 +97,11 @@
     "evidenceEntry": "{{source}} {{score}}{{trusted}}",
     "trusted": "důvěryhodný zdroj",
     "noEvidence": "žádné",
-    "existingAssistant": "Váš osobní asistent s ním už může pracovat, pokud jste to nevypnuli v části Agenti s přístupem."
+    "existingAssistant": "Váš osobní asistent s ním už může pracovat, pokud jste to nevypnuli v části Agenti s přístupem.",
+    "adoptLead": "Tuto adresu jste připojili pro Klienty.",
+    "adoptHelp": "Použijte ji i jako svou soukromou schránku, s heslem, které už Nessie má. Váš osobní asistent s ní pak může pracovat a její kanál v Klientech zůstane beze změny.",
+    "adoptAction": "Použít jako mou soukromou schránku",
+    "adoptFailed": "Tuto adresu se nepodařilo přidat jako vaši soukromou schránku. Zkuste to znovu."
   },
   "panel": {
     "teamTitle": "Sdílené schránky",

@@ -175,6 +175,25 @@ test('a mailbox of your own that needs its password again is still yours to open
   }
 })
 
+test('an address the person connected for Clients only is offered as their private mailbox', async () => {
+  // The fake holds a team row; the route asks for it by the caller, the team and Clients-only.
+  const { app, seen } = makeApp({ role: 'member', shared: true })
+  await app.ready()
+  try {
+    const response = await app.inject({
+      method: 'POST', url: '/api/mailbox-connections/discover', payload: { email: 'person@fastmail.com' },
+    })
+    assert.deepEqual(response.json().data.existingConnection, {
+      adoptable: true, id: CONNECTION_ID, kind: 'mailbox_connection', scope: 'team',
+    })
+    const where = seen.mailboxWhere.at(-1) as Record<string, unknown>
+    assert.deepEqual([where.clientsOnly, where.createdByUserId, where.teamId, where.ownerUserId],
+      [true, USER_ID, TEAM_ID, null], 'their own Clients address in this team, and nobody else’s')
+  } finally {
+    await app.close()
+  }
+})
+
 test('a manager sees a duplicate only in the explicitly selected shared-team target', async () => {
   const { app, seen } = makeApp({ shared: true, role: 'admin' })
   await app.ready()

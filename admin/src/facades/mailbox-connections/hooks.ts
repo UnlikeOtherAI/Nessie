@@ -136,6 +136,23 @@ export const useTestMailboxConnection = () => {
   })
 }
 
+/** Take an address connected for Clients only as the person's private mailbox, from what is stored. */
+export const useAdoptClientsMailbox = () => {
+  const apiClient = useApiClient()
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (connectionId: string) =>
+      apiClient.post<MailboxConnectionRecord>(`/api/mailbox-connections/${connectionId}/adopt`, {}),
+    // The connect dialog shows the refusal.
+    onError: () => undefined,
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: mailboxConnectionKeys.list })
+      void queryClient.invalidateQueries({ queryKey: accountKeys.all })
+      void queryClient.invalidateQueries({ queryKey: connectedMailKeys.accounts() })
+    },
+  })
+}
+
 /** The connection an edit form starts from; the server answers only for people who may save it. */
 export const useEditableMailbox = (connectionId: string) => {
   const apiClient = useApiClient()

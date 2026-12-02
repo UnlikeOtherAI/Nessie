@@ -22,6 +22,7 @@ const ScopedMailboxConnectionForm = (props: MailboxConnectionFormProps) => {
   const {
     beginOAuth, clearError, close, connect, connectMailbox, continueFromAddress,
     continueWithDiscovery, diagnosis, discovery, emailInput, error, form, helpOpen,
+    adoptExisting, isAdopting,
     isDiscovering, isSubmittingDiscovery, legToFix, notice, open, openExisting, providerAvailability,
     returnToAddress, screen, set, setHelpOpen, setNotice, setOpen,
     showManual, t, technicalDetails
@@ -109,6 +110,8 @@ const ScopedMailboxConnectionForm = (props: MailboxConnectionFormProps) => {
             if (discovery) void continueWithDiscovery(discovery, true)
           }}
           onConnect={connectMailbox}
+          adopting={isAdopting}
+          onAdopt={adoptExisting}
           onExisting={openExisting}
           onLabelChange={(value) => set('label', value)}
           onManual={showManual}
