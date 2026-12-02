@@ -147,6 +147,12 @@ export const TicketWorkSessionOriginSchema = z.object({
   actorUserId: z.string().uuid().optional(),
   contextId: z.string().min(1).optional(),
   startedAt: z.string().datetime(),
+  /**
+   * `reviewer`: the ticket's independent review session, started beside the
+   * implementing one to review its pull request. Absent for the implementing
+   * session, which every session recorded before roles existed is.
+   */
+  role: z.literal('reviewer').optional(),
 }).refine((origin) => Boolean(origin.policyId || (origin.actorUserId && origin.contextId)), {
   message: 'A session must name its owner and context, or its historical policy.',
 })
