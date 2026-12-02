@@ -400,7 +400,8 @@
       "Ein Agent gehört zu einem Team. Andere Teams in Ihrer Organisation sehen ihn, seine Unterhaltungen oder seine Dokumente nie.",
       "Niemand sonst sieht Ihre privaten Agenten, auch Organisationsinhaber und Administratoren nicht.",
       "Jede E-Mail, die ein Agent schreibt, wartet darauf, dass eine Person <strong>Senden</strong> drückt.",
-      "Um mit Agenten zu sprechen, ihre Arbeit zu lenken und auf ihre Fragen zu antworten, siehe <conversations>Mit einem Agenten arbeiten</conversations>."
+      "Um mit Agenten zu sprechen, ihre Arbeit zu lenken und auf ihre Fragen zu antworten, siehe <conversations>Mit einem Agenten arbeiten</conversations>.",
+      "Eine verbundene App wie ChatGPT oder Claude kann einen Agenten für Sie ändern, sobald Sie <strong>Agenten erstellen und ändern</strong> erlauben; siehe <connectAgents>Einen Agenten aus einer verbundenen App ändern</connectAgents>."
     ]
   }
 }

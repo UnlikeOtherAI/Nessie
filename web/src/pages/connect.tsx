@@ -93,6 +93,8 @@ codex mcp login nessie`}</code></pre>
       <p>{copy.can.phoneVerification}</p>
       <p>{copy.can.start}</p>
 
+      <GuideSection copy={copy.agents} id="change-agents" />
+
       <h2 id="mailbox-access">{copy.mail.heading}</h2>
       <p><Rich text={copy.mail.intro} /></p>
       <ul>

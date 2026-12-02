@@ -46,10 +46,27 @@
     "items": [
       "<strong>Verkmiðar:</strong> finna verkefni og borð, búa til, breyta og færa verkmiða, skrifa athugasemdir, hengja við skrár, og stjórna merkimiðum, gerðum verkmiða og gátlistum.",
       "<strong>Skjöl:</strong> lesa þekkingarsvæðin þín, semja og breyta skjölum og spreadsheet, og biðja þig um að birta skjal.",
-      "<strong>Viðskiptavinir:</strong> lestu leyfð samtöl og tengiliði viðskiptavina, stjórnaðu samtölum og listum og undirbúðu fréttabréf eða útsendingar. Svör viðskiptavina og útsendingar þurfa <strong>Message customers</strong>. Fréttabréf eru áfram send af manneskju."
+      "<strong>Viðskiptavinir:</strong> lestu leyfð samtöl og tengiliði viðskiptavina, stjórnaðu samtölum og listum og undirbúðu fréttabréf eða útsendingar. Svör viðskiptavina og útsendingar þurfa <strong>Message customers</strong>. Fréttabréf eru áfram send af manneskju.",
+      "<strong>Agents:</strong> lestu umboðsmennina sem þú sérð og hvernig hver þeirra er uppsettur. Með <strong>Búa til og breyta umboðsmönnum</strong> geturðu líka búið til umboðsmenn og breytt þeim sem þú mátt breyta."
     ],
     "phoneVerification": "Til að staðfesta símanúmerið þitt skaltu opna hlekkinn sem forritið gefur þér og slá inn SMS-kóðann í Nessie.",
     "start": "Hefðu samtal með einhverju á borð við „listaðu verkefnin mín í Nessie“."
+  },
+  "agents": {
+    "title": "Breyta umboðsmanni úr tengdu forriti",
+    "text": [
+      "Hakaðu við <strong>Búa til og breyta umboðsmönnum</strong> þegar þú tengist, og þá getur forritið breytt hvaða umboðsmanni sem þú mátt breyta, á sama hátt og síða umboðsmannsins í Nessie gerir. Biddu um það með einföldum orðum, til dæmis „Gefðu Copywriter söluskillinn okkar og vektu hann alla virka daga kl. 9:00“."
+    ],
+    "items": [
+      "<strong>Stillingar:</strong> nafn, starf, leiðbeiningar, persónuleiki, líkanstig og hugsun, áreynsla, vinnuumhverfi, röddin sem hann talar með í símtali, verkefnalistar og sjálfgefið kreditmark fyrir hverja keyrslu.",
+      "<strong>AGENTS.md og personality.md:</strong> forritið les og vistar þessar skrár með skjalatólum sínum. Þær halda nöfnunum sínum og aðeins sá sem má breyta umboðsmanninum getur vistað þær.",
+      "<strong>Skills, undirumboðsmenn, minni, teymisrými og kveikjur:</strong> hvaða skills hann notar, hverjum hann afhendir vinnu, hvort hann geymir minni, í hvaða teymisrýmum hann er og hvað vekur hann.",
+      "<strong>Verkfæri, skýjavafri og tölvur:</strong> hvað umboðsmaðurinn má nota, eins og <strong>Access</strong> sýnir það, og á hvaða tölvum hann má vinna."
+    ],
+    "after": [
+      "Hver breyting krefst sömu heimildar og á síðu umboðsmannsins. Varin verkfæri, skýjavafrinn, teymisrými og rofinn fyrir verkefnalista þurfa eiganda eða stjórnanda stofnunar. Að leyfa umboðsmanni að nota tölvu krefst einhvers sem stýrir þeirri tölvu.",
+      "Mynd umboðsmanns, undirskriftarleyndarmál vefkróks, flutningur umboðsmanns og eyðing hans eru áfram í Nessie."
+    ]
   },
   "mail": {
     "heading": "Spurningar um póstinn þinn",

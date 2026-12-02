@@ -196,6 +196,22 @@
       "Një kolonë, biletat e së cilës i merr një agjent, shfaq <strong>Rrjedhën e punës së agjentit</strong> dhe emrin e agjentit. Një kartelë ku punon një agjent e tregon këtë, dhe biletë tregon progresin e agjentit. Zhvendosja e biletës në E kryer, ose ricaktimi i saj, i jep fund punës së agjentit për të. Vetëm një veprim i një personi në tabelë nis punë të re; një agjent nuk nis vetë."
     ]
   },
+  "startedWork": {
+    "title": "Kur një agjent fillon punën në biletën tuaj",
+    "text": [
+      "Kur i caktoni një biletë një agjenti, ose e zhvendosni në një kolonë që e nis punën e agjentit, agjenti ju dërgon një kartë <strong>Puna filloi</strong> në bisedën tuaj me të."
+    ],
+    "items": [
+      "Karta tregon biletën, statusin e punës dhe <strong>Hap fijen e punës</strong>, ku agjenti publikon progresin e vet. Zgjidhni biletën për ta hapur.",
+      "Pyesni agjentin për punën në të njëjtën bisedë. Ai kujton se e ka dërguar kartën.",
+      "Një agjent privat i tregon vetëm pronarit të vet.",
+      "Agjenti e mban biletën deri sa të përfundojë. Ndërsa puna është aktive, ai e kontrollon të paktën një herë në orë.",
+      "Nëse puna kërkon një kompjuter dhe agjenti nuk ka asnjë në dispozicion, ai komenton në biletë se çfarë mungon dhe provon përsëri brenda orës."
+    ],
+    "after": [
+      "Puna me kod në kompjuterët tuaj, duke përfshirë se cilin agjent kodimi përdor, mbulohet në <development>Zhvillimi</development>."
+    ]
+  },
   "words": {
     "title": "Çfarë do të thonë fjalët",
     "items": [

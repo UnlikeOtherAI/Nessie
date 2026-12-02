@@ -38,6 +38,20 @@
       "lastAdmin": "Bendrinimas su projektu ar visa komanda taip pat leidžia komandos administratoriams tvarkyti kompiuterį. Vien organizacijos nuosavybė nesuteikia prieigos prie kieno nors asmeninio kompiuterio, o kompiuteris, prijungtas prie vienos komandos, niekada nepasirodo kitoje. Kompiuterio naudojimas neatveria kieno nors kito pokalbių jame."
     }
   },
+  "ownerControl": {
+    "title": "Išlaikykite kontrolę savo kompiuteriu",
+    "text": [
+      "Prijungtas kompiuteris lieka jūsų kontroliuojamas, kol galioja bet kuris jūsų prisijungimas prie Nessie. Tai nepriklauso nuo prisijungimo, kuriuo jį prijungėte, o kol jis prisijungęs, savo ryšį atnaujina pats.",
+      "Šie veiksmai vis tiek nutraukia jūsų kontrolę: atsijungimas visur, slaptažodžio ar dviejų veiksnių prisijungimo keitimas, išėjimas iš komandos ir kompiuterio pašalinimas."
+    ],
+    "steps": [
+      "Atidarykite kompiuterį skiltyje <strong>Administravimas</strong> › <strong>Kompiuteriai</strong>.",
+      "Jei jo puslapyje rašoma, kad Nessie negali patvirtinti, jog jis vis dar jums priklauso, pasirinkite <strong>Patvirtinti, kad tai mano</strong>."
+    ],
+    "after": [
+      "Kompiuteriui, prijungtam prieš 2026 m. gruodį, to reikia vieną kartą. Tą patį reikia bet kuriam kompiuteriui po atsijungimo visur arba slaptažodžio ar dviejų veiksnių prisijungimo keitimo. Mygtuką mato tik jūs kaip savininkas."
+    ]
+  },
   "operations": {
     "heading": "Ką agentas iš tikrųjų gali su juo daryti",
     "intro": "Operacijų žodynas yra fiksuotas kode, o ne konfigūruojamas kiekviename diegime. Jis skyla į dvi dalis, ir ši dalis lemia, ką reikia įdiegti: kai kurias operacijas Nessie Computer aptarnauja iš savo laikino katalogo be jokios virtualios mašinos, o likusios reikalauja vieno seanso svečio VM ant serverio.",

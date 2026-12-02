@@ -386,7 +386,7 @@
         "clientsSend": "Alt, en kunde modtager: et svar, en første mail eller en sms. Sættes aldrig af, medmindre personen sætter det",
         "websiteTools": "Sidens værktøjer på dit teams registrerede hjemmeside, betjent i en hostet browser, du må styre. Sættes aldrig af, medmindre personen sætter det",
         "agentsRead": "De agenter, du kan se, hvordan hver er opsat, og hvilke underagenter den giver arbejde til",
-        "agentsWrite": "Oprettelse af agenter, ændring af deres instruktioner og modelniveau og tildeling af underagenter. Aldrig sat kryds, medmindre personen sætter det.",
+        "agentsWrite": "Oprette agenter og ændre dem, du må redigere: deres indstillinger, instruktioner, skills, underagenter, hukommelser, teamrum, triggers, værktøjer, cloudbrowser og computere. Aldrig afkrydset, medmindre personen selv afkrydser det",
         "calendarRead": "Dit teams kalender, så langt hver person viser den, hvornår folk er ledige sammen, og dine egne arbejdstider og fravær",
         "calendarWrite": "Dine egne arbejdstider, fravær og det, dit team ser af din kalender, og planlægning af et møde i din kalender, som inviterer dets gæster. Aldrig sat kryds, medmindre personen sætter det."
       },

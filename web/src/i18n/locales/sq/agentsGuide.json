@@ -400,7 +400,8 @@
       "Një agjent i përket një ekipi. Ekipet e tjera në organizatën tuaj nuk e shohin kurrë atë, bisedat ose dokumentet e tij.",
       "Askush tjetër nuk i sheh agjentët tuaj privatë, as pronarët dhe administratorët e organizatës.",
       "Çdo email që shkruan një agjent pret që një person të shtypë <strong>Dërgo</strong>.",
-      "Për të biseduar me agjentët, për të drejtuar punën e tyre dhe për t’iu përgjigjur asaj që pyesin, shihni <conversations>puna me një agjent</conversations>."
+      "Për të biseduar me agjentët, për të drejtuar punën e tyre dhe për t’iu përgjigjur asaj që pyesin, shihni <conversations>puna me një agjent</conversations>.",
+      "Një aplikacion i lidhur si ChatGPT ose Claude mund të ndryshojë një agjent për ju, pasi të lejoni <strong>Krijo dhe ndrysho agjentë</strong>; shihni <connectAgents>Ndrysho një agjent nga një aplikacion i lidhur</connectAgents>."
     ]
   }
 }

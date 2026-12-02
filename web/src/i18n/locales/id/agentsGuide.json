@@ -400,7 +400,8 @@
       "Sebuah agen termasuk dalam satu tim. Tim lain dalam organisasi Anda tidak pernah melihatnya, percakapannya, atau dokumennya.",
       "Tidak ada orang lain yang melihat agen pribadi Anda, termasuk pemilik dan admin organisasi.",
       "Setiap email yang ditulis agen menunggu seseorang menekan <strong>Kirim</strong>.",
-      "Untuk berbicara dengan agen, mengarahkan pekerjaan mereka, dan menjawab pertanyaan mereka, lihat <conversations>bekerja dengan agen</conversations>."
+      "Untuk berbicara dengan agen, mengarahkan pekerjaan mereka, dan menjawab pertanyaan mereka, lihat <conversations>bekerja dengan agen</conversations>.",
+      "Aplikasi terhubung seperti ChatGPT atau Claude dapat mengubah agen untuk Anda setelah Anda mengizinkan <strong>Buat dan ubah agen</strong>; lihat <connectAgents>Ubah agen dari aplikasi yang terhubung</connectAgents>."
     ]
   }
 }

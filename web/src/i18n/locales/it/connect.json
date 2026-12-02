@@ -46,10 +46,27 @@
     "items": [
       "<strong>Ticket:</strong> trovare progetti e bacheche, creare, modificare e spostare ticket, commentare, allegare file e gestire etichette, tipi di ticket e liste di controllo.",
       "<strong>Documenti:</strong> leggere i tuoi spazi di conoscenza, redigere e modificare documenti e spreadsheet, e chiederti di pubblicarne uno.",
-      "<strong>Clienti:</strong> leggi conversazioni e contatti dei clienti consentiti, gestisci conversazioni e liste, e prepara newsletter o outreach. Le risposte dei clienti e l'invio di outreach richiedono <strong>Message customers</strong>. L'invio di newsletter resta con una persona."
+      "<strong>Clienti:</strong> leggi conversazioni e contatti dei clienti consentiti, gestisci conversazioni e liste, e prepara newsletter o outreach. Le risposte dei clienti e l'invio di outreach richiedono <strong>Message customers</strong>. L'invio di newsletter resta con una persona.",
+      "<strong>Agenti:</strong> leggi gli agenti che puoi vedere e come è configurato ciascuno. Con <strong>Creare e modificare agenti</strong>, puoi anche creare agenti e cambiare quelli che puoi modificare."
     ],
     "phoneVerification": "Per verificare il tuo numero di telefono, apri il link che ti dà l’app e inserisci il codice ricevuto via SMS in Nessie.",
     "start": "Inizia una conversazione con qualcosa come «elenca i miei progetti Nessie»."
+  },
+  "agents": {
+    "title": "Modificare un agente da un’app collegata",
+    "text": [
+      "Seleziona <strong>Creare e modificare agenti</strong> quando ti colleghi, e l’app potrà cambiare qualsiasi agente che puoi modificare, come fa la pagina dell’agente in Nessie. Chiedi con parole semplici, per esempio: «dai al Copywriter la nostra competenza di vendita e sveglialo ogni giorno feriale alle 9:00»."
+    ],
+    "items": [
+      "<strong>Impostazioni:</strong> nome, ruolo, istruzioni, personalità, livello di modello e di ragionamento, impegno, contesto di lavoro, la voce con cui parla durante una chiamata, le attività da fare e il limite di crediti predefinito per ogni esecuzione.",
+      "<strong>AGENTS.md e personality.md:</strong> l’app legge e salva questi file con i propri strumenti per i documenti. Mantengono il loro nome, e solo chi può modificare l’agente può salvarli.",
+      "<strong>Competenze, sotto-agenti, memorie, stanze del team e trigger:</strong> quali competenze usa, a chi passa il lavoro, se conserva memorie, in quali stanze del team si trova e cosa lo attiva.",
+      "<strong>Strumenti, browser cloud e computer:</strong> ciò che l’agente può usare, come mostra il suo <strong>Accesso</strong>, e su quali computer può lavorare."
+    ],
+    "after": [
+      "Ogni modifica richiede lo stesso livello di permesso della pagina dell’agente. Gli strumenti protetti, il browser cloud, le stanze del team e l’interruttore delle attività richiedono un proprietario o un amministratore dell’organizzazione. Consentire a un agente di usare un computer richiede qualcuno che gestisce quel computer.",
+      "Il ritratto di un agente, la chiave segreta di firma di un webhook, il trasferimento e l’eliminazione di un agente restano in Nessie."
+    ]
   },
   "mail": {
     "heading": "Chiedere della tua posta",

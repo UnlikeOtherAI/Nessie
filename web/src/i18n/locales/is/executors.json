@@ -38,6 +38,20 @@
       "lastAdmin": "Deiling með verkefni eða öllu teyminu gerir líka stjórnendum teymisins kleift að stýra tölvunni. Eignarhald á fyrirtækinu gefur ekki aðgang að einkatölvu einhvers af sjálfu sér, og tölva tengd einu teymi birtist aldrei í öðru. Notkun tölvu opnar ekki samtöl annarra á henni."
     }
   },
+  "ownerControl": {
+    "title": "Hafðu stjórn á tölvunni þinni",
+    "text": [
+      "Tölva sem þú tengdir helst undir þinni stjórn á meðan einhver innskráning þín hjá Nessie er í gildi. Það fer ekki eftir innskráningunni sem þú notaðir til að tengja hana, og meðan hún er á netinu endurnýjar hún sína eigin tengingu.",
+      "Þetta endar samt stjórn þína: útskráning alls staðar, breyting á lykilorði eða tveggja þátta innskráningu, að yfirgefa teymið og fjarlægja tölvuna."
+    ],
+    "steps": [
+      "Opnaðu tölvuna undir <strong>Admin</strong> › <strong>Computers</strong>.",
+      "Ef síðan hennar segir að Nessie geti ekki staðfest að þú eigir hana enn, veldu <strong>Staðfesta að hún sé mín</strong>."
+    ],
+    "after": [
+      "Tölva sem var tengd fyrir desember 2026 þarf þetta einu sinni. Það sama á við um allar tölvur eftir að þú skráir þig út alls staðar eða breytir lykilorði eða tveggja þátta innskráningu. Aðeins þú sem eigandi sérð hnappinn."
+    ]
+  },
   "operations": {
     "heading": "Það sem umboðsmaður getur í raun gert með henni",
     "intro": "Aðgerðaorðaforðinn er fastur í kóðanum, en ekki stilltur fyrir hverja uppsetningu. Hann skiptist í tvennt, og skiptingin ræður því hvað þú þarft að setja upp: sumar aðgerðir þjónar Nessie Computer úr eigin vinnumöppu án nokkurrar sýndarvélar, og hinar þurfa gestasýndarvél fyrir hverja setu á hýsilinum.",

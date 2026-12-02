@@ -38,6 +38,20 @@
       "lastAdmin": "Das Teilen mit einem Projekt oder dem ganzen Team erlaubt auch den Administratoren des Teams, den Computer zu verwalten. Die Inhaberschaft der Organisation gibt für sich allein keinen Zugriff auf den persönlichen Computer einer Person, und ein Computer, der mit einem Team verbunden ist, erscheint nie in einem anderen. Die Nutzung eines Computers öffnet niemandem fremde Unterhaltungen darauf."
     }
   },
+  "ownerControl": {
+    "title": "Behalten Sie die Kontrolle über Ihren Computer",
+    "text": [
+      "Ein Computer, den Sie verbunden haben, bleibt unter Ihrer Kontrolle, solange eine Ihrer Anmeldungen bei Nessie gültig ist. Das hängt nicht von der Anmeldung ab, mit der Sie ihn verbunden haben, und solange er online ist, erneuert er seine eigene Verbindung.",
+      "Ihre Kontrolle endet trotzdem bei: Abmeldung überall, Änderung Ihres Passworts oder der Zwei-Faktor-Anmeldung, Verlassen des Teams und Entfernen des Computers."
+    ],
+    "steps": [
+      "Öffnen Sie den Computer unter <strong>Admin</strong> › <strong>Computer</strong>.",
+      "Wenn auf seiner Seite steht, dass Nessie nicht bestätigen kann, dass er Ihnen noch gehört, wählen Sie <strong>Bestätigen, dass er mir gehört</strong>."
+    ],
+    "after": [
+      "Ein vor Dezember 2026 verbundener Computer braucht das einmal. Ebenso jeder Computer, nachdem Sie überall abgemeldet sind oder Ihr Passwort oder Ihre Zwei-Faktor-Anmeldung geändert haben. Nur Sie als Besitzer sehen die Schaltfläche."
+    ]
+  },
   "operations": {
     "heading": "Was ein Agent damit tatsächlich tun kann",
     "intro": "Das Vokabular der Operationen ist im Code festgelegt und nicht pro Installation konfigurierbar. Es teilt sich in zwei Gruppen, und diese Teilung bestimmt, was Sie installieren müssen: Manche Operationen bedient Nessie Computer aus einem eigenen Arbeitsverzeichnis, ganz ohne virtuelle Maschine; die übrigen brauchen eine Gast-VM pro Sitzung auf dem Host.",

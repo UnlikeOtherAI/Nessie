@@ -950,7 +950,7 @@
       },
       "agents_write": {
         "label": "Agenten erstellen und ändern",
-        "detail": "Agenten erstellen, die Ihnen gehören, Anweisungen und Modellstufe von Agenten ändern, die Sie bearbeiten dürfen, und ihnen Unteragenten geben. Aus, bis Sie es einschalten."
+        "detail": "Agenten erstellen, die Ihnen gehören. Bei Agenten, die Sie bearbeiten dürfen, Einstellungen, AGENTS.md und personality.md, Skills, Unteragenten, Erinnerungen, Kanäle, Auslöser, Tools, Cloud-Browser und Computer ändern, im Rahmen Ihrer eigenen Berechtigungen. Aus, bis Sie es einschalten."
       },
       "calendar_read": {
         "label": "Teamkalender lesen",

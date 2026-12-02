@@ -400,7 +400,8 @@
       "Agent pripada jednom timu. Drugi timovi vaše organizacije nikad ne vide njega, njegove razgovore ni dokumente.",
       "Niko drugi ne vidi vaše privatne agente, uključujući vlasnike i administratore organizacije.",
       "Svaka e-poruka koju agent napiše čeka da osoba pritisne <strong>Pošalji</strong>.",
-      "Za razgovor s agentima, usmjeravanje njihovog rada i odgovore na ono što traže, pogledajte <conversations>rad s agentom</conversations>."
+      "Za razgovor s agentima, usmjeravanje njihovog rada i odgovore na ono što traže, pogledajte <conversations>rad s agentom</conversations>.",
+      "Povezana aplikacija, poput ChatGPT-ja ili Claudea, može umjesto vas izmijeniti agenta kad dozvolite <strong>Kreiranje i izmjena agenata</strong>; pogledajte <connectAgents>Izmjena agenta iz povezane aplikacije</connectAgents>."
     ]
   }
 }

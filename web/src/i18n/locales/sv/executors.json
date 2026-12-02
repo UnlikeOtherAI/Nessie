@@ -38,6 +38,20 @@
       "lastAdmin": "Att dela med ett projekt eller hela teamet låter också teamets administratörer hantera datorn. Att äga organisationen ger i sig ingen åtkomst till någons personliga dator, och en dator ansluten till ett team visas aldrig i ett annat. Att använda en dator öppnar inte någon annans konversationer på den."
     }
   },
+  "ownerControl": {
+    "title": "Behåll kontrollen över din dator",
+    "text": [
+      "En dator du anslöt förblir under din kontroll så länge någon av dina inloggningar till Nessie är giltig. Det beror inte på inloggningen du använde för att ansluta den, och medan den är online förnyar den sin egen anslutning.",
+      "Detta avslutar fortfarande din kontroll: logga ut överallt, byta lösenord eller tvåfaktorsinloggning, lämna teamet och ta bort datorn."
+    ],
+    "steps": [
+      "Öppna datorn under <strong>Admin</strong> › <strong>Datorer</strong>.",
+      "Om dess sida säger att Nessie inte kan bekräfta att du fortfarande äger den, välj <strong>Bekräfta att den är min</strong>."
+    ],
+    "after": [
+      "En dator som anslöts före december 2026 behöver detta en gång. Det gör även varje dator efter att du loggat ut överallt eller bytt lösenord eller tvåfaktorsinloggning. Bara du, som ägare, ser knappen."
+    ]
+  },
   "operations": {
     "heading": "Vad en agent faktiskt kan göra med den",
     "intro": "Operationsvokabulären är fast i koden, inte konfigurerad per installation. Den delas i två, och delningen avgör vad du behöver installera: vissa operationer serveras av Nessie Computer från sin egen arbetskatalog utan någon virtuell maskin alls, och resten kräver en gästvirtuell maskin per session på värden.",

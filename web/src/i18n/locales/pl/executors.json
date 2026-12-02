@@ -38,6 +38,20 @@
       "lastAdmin": "Udostępnienie projektowi albo całemu zespołowi pozwala też administratorom zespołu zarządzać komputerem. Samo bycie właścicielem organizacji nie daje dostępu do czyjegoś osobistego komputera, a komputer połączony z jednym zespołem nigdy nie pojawia się w innym. Korzystanie z komputera nie otwiera nikomu innych rozmów na nim."
     }
   },
+  "ownerControl": {
+    "title": "Zachowaj kontrolę nad swoim komputerem",
+    "text": [
+      "Podłączony przez ciebie komputer pozostaje pod twoją kontrolą, dopóki aktualne jest którekolwiek z twoich logowań do Nessie. Nie zależy od logowania, którego użyłeś do jego podłączenia, a gdy jest online, sam odnawia swoje połączenie.",
+      "Kontrolę utracisz po: wylogowaniu się wszędzie, zmianie hasła lub logowania dwuetapowego, opuszczeniu zespołu i usunięciu komputera."
+    ],
+    "steps": [
+      "Otwórz komputer w <strong>Admin</strong> › <strong>Computers</strong>.",
+      "Jeśli jego strona mówi, że Nessie nie może potwierdzić, że nadal jest twój, wybierz <strong>Potwierdź, że jest mój</strong>."
+    ],
+    "after": [
+      "Komputer podłączony przed grudniem 2026 potrzebuje tego raz. Tak samo każdy komputer po wylogowaniu się wszędzie albo zmianie hasła lub logowania dwuetapowego. Przycisk widzisz tylko ty jako jego właściciel."
+    ]
+  },
   "operations": {
     "heading": "Co agent może naprawdę zrobić z jego pomocą",
     "intro": "Słownik operacji jest ustalony w kodzie, a nie konfigurowany dla każdego wdrożenia. Dzieli się na dwie grupy, a ten podział decyduje o tym, co musisz zainstalować: niektóre operacje Nessie Computer obsługuje z własnego katalogu roboczego bez żadnej maszyny wirtualnej, a reszta wymaga maszyny gościa na sesję, działającej na hoście.",

@@ -46,10 +46,27 @@
     "items": [
       "<strong>Tiquets:</strong> trobar projectes i taulers, crear, editar i moure tiquets, comentar, adjuntar fitxers, i gestionar etiquetes, tipus de tiquet i llistes de comprovació.",
       "<strong>Documents:</strong> llegir els teus espais de coneixement, redactar i editar documents i spreadsheets, i demanar-te que n'publiquis un.",
-      "<strong>Clients:</strong> llegeix converses i contactes de clients permesos, administra converses i llistes i prepara butlletins o comunicacions. Les respostes als clients i l'enviament de comunicacions necessiten <strong>Envia missatges als clients</strong>. L'enviament de butlletins continua en mans d'una persona."
+      "<strong>Clients:</strong> llegeix converses i contactes de clients permesos, administra converses i llistes i prepara butlletins o comunicacions. Les respostes als clients i l'enviament de comunicacions necessiten <strong>Envia missatges als clients</strong>. L'enviament de butlletins continua en mans d'una persona.",
+      "<strong>Agents:</strong> consulta els agents que pots veure i com està configurat cadascun. Amb <strong>Crear i canviar agents</strong>, també pots crear agents i canviar els que pots editar."
     ],
     "phoneVerification": "Per verificar el teu número de telèfon, obre l’enllaç que et dona l’aplicació i introdueix el codi de l’SMS a Nessie.",
     "start": "Comença una conversa amb alguna cosa com «llista els meus projectes de Nessie»."
+  },
+  "agents": {
+    "title": "Canvia un agent des d’una aplicació connectada",
+    "text": [
+      "Marca <strong>Crear i canviar agents</strong> en connectar-te, i l’aplicació podrà canviar qualsevol agent que puguis editar, de la mateixa manera que ho fa la pàgina de l’agent a Nessie. Demana-ho amb paraules senzilles, per exemple: «dona al Copywriter la nostra habilitat de vendes i desperta’l cada dia feiner a les 9:00»."
+    ],
+    "items": [
+      "<strong>Configuració:</strong> nom, funció, instruccions, personalitat, nivell de model i de raonament, esforç, context de treball, la veu amb què parla en una trucada, les tasques pendents i el límit de crèdits per defecte per a cada execució.",
+      "<strong>AGENTS.md i personality.md:</strong> l’aplicació llegeix i desa aquests fitxers amb les seves eines de documents. Mantenen el seu nom, i només qui pot editar l’agent els pot desar.",
+      "<strong>Habilitats, subagents, memòries, sales d’equip i disparadors:</strong> quines habilitats fa servir, a qui delega feina, si guarda memòries, en quines sales d’equip és i què el desperta.",
+      "<strong>Eines, navegador al núvol i ordinadors:</strong> el que l’agent pot fer servir, tal com ho mostra el seu <strong>Accés</strong>, i en quins ordinadors pot treballar."
+    ],
+    "after": [
+      "Cada canvi necessita el mateix nivell que a la pàgina de l’agent. Les eines protegides, el navegador al núvol, les sales d’equip i l’interruptor de les tasques pendents necessiten un propietari o administrador de l’organització. Deixar que un agent faci servir un ordinador necessita algú que gestioni aquell ordinador.",
+      "El retrat d’un agent, el secret de signatura d’un webhook, transferir un agent i eliminar-lo es mantenen a Nessie."
+    ]
   },
   "mail": {
     "heading": "Preguntar pel teu correu",

@@ -25,7 +25,7 @@
       "<strong>Intervall</strong> — kull ħafna minuti, minn ewwel tmexxija li tagħżel, possibilment sa ħin ta’ <strong>Waqqaf wara</strong>.",
       "<strong>Avveniment</strong> — meta jiġri xi ħaġa f’Nessie, bħal biljett li jibdel status, workflow li jintemm, kumment ġdid fuq il-Facebook Page jew l-account ta’ Instagram tat-tim, jew riċevituri li jiftħu newsletter.",
       "<strong>Webhook</strong> — meta servizz ieħor jgħid lil Nessie bil-ċavetta stess ta’ dan it-trigger.",
-      "<strong>Bidla fil-biljett</strong> — meta persuna tqiegħed biljett f’kolonna ta’ bidu tax-xogħol. Kull biljett jikseb il-thread tax-xogħol tiegħu.",
+      "<strong>Bidla fil-biljett</strong> — meta persuna tassenja biljett lill-aġent jew tqiegħdu f’kolonna ta’ bidu tax-xogħol. Kull biljett jikseb il-thread tax-xogħol tiegħu, u l-aġent jibgħat lil dik il-persuna kartuna <strong>Ix-xogħol beda</strong> fil-konverżazzjoni tagħhom miegħu.",
       "<strong>Bidla fid-dokument</strong> — wara li persuna tissejvja dokument tal-proġett li l-aġent jara. Hu jirrevedi l-bidla f’thread.",
       "<strong>Email riċevut</strong> — meta jasal mail f’kaxxa tal-posta: <strong>Irrevedi l-email</strong>, <strong>Ipprepara tweġiba</strong> jew <strong>Wieġeb awtomatikament</strong>.",
       "<strong>Manwali</strong> — biss meta xi ħadd jagħfas <strong>Mexxi issa</strong>."

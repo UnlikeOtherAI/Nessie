@@ -196,6 +196,22 @@
       "Stulpelis, kurio užduotis paima agentas, rodo <strong>Agento darbo eiga</strong> ir agento vardą. Kortelė, su kuria dirba agentas, tai parodo, o užduotis rodo agento eigą. Perkėlus užduotį į Atlikta arba ją perskyrus, agento darbas su ja baigiasi. Naują darbą paleidžia tik žmogaus veiksmas lentoje; agentas niekada nepradeda pats."
     ]
   },
+  "startedWork": {
+    "title": "Kai agentas pradeda dirbti su jūsų užduotimi",
+    "text": [
+      "Kai priskiriate užduotį agentui arba perkeliate ją į stulpelį, kuris pradeda agento darbą, agentas jūsų pokalbyje su juo atsiunčia kortelę <strong>Darbas pradėtas</strong>."
+    ],
+    "items": [
+      "Kortelėje rodoma užduotis, darbo būsena ir <strong>Atidaryti darbo giją</strong>, kur agentas skelbia savo pažangą. Norėdami atidaryti užduotį, ją pasirinkite.",
+      "Klauskite agento apie darbą tame pačiame pokalbyje. Jis prisimena, kad išsiuntė kortelę.",
+      "Privatus agentas praneša tik savo savininkui.",
+      "Agentas valdo užduotį, kol ji atlikta. Kol darbas vyksta, jis tikrina jį bent kartą per valandą.",
+      "Jei darbui reikia kompiuterio, o agentui nėra nė vieno pasiekiamo, jis užduotyje komentuoja, ko trūksta, ir bando dar kartą per valandą."
+    ],
+    "after": [
+      "Kodavimo darbai jūsų kompiuteriuose, įskaitant tai, kurį kodavimo agentą jis naudoja, aprašyti skyriuje <development>Programinės įrangos kūrimas</development>."
+    ]
+  },
   "words": {
     "title": "Ką reiškia žodžiai",
     "items": [
