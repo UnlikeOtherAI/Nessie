@@ -1,0 +1,226 @@
+import SwiftUI
+
+/// What a DeepWater research lets a person do from the conversation: open the summary or report, keep the
+/// stored files, retry a delivery that could not be saved to Documents, and continue or view the brief.
+///
+/// It draws beside the research card (`Research`, which shows where the research stands) and beside a
+/// DeepWater notice (`ResearchNotice`, whose own words already say what happened, so only actions are
+/// drawn). The run is read live through the viewer's own access, so an action that no longer applies is
+/// gone, and a research this viewer may not see draws nothing here. The planner itself is not rebuilt: the
+/// brief opens in the conversation's web presenter, and a new research starts from the message box.
+struct NativeResearchActions: View {
+  @EnvironmentObject private var palette: ChatPalette
+  let api: ChatAPI
+  let message: ChatValue
+  /// True for `ResearchNotice`: actions only.
+  let notice: Bool
+  let navigate: (String) -> Void
+  let openInWeb: (() -> Void)?
+  @State private var run: ChatValue = .null
+  @State private var busy: String?
+  @State private var problem: String?
+  @State private var actionID = CompanionPlans.ActionID()
+  @State private var shared: CompanionFile?
+  /// The folder of the last file shared, removed when the share sheet closes.
+  @State private var lastFile: CompanionFile?
+  @State private var copied = false
+
+  private var runID: String? { CompanionPlans.researchRunID(message["metadata"], notice: notice) }
+  private var path: String { CompanionPlans.researchRuns + (runID ?? "") }
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 8) {
+      if let runID, run["id"].text == runID,
+        let plan = CompanionPlans.researchPlan(run, viewer: api.userID, notice: notice)
+      {
+        content(plan)
+      }
+    }
+    .task(id: runID ?? "") { await watch() }
+    .sheet(item: $shared, onDismiss: { removeShared() }) { file in CompanionShareSheet(url: file.url) }
+  }
+
+  // MARK: Reading
+
+  @MainActor private func watch() async {
+    guard runID != nil else { return }
+    while !Task.isCancelled {
+      await read()
+      guard CompanionPlans.researchIsOpen(run) else { return }
+      try? await Task.sleep(nanoseconds: 20_000_000_000)
+    }
+  }
+
+  @MainActor private func read() async {
+    guard let runID else { return }
+    do {
+      let next = try await api.get(path)
+      if next["id"].text == runID { run = next }
+    } catch {
+      // A research this viewer cannot read, or a moment without a network, draws nothing more.
+    }
+  }
+
+  // MARK: Words
+
+  private func noun(_ kind: String) -> String {
+    switch kind {
+    case "full": return L("full report")
+    case "summary": return L("research summary")
+    default: return L("report")
+    }
+  }
+
+  private func blockedText(_ block: CompanionPlans.ResearchBlock) -> String {
+    switch (block.reason, block.requester) {
+    case ("knowledge_destination_unavailable", true):
+      return L("Its page in Documents was deleted or changed before the result could be saved. Retry import puts it back.")
+    case ("ledger_unavailable", true):
+      return L("DeepWater couldn’t hand the report over just now. Retry import to try again.")
+    case ("requester_identity_changed", true):
+      return L("Start a new research brief to continue. The permission for this one is no longer valid.")
+    case ("requester_identity_changed", false):
+      return L("The permission for this research is no longer valid. The requester needs to start a new brief.")
+    case ("report_expired", _): return L("The report is no longer available to import.")
+    case ("report_malformed", _): return L("The report couldn’t be read.")
+    default: return L("The result couldn’t be saved to Documents yet. The person who asked for it can retry.")
+    }
+  }
+
+  private func cancelFailureText(_ code: String) -> String {
+    switch code {
+    case "unavailable":
+      return L("DeepWater could not be reached, so this research was not cancelled. Try again in a few minutes.")
+    case "identity_required":
+      return L("Your sign-in could not be confirmed, so this research was not cancelled. Sign in again, then try again.")
+    case "not_ready":
+      return L("DeepWater is not ready for this team right now, so this research was not cancelled.")
+    case "forbidden": return L("DeepWater did not accept this cancellation, so the research is still open.")
+    default: return L("DeepWater could not cancel this research, so it is still open. Try again.")
+    }
+  }
+
+  // MARK: Drawing
+
+  @ViewBuilder private func content(_ plan: CompanionPlans.ResearchPlan) -> some View {
+    if let agreeing = plan.agreeing {
+      CompanionCaption(
+        text: agreeing == .agent ? L("An agent is agreeing the brief with DeepWater.")
+          : agreeing == .you ? L("You’re agreeing the brief with DeepWater.")
+          : L("The brief is being agreed with DeepWater."))
+    }
+    if plan.summaryNote { CompanionCaption(text: L("Research summary (the full report could not be written).")) }
+    if plan.truncated {
+      CompanionCaption(
+        text: String(format: L("The %@ was too long to keep in full, so the end is missing."), noun(plan.reportKind)))
+    }
+    if let code = plan.cancelFailure { CompanionCaption(text: cancelFailureText(code), danger: true) }
+    if let block = plan.block {
+      if !notice { CompanionCaption(text: blockedText(block)) }
+      if block.action == .retry {
+        NativeCardButton(title: busy == "retry" ? L("Retrying…") : L("Retry import"), disabled: busy != nil) {
+          retryDelivery(plan)
+        }
+      } else if block.action == .newResearch {
+        NativeCardButton(title: L("New research")) { navigate(plan.newResearchPath) }
+      }
+    }
+    if let summary = plan.summary {
+      NativeCardButton(title: L("Open summary"), prominent: plan.report == nil) { navigate(summary.path) }
+    }
+    if let report = plan.report {
+      NativeCardButton(
+        title: String(format: L("Open the %@ in Documents"), noun(plan.reportKind)), prominent: true
+      ) { navigate(report.path) }
+    }
+    if plan.hasArtifacts { artifacts(plan) }
+    if !notice {
+      NativeCardButton(title: plan.continuesBrief ? L("Continue the brief") : L("View brief")) {
+        navigate(plan.briefPath)
+      }
+    }
+    if let problem { NativeCardProblem(message: problem, retry: nil, openInWeb: openInWeb) }
+  }
+
+  @ViewBuilder private func artifacts(_ plan: CompanionPlans.ResearchPlan) -> some View {
+    if plan.downloadsReport {
+      NativeCardButton(
+        title: plan.reportKind == "summary" ? L("Download summary (.md)") : L("Download report (.md)"),
+        disabled: busy != nil
+      ) { download(sources: false) }
+    }
+    if plan.downloadsSources {
+      NativeCardButton(title: L("Download sources (.csv)"), disabled: busy != nil) { download(sources: true) }
+    }
+    if plan.downloadsReport {
+      NativeCardButton(
+        title: copied ? L("Copied") : (busy == "copy" ? L("Copying…") : L("Copy markdown")), disabled: busy != nil
+      ) { copyMarkdown() }
+    }
+    if let url = plan.publicURL {
+      Link(L("Open on research.deepwater.live"), destination: url).font(.subheadline.weight(.semibold))
+        .foregroundStyle(palette.link).frame(minHeight: 44, alignment: .leading)
+    }
+  }
+
+  // MARK: Pressing
+
+  private func retryDelivery(_ plan: CompanionPlans.ResearchPlan) {
+    guard busy == nil else { return }
+    busy = "retry"
+    problem = nil
+    Task {
+      defer { busy = nil }
+      do {
+        let answer = try await api.get(path + "/deliver", "POST", ["actionId": actionID.value])
+        actionID.settle(failure: nil)
+        if answer["id"].text == runID { run = answer }
+        await read()
+      } catch {
+        actionID.settle(failure: error)
+        problem = error.localizedDescription
+      }
+    }
+  }
+
+  private func download(sources: Bool) {
+    guard busy == nil, runID != nil else { return }
+    busy = "download"
+    problem = nil
+    Task {
+      defer { busy = nil }
+      do {
+        let data = try await api.bytes(path + "/artifacts/" + (sources ? "sources.csv" : "report.md"))
+        let file = try CompanionFile.make(data, name: CompanionPlans.researchFileName(run, sources: sources))
+        lastFile = file
+        shared = file
+      } catch {
+        problem = L("That file couldn’t be downloaded. Try again.")
+      }
+    }
+  }
+
+  private func copyMarkdown() {
+    guard busy == nil, runID != nil else { return }
+    busy = "copy"
+    problem = nil
+    Task {
+      defer { busy = nil }
+      do {
+        let report = try await api.get(path + "/artifacts/report")
+        guard !report["markdown"].text.isEmpty else { throw ChatFailure(message: "") }
+        UIPasteboard.general.string = report["markdown"].text
+        copied = true
+        try? await Task.sleep(nanoseconds: 2_000_000_000)
+        copied = false
+      } catch {
+        problem = L("The report couldn’t be read for copying. Try again.")
+      }
+    }
+  }
+
+  private func removeShared() {
+    lastFile?.remove()
+    lastFile = nil
+  }
+}

@@ -11,7 +11,8 @@ import SwiftUI
 struct NativeInteractiveChatCard: View {
   /// Catalogue component names this view draws. Names without a native flow open the web presenter.
   static let handles: Set<String> = [
-    "AgentCard", "Approval", "AppSetup", "ContinueRun", "RestartRun", "Permissions"
+    "AgentCard", "Approval", "AppSetup", "ContinueRun", "RestartRun", "Permissions",
+    "Research", "ResearchNotice", "WorkflowRun", "Outcome", "ConnectComms", "ConnectEmail"
   ]
 
   let api: ChatAPI
@@ -48,6 +49,19 @@ struct NativeInteractiveChatCard: View {
       NativeRunActionCard(api: api, message: message, kind: .restartRun, openInWeb: openInWeb)
     case "Permissions":
       NativeScopeRequestCard(message: message, navigate: navigate)
+    // `Research` is the actions beside the research card that shows where the run stands.
+    case "Research":
+      NativeResearchActions(api: api, message: message, notice: false, navigate: navigate, openInWeb: openInWeb)
+    case "ResearchNotice":
+      NativeResearchActions(api: api, message: message, notice: true, navigate: navigate, openInWeb: openInWeb)
+    case "WorkflowRun":
+      NativeWorkflowRunCard(api: api, message: message, navigate: navigate)
+    case "Outcome":
+      NativeOutcomeCard(api: api, message: message, navigate: navigate, openInWeb: openInWeb)
+    case "ConnectComms":
+      NativeConnectCommsCard(api: api, message: message, navigate: navigate)
+    case "ConnectEmail":
+      NativeConnectEmailCard(api: api, message: message, navigate: navigate)
     default:
       NativeCardHandoff(openInWeb: openInWeb)
     }
