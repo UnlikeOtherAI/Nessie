@@ -90,15 +90,17 @@ export const registerTaskRoutes = (
     return value === 'me' ? actorContext.actor.actorId : value
   }
 
-  // Every ticket read takes `taskVisibilityFor`: inside the selected team,
-  // owners see every project's tickets and everyone else their project
-  // memberships (plus projectless and owned/assigned tasks).
+  const readVisibilityFor = async (actor: AuthorizedActionContext) => ({
+    ...await taskVisibilityFor(actor),
+    includePublicProjects: actor.actor.actorType === 'user',
+  })
+
   const canAccessProject = async (
     actorContext: AuthorizedActionContext,
     projectId: string,
   ): Promise<boolean> => (await listAccessibleProjectIds(actorContext)).includes(projectId)
 
-  /** Whether the caller may read this ticket — also asked of an epic a write names. */
+  /** Whether the caller may read this ticket â€” also asked of an epic a write names. */
   const canReadTask = (actorContext: AuthorizedActionContext) => async (taskId: string): Promise<boolean> =>
     Boolean(await getTask(
       prisma,
@@ -154,7 +156,7 @@ export const registerTaskRoutes = (
         status: statusFilter.success ? statusFilter.data : undefined,
         projectId: projectFilter.success ? projectFilter.data : undefined,
       },
-      await taskVisibilityFor(actorContext),
+      await readVisibilityFor(actorContext),
       actorContext.actor.actorId,
       actorContext.actionContext.uoaIdentity,
       deps.personDisplays,
@@ -352,7 +354,7 @@ export const registerTaskRoutes = (
       prisma,
       taskId,
       actorContext.tenant.organizationId,
-      await taskVisibilityFor(actorContext),
+      await readVisibilityFor(actorContext),
       actorContext.actor.actorId,
       actorContext.actionContext.uoaIdentity,
       deps.personDisplays,
@@ -433,7 +435,7 @@ export const registerTaskRoutes = (
         return reply
       }
       // Every source refusal was answered above, so what is left is the
-      // lifecycle one — and only that shape carries `from`.
+      // lifecycle one â€” and only that shape carries `from`.
       const from = 'from' in result ? result.from : undefined
       sendApiError(
         reply,

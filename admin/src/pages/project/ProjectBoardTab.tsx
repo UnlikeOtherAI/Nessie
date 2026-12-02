@@ -19,6 +19,7 @@ import { useBoardTicketWork } from '../../facades/ticket-work/hooks'
 import { useBoardChrome } from './useBoardChrome'
 
 type ProjectBoardTabProps = {
+  canModifyProject: boolean
   board: BoardRecord | null
   /** The List view's `+` on an epic; absent where nothing may be added (an archived board). */
   onAddToEpic?: (epicId: string) => void
@@ -26,7 +27,7 @@ type ProjectBoardTabProps = {
   projectId: string
 }
 
-export const ProjectBoardTab = ({ board, onAddToEpic, onOpenTask, projectId }: ProjectBoardTabProps) => {
+export const ProjectBoardTab = ({ board, canModifyProject, onAddToEpic, onOpenTask, projectId }: ProjectBoardTabProps) => {
   const { t } = useTranslation('projects')
   // The header owns the controls; this owns the board. Both read the same URL
   // and the same query cache through `useBoardChrome`, so there is one answer
@@ -39,7 +40,7 @@ export const ProjectBoardTab = ({ board, onAddToEpic, onOpenTask, projectId }: P
   const archived = Boolean(projects.find((project) => project.id === projectId)?.archivedAt)
   const moveTask = useMoveTask()
   // Agents' ticket work on this board: badges and card dots.
-  const { data: ticketWork } = useBoardTicketWork(projectId, board?.id)
+  const { data: ticketWork } = useBoardTicketWork(canModifyProject ? projectId : undefined, board?.id)
   useClearProjectAttention(projectId, 'task_assigned', tasksQuery.isSuccess && !tasksQuery.isStale)
 
   const projectNameById = useMemo(
@@ -107,14 +108,14 @@ export const ProjectBoardTab = ({ board, onAddToEpic, onOpenTask, projectId }: P
           </EmptyState>
         ) : columns.length === 0 ? (
           <EmptyState
-            action={
+            action={canModifyProject ? (
               <Link
                 className="admin-button admin-button-primary"
                 to={`/projects/${projectId}/boards/${board.id}/settings?tab=columns`}
               >
                 {t('board.addColumns')}
               </Link>
-            }
+            ) : undefined}
             title={t('board.noColumns')}
           >
             {t('board.noColumnsDescription')}
@@ -133,7 +134,7 @@ export const ProjectBoardTab = ({ board, onAddToEpic, onOpenTask, projectId }: P
           />
         ) : (
           <KanbanBoard
-            readOnly={chrome.isRestored || archived}
+            readOnly={!canModifyProject || chrome.isRestored || archived}
             boardId={board.id}
             managedSourceId={board.managedSourceId}
             filterKey={filterKey}

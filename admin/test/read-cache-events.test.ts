@@ -126,6 +126,25 @@ test('a canonical refusal clears its saved navigation children before another re
   }
 })
 
+test('a refused member-only read preserves the project sidebar and board directory', async () => {
+  const h = harness()
+  const boards = projectKeys.boards(product.id)
+  try {
+    h.put()
+    h.client.setQueryData(boards, [], { updatedAt: NOW })
+    h.cache.flush()
+    for (const key of [projectKeys.members(product.id), projectKeys.sources(product.id), projectKeys.types(product.id)]) {
+      h.client.setQueryData(key, ['previous response'], { updatedAt: 1 })
+      await assert.rejects(h.client.fetchQuery({ queryKey: key,
+        queryFn: async () => { throw Object.assign(new Error('Not found'), { status: 404 }) } }))
+      assert.equal(h.client.getQueryData(key), undefined)
+      assert.deepEqual(h.client.getQueryData(projectKeys.all), [product])
+      assert.deepEqual(h.client.getQueryData(boards), [])
+      assert(h.values.get(READ_CACHE_KEY)?.includes(product.name))
+    }
+  } finally { h.cache.stop(); h.client.clear() }
+})
+
 test('an availability 404 cannot erase a successful conversation summary read', async () => {
   const h = harness()
   const agentId = product.id

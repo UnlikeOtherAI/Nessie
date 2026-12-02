@@ -5,6 +5,8 @@ import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
 import Fastify from 'fastify'
 
+import { createRequestHelpers } from '../src/lib/request-helpers.js'
+import { registerTaskRoutes } from '../src/routes/tasks.js'
 import { boardTools } from '../src/mcp/tools/boards.js'
 import type { McpToolContext } from '../src/mcp/tool-context.js'
 import { registerBoardRoutes } from '../src/routes/boards.js'
@@ -149,6 +151,46 @@ runDatabaseTest('the board task list withholds a run-derived task the viewer may
     .sort()
   assert.ok(!response.body.includes('PRIVATE-BOARD-CANARY'), 'the private run prompt reached the board')
   assert.deepEqual(titles, ['Human board ticket', 'Public board ticket'])
+})
+
+runDatabaseTest('a team member opens public board tickets without joining the project', async t => {
+  const prisma = new PrismaClient()
+  const s = await seed(prisma)
+  const app = Fastify()
+  t.after(async () => {
+    await app.close()
+    await prisma.organization.delete({ where: { id: s.organizationId } })
+    await prisma.user.deleteMany({ where: { id: { in: s.userIds } } })
+    await prisma.$disconnect()
+  })
+  const actor = actorContextFor(s)
+  actor.actor.roles = ['member']
+  await prisma.organizationMember.updateMany({
+    where: { organizationId: s.organizationId, userId: s.ownerId }, data: { role: 'member' },
+  })
+  const deps = { prisma, ...createRequestHelpers(prisma), requireActorContext: () => actor,
+    requireUserActor: () => true } as unknown as RouteDeps
+  registerBoardRoutes(app, deps)
+  registerTaskRoutes(app, deps)
+  const boardUrl = `/api/projects/${s.projectId}/boards/${s.boardId}/tasks`
+  const response = await app.inject({ url: boardUrl })
+  assert.equal(response.statusCode, 200, response.body)
+  const cards = response.json().data.tasks as { id: string; title: string; viewerCanEdit: boolean }[]
+  assert.deepEqual(cards.map(card => card.title).sort(), ['Human board ticket', 'Public board ticket'])
+  assert(cards.every(card => !card.viewerCanEdit))
+  const url = `/api/tasks/${cards.find(card => card.title === 'Human board ticket')!.id}`
+  const detail = await app.inject({ url })
+  assert.equal(detail.statusCode, 200, detail.body)
+  assert.equal(detail.json().data.viewerCanEdit, false)
+  const write = await app.inject({ method: 'PATCH', url, payload: { title: 'Changed' } })
+  assert.equal(write.statusCode, 404, write.body)
+  actor.tenant.teamId = randomUUID()
+  assert.equal((await app.inject({ url: boardUrl })).statusCode, 404)
+  assert.equal((await app.inject({ url })).statusCode, 404)
+  actor.tenant.teamId = s.teamId
+  await prisma.project.update({ where: { id: s.projectId }, data: { visibility: 'protected' } })
+  assert.equal((await app.inject({ url: boardUrl })).statusCode, 404)
+  assert.equal((await app.inject({ url })).statusCode, 404)
 })
 
 runDatabaseTest('the MCP board read withholds the same run-derived task', async (t) => {

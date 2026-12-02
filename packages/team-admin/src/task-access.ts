@@ -83,7 +83,7 @@ export const taskEventAuthorship = (
   origin: actor.origin ?? SYSTEM_TASK_EVENT_ORIGIN,
 })
 
-export type ProjectTaskVisibility = { accessibleProjectIds: string[]; actorUserId: string; teamId: string }
+export type ProjectTaskVisibility = { accessibleProjectIds: string[]; actorUserId: string; teamId: string; includePublicProjects?: boolean }
 
 /**
  * The task list's visibility, inside the selected team: the viewer's projects
@@ -97,6 +97,9 @@ export const projectTaskVisibilityWhere = (visibility: ProjectTaskVisibility): P
     {
       OR: [
         { projectId: { in: visibility.accessibleProjectIds } },
+        ...(visibility.includePublicProjects ? [{ project: { is: {
+          visibility: 'public' as const, channelRoot: false, deletedAt: null,
+        } } }] : []),
         { projectId: null },
         { ownerUserId: visibility.actorUserId },
         { assigneeUserId: visibility.actorUserId },
