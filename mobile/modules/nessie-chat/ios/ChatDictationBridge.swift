@@ -11,14 +11,19 @@ import Foundation
   /// Hands one command to JavaScript. The module sets it while it is alive.
   static var send: (([String: Any]) -> Void)?
   /// JavaScript has installed its half and can answer. A build without it uses the team's voice model only.
-  private(set) static var connected = false
+  private static var connected = false
+  /// Remembers support across listener restarts so a disconnect cannot change the audio destination.
+  private(set) static var hasConnected = false
   /// The dictation that is recording on this phone: JavaScript's events belong to it.
   static weak var owner: ChatDictation?
   private static var waiting: [String: CheckedContinuation<ChatValue, Error>] = [:]
 
   static func connect(_ value: Bool) {
     connected = value
-    guard !value else { return }
+    if value {
+      hasConnected = true
+      return
+    }
     let pending = waiting
     waiting.removeAll()
     for continuation in pending.values { continuation.resume(throwing: Failure.unavailable) }

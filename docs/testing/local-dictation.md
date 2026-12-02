@@ -178,6 +178,10 @@ described above (`DictationCapture` and `DictationSegments`):
   and being offline end the dictation with the draft unchanged. Cancel and leaving the screen drop the recording.
 - The separate **Record voice message** attachment stays a file recording; the two never run together.
 
+If a previously connected dictation bridge disconnects, times out or sends an unreadable status,
+the composer leaves the microphone off. Cancelling during team transcription also cancels the pending
+segments. A late response from that recording cannot change the next draft or its recording state.
+
 Builds whose chat module has no dictation half use the team's voice model only. Physical checks: first tap with no
 model, with a downloading model and with a ready model; the team choice; denied microphone; airplane mode with each
 route; a phone call during a recording; the voice message while dictation is idle.

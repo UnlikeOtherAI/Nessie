@@ -124,7 +124,13 @@ private enum ChatDictationFormat {
   /// The person's saved choice decides: ready and on means this iPhone; anything else needs the team's voice model,
   /// which is never used silently in place of a model the person set up and turned on.
   private func choose() async -> Outcome {
-    let device = teamChosen ? nil : await deviceStatus()
+    var device: Device?
+    if !teamChosen && ChatDictationBridge.hasConnected {
+      guard let status = await deviceStatus() else {
+        return .fail(L("Dictation on this iPhone is not available right now. Your draft is unchanged."))
+      }
+      device = status
+    }
     if let device, device.ready, device.enabled { return .route(.device) }
     let team = await capability()
     let offline = L("You’re offline. Voice dictation needs a connection here. Your draft is unchanged.")
@@ -148,11 +154,10 @@ private enum ChatDictationFormat {
   }
 
   private func deviceStatus() async -> Device? {
-    guard ChatDictationBridge.connected,
-      let reply = try? await ChatDictationBridge.request("status"), reply["error"].text.isEmpty,
-      !reply["phase"].text.isEmpty
+    guard let reply = try? await ChatDictationBridge.request("status"), reply["error"] == .null,
+      !reply["phase"].text.isEmpty, case .flag(let enabled) = reply["enabled"]
     else { return nil }
-    return Device(phase: reply["phase"].text, enabled: reply["enabled"].yes)
+    return Device(phase: reply["phase"].text, enabled: enabled)
   }
 
   private func capability() async -> Capability {
@@ -427,8 +432,8 @@ extension ChatDictation {
     stopEngine()
     if segmentSamples > ChatDictationFormat.silenceToCut { cutSegment() }
     let captured = totalSamples
+    let attempt = generation
     let pending = jobs
-    jobs = []
     guard captured > 0, !pending.isEmpty else {
       fail(L("No audio was captured. Check microphone permission and try again."))
       return
@@ -436,12 +441,14 @@ extension ChatDictation {
     do {
       var parts: [String] = []
       for job in pending { parts.append(try await job.value) }
-      guard state == .transcribing, route == .team else { return }
+      guard generation == attempt, state == .transcribing, route == .team else { return }
+      jobs = []
       complete(
         parts.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }.joined(separator: " "))
     } catch {
       pending.forEach { $0.cancel() }
-      guard state == .transcribing, route == .team else { return }
+      guard generation == attempt, state == .transcribing, route == .team else { return }
+      jobs = []
       fail(
         Self.offline(error)
           ? L("You’re offline. Voice dictation needs a connection here. Your draft is unchanged.")
