@@ -313,6 +313,12 @@
         "La supervisione appartiene a un team. Un membro supervisionato nel tuo team non è supervisionato negli altri team dell’organizzazione.",
         "Se un membro supervisionato diventa proprietario o amministratore, nessuno può più leggere le sue conversazioni."
       ]
+    },
+    "enterprise": {
+      "title": "Usare un indirizzo personalizzato per il team",
+      "steps": [
+        "In Admin → Enterprise salva il dominio, aggiungi i record DNS indicati e seleziona Verifica DNS. Il vecchio indirizzo del team continua a funzionare."
+      ]
     }
   }
 }

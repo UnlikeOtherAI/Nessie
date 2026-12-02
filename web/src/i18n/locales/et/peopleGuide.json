@@ -313,6 +313,12 @@
         "Järelevalve kuulub ühele tiimile. Sinu tiimis järelevalve all olev liige ei ole järelevalve all organisatsiooni teistes tiimides.",
         "Kui järelevalve all olevast liikmest saab omanik või administraator, ei saa keegi enam tema vestlusi lugeda."
       ]
+    },
+    "enterprise": {
+      "title": "Tiimi oma aadress",
+      "steps": [
+        "Salvesta domeen jaotises Admin → Enterprise, lisa kuvatud DNS-kirjed ja testi DNS-i. Tiimi algne aadress töötab edasi."
+      ]
     }
   }
 }

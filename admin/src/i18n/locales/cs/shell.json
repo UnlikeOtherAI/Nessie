@@ -206,7 +206,8 @@
         "advanced": "Pokročilé",
         "superUsers": "Superuživatelé",
         "appearance": "Vzhled",
-        "finance": "Finance"
+        "finance": "Finance",
+        "enterprise": "Enterprise"
       },
       "agentsHome": {
         "storeDescription": "Procházejte a přidávejte agenty, které může váš tým používat.",
@@ -256,7 +257,8 @@
         "modelProfiles": "Profily modelů",
         "cloudBrowsers": "Cloudové prohlížeče",
         "safeguarding": "Ochrana osob",
-        "finance": "Finance"
+        "finance": "Finance",
+        "enterprise": "Enterprise"
       },
       "moreInSection": "Další v této oblasti",
       "doorways": {

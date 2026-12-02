@@ -3140,7 +3140,19 @@ model ProjectMember {
   @@map("project_members")
 }
 
+model TeamCustomDomain {
+  teamId         String  @id @map("team_id") @db.Uuid
+  team           Team    @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  hostname       String
+  challenge      String
+  activeHostname String? @unique @map("active_hostname")
+  activeChallenge String? @map("active_challenge")
+
+  @@map("team_custom_domains")
+}
+
 model Team {
+  customDomain TeamCustomDomain?
   namedEmailSignatures NamedEmailSignature[]
   emailSignatureChoices EmailSignatureChoice[]
   financeCashBooks FinanceCashBook[]

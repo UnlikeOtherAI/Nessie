@@ -313,6 +313,12 @@
         "La supervision appartient à une équipe. Un membre supervisé dans votre équipe ne l’est pas dans les autres équipes de l’organisation.",
         "Si un membre supervisé devient propriétaire ou administrateur, plus personne ne peut lire ses conversations."
       ]
+    },
+    "enterprise": {
+      "title": "Utiliser votre propre adresse d’équipe",
+      "steps": [
+        "Dans Admin → Entreprise, enregistrez votre domaine, ajoutez les enregistrements DNS indiqués et testez le DNS. L’adresse d’origine de l’équipe reste accessible."
+      ]
     }
   }
 }

@@ -313,6 +313,12 @@
         "Pengawasan milik satu tim. Anggota yang diawasi di tim Anda tidak diawasi di tim lain dalam organisasi.",
         "Jika anggota dalam pengawasan menjadi pemilik atau admin, tidak ada lagi yang dapat membaca percakapannya."
       ]
+    },
+    "enterprise": {
+      "title": "Gunakan alamat tim sendiri",
+      "steps": [
+        "Di Admin → Enterprise, simpan domain, tambahkan data DNS yang ditampilkan, lalu uji DNS. Alamat tim semula tetap berfungsi."
+      ]
     }
   }
 }

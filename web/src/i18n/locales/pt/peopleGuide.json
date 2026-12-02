@@ -313,6 +313,12 @@
         "A supervisão pertence a uma equipa. Um membro supervisionado na sua equipa não é supervisionado nas outras equipas da organização.",
         "Se um membro supervisionado passar a proprietário ou administrador, ninguém pode voltar a ler as suas conversas."
       ]
+    },
+    "enterprise": {
+      "title": "Usar um endereço próprio para a equipa",
+      "steps": [
+        "Em Admin → Enterprise, guarde o domínio, adicione os registos DNS apresentados e teste o DNS. O endereço original da equipa continua a funcionar."
+      ]
     }
   }
 }
