@@ -398,6 +398,10 @@ func repliesLabel(_ count: Int) -> String {
   localizedChat.withLock { $0.replies(count) }
 }
 
+func chatLocale() -> Locale {
+  localizedChat.withLock { $0.locale }
+}
+
 func chatLanguageName() -> String {
   localizedChat.withLock { $0.languageName }
 }

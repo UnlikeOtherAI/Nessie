@@ -1,0 +1,322 @@
+import SwiftUI
+
+/// What the transcript can honestly say about itself: it is still reading, it has read, or the
+/// first read failed. An empty room is `.ready` with no rows; it is never the same as `.loading`.
+enum ChatTranscriptPhase: Equatable {
+  case loading
+  case ready
+  case failed(String)
+}
+
+/// The messages of one conversation: the latest page, the older pages the person asked for, and
+/// the root message of a reply thread. One store belongs to one team-scoped API, one thread and
+/// one root. Every read is applied only when it is newer than the last one applied, so a slow
+/// answer can neither bring back old rows nor starve a newer one.
+@MainActor
+final class ChatTranscriptStore: ObservableObject {
+  let thread: String
+  let root: String?
+  @Published private(set) var phase: ChatTranscriptPhase
+  /// True once the rows are from a read made in this session, not only from the last visit.
+  @Published private(set) var fresh: Bool
+  @Published private(set) var rows: [ChatValue]
+  @Published private(set) var parent: ChatValue?
+  @Published private(set) var cursor: String?
+  @Published private(set) var loadingOlder = false
+  @Published private(set) var olderFailed = false
+  private let api: ChatAPI
+  private let remember: Bool
+  private var requested = 0
+  private var applied = 0
+  private var refreshing: Task<Void, Never>?
+  private var refreshToken = UUID()
+  private var refreshAgain = false
+
+  init(
+    api: ChatAPI, thread: String, root: String?, remember: Bool, seed: ChatTranscriptPage?, fresh: Bool = false
+  ) {
+    self.api = api
+    self.fresh = fresh
+    self.thread = thread
+    self.root = root
+    self.remember = remember
+    rows = seed?.messages ?? []
+    parent = seed?.parent
+    cursor = seed?.cursor
+    phase = seed == nil ? .loading : .ready
+  }
+
+  static func merged(_ first: [ChatValue], _ second: [ChatValue]) -> [ChatValue] {
+    var ids = Set<String>()
+    return (first + second).filter { ids.insert($0.id).inserted }.sorted {
+      ($0["createdAt"].text, $0.id) < ($1["createdAt"].text, $1.id)
+    }
+  }
+
+  /// Reads the latest page. Throws what the read threw; the phase records a first failure.
+  func refresh() async throws {
+    requested += 1
+    let request = requested
+    do {
+      let page = try await ChatTranscriptPage.read(api, thread: thread, root: root)
+      try Task.checkCancellation()
+      guard api.isActive, request > applied else { return }
+      applied = request
+      apply(page)
+    } catch {
+      if Task.isCancelled || error is CancellationError { throw error }
+      if phase != .ready { phase = .failed(error.localizedDescription) }
+      throw error
+    }
+  }
+
+  private func apply(_ page: ChatTranscriptPage) {
+    if remember { ChatSeeds.shared.remember(page, generation: api.generation) }
+    if parent != page.parent { parent = page.parent }
+    let fetched = page.messages
+    let keep = fetched.first.map { first in rows.filter { $0["createdAt"].text < first["createdAt"].text } } ?? []
+    let next = Self.merged(fetched, keep)
+    if rows != next { rows = next }
+    if keep.isEmpty, cursor != page.cursor { cursor = page.cursor }
+    if phase != .ready { phase = .ready }
+    if !fresh { fresh = true }
+  }
+
+  /// Asks for a read and returns at once. Asks that arrive while one runs are folded into one more.
+  func requestRefresh() {
+    refreshAgain = true
+    guard refreshing == nil else { return }
+    let token = UUID()
+    refreshToken = token
+    refreshing = Task { [weak self] in
+      while let store = self, store.refreshAgain, !Task.isCancelled {
+        store.refreshAgain = false
+        try? await store.refresh()
+      }
+      if let store = self, store.refreshToken == token { store.refreshing = nil }
+    }
+  }
+
+  /// Try again after a failed first read.
+  func retry() {
+    if case .failed = phase { phase = .loading }
+    requestRefresh()
+  }
+
+  func loadOlder() async {
+    guard let before = cursor, !loadingOlder else { return }
+    loadingOlder = true
+    olderFailed = false
+    defer { loadingOlder = false }
+    do {
+      let page = try await ChatTranscriptPage.read(api, thread: thread, root: root, before: before)
+      try Task.checkCancellation()
+      guard api.isActive, cursor == before else { return }
+      rows = Self.merged(rows, page.messages)
+      cursor = page.cursor
+    } catch {
+      if !Task.isCancelled && !(error is CancellationError) { olderFailed = true }
+    }
+  }
+
+  /// Ends any read that is still waiting. The store belongs to a screen that has gone.
+  func stop() {
+    refreshing?.cancel()
+    refreshing = nil
+    refreshAgain = false
+  }
+}
+
+struct ChatThought: Hashable {
+  let id: String
+  let kind: String
+  let text: String
+}
+
+struct ChatCardPreview: Hashable {
+  let id: String
+  let phase: String
+  let title: String
+  let detail: String
+}
+
+/// A run that is working in this conversation right now.
+struct ChatLiveRun: Identifiable, Hashable {
+  let id: String
+  var agent: String
+  var root: String
+  var text = ""
+  var thoughts: [ChatThought] = []
+  var previews: [ChatCardPreview] = []
+  var requester = ""
+  var stopping = false
+}
+
+struct ChatLiveDocument: Identifiable, Hashable {
+  let id: String
+  var title: String
+}
+
+/// The live side of a conversation: runs that are working, the cards they are preparing and the
+/// documents they are writing. It is rebuilt from the server whenever the stream (re)connects,
+/// because the stream never replays `stream.*` events.
+@MainActor
+final class ChatLiveState: ObservableObject {
+  @Published private(set) var runs: [ChatLiveRun] = []
+  @Published private(set) var documents: [ChatLiveDocument] = []
+  private var finished = Set<String>()
+  private var startedAt: [String: Date] = [:]
+  private var seenChunks: [String: Set<String>] = [:]
+
+  func reset() {
+    runs = []
+    documents = []
+    finished = []
+    startedAt = [:]
+    seenChunks = [:]
+  }
+
+  func run(_ id: String) -> ChatLiveRun? { runs.first { $0.id == id } }
+
+  func markStopping(_ id: String, _ stopping: Bool) {
+    guard let index = runs.firstIndex(where: { $0.id == id }) else { return }
+    runs[index].stopping = stopping
+  }
+
+  private func thought(_ data: ChatValue, kind: String, text: String) -> ChatThought {
+    let chunk = data["chunkId"].text.isEmpty ? data["id"].text : data["chunkId"].text
+    return ChatThought(id: chunk.isEmpty ? UUID().uuidString : chunk, kind: kind, text: text)
+  }
+
+  private func append(_ thought: ChatThought, to run: String) {
+    guard let index = runs.firstIndex(where: { $0.id == run }) else { return }
+    if !thought.id.isEmpty {
+      if seenChunks[run, default: []].contains(thought.id) { return }
+      seenChunks[run, default: []].insert(thought.id)
+    }
+    runs[index].thoughts.append(thought)
+    if runs[index].thoughts.count > 40 { runs[index].thoughts.removeFirst(runs[index].thoughts.count - 40) }
+  }
+
+  private func previews(_ list: [ChatValue]) -> [ChatCardPreview] {
+    list.compactMap { event in
+      let preview = event["preview"]
+      guard UUID(uuidString: event["cardId"].text) != nil, preview["phase"].text != "closed" else { return nil }
+      return ChatCardPreview(
+        id: event["cardId"].text, phase: preview["phase"].text, title: preview["title"].text,
+        detail: preview["detail"].text)
+    }
+  }
+
+  /// Applies one thread-stream event and reports whether the transcript should be read again.
+  func receive(_ name: String, data: ChatValue) -> Bool {
+    let id = data["runId"].text
+    switch name {
+    case "stream.start":
+      guard !id.isEmpty else { return false }
+      finished.remove(id)
+      startedAt[id] = Date()
+      if let index = runs.firstIndex(where: { $0.id == id }) {
+        runs[index].previews = []
+      } else {
+        runs.append(ChatLiveRun(
+          id: id, agent: data["agentId"].text, root: data["rootMessageId"].text,
+          requester: data["steeringRequesterUserId"].text))
+      }
+    case "stream.delta":
+      if let index = runs.firstIndex(where: { $0.id == id }) { runs[index].text += data["content"].text }
+    case "stream.reasoning":
+      let text = data["content"].text
+      if !text.isEmpty { append(thought(data, kind: "reasoning", text: text), to: id) }
+    case "stream.thinking.status":
+      let text = data["content"].text
+      if !text.isEmpty { append(thought(data, kind: "status", text: text), to: id) }
+    case "stream.thinking.message":
+      append(thought(data, kind: "message", text: ""), to: id)
+    case "stream.thinking.tool":
+      if data["preview"] != .null {
+        guard !finished.contains(id), let index = runs.firstIndex(where: { $0.id == id }),
+          UUID(uuidString: data["cardId"].text) != nil
+        else { return false }
+        let card = data["cardId"].text
+        runs[index].previews.removeAll { $0.id == card }
+        runs[index].previews.append(contentsOf: previews([data]))
+      } else if !data["content"].text.isEmpty {
+        append(thought(data, kind: "tool", text: data["content"].text), to: id)
+      }
+    case "stream.done", "stream.error":
+      finished.insert(id)
+      startedAt.removeValue(forKey: id)
+      seenChunks.removeValue(forKey: id)
+      runs.removeAll { $0.id == id }
+      return true
+    case "message.reaction":
+      return true
+    case "stream.document.start":
+      let session = data["sessionId"].text
+      if !session.isEmpty, !documents.contains(where: { $0.id == session }) {
+        documents.append(ChatLiveDocument(id: session, title: data["title"].text))
+      }
+    case "stream.document.meta", "stream.document.target":
+      let session = data["sessionId"].text
+      if let index = documents.firstIndex(where: { $0.id == session }), !data["title"].text.isEmpty {
+        documents[index].title = data["title"].text
+      }
+    case "stream.document.done", "stream.document.error":
+      documents.removeAll { $0.id == data["sessionId"].text }
+      return true
+    default:
+      break
+    }
+    return false
+  }
+
+  /// Replaces what the server says is working with what this client believes, except for runs
+  /// that began after the read was sent and runs whose end this client has already seen.
+  func bootstrap(_ api: ChatAPI, thread: String) async {
+    let requestedAt = Date()
+    if let boot = try? await api.get("/api/threads/" + thread + "/thinking")["runs"].items,
+      api.isActive, !Task.isCancelled
+    {
+      reconcile(boot, requestedAt: requestedAt)
+    }
+    if let sessions = try? await api.get("/api/threads/" + thread + "/document-streams?active=1")["sessions"].items,
+      api.isActive, !Task.isCancelled
+    {
+      documents = sessions.compactMap { session in
+        let id = session["sessionId"].text
+        guard !id.isEmpty else { return nil }
+        return ChatLiveDocument(id: id, title: session["title"].text)
+      }
+    }
+  }
+
+  private func reconcile(_ boot: [ChatValue], requestedAt: Date) {
+    var next: [ChatLiveRun] = []
+    var present = Set<String>()
+    for item in boot {
+      let id = item["runId"].text
+      guard !id.isEmpty, !finished.contains(id) else { continue }
+      present.insert(id)
+      var run = runs.first { $0.id == id }
+        ?? ChatLiveRun(id: id, agent: item["agentId"].text, root: item["rootMessageId"].text)
+      run.requester = item["steeringRequesterUserId"].text
+      for entry in item["entries"].items {
+        let kind = entry["kind"].text
+        let chunk = entry["id"].text
+        if !chunk.isEmpty, seenChunks[id, default: []].contains(chunk) { continue }
+        if !chunk.isEmpty { seenChunks[id, default: []].insert(chunk) }
+        run.thoughts.append(ChatThought(
+          id: chunk.isEmpty ? UUID().uuidString : chunk, kind: kind,
+          text: kind == "message" ? "" : entry["content"].text))
+      }
+      if run.thoughts.count > 40 { run.thoughts.removeFirst(run.thoughts.count - 40) }
+      run.previews = previews(item["cardPreviews"].items)
+      next.append(run)
+    }
+    for run in runs where !present.contains(run.id) && (startedAt[run.id] ?? .distantPast) >= requestedAt {
+      next.append(run)
+    }
+    if runs != next { runs = next }
+  }
+}

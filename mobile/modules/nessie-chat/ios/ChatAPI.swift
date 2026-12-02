@@ -227,10 +227,10 @@ final class ChatAPI: ObservableObject {
     return try JSONDecoder().decode(ChatValue.self, from: result)["data"]
   }
   func stream(
-    _ thread: String, after: String,
+    _ thread: String, after: String, connected: (@MainActor () async -> Void)? = nil,
     receive: @escaping @MainActor (String, String, ChatValue) async -> Void
   ) async throws {
-    try await eventStream("/api/threads/\(thread)/stream", after: after, receive: receive)
+    try await eventStream("/api/threads/\(thread)/stream", after: after, connected: connected, receive: receive)
   }
 
   func channelEvents(

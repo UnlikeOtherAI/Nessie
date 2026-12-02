@@ -7,7 +7,7 @@ enum ChatDestination {
   // tools and installation flows are handed to the existing application shell.
   static func owns(_ path: String) -> Bool {
     if ["/channels", "/threads", "/unread-messages"].contains(path) { return true }
-    let parts = path.split(separator: "/")
+    let parts = ChatPath.parts(path)
     guard parts.count >= 2, parts[0] == "channels", UUID(uuidString: String(parts[1])) != nil else {
       return false
     }
@@ -66,7 +66,7 @@ struct ChatDirectory {
   }
 
   func transcript(at path: String) -> (thread: String, root: String?)? {
-    let parts = path.split(separator: "/").map(String.init)
+    let parts = ChatPath.parts(path)
     guard parts.count >= 2, parts[0] == "channels", let room = channels.first(where: { $0.id == parts[1] })
     else { return nil }
     if parts.count == 2, agent(for: room) == nil, !room["defaultThreadId"].text.isEmpty {

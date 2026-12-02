@@ -8,18 +8,23 @@ struct ChatMentions {
   }
   private let names: [String]
   private let targets: [String: Set<Target>]
+  /// The people and agents this room's directory names, by id: a name and the picture sources.
+  let identities: [String: ChatValue]
 
   init(people: [ChatValue] = [], agents: [ChatValue] = []) {
     var targets: [String: Set<Target>] = [:]
+    var identities: [String: ChatValue] = [:]
     for (kind, entries) in [("user", people.filter { $0["deactivatedAt"] == .null }), ("agent", agents)] {
       for entry in entries {
         let label = entry[kind == "user" ? "displayName" : "name"].text
           .trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         guard !label.isEmpty, UUID(uuidString: entry.id) != nil else { continue }
+        identities[entry.id] = entry
         targets[label, default: []].insert(Target(id: entry.id, kind: kind))
       }
     }
     self.targets = targets
+    self.identities = identities
     names = targets.keys.sorted { $0.utf16.count > $1.utf16.count }
   }
 
