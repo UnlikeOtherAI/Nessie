@@ -7,8 +7,9 @@
   "where": {
     "title": "Ku e gjeni",
     "items": [
-      "Në versionin paraprak për iPhone (iOS 17 ose më i ri), hapni bisedën nga karta që kërkon miratim ose leje për t’u përgjigjur.",
-      "Në iPhone, hapni një bisedë dhe prekni Mesazhet për të parë seksionet e tjera, si për shembull skedarët. Për t’u kthyer, prekni butonin e kthimit ose rrëshqitni gishtin nga skaji i majtë i ekranit djathtas.",
+      "Në iPhone (pamja paraprake, iOS 17 ose më i ri), filloni nga skeda <strong>Kanalet</strong> dhe hapni bisedën. Kartat e miratimit dhe të lejeve shfaqen në bisedë, ndaj u përgjigjeni atje. Nuk keni nevojë ta hapni bisedën në shfletues.",
+      "Në iPhone, pjesët e një bisede, si <strong>Skedarët</strong>, janë të dukshme në vetë bisedën. Zgjidhni një për ta hapur. Për t’u kthyer, prekni butonin e kthimit ose rrëshqitni nga cepi i majtë i ekranit.",
+      "Në iPhone, përdorni mjetet e kutisë së mesazhit për punë si bashkëngjitja e skedarëve, vendosja e një qëllimi ose nisja e një kërkimi të thelluar. Mjetet që shfaqen varen nga agjenti, ekipi juaj dhe lejet tuaja.",
       "Në menynë e mesazhit, kopjoni lidhjen për ta hapur në ekipin dhe bisedën përkatëse, ose shënojeni si të palexuar për vete.",
       "Hapni <strong>Mesazhet e palexuara</strong> te <strong>Kanalet</strong> për të parë mesazhet që numërohen në skedë. Numërohen vetëm mesazhet e palexuara në kanalet ku jeni anëtar. Sa herë që i bashkoheni një kanali, numri i mesazheve të palexuara fillon nga zero.",
       "Te <strong>Kanalet</strong>, çdo seksion i palosur tregon numrin e përgjithshëm të elementeve të palexuara që përmban.",
@@ -148,7 +149,8 @@
       "Disa kartela ofrojnë më shumë se një përgjigje. Propozimi i Dizajnuesit të agjentëve, për shembull, ka <strong>Prano</strong>, <strong>Redakto</strong> dhe <strong>Refuzo</strong>.",
       "Nëse jeni personi që duhet të miratojë por nuk e shihni atë bisedë, kartela vjen edhe te biseda e Asistentit tuaj personal.",
       "Për emailin nga Gmail-i juaj, <strong>Miro dhe mos pyet përsëri</strong> ose <strong>Ndalo së pyeturi para dërgimit të emailit</strong> (<strong>për sot</strong>, <strong>për 30 ditë</strong> ose <strong>deri sa ta fik unë</strong>) ruan një rregull. Mund ta anuloni te <strong>Llogaritë e lidhura</strong>. Nuk zbatohet kurrë për një orar ose automatizim.",
-      "Nuk ka listë të veçantë miratimesh. Ato janë gjithmonë në bisedën nga erdhën."
+      "Nuk ka listë të veçantë miratimesh. Ato janë gjithmonë në bisedën nga erdhën.",
+      "U përgjigjuni kartës së miratimit ose të lejes me kontrollet në vetë kartën, në iPhone si edhe në ueb. Nëse një kartë ju kërkon të hyni te një ofrues, bëjeni nga karta."
     ],
     "figureAlt": "Një kartelë nga Dizajnuesi i agjentëve që propozon një agjent shitjesh, me Prano, Redakto dhe Refuzo",
     "figureCaption": "Një kartelë është pyetja dhe përgjigjja në një vend."
@@ -235,7 +237,8 @@
       "Nëse një bisedë nuk mund të nisë, mesazhi juaj mbetet në kutinë dhe arsyeja shfaqet mbi të, kështu që asgjë që keni shkruar nuk humbet.",
       "Pasi të keni një bisedë me një agjent, faqja e tij e hapjes tregon <strong>Fillo me bisedën e fundit</strong> në qoshen e poshtme. Kur është e ndezur, zgjedhja e agjentit në menu hap bisedën tuaj të fundit në vend të faqes së hapjes. Për t’u kthyer te faqja e hapjes, zgjidhni sërish agjentin nga brenda asaj bisede, ku mund ta çaktivizoni.",
       "Një agjent mund të programojë punë për më vonë kur ia kërkoni; shihni <automations>aktivizuesit dhe automatizimet</automations>.",
-      "Për të lexuar ose ndryshuar udhëzimet, mjetet dhe modelin e agjentit, shtypni <strong>Hap faqen e agjentit</strong> në shiritin e titullit të bisedës tuaj me të; shihni <agents>agjentët</agents>."
+      "Për të lexuar ose ndryshuar udhëzimet, mjetet dhe modelin e agjentit, shtypni <strong>Hap faqen e agjentit</strong> në shiritin e titullit të bisedës tuaj me të; shihni <agents>agjentët</agents>.",
+      "Një bisedë që punon me IA lokale mund të përgjigjet vetëm sa kohë modeli lokal është i disponueshëm. Nëse nuk përgjigjet, kontrolloni që modeli po funksionon ose provoni më vonë; shihni <localModels>modelet lokale</localModels>."
     ]
   }
 }

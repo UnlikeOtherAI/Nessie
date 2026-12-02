@@ -7,8 +7,9 @@
   "where": {
     "title": "Dónde encontrarlo",
     "items": [
-      "En la versión preliminar para iPhone (iOS 17 o posterior), abre la conversación desde la tarjeta de aprobación o de permisos para responder.",
-      "En el iPhone, abre una conversación y toca Mensajes para ver las secciones disponibles, como Archivos. Para volver, toca el botón de retroceso o desliza el dedo desde el borde izquierdo de la pantalla.",
+      "En el iPhone (la versión preliminar, iOS 17 o posterior), empiece desde la pestaña <strong>Canales</strong> y abra la conversación. Las tarjetas de aprobación y de permisos aparecen en la conversación, así que responde allí. No hace falta abrir la conversación en un navegador.",
+      "En el iPhone, las secciones de una conversación, como <strong>Archivos</strong>, se ven en la propia conversación. Elija una para abrirla. Para volver, toque el botón de atrás o deslice desde el borde izquierdo de la pantalla.",
+      "En el iPhone, use las herramientas del cuadro de mensaje para tareas como adjuntar archivos, fijar un objetivo o iniciar una investigación en profundidad. Las herramientas que aparecen dependen del agente, de su equipo y de sus permisos.",
       "En el menú del mensaje, copia su enlace para abrirlo en el equipo y la conversación correspondientes, o márcalo como no leído para ti.",
       "Abre <strong>Mensajes sin leer</strong> en <strong>Canales</strong> para ver los mensajes incluidos en el contador de la pestaña. Solo se cuentan los mensajes sin leer de los canales a los que perteneces. Cada vez que te unes a un canal, el contador de mensajes sin leer empieza en cero.",
       "En <strong>Canales</strong>, cada sección contraída muestra el número total de elementos sin leer que contiene.",
@@ -148,7 +149,8 @@
       "Algunas tarjetas ofrecen más de una respuesta. La propuesta del Diseñador de agentes, por ejemplo, tiene <strong>Aceptar</strong>, <strong>Editar</strong> y <strong>Rechazar</strong>.",
       "Si eres la persona que debe aprobar pero no puedes ver esa conversación, la tarjeta también llega a tu conversación de Personal Assistant.",
       "En el caso del correo de tu propio Gmail, <strong>Aprobar y no volver a preguntar</strong> o <strong>Dejar de preguntar antes de enviar correo</strong> (<strong>por hoy</strong>, <strong>durante 30 días</strong> o <strong>hasta que lo desactive</strong>) guarda una regla. Puedes retirarla en <strong>Cuentas conectadas</strong>. Nunca se aplica a una programación ni a una automatización.",
-      "No hay una lista aparte de aprobaciones. Siempre están en la conversación de la que proceden."
+      "No hay una lista aparte de aprobaciones. Siempre están en la conversación de la que proceden.",
+      "Responda a una tarjeta de aprobación o de permiso con los controles de la propia tarjeta, en el iPhone igual que en la web. Si una tarjeta le pide iniciar sesión con un proveedor, hágalo desde la tarjeta."
     ],
     "figureAlt": "Una tarjeta del Diseñador de agentes que propone un agente de ventas, con Aceptar, Editar y Rechazar",
     "figureCaption": "Una tarjeta es la pregunta y la respuesta en un mismo lugar."
@@ -235,7 +237,8 @@
       "Si no se puede iniciar una conversación, tu mensaje se queda en el cuadro y el motivo aparece encima, para que no se pierda nada de lo que escribiste.",
       "Una vez que tienes una conversación con un agente, su página de inicio muestra <strong>Empezar con la última conversación</strong> en la esquina inferior. Con esa opción activada, elegir el agente en el menú abre tu última conversación en lugar de la página de inicio. Elige otra vez el agente desde dentro de esa conversación para volver a la página de inicio, donde puedes desactivarla.",
       "Un agente puede programar trabajo para más adelante si se lo pides; consulta <automations>disparadores y automatizaciones</automations>.",
-      "Para leer o cambiar las instrucciones, herramientas y modelo de un agente, pulsa <strong>Abrir página del agente</strong> en la barra de título de tu conversación con él; consulta <agents>agentes</agents>."
+      "Para leer o cambiar las instrucciones, herramientas y modelo de un agente, pulsa <strong>Abrir página del agente</strong> en la barra de título de tu conversación con él; consulta <agents>agentes</agents>.",
+      "Una conversación que funciona con IA local solo puede responder mientras el modelo local esté disponible. Si no responde, compruebe que el modelo se está ejecutando o inténtelo más tarde; consulte <localModels>los modelos locales</localModels>."
     ]
   }
 }

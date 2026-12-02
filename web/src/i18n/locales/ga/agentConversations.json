@@ -7,8 +7,9 @@
   "where": {
     "title": "Cá bhfaighear é",
     "items": [
-      "Sa leagan réamhamhairc don iPhone (iOS 17 nó níos déanaí), oscail an comhrá ón gcárta ceadaithe nó ceadanna chun freagra a thabhairt.",
-      "Ar iPhone, oscail comhrá agus tapáil Teachtaireachtaí chun na rannóga eile a fheiceáil, mar shampla na comhaid. Chun dul ar ais, tapáil an cnaipe ar ais nó svaidhpeáil isteach ó imeall clé an scáileáin.",
+      "Ar iPhone (an réamhamharc, iOS 17 nó níos nuaí), tosaigh ón gcluaisín <strong>Cainéil</strong> agus oscail an comhrá. Taispeántar cártaí formheasa agus ceadanna sa chomhrá, mar sin freagraíonn tú iad ansin. Ní gá an comhrá a oscailt i mbrabhsálaí.",
+      "Ar iPhone, feictear rannáin comhrá, mar <strong>Comhaid</strong>, sa chomhrá féin. Roghnaigh ceann chun é a oscailt. Chun filleadh, tapáil an cnaipe ar ais nó scrios isteach ó imeall clé an scáileáin.",
+      "Ar iPhone, úsáid uirlisí an bhosca teachtaireachta le haghaidh tascanna ar nós comhaid a cheangal, sprioc a shocrú nó taighde doimhin a thosú. Braitheann na huirlisí a thaispeántar ar an ngníomhaire, ar d’fhoireann agus ar do chuid ceadanna.",
       "I roghchlár na teachtaireachta, cóipeáil a nasc chun í a oscailt sa bhfoireann cheart agus sa chomhrá ceart, nó marcáil mar neamhléite duit féin í.",
       "Oscail <strong>Teachtaireachtaí neamhléite</strong> faoi <strong>Cainéil</strong> chun na teachtaireachtaí san áireamh ar an táb a fheiceáil. Ní áirítear ach teachtaireachtaí neamhléite sna cainéil a bhfuil tú i do bhall díobh. Gach uair a théann tú isteach i gcainéal, tosaíonn líon na dteachtaireachtaí neamhléite ag nialas.",
       "Faoi <strong>Cainéil</strong>, taispeánann gach rannán fillte líon iomlán na míreanna neamhléite atá ann.",
@@ -148,7 +149,8 @@
       "Tairgeann cuid de na cártaí níos mó ná freagra amháin. Tá <strong>Glac leis</strong>, <strong>Cuir in eagar</strong> agus <strong>Diúltaigh</strong> ar thairiscint Dearthóir na nGníomhairí, mar shampla.",
       "Má tusa an duine a chaithfidh ceadú a thabhairt ach nach féidir leat an comhrá sin a fheiceáil, tagann an cárta chuig do chomhrá Chúntóra Pearsanta freisin.",
       "Maidir le ríomhphost ó do Gmail féin, sábhálann <strong>Ceadaigh, agus ná fiafraigh arís</strong> nó <strong>Stop ag fiafraí sula seoltar ríomhphost</strong> (<strong>don lá inniu</strong>, <strong>ar feadh 30 lá</strong> nó <strong>go dtí go múchaim é</strong>) riail. Is féidir leat é a chúlghairm i <strong>Cuntais nasctha</strong>. Ní bhaineann sé riamh le sceideal ná le huathoibriú.",
-      "Níl liosta ar leith de cheaduithe ann. Bíonn siad i gcónaí sa chomhrá ónar tháinig siad."
+      "Níl liosta ar leith de cheaduithe ann. Bíonn siad i gcónaí sa chomhrá ónar tháinig siad.",
+      "Freagair cárta formheasa nó cead leis na rialuithe ar an gcárta féin, ar iPhone mar ar an ngréasán. Má iarrann cárta ort síniú isteach le soláthraí, déan sin ón gcárta."
     ],
     "figureAlt": "Cárta ó Dhearthóir na nGníomhairí a mholann gníomhaire díolacháin, le Glac leis, Cuir in eagar agus Diúltaigh",
     "figureCaption": "Is é cárta an cheist agus an fhreagra in aon áit amháin."
@@ -235,7 +237,8 @@
       "Mura féidir comhrá a thosú, fanann do theachtaireacht sa bhosca agus feictear an chúis os a cionn, ionas nach gcailltear aon rud a scríobh tú.",
       "Nuair a bheidh comhrá agat le gníomhaire, taispeánann a leathanach tosaigh <strong>Tosaigh leis an gcomhrá is déanaí</strong> sa chúinne bun. Nuair a bhíonn sé ar siúl, osclaíonn an gníomhaire a roghnaíonn tú sa roghchlár do chomhrá is déanaí in ionad an leathanaigh tosaigh. Roghnaigh an gníomhaire arís ó laistigh den chomhrá sin chun filleadh ar an leathanach tosaigh, áit ar féidir leat é a mhúchadh.",
       "Is féidir le gníomhaire obair a sceidealú don todhchaí nuair a iarrann tú air; féach <automations>spreagthaí agus uathoibriúcháin</automations>.",
-      "Chun treoracha, uirlisí agus samhail gníomhaire a léamh nó a athrú, brúigh <strong>Oscail leathanach an ghníomhaire</strong> sa bharra teidil de do chomhrá leis; féach <agents>gníomhairí</agents>."
+      "Chun treoracha, uirlisí agus samhail gníomhaire a léamh nó a athrú, brúigh <strong>Oscail leathanach an ghníomhaire</strong> sa bharra teidil de do chomhrá leis; féach <agents>gníomhairí</agents>.",
+      "Ní fhéadfaidh comhrá a ritheann ar AI áitiúil freagairt ach amháin nuair a bhíonn an tsamhail áitiúil ar fáil. Mura bhfreagraíonn sé, seiceáil go bhfuil an tsamhail ag rith nó bain triail eile as níos déanaí; féach <localModels>samhlacha áitiúla</localModels>."
     ]
   }
 }

@@ -7,8 +7,9 @@
   "where": {
     "title": "Gdje ga pronaći",
     "items": [
-      "U probnoj verziji za iPhone (iOS 17 ili noviji) otvorite razgovor iz kartice za odobrenje ili dozvole da biste odgovorili.",
-      "Na iPhoneu otvorite razgovor i dodirnite Poruke da vidite dostupne odjeljke, uključujući datoteke. Za povratak dodirnite dugme za povratak ili prevucite prstom od lijeve ivice ekrana.",
+      "Na iPhoneu (pregled, iOS 17 ili noviji) počnite na kartici <strong>Kanali</strong> i otvorite razgovor. Kartice za odobrenje i dozvole prikazuju se u razgovoru, pa na njih odgovarate tamo. Razgovor ne morate otvarati u pregledniku.",
+      "Na iPhoneu su odjeljci razgovora, kao što je <strong>Datoteke</strong>, vidljivi u samom razgovoru. Odaberite jedan da ga otvorite. Za povratak dodirnite dugme za nazad ili prevucite s lijevog ruba ekrana.",
+      "Na iPhoneu koristite alate okvira za poruku za poslove kao što su prilaganje datoteka, postavljanje cilja ili pokretanje dubinskog istraživanja. Koji se alati prikazuju, zavisi od agenta, vašeg tima i vaših dozvola.",
       "U meniju poruke kopirajte njen link da je otvorite u odgovarajućem timu i razgovoru ili je označite kao nepročitanu za sebe.",
       "Otvorite <strong>Nepročitane poruke</strong> u prikazu <strong>Kanali</strong> da vidite poruke obuhvaćene brojem na kartici. Računaju se samo nepročitane poruke u kanalima čiji ste član. Kad se pridružite kanalu, broj nepročitanih poruka počinje od nule.",
       "U prikazu <strong>Kanali</strong> svaka sažeta kategorija prikazuje ukupan broj nepročitanih stavki u njoj.",
@@ -148,7 +149,8 @@
       "Neke kartice nude više od jednog odgovora. Prijedlog Dizajnera agenata, na primjer, ima <strong>Prihvati</strong>, <strong>Uredi</strong> i <strong>Odbij</strong>.",
       "Ako ste osoba koja mora odobriti, ali ne vidi taj razgovor, kartica dolazi i u vaš razgovor s Personalnim asistentom.",
       "Za e-poštu iz vašeg Gmaila, <strong>Odobri i ne pitaj ponovo</strong> ili <strong>Prestani pitati prije slanja e-pošte</strong> (<strong>za danas</strong>, <strong>za 30 dana</strong> ili <strong>dok ne isključim</strong>) čuva pravilo. Možete ga poništiti u <strong>Povezanim nalozima</strong>. Nikad se ne primjenjuje na raspored ili automatizaciju.",
-      "Ne postoji zaseban spisak odobrenja. Uvijek su u razgovoru iz kojeg potiču."
+      "Ne postoji zaseban spisak odobrenja. Uvijek su u razgovoru iz kojeg potiču.",
+      "Na karticu za odobrenje ili dozvolu odgovarajte kontrolama na samoj kartici, na iPhoneu kao i na webu. Ako kartica traži da se prijavite kod pružatelja usluge, uradite to s kartice."
     ],
     "figureAlt": "Kartica iz Dizajnera agenata koja predlaže prodajnog agenta, s dugmadima Prihvati, Uredi i Odbij",
     "figureCaption": "Kartica je pitanje i odgovor na jednom mjestu."
@@ -235,7 +237,8 @@
       "Ako razgovor ne može početi, vaša poruka ostaje u polju, a razlog se prikazuje iznad nje, tako da se ništa što ste napisali ne gubi.",
       "Kada imate razgovor s agentom, njegova početna stranica prikazuje <strong>Počni s posljednjim razgovorom</strong> u donjem uglu. Kada je uključeno, izbor agenta iz menija otvara vaš posljednji razgovor umjesto početne stranice. Ponovo izaberite agenta iz tog razgovora da se vratite na početnu stranicu, gdje ga možete isključiti.",
       "Agent može zakazati posao za kasnije kad ga zamolite; pogledajte <automations>okidače i automatizacije</automations>.",
-      "Da pročitate ili promijenite upute, alate i model agenta, pritisnite <strong>Otvori stranicu agenta</strong> u naslovnoj traci vašeg razgovora s njim; pogledajte <agents>agente</agents>."
+      "Da pročitate ili promijenite upute, alate i model agenta, pritisnite <strong>Otvori stranicu agenta</strong> u naslovnoj traci vašeg razgovora s njim; pogledajte <agents>agente</agents>.",
+      "Razgovor koji radi na lokalnoj AI može odgovarati samo dok je lokalni model dostupan. Ako ne odgovara, provjerite radi li model ili pokušajte kasnije; pogledajte <localModels>lokalne modele</localModels>."
     ]
   }
 }
