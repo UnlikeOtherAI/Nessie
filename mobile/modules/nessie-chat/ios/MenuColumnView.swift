@@ -15,8 +15,10 @@ final class MenuColumnState: ObservableObject {
 struct CatalogueTitle: View {
   let value: String
   var emphasis = false
+  /// A row with something unread, as the web sets it: heavier than an emphasised one.
+  var bold = false
   var body: some View {
-    Text(value).fontWeight(emphasis ? .semibold : .regular).lineLimit(2)
+    Text(value).fontWeight(bold ? .bold : emphasis ? .semibold : .regular).lineLimit(2)
   }
 }
 
@@ -40,6 +42,116 @@ struct CatalogueUnreadBadge: View {
     Text(value).font(.caption.bold()).monospacedDigit()
       .padding(.horizontal, 7).padding(.vertical, 2)
       .background(.tint.opacity(0.15), in: Capsule())
+  }
+}
+
+/// One action in a row's long-press menu, for a list that composes its own rows (the Channels home).
+struct MenuContextItem: Identifiable {
+  let id: String
+  let label: String
+  let symbol: String
+}
+
+/// A row's long-press menu, present only on a row that offers something.
+private struct MenuRowContext: ViewModifier {
+  let items: [MenuContextItem]
+  let run: (String) -> Void
+  func body(content: Content) -> some View {
+    if items.isEmpty {
+      content
+    } else {
+      content.contextMenu {
+        ForEach(items) { item in
+          Button { run(item.id) } label: { Label(item.label, systemImage: item.symbol) }
+        }
+      }
+    }
+  }
+}
+
+/// The unread count a menu row carries: the accent pill the web draws, in the list's own colours.
+private struct MenuUnreadBadge: View {
+  @EnvironmentObject private var palette: ChatPalette
+  let value: String
+  var body: some View {
+    Text(value).font(.system(size: 11, weight: .bold)).monospacedDigit()
+      .foregroundStyle(palette.onAccent)
+      .padding(.horizontal, 5).frame(minWidth: 18, minHeight: 18)
+      .background(palette.accent, in: Capsule())
+  }
+}
+
+/// What needs attention on a row, as the web's red-tinted pill: the danger colour on its soft fill.
+private struct MenuAttentionBadge: View {
+  @EnvironmentObject private var palette: ChatPalette
+  let value: String
+  var body: some View {
+    let danger = palette.color("navDanger", default: palette.danger)
+    Text(value).font(.system(size: 11, weight: .semibold)).monospacedDigit().foregroundStyle(danger)
+      .padding(.horizontal, 7).padding(.vertical, 2)
+      .background(palette.color("navDangerSoft", default: danger.opacity(0.14)), in: Capsule())
+  }
+}
+
+/// The two strokes the web's away and unknown marks are drawn with, on a 10-point grid.
+private struct PresenceMark: Shape {
+  let away: Bool
+  func path(in rect: CGRect) -> Path {
+    func point(_ x: CGFloat, _ y: CGFloat) -> CGPoint {
+      CGPoint(x: rect.minX + rect.width * x / 10, y: rect.minY + rect.height * y / 10)
+    }
+    var path = Path()
+    if away {
+      path.move(to: point(3, 3.4))
+      path.addLine(to: point(7, 3.4))
+      path.addLine(to: point(3, 6.6))
+      path.addLine(to: point(7, 6.6))
+    } else {
+      path.move(to: point(5, 2.5))
+      path.addLine(to: point(5, 5.7))
+      path.move(to: point(5, 7.5))
+      path.addLine(to: point(5.01, 7.5))
+    }
+    return path
+  }
+}
+
+/// The dot on a row's picture, drawn as the web's `PresenceBadge` draws it: solid green online,
+/// amber with a mark away, a hollow ring offline, a solid red dot for the computer of a local
+/// agent that does not answer, and a muted mark where nobody knows. Its fills come from the
+/// list's own palette, so each theme keeps its own green, amber and red.
+private struct MenuPresenceDot: View {
+  @EnvironmentObject private var palette: ChatPalette
+  let state: String
+  private let size: CGFloat = 10
+  private var mark: some View {
+    let away = state == "away"
+    let ink = away ? ChatPalette.readableInk(on: palette.presence(state, onList: true)) : palette.muted
+    return PresenceMark(away: away)
+      .stroke(ink, style: StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round))
+      .frame(width: size * 0.66, height: size * 0.66)
+  }
+  var body: some View {
+    ZStack {
+      switch state {
+      case "online", "active", "unavailable":
+        Circle().fill(palette.presence(state, onList: true))
+      case "away":
+        Circle().fill(palette.presence(state, onList: true))
+        mark
+      case "offline":
+        Circle().fill(palette.list)
+        Circle().strokeBorder(palette.muted, lineWidth: 1.5)
+      default:
+        Circle().fill(palette.color("navControlSurface", default: palette.muted.opacity(0.2)))
+        Circle().strokeBorder(palette.muted, lineWidth: 1.5)
+        mark
+      }
+    }
+    .frame(width: size, height: size)
+    // The separating ring takes the colour of the list the dot sits on.
+    .padding(1.5).background(palette.list, in: Circle())
+    .accessibilityHidden(true)
   }
 }
 
@@ -79,17 +191,16 @@ private struct MenuEntryContents: View {
     "message": "bubble.left", "sliders": "slider.horizontal.3", "automations": "arrow.triangle.branch",
     "apps": "square.grid.2x2", "aiModels": "cpu",
   ]
-  /// Whether the person is around, or the computer an agent runs on answers. A person who is
-  /// away from the app and a state nobody knows are a quiet ring, never a colour.
+  /// Whether the person is around, or the computer an agent runs on answers.
   @ViewBuilder private var presenceDot: some View {
-    if let state = entry.presence {
-      let quiet = state == "offline" || state == "unknown"
-      Circle().fill(quiet ? palette.list : palette.presence(state))
-        .frame(width: 9, height: 9)
-        .overlay(Circle().stroke(quiet ? palette.muted : palette.list, lineWidth: 1.5))
-        .offset(x: 2, y: 2)
-        .accessibilityHidden(true)
-    }
+    if let state = entry.presence { MenuPresenceDot(state: state).offset(x: 3, y: 3) }
+  }
+  /// What the web's row colours say: a row nobody is waiting on is quiet; one with something
+  /// unread, the one on screen and a group's heading take the full ink.
+  private var titleColor: Color {
+    let quiet = entry.kind == "row" && entry.selected != true && entry.ancestor != true
+      && entry.emphasized != true && entry.unread == nil
+    return quiet ? palette.muted : palette.ink
   }
   var body: some View {
     HStack(spacing: 8) {
@@ -108,7 +219,9 @@ private struct MenuEntryContents: View {
             HStack(spacing: 8) {
               CatalogueTitle(
                 value: entry.title, emphasis: entry.selected == true || entry.ancestor == true
-                  || entry.emphasized == true || entry.unread != nil)
+                  || entry.emphasized == true || entry.unread != nil,
+                bold: entry.unread != nil)
+                .foregroundStyle(titleColor)
                 .textCase(entry.kind == "header" || entry.kind == "heading" ? .uppercase : nil)
               if let inlineChevron {
                 DisclosureChevron(expanded: inlineChevron).font(.footnote.weight(.semibold))
@@ -125,9 +238,9 @@ private struct MenuEntryContents: View {
         case .count:
           if let count = entry.count { Text(count).monospacedDigit().foregroundStyle(.secondary) }
         case .unread:
-          if palette.values["focus"] != "true", let unread = entry.unread { CatalogueUnreadBadge(value: unread) }
+          if palette.values["focus"] != "true", let unread = entry.unread { MenuUnreadBadge(value: unread) }
         case .badge:
-          if let badge = entry.badge { CatalogueUnreadBadge(value: badge).foregroundStyle(palette.color("navDanger", default: palette.danger)) }
+          if let badge = entry.badge { MenuAttentionBadge(value: badge) }
         case .trailing:
           ForEach(Array((entry.accessories ?? []).enumerated()), id: \.offset) { _, accessory in
             HStack(spacing: 4) {
@@ -253,6 +366,8 @@ struct MenuColumnView: View {
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @State private var pendingMove: (id: String, position: String)?
   var additionalBottomClearance: CGFloat = 0
+  /// A long press on a row, where the list composes its own rows and says what each offers.
+  var context: [String: [MenuContextItem]] = [:]
   let command: (Int, String, String) -> Void
   var body: some View {
     if let snapshot = state.snapshot {
@@ -281,7 +396,9 @@ struct MenuColumnView: View {
             } else {
               row
             }
-          }.listRowInsets(EdgeInsets(top: 0, leading: 12, bottom: 0, trailing: 12))
+          }
+          .modifier(MenuRowContext(items: context[entry.id] ?? []) { command(snapshot.revision, $0, "") })
+          .listRowInsets(EdgeInsets(top: 0, leading: 12, bottom: 0, trailing: 12))
             .listRowBackground(ZStack { palette.list; fill }).listRowSeparator(.hidden)
         }
         let clearance = palette.clearance + additionalBottomClearance

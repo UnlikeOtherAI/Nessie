@@ -254,11 +254,20 @@ final class ChatPalette: ObservableObject {
   var railScheme: ColorScheme { Self.readableInk(on: rail) == .white ? .dark : .light }
   var contentScheme: ColorScheme { Self.readableInk(on: surface) == .white ? .dark : .light }
 
-  func presence(_ state: String) -> Color {
-    if state == "online" { return color("success", default: Color(uiColor: .systemGreen)) }
+  /// The colour of a presence mark. The web paints its dots with the theme's own fills (`--success`,
+  /// `--warning`, `--danger`), not its text colours, and a list reads them from the navigation scope.
+  /// `active` is the account's own word for online.
+  func presence(_ state: String, onList: Bool = false) -> Color {
+    func fill(_ list: String, _ content: String, _ fallback: Color) -> Color {
+      color(onList ? list : content, default: color(content, default: fallback))
+    }
+    switch state {
+    case "online", "active": return fill("navSuccess", "success", Color(uiColor: .systemGreen))
+    case "away": return fill("navWarningFill", "warningFill", warning)
     // An agent whose computer does not answer, as the web marks a local model that is down.
-    if state == "unavailable" { return danger }
-    return state == "away" ? warning : textMuted
+    case "unavailable": return fill("navDangerFill", "dangerFill", danger)
+    default: return onList ? muted : textMuted
+    }
   }
 
   static func readableInk(on background: Color, traits: UITraitCollection? = nil) -> Color {

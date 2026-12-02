@@ -64,6 +64,13 @@ export function readNativeChatColors(content: PaletteStyle, navigation: PaletteS
     navDanger: token(navigation, '--danger-text'), navWarning: token(navigation, '--warning-text'),
     navDivider: token(navigation, '--line'), navControlSurface: token(navigation, '--overlay-weak'),
     navControlPressed: token(navigation, '--overlay-strong'),
+    // The fills the web paints presence and unread marks with, not its text colours: a person is
+    // online in `--success`, away in `--warning`, and a local agent's computer that does not
+    // answer is `--danger`. A list reads the navigation scope, a conversation the work surface.
+    success: token(content, '--success'), warningFill: token(content, '--warning'),
+    dangerFill: token(content, '--danger'), navSuccess: token(navigation, '--success'),
+    navWarningFill: token(navigation, '--warning'), navDangerFill: token(navigation, '--danger'),
+    navDangerSoft: token(navigation, '--danger-soft'), navMuted: token(navigation, '--muted'),
   }
 }
 

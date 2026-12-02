@@ -21,6 +21,9 @@ final class ChannelsHomeStore: ObservableObject {
   private var pages: [String: ChatAPI] = [:]
   private var events: Task<Void, Never>?
   private var readiness: Task<Void, Never>?
+  /// When each local agent's computer was last asked, and which agents were asked.
+  private var availabilityReadAt = Date.distantPast
+  private var candidateIDs: Set<String> = []
   private var lastEventID = ""
   private var retryDelay: Duration = .seconds(1)
   private var pending: Task<Void, Never>?
@@ -59,17 +62,32 @@ final class ChannelsHomeStore: ObservableObject {
     }
   }
 
-  /// Whether each local agent's computer answers: read beside the menu, and again every half
-  /// minute, which is how long the web waits too. The answers expire by their own time.
+  /// What changes without a message: who is online, read again every 20 seconds as the web polls
+  /// it, and whether each local agent's computer answers, every half minute, which is how long
+  /// an answer stays valid. Both are also read when the person pulls the list down.
   private func watchReadiness() {
     guard readiness == nil else { return }
     readiness = Task { [weak self] in
       while !Task.isCancelled {
         guard let self, self.api.isActive else { return }
-        await self.readReadiness()
-        try? await Task.sleep(for: .seconds(30))
+        await self.readLive()
+        try? await Task.sleep(for: .seconds(20))
       }
     }
+  }
+
+  func readLive(force: Bool = false) async {
+    await readPresence()
+    if force || Date().timeIntervalSince(availabilityReadAt) >= 30 { await readReadiness() }
+  }
+
+  private func readPresence() async {
+    guard api.isActive, !Task.isCancelled, data != nil,
+      let list = try? await api.get("/api/presence") else { return }
+    let next = ChannelsHomeData.presenceByUser(list)
+    guard api.isActive, !Task.isCancelled, data != nil, data?.presence != next else { return }
+    data?.presence = next
+    compose()
   }
 
   private func readReadiness() async {
@@ -79,9 +97,40 @@ final class ChannelsHomeStore: ObservableObject {
       guard api.isActive, !Task.isCancelled else { return }
       if let known = await ChannelsHomeData.readAvailability(of: agent, api) { read[agent.id] = known }
     }
-    guard api.isActive, !Task.isCancelled, data != nil, data?.availability != read else { return }
+    guard api.isActive, !Task.isCancelled, data != nil else { return }
+    availabilityReadAt = Date()
+    guard data?.availability != read else { return }
     data?.availability = read
     compose()
+  }
+
+  /// Mark what is waiting read, then read the home again so every count follows.
+  func markRead(_ scope: HomeReadScope) async {
+    guard api.isActive else { return }
+    switch scope {
+    case .threads:
+      _ = try? await api.page("/api/threads/activity/read", "POST", [:])
+    case .messages(let channels, let projects):
+      var body: [String: Any] = [:]
+      if !channels.isEmpty { body["channelIds"] = channels }
+      if !projects.isEmpty { body["projectIds"] = projects }
+      _ = try? await api.page("/api/channels/unread/read", "POST", body)
+    }
+    await reload()
+  }
+
+  /// Star or unstar as the conversation's own bar does: a favourite, with an older preference
+  /// entry for the same item cleared on unstar.
+  func setStar(type: String, id: String, room: String?, on: Bool) async {
+    guard api.isActive, let data else { return }
+    let starred = data.me["user"]["preferences"]["starred"].items
+    let same: (ChatValue) -> Bool = { ($0["type"].text == type && $0.id == id) || (room != nil && $0.id == room) }
+    if !on, starred.contains(where: same) {
+      let kept = starred.filter { !same($0) }.map { ["type": $0["type"].text, "id": $0.id] }
+      _ = try? await api.get("/api/auth/me/preferences", "PATCH", ["starred": kept])
+    }
+    _ = try? await api.page("/api/favorites/" + type + "/" + id, on ? "PUT" : "DELETE")
+    await reload()
   }
 
   func stop() {
@@ -89,6 +138,8 @@ final class ChannelsHomeStore: ObservableObject {
     events = nil
     readiness?.cancel()
     readiness = nil
+    availabilityReadAt = .distantPast
+    candidateIDs = []
     pending?.cancel()
     for page in pages.values { page.retire() }
     pages = [:]
@@ -111,6 +162,12 @@ final class ChannelsHomeStore: ObservableObject {
       data = fresh
       problem = nil
       compose()
+      // An agent that has just appeared is asked about at once, not at the next round.
+      let candidates = Set(fresh.availabilityCandidates.map(\.id))
+      if candidates != candidateIDs {
+        candidateIDs = candidates
+        if readiness != nil { Task { [weak self] in await self?.readReadiness() } }
+      }
       // A conversation opened from this list starts from what the list already read.
       ChatSeeds.shared.remember(ChatDirectory(home: fresh), generation: api.generation)
       ChatSeeds.shared.remember(favorites: fresh.favorites, generation: api.generation)
@@ -331,6 +388,7 @@ struct ChannelsHomeView: View {
       }
       .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
         store.scheduleReload(after: .zero)
+        Task { await store.readLive() }
       }
   }
 
@@ -346,11 +404,15 @@ struct ChannelsHomeView: View {
   @ViewBuilder private var sessionContent: some View {
       if let menu = store.menu {
         let creationClearance = CGFloat(Double(palette.values["creationClearance"] ?? "") ?? 0)
-        MenuColumnView(state: store.column, additionalBottomClearance: creationClearance) { _, id, _ in press(id, in: menu) }
+        MenuColumnView(state: store.column, additionalBottomClearance: creationClearance,
+          context: menu.context) { _, id, _ in press(id, in: menu) }
           .environment(\.menuDisclosureInline, true)
           .tint(palette.accent)
           .frame(maxWidth: .infinity, maxHeight: .infinity).background(palette.list)
-          .refreshable { await store.reload() }
+          .refreshable {
+            await store.reload()
+            await store.readLive(force: true)
+          }
       } else if let problem = store.problem {
         ContentUnavailableView {
           Label(L("Channels could not load"), systemImage: "wifi.exclamationmark")
@@ -461,6 +523,9 @@ struct ChannelsHomeView: View {
     case .open(let destination): open(destination)
     case .toggle(let target): store.toggle(target)
     case .create(let kind): action("create", kind)
+    case .markRead(let scope): Task { await store.markRead(scope) }
+    case .star(let type, let id, let room, let on): Task { await store.setStar(type: type, id: id, room: room, on: on) }
+    case .web(let path): action("present-web", path)
     case nil: break
     }
   }
