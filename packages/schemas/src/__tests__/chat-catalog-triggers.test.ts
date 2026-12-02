@@ -101,6 +101,7 @@ const examples: Example[] = [
   { component: 'TicketWorkEvent', role: 'system', variant: 'cancelled reminder', metadata: {
     ticketWorkEvent: { kind: 'reminder_cancelled', workId: resource, reminderId: revision, summary: 'Reminder cancelled' },
   } },
+  { component: 'TicketWorkStarted', metadata: { ticketWorkStarted: { schemaVersion: 1, workId: resource, taskId: revision } } },
   { component: 'ConnectComms', metadata: { card: { kind: 'comms_connect', providers: ['google', 'slack'] } } },
   { component: 'ConnectEmail', metadata: { card: { kind: 'email_account_connect', scope: 'team' } } },
   { component: 'Permissions', variant: 'Google', metadata: { card: { kind: 'google_scope_request', capabilityId: 'gmail.send', remedy: 'grant' } } },
@@ -158,7 +159,7 @@ test('dispatch preserves all sibling positions and follows a supplied graph in i
 
 test('wrong role or missing person authorship cannot admit evidence, records or a ticket event', () => {
   for (const { component, metadata, role = 'assistant' } of examples.filter(example =>
-    ['SelectedEvidence', 'RecordList', 'TicketWorkEvent'].includes(example.component))) {
+    ['SelectedEvidence', 'RecordList', 'TicketWorkEvent', 'TicketWorkStarted'].includes(example.component))) {
     const wire = createChatSurface(messageId, metadata, threadId, role)
     for (const other of ['assistant', 'user', 'system', 'tool'].filter(value => value !== role)) {
       assert.equal(createChatSurface(messageId, metadata, threadId, other), undefined, component)
@@ -178,6 +179,7 @@ test('unusable and historical metadata leaves the transcript and valid siblings 
     { dashboardEmbeds: [{}] }, { approvalGate: { action: 'tool.invoke' } },
     { runStop: { continuable: false, runId: resource, stopReason: 'paused' } },
     { runRestart: { restartable: false, runId: resource } }, { ticketWorkEvent: { kind: 'woken' } },
+    { ticketWorkStarted: { schemaVersion: 1, workId: resource } },
     { card: { kind: 'microsoft_scope_request', capabilityId: 'gmail.send' } },
     { card: { kind: 'google_scope_request', capabilityId: 'mail.read' } }, { card: { kind: 'allowed_by_rule' } },
     { card: { kind: 'gmail_draft', draftActionId: resource } },
