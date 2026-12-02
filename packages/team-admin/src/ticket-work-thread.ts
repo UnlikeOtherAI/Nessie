@@ -100,7 +100,12 @@ export const findTicketWorkThread = async (
  */
 export const canPostInTicketWorkThread = (
   prisma: PrismaClient,
-  input: { thread: TicketWorkThread; userId: string; isOrganizationAdmin?: boolean; liveEntitlements?: LiveEntitlements },
+  input: {
+    thread: TicketWorkThread
+    userId: string
+    isOrganizationAdmin?: boolean
+    liveEntitlements?: LiveEntitlements
+  },
 ): Promise<boolean> => canMemberEditProjectBoards(prisma, {
   organizationId: input.thread.organizationId,
   userId: input.userId,

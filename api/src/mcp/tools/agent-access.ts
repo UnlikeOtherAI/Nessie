@@ -157,7 +157,9 @@ export const agentAccessTools = (): McpToolDefinition[] => [
       if (!agent) return NOT_FOUND
       const executors = await listVisibleExecutors(context.prisma, actor)
       const computers = []
-      for (const executor of executors.slice(0, LIST_LIMIT)) computers.push(await computerFor(context, actor, executor, agent))
+      for (const executor of executors.slice(0, LIST_LIMIT)) {
+        computers.push(await computerFor(context, actor, executor, agent))
+      }
       return { agentId: agent.id, computers, truncated: executors.length > LIST_LIMIT }
     }),
   },

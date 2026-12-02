@@ -140,7 +140,9 @@ export const createAgentTriggerAsPerson = async (
       ...(launchOrigin ? { launchOrigin } : {}),
     })
   } catch (error) {
-    if (error instanceof EmailTriggerSetupError) throw new AgentTriggerWriteError(error.status, error.code, error.message)
+    if (error instanceof EmailTriggerSetupError) {
+      throw new AgentTriggerWriteError(error.status, error.code, error.message)
+    }
     throw triggerRefusal(error) ?? error
   }
   if (!trigger) throw new AgentTriggerWriteError(400, 'TRIGGER_INVALID', 'Trigger configuration is invalid')
@@ -246,7 +248,9 @@ export const admitAgentTriggerRead = async (
     if (!own) throw new AgentTriggerWriteError(404, 'AGENT_NOT_FOUND', 'Agent not found')
     return own
   } catch (error) {
-    if (error instanceof EmailTriggerSetupError) throw new AgentTriggerWriteError(error.status, error.code, error.message)
+    if (error instanceof EmailTriggerSetupError) {
+      throw new AgentTriggerWriteError(error.status, error.code, error.message)
+    }
     throw error
   }
 }
