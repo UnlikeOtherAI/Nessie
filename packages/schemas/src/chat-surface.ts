@@ -127,11 +127,12 @@ export function resolveMessageChatComponentPlan(
   const available = messageComponents(metadata, role)
   const plan = wire === undefined ? { known: available, unsupported: false }
     : readChatComponentPlan(wire, messageId, threadId)
-  const unsupportedIntegration = (wire === undefined || plan?.known.includes('IntegrationResults') === true)
-    && inspectIntegrationUiCards(metadata).unsupported
+  const integration = wire === undefined || plan?.known.includes('IntegrationResults')
+    ? inspectIntegrationUiCards(metadata) : undefined
   return {
-    components: plan?.known.filter(name => available.includes(name)),
-    unsupported: plan?.unsupported === true || unsupportedIntegration,
+    components: plan?.known.filter(name => available.includes(name)
+      && (name !== 'IntegrationResults' || !!integration?.results.length)),
+    unsupported: plan?.unsupported === true || integration?.unsupported === true,
   }
 }
 

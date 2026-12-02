@@ -58,6 +58,9 @@ test('unsupported Basic results stay distinct from supported results and ordinar
     { components: ['IntegrationResults'], unsupported: true })
   assert.deepEqual(resolveMessageChatComponentPlan(undefined, messageId, threadId, { uiCards: [basic] }, 'assistant'),
     { components: [], unsupported: true })
+  const wire = createChatSurface(messageId, combined, threadId, 'assistant')
+  assert.deepEqual(resolveMessageChatComponentPlan(wire, messageId, threadId, { uiCards: [basic] }, 'assistant'),
+    { components: [], unsupported: true })
   assert.deepEqual(resolveMessageChatComponentPlan(undefined, messageId, threadId, { uiCards: [integration] }, 'assistant'),
     { components: ['IntegrationResults'], unsupported: false })
   assert.deepEqual(resolveMessageChatComponentPlan(undefined, messageId, threadId, undefined, 'assistant'),
