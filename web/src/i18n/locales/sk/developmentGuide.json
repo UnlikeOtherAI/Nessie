@@ -48,7 +48,10 @@
       "Keď agent otvorí kódovacie sedenie, hľadajte ho v časti <strong>Správa → Počítače</strong> → počítač → <strong>Sedenia</strong>."
     ],
     "rules": "Nová práca sa začína iba vtedy, keď osoba priradí tiket alebo ho presunie do stĺpca prevzatia. Tikety, ktoré agent vytvorí alebo presunie sám, prácu nespúšťajú, takže plán, ktorý napíše CTO, čaká na vás. Presun tiketu do Hotovo — alebo do koncového stĺpca, ktorý pomenuje pracovný postup — ukončí prácu. Pracovný postup môžete nastaviť aj zo stránky agenta: <strong>Plán → Pridať spúšťač sami → Zmena tiketu</strong>.",
-    "computers": "Pri konkrétnom počítači alebo checkoute uveďte oboje v tikete alebo v konverzácii s CTO. Vyberte počítač, ktorý je online, je dostupný agentovi a má checkout v povolených priečinkoch. Ak je offline, počkajte na jeho opätovné pripojenie alebo použite iný počítač s prístupom k rovnakému úložisku."
+    "computers": "Pri konkrétnom počítači alebo checkoute uveďte oboje v tikete alebo v konverzácii s CTO. Vyberte počítač, ktorý je online, je dostupný agentovi a má checkout v povolených priečinkoch. Ak je offline, počkajte na jeho opätovné pripojenie alebo použite iný počítač s prístupom k rovnakému úložisku.",
+    "choice": "Programovacieho agenta si agent vyberie sám: Claude Code alebo Codex, z tých, ktoré ponúka počítač, podľa toho, čo sa k práci hodí. Ak je niektorý odhlásený, zlyháva alebo uviazol, bez pýtania prepne na druhý. Vyberá aj model a úsilie premýšľania z tých, ktoré vlastník počítača povoľuje. Táto voľba vyžaduje najnovší Nessie Computer; staršie verzie používajú model nastavený na počítači.",
+    "review": "Keď je pull request otvorený, agent môže spustiť druhú reláciu, ktorá ho skontroluje, najlepšie s druhým programovacím agentom alebo iným modelom. Skutočné zistenia sa vrátia do prvej relácie.",
+    "missing": "Ak nie je online a vlastníkom potvrdený žiadny z počítačov, ktoré agent smie používať, alebo počítač tiketu neponúka programovacie relácie, agent na tiket napíše, čo chýba, a do hodiny to skúsi znova."
   },
   "dev": {
     "title": "Nájdite sedenie a pozrite si jeho výsledky",

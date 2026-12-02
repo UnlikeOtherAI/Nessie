@@ -38,6 +38,20 @@
       "lastAdmin": "Má roinntear le tionscadal nó leis an bhfoireann ar fad é, ligeann sé do riarthóirí na foirne an ríomhaire a bhainistiú freisin. Ní thugann úinéireacht na heagraíochta rochtain ar ríomhaire pearsanta duine ar a bhonn féin, agus ní léirítear ríomhaire atá nasctha le foireann amháin i bhfoireann eile riamh. Ní osclaíonn ríomhaire a úsáid comhráite duine ar bith eile air."
     }
   },
+  "ownerControl": {
+    "title": "Fan i gceannas ar do ríomhaire",
+    "text": [
+      "Fanann ríomhaire a nasc tú faoi do smacht fad a bhfuil ceann de do shíniú isteach i Nessie fós bailí. Ní bhraitheann sé ar an síniú isteach a d’úsáid tú chun é a nascadh, agus cé go bhfuil sé ar líne coinníonn sé a nasc féin nuachóirithe.",
+      "Cuireann na nithe seo deireadh le do smacht fós: síniú amach i ngach áit, do phasfhocal nó do shíniú isteach dhá-chéime a athrú, an fhoireann a fhágáil agus an ríomhaire a bhaint."
+    ],
+    "steps": [
+      "Oscail an ríomhaire i <strong>Admin</strong> › <strong>Computers</strong>.",
+      "Mura ndeir a leathanach nach féidir le Nessie a dheimhniú go bhfuil sé fós leat, roghnaigh <strong>Deimhnigh gur liomsa é</strong>."
+    ],
+    "after": [
+      "Teastaíonn an chéim seo uair amháin ó ríomhaire a nascadh roimh Nollaig 2026. Teastaíonn sí ó aon ríomhaire tar éis síniú amach i ngach áit, nó tar éis do phasfhocal nó do shíniú isteach dhá-chéime a athrú. Is tusa amháin, mar úinéir, a fheiceann an cnaipe."
+    ]
+  },
   "operations": {
     "heading": "Cad is féidir le gníomhaire a dhéanamh leis i ndáiríre",
     "intro": "Tá foclóir na n-oibríochtaí sáite sa chód, ní cumraithe do gach imlonnú. Roinntear é ina dhá chuid, agus cinneann an roinn cad is gá duit a shuiteáil: freastalaíonn Nessie Computer ar roinnt oibríochtaí ó chomhadlann scríbhneoireachta féin gan meaisín fíorúil ar bith, agus teastaíonn VM aíonna do gach seisiún ar an óstach do na cinn eile.",

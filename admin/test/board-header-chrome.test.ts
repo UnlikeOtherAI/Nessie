@@ -116,8 +116,8 @@ test('one piece of state behind the header and the board', () => {
   // the page, and not two copies that can disagree.
   // Other project sections keep the same hook order without fetching hidden cards.
   assert.match(view,
-    /const chrome = useBoardChrome\(onBoard \? projectId : undefined, onBoard \? board\?\.id : undefined\)/)
-  assert.match(boardTab, /const chrome = useBoardChrome\(projectId, board\?\.id\)/)
+    /useBoardChrome\(onBoard \? projectId : undefined, onBoard \? board\?\.id : undefined, canAdminister\)/)
+  assert.match(boardTab, /const chrome = useBoardChrome\(projectId, board\?\.id, canModifyProject\)/)
   // Above the `projectId` guard, with every other hook.
   assert.ok(
     view.indexOf('const chrome = useBoardChrome(') < view.indexOf('if (!projectId) return null'),

@@ -182,6 +182,7 @@ const BoardPage = () => {
   return (
     <div className="h-screen">
       <ProjectBoardTab
+        canModifyProject
         board={board}
         onAddToEpic={setAddingTo}
         onOpenTask={(task) => boardList.opened.push(task.id)}

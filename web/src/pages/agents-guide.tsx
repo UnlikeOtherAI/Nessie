@@ -17,6 +17,7 @@ const tags = linkTags({
   automations: '/docs/agent-automations',
   browsers: '/docs/browsers',
   computers: '/docs/executors',
+  connectAgents: '/docs/connect#change-agents',
   conversations: '/docs/agent-conversations',
   crm: '/crm#phone',
   hire: '/docs/agents#hire',

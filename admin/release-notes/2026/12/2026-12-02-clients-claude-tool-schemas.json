@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Claude can load Clients tools in chat",
+  "changes": [
+    "Fixed a tool definition that could interrupt a conversation with a model rejection when the assistant tried to look up a client record."
+  ]
+}

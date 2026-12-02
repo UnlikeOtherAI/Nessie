@@ -386,7 +386,7 @@
         "clientsSend": "Čokoľvek, čo zákazník dostane: odpoveď, prvý e-mail alebo text. Nikdy nezaškrtnuté, pokiaľ osoba nezaškrtne",
         "websiteTools": "Nástroje stránky registrovanej webovej stránky vášho tímu, ovládané v hostovanom prehliadači, ktorý môžete riadiť. Nikdy nezaškrtnuté, pokiaľ osoba nezaškrtne",
         "agentsRead": "Agenti, ktorých vidíte, ako je každý nastavený a ktorým podagentom každý odovzdáva prácu",
-        "agentsWrite": "Vytváranie agentov, úprava ich pokynov a úrovne modelu a priraďovanie podagentov. Nikdy nezaškrtnuté, pokiaľ osoba nezaškrtne",
+        "agentsWrite": "Vytváranie agentov a zmena tých, ktorých smiete upravovať: ich nastavenia, pokyny, zručnosti, podagenti, pamäte, tímové miestnosti, spúšťače, nástroje, cloudový prehliadač a počítače. Nikdy nezaškrtnuté, pokiaľ to človek nezaškrtne",
         "calendarRead": "Kalendár vášho tímu podľa toho, čo každý človek ukazuje, kedy sú ľudia spolu voľní, a vaše vlastné pracovné hodiny a voľno",
         "calendarWrite": "Vaše vlastné pracovné hodiny, voľno a to, čo váš tím vidí z vášho kalendára, a plánovanie stretnutia vo vašom kalendári, ktoré pozve jeho hostí. Nikdy nezaškrtnuté, pokiaľ osoba nezaškrtne"
       },

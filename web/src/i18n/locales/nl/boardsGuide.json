@@ -196,6 +196,22 @@
       "Een kolom waarvan een agent de tickets oppakt, toont <strong>Agentworkflow</strong> en de naam van de agent. Een kaart waaraan een agent werkt, toont dat, en het ticket toont de voortgang van de agent. Het ticket naar Klaar verplaatsen, of het opnieuw toewijzen, beëindigt het werk van de agent eraan. Alleen een handeling van een persoon op het bord start nieuw werk; een agent start zichzelf nooit."
     ]
   },
+  "startedWork": {
+    "title": "Wanneer een agent aan je ticket begint",
+    "text": [
+      "Wanneer je een ticket aan een agent toewijst, of het in een kolom zet die het werk van de agent start, stuurt de agent je een kaartje <strong>Werk gestart</strong> in je gesprek met hem."
+    ],
+    "items": [
+      "De kaart toont het ticket, de status van het werk en <strong>Werkthread openen</strong>, waar de agent zijn voortgang plaatst. Selecteer het ticket om het te openen.",
+      "Vraag de agent in hetzelfde gesprek naar het werk. Hij weet dat hij het kaartje heeft gestuurd.",
+      "Een privéagent vertelt alleen zijn eigenaar.",
+      "De agent is eigenaar van het ticket tot het af is. Zolang het werk loopt, controleert hij het minstens één keer per uur.",
+      "Als het werk een computer nodig heeft en er geen beschikbaar is voor de agent, plaatst hij een opmerking bij het ticket over wat ontbreekt en probeert het binnen het uur opnieuw."
+    ],
+    "after": [
+      "Programmeerwerk op je computers, inclusief welke programmeeragent wordt gebruikt, staat in <development>Ontwikkeling</development>."
+    ]
+  },
   "words": {
     "title": "Wat de woorden betekenen",
     "items": [

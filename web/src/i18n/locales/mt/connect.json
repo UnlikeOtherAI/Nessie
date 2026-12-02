@@ -46,10 +46,27 @@
     "items": [
       "<strong>Biljetti:</strong> isib proġetti u boards, joħloq, jeditja u jmexxi biljetti, jikkummenta, janness fajls, u jimmaniġġja t-tikketti, it-tipi tal-biljetti u l-checklists.",
       "<strong>Dokumenti:</strong> jaqra l-ispazji tal-għarfien tiegħek, jabbozza u jeditja dokumenti u spreadsheets, u jitlobek tippubblika wieħed.",
-      "<strong>Klijenti:</strong> aqra konverżazzjonijiet u kuntatti tal-klijenti permessi, immaniġġja konverżazzjonijiet u listi, u ħejji newsletters jew komunikazzjoni. It-tweġibiet tal-klijenti u l-bgħit ta’ komunikazzjoni jeħtieġu <strong>Ibgħat messaġġi lill-klijenti</strong>. Il-bgħit tan-newsletters jibqa’ f’idejn persuna."
+      "<strong>Klijenti:</strong> aqra konverżazzjonijiet u kuntatti tal-klijenti permessi, immaniġġja konverżazzjonijiet u listi, u ħejji newsletters jew komunikazzjoni. It-tweġibiet tal-klijenti u l-bgħit ta’ komunikazzjoni jeħtieġu <strong>Ibgħat messaġġi lill-klijenti</strong>. Il-bgħit tan-newsletters jibqa’ f’idejn persuna.",
+      "<strong>Aġenti:</strong> aqra l-aġenti li tara u kif hu mwaqqaf kull wieħed. B’<strong>Oħloq u tibdel aġenti</strong>, tista’ wkoll toħloq aġenti u tbiddel dawk li tista’ teditja."
     ],
     "phoneVerification": "Biex tivverifika n-numru tat-telefon tiegħek, iftaħ il-link li tagħtik l-app u daħħal il-kodiċi tal-SMS f’Nessie.",
     "start": "Ibda konversazzjoni b’xi ħaġa bħal “elenka l-proġetti Nessie tiegħi”."
+  },
+  "agents": {
+    "title": "Ibdel aġent minn applikazzjoni konnessa",
+    "text": [
+      "Immarka <strong>Oħloq u tibdel aġenti</strong> meta tikkonnettja, u l-applikazzjoni tista’ tbiddel kwalunkwe aġent li tista’ teditja, bl-istess mod li jagħmel il-paġna tal-aġent f’Nessie. Staqsi b’kliem sempliċi, per eżempju “agħti lill-Copywriter il-ħila tal-bejgħ tagħna u qajmu kull jum tax-xogħol fid-9:00”."
+    ],
+    "items": [
+      "<strong>Settings:</strong> isem, xogħol, istruzzjonijiet, personalità, livell tal-mudell u tal-ħsieb, sforz, kuntest tax-xogħol, il-leħen li juża f’sejħa, to-dos u l-limitu default tal-krediti għal kull run.",
+      "<strong>AGENTS.md u personality.md:</strong> l-applikazzjoni taqra u tsalva dawn il-fajls bl-għodda tad-dokumenti tagħha. Jibqgħu jżommu l-ismijiet tagħhom, u biss min jista’ jeditja l-aġent jista’ jsalvahom.",
+      "<strong>Ħiliet, sub-aġenti, memorji, kmamar tat-tim u trigger:</strong> liema ħiliet juża, lil min jgħaddi x-xogħol, jekk iżommx memorji, f’liema kmamar tat-tim jinsab u x’jqajmu.",
+      "<strong>Għodda, browser fuq il-cloud u kompjuters:</strong> x’jista’ juża l-aġent, kif juri l-<strong>Aċċess</strong> tiegħu, u f’liema kompjuters jista’ jaħdem."
+    ],
+    "after": [
+      "Kull bidla teħtieġ l-istess status bħal fuq il-paġna tal-aġent. L-għodod protetti, il-browser fuq il-cloud, il-kmamar tat-tim u l-iswic tat-to-dos jeħtieġu sid tal-organizzazzjoni jew amministratur. Li tħalli aġent juża kompjuter jeħtieġ xi ħadd li jimmaniġġja dak il-kompjuter.",
+      "Il-ritratt tal-aġent, is-sigriet tal-iffirmar ta’ webhook, it-trasferiment ta’ aġent u t-tneħħija tiegħu jibqgħu f’Nessie."
+    ]
   },
   "mail": {
     "heading": "Mistoqsijiet dwar il-posta tiegħek",
@@ -95,7 +112,7 @@
     "steps": [
       "Aqleb għat-tim li trid iżżid.",
       "Iftaħ <strong>Settings tiegħek › Sigurtà › Nessie MCP</strong>, iftaħ il-programm u agħżel il-buttuna <strong>Żid</strong> għal dak it-tim.",
-      "Jekk il-programm jista’ jaqra l-posta, agħżel il-kaxxi tal-posta għal dan it-tim u agħżel <strong>Żid tim b’dawn il-kaxxi tal-posta</strong> jew <strong>Żid tim mingħajr posta</strong>."
+      "Tagħti l-approvazzjoni darba għat-timijiet tiegħek kollha. Biex taqsam kaxxi tal-posta f’tim ieħor, iftaħ il-programm f’dak it-tim u agħżel il-kaxxi tal-posta qabel tikkonferma."
     ],
     "after": [
       "Biex tinkludi kull tim li tista’ tuża, iftaħ il-programm fit-tim fejn ikkonnettjajtu u agħżel <strong>Ħalli t-timijiet kollha</strong> meta disponibbli."

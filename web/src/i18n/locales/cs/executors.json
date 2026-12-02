@@ -38,6 +38,20 @@
       "lastAdmin": "Sdílení s projektem nebo s celým týmem také umožní správcům týmu počítač spravovat. Vlastnictví organizace samo o sobě nedává přístup k něčím osobnímu počítači a počítač připojený k jednomu týmu se v jiném nikdy neobjeví. Používání počítače neotevírá cizí konverzace na něm."
     }
   },
+  "ownerControl": {
+    "title": "Počítač zůstává pod vaší kontrolou",
+    "text": [
+      "Počítač, který jste připojili, zůstává pod vaší kontrolou, dokud platí některé z vašich přihlášení do Nessie. Nezávisí na přihlášení, kterým jste ho připojili, a dokud je online, sám si obnovuje připojení.",
+      "Kontrolu nad ním i nadále ukončí odhlášení všude, změna hesla nebo dvoufázového ověření, odchod z týmu a odebrání počítače."
+    ],
+    "steps": [
+      "Otevřete počítač v sekci <strong>Správa</strong> › <strong>Počítače</strong>.",
+      "Pokud jeho stránka říká, že Nessie nemůže potvrdit, že je pořád váš, zvolte <strong>Potvrdit, že je můj</strong>."
+    ],
+    "after": [
+      "Počítač připojený před prosincem 2026 to potřebuje jednou. Stejně tak každý počítač poté, co se odhlásíte všude nebo změníte heslo či dvoufázové ověření. Tlačítko vidíte jen vy jako jeho vlastník."
+    ]
+  },
   "operations": {
     "heading": "Co s ním agent opravdu může dělat",
     "intro": "Slovník operací je pevně zapsán v kódu, není nastavován pro každé nasazení. Dělí se na dvě části a to rozhodne, co musíte nainstalovat: některé operace Nessie Computer obsluhuje z vlastního dočasného adresáře bez jakéhokoli virtuálního stroje, a zbytek potřebuje hostovský virtuální stroj pro každou relaci na hostiteli.",

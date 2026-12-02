@@ -79,6 +79,15 @@ export const taskReadableBy = (prisma: PrismaClient, viewer: TaskViewer): Ticket
     userId: viewer.userId,
   })
 
+/** Opening a public project adds a read path without adding a ticket write grant. */
+const applyPublicReadAccess = (task: ProjectTaskRecord, visibility?: TaskVisibility): void => {
+  if (visibility?.includePublicProjects && task.projectId
+    && !visibility.accessibleProjectIds.includes(task.projectId)
+    && task.ownerUserId !== visibility.actorUserId && task.assigneeUserId !== visibility.actorUserId) {
+    task.viewerCanEdit = false
+  }
+}
+
 /**
  * A task record as this viewer may read it: its `parentTaskId` only when it
  * names an epic of its own board the viewer can read. Every task response a
@@ -112,6 +121,7 @@ export const listTasks = async (
     organizationId, teamId: visibility?.teamId ?? NO_SELECTED_TEAM_ID, uoaIdentity, userId,
     sourceActor: visibility?.sourceActor,
   })
+  for (const task of tasks) applyPublicReadAccess(task, visibility)
   const readable = await Promise.all(tasks.map(isReadable))
   const visible = await projectReadableParents(prisma, tasks.filter((_, index) => readable[index]), { isReadable })
   return projectTicketActors(prisma, visible, {
@@ -182,6 +192,7 @@ export const getTask = async (
   const viewer = { personDisplays, organizationId, sourceActor: visibility?.sourceActor,
     teamId: visibility?.teamId ?? NO_SELECTED_TEAM_ID, uoaIdentity, userId }
   if (!task || !(await taskReadableBy(prisma, viewer)(task))) return null
+  applyPublicReadAccess(task, visibility)
   return projectTaskForViewer(prisma, task, viewer)
 }
 

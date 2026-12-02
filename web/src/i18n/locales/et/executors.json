@@ -38,6 +38,20 @@
       "lastAdmin": "Jagamine projekti või kogu meeskonnaga lubab ka meeskonna administraatoritel arvutit hallata. Organisatsiooni omamine ei anna iseseisvalt ligipääsu kellegi isiklikule arvutile ning meeskonnale ühendatud arvuti ei ilmu kunagi teises. Arvuti kasutamine ei ava kellegi teise vestlusi selles."
     }
   },
+  "ownerControl": {
+    "title": "Hoia oma arvuti üle kontrolli",
+    "text": [
+      "Sinu ühendatud arvuti jääb sinu kontrolli alla, kuni mõni su sisselogimine Nessiesse on kehtiv. See ei sõltu sisselogimisest, mida ühendamisel kasutasid, ja kui arvuti on võrgus, hoiab ta oma ühenduse värskena.",
+      "Need lõpetavad sinu kontrolli: välja logimine kõikjalt, parooli või kahe teguri sisselogimise muutmine, meeskonnast lahkumine ja arvuti eemaldamine."
+    ],
+    "steps": [
+      "Ava arvuti jaotises <strong>Admin</strong> › <strong>Computers</strong>.",
+      "Kui selle lehel öeldakse, et Nessie ei saa kinnitada, et see on sinu, vali <strong>Kinnita, et see on minu</strong>."
+    ],
+    "after": [
+      "Enne detsembrit 2026 ühendatud arvuti vajab seda üks kord. Sama vajab iga arvuti pärast välja logimist kõikjalt või parooli või kahe teguri sisselogimise muutmist. Nuppu näed ainult sina kui omanik."
+    ]
+  },
   "operations": {
     "heading": "Mida agent selle abil tegelikult teha saab",
     "intro": "Toimingute sõnavara on koodis fikseeritud, mitte seadistatud paigalduse kaupa. See jaguneb kaheks ja jaotus määrab, mida pead paigaldama: osa toiminguid teenindab Nessie Computer oma kohalikust tööalast ilma virtuaalmasinata, ülejäänud vajavad hostil seansipõhist külalis-VM-i.",

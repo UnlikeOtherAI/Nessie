@@ -46,10 +46,27 @@
     "items": [
       "<strong>Tikety:</strong> nájsť projekty a nástenky, vytvárať, upravovať a presúvať tikety, komentovať, prikladať súbory a spravovať štítky, typy tiketov a kontrolné zoznamy.",
       "<strong>Dokumenty:</strong> čítať vaše znalostné priestory, pripravovať a upravovať dokumenty a spreadsheety a požiadať vás o zverejnenie jedného z nich.",
-      "<strong>Klienti:</strong> čítať povolené konverzácie so zákazníkmi a kontakty, spravovať konverzácie a zoznamy a pripravovať bulletiny alebo oslovenia. Odpovede zákazníkov a odosielanie oslovení vyžadujú <strong>Spravovať správy zákazníkov</strong>. Odosielanie bulletinov zostáva na osobe."
+      "<strong>Klienti:</strong> čítať povolené konverzácie so zákazníkmi a kontakty, spravovať konverzácie a zoznamy a pripravovať bulletiny alebo oslovenia. Odpovede zákazníkov a odosielanie oslovení vyžadujú <strong>Spravovať správy zákazníkov</strong>. Odosielanie bulletinov zostáva na osobe.",
+      "<strong>Agenti:</strong> čítajte agentov, ktorých vidíte, a ako sú nastavení. S <strong>Vytvárať a upravovať agentov</strong> môžete vytvárať agentov aj meniť tých, ktorých smiete upravovať."
     ],
     "phoneVerification": "Ak chcete overiť telefónne číslo, otvorte odkaz z aplikácie a v Nessie zadajte kód z SMS.",
     "start": "Začnite konverzáciu niečím ako „vypíš moje projekty v Nessie“."
+  },
+  "agents": {
+    "title": "Zmena agenta z pripojenej aplikácie",
+    "text": [
+      "Ak pri pripájaní zaškrtnete <strong>Vytvárať a upravovať agentov</strong>, aplikácia môže zmeniť ktoréhokoľvek agenta, ktorého smiete upravovať, rovnako ako to robí stránka agenta v Nessie. Požiadajte jednoduchými slovami, napríklad „dajte Copywriterovi našu zručnosť pre predaj a zobuďte ho každý pracovný deň o 9:00“."
+    ],
+    "items": [
+      "<strong>Nastavenia:</strong> meno, úloha, pokyny, osobnosť, úroveň modelu a premýšľanie, úsilie, pracovný kontext, hlas, ktorým hovorí počas hovoru, to-do položky a predvolený limit kreditov pre každý beh.",
+      "<strong>AGENTS.md a personality.md:</strong> aplikácia tieto súbory číta a ukladá pomocou svojich dokumentových nástrojov. Ponechávajú si svoje názvy a ukladať ich môže len ten, kto smie agenta upravovať.",
+      "<strong>Zručnosti, podagenti, pamäte, tímové miestnosti a spúšťače:</strong> ktoré zručnosti používa, komu odovzdáva prácu, či si uchováva pamäte, v ktorých tímových miestnostiach je a čo ho prebúdza.",
+      "<strong>Nástroje, cloudový prehliadač a počítače:</strong> čo agent smie používať, ako to zobrazuje jeho <strong>Prístup</strong> a na ktorých počítačoch smie pracovať."
+    ],
+    "after": [
+      "Každá zmena vyžaduje rovnaké oprávnenie ako na stránke agenta. Chránené nástroje, cloudový prehliadač, tímové miestnosti a prepínač to-do položiek vyžadujú vlastníka alebo správcu organizácie. Povolenie agentovi používať počítač vyžaduje niekoho, kto ten počítač spravuje.",
+      "Portrét agenta, tajný podpisový kľúč webhooku, prenos agenta a jeho zmazanie zostávajú v Nessie."
+    ]
   },
   "mail": {
     "heading": "Otázky o vašej pošte",
@@ -95,7 +112,7 @@
     "steps": [
       "Prepnite na tím, ktorý chcete pridať.",
       "Otvorte <strong>Vaše nastavenia › Zabezpečenie › Nessie MCP</strong>, otvorte program a pri danom tíme vyberte tlačidlo <strong>Pridať</strong>.",
-      "Ak program dokáže čítať poštu, vyberte schránky pre tento tím a zvoľte <strong>Pridať tím s týmito schránkami</strong> alebo <strong>Pridať tím bez pošty</strong>."
+      "Prístup pre všetky svoje tímy schválite raz. Ak chcete zdieľať schránky v inom tíme, otvorte v ňom program a pred potvrdením vyberte schránky."
     ],
     "after": [
       "Ak chcete zahrnúť každý tím, ktorý môžete používať, otvorte program v tíme, v ktorom ste ho pripojili, a ak je to dostupné, vyberte <strong>Povoliť všetky tímy</strong>."

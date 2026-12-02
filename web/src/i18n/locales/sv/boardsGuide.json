@@ -196,6 +196,22 @@
       "En kolumn vars ärenden en agent plockar upp visar <strong>Agentarbetsflöde</strong> och agentens namn. Ett kort som en agent arbetar med visar det, och ärendet visar agentens framsteg. Att flytta ärendet till Klar, eller tilldela det om, avslutar agentens arbete på det. Bara en persons åtgärd på tavlan startar nytt arbete; en agent startar aldrig sig själv."
     ]
   },
+  "startedWork": {
+    "title": "När en agent börjar på ditt ärende",
+    "text": [
+      "När du tilldelar ett ärende till en agent, eller flyttar det till en kolumn som startar agentens arbete, skickar agenten ett kort <strong>Arbete påbörjat</strong> till dig i ditt samtal med agenten."
+    ],
+    "items": [
+      "Kortet visar ärendet, arbetets status och <strong>Öppna arbetstråden</strong>, där agenten lägger upp sina framsteg. Välj ärendet för att öppna det.",
+      "Fråga agenten om arbetet i samma samtal. Den minns att den skickade kortet.",
+      "En privat agent berättar bara för sin ägare.",
+      "Agenten äger ärendet tills det är klart. Medan arbetet pågår kontrollerar den det minst en gång i timmen.",
+      "Om arbetet behöver en dator och ingen finns tillgänglig för agenten, kommenterar den ärendet med vad som saknas och försöker igen inom en timme."
+    ],
+    "after": [
+      "Kodningsarbete på dina datorer, inklusive vilket kodningsverktyg som används, beskrivs under <development>Utveckling</development>."
+    ]
+  },
   "words": {
     "title": "Vad orden betyder",
     "items": [

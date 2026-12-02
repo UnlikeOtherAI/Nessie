@@ -386,7 +386,7 @@
         "clientsSend": "Bir müşterinin aldığı her şey: bir yanıt, bir ilk e-posta ya da bir kısa mesaj. Kişi işaretlemedikçe asla işaretlenmez",
         "websiteTools": "Ekibinizin kayıtlı web sitesinin sayfa araçları, kontrol edebileceğiniz barındırılan bir tarayıcıda işletilir. Kişi işaretlemedikçe asla işaretlenmez",
         "agentsRead": "Görebildiğiniz ajanlar, her birinin nasıl kurulduğu ve hangi alt ajanlara iş devrettiği",
-        "agentsWrite": "Ajan oluşturma, talimatlarını ve model düzeyini değiştirme ve onlara alt ajan verme. Kişi işaretlemedikçe asla işaretlenmez",
+        "agentsWrite": "Ajan oluşturmak ve düzenleyebileceğiniz ajanları değiştirmek: ayarları, talimatları, becerileri, alt ajanları, anıları, ekip odalarını, tetikleyicileri, araçları, bulut tarayıcıyı ve bilgisayarları. Kişi işaretlemedikçe hiçbir zaman işaretlenmez",
         "calendarRead": "Ekibinizin takvimi, her kişinin gösterdiği ölçüde, insanların birlikte boş olduğu zamanlar ve sizin çalışma saatleriniz ile izinleriniz",
         "calendarWrite": "Kendi çalışma saatleriniz, izinleriniz ve ekibinizin takviminizden göreceği bilgiler; davetlileri olan bir toplantıyı takviminize planlamak. Kişi işaretlemedikçe asla işaretlenmez"
       },

@@ -1,5 +1,9 @@
 import { CODING_SESSION_START_TOOL_NAME } from '@nessie/executor-manage'
-import type { ExecutorCodingAgentName, ExecutorCodingSessionsFacts } from '@nessie/schemas'
+import {
+  executorCodingSessionChoices,
+  type ExecutorCodingAgentName,
+  type ExecutorCodingSessionsFacts,
+} from '@nessie/schemas'
 import type { ToolSchemaDescriptor } from '@nessie/runtime'
 
 /**
@@ -104,13 +108,91 @@ const sessionOnly = {
 export const defaultCodingAgent = (facts: ExecutorCodingSessionsFacts): ExecutorCodingAgentName =>
   facts.agents.includes('claude') ? 'claude' : facts.agents.find((agent) => agent !== 'terminal') ?? 'claude'
 
-const agentPhrase = (facts: ExecutorCodingSessionsFacts): string => {
-  if (!facts.agents.some((agent) => agent !== 'terminal')) return 'a configured coding agent'
-  const primary = defaultCodingAgent(facts)
-  const others = facts.agents.filter((agent) => agent !== primary && agent !== 'terminal')
-  return others.length === 0
-    ? CODING_AGENT_LABELS[primary]
-    : `${CODING_AGENT_LABELS[primary]} (or ${others.map((agent) => `${CODING_AGENT_LABELS[agent]}, with agent "${agent}"`).join(', ')})`
+/** The agents a start may name: Claude Code and Codex, as the machine offers them. */
+export const structuredCodingAgents = (facts: Pick<ExecutorCodingSessionsFacts, 'agents'>): ExecutorCodingAgentName[] =>
+  facts.agents.filter((agent) => agent !== 'terminal')
+
+const orList = (values: readonly string[]): string => (values.length < 2 ? values.join('')
+  : `${values.slice(0, -1).join(', ')} or ${values.at(-1)}`)
+
+/** What the start's choices are read from: the reviewed facts, or a ticket's copy of their lists. */
+export type CodingChoiceFacts = Pick<ExecutorCodingSessionsFacts, 'agents' | 'models' | 'efforts'>
+
+/**
+ * Which agent to start, told as a choice the model makes itself: whichever
+ * suits the work, and the other without asking when one does not work.
+ */
+export const codingAgentGuidance = (agents: readonly ExecutorCodingAgentName[]): string => {
+  const named = agents.filter((agent) => agent !== 'terminal')
+  if (named.length === 0) return 'Agent: a configured coding agent.'
+  if (named.length === 1) return `Agent: ${CODING_AGENT_LABELS[named[0]!]} ("${named[0]}"), the only one offered.`
+  return `Choose the agent yourself: ${orList(named.map((agent) => `${CODING_AGENT_LABELS[agent]} ("${agent}")`))}, `
+    + 'whichever suits the work. If one is missing, signed out, failing or stuck, start the other instead without asking.'
+}
+
+/**
+ * The models and efforts each agent takes, from the reviewed facts, or
+ * nothing for a machine too old to state them (its start takes neither).
+ */
+export const codingChoiceGuidance = (
+  facts: CodingChoiceFacts, agents: readonly ExecutorCodingAgentName[] = structuredCodingAgents(facts),
+): string => {
+  const parts = agents.flatMap((agent) => {
+    const { models = [], efforts = [] } = executorCodingSessionChoices(facts, agent)
+    const takes = [
+      ...(models.length ? [`model ${orList(models)}`] : []),
+      ...(efforts.length ? [`effort ${orList(efforts)}`] : []),
+    ]
+    return takes.length ? [`${CODING_AGENT_LABELS[agent]} takes ${takes.join(' and ')}`] : []
+  })
+  return parts.length === 0 ? '' : `${parts.join('; ')}. Pick the model and thinking effort the work needs, or `
+    + 'leave them out for the computer\'s defaults.'
+}
+
+/** The start's `model` and `effort` inputs, offered only when some agent states a list. */
+export const codingChoiceProperties = (
+  facts: CodingChoiceFacts, agents: readonly ExecutorCodingAgentName[] = structuredCodingAgents(facts),
+): Record<string, unknown> => {
+  const all = (key: 'models' | 'efforts') => [...new Set(agents.flatMap((agent) => (
+    executorCodingSessionChoices(facts, agent)[key] ?? [])))]
+  const models = all('models')
+  const efforts = all('efforts')
+  return {
+    ...(models.length ? { model: {
+      description: 'The model, from those the chosen agent takes (see the description); its default when absent.',
+      enum: models, type: 'string',
+    } } : {}),
+    ...(efforts.length ? { effort: {
+      description: 'How hard the model thinks, from the levels the chosen agent takes; its default when absent.',
+      enum: efforts, type: 'string',
+    } } : {}),
+  }
+}
+
+/**
+ * Why a start's `model` or `effort` cannot go to the machine, before it is
+ * asked: one the chosen agent does not take, or any at all on a machine whose
+ * bridge takes neither (an older one, whose facts state no lists, and which
+ * would refuse the unknown argument). Undefined when the start may go.
+ */
+export const codingChoiceRefusal = (
+  facts: CodingChoiceFacts, agent: ExecutorCodingAgentName, args: Record<string, unknown>,
+): string | undefined => {
+  const choices = executorCodingSessionChoices(facts, agent)
+  for (const [key, listKey] of [['model', 'models'], ['effort', 'efforts']] as const) {
+    const value = text(args[key])
+    if (value === undefined) continue
+    const allowed = choices[listKey]
+    if (allowed === undefined) {
+      return `This computer's Nessie Computer is too old to choose a ${key}: leave ${key} out to use its default.`
+    }
+    if (!allowed.includes(value as never)) {
+      return allowed.length === 0
+        ? `${CODING_AGENT_LABELS[agent]} on this computer takes no ${key} choice: leave ${key} out.`
+        : `${CODING_AGENT_LABELS[agent]} on this computer takes ${key} ${orList(allowed)}; leave ${key} out for its default.`
+    }
+  }
+  return undefined
 }
 
 /**
@@ -202,7 +284,8 @@ export const codingSessionDescriptors = (facts: ExecutorCodingSessionsFacts): To
     {
       toolName: CODING_SESSION_TOOL_NAMES.list,
       description: `Roots, agents, your sessions: the folders coding agents may work in on this machine (${roots || 'none'}), `
-        + `the coding agents it offers (${facts.agents.map((agent) => CODING_AGENT_LABELS[agent]).join(', ')}), `
+        + `the coding agents it offers (${facts.agents.map((agent) => CODING_AGENT_LABELS[agent]).join(', ')}) `
+        + 'with the models and efforts a start may choose for each, '
         + 'and your managed and existing native sessions, with capabilities and viewer links. Filters apply to native sessions. Existing-session tools use the exact sessionId returned here.',
       inputSchema: { additionalProperties: false, properties: { search: { type: 'string', maxLength: 200 }, provider: { type: 'string', enum: ['codex', 'claude'] },
         cursor: { type: 'string', maxLength: 1_024, description: 'Use nextCursor with nextCursorProvider from the previous result.' } }, type: 'object' },
@@ -225,7 +308,8 @@ export const codingSessionDescriptors = (facts: ExecutorCodingSessionsFacts): To
     },
     {
       toolName: CODING_SESSION_TOOL_NAMES.start,
-      description: `Start ${agentPhrase(facts)} on this machine with a task in one of these folders: ${roots}. `
+      description: `Start a coding agent on this machine with a task in one of these folders: ${roots}. `
+        + `${codingAgentGuidance(facts.agents)} ${codingChoiceGuidance(facts)}`.trimEnd() + ' '
         + 'The coding agent reads, edits, tests and commits on its own; you never write code yourself. Brief it '
         + 'like a senior engineer: the goal, the ticket, acceptance criteria, whether to open and merge a PR. Then '
         + 'call coding_session_wait. If coding_session_list already shows a session for this work, use '
@@ -233,7 +317,8 @@ export const codingSessionDescriptors = (facts: ExecutorCodingSessionsFacts): To
       inputSchema: {
         additionalProperties: false,
         properties: {
-          agent: { enum: facts.agents.filter((agent) => agent !== 'terminal'), type: 'string' },
+          agent: { enum: structuredCodingAgents(facts), type: 'string' },
+          ...codingChoiceProperties(facts),
           path: { description: 'A folder inside the root; the root itself when absent.', maxLength: PATH_MAX, type: 'string' },
           root: { enum: [...facts.rootNames], type: 'string' },
           task: { maxLength: TEXT_MAX, minLength: 1, type: 'string' },
@@ -267,9 +352,10 @@ const text = (value: unknown): string | undefined =>
 /**
  * The bridge tool's own arguments, from the model's: `task` is the bridge's
  * `prompt`, a start without `agent` (or with a blank one) gets the default
- * agent, a blank `path` or `title` is left out (the root itself, and a title
- * from the task) rather than refused, and a key the tool does not define is
- * left behind rather than sent to be refused.
+ * agent, a blank `path`, `title`, `model` or `effort` is left out (the root
+ * itself, a title from the task, the agent's defaults) rather than refused,
+ * and a key the tool does not define is left behind rather than sent to be
+ * refused.
  */
 export const codingBridgeArguments = (
   toolName: CodingSessionToolName,
@@ -296,12 +382,17 @@ export const codingBridgeArguments = (
     case CODING_SESSION_TOOL_NAMES.start: {
       const path = text(args.path)
       const title = text(args.title)
+      // Only what the machine's facts say its bridge takes (`codingChoiceRefusal` refuses the rest first).
+      const model = text(args.model)
+      const effort = text(args.effort)
       return {
         agent: text(args.agent) ?? defaultCodingAgent(facts),
         prompt: args.task,
         root: args.root,
         ...(path === undefined ? {} : { path }),
         ...(title === undefined ? {} : { title }),
+        ...(model === undefined ? {} : { model }),
+        ...(effort === undefined ? {} : { effort }),
       }
     }
     case CODING_SESSION_TOOL_NAMES.wait:

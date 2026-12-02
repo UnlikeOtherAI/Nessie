@@ -177,7 +177,9 @@ test('document list and read carry the selected team proof and enforce the same 
   const context = {
     actorContext: { actor: { actorType: 'user', actorId: userId }, tenant: { organizationId, teamId },
       actionContext: { uoaIdentity: identity } },
-    humanAuthority: authority, scopes: ['documents_read'], prisma: {},
+    humanAuthority: authority, scopes: ['documents_read'],
+    // No page here is an agent's instructions.
+    prisma: { agentCoreDocument: { findUnique: async () => null } },
     checkPolicy: async () => ({ allowed: true }),
     knowledge: {
       provider: { getSpace: async () => ({}), getPage: async (_org: string, id: string) => pages.find(row => row.id === id),

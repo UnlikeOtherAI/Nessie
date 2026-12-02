@@ -19,6 +19,7 @@ import {
   executorLeaseAuditActor,
 } from './executor-conversation-lease.js'
 import { EXECUTOR_ERROR_CODES, ExecutorError } from './executor-errors.js'
+import { isServerExecutorOperationKey } from './executor-logical-tools.js'
 import { endStandingPoliciesForExecutorInTransaction } from './executor-standing-policy-fences.js'
 import { executorInSelectedTeamWhere } from './executor-team-scope.js'
 import { lockExecutorAssignmentAuthority } from './executor-private-assignment-authority.js'
@@ -279,7 +280,9 @@ export const resolveExecutorWholeSuiteOperationKeys = async (
   if (!active) return []
   const descriptor = ExecutorCapabilityDescriptorSchema.safeParse(active.descriptor)
   if (!descriptor.success) return []
-  return executorWholeSuiteOperationKeys(descriptor.data.operationKeys)
+  // A Mac offers `imessage.send`, which Nessie does not offer agents yet:
+  // granting it would fail the policy merge and write a grant row for it.
+  return executorWholeSuiteOperationKeys(descriptor.data.operationKeys).filter(isServerExecutorOperationKey)
 }
 
 /**

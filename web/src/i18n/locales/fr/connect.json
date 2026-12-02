@@ -46,10 +46,27 @@
     "items": [
       "<strong>Tickets :</strong> trouver des projets et des tableaux, créer, modifier et déplacer des tickets, commenter, joindre des fichiers, et gérer les libellés, les types de tickets et les listes de contrôle.",
       "<strong>Documents :</strong> lire vos espaces de connaissances, rédiger et modifier des documents et des spreadsheets, et vous demander d’en publier un.",
-      "<strong>Clients :</strong> lire les conversations et contacts clients autorisés, gérer les conversations et les listes, et préparer des newsletters ou des sollicitations. Les réponses clients et les sollicitations envoyées exigent <strong>Message customers</strong>. L’envoi de newsletters reste humain."
+      "<strong>Clients :</strong> lire les conversations et contacts clients autorisés, gérer les conversations et les listes, et préparer des newsletters ou des sollicitations. Les réponses clients et les sollicitations envoyées exigent <strong>Message customers</strong>. L’envoi de newsletters reste humain.",
+      "<strong>Agents :</strong> consultez les agents que vous voyez et la façon dont chacun est configuré. Avec <strong>Créer et modifier des agents</strong>, vous pouvez aussi créer des agents et modifier ceux que vous êtes autorisé à éditer."
     ],
     "phoneVerification": "Pour vérifier votre numéro de téléphone, ouvrez le lien fourni par l’application et saisissez le code reçu par SMS dans Nessie.",
     "start": "Commencez une conversation par quelque chose comme « liste mes projets Nessie »."
+  },
+  "agents": {
+    "title": "Modifier un agent depuis une application connectée",
+    "text": [
+      "Cochez <strong>Créer et modifier des agents</strong> lors de la connexion, et l’application peut modifier tout agent que vous êtes autorisé à éditer, comme le fait la page de l’agent dans Nessie. Demandez-le en termes simples, par exemple « donne au Copywriter notre compétence de vente et réveille-le chaque jour ouvré à 9 h »."
+    ],
+    "items": [
+      "<strong>Paramètres :</strong> nom, poste, instructions, personnalité, niveau de modèle et de réflexion, effort, contexte de travail, la voix qu’il utilise lors d’un appel, les tâches à faire et la limite de crédits par défaut pour chaque exécution.",
+      "<strong>AGENTS.md et personality.md :</strong> l’application lit et enregistre ces fichiers avec ses outils de documents. Ils gardent leur nom, et seule une personne autorisée à modifier l’agent peut les enregistrer.",
+      "<strong>Compétences, sous-agents, souvenirs, salons d’équipe et déclencheurs :</strong> les compétences utilisées, les personnes à qui il confie du travail, s’il conserve des souvenirs, les salons d’équipe dont il fait partie et ce qui le réveille.",
+      "<strong>Outils, navigateur cloud et ordinateurs :</strong> ce que l’agent peut utiliser, tel que l’indique son <strong>Accès</strong>, et les ordinateurs sur lesquels il peut travailler."
+    ],
+    "after": [
+      "Chaque modification exige le même niveau de droits que sur la page de l’agent. Les outils protégés, le navigateur cloud, les salons d’équipe et l’interrupteur des tâches à faire nécessitent un propriétaire ou un administrateur de l’organisation. Autoriser un agent à utiliser un ordinateur nécessite une personne qui gère cet ordinateur.",
+      "Le portrait d’un agent, la clé secrète de signature d’un webhook, le transfert d’un agent et sa suppression restent dans Nessie."
+    ]
   },
   "mail": {
     "heading": "Interroger votre messagerie",
@@ -95,7 +112,7 @@
     "steps": [
       "Basculez vers l'équipe que vous souhaitez ajouter.",
       "Ouvrez <strong>Vos paramètres › Sécurité › Nessie MCP</strong>, ouvrez le programme et sélectionnez le bouton <strong>Ajouter</strong> pour cette équipe.",
-      "Si le programme peut lire les courriels, choisissez les boîtes de courrier pour cette équipe et sélectionnez <strong>Ajouter l'équipe avec ces boîtes de courrier</strong> ou <strong>Ajouter l'équipe sans courrier</strong>."
+      "Vous autorisez l’accès une seule fois pour toutes vos équipes. Pour partager des boîtes mail dans une autre équipe, ouvrez le programme dans cette équipe et choisissez les boîtes avant de confirmer."
     ],
     "after": [
       "Pour inclure toutes les équipes que vous pouvez utiliser, ouvrez le programme dans l'équipe où vous l'avez connecté et sélectionnez <strong>Autoriser toutes les équipes</strong> lorsque cela est disponible."

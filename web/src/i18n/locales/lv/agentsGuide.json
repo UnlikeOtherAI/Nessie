@@ -400,7 +400,8 @@
       "Aģents pieder vienai komandai. Citas jūsu organizācijas komandas nekad neredz to, tā sarunas vai dokumentus.",
       "Neviens cits neredz jūsu privātos aģentus, arī organizācijas īpašnieki un administratori.",
       "Katrs e-pasts, ko aģents raksta, gaida, kamēr persona nospiedīs <strong>Sūtīt</strong>.",
-      "Lai runātu ar aģentiem, vadītu viņu darbu un atbildētu uz viņu jautājumiem, skatiet <conversations>darbs ar aģentu</conversations>."
+      "Lai runātu ar aģentiem, vadītu viņu darbu un atbildētu uz viņu jautājumiem, skatiet <conversations>darbs ar aģentu</conversations>.",
+      "Savienota lietotne, piemēram, ChatGPT vai Claude, var mainīt aģentu jūsu vietā, kad atļaujat <strong>Veidot un mainīt aģentus</strong>; skatiet <connectAgents>Mainiet aģentu no savienotas lietotnes</connectAgents>."
     ]
   }
 }

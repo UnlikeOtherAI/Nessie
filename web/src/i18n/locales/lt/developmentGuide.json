@@ -48,7 +48,10 @@
       "Kai agentas atidaro kodavimo seansą, ieškokite jo skiltyje <strong>Administravimas → Kompiuteriai</strong> → kompiuteris → <strong>Seansai</strong>."
     ],
     "rules": "Naujas darbas prasideda tik tada, kai žmogus priskiria užduotį arba perkelia ją į paėmimo stulpelį. Užduotys, kurias agentas pats sukuria ar perkelia, darbo nepradeda, todėl CTO parašytas planas laukia jūsų. Perkėlus užduotį į Atlikta — arba į galutinį stulpelį, kurį nurodo darbo eiga —, darbas baigiasi. Darbo eigą taip pat galite nustatyti iš agento puslapio: <strong>Tvarkaraštis → Naujas paleidiklis → Užduoties pokytis</strong>.",
-    "computers": "Konkrečiai mašinai ar išsiregistruotai saugyklai nurodykite abi vietas biliete arba pokalbyje su CTO. Pasirinkite kompiuterį, kuris yra prisijungęs, pasiekiamas agentui ir turi saugyklą leidžiamuose aplankuose. Jei jis neprisijungęs, palaukite, kol vėl prisijungs, arba naudokite kitą kompiuterį, turintį prieigą prie tos pačios saugyklos."
+    "computers": "Konkrečiai mašinai ar išsiregistruotai saugyklai nurodykite abi vietas biliete arba pokalbyje su CTO. Pasirinkite kompiuterį, kuris yra prisijungęs, pasiekiamas agentui ir turi saugyklą leidžiamuose aplankuose. Jei jis neprisijungęs, palaukite, kol vėl prisijungs, arba naudokite kitą kompiuterį, turintį prieigą prie tos pačios saugyklos.",
+    "choice": "Agentas pats pasirenka kodavimo agentą: Claude Code arba Codex iš tų, kuriuos siūlo kompiuteris, pagal tai, kas tinka darbui. Jei vienas iš jų atsijungęs, veikia klaidingai ar yra įstrigęs, jis be klausimo persijungia į kitą. Taip pat jis pasirenka modelį ir mąstymo pastangas iš tų, kuriuos leidžia kompiuterio savininkas. Šiam pasirinkimui reikia naujausio Nessie Computer; senesnės versijos naudoja kompiuteryje nustatytą modelį.",
+    "review": "Kai pull request atidarytas, agentas gali pradėti antrą seansą jam peržiūrėti, pageidautina su kitu kodavimo agentu ar kitu modeliu. Tikri radiniai grąžinami į pirmąjį seansą.",
+    "missing": "Jei nė vienas iš kompiuterių, kuriuos agentas gali naudoti, nėra prisijungęs ir patvirtintas savininko arba užduoties kompiuteris jam nesiūlo kodavimo seansų, agentas užduotyje nurodo, ko trūksta, ir bando dar kartą per valandą."
   },
   "dev": {
     "title": "Raskite seansą ir peržiūrėkite jo rezultatus",

@@ -196,6 +196,22 @@
       "Kolonna li minnha aġent jieħu biljetti turi <strong>Workflow tal-aġent</strong> u l-isem tal-aġent. Kartuna li fuqha jaħdem aġent turi dan, u l-biljett juri l-progress tal-aġent. Jekk tqiegħed il-biljett f’Lest, jew terġa’ tassenjah, ix-xogħol tal-aġent fuqu jieqaf. Azzjoni ta’ persuna fuq il-bord biss tibda xogħol ġdid; aġent qatt ma jibda waħdu."
     ]
   },
+  "startedWork": {
+    "title": "Meta aġent jibda jaħdem fuq il-biljett tiegħek",
+    "text": [
+      "Meta tassenja biljett lil aġent, jew tqiegħdu f’kolonna li tibda x-xogħol tal-aġent, l-aġent jibgħatlek kartuna <strong>Ix-xogħol beda</strong> fil-konverżazzjoni tiegħek miegħu."
+    ],
+    "items": [
+      "Il-kartuna turi l-biljett, l-istatus tax-xogħol u <strong>Iftaħ it-thread tax-xogħol</strong>, fejn l-aġent jippubblika l-progress tiegħu. Agħżel il-biljett biex tiftaħ.",
+      "Staqsi lill-aġent dwar ix-xogħol fl-istess konverżazzjoni. Jiftakar li bagħat il-kartuna.",
+      "Aġent privat jgħid biss lis-sid tiegħu.",
+      "L-aġent iżomm il-biljett sakemm jintemm. Waqt li x-xogħol ikun għaddej, jiċċekkjah mill-inqas darba kull siegħa.",
+      "Jekk ix-xogħol jeħtieġ kompjuter u l-aġent ma jkollux wieħed disponibbli, jikkummenta fuq il-biljett x’jonqos u jerġa’ jipprova fi żmien siegħa."
+    ],
+    "after": [
+      "Ix-xogħol tal-kodifikazzjoni fuq il-kompjuters tiegħek, inkluż liema aġent tal-kodifikazzjoni juża, hu kopert f’<development>Żvilupp</development>."
+    ]
+  },
   "words": {
     "title": "X’ifissru l-kliem",
     "items": [

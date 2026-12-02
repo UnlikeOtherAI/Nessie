@@ -23,7 +23,8 @@ import { executorPrivateSessionOwnerScope } from './executor-private-session-own
  * confirmation assigns the agent and grants it the suite), whose live
  * reviewed revision offers the local-apps pair and the coding bridge. Then the
  * unattended host profile: Claude Code with a signed per-turn budget no larger
- * than what a ticket may spend (Codex has none, so it never works a ticket),
+ * than what a ticket may spend (Codex has none, so a machine offering only
+ * Codex never works a ticket; one that qualifies may run either for a ticket),
  * able to run any command without asking — `bypassPermissions`, or a Bash
  * rule that allows every command, as the machine signs it (`unaskedCommands`)
  * — only when the author ticked the option, and every coding root the author

@@ -142,6 +142,22 @@ this standard, not an exception to it.
   assignee picker and column under the same `viewerCanEdit`, closed by Back or
   Escape back into the chat. No new grant: an agent that may list tickets may
   show them, and presenting widens nobody's access.
+- **A started-work acknowledgement is the fifth presentational pointer.**
+  `Message.metadata.ticketWorkStarted = {schemaVersion: 1, workId, taskId}`
+  (`TicketWorkStartedSchema`, `packages/schemas/src/ticket-work-thread.ts`,
+  `.strict()`) is written **only** by the worker's `ticket-work.started-ack`
+  handler, on the agent's own `assistant` message in the conversation of the
+  person whose assignment or move started the work
+  ([ticket work](ticket-work.md) → "Started-work acknowledgement"). The chat
+  surface admits it on an assistant message only, so a person's message cannot
+  carry the card. Its `content` is the plain sentence the agent remembers; the
+  admin's `TicketWorkStartedCard` replaces it with a "Started work" card that
+  holds no ticket fields: the ticket is the board's `TaskLineButton` read
+  through `GET /api/tasks?ids=`, opening `TicketDialogOverChat`, and the work's
+  status and work-thread link come from `GET /api/tasks/:taskId/work` for the
+  record with that `workId`. A viewer who can no longer see the ticket gets no
+  row; a read that no longer lists the work shows no status. Mobile shows the
+  text.
 - **An action may be a same-app doorway.** An action with `href` is an internal
   router path. A plain link with `submits: false` and no `collectsValues` navigates
   without responding, claiming the card, posting an answer or waking its agent.

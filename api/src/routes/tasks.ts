@@ -90,12 +90,13 @@ export const registerTaskRoutes = (
     return value === 'me' ? actorContext.actor.actorId : value
   }
 
-  // Every ticket read takes `taskVisibilityFor`: inside the selected team,
-  // owners see every project's tickets and everyone else their project
-  // memberships (plus projectless and owned/assigned tasks).
+  const readVisibilityFor = async (actor: AuthorizedActionContext) => ({
+    ...await taskVisibilityFor(actor),
+    includePublicProjects: actor.actor.actorType === 'user',
+  })
+
   const canAccessProject = async (
-    actorContext: AuthorizedActionContext,
-    projectId: string,
+    actorContext: AuthorizedActionContext, projectId: string,
   ): Promise<boolean> => (await listAccessibleProjectIds(actorContext)).includes(projectId)
 
   /** Whether the caller may read this ticket — also asked of an epic a write names. */
@@ -154,7 +155,7 @@ export const registerTaskRoutes = (
         status: statusFilter.success ? statusFilter.data : undefined,
         projectId: projectFilter.success ? projectFilter.data : undefined,
       },
-      await taskVisibilityFor(actorContext),
+      await readVisibilityFor(actorContext),
       actorContext.actor.actorId,
       actorContext.actionContext.uoaIdentity,
       deps.personDisplays,
@@ -352,7 +353,7 @@ export const registerTaskRoutes = (
       prisma,
       taskId,
       actorContext.tenant.organizationId,
-      await taskVisibilityFor(actorContext),
+      await readVisibilityFor(actorContext),
       actorContext.actor.actorId,
       actorContext.actionContext.uoaIdentity,
       deps.personDisplays,
