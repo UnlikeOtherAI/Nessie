@@ -113,6 +113,12 @@ export const CommsAccountSections = ({ connection }: { connection: CommsConnecti
   return (
     <div className="grid gap-8">
       <Section title={t('card.statusData')}>
+        {/* Why this account has no Edit: its name, address and sign-in are its provider's. */}
+        {connection.provider === 'google' || connection.provider === 'microsoft' ? (
+          <p className="pb-3 text-sm text-[color:var(--tx2)]" data-testid="provider-managed">
+            {t('card.providerManaged', { provider: providerLabel })}
+          </p>
+        ) : null}
         <div className="flex flex-wrap gap-2">
           {isGoogle && connection.status === 'active' && gmailReadAvailable ? (
             <button

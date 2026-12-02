@@ -112,6 +112,9 @@ export const MailboxDiscoveryResolution = ({
     return (
       <div className="grid gap-5 text-center">
         <p className="text-[color:var(--tx)]">{t('setup.existing')}</p>
+        {/* A private account is already its owner's assistant's to work in; nothing more needs connecting. */}
+        {scope === 'user'
+          ? <p className="text-sm text-[color:var(--tx2)]">{t('setup.existingAssistant')}</p> : null}
         <div className="flex justify-center gap-2">
           <button className="admin-button admin-button-secondary" onClick={onClose} type="button">
             {t('setup.cancel')}

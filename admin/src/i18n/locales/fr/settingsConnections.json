@@ -130,7 +130,8 @@
     "resourcesSomeIncluded": "{{included}} sur {{total}} sont inclus",
     "disconnectPreservesImported": "Les données importées restent disponibles jusqu’à leur suppression.",
     "statusData": "État et données",
-    "signInAgain": "Se reconnecter à {{provider}}"
+    "signInAgain": "Se reconnecter à {{provider}}",
+    "providerManaged": "{{provider}} gère le nom, l’adresse et le mot de passe de ce compte ; ils se modifient donc auprès de {{provider}}. S’il faut se reconnecter, utilisez le bouton ci-dessous."
   },
   "table": {
     "label": "Tableau des comptes connectés",

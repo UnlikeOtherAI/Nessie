@@ -130,7 +130,8 @@
     "resourcesSomeIncluded": "{{included}} di {{total}} sono inclusi",
     "disconnectPreservesImported": "I dati importati restano finché non li elimini.",
     "statusData": "Stato e dati",
-    "signInAgain": "Accedi di nuovo a {{provider}}"
+    "signInAgain": "Accedi di nuovo a {{provider}}",
+    "providerManaged": "{{provider}} gestisce nome, indirizzo e password di questo account, quindi si cambiano lì. Se serve accedere di nuovo, usa il pulsante qui sotto."
   },
   "table": {
     "label": "Tabella dei conti collegati",

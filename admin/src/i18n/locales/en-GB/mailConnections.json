@@ -96,7 +96,8 @@
     "evidenceLine": "Evidence: {{evidence}}",
     "evidenceEntry": "{{source}} {{score}}{{trusted}}",
     "trusted": "trusted",
-    "noEvidence": "none"
+    "noEvidence": "none",
+    "existingAssistant": "Your Personal Assistant can already use it, unless you switched that off under Agents with access."
   },
   "panel": {
     "teamTitle": "Shared mailboxes",

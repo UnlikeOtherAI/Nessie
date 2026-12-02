@@ -96,7 +96,8 @@
     "evidenceLine": "Evidencias: {{evidence}}",
     "evidenceEntry": "{{source}} {{score}}{{trusted}}",
     "trusted": "de confianza",
-    "noEvidence": "ninguna"
+    "noEvidence": "ninguna",
+    "existingAssistant": "Tu asistente personal ya puede usarla, salvo que lo hayas desactivado en Agentes con acceso."
   },
   "panel": {
     "teamTitle": "Buzones compartidos",

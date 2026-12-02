@@ -96,7 +96,8 @@
     "evidenceLine": "Nachweise: {{evidence}}",
     "evidenceEntry": "{{source}} {{score}}{{trusted}}",
     "trusted": "vertrauenswürdig",
-    "noEvidence": "keine"
+    "noEvidence": "keine",
+    "existingAssistant": "Dein persönlicher Assistent kann es bereits nutzen, sofern du das unter „Agents mit Zugriff“ nicht abgeschaltet hast."
   },
   "panel": {
     "teamTitle": "Gemeinsame Postfächer",

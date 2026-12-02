@@ -244,6 +244,12 @@
       "title": "Sites web",
       "seen": "Formulaire d’inscription · vu {{when}}",
       "seenContact": "Formulaire de contact · vu {{when}}"
+    },
+    "rename": {
+      "title": "Renommer le canal",
+      "name": "Nom",
+      "help": "C’est le nom sous lequel votre équipe voit {{address}} dans Clients. L’adresse ne change pas ; le mot de passe et la connexion restent chez Google.",
+      "failed": "Impossible de renommer le canal. Réessayez."
     }
   },
   "sync": {

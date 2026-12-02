@@ -6,7 +6,6 @@ import type {
   MailboxConnectionRecord,
   MailboxConnectionScope,
   MailboxDiscoveryResult,
-  MailboxTransportSecurity,
 } from '../../../lib/api-client'
 import { useCommsProviders } from '../../../facades/connections/hooks'
 import { useAuthorizeCommsConnection } from '../../../facades/connections/authorization'
@@ -30,6 +29,10 @@ import {
   type MailboxLeg,
   type MailboxOnboardingStep,
 } from './mailbox-onboarding'
+import {
+  createFormValues, discoveryKey, portFields, securityFields,
+  type DiscoveryCacheEntry, type DiscoveryInFlight, type FormValues,
+} from './mailbox-connection-form-values'
 
 export type MailboxConnectionFormProps = {
   scope: MailboxConnectionScope
@@ -42,12 +45,7 @@ export type MailboxConnectionFormProps = {
    * is a success, not a cancel.
    */
   onConnected?: (connection: MailboxConnectionRecord) => void
-  /**
-   * What the doorway was on its way to do, as a query for the existing
-   * account's page. Without it "Open existing" loses that intent: Add channel ›
-   * Team opens the share review after a fresh connect, and an address that was
-   * already connected landed on its settings with no review.
-   */
+  /** What the doorway was on its way to do, as a query for the existing account's page (Team: the share review). */
   existingQuery?: string | undefined
   /** Opens straight onto the address step, for a flow chosen in another dialog. */
   googleReturnTo?: string | undefined
@@ -58,91 +56,13 @@ export type MailboxConnectionFormProps = {
 }
 
 /**
- * Ports and transports are strings, and they start empty.
- *
- * Empty has to be expressible, because the route treats a present field as an
- * instruction: a port input defaulted to 993 posts 993, the server cannot tell
- * that from a chosen value, and the sweep it would otherwise have run never
- * happens. That is not hypothetical — the browser suite caught exactly this,
- * with the leg step posting a 587 nobody had typed.
- *
- * So blank means "work it out" on every screen, the advanced form included.
- * That also makes the advanced form a genuine superset rather than an
- * alternative: somebody who knows only their hostname can give just that.
- */
-type FormValues = {
-  address: string
-  imapHost: string
-  imapPort: string
-  imapSecurity: MailboxTransportSecurity | ''
-  label: string
-  password: string
-  server: string
-  smtpHost: string
-  smtpPort: string
-  smtpSecurity: MailboxTransportSecurity | ''
-  teamId: string
-  username: string
-}
-
-type DiscoveryCacheEntry = {
-  key: string
-  result: MailboxDiscoveryResult
-}
-
-type DiscoveryInFlight = {
-  key: string
-  promise: Promise<MailboxDiscoveryResult | null>
-}
-
-const createFormValues = (teamId = ''): FormValues => ({
-  address: '',
-  imapHost: '',
-  imapPort: '',
-  imapSecurity: '',
-  label: '',
-  password: '',
-  server: '',
-  smtpHost: '',
-  smtpPort: '',
-  smtpSecurity: '',
-  teamId,
-  username: '',
-})
-
-/** A port the server should honour, or nothing at all — never a placeholder. */
-const statedPort = (value: string): number | undefined => {
-  const port = Number(value.trim())
-  return Number.isInteger(port) && port > 0 && port <= 65_535 ? port : undefined
-}
-
-/** Present only when the person typed a usable port, so blank stays blank. */
-const portFields = (leg: MailboxLeg, value: string) => {
-  const port = statedPort(value)
-  if (port === undefined) return {}
-  return leg === 'imap' ? { imapPort: port } : { smtpPort: port }
-}
-
-/** Same rule for the transport: "Automatic" is the absence of an instruction. */
-const securityFields = (leg: MailboxLeg, value: MailboxTransportSecurity | '') => {
-  if (!value) return {}
-  return leg === 'imap' ? { imapSecurity: value } : { smtpSecurity: value }
-}
-
-const discoveryKey = (input: {
-  address: string
-  scope: MailboxConnectionScope
-  teamId?: string
-}): string => [input.address, input.scope, input.teamId ?? ''].join('|')
-
-/**
  * One address-first entry point, parameterised by connection scope. Discovery
  * decides where credentials may go; this component never promotes an inferred
  * host to a password form on its own.
  */
 export const useMailboxConnection = ({
-  scope, clientsOnly = false, teamId: namedTeamId, onConnected, onClose, initialProvider, googleReturnTo, existingQuery,
-  startOpen = false,
+  scope, clientsOnly = false, teamId: namedTeamId, onConnected, onClose, initialProvider, googleReturnTo,
+  existingQuery, startOpen = false,
 }: MailboxConnectionFormProps) => {
   const { t } = useTranslation('mailConnections')
   const connect = useConnectMailbox()
