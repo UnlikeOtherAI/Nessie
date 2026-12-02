@@ -19,7 +19,8 @@ func node(_ name: String) -> ChatValue {
 }
 
 func surface(
-  _ names: [String], message: String = messageID, thread: String = threadID, includeRoot: Bool = true
+  _ names: [String], message: String = messageID, thread: String = threadID, includeRoot: Bool = true,
+  futureDelivery: Bool = false
 ) -> ChatValue {
   let root = obj([
     "id": str("root"), "component": str("Column"), "@catalogId": str(ChatCardCatalogue.basicCatalogID),
@@ -29,8 +30,13 @@ func surface(
     "version": str("1.0"),
     "createSurface": obj([
       "catalogId": str(ChatCardCatalogue.chatCatalogID), "surfaceId": str("message/" + message),
-      "dataModel": obj(["source": obj(["threadId": str(thread), "messageId": str(message)])]),
-      "components": .array((includeRoot ? [root] : []) + names.map(node)),
+      "dataModel": obj(["source": obj(["threadId": str(thread), "messageId": str(message)]),
+        "delivery": futureDelivery ? obj(["newDay": str("Friday")]) : .null]),
+      "components": .array((includeRoot ? [root] : []) + names.map { name in
+        guard name == "FutureWidget", futureDelivery else { return node(name) }
+        return obj(["id": str(name), "component": str(name),
+          "source": obj(["@path": str("/source")]), "delivery": obj(["@path": str("/delivery")])])
+      }),
     ]),
   ])
 }
@@ -78,6 +84,30 @@ precondition(plan(message(metadata: ["webSearch": search], wire: surface(["Agent
 // A name this build lacks is counted, never drawn, and does not hide the known ones.
 let future = plan(message(metadata: both, wire: surface(["AgentCard", "Hologram"])))
 precondition(future.components == ["AgentCard"] && future.unknown == 1)
+
+let unsupportedMessage = message(metadata: both, wire: surface(["AgentCard", "FutureWidget"], futureDelivery: true))
+precondition(plan(unsupportedMessage) == .init(components: ["AgentCard"], unknown: 1))
+precondition(plan(message(metadata: [:], wire: surface(["CardTextPresentation"]))) == .init(unknown: 1))
+let cardText = ChatCardTextRequest(unsupportedMessage, locale: "en-GB", unsupported: true, generation: "first")
+precondition(cardText?.messageID == messageID && cardText?.threadID == threadID)
+precondition(ChatCardTextRequest(unsupportedMessage, locale: "en-GB", unsupported: false, generation: "first") == nil)
+precondition(ChatCardTextRequest(unsupportedMessage, locale: "en-GB", unsupported: true, generation: "second") != cardText)
+precondition(ChatCardTextRequest(unsupportedMessage, locale: "cs", unsupported: true, generation: "first") != cardText)
+precondition(ChatCardTextRequest(message(metadata: both, wire: surface(["AgentCard", "FutureWidget"], futureDelivery: true),
+  extra: ["editedAt": str("2026-12-02T00:00:00.000Z")]), locale: "en-GB", unsupported: true,
+  generation: "first") != cardText)
+precondition(ChatCardTextRequest(message(role: "user", metadata: both), locale: "en-GB",
+  unsupported: true, generation: "first") == nil)
+precondition(ChatCardTextRequest(message(metadata: both, extra: ["restricted": .flag(true)]),
+  locale: "en-GB", unsupported: true, generation: "first") == nil)
+precondition(ChatCardTextRequest(message(metadata: both, extra: ["deletedAt": str("2026-12-02T00:00:00.000Z")]),
+  locale: "en-GB", unsupported: true, generation: "first") == nil)
+precondition(ChatCardCatalogue.plan(for: message(metadata: [:]), integrationCount: 0,
+  unsupportedIntegration: true).unsupportedIntegration)
+precondition(!ChatCardCatalogue.plan(for: unsupportedMessage, integrationCount: 0,
+  unsupportedIntegration: true).unsupportedIntegration)
+precondition(ChatCardCatalogue.plan(for: message(metadata: [:], wire: surface(["IntegrationResults"])),
+  integrationCount: 0, unsupportedIntegration: true).unsupportedIntegration)
 
 // A graph for another message, thread, catalogue, or without its root draws nothing.
 precondition(plan(message(metadata: both, wire: surface(["AgentCard"], message: otherID))) == .init())

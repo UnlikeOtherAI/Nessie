@@ -24,6 +24,7 @@ final class ChatTranscriptStore: ObservableObject {
   @Published private(set) var cursor: String?
   @Published private(set) var loadingOlder = false
   @Published private(set) var olderFailed = false
+  @Published private(set) var cardTextRecheck = 0
   private let api: ChatAPI
   private let remember: Bool
   private var requested = 0
@@ -31,6 +32,9 @@ final class ChatTranscriptStore: ObservableObject {
   private var refreshing: Task<Void, Never>?
   private var refreshToken = UUID()
   private var refreshAgain = false
+  private var cardTextRequests: [ChatCardTextRequest: Task<(text: String?, transient: Bool), Never>] = [:]
+  private var cardTextRetryAfter: [ChatCardTextRequest: Date] = [:]
+  private var cardTextOrder: [ChatCardTextRequest] = []
 
   init(
     api: ChatAPI, thread: String, root: String?, remember: Bool, seed: ChatTranscriptPage?, fresh: Bool = false
@@ -51,6 +55,42 @@ final class ChatTranscriptStore: ObservableObject {
     return (first + second).filter { ids.insert($0.id).inserted }.sorted {
       ($0["createdAt"].text, $0.id) < ($1["createdAt"].text, $1.id)
     }
+  }
+
+  func cardText(_ request: ChatCardTextRequest) async -> String? {
+    guard fresh, request.threadID == thread, request.generation == api.generation, api.isActive else { return nil }
+    if let until = cardTextRetryAfter[request], until <= Date() { forgetCardText(request) }
+    if let existing = cardTextRequests[request] { return await existing.value.text }
+    let task = Task { [api] () -> (text: String?, transient: Bool) in
+      let path = "/api/threads/\(request.threadID)/messages/\(request.messageID)/card-text"
+      for attempt in 0...1 {
+        do {
+          guard api.isActive, !Task.isCancelled else { return (nil, false) }
+          let response = try await api.get(path, "POST", ["locale": request.locale])
+          let text = response["text"].text.trimmingCharacters(in: .whitespacesAndNewlines)
+          guard api.isActive, !Task.isCancelled else { return (nil, false) }
+          if response["text"] == .null { return (nil, true) }
+          return (!text.isEmpty && text.utf16.count <= 8000 ? text : nil, false)
+        } catch {
+          let transient = error is URLError || ((error as? ChatFailure)?.status ?? 0) >= 500
+          if attempt == 1 || !transient || Task.isCancelled { return (nil, transient) }
+          try? await Task.sleep(nanoseconds: 1_000_000_000)
+        }
+      }
+      return (nil, true)
+    }
+    cardTextRequests[request] = task
+    cardTextOrder.append(request)
+    if cardTextOrder.count > 128, let oldest = cardTextOrder.first { forgetCardText(oldest) }
+    let result = await task.value
+    if !task.isCancelled, result.transient { cardTextRetryAfter[request] = Date().addingTimeInterval(30) }
+    return result.text
+  }
+
+  private func forgetCardText(_ request: ChatCardTextRequest) {
+    cardTextRequests.removeValue(forKey: request)?.cancel()
+    cardTextRetryAfter.removeValue(forKey: request)
+    cardTextOrder.removeAll { $0 == request }
   }
 
   /// Reads the latest page. Throws what the read threw; the phase records a first failure.
@@ -80,6 +120,13 @@ final class ChatTranscriptStore: ObservableObject {
     if keep.isEmpty, cursor != page.cursor { cursor = page.cursor }
     if phase != .ready { phase = .ready }
     if !fresh { fresh = true }
+    // Reconnecting reads the transcript. Only expired misses can retry as a result of that read.
+    let now = Date()
+    let expired = cardTextRetryAfter.compactMap { $0.value <= now ? $0.key : nil }
+    if !expired.isEmpty {
+      for request in expired { forgetCardText(request) }
+      cardTextRecheck += 1
+    }
   }
 
   /// Asks for a read and returns at once. Asks that arrive while one runs are folded into one more.
@@ -124,6 +171,10 @@ final class ChatTranscriptStore: ObservableObject {
     refreshing?.cancel()
     refreshing = nil
     refreshAgain = false
+    for task in cardTextRequests.values { task.cancel() }
+    cardTextRequests.removeAll()
+    cardTextRetryAfter.removeAll()
+    cardTextOrder.removeAll()
   }
 }
 

@@ -64,7 +64,7 @@ test('text that a card replaces matches the web and is kept when the card is onl
   const dispatcher = ios('ChatCards.swift')
   assert.match(dispatcher,
     /static func replacesText[\s\S]*draws\(\$0\) && ChatCardCatalogue\.replacing\.contains\(\$0\)/)
-  assert.match(ios('ChatConversation.swift'), /!m\["content"\]\.text\.isEmpty && !ChatCards\.replacesText\(m\)/)
+  assert.match(ios('ChatConversation.swift'), /!m\["content"\]\.text\.isEmpty && !ChatCards\.replacesText\(plan\)/)
 })
 
 test('a part this build cannot draw, or a graph naming one, hands the conversation to the web', () => {

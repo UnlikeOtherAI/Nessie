@@ -22,6 +22,8 @@ export const threadKeys = {
     ['threads', threadId, 'documentStreams'] as const,
   message: (threadId?: string, messageId?: string) =>
     ['threads', threadId, 'message', messageId] as const,
+  cardText: (threadId: string, messageId: string, generation: string, revision: string, locale: string) =>
+    ['threads', threadId, 'message', messageId, 'card-text', generation, revision, locale] as const,
   messages: (threadId?: string) => ['threads', threadId, 'messages'] as const,
   reminders: (threadId?: string) => ['threads', threadId, 'reminders'] as const,
   replies: (threadId?: string) => ['threads', threadId, 'replies'] as const,

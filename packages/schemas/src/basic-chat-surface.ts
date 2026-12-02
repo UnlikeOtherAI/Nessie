@@ -88,8 +88,13 @@ export function integrationActionHref(href: unknown, kind: IntegrationUiCard['ki
 }
 
 export function readIntegrationUiCards(metadata: unknown): IntegrationChatResult[] {
-  if (!isRecord(metadata) || !Array.isArray(metadata.uiCards)) return []
+  return inspectIntegrationUiCards(metadata).results
+}
+
+export function inspectIntegrationUiCards(metadata: unknown) {
   const results: IntegrationChatResult[] = []
+  let unsupported = false
+  if (!isRecord(metadata) || !Array.isArray(metadata.uiCards)) return { results, unsupported }
   const seen = new Set<string>()
   let examinedSurfaces = 0
   for (const raw of metadata.uiCards) {
@@ -97,7 +102,8 @@ export function readIntegrationUiCards(metadata: unknown): IntegrationChatResult
     if ('version' in raw || 'createSurface' in raw) {
       if (++examinedSurfaces > 32 || seen.size >= BASIC_CHAT_CAPABILITIES.maxSurfaces) continue
       const surface = readBasicChatSurface(raw)
-      if (!surface || seen.has(surface.createSurface.surfaceId)) continue
+      if (!surface) { unsupported = true; continue }
+      if (seen.has(surface.createSurface.surfaceId)) continue
       seen.add(surface.createSurface.surfaceId)
       results.push(surface)
       continue
@@ -117,5 +123,5 @@ export function readIntegrationUiCards(metadata: unknown): IntegrationChatResult
     }
     results.push(card)
   }
-  return results
+  return { results, unsupported }
 }

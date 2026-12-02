@@ -32,6 +32,7 @@ import { WorkflowPreviewCard } from './WorkflowPreviewCard'
 import { WorkflowRunCard } from './WorkflowRunCard'
 import { OutboxRequestCard } from '../comms/outbox/OutboxRequestCard'
 import { ReferenceListPresentation } from './ReferenceListPresentation'
+import { CardTextFallback } from './CardTextFallback'
 // A card that brings another feature with it loads with the first message that
 // shows one (docs/standards/admin/first-load.md): the ticket list and the board
 // cards it draws, the mail reader and composer, the mailbox connection form,
@@ -65,6 +66,7 @@ const ScopeRequestCard = lazy(() => import('./ScopeRequestCard')
 interface ChatSurfaceProps {
   message: ThreadMessageRecord
   components: ChatComponentName[] | undefined
+  unsupportedCard?: boolean
   voiceCall: ReturnType<typeof readVoiceCallRecord>
   projectedReceipt: boolean
   content: ReactNode
@@ -82,14 +84,13 @@ const replacesText = new Set<ChatComponentName>([
 /** A catalog node can read only the contribution of its enclosing message.
  * Presenters retain their authenticated queries, field state and action handlers. */
 export function ChatMessageSurface({
-  message, components, voiceCall, projectedReceipt, readOnly, content, displayText,
+  message, components = [], unsupportedCard, voiceCall, projectedReceipt, readOnly, content, displayText,
   isExternalAgent, transcriptAttachment, onOpenThread,
 }: ChatSurfaceProps) {
   const { metadata, id } = message
   const { t } = useTranslation('channels')
   const tableEnabled = useCarriesTableCard(metadata)
   if (message.deletedAt || message.restricted) return null
-  if (!components?.length) return <>{content}</>
   const investigationPlace = !projectedReceipt && !readOnly && !message.requiresConfirmation ? {
     messageId: id, threadId: message.threadId, rootMessageId: message.rootMessageId ?? id,
     agentId: message.agentId ?? undefined, principalUserId: message.onBehalfOfUserId ?? undefined,
@@ -102,7 +103,10 @@ export function ChatMessageSurface({
   const replace = components.some(name => replacesText.has(name)
     || (name === 'RecordList' && hasRecords)
     || (name === 'Table' && tableEnabled) || (name === 'VoiceCall' && !!voiceCall) || (name === 'Mail' && mailPreview))
-  const prose = replace ? null : content
+  const normalProse = replace ? null : content
+  const prose = unsupportedCard && message.role === 'assistant' && !projectedReceipt
+    ? <CardTextFallback message={message}>{displayText.trim() ? normalProse : null}</CardTextFallback>
+    : normalProse
 
   function draw(name: ChatComponentName): ReactNode {
     switch (name) {
