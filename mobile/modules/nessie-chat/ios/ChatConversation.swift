@@ -1,12 +1,19 @@
 import SwiftUI
 
-private struct NativeRun: Identifiable {
-  let id: String
-  let root: String
-  var text = ""
-  var notes: [String] = []
-}
 private struct NamedSheet: Identifiable { let id: String }
+private struct JumpRequest: Equatable {
+  let id: String
+  let serial: Int
+}
+/// What shows that someone else has answered since this person sent a message.
+private struct Liveness: Equatable {
+  var foreign = ""
+  var agentReactions = 0
+  var working = 0
+}
+extension ChatIdentity: Identifiable {
+  var id: String { [userID, agentID, name].joined(separator: "|") }
+}
 struct ChatTranscriptPage {
   let thread: String
   let root: String?
@@ -45,10 +52,13 @@ struct ChatConversation: View {
   let mentions: ChatMentions
   let navigate: (String) -> Void
   let inline: Bool
+  /// The message a link asked to open at (`?message=`).
+  let targetMessage: String?
 
   init(
     api: ChatAPI, channel: ChatValue, thread: String, root: String?, agents: [ChatValue],
-    mentions: ChatMentions, navigate: @escaping (String) -> Void, inline: Bool = false
+    mentions: ChatMentions, navigate: @escaping (String) -> Void, inline: Bool = false,
+    targetMessage: String? = nil
   ) {
     self.api = api
     self.channel = channel
@@ -58,26 +68,42 @@ struct ChatConversation: View {
     self.mentions = mentions
     self.navigate = navigate
     self.inline = inline
+    self.targetMessage = targetMessage
+    var seed: ChatTranscriptPage?
+    var seedIsFresh = false
     if let page = api.preparedTranscript, page.thread == thread, page.root == root {
-      _rows = State(initialValue: page.messages)
-      _parent = State(initialValue: page.parent)
-      _cursor = State(initialValue: page.cursor)
+      seed = page
+      seedIsFresh = true
       _preparedOwner = State(initialValue: api.owner)
     } else if !inline, let page = ChatSeeds.shared.transcript(api.generation, thread: thread, root: root) {
       // The messages from the last visit show at once; the first read replaces them.
-      _rows = State(initialValue: page.messages)
-      _parent = State(initialValue: page.parent)
-      _cursor = State(initialValue: page.cursor)
+      seed = page
     }
+    _store = StateObject(
+      wrappedValue: ChatTranscriptStore(
+        api: api, thread: thread, root: root, remember: !inline, seed: seed, fresh: seedIsFresh))
+    _live = StateObject(wrappedValue: ChatLiveState())
   }
-  @State private var rows: [ChatValue] = []
+  @StateObject private var store: ChatTranscriptStore
+  @StateObject private var live: ChatLiveState
+  private var rows: [ChatValue] { store.rows }
+  private var parent: ChatValue? { store.parent }
+  private var cursor: String? { store.cursor }
   @State private var preparedOwner: String?
-  @State private var lastScrolledMessage: String?
   @State private var lastAcknowledgedMessage: String?
-  @State private var transcriptRequest = 0
-  @State private var parent: ChatValue?
-  @State private var cursor: String?
-  @State private var runs: [NativeRun] = []
+  /// The first message this person had not seen when they opened the conversation.
+  @State private var unreadAnchor: String?
+  @State private var unreadResolved = false
+  @State private var positioned = false
+  @State private var atEnd = true
+  @State private var highlight: String?
+  @State private var jumpRequest: JumpRequest?
+  @State private var jumpSerial = 0
+  @State private var handledTarget: String?
+  @State private var cardRevisions = ChatCardRevisions()
+  @State private var waitingRevision = 0
+  @State private var livenessBaseline: Liveness?
+  @State private var author: ChatIdentity?
   @State private var error: String?
   @State private var openingMention = false
   @State private var emoji: NamedSheet?
@@ -107,69 +133,58 @@ struct ChatConversation: View {
   private var roomPath: String { "/channels/" + channel.id + "/threads/" + thread }
   private var displayRows: [ChatValue] { (parent.map { [$0] } ?? []) + rows }
   @MainActor private func refresh(older: Bool = false) async throws {
-    if !older { transcriptRequest += 1 }
-    let request = transcriptRequest
-    let page = try await ChatTranscriptPage.read(api, thread: thread, root: root, before: older ? cursor : nil)
-    guard older || request == transcriptRequest else { return }
-    if !older && !inline { ChatSeeds.shared.remember(page, generation: api.generation) }
-    var fetched = page.messages
-    if !older { parent = page.parent }
-    let keep =
-      older
-      ? rows
-      : rows.filter { cached in
-        fetched.first.map { cached["createdAt"].text < $0["createdAt"].text } ?? false
-      }
-    var ids: Set<String> = []
-    fetched = (fetched + keep).filter { ids.insert($0.id).inserted }
-    rows = fetched.sorted { ($0["createdAt"].text, $0.id) < ($1["createdAt"].text, $1.id) }
-    if older || keep.isEmpty {
-      cursor = page.cursor
+    if older { await store.loadOlder() } else { try await store.refresh() }
+  }
+  private func isVisible(_ m: ChatValue) -> Bool {
+    m["role"].text != "system" || (workEventLabel(m["metadata"]["ticketWorkEvent"]["kind"].text) != nil
+      && !m["metadata"]["ticketWorkEvent"]["summary"].text.isEmpty)
+  }
+  /// Which message the person had not read when they came here. Taken before the conversation is
+  /// marked read, from the room's own count; a room's count includes its threads' replies, so
+  /// this can land a little early, never after a message that was unread.
+  @MainActor private func resolveUnreadAnchor() async {
+    guard !unreadResolved else { return }
+    defer { unreadResolved = true }
+    guard channel["viewerIsMember"] != .flag(false), api.isActive else { return }
+    var count = 0
+    if root == nil {
+      count = (try? await api.get("/api/channels/" + channel.id))?["unreadCount"].count ?? 0
+    } else {
+      count = parent?["unreadReplyCount"].count ?? 0
     }
+    unreadAnchor = ChatTranscript.unreadAnchor(
+      rows, count: count, viewer: api.userID, visible: isVisible)
   }
   @MainActor private func observe() async {
     guard api.isActive else { return }
     do {
       if preparedOwner == api.owner { preparedOwner = nil } else { try await refresh() }
-      try await acknowledgeTranscript()
     } catch where !Task.isCancelled && api.isActive { self.error = error.localizedDescription } catch {}
+    // A dropped stream is retried with a growing pause; a stream that held for a while starts over.
+    var pause: UInt64 = 1_500_000_000
     while !Task.isCancelled && api.isActive {
+      let began = Date()
       do {
-        let seed = try await api.get(base + "/thinking")["runs"].items
-        runs = seed.map {
-          NativeRun(
-            id: $0["runId"].text, root: $0["rootMessageId"].text,
-            notes: $0["entries"].items.map { $0["content"].text })
-        }
-        try await api.stream(thread, after: eventID) { name, id, data in
+        try await api.stream(
+          thread, after: eventID,
+          connected: {
+            // `stream.*` is never replayed: what was working while this client was away is read back.
+            await live.bootstrap(api, thread: thread)
+            store.requestRefresh()
+          }
+        ) { name, id, data in
           if !id.isEmpty { eventID = id }
-          let run = data["runId"].text
-          if name == "stream.start" {
-            runs.removeAll { $0.id == run }
-            runs.append(NativeRun(id: run, root: data["rootMessageId"].text))
-          }
-          if let index = runs.firstIndex(where: { $0.id == run }) {
-            if name == "stream.delta" { runs[index].text += data["content"].text }
-            if name.hasPrefix("stream.thinking."), !data["content"].text.isEmpty {
-              runs[index].notes.append(data["content"].text)
-            }
-          }
-          if name == "stream.done" || name == "stream.error" {
-            runs.removeAll { $0.id == run }
-            try? await refresh()
-          }
-          if name.hasPrefix("message.") { try? await refresh() }
+          if live.receive(name, data: data) || name.hasPrefix("message.") { store.requestRefresh() }
         }
-      } catch  where Task.isCancelled { return } catch {}
-      do {
-        try await Task.sleep(nanoseconds: 1_500_000_000)
-        try await refresh()
-      } catch  where Task.isCancelled { return } catch {}
+      } catch where Task.isCancelled { return } catch {}
+      pause = Date().timeIntervalSince(began) > 10 ? 1_500_000_000 : min(pause * 2, 15_000_000_000)
+      do { try await Task.sleep(nanoseconds: pause) } catch { return }
+      store.requestRefresh()
     }
   }
   @MainActor private func acknowledgeTranscript() async throws {
     try Task.checkCancellation()
-    guard api.isActive, channel["viewerIsMember"] != .flag(false),
+    guard api.isActive, unreadResolved, store.fresh, channel["viewerIsMember"] != .flag(false),
       let latest = rows.last(where: { !$0["requiresConfirmation"].yes })?.id ?? root,
       latest != lastAcknowledgedMessage
     else { return }
@@ -183,31 +198,45 @@ struct ChatConversation: View {
       throw error
     }
   }
-  @MainActor private func observeChannelEvents() async {
-    @MainActor func refreshVisibleTranscript() async {
-      guard api.isActive, !Task.isCancelled else { return }
-      do {
-        try await refresh()
-        try await acknowledgeTranscript()
-      } catch where !Task.isCancelled && api.isActive {
-        self.error = error.localizedDescription
-      } catch {}
+  @MainActor private func routeChannelEvent(_ name: String, _ data: ChatValue) {
+    let here = data["threadId"].text == thread
+    switch name {
+    case "realtime.gap":
+      cardRevisions.bump(nil)
+      waitingRevision += 1
+      store.requestRefresh()
+    case "message.new", "message.reply", "message.reply.meta", "message.updated", "message.disclosure.changed":
+      guard here else { return }
+      if name == "message.updated" || name == "message.disclosure.changed" { cardRevisions.bump(nil) }
+      waitingRevision += 1
+      store.requestRefresh()
+    case "card.updated":
+      cardRevisions.bump(data["cardId"].text)
+      waitingRevision += 1
+    case "approval.needed", "approval.resolved", "call.updated", "call.invite.updated":
+      // These name a call or an approval, not the message that shows it: read again.
+      cardRevisions.bump(nil)
+      waitingRevision += 1
+      store.requestRefresh()
+    default:
+      break
     }
+  }
+  @MainActor private func observeChannelEvents() async {
+    var pause: UInt64 = 1_500_000_000
     while api.isActive && !Task.isCancelled {
+      let began = Date()
       do {
-        try await api.channelEvents(after: channelEventID, connected: refreshVisibleTranscript) { name, id, envelope in
+        try await api.channelEvents(
+          after: channelEventID, connected: { store.requestRefresh() }
+        ) { name, id, envelope in
           guard api.isActive, !Task.isCancelled else { return }
           if !id.isEmpty { channelEventID = id }
-          let data = envelope["data"]
-          if name == "realtime.gap" || (
-            ["message.new", "message.reply", "message.reply.meta"].contains(name)
-              && data["channelId"].text == channel.id && data["threadId"].text == thread
-          ) {
-            await refreshVisibleTranscript()
-          }
+          routeChannelEvent(name, envelope["data"])
         }
       } catch where Task.isCancelled { return } catch {}
-      do { try await Task.sleep(for: .milliseconds(1500)) } catch { return }
+      pause = Date().timeIntervalSince(began) > 10 ? 1_500_000_000 : min(pause * 2, 15_000_000_000)
+      do { try await Task.sleep(nanoseconds: pause) } catch { return }
     }
   }
   private func work(_ op: @escaping @MainActor () async throws -> Void) {
@@ -224,6 +253,7 @@ struct ChatConversation: View {
     }
   }
   private func name(_ message: ChatValue) -> String {
+    if let webhook = message.webhookSender { return webhook }
     if !message["author"].label.isEmpty { return message["author"].label }
     if let agent = agents.first(where: { $0.id == message["agentId"].text }) { return agent.label }
     return L(message["role"].text == "assistant" ? "Assistant" : "Member")
@@ -250,6 +280,148 @@ struct ChatConversation: View {
     }
   }
 
+  /// Whether an agent could pick up what the person sends here. A structural fact about the
+  /// room, never a promise that one will answer.
+  private var hasRespondingAgent: Bool {
+    agents.contains { $0["channelIds"].items.contains(.string(channel.id)) }
+      || rows.contains { $0["role"].text == "assistant" }
+  }
+  private func liveness(_ rows: [ChatValue]) -> Liveness {
+    var result = Liveness()
+    for message in rows {
+      if message["userId"].text != api.userID { result.foreign = message.id }
+      for reaction in message["reactions"].items where !reaction["agentId"].text.isEmpty {
+        if reaction["emoji"].text == "👀" { result.working += 1 } else { result.agentReactions += 1 }
+      }
+    }
+    return result
+  }
+  /// The anonymous "waiting for a reply" line: from the moment a message is sent until the first
+  /// sign of an answer, a run, or a minute without one.
+  private var showsLiveness: Bool {
+    guard let baseline = livenessBaseline, live.runs.isEmpty else { return false }
+    let current = liveness(rows)
+    return current.foreign == baseline.foreign && current.agentReactions == baseline.agentReactions
+  }
+  private func identity(_ m: ChatValue) -> ChatIdentity {
+    if let hook = m.webhookSender {
+      var identity = ChatIdentity(name: hook)
+      identity.webhook = true
+      return identity
+    }
+    switch m["role"].text {
+    case "assistant":
+      let agentID = m["agentId"].text
+      let record = agents.first { $0.id == agentID } ?? mentions.identities[agentID] ?? .null
+      // Another person's personal assistant keeps its portrait to that person.
+      let behalf = m["onBehalfOfUserId"].text
+      return ChatIdentity.agent(
+        record, name: name(m), withoutPortrait: !behalf.isEmpty && behalf != api.userID)
+    case "system":
+      return ChatIdentity(name: name(m))
+    default:
+      let author = m["author"]
+      let userID = m["userId"].text.isEmpty ? author.id : m["userId"].text
+      let entry = author.id.isEmpty ? (mentions.identities[userID] ?? .null) : author
+      var identity = ChatIdentity.person(entry, fallbackName: name(m))
+      identity.userID = userID
+      identity.name = name(m)
+      return identity
+    }
+  }
+  private func runIdentity(_ run: ChatLiveRun) -> ChatIdentity {
+    let record = agents.first { $0.id == run.agent } ?? mentions.identities[run.agent] ?? .null
+    return ChatIdentity.agent(record, name: record.label.isEmpty ? L("Assistant") : record.label)
+  }
+  private func participants(_ m: ChatValue) -> [ChatIdentity] {
+    var seen = Set<String>()
+    return m["replyParticipantIds"].items.map(\.text)
+      .filter { !$0.isEmpty && seen.insert($0).inserted }.prefix(5)
+      .map { id -> ChatIdentity in
+        if let agent = agents.first(where: { $0.id == id }) {
+          return ChatIdentity.agent(agent, name: agent.label)
+        }
+        if let entry = mentions.identities[id] { return ChatIdentity.person(entry) }
+        return ChatIdentity(name: "?", userID: id)
+      }
+  }
+  private func startJump(_ id: String) {
+    jumpSerial += 1
+    jumpRequest = JumpRequest(id: id, serial: jumpSerial)
+  }
+  /// Brings one message into view and marks it for a few seconds. Older pages are read until it
+  /// is found; a message that is not in this conversation is looked up for its reply thread.
+  @MainActor private func performJump(_ request: JumpRequest, _ scroll: ScrollViewProxy) async {
+    defer { if jumpRequest == request { jumpRequest = nil } }
+    var pages = 0
+    var resolved = false
+    while !Task.isCancelled {
+      if let found = displayRows.first(where: { $0.id == request.id }) {
+        if found.isDeleted {
+          error = L("This message is no longer available to you.")
+          return
+        }
+        await Task.yield()
+        scroll.scrollTo(request.id, anchor: .center)
+        try? await Task.sleep(nanoseconds: 150_000_000)
+        scroll.scrollTo(request.id, anchor: .center)
+        highlight = request.id
+        try? await Task.sleep(nanoseconds: 5_000_000_000)
+        if highlight == request.id { highlight = nil }
+        return
+      }
+      if !resolved {
+        resolved = true
+        // A reply sits in its root's conversation, not in the channel's feed.
+        if let message = try? await api.get(base + "/messages/" + request.id)["message"], message != .null {
+          let owner = message["rootMessageId"].text
+          if !owner.isEmpty, owner != root {
+            navigate(roomPath + "/replies/" + owner + "?message=" + request.id)
+            return
+          }
+        }
+      }
+      guard store.cursor != nil, pages < 60 else {
+        error = L("This message is no longer available to you.")
+        return
+      }
+      pages += 1
+      await store.loadOlder()
+      if store.olderFailed {
+        error = L("Could not load this message.")
+        return
+      }
+    }
+  }
+  @MainActor private func jump(to card: ChatWaitingCard) {
+    if card.root.isEmpty || card.root == root || card.message == card.root {
+      startJump(card.message)
+    } else {
+      navigate(roomPath + "/replies/" + card.root + "?message=" + card.message)
+    }
+  }
+  /// The first place the transcript rests: the linked message, the first unread one, or the end.
+  @MainActor private func place(_ scroll: ScrollViewProxy) async {
+    if let targetMessage, handledTarget != targetMessage {
+      handledTarget = targetMessage
+      startJump(targetMessage)
+      return
+    }
+    await Task.yield()
+    if unreadAnchor != nil { scroll.scrollTo("unread", anchor: .top) } else { scroll.scrollTo("end", anchor: .bottom) }
+    // Rows below the first screen have only estimated heights until they are drawn.
+    try? await Task.sleep(nanoseconds: 120_000_000)
+    if unreadAnchor != nil { scroll.scrollTo("unread", anchor: .top) } else { scroll.scrollTo("end", anchor: .bottom) }
+  }
+  /// The end follows new messages while the person is there, and always follows their own.
+  @MainActor private func follow(_ scroll: ScrollViewProxy) async {
+    guard positioned, let last = rows.last else { return }
+    let mine = last["userId"].text == api.userID
+    guard atEnd || mine else { return }
+    await Task.yield()
+    scroll.scrollTo("end", anchor: .bottom)
+  }
+
   @ViewBuilder private func transcriptRow(_ m: ChatValue) -> some View {
     if m["role"].text == "system" {
       let event = m["metadata"]["ticketWorkEvent"]
@@ -260,29 +432,52 @@ struct ChatConversation: View {
             Text(event["summary"].text)
           }
           Spacer()
-          if let date = chatDate(m["createdAt"].text) { Text(date, style: .time) }
+          if let date = chatDate(m["createdAt"].text) { Text(ChatTranscript.clock(date)) }
         }.font(.caption).foregroundStyle(palette.textMuted).padding(.horizontal, 18).padding(.vertical, 4)
       }
     } else {
-      message(m)
+      message(m).background(highlight == m.id ? palette.controlSurface : Color.clear)
+        .animation(.easeOut(duration: 0.25), value: highlight)
     }
+  }
+
+  private func badge(_ text: String) -> some View {
+    Text(text).font(.caption2.weight(.semibold)).foregroundStyle(palette.textMuted)
+      .padding(.horizontal, 6).padding(.vertical, 1)
+      .overlay(RoundedRectangle(cornerRadius: 4).stroke(palette.divider, lineWidth: 1))
   }
 
   private func message(_ m: ChatValue) -> some View {
     let author = name(m)
+    let who = identity(m)
     let reactions = m["reactions"].items
     let user = m["userId"].text == api.userID || m["author"].id == api.userID
     let thoughtID = m["metadata"]["postedByRunId"].text
     let readable = !m["restricted"].yes && m["deletedAt"] == .null
     let requiresConfirmation = m["requiresConfirmation"].yes
     let readOnly = channel["viewerCanPost"] == .flag(false)
+    let openable = m["role"].text != "system"
     return HStack(alignment: .top, spacing: 10) {
-      ChatAvatar(name: author, photo: "", size: 34, background: palette.controlSurface, foreground: palette.text)
+      Button {
+        if openable { self.author = who }
+      } label: {
+        ChatAuthorAvatar(api: api, identity: who, size: 34)
+      }.buttonStyle(.plain).disabled(!openable)
+        .accessibilityLabel(String(format: L("Open %@"), author))
       VStack(alignment: .leading, spacing: 5) {
-        HStack(alignment: .firstTextBaseline) {
-          Text(author).font(.subheadline.bold()).foregroundStyle(palette.text)
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
+          Button {
+            if openable { self.author = who }
+          } label: {
+            Text(author).font(.subheadline.bold()).foregroundStyle(palette.text)
+          }.buttonStyle(.plain).disabled(!openable)
+          if who.webhook {
+            badge(L("webhook"))
+          } else if m["role"].text == "assistant" && channel["type"].text != "dm" {
+            badge(L("agent"))
+          }
           if let date = chatDate(m["createdAt"].text) {
-            Text(date, style: .time).font(.caption).foregroundStyle(palette.textMuted)
+            Text(ChatTranscript.clock(date)).font(.caption).foregroundStyle(palette.textMuted)
           }
           if readable && m["editedAt"] != .null {
             Text(L("(edited)")).font(.caption).foregroundStyle(palette.textMuted)
@@ -295,9 +490,24 @@ struct ChatConversation: View {
         } else {
           if !m["content"].text.isEmpty {
             ChatMarkdown(text: m["content"].text, mentions: mentions, message: m, openMention: openMention)
+              .padding(.leading, m["role"].text == "assistant" ? 8 : 0)
+              .overlay(alignment: .leading) {
+                if m["role"].text == "assistant" {
+                  Rectangle().fill(palette.contentAccent).frame(width: 2)
+                }
+              }
           }
           ChatCards(channel: channel, api: api, message: m, navigate: navigate)
           if m["attachmentCount"] != .number(0) { MessageFiles(api: api, messageID: m.id) }
+          if m.continuableRun != nil || m.restartableRun != nil {
+            ChatRunNotice(api: api, message: m) { store.requestRefresh() }
+          }
+          if let origin = m.broadcastRoot, root == nil {
+            Button(L("from a thread")) { navigate(roomPath + "/replies/" + origin) }
+              .font(.caption2.weight(.semibold)).foregroundStyle(palette.link)
+              .padding(.horizontal, 8).padding(.vertical, 3)
+              .background(palette.controlSurface, in: Capsule())
+          }
         }
         if !readOnly && !reactions.isEmpty {
           let glyphs = reactions.reduce(into: [String]()) { result, r in
@@ -320,11 +530,8 @@ struct ChatConversation: View {
           }
         }
         if root == nil && !requiresConfirmation && m["replyCount"].count > 0 {
-          Button {
+          ChatReplySummary(api: api, message: m, participants: participants(m)) {
             navigate(roomPath + "/replies/" + m.id)
-          } label: {
-            Label(repliesLabel(m["replyCount"].count), systemImage: "bubble.left.and.bubble.right")
-              .font(.footnote.weight(.semibold)).foregroundStyle(palette.text)
           }
         }
       }
@@ -361,12 +568,37 @@ struct ChatConversation: View {
       }
     }.padding(.horizontal, 14).padding(.vertical, 7)
   }
-  private var transcript: some View {
-    let visible = displayRows.filter { m in
-      m["role"].text != "system" || (workEventLabel(m["metadata"]["ticketWorkEvent"]["kind"].text) != nil
-        && !m["metadata"]["ticketWorkEvent"]["summary"].text.isEmpty)
+  private var liveRuns: [ChatLiveRun] { live.runs.filter { $0.root == (root ?? "") } }
+  private func stop(_ run: ChatLiveRun) {
+    live.markStopping(run.id, true)
+    work {
+      do {
+        try await api.get("/api/runs/" + run.id + "/cancel", "POST", [:])
+      } catch {
+        live.markStopping(run.id, false)
+        throw error
+      }
     }
-    return VStack(alignment: .leading, spacing: 0) {
+  }
+  private func pause(_ run: ChatLiveRun) {
+    work { try await api.get("/api/runs/" + run.id + "/pause", "POST", [:]) }
+  }
+
+  @ViewBuilder private func transcriptStack<Content: View>(
+    @ViewBuilder _ content: () -> Content
+  ) -> some View {
+    if inline {
+      VStack(alignment: .leading, spacing: 0) { content() }
+    } else {
+      LazyVStack(alignment: .leading, spacing: 0) { content() }
+    }
+  }
+
+  private var transcript: some View {
+    let items = ChatTranscript.items(displayRows, unreadAnchor: unreadAnchor, visible: isVisible)
+    let runs = liveRuns
+    let isEmpty = items.isEmpty && runs.isEmpty && live.documents.isEmpty
+    return transcriptStack {
       if let error {
         HStack {
           Text(error).font(.caption).foregroundStyle(palette.danger)
@@ -374,32 +606,46 @@ struct ChatConversation: View {
           Button(L("Dismiss")) { self.error = nil }
         }.padding(.horizontal, 12)
       }
+      if store.phase != .ready || isEmpty {
+        ChatTranscriptPlaceholder(phase: store.phase, isEmpty: isEmpty) { store.retry() }
+      }
       if cursor != nil {
-        Button(L("Earlier messages")) { work { try await refresh(older: true) } }.padding()
-      }
-      ForEach(Array(visible.enumerated()), id: \.element.id) { i, m in
-        if i == 0 || !sameChatDay(visible[i - 1]["createdAt"].text, m["createdAt"].text) {
-          if let date = chatDate(m["createdAt"].text) {
-            Text(date, format: .dateTime.month().day()).font(.caption.bold()).foregroundStyle(palette.textMuted).frame(
-              maxWidth: .infinity
-            ).padding(8)
-          }
-        }
-        transcriptRow(m).id(m.id)
-      }
-      ForEach(runs.filter { $0.root == (root ?? "") }) { run in
-        VStack(alignment: .leading) {
-          HStack {
+        if store.loadingOlder {
+          HStack(spacing: 8) {
             ProgressView().tint(palette.link)
-            Button(L("Thinking…")) { thought = .init(id: run.id) }
-          }
-          if !run.text.isEmpty { ChatMarkdown(text: run.text) }
-          Button(L("Stop")) {
-            work { try await api.get("/api/runs/" + run.id + "/cancel", "POST", [:]) }
-          }.tint(palette.danger)
-        }.padding()
+            Text(L("Loading earlier messages…")).font(.footnote).foregroundStyle(palette.textMuted)
+          }.frame(maxWidth: .infinity).padding()
+        } else if store.olderFailed {
+          VStack(spacing: 4) {
+            Text(L("Earlier messages could not be loaded.")).font(.footnote).foregroundStyle(palette.danger)
+            Button(L("Try again")) { work { try await refresh(older: true) } }
+          }.frame(maxWidth: .infinity).padding()
+        } else {
+          Button(L("Earlier messages")) { work { try await refresh(older: true) } }
+            .frame(maxWidth: .infinity, minHeight: 44).padding(.vertical, 4)
+        }
       }
+      ForEach(items) { item in
+        switch item {
+        case .day(_, let label): ChatDayDivider(label: label)
+        case .unread: ChatUnreadDivider()
+        case .tombstone: ChatTombstone()
+        case .message(let m): transcriptRow(m)
+        }
+      }
+      ForEach(runs) { run in
+        if !run.text.isEmpty {
+          ChatStreamingRow(api: api, run: run, identity: runIdentity(run), mentions: mentions)
+        }
+        ChatThinkingBubble(
+          api: api, run: run, identity: runIdentity(run), open: { thought = .init(id: run.id) },
+          pause: { pause(run) }, stop: { stop(run) })
+      }
+      if showsLiveness { ChatLivenessRow() }
+      ForEach(live.documents) { ChatDocumentRow(title: $0.title) }
       Color.clear.frame(height: 1).id("end")
+        .onAppear { atEnd = true }
+        .onDisappear { atEnd = false }
     }
   }
   var body: some View {
@@ -420,26 +666,45 @@ struct ChatConversation: View {
               ScrollView {
                 transcript
               }
-              .task(id: rows.last?.id) {
-                guard root == nil, let last = rows.last?.id, last != lastScrolledMessage else { return }
-                await Task.yield()
-                if !Task.isCancelled {
-                  lastScrolledMessage = last
-                  scroll.scrollTo("end", anchor: .bottom)
-                }
+              .task(id: [store.fresh, unreadResolved]) {
+                guard !positioned, store.fresh, unreadResolved else { return }
+                positioned = true
+                await place(scroll)
+              }
+              .task(id: rows.last?.id) { await follow(scroll) }
+              .task(id: jumpRequest) {
+                if let request = jumpRequest { await performJump(request, scroll) }
+              }
+              .task(id: targetMessage) {
+                guard positioned, let target = targetMessage, handledTarget != target else { return }
+                handledTarget = target
+                startJump(target)
+              }
+              .onChange(of: live.runs.map { $0.text.count + $0.thoughts.count }) { _, _ in
+                if atEnd { scroll.scrollTo("end", anchor: .bottom) }
               }
             }
           }
         case .composer:
+          if !inline && channel["viewerIsMember"] != .flag(false) {
+            ChatWaitingBanner(
+              api: api, channel: channel.id, thread: thread, root: root,
+              revision: String(waitingRevision), jump: jump(to:), navigate: navigate)
+          }
           ChatComposerSlot(
             api: api, channel: channel, thread: thread, root: root, parent: parent, agents: agents,
-            mentions: mentions, navigate: navigate, refresh: { try await refresh() })
+            mentions: mentions, navigate: navigate, refresh: { attempt in
+              if let attempt, hasRespondingAgent || !attempt.agentIds.isEmpty { livenessBaseline = liveness(rows) }
+              try await refresh()
+            })
         }
       }
     }
     .foregroundStyle(palette.text).tint(palette.link)
     .background(palette.surface)
-    .task(id: [api.owner, thread, root ?? ""]) {
+    .environment(\.chatCardRevisions, cardRevisions)
+    .task(id: [api.owner, thread, root ?? "", scenePhase == .active ? "active" : "inactive"]) {
+      guard scenePhase == .active else { return }
       if inline {
         do { try await refresh() } catch  where !Task.isCancelled {
           self.error = error.localizedDescription
@@ -452,6 +717,31 @@ struct ChatConversation: View {
       guard !inline, scenePhase == .active else { return }
       await observeChannelEvents()
     }
+    .task(id: store.fresh) {
+      // Before the conversation is marked read: which message was the first one unread.
+      if !inline, store.fresh { await resolveUnreadAnchor() }
+    }
+    .task(id: [rows.last?.id ?? "", unreadResolved ? "resolved" : "pending", scenePhase == .active ? "on" : "off"]) {
+      guard !inline, scenePhase == .active else { return }
+      do { try await acknowledgeTranscript() } catch where !Task.isCancelled && api.isActive {
+        self.error = error.localizedDescription
+      } catch {}
+    }
+    .task(id: livenessBaseline) {
+      guard let baseline = livenessBaseline else { return }
+      // Silence is a valid answer: the hint goes away unless an agent said it is working.
+      do { try await Task.sleep(nanoseconds: 60_000_000_000) } catch { return }
+      if liveness(rows).working <= baseline.working { livenessBaseline = nil }
+    }
+    .onChange(of: showsLiveness) { _, visible in
+      if !visible { livenessBaseline = nil }
+    }
+    .sheet(item: $author) { identity in
+      ChatAuthorSheet(
+        api: api, identity: identity, message: { openMention(identity.userID) },
+        openRoom: { navigate("/channels/" + $0) })
+    }
+    .onDisappear { store.stop() }
     .sheet(item: $emoji) { target in
       ChatEmojiSheet { glyph in
         react(target.id, glyph)
@@ -507,41 +797,8 @@ struct ChatConversation: View {
   }
 }
 func chatDate(_ text: String) -> Date? {
-  try? Date.ISO8601FormatStyle(includingFractionalSeconds: true).parse(text)
-}
-private func sameChatDay(_ a: String, _ b: String) -> Bool {
-  String(a.prefix(10)) == String(b.prefix(10))
-}
-struct ChatMarkdown: View {
-  @EnvironmentObject private var palette: ChatPalette
-  let text: String
-  var mentions = ChatMentions()
-  var message: ChatValue = .null
-  var openMention: ((String) -> Void)?
-  private var formatted: AttributedString {
-    var content = mentions.markedUp(ChatMentions.markdown(text), message: message)
-    for run in content.runs {
-      if run.link?.scheme == ChatMentions.scheme {
-        content[run.range].foregroundColor = palette.text
-        content[run.range].backgroundColor = palette.controlSurface
-        content[run.range].underlineStyle = .single
-      } else if run.link != nil {
-        content[run.range].foregroundColor = palette.link
-      }
-    }
-    return content
-  }
-  var body: some View {
-    Text(formatted).foregroundStyle(palette.text)
-      .textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading)
-      .environment(\.openURL, OpenURLAction { url in
-        guard url.scheme == ChatMentions.scheme else { return .systemAction }
-        let id = url.lastPathComponent
-        guard let openMention, UUID(uuidString: id) != nil else { return .discarded }
-        openMention(id)
-        return .handled
-      })
-  }
+  if let date = try? Date.ISO8601FormatStyle(includingFractionalSeconds: true).parse(text) { return date }
+  return try? Date.ISO8601FormatStyle().parse(text)
 }
 struct ThoughtLog: View {
   @EnvironmentObject private var palette: ChatPalette

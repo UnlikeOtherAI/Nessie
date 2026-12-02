@@ -226,11 +226,13 @@ private struct LegacyIntegrationCard {
   }
 }
 
-private struct AgentCard: View {
+struct AgentCard: View {
   let api: ChatAPI
   let id: String
   let navigate: (String) -> Void
   let openInWeb: (() -> Void)?
+  /// A card event for this card, or for something that names no card, reads the card again.
+  @Environment(\.chatCardRevisions) private var revisions
   @State private var card: ChatValue = .null
   @State private var values: [String: ChatValue] = [:]
   @State private var secrets: [String: String] = [:]
@@ -539,7 +541,7 @@ private struct AgentCard: View {
     }.padding(12).frame(maxWidth: .infinity, alignment: .leading).background(
       .thinMaterial, in: RoundedRectangle(cornerRadius: 12)
     )
-    .task(id: id) { await load() }.onDisappear { secrets = [:] }
+    .task(id: id + "/" + revisions.revision(id)) { await load() }.onDisappear { secrets = [:] }
     .confirmationDialog(
       confirm?.label ?? "",
       isPresented: Binding(get: { confirm != nil }, set: { if !$0 { confirm = nil } }),

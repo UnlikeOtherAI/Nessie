@@ -77,7 +77,7 @@ enum ChatComposerLimits {
 
   let api: ChatAPI
   let draft: ChatComposerDraft
-  let refresh: () async throws -> Void
+  let refresh: (ChatSendAttempt?) async throws -> Void
   var error: String?
   var working = false
   var requiresConfirmation = false
@@ -92,7 +92,7 @@ enum ChatComposerLimits {
   var oversize: String?
   var browser: BrowserChoice?
 
-  init(api: ChatAPI, draft: ChatComposerDraft, refresh: @escaping () async throws -> Void) {
+  init(api: ChatAPI, draft: ChatComposerDraft, refresh: @escaping (ChatSendAttempt?) async throws -> Void) {
     self.api = api
     self.draft = draft
     self.refresh = refresh
@@ -213,7 +213,7 @@ enum ChatComposerLimits {
       }
       draft.clear()
       requiresConfirmation = false
-      try? await refresh()
+      try? await refresh(attempt)
     } catch {
       settle(error, attempt)
     }

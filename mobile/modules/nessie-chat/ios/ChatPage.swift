@@ -6,7 +6,9 @@ struct ChatPageIdentity {
   let path: String
   let directory: ChatDirectory?
 
-  var parts: [String] { path.split(separator: "/").map(String.init) }
+  var parts: [String] { ChatPath.parts(path) }
+  /// The message a link asks the conversation to open at.
+  var targetMessage: String? { ChatPath.message(path) }
   var channel: ChatValue? { parts.count >= 2 ? directory?.channels.first { $0.id == parts[1] } : nil }
   var roomAgent: ChatValue? { channel.flatMap { directory?.agent(for: $0) } }
   var thread: String { parts.count > 3 ? parts[3] : channel?["defaultThreadId"].text ?? "" }
@@ -179,8 +181,10 @@ struct NativeChatPage: View {
     } else if let directory, let channel, !thread.isEmpty {
       ChatConversation(
         api: api, channel: channel, thread: thread, root: root, agents: agents,
-        mentions: directory.mentions, navigate: go
+        mentions: directory.mentions, navigate: go, targetMessage: identity.targetMessage
       )
+      // Another conversation never inherits this one's messages, scroll place or live runs.
+      .id(thread + "/" + (root ?? ""))
     } else if directory == nil {
       ProgressView()
     } else {

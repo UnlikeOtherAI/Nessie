@@ -17,7 +17,7 @@ enum ChatComposerSheet: String, Identifiable {
   let agents: [ChatValue]
   let mentions: ChatMentions
   let navigate: (String) -> Void
-  let refresh: () async throws -> Void
+  let refresh: (ChatSendAttempt?) async throws -> Void
 
   var body: some View {
     if let refusal = ChatPostRefusal.reason(channel: channel, root: root, parent: parent) {
@@ -50,7 +50,7 @@ enum ChatComposerSheet: String, Identifiable {
 
   init(
     api: ChatAPI, channel: ChatValue, thread: String, root: String?, agents: [ChatValue],
-    mentions: ChatMentions, navigate: @escaping (String) -> Void, refresh: @escaping () async throws -> Void
+    mentions: ChatMentions, navigate: @escaping (String) -> Void, refresh: @escaping (ChatSendAttempt?) async throws -> Void
   ) {
     self.api = api
     self.navigate = navigate
@@ -165,7 +165,7 @@ enum ChatComposerSheet: String, Identifiable {
         sheet = nil
         guard launched else { return }
         draft.text = ""
-        Task { try? await model.refresh() }
+        Task { try? await model.refresh(nil) }
       }
     case .browser:
       ChatBrowserSheet(api: api, model: model) { sheet = nil }

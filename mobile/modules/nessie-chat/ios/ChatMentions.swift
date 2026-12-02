@@ -8,6 +8,7 @@ struct ChatMentions {
   }
   private let names: [String]
   private let targets: [String: Set<Target>]
+  let identities: [String: ChatValue]
   /// Who the composer's `@` list offers: the team's active people, then its agents.
   let candidates: [Candidate]
 
@@ -19,6 +20,7 @@ struct ChatMentions {
 
   init(people: [ChatValue] = [], agents: [ChatValue] = []) {
     var targets: [String: Set<Target>] = [:]
+    var identities: [String: ChatValue] = [:]
     let active = people.filter { $0["deactivatedAt"] == .null }
     candidates = (active.map { ($0, false) } + agents.map { ($0, true) }).compactMap { entry, isAgent in
       let label = entry[isAgent ? "name" : "displayName"].text.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -30,10 +32,12 @@ struct ChatMentions {
         let label = entry[kind == "user" ? "displayName" : "name"].text
           .trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         guard !label.isEmpty, UUID(uuidString: entry.id) != nil else { continue }
+        identities[entry.id] = entry
         targets[label, default: []].insert(Target(id: entry.id, kind: kind))
       }
     }
     self.targets = targets
+    self.identities = identities
     names = targets.keys.sorted { $0.utf16.count > $1.utf16.count }
   }
 
