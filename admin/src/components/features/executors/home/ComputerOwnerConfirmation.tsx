@@ -8,9 +8,9 @@ import { formErrorMessage } from '../../../../facades/forms/form-errors'
  * proof is missing or spent: until they confirm, the computer cannot read its
  * team's name and cannot serve their personal AI plans.
  */
-export const ComputerOwnerConfirmation = ({ executorId, owner }: { executorId: string; owner: boolean }) => {
+export const ComputerOwnerConfirmation = ({ executorId }: { executorId: string }) => {
   const { t } = useTranslation('computerPage')
-  const needed = useComputerOwnerConfirmation(executorId, owner)
+  const needed = useComputerOwnerConfirmation(executorId)
   const confirm = useConfirmComputerOwner()
   if (!needed.data) return null
   return (

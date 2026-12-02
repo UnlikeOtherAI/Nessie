@@ -1,21 +1,29 @@
-import { selectedTeamIdOf } from '@nessie/db'
-import type { FastifyInstance } from 'fastify'
+import type { FastifyInstance, FastifyReply } from 'fastify'
 import { AgentRecordSchema, CreateAgentBindingBodySchema } from '../contracts/agents.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
-import { enqueueInvitedAgentMentionReplay } from '../services/agent-invite-reply.js'
 import {
-  AgentBindingError,
-  bindAgentToChannel,
-  loadChannelForAgentManagement,
-  unbindAgentFromChannel,
-} from '@nessie/team-admin'
-import { checkPolicy } from '../services/policy.js'
+  AgentChannelBindingError,
+  bindAgentToChannelAsPerson,
+  unbindAgentFromChannelAsPerson,
+} from '../services/agent-channel-bindings.js'
+import { enqueueInvitedAgentMentionReplay } from '../services/agent-invite-reply.js'
 import type { RouteDeps } from './types.js'
 
+/*
+ * An agent's conversations. Placing it in one and taking it out are the
+ * person's own functions (`agent-channel-bindings.ts`), which the MCP channel
+ * tools call too.
+ */
 export const registerAgentBindingsRoutes = (
   app: FastifyInstance, deps: RouteDeps,
 ): void => {
-  const { prisma, requireActorContext, requireOrgAdmin } = deps
+  const { prisma, requireActorContext } = deps
+
+  const sendRefusal = (reply: FastifyReply, error: unknown): boolean => {
+    if (!(error instanceof AgentChannelBindingError)) return false
+    sendApiError(reply, error.status, error.code, error.message)
+    return true
+  }
 
   app.post('/api/agents/:agentId/bindings', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
@@ -28,68 +36,13 @@ export const registerAgentBindingsRoutes = (
       return reply
     }
 
-    // Owner or admin standing on a standard room, and NOT membership: an
-    // organisation admin places an agent in a room they never joined, and
-    // doing so must not quietly make them a member of it (decision 1 of the
-    // visibility spec). `loadChannelForAgentManagement` is the one decision
-    // `ChannelRecord.viewerCanManageAgents` also reports, so the control the
-    // client draws and the answer this route gives cannot drift apart.
-    if (!requireOrgAdmin(actorContext, reply)) {
-      return reply
-    }
-    const outcome = await loadChannelForAgentManagement(prisma, {
-      channelId: body.channelId,
-      isOrganizationAdmin: true,
-      organizationId: actorContext.tenant.organizationId,
-      teamId: selectedTeamIdOf(actorContext.tenant),
-      userId: actorContext.actor.actorId,
-    })
-    if (outcome.kind === 'not_found') {
-      sendApiError(reply, 404, 'CHANNEL_NOT_FOUND', 'Channel not found')
-      return reply
-    }
-    // Every system DM is a single-agent surface (see `bindAgentToChannel`), so
-    // the refusal covers all of them, not only the Personal Assistant's.
-    if (outcome.kind === 'system_managed') {
-      sendApiError(
-        reply,
-        403,
-        'CHANNEL_SYSTEM_MANAGED',
-        'Agents cannot be bound to a system-managed conversation',
-      )
-      return reply
-    }
-
     const { agentId } = request.params as { agentId: string }
-
-    // Policy check: user must be allowed to bind agents
-    const bindDecision = await checkPolicy(prisma, actorContext, 'agent', 'bind', {
-      agentId,
-      channelId: body.channelId,
-    })
-    if (!bindDecision.allowed) {
-      sendApiError(reply, 403, 'POLICY_DENIED', `Agent binding denied: ${bindDecision.reasonCode}`)
-      return reply
-    }
-
     let agent
     try {
-      agent = await bindAgentToChannel(prisma, {
-        agentId,
-        channelId: body.channelId,
-        organizationId: actorContext.tenant.organizationId,
-        userId: actorContext.actor.actorId,
-      })
+      agent = await bindAgentToChannelAsPerson(prisma, actorContext, agentId, body.channelId)
     } catch (error) {
-      if (error instanceof AgentBindingError) {
-        sendApiError(reply, 403, error.code, error.message)
-        return reply
-      }
+      if (sendRefusal(reply, error)) return reply
       throw error
-    }
-    if (!agent) {
-      sendApiError(reply, 404, 'AGENT_NOT_FOUND', 'Agent not found')
-      return reply
     }
 
     if (body.triggerMessageId) {
@@ -112,43 +65,12 @@ export const registerAgentBindingsRoutes = (
     }
 
     const { agentId, channelId } = request.params as { agentId: string; channelId: string }
-    // Removing an agent takes the same standing as placing one, resolved
-    // through the same loader: whoever the popup draws the Remove control for.
-    if (!requireOrgAdmin(actorContext, reply)) {
-      return reply
+    try {
+      await unbindAgentFromChannelAsPerson(prisma, actorContext, agentId, channelId)
+    } catch (error) {
+      if (sendRefusal(reply, error)) return reply
+      throw error
     }
-    const outcome = await loadChannelForAgentManagement(prisma, {
-      channelId,
-      isOrganizationAdmin: true,
-      organizationId: actorContext.tenant.organizationId,
-      teamId: selectedTeamIdOf(actorContext.tenant),
-      userId: actorContext.actor.actorId,
-    })
-    if (outcome.kind === 'not_found') {
-      sendApiError(reply, 404, 'CHANNEL_NOT_FOUND', 'Channel not found')
-      return reply
-    }
-    if (outcome.kind === 'system_managed') {
-      sendApiError(
-        reply,
-        403,
-        'CHANNEL_SYSTEM_MANAGED',
-        'System-managed conversation bindings are owned by their bootstrap',
-      )
-      return reply
-    }
-
-    const unbindDecision = await checkPolicy(prisma, actorContext, 'agent', 'bind', { agentId, channelId })
-    if (!unbindDecision.allowed) {
-      sendApiError(reply, 403, 'POLICY_DENIED', `Agent unbinding denied: ${unbindDecision.reasonCode}`)
-      return reply
-    }
-
-    await unbindAgentFromChannel(prisma, {
-      agentId,
-      channelId,
-      organizationId: actorContext.tenant.organizationId,
-    })
     return reply.code(204).send()
   })
 }

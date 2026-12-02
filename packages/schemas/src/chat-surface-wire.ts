@@ -31,6 +31,7 @@ export const chatComponentMessageParts = {
   workflowRun: 'WorkflowRun',
   workflowPreview: 'WorkflowPreview',
   ticketWorkEvent: 'TicketWorkEvent',
+  ticketWorkStarted: 'TicketWorkStarted',
 } as const
 
 export const chatComponentCardKinds = {

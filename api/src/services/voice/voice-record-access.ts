@@ -4,6 +4,7 @@ import { isAdminActor, type AuthorizedActionContext } from '@nessie/schemas'
 import { canPostInTicketWorkThread, findTicketWorkThread } from '@nessie/team-admin'
 import { assertCommsActivityPost, ChannelPostForbiddenError } from '../channel-posting-policy.js'
 import { findThreadForUser } from '../message-read-state.js'
+import { ticketWorkViewerEntitlements } from '../ticket-work-viewer.js'
 import { VoiceSessionError } from './voice-session.js'
 
 export const requireVoiceThreadWriteAccess = async (
@@ -37,6 +38,7 @@ export const requireVoiceThreadWriteAccess = async (
   const work = await findTicketWorkThread(prisma, session.threadId)
   if (work && !(await canPostInTicketWorkThread(prisma, {
     thread: work, userId: session.userId, isOrganizationAdmin: isAdminActor(actor),
+    liveEntitlements: await ticketWorkViewerEntitlements(prisma, actor),
   }))) throw new VoiceSessionError('TICKET_WORK_THREAD_READ_ONLY', 'This ticket conversation is read-only.', 403)
   return thread
 }

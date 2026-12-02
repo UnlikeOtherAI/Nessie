@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { createChatSurface, readChatComponents, chatCatalogDefinition } from '../chat-surface.js'
+import { readTicketWorkStarted } from '../ticket-work-thread.js'
 import { AGENT_CARD_MAX_MESSAGE_CHARS, AgentCardSpecSchema, CardPostToolInputSchema, agentCardFieldIsVisible } from '../agent-card.js'
 
 const id = '24ba74b6-104b-4a8e-a74b-b5739e64e3c5'
@@ -45,6 +46,24 @@ test('record lists belong to an assistant message and carry only that message re
   const surface = createChatSurface(id, metadata, thread, 'assistant')
   assert.deepEqual(readChatComponents(surface, id, thread), ['RecordList'])
   assert.doesNotMatch(JSON.stringify(surface), /documents/)
+})
+
+test('a started-work acknowledgement is the agent\'s own card and carries only its pointer', () => {
+  const work = 'b3a9a0f4-5d1e-4a43-9a8e-3f7f8a1c2d11'
+  const ticket = 'c0a1d2e3-4f56-4789-8abc-def012345678'
+  const metadata = { ticketWorkStarted: { schemaVersion: 1, workId: work, taskId: ticket } }
+  for (const role of ['user', 'system', 'tool', undefined]) {
+    assert.equal(createChatSurface(id, metadata, thread, role), undefined)
+  }
+  const surface = createChatSurface(id, metadata, thread, 'assistant')
+  assert.deepEqual(readChatComponents(surface, id, thread), ['TicketWorkStarted'])
+  assert.doesNotMatch(JSON.stringify(surface), new RegExp([work, ticket, 'workId', 'taskId'].join('|')))
+  assert.deepEqual(readTicketWorkStarted(metadata), metadata.ticketWorkStarted)
+  for (const broken of [{ ...metadata.ticketWorkStarted, schemaVersion: 2 }, { workId: work, taskId: ticket },
+    { ...metadata.ticketWorkStarted, title: 'Fix login' }, { ...metadata.ticketWorkStarted, taskId: 'not-a-ticket' }]) {
+    assert.equal(readTicketWorkStarted({ ticketWorkStarted: broken }), null)
+    assert.equal(createChatSurface(id, { ticketWorkStarted: broken }, thread, 'assistant'), undefined)
+  }
 })
 
 test('a compact question expands through the same card contract and cannot name privileged blocks', () => {

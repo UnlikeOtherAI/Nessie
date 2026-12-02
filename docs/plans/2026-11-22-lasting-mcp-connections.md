@@ -143,6 +143,15 @@ idempotently even after membership loss.
   until …". A connection ended by idle expiry, replay, epoch or policy says
   which. All strings translated; nessie.works/docs Security › Programs updated.
 
+## Paired computers
+
+A paired Nessie Computer holds the same kind of grant, with the executor as its
+connection: issued from the owner's live sign-in at pairing or Confirm, and
+renewed with `touch: true` by the worker only while the computer's own signed
+heartbeat is recent, which is that program's own use. A revoked or removed
+computer's grant is revoked. See
+[UOA session assurance](../standards/uoa-session-assurance.md#computers-hold-their-own-grant).
+
 ## Existing connections
 
 No silent upgrade: they hold no grant and no consent to one. Programs offers

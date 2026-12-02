@@ -57,7 +57,10 @@ export const runCheckBackInTool = async (
   const { reminder } = set
   const lines = [
     `Reminder set | reminderId=${reminder.id}`,
-    `You will be woken in this conversation at ${clock(reminder.dueAt)} (in ${minutes} minutes): ${reminder.note}`,
+    `You will be woken in this conversation at ${clock(reminder.dueAt)} (in ${set.minutes} minutes): ${reminder.note}`,
+    ...(set.minutes < minutes
+      ? [`Live ticket work is checked at least hourly, so this is ${set.minutes} minutes, not ${minutes}.`]
+      : []),
     ...(set.replaced ? ['It replaces this ticket\'s earlier pending reminder.'] : []),
     workId
       ? 'It counts as one of this ticket\'s wakes when it fires. End your turn now.'

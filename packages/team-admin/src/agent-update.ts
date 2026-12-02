@@ -38,6 +38,7 @@ import { resolveAgentActorEntitlements, prepareDerivedActorHumanAuthority } from
 import { prepareTeamMembershipSnapshot } from './team-membership-snapshot.js'
 import {
   acquireAgentToolPolicyLock,
+  applyOrdinaryToolPolicyChanges,
   mergeAdvertisingAgentToolPolicy,
   mergeGenericAgentToolPolicy,
   AgentToolPolicyError, AGENT_TOOL_POLICY_ERROR_CODES,
@@ -107,6 +108,11 @@ export type UpdateAgentRecordInput = {
   delegationMode?: 'act_as_requesting_user' | 'none'
   organizationId: string
   toolPolicy?: Record<string, boolean>
+  /**
+   * Ordinary keys to set while keeping every other key, merged into the row
+   * read under the policy lock. Never together with `toolPolicy`.
+   */
+  toolPolicyChanges?: Record<string, boolean>
   advertisingToolChanges?: Record<string, boolean>
 }
 
@@ -249,11 +255,19 @@ export const updateAgentRecord = async (
     if (input.advertisingToolChanges && existing.recruitKey !== 'advertising-agent') {
       throw new AgentToolPolicyError(AGENT_TOOL_POLICY_ERROR_CODES.PROTECTED_INPUT, 'Select a hired Advertising Agent.')
     }
+    if (input.toolPolicy && input.toolPolicyChanges) {
+      throw new AgentToolPolicyError(AGENT_TOOL_POLICY_ERROR_CODES.PROTECTED_INPUT,
+        'Send a whole tool policy or the tools to change, not both.')
+    }
+    // Changes are applied to the row this transaction locked, never to a copy the caller read earlier.
+    const requestedPolicy = input.toolPolicyChanges
+      ? await applyOrdinaryToolPolicyChanges(tx, existing.toolPolicy, input.toolPolicyChanges)
+      : input.toolPolicy
     let toolPolicy = existing.toolPolicy
-    if (input.toolPolicy || input.advertisingToolChanges) {
+    if (requestedPolicy || input.advertisingToolChanges) {
       toolPolicy = existing.recruitKey === 'advertising-agent'
-        ? await mergeAdvertisingAgentToolPolicy(tx, existing.toolPolicy, input.toolPolicy, input.advertisingToolChanges)
-        : await mergeGenericAgentToolPolicy(tx, existing.toolPolicy, input.toolPolicy)
+        ? await mergeAdvertisingAgentToolPolicy(tx, existing.toolPolicy, requestedPolicy, input.advertisingToolChanges)
+        : await mergeGenericAgentToolPolicy(tx, existing.toolPolicy, requestedPolicy)
     }
 
     let localBinding: { id: string; modelName: string; provider: 'local/ollama' | 'executor/chatgpt' } | null = null

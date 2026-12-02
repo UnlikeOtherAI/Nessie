@@ -167,6 +167,18 @@ test('applying the grant writes exactly the active revision\u2019s suite', async
   assert.equal(fake.bumps(), 1)
 })
 
+test('a Mac’s iMessage operation stays out of an agent’s suite', async () => {
+  // Every Mac paired with the current app offers `imessage.send`, which Nessie
+  // has no agent tool for yet: granting it broke every grant on that Mac.
+  const fake = transactionFake({ descriptorOperationKeys: ['file.read', 'coding.launch', 'imessage.send'] })
+  await setExecutorAgentWholeSuiteGrantInTransaction(fake.tx, actorContext, {
+    agentId: AGENT,
+    executorId: EXECUTOR,
+    state: 'allowed',
+  })
+  assert.deepEqual(fake.upserts.map((upsert) => upsert.operationKey), ['file.read', 'coding.launch'])
+})
+
 test('denying clears every key the agent holds, not just the ones still offered', async () => {
   // The revision narrowed after the grant: it no longer names command.run or
   // mcp.call, but the agent still holds rows for them. Revoking against the

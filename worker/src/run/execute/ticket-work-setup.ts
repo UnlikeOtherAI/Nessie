@@ -3,6 +3,7 @@ import {
   bindTicketExecutors,
   recordTicketWorkRunCost,
 } from '@nessie/executor-manage'
+import { ensureTicketWorkCheckBack } from '@nessie/team-admin'
 import { BUILTIN_TOOL_DEFINITIONS, GOOGLE_FILE_TOOL_DEFINITIONS, MICROSOFT_TOOL_DEFINITIONS } from '@nessie/runtime'
 import {
   TICKET_WORK_LIVE_STATUSES,
@@ -207,6 +208,22 @@ export const recordTicketWorkRunSpend = async (
   if (!isTicketWorkRun(input.actorContext) || !workId) return
   await recordTicketWorkRunCost(prisma, { runId: input.runId, workId }).catch((error: unknown) => {
     console.warn('[worker] could not add the run\'s cost to its ticket\'s work', input.runId, error)
+  })
+}
+
+/**
+ * After a `ticket.work` run finishes or fails: live work with no pending
+ * reminder gets an hourly one, so an assigned ticket is never left unchecked
+ * (`ensureTicketWorkCheckBack`). Never fails the run it follows.
+ */
+export const armTicketWorkCheckBack = async (
+  prisma: PrismaClient,
+  input: { actorContext: Pick<AuthorizedActionContext, 'actionContext'>; runId: string },
+): Promise<void> => {
+  const workId = input.actorContext.actionContext.ticketWorkId
+  if (!isTicketWorkRun(input.actorContext) || !workId) return
+  await ensureTicketWorkCheckBack(prisma, { workId, runId: input.runId }).catch((error: unknown) => {
+    console.warn('[worker] could not arm the ticket\'s hourly check', input.runId, error)
   })
 }
 

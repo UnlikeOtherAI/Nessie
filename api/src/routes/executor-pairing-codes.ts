@@ -17,6 +17,7 @@ import {
 } from '@nessie/schemas'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { pairingAuthorityForActor } from '../services/executor-pairing-identity.js'
+import { attachExecutorOwnerGrant, executorOwnerGrantDeps } from '../services/executor-owner-grant.js'
 import { executorPairingNames } from '../services/executor-team-names.js'
 import { prepareExecutorAssignmentPeople } from '../services/executor-assignment-people.js'
 import { executorPairingAudit as audit } from '../services/executor-pairing-audit.js'
@@ -98,6 +99,8 @@ export const registerExecutorPairingCodeRoutes = (app: FastifyInstance, deps: Ro
         prisma, deps.authSecret, ExecutorPairingClaimRequestSchema.parse(body), { ...authority,
           preparedPeople: await prepareExecutorAssignmentPeople(deps, authority.actorContext) }, audit,
       )
+      // The claimed computer holds the claimant's sign-in proof; it swaps that for its own grant.
+      await attachExecutorOwnerGrant(prisma, executorOwnerGrantDeps(deps), result.executorId)
       await notifyExecutorStatus(deps, request.log, result.executorId)
       return createApiResponse(ExecutorPairingClaimResponseSchema.parse(result))
     } catch (error) { return fail(reply, error) }
