@@ -25,7 +25,9 @@ import { agentId, entitlementScope, NOT_FOUND, withAgents } from './agents.js'
 const channelId = z.string().uuid().describe('A conversation id from nessie_agent_channels_list.')
 const CHANNEL_LIMIT = 200
 
-const MEMORY_UNAVAILABLE = { code: 'MEMORY_UNAVAILABLE', error: 'Memories are not available on this deployment.' } as const
+const MEMORY_UNAVAILABLE = {
+  code: 'MEMORY_UNAVAILABLE', error: 'Memories are not available on this deployment.',
+} as const
 
 /** The memory service, once the agent passes the visibility the Memories routes check before anything else. */
 const withMemoryAgent = async (context: McpToolContext, actor: AuthorizedActionContext, id: string) => {
@@ -51,7 +53,7 @@ const channelsOf = async (context: McpToolContext, actor: AuthorizedActionContex
     },
     orderBy: { label: 'asc' }, select: { id: true, label: true }, take: CHANNEL_LIMIT + 1,
   })
-  const current = new Set(agent.channelIds)
+  const current = new Set<string>(agent.channelIds)
   return {
     agentId: agent.id,
     canChange: admin,
@@ -147,7 +149,8 @@ export const agentSettingsTools = (): McpToolDefinition[] => [
   },
   {
     name: 'nessie_agent_channel_remove', title: 'Remove an agent from a conversation', effect: 'delete',
-    description: 'Take an agent out of a team room, with the same standing as adding it. The agent itself is unchanged.',
+    description: 'Take an agent out of a team room, with the same standing as adding it. '
+      + 'The agent itself is unchanged.',
     inputSchema: { agentId, channelId },
     run: (context, input) => withAgents(context, 'agents_write', async (_runtime, actor) => {
       const id = agentId.parse(input.agentId)

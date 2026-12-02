@@ -1,6 +1,8 @@
 import { selectedTeamIdOf } from '@nessie/db'
 import { isAdminActor, type AuthorizedActionContext } from '@nessie/schemas'
-import { AgentBindingError, bindAgentToChannel, loadChannelForAgentManagement, unbindAgentFromChannel } from '@nessie/team-admin'
+import {
+  AgentBindingError, bindAgentToChannel, loadChannelForAgentManagement, unbindAgentFromChannel,
+} from '@nessie/team-admin'
 import type { PrismaClient } from '@prisma/client'
 
 import { checkPolicy } from './policy.js'

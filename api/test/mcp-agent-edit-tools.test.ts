@@ -6,7 +6,8 @@ import type { AgentRecord, AuthorizedActionContext } from '@nessie/schemas'
 
 import type { McpAgentsRuntime } from '../src/mcp/agents-runtime.js'
 import { McpScopeError } from '../src/mcp/scopes.js'
-import { nessieMcpToolSections, nessieMcpTools } from '../src/mcp/server.js'
+import { nessieMcpTools } from '../src/mcp/server.js'
+import { nessieMcpToolSections } from '../src/mcp/tool-sections.js'
 import type { McpToolContext } from '../src/mcp/tool-context.js'
 
 /**
