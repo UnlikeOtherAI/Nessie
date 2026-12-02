@@ -49,6 +49,12 @@ test('management discovery carries nested canonical schemas and customer wakes c
     assert.ok('anyOf' in canonical)
     assert.deepEqual(inputSchema.required, ['action'])
     assert.deepEqual(inputSchema.dependencies, { action: { anyOf: canonical.anyOf } })
+    if (id === 'clients_crm_read') {
+      assert.deepEqual(inputSchema.properties, {
+        action: { type: 'string' }, object: { type: 'object' }, query: { type: 'object' },
+        present: { type: 'boolean' }, record: { type: 'object' },
+      })
+    }
     const schema = JSON.stringify(operation.descriptor.inputSchema)
     assert.ok(Buffer.byteLength(JSON.stringify(operation.descriptor)) < 22_000, `${id} must fit activation budget`)
     if (id === 'clients_template_manage') {
