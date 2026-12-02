@@ -5,6 +5,7 @@ import { FormField } from '../../components/shared/FormField'
 import { Input } from '../../components/shared/FormControls'
 import { SettingsPanel } from '../../components/shared/SettingsPanel'
 import { QueryState } from '../../components/shared/QueryState'
+import { formErrorMessage } from '../../facades/forms/form-errors'
 import { useTeamCustomDomain } from '../../facades/organization/custom-domain'
 import { OrganizationAdministrationGate } from '../settings/OrganizationAdministrationGate'
 
@@ -17,8 +18,9 @@ function DomainSettings() {
   const dirty = hostname.trim().toLowerCase() !== (saved?.hostname ?? '')
   const busy = save.isPending || test.isPending || remove.isPending
   const error = save.error ?? test.error ?? remove.error
-  const feedback = error instanceof ApiClientError && error.code === 'INVALID_HOSTNAME' ? 'invalid'
-    : error instanceof ApiClientError && error.code === 'DOMAIN_IN_USE' ? 'inUse' : 'retry'
+  const feedback = error instanceof ApiClientError && error.code === 'INVALID_HOSTNAME' ? t('enterprise.invalid')
+    : error instanceof ApiClientError && error.code === 'DOMAIN_IN_USE' ? t('enterprise.inUse')
+    : formErrorMessage(error, t('enterprise.retry'))
   const checked = !dirty && test.data?.hostname === saved?.hostname ? test.data : null
 
   return <SettingsPanel title={t('enterprise.title')}>
@@ -69,7 +71,7 @@ function DomainSettings() {
         </>}
         {saved?.activeHostname && <p>{t('enterprise.connected', { hostname: saved.activeHostname })}</p>}
         <p className="text-sm text-[color:var(--tx2)]">{t('enterprise.original', { url: settings.data?.canonical })}</p>
-        {error && <p role="alert">{t(`enterprise.${feedback}`)}</p>}
+        {error && <p role="alert">{feedback}</p>}
       </div>}
     </QueryState>
   </SettingsPanel>

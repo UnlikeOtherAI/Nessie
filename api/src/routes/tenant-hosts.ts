@@ -81,8 +81,8 @@ export const registerTenantHostRoutes = (
         const id = binding?.team.externalTeamId
         if (!binding?.activeChallenge || !id) return refuse()
         const dns = await checkCustomDomainDns(host, target, binding.activeChallenge)
-        return dns.ownership && dns.routing && await teamHasTenantHost(prisma, id) && await resolveUoaTeamAddress({ teamId: id }, rosterDeps)
-          ? reply.code(204).send() : refuse()
+        if (!dns.ownership || !dns.routing || !await teamHasTenantHost(prisma, id)) return refuse()
+        return await resolveUoaTeamAddress({ teamId: id }, rosterDeps) ? reply.code(204).send() : refuse()
       }
       if (!parsed) return refuse()
       // A family exists in UOA like any organisation, but it has no tenant
