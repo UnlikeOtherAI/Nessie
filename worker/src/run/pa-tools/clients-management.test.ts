@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { zodToJsonSchema } from 'zod-to-json-schema'
 import { BUILTIN_TOOL_DEFINITIONS } from '@nessie/runtime'
 import { parseOrganizationId, parseTeamId, type CommsContactAgentRequest } from '@nessie/schemas'
 import { builtinCatalogOperations } from '../tool-catalog-adapter.js'
@@ -40,6 +41,14 @@ test('management discovery carries nested canonical schemas and customer wakes c
       assert.ok(!definition.requiresLiveRequester, `${id} needs no live person`)
     } else assert.ok(definition?.requiresLiveRequester && definition.requiresExplicitGrant)
     const operation = builtinCatalogOperations([definition])[0]!
+    const { inputSchema } = operation.descriptor
+    for (const keyword of ['anyOf', 'oneOf', 'allOf']) {
+      assert.ok(!(keyword in inputSchema), `${id} must load on Claude`)
+    }
+    const canonical = zodToJsonSchema(definition.inputSchema!, { $refStrategy: 'none' })
+    assert.ok('anyOf' in canonical)
+    assert.deepEqual(inputSchema.required, ['action'])
+    assert.deepEqual(inputSchema.dependencies, { action: { anyOf: canonical.anyOf } })
     const schema = JSON.stringify(operation.descriptor.inputSchema)
     assert.ok(Buffer.byteLength(JSON.stringify(operation.descriptor)) < 22_000, `${id} must fit activation budget`)
     if (id === 'clients_template_manage') {

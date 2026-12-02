@@ -21,6 +21,19 @@ import type { CodingSessionToolGateway } from '@nessie/executor-manage/coding-se
 
 const categories = new Map(TOOL_CATEGORIES.map((category) => [category.id, category]))
 
+const catalogInputSchema = (tool: BuiltinToolDefinition): Record<string, unknown> => {
+  if (!tool.deriveParametersFromInputSchema || !tool.inputSchema) return tool.parameters
+  const derived = zodToJsonSchema(tool.inputSchema, { $refStrategy: 'none' })
+  // Claude rejects a root anyOf. In draft-07 a schema dependency on a
+  // required field checks the same whole input, including each branch's
+  // required and additionalProperties rules.
+  if ('anyOf' in derived && tool.parameters.required?.includes('action')) {
+    const { anyOf, ...root } = derived
+    return { ...tool.parameters, ...root, dependencies: { action: { anyOf } }, type: 'object' }
+  }
+  return { ...tool.parameters, ...derived, type: 'object' }
+}
+
 /** Derive catalog membership from the same definitions used by dispatch. */
 export const builtinCatalogOperations = (
   definitions: readonly BuiltinToolDefinition[],
@@ -36,9 +49,7 @@ export const builtinCatalogOperations = (
     capabilityBrief: category.id === 'web' ? WEB_GATHERING_BRIEF : category.discoveryBrief,
     ...(category.id === 'web' ? webOperationGroup(tool.id) : {}),
     descriptor: { toolName: tool.id, description: tool.description,
-      inputSchema: tool.deriveParametersFromInputSchema && tool.inputSchema
-        ? { ...tool.parameters, ...zodToJsonSchema(tool.inputSchema, { $refStrategy: 'none' }), type: 'object' }
-        : tool.parameters },
+      inputSchema: catalogInputSchema(tool) },
     summary: tool.summary,
   }
 })
