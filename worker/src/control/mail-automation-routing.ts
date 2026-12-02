@@ -1,10 +1,10 @@
 import type { PrismaClient } from '@prisma/client'
-import { mailAutomationTeamSettings, resolveMailAutomationAction, EmailTriggerSourceSchema } from '@nessie/schemas'
+import { mailAutomationTeamSettings, resolveMailAutomationRecipients, EmailTriggerSourceSchema } from '@nessie/schemas'
 import { mailAutomationAgentAuthorized } from '@nessie/team-admin'
 import { isJsonRecord } from '@nessie/runtime'
 import { readNativeMailArrivalPlacement } from './comms-mail-automation.js'
 
-type MailArrivalRouting = { action: string; triggerId?: string;
+type MailArrivalRouting = { action: string; triggerId?: string; recipients?: Record<string, string>;
   ownerWatchers?: { accountId: string; agentIds: string[]; payload: Record<string, unknown> } }
 
 /** Current placement, settings and grants are re-read on fan-out and every run retry. */
@@ -27,11 +27,11 @@ export const readMailArrivalRouting = async (
     automationExcluded: input.payload['automationExcluded'] === true }
     : await readNativeMailArrivalPlacement(prisma, input.payload)
   if (!placement) return { action: 'none' }
-  const action = resolveMailAutomationAction(row.mailAutomationSettings, input.teamId, placement.folderIds, placement)
+  const selected = resolveMailAutomationRecipients(row.mailAutomationSettings, input.teamId, placement.folderIds, placement)
   // Standalone notifications are already explicit saved author-owned work,
   // independent of the generic reader default. Only the owner's currently
   // authorized PA may use this existing exact-account event path.
-  const ownerWatchers: MailArrivalRouting['ownerWatchers'] = action === 'none' && row.ownerUserId
+  const ownerWatchers: MailArrivalRouting['ownerWatchers'] = !selected.length && row.ownerUserId
     && !placement.automationExcluded
     ? { accountId: id, agentIds: [], payload: input.payload } : undefined
   if (ownerWatchers) {
@@ -43,11 +43,17 @@ export const readMailArrivalRouting = async (
     })) ownerWatchers.agentIds.push(assistant.id)
   }
   const independent = ownerWatchers?.agentIds.length ? { ownerWatchers } : {}
-  if (action === 'none') return { action, ...independent }
-  if (!await mailAutomationAgentAuthorized(prisma, { accountId: id, source: mailbox ? 'mailbox' : 'provider',
-    organizationId: input.organizationId, teamId: input.teamId, ownerUserId: input.ownerUserId, agentId: action })) return { action: 'none', ...independent }
-  const triggerId = mailAutomationTeamSettings(row.mailAutomationSettings, input.teamId)?.routingTriggerIds[action]
-  return triggerId ? { action, triggerId, ...independent } : { action: 'none', ...independent }
+  const configured = mailAutomationTeamSettings(row.mailAutomationSettings, input.teamId)?.routingTriggerIds
+  const recipients: Record<string, string> = {}
+  for (const agentId of selected) {
+    const triggerId = configured?.[agentId]
+    if (triggerId && await mailAutomationAgentAuthorized(prisma, {
+      accountId: id, source: mailbox ? 'mailbox' : 'provider', organizationId: input.organizationId,
+      teamId: input.teamId, ownerUserId: input.ownerUserId, agentId,
+    })) recipients[agentId] = triggerId
+  }
+  const action = Object.keys(recipients)[0] ?? 'none'
+  return { action, triggerId: recipients[action], recipients, ...independent }
 }
 
 export const mailArrivalRoutingAllowsTrigger = (
@@ -56,7 +62,8 @@ export const mailArrivalRoutingAllowsTrigger = (
   if (!trigger.agentId || !isJsonRecord(trigger.config)) return false
   const config = trigger.config
   const dedicated = isJsonRecord(config['mailboxRouting'])
-  if (dedicated) return route.triggerId === trigger.id && route.action === trigger.agentId
+  if (dedicated) return route.recipients ? route.recipients[trigger.agentId] === trigger.id
+    : route.triggerId === trigger.id && route.action === trigger.agentId
   const source = EmailTriggerSourceSchema.safeParse(config['emailSource'])
   if (source.success) {
     const scoped = route.ownerWatchers

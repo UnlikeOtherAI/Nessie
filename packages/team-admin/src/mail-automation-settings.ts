@@ -26,7 +26,7 @@ export type MailAutomationViewer = {
 export const mailAutomationSettings = async (
   deps: MailAutomationDependencies, viewer: MailAutomationViewer, actor: AuthorizedActionContext,
   target: { id: string; kind: string },
-  write?: { defaultAction: MailAutomationAction; folderActions: Record<string, MailAutomationAction> },
+  write?: { defaultAction: MailAutomationAction; folderActions: Record<string, MailAutomationAction>; inboxAgentIds?: string[] },
   readFolders: typeof readMailAutomationFolders = readMailAutomationFolders,
   prepareBaselines: typeof prepareMailAutomationFolderBaselines = prepareMailAutomationFolderBaselines,
   readerSetup?: { agentId: string; name: string; prompt: string; source: EmailTriggerSource;
@@ -68,7 +68,7 @@ export const mailAutomationSettings = async (
   })) agents.push(agent)
   const allowed = new Set(agents.map((agent) => agent.id))
   const folderSet = new Set(folders.map((folder) => folder.id))
-  const selections = write ? [write.defaultAction, ...Object.values(write.folderActions)] : []
+  const selections = write ? [write.defaultAction, ...Object.values(write.folderActions), ...(write.inboxAgentIds ?? [])] : []
   if (write && (write.defaultAction === 'inherit' || Object.keys(write.folderActions).some((id) => !folderSet.has(id))
     || selections.some((action) => action !== 'inherit' && action !== 'none' && !allowed.has(action))
     || (target.kind === 'comms' && new Set(Object.values(write.folderActions)
@@ -110,17 +110,26 @@ export const mailAutomationSettings = async (
       throw new EmailTriggerSetupError('EMAIL_TRIGGER_INBOX_OVERRIDE',
         'Inbox has an explicit action. Change Incoming mail actions before choosing this email trigger reader.')
     }
+    if (readerSetup && current?.inboxAgentIds?.length) {
+      throw new EmailTriggerSetupError('EMAIL_TRIGGER_READER_CONFLICT',
+        'This inbox already has standing readers. Change Incoming mail actions first.')
+    }
     const effectiveWrite = write && readerSetup
       ? { ...write, folderActions: current?.folderActions ?? {} } : write
-    const settings = effectiveWrite ?? current ?? { defaultAction: 'none' as const, folderActions: {} }
+    const settings = effectiveWrite
+      ? { ...effectiveWrite, inboxAgentIds: [...new Set(effectiveWrite.inboxAgentIds ?? current?.inboxAgentIds ?? [])] }
+      : current ?? { defaultAction: 'none' as const, folderActions: {}, inboxAgentIds: [] }
     if (write) {
       const routingTriggerIds: Record<string, string> = readerSetup ? { ...current?.routingTriggerIds } : {}
-      const savedSelections = [settings.defaultAction, ...Object.values(settings.folderActions)]
-      for (const agentId of new Set(savedSelections.filter((action) => action !== 'inherit' && action !== 'none'))) {
-        if (readerSetup && agentId !== readerSetup.agentId && routingTriggerIds[agentId]) continue
+      const savedSelections = [settings.defaultAction, ...Object.values(settings.folderActions), ...(settings.inboxAgentIds ?? [])]
+      const selectedAgentIds = [...new Set(savedSelections.filter((action) => action !== 'inherit' && action !== 'none'))]
+        .filter(agentId => !readerSetup || agentId === readerSetup.agentId || !routingTriggerIds[agentId])
+      for (const agentId of selectedAgentIds) {
         if (!await mailAutomationAgentAuthorized(tx as unknown as PrismaClient, { accountId: target.id, source,
           organizationId: viewer.organizationId, teamId: viewer.teamId, ownerUserId: viewer.userId, agentId,
           uoaMembershipVerified: viewer.uoaMembershipVerified })) return 'invalid'
+      }
+      for (const agentId of selectedAgentIds) {
         if (capture?.kind === 'captured') routingTriggerIds[agentId] = await ensureMailRoutingTrigger(tx, {
           accountId: target.id, source, agentId, launchOrigin: capture.launchOrigin,
           existingId: current?.routingTriggerIds[agentId],
@@ -171,7 +180,7 @@ export const mailAutomationSettings = async (
     const clientsResponder = endpoint && responder && responderAgent
       ? { agentId: responder.agentId, name: responderAgent.name, mode: responder.mode as 'draft' | 'auto',
         settingsUrl: `/comms/accounts/${endpoint.id}` } : undefined
-    return { defaultAction: settings.defaultAction, folderActions: settings.folderActions, folders, agents, canManage,
+    return { defaultAction: settings.defaultAction, folderActions: settings.folderActions, inboxAgentIds: settings.inboxAgentIds, folders, agents, canManage,
       ...(clientsResponder ? { clientsResponder } : {}) }
   })
 }
