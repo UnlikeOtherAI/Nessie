@@ -4,6 +4,7 @@ import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
 import { AccountAgentGrantsSchema, AccountDetailSchema } from '@nessie/schemas'
 import {
+  grantOwnerAssistantMailboxAccess,
   listReachableMailboxes,
   MailboxConnectionError,
   setMailboxAgentAccess,
@@ -26,8 +27,44 @@ const grants = async (h: AccountsHarness, connectionId: string) => {
 const allow = (h: AccountsHarness, connectionId: string, agentId: string, allowed: boolean) =>
   h.app.inject({ method: 'PUT', url: `/api/accounts/mailbox:${connectionId}/agents/${agentId}`, payload: { allowed } })
 
-// This org has one system assistant. A grant is still one person's explicit
-// decision for one mailbox, and never changes that assistant's tool policy.
+// A private mailbox is one account wherever it was connected: its owner's
+// assistant starts allowed on it, and the owner alone can switch that off.
+databaseTest('connecting a private mailbox allows its owner’s assistant and nobody else', async (t) => {
+  const prisma = new PrismaClient()
+  const h = await createAccountsHarness(prisma)
+  t.after(async () => { await h.close(); await prisma.$disconnect() })
+  const assistant = await makeAssistant(prisma, h)
+  const designer = await makeAssistant(prisma, h, {
+    agentKind: 'shared', delegationMode: 'none', name: 'Designer', surfacePolicy: 'shared',
+  })
+  const connect = () => prisma.$transaction((tx) => grantOwnerAssistantMailboxAccess(tx, {
+    connectionId: h.ids.mailboxPersonal, organizationId: h.ids.organizationId,
+    ownerUserId: h.ids.users.member, source: 'mailbox',
+  }))
+  assert.deepEqual(await connect(), [assistant.id])
+  assert.deepEqual(await connect(), [assistant.id], 'connecting again writes no second row')
+  assert.deepEqual(await prisma.mailboxConnectionAgentAccess.findMany({
+    where: { connectionId: h.ids.mailboxPersonal }, select: { agentId: true, grantedByUserId: true },
+  }), [{ agentId: assistant.id, grantedByUserId: h.ids.users.member }])
+  const reach = (agentId: string, effectiveUserId: string | null) => listReachableMailboxes(prisma, {
+    agentId, effectiveUserId, organizationId: h.ids.organizationId,
+  })
+  assert.deepEqual((await reach(assistant.id, h.ids.users.member)).map((entry) => [entry.connection.id, entry.basis]),
+    [[h.ids.mailboxPersonal, { scopeType: 'user', scopeId: h.ids.users.member }]],
+    'the assistant works in it for its owner, and what it reads stays the owner’s')
+  for (const stranger of [h.ids.users.other, h.ids.users.admin, null]) {
+    assert.deepEqual(await reach(assistant.id, stranger), [], 'never for anybody else')
+  }
+  assert.deepEqual(await reach(designer.id, h.ids.users.member), [], 'no other agent is allowed by a connect')
+  h.as('member')
+  assert.equal((await grants(h, h.ids.mailboxPersonal)).agents.find((row) => row.agentId === assistant.id)?.allowed,
+    true, 'the account page shows the assistant as allowed')
+  assert.equal((await allow(h, h.ids.mailboxPersonal, assistant.id, false)).statusCode, 200)
+  assert.deepEqual(await reach(assistant.id, h.ids.users.member), [], 'the owner can still switch it off')
+})
+
+// This org has one system assistant. The grant is one row per mailbox, issued by
+// its owner, and never changes that assistant's tool policy.
 databaseTest('the owner can allow and revoke their assistant on the existing account page', async (t) => {
   const prisma = new PrismaClient()
   const h = await createAccountsHarness(prisma)
@@ -40,7 +77,7 @@ databaseTest('the owner can allow and revoke their assistant on the existing acc
   const reach = (effectiveUserId: string | null) => listReachableMailboxes(prisma, {
     agentId: assistant.id, effectiveUserId, organizationId: h.ids.organizationId,
   })
-  assert.deepEqual(await reach(h.ids.users.member), [], 'no automatic private mailbox access')
+  assert.deepEqual(await reach(h.ids.users.member), [], 'without its row the assistant has no access')
   assert.equal((await allow(h, h.ids.mailboxPersonal, assistant.id, true)).statusCode, 200)
   const row = await prisma.mailboxConnectionAgentAccess.findUniqueOrThrow({
     where: { connectionId_agentId: { connectionId: h.ids.mailboxPersonal, agentId: assistant.id } },

@@ -19,8 +19,10 @@ const actorContext = (role: 'admin' | 'member' | 'owner' = 'owner'): AuthorizedA
   tenant: { organizationId: ORGANIZATION_ID, teamId: TEAM_ID },
 })
 
+const GMAIL_READ = 'https://www.googleapis.com/auth/gmail.readonly'
+
 const makeApp = (input: {
-  comms?: boolean
+  comms?: boolean | { grantedScopes: string[]; status: string }
   own?: boolean
   role?: 'admin' | 'member' | 'owner'
   shared?: boolean
@@ -30,7 +32,9 @@ const makeApp = (input: {
     commsConnection: {
       findFirst: async (args: { where: { ownerUserId: string } }) => {
         seen.commsWhere.push(args.where)
-        return input.comms && args.where.ownerUserId === USER_ID ? { id: CONNECTION_ID } : null
+        if (!input.comms || args.where.ownerUserId !== USER_ID) return null
+        return { id: CONNECTION_ID, ...(input.comms === true
+          ? { grantedScopes: [GMAIL_READ], status: 'active' } : input.comms) }
       },
     },
     mailboxConnection: {
@@ -110,6 +114,28 @@ test('discovery returns only the caller-owned personal or native duplicate hint'
     })
   } finally {
     await native.app.close()
+  }
+})
+
+test('a Google sign-in whose mail does not work is not an already connected mailbox', async () => {
+  for (const comms of [
+    { grantedScopes: ['https://www.googleapis.com/auth/calendar.readonly'], status: 'active' },
+    { grantedScopes: [GMAIL_READ], status: 'needs_reauthorization' },
+  ]) {
+    const { app, seen } = makeApp({ comms })
+    await app.ready()
+    try {
+      const response = await app.inject({
+        method: 'POST', url: '/api/mailbox-connections/discover', payload: { email: 'person@gmail.com' },
+      })
+      assert.equal(response.statusCode, 200, response.body)
+      assert.equal(response.json().data.existingConnection, undefined,
+        'the flow continues to Google, which repairs that same account')
+      assert.deepEqual((seen.commsWhere.at(-1) as { status: unknown }).status, { not: 'disconnected' },
+        'a disconnected account never answers "already connected"')
+    } finally {
+      await app.close()
+    }
   }
 })
 

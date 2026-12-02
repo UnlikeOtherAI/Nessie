@@ -194,6 +194,25 @@ dbTest('private transfer moves ownership, seals stay unchanged, prior access fai
   assert.ok(audit.entryHash)
 })
 
+dbTest('a transferred private mailbox allows its new owner’s assistant, never the previous owner’s choice', async (t) => {
+  const f = await fixture(t)
+  const assistant = await f.prisma.agent.create({ data: {
+    agentKind: 'personal_assistant', delegationMode: 'act_as_requesting_user', name: 'Personal Assistant',
+    organizationId: f.organization.id, systemManaged: true, surfacePolicy: 'dm_only', visibility: 'team',
+  } })
+  await f.prisma.mailboxConnectionAgentAccess.create({ data: { organizationId: f.organization.id,
+    connectionId: f.connection.id, agentId: assistant.id, grantedByUserId: f.owner.id } })
+  await transferPrivateMailbox(f.prisma, f.input, { authorizeRecipient: async () => true })
+  assert.deepEqual(await f.prisma.mailboxConnectionAgentAccess.findMany({
+    where: { connectionId: f.connection.id }, select: { agentId: true, grantedByUserId: true },
+  }), [{ agentId: assistant.id, grantedByUserId: f.recipient.id }],
+  'the one grant is the new owner’s own; the helper the previous owner allowed is gone')
+  const reach = (effectiveUserId: string) => resolveMailboxForToolCall(f.prisma, { organizationId: f.organization.id,
+    agentId: assistant.id, effectiveUserId, connectionId: f.connection.id })
+  assert.equal((await reach(f.recipient.id)).connection.id, f.connection.id)
+  await assert.rejects(reach(f.owner.id), { code: 'NO_MAILBOX' })
+})
+
 dbTest('another owner or admin, other tenants, self and non-team recipients cannot transfer', async (t) => {
   const f = await fixture(t)
   await assert.rejects(transferPrivateMailbox(f.prisma, { ...f.input, ownerUserId: f.other.id }, {

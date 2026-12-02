@@ -21,6 +21,48 @@ export const mailboxPersonalAssistantWhere = (ownerUserId: string): Prisma.Agent
   deletedAt: null, OR: [{ ownerUserId: null }, { ownerUserId }],
 })
 
+/**
+ * A private mailbox starts with its owner's own assistant allowed.
+ *
+ * The assistant acts only as that person, so a mailbox they connect privately is
+ * one account wherever they connected it: Clients, their settings, Email
+ * addresses or the assistant's own card. Asking them to allow their own
+ * assistant afterwards read as a second, different connection, and sent them
+ * back to a connect form that could only answer "already connected".
+ *
+ * It writes the ordinary per-mailbox row, issued by the owner, so the selector,
+ * the account page and Check access read one decision and the owner can still
+ * switch it off. Call it only where the owner themself connects or receives the
+ * mailbox, inside that write's transaction.
+ */
+export const grantOwnerAssistantMailboxAccess = async (
+  tx: Prisma.TransactionClient,
+  input: { organizationId: string; connectionId: string; ownerUserId: string; source: 'mailbox' | 'gmail' },
+): Promise<string[]> => {
+  const assistants = await tx.agent.findMany({
+    select: { id: true },
+    where: { organizationId: input.organizationId, ...mailboxPersonalAssistantWhere(input.ownerUserId) },
+  })
+  if (assistants.length === 0) return []
+  if (input.source === 'gmail') {
+    await tx.gmailMailboxAgentAccess.createMany({
+      data: assistants.map((agent) => ({
+        agentId: agent.id, connectionId: input.connectionId, ownerUserId: input.ownerUserId,
+      })),
+      skipDuplicates: true,
+    })
+  } else {
+    await tx.mailboxConnectionAgentAccess.createMany({
+      data: assistants.map((agent) => ({
+        agentId: agent.id, connectionId: input.connectionId,
+        grantedByUserId: input.ownerUserId, organizationId: input.organizationId,
+      })),
+      skipDuplicates: true,
+    })
+  }
+  return assistants.map((agent) => agent.id)
+}
+
 /** The account owner explicitly chooses which agents may use this mailbox. */
 export const setMailboxAgentAccess = async (
   prisma: PrismaClient,
