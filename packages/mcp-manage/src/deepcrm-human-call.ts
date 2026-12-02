@@ -1,11 +1,11 @@
 import { applyMcpRequestIdentity } from './mcp-request-identity.js'
-import { callInstanceTool } from './mcp-instance-call.js'
+import { callInstanceTool, withInstanceMcpConnection } from './mcp-instance-call.js'
 import { classifyUoaExchangeFailure, deepCrmToolArguments, UoaDelegatedIdentityError } from '@nessie/runtime'
-import type { McpToolCallContinuation, McpToolResult } from '@nessie/mcp-client'
+import type { McpTask, McpToolCallContinuation, McpToolResult } from '@nessie/mcp-client'
 
 import { CustomerProviderError } from '@nessie/team-admin'
 import type { DeepCrmMcpIdentityService } from '@nessie/runtime'
-import type { UoaSessionIdentity } from '@nessie/schemas'
+import type { McpTransportConfig, UoaSessionIdentity } from '@nessie/schemas'
 
 export type DeepCrmHumanViewer = { userId: string; requestId: string; uoaIdentity: UoaSessionIdentity | undefined }
 export type DeepCrmHumanConnection = { mcpUrl: string; identity: DeepCrmMcpIdentityService | null }
@@ -30,14 +30,14 @@ const deepCrmCallFailure = (error: unknown): CustomerProviderError => {
 export type DeepCrmHumanCall = (tool: string, args: Record<string, unknown>,
   continuation?: McpToolCallContinuation) => Promise<McpToolResult>
 
-/** Human-authorized MCP transport shared by Clients reads, editing and CRM sync. */
-export const createDeepCrmHumanCall = (input: {
+type DeepCrmHumanTarget = {
   viewer: DeepCrmHumanViewer
   team: { externalOrgId: string | null; externalTeamId: string | null }
   connection: DeepCrmHumanConnection
-  /** The MCP network boundary; API and worker use the same default transport. */
-  callTool?: DeepCrmHumanToolCaller
-}): DeepCrmHumanCall => {
+}
+
+/** The person, team and instance every human DeepCRM request is signed for, or a refusal before the network. */
+const admitDeepCrmHuman = (input: DeepCrmHumanTarget) => {
   const { externalOrgId, externalTeamId } = input.team
   if (!externalOrgId || !externalTeamId) {
     throw new CustomerProviderError(
@@ -56,7 +56,15 @@ export const createDeepCrmHumanCall = (input: {
   }
   const identity = { subject: uoa.subject, tokenVersion: uoa.tokenVersion,
     ...(uoa.assuranceCredentialId ? { assuranceCredentialId: uoa.assuranceCredentialId } : {}) }
-  const team = { externalOrgId, externalTeamId }
+  return { identity, team: { externalOrgId, externalTeamId }, deepCrmIdentity, mcpUrl }
+}
+
+/** Human-authorized MCP transport shared by Clients reads, editing and CRM sync. */
+export const createDeepCrmHumanCall = (input: DeepCrmHumanTarget & {
+  /** The MCP network boundary; API and worker use the same default transport. */
+  callTool?: DeepCrmHumanToolCaller
+}): DeepCrmHumanCall => {
+  const { identity, team, deepCrmIdentity, mcpUrl } = admitDeepCrmHuman(input)
   return async (toolName, rawArgs, continuation) => {
     try {
       const args = deepCrmToolArguments(rawArgs)
@@ -88,5 +96,66 @@ export const createDeepCrmHumanCall = (input: {
     } catch (error) {
       throw deepCrmCallFailure(error)
     }
+  }
+}
+
+export type DeepCrmHumanTaskMethod = 'get' | 'result'
+/** The network boundary of a Task read; tests replace it. */
+export type DeepCrmHumanTaskCaller = (input: {
+  transport: McpTransportConfig
+  method: DeepCrmHumanTaskMethod
+  taskId: string
+  timeoutMs: number
+}) => Promise<McpTask | McpToolResult>
+export type DeepCrmHumanTaskCall = {
+  get(taskId: string): Promise<McpTask>
+  result(taskId: string): Promise<McpToolResult>
+}
+
+const callDeepCrmHumanTask: DeepCrmHumanTaskCaller = (input) =>
+  withInstanceMcpConnection<McpTask | McpToolResult>({ transport: input.transport }, (manager, id) =>
+    input.method === 'get'
+      ? manager.getTask(id, input.taskId, { timeoutMs: input.timeoutMs })
+      : manager.getTaskResult(id, input.taskId, { timeoutMs: input.timeoutMs }))
+
+/** The code DeepCRM answered a Task request with (`NOT_FOUND`), as opposed to a failure to answer. */
+const taskRefusalCode = (error: unknown): string | null => {
+  for (const candidate of [error, error instanceof Error ? (error as Error & { cause?: unknown }).cause : undefined]) {
+    if (!candidate || typeof candidate !== 'object') continue
+    const data = (candidate as { data?: unknown }).data
+    if (typeof (candidate as { code?: unknown }).code === 'number' && data && typeof data === 'object'
+      && typeof (data as { code?: unknown }).code === 'string') return (data as { code: string }).code
+  }
+  return null
+}
+
+/**
+ * The person's reads of a DeepCRM Task they started (a bulk upsert): `tasks/get`
+ * and `tasks/result` are protocol methods, not tools, so they are signed as a
+ * human request with no tool binding (`listCallHeaders`). DeepCRM answers
+ * `NOT_FOUND` for a Task outside this team.
+ */
+export const createDeepCrmHumanTaskCall = (input: DeepCrmHumanTarget & {
+  callTask?: DeepCrmHumanTaskCaller
+}): DeepCrmHumanTaskCall => {
+  const { identity, team, deepCrmIdentity, mcpUrl } = admitDeepCrmHuman(input)
+  const read = async (method: DeepCrmHumanTaskMethod, taskId: string) => {
+    try {
+      const transport = applyMcpRequestIdentity(
+        { transport: 'http', url: mcpUrl, headers: deepCrmIdentity.appCredentialHeaders(), statelessMcp: true },
+        await deepCrmIdentity.listCallHeaders({ actor: 'human', identity, team, audience: mcpUrl,
+          requestId: input.viewer.requestId }),
+      )
+      return await (input.callTask ?? callDeepCrmHumanTask)({ transport, method, taskId, timeoutMs: 10000 })
+    } catch (error) {
+      const refused = taskRefusalCode(error)
+      if (refused) throw new CustomerProviderError('UPSTREAM_ERROR', 'DeepCRM refused the task request.', undefined,
+        refused)
+      throw deepCrmCallFailure(error)
+    }
+  }
+  return {
+    get: async (taskId) => await read('get', taskId) as McpTask,
+    result: async (taskId) => await read('result', taskId) as McpToolResult,
   }
 }

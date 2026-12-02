@@ -33,14 +33,20 @@ export const readManagedSmsNumber = async (deps: RouteDeps, actor: AuthorizedAct
 }
 type ManagedSmsNumber = NonNullable<Awaited<ReturnType<typeof readManagedSmsNumber>>>
 
-export const smsNumberGetAgentCandidates = (deps: RouteDeps, selected: ManagedSmsNumber) =>
-  !selected.allocation.number.smsCapable ? listPhoneVoiceAgentCandidates(deps.prisma, {
+export const smsNumberGetAgentCandidates = async (deps: RouteDeps, selected: ManagedSmsNumber) => {
+  if (!selected.allocation.number.smsCapable) return listPhoneVoiceAgentCandidates(deps.prisma, {
     organizationId: selected.actor.tenant.organizationId, teamId: selected.params.teamId,
     userId: selected.actor.actor.actorId,
-  }) : listCommsEndpointAgentCandidates(deps.prisma, {
+  })
+  // `readManagedSmsNumber` has just read this person's team membership from UOA in a bound organisation.
+  const organization = await deps.prisma.organization.findUnique({
+    where: { id: selected.actor.tenant.organizationId }, select: { externalOrgId: true } })
+  return listCommsEndpointAgentCandidates(deps.prisma, {
     organizationId: selected.actor.tenant.organizationId, endpointId: selected.allocation.endpointId,
     teamId: selected.params.teamId, viewerUserId: selected.actor.actor.actorId,
+    uoaMembershipVerified: Boolean(organization?.externalOrgId && selected.actor.actionContext.uoaIdentity),
   })
+}
 
 export const SmsNumberVoiceAgentFields = {
   revision: z.number().int().nonnegative(), agentId: z.string().uuid().nullable(), allowed: z.boolean(),

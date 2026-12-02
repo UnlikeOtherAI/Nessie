@@ -41,6 +41,21 @@ export const createCommsEndpointAgentAccess = (deps: Deps) => {
   const { prisma } = deps
   const sourceDeps = { humanAuthority: deps.humanAuthority, assuranceResolver: deps.uoaAssuranceResolver }
 
+  /**
+   * Whether UOA, rather than a local membership row, proves the viewer active in this team now.
+   * Agent visibility counts a UOA person's own agents only with that proof
+   * (`buildOwnedAgentWhere`); without it an unbound team agent was never offered.
+   */
+  const uoaMembershipVerified = async (actor: AuthorizedActionContext) => {
+    if (!actor.actionContext.uoaIdentity || !actor.tenant.teamId) return false
+    const decision = await resolveLiveEntitlementDecision(prisma, { organizationId: actor.tenant.organizationId,
+      userId: actor.actor.actorId, uoaIdentity: actor.actionContext.uoaIdentity },
+    { assuranceResolver: deps.uoaAssuranceResolver })
+    if (decision.status === 'unavailable') throw new Error('UOA_AUTHORIZATION_UNAVAILABLE')
+    return decision.status === 'allowed' && decision.entitlements.kind === 'uoa'
+      && decision.entitlements.teamIds.includes(actor.tenant.teamId)
+  }
+
   const managed = async (actor: AuthorizedActionContext, endpointId: string) => {
     const endpoint = await findManagedCommsEndpoint(prisma, actor, endpointId)
     if (!endpoint) throw notFound('Endpoint not found')
@@ -54,17 +69,20 @@ export const createCommsEndpointAgentAccess = (deps: Deps) => {
    */
   const agentNameable = async (actor: AuthorizedActionContext, agentId: string) => {
     const organizationId = actor.tenant.organizationId
-    const agent = await prisma.agent.findFirst({
+    const nameable = (uoaMembershipVerified: boolean) => prisma.agent.findFirst({
       where: {
         id: agentId,
         OR: [
-          buildVisibleAgentWhere({ organizationId, teamId: actor.tenant.teamId ?? null, userId: actor.actor.actorId }),
+          buildVisibleAgentWhere({ organizationId, teamId: actor.tenant.teamId ?? null, userId: actor.actor.actorId,
+            uoaMembershipVerified }),
           { organizationId, OR: [{ systemManaged: true }, { deletedAt: { not: null } }] },
         ],
       },
       select: { id: true },
-    })
-    return agent !== null
+    }).then((agent) => agent !== null)
+    // UOA is asked only when its answer decides: an agent reached through a channel needs no proof.
+    if (await nameable(false)) return true
+    return Boolean(actor.actionContext.uoaIdentity) && await nameable(true) && await uoaMembershipVerified(actor)
   }
 
   return {
@@ -77,10 +95,15 @@ export const createCommsEndpointAgentAccess = (deps: Deps) => {
 
     async candidates(actor: AuthorizedActionContext, endpointId: string) {
       const endpoint = await managed(actor, endpointId)
-      return CommsEndpointAgentCandidatesSchema.parse(await listCommsEndpointAgentCandidates(prisma, {
+      const list = (uoaMembershipVerified: boolean) => listCommsEndpointAgentCandidates(prisma, {
         organizationId: actor.tenant.organizationId, endpointId: endpoint.id,
-        teamId: actor.tenant.teamId ?? null, viewerUserId: actor.actor.actorId,
-      }))
+        teamId: actor.tenant.teamId ?? null, viewerUserId: actor.actor.actorId, uoaMembershipVerified,
+      })
+      // The verified list only ever adds the person's own agents; UOA is asked only when it would.
+      const unverified = await list(false)
+      const verified = actor.actionContext.uoaIdentity ? await list(true) : unverified
+      return CommsEndpointAgentCandidatesSchema.parse(verified.agents.length > unverified.agents.length
+        && await uoaMembershipVerified(actor) ? verified : unverified)
     },
 
     /** Give the agent a role and, optionally, instructions on the channel, or change them. */

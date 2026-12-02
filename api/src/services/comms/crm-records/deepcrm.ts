@@ -1,4 +1,5 @@
 import {
+  CrmBulkTaskSchema,
   CrmRecordSchema,
   clientJsonForm,
   ClientCurrencySchema,
@@ -74,6 +75,22 @@ const TYPES: Readonly<Record<string, CrmField['type']>> = {
   domain: 'text',
   select: 'select',
   status: 'select',
+}
+const NativeTask = z.object({
+  taskId: z.string(),
+  status: CrmBulkTaskSchema.shape.status,
+  createdAt: z.string(),
+  lastUpdatedAt: z.string(),
+  pollInterval: z.number().int().positive().optional(),
+  statusMessage: z.string().optional(),
+}).passthrough()
+const BulkTaskCreated = z.object({ task: NativeTask })
+/** DeepCRM's SDK Task, as the Clients contract names it. */
+export const deepCrmBulkTask = (raw: unknown) => {
+  const task = NativeTask.parse(raw)
+  return CrmBulkTaskSchema.parse({ taskId: task.taskId, status: task.status, createdAt: task.createdAt,
+    lastUpdatedAt: task.lastUpdatedAt, ...(task.pollInterval ? { pollIntervalMs: task.pollInterval } : {}),
+    ...(task.statusMessage ? { statusMessage: task.statusMessage } : {}) })
 }
 export const createDeepCrmRecordProvider = (input: {
   objectType: string
@@ -431,6 +448,23 @@ export const createDeepCrmRecordProvider = (input: {
     },
     async archiveField(key) {
       return mutate('crm_attribute_archive', { object_type: input.objectType, attribute: key })
+    },
+    async bulkUpsert({ matchField, rows, idempotencyKey, reason }) {
+      // Rows carry no references (the service refuses them), so values go to DeepCRM as they are.
+      const result = await input.call('crm_records_bulk_assert', {
+        object_type: input.objectType,
+        match_attribute: matchField,
+        rows: rows.map((values) => ({ data: values })),
+        idempotency_key: idempotencyKey,
+        ...(reason ? { reason } : {}),
+      })
+      if (result.resultType === 'input_required') throw new CrmRecordError(409, 'CRM_BULK_APPROVAL_REQUIRED')
+      const refused = z.object({ code: z.string() }).safeParse(result.isError ? result.structuredContent : null)
+      if (refused.success && refused.data.code === 'IDEMPOTENCY_MISMATCH')
+        throw new CrmRecordError(409, 'CRM_BULK_ATTEMPT_CHANGED')
+      if (refused.success && refused.data.code === 'LIMIT_EXCEEDED') throw new CrmRecordError(400, 'CRM_BULK_TOO_LARGE')
+      const { task } = BulkTaskCreated.parse(payload(result))
+      return deepCrmBulkTask(task)
     },
     continue: mutate,
   }
