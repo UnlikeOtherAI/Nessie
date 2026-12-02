@@ -64,6 +64,10 @@ export function useNativeCatalogue(root: RefObject<HTMLElement | null>, nav: Ref
     if (!enabled || !transport || !element || !navigation) return
     const owner = crypto.randomUUID()
     let signature = '', revision = 0, presentedRevision = 0, publishedEpoch = 0, frame = 0
+    // Activating a row can change the route, which retires this publisher inside its own
+    // press. Whatever the press still does afterwards must not publish under a retired owner:
+    // a list that stays on screen would bind the native list to a publisher that hears nothing.
+    let retired = false
     const post = (data: object) => transport.postMessage(JSON.stringify({
       type: kind === 'menu' ? 'nessie:menu-column' : 'nessie:channel-panel', owner, routeKey,
       generation: scope.generation, epoch: publishedEpoch, ...data,
@@ -92,6 +96,7 @@ export function useNativeCatalogue(root: RefObject<HTMLElement | null>, nav: Ref
       return column && { ...column, bounds, epoch, signature: JSON.stringify([epoch, bounds, column.model]) }
     }
     const publish = () => {
+      if (retired) return
       const next = capture()
       if (!next) { hide(); return }
       if (signature === next.signature) return
@@ -109,7 +114,7 @@ export function useNativeCatalogue(root: RefObject<HTMLElement | null>, nav: Ref
         ...(inOwnColumn(element) ? { ownColumn: true } : null) })
     }
     const schedule = () => {
-      if (!frame) frame = requestAnimationFrame(() => { frame = 0; publish() })
+      if (!retired && !frame) frame = requestAnimationFrame(() => { frame = 0; publish() })
     }
     refresh.current = schedule
     const currentSnapshot = (event: Event) => {
@@ -137,7 +142,8 @@ export function useNativeCatalogue(root: RefObject<HTMLElement | null>, nav: Ref
       if (typeof to === 'string') { snapshot.move?.(id, to); schedule(); return }
       navigation.inert = false
       try { flushSync(() => snapshot.activate(id)) } finally {
-        if (presentedRevision && capture()) navigation.inert = true
+        if (retired) { /* The press moved on; the publisher that follows owns this navigation now. */ }
+        else if (presentedRevision && capture()) navigation.inert = true
         else hide()
       }
       schedule()
@@ -159,7 +165,8 @@ export function useNativeCatalogue(root: RefObject<HTMLElement | null>, nav: Ref
     publish()
     return () => {
       refresh.current = null
-      withdraw(true); cancelAnimationFrame(frame); stopObserving(); size.disconnect(); scope.signal.removeEventListener('abort', hide)
+      withdraw(true); retired = true
+      cancelAnimationFrame(frame); stopObserving(); size.disconnect(); scope.signal.removeEventListener('abort', hide)
       unsuspend()
       element.removeEventListener('load', schedule, true)
       document.removeEventListener('toggle', schedule, true)
