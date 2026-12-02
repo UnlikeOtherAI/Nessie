@@ -918,3 +918,11 @@ Create, retarget and resume require a live binding. Pausing or deleting a rule
 in the selected team remains possible after its target was archived or unbound.
 The requester's own direct words may become their trigger instructions; another
 person's private context still blocks that write, and recall containment remains.
+
+- **`email_account_update` is the mailbox's Edit.** It calls
+  `updateMailboxConnection`, the function behind the account page's and the
+  Clients channel's **Edit**, on a live requester's turn. Its schema carries no
+  password and no mail server: a stored password is only ever sent to the hosts
+  it was proved on, so a new password or a move to another server is the
+  person's own step in the form the result links to
+  ([editing a connected mailbox](connected-mailboxes/private-accounts.md#editing-a-connected-mailbox)).
