@@ -27,10 +27,10 @@ struct ChatCardPill: View {
 
   private var color: Color {
     switch tone {
-    case .neutral: palette.textMuted
-    case .accent, .success: palette.contentAccent
-    case .warning: palette.warning
-    case .danger: palette.danger
+    case .neutral: return palette.textMuted
+    case .accent, .success: return palette.contentAccent
+    case .warning: return palette.warning
+    case .danger: return palette.danger
     }
   }
 

@@ -33,25 +33,25 @@ private struct TicketRows: View {
 
   private func status(_ value: String) -> String {
     switch value {
-    case "inbox": L("Inbox")
-    case "assigned": L("Assigned")
-    case "in_progress": L("In progress")
-    case "review": L("Review")
-    case "done": L("Done")
-    case "failed": L("Failed")
-    case "cancelled": L("Cancelled")
-    case "awaiting_approval": L("Awaiting approval")
-    default: value
+    case "inbox": return L("Inbox")
+    case "assigned": return L("Assigned")
+    case "in_progress": return L("In progress")
+    case "review": return L("Review")
+    case "done": return L("Done")
+    case "failed": return L("Failed")
+    case "cancelled": return L("Cancelled")
+    case "awaiting_approval": return L("Awaiting approval")
+    default: return value
     }
   }
 
   private func priority(_ value: String) -> String {
     switch value {
-    case "low": L("Low")
-    case "medium": L("Medium")
-    case "high": L("High")
-    case "urgent": L("Urgent")
-    default: value
+    case "low": return L("Low")
+    case "medium": return L("Medium")
+    case "high": return L("High")
+    case "urgent": return L("Urgent")
+    default: return value
     }
   }
 
@@ -99,9 +99,9 @@ struct RecordListCard: View {
 
   private var heading: String {
     switch card.metadata["referenceList"]["kind"].text {
-    case "documents": L("Documents")
-    case "email": L("Emails")
-    default: L("CRM records")
+    case "documents": return L("Documents")
+    case "email": return L("Emails")
+    default: return L("CRM records")
     }
   }
 

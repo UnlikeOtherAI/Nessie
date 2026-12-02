@@ -24,22 +24,22 @@ struct ProgressCard: View {
 
   private func status(_ value: String) -> String {
     switch value {
-    case "pending": L("Not started")
-    case "running": L("Running")
-    case "completed": L("Done")
-    case "failed": L("Failed")
-    case "skipped": L("Skipped")
-    default: value
+    case "pending": return L("Not started")
+    case "running": return L("Running")
+    case "completed": return L("Done")
+    case "failed": return L("Failed")
+    case "skipped": return L("Skipped")
+    default: return value
     }
   }
 
   private func symbol(_ value: String) -> String {
     switch value {
-    case "running": "circle.dotted"
-    case "completed": "checkmark.circle.fill"
-    case "failed": "xmark.circle.fill"
-    case "skipped": "minus.circle"
-    default: "circle"
+    case "running": return "circle.dotted"
+    case "completed": return "checkmark.circle.fill"
+    case "failed": return "xmark.circle.fill"
+    case "skipped": return "minus.circle"
+    default: return "circle"
     }
   }
 
@@ -72,11 +72,11 @@ struct ProgressCard: View {
 
   private func todoStatus(_ value: String) -> String {
     switch value {
-    case "open": L("Open")
-    case "running": L("Running")
-    case "completed": L("Completed")
-    case "cancelled": L("Cancelled")
-    default: value
+    case "open": return L("Open")
+    case "running": return L("Running")
+    case "completed": return L("Completed")
+    case "cancelled": return L("Cancelled")
+    default: return value
     }
   }
 

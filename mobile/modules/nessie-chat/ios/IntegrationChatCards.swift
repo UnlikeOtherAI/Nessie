@@ -101,11 +101,11 @@ private struct LegacyIntegrationCardView: View {
 
   private func tone(_ status: LegacyIntegrationCard.Status) -> ChatCardTone {
     switch status {
-    case .completed: .success
-    case .failed: .danger
-    case .warning, .needsSetup: .warning
-    case .running, .queued: .accent
-    case .idle: .neutral
+    case .completed: return .success
+    case .failed: return .danger
+    case .warning, .needsSetup: return .warning
+    case .running, .queued: return .accent
+    case .idle: return .neutral
     }
   }
 }
