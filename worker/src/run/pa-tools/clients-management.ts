@@ -32,6 +32,8 @@ export const runClientsManagementTool = async (toolName: string, context: Builti
     || management.tool === 'clients_crm_schema_write' || management.tool === 'clients_crm_record_write'
     || ((management.tool === 'clients_outreach_manage' || management.tool === 'clients_template_manage')
       && clientsOutreachActionWrites(management.input.action))
+    // A name is words the run chose, saved where a team reads them.
+    || (management.tool === 'clients_email_account_manage' && management.input.action === 'account_update')
   if (context.crmWriteDisclosurePermit) {
     const consumed = context.consumedSources && await consumeCrmWriteDisclosure(context.crmWriteDisclosurePermit, {
       actorContext: context.actorContext, agentId: context.agentId, runId: context.run.id,

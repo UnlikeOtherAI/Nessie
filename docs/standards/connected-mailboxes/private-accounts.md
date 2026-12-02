@@ -165,9 +165,22 @@ channel › Team it opens the share review, as a fresh connect does.
 
 ## Programs and the page
 
-A program reaches Edit three ways, each over the same function: the paired MCP
-tools in [mailbox sign-in over MCP](mcp.md), the Personal Assistant's
-`email_account_update`, and the page tools the Edit button registers
+A program reaches Edit four ways, each over the same function
+(`editMailboxConnection`, or `updateMailboxConnection` under it): the paired MCP
+tools in [mailbox sign-in over MCP](mcp.md); the Personal Assistant's
+`email_account_update`; an agent's own Clients tool
+`clients_email_account_manage`; and the page tools the Edit button registers
 (`email_account_settings_read`, `email_account_settings_save`). None takes a
-password or a mail server. An ordinary agent's Clients tools do not include
-email accounts yet.
+password or a mail server.
+
+`clients_email_account_manage` is in an agent's **Clients** tools beside the
+other management tools: explicitly granted, on the live requesting person's
+turn, in their selected team (`prepareClientsManagementActor`). Its actions are
+`account_list`, `account_get` and `account_update`, and it travels the same
+`client_management` transport to `api/src/services/comms/clients-management.ts`.
+The person's authority decides what may be edited, by the rule above. One thing
+is added for an agent: **a person's own mailbox is an agent's only where that
+person allowed this agent to use it** (its row under Agents with access). The
+grant that lets an agent work in a mailbox is the one that lets it see and edit
+that mailbox's settings; a team's mailbox needs no such row. A save is a team
+write for the run's disclosure check, because a name is words the run chose.

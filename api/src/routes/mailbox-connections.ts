@@ -6,8 +6,6 @@ import {
   MailboxDiscoveryResultSchema,
   SetMailboxAgentAccessBodySchema,
   UpdateMailboxConnectionBodySchema,
-  isAdminActor,
-  type AuthorizedActionContext,
   type MailboxDiscoveryExistingConnection,
   type MailboxProviderFamily,
 } from '@nessie/schemas'
@@ -33,6 +31,7 @@ import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { isCommsProviderConnectable } from './comms/oauth-config.js'
 import { emitAuditEvent } from '../services/audit.js'
 import { editMailboxConnection } from '../services/mailbox-connection-edit.js'
+import { mailboxActingMember } from '../services/mailbox-acting-member.js'
 import { mailboxDiscoveryTelemetry } from '../services/mailbox-discovery-telemetry.js'
 import type { RouteDeps } from './types.js'
 import { registerPrivateMailboxTransferRoutes } from './private-mailbox-transfer.js'
@@ -90,27 +89,9 @@ export const sendMailboxConnectionRefusal = (
   return true
 }
 
-/**
- * The role the API already re-resolved for this request. `requireActorContext`
- * re-reads the live membership rather than trusting a session claim, so this
- * is current — a demoted admin loses the shared-mailbox routes immediately.
- * Exported so the one grant write (`PUT /api/accounts/:id/agents/:agentId`)
- * asks the mailbox's own question rather than a copy of it.
- */
-export const mailboxActingMember = (
-  actorContext: AuthorizedActionContext,
-): MailboxActingMember => ({
-  sourceActor: actorContext,
-  // `isAdminActor` is the shared contract for "manages team-wide settings"
-  // (`@nessie/schemas`); spelling it inline here was one of four spellings of
-  // one predicate (2026-09-05 review, FO1-3). Owner is still distinguished
-  // because the record carries the role, not just the verdict.
-  role: (actorContext.actor.roles ?? []).includes('owner')
-    ? 'owner'
-    : isAdminActor(actorContext) ? 'admin' : 'member',
-  teamId: selectedTeamIdOf(actorContext.tenant),
-  userId: actorContext.actor.actorId,
-})
+// The acting member's one spelling lives with the services, so an agent's
+// management request reads it without reaching into a route.
+export { mailboxActingMember } from '../services/mailbox-acting-member.js'
 
 export const registerMailboxConnectionRoutes = (
   app: FastifyInstance,
