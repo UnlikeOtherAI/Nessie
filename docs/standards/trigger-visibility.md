@@ -172,3 +172,11 @@ a migrated `DATABASE_URL` exported:
   private trigger of each type and of a team-wide schedule.
 - `admin/test/trigger-visibility.test.ts`: when the editor asks and what it
   posts.
+
+`pnpm --filter @nessie/admin test:e2e:trigger-visibility` is the local,
+headless journey (never CI). It drives the real editor and a shared agent's
+Triggers panel over a stubbed transport at 1280 and 390 px: the default for
+each type, that a pick survives a change of type, what a create and an edit
+post, that the Personal Assistant and a private agent are not asked, and the
+private mark in the list. Its screenshots land in
+`e2e/screenshots/agent-triggers/` as `visibility-*.png`.

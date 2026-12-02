@@ -5,6 +5,7 @@ import { LogHistoryScenario, logHistoryGet, logHistoryPage } from './log-histori
 import { PA_DM, personalAssistant, personalAssistantConversation, SavedScheduleEditScenario } from './personal-assistant-fixture'
 import { addPrivateHomeScenario } from './private-home'
 import { PERSONAL_TRIGGER, personalPermissionGet, personalPermissionPost } from './personal-permission'
+import { visibilityGet } from './visibility'
 import { usePagedList } from '../../src/facades/pagination/usePagedList'
 import type { WorkflowRunRecord } from '../../src/lib/api-client'
 import { ApiClientError, ApiClientProvider, type ApiClient } from '@nessie/client-core'
@@ -71,6 +72,7 @@ try {
   // A draft left by a previous run would change what the dialog shows.
 }
 if (scenario === 'research' || scenario === 'personal-permission' || scenario === 'page' || scenario === 'agent' || scenario.startsWith('pa')
+  || scenario === 'visibility'
   || scenario.startsWith('email-') || scenario.startsWith('log-')) {
   installTriggerPageSession(params.get('viewer') ?? 'owner')
 }
@@ -251,6 +253,8 @@ const get = async (path: string) => {
   if (research !== undefined) return research
   const personal = personalPermissionGet(route)
   if (personal !== undefined) return personal
+  const visibility = visibilityGet(route)
+  if (visibility !== undefined) return visibility
   const email = emailTriggerGet(url, params, AGENT_ID)
   if (email !== undefined) return email
   if (scenario.startsWith('log-')) {
@@ -419,7 +423,7 @@ const Scenario = () => {
   if (scenario === 'project-manager') return <div className="p-6">
     <BoardProjectManager projectId={PROJECT} boardId={BOARD} />
   </div>
-  if (scenario === 'agent' || scenario === 'research') {
+  if (scenario === 'agent' || scenario === 'research' || scenario === 'visibility') {
     return (
       <div className="p-6">
         <AgentTriggerPanel agent={agents[0]!} channelId={params.get('channel') ?? undefined} />

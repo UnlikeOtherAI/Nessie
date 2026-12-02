@@ -270,6 +270,7 @@
     "test:e2e:private-ticket-work": "node e2e/agent-triggers/private-home-run.mjs",
     "test:e2e:log-history-pagination": "node e2e/agent-triggers/log-history-run.mjs",
     "test:e2e:agent-triggers": "node e2e/agent-triggers/run.mjs",
+    "test:e2e:trigger-visibility": "node e2e/agent-triggers/visibility-run.mjs",
     "test:e2e:agent-schedule": "node e2e/agent-schedule/run.mjs",
     "test:e2e:conversation-files": "node e2e/conversation-files/run.mjs",
     "test:e2e:android-dock": "node e2e/android-dock/run.mjs",
