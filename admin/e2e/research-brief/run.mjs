@@ -12,6 +12,7 @@ import {
   assertThreadCards,
   walkBriefElsewhere,
   walkBriefToStart,
+  walkBriefWithNativeTabBar,
   walkDiscardBrief,
   walkFailedReply,
   walkLauncherResearch,
@@ -471,6 +472,7 @@ try {
   const phonePage = await open(phone, 'at=/channels/c?research=50000000-0000-4000-8000-000000000001')
   await phonePage.getByTestId('research-brief-workspace').waitFor()
   await snap(phonePage, '19-brief-phone.png')
+  await walkBriefWithNativeTabBar(phonePage)
   await walkLostSummaryStart(await open(phone, summaryStartQuery), snap, 'phone')
   const cancelledPhone = await open(phone)
   await walkCancelEndsReplying(cancelledPhone, snap, 'phone')
