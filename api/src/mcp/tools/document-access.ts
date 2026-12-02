@@ -1,8 +1,10 @@
-import { canReadSpace, canWriteSpace, viewerHoldsPageShare, type KnowledgePageRecord,
+import { canReadSpace, canWriteSpace, viewerHoldsPageShare, type isAgentCoreDocumentPage, type KnowledgePageRecord,
   type KnowledgeSpaceRecord } from '@nessie/knowledge'
 import { prepareActorHumanAuthority } from '@nessie/runtime'
 import type { KnowledgeAccess, McpToolContext } from '../tool-context.js'
+import { agentCoreDocumentEditRefusal } from '../../routes/knowledge-base-access.js'
 import { requireScope } from '../scopes.js'
+import { admitMcpAgentActor } from './agents.js'
 
 /** The MCP actor is reconstructed for the selected team, so its proof must be prepared there. */
 export const documentViewer = async (context: McpToolContext, access: KnowledgeAccess) => {
@@ -48,4 +50,17 @@ export const admitMcpDocument = async (
   const readable = (await access.filterReadablePages(viewer, [page]))[0]
   if (!readable || mode === 'write' && readable.publishedReadOnly) return unavailable
   return { page: readable, space }
+}
+
+/**
+ * An agent's AGENTS.md or personality.md takes the agent page's edit authority, never the notebook's write access
+ * alone: the page PATCH's own check, asked as the person with this call's proof of their place in the team.
+ */
+export const coreDocumentEditRefusal = async (
+  context: McpToolContext, core: NonNullable<Awaited<ReturnType<typeof isAgentCoreDocumentPage>>>,
+): Promise<{ code: string; error: string } | null> => {
+  const admitted = await admitMcpAgentActor(context)
+  if ('code' in admitted) return admitted
+  const refusal = await agentCoreDocumentEditRefusal(context.prisma, admitted.actor, core)
+  return refusal ? { code: refusal.code, error: refusal.error } : null
 }

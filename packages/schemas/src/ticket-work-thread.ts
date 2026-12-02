@@ -62,6 +62,33 @@ export const TicketWorkThreadEventSchema = z.discriminatedUnion('kind', [
 ])
 export type TicketWorkThreadEvent = z.infer<typeof TicketWorkThreadEventSchema>
 
+/**
+ * `Message.metadata.ticketWorkStarted`: the agent's acknowledgement, in the
+ * direct conversation of the person whose assignment or move started its
+ * ticket work, that the work started (docs/standards/ticket-work.md →
+ * "Started-work acknowledgement"). The worker posts it as the agent's own
+ * `assistant` message, never from model text, so the agent later reads it as
+ * something it said. It points at the work and its ticket and holds no ticket
+ * text: the card reads both back for the viewer as they are now. The message
+ * text is its plain twin for the agent, search and clients without the card.
+ */
+export const TICKET_WORK_STARTED_METADATA_KEY = 'ticketWorkStarted'
+
+export const TicketWorkStartedSchema = z.object({
+  schemaVersion: z.literal(1),
+  workId: uuid,
+  taskId: uuid,
+}).strict()
+export type TicketWorkStarted = z.infer<typeof TicketWorkStartedSchema>
+
+/** The acknowledgement a message's metadata carries, or null for any other message. */
+export const readTicketWorkStarted = (metadata: unknown): TicketWorkStarted | null => {
+  if (typeof metadata !== 'object' || metadata === null || Array.isArray(metadata)) return null
+  const value = (metadata as Record<string, unknown>)[TICKET_WORK_STARTED_METADATA_KEY]
+  const parsed = TicketWorkStartedSchema.safeParse(value)
+  return parsed.success ? parsed.data : null
+}
+
 /** How each kind of row reads in the thread: "Woken: …", "Stopped: …". */
 export const TICKET_WORK_THREAD_EVENT_LABELS = {
   woken: 'Woken',

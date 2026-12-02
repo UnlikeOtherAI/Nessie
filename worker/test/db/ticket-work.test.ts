@@ -153,6 +153,11 @@ runDatabaseTest('a board editor\'s move starts work: one record, its own thread,
   assert.equal(job.actorContext.actionContext.purpose, 'ticket.work')
   assert.equal(job.actorContext.actionContext.ticketWorkId, work.id)
   assert.notEqual(job.interactive, true)
+
+  // The editor hears from the agent in their own DM with it (ticket-work-started-ack.test.ts).
+  const ack = await prisma.message.findUniqueOrThrow({ where: { id: work.id },
+    select: { role: true, agentId: true, thread: { select: { channel: { select: { type: true } } } } } })
+  assert.deepEqual([ack.role, ack.agentId, ack.thread.channel.type], ['assistant', s.agentId, 'dm'])
 })
 
 runDatabaseTest('wakes while the run is busy fold into one pending kickoff, and a person\'s message is never consumed by it', async (t) => {

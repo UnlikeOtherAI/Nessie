@@ -34,7 +34,9 @@ export const ticketWorkSessionOriginsOf = (value: unknown): Record<string, Ticke
 /** One entry to merge into `session_origins` (`session_origins || <this>`). */
 export const ticketWorkSessionOriginEntry = (
   sessionId: string,
-  origin: { executorId: string; policyId?: string; actorUserId?: string; contextId?: string; startedAt: Date },
+  origin: {
+    executorId: string; policyId?: string; actorUserId?: string; contextId?: string; role?: 'reviewer'; startedAt: Date
+  },
 ): Prisma.InputJsonObject => ({
   [sessionId]: { ...origin, startedAt: origin.startedAt.toISOString() },
 })

@@ -11,6 +11,7 @@ import { sendApiError } from '../lib/api.js'
 import { taskEventOriginFor } from '../lib/task-event-origin.js'
 import { createMcpAgentsRuntime, type McpAgentsRuntime } from '../mcp/agents-runtime.js'
 import type { McpClientsRuntime } from '../mcp/clients-runtime.js'
+import type { AgentMemoriesDeps } from '../services/agent-memories.js'
 import { createAgentTelephoneVoice } from '../services/voice/telephony/agent-telephone-voice.js'
 import { readMcpTaskAssignees } from '../mcp/task-assignees.js'
 import { buildNessieMcpServer } from '../mcp/server.js'
@@ -92,6 +93,8 @@ export const registerMcpEndpointRoutes = (
   clients: McpClientsRuntime | null = null,
   /** Only the local Finance companion replaces these, with its synthetic CRM readers. */
   finance: McpFinanceRuntime = createMcpFinanceRuntime(deps, app.log),
+  /** The Memories routes' own memory service connection, shared with the agent tools. */
+  memories: AgentMemoriesDeps | null = null,
 ): void => {
   const { prisma, isProjectAccessibleToActor } = deps
   const sitePages = createSitePagesRuntime(deps)
@@ -109,7 +112,7 @@ export const registerMcpEndpointRoutes = (
   let agents: McpAgentsRuntime | null = null
   try {
     const access = createKnowledgeAccess(deps)
-    agents = createMcpAgentsRuntime(deps, access)
+    agents = createMcpAgentsRuntime(deps, access, { log: app.log, memories })
     knowledge = {
       buildDisclosureViewer: access.buildDisclosureViewer,
       buildViewer: access.buildViewer,

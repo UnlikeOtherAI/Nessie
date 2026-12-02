@@ -23,7 +23,6 @@ import {
 } from '../../services/tool-grants.js'
 import {
   fromPrismaToolGrantSource,
-  setAgentToolPoliciesForRegistryEntries,
   setToolRegistryEntriesStatus,
 } from '@nessie/mcp-manage'
 import { ensureExecutorLogicalTools } from '@nessie/executor-manage'
@@ -33,7 +32,7 @@ import {
   listAgentToolPolicyTargets,
 } from '../../services/agent-tool-policy.js'
 import { setAgentToolPolicyForRegistryEntry } from '../../services/agent-tool-policy-registry.js'
-import { emitAuditEvent } from '../../services/audit.js'
+import { AgentToolGrantError, setAgentExplicitToolGrantsAsPerson } from '../../services/agent-tool-grants.js'
 
 import { JsonRecordSchema, sendMcpError, type McpSubRegistrarContext } from './shared.js'
 
@@ -300,49 +299,16 @@ export const registerMcpToolsRoutes = (
     const params = parseInput(AgentParamsSchema, request.params, reply, 'params')
     if (!params) return reply
 
-    const ids = body.entries.map((entry) => entry.toolRegistryEntryId)
-    const executorRow = await prisma.toolRegistryEntry.findFirst({
-      where: { id: { in: ids }, organizationId: actorContext.tenant.organizationId, source: 'executor' },
-      select: { id: true },
-    })
-    if (executorRow) {
-      sendApiError(
-        reply,
-        409,
-        'EXECUTOR_LOGICAL_TOOL_MANAGED',
-        'Executor logical tools are managed from the Executors access controls.',
-        undefined,
-        { toolRegistryEntryId: executorRow.id },
-      )
-      return reply
-    }
-
     try {
-      const target = await setAgentToolPoliciesForRegistryEntries(prisma, {
-        agentId: params.agentId,
-        actorUserId: actorContext.actor.actorId,
-        actorTeamId: selectedTeamIdOf(actorContext.tenant),
-        organizationId: actorContext.tenant.organizationId,
-        entries: body.entries,
-      })
-      await emitAuditEvent(prisma, {
-        actorContext,
-        action: 'agent.tool_policy.batch_set',
-        resourceType: 'agent',
-        resourceId: target.id,
-        outcome: 'success',
-        metadata: { entries: body.entries },
-      })
-      await realtimeHub?.publishWs(
-        [
-          ...await agentRealtimeScopes(prisma, {
-            agentId: target.id, organizationId: actorContext.tenant.organizationId,
-          }),
-        ],
-        { data: { agentId: target.id }, event: 'agent.updated' },
-      )
+      // The function the MCP `nessie_agent_access_set` tool calls too.
+      const target = await setAgentExplicitToolGrantsAsPerson({ prisma, realtimeHub }, actorContext,
+        params.agentId, body.entries)
       return createApiResponse(AgentToolPolicyTargetSchema.parse(target))
     } catch (error) {
+      if (error instanceof AgentToolGrantError) {
+        sendApiError(reply, error.status, error.code, error.message, undefined, error.details)
+        return reply
+      }
       if (sendMcpError(reply, error)) return reply
       throw error
     }

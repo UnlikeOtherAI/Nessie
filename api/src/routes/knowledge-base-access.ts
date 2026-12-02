@@ -532,8 +532,12 @@ export const agentCoreDocumentEditRefusal = async (
     // `assertAgentFieldAuthority` resolves the live entitlement before the
     // provider begins its write transaction. The mutable page writer then uses
     // a revision CAS, preventing a stale editor from racing a newer human edit.
+    // The request's own admitted authority, as the agent's other edits use:
+    // asked cold, a UOA-bound owner was refused as "access not active".
     await assertAgentFieldAuthority(prisma, {
+      sourceActor: actorContext,
       organizationId: actorContext.tenant.organizationId,
+      teamId: actorContext.tenant.teamId,
       uoaIdentity: actorContext.actionContext.uoaIdentity,
       userId: actorContext.actor.actorId,
     }, agent, {})

@@ -1,7 +1,7 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { createHash } from 'node:crypto'
 import { consumeActorHumanAuthority, captureHumanAuthorityReference } from '@nessie/runtime'
-import { UoaSessionIdentitySchema, type AuthorizedActionContext } from '@nessie/schemas'
+import type { AuthorizedActionContext, UoaSessionIdentity } from '@nessie/schemas'
 import { lockExecutorAssignmentAuthority } from './executor-private-assignment-authority.js'
 import { executorInSelectedTeamWhere } from './executor-team-scope.js'
 
@@ -57,6 +57,32 @@ export const originalExecutorOwnerEvidence = async (
     && proof.teamId === owner.externalTeamId && executorOriginalCustodyDigest(proof) === owner.originalCustodyDigest)
 }
 
+/**
+ * Control binds to the owner, not to one login (docs/standards/uoa-session-assurance.md#saved-proofs-name-a-person).
+ * Any live sign-in of the owner that passed live admission above controls their computer, so a phone or a
+ * second browser does too, and the sign-in used at pairing may expire or be erased. A program's grant
+ * is never a sign-in: only a grant one of the owner's own computers holds, which ticket work stands in
+ * with, controls. Revocation, a token-epoch bump and removal from the team are the admission's to refuse.
+ */
+const ownerCustodyMayControl = async (db: Client, input: {
+  userId: string; organizationId: string; identity: UoaSessionIdentity
+}): Promise<boolean> => {
+  const { identity } = input
+  if (!identity.assuranceCredentialId || identity.tokenVersion === null) return false
+  const custody = await db.uoaAssuranceCredential.findUnique({ where: { id: identity.assuranceCredentialId },
+    select: { kind: true, allTeams: true, subject: true, organizationId: true, teamId: true,
+      tokenVersion: true, expiresAt: true, revokedAt: true } })
+  if (!custody || custody.revokedAt || custody.expiresAt.getTime() <= Date.now() || custody.allTeams
+    || custody.subject !== identity.subject || custody.organizationId !== identity.organizationId
+    || custody.teamId !== identity.teamId || custody.tokenVersion !== identity.tokenVersion) return false
+  if (custody.kind === 'session') return true
+  if (custody.kind !== 'agent_grant') return false
+  return Boolean(await db.executor.findFirst({ where: { pairingOwnerUserId: input.userId,
+    organizationId: input.organizationId, scopeKind: 'private', removedAt: null, status: { not: 'revoked' },
+    pairingUoaIdentity: { path: ['assuranceCredentialId'], equals: identity.assuranceCredentialId } },
+  select: { id: true } }))
+}
+
 const loadOriginalOwner = async (db: Client, actor: AuthorizedActionContext, executorId: string,
   purpose: ExecutorPrivateOwnerPurpose) => {
   const userId = humanId(actor), teamId = actor.tenant.teamId
@@ -98,19 +124,8 @@ const loadOriginalOwner = async (db: Client, actor: AuthorizedActionContext, exe
   const decision = await consumeActorHumanAuthority(db, actor)
   if (decision.status !== 'allowed' || decision.entitlements.kind !== 'uoa'
     || !decision.entitlements.teamIds.includes(teamId)) return null
-  if (purpose === 'control') {
-    const current = UoaSessionIdentitySchema.safeParse(executor.pairingUoaIdentity)
-    if (!current.success || !current.data.assuranceCredentialId
-      || identity.assuranceCredentialId !== current.data.assuranceCredentialId
-      || current.data.subject !== owner.ownerUoaSubject || current.data.organizationId !== owner.externalOrgId
-      || current.data.teamId !== owner.externalTeamId || !await originalExecutorOwnerEvidence(db, owner)) return null
-    const custody = await db.uoaAssuranceCredential.findUnique({ where: { id: current.data.assuranceCredentialId },
-      select: { subject: true, organizationId: true, teamId: true,
-        tokenVersion: true, expiresAt: true, revokedAt: true } })
-    if (!custody || custody.revokedAt || custody.expiresAt.getTime() <= Date.now()
-      || custody.subject !== owner.ownerUoaSubject || custody.organizationId !== owner.externalOrgId
-      || custody.teamId !== owner.externalTeamId || custody.tokenVersion !== current.data.tokenVersion) return null
-  }
+  if (purpose === 'control' && !await ownerCustodyMayControl(db, {
+    userId, organizationId: executor.organizationId, identity })) return null
   return { scope: { ...scope, generationId: owner.generationId, subject: owner.ownerUoaSubject },
     source: JSON.stringify([executor, team, principal], (_key, value: unknown) => typeof value === 'bigint' ? String(value) : value) }
 }

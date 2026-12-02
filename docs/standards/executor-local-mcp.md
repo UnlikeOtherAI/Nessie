@@ -635,9 +635,12 @@ that acts as the machine's own user, and these rules follow from that:
   `codingSessions` states the agents, their permission modes, the number of
   pre-allowed tools, each agent's turn budget (`null` when nothing bounds a
   turn), the live-session quota per owner, the names of the environment
-  variables they are given, the root names and the configuration's digest,
+  variables they are given, the root names, the models and thinking efforts a
+  session's start may choose per agent, and the configuration's digest,
   inside `localPolicyDigest`; an older daemon's descriptor lacks the budget
-  and the quota, which means not stated, never unlimited. Flags that would
+  and the quota, which means not stated, never unlimited, and lacks the
+  model and effort lists, which means its sessions run the machine's
+  defaults. Flags that would
   carry power past those facts are refused in the configuration. Paths,
   programs and values still stay on the host. The descriptor-review
   projection carries the facts verbatim, and a review reads them as "Coding

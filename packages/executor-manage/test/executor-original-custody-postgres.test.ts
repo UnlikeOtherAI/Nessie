@@ -1,11 +1,14 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
-import { encryptWithKeyRing, prepareActorHumanAuthority, toEncryptionKeyRing } from '@nessie/runtime'
+import { encryptWithKeyRing, prepareActorHumanAuthority, preparePrivateTicketOwnerGrant,
+  toEncryptionKeyRing } from '@nessie/runtime'
 import { EXISTING_CODING_SESSION_OWNER_KEY } from '@nessie/schemas'
-import { privateAssignmentFixture } from './private-assignment-fixture.js'
+import { mintPrivateAssignmentGrant, privateAssignmentFixture } from './private-assignment-fixture.js'
 import { prepareExecutorPrivateSessionOwner, consumeExecutorPrivateSessionOwner } from '../src/executor-private-session-owner.js'
-import { assertExecutorOwnerRenewal } from '../src/executor-owner-renewal.js'
+import { assertExecutorOwnerRenewal, renewExecutorOwnerInTransaction,
+  replaceExecutorOwnerProofWithGrant } from '../src/executor-owner-renewal.js'
+import { prepareStandingPolicyAuthor } from '../src/executor-standing-policy-binding-checks.js'
 import { getExecutorForUser } from '../src/executor-records.js'
 import { setPrivateAssignment } from '../src/executor-private-assignments.js'
 import { updateExecutorSharing } from '../src/executor-sharing.js'
@@ -31,7 +34,7 @@ const giveAdmin = async (f: Fixture, target = f.adminId) => setPrivateAssignment
   executorId: f.executorId, assignment: { principalKind: 'user', userId: target, role: 'admin' },
 }, await f.people(f.owner))
 
-test('original accepted pairing yields an opaque receipt; serialization, substitution and missing custody deny', async () => {
+test('original accepted pairing yields an opaque receipt; serialization and substitution deny; the owner outlives the pairing login', async () => {
   const f = await privateAssignmentFixture()
   try {
     const owner = await f.raw.executorPrivateSessionOwner.findUniqueOrThrow({ where: { executorId: f.executorId } })
@@ -47,10 +50,87 @@ test('original accepted pairing yields an opaque receipt; serialization, substit
       JSON.parse(JSON.stringify(receipt))), null)
     assert.equal(await consumeExecutorPrivateSessionOwner(f.prisma, await f.actorFor(f.memberId),
       f.executorId, receipt), null)
+    // A later sign-in exists before the pairing one goes; minting reads the original's client domain.
+    const later = await mintCurrentProof(f, f.ownerId, false)
     await f.raw.uoaAssuranceCredential.delete({ where: { id: owner.originalAssuranceCredentialId } })
-    assert.equal(await prepareExecutorPrivateSessionOwner(f.prisma, f.owner, f.executorId), null)
+    assert.equal(await prepareExecutorPrivateSessionOwner(f.prisma, f.owner, f.executorId), null,
+      'a caller whose own sign-in was erased has nothing live to control with')
+    const control = await prepareExecutorPrivateSessionOwner(f.prisma, later, f.executorId)
+    assert.equal((await consumeExecutorPrivateSessionOwner(f.prisma, later, f.executorId, control))?.generationId,
+      owner.generationId, 'the owner keeps control from a later sign-in, in the same generation')
     assert.equal((await f.raw.executorPrivateSessionOwner.findUniqueOrThrow({ where: { executorId: f.executorId } }))
       .originalAssuranceCredentialId, owner.originalAssuranceCredentialId, 'missing custody never erases original evidence')
+  } finally { await f.cleanup() }
+})
+
+test('any live sign-in of the owner controls; another person, a revoked sign-in, an older epoch or team removal never does', async () => {
+  const f = await privateAssignmentFixture()
+  try {
+    await giveAdmin(f)
+    const owner = await f.raw.executorPrivateSessionOwner.findUniqueOrThrow({ where: { executorId: f.executorId } })
+    const control = async (actor: Awaited<ReturnType<typeof f.actorFor>>) => {
+      const receipt = await prepareExecutorPrivateSessionOwner(f.prisma, actor, f.executorId)
+      return (await consumeExecutorPrivateSessionOwner(f.prisma, actor, f.executorId, receipt))?.generationId
+    }
+    const phone = await mintCurrentProof(f, f.ownerId, false)
+    assert.equal(await control(phone), owner.generationId, 'a phone or second browser of the owner controls')
+    await f.raw.uoaAssuranceCredential.update({ where: { id: owner.originalAssuranceCredentialId },
+      data: { expiresAt: new Date(Date.now() - 1_000) } })
+    assert.equal(await control(phone), owner.generationId, 'the pairing sign-in may expire')
+    assert.equal(await control(await f.actorFor(f.memberId)), undefined, 'a different person never controls')
+    assert.equal(await control(await f.actorFor(f.adminId)), undefined, 'not even a computer admin')
+    await f.raw.uoaAssuranceCredential.update({ where: { id: f.proofs.get(f.ownerId)! },
+      data: { revokedAt: new Date() } })
+    assert.equal(await control(phone), undefined, 'a revoked sign-in loses control')
+    const current = await mintCurrentProof(f, f.ownerId, false)
+    assert.equal(await control(current), owner.generationId)
+    f.setEpoch(f.ownerId, 2)
+    assert.equal((await prepareActorHumanAuthority(f.admission, f.sourceFor(f.ownerId), { fresh: true }))
+      .decision.status, 'denied', 'a token-epoch bump refuses every older sign-in, so none reaches control')
+    f.setEpoch(f.ownerId, 1)
+    f.allowed.delete(f.ownerId)
+    assert.equal((await prepareActorHumanAuthority(f.admission, f.sourceFor(f.ownerId), { fresh: true }))
+      .decision.status, 'denied', 'removal from the team refuses the owner')
+    const program = await mintPrivateAssignmentGrant(f, f.ownerId)
+    f.allowed.add(f.ownerId)
+    const programActor = await prepareActorHumanAuthority(f.admission, { ...f.sourceFor(f.ownerId),
+      actionContext: { requestId: randomUUID(), uoaIdentity: program.identity } }, { fresh: true })
+    assert.ok(programActor.actorContext, 'a connected program is admitted as its person')
+    assert.equal(await control(programActor.actorContext!), undefined,
+      'a program grant no computer holds never controls')
+  } finally { await f.cleanup() }
+})
+
+test('a standing author outlives their saved sign-in through their computer grant and stops when removed', async () => {
+  const f = await privateAssignmentFixture()
+  try {
+    const saved = f.owner.actionContext.uoaIdentity!
+    const grant = await mintPrivateAssignmentGrant(f, f.ownerId)
+    assert.equal(await f.raw.$transaction(tx => replaceExecutorOwnerProofWithGrant(tx, f.executorId,
+      { sessionCustodyId: saved.assuranceCredentialId!, grant: grant.identity })), true)
+    await f.raw.uoaAssuranceCredential.update({ where: { id: saved.assuranceCredentialId! },
+      data: { expiresAt: new Date(Date.now() - 1_000) } })
+    const origin = { userId: f.ownerId, organizationId: f.organizationId, teamId: f.teamId, uoaIdentity: saved }
+    const input = { authorOrigin: origin, authorUserId: f.ownerId, organizationId: f.organizationId,
+      projectId: f.projectId }
+    const deps = { humanAuthorityAdmission: f.admission, ticketInFlow: async () => true,
+      canEditBoard: async () => true }
+    const author = await prepareStandingPolicyAuthor(f.prisma, input, deps)
+    assert.equal(author?.actionContext.uoaIdentity?.assuranceCredentialId, grant.identity.assuranceCredentialId,
+      'the computer grant stands in for the expired saved sign-in')
+    const owner = await f.raw.executorPrivateSessionOwner.findUniqueOrThrow({ where: { executorId: f.executorId } })
+    assert.equal((await consumeExecutorPrivateSessionOwner(f.prisma, author!, f.executorId,
+      await prepareExecutorPrivateSessionOwner(f.prisma, author!, f.executorId)))?.generationId, owner.generationId,
+    'and the computer\'s own grant controls the computer for ticket work')
+    const ticket = await preparePrivateTicketOwnerGrant(f.admission, { origin, ownerUserId: f.ownerId })
+    assert.equal(ticket.decision.status, 'allowed', 'ticket owner grants use the same stand-in')
+    assert.equal(await prepareStandingPolicyAuthor(f.prisma, { ...input, authorOrigin: { ...origin,
+      uoaIdentity: { ...saved, tokenVersion: 3 } } }, deps), null, 'another epoch never stands in')
+    f.allowed.delete(f.ownerId)
+    assert.equal(await prepareStandingPolicyAuthor(f.prisma, input, deps), null, 'removal from the team stops it')
+    f.allowed.add(f.ownerId)
+    f.setEpoch(f.ownerId, 2)
+    assert.equal(await prepareStandingPolicyAuthor(f.prisma, input, deps), null, 'a token-epoch bump stops it')
   } finally { await f.cleanup() }
 })
 
@@ -105,7 +185,7 @@ test('fresh B keeps independent team use and committed Admin regrant without A o
   } finally { await f.cleanup() }
 })
 
-test('same caller original credential or exact live family continuity renews; same-subject unrelated login and unknown do not', async () => {
+test('any live sign-in of the owner renews, even after the pairing proof was erased; a program, a revoked sign-in and unknown do not', async () => {
   const f = await privateAssignmentFixture()
   try {
     await f.prisma.$transaction(tx => assertExecutorOwnerRenewal(tx, f.owner, f.executorId))
@@ -113,10 +193,27 @@ test('same caller original credential or exact live family continuity renews; sa
     const related = await mintCurrentProof(f, f.ownerId, true)
     await f.prisma.$transaction(tx => assertExecutorOwnerRenewal(tx, related, f.executorId))
     const unrelated = await mintCurrentProof(f, f.ownerId, false)
+    await f.prisma.$transaction(tx => assertExecutorOwnerRenewal(tx, unrelated, f.executorId))
+    assert.deepEqual(await f.prisma.$transaction(tx => renewExecutorOwnerInTransaction(tx, unrelated, f.executorId)),
+      { ownerProofReplaced: false }, 'a live proof from the current epoch is never replaced')
+    await f.raw.uoaAssuranceCredential.delete({ where: { id: originalId } })
+    assert.deepEqual(await f.prisma.$transaction(tx => renewExecutorOwnerInTransaction(tx, unrelated, f.executorId)),
+      { ownerProofReplaced: true }, 'an erased pairing proof recovers from another sign-in, with no new pairing')
+    assert.equal((await f.raw.executor.findUniqueOrThrow({ where: { id: f.executorId } }))
+      .pairingUoaIdentity && (await f.raw.executorPrivateSessionOwner.findUniqueOrThrow({
+      where: { executorId: f.executorId } })).originalAssuranceCredentialId, originalId,
+    'the owner generation keeps its original evidence')
+    const program = await mintPrivateAssignmentGrant(f, f.ownerId)
+    const programActor = await prepareActorHumanAuthority(f.admission, { ...f.sourceFor(f.ownerId),
+      actionContext: { requestId: randomUUID(), uoaIdentity: program.identity } }, { fresh: true })
+    await assert.rejects(f.prisma.$transaction(tx => assertExecutorOwnerRenewal(tx, programActor.actorContext!,
+      f.executorId)), 'a program grant is never a sign-in')
+    const unrelatedId = unrelated.actionContext.uoaIdentity!.assuranceCredentialId!
+    await f.raw.uoaAssuranceCredential.update({ where: { id: unrelatedId }, data: { revokedAt: new Date() } })
     await assert.rejects(f.prisma.$transaction(tx => assertExecutorOwnerRenewal(tx, unrelated, f.executorId)))
-    assert.equal((await f.raw.executor.findUniqueOrThrow({ where: { id: f.executorId } })).pairingUoaIdentity
-      && (await f.raw.executorPrivateSessionOwner.findUniqueOrThrow({ where: { executorId: f.executorId } }))
-        .originalAssuranceCredentialId, originalId)
+    const member = await f.actorFor(f.memberId)
+    await assert.rejects(f.prisma.$transaction(tx => assertExecutorOwnerRenewal(tx, member, f.executorId)),
+      'another person never renews')
     const legacy = await f.raw.executor.create({ data: { organizationId: f.organizationId,
       pairingOwnerUserId: f.ownerId,
       pairingTeamId: f.externalTeamId, pairingUoaIdentity: f.owner.actionContext.uoaIdentity,

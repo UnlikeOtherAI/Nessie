@@ -11,7 +11,8 @@ import { renewExecutorOwnerInTransaction } from '../src/executor-owner-renewal.j
 import { revokeCapturedUoaCredentials } from '../../runtime/src/uoa-revocation-credentials.js'
 import { bindTicketExecutors } from '../src/executor-ticket-binding.js'
 import { originalCodingFixture } from './original-coding-fixture.js'
-import { mintPrivateAssignmentProof } from './private-assignment-fixture.js'
+import { mintPrivateAssignmentGrant, mintPrivateAssignmentProof } from './private-assignment-fixture.js'
+import { prepareActorHumanAuthority } from '@nessie/runtime'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
@@ -27,10 +28,30 @@ dbTest('original private/ticket sources survive run retention and system withdra
       owner: { actorUserId: f.ownerId, agentId: f.agentId } }
     await f.prisma.$transaction(tx => assertExecutorCommandBindingCurrent(tx, started.binding.bindingId,
       { actorContext: f.owner }))
+    // The binding still carries the run's own captured source: another sign-in cannot dispatch it.
     await assert.rejects(f.prisma.$transaction(tx => assertExecutorCommandBindingCurrent(tx,
       started.binding.bindingId, { actorContext: unrelated })), /original sign-in proof/u)
     await assertExecutorMcpCallPayload(f.prisma, started.binding.bindingId, payload, f.owner)
-    await assert.rejects(assertExecutorMcpCallPayload(f.prisma, started.binding.bindingId, payload, unrelated))
+    // Coding-session control binds to the owner, so another live sign-in of the owner is the owner.
+    await assertExecutorMcpCallPayload(f.prisma, started.binding.bindingId, payload, unrelated)
+    await assert.rejects(assertExecutorMcpCallPayload(f.prisma, started.binding.bindingId, payload,
+      await f.actorFor(f.memberId)), 'a different person never controls the owner\'s coding sessions')
+    const program = await mintPrivateAssignmentGrant(f, f.ownerId)
+    const programActor = await prepareActorHumanAuthority(f.admission, { ...f.sourceFor(f.ownerId),
+      actionContext: { requestId: randomUUID(), uoaIdentity: program.identity } }, { fresh: true })
+    assert.ok(programActor.actorContext)
+    await assert.rejects(assertExecutorMcpCallPayload(f.prisma, started.binding.bindingId, payload,
+      programActor.actorContext), 'a program grant no computer holds never controls')
+    const revoked = await mintPrivateAssignmentProof(f, f.ownerId, { sameFamily: false })
+    const revokedId = revoked.actionContext.uoaIdentity!.assuranceCredentialId!
+    await f.raw.uoaAssuranceCredential.update({ where: { id: revokedId }, data: { revokedAt: new Date() } })
+    await assert.rejects(assertExecutorMcpCallPayload(f.prisma, started.binding.bindingId, payload, revoked),
+      'a revoked sign-in never controls')
+    await mintPrivateAssignmentProof(f, f.ownerId, { sameFamily: false })
+    f.setEpoch(f.ownerId, 2)
+    assert.equal((await prepareActorHumanAuthority(f.admission, f.sourceFor(f.ownerId), { fresh: true }))
+      .decision.status, 'denied', 'an older-epoch sign-in is refused before it can reach control')
+    f.setEpoch(f.ownerId, 1)
     const origin = { userId: f.ownerId, organizationId: f.organizationId, teamId: f.teamId, uoaIdentity: original }
     const grant = await preparePrivateTicketOwnerGrant(f.admission, { origin, ownerUserId: f.ownerId })
     assert.ok(grant.grant)

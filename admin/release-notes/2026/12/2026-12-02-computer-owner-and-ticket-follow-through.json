@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "title": "Your computer stays yours, and agents see assigned tickets through",
+  "changes": [
+    "A computer you paired no longer stops answering you when the sign-in you paired it with expires. Any of your current sign-ins controls it, and the computer keeps its own connection renewed while it is online. A computer paired earlier needs one Confirm on its page.",
+    "Signing out everywhere, a password or two-factor change, leaving the team or removing the computer still ends your control.",
+    "An agent working on a ticket assigned to it checks in at least once an hour until the ticket is done, and is told it owns the ticket end to end.",
+    "When an agent has no computer it can use, it says on the ticket what is missing instead of searching for other tools.",
+    "Giving an agent access to a Mac works again.",
+    "Long epic names no longer widen the ticket dialog, the dashboard's trigger list updates after a change, and agents with no local model no longer show Local model offline."
+  ]
+}

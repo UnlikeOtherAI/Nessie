@@ -1,6 +1,6 @@
 import { Readable } from 'node:stream'
-import { isAgentCoreDocumentPage, isKnowledgeConflictError, isMarkdownAttachment,
-  KnowledgeFileVersionConflictError, KnowledgeInferenceOriginError } from '@nessie/knowledge'
+import { coreDocumentFilename, isAgentCoreDocumentPage, isKnowledgeConflictError, isMarkdownAttachment,
+  KnowledgeFileVersionConflictError, KnowledgeInferenceOriginError, MARKDOWN_IMPORT_MAX_BYTES } from '@nessie/knowledge'
 import { collectStream } from '@nessie/runtime'
 import { z } from 'zod'
 import { emitAuditEvent } from '../../services/audit.js'
@@ -11,7 +11,7 @@ import { resolveKnowledgeSpaceWrite } from '../../services/knowledge-space-write
 import { clientsCall } from '../clients-runtime.js'
 import { requireScope } from '../scopes.js'
 import type { McpToolDefinition } from '../tool-context.js'
-import { openMcpDocument } from './document-access.js'
+import { coreDocumentEditRefusal, openMcpDocument } from './document-access.js'
 import { MCP_ATTACHMENT_MAX_BYTES } from './task-activity.js'
 
 const base64 = z.string().max(Math.ceil(MCP_ATTACHMENT_MAX_BYTES / 3) * 4)
@@ -125,7 +125,8 @@ export const documentFileTools = (): McpToolDefinition[] => [
     description: 'Save a new version of any uploaded document in its original format, up to 10 MiB. '
       + 'Supply the complete edited file as base64 and the versionId read as baseVersionId. The filename, MIME '
       + 'and document identity stay the same. A newer version refuses the write; read again and adapt. '
-      + 'Use a format-aware editor for binary documents. Active agent instructions require their dedicated human editor.',
+      + 'Use a format-aware editor for binary documents. An agent\'s AGENTS.md and personality.md (see coreDocuments '
+      + 'in nessie_agent_get) stay Markdown files of that name, and only a person who may edit the agent may save them.',
     inputSchema: { pageId: z.string().uuid(), baseVersionId: z.string().uuid(), contentBase64: base64 },
     run: async (context, input) => {
       const admitted = await openMcpDocument(context, input.pageId as string, 'write')
@@ -133,8 +134,11 @@ export const documentFileTools = (): McpToolDefinition[] => [
       const { page } = admitted
       if (page.kind !== 'file') return { error: 'Use this document kind’s native editing tools.' }
       if (!context.fileService) return { error: 'File storage is unavailable.' }
-      if (await isAgentCoreDocumentPage(context.prisma, page.id)) {
-        return { error: 'Active agent instructions require their dedicated human editor.' }
+      // An agent's instructions take the agent page's edit authority, never the notebook's write access alone.
+      const core = await isAgentCoreDocumentPage(context.prisma, page.id)
+      if (core) {
+        const refusal = await coreDocumentEditRefusal(context, core)
+        if (refusal) return refusal
       }
       if (!page.latestVersion?.attachmentId || page.latestVersion.id !== input.baseVersionId) {
         return { error: 'The document changed. Read its current version again.', retryable: true }
@@ -149,6 +153,13 @@ export const documentFileTools = (): McpToolDefinition[] => [
         select: { filename: true, mime: true },
       })
       if (!attachment) return { error: 'The original document is unavailable.' }
+      if (core && (!isMarkdownAttachment(attachment) || attachment.filename !== coreDocumentFilename(core.role))) {
+        return { code: 'AGENT_CORE_FILE_REQUIRED',
+          error: `Required agent instructions must remain the Markdown file ${coreDocumentFilename(core.role)}` }
+      }
+      if (core && bytes.length > MARKDOWN_IMPORT_MAX_BYTES) {
+        return { code: 'FILE_TOO_LARGE', error: 'Markdown document exceeds the import limit.' }
+      }
       try {
         const outcome = await writeKnowledgeFileVersion({ actor: context.actorContext,
           body: Object.assign(Readable.from([bytes]), { truncated: false }), fileService: context.fileService,
