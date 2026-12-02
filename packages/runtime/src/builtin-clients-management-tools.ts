@@ -1,4 +1,5 @@
 import { CLIENTS_CRM_WATCH_TOOL_ID, CLIENTS_OUTREACH_MANAGE_TOOL_ID, CLIENTS_TEMPLATE_MANAGE_TOOL_ID,
+  CLIENTS_EMAIL_ACCOUNT_MANAGE_TOOL_ID, ClientsEmailAccountManageInputSchema,
   CLIENTS_CRM_PROFILE_READ_TOOL_ID, CLIENTS_CRM_PROFILE_WRITE_TOOL_ID,
   CLIENTS_CRM_READ_TOOL_ID, CLIENTS_CRM_RECORD_WRITE_TOOL_ID, CLIENTS_CRM_SCHEMA_WRITE_TOOL_ID,
   ClientsCrmReadInputSchema, ClientsCrmRecordWriteInputSchema, ClientsCrmSchemaWriteInputSchema,
@@ -68,6 +69,20 @@ export const CLIENTS_MANAGEMENT_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
       + 'requests provider approval and sends no customer message. Current person, team and manager '
       + 'authority match Clients → Outreach → Templates. No customer wake or schedule may act.',
     inputSchema: ClientsTemplateManageInputSchema,
+  },
+  {
+    ...management, id: CLIENTS_EMAIL_ACCOUNT_MANAGE_TOOL_ID, label: 'Manage Email Accounts',
+    summary: 'List, read and edit connected email accounts; never a password or a mail server.',
+    description: 'Work on the email accounts connected in Clients as the live requesting person, inside their '
+      + 'selected team. account_list returns the team’s shared IMAP/SMTP accounts they can see and their own '
+      + 'accounts this agent is allowed to use. account_get returns one account they may edit, with '
+      + 'canChangeServers and canChangeUsername. account_update renames it (changes.label) or changes its '
+      + 'username, ports or transport security in place: Nessie signs in with the stored password to check a '
+      + 'new sign-in before saving it, and nothing is disconnected. A new password, or another mail server, is '
+      + 'typed by the person in Edit on the account’s page and is never an argument. Sharing, transferring, '
+      + 'agent access and disconnecting stay with the person. Google and Microsoft accounts have no stored '
+      + 'sign-in to edit. Inspect the canonical action schema from tool_catalog.',
+    inputSchema: ClientsEmailAccountManageInputSchema,
   },
   {
     ...management, id: CLIENTS_CRM_WATCH_TOOL_ID, label: 'Manage Personal CRM Watches',

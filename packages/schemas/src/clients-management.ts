@@ -8,11 +8,13 @@ import { CrmProfileAdvanceSchema, CrmProfileInstallSchema, CrmProfileMappingWrit
 import { OutreachBatchCreateSchema, OutreachBatchListQuerySchema, OutreachBatchReviewSchema,
   OutreachBatchUpdateSchema, OutreachRecipientQuerySchema, OutreachSettingsUpdateSchema,
 } from './outreach.js'
+import { UpdateMailboxConnectionProgramInputSchema } from './mailbox-connections.js'
 import { MessageTemplateCreateSchema, MessageTemplateListQuerySchema, MessageTemplateUpdateSchema,
   MessageTemplateVariantTranslateSchema, MessageTemplateVariantWriteSchema,
   OutreachWhatsAppSubmitSchema } from './outreach-templates.js'
 
 export const CLIENTS_OUTREACH_MANAGE_TOOL_ID = 'clients_outreach_manage'
+export const CLIENTS_EMAIL_ACCOUNT_MANAGE_TOOL_ID = 'clients_email_account_manage'
 export const CLIENTS_CRM_WATCH_TOOL_ID = 'clients_crm_watch'
 export const CLIENTS_TEMPLATE_MANAGE_TOOL_ID = 'clients_template_manage'
 export const CLIENTS_CRM_PROFILE_READ_TOOL_ID = 'clients_crm_profile_read'
@@ -69,6 +71,17 @@ export const ClientsTemplateManageInputSchema = z.discriminatedUnion('action', [
   z.object({ action: z.literal('whatsapp_submit'), templateId: Id, variantId: Id,
     submission: OutreachWhatsAppSubmitSchema }).strict(),
 ])
+/**
+ * Connected email accounts, as the account page's Edit offers them. A password
+ * and a mail server are typed by the person and are never arguments, so
+ * `changes` is the program schema: name, username, ports and transport.
+ */
+export const ClientsEmailAccountManageInputSchema = z.discriminatedUnion('action', [
+  z.object({ action: z.literal('account_list') }).strict(),
+  z.object({ action: z.literal('account_get'), mailboxConnectionId: Id }).strict(),
+  z.object({ action: z.literal('account_update'), mailboxConnectionId: Id,
+    changes: UpdateMailboxConnectionProgramInputSchema }).strict(),
+])
 export const ClientsCrmProfileReadInputSchema = z.discriminatedUnion('action', [
   z.object({ action: z.literal('catalog') }).strict(),
   z.object({ action: z.literal('status') }).strict(),
@@ -90,6 +103,8 @@ export const ClientsManagementOperationSchema = z.object({ operation: z.literal(
   management: z.discriminatedUnion('tool', [
     z.object({ tool: z.literal(CLIENTS_OUTREACH_MANAGE_TOOL_ID), input: ClientsOutreachManageInputSchema }).strict(),
     z.object({ tool: z.literal(CLIENTS_TEMPLATE_MANAGE_TOOL_ID), input: ClientsTemplateManageInputSchema }).strict(),
+    z.object({ tool: z.literal(CLIENTS_EMAIL_ACCOUNT_MANAGE_TOOL_ID),
+      input: ClientsEmailAccountManageInputSchema }).strict(),
     z.object({ tool: z.literal(CLIENTS_CRM_WATCH_TOOL_ID), input: ClientsCrmWatchInputSchema }).strict(),
     z.object({ tool: z.literal(CLIENTS_CRM_PROFILE_READ_TOOL_ID), input: ClientsCrmProfileReadInputSchema }).strict(),
     z.object({ tool: z.literal(CLIENTS_CRM_PROFILE_WRITE_TOOL_ID), input: ClientsCrmProfileWriteInputSchema }).strict(),

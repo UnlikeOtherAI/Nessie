@@ -14,6 +14,9 @@
   A mailbox an earlier version connected for Clients only is still listed by
   `nessie_clients_channel_mailboxes_list`, to add as a channel.
 
+An agent inside Nessie has the matching tool in its own Clients tools,
+`clients_email_account_manage`; see [private accounts](private-accounts.md#programs-and-the-page).
+
 ## A connected account's settings
 
 These tools mirror an email account's own page, the one **Open mailbox

@@ -6,6 +6,7 @@ import { CrmRecordError } from '../../services/comms/crm-records/provider.js'
 import { createCommsContactAgentOperation } from '../../services/comms/contacts/agent-operations.js'
 import { sendContactActionError } from '../../services/comms/contacts/errors.js'
 import { sendCustomerProviderError } from './customer-read.js'
+import { sendMailboxConnectionRefusal } from '../mailbox-connections.js'
 import { outreachRouteFailure } from './outreach-context.js'
 import type { RouteDeps } from '../types.js'
 
@@ -28,6 +29,8 @@ export const registerCommsContactAgentRoute = (app: FastifyInstance, deps: Route
       if (error instanceof CrmRecordError) return sendApiError(reply, error.status, error.code, error.code,
         undefined, error.createAttemptState ? { createAttemptState: error.createAttemptState } : undefined)
       if (sendCustomerProviderError(reply, error)) return reply
+      // An email account's own refusal: its code and its sentence, as its page shows them.
+      if (sendMailboxConnectionRefusal(reply, error)) return reply
       if (input.action.operation === 'client_management') return outreachRouteFailure(reply, error)
       throw error
     }
