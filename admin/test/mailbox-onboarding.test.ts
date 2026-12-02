@@ -484,8 +484,10 @@ test('nothing a person typed is dropped in silence', () => {
 })
 
 test('a refused edit says what refused, in an edit’s own words', () => {
-  const say = (cause: unknown, details: MailboxConnectionDiagnosis | null, canChangeServers = true) =>
-    mailboxEditFailureMessage(cause, details, { canChangeServers }, (key) => catalogText('mailConnections', key))
+  const say = (cause: unknown, details: MailboxConnectionDiagnosis | null, canChangeServers = true,
+    clientsOnly = false) => mailboxEditFailureMessage(cause, details,
+    { canChangeServers, canChangeUsername: canChangeServers && !clientsOnly, clientsOnly },
+    (key) => catalogText('mailConnections', key))
   assert.equal(say({ code: 'PASSWORD_REQUIRED' }, null), 'Enter the mailbox password to save these settings.',
     'a missing stored password is not a wrong one')
   assert.equal(say({ code: 'CREDENTIAL_REJECTED' }, null),
@@ -502,9 +504,14 @@ test('a refused edit says what refused, in an edit’s own words', () => {
     'We cannot connect securely to this mail server.')
   assert.equal(say({ code: 'NOT_PERMITTED' }, null, false),
     'Only an owner or admin can change this shared mailbox’s mail servers or username.')
-  assert.equal(say({ code: 'NOT_PERMITTED' }, null, true), 'Use a mail server on this address’s own domain.')
+  assert.equal(say({ code: 'NOT_PERMITTED' }, null, true, true),
+    'This mailbox signs in as its own address, on mail servers of its own domain.')
+  assert.equal(say({ code: 'NOT_PERMITTED' }, null, false, true),
+    'This mailbox signs in as its own address, on its provider’s mail servers.')
   assert.equal(say({ code: 'CONNECTION_NOT_FOUND' }, null),
     'This email account changed while you were editing. Close this and open Edit again.')
+  assert.equal(say({ code: 'RATE_LIMITED' }, null),
+    'Nessie has checked this mailbox’s sign-in too many times. Try again in a few minutes.')
   assert.equal(say({ code: 'VALIDATION_ERROR' }, null), 'Could not save these settings.')
 })
 

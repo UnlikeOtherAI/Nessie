@@ -16,6 +16,7 @@ import {
 
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
 import { resolveActingMember, resolveLiveActingMember, type ActingMember } from './access.js'
+import { recordPrivateMailRead } from './mail-presentation-access.js'
 import { formatSection } from './tool-output.js'
 import { resolveWorkerAtRestKeyRing } from '../../at-rest-key-ring.js'
 
@@ -301,16 +302,20 @@ export const runEmailAccountUpdateTool = async (
   const channel = connection.scope === 'team' ? await context.prisma.commsEndpoint.findUnique({
     select: { id: true }, where: { mailboxConnectionId: connection.id },
   }) : null
+  // A private mailbox's settings stay its owner's: what the run learned here is not the room's.
+  if (connection.scope === 'user') recordPrivateMailRead(context, member.userId)
+  // Where the person opens Edit to type a new password or move the mailbox to another server:
+  // its Clients channel, its own account page, or the Clients accounts list when it has neither.
+  const settingsUrl = channel ? `/comms/accounts/${channel.id}`
+    : connection.scope === 'user' ? `/settings/accounts/mailbox:${connection.id}`
+      : member.role === 'owner' || member.role === 'admin' ? `/admin/email-addresses/mailbox:${connection.id}`
+        : '/comms/accounts'
   return {
     inputSummary: `accountId=${connection.id} changed=${changed.join(',')}`,
+    // What was asked for and what it became; the rest of the account's settings are on its page.
     outputPreview: JSON.stringify({
-      accountId: connection.id, address: connection.address, label: connection.label,
-      username: connection.username, status: connection.status,
-      imapHost: connection.imapHost, imapPort: connection.imapPort, imapSecurity: connection.imapSecurity,
-      smtpHost: connection.smtpHost, smtpPort: connection.smtpPort, smtpSecurity: connection.smtpSecurity,
-      // Where the person opens Edit to type a new password or move the mailbox to another server.
-      settingsUrl: channel ? `/comms/accounts/${channel.id}`
-        : `${connection.scope === 'team' ? '/admin/email-addresses' : '/settings/accounts'}/mailbox:${connection.id}`,
+      accountId: connection.id, address: connection.address, changed, label: connection.label,
+      settingsUrl, status: connection.status,
     }),
     toolName: 'email_account_update',
   }

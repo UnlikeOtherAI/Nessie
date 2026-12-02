@@ -290,7 +290,8 @@
     "changedMeanwhile": "This email account changed while you were editing. Close this and open Edit again.",
     "serversLocked": "Only an owner or admin can change this shared mailbox’s mail servers or username.",
     "usernameFixed": "This mailbox signs in as its own address, on mail servers of its own domain.",
-    "ownDomainOnly": "Use a mail server on this address’s own domain.",
-    "encryptedOnly": "Only encrypted TLS or STARTTLS connections are supported. For a mail server you change, Nessie tries the standard ports unless you type a different one."
+    "encryptedOnly": "Only encrypted TLS or STARTTLS connections are supported. For a mail server you change, Nessie tries the standard ports unless you type a different one.",
+    "providerServers": "This mailbox signs in as its own address, on its provider’s mail servers.",
+    "tooManyChecks": "Nessie has checked this mailbox’s sign-in too many times. Try again in a few minutes."
   }
 }

@@ -290,7 +290,8 @@
     "changedMeanwhile": "Tento e-mailový účet se během úprav změnil. Zavřete okno a otevřete úpravy znovu.",
     "serversLocked": "Poštovní servery a uživatelské jméno této sdílené schránky může změnit jen vlastník nebo správce.",
     "usernameFixed": "Tato schránka se přihlašuje svou vlastní adresou a používá poštovní servery vlastní domény.",
-    "ownDomainOnly": "Použijte poštovní server na doméně této adresy.",
-    "encryptedOnly": "Podporujeme jen šifrovaná spojení TLS nebo STARTTLS. U poštovního serveru, který změníte, Nessie vyzkouší běžné porty, pokud nezadáte jiný."
+    "encryptedOnly": "Podporujeme jen šifrovaná spojení TLS nebo STARTTLS. U poštovního serveru, který změníte, Nessie vyzkouší běžné porty, pokud nezadáte jiný.",
+    "providerServers": "Tato schránka se přihlašuje svou vlastní adresou a používá poštovní servery svého poskytovatele.",
+    "tooManyChecks": "Nessie ověřovala přihlášení k této schránce příliš mnohokrát. Zkuste to znovu za několik minut."
   }
 }

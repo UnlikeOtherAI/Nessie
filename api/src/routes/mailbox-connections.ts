@@ -19,7 +19,7 @@ import {
   MailboxConnectionError,
   createMailboxConnection,
   deleteMailboxConnection,
-  hasGmailMailboxScopes,
+  gmailInboxUsable,
   listMailboxConnectionsForUser,
   loadManageableMailboxConnection,
   presentMailboxConnection,
@@ -61,6 +61,7 @@ const STATUS_BY_REFUSAL: Record<string, number> = {
   invalid_address: 400,
   not_permitted: 403,
   password_required: 400,
+  rate_limited: 429,
   server_unavailable: 503,
   team_not_found: 404,
   test_failed: 400,
@@ -155,6 +156,8 @@ export const registerMailboxConnectionRoutes = (
         address: storedAddress,
         organizationId: input.organizationId,
         ownerUserId: input.actor.userId,
+        // A mailbox that needs its password again is still theirs to open and repair in Edit.
+        status: { not: 'disabled' },
       },
     })
     if (own) return { id: own.id, kind: 'mailbox_connection', scope: 'user' }
@@ -182,7 +185,7 @@ export const registerMailboxConnectionRoutes = (
     // account-existence oracle for somebody else's connection.
     if (input.provider === 'google' || input.provider === 'microsoft') {
       const comms = await prisma.commsConnection.findFirst({
-        select: { grantedScopes: true, id: true, status: true },
+        select: { disabledCapabilities: true, grantedScopes: true, id: true, status: true },
         where: {
           externalUserId: storedAddress,
           organizationId: input.organizationId,
@@ -192,12 +195,12 @@ export const registerMailboxConnectionRoutes = (
           teamId: input.actor.teamId,
         },
       })
-      // A Google sign-in whose mail does not work now (no mail permission, or it
-      // needs signing in again) is not a connected mailbox. Answering "already
-      // connected" would end the flow that repairs it: Google's sign-in adds the
-      // permission to that same account.
-      const mailWorks = input.provider !== 'google'
-        || (comms?.status === 'active' && hasGmailMailboxScopes(comms.grantedScopes))
+      // A sign-in whose mail does not work now is not a connected mailbox: one
+      // that needs signing in again, or a Google one whose inbox cannot be read
+      // (no permission, send only, or switched off here). Answering "already
+      // connected" would end the flow that repairs it: the provider's sign-in
+      // renews that same account and adds the permission.
+      const mailWorks = comms?.status === 'active' && (input.provider !== 'google' || gmailInboxUsable(comms))
       if (comms && mailWorks) return { id: comms.id, kind: 'comms_connection' }
     }
     return undefined

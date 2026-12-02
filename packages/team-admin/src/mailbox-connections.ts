@@ -59,6 +59,8 @@ export type MailboxConnectionRefusal =
   | 'credential_rejected'
   /** An edit that needs the password typed with it: nothing was sent to any mail server. */
   | 'password_required'
+  /** Too many sign-in proofs in a short time: nothing was sent to any mail server. */
+  | 'rate_limited'
   | 'invalid_certificate'
   | 'server_unavailable'
   | 'test_failed'

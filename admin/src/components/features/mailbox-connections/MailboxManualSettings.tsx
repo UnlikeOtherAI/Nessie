@@ -27,7 +27,7 @@ type MailboxManualSettingsProps = {
   label: string
   /** Why some fields below cannot be changed by this person; shown under them. */
   lockNote?: string | null
-  /** The mail servers stay as they are: only an owner or admin moves a shared mailbox. */
+  /** The mail servers, their ports and transport stay as they are. */
   lockServers?: boolean
   /** The username stays as it is. */
   lockUsername?: boolean
@@ -57,8 +57,9 @@ type ServerSettingsProps = {
   /** Connecting: an empty port or transport means "work it out". An edit always states both. */
   automatic: boolean
   direction: 'Incoming' | 'Outgoing'
+  /** This person may not change where the mailbox signs in: server, port and transport stay. */
+  disabled: boolean
   host: string
-  hostDisabled: boolean
   onHostChange: (value: string) => void
   onPortChange: (value: string) => void
   onSecurityChange: (value: MailboxTransportSecurity | '') => void
@@ -69,8 +70,8 @@ type ServerSettingsProps = {
 const ServerSettings = ({
   automatic,
   direction,
+  disabled,
   host,
-  hostDisabled,
   onHostChange,
   onPortChange,
   onSecurityChange,
@@ -88,7 +89,7 @@ const ServerSettings = ({
       <span className="text-[color:var(--tx2)]">{leg} {t('setup.mailServer').toLowerCase()}</span>
       <input
         className="admin-input"
-        disabled={hostDisabled}
+        disabled={disabled}
         maxLength={253}
         onChange={(event) => onHostChange(event.target.value)}
         placeholder={`${incoming ? 'imap' : 'smtp'}.example.com`}
@@ -100,6 +101,7 @@ const ServerSettings = ({
       <input
         aria-label={`${leg}: ${t('setup.port')}`}
         className="admin-input"
+        disabled={disabled}
         inputMode="numeric"
         onChange={(event) => onPortChange(event.target.value)}
         placeholder={automatic ? t('setup.automatic') : undefined}
@@ -111,6 +113,7 @@ const ServerSettings = ({
       <select
         aria-label={`${leg}: ${t('setup.security')}`}
         className="admin-input"
+        disabled={disabled}
         onChange={(event) => onSecurityChange(event.target.value as MailboxTransportSecurity | '')}
         value={security}
       >
@@ -200,7 +203,7 @@ export const MailboxManualSettings = ({
       automatic={!edit}
       direction="Incoming"
       host={imapHost}
-      hostDisabled={lockServers}
+      disabled={lockServers}
       onHostChange={onImapHostChange}
       onPortChange={onImapPortChange}
       onSecurityChange={onImapSecurityChange}
@@ -211,7 +214,7 @@ export const MailboxManualSettings = ({
       automatic={!edit}
       direction="Outgoing"
       host={smtpHost}
-      hostDisabled={lockServers}
+      disabled={lockServers}
       onHostChange={onSmtpHostChange}
       onPortChange={onSmtpPortChange}
       onSecurityChange={onSmtpSecurityChange}

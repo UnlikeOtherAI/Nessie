@@ -210,20 +210,24 @@ dbTest('sharing proved one sign-in: only an owner or admin moves a shared mailbo
   const manager = f.target(f.shared, f.as(f.member))
   for (const change of [
     { imapHost: 'mail.mine.test', password: 'typed' }, { smtpHost: 'smtp.mine.test', password: 'typed' },
-    { username: 'somebody-else' },
+    { username: 'somebody-else' }, { smtpPort: 587 }, { imapSecurity: 'starttls' as const },
   ]) {
     await assert.rejects(
       updateMailboxConnection(f.prisma, { ...manager, ...change }, { encryptionSecret: key, ...mail }),
       { refusal: 'not_permitted' }, 'managing the channel is not a way round the proof sharing took')
   }
   assert.equal(mail.dialled.length, 0, 'refused before any dial')
-  // What was proved stays editable where it was proved: a name, a new password, a port.
+  // What was proved stays editable where it was proved: a name and a new password.
+  await f.prisma.mailboxConnection.update({ where: { id: f.shared.id }, data: { authorizationOrigin: { by: 'admin' } } })
   const saved = await updateMailboxConnection(f.prisma,
-    { ...manager, label: 'Support desk', password: 'next-password', smtpPort: 587 }, { encryptionSecret: key, ...mail })
-  assert.deepEqual([mail.dialled[0]?.imapHost, mail.dialled[0]?.smtpHost, mail.dialled[0]?.username],
-    ['imap.example.test', 'smtp.example.test', f.shared.address])
-  assert.deepEqual([saved.label, saved.smtpPort], ['Support desk', 587])
+    { ...manager, label: 'Support desk', password: 'next-password' }, { encryptionSecret: key, ...mail })
+  assert.deepEqual([mail.dialled[0]?.imapHost, mail.dialled[0]?.smtpHost, mail.dialled[0]?.smtpPort,
+    mail.dialled[0]?.username], ['imap.example.test', 'smtp.example.test', 465, f.shared.address])
+  assert.equal(saved.label, 'Support desk')
   assert.equal(await password(f.prisma, f.shared.id), 'next-password')
+  assert.deepEqual((await f.prisma.mailboxConnection.findUniqueOrThrow({ where: { id: f.shared.id } }))
+    .authorizationOrigin, { by: 'admin' },
+  'the owner or admin the arrival watcher answers to is not replaced by a channel manager')
   // The form is told before it asks.
   const told = async (connection: { id: string }, actor: ReturnType<typeof f.as>) => {
     const record = await readEditableMailboxConnection(f.prisma, f.target(connection, actor))
@@ -233,9 +237,49 @@ dbTest('sharing proved one sign-in: only an owner or admin moves a shared mailbo
   assert.deepEqual(await told(f.shared, f.as(f.admin, 'admin')), [true, true])
   assert.deepEqual(await told(f.personal, f.as(f.owner)), [true, true])
   assert.deepEqual(await told(f.clients, f.as(f.member)), [true, false])
+  const read = await readEditableMailboxConnection(f.prisma, f.target(f.shared, f.as(f.member)))
+  assert.equal('agentIds' in read, false, 'a channel manager is not told who else may use the mailbox')
+  assert.equal(read.clientsOnly, false)
   await assert.rejects(updateMailboxConnection(f.prisma,
     { ...f.target(f.clients, f.as(f.member)), username: 'somebody-else' }, { encryptionSecret: key, ...mail }),
   { refusal: 'not_permitted' }, 'a Clients address signs in as itself')
+})
+
+dbTest('a manager grant taken away while an edit is proved does not save it', async (t) => {
+  const f = await fixture(t)
+  const channel = await f.channel(f.shared.id, f.shared.address, f.shared.label, false)
+  const resolveSignIn: typeof resolveMailboxSignIn = async (input) => {
+    await f.prisma.commsEndpointGrant.deleteMany({ where: { endpointId: channel.id, userId: f.member.id } })
+    return servers().resolveSignIn(input)
+  }
+  await assert.rejects(updateMailboxConnection(f.prisma,
+    { ...f.target(f.shared, f.as(f.member)), password: 'too-late' }, { encryptionSecret: key, resolveSignIn }),
+  { refusal: 'connection_not_found' })
+  assert.equal(await password(f.prisma, f.shared.id), 'stored-password')
+})
+
+// Two edits overlap: the second moves the mailbox and rotates its password between
+// the first one's read of the servers and its read of the stored password.
+dbTest('a password stored by a concurrent move is never dialled on the old servers', async (t) => {
+  const f = await fixture(t)
+  const mail = servers()
+  const admin = f.target(f.shared, f.as(f.admin, 'admin'))
+  const real = f.prisma.mailboxConnectionCredential
+  let moved = false
+  const racing = new Proxy(f.prisma, { get: (client, property, receiver) => property !== 'mailboxConnectionCredential'
+    ? Reflect.get(client, property, receiver)
+    : new Proxy(real, { get: (model, name, self) => name !== 'findUnique' ? Reflect.get(model, name, self)
+      : async (args: never) => {
+        if (!moved) {
+          moved = true
+          await updateMailboxConnection(f.prisma, { ...admin, imapHost: 'mail.moved.test', password: 'moved-password' },
+            { encryptionSecret: key, ...servers() })
+        }
+        return real.findUnique(args)
+      } }) })
+  await assert.rejects(updateMailboxConnection(racing as PrismaClient, { ...admin, smtpPort: 587 },
+    { encryptionSecret: key, ...mail }), { refusal: 'connection_not_found' })
+  assert.equal(mail.dialled.length, 0, 'the first edit read the new password and must not use it anywhere')
 })
 
 dbTest('a mailbox whose stored password is gone asks for it, and says so in its own code', async (t) => {

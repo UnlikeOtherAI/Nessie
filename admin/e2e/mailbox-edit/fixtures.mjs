@@ -42,7 +42,9 @@ export const createEditFixture = () => {
     if (path === '/api/accounts') return json({ accounts: listed ? [account()] : [] })
     // The owner of a private mailbox may change everything about its sign-in.
     if (path === `/api/mailbox-connections/${id}` && method === 'GET') {
-      return json({ ...connection, canChangeServers: true, canChangeUsername: true })
+      // The edit read carries no agent list; JSON drops the undefined key.
+      return json({ ...connection, agentIds: undefined, canChangeServers: true, canChangeUsername: true,
+        clientsOnly: false })
     }
     if (path === `/api/mailbox-connections/${id}` && method === 'PATCH') {
       const body = request.postDataJSON()

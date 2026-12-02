@@ -290,7 +290,8 @@
     "changedMeanwhile": "Questo account email è cambiato mentre lo modificavi. Chiudi questa finestra e apri di nuovo Modifica.",
     "serversLocked": "Solo un proprietario o un amministratore può cambiare i server di posta o il nome utente di questa casella condivisa.",
     "usernameFixed": "Questa casella accede con il proprio indirizzo, su server di posta del proprio dominio.",
-    "ownDomainOnly": "Usa un server di posta del dominio di questo indirizzo.",
-    "encryptedOnly": "Sono supportate solo connessioni TLS o STARTTLS cifrate. Per un server di posta che cambi, Nessie prova le porte standard, a meno che tu non ne indichi un’altra."
+    "encryptedOnly": "Sono supportate solo connessioni TLS o STARTTLS cifrate. Per un server di posta che cambi, Nessie prova le porte standard, a meno che tu non ne indichi un’altra.",
+    "providerServers": "Questa casella accede con il proprio indirizzo, sui server di posta del suo provider.",
+    "tooManyChecks": "Nessie ha verificato troppe volte l’accesso a questa casella. Riprova tra qualche minuto."
   }
 }
