@@ -9,62 +9,119 @@ struct ChatDraftScope: Equatable {
   let team: String
 }
 
+/// One composer's unsent state. Edits are written to the device a moment after they stop, and a send that has
+/// started is written at once (`flush`), so a relaunch finds the words, the uploaded files and any send whose
+/// outcome was never confirmed. While `attempt` is set the words and files are fixed: only a retry may change it.
 @Observable final class ChatComposerDraft {
-  var text = "" {
-    didSet { if text != oldValue { messageKey = UUID() } }
-  }
-  var alsoSend = false {
-    didSet { if alsoSend != oldValue { messageKey = UUID() } }
-  }
-  var attachments: [ChatValue] = [] {
-    didSet { if attachments != oldValue { messageKey = UUID() } }
-  }
-  var mentions: [String: String] = [:] {
-    didSet { if mentions != oldValue { messageKey = UUID() } }
-  }
-  private(set) var messageKey = UUID()
+  var text = "" { didSet { if text != oldValue { changed() } } }
+  var alsoSend = false { didSet { if alsoSend != oldValue { changed() } } }
+  var attachments: [ChatDraftFile] = [] { didSet { if attachments != oldValue { changed() } } }
+  /// Agents picked from the `@` list, by id. Only an agent still named in the text is addressed.
+  var agents: [String: String] = [:] { didSet { if agents != oldValue { changed() } } }
+  /// People picked from the `@` list, by id.
+  var people: [String: String] = [:] { didSet { if people != oldValue { changed() } } }
+  var attempt: ChatSendAttempt? { didSet { if attempt != oldValue { changed() } } }
   var sending = false
-  var attachmentBusy = false
-  var hasContent: Bool { !text.isEmpty || !attachments.isEmpty }
+  /// Uploads and removals in flight; nothing is sent while any are.
+  var busyFiles = 0
+  var attachmentBusy: Bool { busyFiles > 0 }
+  var hasContent: Bool { !text.isEmpty || !attachments.isEmpty || attempt != nil }
+  var locked: Bool { attempt != nil }
 
+  @ObservationIgnored private var persist: ((ChatStoredDraft) -> Void)?
+  @ObservationIgnored private var pending: DispatchWorkItem?
+  @ObservationIgnored private var restoring = false
+
+  var stored: ChatStoredDraft {
+    ChatStoredDraft(text: text, alsoSend: alsoSend, attachments: attachments, agents: agents, people: people,
+      attempt: attempt)
+  }
+
+  /// Attaches the draft to its file and fills it with what that file holds.
+  func restore(from store: ChatDraftStore, destination: String) {
+    restoring = true
+    if let saved = store.read(destination) {
+      text = saved.text
+      alsoSend = saved.alsoSend
+      attachments = saved.attachments
+      agents = saved.agents
+      people = saved.people
+      attempt = saved.attempt
+    }
+    restoring = false
+    persist = { store.write(destination, $0) }
+  }
+
+  private func changed() {
+    guard !restoring, persist != nil else { return }
+    pending?.cancel()
+    let work = DispatchWorkItem { [weak self] in self?.flush() }
+    pending = work
+    DispatchQueue.main.asyncAfter(deadline: .now() + 0.4, execute: work)
+  }
+
+  /// Writes the draft now. A send calls this before its request so the attempt outlives the process.
+  func flush() {
+    pending?.cancel()
+    pending = nil
+    persist?(stored)
+  }
+
+  /// A sent or discarded draft: nothing is left of it on the device.
   func clear() {
+    restoring = true
     text = ""
     alsoSend = false
     attachments.removeAll()
-    mentions.removeAll()
-    messageKey = UUID()
+    agents.removeAll()
+    people.removeAll()
+    attempt = nil
+    restoring = false
+    flush()
+  }
+
+  /// The route owner left: keep what is stored and stop writing.
+  func release() {
+    flush()
+    persist = nil
   }
 }
 
-/// Drafts survive route owners within one admitted session and stay in memory.
+/// Drafts follow a person, a team and a server: each destination keeps its own, in memory while its route is
+/// open and on the device after that (`ChatDraftStore`).
 final class ChatDrafts {
   private struct Destination: Hashable {
     let channel: String
     let thread: String?
     let replyRoot: String?
+    var key: String { [channel, thread ?? "-", replyRoot ?? "-"].joined(separator: "/") }
   }
 
   let scope: ChatDraftScope
+  private let store: ChatDraftStore
   private var entries: [Destination: ChatComposerDraft] = [:]
 
-  init(scope: ChatDraftScope) { self.scope = scope }
+  init(scope: ChatDraftScope) {
+    self.scope = scope
+    store = ChatDraftStore(scope: scope)
+  }
 
-  func composer(channel: String, thread: String? = nil, replyRoot: String? = nil)
-    -> ChatComposerDraft
-  {
+  func composer(channel: String, thread: String? = nil, replyRoot: String? = nil) -> ChatComposerDraft {
     let destination = Destination(channel: channel, thread: thread, replyRoot: replyRoot)
     if let existing = entries[destination] { return existing }
     let draft = ChatComposerDraft()
+    draft.restore(from: store, destination: destination.key)
     entries[destination] = draft
     return draft
   }
 
   func hasDraft(channel: String, thread: String?, replyRoot: String?) -> Bool {
-    entries[Destination(channel: channel, thread: thread, replyRoot: replyRoot)]?.hasContent == true
+    composer(channel: channel, thread: thread, replyRoot: replyRoot).hasContent
   }
 
+  /// The session ended or moved to another team: what is stored stays, scoped to its own person and team.
   func clear() {
-    entries.values.forEach { $0.clear() }
+    entries.values.forEach { $0.release() }
     entries.removeAll()
   }
 }

@@ -8,10 +8,24 @@ struct ChatMentions {
   }
   private let names: [String]
   private let targets: [String: Set<Target>]
+  /// Who the composer's `@` list offers: the team's active people, then its agents.
+  let candidates: [Candidate]
+
+  struct Candidate: Hashable, Identifiable {
+    let id: String
+    let label: String
+    let isAgent: Bool
+  }
 
   init(people: [ChatValue] = [], agents: [ChatValue] = []) {
     var targets: [String: Set<Target>] = [:]
-    for (kind, entries) in [("user", people.filter { $0["deactivatedAt"] == .null }), ("agent", agents)] {
+    let active = people.filter { $0["deactivatedAt"] == .null }
+    candidates = (active.map { ($0, false) } + agents.map { ($0, true) }).compactMap { entry, isAgent in
+      let label = entry[isAgent ? "name" : "displayName"].text.trimmingCharacters(in: .whitespacesAndNewlines)
+      guard !label.isEmpty, UUID(uuidString: entry.id) != nil else { return nil }
+      return Candidate(id: entry.id, label: label, isAgent: isAgent)
+    }
+    for (kind, entries) in [("user", active), ("agent", agents)] {
       for entry in entries {
         let label = entry[kind == "user" ? "displayName" : "name"].text
           .trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
@@ -108,5 +122,39 @@ struct ChatMentions {
       content[start..<end].link = link
     }
     return content
+  }
+
+  /// People and agents whose name starts what was typed after an `@`, people first.
+  func suggestions(for prefix: String) -> [Candidate] {
+    candidates.filter { prefix.isEmpty || $0.label.localizedCaseInsensitiveContains(prefix) }
+  }
+
+  /// The people a draft addresses, as the web composer reads them. A picked person keeps their identity while
+  /// their name is still in the text; the rest of the text is resolved by name, longest name first. A name two
+  /// people share addresses nobody until one of them is picked.
+  func addressedPeople(in text: String, picked: [String: String]) -> (ids: [String], ambiguous: Bool) {
+    var plain = text
+    var selected: [String] = []
+    for (id, label) in picked.sorted(by: { $0.value.count > $1.value.count }) {
+      guard let found = plain.range(of: "@" + label) else { continue }
+      plain.replaceSubrange(found, with: String(repeating: " ", count: label.count + 1))
+      if !selected.contains(id) { selected.append(id) }
+    }
+    var byName: [String: [String]] = [:]
+    for person in candidates where !person.isAgent { byName[person.label.lowercased(), default: []].append(person.id) }
+    let longestFirst = byName.keys.sorted { $0.count > $1.count }
+    var cursor = plain.startIndex
+    while let marker = plain[cursor...].firstIndex(of: "@") {
+      cursor = plain.index(after: marker)
+      let tail = plain[cursor...].lowercased()
+      guard let name = longestFirst.first(where: { name in
+        guard tail.hasPrefix(name) else { return false }
+        guard let next = tail.dropFirst(name.count).first else { return true }
+        return !(next.isASCII && (next.isLetter || next.isNumber || next == "_"))
+      }), let ids = byName[name] else { continue }
+      if ids.count > 1 { return ([], true) }
+      if let id = ids.first, !selected.contains(id) { selected.append(id) }
+    }
+    return (selected, false)
   }
 }
