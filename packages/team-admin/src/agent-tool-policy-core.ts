@@ -140,6 +140,19 @@ export const stripProtectedAgentToolPolicy =
   stripProtectedExplicitToolPolicy
 
 /**
+ * Set some ordinary keys and keep every other one: the requested ordinary
+ * policy built from the locked row itself, so two callers changing different
+ * tools at once never undo each other. The result still goes through the
+ * generic (or advertising) merge, which refuses an explicit-grant key and
+ * carries the stored explicit grants forward.
+ */
+export const applyOrdinaryToolPolicyChanges = async (
+  tx: PrismaClient | Prisma.TransactionClient,
+  locked: unknown,
+  changes: Record<string, boolean>,
+): Promise<Record<string, boolean>> => ({ ...await stripProtectedAgentToolPolicy(tx, locked), ...changes })
+
+/**
  * Merge only the requested keys. Revocation removes existing `true` grants,
  * while preserving explicit `false` entries and every unrelated verdict.
  */

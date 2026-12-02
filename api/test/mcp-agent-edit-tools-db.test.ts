@@ -129,6 +129,16 @@ dbTest('a program edits an agent\'s settings and instruction files as the person
     const unchanged = await owner('nessie_doc_source_read', { pageId: identity.pageId })
     assert.equal(unchanged.payload.versionId, after.payload.versionId)
 
+    // Two programs switching different ordinary tools at once each keep the other's change.
+    const [left, right] = await Promise.all([
+      owner('nessie_agent_access_set', { agentId, tools: { mcp_edit_probe_a: true } }),
+      owner('nessie_agent_access_set', { agentId, tools: { mcp_edit_probe_b: false } }),
+    ])
+    assert.equal(left.isError || right.isError, false, JSON.stringify([left.payload, right.payload]))
+    const row2 = await prisma.agent.findUniqueOrThrow({ where: { id: agentId } })
+    const stored = row2.toolPolicy as Record<string, unknown>
+    assert.deepEqual({ a: stored.mcp_edit_probe_a, b: stored.mcp_edit_probe_b }, { a: true, b: false })
+
     // Reach is read by anybody who may see the agent; a member sees its own policy keys.
     const reach = await owner('nessie_agent_access_get', { agentId })
     assert.equal(reach.isError, false, JSON.stringify(reach.payload))
