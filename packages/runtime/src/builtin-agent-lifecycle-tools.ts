@@ -59,7 +59,7 @@ updateLifecycleTool.parameters.properties = {
   visibility: {
     type: 'string',
     enum: ['private', 'team'],
-    description: 'Change whose the trigger is. Made private it becomes the asking person's own; made team it '
+    description: 'Change whose the trigger is. Made private it belongs to the person asking; made team it '
       + `stops using their access. ${TRIGGER_VISIBILITY_RULE}`,
   },
 }

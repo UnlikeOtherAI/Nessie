@@ -51,7 +51,7 @@ export const TRIGGER_VISIBILITY_RULE =
   + 'and connected accounts. "team": everybody who can use the agent sees it, and its runs act as the agent, '
   + 'with the access the agent has in the team. Left out, a schedule is private and anything else is team. '
   + 'Chosen for manual, scheduled, interval, webhook and open event triggers; a ticket, document or catalogue '
-  + 'event trigger is always team, and a Personal Assistant's or a private agent's is always private.'
+  + 'event trigger is always team, and a trigger of the Personal Assistant or of a private agent is always private.'
 
 export const ManualTriggerConfigSchema = z
   .object({ prompt: promptField })
