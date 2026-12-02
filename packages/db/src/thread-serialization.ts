@@ -120,6 +120,7 @@ const DRAINS_ALONE_PURPOSES: ReadonlySet<string> = new Set([
   CLIENTS_REPLY_PURPOSE,
   CLIENTS_SERVICE_PURPOSE,
   EMAIL_TRIGGER_REPLY_PURPOSE,
+  'crm_record_watch',
 ])
 
 /**
