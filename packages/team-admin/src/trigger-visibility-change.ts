@@ -1,7 +1,11 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
-import type { AgentTriggerType, AgentVisibility, AuthorizedActionContext, ScheduledTriggerLaunchOrigin } from '@nessie/schemas'
+import type {
+  AgentTriggerType, AgentVisibility, AuthorizedActionContext, ScheduledTriggerLaunchOrigin,
+} from '@nessie/schemas'
 
-import { approvesAsCarriedPerson, CARRIED_AUTHORITY_CONFIG_KEY, stampCarriedAuthority } from './trigger-carried-authority.js'
+import {
+  approvesAsCarriedPerson, CARRIED_AUTHORITY_CONFIG_KEY, stampCarriedAuthority,
+} from './trigger-carried-authority.js'
 import { TriggerConfigRefusalError } from './trigger-config-refusal.js'
 import { verifyTriggerLaunchOrigin } from './trigger-origin-authority.js'
 import {

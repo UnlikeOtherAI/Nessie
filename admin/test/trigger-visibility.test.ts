@@ -71,7 +71,8 @@ test('the editor does not ask where the answer is not the person\'s to give', ()
   const catalogue = form({ triggerType: 'event', email: undefined,
     internalEvent: { event: 'board.issue_arrived' as never, values: {} } })
   assert.equal(triggerVisibilityIsChosen(catalogue, SHARED), false, 'a catalogue event wakes the agent as itself')
-  assert.equal(triggerVisibilityIsChosen(form({ triggerType: 'event' }), SHARED), false, 'an email trigger is its mail owner\'s')
+  assert.equal(triggerVisibilityIsChosen(form({ triggerType: 'event' }), SHARED), false,
+    'an email trigger belongs to the person whose mail it answers')
   const sentry = form({ triggerType: 'webhook' })
   sentry.webhook = { ...sentry.webhook!, source: 'sentry' }
   assert.equal(triggerVisibilityIsChosen(sentry, SHARED), false)
