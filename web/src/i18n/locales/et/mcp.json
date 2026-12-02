@@ -386,7 +386,7 @@
         "clientsSend": "Kõik, mida klient saab: vastus, esimene e-kiri või tekstisõnum. Ei ole kunagi märgitud, kui inimene seda ei märgi",
         "websiteTools": "Sinu meeskonna registreeritud veebilehe lehetööriistad, mida käitatakse hostitud brauseris, mida sa võid juhtida. Ei ole kunagi märgitud, kui inimene seda ei märgi",
         "agentsRead": "Agendid, keda näed, kuidas iga agent on seadistatud ja millised alamagendid talle tööd annavad",
-        "agentsWrite": "Agentide loomine, nende juhiste ja mudelitaseme muutmine ning alamagentide andmine. Ei ole kunagi märgitud, kui inimene seda ei märgi",
+        "agentsWrite": "Agentide loomine ja nende muutmine, mida sa võid muuta: nende seaded, juhised, oskused, alamagendid, mälestused, meeskonnaruumid, käivitajad, tööriistad, pilvebrauser ja arvutid. Seda ei märgita kunagi, välja arvatud juhul, kui inimene märgib selle ise",
         "calendarRead": "Sinu meeskonna kalender niivõrd, kui iga inimene seda näitab, ajad, mil inimesed on koos vabad, ning sinu enda tööajad ja puhkus",
         "calendarWrite": "Sinu enda tööajad, puhkus ja see, mida sinu meeskond sinu kalendrist näeb, ning kohtumise planeerimine sinu kalendrisse, mis saadab külalistele kutse. Ei ole kunagi märgitud, kui inimene seda ei märgi"
       },

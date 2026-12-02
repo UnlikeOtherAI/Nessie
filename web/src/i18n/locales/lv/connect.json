@@ -46,10 +46,27 @@
     "items": [
       "<strong>Uzdevumi:</strong> atrast projektus un dēļus, izveidot, rediģēt un pārvietot uzdevumus, komentēt, pievienot failus un pārvaldīt etiķetes, uzdevumu veidus un kontrolsarakstus.",
       "<strong>Dokumenti:</strong> lasīt jūsu zināšanu telpas, sagatavot un rediģēt dokumentus un spreadsheets un lūgt jums publicēt vienu no tiem.",
-      "<strong>Clients:</strong> lasiet atļautās klientu sarunas un kontaktus, pārvaldiet sarunas un sarakstus, kā arī sagatavojiet jaunumus vai uzrunas. Klientu atbildēm un uzrunu nosūtīšanai nepieciešama <strong>Message customers</strong>. Jaunumus joprojām nosūta persona."
+      "<strong>Clients:</strong> lasiet atļautās klientu sarunas un kontaktus, pārvaldiet sarunas un sarakstus, kā arī sagatavojiet jaunumus vai uzrunas. Klientu atbildēm un uzrunu nosūtīšanai nepieciešama <strong>Message customers</strong>. Jaunumus joprojām nosūta persona.",
+      "<strong>Aģenti:</strong> lasiet aģentus, kurus redzat, un to iestatījumus. Ar <strong>Veidot un mainīt aģentus</strong> varat arī izveidot aģentus un mainīt tos, kurus drīkstat rediģēt."
     ],
     "phoneVerification": "Lai apstiprinātu savu tālruņa numuru, atver lietotnes sniegto saiti un ievadi īsziņā saņemto kodu rīkā Nessie.",
     "start": "Sāciet sarunu ar kaut ko līdzīgu “uzskaiti manus Nessie projektus”."
+  },
+  "agents": {
+    "title": "Mainiet aģentu no savienotas lietotnes",
+    "text": [
+      "Savienojot atzīmējiet <strong>Veidot un mainīt aģentus</strong>, un lietotne var mainīt jebkuru aģentu, kuru drīkstat rediģēt, tāpat kā to dara aģenta lapa Nessie. Jautājiet vienkāršos vārdos, piemēram: „dodiet Copywriter mūsu pārdošanas prasmi un pamodiniet to katru darbdienu plkst. 9:00”."
+    ],
+    "items": [
+      "<strong>Iestatījumi:</strong> vārds, amats, norādījumi, personība, modeļa līmenis, domāšana un pūles, darba konteksts, balss, kurā tas runā zvanā, kontrolsaraksti un katras palaišanas noklusējuma kredītlimits.",
+      "<strong>AGENTS.md un personality.md:</strong> lietotne lasa un saglabā šos failus ar saviem dokumentu rīkiem. Faili saglabā savus nosaukumus, un saglabāt tos var tikai tas, kas drīkst rediģēt aģentu.",
+      "<strong>Prasmes, apakšaģenti, atmiņas, komandu telpas un palaidēji:</strong> kuras prasmes tas izmanto, kam nodod darbu, vai tas glabā atmiņas, kurās komandu telpās ir un kas to pamodina.",
+      "<strong>Rīki, mākoņa pārlūkprogramma un datori:</strong> ko aģents drīkst izmantot, kā to rāda tā <strong>Access</strong>, un kuros datoros tas var strādāt."
+    ],
+    "after": [
+      "Katrai izmaiņai nepieciešams tāds pats statuss kā aģenta lapā. Aizsargātajiem rīkiem, mākoņa pārlūkprogrammai, komandu telpām un kontrolsaraksta slēdzim nepieciešams organizācijas īpašnieks vai administrators. Ļaut aģentam izmantot datoru prasa personu, kas pārvalda šo datoru.",
+      "Aģenta portrets, webhook parakstīšanas noslēpums, aģenta nodošana un dzēšana paliek tikai Nessie."
+    ]
   },
   "mail": {
     "heading": "Jautājumi par jūsu pastu",

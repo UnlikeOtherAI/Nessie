@@ -46,10 +46,27 @@
     "items": [
       "<strong>Biletat:</strong> gjen projekte dhe tabela, krijon, redakton dhe zhvendos biletat, komenton, bashkëngjit skedarë, dhe menaxhon etiketat, llojet e biletave dhe listat e kontrollit.",
       "<strong>Dokumentet:</strong> lexon hapësirat tuaja të njohurive, harton dhe redakton dokumente dhe spreadsheet-e, dhe të kërkon të publikosh një të tillë.",
-      "<strong>Klientët:</strong> lexoni bisedat dhe kontaktet e lejuara të klientëve, menaxhoni bisedat dhe listat dhe përgatitni buletine ose kontakte. Përgjigjet e klientëve dhe dërgimet e kontakteve kërkojnë <strong>Mesazho klientët</strong>. Dërgimi i buletineve mbetet në dorë të një personi."
+      "<strong>Klientët:</strong> lexoni bisedat dhe kontaktet e lejuara të klientëve, menaxhoni bisedat dhe listat dhe përgatitni buletine ose kontakte. Përgjigjet e klientëve dhe dërgimet e kontakteve kërkojnë <strong>Mesazho klientët</strong>. Dërgimi i buletineve mbetet në dorë të një personi.",
+      "<strong>Agjentët:</strong> lexoni agjentët që shihni dhe si është konfiguruar secili. Me <strong>Krijo dhe ndrysho agjentë</strong>, mund të krijoni gjithashtu agjentë dhe të ndryshoni ata që keni leje t’i redaktoni."
     ],
     "phoneVerification": "Për të verifikuar numrin e telefonit, hapni lidhjen që ju jep aplikacioni dhe vendosni kodin e SMS-së në Nessie.",
     "start": "Nisni një bisedë me diçka si “listo projektet e mia në Nessie”."
+  },
+  "agents": {
+    "title": "Ndrysho një agjent nga një aplikacion i lidhur",
+    "text": [
+      "Shënoni <strong>Krijo dhe ndrysho agjentë</strong> kur lidheni dhe aplikacioni mund të ndryshojë çdo agjent që keni leje ta redaktoni, siç e bën faqja e agjentit në Nessie. Pyesni me fjalë të thjeshta, për shembull „i jep Copywriter-it aftësinë tonë të shitjeve dhe e zgjon çdo ditë pune në 9:00“."
+    ],
+    "items": [
+      "<strong>Cilësimet:</strong> emri, puna, udhëzimet, personaliteti, niveli i modelit dhe i të menduarit, përpjekja, konteksti i punës, zëri me të cilin flet në një thirrje, to-dos dhe kufiri i parazgjedhur i kredive për çdo ekzekutim.",
+      "<strong>AGENTS.md dhe personality.md:</strong> aplikacioni i lexon dhe i ruan këto skedarë me mjetet e tij për dokumente. Ato e mbajnë emrin e tyre, dhe vetëm dikush që mund ta redaktojë agjentin mund t’i ruajë.",
+      "<strong>Aftësi, nënagjentë, kujtesa, dhoma ekipi dhe trigerë:</strong> cilat aftësi përdor, t’i cakton punë kujt, nëse mban kujtesa, në cilat dhoma ekipi është dhe çfarë e zgjon.",
+      "<strong>Mjete, shfletues në cloud dhe kompjuterë:</strong> çfarë mund të përdorë agjenti, siç e tregon <strong>Qasja</strong>, dhe në cilët kompjuterë mund të punojë."
+    ],
+    "after": [
+      "Çdo ndryshim kërkon të njëjtin nivel si në faqen e agjentit. Mjetet e mbrojtura, shfletuesi në cloud, dhomat e ekipit dhe ndërrimi i to-dos kërkojnë pronar ose administrator të organizatës. Lejimi i një agjenti të përdorë një kompjuter kërkon dikë që e menaxhon atë kompjuter.",
+      "Portreti i agjentit, sekreti i nënshkrimit të një webhook-u, transferimi i një agjenti dhe fshirja e tij mbeten në Nessie."
+    ]
   },
   "mail": {
     "heading": "Pyetje për postën tuaj",

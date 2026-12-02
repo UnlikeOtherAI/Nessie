@@ -386,7 +386,7 @@
         "clientsSend": "Çdo gjë që merr një klient: një përgjigje, një email i parë ose një tekst. Kurrë nuk shënohet përveç nëse e shënon vetë personi",
         "websiteTools": "Mjetet e faqes së regjistruar të ekipit tuaj, të operuara në një shfletues të hostuar që mund ta kontrolloni. Kurrë nuk shënohet përveç nëse e shënon vetë personi",
         "agentsRead": "Agjentët që mund të shihni, si është konfiguruar secili dhe cilëve nën-agjentë u jep punë secili",
-        "agentsWrite": "Krijimi i agjentëve, ndryshimi i udhëzimeve dhe nivelit të modelit të tyre, dhe dhënia e nën-agjentëve. Kurrë nuk shënohet përveç nëse e shënon vetë personi",
+        "agentsWrite": "Krijimi i agjentëve dhe ndryshimi i atyre që keni leje t’i redaktoni: cilësimet, udhëzimet, aftësitë, nënagjentët, kujtesat, dhomat e ekipit, trigerët, mjetet, shfletuesi në cloud dhe kompjuterët. Nuk shënohet kurrë, përveç nëse e shënon vetë personi",
         "calendarRead": "Kalendari i ekipit tuaj sa shihet nga secili person, kur njerëzit janë të lirë bashkë, dhe orari juaj i punës dhe mungesat",
         "calendarWrite": "Orari juaj i punës, mungesat dhe ajo që ekipi sheh nga kalendari juaj, dhe planifikimi i një takimi në kalendarin tuaj, i cili u dërgon ftesë të ftuarve. Kurrë nuk shënohet përveç nëse e shënon vetë personi"
       },

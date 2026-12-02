@@ -46,10 +46,27 @@
     "items": [
       "<strong>Tickets:</strong> buscar proyectos y tableros, crear, editar y mover tickets, comentar, adjuntar archivos y gestionar etiquetas, tipos de ticket y listas de comprobación.",
       "<strong>Documentos:</strong> leer tus espacios de conocimiento, redactar y editar documentos y spreadsheets, y pedirte que publiques uno.",
-      "<strong>Clientes:</strong> lee las conversaciones y los contactos de clientes permitidos, gestiona conversaciones y listas y prepara boletines o comunicaciones. Las respuestas a clientes y los envíos de comunicaciones necesitan <strong>Enviar mensajes a clientes</strong>. El envío de boletines sigue estando a cargo de una persona."
+      "<strong>Clientes:</strong> lee las conversaciones y los contactos de clientes permitidos, gestiona conversaciones y listas y prepara boletines o comunicaciones. Las respuestas a clientes y los envíos de comunicaciones necesitan <strong>Enviar mensajes a clientes</strong>. El envío de boletines sigue estando a cargo de una persona.",
+      "<strong>Agentes:</strong> consulta los agentes que puedes ver y cómo está configurado cada uno. Con <strong>Crear y cambiar agentes</strong>, también puedes crear agentes y cambiar los que puedes editar."
     ],
     "phoneVerification": "Para verificar tu número de teléfono, abre el enlace que te da la aplicación e introduce el código del SMS en Nessie.",
     "start": "Inicia una conversación con algo como «enumera mis proyectos de Nessie»."
+  },
+  "agents": {
+    "title": "Cambiar un agente desde una aplicación conectada",
+    "text": [
+      "Marca <strong>Crear y cambiar agentes</strong> al conectarte, y la aplicación podrá cambiar cualquier agente que puedas editar, igual que lo hace la página del agente en Nessie. Pídelo con palabras sencillas, por ejemplo: «dale al Copywriter nuestra habilidad de ventas y despiértalo cada día laborable a las 9:00»."
+    ],
+    "items": [
+      "<strong>Ajustes:</strong> nombre, puesto, instrucciones, personalidad, nivel de modelo y de razonamiento, esfuerzo, contexto de trabajo, la voz con la que habla en una llamada, tareas pendientes y el límite de créditos por defecto para cada ejecución.",
+      "<strong>AGENTS.md y personality.md:</strong> la aplicación lee y guarda estos archivos con sus herramientas de documentos. Conservan sus nombres, y solo quien puede editar el agente puede guardarlos.",
+      "<strong>Habilidades, subagentes, recuerdos, salas de equipo y disparadores:</strong> qué habilidades usa, a quién le delega trabajo, si guarda recuerdos, en qué salas de equipo está y qué lo activa.",
+      "<strong>Herramientas, navegador en la nube y ordenadores:</strong> lo que el agente puede usar, tal como lo muestra su <strong>Acceso</strong>, y en qué ordenadores puede trabajar."
+    ],
+    "after": [
+      "Cada cambio requiere el mismo nivel que en la página del agente. Las herramientas protegidas, el navegador en la nube, las salas de equipo y el interruptor de tareas pendientes necesitan un propietario o administrador de la organización. Permitir que un agente use un ordenador requiere a alguien que gestione ese ordenador.",
+      "El retrato de un agente, la clave secreta de firma de un webhook, transferir un agente y eliminarlo siguen en Nessie."
+    ]
   },
   "mail": {
     "heading": "Preguntar por tu correo",

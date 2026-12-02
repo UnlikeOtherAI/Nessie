@@ -386,7 +386,7 @@
         "clientsSend": "Rud ar bith a fhaigheann custaiméir: freagra, ríomhphost tosaigh nó téacs. Ní chliceáiltear riamh é mura gcliceálann an duine é",
         "websiteTools": "Uirlisí leathanaigh shuíomh clárúcháin do fhoirne, a oibrítear i mbrabhsálaí óstáilte is féidir leat a rialú. Ní chliceáiltear riamh é mura gcliceálann an duine é",
         "agentsRead": "Na gníomhairí a fheiceann tú, conas atá gach ceann socraithe, agus na fo-ghníomhairí a thugann obair dóibh",
-        "agentsWrite": "Gníomhairí a chruthú, a dtreoracha agus a leibhéal samhla a athrú, agus fo-ghníomhairí a thabhairt dóibh. Ní chliceáiltear riamh é mura gcliceálann an duine é",
+        "agentsWrite": "Gníomhairí a chruthú agus na cinn is féidir leat a chur in eagar a athrú: a socruithe, treoracha, scileanna, fo-ghníomhairí, cuimhní, seomraí foirne, sprioctha, uirlisí, brabhsálaí scamallach agus ríomhairí. Ní chuirtear tic leis riamh mura gcuireann an duine tic leis",
         "calendarRead": "Féilire d'fhoirne mar a thaispeánann gach duine é, na hamanna ina bhfuil daoine saor le chéile, agus d'uaireanta oibre féin agus d'am saoire",
         "calendarWrite": "Do uaireanta oibre, am saoire agus cad a fheiceann d'fhoireann de do fhéilire, agus cruinniú a sceidealú ar do fhéilire, rud a sheolann cuireadh chuig a haíonna. Ní chliceáiltear riamh é mura gcliceálann an duine é"
       },

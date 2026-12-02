@@ -400,7 +400,8 @@
       "Agent kuulub ühele meeskonnale. Teised sinu organisatsiooni meeskonnad ei näe kunagi tema, tema vestlusi ega tema dokumente.",
       "Keegi teine ei näe sinu privaatseid agente, sealhulgas organisatsiooni omanikud ja administraatorid.",
       "Iga e-kiri, mille agent kirjutab, ootab, kuni inimene vajutab <strong>Saada</strong>.",
-      "Agentidega rääkimise, nende töö suunamise ja nende küsimustele vastamise kohta vaata <conversations>agendiga töötamist</conversations>."
+      "Agentidega rääkimise, nende töö suunamise ja nende küsimustele vastamise kohta vaata <conversations>agendiga töötamist</conversations>.",
+      "Ühendatud rakendus, nagu ChatGPT või Claude, saab sinu eest agenti muuta, kui lubad <strong>Loo ja muuda agente</strong>; vaata <connectAgents>Muuda agenti ühendatud rakendusest</connectAgents>."
     ]
   }
 }

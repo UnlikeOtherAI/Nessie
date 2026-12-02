@@ -196,6 +196,22 @@
       "Kolonna, kuras uzdevumus aģents ņem, rāda <strong>Aģenta darbplūsma</strong> un aģenta vārdu. Kartīte, pie kuras aģents strādā, to parāda, un uzdevums rāda aģenta progresu. Pārvietojot uzdevumu uz Pabeigts vai pārpiešķirot to, aģenta darbs pie tā beidzas. Jaunu darbu sāk tikai cilvēka darbība dēlī; aģents nekad nesāk pats."
     ]
   },
+  "startedWork": {
+    "title": "Kad aģents sāk strādāt pie jūsu uzdevuma",
+    "text": [
+      "Kad piešķirat uzdevumu aģentam vai pārvietojat to kolonnā, kas sāk aģenta darbu, aģents jūsu sarunā ar to nosūta kartīti <strong>Darbs sākts</strong>."
+    ],
+    "items": [
+      "Kartītē redzams uzdevums, darba statuss un <strong>Atvērt darba pavedienu</strong>, kur aģents publicē savu progresu. Lai atvērtu uzdevumu, atlasiet to.",
+      "Jautājiet aģentam par darbu tajā pašā sarunā. Tas atceras, ka nosūtīja kartīti.",
+      "Privāts aģents stāsta tikai savam īpašniekam.",
+      "Aģents ir atbildīgs par uzdevumu līdz tā pabeigšanai. Kamēr darbs ir aktīvs, tas to pārbauda vismaz reizi stundā.",
+      "Ja darbam nepieciešams dators un aģentam nav pieejams neviens, tas uzdevumā komentē, kas trūkst, un mēģina vēlreiz stundas laikā."
+    ],
+    "after": [
+      "Kodēšanas darbs jūsu datoros, tostarp tas, kuru kodēšanas aģentu tas izmanto, aprakstīts sadaļā <development>Izstrāde</development>."
+    ]
+  },
   "words": {
     "title": "Ko nozīmē vārdi",
     "items": [

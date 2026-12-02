@@ -46,10 +46,27 @@
     "items": [
       "<strong>Tickets:</strong> Projekte und Boards finden, Tickets anlegen, bearbeiten und verschieben, kommentieren, Dateien anhängen sowie Labels, Ticket-Typen und Checklisten verwalten.",
       "<strong>Dokumente:</strong> Ihre Wissensbereiche lesen, Dokumente und Spreadsheets entwerfen und bearbeiten und Sie bitten, eines zu veröffentlichen.",
-      "<strong>Kunden:</strong> Erlaubte Kundengespräche und Kontakte lesen, Unterhaltungen und Listen verwalten sowie Newsletter oder Kontaktaufnahmen vorbereiten. Für Kundenantworten und das Versenden von Nachrichten ist <strong>Kunden kontaktieren</strong> erforderlich. Newsletter werden weiterhin von einer Person versendet."
+      "<strong>Kunden:</strong> Erlaubte Kundengespräche und Kontakte lesen, Unterhaltungen und Listen verwalten sowie Newsletter oder Kontaktaufnahmen vorbereiten. Für Kundenantworten und das Versenden von Nachrichten ist <strong>Kunden kontaktieren</strong> erforderlich. Newsletter werden weiterhin von einer Person versendet.",
+      "<strong>Agenten:</strong> die Agenten lesen, die Sie sehen, und wie jeder eingerichtet ist. Mit <strong>Agenten erstellen und ändern</strong> außerdem Agenten erstellen und diejenigen ändern, die Sie bearbeiten dürfen."
     ],
     "phoneVerification": "Öffne den Link aus der App und gib den SMS-Code in Nessie ein, um deine Telefonnummer zu bestätigen.",
     "start": "Beginnen Sie eine Unterhaltung mit etwas wie „Liste meine Nessie-Projekte auf“."
+  },
+  "agents": {
+    "title": "Einen Agenten aus einer verbundenen App ändern",
+    "text": [
+      "Setzen Sie beim Verbinden den Haken bei <strong>Agenten erstellen und ändern</strong>, dann kann die App jeden Agenten ändern, den Sie bearbeiten dürfen, so wie es die Agent-Seite in Nessie tut. Fragen Sie in einfachen Worten, zum Beispiel „Gib dem Copywriter unseren Verkaufs-Skill und wecke ihn werktags um 9:00.“"
+    ],
+    "items": [
+      "<strong>Einstellungen:</strong> Name, Aufgabe, Anweisungen, Persönlichkeit, Modellstufe und Denkweise, Aufwand, Arbeitskontext, die Stimme, mit der er bei einem Anruf spricht, To-dos und das Standard-Kreditlimit für jeden Lauf.",
+      "<strong>AGENTS.md und personality.md:</strong> Die App liest und speichert diese Dateien mit ihren Dokumentwerkzeugen. Sie behalten ihre Namen, und nur wer den Agenten bearbeiten darf, kann sie speichern.",
+      "<strong>Skills, Unter-Agenten, Erinnerungen, Team-Räume und Trigger:</strong> welche Skills er nutzt, an wen er Arbeit übergibt, ob er Erinnerungen behält, in welchen Team-Räumen er ist und was ihn weckt.",
+      "<strong>Werkzeuge, Cloud-Browser und Computer:</strong> was der Agent verwenden darf, wie es sein Bereich <strong>Zugriff</strong> zeigt, und auf welchen Computern er arbeiten darf."
+    ],
+    "after": [
+      "Jede Änderung braucht dieselbe Berechtigung wie auf der Agent-Seite. Geschützte Werkzeuge, der Cloud-Browser, Team-Räume und der To-dos-Schalter brauchen einen Organisationsinhaber oder Administrator. Einem Agenten einen Computer freigeben kann nur, wer diesen Computer verwaltet.",
+      "Das Porträt eines Agenten, der Signaturschlüssel eines Webhook-Triggers, das Übertragen und das Löschen eines Agenten bleiben in Nessie."
+    ]
   },
   "mail": {
     "heading": "Fragen zu deinen E-Mails",

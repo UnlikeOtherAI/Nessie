@@ -196,6 +196,22 @@
       "Bir ajanın görevlerini aldığı bir sütun <strong>Ajan iş akışı</strong> ve ajanın adını gösterir. Bir ajanın üzerinde çalıştığı bir kart bunu gösterir ve görev ajanın ilerlemesini gösterir. Görevi Tamamlandı’ya taşımak ya da yeniden atamak, ajanın o görevdeki işini sonlandırır. Yeni işi yalnızca bir kişinin panodaki eylemi başlatır; bir ajan kendi kendini asla başlatmaz."
     ]
   },
+  "startedWork": {
+    "title": "Bir ajan görevinizde çalışmaya başladığında",
+    "text": [
+      "Bir görevi bir ajana atadığınızda ya da ajanın işini başlatan bir sütuna taşıdığınızda, ajan sizinle olan konuşmanızda size bir <strong>Çalışma başladı</strong> kartı gönderir."
+    ],
+    "items": [
+      "Kartta görev, işin durumu ve <strong>İş konuşmasını aç</strong> bulunur; ajan ilerlemesini burada paylaşır. Açmak için görevi seçin.",
+      "Aynı konuşmada ajana iş hakkında soru sorun. Kartı gönderdiğini hatırlar.",
+      "Özel bir ajan yalnızca sahibine bilgi verir.",
+      "Ajan, iş bitene kadar görevin sahibidir. İş devam ederken en az saatte bir kontrol eder.",
+      "İş bir bilgisayar gerektiriyorsa ve ajan için uygun bir bilgisayar yoksa, görevde neyin eksik olduğunu yazar ve bir saat içinde yeniden dener."
+    ],
+    "after": [
+      "Bilgisayarlarınızdaki kodlama işi, hangi kodlama ajanını kullandığı dahil, <development>Geliştirme</development> bölümünde ele alınır."
+    ]
+  },
   "words": {
     "title": "Sözcüklerin anlamı",
     "items": [

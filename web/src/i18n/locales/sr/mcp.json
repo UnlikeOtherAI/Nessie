@@ -386,7 +386,7 @@
         "clientsSend": "Sve što kupac primi: odgovor, prvi imejl ili tekstualnu poruku. Nikada se ne štikira osim ako to osoba ne štikira",
         "websiteTools": "Alati stranice registrovanog sajta vašeg tima, koji rade u pregledaču u oblaku kojim smete da upravljate. Nikada se ne štikira osim ako to osoba ne štikira",
         "agentsRead": "Agenti koje vidite, kako je svaki podešen i kojim podagentima svaki predaje posao",
-        "agentsWrite": "Pravljenje agenata, menjanje njihovih uputstava i nivoa modela i dodeljivanje podagenata. Nikada se ne štikira osim ako to osoba ne štikira",
+        "agentsWrite": "Pravljenje agenata i menjanje onih koje smete da uređujete: njihova podešavanja, uputstva, veštine, podagenti, memorije, timske sobe, okidači, alati, pregledač u oblaku i računari. Nikad nije označeno dok to osoba ne označi",
         "calendarRead": "Kalendar vašeg tima onoliko koliko ga svaka osoba prikazuje, kada su ljudi zajedno slobodni, i vaše radno vreme i odsustva",
         "calendarWrite": "Vaše radno vreme, odsustva i šta vaš tim vidi iz vašeg kalendara, i zakazivanje sastanka u vašem kalendaru, uz pozivnice gostima. Nikada se ne štikira osim ako to osoba ne štikira"
       },

@@ -46,10 +46,27 @@
     "items": [
       "<strong>Zadaci:</strong> pronalazi projekte i table, pravi, menja i pomera zadatke, komentariše, prilaže fajlove i upravlja oznakama, vrstama zadataka i kontrolnim listama.",
       "<strong>Dokumenti:</strong> čita vaše prostore za znanje, pravi nacrte i menja dokumente i spreadsheete, i traži od vas da objavite jedan.",
-      "<strong>Klijenti:</strong> čitajte dopuštene razgovore s klijentima i kontakte, upravljajte razgovorima i spisakima te pripremajte biltene ili kampanje. Odgovori klijenata i slanje kampanja zahtijevaju <strong>Pošalji poruku klijentima</strong>. Slanje biltena ostaje na osobi."
+      "<strong>Klijenti:</strong> čitajte dopuštene razgovore s klijentima i kontakte, upravljajte razgovorima i spisakima te pripremajte biltene ili kampanje. Odgovori klijenata i slanje kampanja zahtijevaju <strong>Pošalji poruku klijentima</strong>. Slanje biltena ostaje na osobi.",
+      "<strong>Agenti:</strong> čitajte agente koje vidite i kako su podešeni. Sa <strong>Pravljenje i menjanje agenata</strong> možete i da pravite agente i da menjate one koje smete da uređujete."
     ],
     "phoneVerification": "Da biste potvrdili broj telefona, otvorite link iz aplikacije i unesite SMS kod u Nessie.",
     "start": "Počnite razgovor nečim poput „izlistaj moje Nessie projekte“."
+  },
+  "agents": {
+    "title": "Menjanje agenta iz povezane aplikacije",
+    "text": [
+      "Ako pri povezivanju označite <strong>Pravljenje i menjanje agenata</strong>, aplikacija može da promeni bilo kog agenta kojeg smete da uređujete, kao što to može stranica agenta u Nessieju. Zatražite običnim rečima, na primer „dajte Copywriteru našu veštinu prodaje i svakog radnog dana u 9:00 ga probudite“."
+    ],
+    "items": [
+      "<strong>Podešavanja:</strong> ime, posao, uputstva, ličnost, nivo modela i razmišljanja, napor, radni kontekst, glas kojim govori u pozivu, to-do stavke i podrazumevana granica kredita za svako pokretanje.",
+      "<strong>AGENTS.md i personality.md:</strong> aplikacija čita i čuva ove fajlove svojim alatima za dokumente. Zadržavaju svoja imena, a sačuvati ih može samo onaj ko sme da uređuje agenta.",
+      "<strong>Veštine, podagenti, memorije, timske sobe i okidači:</strong> koje veštine koristi, kome prosleđuje posao, da li pamti memorije, u kojim je timskim sobama i šta ga budi.",
+      "<strong>Alati, pregledač u oblaku i računari:</strong> šta agent sme da koristi, kako to prikazuje njegov <strong>Pristup</strong> i na kojim računarima sme da radi."
+    ],
+    "after": [
+      "Svaka izmena zahteva isti nivo ovlašćenja kao na stranici agenta. Zaštićeni alati, pregledač u oblaku, timske sobe i prekidač to-do stavki zahtevaju vlasnika ili administratora organizacije. Dozvola agentu da koristi računar zahteva nekoga ko upravlja tim računarom.",
+      "Agentov portret, tajni ključ za potpisivanje webhooka, prenos agenta i njegovo brisanje ostaju u Nessieju."
+    ]
   },
   "mail": {
     "heading": "Pitanja o vašoj pošti",

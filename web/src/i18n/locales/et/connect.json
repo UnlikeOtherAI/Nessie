@@ -46,10 +46,27 @@
     "items": [
       "<strong>Piletid:</strong> leida projekte ja tahvleid, luua, muuta ja liigutada pileteid, kommenteerida, lisada faile ning hallata silte, pileti tüüpe ja kontrollnimekirju.",
       "<strong>Dokumendid:</strong> lugeda oma teadmistealasid, koostada ja muuta dokumente ning spreadsheeteid ning paluda sinult dokumendi avaldamist.",
-      "<strong>Clients:</strong> loe lubatud kliendivestlusi ja kontakte, halda vestlusi ja loendeid ning valmista ette uudiskirju või pöördumisi. Klientidele vastamiseks ja pöördumiste saatmiseks on vaja õigust <strong>Message customers</strong>. Uudiskirju saadab endiselt inimene."
+      "<strong>Clients:</strong> loe lubatud kliendivestlusi ja kontakte, halda vestlusi ja loendeid ning valmista ette uudiskirju või pöördumisi. Klientidele vastamiseks ja pöördumiste saatmiseks on vaja õigust <strong>Message customers</strong>. Uudiskirju saadab endiselt inimene.",
+      "<strong>Agendid:</strong> loe nähtavaid agente ja nende seadistust. Õigusega <strong>Loo ja muuda agente</strong> saab luua agente ja muuta ka neid, mida sa võid muuta."
     ],
     "phoneVerification": "Telefoninumbri kinnitamiseks ava rakenduse saadetud link ja sisesta SMS-kood Nessies.",
     "start": "Alusta vestlust näiteks lausega „loetle mu Nessie projektid“."
+  },
+  "agents": {
+    "title": "Muuda agenti ühendatud rakendusest",
+    "text": [
+      "Kui ühendad, märgi <strong>Loo ja muuda agente</strong>, ja rakendus saab muuta iga agenti, mida sa võid muuta, samamoodi nagu teeb agendi leht Nessies. Küsi tavalises keeles, näiteks „anna Copywriterile meie müügioskus ja ärata ta iga tööpäev kell 9:00“."
+    ],
+    "items": [
+      "<strong>Seaded:</strong> nimi, amet, juhised, isiksus, mudeli tase, mõtlemine ja pingutus, töökontekst, hääl, millega ta kõnes räägib, kontrollnimekirjad ning iga käivituse vaikimisi kulupiir.",
+      "<strong>AGENTS.md ja personality.md:</strong> rakendus loeb ja salvestab neid faile oma dokumendiriistadega. Failid säilitavad oma nimed ning need saab salvestada ainult see, kes võib agenti muuta.",
+      "<strong>Oskused, alamagendid, mälestused, meeskonnaruumid ja käivitajad:</strong> milliseid oskusi ta kasutab, kellele ta tööd annab, kas ta hoiab mälestusi, milliste meeskonnaruumide liige ta on ja mis teda äratab.",
+      "<strong>Tööriistad, pilvebrauser ja arvutid:</strong> mida agent võib kasutada, nagu näitab tema <strong>Access</strong>, ja millistes arvutites ta võib töötada."
+    ],
+    "after": [
+      "Iga muudatus nõuab sama staatust, mis agendi lehel. Kaitstud tööriistad, pilvebrauser, meeskonnaruumid ja kontrollnimekirjade lüliti vajavad organisatsiooni omanikku või administraatorit. Agendile arvuti kasutamise lubamine nõuab inimest, kes seda arvutit haldab.",
+      "Agendi portree, webhooki allkirjastamissaladus, agendi üleandmine ja kustutamine jäävad ainult Nessiesse."
+    ]
   },
   "mail": {
     "heading": "Küsimused oma posti kohta",

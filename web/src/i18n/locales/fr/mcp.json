@@ -386,7 +386,7 @@
         "clientsSend": "Tout ce que reçoit un client : une réponse, un premier e-mail ou un SMS. Jamais coché sauf si la personne le coche",
         "websiteTools": "Les outils de page du site web enregistré de votre équipe, utilisés dans un navigateur hébergé que vous pouvez contrôler. Jamais coché sauf si la personne le coche",
         "agentsRead": "Les agents que vous voyez, leur configuration et les sous-agents auxquels chacun confie du travail",
-        "agentsWrite": "Créer des agents, modifier leurs instructions et leur niveau de modèle, et leur donner des sous-agents. Jamais coché, sauf si la personne le coche",
+        "agentsWrite": "Créer des agents et modifier ceux que vous pouvez éditer : leurs paramètres, instructions, compétences, sous-agents, souvenirs, salons d’équipe, déclencheurs, outils, navigateur cloud et ordinateurs. Jamais coché sauf si la personne le coche",
         "calendarRead": "Le calendrier de votre équipe, dans la mesure où chacun le montre, les moments où les personnes sont libres ensemble, ainsi que vos propres horaires de travail et absences",
         "calendarWrite": "Vos propres horaires de travail, vos absences et ce que votre équipe voit de votre calendrier, et la planification d’une réunion dans votre calendrier, qui invite ses participants. Jamais coché, sauf si la personne le coche"
       },

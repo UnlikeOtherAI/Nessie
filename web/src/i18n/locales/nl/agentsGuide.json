@@ -400,7 +400,8 @@
       "Een agent hoort bij één team. Andere teams in je organisatie zien hem, zijn gesprekken of zijn documenten nooit.",
       "Niemand anders ziet je privéagents, ook eigenaars en beheerders van de organisatie niet.",
       "Elke e-mail die een agent schrijft, wacht tot een persoon op <strong>Verzenden</strong> drukt.",
-      "Om met agents te praten, hun werk bij te sturen en te antwoorden op wat ze vragen, zie <conversations>werken met een agent</conversations>."
+      "Om met agents te praten, hun werk bij te sturen en te antwoorden op wat ze vragen, zie <conversations>werken met een agent</conversations>.",
+      "Een verbonden app zoals ChatGPT of Claude kan een agent voor je wijzigen zodra je <strong>Agents maken en wijzigen</strong> toestaat; zie <connectAgents>Een agent wijzigen vanuit een verbonden app</connectAgents>."
     ]
   }
 }

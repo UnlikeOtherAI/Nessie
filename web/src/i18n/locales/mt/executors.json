@@ -38,6 +38,20 @@
       "lastAdmin": "Il-qsim ma’ proġett jew mat-tim kollu jħalli wkoll l-amministraturi tat-tim jimmaniġġaw il-kompjuter. Is-sjieda tal-organizzazzjoni waħedha ma tagħti l-ebda aċċess għall-kompjuter personali ta’ ħadd, u kompjuter konness ma’ tim wieħed qatt ma jidher f’tim ieħor. L-użu ta’ kompjuter ma jiftaħx il-konversazzjonijiet ta’ ħadd ieħor fuqu."
     }
   },
+  "ownerControl": {
+    "title": "Ibqa’ fil-kontroll tal-kompjuter tiegħek",
+    "text": [
+      "Kompjuter li konnettejt jibqa’ taħt il-kontroll tiegħek sakemm xi wieħed mill-login tiegħek f’Nessie jkun validu. Ma jiddipendix mill-login li użajt biex tikkonnettjah, u waqt li jkun online jżomm il-konnessjoni tiegħu aġġornata.",
+      "Dawn xorta jtemmu l-kontroll tiegħek: l-iskonnettjar minn kullimkien, il-bidla tal-password jew tal-login b’żewġ fatturi, it-tluq mit-tim u t-tneħħija tal-kompjuter."
+    ],
+    "steps": [
+      "Iftaħ il-kompjuter f’<strong>Amministrazzjoni</strong> › <strong>Kompjuters</strong>.",
+      "Jekk il-paġna tiegħu tgħid li Nessie ma tistax tikkonferma li għadu tiegħek, agħżel <strong>Ikkonferma li hu tiegħi</strong>."
+    ],
+    "after": [
+      "Kompjuter konness qabel Diċembru 2026 jeħtieġ dan darba. Hekk ukoll kull kompjuter wara li tiskonnettja minn kullimkien jew tibdel il-password jew il-login b’żewġ fatturi. Il-buttuna tarahom biss int, bħala sid."
+    ]
+  },
   "operations": {
     "heading": "X’jista’ verament jagħmel aġent bi kompjuter",
     "intro": "Il-vokabolarju tal-operazzjonijiet huwa fiss fil-kodiċi, mhux issettjat għal kull tqegħid. Jinqasam f’żewġ partijiet, u l-qasma tiddeċiedi x’jeħtieġ tinstalla: xi operazzjonijiet Nessie Computer jservihom mid-direttorju temporanju tiegħu stess mingħajr ebda magna virtwali, u l-bqija jeħtieġu VM guest għal kull sessjoni fuq il-host.",

@@ -196,6 +196,22 @@
       "Veerg, mille piletid agent võtab, näitab <strong>Agendi töövoogu</strong> ja agendi nime. Kaart, mille kallal agent töötab, näitab seda, ja pilet näitab agendi edenemist. Pileti liigutamine valmis või selle ümbermääramine lõpetab agendi töö sellel. Uue töö alustab ainult inimese tegevus tahvlil; agent ei alusta iseenesest kunagi."
     ]
   },
+  "startedWork": {
+    "title": "Kui agent alustab sinu pileti kallal",
+    "text": [
+      "Kui määrad pileti agendile või viid selle veergu, mis alustab agendi töö, saadab agent sulle sinu vestluses temaga kaardi <strong>Töö on alanud</strong>."
+    ],
+    "items": [
+      "Kaardil on pilet, töö olek ja <strong>Ava töölõim</strong>, kuhu agent postitab oma edusammud. Pileti avamiseks vali pilet.",
+      "Küsi agendilt töö kohta samas vestluses. Ta mäletab, et saatis kaardi.",
+      "Privaatne agent räägib ainult oma omanikuga.",
+      "Agent omab pileti kuni selle valmimiseni. Kui töö on pooleli, kontrollib agent seda vähemalt kord tunnis.",
+      "Kui töö vajab arvutit ja agendi jaoks pole ühtegi saadaval, kommenteerib agent piletit, öeldes, mis puudu on, ja proovib uuesti tunni jooksul."
+    ],
+    "after": [
+      "Sinu arvutites tehtav kodeerimistöö, sealhulgas see, millist kodeerimisagenti kasutatakse, on kaetud jaotises <development>Arendus</development>."
+    ]
+  },
   "words": {
     "title": "Mida sõnad tähendavad",
     "items": [

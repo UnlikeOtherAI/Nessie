@@ -400,7 +400,8 @@
       "Un agent appartient à une seule équipe. Les autres équipes de votre organisation ne voient jamais l’agent, ses conversations ni ses documents.",
       "Personne d’autre ne voit vos agents privés, y compris les propriétaires et administrateurs de l’organisation.",
       "Chaque e-mail rédigé par un agent attend qu’une personne appuie sur <strong>Envoyer</strong>.",
-      "Pour parler aux agents, orienter leur travail et répondre à leurs demandes, voir <conversations>travailler avec un agent</conversations>."
+      "Pour parler aux agents, orienter leur travail et répondre à leurs demandes, voir <conversations>travailler avec un agent</conversations>.",
+      "Une application connectée comme ChatGPT ou Claude peut modifier un agent pour vous une fois que vous autorisez <strong>Créer et modifier des agents</strong> ; voir <connectAgents>Modifier un agent depuis une application connectée</connectAgents>."
     ]
   }
 }
