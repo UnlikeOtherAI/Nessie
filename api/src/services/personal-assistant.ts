@@ -136,7 +136,7 @@ export const ensurePersonalAssistantAgent = async (
       organizationId: agent.organizationId,
     })
     // Mail connected before the assistant existed is its owner's assistant's from the start too.
-    await grantNewAssistantPrivateMailboxAccess(tx, { agentId: agent.id, organizationId: agent.organizationId })
+    await grantNewAssistantPrivateMailboxAccess(tx, { agentId: agent.id, organizationId })
     return parseAgentId(agent.id)
   })
 
