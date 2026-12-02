@@ -1644,5 +1644,23 @@
       "not_in_team": "{{name}} non fa parte di questo team."
     },
     "notice": "Gli amministratori di questo team hanno scritto indicazioni che gli agenti qui seguono quando lavorano per te."
+  },
+  "enterprise": {
+    "title": "Enterprise",
+    "domain": "Dominio personalizzato per questo team",
+    "save": "Salva dominio",
+    "records": "Aggiungi questi record presso il tuo provider DNS. Usa la modalità Solo DNS. Per il dominio radice usa un CNAME con flattening o un ALIAS.",
+    "propagation": "La propagazione delle modifiche DNS può richiedere tempo.",
+    "test": "Verifica DNS",
+    "testing": "Verifica DNS in corso…",
+    "remove": "Scollega dominio",
+    "ok": "Entrambi i record DNS sono corretti.",
+    "fixRoute": "Fai puntare il dominio alla destinazione CNAME indicata sopra.",
+    "fixProof": "Aggiungi il record TXT con il nome e il valore esatti indicati sopra.",
+    "connected": "Indirizzo collegato: {{hostname}}",
+    "original": "Accedi al team su {{url}}. Puoi sempre usare direttamente questo indirizzo.",
+    "invalid": "Inserisci un dominio pubblico senza protocollo, porta o percorso.",
+    "inUse": "Questo dominio è già collegato a un team.",
+    "retry": "Impossibile completare la richiesta. Riprova."
   }
 }

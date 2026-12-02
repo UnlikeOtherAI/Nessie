@@ -313,6 +313,12 @@
         "Uzraudzība pieder vienai komandai. Dalībnieks, kas ir uzraudzīts jūsu komandā, nav uzraudzīts citās organizācijas komandās.",
         "Ja uzraudzīts dalībnieks kļūst par īpašnieku vai administratoru, neviens vairs nevar lasīt viņa sarunas."
       ]
+    },
+    "enterprise": {
+      "title": "Izmantojiet savu komandas adresi",
+      "steps": [
+        "Sadaļā Admin → Enterprise saglabājiet domēnu, pievienojiet norādītos DNS ierakstus un pārbaudiet DNS. Sākotnējā komandas adrese joprojām darbojas."
+      ]
     }
   }
 }

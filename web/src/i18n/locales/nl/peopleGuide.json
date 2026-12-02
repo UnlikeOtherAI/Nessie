@@ -313,6 +313,12 @@
         "Toezicht hoort bij één team. Een lid dat in jouw team onder toezicht staat, staat dat niet in de andere teams van de organisatie.",
         "Wordt een lid onder toezicht eigenaar of beheerder, dan kan niemand hun gesprekken meer lezen."
       ]
+    },
+    "enterprise": {
+      "title": "Een eigen teamadres gebruiken",
+      "steps": [
+        "Sla onder Admin → Enterprise je domein op, voeg de getoonde DNS-records toe en test de DNS-instellingen. Het oorspronkelijke teamadres blijft werken."
+      ]
     }
   }
 }

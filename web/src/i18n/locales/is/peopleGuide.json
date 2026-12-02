@@ -313,6 +313,12 @@
         "Eftirlit tilheyrir einu teymi. Meðlimur undir eftirliti í þínu teymi er ekki undir eftirliti í öðrum teymum fyrirtækisins.",
         "Ef meðlimur undir eftirliti verður eigandi eða stjórnandi getur enginn lengur lesið samtöl hans."
       ]
+    },
+    "enterprise": {
+      "title": "Notaðu eigið lén fyrir teymið",
+      "steps": [
+        "Vistaðu lénið undir Admin → Enterprise, bættu við DNS-færslunum sem birtast og prófaðu DNS. Upprunalegt vistfang teymisins virkar áfram."
+      ]
     }
   }
 }

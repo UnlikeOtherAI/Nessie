@@ -13,6 +13,7 @@ import { GuideSections, type GuideSection } from './guide'
 
 const sections: GuideSection[] = [
   { id: 'sign-in', key: 'signIn' },
+  { id: 'custom-team-domain', key: 'enterprise' },
   { id: 'switch-teams', key: 'switchTeams' },
   { id: 'accept-an-invitation', key: 'acceptInvitation' },
   { id: 'where-to-find-it', key: 'where' },

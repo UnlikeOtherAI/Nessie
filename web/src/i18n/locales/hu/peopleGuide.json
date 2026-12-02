@@ -313,6 +313,12 @@
         "A felügyelet egy csapathoz tartozik. Az Ön csapatában felügyelt tag a szervezet többi csapatában nem felügyelt.",
         "Ha egy felügyelt tag tulajdonos vagy admin lesz, senki nem olvashatja tovább a beszélgetéseit."
       ]
+    },
+    "enterprise": {
+      "title": "Saját csapatcím használata",
+      "steps": [
+        "Az Admin → Enterprise oldalon mentse a domaint, adja hozzá a megjelenő DNS-rekordokat, majd ellenőrizze a DNS-t. A csapat eredeti címe továbbra is működik."
+      ]
     }
   }
 }

@@ -1645,5 +1645,23 @@
       "not_in_team": "{{name}} není v tomto týmu."
     },
     "notice": "Správci tohoto týmu napsali pokyny, kterými se tu agenti řídí, když pracují pro vás."
+  },
+  "enterprise": {
+    "title": "Enterprise",
+    "domain": "Vlastní doména pro tento tým",
+    "save": "Uložit doménu",
+    "records": "Přidejte tyto DNS záznamy u poskytovatele domény. Použijte režim pouze DNS. Pro kořenovou doménu použijte CNAME flattening nebo ALIAS.",
+    "propagation": "Může chvíli trvat, než se změny DNS projeví všude.",
+    "test": "Otestovat DNS",
+    "testing": "Ověřování DNS…",
+    "remove": "Odpojit doménu",
+    "ok": "Oba DNS záznamy jsou správné.",
+    "fixRoute": "Nasměrujte doménu na výše uvedený cíl CNAME.",
+    "fixProof": "Přidejte TXT záznam s přesně uvedeným názvem a hodnotou.",
+    "connected": "Připojená adresa: {{hostname}}",
+    "original": "Přihlášení a tým se otevřou na {{url}}. Tuto adresu můžete vždy použít přímo.",
+    "invalid": "Zadejte veřejný název domény bez protokolu, portu nebo cesty.",
+    "inUse": "Tato doména už je připojená k týmu.",
+    "retry": "Požadavek se nezdařil. Zkuste to prosím znovu."
   }
 }

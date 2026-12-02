@@ -206,7 +206,8 @@
         "advanced": "Avanzado",
         "superUsers": "Superusuarios",
         "appearance": "Apariencia",
-        "finance": "Finanzas"
+        "finance": "Finanzas",
+        "enterprise": "Empresa"
       },
       "agentsHome": {
         "storeDescription": "Explora y añade agentes que tu equipo pueda usar.",
@@ -256,7 +257,8 @@
         "modelProfiles": "Perfiles de modelos",
         "cloudBrowsers": "Navegadores en la nube",
         "safeguarding": "Protección",
-        "finance": "Finanzas"
+        "finance": "Finanzas",
+        "enterprise": "Empresa"
       },
       "moreInSection": "Más en esta sección",
       "doorways": {
