@@ -56,7 +56,15 @@ extension PhoneStackHost {
     }
     guard barWaiters.isEmpty else { return }
     if let web = screens.last as? WebScreenController, let route, route.kind == "web" {
-      if web.layerKey != key { web.layerKey = key }
+      if web.layerKey != key {
+        web.layerKey = key
+        // Another page took this screen's place. Its bar follows when the page publishes it;
+        // until then the screen shows no other page's title or controls.
+        if bars[key] == nil, web.bar != nil {
+          web.bar = nil
+          StackBarBuilder.apply(nil, to: web, root: screens.count == 1, palette: palette, actions: actions(key))
+        }
+      }
       // The screen the page stands on is the one its current history entry belongs to.
       web.ledgerKey = route.key
       web.address = route.address
@@ -139,6 +147,71 @@ extension PhoneStackHost {
     case .route(let key): if paintedRoutes.contains(key) { web.reveal() }
     default: break
     }
+  }
+
+  // MARK: - Beside a list column
+
+  /// On an iPad the first detail is the floor of the stack: choosing another row of the list
+  /// replaces it, and only a screen that sits deeper in the page is pushed over it.
+  func reconcileDetail(_ route: Route) {
+    webPush?.cancel()
+    webPush = nil
+    _ = takeTabSwitch()
+    let floor = route.depth <= PadColumns.floorDepth
+    if route.kind == "chat" {
+      guard let owner = admissions.first(where: {
+        $0.value.routeKey == route.key && $0.value.generation == route.generation
+      })?.key, let api = sessions[owner], api.isActive, api.generation == route.generation, api.path == route.address
+      else { return }
+      if let index = screens.lastIndex(where: {
+        guard let chat = $0 as? ChatScreenController else { return false }
+        return chat.ledgerKey == route.key || chat.path == route.address
+      }), let chat = screens[index] as? ChatScreenController {
+        chat.bind(api, ledgerKey: route.key)
+        show(Array(screens[...index]), animated: true)
+        return
+      }
+      let chat = ChatScreenController(
+        api: api, path: api.path, ledgerKey: route.key, titleHint: pad?.pressedTitle, palette: palette
+      ) { [weak self] screen, id, value in self?.conversation(screen, id, value) }
+      if floor || screens.isEmpty {
+        show([chat], animated: false, fade: true)
+      } else if let top = screens.last as? WebScreenController, samePage(top.address, route.address) {
+        // The same conversation, handed from the page to the app: it changes in place.
+        show(Array(screens.dropLast()) + [chat], animated: false, fade: true)
+      } else {
+        show(screens + [chat], animated: true)
+      }
+      return
+    }
+    guard floor else {
+      // A page that sits deeper goes over what is there, as on an iPhone.
+      reconcileWeb(route)
+      return
+    }
+    if let first = screens.first as? WebScreenController {
+      // The page itself says which of its layers the floor shows. Screens above it leave:
+      // by the pop they were pushed with when this is the way back, at once for another row.
+      guard screens.count > 1 else { return }
+      if first.ledgerKey == route.key {
+        show([first], animated: true)
+      } else {
+        first.hold(until: .route(route.key))
+        show([first], animated: false, fade: true)
+        settlePainted(first)
+      }
+      return
+    }
+    let first = webScreen(layer: layer, title: pad?.pressedTitle)
+    first.hold(until: .route(route.key))
+    show([first], animated: false, fade: !navigation.viewControllers.isEmpty)
+    settlePainted(first)
+  }
+
+  /// How deep a layer sits in the page's stack, read from its key (`section:depth:key`).
+  func layerDepth(_ key: String) -> Int? {
+    let parts = key.split(separator: ":", maxSplits: 2, omittingEmptySubsequences: false)
+    return parts.count > 1 ? Int(parts[1]) : nil
   }
 
   // MARK: - The Channels home

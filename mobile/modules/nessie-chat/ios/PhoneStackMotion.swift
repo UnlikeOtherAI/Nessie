@@ -16,6 +16,8 @@ extension PhoneStackHost {
     guard !next.isEmpty else { return }
     let previous = screens
     screens = next
+    let top = String(describing: type(of: next[next.count - 1]))
+    Self.log.debug("shows \(next.count) screens, top \(top, privacy: .public)")
     for case let home as HomeScreenController in previous where !next.contains(where: { $0 === home }) {
       home.dispose()
     }
@@ -30,9 +32,39 @@ extension PhoneStackHost {
     }
     if navigation.transitionCoordinator != nil {
       pending = Pending(screens: next, animated: animated, fade: fade)
+      afterTransition()
       return
     }
     apply(next, animated: animated, fade: fade)
+  }
+
+  /// What was decided while UIKit was still moving waits for that motion to end. A push or a
+  /// pop ends in `didShow`; a sheet closing over the stack (More, the team picker, the account)
+  /// is a transition too and ends without it, so the wait is on the transition itself.
+  func afterTransition() {
+    guard pending != nil else { return }
+    guard let coordinator = navigation.transitionCoordinator else {
+      applyPending()
+      return
+    }
+    let waiting = coordinator.animate(alongsideTransition: nil) { [weak self] _ in
+      DispatchQueue.main.async { self?.afterTransition() }
+    }
+    // A transition that takes no completion is looked at again shortly.
+    if !waiting {
+      let again = DispatchWorkItem { [weak self] in self?.afterTransition() }
+      DispatchQueue.main.asyncAfter(deadline: .now() + 0.1, execute: again)
+    }
+  }
+
+  func applyPending() {
+    guard let pending else { return }
+    self.pending = nil
+    if navigation.viewControllers.elementsEqual(pending.screens, by: { $0 === $1 }) {
+      settle()
+    } else {
+      apply(pending.screens, animated: pending.animated, fade: pending.fade)
+    }
   }
 
   func apply(_ next: [UIViewController], animated: Bool, fade: Bool) {
@@ -138,7 +170,9 @@ extension PhoneStackHost {
         guard let key = web.layerKey, let bar = bars[key], bar != web.bar || web.barIsRoot != root else { continue }
         web.bar = bar
         web.barIsRoot = root
-        StackBarBuilder.apply(bar, to: web, root: root, palette: palette, actions: actions(key))
+        // Beside a list column the floor has nowhere to go back to: the list is the way out.
+        let leads = pad == nil || (layerDepth(key) ?? 0) > PadColumns.floorDepth
+        StackBarBuilder.apply(bar, to: web, root: root, rootBack: leads, palette: palette, actions: actions(key))
       } else if let menu = screen as? MenuScreenController {
         guard let key = menu.layerKey, let bar = bars[key], bar != menu.bar || menu.barIsRoot != root else { continue }
         menu.bar = bar
@@ -160,13 +194,10 @@ extension PhoneStackHost {
 
   func navigationController(_ controller: UINavigationController, didShow shown: UIViewController, animated: Bool) {
     let actual = controller.viewControllers
-    if let pending {
+    if pending != nil {
       // What was decided while UIKit was still moving.
-      self.pending = nil
-      if !actual.elementsEqual(pending.screens, by: { $0 === $1 }) {
-        apply(pending.screens, animated: pending.animated, fade: pending.fade)
-        return
-      }
+      applyPending()
+      return
     } else if actual.count < screens.count, zip(actual, screens).allSatisfy({ $0 === $1 }) {
       personPopped(from: actual)
     }
@@ -227,6 +258,7 @@ extension PhoneStackHost {
     guard overlayOpen != open else { return }
     overlayOpen = open
     navigation.navigationBar.isUserInteractionEnabled = !open
+    pad?.setEnabled(!open)
     settle()
   }
 

@@ -30,7 +30,9 @@ import {
 } from './phone-navigation-stack'
 import { NAV_MOTION, runStackTransition, type StackTransitionRun } from '../../navigation/motion'
 import { publishCurrentLayerKey, publishScreenTransition } from '../../navigation/screen-bar'
-import { publishNativeStackState, requestNativeStackChange, useNativeStack } from '../../navigation/native-stack'
+import {
+  publishNativeStackState, requestNativeStackChange, useNativePadStack, useNativeStack,
+} from '../../navigation/native-stack'
 import { useStackTransitionGuard } from '../../navigation/useStackSettled'
 import { useReducedMotion } from '../../navigation/reduced-motion'
 import type { NavigationLayout } from '../../navigation/layout'
@@ -101,8 +103,11 @@ export const PhoneNavigationViewport = ({
   pathname,
   seed,
 }: PhoneNavigationViewportProps) => {
-  // One bar and one motion on the installed shell's stack; `split` keeps the web's.
-  const nativeStack = useNativeStack() && layout === 'single'
+  // One bar and one motion on the installed shell's stack: a phone's whole
+  // screen, or the detail column of an iPad that draws its own list column.
+  // Any other `split` keeps the web's.
+  const padStack = useNativePadStack()
+  const nativeStack = useNativeStack() && (layout === 'single' || padStack)
   const navigate = useOpenRoute()
   const { key: locationKey, state: locationState } = useLocation()
   const menuReturnTo = readMenuReturnTo(pathname, locationState)
@@ -435,13 +440,14 @@ export const PhoneNavigationViewport = ({
   // Which layer the native bar should be reading. The bridge cannot derive
   // this: `nessie:screen` carries a pathname, and a pathname cannot name a
   // layer — a stage does not change it, and a channel and its info route
-  // share a classifier key. Only `single` publishes: a split layout's detail
-  // column is not the phone's one bar (screen-bar.ts).
+  // share a classifier key. Only `single` publishes, and the detail column an
+  // iPad shell draws a bar for: any other split layout's detail column is not
+  // the phone's one bar (screen-bar.ts).
   useEffect(() => {
-    if (layout !== 'single') return undefined
+    if (layout !== 'single' && !nativeStack) return undefined
     publishCurrentLayerKey(topEntry.layerKey)
     return () => publishCurrentLayerKey(null)
-  }, [layout, topEntry.layerKey])
+  }, [layout, nativeStack, topEntry.layerKey])
   const gestureArmed = backAction?.kind === 'route'
     || (backAction?.kind === 'owner' && backAction.swipeable && topEntry.key === backAction.id)
 

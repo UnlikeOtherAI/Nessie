@@ -44,10 +44,10 @@ const IS_ANDROID = Platform.OS === 'android'
 const NATIVE_SPLIT_CREATION_LANE_INSET = 16
 
 /**
- * The iPhone's own navigation stack (modules/nessie-chat/ios/PhoneStack.swift): one system
- * navigation controller that draws every screen and the one bar above them. It carries
- * the admin document inside its web screens, so this frame draws no bar of its own and
- * places nothing over the WebView.
+ * The app's own navigation stack (modules/nessie-chat/ios/PhoneStack.swift): a system
+ * navigation controller that draws the screens and the bar above them, and on an iPad the
+ * sections and list column beside it. It carries the admin document inside its web screens,
+ * so this frame draws no bar or toolbar of its own and places nothing over the WebView.
  */
 export type NativeStackFrame = {
   top: NativeStackTop
@@ -369,7 +369,7 @@ export const NativeShellFrame = ({
           sheetSurface={creationSheet.surface} sheetText={creationSheet.text} />
       ) : null}
 
-      {showBar && IS_IPAD ? (
+      {showBar && IS_IPAD && !nativeStack ? (
         <IpadNativeChrome account={nativeAccount} bar={screenBarState.bars[SHELL_LAYER_KEY] ?? null}
           onAction={nativeActions.runScreenBarAction} onMenu={nativeActions.openScreenBarMenu}
           onBack={nativeActions.runScreenBarBack} dark={isDark(ipadChromeSurface)}

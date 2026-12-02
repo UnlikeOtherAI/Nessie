@@ -1,9 +1,12 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { SCREEN_BAR_ICONS, type ScreenBar, type ScreenBarItem } from '@nessie/screen-bar'
+import type { NativeCopy } from '../i18n/native'
 import {
-  nativeStackBar, nativeStackTopIsList, parseNativeStackMessage, parseNativeStackTop,
+  isNativeCreationAction, nativeStackBar, nativeStackSections, nativeStackTopIsList, PAD_LIST_BAR_SLOTS,
+  parseNativeStackMessage, parseNativeStackTop,
 } from './native-stack'
+import { TABS } from './tabs'
 import { SCREEN_BAR_SF_SYMBOLS } from './native-stack-symbols'
 
 const item = (id: string, over: Partial<ScreenBarItem> = {}): ScreenBarItem => ({
@@ -94,8 +97,13 @@ test('the page\'s layer messages are translated, and anything else is refused', 
   assert.deepEqual(
     parseNativeStackMessage({ type: 'nessie:stack-state', layerKey: 'a:1:y' }),
     { t: 'state', layerKey: 'a:1:y', swipeBack: false })
+  assert.deepEqual(parseNativeStackMessage({ type: 'nessie:stack-list', section: 'projects' }),
+    { t: 'list', section: 'projects' })
+  assert.deepEqual(parseNativeStackMessage({ type: 'nessie:stack-list', section: null }), { t: 'list', section: null },
+    'a section with no list of its own says so')
   for (const refused of [
-    null, 'nessie:stack-change', { type: 'nessie:screen' },
+    null, 'nessie:stack-change', { type: 'nessie:screen' }, { type: 'nessie:stack-list' },
+    { type: 'nessie:stack-list', section: '' },
     { type: 'nessie:stack-change', id: 0, direction: 'forward', from: 'a', to: 'b' },
     { type: 'nessie:stack-change', id: 1, direction: 'sideways', from: 'a', to: 'b' },
     { type: 'nessie:stack-change', id: 1, direction: 'back', from: '', to: 'b' },
@@ -112,4 +120,39 @@ test('the stack says what is on top, and a list is told apart from a page', () =
   assert.equal(nativeStackTopIsList({ kind: 'menu', depth: 0, bar: true }), true)
   assert.equal(nativeStackTopIsList({ kind: 'chat', depth: 1, bar: true }), false)
   assert.equal(nativeStackTopIsList({ kind: 'web', depth: 1, bar: true }), false)
+})
+
+test('an iPad column names its own number of controls instead of a width', () => {
+  const shell = bar({
+    leading: { kind: 'team', label: 'Switch team' },
+    items: [item('back'), item('forward'), item('search'), item('alerts'),
+      item('account', { kind: 'account', icon: null } as Partial<ScreenBarItem>)],
+  })
+  const column = nativeStackBar(shell, 1366, PAD_LIST_BAR_SLOTS)
+  assert.deepEqual(column.items.map(entry => entry.id), ['account'], 'the account keeps its place')
+  assert.deepEqual(column.overflow.map(entry => entry.id).sort(), ['alerts', 'back', 'forward', 'search'])
+  assert.equal(nativeStackBar(shell, 1366).items.length > column.items.length, true)
+})
+
+test('the iPad\'s sections are the shell\'s tabs, with the section the page stands in beside the chosen one', () => {
+  const copy = { creation: {
+    message: 'Message', channel: 'Channel', project: 'Project', agent: 'Agent', ticket: 'Ticket',
+    openMenu: 'Open creation menu',
+  } } as unknown as NativeCopy
+  const search = TABS.findIndex(tab => tab.key === 'search')
+  const sections = nativeStackSections(TABS, search, { section: 'projects', path: '/projects/p1' },
+    { projects: 3, channels: -1 }, copy, false)
+  assert.equal(sections.selected, 'search', 'Search is open over the page')
+  assert.equal(sections.current, 'projects', 'the page still stands in Projects')
+  assert.deepEqual(sections.items.map(entry => entry.key), TABS.map(tab => tab.key))
+  assert.equal(sections.items.find(entry => entry.key === 'projects')?.badge, 3)
+  assert.equal(sections.items.find(entry => entry.key === 'channels')?.badge, 0)
+  assert.equal(sections.items.find(entry => entry.key === 'channels')?.symbol, 'message')
+  assert.deepEqual(sections.creation.map(entry => entry.id), ['message', 'channel', 'project', 'agent'])
+  assert.equal(sections.creationLabel, 'Open creation menu')
+  assert.deepEqual(
+    nativeStackSections(TABS, 0, { section: 'channels', path: null }, {}, copy, true).creation.at(-1),
+    { id: 'ticket', label: 'Ticket', symbol: 'ticket' }, 'a ticket is offered only where the page says it can be')
+  assert.equal(isNativeCreationAction('channel'), true)
+  assert.equal(isNativeCreationAction('team'), false)
 })

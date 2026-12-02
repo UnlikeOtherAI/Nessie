@@ -115,7 +115,12 @@ test('a Docs agent home selects in place on split and pushes over Agents on a ph
 
 test('the shell mounts the split stack in its detail column with no edge swipe', () => {
   const layout = source('../src/layouts/AdminShellLayout.tsx')
-  assert.match(layout, /<PhoneNavigationViewport layout="split" pathname=\{shell\.pathname\} seed=\{seedScreen\}>/)
+  // Frozen only beneath an iPad shell's native conversation; every other split layout runs it live.
+  const mounted = [
+    String.raw`<PhoneNavigationViewport frozen=\{padStack && showNativeChat\} layout="split"`,
+    String.raw`pathname=\{shell\.pathname\} seed=\{seedScreen\}>`,
+  ].join(String.raw`\s+`)
+  assert.match(layout, new RegExp(mounted))
   const viewport = source('../src/layouts/admin-shell/PhoneNavigationViewport.tsx')
   assert.match(viewport, /enabled: layout === 'single' &&/)
 })

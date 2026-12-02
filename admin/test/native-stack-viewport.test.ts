@@ -17,14 +17,14 @@ type ShellWindow = Window & {
   __nessieStackCommit?: (id: number) => void
 }
 
-const adoptStack = async (harness: Harness): Promise<Posted[]> => {
+const adoptStack = async (harness: Harness, formFactor = 'phone'): Promise<Posted[]> => {
   const posted: Posted[] = []
   __resetNativeStack()
   await harness.render(() => {
     const shell = window as ShellWindow
     shell.ReactNativeWebView = { postMessage: (data) => posted.push(JSON.parse(data) as Posted) }
     shell.__nessieNativeShell = {
-      nativeStack: 1, chatPreview: 2, chatApiOrigin: window.location.origin, formFactor: 'phone', platform: 'ios',
+      nativeStack: 1, chatPreview: 2, chatApiOrigin: window.location.origin, formFactor, platform: 'ios',
     }
     window.dispatchEvent(new window.Event('nessie:native-shell-info'))
   })
@@ -178,5 +178,72 @@ test('a frozen stack keeps its screen while a native conversation covers it', as
     container.remove()
     release()
     await harness.unmount()
+  }
+})
+
+// An iPad draws the section's list in a column of its own. The page keeps its
+// two columns, and its detail column is the stack the shell presents.
+const drawSplit = async (formFactor: string) => {
+  const { act, createElement } = await import('react')
+  const { createRoot } = await import('react-dom/client')
+  const { MemoryRouter } = await import('react-router-dom')
+  const { QueryClient, QueryClientProvider } = await import('@tanstack/react-query')
+  const { PhoneNavigationViewport } = await import('../src/layouts/admin-shell/PhoneNavigationViewport')
+  const harness = await mount('/channels')
+  const posted = await adoptStack(harness, formFactor)
+  const container = document.createElement('div')
+  document.body.append(container)
+  const root = createRoot(container)
+  const client = new QueryClient()
+  const draw = (pathname: string) => act(async () => {
+    root.render(createElement(QueryClientProvider, { client }, createElement(MemoryRouter, null, createElement(
+      PhoneNavigationViewport, { layout: 'split', pathname }, createElement('p', { 'data-label': pathname }, pathname),
+    ))))
+  })
+  const layer = (role: string) => container.querySelector<HTMLElement>(`[data-phone-navigation-layer="${role}"]`)
+  const close = async () => {
+    await act(async () => root.unmount())
+    client.clear()
+    container.remove()
+    release()
+    await harness.unmount()
+  }
+  return { act, close, draw, layer, posted }
+}
+
+test('an iPad\'s detail column hands a deeper screen to the shell and names the layer it stands on', async () => {
+  const split = await drawSplit('ipad')
+  try {
+    await split.draw('/admin/agents')
+    assert.equal(changes(split.posted).length, 0)
+    const first = split.posted.filter(message => message.type === 'nessie:stack-state').at(-1)
+    assert.ok(first?.layerKey, 'the floor of the detail column is named')
+    assert.equal(first.swipeBack, false, 'the floor has nothing to swipe back to')
+
+    await split.draw('/admin/agents/a1')
+    const [change] = changes(split.posted)
+    assert.ok(change, 'the page names the layer that follows')
+    assert.equal(change.direction, 'forward')
+    assert.equal(change.from, first.layerKey)
+    assert.equal(split.layer('outgoing')?.dataset.phoneNavigationPathname, '/admin/agents',
+      'the list of agents stays on screen until the shell has its picture')
+
+    await split.act(async () => { (window as ShellWindow).__nessieStackCommit?.(change.id ?? 0) })
+    assert.equal(split.layer('current')?.dataset.phoneNavigationPathname, '/admin/agents/a1')
+    assert.equal(split.layer('incoming'), null)
+  } finally {
+    await split.close()
+  }
+})
+
+test('a row beside the list replaces the detail in place: nothing is handed over', async () => {
+  const split = await drawSplit('ipad')
+  try {
+    await split.draw('/channels/c1')
+    await split.draw('/channels/c2')
+    assert.equal(changes(split.posted).length, 0, 'the shell keeps one floor and the page swaps what it shows')
+    assert.equal(split.layer('current')?.dataset.phoneNavigationPathname, '/channels/c2')
+  } finally {
+    await split.close()
   }
 })

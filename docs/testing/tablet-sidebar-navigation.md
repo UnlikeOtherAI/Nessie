@@ -1,5 +1,10 @@
 # Tablet sidebar navigation verification
 
+This page covers tablets that show the page's own rail and list column: Android
+tablets, and an iPad build without its own columns. An iPad preview build that
+advertises `nativeStack` draws the sections, the list and the bar itself; see
+[the native stack](../navigation/native-stack.md#ipad).
+
 Tablet sidebar navigation: `pnpm --filter @nessie/admin test:e2e:tablet-sidebar`
 checks the production router with a tablet/phone native bridge, section changes,
 portrait/landscape/narrow windows and keyboard-height resizing. Native shell

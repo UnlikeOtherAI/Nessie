@@ -80,7 +80,7 @@ final class MenuScreenController: UIHostingController<AnyView> {
     menuOwner = owner
     self.routeKey = routeKey
     menuID = model.id
-    state.snapshot = MenuColumnSnapshot(revision: revision, model: model)
+    state.snapshot = MenuColumnSnapshot(revision: revision, model: model, owner: owner)
   }
 
   override func viewDidAppear(_ animated: Bool) {

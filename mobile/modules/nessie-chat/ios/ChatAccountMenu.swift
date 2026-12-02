@@ -256,6 +256,8 @@ final class ChatPalette: ObservableObject {
 
   func presence(_ state: String) -> Color {
     if state == "online" { return color("success", default: Color(uiColor: .systemGreen)) }
+    // An agent whose computer does not answer, as the web marks a local model that is down.
+    if state == "unavailable" { return danger }
     return state == "away" ? warning : textMuted
   }
 
