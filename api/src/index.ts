@@ -35,6 +35,7 @@ import { runReconcile } from './db/reconcile-cli.js'
 import { startApiMaintenance } from './services/api-maintenance.js'
 import { createMcpSecretResolver, createPgSecretStore } from '@nessie/mcp-manage'
 import { createCommsContactAgentOperation } from './services/comms/contacts/agent-operations.js'
+import { createClientsWorkspace } from './mcp/clients-workspace.js'
 import { createThoughtService } from './services/thoughts.js'
 import { createLocalInferenceRelayHub } from './services/local-inference-wake.js'
 import { createExecutorDaemonWakeHub } from './services/executor-daemon-wake.js'
@@ -433,7 +434,8 @@ export const buildApp = async (
   // requests alone, and an open SSE stream is an in-flight request) and has to
   // flip the flag the health routes read (`src/lifecycle.ts`).
   return { app, lifecycle, localInferenceFrames: localInferenceRelay.frames,
-    clientsIdentityOperation: createCommsContactAgentOperation(deps), realtimeHub }
+    clientsIdentityOperation: createCommsContactAgentOperation(deps, { workspace: createClientsWorkspace(deps) }),
+    realtimeHub }
 }
 
 export const startApiServer = async (

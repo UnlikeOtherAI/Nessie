@@ -2,6 +2,7 @@ import { COMMS_CONTACT_AGENT_INTERNAL_PATH, CommsContactAgentRequestSchema } fro
 import type { FastifyInstance } from 'fastify'
 
 import { createApiResponse, parseInput, sendApiError } from '../../lib/api.js'
+import { createClientsWorkspace } from '../../mcp/clients-workspace.js'
 import { CrmRecordError } from '../../services/comms/crm-records/provider.js'
 import { createCommsContactAgentOperation } from '../../services/comms/contacts/agent-operations.js'
 import { sendContactActionError } from '../../services/comms/contacts/errors.js'
@@ -12,7 +13,7 @@ import type { RouteDeps } from '../types.js'
 
 /** Internal worker transport. The browser routes retain their human-only gate. */
 export const registerCommsContactAgentRoute = (app: FastifyInstance, deps: RouteDeps,
-  execute = createCommsContactAgentOperation(deps)): void => {
+  execute = createCommsContactAgentOperation(deps, { workspace: createClientsWorkspace(deps) })): void => {
   app.post(COMMS_CONTACT_AGENT_INTERNAL_PATH, {
     config: { public: true },
     preValidation: async (request, reply) => {

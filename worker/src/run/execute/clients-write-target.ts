@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { ClientsManagementOperationSchema, clientsOutreachActionWrites, CommsContactListsResponseSchema,
   decodeCrmRevisionFields,
   CrmCatalogSchema, CrmProfileProposalSchema, CrmProfileSetupResultSchema, CrmRecordDetailSchema,
+  EditableMailboxConnectionSchema,
   MessageTemplateResponseSchema, OutreachBatchSchema, OutreachSettingsSchema,
   type ClientsManagementOperation, type CommsContactAgentRequest, type OutreachAudienceDefinition,
 } from '@nessie/schemas'
@@ -11,7 +12,8 @@ import type { CrmWriteDisclosureCall } from './crm-write-disclosure.js'
 type Management = ClientsManagementOperation['management']
 type Execute = (request: CommsContactAgentRequest) => Promise<unknown>
 export const exactClientsWriteTool = (tool: string) => ['clients_crm_record_write', 'clients_crm_schema_write',
-  'clients_template_manage', 'clients_outreach_manage', 'clients_crm_profile_write'].includes(tool)
+  'clients_template_manage', 'clients_outreach_manage', 'clients_crm_profile_write',
+  'clients_email_account_manage'].includes(tool)
 
 /** One canonical argument representation for exact admission, permit consumption and API dispatch. */
 export const canonicalClientsManagement = (tool: string, input: Record<string, unknown>): Management => {
@@ -38,6 +40,7 @@ export const canonicalClientsWrite = (call: CrmWriteDisclosureCall): Management 
   const management = canonicalClientsManagement(call.toolName, call.args)
   if ((management.tool === 'clients_template_manage' || management.tool === 'clients_outreach_manage')
     && !clientsOutreachActionWrites(management.input.action)) return null
+  if (management.tool === 'clients_email_account_manage' && management.input.action !== 'account_update') return null
   return management
 }
 
@@ -157,6 +160,17 @@ export const loadClientsWriteTarget = async (call: CrmWriteDisclosureCall, execu
       authorityVersion: catalog.authorityVersion, schemaVersion: catalog.schemaVersion,
       objects: catalog.objects, relations: catalog.relations, proposal,
       ...(status ? { setupId: status.setupId, step: status.step } : {}) }
+  }
+  if (management.tool === 'clients_email_account_manage') {
+    const input = management.input
+    if (input.action !== 'account_update') throw new Error('An email account write requires an exact account.')
+    // What the account is now, so the request is judged against a named mailbox and not an id.
+    const current = EditableMailboxConnectionSchema.parse(await read({ tool: management.tool,
+      input: { action: 'account_get', mailboxConnectionId: input.mailboxConnectionId } }))
+    return { authorityId: null, account: { id: current.id, address: current.address, label: current.label,
+      scope: current.scope, username: current.username, imapHost: current.imapHost, imapPort: current.imapPort,
+      imapSecurity: current.imapSecurity, smtpHost: current.smtpHost, smtpPort: current.smtpPort,
+      smtpSecurity: current.smtpSecurity } }
   }
   throw new Error('This Clients operation has no exact write target.')
 }
