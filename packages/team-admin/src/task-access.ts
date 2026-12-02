@@ -83,7 +83,12 @@ export const taskEventAuthorship = (
   origin: actor.origin ?? SYSTEM_TASK_EVENT_ORIGIN,
 })
 
-export type ProjectTaskVisibility = { accessibleProjectIds: string[]; actorUserId: string; teamId: string; includePublicProjects?: boolean }
+export type ProjectTaskVisibility = {
+  accessibleProjectIds: string[]
+  actorUserId: string
+  teamId: string
+  includePublicProjects?: boolean
+}
 
 /**
  * The task list's visibility, inside the selected team: the viewer's projects

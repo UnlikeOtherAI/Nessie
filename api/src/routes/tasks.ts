@@ -96,11 +96,10 @@ export const registerTaskRoutes = (
   })
 
   const canAccessProject = async (
-    actorContext: AuthorizedActionContext,
-    projectId: string,
+    actorContext: AuthorizedActionContext, projectId: string,
   ): Promise<boolean> => (await listAccessibleProjectIds(actorContext)).includes(projectId)
 
-  /** Whether the caller may read this ticket â€” also asked of an epic a write names. */
+  /** Whether the caller may read this ticket — also asked of an epic a write names. */
   const canReadTask = (actorContext: AuthorizedActionContext) => async (taskId: string): Promise<boolean> =>
     Boolean(await getTask(
       prisma,
@@ -435,7 +434,7 @@ export const registerTaskRoutes = (
         return reply
       }
       // Every source refusal was answered above, so what is left is the
-      // lifecycle one â€” and only that shape carries `from`.
+      // lifecycle one — and only that shape carries `from`.
       const from = 'from' in result ? result.from : undefined
       sendApiError(
         reply,

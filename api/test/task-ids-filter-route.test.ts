@@ -10,7 +10,7 @@ import { createRouteHarness } from './task-activity-route-harness.js'
 const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
 
 // A chat ticket list reads one page of its pointer through this filter
-// (docs/standards/agent-cards.md â†’ "A ticket list is the fourth presentational
+// (docs/standards/agent-cards.md → "A ticket list is the fourth presentational
 // pointer"): exactly the tickets named, as the viewer may read them.
 runDatabaseTest('GET /api/tasks?ids= answers exactly the named tickets the viewer may read', async (t) => {
   const prisma = new PrismaClient()

@@ -27,12 +27,14 @@ type ProjectBoardTabProps = {
   projectId: string
 }
 
-export const ProjectBoardTab = ({ board, canModifyProject, onAddToEpic, onOpenTask, projectId }: ProjectBoardTabProps) => {
+export const ProjectBoardTab = ({
+  board, canModifyProject, onAddToEpic, onOpenTask, projectId,
+}: ProjectBoardTabProps) => {
   const { t } = useTranslation('projects')
   // The header owns the controls; this owns the board. Both read the same URL
   // and the same query cache through `useBoardChrome`, so there is one answer
   // to what is on screen rather than a prop chain through the page.
-  const chrome = useBoardChrome(projectId, board?.id)
+  const chrome = useBoardChrome(projectId, board?.id, canModifyProject)
   const {
     assignee, setAssignee, setTypeFilter, showArchived, tasks, tasksQuery, typeFilter, view, visibleTasks,
   } = chrome

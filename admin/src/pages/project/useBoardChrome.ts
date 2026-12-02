@@ -26,7 +26,6 @@ import {
   type BoardView,
 } from '../../components/features/projects/kanban/board-view'
 import { type TaskTypeRecord, useBoardTaskTypes } from '../../facades/task-types/hooks'
-import { useCanModifyProject } from '../../facades/projects/administration'
 import { useTabParam } from '../../navigation/useTabParam'
 
 /**
@@ -35,8 +34,8 @@ import { useTabParam } from '../../navigation/useTabParam'
  * shown, and whether the archived ones are shown at all.
  *
  * They live here because the controls and the board are no longer in the same
- * place on screen â€” the header's Configure menu and its assignee filter set
- * them, and `KanbanBoard` obeys them â€” and a prop chain between the two would
+ * place on screen — the header's Configure menu and its assignee filter set
+ * them, and `KanbanBoard` obeys them — and a prop chain between the two would
  * have to thread through the whole page. Each value is a URL search param, so
  * a narrowed board survives a reload and is a link somebody can send;
  * `Board.filter` remains the board's own shared definition, untouched here.
@@ -80,11 +79,11 @@ export type BoardChrome = {
 export const useBoardChrome = (
   projectId: string | undefined,
   boardId: string | undefined,
+  canModify: boolean,
 ): BoardChrome => {
   const tasksQuery = useBoardTasks(projectId, boardId)
   const savedCards = useSavedBoardCards(projectId, boardId)
   const isRestored = tasksQuery.data === undefined && savedCards !== undefined
-  const canModify = useCanModifyProject(projectId ?? null)
   const typesQuery = useBoardTaskTypes(canModify ? projectId : undefined, boardId)
   const { data: assignableUsers = [] } = useTaskAssignees()
   const { me } = useAuthSession()
@@ -94,7 +93,7 @@ export const useBoardChrome = (
   const [archived, setArchived] = useTabParam('archived', ARCHIVED_STATES, 'hidden')
 
   // Not `useTabParam`: any assignee id is a valid value, so there is no closed
-  // set for it to check a new one against â€” it would delete every value it was
+  // set for it to check a new one against — it would delete every value it was
   // given. The rest of the rule is kept by hand: the updater form, so a second
   // control on this screen cannot overwrite it with a stale copy, `replace`,
   // because a filter is not a history entry, and clearing rather than spelling

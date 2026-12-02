@@ -133,7 +133,8 @@ test('a refused member-only read preserves the project sidebar and board directo
     h.put()
     h.client.setQueryData(boards, [], { updatedAt: NOW })
     h.cache.flush()
-    for (const key of [projectKeys.members(product.id), projectKeys.sources(product.id), projectKeys.types(product.id)]) {
+    const parts = [projectKeys.members(product.id), projectKeys.sources(product.id), projectKeys.types(product.id)]
+    for (const key of parts) {
       h.client.setQueryData(key, ['previous response'], { updatedAt: 1 })
       await assert.rejects(h.client.fetchQuery({ queryKey: key,
         queryFn: async () => { throw Object.assign(new Error('Not found'), { status: 404 }) } }))
