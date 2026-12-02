@@ -136,10 +136,13 @@ export const registerTriggerRoutes = (app: FastifyInstance, deps: RouteDeps): vo
       return reply
     }
 
-    // A schedule's fires act as its creator, and so does every fire of a
-    // Personal Assistant trigger: the assistant acts for its person.
+    // A private trigger's fires act as its creator, and a schedule is private
+    // unless it says otherwise; so does every fire of a Personal Assistant
+    // trigger, because the assistant acts for its person. A team-wide one keeps
+    // the same capture as who armed it (docs/standards/trigger-visibility.md).
     const isScheduled = body.type === 'scheduled' || body.type === 'interval'
-    const carriesLaunchOrigin = isScheduled || holder.authorUserId !== null || actorContext.actor.actorType === 'user'
+    const carriesLaunchOrigin = isScheduled || body.visibility === 'private' || holder.authorUserId !== null
+      || actorContext.actor.actorType === 'user'
     if (carriesLaunchOrigin && !requireUserActor(actorContext, reply)) {
       return reply
     }
@@ -208,7 +211,7 @@ export const registerTriggerRoutes = (app: FastifyInstance, deps: RouteDeps): vo
       resourceType: 'agent_trigger',
       resourceId: trigger.id,
       outcome: 'success',
-      metadata: { agentId, type: body.type },
+      metadata: { agentId, type: body.type, visibility: trigger.visibility },
     })
 
     return reply.code(201).send(createApiResponse(AgentTriggerRecordSchema.parse(trigger)))
@@ -245,6 +248,23 @@ export const registerTriggerRoutes = (app: FastifyInstance, deps: RouteDeps): vo
       return reply
     }
 
+    // Changing whose the trigger is re-stamps the identity its fires carry, so
+    // it takes a person's live session, captured exactly as a create captures it.
+    let launchOrigin
+    if (body.visibility !== undefined && body.visibility !== trigger.visibility) {
+      if (!requireUserActor(actorContext, reply)) return reply
+      const captured = captureScheduledLaunchOrigin({ actorContext, ledgerSigningConfigured })
+      if (captured.kind !== 'captured') {
+        sendApiError(reply, 400, captured.kind === 'no_team' ? 'TRIGGER_LAUNCH_ORIGIN_REQUIRED'
+          : 'TRIGGER_UOA_IDENTITY_REQUIRED', captured.kind === 'no_team'
+          ? 'Changing who a trigger belongs to requires an authenticated user with an active team.'
+          : 'Changing who a trigger belongs to requires an UnlikeOtherAI SSO session. Sign in through SSO and try again.',
+        'visibility')
+        return reply
+      }
+      launchOrigin = captured.launchOrigin
+    }
+
     let updated
     try {
       // The editor, for the checks that ask what the person making the edit may
@@ -257,6 +277,7 @@ export const registerTriggerRoutes = (app: FastifyInstance, deps: RouteDeps): vo
         ...(actorContext.actor.actorType === 'user'
           ? { editor: { userId: actorContext.actor.actorId, ...(uoaIdentity ? { uoaIdentity } : {}) } }
           : {}),
+        ...(launchOrigin ? { launchOrigin } : {}),
       })
     } catch (error) {
       if (sendTriggerConfigRefusal(reply, error)) return reply
@@ -273,7 +294,8 @@ export const registerTriggerRoutes = (app: FastifyInstance, deps: RouteDeps): vo
       resourceType: 'agent_trigger',
       resourceId: triggerId,
       outcome: 'success',
-      metadata: { fields: Object.keys(body) },
+      // Whose access its runs have is the privileged part of an edit: named when it moved.
+      metadata: { fields: Object.keys(body), ...(launchOrigin ? { visibility: updated.visibility } : {}) },
     })
 
     // What the save did to a ticket trigger's standing machine access, beside

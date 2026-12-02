@@ -1,4 +1,4 @@
-import { describeAgentTriggerTypes } from '@nessie/schemas'
+import { describeAgentTriggerTypes, TRIGGER_VISIBILITY_RULE } from '@nessie/schemas'
 
 import type { BuiltinToolDefinition } from './builtin-tools-types.js'
 
@@ -56,4 +56,10 @@ updateLifecycleTool.parameters.properties = {
   status: { type: 'string', enum: ['active', 'paused', 'error', 'needs_reauthorization'] },
   targetChannelId: { type: 'string' },
   targetThreadId: { type: 'string' },
+  visibility: {
+    type: 'string',
+    enum: ['private', 'team'],
+    description: 'Change whose the trigger is. Made private it becomes the asking person's own; made team it '
+      + `stops using their access. ${TRIGGER_VISIBILITY_RULE}`,
+  },
 }

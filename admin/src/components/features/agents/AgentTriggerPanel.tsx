@@ -311,6 +311,8 @@ export const AgentTriggerPanel = ({
                     activity={findTriggerActivity(activity, trigger.id)}
                     agentName={displayName}
                     key={trigger.id}
+                    marksPrivate={!dashboardId && agent.agentKind !== 'personal_assistant'
+                      && agent.visibility !== 'private'}
                     trigger={trigger}
                     readOnly={readOnly}
                   />

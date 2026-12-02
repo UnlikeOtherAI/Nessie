@@ -15,6 +15,7 @@ import {
 
 import { ensureDefaultThread } from './channel-records.js'
 import { isDoneOneOffSchedule } from './trigger-done.js'
+import { triggerVisibilityOf } from './trigger-visibility.js'
 
 // Trigger internals every writer needs: the record mapper, the webhook-key
 // invariant, schedule arming, and target resolution. Shared with the worker so
@@ -126,6 +127,8 @@ export const mapTriggerRecord = (
   workflowInstallationId: trigger.workflowInstallationId ?? undefined,
   type: trigger.type,
   status: trigger.status,
+  // Whose it is, said once for every surface (`trigger-visibility.ts`).
+  visibility: triggerVisibilityOf(trigger),
   enabled: trigger.enabled,
   name: trigger.name ?? undefined,
   description: trigger.description ?? undefined,

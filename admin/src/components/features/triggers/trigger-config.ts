@@ -33,6 +33,7 @@ import { triggerText } from '../../../lib/trigger-text'
 import { buildWebhookSubmitPayload, getDefaultWebhookState, webhookStateFromConfig, type WebhookFormState }
   from './webhook-trigger-form'
 import { buildOpenEventConfig, toEventFilterValue, toEventNamesValue } from './open-event-config'
+import { formTriggerVisibility, triggerVisibilityIsChosen, type TriggerVisibility } from './trigger-visibility'
 
 export type TriggerTargetKind = 'agent' | 'workflow'
 export type ScheduleMode = 'cron' | 'once'
@@ -70,10 +71,14 @@ export type TriggerFormState = {
   /** An `event` trigger's catalogue event and its settings (`internal-event-form.ts`); `open` for today's names. */
   internalEvent?: InternalEventFormState
   email?: EmailTriggerFormState
+  /** Private or team-wide, once the person has picked; until then the default for its type. */
+  visibility?: TriggerVisibility
 }
 
 export type SubmitPayload = {
   webhookSigningSecret?: string
+  /** Posted only where the person chooses it, and on an edit only when it changed. */
+  visibility?: TriggerVisibility
   config?: Record<string, unknown>
   description?: string
   enabled: boolean
@@ -268,6 +273,7 @@ export const getEditState = (
     internalEvent: trigger.type === 'event' ? internalEventStateFromConfig(config) : getDefaultInternalEventState(),
     email: emailStateFromTrigger(trigger) ?? undefined,
     webhook: webhookStateFromConfig(config),
+    visibility: trigger.visibility,
   }
 }
 
@@ -473,10 +479,17 @@ const buildBaseSubmitPayload = (
 
 export const buildSubmitPayload = (
   form: TriggerFormState, mode: 'create' | 'edit', trigger?: AgentTriggerRecord, webhookSigningSecret?: string,
+  /** The agent it wakes: whose it is is posted only where the person chooses it. */
+  agent?: Pick<AgentRecord, 'agentKind' | 'visibility'>,
 ): BuildSubmitResult => {
   const result = buildBaseSubmitPayload(form, mode, trigger, webhookSigningSecret)
-  return mode === 'edit' && trigger && 'payload' in result
-    ? { payload: preserveUneditedTriggerTiming(result.payload, form, trigger) } : result
+  if (!('payload' in result)) return result
+  // A create says what the form shows; an edit only what the person changed.
+  const visibility = !triggerVisibilityIsChosen(form, agent) ? undefined
+    : mode === 'create' ? formTriggerVisibility(form)
+      : form.visibility !== trigger?.visibility ? form.visibility : undefined
+  const payload: SubmitPayload = { ...result.payload, ...(visibility ? { visibility } : {}) }
+  return { payload: mode === 'edit' && trigger ? preserveUneditedTriggerTiming(payload, form, trigger) : payload }
 }
 
 export const fieldLabelClass =

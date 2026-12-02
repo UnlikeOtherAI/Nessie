@@ -1084,5 +1084,15 @@
     "setup": "V Sentry vytvořte interní integraci a zapněte webhooky chyb (issue). Pro každý výskyt zapněte také webhooky událostí (error). Do integrace vložte tuto URL.",
     "invalid": "Vyberte organizaci, projekt, nástěnku, typ tiketu a epik pro každý projekt Sentry.",
     "secretRequired": "Zadejte tajný klíč klienta Sentry."
+  },
+  "visibility": {
+    "label": "Pro koho je",
+    "private": "Soukromý",
+    "team": "Pro celý tým",
+    "privateHelp": "Tento trigger vidíte jen vy. Běží vaším jménem, takže agent může používat soubory a propojené účty, ke kterým máte přístup vy.",
+    "teamHelp": "Tento trigger vidí každý, kdo může agenta používat. Běží jménem agenta, s přístupem, který má agent v tomto týmu, a nikdy s vaším.",
+    "privateTitle": "Tento trigger vidíte jen vy a běží s vaším přístupem",
+    "privateFact": "Soukromý. Vidíte ho jen vy a běží s vaším přístupem k souborům a propojeným účtům.",
+    "teamFact": "Pro celý tým. Vidí ho každý, kdo může agenta používat, a běží s vlastním přístupem agenta."
   }
 }

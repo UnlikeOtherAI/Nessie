@@ -68,6 +68,7 @@
     "test:document-triggers": "node --test --test-concurrency=1 --import tsx test/trigger-document-config-db.test.ts test/trigger-type-availability.test.ts",
     "test:issue-triage": "node --test --test-concurrency=1 --import tsx test/trigger-internal-event-config-db.test.ts test/task-event-origin-db.test.ts",
     "test:sentry-webhooks": "node --test --test-concurrency=1 --import tsx test/sentry-webhook-payload.test.ts",
+    "test:trigger-visibility": "node --test --test-concurrency=1 --import tsx test/trigger-visibility-db.test.ts test/trigger-done-db.test.ts test/trigger-carried-authority.test.ts",
     "test:executor-private-assignments": "node --test --test-concurrency=1 --import tsx test/executor-assignment-roster.test.ts",
     "test:tenant-handoff": "node --test --test-concurrency=1 --import tsx test/uoa-org-provisioning.test.ts",
     "test:calls": "node --test --test-concurrency=1 --import tsx test/call-links.test.ts test/call-links-tenancy-db.test.ts test/call-start-db.test.ts test/call-realtime.test.ts",

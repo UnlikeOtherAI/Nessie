@@ -17,6 +17,7 @@
     "test:mailbox-onboarding": "node scripts/run-tests.mjs unit test/mailbox-onboarding.test.ts",
     "test:e2e:sentry-webhooks": "node e2e/agent-triggers/sentry-run.mjs",
     "test:sentry-webhooks": "node --test --import tsx test/sentry-webhook-form.test.ts",
+    "test:trigger-visibility": "node --test --import tsx test/trigger-visibility.test.ts test/trigger-timing-edit.test.ts",
     "test:crm-recovery": "node --test --test-concurrency=1 --import tsx test/crm-record-autosave.test.ts test/crm-relationship-choices.test.ts test/comms-person-page.test.ts test/deep-crm-approval-view.test.ts",
     "test:session-detail": "node scripts/run-tests.mjs unit test/session-detail-drafts.test.ts test/session-detail-connection.test.ts test/session-detail-producer.test.ts test/session-detail-thread-port.test.ts",
     "test:e2e:session-detail": "node e2e/t3-session-surface/run.mjs",
