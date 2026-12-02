@@ -163,30 +163,13 @@ final class ChatScreenController: UIHostingController<AnyView> {
     api.authorizationFailed = { send("renew", "") }
   }
 
+  /// The bar from the page's items: what fits is drawn, the rest folds into More, as the web header does.
   private func apply(_ state: ChatPageBarState) {
     navigationItem.title = state.title
-    var children: [UIMenuElement] = []
-    if let search = state.searchPath {
-      children.append(UIAction(title: L("Search messages")) { [bar] _ in bar.open(search) })
+    let layout = ConversationBarLayout(state.items, width: ConversationBarLayout.screenWidth)
+    navigationItem.rightBarButtonItems = ConversationBarButtons.items(layout) { [bar] command in
+      bar.perform(command)
     }
-    if let info = state.infoPath {
-      children.append(UIAction(title: L("Channel information")) { [bar] _ in bar.open(info) })
-    }
-    children.append(UIAction(title: L("Open in web")) { [bar] _ in bar.openInWeb() })
-    let more = UIBarButtonItem(
-      title: nil, image: UIImage(systemName: "ellipsis"), primaryAction: nil, menu: UIMenu(children: children))
-    more.accessibilityLabel = L("More actions")
-    var items = [more]
-    if let on = state.starred {
-      let star = UIBarButtonItem(
-        title: nil, image: UIImage(systemName: on ? "star.fill" : "star"),
-        primaryAction: UIAction { [bar] _ in bar.toggleStar() }, menu: nil)
-      star.accessibilityLabel = L(on ? "Remove from Starred" : "Add to Starred")
-      star.accessibilityIdentifier = "nessie.native.chat.star"
-      items.append(star)
-    }
-    // UIKit lists the trailing-most control first.
-    navigationItem.rightBarButtonItems = items
   }
 
   override func viewDidAppear(_ animated: Bool) {

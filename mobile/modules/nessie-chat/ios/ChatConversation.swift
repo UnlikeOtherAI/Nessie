@@ -585,11 +585,8 @@ struct ChatConversation: View {
       ForEach(ConversationStackSlot.allCases, id: \.self) { slot in
         switch slot {
         case .tabs:
-          if root == nil {
-            ChatSectionsPicker(choices: inline ? nil : api.sections) {
-              navigate("/channels/" + channel.id + "?tab=files")
-            }
-          }
+          // The section strip and its panels wrap the whole conversation (`ConversationChrome`).
+          EmptyView()
         case .transcript:
           if inline {
             transcript
@@ -809,44 +806,6 @@ struct ThoughtLog: View {
           return
         }
       }
-    }
-  }
-}
-
-struct ChatSectionsPicker: View {
-  @EnvironmentObject private var palette: ChatPalette
-  @Environment(\.channelSectionAction) private var selectSection
-  let choices: ChannelPanel?
-  let openFiles: () -> Void
-
-  var body: some View {
-    VStack(spacing: 0) {
-      HStack {
-        Menu {
-          if let choices, !choices.controls.isEmpty {
-            ForEach(choices.controls, id: \.id) { choice in
-              Button {
-                selectSection(choice.id)
-              } label: {
-                if choice.selected == true {
-                  Label(choice.label, systemImage: "checkmark")
-                } else {
-                  Text(choice.label)
-                }
-              }
-            }
-          } else {
-            Label(L("Messages"), systemImage: "checkmark")
-            Button(L("Files")) { openFiles() }
-          }
-        } label: {
-          Label(L("Messages"), systemImage: "bubble.left").font(
-            .subheadline.weight(.semibold)).foregroundStyle(palette.text)
-        }
-        Spacer()
-      }
-      .padding(.horizontal).padding(.vertical, 8)
-      Divider().overlay(palette.divider)
     }
   }
 }

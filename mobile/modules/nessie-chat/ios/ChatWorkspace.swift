@@ -307,12 +307,7 @@ struct AgentChatHome: View {
     .listRowSeparatorTint(palette.divider)
     .scrollContentBackground(.hidden)
     .background(palette.surface)
-    .safeAreaInset(edge: .top, spacing: 0) {
-      if let choices = api.sections, !choices.controls.isEmpty {
-        ChatSectionsPicker(choices: choices) { navigate("/channels/" + channel.id + "?tab=files") }
-          .background(palette.controlSurface)
-      }
-    }.safeAreaInset(edge: .bottom) {
+    .safeAreaInset(edge: .bottom) {
       VStack(alignment: .leading, spacing: 6) {
         if let sendError { Text(sendError).font(.caption).foregroundStyle(palette.danger) }
         HStack {
