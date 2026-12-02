@@ -46,10 +46,27 @@
     "items": [
       "<strong>Tickets:</strong> εύρεση έργων και πινάκων, δημιουργία, επεξεργασία και μετακίνηση tickets, σχόλια, επισύναψη αρχείων, και διαχείριση ετικετών, τύπων tickets και λιστών ελέγχου.",
       "<strong>Έγγραφα:</strong> ανάγνωση των χώρων γνώσης σας, σύνταξη και επεξεργασία εγγράφων και spreadsheets, και αίτημα προς εσάς για δημοσίευση ενός εγγράφου.",
-      "Στα ελληνικά: <strong>Clients:</strong> read permitted customer conversations and contacts, manage conversations and lists, and prepare newsletters or outreach. Customer replies and outreach sends need <strong>Message customers</strong>. Newsletter sending stays with a person."
+      "Στα ελληνικά: <strong>Clients:</strong> read permitted customer conversations and contacts, manage conversations and lists, and prepare newsletters or outreach. Customer replies and outreach sends need <strong>Message customers</strong>. Newsletter sending stays with a person.",
+      "<strong>Agents:</strong> διαβάστε τα agents που βλέπετε και πώς έχει ρυθμιστεί το καθένα. Με <strong>Δημιουργία και αλλαγή agents</strong> μπορείτε επίσης να δημιουργείτε agents και να αλλάζετε όσα επιτρέπεται να επεξεργάζεστε."
     ],
     "phoneVerification": "Για να επαληθεύσεις τον αριθμό τηλεφώνου σου, άνοιξε τον σύνδεσμο που σου δίνει η εφαρμογή και πληκτρολόγησε τον κωδικό του SMS στο Nessie.",
     "start": "Ξεκινήστε μια συνομιλία με κάτι σαν «παρουσίασε τα έργα μου στο Nessie»."
+  },
+  "agents": {
+    "title": "Αλλαγή agent από συνδεδεμένη εφαρμογή",
+    "text": [
+      "Επιλέξτε <strong>Δημιουργία και αλλαγή agents</strong> όταν συνδέεστε, και η εφαρμογή μπορεί να αλλάζει όποιο agent επιτρέπεται να επεξεργάζεστε, όπως κάνει η σελίδα του agent στο Nessie. Ρωτήστε με απλά λόγια, για παράδειγμα «δώσε στον Copywriter τη δεξιότητα πωλήσεών μας και ξύπνα τον κάθε εργάσιμη στις 9:00»."
+    ],
+    "items": [
+      "<strong>Ρυθμίσεις:</strong> όνομα, ρόλος, οδηγίες, προσωπικότητα, επίπεδο μοντέλου και σκέψης, προσπάθεια, πλαίσιο εργασίας, η φωνή με την οποία μιλά σε κλήση, τα to-dos και το προεπιλεγμένο όριο credits για κάθε εκτέλεση.",
+      "<strong>AGENTS.md και personality.md:</strong> η εφαρμογή διαβάζει και αποθηκεύει αυτά τα αρχεία με τα εργαλεία εγγράφων της. Διατηρούν τα ονόματά τους, και μόνο όποιος μπορεί να επεξεργαστεί το agent μπορεί να τα αποθηκεύσει.",
+      "<strong>Skills, sub-agents, memories, team rooms και triggers:</strong> ποια skills χρησιμοποιεί, σε ποιον αναθέτει εργασία, αν κρατά memories, σε ποια team rooms βρίσκεται και τι το ξυπνά.",
+      "<strong>Εργαλεία, cloud browser και computers:</strong> τι επιτρέπεται να χρησιμοποιεί το agent, όπως το δείχνει η <strong>Πρόσβαση</strong>, και σε ποιους υπολογιστές μπορεί να δουλεύει."
+    ],
+    "after": [
+      "Κάθε αλλαγή απαιτεί το ίδιο επίπεδο δικαιωμάτων με τη σελίδα του agent. Τα προστατευμένα εργαλεία, το cloud browser, τα team rooms και ο διακόπτης των to-dos απαιτούν ιδιοκτήτη οργανισμού ή διαχειριστή. Για να χρησιμοποιήσει ένα agent υπολογιστή, χρειάζεται κάποιος που διαχειρίζεται αυτόν τον υπολογιστή.",
+      "Το πορτρέτο του agent, το μυστικό υπογραφής ενός webhook, η μεταφορά ενός agent και η διαγραφή του παραμένουν στο Nessie."
+    ]
   },
   "mail": {
     "heading": "Ερωτήσεις για την αλληλογραφία σας",

@@ -25,7 +25,7 @@
       "<strong>Intervall</strong> – alle so und so viele Minuten, ab einem ersten Lauf Ihrer Wahl, optional bis zu einer Zeit unter <strong>Beenden nach</strong>.",
       "<strong>Ereignis</strong> – wenn in Nessie etwas geschieht, etwa wenn eine Aufgabe ihren Status ändert, ein Workflow abgeschlossen wird, ein neuer Kommentar auf der Facebook-Seite oder dem Instagram-Konto des Teams erscheint oder Empfänger einen Newsletter öffnen.",
       "<strong>Webhook</strong> – wenn ein anderer Dienst Nessie mit dem eigenen Schlüssel dieses Triggers aufruft.",
-      "<strong>Ticketänderung</strong> – wenn eine Person ein Ticket in eine Spalte für den Arbeitsbeginn verschiebt. Jedes Ticket erhält seinen eigenen Arbeitsfaden.",
+      "<strong>Ticketänderung</strong> – wenn eine Person einem Agenten ein Ticket zuweist oder es in eine Spalte für den Arbeitsbeginn verschiebt. Jedes Ticket erhält seinen eigenen Arbeits-Thread, und der Agent sendet dieser Person eine Karte <strong>Arbeit begonnen</strong> in ihrer Unterhaltung mit ihm.",
       "<strong>Dokumentänderung</strong> – nachdem eine Person ein Projektdokument gespeichert hat, das der Agent beobachtet. Er prüft die Änderung in einem Faden.",
       "<strong>E-Mail eingegangen</strong> – wenn in einem Postfach Post eintrifft: <strong>E-Mail prüfen</strong>, <strong>Antwort vorbereiten</strong> oder <strong>Automatisch antworten</strong>.",
       "<strong>Manuell</strong> – nur wenn jemand <strong>Jetzt ausführen</strong> drückt."

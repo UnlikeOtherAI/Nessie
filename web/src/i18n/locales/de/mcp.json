@@ -386,7 +386,7 @@
         "clientsSend": "Alles, was ein Kunde erhält: eine Antwort, eine erste E-Mail oder eine SMS. Wird nie angehakt, sofern die Person es nicht selbst tut",
         "websiteTools": "Die Seitenwerkzeuge der registrierten Website Ihres Teams, betrieben in einem gehosteten Browser, den Sie steuern dürfen. Wird nie angehakt, sofern die Person es nicht selbst tut",
         "agentsRead": "Die Agenten, die Sie sehen können, wie jeder eingerichtet ist und an welche Unteragenten er Arbeit übergibt",
-        "agentsWrite": "Erstellen von Agenten, Ändern ihrer Anweisungen und Modellstufe sowie Zuweisen von Unteragenten. Nie angehakt, außer die Person hakt es selbst an",
+        "agentsWrite": "Agenten erstellen und die ändern, die Sie bearbeiten dürfen: ihre Einstellungen, Anweisungen, Skills, Unter-Agenten, Erinnerungen, Team-Räume, Trigger, Werkzeuge, Cloud-Browser und Computer. Wird nur gesetzt, wenn die Person es selbst setzt",
         "calendarRead": "Der Kalender Ihres Teams, soweit jede Person ihn zeigt, wann Personen gemeinsam frei sind, sowie Ihre eigenen Arbeitszeiten und Abwesenheiten",
         "calendarWrite": "Ihre eigenen Arbeitszeiten, Abwesenheiten und was Ihr Team von Ihrem Kalender sieht, sowie das Planen eines Termins in Ihrem Kalender, der seine Gäste einlädt. Nie angehakt, außer die Person hakt es selbst an"
       },

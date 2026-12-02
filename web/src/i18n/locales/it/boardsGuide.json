@@ -196,6 +196,22 @@
       "Una colonna i cui ticket vengono presi in carico da un agente mostra <strong>Flusso di lavoro agente</strong> e il nome dell’agente. Una scheda su cui lavora un agente lo mostra, e il ticket mostra l’avanzamento dell’agente. Spostare il ticket su Completato, o riassegnarlo, termina il lavoro dell’agente su di esso. Solo un’azione di una persona sulla bacheca avvia nuovo lavoro; un agente non si avvia mai da solo."
     ]
   },
+  "startedWork": {
+    "title": "Quando un agente inizia sul tuo ticket",
+    "text": [
+      "Quando assegni un ticket a un agente, o lo sposti in una colonna che avvia il lavoro dell’agente, l’agente ti invia una scheda <strong>Lavoro avviato</strong> nella tua conversazione con lui."
+    ],
+    "items": [
+      "La scheda mostra il ticket, lo stato del lavoro e <strong>Apri il thread di lavoro</strong>, dove l’agente pubblica i suoi progressi. Seleziona il ticket per aprirlo.",
+      "Chiedi all’agente del lavoro nella stessa conversazione. Ricorda di aver inviato la scheda.",
+      "Un agente privato informa solo il suo proprietario.",
+      "L’agente è responsabile del ticket finché non è completato. Mentre il lavoro è in corso, lo controlla almeno una volta all’ora.",
+      "Se il lavoro richiede un computer e nessuno è disponibile per l’agente, commenta il ticket indicando cosa manca e riprova entro un’ora."
+    ],
+    "after": [
+      "Il lavoro di programmazione sui tuoi computer, incluso quale agente di programmazione usa, è trattato in <development>Sviluppo</development>."
+    ]
+  },
   "words": {
     "title": "Il significato dei termini",
     "items": [

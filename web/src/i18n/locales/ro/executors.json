@@ -38,6 +38,20 @@
       "lastAdmin": "Partajarea cu un proiect sau cu întreaga echipă le permite și administratorilor echipei să gestioneze computerul. Ca proprietar al organizației nu aveți, de unul singur, acces la computerul personal al cuiva, iar un computer conectat la o echipă nu apare niciodată în alta. Folosirea unui computer nu deschide conversațiile altcuiva de pe el."
     }
   },
+  "ownerControl": {
+    "title": "Rămâneți în control asupra computerului dumneavoastră",
+    "text": [
+      "Un computer pe care l-ați conectat rămâne sub controlul dumneavoastră câtă vreme oricare dintre autentificările dumneavoastră în Nessie este valabilă. Nu depinde de autentificarea folosită la conectare și, cât timp este online, își reînnoiește singur conexiunea.",
+      "Acestea vă scot în continuare de sub control: deconectarea de peste tot, schimbarea parolei sau a autentificării în doi pași, părăsirea echipei și eliminarea computerului."
+    ],
+    "steps": [
+      "Deschideți computerul în <strong>Admin</strong> › <strong>Computers</strong>.",
+      "Dacă pagina sa spune că Nessie nu poate confirma că îl mai dețineți, selectați <strong>Confirmați că este al meu</strong>."
+    ],
+    "after": [
+      "Un computer conectat înainte de decembrie 2026 are nevoie de acest pas o singură dată. La fel orice computer după ce vă deconectați de peste tot sau schimbați parola ori autentificarea în doi pași. Doar dumneavoastră, ca proprietar, vedeți butonul."
+    ]
+  },
   "operations": {
     "heading": "Ce poate face cu el, de fapt, un agent",
     "intro": "Vocabularul de operații este fixat în cod, nu se configurează pe fiecare implementare. Se împarte în două, iar împărțirea decide ce trebuie instalat: unele operații Nessie Computer le servește din propriul său director de lucru, fără nicio mașină virtuală, iar restul au nevoie de un VM invitat pe sesiune, pe gazdă.",

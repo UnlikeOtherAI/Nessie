@@ -386,7 +386,7 @@
         "clientsSend": "Allt en kund tar emot: ett svar, ett första e-postmeddelande eller ett sms. Aldrig ikryssat om inte personen kryssar i det",
         "websiteTools": "Sidverktygen på ditt teams registrerade webbplats, som används i en webbläsare i molnet som du kan styra. Aldrig ikryssat om inte personen kryssar i det",
         "agentsRead": "Agenterna du kan se, hur var och en är inställd och vilka underagenter den lämnar arbete till",
-        "agentsWrite": "Att skapa agenter, ändra deras instruktioner och modellnivå och ge dem underagenter. Bockas aldrig i om inte personen bockar i det",
+        "agentsWrite": "Skapa agenter och ändra dem du får redigera: deras inställningar, instruktioner, skills, underagenter, minnen, teamrum, triggers, verktyg, molnwebbläsare och datorer. Markeras aldrig om inte personen markerar det",
         "calendarRead": "Ditt teams kalender så långt var och en visar den, när personer är lediga tillsammans, och dina egna arbetstider och ledighet",
         "calendarWrite": "Dina egna arbetstider, ledighet och vad ditt team ser av din kalender, och att boka ett möte i din kalender som bjuder in dess gäster. Bockas aldrig i om inte personen bockar i det"
       },

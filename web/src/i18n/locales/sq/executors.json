@@ -38,6 +38,20 @@
       "lastAdmin": "Ndarja me një projekt ose me gjithë ekipin e lejon edhe administratorët e ekipit ta menaxhojnë kompjuterin. Pronësia e organizatës nuk jep qasje te kompjuteri personal i dikujt vetë, dhe një kompjuter i lidhur me një ekip nuk shfaqet kurrë në një tjetër. Përdorimi i një kompjuteri nuk hap bisedat e askujt tjetër në të."
     }
   },
+  "ownerControl": {
+    "title": "Mbetuni në kontroll të kompjuterit tuaj",
+    "text": [
+      "Një kompjuter që keni lidhur mbetet nën kontrollin tuaj për sa kohë që ndonjë nga hyrjet tuaja në Nessie është i vlefshëm. Nuk varet nga hyrja me të cilën e keni lidhur, dhe ndërkohë që është online, e rinovon vetë lidhjen e vet.",
+      "Këto e ndërpresin kontrollin tuaj: daljen nga të gjitha vendet, ndryshimin e fjalëkalimit ose të hyrjes me dy faktorë, largimin nga ekipi dhe heqjen e kompjuterit."
+    ],
+    "steps": [
+      "Hapni kompjuterin te <strong>Administrimi</strong> › <strong>Kompjuterët</strong>.",
+      "Nëse faqja e tij thotë se Nessie nuk mund të konfirmojë që ai ende është i juaji, zgjidhni <strong>Konfirmo që është imi</strong>."
+    ],
+    "after": [
+      "Një kompjuter i lidhur para dhjetorit 2026 e kërkon këtë një herë. Po kështu çdo kompjuter pas daljes nga të gjitha vendet ose ndryshimit të fjalëkalimit ose të hyrjes me dy faktorë. Vetëm ju, si pronar, e shihni butonin."
+    ]
+  },
   "operations": {
     "heading": "Çfarë mund të bëjë me të një agjent, në fakt",
     "intro": "Fjalori i operacioneve është i fiksuar në kod, jo i konfiguruar për çdo vendosje. Ndahet në dy, dhe ndarja vendos çfarë duhet të instaloni: disa operacione Nessie Computer i shërben nga drejtoria e vet e përkohshme pa asnjë makinë virtuale, dhe pjesa tjetër kërkon një VM mysafirësh për seancë në pritës.",

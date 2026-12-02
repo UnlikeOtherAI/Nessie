@@ -196,6 +196,22 @@
       "Stolpec, katerega naloge agent prevzame, prikaže <strong>Delovni tok agenta</strong> in ime agenta. Kartica, na kateri agent dela, to pokaže, naloga pa prikazuje napredek agenta. Premik naloge v Opravljeno ali njena ponovna dodelitev konča delo agenta nanjo. Novo delo sproži samo dejanje osebe na tabli; agent se nikoli ne zažene sam."
     ]
   },
+  "startedWork": {
+    "title": "Ko agent začne delati na vaši nalogi",
+    "text": [
+      "Ko nalogo dodelite agentu ali jo premaknete v stolpec, ki zažene agentovo delo, vam agent v vašem pogovoru z njim pošlje kartico <strong>Delo se je začelo</strong>."
+    ],
+    "items": [
+      "Kartica prikazuje nalogo, stanje dela in <strong>Odpri nit dela</strong>, kjer agent objavlja svoj napredek. Nalogo odprete tako, da jo izberete.",
+      "Agenta o delu vprašajte v istem pogovoru. Spomni se, da je poslal kartico.",
+      "Zasebni agent sporoča samo svojemu lastniku.",
+      "Agent je lastnik naloge, dokler ni končana. Dokler delo teče, jo preverja vsaj enkrat na uro.",
+      "Če delo potrebuje računalnik, agent pa nobenega nima na voljo, na nalogo zapiše, kaj manjka, in poskusi znova v eni uri."
+    ],
+    "after": [
+      "Programersko delo na vaših računalnikih, vključno s tem, kateri programski agent se uporablja, je opisano v <development>Razvoju</development>."
+    ]
+  },
   "words": {
     "title": "Kaj pomenijo besede",
     "items": [

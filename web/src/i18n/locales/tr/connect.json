@@ -46,10 +46,27 @@
     "items": [
       "<strong>Görevler:</strong> projeleri ve panoları bulmak, görev oluşturmak, düzenlemek ve taşımak, yorum yazmak, dosya eklemek ve etiketleri, görev türlerini ve kontrol listelerini yönetmek.",
       "<strong>Belgeler:</strong> bilgi alanlarınızı okumak, belge ve spreadsheet’leri taslak olarak yazıp düzenlemek ve birini yayınlamanızı istemek.",
-      "<strong>Clients:</strong> read permitted customer konuşmalar ve contacts, yönet konuşmalar ve lists, ve prepare newsletters veya outreach. Customer replies ve outreach sends need <strong>mesaj customers</strong>. Newsletter sending stays ile bir person."
+      "<strong>Clients:</strong> read permitted customer konuşmalar ve contacts, yönet konuşmalar ve lists, ve prepare newsletters veya outreach. Customer replies ve outreach sends need <strong>mesaj customers</strong>. Newsletter sending stays ile bir person.",
+      "<strong>Ajanlar:</strong> görebildiğiniz ajanları ve her birinin nasıl kurulduğunu okuyun. <strong>Ajan oluşturma ve değiştirme</strong> izniyle ajan oluşturabilir ve düzenleyebileceğiniz ajanları değiştirebilirsiniz."
     ],
     "phoneVerification": "Telefon numaranızı doğrulamak için bağlı uygulamanın verdiği bağlantıyı açın ve SMS kodunu Nessie’ye girin.",
     "start": "“Nessie projelerimi listele” gibi bir şeyle bir sohbet başlatın."
+  },
+  "agents": {
+    "title": "Bağlı bir uygulamadan bir ajanı değiştirin",
+    "text": [
+      "Bağlanırken <strong>Ajan oluşturma ve değiştirme</strong> seçeneğini işaretlerseniz, uygulama düzenleyebileceğiniz herhangi bir ajanı, Nessie’deki ajan sayfasının yaptığı gibi değiştirebilir. Düz sözcüklerle isteyin; örneğin “Copywriter’a satış becerimizi verin ve her hafta içi onu saat 9:00’da uyandırın”."
+    ],
+    "items": [
+      "<strong>Ayarlar:</strong> ad, görev, talimatlar, kişilik, model düzeyi ve düşünme, çaba, çalışma bağlamı, bir görüşmede konuştuğu ses, kontrol listeleri ve her çalıştırma için varsayılan kredi sınırı.",
+      "<strong>AGENTS.md ve personality.md:</strong> uygulama bu dosyaları belge araçlarıyla okur ve kaydeder. Adlarını korurlar ve yalnızca ajanı düzenleyebilen biri kaydedebilir.",
+      "<strong>Beceriler, alt ajanlar, anılar, ekip odaları ve tetikleyiciler:</strong> hangi becerileri kullandığı, işi kime devrettiği, anı tutup tutmadığı, hangi ekip odalarında bulunduğu ve neyin onu uyandırdığı.",
+      "<strong>Araçlar, bulut tarayıcı ve bilgisayarlar:</strong> ajanın neleri kullanabileceği (<strong>Access</strong> bölümünde gösterildiği gibi) ve hangi bilgisayarlarda çalışabileceği."
+    ],
+    "after": [
+      "Her değişiklik, ajanın sayfasındakiyle aynı yetkiyi gerektirir. Korumalı araçlar, bulut tarayıcı, ekip odaları ve kontrol listeleri anahtarı bir kuruluş sahibi veya yönetici gerektirir. Bir ajanın bilgisayar kullanmasına izin vermek, o bilgisayarı yöneten birini gerektirir.",
+      "Ajanın portresi, bir webhook’un imzalama sırrı, ajanın devri ve silinmesi yalnızca Nessie’de kalır."
+    ]
   },
   "mail": {
     "heading": "E-postanız hakkında sormak",

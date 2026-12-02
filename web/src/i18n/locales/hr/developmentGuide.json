@@ -48,7 +48,10 @@
       "Kada agent otvori sesiju kodiranja, potražite je u odjeljku <strong>Admin → Računala</strong> → računalo → <strong>Sesije</strong>."
     ],
     "rules": "Novi rad počinje samo kad osoba dodijeli zadatak ili ga premjesti u stupac za preuzimanje. Zadaci koje agent sam stvara ili premješta ne pokreću rad, pa plan koji CTO napiše čeka vas. Premještanje zadatka u Gotovo — ili krajnji stupac koji tijek rada navodi — završava rad. Tijek rada možete postaviti i sa stranice agenta: <strong>Raspored → Sami dodajte okidač → Promjena zadatka</strong>.",
-    "computers": "Za određeni stroj ili klon navedite oba u zadatku ili razgovoru s CTO-om. Odaberite računalo koje je na mreži, dostupno agentu i ima klon u dopuštenim mapama. Ako je izvan mreže, pričekajte ponovno povezivanje ili upotrijebite drugo računalo s pristupom istom repozitoriju."
+    "computers": "Za određeni stroj ili klon navedite oba u zadatku ili razgovoru s CTO-om. Odaberite računalo koje je na mreži, dostupno agentu i ima klon u dopuštenim mapama. Ako je izvan mreže, pričekajte ponovno povezivanje ili upotrijebite drugo računalo s pristupom istom repozitoriju.",
+    "choice": "Agent sam bira programski agent: Claude Code ili Codex, među onima koje računalo nudi, ovisno o tome što odgovara poslu. Ako je jedan odjavljen, ne radi ili je zapeo, bez pitanja prelazi na drugi. Također bira model i napor razmišljanja među onima koje vlasnik računala dopušta. Taj izbor zahtijeva najnoviji Nessie Computer; starije verzije koriste model postavljen na računalu.",
+    "review": "Kad je pull request otvoren, agent može pokrenuti drugu sesiju koja ga pregledava, po mogućnosti s drugim programskim agentom ili drugim modelom. Stvarni nalazi vraćaju se u prvu sesiju.",
+    "missing": "Ako nijedno od računala koje agent smije koristiti nije na mreži i potvrđeno od vlasnika, ili računalo zadatka ne nudi programske sesije, agent na zadatku napiše što nedostaje i pokušava ponovno unutar sata."
   },
   "dev": {
     "title": "Pronađite sesiju i pogledajte rezultate",

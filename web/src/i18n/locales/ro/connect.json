@@ -46,10 +46,27 @@
     "items": [
       "<strong>Tichete:</strong> găsește proiecte și panouri, creează, editează și mută tichete, comentează, atașează fișiere și gestionează etichete, tipuri de tichete și liste de verificare.",
       "<strong>Documente:</strong> citește spațiile dvs. de cunoștințe, redactează și editează documente și spreadsheet-uri și vă cere să publicați unul.",
-      "<strong>Clienți:</strong> citește conversațiile și contactele permise cu clienții, gestionează conversațiile și listele și pregătește buletine informative sau de informare. Răspunsurile clienților și trimiterile de informare au nevoie de <strong>Mesaje clienți</strong>. Trimiterea buletinului informativ rămâne cu o persoană."
+      "<strong>Clienți:</strong> citește conversațiile și contactele permise cu clienții, gestionează conversațiile și listele și pregătește buletine informative sau de informare. Răspunsurile clienților și trimiterile de informare au nevoie de <strong>Mesaje clienți</strong>. Trimiterea buletinului informativ rămâne cu o persoană.",
+      "<strong>Agenți:</strong> consultați agenții pe care îi puteți vedea și cum este configurat fiecare. Cu <strong>Creați și modificați agenți</strong>, puteți crea agenți și puteți modifica pe cei pe care aveți drept să îi editați."
     ],
     "phoneVerification": "Pentru a-ți verifica numărul de telefon, deschide linkul oferit de aplicație și introdu codul din SMS în Nessie.",
     "start": "Începeți o conversație cu ceva de genul „listează-mi proiectele Nessie”."
+  },
+  "agents": {
+    "title": "Modificați un agent dintr-o aplicație conectată",
+    "text": [
+      "Bifați <strong>Creați și modificați agenți</strong> când vă conectați, iar aplicația poate modifica orice agent pe care îl puteți edita, la fel cum face pagina agentului în Nessie. Cereți în cuvinte simple, de exemplu: „dați Copywriter-ului abilitatea noastră de vânzări și treziți-l în fiecare zi lucrătoare la 9:00”."
+    ],
+    "items": [
+      "<strong>Setări:</strong> nume, post, instrucțiuni, personalitate, nivelul modelului și al gândirii, efort, context de lucru, vocea în care vorbește într-un apel, sarcinile de făcut și limita implicită de credite pentru fiecare rulare.",
+      "<strong>AGENTS.md și personality.md:</strong> aplicația citește și salvează aceste fișiere cu instrumentele sale pentru documente. Își păstrează numele, iar doar cineva care poate edita agentul le poate salva.",
+      "<strong>Competențe, subagenți, amintiri, camere de echipă și declanșatori:</strong> ce competențe folosește, cui deleagă lucrul, dacă păstrează amintiri, în ce camere de echipă se află și ce îl trezește.",
+      "<strong>Instrumente, browser în cloud și computere:</strong> ce poate folosi agentul, așa cum arată <strong>Accesul</strong> său, și la ce computere poate lucra."
+    ],
+    "after": [
+      "Fiecare modificare necesită același statut ca pe pagina agentului. Instrumentele protejate, browserul în cloud, camerele de echipă și comutatorul pentru sarcini necesită un proprietar sau un administrator al organizației. Permiterea unui agent să folosească un computer necesită o persoană care gestionează acel computer.",
+      "Portretul unui agent, cheia secretă de semnare a unui webhook, transferul și ștergerea unui agent rămân în Nessie."
+    ]
   },
   "mail": {
     "heading": "Întrebări despre e-mailul tău",

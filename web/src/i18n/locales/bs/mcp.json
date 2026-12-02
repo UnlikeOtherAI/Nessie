@@ -386,7 +386,7 @@
         "clientsSend": "Sve što kupac dobija: odgovor, prvi e-mail ili tekst. Nikad se ne štrikira osim ako to osoba ne uradi",
         "websiteTools": "Alati stranica registrovane web stranice vašeg tima, rade u hostovanom pregledaču kojim možete upravljati. Nikad se ne štrikira osim ako to osoba ne uradi",
         "agentsRead": "Agenti koje vidite, kako je podešen svaki od njih i kojim pod-agentima predaje posao",
-        "agentsWrite": "Kreiranje agenata, promjena njihovih uputstava i nivoa modela, i dodjeljivanje pod-agenata. Nikad nije označeno, osim ako osoba ne označi.",
+        "agentsWrite": "Kreiranje agenata i izmjena onih koje smijete uređivati: njihove postavke, uputstva, vještine, podagenti, memorije, timske sobe, okidači, alati, pretraživač u oblaku i računari. Nikad nije označeno dok to osoba ne označi",
         "calendarRead": "Kalendar vašeg tima onoliko koliko ga svaka osoba prikazuje, vrijeme kada su ljudi slobodni zajedno, te vaše radno vrijeme i odsustva",
         "calendarWrite": "Vaše radno vrijeme, odsustva i ono što tim vidi u vašem kalendaru, te zakazivanje sastanka u vašem kalendaru sa pozivnicama za goste. Nikad nije označeno, osim ako osoba ne označi."
       },
