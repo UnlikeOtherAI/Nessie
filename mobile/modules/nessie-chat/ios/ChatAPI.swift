@@ -176,7 +176,8 @@ final class ChatAPI: ObservableObject {
       let detail = body?["error"]["message"].text
       throw ChatFailure(
         message: detail.flatMap { $0.isEmpty ? nil : $0 }
-          ?? HTTPURLResponse.localizedString(forStatusCode: response.statusCode))
+          ?? HTTPURLResponse.localizedString(forStatusCode: response.statusCode),
+        code: body?["error"]["code"].text ?? "", details: body?["error"]["details"] ?? .null)
     }
   }
   func page(_ path: String, _ method: String = "GET", _ body: [String: Any]? = nil) async throws

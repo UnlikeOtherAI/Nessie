@@ -77,5 +77,8 @@ final class ChatRedirects: NSObject, URLSessionTaskDelegate, @unchecked Sendable
 
 struct ChatFailure: LocalizedError {
   let message: String
+  /// The API's machine code (`error.code`) and its structured details, when the server sent them.
+  var code = ""
+  var details: ChatValue = .null
   var errorDescription: String? { message }
 }

@@ -6,6 +6,8 @@ struct NativeCardBlockView: View {
   @EnvironmentObject private var palette: ChatPalette
   let api: ChatAPI
   let model: NativeAgentCardModel
+  /// The agent that asked, named where a field says who never sees what is typed.
+  let agent: String
   let field: ChatValue
   @Binding var form: NativeCardForm
   let issues: [String: String]
@@ -54,8 +56,8 @@ struct NativeCardBlockView: View {
         VStack(alignment: .leading, spacing: 8) {
           ForEach(Array(field["blocks"].items.enumerated()), id: \.offset) { _, nested in
             NativeCardBlockView(
-              api: api, model: model, field: nested, form: $form, issues: issues, disabled: disabled,
-              answerQuickly: answerQuickly)
+              api: api, model: model, agent: agent, field: nested, form: $form, issues: issues,
+              disabled: disabled, answerQuickly: answerQuickly)
           }
         }
       }
@@ -94,15 +96,34 @@ struct NativeCardBlockView: View {
     }
   }
 
+  /// Where a typed secret goes, and that the agent never sees it: the same lines the web card shows.
+  private var secretHelp: String {
+    let destination = field["destinationLabel"].text
+    if field["delivery"].text == "page" {
+      return String(
+        format: L("Goes straight into the password field on %1$@. %2$@ never sees it and it is not kept in this chat."),
+        destination, agent)
+    }
+    if !field["help"].text.isEmpty { return field["help"].text }
+    return String(
+      format: L("Stored securely in %1$@. %2$@ never sees it and it is not kept in this chat."), destination, agent)
+  }
+
   private var secret: some View {
     VStack(alignment: .leading, spacing: 4) {
-      Text(label).bold()
-      Text(field["destinationLabel"].text).font(.caption)
-      if !field["help"].text.isEmpty { Text(field["help"].text).font(.caption) }
+      HStack(spacing: 6) {
+        Image(systemName: "lock.fill").font(.caption)
+        Text(label).bold()
+        // A page delivery names the site before anything is typed for it.
+        if field["delivery"].text == "page" {
+          Text(field["destinationLabel"].text).font(.caption).foregroundStyle(palette.textMuted)
+        }
+      }
       if open {
         SecureField(label, text: Binding(get: { form.secrets[key] ?? "" }, set: { form.secrets[key] = $0 }))
           .textFieldStyle(.roundedBorder).disabled(disabled)
           .autocorrectionDisabled().textInputAutocapitalization(.never)
+        Text(secretHelp).font(.caption).foregroundStyle(palette.textMuted)
       } else {
         Text(model.card["resolution"]["secrets"][key].text == "provided" ? L("Provided") : L("Not provided"))
           .font(.caption).foregroundStyle(.secondary)

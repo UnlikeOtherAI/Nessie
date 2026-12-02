@@ -22,15 +22,10 @@ struct NativeAgentCardModel {
   var blocks: [ChatValue] { card["blocks"].items }
   var actions: [ChatValue] { card["actions"].items }
   var isPortrait: Bool { card["portrait"] != .null }
+  var isCustomerQuestion: Bool { card["clientsQuestion"].yes }
   var isMail: Bool { card["service"]["key"].text == "mail" || card["mailCompose"] != .null }
   var login: ChatValue { card["browserLogin"] }
   var signInState: String { login["state"].text.isEmpty ? "waiting" : login["state"].text }
-
-  /// A customer question and a password typed on a page in the agent's browser stay on the web presenter.
-  var needsWeb: Bool {
-    card["clientsQuestion"].yes
-      || blocks.contains { $0["type"].text == "secret" && $0["delivery"].text == "page" }
-  }
 
   /// The one Computers review a press can answer with.
   var isExecutorReview: Bool { actions.contains { $0["key"].text == "review" && $0["href"].text.isEmpty } }

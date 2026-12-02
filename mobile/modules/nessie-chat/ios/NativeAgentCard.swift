@@ -32,7 +32,7 @@ struct NativeAgentCard: View {
         problem = L("This card is unavailable.")
         return
       }
-      card = read
+      card = NativeCustomerQuestion.relabelled(read)
       problem = nil
     } catch { problem = error.localizedDescription }
   }
@@ -62,7 +62,7 @@ struct NativeAgentCard: View {
         form.secrets = [:]
         await finish(result, action: action)
       } catch {
-        await failed(error, action: action)
+        await failed(error)
       }
     }
   }
@@ -96,20 +96,32 @@ struct NativeAgentCard: View {
     return nil
   }
 
-  @MainActor private func failed(_ error: Error, action: ChatValue) async {
+  @MainActor private func failed(_ error: Error) async {
     await load()
-    let reason = error.localizedDescription.isEmpty
-      ? L("Could not complete this action. Check the details and try again.") : error.localizedDescription
-    guard model.login != .null, action["submits"].yes else {
-      problem = reason
-      return
-    }
+    let failure = error as? ChatFailure
+    // The server names the fields it refused; each shows its own line beside it.
+    let refused = failure?.code == "CARD_INVALID_VALUES" ? failure?.details["fieldKeys"].items.map(\.text) ?? [] : []
+    let editable = model.blocks.filter { ["input", "secret"].contains($0["type"].text) }.map { $0["key"].text }
+    let fields = refused.filter { editable.contains($0) }
+    if !fields.isEmpty { issues = Dictionary(fields.map { ($0, "invalid") }, uniquingKeysWith: { first, _ in first }) }
+    // A customer question and a sign-in card each say why in the reader's own language.
+    switch failure?.code ?? "" {
+    case "CLIENTS_QUESTION_UNAVAILABLE", "AUTHORIZATION_UNAVAILABLE":
+      if model.isCustomerQuestion, let known = NativeCustomerQuestion.refusal(error) {
+        problem = known
+        return
+      }
     // Done on a sign-in card waits for the sign-in and for the computer to be handed back.
-    switch model.signInState {
-    case "open": problem = L("The computer is still open. Press Hand back there, which closes it and finishes this.")
-    case "waiting": problem = L("Take the controls and sign in first, then hand the computer back.")
-    default: problem = reason
+    case "BROWSER_SIGN_IN_STILL_OPEN":
+      problem = L("The computer is still open. Press Hand back there, which closes it and finishes this.")
+      return
+    case "BROWSER_SIGN_IN_MISSING":
+      problem = L("Take the controls and sign in first, then hand the computer back.")
+      return
+    default: break
     }
+    problem = error.localizedDescription.isEmpty
+      ? L("Could not complete this action. Check the details and try again.") : error.localizedDescription
   }
 
   /// "Open computer": the agent's own tabs when this is its private room, otherwise the person's own browser
@@ -269,22 +281,19 @@ struct NativeAgentCard: View {
     if !card["subtitle"].text.isEmpty {
       Text(card["subtitle"].text).font(.subheadline).foregroundStyle(palette.textMuted)
     }
-    if model.needsWeb {
-      NativeCardHandoff(openInWeb: openInWeb)
-    } else {
-      if model.login != .null, model.isOpen {
-        NativeSignInPanel(login: model.login, agent: agentName)
-      }
-      ForEach(Array(model.blocks.enumerated()), id: \.offset) { _, field in
-        if model.shown(field, form) {
-          NativeCardBlockView(
-            api: api, model: model, field: field, form: $form, issues: issues, disabled: !allowed,
-            answerQuickly: { next in if let quick = model.quickAction { press(quick, using: next) } })
-        }
-      }
-      receipt
-      if busy { ProgressView() }
-      buttons
+    if model.login != .null, model.isOpen {
+      NativeSignInPanel(login: model.login, agent: agentName)
     }
+    ForEach(Array(model.blocks.enumerated()), id: \.offset) { _, field in
+      if model.shown(field, form) {
+        NativeCardBlockView(
+          api: api, model: model, agent: agentName, field: field, form: $form, issues: issues,
+          disabled: !allowed,
+          answerQuickly: { next in if let quick = model.quickAction { press(quick, using: next) } })
+      }
+    }
+    receipt
+    if busy { ProgressView() }
+    buttons
   }
 }
