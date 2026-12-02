@@ -18,15 +18,43 @@ enum ChatComposerSheet: String, Identifiable {
   let mentions: ChatMentions
   let navigate: (String) -> Void
   let refresh: () async throws -> Void
+  @Environment(\.scenePhase) private var scenePhase
+  /// What a ticket's work thread says about writing in it; nil for every other conversation.
+  @State private var gate: ChatTicketWorkGate?
+
+  /// A ticket's work thread is a conversation with an agent other than the room's General one, which is the
+  /// only place worth asking (the web asks when the conversation record names a ticket).
+  private var mayBeWorkThread: Bool {
+    channel["type"].text == "dm" && !thread.isEmpty && thread != channel["defaultThreadId"].text
+  }
 
   var body: some View {
-    if let refusal = ChatPostRefusal.reason(channel: channel, root: root, parent: parent) {
-      ChatPostRefusalNotice(refusal: refusal)
-    } else if root == nil || parent != nil {
-      ChatComposerView(
-        api: api, channel: channel, thread: thread, root: root, agents: agents, mentions: mentions,
-        navigate: navigate, refresh: refresh)
+    Group {
+      if let refusal = ChatPostRefusal.reason(channel: channel, root: root, parent: parent) {
+        ChatPostRefusalNotice(refusal: refusal)
+      } else if let gate, !gate.viewerCanPost {
+        ChatTicketWorkNotice(gate: gate, navigate: navigate)
+      } else if root == nil || parent != nil {
+        VStack(spacing: 0) {
+          if let gate, gate.notice != nil { ChatTicketWorkNotice(gate: gate, navigate: navigate) }
+          ChatComposerView(
+            api: api, channel: channel, thread: thread, root: root, agents: agents, mentions: mentions,
+            navigate: navigate, refresh: refresh)
+        }
+      }
     }
+    .task(id: [api.owner, thread, scenePhase == .active ? "active" : "inactive"]) { await readGate() }
+  }
+
+  /// Asked live, as the server asks on every post. A failed read leaves the composer as it is: the server
+  /// still refuses a post that is not allowed, and its sentence is shown.
+  @MainActor private func readGate() async {
+    guard mayBeWorkThread, scenePhase == .active else {
+      if !mayBeWorkThread { gate = nil }
+      return
+    }
+    guard let value = try? await api.get("/api/threads/" + thread + "/ticket-work"), !Task.isCancelled else { return }
+    gate = ChatTicketWorkGate(value)
   }
 }
 
@@ -60,7 +88,11 @@ enum ChatComposerSheet: String, Identifiable {
       context.rooms = directory.channels
       context.conversationHasAgent = directory.agent(for: channel).map { !$0.id.isEmpty } == true
       context.assistantRoom = directory.assistant["channel"].id == channel.id
+      context.policy = ChatComposerPolicy.forSession(directory.me)
     }
+    // The room's own assistants, and the agents the surface offers, join the directory-wide list.
+    context.mentions = mentions.scoped(
+      to: channel, viewerID: api.userID, ownAssistant: L("Personal Assistant"), policy: context.policy)
     self.context = context
     let held = api.drafts.composer(channel: channel.id, thread: thread, replyRoot: root)
     draft = held
@@ -110,6 +142,10 @@ enum ChatComposerSheet: String, Identifiable {
     } message: {
       Text(String(format: L("This message is longer than %lld characters. Send it as a text file instead?"),
         Int64(ChatComposerLimits.characters)))
+    }
+    .onChange(of: draft.retryRequested) { _, _ in
+      // The transcript's own row asked for the same send again.
+      send()
     }
     .onChange(of: scenePhase) { _, phase in
       guard phase != .active else { return }

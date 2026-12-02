@@ -98,7 +98,8 @@ extension ChatComposerView {
       let word = draft.text.split(whereSeparator: \.isWhitespace).last
     else { return nil }
     if word.hasPrefix("@") { return .person(String(word.dropFirst())) }
-    return word.hasPrefix("#") ? .room(String(word.dropFirst())) : nil
+    // A plain box offers no `#` room mention.
+    return word.hasPrefix("#") && !context.policy.plain ? .room(String(word.dropFirst())) : nil
   }
 
   private func replace(_ prefix: String, with token: String) {
@@ -110,8 +111,9 @@ extension ChatComposerView {
     case .person(let prefix):
       return context.mentions.suggestions(for: prefix).prefix(8).map { person in
         ChatComposerSuggestion(id: person.id, title: "@" + person.label) {
-          replace(prefix, with: "@" + person.label)
-          if person.isAgent { draft.agents[person.id] = person.label } else { draft.people[person.id] = person.label }
+          // An assistant is listed by its role and written with its owner's name; the pick keeps who it is.
+          replace(prefix, with: "@" + person.inserted)
+          if person.isAgent { draft.agents[person.id] = person.inserted } else { draft.people[person.id] = person.label }
         }
       }
     case .room(let prefix):
@@ -285,11 +287,14 @@ extension ChatComposerView {
         sheet = nil
         insertTrigger("@")
       },
+    ]
+    // Mention, emoji, files and voice are all a plain box offers.
+    guard !context.policy.plain else { return rows }
+    rows.append(
       ChatComposerAction(id: "room", symbol: "number", title: L("Mention channel"), enabled: editable) {
         sheet = nil
         insertTrigger("#")
-      },
-    ]
+      })
     if top && context.conversationHasAgent {
       let written = !draft.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
       rows.append(

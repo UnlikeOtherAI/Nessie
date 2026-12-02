@@ -97,8 +97,8 @@ extension ChatComposerModel {
     secretError = nil
     secret = SecretCapture(
       value: ChatSecretScan.value(in: turn.content, of: found), kind: found.kind,
-      replacement: ChatSecretScan.redacted(turn.content), agentIDs: turn.agentIDs, projectID: project,
-      asFile: asFile)
+      replacement: ChatSecretScan.redacted(turn.content), agentIDs: turn.agentIDs, presences: turn.presences,
+      projectID: project, asFile: asFile)
     oversize = nil
     draft.text = ""
     draft.flush()
@@ -143,7 +143,8 @@ extension ChatComposerModel {
       if held.asFile {
         await sendAsFile(content, context)
       } else {
-        await compose(Turn(content: content, agentIDs: held.agentIDs, goal: false), context)
+        await compose(
+          Turn(content: content, agentIDs: held.agentIDs, goal: false, presences: held.presences), context)
       }
     } catch {
       if api.isActive, !(error is CancellationError) {

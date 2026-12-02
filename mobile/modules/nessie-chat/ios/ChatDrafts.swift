@@ -22,6 +22,8 @@ struct ChatDraftScope: Equatable {
   var people: [String: String] = [:] { didSet { if people != oldValue { changed() } } }
   var attempt: ChatSendAttempt? { didSet { if attempt != oldValue { changed() } } }
   var sending = false
+  /// Raised by the transcript's row for an unconfirmed send; the composer answers by sending the same attempt again.
+  var retryRequested = 0
   /// Uploads and removals in flight; nothing is sent while any are.
   var busyFiles = 0
   var attachmentBusy: Bool { busyFiles > 0 }

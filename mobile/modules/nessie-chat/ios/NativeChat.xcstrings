@@ -1,6 +1,59 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "A mentioned assistant is no longer in this conversation. Update the mention before sending.": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zmíněný asistent už v této konverzaci není. Před odesláním upravte zmínku."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein erwähnter Assistent ist in dieser Unterhaltung nicht mehr vorhanden. Ändere die Erwähnung vor dem Senden."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A mentioned assistant is no longer in this conversation. Update the mention before sending."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A mentioned assistant is no longer in this conversation. Update the mention before sending."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A mentioned assistant is no longer in this conversation. Update the mention before sending."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un asistente mencionado ya no está en esta conversación. Actualiza la mención antes de enviar."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un assistant mentionné n’est plus dans cette conversation. Modifiez la mention avant l’envoi."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un assistente menzionato non è più in questa conversazione. Modifica la menzione prima di inviare."
+          }
+        }
+      }
+    },
     "A mentioned person is no longer available in this team. Update the mention before sending.": {
       "localizations": {
         "cs": {
@@ -3282,6 +3335,112 @@
       },
       "extractionState": "manual"
     },
+    "Not confirmed": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nepotvrzeno"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nicht bestätigt"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not confirmed"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not confirmed"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not confirmed"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin confirmar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non confirmé"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non confermato"
+          }
+        }
+      }
+    },
+    "Only people who can edit this ticket’s board can write in its work thread. Comment on the ticket to give the agent more information.": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Do pracovního vlákna ticketu mohou psát jen lidé, kteří mohou upravovat jeho nástěnku. Další informace agentovi předáte komentářem k ticketu."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nur Personen, die das Board dieses Tickets bearbeiten dürfen, können in seinem Arbeits-Thread schreiben. Kommentiere das Ticket, um dem Agenten weitere Informationen zu geben."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only people who can edit this ticket’s board can write in its work thread. Comment on the ticket to give the agent more information."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only people who can edit this ticket’s board can write in its work thread. Comment on the ticket to give the agent more information."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only people who can edit this ticket’s board can write in its work thread. Comment on the ticket to give the agent more information."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo las personas que pueden editar el tablero de este ticket pueden escribir en su hilo de trabajo. Comenta el ticket para dar más información al agente."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seules les personnes autorisées à modifier le tableau de ce ticket peuvent écrire dans son fil de travail. Commentez le ticket pour donner plus d’informations à l’agent."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo chi può modificare la board di questo ticket può scrivere nel thread di lavoro. Commenta il ticket per dare altre informazioni all’agente."
+          }
+        }
+      }
+    },
     "Only the credential type stays visible; secret bytes are bullets.": {
       "localizations": {
         "cs": {
@@ -3334,6 +3493,59 @@
         }
       },
       "extractionState": "manual"
+    },
+    "Open %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otevřít %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ öffnen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open %@"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open %@"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apri %@"
+          }
+        }
+      }
     },
     "Open DeepWater settings": {
       "localizations": {
@@ -3599,6 +3811,59 @@
         }
       },
       "extractionState": "manual"
+    },
+    "Pick each assistant again from the @ menu. Two of them have the same name.": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vyberte každého asistenta znovu z nabídky @. Dva z nich mají stejné jméno."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wähle jeden Assistenten erneut im @-Menü aus. Zwei von ihnen haben denselben Namen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pick each assistant again from the @ menu. Two of them have the same name."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pick each assistant again from the @ menu. Two of them have the same name."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pick each assistant again from the @ menu. Two of them have the same name."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elige de nuevo cada asistente en el menú @. Dos de ellos tienen el mismo nombre."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisissez à nouveau chaque assistant dans le menu @. Deux d’entre eux portent le même nom."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scegli di nuovo ogni assistente dal menu @. Due di loro hanno lo stesso nome."
+          }
+        }
+      }
     },
     "Plan with DeepWater": {
       "localizations": {
@@ -4765,6 +5030,59 @@
         }
       },
       "extractionState": "manual"
+    },
+    "Sending…": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odesílání…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wird gesendet…"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sending…"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sending…"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sending…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enviando…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Envoi…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invio in corso…"
+          }
+        }
+      }
     },
     "Set a goal and continue until it is finished: %@": {
       "localizations": {
@@ -6514,6 +6832,218 @@
         }
       },
       "extractionState": "manual"
+    },
+    "This ticket’s trigger does not read messages in its work thread, so a message here wakes nobody. Comment on the ticket instead.": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spouštěč tohoto ticketu nečte zprávy v pracovním vlákně, takže zpráva zde nic neprobudí. Místo toho přidejte komentář k ticketu."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Auslöser dieses Tickets liest keine Nachrichten im Arbeits-Thread. Eine Nachricht hier weckt daher niemanden. Kommentiere stattdessen das Ticket."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This ticket’s trigger does not read messages in its work thread, so a message here wakes nobody. Comment on the ticket instead."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This ticket’s trigger does not read messages in its work thread, so a message here wakes nobody. Comment on the ticket instead."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This ticket’s trigger does not read messages in its work thread, so a message here wakes nobody. Comment on the ticket instead."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El activador de este ticket no lee los mensajes de su hilo de trabajo, así que un mensaje aquí no activa nada. Comenta el ticket en su lugar."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le déclencheur de ce ticket ne lit pas les messages de son fil de travail ; un message ici ne réveillera personne. Commentez plutôt le ticket."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’attivatore di questo ticket non legge i messaggi nel thread di lavoro, quindi un messaggio qui non riattiva nulla. Commenta invece il ticket."
+          }
+        }
+      }
+    },
+    "This ticket’s trigger is off, so a message here wakes nobody.": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spouštěč tohoto ticketu je vypnutý, takže zpráva zde nic neprobudí."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Auslöser dieses Tickets ist deaktiviert. Eine Nachricht hier weckt daher niemanden."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This ticket’s trigger is off, so a message here wakes nobody."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This ticket’s trigger is off, so a message here wakes nobody."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This ticket’s trigger is off, so a message here wakes nobody."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El activador de este ticket está desactivado, así que un mensaje aquí no activa nada."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le déclencheur de ce ticket est désactivé ; un message ici ne réveillera personne."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’attivatore di questo ticket è disattivato, quindi un messaggio qui non riattiva nulla."
+          }
+        }
+      }
+    },
+    "This ticket’s trigger no longer matches its board, so a message here wakes nobody.": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spouštěč tohoto ticketu už neodpovídá jeho nástěnce, takže zpráva zde nic neprobudí."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Auslöser dieses Tickets passt nicht mehr zu seinem Board. Eine Nachricht hier weckt daher niemanden."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This ticket’s trigger no longer matches its board, so a message here wakes nobody."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This ticket’s trigger no longer matches its board, so a message here wakes nobody."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This ticket’s trigger no longer matches its board, so a message here wakes nobody."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El activador de este ticket ya no coincide con su tablero, así que un mensaje aquí no activa nada."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le déclencheur de ce ticket ne correspond plus à son tableau ; un message ici ne réveillera personne."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’attivatore di questo ticket non corrisponde più alla sua board, quindi un messaggio qui non riattiva nulla."
+          }
+        }
+      }
+    },
+    "This ticket’s work has ended, so a message here wakes nobody. Move the ticket into a start-work column to start it again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Práce na tomto ticketu skončila, takže zpráva zde nic neprobudí. Chcete-li ji znovu zahájit, přesuňte ticket do sloupce pro zahájení práce."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Arbeit an diesem Ticket ist beendet. Eine Nachricht hier weckt daher niemanden. Verschiebe das Ticket in eine Startarbeitsspalte, um neu zu beginnen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This ticket’s work has ended, so a message here wakes nobody. Move the ticket into a start-work column to start it again."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This ticket’s work has ended, so a message here wakes nobody. Move the ticket into a start-work column to start it again."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This ticket’s work has ended, so a message here wakes nobody. Move the ticket into a start-work column to start it again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El trabajo de este ticket terminó, así que un mensaje aquí no activa nada. Mueve el ticket a una columna de inicio para volver a empezarlo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le travail sur ce ticket est terminé ; un message ici ne réveillera personne. Placez le ticket dans une colonne de démarrage pour le relancer."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il lavoro su questo ticket è terminato, quindi un messaggio qui non riattiva nulla. Sposta il ticket in una colonna di avvio per ricominciare."
+          }
+        }
+      }
     },
     "Upload failed": {
       "localizations": {

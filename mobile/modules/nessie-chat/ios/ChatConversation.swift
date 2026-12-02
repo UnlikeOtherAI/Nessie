@@ -106,6 +106,12 @@ struct ChatConversation: View {
   private var base: String { "/api/threads/" + thread }
   private var roomPath: String { "/channels/" + channel.id + "/threads/" + thread }
   private var displayRows: [ChatValue] { (parent.map { [$0] } ?? []) + rows }
+  /// The send this conversation's composer holds, while the transcript has no row of its own for it.
+  private var pendingSendID: String? {
+    let draft = api.drafts.composer(channel: channel.id, thread: thread, replyRoot: root)
+    return ChatSendReconciliation.pendingRow(
+      attempt: draft.attempt, sending: draft.sending, transcript: rows, userID: api.userID)?.id
+  }
   @MainActor private func refresh(older: Bool = false) async throws {
     if !older { transcriptRequest += 1 }
     let request = transcriptRequest
@@ -387,6 +393,7 @@ struct ChatConversation: View {
         }
         transcriptRow(m).id(m.id)
       }
+      ChatPendingSendRow(api: api, channel: channel.id, thread: thread, root: root, transcript: rows)
       ForEach(runs.filter { $0.root == (root ?? "") }) { run in
         VStack(alignment: .leading) {
           HStack {
@@ -427,6 +434,11 @@ struct ChatConversation: View {
                   lastScrolledMessage = last
                   scroll.scrollTo("end", anchor: .bottom)
                 }
+              }
+              .task(id: pendingSendID) {
+                guard root == nil, pendingSendID != nil else { return }
+                await Task.yield()
+                if !Task.isCancelled { scroll.scrollTo("end", anchor: .bottom) }
               }
             }
           }
