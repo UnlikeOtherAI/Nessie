@@ -61,7 +61,8 @@ test('text that a card replaces matches the web and is kept when the card is onl
   assert.deepEqual(replacing.filter(name => webReplaced.includes(name)), webReplaced)
   assert.deepEqual(replacing.filter(name => !webReplaced.includes(name)).sort(), ['RecordList', 'Table', 'VoiceCall'])
   const dispatcher = ios('ChatCards.swift')
-  assert.match(dispatcher, /static func replacesText[\s\S]*draws\(\$0\) && ChatCardCatalogue\.replacing\.contains\(\$0\)/)
+  assert.match(dispatcher,
+    /static func replacesText[\s\S]*draws\(\$0\) && ChatCardCatalogue\.replacing\.contains\(\$0\)/)
   assert.match(ios('ChatConversation.swift'), /!m\["content"\]\.text\.isEmpty && !ChatCards\.replacesText\(m\)/)
 })
 
