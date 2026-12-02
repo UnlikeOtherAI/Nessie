@@ -1,7 +1,7 @@
 import type { PrismaClient } from '@prisma/client'
 import type { MailSecurity } from '@nessie/agent-mail'
 import { AT_REST_SECRET_PURPOSE, sealSecret, toEncryptionKeyRing } from '@nessie/comms-connect'
-import type { MailboxConnectionRecord } from '@nessie/schemas'
+import type { EditableMailboxConnection, MailboxConnectionRecord } from '@nessie/schemas'
 
 import { captureCommsSourceAuthority } from './comms-source-authority.js'
 import { isLiveCommsTeamMember } from './comms-team-membership.js'
@@ -47,54 +47,96 @@ type Target = { organizationId: string; actor: ActingMember; connectionId: strin
  *
  * A disconnected Clients address has no credential left to edit; connecting it
  * again is its own flow.
+ *
+ * `canChangeServers` and `canChangeUsername` say whether that person may also
+ * change **where and as whom** the mailbox signs in. A member who shared their
+ * mailbox with the team proved, by two challenges, that this credential
+ * receives and sends as this exact address
+ * (`docs/standards/clients-mailbox-enrollment.md`). Managing the channel
+ * afterwards must not be a way round that proof, so a channel manager who is
+ * not an owner or admin may rename the mailbox and give it a new password,
+ * port or transport on the servers already proved, and nothing more. An owner
+ * or admin connects a team mailbox on any server to begin with. A Clients-only
+ * address always signs in as itself, so its username is fixed, and
+ * `resolveMailboxSignIn` holds its servers to its provider's or its own domain.
  */
-export const loadEditableMailboxConnection = async (
+export type MailboxEditAuthority = { canChangeServers: boolean; canChangeUsername: boolean }
+
+const FULL: MailboxEditAuthority = { canChangeServers: true, canChangeUsername: true }
+
+/**
+ * The rule itself, from facts its callers already hold, so the Clients channel
+ * that offers **Edit** and the route that saves one cannot answer differently.
+ * `managesChannel` is null while the mailbox has no Clients channel. The team a
+ * shared mailbox belongs to, and live membership of it, are the caller's to
+ * check: the route does, and a channel is only listed inside its team.
+ */
+export const mailboxEditAuthority = (
+  mailbox: { ownerUserId: string | null; clientsOnly: boolean; createdByUserId: string | null },
+  viewer: { userId: string; admin: boolean; managesChannel: boolean | null },
+): MailboxEditAuthority | null => {
+  if (mailbox.ownerUserId) return mailbox.ownerUserId === viewer.userId ? FULL : null
+  if (!mailbox.clientsOnly && viewer.admin) return FULL
+  const manages = viewer.managesChannel ?? (mailbox.clientsOnly && mailbox.createdByUserId === viewer.userId)
+  return manages ? { canChangeServers: mailbox.clientsOnly, canChangeUsername: false } : null
+}
+
+const editableMailbox = async (
   prisma: PrismaClient,
   input: Target,
-): Promise<MailboxConnectionRow> => {
+): Promise<MailboxEditAuthority & { connection: MailboxConnectionRow }> => {
   const { actor } = input
   const connection = await prisma.mailboxConnection.findFirst({
     where: { id: input.connectionId, organizationId: input.organizationId },
   })
   if (!connection || connection.status === 'disabled') throw gone()
+  const admin = MANAGER_ROLES.has(actor.role)
   if (connection.ownerUserId) {
-    if (connection.ownerUserId !== actor.userId) throw gone()
-    return connection
+    const own = mailboxEditAuthority(connection, { admin, managesChannel: null, userId: actor.userId })
+    if (!own) throw gone()
+    return { ...own, connection }
   }
   if (connection.teamId !== actor.teamId) throw gone()
-  if (!connection.clientsOnly && MANAGER_ROLES.has(actor.role)) return connection
+  if (!connection.clientsOnly && admin) return { ...FULL, connection }
 
   const channel = await prisma.commsEndpoint.findUnique({
     select: { grants: { select: { id: true }, where: { role: 'manager', userId: actor.userId } } },
     where: { mailboxConnectionId: connection.id },
   })
-  const manages = channel
-    ? channel.grants.length > 0
-    : connection.clientsOnly && connection.createdByUserId === actor.userId
-  const member = manages && await isLiveCommsTeamMember(prisma, {
+  const authority = mailboxEditAuthority(connection, {
+    admin, managesChannel: channel ? channel.grants.length > 0 : null, userId: actor.userId,
+  })
+  if (!authority || !await isLiveCommsTeamMember(prisma, {
     organizationId: input.organizationId,
     teamId: actor.teamId,
     uoaTeamRoles: actor.sourceActor?.actionContext.uoaTeamRoles,
     userId: actor.userId,
-  })
-  if (!member) {
+  })) {
     // A Clients-only address is invisible to everybody but its managers.
     if (connection.clientsOnly) throw gone()
     throw new MailboxConnectionError('not_permitted', 'Only an owner or admin can change a shared mailbox.')
   }
-  return connection
+  return { ...authority, connection }
 }
 
-/** The record an edit form starts from, for exactly the people who may save it. */
+export const loadEditableMailboxConnection = async (
+  prisma: PrismaClient,
+  input: Target,
+): Promise<MailboxConnectionRow> => (await editableMailbox(prisma, input)).connection
+
+/**
+ * The record an edit form starts from, for exactly the people who may save it,
+ * with whether they may move it to other servers or another username.
+ */
 export const readEditableMailboxConnection = async (
   prisma: PrismaClient,
   input: Target,
-): Promise<MailboxConnectionRecord> => {
-  const connection = await loadEditableMailboxConnection(prisma, input)
+): Promise<EditableMailboxConnection> => {
+  const { connection, ...authority } = await editableMailbox(prisma, input)
   const agentAccess = await prisma.mailboxConnectionAgentAccess.findMany({
     select: { agentId: true }, where: { connectionId: connection.id },
   })
-  return presentMailboxConnection({ ...connection, agentAccess })
+  return { ...presentMailboxConnection({ ...connection, agentAccess }), ...authority }
 }
 
 export type UpdateMailboxConnectionInput = Target & {
@@ -163,13 +205,24 @@ export const updateMailboxConnection = async (
     resolveSignIn?: typeof resolveMailboxSignIn
   },
 ): Promise<MailboxConnectionRecord> => {
-  const connection = await loadEditableMailboxConnection(prisma, input)
+  const { canChangeServers, canChangeUsername, connection } = await editableMailbox(prisma, input)
   const label = input.label?.trim() || undefined
   const signsIn = SIGN_IN_FIELDS.some((field) => input[field] !== undefined)
+  const movesServer = movesHost(connection.imapHost, input.imapHost)
+    || movesHost(connection.smtpHost, input.smtpHost)
+  const changesUsername = input.username !== undefined && input.username.trim() !== connection.username
 
-  if (input.password === undefined
-    && (movesHost(connection.imapHost, input.imapHost) || movesHost(connection.smtpHost, input.smtpHost))) {
-    throw new MailboxConnectionError('credential_rejected',
+  if (movesServer && !canChangeServers) {
+    throw new MailboxConnectionError('not_permitted',
+      'Only an owner or admin can move a shared mailbox to another mail server.')
+  }
+  if (changesUsername && !canChangeUsername) {
+    throw new MailboxConnectionError('not_permitted', connection.clientsOnly
+      ? 'This mailbox signs in as its own address.'
+      : 'Only an owner or admin can change a shared mailbox’s username.')
+  }
+  if (input.password === undefined && movesServer) {
+    throw new MailboxConnectionError('password_required',
       'Enter the mailbox password to move it to another mail server.')
   }
 
@@ -179,7 +232,7 @@ export const updateMailboxConnection = async (
       .then((stored) => stored.password)
       .catch((error: unknown) => {
         if (!(error instanceof MailboxCredentialMissingError)) throw error
-        throw new MailboxConnectionError('credential_rejected', 'Enter the password for this mailbox.')
+        throw new MailboxConnectionError('password_required', 'Enter the password for this mailbox.')
       })
     const imap = editedLeg({ host: connection.imapHost, port: connection.imapPort, security: connection.imapSecurity },
       input.imapHost, input.imapPort, input.imapSecurity)

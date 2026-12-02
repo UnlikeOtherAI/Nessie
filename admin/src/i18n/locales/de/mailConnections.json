@@ -279,6 +279,18 @@
     "passwordKeep": "Leer lassen, um das aktuelle Passwort zu behalten",
     "failed": "Diese Einstellungen konnten nicht gespeichert werden.",
     "loadFailed": "Dieses E-Mail-Konto konnte nicht geladen werden.",
-    "passwordForServer": "Gib das Passwort ein, um dieses Postfach auf einen anderen Mailserver umzustellen."
+    "passwordForServer": "Gib das Passwort ein, um dieses Postfach auf einen anderen Mailserver umzustellen.",
+    "passwordRequired": "Gib das Passwort des Postfachs ein, um diese Einstellungen zu speichern.",
+    "credentialsRejected": "Der Mailserver hat diesen Benutzernamen und dieses Passwort nicht akzeptiert.",
+    "incomingFailed": "Nessie konnte keine Verbindung zum Posteingangsserver herstellen. Prüfe Adresse, Port und Sicherheit.",
+    "outgoingFailed": "Nessie konnte keine Verbindung zum Postausgangsserver herstellen. Prüfe Adresse, Port und Sicherheit.",
+    "serversFailed": "Nessie konnte keine Verbindung zu diesen Mailservern herstellen. Prüfe Adressen, Ports und Sicherheit.",
+    "invalidPort": "Gib einen Port zwischen 1 und 65535 ein.",
+    "serverRequired": "Gib die Adresse beider Mailserver ein.",
+    "changedMeanwhile": "Dieses E-Mail-Konto wurde während der Bearbeitung geändert. Schließe das Fenster und öffne „Bearbeiten“ erneut.",
+    "serversLocked": "Nur ein Inhaber oder Administrator kann die Mailserver oder den Benutzernamen dieses gemeinsamen Postfachs ändern.",
+    "usernameFixed": "Dieses Postfach meldet sich mit seiner eigenen Adresse an, auf Mailservern seiner eigenen Domain.",
+    "ownDomainOnly": "Verwende einen Mailserver auf der Domain dieser Adresse.",
+    "encryptedOnly": "Es werden nur verschlüsselte TLS- oder STARTTLS-Verbindungen unterstützt. Bei einem geänderten Mailserver probiert Nessie die üblichen Ports, sofern du keinen anderen eingibst."
   }
 }

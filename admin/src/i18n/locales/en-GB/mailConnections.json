@@ -279,6 +279,18 @@
     "passwordKeep": "Leave empty to keep the current password",
     "failed": "Could not save these settings.",
     "loadFailed": "Could not load this email account.",
-    "passwordForServer": "Enter the password to move this mailbox to another mail server."
+    "passwordForServer": "Enter the password to move this mailbox to another mail server.",
+    "passwordRequired": "Enter the mailbox password to save these settings.",
+    "credentialsRejected": "The mail server did not accept this username and password.",
+    "incomingFailed": "Nessie could not connect to the incoming mail server. Check its address, port and security.",
+    "outgoingFailed": "Nessie could not connect to the outgoing mail server. Check its address, port and security.",
+    "serversFailed": "Nessie could not connect to these mail servers. Check their addresses, ports and security.",
+    "invalidPort": "Enter a port between 1 and 65535.",
+    "serverRequired": "Enter the address of each mail server.",
+    "changedMeanwhile": "This email account changed while you were editing. Close this and open Edit again.",
+    "serversLocked": "Only an owner or admin can change this shared mailbox’s mail servers or username.",
+    "usernameFixed": "This mailbox signs in as its own address, on mail servers of its own domain.",
+    "ownDomainOnly": "Use a mail server on this address’s own domain.",
+    "encryptedOnly": "Only encrypted TLS or STARTTLS connections are supported. For a mail server you change, Nessie tries the standard ports unless you type a different one."
   }
 }

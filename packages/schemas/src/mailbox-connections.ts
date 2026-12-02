@@ -47,6 +47,19 @@ export const MailboxConnectionRecordSchema = z.object({
 })
 export type MailboxConnectionRecord = z.infer<typeof MailboxConnectionRecordSchema>
 
+/**
+ * What an edit form opens on. Both flags are false for a channel manager of a
+ * shared team mailbox who is not an owner or admin: they may rename it and give
+ * it a new password, port or transport, and may not move it to other mail
+ * servers or another username, which sharing proved for this address. A
+ * Clients-only address signs in as itself, so only its username is fixed.
+ */
+export const EditableMailboxConnectionSchema = MailboxConnectionRecordSchema.extend({
+  canChangeServers: z.boolean(),
+  canChangeUsername: z.boolean(),
+})
+export type EditableMailboxConnection = z.infer<typeof EditableMailboxConnectionSchema>
+
 const hostname = z.string().min(1).max(253)
 const port = z.number().int().min(1).max(65_535)
 

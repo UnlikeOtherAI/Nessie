@@ -1,4 +1,6 @@
-import { MailboxTransferRecipientsSchema, MailboxTransferResultSchema } from '@nessie/schemas'
+import {
+  MailboxTransferRecipientsSchema, MailboxTransferResultSchema, type EditableMailboxConnection,
+} from '@nessie/schemas'
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
 import { z } from 'zod'
 import { useMutation } from '../../providers/useContentMutation'
@@ -138,9 +140,10 @@ export const useTestMailboxConnection = () => {
 export const useEditableMailbox = (connectionId: string) => {
   const apiClient = useApiClient()
   return useQuery({
-    queryFn: () => apiClient.get<MailboxConnectionRecord>(`/api/mailbox-connections/${connectionId}`),
+    queryFn: () => apiClient.get<EditableMailboxConnection>(`/api/mailbox-connections/${connectionId}`),
     queryKey: mailboxConnectionKeys.editable(connectionId),
-    // A form must open on what is stored now, never on a remembered copy.
+    // A form must open on what is stored now: every opening reads again, and
+    // the dialog waits for that read rather than showing a remembered copy.
     staleTime: 0,
   })
 }
@@ -168,11 +171,11 @@ export const useUpdateMailbox = () => {
   return useMutation({
     mutationFn: ({ connectionId, ...changes }: UpdateMailboxInput) =>
       apiClient.patch<MailboxConnectionRecord>(`/api/mailbox-connections/${connectionId}`, changes),
-    // The edit form is this mutation's failure surface: it names the server
-    // that refused, so the app-wide toast must not land on top of it.
+    // The edit form is this mutation's failure surface: it says what refused
+    // and why, so the app-wide toast must not land on top of it.
     onError: () => undefined,
     onSuccess: (connection) => {
-      queryClient.setQueryData(mailboxConnectionKeys.editable(connection.id), connection)
+      void queryClient.invalidateQueries({ queryKey: mailboxConnectionKeys.editable(connection.id) })
       void queryClient.invalidateQueries({ queryKey: mailboxConnectionKeys.list })
       void queryClient.invalidateQueries({ queryKey: accountKeys.all })
       void queryClient.invalidateQueries({ queryKey: connectedMailKeys.accounts() })

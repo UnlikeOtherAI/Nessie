@@ -48,6 +48,20 @@ const walk = async ({ fixture, page, shot, width }) => {
   await dialog.waitFor({ state: 'detached' })
   assert.deepEqual(fixture.patches, [{ label: 'Front desk' }])
 
+  // The two servers' controls are told apart by name, and an edit has no Automatic to fall back on.
+  await edit.click()
+  await dialog.getByRole('heading', { name: fixture.address }).waitFor()
+  assert.equal(await dialog.getByLabel('Incoming: Port').inputValue(), '993')
+  assert.equal(await dialog.getByLabel('Outgoing: Port').inputValue(), '465')
+  assert.equal(await dialog.getByLabel('Outgoing: Security').locator('option').count(), 2)
+  // A port that is not one is said, not dropped.
+  await dialog.getByLabel('Outgoing: Port').fill('99999')
+  await save.click()
+  await dialog.getByText('Enter a port between 1 and 65535.').waitFor()
+  assert.equal(fixture.patches.length, 1, 'nothing is sent while the form cannot be read')
+  await dialog.getByRole('button', { name: 'Cancel', exact: true }).click()
+  await dialog.waitFor({ state: 'detached' })
+
   // Unchanged, Save closes without a request.
   await edit.click()
   await dialog.getByRole('heading', { name: fixture.address }).waitFor()
@@ -68,7 +82,7 @@ const walk = async ({ fixture, page, shot, width }) => {
   await dialog.locator('input[type="password"]').fill('typed-password')
   fixture.refuse(true)
   await save.click()
-  await dialog.getByText('Your email address or password was not accepted.').waitFor()
+  await dialog.getByText('The mail server did not accept this username and password.').waitFor()
   await shot('refused')
   fixture.refuse(false)
   await save.click()
