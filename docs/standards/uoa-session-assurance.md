@@ -136,16 +136,58 @@ source is never reconstructed from a later login. These additive columns are
 migration prerequisites; activation also requires the corresponding delivery,
 worker and revocation paths to pass their focused gates.
 
-A computer paired before its owner proof was captured, or whose proof has
-expired or been revoked, cannot resolve its team names or serve personal plans.
-Its page shows the pairing owner, and nobody else, a Confirm notice. Confirming
-is the owner's explicit act from a live session: `POST
-/api/executors/:executorId/owner-confirmation` requires that session's own live
-custody, verifies it against UOA exactly as a pairing claim does, and requires
-the computer's pairing team to be the selected one. It then stores that
-session's proof. It never replaces a proof that is still live, so delegations
-bound to it keep their source. This is a fresh capture by the owner, not a
-reconstruction.
+### Computers hold their own grant
+
+A paired computer's owner identity (`Executor.pairingUoaIdentity`) is the
+computer's own UOA agent connection grant, not the sign-in it was paired from.
+Right after a code claim, an enrollment confirmation or a Confirm captures the
+owner's live sign-in proof, the API issues a grant from that proof whose
+connection is the executor (`attachExecutorOwnerGrant`) and swaps it in. The
+sign-in's deadline then no longer matters. The worker's
+`executor-owner-grants` sweep renews the grant with `touch: true` once a day,
+only while the computer's own signed heartbeat (`lastSeenAt`) is under a day
+old, so a computer left off for UOA's idle period loses it. UOA rechecks the
+person's token epoch, role and team membership on every renewal and use; a
+refused renewal revokes the grant locally with everything captured from it,
+and a revoked or removed computer's grant is revoked locally and in UOA. A
+grant never counts as a person's sign-in: it cannot confirm ownership or pair.
+Without UOA delegation settings or `NESSIE_API_PUBLIC_URL`, or when UOA
+refuses, the computer keeps the sign-in's proof and its deadline as before.
+
+A computer whose owner proof is missing, expired, revoked or from an older
+token epoch cannot resolve its team names or serve personal plans. Its page
+shows the pairing owner, and nobody else, a Confirm notice. Confirming is the
+owner's explicit act from any live sign-in of their own: `POST
+/api/executors/:executorId/owner-confirmation` requires that sign-in's live
+custody (a sign-in, never a program's grant) for the same UOA person,
+organisation and team, verifies it against UOA exactly as a pairing claim does,
+and requires the computer's pairing team to be the selected one. The sign-in
+used at pairing is not needed, so a proof the retention sweep erased recovers
+with one Confirm and no new pairing. Confirm stores the new proof and swaps it
+for a new grant, revoking the old one. It never replaces a proof that is still
+live, so delegations bound to it keep their source. The owner generation
+(`ExecutorPrivateSessionOwner`) and its history stay as they were; that row is
+immutable evidence of the original pairing and is not consulted for control.
+
+### Saved proofs name a person
+
+Control of a private computer binds to its owner, not to one login. Any live
+sign-in of the owner, a phone or a second browser included, controls the
+computer once ordinary live admission (revocation, token epoch, team
+membership) has passed; a different person never does. A program's grant is
+not a sign-in: only a grant one of the owner's own live computers holds
+controls, which is what ticket work stands in with.
+
+A ticket owner's or standing-policy author's saved origin works the same way
+(`resolveUoaPersonStandIn`, offered by the human admission as
+`personStandIn`). While the saved proof is live it is used. Once it has
+expired, been revoked or been erased, the same person's other live custody in
+the same UOA organisation, team and token epoch stands in: first the grant one
+of their computers holds, then their newest open sign-in. The saved origin
+itself never changes, so every fence that compares it still does. Live
+admission still decides the stand-in, so a sign-out everywhere, password reset
+or 2FA change (each a token-epoch bump), removal from the team or
+organisation, or revoking the computer still ends the work.
 
 Invitation attention rows retain stable invitation, organisation and team IDs
 only. UOA provides their current names and invitation details at read time.
@@ -464,4 +506,4 @@ outlives the sign-in that saved it. UOA still decides that proof, and its custod
 row is locked and rechecked on consumption; see
 [local Ollama agents](local-ollama-agents.md#execution-and-storage).
 
-Saved settings and unattended work use `prepareSavedActorAuthority` with the application's existing admission factory before taking locks. Consumption rechecks the same persisted source and original local custody under the transaction; it cannot adopt another login. Bound legacy settings without an original source remain closed. Local legacy settings retain exact organisation and team membership checks. Captures persist stable references only.
+Saved settings and unattended work use `prepareSavedActorAuthority` with the application's existing admission factory before taking locks. Consumption rechecks the same persisted source and original local custody under the transaction; it cannot adopt another login. A ticket owner's or standing-policy author's saved origin is the exception: once its proof lapses, a live stand-in of the same person, team and token epoch is admitted in its place ([Saved proofs name a person](#saved-proofs-name-a-person)). Bound legacy settings without an original source remain closed. Local legacy settings retain exact organisation and team membership checks. Captures persist stable references only.

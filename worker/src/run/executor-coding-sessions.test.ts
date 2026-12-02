@@ -35,8 +35,15 @@ const binding = (overrides: Record<string, unknown> = {}) => ({
   ...overrides,
 })
 
-test('bare UUID ownership and reviewed bridge facts cannot offer tools without original owner authority', async () => {
+test('bare UUID ownership and reviewed bridge facts cannot offer tools without the owner’s live authority', async () => {
+  // No actor at all: the owner is admitted live (any sign-in of theirs) before tools are offered.
   assert.equal(await codingSessionsOffer(candidates(OWNER), [binding()], true), null)
+  // A bare owner UUID with a saved identity but no live admission carrier.
+  assert.equal(await codingSessionsOffer(candidates(OWNER), [binding({ executorId: OWNER })], true, {
+    actor: { actorType: 'user', actorId: OWNER }, tenant: { organizationId: OWNER, teamId: OWNER },
+    actionContext: { requestId: 'saved', uoaIdentity: { subject: 'owner', organizationId: 'org', teamId: 'team',
+      tokenVersion: 1, assuranceCredentialId: SESSION } },
+  }), null)
   // Someone else on the owner's private machine.
   assert.equal(await codingSessionsOffer(candidates(OTHER), [binding()], true), null)
   // The owner on a shared machine.

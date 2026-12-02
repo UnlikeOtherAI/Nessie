@@ -3,6 +3,7 @@ import { registerExecutorSharingRoutes } from './executor-sharing.js'
 import { registerExecutorRenameRoute } from './executor-rename.js'
 import { registerExecutorOwnerConfirmationRoute } from './executor-owner-confirmation.js'
 import { executorOwnerConfirmationNeededForViewer } from '../services/executor-owner-confirmation.js'
+import { attachExecutorOwnerGrant, executorOwnerGrantDeps } from '../services/executor-owner-grant.js'
 import { prepareExecutorAssignmentPeople } from '../services/executor-assignment-people.js'
 import { notifyExecutorStatus } from './executor-status-events.js'
 import {
@@ -325,6 +326,8 @@ export const registerExecutorRoutes = (
     if (!body) return reply
     try {
       await confirmExecutorEnrollment(prisma, actorContext, { executorId, ...body })
+      // The paired computer now holds its owner's sign-in proof; it swaps that for its own grant.
+      await attachExecutorOwnerGrant(prisma, executorOwnerGrantDeps(deps), executorId)
       return createApiResponse({ confirmed: true })
     } catch (error) {
       if (sendExecutorError(reply, error)) return reply
