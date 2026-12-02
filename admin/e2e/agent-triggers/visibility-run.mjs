@@ -32,6 +32,9 @@ const TEAM_HELP = 'Everyone who can use this agent sees this trigger. It runs as
   + 'agent has in this team, and never with yours.'
 
 const choice = (dialog) => dialog.getByRole('radiogroup', { name: 'Who it is for' })
+// A type card is one radio laid over its label, so the radio is what takes the press.
+const pickType = (dialog, type) => dialog.getByRole('group', { name: 'Trigger type' })
+  .locator(`input[type="radio"][value="${type}"]`).check()
 const option = (dialog, name) => choice(dialog).getByRole('radio', { name, exact: true })
 const assertPicked = async (dialog, name, label) => {
   const other = name === 'Private' ? 'Team-wide' : 'Private'
@@ -51,12 +54,12 @@ const create = async (browser, { name, options }) => {
   await assertPicked(dialog, 'Team-wide', `${name} manual`)
   await page.screenshot({ path: resolve(SHOTS, `visibility-team-default-${width}.png`) })
 
-  await dialog.getByText('Schedule', { exact: true }).click()
+  await pickType(dialog, 'scheduled')
   await assertPicked(dialog, 'Private', `${name} schedule`)
 
   // The person's own pick is theirs: changing the type does not take it back.
   await option(dialog, 'Team-wide').click()
-  await dialog.getByText('Webhook', { exact: true }).click()
+  await pickType(dialog, 'webhook')
   await assertPicked(dialog, 'Team-wide', `${name} webhook after picking team-wide`)
   await option(dialog, 'Private').click()
   await assertPicked(dialog, 'Private', `${name} webhook`)
