@@ -46,7 +46,8 @@ export const createEditFixture = () => {
       patches.push(body)
       if (refuse) return route.fulfill({ status: 400, contentType: 'application/json', body: JSON.stringify({
         error: { code: 'CREDENTIAL_REJECTED', message: 'The email address or password was not accepted.' } }) })
-      const { password: _typed, ...stored } = body
+      // The typed password is proved and sealed by the server; no read returns it.
+      const stored = Object.fromEntries(Object.entries(body).filter(([name]) => name !== 'password'))
       connection = { ...connection, ...stored }
       return json(connection)
     }
