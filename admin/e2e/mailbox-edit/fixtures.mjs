@@ -36,7 +36,9 @@ export const createEditFixture = () => {
       usedIn: { agents: [], projects: [], automations: [], browsers: [], hiddenCount: 0 } })
     if (path === `/api/accounts/mailbox:${id}/agents`) return json({ subjectId: `mailbox:${id}`,
       rule: 'listed', canManage: true, agents: [], manageReason: null, toolsLabel: 'Mailbox tools' })
-    if (path === '/api/mailbox-connections' && method === 'GET') return json({ connections: listed ? [connection] : [] })
+    if (path === '/api/mailbox-connections' && method === 'GET') {
+      return json({ connections: listed ? [connection] : [] })
+    }
     if (path === '/api/accounts') return json({ accounts: listed ? [account()] : [] })
     if (path === `/api/mailbox-connections/${id}` && method === 'GET') return json(connection)
     if (path === `/api/mailbox-connections/${id}` && method === 'PATCH') {
