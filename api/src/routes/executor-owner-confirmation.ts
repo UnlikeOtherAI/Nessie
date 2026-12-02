@@ -2,6 +2,7 @@ import { z } from 'zod'
 import type { FastifyInstance } from 'fastify'
 import { createApiResponse, parseInput } from '../lib/api.js'
 import { confirmExecutorOwner } from '../services/executor-owner-confirmation.js'
+import { executorOwnerGrantDeps } from '../services/executor-owner-grant.js'
 import { sendExecutorError } from './executor-route-errors.js'
 import { notifyExecutorStatus } from './executor-status-events.js'
 import type { RouteDeps } from './types.js'
@@ -17,7 +18,8 @@ export const registerExecutorOwnerConfirmationRoute = (app: FastifyInstance, dep
     if (!params) return reply
     try {
       const result = await confirmExecutorOwner(deps.prisma, actor, params.executorId,
-        { ...deps.executorAuthorityTransport, assuranceResolver: deps.uoaAssuranceResolver })
+        { ...deps.executorAuthorityTransport, assuranceResolver: deps.uoaAssuranceResolver },
+        executorOwnerGrantDeps(deps))
       await notifyExecutorStatus(deps, request.log, params.executorId, actor.tenant.organizationId)
       return createApiResponse(result)
     } catch (error) { if (sendExecutorError(reply, error)) return reply; throw error }
