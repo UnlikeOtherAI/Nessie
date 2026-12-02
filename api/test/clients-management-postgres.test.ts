@@ -8,6 +8,7 @@ import { createCommsContactAgentOperation } from '../src/services/comms/contacts
 import { ensurePersonalAssistantBootstrap } from '../src/services/personal-assistant.js'
 import { prepareClientsManagementActor } from '../src/services/comms/clients-management-authority.js'
 import { createMcpClientsRuntime } from '../src/mcp/clients-runtime.js'
+import { createClientsWorkspace } from '../src/mcp/clients-workspace.js'
 import { buildNessieMcpServer, nessieMcpTools } from '../src/mcp/server.js'
 import type { McpToolContext } from '../src/mcp/tool-context.js'
 import { commsStagesReaderFor } from '../src/routes/comms/overview.js'
@@ -184,4 +185,74 @@ dbTest('an agent edits an email account as its person, and a private one only wh
       tool, input: { action: 'account_update', mailboxConnectionId: mine.id, changes } } }).success, false,
     JSON.stringify(changes))
   }
+})
+
+// The rest of Clients for an agent: the paired MCP server's own tools, run as the person asking.
+dbTest('an agent finds, reads and changes the rest of Clients through the MCP tools, and never sends', async t => {
+  const world = await outreachWorld(t)
+  const { prisma, seed, deps } = world
+  const home = await ensurePersonalAssistantBootstrap(prisma, { organizationId: seed.organizationId,
+    teamId: seed.teamA, userId: seed.manager.id })
+  const trigger = await prisma.message.create({ data: { threadId: home.threadId,
+    userId: seed.manager.id, role: 'user', content: 'Přejmenuj prosím ten kanál na Recepce.' } })
+  const run = await prisma.run.create({ data: { agentId: home.agentId, threadId: home.threadId,
+    triggerMessageId: trigger.id, status: 'running' } })
+  for (const toolId of ['clients_workspace_read', 'clients_workspace_change'])
+    await prisma.toolRegistryEntry.create({ data: {
+      organizationId: seed.organizationId, scopeKey: 'builtin', toolId, builtin: true, enabled: true,
+      handlerKind: 'builtin', label: toolId, description: 'Isolated management fixture',
+      overview: 'Isolated management fixture', safe: false,
+    } })
+  const base = { ...world.actor(), actionContext: { ...world.actor().actionContext,
+    agentId: home.agentId, channelId: home.channelId } }
+  const request = (tool: string, input: unknown): CommsContactAgentRequest => ({
+    agentId: home.agentId, runId: run.id,
+    actorContext: { ...base, actionContext: { ...base.actionContext, toolId: tool } },
+    action: ClientsManagementOperationSchema.parse({ operation: 'client_management', management: { tool, input } }),
+  })
+  const execute = createCommsContactAgentOperation(deps, { workspace: createClientsWorkspace(deps) })
+  const read = (input: unknown) => execute(request('clients_workspace_read', input)) as Promise<Record<string, never>>
+  const change = (input: unknown) =>
+    execute(request('clients_workspace_change', input)) as Promise<Record<string, never>>
+
+  const sections = (await read({ action: 'tools_list' })).sections as { id: string; tools: number }[]
+  assert.deepEqual(sections.map(section => section.id).sort(), ['clients-campaigns', 'clients-channels',
+    'clients-inbox', 'clients-outbox', 'clients-people', 'clients-phone'], 'Clients, and nothing outside it')
+  assert.ok(sections.every(section => section.tools > 0))
+  const channelTools = (await read({ action: 'tools_list', section: 'clients-channels' })).tools as {
+    name: string; effect: string }[]
+  assert.equal(channelTools.find(tool => tool.name === 'nessie_clients_channel_list')?.effect, 'read')
+  assert.equal(channelTools.find(tool => tool.name === 'nessie_clients_channel_rename')?.effect, 'write')
+  const described = (await read({ action: 'tools_describe', names: ['nessie_clients_channel_rename'] })).tools as {
+    inputSchema: { properties: Record<string, unknown> } }[]
+  assert.deepEqual(Object.keys(described[0]!.inputSchema.properties).sort(), ['endpointId', 'label'])
+  assert.equal((await read({ action: 'tools_describe', names: ['nessie_ticket_create'] })).code, 'TOOL_NOT_FOUND',
+    'a tool outside Clients is not there to describe or run')
+
+  const listed = await read({ action: 'tool_read', name: 'nessie_clients_channel_list' }) as unknown as {
+    channels: { id: string; label: string; role: string | null }[] }
+  const managed = listed.channels.find(channel => channel.role === 'manager')
+  assert.ok(managed, 'the person manages a channel in this fixture')
+  // The effect is the tool's own: a change is not run as a read, nor a read as a change.
+  assert.equal((await read({ action: 'tool_read', name: 'nessie_clients_channel_rename',
+    arguments: { endpointId: managed.id, label: 'Recepce' } })).code, 'TOOL_EFFECT_MISMATCH')
+  assert.equal((await change({ action: 'tool_write', name: 'nessie_clients_channel_list' })).code,
+    'TOOL_EFFECT_MISMATCH')
+  assert.equal((await change({ action: 'tool_write', name: 'nessie_clients_channel_rename',
+    arguments: { endpointId: managed.id } })).code, 'INVALID_ARGUMENTS', 'the tool’s own schema, before anything runs')
+  assert.equal((await prisma.commsEndpoint.findUniqueOrThrow({ where: { id: managed.id } })).label, managed.label)
+
+  const renamed = await change({ action: 'tool_write', name: 'nessie_clients_channel_rename',
+    arguments: { endpointId: managed.id, label: 'Recepce' } }) as unknown as { label: string }
+  assert.equal(renamed.label, 'Recepce')
+  assert.equal((await prisma.commsEndpoint.findUniqueOrThrow({ where: { id: managed.id } })).label, 'Recepce')
+
+  // Sending is never among the scopes an agent's Clients tools run with.
+  const sent = await change({ action: 'tool_write', name: 'nessie_clients_conversation_automation_resume',
+    arguments: { conversationId: randomUUID(), expectedRevision: 1 } })
+  assert.equal(sent.code, 'STAYS_WITH_THE_PERSON')
+
+  // Without the bridge composed, the tools say so rather than doing something else.
+  await assert.rejects(createCommsContactAgentOperation(deps)(request('clients_workspace_read',
+    { action: 'tools_list' })), /CLIENTS_WORKSPACE_UNAVAILABLE/)
 })
