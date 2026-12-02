@@ -53,12 +53,13 @@ export const useRunningSessionCounts = () => {
 
 /**
  * Whether the computer the reader paired needs their confirmation to restore
- * its owner proof. Only the owner's single read answers it, so nobody else asks.
+ * its owner proof. The server sets the flag for its owner only, so the read
+ * itself decides: gating it on the separate computer list hid the notice
+ * whenever that list had not loaded or had gone stale.
  */
-export const useComputerOwnerConfirmation = (executorId: string, owner: boolean) => {
+export const useComputerOwnerConfirmation = (executorId: string) => {
   const client = useApiClient()
   return useQuery({
-    enabled: owner,
     queryKey: executorKeys.detail(executorId),
     queryFn: () => client.get(`/api/executors/${executorId}`, ExecutorComputerRecordSchema),
     select: (record) => record.ownerConfirmationNeeded === true,

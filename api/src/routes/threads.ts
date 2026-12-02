@@ -30,6 +30,7 @@ import {
   mapMessageRecordWithAttachments,
 } from '../services/message-read-model.js'
 import { findThreadForUser, markThreadRead } from '../services/message-read-state.js'
+import { ticketWorkViewerEntitlements } from '../services/ticket-work-viewer.js'
 import { toggleUserReaction } from '../services/message-reactions.js'
 import { loadRunThinkingLog, loadThreadThinking } from '../services/run-thinking.js'
 import { canUserReadRunBasis } from '../services/run-disclosure.js'
@@ -373,6 +374,7 @@ export const registerThreadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
       thread: workThread,
       userId: actorContext.actor.actorId,
       isOrganizationAdmin: isAdminActor(actorContext),
+      liveEntitlements: await ticketWorkViewerEntitlements(prisma, actorContext),
     }))) {
       sendApiError(reply, 403, 'TICKET_WORK_THREAD_READ_ONLY', TICKET_WORK_THREAD_READ_ONLY_SENTENCE)
       return reply

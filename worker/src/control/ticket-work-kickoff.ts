@@ -1,6 +1,7 @@
 import { boardColumnDisplayName } from '@nessie/schemas'
 import type { Prisma } from '@prisma/client'
 import {
+  TICKET_WORK_CHECK_BACK_MAX_MINUTES,
   TICKET_WORK_TERMINAL_STATUSES,
   TicketChangedStoredConfigSchema,
   TicketTriggerInstructionsSchema,
@@ -202,11 +203,18 @@ const waitingLines = (facts: TicketWorkKickoffFacts): string[] => {
         + `Read back the saved dossier and CRM research, complete the research Checklist, move to columnId=${facts.boardResearch.readyColumnId}, `
         + 'then call ticket_research_ready with the current dossier page/version and observed CRM receipt IDs. A reply or column move alone is not completion. '
         + 'The platform hands that event to the coordinator and selects the next company; do not queue the next company yourself.',
-    ] : ['Use the computers already granted to you. Choose another available computer if one is offline. '
-      + 'When you wait for something that will not wake you, such as CI or a computer, call check_back_in with the minutes and a '
-      + 'short note; it replaces this ticket\'s pending reminder. Set awaitsAnswer on ticket_comment_add when your '
-      + `comment asks the people on the ticket something: you are woken when ${answeredBy}. Set check_back_in `
-      + `as well, if your workflow calls for checking before an answer arrives.`]),
+    ] : [
+      'You own this ticket end to end until it is done: nobody else moves it forward. Get the work implemented, '
+        + 'its pull request reviewed and merged, then comment with the result and move the ticket to its done column.',
+      'Use the computers already granted to you. Choose another available computer if one is offline. '
+        + 'When you wait for something that will not wake you, such as CI or a computer, call check_back_in with the minutes and a '
+        + 'short note; it replaces this ticket\'s pending reminder. Set awaitsAnswer on ticket_comment_add when your '
+        + `comment asks the people on the ticket something: you are woken when ${answeredBy}. Set check_back_in `
+        + `as well, if your workflow calls for checking before an answer arrives.`,
+      `While the work is live you are woken at least every ${TICKET_WORK_CHECK_BACK_MAX_MINUTES} minutes. Each time, `
+        + 'check the coding session, the pull request and its checks, and unblock whatever is stuck: restart a session, '
+        + 'switch coding agent or computer, or ask on the ticket.',
+    ]),
   ]
 }
 

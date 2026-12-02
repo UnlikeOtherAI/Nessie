@@ -950,7 +950,7 @@
       },
       "agents_write": {
         "label": "Create and change agents",
-        "detail": "Create agents that you own, change the instructions and model level of agents you can edit, and give them sub-agents. Off unless you turn it on."
+        "detail": "Create agents you own. For agents you can edit, change their settings, AGENTS.md and personality.md, skills, sub-agents, memories, channels, triggers, tools, cloud browser and computers, within your own permissions. Off unless you turn it on."
       },
       "calendar_read": {
         "label": "Read the team calendar",

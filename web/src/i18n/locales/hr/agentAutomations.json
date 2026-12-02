@@ -25,7 +25,7 @@
       "<strong>Interval</strong> — svakih određenih minuta, od prvog pokretanja koje odaberete, po želji do vremena <strong>Zaustavi nakon</strong>.",
       "<strong>Događaj</strong> — kad se nešto dogodi u Nessieju, primjerice kad zadatak promijeni stanje, kad završi tijek rada, kad stigne novi komentar na Facebook stranici ili Instagram računu tima ili kad primatelji otvore newsletter.",
       "<strong>Webhook</strong> — kad drugi servis pozove Nessie s vlastitim ključem ovog okidača.",
-      "<strong>Promjena zadatka</strong> — kad osoba premjesti zadatak u stupac za početak rada. Svaki zadatak dobiva vlastitu nit rada.",
+      "<strong>Promjena zadatka</strong> — kad osoba dodijeli zadatak agentu ili ga premjesti u stupac za početak rada. Svaki zadatak dobiva vlastitu nit rada, a agent toj osobi u njihovom razgovoru šalje karticu <strong>Rad je započet</strong>.",
       "<strong>Promjena dokumenta</strong> — nakon što osoba spremi dokument projekta koji agent prati. Agent pregledava promjenu u niti.",
       "<strong>Primljena e-pošta</strong> — kad u sandučić stigne pošta: <strong>Pregled e-pošte</strong>, <strong>Pripremi odgovor</strong> ili <strong>Automatski odgovori</strong>.",
       "<strong>Ručno</strong> — samo kad netko pritisne <strong>Pokreni sada</strong>."

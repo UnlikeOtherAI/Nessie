@@ -48,7 +48,10 @@
       "Wanneer de agent een codesessie opent, zoek je die onder <strong>Admin → Computers</strong> → de computer → <strong>Sessies</strong>."
     ],
     "rules": "Nieuw werk begint alleen wanneer een persoon een ticket toewijst of het naar een oppakkolom verplaatst. Tickets die een agent zelf aanmaakt of verplaatst, starten geen werk, dus een plan dat de CTO schrijft, wacht op jou. Het ticket naar Klaar verplaatsen — of de eindkolom die de workflow noemt — beëindigt het werk. Je kunt een workflow ook instellen vanaf de pagina van de agent: <strong>Planning → Nieuwe trigger → Ticketwijziging</strong>.",
-    "computers": "Noem voor een specifieke machine of checkout beide in het ticket of in je gesprek met de CTO. Kies een computer die online is, beschikbaar is voor de agent en de checkout in de toegestane mappen heeft. Is die offline, wacht dan tot de verbinding terug is of gebruik een andere computer met toegang tot dezelfde repository."
+    "computers": "Noem voor een specifieke machine of checkout beide in het ticket of in je gesprek met de CTO. Kies een computer die online is, beschikbaar is voor de agent en de checkout in de toegestane mappen heeft. Is die offline, wacht dan tot de verbinding terug is of gebruik een andere computer met toegang tot dezelfde repository.",
+    "choice": "De agent kiest zelf de programmeeragent: Claude Code of Codex, uit de agents die de computer aanbiedt, wat het beste bij het werk past. Als een daarvan is uitgelogd, faalt of vastloopt, schakelt hij zonder te vragen over naar de andere. Ook kiest hij het model en de denkinspanning uit wat de eigenaar van de computer toestaat. Die keuze vereist de nieuwste Nessie Computer; oudere versies gebruiken het model dat op de computer is ingesteld.",
+    "review": "Zodra de pull request open is, kan de agent een tweede sessie starten om die te beoordelen, bij voorkeur met de andere programmeeragent of een ander model. Echte bevindingen gaan terug naar de eerste sessie.",
+    "missing": "Als geen van de computers die de agent mag gebruiken online is en door de eigenaar is bevestigd, of de computer van het ticket er geen programmeersessies voor aanbiedt, zet de agent bij het ticket wat ontbreekt en probeert het binnen het uur opnieuw."
   },
   "dev": {
     "title": "Een sessie vinden en de resultaten bekijken",

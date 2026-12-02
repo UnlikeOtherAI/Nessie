@@ -400,7 +400,8 @@
       "Agent pripada jednom timu. Drugi timovi u vašoj organizaciji nikada ne vide njega, njegove razgovore niti njegove dokumente.",
       "Niko drugi ne vidi vaše privatne agente, uključujući vlasnike i administratore organizacije.",
       "Svaki imejl koji agent napiše čeka da osoba pritisne <strong>Pošalji</strong>.",
-      "Da razgovarate s agentima, usmeravate njihov rad i odgovarate na ono što pitaju, pogledajte <conversations>rad sa agentom</conversations>."
+      "Da razgovarate s agentima, usmeravate njihov rad i odgovarate na ono što pitaju, pogledajte <conversations>rad sa agentom</conversations>.",
+      "Povezana aplikacija, poput ChatGPT-ja ili Claude-a, može umesto vas da promeni agenta kada dozvolite <strong>Pravljenje i menjanje agenata</strong>; pogledajte <connectAgents>Menjanje agenta iz povezane aplikacije</connectAgents>."
     ]
   }
 }

@@ -37,6 +37,7 @@ import {
   mapMessageRecordWithAttachments,
 } from '../services/message-read-model.js'
 import { findThreadForUser } from '../services/message-read-state.js'
+import { ticketWorkViewerEntitlements } from '../services/ticket-work-viewer.js'
 import { sendAnnouncementAudienceError } from './announcement-audience-errors.js'
 import type { RouteDeps } from './types.js'
 
@@ -154,7 +155,11 @@ export const registerCreateThreadMessageRoute = (
         'Set goal requires a signed-in person posting to an agent conversation.')
       return reply
     }
-    const workViewer = { userId: actorContext.actor.actorId, isOrganizationAdmin: isAdminActor(actorContext) }
+    const workViewer = {
+      userId: actorContext.actor.actorId,
+      isOrganizationAdmin: isAdminActor(actorContext),
+      ...(workThread ? { liveEntitlements: await ticketWorkViewerEntitlements(prisma, actorContext) } : {}),
+    }
     const workReferenceGate = workThread && body.ticketReference ? await loadTicketWorkThreadGate(prisma, {
       ...workViewer, threadId, organizationId: actorContext.tenant.organizationId,
       teamId: selectedTeamIdOf(actorContext.tenant), uoaIdentity: actorContext.actionContext.uoaIdentity,

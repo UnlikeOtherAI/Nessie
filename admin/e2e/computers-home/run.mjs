@@ -74,7 +74,8 @@ try {
       ...(confirmed ? {} : { ownerConfirmationNeeded: true }),
     } } }))
     for (const screen of SCREENS) {
-      confirmed = false
+      // Only the owner=unconfirmed screen reads a computer that needs confirming.
+      confirmed = !screen.query.includes('owner=unconfirmed')
       await page.goto(`${ADMIN_URL}/e2e/computers-home/index.html?${screen.query}`, { timeout: 90_000 })
       // The sidebar's Personal group also says "Your computers", folded, so look in the page or the dialog.
       const surface = screen.query.includes('add=1') ? page.getByRole('dialog') : page.locator('main')

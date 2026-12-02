@@ -361,7 +361,7 @@ export const registerApiRoutes = (
     createMcpClientsRuntime(deps, { meta: commsMeta, sms: commsSms, stages: commsStages,
       lifecycle: commsLifecycle,
       logger: app.log, translation, whatsapp: whatsappTemplates, outboxTransport: overrides.outboxTransport,
-      resolveTelephoneModel }))
+      resolveTelephoneModel }), undefined, memories)
   registerCommsMetaConnectRoutes(app, deps, commsMeta)
   registerClientsSmsRoutes(app, deps)
   registerWhatsAppConnectRoutes(app, deps, commsMeta)

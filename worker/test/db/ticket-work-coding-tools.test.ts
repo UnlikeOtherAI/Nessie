@@ -31,17 +31,32 @@ import { runDatabaseTest } from './support.js'
  * (docs/plans/2026-09-23-ticket-driven-agents/machine-access.md → "Session
  * isolation", "Done means merged"): the real tool pipeline over a stand-in
  * bridge. A sessionId not on the record is refused and a missing one is the
- * ticket's own; a start is Claude Code in a pinned root under the ticket's own
- * title, appended to the record as it answers, with its machine — live before
- * the machine next reports it, so a second start is refused — and one whose
- * answer was lost is found in the next report; a start or a send says to end
- * the turn; each read's cost and turn end land on the record; the pull request
- * is recorded from a review, read by URL once its branch is gone, and never
- * taken from the model; the list comes from the policy's pins; and a send is
- * audited with what it forwarded, and from whom.
+ * ticket's own session of the role the call names; a start is Claude Code or
+ * Codex — the agent's own choice, never the terminal — with a model and effort
+ * the machine allows, in a pinned root under the ticket's own title, appended
+ * to the record as it answers, with its machine — live before the machine next
+ * reports it, so a second start is refused — and one whose answer was lost is
+ * found in the next report; once the pull request is open one review session
+ * may start beside it, told the pull request from the record, and a third is
+ * refused; a start or a send says to end the turn; each read's cost and turn
+ * end land on the record; the pull request is recorded from a review, read by
+ * URL once its branch is gone, and never taken from the model; the list comes
+ * from the computer's reviewed facts; and a send is audited with what it
+ * forwarded, and from whom.
  */
 
 const PR = 'https://github.com/unlikeotherai/nessie/pull/142'
+
+/** A machine offering both coding agents and a terminal, with the models and efforts each takes. */
+const MACHINE_FACTS = {
+  ...CODING_FACTS,
+  agents: ['claude', 'codex', 'terminal'],
+  efforts: { claude: ['high', 'max'], codex: ['low', 'medium', 'high'] },
+  maxBudgetUsd: { claude: 5, codex: null, terminal: null },
+  models: { claude: ['opus', 'sonnet'], codex: [] },
+  permissionMode: { claude: 'acceptEdits', codex: 'default', terminal: 'hostUser' },
+  terminalCommands: 'commandRules',
+}
 
 type Call = { args: Record<string, unknown>; tool: string }
 
@@ -59,7 +74,7 @@ runDatabaseTest('ticket-mode coding tools keep to the ticket\'s own session, tit
   const world = await seedStandingPolicyWorld(prisma)
   try {
     await seatAuthor(prisma, world)
-    const minis = await world.machine({ label: 'Minis' })
+    const minis = await world.machine({ codingSessions: MACHINE_FACTS, label: 'Minis' })
     const policyId = await confirmPolicy(world, [minis])
     const taskId = await world.task('Fix login redirect')
     const foreign = randomUUID()
@@ -86,19 +101,22 @@ runDatabaseTest('ticket-mode coding tools keep to the ticket\'s own session, tit
     assert.ok(scope, 'the bound run has the ticket\'s coding scope')
     assert.equal(scope.title, 'Fix login redirect')
     assert.deepEqual([...scope.allowedRootNames], ['nessie', 'web'])
+    // Both coding agents the machine offers; never its interactive terminal.
+    assert.deepEqual([...scope.codingAgents], ['claude', 'codex'])
 
     const calls: Call[] = []
     const started = randomUUID()
+    const reviewer = randomUUID()
+    const startIds = [started, reviewer]
     let reviews = 0
-    // The machine offers Codex and an interactive terminal too; the ticket gets neither.
-    const facts = { ...CODING_FACTS, agents: ['claude', 'codex', 'terminal'] } as unknown as ExecutorCodingSessionsFacts
+    const facts = MACHINE_FACTS as unknown as ExecutorCodingSessionsFacts
     const base = createExecutorCodingSessions({
       call: async (_toolName, envelope) => {
         const { arguments: args, tool } = envelope as { arguments: Record<string, unknown>; tool: string }
         calls.push({ args, tool })
         switch (tool) {
           case 'session_start':
-            return bridgeAnswer({ sessionId: started, status: 'starting', title: args.title })
+            return bridgeAnswer({ sessionId: startIds.shift(), status: 'starting', title: args.title })
           case 'session_status':
             return bridgeAnswer({
               nextCursor: '1.0.1', sessionId: args.sessionId, status: 'waiting_for_input', summary: { newEvents: 1 },
@@ -130,10 +148,19 @@ runDatabaseTest('ticket-mode coding tools keep to the ticket\'s own session, tit
 
     // Descriptors say what each is for in ticket work, and the start takes no title.
     const start = base.descriptors.find((descriptor) => descriptor.toolName === 'coding_session_start')!
-    assert.match(start.description, /^Start the coding agent for this ticket\./)
-    assert.equal((start.inputSchema as { properties: Record<string, unknown> }).properties.title, undefined)
+    assert.match(start.description, /^Start a coding agent for this ticket\. Choose the agent yourself: Claude Code/)
+    assert.match(start.description, /If one is missing, signed out, failing or stuck, start the other instead without asking\./)
+    assert.match(start.description, /start one independent review session with role "reviewer", preferably with the other agent/)
+    assert.match(start.description, /send its real findings to the implementing session with coding_session_send/)
+    const startProperties = (start.inputSchema as { properties: Record<string, { enum?: string[] }> }).properties
+    assert.equal(startProperties.title, undefined)
+    assert.deepEqual(startProperties.agent?.enum, ['claude', 'codex'])
+    assert.deepEqual(startProperties.model?.enum, ['opus', 'sonnet'])
+    assert.deepEqual(startProperties.effort?.enum, ['high', 'max', 'low', 'medium'])
+    assert.deepEqual(startProperties.role?.enum, ['implementer', 'reviewer'])
     const wait = base.descriptors.find((descriptor) => descriptor.toolName === 'coding_session_wait')!
     assert.match(wait.description, /It returns within a minute\. Do not use it to watch work in progress\./)
+    assert.match(wait.description, /set role "reviewer" for its review session/)
     assert.deepEqual((wait.inputSchema as { required: string[] }).required, [])
     assert.deepEqual(base.descriptors.filter((descriptor) => descriptor.toolName.startsWith('terminal_')), [],
       'no terminal on the machine for a ticket')
@@ -142,26 +169,35 @@ runDatabaseTest('ticket-mode coding tools keep to the ticket\'s own session, tit
 
     // No session yet: a send has nothing to default to.
     assert.match((await call('coding_session_send', { message: 'hi' })).output, /no open coding session yet/)
-    // Codex, or a root the author did not allow, is refused before the machine is asked.
-    assert.match((await call('coding_session_start', { agent: 'codex', root: 'nessie', task: 'fix' })).output,
+    // The terminal, a root the author did not allow, an unknown role, or a model the agent does not take, is
+    // refused before the machine is asked.
+    assert.match((await call('coding_session_start', { agent: 'terminal', root: 'nessie', task: 'fix' })).output,
       /Choose one of the coding agents available on this computer/)
     assert.match((await call('coding_session_start', { root: 'secrets', task: 'fix' })).output,
       /may use only these coding roots: nessie, web/)
-    // The list describes this computer's reviewed coding agents and roots.
+    assert.match((await call('coding_session_start', { role: 'boss', root: 'nessie', task: 'fix' })).output,
+      /^role is implementer \(the default\) or reviewer\./)
+    assert.match((await call('coding_session_start', { agent: 'codex', model: 'opus', root: 'nessie', task: 'fix' })).output,
+      /^Codex on this computer takes no model choice: leave model out\./)
+    // The list describes this computer's reviewed coding agents, their choices and roots.
     const listed = await call('coding_session_list', {})
-    assert.match(listed.output, /^On this computer the ticket may use Claude Code, in these folders: nessie, web\./)
+    assert.match(listed.output, /^On this computer the ticket may use Claude Code, Codex, in these folders: nessie, web\./)
+    assert.match(listed.output, /Claude Code takes model opus or sonnet and effort high or max; Codex takes effort low, medium or high\./)
     assert.equal(calls.length, 0)
     // The machine last reported a minute ago, naming no session of this ticket's.
     await prisma.executor.update({
       where: { id: minis },
       data: { localMcp: bridgeReport([], new Date(Date.now() - 60_000)), localMcpObservedAt: new Date(Date.now() - 60_000) },
     })
-    const begun = await call('coding_session_start', { root: 'nessie', task: 'Fix the redirect', title: 'Anything' })
+    // The agent chose Codex, at high effort, for this ticket.
+    const begun = await call('coding_session_start', {
+      agent: 'codex', effort: 'high', root: 'nessie', task: 'Fix the redirect', title: 'Anything',
+    })
     assert.equal(begun.success, true, begun.output)
     assert.match(begun.output, /Post one short ticket comment, then end your turn: Nessie wakes you here/)
     assert.doesNotMatch(begun.output, /coding_session_wait/)
     assert.deepEqual(calls.at(-1), {
-      args: { agent: 'claude', prompt: 'Fix the redirect', root: 'nessie', title: 'Fix login redirect' },
+      args: { agent: 'codex', effort: 'high', prompt: 'Fix the redirect', root: 'nessie', title: 'Fix login redirect' },
       tool: 'session_start',
     })
     const appended = await prisma.agentTicketWork.findUniqueOrThrow({ where: { id: work.id } })
@@ -227,6 +263,44 @@ runDatabaseTest('ticket-mode coding tools keep to the ticket\'s own session, tit
     assert.deepEqual([recorded.pullRequestUrl, recorded.lastPrState, recorded.lastChecks],
       [PR, 'MERGED', { failed: 0, passed: 4, pending: 0 }])
 
+    // With the pull request open, one independent review session starts beside the implementing one: the other
+    // agent, its own model and effort, told the pull request by the record rather than the model.
+    assert.match((await call('coding_session_wait', { role: 'reviewer' })).output, /^This ticket has no open review session\./)
+    const reviewing = await call('coding_session_start', {
+      agent: 'claude', effort: 'max', model: 'opus', role: 'reviewer', root: 'nessie',
+      task: 'Review the pull request adversarially and report concrete findings.',
+    })
+    assert.equal(reviewing.success, true, reviewing.output)
+    assert.deepEqual(calls.at(-1), {
+      args: {
+        agent: 'claude', effort: 'max', model: 'opus', root: 'nessie', title: 'Review: Fix login redirect',
+        prompt: `Review the pull request adversarially and report concrete findings.\n\nPull request to review: ${PR}`,
+      },
+      tool: 'session_start',
+    })
+    const withReviewer = await prisma.agentTicketWork.findUniqueOrThrow({ where: { id: work.id } })
+    assert.deepEqual(withReviewer.sessionIds, [started, reviewer])
+    assert.equal((withReviewer.sessionOrigins as Record<string, { role?: string }>)[reviewer]?.role, 'reviewer')
+    assert.equal((withReviewer.sessionOrigins as Record<string, { role?: string }>)[started]?.role, undefined)
+    const reviewStarted = await prisma.auditLog.findFirstOrThrow({
+      where: { action: 'executor.coding_session.started', resourceId: reviewer },
+    })
+    assert.equal((reviewStarted.metadata as { role?: string }).role, 'reviewer')
+    // A third session, of either role, is refused before the machine is asked.
+    const asked = calls.length
+    assert.match((await call('coding_session_start', { role: 'reviewer', root: 'nessie', task: 'Again' })).output,
+      new RegExp(`^This ticket already has a review session \\(${reviewer}\\); use coding_session_send with role "reviewer"\\.`))
+    assert.match((await call('coding_session_start', { agent: 'codex', root: 'nessie', task: 'Again' })).output,
+      /^This ticket already has a coding session; use coding_session_send\./)
+    assert.equal(calls.length, asked)
+    // Without a sessionId, each call names its session by role: the implementer unless it says reviewer.
+    await call('coding_session_wait', { role: 'reviewer' })
+    assert.equal(calls.at(-1)?.args.sessionId, reviewer)
+    await call('coding_session_send', { message: 'The reviewer found an unchecked redirect target.' })
+    assert.equal(calls.at(-1)?.args.sessionId, started)
+    const listedBoth = await call('coding_session_list', {})
+    assert.match(listedBoth.output, new RegExp(`${started} \\(implementer, [a-z_]+\\); ${reviewer} \\(reviewer, starting\\)`))
+
     // A start whose answer was lost is found in the next report by its title, under the ticket's owner key.
     const lost = randomUUID()
     await prisma.executor.update({
@@ -241,8 +315,9 @@ runDatabaseTest('ticket-mode coding tools keep to the ticket\'s own session, tit
       },
     })
     await call('coding_session_wait', {})
-    assert.equal(calls.at(-1)?.args.sessionId, lost, 'the one open session is the default')
-    assert.deepEqual((await prisma.agentTicketWork.findUniqueOrThrow({ where: { id: work.id } })).sessionIds, [started, lost])
+    assert.equal(calls.at(-1)?.args.sessionId, lost, 'the one open implementing session is the default')
+    assert.deepEqual((await prisma.agentTicketWork.findUniqueOrThrow({ where: { id: work.id } })).sessionIds,
+      [started, reviewer, lost])
   } finally {
     try {
       await clearBindings(prisma, world)

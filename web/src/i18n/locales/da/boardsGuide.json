@@ -196,6 +196,22 @@
       "En kolonne, hvis tickets en agent tager sig af, viser <strong>Agent-workflow</strong> og agentens navn. Et kort, en agent arbejder på, viser det, og ticketet viser agentens fremskridt. Flytter du ticketet til Færdig, eller tildeler det igen, slutter agentens arbejde på det. Kun en persons handling på tavlen starter nyt arbejde; en agent starter aldrig sig selv."
     ]
   },
+  "startedWork": {
+    "title": "Når en agent begynder på dit ticket",
+    "text": [
+      "Når du tildeler et ticket til en agent, eller flytter det til en kolonne, der starter agentens arbejde, sender agenten dig et <strong>Arbejde startet</strong>-kort i din samtale med den."
+    ],
+    "items": [
+      "Kortet viser ticketet, arbejdets status og <strong>Åbn arbejdstråden</strong>, hvor agenten skriver sine fremskridt. Vælg ticketet for at åbne det.",
+      "Spørg agenten om arbejdet i samme samtale. Den husker, at den har sendt kortet.",
+      "En privat agent fortæller kun sin ejer.",
+      "Agenten ejer ticketet, indtil det er færdigt. Mens arbejdet kører, kigger den på det mindst én gang i timen.",
+      "Hvis arbejdet kræver en computer, og ingen er tilgængelig for agenten, skriver den en kommentar på ticketet om, hvad der mangler, og prøver igen inden for timen."
+    ],
+    "after": [
+      "Kodearbejde på dine computere, herunder hvilken kodeagent der bruges, er beskrevet under <development>Udvikling</development>."
+    ]
+  },
   "words": {
     "title": "Hvad ordene betyder",
     "items": [

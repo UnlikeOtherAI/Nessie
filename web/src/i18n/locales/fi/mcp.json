@@ -386,7 +386,7 @@
         "clientsSend": "Kaikki, minkä asiakas vastaanottaa: vastaus, ensimmäinen sähköposti tai tekstiviesti. Ei koskaan valittuna, ellei henkilö itse valitse sitä",
         "websiteTools": "Tiimisi rekisteröidyn verkkosivuston sivutyökalut, joita käytetään isännöidyssä selaimessa, jota saat hallita. Ei koskaan valittuna, ellei henkilö itse valitse sitä",
         "agentsRead": "Agentit, jotka näet, miten kukin on asetettu ja mille aliagenteille se antaa työtä",
-        "agentsWrite": "Agenttien luominen, niiden ohjeiden ja mallitason muuttaminen sekä aliagenttien antaminen niille. Ei koskaan valittuna, ellei henkilö itse valitse sitä",
+        "agentsWrite": "Agenttien luominen ja niiden muokkaaminen, joita saat muokata: asetukset, ohjeet, skillit, aliagentit, muistit, tiimihuoneet, käynnistimet, työkalut, pilvi-selain ja tietokoneet. Ei koskaan valittuna, ellei henkilö valitse sitä",
         "calendarRead": "Tiimisi kalenteri niin pitkälle kuin kukin sen näyttää, ajat, jolloin ihmiset ovat yhdessä vapaana, sekä oma työaika ja vapaa-aika",
         "calendarWrite": "Oma työaika, vapaa-aika ja se, mitä tiimi näkee omasta kalenteristasi, sekä palaverin ajoittaminen omaan kalenteriisi, joka kutsuu vieraat. Ei koskaan valittuna, ellei henkilö itse valitse sitä"
       },

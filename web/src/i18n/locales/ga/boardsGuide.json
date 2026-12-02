@@ -196,6 +196,22 @@
       "Taispeánann colún a nglacann gníomhairí ticéid as <strong>Sreabhadh oibre gníomhaire</strong> agus ainm an ghníomhaire. Taispeánann cárta a bhfuil gníomhaire ag obair air é, agus taispeánann an ticéad dul chun cinn an ghníomhaire. Bogadh an ticéad go Déanta, nó athshannadh é, críochnaíonn sé obair an ghníomhaire air. Ní thosaíonn ach gníomh duine ar an gclár obair nua; ní thosaíonn gníomhaire é féin riamh."
     ]
   },
+  "startedWork": {
+    "title": "Nuair a thosaíonn gníomhaire ar do thicéad",
+    "text": [
+      "Nuair a shannann tú ticéad do ghníomhaire, nó nuair a bhogann tú isteach i gcolún a thosaíonn obair an ghníomhaire é, seolann an gníomhaire cárta <strong>Obair thosaithe</strong> chugat i do chomhrá leis."
+    ],
+    "items": [
+      "Taispeánann an cárta an ticéad, stádas na hoibre agus <strong>Oscail an snáithe oibre</strong>, áit a bhfoilsíonn an gníomhaire a dhul chun cinn. Roghnaigh an ticéad chun é a oscailt.",
+      "Fiafraigh den ghníomhaire faoin obair sa chomhrá céanna. Cuimhníonn sé ar an gcárta a sheoladh.",
+      "Ní insíonn gníomhaire príobháideach ach dá úinéir.",
+      "Is leis an ngníomhaire an ticéad go dtí go bhfuil sé críochnaithe. Cé go bhfuil an obair beo, seiceálann sé í uair sa uair ar a laghad.",
+      "Má theastaíonn ríomhaire don obair agus gan ceann ar fáil don ghníomhaire, déanann sé trácht ar an ticéad ag insint cad atá in easnamh agus triailfidh arís laistigh den uair."
+    ],
+    "after": [
+      "Tá obair chódála ar do ríomhairí, lena n-áirítear an gníomhaire códála a úsáideann sé, clúdaithe in <development>Forbairt</development>."
+    ]
+  },
   "words": {
     "title": "Cad atá i gciall na bhfocal",
     "items": [

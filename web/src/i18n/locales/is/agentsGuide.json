@@ -400,7 +400,8 @@
       "Umboðsmaður tilheyrir einu teymi. Önnur teymi í fyrirtækinu þínu sjá aldrei hann, samtöl hans eða skjöl hans.",
       "Enginn annar sér einkaumboðsmenn þína, ekki einu sinni eigendur og stjórnendur fyrirtækisins.",
       "Sérhver tölvupóstur sem umboðsmaður skrifar bíður þess að manneskja ýti á <strong>Senda</strong>.",
-      "Til að tala við umboðsmenn, stýra vinnu þeirra og svara því sem þeir spyrja um, sjá <conversations>að vinna með umboðsmanni</conversations>."
+      "Til að tala við umboðsmenn, stýra vinnu þeirra og svara því sem þeir spyrja um, sjá <conversations>að vinna með umboðsmanni</conversations>.",
+      "Tengt forrit eins og ChatGPT eða Claude getur breytt umboðsmanni fyrir þig þegar þú leyfir <strong>Búa til og breyta umboðsmönnum</strong>; sjá <connectAgents>Breyta umboðsmanni úr tengdu forriti</connectAgents>."
     ]
   }
 }

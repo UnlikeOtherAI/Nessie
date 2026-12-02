@@ -38,6 +38,20 @@
       "lastAdmin": "Deljenje s projektom ali celotno ekipo omogoči tudi skrbnikom ekipe, da upravljajo računalnik. Samo lastništvo organizacije ne daje dostopa do osebnega računalnika nikogar, računalnik, povezan z eno ekipo, pa se nikoli ne prikaže v drugi. Uporaba računalnika ne odpre tuji pogovorov na njem."
     }
   },
+  "ownerControl": {
+    "title": "Ohranite nadzor nad svojim računalnikom",
+    "text": [
+      "Računalnik, ki ste ga povezali, ostane pod vašim nadzorom, dokler je katera koli vaša prijava v Nessie veljavna. Ni odvisen od prijave, s katero ste ga povezali, in dokler je na spletu, sam obnavlja svojo povezavo.",
+      "Vaš nadzor končajo: odjava povsod, sprememba gesla ali dvostopenjske prijave, zapustitev ekipe in odstranitev računalnika."
+    ],
+    "steps": [
+      "Odprite računalnik v <strong>Skrbništvo</strong> › <strong>Računalniki</strong>.",
+      "Če njegova stran pravi, da Nessie ne more potrditi, da je še vaš, izberite <strong>Potrdi, da je moj</strong>."
+    ],
+    "after": [
+      "Računalnik, povezan pred decembrom 2026, to potrebuje enkrat. Enako vsak računalnik po odjavi povsod ali spremembi gesla oziroma dvostopenjske prijave. Gumb vidite samo vi kot njegov lastnik."
+    ]
+  },
   "operations": {
     "heading": "Kaj lahko agent dejansko naredi z njim",
     "intro": "Besedišče operacij je v kodi fiksno, ne nastavlja se na vsaki namestitvi. Razdeljeno je na dva dela, delitev pa odloči, kaj morate namestiti: nekatere operacije Nessie Computer postreže iz svojega lastnega začasnega imenika brez navideznega stroja, ostale pa potrebujejo gostujoči VM za sejo na gostitelju.",
