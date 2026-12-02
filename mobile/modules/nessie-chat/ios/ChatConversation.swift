@@ -389,7 +389,7 @@ struct ChatConversation: View {
         } else if m["deletedAt"] != .null {
           Text(L("Message deleted")).foregroundStyle(palette.textMuted)
         } else {
-          if !m["content"].text.isEmpty {
+          if !m["content"].text.isEmpty && !ChatCards.replacesText(m) {
             ChatMarkdown(text: m["content"].text, mentions: mentions, message: m, openMention: openMention)
           }
           ChatCards(channel: channel, api: api, message: m, navigate: navigate)

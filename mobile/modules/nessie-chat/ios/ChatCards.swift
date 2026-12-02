@@ -7,226 +7,62 @@ func chatMessageReference(channelID: String, message: ChatValue) -> String? {
   return ids.joined(separator: "/")
 }
 
+/// The cards of one message. The message names which parts of the Nessie catalogue to draw and in
+/// which order; each part reads its own data. Display parts are drawn here (`NativeDisplayCard`),
+/// parts that change something belong to `NativeInteractiveChatCard`, and anything this build cannot
+/// draw is handed to the web conversation while the message's own text stays in place.
 struct ChatCards: View {
   @Environment(\.openMessagePresenter) private var openMessage
   let channel: ChatValue
   let api: ChatAPI
   let message: ChatValue
   let navigate: (String) -> Void
-  private var components: [String] {
-    let wire = message["chatSurface"]
-    if wire == .null { return ["IntegrationResults", "AgentCard"] }
-    let graph = wire["createSurface"]
-    let source = graph["dataModel"]["source"]
-    let nodes = graph["components"].items
-    guard wire["version"].text == "1.0", graph["catalogId"].text == "nessie.works:chat/v1",
-      graph["surfaceId"].text == "message/" + message.id, source["messageId"].text == message.id,
-      source["threadId"].text == message["threadId"].text, nodes.count > 1, nodes.count <= 64,
-      Set(nodes.map(\.id)).count == nodes.count,
-      let root = nodes.first(where: { $0.id == "root" && $0["component"].text == "Column" }),
-      root["@catalogId"].text == "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"
-    else { return [] }
-    let order = root["children"].items.map(\.text)
-    guard Set(order).count == nodes.count - 1, order.count == nodes.count - 1,
-      order.allSatisfy({ name in
-        nodes.contains {
-          $0.id == name && $0["component"].text == name && $0["source"]["@path"].text == "/source"
-        }
-      })
-    else { return [] }
-    return order
+
+  static func plan(_ message: ChatValue) -> ChatCardCatalogue.Plan {
+    ChatCardCatalogue.plan(
+      for: message, integrationCount: IntegrationResult.read(message["metadata"]).count)
   }
+
+  private static func draws(_ component: String) -> Bool {
+    component == "IntegrationResults" || NativeDisplayCard.handles.contains(component)
+      || NativeInteractiveChatCard.handles.contains(component)
+  }
+
+  /// Whether the cards say what the message's own text says, so the text is not drawn twice. Only
+  /// components this build really draws count: a hand-off to the web keeps the text.
+  static func replacesText(_ message: ChatValue) -> Bool {
+    plan(message).components.contains { draws($0) && ChatCardCatalogue.replacing.contains($0) }
+  }
+
   var body: some View {
-    let metadata = message["metadata"]
-    let pointer = metadata["agentCard"]["cardId"].text
-    let ordered = components
+    let plan = Self.plan(message)
     let openInWeb = chatMessageReference(channelID: channel.id, message: message).map { target in
       { openMessage(target) }
     }
+    let notice = message["metadata"]["orchestrationNotice"]
     let needsWeb = message["requiresConfirmation"].yes || message["restrictedSources"].yes
-      || ordered.contains { !["IntegrationResults", "AgentCard"].contains($0) }
+      || plan.unknown > 0 || plan.components.contains { !Self.draws($0) }
+      || (message["role"].text == "assistant" && notice["kind"].text == "credits_exhausted")
+    let card = ChatCardContext(
+      api: api, channel: channel, message: message, navigate: navigate, openInWeb: openInWeb)
     VStack(alignment: .leading, spacing: 8) {
-      ForEach(ordered, id: \.self) { component in
-        if component == "AgentCard", metadata["agentCard"]["schemaVersion"] == .number(1),
-          UUID(uuidString: pointer) != nil
-        {
-          AgentCard(api: api, id: pointer, navigate: navigate, openInWeb: openInWeb)
-        } else if component == "IntegrationResults" {
-          integrationCards(metadata, openInWeb: openInWeb)
+      ForEach(plan.components, id: \.self) { component in
+        if component == "IntegrationResults" {
+          IntegrationResultsCards(channel: channel, message: message, navigate: navigate, openInWeb: openInWeb)
+        } else if NativeDisplayCard.handles.contains(component) {
+          NativeDisplayCard(card: card, component: component)
+        } else if NativeInteractiveChatCard.handles.contains(component) {
+          NativeInteractiveChatCard(
+            api: api, channel: channel, message: message, component: component, navigate: navigate,
+            openInWeb: openInWeb)
         }
       }
-      if let openInWeb, needsWeb {
-        Button(L("Open conversation"), action: openInWeb)
-      }
+      if let openInWeb, needsWeb { ChatCardLink(title: L("Open conversation"), action: openInWeb) }
     }
-  }
-  private enum IntegrationResult {
-    case basic(BasicChatSurface)
-    case legacy(LegacyIntegrationCard)
-  }
-
-  private func results(_ metadata: ChatValue) -> [IntegrationResult] {
-    var ids = Set<String>()
-    var examined = 0
-    var output: [IntegrationResult] = []
-    for item in metadata["uiCards"].items {
-      guard case .object(let fields) = item else { continue }
-      if fields["version"] != nil || fields["createSurface"] != nil {
-        examined += 1
-        if examined <= 32, ids.count < 4, let surface = BasicChatSurface(item),
-          ids.insert(surface.id).inserted
-        {
-          output.append(.basic(surface))
-        }
-      } else if let card = LegacyIntegrationCard(item) {
-        output.append(.legacy(card))
-      }
-    }
-    return output
-  }
-
-  @ViewBuilder private func integrationCards(_ metadata: ChatValue, openInWeb: (() -> Void)?) -> some View {
-    let results = results(metadata)
-    let showsActivity = channel["systemChannelType"].text == "external_agent"
-      && message["role"].text == "assistant"
-    let activity = showsActivity ? results.compactMap { result -> LegacyIntegrationCard? in
-      guard case .legacy(let card) = result, card.isActivity else { return nil }
-      return card
-    } : []
-    if !activity.isEmpty {
-      DisclosureGroup(L("Thought process")) {
-        ForEach(Array(activity.enumerated()), id: \.offset) { _, card in
-          legacyCard(card)
-        }
-      }
-    }
-    ForEach(Array(results.enumerated()), id: \.offset) { _, result in
-      switch result {
-      case .basic(let surface): BasicChatCard(surface: surface, openInWeb: openInWeb)
-      case .legacy(let card):
-        if !showsActivity || !card.isActivity { legacyCard(card) }
-      }
-    }
-  }
-
-  private func legacyCard(_ card: LegacyIntegrationCard) -> some View {
-    VStack(alignment: .leading, spacing: 5) {
-      HStack {
-        Text(card.product).foregroundStyle(.secondary)
-        Text(card.status.label).fontWeight(.semibold)
-      }.font(.caption)
-      Text(card.title).font(.headline)
-      if !card.summary.isEmpty { Text(card.summary) }
-      ForEach(Array(card.fields.enumerated()), id: \.offset) { _, field in
-        LabeledContent(field["label"].text, value: field["value"].text)
-      }
-      ForEach(Array(card.actions.enumerated()), id: \.offset) { _, action in
-        let href = card.href(action)
-        if let href, href.hasPrefix("/") {
-          Button(action["label"].text) { navigate(href) }
-        } else if let href, let url = URL(string: href) {
-          Link(action["label"].text, destination: url)
-        } else {
-          Text(action["label"].text).font(.caption)
-        }
-      }
-    }.padding(12).background(.thinMaterial, in: RoundedRectangle(cornerRadius: 12))
   }
 }
 
-/// The persistent result-card shape in packages/schemas/src/integrations.ts.
-private struct LegacyIntegrationCard {
-  enum Status: String {
-    case idle, queued, running, completed, failed, warning
-    case needsSetup = "needs_setup"
-
-    var label: String {
-      switch self {
-      case .idle: L("Idle")
-      case .queued: L("Queued")
-      case .running: L("Running")
-      case .needsSetup: L("Needs setup")
-      case .completed: L("Completed")
-      case .failed: L("Failed")
-      case .warning: L("Warning")
-      }
-    }
-  }
-
-  let kind: String
-  let title: String
-  let status: Status
-  let product: String
-  let summary: String
-  let isActivity: Bool
-  let fields: [ChatValue]
-  let actions: [ChatValue]
-
-  private static func nonEmpty(_ value: ChatValue) -> Bool {
-    !value.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-  }
-
-  private static func optionalArray(_ raw: ChatValue?) -> [ChatValue]? {
-    guard let raw else { return [] }
-    guard case .array(let items) = raw else { return nil }
-    return items
-  }
-
-  init?(_ raw: ChatValue) {
-    guard case .object(let properties) = raw,
-      ["integration", "project_board", "security_review"].contains(raw["kind"].text),
-      Self.nonEmpty(raw["title"]), let status = Status(rawValue: raw["status"].text),
-      properties["role"] == nil || ["activity", "result"].contains(raw["role"].text),
-      properties["productSlug"] == nil || Self.nonEmpty(raw["productSlug"]),
-      let fields = Self.optionalArray(properties["fields"]), let actions = Self.optionalArray(properties["actions"])
-    else { return nil }
-    if let summary = properties["summary"] {
-      guard case .string = summary else { return nil }
-    }
-    let links = actions.filter { $0["type"].text != "open_deep_water_research_launcher" }
-    guard fields.allSatisfy({ Self.nonEmpty($0["label"]) && Self.nonEmpty($0["value"]) }),
-      links.allSatisfy({ action in
-        guard case .object(let fields) = action, Self.nonEmpty(action["label"]) else { return false }
-        return (fields["type"] == nil || action["type"].text == "link")
-          && (fields["href"] == nil || !action["href"].text.isEmpty)
-          && (fields["variant"] == nil || ["primary", "secondary"].contains(action["variant"].text))
-      })
-    else { return nil }
-    kind = raw["kind"].text
-    title = raw["title"].text
-    self.status = status
-    switch raw["productSlug"].text {
-    case "deep-water": product = "Deep Water"
-    case "deeptest": product = "DeepTest"
-    case "buildme": product = "buildme.live"
-    case "deepsignal": product = "DeepSignal"
-    default: product = L("Integration")
-    }
-    summary = raw["summary"].text
-    isActivity = raw["role"].text == "activity"
-    self.fields = fields
-    self.actions = links
-  }
-
-  func href(_ action: ChatValue) -> String? {
-    let raw = action["href"].text
-    guard raw.utf16.count <= 2048, !raw.contains("\\"),
-      !raw.unicodeScalars.contains(where: {
-        $0.value < 32 || $0.value == 127 || CharacterSet.whitespacesAndNewlines.contains($0)
-      })
-    else { return nil }
-    if ["project_board", "security_review"].contains(kind),
-      raw.range(of: #"^/channels/[A-Za-z0-9_-]+$"#, options: .regularExpression) != nil
-    { return raw }
-    guard raw.lowercased().hasPrefix("https://"),
-      let url = URLComponents(string: raw), let host = url.host, !host.isEmpty,
-      url.user == nil, url.password == nil
-    else { return nil }
-    return url.url?.absoluteString
-  }
-}
-
-private struct AgentCard: View {
+struct AgentCard: View {
   let api: ChatAPI
   let id: String
   let navigate: (String) -> Void
