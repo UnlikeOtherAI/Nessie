@@ -46,6 +46,16 @@
     "figureAlt": "Crearea unui declanșator: un program Cron care se repetă în zilele lucrătoare la 9:00, în fusul orar Europe/London",
     "figureCaption": "Un program: când se repetă, în ce fus orar și dacă rulările fără noutăți rămân discrete."
   },
+  "visibility": {
+    "title": "Privat sau pentru toată echipa",
+    "items": [
+      "Când adăugați un declanșator la un agent partajat, câmpul <strong>Pentru cine este</strong> vă cere să alegeți <strong>Privat</strong> sau <strong>Pentru toată echipa</strong>. Un program nou începe ca privat; un webhook, un eveniment sau un declanșator manual începe pentru toată echipa. Puteți schimba alegerea mai târziu în editorul declanșatorului.",
+      "<strong>Privat</strong> — numai dumneavoastră vedeți declanșatorul și numai dumneavoastră îl puteți modifica. Rulează în numele dumneavoastră, așa că agentul poate folosi fișierele și conturile conectate la care aveți acces.",
+      "<strong>Pentru toată echipa</strong> — declanșatorul este văzut de toți cei care pot folosi agentul. Rulează cu accesul propriu al agentului în echipă, niciodată cu fișierele dumneavoastră personale.",
+      "Fiecare listă de declanșatoare le arată pe cele ale echipei și pe cele private ale dumneavoastră. Nimeni altcineva nu vede un declanșator privat, nici măcar un proprietar sau administrator al organizației.",
+      "Declanșatoarele Asistentului personal și cele ale unui agent privat sunt întotdeauna private. Declanșatoarele <strong>Modificarea unui tichet</strong> și <strong>Modificarea unui document</strong> sunt întotdeauna pentru toată echipa."
+    ]
+  },
   "chat": {
     "title": "Programați dintr-o conversație",
     "items": [

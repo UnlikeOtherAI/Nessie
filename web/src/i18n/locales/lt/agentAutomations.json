@@ -46,6 +46,16 @@
     "figureAlt": "Paleidiklio kūrimas: Cron tvarkaraštis, kartojamas darbo dienomis 9:00 Europe/London laiko juostoje",
     "figureCaption": "Tvarkaraštis: kada jis kartojasi, kurioje laiko juostoje ir ar tyliuosius paleidimus laikyti tyliais."
   },
+  "visibility": {
+    "title": "Privatus arba visai komandai",
+    "items": [
+      "Kai pridedate paleidiklį bendrai naudojamam agentui, laukas <strong>Kam jis skirtas</strong> prašo pasirinkti <strong>Privatus</strong> arba <strong>Visai komandai</strong>. Naujas tvarkaraštis pradedamas kaip privatus; webhook, įvykis ar rankinis paleidiklis pradedamas kaip komandos. Pasirinkimą vėliau galite pakeisti paleidiklio redaktoriuje.",
+      "<strong>Privatus</strong> — paleidiklį matote tik jūs ir tik jūs galite jį keisti. Jis veikia jūsų vardu, todėl agentas gali naudoti failus ir susietas paskyras, prie kurių prieigą turite jūs.",
+      "<strong>Visai komandai</strong> — paleidiklį mato visi, kurie gali naudotis agentu. Jis veikia su paties agento prieiga komandoje ir niekada su jūsų asmeniniais failais.",
+      "Kiekviename paleidiklių sąraše rodomi komandos paleidikliai ir jūsų privatūs paleidikliai. Privataus paleidiklio nemato niekas kitas, net organizacijos savininkas ar administratorius.",
+      "Asmeninio asistento paleidikliai ir privataus agento paleidikliai visada yra privatūs. Paleidikliai <strong>Užduoties pokytis</strong> ir <strong>Dokumento pokytis</strong> visada skirti visai komandai."
+    ]
+  },
   "chat": {
     "title": "Planuokite iš pokalbio",
     "items": [

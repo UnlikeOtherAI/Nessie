@@ -46,6 +46,16 @@
     "figureAlt": "Een trigger aanmaken: een Cron-schema dat op werkdagen om 9:00 herhaalt in de tijdzone Europe/London",
     "figureCaption": "Een schema: wanneer het zich herhaalt, in welke tijdzone, en of stille runs stil blijven."
   },
+  "visibility": {
+    "title": "Privé of voor het hele team",
+    "items": [
+      "Als je een trigger toevoegt aan een gedeelde agent, vraagt <strong>Voor wie het is</strong> je te kiezen tussen <strong>Privé</strong> en <strong>Hele team</strong>. Een nieuwe planning begint als privé; een webhook, een gebeurtenis of een handmatige trigger begint voor het hele team. Je kunt de keuze later wijzigen in de editor van de trigger.",
+      "<strong>Privé</strong> — alleen jij ziet de trigger en alleen jij kunt hem wijzigen. Hij draait als jij, dus de agent kan de bestanden en gekoppelde accounts gebruiken waar jij toegang toe hebt.",
+      "<strong>Hele team</strong> — iedereen die de agent kan gebruiken, ziet de trigger. Hij draait met de eigen toegang van de agent in het team, nooit met jouw persoonlijke bestanden.",
+      "Elke lijst met triggers toont de triggers van het team en je eigen privétriggers. Niemand anders ziet een privétrigger, ook geen eigenaar of beheerder van de organisatie.",
+      "De triggers van een Personal Assistant en die van een privéagent zijn altijd privé. Triggers van het type <strong>Ticketwijziging</strong> en <strong>Documentwijziging</strong> zijn altijd voor het hele team."
+    ]
+  },
   "chat": {
     "title": "Plannen vanuit een gesprek",
     "items": [

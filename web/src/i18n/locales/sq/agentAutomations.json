@@ -46,6 +46,16 @@
     "figureAlt": "Krijimi i një aktivizuesi: një orar Cron që përsëritet ditët e punës në orën 9:00 në zonën kohore Europe/London",
     "figureCaption": "Një orar: kur përsëritet, në cilën zonë kohore, dhe nëse ekzekutimet e qeta mbeten të qeta."
   },
+  "visibility": {
+    "title": "Privat ose për gjithë ekipin",
+    "items": [
+      "Kur shtoni një aktivizues te një agjent i përbashkët, fusha <strong>Për kë është</strong> ju kërkon të zgjidhni <strong>Privat</strong> ose <strong>Për gjithë ekipin</strong>. Një orar i ri fillon si privat; një webhook, një ngjarje ose një aktivizues manual fillon si i ekipit. Zgjedhjen mund ta ndryshoni më vonë te redaktori i aktivizuesit.",
+      "<strong>Privat</strong> — aktivizuesin e shihni vetëm ju dhe vetëm ju mund ta ndryshoni. Ai punon në emrin tuaj, kështu që agjenti mund të përdorë skedarët dhe llogaritë e lidhura në të cilat keni qasje ju.",
+      "<strong>Për gjithë ekipin</strong> — aktivizuesin e sheh kushdo që mund ta përdorë agjentin. Ai punon me qasjen e vetë agjentit në ekip, asnjëherë me skedarët tuaj personalë.",
+      "Çdo listë aktivizuesish tregon ata të ekipit dhe aktivizuesit tuaj privatë. Askush tjetër nuk e sheh një aktivizues privat, as pronari ose administratori i organizatës.",
+      "Aktivizuesit e Asistentit personal dhe aktivizuesit e një agjenti privat janë gjithmonë privatë. Aktivizuesit <strong>Ndryshim biletë</strong> dhe <strong>Ndryshim dokumenti</strong> janë gjithmonë për gjithë ekipin."
+    ]
+  },
   "chat": {
     "title": "Programoni nga një bisedë",
     "items": [

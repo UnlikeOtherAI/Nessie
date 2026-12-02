@@ -46,6 +46,16 @@
     "figureAlt": "Stvaranje okidača: Cron raspored koji se ponavlja radnim danima u 9:00 u vremenskoj zoni Europe/London",
     "figureCaption": "Raspored: kada se ponavlja, u kojoj vremenskoj zoni i ostaju li tiha pokretanja tiha."
   },
+  "visibility": {
+    "title": "Privatno ili za cijeli tim",
+    "items": [
+      "Kada dodajete okidač zajedničkom agentu, polje <strong>Za koga je</strong> traži da odaberete <strong>Privatno</strong> ili <strong>Za cijeli tim</strong>. Novi raspored počinje kao privatan, a webhook, događaj ili ručni okidač kao timski. Odabir možete kasnije promijeniti u uređivaču okidača.",
+      "<strong>Privatno</strong> — okidač vidite samo vi i samo ga vi možete mijenjati. Radi u vaše ime, pa agent može koristiti datoteke i povezane račune kojima vi imate pristup.",
+      "<strong>Za cijeli tim</strong> — okidač vidi svatko tko može koristiti agenta. Radi s vlastitim pristupom agenta u timu, nikada s vašim osobnim datotekama.",
+      "Svaki popis okidača prikazuje timske okidače i vaše privatne. Privatni okidač ne vidi nitko drugi, čak ni vlasnik ili administrator organizacije.",
+      "Okidači Personal Assistanta i okidači privatnog agenta uvijek su privatni. Okidači <strong>Promjena zadatka</strong> i <strong>Promjena dokumenta</strong> uvijek su za cijeli tim."
+    ]
+  },
   "chat": {
     "title": "Zakazivanje iz razgovora",
     "items": [

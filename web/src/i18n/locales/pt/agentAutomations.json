@@ -46,6 +46,16 @@
     "figureAlt": "A criar um gatilho: um agendamento Cron que se repete em dias úteis às 9:00, no fuso horário Europe/London",
     "figureCaption": "Um agendamento: quando se repete, em que fuso horário e se as execuções silenciosas continuam silenciosas."
   },
+  "visibility": {
+    "title": "Privado ou para toda a equipa",
+    "items": [
+      "Quando adiciona um gatilho a um agente partilhado, <strong>Para quem é</strong> pede-lhe que escolha <strong>Privado</strong> ou <strong>Para toda a equipa</strong>. Um novo agendamento começa como privado; um webhook, um evento ou um gatilho manual começa para toda a equipa. Pode alterar a escolha mais tarde no editor do gatilho.",
+      "<strong>Privado</strong> — só você vê o gatilho e só você o pode alterar. É executado em seu nome, pelo que o agente pode usar os ficheiros e as contas ligadas a que você tem acesso.",
+      "<strong>Para toda a equipa</strong> — todas as pessoas que podem usar o agente veem o gatilho. É executado com o acesso próprio do agente na equipa, nunca com os seus ficheiros pessoais.",
+      "Cada lista de gatilhos mostra os de toda a equipa e os seus privados. Mais ninguém vê um gatilho privado, nem mesmo um proprietário ou administrador da organização.",
+      "Os gatilhos do Assistente Pessoal e os de um agente privado são sempre privados. Os gatilhos de <strong>Alteração de ticket</strong> e de <strong>Alteração de documento</strong> são sempre para toda a equipa."
+    ]
+  },
   "chat": {
     "title": "Agendar a partir de uma conversa",
     "items": [
