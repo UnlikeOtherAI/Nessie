@@ -2,11 +2,11 @@
   "schema": 1,
   "title": "One private email account everywhere, and Edit instead of reconnecting",
   "changes": [
-    "An email address you connect as your own is one account wherever you connect it: in Clients, in Your settings, in Email addresses or from your Personal Assistant's card. Your Personal Assistant can use it straight away. Private mailboxes you connected earlier get the same access. You can still switch it off under Agents with access.",
-    "Open existing, in Connect email, now opens the account that is already connected. It used to close the dialog and do nothing.",
-    "A Google account whose mail needs signing in again, or was connected without mail, is no longer reported as already connected. Connect email continues to Google and repairs it.",
-    "Edit, on an email account's page and on its Clients channel, renames a connected IMAP/SMTP address or changes its username, password or mail servers without disconnecting it. Its agents, incoming mail actions and Clients channel stay. New sign-in settings are checked before they are saved, and moving the address to another mail server asks for its password.",
-    "Programs connected over MCP can list, read, rename and test email accounts, change their username, ports and security, and read and set their recovery check and incoming mail actions. They cannot send or change a password or a mail server.",
+    "An email address you connect as your own with a password, or through Google, is one account wherever you connect it: in Clients, in Your settings or from your Personal Assistant's card. Your Personal Assistant can use it straight away. Private mailboxes you connected earlier get the same access, unless you had switched your assistant off for them. You can still switch it off under Agents with access.",
+    "Open existing, in Connect email, now opens the account that is already connected. It used to close the dialog and do nothing. From Clients, Add channel, Team it also opens the step that shares the address with your team.",
+    "A Google or Microsoft account that needs signing in again, or a Google account that cannot read mail, is no longer reported as already connected. Connect email continues to the provider and repairs it.",
+    "Edit, on an email account's page and on its Clients channel, renames an address connected with a password or changes its username, password or mail servers without disconnecting it. Its agents, incoming mail actions and Clients channel stay. New sign-in settings are checked before they are saved, and moving the address to another mail server asks for its password. On a mailbox shared with the team, only an owner or admin changes the mail servers or username; the person who manages its channel can rename it and give it a new password.",
+    "Programs connected over MCP can list, read, rename and test email accounts, change their username, ports and security, and read and set their recovery check and incoming mail actions. They cannot send or change a password or a mail server, and they reach your own private mailbox only after you select it for that program.",
     "Your Personal Assistant can rename an email account and change its username, ports and security when you ask."
   ]
 }
