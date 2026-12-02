@@ -60,6 +60,7 @@ const STATUS_BY_REFUSAL: Record<string, number> = {
   invalid_certificate: 400,
   invalid_address: 400,
   not_permitted: 403,
+  password_required: 400,
   server_unavailable: 503,
   team_not_found: 404,
   test_failed: 400,

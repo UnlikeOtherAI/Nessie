@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
@@ -191,4 +192,52 @@ databaseTest('a grant racing ownership transfer rereads the owner under the same
     organizationId: h.ids.organizationId, agentId: assistant.id, effectiveUserId: h.ids.users.other,
   })
   assert.equal(reached[0]?.connection.id, h.ids.mailboxPersonal, 'the new owner can give their own explicit grant')
+})
+
+// The backfill is the migration's own SQL. It runs inside a transaction that is
+// rolled back, so the shared test database keeps no trace of it.
+databaseTest('the backfill allows the assistant on private mail and keeps an earlier switch-off', async (t) => {
+  const prisma = new PrismaClient()
+  const h = await createAccountsHarness(prisma)
+  t.after(async () => { await h.close(); await prisma.$disconnect() })
+  const assistant = await makeAssistant(prisma, h)
+  // Another person's private mailbox: they allowed their assistant once and switched it off again.
+  const declined = await prisma.mailboxConnection.create({ data: {
+    address: 'other@example.test', createdByUserId: h.ids.users.other, imapHost: 'imap.example.test', imapPort: 993,
+    label: 'Other mail', organizationId: h.ids.organizationId, ownerUserId: h.ids.users.other,
+    smtpHost: 'smtp.example.test', smtpPort: 587, username: 'other@example.test',
+  } })
+  h.as('other')
+  assert.equal((await allow(h, declined.id, assistant.id, true)).statusCode, 200)
+  assert.equal((await allow(h, declined.id, assistant.id, false)).statusCode, 200)
+  assert.equal(await prisma.auditLog.count({ where: {
+    action: 'mailbox.access.revoked', organizationId: h.ids.organizationId, resourceId: declined.id,
+  } }), 1, 'the switch-off is on record, which is what the backfill reads')
+
+  const sql = await readFile(new URL(
+    '../prisma/migrations/20261202120000_private_mailbox_assistant_access/migration.sql', import.meta.url), 'utf8')
+  const statements = sql.replace(/^--.*$/gm, '').split(';').map((statement) => statement.trim()).filter(Boolean)
+  assert.equal(statements.length, 2, 'one statement for password mailboxes, one for Gmail')
+  class RolledBack extends Error {
+    constructor(readonly mailboxes: unknown, readonly gmail: unknown) { super('rolled back') }
+  }
+  const seen = await prisma.$transaction(async (tx) => {
+    for (const statement of statements) await tx.$executeRawUnsafe(statement)
+    throw new RolledBack(
+      await tx.mailboxConnectionAgentAccess.findMany({
+        select: { connectionId: true, grantedByUserId: true }, where: { agentId: assistant.id },
+      }),
+      await tx.gmailMailboxAgentAccess.findMany({
+        select: { connectionId: true, ownerUserId: true }, where: { agentId: assistant.id },
+      }),
+    )
+  }).catch((error: unknown) => {
+    if (!(error instanceof RolledBack)) throw error
+    return error
+  })
+  assert.deepEqual(seen.mailboxes, [{ connectionId: h.ids.mailboxPersonal, grantedByUserId: h.ids.users.member }],
+    'the owner’s own grant on their private mailbox: not the team’s, and not the one switched off')
+  assert.deepEqual(seen.gmail, [{ connectionId: h.ids.comms, ownerUserId: h.ids.users.member }],
+    'Gmail only where the sign-in holds a mail permission')
+  assert.equal(await prisma.mailboxConnectionAgentAccess.count({ where: { agentId: assistant.id } }), 0)
 })

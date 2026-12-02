@@ -40,7 +40,10 @@ export const createEditFixture = () => {
       return json({ connections: listed ? [connection] : [] })
     }
     if (path === '/api/accounts') return json({ accounts: listed ? [account()] : [] })
-    if (path === `/api/mailbox-connections/${id}` && method === 'GET') return json(connection)
+    // The owner of a private mailbox may change everything about its sign-in.
+    if (path === `/api/mailbox-connections/${id}` && method === 'GET') {
+      return json({ ...connection, canChangeServers: true, canChangeUsername: true })
+    }
     if (path === `/api/mailbox-connections/${id}` && method === 'PATCH') {
       const body = request.postDataJSON()
       patches.push(body)

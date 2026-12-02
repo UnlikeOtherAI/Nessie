@@ -84,6 +84,7 @@ export {
 
 export {
   loadEditableMailboxConnection,
+  mailboxEditAuthority,
   readEditableMailboxConnection,
   updateMailboxConnection,
   type UpdateMailboxConnectionInput,

@@ -1,10 +1,12 @@
-import type { MailboxConnectionRecord, MailboxTransportSecurity } from '../../../lib/api-client'
-import type { UpdateMailboxInput } from '../../../facades/mailbox-connections/hooks'
+import type { EditableMailboxConnection } from '@nessie/schemas'
 
-/**
- * The edit form's fields. Ports are strings and the transport may be empty, as
- * in the connect form: blank means "work it out", which a number cannot say.
- */
+import type {
+  MailboxConnectionDiagnosis, MailboxConnectionRecord, MailboxTransportSecurity,
+} from '../../../lib/api-client'
+import type { UpdateMailboxInput } from '../../../facades/mailbox-connections/hooks'
+import { isCredentialRejection, mailboxErrorCode } from './mailbox-onboarding'
+
+/** The edit form's fields. Ports are strings because that is what a person types. */
 export type MailboxEditValues = {
   imapHost: string
   imapPort: string
@@ -35,6 +37,27 @@ const port = (value: string): number | undefined => {
   return Number.isInteger(parsed) && parsed > 0 && parsed <= 65_535 ? parsed : undefined
 }
 
+/** Host names are compared as the server compares them: letter case is not a move. */
+const sameHost = (left: string, right: string): boolean => left.trim().toLowerCase() === right.toLowerCase()
+
+/**
+ * What the form cannot send as it stands, so that nothing a person typed is
+ * dropped in silence: an emptied server, or a port that is not one. A port may
+ * be left empty only beside a server that moved, where empty means "work the
+ * new one out".
+ */
+export const mailboxEditProblem = (
+  connection: MailboxConnectionRecord,
+  values: MailboxEditValues,
+): 'server' | 'port' | null => {
+  if (!values.imapHost.trim() || !values.smtpHost.trim()) return 'server'
+  const legs = [
+    { moved: !sameHost(values.imapHost, connection.imapHost), port: values.imapPort },
+    { moved: !sameHost(values.smtpHost, connection.smtpHost), port: values.smtpPort },
+  ]
+  return legs.some((leg) => leg.port.trim() ? port(leg.port) === undefined : !leg.moved) ? 'port' : null
+}
+
 /**
  * What an edit sends: only what the person changed.
  *
@@ -42,27 +65,28 @@ const port = (value: string): number | undefined => {
  * given and proves what it is. That matters twice over: a rename must not dial
  * the mail servers, and a server moved to a new host must not carry the old
  * server's port with it, which is why an untouched port is omitted and the
- * route works the new one out. An empty password keeps the stored one.
+ * route works the new one out. An empty password keeps the stored one. An
+ * emptied name or username goes back to the address, as it does on connect.
  */
 export const mailboxEditChanges = (
   connection: MailboxConnectionRecord,
   values: MailboxEditValues,
 ): Omit<UpdateMailboxInput, 'connectionId'> => {
-  const label = values.label.trim()
-  const username = values.username.trim()
+  const label = values.label.trim() || connection.address
+  const username = values.username.trim() || connection.address
   const imapHost = values.imapHost.trim()
   const smtpHost = values.smtpHost.trim()
   const imapPort = port(values.imapPort)
   const smtpPort = port(values.smtpPort)
   return {
-    ...(label && label !== connection.label ? { label } : {}),
-    ...(username && username !== connection.username ? { username } : {}),
+    ...(label !== connection.label ? { label } : {}),
+    ...(username !== connection.username ? { username } : {}),
     ...(values.password ? { password: values.password } : {}),
-    ...(imapHost && imapHost !== connection.imapHost ? { imapHost } : {}),
+    ...(imapHost && !sameHost(imapHost, connection.imapHost) ? { imapHost } : {}),
     ...(imapPort !== undefined && imapPort !== connection.imapPort ? { imapPort } : {}),
     ...(values.imapSecurity && values.imapSecurity !== connection.imapSecurity
       ? { imapSecurity: values.imapSecurity } : {}),
-    ...(smtpHost && smtpHost !== connection.smtpHost ? { smtpHost } : {}),
+    ...(smtpHost && !sameHost(smtpHost, connection.smtpHost) ? { smtpHost } : {}),
     ...(smtpPort !== undefined && smtpPort !== connection.smtpPort ? { smtpPort } : {}),
     ...(values.smtpSecurity && values.smtpSecurity !== connection.smtpSecurity
       ? { smtpSecurity: values.smtpSecurity } : {}),
@@ -77,3 +101,33 @@ export const mailboxEditChanges = (
 export const mailboxEditNeedsPassword = (
   changes: Omit<UpdateMailboxInput, 'connectionId'>,
 ): boolean => !changes.password && (changes.imapHost !== undefined || changes.smtpHost !== undefined)
+
+/**
+ * The sentence for a refused edit. An edit is not a connect: nothing was
+ * "found", the person may have typed neither an address nor a password, and
+ * two servers are on the form, so the message names the one that refused.
+ */
+export const mailboxEditFailureMessage = (
+  cause: unknown,
+  diagnosis: MailboxConnectionDiagnosis | null,
+  connection: Pick<EditableMailboxConnection, 'canChangeServers'>,
+  t: (key: string) => string,
+): string => {
+  const code = mailboxErrorCode(cause)
+  if (code === 'PASSWORD_REQUIRED') return t('edit.passwordRequired')
+  if (code === 'NOT_PERMITTED') return t(connection.canChangeServers ? 'edit.ownDomainOnly' : 'edit.serversLocked')
+  if (code === 'CONNECTION_NOT_FOUND') return t('edit.changedMeanwhile')
+  if (diagnosis) {
+    if (isCredentialRejection(diagnosis)) return t('edit.credentialsRejected')
+    if (diagnosis.imap.failure === 'insecure' || diagnosis.smtp.failure === 'insecure') {
+      return t('setup.secureConnectionFailed')
+    }
+    if (!diagnosis.imap.ok && !diagnosis.smtp.ok) return t('edit.serversFailed')
+    if (!diagnosis.imap.ok) return t('edit.incomingFailed')
+    if (!diagnosis.smtp.ok) return t('edit.outgoingFailed')
+  }
+  if (code === 'CREDENTIAL_REJECTED') return t('edit.credentialsRejected')
+  if (code === 'INVALID_CERTIFICATE') return t('setup.secureConnectionFailed')
+  if (code === 'SERVER_UNAVAILABLE') return t('edit.serversFailed')
+  return t('edit.failed')
+}

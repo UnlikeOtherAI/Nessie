@@ -7,6 +7,7 @@ import { PrismaClient } from '@prisma/client'
 
 import {
   loadEditableMailboxConnection,
+  mailboxEditAuthority,
   readEditableMailboxConnection,
   updateMailboxConnection,
 } from '../src/mailbox-connection-update.js'
@@ -130,7 +131,7 @@ dbTest('a stored password is only ever sent to the hosts it was proved on', asyn
   const target = f.target(f.shared, f.as(f.admin, 'admin'))
   for (const moved of [{ imapHost: 'mail.elsewhere.test' }, { smtpHost: 'smtp.elsewhere.test', smtpPort: 587 }]) {
     await assert.rejects(updateMailboxConnection(f.prisma, { ...target, ...moved }, { encryptionSecret: key, ...mail }),
-      { refusal: 'credential_rejected' }, 'a server move needs the password typed with it')
+      { refusal: 'password_required' }, 'a server move needs the password typed with it')
   }
   assert.equal(mail.dialled.length, 0, 'the refusal comes before any dial: nothing was sent anywhere')
   // The same hosts, another port, transport or username: the stored password proves it where it already works.
@@ -178,6 +179,72 @@ dbTest('an address a member connected for Clients keeps its own-address, own-dom
   await updateMailboxConnection(f.prisma, { ...f.target(f.clients, f.as(f.member)), password: 'next' },
     { encryptionSecret: key, ...mail })
   assert.equal(mail.dialled[0]?.restricted, true, 'the edit is held to what its connect was')
+})
+
+// The Clients channel offers Edit by this function and the route saves by it: one rule, no second answer.
+test('who may edit a mailbox, and what of its sign-in, is one rule', () => {
+  const full = { canChangeServers: true, canChangeUsername: true }
+  const personal = { clientsOnly: false, createdByUserId: 'owner', ownerUserId: 'owner' }
+  const shared = { clientsOnly: false, createdByUserId: 'admin', ownerUserId: null }
+  const clients = { clientsOnly: true, createdByUserId: 'member', ownerUserId: null }
+  const viewer = (userId: string, admin = false, managesChannel: boolean | null = null) =>
+    ({ admin, managesChannel, userId })
+  assert.deepEqual(mailboxEditAuthority(personal, viewer('owner')), full)
+  assert.equal(mailboxEditAuthority(personal, viewer('admin', true, true)), null, 'a private mailbox is its owner’s alone')
+  assert.deepEqual(mailboxEditAuthority(shared, viewer('admin', true)), full)
+  assert.equal(mailboxEditAuthority(shared, viewer('member')), null)
+  assert.deepEqual(mailboxEditAuthority(shared, viewer('member', false, true)),
+    { canChangeServers: false, canChangeUsername: false }, 'sharing proved this sign-in: its manager keeps it where it is')
+  assert.deepEqual(mailboxEditAuthority(clients, viewer('member', false, true)),
+    { canChangeServers: true, canChangeUsername: false }, 'a Clients address signs in as itself')
+  assert.deepEqual(mailboxEditAuthority(clients, viewer('member')),
+    { canChangeServers: true, canChangeUsername: false }, 'its connector, while it has no channel')
+  assert.equal(mailboxEditAuthority(clients, viewer('admin', true, false)), null, 'an admin is not its manager')
+  assert.equal(mailboxEditAuthority(clients, viewer('member', false, false)), null, 'a channel decides once it exists')
+})
+
+dbTest('sharing proved one sign-in: only an owner or admin moves a shared mailbox elsewhere', async (t) => {
+  const f = await fixture(t)
+  await f.channel(f.shared.id, f.shared.address, f.shared.label, false)
+  const mail = servers()
+  const manager = f.target(f.shared, f.as(f.member))
+  for (const change of [
+    { imapHost: 'mail.mine.test', password: 'typed' }, { smtpHost: 'smtp.mine.test', password: 'typed' },
+    { username: 'somebody-else' },
+  ]) {
+    await assert.rejects(
+      updateMailboxConnection(f.prisma, { ...manager, ...change }, { encryptionSecret: key, ...mail }),
+      { refusal: 'not_permitted' }, 'managing the channel is not a way round the proof sharing took')
+  }
+  assert.equal(mail.dialled.length, 0, 'refused before any dial')
+  // What was proved stays editable where it was proved: a name, a new password, a port.
+  const saved = await updateMailboxConnection(f.prisma,
+    { ...manager, label: 'Support desk', password: 'next-password', smtpPort: 587 }, { encryptionSecret: key, ...mail })
+  assert.deepEqual([mail.dialled[0]?.imapHost, mail.dialled[0]?.smtpHost, mail.dialled[0]?.username],
+    ['imap.example.test', 'smtp.example.test', f.shared.address])
+  assert.deepEqual([saved.label, saved.smtpPort], ['Support desk', 587])
+  assert.equal(await password(f.prisma, f.shared.id), 'next-password')
+  // The form is told before it asks.
+  const told = async (connection: { id: string }, actor: ReturnType<typeof f.as>) => {
+    const record = await readEditableMailboxConnection(f.prisma, f.target(connection, actor))
+    return [record.canChangeServers, record.canChangeUsername]
+  }
+  assert.deepEqual(await told(f.shared, f.as(f.member)), [false, false])
+  assert.deepEqual(await told(f.shared, f.as(f.admin, 'admin')), [true, true])
+  assert.deepEqual(await told(f.personal, f.as(f.owner)), [true, true])
+  assert.deepEqual(await told(f.clients, f.as(f.member)), [true, false])
+  await assert.rejects(updateMailboxConnection(f.prisma,
+    { ...f.target(f.clients, f.as(f.member)), username: 'somebody-else' }, { encryptionSecret: key, ...mail }),
+  { refusal: 'not_permitted' }, 'a Clients address signs in as itself')
+})
+
+dbTest('a mailbox whose stored password is gone asks for it, and says so in its own code', async (t) => {
+  const f = await fixture(t)
+  await f.prisma.mailboxConnectionCredential.delete({ where: { connectionId: f.personal.id } })
+  const mail = servers()
+  await assert.rejects(updateMailboxConnection(f.prisma, { ...f.target(f.personal, f.as(f.owner)), smtpPort: 587 },
+    { encryptionSecret: key, ...mail }), { refusal: 'password_required' })
+  assert.equal(mail.dialled.length, 0)
 })
 
 dbTest('only the people who manage a mailbox may open or save its edit', async (t) => {

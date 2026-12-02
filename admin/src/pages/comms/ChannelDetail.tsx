@@ -31,8 +31,8 @@ const EmailChannel = ({ endpoint }: { endpoint: CommsEndpoint }) => {
         status={<span className="text-sm text-[color:var(--tx3)]">{t(`accounts.status.${endpoint.status}`)}</span>}
       />
       {endpoint.provider === 'whatsapp' ? <WhatsAppTemplatesLine /> : null}
-      {/* A channel on a connected mailbox is edited here: name, password, servers. */}
-      {endpoint.mailboxConnectionId && endpoint.canManage && endpoint.status !== 'disconnected'
+      {/* A channel on a connected mailbox is edited here; the server says who may. */}
+      {endpoint.mailboxConnectionId && endpoint.canEditMailbox
         ? <div className="pb-3"><EditMailbox connectionId={endpoint.mailboxConnectionId} /></div> : null}
       <SharedMailReconnectNotice endpoint={endpoint} />
       <ChannelIncomingSection endpoint={endpoint} />

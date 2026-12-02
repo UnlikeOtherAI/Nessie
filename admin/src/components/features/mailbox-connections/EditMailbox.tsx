@@ -1,15 +1,17 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import type { EditableMailboxConnection } from '@nessie/schemas'
 
-import type { MailboxConnectionRecord } from '../../../lib/api-client'
 import { useEditableMailbox, useUpdateMailbox } from '../../../facades/mailbox-connections/hooks'
+import { Skeleton } from '../../primitives/Skeleton'
 import { Dialog } from '../../shared/Dialog'
 import { QueryState } from '../../shared/QueryState'
 import { MailboxManualSettings } from './MailboxManualSettings'
 import {
-  mailboxEditChanges, mailboxEditNeedsPassword, mailboxEditValues, type MailboxEditValues,
+  mailboxEditChanges, mailboxEditFailureMessage, mailboxEditNeedsPassword, mailboxEditProblem, mailboxEditValues,
+  type MailboxEditValues,
 } from './mailbox-edit'
-import { mailboxConnectFailureMessage, mailboxConnectionDiagnosis } from './mailbox-onboarding'
+import { mailboxConnectionDiagnosis } from './mailbox-onboarding'
 
 /**
  * Edit a connected mailbox in place: its name, its password and its mail
@@ -43,13 +45,16 @@ const EditMailboxDialog = ({ connectionId, onClose }: { connectionId: string; on
     <Dialog onClose={onClose} open size="lg" title={t('edit.title')}>
       <QueryState errorLabel={t('edit.loadFailed')} loadingLabel={commonT('loading')} loadingVariant="detail"
         query={mailbox}>
-        {() => mailbox.data ? <EditMailboxForm connection={mailbox.data} onClose={onClose} /> : null}
+        {/* Never a remembered copy: the form waits for the read this opening made. */}
+        {() => mailbox.data && mailbox.isFetchedAfterMount
+          ? <EditMailboxForm connection={mailbox.data} onClose={onClose} />
+          : <Skeleton label={commonT('loading')} variant="detail" />}
       </QueryState>
     </Dialog>
   )
 }
 
-const EditMailboxForm = ({ connection, onClose }: { connection: MailboxConnectionRecord; onClose: () => void }) => {
+const EditMailboxForm = ({ connection, onClose }: { connection: EditableMailboxConnection; onClose: () => void }) => {
   const { t } = useTranslation('mailConnections')
   const update = useUpdateMailbox()
   const [values, setValues] = useState<MailboxEditValues>(() => mailboxEditValues(connection))
@@ -59,6 +64,11 @@ const EditMailboxForm = ({ connection, onClose }: { connection: MailboxConnectio
     setValues((current) => ({ ...current, [key]: value }))
   }
   const save = () => {
+    const problem = mailboxEditProblem(connection, values)
+    if (problem) {
+      setError(t(problem === 'port' ? 'edit.invalidPort' : 'edit.serverRequired'))
+      return
+    }
     const changes = mailboxEditChanges(connection, values)
     if (Object.keys(changes).length === 0) {
       onClose()
@@ -69,12 +79,14 @@ const EditMailboxForm = ({ connection, onClose }: { connection: MailboxConnectio
       return
     }
     update.mutate({ connectionId: connection.id, ...changes }, {
-      onError: (cause: unknown) => setError(mailboxConnectFailureMessage(
-        cause, mailboxConnectionDiagnosis(cause), t('edit.failed'), (key) => t(key),
+      onError: (cause: unknown) => setError(mailboxEditFailureMessage(
+        cause, mailboxConnectionDiagnosis(cause), connection, (key) => t(key),
       )),
       onSuccess: onClose,
     })
   }
+  const lockNote = !connection.canChangeServers ? t('edit.serversLocked')
+    : !connection.canChangeUsername ? t('edit.usernameFixed') : null
   return (
     <MailboxManualSettings
       address={connection.address}
@@ -84,6 +96,9 @@ const EditMailboxForm = ({ connection, onClose }: { connection: MailboxConnectio
       imapPort={values.imapPort}
       imapSecurity={values.imapSecurity}
       label={values.label}
+      lockNote={lockNote}
+      lockServers={!connection.canChangeServers}
+      lockUsername={!connection.canChangeUsername}
       onAddressChange={() => undefined}
       onBack={onClose}
       onConnect={save}

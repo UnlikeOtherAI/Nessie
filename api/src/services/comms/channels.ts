@@ -40,7 +40,9 @@ export const listAvailableChannelMailboxes = async (prisma: PrismaClient, actor:
 }
 
 const endpointDirectoryRow = (actor: AuthorizedActionContext, endpoint: Parameters<typeof commsEndpointRecord>[0]) => ({
-  ...CommsEndpointSchema.parse(commsEndpointRecord(endpoint, { isAdmin: isAdminActor(actor) })),
+  ...CommsEndpointSchema.parse(commsEndpointRecord(endpoint, {
+    isAdmin: isAdminActor(actor), userId: actor.actor.actorId,
+  })),
   role: endpoint.grants[0]?.role ?? null,
 })
 

@@ -16,7 +16,10 @@ connection, one coming back from Disconnect, or one that gains its first mail
 permission), and for the new owner in a private transfer. A reconnect of mail
 that already worked keeps the owner's earlier choice. Migration
 `20261202120000_private_mailbox_assistant_access` gave the same grant once to
-the private mailboxes that existed before it. Asking a person to allow their
+the private mailboxes that existed before it, except where the owner had
+already switched their assistant off. "Off" is the absence of a row, so the
+migration reads the audit trail instead: a mailbox and agent with a
+`mailbox.access.revoked` record and no row today stay off. Asking a person to allow their
 own assistant afterwards read as a second, different connection, and sent them
 back to a connect form that could only answer "already connected".
 
@@ -65,18 +68,55 @@ server to another host needs the password in the same request, typed by the
 person, and the form asks for it before saving. The program and assistant
 schemas (`UpdateMailboxConnectionProgramInputSchema`) carry no password and no
 host, so an edit made by a program, or by a model talked into it, cannot hand a
-mailbox's password to a host named in a field.
+mailbox's password to a host named in a field. An edit that needs a password
+it was not given, for a move or because the stored one is gone, is refused as
+`password_required` before anything is dialled, which is a different answer
+from a password the mail server rejected (`credential_rejected`).
 
-`loadEditableMailboxConnection` decides who may edit: a person's own mailbox,
-that person; a team's shared mailbox, an owner or admin in that team or whoever
-manages its Clients channel; an address a member connected for Clients only,
-whoever manages its channel, or the member who connected it while it has none.
-A disconnected Clients address is not edited. `GET /api/mailbox-connections/:id`
-answers the form for the same people. The write records
-`mailbox.connection.updated` with the names of the changed fields, never a
-value. Verification: `mailbox-connection-update-db.test.ts` in
-`@nessie/team-admin`'s `test:private-mailboxes`, and `@nessie/admin`'s
-`test:mailbox-onboarding`.
+`mailboxEditAuthority` is the one rule for who may edit, and what of the
+sign-in they may change:
+
+| Mailbox | Who edits | Servers | Username |
+| --- | --- | --- | --- |
+| A person's own | That person, and nobody else whatever their role | Any | Any |
+| A team's shared mailbox | An owner or admin in that team | Any | Any |
+| A team's shared mailbox | Its Clients channel's manager who is not an owner or admin | Fixed | Fixed |
+| An address a member connected for Clients only | Its channel's manager, or the member who connected it while it has no channel | Its provider's or its own domain's | Fixed: it signs in as itself |
+
+**Sharing proved one sign-in, and managing the channel is not a way round
+it.** A member who shares a mailbox with the team passes two challenges that
+show this credential receives and sends as this exact address
+([enrollment](../clients-mailbox-enrollment.md)). That member then manages the
+team channel. They may rename the mailbox and give it a new password, port or
+transport on the servers already proved; moving it to other servers or another
+username would point the team's address at an account nobody proved, so only an
+owner or admin, who may connect a team mailbox on any server to begin with, can
+do that. The route refuses it as `not_permitted` before dialling.
+
+The route (`loadEditableMailboxConnection`) adds what the rule cannot know: the
+selected team and live membership of it. A disconnected Clients address is not
+edited. `GET /api/mailbox-connections/:id` answers the form for the same people
+and carries `canChangeServers` and `canChangeUsername`, so the form shows a
+fixed field as fixed and says why. A Clients channel's record carries
+`canEditMailbox` from the same function, which is why its **Edit** appears
+exactly where the route will accept one; `canManage` is the channel's rule and
+is not consulted. The write records `mailbox.connection.updated` with the names
+of the changed fields, never a value.
+
+The form sends only what changed and drops nothing in silence: an emptied name
+or username goes back to the address, as on connect; a port that is not one, or
+an emptied server, is an error on the form; and an edit has no **Automatic**,
+because a stored port and transport are always known. A server that moves is
+resolved afresh unless a different port is typed. Host names compare without
+letter case, in the browser as on the server. The form opens on the read that
+opening made, never on a remembered copy. A refusal is said in an edit's own
+words and names the server that refused.
+
+Verification: `mailbox-connection-update-db.test.ts` in `@nessie/team-admin`'s
+`test:private-mailboxes`; `comms-endpoint-comments-record.test.ts` for the
+channel's answer; the backfill's own SQL in
+`personal-assistant-mailbox-grants.test.ts`; `@nessie/admin`'s
+`test:mailbox-onboarding`; and the headless `test:e2e:mailbox-edit` journey.
 
 The Personal Assistant's `email_account_update` and the MCP tools in
 [mailbox sign-in over MCP](mcp.md) call the same function.

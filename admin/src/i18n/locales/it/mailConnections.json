@@ -279,6 +279,18 @@
     "passwordKeep": "Lascia vuoto per mantenere la password attuale",
     "failed": "Impossibile salvare queste impostazioni.",
     "loadFailed": "Impossibile caricare questo account email.",
-    "passwordForServer": "Inserisci la password per spostare questa casella su un altro server di posta."
+    "passwordForServer": "Inserisci la password per spostare questa casella su un altro server di posta.",
+    "passwordRequired": "Inserisci la password della casella per salvare queste impostazioni.",
+    "credentialsRejected": "Il server di posta non ha accettato questo nome utente e questa password.",
+    "incomingFailed": "Nessie non è riuscita a connettersi al server di posta in entrata. Controlla indirizzo, porta e sicurezza.",
+    "outgoingFailed": "Nessie non è riuscita a connettersi al server di posta in uscita. Controlla indirizzo, porta e sicurezza.",
+    "serversFailed": "Nessie non è riuscita a connettersi a questi server di posta. Controlla indirizzi, porte e sicurezza.",
+    "invalidPort": "Inserisci una porta tra 1 e 65535.",
+    "serverRequired": "Inserisci l’indirizzo di ciascun server di posta.",
+    "changedMeanwhile": "Questo account email è cambiato mentre lo modificavi. Chiudi questa finestra e apri di nuovo Modifica.",
+    "serversLocked": "Solo un proprietario o un amministratore può cambiare i server di posta o il nome utente di questa casella condivisa.",
+    "usernameFixed": "Questa casella accede con il proprio indirizzo, su server di posta del proprio dominio.",
+    "ownDomainOnly": "Usa un server di posta del dominio di questo indirizzo.",
+    "encryptedOnly": "Sono supportate solo connessioni TLS o STARTTLS cifrate. Per un server di posta che cambi, Nessie prova le porte standard, a meno che tu non ne indichi un’altra."
   }
 }

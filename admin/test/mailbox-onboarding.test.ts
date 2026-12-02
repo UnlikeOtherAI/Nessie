@@ -8,7 +8,7 @@ import type {
   MailboxDiscoveryResult,
 } from '../src/lib/api-client.js'
 import {
-  mailboxEditChanges, mailboxEditNeedsPassword, mailboxEditValues,
+  mailboxEditChanges, mailboxEditFailureMessage, mailboxEditNeedsPassword, mailboxEditProblem, mailboxEditValues,
 } from '../src/components/features/mailbox-connections/mailbox-edit.js'
 import { mailboxDiscoveryRequest } from '../src/facades/mailbox-connections/hooks.js'
 import {
@@ -456,8 +456,56 @@ test('an edit sends only what the person changed, and nothing when they changed 
   assert.deepEqual(mailboxEditChanges(connected, opened), {})
   assert.deepEqual(mailboxEditChanges(connected, { ...opened, label: '  Front desk ' }), { label: 'Front desk' })
   assert.deepEqual(mailboxEditChanges(connected, { ...opened, password: 'new password' }), { password: 'new password' })
-  assert.deepEqual(mailboxEditChanges(connected, { ...opened, label: '', username: ' ' }), {},
-    'a cleared field keeps its stored value rather than posting an empty one')
+  // An emptied name or username is what it is on connect: the address. Never a silent no-op.
+  const named = { ...connected, label: 'Work mail', username: 'legacy-login' }
+  assert.deepEqual(mailboxEditChanges(named, { ...mailboxEditValues(named), label: '', username: ' ' }),
+    { label: 'name@example.com', username: 'name@example.com' })
+  assert.deepEqual(mailboxEditChanges(connected, { ...opened, username: ' ' }), {},
+    'a username that already is the address has nothing to change')
+})
+
+test('a host retyped in other letter case is not a move', () => {
+  const opened = mailboxEditValues(connected)
+  const retyped = mailboxEditChanges(connected, { ...opened, imapHost: ' IMAP.Example.COM ' })
+  assert.deepEqual(retyped, {}, 'the server compares host names without letter case, and so does the form')
+  assert.equal(mailboxEditNeedsPassword(retyped), false)
+})
+
+test('nothing a person typed is dropped in silence', () => {
+  const opened = mailboxEditValues(connected)
+  assert.equal(mailboxEditProblem(connected, opened), null)
+  assert.equal(mailboxEditProblem(connected, { ...opened, imapPort: 'not a port' }), 'port')
+  assert.equal(mailboxEditProblem(connected, { ...opened, smtpPort: '99999' }), 'port')
+  assert.equal(mailboxEditProblem(connected, { ...opened, smtpPort: '' }), 'port',
+    'an emptied port beside a server that stayed has no meaning')
+  assert.equal(mailboxEditProblem(connected, { ...opened, smtpHost: 'smtp.example.org', smtpPort: '' }), null,
+    'beside a server that moved, empty means work the new one out')
+  assert.equal(mailboxEditProblem(connected, { ...opened, imapHost: ' ' }), 'server')
+})
+
+test('a refused edit says what refused, in an edit’s own words', () => {
+  const say = (cause: unknown, details: MailboxConnectionDiagnosis | null, canChangeServers = true) =>
+    mailboxEditFailureMessage(cause, details, { canChangeServers }, (key) => catalogText('mailConnections', key))
+  assert.equal(say({ code: 'PASSWORD_REQUIRED' }, null), 'Enter the mailbox password to save these settings.',
+    'a missing stored password is not a wrong one')
+  assert.equal(say({ code: 'CREDENTIAL_REJECTED' }, null),
+    'The mail server did not accept this username and password.')
+  assert.equal(say({ code: 'SERVER_UNAVAILABLE' }, diagnosis(reached, missing)),
+    'Nessie could not connect to the outgoing mail server. Check its address, port and security.')
+  assert.equal(say({ code: 'SERVER_UNAVAILABLE' }, diagnosis(missing, reached)),
+    'Nessie could not connect to the incoming mail server. Check its address, port and security.')
+  assert.equal(say({ code: 'SERVER_UNAVAILABLE' }, diagnosis(missing, missing)),
+    'Nessie could not connect to these mail servers. Check their addresses, ports and security.')
+  assert.equal(say({ code: 'SERVER_UNAVAILABLE' }, null),
+    'Nessie could not connect to these mail servers. Check their addresses, ports and security.')
+  assert.equal(say({ code: 'INVALID_CERTIFICATE' }, diagnosis({ failure: 'insecure', ok: false }, reached)),
+    'We cannot connect securely to this mail server.')
+  assert.equal(say({ code: 'NOT_PERMITTED' }, null, false),
+    'Only an owner or admin can change this shared mailbox’s mail servers or username.')
+  assert.equal(say({ code: 'NOT_PERMITTED' }, null, true), 'Use a mail server on this address’s own domain.')
+  assert.equal(say({ code: 'CONNECTION_NOT_FOUND' }, null),
+    'This email account changed while you were editing. Close this and open Edit again.')
+  assert.equal(say({ code: 'VALIDATION_ERROR' }, null), 'Could not save these settings.')
 })
 
 test('a server moved to another host does not carry the old server’s port with it', () => {
@@ -466,8 +514,6 @@ test('a server moved to another host does not carry the old server’s port with
     { imapHost: 'mail.example.org' }, 'the untouched port is left out, so the server works the new one out')
   assert.deepEqual(mailboxEditChanges(connected, { ...opened, smtpPort: '587', smtpSecurity: 'starttls' }),
     { smtpPort: 587, smtpSecurity: 'starttls' })
-  assert.deepEqual(mailboxEditChanges(connected, { ...opened, imapPort: 'not a port', smtpSecurity: '' }), {},
-    'an unusable port and Automatic are the absence of an instruction')
 })
 
 test('moving a mail server asks for the password before anything is sent', () => {

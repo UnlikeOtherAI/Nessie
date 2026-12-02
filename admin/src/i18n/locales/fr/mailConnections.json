@@ -279,6 +279,18 @@
     "passwordKeep": "Laissez vide pour conserver le mot de passe actuel",
     "failed": "Impossible d’enregistrer ces paramètres.",
     "loadFailed": "Impossible de charger ce compte e-mail.",
-    "passwordForServer": "Saisissez le mot de passe pour déplacer cette boîte vers un autre serveur de messagerie."
+    "passwordForServer": "Saisissez le mot de passe pour déplacer cette boîte vers un autre serveur de messagerie.",
+    "passwordRequired": "Saisissez le mot de passe de la boîte pour enregistrer ces paramètres.",
+    "credentialsRejected": "Le serveur de messagerie n’a pas accepté ce nom d’utilisateur et ce mot de passe.",
+    "incomingFailed": "Nessie n’a pas pu se connecter au serveur de messagerie entrant. Vérifiez son adresse, son port et sa sécurité.",
+    "outgoingFailed": "Nessie n’a pas pu se connecter au serveur de messagerie sortant. Vérifiez son adresse, son port et sa sécurité.",
+    "serversFailed": "Nessie n’a pas pu se connecter à ces serveurs de messagerie. Vérifiez leurs adresses, leurs ports et leur sécurité.",
+    "invalidPort": "Saisissez un port compris entre 1 et 65535.",
+    "serverRequired": "Saisissez l’adresse de chaque serveur de messagerie.",
+    "changedMeanwhile": "Ce compte e-mail a changé pendant votre modification. Fermez cette fenêtre et ouvrez de nouveau Modifier.",
+    "serversLocked": "Seul un propriétaire ou un administrateur peut modifier les serveurs de messagerie ou le nom d’utilisateur de cette boîte partagée.",
+    "usernameFixed": "Cette boîte se connecte avec sa propre adresse, sur des serveurs de messagerie de son propre domaine.",
+    "ownDomainOnly": "Utilisez un serveur de messagerie du domaine de cette adresse.",
+    "encryptedOnly": "Seules les connexions TLS ou STARTTLS chiffrées sont prises en charge. Pour un serveur de messagerie que vous modifiez, Nessie essaie les ports standards, sauf si vous en saisissez un autre."
   }
 }
