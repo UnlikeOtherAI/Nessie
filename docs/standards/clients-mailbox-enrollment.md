@@ -36,8 +36,12 @@ organisation owners and admins of the team for `team` endpoints, so they can
 reconnect, disconnect and change agent grants.
 
 An email channel on a connected SMTP/IMAP mailbox shows **Edit** to the people
-who manage it: its name, password and mail servers change in place
+who may edit that mailbox: its name, password and mail servers change in place
 ([editing a connected mailbox](connected-mailboxes/private-accounts.md#editing-a-connected-mailbox)).
+A Google-backed email channel's **Edit** renames the channel. A member who
+connected an address for Clients only can take it as their private mailbox
+without typing its password again
+([a Clients-only address of your own](connected-mailboxes/private-accounts.md#a-clients-only-address-of-your-own)).
 
 ## Sharing a personal mailbox
 
