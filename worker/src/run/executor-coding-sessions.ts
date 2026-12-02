@@ -324,7 +324,9 @@ export const createExecutorCodingSessions = (input: {
         // A model or effort the chosen agent does not take is the model's to correct, before the machine is asked.
         const { agent } = codingBridgeArguments(toolName, args, input.facts) as { agent: ExecutorCodingAgentName }
         const refused = codingChoiceRefusal(input.facts, agent, args)
-        if (refused) return { correctable: true, inputSummary: summarizeToolInput(args), output: refused, success: false }
+        if (refused) {
+          return { correctable: true, inputSummary: summarizeToolInput(args), output: refused, success: false }
+        }
       }
       return toolName === CODING_SESSION_TOOL_NAMES.wait && args.wait !== false
         ? wait(args, providerToolCallId, hooks)

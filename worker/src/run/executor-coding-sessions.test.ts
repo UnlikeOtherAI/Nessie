@@ -166,9 +166,12 @@ test('a start sends the model and effort the chosen agent takes, and refuses oth
   const properties = (start.inputSchema as { properties: Record<string, { enum?: string[] }> }).properties
   assert.deepEqual(properties.model?.enum, ['opus', 'sonnet', 'gpt-5.5'])
   assert.deepEqual(properties.effort?.enum, ['high', 'max'])
-  assert.match(start.description, /Choose the agent yourself: Claude Code \("claude"\) or Codex \("codex"\), whichever suits/)
-  assert.match(start.description, /If one is missing, signed out, failing or stuck, start the other instead without asking\./)
-  assert.match(start.description, /Claude Code takes model opus or sonnet and effort high or max; Codex takes model gpt-5\.5\./)
+  assert.match(start.description,
+    /Choose the agent yourself: Claude Code \("claude"\) or Codex \("codex"\), whichever suits/)
+  assert.match(start.description,
+    /If one is missing, signed out, failing or stuck, start the other instead without asking\./)
+  assert.match(start.description,
+    /Claude Code takes model opus or sonnet and effort high or max; Codex takes model gpt-5\.5\./)
 
   await sessions.execute(CODING_SESSION_TOOL_NAMES.start, {
     agent: 'claude', effort: 'max', model: 'sonnet', root: 'nessie', task: 'Fix it.',
