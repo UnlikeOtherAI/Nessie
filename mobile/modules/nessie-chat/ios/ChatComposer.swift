@@ -139,14 +139,14 @@ enum ChatComposerSheet: String, Identifiable {
 
   /// Says why this iPhone cannot dictate, and what the team's model would do with the audio.
   private func dictationQuestion(_ question: ChatDictation.Question) -> String {
-    let reason =
-      switch question.reason {
-      case .missing: L("Local English dictation is not on this iPhone yet. Once downloaded, it works offline.")
-      case .downloading: L("Local English dictation is still downloading.")
-      case .off: L("Local English dictation is turned off on this iPhone.")
-      case .unsupported: L("This iPhone can’t run Local English dictation.")
-      case .failed: L("Local English dictation could not start. Open dictation to check it.")
-      }
+    let reason: String
+    switch question.reason {
+    case .missing: reason = L("Local English dictation is not on this iPhone yet. Once downloaded, it works offline.")
+    case .downloading: reason = L("Local English dictation is still downloading.")
+    case .off: reason = L("Local English dictation is turned off on this iPhone.")
+    case .unsupported: reason = L("This iPhone can’t run Local English dictation.")
+    case .failed: reason = L("Local English dictation could not start. Open dictation to check it.")
+    }
     guard question.canUseTeam else { return reason }
     return reason + " " + L("Your team’s voice model sends the audio to your team’s speech service.")
   }
