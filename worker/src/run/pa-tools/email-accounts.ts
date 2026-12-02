@@ -301,12 +301,13 @@ export const runEmailAccountUpdateTool = async (
   const channel = connection.scope === 'team' ? await context.prisma.commsEndpoint.findUnique({
     select: { id: true }, where: { mailboxConnectionId: connection.id },
   }) : null
-  const { address, imapHost, imapPort, imapSecurity, label, smtpHost, smtpPort, smtpSecurity, status, username } = connection
   return {
     inputSummary: `accountId=${connection.id} changed=${changed.join(',')}`,
     outputPreview: JSON.stringify({
-      accountId: connection.id, address, label, username, imapHost, imapPort, imapSecurity,
-      smtpHost, smtpPort, smtpSecurity, status,
+      accountId: connection.id, address: connection.address, label: connection.label,
+      username: connection.username, status: connection.status,
+      imapHost: connection.imapHost, imapPort: connection.imapPort, imapSecurity: connection.imapSecurity,
+      smtpHost: connection.smtpHost, smtpPort: connection.smtpPort, smtpSecurity: connection.smtpSecurity,
       // Where the person opens Edit to type a new password or move the mailbox to another server.
       settingsUrl: channel ? `/comms/accounts/${channel.id}`
         : `${connection.scope === 'team' ? '/admin/email-addresses' : '/settings/accounts'}/mailbox:${connection.id}`,
