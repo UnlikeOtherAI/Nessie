@@ -22,7 +22,7 @@ const actorContext = (role: 'admin' | 'member' | 'owner' = 'owner'): AuthorizedA
 const GMAIL_READ = 'https://www.googleapis.com/auth/gmail.readonly'
 
 const makeApp = (input: {
-  comms?: boolean | { grantedScopes: string[]; status: string }
+  comms?: boolean | { disabledCapabilities?: string[]; grantedScopes: string[]; status: string }
   own?: boolean
   role?: 'admin' | 'member' | 'owner'
   shared?: boolean
@@ -121,6 +121,10 @@ test('a Google sign-in whose mail does not work is not an already connected mail
   for (const comms of [
     { grantedScopes: ['https://www.googleapis.com/auth/calendar.readonly'], status: 'active' },
     { grantedScopes: [GMAIL_READ], status: 'needs_reauthorization' },
+    // It can send and cannot read: no inbox an assistant could work in.
+    { grantedScopes: ['https://www.googleapis.com/auth/gmail.send'], status: 'active' },
+    // Its owner switched reading off here.
+    { disabledCapabilities: ['gmail.read'], grantedScopes: [GMAIL_READ], status: 'active' },
   ]) {
     const { app, seen } = makeApp({ comms })
     await app.ready()
@@ -136,6 +140,38 @@ test('a Google sign-in whose mail does not work is not an already connected mail
     } finally {
       await app.close()
     }
+  }
+})
+
+test('a Microsoft sign-in that needs signing in again continues to Microsoft', async () => {
+  for (const [status, expected] of [
+    ['needs_reauthorization', undefined], ['active', { id: CONNECTION_ID, kind: 'comms_connection' }],
+  ] as const) {
+    const { app } = makeApp({ comms: { grantedScopes: [], status } })
+    await app.ready()
+    try {
+      const response = await app.inject({
+        method: 'POST', url: '/api/mailbox-connections/discover', payload: { email: 'person@outlook.com' },
+      })
+      assert.equal(response.statusCode, 200, response.body)
+      assert.equal(response.json().data.provider, 'microsoft')
+      assert.deepEqual(response.json().data.existingConnection, expected, status)
+    } finally {
+      await app.close()
+    }
+  }
+})
+
+test('a mailbox of your own that needs its password again is still yours to open, and a disabled one is not', async () => {
+  const { app, seen } = makeApp({ own: true })
+  await app.ready()
+  try {
+    await app.inject({
+      method: 'POST', url: '/api/mailbox-connections/discover', payload: { email: 'person@fastmail.com' },
+    })
+    assert.deepEqual((seen.mailboxWhere[0] as { status: unknown }).status, { not: 'disabled' })
+  } finally {
+    await app.close()
   }
 })
 

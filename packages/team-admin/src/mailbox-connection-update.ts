@@ -1,7 +1,9 @@
 import type { PrismaClient } from '@prisma/client'
-import type { MailSecurity } from '@nessie/agent-mail'
+import { parseMailboxDiscoveryAddress, providerForDomain, type MailSecurity } from '@nessie/agent-mail'
 import { AT_REST_SECRET_PURPOSE, sealSecret, toEncryptionKeyRing } from '@nessie/comms-connect'
-import type { EditableMailboxConnection, MailboxConnectionRecord } from '@nessie/schemas'
+import {
+  EditableMailboxConnectionSchema, type EditableMailboxConnection, type MailboxConnectionRecord,
+} from '@nessie/schemas'
 
 import { captureCommsSourceAuthority } from './comms-source-authority.js'
 import { isLiveCommsTeamMember } from './comms-team-membership.js'
@@ -32,6 +34,8 @@ import {
 const MANAGER_ROLES = new Set(['owner', 'admin'])
 
 const gone = () => new MailboxConnectionError('connection_not_found', 'That mailbox connection is gone.')
+const changed = () => new MailboxConnectionError(
+  'connection_not_found', 'That mailbox connection is no longer available to you.')
 
 type Target = { organizationId: string; actor: ActingMember; connectionId: string }
 
@@ -48,19 +52,29 @@ type Target = { organizationId: string; actor: ActingMember; connectionId: strin
  * A disconnected Clients address has no credential left to edit; connecting it
  * again is its own flow.
  *
- * `canChangeServers` and `canChangeUsername` say whether that person may also
- * change **where and as whom** the mailbox signs in. A member who shared their
- * mailbox with the team proved, by two challenges, that this credential
- * receives and sends as this exact address
+ * `canChangeServers` (hosts, ports and transport) and `canChangeUsername` say
+ * whether that person may also change **where and as whom** the mailbox signs
+ * in. A member who shared their mailbox with the team proved, by two
+ * challenges, that this credential receives and sends as this exact address
  * (`docs/standards/clients-mailbox-enrollment.md`). Managing the channel
  * afterwards must not be a way round that proof, so a channel manager who is
- * not an owner or admin may rename the mailbox and give it a new password,
- * port or transport on the servers already proved, and nothing more. An owner
- * or admin connects a team mailbox on any server to begin with. A Clients-only
- * address always signs in as itself, so its username is fixed, and
- * `resolveMailboxSignIn` holds its servers to its provider's or its own domain.
+ * not an owner or admin may rename the mailbox and give it a new password on
+ * the servers already proved, and nothing more. An owner or admin connects a
+ * team mailbox on any server to begin with. A Clients-only address always
+ * signs in as itself, so its username is fixed; `resolveMailboxSignIn` holds
+ * its servers to its own domain, or to its provider's registered ones, which
+ * no field can change.
  */
 export type MailboxEditAuthority = { canChangeServers: boolean; canChangeUsername: boolean }
+
+/** How the editor was admitted, which decides what the save may renew and must recheck. */
+type Admission = MailboxEditAuthority & {
+  connection: MailboxConnectionRow
+  /** The Clients channel whose manager grant admitted this editor, when one did. */
+  managedChannelId: string | null
+  /** The owner of a private mailbox, or an owner or admin for a team's. */
+  principal: boolean
+}
 
 const FULL: MailboxEditAuthority = { canChangeServers: true, canChangeUsername: true }
 
@@ -81,10 +95,14 @@ export const mailboxEditAuthority = (
   return manages ? { canChangeServers: mailbox.clientsOnly, canChangeUsername: false } : null
 }
 
+/** A Clients-only address on a registered provider uses that provider's servers, whatever is typed. */
+const usesRegisteredServers = (connection: MailboxConnectionRow): boolean => connection.clientsOnly
+  && providerForDomain(parseMailboxDiscoveryAddress(connection.address).domain)?.passwordConfig !== undefined
+
 const editableMailbox = async (
   prisma: PrismaClient,
   input: Target,
-): Promise<MailboxEditAuthority & { connection: MailboxConnectionRow }> => {
+): Promise<Admission> => {
   const { actor } = input
   const connection = await prisma.mailboxConnection.findFirst({
     where: { id: input.connectionId, organizationId: input.organizationId },
@@ -94,13 +112,13 @@ const editableMailbox = async (
   if (connection.ownerUserId) {
     const own = mailboxEditAuthority(connection, { admin, managesChannel: null, userId: actor.userId })
     if (!own) throw gone()
-    return { ...own, connection }
+    return { ...own, connection, managedChannelId: null, principal: true }
   }
   if (connection.teamId !== actor.teamId) throw gone()
-  if (!connection.clientsOnly && admin) return { ...FULL, connection }
+  if (!connection.clientsOnly && admin) return { ...FULL, connection, managedChannelId: null, principal: true }
 
   const channel = await prisma.commsEndpoint.findUnique({
-    select: { grants: { select: { id: true }, where: { role: 'manager', userId: actor.userId } } },
+    select: { id: true, grants: { select: { id: true }, where: { role: 'manager', userId: actor.userId } } },
     where: { mailboxConnectionId: connection.id },
   })
   const authority = mailboxEditAuthority(connection, {
@@ -116,7 +134,11 @@ const editableMailbox = async (
     if (connection.clientsOnly) throw gone()
     throw new MailboxConnectionError('not_permitted', 'Only an owner or admin can change a shared mailbox.')
   }
-  return { ...authority, connection }
+  return {
+    canChangeServers: authority.canChangeServers && !usesRegisteredServers(connection),
+    canChangeUsername: authority.canChangeUsername,
+    connection, managedChannelId: channel?.id ?? null, principal: false,
+  }
 }
 
 export const loadEditableMailboxConnection = async (
@@ -126,17 +148,19 @@ export const loadEditableMailboxConnection = async (
 
 /**
  * The record an edit form starts from, for exactly the people who may save it,
- * with whether they may move it to other servers or another username.
+ * with whether they may move it to other servers or another username. It
+ * carries no agent list: a channel manager edits a mailbox without being told
+ * who else may use it.
  */
 export const readEditableMailboxConnection = async (
   prisma: PrismaClient,
   input: Target,
 ): Promise<EditableMailboxConnection> => {
-  const { connection, ...authority } = await editableMailbox(prisma, input)
-  const agentAccess = await prisma.mailboxConnectionAgentAccess.findMany({
-    select: { agentId: true }, where: { connectionId: connection.id },
+  const { canChangeServers, canChangeUsername, connection } = await editableMailbox(prisma, input)
+  // The schema is the contract: it keeps the record's fields and drops the agent list.
+  return EditableMailboxConnectionSchema.parse({
+    ...presentMailboxConnection(connection), canChangeServers, canChangeUsername, clientsOnly: connection.clientsOnly,
   })
-  return { ...presentMailboxConnection({ ...connection, agentAccess }), ...authority }
 }
 
 export type UpdateMailboxConnectionInput = Target & {
@@ -192,9 +216,19 @@ const editedLeg = (
  * named in a field. Programs cannot name a host at all (their schema has none);
  * this refusal is what holds if one ever could.
  *
+ * That promise has to hold between two edits as well. The endpoints and the
+ * stored password are two reads, and another edit that moves the mailbox and
+ * rotates its password may commit between them, which would pair the new
+ * password with the old servers. So the stored password is used only once the
+ * row is read again and found unchanged; a sign-in change always advances the
+ * revision in the transaction that seals its password.
+ *
  * The revision advances with the sign-in, as it does on a successful Test, so
  * work captured against the old credential cannot finish against the new one,
  * and the arrival watcher's lease is dropped so it dials the new endpoints.
+ * Who stands behind the mailbox for unattended work is renewed only by an
+ * editor who could have connected it: a channel manager's new password must
+ * not replace the owner or admin the watcher answers to, or arrivals stop.
  */
 export const updateMailboxConnection = async (
   prisma: PrismaClient,
@@ -205,16 +239,22 @@ export const updateMailboxConnection = async (
     resolveSignIn?: typeof resolveMailboxSignIn
   },
 ): Promise<MailboxConnectionRecord> => {
-  const { canChangeServers, canChangeUsername, connection } = await editableMailbox(prisma, input)
+  const admission = await editableMailbox(prisma, input)
+  const { canChangeServers, canChangeUsername, connection } = admission
   const label = input.label?.trim() || undefined
   const signsIn = SIGN_IN_FIELDS.some((field) => input[field] !== undefined)
   const movesServer = movesHost(connection.imapHost, input.imapHost)
     || movesHost(connection.smtpHost, input.smtpHost)
+  const changesTransport = (input.imapPort !== undefined && input.imapPort !== connection.imapPort)
+    || (input.smtpPort !== undefined && input.smtpPort !== connection.smtpPort)
+    || (input.imapSecurity !== undefined && input.imapSecurity !== connection.imapSecurity)
+    || (input.smtpSecurity !== undefined && input.smtpSecurity !== connection.smtpSecurity)
   const changesUsername = input.username !== undefined && input.username.trim() !== connection.username
 
-  if (movesServer && !canChangeServers) {
-    throw new MailboxConnectionError('not_permitted',
-      'Only an owner or admin can move a shared mailbox to another mail server.')
+  if ((movesServer || changesTransport) && !canChangeServers) {
+    throw new MailboxConnectionError('not_permitted', connection.clientsOnly
+      ? 'This mailbox uses its provider’s own mail servers.'
+      : 'Only an owner or admin can change a shared mailbox’s mail servers.')
   }
   if (changesUsername && !canChangeUsername) {
     throw new MailboxConnectionError('not_permitted', connection.clientsOnly
@@ -234,6 +274,14 @@ export const updateMailboxConnection = async (
         if (!(error instanceof MailboxCredentialMissingError)) throw error
         throw new MailboxConnectionError('password_required', 'Enter the password for this mailbox.')
       })
+    if (input.password === undefined && !await prisma.mailboxConnection.findFirst({
+      select: { id: true },
+      where: {
+        id: connection.id, imapHost: connection.imapHost, imapPort: connection.imapPort,
+        ownershipRevision: connection.ownershipRevision, smtpHost: connection.smtpHost,
+        smtpPort: connection.smtpPort, username: connection.username,
+      },
+    })) throw changed()
     const imap = editedLeg({ host: connection.imapHost, port: connection.imapPort, security: connection.imapSecurity },
       input.imapHost, input.imapPort, input.imapSecurity)
     const smtp = editedLeg({ host: connection.smtpHost, port: connection.smtpPort, security: connection.smtpSecurity },
@@ -249,10 +297,19 @@ export const updateMailboxConnection = async (
   }
 
   const updated = await prisma.$transaction(async (tx) => {
+    // A manager grant taken away while the edit was being proved does not save it:
+    // the same lock a grant change takes, then the grant read again.
+    if (admission.managedChannelId) {
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${admission.managedChannelId}))`
+      if (!await tx.commsEndpointGrant.findFirst({
+        select: { id: true },
+        where: { endpointId: admission.managedChannelId, role: 'manager', userId: input.actor.userId },
+      })) throw changed()
+    }
     const signIn = proved ? {
-      authorizationOrigin: await captureCommsSourceAuthority(tx, {
+      ...(admission.principal ? { authorizationOrigin: await captureCommsSourceAuthority(tx, {
         organizationId: input.organizationId, teamId: input.actor.teamId, userId: input.actor.userId,
-      }, input.actor.sourceActor),
+      }, input.actor.sourceActor) } : {}),
       eventClaimId: null,
       eventLeaseUntil: null,
       eventRetryAt: null,
@@ -270,16 +327,14 @@ export const updateMailboxConnection = async (
     } : {}
     // The captured owner, team and revision: an edit never lands on a mailbox
     // that was handed over, shared or re-authorized while it was being proved.
-    const changed = await tx.mailboxConnection.updateMany({
+    const saved = await tx.mailboxConnection.updateMany({
       data: { ...(label ? { label } : {}), ...signIn },
       where: {
         id: connection.id, organizationId: connection.organizationId, ownerUserId: connection.ownerUserId,
         ownershipRevision: connection.ownershipRevision, status: { not: 'disabled' }, teamId: connection.teamId,
       },
     })
-    if (changed.count !== 1) {
-      throw new MailboxConnectionError('connection_not_found', 'That mailbox connection is no longer available to you.')
-    }
+    if (saved.count !== 1) throw changed()
     if (proved && input.password !== undefined) {
       const sealed = {
         keyVersion: toEncryptionKeyRing(options.encryptionSecret).activeVersion,

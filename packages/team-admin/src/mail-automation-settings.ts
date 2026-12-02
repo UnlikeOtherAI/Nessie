@@ -14,6 +14,7 @@ import { mergeMailboxFolderBaselines } from './mailbox-folder-baselines.js'
 
 
 import { readMailAutomationFolders } from './mail-automation-folders.js'
+import { teamMailboxVisibleTo } from './mail-connection-settings-access.js'
 import { ensureMailRoutingTrigger } from './mail-automation-triggers.js'
 import { capturedMailAutomationMailboxWhere, prepareMailAutomationFolderBaselines } from './mail-automation-baselines.js'
 
@@ -35,7 +36,7 @@ export const mailAutomationSettings = async (
   if (target.kind !== 'mailbox' && target.kind !== 'comms') return null
   const connection = target.kind === 'mailbox'
     ? await deps.prisma.mailboxConnection.findFirst({ where: { id: target.id, organizationId: viewer.organizationId,
-      OR: [{ ownerUserId: viewer.userId, teamId: null }, { ownerUserId: null, teamId: viewer.teamId }] },
+      OR: [{ ownerUserId: viewer.userId, teamId: null }, teamMailboxVisibleTo(viewer.teamId, viewer.userId)] },
       select: { ownerUserId: true } })
     : await deps.prisma.commsConnection.findFirst({ where: { id: target.id, organizationId: viewer.organizationId,
       ownerUserId: viewer.userId, teamId: viewer.teamId, provider: { in: ['google', 'microsoft'] } },

@@ -105,6 +105,7 @@ export const AddChannelDialog = ({
 
   if (open && (emailStep === 'personal' || emailStep === 'team')) {
     return <MailboxConnectionForm scope="user" startOpen onClose={close}
+      existingQuery={emailStep === 'team' ? '?reviewChannel=team' : undefined}
       googleReturnTo={emailStep === 'team' ? new URL(appDocumentPath('/settings/google?reviewChannel=team'), window.location.origin).href : undefined}
       onConnected={(account) => {
         const settings = connectedMailSettingsPath({ id: account.id, scope: 'personal', source: 'mailbox' })

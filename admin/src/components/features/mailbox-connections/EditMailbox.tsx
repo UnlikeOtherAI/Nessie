@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { EditableMailboxConnection } from '@nessie/schemas'
 
@@ -8,10 +8,11 @@ import { Dialog } from '../../shared/Dialog'
 import { QueryState } from '../../shared/QueryState'
 import { MailboxManualSettings } from './MailboxManualSettings'
 import {
-  mailboxEditChanges, mailboxEditFailureMessage, mailboxEditNeedsPassword, mailboxEditProblem, mailboxEditValues,
-  type MailboxEditValues,
+  mailboxEditChanges, mailboxEditFailureMessage, mailboxEditLockNote, mailboxEditNeedsPassword, mailboxEditProblem,
+  mailboxEditValues, type MailboxEditValues,
 } from './mailbox-edit'
 import { mailboxConnectionDiagnosis } from './mailbox-onboarding'
+import { useMailboxEditPageTools } from './useMailboxEditPageTools'
 
 /**
  * Edit a connected mailbox in place: its name, its password and its mail
@@ -22,12 +23,16 @@ import { mailboxConnectionDiagnosis } from './mailbox-onboarding'
 export const EditMailbox = ({ connectionId }: { connectionId: string }) => {
   const { t } = useTranslation('mailConnections')
   const [open, setOpen] = useState(false)
+  const button = useRef<HTMLButtonElement>(null)
+  // A program on this page reaches what the button reaches: the same read and the same save.
+  useMailboxEditPageTools(button, connectionId)
   return (
     <>
       <button
         className="admin-button admin-button-secondary admin-button-compact"
         data-testid="mailbox-edit"
         onClick={() => setOpen(true)}
+        ref={button}
         type="button"
       >
         {t('edit.button')}
@@ -85,8 +90,7 @@ const EditMailboxForm = ({ connection, onClose }: { connection: EditableMailboxC
       onSuccess: onClose,
     })
   }
-  const lockNote = !connection.canChangeServers ? t('edit.serversLocked')
-    : !connection.canChangeUsername ? t('edit.usernameFixed') : null
+  const lockNote = mailboxEditLockNote(connection, (key) => t(key))
   return (
     <MailboxManualSettings
       address={connection.address}

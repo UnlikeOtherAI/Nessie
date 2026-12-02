@@ -175,12 +175,14 @@ export const persistConnectedAccount = async (
     }
 
     // Gmail that this sign-in makes usable is a private mailbox like any other: its owner's
-    // assistant starts allowed. A reconnect of mail that already worked keeps the owner's choice.
+    // assistant starts allowed. A reconnect of mail that already worked keeps the owner's choice,
+    // and so does this account after a Disconnect or a spell without its mail permission.
     const hadMail = previous !== null && previous.status !== 'disconnected'
       && hasGmailMailboxScopes(previous.grantedScopes)
     if (input.provider === 'google' && !hadMail && hasGmailMailboxScopes(connect.grantedScopes)) {
       await grantOwnerAssistantMailboxAccess(tx, { connectionId: connection.id,
-        organizationId: input.organizationId, ownerUserId: input.userId, source: 'gmail' })
+        organizationId: input.organizationId, ownerUserId: input.userId, respectEarlierChoice: true,
+        source: 'gmail' })
     }
 
     // Connecting again is the explicit recovery: the account works again.

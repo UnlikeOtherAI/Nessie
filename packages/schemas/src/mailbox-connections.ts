@@ -48,15 +48,20 @@ export const MailboxConnectionRecordSchema = z.object({
 export type MailboxConnectionRecord = z.infer<typeof MailboxConnectionRecordSchema>
 
 /**
- * What an edit form opens on. Both flags are false for a channel manager of a
- * shared team mailbox who is not an owner or admin: they may rename it and give
- * it a new password, port or transport, and may not move it to other mail
- * servers or another username, which sharing proved for this address. A
- * Clients-only address signs in as itself, so only its username is fixed.
+ * What an edit form opens on. `canChangeServers` covers the mail servers, their
+ * ports and transport. Both flags are false for a channel manager of a shared
+ * team mailbox who is not an owner or admin: they may rename it and give it a
+ * new password, and may not point it at other servers or another username,
+ * which sharing proved for this address. A Clients-only address signs in as
+ * itself, so its username is fixed, and on a registered provider its servers
+ * are that provider's. The agents allowed to use the mailbox are not part of
+ * this read.
  */
-export const EditableMailboxConnectionSchema = MailboxConnectionRecordSchema.extend({
+export const EditableMailboxConnectionSchema = MailboxConnectionRecordSchema.omit({ agentIds: true }).extend({
   canChangeServers: z.boolean(),
   canChangeUsername: z.boolean(),
+  /** An address a member connected for Clients, which is why its sign-in is held to itself. */
+  clientsOnly: z.boolean(),
 })
 export type EditableMailboxConnection = z.infer<typeof EditableMailboxConnectionSchema>
 

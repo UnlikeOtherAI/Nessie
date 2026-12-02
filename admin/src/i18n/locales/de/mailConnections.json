@@ -290,7 +290,8 @@
     "changedMeanwhile": "Dieses E-Mail-Konto wurde während der Bearbeitung geändert. Schließe das Fenster und öffne „Bearbeiten“ erneut.",
     "serversLocked": "Nur ein Inhaber oder Administrator kann die Mailserver oder den Benutzernamen dieses gemeinsamen Postfachs ändern.",
     "usernameFixed": "Dieses Postfach meldet sich mit seiner eigenen Adresse an, auf Mailservern seiner eigenen Domain.",
-    "ownDomainOnly": "Verwende einen Mailserver auf der Domain dieser Adresse.",
-    "encryptedOnly": "Es werden nur verschlüsselte TLS- oder STARTTLS-Verbindungen unterstützt. Bei einem geänderten Mailserver probiert Nessie die üblichen Ports, sofern du keinen anderen eingibst."
+    "encryptedOnly": "Es werden nur verschlüsselte TLS- oder STARTTLS-Verbindungen unterstützt. Bei einem geänderten Mailserver probiert Nessie die üblichen Ports, sofern du keinen anderen eingibst.",
+    "providerServers": "Dieses Postfach meldet sich mit seiner eigenen Adresse an, auf den Mailservern seines Anbieters.",
+    "tooManyChecks": "Nessie hat die Anmeldung dieses Postfachs zu oft geprüft. Versuche es in ein paar Minuten erneut."
   }
 }

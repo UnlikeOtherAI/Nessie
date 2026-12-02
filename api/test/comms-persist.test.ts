@@ -177,6 +177,17 @@ dbTest('a Google sign-in that makes Gmail usable allows its owner’s assistant 
     assert.equal(await connect([calendar, gmail]), id)
     assert.deepEqual(await allowed(id), [{ agentId: assistant.id, ownerUserId: person.id }],
       'connecting again after a disconnect is a new connection')
+
+    // A switch-off on record outlives a Disconnect: it is still this person's account and their choice.
+    await prisma.gmailMailboxAgentAccess.deleteMany({ where: { connectionId: id } })
+    await prisma.auditLog.create({ data: {
+      action: 'mailbox.access.revoked', actorId: person.id, actorType: 'user', metadata: { agentId: assistant.id },
+      organizationId: organization.id, outcome: 'success', requestId: 'comms-persist-test', resourceId: id,
+      resourceType: 'comms_connection',
+    } })
+    await prisma.commsConnection.update({ where: { id }, data: { status: 'disconnected' } })
+    assert.equal(await connect([calendar, gmail]), id)
+    assert.deepEqual(await allowed(id), [], 'an owner who switched their assistant off is not switched back on')
   } finally {
     await prisma.$executeRaw(Prisma.sql`DELETE FROM queue_jobs WHERE payload->>'connectionId' IN
       (SELECT id::text FROM comms_connections WHERE organization_id = ${organization.id}::uuid)`)

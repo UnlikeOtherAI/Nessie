@@ -4,6 +4,7 @@ import {
   acquireAgentToolPolicyLock,
   assertGenericAgentToolPolicyInput,
   ensurePersonalAssistantHome,
+  grantNewAssistantPrivateMailboxAccess,
   mergeGenericAgentToolPolicy,
   PERSONAL_ASSISTANT_NAME,
 } from '@nessie/team-admin'
@@ -134,6 +135,8 @@ export const ensurePersonalAssistantAgent = async (
       agentId: agent.id,
       organizationId: agent.organizationId,
     })
+    // Mail connected before the assistant existed is its owner's assistant's from the start too.
+    await grantNewAssistantPrivateMailboxAccess(tx, { agentId: agent.id, organizationId: agent.organizationId })
     return parseAgentId(agent.id)
   })
 

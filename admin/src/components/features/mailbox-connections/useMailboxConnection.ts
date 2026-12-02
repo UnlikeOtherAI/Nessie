@@ -42,6 +42,13 @@ export type MailboxConnectionFormProps = {
    * is a success, not a cancel.
    */
   onConnected?: (connection: MailboxConnectionRecord) => void
+  /**
+   * What the doorway was on its way to do, as a query for the existing
+   * account's page. Without it "Open existing" loses that intent: Add channel ›
+   * Team opens the share review after a fresh connect, and an address that was
+   * already connected landed on its settings with no review.
+   */
+  existingQuery?: string | undefined
   /** Opens straight onto the address step, for a flow chosen in another dialog. */
   googleReturnTo?: string | undefined
   initialProvider?: 'icloud'
@@ -134,7 +141,7 @@ const discoveryKey = (input: {
  * host to a password form on its own.
  */
 export const useMailboxConnection = ({
-  scope, clientsOnly = false, teamId: namedTeamId, onConnected, onClose, initialProvider, googleReturnTo,
+  scope, clientsOnly = false, teamId: namedTeamId, onConnected, onClose, initialProvider, googleReturnTo, existingQuery,
   startOpen = false,
 }: MailboxConnectionFormProps) => {
   const { t } = useTranslation('mailConnections')
@@ -478,7 +485,7 @@ export const useMailboxConnection = ({
   const openExisting = () => {
     const existing = discovery?.existingConnection
     close()
-    if (existing) void openRoute(existingMailboxPath(existing))
+    if (existing) void openRoute(existingMailboxPath(existing) + (existingQuery ?? ''))
   }
 
   const showManual = () => {

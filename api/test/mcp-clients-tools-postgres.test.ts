@@ -216,60 +216,93 @@ databaseTest('MCP can edit and schedule Outbox email with the selected team’s 
 })
 
 // A connected email account's settings, as its page offers them: a program may
-// read and rename it and change how it signs in on the servers it already
-// uses, and can never name a password or another mail server.
-databaseTest('a program edits an email account in place and can never move its password', async (t) => {
+// read and rename it, and can never name a password or another mail server. A
+// person's own mailbox is the program's only once that person selected it for
+// that program, so Clients scopes alone show nothing of it.
+databaseTest('a program edits a team email account in place and never reaches private mail unselected', async (t) => {
   const prisma = new PrismaClient()
   const fixture = await createOverviewFixture(prisma)
   t.after(async () => { await fixture.cleanup(); await prisma.$disconnect() })
   const organizationId = fixture.org.id
-  const mailbox = (data: { address: string; label: string; ownerUserId: string }) =>
-    prisma.mailboxConnection.create({ data: { ...data, organizationId, username: data.address,
-      imapHost: 'imap.example.test', imapPort: 993, smtpHost: 'smtp.example.test', smtpPort: 587 } })
+  const mailbox = (data: { address: string; label: string; ownerUserId?: string; teamId?: string;
+    createdByUserId?: string }) => prisma.mailboxConnection.create({ data: { ...data, organizationId,
+    username: data.address, imapHost: 'imap.example.test', imapPort: 993, smtpHost: 'smtp.example.test',
+    smtpPort: 587 } })
   const mine = await mailbox({ address: 'me@example.test', label: 'Work mail', ownerUserId: fixture.me.id })
   const theirs = await mailbox({ address: 'mate@example.test', label: 'Mate', ownerUserId: fixture.mate.id })
+  // The team's help address, whose Clients channel this person manages.
+  const help = await mailbox({ address: 'help@example.test', label: 'Help', teamId: fixture.teamA.id,
+    createdByUserId: fixture.mate.id })
+  await prisma.commsEndpoint.update({ where: { id: fixture.emailA.id }, data: { mailboxConnectionId: help.id,
+    grants: { create: { userId: fixture.me.id, role: 'manager', grantedByUserId: fixture.mate.id } } } })
   const client = await connect(fixture, ['clients_read', 'clients_write'])
   const reader = await connect(fixture, ['clients_read'])
   t.after(async () => { await client.close(); await reader.close() })
 
   const listed = await client.call('nessie_clients_mailbox_list')
-  assert.deepEqual(listed.payload.connections.map((row: { id: string }) => row.id), [mine.id],
-    'a colleague’s own mailbox is nobody else’s to list')
-  assert.equal((await client.call('nessie_clients_mailbox_get', { mailboxConnectionId: mine.id })).payload.label,
-    'Work mail')
-  assert.equal((await client.call('nessie_clients_mailbox_get', { mailboxConnectionId: theirs.id })).payload.code,
-    'CONNECTION_NOT_FOUND')
+  assert.deepEqual(listed.payload.connections.map((row: { id: string }) => row.id), [help.id],
+    'the team’s mailbox; not a colleague’s own, and not this person’s own while it is unselected')
+  const read = await client.call('nessie_clients_mailbox_get', { mailboxConnectionId: help.id })
+  assert.deepEqual([read.payload.label, read.payload.canChangeServers, read.payload.canChangeUsername],
+    ['Help', false, false], 'a channel manager who is not an admin renames it and no more')
+  assert.equal('agentIds' in read.payload, false)
 
-  const renamed = await client.call('nessie_clients_mailbox_update', { mailboxConnectionId: mine.id, label: 'Front desk' })
-  assert.equal(renamed.isError, false)
+  // Private mail is outside Clients scopes: every tool answers as if it were not there.
+  const accountId = `mailbox:${mine.id}`
+  for (const [tool, args] of [
+    ['nessie_clients_mailbox_get', { mailboxConnectionId: mine.id }],
+    ['nessie_clients_mailbox_update', { mailboxConnectionId: mine.id, label: 'Taken' }],
+    ['nessie_clients_mailbox_test', { mailboxConnectionId: mine.id }],
+    ['nessie_clients_mail_account_sync_get', { accountId }],
+    ['nessie_clients_mail_account_sync_set', { accountId, pollIntervalMinutes: 30 }],
+    ['nessie_clients_mail_account_actions_get', { accountId }],
+    ['nessie_clients_mailbox_get', { mailboxConnectionId: theirs.id }],
+  ] as const) {
+    assert.equal((await client.call(tool, args)).payload.code, 'ACCOUNT_NOT_FOUND', tool)
+  }
+  assert.equal((await prisma.mailboxConnection.findUniqueOrThrow({ where: { id: mine.id } })).label, 'Work mail')
+
+  const renamed = await client.call('nessie_clients_mailbox_update', { mailboxConnectionId: help.id, label: 'Front desk' })
+  assert.equal(renamed.isError, false, JSON.stringify(renamed.payload))
   assert.equal(renamed.payload.label, 'Front desk')
   assert.equal(JSON.stringify(renamed.payload).includes('password'), false)
-  const audit = await prisma.auditLog.findFirstOrThrow({ where: { resourceId: mine.id, action: 'mailbox.connection.updated' } })
+  assert.equal((await prisma.commsEndpoint.findUniqueOrThrow({ where: { id: fixture.emailA.id } })).label, 'Front desk')
+  const audit = await prisma.auditLog.findFirstOrThrow({ where: { resourceId: help.id, action: 'mailbox.connection.updated' } })
   assert.deepEqual((audit.metadata as { changed: string[] }).changed, ['label'], 'which field changed, never a value')
 
   // A password or a mail server is not a field a program has: the call is refused before any service runs.
   for (const forbidden of [{ password: 'guess' }, { imapHost: 'mail.elsewhere.test' }, { smtpHost: 'smtp.elsewhere.test' },
     { address: 'other@example.test' }]) {
-    const refused = await client.call('nessie_clients_mailbox_update', { mailboxConnectionId: mine.id, ...forbidden })
+    const refused = await client.call('nessie_clients_mailbox_update', { mailboxConnectionId: help.id, ...forbidden })
     assert.ok(refused.isError || typeof refused.payload.code === 'string', JSON.stringify(forbidden))
   }
-  assert.equal((await client.call('nessie_clients_mailbox_update', { mailboxConnectionId: mine.id })).payload.code,
-    'NOTHING_TO_CHANGE')
+  // Sharing proved this sign-in: its channel manager cannot point it at another account.
   assert.equal((await client.call('nessie_clients_mailbox_update',
-    { mailboxConnectionId: theirs.id, label: 'Mine now' })).payload.code, 'CONNECTION_NOT_FOUND')
-  const readOnly = await reader.call('nessie_clients_mailbox_update', { mailboxConnectionId: mine.id, label: 'Read only' })
+    { mailboxConnectionId: help.id, username: 'somebody-else' })).payload.code, 'NOT_PERMITTED')
+  assert.equal((await client.call('nessie_clients_mailbox_update', { mailboxConnectionId: help.id })).payload.code,
+    'NOTHING_TO_CHANGE')
+  const readOnly = await reader.call('nessie_clients_mailbox_update', { mailboxConnectionId: help.id, label: 'Read only' })
   assert.ok(readOnly.isError || typeof readOnly.payload.code === 'string', 'a read-only program changes nothing')
-  const stored = await prisma.mailboxConnection.findUniqueOrThrow({ where: { id: mine.id } })
-  assert.deepEqual([stored.label, stored.imapHost, stored.smtpHost, stored.address],
-    ['Front desk', 'imap.example.test', 'smtp.example.test', 'me@example.test'])
+  const stored = await prisma.mailboxConnection.findUniqueOrThrow({ where: { id: help.id } })
+  assert.deepEqual([stored.label, stored.imapHost, stored.smtpHost, stored.username, stored.address],
+    ['Front desk', 'imap.example.test', 'smtp.example.test', 'help@example.test', 'help@example.test'])
 
-  // The account page's own settings, read and saved through the same functions.
-  const accountId = `mailbox:${mine.id}`
-  const cadence = await client.call('nessie_clients_mail_account_sync_set', { accountId, pollIntervalMinutes: 30 })
-  assert.equal(cadence.payload.pollIntervalMinutes, 30)
-  assert.equal((await client.call('nessie_clients_mail_account_sync_get', { accountId })).payload.pollIntervalMinutes, 30)
-  assert.equal((await client.call('nessie_clients_mail_account_sync_get',
-    { accountId: `mailbox:${theirs.id}` })).payload.code, 'ACCOUNT_NOT_FOUND')
+  // The account page's own settings: a member reads the team mailbox's check, and only its manager sets it.
+  const teamAccount = `mailbox:${help.id}`
+  const cadence = await client.call('nessie_clients_mail_account_sync_get', { accountId: teamAccount })
+  assert.deepEqual([cadence.payload.pollIntervalMinutes, cadence.payload.canManage], [null, false])
+  assert.equal((await client.call('nessie_clients_mail_account_sync_set',
+    { accountId: teamAccount, pollIntervalMinutes: 30 })).payload.code, 'ACCOUNT_NOT_MANAGEABLE')
+
+  // An address a colleague connected for Clients only is its managers' alone, settings included.
+  const restricted = await prisma.mailboxConnection.create({ data: { organizationId, address: 'sales@example.test',
+    label: 'Sales', username: 'sales@example.test', imapHost: 'imap.example.test', imapPort: 993,
+    smtpHost: 'smtp.example.test', smtpPort: 587, teamId: fixture.teamA.id, clientsOnly: true,
+    createdByUserId: fixture.mate.id } })
+  for (const tool of ['nessie_clients_mail_account_sync_get', 'nessie_clients_mail_account_actions_get'] as const) {
+    assert.equal((await client.call(tool, { accountId: `mailbox:${restricted.id}` })).payload.code,
+      'ACCOUNT_NOT_FOUND', tool)
+  }
 })
 
 test('customer messages, calls, SMS purchases and paid settlement require clients_send', async () => {

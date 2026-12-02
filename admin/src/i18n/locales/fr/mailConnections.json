@@ -290,7 +290,8 @@
     "changedMeanwhile": "Ce compte e-mail a changé pendant votre modification. Fermez cette fenêtre et ouvrez de nouveau Modifier.",
     "serversLocked": "Seul un propriétaire ou un administrateur peut modifier les serveurs de messagerie ou le nom d’utilisateur de cette boîte partagée.",
     "usernameFixed": "Cette boîte se connecte avec sa propre adresse, sur des serveurs de messagerie de son propre domaine.",
-    "ownDomainOnly": "Utilisez un serveur de messagerie du domaine de cette adresse.",
-    "encryptedOnly": "Seules les connexions TLS ou STARTTLS chiffrées sont prises en charge. Pour un serveur de messagerie que vous modifiez, Nessie essaie les ports standards, sauf si vous en saisissez un autre."
+    "encryptedOnly": "Seules les connexions TLS ou STARTTLS chiffrées sont prises en charge. Pour un serveur de messagerie que vous modifiez, Nessie essaie les ports standards, sauf si vous en saisissez un autre.",
+    "providerServers": "Cette boîte se connecte avec sa propre adresse, sur les serveurs de messagerie de son fournisseur.",
+    "tooManyChecks": "Nessie a vérifié la connexion de cette boîte trop souvent. Réessayez dans quelques minutes."
   }
 }

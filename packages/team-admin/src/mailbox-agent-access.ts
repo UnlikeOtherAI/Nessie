@@ -15,6 +15,79 @@ export const hasGmailMailboxScopes = (value: unknown): boolean => {
     && capabilityIsGranted(capability.id, scopes))
 }
 
+/**
+ * Whether this Google sign-in's inbox can be read now: the permission was
+ * granted and has not been switched off here. A sign-in that can only send, or
+ * whose mail its owner disabled, is not a mailbox an assistant can work in.
+ */
+export const gmailInboxUsable = (row: { grantedScopes: unknown; disabledCapabilities: unknown }): boolean => {
+  const strings = (value: unknown): string[] =>
+    Array.isArray(value) ? value.filter((entry): entry is string => typeof entry === 'string') : []
+  return capabilityIsGranted('gmail.read', strings(row.grantedScopes))
+    && !strings(row.disabledCapabilities).includes('gmail.read')
+}
+
+/** The agents whose newest recorded access change on this account is a switch-off. */
+const switchedOffAssistants = async (
+  tx: Prisma.TransactionClient,
+  input: { organizationId: string; connectionId: string; source: 'mailbox' | 'gmail' },
+): Promise<Set<string>> => {
+  const changes = await tx.auditLog.findMany({
+    orderBy: { createdAt: 'desc' },
+    select: { action: true, metadata: true },
+    where: {
+      action: { in: ['mailbox.access.granted', 'mailbox.access.revoked'] },
+      organizationId: input.organizationId, outcome: 'success', resourceId: input.connectionId,
+      resourceType: input.source === 'gmail' ? 'comms_connection' : 'mailbox_connection',
+    },
+  })
+  const newest = new Map<string, string>()
+  for (const change of changes) {
+    const agentId = (change.metadata as { agentId?: unknown } | null)?.agentId
+    if (typeof agentId === 'string' && !newest.has(agentId)) newest.set(agentId, change.action)
+  }
+  return new Set([...newest].filter(([, action]) => action === 'mailbox.access.revoked').map(([agentId]) => agentId))
+}
+
+/**
+ * An organisation's assistant created after its people connected their mail
+ * starts where one created before would be: allowed on each private mailbox by
+ * that mailbox's owner. Without this the default depended on which came first,
+ * the assistant or the mailbox. A new agent has no recorded choice to respect.
+ */
+export const grantNewAssistantPrivateMailboxAccess = async (
+  tx: Prisma.TransactionClient,
+  input: { organizationId: string; agentId: string },
+): Promise<void> => {
+  const agent = await tx.agent.findFirst({
+    select: { ownerUserId: true },
+    where: { id: input.agentId, organizationId: input.organizationId, agentKind: 'personal_assistant',
+      delegationMode: 'act_as_requesting_user', deletedAt: null, systemManaged: true },
+  })
+  if (!agent) return
+  const owner = agent.ownerUserId ? { ownerUserId: agent.ownerUserId } : { ownerUserId: { not: null } }
+  const mailboxes = await tx.mailboxConnection.findMany({
+    select: { id: true, ownerUserId: true }, where: { organizationId: input.organizationId, teamId: null, ...owner },
+  })
+  await tx.mailboxConnectionAgentAccess.createMany({
+    data: mailboxes.flatMap((mailbox) => mailbox.ownerUserId ? [{
+      agentId: input.agentId, connectionId: mailbox.id, grantedByUserId: mailbox.ownerUserId,
+      organizationId: input.organizationId,
+    }] : []),
+    skipDuplicates: true,
+  })
+  const google = await tx.commsConnection.findMany({
+    select: { grantedScopes: true, id: true, ownerUserId: true },
+    where: { organizationId: input.organizationId, provider: 'google', status: { not: 'disconnected' },
+      transferredAt: null, ...owner },
+  })
+  await tx.gmailMailboxAgentAccess.createMany({
+    data: google.flatMap((connection) => connection.ownerUserId && hasGmailMailboxScopes(connection.grantedScopes)
+      ? [{ agentId: input.agentId, connectionId: connection.id, ownerUserId: connection.ownerUserId }] : []),
+    skipDuplicates: true,
+  })
+}
+
 /** The org assistant delegates only the private mailbox owner's identity. */
 export const mailboxPersonalAssistantWhere = (ownerUserId: string): Prisma.AgentWhereInput => ({
   agentKind: 'personal_assistant', systemManaged: true, delegationMode: 'act_as_requesting_user',
@@ -34,15 +107,24 @@ export const mailboxPersonalAssistantWhere = (ownerUserId: string): Prisma.Agent
  * the account page and Check access read one decision and the owner can still
  * switch it off. Call it only where the owner themself connects or receives the
  * mailbox, inside that write's transaction.
+ *
+ * `respectEarlierChoice` is for an account that keeps its identity across the
+ * event, as a Google sign-in does when it is disconnected and connected again
+ * or loses and regains its mail permission: an owner who switched their
+ * assistant off there stays switched off. "Off" is the absence of a row, so
+ * the choice is read from where it was recorded, the audit trail.
  */
 export const grantOwnerAssistantMailboxAccess = async (
   tx: Prisma.TransactionClient,
-  input: { organizationId: string; connectionId: string; ownerUserId: string; source: 'mailbox' | 'gmail' },
+  input: { organizationId: string; connectionId: string; ownerUserId: string; source: 'mailbox' | 'gmail';
+    respectEarlierChoice?: boolean },
 ): Promise<string[]> => {
-  const assistants = await tx.agent.findMany({
+  const eligible = await tx.agent.findMany({
     select: { id: true },
     where: { organizationId: input.organizationId, ...mailboxPersonalAssistantWhere(input.ownerUserId) },
   })
+  const declined = input.respectEarlierChoice ? await switchedOffAssistants(tx, input) : new Set<string>()
+  const assistants = eligible.filter((agent) => !declined.has(agent.id))
   if (assistants.length === 0) return []
   if (input.source === 'gmail') {
     await tx.gmailMailboxAgentAccess.createMany({

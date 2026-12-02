@@ -19,8 +19,11 @@ export type MailboxEditValues = {
   username: string
 }
 
+/** What an edit is compared against: the stored record, with or without its agent list. */
+type StoredMailbox = Omit<MailboxConnectionRecord, 'agentIds'>
+
 /** The form opens on what is stored. The password is never read back, so it starts empty. */
-export const mailboxEditValues = (connection: MailboxConnectionRecord): MailboxEditValues => ({
+export const mailboxEditValues = (connection: StoredMailbox): MailboxEditValues => ({
   imapHost: connection.imapHost,
   imapPort: String(connection.imapPort),
   imapSecurity: connection.imapSecurity,
@@ -47,7 +50,7 @@ const sameHost = (left: string, right: string): boolean => left.trim().toLowerCa
  * new one out".
  */
 export const mailboxEditProblem = (
-  connection: MailboxConnectionRecord,
+  connection: StoredMailbox,
   values: MailboxEditValues,
 ): 'server' | 'port' | null => {
   if (!values.imapHost.trim() || !values.smtpHost.trim()) return 'server'
@@ -69,7 +72,7 @@ export const mailboxEditProblem = (
  * emptied name or username goes back to the address, as it does on connect.
  */
 export const mailboxEditChanges = (
-  connection: MailboxConnectionRecord,
+  connection: StoredMailbox,
   values: MailboxEditValues,
 ): Omit<UpdateMailboxInput, 'connectionId'> => {
   const label = values.label.trim() || connection.address
@@ -103,6 +106,20 @@ export const mailboxEditNeedsPassword = (
 ): boolean => !changes.password && (changes.imapHost !== undefined || changes.smtpHost !== undefined)
 
 /**
+ * Why some of the sign-in cannot be changed by this person, or null when all
+ * of it can. A shared mailbox keeps the sign-in sharing proved unless an owner
+ * or admin changes it; an address connected for Clients signs in as itself, on
+ * its provider's servers or its own domain's.
+ */
+export const mailboxEditLockNote = (
+  connection: Pick<EditableMailboxConnection, 'canChangeServers' | 'canChangeUsername' | 'clientsOnly'>,
+  t: (key: string) => string,
+): string | null => {
+  if (connection.clientsOnly) return t(connection.canChangeServers ? 'edit.usernameFixed' : 'edit.providerServers')
+  return connection.canChangeServers && connection.canChangeUsername ? null : t('edit.serversLocked')
+}
+
+/**
  * The sentence for a refused edit. An edit is not a connect: nothing was
  * "found", the person may have typed neither an address nor a password, and
  * two servers are on the form, so the message names the one that refused.
@@ -110,12 +127,13 @@ export const mailboxEditNeedsPassword = (
 export const mailboxEditFailureMessage = (
   cause: unknown,
   diagnosis: MailboxConnectionDiagnosis | null,
-  connection: Pick<EditableMailboxConnection, 'canChangeServers'>,
+  connection: Pick<EditableMailboxConnection, 'canChangeServers' | 'canChangeUsername' | 'clientsOnly'>,
   t: (key: string) => string,
 ): string => {
   const code = mailboxErrorCode(cause)
   if (code === 'PASSWORD_REQUIRED') return t('edit.passwordRequired')
-  if (code === 'NOT_PERMITTED') return t(connection.canChangeServers ? 'edit.ownDomainOnly' : 'edit.serversLocked')
+  if (code === 'RATE_LIMITED') return t('edit.tooManyChecks')
+  if (code === 'NOT_PERMITTED') return mailboxEditLockNote(connection, t) ?? t('edit.failed')
   if (code === 'CONNECTION_NOT_FOUND') return t('edit.changedMeanwhile')
   if (diagnosis) {
     if (isCredentialRejection(diagnosis)) return t('edit.credentialsRejected')

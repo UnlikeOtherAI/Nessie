@@ -290,7 +290,8 @@
     "changedMeanwhile": "Esta cuenta de correo ha cambiado mientras la editabas. Cierra esta ventana y vuelve a abrir Editar.",
     "serversLocked": "Solo un propietario o administrador puede cambiar los servidores de correo o el nombre de usuario de este buzón compartido.",
     "usernameFixed": "Este buzón inicia sesión con su propia dirección, en servidores de correo de su propio dominio.",
-    "ownDomainOnly": "Usa un servidor de correo del dominio de esta dirección.",
-    "encryptedOnly": "Solo se admiten conexiones TLS o STARTTLS cifradas. En un servidor de correo que cambies, Nessie prueba los puertos estándar salvo que escribas otro."
+    "encryptedOnly": "Solo se admiten conexiones TLS o STARTTLS cifradas. En un servidor de correo que cambies, Nessie prueba los puertos estándar salvo que escribas otro.",
+    "providerServers": "Este buzón inicia sesión con su propia dirección, en los servidores de correo de su proveedor.",
+    "tooManyChecks": "Nessie ha comprobado demasiadas veces el inicio de sesión de este buzón. Vuelve a intentarlo en unos minutos."
   }
 }

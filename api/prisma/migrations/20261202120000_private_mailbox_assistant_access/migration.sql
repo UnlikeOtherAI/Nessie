@@ -11,9 +11,11 @@
 --
 -- "Off" is the absence of a row, so a missing row alone cannot tell "never
 -- chose" from "allowed it, then switched it off". The audit trail can: every
--- switch-off wrote `mailbox.access.revoked` for that mailbox and agent. A pair
--- with such a record and no row today was switched off by its owner, and stays
--- off.
+-- change wrote `mailbox.access.granted` or `mailbox.access.revoked` for that
+-- mailbox and agent. A pair whose newest record is a switch-off stays off.
+--
+-- A row left by an earlier owner names the wrong issuer, which the runtime
+-- rejects. It becomes the present owner's grant, as a transfer makes it now.
 
 INSERT INTO "mailbox_connection_agent_access"
   ("id", "organization_id", "connection_id", "agent_id", "granted_by_user_id")
@@ -28,16 +30,20 @@ JOIN "agents" a
   AND (a."owner_user_id" IS NULL OR a."owner_user_id" = m."owner_user_id")
 WHERE m."owner_user_id" IS NOT NULL
   AND m."team_id" IS NULL
-  AND NOT EXISTS (
-    SELECT 1 FROM "audit_logs" l
+  AND COALESCE((
+    SELECT l."action" FROM "audit_logs" l
     WHERE l."organization_id" = m."organization_id"
       AND l."resource_type" = 'mailbox_connection'
       AND l."resource_id" = m."id"::text
-      AND l."action" = 'mailbox.access.revoked'
+      AND l."action" IN ('mailbox.access.granted', 'mailbox.access.revoked')
       AND l."outcome" = 'success'
       AND l."metadata" ->> 'agentId' = a."id"::text
-  )
-ON CONFLICT ("connection_id", "agent_id") DO NOTHING;
+    ORDER BY l."created_at" DESC
+    LIMIT 1
+  ), '') <> 'mailbox.access.revoked'
+ON CONFLICT ("connection_id", "agent_id") DO UPDATE
+  SET "granted_by_user_id" = EXCLUDED."granted_by_user_id"
+  WHERE "mailbox_connection_agent_access"."granted_by_user_id" IS DISTINCT FROM EXCLUDED."granted_by_user_id";
 
 -- Gmail: only a live connection that holds a mail permission is a mailbox.
 INSERT INTO "gmail_mailbox_agent_access" ("connection_id", "agent_id", "owner_user_id")
@@ -60,13 +66,17 @@ WHERE c."provider" = 'google'
     'https://www.googleapis.com/auth/gmail.send',
     'https://www.googleapis.com/auth/gmail.modify'
   ]
-  AND NOT EXISTS (
-    SELECT 1 FROM "audit_logs" l
+  AND COALESCE((
+    SELECT l."action" FROM "audit_logs" l
     WHERE l."organization_id" = c."organization_id"
       AND l."resource_type" = 'comms_connection'
       AND l."resource_id" = c."id"::text
-      AND l."action" = 'mailbox.access.revoked'
+      AND l."action" IN ('mailbox.access.granted', 'mailbox.access.revoked')
       AND l."outcome" = 'success'
       AND l."metadata" ->> 'agentId' = a."id"::text
-  )
-ON CONFLICT ("connection_id", "agent_id") DO NOTHING;
+    ORDER BY l."created_at" DESC
+    LIMIT 1
+  ), '') <> 'mailbox.access.revoked'
+ON CONFLICT ("connection_id", "agent_id") DO UPDATE
+  SET "owner_user_id" = EXCLUDED."owner_user_id"
+  WHERE "gmail_mailbox_agent_access"."owner_user_id" IS DISTINCT FROM EXCLUDED."owner_user_id";
