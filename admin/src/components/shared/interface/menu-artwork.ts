@@ -23,6 +23,19 @@ function thumbnail(image: HTMLImageElement) {
   return data
 }
 
+/**
+ * The dot a row already shows on its picture: a person's presence, or whether
+ * the computer a local agent runs on answers. Read from the mark itself, so
+ * the native list shows what the page shows and nothing is asked twice.
+ */
+export function menuPresence(element: HTMLElement): string | undefined {
+  const lead = element.querySelector('.sidebar-menu-lead')
+  const agent = lead?.querySelector<HTMLElement>('[data-local-model-state]')?.dataset.localModelState
+  if (agent) return agent === 'online' ? 'online' : agent === 'offline' ? 'unavailable' : 'unknown'
+  const person = lead?.querySelector<HTMLElement>('[data-presence]')?.dataset.presence
+  return person === 'online' || person === 'away' || person === 'offline' || person === 'unknown' ? person : undefined
+}
+
 export function menuArtwork(element: HTMLElement) {
   const lead = element.querySelector('.sidebar-menu-lead')
   const identity = lead?.querySelector<HTMLElement>('[data-interface-identity]')

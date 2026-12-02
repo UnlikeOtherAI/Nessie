@@ -51,9 +51,10 @@ private final class HostedBarItem: UIBarButtonItem {
 @MainActor
 enum StackBarBuilder {
   /// Draw `bar` in `screen`'s navigation item. `root` is the bottom of the stack, where the
-  /// system offers no Back of its own.
+  /// system offers no Back of its own; `rootBack` is false where that screen has no Back at all.
   static func apply(
-    _ bar: StackBar?, to screen: UIViewController, root: Bool, palette: ChatPalette, actions: StackBarActions
+    _ bar: StackBar?, to screen: UIViewController, root: Bool, rootBack: Bool = true, palette: ChatPalette,
+    actions: StackBarActions
   ) {
     let item = screen.navigationItem
     item.backButtonDisplayMode = .minimal
@@ -75,7 +76,9 @@ enum StackBarBuilder {
     if team {
       item.leftBarButtonItem = teamItem(label: bar.leadingLabel, palette: palette) { actions.perform("team", "16") }
     } else if bar.leading == "back" {
-      if root {
+      if root, !rootBack {
+        // Nothing leads: the title stands alone.
+      } else if root {
         let back = UIBarButtonItem(
           title: nil, image: UIImage(systemName: "chevron.backward"),
           primaryAction: UIAction { _ in actions.back() }, menu: nil)
@@ -91,6 +94,29 @@ enum StackBarBuilder {
     if !bar.overflow.isEmpty { trailing.append(more(bar.overflow, actions)) }
     trailing += bar.items.filter { $0.kind == "focus" }.map { control($0, palette, actions) }
     trailing += bar.items.filter { $0.kind == "account" }.map { control($0, palette, actions) }
+    // UIKit lists the trailing-most control first.
+    item.rightBarButtonItems = trailing.reversed()
+  }
+
+  /// The iPad's list column: the shell's own controls beside the sections or a section's list.
+  /// A column that narrow has room for the account and one More, so everything else folds into it.
+  static func applyColumn(
+    _ bar: StackBar?, title: String?, team: Bool, extra: UIBarButtonItem?, to screen: UIViewController,
+    palette: ChatPalette, actions: StackBarActions
+  ) {
+    let item = screen.navigationItem
+    item.backButtonDisplayMode = .minimal
+    item.title = title
+    item.leftBarButtonItem = team && bar?.leading == "team"
+      ? teamItem(label: bar?.leadingLabel, palette: palette) { actions.perform("team", "16") } : nil
+    var trailing: [UIBarButtonItem] = []
+    if let extra { trailing.append(extra) }
+    if let bar {
+      let all = bar.items + bar.overflow
+      let folded = all.filter { $0.kind != "account" }
+      if !folded.isEmpty { trailing.append(more(folded, actions)) }
+      trailing += all.filter { $0.kind == "account" }.map { control($0, palette, actions) }
+    }
     // UIKit lists the trailing-most control first.
     item.rightBarButtonItems = trailing.reversed()
   }
@@ -190,8 +216,8 @@ enum StackBarBuilder {
         return UIMenu(title: item.label, image: image(item.symbol), children: menu(item.entries, owner: item.id, actions).children)
       }
       let action = UIAction(
-        title: item.label, image: image(item.symbol), attributes: item.disabled ? .disabled : [],
-        state: item.checked || item.selected ? .on : .off
+        title: item.label, image: image(item.kind == "focus" ? "moon" : item.symbol),
+        attributes: item.disabled ? .disabled : [], state: item.checked || item.selected ? .on : .off
       ) { _ in actions.perform(item.id, nil) }
       if item.badge > 0 { action.subtitle = String(item.badge) }
       return action
@@ -211,6 +237,14 @@ enum StackBarBuilder {
     let host = UIHostingController(rootView: LocalizedChatRoot(palette: palette, content: content))
     host.view.backgroundColor = .clear
     host.sizingOptions = .intrinsicContentSize
+    // The bar gives a custom view the room its constraints ask for. Without them the control
+    // drew at its full width but took presses only on its first few points.
+    let size = host.sizeThatFits(in: CGSize(width: 260, height: 44))
+    host.view.translatesAutoresizingMaskIntoConstraints = false
+    NSLayoutConstraint.activate([
+      host.view.widthAnchor.constraint(equalToConstant: max(36, size.width.rounded(.up))),
+      host.view.heightAnchor.constraint(equalToConstant: max(36, size.height.rounded(.up))),
+    ])
     let item = HostedBarItem(customView: host.view)
     item.host = host
     // The team mark and the account picture are whole controls, not glyphs on shared glass.

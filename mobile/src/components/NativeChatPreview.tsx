@@ -16,6 +16,7 @@ import {
 type ColumnBounds = { left: number; top: number; width: number; height: number }
 type Destination = {
   generation: string; key: string; address: string; parent: string | null; kind: 'chat' | 'menu' | 'web'
+  depth?: number
 }
 type Admission = { owner: string; path: string; generation: string; routeKey?: string }
 type Column = {
@@ -32,8 +33,9 @@ const chatModule = (__DEV__ || process.env.EXPO_PUBLIC_RELEASE_CHANNEL === 'dire
 export const chatApiOrigin = nativeChatApiOrigin(ADMIN_URL, process.env.EXPO_PUBLIC_CHAT_API_ORIGIN)
 export const chatPreviewEnabled = Boolean(chatModule && chatApiOrigin)
 /**
- * The iPhone presents every screen, web ones included, in one system navigation
- * stack (modules/nessie-chat/ios/PhoneStack.swift). The stack reduces the page's
+ * The app presents the page's screens, web ones included, in a system navigation
+ * stack (modules/nessie-chat/ios/PhoneStack.swift): every screen on an iPhone, the
+ * detail beside its own list column on an iPad. The stack reduces the page's
  * messages itself, so they are handed to it one by one in the order they came.
  */
 export const nativeStackEnabled = chatPreviewEnabled && Platform.OS === 'ios'
@@ -74,9 +76,22 @@ export function useNativeChatPreview(
       void preferences?.setPreferencesAsync({ showFloatingActionButton: false }).catch(() => undefined)
     }
   }, [])
-  const [admissions, setScreens] = useState<Admission[]>([])
+  const [admissions, setAdmissions] = useState<Admission[]>([])
   const [destination, setDestination] = useState<Destination | null>(null)
-  const [columns, setColumns] = useState<Column[]>([])
+  const [columns, setColumnState] = useState<Column[]>([])
+  // The native stack is told about a list or a screen at once, and can answer (a list says it
+  // is on screen) before React has committed the state that message caused. What a native
+  // event is checked against is therefore kept beside the state, never read from a render.
+  const liveColumns = useRef<Column[]>([])
+  const liveAdmissions = useRef<Admission[]>([])
+  const setColumns = (change: (current: Column[]) => Column[]) => {
+    liveColumns.current = change(liveColumns.current)
+    setColumnState(liveColumns.current)
+  }
+  const setScreens = (change: (current: Admission[]) => Admission[]) => {
+    liveAdmissions.current = change(liveAdmissions.current)
+    setAdmissions(liveAdmissions.current)
+  }
   const [webMenuOpen, setWebMenuOpen] = useState(false)
   const [creationOwner, setCreationOwner] = useState<string | null>(null)
   const [stackTop, setStackTop] = useState<NativeStackTop>(NATIVE_STACK_IDLE)
@@ -100,14 +115,16 @@ export function useNativeChatPreview(
     unavailableMenus.current.clear()
     setCreationOwner(null)
     sendNativeStack({ t: 'reset' })
-    chatModule?.retire(''); setScreens([]); setColumns([]); setDestination(null); setWebMenuOpen(false)
+    liveColumns.current = []
+    liveAdmissions.current = []
+    chatModule?.retire(''); setAdmissions([]); setColumnState([]); setDestination(null); setWebMenuOpen(false)
   }, [])
   const receiveColumn = (raw: unknown, source: string) => {
     if (!chatModule || !isNativeFileExportSource(source, ADMIN_URL) || !raw || typeof raw !== 'object') return
     const { type, owner, epoch: sourceEpoch, retire: remove, bounds, model, revision,
-      generation, routeKey, departing } = raw as {
+      generation, routeKey, departing, ownColumn } = raw as {
       type?: string; owner: string; generation?: string; routeKey?: string; epoch?: number
-      retire?: boolean; departing?: boolean; bounds?: ColumnBounds
+      retire?: boolean; departing?: boolean; ownColumn?: boolean; bounds?: ColumnBounds
       model?: { entries?: unknown[]; controls?: unknown[] }; revision: number
     }
     const kind = type === 'nessie:channel-panel' ? 'panel' : 'menu'
@@ -129,7 +146,9 @@ export function useNativeChatPreview(
       drawnScope.current = generation
     }
     if (kind === 'panel') sendNativeStack({ t: 'panel', owner, revision, bounds, panel: model })
-    else if (routeKey && generation) sendNativeStack({ t: 'menu', owner, generation, routeKey, revision, model, bounds })
+    else if (routeKey && generation) {
+      sendNativeStack({ t: 'menu', owner, generation, routeKey, revision, model, bounds, own: ownColumn === true })
+    }
     else sendNativeStack({ t: 'column', owner, revision, model, bounds })
     const column: Column = { kind, owner, generation, routeKey, epoch: sourceEpoch, revision, bounds,
       json: JSON.stringify({ model, revision }) }
@@ -150,7 +169,8 @@ export function useNativeChatPreview(
         if (next.kind === 'web' || drawnScope.current !== next.generation) drawnScope.current = undefined
         for (const key of unavailableMenus.current) if (key !== next.key) unavailableMenus.current.delete(key)
         sendNativeStack({ t: 'destination', kind: next.kind, key: next.key, address: next.address,
-          parent: next.parent, generation: next.generation })
+          parent: next.parent, generation: next.generation,
+          depth: typeof next.depth === 'number' && Number.isSafeInteger(next.depth) && next.depth > 0 ? next.depth : 0 })
         setDestination(next)
       }
       return
@@ -226,14 +246,15 @@ export function useNativeChatPreview(
   }
   const send = ({ nativeEvent }: { nativeEvent: NativeChatAction }) => {
     if (webMenuOpen) return
-    const column = columns.find(item => nativeEvent.owner === item.kind + '/' + item.owner)
+    const column = liveColumns.current.find(item => nativeEvent.owner === item.kind + '/' + item.owner)
     if (column) {
       if (nativeEvent.columnRevision !== column.revision) return
       const detail = { owner: column.owner, epoch: column.epoch, revision: column.revision, id: nativeEvent.id,
         to: nativeEvent.value || undefined }
       const name = 'nessie:' + column.kind + (nativeEvent.id === 'presented' ? '-presented' : '-command')
       runScript(`window.dispatchEvent(new CustomEvent('${name}',{detail:${JSON.stringify(detail)}}))`)
-    } else if (screens.some(screen => screen.owner === nativeEvent.owner)) {
+    } else if (liveAdmissions.current.some(screen => screen.owner === nativeEvent.owner
+      && screen.path !== '/channels-home')) {
       sendAction(nativeEvent)
     }
   }
@@ -245,8 +266,14 @@ export function useNativeChatPreview(
         if (nativeEvent.owner === home.owner) homeAction(nativeEvent, home.owner)
       }} />
   }
-  /** The iPhone's navigation stack: one view, for as long as the shell is on screen. */
-  const renderStack = (theme: NativeShellPresentation, bottom: number, creationClearance: number) => {
+  /**
+   * The navigation stack: one view, for as long as the shell is on screen. `onShell` hears
+   * what the iPad's own column asks of the shell: a section, something to create.
+   */
+  const renderStack = (
+    theme: NativeShellPresentation, bottom: number, creationClearance: number,
+    onShell?: (id: string, value: string) => void,
+  ) => {
     if (!Screen || !nativeStackEnabled) return null
     return <Screen owner="stack"
       palette={{ ...nativeChatPalette(theme, bottom, locale), creationClearance: String(creationClearance) }}
@@ -255,9 +282,11 @@ export function useNativeChatPreview(
           const top = nativeEvent.id === 'state' ? parseNativeStackTop(nativeEvent.value) : null
           if (top) setStackTop(current => current.kind === top.kind && current.depth === top.depth
             && current.bar === top.bar ? current : top)
+          else if (nativeEvent.id !== 'state') onShell?.(nativeEvent.id, nativeEvent.value)
           return
         }
-        const owner = admissions.find(item => item.path === '/channels-home' && item.owner === nativeEvent.owner)
+        const owner = liveAdmissions.current.find(item => item.path === '/channels-home'
+          && item.owner === nativeEvent.owner)
         if (owner) homeAction(nativeEvent, owner.owner)
         else send({ nativeEvent })
       }} />

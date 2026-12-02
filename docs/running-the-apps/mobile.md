@@ -797,7 +797,7 @@ exact source revision; compiling schemas alone omits executor-protocol exports.
 
 ### Shared menu and chat preview on iPhone
 
-The development build enables the [interface catalogue](../../interface/README.md) with `EXPO_PUBLIC_NATIVE_CHAT_PREVIEW=1`. Use iOS 17 or later. On an iPhone every screen, web pages included, is pushed on one system navigation stack with one bar; Back and the edge swipe are the system's ([the native stack](../navigation/native-stack.md)). Open Channels, switch sections from the tab bar or More, and select a menu group or conversation. Web-owned message cards open their conversation in the existing admin presenter.
+The development build enables the [interface catalogue](../../interface/README.md) with `EXPO_PUBLIC_NATIVE_CHAT_PREVIEW=1`. Use iOS 17 or later. On an iPhone every screen, web pages included, is pushed on one system navigation stack with one bar; Back and the edge swipe are the system's ([the native stack](../navigation/native-stack.md)). On an iPad the sections and a section's list have a column of their own beside that stack. Open Channels, switch sections from the tab bar or More, and select a menu group or conversation. Web-owned message cards open their conversation in the existing admin presenter.
 New messages appear while you have a conversation open. Opening a reply thread marks its visible replies as read as they arrive.
 Use **More actions → Open in web** on an iPhone chat screen for the full
 admin view. The iPhone account menu also offers **Open in web** for language

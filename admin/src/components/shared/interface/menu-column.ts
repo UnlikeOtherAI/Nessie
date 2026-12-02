@@ -1,5 +1,5 @@
 import type { MenuColumn, MenuEntry } from '../../../lib/interface/catalogue.generated'
-import { menuArtwork } from './menu-artwork'
+import { menuArtwork, menuPresence } from './menu-artwork'
 import { menuEntryFor, menuReorders } from './menu-entry'
 
 const ids = new WeakMap<HTMLElement, string>()
@@ -65,8 +65,10 @@ export function readMenuColumn(root: HTMLElement, navigation: HTMLElement, id: s
       entryIds.set(rowId, key)
     }
     const artwork = binding.content.kind === 'row' && !binding.content.icon ? menuArtwork(element) : {}
+    const presence = binding.content.kind === 'row' ? menuPresence(element) : undefined
     entries.push({
-      ...binding.content, ...artwork, id: key, commands: controls, reorderGroup: movable ? elementId(list) : undefined,
+      ...binding.content, ...artwork, ...(presence ? { presence } : null), id: key, commands: controls,
+      reorderGroup: movable ? elementId(list) : undefined,
     })
   }
   const model: MenuColumn = { id, label, entries: entries.map(entry => {

@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "title": "Fixes to the preview app's native navigation",
+  "changes": [
+    "Choosing a section in More now opens it every time. Before, the section never appeared when the page answered while the More sheet was still closing; the same happened after the team picker or the account sheet.",
+    "Rows in a native list keep working after you move between pages. Before, a list could stop taking presses until you left it and came back.",
+    "The team switcher takes a press anywhere on it, not only on its picture."
+  ],
+  "pullRequest": 1946
+}

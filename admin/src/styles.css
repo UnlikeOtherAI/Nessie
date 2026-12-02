@@ -1693,6 +1693,18 @@ html:has([data-phone-navigation-layout="single"]) body {
   min-width: 0;
 }
 
+/* An iPad shell that draws the list column itself (navigation/native-stack.ts).
+   The page's copy stays mounted for its rows and the shell's presses, and is
+   laid out beside the window: `main` is the whole of what the WebView shows.
+   Not `.admin-shell >`: the help rail wraps the content region. */
+.resizable-sidebar.native-list-column {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: -400px;
+  width: 320px;
+}
+
 /* Native-shell bottom clearance (home indicator / Android floating dock).
    The installed shells inject the values as custom properties on :root
    (`--nessie-native-bottom-overlay`; mobile/src/lib/webview-inject.ts), but

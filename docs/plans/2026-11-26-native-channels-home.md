@@ -79,7 +79,8 @@ All paths are on the API origin. The web derivations cited are the rules to matc
 | Agent DMs | `GET /api/agents?scope=all` | DM channels resolved by `agent.channelIds`, started or starred, not PA, not group (`sidebar-dm-lists.ts:172-245`) |
 | Personal Assistant | `GET /api/personal-assistant` | first in Direct messages |
 | Group DMs | `GET /api/channels` | `isGroupDm` |
-| Presence | `GET /api/presence` | `{state, statusEmoji, statusLabel}` per user |
+| Presence | `GET /api/presence` | `{state, statusEmoji, statusLabel}` per user; the dot on a person's row is green online, amber away, a quiet ring offline (`UserAvatar` on a touch layout) |
+| Agent readiness | `GET /api/agents/:id/availability`, per agent, every 30 seconds | only for an agent that runs on a computer (`provider` `local/ollama` or `executor/chatgpt`, or a `localInferenceBindingId`) and for a built-in agent whose answer names a computer; green when that computer answers, red when it does not, a quiet ring when the answer is unknown or past `validUntil` (`AgentAvailability.tsx`) |
 | Team name and picture | `GET /api/auth/me` | `uoaTeams` entry that is active, else `memberships` (`lib/teams.ts:60`) |
 | Focus | `GET /api/auth/me` | `preferences.focusModeEnabled`; write `PATCH /api/auth/me/preferences` |
 | History | local | at most 8 recently opened channels, newest first |
