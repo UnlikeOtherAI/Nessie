@@ -46,6 +46,16 @@
     "figureAlt": "Membuat pemicu: jadwal Cron yang berulang setiap hari kerja pukul 9:00 dalam zona waktu Europe/London",
     "figureCaption": "Sebuah jadwal: kapan ia berulang, dalam zona waktu apa, dan apakah eksekusi sepi tetap sepi."
   },
+  "visibility": {
+    "title": "Pribadi atau untuk seluruh tim",
+    "items": [
+      "Saat Anda menambahkan pemicu ke agen bersama, <strong>Untuk siapa</strong> meminta Anda memilih <strong>Pribadi</strong> atau <strong>Seluruh tim</strong>. Jadwal baru dimulai sebagai pribadi; webhook, peristiwa, atau pemicu manual dimulai untuk seluruh tim. Anda dapat mengubah pilihan itu nanti di editor pemicu.",
+      "<strong>Pribadi</strong> — hanya Anda yang melihat pemicu ini dan hanya Anda yang dapat mengubahnya. Pemicu berjalan atas nama Anda, sehingga agen dapat menggunakan file dan akun terhubung yang dapat Anda akses.",
+      "<strong>Seluruh tim</strong> — semua orang yang dapat menggunakan agen melihat pemicu ini. Pemicu berjalan dengan akses agen sendiri di dalam tim, tidak pernah dengan file pribadi Anda.",
+      "Setiap daftar pemicu menampilkan pemicu tim dan pemicu pribadi milik Anda. Tidak ada orang lain yang melihat pemicu pribadi, bahkan pemilik atau admin organisasi.",
+      "Pemicu Asisten Pribadi dan pemicu agen pribadi selalu bersifat pribadi. Pemicu <strong>Perubahan tiket</strong> dan <strong>Perubahan dokumen</strong> selalu untuk seluruh tim."
+    ]
+  },
   "chat": {
     "title": "Jadwalkan dari percakapan",
     "items": [

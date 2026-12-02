@@ -46,6 +46,16 @@
     "figureAlt": "Creación de un disparador: una programación Cron que se repite los días laborables a las 9:00 en la zona horaria Europe/London",
     "figureCaption": "Una programación: cuándo se repite, en qué zona horaria y si las ejecuciones tranquilas siguen en silencio."
   },
+  "visibility": {
+    "title": "Privado o para todo el equipo",
+    "items": [
+      "Cuando añades un disparador a un agente compartido, <strong>Para quién es</strong> te pide que elijas <strong>Privado</strong> o <strong>Para todo el equipo</strong>. Una programación nueva empieza como privada; un webhook, un evento o un disparador manual empieza para todo el equipo. Puedes cambiar la elección más adelante en el editor del disparador.",
+      "<strong>Privado</strong> — solo tú ves el disparador y solo tú puedes cambiarlo. Se ejecuta en tu nombre, así que el agente puede usar los archivos y las cuentas conectadas a los que tú tienes acceso.",
+      "<strong>Para todo el equipo</strong> — ven el disparador todas las personas que pueden usar el agente. Se ejecuta con el acceso propio del agente en el equipo, nunca con tus archivos personales.",
+      "Cada lista de disparadores muestra los de todo el equipo y los tuyos privados. Nadie más ve un disparador privado, ni siquiera el propietario o un administrador de la organización.",
+      "Los disparadores de Personal Assistant y los de un agente privado siempre son privados. Los disparadores de <strong>Cambio de ticket</strong> y de <strong>Cambio de documento</strong> siempre son para todo el equipo."
+    ]
+  },
   "chat": {
     "title": "Programar desde una conversación",
     "items": [

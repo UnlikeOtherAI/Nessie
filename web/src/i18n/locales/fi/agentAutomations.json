@@ -46,6 +46,16 @@
     "figureAlt": "Triggerin luominen: Cron-aikataulu, joka toistuu arkisin kello 9:00 aikavyöhykkeellä Europe/London",
     "figureCaption": "Aikataulu: milloin se toistuu, missä aikavyöhykkeessä ja pysyvätkö hiljaiset ajot hiljaisina."
   },
+  "visibility": {
+    "title": "Yksityinen vai koko tiimin",
+    "items": [
+      "Kun lisäät triggerin jaetulle agentille, <strong>Kenelle se on</strong> pyytää valitsemaan <strong>Yksityinen</strong> tai <strong>Koko tiimi</strong>. Uusi aikataulu alkaa yksityisenä; webhook, tapahtuma tai manuaalinen triggeri alkaa koko tiimin triggerinä. Voit muuttaa valintaa myöhemmin triggerin muokkaimessa.",
+      "<strong>Yksityinen</strong> — vain sinä näet triggerin ja vain sinä voit muuttaa sitä. Se toimii sinun nimissäsi, joten agentti voi käyttää tiedostoja ja yhdistettyjä tilejä, joihin sinulla on pääsy.",
+      "<strong>Koko tiimi</strong> — triggerin näkevät kaikki, jotka voivat käyttää agenttia. Se toimii agentin omilla oikeuksilla tiimissä, ei koskaan henkilökohtaisilla tiedostoillasi.",
+      "Jokainen triggerilista näyttää koko tiimin triggerit ja omat yksityiset triggerisi. Kukaan muu ei näe yksityistä triggeriä, ei edes organisaation omistaja tai ylläpitäjä.",
+      "Personal Assistant -avustajan triggerit ja yksityisen agentin triggerit ovat aina yksityisiä. Triggerit <strong>Tiketin muutos</strong> ja <strong>Dokumentin muutos</strong> ovat aina koko tiimin."
+    ]
+  },
   "chat": {
     "title": "Aikatauluta keskustelusta",
     "items": [

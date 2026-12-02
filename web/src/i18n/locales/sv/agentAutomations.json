@@ -46,6 +46,16 @@
     "figureAlt": "Skapa en utlösare: ett Cron-schema som upprepas på vardagar kl. 9:00 i tidszonen Europe/London",
     "figureCaption": "Ett schema: när det upprepas, i vilken tidszon och om tysta körningar förblir tysta."
   },
+  "visibility": {
+    "title": "Privat eller för hela teamet",
+    "items": [
+      "När du lägger till en utlösare på en delad agent ber <strong>Vem den är till för</strong> dig välja <strong>Privat</strong> eller <strong>Hela teamet</strong>. Ett nytt schema börjar som privat; en webhook, en händelse eller en manuell utlösare börjar som teamets. Du kan ändra valet senare i utlösarens redigerare.",
+      "<strong>Privat</strong> — bara du ser utlösaren och bara du kan ändra den. Den körs som du, så agenten kan använda de filer och anslutna konton som du har åtkomst till.",
+      "<strong>Hela teamet</strong> — alla som kan använda agenten ser utlösaren. Den körs med agentens egen åtkomst i teamet, aldrig med dina personliga filer.",
+      "Varje lista med utlösare visar teamets utlösare och dina egna privata. Ingen annan ser en privat utlösare, inte ens en ägare eller administratör i organisationen.",
+      "En personlig assistents utlösare och en privat agents utlösare är alltid privata. Utlösare av typen <strong>Ärendeändring</strong> och <strong>Dokumentändring</strong> är alltid för hela teamet."
+    ]
+  },
   "chat": {
     "title": "Schemalägg från en konversation",
     "items": [

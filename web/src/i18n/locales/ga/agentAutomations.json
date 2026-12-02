@@ -46,6 +46,16 @@
     "figureAlt": "Spreagadh á chruthú: sceideal Cron ag athrá ar laethanta oibre ag 9:00 sa chrios ama Europe/London",
     "figureCaption": "Sceideal: cathain a athrá sé, sa chrios ama cé acu, agus an bhfanann rithe ciúine ciúin."
   },
+  "visibility": {
+    "title": "Príobháideach nó don fhoireann ar fad",
+    "items": [
+      "Nuair a chuireann tú spreagadh le gníomhaire comhroinnte, iarrann <strong>Cé dó é</strong> ort <strong>Príobháideach</strong> nó <strong>Don fhoireann ar fad</strong> a roghnú. Tosaíonn sceideal nua mar spreagadh príobháideach; tosaíonn webhook, imeacht nó spreagadh de láimh mar spreagadh foirne. Is féidir leat an rogha a athrú níos déanaí in eagarthóir an spreagtha.",
+      "<strong>Príobháideach</strong> — ní fheiceann ach tusa an spreagadh agus ní féidir ach leatsa é a athrú. Ritheann sé i d’ainm, mar sin is féidir leis an ngníomhaire na comhaid agus na cuntais nasctha a úsáid a bhfuil rochtain agatsa orthu.",
+      "<strong>Don fhoireann ar fad</strong> — feiceann gach duine ar féidir leo an gníomhaire a úsáid an spreagadh. Ritheann sé le rochtain an ghníomhaire féin san fhoireann, agus ní le do chomhaid phearsanta riamh.",
+      "Taispeánann gach liosta spreagthaí spreagthaí na foirne agus do chuid spreagthaí príobháideacha féin. Ní fheiceann aon duine eile spreagadh príobháideach, fiú úinéir eagraíochta nó riarthóir.",
+      "Bíonn spreagthaí an Chúntóra Phearsanta agus spreagthaí gníomhaire phríobháidigh príobháideach i gcónaí. Bíonn spreagthaí <strong>Athrú ticéid</strong> agus <strong>Athrú doiciméid</strong> don fhoireann ar fad i gcónaí."
+    ]
+  },
   "chat": {
     "title": "Sceidealaigh ó chomhrá",
     "items": [

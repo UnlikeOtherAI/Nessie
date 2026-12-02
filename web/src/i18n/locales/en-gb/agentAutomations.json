@@ -46,6 +46,16 @@
     "figureAlt": "Creating a trigger: a Cron schedule repeating on weekdays at 9:00 in the Europe/London timezone",
     "figureCaption": "A schedule: when it repeats, in which timezone, and whether quiet runs stay quiet."
   },
+  "visibility": {
+    "title": "Private or team-wide",
+    "items": [
+      "When you add a trigger to a shared agent, <strong>Who it is for</strong> asks you to choose <strong>Private</strong> or <strong>Team-wide</strong>. A new schedule starts as private; a webhook, an event or a manual trigger starts as team-wide. You can change the choice later in the trigger’s editor.",
+      "<strong>Private</strong> — only you see the trigger and only you can change it. It runs as you, so the agent can use the files and connected accounts you can.",
+      "<strong>Team-wide</strong> — everyone who can use the agent sees the trigger. It runs with the agent’s own access in the team, never with your personal files.",
+      "Every list of triggers shows the team-wide ones and your own private ones. Nobody else sees a private trigger, not even an organisation owner or admin.",
+      "A Personal Assistant’s triggers and a private agent’s triggers are always private. <strong>Ticket change</strong> and <strong>Document change</strong> triggers are always team-wide."
+    ]
+  },
   "chat": {
     "title": "Schedule from a conversation",
     "items": [

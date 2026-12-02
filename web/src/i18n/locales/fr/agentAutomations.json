@@ -46,6 +46,16 @@
     "figureAlt": "Création d’un déclencheur : une planification Cron qui se répète les jours ouvrés à 9 h 00, dans le fuseau horaire Europe/London",
     "figureCaption": "Une planification : sa répétition, son fuseau horaire et le fait que les exécutions silencieuses restent silencieuses."
   },
+  "visibility": {
+    "title": "Privé ou pour toute l’équipe",
+    "items": [
+      "Lorsque vous ajoutez un déclencheur à un agent partagé, <strong>À qui il est destiné</strong> vous demande de choisir <strong>Privé</strong> ou <strong>Pour toute l’équipe</strong>. Une nouvelle planification commence en privé ; un webhook, un événement ou un déclencheur manuel commence pour toute l’équipe. Vous pouvez modifier ce choix plus tard dans l’éditeur du déclencheur.",
+      "<strong>Privé</strong> — vous seul voyez le déclencheur et vous seul pouvez le modifier. Il s’exécute en votre nom : l’agent peut donc utiliser les fichiers et les comptes connectés auxquels vous avez accès.",
+      "<strong>Pour toute l’équipe</strong> — toutes les personnes qui peuvent utiliser l’agent voient le déclencheur. Il s’exécute avec l’accès propre de l’agent dans l’équipe, jamais avec vos fichiers personnels.",
+      "Chaque liste de déclencheurs affiche ceux de toute l’équipe et vos déclencheurs privés. Personne d’autre ne voit un déclencheur privé, pas même un propriétaire ou un administrateur de l’organisation.",
+      "Les déclencheurs de l’Assistant personnel et ceux d’un agent privé sont toujours privés. Les déclencheurs <strong>Changement de ticket</strong> et <strong>Changement de document</strong> sont toujours pour toute l’équipe."
+    ]
+  },
   "chat": {
     "title": "Planifier depuis une conversation",
     "items": [
