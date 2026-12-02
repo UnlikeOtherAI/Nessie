@@ -66,6 +66,8 @@
     "stopped": "Cette planification s’est arrêtée",
     "takeOver": "Reprendre et réautoriser",
     "fired": "Déclencheur activé : l’exécution apparaît ci-dessous dans les livraisons récentes.",
+    "ticketStartQueued": "Le démarrage du ticket est en attente.",
+    "deleteTicketWarning": "L’automatisation des tickets s’arrête et l’historique du travail est conservé.",
     "deleteWarning": "La suppression est définitive. Un déclencheur avec un historique de livraisons ne peut pas être supprimé ; mettez-le en pause.",
     "deleteTitle": "Supprimer ce déclencheur ?",
     "backToAutomations": "Retour aux automatisations"

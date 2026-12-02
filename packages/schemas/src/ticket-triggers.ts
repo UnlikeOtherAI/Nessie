@@ -80,6 +80,7 @@ export const TICKET_TRIGGER_EVENT_TYPES = [
   'assigned',
   'unassigned',
   'research_ready',
+  'work_start_requested',
 ] as const
 export type TicketTriggerEventType = (typeof TICKET_TRIGGER_EVENT_TYPES)[number]
 
@@ -100,6 +101,7 @@ export const TICKET_EVENT_FOLLOW_KINDS = {
   assigned: 'assignee',
   unassigned: 'assignee',
   research_ready: null,
+  work_start_requested: null,
 } as const satisfies Record<TicketTriggerEventType, TicketFollowKind | null>
 
 /** A column that ends the work: every column of a category, or one column. */

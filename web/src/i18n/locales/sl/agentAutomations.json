@@ -61,7 +61,7 @@
       "<strong>Začasno ustavi</strong> ga ustavi, dokler ne pritisnete <strong>Nadaljuj</strong>. <strong>Uredi</strong> ga spremeni. Če začasno ustavite sprožilec za dokumente, se pregledi v čakalni vrsti ne začnejo. Ko urnik doseže nastavljeni čas konca, se lahko zadnje načrtovano opravilo še vedno izvede.",
       "Urnik, nastavljen za enkratni zagon, se po poteku časa premakne pod <strong>Opravljeno</strong>: ena vrstica s tem, kdaj je tekel in kako se je končal. Pritisnite vrstico, da jo odprete. Če ga želite znova zagnati, na njegovi strani pritisnite <strong>Uredi</strong> in vnesite nov čas; vrne se med žive urnike.",
       "Na zavihku <strong>Sprožilci</strong> agenta so živi sprožilci vedno vsi prikazani nad opravljenimi. Seznam opravljenih je razdeljen na strani; strani menjate spodaj. V <strong>Avtomatizacijah</strong> jih filter <strong>Opravljeno</strong> prikaže za celo ekipo.",
-      "<strong>Izbriši sprožilec</strong> ga odstrani za vedno. Sprožilca, ki je že kdaj zagnal, ni mogoče izbrisati; namesto tega ga začasno ustavite.",
+      "Brisanje sprožilca za naloge ohrani zgodovino dela. Po nadaljevanju odprite že dodeljeno nalogo in ob sprožilcu izberite »Zaženi zdaj«. Dodelitve med premorom ne zaženejo dela samodejno.",
       "Ko se urnik sam ustavi, njegova stran pove, zakaj in kaj storiti. Ko odpravite vzrok, <strong>Ponovno odobri</strong> ga znova zažene v vašem imenu."
     ]
   },

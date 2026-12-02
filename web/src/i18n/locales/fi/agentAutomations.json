@@ -61,7 +61,7 @@
       "<strong>Keskeytä</strong> pysäyttää sen, kunnes painat <strong>Jatka</strong>. <strong>Muokkaa</strong> muuttaa sitä. Kun keskeytät asiakirjan muutoksiin reagoivan käynnistimen, jonossa olevat tarkistukset eivät käynnisty. Kun ajastus päättyy asetettuna ajankohtana, viimeinen ajastettu suoritus voi vielä toteutua.",
       "Kertaluonteinen aikataulu siirtyy kohtaan <strong>Valmiit</strong>, kun sen aika on mennyt: yksi rivi, jossa näkyy, milloin se ajettiin ja miten se päättyi. Avaa rivi painamalla sitä. Ajaaksesi sen uudelleen paina sen sivulla <strong>Muokkaa</strong> ja anna uusi aika; se palaa aktiivisten aikataulujen joukkoon.",
       "Agentin <strong>Triggerit</strong>-välilehdellä aktiiviset triggerit näkyvät aina kaikki, valmiiden yläpuolella. Valmiiden luettelo on jaettu sivuihin; vaihda sivua alareunassa. Kohdassa <strong>Automaatiot</strong> <strong>Valmiit</strong>-suodatin näyttää ne koko tiimille.",
-      "<strong>Poista triggeri</strong> poistaa sen pysyvästi. Triggeriä, joka on jo ajettu, ei voi poistaa; keskeytä se sen sijaan.",
+      "Tiketin käynnistimen poistaminen säilyttää työhistorian. Kun käynnistin on otettu uudelleen käyttöön, avaa jo osoitettu tiketti ja valitse käynnistimen vierestä Suorita nyt. Tauon aikana osoitetut tiketit eivät käynnisty automaattisesti.",
       "Kun aikataulu pysähtyy itsestään, sen sivu kertoo syyn ja sen, mitä tehdä. <strong>Valtuuta uudelleen</strong> käynnistää sen uudelleen sinun nimissäsi, kun olet korjannut syyn."
     ]
   },

@@ -61,7 +61,7 @@
       "<strong>Pauziraj</strong> ga zaustavlja dok ne pritisnete <strong>Nastavi</strong>. <strong>Uredi</strong> ga mijenja. Kad pauzirate okidač za dokumente, pregledi na čekanju ne mogu započeti. Kad raspored dosegne zadano vrijeme završetka, posljednji zakazani zadatak i dalje se može izvršiti.",
       "Raspored postavljen na jedno pokretanje prelazi pod <strong>Gotovo</strong> kad mu prođe vrijeme: jedan redak s vremenom izvršenja i načinom završetka. Pritisnite redak da ga otvorite. Za novo pokretanje na njegovoj stranici pritisnite <strong>Uredi</strong> i unesite novo vrijeme; vraća se među aktivne rasporede.",
       "Na kartici <strong>Okidači</strong> agenta uvijek se prikazuju svi aktivni okidači, iznad gotovih. Popis gotovih je straničen; promijenite stranicu pri dnu. U <strong>Automatizacijama</strong> filtar <strong>Gotovo</strong> prikazuje ih za cijeli tim.",
-      "<strong>Obriši okidač</strong> ga trajno uklanja. Okidač koji se već pokrenuo ne može se obrisati; umjesto toga ga pauzirajte.",
+      "Brisanje okidača zadataka zadržava povijest rada. Nakon nastavka otvorite već dodijeljeni zadatak i odaberite „Pokreni sada“ uz okidač. Dodjele tijekom pauze ne pokreću rad automatski.",
       "Kad se raspored sam zaustavi, njegova stranica kaže zašto i što učiniti. Nakon što otklonite uzrok, <strong>Ponovno autoriziraj</strong> ga ponovno pokreće kao vi."
     ]
   },

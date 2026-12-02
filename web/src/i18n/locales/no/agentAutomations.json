@@ -61,7 +61,7 @@
       "<strong>Pause</strong> stopper den til du trykker på <strong>Fortsett</strong>. <strong>Rediger</strong> endrer den. Når du setter en dokumentutløser på pause, starter ingen gjennomganger som ligger i kø. Når en tidsplan når den fastsatte sluttiden, kan den siste planlagte kjøringen fortsatt gjennomføres.",
       "En plan som er satt til å kjøre én gang, flyttes under <strong>Ferdig</strong> når tidspunktet er passert: én linje med når den kjørte og hvordan den endte. Trykk på linjen for å åpne den. For å kjøre den igjen, trykk på <strong>Rediger</strong> på siden og gi den et nytt tidspunkt; den havner da blant de aktive planene igjen.",
       "På en agents fane <strong>Utløsere</strong> vises alltid alle aktive utløsere, over de ferdige. Listen over ferdige er delt i sider; bytt side nederst. Under <strong>Automatisering</strong> viser filteret <strong>Ferdig</strong> dem for hele teamet.",
-      "<strong>Slett utløser</strong> fjerner den for godt. En utløser som allerede har kjørt, kan ikke slettes; sett den på pause i stedet.",
+      "Når en saksutløser slettes, beholdes arbeidshistorikken. Etter at du har gjenopptatt utløseren, åpner du den allerede tildelte saken og velger Kjør nå. Tildelinger mens utløseren var satt på pause starter ikke arbeidet automatisk.",
       "Når en plan stopper av seg selv, forklarer siden hvorfor og hva du bør gjøre. <strong>Autoriser på nytt</strong> starter den igjen som deg når du har rettet årsaken."
     ]
   },

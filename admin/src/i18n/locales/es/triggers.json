@@ -66,6 +66,8 @@
     "stopped": "Esta programación se ha detenido",
     "takeOver": "Tomar el control y reautorizar",
     "fired": "Activador ejecutado: la ejecución aparece entre las entregas recientes.",
+    "ticketStartQueued": "El inicio de la tarea está en cola.",
+    "deleteTicketWarning": "La automatización de tareas se detiene y se conserva el historial de trabajo.",
     "deleteWarning": "Eliminar un activador es definitivo. Si tiene historial de entregas, no se puede eliminar; páusalo.",
     "deleteTitle": "¿Eliminar este activador?",
     "backToAutomations": "Volver a Automatizaciones"

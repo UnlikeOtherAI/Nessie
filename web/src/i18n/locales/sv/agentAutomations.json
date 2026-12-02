@@ -61,7 +61,7 @@
       "<strong>Pausa</strong> stoppar den tills du trycker på <strong>Återuppta</strong>. <strong>Redigera</strong> ändrar den. Om du pausar en dokumentutlösare startar inga köade granskningar. När ett schema når sin sluttid kan den sista schemalagda körningen fortfarande genomföras.",
       "Ett schema som är inställt att köras en gång flyttas under <strong>Klara</strong> när dess tid passerat: en rad med när det kördes och hur det slutade. Tryck på raden för att öppna den. För att köra det igen, tryck på <strong>Redigera</strong> på dess sida och ange en ny tid; det går tillbaka bland de aktiva scheman.",
       "På en agents flik <strong>Utlösare</strong> visas de aktiva utlösarna alltid, ovanför de klara. Listan över klara är sidnumrerad; byt sida längst ned. Under <strong>Automatiseringar</strong> visar filtret <strong>Klara</strong> dem för hela teamet.",
-      "<strong>Ta bort utlösare</strong> tar bort den för gott. En utlösare som redan har körts kan inte tas bort; pausa den i stället.",
+      "När en ärendeutlösare tas bort finns arbetshistoriken kvar. När du har återupptagit utlösaren öppnar du det redan tilldelade ärendet och väljer Kör nu. Tilldelningar under pausen startar inte arbetet automatiskt.",
       "När ett schema slutar av sig självt visar dess sida varför och vad du ska göra. <strong>Auktorisera om</strong> startar den igen som du, när du har åtgärdat orsaken."
     ]
   },

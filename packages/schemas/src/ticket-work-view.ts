@@ -125,6 +125,8 @@ export const TICKET_WORK_REMINDER_READ_ONLY_SENTENCE =
 export const TaskTicketWorkRecordSchema = z.object({
   /** The newest record of each trigger, live ones first. */
   records: z.array(TicketWorkChipRecordSchema),
+  startableAssignmentTriggers: z.array(z.object({ id: uuid, name: z.string() })).optional(),
+  inactiveAssignmentTriggers: z.array(z.object({ id: uuid, name: z.string() })).optional(),
   /** Private workers have only public owner attribution and a finite work status. */
   delegated: z.array(DelegatedTicketWorkSchema).optional(),
   lastSkip: TicketWorkSkipNoticeSchema.nullable(),
@@ -172,6 +174,8 @@ export const TicketWorkPickupColumnSchema = z.object({
   triggerId: uuid,
   agentId: AgentIdSchema,
   agentName: z.string(),
+  inactive: z.boolean().optional(),
+  triggerName: z.string().optional(),
 })
 export type TicketWorkPickupColumn = z.infer<typeof TicketWorkPickupColumnSchema>
 

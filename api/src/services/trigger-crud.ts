@@ -136,8 +136,8 @@ export const pauseAgentTrigger = async (
 ): Promise<AgentTriggerRecord | null> => {
   const paused = await prisma.$transaction(async (tx) => {
     const source = await tx.agentTrigger.findFirst({ where: agentTriggerScopeWhere(scope),
-      select: { agentId: true, config: true } })
-    if (source?.agentId && isJsonRecord(source.config) && source.config.boardResearch) {
+      select: { agentId: true, type: true } })
+    if (source?.agentId && source.type === 'ticket_changed') {
       await lockBoardResearchAgent(tx, source.agentId)
     }
     // Keep a health diagnosis if it races this click. A read followed by the
@@ -321,6 +321,7 @@ export const resumeAgentTrigger = async (
       targetChannelId: true,
       targetThreadId: true,
       type: true,
+      updatedAt: true,
     },
     where: agentTriggerScopeWhere(scope),
   })
@@ -373,7 +374,7 @@ export const resumeAgentTrigger = async (
   }
 
   const updated = await prisma.$transaction(async (tx) => {
-    if (configRecord.boardResearch && existing.agent) await lockBoardResearchAgent(tx, existing.agent.id)
+    if (existing.type === 'ticket_changed' && existing.agent) await lockBoardResearchAgent(tx, existing.agent.id)
     // An internal event's trigger resolves as a create would, the resumer in
     // the author's place, under its scope's lock: the scope still there, the
     // person still admitted, and no other trigger live on an exclusive scope
@@ -411,6 +412,8 @@ export const resumeAgentTrigger = async (
     const claimed = await tx.agentTrigger.updateMany({
       data: {
         enabled: true,
+        ...(existing.type === 'ticket_changed' && (!existing.enabled || existing.status !== 'active')
+          ? { ticketEventsAfter: new Date() } : {}),
         healthDetail: null,
         healthReason: null,
         ...(existing.eventName && resumer
@@ -423,6 +426,8 @@ export const resumeAgentTrigger = async (
       },
       where: {
         id: triggerId,
+        retiredAt: null,
+        ...(existing.type === 'ticket_changed' ? { updatedAt: existing.updatedAt } : {}),
         enabled: existing.enabled,
         healthRevision: existing.healthRevision,
         status: existing.status,
