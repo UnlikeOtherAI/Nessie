@@ -3,6 +3,9 @@ import SwiftUI
 struct MenuColumnSnapshot: Decodable {
   let revision: Int
   let model: MenuColumn
+  /// The page's publisher of these rows, where one view shows several in turn. Each publisher
+  /// counts its own revisions from one, and each has to hear that its rows are on screen.
+  var owner: String? = nil
 }
 
 final class MenuColumnState: ObservableObject {
@@ -296,7 +299,7 @@ struct MenuColumnView: View {
         .foregroundStyle(palette.ink).background(palette.list)
         .accessibilityLabel(snapshot.model.label)
         .accessibilityIdentifier("nessie.interface.menu." + snapshot.model.id)
-        .task(id: snapshot.revision) {
+        .task(id: (snapshot.owner ?? "") + "#" + String(snapshot.revision)) {
           command(snapshot.revision, "presented", "")
           if let pendingMove {
             self.pendingMove = nil

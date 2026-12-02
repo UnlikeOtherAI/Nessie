@@ -118,6 +118,16 @@ cleared with it.
   returns its own screens.
 - A dialog or menu the page opens while a native screen is on top shows over
   that screen, and the bar stops taking presses until it closes.
+- A change decided while UIKit is still moving waits for that motion. A push or
+  a pop ends in `didShow`; a sheet closing over the stack (More, the team
+  picker, the account) ends without it, so the stack waits on the transition
+  itself (`afterTransition`). Without that, a section chosen in More never
+  appeared when the page answered before the sheet had closed.
+- A native list tells the page each time rows from a publisher are on screen
+  (`presented`). One list view shows several publishers in turn, and each
+  counts its revisions from one, so the acknowledgement is keyed by publisher
+  and revision. The shell checks a native event against refs kept beside its
+  React state, because the list can answer before that state has committed.
 - Signed out, loading, or between documents the stack shows the page alone,
   without a bar.
 - When the view leaves the window the WebView goes back to React's wrapper.
@@ -147,10 +157,11 @@ What differs from an iPhone:
   keeps publishing its rows and answering presses; `useNativeCatalogue` skips
   its on-screen test for that one column and marks the message `ownColumn`.
 - **The first detail is the floor.** A destination says how deep it sits
-  (`depth`, from the surface registry for the `split` layout). Depth 0 replaces
-  what the detail column shows; only a deeper screen is pushed over it. The
-  floor has no Back: the list is the way out. Pressing another row never
-  stacks a second conversation over the first.
+  (`depth`, from the surface registry for the `split` layout, where a section's
+  root and its details share depth 1). A screen at that depth replaces what
+  the detail column shows; only a deeper screen is pushed over it. The floor
+  has no Back: the list is the way out. Pressing another row never stacks a
+  second conversation over the first.
 - **The list column follows the page.** The shell says which section the
   person chose and which one the page stands in (`sections`); the page says
   whether that section has a list (`nessie:stack-list`). The column shows the
@@ -179,3 +190,6 @@ Signed out, the page has the whole window, as on an iPhone.
   `native-shell.test.ts` covers what an iPad with its own columns advertises.
 - The Swift side has no unit suite. Build the preview app and follow
   [the interface demo](../../interface/README.md#run-the-demo) on a simulator.
+  The stack logs what it was told and what it showed at debug level, kinds and
+  counts only: `xcrun simctl spawn <udid> log stream --level debug --predicate
+  'category == "stack"'`.

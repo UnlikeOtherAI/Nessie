@@ -237,6 +237,14 @@ enum StackBarBuilder {
     let host = UIHostingController(rootView: LocalizedChatRoot(palette: palette, content: content))
     host.view.backgroundColor = .clear
     host.sizingOptions = .intrinsicContentSize
+    // The bar gives a custom view the room its constraints ask for. Without them the control
+    // drew at its full width but took presses only on its first few points.
+    let size = host.sizeThatFits(in: CGSize(width: 260, height: 44))
+    host.view.translatesAutoresizingMaskIntoConstraints = false
+    NSLayoutConstraint.activate([
+      host.view.widthAnchor.constraint(equalToConstant: max(36, size.width.rounded(.up))),
+      host.view.heightAnchor.constraint(equalToConstant: max(36, size.height.rounded(.up))),
+    ])
     let item = HostedBarItem(customView: host.view)
     item.host = host
     // The team mark and the account picture are whole controls, not glyphs on shared glass.
