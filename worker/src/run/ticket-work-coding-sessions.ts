@@ -21,7 +21,11 @@ import { ticketWorkThreadTitle } from '@nessie/team-admin'
 import {
   CODING_AGENT_LABELS,
   CODING_SESSION_TOOL_NAMES,
+  codingAgentGuidance,
+  codingChoiceGuidance,
+  codingChoiceProperties,
   codingSessionDescriptors,
+  structuredCodingAgents,
   TERMINAL_SESSION_TOOL_NAMES,
   type CodingSessionToolName,
 } from './coding-session-tools.js'
@@ -37,17 +41,24 @@ import type { AgenticToolResult } from './tools.js'
  * Computers. Sessions stay scoped to this ticket, computer and owner context,
  * including sessions created before the configuration migration.
  *
- * The wrapper resolves omitted session ids only within that scope, rejects a
- * second live session on the same computer, records starts and observations,
- * and derives review targets from the ticket's recorded pull request. Session
- * results wake the existing work thread; observations withdraw already-seen
- * wakes. Terminal sessions remain outside the ticket coding-session interface.
+ * A ticket holds at most two live sessions on a computer: the implementing
+ * one, and one independent review session (`role: "reviewer"`) that reviews
+ * its pull request, each with its own choice of Claude Code or Codex, model
+ * and effort. A tool call without a sessionId names one of them by role — the
+ * implementer unless it says otherwise — so it is never ambiguous. The
+ * wrapper records starts with their role and observations, and derives review
+ * targets from the ticket's recorded pull request. Session results wake the
+ * existing work thread; observations withdraw already-seen wakes. Terminal
+ * sessions remain outside the ticket coding-session interface.
  */
 
 export type TicketWorkCodingScope = {
   agentId: string
   allowedRootNames: readonly string[]
+  /** Claude Code and Codex as the computer offers them; never the terminal. */
   codingAgents: readonly ExecutorCodingAgentName[]
+  /** The models and efforts each agent takes, from the reviewed facts; absent from an older computer's. */
+  codingChoices?: Pick<ExecutorCodingSessionsFacts, 'models' | 'efforts'>
   contextId: string
   executorId: string
   organizationId: string
@@ -59,11 +70,17 @@ export type TicketWorkCodingScope = {
   workId: string
 }
 
+/** Which of a ticket's sessions: the one working the ticket, or the one reviewing its pull request. */
+export type TicketWorkSessionRole = 'implementer' | 'reviewer'
+
 /** A ticket-mode wait reads for about a minute, then hands back what it saw. */
 export const TICKET_WORK_CODING_WAIT_TIMING: CodingWaitTiming = { timeoutMs: 90_000, windowMs: 60_000 }
 export const TICKET_WORK_CODING_WAIT_TOOL_TIMEOUT_MS = 100_000
 
 const TITLE_MAX = 120
+
+/** The review session's title: how a start whose answer was lost is still known as the reviewer. */
+export const ticketWorkReviewTitle = (title: string): string => `Review: ${title}`.slice(0, TITLE_MAX)
 
 /** One scope per bound computer; Computers supplies its reviewed capabilities. */
 export const loadTicketWorkCodingScopes = async (
@@ -91,7 +108,10 @@ export const loadTicketWorkCodingScopes = async (
     // Existing sessions retain their namespace through the configuration migration.
     const contextId = ticketWorkCodingSessionContext(work.policyId ?? input.workId, work.taskId)
     scopes.push({
-      agentId: work.agentId, allowedRootNames: facts.rootNames, codingAgents: facts.agents,
+      agentId: work.agentId, allowedRootNames: facts.rootNames, codingAgents: structuredCodingAgents(facts),
+      ...(facts.models || facts.efforts ? { codingChoices: {
+        ...(facts.models ? { models: facts.models } : {}), ...(facts.efforts ? { efforts: facts.efforts } : {}),
+      } } : {}),
       contextId, executorId: binding.executorId, organizationId: work.organizationId,
       ownerKey: executorCodingSessionOwnerKey(binding.executorId, {
         actorUserId: candidate.actorUserId, agentId: work.agentId, contextId,
@@ -108,41 +128,70 @@ const SESSION_TOOLS: ReadonlySet<string> = new Set([
   CODING_SESSION_TOOL_NAMES.send, CODING_SESSION_TOOL_NAMES.wait,
 ])
 
+const LEAVE_ID_OUT = 'Leave sessionId out for this ticket\'s implementing session, or set role "reviewer" for its '
+  + 'review session.'
+
 const TICKET_DESCRIPTIONS: Partial<Record<CodingSessionToolName, string>> = {
-  coding_session_list: 'List what this ticket may use on this computer — the coding agent and its '
-    + 'folders — and this ticket\'s own coding session.',
-  coding_session_review: 'Read what this ticket\'s session changed and its pull request, from git on the machine. '
-    + 'Run it before moving the ticket to Done, so the merged pull request is recorded. Leave sessionId out.',
-  coding_session_send: 'Give the coding agent new information or a correction, then end your turn. Leave sessionId '
-    + 'out: it is this ticket\'s session.',
-  coding_session_wait: 'Read what the session said at the end of its last turn. It returns within a minute. Do not use '
-    + 'it to watch work in progress. Leave sessionId out: it is this ticket\'s session.',
+  coding_session_list: 'List what this ticket may use on this computer — its coding agents, the models and efforts '
+    + 'each takes, and its folders — and this ticket\'s own coding sessions with their roles.',
+  coding_session_review: 'Read what one of this ticket\'s sessions changed and its pull request, from git on the '
+    + 'machine. Run it before moving the ticket to Done, so the merged pull request is recorded. ' + LEAVE_ID_OUT,
+  coding_session_send: 'Give a coding session new information or a correction, then end your turn. Send the review '
+    + 'session\'s real findings to the implementing session. ' + LEAVE_ID_OUT,
+  coding_session_wait: 'Read what a session said at the end of its last turn. It returns within a minute. Do not use '
+    + 'it to watch work in progress. ' + LEAVE_ID_OUT,
 }
+
+const ROLE_PROPERTY = {
+  description: 'Which of this ticket\'s sessions when sessionId is left out: implementer (the default) or reviewer.',
+  enum: ['implementer', 'reviewer'],
+  type: 'string',
+}
+
+const startDescription = (
+  facts: ExecutorCodingSessionsFacts, agents: readonly ExecutorCodingAgentName[], roots: readonly string[],
+): string => [
+  'Start a coding agent for this ticket.',
+  codingAgentGuidance(agents),
+  codingChoiceGuidance(facts, agents),
+  'Put the goal, the ticket id and link, the acceptance criteria and the pull-request and merge rule in the task. '
+    + 'Then post one short ticket comment and end your turn. Nessie wakes you here when its turn ends. It works in '
+    + `one of these folders: ${roots.join(', ')}.`,
+  'Once its pull request is open, start one independent review session with role "reviewer", preferably with the '
+    + 'other agent or a different model: ask it to review the pull request adversarially and report concrete '
+    + 'findings, then send its real findings to the implementing session with coding_session_send. A ticket holds '
+    + 'one implementing and one review session at a time.',
+].filter(Boolean).join(' ')
 
 /**
  * The seven, described for ticket work: each by its purpose, sessionId
- * optional, the start's title the ticket's; never a terminal.
+ * optional with a role in its place, the start's title the ticket's; never a
+ * terminal.
  */
 export const ticketWorkCodingDescriptors = (
   facts: ExecutorCodingSessionsFacts,
   scope: Pick<TicketWorkCodingScope, 'allowedRootNames' | 'codingAgents'>,
 ): ToolSchemaDescriptor[] => {
-  const agents = facts.agents.filter((agent) => scope.codingAgents.includes(agent))
+  const agents = structuredCodingAgents(facts).filter((agent) => scope.codingAgents.includes(agent))
   const roots = facts.rootNames.filter((root) => scope.allowedRootNames.includes(root))
   const offered = codingSessionDescriptors(facts)
     .filter((descriptor) => !TERMINAL_SESSION_TOOL_NAMES.has(descriptor.toolName))
   return offered.map((descriptor) => {
     const schema = descriptor.inputSchema as { properties: Record<string, unknown>; required?: string[] }
     if (descriptor.toolName === CODING_SESSION_TOOL_NAMES.start) {
-      const properties = Object.fromEntries(Object.entries(schema.properties).filter(([key]) => key !== 'title'))
+      const properties = Object.fromEntries(Object.entries(schema.properties)
+        .filter(([key]) => key !== 'title' && key !== 'model' && key !== 'effort'))
       return {
         ...descriptor,
-        description: 'Start the coding agent for this ticket. Put the goal, the ticket id and link, the acceptance '
-          + 'criteria and the pull-request and merge rule in the task. Then post one short ticket comment and end your '
-          + `turn. Nessie wakes you here when its turn ends. It works in one of these folders: ${roots.join(', ')}.`,
+        description: startDescription(facts, agents, roots),
         inputSchema: {
           ...schema,
-          properties: { ...properties, agent: { enum: agents, type: 'string' }, root: { enum: roots, type: 'string' } },
+          properties: {
+            ...properties, agent: { enum: agents, type: 'string' }, ...codingChoiceProperties(facts, agents),
+            role: { ...ROLE_PROPERTY, description: 'implementer (the default) works the ticket; reviewer is the one '
+              + 'independent review of its pull request.' },
+            root: { enum: roots, type: 'string' },
+          },
         },
       }
     }
@@ -150,22 +199,15 @@ export const ticketWorkCodingDescriptors = (
       return { ...descriptor, description: TICKET_DESCRIPTIONS.coding_session_list ?? descriptor.description }
     }
     if (!SESSION_TOOLS.has(descriptor.toolName)) return descriptor
-    if (descriptor.toolName === CODING_SESSION_TOOL_NAMES.review) {
-      const properties = Object.fromEntries(Object.entries(schema.properties).filter(([key]) => key !== 'pullRequest'))
-      return {
-        ...descriptor,
-        description: TICKET_DESCRIPTIONS.coding_session_review ?? descriptor.description,
-        inputSchema: {
-          ...schema,
-          properties,
-          required: (schema.required ?? []).filter((key) => key !== 'sessionId' && key !== 'pullRequest'),
-        },
-      }
-    }
+    const properties = Object.fromEntries(Object.entries(schema.properties).filter(([key]) => key !== 'pullRequest'))
     return {
       ...descriptor,
       description: TICKET_DESCRIPTIONS[descriptor.toolName as CodingSessionToolName] ?? descriptor.description,
-      inputSchema: { ...schema, required: (schema.required ?? []).filter((key) => key !== 'sessionId') },
+      inputSchema: {
+        ...schema,
+        properties: { ...properties, role: ROLE_PROPERTY },
+        required: (schema.required ?? []).filter((key) => key !== 'sessionId' && key !== 'pullRequest'),
+      },
     }
   })
 }
@@ -174,16 +216,19 @@ const refusal = (args: Record<string, unknown>, output: string): AgenticToolResu
   correctable: true, inputSummary: summarizeToolInput(args), output, success: false,
 })
 
+type TicketSession = { role: TicketWorkSessionRole; sessionId: string; status: string }
+
 /**
  * The ticket's sessions as the record and the machine's last report hold
- * them: a start whose answer was lost is taken back onto the record here, by
- * its forced title under the ticket's own owner key. Live is
- * `liveTicketWorkSessions`'s rule.
+ * them, each with its role: a start whose answer was lost is taken back onto
+ * the record here, by its forced title under the ticket's own owner key —
+ * the ticket's title for the implementer, `ticketWorkReviewTitle` for the
+ * reviewer. Live is `liveTicketWorkSessions`'s rule.
  */
 const ticketSessions = async (
   prisma: PrismaClient,
   scope: TicketWorkCodingScope,
-): Promise<{ live: Array<{ sessionId: string; status: string }>; recorded: string[] }> => {
+): Promise<{ live: TicketSession[]; recorded: string[] }> => {
   const [work, executor] = await Promise.all([
     prisma.agentTicketWork.findUnique({
       where: { id: scope.workId }, select: { sessionIds: true, sessionOrigins: true },
@@ -195,18 +240,22 @@ const ticketSessions = async (
   const origins = ticketWorkSessionOriginsOf(work?.sessionOrigins)
   const recorded = (work?.sessionIds ?? []).filter((id) =>
     !origins[id] || origins[id]?.executorId === scope.executorId)
+  const roles = new Map(Object.entries(origins).map(([sessionId, origin]): [string, TicketWorkSessionRole] => (
+    [sessionId, origin.role === 'reviewer' ? 'reviewer' : 'implementer'])))
   const reported = reportedExecutorCodingSessions(executor?.localMcp)
     .filter((session) => session.ownerKey === scope.ownerKey)
   for (const session of reported) {
+    const role = session.title === scope.title ? 'implementer'
+      : session.title === ticketWorkReviewTitle(scope.title) ? 'reviewer' : null
     // A lost start has no origin. One with an origin was recorded and then let go — closed by the
     // agent, released when the work left, or closed in the heartbeat intake (T5) — and stays out.
-    if (!recorded.includes(session.sessionId) && !origins[session.sessionId] && session.title === scope.title
-      && session.status !== 'closed') {
+    if (!recorded.includes(session.sessionId) && !origins[session.sessionId] && role && session.status !== 'closed') {
       await appendTicketWorkSession(prisma, {
         executorId: scope.executorId, actorUserId: scope.actorUserId, contextId: scope.contextId,
-        sessionId: session.sessionId, workId: scope.workId,
+        ...(role === 'reviewer' ? { role } : {}), sessionId: session.sessionId, workId: scope.workId,
       })
       recorded.push(session.sessionId)
+      roles.set(session.sessionId, role)
     }
   }
   const live = liveTicketWorkSessions({
@@ -217,23 +266,27 @@ const ticketSessions = async (
     ownerKey: scope.ownerKey,
     sessionIds: recorded,
   }).filter((session) => recorded.includes(session.sessionId))
+    .map((session) => ({ role: roles.get(session.sessionId) ?? 'implementer', sessionId: session.sessionId,
+      status: session.status }))
   return { live, recorded }
 }
 
 const ticketListAnswer = (
   args: Record<string, unknown>,
   scope: TicketWorkCodingScope,
-  live: ReadonlyArray<{ sessionId: string; status: string }>,
+  live: readonly TicketSession[],
 ): AgenticToolResult => ({
   inputSummary: summarizeToolInput(args),
   output: [
     `On this computer the ticket may use ${scope.codingAgents.map((agent) => CODING_AGENT_LABELS[agent])
       .join(', ')}, in these folders: ${scope.allowedRootNames.join(', ')}.`,
+    codingChoiceGuidance({ agents: [...scope.codingAgents], ...scope.codingChoices }, scope.codingAgents),
     live.length === 0
       ? 'This ticket has no live coding session: start one with coding_session_start.'
       : `This ticket's coding session${live.length === 1 ? '' : 's'}: ${live
-        .map((session) => `${session.sessionId} (${session.status})`).join('; ')}. Use coding_session_send.`,
-  ].join(' '),
+        .map((session) => `${session.sessionId} (${session.role}, ${session.status})`).join('; ')}. `
+        + 'Use coding_session_send, with role "reviewer" for the review session.',
+  ].filter(Boolean).join(' '),
   success: true,
 })
 
@@ -244,11 +297,12 @@ export const ticketWorkCodingObserver = (prisma: PrismaClient, scope: TicketWork
   const sessionId = typeof body.sessionId === 'string' ? body.sessionId
     : typeof args.sessionId === 'string' ? args.sessionId : null
   if (toolName === CODING_SESSION_TOOL_NAMES.start && sessionId && body.replayed !== true) {
+    const role = args.role === 'reviewer' ? { role: 'reviewer' as const } : {}
     await appendTicketWorkSession(prisma, {
       executorId: scope.executorId, actorUserId: scope.actorUserId, contextId: scope.contextId,
-      sessionId, workId: scope.workId,
+      ...role, sessionId, workId: scope.workId,
     })
-    await writeTicketWorkCodingAudit(prisma, scope, { action: 'executor.coding_session.started', sessionId })
+    await writeTicketWorkCodingAudit(prisma, scope, { action: 'executor.coding_session.started', ...role, sessionId })
   }
   if (toolName === CODING_SESSION_TOOL_NAMES.close && sessionId) {
     await writeTicketWorkCodingAudit(prisma, scope, { action: 'executor.coding_session.closed', sessionId })
@@ -276,6 +330,38 @@ export const ticketWorkCodingObserver = (prisma: PrismaClient, scope: TicketWork
   }
 }
 
+/** The role a call names: the implementer when it names none, `null` for anything else. */
+const roleOf = (args: Record<string, unknown>): TicketWorkSessionRole | null => {
+  const value = typeof args.role === 'string' ? args.role.trim() : ''
+  return value === '' || value === 'implementer' ? 'implementer' : value === 'reviewer' ? 'reviewer' : null
+}
+
+const ROLE_REFUSAL = 'role is implementer (the default) or reviewer.'
+
+/** A start's own rules: one live session per role, an offered agent, an allowed root. */
+const startRefusal = (
+  args: Record<string, unknown>, scope: TicketWorkCodingScope, role: TicketWorkSessionRole,
+  live: readonly TicketSession[],
+): string | null => {
+  const same = live.find((session) => session.role === role)
+  if (same) {
+    return role === 'implementer' ? 'This ticket already has a coding session; use coding_session_send.'
+      : `This ticket already has a review session (${same.sessionId}); use coding_session_send with role "reviewer".`
+  }
+  if (live.length >= 2) {
+    return `This ticket already has ${live.length} open coding sessions (${live.map((session) => session.sessionId)
+      .join(', ')}): close one before starting another.`
+  }
+  const agent = typeof args.agent === 'string' && args.agent.trim() ? args.agent : scope.codingAgents[0]
+  if (!agent || !scope.codingAgents.includes(agent as ExecutorCodingAgentName)) {
+    return 'Choose one of the coding agents available on this computer.'
+  }
+  if (typeof args.root !== 'string' || !scope.allowedRootNames.includes(args.root)) {
+    return `Ticket work may use only these coding roots: ${scope.allowedRootNames.join(', ')}.`
+  }
+  return null
+}
+
 /** The ticket's own rules in front of every call. */
 export const ticketWorkCodingSessions = (
   prisma: PrismaClient,
@@ -291,18 +377,23 @@ export const ticketWorkCodingSessions = (
     if (toolName === CODING_SESSION_TOOL_NAMES.list) {
       return ticketListAnswer(args, scope, (await ticketSessions(prisma, scope)).live)
     }
+    const role = roleOf(args)
     if (toolName === CODING_SESSION_TOOL_NAMES.start) {
-      if ((await ticketSessions(prisma, scope)).live.length > 0) {
-        return refusal(args, 'This ticket already has a coding session; use coding_session_send.')
-      }
+      if (!role) return refusal(args, ROLE_REFUSAL)
+      const refused = startRefusal(args, scope, role, (await ticketSessions(prisma, scope)).live)
+      if (refused) return refusal(args, refused)
       const agent = typeof args.agent === 'string' && args.agent.trim() ? args.agent : scope.codingAgents[0]
-      if (!agent || !scope.codingAgents.includes(agent as ExecutorCodingAgentName)) {
-        return refusal(args, 'Choose one of the coding agents available on this computer.')
+      if (role === 'implementer') {
+        return base.execute(toolName, { ...args, agent, role, title: scope.title }, providerToolCallId, hooks)
       }
-      if (typeof args.root !== 'string' || !scope.allowedRootNames.includes(args.root)) {
-        return refusal(args, `Ticket work may use only these coding roots: ${scope.allowedRootNames.join(', ')}.`)
-      }
-      return base.execute(toolName, { ...args, agent, title: scope.title }, providerToolCallId, hooks)
+      // The reviewer is told which pull request: only the record names it, never the model.
+      const work = await prisma.agentTicketWork.findUnique({
+        where: { id: scope.workId }, select: { pullRequestUrl: true },
+      })
+      const task = work?.pullRequestUrl && typeof args.task === 'string'
+        ? `${args.task}\n\nPull request to review: ${work.pullRequestUrl}` : args.task
+      return base.execute(toolName, { ...args, agent, role, task, title: ticketWorkReviewTitle(scope.title) },
+        providerToolCallId, hooks)
     }
     if (!SESSION_TOOLS.has(toolName)) return base.execute(toolName, args, providerToolCallId, hooks)
     const sessions = await ticketSessions(prisma, scope)
@@ -311,14 +402,18 @@ export const ticketWorkCodingSessions = (
       return refusal(args, 'That session is not this ticket\'s. Leave sessionId out to use this ticket\'s own session.')
     }
     if (!named) {
-      if (sessions.live.length === 0) {
-        return refusal(args, 'This ticket has no open coding session yet. Start one with coding_session_start.')
+      if (!role) return refusal(args, ROLE_REFUSAL)
+      const candidates = sessions.live.filter((session) => session.role === role)
+      if (candidates.length === 0) {
+        return refusal(args, role === 'implementer'
+          ? 'This ticket has no open coding session yet. Start one with coding_session_start.'
+          : 'This ticket has no open review session. Start one with coding_session_start and role "reviewer".')
       }
-      if (sessions.live.length > 1) {
-        return refusal(args, `This ticket has more than one open coding session (${sessions.live
-          .map((session) => session.sessionId).join(', ')}): name the sessionId.`)
+      if (candidates.length > 1) {
+        return refusal(args, `This ticket has more than one open ${role === 'reviewer' ? 'review' : 'coding'} session `
+          + `(${candidates.map((session) => session.sessionId).join(', ')}): name the sessionId.`)
       }
-      args.sessionId = sessions.live[0]!.sessionId
+      args.sessionId = candidates[0]!.sessionId
     }
     if (toolName === CODING_SESSION_TOOL_NAMES.review) {
       // Only the record names the ticket's pull request: never the model.

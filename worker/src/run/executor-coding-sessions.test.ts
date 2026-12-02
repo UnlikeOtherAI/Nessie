@@ -152,6 +152,69 @@ test('a blank path or title is left out of a start and a blank agent gets the de
   assert.equal((sent.at(-1)!.args as { arguments: { agent: unknown } }).arguments.agent, 'codex')
 })
 
+test('a start sends the model and effort the chosen agent takes, and refuses others before the machine is asked', async () => {
+  const sent: Sent[] = []
+  const chosen: ExecutorCodingSessionsFacts = {
+    ...facts,
+    models: { claude: ['opus', 'sonnet'], codex: ['gpt-5.5'] },
+    efforts: { claude: ['high', 'max'], codex: [] },
+  }
+  const sessions = createExecutorCodingSessions({
+    call: async (toolName, args, providerToolCallId) => {
+      sent.push({ args, providerToolCallId, toolName })
+      return answer({ sessionId: SESSION, status: 'starting' }, 'row-1')
+    },
+    endRecord: async () => undefined,
+    facts: chosen,
+    personWrote: async () => false,
+    stopRequested: async () => false,
+  })
+  const start = sessions.descriptors.find((descriptor) => descriptor.toolName === CODING_SESSION_TOOL_NAMES.start)!
+  const properties = (start.inputSchema as { properties: Record<string, { enum?: string[] }> }).properties
+  assert.deepEqual(properties.model?.enum, ['opus', 'sonnet', 'gpt-5.5'])
+  assert.deepEqual(properties.effort?.enum, ['high', 'max'])
+  assert.match(start.description,
+    /Choose the agent yourself: Claude Code \("claude"\) or Codex \("codex"\), whichever suits/)
+  assert.match(start.description,
+    /If one is missing, signed out, failing or stuck, start the other instead without asking\./)
+  assert.match(start.description,
+    /Claude Code takes model opus or sonnet and effort high or max; Codex takes model gpt-5\.5\./)
+
+  await sessions.execute(CODING_SESSION_TOOL_NAMES.start, {
+    agent: 'claude', effort: 'max', model: 'sonnet', root: 'nessie', task: 'Fix it.',
+  }, 'call-1')
+  assert.deepEqual((sent[0]!.args as { arguments: unknown }).arguments, {
+    agent: 'claude', effort: 'max', model: 'sonnet', prompt: 'Fix it.', root: 'nessie',
+  })
+  // Blank choices are left out, as a blank path is.
+  await sessions.execute(CODING_SESSION_TOOL_NAMES.start, { effort: '', model: ' ', root: 'nessie', task: 'Fix it.' }, 'call-2')
+  assert.deepEqual((sent[1]!.args as { arguments: unknown }).arguments, { agent: 'claude', prompt: 'Fix it.', root: 'nessie' })
+  for (const [args, message] of [
+    [{ agent: 'codex', model: 'opus' }, /^Codex on this computer takes model gpt-5\.5; leave model out for its default\./],
+    [{ agent: 'codex', effort: 'high' }, /^Codex on this computer takes no effort choice: leave effort out\./],
+    [{ effort: 'low' }, /^Claude Code on this computer takes effort high or max/],
+  ] as const) {
+    const refused = await sessions.execute(CODING_SESSION_TOOL_NAMES.start, { ...args, root: 'nessie', task: 'x' }, 'call-x')
+    assert.equal(refused.success, false)
+    assert.equal(refused.correctable, true)
+    assert.match(refused.output, message)
+  }
+  assert.equal(sent.length, 2, 'a refused choice never reaches the machine')
+})
+
+test('an older machine states no choices: its start offers neither input and sends neither argument', async () => {
+  const { sent, sessions } = harness(() => answer({ sessionId: SESSION, status: 'starting' }, 'row-1'))
+  const start = sessions.descriptors.find((descriptor) => descriptor.toolName === CODING_SESSION_TOOL_NAMES.start)!
+  const properties = (start.inputSchema as { properties: Record<string, unknown> }).properties
+  assert.equal(properties.model, undefined)
+  assert.equal(properties.effort, undefined)
+  const refused = await sessions.execute(CODING_SESSION_TOOL_NAMES.start, { model: 'opus', root: 'nessie', task: 'x' }, 'call-1')
+  assert.match(refused.output, /too old to choose a model: leave model out to use its default/)
+  assert.equal(sent.length, 0)
+  await sessions.execute(CODING_SESSION_TOOL_NAMES.start, { root: 'nessie', task: 'x' }, 'call-2')
+  assert.deepEqual((sent[0]!.args as { arguments: unknown }).arguments, { agent: 'claude', prompt: 'x', root: 'nessie' })
+})
+
 test('a send in a run that never read the session still owes the next turn, from the turn the send reports', async () => {
   let reads = 0
   const { sessions } = harness((call) => {
