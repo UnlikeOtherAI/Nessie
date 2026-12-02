@@ -239,7 +239,8 @@
       "Bir web sitesi sohbet ajanı, başka yerlerde ne görebilirse görsün, yalnızca sizin seçtiğiniz klasörleri okur.",
       "Bir ajan, tek bir sohbete saatte en fazla 8 ve günde 30 otomatik yanıt gönderir.",
       "<strong>Kişisel</strong> olarak bağladığınız bir e-posta adresi kendi postanız olarak kalır ve <strong>Yalnızca siz</strong> olarak işaretlenir. Yalnızca paylaşırsanız bir ekip kanalı olur.",
-      "Bir e-posta adresini yeniden adlandırmak veya ona yeni bir parola vermek için <strong>Posta kutusu ayarlarını aç</strong> seçeneğini belirleyin ya da kanalını açın, ardından <strong>Düzenle</strong>'ye basın. Hiçbir bağlantı kesilmez ve adres için ayarlanmış her şey olduğu gibi kalır."
+      "Bir e-posta adresini yeniden adlandırmak veya ona yeni bir parola vermek için <strong>Posta kutusu ayarlarını aç</strong> seçeneğini belirleyin ya da kanalını açın, ardından <strong>Düzenle</strong>'ye basın. Hiçbir bağlantı kesilmez ve adres için ayarlanmış her şey olduğu gibi kalır.",
+      "Yalnızca Clients için bağladığınız bir adres, özel posta kutunuz da olabilir. Adresi <strong>E-posta bağla</strong> penceresine girin ve <strong>Özel posta kutum olarak kullan</strong> seçeneğini belirleyin. Nessie zaten sahip olduğu parolayı kullanır ve Clients kanalı olduğu gibi kalır."
     ]
   },
   "recovery": {

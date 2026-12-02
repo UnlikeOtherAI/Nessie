@@ -239,7 +239,8 @@
       "En agent for chat på nettsiden leser bare mappene du valgte, uansett hva den ellers kan se andre steder.",
       "En agent sender høyst 8 automatiske svar i timen og 30 per dag til én samtale.",
       "En e-postadresse du kobler til som <strong>Personlig</strong>, forblir din egen post, merket med <strong>Bare deg</strong>. Den blir en teamkanal bare hvis du deler den.",
-      "For å gi en e-postadresse nytt navn eller nytt passord velger du <strong>Åpne postboksinnstillinger</strong> eller åpner kanalen dens og trykker på <strong>Rediger</strong>. Ingenting kobles fra, og alt som er satt opp for adressen, blir som det er."
+      "For å gi en e-postadresse nytt navn eller nytt passord velger du <strong>Åpne postboksinnstillinger</strong> eller åpner kanalen dens og trykker på <strong>Rediger</strong>. Ingenting kobles fra, og alt som er satt opp for adressen, blir som det er.",
+      "En adresse du bare har koblet til for Clients, kan også bli din private postkasse. Skriv den inn i <strong>Koble til e-post</strong> og velg <strong>Bruk som min private postkasse</strong>. Nessie bruker passordet det allerede har, og kanalen i Clients forblir som den er."
     ]
   },
   "recovery": {

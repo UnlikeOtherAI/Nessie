@@ -239,7 +239,8 @@
       "Un agent de chat de site web ne lit que les dossiers que vous avez choisis, quoi qu’il puisse voir ailleurs.",
       "Un agent envoie au plus 8 réponses automatiques par heure et 30 par jour à une même conversation.",
       "Une adresse e-mail que vous connectez en tant que <strong>Personnel</strong> reste votre propre courrier, marqué <strong>Vous uniquement</strong>. Elle ne devient un canal d’équipe que si vous la partagez.",
-      "Pour renommer une adresse e-mail ou lui donner un nouveau mot de passe, choisissez <strong>Ouvrir les réglages de la boîte</strong> ou ouvrez son canal, puis appuyez sur <strong>Modifier</strong>. Rien n'est déconnecté, et tout ce qui était configuré pour l'adresse reste en place."
+      "Pour renommer une adresse e-mail ou lui donner un nouveau mot de passe, choisissez <strong>Ouvrir les réglages de la boîte</strong> ou ouvrez son canal, puis appuyez sur <strong>Modifier</strong>. Rien n'est déconnecté, et tout ce qui était configuré pour l'adresse reste en place.",
+      "Une adresse que vous avez connectée uniquement pour Clients peut aussi devenir votre boîte privée. Saisissez-la dans <strong>Connecter un e-mail</strong> et choisissez <strong>Utiliser comme ma boîte privée</strong>. Nessie utilise le mot de passe qu'il possède déjà, et le canal Clients reste tel quel."
     ]
   },
   "recovery": {

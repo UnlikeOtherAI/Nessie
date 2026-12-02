@@ -239,7 +239,8 @@
       "Agent za razgovor na sajtu čita samo fascikle koje ste izabrali, bez obzira na to šta drugde može da vidi.",
       "Agent šalje najviše 8 automatskih odgovora na sat i 30 dnevno jednom razgovoru.",
       "Imejl adresa koju povežete kao <strong>Lični</strong> ostaje vaša lična pošta, označena sa <strong>Samo vi</strong>. Postaje timski kanal samo ako je podelite.",
-      "Da biste preimenovali imejl adresu ili joj postavili novu lozinku, izaberite <strong>Otvori podešavanja sandučeta</strong> ili otvorite njen kanal, a zatim pritisnite <strong>Izmeni</strong>. Ništa se ne prekida i sve što je podešeno za tu adresu ostaje kako jeste."
+      "Da biste preimenovali imejl adresu ili joj postavili novu lozinku, izaberite <strong>Otvori podešavanja sandučeta</strong> ili otvorite njen kanal, a zatim pritisnite <strong>Izmeni</strong>. Ništa se ne prekida i sve što je podešeno za tu adresu ostaje kako jeste.",
+      "Adresa koju ste povezali samo za Klijente može postati i vaše privatno sanduče. Unesite je u <strong>Poveži e-poštu</strong> i izaberite <strong>Koristi kao moje privatno sanduče</strong>. Nessie koristi lozinku koju već ima, a kanal u Klijentima ostaje kakav jeste."
     ]
   },
   "recovery": {

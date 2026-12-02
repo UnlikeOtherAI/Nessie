@@ -239,7 +239,8 @@
       "L'agent d'un xat web només llegeix les carpetes que has triat, encara que pugui veure altres coses en un altre lloc.",
       "Un agent envia com a màxim 8 respostes automàtiques per hora i 30 al dia a una mateixa conversa.",
       "Una adreça de correu que connectes com a <strong>Personal</strong> continua sent el teu correu propi, marcat amb <strong>Només tu</strong>. Només es converteix en un canal d'equip si la comparteixes.",
-      "Per canviar el nom d'una adreça de correu o posar-hi una contrasenya nova, tria <strong>Obre la configuració de la bústia</strong> o obre el seu canal i prem <strong>Edita</strong>. No es desconnecta res, i tot el que hi havia configurat per a l'adreça es manté igual."
+      "Per canviar el nom d'una adreça de correu o posar-hi una contrasenya nova, tria <strong>Obre la configuració de la bústia</strong> o obre el seu canal i prem <strong>Edita</strong>. No es desconnecta res, i tot el que hi havia configurat per a l'adreça es manté igual.",
+      "Una adreça que has connectat només per a Clients també pot ser la teva bústia privada. Introdueix-la a <strong>Connecta el correu</strong> i tria <strong>Fes-la servir com a bústia privada</strong>. Nessie fa servir la contrasenya que ja té, i el canal de Clients es queda com està."
     ]
   },
   "recovery": {

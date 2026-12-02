@@ -239,7 +239,8 @@
       "Agent czatu na stronie czyta tylko wybrane przez ciebie foldery, cokolwiek innego mógłby widzieć gdzie indziej.",
       "Agent wysyła najwyżej 8 automatycznych odpowiedzi na godzinę i 30 dziennie do jednej rozmowy.",
       "Adres e-mail połączony jako <strong>Osobisty</strong> pozostaje twoją prywatną pocztą, oznaczoną jako <strong>Tylko ty</strong>. Staje się kanałem zespołu tylko wtedy, gdy go udostępnisz.",
-      "Aby zmienić nazwę adresu e-mail lub nadać mu nowe hasło, wybierz <strong>Otwórz ustawienia skrzynki</strong> albo otwórz jego kanał, a potem naciśnij <strong>Edytuj</strong>. Nic nie zostaje rozłączone, a wszystko, co ustawiono dla tego adresu, pozostaje bez zmian."
+      "Aby zmienić nazwę adresu e-mail lub nadać mu nowe hasło, wybierz <strong>Otwórz ustawienia skrzynki</strong> albo otwórz jego kanał, a potem naciśnij <strong>Edytuj</strong>. Nic nie zostaje rozłączone, a wszystko, co ustawiono dla tego adresu, pozostaje bez zmian.",
+      "Adres połączony tylko na potrzeby Clients może też zostać twoją prywatną skrzynką. Wpisz go w oknie <strong>Połącz e-mail</strong> i wybierz <strong>Użyj jako mojej prywatnej skrzynki</strong>. Nessie używa hasła, które już ma, a kanał w Clients pozostaje bez zmian."
     ]
   },
   "recovery": {

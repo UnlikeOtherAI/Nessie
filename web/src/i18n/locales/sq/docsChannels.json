@@ -239,7 +239,8 @@
       "Një agjent i bisedës në faqe lexon vetëm dosjet që keni zgjedhur, pavarësisht nga çfarë mund të shohë gjetkë.",
       "Një agjent dërgon më së shumti 8 përgjigje automatike në orë dhe 30 në ditë për një bisedë.",
       "Një adresë emaili që lidhni si <strong>Personal</strong> mbetet posta juaj personale, e shënuar me <strong>Vetëm ju</strong>. Bëhet kanal ekipi vetëm nëse e ndani.",
-      "Për të riemërtuar një adresë email-i ose për t'i vendosur një fjalëkalim të ri, zgjidhni <strong>Hap cilësimet e kutisë postare</strong> ose hapni kanalin e saj, pastaj shtypni <strong>Ndrysho</strong>. Asgjë nuk shkëputet dhe gjithçka e konfiguruar për adresën mbetet siç është."
+      "Për të riemërtuar një adresë email-i ose për t'i vendosur një fjalëkalim të ri, zgjidhni <strong>Hap cilësimet e kutisë postare</strong> ose hapni kanalin e saj, pastaj shtypni <strong>Ndrysho</strong>. Asgjë nuk shkëputet dhe gjithçka e konfiguruar për adresën mbetet siç është.",
+      "Një adresë që e keni lidhur vetëm për Klientët mund të bëhet edhe kutia juaj postare private. Shkruajeni te <strong>Lidh email-in</strong> dhe zgjidhni <strong>Përdor si kutinë time postare private</strong>. Nessie përdor fjalëkalimin që e ka tashmë, dhe kanali te Klientët mbetet siç është."
     ]
   },
   "recovery": {

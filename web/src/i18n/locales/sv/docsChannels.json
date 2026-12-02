@@ -239,7 +239,8 @@
       "En agent i webbplatschatten läser bara de mappar du valt, oavsett vad den annars kan se på andra ställen.",
       "En agent skickar högst 8 automatiska svar per timme och 30 per dygn till en och samma konversation.",
       "En e-postadress som du ansluter som <strong>Personlig</strong> förblir din egen post, markerad med <strong>Endast du</strong>. Den blir en teamkanal först om du delar den.",
-      "Om du vill byta namn på en e-postadress eller ge den ett nytt lösenord väljer du <strong>Öppna postlådans inställningar</strong> eller öppnar dess kanal och trycker på <strong>Redigera</strong>. Inget kopplas från, och allt som är inställt för adressen förblir som det är."
+      "Om du vill byta namn på en e-postadress eller ge den ett nytt lösenord väljer du <strong>Öppna postlådans inställningar</strong> eller öppnar dess kanal och trycker på <strong>Redigera</strong>. Inget kopplas från, och allt som är inställt för adressen förblir som det är.",
+      "En adress som du bara har anslutit för Clients kan också bli din privata brevlåda. Ange den i <strong>Anslut e-post</strong> och välj <strong>Använd som min privata brevlåda</strong>. Nessie använder lösenordet det redan har, och kanalen i Clients förblir som den är."
     ]
   },
   "recovery": {

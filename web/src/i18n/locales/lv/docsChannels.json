@@ -239,7 +239,8 @@
       "Tīmekļa vietnes tērzēšanas aģents lasa tikai mapes, ko izvēlējāties, lai gan citur tas varētu redzēt vairāk.",
       "Aģents nosūta ne vairāk kā 8 automātiskas atbildes stundā un 30 dienā vienai sarunai.",
       "E-pasta adrese, ko savienojat kā <strong>Personīgs</strong>, paliek jūsu pašu pasts, atzīmēts ar <strong>Tikai jums</strong>. Tā kļūst par komandas kanālu tikai tad, ja to kopīgojat.",
-      "Lai pārdēvētu e-pasta adresi vai piešķirtu tai jaunu paroli, izvēlieties <strong>Atvērt pastkastes iestatījumus</strong> vai atveriet tās kanālu un nospiediet <strong>Rediģēt</strong>. Nekas netiek atvienots, un viss, kas adresei ir iestatīts, paliek nemainīgs."
+      "Lai pārdēvētu e-pasta adresi vai piešķirtu tai jaunu paroli, izvēlieties <strong>Atvērt pastkastes iestatījumus</strong> vai atveriet tās kanālu un nospiediet <strong>Rediģēt</strong>. Nekas netiek atvienots, un viss, kas adresei ir iestatīts, paliek nemainīgs.",
+      "Adrese, ko pievienojāt tikai Klientiem, var kļūt arī par jūsu privāto pastkasti. Ievadiet to logā <strong>Pievienot e-pastu</strong> un izvēlieties <strong>Izmantot kā manu privāto pastkasti</strong>. Nessie izmanto paroli, kas tam jau ir, un Klientu kanāls paliek tāds, kāds ir."
     ]
   },
   "recovery": {
