@@ -418,6 +418,7 @@
       "CRM_FIELD_NOT_FOUND": "La modification n’a pas été enregistrée. Vérifiez vos droits CRM et réessayez.",
       "CRM_AUTHORITY_CHANGED": "Le CRM a changé. Rechargez cette page avant d’enregistrer.",
       "CRM_SCHEMA_CHANGED": "Le CRM a changé. Rechargez cette page avant d’enregistrer.",
+      "CRM_SCHEMA_CONFLICT": "Le CRM a refusé la modification, car elle est en conflit avec la définition actuelle du champ. Rien n’a été enregistré.",
       "CRM_RECORD_CHANGED": "Le CRM a changé. Rechargez cette page avant d’enregistrer.",
       "CRM_AFFILIATION_PLACE_REQUIRED": "Complétez les champs obligatoires. Une affiliation nécessite une personne et une entreprise ou un lieu.",
       "CRM_OBSERVATION_PERIOD_INVALID": "Choisissez des dates valides ; le début ne peut pas être postérieur à la fin.",

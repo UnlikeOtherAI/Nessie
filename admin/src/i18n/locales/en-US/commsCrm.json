@@ -417,6 +417,7 @@
       "CRM_FIELD_NOT_FOUND": "The change was not saved. Check your CRM permissions and try again.",
       "CRM_AUTHORITY_CHANGED": "The CRM changed. Reload this page before saving again.",
       "CRM_SCHEMA_CHANGED": "The CRM changed. Reload this page before saving again.",
+      "CRM_SCHEMA_CONFLICT": "The CRM refused this change because it conflicts with the field's existing definition. Nothing was saved.",
       "CRM_RECORD_CHANGED": "The CRM changed. Reload this page before saving again.",
       "CRM_AFFILIATION_PLACE_REQUIRED": "Complete the required fields. An affiliation needs a person and a business or location.",
       "CRM_OBSERVATION_PERIOD_INVALID": "Choose valid period dates, with the start no later than the end.",
