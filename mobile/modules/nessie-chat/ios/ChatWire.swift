@@ -77,5 +77,13 @@ final class ChatRedirects: NSObject, URLSessionTaskDelegate, @unchecked Sendable
 
 struct ChatFailure: LocalizedError {
   let message: String
+  /// What the server answered, when it did: a refusal carries its status and its machine code.
+  var status: Int?
+  var code = ""
   var errorDescription: String? { message }
+  /// A 4xx answer is known not to have accepted a request. Transport failures and 5xx leave the outcome unknown.
+  var refusedDefinitively: Bool {
+    guard let status else { return false }
+    return (400..<500).contains(status) && ![408, 429].contains(status)
+  }
 }

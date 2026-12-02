@@ -1,7 +1,4 @@
-import AVFoundation
-import PhotosUI
 import SwiftUI
-import UniformTypeIdentifiers
 
 private struct NativeRun: Identifiable {
   let id: String
@@ -48,7 +45,6 @@ struct ChatConversation: View {
   let mentions: ChatMentions
   let navigate: (String) -> Void
   let inline: Bool
-  @Bindable private var composerDraft: ChatComposerDraft
 
   init(
     api: ChatAPI, channel: ChatValue, thread: String, root: String?, agents: [ChatValue],
@@ -62,7 +58,6 @@ struct ChatConversation: View {
     self.mentions = mentions
     self.navigate = navigate
     self.inline = inline
-    composerDraft = api.drafts.composer(channel: channel.id, thread: thread, replyRoot: root)
     if let page = api.preparedTranscript, page.thread == thread, page.root == root {
       _rows = State(initialValue: page.messages)
       _parent = State(initialValue: page.parent)
@@ -85,11 +80,6 @@ struct ChatConversation: View {
   @State private var runs: [NativeRun] = []
   @State private var error: String?
   @State private var openingMention = false
-  @FocusState private var composing: Bool
-  @State private var showFiles = false
-  @State private var showPhotos = false
-  @State private var photo: PhotosPickerItem?
-  @State private var more = false
   @State private var emoji: NamedSheet?
   @State private var thought: NamedSheet?
   @State private var edit: NamedSheet?
@@ -100,7 +90,6 @@ struct ChatConversation: View {
   @State private var editingMessage = false
   @State private var editError: String?
   @State private var markingUnread: Set<String> = []
-  @State private var recorder: AVAudioRecorder?
   @State private var sections = false
   @MainActor private func openMention(_ user: String) {
     guard !openingMention else { return }
@@ -116,20 +105,7 @@ struct ChatConversation: View {
   }
   private var base: String { "/api/threads/" + thread }
   private var roomPath: String { "/channels/" + channel.id + "/threads/" + thread }
-  private var canPost: Bool {
-    guard channel["viewerCanPost"] != .flag(false) else { return false }
-    guard root != nil else { return true }
-    guard let parent else { return false }
-    return parent["deletedAt"] == .null && !parent["requiresConfirmation"].yes
-  }
   private var displayRows: [ChatValue] { (parent.map { [$0] } ?? []) + rows }
-  private var mentionPrefix: String? {
-    guard let word = composerDraft.text.split(whereSeparator: \.isWhitespace).last,
-      word.hasPrefix("@"),
-      composerDraft.text.last?.isWhitespace != true
-    else { return nil }
-    return String(word.dropFirst())
-  }
   @MainActor private func refresh(older: Bool = false) async throws {
     if !older { transcriptRequest += 1 }
     let request = transcriptRequest
@@ -239,78 +215,6 @@ struct ChatConversation: View {
       do { try await op() } catch  where !Task.isCancelled {
         self.error = error.localizedDescription
       } catch {}
-    }
-  }
-  private func send() {
-    guard canPost, !composerDraft.sending, !composerDraft.attachmentBusy else { return }
-    composerDraft.sending = true
-    let text = composerDraft.text.trimmingCharacters(in: .whitespacesAndNewlines)
-    let messageKey = composerDraft.messageKey
-    let attachmentIds = composerDraft.attachments.map(\.id)
-    var body: [String: Any] = [
-      "content": text, "clientMessageId": messageKey.uuidString, "attachmentIds": attachmentIds,
-    ]
-    if let root {
-      body["rootMessageId"] = root
-      body["alsoSendToChannel"] = composerDraft.alsoSend
-    }
-    body["agentMentions"] = composerDraft.mentions.filter { text.contains("@" + $0.value) }.keys.map
-    {
-      ["type": "agent", "agentId": $0]
-    }
-    work {
-      defer { composerDraft.sending = false }
-      try await api.get(base + "/messages", "POST", body)
-      composing = false
-      if composerDraft.messageKey == messageKey {
-        composerDraft.clear()
-      } else {
-        composerDraft.attachments.removeAll { attachmentIds.contains($0.id) }
-      }
-      try await refresh()
-    }
-  }
-  private func upload(_ data: Data, name: String, mime: String) async throws {
-    let result = try await api.upload(data, name: name, mime: mime)
-    composerDraft.attachments.append(result)
-  }
-  private func listen() {
-    if let recorder {
-      recorder.stop()
-      self.recorder = nil
-      try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
-      composerDraft.attachmentBusy = true
-      work {
-        defer {
-          composerDraft.attachmentBusy = false
-          try? FileManager.default.removeItem(at: recorder.url)
-        }
-        try await upload(Data(contentsOf: recorder.url), name: "voice.m4a", mime: "audio/mp4")
-      }
-    } else {
-      AVAudioSession.sharedInstance().requestRecordPermission { yes in
-        DispatchQueue.main.async {
-          guard yes else {
-            error = L("Microphone access is required to record.")
-            return
-          }
-          do {
-            let session = AVAudioSession.sharedInstance()
-            try session.setCategory(.playAndRecord, mode: .default, options: [.defaultToSpeaker])
-            try session.setActive(true)
-            let url = FileManager.default.temporaryDirectory.appendingPathComponent(
-              UUID().uuidString + ".m4a")
-            let next = try AVAudioRecorder(
-              url: url,
-              settings: [
-                AVFormatIDKey: kAudioFormatMPEG4AAC, AVSampleRateKey: 44100,
-                AVNumberOfChannelsKey: 1,
-              ])
-            guard next.record() else { throw ChatFailure(message: L("Recording could not start.")) }
-            recorder = next
-          } catch { self.error = error.localizedDescription }
-        }
-      }
     }
   }
   private func react(_ id: String, _ glyph: String) {
@@ -457,88 +361,6 @@ struct ChatConversation: View {
       }
     }.padding(.horizontal, 14).padding(.vertical, 7)
   }
-  private var composer: some View {
-    let placeholder = root == nil ? String(format: L("Message #%@"), channel.label) : L("Reply to thread")
-    return VStack(alignment: .leading, spacing: 6) {
-      if root != nil {
-        Toggle(String(format: L("Also send to #%@"), channel.label), isOn: $composerDraft.alsoSend)
-          .font(.caption)
-          .foregroundStyle(palette.text).tint(palette.contentAccent)
-          .fixedSize().disabled(composerDraft.sending)
-      }
-      if let prefix = mentionPrefix {
-        ScrollView(.horizontal, showsIndicators: false) {
-          HStack {
-            ForEach(
-              agents.filter { prefix.isEmpty || $0.label.localizedCaseInsensitiveContains(prefix) }
-                .prefix(8), id: \.id
-            ) { agent in
-              Button("@" + agent.label) {
-                composerDraft.text =
-                  String(composerDraft.text.dropLast(prefix.count + 1)) + "@" + agent.label + " "
-                composerDraft.mentions[agent.id] = agent.label
-              }.tint(palette.link).disabled(composerDraft.sending)
-            }
-          }
-        }
-      }
-      ForEach(composerDraft.attachments, id: \.id) { f in
-        HStack {
-          Label(f["filename"].text, systemImage: "paperclip").font(.footnote).foregroundStyle(palette.text)
-          Button {
-            composerDraft.attachmentBusy = true
-            work {
-              defer { composerDraft.attachmentBusy = false }
-              try await api.get("/api/attachments/" + f.id, "DELETE")
-              composerDraft.attachments.removeAll { $0.id == f.id }
-            }
-          } label: {
-            Image(systemName: "xmark.circle").foregroundStyle(palette.text).frame(width: 44, height: 44)
-          }.accessibilityLabel(L("Remove attachment"))
-            .disabled(composerDraft.sending || composerDraft.attachmentBusy)
-        }
-      }
-      HStack(alignment: .bottom, spacing: 8) {
-        Button {
-          more = true
-        } label: {
-          Image(systemName: "plus.circle").font(.title2).foregroundStyle(palette.text).frame(width: 44, height: 44)
-        }.accessibilityLabel(L("Add to message"))
-          .disabled(composerDraft.sending || composerDraft.attachmentBusy)
-        TextField(
-          placeholder,
-          text: $composerDraft.text,
-          prompt: Text(placeholder).foregroundColor(palette.textMuted),
-          axis: .vertical
-        )
-        .foregroundStyle(palette.text).tint(palette.link)
-        .focused($composing).lineLimit(1...6).padding(.vertical, 6).disabled(composerDraft.sending)
-        if composerDraft.attachmentBusy {
-          ProgressView().tint(palette.link).frame(width: 44, height: 44)
-        } else if composerDraft.text.isEmpty && composerDraft.attachments.isEmpty {
-          Button {
-            listen()
-          } label: {
-            Image(systemName: recorder == nil ? "mic" : "stop.circle.fill").font(.title2)
-              .foregroundStyle(recorder == nil ? palette.text : palette.danger)
-              .frame(width: 44, height: 44)
-          }.accessibilityLabel(L(recorder == nil ? "Record voice message" : "Stop recording"))
-        } else {
-          Button(action: send) {
-            Image(systemName: "arrow.up").font(.headline).foregroundStyle(palette.contentOnAccent)
-              .frame(width: 36, height: 36).background(palette.contentAccent, in: Circle())
-              .frame(width: 44, height: 44).contentShape(Rectangle())
-          }
-          .disabled(composerDraft.sending || !canPost).accessibilityLabel(L("Send message"))
-        }
-      }.padding(8).background(palette.controlSurface, in: RoundedRectangle(cornerRadius: 20))
-    }.padding(.horizontal, 12).padding(.vertical, 6)
-      .confirmationDialog(L("Add to message"), isPresented: $more) {
-        Button(L("Photos and videos")) { showPhotos = true }
-        Button(L("Choose file")) { showFiles = true }
-        Button(L("Emoji")) { emoji = .init(id: "draft") }
-      }
-  }
   private var transcript: some View {
     let visible = displayRows.filter { m in
       m["role"].text != "system" || (workEventLabel(m["metadata"]["ticketWorkEvent"]["kind"].text) != nil
@@ -609,7 +431,9 @@ struct ChatConversation: View {
             }
           }
         case .composer:
-          if canPost { composer }
+          ChatComposerSlot(
+            api: api, channel: channel, thread: thread, root: root, parent: parent, agents: agents,
+            mentions: mentions, navigate: navigate, refresh: { try await refresh() })
         }
       }
     }
@@ -628,50 +452,9 @@ struct ChatConversation: View {
       guard !inline, scenePhase == .active else { return }
       await observeChannelEvents()
     }
-    .onDisappear {
-      if let recorder {
-        recorder.stop()
-        try? FileManager.default.removeItem(at: recorder.url)
-        try? AVAudioSession.sharedInstance().setActive(false)
-        self.recorder = nil
-      }
-    }
-    .fileImporter(isPresented: $showFiles, allowedContentTypes: [.item]) { result in
-      guard case .success(let url) = result else { return }
-      composerDraft.attachmentBusy = true
-      work {
-        defer { composerDraft.attachmentBusy = false }
-        let access = url.startAccessingSecurityScopedResource()
-        defer { if access { url.stopAccessingSecurityScopedResource() } }
-        try await upload(
-          Data(contentsOf: url), name: url.lastPathComponent,
-          mime: UTType(filenameExtension: url.pathExtension)?.preferredMIMEType
-            ?? "application/octet-stream")
-      }
-    }
-    .photosPicker(
-      isPresented: $showPhotos, selection: $photo, matching: .any(of: [.images, .videos])
-    )
-    .onChange(of: photo) { item in
-      guard let item else { return }
-      composerDraft.attachmentBusy = true
-      work {
-        defer {
-          composerDraft.attachmentBusy = false
-          photo = nil
-        }
-        guard let bytes = try await item.loadTransferable(type: Data.self) else {
-          throw ChatFailure(message: L("Could not read the selected file."))
-        }
-        let type = item.supportedContentTypes.first ?? .data
-        try await upload(
-          bytes, name: "attachment." + (type.preferredFilenameExtension ?? "bin"),
-          mime: type.preferredMIMEType ?? "application/octet-stream")
-      }
-    }
     .sheet(item: $emoji) { target in
       ChatEmojiSheet { glyph in
-        if target.id == "draft" { composerDraft.text += glyph } else { react(target.id, glyph) }
+        react(target.id, glyph)
         emoji = nil
       }.presentationDetents([.medium, .large]).presentationDragIndicator(.visible)
     }
