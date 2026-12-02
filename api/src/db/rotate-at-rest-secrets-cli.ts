@@ -1,9 +1,6 @@
 import { pathToFileURL } from 'node:url'
 
 import { loadConfig, resolveEncryptionKeyRing } from '@nessie/config'
-import { disconnectPrismaClient, getPrismaClient } from '@nessie/db'
-
-import { AtRestSecretRotationError, rotateDurableAtRestSecrets } from '../services/at-rest-secret-rotation.js'
 
 const parseBatchSize = (args: readonly string[]): number | undefined => {
   if (args.length === 0) return undefined
@@ -28,23 +25,27 @@ const exitCodeFor = (result: Record<string, { conflicts: number }>): 0 | 2 =>
  * route: operators run it after deploying an active ring with retained roots.
  */
 const main = async (): Promise<0 | 1 | 2> => {
-  let prisma: ReturnType<typeof getPrismaClient> | undefined
+  let disconnect: (() => Promise<void>) | undefined
+  let rotation: typeof import('../services/at-rest-secret-rotation.js') | undefined
   try {
     const batchSize = parseBatchSize(process.argv.slice(2))
     const config = loadConfig()
     const encryptionKeyRing = resolveEncryptionKeyRing(config, config.auth.secret)
-    prisma = getPrismaClient()
-    const result = await rotateDurableAtRestSecrets(prisma, encryptionKeyRing, {
+    const db = await import('@nessie/db')
+    rotation = await import('../services/at-rest-secret-rotation.js')
+    const prisma = db.getPrismaClient()
+    disconnect = db.disconnectPrismaClient
+    const result = await rotation.rotateDurableAtRestSecrets(prisma, encryptionKeyRing, {
       ...(batchSize === undefined ? {} : { batchSize }),
     })
     console.log(JSON.stringify(result))
     return exitCodeFor(result)
   } catch (error) {
     // Prisma errors and parser causes can include the input passed to a store.
-    console.error('At-rest secret rotation failed:', error instanceof AtRestSecretRotationError ? error.message : error)
+    console.error('At-rest secret rotation failed:', rotation && error instanceof rotation.AtRestSecretRotationError ? error.message : error)
     return 1
   } finally {
-    if (prisma) await disconnectPrismaClient()
+    await disconnect?.()
   }
 }
 

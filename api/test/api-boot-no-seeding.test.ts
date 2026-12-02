@@ -21,7 +21,7 @@ import test from 'node:test'
  * puts the work back on the boot path.
  */
 const bootSource = readFileSync(
-  resolve(import.meta.dirname, '../src/index.ts'),
+  resolve(import.meta.dirname, '../src/server.ts'),
   'utf8',
 )
 

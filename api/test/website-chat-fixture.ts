@@ -52,6 +52,7 @@ export const websiteChatWorld = async (
     beside?: (app: FastifyInstance) => void
     /** The replica's open events waits, when a test bounds them itself. */
     heldPolls?: WebsiteChatPublicDeps['heldPolls']
+    rateLimitClock?: () => number
     welcomeTranslation?: WebsiteChatPublicDeps['welcomeTranslation']
     modelConfig?: ModelConfig
     ledgerIdentity?: LedgerIdentityService | null
@@ -125,7 +126,7 @@ export const websiteChatWorld = async (
     prisma,
     humanAuthority: options.humanAuthority,
     lifecycle,
-    rateLimiter: new RateLimiter(prisma),
+    rateLimiter: new RateLimiter(prisma, undefined, undefined, options.rateLimitClock),
     ...(options.heldPolls ? { heldPolls: options.heldPolls } : {}),
     ...(options.welcomeTranslation ? { welcomeTranslation: options.welcomeTranslation } : {}),
     ...(options.modelConfig ? { modelConfig: options.modelConfig } : {}),
