@@ -1,4 +1,4 @@
-import { BASIC_CATALOG_ID, readIntegrationUiCards } from './basic-chat-surface.js'
+import { BASIC_CATALOG_ID, inspectIntegrationUiCards, readIntegrationUiCards } from './basic-chat-surface.js'
 import { CHAT_CATALOG_ID, catalogDiscovery, chatCatalogPaths, catalogDefinitions } from './chat-catalog.js'
 export { AGENT_CARD_CATALOG_ID, CHAT_CATALOG_ID, catalogDiscovery, chatCatalogPaths, catalogDefinitions } from './chat-catalog.js'
 import { AgentCardMessageMetadataSchema } from './agent-card-message-schema.js'
@@ -24,7 +24,7 @@ import { readVoiceCallRecord } from './voice.js'
 import { WorkflowPreviewMessageMetadataSchema } from './workflow-preview.js'
 import { readWebSearchCard } from './web-search-card.js'
 import { chatComponentMessageParts as messageParts, chatComponentCardKinds as cardKinds,
-  readChatComponents, type ChatComponentName, type ChatSurface } from './chat-surface-wire.js'
+  readChatComponentPlan, readChatComponents, type ChatComponentName, type ChatSurface } from './chat-surface-wire.js'
 
 export { ChatSurfaceSchema, readChatComponents, type ChatComponentName, type ChatSurface } from './chat-surface-wire.js'
 
@@ -118,6 +118,21 @@ export function resolveMessageChatComponents(
   if (!ordered) return
   const available = messageComponents(metadata, role)
   return ordered.filter(name => available.includes(name))
+}
+
+/** Known cards retain their validation when another part needs a text version. */
+export function resolveMessageChatComponentPlan(
+  wire: unknown, messageId: string, threadId: string, metadata: unknown, role?: string,
+) {
+  const available = messageComponents(metadata, role)
+  const plan = wire === undefined ? { known: available, unsupported: false }
+    : readChatComponentPlan(wire, messageId, threadId)
+  const unsupportedIntegration = (wire === undefined || plan?.known.includes('IntegrationResults') === true)
+    && inspectIntegrationUiCards(metadata).unsupported
+  return {
+    components: plan?.known.filter(name => available.includes(name)),
+    unsupported: plan?.unsupported === true || unsupportedIntegration,
+  }
 }
 
 // Generate the published vocabulary from the same registry used for projection.

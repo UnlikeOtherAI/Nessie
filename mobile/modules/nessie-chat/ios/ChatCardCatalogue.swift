@@ -56,19 +56,21 @@ enum ChatCardCatalogue {
   struct Plan: Equatable {
     var components: [String] = []
     var unknown = 0
+    var unsupportedIntegration = false
   }
 
-  static func plan(for message: ChatValue, integrationCount: Int) -> Plan {
+  static func plan(for message: ChatValue, integrationCount: Int, unsupportedIntegration: Bool = false) -> Plan {
     guard message["restricted"] != .flag(true), message["deletedAt"] == .null else { return Plan() }
     let available = messageComponents(
       message["metadata"], role: message["role"].text, integrationCount: integrationCount)
     let wire = message["chatSurface"]
     // Older servers send no graph: the message's own metadata decides.
-    if wire == .null { return Plan(components: available) }
+    if wire == .null { return Plan(components: available, unsupportedIntegration: unsupportedIntegration) }
     guard let ordered = surfaceOrder(wire, message) else { return Plan() }
     return Plan(
       components: ordered.filter { available.contains($0) },
-      unknown: ordered.filter { !known.contains($0) }.count)
+      unknown: ordered.filter { !known.contains($0) }.count,
+      unsupportedIntegration: unsupportedIntegration && ordered.contains("IntegrationResults"))
   }
 
   /// A supplied graph is flat: one Column of Nessie components that each read `/source`. Reject the
@@ -192,5 +194,24 @@ enum ChatCardCatalogue {
     case "TicketWorkEvent": return role == "system" && metadata["ticketWorkEvent"].isObject
     default: return false
     }
+  }
+}
+
+struct ChatCardTextRequest: Hashable {
+  let threadID: String
+  let messageID: String
+  let locale: String
+  let generation: String
+  private let revision: [ChatValue]
+
+  init?(_ message: ChatValue, locale: String, unsupported: Bool, generation: String) {
+    guard unsupported, message["role"].text == "assistant", message["restricted"] != .flag(true),
+      message["deletedAt"] == .null, message["id"].isUUID, message["threadId"].isUUID
+    else { return nil }
+    threadID = message["threadId"].text
+    messageID = message.id
+    self.locale = locale
+    self.generation = generation
+    revision = ["createdAt", "editedAt", "content", "chatSurface", "metadata"].map { message[$0] }
   }
 }

@@ -7,23 +7,30 @@ enum IntegrationResult {
 
   /// At most four distinct Basic surfaces out of 32 examined, in message order.
   static func read(_ metadata: ChatValue) -> [IntegrationResult] {
+    inspect(metadata).results
+  }
+
+  static func inspect(_ metadata: ChatValue) -> (results: [IntegrationResult], unsupported: Bool) {
     var ids = Set<String>()
     var examined = 0
     var output: [IntegrationResult] = []
+    var unsupported = false
     for item in metadata["uiCards"].items {
       guard case .object(let fields) = item else { continue }
       if fields["version"] != nil || fields["createSurface"] != nil {
         examined += 1
-        if examined <= 32, ids.count < 4, let surface = BasicChatSurface(item),
-          ids.insert(surface.id).inserted
-        {
-          output.append(.basic(surface))
+        if examined <= 32, ids.count < 4 {
+          if let surface = BasicChatSurface(item) {
+            if ids.insert(surface.id).inserted { output.append(.basic(surface)) }
+          } else {
+            unsupported = true
+          }
         }
       } else if let card = LegacyIntegrationCard(item) {
         output.append(.legacy(card))
       }
     }
-    return output
+    return (output, unsupported)
   }
 }
 

@@ -29,6 +29,7 @@ const billingNoticeFallback = <SkeletonBlock className="h-10 w-full rounded-md" 
 interface ChannelMessageBodyProps {
   /** A historical reader can inspect this message without acting on its resources. */
   projectedReceipt?: boolean
+  allowCardText?: boolean
   readOnly?: boolean
   message: ThreadMessageRecord
   /** Long text folds behind "Show all" (see ChannelMessageFeed for when). */
@@ -68,6 +69,7 @@ interface ChannelMessageBodyProps {
 // author identity or navigation behavior.
 export const ChannelMessageBody = ({
   projectedReceipt = false,
+  allowCardText = false,
   readOnly = false,
   message,
   folded = false,
@@ -160,6 +162,7 @@ export const ChannelMessageBody = ({
           <ChatMessageSurface
             message={message}
             components={surface.components}
+            unsupportedCard={allowCardText && surface.unsupported && !creditRefusal}
             voiceCall={voiceCall}
             projectedReceipt={projectedReceipt}
             readOnly={readOnly}

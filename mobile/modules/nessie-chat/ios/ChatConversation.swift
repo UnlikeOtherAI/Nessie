@@ -493,16 +493,13 @@ struct ChatConversation: View {
         } else if m["deletedAt"] != .null {
           Text(L("Message deleted")).foregroundStyle(palette.textMuted)
         } else {
-          if !m["content"].text.isEmpty && !ChatCards.replacesText(m) {
-            ChatMarkdown(text: m["content"].text, mentions: mentions, message: m, openMention: openMention)
-              .padding(.leading, m["role"].text == "assistant" ? 8 : 0)
-              .overlay(alignment: .leading) {
-                if m["role"].text == "assistant" {
-                  Rectangle().fill(palette.contentAccent).frame(width: 2)
-                }
-              }
+          let plan = ChatCards.plan(m)
+          if ChatCards.needsTextVersion(plan) || (!m["content"].text.isEmpty && !ChatCards.replacesText(plan)) {
+            ChatMessageProse(message: m, plan: plan, api: api, store: store, recheck: store.cardTextRecheck,
+              mentions: mentions, openMention: openMention)
           }
-          ChatCards(channel: channel, api: api, message: m, navigate: navigate, runChanged: store.requestRefresh)
+          ChatCards(channel: channel, api: api, message: m, plan: plan, navigate: navigate,
+            runChanged: store.requestRefresh)
           if m["attachmentCount"] != .number(0) { MessageFiles(api: api, messageID: m.id) }
           if let origin = m.broadcastRoot, root == nil {
             Button(L("from a thread")) { navigate(roomPath + "/replies/" + origin) }
