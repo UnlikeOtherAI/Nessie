@@ -10,7 +10,7 @@ import { createRouteHarness } from './task-activity-route-harness.js'
 const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
 
 // A chat ticket list reads one page of its pointer through this filter
-// (docs/standards/agent-cards.md → "A ticket list is the fourth presentational
+// (docs/standards/agent-cards.md â†’ "A ticket list is the fourth presentational
 // pointer"): exactly the tickets named, as the viewer may read them.
 runDatabaseTest('GET /api/tasks?ids= answers exactly the named tickets the viewer may read', async (t) => {
   const prisma = new PrismaClient()
@@ -31,8 +31,9 @@ runDatabaseTest('GET /api/tasks?ids= answers exactly the named tickets the viewe
   assert.deepEqual(titles, ['Second', 'Ticket'])
   assert.equal(titles.includes(unasked!.title!), false)
 
-  // Somebody outside the project gets no rows rather than a refusal: the card
+  // Somebody outside a protected project gets no rows: the card
   // counts what is missing instead of failing the whole page.
+  await prisma.project.update({ where: { id: h.ids.projectId }, data: { visibility: 'protected' } })
   h.as(h.ids.outsiderId)
   const outside = await read(`${h.ids.taskId},${second!.id}`)
   assert.equal(outside.statusCode, 200, outside.body)

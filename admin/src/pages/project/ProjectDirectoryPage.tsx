@@ -23,6 +23,9 @@ import { useAuthSession } from '../../providers/AuthSessionProvider'
  * person can see it exists and whom to ask to be added. There are no modify
  * controls on this page at all; a project the viewer may open links to itself.
  */
+const canOpenProject = (entry: ProjectDirectoryDisplayEntry): boolean =>
+  entry.visibility === 'public' || !('access' in entry) || entry.access === 'full'
+
 export const ProjectDirectoryPage = () => {
   const { t } = useTranslation('projects')
   const navigate = useOpenRoute()
@@ -63,9 +66,9 @@ export const ProjectDirectoryPage = () => {
                   layout="fixed"
                   rows={entries}
                   rowKey={(entry) => entry.id}
-                  canOpenRow={(entry) => !('access' in entry) || entry.access === 'full'}
+                  canOpenRow={canOpenProject}
                   onRowClick={(entry) => {
-                    if (!('access' in entry) || entry.access === 'full') void navigate(`/projects/${entry.id}`)
+                    if (canOpenProject(entry)) void navigate(`/projects/${entry.id}`)
                   }}
                   rowActionLabel={(entry) => `${commonT('open')} ${entry.name}`}
                 />
