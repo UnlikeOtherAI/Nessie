@@ -77,15 +77,18 @@ All paths are on the API origin. The web derivations cited are the rules to matc
 | Starred | `GET /api/auth/me` (`preferences.starred`) + `GET /api/favorites` | preferences first, then favorites, deduped by `type:id`; resolution in `useVisibleStarredEntries.ts:23-110` |
 | People | `GET /api/users` | viewer first; others only with a DM that is current, unread, or active within 14 days (`sidebar-dm-lists.ts:36-155`) |
 | Agent DMs | `GET /api/agents?scope=all` | DM channels resolved by `agent.channelIds`, started or starred, not PA, not group (`sidebar-dm-lists.ts:172-245`) |
+| Product assistants | `GET /api/integrations/products` | enabled assistants with a matching conversation appear below the viewer or in Starred |
 | Personal Assistant | `GET /api/personal-assistant` | first in Direct messages |
 | Group DMs | `GET /api/channels` | `isGroupDm` |
 | Presence | `GET /api/presence` | `{state, statusEmoji, statusLabel}` per user; the dot on a person's row is green online, amber away, a quiet ring offline (`UserAvatar` on a touch layout) |
-| Agent readiness | `GET /api/agents/:id/availability`, per agent, every 30 seconds | only for an agent that runs on a computer (`provider` `local/ollama` or `executor/chatgpt`, or a `localInferenceBindingId`) and for a built-in agent whose answer names a computer; green when that computer answers, red when it does not, a quiet ring when the answer is unknown or past `validUntil` (`AgentAvailability.tsx`) |
+| Agent readiness | `GET /api/agents/:id/availability`, per eligible agent, refreshed in batches while the list is open | only for an agent that runs on a computer (`provider` `local/ollama` or `executor/chatgpt`, or a `localInferenceBindingId`) and for a built-in agent whose answer names a computer; green when that computer answers, red when it does not, a muted mark when the answer is unknown or past `validUntil` (`AgentAvailability.tsx`) |
 | Team name and picture | `GET /api/auth/me` | `uoaTeams` entry that is active, else `memberships` (`lib/teams.ts:60`) |
 | Focus | `GET /api/auth/me` | `preferences.focusModeEnabled`; write `PATCH /api/auth/me/preferences` |
 | History | local | at most 8 recently opened channels, newest first |
 
 Not in the first version: the `tree` navigation style (agent conversations under
-agent rows), product-assistant rows, push notifications opening a conversation
+agent rows), push notifications opening a conversation
 while the native home shows, and adding a second account (still a web flow).
 Android gets the same layout and controls in its own pass.
+
+Long-press a row or section with unread messages to mark them read. Eligible rooms and projects also offer Starred actions, and a project row opens its settings. The host check in `mobile/test/channels-home/main.swift` exercises menu composition, presence and action scopes.
