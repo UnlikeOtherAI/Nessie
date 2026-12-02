@@ -22,21 +22,34 @@ opens. Reads need `clients_read`, changes `clients_write`.
 
 | Tool | What it does |
 | --- | --- |
-| `nessie_clients_mailbox_list` | Lists the IMAP/SMTP accounts you can see: your own and the team's shared ones. |
-| `nessie_clients_mailbox_get` | Reads one account you may edit: name, username, mail servers and status. |
-| `nessie_clients_mailbox_update` | Renames it, or changes its username, ports or transport security, in place. Nessie signs in with the stored password to check a new sign-in before saving it. |
-| `nessie_clients_mailbox_test` | Runs **Test**: signs in with the stored password and checks receiving and sending. |
+| `nessie_clients_mailbox_list` | Lists the IMAP/SMTP accounts available to the program: the team's shared ones the person can see, and the person's own once selected for this program. |
+| `nessie_clients_mailbox_get` | Reads one account the person may edit: name, username, mail servers and status, with `canChangeServers` and `canChangeUsername`. No agent list. |
+| `nessie_clients_mailbox_update` | Renames it, or changes its username, ports or transport security, in place. Nessie signs in with the stored password to check a new sign-in before saving it. A shared mailbox's servers and username change only for an owner or admin. |
+| `nessie_clients_mailbox_test` | Runs **Test** on the person's own account or a shared one they administer: signs in with the stored password and checks receiving and sending. |
 | `nessie_clients_mail_account_sync_get`, `_sync_set` | Reads or sets the recovery check, 1 to 1440 minutes, for `mailbox:<id>` or `comms:<id>`. |
 | `nessie_clients_mail_account_actions_get`, `_actions_set` | Reads or replaces Incoming mail actions for the selected team. |
 
+**A private mailbox is a program's only once its owner selected it for that
+program** (Your settings › Security › Nessie MCP, the selection `mail_read`
+uses; see below). Clients scopes say nothing about a person's own mail, so
+without that selection every tool above answers `ACCOUNT_NOT_FOUND` for a
+private mailbox or Google account, and the list leaves it out. A team's
+mailbox follows the team's rules: its members read its recovery check, an
+owner or admin changes it, and an address a member connected for Clients only
+is its connector's and its channel managers' alone, settings and folder names
+included. Every tool runs with the person's authority prepared, the reads too.
+
 No tool takes a password or a mail server. A new password, and moving an
 account to another mail server, are typed by the person in **Edit** on the
-account's page. The person also decides who else may use a mailbox or a
-number: **Agents with access**, **Share with team**, **Transfer ownership**,
-and connecting or sharing a mobile number as a Clients channel, refuse a
-program's credential. **Disconnect** on a personal or shared mailbox stays on
-its page as well; a Clients channel is disconnected with
-`nessie_clients_channel_disconnect`.
+account's page. A paired program's credential is also refused on the routes
+that decide who else may use a mailbox or a number: **Agents with access**,
+**Share with team**, **Transfer ownership**, and connecting or sharing a mobile
+number as a Clients channel. **Disconnect** on a personal or shared mailbox has
+no paired tool either; a Clients channel is disconnected with
+`nessie_clients_channel_disconnect`. The Personal Assistant, inside Nessie, is a
+different caller: on its person's own turn it can change which agents use an
+IMAP/SMTP mailbox and, with approval, disconnect an account
+([personal-assistant tools](../personal-assistant-tools.md)).
 
 ## Reading mail from an external program
 

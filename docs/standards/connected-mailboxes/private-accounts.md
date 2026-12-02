@@ -7,9 +7,9 @@ connected mailbox is changed without disconnecting it.
 ## A private owner's Personal Assistant grant
 
 A private mailbox is one account wherever its owner connected it: Clients ›
-Add channel › Email › Personal, Your settings, Email addresses or the
-assistant's own Connect email card. Its owner's Personal Assistant **starts
-allowed** on it. `grantOwnerAssistantMailboxAccess` writes that grant in the
+Add channel › Email › Personal, Your settings or the assistant's own Connect
+email card. (Admin › Email addresses connects a team's shared mailbox, which is
+not this.) Its owner's Personal Assistant **starts allowed** on it. `grantOwnerAssistantMailboxAccess` writes that grant in the
 connecting transaction: on an SMTP/IMAP connect (`createMailboxConnection`), on a
 Google sign-in that makes Gmail usable (`persistConnectedAccount`: a new
 connection, one coming back from Disconnect, or one that gains its first mail
@@ -18,8 +18,22 @@ that already worked keeps the owner's earlier choice. Migration
 `20261202120000_private_mailbox_assistant_access` gave the same grant once to
 the private mailboxes that existed before it, except where the owner had
 already switched their assistant off. "Off" is the absence of a row, so the
-migration reads the audit trail instead: a mailbox and agent with a
-`mailbox.access.revoked` record and no row today stay off. Asking a person to allow their
+migration reads the audit trail instead: a mailbox and agent whose newest
+`mailbox.access.granted` or `mailbox.access.revoked` record is a switch-off
+stay off. The Google grant reads the same record (`respectEarlierChoice`), so
+an owner who switched their assistant off is not switched back on by a
+Disconnect and reconnect, or by losing and regaining the mail permission. A
+row an earlier owner left names the wrong issuer, which the runtime rejects;
+the migration makes it the present owner's. An assistant created after its
+people connected their mail gets the same grants when it is first provisioned
+(`grantNewAssistantPrivateMailboxAccess`), so the default does not depend on
+which came first. The migration's rows carry no audit entry of their own.
+
+What this does **not** cover: Microsoft 365 has no mail an agent reads, so no
+grant exists to give; and an address a member connected for Clients only
+(`clientsOnly`, from before Add channel offered Personal and Team) stays a
+team-owned address that no assistant uses, and connecting it privately makes a
+second connection. Asking a person to allow their
 own assistant afterwards read as a second, different connection, and sent them
 back to a connect form that could only answer "already connected".
 
@@ -76,28 +90,42 @@ from a password the mail server rejected (`credential_rejected`).
 `mailboxEditAuthority` is the one rule for who may edit, and what of the
 sign-in they may change:
 
-| Mailbox | Who edits | Servers | Username |
+| Mailbox | Who edits | Servers, ports and transport | Username |
 | --- | --- | --- | --- |
 | A person's own | That person, and nobody else whatever their role | Any | Any |
 | A team's shared mailbox | An owner or admin in that team | Any | Any |
 | A team's shared mailbox | Its Clients channel's manager who is not an owner or admin | Fixed | Fixed |
-| An address a member connected for Clients only | Its channel's manager, or the member who connected it while it has no channel | Its provider's or its own domain's | Fixed: it signs in as itself |
+| An address a member connected for Clients only | Its channel's manager, or the member who connected it while it has no channel | Its own domain's; fixed on a registered provider, whose servers are always used | Fixed: it signs in as itself |
 
 **Sharing proved one sign-in, and managing the channel is not a way round
 it.** A member who shares a mailbox with the team passes two challenges that
 show this credential receives and sends as this exact address
 ([enrollment](../clients-mailbox-enrollment.md)). That member then manages the
-team channel. They may rename the mailbox and give it a new password, port or
-transport on the servers already proved; moving it to other servers or another
-username would point the team's address at an account nobody proved, so only an
-owner or admin, who may connect a team mailbox on any server to begin with, can
-do that. The route refuses it as `not_permitted` before dialling.
+team channel. They may rename the mailbox and give it a new password on the
+servers already proved; pointing it at other servers or another username would
+aim the team's address at an account nobody proved, so only an owner or admin,
+who may connect a team mailbox on any server to begin with, can do that. The
+route refuses it as `not_permitted` before dialling. Their new password also
+leaves in place the owner or admin the arrival watcher answers to
+(`authorizationOrigin`): replacing it with a member would stop arrivals. A
+manager grant removed while the edit was being proved does not save it; the
+save takes the lock a grant change takes and reads the grant again.
+
+The promise about stored passwords holds between two edits as well. The servers
+and the stored password are two reads, and an edit that moves the mailbox and
+rotates its password may commit between them, so the stored password is dialled
+only after the row is read again and found unchanged.
+
+Sign-in checks through Edit have a shared budget, per person and per person and
+mailbox (`mailbox.edit.proof.*`, refused as `rate_limited`), because each is a
+real login at the provider and a failing one never saves. A rename is free.
 
 The route (`loadEditableMailboxConnection`) adds what the rule cannot know: the
 selected team and live membership of it. A disconnected Clients address is not
 edited. `GET /api/mailbox-connections/:id` answers the form for the same people
-and carries `canChangeServers` and `canChangeUsername`, so the form shows a
-fixed field as fixed and says why. A Clients channel's record carries
+and carries `canChangeServers`, `canChangeUsername` and `clientsOnly`, so the
+form shows a fixed field as fixed and says why; it carries no agent list. A
+Clients channel's record carries
 `canEditMailbox` from the same function, which is why its **Edit** appears
 exactly where the route will accept one; `canManage` is the channel's rule and
 is not consulted. The write records `mailbox.connection.updated` with the names
@@ -123,10 +151,23 @@ The Personal Assistant's `email_account_update` and the MCP tools in
 
 ## "Already connected" in Connect email
 
-Discovery reports an existing connection only for a mailbox whose mail works
-for the caller: their own SMTP/IMAP mailbox, a shared one an administrator is
-adding again, or their Google account when it is active and holds a mail
-permission. A Google sign-in without mail, or one that needs signing in again,
-continues to Google, which repairs that same account; a disconnected one is
-never reported. **Open existing** opens the account's page
-(`existingMailboxPath`), from every doorway.
+Discovery reports an existing connection for the caller's own SMTP/IMAP
+mailbox (one that needs its password again included: its page's **Edit** is
+where that is repaired; a disabled one never), a shared one an administrator is
+adding again, their Google account when it is active and its inbox can be read
+(`gmailInboxUsable`: the permission granted and not switched off here), or
+their Microsoft account when it is active. A provider sign-in that needs
+signing in again, or a Google one that cannot read mail, continues to the
+provider, which repairs that same account; a disconnected one is never
+reported. **Open existing** opens the account's page (`existingMailboxPath`)
+and keeps what the doorway was on its way to do (`existingQuery`): from Add
+channel › Team it opens the share review, as a fresh connect does.
+
+## Programs and the page
+
+A program reaches Edit three ways, each over the same function: the paired MCP
+tools in [mailbox sign-in over MCP](mcp.md), the Personal Assistant's
+`email_account_update`, and the page tools the Edit button registers
+(`email_account_settings_read`, `email_account_settings_save`). None takes a
+password or a mail server. An ordinary agent's Clients tools do not include
+email accounts yet.

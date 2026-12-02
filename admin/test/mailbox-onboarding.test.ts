@@ -10,6 +10,7 @@ import type {
 import {
   mailboxEditChanges, mailboxEditFailureMessage, mailboxEditNeedsPassword, mailboxEditProblem, mailboxEditValues,
 } from '../src/components/features/mailbox-connections/mailbox-edit.js'
+import { mailboxEditPageTools } from '../src/components/features/mailbox-connections/mailbox-edit-page-tools.js'
 import { mailboxDiscoveryRequest } from '../src/facades/mailbox-connections/hooks.js'
 import {
   commsOAuthProvider,
@@ -530,4 +531,41 @@ test('moving a mail server asks for the password before anything is sent', () =>
   assert.equal(mailboxEditNeedsPassword({ ...moved, password: 'typed' }), false)
   assert.equal(mailboxEditNeedsPassword(mailboxEditChanges(connected, { ...opened, smtpPort: '587' })), false,
     'the same host on another port needs nothing more')
+})
+
+// What a program on the page can do with Edit: the form's own read and save, never a password or a server.
+test('the Edit page tools read and save as the form does, and take no password or mail server', async () => {
+  const saved: unknown[] = []
+  let present = true
+  const [read, save] = mailboxEditPageTools({
+    available: () => present,
+    read: async () => ({ ...connected, canChangeServers: true, canChangeUsername: true, clientsOnly: false }),
+    save: async (changes) => {
+      saved.push(changes)
+      if ('username' in changes) throw Object.assign(new Error('refused'), { code: 'not_permitted' })
+      return { label: changes.label ?? connected.label, status: 'active' }
+    },
+  })
+  const signal = new AbortController().signal
+  assert.deepEqual([read?.name, save?.name], ['email_account_settings_read', 'email_account_settings_save'])
+  const properties = Object.keys((save!.inputSchema as { properties: object }).properties).sort()
+  assert.deepEqual(properties, ['imapPort', 'imapSecurity', 'label', 'smtpPort', 'smtpSecurity', 'username'])
+  const observed = await read!.execute({}, { signal }) as { status: string; account: Record<string, unknown> }
+  assert.equal(observed.status, 'observed')
+  assert.equal(observed.account.label, 'Work mail')
+  assert.equal('password' in observed.account, false)
+  assert.equal('agentIds' in observed.account, false)
+  assert.deepEqual(await save!.execute({ label: ' Front desk ' }, { signal }),
+    { status: 'dispatched', label: 'Front desk', state: 'active' })
+  assert.deepEqual(saved, [{ label: 'Front desk' }], 'only what was asked, as the form sends it')
+  for (const forbidden of [{ password: 'guess' }, { imapHost: 'mail.elsewhere.test' }, {}, { smtpPort: 70_000 }]) {
+    assert.deepEqual(await save!.execute(forbidden, { signal }), { status: 'failed', error: 'invalid_changes' })
+  }
+  assert.equal(saved.length, 1, 'a refused argument reaches no save')
+  assert.deepEqual(await save!.execute({ username: 'somebody-else' }, { signal }),
+    { status: 'failed', error: 'not_permitted' }, 'the route’s refusal, by its code')
+  present = false
+  assert.deepEqual(await read!.execute({}, { signal }), { status: 'failed', error: 'current_email_account_required' })
+  assert.deepEqual(await save!.execute({ label: 'Gone' }, { signal }),
+    { status: 'failed', error: 'current_email_account_required' })
 })
