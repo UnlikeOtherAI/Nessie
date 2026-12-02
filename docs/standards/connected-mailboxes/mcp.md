@@ -11,6 +11,29 @@
   For a Clients-only mailbox, finish the wizard or find it with
   `nessie_clients_channel_mailboxes_list` and add it as a channel.
 
+## A connected account's settings
+
+These tools mirror an email account's own page, the one **Open mailbox
+settings** opens from Clients › Inbox › Accounts and a channel's **Edit**
+opens. Reads need `clients_read`, changes `clients_write`.
+
+| Tool | What it does |
+| --- | --- |
+| `nessie_clients_mailbox_list` | Lists the IMAP/SMTP accounts you can see: your own and the team's shared ones. |
+| `nessie_clients_mailbox_get` | Reads one account you may edit: name, username, mail servers and status. |
+| `nessie_clients_mailbox_update` | Renames it, or changes its username, ports or transport security, in place. Nessie signs in with the stored password to check a new sign-in before saving it. |
+| `nessie_clients_mailbox_test` | Runs **Test**: signs in with the stored password and checks receiving and sending. |
+| `nessie_clients_mail_account_sync_get`, `_sync_set` | Reads or sets the recovery check, 1 to 1440 minutes, for `mailbox:<id>` or `comms:<id>`. |
+| `nessie_clients_mail_account_actions_get`, `_actions_set` | Reads or replaces Incoming mail actions for the selected team. |
+
+No tool takes a password or a mail server. A new password, and moving an
+account to another mail server, are typed by the person in **Edit** on the
+account's page. The person also decides who else may use a mailbox: **Agents
+with access**, **Share with team** and **Transfer ownership** refuse a
+program's credential. **Disconnect** on a personal or shared mailbox stays on
+its page as well; a Clients channel is disconnected with
+`nessie_clients_channel_disconnect`.
+
 ## Reading mail from an external program
 
 Programs grants `mail_read` to an individual credential. The person selects
