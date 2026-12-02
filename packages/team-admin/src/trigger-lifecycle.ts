@@ -17,6 +17,7 @@ import {
   type AgentTriggerRecord,
   type AgentTriggerStatus,
   type PaginationMeta,
+  type ScheduledTriggerLaunchOrigin,
   type UoaSessionIdentity,
   type AuthorizedActionContext,
 } from '@nessie/schemas'
@@ -48,7 +49,6 @@ import {
 } from './personal-assistant-triggers.js'
 import { visibleTriggerWhere, type TriggerVisibility } from './trigger-visibility.js'
 import { changeTriggerVisibility } from './trigger-visibility-change.js'
-import type { ScheduledTriggerLaunchOrigin } from '@nessie/schemas'
 
 export type AgentTriggerScope = { organizationId: string; triggerId: string }
 
