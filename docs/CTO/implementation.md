@@ -5,8 +5,24 @@ Deliver this plan first. Runtime changes follow in separate reviewable increment
 ## 1. Offer the CTO on the official shelf
 
 - [ ] Inspect the current published template and the shipped [recruit registry](../../packages/team-admin/src/recruits/registry.ts) and [offer resolver](../../packages/team-admin/src/recruits/offered.ts). Preserve an existing published override. Use one stable CTO recruit key and the established recruit/package, hire and first-conversation paths. Do not identify a CTO by display name.
-- [ ] Supply the first-party work-team offer for anyone entitled to hire in Admin. Follow existing interface and audience rules. Carry the instructions, published skill and setup documents. Keep customer configuration and machine access out of the package. Support a fresh installation without any seed team, private CTO or platform operator creating a listing by hand.
-- [ ] From the actual Agent Store, hire in two unrelated work teams. Check independent ownership, ordinary team editing, feature discovery and setup, unavailable skills and missing-grant recovery. Editing one hire cannot alter the template or another hire. Respect existing installed customizations when the offered version changes. [Recruit contract](../standards/nessie-recruits.md) · [Package and setup](../standards/agent-templates.md)
+- [ ] Supply the first-party work-team offer for anyone entitled to hire in Admin. Follow existing interface and audience rules. Ship the engineering method inside the built-in package with no required published skill, following Advertising Agent. Include setup documents. Keep customer configuration and machine access out of the package. Support a fresh installation without any seed team, private CTO or platform operator creating a listing by hand.
+- [ ] From the actual Agent Store, hire in two unrelated work teams. Check independent ownership, ordinary team editing, feature discovery and setup, first-run admission on an empty installation without published skills, and missing-grant recovery. Editing one hire cannot alter the template or another hire. Respect existing installed customizations when the offered version changes. [Recruit contract](../standards/nessie-recruits.md) · [Package and setup](../standards/agent-templates.md)
+
+Register the wire key and registry entry together and test parity. Supply the stock portrait, least-privilege tool categories, translated shelf name and summary, and product docs. Concurrent hires in the same team return one accessible agent or the existing access refusal. A hand-made agent named CTO produces the existing name conflict without taking it over. Exercise deletion and rehire.
+
+### First conversation and setup ownership
+
+Keep the existing setup-step vocabulary. Use the existing project-channel row and INSTALL.md and IMPORT.md to direct the hirer to the other prerequisites. Test an ordinary member hiring without a computer or admin rights. Every unmet prerequisite names who can resolve it and where.
+
+| Prerequisite | Person and doorway |
+| --- | --- |
+| Channel and board tools | Bind the CTO to a project channel. The agent owner or organisation admin grants lists access on the agent. |
+| Board admission and target | A board editor opens Configure Board Settings → Project Manager and confirms the saved board, column, CTO and target. |
+| Machine and repository | The computer owner assigns the CTO in Computers and configures an isolated repository workspace and scoped branch-writing credential. |
+| Optional project operator | An organisation owner or admin grants project_operator for eligible project conversations. |
+| Host verification | An authorized repository administrator installs the proposed repository-scoped GitHub App and verifies branch rules. |
+
+Use a real CTO conversation to verify every increment that changes what a hire does. Carry the prior trial's post-deploy result forward when its owner supplies it. Reproduce any unresolved prerequisite on an isolated test ticket before claiming end-to-end acceptance.
 
 ## 2. Admit only the intended tickets and persist the delivery choice
 
@@ -14,6 +30,8 @@ Deliver this plan first. Runtime changes follow in separate reviewable increment
 - [ ] Test both event orders, replay, reassignment, concurrent edits, stale provider echoes, removed access, private owner rules and two unrelated teams. A private hire is outside the default shared catalogue journey. Preserve existing private restrictions unless an explicitly authorized private flow is implemented and tested.
 - [ ] Persist the board's delivery default, the authorized per-ticket override and the effective target of each admitted work record. Define upgrade treatment for legacy work and the effect of editing a default during a live ticket. Keep existing rules on their existing behavior. Have Project Manager read back the saved configuration.
 - [ ] Replace the generic merge-and-Done instruction for configured CTO work. Enforce the target at machine/repository mutation and board-transition boundaries before enabling that workflow. Test a Testing ticket with green CI: it can reach Testing, and no CTO-controlled actor can merge it. Keep non-development work and existing research handoffs intact.
+
+The combined admission mode excludes assign-on-pickup. Reject conflicting assignment-only or overlapping pickup rules under the board lock. Record the human assignment provenance and a monotonic assignment revision with the assignment. Clearing or changing the assignee invalidates that proof even if the former agent later returns. Refuse both an untrusted assignment followed by a human move and an authorized assignment followed by an unauthorized move.
 
 ## 3. Bind proof to the ticket and deliver to Testing
 
@@ -32,7 +50,7 @@ Deliver this plan first. Runtime changes follow in separate reviewable increment
 ## 5. Prove the CTO can lead a project
 
 - [ ] Give a freshly hired CTO one goal requiring two dependent tickets. It explains the order, writes observable criteria, and identifies which ticket can start. A board editor authorizes the first one in Do.
-- [ ] Deliberately omit a relevant recovery check from an otherwise green change. The CTO must detect the gap, obtain evidence, hand off at Testing, explain why the next ticket can start and respect its authorization. Use the actual CTO conversation, Admin board and Nessie Computer, not a simulated success message.
+- [ ] Deliberately omit a relevant recovery check from an otherwise green change. The CTO must detect the gap, obtain evidence, hand off at Testing, explain why the next ticket can start and respect its authorization. Then have a board editor authorize B. Implement and hand it off on a revision containing A’s accepted change. A failed A blocks B’s handoff. For the pilot, record the predecessor link and required revision in the brief and have the CTO verify them. Unattended sequencing requires a durable dependency relation. Use the actual CTO conversation, Admin board and Nessie Computer, not a simulated success message.
 - [ ] Disconnect the computer during work, reassign the ticket, then deliver the old result twice. Confirm one implementation, no mutation by the former owner, no completion credited to the new owner and one correctly scoped notification. Revoke a machine grant and verify subsequent commands fail.
 - [ ] Capture ticket activity, actual revision and environment, PR/check links, machine outcome and evidence for each criterion. Distinguish source, focused tests, hosted checks, promotion and signed-in acceptance in the PR. Update product docs and translations for each user-facing increment.
 
