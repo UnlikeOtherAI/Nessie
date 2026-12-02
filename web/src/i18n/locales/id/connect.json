@@ -95,7 +95,7 @@
     "steps": [
       "Beralih ke tim yang ingin Anda tambahkan.",
       "Buka <strong>Pengaturan Anda › Keamanan › Nessie MCP</strong>, buka program tersebut, lalu pilih tombol <strong>Tambah</strong> untuk tim itu.",
-      "Jika program dapat membaca email, pilih kotak surat untuk tim ini lalu pilih <strong>Tambahkan tim dengan kotak surat ini</strong> atau <strong>Tambahkan tim tanpa email</strong>."
+      "Anda cukup menyetujui akses sekali untuk semua tim. Untuk berbagi kotak surat di tim lain, buka program di tim tersebut dan pilih kotak surat sebelum mengonfirmasi."
     ],
     "after": [
       "Untuk menyertakan setiap tim yang dapat Anda gunakan, buka program di tim tempat Anda menghubungkannya lalu pilih <strong>Izinkan semua tim</strong> jika tersedia."

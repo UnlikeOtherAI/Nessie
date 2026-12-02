@@ -11,6 +11,7 @@ import {
 } from '../../../facades/tool-grants/hooks'
 import type { AgentRecord } from '../../../lib/api-client'
 import {
+  advertisingPolicySave,
   applyLandedToolAccess,
   drawnToolState,
   planToolAccessSave,
@@ -77,7 +78,8 @@ export const useToolAccessAutosave = (input: {
     const outcome = await runToolAccessSave(planToolAccessSave(changes), {
       setEntries: (entries) => setExplicitPolicies({ agentId: agent.id, entries }),
       setEntry: (entry) => setExplicitPolicy({ agentId: agent.id, ...entry }),
-      setPolicy: (toolPolicy) => updateAgent({ agentId: agent.id, toolPolicy }),
+      setPolicy: (toolPolicy) => updateAgent({ agentId: agent.id, ...(agent.recruitKey === 'advertising-agent'
+        ? advertisingPolicySave(rows, sent, have.current) : { toolPolicy }) }),
     })
     have.current = applyLandedToolAccess(rows, have.current, sent, outcome.landed)
     // A DeepCRM row moved by either writer changes the agent-tools verdict
@@ -100,7 +102,7 @@ export const useToolAccessAutosave = (input: {
     inFlight.current = false
     setSaving(false)
     setSettled((count) => count + 1)
-  }, [agent.id, catalogReady, refreshDeepCrm, setExplicitPolicies, setExplicitPolicy, t, updateAgent])
+  }, [agent.id, agent.recruitKey, catalogReady, refreshDeepCrm, setExplicitPolicies, setExplicitPolicy, t, updateAgent])
 
   useEffect(() => {
     void flush()

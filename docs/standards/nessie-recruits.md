@@ -55,9 +55,7 @@ team's interface: [the family build contract](../plans/2026-11-17-family-teams/b
 `GET /api/recruits` lists only the recruits of the selected team's interface
 (`nessieRecruitsOfferedIn`, the team read through `readTeamInterface`), and a
 hire of a recruit offered in another interface is `404 RECRUIT_NOT_FOUND`
-before anything else is checked, as for a key that does not exist. The Sales
-Director is the one work recruit, so a work team sees exactly what it saw
-before. Each summary carries `offeredTo` and `minimumAge` for the store to
+before anything else is checked, as for a key that does not exist. Work teams can hire the Sales Director or the [Advertising Agent](../testing/advertising-agent.md). Each summary carries `offeredTo` and `minimumAge` for the store to
 show; nothing enforces either yet (who a supervised member may talk to is the
 member-rules tranche's).
 
@@ -77,7 +75,7 @@ any agent is renamed; the key still identifies it.
   a person's session in a real team. The team is the session's
   (`tenant.teamId`), never a body or path value. An unknown key is
   `404 RECRUIT_NOT_FOUND`; no team to create in is `403 RECRUIT_HIRE_REFUSED`.
-- **Only while its skills are published.** Every run of an agent whose
+- **Only while its required skills are published.** The Advertising Agent carries its instructions in the package and needs no published skill. Every run of an agent whose
   always-read skill is unavailable is refused (`run-skill-admission.ts`), and
   an index whose pages cannot be read leaves the agent without a method. So a
   new agent is made only while `readRecruitSkillPublication`

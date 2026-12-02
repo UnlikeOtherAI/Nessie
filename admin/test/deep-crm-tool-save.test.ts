@@ -4,6 +4,7 @@ import test from 'node:test'
 import { ApiClientError } from '@nessie/client-core'
 
 import {
+  advertisingPolicySave,
   planToolAccessSave,
   runToolAccessSave,
   type ToolAccessSaveWriters,
@@ -173,5 +174,18 @@ test('a failed PUT is reported without tool names', async () => {
   assert.deepEqual(outcome.landed, {
     changes: [{ enabled: true, key: 'project_creator', name: 'Create projects', registryEntryId: 'row-p' }],
     policy: false,
+  })
+})
+
+test('an advertising switch sends only that changed operation, including explicit re-enablement', () => {
+  const tools = ['adgoes_deployment_get', 'adgoes_campaign_update', 'list_tasks'].map(key =>
+    ({ key, label: key, description: key, group: 'Tools', kind: 'mcp' as const, defaultEnabled: true, allowMode: false }))
+  const have = { deepCrm: {}, tools: { adgoes_campaign_update: false } }
+  const want = { deepCrm: {}, tools: { ...have.tools, adgoes_deployment_get: false } }
+  assert.deepEqual(advertisingPolicySave({ deepCrm: [], tools }, want, have), {
+    advertisingToolChanges: { adgoes_deployment_get: false },
+  })
+  assert.deepEqual(advertisingPolicySave({ deepCrm: [], tools }, have, want), {
+    advertisingToolChanges: { adgoes_deployment_get: true },
   })
 })

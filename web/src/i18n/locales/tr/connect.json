@@ -95,7 +95,7 @@
     "steps": [
       "Geçiçinde ekip siz want içiçinde ekle.",
       "Açın <strong>Sizin ayarlar › Security › Nessie MCP</strong>, open program ve select <strong>Ekleyin</strong> button for that ekip.",
-      "Eğer program ebilir read mail, choose mailboxes for this ekip ve select <strong>Ekleyin ekip ile these mailboxes</strong> veya <strong>Ekleyin ekip olmadan mail</strong>."
+      "Tüm ekipleriniz için erişimi bir kez onaylarsınız. Başka bir ekipteki posta kutularını paylaşmak için programı o ekipte açın ve onaylamadan önce posta kutularını seçin."
     ],
     "after": [
       "To içer every ekip siz ebilir use, open program içinde ekip where siz connected it ve select <strong>Allow all teams</strong> when kullanılabilir."

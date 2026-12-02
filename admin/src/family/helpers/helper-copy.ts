@@ -4,9 +4,9 @@ import type { TFunction } from 'i18next'
 import type { FamilyHelperName } from '../shell'
 
 /** The recruits a family is offered: every key but the work recruit's. */
-export type FamilyRecruitKey = Exclude<NessieRecruitKey, 'sales-director'>
+export type FamilyRecruitKey = Exclude<NessieRecruitKey, 'sales-director' | 'advertising-agent'>
 
-const FAMILY_RECRUIT_KEYS: readonly string[] = NESSIE_RECRUIT_KEYS.filter((key) => key !== 'sales-director')
+const FAMILY_RECRUIT_KEYS: readonly string[] = NESSIE_RECRUIT_KEYS.filter((key) => key !== 'sales-director' && key !== 'advertising-agent')
 
 /**
  * Whether a key is one of the helpers this interface has words and a portrait

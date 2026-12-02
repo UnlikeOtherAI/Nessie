@@ -95,7 +95,7 @@
     "steps": [
       "Byt till teamet som du vill lägga till.",
       "Öppna <strong>Dina inställningar › Säkerhet › Nessie MCP</strong>, öppna programmet och välj knappen <strong>Lägg till</strong> för teamet.",
-      "Om programmet kan läsa e-post väljer du brevlådorna för teamet och väljer <strong>Lägg till team med dessa brevlådor</strong> eller <strong>Lägg till team utan e-post</strong>."
+      "Du godkänner åtkomsten en gång för alla dina team. Om du vill dela postlådor i ett annat team öppnar du programmet i det teamet och väljer postlådorna innan du bekräftar."
     ],
     "after": [
       "Om du vill ta med alla team du kan använda öppnar du programmet i teamet där du anslöt det och väljer <strong>Tillåt alla team</strong> när alternativet finns."

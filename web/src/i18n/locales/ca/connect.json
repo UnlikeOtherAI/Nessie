@@ -95,7 +95,7 @@
     "steps": [
       "Canvia a l’equip que vols afegir.",
       "Obre <strong>La teva configuració › Seguretat › Nessie MCP</strong>, obre el programa i selecciona el botó <strong>Afegeix</strong> d’aquest equip.",
-      "Si el programa pot llegir el correu, tria les bústies d’aquest equip i selecciona <strong>Afegeix l’equip amb aquestes bústies</strong> o <strong>Afegeix l’equip sense correu</strong>."
+      "Només cal que aproveu l’accés una vegada per a tots els equips. Per compartir bústies d’un altre equip, obriu el programa en aquell equip i trieu les bústies abans de confirmar."
     ],
     "after": [
       "Per incloure tots els equips que pots fer servir, obre el programa a l’equip on l’has connectat i selecciona <strong>Permet tots els equips</strong> quan estigui disponible."

@@ -95,7 +95,7 @@
     "steps": [
       "Comutați la echipa pe care doriți să o adăugați.",
       "Deschideți <strong>Setările dvs. › Securitate › Nessie MCP</strong>, deschideți programul și selectați butonul <strong>Add</strong> pentru acea echipă.",
-      "Dacă programul poate citi e-mailurile, alegeți cutiile poștale pentru această echipă și selectați <strong>Adaugă echipă cu aceste cutii poștale</strong> sau <strong>Adaugă echipă fără e-mail</strong>."
+      "Aprobi accesul o singură dată pentru toate echipele tale. Pentru a partaja căsuțe poștale din altă echipă, deschide programul în acea echipă și alege căsuțele înainte de confirmare."
     ],
     "after": [
       "Pentru a include fiecare echipă pe care o puteți folosi, deschideți programul în echipa la care l-ați conectat și selectați <strong>Permiteți toate echipele</strong> atunci când este disponibil."

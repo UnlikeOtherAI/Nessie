@@ -95,7 +95,7 @@
     "steps": [
       "切换到你想要添加的团队。",
       "打开 <strong>Your settings › Security › Nessie MCP</strong>，打开程序并选择该团队的 <strong>Add</strong> 按钮。",
-      "如果程序可以读取邮件，为该团队选择邮箱，并选择 <strong>Add team with these mailboxes</strong> 或 <strong>Add team without mail</strong>。"
+      "你只需为所有团队授权一次。要共享其他团队的邮箱，请在该团队中打开程序，选择要共享的邮箱，再确认。"
     ],
     "after": [
       "为包含你可以使用的所有团队，在你连接它的团队中打开程序，并在可用时选择 <strong>Allow all teams</strong>。"

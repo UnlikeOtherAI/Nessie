@@ -66,6 +66,9 @@ export const AgentsGuidePage = () => {
       <p><Rich text={copy.hire.rowsAfter} /></p>
       <RichItems items={copy.hire.notes} />
 
+      <h3 id="advertising-agent">AdGoes.live</h3>
+      <p>{copy.hire.advertising}</p>
+
       <h3 id="hire-access">{copy.hire.access.title}</h3>
       <p><Rich text={copy.hire.access.intro} /></p>
       <RichItems items={copy.hire.access.items} />
