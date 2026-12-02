@@ -61,7 +61,7 @@
       "<strong>Pune pe pauză</strong> îl oprește până apăsați <strong>Reia</strong>. <strong>Editați</strong> îl modifică. Dacă puneți pe pauză un declanșator pentru documente, verificările aflate în așteptare nu pornesc. Când o planificare ajunge la termenul stabilit, ultima execuție programată poate avea loc în continuare.",
       "Un program setat să ruleze o singură dată trece sub <strong>Gata</strong> după ce ora lui a trecut: un rând cu momentul rulării și cu modul în care s-a încheiat. Apăsați rândul ca să îl deschideți. Ca să îl rulați din nou, apăsați <strong>Editează</strong> pe pagina lui și dați-i o oră nouă; revine printre programele active.",
       "Pe fila <strong>Declanșatoare</strong> a unui agent, declanșatoarele active sunt mereu afișate integral, deasupra celor încheiate. Lista celor încheiate este împărțită în pagini; schimbați paginile în partea de jos. În <strong>Automatizări</strong>, filtrul <strong>Gata</strong> le arată pe toate pentru întreaga echipă.",
-      "<strong>Șterge declanșatorul</strong> îl șterge definitiv. Un declanșator care a rulat deja nu poate fi șters; puneți-l pe pauză.",
+      "Ștergerea unui declanșator de tichete păstrează istoricul lucrului. După reluare, deschideți tichetul deja atribuit și alegeți „Rulează acum” lângă declanșator. Atribuirile făcute în timpul pauzei nu pornesc lucrul automat.",
       "Când un program se oprește singur, pagina lui arată de ce și ce trebuie făcut. <strong>Reautorizează</strong> îl repornește în numele dumneavoastră, după ce ați remediat cauza."
     ]
   },

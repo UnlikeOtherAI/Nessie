@@ -61,7 +61,8 @@
       "<strong>Pausa</strong> lo ferma finché non premi <strong>Riprendi</strong>. <strong>Modifica</strong> ne cambia i dati. Se metti in pausa un trigger dei documenti, le revisioni in coda non partono. Quando una pianificazione raggiunge la scadenza prevista, l’ultima esecuzione programmata può ancora avere luogo.",
       "Una pianificazione impostata per una sola esecuzione passa in <strong>Completate</strong> quando il suo orario è trascorso: una riga con quando è stata eseguita e come si è conclusa. Premi la riga per aprirla. Per eseguirla di nuovo, premi <strong>Modifica</strong> nella sua pagina e assegnale un nuovo orario; tornerà tra le pianificazioni attive.",
       "Nella scheda <strong>Trigger</strong> di un agente vengono sempre mostrati tutti i trigger attivi, sopra quelli completati. L’elenco delle completate è suddiviso in pagine; cambia pagina in fondo. In <strong>Automazioni</strong>, il filtro <strong>Completate</strong> le mostra per l’intero team.",
-      "<strong>Elimina trigger</strong> lo rimuove in modo definitivo. Un trigger già eseguito non può essere eliminato; mettilo invece in pausa.",
+      "Eliminare un trigger per i ticket interrompe l’automazione e conserva la cronologia del lavoro. Gli altri trigger con consegne possono essere messi in pausa.",
+      "Dopo aver riattivato il trigger, apri un ticket già assegnato e seleziona <strong>Esegui ora</strong> accanto al trigger. Le assegnazioni durante la pausa non avviano il lavoro automaticamente.",
       "Quando una pianificazione si ferma da sola, la sua pagina spiega il motivo e cosa fare. <strong>Riautorizza</strong> la riavvia come te, una volta risolta la causa."
     ]
   },

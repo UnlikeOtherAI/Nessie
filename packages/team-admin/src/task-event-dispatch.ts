@@ -48,8 +48,13 @@ export const recordTaskEvent = async (
     scope?: TaskEventScope
   },
 ): Promise<{ id: string }> => {
+  const assignment = input.eventType === 'assigned' || input.eventType === 'unassigned'
+    ? await tx.task.update({ where: { id: input.taskId }, data: { assignmentRevision: { increment: 1 } },
+        select: { assignmentRevision: true } })
+    : null
   const event = await tx.taskEvent.create({
-    data: { taskId: input.taskId, eventType: input.eventType, payload: input.payload },
+    data: { taskId: input.taskId, eventType: input.eventType,
+      payload: assignment ? { ...input.payload, assignmentRevision: assignment.assignmentRevision } : input.payload },
     select: { id: true },
   })
   if (isTicketTriggerEventType(input.eventType)) {

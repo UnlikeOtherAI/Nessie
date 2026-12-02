@@ -66,6 +66,8 @@
     "stopped": "This schedule has stopped",
     "takeOver": "Take over and reauthorise",
     "fired": "Trigger fired — the run appears under recent deliveries below.",
+    "ticketStartQueued": "Ticket start queued.",
+    "deleteTicketWarning": "This stops the ticket automation and keeps its work history.",
     "deleteWarning": "Deleting a trigger cannot be undone. A trigger with delivery history cannot be deleted; pause it instead.",
     "deleteTitle": "Delete this trigger?",
     "backToAutomations": "Back to Automations"

@@ -244,7 +244,7 @@ export const loadSourceSchedules = async (prisma: PrismaClient, agent: SourceAge
   const rows = await prisma.agentTrigger.findMany({
     orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
     select: { config: true, id: true, name: true, type: true },
-    where: { agentId: agent.id, type: { in: ['scheduled', 'interval', ...BOUND_TRIGGER_TYPES] } },
+    where: { agentId: agent.id, retiredAt: null, type: { in: ['scheduled', 'interval', ...BOUND_TRIGGER_TYPES] } },
   })
   return rows.map((row) => {
     const config = metadataOf(row.config)

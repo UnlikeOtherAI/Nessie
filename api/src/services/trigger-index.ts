@@ -27,6 +27,7 @@ export const triggerIndexWhere = (
   crmWatchId: null,
   personalSmsAccessId: null,
   guestBookingAllocationId: null,
+  retiredAt: null,
   OR: [
     {
       agent: {
