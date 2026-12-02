@@ -35,7 +35,19 @@ private enum ChatDictationFormat {
 
   /// Dictation could not start on this iPhone, and the person decides what happens next.
   struct Question: Equatable {
-    enum Reason: Equatable { case missing, downloading, off, unsupported, failed }
+    enum Reason: Equatable {
+      case missing, downloading, off, unsupported, failed
+
+      init(phase: String) {
+        switch phase {
+        case "missing": self = .missing
+        case "downloading", "checking": self = .downloading
+        case "unsupported": self = .unsupported
+        case "ready": self = .off
+        default: self = .failed
+        }
+      }
+    }
     let reason: Reason
     let canSetUp: Bool
     let canUseTeam: Bool
@@ -125,15 +137,9 @@ private enum ChatDictationFormat {
     }
     // Local dictation is set up but turned off in the app's own settings: that is a choice for the team's model.
     if device.ready, team == .available { return .route(.team) }
-    let reason: Question.Reason =
-      switch device.phase {
-      case "missing": .missing
-      case "downloading", "checking": .downloading
-      case "unsupported": .unsupported
-      case "ready": .off
-      default: .failed
-      }
-    let asked = Question(reason: reason, canSetUp: reason != .unsupported, canUseTeam: team == .available)
+    let asked = Question(
+      reason: Question.Reason(phase: device.phase), canSetUp: device.phase != "unsupported",
+      canUseTeam: team == .available)
     guard asked.canSetUp || asked.canUseTeam else {
       let unsupported = L("This iPhone can’t run Local English dictation and your team has no voice model.")
       return .fail(team == .offline ? offline : unsupported)
