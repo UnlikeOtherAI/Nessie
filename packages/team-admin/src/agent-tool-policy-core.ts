@@ -1,5 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { mcpToolPolicyDefault } from '@nessie/schemas'
+import { advertisingOperation, mcpToolPolicyDefault } from '@nessie/schemas'
 import {
   findProtectedExplicitToolPolicyKeys,
   stripProtectedExplicitToolPolicy,
@@ -119,6 +119,21 @@ export const mergeGenericAgentToolPolicy = async (
     }
   }
   return next
+}
+
+// Called under acquireAgentToolPolicyLock. Generic replacement cannot overwrite untouched advertising verdicts.
+export async function mergeAdvertisingAgentToolPolicy(
+  tx: Prisma.TransactionClient, current: unknown, ordinary?: Record<string, boolean>, changes?: Record<string, boolean>,
+) {
+  if (Object.keys(changes ?? {}).some(name => !advertisingOperation(name))) {
+    throw new AgentToolPolicyError(AGENT_TOOL_POLICY_ERROR_CODES.PROTECTED_INPUT, 'Unknown advertising operation.')
+  }
+  const locked = normalizeToolPolicy(current)
+  const base = ordinary === undefined ? { ...locked } : await mergeGenericAgentToolPolicy(tx, locked,
+    Object.fromEntries(Object.entries(ordinary).filter(([name]) => !advertisingOperation(name))))
+  for (const [name, enabled] of Object.entries(locked)) if (advertisingOperation(name)) base[name] = enabled
+  for (const [name, enabled] of Object.entries(changes ?? {})) base[name] = enabled
+  return base
 }
 
 export const stripProtectedAgentToolPolicy =

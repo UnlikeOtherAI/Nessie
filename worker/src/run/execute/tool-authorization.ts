@@ -1,3 +1,7 @@
+import { advertisingReviewFailure, bindAdvertisingReservation, needsAdvertisingReview } from '../advertising-review.js'
+import { advertisingBudgetReviewAgain, needsAverageBudgetTerms } from '../advertising-budget.js'
+import { requiresAdvertisingReceipt } from '../advertising-receipt.js'
+import { normalizeAdvertisingArguments } from '../advertising-arguments.js'
 import { auditDenial } from './tool-authorization-audit.js'
 import { BOARD_RESEARCH_BUILTIN_TOOL_IDS, BOARD_RESEARCH_TICKET_MUTATION_IDS, BOARD_RESEARCH_TOOL_REFUSAL } from './board-research-confinement.js'
 import { resolveHostedEmailSend, prepareHostedEmailApproval } from './hosted-email-send.js'
@@ -7,6 +11,7 @@ import { RequestedHostedEmailArgsSchema } from
 import {
   BUILTIN_TOOL_DEFINITIONS,
   DEEP_WATER_START_FAILURE_DETAIL,
+  deepCrmArgumentsSha256,
   isEmailAccountTool,
   parseEmailAccountToolArgs,
   isEmailTriggerReplyTool,
@@ -80,6 +85,15 @@ export const authorizeToolExecution = async (
   const toolActorContext = buildToolActorContext(baseActorContext, context, toolName)
   const emitAudit: ToolAuthorizationAuditEmitter =
     hooks.emitAudit ?? ((actorContext, input) => emitWorkerAuditEvent(prisma, actorContext, input))
+  if (auth.mcpEntries?.some(entry => entry.exposedName === toolName && entry.advertisingApproverId)) {
+    try {
+      args = normalizeAdvertisingArguments(args, toolName)
+    } catch (error) {
+      return { decision: 'deny', result: toolDeniedResult(toolName, {}, {
+        message: error instanceof Error ? error.message : 'Invalid advertising arguments.', reason: 'tool_arguments_invalid',
+      }) }
+    }
+  }
   const foreignResearchTicket = BOARD_RESEARCH_TICKET_MUTATION_IDS.has(toolName)
     && args.ticketId !== context.ticketWorkScope?.taskId
   if (context.boardResearchWorkId && (foreignResearchTicket || !BOARD_RESEARCH_BUILTIN_TOOL_IDS.has(toolName)
@@ -281,6 +295,16 @@ export const authorizeToolExecution = async (
     ? await resolveHostedEmailSend(prisma, context, toolActorContext, args, toolCallId, auth.resumeState?.messageId)
     : undefined
   if (hostedEmailSend) args = hostedEmailSend.args
+  let deploymentReview: Record<string, unknown> | null | undefined
+  if (fileTool?.advertisingApproverId && toolName === 'adgoes_deploy_paused_ad') {
+    deploymentReview = await fileTool.readAdvertisingReview?.(args, toolCallId)
+    const bound = bindAdvertisingReservation(args, deploymentReview, Boolean(toolActorContext.approval))
+    if (!bound) return { decision: 'deny', result: toolDeniedResult(toolName, args, {
+      message: 'Confirm the reservation for the selected account, daily budget and delivery dates.',
+      reason: 'tool_arguments_invalid',
+    }) }
+    args = bound
+  }
   const resumedGmail = toolName === 'gmail_draft_send'
     ? await resolveFrozenGmailSendApproval(prisma, context, toolActorContext, args)
     : null
@@ -320,6 +344,34 @@ export const authorizeToolExecution = async (
     }) }
   }
 
+  let advertisingReview: Record<string, unknown> | undefined
+  if (fileTool?.advertisingApproverId && (rawPolicyDecision.allowed || rawPolicyDecision.reason === 'approval_required')
+    && (verifiedApprovalId ? auth.consumeApprovalProof !== false : auth.maySuspendForApproval)) {
+    if (requiresAdvertisingReceipt(toolName, args) && !await fileTool.verifyAdvertisingReceipt?.(args, toolCallId)) {
+      return { decision: 'deny', result: toolDeniedResult(toolName, args, {
+        message: needsAverageBudgetTerms(toolName, args) ? advertisingBudgetReviewAgain : 'Read the current deployment receipt and review its account, revision, schedule and spending limits.',
+        reason: 'tool_arguments_invalid',
+      }) }
+    }
+    if (needsAdvertisingReview(toolName, args)) {
+      const review = deploymentReview ?? await fileTool.readAdvertisingReview?.(args, toolCallId)
+      const fingerprint = review && deepCrmArgumentsSha256({ args, review })
+      const approved = verifiedApprovalId ? await prisma.approvalRequest.findFirst({
+        where: { id: verifiedApprovalId, organizationId: context.channel.organizationId, agentId: context.agent.id,
+          requiredApproverUserId: fileTool.advertisingApproverId, toolName, status: 'approved' }, select: { context: true },
+      }) : null
+      const stored = approved?.context
+      if (!review || !fingerprint || verifiedApprovalId && (!stored || typeof stored !== 'object' ||
+          Array.isArray(stored) || stored.advertisingReviewDigest !== fingerprint)) {
+        return { decision: 'deny', result: toolDeniedResult(toolName, args, {
+          message: advertisingReviewFailure(toolName, args),
+          reason: 'tool_arguments_invalid',
+        }) }
+      }
+      advertisingReview = { ...review, advertisingReviewDigest: fingerprint }
+    }
+  }
+
   const { policyDecision, boundaryReason, structuralApprover, structuralContext } =
     await applyToolStandingConsent({
       prisma, context, toolActorContext, auth, toolName, args, rawPolicyDecision, verifiedApprovalId,
@@ -348,8 +400,8 @@ export const authorizeToolExecution = async (
         interactive: auth.resumeState.interactive,
         messageId: auth.resumeState.messageId,
         ...(boundaryReason ? { boundaryReason } : {}),
-        ...(structuralContext || frozen.contextExtra
-          ? { contextExtra: { ...(structuralContext ?? {}), ...frozen.contextExtra } } : {}),
+        ...(structuralContext || frozen.contextExtra || advertisingReview
+          ? { contextExtra: { ...(structuralContext ?? {}), ...frozen.contextExtra, ...advertisingReview } } : {}),
         ...(structuralApprover ?? emailApprover
           ? { requiredApproverUserId: structuralApprover ?? emailApprover } : {}),
         ...(emailPreparation ? { prepare: emailPreparation } : {}),
@@ -468,6 +520,7 @@ export const authorizeToolExecution = async (
     // also bind their exact private-source disclosure, so an approval never replaces it.
     if (!exactClientsWriteTool(toolName) && !ownWordsExportTool(toolName, executionArgs)) return {
       decision: 'allow', executionArgs, toolActorContext,
+      ...(fileTool?.advertisingApproverId ? { approvedAdvertisingWrite: true as const } : {}),
       ...(resumedGmail ? { gmailDraftSendApproved: true as const } : {}),
       ...(resumedPublication ? { ticketPublicationReceipt: resumedPublication.receipt } : {}),
     }

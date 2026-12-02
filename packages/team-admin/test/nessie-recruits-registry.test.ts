@@ -59,12 +59,12 @@ test('a recruit reads its own skill at the start of every task and keeps every o
   for (const recruit of NESSIE_RECRUITS) {
     const policy = PortableAgentSkillPolicySchema.parse(recruitSkillPolicy(recruit))
     assert.equal(policy.mode, 'all_published')
-    assert.deepEqual(policy.selections, [{ loadMode: 'always', slug: recruit.skillSlug }])
+    assert.deepEqual(policy.selections, recruit.skillSlug ? [{ loadMode: 'always', slug: recruit.skillSlug }] : [])
   }
 })
 
 test('the work recruit is offered in work teams and every family helper in families only', () => {
-  assert.deepEqual(nessieRecruitsOfferedIn('work').map((recruit) => recruit.key), ['sales-director'])
+  assert.deepEqual(nessieRecruitsOfferedIn('work').map((recruit) => recruit.key), ['sales-director', 'advertising-agent'])
   assert.deepEqual(nessieRecruitsOfferedIn('family').map((recruit) => recruit.key),
     ['digit', 'lingo', 'atom', 'sage', 'coach', 'basil', 'tick', 'clip', 'atlas'])
 })
