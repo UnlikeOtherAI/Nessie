@@ -65,6 +65,7 @@ export function createNativeChatDemo({ viewer, threads, seeds, cardText, now = (
   const posted = new Map()
   const overlay = new Map()
   const sends = new Map()
+  const authorSendKeys = new Map()
   const briefs = new Map()
   const opened = new Map()
   let messageCount = 0
@@ -158,7 +159,10 @@ export function createNativeChatDemo({ viewer, threads, seeds, cardText, now = (
       }
     }
     posted.set(thread, list)
-    if (key) sends.set(thread + '|' + key, created)
+    if (key) {
+      sends.set(thread + '|' + key, created)
+      authorSendKeys.set(created.id, key)
+    }
     return ok({ data: { message: created, pendingAgentInvites: [] } }, 201)
   }
 
@@ -168,7 +172,11 @@ export function createNativeChatDemo({ viewer, threads, seeds, cardText, now = (
     const data = !product ? []
       : root ? everyMessage(thread).filter(m => m.rootMessageId === root)
         : topLevel(thread).map(m => overlay.get(m.id) ?? m)
-    return ok({ data, meta: pageMeta() })
+    const rows = data.map(row => {
+      const key = authorSendKeys.get(row.id)
+      return key && row.userId === viewer.id && !row.deletedAt ? { ...row, clientMessageId: key } : row
+    })
+    return ok({ data: rows, meta: pageMeta() })
   }
 
   function readCardText({ thread, wanted, body, product }) {

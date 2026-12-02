@@ -87,6 +87,12 @@ describe('messages', () => {
     assert.equal(retry.json.data.message.id, sent.id)
     const read = await list(messages())
     assert.deepEqual(read.map(item => item.id), [approvalId, updateId, sent.id])
+    assert.deepEqual(read.map(item => item.clientMessageId), [undefined, undefined, key])
+    const secondKey = uuid()
+    const second = await call('POST', messages(), product, { content: sent.content, clientMessageId: secondKey })
+    assert.equal(second.status, 201)
+    const repeated = (await list(messages())).filter(item => item.content === sent.content)
+    assert.deepEqual(repeated.map(item => item.clientMessageId), [key, secondKey])
     // The Idempotency-Key header is the same key when the body has none.
     const header = { ...product, 'Idempotency-Key': uuid() }
     const byHeader = await call('POST', messages(), header, { content: 'Header key' })
