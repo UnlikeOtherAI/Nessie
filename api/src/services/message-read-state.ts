@@ -45,6 +45,7 @@ const candidateRoomSelect = {
   id: true,
   dashboardId: true,
   organizationId: true,
+  projectId: true,
   type: true,
   visibility: true,
   systemChannelType: true,
@@ -127,6 +128,7 @@ export const findThreadForUser = async (
     channel: {
       id: string
       organizationId: string
+      projectId: string | null
       type: 'dm' | 'standard'
       visibility: string
       systemChannelType: ChannelSystemType | null

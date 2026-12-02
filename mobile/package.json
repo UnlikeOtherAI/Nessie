@@ -12,6 +12,7 @@
     "build:play:android": "node scripts/build-android.mjs aab",
     "typecheck": "node --max-old-space-size=5120 ../node_modules/typescript/bin/tsc --noEmit",
     "lint": "eslint . --max-warnings 0",
+    "test:ios-chat": "python3 test/native-chat/run.py",
     "test:deeplink-simulator": "node test/deeplink-simulator-harness.mjs",
     "test": "tsx --test src/**/*.test.ts modules/nessie-chat/android-ui/*.test.ts native-admin-cache/pack-device-preview.test.mjs",
     "test:custom-themes": "tsx --test src/lib/native-avatar-source.test.ts",

@@ -7,8 +7,9 @@
   "where": {
     "title": "Dove trovarlo",
     "items": [
-      "Nella versione di anteprima per iPhone (iOS 17 o successivo), apri la conversazione dalla scheda di approvazione o di autorizzazione per rispondere.",
-      "Su iPhone, apri una conversazione e tocca Messaggi per vedere le altre sezioni, come quella dei file. Per tornare indietro, tocca il pulsante Indietro o scorri dal bordo sinistro dello schermo verso destra.",
+      "Su iPhone (l’anteprima, iOS 17 o successivo), parti dalla scheda <strong>Canali</strong> e apri la conversazione. Le schede di approvazione e di autorizzazione compaiono nella conversazione, quindi rispondi lì. Non serve aprire la conversazione in un browser.",
+      "Su iPhone le sezioni di una conversazione, come <strong>File</strong>, sono visibili nella conversazione stessa. Scegline una per aprirla. Per tornare indietro, tocca il pulsante Indietro o scorri dal bordo sinistro dello schermo.",
+      "Su iPhone usa gli strumenti della casella dei messaggi per attività come allegare file, impostare un obiettivo o avviare una ricerca approfondita. Gli strumenti mostrati dipendono dall’agente, dal tuo team e dalle tue autorizzazioni.",
       "Dal menu del messaggio, copia il link per aprirlo nella conversazione del team corretto oppure segnalo come non letto per te.",
       "Apri <strong>Messaggi non letti</strong> in <strong>Canali</strong> per vedere i messaggi inclusi nel conteggio della scheda. Vengono conteggiati solo i messaggi non letti dei canali di cui fai parte. Ogni volta che entri in un canale, il conteggio dei messaggi non letti parte da zero.",
       "In <strong>Canali</strong>, ogni sezione compressa mostra il numero totale di elementi non letti al suo interno.",
@@ -148,7 +149,8 @@
       "Alcune schede offrono più di una risposta. La proposta dell’Agent Designer, per esempio, ha <strong>Accetta</strong>, <strong>Modifica</strong> e <strong>Rifiuta</strong>.",
       "Se sei tu la persona che deve approvare ma non puoi vedere quella conversazione, la scheda arriva anche nella tua conversazione con l’Assistente personale.",
       "Per le email dal tuo Gmail, <strong>Approva e non chiedere più</strong> o <strong>Smetti di chiedere prima di inviare email</strong> (<strong>per oggi</strong>, <strong>per 30 giorni</strong> o <strong>finché non lo disattivo</strong>) salva una regola. Puoi revocarla in <strong>Account collegati</strong>. Non si applica mai a una pianificazione o a un’automazione.",
-      "Non esiste un elenco separato delle approvazioni. Sono sempre nella conversazione da cui provengono."
+      "Non esiste un elenco separato delle approvazioni. Sono sempre nella conversazione da cui provengono.",
+      "Rispondi a una scheda di approvazione o di autorizzazione con i controlli della scheda stessa, su iPhone come sul web. Se una scheda ti chiede di accedere a un provider, fallo dalla scheda."
     ],
     "figureAlt": "Una scheda dell’Agent Designer che propone un agente commerciale, con Accetta, Modifica e Rifiuta",
     "figureCaption": "Una scheda è la domanda e la risposta nello stesso posto."
@@ -172,6 +174,7 @@
     "title": "Schede e inserimento sicuro",
     "items": [
       "Gli agenti usano le schede per tutto ciò che devi decidere o compilare: una bozza di email da inviare, una scelta tra opzioni, un piano da approvare.",
+      "Se Nessie non riesce a mostrare una scheda, nella conversazione ne vedrai un riepilogo in formato di testo, se disponibile.",
       "Scegli un’opzione sulla scheda bianca nella conversazione. Alcune schede consentono più scelte. Quando invii la risposta, nella conversazione si vede chi ha risposto.",
       "In base alla scelta può comparire un altro campo, ad esempio quello della sala per una riunione in presenza. Se cambi opzione e il campo scompare, il suo contenuto viene ignorato.",
       "Espandi i dettagli per consultare i dati della scheda senza chiedere un altro messaggio all’agente.",
@@ -235,7 +238,8 @@
       "Se non è possibile avviare una conversazione, il tuo messaggio resta nella casella e il motivo compare sopra di essa, così non si perde nulla di ciò che hai scritto.",
       "Dopo aver avuto una conversazione con un agente, la sua pagina iniziale mostra <strong>Inizia dall’ultima conversazione</strong> nell’angolo in basso. Con l’opzione attiva, scegliere l’agente nel menu apre la tua ultima conversazione invece della pagina iniziale. Scegli di nuovo l’agente dall’interno di quella conversazione per tornare alla pagina iniziale, dove puoi disattivarla.",
       "Un agente può pianificare lavoro per dopo quando glielo chiedi; vedi <automations>trigger e automazioni</automations>.",
-      "Per leggere o modificare le istruzioni, gli strumenti e il modello di un agente, premi <strong>Apri pagina agente</strong> nella barra del titolo della tua conversazione con lui; vedi <agents>agenti</agents>."
+      "Per leggere o modificare le istruzioni, gli strumenti e il modello di un agente, premi <strong>Apri pagina agente</strong> nella barra del titolo della tua conversazione con lui; vedi <agents>agenti</agents>.",
+      "Una conversazione che usa un’IA locale può rispondere solo finché il modello locale è disponibile. Se non risponde, controlla che il modello sia in esecuzione o riprova più tardi; vedi <localModels>i modelli locali</localModels>."
     ]
   }
 }

@@ -7,8 +7,9 @@
   "where": {
     "title": "Fejn issibha",
     "items": [
-      "Fil-verżjoni ta’ prova għall-iPhone (iOS 17 jew aktar ġdid), iftaħ il-konversazzjoni mill-karta tal-approvazzjoni jew tal-permessi biex twieġeb.",
-      "Fuq l-iPhone, iftaħ konverżazzjoni u agħfas Messaġġi biex tara t-taqsimiet l-oħra, bħall-fajls. Biex tmur lura, agħfas il-buttuna lura jew żerżaq subgħek mit-tarf tax-xellug tal-iskrin għal ġol-iskrin.",
+      "Fuq l-iPhone (il-preview, iOS 17 jew aktar ġdid), ibda mit-tab <strong>Kanali</strong> u iftaħ il-konversazzjoni. Il-kards tal-approvazzjoni u tal-permessi jidhru fil-konversazzjoni, allura twieġeb għalihom hemmhekk. Ma għandekx bżonn tiftaħ il-konversazzjoni fil-browser.",
+      "Fuq l-iPhone, is-sezzjonijiet ta’ konversazzjoni, bħal <strong>Fajls</strong>, jidhru fil-konversazzjoni nnifisha. Agħżel waħda biex tiftaħha. Biex terġa’ lura, miss il-buttuna lura jew żlaq minn tarf ix-xellug tal-iskrin.",
+      "Fuq l-iPhone, uża l-għodod tal-kaxxa tal-messaġġ għal xogħlijiet bħall-għaqda ta’ fajls, it-twaqqif ta’ għan jew il-bidu ta’ riċerka fil-fond. L-għodod li jidhru jiddependu mill-aġent, mit-tim tiegħek u mill-permessi tiegħek.",
       "Mill-menu tal-messaġġ, ikkopja l-link biex tiftaħ il-messaġġ fit-tim u fil-konverżazzjoni t-tajba, jew immarkah bħala mhux moqri għalik.",
       "Iftaħ <strong>Messaġġi mhux moqrija</strong> f’<strong>Kanali</strong> biex tara l-messaġġi magħduda fit-tab. Jingħaddu biss il-messaġġi mhux moqrija fil-kanali li int membru tagħhom. Kull darba li tissieħeb f’kanal, l-għadd tal-messaġġi mhux moqrija jibda minn żero.",
       "F’<strong>Kanali</strong>, kull taqsima magħluqa turi l-għadd totali ta’ elementi mhux moqrija fiha.",
@@ -148,7 +149,8 @@
       "Xi kartuni joffru aktar minn tweġiba waħda. Pereżempju, il-proposta tal-Disinjatur tal-Aġenti għandha <strong>Aċċetta</strong>, <strong>Editja</strong> u <strong>Ċaħad</strong>.",
       "Jekk int il-persuna li trid tapprova iżda ma tistax tara dik il-konversazzjoni, il-kartuna tasal ukoll fil-konversazzjoni tal-Assistent Personali tiegħek.",
       "Għal email mill-Gmail tiegħek, <strong>Approva, u tistaqsiniex aktar</strong> jew <strong>Tistaqsix qabel tibgħat email</strong> (<strong>għall-lum</strong>, <strong>għal 30 jum</strong> jew <strong>sakemm nitfih</strong>) jisejvja regola. Tista’ tneħħiha f’<strong>Kontijiet konnessi</strong>. Qatt ma tapplika għal skeda jew awtomazzjoni.",
-      "M’hemm l-ebda lista separata ta’ approvazzjonijiet. Dejjem jinsabu fil-konversazzjoni li minnha ġew."
+      "M’hemm l-ebda lista separata ta’ approvazzjonijiet. Dejjem jinsabu fil-konversazzjoni li minnha ġew.",
+      "Wieġeb għal kard ta’ approvazzjoni jew ta’ permess bil-kontrolli fuq il-kard innifisha, fuq l-iPhone bħal fuq il-web. Jekk kard titolbok tidħol ma’ fornitur, agħmel dan mill-kard."
     ],
     "figureAlt": "Kartuna mill-Disinjatur tal-Aġenti li tipproponi aġent tal-bejgħ, b’Aċċetta, Editja u Ċaħad",
     "figureCaption": "Kartuna hija l-mistoqsija u t-tweġiba fl-istess post."
@@ -172,6 +174,7 @@
     "title": "Kartuni u dħul sikur",
     "items": [
       "L-aġenti jużaw kartuni għal kull ħaġa li għandek tiddeċiedi jew timla: abbozz ta’ email biex tibgħat, għażla bejn opzjonijiet, pjan biex tapprova.",
+      "Jekk Nessie ma tkunx tista’ turi karta, tara sommarju bit-test fil-konverżazzjoni jekk ikun disponibbli.",
       "Agħżel għażla mill-karta bajda fil-konversazzjoni. Xi karti jħalluk tagħżel aktar minn waħda. Meta tibgħat it-tweġiba, fil-konversazzjoni jidher min wieġeb.",
       "Skont l-għażla tiegħek jista’ jidher qasam ieħor, pereżempju għall-kamra jekk il-laqgħa tkun wiċċ imb wiċċ. Jekk tibdel l-għażla u l-qasam jisparixxi, dak li ktibt fih ma jitqiesx.",
       "Iftaħ id-dettalji biex tara d-data fuq il-karta mingħajr ma titlob messaġġ ieħor mingħand l-aġent.",
@@ -235,7 +238,8 @@
       "Jekk ma tistax tinbeda konversazzjoni, il-messaġġ tiegħek jibqa’ fil-kaxxa u r-raġuni tidher fuqha, sabiex ma titlifx xejn minn dak li kiteb.",
       "Wara li jkollok konversazzjoni ma’ aġent, il-paġna tal-ftuħ tiegħu turi <strong>Ibda bl-aħħar konversazzjoni</strong> fil-kantuniera t’isfel. Meta jkun mixgħul, jekk tagħżel l-aġent fil-menu jinfetaħ l-aħħar konversazzjoni tiegħek minflok il-paġna tal-ftuħ. Agħżel l-aġent mill-ġdid minn ġewwa dik il-konversazzjoni biex terġa’ tasal fil-paġna tal-ftuħ, fejn tista’ tfiha.",
       "Aġent jista’ jiskedalek xogħol għal aktar tard meta titlobu; ara <automations>triggers u awtomazzjonijiet</automations>.",
-      "Biex taqra jew tbiddel l-istruzzjonijiet, l-għodod u l-mudell ta’ aġent, agħfas <strong>Iftaħ il-paġna tal-aġent</strong> fl-intestatura tal-konversazzjoni tiegħek magħha; ara <agents>aġenti</agents>."
+      "Biex taqra jew tbiddel l-istruzzjonijiet, l-għodod u l-mudell ta’ aġent, agħfas <strong>Iftaħ il-paġna tal-aġent</strong> fl-intestatura tal-konversazzjoni tiegħek magħha; ara <agents>aġenti</agents>.",
+      "Konversazzjoni li taħdem b’IA lokali tista’ twieġeb biss sakemm il-mudell lokali jkun disponibbli. Jekk ma twieġibx, iċċekkja li l-mudell qed jaħdem jew erġa’ pprova aktar tard; ara <localModels>mudelli lokali</localModels>."
     ]
   }
 }

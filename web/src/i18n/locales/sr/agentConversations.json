@@ -7,8 +7,9 @@
   "where": {
     "title": "Gde ga pronaći",
     "items": [
-      "У пробној верзији за iPhone (iOS 17 или новији) отворите разговор са картице за одобрење или дозволе да бисте одговорили.",
-      "На iPhone-у отворите разговор и додирните Поруке да бисте видели друге одељке, као што су датотеке. За повратак додирните дугме за назад или превуците прстом од леве ивице екрана удесно.",
+      "Na iPhoneu (pregled, iOS 17 ili noviji) počnite na kartici <strong>Kanali</strong> i otvorite razgovor. Kartice za odobrenje i dozvole prikazuju se u razgovoru, pa na njih odgovarate tamo. Razgovor ne morate da otvarate u pregledaču.",
+      "Na iPhoneu su odeljci razgovora, kao što su <strong>Fajlovi</strong>, vidljivi u samom razgovoru. Izaberite jedan da ga otvorite. Za povratak dodirnite dugme za nazad ili prevucite sa levog ivice ekrana.",
+      "Na iPhoneu koristite alatke polja za poruku za poslove kao što su prilaganje fajlova, postavljanje cilja ili pokretanje dubinskog istraživanja. Koje se alatke prikazuju, zavisi od agenta, vašeg tima i vaših dozvola.",
       "U meniju poruke kopirajte vezu da biste je otvorili u odgovarajućem timu i razgovoru ili je za sebe označite kao nepročitanu.",
       "Otvorite <strong>Nepročitane poruke</strong> u prikazu <strong>Kanali</strong> da biste videli poruke koje ulaze u broj na kartici. Броје се само непрочитане поруке у каналима чији сте члан. Када се придружите каналу, број непрочитаних порука почиње од нуле.",
       "U prikazu <strong>Kanali</strong> svaka sažeta kategorija prikazuje ukupan broj nepročitanih stavki u njoj.",
@@ -148,7 +149,8 @@
       "Neke kartice nude više od jednog odgovora. Predlog Dizajnera agenata, na primer, ima <strong>Prihvati</strong>, <strong>Izmeni</strong> i <strong>Odbij</strong>.",
       "Ako ste osoba koja mora da odobri, ali ne vidi taj razgovor, kartica stiže i u vaš razgovor sa Ličnim asistentom.",
       "Za imejl sa vašeg Gmail naloga, <strong>Odobri i ne pitaj ponovo</strong> ili <strong>Prestani da pitaš pre slanja imejla</strong> (<strong>za danas</strong>, <strong>30 dana</strong> ili <strong>dok ga ne isključim</strong>) čuva pravilo. Možete ga poništiti u <strong>Povezani nalozi</strong>. Nikada se ne primenjuje na raspored ili automatizaciju.",
-      "Ne postoji zaseban spisak odobrenja. Ona su uvek u razgovoru iz kog su došla."
+      "Ne postoji zaseban spisak odobrenja. Ona su uvek u razgovoru iz kog su došla.",
+      "Na karticu za odobrenje ili dozvolu odgovarajte kontrolama na samoj kartici, na iPhoneu kao i na vebu. Ako kartica traži da se prijavite kod provajdera, uradite to sa kartice."
     ],
     "figureAlt": "Kartica iz Dizajnera agenata koja predlaže agenta za prodaju, sa dugmadima Prihvati, Izmeni i Odbij",
     "figureCaption": "Kartica je pitanje i odgovor na jednom mestu."
@@ -172,6 +174,7 @@
     "title": "Kartice i bezbedan unos",
     "items": [
       "Agenti koriste kartice za sve što treba da odlučite ili popunite: nacrt imejla za slanje, izbor između opcija, plan za odobrenje.",
+      "Ako Nessie ne može da prikaže karticu, u razgovoru ćete videti tekstualni sažetak ako je dostupan.",
       "Na beloj kartici u razgovoru izaberite opciju. Neke kartice omogućavaju izbor više opcija. Kada pošaljete odgovor, u razgovoru se vidi ko je odgovorio.",
       "U zavisnosti od izbora može se prikazati dodatno polje, na primer za prostoriju ako se sastajete uživo. Ako promenite izbor i polje nestane, odgovor koji ste u njega uneli se zanemaruje.",
       "Otvorite detalje da biste pregledali podatke na kartici bez traženja nove poruke od agenta.",
@@ -235,7 +238,8 @@
       "Ako razgovor ne može da počne, vaša poruka ostaje u polju, a razlog se prikazuje iznad nje, pa se ništa što ste napisali ne gubi.",
       "Kada imate razgovor sa agentom, njegova stranica za otvaranje prikazuje <strong>Počni sa najnovijim razgovorom</strong> u donjem uglu. Kada je uključeno, izbor agenta u meniju otvara vaš najnoviji razgovor umesto stranice za otvaranje. Ponovo izaberite agenta iz razgovora da se vratite na stranicu za otvaranje, gde to možete isključiti.",
       "Agent može da zakaže rad za kasnije kada ga zamolite; pogledajte <automations>okidače i automatizacije</automations>.",
-      "Da pročitate ili promenite uputstva, alate i model agenta, pritisnite <strong>Otvori stranicu agenta</strong> u naslovnoj traci razgovora sa njim; pogledajte <agents>agente</agents>."
+      "Da pročitate ili promenite uputstva, alate i model agenta, pritisnite <strong>Otvori stranicu agenta</strong> u naslovnoj traci razgovora sa njim; pogledajte <agents>agente</agents>.",
+      "Razgovor koji radi na lokalnoj veštačkoj inteligenciji može da odgovara samo dok je lokalni model dostupan. Ako ne odgovara, proverite da li model radi ili pokušajte kasnije; pogledajte <localModels>lokalne modele</localModels>."
     ]
   }
 }

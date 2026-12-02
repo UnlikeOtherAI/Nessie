@@ -80,6 +80,38 @@ export const assertBrief = async (page) => {
   return dialog
 }
 
+export const walkBriefWithNativeTabBar = async (page) => {
+  const dialog = page.getByRole('dialog')
+  const start = dialog.getByRole('button', { name: 'Start full report' })
+  const discard = dialog.getByRole('button', { name: 'Discard brief' })
+  const browserHeight = page.viewportSize().height
+  const browserBottom = await dialog.evaluate((node) => node.getBoundingClientRect().bottom)
+  const tabBarClearance = 83
+  const setClearance = (pixels) => page.evaluate((value) => {
+    document.documentElement.style.setProperty('--nessie-native-phone-tabbar-clearance', `${value}px`)
+  }, pixels)
+
+  await setClearance(tabBarClearance)
+  const tabBarTop = browserHeight - tabBarClearance
+  for (const control of [dialog, start, discard]) {
+    const bounds = await control.boundingBox()
+    assert.ok(bounds && bounds.y + bounds.height < tabBarTop, 'the brief and its actions clear the native tab bar')
+  }
+  await discard.click()
+  await dialog.getByRole('button', { name: 'Keep it' }).click()
+
+  // A docked keyboard can shorten the shell's WebView and zero its tab clearance.
+  await page.setViewportSize({ ...page.viewportSize(), height: 360 })
+  await setClearance(0)
+  const reply = dialog.getByRole('textbox', { name: /^Reply to / })
+  await reply.focus()
+  const compactBottom = await dialog.evaluate((node) => node.getBoundingClientRect().bottom)
+  assert.ok(Math.abs((360 - compactBottom) - (browserHeight - browserBottom)) <= 1,
+    'the compact dialog keeps the usual bottom gutter with no tab clearance')
+  await discard.click()
+  await dialog.getByRole('button', { name: 'Keep it' }).click()
+}
+
 export const walkBriefToStart = async (page, dialog, snap) => {
   // Unsent edits: a setting and a pillar, kept locally while the person decides.
   const settings = dialog.getByTestId('research-brief-settings')

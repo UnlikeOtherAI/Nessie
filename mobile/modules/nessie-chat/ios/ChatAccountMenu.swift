@@ -254,11 +254,20 @@ final class ChatPalette: ObservableObject {
   var railScheme: ColorScheme { Self.readableInk(on: rail) == .white ? .dark : .light }
   var contentScheme: ColorScheme { Self.readableInk(on: surface) == .white ? .dark : .light }
 
-  func presence(_ state: String) -> Color {
-    if state == "online" { return color("success", default: Color(uiColor: .systemGreen)) }
+  /// The colour of a presence mark. The web paints its dots with the theme's own fills (`--success`,
+  /// `--warning`, `--danger`), not its text colours, and a list reads them from the navigation scope.
+  /// `active` is the account's own word for online.
+  func presence(_ state: String, onList: Bool = false) -> Color {
+    func fill(_ list: String, _ content: String, _ fallback: Color) -> Color {
+      color(onList ? list : content, default: color(content, default: fallback))
+    }
+    switch state {
+    case "online", "active": return fill("navSuccess", "success", Color(uiColor: .systemGreen))
+    case "away": return fill("navWarningFill", "warningFill", warning)
     // An agent whose computer does not answer, as the web marks a local model that is down.
-    if state == "unavailable" { return danger }
-    return state == "away" ? warning : textMuted
+    case "unavailable": return fill("navDangerFill", "dangerFill", danger)
+    default: return onList ? muted : textMuted
+    }
   }
 
   static func readableInk(on background: Color, traits: UITraitCollection? = nil) -> Color {
@@ -291,6 +300,8 @@ struct ChatAvatar: View {
   var presence: String? = nil
   /// A circle instead of a rounded square: a picture that fills a round bar control.
   var round = false
+  /// A picture the caller already fetched and decoded, drawn instead of loading `photo`.
+  var image: UIImage? = nil
   @State private var picture: (source: String, bitmap: UIImage)?
   private var corner: CGFloat { round ? size / 2 : size * 0.26 }
   private var initialsColor: Color {
@@ -313,7 +324,9 @@ struct ChatAvatar: View {
   var body: some View {
     ZStack {
       RoundedRectangle(cornerRadius: corner).fill(background)
-      if let image = picture, image.source == photo {
+      if let image {
+        Image(uiImage: image).renderingMode(.original).resizable().scaledToFill()
+      } else if let image = picture, image.source == photo {
         Image(uiImage: image.bitmap).renderingMode(.original).resizable().scaledToFill()
       } else { fallback }
     }.frame(width: size, height: size).clipShape(RoundedRectangle(cornerRadius: corner))
@@ -328,7 +341,7 @@ struct ChatAvatar: View {
       }.accessibilityHidden(true)
       .task(id: photo) {
         picture = nil
-        if let bitmap = await ChatAvatarImages.image(photo), !Task.isCancelled {
+        if image == nil, let bitmap = await ChatAvatarImages.image(photo), !Task.isCancelled {
           picture = (photo, bitmap)
         }
       }
@@ -338,7 +351,7 @@ struct ChatAvatar: View {
 /// UOA serves generated artwork as SVG. Decode it as an image in WebKit, with no page navigation
 /// or script execution inside the SVG. Photos use UIKit. Both paths produce an ordinary toolbar image.
 @MainActor
-private enum ChatAvatarImages {
+enum ChatAvatarImages {
   private static let cache: NSCache<NSString, UIImage> = {
     let cache = NSCache<NSString, UIImage>()
     cache.countLimit = 96

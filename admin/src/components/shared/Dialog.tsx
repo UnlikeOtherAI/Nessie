@@ -30,11 +30,12 @@ import { useOverlay } from '../overlays/useOverlay'
 type DialogSize = 'md' | 'lg' | 'xl' | 'full'
 
 // The panel is its natural height until its content cannot fit in the dynamic
-// viewport. `overflowY: auto` makes it a scroll owner only in that case, and
-// `dvh` follows the space remaining above a phone's soft keyboard.
+// viewport. `overflowY: auto` makes it a scroll owner only in that case.
+// The iPhone shell publishes the tab bar and home indicator together, and
+// zero when the docked keyboard covers them. Browser dialogs use the safe area.
 const PANEL_BASE_MAX_HEIGHT = [
   'calc(100dvh - env(safe-area-inset-top, 0px)',
-  '- env(safe-area-inset-bottom, 0px) - 2rem)',
+  '- var(--nessie-native-phone-tabbar-clearance, env(safe-area-inset-bottom, 0px)) - 2rem)',
 ].join(' ')
 const PANEL_MAX_HEIGHT = [
   `min(${PANEL_BASE_MAX_HEIGHT},`,
@@ -97,7 +98,9 @@ const SCRIM_STYLE: CSSProperties = {
   display: 'flex',
   inset: 0,
   justifyContent: 'center',
-  paddingBottom: 'var(--overlay-visual-inset, 0px)',
+  // Centre above the larger obstruction. The visual viewport can already
+  // exclude the tab bar when a keyboard covers it.
+  paddingBottom: 'max(var(--overlay-visual-inset, 0px), var(--nessie-native-phone-tabbar-clearance, 0px))',
   position: 'fixed',
 }
 

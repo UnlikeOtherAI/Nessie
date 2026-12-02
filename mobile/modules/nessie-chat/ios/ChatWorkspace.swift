@@ -2,25 +2,6 @@ import SwiftUI
 
 typealias ChatAction = (String, String) -> Void
 
-enum ChatDestination {
-  // The native router accepts precisely the channel views it owns. Settings,
-  // tools and installation flows are handed to the existing application shell.
-  static func owns(_ path: String) -> Bool {
-    if ["/channels", "/threads", "/unread-messages"].contains(path) { return true }
-    let parts = path.split(separator: "/")
-    guard parts.count >= 2, parts[0] == "channels", UUID(uuidString: String(parts[1])) != nil else {
-      return false
-    }
-    if parts.count == 2 { return true }
-    if parts.count == 3 { return ["files", "info", "search"].contains(String(parts[2])) }
-    guard parts.count >= 4, parts[2] == "threads", UUID(uuidString: String(parts[3])) != nil else {
-      return false
-    }
-    return parts.count == 4
-      || (parts.count == 6 && parts[4] == "replies" && UUID(uuidString: String(parts[5])) != nil)
-  }
-}
-
 struct ChatWorkspace: View {
   @EnvironmentObject private var palette: ChatPalette
   let api: ChatAPI
@@ -66,7 +47,7 @@ struct ChatDirectory {
   }
 
   func transcript(at path: String) -> (thread: String, root: String?)? {
-    let parts = path.split(separator: "/").map(String.init)
+    let parts = ChatPath.parts(path)
     guard parts.count >= 2, parts[0] == "channels", let room = channels.first(where: { $0.id == parts[1] })
     else { return nil }
     if parts.count == 2, agent(for: room) == nil, !room["defaultThreadId"].text.isEmpty {
@@ -307,12 +288,7 @@ struct AgentChatHome: View {
     .listRowSeparatorTint(palette.divider)
     .scrollContentBackground(.hidden)
     .background(palette.surface)
-    .safeAreaInset(edge: .top, spacing: 0) {
-      if let choices = api.sections, !choices.controls.isEmpty {
-        ChatSectionsPicker(choices: choices) { navigate("/channels/" + channel.id + "?tab=files") }
-          .background(palette.controlSurface)
-      }
-    }.safeAreaInset(edge: .bottom) {
+    .safeAreaInset(edge: .bottom) {
       VStack(alignment: .leading, spacing: 6) {
         if let sendError { Text(sendError).font(.caption).foregroundStyle(palette.danger) }
         HStack {
@@ -320,17 +296,21 @@ struct AgentChatHome: View {
             .textFieldStyle(.roundedBorder).disabled(composerDraft.sending)
           Button {
             guard !composerDraft.sending else { return }
+            guard ChatSecretScan.detect(composerDraft.text).isEmpty else {
+              sendError = L("Nessie detected a credential")
+              return
+            }
             composerDraft.sending = true
             sendError = nil
             let text = composerDraft.text
-            let key = composerDraft.messageKey
+            let key = composerDraft.beginConversation()
             Task {
               defer { composerDraft.sending = false }
               do {
                 let r = try await api.get(
                   "/api/agents/" + agent.id + "/conversations", "POST",
                   ["channelId": channel.id, "message": text, "clientMessageId": key.uuidString])
-                if composerDraft.messageKey == key { composerDraft.clear() }
+                if composerDraft.conversationKey == key { composerDraft.clear() }
                 open(r["conversation"].id)
               } catch { sendError = error.localizedDescription }
             }
