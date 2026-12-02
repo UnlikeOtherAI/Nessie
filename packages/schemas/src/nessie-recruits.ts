@@ -16,7 +16,7 @@ import { AgentPackageKeySchema } from './agent-package-key.js'
  * (docs/standards/agent-templates.md), so a key on the wire is any package key.
  */
 export const NESSIE_RECRUIT_KEYS = [
-  'sales-director',
+  'sales-director', 'advertising-agent',
   'digit', 'lingo', 'atom', 'sage', 'coach', 'basil', 'tick', 'clip', 'atlas',
 ] as const
 export const NessieRecruitKeySchema = z.enum(NESSIE_RECRUIT_KEYS)

@@ -97,7 +97,7 @@ export const withStep = (
 
 export const familySetupStepPath = (step: FamilySetupStep): string => `${FAMILY_SETUP_PATH}/${step}`
 
-type SuggestedHelper = Exclude<NessieRecruitKey, 'sales-director'>
+type SuggestedHelper = Exclude<NessieRecruitKey, 'sales-director' | 'advertising-agent'>
 
 /** What each answer on the family website suggests; "a family chat" is Nessie, who is always there. */
 const SUGGESTED_BY_TOPIC: Record<FamilyHelpTopic, readonly SuggestedHelper[]> = {

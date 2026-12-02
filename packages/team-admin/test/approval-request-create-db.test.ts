@@ -118,6 +118,28 @@ runDatabaseTest('an existing pending Teams card shows the team from its frozen c
   }
 })
 
+runDatabaseTest('only the named person receives an approved provider handoff', async () => {
+  const prisma = new PrismaClient()
+  const s = await seed(prisma)
+  try {
+    const context = { advertisingAuthorizationUrl: 'https://provider.example/authorize',
+      advertisingHandoffOwner: s.userId }
+    const { approval } = await createApprovalRequestOnce(prisma, {
+      ...publishInput(s, randomUUID(), randomUUID()), action: 'tool.invoke',
+      toolName: 'adgoes_platform_account_connect', requiredApproverUserId: s.userId, context,
+    })
+    const row = await prisma.approvalRequest.findUniqueOrThrow({ where: { id: approval.id } })
+    assert.equal(mapApprovalRequest(row, s.userId).context?.advertisingAuthorizationUrl, undefined)
+    const resolved = { ...row, status: 'approved' }
+    assert.equal(mapApprovalRequest(resolved).context?.advertisingAuthorizationUrl, undefined)
+    assert.equal(mapApprovalRequest(resolved, randomUUID()).context?.advertisingAuthorizationUrl, undefined)
+    assert.equal(mapApprovalRequest(resolved, s.userId).context?.advertisingAuthorizationUrl,
+      context.advertisingAuthorizationUrl)
+  } finally {
+    await cleanup(prisma, s)
+  }
+})
+
 runDatabaseTest('a second ask for the same thing hands back the open request', async () => {
   const prisma = new PrismaClient()
   const s = await seed(prisma)
