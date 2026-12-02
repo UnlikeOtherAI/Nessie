@@ -121,10 +121,11 @@ export const runAgentTriggerUpdateTool = async (
   }
   const uoaIdentity = context.actorContext.actionContext.uoaIdentity
   // Changing whose it is takes the asking person's own session, as a create does (`runAgentTriggerCreateTool`).
-  const launchOrigin = args.visibility !== undefined && member.teamId ? {
-    organizationId: member.organizationId,
+  const teamId = context.actorContext.tenant.teamId ?? context.actorContext.actionContext.teamId
+  const launchOrigin = args.visibility !== undefined && teamId ? {
+    organizationId: context.actorContext.tenant.organizationId,
     ...(context.actorContext.tenant.projectId ? { projectId: context.actorContext.tenant.projectId } : {}),
-    teamId: member.teamId,
+    teamId,
     ...(uoaIdentity ? { uoaIdentity } : {}),
     userId: parseUserId(member.userId),
   } : undefined

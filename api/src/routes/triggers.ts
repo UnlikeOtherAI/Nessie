@@ -4,7 +4,7 @@ import { registerTriggerIndexRoutes } from './trigger-index.js'
 import { registerEmailTriggerSetupRoutes } from './trigger-email-setup.js'
 import { registerEmailTriggerReplyRoutes } from './trigger-email-replies.js'
 import type { FastifyInstance, FastifyReply } from 'fastify'
-import { AgentTriggerMachineAccessEffectSchema } from '@nessie/schemas'
+import { AgentTriggerMachineAccessEffectSchema, type ScheduledTriggerLaunchOrigin } from '@nessie/schemas'
 
 import {
   AgentTriggerDeliveryRecordSchema,
@@ -250,7 +250,7 @@ export const registerTriggerRoutes = (app: FastifyInstance, deps: RouteDeps): vo
 
     // Changing whose the trigger is re-stamps the identity its fires carry, so
     // it takes a person's live session, captured exactly as a create captures it.
-    let launchOrigin
+    let launchOrigin: ScheduledTriggerLaunchOrigin | undefined
     if (body.visibility !== undefined && body.visibility !== trigger.visibility) {
       if (!requireUserActor(actorContext, reply)) return reply
       const captured = captureScheduledLaunchOrigin({ actorContext, ledgerSigningConfigured })
