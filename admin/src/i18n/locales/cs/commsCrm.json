@@ -422,6 +422,7 @@
       "CRM_FIELD_NOT_FOUND": "Změna nebyla uložena. Zkontrolujte oprávnění v CRM a zkuste to znovu.",
       "CRM_AUTHORITY_CHANGED": "CRM se změnilo. Před dalším uložením stránku znovu načtěte.",
       "CRM_SCHEMA_CHANGED": "CRM se změnilo. Před dalším uložením stránku znovu načtěte.",
+      "CRM_SCHEMA_CONFLICT": "CRM změnu odmítlo, protože je v rozporu s dosavadní definicí pole. Nic se neuložilo.",
       "CRM_RECORD_CHANGED": "CRM se změnilo. Před dalším uložením stránku znovu načtěte.",
       "CRM_AFFILIATION_PLACE_REQUIRED": "Vyplňte povinná pole. Příslušnost potřebuje osobu a firmu nebo místo.",
       "CRM_OBSERVATION_PERIOD_INVALID": "Zadejte platné období, jehož začátek není později než konec.",

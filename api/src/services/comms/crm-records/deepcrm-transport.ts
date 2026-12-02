@@ -12,9 +12,11 @@ export const deepCrmPayload = (result: McpToolResult, createAdmission = false): 
     if (code === 'DUPLICATE_FOUND') throw new CrmRecordError(409, 'CRM_DUPLICATE_FOUND')
     if (code === 'DELETE_RESTRICTED') throw new CrmRecordError(409, 'CRM_DELETE_RESTRICTED')
     if (code === 'RESTORE_CONFLICT') throw new CrmRecordError(409, 'CRM_RESTORE_CONFLICT')
+    // A definition or metadata conflict, never a stale record version.
+    if (code === 'SCHEMA_CONFLICT') throw new CrmRecordError(409, 'CRM_SCHEMA_CONFLICT')
     const status = ['NOT_FOUND', 'MERGED', 'UNKNOWN_OBJECT_TYPE'].includes(code) ? 404
       : ['POLICY_DENIED', 'ACCESS_DENIED', 'ROLE_REQUIRED'].includes(code) ? 403
-        : ['VERSION_CONFLICT', 'SCHEMA_CONFLICT'].includes(code) ? 409
+        : code === 'VERSION_CONFLICT' ? 409
           : ['VALIDATION_FAILED', 'UNKNOWN_ATTRIBUTE'].includes(code) ? 400 : 502
     throw new CrmRecordError(status, status === 404 ? 'CRM_RECORD_NOT_FOUND'
       : status === 403 ? 'CRM_UNAUTHORIZED' : status === 409 ? 'CRM_RECORD_CHANGED'

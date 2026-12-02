@@ -244,8 +244,45 @@ test('DeepCRM custom choice edits preserve provider config, option ids and archi
   })
   assert.equal(args.attribute, 'choices')
   assert.equal(args.slug, undefined)
+  assert.equal(args.recompute_keys, true, 'A choice edit must opt into the native key-recompute backfill')
   await provider.updateField(field, false)
   assert.equal(args.config, undefined, 'A label-only edit rewrote choice configuration')
+  assert.equal(args.recompute_keys, undefined, 'A label-only edit requested a key-recompute backfill')
+})
+
+test('DeepCRM choice edits on an attribute with records satisfy the native key-recompute contract', async () => {
+  // Mirrors DeepCRM prepareAttributeEvolution: a changed active choice set on an attribute whose
+  // records hold a choice is refused with SCHEMA_CONFLICT unless the caller opts into recompute_keys.
+  const referenced = new Set(['open'])
+  const active = (config: unknown) => ((config as { options?: Array<{ id: string; archived?: boolean }> })
+    ?.options ?? []).filter((option) => option.archived !== true).map((option) => option.id).sort().join()
+  const native = schema()
+  const writes: Record<string, unknown>[] = []
+  const provider = createDeepCrmRecordProvider({ objectType: 'company', protectedFields: [],
+    call: async (tool, args) => {
+      if (tool === 'crm_schema_get') return ok(native)
+      if (tool !== 'crm_attribute_update') throw new Error(tool)
+      const current = native.attributes.find((item) => item.slug === args.attribute)!
+      if (args.config !== undefined && active(args.config) !== active(current.config) && referenced.size > 0
+        && args.recompute_keys !== true)
+        return { content: [], isError: true, structuredContent: { code: 'SCHEMA_CONFLICT',
+          details: { detail: 'key_recompute_required' } } }
+      writes.push(args)
+      return ok({})
+    } })
+  // Add a choice and relabel an existing one while every existing value stays.
+  assert.deepEqual(await provider.updateField({ ...field, options: [{ value: 'open', label: 'Active' },
+    { value: 'new', label: 'New' }] }), { state: 'done' })
+  assert.equal(writes.length, 1)
+  assert.equal(writes[0]!.recompute_keys, true)
+})
+
+test('a native schema conflict is reported as a schema conflict, never a stale record', async () => {
+  const provider = createDeepCrmRecordProvider({ objectType: 'company', protectedFields: [],
+    call: async (tool) => tool === 'crm_schema_get' ? ok(schema())
+      : { content: [], isError: true, structuredContent: { code: 'SCHEMA_CONFLICT' } } })
+  await assert.rejects(provider.updateField(field), { status: 409, code: 'CRM_SCHEMA_CONFLICT' })
+  await assert.rejects(provider.defineField({ ...field, key: 'fresh' }), { status: 409, code: 'CRM_SCHEMA_CONFLICT' })
 })
 
 test('DeepCRM schema archive returns its real confirmation and relays frozen arguments', async () => {

@@ -418,6 +418,7 @@
       "CRM_FIELD_NOT_FOUND": "Die Änderung wurde nicht gespeichert. Prüfen Sie Ihre CRM-Berechtigungen und versuchen Sie es erneut.",
       "CRM_AUTHORITY_CHANGED": "Das CRM hat sich geändert. Laden Sie die Seite vor dem Speichern neu.",
       "CRM_SCHEMA_CHANGED": "Das CRM hat sich geändert. Laden Sie die Seite vor dem Speichern neu.",
+      "CRM_SCHEMA_CONFLICT": "Das CRM hat die Änderung abgelehnt, weil sie der bestehenden Felddefinition widerspricht. Es wurde nichts gespeichert.",
       "CRM_RECORD_CHANGED": "Das CRM hat sich geändert. Laden Sie die Seite vor dem Speichern neu.",
       "CRM_AFFILIATION_PLACE_REQUIRED": "Füllen Sie die Pflichtfelder aus. Eine Zugehörigkeit benötigt eine Person und ein Unternehmen oder einen Standort.",
       "CRM_OBSERVATION_PERIOD_INVALID": "Wählen Sie gültige Datumsangaben; der Beginn darf nicht nach dem Ende liegen.",
