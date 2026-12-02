@@ -950,7 +950,7 @@
       },
       "agents_write": {
         "label": "Creare e modificare agenti",
-        "detail": "Creare agenti di tua proprietà, modificare le istruzioni e il livello del modello degli agenti che puoi modificare e assegnare loro sottoagenti. Disattivato finché non lo attivi."
+        "detail": "Creare agenti di tua proprietà. Per gli agenti che puoi modificare, cambiare impostazioni, AGENTS.md e personality.md, competenze, sottoagenti, ricordi, canali, trigger, strumenti, browser cloud e computer, nei limiti dei tuoi permessi. Disattivato finché non lo attivi."
       },
       "calendar_read": {
         "label": "Leggere il calendario del team",
