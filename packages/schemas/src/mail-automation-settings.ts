@@ -5,6 +5,7 @@ export type MailAutomationAction = z.infer<typeof MailAutomationActionSchema>
 export const MailAutomationDefaultActionSchema = z.union([z.literal('none'), z.string().uuid()])
 export const MailAutomationSettingsInputSchema = z.object({
   defaultAction: MailAutomationDefaultActionSchema,
+  inboxAgentIds: z.array(z.string().uuid()).max(20).optional(),
   folderActions: z.record(z.string().min(1).max(500), MailAutomationActionSchema),
 }).strict()
 export const MailAutomationTeamSettingsSchema = MailAutomationSettingsInputSchema.extend({
@@ -55,9 +56,27 @@ export const resolveMailAutomationAction = (
   // Different Gmail labels cannot race to choose a destination.
   if (agents.length > 1) return 'none'
   if (agents[0]) return agents[0]
+  if (!placement.automationExcluded && folderIds.some(id => id.toUpperCase() === 'INBOX') && settings?.inboxAgentIds?.[0]) {
+    return settings.inboxAgentIds[0]
+  }
   return settings?.defaultAction ?? 'none'
 }
 
+
+export const resolveMailAutomationRecipients = (
+  stored: unknown, teamId: string, folderIds: readonly string[],
+  placement: Parameters<typeof resolveMailAutomationAction>[3] = {},
+): string[] => {
+  const action = resolveMailAutomationAction(stored, teamId, folderIds, placement)
+  if (action === 'none' || action === 'inherit') return []
+  const settings = mailAutomationTeamSettings(stored, teamId)
+  const explicit = folderIds.some(id => {
+    const choice = settings?.folderActions[id]
+    return choice !== undefined && choice !== 'inherit'
+  })
+  return !explicit && !placement.automationExcluded && folderIds.some(id => id.toUpperCase() === 'INBOX') && settings?.inboxAgentIds?.length
+    ? [...new Set(settings.inboxAgentIds)] : [action]
+}
 
 /** Clients has its own explicit responder choice. Generic readers take precedence, never duplicate it. */
 export const clientsResponderOwnsMailArrival = (
