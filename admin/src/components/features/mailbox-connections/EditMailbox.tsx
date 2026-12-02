@@ -6,7 +6,9 @@ import { useEditableMailbox, useUpdateMailbox } from '../../../facades/mailbox-c
 import { Dialog } from '../../shared/Dialog'
 import { QueryState } from '../../shared/QueryState'
 import { MailboxManualSettings } from './MailboxManualSettings'
-import { mailboxEditChanges, mailboxEditValues, type MailboxEditValues } from './mailbox-edit'
+import {
+  mailboxEditChanges, mailboxEditNeedsPassword, mailboxEditValues, type MailboxEditValues,
+} from './mailbox-edit'
 import { mailboxConnectFailureMessage, mailboxConnectionDiagnosis } from './mailbox-onboarding'
 
 /**
@@ -60,6 +62,10 @@ const EditMailboxForm = ({ connection, onClose }: { connection: MailboxConnectio
     const changes = mailboxEditChanges(connection, values)
     if (Object.keys(changes).length === 0) {
       onClose()
+      return
+    }
+    if (mailboxEditNeedsPassword(changes)) {
+      setError(t('edit.passwordForServer'))
       return
     }
     update.mutate({ connectionId: connection.id, ...changes }, {

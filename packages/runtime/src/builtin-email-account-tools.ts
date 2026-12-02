@@ -331,10 +331,11 @@ export const EMAIL_ACCOUNT_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     category: 'email-calendar',
     description:
       'Edit an IMAP/SMTP mailbox the requesting person manages, in place: rename it (label), or change its '
-      + 'username or mail servers. Send only the fields to change. New sign-in settings are checked with the '
-      + 'stored password before anything is saved, and a rename also renames its Clients channel. The address '
-      + 'cannot be changed. Never ask for or accept a password: the person types a new one in Edit at the '
-      + 'returned settingsUrl. Google and Microsoft accounts have nothing to edit here.',
+      + 'username, ports or transport security. Send only the fields to change. New sign-in settings are checked '
+      + 'with the stored password before anything is saved, and a rename also renames its Clients channel. The '
+      + 'address cannot be changed. Never ask for or accept a password: a new password, or moving the mailbox to '
+      + 'another mail server, is done by the person in Edit at the returned settingsUrl. Google and Microsoft '
+      + 'accounts have nothing to edit here.',
     id: EMAIL_ACCOUNT_UPDATE_TOOL_ID,
     inputSchema: EmailAccountUpdateToolInputSchema,
     label: 'Edit Email Account',
@@ -343,11 +344,9 @@ export const EMAIL_ACCOUNT_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
         accountId: { description: 'The mailbox accountId returned by email_account_list.', type: 'string' },
         label: { description: 'A new name, up to 120 characters.', type: 'string' },
         username: { description: 'A new sign-in username.', type: 'string' },
-        imapHost: { description: 'Incoming (IMAP) server host name.', type: 'string' },
-        imapPort: { maximum: 65535, minimum: 1, type: 'integer' },
+        imapPort: { description: 'Incoming (IMAP) port.', maximum: 65535, minimum: 1, type: 'integer' },
         imapSecurity: { enum: ['tls', 'starttls'], type: 'string' },
-        smtpHost: { description: 'Outgoing (SMTP) server host name.', type: 'string' },
-        smtpPort: { maximum: 65535, minimum: 1, type: 'integer' },
+        smtpPort: { description: 'Outgoing (SMTP) port.', maximum: 65535, minimum: 1, type: 'integer' },
         smtpSecurity: { enum: ['tls', 'starttls'], type: 'string' },
       },
       required: ['accountId'],
@@ -356,7 +355,7 @@ export const EMAIL_ACCOUNT_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     personalAssistantOnly: true,
     requiresLiveRequester: true,
     safe: false,
-    summary: 'Rename a connected mailbox or change its username or mail servers.',
+    summary: 'Rename a connected mailbox or change its username, ports or security.',
   },
 ]
 

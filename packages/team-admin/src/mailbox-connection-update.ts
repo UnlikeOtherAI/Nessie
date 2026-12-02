@@ -116,6 +116,9 @@ const SIGN_IN_FIELDS = [
 
 type StoredLeg = { host: string; port: number; security: MailSecurity }
 
+const movesHost = (stored: string, host: string | undefined): host is string =>
+  host !== undefined && host.trim().toLowerCase() !== stored.toLowerCase()
+
 /**
  * A leg moved to another host is resolved afresh, because the old port and
  * transport belonged to the old server. A leg left where it is keeps what
@@ -126,12 +129,9 @@ const editedLeg = (
   host: string | undefined,
   port: number | undefined,
   security: MailSecurity | undefined,
-) => {
-  const moved = host !== undefined && host.trim().toLowerCase() !== stored.host.toLowerCase()
-  return moved
-    ? { host: host.trim(), port: port ?? null, security: security ?? null }
-    : { host: stored.host, port: port ?? stored.port, security: security ?? stored.security }
-}
+) => movesHost(stored.host, host)
+  ? { host: host.trim(), port: port ?? null, security: security ?? null }
+  : { host: stored.host, port: port ?? stored.port, security: security ?? stored.security }
 
 /**
  * Save an edit.
@@ -142,6 +142,13 @@ const editedLeg = (
  * message on the form and the working connection stays as it was. Proving it
  * also clears a `needs_reauthorization` state, which is the reason most people
  * open this form.
+ *
+ * **A stored password is only ever sent to the hosts it was proved on.**
+ * Moving a server to another host needs the password in the same request,
+ * typed by the person: otherwise an edit, made by a program or a model talked
+ * into it, would be a way to have Nessie hand a mailbox's password to any host
+ * named in a field. Programs cannot name a host at all (their schema has none);
+ * this refusal is what holds if one ever could.
  *
  * The revision advances with the sign-in, as it does on a successful Test, so
  * work captured against the old credential cannot finish against the new one,
@@ -159,6 +166,12 @@ export const updateMailboxConnection = async (
   const connection = await loadEditableMailboxConnection(prisma, input)
   const label = input.label?.trim() || undefined
   const signsIn = SIGN_IN_FIELDS.some((field) => input[field] !== undefined)
+
+  if (input.password === undefined
+    && (movesHost(connection.imapHost, input.imapHost) || movesHost(connection.smtpHost, input.smtpHost))) {
+    throw new MailboxConnectionError('credential_rejected',
+      'Enter the mailbox password to move it to another mail server.')
+  }
 
   let proved: Awaited<ReturnType<typeof resolveMailboxSignIn>> | null = null
   if (signsIn) {

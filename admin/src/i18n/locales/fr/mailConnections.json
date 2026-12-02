@@ -278,6 +278,7 @@
     "help": "Modifiez le nom, le mot de passe ou les serveurs de messagerie. Nessie vérifie les nouveaux paramètres de connexion avant de les enregistrer.",
     "passwordKeep": "Laissez vide pour conserver le mot de passe actuel",
     "failed": "Impossible d’enregistrer ces paramètres.",
-    "loadFailed": "Impossible de charger ce compte e-mail."
+    "loadFailed": "Impossible de charger ce compte e-mail.",
+    "passwordForServer": "Saisissez le mot de passe pour déplacer cette boîte vers un autre serveur de messagerie."
   }
 }

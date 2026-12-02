@@ -275,8 +275,8 @@ export const runEmailAccountAgentAccessTool = async (
 /**
  * The mailbox's Edit, by conversation: the same function the account page and
  * the Clients channel call. Arguments were parsed strictly before this runs, so
- * no password or address can arrive; a new password is typed by the person in
- * the form the result points to.
+ * no password, address or mail server can arrive; a new password, or a move to
+ * another server, is the person's own step in the form the result points to.
  */
 export const runEmailAccountUpdateTool = async (
   context: BuiltinToolRuntimeContext,
@@ -307,7 +307,7 @@ export const runEmailAccountUpdateTool = async (
     outputPreview: JSON.stringify({
       accountId: connection.id, address, label, username, imapHost, imapPort, imapSecurity,
       smtpHost, smtpPort, smtpSecurity, status,
-      // Where the person opens Edit to type a new password.
+      // Where the person opens Edit to type a new password or move the mailbox to another server.
       settingsUrl: channel ? `/comms/accounts/${channel.id}`
         : `${connection.scope === 'team' ? '/admin/email-addresses' : '/settings/accounts'}/mailbox:${connection.id}`,
     }),

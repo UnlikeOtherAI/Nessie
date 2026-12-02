@@ -74,7 +74,7 @@ export const clientsMailboxConnectTools = (): McpToolDefinition[] => [
   },
   {
     name: 'nessie_clients_mailbox_update', title: 'Edit an email account', effect: 'write', openWorld: true,
-    description: 'Edit a connected IMAP/SMTP email account in place: rename it (label), or change its username or mail servers. Send only the fields to change. Nessie signs in with the stored password to check new sign-in settings before saving them, and a rename also renames its Clients channel. The address cannot be changed. A new password is typed by the person: send them to Edit on the account’s page.',
+    description: 'Edit a connected IMAP/SMTP email account in place: rename it (label), or change its username, ports or transport security. Send only the fields to change. Nessie signs in with the stored password to check new sign-in settings before saving them, and a rename also renames its Clients channel. The address cannot be changed. A new password, or moving the mailbox to another mail server, is done by the person in Edit on the account’s page.',
     inputSchema: { mailboxConnectionId, ...UpdateMailboxConnectionProgramInputSchema.shape },
     run: (context, input) => withChannelManagement(context, 'clients_write', ({ deps }, actor) => {
       const { mailboxConnectionId: id, ...fields } = input

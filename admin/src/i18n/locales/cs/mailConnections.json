@@ -278,6 +278,7 @@
     "help": "Změňte název, heslo nebo poštovní servery. Nové přihlašovací údaje Nessie před uložením ověří.",
     "passwordKeep": "Chcete-li ponechat stávající heslo, nechte pole prázdné",
     "failed": "Nastavení se nepodařilo uložit.",
-    "loadFailed": "E-mailový účet se nepodařilo načíst."
+    "loadFailed": "E-mailový účet se nepodařilo načíst.",
+    "passwordForServer": "Chcete-li schránku přesunout na jiný poštovní server, zadejte heslo."
   }
 }
