@@ -173,8 +173,7 @@ enum ChatComposerLimits {
       },
       sourcePosted: false, explicitGoalIntent: turn.goal,
       requiresConfirmation: requiresConfirmation && announcement && context.root == nil,
-      kelpieDeviceId: browser?.id, presenceMentions: turn.presences.isEmpty ? nil : turn.presences,
-      startedAt: ChatSendReconciliation.stamp(), requested: false)
+      kelpieDeviceId: browser?.id, presenceMentions: turn.presences.isEmpty ? nil : turn.presences, requested: false)
     draft.attempt = attempt
     draft.flush()
     await deliver(attempt, context)

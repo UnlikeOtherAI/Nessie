@@ -56,6 +56,8 @@ export const ThreadMessageRecordSchema = z.object({
   userId: z.string().uuid().nullish(),
   author: MessageAuthorSchema.nullish(),
   role: MessageRoleSchema,
+  // Echoed to the author on readable rows in the thread feed.
+  clientMessageId: z.string().optional(),
   content: z.string(),
   createdAt: TimestampSchema,
   editedAt: TimestampSchema.nullish(),
