@@ -1,0 +1,252 @@
+import { loadLedgerIdentitySettings } from '@nessie/runtime'
+import { isAdminActor, type AuthorizedActionContext } from '@nessie/schemas'
+import {
+  BoardResearchAuthorityError,
+  captureScheduledLaunchOrigin,
+  deleteAgentTrigger as deleteSharedAgentTrigger,
+  EmailTriggerSetupError,
+  getAgentTrigger as getSharedAgentTrigger,
+  personalAssistantTriggerCreateRefusal,
+  readOwnPersonalAssistantTriggerHolder,
+  TriggerConfigRefusalError,
+  unreleasedTriggerTypeRefusal,
+  updateAgentTrigger as updateSharedAgentTrigger,
+} from '@nessie/team-admin'
+import type { z } from 'zod'
+
+import type { CreateAgentTriggerBodySchema, UpdateAgentTriggerBodySchema } from '../contracts/triggers.js'
+import type { RouteDeps } from '../routes/types.js'
+import { emitAuditEvent } from './audit.js'
+import { createAgentTrigger } from './triggers.js'
+
+/*
+ * Creating, changing and deleting an agent's trigger as the person asking: the
+ * functions behind `POST /api/agents/:agentId/triggers`, `PUT` and `DELETE
+ * /api/triggers/:triggerId`, and the MCP trigger tools
+ * (docs/standards/paired-agents.md → "Agents"). Each refusal is thrown as an
+ * `AgentTriggerWriteError` carrying the status, code and words the route
+ * answers with, so both doors refuse alike.
+ */
+
+export type AgentTriggerWriteDeps = Pick<RouteDeps, 'isTriggerAccessibleToActor' | 'prisma'
+  | 'resolveAgentTriggerHolder'>
+export type CreateAgentTriggerBody = z.infer<typeof CreateAgentTriggerBodySchema>
+export type UpdateAgentTriggerBody = z.infer<typeof UpdateAgentTriggerBodySchema>
+
+export class AgentTriggerWriteError extends Error {
+  override readonly name = 'AgentTriggerWriteError'
+  constructor(
+    readonly status: number,
+    readonly code: string,
+    message: string,
+    readonly field?: string,
+    readonly details?: Record<string, unknown>,
+  ) {
+    super(message)
+  }
+}
+
+// Read once at startup, exactly like the runtime signer itself: whether this
+// deployment signs Ledger calls is never a per-request or per-user decision.
+const ledgerSigningConfigured = loadLedgerIdentitySettings() !== null
+
+const requireOrganizationManager = (actor: AuthorizedActionContext): void => {
+  if (!isAdminActor(actor)) throw new AgentTriggerWriteError(403, 'FORBIDDEN', 'Owner or admin access required')
+}
+
+/** A typed trigger's field-level refusal names the first field and carries every refusal. */
+const triggerRefusal = (error: unknown): AgentTriggerWriteError | null => {
+  if (error instanceof BoardResearchAuthorityError) {
+    return new AgentTriggerWriteError(error.authorityReason === 'unavailable' ? 503 : 403,
+      'BOARD_RESEARCH_AUTHORITY_REFUSED', error.message, 'boardResearch', { reason: error.authorityReason })
+  }
+  if (error instanceof TriggerConfigRefusalError) {
+    return new AgentTriggerWriteError(400, error.code, error.message, error.refusals[0]?.path,
+      { refusals: error.refusals })
+  }
+  return null
+}
+
+/** Who may add a trigger to this agent; refused before the body is read, as the route always has. */
+export const admitAgentTriggerCreate = async (
+  deps: AgentTriggerWriteDeps, actor: AuthorizedActionContext, agentId: string,
+) => {
+  requireOrganizationManager(actor)
+  const holder = await deps.resolveAgentTriggerHolder(actor, agentId)
+  if (!holder) throw new AgentTriggerWriteError(404, 'AGENT_NOT_FOUND', 'Agent not found')
+  return holder
+}
+
+export const createAgentTriggerAsPerson = async (
+  deps: AgentTriggerWriteDeps,
+  actor: AuthorizedActionContext,
+  agentId: string,
+  holder: NonNullable<Awaited<ReturnType<AgentTriggerWriteDeps['resolveAgentTriggerHolder']>>>,
+  body: CreateAgentTriggerBody,
+) => {
+  const { prisma } = deps
+  const unreleased = unreleasedTriggerTypeRefusal(body.type)
+  if (unreleased) throw new AgentTriggerWriteError(400, 'TRIGGER_TYPE_UNAVAILABLE', unreleased)
+
+  // The Personal Assistant's triggers are its author's own: a type that
+  // needs no project channel, posting into their own PA conversation.
+  const personalRefusal = holder.authorUserId === null ? null : await personalAssistantTriggerCreateRefusal(prisma, {
+    organizationId: actor.tenant.organizationId,
+    targetChannelId: body.targetChannelId,
+    targetThreadId: body.targetThreadId,
+    teamId: holder.teamId,
+    type: body.type,
+    userId: holder.authorUserId,
+  })
+  if (personalRefusal) {
+    throw new AgentTriggerWriteError(400, personalRefusal.code, personalRefusal.message, personalRefusal.field)
+  }
+
+  // A schedule's fires act as its creator, and so does every fire of a
+  // Personal Assistant trigger: the assistant acts for its person.
+  const isScheduled = body.type === 'scheduled' || body.type === 'interval'
+  const carriesLaunchOrigin = isScheduled || holder.authorUserId !== null || actor.actor.actorType === 'user'
+  if (carriesLaunchOrigin && actor.actor.actorType !== 'user') {
+    throw new AgentTriggerWriteError(403, 'FORBIDDEN', 'User actor required')
+  }
+
+  // Shared with `POST /api/triggers/:id/reauthorize`, which must capture the
+  // identity exactly as creation does — a second copy would be free to drift,
+  // and drift here means schedules that authenticate differently depending on
+  // which door they came through.
+  const captured = carriesLaunchOrigin
+    ? captureScheduledLaunchOrigin({ actorContext: actor, ledgerSigningConfigured })
+    : null
+  if (captured?.kind === 'no_team') {
+    throw new AgentTriggerWriteError(400, 'TRIGGER_LAUNCH_ORIGIN_REQUIRED',
+      'Scheduled and Personal Assistant triggers require an authenticated user with an active team.')
+  }
+  // A signing deployment cannot fire a schedule whose creator left no UOA
+  // identity: it would mint a trigger that fails at every sweep forever.
+  // Refuse now, while there is somebody to tell.
+  if (captured?.kind === 'no_uoa_identity') {
+    throw new AgentTriggerWriteError(400, 'TRIGGER_UOA_IDENTITY_REQUIRED',
+      'Scheduled and Personal Assistant triggers require an UnlikeOtherAI SSO session. '
+        + 'Sign in through SSO and create the trigger again.')
+  }
+  const launchOrigin = captured?.kind === 'captured' ? captured.launchOrigin : undefined
+
+  let trigger
+  try {
+    trigger = await createAgentTrigger(prisma, agentId, body, {
+      actorContext: actor,
+      ...(actor.actor.actorType === 'user' ? { authorUserId: actor.actor.actorId } : {}),
+      ...(actor.actionContext.uoaIdentity ? { authorUoaIdentity: actor.actionContext.uoaIdentity } : {}),
+      ...(launchOrigin ? { launchOrigin } : {}),
+    })
+  } catch (error) {
+    if (error instanceof EmailTriggerSetupError) throw new AgentTriggerWriteError(error.status, error.code, error.message)
+    throw triggerRefusal(error) ?? error
+  }
+  if (!trigger) throw new AgentTriggerWriteError(400, 'TRIGGER_INVALID', 'Trigger configuration is invalid')
+
+  // Arming an automation decides what runs unattended, on whose identity and
+  // how often — audited like every other privileged mutation, alongside
+  // update/delete/fire and the lifecycle transitions.
+  await emitAuditEvent(prisma, {
+    actorContext: actor,
+    action: 'trigger.created',
+    resourceType: 'agent_trigger',
+    resourceId: trigger.id,
+    outcome: 'success',
+    metadata: { agentId, type: body.type },
+  })
+  return trigger
+}
+
+/** The trigger a change or deletion names, found the way a reader may see it. */
+export const admitAgentTriggerChange = async (
+  deps: AgentTriggerWriteDeps, actor: AuthorizedActionContext, triggerId: string,
+) => {
+  requireOrganizationManager(actor)
+  const scope = { organizationId: actor.tenant.organizationId, triggerId }
+  const trigger = await getSharedAgentTrigger(deps.prisma, scope)
+  if (!trigger || !(await deps.isTriggerAccessibleToActor(actor, trigger))) {
+    throw new AgentTriggerWriteError(404, 'TRIGGER_NOT_FOUND', 'Trigger not found')
+  }
+  return { scope, trigger }
+}
+
+export const updateAgentTriggerAsPerson = async (
+  deps: AgentTriggerWriteDeps,
+  actor: AuthorizedActionContext,
+  scope: { organizationId: string; triggerId: string },
+  body: UpdateAgentTriggerBody,
+) => {
+  let updated
+  try {
+    // The editor, for the checks that ask what the person making the edit may
+    // read (a document trigger's space); the actor, for the machine-access
+    // transitions an edit can cause.
+    const uoaIdentity = actor.actionContext.uoaIdentity
+    updated = await updateSharedAgentTrigger(deps.prisma, scope, body, {
+      actorContext: actor,
+      actor: { requestId: actor.actionContext.requestId, userId: actor.actor.actorId },
+      ...(actor.actor.actorType === 'user'
+        ? { editor: { userId: actor.actor.actorId, ...(uoaIdentity ? { uoaIdentity } : {}) } }
+        : {}),
+    })
+  } catch (error) {
+    throw triggerRefusal(error) ?? error
+  }
+  if (!updated) throw new AgentTriggerWriteError(400, 'TRIGGER_INVALID', 'Trigger configuration is invalid')
+
+  await emitAuditEvent(deps.prisma, {
+    actorContext: actor,
+    action: 'trigger.updated',
+    resourceType: 'agent_trigger',
+    resourceId: scope.triggerId,
+    outcome: 'success',
+    metadata: { fields: Object.keys(body) },
+  })
+  return updated
+}
+
+export const deleteAgentTriggerAsPerson = async (
+  deps: AgentTriggerWriteDeps,
+  actor: AuthorizedActionContext,
+  scope: { organizationId: string; triggerId: string },
+): Promise<void> => {
+  const deleted = await deleteSharedAgentTrigger(deps.prisma, scope, {
+    actor: { requestId: actor.actionContext.requestId, userId: actor.actor.actorId },
+  })
+  if (!deleted) {
+    throw new AgentTriggerWriteError(409, 'TRIGGER_DELETE_BLOCKED', 'Trigger with delivery history cannot be deleted')
+  }
+  await emitAuditEvent(deps.prisma, {
+    actorContext: actor,
+    action: 'trigger.deleted',
+    resourceType: 'agent_trigger',
+    resourceId: scope.triggerId,
+    outcome: 'success',
+  })
+}
+
+/**
+ * Whose triggers on this agent the person may read, as the agent's Triggers
+ * tab lists them: an ordinary agent's for an organisation owner or admin, the
+ * Personal Assistant's only its own person's.
+ */
+export const admitAgentTriggerRead = async (
+  deps: Pick<RouteDeps, 'prisma' | 'resolveAgentTriggerHolder'>, actor: AuthorizedActionContext, agentId: string,
+) => {
+  const holder = await deps.resolveAgentTriggerHolder(actor, agentId)
+  if (!holder) throw new AgentTriggerWriteError(404, 'AGENT_NOT_FOUND', 'Agent not found')
+  if (holder.authorUserId === null) {
+    requireOrganizationManager(actor)
+    return holder
+  }
+  try {
+    const own = await readOwnPersonalAssistantTriggerHolder(deps.prisma, actor, agentId)
+    if (!own) throw new AgentTriggerWriteError(404, 'AGENT_NOT_FOUND', 'Agent not found')
+    return own
+  } catch (error) {
+    if (error instanceof EmailTriggerSetupError) throw new AgentTriggerWriteError(error.status, error.code, error.message)
+    throw error
+  }
+}
