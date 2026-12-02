@@ -73,7 +73,8 @@ private struct MenuEntryContents: View {
     "barChart": "chart.bar", "person": "person", "notifications": "bell", "appearance": "paintbrush",
     "smile": "face.smiling", "connections": "link", "security": "lock.shield", "shieldCheck": "checkmark.shield",
     "book": "book", "bot": "bolt", "checklist": "checklist", "database": "cylinder", "phone": "phone",
-    "message": "bubble.left", "sliders": "slider.horizontal.3",
+    "message": "bubble.left", "sliders": "slider.horizontal.3", "automations": "arrow.triangle.branch",
+    "apps": "square.grid.2x2", "aiModels": "cpu",
   ]
   /// Whether the person is around, or the computer an agent runs on answers. A person who is
   /// away from the app and a state nobody knows are a quiet ring, never a colour.

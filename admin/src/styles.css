@@ -1695,8 +1695,9 @@ html:has([data-phone-navigation-layout="single"]) body {
 
 /* An iPad shell that draws the list column itself (navigation/native-stack.ts).
    The page's copy stays mounted for its rows and the shell's presses, and is
-   laid out beside the window: `main` is the whole of what the WebView shows. */
-.admin-shell > .resizable-sidebar.native-list-column {
+   laid out beside the window: `main` is the whole of what the WebView shows.
+   Not `.admin-shell >`: the help rail wraps the content region. */
+.resizable-sidebar.native-list-column {
   position: fixed;
   top: 0;
   bottom: 0;
