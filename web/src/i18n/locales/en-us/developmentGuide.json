@@ -48,7 +48,10 @@
       "When the agent opens a coding session, look for it under <strong>Admin → Computers</strong> → the computer → <strong>Sessions</strong>."
     ],
     "rules": "New work starts only when a person assigns a ticket or moves it into a pickup column. Tickets an agent creates or moves itself do not start work, so a plan the CTO writes waits for you. Moving the ticket into Done — or the end column the workflow names — ends the work. You can also set a workflow up from the agent’s page: <strong>Schedule → Add a trigger yourself → Ticket change</strong>.",
-    "computers": "For a specific machine or checkout, name both in the ticket or in your conversation with the CTO. Choose a computer that is online, is available to the agent and has the checkout in its allowed folders. If it is offline, wait for it to reconnect or use another computer with access to the same repository."
+    "computers": "For a specific machine or checkout, name both in the ticket or in your conversation with the CTO. Choose a computer that is online, is available to the agent and has the checkout in its allowed folders. If it is offline, wait for it to reconnect or use another computer with access to the same repository.",
+    "choice": "The agent picks the coding agent itself: Claude Code or Codex, from those the computer offers, whichever suits the work. If one is signed out, failing or stuck, it switches to the other without asking. It also picks the model and thinking effort from the ones the computer’s owner allows. That choice needs the latest Nessie Computer; older versions use the model set on the computer.",
+    "review": "Once the pull request is open, the agent can start a second session to review it, preferably with the other coding agent or a different model. Real findings go back to the first session.",
+    "missing": "If none of the computers the agent may use is online and confirmed by its owner, or the ticket’s computer offers it no coding sessions, the agent says on the ticket what is missing and tries again within the hour."
   },
   "dev": {
     "title": "Find a session and see its results",

@@ -46,10 +46,27 @@
     "items": [
       "<strong>Užduotys:</strong> rasti projektus ir lentas, kurti, redaguoti ir perkelti užduotis, komentuoti, pridėti failus, tvarkyti žymas, užduočių tipus ir kontrolinius sąrašus.",
       "<strong>Dokumentai:</strong> skaityti jūsų žinių erdves, rengti ir redaguoti dokumentus bei spreadsheets, prašyti jūsų paskelbti vieną iš jų.",
-      "<strong>Klientai:</strong> skaitykite leidžiamus klientų pokalbius ir kontaktus, tvarkykite pokalbius bei sąrašus ir ruoškite naujienlaiškius ar išsiuntimus. Klientų atsakymams ir išsiuntimams reikia <strong>Rašyti klientams</strong>. Naujienlaiškius visada siunčia žmogus."
+      "<strong>Klientai:</strong> skaitykite leidžiamus klientų pokalbius ir kontaktus, tvarkykite pokalbius bei sąrašus ir ruoškite naujienlaiškius ar išsiuntimus. Klientų atsakymams ir išsiuntimams reikia <strong>Rašyti klientams</strong>. Naujienlaiškius visada siunčia žmogus.",
+      "<strong>Agentai:</strong> skaitykite jums matomus agentus ir kaip kiekvienas nustatytas. Su <strong>Kurti ir keisti agentus</strong> galite taip pat kurti agentus ir keisti tuos, kuriuos galite redaguoti."
     ],
     "phoneVerification": "Norėdami patvirtinti telefono numerį, atidarykite programos pateiktą nuorodą ir įveskite SMS kodą „Nessie“.",
     "start": "Pradėkite pokalbį maždaug taip: „išvardink mano Nessie projektus“."
+  },
+  "agents": {
+    "title": "Pakeiskite agentą iš prijungtos programos",
+    "text": [
+      "Prisijungdami pažymėkite <strong>Kurti ir keisti agentus</strong>, ir programa gali pakeisti bet kurį agentą, kurį galite redaguoti, taip kaip tai daro agento puslapis Nessie. Paprastais žodžiais paprašykite, pavyzdžiui: „suteik Copywriter mūsų pardavimo įgūdį ir kiekvieną darbo dieną 9:00 jį pažadink“."
+    ],
+    "items": [
+      "<strong>Nustatymai:</strong> vardas, darbas, instrukcijos, asmenybė, modelio lygis ir mąstymas, pastangos, darbo kontekstas, balsas, kuriuo jis kalba skambučio metu, kontroliniai sąrašai ir numatytoji kiekvieno paleidimo kredito riba.",
+      "<strong>AGENTS.md ir personality.md:</strong> programa skaito ir įrašo šiuos failus savo dokumentų įrankiais. Failai išlaiko savo pavadinimus, o įrašyti gali tik tas, kas gali redaguoti agentą.",
+      "<strong>Įgūdžiai, subagentai, atmintys, komandų kambariai ir paleidikliai:</strong> kokius įgūdžius jis naudoja, kam perduoda darbą, ar saugo atmintis, kuriuose komandų kambariuose yra ir kas jį paleidžia.",
+      "<strong>Įrankiai, debesų naršyklė ir kompiuteriai:</strong> ką agentas gali naudoti, kaip tai rodo jo <strong>Access</strong> ir kuriuose kompiuteriuose jis gali dirbti."
+    ],
+    "after": [
+      "Kiekvienam pakeitimui reikia to paties lygio, kaip agento puslapyje. Apsaugotiems įrankiams, debesų naršyklei, komandų kambariams ir kontrolinių sąrašų jungikliui reikia organizacijos savininko ar administratoriaus. Leisti agentui naudoti kompiuterį reikia to, kas tuo kompiuteriu valdo.",
+      "Agento portretas, webhook’o pasirašymo paslaptis, agento perdavimas ir ištrynimas lieka tik Nessie."
+    ]
   },
   "mail": {
     "heading": "Klausimai apie jūsų paštą",

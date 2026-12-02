@@ -38,6 +38,20 @@
       "lastAdmin": "Delen met een project of het hele team laat ook de beheerders van het team de computer beheren. Eigenaar zijn van de organisatie geeft op zichzelf geen toegang tot de persoonlijke computer van iemand, en een computer die aan het ene team is gekoppeld, verschijnt nooit in een ander. Een computer gebruiken opent geen gesprekken van anderen erop."
     }
   },
+  "ownerControl": {
+    "title": "Houd controle over je computer",
+    "text": [
+      "Een computer die je hebt verbonden blijft onder jouw controle zolang een van je aanmeldingen bij Nessie geldig is. Het hangt niet af van de aanmelding waarmee je hem verbond, en zolang hij online is, vernieuwt hij zijn eigen verbinding.",
+      "Deze zaken beëindigen je controle wel: overal uitloggen, je wachtwoord of tweestapsaanmelding wijzigen, het team verlaten en de computer verwijderen."
+    ],
+    "steps": [
+      "Open de computer onder <strong>Admin</strong> › <strong>Computers</strong>.",
+      "Als de pagina zegt dat Nessie niet kan bevestigen dat je hem nog bezit, selecteer je <strong>Bevestigen dat hij van mij is</strong>."
+    ],
+    "after": [
+      "Een computer die vóór december 2026 is verbonden, heeft dit eenmalig nodig. Dat geldt ook voor elke computer nadat je overal bent uitgelogd of je wachtwoord of tweestapsaanmelding hebt gewijzigd. Alleen jij als eigenaar ziet de knop."
+    ]
+  },
   "operations": {
     "heading": "Wat een agent er echt mee kan doen",
     "intro": "De woordenschat van bewerkingen ligt vast in de code, niet per implementatie ingesteld. Ze valt in twee delen uiteen, en die verdeling bepaalt wat je moet installeren: sommige bewerkingen bedient Nessie Computer vanuit zijn eigen tijdelijke map zonder enige virtuele machine, en de rest heeft een gast-VM per sessie op de host nodig.",

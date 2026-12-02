@@ -386,7 +386,7 @@
         "clientsSend": "Vse, kar stranka prejme: odgovor, prvo e-pošto ali SMS. Nikoli ni označeno, dokler ga oseba ne označi",
         "websiteTools": "Orodja strani registriranega spletnega mesta vaše ekipe, upravljana v gostovanem brskalniku, ki ga lahko nadzirate. Nikoli ni označeno, dokler ga oseba ne označi",
         "agentsRead": "Agenti, ki jih vidite, kako je vsak nastavljen in katerim podagentom vsak preda delo",
-        "agentsWrite": "Ustvarjanje agentov, spreminjanje njihovih navodil in ravni modela ter dodeljevanje podagentov. Nikoli ni označeno, dokler oseba ne označi",
+        "agentsWrite": "Ustvarjanje agentov in spreminjanje tistih, ki jih smete urejati: njihove nastavitve, navodila, veščine, podagenti, spomini, ekipne sobe, sprožilci, orodja, oblačni brskalnik in računalniki. Nikoli ni označeno, razen če to označi oseba",
         "calendarRead": "Koledar vaše ekipe, kakor ga vsaka oseba prikazuje, kdaj so ljudje skupaj prosti ter vaš lastni delovni čas in dopust",
         "calendarWrite": "Vaš delovni čas, dopust in to, kaj ekipa vidi iz vašega koledarja, ter načrtovanje sestanka v vašem koledarju, ki povabi goste. Nikoli ni označeno, dokler oseba ne označi"
       },

@@ -38,6 +38,20 @@
       "lastAdmin": "Dijeljenje s projektom ili cijelim timom također omogućuje administratorima tima da upravljaju računalom. Samo vlasništvo organizacije ne daje pristup nečijem osobnom računalu, a računalo povezano s jednim timom nikad se ne pojavljuje u drugom. Korištenje računala ne otvara tuđe razgovore na njemu."
     }
   },
+  "ownerControl": {
+    "title": "Ostanite u kontroli svog računala",
+    "text": [
+      "Računalo koje ste povezali ostaje pod vašom kontrolom dok god je bilo koja vaša prijava u Nessie aktivna. Ne ovisi o prijavi kojom ste ga povezali i dok je na mreži, sam obnavlja svoju vezu.",
+      "Vašu kontrolu prekidaju: odjava svuda, promjena lozinke ili dvofaktorske prijave, napuštanje tima i uklanjanje računala."
+    ],
+    "steps": [
+      "Otvorite računalo u <strong>Admin</strong> › <strong>Računala</strong>.",
+      "Ako njegova stranica kaže da Nessie ne može potvrditi da je još vaše, odaberite <strong>Potvrdi da je moj</strong>."
+    ],
+    "after": [
+      "Računalo povezano prije prosinca 2026. treba to jednom. Isto tako svako računalo nakon odjave svuda ili promjene lozinke ili dvofaktorske prijave. Gumb vidi samo vi kao vlasnik."
+    ]
+  },
   "operations": {
     "heading": "Što agent zaista može učiniti s njim",
     "intro": "Vokabular operacija je fiksan u kodu, nije konfiguriran po instalaciji. Dijeli se na dvije skupine, a ta podjela određuje što trebate instalirati: neke operacije Nessie Computer poslužuje iz vlastitog privremenog direktorija bez ikakvog virtualnog stroja, a ostale trebaju gostujući VM po sesiji na domaćinu.",

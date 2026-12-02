@@ -38,6 +38,20 @@
       "lastAdmin": "Egy projekttel vagy az egész csapattal való megosztás azt is lehetővé teszi, hogy a csapat adminisztrátorai kezeljék a számítógépet. A szervezet tulajdonlása önmagában nem ad hozzáférést egy személy saját számítógépéhez, és egy csapathoz csatlakoztatott számítógép soha nem jelenik meg egy másikban. Egy számítógép használata nem nyit meg másokat beszélgetéseket rajta."
     }
   },
+  "ownerControl": {
+    "title": "Maradj irányítás alatt a számítógéped felett",
+    "text": [
+      "A csatlakoztatott számítógéped irányításod alatt marad, amíg a Nessie-be való bejelentkezéseid bármelyike érvényes. Nem függ attól a bejelentkezéstől, amellyel csatlakoztattad, és amíg online van, saját kapcsolatát megújítva tartja.",
+      "Ezek továbbra is megszüntetik az irányításodat: kijelentkezés mindenhonnan, a jelszavad vagy a kétlépcsős bejelentkezés megváltoztatása, a csapatból való kilépés és a számítógép eltávolítása."
+    ],
+    "steps": [
+      "Nyisd meg a számítógépet az <strong>Admin</strong> › <strong>Számítógépek</strong> menüben.",
+      "Ha az oldalán az áll, hogy a Nessie nem tudja megerősíteni, hogy még mindig a tiéd, válaszd a <strong>Megerősítem, hogy az enyém</strong> lehetőséget."
+    ],
+    "after": [
+      "A 2026 decembere előtt csatlakoztatott számítógéphez ezt egyszer meg kell tenni. Ugyanígy kell eljárni bármely számítógépnél, miután mindenhonnan kijelentkeztél, vagy megváltoztattad a jelszavadat vagy a kétlépcsős bejelentkezésedet. A gombot csak te látod tulajdonosként."
+    ]
+  },
   "operations": {
     "heading": "Mit tud valójában egy ügynök vele csinálni",
     "intro": "A műveletek szókincse kódban rögzített, nem telepítésenként konfigurálható. Két részre oszlik, és ez a megosztás dönti el, mit kell telepíteni: egyes műveleteket a Nessie Computer a saját ideiglenes könyvtárából szolgál ki, virtuális gép nélkül, a többihez pedig munkamenetenkénti vendég-VM kell a gazdagépen.",

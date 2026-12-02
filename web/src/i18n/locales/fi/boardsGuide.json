@@ -196,6 +196,22 @@
       "Sarake, jonka tiketit agentti ottaa, näyttää <strong>Agentin työnkulku</strong> ja agentin nimen. Kortti, jolla agentti työskentelee, näyttää sen, ja tiketti näyttää agentin edistymisen. Tiketin siirtäminen Valmis-sarakkeeseen tai sen uudelleen antaminen päättää agentin työn sillä. Vain henkilön toimi taululla käynnistää uuden työn; agentti ei koskaan aloita itse."
     ]
   },
+  "startedWork": {
+    "title": "Kun agentti aloittaa tikettisi parissa",
+    "text": [
+      "Kun annat tiketin agentille tai siirrät sen sarakkeeseen, joka käynnistää agentin työn, agentti lähettää sinulle kortin <strong>Työ aloitettu</strong> keskusteluusi sen kanssa."
+    ],
+    "items": [
+      "Kortti näyttää tiketin, työn tilan ja <strong>Avaa työketju</strong> -painikkeen, johon agentti kirjoittaa edistymisensä. Avaa tiketti valitsemalla se.",
+      "Kysy agentilta työstä samassa keskustelussa. Se muistaa lähettäneensä kortin.",
+      "Yksityinen agentti kertoo vain omistajalleen.",
+      "Agentti omistaa tiketin, kunnes se on valmis. Kun työ on käynnissä, se tarkistaa sen vähintään kerran tunnissa.",
+      "Jos työ vaatii tietokoneen eikä agentilla ole käytettävissä yhtään, se kommentoi tikettiin, mitä puuttuu, ja yrittää uudelleen tunnin sisällä."
+    ],
+    "after": [
+      "Ohjelmointityö tietokoneillasi, mukaan lukien se, mitä koodausagenttia käytetään, on kuvattu kohdassa <development>Kehitys</development>."
+    ]
+  },
   "words": {
     "title": "Mitä sanat tarkoittavat",
     "items": [

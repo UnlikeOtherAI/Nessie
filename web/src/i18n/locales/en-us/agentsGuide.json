@@ -400,7 +400,8 @@
       "An agent belongs to one team. Other teams in your organization never see it, its conversations or its documents.",
       "Nobody else sees your private agents, organization owners and admins included.",
       "Every email an agent writes waits for a person to press <strong>Send</strong>.",
-      "To talk to agents, steer their work and answer what they ask, see <conversations>working with an agent</conversations>."
+      "To talk to agents, steer their work and answer what they ask, see <conversations>working with an agent</conversations>.",
+      "A connected app such as ChatGPT or Claude can change an agent for you once you allow <strong>Create and change agents</strong>; see <connectAgents>Change an agent from a connected app</connectAgents>."
     ]
   }
 }

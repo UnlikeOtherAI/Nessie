@@ -400,7 +400,8 @@
       "Un agente appartiene a un solo team. Gli altri team della tua organizzazione non vedono mai lui, le sue conversazioni o i suoi documenti.",
       "Nessun altro vede i tuoi agenti privati, nemmeno i proprietari e gli amministratori dell’organizzazione.",
       "Ogni email che un agente scrive attende che una persona prema <strong>Invia</strong>.",
-      "Per parlare con gli agenti, guidarne il lavoro e rispondere a ciò che chiedono, vedi <conversations>lavorare con un agente</conversations>."
+      "Per parlare con gli agenti, guidarne il lavoro e rispondere a ciò che chiedono, vedi <conversations>lavorare con un agente</conversations>.",
+      "Un’app collegata come ChatGPT o Claude può modificare un agente per te, una volta che consenti <strong>Creare e modificare agenti</strong>; vedi <connectAgents>Modificare un agente da un’app collegata</connectAgents>."
     ]
   }
 }

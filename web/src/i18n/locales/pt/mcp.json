@@ -386,7 +386,7 @@
         "clientsSend": "Tudo o que um cliente recebe: uma resposta, um primeiro email ou um texto. Nunca marcado a não ser que a pessoa o marque",
         "websiteTools": "As ferramentas de página do site registado da sua equipa, operadas num navegador alojado que pode controlar. Nunca marcado a não ser que a pessoa o marque",
         "agentsRead": "Os agentes que vê, como está configurado cada um e a quais subagentes entrega trabalho",
-        "agentsWrite": "Criar agentes, alterar as suas instruções e nível de modelo, e dar-lhes subagentes. Nunca marcado a não ser que a pessoa o marque",
+        "agentsWrite": "Criar agentes e alterar os que pode editar: as suas definições, instruções, competências, subagentes, memórias, salas de equipa, gatilhos, ferramentas, navegador na nuvem e computadores. Nunca marcado, a menos que a pessoa o marque",
         "calendarRead": "O calendário da sua equipa, tal como cada pessoa o mostra, quando as pessoas estão livres em conjunto, e o seu próprio horário de trabalho e as suas ausências",
         "calendarWrite": "O seu próprio horário de trabalho, as suas ausências e o que a sua equipa vê do seu calendário, e agendar uma reunião no seu calendário, que convida os convidados. Nunca marcado a não ser que a pessoa o marque"
       },

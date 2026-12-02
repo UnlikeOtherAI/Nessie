@@ -400,7 +400,8 @@
       "Agentti kuuluu yhteen tiimiin. Organisaatiosi muut tiimit eivät koskaan näe sitä, sen keskusteluja tai sen dokumentteja.",
       "Kukaan muu ei näe yksityisiä agenttejasi, ei edes organisaation omistajat ja ylläpitäjät.",
       "Jokainen agentin kirjoittama sähköposti odottaa, että joku painaa <strong>Lähetä</strong>.",
-      "Agenttien kanssa puhumisesta, niiden työn ohjaamisesta ja niiden kysymyksiin vastaamisesta lisää kohdassa <conversations>agentin kanssa työskentely</conversations>."
+      "Agenttien kanssa puhumisesta, niiden työn ohjaamisesta ja niiden kysymyksiin vastaamisesta lisää kohdassa <conversations>agentin kanssa työskentely</conversations>.",
+      "Yhdistetty sovellus, kuten ChatGPT tai Claude, voi muokata agenttia puolestasi, kun sallit <strong>Luo ja muokkaa agentteja</strong>; katso <connectAgents>Muokkaa agenttia yhdistetystä sovelluksesta</connectAgents>."
     ]
   }
 }

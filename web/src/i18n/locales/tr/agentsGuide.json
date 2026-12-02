@@ -400,7 +400,8 @@
       "Bir ajan tek bir ekibe aittir. Kuruluşunuzdaki diğer ekipler onu, sohbetlerini ya da belgelerini asla görmez.",
       "Özel ajanlarınızı başkası görmez; kuruluş sahipleri ve yöneticiler dahil.",
       "Bir ajanın yazdığı her e-posta, birinin <strong>Gönder</strong>’e basmasını bekler.",
-      "Ajanlarla konuşmak, işlerini yönlendirmek ve sorduklarına yanıt vermek için bkz. <conversations>bir ajanla çalışmak</conversations>."
+      "Ajanlarla konuşmak, işlerini yönlendirmek ve sorduklarına yanıt vermek için bkz. <conversations>bir ajanla çalışmak</conversations>.",
+      "ChatGPT veya Claude gibi bağlı bir uygulama, <strong>Ajan oluşturma ve değiştirme</strong> iznini verdiğinizde sizin yerinize bir ajanı değiştirebilir; bkz. <connectAgents>Bağlı bir uygulamadan bir ajanı değiştirin</connectAgents>."
     ]
   }
 }

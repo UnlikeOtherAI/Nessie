@@ -46,10 +46,27 @@
     "items": [
       "<strong>Tickets:</strong> find projects and boards, create, edit and move tickets, comment, attach files, and manage labels, ticket types and checklists.",
       "<strong>Documents:</strong> read your knowledge spaces, draft and edit documents and spreadsheets, and ask you to publish one.",
-      "<strong>Clients:</strong> read permitted customer conversations and contacts, manage conversations and lists, and prepare newsletters or outreach. Customer replies and outreach sends need <strong>Message customers</strong>. Newsletter sending stays with a person."
+      "<strong>Clients:</strong> read permitted customer conversations and contacts, manage conversations and lists, and prepare newsletters or outreach. Customer replies and outreach sends need <strong>Message customers</strong>. Newsletter sending stays with a person.",
+      "<strong>Agents:</strong> read the agents you can see and how each is set up. With <strong>Create and change agents</strong>, also create agents and change the ones you may edit."
     ],
     "phoneVerification": "To verify your phone number, open the link your connected app gives you and enter the SMS code in Nessie.",
     "start": "Start a conversation with something like “list my Nessie projects”."
+  },
+  "agents": {
+    "title": "Change an agent from a connected app",
+    "text": [
+      "Tick <strong>Create and change agents</strong> when you connect, and the app can change any agent you may edit, the way the agent’s page in Nessie does. Ask in plain words, for example “give the Copywriter our sales skill and wake it every weekday at 9:00”."
+    ],
+    "items": [
+      "<strong>Settings:</strong> name, job, instructions, personality, model level and thinking, effort, working context, the voice it speaks in on a call, to-dos and the default credit limit for each run.",
+      "<strong>AGENTS.md and personality.md:</strong> the app reads and saves these files with its document tools. They keep their names, and only someone who may edit the agent can save them.",
+      "<strong>Skills, sub-agents, memories, team rooms and triggers:</strong> which skills it uses, who it hands work to, whether it keeps memories, which team rooms it is in and what wakes it.",
+      "<strong>Tools, cloud browser and computers:</strong> what the agent may use, as its <strong>Access</strong> shows it, and which computers it may work on."
+    ],
+    "after": [
+      "Each change needs the same standing as on the agent’s page. Protected tools, the cloud browser, team rooms and the to-dos switch need an organisation owner or admin. Letting an agent use a computer needs someone who manages that computer.",
+      "An agent’s portrait, a webhook’s signing secret, transferring an agent and deleting it stay in Nessie."
+    ]
   },
   "mail": {
     "heading": "Asking about your mail",
@@ -78,7 +95,9 @@
   },
   "externalServices": {
     "title": "Connect a service for agents in Nessie",
-    "text": ["To let agents inside Nessie use an external service, open <strong>Apps</strong>. Follow the <mcp>service connection steps</mcp> to connect an account or add a remote MCP server."]
+    "text": [
+      "To let agents inside Nessie use an external service, open <strong>Apps</strong>. Follow the <mcp>service connection steps</mcp> to connect an account or add a remote MCP server."
+    ]
   },
   "discover": {
     "heading": "For agents and tools that discover servers",
