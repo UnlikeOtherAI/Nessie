@@ -75,6 +75,7 @@ export const useConnectMailbox = () => {
      * this a generic toast lands on top of the sentence that says which of the
      * two servers we could not reach.
      */
+    onError: () => undefined,
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: mailboxConnectionKeys.list })
       void queryClient.invalidateQueries({ queryKey: accountKeys.all })
