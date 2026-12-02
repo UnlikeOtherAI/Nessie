@@ -24,6 +24,7 @@ import { clientsFollowupTools } from './tools/clients-followups.js'
 import { clientsImportTools } from './tools/clients-imports.js'
 import { clientsLifecycleTools } from './tools/clients-lifecycle.js'
 import { clientsMailboxConnectTools } from './tools/clients-mailbox-connect.js'
+import { clientsMailAccountTools } from './tools/clients-mail-accounts.js'
 import { clientsMetaConnectTools } from './tools/clients-meta-connect.js'
 import { clientsNewsletterTools } from './tools/clients-newsletter.js'
 import { clientsOutboxReviewTools } from './tools/clients-outbox-review.js'
@@ -226,6 +227,7 @@ export const nessieMcpToolSections = (
       ...clientsChannelAgentTools(),
       ...clientsMetaConnectTools(),
       ...clientsMailboxConnectTools(),
+      ...clientsMailAccountTools(),
       ...clientsWebsiteChatTools(),
       ...clientsServiceTools(),
     ],
