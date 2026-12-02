@@ -271,5 +271,13 @@
     "draftUnavailable": "Questa bozza del provider non può essere aggiornata.",
     "chooseSendAction": "Seleziona un’azione di invio della casella di posta.",
     "undoUnavailable": "Questo invio non può essere annullato."
+  },
+  "edit": {
+    "button": "Modifica",
+    "title": "Modifica account email",
+    "help": "Cambia il nome, la password o i server di posta. Nessie verifica i nuovi dati di accesso prima di salvarli.",
+    "passwordKeep": "Lascia vuoto per mantenere la password attuale",
+    "failed": "Impossibile salvare queste impostazioni.",
+    "loadFailed": "Impossibile caricare questo account email."
   }
 }

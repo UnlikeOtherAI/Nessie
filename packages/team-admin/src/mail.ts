@@ -83,6 +83,13 @@ export {
 } from './mailbox-agent-access.js'
 
 export {
+  loadEditableMailboxConnection,
+  readEditableMailboxConnection,
+  updateMailboxConnection,
+  type UpdateMailboxConnectionInput,
+} from './mailbox-connection-update.js'
+
+export {
   MailboxCredentialMissingError,
   mailboxDialOptions,
   mailboxEndpointsFor,

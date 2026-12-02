@@ -1,0 +1,209 @@
+import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
+import test, { type TestContext } from 'node:test'
+
+import { AT_REST_SECRET_PURPOSE, openSecret, sealSecret } from '@nessie/comms-connect'
+import { PrismaClient } from '@prisma/client'
+
+import {
+  loadEditableMailboxConnection,
+  readEditableMailboxConnection,
+  updateMailboxConnection,
+} from '../src/mailbox-connection-update.js'
+import { MailboxConnectionError, type resolveMailboxSignIn } from '../src/mailbox-connections.js'
+
+const dbTest = process.env.DATABASE_URL ? test : test.skip
+const key = 'mailbox-connection-update-isolated-test-key'
+
+type SignIn = Parameters<typeof resolveMailboxSignIn>[0]
+
+/** Stands in for the mail servers: records what was dialled and answers as they would. */
+const servers = (refuse?: MailboxConnectionError) => {
+  const dialled: SignIn[] = []
+  const resolveSignIn: typeof resolveMailboxSignIn = async (input) => {
+    dialled.push(input)
+    if (refuse) throw refuse
+    return {
+      imap: { host: input.imapHost ?? 'imap.resolved.test', port: input.imapPort ?? 993,
+        security: input.imapSecurity ?? 'tls' },
+      password: input.password,
+      smtp: { host: input.smtpHost ?? 'smtp.resolved.test', port: input.smtpPort ?? 587,
+        security: input.smtpSecurity ?? 'starttls' },
+      username: input.username ?? input.address,
+    }
+  }
+  return { dialled, resolveSignIn }
+}
+
+const fixture = async (t: TestContext) => {
+  const prisma = new PrismaClient()
+  const organization = await prisma.organization.create({ data: { name: `mail-edit-${randomUUID()}` } })
+  const users = await Promise.all(['owner', 'member', 'admin', 'outsider'].map((name) => prisma.user.create({ data: {
+    displayName: name, email: `${name}-${randomUUID()}@example.test`,
+  } })))
+  const [owner, member, admin, outsider] = users
+  const project = await prisma.project.create({ data: { organizationId: organization.id, name: 'Mail edit' } })
+  const team = await prisma.team.create({ data: { projectId: project.id, name: 'Mail team' } })
+  for (const user of users) await prisma.organizationMember.create({ data: {
+    organizationId: organization.id, userId: user.id, role: user === admin ? 'admin' : 'member',
+  } })
+  for (const user of [owner, member, admin]) await prisma.teamMember.create({ data: {
+    teamId: team.id, userId: user.id, role: 'member',
+  } })
+  const mailbox = (data: { address: string; ownerUserId?: string; teamId?: string; clientsOnly?: boolean;
+    createdByUserId: string; label: string }) => prisma.mailboxConnection.create({ data: {
+    organizationId: organization.id, username: data.address, imapHost: 'imap.example.test', imapPort: 993,
+    smtpHost: 'smtp.example.test', smtpPort: 465, smtpSecurity: 'tls', ...data,
+    credential: { create: { secretCiphertext: sealSecret(key, 'stored-password', AT_REST_SECRET_PURPOSE.mailboxCredential) } },
+  } })
+  const channel = (mailboxConnectionId: string, address: string, label: string, grantRequired: boolean) =>
+    prisma.commsEndpoint.create({ data: {
+      organizationId: organization.id, teamId: team.id, provider: 'email', externalAccountId: address, address, label,
+      grantRequired, mailboxConnectionId,
+      grants: { create: { userId: member.id, role: 'manager', grantedByUserId: member.id } },
+    } })
+  const personal = await mailbox({ address: `me-${randomUUID()}@example.test`, ownerUserId: owner.id,
+    createdByUserId: owner.id, label: 'Work mail' })
+  const shared = await mailbox({ address: `support-${randomUUID()}@example.test`, teamId: team.id,
+    createdByUserId: admin.id, label: 'Support' })
+  const clients = await mailbox({ address: `sales-${randomUUID()}@example.test`, teamId: team.id,
+    clientsOnly: true, createdByUserId: member.id, label: 'Sales' })
+  const clientsChannel = await channel(clients.id, clients.address, clients.label, true)
+  t.after(async () => {
+    await prisma.organization.delete({ where: { id: organization.id } })
+    await prisma.user.deleteMany({ where: { id: { in: users.map((user) => user.id) } } })
+    await prisma.$disconnect()
+  })
+  const as = (user: { id: string }, role = 'member') => ({ role, teamId: team.id, userId: user.id })
+  const target = (connection: { id: string }, actor: ReturnType<typeof as>) =>
+    ({ actor, connectionId: connection.id, organizationId: organization.id })
+  return { prisma, organization, team, owner, member, admin, outsider, personal, shared, clients, clientsChannel,
+    channel, as, target }
+}
+
+const password = async (prisma: PrismaClient, connectionId: string) => openSecret(key,
+  (await prisma.mailboxConnectionCredential.findUniqueOrThrow({ where: { connectionId } })).secretCiphertext,
+  AT_REST_SECRET_PURPOSE.mailboxCredential)
+
+dbTest('a rename is saved without dialling, and renames the Clients channel with it', async (t) => {
+  const f = await fixture(t)
+  const mail = servers()
+  const renamed = await updateMailboxConnection(f.prisma, { ...f.target(f.clients, f.as(f.member)), label: ' Sales desk ' },
+    { encryptionSecret: key, ...mail })
+  assert.equal(renamed.label, 'Sales desk')
+  assert.equal(mail.dialled.length, 0, 'a name is not a sign-in')
+  assert.equal((await f.prisma.commsEndpoint.findUniqueOrThrow({ where: { id: f.clientsChannel.id } })).label,
+    'Sales desk', 'Clients shows the mailbox by its channel: one name, not two')
+  const row = await f.prisma.mailboxConnection.findUniqueOrThrow({ where: { id: f.clients.id } })
+  assert.equal(row.ownershipRevision, 0, 'a rename fences nothing')
+  assert.equal(await password(f.prisma, f.clients.id), 'stored-password')
+})
+
+dbTest('a new password is proved, sealed and brings a mailbox that needed signing in back', async (t) => {
+  const f = await fixture(t)
+  await f.prisma.mailboxConnection.update({ where: { id: f.personal.id }, data: {
+    status: 'needs_reauthorization', statusReason: 'The password was not accepted.',
+    eventClaimId: randomUUID(), eventLeaseUntil: new Date(Date.now() + 60_000),
+  } })
+  const mail = servers()
+  const saved = await updateMailboxConnection(f.prisma,
+    { ...f.target(f.personal, f.as(f.owner)), password: 'new-password' }, { encryptionSecret: key, ...mail })
+  assert.deepEqual(mail.dialled.map(({ imapHost, imapPort, imapSecurity, smtpHost, smtpPort, smtpSecurity,
+    password: tried, username, restricted }) => ({ imapHost, imapPort, imapSecurity, smtpHost, smtpPort,
+    smtpSecurity, tried, username, restricted })), [{
+    imapHost: 'imap.example.test', imapPort: 993, imapSecurity: 'tls', smtpHost: 'smtp.example.test',
+    smtpPort: 465, smtpSecurity: 'tls', tried: 'new-password', username: f.personal.address, restricted: false,
+  }], 'only the password changed, so each server is dialled exactly where it already answered')
+  assert.equal(saved.status, 'active')
+  assert.equal(saved.statusReason, null)
+  assert.equal(await password(f.prisma, f.personal.id), 'new-password')
+  const row = await f.prisma.mailboxConnection.findUniqueOrThrow({ where: { id: f.personal.id } })
+  assert.equal(row.ownershipRevision, 1, 'work captured against the old sign-in cannot finish against the new one')
+  assert.equal(row.eventClaimId, null)
+  assert.equal(row.eventLeaseUntil, null)
+  assert.ok(row.lastVerifiedAt)
+})
+
+dbTest('a server moved to another host is resolved afresh with the stored password', async (t) => {
+  const f = await fixture(t)
+  const mail = servers()
+  const saved = await updateMailboxConnection(f.prisma,
+    { ...f.target(f.shared, f.as(f.admin, 'admin')), imapHost: 'mail.new.test', smtpPort: 587, smtpSecurity: 'starttls' },
+    { encryptionSecret: key, ...mail })
+  const [dial] = mail.dialled
+  assert.equal(dial?.password, 'stored-password', 'no password was typed, so the stored one proves the change')
+  assert.deepEqual([dial?.imapHost, dial?.imapPort, dial?.imapSecurity], ['mail.new.test', null, null],
+    'the old port and transport belonged to the old server')
+  assert.deepEqual([dial?.smtpHost, dial?.smtpPort, dial?.smtpSecurity], ['smtp.example.test', 587, 'starttls'])
+  assert.deepEqual([saved.imapHost, saved.imapPort, saved.smtpPort, saved.smtpSecurity],
+    ['mail.new.test', 993, 587, 'starttls'], 'what answered is what is stored')
+  assert.equal(await password(f.prisma, f.shared.id), 'stored-password')
+})
+
+dbTest('settings the mail server refuses change nothing', async (t) => {
+  const f = await fixture(t)
+  const mail = servers(new MailboxConnectionError('credential_rejected', 'The email address or password was not accepted.'))
+  await assert.rejects(updateMailboxConnection(f.prisma,
+    { ...f.target(f.personal, f.as(f.owner)), label: 'Renamed', password: 'wrong' },
+    { encryptionSecret: key, ...mail }), { refusal: 'credential_rejected' })
+  const row = await f.prisma.mailboxConnection.findUniqueOrThrow({ where: { id: f.personal.id } })
+  assert.equal(row.label, 'Work mail', 'the rename sent with a refused sign-in is not saved either')
+  assert.equal(row.ownershipRevision, 0)
+  assert.equal(await password(f.prisma, f.personal.id), 'stored-password')
+})
+
+dbTest('an address a member connected for Clients keeps its own-address, own-domain sign-in', async (t) => {
+  const f = await fixture(t)
+  const mail = servers()
+  await updateMailboxConnection(f.prisma, { ...f.target(f.clients, f.as(f.member)), password: 'next' },
+    { encryptionSecret: key, ...mail })
+  assert.equal(mail.dialled[0]?.restricted, true, 'the edit is held to what its connect was')
+})
+
+dbTest('only the people who manage a mailbox may open or save its edit', async (t) => {
+  const f = await fixture(t)
+  const allowed = (connection: { id: string }, actor: ReturnType<typeof f.as>) =>
+    loadEditableMailboxConnection(f.prisma, f.target(connection, actor)).then(() => true, (error: unknown) => {
+      assert.ok(error instanceof MailboxConnectionError)
+      return error.refusal
+    })
+  // A person's own mailbox: nobody else, whatever their role.
+  assert.equal(await allowed(f.personal, f.as(f.owner)), true)
+  assert.equal(await allowed(f.personal, f.as(f.admin, 'admin')), 'connection_not_found')
+  assert.equal(await allowed(f.personal, f.as(f.admin, 'owner')), 'connection_not_found')
+  // A team's shared mailbox: an owner or admin in that team, or its channel's manager.
+  assert.equal(await allowed(f.shared, f.as(f.admin, 'admin')), true)
+  assert.equal(await allowed(f.shared, f.as(f.member)), 'not_permitted')
+  assert.equal(await allowed(f.shared, { ...f.as(f.admin, 'admin'), teamId: randomUUID() }), 'connection_not_found')
+  await f.channel(f.shared.id, f.shared.address, f.shared.label, false)
+  assert.equal(await allowed(f.shared, f.as(f.member)), true, 'the member who shared it manages its channel')
+  // A Clients-only address: its channel's manager and no one else, an admin included.
+  assert.equal(await allowed(f.clients, f.as(f.member)), true)
+  assert.equal(await allowed(f.clients, f.as(f.admin, 'admin')), 'connection_not_found')
+  assert.equal(await allowed(f.clients, f.as(f.outsider)), 'connection_not_found')
+  await f.prisma.teamMember.delete({ where: { teamId_userId: { teamId: f.team.id, userId: f.member.id } } })
+  assert.equal(await allowed(f.clients, f.as(f.member)), 'connection_not_found', 'a grant outlives nobody’s membership')
+  // The read the form opens on is the same question, and never carries a credential.
+  const record = await readEditableMailboxConnection(f.prisma, f.target(f.personal, f.as(f.owner)))
+  assert.equal(record.address, f.personal.address)
+  assert.equal(JSON.stringify(record).includes('stored-password'), false)
+  await assert.rejects(readEditableMailboxConnection(f.prisma, f.target(f.personal, f.as(f.member))),
+    { refusal: 'connection_not_found' })
+})
+
+dbTest('a disconnected Clients address and a mailbox handed over mid-edit are not edited', async (t) => {
+  const f = await fixture(t)
+  await f.prisma.mailboxConnection.update({ where: { id: f.clients.id }, data: { status: 'disabled' } })
+  await assert.rejects(updateMailboxConnection(f.prisma, { ...f.target(f.clients, f.as(f.member)), label: 'Again' },
+    { encryptionSecret: key }), { refusal: 'connection_not_found' })
+  // The proof takes time on the wire; ownership can change underneath it.
+  const resolveSignIn: typeof resolveMailboxSignIn = async (input) => {
+    await f.prisma.mailboxConnection.update({ where: { id: f.personal.id },
+      data: { ownerUserId: f.member.id, ownershipRevision: { increment: 1 } } })
+    return servers().resolveSignIn(input)
+  }
+  await assert.rejects(updateMailboxConnection(f.prisma,
+    { ...f.target(f.personal, f.as(f.owner)), password: 'mine-no-longer' }, { encryptionSecret: key, resolveSignIn }),
+  { refusal: 'connection_not_found' })
+  assert.equal(await password(f.prisma, f.personal.id), 'stored-password', 'the new owner’s mailbox keeps its credential')
+})

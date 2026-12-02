@@ -271,5 +271,13 @@
     "draftUnavailable": "Tento koncept od poskytovatele nelze aktualizovat.",
     "chooseSendAction": "Vyberte akci pro odeslání ze schránky.",
     "undoUnavailable": "Toto odeslání nelze vrátit zpět."
+  },
+  "edit": {
+    "button": "Upravit",
+    "title": "Upravit e-mailový účet",
+    "help": "Změňte název, heslo nebo poštovní servery. Nové přihlašovací údaje Nessie před uložením ověří.",
+    "passwordKeep": "Chcete-li ponechat stávající heslo, nechte pole prázdné",
+    "failed": "Nastavení se nepodařilo uložit.",
+    "loadFailed": "E-mailový účet se nepodařilo načíst."
   }
 }

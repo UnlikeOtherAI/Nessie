@@ -1,5 +1,6 @@
 import { Prisma } from '@prisma/client'
 import { writeAuditEntry } from '@nessie/db'
+import { UpdateMailboxConnectionProgramInputSchema } from '@nessie/schemas'
 import {
   deleteMailboxConnection,
   disconnectOwnedCommsConnection,
@@ -9,11 +10,12 @@ import {
   loadManageableMailboxConnection,
   queueOwnedCommsConnectionSync,
   setMailboxAgentAccess,
+  updateMailboxConnection,
   verifyMailboxConnection,
 } from '@nessie/team-admin'
 
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
-import { resolveActingMember, type ActingMember } from './access.js'
+import { resolveActingMember, resolveLiveActingMember, type ActingMember } from './access.js'
 import { formatSection } from './tool-output.js'
 import { resolveWorkerAtRestKeyRing } from '../../at-rest-key-ring.js'
 
@@ -267,5 +269,48 @@ export const runEmailAccountAgentAccessTool = async (
       + `${args.allowed ? 'access to' : 'access from'} ${connection.address}. `
       + 'Mailbox tool grants remain a separate setting.',
     toolName: 'email_account_agent_access',
+  }
+}
+
+/**
+ * The mailbox's Edit, by conversation: the same function the account page and
+ * the Clients channel call. Arguments were parsed strictly before this runs, so
+ * no password or address can arrive; a new password is typed by the person in
+ * the form the result points to.
+ */
+export const runEmailAccountUpdateTool = async (
+  context: BuiltinToolRuntimeContext,
+  args: Record<string, unknown>,
+): Promise<ToolExecutionResult> => {
+  const member = await resolveLiveActingMember(context)
+  const { accountId, ...fields } = args
+  const changes = UpdateMailboxConnectionProgramInputSchema.parse(fields)
+  const changed = Object.keys(changes).sort()
+  const connection = await updateMailboxConnection(context.prisma, {
+    ...changes,
+    actor: { role: member.role, sourceActor: member.actorContext, teamId: member.teamId, userId: member.userId },
+    connectionId: requireUuid(accountId, 'accountId'),
+    organizationId: member.organizationId,
+  }, { encryptionSecret: encryptionSecret() })
+  await audit(context, member, {
+    action: 'mailbox.connection.updated',
+    metadata: { address: connection.address, changed },
+    resourceId: connection.id,
+    resourceType: 'mailbox_connection',
+  })
+  const channel = connection.scope === 'team' ? await context.prisma.commsEndpoint.findUnique({
+    select: { id: true }, where: { mailboxConnectionId: connection.id },
+  }) : null
+  const { address, imapHost, imapPort, imapSecurity, label, smtpHost, smtpPort, smtpSecurity, status, username } = connection
+  return {
+    inputSummary: `accountId=${connection.id} changed=${changed.join(',')}`,
+    outputPreview: JSON.stringify({
+      accountId: connection.id, address, label, username, imapHost, imapPort, imapSecurity,
+      smtpHost, smtpPort, smtpSecurity, status,
+      // Where the person opens Edit to type a new password.
+      settingsUrl: channel ? `/comms/accounts/${channel.id}`
+        : `${connection.scope === 'team' ? '/admin/email-addresses' : '/settings/accounts'}/mailbox:${connection.id}`,
+    }),
+    toolName: 'email_account_update',
   }
 }

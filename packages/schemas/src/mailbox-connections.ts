@@ -86,6 +86,39 @@ export const CreateMailboxConnectionBodySchema = z.object({
 export type CreateMailboxConnectionBody = z.infer<typeof CreateMailboxConnectionBodySchema>
 
 /**
+ * Editing a connected mailbox in place. The address is the mailbox's identity
+ * and is never changed here; everything else a person gave when connecting can
+ * be. A field left out keeps its stored value, so a rename sends `label` alone.
+ * Any sign-in or server field makes the server prove the new settings, with the
+ * new password or the stored one, before anything is saved.
+ */
+export const UpdateMailboxConnectionBodySchema = z.object({
+  label: z.string().trim().min(1).max(120).optional(),
+  username: z.string().trim().min(1).max(320).optional(),
+  /** Submitted once and sealed; absent keeps the stored password. */
+  password: z.string().min(1).max(1024).optional(),
+  imapHost: hostname.optional(),
+  imapPort: port.optional(),
+  imapSecurity: MailboxTransportSecuritySchema.optional(),
+  smtpHost: hostname.optional(),
+  smtpPort: port.optional(),
+  smtpSecurity: MailboxTransportSecuritySchema.optional(),
+}).strict().refine((body) => Object.values(body).some((value) => value !== undefined), 'Nothing to change')
+export type UpdateMailboxConnectionBody = z.infer<typeof UpdateMailboxConnectionBodySchema>
+
+/** What a program may change: the same edit without the password, which a person types into Nessie. */
+export const UpdateMailboxConnectionProgramInputSchema = z.object({
+  label: z.string().trim().min(1).max(120).optional(),
+  username: z.string().trim().min(1).max(320).optional(),
+  imapHost: hostname.optional(),
+  imapPort: port.optional(),
+  imapSecurity: MailboxTransportSecuritySchema.optional(),
+  smtpHost: hostname.optional(),
+  smtpPort: port.optional(),
+  smtpSecurity: MailboxTransportSecuritySchema.optional(),
+}).strict()
+
+/**
  * Why one leg produced no endpoint. `insecure` means we reached a server and
  * refused the session, which is a different thing from never finding one.
  */

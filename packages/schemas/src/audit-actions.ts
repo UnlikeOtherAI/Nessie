@@ -411,6 +411,8 @@ export const AuditActionSchema = z.enum([
   // Connected SMTP/IMAP mailboxes (agent email Model A). The address and the
   // scope are recorded; the username and password never are.
   'mailbox.connection.created',
+  // Which fields an edit changed; never their values.
+  'mailbox.connection.updated',
   'mailbox.connection.deleted',
   'mailbox.access.granted',
   'mailbox.access.revoked',

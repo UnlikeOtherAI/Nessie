@@ -271,5 +271,13 @@
     "draftUnavailable": "Dieser Entwurf des Anbieters kann nicht aktualisiert werden.",
     "chooseSendAction": "Wählen Sie eine Sendeaktion für das Postfach aus.",
     "undoUnavailable": "Dieser Versand kann nicht rückgängig gemacht werden."
+  },
+  "edit": {
+    "button": "Bearbeiten",
+    "title": "E-Mail-Konto bearbeiten",
+    "help": "Ändere den Namen, das Passwort oder die Mailserver. Nessie prüft neue Anmeldedaten, bevor sie gespeichert werden.",
+    "passwordKeep": "Leer lassen, um das aktuelle Passwort zu behalten",
+    "failed": "Diese Einstellungen konnten nicht gespeichert werden.",
+    "loadFailed": "Dieses E-Mail-Konto konnte nicht geladen werden."
   }
 }

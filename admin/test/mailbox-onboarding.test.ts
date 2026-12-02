@@ -4,8 +4,10 @@ import { catalogText } from './support/localization-assertions.js'
 
 import type {
   MailboxConnectionDiagnosis,
+  MailboxConnectionRecord,
   MailboxDiscoveryResult,
 } from '../src/lib/api-client.js'
+import { mailboxEditChanges, mailboxEditValues } from '../src/components/features/mailbox-connections/mailbox-edit.js'
 import { mailboxDiscoveryRequest } from '../src/facades/mailbox-connections/hooks.js'
 import {
   commsOAuthProvider,
@@ -435,4 +437,33 @@ test('the diagnosis is parsed off the refusal, and a wrong shape is refused', ()
   assert.equal(mailboxConnectionDiagnosis({ details: { imap: 'yes' } }), null)
   assert.equal(mailboxConnectionDiagnosis({ message: 'no details at all' }), null)
   assert.equal(mailboxConnectionDiagnosis(null), null)
+})
+
+const connected: MailboxConnectionRecord = {
+  address: 'name@example.com', agentIds: [], createdByUserId: null, id: 'mailbox', imapHost: 'imap.example.com',
+  imapPort: 993, imapSecurity: 'tls', label: 'Work mail', lastVerifiedAt: null, ownerUserId: 'owner',
+  scope: 'user', smtpHost: 'smtp.example.com', smtpPort: 465, smtpSecurity: 'tls', status: 'active',
+  statusReason: null, teamId: null, username: 'name@example.com',
+}
+
+// The route keeps what it is not given and proves what it is, so the form must
+// send a rename alone and must never post a value the person did not change.
+test('an edit sends only what the person changed, and nothing when they changed nothing', () => {
+  const opened = mailboxEditValues(connected)
+  assert.equal(opened.password, '', 'the stored password is never read back into a form')
+  assert.deepEqual(mailboxEditChanges(connected, opened), {})
+  assert.deepEqual(mailboxEditChanges(connected, { ...opened, label: '  Front desk ' }), { label: 'Front desk' })
+  assert.deepEqual(mailboxEditChanges(connected, { ...opened, password: 'new password' }), { password: 'new password' })
+  assert.deepEqual(mailboxEditChanges(connected, { ...opened, label: '', username: ' ' }), {},
+    'a cleared field keeps its stored value rather than posting an empty one')
+})
+
+test('a server moved to another host does not carry the old server’s port with it', () => {
+  const opened = mailboxEditValues(connected)
+  assert.deepEqual(mailboxEditChanges(connected, { ...opened, imapHost: 'mail.example.org' }),
+    { imapHost: 'mail.example.org' }, 'the untouched port is left out, so the server works the new one out')
+  assert.deepEqual(mailboxEditChanges(connected, { ...opened, smtpPort: '587', smtpSecurity: 'starttls' }),
+    { smtpPort: 587, smtpSecurity: 'starttls' })
+  assert.deepEqual(mailboxEditChanges(connected, { ...opened, imapPort: 'not a port', smtpSecurity: '' }), {},
+    'an unusable port and Automatic are the absence of an instruction')
 })
