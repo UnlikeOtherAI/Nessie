@@ -76,6 +76,9 @@ export type McpToolEntry = {
   deepCrm?: DeepCrmEntryFacts
   /** The row's stored first-party effect is `write`: every call asks its person (`tool-standing-consent.ts`). */
   firstPartyWrite?: true
+  advertisingApproverId?: string
+  readAdvertisingReview?: (args: Record<string, unknown>, toolCallId: string) => Promise<Record<string, unknown> | null>
+  verifyAdvertisingReceipt?: (args: Record<string, unknown>, toolCallId: string) => Promise<boolean>
 }
 
 export type McpToolset = {
@@ -103,6 +106,7 @@ export type McpToolset = {
     args: Record<string, unknown>,
     toolCallId?: string,
     signal?: AbortSignal,
+    approvedAdvertisingWrite?: boolean,
   ) => Promise<AgenticToolResult & { pendingApproval?: ToolApprovalSuspension }>
   timeoutErrorFor: (exposedName: string) => Error | null
 }

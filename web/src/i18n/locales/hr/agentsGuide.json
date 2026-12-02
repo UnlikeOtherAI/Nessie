@@ -56,6 +56,7 @@
     "note": "Ugrađeni alati su uključeni dok ih ne isključite; povezane aplikacije i zaštićeni alati su isključeni."
   },
   "hire": {
+    "advertising": "U trgovini agenata angažirajte agenta za oglašavanje i otvorite razgovor. Pitajte kojim klijentima vaš tim može pristupiti vašom prijavom na UnlikeOtherAI. Odaberite klijenta prije pitanja o kampanji. Provjerite račun, iznos i datume prije odobravanja promjene. Ako ishod nije jasan, zatražite provjeru kampanje prije novog pokušaja. Prije objave provjerite sadržaj oglasa i stvarno ciljanje. Na Amazonu provjerite i proizvod i ponudu. Za Amazon i Microsoft iznos za razdoblje rezervira se lokalno. Dnevna potrošnja može premašiti prosjek, a pružatelj nije potvrdio ukupnu granicu. Za prijenos slike ili videozapisa otvorite materijale klijenta iz odobrenog zahtjeva. Zatražite upozorenja tima i odluke iz njegova revizijskog zapisa. Zahtjev za odobrenje sadrži poveznicu na službena pravila platforme o proračunu. Ako se kampanja promijeni tijekom pregleda, zatražite od agenta da prikaže trenutačnu verziju i pripremi novi prijedlog.",
     "title": "Unajmite agenta kojeg pruža Nessie",
     "intro": "Nessie pruža agente stvorene za jedan posao. Prvi je <strong>Direktor prodaje</strong>: traži posao za tvrtku i pomaže ga dobiti, prema Nessieovoj prodajnoj metodi. Unajmljivanjem se dodaje vašem timu kao dijeljeni agent koji vi posjedujete. Njegove upute, model i alate mijenjate kao i kod agenta kojeg ste sami stvorili.",
     "steps": [

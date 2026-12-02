@@ -56,6 +56,7 @@
     "note": "Sisseehitatud tööriistad on sisse lülitatud, kui sa neid välja ei lülita; ühendatud rakendused ja kaitstud tööriistad on välja lülitatud."
   },
   "hire": {
+    "advertising": "Palka agentide poest reklaamiagent ja ava vestlus. Küsi, millistele klientidele sinu tiim sinu UnlikeOtherAI sisselogimisega ligi pääseb. Enne kampaania kohta küsimist vali klient. Enne muudatuse kinnitamist kontrolli kontot, summat ja kuupäevi. Kui tulemus on ebaselge, palu agendil enne uut katset kampaaniat kontrollida. Enne avaldamist kontrolli reklaami sisu ja tegelikku sihtimist. Amazoni puhul kontrolli ka toodet ja pakkumist. Amazonis ja Microsoftis broneeritakse perioodi summa kohapeal. Päevakulu võib keskmist ületada ja teenusepakkuja ei ole kogulimiiti kinnitanud. Pildi või video üleslaadimiseks ava kinnitatud taotluse kaudu kliendi materjalid. Küsi oma tiimi hoiatusi ja auditilogisse kantud otsuseid. Kinnitustaotluses on link platvormi ametlikele eelarvereeglitele. Kui kampaania läbivaatamise ajal muutub, palu agendil näidata praegust versiooni ja teha uus ettepanek.",
     "title": "Palka agent, keda Nessie pakub",
     "intro": "Nessie pakub agente, kes on tehtud ühe töö jaoks. Esimene neist on <strong>Müügidirektor</strong>: ta otsib ettevõttele tööd ja aitab selle võita, järgides Nessie müügimeetodit. Palkamisel lisatakse ta sinu meeskonda jagatud agendina, kelle omanik oled sina. Tema juhiseid, mudelit ja tööriistu muudad nii nagu iga enda loodud agendi omi.",
     "steps": [

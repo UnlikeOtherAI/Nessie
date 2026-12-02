@@ -33,7 +33,7 @@ const translator = (words: Catalog) => ((key: string, values?: Record<string, un
 const FAMILY = NESSIE_RECRUIT_KEYS.filter(isFamilyRecruitKey)
 
 test('every recruit but the work one is a family helper, and each has a portrait', () => {
-  assert.deepEqual(NESSIE_RECRUIT_KEYS.filter((key) => !isFamilyRecruitKey(key)), ['sales-director'])
+  assert.deepEqual(NESSIE_RECRUIT_KEYS.filter((key) => !isFamilyRecruitKey(key)), ['sales-director', 'advertising-agent'])
   for (const key of FAMILY) assert.ok((FAMILY_HELPERS as readonly string[]).includes(key), key)
 })
 
