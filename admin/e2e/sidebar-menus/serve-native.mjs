@@ -3,6 +3,7 @@ import { resolve } from 'node:path'
 import { createServer } from 'vite'
 import { ADMIN_PORT, ADMIN_ROOT } from '../navigation/lib/config.mjs'
 import { channels, createSidebarMenuFixtures, ids, me, reorderMailboxes } from './fixtures.mjs'
+import { createSidebarChat } from './native-chat-demo.mjs'
 
 const channel = channels.find(room => room.id === ids.watercooler)
 const thread = channel.defaultThreadId
@@ -39,6 +40,9 @@ const approvalRecord = {
 }
 const update = message('00000001-0000-4000-8000-000000000301', 'Project update',
   'IntegrationResults', { uiCards: [result] }, '2026-11-25T10:00:00Z')
+// What the phone writes while a person uses the demo: sends, replies, goals and DeepWater plans. It is the
+// Product team's alone; the Billing team gets the API's answer for a thread or research it cannot see.
+const chat = createSidebarChat({ seeds: [approval, update] })
 // Two real membership rows exercise the same session rotation used by a local installation.
 const teamNames = new Map([[ids.team, 'Product'], [ids.billingTeam, 'Billing']])
 const invite = { inviteId: 'design-invite', teamId: 'design', organizationId: ids.org,
@@ -86,29 +90,17 @@ const server = await createServer({
         if (!product && [approvalPath, approvalPath + '/resolve', messagesPath + '/' + approval.id].includes(url.pathname)) {
           return fulfill({ status: 404, json: { error: { message: 'Approval not found' } } })
         }
+        let body = ''
+        for await (const chunk of req) body += chunk
+        const chatted = chat.handle({ method: req.method, pathname: url.pathname, query: url.searchParams, body,
+          headers: req.headers, product })
+        if (chatted) return fulfill(chatted)
         if (req.method === 'GET') {
-          if (product && [ids.cto, ids.designer, ids.pa].some(id => url.pathname === '/api/agents/' + id + '/availability')) {
-            const online = url.pathname === '/api/agents/' + ids.cto + '/availability'
-            const personal = url.pathname === '/api/agents/' + ids.pa + '/availability'
-            return fulfill({ json: { data: {
-              availability: online ? 'online' : 'offline', reason: online ? 'ready' : personal ? 'unconfigured' : 'offline',
-              revision: 1, serverTime: new Date().toISOString(), validUntil: new Date(Date.now() + 60_000).toISOString(),
-            } } })
-          }
-          if (url.pathname === messagesPath) return fulfill({ json: {
-            data: product && !url.searchParams.has('rootMessageId') ? [approval, update] : [],
-            meta: { hasMore: false, nextCursor: null, prevCursor: null },
-          } })
-          if (url.pathname === messagesPath + '/' + approval.id) {
-            return fulfill({ json: { data: { message: approval } } })
-          }
           if (url.pathname === '/api/threads/' + thread) {
             return fulfill({ json: { data: { id: thread, channelId: channel.id } } })
           }
           if (url.pathname === approvalPath) return fulfill({ json: { data: approvalRecord } })
         }
-        let body = ''
-        for await (const chunk of req) body += chunk
         if (req.method === 'POST' && url.pathname === approvalPath + '/resolve') {
           const { resolution, note } = JSON.parse(body || '{}')
           if (!['approved', 'rejected'].includes(resolution)) return fulfill({ status: 400, json: { error: { message: 'Invalid resolution' } } })
