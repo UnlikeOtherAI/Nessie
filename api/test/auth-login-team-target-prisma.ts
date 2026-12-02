@@ -228,7 +228,10 @@ export const makePrisma = (spy: Spy, input: SeedInput) => {
     dashboardSourceMaterial: { findMany: async () => [] },
     // Advisory locks and the team/org bootstrap probes.
     $queryRaw: async () => [{ count: 0, slug: 'nessie' }],
-    $executeRaw: async () => 1,
+    $executeRaw: async (sql?: { strings?: readonly string[] }) => {
+      if (sql?.strings?.join('').includes('INSERT INTO "product_account_links"')) record('productAccountLink.sync')
+      return 1
+    },
     $transaction: async (fn: (tx: unknown) => Promise<unknown>) => fn(prisma),
     userAlert: {
       deleteMany: async ({ where }: { where: Row }) => {

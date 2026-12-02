@@ -1,0 +1,185 @@
+import SwiftUI
+import UIKit
+
+/// The page's own layers inside the phone's navigation stack, and the conversations the
+/// Channels home opens there.
+extension PhoneStackHost {
+  // MARK: - The page's layers
+
+  /// The page is about to show another of its layers and is holding the present one on screen.
+  func change(id: Int, forward: Bool, to: String) {
+    let scheduled = webPush != nil
+    webPush?.cancel()
+    webPush = nil
+    let top = screens.last as? WebScreenController
+    let arrived = top?.layerKey == to
+    // Its picture first: the commit is what lets the page draw the next layer.
+    if let top, keeper.host === top, !arrived, top.layerKey != nil { top.freeze(keeper.picture()) }
+    keeper.call("__nessieStackCommit", [id])
+    layer = to
+    if forward {
+      if let top, top.layerKey == nil || arrived {
+        // The screen its route pushed a moment ago, or one the person already stands on.
+        top.layerKey = to
+        top.hold(until: .change(id))
+        settlePainted(top)
+      } else if top != nil || scheduled {
+        whenBarKnown(to) { [weak self] in self?.pushWeb(layer: to, wait: .change(id)) }
+      }
+    } else if let index = screens.lastIndex(where: { ($0 as? WebScreenController)?.layerKey == to }),
+      let target = screens[index] as? WebScreenController {
+      // Back to a screen this stack still holds, with the picture it kept.
+      target.hold(until: .change(id))
+      show(Array(screens[...index]), animated: true)
+      settlePainted(target)
+    } else if let top, route?.kind == "web" {
+      // Back to a layer this stack never showed: the page landed above it. It goes beneath, then the pop.
+      let target = webScreen(layer: to, title: bars[to]?.title)
+      target.hold(until: .change(id))
+      popOnto(Array(screens.dropLast()) + [target], from: top)
+      settlePainted(target)
+    } else if let menu = screens.last as? MenuScreenController {
+      // Back onto a section's list, which its route already returned to.
+      menu.layerKey = to
+    }
+    refreshBars()
+  }
+
+  /// Where the page stands, without having moved: its first report, or a screen swapped in place.
+  func stands(on key: String) {
+    layer = key
+    if let push = webPush, route?.kind == "web" {
+      push.cancel()
+      webPush = nil
+      if let route { whenBarKnown(key) { [weak self] in self?.pushWeb(layer: key, wait: .route(route.key)) } }
+      return
+    }
+    guard barWaiters.isEmpty else { return }
+    if let web = screens.last as? WebScreenController, let route, route.kind == "web" {
+      if web.layerKey != key { web.layerKey = key }
+      // The screen the page stands on is the one its current history entry belongs to.
+      web.ledgerKey = route.key
+      web.address = route.address
+    } else if let menu = screens.last as? MenuScreenController, route?.kind == "menu" {
+      menu.layerKey = key
+    }
+    refreshBars()
+  }
+
+  /// A page that predates the stack's messages still draws its own motion inside one web
+  /// screen. The bar it publishes names the layer that screen shows.
+  func adoptWithoutReport(_ key: String) {
+    layer = key
+    if let web = screens.last as? WebScreenController, route?.kind == "web" {
+      web.layerKey = key
+    } else if let menu = screens.last as? MenuScreenController, route?.kind == "menu" {
+      menu.layerKey = key
+    }
+  }
+
+  /// A bar's title and controls are part of the screen: wait a moment for them before the push.
+  func whenBarKnown(_ key: String, _ run: @escaping () -> Void) {
+    if bars[key] != nil { run(); return }
+    barWaiters[key]?.cancel()
+    let work = DispatchWorkItem { [weak self] in
+      self?.barWaiters[key] = nil
+      run()
+    }
+    barWaiters[key] = work
+    DispatchQueue.main.asyncAfter(deadline: .now() + 0.07, execute: work)
+  }
+
+  func pushWeb(layer key: String?, wait: WebScreenWait) {
+    guard route?.kind == "web" else { return }
+    if let top = screens.last as? WebScreenController, top.layerKey == key || top.layerKey == nil {
+      top.layerKey = key
+      refreshBars()
+      return
+    }
+    let hint = key.flatMap { bars[$0]?.title } ?? (screens.last as? MenuScreenController)?.pressedTitle
+    let screen = webScreen(layer: key, title: hint)
+    screen.hold(until: wait)
+    show(screens + [screen], animated: true)
+    settlePainted(screen)
+    refreshBars()
+  }
+
+  func webScreen(layer key: String?, title: String?) -> WebScreenController {
+    let screen = WebScreenController()
+    screen.layerKey = key
+    if route?.kind == "web" {
+      screen.ledgerKey = route?.key
+      screen.address = route?.address
+    }
+    screen.surface = UIColor(palette.surface)
+    screen.navigationItem.title = title
+    screen.navigationItem.backButtonDisplayMode = .minimal
+    screen.leaving = { [weak self] web in
+      // The system is taking this screen away (an edge swipe): it keeps its picture as it goes.
+      guard let self, self.keeper.host === web, !web.frozen else { return }
+      web.freeze(self.keeper.picture())
+    }
+    screen.returned = { [weak self] web in
+      guard let self, self.keeper.host === web, web.wait == nil else { return }
+      web.reveal()
+    }
+    return screen
+  }
+
+  func painted(id: Int?, key: String?) {
+    if let id { paintedChanges = Array((paintedChanges + [id]).suffix(8)) }
+    if let key { paintedRoutes = Array((paintedRoutes + [key]).suffix(8)) }
+    for case let web as WebScreenController in screens where web.settles(id: id, key: key) { web.reveal() }
+  }
+
+  /// The page may have drawn before the screen that waits for it existed.
+  func settlePainted(_ web: WebScreenController) {
+    switch web.wait {
+    case .change(let id): if paintedChanges.contains(id) { web.reveal() }
+    case .route(let key): if paintedRoutes.contains(key) { web.reveal() }
+    default: break
+    }
+  }
+
+  // MARK: - The Channels home
+
+  var home: HomeScreenController? { screens.first as? HomeScreenController }
+
+  func openFromHome(_ path: String) {
+    guard let home, let api = home.store.page(path) else { return }
+    if (screens.last as? ChatScreenController)?.path == path { return }
+    let chat = ChatScreenController(
+      api: api, path: path, ledgerKey: nil, titleHint: nil, palette: palette
+    ) { [weak self] screen, id, value in self?.conversation(screen, id, value) }
+    home.store.visited(path)
+    show(screens + [chat], animated: true)
+  }
+
+  /// What a conversation asks of its host. One the page admitted is the page's to answer;
+  /// one the home opened stays native until it needs a screen that is not.
+  func conversation(_ screen: ChatScreenController?, _ id: String, _ value: String) {
+    if let screen, !screen.homeOwned {
+      send(screen.api.owner, id, value, nil)
+      return
+    }
+    guard let home else { return }
+    switch id {
+    case "navigate":
+      guard value.hasPrefix("/") else { return }
+      if ChannelsRoute.isNative(value) { openFromHome(value) } else { send(home.api.owner, "present-web", value, nil) }
+    case "back", "close":
+      if let screen, screens.last === screen { show(Array(screens.dropLast()), animated: true) }
+    case "present-web":
+      send(home.api.owner, id, value.isEmpty ? (screen?.path ?? "/channels") : value, nil)
+    case "present-message":
+      // channel/thread/root/message: open that conversation natively.
+      let parts = value.split(separator: "/").map(String.init)
+      guard parts.count == 4, parts.allSatisfy({ UUID(uuidString: $0) != nil }) else { return }
+      let room = "/channels/" + parts[0] + "/threads/" + parts[1]
+      openFromHome(parts[2] == parts[3] ? room : room + "/replies/" + parts[2])
+    default:
+      // Sections, sheets and anything else that is still a web screen.
+      send(home.api.owner, id, value, nil)
+    }
+  }
+}

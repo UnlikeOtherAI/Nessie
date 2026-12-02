@@ -1,7 +1,8 @@
 import { buildChannelMessagePath } from '@nessie/schemas'
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { useLocation } from 'react-router-dom'
-import { readNativeShellInfo, supportsNativeChat } from '../../lib/native-shell'
+import { readNativeShellInfo, supportsNativeChat, supportsNativeStack } from '../../lib/native-shell'
+import { announceNativeStackPainted } from '../../navigation/native-stack'
 import { readTeamContentContext, isCurrentTeamContent, subscribeTeamContent, teamContentKey } from '../../lib/team-content-context'
 import { getBaseUrl } from '../../lib/api-client'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
@@ -49,7 +50,11 @@ export function NativePhoneDestination({ kind }: { kind: 'menu' | 'chat' | 'web'
   useLayoutEffect(() => {
     if (!supportsNativeChat() || !scope.key || !isCurrentTeamContent(scope)) return
     const destination = { kind, key: location.key, address, parent, generation: scope.generation }
-    const publish = () => post({ destination })
+    const publish = () => {
+      post({ destination })
+      // The shell keeps a web screen covered until the page has drawn it.
+      if (supportsNativeStack()) announceNativeStackPainted({ key: location.key })
+    }
     const clear = () => post({ retireScope: scope.generation })
     publish()
     window.addEventListener('nessie:native-chat-ready', publish)

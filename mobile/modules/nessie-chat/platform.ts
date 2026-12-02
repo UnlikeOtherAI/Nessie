@@ -8,6 +8,10 @@ type ChatModule = {
   retireScope(generation: string): void
   accounts(owner: string, data: string): void
   sharedChannelsHomeVersion?: number
+  /** One system navigation stack for every phone screen (ios/PhoneStack.swift). */
+  phoneStackVersion?: number
+  /** One message for that stack, in the order it happened (src/lib/native-stack.ts). */
+  stackMessage?(json: string): void
   prepareSharedSession?(site: string, origin: string): Promise<void>
   updateMorePalette?(palette: Record<string, string>): void
   presentMore?(request: string, palette: Record<string, string>): void

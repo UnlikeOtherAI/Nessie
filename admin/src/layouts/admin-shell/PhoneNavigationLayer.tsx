@@ -35,7 +35,9 @@ export type LayerPayload = ScreenPayload | StagePayload | SeededPayload
 
 export type LayerTransition = {
   direction: PhoneNavigationDirection
-  phase: 'preparing' | 'running'
+  // `held` is a native stack's hand-over: the outgoing layer stays where it
+  // is, covering the incoming one, until the shell commits.
+  phase: 'held' | 'preparing' | 'running'
 }
 
 // The retained stack renders every entry in a stable keyed sibling; only the
@@ -152,7 +154,7 @@ export const PhoneNavigationLayer = ({
     if (transition) {
       classes.push(
         transition.direction === 'forward'
-          ? transition.phase === 'preparing'
+          ? transition.phase !== 'running'
             ? 'phone-navigation-screen--forward-ready'
             : 'phone-navigation-screen--forward-in'
           : 'phone-navigation-screen--back-out',
@@ -164,7 +166,7 @@ export const PhoneNavigationLayer = ({
     if (transition) {
       classes.push(
         transition.direction === 'forward'
-          ? transition.phase === 'preparing'
+          ? transition.phase !== 'running'
             ? 'phone-navigation-screen--forward-source-ready'
             : 'phone-navigation-screen--forward-out'
           : 'phone-navigation-screen--back-in',

@@ -1,0 +1,91 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import {
+  NATIVE_STACK_COMMIT_TIMEOUT_MS,
+  __resetNativeStack,
+  publishNativeStackState,
+  requestNativeStackChange,
+} from '../src/navigation/native-stack'
+import { supportsNativeStack } from '../src/lib/native-shell'
+
+// The page side of the native stack handoff: it says which layer follows, holds
+// the present one, and swaps exactly once.
+type Posted = { type: string; id?: number; [key: string]: unknown }
+type StackWindow = {
+  ReactNativeWebView: { postMessage: (data: string) => void }
+  __nessieStackCommit?: (id: number) => void
+}
+
+const withShell = async (run: (posted: Posted[], shell: StackWindow) => Promise<void> | void): Promise<void> => {
+  const previous = Object.getOwnPropertyDescriptor(globalThis, 'window')
+  const posted: Posted[] = []
+  const shell: StackWindow = { ReactNativeWebView: { postMessage: (data) => posted.push(JSON.parse(data) as Posted) } }
+  Object.defineProperty(globalThis, 'window', { configurable: true, value: shell, writable: true })
+  __resetNativeStack()
+  try {
+    await run(posted, shell)
+  } finally {
+    __resetNativeStack()
+    if (previous) Object.defineProperty(globalThis, 'window', previous)
+    else Reflect.deleteProperty(globalThis, 'window')
+  }
+}
+
+const change = { direction: 'forward', from: 'projects:0:projects', to: 'projects:1:project' } as const
+
+test('a change is announced, held, and swapped on the shell\'s commit', () => withShell((posted, shell) => {
+  let swaps = 0
+  requestNativeStackChange(change, () => { swaps += 1 })
+  assert.deepEqual(posted, [{ type: 'nessie:stack-change', id: 1, ...change }])
+  assert.equal(swaps, 0, 'the outgoing layer stays until the shell has its picture')
+  shell.__nessieStackCommit?.(1)
+  assert.equal(swaps, 1)
+  assert.deepEqual(posted.at(-1), { type: 'nessie:stack-painted', id: 1 }, 'the shell hears when the layer is drawn')
+  shell.__nessieStackCommit?.(1)
+  assert.equal(swaps, 1, 'a repeated commit swaps nothing')
+}))
+
+test('a shell that never answers does not strand the page', () => withShell(async () => {
+  let swaps = 0
+  requestNativeStackChange(change, () => { swaps += 1 })
+  await new Promise((resolve) => setTimeout(resolve, NATIVE_STACK_COMMIT_TIMEOUT_MS + 60))
+  assert.equal(swaps, 1)
+}))
+
+test('a superseded change never swaps, and each change has its own id', () => withShell(async (posted, shell) => {
+  let first = 0
+  let second = 0
+  const cancel = requestNativeStackChange(change, () => { first += 1 })
+  cancel()
+  requestNativeStackChange({ ...change, to: 'projects:2:ticket' }, () => { second += 1 })
+  assert.deepEqual(posted.map(message => message.id), [1, 2])
+  shell.__nessieStackCommit?.(1)
+  shell.__nessieStackCommit?.(2)
+  await new Promise((resolve) => setTimeout(resolve, NATIVE_STACK_COMMIT_TIMEOUT_MS + 60))
+  assert.equal(first, 0)
+  assert.equal(second, 1)
+}))
+
+test('the page says where it stands and whether an edge swipe may leave', () => withShell((posted) => {
+  publishNativeStackState({ layerKey: 'projects:1:project', swipeBack: true })
+  assert.deepEqual(posted, [{ type: 'nessie:stack-state', layerKey: 'projects:1:project', swipeBack: true }])
+}))
+
+test('only a phone shell that draws the stack and shares the page\'s API takes the hand-over', () => {
+  const previous = Object.getOwnPropertyDescriptor(globalThis, 'window')
+  Object.defineProperty(globalThis, 'window', {
+    configurable: true, writable: true, value: { location: { origin: 'https://app.example' } },
+  })
+  try {
+    const shell = { chatPreview: 2 as const, chatApiOrigin: 'https://app.example', formFactor: 'phone' }
+    assert.equal(supportsNativeStack({ ...shell, nativeStack: 1 }), true)
+    assert.equal(supportsNativeStack(shell), false, 'an older installed shell keeps the page\'s own motion')
+    assert.equal(supportsNativeStack({ ...shell, nativeStack: 1, formFactor: 'large-phone-landscape' }), false)
+    assert.equal(supportsNativeStack({ ...shell, nativeStack: 1, formFactor: 'ipad' }), false)
+    assert.equal(supportsNativeStack({ ...shell, nativeStack: 1, chatApiOrigin: 'https://other.example' }), false)
+    assert.equal(supportsNativeStack(null), false)
+  } finally {
+    if (previous) Object.defineProperty(globalThis, 'window', previous)
+    else Reflect.deleteProperty(globalThis, 'window')
+  }
+})

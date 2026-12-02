@@ -24,6 +24,8 @@ export type NativeShellInfo = {
   menuColumns?: 1
   chatApiOrigin?: string
   chatPreview?: 2
+  /** This shell presents every phone screen, web ones included, in one system navigation stack. */
+  nativeStack?: 1
   projectShortcuts?: boolean
   navigationTabs?: boolean
   navigation?: 'sidebar' | 'tabs'
@@ -103,6 +105,14 @@ export const supportsNativeChat = (info = readNativeShellInfo()): boolean => {
     return api.href === info.chatApiOrigin + '/'
   } catch { return false }
 }
+
+/**
+ * The shell owns the motion between screens and draws the one navigation bar;
+ * the page hands each screen over instead of sliding its own layers
+ * (`navigation/native-stack.ts`).
+ */
+export const supportsNativeStack = (info = readNativeShellInfo()): boolean =>
+  info?.nativeStack === 1 && info.formFactor === 'phone' && supportsNativeChat(info)
 
 /**
  * The interface app an installed app is: Nessie Family is the family
