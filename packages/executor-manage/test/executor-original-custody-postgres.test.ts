@@ -50,10 +50,11 @@ test('original accepted pairing yields an opaque receipt; serialization and subs
       JSON.parse(JSON.stringify(receipt))), null)
     assert.equal(await consumeExecutorPrivateSessionOwner(f.prisma, await f.actorFor(f.memberId),
       f.executorId, receipt), null)
+    // A later sign-in exists before the pairing one goes; minting reads the original's client domain.
+    const later = await mintCurrentProof(f, f.ownerId, false)
     await f.raw.uoaAssuranceCredential.delete({ where: { id: owner.originalAssuranceCredentialId } })
     assert.equal(await prepareExecutorPrivateSessionOwner(f.prisma, f.owner, f.executorId), null,
       'a caller whose own sign-in was erased has nothing live to control with')
-    const later = await mintCurrentProof(f, f.ownerId, false)
     const control = await prepareExecutorPrivateSessionOwner(f.prisma, later, f.executorId)
     assert.equal((await consumeExecutorPrivateSessionOwner(f.prisma, later, f.executorId, control))?.generationId,
       owner.generationId, 'the owner keeps control from a later sign-in, in the same generation')
