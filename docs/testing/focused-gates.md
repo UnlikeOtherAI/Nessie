@@ -115,6 +115,7 @@ Document-trigger configuration and live reader permissions use
 Private and team-wide triggers (who reads one, and whose access its run has) use
 `turbo run test:trigger-visibility` on team-admin, API, worker and admin with a migrated
 `DATABASE_URL` exported; see [trigger visibility](../standards/trigger-visibility.md#tests-that-hold-these-rules).
+The editor and list are checked by the local headless `pnpm --filter @nessie/admin test:e2e:trigger-visibility`.
 
 Whole-file preparation, research, source access, indexing recovery and bulk document actions use
 `turbo run test:document-workflow` on worker, API, knowledge and admin with
