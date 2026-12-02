@@ -5,7 +5,9 @@ import { executorCustodyHttpFixture } from './support/executor-custody-http-fixt
 import { mintPrivateAssignmentProof } from '../../packages/executor-manage/test/private-assignment-fixture.js'
 import { executorCodingSessionResultScope } from '@nessie/schemas'
 import { executorCommandDigest } from '../../packages/executor-manage/src/executor-command-codec.js'
-import { prepareExecutorPrivateSessionOwner } from '@nessie/executor-manage'
+import { consumeExecutorPrivateSessionOwner, prepareExecutorPrivateSessionOwner } from '@nessie/executor-manage'
+
+const custodyOf = (identity: unknown) => (identity as { assuranceCredentialId?: string } | null)?.assuranceCredentialId
 
 if (!process.env.DATABASE_URL) throw new Error('ORIGINAL_CUSTODY_HTTP_REQUIRES_ISOLATED_DATABASE')
 
@@ -38,7 +40,7 @@ test('owning HTTP viewer route issues a finite signed lease and refuses replaced
   } finally { await f.cleanup() }
 })
 
-test('real sessions HTTP/realtime admit the same original human on A0 and unrelated phone A1 without custody renewal', async () => {
+test('real sessions HTTP/realtime admit the same owner on A0 and an unrelated phone A1, which also controls and confirms without replacing a live proof', async () => {
   const f = await executorCustodyHttpFixture()
   try {
     const started = await f.start()
@@ -55,16 +57,15 @@ test('real sessions HTTP/realtime admit the same original human on A0 and unrela
     const view = await f.app.inject({ method: 'GET',
       url: `/api/executors/${f.executorId}/coding-sessions/${started.sessionId}/view?conversation=1` })
     assert.equal(view.statusCode, 200, view.body)
-    assert.equal(view.json().data.canInteract, false)
+    assert.equal(view.json().data.canInteract, true, 'the owner controls from any live sign-in of their own')
     assert.equal(await f.delivery.canAccessExecutorSessionEvent({ organizationId: f.organizationId, teamId: f.teamId,
       userId: f.ownerId, uoaIdentity: phone.actionContext.uoaIdentity,
       executorId: f.executorId, sessionId: started.sessionId }), true)
     const before = await f.raw.executor.findUniqueOrThrow({ where: { id: f.executorId } })
     const renewal = await f.app.inject({ method: 'POST', url: `/api/executors/${f.executorId}/owner-confirmation` })
-    assert.equal(renewal.statusCode, 401, renewal.body)
-    assert.equal(renewal.json().error.code, 'EXECUTOR_FRESH_VERIFICATION_REQUIRED')
+    assert.equal(renewal.statusCode, 200, renewal.body)
     assert.deepEqual((await f.raw.executor.findUniqueOrThrow({ where: { id: f.executorId } })).pairingUoaIdentity,
-      before.pairingUoaIdentity)
+      before.pairingUoaIdentity, 'a live proof from the current epoch is never replaced')
   } finally { await f.cleanup() }
 })
 
@@ -141,6 +142,66 @@ test('explicit same-family same-human owner renewal succeeds through HTTP after 
     } } })).ownerKey, f.ownerKey)
     assert.equal(await f.raw.auditLog.count({ where: { organizationId: f.organizationId,
       action: 'executor.owner_confirmed', resourceId: f.executorId } }), 1)
+  } finally { await f.cleanup() }
+})
+
+test('a pruned pairing proof recovers with one Confirm from a new sign-in of the owner, never another person', async () => {
+  const f = await executorCustodyHttpFixture()
+  try {
+    const started = await f.start()
+    const original = await f.raw.executorPrivateSessionOwner.findUniqueOrThrow({ where: { executorId: f.executorId } })
+    await f.raw.uoaAssuranceCredential.delete({ where: { id: original.originalAssuranceCredentialId } })
+    const phone = await mintPrivateAssignmentProof(f, f.ownerId, { sameFamily: false })
+    const path = `/api/executors/${f.executorId}/owner-confirmation`
+    f.as(await f.actorFor(f.memberId))
+    assert.equal((await f.app.inject({ method: 'POST', url: path })).statusCode, 404, 'another person never confirms')
+    f.as(phone)
+    const detail = await f.app.inject({ method: 'GET', url: `/api/executors/${f.executorId}` })
+    assert.equal(detail.statusCode, 200, detail.body)
+    assert.equal(detail.json().data.ownerConfirmationNeeded, true, 'the owner is told to confirm')
+    const confirmed = await f.app.inject({ method: 'POST', url: path })
+    assert.equal(confirmed.statusCode, 200, confirmed.body)
+    const machine = await f.raw.executor.findUniqueOrThrow({ where: { id: f.executorId } })
+    assert.equal(custodyOf(machine.pairingUoaIdentity), phone.actionContext.uoaIdentity!.assuranceCredentialId)
+    const control = await prepareExecutorPrivateSessionOwner(f.prisma, phone, f.executorId)
+    assert.equal((await consumeExecutorPrivateSessionOwner(f.prisma, phone, f.executorId, control))?.generationId,
+      original.generationId, 'control returns in the same owner generation, with no new pairing')
+    assert.equal((await f.app.inject({ method: 'GET',
+      url: `/api/executors/${f.executorId}/coding-sessions/${started.sessionId}/view?conversation=1` }))
+      .json().data.canInteract, true)
+    assert.equal(await f.raw.auditLog.count({ where: { organizationId: f.organizationId,
+      action: 'executor.owner_confirmed', resourceId: f.executorId } }), 1)
+  } finally { await f.cleanup() }
+})
+
+test('with grants available, Confirm swaps the new sign-in proof for the computer grant and revokes the one it replaced', async () => {
+  const f = await executorCustodyHttpFixture()
+  try {
+    const config = f.deps.config as unknown as { api: Record<string, unknown> }
+    config.api.publicUrl = 'https://api.nessie.test'
+    const original = await f.raw.executorPrivateSessionOwner.findUniqueOrThrow({ where: { executorId: f.executorId } })
+    await f.raw.uoaAssuranceCredential.update({ where: { id: original.originalAssuranceCredentialId },
+      data: { expiresAt: new Date(Date.now() - 1_000) } })
+    const phone = await mintPrivateAssignmentProof(f, f.ownerId, { sameFamily: false })
+    f.as(phone)
+    const path = `/api/executors/${f.executorId}/owner-confirmation`
+    assert.equal((await f.app.inject({ method: 'POST', url: path })).statusCode, 200)
+    const first = custodyOf((await f.raw.executor.findUniqueOrThrow({ where: { id: f.executorId } })).pairingUoaIdentity)!
+    const grant = await f.raw.uoaAssuranceCredential.findUniqueOrThrow({ where: { id: first } })
+    assert.equal(grant.kind, 'agent_grant', 'the computer now holds its own grant, not the sign-in')
+    assert.equal(grant.subject, phone.actionContext.uoaIdentity!.subject)
+    const issued = f.grantCalls.find(call => call.path === '/auth/agent-grants')
+    assert.equal(issued?.body.connection_id, f.executorId, 'the grant names the computer as its connection')
+    const control = await prepareExecutorPrivateSessionOwner(f.prisma, phone, f.executorId)
+    assert.equal((await consumeExecutorPrivateSessionOwner(f.prisma, phone, f.executorId, control))?.generationId,
+      original.generationId)
+    // UOA later refuses the grant (the worker's renewal revokes it); the owner confirms once more.
+    await f.raw.uoaAssuranceCredential.update({ where: { id: first }, data: { revokedAt: new Date() } })
+    assert.equal((await f.app.inject({ method: 'POST', url: path })).statusCode, 200)
+    const second = custodyOf((await f.raw.executor.findUniqueOrThrow({ where: { id: f.executorId } })).pairingUoaIdentity)
+    assert.notEqual(second, first)
+    assert.equal((await f.raw.uoaAssuranceCredential.findUniqueOrThrow({ where: { id: second! } })).kind, 'agent_grant')
+    assert.ok(f.grantCalls.some(call => call.path.endsWith('/revoke')), 'the replaced grant is revoked in UOA')
   } finally { await f.cleanup() }
 })
 

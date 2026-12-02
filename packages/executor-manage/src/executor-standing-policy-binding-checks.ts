@@ -34,7 +34,9 @@ import { standingPolicyLimitsOf, standingPolicyTermsDigest, standingPolicyTermsO
  *    its work (`ticket_not_in_flow`);
  * 3. `author_unavailable` — the author is re-resolved live with UOA, failing
  *    closed and never from a cache, is not deactivated, can still edit the
- *    board, and the origin captured at confirm still verifies;
+ *    board, and the origin captured at confirm still verifies — through the
+ *    author's own live stand-in once its saved proof lapsed (same team and
+ *    token epoch; `resolveUoaPersonStandIn`);
  * 4. `machine_unavailable` — the machine is online, not paused or revoked,
  *    still private to the author, and the agent's assignment and grant hold;
  * 5. `channel_unavailable` — the target channel is still live, ordinary and
@@ -131,14 +133,21 @@ export const prepareStandingPolicyAuthor = async (
     select: { id: true },
   })
   if (!team) return null
+  const admission = deps.humanAuthorityAdmission ?? createUoaHumanAdmission(prisma, deps.entitlements)
+  // The saved author proof names the author, not one login: once it lapsed, their computer's
+  // grant or another open sign-in in the same team and token epoch stands in. Admission below
+  // decides it live, so an epoch bump or removal from the team or organisation still ends it.
+  const uoaIdentity = origin.data.uoaIdentity && admission.personStandIn
+    ? await admission.personStandIn({ organizationId: input.organizationId, teamId: team.id,
+      userId: input.authorUserId, uoaIdentity: origin.data.uoaIdentity })
+    : origin.data.uoaIdentity
   const actor = AuthorizedActionContextSchema.parse({
     actor: { actorType: 'user', actorId: input.authorUserId },
     tenant: { organizationId: input.organizationId, teamId: team.id },
     actionContext: { requestId: `standing-policy:${input.authorUserId}`,
-      ...(origin.data.uoaIdentity ? { uoaIdentity: origin.data.uoaIdentity } : {}) },
+      ...(uoaIdentity ? { uoaIdentity } : {}) },
   })
-  const prepared = await prepareActorHumanAuthority(
-    deps.humanAuthorityAdmission ?? createUoaHumanAdmission(prisma, deps.entitlements), actor)
+  const prepared = await prepareActorHumanAuthority(admission, actor)
   if (prepared.decision.status !== 'allowed' || !prepared.actorContext) return null
   const live = prepared.decision.entitlements
   const canEdit = await deps.canEditBoard({
