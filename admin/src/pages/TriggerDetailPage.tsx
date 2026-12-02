@@ -282,7 +282,7 @@ export const TriggerDetailPage = () => {
           />
 
           <ConfirmDialog
-            body={t('detail.deleteWarning')}
+            body={trigger.type === 'ticket_changed' ? t('detail.deleteTicketWarning') : t('detail.deleteWarning')}
             confirmLabel={t('detail.delete')}
             destructive
             onCancel={() => setConfirmDeleteOpen(false)}

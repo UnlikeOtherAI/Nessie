@@ -1,4 +1,6 @@
 import type { AgentTriggerRecord } from '../../../lib/api-client'
+import { faXmark } from '@fortawesome/free-solid-svg-icons'
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useTranslation } from 'react-i18next'
 import { DataTable, type DataTableColumn } from '../../shared/DataTable'
 import { Pill } from '../../primitives/Pill'
@@ -19,7 +21,12 @@ export const TriggersTable = ({ emptyMessage, isLoading, onOpen, registry, trigg
   const next = (row: AgentTriggerRecord) => row.status === 'active' ? formatRelativeTime(row.nextRunAt) ?? '—' : '—'
   const columns: DataTableColumn<AgentTriggerRecord>[] = [
     { key: 'trigger', header: t('table.trigger'), render: (row) => <>
-      <span className="break-words font-medium">{row.name ?? getTriggerTypeLabel(row)}</span>
+      <span className="break-words font-medium">
+        {row.type === 'ticket_changed' && (!row.enabled || row.status !== 'active')
+          ? <FontAwesomeIcon aria-hidden icon={faXmark} className="mr-1.5 text-[color:var(--danger-text)]" />
+          : null}
+        {row.name ?? getTriggerTypeLabel(row)}
+      </span>
       <span className="block text-xs text-[color:var(--tx3)]">
         {getScheduleSummary(row)} · {formatTriggerTarget(row, registry)}
       </span>

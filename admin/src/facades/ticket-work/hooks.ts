@@ -51,6 +51,15 @@ export const followTicketWorkAfterMove = (queryClient: QueryClient, taskId: stri
   }
 }
 
+export const useStartTicketWork = (taskId: string) => {
+  const apiClient = useApiClient()
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (triggerId: string) => apiClient.post(`/api/tasks/${taskId}/work/start/${triggerId}`, {}),
+    onSuccess: () => followTicketWorkAfterMove(queryClient, taskId),
+  })
+}
+
 export const useTaskTicketWork = (taskId?: string) => {
   const apiClient = useApiClient()
   return useQuery<TaskTicketWorkRecord>({

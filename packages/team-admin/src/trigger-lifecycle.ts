@@ -69,6 +69,7 @@ export const OPEN_EVENT_STAYS_OPEN =
  * agents) or its workflow installation; never look up a caller id bare. */
 export const agentTriggerScopeWhere = (scope: AgentTriggerScope): Prisma.AgentTriggerWhereInput => ({
   id: scope.triggerId,
+  retiredAt: null,
   OR: [
     {
       agent: {
@@ -88,8 +89,8 @@ export const agentTriggerHolderWhere = (
   holder: AgentTriggerHolder,
 ): Prisma.AgentTriggerWhereInput =>
   holder.authorUserId === null
-    ? { agentId }
-    : { AND: [{ agentId }, personalAssistantTriggerAuthorWhere(holder.authorUserId, holder.teamId)] }
+    ? { agentId, retiredAt: null }
+    : { AND: [{ agentId, retiredAt: null }, personalAssistantTriggerAuthorWhere(holder.authorUserId, holder.teamId)] }
 
 /**
  * An agent's triggers; on the Personal Assistant, only the ones `holder` set up
@@ -218,7 +219,9 @@ const updateTicketChangedTrigger = async (
   const prepared = original.success ? await preparePrivateTicketOwnerGrantFromActor(options.actorContext,
     { origin: original.data, ownerUserId: original.data.userId, triggerId: existing.id }) : null
   const trigger = await prisma.$transaction(async (tx) => {
-    if (configRecord.boardResearch || input.config?.boardResearch) await lockBoardResearchAgent(tx, agentId)
+    await lockBoardResearchAgent(tx, agentId)
+    const current = await tx.agentTrigger.findFirst({ where: { id: existing.id, retiredAt: null }, select: { enabled: true, status: true } })
+    if (!current) return null
     const agent = await tx.agent.findUnique({
       where: { id: agentId },
       select: { id: true, name: true, organizationId: true },
@@ -271,7 +274,9 @@ const updateTicketChangedTrigger = async (
     }
     const updated = await tx.agentTrigger.update({
       where: { id: existing.id },
-      data: { description: input.description, enabled, name: input.name, status, ...resolvedData },
+      data: { description: input.description, enabled, name: input.name, status, ...resolvedData,
+        ...(enabled === true && (!current.enabled || current.status !== 'active') ? { ticketEventsAfter: new Date() } : {}),
+      },
     })
     // Switching it off ends the work it holds and its machine access, in this
     // same write; an edit of a pinned field suspends that access.
@@ -463,13 +468,21 @@ export const deleteAgentTrigger = async (
   scope: AgentTriggerScope,
   options: AgentTriggerWriteOptions = {},
 ): Promise<boolean> => {
-  if (await prisma.agentTriggerDelivery.count({ where: { triggerId: scope.triggerId } })) return false
   return prisma.$transaction(async (tx) => {
-    const trigger = await tx.agentTrigger.findFirst({ where: agentTriggerScopeWhere(scope), select: { id: true } })
+    const trigger = await tx.agentTrigger.findFirst({ where: agentTriggerScopeWhere(scope), select: { id: true, type: true, agentId: true } })
     if (!trigger) return false
-    // A ticket trigger's work records and machine access outlive it
-    // (`triggerId` is SetNull), so they end first, while they still know which
-    // trigger held them.
+    if (trigger.type === 'ticket_changed' && trigger.agentId) {
+      await lockBoardResearchAgent(tx, trigger.agentId)
+      const retired = await tx.agentTrigger.updateMany({
+        where: agentTriggerScopeWhere(scope),
+        data: { retiredAt: new Date(), enabled: false, status: 'paused' },
+      })
+      if (!retired.count) return false
+      await endTicketWorkForTrigger(tx, { actor: options.actor, reason: 'trigger_deleted', triggerId: trigger.id })
+      await tx.agentTriggerDelivery.updateMany({ where: { triggerId: trigger.id }, data: { nextRetryAt: null } })
+      return true
+    }
+    if (await tx.agentTriggerDelivery.count({ where: { triggerId: trigger.id } })) return false
     await endTicketWorkForTrigger(tx, { actor: options.actor, reason: 'trigger_deleted', triggerId: trigger.id })
     return (await tx.agentTrigger.deleteMany({ where: { id: trigger.id } })).count > 0
   })

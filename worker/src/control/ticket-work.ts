@@ -10,7 +10,7 @@ import {
   recordTicketWorkActivity,
 } from '@nessie/executor-manage'
 import { TICKET_WORK_LIVE_STATUSES } from '@nessie/schemas'
-import { ensureTicketWorkThread, lockBoardResearchAgent, lockTicketColumn, lockTicketForWork,
+import { ensureTicketWorkThread, lockBoardResearchAgent, lockTicketColumn, lockTicketForWork, resolveTaskHomeBoard,
   ticketWorkThreadTitle } from '@nessie/team-admin'
 
 import { endColumnIds } from './ticket-trigger-decision.js'
@@ -89,6 +89,13 @@ const startTicketWork = async (
 ): Promise<TicketWorkSeamOutcome> => {
   const { trigger, task, event } = input
   await lockBoardResearchAgent(tx, trigger.agentId)
+  const active = await tx.agentTrigger.findFirst({
+    where: { id: trigger.id, retiredAt: null, enabled: true, status: 'active' },
+    select: { ticketEventsAfter: true },
+  })
+  if (!active || (active.ticketEventsAfter && event.createdAt <= active.ticketEventsAfter)) {
+    return { outcome: 'refused', reason: 'no_longer_applies' }
+  }
   const unknownEffects = await tx.agentTicketWorkEffect.count({ where: { agentId: trigger.agentId,
     organizationId: trigger.organizationId, state: { in: ['dispatched', 'unknown'] } } })
   const rules = await tx.agentTrigger.findMany({ where: { agentId: trigger.agentId, type: 'ticket_changed',
@@ -114,13 +121,18 @@ const startTicketWork = async (
   const columnId = await lockTicketColumn(tx, task.id)
   const current = await tx.task.findUnique({
     where: { id: task.id }, select: {
-      assigneeAgentId: true, typeId: true,
+      assigneeAgentId: true, typeId: true, assignmentRevision: true, projectId: true, boardId: true,
       externalLink: { select: { localAgentAssignment: true, remoteAssigneeExternalId: true } },
     },
   })
-  if (event.eventType === 'assigned') {
+  const assignmentStart = event.eventType === 'assigned' || event.eventType === 'work_start_requested'
+  if (assignmentStart) {
     const row = await tx.taskEvent.findUnique({ where: { id: event.id }, select: { payload: true } })
-    const payload = row?.payload as { sourceLocalAssignment?: boolean; sourceAssigneeExternalId?: string | null } | null
+    const payload = row?.payload as { assignmentRevision?: number; sourceLocalAssignment?: boolean; sourceAssigneeExternalId?: string | null } | null
+    if ((payload?.assignmentRevision ?? 0) !== current?.assignmentRevision
+      || !current || (await resolveTaskHomeBoard(tx, current))?.id !== trigger.config.boardId) {
+      return { outcome: 'refused', reason: 'no_longer_applies' }
+    }
     if (payload?.sourceLocalAssignment === true
       && (!current?.externalLink?.localAgentAssignment
         || current.externalLink.remoteAssigneeExternalId !== payload.sourceAssigneeExternalId)) {
@@ -128,10 +140,10 @@ const startTicketWork = async (
     }
   }
   const assigned = trigger.config.onAssignment && current?.assigneeAgentId === trigger.agentId
-    && (event.eventType === 'assigned' || event.eventType === 'created')
+    && (assignmentStart || (event.eventType === 'created' && current.assignmentRevision === 0))
   // A delayed assignment must never start the former assignee, even when
   // the ticket also happens to be in that trigger's pickup column.
-  if ((event.eventType === 'assigned' && !assigned)
+  if ((assignmentStart && !assigned)
     || (current?.assigneeAgentId && current.assigneeAgentId !== trigger.agentId)) {
     return { outcome: 'refused', reason: 'no_longer_applies' }
   }

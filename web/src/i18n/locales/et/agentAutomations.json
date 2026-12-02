@@ -61,7 +61,7 @@
       "<strong>Peata</strong> seiskab päästiku, kuni vajutad <strong>Jätka</strong>. <strong>Muuda</strong> võimaldab seda muuta. Dokumendipäästiku peatamisel ei käivitu järjekorras olevad ülevaatused. Kui ajakava jõuab määratud lõpuajani, võib viimane kavandatud käivitus siiski toimuda.",
       "Ühekordne ajastus liigub pärast oma aja möödumist jaotisse <strong>Lõpetatud</strong>: üks rida, millal see käivitus ja kuidas lõppes. Vajuta reale, et seda avada. Et see uuesti käivitada, vajuta tema lehel <strong>Muuda</strong> ja anna uus aeg; siis läheb see tagasi aktiivsete ajastuste hulka.",
       "Agendi vahekaardil <strong>Päästikud</strong> kuvatakse aktiivsed päästikud alati kõik, lõpetatutest eespool. Lõpetatute loend on lehekülgedel; lehtede vahetamine on all. Jaotises <strong>Automaatika</strong> näitab filter <strong>Lõpetatud</strong> neid kogu meeskonna kohta.",
-      "<strong>Kustuta päästik</strong> eemaldab selle jäädavalt. Päästikut, mis on juba käivitunud, ei saa kustutada; selle asemel peata see.",
+      "Pileti päästiku kustutamisel jääb tööajalugu alles. Pärast jätkamist ava juba määratud pilet ja vali päästiku juures „Käivita kohe“. Pausi ajal määratud piletid ei käivitu automaatselt.",
       "Kui ajastus peatub iseenesest, ütleb selle leht, miks ja mida teha. <strong>Anna uuesti luba</strong> käivitab selle uuesti sinu nimel, kui oled põhjuse kõrvaldanud."
     ]
   },
