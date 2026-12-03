@@ -4,7 +4,7 @@ import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import { retryWorkflowRun } from '../src/services/workflow-runs.js'
 import { sweepWorkflowExecutionIdentityFailures } from '../src/services/workflow-execution-recovery.js'
-import { startWorkflowRunForActor } from '@nessie/team-admin'
+import { loadWorkflowAdmissionActorContext, startWorkflowRunForActor } from '@nessie/team-admin'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { seedWorkflowAudit } from './support/workflow-audit-fixture.js'
 
@@ -49,10 +49,10 @@ for (const condition of ['allowed', 'sibling-team', 'removed', 'overwritten-proo
       actor: { ...actor.actor, actorId: requester.id, roles: ['admin'] },
       actionContext: { requestId: randomUUID() },
     }
-    const original = await startWorkflowRunForActor(prisma, actor, installation.id, {})
+    const original = await startWorkflowRunForActor(prisma, actor, installation.id, {}, randomUUID())
     assert.ok(original)
     await prisma.workflowRun.update({ where: { id: original.id }, data: { status: 'failed' } })
-    const retried = await retryWorkflowRun(prisma, requestContext, original.id)
+    const retried = await retryWorkflowRun(prisma, requestContext, original.id, { manualActionKey: randomUUID() })
     assert.ok(retried)
     const historicalRequest = condition === 'sibling-team'
       ? { ...requestContext, tenant: { ...requestContext.tenant, teamId: sibling.id } } : requestContext
@@ -75,6 +75,9 @@ for (const condition of ['allowed', 'sibling-team', 'removed', 'overwritten-proo
     assert.equal(recovered.length, condition === 'allowed' ? 1 : 0)
     if (condition === 'allowed') {
       assert.equal(recovered[0]!.startedByActorId, actor.actor.actorId)
+      assert.equal(recovered[0]!.triggerId, retried.triggerId)
+      assert.equal(recovered[0]!.triggerDeliveryId, retried.triggerDeliveryId)
+      assert.equal((await loadWorkflowAdmissionActorContext(prisma, recovered[0]!.id)).actor.actorId, requester.id)
       assert.deepEqual(recovered[0]!.graphSnapshot,
         (await prisma.workflowRun.findUniqueOrThrow({ where: { id: retried.id } })).graphSnapshot)
       const job = await prisma.queueJob.findUniqueOrThrow({

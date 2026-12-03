@@ -351,6 +351,7 @@ export const runWorkflowRunTool = async (
       originChannelId: context.channel.id,
       originMessageId: context.run.messageId,
       originThreadId: context.run.threadId,
+      parentRunId: context.run.id,
       replyRootMessageId: context.runContext?.replyRootMessageId,
     },
   )

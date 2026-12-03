@@ -300,6 +300,9 @@ export const retryWorkflowRun = async (
         triggerId: receipt?.triggerId ?? existing.triggerId,
         triggerDeliveryId: receipt?.triggerDeliveryId ?? existing.triggerDeliveryId,
         retriedFromWorkflowRunId: existing.id,
+        parentRunId: existing.parentRunId,
+        planId: existing.planId,
+        planStepId: existing.planStepId,
         // W25: a retry answers the same origin as the run it replaces.
         originChannelId: existing.originChannelId,
         originThreadId: existing.originThreadId,
