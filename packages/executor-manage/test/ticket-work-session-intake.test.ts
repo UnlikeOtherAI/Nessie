@@ -35,6 +35,7 @@ const decide = (input: {
 }) => ticketWorkSessionWakes({
   named: new Set(input.named),
   next: input.next,
+  nextComplete: input.next !== null && input.next.length < 32,
   observed: new Map(Object.entries(input.observed ?? {})),
   previous: input.previous ?? [],
 })

@@ -223,6 +223,7 @@ type Listed = { ownerKey: string; sessionId?: string; status?: string }
 
 const reportListing = (sessions: Listed[], observedAt: Date) => [{
   available: true,
+  codingSessionsComplete: true,
   codingSessions: sessions.map((session) => ({
     agent: 'claude', ownerKey: session.ownerKey, root: 'nessie', sessionId: session.sessionId ?? randomUUID(),
     status: session.status ?? 'working', title: 'Fix the pricing page', updatedAt: observedAt.toISOString(),
@@ -417,10 +418,10 @@ dbTest('saturated heartbeats rotate durable closes and a confirmed managed inven
       return (await heartbeat(world, key, { now, localMcp: [{ server: 'coding-sessions', available: true,
         observedAt: now.toISOString(), codingSessions: sessions }] })).codingSessionClose ?? []
     }
-    const page = async (elapsed: number, id: string, complete: boolean, rows: ExecutorCodingSessionSummary[]) => {
+    const page = async (elapsed: number, id: string, complete: boolean, rows: ExecutorCodingSessionSummary[], scanComplete?: boolean) => {
       const now = new Date(base + elapsed)
       const payload = { executorId: world.executorId, connectionEpoch: epoch, observedAt: now.toISOString(),
-        frames: [], inventory: { id, observedAt: now.toISOString(), complete }, sessions: rows }
+        frames: [], inventory: { id, observedAt: now.toISOString(), complete, ...(scanComplete === undefined ? {} : { scanComplete }) }, sessions: rows }
       const bytes = Buffer.from(canonicalExecutorPayload('nessie.executor.daemon.session_view.v1', payload))
       const signature = sign(null, bytes, key).toString('base64url')
       return exchangeExecutorSessionViews(world.prisma, 'fixture-only', { ...payload, signature }, now)
@@ -451,13 +452,19 @@ dbTest('saturated heartbeats rotate durable closes and a confirmed managed inven
     // Retries exercise the raw 5,000-row ceiling without creating 5,000 retained session histories.
     const capped = randomUUID()
     for (let i = 0; i < 156; i++) await page(225_600, capped, false, sessions)
-    await page(225_600, capped, true, sessions.slice(0, 8))
+    await page(225_600, capped, true, sessions.slice(0, 8), true)
     await beat(225_700)
     assert.equal((await openRows(world)).find(row => row.ownerKey === target)?.confirmingAt, null,
       'even the signed final page of a 5,000-row inventory cannot confirm absence')
+    await page(225_800, randomUUID(), true, [], false)
+    await beat(225_810)
+    await page(225_820, randomUUID(), true, [])
+    await beat(225_830)
+    assert.equal((await openRows(world)).find(row => row.ownerKey === target)?.confirmingAt, null,
+      'partial and legacy inventories cannot establish withdrawal')
     const closed = randomUUID()
     await page(226_000, closed, false, sessions)
-    await page(226_000, closed, true, [{ ...live, status: 'closed' }])
+    await page(226_000, closed, true, [{ ...live, status: 'closed' }], true)
     await beat(227_000)
     await assert.rejects(use(), /confirm the withdrawn coding sessions/u, 'a dispatched close may still be queued locally')
     await beat(280_000)
@@ -466,7 +473,7 @@ dbTest('saturated heartbeats rotate durable closes and a confirmed managed inven
     await page(331_000, randomUUID(), false, sessions)
     const final = randomUUID()
     await page(332_000, final, false, sessions)
-    await page(332_000, final, true, [{ ...live, status: 'closed' }])
+    await page(332_000, final, true, [{ ...live, status: 'closed' }], true)
     await beat(333_000)
     await use()
     assert.ok((await openRows(world)).some(row => row.ownerKey === filler[0]), 'unrelated open work remains fenced')

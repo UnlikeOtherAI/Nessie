@@ -2,7 +2,9 @@ import type { Prisma } from '@prisma/client'
 import { agentClosedTicketWorkSessions } from './ticket-work-session-observations.js'
 import { ticketWorkSessionOriginsOf, ticketWorkSessionOwner, ticketWorkStartReceiptsOf } from './ticket-work-session-origins.js'
 import { ExecutorError, EXECUTOR_ERROR_CODES } from './executor-errors.js'
-import { EXECUTOR_CODING_SESSION_REPORT_MAXIMUM, ExecutorLocalMcpReportSchema, ticketWorkCodingSessionContext, type TicketWorkSessionOrigin } from '@nessie/schemas'
+import {
+  codingSessionReportIsComplete, ExecutorLocalMcpReportSchema, ticketWorkCodingSessionContext, type TicketWorkSessionOrigin,
+} from '@nessie/schemas'
 type TicketScope = {
   organizationId: string; agentId: string; actorUserId: string; executorId: string
   taskId: string; workId: string; contextId: string; ownerKey: string
@@ -48,7 +50,7 @@ export const localTicketSessionsInTransaction = async (tx: Prisma.TransactionCli
   const bridge = ExecutorLocalMcpReportSchema.safeParse(executor.localMcp).data?.find(row => row.server === 'coding-sessions')
   const reports = bridge?.codingSessions ?? []
   // A full page can omit an open session. An unread bridge or a report older than the record cannot settle it either.
-  const completeAt = bridge?.codingSessions && reports.length < EXECUTOR_CODING_SESSION_REPORT_MAXIMUM
+  const completeAt = bridge && codingSessionReportIsComplete(bridge)
     ? Math.min(Date.parse(bridge.observedAt), executor.localMcpObservedAt?.getTime() ?? 0) : 0
   const receipts = ticketWorkStartReceiptsOf(work.sessionOrigins)
   const ids = new Set([...work.sessionIds, ...Object.keys(receipts), ...reports.map(row => row.sessionId)])

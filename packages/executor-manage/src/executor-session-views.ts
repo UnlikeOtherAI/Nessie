@@ -1,7 +1,7 @@
 import type { PrismaClient } from '@prisma/client'
 import type { EncryptionKeyRingInput, HumanAuthorityAdmission } from '@nessie/runtime'
 import {
-  EXECUTOR_CODING_SESSION_OPEN_STATUSES, EXECUTOR_CODING_SESSION_REPORT_MAXIMUM, ExecutorSessionScreenSchema,
+  EXECUTOR_CODING_SESSION_OPEN_STATUSES, ExecutorSessionScreenSchema,
   ExecutorSessionConversationSchema,
   canonicalExecutorJson, executorCodingSessionResultScope,
   EXECUTOR_TRANSCRIPT_VERSION, type ExecutorCodingSessionStatus,
@@ -114,21 +114,16 @@ export const exchangeExecutorSessionViews = async (
         ] }, data: inventory,
       })
     }
-    // While its open sessions fit under the cap, the inventory names every open one, so an open
-    // session it no longer carries has ended. A native Claude session that ends is never reported
-    // closed, it just disappears, so without this it counted as running forever.
-    const reported = input.sessions ?? []
-    const open = reported.filter((session) => EXECUTOR_CODING_SESSION_OPEN_STATUSES.has(session.status))
-    if (input.inventory?.complete || (!input.inventory && input.sessions
-      && open.length < EXECUTOR_CODING_SESSION_REPORT_MAXIMUM)) {
+    // Only the final page of a successfully enumerated snapshot can retire rows by omission.
+    if (input.sessions && input.inventory?.complete && input.inventory.scanComplete === true) {
       await tx.executorHostSession.updateMany({
         where: {
           executorId: input.executorId, status: { in: [...EXECUTOR_CODING_SESSION_OPEN_STATUSES] },
-          ...(input.inventory ? { AND: [
+          AND: [
             { OR: [{ inventoryId: null }, { inventoryId: { not: input.inventory.id } }] },
             { OR: [{ inventoryObservedAt: null },
               { inventoryObservedAt: { lte: new Date(input.inventory.observedAt) } }] },
-          ] } : { sessionId: { notIn: reported.map((session) => session.sessionId) } }),
+          ],
           // A report that arrives late never ends a session a newer one already named.
           reportedAt: { lte: new Date(input.observedAt) },
         },

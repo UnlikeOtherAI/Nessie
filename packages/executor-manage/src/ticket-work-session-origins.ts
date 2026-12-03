@@ -1,5 +1,5 @@
 import type { Prisma } from '@prisma/client'
-import { TicketWorkSessionOriginSchema, type TicketWorkSessionOrigin } from '@nessie/schemas'
+import { codingSessionReportIsComplete, ExecutorLocalMcpReportSchema, TicketWorkSessionOriginSchema, type TicketWorkSessionOrigin } from '@nessie/schemas'
 
 import { reportedExecutorCodingSessions } from './executor-coding-session-closes.js'
 
@@ -84,16 +84,9 @@ export const liveTicketWorkSessions = (input: {
     .map((session) => [session.sessionId, session]))
   // The sessions as of when the bridge was last read: a report whose bridge went unasked keeps the
   // sessions, and the time, of the last one that asked it (`withLastKnownCodingSessions`, T5).
-  const bridgeAt = Array.isArray(input.localMcp)
-    ? Date.parse(String((input.localMcp as Array<{ codingSessions?: unknown; observedAt?: unknown; server?: unknown }>)
-      .find((status) => status.codingSessions !== undefined)?.observedAt ?? ''))
-    : Number.NaN
-  // A report that never read the bridge — no report yet, or its probe failed with nothing earlier to
-  // carry — says nothing about any session, as the heartbeat intake infers nothing from it: the
-  // heartbeat's own time is not when the sessions were read.
-  const bridgeRead = Number.isFinite(bridgeAt)
-  const reportAt = input.localMcpObservedAt?.getTime() ?? null
-  const reportedAt = reportAt !== null && bridgeRead ? Math.min(reportAt, bridgeAt) : null
+  const bridge = ExecutorLocalMcpReportSchema.safeParse(input.localMcp).data?.find(row => row.server === 'coding-sessions')
+  const reportedAt = bridge && codingSessionReportIsComplete(bridge) && input.localMcpObservedAt
+    ? Math.min(+input.localMcpObservedAt, Date.parse(bridge.observedAt)) : null
   const live: LiveTicketWorkSession[] = []
   for (const sessionId of input.sessionIds) {
     const origin = input.origins[sessionId]
@@ -106,7 +99,7 @@ export const liveTicketWorkSessions = (input: {
     const startedAt = origin ? Date.parse(origin.startedAt) : null
     const reportPredatesIt = reportedAt === null || (startedAt !== null && startedAt >= reportedAt)
     // No origin and a bridge read that does not list it: from before origins were kept, and gone.
-    if (reportPredatesIt && (origin || !bridgeRead)) live.push({ sessionId, status: 'starting', turn: null })
+    if (reportPredatesIt) live.push({ sessionId, status: 'starting', turn: null })
   }
   for (const [sessionId, session] of reported) {
     if (!input.sessionIds.includes(sessionId) && session.status !== 'closed') {

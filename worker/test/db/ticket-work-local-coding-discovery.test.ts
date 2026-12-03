@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
-import { dirname } from 'node:path'
+import { rename } from 'node:fs/promises'
+import { dirname, join } from 'node:path'
 import { PrismaClient } from '@prisma/client'
 import { assertExecutorMcpCallPayload, createExecutorCommand, localTicketCodingBindingAvailable,
   pollExecutorCommand } from '@nessie/executor-manage'
@@ -11,7 +12,7 @@ import { prepareTicketWorkRun, withoutMcpTools } from '../../src/run/execute/tic
 import { loadRunContext } from '../../src/run/execute/run-context.js'
 import type { ExecutionDependencies } from '../../src/run/execute/types.js'
 import { createRunToolCatalog } from '../../src/run/tool-catalog-adapter.js'
-import { bridgeReport } from '../../../packages/team-admin/test/standing-policy-binding-fixture.js'
+import { bridgeReport, heartbeat, pairKey } from '../../../packages/team-admin/test/standing-policy-binding-fixture.js'
 import { createCodingHarness, type CodingHarness } from '../../../executor/test/coding-session-harness.js'
 import { CODING_SESSIONS_CONFIG_DIGEST_ENV } from '../../../executor/src/coding-session/config.js'
 import { acceptSessionPairingSource } from '../../../executor/src/coding-session/session-authority.js'
@@ -102,6 +103,22 @@ for (const history of ['originless', 'policy-only'] as const) runDatabaseTest(
     const sessionOrigins = policy
       ? { [sessionId]: { policyId: policy.id, executorId, startedAt: new Date().toISOString() } } : {}
     await prisma.agentTicketWork.update({ where: { id: scope.workId }, data: { sessionOrigins } })
+    const meta = join(harness.stateDir, 'sessions', sessionId, 'meta.json')
+    await rename(meta, meta + '.saved')
+    try {
+      const scan = await codingBridge.report()
+      assert.ok(scan)
+      assert.deepEqual(scan, { sessions: [], complete: false })
+      await heartbeat(prisma, { executorId, key: await pairKey(prisma, executorId), localMcp: [{
+        available: true, server: 'coding-sessions', observedAt: new Date().toISOString(),
+        codingSessions: scan.sessions, codingSessionsComplete: scan.complete,
+      }] })
+      assert.equal((await start()).success, false, 'an unreadable retained session still occupies its ticket role')
+      assert.deepEqual((await prisma.agentTicketWork.findUniqueOrThrow({ where: { id: scope.workId } })).sessionIds,
+        [sessionId])
+    } finally {
+      await rename(meta + '.saved', meta)
+    }
     const list = async () => (await tools.dispatch('coding_session_list', {}, randomUUID())).output
     assert.match(await list(), /yet to confirm/)
     assert.ok(!(await list()).includes(sessionId))

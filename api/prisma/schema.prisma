@@ -9467,6 +9467,7 @@ model ExecutorCodingCloseInventory {
   previousAt      DateTime? @map("previous_at")
   receivedRows    Int @map("received_rows")
   confirmedAfter  DateTime? @map("confirmed_after")
+  scanConfirmedAfter DateTime? @map("scan_confirmed_after")
 
   @@map("executor_coding_close_inventories")
 }

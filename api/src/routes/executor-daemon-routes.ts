@@ -116,7 +116,9 @@ export const registerExecutorDaemonRoutes = (app: FastifyInstance, deps: RouteDe
         // The connection, and the coding sessions the daemon must close.
         const heartbeat = await reportExecutorHeartbeat(prisma, body, new Date(), deps.encryptionKeyRing)
         await notifyExecutorStatus(deps, request.log, body.executorId)
-        return createApiResponse(ExecutorDaemonHeartbeatSchema.parse(heartbeat))
+        return createApiResponse(ExecutorDaemonHeartbeatSchema.parse({ ...heartbeat,
+          ...(request.headers['x-nessie-coding-scan'] === '1' ? { codingScanProof: true } : {}),
+        }))
       } catch (error) {
         if (sendExecutorError(reply, error)) return reply
         throw error

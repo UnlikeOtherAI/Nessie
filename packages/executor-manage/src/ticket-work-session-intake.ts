@@ -1,7 +1,7 @@
 import type { Prisma } from '@prisma/client'
 import { enqueueQueueJob, executorLocalMcpObservationIsFresh, TICKET_QUESTION_AWAITING_REPORT } from '@nessie/db'
 import {
-  EXECUTOR_CODING_SESSION_REPORT_MAXIMUM,
+  codingSessionReportIsComplete,
   EXECUTOR_CODING_SESSIONS_MCP_SERVER_NAME,
   TICKET_WORK_LIVE_STATUSES,
   TICKET_WORK_SESSION_TOPIC,
@@ -77,7 +77,7 @@ const endedTurnOf = (summary: ExecutorCodingSessionSummary): number | null => {
 export const ticketWorkSessionWakes = (input: {
   named: ReadonlySet<string>
   next: readonly ExecutorCodingSessionSummary[] | null
-  nextComplete?: boolean
+  nextComplete: boolean
   observed: ReadonlyMap<string, number>
   previous: readonly ExecutorCodingSessionSummary[]
 }): { closed: string[]; wakes: TicketWorkSessionWake[] } => {
@@ -86,7 +86,7 @@ export const ticketWorkSessionWakes = (input: {
   if (input.next === null) return { closed, wakes }
   const before = new Map(input.previous.map((session) => [session.sessionId, session]))
   const after = new Map(input.next.map((session) => [session.sessionId, session]))
-  const complete = input.nextComplete ?? input.next.length < EXECUTOR_CODING_SESSION_REPORT_MAXIMUM
+  const complete = input.nextComplete
   for (const sessionId of input.named) {
     const was = before.get(sessionId)
     const now = after.get(sessionId)
@@ -185,7 +185,7 @@ const intakeSessionReport = async (
   const bridge = input.localMcp.find(entry => entry.server === EXECUTOR_CODING_SESSIONS_MCP_SERVER_NAME)
   const observedAt = bridge && Date.parse(bridge.observedAt)
   const freshQuestions = bridge?.available && executorLocalMcpObservationIsFresh(observedAt, input.now)
-  const nextComplete = next.length < EXECUTOR_CODING_SESSION_REPORT_MAXIMUM
+  const nextComplete = codingSessionReportIsComplete(bridge)
   let closedAny = false
   for (const record of records) {
     const origins = ticketWorkSessionOriginsOf(record.sessionOrigins)
