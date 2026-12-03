@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto'
 import {
   auditWorkflowMutation,
   WorkflowRunOverlapError,
@@ -273,7 +274,9 @@ export const registerWorkflowInstallationRoutes = (app: FastifyInstance, deps: R
     const { installationId } = request.params as { installationId: string }
     let workflowRun
     try {
-      workflowRun = await createWorkflowRun(prisma, actorContext, installationId, body)
+      const idempotencyKey = request.headers['idempotency-key']
+      workflowRun = await createWorkflowRun(prisma, actorContext, installationId, body,
+        typeof idempotencyKey === 'string' ? idempotencyKey.trim() || randomUUID() : randomUUID())
     } catch (error) {
       // W26: an overlap-policy skip is a conflict, not a not-found.
       if (error instanceof WorkflowActionError || error instanceof WorkflowRunOverlapError) {

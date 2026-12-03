@@ -10,6 +10,30 @@ import { seedWorkflowAudit } from './support/workflow-audit-fixture.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
+dbTest('concurrent explicit workflow starts and retries each consume one delivery', async (t) => {
+  const { prisma, actor, installation } = await seedWorkflowAudit(t)
+  const actionKey = randomUUID()
+  const start = () => startWorkflowRunForActor(prisma, actor, installation.id, {}, actionKey)
+  const [original, startReplay] = await Promise.all([start(), start()])
+  assert.ok(original?.triggerDeliveryId)
+  assert.equal(startReplay?.id, original.id)
+
+  await prisma.workflowRun.update({ where: { id: original.id }, data: { status: 'failed' } })
+  const retry = () => retryWorkflowRun(prisma, actor, original.id, { manualActionKey: actionKey })
+  const [retried, retryReplay] = await Promise.all([retry(), retry()])
+  assert.ok(retried?.triggerDeliveryId)
+  assert.equal(retryReplay?.id, retried.id)
+  assert.notEqual(retried.triggerDeliveryId, original.triggerDeliveryId)
+  const receipt = await prisma.agentTriggerDelivery.findUniqueOrThrow({
+    where: { id: retried.triggerDeliveryId }, include: { trigger: true },
+  })
+  assert.equal(receipt.source, 'explicit_human_start')
+  assert.equal(receipt.status, 'delivered')
+  assert.equal(receipt.trigger.enabled, false)
+  assert.equal(receipt.trigger.status, 'paused')
+  assert.equal(receipt.trigger.personalInferenceAuthorization, null)
+})
+
 for (const condition of ['allowed', 'sibling-team', 'removed', 'overwritten-proof'] as const) {
   dbTest(`historical retry requester admission: ${condition}`, async (t) => {
     const fixture = await seedWorkflowAudit(t)
