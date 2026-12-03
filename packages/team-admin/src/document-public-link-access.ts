@@ -32,6 +32,7 @@ export const publicLinkPageWhere = ({ organizationId, teamId }: PublicLinkTeam):
 })
 
 export const publicLinkPageBlock = (page: PublicLinkPage): DocumentPublicLinkRead['blockedBy'] => {
+  if (page.coreDocumentFor) return 'sensitivity'
   if (page.kind !== 'document' && page.kind !== 'file') return 'kind'
   if (page.sensitivityTier !== 'normal' || page.space.sensitivityTier !== 'normal'
     || page.privateToAgentId || page.space.privateToAgentId || page.deletedAt || page.status === 'archived') {
@@ -82,7 +83,7 @@ const mappedSpace = (page: PublicLinkPage) => mapSpace({ ...page.space, ownerAge
 const personMayEditSpace = (page: PublicLinkPage, reader: PublicLinkPersonViewer): boolean =>
   isPersonalKnowledgeSpace(page.space)
     ? canShareKnowledgePageWithPerson(page.space, reader.actor)
-    : page.space.ownerAgentId === null && canWriteSpace(mappedSpace(page), reader.viewer)
+    : canWriteSpace(mappedSpace(page), reader.viewer)
 
 export const personCanCreatePublicLink = async (
   db: Prisma.TransactionClient, page: PublicLinkPage, person: PublicLinkReader, reader: PublicLinkPersonViewer,

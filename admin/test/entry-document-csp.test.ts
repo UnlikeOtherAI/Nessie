@@ -40,7 +40,7 @@ const publicForm = readNginxDocumentPolicy(adminConf,
   ['~', '^/(newsletter/subscribe|contact)/[0-9a-fA-F-]{36}$'])
 
 test('shared document pages admit API media and keep capability paths out of access logs', () => {
-  const shared = readNginxDocumentPolicy(adminConf, ['~', '^/shared/[A-Za-z0-9_-]{43}/?$'])
+  const shared = readNginxDocumentPolicy(adminConf, ['~', '^/shared/(?:d_)?[A-Za-z0-9_-]{43}/?$'])
   assert.deepEqual(shared.directives.get('media-src'), ["'self'", 'blob:', 'https://api.nessie.works'])
   assert.deepEqual(documentPolicies[0].directives.get('media-src'), ["'self'", 'blob:'])
   for (const [name, sources] of documentPolicies[0].directives) {

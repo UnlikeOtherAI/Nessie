@@ -8,6 +8,8 @@ import {
   sharedDocumentBrand,
 } from '@nessie/team-admin/document-public-links'
 import { z } from 'zod'
+import { resolveAgentMailReadiness } from '@nessie/agent-mail'
+import { claimDocumentDownload, sendDownloadCode } from '../services/document-download.js'
 import { createApiResponse } from '../lib/api.js'
 import { organisationHasTenantHost } from '../services/team-app-address.js'
 import { LEGAL_TENANT_LABEL } from '../services/tenant-host-parser.js'
@@ -133,10 +135,15 @@ export const registerSharedDocumentRoutes = (
       }
     }
     const branding = sharedDocumentBrand(request.params.token, link.organization)
-    return createApiResponse(SharedDocumentViewSchema.parse({ ...link.view, ...branding }))
+    const projection = link.download ? {
+      ...link.view, viewer: 'download', downloadAccess: link.download.email ? 'email' : 'public',
+      ...(link.download.email ? { title: '', mime: null, sizeBytes: null } : {}),
+    } : link.view
+    return createApiResponse(SharedDocumentViewSchema.parse({ ...projection, ...branding }))
   }))
 
   app.get<PublicParams>(paths.content(':token'), publicRoute, serve(async (link, request, reply, startedAt) => {
+    if (link.download) return gone(reply)
     if (link.markdown !== null) {
       const { markdown } = projectSharedMarkdown(link.markdown, request.params.token)
       const body = Buffer.from(markdown)
@@ -152,7 +159,7 @@ export const registerSharedDocumentRoutes = (
   app.get<PublicParams>(
     paths.attachment(':token', ':attachmentId'), publicRoute, serve(async (link, request, reply, startedAt) => {
       const id = attachmentIdSchema.safeParse(request.params.attachmentId)
-      if (!id.success || link.markdown === null
+      if (link.download || !id.success || link.markdown === null
         || !projectSharedMarkdown(link.markdown, request.params.token).attachmentIds.has(id.data.toLowerCase())) {
         return gone(reply)
       }
@@ -163,6 +170,39 @@ export const registerSharedDocumentRoutes = (
       return sendFile(link, attachment, attachment.mime, 'inline', false, request, reply, startedAt)
     }),
   )
+
+  app.post<PublicParams>(paths.code(':token'), publicRoute, serve(async (link, request, reply) => {
+    if (!link.download?.email) return gone(reply)
+    const readiness = resolveAgentMailReadiness(config.email)
+    if (!readiness.ready) return reply.code(503).send()
+    if (!await guardAuthRequest(rateLimiter, { bucket: 'document.download.code.ip', rule: { max: 12, windowMs: 3600000 } },
+      request, reply, { account: { bucket: 'document.download.code.recipient', rule: { max: 6, windowMs: 3600000 } },
+        accountIdentity: link.download.email.toLowerCase() })) return reply
+    const sent = await sendDownloadCode(prisma, readiness.config, link.download.id, link.download.email)
+    return reply.code(sent === 'failed' ? 503 : 204).send()
+  }))
+
+  app.post<PublicParams>(paths.download(':token'), publicRoute, serve(async (link, request, reply, startedAt) => {
+    if (!link.download) return gone(reply)
+    const input = z.object({ code: z.string().max(32).optional() }).strict().safeParse(request.body ?? {})
+    if (!input.success) return reply.code(400).send()
+    const opened = link.attachment ? await fileService.openStream(link.attachment.id, link.organization.id) : null
+    if (!opened && link.markdown === null) return gone(reply)
+    let claimed = false
+    try {
+      claimed = await claimDocumentDownload(prisma, link.download.id, input.data.code ?? '')
+    } finally {
+      if (!claimed) opened?.stream.destroy()
+    }
+    if (!claimed) return reply.code(link.download.email ? 403 : 404).send()
+    const body = opened ? null : Buffer.from(projectSharedMarkdown(link.markdown ?? '', request.params.token).markdown)
+    const filename = link.attachment?.filename ?? (link.view.title.endsWith('.md') ? link.view.title : link.view.title + '.md')
+    reply.type('application/octet-stream').header('content-security-policy', "default-src 'none'; sandbox")
+      .header('content-length', body?.byteLength ?? link.attachment!.sizeBytes.toString())
+      .header('access-control-expose-headers', 'Content-Disposition')
+      .header('content-disposition', fileContentDisposition('attachment', filename))
+    return sendMetered(reply, opened?.stream ?? Readable.from([body]), link, startedAt, { pageId: link.pageId })
+  }))
 
   app.get<PublicParams>(paths.logo(':token'), publicRoute, serve(async (link, request, reply, startedAt) => {
     if (link.organization.externalOrgId || !link.organization.logoAttachmentId) return gone(reply)
