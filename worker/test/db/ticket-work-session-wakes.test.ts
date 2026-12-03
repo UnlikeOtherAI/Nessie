@@ -391,7 +391,9 @@ runDatabaseTest('a verified scan recovers a pre-upgrade omission from the origin
         [legacyPolicy]: { executorId, policyId: world.policyId, startedAt: origin.startedAt },
       },
     } })
-    const run = await client.run.findFirstOrThrow({ where: { threadId: (await work()).threadId }, select: { id: true } })
+    const run = await client.run.findFirstOrThrow({
+      where: { threadId: (await work()).threadId }, select: { id: true },
+    })
     const revision = await client.executorCapabilityRevision.findFirstOrThrow({ where: { executorId } })
     const checkStart = (role: 'implementer' | 'reviewer') => client.$transaction(async tx => {
       const candidate = await tx.executorAvailabilityCandidate.create({ data: {
