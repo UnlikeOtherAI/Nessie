@@ -262,7 +262,8 @@ export const reportExecutorHeartbeat = async (
       })
     }
     const codingSessionClose = await takeExecutorCodingSessionClosesInTransaction(tx, {
-      executorId: executor.id, ...(input.localMcp === undefined ? {} : { localMcp: input.localMcp }), now,
+      executorId: executor.id, connectionEpoch: input.connectionEpoch, observedAt,
+      ...(input.localMcp === undefined ? {} : { localMcp: input.localMcp }), now,
     })
     return {
       existingSessionsAllowed: executor.scopeKind === 'private',

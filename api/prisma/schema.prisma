@@ -8186,6 +8186,7 @@ model Executor {
   availabilityCandidates ExecutorAvailabilityCandidate[]
   conversationLeases     ExecutorConversationLease[]
   codingSessionCloses    ExecutorCodingSessionCloseRequest[]
+  closeInventory         ExecutorCodingCloseInventory?
   codingSessionSources   ExecutorCodingSessionSource[]
   sessionViews           ExecutorHostSession[]
   browserCookieImports   BrowserCookieImport[]
@@ -9445,12 +9446,29 @@ model ExecutorCodingSessionCloseRequest {
   reason            String
   requestedByUserId String?   @map("requested_by_user_id") @db.Uuid
   createdAt         DateTime  @default(now()) @map("created_at")
+  lastOfferedAt     DateTime? @map("last_offered_at")
+  confirmingAt      DateTime? @map("confirming_at")
+  lastObservedOpenAt DateTime? @map("last_observed_open_at")
   resolvedAt        DateTime? @map("resolved_at")
   executor          Executor  @relation(fields: [executorId], references: [id], onDelete: Cascade)
   requestedBy       User?     @relation("ExecutorCodingSessionCloseRequester", fields: [requestedByUserId], references: [id], onDelete: SetNull)
 
   @@index([executorId, resolvedAt, createdAt])
   @@map("executor_coding_session_close_requests")
+}
+
+/// Progress of the signed daemon's acknowledged, serial inventory pages while withdrawals are pending.
+model ExecutorCodingCloseInventory {
+  executorId      String @id @map("executor_id") @db.Uuid
+  executor        Executor @relation(fields: [executorId], references: [id], onDelete: Cascade)
+  connectionEpoch BigInt @map("connection_epoch")
+  inventoryId     String @map("inventory_id") @db.Uuid
+  observedAt      DateTime @map("observed_at")
+  previousAt      DateTime? @map("previous_at")
+  receivedRows    Int @map("received_rows")
+  confirmedAfter  DateTime? @map("confirmed_after")
+
+  @@map("executor_coding_close_inventories")
 }
 
 /// Original product-specific native grants survive run and binding retention.

@@ -21,6 +21,7 @@ import {
 } from './executor-coding-session-owner.js'
 import { EXECUTOR_ERROR_CODES, ExecutorError } from './executor-errors.js'
 import { EXECUTOR_HEARTBEAT_FRESHNESS_MS } from './executor-liveness.js'
+import { recordOpenCodingCloseTargets, withdrawalCommandBoundaries } from './executor-coding-close-inventory.js'
 import { getExecutorForManagement } from './executor-records.js'
 import { prepareExecutorPrivateSessionOwner, consumeExecutorPrivateSessionOwner } from './executor-private-session-owner.js'
 import { requireHostSession } from './executor-session-access.js'
@@ -327,26 +328,24 @@ export const requestExecutorCodingSessionClose = async (
   })
 }
 
-type OpenRequest = { createdAt: Date; ownerKey: string; sessionId: string | null }
+type OpenRequest = { createdAt: Date; ownerKey: string; sessionId: string | null; reason: string;
+  lastObservedOpenAt: Date | null }
 
 /**
- * Whether a report shows a request done. A daemon that fronts no bridge has
- * nothing to close. Otherwise only a look at the sessions taken after the
- * request was made counts — the margin is the clock difference a heartbeat is
- * allowed — and a list cut at its maximum proves nothing by what it leaves out.
+ * Withdrawal needs a fresh observation of the managed namespace. A complete signed
+ * paged inventory can supply that observation while the heartbeat sample stays capped.
  */
-const reportShowsDone = (report: ExecutorLocalMcpReport, request: OpenRequest): boolean => {
-  const bridge = report.find((status) => status.server === EXECUTOR_CODING_SESSIONS_MCP_SERVER_NAME)
-  if (!bridge) return true
-  const sessions = bridge.codingSessions
-  if (!sessions || sessions.length >= EXECUTOR_CODING_SESSION_REPORT_MAXIMUM) return false
-  const observedAt = new Date(bridge.observedAt).getTime()
-  if (observedAt - EXECUTOR_HEARTBEAT_FRESHNESS_MS <= request.createdAt.getTime()) return false
-  return !sessions.some((session) => (
-    session.status !== 'closed'
-    && session.ownerKey === request.ownerKey
-    && (request.sessionId === null || session.sessionId === request.sessionId)
-  ))
+const reportShowsDone = (report: ExecutorLocalMcpReport | undefined, request: OpenRequest,
+  envelopeAt: Date, inventoryProof: Date | null, commandBoundary: number): boolean => {
+  const bridge = report?.find(status => status.server === EXECUTOR_CODING_SESSIONS_MCP_SERVER_NAME)
+  const boundary = Math.max(+request.createdAt, commandBoundary, Number(request.lastObservedOpenAt))
+  if (bridge?.available && bridge.codingSessions && new Date(bridge.observedAt) <= envelopeAt
+    && +new Date(bridge.observedAt) - EXECUTOR_HEARTBEAT_FRESHNESS_MS > boundary
+    && bridge.codingSessions.length < EXECUTOR_CODING_SESSION_REPORT_MAXIMUM
+    && !bridge.codingSessions.some(session => session.status !== 'closed' && session.ownerKey === request.ownerKey
+      && (request.sessionId === null || session.sessionId === request.sessionId))) return true
+  if (request.reason !== 'access_revoked') return report !== undefined && !bridge
+  return request.ownerKey !== EXISTING_CODING_SESSION_OWNER_KEY && inventoryProof !== null && +inventoryProof > boundary
 }
 
 /**
@@ -359,12 +358,13 @@ const WAITS_FOR_THE_MACHINE: ExecutorCodingSessionCloseReason[] = ['machine_reas
 
 /**
  * The heartbeat's half, inside its transaction: settle what the report it
- * carried shows done and what has waited a day, then answer with the rest,
- * oldest first. A heartbeat without a report settles nothing by report.
+ * carried shows done and what has waited a day. When the queue exceeds the wire
+ * limit, the selected requests move behind those still waiting for an offer.
  */
 export const takeExecutorCodingSessionClosesInTransaction = async (
   tx: Prisma.TransactionClient,
-  input: { executorId: string; localMcp?: ExecutorLocalMcpReport; now: Date },
+  input: { executorId: string; localMcp?: ExecutorLocalMcpReport; now: Date;
+    connectionEpoch?: string; observedAt?: Date },
 ): Promise<Array<{ ownerKey: string; reason: string; sessionId?: string }>> => {
   await tx.executorCodingSessionCloseRequest.updateMany({
     where: {
@@ -376,27 +376,56 @@ export const takeExecutorCodingSessionClosesInTransaction = async (
     data: { resolvedAt: input.now },
   })
   await reconcilePersistentCodingSourceExpiry(tx, input.executorId, input.now)
+  const envelopeAt = input.observedAt ?? input.now
+  const bridge = input.localMcp?.find(status => status.server === EXECUTOR_CODING_SESSIONS_MCP_SERVER_NAME)
+  if (bridge?.codingSessions && new Date(bridge.observedAt) <= envelopeAt) {
+    await recordOpenCodingCloseTargets(tx, input.executorId, bridge.codingSessions, new Date(bridge.observedAt))
+  }
   const open = await tx.executorCodingSessionCloseRequest.findMany({
     where: { executorId: input.executorId, resolvedAt: null },
     orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
-    select: { createdAt: true, id: true, ownerKey: true, reason: true, sessionId: true },
+    select: { createdAt: true, id: true, ownerKey: true, reason: true, sessionId: true,
+      lastOfferedAt: true, confirmingAt: true, lastObservedOpenAt: true },
   })
-  const report = input.localMcp
-  const done = new Set(report
-    ? open.filter((request) => reportShowsDone(report, request)).map((request) => request.id)
-    : [])
-  if (done.size > 0) {
+  const withdrawn = open.filter(request => request.reason === 'access_revoked')
+  const inventory = withdrawn.length && input.connectionEpoch
+    ? await tx.executorCodingCloseInventory.findUnique({ where: { executorId: input.executorId } }) : null
+  const proof = inventory && inventory.connectionEpoch.toString() === input.connectionEpoch
+    ? inventory.confirmedAfter : null
+  const boundaries = await withdrawalCommandBoundaries(tx, input.executorId, withdrawn)
+  const confirmed = (request: typeof open[number], after = 0) => {
+    const command = request.reason === 'access_revoked' ? boundaries.get(request.ownerKey) ?? 0 : 0
+    return reportShowsDone(input.localMcp, request, envelopeAt, proof, Math.max(after, command))
+  }
+  const quiet = open.filter(request => confirmed(request))
+  // Close delivery runs beside the daemon's heartbeat. Withhold further owner-wide closes
+  // before lifting a regrant fence: a fresh bridge scan after this heartbeat is serialized
+  // behind earlier close calls, even if their heartbeat responses spent time in transit.
+  const done = quiet.filter(request => request.reason !== 'access_revoked'
+    || (request.confirmingAt && confirmed(request, +request.confirmingAt)))
+  const starting = quiet.filter(request => request.reason === 'access_revoked' && !request.confirmingAt)
+  if (starting.length) await tx.executorCodingSessionCloseRequest.updateMany({
+    where: { id: { in: starting.map(request => request.id) }, resolvedAt: null, confirmingAt: null },
+    data: { confirmingAt: input.now },
+  })
+  if (done.length) {
     await tx.executorCodingSessionCloseRequest.updateMany({
-      where: { id: { in: [...done] }, resolvedAt: null },
+      where: { OR: done.map(({ id, createdAt, reason }) => ({ id, createdAt, reason })), resolvedAt: null },
       data: { resolvedAt: input.now },
     })
   }
-  return open
-    .filter((request) => !done.has(request.id))
-    .slice(0, EXECUTOR_CODING_SESSION_CLOSE_MAXIMUM)
-    .map((request) => ({
-      ownerKey: request.ownerKey,
-      reason: request.reason,
-      ...(request.sessionId ? { sessionId: request.sessionId } : {}),
-    }))
+  const settled = new Set(quiet.map(request => request.id))
+  const remaining = open.filter(request => !settled.has(request.id))
+  const priority = (request: typeof open[number]) => +(request.lastOfferedAt ?? request.createdAt)
+  const batch = remaining.sort((a, b) => priority(a) - priority(b)).slice(0, EXECUTOR_CODING_SESSION_CLOSE_MAXIMUM)
+  if (remaining.length > batch.length || batch.some(request => request.confirmingAt !== null)) {
+    const tail = priority(remaining[remaining.length - 1]!)
+    await tx.executorCodingSessionCloseRequest.updateMany({ where: { id: { in: batch.map(request => request.id) } },
+      data: { lastOfferedAt: new Date(Math.max(+input.now, tail + 1)), confirmingAt: null } })
+  }
+  return batch.map((request) => ({
+    ownerKey: request.ownerKey,
+    reason: request.reason,
+    ...(request.sessionId ? { sessionId: request.sessionId } : {}),
+  }))
 }
