@@ -221,7 +221,7 @@ dbTest('an agent finds, reads and changes the rest of Clients through the MCP to
   assert.ok(sections.every(section => section.tools > 0))
   const channelTools = (await read({ action: 'tools_list', section: 'clients-channels' })).tools as {
     name: string; effect: string }[]
-  assert.equal(channelTools.find(tool => tool.name === 'nessie_clients_channel_list')?.effect, 'read')
+  assert.equal(channelTools.find(tool => tool.name === 'nessie_clients_channel_get')?.effect, 'read')
   assert.equal(channelTools.find(tool => tool.name === 'nessie_clients_channel_rename')?.effect, 'write')
   const described = (await read({ action: 'tools_describe', names: ['nessie_clients_channel_rename'] })).tools as {
     inputSchema: { properties: Record<string, unknown> } }[]
@@ -229,10 +229,18 @@ dbTest('an agent finds, reads and changes the rest of Clients through the MCP to
   assert.equal((await read({ action: 'tools_describe', names: ['nessie_ticket_create'] })).code, 'TOOL_NOT_FOUND',
     'a tool outside Clients is not there to describe or run')
 
+  // A channel of this test's own that the person manages, whatever else the shared fixture holds.
+  const address = `front-desk-${randomUUID()}@example.test`
+  const own = await prisma.commsEndpoint.create({ data: {
+    address, externalAccountId: address, grantRequired: true, label: 'Front desk', organizationId: seed.organizationId,
+    provider: 'email', status: 'active', teamId: seed.teamA,
+    grants: { create: { grantedByUserId: seed.manager.id, role: 'manager', userId: seed.manager.id } },
+  } })
   const listed = await read({ action: 'tool_read', name: 'nessie_clients_channel_list' }) as unknown as {
     channels: { id: string; label: string; role: string | null }[] }
-  const managed = listed.channels.find(channel => channel.role === 'manager')
-  assert.ok(managed, 'the person manages a channel in this fixture')
+  const managed = listed.channels.find(channel => channel.id === own.id)
+  assert.ok(managed, 'a read across Clients lists the channel the person manages')
+  assert.equal(managed.role, 'manager')
   // The effect is the tool's own: a change is not run as a read, nor a read as a change.
   assert.equal((await read({ action: 'tool_read', name: 'nessie_clients_channel_rename',
     arguments: { endpointId: managed.id, label: 'Recepce' } })).code, 'TOOL_EFFECT_MISMATCH')
