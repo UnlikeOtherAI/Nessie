@@ -11,7 +11,7 @@ import { stampExecutorSessionCommandAuthority, verifyExecutorSessionCommandAutho
 import { touchExecutorConversationLeaseForBinding } from './executor-conversation-lease.js'
 import { EXECUTOR_ERROR_CODES, ExecutorError } from './executor-errors.js'
 import { assertExecutorCommandBindingCurrent } from './executor-command-fence.js'
-import { readExecutorCommandAuthority, prepareExecutorCommandAuthority,
+import { collectableExecutorCommand, readExecutorCommandAuthority, prepareExecutorCommandAuthority,
   type ExecutorCommandAuthorityDeps } from './executor-command-authority.js'
 
 export type ExecutorCommandCreateInput = {
@@ -88,7 +88,7 @@ const settleUndeliveredCommand = async (
   now: Date,
 ): Promise<void> => {
   await tx.executorCommand.updateMany({
-    where: { id: commandId, state: 'leased' },
+    where: { id: commandId, state: 'leased', OR: [{ ticketStartDelivered: false }, { ticketStartDelivered: null }] },
     data: {
       acknowledgedAt: now,
       resultCiphertext: encryptExecutorCommandJson(encryptionSecret, result),
@@ -96,6 +96,9 @@ const settleUndeliveredCommand = async (
       state: 'result_acknowledged',
     },
   })
+  // Its first poll may already have committed. A refusal of redelivery cannot settle the original handoff.
+  await tx.executorCommand.updateMany({ where: { id: commandId, state: 'leased', ticketStartDelivered: true,
+    cancelRequestedAt: null }, data: { cancelRequestedAt: now } })
 }
 
 /**
@@ -115,8 +118,7 @@ export const pollExecutorCommandInTransaction = async (
         ...(prepared ? { id: prepared.commandId } : {}),
         binding: { executorId },
         payloadExpiresAt: { gt: now },
-        queueJob: { status: 'processing' },
-        state: 'leased',
+        ...collectableExecutorCommand,
       },
       include: {
         binding: {

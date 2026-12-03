@@ -3,10 +3,17 @@ import type { Prisma } from '@prisma/client'
 import { AuthorizedActionContextSchema, type AuthorizedActionContext } from '@nessie/schemas'
 import { prepareActorHumanAuthority, type HumanAuthorityAdmission } from '@nessie/runtime'
 
+// Once a ticket start has reached the Computer, a cancellation is collected through its separate
+// cancellation poll. Its eventual machine receipt must remain admissible.
+export const collectableExecutorCommand = {
+  queueJob: { status: 'processing' }, state: 'leased',
+  OR: [{ cancelRequestedAt: null }, { ticketStartDelivered: false }, { ticketStartDelivered: null }],
+} satisfies Prisma.ExecutorCommandWhereInput
+
 /** Read only after daemon signature admission, before taking effect locks. */
 export const readExecutorCommandAuthority = (prisma: Prisma.TransactionClient, executorId: string, now: Date) =>
   prisma.executorCommand.findFirst({ where: { binding: { executorId }, payloadExpiresAt: { gt: now },
-    queueJob: { status: 'processing' }, state: 'leased' }, orderBy: { createdAt: 'asc' },
+    ...collectableExecutorCommand }, orderBy: { createdAt: 'asc' },
   select: { id: true, humanAuthority: true,
     binding: { select: { executor: { select: { organization: { select: { externalOrgId: true } } } } } } } })
 
