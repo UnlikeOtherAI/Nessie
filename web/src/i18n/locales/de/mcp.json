@@ -346,6 +346,11 @@
     }
   },
   "inbound": {
+    "teamAvatar": {
+      "heading": "Team-Avatar ersetzen",
+      "consent": "Öffnen Sie das Team und verbinden Sie Ihr Programm erstmalig oder erneut. Wählen Sie auf dem Freigabebildschirm von Nessie das aktuelle Team und aktivieren Sie Team-Avatar ersetzen. Widerrufen Sie die Programmverbindung in den Sicherheitseinstellungen, um die Berechtigung zu entziehen.",
+      "upload": "Bitten Sie das Programm, den Avatar zu ersetzen. Das Werkzeug <code>nessie_team_avatar_upload</code> akzeptiert PNG, JPEG oder WebP bis 1 MiB, Base64-kodiert in <code>contentBase64</code>."
+    },
     "heading": "Einen Agenten von außen mit Nessie verbinden",
     "intro": "Die andere Richtung. Nessie betreibt einen eigenen MCP-Server unter <code>POST /mcp</code>, über Streamable HTTP, und er ist zustandslos: Jeder Aufruf trägt seine eigene Zugangsdaten und ermittelt seinen eigenen Akteur, sodass es keine Sitzung gibt, die einen Client an eine Replik binden müsste. ChatGPT, Claude, Claude Code, Codex oder ein Agent auf dem Laptop einer Person können an Ihren Boards, Dokumenten und Kunden arbeiten, aus dem Werkzeug heraus, das diese Person ohnehin nutzt. Die Schritt-für-Schritt-Anleitung für jede App finden Sie unter <connect>ChatGPT, Claude und andere KI-Apps verbinden</connect>.",
     "credential": {

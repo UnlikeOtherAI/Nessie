@@ -346,6 +346,11 @@
     }
   },
   "inbound": {
+    "teamAvatar": {
+      "heading": "Byt teamets avatar",
+      "consent": "Öppna teamet och anslut eller återanslut programmet. Välj det aktuella teamet på Nessies godkännandeskärm och tillåt att avataren byts ut. Återkalla programmets anslutning i säkerhetsinställningarna för att ta bort behörigheten.",
+      "upload": "Be programmet att byta avatar. Verktyget <code>nessie_team_avatar_upload</code> tar emot PNG, JPEG eller WebP upp till 1 MiB kodat som Base64 i <code>contentBase64</code>."
+    },
     "heading": "Ansluta en extern agent till Nessie",
     "intro": "Den andra riktningen. Nessie kör en egen MCP-server på <code>POST /mcp</code>, över streamable HTTP, och den är tillståndslös: varje anrop bär sin egen autentiseringsuppgift och löser sin egen aktör, så det finns ingen session att fästa en klient till en replik. ChatGPT, Claude, Claude Code, Codex eller en agent på någon annans bärbara dator kan arbeta med dina tavlor, dokument och kunder inifrån vilket verktyg personen redan använder. Steg för steg för varje app finns i <connect>Anslut ChatGPT, Claude och andra AI-appar</connect>.",
     "credential": {

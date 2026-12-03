@@ -33,6 +33,8 @@ const stamp = '2026-11-20T10:00:00Z'
 const inFurtherTeam = surface === 'oauth-team'
 const expired = surface === 'oauth-expired'
 const oauthRequest = id(6)
+const teamAvatarConsent = params.has('avatar')
+  ? { organizationId: ORG, teamId: SALES, uoaTeamId: 'fixture-sales', proof: 'a'.repeat(64) } : undefined
 const calls: { path: string; body?: unknown; method: string }[] = []
 let releaseResume!: () => void
 const resumeReady = new Promise<void>((resolve) => { releaseResume = resolve })
@@ -75,12 +77,12 @@ const client = {
         throw new ApiClientError('Invalid code', 'PAIRING_CODE_INVALID', 404)
       }
       return { clientName: 'Codex', credentialExpiresAt: '2027-02-20T10:00:00Z',
-        requestedScopes: ['boards_read', 'clients_read', 'mail_read'] }
+        requestedScopes: ['boards_read', 'clients_read', 'mail_read'], teamAvatarConsent }
     }
     if (path.startsWith('/api/mcp/agent-access/authorization?')) {
       if (expired) throw new ApiClientError('Expired request', 'AUTHORIZATION_REQUEST_INVALID', 404)
       return { clientName: 'Claude', credentialExpiresAt: '2027-02-20T10:00:00Z', lastsWhileUsed: true,
-        redirectHost: 'claude.ai', requestedScopes: ['boards_read', 'clients_read', 'mail_read'],
+        redirectHost: 'claude.ai', requestedScopes: ['boards_read', 'clients_read', 'mail_read'], teamAvatarConsent,
         ...(inFurtherTeam ? { progress: { homeTeamRefs: [SALES], mailRead: true,
           recorded: [{ id: SALES, name: 'Sales' }], remaining: [{ organizationRef: ORG, teamRef: SUPPORT }] } } : {}) }
     }

@@ -1,14 +1,16 @@
 import assert from 'node:assert/strict'
-import { generateKeyPairSync } from 'node:crypto'
+import { createPublicKey, generateKeyPairSync, verify } from 'node:crypto'
 import test from 'node:test'
 import { AjvJsonSchemaValidator } from '@modelcontextprotocol/sdk/validation/ajv'
 import Fastify from 'fastify'
 import type { AgentAccessScope, PrismaClient } from '@prisma/client'
-import { UoaAssuranceUnavailableError, UoaOrgRequestRejectedError, type PinnedFetch } from '@nessie/runtime'
+import { createUoaAssuranceResolver, encryptWithKeyRing, toEncryptionKeyRing,
+  UoaAssuranceUnavailableError, UoaOrgRequestRejectedError, type PinnedFetch } from '@nessie/runtime'
 import type { AuthorizedActionContext, UoaSessionIdentity } from '@nessie/schemas'
 import { T3_CATALOG_TOOL_OPERATIONS } from '@nessie/schemas/t3-session/catalog'
 
 import { nessieMcpTools } from '../src/mcp/server.js'
+import { registerMcpAgentConsentRoutes } from '../src/routes/mcp-agent-consent.js'
 import { registerMcpEndpointRoutes } from '../src/routes/mcp-endpoint.js'
 import type { RouteDeps } from '../src/routes/types.js'
 import { authorizeUoaRequest } from '../src/services/uoa-request-authorization.js'
@@ -30,7 +32,7 @@ Object.assign(process.env, {
   UOA_JWKS_URL: 'https://nessie.test/.well-known/jwks.json', UOA_REDIRECT_URL: 'https://nessie.test/auth/callback',
 })
 
-const fixture = async (multipleTeams = false) => {
+const fixture = async (multipleTeams = false, avatarGrant = false) => {
   let custody: 'available' | 'unavailable' | 'revoked' = 'available'
   const custodyReads: string[] = []
   const upstreamReads: string[] = []
@@ -42,6 +44,14 @@ const fixture = async (multipleTeams = false) => {
     throw new Error('Unadmitted launch must not inspect persisted attempts or runtime')
   }
   let scopes: AgentAccessScope[] = ['boards_read']
+  const avatarProofs: Record<string, unknown>[] = []
+  const avatarStatuses: number[] = []
+  const image = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+j+DcAAAAASUVORK5CYII=', 'base64')
+  const encryptionKeyRing = 'synthetic-team-avatar-key-for-isolated-test'
+  const grantRow = { ...identityFor(HOME), id: identityFor(HOME).assuranceCredentialId, kind: 'agent_grant',
+    allTeams: false, teamAvatarUpload: avatarGrant, agentGrantRequestId: HOME, revokedAt: null,
+    clientDomain: 'nessie.test', expiresAt: new Date(Date.now() + 60_000),
+    ...encryptWithKeyRing(toEncryptionKeyRing(encryptionKeyRing), 'uoa.assurance', 'avatar-grant-handle') }
   const teamRow = (id: string) => ({ id, externalOrgId: 'uoa-org', externalTeamId: identityFor(id).teamId,
     project: { deletedAt: null, organizationId: ORG } })
   const prisma = {
@@ -64,7 +74,12 @@ const fixture = async (multipleTeams = false) => {
     projectMember: { findUnique: async () => null },
     // These teams hold session proofs, resolved through the instance custody fake below; a team
     // holding a UOA agent grant is covered in mcp-agent-team-grant.test.ts.
-    uoaAssuranceCredential: { findUnique: async () => ({ kind: 'session' }) },
+    user: { findUnique: async () => ({ tokenVersion: 7, uoaSub: 'caller' }) },
+    uoaAssuranceCredential: {
+      findUnique: async ({ where }: { where: { id: string } }) => where.id === grantRow.id && avatarGrant
+        ? grantRow : { kind: 'session' },
+      updateMany: async () => ({ count: 0 }),
+    },
   } as unknown as PrismaClient
   const actor: AuthorizedActionContext = {
     actionContext: { requestId: 'mcp-admission', agentCredentialId: 'credential', uoaIdentity: identityFor(HOME) },
@@ -97,13 +112,49 @@ const fixture = async (multipleTeams = false) => {
   app.addHook('preHandler', async request => {
     // The credential gate already admitted initialize/tools/list in the live failure.
     request.actorContext = actor
-    request.agentCredential = { id: 'credential', projectId: PROJECT, teamId: HOME,
+    request.agentCredential = { id: 'credential', organizationId: ORG, userId: USER, projectId: PROJECT, teamId: HOME,
       uoaIdentity: identityFor(HOME), scopes } as never
   })
   registerMcpEndpointRoutes(app, {
     prisma, authorizeUoa, config: { mode: 'local', api: { publicUrl: 'https://nessie.test', mcpAliasOrigins: [] } },
     isProjectAccessibleToActor: async context => { admitted.push(context); return false },
-  } as RouteDeps)
+  } as RouteDeps, undefined, undefined, undefined, undefined, {
+    apiPublicUrl: 'https://nessie.test', encryptionKeyRing,
+    assuranceResolver: createUoaAssuranceResolver(prisma, encryptionKeyRing),
+    request: { resolveHost: async () => ['93.184.216.34'], fetchImpl: async (url, init) => {
+      if (url.pathname.endsWith('/renew')) {
+        return Response.json({ org: { org_id: 'uoa-org', org_role: 'member', teams: [grantRow.teamId] },
+          idle_expires_at: grantRow.expiresAt.toISOString(), expires_at: grantRow.expiresAt.toISOString() })
+      }
+      assert.ok(init)
+      assert.equal(init.method, 'PUT')
+      assert.equal(url.pathname, `/org/organisations/uoa-org/teams/${grantRow.teamId}/avatar`)
+      assert.equal(url.searchParams.get('config_url'), 'https://nessie.test/uoa/config.jwt')
+      const jwt = new Headers(init.headers).get('x-uoa-subject-assertion')!
+      const [header, claims, signature] = jwt.split('.') as [string, string, string]
+      assert.deepEqual(JSON.parse(Buffer.from(header, 'base64url').toString()), { alg: 'RS256', kid: 'test-key', typ: 'JWT' })
+      assert.ok(verify('RSA-SHA256', Buffer.from(`${header}.${claims}`), createPublicKey(privateKey), Buffer.from(signature, 'base64url')))
+      const proof = JSON.parse(Buffer.from(claims, 'base64url').toString())
+      assert.equal(proof.aud, url.origin + url.pathname)
+      assert.equal(proof.iss, 'nessie.test')
+      assert.equal(proof.source_domain, 'nessie.test')
+      assert.equal(proof.sub, 'caller')
+      assert.equal(proof.tv, 7)
+      assert.equal(proof.agent_grant, 'avatar-grant-handle')
+      assert.equal(proof.assurance_ref, undefined)
+      assert.equal(proof.scopes, undefined)
+      assert.equal(proof.exp - proof.iat, 60)
+      assert.deepEqual(proof.active, { orgId: 'uoa-org', teamId: grantRow.teamId })
+      avatarProofs.push(proof)
+      const file = (init.body as FormData).get('file') as File
+      assert.equal(file.type, 'image/png')
+      assert.deepEqual(Buffer.from(await file.arrayBuffer()), image)
+      const status = avatarStatuses.shift() ?? 200
+      if (status !== 200) return Response.json({ error: 'generic upstream failure' }, { status, headers: { 'retry-after': '17' } })
+      return Response.json({ ok: true, avatar: { source: 'uploaded', content_type: file.type,
+        size_bytes: image.length, updated_at: '2026-12-02T14:00:00.000Z' } })
+    } },
+  })
   // MCP owns the raw response lifecycle; exercise real sockets instead of
   // injection sockets that do not implement Node's graceful-close methods.
   const origin = await app.listen({ host: '127.0.0.1', port: 0 })
@@ -137,9 +188,106 @@ const fixture = async (multipleTeams = false) => {
     }[]
   }
   return { app, call, rpc, sectionTools, custodyReads, upstreamReads, admitted, catalogReads, protectedLaunchAccess,
+    avatarProofs, avatarStatuses, contentBase64: image.toString('base64'),
+    clearAvatarPermission: () => { grantRow.teamAvatarUpload = false },
     setScopes: (value: AgentAccessScope[]) => { scopes = value },
     setCustody: (value: typeof custody) => { custody = value } }
 }
+
+test('the MCP write runner uploads once with exact consent and signs a fresh proof on retry', async t => {
+  const f = await fixture(true, true)
+  t.after(() => f.app.close())
+  const name = 'nessie_team_avatar_upload'
+  assert.deepEqual((await f.sectionTools({ section: 'team' })).map(tool => [tool.name, tool.effect]), [[name, 'write']])
+  const run = async (teamId = HOME, runner = 'write', contentBase64 = f.contentBase64) => {
+    const result = await f.rpc('tools/call', {
+      name: `nessie_tool_run_${runner}`, arguments: { name, teamId, arguments: { contentBase64 } },
+    })
+    return JSON.parse(result.content[0].text)
+  }
+  assert.equal((await run(HOME, 'read')).code, 'MCP_TOOL_EFFECT_MISMATCH')
+  assert.equal((await run(HOME, 'delete')).code, 'MCP_TOOL_EFFECT_MISMATCH')
+  assert.equal((await run(OTHER)).code, 'TEAM_AVATAR_CONSENT_REQUIRED')
+  assert.equal((await run(HOME, 'write', ` ${f.contentBase64}`)).code, 'TEAM_AVATAR_IMAGE_INVALID')
+  assert.equal((await run(HOME, 'write', 'https://example.com/image.png')).code, 'TEAM_AVATAR_IMAGE_INVALID')
+  assert.equal((await run(HOME, 'write', Buffer.from('<svg />').toString('base64'))).code, 'TEAM_AVATAR_IMAGE_INVALID')
+  const overLimit = Buffer.alloc(1024 * 1024 + 1)
+  Buffer.from(f.contentBase64, 'base64').copy(overLimit)
+  assert.equal((await run(HOME, 'write', overLimit.toString('base64'))).code, 'TEAM_AVATAR_IMAGE_INVALID')
+  assert.equal(f.avatarProofs.length, 0)
+
+  f.avatarStatuses.push(403, 429, 503, 200, 401)
+  assert.equal((await run()).code, 'TEAM_AVATAR_ACCESS_DENIED')
+  const limited = await run()
+  assert.equal(limited.code, 'TEAM_AVATAR_RATE_LIMITED')
+  assert.equal(limited.retryAfterSeconds, 17)
+  assert.equal((await run()).code, 'TEAM_AVATAR_UNAVAILABLE')
+  assert.equal(f.avatarProofs.length, 3, 'no automatic replay of a write')
+  assert.deepEqual(await run(), { contentType: 'image/png', sizeBytes: Buffer.from(f.contentBase64, 'base64').length,
+    updatedAt: '2026-12-02T14:00:00.000Z' })
+  assert.equal((await run()).code, 'TEAM_AVATAR_CONSENT_REQUIRED')
+  assert.ok(f.avatarProofs.every(proof => typeof proof.jti === 'string' && proof.jti.length))
+  assert.equal(new Set(f.avatarProofs.map(proof => proof.jti)).size, 5)
+
+  f.clearAvatarPermission()
+  assert.equal((await run()).code, 'TEAM_AVATAR_CONSENT_REQUIRED')
+  assert.equal(f.avatarProofs.length, 5)
+})
+
+test('only the browser approval for this request and team can stage avatar consent', async t => {
+  const app = Fastify()
+  t.after(() => app.close())
+  const sourceDomain = process.env.UOA_DOMAIN ?? 'nessie.test'
+  process.env.UOA_DOMAIN = 'api.nessie.works'
+  t.after(() => { process.env.UOA_DOMAIN = sourceDomain })
+  const path = '/api/mcp/agent-access/authorization'
+  const requestId = PROJECT
+  let teamId = HOME
+  let writes: Record<string, unknown>[] = []
+  const prisma = {
+    scopedSetting: { findMany: async () => [] },
+    agentAuthorizationRequest: {
+      findFirst: async () => ({ id: requestId, approvedByUserId: null, status: 'pending',
+        clientName: 'Browser fixture', redirectUri: 'https://program.test/callback',
+        resource: null, expiresAt: new Date(Date.now() + 60_000), requestedScopes: ['boards_read'] }),
+      findUnique: async () => ({ redirectUri: 'https://program.test/callback', oauthState: 'state' }),
+      updateMany: async ({ data }: { data: Record<string, unknown> }) => { writes.push(data); return { count: 1 } },
+    },
+    $transaction: async (work: (tx: unknown) => Promise<unknown>): Promise<unknown> => work(prisma),
+  }
+  registerMcpAgentConsentRoutes(app, {
+    config: { mode: 'local', api: { publicUrl: 'https://api.nessie.works' } },
+    authSecret: 'synthetic-consent-fixture-secret',
+    prisma,
+    requireActorContext: () => ({
+      tenant: { organizationId: ORG, projectId: PROJECT, teamId },
+      actor: { actorId: USER, actorType: 'user', roles: ['member'] },
+      actionContext: { requestId, uoaIdentity: identityFor(teamId) },
+    }),
+  } as unknown as RouteDeps)
+  const get = await app.inject({ method: 'GET', url: `${path}?request=${requestId}` })
+  assert.equal(get.statusCode, 200, get.body)
+  assert.equal(get.headers['cache-control'], 'private, no-store')
+  const offer = get.json().data.teamAvatarConsent
+  assert.equal(offer.teamId, HOME)
+  const decide = (payload: Record<string, unknown>) => app.inject({
+    method: 'POST', url: `${path}/decide`,
+    payload: { requestId, approve: true, scopes: ['boards_read'], ...payload },
+  })
+  assert.equal((await decide({ teamAvatarConsent: 'f'.repeat(64) })).statusCode, 409)
+  assert.equal((await decide({ teamAvatarConsent: offer.proof, allTeams: true })).statusCode, 409)
+  teamId = OTHER
+  assert.equal((await decide({ teamAvatarConsent: offer.proof })).statusCode, 409)
+  assert.deepEqual(writes, [])
+  teamId = HOME
+  assert.equal((await decide({})).statusCode, 200)
+  assert.equal(writes[0]?.teamAvatarUpload, undefined)
+  writes = []
+  const approval = await decide({ teamAvatarConsent: offer.proof })
+  assert.equal(approval.statusCode, 200, approval.body)
+  assert.equal(writes[0]?.teamAvatarUpload, true)
+  assert.deepEqual(writes[0]?.approvedUoaIdentity, identityFor(HOME))
+})
 
 test('MCP tool admission uses instance custody and recovers without reconnecting while revocation stays denied', async t => {
   const f = await fixture()

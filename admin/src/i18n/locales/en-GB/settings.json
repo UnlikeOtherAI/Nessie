@@ -819,6 +819,10 @@
     }
   },
   "pairedAgents": {
+    "teamAvatar": {
+      "label": "Replace the team avatar",
+      "detail": "Allow {{program}} to replace the avatar for {{team}} in {{organization}} while this connection is active."
+    },
     "lifecycle": {
       "active": "Active",
       "expired": "Expired",

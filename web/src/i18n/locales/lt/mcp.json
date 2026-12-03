@@ -346,6 +346,11 @@
     }
   },
   "inbound": {
+    "teamAvatar": {
+      "heading": "Komandos avataro pakeitimas",
+      "consent": "Atverkite komandą ir prijunkite arba iš naujo prijunkite programą. „Nessie“ patvirtinimo ekrane pasirinkite dabartinę komandą ir leiskite pakeisti avatarą. Norėdami atšaukti leidimą, panaikinkite programos ryšį saugos nustatymuose.",
+      "upload": "Paprašykite programos pakeisti avatarą. Įrankis <code>nessie_team_avatar_upload</code> lauke <code>contentBase64</code> priima Base64 koduotą PNG, JPEG arba WebP iki 1 MiB."
+    },
     "heading": "Išorinio agento prijungimas prie „Nessie“",
     "intro": "Kita kryptimi. „Nessie“ pati veikia MCP serveris <code>POST /mcp</code>, srautiniu HTTP, ir jis be būsenos: kiekvienas kvietimas neša savo kredencialą ir pats nustato savo veikėją, todėl nėra sesijos, prie kurios klientą reikėtų prisegti prie vieno replikos. ChatGPT, Claude, Claude Code, Codex ar agentas kieno nors nešiojamame kompiuteryje gali dirbti jūsų lentose, dokumentuose ir klientuose iš bet kurios programos, kurią tas asmuo jau naudoja. Žingsnis po žingsnio kiekvienai programai yra <connect>Prijunkite ChatGPT, Claude ir kitas DI programas</connect>.",
     "credential": {
