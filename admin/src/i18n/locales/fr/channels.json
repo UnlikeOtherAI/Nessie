@@ -806,7 +806,8 @@
         "denied": "Les droits de publication ont changé. Cette approbation n’a rien publié. Toute version publiée auparavant a été conservée.",
         "missing": "Le document est introuvable. Cette approbation n’a rien publié.",
         "review_required": "Vérifiez le document et demandez une nouvelle validation.",
-        "processing": "Approbation reçue. La publication est en attente."
+        "processing": "Approbation reçue. La publication est en attente.",
+        "unknown": "Le dossier ne précise pas si cette version a été publiée."
       },
       "pageWaiting": "Une page attend d’être publiée.",
       "todoWaiting": "Un modèle de tâches attend une approbation.",

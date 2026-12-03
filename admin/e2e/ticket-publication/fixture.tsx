@@ -21,7 +21,7 @@ const decision = params.get('decision')
 const documentCard = decision && decision !== 'ordinary'
 const action = documentCard ? 'knowledge.page.publish' : 'tool.invoke'
 const toolName = documentCard ? undefined : decision ? 'schedule_task' : 'ticket_comment_add'
-let answered = false
+let answered = decision === 'unknown'
 let releaseRead = () => {}
 const afterDecision = new Promise<void>(resolve => { releaseRead = resolve })
 const decisionRow = () => ({

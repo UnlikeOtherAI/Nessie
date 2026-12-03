@@ -172,7 +172,8 @@ export const runApprovalEffect = async (
         await resumeDeepCrmRunFromApproval(prisma, approval.id, deepCrmApprovalPresser(actorContext), humanAuthority),
       )
     case APPROVAL_ACTIONS.knowledgePagePublish:
-      return { documentPublicationOutcome: 'review_required', note: 'legacy approval — request publication again' }
+      // The drained legacy writer may already have committed. Only its recorded evidence can tell.
+      return {}
     case APPROVAL_ACTIONS.knowledgePagePublishV2:
       return runKnowledgePagePublishEffect(prisma, approval, actorContext)
     case APPROVAL_ACTIONS.agentTodoTemplatePublish:
