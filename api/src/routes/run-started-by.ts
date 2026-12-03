@@ -56,7 +56,7 @@ export const loadRunStartedBy = async (
     if (!accessible) {
       // A specialist's temporary job has a run-detail view even though its
       // thread is private. This grant exposes only its separately checked parent.
-      const invocation = lineage.delegationInvocation
+      const invocation: { parentRunId: string } | null = lineage.delegationInvocation
       if (!invocation || !await canReadTemporaryDelegationRun(prisma, actor, lineage.agentId, runId)) break
       runId = invocation.parentRunId
       continue

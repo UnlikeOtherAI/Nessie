@@ -26,7 +26,7 @@ export const ownManualStartDeliveryWhere = (viewer: ManualStartViewer): Prisma.A
 
 /** Preserve ordinary workflow trigger references and redact other people's receipts. */
 export const discloseWorkflowRunTriggerRefs = async <
-  Record extends { triggerId?: string | undefined; triggerDeliveryId?: string | undefined },
+  Record extends { triggerId?: string | null | undefined; triggerDeliveryId?: string | null | undefined },
 >(prisma: PrismaClient, actor: AuthorizedActionContext, records: Record[])
   : Promise<Array<Record & { privateManualStart?: boolean }>> => {
   const triggerIds = [...new Set(records.flatMap(record => record.triggerId ? [record.triggerId] : []))]
