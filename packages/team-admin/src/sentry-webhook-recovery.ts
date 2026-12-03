@@ -1,4 +1,4 @@
-import type { Prisma, PrismaClient } from '@prisma/client'
+import { Prisma, type PrismaClient } from '@prisma/client'
 import { extractTriggerLaunchOrigin, isJsonRecord } from '@nessie/runtime'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { verifyTriggerLaunchOrigin } from './trigger-origin-authority.js'
@@ -42,6 +42,13 @@ export const sentryTriggerResumeRefusal = async (
 export const rearmSentryWebhookDeliveries = async (
   tx: Prisma.TransactionClient, triggerId: string,
 ): Promise<void> => {
-  await tx.agentTriggerDelivery.updateMany({ where: { triggerId, status: 'failed',
-    source: { in: ['webhook', 'sentry:issue'] } }, data: { nextRetryAt: new Date(), retryCount: 0 } })
+  await tx.$executeRaw(Prisma.sql`
+    UPDATE agent_trigger_deliveries delivery
+    SET next_retry_at = CURRENT_TIMESTAMP, retry_count = 0, launch_revision = rule.launch_revision
+    FROM agent_triggers rule
+    WHERE rule.id = ${triggerId}::uuid AND delivery.trigger_id = rule.id
+      AND rule.enabled AND rule.status = 'active' AND rule.type = 'webhook' AND rule.config ? 'sentry'
+      AND delivery.status = 'failed' AND delivery.source IN ('webhook', 'sentry:issue')
+      AND NOT EXISTS (SELECT 1 FROM runs WHERE trigger_delivery_id = delivery.id)
+  `)
 }
