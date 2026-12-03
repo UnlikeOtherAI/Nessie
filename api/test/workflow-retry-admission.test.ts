@@ -4,6 +4,8 @@ import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import Fastify from 'fastify'
 import { registerTriggerReadRoutes } from '../src/routes/trigger-reads.js'
+import { registerWorkflowInstallationRoutes } from '../src/routes/workflows/installations.js'
+import { registerWorkflowRunRoutes } from '../src/routes/workflows/runs.js'
 import type { RouteDeps } from '../src/routes/types.js'
 import { discloseWorkflowRunTriggerRefs } from '../src/services/manual-start-visibility.js'
 import { listTriggerIndex } from '../src/services/trigger-index.js'
@@ -15,6 +17,93 @@ import type { AuthorizedActionContext } from '@nessie/schemas'
 import { seedWorkflowAudit } from './support/workflow-audit-fixture.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
+
+dbTest('HTTP workflow starts and retries stamp human receipts despite contextual references', async (t) => {
+  const { prisma, actor, team, installation, org, extraUserIds } = await seedWorkflowAudit(t)
+  const channel = await prisma.channel.create({ data: {
+    organizationId: org.id, teamId: team.id, projectId: team.projectId, label: 'Origin', slug: randomUUID(),
+  } })
+  const thread = await prisma.thread.create({ data: { channelId: channel.id } })
+  const agent = await prisma.agent.create({ data: { organizationId: org.id, name: 'Parent fixture' } })
+  const parent = await prisma.run.create({ data: { agentId: agent.id, threadId: thread.id, status: 'completed' } })
+  const plan = await prisma.plan.create({ data: {
+    organizationId: org.id, teamId: team.id, runId: parent.id, goal: 'Reference only',
+    createdByActorId: actor.actor.actorId, createdByActorType: 'user',
+  } })
+  const step = await prisma.planStep.create({ data: {
+    planId: plan.id, type: 'workflow', sequence: 1, title: 'Reference only',
+  } })
+  try {
+    const trigger = await prisma.agentTrigger.create({
+      data: { workflowInstallationId: installation.id, type: 'webhook' },
+    })
+    const delivery = await prisma.agentTriggerDelivery.create({
+      data: { triggerId: trigger.id, source: 'webhook', status: 'delivered' },
+    })
+    const references = {
+      parentRunId: parent.id, planId: plan.id, planStepId: step.id,
+      triggerId: trigger.id, triggerDeliveryId: delivery.id,
+    }
+    const app = Fastify()
+    t.after(() => app.close())
+    let caller = actor
+    const deps = { prisma, requireActorContext: () => caller } as unknown as RouteDeps
+    registerWorkflowInstallationRoutes(app, deps)
+    registerWorkflowRunRoutes(app, deps)
+
+    const start = await app.inject({
+      method: 'POST', url: `/api/workflow-installations/${installation.id}/run`, payload: references,
+    })
+    assert.equal(start.statusCode, 202, start.body)
+    const manual = await prisma.workflowRun.findUniqueOrThrow({
+      where: { id: start.json().data.id }, include: { triggerDelivery: true },
+    })
+    assert.equal(manual.parentRunId, null)
+    assert.equal(manual.planId, null)
+    assert.equal(manual.planStepId, null)
+    assert.notEqual(manual.triggerId, trigger.id)
+    assert.equal(manual.triggerDelivery?.source, 'explicit_human_start')
+    assert.deepEqual(manual.triggerDelivery?.payload, {
+      kind: 'workflow_start', subjectId: installation.id, actorId: actor.actor.actorId,
+      organizationId: org.id, teamId: team.id, requestedReferences: references,
+    })
+    assert.deepEqual(manual.executionActorContext, actor)
+    await prisma.workflowRun.update({ where: { id: manual.id }, data: { status: 'failed' } })
+
+    const trusted = await startWorkflowRunForActor(prisma, actor, installation.id, references)
+    assert.ok(trusted)
+    assert.equal(trusted.triggerDeliveryId, delivery.id)
+    assert.equal(trusted.parentRunId, parent.id)
+    assert.equal(trusted.planStepId, step.id)
+    await prisma.workflowRun.update({ where: { id: trusted.id }, data: { status: 'failed' } })
+
+    const retryingUser = await prisma.user.create({ data: {
+      email: `${randomUUID()}@test.local`, displayName: 'Retry administrator',
+    } })
+    extraUserIds.push(retryingUser.id)
+    await prisma.organizationMember.create({ data: {
+      organizationId: org.id, userId: retryingUser.id, role: 'admin',
+    } })
+    caller = { ...actor, actor: { actorId: retryingUser.id, actorType: 'user', roles: ['admin'] } }
+    const retry = await app.inject({ method: 'POST', url: `/api/workflow-runs/${trusted.id}/retry`, payload: {} })
+    assert.equal(retry.statusCode, 202, retry.body)
+    const retried = await prisma.workflowRun.findUniqueOrThrow({
+      where: { id: retry.json().data.id }, include: { triggerDelivery: true },
+    })
+    assert.equal(retried.retriedFromWorkflowRunId, trusted.id)
+    assert.notEqual(retried.triggerId, trigger.id)
+    assert.equal(retried.parentRunId, null)
+    assert.equal(retried.planId, null)
+    assert.equal(retried.planStepId, null)
+    assert.deepEqual(retried.triggerDelivery?.payload, {
+      kind: 'workflow_retry', subjectId: trusted.id, actorId: retryingUser.id, organizationId: org.id, teamId: team.id,
+    })
+    assert.deepEqual(retried.executionActorContext, actor)
+    assert.deepEqual(retried.admissionActorContext, caller)
+  } finally {
+    await prisma.planStep.delete({ where: { id: step.id } })
+  }
+})
 
 dbTest('concurrent explicit workflow starts and retries each consume one delivery', async (t) => {
   const { prisma, actor, installation } = await seedWorkflowAudit(t)

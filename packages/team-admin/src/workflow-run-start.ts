@@ -31,6 +31,9 @@ export class WorkflowRunOverlapError extends Error {
   }
 }
 
+export const isManualWorkflowActor = (actor: AuthorizedActionContext): boolean =>
+  actor.actor.actorType === 'user' && !actor.actionContext.agentCredentialId && !actor.actionContext.machinePurpose
+
 /**
  * The manual-start action behind both the installation route and PA. The
  * queue row is written in the same transaction as the run, so either surface
@@ -43,6 +46,7 @@ export const startWorkflowRunForActor = async (
   input: WorkflowRunStartInput,
   manualActionKey?: string,
 ) => {
+  if (manualActionKey !== undefined && !isManualWorkflowActor(actorContext)) return null
   return withWorkflowOverlapLock(prisma, installationId, async (tx) => {
     const installation = await tx.workflowInstallation.findFirst({
       where: {
@@ -57,10 +61,17 @@ export const startWorkflowRunForActor = async (
     if (!installation) return null
 
     await validateWorkflowRunReferences(tx, installation.organizationId, selectedTeamIdOf(actorContext.tenant), input)
-    const receipt = manualActionKey && actorContext.actor.actorType === 'user'
-      && !input.parentRunId && !input.planId && !input.planStepId && !input.triggerId && !input.triggerDeliveryId
+    const references = {
+      ...(input.parentRunId ? { parentRunId: input.parentRunId } : {}),
+      ...(input.planId ? { planId: input.planId } : {}),
+      ...(input.planStepId ? { planStepId: input.planStepId } : {}),
+      ...(input.triggerId ? { triggerId: input.triggerId } : {}),
+      ...(input.triggerDeliveryId ? { triggerDeliveryId: input.triggerDeliveryId } : {}),
+    }
+    const receipt = manualActionKey !== undefined
       ? await recordManualStartDelivery(tx, actorContext, { workflowInstallationId: installation.id }, {
         kind: 'workflow_start', subjectId: installation.id, actionKey: manualActionKey,
+        ...(Object.keys(references).length ? { binding: { requestedReferences: references } } : {}),
       })
       : undefined
     if (receipt?.replay) {
@@ -82,9 +93,9 @@ export const startWorkflowRunForActor = async (
         graphSnapshot: await resolveInstallationPinnedGraph(tx, installation.id),
         triggerId: receipt?.triggerId ?? input.triggerId,
         triggerDeliveryId: receipt?.triggerDeliveryId ?? input.triggerDeliveryId,
-        parentRunId: input.parentRunId,
-        planId: input.planId,
-        planStepId: input.planStepId,
+        parentRunId: receipt ? undefined : input.parentRunId,
+        planId: receipt ? undefined : input.planId,
+        planStepId: receipt ? undefined : input.planStepId,
         originChannelId: input.originChannelId,
         originThreadId: input.originThreadId,
         originMessageId: input.originMessageId,
