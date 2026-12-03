@@ -149,7 +149,7 @@ export const dispatchSentryWebhook = async (
           agentId: trigger.agentId, unattended: true, origin: { kind: 'system' },
         }, tx)
       if ('error' in written) throw new TriggerLaunchOriginError('sentry_destination_unavailable',
-        'its destination ticket cannot be saved')
+        'its destination ticket cannot be saved (' + written.error + ')')
       return true
     })
     if (!wroteTicket) return
