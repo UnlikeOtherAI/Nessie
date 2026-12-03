@@ -88,6 +88,7 @@ export const assertLocalTicketCodingOperation = async (db: Db,
   const origin = ticketWorkSessionOriginsOf(work?.sessionOrigins)[input.sessionId]
   if (origin?.executorId !== access.executorId || origin.actorUserId !== access.owner.actorUserId
     || origin.contextId !== access.owner.contextId) throw denied()
+  if (args.tool.startsWith('session_question_') && input.role !== (origin.role ?? 'implementer')) throw denied()
   const ownerKey = executorCodingSessionOwnerKey(access.executorId, access.owner)
   const [executor, withdrawn] = await Promise.all([
     db.executor.findUnique({ where: { id: access.executorId }, select: { localMcp: true } }),
