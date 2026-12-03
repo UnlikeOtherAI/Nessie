@@ -37,12 +37,13 @@ dbTest('processor effort targets permit ordered results, dependencies and one ar
   t.after(() => { globalThis.fetch = fetch })
   // The production inference factory captures its config at module load.
   const { executeTaskSet } = await import('./execute.js')
-  const { taskSetFinalizationFixture } = await import('./finalization-fixture.js')
+  const { seedCompletedTaskSetStart, taskSetFinalizationFixture } = await import('./finalization-fixture.js')
   const fixture = async (context: Parameters<typeof taskSetFinalizationFixture>[0], count = 1) => {
     const f = await taskSetFinalizationFixture(context, 0)
-    await f.prisma.taskSet.update({ where: { id: f.set.id }, data: {
+    const configured = await f.prisma.taskSet.update({ where: { id: f.set.id }, data: {
       processor: { provider: 'openai', model: 'mock-model' }, totalItems: count, nextSequence: 1,
     } })
+    await seedCompletedTaskSetStart(f.prisma, configured, f.origin.tenant.teamId)
     const first = await f.prisma.taskSetItem.create({ data: {
       taskSetId: f.set.id, sequence: 1, clientKey: 'one', prompt: 'Shrň tenhle záznam prosím.',
       input: { label: 'První řádek' }, disclosure: f.disclosure,

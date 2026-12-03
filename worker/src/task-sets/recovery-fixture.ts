@@ -3,6 +3,7 @@ import type { TestContext } from 'node:test'
 import { PrismaClient, type TaskSet } from '@prisma/client'
 import { AuthorizedActionContextSchema } from '@nessie/schemas'
 import { taskSetJson } from '@nessie/team-admin'
+import { seedCompletedTaskSetStart } from './finalization-fixture.js'
 
 /** Isolated tenant and two independent connections; no test registration. */
 export const seedTaskSetRecoveryFixture = async (t: TestContext) => {
@@ -55,5 +56,10 @@ export const seedTaskSetRecoveryFixture = async (t: TestContext) => {
     } })
     return set
   }
-  return { prisma, second, create, user, organization, project, team, channel, agent, actor }
+  const createAdmitted = async (options?: Parameters<typeof create>[0]) => {
+    const set = await create(options)
+    await seedCompletedTaskSetStart(prisma, set, team.id)
+    return set
+  }
+  return { prisma, second, create, createAdmitted, user, organization, project, team, channel, agent, actor }
 }
