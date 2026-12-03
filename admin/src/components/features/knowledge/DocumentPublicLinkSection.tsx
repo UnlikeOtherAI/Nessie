@@ -17,9 +17,12 @@ import { QueryState } from '../../shared/QueryState'
 import { SwitchRow } from '../../shared/SwitchRow'
 import type { ShareSubjectKind } from './finder/sharing-copy'
 
-export const publicLinkOpens = (read?: DocumentPublicLinkRead): boolean => Boolean(read?.link && !read.blockedBy && read.link.download?.available !== false && read.link.download?.mode !== 'email')
+export const publicLinkOpens = (read?: DocumentPublicLinkRead): boolean =>
+  Boolean(read?.link && !read.blockedBy && read.link.download?.available !== false && read.link.download?.mode !== 'email')
 
-export const DocumentPublicLinkControls = ({ read, contacts, sharer, pending, error, onChange, organization, kind, onCreate }: {
+export const DocumentPublicLinkControls = ({
+  read, contacts, sharer, pending, error, onChange, organization, kind, onCreate,
+}: {
   read: DocumentPublicLinkRead; contacts: readonly string[]; sharer: string | null
   pending: boolean; error: boolean; onChange: (checked: boolean) => void
   onCreate?: (policy: DownloadPolicy) => void
@@ -32,6 +35,7 @@ export const DocumentPublicLinkControls = ({ read, contacts, sharer, pending, er
   const organizationName = organization ?? t('publicLinks.yourOrganization')
   const description = t('publicLinks.anyoneDescription', { organization: organizationName })
   const headline = t('publicLinks.blockedHeadline')
+  const onlyDownloadOptions = !link && onCreate && (read.downloadOnly || kind === 'file') && !blockedBy && canManage
   const showSwitch = canManage && (!blockedBy || link)
   const blockedKind = kind === 'spreadsheet' ? 'publicLinks.blockedSpreadsheet'
     : kind === 'folder' ? 'publicLinks.blockedFolder' : kind === 'package' ? 'publicLinks.blockedPackage'
@@ -54,7 +58,7 @@ export const DocumentPublicLinkControls = ({ read, contacts, sharer, pending, er
         {!link.download.available && <p>{t('publicLinks.unavailable')}</p>}
         {canManage && <button className="admin-button admin-button-secondary min-h-11 justify-self-start" type="button"
           disabled={pending} onClick={() => onChange(false)}>{t('publicLinks.stop')}</button>}
-      </div> : !link && onCreate && (read.downloadOnly || kind === 'file') && !blockedBy && canManage ? null : showSwitch ? <SwitchRow checked={Boolean(link)} clickableRow description={description} disabled={pending}
+      </div> : onlyDownloadOptions ? null : showSwitch ? <SwitchRow checked={Boolean(link)} clickableRow description={description} disabled={pending}
       label={t(blockedBy ? 'publicLinks.keepLink' : 'publicLinks.anyone')} onChange={onChange} />
       : <div>
         <p className="text-sm font-medium">{t(opens ? 'publicLinks.anyone' : 'publicLinks.off')}</p>

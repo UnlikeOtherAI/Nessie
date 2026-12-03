@@ -533,7 +533,9 @@ dbTest('recipient downloads require inbox proof and expire one hour after first 
     { mode: 'email', email: 'recipient@example.test', limit: 3 })
   assert.ok('url' in link)
   const token = new URL(link.url).pathname.split('/').at(-1)!
-  const download = (code: string) => f.app.inject({ method: 'POST', url: publicPaths.download(token), payload: { code } })
+  const download = (code: string) => f.app.inject({
+    method: 'POST', url: publicPaths.download(token), payload: { code },
+  })
   const view = (await f.app.inject(viewPath(token))).json().data
   assert.deepEqual([view.title, view.downloadAccess], ['', 'email'])
   assert.equal((await download('')).statusCode, 403)
@@ -549,6 +551,27 @@ dbTest('recipient downloads require inbox proof and expire one hour after first 
   assert.equal((await download(code)).statusCode, 200)
   const next = await f.prisma.documentPublicLink.findUniqueOrThrow({ where: { token } })
   assert.deepEqual(next.firstDownloadAt, first.firstDownloadAt)
-  await f.prisma.documentPublicLink.update({ where: { token }, data: { firstDownloadAt: new Date(Date.now() - 3600001) } })
+  await f.prisma.documentPublicLink.update({
+    where: { token }, data: { firstDownloadAt: new Date(Date.now() - 3600001) },
+  })
   assert.equal((await download(code)).statusCode, 404)
+})
+
+dbTest('an editable file in the selected agent home downloads its original bytes', async t => {
+  const f = await makeFixture(t)
+  const agent = await f.prisma.agent.create({ data: { name: 'Writer', role: 'researcher',
+    ownerUserId: f.ownerId, organizationId: f.organizationId, teamId: f.teamId } })
+  const space = await f.prisma.knowledgeSpace.create({ data: { name: 'Writer files', ownerAgentId: agent.id,
+    organizationId: f.organizationId, projectId: f.otherSpace.projectId, visibility: 'private',
+    createdBy: f.ownerId, members: { create: { userId: f.ownerId, organizationId: f.organizationId } } } })
+  const page = await f.makePage({ spaceId: space.id, kind: 'file' })
+  const bytes = '# Notes\r\n\r\nOriginal bytes.'
+  const file = await f.makeFile('text/markdown', bytes, page.id)
+  await f.makeVersion(page.id, null, 1, file.id)
+  const made = await f.app.inject({ method: 'POST', url: management.page(page.id),
+    headers: { origin, 'x-fixture-user': f.ownerId }, payload: { mode: 'everyone' } })
+  const token = tokenOf(made)
+  assert.equal((await f.app.inject({ method: 'POST', url: publicPaths.download(token) })).body, bytes)
+  await f.prisma.knowledgePage.update({ where: { id: page.id }, data: { privateToAgentId: agent.id } })
+  assert.equal((await f.app.inject({ method: 'POST', url: publicPaths.download(token) })).statusCode, 404)
 })

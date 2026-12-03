@@ -175,7 +175,8 @@ export const registerSharedDocumentRoutes = (
     if (!link.download?.email) return gone(reply)
     const readiness = resolveAgentMailReadiness(config.email)
     if (!readiness.ready) return reply.code(503).send()
-    if (!await guardAuthRequest(rateLimiter, { bucket: 'document.download.code.ip', rule: { max: 12, windowMs: 3600000 } },
+    const ipLimit = { bucket: 'document.download.code.ip', rule: { max: 12, windowMs: 3600000 } }
+    if (!await guardAuthRequest(rateLimiter, ipLimit,
       request, reply, { account: { bucket: 'document.download.code.recipient', rule: { max: 6, windowMs: 3600000 } },
         accountIdentity: link.download.email.toLowerCase() })) return reply
     const sent = await sendDownloadCode(prisma, readiness.config, link.download.id, link.download.email)
@@ -196,7 +197,8 @@ export const registerSharedDocumentRoutes = (
     }
     if (!claimed) return reply.code(link.download.email ? 403 : 404).send()
     const body = opened ? null : Buffer.from(projectSharedMarkdown(link.markdown ?? '', request.params.token).markdown)
-    const filename = link.attachment?.filename ?? (link.view.title.endsWith('.md') ? link.view.title : link.view.title + '.md')
+    const filename = link.attachment?.filename
+      ?? (link.view.title.endsWith('.md') ? link.view.title : link.view.title + '.md')
     reply.type('application/octet-stream').header('content-security-policy', "default-src 'none'; sandbox")
       .header('content-length', body?.byteLength ?? link.attachment!.sizeBytes.toString())
       .header('access-control-expose-headers', 'Content-Disposition')

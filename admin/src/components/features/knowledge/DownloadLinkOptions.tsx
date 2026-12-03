@@ -4,7 +4,9 @@ import type { DocumentPublicLink, DownloadPolicy } from '@nessie/schemas'
 import { useEmailDownloadLink } from '../../../facades/knowledge/public-links'
 import { claimError } from '../../../lib/claimed-errors'
 
-export const DownloadLinkOptions = ({ pending, create }: { pending: boolean; create: (policy: DownloadPolicy) => void }) => {
+export const DownloadLinkOptions = ({ pending, create }: {
+  pending: boolean; create: (policy: DownloadPolicy) => void
+}) => {
   const { t } = useTranslation('knowledgeContent')
   const [mode, setMode] = useState<DownloadPolicy['mode']>('count')
   const [limit, setLimit] = useState('3')
@@ -55,7 +57,8 @@ export const EmailDownloadLink = ({ link }: { link: DocumentPublicLink }) => {
         value={email} onChange={e => { setEmail(e.target.value); send.reset() }} />
     </label>
     <button className="admin-button admin-button-secondary min-h-11 justify-self-start" type="button"
-      disabled={send.isPending || !email.trim()} onClick={() => send.mutate({ pageId: link.pageId, createdAt: link.createdAt, email: email.trim() },
+      disabled={send.isPending || !email.trim()} onClick={() => send.mutate(
+        { pageId: link.pageId, createdAt: link.createdAt, email: email.trim() },
         { onError: cause => claimError(cause) })}>{t('downloads.send')}</button>
     {send.isSuccess && <p role="status">{t('downloads.sent')}</p>}
     {send.isError && <p role="alert">{t('downloads.mailFailed')}</p>}

@@ -265,7 +265,8 @@ export const mockSharedDocuments = ({ files, adminOrigin, publicOrigin }) => {
         if (blockedBy) return reject(route, blockedBy === 'policy' ? 403 : 409,
           `DOCUMENT_PUBLIC_LINK_${blockedBy.toUpperCase()}`)
         link ??= { pageId: PAGE, url: `${publicOrigin}${paths.page((policy ? 'd_' : '') + randomBytes(32).toString('base64url'))}`,
-          ...(policy ? { download: { mode: policy.mode, remaining: policy.limit ?? null, expiresAt: policy.expiresAt ?? null,
+          ...(policy ? { download: { mode: policy.mode, remaining: policy.limit ?? null,
+            expiresAt: policy.expiresAt ?? null,
             email: policy.email, available: true } } : {}), createdAt: NOW, createdByUserId: PERSON }
         return reply(route, DocumentPublicLinkSchema, link)
       }

@@ -5,7 +5,9 @@ export const DownloadPolicySchema = z.discriminatedUnion('mode', [
   z.object({ mode: z.literal('everyone') }).strict(),
   z.object({ mode: z.literal('count'), limit: downloadLimit.default(3) }).strict(),
   z.object({ mode: z.literal('until'), expiresAt: z.string().datetime() }).strict(),
-  z.object({ mode: z.literal('email'), email: z.string().trim().email().max(254), limit: downloadLimit.default(3) }).strict(),
+  z.object({
+    mode: z.literal('email'), email: z.string().trim().email().max(254), limit: downloadLimit.default(3),
+  }).strict(),
 ])
 export type DownloadPolicy = z.infer<typeof DownloadPolicySchema>
 
