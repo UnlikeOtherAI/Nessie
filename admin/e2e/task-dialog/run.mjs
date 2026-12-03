@@ -9,6 +9,7 @@ import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { runChecklistProofs } from './checklist-run.mjs'
 import { runDetailsProofs } from './details-run.mjs'
 import { runEpicProofs } from './epics-run.mjs'
+import { runPickupProofs } from './pickup-run.mjs'
 import { runTypeProofs } from './types-run.mjs'
 
 /**
@@ -32,6 +33,7 @@ import { runTypeProofs } from './types-run.mjs'
 const SHOTS = process.env.NESSIE_TASK_DIALOG_ARTIFACTS_DIR ?? resolve(REPO_ROOT, 'e2e/screenshots/task-dialog')
 const captureBaseline = process.argv.includes('--before')
 const validationOnly = process.argv.includes('--validation-only')
+const pickupOnly = process.argv.includes('--pickup-only')
 const shot = (name) => resolve(SHOTS, name)
 
 // A 320×180 gradient PNG, so a resolved description image is visibly an image.
@@ -146,8 +148,20 @@ const routeBytes = async (context) => {
 
 const open = async (context, query) => {
   const page = await context.newPage()
-  await page.goto(`${ADMIN_URL}/e2e/task-dialog/index.html?${query}`)
-  await page.locator('[data-ready="true"]').waitFor()
+  // Vite compiles the fixture's imports on the first visit to a cold worker.
+  // The readiness marker appears only after the fixture mounts.
+  const timeout = 120_000
+  const ready = async () => {
+    await page.goto(`${ADMIN_URL}/e2e/task-dialog/index.html?${query}`, { timeout, waitUntil: 'commit' })
+    await page.locator('[data-ready="true"]').waitFor({ timeout })
+  }
+  const failed = Promise.withResolvers()
+  page.once('pageerror', failed.reject)
+  try {
+    await Promise.race([ready(), failed.promise])
+  } finally {
+    page.off('pageerror', failed.reject)
+  }
   return page
 }
 
@@ -280,8 +294,9 @@ const assertDetails = async (page) => {
 
 const admin = captureBaseline ? null : await startAdmin()
 const browser = await launchBrowser()
-try {
-  await mkdir(SHOTS, { recursive: true })
+const run = async () => {
+  if (!captureBaseline && !validationOnly) await runPickupProofs({ browser, calls, open, routeBytes })
+  if (pickupOnly) return
   if (!validationOnly) await runDetailsProofs({ browser, calls, open, routeBytes, settled, shot,
     failNextDocument: () => { uploads.documentFail = true } })
   const desktop = await browser.newContext({ viewport: { height: 1100, width: 1440 } })
@@ -792,34 +807,6 @@ try {
     await skip.screenshot({ path: shot('16-work-skipped.png') })
     await page.close()
 
-    const recover = await open(desktop, 'scenario=details&work=skipped-assignable')
-    const assignmentWrites = async () => (await calls(recover)).filter(row =>
-      row.method === 'POST' && row.path.endsWith('/assign'))
-    const assign = recover.getByRole('button', { name: 'Assign to Perf agent' })
-    await assign.waitFor()
-    assert.equal((await assignmentWrites()).length, 0)
-    await assign.click()
-    await recover.waitForFunction(() => window.taskDialogCalls.some(row =>
-      row.method === 'POST' && row.path.endsWith('/assign')))
-    const assignments = await assignmentWrites()
-    assert.equal(assignments.length, 1)
-    assert.equal(assignments[0].body.assigneeAgentId, '30000000-0000-4000-8000-000000000001')
-    await recover.close()
-
-    const retry = await open(desktop, 'scenario=details&work=skipped-assignable&assignFailOnce=1')
-    const retryWrites = async () => (await calls(retry)).filter(row =>
-      row.method === 'POST' && row.path.endsWith('/assign'))
-    await retry.getByRole('button', { name: 'Assign to Perf agent' }).click()
-    const retryButton = retry.getByRole('button', { name: 'Retry', exact: true })
-    await retryButton.waitFor()
-    assert.equal((await retryWrites()).length, 1)
-    await retryButton.click()
-    await retry.waitForFunction(() => window.taskDialogCalls.filter(row =>
-      row.method === 'POST' && row.path.endsWith('/assign')).length === 2)
-    await retry.getByText('Saved', { exact: true }).waitFor()
-    assert.deepEqual((await retryWrites()).map(row => row.body), [assignments[0].body, assignments[0].body])
-    await retry.close()
-
     for (const [state, status, label] of [
       ['active', 'active', 'Perf agent · working'],
       ['stopped', 'failed', 'Perf agent · stopped — its wakes are used up'],
@@ -1106,6 +1093,11 @@ try {
   await checklistContext.close()
   }
 
+}
+try {
+  if (pickupOnly && (captureBaseline || validationOnly)) throw new Error('--pickup-only requires the recovery fixture')
+  await mkdir(SHOTS, { recursive: true })
+  await run()
   console.log(`Task dialog proofs passed: ${SHOTS}`)
 } finally {
   await browser.close()
