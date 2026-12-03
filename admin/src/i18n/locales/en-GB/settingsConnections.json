@@ -1001,6 +1001,7 @@
     "everyMinutes": "Check every {{minutes}} minutes."
   },
   "mailAutomation": {
+    "inboxReaders": "Inbox readers",
     "title": "Folder actions",
     "description": "Choose which agent reads new email. Junk, Sent and Trash are skipped unless you set a folder differently.",
     "default": "Whole mailbox",

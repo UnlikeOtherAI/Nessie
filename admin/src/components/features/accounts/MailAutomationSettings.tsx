@@ -14,8 +14,8 @@ import { useAutosave } from '../../../hooks/useAutosave'
 import { MailActionChoice } from './MailActionChoice'
 
 type Folder = Settings['folders'][number]
-type Routing = Pick<Settings, 'defaultAction' | 'folderActions'>
-const routingOf = ({ defaultAction, folderActions }: Settings): Routing => ({ defaultAction, folderActions })
+type Routing = Pick<Settings, 'defaultAction' | 'folderActions' | 'inboxAgentIds'>
+const routingOf = ({ defaultAction, folderActions, inboxAgentIds }: Settings): Routing => ({ defaultAction, folderActions, inboxAgentIds })
 const rowClass = 'grid items-center gap-2 py-3 sm:grid-cols-[minmax(0,1fr)_auto]'
 
 /** What a folder does when nobody chose for it: follow the whole mailbox, or — Junk, Sent, Trash — nothing. */
@@ -39,8 +39,9 @@ const FolderActions = ({ accountId, settings }: { accountId: string; settings: S
   const shown = { ...settings, ...routing }
   const disabled = !settings.canManage
   const save = (defaultAction: Settings['defaultAction'], folderActions: Settings['folderActions']) => {
-    setRouting({ defaultAction, folderActions })
-    autosave.save({ defaultAction, folderActions })
+    const next = { ...routing, defaultAction, folderActions }
+    setRouting(next)
+    autosave.save(next)
   }
   const listed = shown.folders.filter(folder => folder.id in shown.folderActions || added.includes(folder.id))
   const unlisted = shown.folders.filter(folder => !listed.includes(folder))
@@ -63,6 +64,24 @@ const FolderActions = ({ accountId, settings }: { accountId: string; settings: S
           if (defaultAction !== 'inherit' && defaultAction !== shown.defaultAction) save(defaultAction, shown.folderActions)
         }} />
     </div>
+    {shown.folders.some(folder => folder.id.toUpperCase() === 'INBOX') && settings.agents.length
+      ? <fieldset className="grid gap-2 py-3" disabled={disabled}>
+      <legend className="text-sm font-medium">{t('mailAutomation.inboxReaders')}</legend>
+      {settings.agents.map(agent => {
+        const selected = shown.inboxAgentIds ?? []
+        const checked = selected.includes(agent.id)
+        return <label className="flex items-center gap-2 text-sm" key={agent.id}>
+          <input type="checkbox" checked={checked} disabled={!checked && selected.length >= 20}
+            onChange={() => {
+              const next = { ...routing, inboxAgentIds: checked
+                ? selected.filter(id => id !== agent.id) : [...selected, agent.id] }
+              setRouting(next)
+              autosave.save(next)
+            }} />
+          {agent.name}
+        </label>
+      })}
+    </fieldset> : null}
     {listed.length ? <div className="divide-y divide-[color:var(--sep)] border-t border-[color:var(--sep)]">
       {listed.map((folder) => <div className={rowClass} key={folder.id}>
         <span className="min-w-0 break-words text-sm">{folder.name}</span>

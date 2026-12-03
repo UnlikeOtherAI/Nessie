@@ -1001,6 +1001,7 @@
     "everyMinutes": "Comprobación cada {{minutes}} minutos."
   },
   "mailAutomation": {
+    "inboxReaders": "Agentes para la bandeja de entrada",
     "title": "Acciones de carpetas",
     "description": "Elige qué agente lee el correo nuevo. Correo no deseado, Enviados y Papelera se omiten salvo que configures una carpeta de otra forma.",
     "default": "Todo el buzón",

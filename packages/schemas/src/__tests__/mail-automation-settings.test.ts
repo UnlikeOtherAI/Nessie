@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { MailAutomationSettingsInputSchema, mailAutomationTeamSettings, resolveMailAutomationAction, clientsResponderOwnsMailArrival } from '../mail-automation-settings.js'
+import { MailAutomationSettingsInputSchema, mailAutomationTeamSettings, resolveMailAutomationAction, resolveMailAutomationRecipients, clientsResponderOwnsMailArrival } from '../mail-automation-settings.js'
 const team = 'd81f20db-90db-477b-96bb-f11d757d49cb'
 const agent = 'ca961019-27ad-4ef3-9cb9-0b6838a8a881'
 const other = 'cc83d707-1869-44b4-be87-2e0873278e61'
@@ -64,4 +64,17 @@ test('Clients keeps its independently configured Inbox responder while a selecte
   const dedicated = { version: 1, teams: { [team]: { defaultAction: 'none', folderActions: { INBOX: agent },
     routingTriggerIds: { [agent]: other } } } }
   assert.equal(clientsResponderOwnsMailArrival(dedicated, team, 'INBOX', agent), false)
+})
+
+
+test('standing inbox recipients dedupe and respect explicit folder choices', () => {
+  const stored = { version: 1, teams: { [team]: {
+    defaultAction: agent, inboxAgentIds: [agent, other, agent], folderActions: { Junk: 'none', Work: other },
+    routingTriggerIds: { [agent]: agent, [other]: other },
+  } } }
+  assert.deepEqual(resolveMailAutomationRecipients(stored, team, ['INBOX']), [agent, other])
+  assert.deepEqual(resolveMailAutomationRecipients(stored, team, ['INBOX', 'Work']), [other])
+  assert.deepEqual(resolveMailAutomationRecipients(stored, team, ['INBOX', 'Junk']), [])
+  assert.deepEqual(resolveMailAutomationRecipients(stored, team, ['INBOX'], { automationExcluded: true }), [])
+  assert.equal(clientsResponderOwnsMailArrival(stored, team, 'INBOX', agent), false)
 })
