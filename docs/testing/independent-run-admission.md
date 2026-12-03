@@ -2,11 +2,11 @@
 
 Apply the admission migrations as part of the server upgrade. The database
 sets the cutoff when the queue and task-attempt write fences are installed.
-Already committed work keeps its persisted launch evidence. Drain old API
-writers and worker executors during the switch so they finish in-flight
-transactions before the fence is applied. Bring the upgraded API and worker
-back together. A writer on the previous release cannot mint a new execution
-job or task-set attempt after the fence.
+Already committed work keeps its persisted launch evidence. The standard
+deployment drains the old API and worker replicas before applying the write
+fence. For a manual upgrade, stop both services before running migrations,
+then start the upgraded pair. A writer on the previous release cannot mint a
+new execution job or task-set attempt after the fence.
 
 The current writers use a one-use permit tied to the physical run and its
 write path. The permit is consumed in the same transaction as the execution
