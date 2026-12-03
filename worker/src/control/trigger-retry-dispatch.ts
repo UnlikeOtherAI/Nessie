@@ -101,6 +101,7 @@ export const reattemptTriggerDelivery = async (
   // A document trigger likewise: its dispatcher decides the page's change again.
   if (trigger.type === 'document_changed') {
     await reattemptDocumentTriggerDelivery(prisma, {
+      launchRevision: delivery.launchRevision,
       organizationId: trigger.agent?.organizationId ?? null,
       payload: input.payload,
       retryCount: input.retryCount,

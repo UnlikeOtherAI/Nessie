@@ -140,6 +140,7 @@ export const sweepDueScheduledTriggers = async (
     try {
       if (!trigger.targetChannelId || !trigger.targetThreadId || !trigger.agentId) {
         await recordScheduledTriggerAdmissionFailure(prisma, {
+          launchRevision: trigger.launchRevision,
           dedupeKey,
           detail: 'its saved agent or target channel is missing',
           payload,
@@ -159,6 +160,7 @@ export const sweepDueScheduledTriggers = async (
 
       if (!relation?.agent) {
         await recordScheduledTriggerAdmissionFailure(prisma, {
+          launchRevision: trigger.launchRevision,
           dedupeKey,
           detail: 'its saved agent no longer exists',
           payload,
