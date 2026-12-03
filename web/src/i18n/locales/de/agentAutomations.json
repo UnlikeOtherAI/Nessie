@@ -31,6 +31,17 @@
       "<strong>Manuell</strong> – nur wenn jemand <strong>Jetzt ausführen</strong> drückt."
     ]
   },
+  "ticketTriggerStatus": {
+    "title": "Status des Ticket-Auslösers",
+    "text": "Ein rotes X neben dem Auslöser eines zugewiesenen Tickets zeigt, dass die Regel pausiert oder stillgelegt ist."
+  },
+  "inboxReaders": {
+    "title": "Agenten für den Posteingang",
+    "items": [
+      "Öffnen Sie das verbundene E-Mail-Konto. Wählen Sie unter <strong>Ordneraktionen</strong> bei <strong>Agenten für den Posteingang</strong> einen oder mehrere Agenten aus.",
+      "Wenn der Posteingang die Aktion erbt, liest jeder ausgewählte Agent neue E-Mails, auf die er Zugriff hat. Eine direkt für den Posteingang festgelegte Aktion hat Vorrang. Leeren Sie die Liste, um die Standardaktion des Postfachs wiederherzustellen."
+    ]
+  },
   "schedule": {
     "title": "Einen Agenten planen",
     "steps": [

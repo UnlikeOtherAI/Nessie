@@ -31,6 +31,17 @@
       "<strong>Manuel</strong> — uniquement lorsque quelqu’un appuie sur <strong>Lancer maintenant</strong>."
     ]
   },
+  "ticketTriggerStatus": {
+    "title": "État du déclencheur du ticket",
+    "text": "Une croix rouge à côté du déclencheur d’un ticket attribué indique que la règle est en pause ou retirée."
+  },
+  "inboxReaders": {
+    "title": "Agents pour la boîte de réception",
+    "items": [
+      "Ouvrez le compte de messagerie connecté. Dans <strong>Actions des dossiers</strong>, sélectionnez un ou plusieurs agents sous <strong>Agents pour la boîte de réception</strong>.",
+      "Si la boîte de réception hérite de l’action, chaque agent sélectionné lit les nouveaux messages auxquels il a accès. Une action propre à la boîte de réception est prioritaire. Videz la liste pour rétablir l’action par défaut de la boîte aux lettres."
+    ]
+  },
   "schedule": {
     "title": "Placer un agent sur une planification",
     "steps": [

@@ -31,6 +31,17 @@
       "<strong>Kézi</strong> — csak akkor, ha valaki megnyomja a <strong>Futtatás most</strong> gombot."
     ]
   },
+  "ticketTriggerStatus": {
+    "title": "A jegyindító állapota",
+    "text": "A kiosztott jegyen az indító melletti piros X azt jelzi, hogy a szabály szünetel vagy végleg megszűnt."
+  },
+  "inboxReaders": {
+    "title": "A beérkező levelek olvasói",
+    "items": [
+      "Nyissa meg a csatlakoztatott e-mail-fiókot. A <strong>Mappaműveletek</strong> alatt válasszon ki egy vagy több ügynököt <strong>A beérkező levelek olvasói</strong> listában.",
+      "Ha a beérkező mappa örökli a műveletet, minden kiválasztott ügynök azokat az új leveleket olvassa, amelyekhez hozzáfér. A mappához külön beállított művelet elsőbbséget élvez. Ürítse ki a listát a postafiók alapértelmezett műveletének visszaállításához."
+    ]
+  },
   "schedule": {
     "title": "Ütemezés beállítása egy ügynöknek",
     "steps": [

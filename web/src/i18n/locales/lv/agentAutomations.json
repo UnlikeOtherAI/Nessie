@@ -31,6 +31,17 @@
       "<strong>Manuāls</strong> — tikai tad, kad kāds nospiež <strong>Palaist tagad</strong>."
     ]
   },
+  "ticketTriggerStatus": {
+    "title": "Pieteikuma palaidēja statuss",
+    "text": "Sarkans X blakus palaidējam piešķirtā pieteikumā nozīmē, ka kārtula ir apturēta vai izņemta no lietošanas."
+  },
+  "inboxReaders": {
+    "title": "Iesūtnes lasītāji",
+    "items": [
+      "Atveriet pievienoto e-pasta kontu. Sadaļā <strong>Mapju darbības</strong> izvēlieties vienu vai vairākus aģentus sadaļā <strong>Iesūtnes lasītāji</strong>.",
+      "Ja iesūtne pārmanto darbību, katrs izvēlētais aģents lasa jaunos e-pastus, kam var piekļūt. Iesūtnei atsevišķi iestatītai darbībai ir prioritāte. Notīriet sarakstu, lai atjaunotu pastkastes noklusējuma darbību."
+    ]
+  },
   "schedule": {
     "title": "Ieplānojiet aģentam grafiku",
     "steps": [

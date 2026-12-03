@@ -31,6 +31,17 @@
       "<strong>Manual</strong> — hanya saat seseorang menekan <strong>Jalankan sekarang</strong>."
     ]
   },
+  "ticketTriggerStatus": {
+    "title": "Status pemicu tiket",
+    "text": "Tanda X merah di samping pemicu pada tiket yang sudah ditugaskan berarti aturan dijeda atau dihentikan permanen."
+  },
+  "inboxReaders": {
+    "title": "Pembaca kotak masuk",
+    "items": [
+      "Buka akun email yang terhubung. Di <strong>Tindakan folder</strong>, pilih satu atau beberapa agen di <strong>Pembaca kotak masuk</strong>.",
+      "Jika kotak masuk mewarisi tindakan, setiap agen terpilih membaca email baru yang dapat diaksesnya. Tindakan khusus kotak masuk diutamakan. Kosongkan daftar untuk memulihkan tindakan default kotak surat."
+    ]
+  },
   "schedule": {
     "title": "Jadwalkan agen",
     "steps": [

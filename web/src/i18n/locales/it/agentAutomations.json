@@ -31,6 +31,17 @@
       "<strong>Manuale</strong> — solo quando qualcuno preme <strong>Esegui ora</strong>."
     ]
   },
+  "ticketTriggerStatus": {
+    "title": "Stato del trigger del ticket",
+    "text": "Una X rossa accanto al trigger di un ticket assegnato indica che la regola è in pausa o ritirata."
+  },
+  "inboxReaders": {
+    "title": "Agenti per la posta in arrivo",
+    "items": [
+      "Apri l’account email collegato. In <strong>Azioni delle cartelle</strong>, scegli uno o più agenti in <strong>Agenti per la posta in arrivo</strong>.",
+      "Se la cartella eredita l’azione, ogni agente selezionato legge le nuove email a cui ha accesso. Un’azione impostata appositamente per la cartella ha la precedenza. Svuota l’elenco per ripristinare l’azione predefinita della casella."
+    ]
+  },
   "schedule": {
     "title": "Mettere un agente in pianificazione",
     "steps": [

@@ -31,6 +31,17 @@
       "<strong>Manuell</strong> — bare når noen trykker på <strong>Kjør nå</strong>."
     ]
   },
+  "ticketTriggerStatus": {
+    "title": "Status for saksutløseren",
+    "text": "Et rødt kryss ved utløseren på en tildelt sak betyr at regelen er satt på pause eller tatt ut av bruk."
+  },
+  "inboxReaders": {
+    "title": "Innbokslesere",
+    "items": [
+      "Åpne den tilkoblede e-postkontoen. Under <strong>Mappehandlinger</strong> velger du én eller flere agenter i <strong>Innbokslesere</strong>.",
+      "Hvis innboksen arver handlingen, leser hver valgt agent nye e-poster den har tilgang til. En egen handling for innboksen har forrang. Tøm listen for å gjenopprette postkassens standardhandling."
+    ]
+  },
   "schedule": {
     "title": "Sett en agent på en tidsplan",
     "steps": [

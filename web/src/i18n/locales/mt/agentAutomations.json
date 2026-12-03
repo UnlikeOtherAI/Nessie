@@ -31,6 +31,17 @@
       "<strong>Manwali</strong> — biss meta xi ħadd jagħfas <strong>Mexxi issa</strong>."
     ]
   },
+  "ticketTriggerStatus": {
+    "title": "Status tal-iskattatur tal-biljett",
+    "text": "X ħamra ħdejn l-iskattatur fuq biljett assenjat tfisser li r-regola twaqqfet temporanjament jew tneħħiet mill-użu."
+  },
+  "inboxReaders": {
+    "title": "Qarrejja tal-inbox",
+    "items": [
+      "Iftaħ il-kont tal-email konness. Taħt <strong>Azzjonijiet għall-folders</strong>, agħżel aġent wieħed jew aktar f’<strong>Qarrejja tal-inbox</strong>.",
+      "Jekk l-inbox tiret l-azzjoni, kull aġent magħżul jaqra l-messaġġi ġodda li għandu aċċess għalihom. Azzjoni speċifika għall-inbox tieħu prijorità. Battal il-lista biex terġa’ tuża l-azzjoni prestabbilita tal-kaxxa postali."
+    ]
+  },
   "schedule": {
     "title": "Poġġi aġent fuq skeda",
     "steps": [

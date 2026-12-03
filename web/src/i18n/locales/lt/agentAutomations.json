@@ -31,6 +31,17 @@
       "<strong>Rankinis</strong> — tik tada, kai kas nors paspaudžia <strong>Paleisti dabar</strong>."
     ]
   },
+  "ticketTriggerStatus": {
+    "title": "Užduoties paleidiklio būsena",
+    "text": "Raudonas X šalia priskirtos užduoties paleidiklio reiškia, kad taisyklė pristabdyta arba galutinai išjungta."
+  },
+  "inboxReaders": {
+    "title": "Gautųjų laiškų skaitytojai",
+    "items": [
+      "Atidarykite prijungtą el. pašto paskyrą. Skiltyje <strong>Aplankų veiksmai</strong> pasirinkite vieną ar kelis agentus dalyje <strong>Gautųjų laiškų skaitytojai</strong>.",
+      "Jei gautųjų aplankas perima veiksmą, kiekvienas pasirinktas agentas skaito naujus laiškus, kuriuos gali pasiekti. Pirmenybė teikiama aplankui tiesiogiai nustatytam veiksmui. Išvalykite sąrašą, kad atkurtumėte numatytąjį pašto dėžutės veiksmą."
+    ]
+  },
   "schedule": {
     "title": "Nustatykite agentui tvarkaraštį",
     "steps": [

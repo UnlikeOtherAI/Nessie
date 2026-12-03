@@ -31,6 +31,17 @@
       "<strong>Ručno</strong> — samo kada neko pritisne <strong>Pokreni odmah</strong>."
     ]
   },
+  "ticketTriggerStatus": {
+    "title": "Status okidača zadatka",
+    "text": "Crveni X pored okidača na dodeljenom zadatku znači da je pravilo pauzirano ili trajno povučeno."
+  },
+  "inboxReaders": {
+    "title": "Čitaoci dolazne pošte",
+    "items": [
+      "Otvorite povezani nalog e-pošte. U odeljku <strong>Radnje za fascikle</strong> izaberite jednog ili više agenata pod <strong>Čitaoci dolazne pošte</strong>.",
+      "Ako prijemno sanduče nasleđuje radnju, svaki izabrani agent čita nove poruke kojima ima pristup. Radnja posebno podešena za prijemno sanduče ima prednost. Ispraznite listu da vratite podrazumevanu radnju poštanskog sandučeta."
+    ]
+  },
   "schedule": {
     "title": "Stavite agenta na raspored",
     "steps": [

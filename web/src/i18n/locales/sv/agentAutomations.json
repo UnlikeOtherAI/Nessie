@@ -31,6 +31,17 @@
       "<strong>Manuell</strong> — bara när någon trycker på <strong>Kör nu</strong>."
     ]
   },
+  "ticketTriggerStatus": {
+    "title": "Status för ärendets utlösare",
+    "text": "Ett rött kryss bredvid utlösaren på ett tilldelat ärende betyder att regeln har pausats eller tagits ur bruk."
+  },
+  "inboxReaders": {
+    "title": "Agenter som läser inkorgen",
+    "items": [
+      "Öppna det anslutna e-postkontot. Under <strong>Mappåtgärder</strong> väljer du en eller flera agenter i <strong>Agenter som läser inkorgen</strong>.",
+      "Om inkorgen ärver åtgärden läser varje vald agent ny e-post som den har tillgång till. En särskild åtgärd för inkorgen har företräde. Töm listan för att återställa brevlådans standardåtgärd."
+    ]
+  },
   "schedule": {
     "title": "Lägg en agent på ett schema",
     "steps": [

@@ -31,6 +31,17 @@
       "<strong>Manuálne</strong> — iba keď niekto stlačí <strong>Spustiť teraz</strong>."
     ]
   },
+  "ticketTriggerStatus": {
+    "title": "Stav spúšťača tiketu",
+    "text": "Červený krížik vedľa spúšťača na priradenom tikete znamená, že pravidlo je pozastavené alebo vyradené."
+  },
+  "inboxReaders": {
+    "title": "Čitatelia doručenej pošty",
+    "items": [
+      "Otvorte pripojený e-mailový účet. V časti <strong>Akcie priečinkov</strong> vyberte jedného alebo viacerých agentov v položke <strong>Čitatelia doručenej pošty</strong>.",
+      "Ak priečinok doručenej pošty preberá akciu, každý vybratý agent číta nové správy, ku ktorým má prístup. Prednosť má akcia nastavená priamo pre priečinok. Vyprázdnením zoznamu obnovíte predvolenú akciu schránky."
+    ]
+  },
   "schedule": {
     "title": "Nastavte agentovi plán",
     "steps": [

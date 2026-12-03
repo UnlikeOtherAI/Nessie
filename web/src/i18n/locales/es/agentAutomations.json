@@ -31,6 +31,17 @@
       "<strong>Manual</strong> — solo cuando alguien pulsa <strong>Ejecutar ahora</strong>."
     ]
   },
+  "ticketTriggerStatus": {
+    "title": "Estado del disparador de la incidencia",
+    "text": "Una X roja junto al disparador de una incidencia asignada indica que la regla está en pausa o se ha retirado."
+  },
+  "inboxReaders": {
+    "title": "Agentes para la bandeja de entrada",
+    "items": [
+      "Abre la cuenta de correo conectada. En <strong>Acciones de carpetas</strong>, elige uno o varios agentes en <strong>Agentes para la bandeja de entrada</strong>.",
+      "Si la bandeja hereda la acción, cada agente seleccionado lee los mensajes nuevos a los que tiene acceso. Una acción configurada explícitamente para la bandeja tiene prioridad. Vacía la lista para restaurar la acción predeterminada del buzón."
+    ]
+  },
   "schedule": {
     "title": "Poner un agente en una programación",
     "steps": [
