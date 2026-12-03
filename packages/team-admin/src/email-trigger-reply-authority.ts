@@ -119,8 +119,9 @@ export const readEmailReplyAccount = async (
     id: reference.id, organizationId: owner.organizationId, teamId: owner.teamId,
     ownerUserId: owner.userId, provider: receiving ? 'google' : { in: ['google', 'microsoft'] }, status: 'active',
   }, select: { externalUserId: true, externalTenantId: true, provider: true,
-    grantedScopes: true, disabledCapabilities: true, mailAutomationSettings: true } })
-  if (!row) throw new EmailTriggerReplyError()
+    grantedScopes: true, disabledCapabilities: true, mailAutomationSettings: true,
+    sharedClientsEndpoint: { select: { id: true } } } })
+  if (!row || receiving && row.sharedClientsEndpoint) throw new EmailTriggerReplyError()
   if (receiving && resolveMailAutomationAction(row.mailAutomationSettings, owner.teamId, ['INBOX']) !== 'none') {
     throw new EmailTriggerReplyError()
   }

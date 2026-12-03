@@ -1001,6 +1001,11 @@
       }
     }
   },
+  "managedSource": {
+    "responder": "Clients channel responder",
+    "service": "Clients service request",
+    "inbound": "Incoming agent email"
+  },
   "emailReceived": {
     "readAccessRequired": "This agent needs mailbox read access and enabled mail tools before it can review arrivals.",
     "openAccountAccess": "Open account Access",

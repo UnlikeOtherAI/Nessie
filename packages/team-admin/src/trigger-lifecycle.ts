@@ -374,11 +374,15 @@ export const updateAgentTrigger = async (
     where: { AND: [agentTriggerScopeWhere(scope), { deliveries: { none: { source: EXPLICIT_START_DELIVERY } } }] },
     select: {
       agent: { select: { agentKind: true } },
-      agentId: true, config: true, enabled: true, eventName: true, id: true, scopeRef: true, targetChannelId: true,
+      agentId: true, config: true, enabled: true, eventName: true, id: true, managedSourceKey: true, scopeRef: true, targetChannelId: true,
       targetThreadId: true, type: true, signingSecret: true, status: true,
     },
   })
   if (!existing) return null
+  if (existing.managedSourceKey) {
+    throw new TriggerConfigRefusalError([{ path: 'config',
+      reason: 'Change this trigger through the mailbox or Clients channel that owns it.' }])
+  }
   if (existing.type === 'webhook' && isJsonRecord(existing.config) && existing.config.sentry
     && (existing.status === 'needs_reauthorization' && (input.enabled !== undefined || input.status !== undefined)
       || existing.status === 'error' && (input.enabled === true || input.status === 'active'))) {
@@ -474,8 +478,8 @@ export const deleteAgentTrigger = async (
   options: AgentTriggerWriteOptions = {},
 ): Promise<boolean> => {
   return prisma.$transaction(async (tx) => {
-    const trigger = await tx.agentTrigger.findFirst({ where: agentTriggerScopeWhere(scope), select: { id: true, type: true, agentId: true } })
-    if (!trigger) return false
+    const trigger = await tx.agentTrigger.findFirst({ where: agentTriggerScopeWhere(scope), select: { id: true, type: true, agentId: true, managedSourceKey: true } })
+    if (!trigger || trigger.managedSourceKey) return false
     if (trigger.type === 'ticket_changed' && trigger.agentId) {
       await lockBoardResearchAgent(tx, trigger.agentId)
       const retired = await tx.agentTrigger.updateMany({

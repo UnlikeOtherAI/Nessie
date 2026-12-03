@@ -203,7 +203,9 @@ export const AgentTriggerPanel = ({
   // and its done one-offs are two reads, the second a page at a time.
   const listed = dashboardId ? dashboardTriggers.data ?? []
     : threadId ? agentTriggers.filter(trigger => trigger.targetThreadId === threadId) : agentTriggers
-  const live = listed.filter(trigger => !trigger.done)
+  const emailSources = dashboardId ? [] : sources.data ?? []
+  const represented = new Set(emailSources.map(source => source.triggerId))
+  const live = listed.filter(trigger => !trigger.done && !represented.has(trigger.id))
   const doneRows: DoneScheduleRow[] = dashboardId
     ? listed.filter(trigger => trigger.done).map(trigger => ({ lastOutcome: null, trigger }))
     : done.items
@@ -211,7 +213,6 @@ export const AgentTriggerPanel = ({
   const hasDone = doneRows.length > 0 || (!dashboardId && (done.page > 0 || done.query.isError))
   const readOnly = Boolean(dashboardId) || !isOrganizationAdmin
   const groups = groupTriggers(live)
-  const emailSources = dashboardId ? [] : sources.data ?? []
   if (hasDone && !groups.some(group => group.key === 'time')) {
     groups.unshift({ key: 'time', triggers: [] })
   }

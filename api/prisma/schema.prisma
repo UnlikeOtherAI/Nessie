@@ -6178,6 +6178,7 @@ model AgentTrigger {
   launchRevision String @default(dbgenerated("next_trigger_launch_revision()")) @map("launch_revision")
   admittedMailboxId String? @unique @map("admitted_mailbox_id") @db.Uuid
   admittedMailbox AgentMailbox? @relation(fields: [admittedMailboxId], references: [id], onDelete: Cascade)
+  managedSourceKey String? @unique @map("managed_source_key")
   personalInferenceAuthorization Json? @map("personal_inference_authorization")
   personalInferenceAuthorizationRevision Int @default(0) @map("personal_inference_authorization_revision")
   guestBookingAllocationId String?                   @map("guest_booking_allocation_id") @db.Uuid
@@ -6259,6 +6260,7 @@ model AgentTrigger {
   mcpDependencies          AgentTriggerMcpDependency[]
   subjectThreads           AgentTriggerSubjectThread[]
   emailReplyConsents       EmailTriggerReplyConsent[]
+  emailReplyOwners         EmailTriggerReplyOwner[]
 
   @@index([agentId, createdAt])
   @@index([agentId, enabled, status])
@@ -11858,6 +11860,16 @@ enum SendAuthorizationMode {
   judged
 }
 
+/// The automatic reply trigger that holds one provider conversation.
+model EmailTriggerReplyOwner {
+  key       String @id
+  triggerId String @map("trigger_id") @db.Uuid
+  trigger AgentTrigger @relation(fields: [triggerId], references: [id], onDelete: Cascade)
+
+  @@index([triggerId])
+  @@map("email_trigger_reply_owners")
+}
+
 /// Owner-reviewed, exact email-trigger reply permission. This never grants general sending.
 model EmailTriggerReplyConsent {
   id             String       @id @default(uuid()) @db.Uuid
@@ -15696,6 +15708,8 @@ model CommsStream {
 }
 
 model CommsConversation {
+  /// Agent holding the reply turn across all streams of this conversation.
+  replyOwnerAgentId String? @map("reply_owner_agent_id") @db.Uuid
   awaitingFirstReply Boolean @default(false) @map("awaiting_first_reply")
   questions CommsQuestion[]
   crmSuggestions CommsCrmMessageSuggestion[]

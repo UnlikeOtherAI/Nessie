@@ -18,6 +18,7 @@ import {
   COMMS_RESPONDER_MODES, isCommsResponderMode, listAgentClientChannels, type AgentClientChannel,
 } from './comms-channel-responder.js'
 import { bindCommsRoomAgent, ensureCommsEndpointRoom, unbindCommsRoomAgents } from './comms-endpoint-room.js'
+import { ensureManagedMailTrigger, pauseManagedClientsResponder } from './managed-mail-trigger.js'
 import { advanceCommsEndpointFences } from './comms-reply-admission.js'
 import { listCommsQuestionChannels } from './comms-question-target.js'
 import { normalizeToolPolicy } from './agent-tool-policy-core.js'
@@ -166,6 +167,7 @@ export const setCommsEndpointAgentAccess = async (
           endpointId: endpoint.id, ...(input.mode === null ? {} : { agentId: { not: input.agentId } }),
         } })
         for (const row of prior) {
+          await pauseManagedClientsResponder(tx, row.id)
           await tx.commsEndpointAgentAccess.delete({ where: { id: row.id } })
           await unbindCommsRoomAgents(tx, { roomChannelId: endpoint.roomChannelId, agentIds: [row.agentId] })
           await recordAccessChange(tx, { organizationId: input.organizationId, endpointId: endpoint.id,
@@ -177,13 +179,14 @@ export const setCommsEndpointAgentAccess = async (
         }
       }
       const key = { endpointId_agentId: { endpointId: endpoint.id, agentId: input.agentId } }
-      const existing = await tx.commsEndpointAgentAccess.findUnique({ where: key, select: { mode: true } })
+      const existing = await tx.commsEndpointAgentAccess.findUnique({ where: key, select: { id: true, mode: true } })
       const change = {
         organizationId: input.organizationId, endpointId: endpoint.id,
         actorUserId: input.actorUserId, agentId: input.agentId, from: existing?.mode ?? null, to: input.mode,
       }
       if (input.mode === null) {
         if (!existing) return { agentId: input.agentId, mode: null }
+        await pauseManagedClientsResponder(tx, existing.id)
         await tx.commsEndpointAgentAccess.delete({ where: key })
         await unbindCommsRoomAgents(tx, { roomChannelId: endpoint.roomChannelId, agentIds: [input.agentId] })
         await advanceCommsEndpointFences(tx, endpoint.id)
@@ -231,6 +234,7 @@ export const setCommsEndpointAgentAccess = async (
             endpointId: endpoint.id, agentId: { not: input.agentId }, mode: { in: [...COMMS_RESPONDER_MODES] },
           } })
           for (const row of prior) {
+            await pauseManagedClientsResponder(tx, row.id)
             await tx.commsEndpointAgentAccess.delete({ where: { id: row.id } })
             await unbindCommsRoomAgents(tx, { roomChannelId: endpoint.roomChannelId, agentIds: [row.agentId] })
             await recordAccessChange(tx, { ...change, agentId: row.agentId, from: row.mode, to: null })
@@ -268,6 +272,9 @@ export const setCommsEndpointAgentAccess = async (
         })
       }
       if (room) await bindCommsRoomAgent(tx, { channelId: room.id, agentId: input.agentId })
+      if (!isCommsResponderMode(input.mode)) await pauseManagedClientsResponder(tx, access.id)
+      else if (room) await ensureManagedMailTrigger(tx, { source: 'clients.reply', sourceId: access.id,
+        agentId: input.agentId, channelId: room.id, endpointId: endpoint.id }, true)
       // Every save, the instructions included, moves the fence: a reply prepared
       // under the old role or the old instructions is not sent.
       await advanceCommsEndpointFences(tx, endpoint.id)

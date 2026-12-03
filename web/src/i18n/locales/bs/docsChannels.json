@@ -85,6 +85,7 @@
       "Za timski kanal postavke adrese se zatim otvaraju na <strong>Podijeli s</strong> i nazivu vašeg tima. Dovršite tamo, kako je opisano u <share>Podijelite kanal s timom</share>."
     ],
     "after": [
+      "U postavkama poštanskog sandučeta otvorite radnje za dolaznu poštu i odaberite agente koji će primati nove poruke. Da sami odgovorite, otvorite razgovor u Klijentima i odaberite preuzimanje.",
       "Kod e-pošte agent priprema odgovore, a osoba uvijek pritisne Pošalji.",
       "Ako postoje zajednička sandučad tima koja možete dodati, izbor <strong>Tim</strong> ih navodi pod <strong>Poštansko sanduče</strong>. Izaberite jedno i pritisnite <strong>Dodaj poštansko sanduče</strong>, ili pritisnite <strong>Dodaj adresu e-pošte</strong> da povežete novu.",
       "Zajedničko sanduče tima dodano na taj način počinje kao <strong>Samo za čitanje</strong>. Kad ništa drugo više ne odgovara s te adrese, popunite <strong>Počni slati iz Nessieja</strong> i pritisnite <strong>Aktiviraj slanje</strong>. Pod <strong>Čita dolaznu poštu kao</strong> izaberite nekoga ko ostaje u timu; Nessie čita sanduče s njegovim pristupom.",

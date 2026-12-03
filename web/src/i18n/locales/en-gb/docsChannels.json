@@ -85,6 +85,7 @@
       "For a team channel, the address's settings then open on <strong>Share with</strong> and your team's name. Finish there, as described in <share>Share a channel with your team</share>."
     ],
     "after": [
+      "In the mailbox settings, open <strong>Incoming mail actions</strong> and choose the agents under <strong>Inbox readers</strong>. To answer a Clients email yourself, open the conversation and press <strong>Take over</strong>.",
       "On email, an agent prepares replies and a person always presses Send.",
       "If there are team mailboxes you can add, choosing <strong>Team</strong> lists them under <strong>Mailbox</strong>. Pick one and press <strong>Add mailbox</strong>, or press <strong>Add email address</strong> to connect a new one.",
       "A team mailbox added that way starts as <strong>Read only</strong>. When nothing else answers from that address any more, fill in <strong>Start sending from Nessie</strong> and press <strong>Activate sending</strong>. Under <strong>Reads incoming mail as</strong>, choose someone who stays on the team; Nessie reads the mailbox with their access.",
