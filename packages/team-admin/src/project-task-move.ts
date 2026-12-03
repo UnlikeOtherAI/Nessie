@@ -276,20 +276,12 @@ export const moveProjectTaskToColumn = async (
     // Where the ticket rendered before the move — on its home board, which is
     // the board it leaves when the drop is onto another board's column.
     const fromColumnId = await resolveHomeColumnId(tx, { ...existing, ...current, boardId: leaving.boardId })
-    const unassigned = !current.assigneeUserId && !current.assigneeAgentId
-    const pickupAssignment = unassigned ? await resolvePickupAssignment(tx, {
-      ...scope, taskId: existing.id, boardId: column.board.id, toColumnId: column.id,
-      fromColumnId, actorId: input.actorId, actorContext: input.actorContext, origin: input.origin,
-    }) : null
-    const autoAssignee = pickupAssignment
-      ? { assigneeUserId: null, assigneeAgentId: pickupAssignment.agentId }
-      : !existing.externalLink && unassigned && target === 'in_progress' ? mover : null
-    const taskData = { ...autoAssignee, ...(materializesBoard ? { boardId: column.board.id } : {}) }
+    const boardData = materializesBoard ? { boardId: column.board.id } : {}
     if (needsTransition) {
       const { count } = await tx.task.updateMany({
         where: { id: existing.id, organizationId: input.organizationId,
           status: confirmedStatus ?? existing.status, externalLink: confirmation },
-        data: { status: confirmedStatus ?? target as TaskStatus, ...taskData },
+        data: { status: confirmedStatus ?? target as TaskStatus, ...boardData },
       })
       if (count === 0) return null
       await recordTaskEvent(tx, {
@@ -304,20 +296,9 @@ export const moveProjectTaskToColumn = async (
         },
         scope,
       })
-    } else if (Object.keys(taskData).length > 0) {
-      await tx.task.update({ where: { id: existing.id }, data: taskData })
+    } else if (materializesBoard) {
+      await tx.task.update({ where: { id: existing.id }, data: boardData })
     }
-    if (pickupAssignment) {
-      await recordPickupAssignment(tx, { taskId: existing.id, scope, pickup: pickupAssignment })
-    } else if (autoAssignee) {
-      await recordTaskEvent(tx, {
-        taskId: existing.id,
-        eventType: 'assigned',
-        payload: { ...authorship, ...autoAssignee, reason: 'moved_to_in_progress' },
-        scope,
-      })
-    }
-
     await tx.taskBoardPlacement.upsert({
       where: { taskId_boardId: { taskId: existing.id, boardId: column.board.id } },
       create: {
@@ -344,6 +325,27 @@ export const moveProjectTaskToColumn = async (
       // label by name, the type by name and role, created when missing.
       await rehomeTaskLabels(tx, { id: existing.id }, column.board, authorship.by)
       await rehomeTaskType(tx, { id: existing.id }, column.board, authorship)
+    }
+
+    // Evaluate the same destination type the dispatcher will read after commit.
+    const unassigned = !current.assigneeUserId && !current.assigneeAgentId
+    const pickupAssignment = unassigned ? await resolvePickupAssignment(tx, {
+      ...scope, taskId: existing.id, boardId: column.board.id, toColumnId: column.id,
+      fromColumnId, actorId: input.actorId, actorContext: input.actorContext, origin: input.origin,
+    }) : null
+    const autoAssignee = pickupAssignment
+      ? { assigneeUserId: null, assigneeAgentId: pickupAssignment.agentId }
+      : !existing.externalLink && unassigned && target === 'in_progress' ? mover : null
+    if (autoAssignee) await tx.task.update({ where: { id: existing.id }, data: autoAssignee })
+    if (pickupAssignment) {
+      await recordPickupAssignment(tx, { taskId: existing.id, scope, pickup: pickupAssignment })
+    } else if (autoAssignee) {
+      await recordTaskEvent(tx, {
+        taskId: existing.id,
+        eventType: 'assigned',
+        payload: { ...authorship, ...autoAssignee, reason: 'moved_to_in_progress' },
+        scope,
+      })
     }
 
     // The public move contract treats an omitted position as append.  A raw
