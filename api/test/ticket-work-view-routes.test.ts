@@ -123,19 +123,30 @@ const withRoutes = async (
     s: Seeded
     prisma: PrismaClient
   }) => Promise<void>,
+  beforeStartTransaction?: (prisma: PrismaClient) => Promise<void>,
 ) => {
   const prisma = new PrismaClient()
   const s = await seed(prisma)
   let viewer = { id: s.editor.id, roles: ['member'] }
   const accessible = () => (viewer.id === s.outsider.id ? [] : [s.project.id])
   const app = Fastify({ logger: false })
+  if (beforeStartTransaction) app.addHook('onRequest', async (request) => { request.authenticatedWith = 'session' })
+  const routePrisma = beforeStartTransaction ? new Proxy(prisma, {
+    get(target, property, receiver) {
+      if (property !== '$transaction') return Reflect.get(target, property, receiver)
+      return async (...args: unknown[]) => {
+        await beforeStartTransaction(prisma)
+        return Reflect.apply(prisma.$transaction, prisma, args)
+      }
+    },
+  }) : prisma
   const authority = createLocalHumanAuthorityFixture(prisma)
   registerTicketWorkRoutes(app, {
     ...authority,
     isProjectAccessibleToActor: async (_actor: unknown, projectId: string) => accessible().includes(projectId),
     listAccessibleProjectIds: async () => accessible(),
     taskVisibilityFor: async () => ({ accessibleProjectIds: accessible(), actorUserId: viewer.id, teamId: s.teamId }),
-    prisma,
+    prisma: routePrisma,
     requireActorContext: () => ({
       actor: { actorType: 'user', actorId: viewer.id, roles: viewer.roles },
       actionContext: { requestId: randomUUID() },
@@ -245,6 +256,33 @@ dbTest('a move that started nothing is said on the ticket until work starts afte
     assert.equal((await readFailed()).data.lastSkip, null, 'a failure still being retried is not the ticket\'s news yet')
     await prisma.agentTrigger.update({ where: { id: s.trigger.id }, data: { status: 'error', enabled: false } })
     assert.equal((await readFailed()).data.lastSkip?.reason, 'trigger_failed')
+  })
+})
+
+dbTest('a Start request cannot adopt a newer assignment to the same agent', async () => {
+  let ticketId: string | undefined
+  let originalAgentId: string | undefined
+  let otherAgentId: string | undefined
+  let raced = false
+  await withRoutes(async ({ app, as, prisma, s }) => {
+    as(s.editor.id, ['owner'])
+    originalAgentId = s.cto.id
+    otherAgentId = s.reviewer.id
+    const task = await prisma.task.create({ data: { organizationId: s.organization.id, projectId: s.project.id,
+      assigneeAgentId: originalAgentId, assignmentRevision: 7, assignmentTriggerIds: [s.trigger.id], title: 'Start race' } })
+    ticketId = task.id
+    await prisma.agentTrigger.update({ where: { id: s.trigger.id },
+      data: { config: { boardId: s.board.id, onAssignment: true } } })
+    const response = await app.inject({ method: 'POST', url: `/api/tasks/${ticketId}/work/start/${s.trigger.id}` })
+    assert.equal(raced, true)
+    assert.equal(response.statusCode, 409)
+    assert.equal(response.json().error.code, 'TICKET_START_CHANGED')
+    assert.equal(await prisma.taskEvent.count({ where: { taskId: ticketId, eventType: 'work_start_requested' } }), 0)
+  }, async (prisma) => {
+    if (raced || !ticketId || !originalAgentId || !otherAgentId) return
+    raced = true
+    await prisma.task.update({ where: { id: ticketId }, data: { assigneeAgentId: otherAgentId, assignmentRevision: 8 } })
+    await prisma.task.update({ where: { id: ticketId }, data: { assigneeAgentId: originalAgentId, assignmentRevision: 9 } })
   })
 })
 

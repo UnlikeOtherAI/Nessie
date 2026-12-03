@@ -1,9 +1,11 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
+import { StaleTriggerLaunchError } from '@nessie/db'
+import { QueueRetryAfterError } from '@nessie/runtime'
 import type { TicketTriggerDeliveryPayload, TicketTriggerSkipReason } from '@nessie/schemas'
 
 import type { TicketTriggerDecision } from './ticket-trigger-decision.js'
 import type { TicketWorkSeamOutcome } from './ticket-work-seam.js'
-import { recordTriggerRunFailure, upsertDelivery, type RetryContext } from './trigger-run.js'
+import { recordTriggerRunFailure, type RetryContext } from './trigger-run.js'
 
 /**
  * One ticket-trigger decision as exactly one `agent_trigger_deliveries` row
@@ -78,6 +80,7 @@ export const settleTicketDelivery = async (
     act?: SeamAct
     /** Dependency admission happened before locks; preserve its error through ordinary settlement. */
     preparationError?: unknown
+    launchRevision?: string
     claim?: SettleClaim
     retry?: RetryContext
   },
@@ -100,13 +103,17 @@ export const settleTicketDelivery = async (
         await markSkipped(tx, input.retry.reuseDeliveryId, stale, 'no_longer_applies')
         return
       }
-      const delivery = await upsertDelivery(tx, {
-        dedupeKey,
-        payload,
-        retry: input.retry,
-        source: decision.source,
-        triggerId,
-      })
+      const pending = { payload, source: decision.source, status: 'pending' as const }
+      const delivery = input.retry?.reuseDeliveryId
+        ? await tx.agentTriggerDelivery.update({
+            where: { id: input.retry.reuseDeliveryId },
+            data: { ...pending, errorMessage: null },
+            select: { id: true },
+          })
+        : await tx.agentTriggerDelivery.create({
+            data: { ...pending, triggerId, dedupeKey },
+            select: { id: true },
+          })
       if (input.preparationError) throw input.preparationError
       if (decision.kind === 'skip') {
         await markSkipped(tx, delivery.id, payload, decision.reason)
@@ -131,12 +138,16 @@ export const settleTicketDelivery = async (
       await tx.agentTrigger.update({ where: { id: triggerId }, data: { lastFiredAt: new Date() } })
     })
   } catch (error) {
+    if (error instanceof StaleTriggerLaunchError) {
+      throw new QueueRetryAfterError(error.message, 1_000, { cause: error })
+    }
     // Another worker settled the same event for this trigger first, or holds
     // the thing it is about.
     if (error instanceof ClaimLost || (!input.retry && isUniqueViolation(error))) return
     await recordTriggerRunFailure(prisma, {
       dedupeKey,
       error,
+      launchRevision: input.launchRevision,
       payload,
       retry: input.retry,
       source: decision.source,
