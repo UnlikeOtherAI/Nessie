@@ -424,7 +424,8 @@ export const loadBoardTicketWork = async (
   ])
   const actors = await actorDisplays(prisma, input,
     [...triggers.flatMap((row) => row.agent ? [row.agent.id] : []), ...newest.map((row) => row.agent.id)])
-  const parsedRules = new Map(triggers.map(trigger => [trigger.id, TicketChangedStoredConfigSchema.safeParse(trigger.config)]))
+  const parsedRules = new Map(triggers.map(trigger =>
+    [trigger.id, TicketChangedStoredConfigSchema.safeParse(trigger.config)] as const))
   const inactiveByAgent = new Map<string, (typeof triggers)[number][]>()
   for (const trigger of triggers) {
     if (!trigger.agent || actors.get(trigger.agent.id)?.kind !== 'agent'
@@ -473,7 +474,8 @@ export const loadBoardTicketWork = async (
   const columnIds = new Set(columns.map((column) => column.id))
   const pickups = triggers.flatMap((trigger) => {
     const parsed = parsedRules.get(trigger.id)
-    if (!trigger.agent || actors.get(trigger.agent.id)?.kind !== 'agent' || !parsed?.success || !parsed.data.pickup) return []
+    if (!trigger.agent || actors.get(trigger.agent.id)?.kind !== 'agent'
+      || !parsed?.success || !parsed.data.pickup) return []
     const agent = trigger.agent
     return parsed.data.pickup.columnIds
       .filter((columnId) => columnIds.has(columnId))

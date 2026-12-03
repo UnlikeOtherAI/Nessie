@@ -67,8 +67,8 @@ test('text that a card replaces matches the web and is kept when the card is onl
 
 test('a part this build cannot draw, or a graph naming one, hands the conversation to the web', () => {
   const dispatcher = ios('ChatCards.swift')
-  assert.match(dispatcher,
-    /plan\.unknown > 0 \|\| plan\.components\.contains \{\s*!ChatCardCatalogue\.webHandoff\.contains\(\$0\) && !Self\.draws/)
+  const unsupported = '!ChatCardCatalogue.webHandoff.contains($0) && !Self.draws($0)'
+  assert.ok(dispatcher.replace(/\s+/g, ' ').includes(`plan.unknown > 0 || plan.components.contains { ${unsupported} }`))
   assert.match(dispatcher, /plan\.hasWebHandoff \|\| Self\.needsTextVersion\(plan\)/)
   assert.match(dispatcher, /if let openInWeb, needsWeb \{ ChatCardLink\(title: L\("Open conversation"\)/)
   assert.match(dispatcher, /credits_exhausted/)
