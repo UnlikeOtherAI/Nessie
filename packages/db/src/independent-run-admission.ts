@@ -39,19 +39,23 @@ const contributorIsCurrent = (deliveryId: Prisma.Sql, triggerId: Prisma.Sql = Pr
       AND ${deliveryIsRunnable})
 `
 
-const runContributorsAreCurrent = Prisma.sql`
-  (r.trigger_delivery_id IS NULL OR
-    ${contributorIsCurrent(Prisma.sql`r.trigger_delivery_id`, Prisma.sql`r.trigger_id`)})
+const contributorsAreCurrent = (alias: 'r' | 'parent' | 'workflow_parent') => {
+  const row = Prisma.raw(alias)
+  return Prisma.sql`
+  (${row}.trigger_delivery_id IS NULL OR
+    ${contributorIsCurrent(Prisma.sql`${row}.trigger_delivery_id`, Prisma.sql`${row}.trigger_id`)})
   AND NOT EXISTS (
     SELECT 1 FROM (
-      SELECT DISTINCT id FROM unnest(r.drained_trigger_delivery_ids || COALESCE((
-        SELECT receipt.trigger_delivery_ids FROM independent_run_admission_receipts receipt WHERE receipt.run_id = r.id
+      SELECT DISTINCT id FROM unnest(${row}.drained_trigger_delivery_ids || COALESCE((
+        SELECT receipt.trigger_delivery_ids FROM independent_run_admission_receipts receipt WHERE receipt.run_id = ${row}.id
       ), ARRAY[]::uuid[])) AS retained(id)
-      WHERE id IS DISTINCT FROM r.trigger_delivery_id
+      WHERE id IS DISTINCT FROM ${row}.trigger_delivery_id
     ) contributor
     WHERE NOT ${contributorIsCurrent(Prisma.sql`contributor.id`)}
   )
 `
+}
+const runContributorsAreCurrent = contributorsAreCurrent('r')
 
 export const runTriggerContributorsAreCurrent = async (db: Reader, runId: string): Promise<boolean> => {
   const [result] = await db.$queryRaw<{ allowed: boolean }[]>(Prisma.sql`
@@ -148,7 +152,7 @@ const launchOrigin = Prisma.sql`
     JOIN threads pt ON pt.id = parent.thread_id JOIN channels pc ON pc.id = pt.channel_id
     WHERE parent.id = origin.parent_id AND parent.id IS DISTINCT FROM origin.run_id
       AND pc.organization_id = c.organization_id AND pc.team_id = c.team_id
-      AND (${runAdmissionProof('parent')})
+      AND (${runAdmissionProof('parent')}) AND (${contributorsAreCurrent('parent')})
   )
   OR EXISTS (
     SELECT 1 FROM agent_trigger_deliveries delivery
@@ -289,7 +293,7 @@ const launchOrigin = Prisma.sql`
           SELECT 1 FROM legacy_lineage WHERE id <> controller.id AND admitted_at < fence.cutoff
         ))
         OR (wc.organization_id = c.organization_id AND wc.team_id = c.team_id
-          AND (${runAdmissionProof('workflow_parent')})))
+          AND (${runAdmissionProof('workflow_parent')}) AND (${contributorsAreCurrent('workflow_parent')})))
   )
   OR EXISTS (
     SELECT 1 FROM messages kickoff
@@ -356,6 +360,8 @@ const pendingOriginIsAdmitted = Prisma.sql`(p.created_at < fence.cutoff OR ${lau
 const pendingContributorIsCurrent = Prisma.sql`
   (p.trigger_delivery_id IS NULL OR
     ${contributorIsCurrent(Prisma.sql`p.trigger_delivery_id`, Prisma.sql`p.trigger_id`)})
+  AND NOT EXISTS (SELECT 1 FROM runs parent WHERE parent.id = p.launch_parent_run_id
+    AND NOT (${contributorsAreCurrent('parent')}))
 `
 export const pendingRunSweepAdmission = () => process.env.NESSIE_INDEPENDENT_RUN_ADMISSION_MODE === 'compare'
   ? pendingContributorIsCurrent
@@ -379,7 +385,9 @@ export const recordRunAdmission = async (
   await db.$queryRaw(Prisma.sql`
     INSERT INTO independent_run_admission_receipts (run_id, verified, write_permit, trigger_delivery_ids)
     SELECT r.id, ${verified}, ${writeTarget},
-      array_remove(r.drained_trigger_delivery_ids || ARRAY[r.trigger_delivery_id, controller.trigger_delivery_id], NULL)
+      array_remove(r.drained_trigger_delivery_ids || ARRAY[r.trigger_delivery_id, controller.trigger_delivery_id,
+        parent.trigger_delivery_id] || COALESCE(parent.drained_trigger_delivery_ids, ARRAY[]::uuid[])
+        || COALESCE(parent_receipt.trigger_delivery_ids, ARRAY[]::uuid[]), NULL)
     FROM runs r
     LEFT JOIN messages kickoff ON kickoff.id = r.trigger_message_id AND kickoff.thread_id = r.thread_id
       AND kickoff.role = 'system'
@@ -388,6 +396,15 @@ export const recordRunAdmission = async (
     LEFT JOIN workflow_step_runs step ON step.id = mail.workflow_step_run_id
       AND step.workflow_run_id = mail.workflow_run_id
     LEFT JOIN workflow_runs controller ON controller.id = step.workflow_run_id
+    LEFT JOIN agent_delegations delegation ON delegation.id = r.delegation_invocation_id
+      AND (delegation.target_run_id = r.id OR delegation.continuation_run_id = r.id)
+    LEFT JOIN plans plan ON plan.id = controller.plan_id AND plan.organization_id = controller.organization_id
+    LEFT JOIN plan_steps plan_step ON plan_step.id = controller.plan_step_id AND plan_step.plan_id = plan.id
+    LEFT JOIN runs parent ON parent.id = COALESCE(r.launch_parent_run_id, r.restart_of_run_id,
+      r.continuation_of_run_id, delegation.parent_run_id, controller.parent_run_id,
+      CASE WHEN plan_step.id IS NOT NULL THEN plan.run_id END)
+    LEFT JOIN independent_run_admission_receipts parent_receipt ON parent_receipt.run_id = parent.id
+      AND parent_receipt.verified
     WHERE r.id = ${runId}::uuid
     ON CONFLICT (run_id) DO UPDATE SET
       verified = independent_run_admission_receipts.verified OR EXCLUDED.verified,

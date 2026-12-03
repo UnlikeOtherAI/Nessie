@@ -19,4 +19,6 @@ an explicit comparison. Restart all writers to return to enforcement.
 Run the `@nessie/db` suite through Builderella with a migrated isolated
 Postgres database. The focused admission regressions cover direct writes,
 ordinary chat ingress, old queue evidence, same-team causal lineage and
-generation changes to earlier contributors in a drained batch.
+generation changes to earlier contributors in a drained batch. A child inherits the
+delivery IDs of its admitted parent. Pausing that rule also stops unstarted
+descendants of a specialist, handoff or workflow, including later retries.
