@@ -20,7 +20,6 @@ import {
   ticketWorkThreadMessageOutcome,
   type BoardRecord,
   type BoardTicketWorkRecord,
-  type InactiveAssignmentRule,
   type TaskTicketWorkRecord,
   type TicketWorkChipRecord,
   type TicketWorkHistoryEntry,
@@ -31,6 +30,7 @@ import {
 } from '@nessie/schemas'
 import type { LiveEntitlements } from '@nessie/runtime'
 
+import { assignmentRule, inactiveRuleStatus } from './ticket-assignment-rule-view.js'
 import { canReadPrivateTicketWorkThread } from './ticket-work-thread-read.js'
 import { readTicketActorDisplay, type TicketPersonNames } from './ticket-actor-display.js'
 import { buildViewerThreadWhere } from './agent-conversations.js'
@@ -228,30 +228,6 @@ const loadWorkHistory = async (
       at: row.createdAt.toISOString(),
     }]
   })
-}
-
-const inactiveRuleStatus = (status: string | undefined): Pick<InactiveAssignmentRule, 'status'> =>
-  status === 'error' || status === 'needs_reauthorization' ? { status } : {}
-
-const assignmentRule = (
-  trigger: {
-    id: string; name: string | null; config: unknown; enabled: boolean; status: string; retiredAt: Date | null
-  },
-  agentName: string,
-  typeId: string | null,
-  binding: boolean,
-): (InactiveAssignmentRule & { active: boolean; research: boolean })[] => {
-  if (trigger.retiredAt && binding) return [{ id: trigger.id, name: trigger.name ?? agentName,
-    active: false, research: false, removed: true }]
-  const parsed = TicketChangedStoredConfigSchema.safeParse(trigger.config)
-  if (!parsed.success || !parsed.data.onAssignment) return []
-  const { typeIds } = parsed.data
-  return typeIds.length === 0 || (typeId && typeIds.includes(typeId))
-    ? [{ id: trigger.id, name: trigger.name ?? agentName,
-        active: !trigger.retiredAt && trigger.enabled && trigger.status === 'active',
-        research: Boolean(parsed.data.boardResearch), removed: Boolean(trigger.retiredAt),
-        ...inactiveRuleStatus(trigger.status) }]
-    : []
 }
 
 /** `GET /api/tasks/:taskId/work`, for a viewer the caller already let read the ticket. */
