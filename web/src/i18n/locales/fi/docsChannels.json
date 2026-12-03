@@ -238,7 +238,9 @@
       "WhatsApp-vastaukset ovat saatavilla 24 tunnin ajan asiakkaan viimeisestä viestistä. Tarkista Facebookissa ja Instagramissa <strong>Vastaukset</strong> kanavasivulta. Se näyttää, milloin tiimisi ihmiset voivat vastata jopa seitsemän päivän ajan.",
       "Verkkosivun chat-agentti lukee vain valitsemasi kansiot, vaikka se näkisi muuta muualla.",
       "Agentti lähettää enintään 8 automaattista vastausta tunnissa ja 30 päivässä yhteen keskusteluun.",
-      "Sähköpostiosoite, jonka yhdistät tyypillä <strong>Henkilökohtainen</strong>, pysyy omana postinasi, merkittynä <strong>Vain sinä</strong>. Siitä tulee tiimin kanava vain, jos jaat sen."
+      "Sähköpostiosoite, jonka yhdistät tyypillä <strong>Henkilökohtainen</strong>, pysyy omana postinasi, merkittynä <strong>Vain sinä</strong>. Siitä tulee tiimin kanava vain, jos jaat sen.",
+      "Jos haluat nimetä sähköpostiosoitteen uudelleen tai antaa sille uuden salasanan, valitse <strong>Avaa postilaatikon asetukset</strong> tai avaa sen kanava ja paina <strong>Muokkaa</strong>. Mitään ei katkaista, ja kaikki osoitteelle määritetty säilyy ennallaan.",
+      "Osoitteesta, jonka yhdistit vain Clients-osiota varten, voi tulla myös yksityinen postilaatikkosi. Kirjoita se kohtaan <strong>Yhdistä sähköposti</strong> ja valitse <strong>Käytä yksityisenä postilaatikkonani</strong>. Nessie käyttää salasanaa, joka sillä jo on, ja Clients-kanava pysyy ennallaan."
     ]
   },
   "recovery": {

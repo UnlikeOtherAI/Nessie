@@ -238,7 +238,9 @@
       "WhatsAppi vastused on saadaval 24 tundi pärast kliendi viimast sõnumit. Facebookis ja Instagramis kontrolli kanali lehel valikut <strong>Replies</strong>. See näitab, millal sinu meeskonna inimesed saavad vastata kuni seitsme päeva jooksul.",
       "Veebivestluse agent loeb ainult kaustu, mille valisid, olenemata sellest, mida ta mujal näha võib.",
       "Agent saadab ühele vestlusele kuni 8 automaatset vastust tunnis ja 30 päevas.",
-      "E-posti aadress, mille ühendad <strong>Isiklikuna</strong>, jääb sinu enda postiks ja on märgitud sõnadega <strong>Ainult sina</strong>. Meeskonna kanaliks saab see ainult siis, kui sa selle jagad."
+      "E-posti aadress, mille ühendad <strong>Isiklikuna</strong>, jääb sinu enda postiks ja on märgitud sõnadega <strong>Ainult sina</strong>. Meeskonna kanaliks saab see ainult siis, kui sa selle jagad.",
+      "E-posti aadressi ümbernimetamiseks või sellele uue parooli andmiseks vali <strong>Ava postkasti seaded</strong> või ava selle kanal ja vajuta <strong>Muuda</strong>. Midagi ei katkestata ja kõik, mis on aadressi jaoks seadistatud, jääb samaks.",
+      "Aadress, mille ühendasid ainult Klientide jaoks, võib saada ka sinu privaatseks postkastiks. Sisesta see aknas <strong>Ühenda e-post</strong> ja vali <strong>Kasuta minu privaatse postkastina</strong>. Nessie kasutab parooli, mis tal juba on, ja Klientide kanal jääb samaks."
     ]
   },
   "recovery": {

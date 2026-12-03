@@ -16,6 +16,7 @@ test('reconnect preserves a stored refresh token when Google omits one', async (
   const transaction = {
     organization: { findUnique: async () => ({ externalOrgId: null }) },
     commsConnection: {
+      findUnique: async () => ({ grantedScopes: ['scope-a'], status: 'active' }),
       upsert: async () => ({ id: 'connection-1' }),
     },
     commsConnectionCredential: {
@@ -122,6 +123,71 @@ dbTest('the same Google account connected in two teams stays two team rows', asy
     })
     assert.equal((await select(teamB)).id, inB, 'a run in Team B uses Team B’s account, never Team A’s')
     await assert.rejects(select(teamC), /CONNECTION_NOT_FOUND|not found/i, 'Team C has none')
+  } finally {
+    await prisma.$executeRaw(Prisma.sql`DELETE FROM queue_jobs WHERE payload->>'connectionId' IN
+      (SELECT id::text FROM comms_connections WHERE organization_id = ${organization.id}::uuid)`)
+    await prisma.organization.delete({ where: { id: organization.id } }).catch(() => undefined)
+    await prisma.user.delete({ where: { id: person.id } }).catch(() => undefined)
+    await prisma.$disconnect()
+  }
+})
+
+/**
+ * Gmail a person connects is a private mailbox like any other: its owner's
+ * assistant starts allowed, wherever the sign-in began, and the owner's later
+ * choice survives a reconnect (docs/standards/connected-mailboxes.md).
+ */
+dbTest('a Google sign-in that makes Gmail usable allows its owner’s assistant once', async () => {
+  const prisma = new PrismaClient()
+  const organization = await prisma.organization.create({ data: { name: `persist ${randomUUID()}` } })
+  const person = await prisma.user.create({
+    data: { displayName: 'Person', email: `persist-${randomUUID()}@example.test` },
+  })
+  try {
+    const project = await prisma.project.create({ data: { name: 'Mail', organizationId: organization.id } })
+    const teamId = (await prisma.team.create({ data: { name: 'Mail', projectId: project.id } })).id
+    const assistant = await prisma.agent.create({ data: {
+      agentKind: 'personal_assistant', delegationMode: 'act_as_requesting_user', name: 'Personal Assistant',
+      organizationId: organization.id, systemManaged: true, surfacePolicy: 'dm_only', visibility: 'team',
+    } })
+    await prisma.agent.create({ data: { name: 'Shared helper', organizationId: organization.id, teamId } })
+    const gmail = 'https://www.googleapis.com/auth/gmail.readonly'
+    const calendar = 'https://www.googleapis.com/auth/calendar.readonly'
+    const connect = (scopes: string[]) => persistConnectedAccount(prisma, {
+      encryptionSecret: 'encryption-secret', organizationId: organization.id, teamId, userId: person.id,
+      provider: 'google',
+      connect: { externalTenantId: 'person@example.com', externalUserId: 'person@example.com',
+        grantedScopes: scopes, credential: { accessToken: 'token', scopes } },
+    })
+    const allowed = async (connectionId: string) => (await prisma.gmailMailboxAgentAccess.findMany({
+      where: { connectionId }, select: { agentId: true, ownerUserId: true },
+    }))
+    const id = await connect([calendar])
+    assert.deepEqual(await allowed(id), [], 'a calendar-only sign-in is not a mailbox')
+    assert.equal(await connect([calendar, gmail]), id)
+    assert.deepEqual(await allowed(id), [{ agentId: assistant.id, ownerUserId: person.id }],
+      'adding mail allows the assistant and no other agent')
+
+    await prisma.gmailMailboxAgentAccess.deleteMany({ where: { connectionId: id } })
+    assert.equal(await connect([calendar, gmail]), id)
+    assert.deepEqual(await allowed(id), [], 'signing in again keeps the owner’s decision to switch it off')
+
+    // What Disconnect leaves: the row, marked, with no credential and no grants.
+    await prisma.commsConnection.update({ where: { id }, data: { status: 'disconnected' } })
+    assert.equal(await connect([calendar, gmail]), id)
+    assert.deepEqual(await allowed(id), [{ agentId: assistant.id, ownerUserId: person.id }],
+      'connecting again after a disconnect is a new connection')
+
+    // A switch-off on record outlives a Disconnect: it is still this person's account and their choice.
+    await prisma.gmailMailboxAgentAccess.deleteMany({ where: { connectionId: id } })
+    await prisma.auditLog.create({ data: {
+      action: 'mailbox.access.revoked', actorId: person.id, actorType: 'user', metadata: { agentId: assistant.id },
+      organizationId: organization.id, outcome: 'success', requestId: 'comms-persist-test', resourceId: id,
+      resourceType: 'comms_connection',
+    } })
+    await prisma.commsConnection.update({ where: { id }, data: { status: 'disconnected' } })
+    assert.equal(await connect([calendar, gmail]), id)
+    assert.deepEqual(await allowed(id), [], 'an owner who switched their assistant off is not switched back on')
   } finally {
     await prisma.$executeRaw(Prisma.sql`DELETE FROM queue_jobs WHERE payload->>'connectionId' IN
       (SELECT id::text FROM comms_connections WHERE organization_id = ${organization.id}::uuid)`)

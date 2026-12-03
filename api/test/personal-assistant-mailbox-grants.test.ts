@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
 import { AccountAgentGrantsSchema, AccountDetailSchema } from '@nessie/schemas'
 import {
+  grantOwnerAssistantMailboxAccess,
   listReachableMailboxes,
   MailboxConnectionError,
   setMailboxAgentAccess,
@@ -26,8 +28,44 @@ const grants = async (h: AccountsHarness, connectionId: string) => {
 const allow = (h: AccountsHarness, connectionId: string, agentId: string, allowed: boolean) =>
   h.app.inject({ method: 'PUT', url: `/api/accounts/mailbox:${connectionId}/agents/${agentId}`, payload: { allowed } })
 
-// This org has one system assistant. A grant is still one person's explicit
-// decision for one mailbox, and never changes that assistant's tool policy.
+// A private mailbox is one account wherever it was connected: its owner's
+// assistant starts allowed on it, and the owner alone can switch that off.
+databaseTest('connecting a private mailbox allows its owner’s assistant and nobody else', async (t) => {
+  const prisma = new PrismaClient()
+  const h = await createAccountsHarness(prisma)
+  t.after(async () => { await h.close(); await prisma.$disconnect() })
+  const assistant = await makeAssistant(prisma, h)
+  const designer = await makeAssistant(prisma, h, {
+    agentKind: 'shared', delegationMode: 'none', name: 'Designer', surfacePolicy: 'shared',
+  })
+  const connect = () => prisma.$transaction((tx) => grantOwnerAssistantMailboxAccess(tx, {
+    connectionId: h.ids.mailboxPersonal, organizationId: h.ids.organizationId,
+    ownerUserId: h.ids.users.member, source: 'mailbox',
+  }))
+  assert.deepEqual(await connect(), [assistant.id])
+  assert.deepEqual(await connect(), [assistant.id], 'connecting again writes no second row')
+  assert.deepEqual(await prisma.mailboxConnectionAgentAccess.findMany({
+    where: { connectionId: h.ids.mailboxPersonal }, select: { agentId: true, grantedByUserId: true },
+  }), [{ agentId: assistant.id, grantedByUserId: h.ids.users.member }])
+  const reach = (agentId: string, effectiveUserId: string | null) => listReachableMailboxes(prisma, {
+    agentId, effectiveUserId, organizationId: h.ids.organizationId,
+  })
+  assert.deepEqual((await reach(assistant.id, h.ids.users.member)).map((entry) => [entry.connection.id, entry.basis]),
+    [[h.ids.mailboxPersonal, { scopeType: 'user', scopeId: h.ids.users.member }]],
+    'the assistant works in it for its owner, and what it reads stays the owner’s')
+  for (const stranger of [h.ids.users.other, h.ids.users.admin, null]) {
+    assert.deepEqual(await reach(assistant.id, stranger), [], 'never for anybody else')
+  }
+  assert.deepEqual(await reach(designer.id, h.ids.users.member), [], 'no other agent is allowed by a connect')
+  h.as('member')
+  assert.equal((await grants(h, h.ids.mailboxPersonal)).agents.find((row) => row.agentId === assistant.id)?.allowed,
+    true, 'the account page shows the assistant as allowed')
+  assert.equal((await allow(h, h.ids.mailboxPersonal, assistant.id, false)).statusCode, 200)
+  assert.deepEqual(await reach(assistant.id, h.ids.users.member), [], 'the owner can still switch it off')
+})
+
+// This org has one system assistant. The grant is one row per mailbox, issued by
+// its owner, and never changes that assistant's tool policy.
 databaseTest('the owner can allow and revoke their assistant on the existing account page', async (t) => {
   const prisma = new PrismaClient()
   const h = await createAccountsHarness(prisma)
@@ -40,7 +78,7 @@ databaseTest('the owner can allow and revoke their assistant on the existing acc
   const reach = (effectiveUserId: string | null) => listReachableMailboxes(prisma, {
     agentId: assistant.id, effectiveUserId, organizationId: h.ids.organizationId,
   })
-  assert.deepEqual(await reach(h.ids.users.member), [], 'no automatic private mailbox access')
+  assert.deepEqual(await reach(h.ids.users.member), [], 'without its row the assistant has no access')
   assert.equal((await allow(h, h.ids.mailboxPersonal, assistant.id, true)).statusCode, 200)
   const row = await prisma.mailboxConnectionAgentAccess.findUniqueOrThrow({
     where: { connectionId_agentId: { connectionId: h.ids.mailboxPersonal, agentId: assistant.id } },
@@ -154,4 +192,52 @@ databaseTest('a grant racing ownership transfer rereads the owner under the same
     organizationId: h.ids.organizationId, agentId: assistant.id, effectiveUserId: h.ids.users.other,
   })
   assert.equal(reached[0]?.connection.id, h.ids.mailboxPersonal, 'the new owner can give their own explicit grant')
+})
+
+// The backfill is the migration's own SQL. It runs inside a transaction that is
+// rolled back, so the shared test database keeps no trace of it.
+databaseTest('the backfill allows the assistant on private mail and keeps an earlier switch-off', async (t) => {
+  const prisma = new PrismaClient()
+  const h = await createAccountsHarness(prisma)
+  t.after(async () => { await h.close(); await prisma.$disconnect() })
+  const assistant = await makeAssistant(prisma, h)
+  // Another person's private mailbox: they allowed their assistant once and switched it off again.
+  const declined = await prisma.mailboxConnection.create({ data: {
+    address: 'other@example.test', createdByUserId: h.ids.users.other, imapHost: 'imap.example.test', imapPort: 993,
+    label: 'Other mail', organizationId: h.ids.organizationId, ownerUserId: h.ids.users.other,
+    smtpHost: 'smtp.example.test', smtpPort: 587, username: 'other@example.test',
+  } })
+  h.as('other')
+  assert.equal((await allow(h, declined.id, assistant.id, true)).statusCode, 200)
+  assert.equal((await allow(h, declined.id, assistant.id, false)).statusCode, 200)
+  assert.equal(await prisma.auditLog.count({ where: {
+    action: 'mailbox.access.revoked', organizationId: h.ids.organizationId, resourceId: declined.id,
+  } }), 1, 'the switch-off is on record, which is what the backfill reads')
+
+  const sql = await readFile(new URL(
+    '../prisma/migrations/20261202120000_private_mailbox_assistant_access/migration.sql', import.meta.url), 'utf8')
+  const statements = sql.replace(/^--.*$/gm, '').split(';').map((statement) => statement.trim()).filter(Boolean)
+  assert.equal(statements.length, 2, 'one statement for password mailboxes, one for Gmail')
+  class RolledBack extends Error {
+    constructor(readonly mailboxes: unknown, readonly gmail: unknown) { super('rolled back') }
+  }
+  const seen = await prisma.$transaction(async (tx) => {
+    for (const statement of statements) await tx.$executeRawUnsafe(statement)
+    throw new RolledBack(
+      await tx.mailboxConnectionAgentAccess.findMany({
+        select: { connectionId: true, grantedByUserId: true }, where: { agentId: assistant.id },
+      }),
+      await tx.gmailMailboxAgentAccess.findMany({
+        select: { connectionId: true, ownerUserId: true }, where: { agentId: assistant.id },
+      }),
+    )
+  }).catch((error: unknown) => {
+    if (!(error instanceof RolledBack)) throw error
+    return error
+  })
+  assert.deepEqual(seen.mailboxes, [{ connectionId: h.ids.mailboxPersonal, grantedByUserId: h.ids.users.member }],
+    'the owner’s own grant on their private mailbox: not the team’s, and not the one switched off')
+  assert.deepEqual(seen.gmail, [{ connectionId: h.ids.comms, ownerUserId: h.ids.users.member }],
+    'Gmail only where the sign-in holds a mail permission')
+  assert.equal(await prisma.mailboxConnectionAgentAccess.count({ where: { agentId: assistant.id } }), 0)
 })

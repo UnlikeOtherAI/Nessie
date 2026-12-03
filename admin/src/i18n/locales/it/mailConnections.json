@@ -96,7 +96,12 @@
     "evidenceLine": "Prove: {{evidence}}",
     "evidenceEntry": "{{source}} {{score}}{{trusted}}",
     "trusted": "affidabile",
-    "noEvidence": "nessuna"
+    "noEvidence": "nessuna",
+    "existingAssistant": "Il tuo assistente personale può già usarlo, a meno che tu non l’abbia disattivato in Agenti con accesso.",
+    "adoptLead": "Hai collegato questo indirizzo per Clienti.",
+    "adoptHelp": "Usalo anche come tua casella privata, con la password che Nessie ha già. Il tuo assistente personale potrà lavorarci, e il suo canale in Clienti resta com’è.",
+    "adoptAction": "Usa come mia casella privata",
+    "adoptFailed": "Impossibile aggiungere questo indirizzo come tua casella privata. Riprova."
   },
   "panel": {
     "teamTitle": "Caselle condivise",
@@ -271,5 +276,27 @@
     "draftUnavailable": "Questa bozza del provider non può essere aggiornata.",
     "chooseSendAction": "Seleziona un’azione di invio della casella di posta.",
     "undoUnavailable": "Questo invio non può essere annullato."
+  },
+  "edit": {
+    "button": "Modifica",
+    "title": "Modifica account email",
+    "help": "Cambia il nome, la password o i server di posta. Nessie verifica i nuovi dati di accesso prima di salvarli.",
+    "passwordKeep": "Lascia vuoto per mantenere la password attuale",
+    "failed": "Impossibile salvare queste impostazioni.",
+    "loadFailed": "Impossibile caricare questo account email.",
+    "passwordForServer": "Inserisci la password per spostare questa casella su un altro server di posta.",
+    "passwordRequired": "Inserisci la password della casella per salvare queste impostazioni.",
+    "credentialsRejected": "Il server di posta non ha accettato questo nome utente e questa password.",
+    "incomingFailed": "Nessie non è riuscita a connettersi al server di posta in entrata. Controlla indirizzo, porta e sicurezza.",
+    "outgoingFailed": "Nessie non è riuscita a connettersi al server di posta in uscita. Controlla indirizzo, porta e sicurezza.",
+    "serversFailed": "Nessie non è riuscita a connettersi a questi server di posta. Controlla indirizzi, porte e sicurezza.",
+    "invalidPort": "Inserisci una porta tra 1 e 65535.",
+    "serverRequired": "Inserisci l’indirizzo di ciascun server di posta.",
+    "changedMeanwhile": "Questo account email è cambiato mentre lo modificavi. Chiudi questa finestra e apri di nuovo Modifica.",
+    "serversLocked": "Solo un proprietario o un amministratore può cambiare i server di posta o il nome utente di questa casella condivisa.",
+    "usernameFixed": "Questa casella accede con il proprio indirizzo, su server di posta del proprio dominio.",
+    "encryptedOnly": "Sono supportate solo connessioni TLS o STARTTLS cifrate. Per un server di posta che cambi, Nessie prova le porte standard, a meno che tu non ne indichi un’altra.",
+    "providerServers": "Questa casella accede con il proprio indirizzo, sui server di posta del suo provider.",
+    "tooManyChecks": "Nessie ha verificato troppe volte l’accesso a questa casella. Riprova tra qualche minuto."
   }
 }

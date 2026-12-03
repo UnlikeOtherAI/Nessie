@@ -11,6 +11,8 @@ export const createClientsIdentityTransport = (input: { origins: readonly string
     const managementRead = management && (management.tool === 'clients_crm_read'
       || management.tool === 'clients_crm_profile_read'
       || management.tool === 'clients_crm_watch' && management.input.action !== 'save'
+      || management.tool === 'clients_email_account_manage' && management.input.action !== 'account_update'
+      || management.tool === 'clients_workspace_read'
       || (management.tool === 'clients_outreach_manage' || management.tool === 'clients_template_manage')
         && !clientsOutreachActionWrites(management.input.action))
     const origins = exactCreate ? [input.origins[0]!, input.origins[1] ?? input.origins[0]!] : input.origins

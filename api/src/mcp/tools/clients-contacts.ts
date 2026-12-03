@@ -9,6 +9,7 @@ import {
   createContactList,
   deleteContactList,
   listContactLists,
+  readContactList,
   removeContactListRecords,
   renameContactList,
 } from '../../services/comms/contact-lists/service.js'
@@ -131,6 +132,23 @@ export const clientsContactTools = (): McpToolDefinition[] => [
       if (!clients) return CLIENTS_UNAVAILABLE
       const scope = await clientsScope(context.prisma, context.actorContext)
       return { lists: scope ? await listContactLists(clients.contacts, context.actorContext, scope) : [] }
+    },
+  },
+  {
+    description: 'Read one contact list: its name, whether it needs consent, and how many people it holds. '
+      + 'Its members are read with nessie_clients_contact_list and `listId`.',
+    effect: 'read',
+    inputSchema: { listId: ListIdSchema },
+    title: 'Read a contact list',
+    name: 'nessie_clients_contactlist_get',
+    run: async (context, input) => {
+      requireScope(context.scopes, 'clients_read')
+      const clients = context.clients
+      if (!clients) return CLIENTS_UNAVAILABLE
+      const scope = await clientsScope(context.prisma, context.actorContext)
+      if (!scope) return NOT_IN_CLIENTS
+      return clientsCall(() => readContactList(clients.contacts, context.actorContext, scope,
+        ListIdSchema.parse(input.listId)))
     },
   },
   {

@@ -130,7 +130,8 @@
     "resourcesSomeIncluded": "{{included}} von {{total}} sind enthalten",
     "disconnectPreservesImported": "Importierte Daten bleiben erhalten, bis du sie löschst.",
     "statusData": "Status und Daten",
-    "signInAgain": "Erneut bei {{provider}} anmelden"
+    "signInAgain": "Erneut bei {{provider}} anmelden",
+    "providerManaged": "{{provider}} verwaltet Namen, Adresse und Passwort dieses Kontos; geändert werden sie dort. Wenn eine erneute Anmeldung nötig ist, nutzen Sie die Schaltfläche unten."
   },
   "table": {
     "label": "Tabelle der verbundenen Konten",

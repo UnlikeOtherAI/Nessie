@@ -238,7 +238,9 @@
       "Odgovori na WhatsAppu dostupni su 24 sata nakon posljednje poruke korisnika. Na Facebooku i Instagramu provjerite <strong>Odgovori</strong> na stranici kanala. Prikazuje koliko dugo ljudi u vašem timu mogu odgovarati, do sedam dana.",
       "Agent za chat na web stranici čita samo fascikle koje ste izabrali, bez obzira na to šta drugdje može vidjeti.",
       "Agent šalje najviše 8 automatskih odgovora po satu i 30 dnevno jednom razgovoru.",
-      "Adresa e-pošte koju povežete kao <strong>Lični</strong> ostaje vaša lična pošta, označena sa <strong>Samo vi</strong>. Postaje timski kanal samo ako je podijelite."
+      "Adresa e-pošte koju povežete kao <strong>Lični</strong> ostaje vaša lična pošta, označena sa <strong>Samo vi</strong>. Postaje timski kanal samo ako je podijelite.",
+      "Da preimenujete e-mail adresu ili joj postavite novu lozinku, odaberite <strong>Otvori postavke poštanskog sandučeta</strong> ili otvorite njen kanal, a zatim pritisnite <strong>Uredi</strong>. Ništa se ne prekida i sve što je podešeno za tu adresu ostaje kako jeste.",
+      "Adresa koju ste povezali samo za Klijente može postati i vaš privatni sandučić. Unesite je u <strong>Poveži e-poštu</strong> i odaberite <strong>Koristi kao moj privatni sandučić</strong>. Nessie koristi lozinku koju već ima, a kanal u Klijentima ostaje kakav jest."
     ]
   },
   "recovery": {

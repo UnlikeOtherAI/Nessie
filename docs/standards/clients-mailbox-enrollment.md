@@ -15,7 +15,9 @@ with **Personal** selected first.
   (`MailboxConnectionForm scope="user"`). It is listed under Inbox › Accounts
   as **Only you** and creates no team-visible endpoint. Only the owner reads,
   replies and manages it; assignment, supervision and organisation
-  administration confer no access.
+  administration confer no access. It is the same private mailbox Your
+  settings connects, so its owner's Personal Assistant can use it from the
+  start ([the grant](connected-mailboxes/private-accounts.md#a-private-owners-personal-assistant-grant)).
 - **Team** connects the same personal mailbox and then opens its share review
   (`?reviewChannel=team`), so a newly connected Team email channel is a shared
   personal mailbox (below). When the caller can enroll existing mailboxes, Team first
@@ -32,6 +34,14 @@ channel grant and authority for the conversation at dispatch. The connecting
 member holds the manager grant; `findManagedCommsEndpoint` also admits current
 organisation owners and admins of the team for `team` endpoints, so they can
 reconnect, disconnect and change agent grants.
+
+An email channel on a connected SMTP/IMAP mailbox shows **Edit** to the people
+who may edit that mailbox: its name, password and mail servers change in place
+([editing a connected mailbox](connected-mailboxes/private-accounts.md#editing-a-connected-mailbox)).
+A Google-backed email channel's **Edit** renames the channel. A member who
+connected an address for Clients only can take it as their private mailbox
+without typing its password again
+([a Clients-only address of your own](connected-mailboxes/private-accounts.md#a-clients-only-address-of-your-own)).
 
 ## Sharing a personal mailbox
 
@@ -121,4 +131,4 @@ team's current organisation owners and admins also manage it.
 | `clients_write` | `nessie_clients_channel_email_activate` | Records the prior sender's stop time and handover reference, and enables replies once history, verification and monitoring are ready. |
 
 See [channel agents and Meta connections](clients-meta-channels.md#mcp) and
-[mailbox sign-in](connected-mailboxes.md#mcp).
+[mailbox sign-in and account settings](connected-mailboxes/mcp.md).

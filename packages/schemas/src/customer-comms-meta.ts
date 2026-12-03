@@ -139,6 +139,10 @@ export const CommsMetaConnectCompleteResponseSchema = z.object({
 export type CommsMetaConnectCompleteResponse = z.infer<typeof CommsMetaConnectCompleteResponseSchema>
 
 export const CommsEndpointRepliesInputSchema = z.object({ enabled: z.boolean() }).strict()
+
+/** A channel's name, as its managers read it in Clients. Its address is its identity and is not a field. */
+export const CommsEndpointRenameInputSchema = z.object({ label: z.string().trim().min(1).max(120) }).strict()
+export type CommsEndpointRenameInput = z.infer<typeof CommsEndpointRenameInputSchema>
 export type CommsEndpointRepliesInput = z.infer<typeof CommsEndpointRepliesInputSchema>
 
 export const CommsEndpointDisconnectInputSchema = z.object({ confirm: z.literal(true) }).strict()

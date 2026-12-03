@@ -5,6 +5,7 @@ import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
 import { MailboxConnectionDiagnosisSchema } from '@nessie/schemas'
 import i18n from '../../../i18n/i18n'
 
+import { connectedMailSettingsPath } from '../../../facades/mail/settings-path'
 import type {
   MailboxConnectionDiagnosis,
   MailboxConnectionScope,
@@ -66,6 +67,19 @@ export const commsOAuthProvider = (
     ? result.provider
     : null
 }
+
+/**
+ * The page of the account discovery found already connected: a person's own
+ * under their settings, a team's under Company connections. Google and
+ * Microsoft accounts share the one provider-account address.
+ */
+export const existingMailboxPath = (
+  existing: NonNullable<MailboxDiscoveryResult['existingConnection']>,
+): string => connectedMailSettingsPath({
+  id: existing.id,
+  scope: existing.scope === 'team' ? 'shared' : 'personal',
+  source: existing.kind === 'mailbox_connection' ? 'mailbox' : 'gmail',
+})
 
 /**
  * Where an address goes next.

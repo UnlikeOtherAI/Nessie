@@ -96,6 +96,20 @@ export const useSetCommsEndpointReplies = (id: string) => {
   })
 }
 
+/** Rename a channel; one on an IMAP/SMTP mailbox takes its mailbox's name with it. */
+export const useRenameCommsEndpoint = (id: string) => {
+  const api = useApiClient()
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: async (label: string) => z.object({ id: z.string(), label: z.string() }).parse(
+      await api.post(`${endpointPath(id)}/label`, { label }),
+    ),
+    onSuccess: () => client.invalidateQueries({ queryKey: customerCommsKeys.endpoints() }),
+    // The rename dialog is this mutation's failure surface.
+    onError: () => undefined,
+  })
+}
+
 export const useDisconnectCommsEndpoint = (id: string) => {
   const api = useApiClient()
   const client = useQueryClient()

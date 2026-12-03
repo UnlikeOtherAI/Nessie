@@ -5,6 +5,7 @@ import type { AuthorizedActionContext } from '@nessie/schemas'
 import { isPreparedPrivateMailboxRecipient,type PreparedPrivateMailboxRecipients } from './private-mailbox-recipients.js'
 import { MailAutomationStoredSettingsSchema } from '@nessie/schemas'
 
+import { grantOwnerAssistantMailboxAccess } from './mailbox-agent-access.js'
 import { MailboxConnectionError } from './mailbox-connections.js'
 import { deleteProgramMailboxGrants } from './program-mailbox-grants.js'
 
@@ -104,6 +105,9 @@ export const transferPrivateMailbox = async (
       ],
     }, data: { enabled: false } })
     await tx.mailboxConnectionAgentAccess.deleteMany({ where: { connectionId: connection.id } })
+    // The previous owner's choices end here; the new owner's assistant starts allowed, as on a connect.
+    await grantOwnerAssistantMailboxAccess(tx, { connectionId: connection.id,
+      organizationId: input.organizationId, ownerUserId: input.recipientUserId, source: 'mailbox' })
     // Connected programs' selections belonged to the previous owner's consent.
     await deleteProgramMailboxGrants(tx, { mailboxConnectionId: connection.id })
     await writeAuditEntryInTransaction(tx, {

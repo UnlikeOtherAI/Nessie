@@ -48,27 +48,12 @@ Plan and as-built deltas:
 
 ## As built
 
-### A private owner's Personal Assistant grant
+### Private accounts, the owner's assistant and Edit
 
-The existing account page's **Agents with access** includes the organisation's
-system Personal Assistant only for the private mailbox's owner. That row starts
-disallowed and changes the same per-mailbox access table as ordinary agent grants.
-Only a system-managed `personal_assistant` with `act_as_requesting_user`
-delegation is eligible. Other system agents, another person's owned assistant
-and shared-team mailboxes are excluded. Discovery requires the current effective
-user to own the private connection and to have issued that exact access row;
-the resulting read basis is that person's private scope. A stale grant issued
-by another person cannot make the assistant's row allowed or grant runtime access.
-The account’s **Used in** names that eligible assistant after the grant.
-Grant writes lock the mailbox row and reread its owner, serializing with ownership
-transfer. The assistant's intrinsic builtins remain a separate decision, and
-ordinary `mailbox_send` still needs approval.
-
-Worker capability guidance uses the same explicit-grant selector and disclosure
-basis as mail tools. An entitled private mailbox with `teamId: null` counts as
-native mail access only for its current effective owner; shared mailbox access
-counts only in the selected team. A narrowed tool catalogue never inspects
-mailbox grants it cannot use.
+A private mailbox is one account wherever its owner connected it, and its
+owner's Personal Assistant starts allowed on it. A connected SMTP/IMAP mailbox
+is edited in place, and a stored password is only ever sent to the hosts it was
+proved on. See [private accounts](connected-mailboxes/private-accounts.md).
 
 ### Shared mailbox enrollment in Clients
 

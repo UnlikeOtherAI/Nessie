@@ -244,6 +244,12 @@
       "title": "Weby",
       "seen": "Přihlašovací formulář · naposledy {{when}}",
       "seenContact": "Kontaktní formulář · naposledy {{when}}"
+    },
+    "rename": {
+      "title": "Přejmenovat kanál",
+      "name": "Název",
+      "help": "Pod tímto názvem váš tým v Klientech uvidí adresu {{address}}. Adresa se nemění a heslo i přihlášení zůstávají u Googlu.",
+      "failed": "Kanál se nepodařilo přejmenovat. Zkuste to znovu."
     }
   },
   "sync": {

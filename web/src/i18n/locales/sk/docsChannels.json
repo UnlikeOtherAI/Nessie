@@ -238,7 +238,9 @@
       "Odpovede WhatsAppu sú k dispozícii 24 hodín po poslednej správe zákazníka. Na Facebooku a Instagrame skontrolujte na stránke kanála možnosť <strong>Odpovede</strong>. Zobrazuje, kedy môžu ľudia z vášho tímu odpovedať, najviac sedem dní.",
       "Agent chatu na webe číta iba priečinky, ktoré ste vybrali, bez ohľadu na to, čo ešte môže vidieť inde.",
       "Agent odošle najviac 8 automatických odpovedí za hodinu a 30 za deň do jednej konverzácie.",
-      "E-mailová adresa, ktorú pripojíte ako <strong>Osobný</strong>, zostáva vašou osobnou poštou označenou <strong>Iba vy</strong>. Stane sa tímovým kanálom, len ak ju zdieľate."
+      "E-mailová adresa, ktorú pripojíte ako <strong>Osobný</strong>, zostáva vašou osobnou poštou označenou <strong>Iba vy</strong>. Stane sa tímovým kanálom, len ak ju zdieľate.",
+      "Ak chcete e-mailovú adresu premenovať alebo jej nastaviť nové heslo, zvoľte <strong>Otvoriť nastavenia schránky</strong> alebo otvorte jej kanál a stlačte <strong>Upraviť</strong>. Nič sa neodpojí a všetko, čo je pre adresu nastavené, zostane bez zmeny.",
+      "Adresa, ktorú ste pripojili len pre Clients, sa môže stať aj vašou súkromnou schránkou. Zadajte ju v okne <strong>Pripojiť e-mail</strong> a zvoľte <strong>Použiť ako moju súkromnú schránku</strong>. Nessie použije heslo, ktoré už má, a kanál v Clients zostane bez zmeny."
     ]
   },
   "recovery": {
