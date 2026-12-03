@@ -57,7 +57,10 @@ export const TaskSetItemEditor = ({ setId, item, onSaved }: {
   const submit = useFormSubmit(async (values: ItemDraft) => add.mutateAsync({
     clientKey: values.clientKey, dependencies: values.dependencies, input: inputOf(values), prompt: values.prompt,
   }))
-  const writes = useAutosave<TaskSetItemUpdate>(updateItem, (_patch, error) => setFailure(formErrorMessage(error, t('item.updateError'))))
+  const writes = useAutosave<TaskSetItemUpdate>(
+    (patch) => updateItem(patch),
+    (_patch, error) => setFailure(formErrorMessage(error, t('item.updateError'))),
+  )
   const held = useRef<Partial<ItemDraft>>({})
   const jsonInvalid = inputOf(draft) === undefined
   /** A change; on an existing item it is saved now, or when typing rests (`typed`). */
