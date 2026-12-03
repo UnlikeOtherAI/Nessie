@@ -70,7 +70,8 @@ export const takePendingReviewerReport = async (tx: Prisma.TransactionClient, wo
   await tx.$queryRaw`SELECT id FROM agent_ticket_work WHERE id = ${workId}::uuid FOR NO KEY UPDATE`
   const work = await tx.agentTicketWork.findUnique({ where: { id: workId }, select: { sessionOrigins: true } })
   const row = work && pendingReviewerReportOf(work.sessionOrigins)
-  if (!row || row.localStartCommandId !== commandId || row.executorId !== executorId || row.ownerKey !== ownerKey) return
+  if (!row || row.localStartCommandId !== commandId
+    || row.executorId !== executorId || row.ownerKey !== ownerKey) return
   await tx.$executeRaw`UPDATE agent_ticket_work SET session_origins = session_origins - ${PENDING_REVIEWER}::text
     WHERE id = ${workId}::uuid`
   return row
