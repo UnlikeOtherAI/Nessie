@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { RunExecuteJobPayloadSchema } from '@nessie/schemas'
-import { bridgeReport } from '../../../packages/team-admin/test/standing-policy-binding-fixture.js'
+import { bridgeReport, enableTicketQuestionWakeGrant } from '../../../packages/team-admin/test/standing-policy-binding-fixture.js'
 import { runDatabaseTest } from './support.js'
 import { drainSessionJobs, reportFrom, withMachinesWorld, workingTicket } from './ticket-work-machines-fixture.js'
 
@@ -16,6 +16,7 @@ runDatabaseTest('a claimed question that expired before run.execute is refunded 
     const pipeline = await startMockPipeline({ workers: 0 })
     try {
       const ticket = await workingTicket(prisma, world)
+      await enableTicketQuestionWakeGrant(prisma, ticket.machine)
       const where = { threadId: ticket.threadId }
       const work = () => prisma.agentTicketWork.findUniqueOrThrow({ where: { id: ticket.workId } })
       const initial = (await work()).wakeCount
