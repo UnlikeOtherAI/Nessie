@@ -204,7 +204,7 @@ runDatabaseTest('busy agent email keeps its delivery through drain and disable d
     await receive(source.rfcMessageId)
     const later = await prisma.runThreadPendingMessage.findFirstOrThrow({ where: key })
     assert.ok(later.triggerDeliveryId)
-    await prisma.agentMailbox.update({ where: { id: seed.mailbox.id }, data: { enabled: false } })
+    await prisma.agentMailbox.update({ where: { id: seed.mailbox.id }, data: { enabled: false, canSend: false } })
     assert.equal(await prisma.runThreadPendingMessage.count({ where: key }), 0)
     const skipped = await prisma.agentTriggerDelivery.findUniqueOrThrow({ where: { id: later.triggerDeliveryId } })
     assert.equal(skipped.status, 'skipped')
