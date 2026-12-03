@@ -1,7 +1,7 @@
 import type { Prisma } from '@prisma/client'
 import { EXECUTOR_CODING_SESSIONS_MCP_SERVER_NAME, ExecutorCapabilityDescriptorSchema, ExecutorLocalMcpReportSchema } from '@nessie/schemas'
 
-import { executorHeartbeatCutoff } from './executor-heartbeat.js'
+import { executorHeartbeatCutoff, executorLocalMcpObservationIsFresh } from './executor-heartbeat.js'
 import { projectOwningTeamId } from './team-scope.js'
 
 export const TICKET_QUESTION_REPORT_STALE = Symbol('ticket question report needs a fresh observation')
@@ -47,14 +47,12 @@ export const readGrantedTicketQuestionReport = async (
     || !questionOperations.every(key => descriptor.data.operationKeys.includes(key))) return null
 
   const now = new Date()
-  const cutoff = executorHeartbeatCutoff(now).getTime()
-  const fresh = (time: number | undefined) => time !== undefined && time >= cutoff && time <= now.getTime()
-  if (machine.status !== 'online' || !fresh(machine.lastSeenAt?.getTime())
-    || !fresh(machine.localMcpObservedAt?.getTime())) return TICKET_QUESTION_REPORT_STALE
+  if (machine.status !== 'online' || !machine.lastSeenAt || machine.lastSeenAt < executorHeartbeatCutoff(now)
+    || machine.lastSeenAt > now || !executorLocalMcpObservationIsFresh(machine.localMcpObservedAt?.getTime(), now)) return TICKET_QUESTION_REPORT_STALE
   const report = ExecutorLocalMcpReportSchema.safeParse(machine.localMcp)
   const bridge = report.success && report.data.find(entry => entry.server === EXECUTOR_CODING_SESSIONS_MCP_SERVER_NAME)
   // Failed probes can retain sessions and their original observation time through a new heartbeat.
-  if (!bridge || !bridge.available || !bridge.codingSessions || !fresh(Date.parse(bridge.observedAt))) {
+  if (!bridge || !bridge.available || !bridge.codingSessions || !executorLocalMcpObservationIsFresh(Date.parse(bridge.observedAt), now)) {
     return TICKET_QUESTION_REPORT_STALE
   }
   return machine.localMcp
