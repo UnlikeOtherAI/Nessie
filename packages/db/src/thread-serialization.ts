@@ -31,6 +31,7 @@ import {
   readPendingRunAdmissions,
   settleStalePendingTriggerDeliveries,
 } from './independent-run-admission.js'
+import { findTicketWorkRunLineage } from './ticket-work-run-lineage.js'
 import { enqueueRunExecution } from './queue.js'
 import { acquireThreadRunLock, findActiveThreadRun, runPrincipalWhere } from './thread-run-claim.js'
 
@@ -278,10 +279,14 @@ export const drainPendingThreadMessages = async (
       ? actorContext.actionContext.ticketWorkId : null
     if (actorContext.actionContext.purpose === TICKET_WORK_PURPOSE
       && (!ticketWorkId || actorContext.actor.actorType !== 'agent' || actorContext.actor.actorId !== input.agentId
-        || actorContext.actionContext.effectiveUserId || !await tx.agentTicketWork.findFirst({
-          where: { id: ticketWorkId, agentId: input.agentId, threadId: input.threadId,
-            organizationId: thread.channel.organizationId, triggerId: latest.triggerId }, select: { id: true },
-        }))) throw new Error('TICKET_WORK_INVALID_RUN_LINEAGE')
+        || actorContext.actionContext.effectiveUserId || !await findTicketWorkRunLineage(tx, {
+          workId: ticketWorkId, agentId: input.agentId, threadId: input.threadId,
+          organizationId: thread.channel.organizationId, triggerId: latest.triggerId,
+          triggerDeliveryId: latest.triggerDeliveryId,
+        }))) {
+      await tx.runThreadPendingMessage.deleteMany({ where: { seq: { in: pendingBatch.map(row => row.seq) } } })
+      return null
+    }
     const run = await tx.run.create({
       data: {
         promptOverride: latest.promptOverride ?? null,

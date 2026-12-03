@@ -200,7 +200,8 @@ export const claimCommsReply = async (
   if (input.emailAccount && input.inReplyToMessageId) {
     const account = input.emailAccount
     const covered = await tx.commsMessage.findMany({ where: {
-      kind: 'inbound', stream: { endpointId: input.endpointId },
+      kind: 'inbound', providerDeletedAt: null, stream: { endpointId: input.endpointId },
+      ...(input.admitOutboxClaim ? { salesInboundKind: 'customer' } : {}),
       ...(input.coveredMessageIds ? { id: { in: [...input.coveredMessageIds] } } : {
         conversationId: input.conversationId, streamId: input.streamId,
         OR: [{ id: input.inReplyToMessageId }, {
@@ -271,6 +272,8 @@ export const claimCommsReply = async (
       ...(input.replyCoverage ? { id: { in: input.replyCoverage.messageIds } }
         : { conversationId: input.conversationId, streamId: input.streamId }),
       kind: 'inbound',
+      ...(input.emailAccount ? { providerDeletedAt: null } : {}),
+      ...(input.emailAccount && input.admitOutboxClaim ? { salesInboundKind: 'customer' } : {}),
       importedAt: null,
       repliedAt: null,
       noReplyNeededAt: null,

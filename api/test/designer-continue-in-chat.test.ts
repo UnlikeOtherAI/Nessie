@@ -184,7 +184,8 @@ dbTest('the same draft sent twice converges on one queued run', async () => {
     })
 
     assert.equal(second.channelId, first.channelId)
-    assert.equal(second.started, false)
+    assert.equal(first.started, true)
+    assert.equal(second.started, true)
     const runs = await prisma.run.findMany({ where: { threadId: first.threadId } })
     assert.equal(runs.length, 1)
   })

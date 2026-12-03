@@ -145,18 +145,21 @@ runDatabaseTest('direct and pended page reviews re-admit the delivery before inf
   await drainDocumentJobs(prisma, s, seen)
   await d.provider.updatePage(page.id, { ...d.scope, body: '<p>Third edit.</p>' })
   await drainDocumentJobs(prisma, s, seen)
-  await prisma.agentTrigger.update({ where: { id: d.documentTriggerId }, data: { enabled: false, status: 'paused' } })
-  assert.equal(await admit(first.id), 'cancelled')
   await finishRuns(prisma, first.threadId)
   const next = await drainPendingThreadMessages(prisma, { agentId: s.agentId, threadId: first.threadId })
   assert.ok(next)
-  assert.equal(await admit(next), 'cancelled')
+  assert.equal(await admit(next), 'admitted')
   assert.equal(await prisma.runThreadPendingMessage.count({ where: { threadId: first.threadId } }), 1,
     'the other review retains its own delivery')
-  await prisma.agentTrigger.update({ where: { id: d.documentTriggerId }, data: { enabled: true, status: 'active' } })
-  assert.equal(await admit(next), 'admitted')
   await prisma.knowledgePage.update({ where: { id: page.id }, data: { sensitivityTier: 'restricted' } })
   assert.equal(await admit(next), 'cancelled', 'access to this page has changed while waiting')
+  await prisma.agentTrigger.update({ where: { id: d.documentTriggerId }, data: { enabled: false, status: 'paused' } })
+  assert.equal(await admit(first.id), 'cancelled')
+  await finishRuns(prisma, first.threadId)
+  assert.equal(await drainPendingThreadMessages(prisma, { agentId: s.agentId, threadId: first.threadId }), null)
+  await prisma.agentTrigger.update({ where: { id: d.documentTriggerId }, data: { enabled: true, status: 'active' } })
+  assert.equal(await drainPendingThreadMessages(prisma, { agentId: s.agentId, threadId: first.threadId }), null,
+    'resuming cannot replay the previous generation')
 })
 
 runDatabaseTest('the agent\'s own saves never wake it, and move the marker past them', async (t) => {
@@ -218,6 +221,9 @@ runDatabaseTest('a ticket\'s document reaches that ticket\'s live work for the s
   assert.equal(await prisma.thread.count({ where: { metadata: { path: ['pageId'], equals: page.id } } }), 0,
     'no page thread: the change went to the ticket')
   const run = await prisma.run.findFirstOrThrow({ where: { threadId: work.threadId }, orderBy: { createdAt: 'desc' } })
+  assert.equal(run.triggerId, d.documentTriggerId)
+  assert.equal(run.triggerDeliveryId, delivery?.id)
+  assert.equal(run.ticketWorkId, work.id)
   const kickoff = await kickoffOf(prisma, run.id)
   assert.match(kickoff.content, /^## Why you were woken\ndocument_changed: a person saved 1 version of "Login spec"/)
   // Only what changed: the document trigger's instructions are its review thread's, never a ticket
@@ -228,6 +234,23 @@ runDatabaseTest('a ticket\'s document reaches that ticket\'s live work for the s
   // The ticket's own state block now promises document edits.
   assert.match(kickoff.content, /edits one of its documents that your document trigger watches/,
     'promised as far as the trigger watches, never for every document of the ticket')
+
+  await d.provider.updatePage(page.id, { ...d.scope, body: '<p>Spec v2.</p>' })
+  assert.equal(await drainDocumentJobs(prisma, s, seen), 1)
+  assert.equal(await prisma.runThreadPendingMessage.count({ where: { threadId: work.threadId } }), 1)
+  await finishRuns(prisma, work.threadId)
+  const next = await drainPendingThreadMessages(prisma, { agentId: s.agentId, threadId: work.threadId })
+  assert.ok(next)
+  const nextRun = await prisma.run.findUniqueOrThrow({ where: { id: next } })
+  const [second] = (await documentDeliveries(prisma, d.documentTriggerId)).slice(-1)
+  assert.deepEqual([nextRun.triggerId, nextRun.triggerDeliveryId, nextRun.ticketWorkId],
+    [d.documentTriggerId, second?.id, work.id])
+  const payload = await runJobFor(prisma, next)
+  const context = await loadRunContext(prisma, payload)
+  assert.ok(context)
+  assert.equal(await revalidateQueuedRunAdmission(prisma, context, payload), 'admitted')
+  await prisma.agentTrigger.update({ where: { id: s.triggerId }, data: { enabled: false, status: 'paused' } })
+  assert.equal(await revalidateQueuedRunAdmission(prisma, context, payload), 'cancelled')
 })
 
 runDatabaseTest('a ticket document with no live work is reviewed in its own thread, naming the ticket', async (t) => {

@@ -4,7 +4,7 @@ import test, { type TestContext } from 'node:test'
 
 import { Prisma, PrismaClient } from '@prisma/client'
 import { createNativeKnowledgeProvider } from '@nessie/knowledge'
-import { DocumentChangedStoredConfigSchema, TRIGGER_DOCUMENT_DISPATCH_TOPIC } from '@nessie/schemas'
+import { documentTriggerPendingKey, DocumentChangedStoredConfigSchema, TRIGGER_DOCUMENT_DISPATCH_TOPIC } from '@nessie/schemas'
 
 import {
   documentTriggerOnPagePublished,
@@ -343,8 +343,12 @@ runDatabaseTest('a watched save opens one quiet window; everything else opens no
 
   await provider.updatePage(s.specId, { ...s.scope, body: '<p>Login v2</p>' })
   await provider.updatePage(s.specId, { ...s.scope, body: '<p>Login v3</p>' })
+  const pendingKey = async (id: string) => {
+    const { launchRevision } = await prisma.agentTrigger.findUniqueOrThrow({ where: { id }, select: { launchRevision: true } })
+    return documentTriggerPendingKey(id, s.specId, launchRevision)
+  }
   const jobs = await pendingJobs(prisma, onSave.id)
-  assert.deepEqual(jobs, [{ key: `doc:${onSave.id}:${s.specId}:pending`, delayed: true }],
+  assert.deepEqual(jobs, [{ key: await pendingKey(onSave.id), delayed: true }],
     'two saves in the window are one job, delayed by the quiet window')
   assert.equal((await pendingJobs(prisma, onPublish.id)).length, 0, 'a publish trigger ignores saves')
   assert.equal((await pendingJobs(prisma, paused.id)).length, 0, 'a paused trigger ignores saves')
@@ -355,5 +359,5 @@ runDatabaseTest('a watched save opens one quiet window; everything else opens no
 
   // A publish opens the publish trigger's window.
   await provider.publishPage({ actorUserId: s.ownerId, organizationId: s.organizationId, pageId: s.specId })
-  assert.deepEqual((await pendingJobs(prisma, onPublish.id)).map((job) => job.key), [`doc:${onPublish.id}:${s.specId}:pending`])
+  assert.deepEqual((await pendingJobs(prisma, onPublish.id)).map((job) => job.key), [await pendingKey(onPublish.id)])
 })

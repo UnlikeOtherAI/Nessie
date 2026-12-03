@@ -387,7 +387,7 @@ databaseTest('provider replay reconciles an uncertain reply without a second sen
       where: { id: streamId },
       data: { sendClaimId: key, sendClaimFenceRevision: 1, sendClaimedAt: new Date() },
     })
-    await syncCommsMailboxEndpoint(prisma, {
+    const replay = () => syncCommsMailboxEndpoint(prisma, {
       endpointId, organizationId, actorUserId: memberId, history: false, monitorOnly: true,
     }, {
       encryptionSecret: 'unused', threadTokenSecret: 'unused',
@@ -408,6 +408,11 @@ databaseTest('provider replay reconciles an uncertain reply without a second sen
         }],
       })) as typeof import('@nessie/team-admin').readConnectedMailConversation,
     })
+    await replay()
+    assert.equal((await prisma.commsMessage.findUniqueOrThrow({ where: { id: outgoing.id } })).deliveryState,
+      'delivery_unknown', 'From and Message-ID alone do not prove provider acceptance')
+    await prisma.mailboxSendAction.update({ where: { id: action.id }, data: { state: 'sent', sentAt: new Date() } })
+    await replay()
     const settled = await prisma.commsMessage.findUniqueOrThrow({ where: { id: outgoing.id } })
     assert.equal(settled.deliveryState, 'sent')
     assert.equal(settled.providerMessageId, 'provider-outbound-1')
