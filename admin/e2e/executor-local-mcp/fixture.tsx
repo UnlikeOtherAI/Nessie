@@ -2,6 +2,7 @@ import { ApiClientProvider, type ApiClient } from '@nessie/client-core'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import {
   ExecutorIdSchema,
+  type ExecutorCodingSessionsFacts,
   type ExecutorLocalMcpStatus,
   type KelpieDevice,
 } from '@nessie/schemas'
@@ -171,6 +172,26 @@ const scenarios: Record<string, ExecutorAccessViewWithLocalMcp> = {
   'named-unreported': access([]),
 }
 
+// A pending revision offering Claude Code and Codex, with the given signed coding facts on top.
+const codingReview = (
+  revision: number, extra: Partial<ExecutorCodingSessionsFacts>,
+): { change: Record<string, unknown>; descriptorRevisions: ExecutorDescriptorRevisionView[] } => ({
+  change: { kind: 'descriptor_review', revision, status: 'active' },
+  descriptorRevisions: [{
+    codingSessions: {
+      agents: ['claude', 'codex'], allowedToolCount: 3, configDigest: `sha256:1a2b3c4d5e6f${'0'.repeat(52)}`,
+      environmentNames: [], permissionMode: { claude: 'acceptEdits', codex: 'sandbox:workspace-write' },
+      rootNames: ['nessie'], serverName: 'coding-sessions', ...extra,
+    },
+    localPolicyDigest: `sha256:${'e'.repeat(64)}`,
+    mcpServers: ['coding-sessions'],
+    operationKeys: ['mcp.tools', 'mcp.call'],
+    profiles: ['connected_browser'],
+    reviewStatus: 'pending_review',
+    revision,
+  }],
+})
+
 const REVIEW_SCENARIOS: Record<string, {
   change: Record<string, unknown>
   descriptorRevisions: ExecutorDescriptorRevisionView[]
@@ -200,6 +221,15 @@ const REVIEW_SCENARIOS: Record<string, {
       revision: 6,
     }],
   },
+  // Ticket agents may answer their own sessions' questions, and the revision names models to pick.
+  'policy-ticket-questions': codingReview(12, {
+    ownerAnswers: true, ticketQuestions: true,
+    models: { claude: ['claude-opus-5-5', 'claude-sonnet-5-5'], codex: ['gpt-6.2-sol'] },
+  }),
+  // The reviewed revision 11 shape: owner answers, no ticketQuestions, empty model lists.
+  'policy-owner-answers': codingReview(11, { ownerAnswers: true, models: { claude: [], codex: [] } }),
+  // An older descriptor states neither fact, nor models.
+  'policy-older-coding': codingReview(9, {}),
   'policy-none-named': {
     change: { kind: 'descriptor_review', revision: 4, status: 'active' },
     descriptorRevisions: [{

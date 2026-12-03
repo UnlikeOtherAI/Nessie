@@ -157,6 +157,34 @@ const cases = [
     mustNot: ['none selected', 'null', 'undefined', '$5', 'spending limit'],
   },
   {
+    scenario: 'policy-ticket-questions',
+    must: [
+      'Ticket agents may answer ordinary engineering questions in their own Claude Code or Codex session. '
+        + 'Approvals, secrets and sign-ins still wait for the owner.',
+      'Models this revision names for agents to pick — Claude Code: claude-opus-5-5 and claude-sonnet-5-5; '
+        + 'Codex: gpt-6.2-sol.',
+    ],
+    mustNot: ['may not answer', 'turns down', 'default model'],
+  },
+  {
+    // Owner answers on, no ticketQuestions, empty model lists: nothing reads as agent answers or default-only.
+    scenario: 'policy-owner-answers',
+    must: [
+      'Ticket agents may not answer questions in their Claude Code or Codex sessions. Every question, '
+        + 'approval and secret waits for the owner.',
+      'Models this revision names for agents to pick — Claude Code: none; Codex: none.',
+    ],
+    mustNot: ['may answer ordinary', 'default model'],
+  },
+  {
+    scenario: 'policy-older-coding',
+    must: [
+      'This revision doesn’t send Claude Code or Codex prompts to Nessie.',
+      'This revision names no models, so sessions always start with the computer’s default model.',
+    ],
+    mustNot: ['may answer ordinary', 'waits for the owner', 'agents to pick'],
+  },
+  {
     scenario: 'policy-none-named',
     must: [
       'Local apps: none selected.',
