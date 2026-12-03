@@ -1,7 +1,7 @@
 import { Fragment, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ExecutorSessionMessage, ExecutorTranscriptEvent } from '@nessie/schemas'
-import { MessageMarkdown } from '../../shared/MessageMarkdown'
+import { ExecutorSessionMarkdown } from './ExecutorSessionMarkdown'
 
 type Entry = ExecutorTranscriptEvent['entry']
 type TextEntry = Extract<Entry, { text: string }>
@@ -21,9 +21,6 @@ export const projectTranscript = (events: readonly ExecutorTranscriptEvent[]) =>
   return [...entries]
 }
 
-const SessionText = ({ text }: { text: string }) =>
-  <MessageMarkdown allowRemoteImages={false} renderInlineText={(value) => value}>{text}</MessageMarkdown>
-
 const TranscriptDetail = ({ name, text }: { name: string; text: string }) => (
   <details className="min-w-0 text-sm">
     <summary className="min-h-11 cursor-pointer py-3 text-[color:var(--tx2)]">{name}</summary>
@@ -40,7 +37,7 @@ export const ExecutorTranscript = ({
     <p className="mb-1 text-xs font-semibold text-[color:var(--tx2)]">{t(`chat.role.${value}`)}</p>
   return <ol className="grid min-w-0 gap-5">
     {entries ? entries.map(([key, entry]) => <li className="min-w-0 break-words" key={key}>
-      {entry.kind === 'message' ? <>{role(entry.role)}<SessionText text={entry.text} /></>
+      {entry.kind === 'message' ? <>{role(entry.role)}<ExecutorSessionMarkdown text={entry.text} /></>
         : entry.kind === 'turn_started' || entry.kind === 'turn_ended'
           ? <p className="text-xs text-[color:var(--tx3)]">{t(`chat.transcript.${entry.kind}`, { turn: entry.turn })}</p>
           : <TranscriptDetail text={entry.text} name={entry.name
@@ -48,7 +45,7 @@ export const ExecutorTranscript = ({
     </li>) : legacy.map(entry => <li className="min-w-0 break-words" key={entry.id}>
       {role(entry.role)}
       {entry.parts.map((part, index) => <Fragment key={index}>{part.kind === 'text'
-        ? <SessionText text={part.text} />
+        ? <ExecutorSessionMarkdown text={part.text} />
         : <TranscriptDetail text={part.text} name={part.name
           ? t('chat.tool', { name: part.name }) : t(`chat.part.${part.kind}`)} />}</Fragment>)}
     </li>)}
