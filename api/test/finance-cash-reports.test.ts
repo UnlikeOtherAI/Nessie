@@ -38,16 +38,10 @@ test('receivables use the local end of the cash report date, including DST', () 
   assert.equal(cashReportEffectiveThrough('2026-03-29', 'Europe/London', during), during.toISOString())
 })
 
-test('cash export honours the native invoice and allocation business dates within a zoned cutoff', {
-  skip: !nativeReadDbAvailable,
-}, async t => {
+test('cash exports across the Prague business-day boundary', { skip: !nativeReadDbAvailable }, async t => {
   const n = await nativeReadFixture(t)
-  const invoice = await n.invoice(undefined, 'record-1', 'GBP', '2026-01-05T22:30:00.000Z')
-  await n.invoice(undefined, 'record-1', 'GBP', '2026-01-05T23:30:00.000Z')
-  const payment = await n.settlement()
-  const applied = await n.allocate(invoice.id, payment.id, '25.00')
-  const reversed = await n.reverse(applied.id, '2026-01-06')
-  const later = await n.allocate(invoice.id, payment.id, '10.00', 'settlement', '2026-01-06')
+  // Both reports read the same legally finalized invoice. 23:30 UTC on January 5 is January 6 in Prague.
+  const invoice = await n.invoice(undefined, 'record-1', 'GBP', '2026-01-05T23:30:00.000Z')
   const scope = { organizationId: n.f.org.id, teamId: n.f.team.id }
   for (const action of ['view', 'create'] as const) {
     await createPolicyRule(n.f.prisma, { organizationId: scope.organizationId, scope: 'team', scopeId: scope.teamId,
@@ -55,16 +49,32 @@ test('cash export honours the native invoice and allocation business dates withi
       bindings: [{ actorType: 'user', actorId: n.actor.actor.actorId }] })
   }
   const book = await n.f.prisma.financeCashBook.create({ data: { ...scope, reportingTimezone: 'Europe/Prague' } })
-  try {
-    const result = await freezeCashReport(n.f.prisma, n.actor, randomUUID(), { since: '2026-01-01', until: '2026-01-05' })
+  const freeze = async (until: string) => {
+    const result = await freezeCashReport(n.f.prisma, n.actor, randomUUID(), { since: '2026-01-01', until })
     const snapshot = await readFrozenCashReport(n.f.prisma, scope, n.actor, result.resultId)
-    assert.equal(snapshot.receivables?.effectiveThrough, '2026-01-05T22:59:59.999Z')
-    assert.ok(applied.receipt.effectiveAt <= snapshot.receivables.effectiveThrough)
-    assert.ok(reversed.effectiveAt > snapshot.receivables.effectiveThrough)
-    assert.ok(later.receipt.effectiveAt > snapshot.receivables.effectiveThrough)
-    assert.deepEqual(snapshot.receivables.invoices.map(({ id, gross, payments, credits, outstanding }) =>
-      ({ id, gross, payments, credits, outstanding })),
-    [{ id: invoice.id, gross: '120.00', payments: '25.00', credits: '0.00', outstanding: '95.00' }])
+    assert.ok(snapshot.receivables)
+    return snapshot.receivables
+  }
+  try {
+    await t.test('the January 5 export excludes an invoice finalized after local midnight', async () => {
+      const section = await freeze('2026-01-05')
+      assert.equal(section.effectiveThrough, '2026-01-05T22:59:59.999Z')
+      assert.deepEqual(section.invoices, [])
+    })
+    await t.test('the January 6 export includes the invoice and only allocations effective by its cutoff', async () => {
+      const payment = await n.settlement()
+      const applied = await n.allocate(invoice.id, payment.id, '25.00', 'settlement', '2026-01-06')
+      const reversed = await n.reverse(applied.id, '2026-01-07')
+      const later = await n.allocate(invoice.id, payment.id, '10.00', 'settlement', '2026-01-07')
+      const section = await freeze('2026-01-06')
+      assert.equal(section.effectiveThrough, '2026-01-06T22:59:59.999Z')
+      assert.ok(applied.receipt.effectiveAt <= section.effectiveThrough)
+      assert.ok(reversed.effectiveAt > section.effectiveThrough)
+      assert.ok(later.receipt.effectiveAt > section.effectiveThrough)
+      assert.deepEqual(section.invoices.map(({ id, gross, payments, credits, outstanding }) =>
+        ({ id, gross, payments, credits, outstanding })),
+      [{ id: invoice.id, gross: '120.00', payments: '25.00', credits: '0.00', outstanding: '95.00' }])
+    })
   } finally { await n.f.prisma.financeCashReportExport.deleteMany({ where: { bookId: book.id } }) }
 })
 
