@@ -1,4 +1,4 @@
-import { lockThreadRunSlot, ticketQuestionIsPending, withdrawTicketKickoffEvents } from '@nessie/db'
+import { classifyTicketQuestionWithdrawals, lockThreadRunSlot, withdrawTicketKickoffEvents } from '@nessie/db'
 import type { Prisma } from '@prisma/client'
 import { kickoffMetadata } from '../../control/ticket-work-run.js'
 
@@ -29,13 +29,10 @@ export const revalidateClaimedTicketQuestions = async (tx: Prisma.TransactionCli
     select: { id: true, agentId: true, executorId: true, lastObservedTurn: true, organizationId: true,
       policyId: true, sessionIds: true, sessionOrigins: true, status: true, taskId: true },
   })
-  const withdrawn = []
-  for (const event of questions) {
-    if (event.session && !await ticketQuestionIsPending(tx, work, event.session)) withdrawn.push(event)
-  }
+  const { withdrawn, awaitingReport } = await classifyTicketQuestionWithdrawals(tx, work, questions)
   if (!withdrawn.length) return 'unchanged'
   const remaining = await withdrawTicketKickoffEvents(tx, { workId: input.workId, threadId: input.threadId,
-    messageId: input.messageId, content: message.content, kickoff, withdrawn, claimedRunId: input.runId })
+    messageId: input.messageId, content: message.content, kickoff, withdrawn, awaitingReport, claimedRunId: input.runId })
   if (remaining) return 'updated'
   await tx.run.update({ where: { id: input.runId }, data: { status: 'cancelled', finishedAt: new Date() } })
   await tx.task.updateMany({ where: { runId: input.runId }, data: { status: 'cancelled' } })
