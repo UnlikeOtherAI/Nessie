@@ -65,6 +65,7 @@ export const registerTaskCommentRoutes = (app: FastifyInstance, deps: RouteDeps)
     const access = await gate(request, reply, taskId)
     if (!access) return reply
     const result = await createTaskComment(prisma, access.actor, { taskId, ...body }, {
+      requesterContext: access.actorContext,
       writeBack: createTaskCommentWriteBack(prisma, deps.encryptionKeyRing, deps.humanAuthority),
     })
     if ('error' in result) {
