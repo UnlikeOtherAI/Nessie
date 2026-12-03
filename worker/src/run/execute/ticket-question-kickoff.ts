@@ -23,7 +23,7 @@ export const revalidateClaimedTicketQuestions = (prisma: PrismaClient, input: Qu
     })
     const kickoff = message && kickoffMetadata(message.metadata)
     if (!message || !kickoff || kickoff.workId !== input.workId) return 'unchanged'
-    const questions = kickoff.events.filter(event => event.session?.questionId)
+    const questions = kickoff.events.filter(event => event.reason === 'reminder' && event.session)
     if (!questions.length) return 'unchanged'
     const work = await tx.agentTicketWork.findFirstOrThrow({
       where: { id: input.workId, threadId: input.threadId, agentId: input.agentId },

@@ -78,7 +78,8 @@ export const filterPendingTicketQuestions = async (
   const parsed = TicketWorkKickoffMetadataSchema.safeParse(message.metadata.ticketWorkKickoff)
   if (!parsed.success) return
   const kickoff = parsed.data
-  const questions = kickoff.events.filter(event => event.reason === 'reminder' && event.session?.questionId)
+  // Older question kickoffs used a session reminder without a request ID. They cannot be matched safely.
+  const questions = kickoff.events.filter(event => event.reason === 'reminder' && event.session)
   if (!questions.length) return
   const actor = AuthorizedActionContextSchema.parse(pending.actorContext)
   if (actor.actionContext.purpose !== TICKET_WORK_PURPOSE || actor.actionContext.ticketWorkId !== kickoff.workId
