@@ -69,19 +69,20 @@ runDatabaseTest('mail readers expose live and removed history only to their curr
   } })
   const personal = await mailbox(owner.id)
   const shared = await mailbox(null)
-  const routing = async (accountId: string, name: string) => {
+  const routing = async (accountId: string, name: string, audience: string) => {
     const rule = await prisma.agentTrigger.create({ data: { name, agentId: agent.id, type: 'event',
       targetChannelId: channel.id, targetThreadId: thread.id, config: {
         createdByUserId: owner.id, events: ['comms.email.received'],
         mailboxRouting: { source: 'mailbox', accountId, teamId: team.id },
       } } })
     const delivery = await prisma.agentTriggerDelivery.create({ data: { triggerId: rule.id, status: 'delivered' } })
+    assert.equal(delivery.historyAudience, audience)
     const run = await prisma.run.create({ data: { agentId: agent.id, threadId: thread.id,
       triggerId: rule.id, triggerDeliveryId: delivery.id, status: 'completed' } })
     return { id: rule.id, deliveryId: delivery.id, runId: run.id }
   }
-  const privateRule = await routing(personal.id, 'Private rule')
-  const sharedRule = await routing(shared.id, 'Team rule')
+  const privateRule = await routing(personal.id, 'Private rule', owner.id)
+  const sharedRule = await routing(shared.id, 'Team rule', 'team')
   const pa = await ensurePersonalAssistantBootstrap(prisma, { organizationId, teamId: team.id, userId: owner.id })
   await prisma.agent.update({ where: { id: pa.agentId }, data: { toolPolicy: { gmail_search: true } } })
   const provider = await prisma.commsConnection.create({ data: {
@@ -98,6 +99,7 @@ runDatabaseTest('mail readers expose live and removed history only to their curr
   const providerDelivery = await prisma.agentTriggerDelivery.create({ data: {
     triggerId: providerRule.id, status: 'delivered',
   } })
+  assert.equal(providerDelivery.historyAudience, owner.id)
   let userId = owner.id
   const helpers = createRequestHelpers(prisma)
   const deps = {
