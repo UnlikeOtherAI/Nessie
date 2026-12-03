@@ -84,7 +84,7 @@ export const readDeliveryChecks = async (
       || response.pullRequest.headRefOid !== head
       || response.object.oid !== head) return { generation: null, proof: null }
     const forcePush = response.pullRequest.timelineItems.nodes[0]?.id ?? 'initial'
-    if (page && forcePush !== generation) return null
+    if (page && forcePush !== generation) return { generation: null, proof: null }
     generation = forcePush
     const classic = response.ref.branchProtectionRule
     if (!page && classic?.requiresStatusChecks) {
@@ -111,7 +111,9 @@ export const readDeliveryChecks = async (
       else statuses.push(node)
     }
     if (!contexts.pageInfo.hasNextPage) break
-    if (!contexts.pageInfo.endCursor || contexts.pageInfo.endCursor === after || page === 9) return null
+    if (!contexts.pageInfo.endCursor || contexts.pageInfo.endCursor === after || page === 9) {
+      return { generation, proof: null }
+    }
     after = contexts.pageInfo.endCursor
   }
   const results: string[] = []

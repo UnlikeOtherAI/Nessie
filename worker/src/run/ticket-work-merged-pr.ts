@@ -221,7 +221,8 @@ export const checkTicketDelivery = async (
     if (decision === 'authorize_merge') {
       if (merge) return { success: false, message: 'The PR already merged. A later authorization cannot authorize an earlier merge.' }
       const previous = receipt.approval
-      if (!receipt.hold && previous?.consentId && receipt.consent?.id === previous.consentId && previous.head === target.head && previous.reviewEventId === reviewEventId
+      if (!receipt.hold && previous?.consentId && receipt.consent?.id === previous.consentId
+        && previous.head === target.head && previous.reviewEventId === reviewEventId
         && previous.reviewerSessionId === sessionId && previous.turn === turn && previous.key === receipt.reviewKey
         && previous.policy === scope.reviewer.versionId && previous.checks === readback.checks.proof) {
         return { witness: receipt.consent?.openAfterConsentAt ? undefined : receipt.consent?.id,
@@ -243,7 +244,8 @@ export const checkTicketDelivery = async (
       const consentId = randomUUID()
       receipt.consent = { id: consentId }
       receipt.approval = { consentId, authorizedReadSerial: serial, headGeneration: readback.checks.generation,
-        reviewerProvider: scope.reviewer.provider, reviewerModel: scope.reviewer.model, ...attribution, at: new Date().toISOString(), ...target, reviewEventId,
+        reviewerProvider: scope.reviewer.provider, reviewerModel: scope.reviewer.model,
+        ...attribution, at: new Date().toISOString(), ...target, reviewEventId,
         reviewerSessionId: sessionId, turn, key: receipt.reviewKey, policy: scope.reviewer.versionId,
         checks: readback.checks.proof,
         ...(receipt.openFindings ? { resolvedFindings: receipt.openFindings } : {}),

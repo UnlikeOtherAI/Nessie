@@ -16,9 +16,7 @@ export function mergeTimeBounds(mergedAt: string) {
 }
 
 export const orderedAfterConsent = (approvalAt: string, mergedAt: string, openAfterConsent: boolean) => {
-  const { first, last } = mergeTimeBounds(mergedAt)
-  const issued = Date.parse(approvalAt)
-  return first > issued || (openAfterConsent && last >= issued)
+  return openAfterConsent && mergeTimeBounds(mergedAt).last >= Date.parse(approvalAt)
 }
 
 /** The audit chain owns pre-merge consent. The current grant and current reviewer own the Done decision. */

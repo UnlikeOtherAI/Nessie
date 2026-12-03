@@ -164,7 +164,8 @@ const ROLE_PROPERTY = {
 }
 
 const startDescription = (
-  facts: ExecutorCodingSessionsFacts, agents: readonly ExecutorCodingAgentName[], roots: readonly string[], delivery: boolean,
+  facts: ExecutorCodingSessionsFacts, agents: readonly ExecutorCodingAgentName[],
+  roots: readonly string[], delivery: boolean,
 ): string => [
   'Start a coding agent for this ticket.',
   codingAgentGuidance(agents),
