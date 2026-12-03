@@ -4,6 +4,7 @@ import { BoardResearchPolicySchema } from './board-research.js'
 import { ExecutorCodingSessionStatusSchema } from '@nessie/executor-protocol/executor-coding-sessions'
 import {
   StandingPolicyBindRefusalReasonSchema,
+  TicketSessionQuestionIdSchema,
   TicketWorkWakeReasonSchema,
   type StandingPolicyBindRefusalReason,
   type TicketWorkWakeReason,
@@ -338,10 +339,12 @@ export const TicketTriggerDeliveryPayloadSchema = z
       .object({
         sessionId: uuid,
         turn: z.number().int().nonnegative(),
+        questionId: TicketSessionQuestionIdSchema.optional(),
         status: ExecutorCodingSessionStatusSchema.extract(['working', 'waiting_for_input', 'interrupted', 'failed', 'closed']),
         reason: z.string().regex(/^[a-z][a-z0-9_]{0,63}$/).optional(),
       })
       .strict()
+      .refine(session => (session.status === 'working') === Boolean(session.questionId))
       .optional(),
     taskId: uuid,
     eventType: z.enum([

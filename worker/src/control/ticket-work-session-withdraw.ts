@@ -29,14 +29,17 @@ import { findPendingKickoff, kickoffMetadata } from './ticket-work-run.js'
 const seenBy = (seen: ObservedSessionTurn) => (event: TicketWorkKickoffEvent): boolean =>
   event.session?.sessionId === seen.sessionId && (
     (event.reason === 'session_turn_ended' && event.session.turn <= seen.turn)
+    || (event.session.questionId !== undefined && (seen.closed === true
+      || event.session.turn <= seen.turn || seen.questionIds?.includes(event.session.questionId) === true))
     || (seen.closed === true && event.reason === 'session_closed'))
 
 type WokenRowMetadata = {
-  ticketWorkEvent?: { kind?: unknown; reason?: unknown; session?: { turn?: unknown }; workId?: unknown }
+  ticketWorkEvent?: { kind?: unknown; reason?: unknown; session?: { turn?: unknown; questionId?: unknown }; workId?: unknown }
 }
 
 /** One withdrawn event's row in the thread: the reason and the turn it woke for. */
-const rowKey = (reason: unknown, turn: unknown): string => `${String(reason)}:${String(turn)}`
+const rowKey = (reason: unknown, turn: unknown, questionId: unknown): string =>
+  `${String(reason)}:${String(turn)}:${String(questionId ?? '')}`
 
 export const withdrawSeenSessionWakes = async (
   tx: Prisma.TransactionClient,
@@ -66,7 +69,7 @@ export const withdrawSeenSessionWakes = async (
       },
     })
   }
-  const keys = new Set(withdrawn.map((event) => rowKey(event.reason, event.session!.turn)))
+  const keys = new Set(withdrawn.map((event) => rowKey(event.reason, event.session!.turn, event.session!.questionId)))
   const rows = await tx.message.findMany({
     where: {
       role: 'system',
@@ -78,7 +81,7 @@ export const withdrawSeenSessionWakes = async (
   const woken = rows.filter((row) => {
     const event = (row.metadata as WokenRowMetadata | null)?.ticketWorkEvent
     return event?.kind === 'woken' && event.workId === input.workId && typeof event.session?.turn === 'number'
-      && keys.has(rowKey(event.reason, event.session.turn))
+      && keys.has(rowKey(event.reason, event.session.turn, event.session.questionId))
   })
   if (woken.length > 0) await tx.message.deleteMany({ where: { id: { in: woken.map((row) => row.id) } } })
 

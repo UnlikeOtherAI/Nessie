@@ -2,7 +2,12 @@ import type { HumanAuthorityAdmission } from '@nessie/runtime'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import {
   agentClosedTicketWorkSessions,
+  executorCodingSessionOwnerKey,
   lockTicketWorkPoliciesInTransaction,
+  observedQuestionKey,
+  reportedExecutorCodingSessions,
+  ticketWorkSessionOriginsOf,
+  ticketWorkSessionOwner,
 } from '@nessie/executor-manage'
 import {
   TicketChangedStoredConfigSchema,
@@ -122,11 +127,12 @@ export const dispatchTicketWorkSession = async (
   // A record or trigger gone since the report: nothing to deliver against.
   if (!record || !trigger?.agentId) return
   const agentId = trigger.agentId
+  const question = wake.questionId ? { questionId: wake.questionId } : {}
   const base: DeliveryBase = {
     eventType: 'session',
     originKind: 'system',
     session: {
-      sessionId: wake.sessionId, status: wake.status, turn: wake.turn, ...(wake.reason ? { reason: wake.reason } : {}),
+      sessionId: wake.sessionId, status: wake.status, turn: wake.turn, ...question, ...(wake.reason ? { reason: wake.reason } : {}),
     },
     taskId: record.taskId,
   }
@@ -163,7 +169,7 @@ export const dispatchTicketWorkSession = async (
       await lockTicketWorkPoliciesInTransaction(tx, { policyId: pinned?.policyId ?? null, triggerId: trigger.id })
       const fresh = await tx.agentTicketWork.findUnique({
         where: { id: record.id },
-        select: { executorId: true, lastObservedTurn: true, sessionIds: true, sessionOrigins: true, status: true },
+        select: { executorId: true, lastObservedTurn: true, policyId: true, sessionIds: true, sessionOrigins: true, status: true },
       })
       if (fresh?.status !== 'active') return { outcome: 'refused', reason: 'no_longer_applies' }
       const seen = observedTurn(fresh.lastObservedTurn, wake.sessionId)
@@ -176,6 +182,23 @@ export const dispatchTicketWorkSession = async (
       if (alreadySeen || closedItself || letGo) {
         return { outcome: 'refused', reason: 'no_longer_applies' }
       }
+      if (wake.status === 'working') {
+        const origin = ticketWorkSessionOriginsOf(fresh.sessionOrigins)[wake.sessionId]
+        const machineId = origin?.executorId ?? fresh.executorId
+        if (!wake.questionId || !machineId || (seen !== undefined && seen >= wake.turn)
+          || observedTurn(fresh.lastObservedTurn, observedQuestionKey(wake.sessionId, wake.questionId)) === wake.turn) {
+          return { outcome: 'refused', reason: 'no_longer_applies' }
+        }
+        const owner = await ticketWorkSessionOwner(tx, origin, { agentId, taskId: record.taskId, policyId: fresh.policyId })
+        const machine = await tx.executor.findFirst({
+          where: { id: machineId, organizationId: record.organizationId }, select: { localMcp: true },
+        })
+        const ownerKey = owner && executorCodingSessionOwnerKey(machineId, owner)
+        const pending = reportedExecutorCodingSessions(machine?.localMcp).some(row =>
+          row.ownerKey === ownerKey && row.sessionId === wake.sessionId && row.status === 'working'
+          && row.turn === wake.turn && row.ticketQuestionId === wake.questionId)
+        if (!pending) return { outcome: 'refused', reason: 'no_longer_applies' }
+      }
       return seam.wakeTicketWork(tx, {
         deliveryId,
         event: {
@@ -184,7 +207,7 @@ export const dispatchTicketWorkSession = async (
           eventType: 'session',
           id: wake.sessionId,
           kind: 'session',
-          session: { sessionId: wake.sessionId, turn: wake.turn },
+          session: { sessionId: wake.sessionId, turn: wake.turn, ...question },
         },
         machineLess: false,
         reason,

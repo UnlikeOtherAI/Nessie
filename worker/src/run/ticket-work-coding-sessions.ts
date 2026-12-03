@@ -26,7 +26,7 @@ import {
   TERMINAL_SESSION_TOOL_NAMES,
   type CodingSessionToolName,
 } from './coding-session-tools.js'
-import type { CodingWaitTiming } from './coding-session-wait.js'
+import { questionsInTicketStatus, type CodingWaitTiming } from './coding-session-wait.js'
 import type { ExecutorCodingSessions } from './executor-coding-sessions.js'
 import type { DeliveryObservation, DeliveryResult } from './ticket-work-delivery.js'
 import { ticketWorkReviewTitle, type TicketWorkCodingScope } from './ticket-work-coding-scope.js'
@@ -287,6 +287,8 @@ export const ticketWorkCodingObserver = (prisma: PrismaClient, scope: TicketWork
   if (sessionId) {
     await recordTicketWorkSessionObservation(prisma, {
       sessionId, workId: scope.workId,
+      ...(scope.ticketQuestions && toolName === CODING_SESSION_TOOL_NAMES.wait && args.sessionId === sessionId
+        && body.sessionId === sessionId ? { questions: questionsInTicketStatus(body) } : {}),
       // The agent's own close: the session leaves the ticket's live set, and its closing wakes nobody.
       ...(toolName === CODING_SESSION_TOOL_NAMES.close ? { closedByAgent: true } : {}),
       withdrawWakes: (tx, observed) => withdrawSeenSessionWakes(tx, { ...observed, workId: scope.workId }),

@@ -1,4 +1,4 @@
-import { EXECUTOR_TOOL_TIMEOUT_MARGIN_MS } from '@nessie/schemas'
+import { EXECUTOR_TOOL_TIMEOUT_MARGIN_MS, TicketSessionQuestionIdSchema } from '@nessie/schemas'
 
 import type { AgenticToolResult } from './tools.js'
 
@@ -135,6 +135,20 @@ const abortableSleep = (ms: number, signal?: AbortSignal): Promise<void> => new 
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   Boolean(value) && typeof value === 'object' && !Array.isArray(value)
+
+/** Identities the scoped status actually reported. A queue acknowledgement supplies no observation. */
+export const questionsInTicketStatus = (body: Record<string, unknown>): { requestId: string; turn: number }[] => {
+  const receipts = Array.isArray(body.inputReceipts) ? body.inputReceipts.filter(receipt =>
+    isRecord(receipt) && receipt.kind === 'question_reply_written') : []
+  const questions = new Map<string, number>()
+  for (const row of [body.providerQuestion, ...receipts]) {
+    if (isRecord(row) && typeof row.requestId === 'string' && TicketSessionQuestionIdSchema.safeParse(row.requestId).success
+      && typeof row.turn === 'number' && Number.isSafeInteger(row.turn) && row.turn >= 0) {
+      questions.set(row.requestId, row.turn)
+    }
+  }
+  return Array.from(questions, ([requestId, turn]) => ({ requestId, turn }))
+}
 
 // The bridge's own words for work already asked for and not yet begun
 // (`pendingNotice` in executor/src/coding-session/status.ts).
