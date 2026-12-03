@@ -23,7 +23,7 @@ export const ManagedRunSourceLink = ({ source, onOpen }: {
     crmWatch: t('commsCrm:watch.open'),
     ownerSms: t('sms:numberMyPersonal'),
     guestBooking: t('triggers:managedSource.guestBooking'),
-    agentEmail: t('agents:email.instructions'),
+    agentEmail: t('agents:email.openMailbox'),
   }
   return <RunSourceLink href={source.href} label={labels[source.kind]} onOpen={onOpen} />
 }
