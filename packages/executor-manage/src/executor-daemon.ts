@@ -281,6 +281,7 @@ export const reportExecutorHeartbeat = async (
       await rememberPendingReviewerReport(tx, executor.id, mcp.accepted)
       await reconcileReportedTicketStarts(
         tx, monitorEncryption, executor.id, reportedExecutorCodingSessions(mcp.accepted),
+        { observedAt: codingBridge(mcp.accepted)?.observedAt },
       )
     }
     const charged = await recordTicketWorkHeartbeatCostsInTransaction(tx, {

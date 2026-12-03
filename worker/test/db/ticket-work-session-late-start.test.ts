@@ -538,6 +538,7 @@ for (const outcome of ['successful', 'ambiguous'] as const) {
       await assert.rejects(statusAccess())
       await receipt()
       assert.deepEqual(await wakeKeys(), expected)
+      assert.equal(Object.hasOwn((await work()).sessionOrigins as object, 'pendingReviewerReport'), false)
       await statusAccess()
       await report()
       await receipt()
@@ -583,6 +584,61 @@ runDatabaseTest('a verified pre-ACK closure survives a later bridge disconnect',
     assert.deepEqual(await sessionJobs(prisma, scope.workId), [])
     await assert.rejects(statusAccess())
   }, 'reviewer', 'review'))
+
+for (const source of ['heartbeat', 'paged inventory', 'definite failure'] as const) {
+  runDatabaseTest(`a conflicted pre-ACK reviewer pin settles through ${source} without admitting a replacement`, () =>
+    withDispatchedStart(async ({ body, commandId, computer, prisma, scope, statusAccess }) => {
+      const startedAt = Date.now()
+      const at = (offset: number) => new Date(startedAt + offset)
+      const replacement = randomUUID()
+      const summary = (sessionId: string, scan: Date) => ({
+        agent: 'claude' as const, localStartCommandId: commandId, ownerKey: scope.ownerKey,
+        root: 'nessie', sessionId, status: 'waiting_for_input' as const,
+        title: 'Review complete', turn: 1, updatedAt: scan.toISOString(),
+      })
+      const report = (sessionId: string, scan: Date) => computer.report([{ available: true, server: 'coding-sessions',
+        observedAt: scan.toISOString(), codingSessions: [summary(sessionId, scan)] }], scan)
+      const work = () => prisma.agentTicketWork.findUniqueOrThrow({ where: { id: scope.workId } })
+      const command = () => prisma.executorCommand.findUniqueOrThrow({ where: { id: commandId } })
+      const assertUnsettled = async () => {
+        const current = await work()
+        assert.deepEqual(current.sessionIds, [])
+        assert.equal(deliveryReceipt.parse(current.deliveryReceipt).reviewSessionId, undefined)
+        assert.equal((await command()).ticketStartSessionId, null)
+        assert.deepEqual(await sessionJobs(prisma, scope.workId), [])
+        await assert.rejects(statusAccess())
+      }
+      await report(body.sessionId, at(0))
+      await report(replacement, at(1_000))
+      const failure = source === 'definite failure' ? 'coding_session_model_unavailable' : 'EXECUTOR_COMMAND_UNKNOWN_OUTCOME'
+      const receipt = () => computer.receipt(commandId, 'result_acknowledged', { success: false, code: failure })
+      await receipt()
+      await assertUnsettled()
+      if (source === 'definite failure') {
+        assert.equal(Object.hasOwn((await work()).sessionOrigins as object, 'pendingReviewerReport'), false)
+        await report(body.sessionId, at(2_000))
+        await assertUnsettled()
+        return
+      }
+      await report(replacement, at(2_000))
+      await assertUnsettled()
+      await computer.inventory([summary(replacement, at(3_000))], at(3_000), at(3_000))
+      await assertUnsettled()
+      // The freshly signed envelope does not refresh the older inventory page within it.
+      await computer.inventory([summary(body.sessionId, at(0))], at(0), at(4_000))
+      await assertUnsettled()
+      if (source === 'heartbeat') await report(body.sessionId, at(5_000))
+      else await computer.inventory([summary(body.sessionId, at(5_000))], at(5_000), at(5_000))
+      await receipt()
+      const current = await work()
+      assert.deepEqual(current.sessionIds, [body.sessionId])
+      assert.equal(deliveryReceipt.parse(current.deliveryReceipt).reviewSessionId, body.sessionId)
+      assert.equal((await command()).ticketStartSessionId, body.sessionId)
+      assert.equal(Object.hasOwn(current.sessionOrigins as object, 'pendingReviewerReport'), false)
+      assert.deepEqual((await sessionJobs(prisma, scope.workId)).map(job => job.idempotencyKey),
+        [`session:${body.sessionId}:1:waiting_for_input`])
+    }, 'reviewer', 'review'))
+}
 
 for (const ordering of ['report first', 'receipt first'] as const) {
   runDatabaseTest(`an interrupted launch recovers only from its original signed command proof (${ordering})`, () =>

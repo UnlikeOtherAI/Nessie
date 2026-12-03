@@ -66,15 +66,18 @@ export const rememberPendingReviewerReport = async (tx: Prisma.TransactionClient
   }
 }
 
-/** The first terminal ACK consumes this command's observation, including a definite failure. */
-export const takePendingReviewerReport = async (tx: Prisma.TransactionClient, workId: string, executorId: string,
+/** Read the pin under the work lock before reconciling a receipt or report. */
+export const readPendingReviewerReport = async (tx: Prisma.TransactionClient, workId: string, executorId: string,
   commandId: string, ownerKey: string | null) => {
   await tx.$queryRaw`SELECT id FROM agent_ticket_work WHERE id = ${workId}::uuid FOR NO KEY UPDATE`
   const work = await tx.agentTicketWork.findUnique({ where: { id: workId }, select: { sessionOrigins: true } })
   const row = work && pendingReviewerReportOf(work.sessionOrigins)
   if (!row || row.localStartCommandId !== commandId
     || row.executorId !== executorId || row.ownerKey !== ownerKey) return
-  await tx.$executeRaw`UPDATE agent_ticket_work SET session_origins = session_origins - ${PENDING_REVIEWER}::text
-    WHERE id = ${workId}::uuid`
   return row
 }
+
+/** An ambiguous ACK keeps the pin until the original session is settled. */
+export const clearPendingReviewerReport = (tx: Prisma.TransactionClient, workId: string, commandId: string) =>
+  tx.$executeRaw`UPDATE agent_ticket_work SET session_origins = session_origins - ${PENDING_REVIEWER}::text
+    WHERE id = ${workId}::uuid AND session_origins->${PENDING_REVIEWER}::text->>'localStartCommandId' = ${commandId}`

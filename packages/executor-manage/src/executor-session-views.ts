@@ -83,7 +83,8 @@ export const exchangeExecutorSessionViews = async (
       || input.inventory.verifiedScanComplete !== undefined
       || row.origin === 'external' || row.status !== 'closed')
     const reportedIds = (sessions ?? []).map((session) => session.sessionId)
-    if (sessions) await reconcileReportedTicketStarts(tx, encryptionSecret, input.executorId, sessions)
+    if (sessions) await reconcileReportedTicketStarts(tx, encryptionSecret, input.executorId, sessions,
+      { observedAt: input.inventory?.observedAt ?? input.observedAt })
     await observeCodingCloseInventory(tx, input)
     const before = await snapshotExecutorSessions(tx, input.executorId, reportedIds)
     for (const session of sessions ?? []) {

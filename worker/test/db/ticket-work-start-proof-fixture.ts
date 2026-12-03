@@ -1,4 +1,4 @@
-import { createHash, sign } from 'node:crypto'
+import { createHash, randomUUID, sign } from 'node:crypto'
 import type { PrismaClient } from '@prisma/client'
 import { exchangeExecutorSessionViews, pollAuthorizedExecutorCommand, recordAuthorizedExecutorCommandReceipt, reportExecutorHeartbeat } from '@nessie/executor-manage'
 import { canonicalExecutorJson, canonicalExecutorPayload, type ExecutorCodingSessionSummary, type ExecutorLocalMcpReport } from '@nessie/schemas'
@@ -24,9 +24,10 @@ export const signedTicketComputer = async (prisma: PrismaClient, executorId: str
       const data = { ...identity, receipt }
       return recordAuthorizedExecutorCommandReceipt(prisma, LANE_SECRET, { ...data, result, signature: signature('receipt', data) })
     },
-    inventory: (sessions: ExecutorCodingSessionSummary[]) => {
-      const data = { ...identity, observedAt: new Date().toISOString(), frames: [], sessions }
-      return exchangeExecutorSessionViews(prisma, LANE_SECRET, { ...data, signature: signature('session_view', data) })
+    inventory: (sessions: ExecutorCodingSessionSummary[], pageAt?: Date, now = new Date()) => {
+      const data = { ...identity, observedAt: now.toISOString(), frames: [], sessions,
+        ...(pageAt ? { inventory: { id: randomUUID(), observedAt: pageAt.toISOString(), complete: false } } : {}) }
+      return exchangeExecutorSessionViews(prisma, LANE_SECRET, { ...data, signature: signature('session_view', data) }, now)
     },
     report: (localMcp: ExecutorLocalMcpReport, now = new Date()) => {
       const data = { ...identity, localMcp, observedAt: now.toISOString() }

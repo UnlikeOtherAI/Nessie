@@ -23,7 +23,7 @@ import { WITHHELD_EXECUTOR_SESSION_RESULT } from './executor-session-result-auth
 import { prepareSavedActorHumanAuthority } from '@nessie/runtime'
 import { verifyExecutorSessionCommandAuthority } from './executor-session-command-authority.js'
 import { lockExecutorMutation } from './executor-access-mutations.js'
-import { takePendingReviewerReport } from './ticket-work-pending-reviewer-report.js'
+import { clearPendingReviewerReport, readPendingReviewerReport } from './ticket-work-pending-reviewer-report.js'
 
 const MAX_RESULT_BYTES = 65_536
 
@@ -122,8 +122,10 @@ export const recordExecutorCommandReceiptInTransaction = async (
   }
   const reviewerAck = receipt.state === 'result_acknowledged' && command.ticketStartRole === 'reviewer'
     && command.ticketReviewKey && command.binding.ticketWorkId
-  if (reviewerAck) await lockExecutorMutation(tx, executorId)
-  const pendingReview = reviewerAck ? await takePendingReviewerReport(tx, reviewerAck, executorId,
+  const ambiguousStart = command.ticketStartRole && command.startedAt && receipt.state === 'result_acknowledged'
+    && resultDigest && ambiguousStartDigests.includes(resultDigest)
+  if (reviewerAck || ambiguousStart) await lockExecutorMutation(tx, executorId)
+  const pendingReview = reviewerAck ? await readPendingReviewerReport(tx, reviewerAck, executorId,
     command.id, command.binding.codingSessionOwnerKey) : undefined
   // The images a result references were uploaded before it, as attachments of
   // this command; a reference to anything else names bytes Nessie never kept.
@@ -132,9 +134,7 @@ export const recordExecutorCommandReceiptInTransaction = async (
       preparedAdmission, pendingReview) : result
   if (receipt.state === 'result_acknowledged') await assertExecutorResultImagesKept(tx, command.id, safeResult)
   const occurredAt = new Date(receipt.occurredAt)
-  const ambiguousStart = command.ticketStartRole && command.startedAt && receipt.state === 'result_acknowledged'
-    && resultDigest && ambiguousStartDigests.includes(resultDigest)
-  if (ambiguousStart) await lockExecutorMutation(tx, executorId)
+  if (reviewerAck && pendingReview && !ambiguousStart) await clearPendingReviewerReport(tx, reviewerAck, command.id)
   // The expiry fence may have committed after this receipt was read. A stale started
   // transition must never authorize the daemon to launch after the role became available.
   await tx.executorCommand.update({
@@ -165,7 +165,7 @@ export const recordExecutorCommandReceiptInTransaction = async (
       && row.sessionId === pendingReview.sessionId && row.ownerKey === pendingReview.ownerKey
       && row.status === pendingReview.status && row.turn === pendingReview.turn)
     await reconcileReportedTicketStarts(tx, encryptionSecret, executorId,
-      pendingReview && !retainsCurrent ? [pendingReview] : rows, command.id, pendingReview)
+      pendingReview && !retainsCurrent ? [pendingReview] : rows, { commandId: command.id, pendingReview })
   }
   if (receipt.state === 'result_acknowledged' && safeResult) {
     await admitExecutorSessionStart(tx, encryptionSecret, executorId, command.id, safeResult, preparedAdmission)
