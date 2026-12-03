@@ -59,7 +59,10 @@ const EditMailboxDialog = ({ connectionId, onClose }: { connectionId: string; on
   )
 }
 
-const EditMailboxForm = ({ initialConnection, onClose }: { initialConnection: EditableMailboxConnection; onClose: () => void }) => {
+const EditMailboxForm = ({ initialConnection, onClose }: {
+  initialConnection: EditableMailboxConnection
+  onClose: () => void
+}) => {
   const { t } = useTranslation('mailConnections')
   const update = useUpdateMailbox()
   const [connection] = useState(initialConnection)
