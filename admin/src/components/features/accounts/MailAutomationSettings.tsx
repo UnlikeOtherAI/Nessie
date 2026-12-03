@@ -43,6 +43,9 @@ const FolderActions = ({ accountId, settings }: { accountId: string; settings: S
     setRouting(next)
     autosave.save(next)
   }
+  const inbox = shown.folders.find(folder => folder.inbox ?? folder.id.toUpperCase() === 'INBOX')
+  const inboxAction = inbox ? shown.folderActions[inbox.id] : undefined
+  const inboxOverride = inboxAction !== undefined && inboxAction !== 'inherit'
   const listed = shown.folders.filter(folder => folder.id in shown.folderActions || added.includes(folder.id))
   const unlisted = shown.folders.filter(folder => !listed.includes(folder))
   const chooseFolder = (folder: Folder, action: MailAutomationAction) => {
@@ -64,9 +67,10 @@ const FolderActions = ({ accountId, settings }: { accountId: string; settings: S
           if (defaultAction !== 'inherit' && defaultAction !== shown.defaultAction) save(defaultAction, shown.folderActions)
         }} />
     </div>
-    {shown.folders.some(folder => folder.inbox ?? folder.id.toUpperCase() === 'INBOX') && settings.agents.length
-      ? <fieldset className="grid gap-2 py-3" disabled={disabled}>
+    {inbox && settings.agents.length
+      ? <fieldset className="grid gap-2 py-3" disabled={disabled || inboxOverride}>
       <legend className="text-sm font-medium">{t('mailAutomation.inboxReaders')}</legend>
+      {inboxOverride ? <p className="text-sm text-[color:var(--tx2)]">{t('mailAutomation.inboxOverride')}</p> : null}
       {settings.agents.map(agent => {
         const selected = shown.inboxAgentIds ?? []
         const checked = selected.includes(agent.id)

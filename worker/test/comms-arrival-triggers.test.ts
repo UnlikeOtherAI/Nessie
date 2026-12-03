@@ -239,3 +239,16 @@ test('saved exact-account PA notification triggers remain independent of the gen
   assert.equal(mailArrivalRoutingAllowsTrigger(route, { id, agentId, config: {
     ...config, filter: { connectionId: accountId, folder: 'other' } } }), false)
 })
+
+
+test('an exact sender watch remains eligible alongside a selected reader with live account access', () => {
+  const accountId = connection.id
+  const agentId = '8c5dab69-f6fa-4ac2-85c6-4bc1d73d603e'
+  const id = 'd9208435-f53a-49a1-93ce-fe0a5720aebf'
+  const config = { emailSource: { version: 1, account: { kind: 'provider', id: accountId },
+    senderAccount: { kind: 'provider', id: agentId } } }
+  const route = { action: agentId, recipients: { [agentId]: id },
+    ownerWatchers: { accountId, agentIds: [agentId], payload: { connectionId: accountId } } }
+  assert.equal(mailArrivalRoutingAllowsTrigger(route, { id, agentId, config }), true)
+  assert.equal(mailArrivalRoutingAllowsTrigger({ ...route, ownerWatchers: undefined }, { id, agentId, config }), false)
+})
