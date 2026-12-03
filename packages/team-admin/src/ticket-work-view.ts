@@ -229,6 +229,9 @@ const loadWorkHistory = async (
   })
 }
 
+const inactiveRuleStatus = (status: string) =>
+  status === 'error' || status === 'needs_reauthorization' ? { status } : {}
+
 const assignmentRule = (
   trigger: {
     id: string; name: string | null; config: unknown; enabled: boolean; status: string; retiredAt: Date | null
@@ -245,7 +248,8 @@ const assignmentRule = (
   return typeIds.length === 0 || (typeId && typeIds.includes(typeId))
     ? [{ id: trigger.id, name: trigger.name ?? agentName,
         active: !trigger.retiredAt && trigger.enabled && trigger.status === 'active',
-        research: Boolean(parsed.data.boardResearch), removed: Boolean(trigger.retiredAt) }]
+        research: Boolean(parsed.data.boardResearch), removed: Boolean(trigger.retiredAt),
+        ...inactiveRuleStatus(trigger.status) }]
     : []
 }
 
@@ -476,7 +480,7 @@ export const loadBoardTicketWork = async (
         : trigger.createdAt <= assignedAt && (!trigger.retiredAt || trigger.retiredAt > assignedAt)
       if (!matched || !trigger.agent) return []
       return assignmentRule(trigger, trigger.agent.name, task.typeId, binding !== null)
-    }).map(({ id, name, removed }) => ({ id, name, removed }))
+    }).map(({ id, name, removed, status }) => ({ id, name, removed, ...inactiveRuleStatus(status ?? '') }))
     return rules.length ? [{ taskId: task.id, rules }] : []
   })
   const delegatedCards = newest.flatMap((row) => {
@@ -496,7 +500,7 @@ export const loadBoardTicketWork = async (
         columnId,
         triggerId: trigger.id,
         ...(!trigger.enabled || trigger.status !== 'active' || trigger.retiredAt ? { inactive: true } : {}),
-        ...(trigger.retiredAt ? { removed: true } : {}),
+        ...(trigger.retiredAt ? { removed: true } : inactiveRuleStatus(trigger.status)),
         agentId: parseAgentId(agent.id),
         agentName: agent.name,
         ...(trigger.name ? { triggerName: trigger.name } : {}),
