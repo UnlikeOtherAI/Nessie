@@ -78,7 +78,7 @@
   },
   "answer": {
     "title": "Bir oturumun sorduğuna yanıt verin",
-    "intro": "Kodlama asistanları bir komut çalıştırmadan, dosyaları değiştirmeden, bir araç kullanmadan, bir yanıta ihtiyaç duyduklarında ya da bir anahtara ihtiyaç duyduklarında önce durup sorar. Her soru, oturum sohbetinin sonunda bir karttır.",
+    "intro": "Kodlama asistanları bir komut çalıştırmadan, dosyaları değiştirmeden, bir araç kullanmadan, bir yanıta ihtiyaç duyduklarında ya da bir anahtara ihtiyaç duyduklarında önce durup sorar. Her soru, oturum sohbetinin sonunda bir karttır. Bilgisayar sahibi <code>ticketQuestions</code> ayarını açarsa kayıtla ilgilenen ajan kendi kodlama oturumundaki teknik soruları yanıtlayabilir. İzin ve gizli bilgi istekleri yine bilgisayar sahibine iletilir.",
     "steps": [
       "Açın session marked <strong>Needs approval</strong>, <strong>Has bir question</strong> veya <strong>Asks for bir secret</strong>.",
       "Kartı okuyun: tam komutu ve klasörü, <strong>Değişiklikleri göster</strong> ile dosyaları ya da soruyu.",

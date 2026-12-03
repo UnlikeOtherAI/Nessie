@@ -414,9 +414,10 @@ export const TicketWorkSessionJobPayloadSchema = z.object({
   workId: z.string().uuid(),
   sessionId: z.string().uuid(),
   turn: z.number().int().nonnegative(),
-  status: ExecutorCodingSessionStatusSchema.extract(['waiting_for_input', 'interrupted', 'failed', 'closed']),
+  status: ExecutorCodingSessionStatusSchema.extract(['working', 'waiting_for_input', 'interrupted', 'failed', 'closed']),
+  questionId: z.string().regex(/^req-[0-9a-f-]{36}$/u).optional(),
   reason: z.string().regex(/^[a-z][a-z0-9_]{0,63}$/).optional(),
-})
+}).refine(wake => (wake.status === 'working') === Boolean(wake.questionId))
 export type TicketWorkSessionJobPayload = z.infer<typeof TicketWorkSessionJobPayloadSchema>
 
 /**

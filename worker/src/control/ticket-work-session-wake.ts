@@ -52,6 +52,7 @@ import { lockThreadRunSlot } from '../run/thread-serialization.js'
  */
 
 const REASON_OF: Record<TicketWorkSessionJobPayload['status'], TicketWorkWakeReason> = {
+  working: 'reminder',
   waiting_for_input: 'session_turn_ended',
   interrupted: 'session_interrupted',
   failed: 'session_failed',
@@ -61,6 +62,7 @@ const REASON_OF: Record<TicketWorkSessionJobPayload['status'], TicketWorkWakeRea
 /** "turn 4 ended", "interrupted: max_turn_minutes", "failed", "closed" — the wake row's one line. */
 export const ticketWorkSessionWakeSummary = (wake: Pick<TicketWorkSessionJobPayload, 'reason' | 'status' | 'turn'>): string => {
   switch (wake.status) {
+    case 'working': return 'the coding session has an engineering question'
     case 'waiting_for_input': return `the coding session's turn ${wake.turn} ended`
     case 'interrupted': return `the coding session was interrupted${wake.reason ? `: ${wake.reason}` : ''}`
     case 'failed': return `the coding session failed${wake.reason ? `: ${wake.reason}` : ''}`
@@ -76,6 +78,10 @@ const INTERRUPTED_BECAUSE: Readonly<Record<string, string>> = {
 
 const wakeText = (wake: TicketWorkSessionJobPayload): string => {
   switch (wake.status) {
+    case 'working':
+      return `Coding session ${wake.sessionId} has a provider question in turn ${wake.turn}. Read coding_session_list for its role, `
+        + 'then coding_session_wait on that role. Answer an engineering question with coding_session_answer. '
+        + 'Leave permissions, secrets, sign-in, board pickup and consent to the person.'
     case 'waiting_for_input':
       return `This ticket's coding session ended turn ${wake.turn} and waits for its next instruction. Read what it `
         + 'said with coding_session_wait, then send it what the work needs next, or check the pull request.'
@@ -124,7 +130,7 @@ export const dispatchTicketWorkSession = async (
     },
     taskId: record.taskId,
   }
-  const dedupeKey = `session:${wake.sessionId}:${wake.turn}:${wake.status}`
+  const dedupeKey = `session:${wake.sessionId}:${wake.turn}:${wake.questionId ?? wake.status}`
   const retry = options.retry ? { retry: options.retry } : {}
   const config = TicketChangedStoredConfigSchema.safeParse(trigger.config)
   // A trigger switched off ends its work; one in error keeps it and wakes none of it.

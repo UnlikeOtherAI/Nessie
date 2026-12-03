@@ -92,6 +92,8 @@ const TICKET_END_TURN = `End your turn: ${TICKET_WOKEN}`
 
 const leadFor = (toolName: CodingSessionToolName, body: Record<string, unknown>, ticket: boolean): string => {
   switch (toolName) {
+    case CODING_SESSION_TOOL_NAMES.answer:
+      return 'The host queued the reply. Read coding_session_wait for the provider write and the result of that turn.'
     case CODING_SESSION_TOOL_NAMES.queue:
     case CODING_SESSION_TOOL_NAMES.push:
     case CODING_SESSION_TOOL_NAMES.steer:
@@ -219,6 +221,10 @@ const waitLead = (done: CodingWaitDone, ticket: boolean): string => {
     default:
       break
   }
+  if ((last.providerQuestion as { status?: unknown } | undefined)?.status === 'pending') {
+    return 'Read the coding agent’s question below. For an engineering decision use coding_session_answer on this role. '
+      + 'Permissions, secrets, sign-in, board pickup and owner consent need the person.'
+  }
   switch (last.status) {
     case 'waiting_for_input':
       return 'The turn ended and the session is waiting for input: read the summary, call coding_session_review, '
@@ -237,6 +243,8 @@ const waitLead = (done: CodingWaitDone, ticket: boolean): string => {
 /** A finished wait: our lead, then the digest and — once a turn ended — its full summary, framed. */
 export const presentCodingWait = (done: CodingWaitDone, options: { ticket?: boolean } = {}): string => {
   const ended = codingTurnEnd(done.last)
-  const body = [JSON.stringify(codingWaitDigest(done)), ...(ended ? [JSON.stringify(ended)] : [])].join('\n')
+  const evidence = { providerQuestion: done.last.providerQuestion, inputReceipts: done.last.inputReceipts }
+  const body = [JSON.stringify(codingWaitDigest(done)), ...(evidence.providerQuestion || evidence.inputReceipts
+    ? [JSON.stringify(evidence)] : []), ...(ended ? [JSON.stringify(ended)] : [])].join('\n')
   return frameUntrustedOutput(CODING_AGENT_BANNER, body, waitLead(done, options.ticket === true))
 }

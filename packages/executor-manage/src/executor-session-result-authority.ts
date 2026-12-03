@@ -52,6 +52,12 @@ export const validateExecutorSessionResult = async (
         code: CODING_MODEL_UNAVAILABLE, message: CODING_MODEL_UNAVAILABLE_MESSAGE,
       }) }] }
     }
+    if (result.isError === true && scope.operation === 'session_question_answer'
+      && body.code === 'coding_session_question_stale') {
+      return { success: false, isError: true, content: [{ type: 'text', text: JSON.stringify({
+        code: 'coding_session_question_stale', message: 'The original provider request is no longer pending. Read status for its outcome.',
+      }) }] }
+    }
     return { success: false, code: 'EXECUTOR_CODING_SESSION_CALL_REFUSED' }
   }
   const allowed = new Set(scope.admissions.map(row => row.sessionId))

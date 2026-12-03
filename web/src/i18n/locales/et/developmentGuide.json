@@ -78,7 +78,7 @@
   },
   "answer": {
     "title": "Vasta sellele, mida seanss küsib",
-    "intro": "Kodeerimise assistendid peatuvad enne, kui käivitavad käsu, muudavad faile, kasutavad tööriista, vajavad vastust või võtit. Iga küsimus on kaart seansi vestluse lõpus.",
+    "intro": "Kodeerimise assistendid peatuvad enne, kui käivitavad käsu, muudavad faile, kasutavad tööriista, vajavad vastust või võtit. Iga küsimus on kaart seansi vestluse lõpus. Kui arvuti omanik lubab valiku <code>ticketQuestions</code>, saab ülesande agent oma programmeerimisseansil tehnilistele küsimustele vastata. Lubade ja salajaste andmete taotlused saadetakse endiselt omanikule.",
     "steps": [
       "Ava seanss, millel on märge <strong>Needs approval</strong>, <strong>Has a question</strong> või <strong>Asks for a secret</strong>.",
       "Loe kaarti: täpne käsk ja kaust, failid nupuga <strong>Näita muudatusi</strong> või küsimus.",

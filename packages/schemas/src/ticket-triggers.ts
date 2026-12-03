@@ -338,7 +338,7 @@ export const TicketTriggerDeliveryPayloadSchema = z
       .object({
         sessionId: uuid,
         turn: z.number().int().nonnegative(),
-        status: ExecutorCodingSessionStatusSchema.extract(['waiting_for_input', 'interrupted', 'failed', 'closed']),
+        status: ExecutorCodingSessionStatusSchema.extract(['working', 'waiting_for_input', 'interrupted', 'failed', 'closed']),
         reason: z.string().regex(/^[a-z][a-z0-9_]{0,63}$/).optional(),
       })
       .strict()

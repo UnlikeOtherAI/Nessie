@@ -78,7 +78,7 @@
   },
   "answer": {
     "title": "Svar på det en økt spør om",
-    "intro": "Kodeassistenter stopper og spør før de kjører en kommando, endrer filer, bruker et verktøy, trenger et svar eller trenger en nøkkel. Hvert spørsmål er et kort nederst i samtalen til økten.",
+    "intro": "Kodeassistenter stopper og spør før de kjører en kommando, endrer filer, bruker et verktøy, trenger et svar eller trenger en nøkkel. Hvert spørsmål er et kort nederst i samtalen til økten. Når eieren av datamaskinen aktiverer <code>ticketQuestions</code>, kan saksagenten svare på tekniske spørsmål i sin egen programmeringsøkt. Forespørsler om tillatelser og hemmelige opplysninger går fortsatt til eieren.",
     "steps": [
       "Åpne økten merket <strong>Trenger godkjenning</strong>, <strong>Har et spørsmål</strong> eller <strong>Ber om en hemmelighet</strong>.",
       "Les kortet: den nøyaktige kommandoen og mappen, filene med <strong>Vis endringene</strong>, eller spørsmålet.",

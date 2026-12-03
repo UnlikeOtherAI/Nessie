@@ -78,7 +78,7 @@
   },
   "answer": {
     "title": "Odpovedajte na to, čo relácia pýta",
-    "intro": "Programátorskí asistenti sa zastavia a pred spustením príkazu, zmenou súborov, použitím nástroja, potrebou odpovede alebo kľúča sa opýtajú. Každá otázka je karta na konci konverzácie reláciu.",
+    "intro": "Programátorskí asistenti sa zastavia a pred spustením príkazu, zmenou súborov, použitím nástroja, potrebou odpovede alebo kľúča sa opýtajú. Každá otázka je karta na konci konverzácie reláciu. Ak vlastník počítača povolí <code>ticketQuestions</code>, agent úlohy môže odpovedať na technické otázky vo svojej programovacej relácii. Žiadosti o povolenia a tajné údaje naďalej dostáva vlastník.",
     "steps": [
       "Otvorte sedenie označené <strong>Vyžaduje schválenie</strong>, <strong>Má otázku</strong> alebo <strong>Žiada tajomstvo</strong>.",
       "Prečítajte kartu: presný príkaz a priečinok, súbory s <strong>Zobraziť zmeny</strong>, alebo otázku.",

@@ -57,7 +57,7 @@ import { forgetTicketWorkSessionsInTransaction } from './ticket-work-session-rel
 
 type WakingStatus = TicketWorkSessionJobPayload['status']
 
-export type TicketWorkSessionWake = { reason?: string; sessionId: string; status: WakingStatus; turn: number }
+export type TicketWorkSessionWake = { questionId?: string; reason?: string; sessionId: string; status: WakingStatus; turn: number }
 
 const IN_PROGRESS: ReadonlySet<string> = new Set(['starting', 'working'])
 
@@ -105,6 +105,9 @@ export const ticketWorkSessionWakes = (input: {
         wakes.push({ sessionId, status: 'closed', turn: lastKnownTurn })
       }
       continue
+    }
+    if (now.status === 'working' && now.ticketQuestionId && was?.ticketQuestionId !== now.ticketQuestionId) {
+      wakes.push({ sessionId, status: 'working', questionId: now.ticketQuestionId, turn: lastKnownTurn })
     }
     if (IN_PROGRESS.has(now.status)) continue
     const baseline = (was ? endedTurnOf(was) : null) ?? input.observed.get(sessionId) ?? 0
@@ -206,7 +209,7 @@ const intakeSessionReport = async (
     for (const wake of wakes) {
       const payload: TicketWorkSessionJobPayload = { organizationId: record.organizationId, workId: record.id, ...wake }
       await enqueueQueueJob(tx, {
-        idempotencyKey: `session:${wake.sessionId}:${wake.turn}:${wake.status}`,
+        idempotencyKey: `session:${wake.sessionId}:${wake.turn}:${wake.questionId ?? wake.status}`,
         payload,
         topic: TICKET_WORK_SESSION_TOPIC,
       })

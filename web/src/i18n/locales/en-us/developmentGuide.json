@@ -78,7 +78,7 @@
   },
   "answer": {
     "title": "Answer what a session asks",
-    "intro": "Coding assistants stop to ask before they run a command, change files, use a tool, need an answer or need a key. Each question is a card at the end of the session’s conversation.",
+    "intro": "Coding assistants stop to ask before they run a command, change files, use a tool, need an answer or need a key. Each question is a card at the end of the session’s conversation. When the computer owner enables <code>ticketQuestions</code>, the ticket agent can answer engineering questions in its own coding session. Permissions and secrets still go to the owner.",
     "steps": [
       "Open the session marked <strong>Needs approval</strong>, <strong>Has a question</strong> or <strong>Asks for a secret</strong>.",
       "Read the card: the exact command and folder, the files with <strong>Show the changes</strong>, or the question.",

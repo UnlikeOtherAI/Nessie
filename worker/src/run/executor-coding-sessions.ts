@@ -174,9 +174,12 @@ export const createExecutorCodingSessions = (input: {
   const owed = new Map<string, number>()
 
   const envelope = (toolName: CodingSessionToolName, args: Record<string, unknown>) => ({
-    arguments: codingBridgeArguments(toolName, args, input.facts),
+    arguments: { ...codingBridgeArguments(toolName, args, input.facts),
+      ...(input.ticket && input.facts.ticketQuestions && toolName === CODING_SESSION_TOOL_NAMES.wait
+        ? { role: args.role ?? 'implementer' } : {}) },
     server,
-    tool: CODING_BRIDGE_TOOL[toolName],
+    tool: input.ticket && input.facts.ticketQuestions && toolName === CODING_SESSION_TOOL_NAMES.wait
+      ? 'session_question_status' : CODING_BRIDGE_TOOL[toolName],
   })
 
   const remember = (toolName: CodingSessionToolName, body: Record<string, unknown>): void => {
@@ -325,6 +328,9 @@ export const createExecutorCodingSessions = (input: {
     execute: async (toolName, modelArgs, providerToolCallId, hooks = {}) => {
       // The builtins' rule, against the tool's own schema: `"4096"` for an
       // integer, an object sent as a JSON string.
+      if (toolName === CODING_SESSION_TOOL_NAMES.answer && (!input.ticket || !schemaOf.has(toolName))) {
+        return { success: false, inputSummary: '', output: 'Ticket question access is unavailable.' }
+      }
       const args = coerceToolArgumentsToSchema(schemaOf.get(toolName), modelArgs)
       if (toolName === CODING_SESSION_TOOL_NAMES.start) {
         // A model or effort the chosen agent does not take is the model's to correct, before the machine is asked.

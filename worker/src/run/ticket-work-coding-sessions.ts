@@ -58,6 +58,7 @@ import type { AgenticToolResult } from './tools.js'
 
 export type TicketWorkCodingScope = {
   agentId: string
+  ticketQuestions?: boolean
   allowedRootNames: readonly string[]
   /** Claude Code and Codex as the computer offers them; never the terminal. */
   codingAgents: readonly ExecutorCodingAgentName[]
@@ -125,6 +126,7 @@ export const loadTicketWorkCodingScopes = async (
         actorUserId: candidate.actorUserId, agentId: work.agentId, contextId,
       }),
       actorUserId: candidate.actorUserId, runId: input.runId, taskId: work.taskId,
+      ticketQuestions: facts.ticketQuestions,
       title: ticketWorkThreadTitle(work.task).slice(0, TITLE_MAX), workId: input.workId,
     })
   }
@@ -132,7 +134,7 @@ export const loadTicketWorkCodingScopes = async (
 }
 
 const SESSION_TOOLS: ReadonlySet<string> = new Set([
-  CODING_SESSION_TOOL_NAMES.close, CODING_SESSION_TOOL_NAMES.interrupt, CODING_SESSION_TOOL_NAMES.review,
+  CODING_SESSION_TOOL_NAMES.answer, CODING_SESSION_TOOL_NAMES.close, CODING_SESSION_TOOL_NAMES.interrupt, CODING_SESSION_TOOL_NAMES.review,
   CODING_SESSION_TOOL_NAMES.send, CODING_SESSION_TOOL_NAMES.wait,
 ])
 
@@ -190,6 +192,18 @@ export const ticketWorkCodingDescriptors = (
   const live = scope.modelCatalog !== undefined
   const offered = codingSessionDescriptors(facts)
     .filter((descriptor) => !TERMINAL_SESSION_TOOL_NAMES.has(descriptor.toolName))
+  if (facts.ticketQuestions && agents.length) offered.push({
+    toolName: CODING_SESSION_TOOL_NAMES.answer,
+    description: 'Answer an ordinary engineering question from coding_session_wait on the same session and role. '
+      + 'Use the two request IDs and every question ID from that result. Refer permissions, secrets, sign-in, '
+      + 'board pickup and owner consent to the person. Read wait again for the provider receipt and subsequent result.',
+    inputSchema: { type: 'object', additionalProperties: false,
+      required: ['requestId', 'providerRequestId', 'answers'], properties: { sessionId: { type: 'string' },
+        requestId: { type: 'string' }, providerRequestId: { type: 'string' }, answers: { type: 'array', minItems: 1,
+          maxItems: 8, items: { type: 'object', additionalProperties: false, required: ['questionId', 'values'],
+            properties: { questionId: { type: 'string' }, values: { type: 'array', minItems: 1, maxItems: 12,
+              items: { type: 'string', minLength: 1, maxLength: 4000 } } } } } } },
+  })
   return offered.map((descriptor) => {
     const schema = descriptor.inputSchema as { properties: Record<string, unknown>; required?: string[] }
     if (descriptor.toolName === CODING_SESSION_TOOL_NAMES.start) {
@@ -472,6 +486,15 @@ export const ticketWorkCodingSessions = (
     const named = typeof args.sessionId === 'string' && args.sessionId.trim() ? args.sessionId : null
     if (named && !sessions.recorded.includes(named)) {
       return refusal(args, 'That session is not this ticket\'s. Leave sessionId out to use this ticket\'s own session.')
+    }
+    const questionOperation = toolName === CODING_SESSION_TOOL_NAMES.answer
+      || toolName === CODING_SESSION_TOOL_NAMES.wait && scope.ticketQuestions
+    if (questionOperation) {
+      if (!scope.ticketQuestions || !role) return refusal(args, 'Ticket question access or session role is unavailable.')
+      if (named && !sessions.live.some(s => s.sessionId === named && s.role === role)) {
+        return refusal(args, 'That session does not match the selected ticket role.')
+      }
+      args.role = role
     }
     if (!named) {
       if (!role) return refusal(args, ROLE_REFUSAL)

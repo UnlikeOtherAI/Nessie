@@ -78,7 +78,7 @@
   },
   "answer": {
     "title": "Svar på det, en session spørger om",
-    "intro": "Kodeassistenter stopper for at spørge, før de kører en kommando, ændrer filer, bruger et værktøj, har brug for et svar eller har brug for en nøgle. Hvert spørgsmål er et kort nederst i sessionens samtale.",
+    "intro": "Kodeassistenter stopper for at spørge, før de kører en kommando, ændrer filer, bruger et værktøj, har brug for et svar eller har brug for en nøgle. Hvert spørgsmål er et kort nederst i sessionens samtale. Når computerens ejer aktiverer <code>ticketQuestions</code>, kan sagens agent besvare tekniske spørgsmål i sin egen programmeringssession. Anmodninger om tilladelser og hemmeligheder går stadig til ejeren.",
     "steps": [
       "Åbn den session, der er markeret <strong>Kræver godkendelse</strong>, <strong>Har et spørgsmål</strong> eller <strong>Beder om en hemmelighed</strong>.",
       "Læs kortet: den præcise kommando og mappe, filerne med <strong>Vis ændringerne</strong>, eller spørgsmålet.",
