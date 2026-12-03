@@ -93,7 +93,7 @@
         "Tekan <strong>Terbitkan</strong> saat dokumen siap untuk orang lain, atau simpan sebagai draf. Tekan <strong>Selesai</strong> untuk berhenti menyunting."
       ],
       "items": [
-        "Anda dapat menerbitkan dokumen biasa dari bagian Dokumen milik agen Anda, sesuai aturan persetujuan organisasi.",
+        "Anda dapat menerbitkan dokumen biasa dari bagian Dokumen milik agen Anda, sesuai aturan persetujuan organisasi. Dalam percakapan, buka kartu persetujuan untuk melihat apakah versi yang ditinjau sudah diterbitkan. Jika dokumen berubah atau akses Anda berakhir, kartu menjelaskan mengapa penerbitan dihentikan. Periksa dokumen dan akses Anda sebelum meminta tinjauan baru.",
         "<strong>Draf.</strong> Dokumen yang ditandai <strong>Draf</strong> belum diterbitkan. Pencarian hanya menemukannya setelah diterbitkan.",
         "<strong>Label.</strong> Ketik label di bawah teks; koma atau spasi mengubah setiap label menjadi tag yang dapat digunakan untuk mencari dokumen.",
         "<strong>Tautan antardokumen.</strong> Ketik <strong>[[</strong> dan awal judul untuk menautkan dokumen lain. Jika belum ada, Nessie menawarkan untuk membuatnya. Sebuah dokumen mencantumkan dokumen yang menautkannya di bawah <strong>Ditautkan dari</strong>.",
