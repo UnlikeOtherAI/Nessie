@@ -101,12 +101,20 @@ databaseTest('every retained contributor must still have the admitted trigger ge
   const candidate = { runId: run.id, agentId, threadId }
   await assertRunAdmission(db, candidate)
 
+  const child = await db.run.create({ data: { agentId, threadId, launchParentRunId: run.id } })
+  await assertRunAdmission(db, { ...candidate, runId: child.id })
+  const grandchild = await db.run.create({ data: { agentId, threadId, launchParentRunId: child.id } })
+  await assertRunAdmission(db, { ...candidate, runId: grandchild.id })
+
   await db.agentTrigger.update({ where: { id: trigger.id }, data: {
     status: 'paused', schedulerClaimId: null, nextRunAt: null,
   } })
   assert.equal(await runTriggerContributorsAreCurrent(db, run.id), true)
   await db.agentTrigger.update({ where: { id: trigger.id }, data: { enabled: false } })
   assert.equal(await runTriggerContributorsAreCurrent(db, run.id), false)
+  assert.equal(await runTriggerContributorsAreCurrent(db, grandchild.id), false)
+  const lateChild = await db.run.create({ data: { agentId, threadId, launchParentRunId: grandchild.id } })
+  await assert.rejects(assertRunAdmission(db, { ...candidate, runId: lateChild.id }), IndependentRunAdmissionError)
   await assert.rejects(assertRunAdmission(db, candidate), IndependentRunAdmissionError)
 
   const direct = await db.run.create({ data: { agentId, threadId } })
