@@ -336,6 +336,21 @@ const noCrm = (prisma: PrismaClient) => ({ ...prisma,
   commsCrmAuthority: { findUnique: async () => { throw new Error('This family needs no CRM binding') } },
 }) as unknown as PrismaClient
 
+test('nested Clients writes require the original author’s exact request in a Personal Assistant conversation', async () => {
+  const f = familyCall('clients_workspace_change', { action: 'tool_write', name: 'nessie_clients_crm_record_update',
+    arguments: { name: 'Friday desk' } })
+  const prisma = { ...f.prisma, agent: { findUnique: async () => ({ agentKind: 'personal_assistant' }) } } as PrismaClient
+  f.current.request.content = 'Rename the Clients record to Friday desk.'
+  const admission = await f.mint({ prisma })
+  assert.equal(admission.status, 'authorized')
+  if (admission.status !== 'authorized') return
+  assert.equal(await consumeCrmWriteDisclosure(admission.permit, { ...f.call,
+    args: { ...f.call.args, arguments: { name: 'Different name' } } }), false)
+  f.sources.addPrivateConversationSource({ sourceAuthorUserId: OTHER, sourceChannelId: OTHER })
+  assert.equal((await f.mint({ prisma })).status, 'denied')
+  assert.equal(f.current.prompts.length, 1, 'another author is refused before the model judges the request')
+})
+
 test('private PA templates retain the full canonical HTML contract without a CRM binding or photo size cap', async () => {
   const body = `<p>${'Welcome. '.repeat(2_000)}</p>`
   const f = familyCall('clients_template_manage', { action: 'template_create', template: {

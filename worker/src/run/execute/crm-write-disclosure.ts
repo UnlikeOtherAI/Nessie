@@ -2,7 +2,7 @@ import type { PrismaClient } from '@prisma/client'
 import { buildTeamReadableAgentWhere, channelInTeamWhere, projectInTeamWhere } from '@nessie/db'
 import { deepCrmArgumentsSha256, deepCrmToolArguments, originalHumanAuthorId,
   projectContentReadLevel, subtractImpliedScopes } from '@nessie/runtime'
-import { ClientOpeningHoursSchema,
+import { CLIENTS_WORKSPACE_CHANGE_TOOL_ID, ClientOpeningHoursSchema,
   type AuthorizedActionContext } from '@nessie/schemas'
 import { z } from 'zod'
 import type { BasisScope, ConsumedSourceSink } from './disclosure-basis.js'
@@ -192,9 +192,10 @@ const exportBinding = (call: CrmWriteDisclosureCall) => hash({
 const authorizeOwnWordsExport = async (input: DisclosureInput): Promise<Admission> => {
   if (input.sources.privateConversationSources().length === 0) return { status: 'unneeded' }
   try {
-    // The gate leaves the Personal Assistant's own conversation to its owner; it never refused this call.
+    // Nested workspace changes write to a team surface even when asked in a Personal Assistant DM.
     const agent = await input.prisma.agent.findUnique({ where: { id: input.agentId }, select: { agentKind: true } })
-    if (agent?.agentKind === 'personal_assistant') return { status: 'unneeded' }
+    if (agent?.agentKind === 'personal_assistant' && input.toolName !== CLIENTS_WORKSPACE_CHANGE_TOOL_ID)
+      return { status: 'unneeded' }
     const userId = effectiveUserIdOfActor(input.actorContext)
     if (!userId || !input.liveRequester || input.parentAgentId !== null || !input.runUtility
       || !input.assertSourcesCurrent || !input.toolCallId || !input.messageId

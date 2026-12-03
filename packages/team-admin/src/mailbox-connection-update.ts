@@ -1,6 +1,7 @@
 import type { PrismaClient } from '@prisma/client'
 import { parseMailboxDiscoveryAddress, providerForDomain, type MailSecurity } from '@nessie/agent-mail'
 import { AT_REST_SECRET_PURPOSE, sealSecret, toEncryptionKeyRing } from '@nessie/comms-connect'
+import { countRateLimitHit, rateLimitKeyHash, type FixedWindowRule } from '@nessie/db'
 import {
   EditableMailboxConnectionSchema, type EditableMailboxConnection, type MailboxConnectionRecord,
 } from '@nessie/schemas'
@@ -32,6 +33,8 @@ import {
  */
 
 const MANAGER_ROLES = new Set(['owner', 'admin'])
+const PROOFS_PER_MAILBOX = { max: 10, windowMs: 10 * 60_000 }
+const PROOFS_PER_PERSON = { max: 30, windowMs: 10 * 60_000 }
 
 const gone = () => new MailboxConnectionError('connection_not_found', 'That mailbox connection is gone.')
 const changed = () => new MailboxConnectionError(
@@ -235,8 +238,8 @@ export const updateMailboxConnection = async (
   input: UpdateMailboxConnectionInput,
   options: {
     encryptionSecret: import('@nessie/runtime').EncryptionKeyRingInput
-    /** Injectable only at the transport boundary, as the connection test is. */
     resolveSignIn?: typeof resolveMailboxSignIn
+    checkProofRate?: (bucket: string, rule: FixedWindowRule, identity: string) => Promise<{ limited: boolean }>
   },
 ): Promise<MailboxConnectionRecord> => {
   const admission = await editableMailbox(prisma, input)
@@ -286,6 +289,16 @@ export const updateMailboxConnection = async (
       input.imapHost, input.imapPort, input.imapSecurity)
     const smtp = editedLeg({ host: connection.smtpHost, port: connection.smtpPort, security: connection.smtpSecurity },
       input.smtpHost, input.smtpPort, input.smtpSecurity)
+    // Every edit surface shares a budget for outbound sign-in attempts, even when the proof fails.
+    const checkProofRate = options.checkProofRate ?? ((bucket, rule, identity) =>
+      countRateLimitHit(prisma, { bucket, rule, keyHash: rateLimitKeyHash(bucket, identity) }))
+    const person = input.actor.userId
+    const personBudget = await checkProofRate('mailbox.edit.proof.person', PROOFS_PER_PERSON, person)
+    const mailboxBudget = await checkProofRate('mailbox.edit.proof.mailbox', PROOFS_PER_MAILBOX, `${person}:${connection.id}`)
+    if (personBudget.limited || mailboxBudget.limited) {
+      throw new MailboxConnectionError('rate_limited',
+        'Too many sign-in checks for this mailbox. Try again in a few minutes.')
+    }
     proved = await (options.resolveSignIn ?? resolveMailboxSignIn)({
       address: connection.address,
       imapHost: imap.host, imapPort: imap.port, imapSecurity: imap.security,
