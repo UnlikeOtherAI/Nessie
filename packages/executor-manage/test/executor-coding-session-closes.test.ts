@@ -418,10 +418,12 @@ dbTest('saturated heartbeats rotate durable closes and a confirmed managed inven
       return (await heartbeat(world, key, { now, localMcp: [{ server: 'coding-sessions', available: true,
         observedAt: now.toISOString(), codingSessions: sessions }] })).codingSessionClose ?? []
     }
-    const page = async (elapsed: number, id: string, complete: boolean, rows: ExecutorCodingSessionSummary[], scanComplete?: boolean) => {
+    const page = async (elapsed: number, id: string, complete: boolean,
+      rows: ExecutorCodingSessionSummary[], scanComplete?: boolean) => {
       const now = new Date(base + elapsed)
       const payload = { executorId: world.executorId, connectionEpoch: epoch, observedAt: now.toISOString(),
-        frames: [], inventory: { id, observedAt: now.toISOString(), complete, ...(scanComplete === undefined ? {} : { scanComplete }) }, sessions: rows }
+        frames: [], sessions: rows, inventory: { id, observedAt: now.toISOString(), complete,
+          ...(scanComplete === undefined ? {} : { scanComplete }) } }
       const bytes = Buffer.from(canonicalExecutorPayload('nessie.executor.daemon.session_view.v1', payload))
       const signature = sign(null, bytes, key).toString('base64url')
       return exchangeExecutorSessionViews(world.prisma, 'fixture-only', { ...payload, signature }, now)
