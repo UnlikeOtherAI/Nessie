@@ -1,5 +1,6 @@
 import { reportedExecutorCodingSessions } from '@nessie/db'
 import { reconcileReportedTicketStarts } from './local-ticket-start-report.js'
+import { rememberPendingReviewerReport } from './ticket-work-pending-reviewer-report.js'
 import { lockExecutorConnection, requireDaemonExecutor, verifyExecutorDaemonSignature,
   verifyExecutorDescriptorSignature, type ExecutorDaemonControlType } from './executor-daemon-proof.js'
 export { verifyExecutorDaemonSignature, verifyExecutorDescriptorSignature } from './executor-daemon-proof.js'
@@ -277,6 +278,7 @@ export const reportExecutorHeartbeat = async (
     // closes wake their tickets, and a machine back online resumes the work
     // waiting for it (T5).
     if (monitorEncryption && mcp.accepted) {
+      await rememberPendingReviewerReport(tx, executor.id, mcp.accepted)
       await reconcileReportedTicketStarts(
         tx, monitorEncryption, executor.id, reportedExecutorCodingSessions(mcp.accepted),
       )

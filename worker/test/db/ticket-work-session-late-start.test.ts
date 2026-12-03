@@ -208,7 +208,9 @@ const withDispatchedStart = async (
           const envelope = await pollExecutorCommand(prisma, LANE_SECRET, executorId, new Date(),
             { humanAuthority: deps.humanAuthorityAdmission })
           assert.equal(envelope?.commandId, cmd.id)
-          assert.equal(ExecutorMcpCallPayloadSchema.parse(envelope?.payload).args.tool, 'session_status')
+          const { args } = ExecutorMcpCallPayloadSchema.parse(envelope?.payload)
+          assert.equal(args.tool, 'session_status')
+          assert.equal(args.arguments?.sessionId, sessionId)
           for (const state of ['accepted', 'started'] as const) await recordExecutorCommandReceipt(prisma, LANE_SECRET,
             executorId, { commandId: cmd.id, occurredAt: new Date().toISOString(), state }, undefined)
           const verdict = { sessionId, agent: reviewer.provider, status: 'waiting_for_input', turn: 1, lastResult: {
@@ -501,40 +503,86 @@ runDatabaseTest('a dropped bridge reply reserves the role until the signed host 
   }, 'implementer', 'bridge-drop'))
 
 for (const outcome of ['successful', 'ambiguous'] as const) {
-  runDatabaseTest(`a reviewer turn reported before the ${outcome} receipt wakes once and keeps its first verdict`, () =>
-    withDispatchedStart(async ({ body, commandId, computer, prisma, resumeFromWake, scope, waitForReview }) => {
+  runDatabaseTest(`a reviewer turn reported before the ${outcome} receipt survives a bridge disconnect`, () =>
+    withDispatchedStart(async ({ body, commandId, computer, executorId, prisma, resumeFromWake, scope, statusAccess,
+      waitForReview }) => {
       const command = await prisma.executorCommand.findUniqueOrThrow({ where: { id: commandId } })
       assert.ok(command.ticketReviewKey)
-      const observedAt = new Date().toISOString()
+      const reportedAt = new Date()
+      const observedAt = reportedAt.toISOString()
       const report = () => computer.report([{ available: true, observedAt, server: 'coding-sessions', codingSessions: [{
         agent: 'claude', localStartCommandId: commandId, ownerKey: scope.ownerKey,
         root: 'nessie', sessionId: body.sessionId,
         status: 'waiting_for_input', title: 'Review complete', turn: 1, updatedAt: observedAt,
-      }] }])
+      }] }], reportedAt)
       const result = outcome === 'successful'
         ? { success: true, content: [{ type: 'text', text: JSON.stringify(body) }] }
         : { success: false, code: 'EXECUTOR_COMMAND_UNKNOWN_OUTCOME' }
       const receipt = () => computer.receipt(commandId, 'result_acknowledged', result)
       await report()
-      assert.equal((await sessionJobs(prisma, scope.workId)).length, 0)
-      await receipt()
       const expected = [`session:${body.sessionId}:1:waiting_for_input`]
       const wakeKeys = async () => (await sessionJobs(prisma, scope.workId)).map(job => job.idempotencyKey)
+      const work = () => prisma.agentTicketWork.findUniqueOrThrow({ where: { id: scope.workId } })
+      assert.deepEqual(await wakeKeys(), [])
+      await assert.rejects(statusAccess())
+      const disconnectedAt = new Date(+reportedAt + (outcome === 'successful' ? 0 : 1_000))
+      await computer.report([], disconnectedAt)
+      const machine = await prisma.executor.findUniqueOrThrow({ where: { id: executorId } })
+      assert.deepEqual(machine.localMcp, [])
+      const partialAt = new Date(+disconnectedAt + 100)
+      if (outcome === 'ambiguous') await computer.report([{ available: true, server: 'coding-sessions',
+        observedAt: partialAt.toISOString(), codingSessions: [], codingSessionsVerifiedComplete: false }], partialAt)
+      assert.equal(await prisma.executorHostSession.count({ where: { executorId, sessionId: body.sessionId } }), 0)
+      assert.deepEqual((await work()).sessionIds, [])
+      assert.deepEqual(await wakeKeys(), [])
+      await assert.rejects(statusAccess())
+      await receipt()
       assert.deepEqual(await wakeKeys(), expected)
+      await statusAccess()
       await report()
       await receipt()
       assert.deepEqual(await wakeKeys(), expected)
       await resumeFromWake()
       await waitForReview(command.ticketReviewKey)
-      const work = await prisma.agentTicketWork.findUniqueOrThrow({ where: { id: scope.workId } })
-      const delivery = deliveryReceipt.parse(work.deliveryReceipt)
+      const delivery = deliveryReceipt.parse((await work()).deliveryReceipt)
       assert.equal(delivery.reviewSessionId, body.sessionId)
       assert.equal(delivery.reviews?.[body.sessionId]?.head, reviewedHead)
       assert.equal(delivery.reviews?.[body.sessionId]?.key, command.ticketReviewKey)
       assert.ok(delivery.hold)
       assert.equal(delivery.approval, undefined)
+      const closedAt = new Date(Math.max(Date.now(), +disconnectedAt + 1_000))
+      const complete = () => computer.report([{ available: true, observedAt: closedAt.toISOString(),
+        server: 'coding-sessions', codingSessions: [], codingSessionsVerifiedComplete: true }], closedAt)
+      await complete()
+      await complete()
+      await receipt()
+      assert.deepEqual((await work()).sessionIds, [])
+      assert.equal((await wakeKeys()).filter(key => key === `session:${body.sessionId}:1:closed`).length, 1)
+      await assert.rejects(statusAccess())
     }, 'reviewer', 'review'))
 }
+
+runDatabaseTest('a verified pre-ACK closure survives a later bridge disconnect', () =>
+  withDispatchedStart(async ({ body, commandId, computer, prisma, scope, statusAccess }) => {
+    const openAt = new Date()
+    const observedAt = openAt.toISOString()
+    await computer.report([{ available: true, server: 'coding-sessions', observedAt, codingSessions: [{
+      agent: 'claude', localStartCommandId: commandId, ownerKey: scope.ownerKey, root: 'nessie', sessionId: body.sessionId,
+      status: 'waiting_for_input', title: 'Review complete', turn: 1, updatedAt: observedAt,
+    }] }], openAt)
+    const closedAt = new Date(+openAt + 1_000)
+    await computer.report([{ available: true, server: 'coding-sessions', observedAt: closedAt.toISOString(),
+      codingSessions: [], codingSessionsVerifiedComplete: true }], closedAt)
+    await computer.report([], new Date(+closedAt + 1_000))
+    await computer.receipt(commandId, 'result_acknowledged', { success: false, code: 'EXECUTOR_COMMAND_UNKNOWN_OUTCOME' })
+    const work = await prisma.agentTicketWork.findUniqueOrThrow({ where: { id: scope.workId } })
+    assert.deepEqual(work.sessionIds, [])
+    assert.equal(deliveryReceipt.parse(work.deliveryReceipt).reviewSessionId, undefined)
+    assert.equal((await prisma.executorCommand.findUniqueOrThrow({ where: { id: commandId } })).ticketStartSessionId,
+      body.sessionId)
+    assert.deepEqual(await sessionJobs(prisma, scope.workId), [])
+    await assert.rejects(statusAccess())
+  }, 'reviewer', 'review'))
 
 for (const ordering of ['report first', 'receipt first'] as const) {
   runDatabaseTest(`an interrupted launch recovers only from its original signed command proof (${ordering})`, () =>

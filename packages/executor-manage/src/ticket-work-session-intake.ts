@@ -56,13 +56,15 @@ import { forgetTicketWorkSessionsInTransaction } from './ticket-work-session-rel
 
 type WakingStatus = TicketWorkSessionJobPayload['status']
 
+type SessionObservation = Pick<ExecutorCodingSessionSummary, 'sessionId' | 'status' | 'turn' | 'reason' | 'ticketQuestionId'>
+
 export type TicketWorkSessionWake = { questionId?: string; reason?: string; sessionId: string;
   status: WakingStatus; turn: number }
 
 const IN_PROGRESS: ReadonlySet<string> = new Set(['starting', 'working'])
 
 /** The newest turn a report shows ended: its `turn`, or the one before while a turn runs. */
-const endedTurnOf = (summary: ExecutorCodingSessionSummary): number | null => {
+const endedTurnOf = (summary: SessionObservation): number | null => {
   if (summary.turn === undefined) return null
   return IN_PROGRESS.has(summary.status) ? summary.turn - 1 : summary.turn
 }
@@ -75,10 +77,10 @@ const endedTurnOf = (summary: ExecutorCodingSessionSummary): number | null => {
  */
 export const ticketWorkSessionWakes = (input: {
   named: ReadonlySet<string>
-  next: readonly ExecutorCodingSessionSummary[] | null
+  next: readonly SessionObservation[] | null
   nextComplete: boolean
   observed: ReadonlyMap<string, number>
-  previous: readonly ExecutorCodingSessionSummary[]
+  previous: readonly SessionObservation[]
   previouslySeenOpen?: ReadonlyMap<string, number | null>
 }): { closed: string[]; wakes: TicketWorkSessionWake[] } => {
   const closed: string[] = []
@@ -149,7 +151,7 @@ const enqueueSessionWakes = async (
 
 /** A report received before the launch receipt was never delivered to this work. */
 export const wakeAdoptedTicketSession = async (tx: Prisma.TransactionClient,
-  work: WakeTarget & { lastObservedTurn: Prisma.JsonValue }, session: ExecutorCodingSessionSummary) => {
+  work: WakeTarget & { lastObservedTurn: Prisma.JsonValue }, session: SessionObservation) => {
   const { wakes } = ticketWorkSessionWakes({
     named: new Set([session.sessionId]), next: [session], nextComplete: false,
     observed: numberMap(work.lastObservedTurn), previous: [],
@@ -188,6 +190,13 @@ const saveOmittedSessions = async (
     ), '{}'::jsonb)
     WHERE id = ${workId}::uuid`
 }
+
+/** Transfer an admitted pre-ACK sighting so a later complete scan can release it by omission. */
+export const retainAdoptedTicketSessionSighting = (tx: Prisma.TransactionClient, workId: string,
+  session: { sessionId: string; ownerKey: string; observedAt: string; turn?: number }) =>
+  saveOmittedSessions(tx, workId, {
+    [session.sessionId]: { ownerKey: session.ownerKey, observedAt: session.observedAt, turn: session.turn ?? null },
+  }, [])
 
 /**
  * The report to store: this one, except that a bridge entry which did not carry its sessions —

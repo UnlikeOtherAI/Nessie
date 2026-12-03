@@ -10,6 +10,7 @@ import { consumeExecutorPrivateSessionOwner } from './executor-private-session-o
 import type { PreparedExecutorSessionStartAdmission } from './executor-private-session-admission.js'
 import { reconcileLocalTicketStartReceipt } from './ticket-work-session-start-receipt.js'
 import { verifyExecutorSessionCommandAuthority } from './executor-session-command-authority.js'
+import type { PendingReviewerReport } from './ticket-work-pending-reviewer-report.js'
 
 const record = (value: unknown): value is Record<string, unknown> =>
   Boolean(value) && typeof value === 'object' && !Array.isArray(value)
@@ -20,6 +21,7 @@ export const WITHHELD_EXECUTOR_SESSION_RESULT = Object.freeze({ success: false,
 export const validateExecutorSessionResult = async (
   tx: Prisma.TransactionClient, encryption: EncryptionKeyRingInput, executorId: string, commandId: string,
   result: Record<string, unknown>, prepared?: PreparedExecutorSessionStartAdmission | null,
+  pendingReview?: PendingReviewerReport,
 ): Promise<Record<string, unknown>> => {
   const command = await tx.executorCommand.findFirst({ where: { id: commandId, binding: { executorId } },
     include: { binding: { include: { capabilityRevision: true, executor: {
@@ -40,6 +42,7 @@ export const validateExecutorSessionResult = async (
         actor: command.humanAuthority, cancelled: command.cancelRequestedAt !== null,
         server: reviewedCodingSessionsServer(command.binding.capabilityRevision.descriptor),
         payload: decryptExecutorCommandJson(encryption, command.deliveryPayloadCiphertext), result,
+        pendingReview,
       })
     }
     return result
