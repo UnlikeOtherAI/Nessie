@@ -25,11 +25,13 @@ const GOOD = '00000000-0000-4000-8000-0000000000f7'
 const OWNER = `sha256:${'a'.repeat(64)}`
 const at = (minutesAgo: number): Date => new Date(Date.parse('2026-09-24T12:00:00.000Z') - minutesAgo * 60_000)
 
-const report = (sessions: Array<{ sessionId: string; status: string }>, observedAt: Date): ExecutorLocalMcpReport => [{
+const report = (sessions: Array<{ sessionId: string; status: string; ownerKey?: string }>,
+  observedAt: Date): ExecutorLocalMcpReport => [{
   available: true,
   codingSessionsVerifiedComplete: true,
   codingSessions: sessions.map((session) => ({
-    agent: 'claude', ownerKey: OWNER, root: 'nessie', sessionId: session.sessionId, status: session.status,
+    agent: 'claude', ownerKey: session.ownerKey ?? OWNER, root: 'nessie', sessionId: session.sessionId,
+    status: session.status,
     title: 'Fix login redirect', updatedAt: observedAt.toISOString(),
   })),
   observedAt: observedAt.toISOString(),
@@ -54,6 +56,18 @@ test('a session started after the machine last reported is live until a later re
     executorId: MINIS, localMcp: report([{ sessionId: FRESH, status: 'closed' }], later), localMcpObservedAt: later,
     origins, ownerKey: OWNER, sessionIds: [GONE, FRESH],
   }), [], 'a report after it says it closed')
+})
+
+test('a conflicting owner cannot close a retained ticket session or expose another session', () => {
+  const ownerKey = 'sha256:' + 'c'.repeat(64)
+  const localMcp = report([
+    { sessionId: FRESH, status: 'closed', ownerKey },
+    { sessionId: THERE, status: 'working', ownerKey },
+  ], at(1))
+  assert.deepEqual(liveTicketWorkSessions({
+    executorId: MINIS, localMcp, localMcpObservedAt: at(1), origins: { [FRESH]: origin(MINIS, 10) },
+    ownerKey: OWNER, sessionIds: [FRESH],
+  }), [{ sessionId: FRESH, status: 'starting', turn: null }])
 })
 
 test('a session is live only on the machine it was started on', () => {

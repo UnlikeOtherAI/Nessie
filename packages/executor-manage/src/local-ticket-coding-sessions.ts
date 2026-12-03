@@ -66,6 +66,10 @@ export const localTicketSessionsInTransaction = async (tx: Prisma.TransactionCli
     && (work.sessionIds.includes(id) || reports.some(row => row.sessionId === id && row.ownerKey === scope.ownerKey))))
   const live: TicketSession[] = []
   const uncertain = new Set<Role>()
+  const reserve = (role?: Role | null) => {
+    if (role !== 'implementer') uncertain.add('reviewer')
+    if (role !== 'reviewer') uncertain.add('implementer')
+  }
   // A stamped start holds only its own role. A pre-stamp command can account for either.
   const originalStarts = {
     binding: { ticketWorkId: scope.workId, executorId: scope.executorId, codingSessionOwnerKey: scope.ownerKey,
@@ -78,10 +82,7 @@ export const localTicketSessionsInTransaction = async (tx: Prisma.TransactionCli
     startedAt: null, state: { in: ['leased', 'accepted'] } }, data: { state: 'unknown_outcome' } })
   const inFlight = await tx.executorCommand.findMany({ where: { ...originalStarts, ...unresolvedLocalStartWhere },
     select: { ticketStartRole: true } })
-  for (const { ticketStartRole } of inFlight) {
-    if (ticketStartRole !== 'implementer') uncertain.add('reviewer')
-    if (ticketStartRole !== 'reviewer') uncertain.add('implementer')
-  }
+  for (const { ticketStartRole } of inFlight) reserve(ticketStartRole)
   const confirmed: Record<string, TicketWorkSessionOrigin> = {}
   const recovered: string[] = []
   for (const id of ids) {
@@ -93,22 +94,22 @@ export const localTicketSessionsInTransaction = async (tx: Prisma.TransactionCli
       || origin.actorUserId && origin.actorUserId !== scope.actorUserId
       || origin.contextId && origin.contextId !== scope.contextId)) continue
     const reportsForId = reports.filter(row => row.sessionId === id)
-    if (reportsForId.some(row => row.ownerKey !== scope.ownerKey || row.origin === 'external' || row.agent === 'terminal')) continue
+    const role = origin ? origin.role ?? 'implementer' : historicRoles.get(id)
+    if (reportsForId.some(row => row.ownerKey !== scope.ownerKey || row.origin === 'external' || row.agent === 'terminal')) {
+      if (receipt && !receipt.released) reserve()
+      else if (retained && (!withdrawn.has(id) || closing.has(id))) reserve(role)
+      continue
+    }
     const report = reportsForId[0]
     if (report?.status === 'closed' || !report && completeAt > (origin ? Date.parse(origin.startedAt) : work.updatedAt.getTime())) continue
     if (receipt) {
       // A local start may have succeeded before its worker identified the role.
-      if (!receipt.released) {
-        uncertain.add('implementer')
-        uncertain.add('reviewer')
-      }
+      if (!receipt.released) reserve()
       continue
     }
-    const role = origin ? origin.role ?? 'implementer' : historicRoles.get(id)
     if (!closing.has(id) && (withdrawn.has(id) || (hasOrigin && !retained))) continue
     if (!role) {
-      uncertain.add('implementer')
-      uncertain.add('reviewer')
+      reserve()
       continue
     }
     if (closing.has(id) || (hasOrigin && !origin)) { uncertain.add(role); continue }

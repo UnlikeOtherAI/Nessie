@@ -151,6 +151,11 @@ for (const history of ['originless', 'policy-only'] as const) runDatabaseTest(
     }
     await report(`sha256:${'d'.repeat(64)}`)
     assert.ok(!(await list()).includes(sessionId))
+    const conflicted = await start()
+    assert.equal(conflicted.success, false)
+    assert.match(conflicted.output, /yet to confirm/)
+    const replacement = body('session_start', { agent: 'claude', root: 'work', task: 'Read the ticket.' })
+    await assert.rejects(enqueue('coding_session_start', replacement, role), /yet to confirm/)
     const status = body('session_status', { sessionId })
     await assert.rejects(assertExecutorMcpCallPayload(prisma, binding.id, status, actor))
     if (history === 'originless') {

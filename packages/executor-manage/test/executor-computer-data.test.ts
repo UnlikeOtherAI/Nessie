@@ -109,6 +109,15 @@ dbTest('paged inventories reconcile only complete batches and conversation-only 
     await exchange({ sessions: [], inventory: oldScan })
     await exchange({ sessions: [{ ...row(sessionId), status: 'closed' }], inventory: oldScan })
     assert.equal((await read()).session.status, 'working', 'an older scan checked neither the state nor its journal')
+    const conflict = { id: randomUUID(), observedAt: now.toISOString(), complete: false, verifiedScanComplete: true }
+    const foreignRow = { ...row(sessionId), ownerKey: 'sha256:' + 'b'.repeat(64),
+      title: 'Other ticket', status: 'closed' as const, turn: 99 }
+    await exchange({ sessions: [foreignRow], inventory: conflict })
+    await exchange({ sessions: [], inventory: { ...conflict, complete: true } })
+    const retained = (await read()).session
+    assert.equal(retained.status, 'working')
+    assert.equal(retained.turn, 6)
+    assert.equal(retained.title, 'Task')
     const batch = { id: randomUUID(), observedAt: now.toISOString(), complete: false }
     await exchange({ sessions: ids.slice(0, 32).map(row), inventory: batch })
     assert.equal((await read()).session.status, 'working', 'a partial batch must not close absent work')

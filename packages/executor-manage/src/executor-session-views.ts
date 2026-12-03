@@ -114,8 +114,9 @@ export const exchangeExecutorSessionViews = async (
           } }] },
         data: metadata,
       })
+      // The ID appeared in this inventory even if its owner conflicts. Only the matching owner updates metadata above.
       if (input.inventory) await tx.executorHostSession.updateMany({
-        where: { executorId: input.executorId, sessionId, ownerKey, OR: [
+        where: { executorId: input.executorId, sessionId, OR: [
           { inventoryObservedAt: null }, { inventoryObservedAt: { lte: new Date(input.inventory.observedAt) } },
         ] }, data: inventory,
       })

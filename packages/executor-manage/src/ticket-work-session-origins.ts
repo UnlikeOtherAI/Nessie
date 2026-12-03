@@ -79,8 +79,10 @@ export const liveTicketWorkSessions = (input: {
   ownerKey: string
   sessionIds: readonly string[]
 }): LiveTicketWorkSession[] => {
-  const reported = new Map(reportedExecutorCodingSessions(input.localMcp)
-    .filter((session) => session.ownerKey === input.ownerKey)
+  const summaries = reportedExecutorCodingSessions(input.localMcp)
+  const conflicts = new Set(summaries.filter(row => row.ownerKey !== input.ownerKey).map(row => row.sessionId))
+  const reported = new Map(summaries
+    .filter(session => session.ownerKey === input.ownerKey && !conflicts.has(session.sessionId))
     .map((session) => [session.sessionId, session]))
   // The sessions as of when the bridge was last read: a report whose bridge went unasked keeps the
   // sessions, and the time, of the last one that asked it (`withLastKnownCodingSessions`, T5).
@@ -99,7 +101,7 @@ export const liveTicketWorkSessions = (input: {
     const startedAt = origin ? Date.parse(origin.startedAt) : null
     const reportPredatesIt = reportedAt === null || (startedAt !== null && startedAt >= reportedAt)
     // No origin and a bridge read that does not list it: from before origins were kept, and gone.
-    if (reportPredatesIt) live.push({ sessionId, status: 'starting', turn: null })
+    if (reportPredatesIt || conflicts.has(sessionId)) live.push({ sessionId, status: 'starting', turn: null })
   }
   for (const [sessionId, session] of reported) {
     if (!input.sessionIds.includes(sessionId) && session.status !== 'closed') {
