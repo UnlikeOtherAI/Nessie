@@ -4,6 +4,8 @@ import { executorCodingSessionsAllowed, prepareExecutorPrivateSessionOwner,
 import { prepareSavedActorHumanAuthority } from '@nessie/runtime'
 import {
   ExecutorCodingSessionsFactsSchema,
+  TICKET_WORK_PURPOSE,
+  TicketWorkKickoffMetadataSchema,
   type ExecutorCodingAgentName,
   type ExecutorCodingSessionsFacts,
 } from '@nessie/schemas'
@@ -158,7 +160,7 @@ export const createExecutorCodingSessions = (input: {
   observe?: (
     toolName: CodingSessionToolName, args: Record<string, unknown>, body: Record<string, unknown>,
   ) => Promise<Pick<AgenticToolResult, 'success' | 'output'> | void>
-  personWrote: () => Promise<boolean>
+  personWrote: (questionSessionId?: string) => Promise<boolean>
   /** Whether a steer this run takes is waiting; absent for a run that takes none (`CodingWaitInput`). */
   steeringWaiting?: () => Promise<boolean>
   stopRequested: () => Promise<boolean>
@@ -257,7 +259,7 @@ export const createExecutorCodingSessions = (input: {
         ...(hooks.onProgress
           ? { onProgress: (body, activity) => hooks.onProgress!(toolName, codingProgressLine(body, activity)) }
           : {}),
-        personWrote: input.personWrote,
+        personWrote: () => input.personWrote(call.tool === 'session_question_status' ? sessionId : undefined),
         ...(input.steeringWaiting ? { steeringWaiting: input.steeringWaiting } : {}),
         poll: async (index, expiresBy) => {
           const pollStartedAt = Date.now()
@@ -374,26 +376,41 @@ export const codingWaitRunChecks = (
 ) => {
   let thread: Promise<{ createdAt: Date; principalUserId: string | null; threadId: string } | null> | undefined
   return {
-    personWrote: async (): Promise<boolean> => {
+    personWrote: async (questionSessionId?: string): Promise<boolean> => {
       thread ??= prisma.run.findUnique({
         where: { id: input.runId }, select: { createdAt: true, principalUserId: true, threadId: true },
       })
       const run = await thread
       if (!run) return false
-      const pending = await prisma.runThreadPendingMessage.findFirst({
-        where: {
-          agentId: input.agentId,
-          createdAt: { gt: run.createdAt },
-          threadId: run.threadId,
-          OR: [
-            { interactive: true, principalUserId: run.principalUserId, triggerId: null },
-            ...(input.ticketWorkId
-              ? [{ actorContext: { path: ['actionContext', 'ticketWorkId'], equals: input.ticketWorkId } }]
-              : []),
-          ],
-        },
-        select: { seq: true },
-      })
+      const where = {
+        agentId: input.agentId,
+        createdAt: { gt: run.createdAt },
+        threadId: run.threadId,
+        OR: [
+          { interactive: true, principalUserId: run.principalUserId, triggerId: null },
+          ...(input.ticketWorkId
+            ? [{ actorContext: { path: ['actionContext', 'ticketWorkId'], equals: input.ticketWorkId } }]
+            : []),
+        ],
+      }
+      if (input.ticketWorkId && questionSessionId) {
+        const pending = await prisma.runThreadPendingMessage.findMany({
+          where,
+          select: { interactive: true, actorContext: true, message: { select: { role: true, metadata: true } } },
+        })
+        return pending.some((row) => {
+          if (row.interactive || row.message.role !== 'system') return true
+          const actor = row.actorContext as { actionContext?: { purpose?: unknown; ticketWorkId?: unknown } } | null
+          const metadata = row.message.metadata as { ticketWorkKickoff?: unknown } | null
+          const kickoff = TicketWorkKickoffMetadataSchema.safeParse(metadata?.ticketWorkKickoff)
+          if (actor?.actionContext?.purpose !== TICKET_WORK_PURPOSE || actor.actionContext.ticketWorkId !== input.ticketWorkId
+            || !kickoff.success || kickoff.data.workId !== input.ticketWorkId) return true
+          // The next read delivers this question. Any other event still interrupts the wait.
+          return kickoff.data.events.some((event) => event.reason !== 'reminder'
+            || !event.session?.questionId || event.session.sessionId !== questionSessionId)
+        })
+      }
+      const pending = await prisma.runThreadPendingMessage.findFirst({ where, select: { seq: true } })
       return pending !== null
     },
     stopRequested: async (): Promise<boolean> => {
