@@ -227,7 +227,7 @@ export * from './workflow-access.js'
 export * from './workflow-graph-pin.js'
 export * from './workflow-run-references.js'
 export * from './workflow-run-start.js'
-export * from './manual-trigger-delivery.js'
+export * from './trigger-sources.js'
 export * from './workflow-execution-context.js'
 export * from './workflow-overlap-recovery.js'
 export * from './workflow-secrets.js'
@@ -535,7 +535,6 @@ export { ensureWireframeConversation, isWireframeConversation } from './wirefram
 
 export * from './task-document-links.js'
 export { lockClientsEmailTakeover } from './inbound-email-send-claim.js'
-export { recordManagedMailDelivery } from './managed-mail-trigger.js'
 
 export { providerInputSourceReceiptsAreAuthorized } from './provider-input-source-authority.js'
 
@@ -545,5 +544,3 @@ export * from './supervisor-concern-delivery.js'
 export * from './safeguarding-review.js'
 
 export { findInvestigationSource } from './message-investigation.js'
-
-export { syncCrmWatchTrigger } from './crm-watch-trigger.js'
