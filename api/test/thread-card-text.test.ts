@@ -179,7 +179,8 @@ dbTest('the thread endpoint explains scoped card facts and coalesces calls for c
     close() {},
     async chatJson(messages: ModelMessage[], options?: ModelOptions) {
       requests.push({ prompt: messages.map(message => message.content).join('\n'), options })
-      await setTimeout(400)
+      // Only the first generation needs to overlap the request from the other replica.
+      if (requests.length === 1) await setTimeout(400)
       return { text: answer }
     },
   }) as ModelClient

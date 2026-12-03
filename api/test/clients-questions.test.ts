@@ -63,10 +63,10 @@ databaseTest('a customer question retains the document source and refuses an unt
   })
 })
 
-databaseTest('a released staff answer preserves provenance, excludes chat and sends exactly once', async () => {
+databaseTest('sharing a staff answer excludes chat and queues one fresh wake with its own provenance', async () => {
   await withQuestion(async f => {
     const { prisma, conversation, agentId } = f
-    const { cardId, document } = await askAboutDocument(f)
+    const { cardId } = await askAboutDocument(f)
     const card = await prisma.agentCard.findUniqueOrThrow({ where: { id: cardId } })
     await prisma.message.create({ data: { threadId: card.threadId, role: 'user', userId: f.staff.id,
       content: 'btw ten soukromej dodavatel zase zmenil cenu lol', rootMessageId: card.messageId } })
@@ -75,12 +75,11 @@ databaseTest('a released staff answer preserves provenance, excludes chat and se
     const results = await Promise.all([f.share(cardId), f.share(cardId)])
     assert.deepEqual(results.map(result => result.statusCode).sort(), [200, 409])
     assert.equal(await prisma.commsMessage.count({ where: { conversationId: conversation.id, kind: 'note' } }), 1)
-    assert.equal(await prisma.queueJob.count({ where: { idempotencyKey: `clients-question-answer:${
-      (await prisma.commsQuestion.findUniqueOrThrow({ where: { cardId } })).id}` } }), 1)
     const note = await prisma.commsMessage.findFirstOrThrow({ where: { conversationId: conversation.id, kind: 'note' } })
     assert.ok(note.body.includes('Jo, jeden podepsaný výtisk máme.'))
     assert.ok(!note.body.includes('soukromej dodavatel'), 'incidental staff chatter is never released')
     const question = await prisma.commsQuestion.findUniqueOrThrow({ where: { cardId } })
+    assert.equal(await prisma.queueJob.count({ where: { idempotencyKey: `clients-question-answer:${question.id}` } }), 1)
     const answerWake = await prisma.queueJob.findUniqueOrThrow({ where: {
       idempotencyKey: `clients-question-answer:${question.id}`,
     } })
@@ -102,13 +101,31 @@ databaseTest('a released staff answer preserves provenance, excludes chat and se
     const job = await prisma.queueJob.findUniqueOrThrow({ where: { idempotencyKey: `run:batch:${resumedId}` } })
     assert.equal(AuthorizedActionContextSchema.parse((job.payload as { actorContext: unknown }).actorContext)
       .actionContext.purpose, CLIENTS_REPLY_PURPOSE)
-    const answering = f.contextFor(resumedId)
     const kickoff = await prisma.message.findUniqueOrThrow({ where: { id: resumed.triggerMessageId! } })
     const prompt = await rerenderClientsReplyKickoff(prisma, { messageId: kickoff.id, metadata: kickoff.metadata,
       agentId, threadId: resumed.threadId! })
     assert.match(prompt!, /fresh question-answer wake.*without another Send/,
       'the actual rerendered Draft kickoff must tell the model about its narrow Share-answer authority')
     assert.ok(!prompt!.includes('A person approves your proposed reply'), 'ordinary Draft advice cannot contradict this scope')
+  })
+})
+
+databaseTest('a released staff answer sends exactly once and new project material still requires approval', async () => {
+  await withQuestion(async f => {
+    const { prisma, agentId } = f
+    const { cardId, document } = await askAboutDocument(f)
+    assert.equal((await f.share(cardId)).statusCode, 200)
+    const question = await prisma.commsQuestion.findUniqueOrThrow({ where: { cardId } })
+    const answerWake = await prisma.queueJob.findUniqueOrThrow({ where: {
+      idempotencyKey: `clients-question-answer:${question.id}`,
+    } })
+    await prisma.run.update({ where: { id: f.initialRun.id }, data: { status: 'completed' } })
+    const payload = CommsAgentWakeJobPayloadSchema.parse(answerWake.payload)
+    assert.deepEqual(await wakeClientsConversation(prisma, payload), { kind: 'started' })
+    const bound = await prisma.commsQuestion.findUniqueOrThrow({ where: { id: question.id } })
+    assert.ok(bound.answerKickoffMessageId)
+    const resumed = await prisma.run.findFirstOrThrow({ where: { agentId, triggerMessageId: bound.answerKickoffMessageId } })
+    const answering = f.contextFor(resumed.id)
     const read = await runClientsReadTool(answering, {})
     assert.ok(read.outputPreview.includes('Jo, jeden podepsaný výtisk máme.'))
     assert.deepEqual(answering.consumedSources!.list(), [{ scopeType: 'team', scopeId: f.teamId }])
@@ -116,7 +133,7 @@ databaseTest('a released staff answer preserves provenance, excludes chat and se
     assert.equal((await evaluateClientsSendGate(prisma, answering.runContext!, {
       purpose: CLIENTS_REPLY_PURPOSE, args: { replyToken: token },
     })).required, false)
-    const protectedAnswering = f.contextFor(resumedId)
+    const protectedAnswering = f.contextFor(resumed.id)
     const protectedRead = await runKbPageReadTool(protectedAnswering, { pageId: document.id })
     assert.ok(protectedRead.outputPreview.includes('Signed-copy stock is not tracked here'))
     assert.equal((await evaluateClientsSendGate(prisma, protectedAnswering.runContext!, {

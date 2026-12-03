@@ -606,6 +606,7 @@ jobs:
       - name: Run API tests
         env:
           CI_TEST_SHARD: ${{ matrix.shard }}/20
+          NODE_COMPILE_CACHE: ${{ runner.temp }}/api-node-compile-cache
         run: node scripts/ci-tests.mjs --prepared-api-shard
 
   test-legs:
