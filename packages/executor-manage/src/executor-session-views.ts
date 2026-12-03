@@ -10,6 +10,7 @@ import {
 
 import { decryptExecutorCommandJson, encryptExecutorCommandJson } from './executor-command-codec.js'
 import { authorizeExecutorDaemonControlCall } from './executor-daemon.js'
+import { reconcileReportedTicketStarts } from './local-ticket-start-report.js'
 import { observeCodingCloseInventory } from './executor-coding-close-inventory.js'
 import { requireHostSession, sessionPending, sessionSummary, type HostSessionId } from './executor-session-access.js'
 
@@ -77,6 +78,7 @@ export const exchangeExecutorSessionViews = async (
     const [clock] = await tx.$queryRaw<{ at: Date }[]>`SELECT clock_timestamp() AT TIME ZONE 'UTC' AS at`
     if (!clock) throw new Error('Executor session observation clock unavailable')
     const reportedIds = (input.sessions ?? []).map((session) => session.sessionId)
+    if (input.sessions) await reconcileReportedTicketStarts(tx, encryptionSecret, input.executorId, input.sessions)
     await observeCodingCloseInventory(tx, input)
     const before = await snapshotExecutorSessions(tx, input.executorId, reportedIds)
     for (const session of input.sessions ?? []) {

@@ -39,8 +39,12 @@ sessions there. An unreported session is covered by its original binding.
 Before sending a local start, the ticket worker saves its selected role on the
 command. A pending start reserves its role on that computer. The other role
 can start independently. A failed start or an expired command the computer
-never received frees the role. If a delivered command has an unknown outcome,
-a successor waits for its receipt. If the worker stops, the computer’s successful receipt can restore
+never started frees the role. At expiry the server first fences the original
+command. A late Computer must still obtain a started receipt before it can
+execute. If the journal acknowledges an unknown outcome after starting, the
+role stays reserved. A signed report can settle it by linking the original
+command claim to a host on the same Computer under the same owner. Older
+Computers without that proof leave the role uncertain. If the worker stops, the computer’s successful receipt can restore
 the session as implementer or reviewer while the ticket is active and the
 original binding still grants access. Older commands without a saved role
 retain the session ID and owner for cleanup until the original worker confirms
