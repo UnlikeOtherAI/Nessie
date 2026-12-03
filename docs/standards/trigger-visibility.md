@@ -149,6 +149,12 @@ A dashboard's schedules are the exception this standard leaves alone: they are
 shown with their dashboard to whoever may view it
 ([dashboard authoring](../dashboard-designer.md)).
 
+Admin › Security shows the team's trigger activity in the audit list, entry
+pages, totals and CSV. An entry about a private trigger stays out of those
+views, including a change between private and team-wide. An older entry can
+appear when its trigger is known to be team-wide. The integrity check still
+verifies every signed entry in the organisation, including private activity.
+
 ## What changed for triggers that already existed
 
 A schedule or interval created by a person carries them, so it is now private.
