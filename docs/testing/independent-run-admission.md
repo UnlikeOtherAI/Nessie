@@ -1,0 +1,22 @@
+# Independent run admission
+
+Apply the admission migrations as part of the server upgrade. The database
+sets the cutoff when the queue and task-attempt write fences are installed.
+Already committed work keeps its persisted launch evidence. Drain old API
+writers and worker executors during the switch so they finish in-flight
+transactions before the fence is applied. Bring the upgraded API and worker
+back together. A writer on the previous release cannot mint a new execution
+job or task-set attempt after the fence.
+
+The current writers use a one-use permit tied to the physical run and its
+write path. The permit is consumed in the same transaction as the execution
+job or direct attempt. Recovery requires fresh permission to insert a job
+for the same run. Compare mode records denials and grants permits for
+observation on the current release. Compare admissions cannot authorize
+descendants. Set `NESSIE_INDEPENDENT_RUN_ADMISSION_MODE=compare` only during
+an explicit comparison. Restart all writers to return to enforcement.
+
+Run the `@nessie/db` suite through Builderella with a migrated isolated
+Postgres database. The focused admission regressions cover direct writes,
+ordinary chat ingress, old queue evidence, same-team causal lineage and
+generation changes to earlier contributors in a drained batch.

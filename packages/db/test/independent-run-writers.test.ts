@@ -37,7 +37,7 @@ test('production Run writers go through a reviewed admission path', () => {
     const write = /\.run\s*\.\s*(?:create|upsert)\s*\(/.exec(source)
     assert.ok(write, site)
     if (site === direct) {
-      assert.match(source.slice(0, write.index), /await admitsTaskSetAttempt\(/, site)
+      assert.match(source.slice(0, write.index), /await readTaskSetAttemptAdmission\(/, site)
     } else {
       assert.match(source.slice(write.index), /await (?:queue\.)?enqueueRunExecution\(|await \(deps\.enqueue \?\? enqueueRunExecution\)\(/, site)
     }
