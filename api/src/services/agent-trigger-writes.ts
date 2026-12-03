@@ -185,7 +185,7 @@ export const updateAgentTriggerAsPerson = async (
 ) => {
   let launchOrigin: ScheduledTriggerLaunchOrigin | undefined
   if (body.visibility !== undefined && body.visibility !== trigger.visibility) {
-    if (source !== 'session') {
+    if (source !== 'session' || actor.actionContext.agentCredentialId) {
       throw new AgentTriggerWriteError(403, 'TRIGGER_VISIBILITY_SESSION_REQUIRED',
         'Open this trigger in Nessie to change who it belongs to.', 'visibility',
         { page: `/admin/automations/triggers/${scope.triggerId}` })
