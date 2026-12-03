@@ -2,7 +2,7 @@ import { executorHumanAssignmentWhere } from './executor-private-assignment-auth
 import { channelInTeamWhere } from '@nessie/db'
 import { executorInSelectedTeamWhere } from './executor-team-scope.js'
 import { Prisma } from '@prisma/client'
-import { ExecutorCapabilityDescriptorSchema } from '@nessie/schemas'
+import { ExecutorCapabilityDescriptorSchema, TICKET_WORK_PURPOSE } from '@nessie/schemas'
 import type { ExecutorCodingSessionOwner } from './executor-coding-session-owner.js'
 import { isExecutorLeaseLive } from './executor-conversation-lease.js'
 import { EXECUTOR_ERROR_CODES, ExecutorError } from './executor-errors.js'
@@ -141,6 +141,7 @@ export const assertExecutorCommandBindingCurrent = async (
     select: {
       actorUserId: true,
       agentId: true,
+      consumedAt: true,
       authorizationRevision: true,
       executorId: true,
       runId: true,
@@ -150,6 +151,9 @@ export const assertExecutorCommandBindingCurrent = async (
     !candidate
     || candidate.executorId !== binding.executorId
     || candidate.authorizationRevision !== binding.authorizationRevision
+    || (lockedBinding.ticketWorkId && options.actorContext?.actionContext.purpose === TICKET_WORK_PURPOSE
+      && !options.actorContext.actionContext.uoaIdentity && !lockedBinding.standingPolicyId
+      && (!candidate.consumedAt || candidate.runId !== binding.runId))
     || (candidate.runId !== null && candidate.runId !== binding.runId)
   ) {
     throw new ExecutorError(
