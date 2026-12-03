@@ -130,7 +130,8 @@ export const createSessionSiteAgentCapabilities = (owner: SessionPageToolOwner) 
         if (view.transcriptVersion === EXECUTOR_TRANSCRIPT_VERSION) {
           const page = await owner.transport.transcript(0)
           assertActive(signal)
-          const { full_history: _, ...unavailable } = summary.unavailable
+          const unavailable = Object.fromEntries(Object.entries(summary.unavailable)
+            .filter(([operation]) => operation !== 'full_history'))
           observed = { id: crypto.randomUUID(), version: version(view) }
           return { ...summary, unavailable, observation: observed.id,
             identity: sessionToolIdentity(view, owner.executorId, owner.sessionId), model: view.session.model ?? null,

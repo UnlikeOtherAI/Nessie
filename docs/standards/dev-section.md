@@ -139,7 +139,7 @@ The active turn's start time and provider-confirmed model come from the
 computer. After a turn Nessie Computer reads the branch in the session's
 working folder and includes a pull request if GitHub associates it with that
 branch. Older computers keep their existing view and omit these fields.
-See [coding session transcripts](disclosure-boundaries.md#coding-session-transcripts)
+See [coding session transcripts](disclosure-boundaries/coding-session-transcripts.md)
 for retention and access.
 
 Every change a computer reports about a session — its status, or what it waits

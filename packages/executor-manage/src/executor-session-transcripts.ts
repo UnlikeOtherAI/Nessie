@@ -58,13 +58,12 @@ export const appendExecutorSessionTranscripts = async (
     }
     const freshControls = !row.transcriptPublishedAt || row.transcriptPublishedAt < observedAt
     if (freshControls) {
-      const { capturedAt: _, ...controls } = upload.controls
       await tx.executorHostSession.update({ where: { executorId_sessionId: id }, data: {
         transcriptPublishedAt: observedAt, transcriptSummary: upload.summary,
         requestedUntil: new Date(0), viewOrigin: Prisma.DbNull, viewAuthority: Prisma.DbNull,
         screenCiphertext: null, capturedAt: now,
         conversationCiphertext: encryptExecutorCommandJson(encryption,
-          { ...controls, capturedAt: now.toISOString(), messages: [], truncated: false }),
+          { ...upload.controls, capturedAt: now.toISOString(), messages: [], truncated: false }),
       } })
     }
     const cursor = fresh.at(-1)?.seq ?? row.transcriptCursor
