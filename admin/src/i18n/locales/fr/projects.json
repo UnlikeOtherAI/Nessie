@@ -1,4 +1,18 @@
 {
+  "boardSharing": {
+    "title": "Partage",
+    "intro": "Partagez ce tableau avec une autre équipe dont vous faites partie. Seule l’équipe d’origine peut modifier le partage.",
+    "team": "Équipe",
+    "choose": "Choisir une équipe",
+    "access": "Accès",
+    "none": "Aucun accès",
+    "read": "Lecture seule",
+    "write": "Modification",
+    "empty": "Vous ne faites partie d’aucune autre équipe.",
+    "received": "Tableaux partagés avec cette équipe",
+    "unavailable": "Ce tableau partagé est indisponible.",
+    "conflict": "Impossible d’enregistrer ce ticket. Rouvrez-le pour voir sa version actuelle."
+  },
   "createDialog": {
     "title": "Créer un projet",
     "name": "Nom",

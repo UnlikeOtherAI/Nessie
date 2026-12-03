@@ -38,7 +38,8 @@
   "boardSettings": {
     "title": "Ajustes del tablero",
     "text": [
-      "Abre un tablero y elige <strong>Configurar</strong> → <strong>Ajustes del tablero…</strong>. Sus pestañas son <strong>General</strong>, <strong>Columnas</strong>, <strong>Seguidores</strong>, <strong>Etiquetas</strong>, <strong>Tipos</strong> y <strong>Fuentes conectadas</strong>. En <strong>General</strong> cambias el nombre del tablero y su icono, y eliges <strong>Hacer predeterminado</strong> para que sea el tablero en el que se abre el proyecto."
+      "Abre un tablero y elige <strong>Configurar</strong> → <strong>Ajustes del tablero…</strong>. Sus pestañas son <strong>General</strong>, <strong>Columnas</strong>, <strong>Seguidores</strong>, <strong>Etiquetas</strong>, <strong>Tipos</strong> y <strong>Fuentes conectadas</strong>. En <strong>General</strong> cambias el nombre del tablero y su icono, y eliges <strong>Hacer predeterminado</strong> para que sea el tablero en el que se abre el proyecto.",
+      "En los ajustes del tablero, abre Compartir, elige otro equipo al que pertenezcas, selecciona el permiso de lectura o edición y guarda el cambio. El equipo encontrará el tablero en el directorio de proyectos. Solo el equipo original puede cambiar o retirar el acceso."
     ]
   },
   "columns": {

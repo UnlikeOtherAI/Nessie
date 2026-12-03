@@ -38,7 +38,8 @@
   "boardSettings": {
     "title": "Nastavitve table",
     "text": [
-      "Odprite tablo in izberite <strong>Nastavi</strong> → <strong>Nastavitve table…</strong>. Zavihki so <strong>Splošno</strong>, <strong>Stolpci</strong>, <strong>Spremljevalci</strong>, <strong>Oznake</strong>, <strong>Vrste</strong> in <strong>Povezani viri</strong>. Na zavihku <strong>Splošno</strong> preimenujete tablo, spremenite njeno ikono in izberete <strong>Naredi privzeto</strong>, da postane tabla, na kateri se projekt odpre."
+      "Odprite tablo in izberite <strong>Nastavi</strong> → <strong>Nastavitve table…</strong>. Zavihki so <strong>Splošno</strong>, <strong>Stolpci</strong>, <strong>Spremljevalci</strong>, <strong>Oznake</strong>, <strong>Vrste</strong> in <strong>Povezani viri</strong>. Na zavihku <strong>Splošno</strong> preimenujete tablo, spremenite njeno ikono in izberete <strong>Naredi privzeto</strong>, da postane tabla, na kateri se projekt odpre.",
+      "V nastavitvah skupne rabe table izberite drugo ekipo, katere član ste, in shranite dovoljenje za ogled ali urejanje. Ekipa bo tablo našla v imeniku projektov. Dostop lahko spremeni ali prekliče samo izvorna ekipa."
     ]
   },
   "columns": {

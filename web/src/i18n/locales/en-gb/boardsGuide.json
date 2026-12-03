@@ -38,7 +38,8 @@
   "boardSettings": {
     "title": "Board settings",
     "text": [
-      "Open a board and choose <strong>Configure</strong> → <strong>Board settings…</strong>. Its tabs are <strong>General</strong>, <strong>Columns</strong>, <strong>Watchers</strong>, <strong>Labels</strong>, <strong>Types</strong> and <strong>Connected sources</strong>. On <strong>General</strong> you rename the board, change its icon, and choose <strong>Make default</strong> to make it the board the project opens on."
+      "Open a board and choose <strong>Configure</strong> → <strong>Board settings…</strong>. Its tabs are <strong>General</strong>, <strong>Columns</strong>, <strong>Watchers</strong>, <strong>Labels</strong>, <strong>Types</strong> and <strong>Connected sources</strong>. On <strong>General</strong> you rename the board, change its icon, and choose <strong>Make default</strong> to make it the board the project opens on.",
+      "In Board settings, open Sharing, choose another team you belong to, select Can view or Can edit, and save. The team opens the live board in Projects → Browse all projects. Only the original team can change or remove access."
     ]
   },
   "columns": {

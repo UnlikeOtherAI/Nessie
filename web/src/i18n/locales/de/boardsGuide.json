@@ -38,7 +38,8 @@
   "boardSettings": {
     "title": "Board-Einstellungen",
     "text": [
-      "Öffnen Sie ein Board und wählen Sie <strong>Konfigurieren</strong> → <strong>Board-Einstellungen…</strong>. Die Tabs heißen <strong>Allgemein</strong>, <strong>Spalten</strong>, <strong>Beobachter</strong>, <strong>Labels</strong>, <strong>Typen</strong> und <strong>Verbundene Quellen</strong>. Unter <strong>Allgemein</strong> benennen Sie das Board um, ändern sein Symbol und wählen <strong>Als Standard festlegen</strong>, damit es das Board ist, auf dem das Projekt sich öffnet."
+      "Öffnen Sie ein Board und wählen Sie <strong>Konfigurieren</strong> → <strong>Board-Einstellungen…</strong>. Die Tabs heißen <strong>Allgemein</strong>, <strong>Spalten</strong>, <strong>Beobachter</strong>, <strong>Labels</strong>, <strong>Typen</strong> und <strong>Verbundene Quellen</strong>. Unter <strong>Allgemein</strong> benennen Sie das Board um, ändern sein Symbol und wählen <strong>Als Standard festlegen</strong>, damit es das Board ist, auf dem das Projekt sich öffnet.",
+      "Öffne in den Board-Einstellungen die Freigabe, wähle ein anderes Team, dem du angehörst, und speichere den Lese- oder Bearbeitungszugriff. Das Team findet das Board im Projektverzeichnis. Nur das ursprüngliche Team kann den Zugriff ändern oder entziehen."
     ]
   },
   "columns": {

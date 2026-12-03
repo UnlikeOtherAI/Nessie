@@ -38,7 +38,8 @@
   "boardSettings": {
     "title": "Configuració del tauler",
     "text": [
-      "Obre un tauler i tria <strong>Configura</strong> → <strong>Configuració del tauler…</strong>. Les seves pestanyes són <strong>General</strong>, <strong>Columnes</strong>, <strong>Observadors</strong>, <strong>Etiquetes</strong>, <strong>Tipus</strong> i <strong>Fonts connectades</strong>. A <strong>General</strong> pots canviar el nom del tauler, la icona, i triar <strong>Defineix com a predeterminat</strong> perquè sigui el tauler on s'obre el projecte."
+      "Obre un tauler i tria <strong>Configura</strong> → <strong>Configuració del tauler…</strong>. Les seves pestanyes són <strong>General</strong>, <strong>Columnes</strong>, <strong>Observadors</strong>, <strong>Etiquetes</strong>, <strong>Tipus</strong> i <strong>Fonts connectades</strong>. A <strong>General</strong> pots canviar el nom del tauler, la icona, i triar <strong>Defineix com a predeterminat</strong> perquè sigui el tauler on s'obre el projecte.",
+      "A la configuració de compartició del tauler, tria un altre equip del qual formes part i desa el permís de lectura o edició. L’equip trobarà el tauler al directori de projectes. Només l’equip original pot canviar o retirar l’accés."
     ]
   },
   "columns": {

@@ -38,7 +38,8 @@
   "boardSettings": {
     "title": "Tavleindstillinger",
     "text": [
-      "Åbn en tavle, og vælg <strong>Konfigurér</strong> → <strong>Tavleindstillinger…</strong>. Fanerne er <strong>Generelt</strong>, <strong>Kolonner</strong>, <strong>Overvågere</strong>, <strong>Etiketter</strong>, <strong>Typer</strong> og <strong>Forbundne kilder</strong>. Under <strong>Generelt</strong> omdøber du tavlen, ændrer ikonet og vælger <strong>Gør til standard</strong> for at gøre den til den tavle, projektet åbner på."
+      "Åbn en tavle, og vælg <strong>Konfigurér</strong> → <strong>Tavleindstillinger…</strong>. Fanerne er <strong>Generelt</strong>, <strong>Kolonner</strong>, <strong>Overvågere</strong>, <strong>Etiketter</strong>, <strong>Typer</strong> og <strong>Forbundne kilder</strong>. Under <strong>Generelt</strong> omdøber du tavlen, ændrer ikonet og vælger <strong>Gør til standard</strong> for at gøre den til den tavle, projektet åbner på.",
+      "Vælg et andet hold, du er medlem af, under deling i tavlens indstillinger, og gem læse- eller redigeringsadgang. Holdet finder tavlen i projektoversigten. Kun det oprindelige hold kan ændre eller fjerne adgangen."
     ]
   },
   "columns": {

@@ -38,7 +38,8 @@
   "boardSettings": {
     "title": "Definições do quadro",
     "text": [
-      "Abra um quadro e escolha <strong>Configurar</strong> → <strong>Definições do quadro…</strong>. Os separadores são <strong>Geral</strong>, <strong>Colunas</strong>, <strong>Observadores</strong>, <strong>Etiquetas</strong>, <strong>Tipos</strong> e <strong>Fontes ligadas</strong>. Em <strong>Geral</strong> pode mudar o nome do quadro e o seu ícone, e escolher <strong>Tornar predefinido</strong> para que seja o quadro em que o projeto abre."
+      "Abra um quadro e escolha <strong>Configurar</strong> → <strong>Definições do quadro…</strong>. Os separadores são <strong>Geral</strong>, <strong>Colunas</strong>, <strong>Observadores</strong>, <strong>Etiquetas</strong>, <strong>Tipos</strong> e <strong>Fontes ligadas</strong>. Em <strong>Geral</strong> pode mudar o nome do quadro e o seu ícone, e escolher <strong>Tornar predefinido</strong> para que seja o quadro em que o projeto abre.",
+      "Nas definições de partilha do quadro, escolha outra equipa à qual pertence e guarde a permissão de leitura ou edição. A equipa encontrará o quadro no diretório de projetos. Só a equipa de origem pode alterar ou retirar o acesso."
     ]
   },
   "columns": {
