@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
+import { deleteAgentTrigger, recordTaskEvent } from '@nessie/team-admin'
 import type {
   BoardTicketWorkRecord,
   TaskTicketWorkRecord,
@@ -244,6 +245,40 @@ dbTest('a move that started nothing is said on the ticket until work starts afte
     assert.equal((await readFailed()).data.lastSkip, null, 'a failure still being retried is not the ticket\'s news yet')
     await prisma.agentTrigger.update({ where: { id: s.trigger.id }, data: { status: 'error', enabled: false } })
     assert.equal((await readFailed()).data.lastSkip?.reason, 'trigger_failed')
+  })
+})
+
+dbTest('an assignment retains its named rule after removal even before work starts', async () => {
+  await withRoutes(async ({ app, prisma, s }) => {
+    const config = { boardId: s.board.id, onAssignment: true, pickup: { columnIds: [s.done.id] } }
+    await prisma.agentTrigger.update({ where: { id: s.paused.id }, data: { name: 'Original rule', config } })
+    const createAssigned = () => prisma.$transaction(async (tx) => {
+      const task = await tx.task.create({ data: { organizationId: s.organization.id, projectId: s.project.id,
+        assigneeAgentId: s.reviewer.id, title: 'Assigned ticket' } })
+      const event = await recordTaskEvent(tx, { taskId: task.id, eventType: 'assigned',
+        payload: { origin: { kind: 'session' }, by: s.editor.id, assigneeAgentId: s.reviewer.id } })
+      await tx.queueJob.deleteMany({ where: { idempotencyKey: `trigger.ticket.dispatch:${event.id}` } })
+      return task.id
+    })
+    const assigned = await createAssigned()
+    const workUrl = (id: string) => `/api/tasks/${id}/work`
+    assert.equal((await read<TaskTicketWorkRecord>(app, workUrl(assigned))).data.inactiveAssignmentTriggers?.[0]?.id, s.paused.id)
+    assert.equal(await deleteAgentTrigger(prisma, { organizationId: s.organization.id, triggerId: s.paused.id }), true)
+    const noRule = await createAssigned()
+    await prisma.agentTrigger.create({ data: { agentId: s.reviewer.id, type: 'ticket_changed',
+      scopeBoardId: s.board.id, scopeProjectId: s.project.id, targetChannelId: s.room.id, name: 'Replacement rule', config } })
+
+    const original = (await read<TaskTicketWorkRecord>(app, workUrl(assigned))).data
+    assert.deepEqual(original.inactiveAssignmentTriggers, [{ id: s.paused.id, name: 'Original rule', removed: true }])
+    assert.equal(original.startableAssignmentTriggers, undefined)
+    const none = (await read<TaskTicketWorkRecord>(app, workUrl(noRule))).data
+    assert.equal(none.noAssignmentTrigger, true)
+    assert.equal(none.startableAssignmentTriggers, undefined)
+    const board = (await read<BoardTicketWorkRecord>(app, `/api/projects/${s.project.id}/boards/${s.board.id}/ticket-work`)).data
+    assert.ok(board.pickups.some((rule) => rule.triggerId === s.paused.id && rule.removed && rule.triggerName === 'Original rule'))
+    const persisted = await prisma.task.findUniqueOrThrow({ where: { id: assigned } })
+    assert.equal(persisted.assigneeAgentId, s.reviewer.id)
+    assert.deepEqual(persisted.assignmentTriggerIds, [s.paused.id])
   })
 })
 

@@ -66,6 +66,8 @@
     "stopped": "Dieser Zeitplan wurde angehalten",
     "takeOver": "Übernehmen und erneut autorisieren",
     "fired": "Auslöser gestartet — der Lauf erscheint unten unter den letzten Zustellungen.",
+    "ticketTriggerRemoved": "Trigger entfernt",
+    "noAssignmentTrigger": "Für diese Zuweisung war kein Trigger eingerichtet.",
     "ticketStartQueued": "Der Ticketstart wurde vorgemerkt.",
     "deleteTicketWarning": "Die Ticketautomatisierung wird beendet und der Arbeitsverlauf bleibt erhalten.",
     "deleteWarning": "Das Löschen eines Auslösers kann nicht rückgängig gemacht werden. Ein Auslöser mit Zustellhistorie kann nicht gelöscht werden; pausieren Sie ihn stattdessen.",
