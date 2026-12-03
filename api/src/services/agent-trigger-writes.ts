@@ -224,7 +224,8 @@ export const updateAgentTriggerAsPerson = async (
     resourceType: 'agent_trigger',
     resourceId: scope.triggerId,
     outcome: 'success',
-    metadata: { fields: Object.keys(body), ...(launchOrigin ? { visibility: updated.visibility } : {}) },
+    metadata: { fields: Object.keys(body), ...(launchOrigin ? { visibility: updated.visibility } : {}),
+      triggerAuditVisibility: trigger.visibility === 'private' ? 'private' : updated.visibility },
   })
   return updated
 }
