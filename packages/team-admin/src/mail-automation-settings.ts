@@ -122,7 +122,7 @@ export const mailAutomationSettings = async (
           organizationId: viewer.organizationId, teamId: viewer.teamId, ownerUserId: viewer.userId, agentId,
           uoaMembershipVerified: viewer.uoaMembershipVerified })) return 'invalid'
         if (capture?.kind === 'captured') routingTriggerIds[agentId] = await ensureMailRoutingTrigger(tx, {
-          accountId: target.id, source, agentId, launchOrigin: capture.launchOrigin,
+          accountId: target.id, source, agentId, launchOrigin: capture.launchOrigin, actorContext: actor,
           existingId: current?.routingTriggerIds[agentId],
           ...(readerSetup && agentId === readerSetup.agentId
             && (readerSetup.targetChannelId || readerSetup.targetThreadId)

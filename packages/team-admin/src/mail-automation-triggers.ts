@@ -4,13 +4,13 @@ import { createAgentTrigger } from './trigger-create.js'
 import { ensurePersonalAssistantHomeInTransaction } from './personal-assistant-home.js'
 import { resolveAgentConversation } from './agent-conversation.js'
 import { isJsonRecord } from '@nessie/runtime'
-import type { ScheduledTriggerLaunchOrigin } from '@nessie/schemas'
+import type { AuthorizedActionContext, ScheduledTriggerLaunchOrigin } from '@nessie/schemas'
 
 /** Create only the canonical author-owned wake; no mailbox/tool grant is changed. */
 export const ensureMailRoutingTrigger = async (
   tx: Prisma.TransactionClient,
   input: { accountId: string; source: 'mailbox' | 'provider'; agentId: string;
-    launchOrigin: ScheduledTriggerLaunchOrigin; existingId?: string;
+    launchOrigin: ScheduledTriggerLaunchOrigin; actorContext: AuthorizedActionContext; existingId?: string;
     destination?: { targetChannelId?: string; targetThreadId?: string } },
 ): Promise<string> => {
   const origin = input.launchOrigin
@@ -47,7 +47,8 @@ export const ensureMailRoutingTrigger = async (
     targetChannelId: target.channelId, targetThreadId: target.threadId,
     config: { events: ['comms.email.received'], filter: { connectionId: input.accountId },
       prompt: 'Review the newly arrived email in this exact mailbox and provider folder. Follow existing standing instructions and approval requirements. Do not send automatically without existing permission.' },
-  }, { authorUserId: origin.userId, authorUoaIdentity: origin.uoaIdentity, launchOrigin: origin })
+  }, { actorContext: input.actorContext, authorUserId: origin.userId,
+    authorUoaIdentity: origin.uoaIdentity, launchOrigin: origin })
   if (!trigger) throw new Error('Mail routing trigger refused')
   await tx.agentTrigger.update({ where: { id: trigger.id }, data: { config: {
     ...(trigger.config as Record<string, Prisma.InputJsonValue>), createdByUserId: origin.userId,
