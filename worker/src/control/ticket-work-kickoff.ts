@@ -1,4 +1,4 @@
-import { boardColumnDisplayName } from '@nessie/schemas'
+import { boardColumnDisplayName, ticketKickoffReasons } from '@nessie/schemas'
 import type { Prisma } from '@prisma/client'
 import {
   TICKET_WORK_CHECK_BACK_MAX_MINUTES,
@@ -112,18 +112,6 @@ const ENDED_BECAUSE: Record<string, string> = {
 const TERMINAL = new Set<string>(TICKET_WORK_TERMINAL_STATUSES)
 
 const minute = (at: Date): string => `${at.toISOString().slice(0, 16).replace('T', ' ')} UTC`
-
-const whyBlock = (events: readonly TicketWorkKickoffEvent[]): string[] => {
-  if (events.length === 1) {
-    const [event] = events
-    return ['## Why you were woken', `${event!.reason}: ${event!.text}`]
-  }
-  return [
-    '## Why you were woken',
-    `Since your last run, in order (${events.length} changes):`,
-    ...events.map((event, index) => `${index + 1}. ${event.reason}: ${event.text}`),
-  ]
-}
 
 /** The line that says where the work stands, and what it is waiting for. */
 const workLine = (facts: TicketWorkKickoffFacts): string => {
@@ -239,7 +227,7 @@ export const renderTicketWorkKickoff = (
   facts: TicketWorkKickoffFacts,
   events: readonly TicketWorkKickoffEvent[],
 ): string => [
-  ...whyBlock(events),
+  ...ticketKickoffReasons(events),
   '',
   ...stateBlock(facts),
   '',

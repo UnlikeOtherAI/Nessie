@@ -1,5 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { lockThreadRunSlot } from '@nessie/db'
+import { lockThreadRunSlot, observedQuestionKey } from '@nessie/db'
 import { TicketWorkPullRequestStateSchema } from '@nessie/schemas'
 
 import { addTicketWorkCostInTransaction } from './executor-standing-policy-limits.js'
@@ -75,10 +75,9 @@ export const agentClosedTicketWorkSessions = (value: Prisma.JsonValue | null | u
   return Array.isArray(closed) ? closed.filter((id): id is string => typeof id === 'string') : []
 }
 
-/** A question seen by the ticket's own wait is already known to its running agent. */
-export const observedQuestionKey = (sessionId: string, questionId: string) => `question:${sessionId}:${questionId}`
+export { observedQuestionKey } from '@nessie/db'
 
-export type ObservedSessionTurn = { closed?: boolean; questionIds?: readonly string[]; sessionId: string; turn: number }
+export type ObservedSessionTurn = { closed?: boolean; questions?: readonly { requestId: string; turn: number }[]; sessionId: string; turn: number }
 
 export const recordTicketWorkSessionObservation = async (
   prisma: Client,
@@ -164,7 +163,7 @@ export const recordTicketWorkSessionObservation = async (
     if ((turnEnded || input.closedByAgent || input.questions?.length) && input.withdrawWakes) {
       await input.withdrawWakes(tx, {
         ...thread,
-        seen: { sessionId: input.sessionId, turn: seen, questionIds: input.questions?.map(q => q.requestId),
+        seen: { sessionId: input.sessionId, turn: seen, questions: input.questions,
           ...(input.closedByAgent ? { closed: true } : {}) },
       })
     }

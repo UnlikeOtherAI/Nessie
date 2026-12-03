@@ -296,6 +296,9 @@ export { admitKnowledgeEmbeddingSourceInTransaction, lockKnowledgePageSourcePoli
   lockKnowledgeSourcePolicyAgentIdsInTransaction,
   knowledgePageSourcePolicyAgentIdsInTransaction } from './knowledge-embedding-source.js'
 
+export * from './ticket-session-questions.js'
+export * from './ticket-kickoff-withdrawal.js'
+
 export { lockAttachmentOwnershipInTransaction, type AttachmentOwnershipRow } from './attachment-ownership.js'
 
 export { captureRunAuthorityOrigin, readRunAuthorityOrigin, validateRunExecutionOrigin,

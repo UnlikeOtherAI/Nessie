@@ -1,6 +1,6 @@
 import { reconcilePersistentCodingSourceExpiry } from '@nessie/runtime'
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { writeAuditEntryInTransaction } from '@nessie/db'
+import { reportedExecutorCodingSessions, writeAuditEntryInTransaction } from '@nessie/db'
 import {
   EXISTING_CODING_SESSION_OWNER_KEY,
   EXECUTOR_CODING_SESSION_CLOSE_MAXIMUM,
@@ -9,7 +9,6 @@ import {
   ExecutorLocalMcpReportSchema,
   type AuthorizedActionContext,
   type ExecutorCodingSessionCloseReason,
-  type ExecutorCodingSessionSummary,
   type ExecutorLocalMcpReport,
 } from '@nessie/schemas'
 
@@ -156,15 +155,7 @@ export const requestExecutorCodingSessionCloseForSessionsInTransaction = async (
   })))
 }
 
-/**
- * The sessions the machine's stored local-MCP report lists for its bridge,
- * or none when it lists none, has not asked the bridge, or cannot be read.
- */
-export const reportedExecutorCodingSessions = (stored: unknown): ExecutorCodingSessionSummary[] => {
-  const report = ExecutorLocalMcpReportSchema.safeParse(stored)
-  if (!report.success) return []
-  return report.data.find((status) => status.server === EXECUTOR_CODING_SESSIONS_MCP_SERVER_NAME)?.codingSessions ?? []
-}
+export { reportedExecutorCodingSessions } from '@nessie/db'
 
 /**
  * The agents a person could own sessions for on this machine: those they ever

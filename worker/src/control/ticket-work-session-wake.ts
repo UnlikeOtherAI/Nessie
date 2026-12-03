@@ -1,13 +1,9 @@
+import { ticketQuestionIsPending } from '@nessie/db'
 import type { HumanAuthorityAdmission } from '@nessie/runtime'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import {
   agentClosedTicketWorkSessions,
-  executorCodingSessionOwnerKey,
   lockTicketWorkPoliciesInTransaction,
-  observedQuestionKey,
-  reportedExecutorCodingSessions,
-  ticketWorkSessionOriginsOf,
-  ticketWorkSessionOwner,
 } from '@nessie/executor-manage'
 import {
   TicketChangedStoredConfigSchema,
@@ -85,7 +81,8 @@ const wakeText = (wake: TicketWorkSessionJobPayload): string => {
   switch (wake.status) {
     case 'working':
       return `Coding session ${wake.sessionId} has a provider question in turn ${wake.turn}. Read coding_session_list for its role, `
-        + 'then coding_session_wait on that role. Answer an engineering question with coding_session_answer. '
+        + `then coding_session_wait on that role. Check that request ${wake.questionId} is still pending before answering it. `
+        + 'Answer engineering questions with coding_session_answer. '
         + 'Leave permissions, secrets, sign-in, board pickup and consent to the person.'
     case 'waiting_for_input':
       return `This ticket's coding session ended turn ${wake.turn} and waits for its next instruction. Read what it `
@@ -182,22 +179,9 @@ export const dispatchTicketWorkSession = async (
       if (alreadySeen || closedItself || letGo) {
         return { outcome: 'refused', reason: 'no_longer_applies' }
       }
-      if (wake.status === 'working') {
-        const origin = ticketWorkSessionOriginsOf(fresh.sessionOrigins)[wake.sessionId]
-        const machineId = origin?.executorId ?? fresh.executorId
-        if (!wake.questionId || !machineId || (seen !== undefined && seen >= wake.turn)
-          || observedTurn(fresh.lastObservedTurn, observedQuestionKey(wake.sessionId, wake.questionId)) === wake.turn) {
-          return { outcome: 'refused', reason: 'no_longer_applies' }
-        }
-        const owner = await ticketWorkSessionOwner(tx, origin, { agentId, taskId: record.taskId, policyId: fresh.policyId })
-        const machine = await tx.executor.findFirst({
-          where: { id: machineId, organizationId: record.organizationId }, select: { localMcp: true },
-        })
-        const ownerKey = owner && executorCodingSessionOwnerKey(machineId, owner)
-        const pending = reportedExecutorCodingSessions(machine?.localMcp).some(row =>
-          row.ownerKey === ownerKey && row.sessionId === wake.sessionId && row.status === 'working'
-          && row.turn === wake.turn && row.ticketQuestionId === wake.questionId)
-        if (!pending) return { outcome: 'refused', reason: 'no_longer_applies' }
+      if (wake.status === 'working' && !await ticketQuestionIsPending(tx, { ...fresh, agentId,
+        taskId: record.taskId, organizationId: record.organizationId }, wake)) {
+        return { outcome: 'refused', reason: 'no_longer_applies' }
       }
       return seam.wakeTicketWork(tx, {
         deliveryId,

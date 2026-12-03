@@ -1,9 +1,8 @@
 import { persistentCodingSource, capturedExecutorSourcesWithdrawn } from '@nessie/runtime'
-import { createHash } from 'node:crypto'
+import { executorCodingSessionOwnerKey, type ExecutorCodingSessionOwner } from '@nessie/db'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import {
   EXECUTOR_CODING_SESSIONS_MCP_SERVER_NAME,
-  executorCodingSessionOwnerKeyInput,
   ExecutorCodingSessionsFactsSchema,
   type AuthorizedActionContext,
 } from '@nessie/schemas'
@@ -35,20 +34,7 @@ import {
  * bridge from that candidate, and no other server ever gets one.
  */
 
-/**
- * Who an `mcp.call` to the bridge acts for: `ExecutorMcpCallOwnerSchema`,
- * unbranded. `contextId` names one ticket's work under a standing policy; a
- * launch and a lease have none, and their key is the three ids alone.
- */
-export type ExecutorCodingSessionOwner = { actorUserId: string; agentId: string; contextId?: string }
-
-/**
- * The key the bridge isolates an owner's sessions by: `sha256:` + hex SHA-256
- * of the owner-key text, exactly as the daemon derives `_meta['nessie/owner']`,
- * so a close request names the owner the daemon stamped.
- */
-export const executorCodingSessionOwnerKey = (executorId: string, owner: ExecutorCodingSessionOwner): string =>
-  `sha256:${createHash('sha256').update(executorCodingSessionOwnerKeyInput(executorId, owner)).digest('hex')}`
+export { executorCodingSessionOwnerKey, type ExecutorCodingSessionOwner } from '@nessie/db'
 
 type ExecutorOwnership = {
   id?: string
