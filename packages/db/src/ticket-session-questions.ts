@@ -4,6 +4,7 @@ import {
   EXECUTOR_CODING_SESSIONS_MCP_SERVER_NAME, executorCodingSessionOwnerKeyInput, ExecutorLocalMcpReportSchema,
   ticketWorkCodingSessionContext, TicketWorkSessionOriginSchema, type ExecutorCodingSessionSummary, type TicketWorkSessionOrigin,
 } from '@nessie/schemas'
+import { readGrantedTicketQuestionReport } from './ticket-question-machine-report.js'
 
 /**
  * Who an `mcp.call` to the bridge acts for: `ExecutorMcpCallOwnerSchema`,
@@ -81,10 +82,10 @@ export const ticketQuestionIsPending = async (
   // A report cannot be replaced between this decision and the wake's commit. A concurrent
   // machine writer owns its own locks first; let the job or drain retry instead of inverting them.
   await tx.$queryRaw`SELECT id FROM executors WHERE id = ${machineId}::uuid FOR SHARE NOWAIT`
-  const machine = await tx.executor.findFirst({
-    where: { id: machineId, organizationId: work.organizationId }, select: { localMcp: true },
+  const report = await readGrantedTicketQuestionReport(tx, {
+    machineId, agentId: work.agentId, ownerUserId: owner.actorUserId, organizationId: work.organizationId, taskId: work.taskId,
   })
   const ownerKey = executorCodingSessionOwnerKey(machineId, owner)
-  return reportedExecutorCodingSessions(machine?.localMcp).some(row => row.sessionId === sessionId && row.ownerKey === ownerKey
+  return reportedExecutorCodingSessions(report).some(row => row.sessionId === sessionId && row.ownerKey === ownerKey
     && row.status === 'working' && row.turn === turn && row.ticketQuestionId === questionId)
 }
