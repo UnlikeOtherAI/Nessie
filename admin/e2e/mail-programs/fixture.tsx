@@ -34,7 +34,9 @@ const inFurtherTeam = surface === 'oauth-team'
 const expired = surface === 'oauth-expired'
 const oauthRequest = id(6)
 const teamAvatarConsent = params.has('avatar')
-  ? { organizationId: ORG, teamId: SALES, uoaTeamId: 'fixture-sales', proof: 'a'.repeat(64) } : undefined
+  ? { organizationId: ORG, teamId: SALES,
+      uoaTeamId: params.get('avatar') === 'stale' ? 'fixture-support' : 'fixture-sales', proof: 'a'.repeat(64) }
+  : undefined
 const calls: { path: string; body?: unknown; method: string }[] = []
 let releaseResume!: () => void
 const resumeReady = new Promise<void>((resolve) => { releaseResume = resolve })
@@ -121,10 +123,12 @@ const client = {
 
 const team = (teamId: string, teamName: string) => ({ teamId, teamName })
 const me = {
-  auth: { providerType: 'local-bootstrap' },
+  auth: { providerType: teamAvatarConsent ? 'uoa' : 'local-bootstrap' },
   context: { organizationId: ORG, projectId: PROJECT, teamId: inFurtherTeam || params.has('addTeam') ? SUPPORT : SALES },
   memberships: [{ organizationId: ORG, organizationName: 'Northwind', projects: [{ projectId: PROJECT,
     projectName: 'Northwind', teams: [team(SALES, 'Sales'), team(SUPPORT, 'Support desk')] }] }],
+  ...(teamAvatarConsent ? { uoaTeams: [{ organizationId: 'fixture-northwind', teamId: 'fixture-sales',
+    avatarTeamId: SALES, label: 'Sales', orgName: 'Northwind', active: true }] } : {}),
   user: { displayName: 'Dana Novak', id: id(9), roleIds: ['owner'], superAdmin: false },
 }
 const switches: unknown[] = []

@@ -46,9 +46,9 @@ export const useTeamAvatarConsent = (offer: PendingAgentAuthorization['teamAvata
   const { me } = useAuthSession()
   const [selection, setSelection] = useState<string>()
   const team = activeTeam(me)
-  const displayedTeamMatches = team?.uoaTeam
-    ? (team.avatarTeamId ?? team.teamId) === offer?.uoaTeamId
-    : team?.teamId === offer?.teamId
+  const displayedTeamMatches = team && offer && (team.uoaTeam
+    ? team.teamId === offer.uoaTeamId && (!team.avatarTeamId || team.avatarTeamId === offer.teamId)
+    : team.teamId === offer.teamId)
   const validOffer = enabled && me && offer?.teamId === me.context.teamId
     && offer?.organizationId === me.context.organizationId && displayedTeamMatches ? offer : undefined
   const proof = validOffer?.proof === selection && team?.label && team.orgName ? selection : undefined
