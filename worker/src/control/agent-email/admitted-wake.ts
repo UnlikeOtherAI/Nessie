@@ -1,11 +1,10 @@
+import { randomUUID } from 'node:crypto'
 import { Prisma } from '@prisma/client'
 import { parseAgentId, parseRunId, parseTaskId, parseThreadId } from '@nessie/schemas'
-import type { ParsedEmail } from '@nessie/agent-mail'
 import { enqueueRunExecution } from '../../queue.js'
 import { claimThreadRunOrPend } from '../../run/thread-serialization.js'
 import { mailboxExecutionOrigin } from './authority.js'
 import { buildInboundEmailActorContext } from './actor.js'
-import type { InboundEmailDeps } from './inbound.js'
 import type { ResolvedMailbox } from './inbound-storage.js'
 
 /**
@@ -17,11 +16,18 @@ import type { ResolvedMailbox } from './inbound-storage.js'
  */
 export const postReferenceAndWake = async (
   tx: Prisma.TransactionClient,
-  deps: InboundEmailDeps,
   mailbox: ResolvedMailbox,
   conversation: { id: string; threadId: string },
-  parsed: ParsedEmail & { id?: string },
-): Promise<string | null> => {
+  parsed: { id: string; fromName: string | null; fromAddress: string | null; subject: string },
+  triggerId: string,
+): Promise<void> => {
+  const deliveryId = randomUUID()
+  const inserted = await tx.agentTriggerDelivery.createMany({
+    data: { id: deliveryId, triggerId, dedupeKey: parsed.id, source: 'agent-mail',
+      payload: { messageId: parsed.id } },
+    skipDuplicates: true,
+  })
+  if (!inserted.count) return
   const { origin, authorizerId } = mailboxExecutionOrigin({ ...mailbox,
     inferenceOrigin: mailbox.inferenceOrigin ?? null, createdByUserId: mailbox.createdByUserId ?? null })
   const sender = parsed.fromName
@@ -37,6 +43,7 @@ export const postReferenceAndWake = async (
           conversationId: conversation.id,
           mailboxId: mailbox.id,
           messageId: parsed.id,
+          deliveryId,
         },
       } as Prisma.InputJsonValue,
       role: 'user',
@@ -57,7 +64,7 @@ export const postReferenceAndWake = async (
   })
 
   // The same per-(agent, thread) claim chat replies and trigger fires use: a
-  // second email arriving mid-run pends for the batched follow-up instead of
+  // second email arriving mid-run pends for its own follow-up instead of
   // starting a concurrent run in the same conversation.
   const claim = await claimThreadRunOrPend(tx, {
     agentId: mailbox.agentId,
@@ -69,18 +76,24 @@ export const postReferenceAndWake = async (
       // floors apply and it may not open new outbound correspondence.
       interactive: false,
       messageId: promptMessage.id,
+      replyPlacement: 'thread',
+      triggerId,
+      triggerDeliveryId: deliveryId,
     },
     threadId: conversation.threadId,
   })
-  if (claim !== 'claimed') return null
+  if (claim !== 'claimed') return
 
   const run = await tx.run.create({
     data: {
       agentId: mailbox.agentId,
       status: 'pending',
+      replyPlacement: 'thread',
       principalUserId: mailbox.principalUserId,
       threadId: conversation.threadId,
       triggerMessageId: promptMessage.id,
+      triggerId,
+      triggerDeliveryId: deliveryId,
     },
     select: { id: true },
   })
@@ -120,6 +133,6 @@ export const postReferenceAndWake = async (
     },
     `agent-email:${conversation.id}:${promptMessage.id}`,
   )
-  void deps
-  return run.id
+  await tx.agentTriggerDelivery.update({ where: { id: deliveryId },
+    data: { status: 'delivered', deliveredAt: new Date() } })
 }

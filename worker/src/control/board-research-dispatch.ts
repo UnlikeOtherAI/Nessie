@@ -1,3 +1,4 @@
+import { lockTriggerLaunchRevision, StaleTriggerLaunchError } from '@nessie/db'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { QueueRetryAfterError, type HumanAuthorityAdmission } from '@nessie/runtime'
 import { BoardResearchAuthorizationSchema, TaskEventAuthorshipSchema, TicketChangedStoredConfigSchema,
@@ -18,7 +19,11 @@ const dispatch = async (
 ): Promise<void> => {
   const row = await prisma.agentTrigger.findFirst({ where: { id: input.triggerId, type: 'ticket_changed',
     enabled: true, status: 'active', agent: { organizationId: input.organizationId } },
-  select: { id: true, agentId: true, targetChannelId: true, config: true, scopeBoardId: true, scopeProjectId: true } })
+  select: {
+    id: true, agentId: true, targetChannelId: true, config: true,
+    scopeBoardId: true, scopeProjectId: true, launchRevision: true,
+  },
+})
   if (!row?.agentId || !row.scopeBoardId || !row.scopeProjectId) return
   const config = TicketChangedStoredConfigSchema.safeParse(row.config)
   if (!config.success || !config.data.boardResearch || !config.data.pickup) return
@@ -34,6 +39,7 @@ const dispatch = async (
   const seam = createTicketWorkSeam(prisma, admission)
   await prisma.$transaction(async tx => {
     await lockBoardResearchAgent(tx, trigger.agentId)
+    await lockTriggerLaunchRevision(tx, row.id, row.launchRevision)
     await sponsor.consume(tx, {})
     const live = await tx.agentTicketWork.findFirst({ where: { agentId: trigger.agentId,
       status: { in: [...TICKET_WORK_LIVE_STATUSES] } }, select: { id: true, agentId: true, triggerId: true,
@@ -152,6 +158,9 @@ export const dispatchBoardResearch = async (
   prisma: PrismaClient, input: { organizationId: string; triggerId: string }, admission?: HumanAuthorityAdmission,
 ): Promise<void> => {
   try { await dispatch(prisma, input, admission) } catch (error) {
+    if (error instanceof StaleTriggerLaunchError) {
+      throw new QueueRetryAfterError(error.message, 1_000, { cause: error })
+    }
     if (error instanceof BoardResearchAuthorityError && error.authorityReason !== 'unavailable') {
       await recordTriggerHealthFailure(prisma, { triggerId: input.triggerId, error: {
         isReauthorizable: false, reason: `board_research_${error.authorityReason}`,

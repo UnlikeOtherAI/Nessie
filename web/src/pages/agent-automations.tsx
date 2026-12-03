@@ -1,5 +1,6 @@
 import { useCopy } from '../i18n/catalog'
 import { linkTags } from '../i18n/link-tags'
+import { LocalLink } from '../i18n/paths'
 import { agentMedia, Narrow, RichItems, RichSteps } from './agent-docs'
 import { DocFigure } from './doc-media'
 
@@ -12,6 +13,7 @@ const tags = linkTags({ conversations: '/docs/agent-conversations' })
 
 export const AgentAutomationsPage = () => {
   const copy = useCopy('agentAutomations')
+  const { reply } = useCopy('docsClients')
   return (
     <>
       <p>{copy.intro}</p>
@@ -24,6 +26,13 @@ export const AgentAutomationsPage = () => {
 
       <h2 id="types">{copy.types.title}</h2>
       <RichItems items={copy.types.items} />
+
+      <h3 id="ticket-trigger-status">{copy.ticketTriggerStatus.title}</h3>
+      <p>{copy.ticketTriggerStatus.text}</p>
+
+      <h3 id="inbox-readers">{copy.inboxReaders.title}</h3>
+      <RichItems items={copy.inboxReaders.items} />
+      <p><LocalLink to="/docs/clients#answer-a-conversation">{reply.title}</LocalLink></p>
 
       <h2 id="schedule">{copy.schedule.title}</h2>
       <RichSteps items={copy.schedule.steps} />
@@ -49,6 +58,10 @@ export const AgentAutomationsPage = () => {
 
       <h3 id="check-trigger-history">{copy.history.title}</h3>
       <RichSteps items={copy.history.steps} />
+      <p>{copy.connectedSourceDoorways}</p>
+
+      <h3 id="one-time-starts">{copy.oneTimeStarts.title}</h3>
+      <p>{copy.oneTimeStarts.text}</p>
 
       <h2 id="subscribe-to-agent-emails">{copy.subscriptions.title}</h2>
       <RichSteps items={copy.subscriptions.steps} />

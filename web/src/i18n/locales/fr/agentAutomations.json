@@ -31,6 +31,19 @@
       "<strong>Manuel</strong> — uniquement lorsque quelqu’un appuie sur <strong>Lancer maintenant</strong>."
     ]
   },
+  "ticketTriggerStatus": {
+    "title": "État du déclencheur du ticket",
+    "text": "Une croix rouge à côté du déclencheur d’un ticket attribué indique que la règle est en pause ou retirée."
+  },
+  "inboxReaders": {
+    "title": "Agents pour la boîte de réception",
+    "items": [
+      "Ouvrez le compte de messagerie connecté. Dans <strong>Actions des dossiers</strong>, sélectionnez un ou plusieurs agents sous <strong>Agents pour la boîte de réception</strong>.",
+      "Si la boîte de réception hérite de l’action, chaque agent sélectionné lit les nouveaux messages auxquels il a accès. Une action propre à la boîte de réception est prioritaire. Videz la liste pour rétablir l’action par défaut de la boîte aux lettres.",
+      "Le propriétaire d’une boîte privée choisit ses lecteurs. Les administrateurs de l’équipe choisissent ceux d’une boîte partagée.",
+      "Les réponses automatiques nécessitent une autorisation distincte. Pour changer l’agent qui répond aux messages privés, arrêtez les réponses automatiques du déclencheur actuel et autorisez son remplaçant. Dans Clients, prenez en charge la conversation pour répondre, puis reprenez les réponses pour la rendre à l’agent."
+    ]
+  },
   "schedule": {
     "title": "Placer un agent sur une planification",
     "steps": [
@@ -61,7 +74,7 @@
       "<strong>Suspendre</strong> l’arrête jusqu’à ce que vous appuyiez sur <strong>Reprendre</strong>. <strong>Modifier</strong> permet de le changer. Si vous mettez en pause un déclencheur de document, les vérifications en attente ne démarrent pas. Lorsqu’une planification arrive à son terme, sa dernière exécution prévue peut encore avoir lieu.",
       "Une planification à exécution unique passe sous <strong>Terminés</strong> lorsque son heure est passée : une ligne indiquant quand elle s’est exécutée et comment elle s’est terminée. Appuyez sur la ligne pour l’ouvrir. Pour la relancer, appuyez sur <strong>Modifier</strong> sur sa page et donnez-lui une nouvelle heure ; elle reprend sa place parmi les planifications actives.",
       "Dans l’onglet <strong>Déclencheurs</strong> d’un agent, les déclencheurs actifs sont toujours tous affichés, au-dessus des terminés. La liste des terminés est paginée ; changez de page en bas. Dans <strong>Automatisations</strong>, le filtre <strong>Terminés</strong> les affiche pour toute l’équipe.",
-      "<strong>Supprimer le déclencheur</strong> le retire définitivement. Un déclencheur déjà exécuté ne peut pas être supprimé ; suspendez-le plutôt.",
+      "Supprimer un déclencheur de tickets arrête l’automatisation et conserve l’historique du travail. Les autres déclencheurs avec des livraisons peuvent être mis en pause. Après la reprise, ouvrez un ticket déjà attribué et choisissez Exécuter maintenant à côté du déclencheur. Les attributions faites pendant la pause ne lancent pas le travail automatiquement.",
       "Lorsqu’une planification s’arrête d’elle-même, sa page indique pourquoi et quoi faire. <strong>Réautoriser</strong> la relance en votre nom une fois la cause corrigée."
     ]
   },
@@ -70,8 +83,14 @@
     "steps": [
       "Ouvrez le déclencheur par son nom. Pour une planification ou un intervalle, vérifiez <strong>Prochaine exécution</strong>. Un déclencheur peut être <strong>Activé</strong> même si sa dernière exécution a échoué, alors vérifiez aussi le résultat le plus récent.",
       "Sous <strong>Livraisons récentes</strong>, trouvez l’heure et la source de la tentative. <strong>Livrée</strong> signifie qu’une exécution a commencé. Vérifiez son statut d’exécution et la conversation de destination pour le résultat. <strong>Échouée</strong> sur une livraison signifie que l’exécution n’a pas pu démarrer. <strong>Ignorée</strong> peut signifier qu’il n’y avait rien à faire ou que l’exécution précédente était encore en cours. Lisez la raison à côté du résultat lorsqu’elle apparaît.",
-      "Pour une tentative plus ancienne, utilisez <strong>Page suivante</strong> ou changez <strong>Éléments par page</strong>. Si le déclencheur nécessite une attention, suivez les instructions sur sa page avant de le réessayer."
+      "Pour une tentative plus ancienne, utilisez <strong>Page suivante</strong> ou changez <strong>Éléments par page</strong>. Si le déclencheur nécessite une attention, suivez les instructions sur sa page avant de le réessayer.",
+      "Ouvre le journal de réflexion dans la conversation pour voir quel déclencheur a lancé l’exécution, si tu y as accès."
     ]
+  },
+  "connectedSourceDoorways": "Si vous avez accès à la source, ouvrez-la depuis l’onglet Déclencheurs de l’agent ou depuis la rubrique Lancé par dans l’exécution.",
+  "oneTimeStarts": {
+    "title": "Lancements ponctuels",
+    "text": "Le lancement d’une tâche ou d’un flux de travail installé enregistre une livraison unique dans Administration → Automatisations. Ouvrez le déclencheur manuel pour la consulter. Retrouvez le résultat et les travaux lancés dans l’exécution d’origine. Un message ordinaire dans le chat ne nécessite aucun déclencheur."
   },
   "subscriptions": {
     "title": "Recevez les mises à jour d’un agent par e-mail",

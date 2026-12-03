@@ -85,6 +85,7 @@
       "Komandos kanalo to adreso nustatymai tada atsidaro su <strong>Bendrinti su</strong> ir komandos pavadinimu. Užbaikite ten, kaip aprašyta skiltyje <share>Kanalo bendrinimas su komanda</share>."
     ],
     "after": [
+      "Pašto dėžutės nustatymuose atidarykite gaunamo pašto veiksmus ir pasirinkite agentus, kurie gaus naujus laiškus. Norėdami atsakyti patys, atverkite pokalbį skiltyje „Klientai“ ir jį perimkite.",
       "El. paštu agentas parengia atsakymus, o žmogus visada paspaudžia Siųsti.",
       "Jei yra komandos pašto dėžučių, kurias galite pridėti, pasirinkus <strong>Komanda</strong> jos išvardijamos skiltyje <strong>Pašto dėžutė</strong>. Pasirinkite vieną ir spauskite <strong>Pridėti pašto dėžutę</strong> arba spauskite <strong>Pridėti el. pašto adresą</strong>, kad prijungtumėte naują.",
       "Taip pridėta komandos pašto dėžutė pradeda kaip <strong>Tik skaitymui</strong>. Kai iš to adreso nebeatsako nieko kito, užpildykite <strong>Pradėti siųsti iš Nessie</strong> ir spauskite <strong>Aktyvuoti siuntimą</strong>. Skiltyje <strong>Gautus laiškus skaito kaip</strong> pasirinkite žmogų, kuris lieka komandoje; Nessie skaito pašto dėžutę su jo prieiga.",

@@ -85,6 +85,7 @@
       "Bij een teamkanaal openen de instellingen van het adres daarna op <strong>Delen met</strong> en de naam van je team. Rond het daar af, zoals beschreven in <share>Een kanaal met je team delen</share>."
     ],
     "after": [
+      "Open in de postvakinstellingen de acties voor inkomende mail en kies welke agents nieuwe berichten ontvangen. Wil je zelf antwoorden, open dan het gesprek in Klanten en neem het over.",
       "Bij e-mail stelt een agent antwoorden op, en drukt altijd een persoon op Verzenden.",
       "Als er teampostbussen zijn die je kunt toevoegen, staan die onder <strong>Postbus</strong> zodra je <strong>Team</strong> kiest. Kies er een en druk op <strong>Postbus toevoegen</strong>, of druk op <strong>E-mailadres toevoegen</strong> om een nieuw adres te koppelen.",
       "Een teampostbus die zo is toegevoegd, begint als <strong>Alleen lezen</strong>. Wanneer niets anders meer vanaf dat adres antwoordt, vul je <strong>Verzenden vanuit Nessie starten</strong> in en druk je op <strong>Verzenden activeren</strong>. Kies onder <strong>Leest inkomende post als</strong> iemand die in het team blijft; Nessie leest de postbus met de toegang van die persoon.",

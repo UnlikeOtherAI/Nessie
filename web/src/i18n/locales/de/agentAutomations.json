@@ -31,6 +31,19 @@
       "<strong>Manuell</strong> – nur wenn jemand <strong>Jetzt ausführen</strong> drückt."
     ]
   },
+  "ticketTriggerStatus": {
+    "title": "Status des Ticket-Auslösers",
+    "text": "Ein rotes X neben dem Auslöser eines zugewiesenen Tickets zeigt, dass die Regel pausiert oder stillgelegt ist."
+  },
+  "inboxReaders": {
+    "title": "Agenten für den Posteingang",
+    "items": [
+      "Öffnen Sie das verbundene E-Mail-Konto. Wählen Sie unter <strong>Ordneraktionen</strong> bei <strong>Agenten für den Posteingang</strong> einen oder mehrere Agenten aus.",
+      "Wenn der Posteingang die Aktion erbt, liest jeder ausgewählte Agent neue E-Mails, auf die er Zugriff hat. Eine direkt für den Posteingang festgelegte Aktion hat Vorrang. Leeren Sie die Liste, um die Standardaktion des Postfachs wiederherzustellen.",
+      "Bei einem privaten Postfach wählt die Person, der es gehört, die Leser aus. Team-Admins verwalten die Leser eines gemeinsamen Postfachs.",
+      "Automatische Antworten benötigen eine eigene Freigabe. Soll ein anderer Agent private E-Mails beantworten, stoppen Sie die automatischen Antworten des bisherigen Auslösers und erteilen Sie dem neuen die Freigabe. Übernehmen Sie die Unterhaltung in Clients, um selbst zu antworten. Setzen Sie die Antworten fort, um sie dem Agenten zurückzugeben."
+    ]
+  },
   "schedule": {
     "title": "Einen Agenten planen",
     "steps": [
@@ -61,7 +74,7 @@
       "<strong>Pausieren</strong> stoppt ihn, bis Sie <strong>Fortsetzen</strong> drücken. <strong>Bearbeiten</strong> ändert ihn. Wenn Sie einen Dokumentauslöser pausieren, starten ausstehende Prüfungen nicht. Erreicht ein Zeitplan sein festgelegtes Ende, kann der letzte geplante Lauf noch stattfinden.",
       "Ein Zeitplan, der nur einmal laufen soll, wandert nach <strong>Erledigt</strong>, sobald sein Zeitpunkt vorbei ist: eine Zeile mit dem Zeitpunkt des Laufs und dem Ergebnis. Drücken Sie auf die Zeile, um sie zu öffnen. Um ihn erneut laufen zu lassen, drücken Sie auf seiner Seite <strong>Bearbeiten</strong> und geben Sie einen neuen Zeitpunkt an; er kehrt dann zu den aktiven Zeitplänen zurück.",
       "Auf dem Tab <strong>Trigger</strong> eines Agenten werden die aktiven Trigger immer vollständig oberhalb der erledigten angezeigt. Die Liste der erledigten Trigger ist seitenweise aufgeteilt; blättern Sie unten. Unter <strong>Automatisierungen</strong> zeigt der Filter <strong>Erledigt</strong> sie für das ganze Team.",
-      "<strong>Trigger löschen</strong> entfernt ihn endgültig. Ein Trigger, der bereits gelaufen ist, lässt sich nicht löschen; pausieren Sie ihn stattdessen.",
+      "Beim Löschen eines Ticket-Triggers endet die Automatisierung und der Arbeitsverlauf bleibt erhalten. Andere Trigger mit Zustellungen können pausiert werden. Öffnen Sie nach der Reaktivierung ein bereits zugewiesenes Ticket und wählen Sie neben dem Trigger Jetzt ausführen. Zuweisungen während der Pause starten die Arbeit nicht automatisch.",
       "Hält ein Zeitplan von selbst an, nennt seine Seite den Grund und was zu tun ist. Wenn Sie die Ursache behoben haben, startet <strong>Erneut autorisieren</strong> ihn wieder in Ihrem Namen."
     ]
   },
@@ -70,8 +83,14 @@
     "steps": [
       "Öffnen Sie den Auslöser anhand seines Namens. Prüfen Sie bei einem Zeitplan oder Intervall <strong>Nächste Ausführung</strong>. Ein Auslöser kann <strong>Aktiv</strong> sein, obwohl seine letzte Ausführung fehlgeschlagen ist. Prüfen Sie deshalb auch das jüngste Ergebnis.",
       "Unter <strong>Letzte Zustellungen</strong> finden Sie Uhrzeit und Quelle des Versuchs. <strong>Zugestellt</strong> bedeutet, dass eine Ausführung gestartet wurde. Prüfen Sie den Ausführungsstatus und die Zielunterhaltung, um das Ergebnis zu sehen. <strong>Fehlgeschlagen</strong> bedeutet, dass die Ausführung nicht starten konnte. <strong>Übersprungen</strong> kann bedeuten, dass nichts zu tun war oder die vorherige Ausführung noch lief. Lesen Sie den Grund neben dem Ergebnis, falls einer angezeigt wird.",
-      "Für einen älteren Versuch wählen Sie <strong>Nächste Seite</strong> oder ändern Sie <strong>Einträge pro Seite</strong>. Wenn der Auslöser Aufmerksamkeit erfordert, folgen Sie den Anweisungen auf seiner Seite, bevor Sie es erneut versuchen."
+      "Für einen älteren Versuch wählen Sie <strong>Nächste Seite</strong> oder ändern Sie <strong>Einträge pro Seite</strong>. Wenn der Auslöser Aufmerksamkeit erfordert, folgen Sie den Anweisungen auf seiner Seite, bevor Sie es erneut versuchen.",
+      "Öffne das Denkprotokoll im Gespräch. Dort siehst du, welcher Auslöser den Lauf gestartet hat, sofern du darauf zugreifen kannst."
     ]
+  },
+  "connectedSourceDoorways": "Wenn du Zugriff auf die Quelle hast, öffne sie im Tab „Auslöser“ des Agenten oder im Lauf unter „Gestartet von“.",
+  "oneTimeStarts": {
+    "title": "Einmalige Starts",
+    "text": "Wenn Sie eine Aufgabe oder einen installierten Workflow starten, erscheint unter Verwaltung → Automatisierungen eine einmalige Zustellung. Öffnen Sie den manuellen Auslöser, um sie zu sehen. Im ursprünglichen Lauf finden Sie das Ergebnis und die daraus gestarteten Arbeiten. Eine gewöhnliche Chatnachricht braucht keinen Auslöser."
   },
   "subscriptions": {
     "title": "E-Mail-Updates von einem Agent erhalten",

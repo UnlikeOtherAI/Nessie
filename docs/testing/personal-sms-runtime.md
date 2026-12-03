@@ -27,10 +27,16 @@ The existing selected-team number assignment API accepts `agentId: null`,
 resolves the owner's existing PA home and creates the ordinary UOA-funded SMS
 delegate. A selected specialist receives the same private transport. Neither
 kind of responder is bound to the public Clients room for a personal number.
-The grant payer remains separate from the sender and owner.
+The grant payer remains separate from the sender and owner. The number's
+responder setting manages its private standing trigger. Automatic reply must be
+enabled when a verified owner receipt claims its run. The trigger delivery and
+the original receipt's inference operation commit with that run.
 
 A `personal_inference` operation claims each original receipt before paid work.
 Owner retries reuse the canonical durable run and its checkpoint continuations.
+Each guest calendar request that reaches owner review records a delivery on its
+private standing trigger for that allocation and source. The number’s SMS and
+voice settings control whether their corresponding requests can start a run.
 Guest retries never invoke their bounded model turn again, even if the responder
 changes. A lost guest model result remains uncertain; there is no provider-result
 recovery endpoint, so it cannot safely regenerate that response. A new SMS is a

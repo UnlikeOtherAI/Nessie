@@ -107,6 +107,7 @@ export type TicketWorkWakeInput = {
    */
   resumes: boolean
   deliveryId: string
+  deliveryTriggerId?: string
 }
 
 export type TicketWorkSeamOutcome =

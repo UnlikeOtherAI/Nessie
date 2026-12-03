@@ -1,6 +1,6 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import {
-  TICKET_WORK_LIVE_STATUSES, HumanAuthorizationOriginSchema,
+  DocumentTriggerDeliveryPayloadSchema, TICKET_WORK_LIVE_STATUSES, HumanAuthorizationOriginSchema,
   TicketChangedStoredConfigSchema,
   type DocumentChangedStoredConfig,
 } from '@nessie/schemas'
@@ -157,6 +157,13 @@ export const routeDocumentChange = async (
   const route = input.preparedRoute ?? await ticketRoute(prisma, input)
   if (route.kind === 'thread') return reviewInThread(tx, { ...input, channelId }, route.note)
   const described = describeDocumentChange(input.facts)
+  const delivery = await tx.agentTriggerDelivery.findUniqueOrThrow({
+    where: { id: input.deliveryId }, select: { payload: true },
+  })
+  await tx.agentTriggerDelivery.update({ where: { id: input.deliveryId }, data: { payload: {
+    ...DocumentTriggerDeliveryPayloadSchema.parse(delivery.payload),
+    outcome: 'ticket_work', workId: route.work.id, threadId: route.work.threadId,
+  } } })
   const outcome = await input.seam.wakeTicketWork(tx, {
     trigger: { ...route.ticketTrigger, organizationId: input.trigger.organizationId },
     task: { id: route.work.taskId, projectId: route.work.projectId },
@@ -177,6 +184,7 @@ export const routeDocumentChange = async (
     machineLess: false,
     resumes: false,
     deliveryId: input.deliveryId,
+    deliveryTriggerId: input.trigger.id,
   })
   // The work stopped before the change reached it (a limit, or it ended a
   // moment ago), or waits for its machine to reconnect: the change is still

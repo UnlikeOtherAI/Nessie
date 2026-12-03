@@ -33,6 +33,8 @@ type TaskFixture = {
   title: string | null
   purpose: string | null
   detail: string | null
+  assignmentRevision: number
+  assignmentTriggerIds: string[]
   assigneeUserId: string | null
   assigneeAgentId: string | null
   ownerUserId: string | null
@@ -74,6 +76,8 @@ const makeTask = (overrides: Partial<TaskFixture> = {}): TaskFixture => ({
   title: 'Write implementation notes',
   purpose: 'Document the behavior',
   detail: null,
+  assignmentRevision: 0,
+  assignmentTriggerIds: [],
   assigneeUserId: null,
   assigneeAgentId: null,
   ownerUserId: null,
@@ -126,8 +130,13 @@ const makePrisma = (
       findUnique: async ({ where }: { where: { id: string } }) =>
         where.id === task.id ? hydrateTask(task) : null,
       findMany: async () => tasks.map(hydrateTask),
-      update: async ({ data }: { data: Partial<TaskFixture> }) => {
-        updateTask(data)
+      update: async ({ data }: {
+        data: Omit<Partial<TaskFixture>, 'assignmentRevision'> & { assignmentRevision?: { increment: number } }
+      }) => {
+        const { assignmentRevision, ...changes } = data
+        updateTask(changes)
+        if (assignmentRevision) task.assignmentRevision += assignmentRevision.increment
+        if (changes.assignmentTriggerIds) task.assignmentTriggerIds = changes.assignmentTriggerIds
         return hydrateTask(task)
       },
       updateMany: async ({
@@ -303,6 +312,8 @@ test('moveTaskToColumn auto-assigns an unassigned task moved into In Progress', 
     assigneeUserId: actorId,
     assigneeAgentId: null,
     reason: 'moved_to_in_progress',
+    assignmentRevision: 1,
+    assignmentTriggerIds: [],
   })
 })
 

@@ -81,7 +81,14 @@ databaseTest('shared mailbox actions offer granted readers and create a wake wit
   const revoked = await mailAutomationSettings(deps, viewer, actor, target, undefined, folders)
   assert.ok(revoked && typeof revoked === 'object')
   assert.deepEqual(revoked.agents, [])
-  assert.equal(await mailAutomationSettings(deps, viewer, actor, target, settings, folders), 'invalid')
+  const save = (value: typeof settings) =>
+    mailAutomationSettings(deps, viewer, actor, target, value, folders, async () => ({}))
+  const retained = await save(settings)
+  assert.ok(retained && typeof retained === 'object')
+  assert.equal(retained.readerStates?.[h.ids.agentShared]?.status, 'needs_reauthorization')
+  assert.equal(retained.readerStates?.[h.ids.agentShared]?.triggerId, triggerId)
+  assert.ok(await save({ ...settings, defaultAction: 'none' }))
+  assert.equal(await save(settings), 'invalid', 'a revoked reader cannot be newly assigned')
   assert.equal(await mailAutomationSettings(deps, viewer, actor, target,
     { defaultAction: 'inherit', folderActions: {} }, folders), 'invalid')
 })

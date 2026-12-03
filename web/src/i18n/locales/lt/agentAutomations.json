@@ -31,6 +31,19 @@
       "<strong>Rankinis</strong> — tik tada, kai kas nors paspaudžia <strong>Paleisti dabar</strong>."
     ]
   },
+  "ticketTriggerStatus": {
+    "title": "Užduoties paleidiklio būsena",
+    "text": "Raudonas X šalia priskirtos užduoties paleidiklio reiškia, kad taisyklė pristabdyta arba galutinai išjungta."
+  },
+  "inboxReaders": {
+    "title": "Gautųjų laiškų skaitytojai",
+    "items": [
+      "Atidarykite prijungtą el. pašto paskyrą. Skiltyje <strong>Aplankų veiksmai</strong> pasirinkite vieną ar kelis agentus dalyje <strong>Gautųjų laiškų skaitytojai</strong>.",
+      "Jei gautųjų aplankas perima veiksmą, kiekvienas pasirinktas agentas skaito naujus laiškus, kuriuos gali pasiekti. Pirmenybė teikiama aplankui tiesiogiai nustatytam veiksmui. Išvalykite sąrašą, kad atkurtumėte numatytąjį pašto dėžutės veiksmą.",
+      "Privačios pašto dėžutės skaitytojus parenka jos savininkas. Bendrinamos pašto dėžutės skaitytojus parenka komandos administratoriai.",
+      "Automatiniams atsakymams reikia atskiro leidimo. Norėdami pakeisti į privačius laiškus atsakantį agentą, sustabdykite dabartinio paleidiklio automatinius atsakymus ir suteikite leidimą jo pakaitalui. Clients perimkite pokalbį, kad atsakytumėte patys. Tęskite atsakymus, kad grąžintumėte pokalbį agentui."
+    ]
+  },
   "schedule": {
     "title": "Nustatykite agentui tvarkaraštį",
     "steps": [
@@ -61,7 +74,7 @@
       "<strong>Pristabdyti</strong> sustabdo jį, kol nepaspausite <strong>Tęsti</strong>. <strong>Redaguoti</strong> keičia jį. Pristabdžius dokumento pakeitimų paleidiklį, eilėje laukiančios peržiūros nepradedamos. Pasibaigus nustatytam tvarkaraščio laikui, paskutinė suplanuota užduotis dar gali būti įvykdyta.",
       "Vienkartinis tvarkaraštis, kai jo laikas praėjo, perkeliamas į <strong>Atlikta</strong>: viena eilutė, kurioje nurodyta, kada jis vykdytas ir kaip baigėsi. Paspauskite eilutę, kad ją atidarytumėte. Norėdami paleisti jį dar kartą, puslapyje paspauskite <strong>Redaguoti</strong> ir nustatykite naują laiką; tada jis grįš tarp aktyvių tvarkaraščių.",
       "Agento skirtuke <strong>Paleidikliai</strong> aktyvūs paleidikliai visada rodomi visi, virš atliktų. Atliktų sąrašas skirstomas į puslapius, o puslapius keičiate apačioje. Skiltyje <strong>Automatizavimas</strong> filtras <strong>Atlikta</strong> parodo juos visai komandai.",
-      "<strong>Ištrinti paleidiklį</strong> pašalina jį visam laikui. Paleidiklio, kuris jau yra paleistas, ištrinti negalima; vietoj to jį pristabdykite.",
+      "Ištrynus užduoties paleidiklį, darbo istorija išsaugoma. Atnaujinę paleidiklį atverkite jau priskirtą užduotį ir šalia jo pasirinkite „Vykdyti dabar“. Per pauzę atlikti priskyrimai darbo automatiškai nepradeda.",
       "Kai tvarkaraštis sustoja pats, jo puslapyje parašyta, kodėl ir ką daryti. <strong>Iš naujo autorizuoti</strong> paleidžia jį iš naujo jūsų vardu, kai ištaisote priežastį."
     ]
   },
@@ -70,8 +83,14 @@
     "steps": [
       "Atidarykite paleidiklį pagal pavadinimą. Tvarkaraščio ar intervalo atveju patikrinkite <strong>Kitas paleidimas</strong>. Paleidiklis gali būti <strong>Įjungtas</strong>, net jei paskutinis paleidimas nepavyko, todėl patikrinkite ir naujausią rezultatą.",
       "Skiltyje <strong>Naujausi pristatymai</strong> raskite bandymo laiką ir šaltinį. <strong>Pristatyta</strong> reiškia, kad paleidimas prasidėjo. Patikrinkite jo būseną ir paskirties pokalbį, kad pamatytumėte rezultatą. Jei pristatymas pažymėtas <strong>Nepavyko</strong>, paleidimas negalėjo prasidėti. <strong>Praleista</strong> gali reikšti, kad nebuvo ką atlikti arba ankstesnis paleidimas dar vyko. Kai rodoma priežastis, perskaitykite ją šalia rezultato.",
-      "Senesniam bandymui naudokite <strong>Kitas puslapis</strong> arba pakeiskite <strong>Elementų puslapyje</strong> reikšmę. Jei paleidikliui reikia dėmesio, prieš bandydami dar kartą vykdykite jo puslapyje pateiktas instrukcijas."
+      "Senesniam bandymui naudokite <strong>Kitas puslapis</strong> arba pakeiskite <strong>Elementų puslapyje</strong> reikšmę. Jei paleidikliui reikia dėmesio, prieš bandydami dar kartą vykdykite jo puslapyje pateiktas instrukcijas.",
+      "Pokalbyje atverkite mąstymo eigos žurnalą ir sužinokite, kuris paleidiklis pradėjo vykdymą, jei turite prieigą prie jo."
     ]
+  },
+  "connectedSourceDoorways": "Jei turite prieigą prie šaltinio, atidarykite jį agento skirtuke „Aktyvikliai“ arba vykdymo skiltyje „Paleido“.",
+  "oneTimeStarts": {
+    "title": "Vienkartiniai paleidimai",
+    "text": "Paleidus užduotį ar įdiegtą darbo eigą, Administravimas → Automatizavimas įrašomas vienkartinis pristatymas. Atidarykite rankinį paleidiklį, kad jį pamatytumėte. Pradiniame vykdyme rasite rezultatą ir pradėtus darbus. Įprastai pokalbio žinutei paleidiklio nereikia."
   },
   "subscriptions": {
     "title": "Gaukite agento naujienas el. paštu",

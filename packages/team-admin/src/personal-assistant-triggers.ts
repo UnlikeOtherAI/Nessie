@@ -4,6 +4,8 @@ import { isAgentAccessibleToActor } from '@nessie/runtime'
 import { parseSystemHomeKey, type AgentTriggerType, type AuthorizedActionContext } from '@nessie/schemas'
 
 import { WORKFLOW_TRIGGER_TYPES } from './trigger-type-availability.js'
+import { canReadMailRoutingTrigger, hasMailRoutingTrigger, readMailRoutingViewer }
+  from './mail-routing-trigger-access.js'
 
 /**
  * The Personal Assistant's own triggers
@@ -95,10 +97,11 @@ export const isOwnPersonalAssistantChannel = async (
  * The PA arm is decided first and never falls through to the other: it is
  * the one agent whose triggers belong to different people.
  */
-export type AgentTriggerHolder =
+export type AgentTriggerHolder = (
   | { authorUserId: null }
   /** The PA arm: the author, in the team whose PA conversation the triggers post into. */
   | { authorUserId: string; teamId: string }
+) & { mailboxRules?: Prisma.AgentTriggerWhereInput }
 
 export const resolveAgentTriggerHolder = async (
   prisma: PrismaClient,
@@ -151,6 +154,15 @@ export const isAgentTriggerAccessibleToActor = async (
 ): Promise<boolean> => {
   const holder = await resolveAgentTriggerHolder(prisma, actorContext, trigger.agentId)
   if (!holder) return false
+  const row = await prisma.agentTrigger.findFirst({ where: { id: trigger.id, agentId: trigger.agentId },
+    select: { id: true, agentId: true, config: true } })
+  if (!row) return false
+  if (hasMailRoutingTrigger(row.config)) {
+    if (actorContext.actor.actorType !== 'user') return false
+    const viewer = await readMailRoutingViewer(prisma, { organizationId: actorContext.tenant.organizationId,
+      teamId: selectedTeamIdOf(actorContext.tenant), userId: actorContext.actor.actorId }, actorContext)
+    if (!viewer || !await canReadMailRoutingTrigger(prisma, viewer, row)) return false
+  }
   if (holder.authorUserId === null) return true
   return (await prisma.agentTrigger.count({
     where: {

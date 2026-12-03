@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
+import { assertRunAdmission } from '@nessie/db'
 import { persistRunCheckpoint } from './execute/checkpoint.js'
 import { createConsumedSourceSink } from './execute/disclosure-basis.js'
 import { extendGenericWorkerAssignment } from './generic-worker-continuation.js'
@@ -25,7 +26,13 @@ dbTest('worker receipt records exact persisted fixture effects and rejects anoth
     const worker = await prisma.agent.create({ data: { organizationId, name: 'Child fixture worker',
       teamId: team.id, parentAgentId: agent.id } })
     const trigger = await prisma.message.create({ data: { threadId: thread.id, role: 'system', content: 'Rename fixture thread.' } })
-    const root = await prisma.run.create({ data: { agentId: agent.id, threadId: thread.id, status: 'running' } })
+    const rule = await prisma.agentTrigger.create({ data: { agentId: agent.id, type: 'event' } })
+    const delivery = await prisma.agentTriggerDelivery.create({
+      data: { triggerId: rule.id, source: 'event', status: 'delivered' },
+    })
+    const root = await prisma.run.create({ data: { agentId: agent.id, threadId: thread.id, status: 'running',
+      triggerId: rule.id, triggerDeliveryId: delivery.id } })
+    await assertRunAdmission(prisma, { runId: root.id, agentId: agent.id, threadId: thread.id })
     const child = await prisma.run.create({ data: { agentId: worker.id, threadId: thread.id, status: 'running',
       delegationRootRunId: root.id, delegationDepth: 1, triggerMessageId: trigger.id } })
     const assignment = await prisma.agentDelegation.create({ data: {
@@ -39,6 +46,7 @@ dbTest('worker receipt records exact persisted fixture effects and rejects anoth
           model: 'fixture-model', effort: 'high' } },
     } })
     await prisma.run.update({ where: { id: child.id }, data: { delegationInvocationId: assignment.id } })
+    await assertRunAdmission(prisma, { runId: child.id, agentId: worker.id, threadId: thread.id })
     const call = await prisma.toolCall.create({ data: { runId: child.id, agentId: worker.id,
       toolName: 'fixture_thread_rename', inputSummary: 'Připraveno', startedAt: new Date() } })
     // A real database effect precedes the persisted dispatch receipt. This is

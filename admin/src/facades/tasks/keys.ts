@@ -47,6 +47,7 @@ export const taskKeys = {
   // `task.updated` nudge refreshes them too; both are objects, never arrays, so
   // the board's optimistic sweep over ['tasks'] skips them. A trigger write
   // refreshes every board's badges through `boardWorkAll`.
+  workAll: ['tasks', 'work'] as const,
   work: (taskId?: string) => ['tasks', 'work', taskId ?? 'none'] as const,
   // An epic's tickets, paged (an infinite-query object, never an array), and
   // the searches behind the Epic field and *Add existing…* (arrays of
@@ -56,6 +57,7 @@ export const taskKeys = {
   ticketSearch: (search: string) => ['tasks', 'ticket-search', search] as const,
   ticketSearchAll: ['tasks', 'ticket-search'] as const,
   boardWorkAll: ['tasks', 'board-work'] as const,
+  boardWorkForProject: (projectId: string) => ['tasks', 'board-work', projectId] as const,
   boardWork: (projectId?: string, boardId?: string) =>
     ['tasks', 'board-work', projectId ?? 'none', boardId ?? 'none'] as const,
 }

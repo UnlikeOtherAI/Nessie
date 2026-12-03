@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto'
+import { createHash, randomUUID } from 'node:crypto'
 import { selectedTeamIdOf } from '@nessie/db'
 
 import type { Prisma, PrismaClient } from '@prisma/client'
@@ -17,6 +17,7 @@ import {
   ensureGlobalAgentBootstrap,
   getGlobalAgentBlueprint,
   listGlobalAgentBlueprints,
+  recordManualStartDelivery,
 } from '@nessie/team-admin'
 
 import type { DesignerContinueInput } from '../contracts/designer.js'/**
@@ -155,16 +156,24 @@ export const continueDesignInChat = async (
     threadId: parseThreadId(home.threadId),
   })
 
-  const delivered = await prisma.$transaction((tx) =>
-    deliverGlobalAgentBrief(tx, { claimThreadRunOrPend, enqueueRunExecution }, {
+  const actionKey = `gagent-draft:${userId}:${blueprint.slug}:${createHash('sha256').update(content).digest('hex')}`
+  const delivered = await prisma.$transaction(async (tx) => {
+    const messageId = randomUUID()
+    const receipt = await recordManualStartDelivery(tx, destinationActorContext, { agentId: home.agentId }, {
+      kind: 'designer_draft', subjectId: home.threadId, actionKey,
+      binding: { messageId, channelId: home.channelId },
+    })
+    if (receipt.replay) {
+      const run = await tx.run.findUnique({
+        where: { triggerDeliveryId: receipt.triggerDeliveryId }, select: { id: true },
+      })
+      return { started: Boolean(run) }
+    }
+    return deliverGlobalAgentBrief(tx, { claimThreadRunOrPend, enqueueRunExecution }, {
       agentId: home.agentId,
       content,
       destinationChannelId: home.channelId,
-      // A double-clicked button converges while the job row lives; a genuinely
-      // different draft is a different key and always goes through.
-      idempotencyKey: `gagent-draft:${userId}:${blueprint.slug}:${
-        createHash('sha256').update(content).digest('hex').slice(0, 32)
-      }`,
+      idempotencyKey: actionKey,
       metadata: {
         globalAgentDraft: GlobalAgentDraftMetadataSchema.parse({
           ...(input.body.editingAgentId
@@ -178,7 +187,8 @@ export const continueDesignInChat = async (
       organizationId: tenant.organizationId,
       requesterActorContext: destinationActorContext,
       threadId: home.threadId,
-    }))
+    }, receipt.triggerDeliveryId, messageId)
+  })
 
   return {
     agentId: home.agentId,

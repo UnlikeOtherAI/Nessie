@@ -2,7 +2,9 @@ import type { CommsEndpointAuthorityBinding } from './comms-endpoint-authority-b
 import type { CommsSourceAuthorityDeps } from './comms-source-authority.js'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { commsAttachmentKindOfMime, type ClientsEmailReplyCoverage } from '@nessie/schemas'
+import { claimInboundEmailTurns } from './inbound-email-send-claim.js'
 import { readCommsEmailCoverage } from './comms-email-coverage.js'
+import { outboxFollowupInboundWhere } from './outbox/followup-inbound.js'
 
 /** Who a Clients reply is sent as: a person, or an agent acting on its own. */
 export type CommsReplyAuthor =
@@ -19,6 +21,9 @@ export type CommsReplyClaimInput = {
   conversationId: string
   streamId: string
   endpointId: string
+  /** Email replies share ownership and unresolved sends across every stream of the conversation. */
+  conversationWide?: true
+  emailAccount?: { teamId: string; address: string }
   /** The customer message answered; null for a first message that starts the conversation. */
   inReplyToMessageId: string | null
   /** In explicit email mode only these inbound obligations are covered. */
@@ -140,7 +145,9 @@ export const claimCommsReply = async (
   const streams = [...new Set([input.streamId, ...input.replyCoverage?.sources.map((source) => source.s) ?? []])].sort()
   for (const id of streams) await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${id}))`
   const sources = input.replyCoverage?.sources ?? []
-  for (const id of [...new Set(sources.map((source) => source.c))].sort()) {
+  const conversationIds = [...new Set([...(input.conversationWide ? [input.conversationId] : []),
+    ...sources.map(source => source.c)])].sort()
+  for (const id of conversationIds) {
     await tx.$queryRaw`SELECT id FROM comms_conversations WHERE id = ${id}::uuid FOR UPDATE`
   }
   const stream = await tx.commsStream.findUnique({
@@ -148,6 +155,19 @@ export const claimCommsReply = async (
     select: { sendClaimId: true },
   })
   if (!stream || stream.sendClaimId) return 'changed'
+  const agentId = input.author.kind === 'agent' ? input.author.agentId : null
+  if (input.conversationWide) {
+    const available = await tx.commsConversation.count({ where: { id: { in: conversationIds },
+      organizationId: input.organizationId,
+      AND: [{ OR: [{ id: { not: input.conversationId } }, {
+        revision: input.expectedRevision, sendFenceRevision: input.expectedSendFenceRevision,
+      }] }],
+      streams: { none: { stream: { sendClaimId: { not: null } } } },
+      ...(agentId ? { assignedUserId: null, automationPausedAt: null,
+        OR: [{ replyOwnerAgentId: null }, { replyOwnerAgentId: agentId }] } : {}),
+    } })
+    if (available !== conversationIds.length) return 'changed'
+  }
   if (input.admitOutboxClaim && !await input.admitOutboxClaim(tx, false)) return 'changed'
   if (input.replyCoverage) {
     const resolved = await readCommsEmailCoverage(tx, { organizationId: input.organizationId,
@@ -178,6 +198,27 @@ export const claimCommsReply = async (
     const [lastHour, lastDay] = await Promise.all([agentReplies(HOUR_MS), agentReplies(24 * HOUR_MS)])
     if (lastHour >= input.limits.perHour || lastDay >= input.limits.perDay) return 'limit'
   }
+  const outboxEmailInbound = input.emailAccount && input.admitOutboxClaim
+    ? outboxFollowupInboundWhere({ channel: 'email', conversationId: input.conversationId, streamId: input.streamId })
+    : {}
+  if (input.emailAccount && input.inReplyToMessageId) {
+    const account = input.emailAccount
+    const covered = await tx.commsMessage.findMany({ where: {
+      kind: 'inbound', providerDeletedAt: null, stream: { endpointId: input.endpointId },
+      ...outboxEmailInbound,
+      ...(input.coveredMessageIds ? { id: { in: [...input.coveredMessageIds] } } : {
+        conversationId: input.conversationId, streamId: input.streamId,
+        OR: [{ id: input.inReplyToMessageId }, {
+          importedAt: null, repliedAt: null, noReplyNeededAt: null, replyClaimId: null,
+        }],
+      }),
+    }, select: { id: true, rfcMessageId: true, stream: { select: { customerAddress: true } } } })
+    const turns = covered.flatMap(row => row.rfcMessageId && row.stream ? [{
+      organizationId: input.organizationId, teamId: account.teamId, mailbox: account.address,
+      sender: row.stream.customerAddress, messageId: row.rfcMessageId,
+    }] : [])
+    if (!await claimInboundEmailTurns(tx, turns, { source: 'clients', requestId: input.idempotencyKey })) return 'changed'
+  }
   const updated = await tx.commsConversation.updateMany({
     where: {
       id: input.conversationId,
@@ -185,12 +226,13 @@ export const claimCommsReply = async (
       revision: input.expectedRevision,
       sendFenceRevision: input.expectedSendFenceRevision,
     },
-    data: { revision: { increment: 1 } },
+    data: { revision: { increment: 1 }, ...(input.conversationWide && agentId ? { replyOwnerAgentId: agentId } : {}) },
   })
   if (updated.count !== 1) return 'changed'
   const otherConversations = [...new Set(sources.map((source) => source.c))].filter((id) => id !== input.conversationId)
   if (otherConversations.length) await tx.commsConversation.updateMany({ where: { id: { in: otherConversations } },
-    data: { revision: { increment: 1 } } })
+    data: { revision: { increment: 1 }, ...(input.conversationWide && agentId ? { replyOwnerAgentId: agentId } : {}) },
+    })
   await tx.commsStream.update({
     where: { id: input.streamId },
     data: {
@@ -234,6 +276,8 @@ export const claimCommsReply = async (
       ...(input.replyCoverage ? { id: { in: input.replyCoverage.messageIds } }
         : { conversationId: input.conversationId, streamId: input.streamId }),
       kind: 'inbound',
+      ...(input.emailAccount ? { providerDeletedAt: null } : {}),
+      ...outboxEmailInbound,
       importedAt: null,
       repliedAt: null,
       noReplyNeededAt: null,

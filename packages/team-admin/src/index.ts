@@ -227,6 +227,7 @@ export * from './workflow-access.js'
 export * from './workflow-graph-pin.js'
 export * from './workflow-run-references.js'
 export * from './workflow-run-start.js'
+export * from './trigger-sources.js'
 export * from './workflow-execution-context.js'
 export * from './workflow-overlap-recovery.js'
 export * from './workflow-secrets.js'
@@ -533,6 +534,7 @@ export { WIREFRAME_DESIGNER_BLUEPRINT, WIREFRAME_DESIGNER_SLUG } from './wirefra
 export { ensureWireframeConversation, isWireframeConversation } from './wireframe-conversation.js'
 
 export * from './task-document-links.js'
+export { lockClientsEmailTakeover } from './inbound-email-send-claim.js'
 
 export { providerInputSourceReceiptsAreAuthorized } from './provider-input-source-authority.js'
 

@@ -14,7 +14,7 @@ export const personalSmsOwnerRunReply = async (prisma: PrismaClient, input: {
   receiptId: string; receivedAt: Date; organizationId: string; teamId: string; numberId: string
   allocationId: string; agentId: string; channelId: string; threadId: string; messageId: string
   ownerUserId: string; grantorUserId: string; projectId: string | null
-  delegateRevision: string
+  delegateRevision: string; delegateId: string; endpointId: string
 }) => {
   const expiresAt = new Date(input.receivedAt.getTime() + PERSONAL_SMS_REPLY_LIFETIME_MS)
   if (Date.now() >= expiresAt.getTime()) throw new SmsDomainError('PERSONAL_SMS_REPLY_EXPIRED')
@@ -24,6 +24,7 @@ export const personalSmsOwnerRunReply = async (prisma: PrismaClient, input: {
   const key = personalSmsInferenceKey(input.receiptId)
   const runId = await prisma.$transaction(async tx => {
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${key}))`
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${input.endpointId}))`
     const prior = await tx.smsOperation.findUnique({ where: { organizationId_key: {
       organizationId: input.organizationId, key } } })
     if (prior) {
@@ -38,6 +39,20 @@ export const personalSmsOwnerRunReply = async (prisma: PrismaClient, input: {
     if (Date.now() - input.receivedAt.getTime() > 5 * 60_000) {
       throw new SmsDomainError('PERSONAL_SMS_ADMISSION_EXPIRED')
     }
+    const allocation = await tx.smsAllocation.findFirst({
+      where: { id: input.allocationId, endpointId: input.endpointId, numberId: input.numberId,
+        endedAt: null, messagingSharedAt: null, personalOwnerSub: { not: null } },
+      select: { id: true },
+    })
+    if (!allocation) throw new SmsDomainError('PERSONAL_SMS_BINDING_CHANGED')
+    const delegate = await tx.commsEndpointAgentAccess.findFirst({
+      where: { id: input.delegateId, endpointId: input.endpointId, organizationId: input.organizationId,
+        agentId: input.agentId, grantedByUserId: input.grantorUserId, mode: 'auto',
+        updatedAt: new Date(input.delegateRevision) },
+      select: { personalSmsTrigger: { select: { id: true, enabled: true, status: true } } },
+    })
+    const trigger = delegate?.personalSmsTrigger
+    if (!trigger?.enabled || trigger.status !== 'active') throw new SmsDomainError('PERSONAL_SMS_BINDING_CHANGED')
     const counts = await Promise.all([60 * 60_000, 24 * 60 * 60_000].map(window => tx.message.count({
       where: { threadId: input.threadId, role: 'user', clientMessageId: { startsWith: 'personal-sms:' },
         createdAt: { gte: new Date(Date.now() - window) } } })))
@@ -47,7 +62,14 @@ export const personalSmsOwnerRunReply = async (prisma: PrismaClient, input: {
     const actorContext = buildAgentActorContext({ ...input,
       effectiveUserId: input.ownerUserId, uoaIdentity: owner.uoaIdentity,
       source: PERSONAL_SMS_OWNER_PURPOSE })
+    const deliveredAt = new Date()
+    const delivery = await tx.agentTriggerDelivery.create({ data: {
+      triggerId: trigger.id, dedupeKey: key, source: PERSONAL_SMS_OWNER_PURPOSE,
+      status: 'delivered', deliveredAt,
+    }, select: { id: true } })
+    await tx.agentTrigger.update({ where: { id: trigger.id }, data: { lastFiredAt: deliveredAt } })
     const run = await startAgentRun(tx, { ...input, actorContext,
+      triggerId: trigger.id, triggerDeliveryId: delivery.id,
       purpose: 'Reply to the owner’s verified personal SMS' })
     await tx.smsOperation.create({ data: { organizationId: input.organizationId, key,
       numberId: input.numberId, actorUserId: input.grantorUserId, kind: 'personal_inference', state: 'claimed',

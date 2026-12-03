@@ -85,6 +85,7 @@
       "Meeskonna kanali puhul avanevad aadressi seaded pärast seda jaotisega <strong>Jaga</strong> ja meeskonna nimi. Lõpeta seal, nagu kirjeldatud jaotises <share>Kanali jagamine oma meeskonnaga</share>."
     ],
     "after": [
+      "Ava postkasti seadetes sissetuleva posti toimingud ja vali agendid, kes saavad uued kirjad. Ise vastamiseks ava vestlus jaotises Kliendid ja võta see üle.",
       "E-posti puhul koostab agent vastused ja inimene vajutab alati Saada.",
       "Kui on meeskonna postkaste, mida saad lisada, näitab valik <strong>Meeskond</strong> neid jaotises <strong>Postkast</strong>. Vali üks ja vajuta <strong>Lisa postkast</strong>, või vajuta <strong>Lisa e-posti aadress</strong>, et ühendada uus.",
       "Nii lisatud meeskonna postkast algab olekuga <strong>Ainult lugemine</strong>. Kui sellelt aadressilt ei vasta enam miski muu, täida <strong>Alusta saatmist Nessiest</strong> ja vajuta <strong>Aktiveeri saatmine</strong>. Jaotises <strong>Loeb sissetulevat e-posti kui</strong> vali keegi, kes jääb meeskonda; Nessie loeb postkasti selle inimese ligipääsuga.",

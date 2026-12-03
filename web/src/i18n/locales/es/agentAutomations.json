@@ -31,6 +31,19 @@
       "<strong>Manual</strong> — solo cuando alguien pulsa <strong>Ejecutar ahora</strong>."
     ]
   },
+  "ticketTriggerStatus": {
+    "title": "Estado del disparador de la incidencia",
+    "text": "Una X roja junto al disparador de una incidencia asignada indica que la regla está en pausa o se ha retirado."
+  },
+  "inboxReaders": {
+    "title": "Agentes para la bandeja de entrada",
+    "items": [
+      "Abre la cuenta de correo conectada. En <strong>Acciones de carpetas</strong>, elige uno o varios agentes en <strong>Agentes para la bandeja de entrada</strong>.",
+      "Si la bandeja hereda la acción, cada agente seleccionado lee los mensajes nuevos a los que tiene acceso. Una acción configurada explícitamente para la bandeja tiene prioridad. Vacía la lista para restaurar la acción predeterminada del buzón.",
+      "El propietario de un buzón privado elige quién lo lee. Los administradores del equipo eligen los lectores de los buzones compartidos.",
+      "Las respuestas automáticas requieren un permiso aparte. Para cambiar el agente que responde al correo privado, detén las respuestas automáticas del disparador actual y concede permiso a su sustituto. En Clientes, toma el control de la conversación para responder y reanuda las respuestas para devolvérsela al agente."
+    ]
+  },
   "schedule": {
     "title": "Poner un agente en una programación",
     "steps": [
@@ -61,7 +74,7 @@
       "<strong>Pausar</strong> lo detiene hasta que pulses <strong>Reanudar</strong>. <strong>Editar</strong> lo modifica. Si pausas un desencadenador de documentos, las revisiones pendientes no se inician. Cuando una programación llega a su fin previsto, la última ejecución programada aún puede realizarse.",
       "Una programación configurada para ejecutarse una vez pasa a <strong>Hecho</strong> cuando su hora ha pasado: una línea con cuándo se ejecutó y cómo terminó. Pulsa la línea para abrirla. Para volver a ejecutarla, pulsa <strong>Editar</strong> en su página y pon una hora nueva; volverá a aparecer entre las programaciones activas.",
       "En la pestaña <strong>Disparadores</strong> de un agente siempre se muestran todos los disparadores activos, por encima de los terminados. La lista de terminados está paginada; cambia de página en la parte inferior. En <strong>Automatizaciones</strong>, el filtro <strong>Hecho</strong> los muestra para todo el equipo.",
-      "<strong>Eliminar disparador</strong> lo borra de forma definitiva. Un disparador que ya se ha ejecutado no se puede eliminar; en ese caso, pausarlo.",
+      "Eliminar un disparador de tareas detiene la automatización y conserva el historial de trabajo. Los demás disparadores con entregas se pueden pausar. Tras reanudar el disparador, abre una tarea ya asignada y selecciona Ejecutar ahora junto al disparador. Las asignaciones hechas durante la pausa no inician el trabajo automáticamente.",
       "Cuando una programación se detiene por sí sola, su página indica el motivo y qué hacer. <strong>Volver a autorizar</strong> la inicia de nuevo en tu nombre una vez corregida la causa."
     ]
   },
@@ -70,8 +83,14 @@
     "steps": [
       "Abre el activador por su nombre. Si es una programación o un intervalo, comprueba <strong>Próxima ejecución</strong>. Un activador puede estar <strong>Activado</strong> aunque su última ejecución haya fallado, así que comprueba también el resultado más reciente.",
       "En <strong>Entregas recientes</strong>, busca la hora y el origen del intento. <strong>Entregado</strong> significa que una ejecución comenzó. Comprueba su estado y la conversación de destino para ver el resultado. <strong>Fallido</strong> en una entrega significa que la ejecución no pudo comenzar. <strong>Omitido</strong> puede significar que no había nada que hacer o que la ejecución anterior aún estaba en curso. Lee el motivo que aparece junto al resultado, si lo hay.",
-      "Para consultar un intento anterior, usa <strong>Página siguiente</strong> o cambia <strong>Elementos por página</strong>. Si el activador necesita atención, sigue las instrucciones de su página antes de volver a intentarlo."
+      "Para consultar un intento anterior, usa <strong>Página siguiente</strong> o cambia <strong>Elementos por página</strong>. Si el activador necesita atención, sigue las instrucciones de su página antes de volver a intentarlo.",
+      "Abre el registro de razonamiento de la conversación para ver qué activador inició la ejecución, si tienes acceso a él."
     ]
+  },
+  "connectedSourceDoorways": "Si tienes acceso a la fuente, ábrela desde la pestaña Activadores del agente o desde Iniciado por en la ejecución.",
+  "oneTimeStarts": {
+    "title": "Inicios de una sola vez",
+    "text": "Al iniciar una tarea pendiente o un flujo de trabajo instalado, se registra una entrega única en Administración → Automatizaciones. Abre el disparador manual para verla. Consulta la ejecución original para ver su resultado y el trabajo que inició. Un mensaje normal en el chat no requiere un disparador."
   },
   "subscriptions": {
     "title": "Recibe por correo las actualizaciones de un agente",

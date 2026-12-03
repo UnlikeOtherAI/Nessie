@@ -85,6 +85,7 @@
       "Komandas kanāla gadījumā šīs adreses iestatījumi tad atveras sadaļā <strong>Kopīgot ar</strong> un komandas nosaukums. Pabeidziet tur, kā aprakstīts sadaļā <share>Kanāla kopīgošana ar komandu</share>."
     ],
     "after": [
+      "Pastkastes iestatījumos atveriet ienākošā pasta darbības un izvēlieties aģentus, kuri saņems jaunos ziņojumus. Lai atbildētu pats, atveriet sarunu sadaļā Klienti un pārņemiet to.",
       "E-pastā aģents sagatavo atbildes, un persona vienmēr nospiež Sūtīt.",
       "Ja ir komandas pastkastes, ko varat pievienot, izvēloties <strong>Komanda</strong>, tās tiek uzskaitītas sadaļā <strong>Pastkaste</strong>. Izvēlieties vienu un nospiediet <strong>Pievienot pastkasti</strong> vai nospiediet <strong>Pievienot e-pasta adresi</strong>, lai savienotu jaunu.",
       "Tā pievienota komandas pastkaste sākas kā <strong>Tikai lasīt</strong>. Kad neviens cits no šīs adreses vairs neatbild, aizpildiet <strong>Sākt sūtīt no Nessie</strong> un nospiediet <strong>Aktivizēt sūtīšanu</strong>. Sadaļā <strong>Ienākošo pastu lasa kā</strong> izvēlieties kādu, kas paliek komandā; Nessie lasa pastkasti ar viņa piekļuvi.",

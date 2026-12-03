@@ -81,7 +81,8 @@ const fireConversationReminder = async (
     if (!(await lockPendingReminder(tx, id))) return
     const reminder = await tx.agentReminder.findUniqueOrThrow({
       where: { id },
-      select: { agentId: true, threadId: true, note: true, createdAt: true, dueAt: true, authorizationOrigin: true },
+      select: { agentId: true, threadId: true, note: true, createdAt: true,
+        dueAt: true, createdByRunId: true, authorizationOrigin: true },
     })
     const authorization = AgentReminderAuthorizationSchema.safeParse(reminder.authorizationOrigin)
     // Preserve legacy work for explicit repair; never infer a missing grant from a later run.
@@ -148,6 +149,7 @@ const fireConversationReminder = async (
         interactive: false,
         messageId: kickoff.id,
         replyPlacement: 'channel',
+        ...(reminder.createdByRunId ? { launchParentRunId: reminder.createdByRunId } : {}),
       },
     })
     if (claim === 'claimed') {
@@ -158,6 +160,7 @@ const fireConversationReminder = async (
         messageId: kickoff.id,
         organizationId: thread.channel.organizationId,
         purpose: `Reminder: ${reminder.note}`,
+        ...(reminder.createdByRunId ? { launchParentRunId: reminder.createdByRunId } : {}),
         threadId: reminder.threadId,
       })
     }
@@ -210,7 +213,7 @@ export const fireTicketWorkReminder = async (
     })
     if (options.retry?.reuseDeliveryId) {
       await prisma.agentTriggerDelivery.updateMany({
-        where: { id: options.retry.reuseDeliveryId, status: 'failed' },
+        where: { id: options.retry.reuseDeliveryId, status: 'failed', nextRetryAt: options.retry.retryLeaseUntil },
         data: { status: 'skipped', errorMessage: 'no_longer_applies', nextRetryAt: null },
       })
     }

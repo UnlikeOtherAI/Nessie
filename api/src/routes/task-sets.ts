@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto'
 import type { FastifyInstance, RouteHandlerMethod } from 'fastify'
 import { z } from 'zod'
 import {
@@ -62,7 +63,9 @@ export const registerTaskSetRoutes = (app: FastifyInstance, deps: RouteDeps): vo
     const params = parseInput(Params, request.params, reply)
     const input = parseInput(TaskSetActionSchema, request.body, reply)
     if (!actor || !params || !input) return reply
-    return createApiResponse(await controlTaskSetForActor(service, actor, params.id, input))
+    const idempotencyKey = request.headers['idempotency-key']
+    return createApiResponse(await controlTaskSetForActor(service, actor, params.id, input,
+      typeof idempotencyKey === 'string' ? idempotencyKey.trim() || randomUUID() : randomUUID()))
   })
   route('GET', '/api/task-sets/:id/items', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)

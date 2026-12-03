@@ -262,6 +262,12 @@ export const runAgentHandoffTool = async (
       content: args.brief,
       destinationChannelId: destination.id,
       idempotencyKey: `handoff:${runContext.run.id}:${blueprint.slug}`,
+      handoff: {
+        cooldownUntil: new Date(now.getTime() + HANDOFF_COOLDOWN_MS),
+        expiresAt: new Date(now.getTime() + HANDOFF_EXPIRY_MS),
+        fromAgentId: context.agentId, originRunId: runContext.run.id,
+        requestedByUserId: requesterUserId, targetSlug: blueprint.slug,
+      },
       metadata: AgentHandoffBriefMetadataSchema.parse({
         fromAgentId: context.agentId,
         originChannelId: runContext.channel.id,
@@ -285,22 +291,6 @@ export const runAgentHandoffTool = async (
     await insertPrivateConversationSources(tx, context, {
       messageId: brief.briefMessageId,
       organizationId,
-    })
-
-    await tx.agentHandoffRequest.create({
-      data: {
-        briefMessageId: brief.briefMessageId,
-        cooldownUntil: new Date(now.getTime() + HANDOFF_COOLDOWN_MS),
-        destinationChannelId: destination.id,
-        destinationThreadId: home.threadId,
-        expiresAt: new Date(now.getTime() + HANDOFF_EXPIRY_MS),
-        fromAgentId: context.agentId,
-        organizationId,
-        originRunId: runContext.run.id,
-        requestedByUserId: requesterUserId,
-        targetAgentId: home.agentId,
-        targetSlug: blueprint.slug,
-      },
     })
 
     // The doorway: an ordinary agent-authored message, not an interactive card.

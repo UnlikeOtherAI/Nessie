@@ -40,6 +40,8 @@
     "done": "Hotovo"
   },
   "detail": {
+    "privateManualStart": "Soukromé ruční spuštění",
+    "privateManualStartDescription": "Tento záznam o spuštění v tomto týmu vidíte jen vy.",
     "takeOverOwner": "Tento plán patří jiné osobě. Chcete-li jej spouštět za sebe, výslovně jej převezměte.",
     "takeOverTeam": "Váš aktivní tým se liší od týmu, ve kterém byl plán vytvořen. Přepněte se zpět a znovu jej ověřte, nebo jej zde převezměte.",
     "back": "Zpět na spouštěče",
@@ -66,6 +68,10 @@
     "stopped": "Tento plán se zastavil",
     "takeOver": "Převzít a znovu ověřit",
     "fired": "Spouštěč byl spuštěn — běh se objeví níže mezi nedávnými doručeními.",
+    "ticketTriggerRemoved": "Spouštěč odstraněn",
+    "noAssignmentTrigger": "Pro přiřazení nebyl nastaven žádný spouštěč.",
+    "ticketStartQueued": "Spuštění úkolu bylo zařazeno do fronty.",
+    "deleteTicketWarning": "Automatizace úkolů se zastaví a historie práce zůstane dostupná.",
     "deleteWarning": "Smazání spouštěče nelze vrátit. Spouštěč s historií doručení nelze smazat; místo toho jej pozastavte.",
     "deleteTitle": "Smazat tento spouštěč?",
     "backToAutomations": "Zpět na Automatizace"
@@ -996,6 +1002,13 @@
         }
       }
     }
+  },
+  "managedSource": {
+    "title": "Připojené zdroje",
+    "guestBooking": "Rezervace hostů",
+    "responder": "Agent pro odpovědi v Klientech",
+    "service": "Požadavek na službu v Klientech",
+    "inbound": "Příchozí e-mail agenta"
   },
   "emailReceived": {
     "readAccessRequired": "Než může tento agent kontrolovat příchozí e-maily, potřebuje přístup ke čtení schránky a zapnuté poštovní nástroje.",

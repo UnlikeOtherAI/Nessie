@@ -56,6 +56,19 @@ runDatabaseTest('a brief on a free home DM starts its run under the brief purpos
   assert.equal(payload.actorContext.actionContext.purpose, GLOBAL_AGENT_BRIEF_PURPOSE)
   assert.equal(payload.actorContext.actor.actorId, team.ownerId)
   assert.equal(payload.actorContext.actionContext.effectiveUserId, team.ownerId)
+  const handoff = await prisma.agentHandoffRequest.findUniqueOrThrow({ where: { briefMessageId: payload.messageId } })
+  const accepts = async (actorId: string, parentId: string, targetAgentId: string) => {
+    const [row] = await prisma.$queryRaw<{ allowed: boolean }[]>`
+      SELECT launch_global_brief_admission(NULL, ${targetAgentId}::uuid, ${actorId}, ${payload.messageId}::uuid,
+        NULL, NULL, ${parentId}::uuid, ${handoff.destinationThreadId}::uuid, ${handoff.destinationChannelId}::uuid,
+        ${team.organizationId}::uuid, cutoff) AS allowed FROM independent_run_admission_fence
+    `
+    return row?.allowed
+  }
+  assert.equal(await accepts(team.ownerId, team.runId, handoff.targetAgentId), true)
+  assert.equal(await accepts(team.memberId, team.runId, handoff.targetAgentId), false)
+  assert.equal(await accepts(team.ownerId, randomUUID(), handoff.targetAgentId), false)
+  assert.equal(await accepts(team.ownerId, team.runId, team.agentId), false)
 })
 
 runDatabaseTest('a brief pended behind a busy home DM drains alone, before the person\'s next message', async (t) => {
@@ -103,6 +116,13 @@ runDatabaseTest('a brief pended behind a busy home DM drains alone, before the p
     tenant: { organizationId: team.organizationId, projectId: team.projectId, teamId: team.teamId },
     actionContext: { requestId: randomUUID() },
   }), { systemChannelType: 'system_agent' })
+  await prisma.queueJob.create({ data: {
+    topic: 'orchestrate.decide', idempotencyKey: `orchestrate:${typed.id}`,
+    payload: {
+      messageId: typed.id, threadId: home.threadId, channelId: home.channelId,
+      actorContext: typedContext, channelAgents: [{ id: home.agentId }],
+    },
+  } })
   assert.equal(await prisma.$transaction((tx) => claimThreadRunOrPend(tx, {
     agentId: home.agentId,
     threadId: home.threadId,

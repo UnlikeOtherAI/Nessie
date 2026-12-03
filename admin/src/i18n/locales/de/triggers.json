@@ -40,6 +40,8 @@
     "done": "Erledigt"
   },
   "detail": {
+    "privateManualStart": "Privater manueller Start",
+    "privateManualStartDescription": "Diesen Startbeleg können in diesem Team nur Sie sehen.",
     "takeOverOwner": "Dieser Zeitplan gehört einer anderen Person. Übernehmen Sie ihn ausdrücklich, um ihn als Sie selbst auszuführen.",
     "takeOverTeam": "Ihr aktives Team unterscheidet sich von dem Team, in dem dieser Zeitplan erstellt wurde. Wechseln Sie zurück, um ihn erneut zu autorisieren, oder übernehmen Sie ihn hier.",
     "back": "Zurück zu Auslösern",
@@ -66,6 +68,10 @@
     "stopped": "Dieser Zeitplan wurde angehalten",
     "takeOver": "Übernehmen und erneut autorisieren",
     "fired": "Auslöser gestartet — der Lauf erscheint unten unter den letzten Zustellungen.",
+    "ticketTriggerRemoved": "Trigger entfernt",
+    "noAssignmentTrigger": "Für diese Zuweisung war kein Trigger eingerichtet.",
+    "ticketStartQueued": "Der Ticketstart wurde vorgemerkt.",
+    "deleteTicketWarning": "Die Ticketautomatisierung wird beendet und der Arbeitsverlauf bleibt erhalten.",
     "deleteWarning": "Das Löschen eines Auslösers kann nicht rückgängig gemacht werden. Ein Auslöser mit Zustellhistorie kann nicht gelöscht werden; pausieren Sie ihn stattdessen.",
     "deleteTitle": "Diesen Auslöser löschen?",
     "backToAutomations": "Zurück zu Automatisierungen"
@@ -996,6 +1002,13 @@
         }
       }
     }
+  },
+  "managedSource": {
+    "title": "Verbundene Quellen",
+    "guestBooking": "Gastbuchung",
+    "responder": "Antwort-Agent für Kunden",
+    "service": "Serviceanfrage in Kunden",
+    "inbound": "Eingehende E-Mail an Agenten"
   },
   "emailReceived": {
     "readAccessRequired": "Dieser Agent braucht Lesezugriff auf das Postfach und aktivierte E-Mail-Werkzeuge, bevor er neue E-Mails prüfen kann.",

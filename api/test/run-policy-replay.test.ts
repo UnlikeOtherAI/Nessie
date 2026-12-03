@@ -1,3 +1,4 @@
+import { admitFixtureChatRun } from '../../packages/db/test/admitted-chat-run.js'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
@@ -53,6 +54,7 @@ const fixture = async (prisma: PrismaClient) => {
   const run = await prisma.run.create({
     data: { agentId: agent.id, threadId: thread.id, triggerMessageId: message.id, status: 'failed', promptOverride: PROMPT },
   })
+  await admitFixtureChatRun(prisma, run.id)
   await prisma.runCheckpoint.create({
     data: {
       runId: run.id, agentId: agent.id, threadId: thread.id, organizationId: org.id,

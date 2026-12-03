@@ -85,13 +85,14 @@ const WEBHOOK_SOURCE = 'webhook'
  */
 const recordWebhookFireSkip = async (
   prisma: PrismaClient,
-  input: { dedupeKey: string; payload: unknown; triggerId: string },
+  input: { dedupeKey: string; launchRevision?: string; payload: unknown; triggerId: string },
   reason: TriggerFireSkipReason,
 ): Promise<void> => {
   try {
     await prisma.agentTriggerDelivery.create({
       data: {
         dedupeKey: input.dedupeKey,
+        launchRevision: input.launchRevision,
         // Named on the row an operator reads, so "nothing ran" is diagnosable
         // without correlating a queue job that succeeded.
         errorMessage: reason,
@@ -132,6 +133,7 @@ export const dispatchWebhookTrigger = async (
       agentId: true,
       config: true,
       enabled: true,
+      launchRevision: true,
       status: true,
       targetChannelId: true,
       targetThreadId: true,
@@ -156,7 +158,7 @@ export const dispatchWebhookTrigger = async (
   const skipped: TriggerFireSkipRecorder = (reason) =>
     recordWebhookFireSkip(
       prisma,
-      { dedupeKey, payload: input.payload, triggerId: input.triggerId },
+      { dedupeKey, launchRevision: input.launchRevision, payload: input.payload, triggerId: input.triggerId },
       reason,
     )
 
@@ -167,7 +169,9 @@ export const dispatchWebhookTrigger = async (
     return
   }
 
-  if (!trigger.enabled || trigger.status !== 'active') {
+  if (!trigger.enabled || trigger.status !== 'active'
+    || (input.launchRevision && trigger.launchRevision !== input.launchRevision)
+    || (input.eventPosition && trigger.launchRevision > input.eventPosition)) {
     await skipped('trigger_paused')
     return
   }
@@ -180,6 +184,7 @@ export const dispatchWebhookTrigger = async (
       source: WEBHOOK_SOURCE,
       trigger: {
         id: input.triggerId,
+        launchRevision: trigger.launchRevision,
         type: trigger.type,
         workflowInstallation: trigger.workflowInstallation,
       },
@@ -199,7 +204,7 @@ export const dispatchWebhookTrigger = async (
         targetThreadId: trigger.targetThreadId }, humanAuthorityAdmission)
     } catch (error) {
       await recordTriggerRunFailure(prisma, { dedupeKey, error, payload: normalizePayload(input.payload),
-        retry, source: WEBHOOK_SOURCE, triggerId: input.triggerId })
+        retry, launchRevision: trigger.launchRevision, source: WEBHOOK_SOURCE, triggerId: input.triggerId })
       throw error
     }
     return
@@ -222,6 +227,7 @@ export const dispatchWebhookTrigger = async (
       id: input.triggerId,
       targetChannelId: trigger.targetChannelId,
       targetThreadId: trigger.targetThreadId,
+      launchRevision: trigger.launchRevision,
       type: trigger.type,
     },
   })

@@ -40,7 +40,9 @@ try {
         return route.fulfill({ contentType: 'application/json', body: JSON.stringify({ data: {
           ...actions, canManage, folders: [{ id: 'INBOX', name: 'Inbox', excluded: false },
             { id: 'Junk', name: 'Junk', excluded: true }, { id: 'Work', name: 'Work', excluded: false }, { id: 'SENT', name: 'Sent Items', excluded: true }],
-          agents: [{ id: fixture.ids.agentA, name: 'Support Bot' }],
+          agents: [{ id: fixture.ids.agentA, name: 'Support Bot' }, { id: fixture.ids.agentB, name: 'Sales Bot' }],
+          readerStates: { [fixture.ids.agentA]: { name: 'Support Bot', status: 'paused',
+            triggerId: '10000000-0000-4000-8000-000000000005' } },
           clientsResponder: { agentId: fixture.ids.agentA, name: 'Support Bot', mode: 'draft',
             settingsUrl: `/comms/accounts/${fixture.ids.endpoint}` },
         } }) })
@@ -159,6 +161,30 @@ try {
     await page.reload()
     await page.getByText('Check every 10 minutes.', { exact: true }).waitFor()
     assert.equal(await input.count(), 0)
+    const readers = page.getByRole('group', { name: 'Inbox readers' })
+    const supportReader = readers.getByRole('checkbox', { name: 'Support Bot' })
+    const salesReader = readers.getByRole('checkbox', { name: 'Sales Bot' })
+    await readers.waitFor()
+    assert.equal(await supportReader.isDisabled(), true)
+    canManage = true
+    failWrite = false
+    await page.reload()
+    await supportReader.check()
+    await saved(5)
+    await salesReader.check()
+    await saved(6)
+    assert.deepEqual(actionWrites[5].inboxAgentIds, [fixture.ids.agentA, fixture.ids.agentB])
+    await page.reload()
+    await salesReader.waitFor()
+    assert.equal(await supportReader.isChecked(), true)
+    assert.equal(await salesReader.isChecked(), true)
+    const paused = readers.getByRole('link', { name: 'Paused' })
+    assert.equal(await paused.getAttribute('href'), '/admin/automations/triggers/10000000-0000-4000-8000-000000000005')
+    const reasonId = await supportReader.getAttribute('aria-describedby')
+    assert.equal(await page.locator(`[id="${reasonId}"]`).innerText(), 'Paused')
+    await supportReader.uncheck()
+    await saved(7)
+    assert.deepEqual(actionWrites[6].inboxAgentIds, [fixture.ids.agentB])
     await context.close()
   }
   process.stdout.write(`mail-sync-settings: desktop and phone save/reload/reset/failure passed; ${screenshots}\n`)

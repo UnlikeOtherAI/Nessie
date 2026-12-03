@@ -1002,6 +1002,8 @@
     "everyMinutes": "Controllo ogni {{minutes}} minuti."
   },
   "mailAutomation": {
+    "inboxOverride": "L’azione della cartella Posta in arrivo ha la precedenza. Per usare questi agenti, scegli qui sotto la stessa azione dell’intera casella.",
+    "inboxReaders": "Agenti per la posta in arrivo",
     "title": "Azioni delle cartelle",
     "description": "Scegli quale agente legge le nuove e-mail. Posta indesiderata, Posta inviata e Cestino vengono saltati, a meno che tu non imposti diversamente una cartella.",
     "default": "Intera casella",
