@@ -1,6 +1,6 @@
 import { resolveTicketAuthorizerPerson } from './ticket-authorizer-people.js'
 import { dispatchBoardResearch } from './board-research-dispatch.js'
-import type { HumanAuthorityAdmission } from '@nessie/runtime'
+import { QueueRetryAfterError, type HumanAuthorityAdmission } from '@nessie/runtime'
 import type { PrismaClient } from '@prisma/client'
 import {
   ColumnEnteredTaskEventPayloadSchema,
@@ -17,7 +17,8 @@ import {
   type TicketTriggerEventType,
   type TriggerTicketDispatchJobPayload,
 } from '@nessie/schemas'
-import { resolveTaskHomeBoard } from '@nessie/team-admin'
+import { lockTriggerLaunchRevision } from '@nessie/db'
+import { lockBoardResearchAgent, resolveTaskHomeBoard } from '@nessie/team-admin'
 
 import {
   decideTicketTrigger,
@@ -30,6 +31,7 @@ import {
   settleTicketDelivery,
   type DeliveryBase,
   type SeamAct,
+  type SettleClaim,
   type SettledDecision,
 } from './ticket-trigger-settle.js'
 import { dispatchTicketThreadMessage } from './ticket-thread-message-dispatch.js'
@@ -198,6 +200,8 @@ const settle = (
     event: LoadedEvent
     decision: SettledDecision
     act?: SeamAct
+    claim?: SettleClaim
+    launchRevision?: string
     preparationError?: unknown
     retry?: RetryContext
   },
@@ -207,6 +211,8 @@ const settle = (
   base: deliveryBase(input.event),
   decision: input.decision,
   preparationError: input.preparationError,
+  launchRevision: input.launchRevision,
+  ...(input.claim ? { claim: input.claim } : {}),
   ...(input.act ? { act: input.act } : {}),
   ...(input.retry ? { retry: input.retry } : {}),
 })
@@ -277,7 +283,7 @@ export const dispatchTicketEvent = async (
             { ticketWork: { some: { taskId: event.task.id, status: { in: [...TICKET_WORK_LIVE_STATUSES] } } } },
           ],
         },
-        select: { id: true, agentId: true, config: true, targetChannelId: true, scopeBoardId: true },
+        select: { id: true, agentId: true, config: true, targetChannelId: true, scopeBoardId: true, launchRevision: true },
         orderBy: { createdAt: 'asc' },
       })
     : []
@@ -331,13 +337,27 @@ export const dispatchTicketEvent = async (
     const facts: TicketEventFacts = { ...event.facts, authorCanEditBoard }
     const evaluated = decideTicketTrigger(facts, { agentId: row.agentId, config: config.data, columns }, work)
     if (evaluated.kind === 'ignore' && !trigger.ownerPreparationError) {
+      const unchanged = await prisma.agentTrigger.findFirst({
+        where: { id: row.id, launchRevision: row.launchRevision }, select: { id: true },
+      })
+      if (!unchanged) throw new QueueRetryAfterError('The ticket rule changed during dispatch.', 1_000)
       await settleStaleRetry(prisma, options.retry)
       continue
     }
     const decision: SettledDecision = evaluated.kind === 'ignore'
       ? { kind: 'skip', source: 'follow', reason: 'no_longer_applies' } : evaluated
     const act = seamCall(seam, decision, trigger, event)
-    await settle(prisma, { triggerId: row.id, event, decision, preparationError: trigger.ownerPreparationError,
+    await settle(prisma, { triggerId: row.id, event, decision, launchRevision: row.launchRevision,
+      preparationError: trigger.ownerPreparationError,
+      claim: async (tx) => {
+        await lockBoardResearchAgent(tx, trigger.agentId)
+        await lockTriggerLaunchRevision(tx, row.id, row.launchRevision)
+        if (!options.retry?.reuseDeliveryId) return true
+        return Boolean(await tx.agentTriggerDelivery.findFirst({
+          where: { id: options.retry.reuseDeliveryId, launchRevision: row.launchRevision, status: 'failed' },
+          select: { id: true },
+        }))
+      },
       ...(act ? { act } : {}), ...retry })
   }
 }
