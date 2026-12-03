@@ -4,7 +4,8 @@ import { isAgentAccessibleToActor } from '@nessie/runtime'
 import { parseSystemHomeKey, type AgentTriggerType, type AuthorizedActionContext } from '@nessie/schemas'
 
 import { WORKFLOW_TRIGGER_TYPES } from './trigger-type-availability.js'
-import { canReadMailRoutingTrigger, hasMailRoutingTrigger, readMailRoutingViewer } from './mail-routing-trigger-access.js'
+import { canReadMailRoutingTrigger, hasMailRoutingTrigger, readMailRoutingViewer }
+  from './mail-routing-trigger-access.js'
 
 /**
  * The Personal Assistant's own triggers

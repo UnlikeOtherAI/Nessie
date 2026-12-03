@@ -131,11 +131,17 @@ runDatabaseTest('mail readers expose live and removed history only to their curr
 
   userId = admin.id
   assert.deepEqual(await list(index), [sharedRule.id])
+  assert.deepEqual(await list('/api/triggers'), [sharedRule.id])
   assert.deepEqual(await list(panel), [sharedRule.id])
+  const activity = await app.inject({ url: `${panel}/activity` })
+  assert.equal(activity.statusCode, 200, activity.body)
+  assert.ok(!activity.body.includes(privateRule.id))
+  assert.ok(!activity.body.includes(privateRule.deliveryId))
   assert.deepEqual(await list(`${detail(sharedRule.id)}/history`), [sharedRule.deliveryId])
   for (const rule of [privateRule, providerRule]) {
     assert.equal((await app.inject({ url: detail(rule.id) })).statusCode, 404)
     assert.equal((await app.inject({ url: `${detail(rule.id)}/history` })).statusCode, 404)
+    assert.equal((await app.inject({ method: 'PUT', url: detail(rule.id), payload: { name: 'Denied' } })).statusCode, 404)
     assert.equal((await app.inject({ method: 'DELETE', url: detail(rule.id) })).statusCode, 404)
   }
   assert.deepEqual((await app.inject({ url: startedBy })).json().data, [])
