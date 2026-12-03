@@ -39,7 +39,9 @@
     "title": "Inbox readers",
     "items": [
       "Open the connected email account. Under <strong>Folder actions</strong>, choose one or more agents in <strong>Inbox readers</strong>.",
-      "If the inbox inherits its action, each selected agent reads new mail it has access to. An explicit inbox action takes priority. Clear the list to restore the mailbox default."
+      "If the inbox inherits its action, each selected agent reads new mail it has access to. An explicit inbox action takes priority. Clear the list to restore the mailbox default.",
+      "The owner of a private mailbox chooses its readers. Team admins choose the readers for a shared mailbox.",
+      "Automatic replies need separate permission. To change who replies to private mail, stop automatic replies on the current trigger and grant permission to its replacement. In a Clients conversation, use Take over to answer yourself. Resume replies when you want to hand it back."
     ]
   },
   "schedule": {

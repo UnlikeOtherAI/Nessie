@@ -39,7 +39,9 @@
     "title": "Čitači pristigle pošte",
     "items": [
       "Otvorite povezani račun e-pošte. Pod <strong>Radnje za mape</strong> odaberite jednog ili više agenata u odjeljku <strong>Čitači pristigle pošte</strong>.",
-      "Ako ulazna mapa nasljeđuje radnju, svaki odabrani agent čita nove poruke kojima ima pristup. Izričita radnja za ulaznu mapu ima prednost. Ispraznite listu za povratak na zadanu radnju sandučića."
+      "Ako ulazna mapa nasljeđuje radnju, svaki odabrani agent čita nove poruke kojima ima pristup. Izričita radnja za ulaznu mapu ima prednost. Ispraznite listu za povratak na zadanu radnju sandučića.",
+      "Vlasnik privatnog sandučića bira ko ga čita. Administratori tima upravljaju čitačima zajedničkog sandučića.",
+      "Za automatske odgovore potrebna je posebna dozvola. Za promjenu agenta koji odgovara na privatnu poštu zaustavite automatske odgovore trenutnog okidača i odobrite zamjenski. U Clients preuzmite razgovor da odgovorite sami, a zatim nastavite odgovore da ga vratite agentu."
     ]
   },
   "schedule": {

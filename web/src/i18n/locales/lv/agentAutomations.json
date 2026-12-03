@@ -39,7 +39,9 @@
     "title": "Iesūtnes lasītāji",
     "items": [
       "Atveriet pievienoto e-pasta kontu. Sadaļā <strong>Mapju darbības</strong> izvēlieties vienu vai vairākus aģentus sadaļā <strong>Iesūtnes lasītāji</strong>.",
-      "Ja iesūtne pārmanto darbību, katrs izvēlētais aģents lasa jaunos e-pastus, kam var piekļūt. Iesūtnei atsevišķi iestatītai darbībai ir prioritāte. Notīriet sarakstu, lai atjaunotu pastkastes noklusējuma darbību."
+      "Ja iesūtne pārmanto darbību, katrs izvēlētais aģents lasa jaunos e-pastus, kam var piekļūt. Iesūtnei atsevišķi iestatītai darbībai ir prioritāte. Notīriet sarakstu, lai atjaunotu pastkastes noklusējuma darbību.",
+      "Privātās pastkastes lasītājus izvēlas tās īpašnieks. Koplietotas pastkastes lasītājus izvēlas komandas administratori.",
+      "Automātiskām atbildēm nepieciešama atsevišķa atļauja. Lai mainītu aģentu, kas atbild uz privāto pastu, apturiet pašreizējā palaidēja automātiskās atbildes un piešķiriet atļauju tā aizstājējam. Clients pārņemiet sarunu, lai atbildētu pats. Atsāciet atbildes, lai atdotu sarunu aģentam."
     ]
   },
   "schedule": {

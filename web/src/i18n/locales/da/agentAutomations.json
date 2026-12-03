@@ -39,7 +39,9 @@
     "title": "Agenter, der læser indbakken",
     "items": [
       "Åbn den tilknyttede mailkonto. Vælg en eller flere agenter under <strong>Mappehandlinger</strong> → <strong>Agenter, der læser indbakken</strong>.",
-      "Hvis indbakken arver handlingen, læser hver valgt agent nye mails, den har adgang til. En særskilt handling for indbakken har forrang. Ryd listen for at gendanne postkassens standardhandling."
+      "Hvis indbakken arver handlingen, læser hver valgt agent nye mails, den har adgang til. En særskilt handling for indbakken har forrang. Ryd listen for at gendanne postkassens standardhandling.",
+      "Ejeren af en privat postkasse vælger, hvem der læser den. Teamets administratorer vælger læsere til delte postkasser.",
+      "Automatiske svar kræver særskilt tilladelse. Skift agent for privat post ved at stoppe automatiske svar på den aktuelle udløser og give dens afløser tilladelse. Overtag samtalen i Clients for selv at svare, og genoptag svarene for at give den tilbage til agenten."
     ]
   },
   "schedule": {

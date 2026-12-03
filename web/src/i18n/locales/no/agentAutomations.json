@@ -39,7 +39,9 @@
     "title": "Innbokslesere",
     "items": [
       "Åpne den tilkoblede e-postkontoen. Under <strong>Mappehandlinger</strong> velger du én eller flere agenter i <strong>Innbokslesere</strong>.",
-      "Hvis innboksen arver handlingen, leser hver valgt agent nye e-poster den har tilgang til. En egen handling for innboksen har forrang. Tøm listen for å gjenopprette postkassens standardhandling."
+      "Hvis innboksen arver handlingen, leser hver valgt agent nye e-poster den har tilgang til. En egen handling for innboksen har forrang. Tøm listen for å gjenopprette postkassens standardhandling.",
+      "Eieren av en privat postkasse velger hvem som leser den. Teamadministratorene velger lesere for en delt postkasse.",
+      "Automatiske svar krever egen tillatelse. For å bytte agenten som svarer på privat e-post, stopper du automatiske svar på gjeldende utløser og gir erstatningen tillatelse. Overta samtalen i Clients for å svare selv. Gjenoppta svarene for å gi samtalen tilbake til agenten."
     ]
   },
   "schedule": {
