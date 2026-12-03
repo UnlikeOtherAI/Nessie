@@ -7,10 +7,15 @@ import type { ExecutorCodingSessionSummary } from '@nessie/schemas'
 import { ticketWorkSessionOriginsOf } from './ticket-work-session-origins.js'
 import { wakeAdoptedTicketSession } from './ticket-work-session-intake.js'
 import { reconcileLocalTicketStartReceipt } from './ticket-work-session-start-receipt.js'
+import type { PendingReviewerReport } from './ticket-work-pending-reviewer-report.js'
+
+type StartEvidence = Pick<ExecutorCodingSessionSummary, 'sessionId' | 'ownerKey' | 'status' | 'turn'
+  | 'localStartCommandId' | 'origin' | 'totalCostUsd' | 'ticketQuestionId' | 'reason'>
 
 /** A signed positive report can settle an ambiguous journal receipt. Neither omission nor a title proves the launch. */
 export const reconcileReportedTicketStarts = async (tx: Prisma.TransactionClient, encryption: EncryptionKeyRingInput,
-  executorId: string, evidence: readonly ExecutorCodingSessionSummary[], onlyCommand?: string) => {
+  executorId: string, evidence: readonly (StartEvidence & { agent?: ExecutorCodingSessionSummary['agent'] })[],
+  onlyCommand?: string, pendingReview?: PendingReviewerReport) => {
   const rows = evidence.filter(row => row.localStartCommandId
     && (!onlyCommand || row.localStartCommandId === onlyCommand) && row.origin !== 'external' && row.agent !== 'terminal')
   if (!rows.length) return
@@ -35,6 +40,7 @@ export const reconcileReportedTicketStarts = async (tx: Prisma.TransactionClient
       role: command.ticketStartRole, reviewKey: command.ticketReviewKey,
       reviewGeneration: command.ticketReviewGeneration,
       actor: command.humanAuthority, cancelled: command.cancelRequestedAt !== null, reportedClosed: row.status === 'closed',
+      pendingReview,
       server: reviewedCodingSessionsServer(binding.capabilityRevision.descriptor),
       payload: decryptExecutorCommandJson(encryption, command.deliveryPayloadCiphertext),
       result: { success: true, content: [{ type: 'text', text: JSON.stringify({

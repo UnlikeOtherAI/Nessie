@@ -28,8 +28,7 @@ export const signedTicketComputer = async (prisma: PrismaClient, executorId: str
       const data = { ...identity, observedAt: new Date().toISOString(), frames: [], sessions }
       return exchangeExecutorSessionViews(prisma, LANE_SECRET, { ...data, signature: signature('session_view', data) })
     },
-    report: (localMcp: ExecutorLocalMcpReport) => {
-      const now = new Date()
+    report: (localMcp: ExecutorLocalMcpReport, now = new Date()) => {
       const data = { ...identity, localMcp, observedAt: now.toISOString() }
       return reportExecutorHeartbeat(prisma, { ...data, signature: signature('heartbeat', data) }, now, LANE_SECRET)
     },

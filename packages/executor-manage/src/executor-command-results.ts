@@ -23,6 +23,7 @@ import { WITHHELD_EXECUTOR_SESSION_RESULT } from './executor-session-result-auth
 import { prepareSavedActorHumanAuthority } from '@nessie/runtime'
 import { verifyExecutorSessionCommandAuthority } from './executor-session-command-authority.js'
 import { lockExecutorMutation } from './executor-access-mutations.js'
+import { takePendingReviewerReport } from './ticket-work-pending-reviewer-report.js'
 
 const MAX_RESULT_BYTES = 65_536
 
@@ -84,6 +85,8 @@ export const recordExecutorCommandReceiptInTransaction = async (
         select: {
           executorId: true,
           operationKey: true,
+          ticketWorkId: true,
+          codingSessionOwnerKey: true,
           sessionId: true,
           session: { select: { profile: true } },
         },
@@ -117,11 +120,16 @@ export const recordExecutorCommandReceiptInTransaction = async (
       'Executor command receipt is stale or out of order.',
     )
   }
+  const reviewerAck = receipt.state === 'result_acknowledged' && command.ticketStartRole === 'reviewer'
+    && command.ticketReviewKey && command.binding.ticketWorkId
+  if (reviewerAck) await lockExecutorMutation(tx, executorId)
+  const pendingReview = reviewerAck ? await takePendingReviewerReport(tx, reviewerAck, executorId,
+    command.id, command.binding.codingSessionOwnerKey) : undefined
   // The images a result references were uploaded before it, as attachments of
   // this command; a reference to anything else names bytes Nessie never kept.
   const safeResult = receipt.state === 'result_acknowledged' && result
     ? await validateExecutorSessionResult(tx, encryptionSecret, executorId, command.id, result,
-      preparedAdmission) : result
+      preparedAdmission, pendingReview) : result
   if (receipt.state === 'result_acknowledged') await assertExecutorResultImagesKept(tx, command.id, safeResult)
   const occurredAt = new Date(receipt.occurredAt)
   const ambiguousStart = command.ticketStartRole && command.startedAt && receipt.state === 'result_acknowledged'
@@ -149,12 +157,15 @@ export const recordExecutorCommandReceiptInTransaction = async (
     }
     throw error
   })
-  if (ambiguousStart) {
+  if (ambiguousStart && !pendingReview?.conflicted) {
     // A signed report can reach the server before the interrupted journal acknowledges its unknown result.
     const machine = await tx.executor.findUnique({ where: { id: executorId }, select: { localMcp: true } })
-    await reconcileReportedTicketStarts(
-      tx, encryptionSecret, executorId, reportedExecutorCodingSessions(machine?.localMcp), command.id,
-    )
+    const rows = reportedExecutorCodingSessions(machine?.localMcp)
+    const retainsCurrent = pendingReview && rows.some(row => row.localStartCommandId === command.id
+      && row.sessionId === pendingReview.sessionId && row.ownerKey === pendingReview.ownerKey
+      && row.status === pendingReview.status && row.turn === pendingReview.turn)
+    await reconcileReportedTicketStarts(tx, encryptionSecret, executorId,
+      pendingReview && !retainsCurrent ? [pendingReview] : rows, command.id, pendingReview)
   }
   if (receipt.state === 'result_acknowledged' && safeResult) {
     await admitExecutorSessionStart(tx, encryptionSecret, executorId, command.id, safeResult, preparedAdmission)
