@@ -7,7 +7,7 @@ import { SCHEDULER_TRIGGER_TYPES } from './trigger-shared.js'
 export class TriggerResumeError extends Error {
   readonly code = 'TRIGGER_RESUME_BLOCKED'
 
-  constructor(message: string) {
+  constructor(message: string, readonly statusCode: 409 | 503 = 409) {
     super(message)
     this.name = 'TriggerResumeError'
   }
@@ -92,10 +92,14 @@ export const prepareTriggerResume = async (
   if (organization.externalOrgId) {
     if (!admission || !origin.uoaIdentity) throw new TriggerResumeError('Reauthorize the saved trigger grant.')
     const { receipt, decision } = await admission.prepare(origin, { fresh: true })
+    if (decision.status === 'unavailable') throw new TriggerResumeError('Could not reach the identity provider. Try again.', 503)
     if (!receipt || decision.status !== 'allowed') throw new TriggerResumeError('Could not verify the original trigger grant.')
     const channelId = input.targetChannelId
     return async (tx) => {
       const live = await admission.consume(tx, origin, receipt)
+      if (live.status === 'unavailable' || live.status === 'expired') {
+        throw new TriggerResumeError('Could not confirm the saved grant. Try again.', 503)
+      }
       if (live.status !== 'allowed' || live.entitlements.kind !== 'uoa'
         || live.entitlements.userId !== userId || live.entitlements.organizationId !== input.organizationId
         || !live.entitlements.teamIds.includes(origin.teamId)) {

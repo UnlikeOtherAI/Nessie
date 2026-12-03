@@ -335,6 +335,7 @@ runDatabaseTest('arrival delivery stays in its owner home and carries user prove
     payload: { eventType: job.eventType, ...job.payload },
     source: job.source,
     trigger: {
+      launchRevision: own.trigger.launchRevision,
       agent: own.agent,
       agentId: own.agent.id,
       config: own.config,

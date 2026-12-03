@@ -176,7 +176,7 @@ export const registerTriggerLifecycleRoutes = (
         : null, actorContext, deps.humanAuthority)
     } catch (error) {
       if (error instanceof TriggerResumeError) {
-        sendApiError(reply, 409, error.code, error.message)
+        sendApiError(reply, error.statusCode, error.code, error.message)
         return reply
       }
       throw error
