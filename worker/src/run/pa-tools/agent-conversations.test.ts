@@ -137,6 +137,16 @@ test('a failing claim leaves no doorway and no conversation', async () => {
   assert.deepEqual(fixture.committedThreads, [])
 })
 
+test('an unverified parent leaves no conversation, doorway, or execution job', async () => {
+  const fixture = makeFixture({ parentVerified: false })
+  await assert.rejects(runAgentConversationStartTool(fixture.context, {
+    agent: 'Researcher', channel: DESTINATION_CHANNEL_ID, message: 'Check the pricing page.',
+  }), /INDEPENDENT_RUN_ADMISSION_REQUIRED/)
+  assert.deepEqual(fixture.committed, [])
+  assert.deepEqual(fixture.committedThreads, [])
+  assert.deepEqual(fixture.enqueuedKeys, [])
+})
+
 test('the target run is enqueued under a key the tool call owns', async () => {
   const toolCallId = 'call_5f3a9c'
   const fixture = makeFixture({ toolCallId })
