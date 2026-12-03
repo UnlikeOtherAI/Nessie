@@ -12,6 +12,7 @@ import {
   readCanonicalMarkdownAttachment,
 } from '@nessie/knowledge'
 import { attributionFromActorContext } from '@nessie/runtime'
+import { admitTicketDeliveryPolicy, publishedReviewerPolicy } from '../ticket-work-delivery.js'
 import { resolveRunLiveEntitlements } from '../run-live-authority.js'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
 
@@ -280,6 +281,11 @@ export const admitRunAgentCore = async (input: {
     )
   }
 
+  const workId = payload.actorContext.actionContext.ticketWorkId
+  if (workId && payload.actorContext.actionContext.purpose === 'ticket.work') {
+    await admitTicketDeliveryPolicy(prisma, { workId, organizationId, runId: run.id, agentId: run.agent.id,
+      reviewer: publishedReviewerPolicy(coreDocuments) })
+  }
   return { consumedSources, coreDocuments }
 }
 

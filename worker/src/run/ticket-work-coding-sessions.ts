@@ -73,9 +73,17 @@ const TICKET_DESCRIPTIONS: Partial<Record<CodingSessionToolName, string>> = {
   coding_session_list: 'List what this ticket may use on this computer â€” its coding agents, the models and efforts '
     + 'each takes, and its folders â€” and this ticket\'s own coding sessions with their roles.',
   coding_session_review: 'Read what one of this ticket\'s sessions changed and its pull request, from git on the '
-    + 'machine. Read the connected GitHub PR. Set delivery to hold when a person asks you to wait. ' + LEAVE_ID_OUT,
+    + 'machine. Run it before moving the ticket to Done, so the merged pull request is recorded. ' + LEAVE_ID_OUT,
   coding_session_send: 'Give a coding session new information or a correction, then end your turn. Send the review '
     + 'session\'s real findings to the implementing session. ' + LEAVE_ID_OUT,
+  coding_session_wait: 'Read what a session said at the end of its last turn. It returns within a minute. Do not use '
+    + 'it to watch work in progress. ' + LEAVE_ID_OUT,
+}
+
+const DELIVERY_DESCRIPTIONS: Partial<Record<CodingSessionToolName, string>> = {
+  ...TICKET_DESCRIPTIONS,
+  coding_session_review: 'Read what one of this ticket\'s sessions changed and its pull request, from git on the '
+    + 'machine. Read the connected GitHub PR. Set delivery to hold when a person asks you to wait. ' + LEAVE_ID_OUT,
   coding_session_wait: 'Read what a session said at the end of its last turn. It returns within a minute. Do not use '
     + 'it to watch work in progress. For a native GitHub ticket, move it to Review yourself with ticket_move. '
     + 'Read the ticket instructions, findings and any holds. With role reviewer, use delivery authorize_merge only '
@@ -90,7 +98,7 @@ const ROLE_PROPERTY = {
 
 const startDescription = (
   facts: ExecutorCodingSessionsFacts, agents: readonly ExecutorCodingAgentName[], roots: readonly string[],
-  live: boolean,
+  live: boolean, delivery: boolean,
 ): string => [
   'Start a coding agent for this ticket.',
   TICKET_ROLE_GUIDANCE,
@@ -100,10 +108,10 @@ const startDescription = (
     codingChoiceGuidance(facts, agents),
   ]),
   'Put the goal, the ticket id and link, the acceptance criteria and the pull-request and merge rule in the task. '
-    + 'Ask the implementing agent to include the exact ticket link in the pull request description. '
-    + 'Tell it to leave a GitHub PR open with auto-merge off until you authorize the reviewed head. '
     + 'Then post one short ticket comment and end your turn. Nessie wakes you here when its turn ends. It works in '
     + `one of these folders: ${roots.join(', ')}.`,
+  delivery ? 'Include the ticket link in the PR. Leave the PR open with auto-merge off until you authorize '
+    + 'the independently reviewed head.' : '',
   'Once its pull request is open, start an independent review session with role "reviewer" using the reviewer '
     + 'in your published instructions. Ask it to inspect the pull request adversarially, then send its concrete '
     + 'findings to the implementing session with coding_session_send. A ticket holds '
@@ -117,8 +125,10 @@ const startDescription = (
  */
 export const ticketWorkCodingDescriptors = (
   facts: ExecutorCodingSessionsFacts,
-  scope: Pick<TicketWorkCodingScope, 'allowedRootNames' | 'codingAgents' | 'modelCatalog'>,
+  scope: Pick<TicketWorkCodingScope, 'allowedRootNames' | 'codingAgents' | 'modelCatalog' | 'reviewer' | 'deliveryRequired'>,
 ): ToolSchemaDescriptor[] => {
+  const delivery = Boolean(scope.reviewer || scope.deliveryRequired)
+  const descriptions = delivery ? DELIVERY_DESCRIPTIONS : TICKET_DESCRIPTIONS
   const agents = structuredCodingAgents(facts).filter((agent) => scope.codingAgents.includes(agent))
   const roots = facts.rootNames.filter((root) => scope.allowedRootNames.includes(root))
   const live = scope.modelCatalog !== undefined
@@ -143,7 +153,7 @@ export const ticketWorkCodingDescriptors = (
         .filter(([key]) => key !== 'title' && key !== 'model' && key !== 'effort'))
       return {
         ...descriptor,
-        description: startDescription(facts, agents, roots, live),
+        description: startDescription(facts, agents, roots, live, delivery),
         inputSchema: {
           ...schema,
           properties: {
@@ -156,18 +166,18 @@ export const ticketWorkCodingDescriptors = (
       }
     }
     if (descriptor.toolName === CODING_SESSION_TOOL_NAMES.list) {
-      return { ...descriptor, description: TICKET_DESCRIPTIONS.coding_session_list ?? descriptor.description }
+      return { ...descriptor, description: descriptions.coding_session_list ?? descriptor.description }
     }
     if (!SESSION_TOOLS.has(descriptor.toolName)) return descriptor
     const properties = Object.fromEntries(Object.entries(schema.properties).filter(([key]) => key !== 'pullRequest'))
     return {
       ...descriptor,
-      description: TICKET_DESCRIPTIONS[descriptor.toolName as CodingSessionToolName] ?? descriptor.description,
+      description: descriptions[descriptor.toolName as CodingSessionToolName] ?? descriptor.description,
       inputSchema: {
         ...schema,
         properties: { ...properties, role: ROLE_PROPERTY,
-          ...(descriptor.toolName === CODING_SESSION_TOOL_NAMES.wait ? { delivery: { type: 'string',
-            enum: ['authorize_merge', 'done'] } } : descriptor.toolName === CODING_SESSION_TOOL_NAMES.review
+          ...(delivery && descriptor.toolName === CODING_SESSION_TOOL_NAMES.wait ? { delivery: { type: 'string',
+            enum: ['authorize_merge', 'done'] } } : delivery && descriptor.toolName === CODING_SESSION_TOOL_NAMES.review
             ? { delivery: { type: 'string', enum: ['hold'] } } : {}),
         },
         required: (schema.required ?? []).filter((key) => key !== 'sessionId' && key !== 'pullRequest'),
@@ -432,6 +442,9 @@ export const ticketWorkCodingSessions = (
     const role = roleOf(args)
     if (toolName === CODING_SESSION_TOOL_NAMES.start) {
       if (!role) return refusal(args, ROLE_REFUSAL)
+      if (role === 'reviewer' && scope.deliveryRequired && !scope.reviewer) {
+        return refusal(args, 'This work requires a published delivery reviewer. Restore the AGENTS.md declaration and resume.')
+      }
       if (role === 'reviewer' && scope.reviewer) {
         args.agent = scope.reviewer.provider
         args.model = scope.reviewer.model
@@ -481,9 +494,7 @@ export const ticketWorkCodingSessions = (
         where: { id: scope.workId }, select: { pullRequestUrl: true },
       })
       const task = work?.pullRequestUrl && typeof args.task === 'string'
-        ? `${args.task}\n\nPull request to review: ${work.pullRequestUrl}. Inspect the exact head independently. `
-          + 'Report every unresolved finding. Only when the head passes with all findings resolved, reply with '
-          + `exactly: APPROVED ${work.pullRequestUrl} <full reviewed head SHA>. Substitute the SHA and omit the period.` : args.task
+        ? `${args.task}\n\nPull request to review: ${work.pullRequestUrl}` : args.task
       return base.execute(toolName, { ...args, agent, role, task, title: ticketWorkReviewTitle(scope.title) },
         providerToolCallId, { ...hooks, onModelRefused })
     }

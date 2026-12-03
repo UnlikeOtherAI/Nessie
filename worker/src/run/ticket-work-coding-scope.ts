@@ -5,10 +5,11 @@ import {
   type ExecutorCodingAgentName, type ExecutorCodingModelCatalog, type ExecutorCodingSessionsFacts,
 } from '@nessie/schemas'
 import { ticketWorkThreadTitle } from '@nessie/team-admin'
-import type { ReviewerPolicy } from './ticket-work-delivery.js'
+import { deliveryReceipt, type ReviewerPolicy } from './ticket-work-delivery.js'
 import { structuredCodingAgents } from './coding-session-tools.js'
 
 export type TicketWorkCodingScope = {
+  deliveryRequired?: boolean
   reviewer?: ReviewerPolicy
   agentId: string
   ticketQuestions?: boolean
@@ -46,7 +47,7 @@ export const loadTicketWorkCodingScopes = async (
   })
   const work = await prisma.agentTicketWork.findUnique({
     where: { id: input.workId },
-    select: { agentId: true, organizationId: true, taskId: true, policyId: true,
+    select: { agentId: true, organizationId: true, taskId: true, policyId: true, deliveryReceipt: true,
       task: { select: { externalLink: { select: { externalKey: true } }, title: true } } },
   })
   if (!work) return []
@@ -62,6 +63,7 @@ export const loadTicketWorkCodingScopes = async (
     const contextId = ticketWorkCodingSessionContext(work.policyId ?? input.workId, work.taskId)
     const modelCatalog = reportedCodingModelCatalog(binding.executor?.localMcp, facts.configDigest)
     scopes.push({
+      deliveryRequired: Boolean(deliveryReceipt.parse(work.deliveryReceipt ?? {}).deliveryPolicy),
       agentId: work.agentId, allowedRootNames: facts.rootNames, codingAgents: structuredCodingAgents(facts),
       ...(facts.models || facts.efforts ? { codingChoices: {
         ...(facts.models ? { models: facts.models } : {}), ...(facts.efforts ? { efforts: facts.efforts } : {}),
