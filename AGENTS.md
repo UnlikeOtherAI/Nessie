@@ -103,6 +103,7 @@ Bulk document selection, ZIP downloads, move/delete and their focused checks fol
 - Commit and push after every turn. No exceptions. If there is nothing to commit, skip.
 - Do not mark a PR ready for review until every user-visible string has an accurate translation in every supported language and `pnpm lint:translations` passes; CI must reject missing translations. The raw UI copy CLI gate and its cross-platform regression follow [focused gates](docs/testing/focused-gates.md#ui-copy). Website docs and Solutions follow [website localisation](docs/standards/website-localisation.md).
 - **No screenshots in the repository; each PR embeds only its most significant visible changes, at most 20 final images unless approved** with `gh pr create|edit|comment --attach`, which uploads them to GitHub rather than the repo, and `pnpm lint` rejects any tracked image outside the product asset folders: follow [pull request screenshots](docs/standards/pull-request-screenshots.md).
+- The hourly artifact purge only needs the policy script from main. Keep submodule checkout disabled for its sparse checkout.
 - **Production promotion is exact-SHA gated.** The serialized Deploy workflow
   Server Codex retirement and UOA identity cutover require the protected external compatibility floor (UOA capability `2`) and non-rolling holder stop proof; follow [credential-authority cutover](docs/deployment/server-codex-retirement.md), including its exception to backup rollback.
   promotes the newest commit on `main` that CI has verified — by its own
