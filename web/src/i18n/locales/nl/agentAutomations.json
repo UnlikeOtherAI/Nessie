@@ -39,7 +39,9 @@
     "title": "Postvaklezers",
     "items": [
       "Open het gekoppelde e-mailaccount. Kies bij <strong>Mapacties</strong> een of meer agenten onder <strong>Postvaklezers</strong>.",
-      "Als het postvak IN de actie overneemt, leest elke gekozen agent nieuwe mails waartoe die toegang heeft. Een rechtstreeks voor het postvak IN ingestelde actie gaat voor. Maak de lijst leeg om de standaardactie van de mailbox te herstellen."
+      "Als het postvak IN de actie overneemt, leest elke gekozen agent nieuwe mails waartoe die toegang heeft. Een rechtstreeks voor het postvak IN ingestelde actie gaat voor. Maak de lijst leeg om de standaardactie van de mailbox te herstellen.",
+      "De eigenaar van een privémailbox kiest wie die leest. Teambeheerders kiezen de lezers van een gedeelde mailbox.",
+      "Automatische antwoorden vereisen aparte toestemming. Om een andere agent privéberichten te laten beantwoorden, stop je de automatische antwoorden van de huidige trigger en geef je de vervanger toestemming. Neem in Clients het gesprek over om zelf te antwoorden. Hervat de antwoorden om het terug te geven aan de agent."
     ]
   },
   "schedule": {

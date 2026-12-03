@@ -39,7 +39,9 @@
     "title": "Čitatelia doručenej pošty",
     "items": [
       "Otvorte pripojený e-mailový účet. V časti <strong>Akcie priečinkov</strong> vyberte jedného alebo viacerých agentov v položke <strong>Čitatelia doručenej pošty</strong>.",
-      "Ak priečinok doručenej pošty preberá akciu, každý vybratý agent číta nové správy, ku ktorým má prístup. Prednosť má akcia nastavená priamo pre priečinok. Vyprázdnením zoznamu obnovíte predvolenú akciu schránky."
+      "Ak priečinok doručenej pošty preberá akciu, každý vybratý agent číta nové správy, ku ktorým má prístup. Prednosť má akcia nastavená priamo pre priečinok. Vyprázdnením zoznamu obnovíte predvolenú akciu schránky.",
+      "V súkromnej schránke vyberá agentov jej vlastník. V zdieľanej schránke ich vyberajú správcovia tímu.",
+      "Automatické odpovede vyžadujú samostatné povolenie. Ak chcete zmeniť agenta pre súkromnú poštu, vypnite automatické odpovede súčasného spúšťača a povoľte ich náhradnému. V časti Klienti prevezmite konverzáciu a odpovedzte sami. Obnovením odpovedí ju vrátite agentovi."
     ]
   },
   "schedule": {

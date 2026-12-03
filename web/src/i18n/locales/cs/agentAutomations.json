@@ -39,7 +39,9 @@
     "title": "Agenti pro doručenou poštu",
     "items": [
       "Otevřete připojený e-mailový účet. V části <strong>Akce složek</strong> vyberte jednoho nebo více agentů v položce <strong>Agenti pro doručenou poštu</strong>.",
-      "Pokud složka Doručená pošta akci přebírá, každý vybraný agent čte nové zprávy, ke kterým má přístup. Přednost má akce nastavená přímo pro složku. Vyprázdněním seznamu obnovíte výchozí akci schránky."
+      "Pokud složka Doručená pošta akci přebírá, každý vybraný agent čte nové zprávy, ke kterým má přístup. Přednost má akce nastavená přímo pro složku. Vyprázdněním seznamu obnovíte výchozí akci schránky.",
+      "U soukromé schránky vybírá agenty její vlastník. U sdílené schránky je vybírají správci týmu.",
+      "Automatické odpovědi vyžadují samostatné povolení. Chcete-li změnit agenta, který odpovídá na soukromou poštu, vypněte automatické odpovědi současného spouštěče a povolte je jeho náhradě. V sekci Klienti převezměte konverzaci, abyste mohli odpovědět sami. Obnovením odpovědí ji předáte zpět agentovi."
     ]
   },
   "schedule": {

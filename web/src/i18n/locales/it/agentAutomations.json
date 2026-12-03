@@ -39,7 +39,9 @@
     "title": "Agenti per la posta in arrivo",
     "items": [
       "Apri l’account email collegato. In <strong>Azioni delle cartelle</strong>, scegli uno o più agenti in <strong>Agenti per la posta in arrivo</strong>.",
-      "Se la cartella eredita l’azione, ogni agente selezionato legge le nuove email a cui ha accesso. Un’azione impostata appositamente per la cartella ha la precedenza. Svuota l’elenco per ripristinare l’azione predefinita della casella."
+      "Se la cartella eredita l’azione, ogni agente selezionato legge le nuove email a cui ha accesso. Un’azione impostata appositamente per la cartella ha la precedenza. Svuota l’elenco per ripristinare l’azione predefinita della casella.",
+      "Il proprietario di una casella privata ne sceglie i lettori. Gli amministratori del team scelgono i lettori di una casella condivisa.",
+      "Le risposte automatiche richiedono un’autorizzazione separata. Per cambiare l’agente che risponde alla posta privata, interrompi le risposte automatiche del trigger attuale e autorizza quello sostitutivo. In Clients, prendi in carico la conversazione per rispondere e riattiva le risposte per riaffidarla all’agente."
     ]
   },
   "schedule": {

@@ -39,7 +39,9 @@
     "title": "Agenter som läser inkorgen",
     "items": [
       "Öppna det anslutna e-postkontot. Under <strong>Mappåtgärder</strong> väljer du en eller flera agenter i <strong>Agenter som läser inkorgen</strong>.",
-      "Om inkorgen ärver åtgärden läser varje vald agent ny e-post som den har tillgång till. En särskild åtgärd för inkorgen har företräde. Töm listan för att återställa brevlådans standardåtgärd."
+      "Om inkorgen ärver åtgärden läser varje vald agent ny e-post som den har tillgång till. En särskild åtgärd för inkorgen har företräde. Töm listan för att återställa brevlådans standardåtgärd.",
+      "Ägaren till en privat brevlåda väljer vem som läser den. Teamets administratörer väljer läsare för en delad brevlåda.",
+      "Automatiska svar kräver ett separat tillstånd. För att byta agent som svarar på privat e-post stoppar du automatiska svar för den nuvarande utlösaren och godkänner ersättaren. Ta över samtalet i Clients för att svara själv. Återuppta svaren för att lämna tillbaka samtalet till agenten."
     ]
   },
   "schedule": {

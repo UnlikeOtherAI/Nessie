@@ -39,7 +39,9 @@
     "title": "Lexuesit e postës hyrëse",
     "items": [
       "Hapni llogarinë e lidhur të emailit. Te <strong>Veprimet për dosjet</strong>, zgjidhni një ose më shumë agjentë te <strong>Lexuesit e postës hyrëse</strong>.",
-      "Nëse dosja hyrëse trashëgon veprimin, secili agjent i zgjedhur lexon mesazhet e reja ku ka qasje. Veprimi i caktuar posaçërisht për dosjen ka përparësi. Zbrazeni listën për të rikthyer veprimin e parazgjedhur të kutisë postare."
+      "Nëse dosja hyrëse trashëgon veprimin, secili agjent i zgjedhur lexon mesazhet e reja ku ka qasje. Veprimi i caktuar posaçërisht për dosjen ka përparësi. Zbrazeni listën për të rikthyer veprimin e parazgjedhur të kutisë postare.",
+      "Pronari i kutisë postare private zgjedh lexuesit e saj. Administratorët e ekipit zgjedhin lexuesit e një kutie postare të përbashkët.",
+      "Përgjigjet automatike kërkojnë leje të veçantë. Për të ndryshuar agjentin që u përgjigjet mesazheve private, ndalni përgjigjet automatike të aktivizuesit aktual dhe lejoni zëvendësuesin. Merrni përsipër bisedën te Clients për t’u përgjigjur vetë. Rifilloni përgjigjet për t’ia kthyer agjentit."
     ]
   },
   "schedule": {

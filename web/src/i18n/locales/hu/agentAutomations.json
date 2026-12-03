@@ -39,7 +39,9 @@
     "title": "A beérkező levelek olvasói",
     "items": [
       "Nyissa meg a csatlakoztatott e-mail-fiókot. A <strong>Mappaműveletek</strong> alatt válasszon ki egy vagy több ügynököt <strong>A beérkező levelek olvasói</strong> listában.",
-      "Ha a beérkező mappa örökli a műveletet, minden kiválasztott ügynök azokat az új leveleket olvassa, amelyekhez hozzáfér. A mappához külön beállított művelet elsőbbséget élvez. Ürítse ki a listát a postafiók alapértelmezett műveletének visszaállításához."
+      "Ha a beérkező mappa örökli a műveletet, minden kiválasztott ügynök azokat az új leveleket olvassa, amelyekhez hozzáfér. A mappához külön beállított művelet elsőbbséget élvez. Ürítse ki a listát a postafiók alapértelmezett műveletének visszaállításához.",
+      "A privát postafiók olvasóit a tulajdonosa választja ki. A megosztott postafiók olvasóit a csapat adminisztrátorai állítják be.",
+      "Az automatikus válaszokhoz külön engedély kell. A privát levelekre válaszoló ügynök cseréjéhez állítsa le a jelenlegi indító automatikus válaszait, és engedélyezze az új indítót. A Clients felületén vegye át a beszélgetést, ha saját maga szeretne válaszolni. A válaszok folytatásával visszaadhatja az ügynöknek."
     ]
   },
   "schedule": {

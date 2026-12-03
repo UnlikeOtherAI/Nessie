@@ -39,7 +39,9 @@
     "title": "Qarrejja tal-inbox",
     "items": [
       "Iftaħ il-kont tal-email konness. Taħt <strong>Azzjonijiet għall-folders</strong>, agħżel aġent wieħed jew aktar f’<strong>Qarrejja tal-inbox</strong>.",
-      "Jekk l-inbox tiret l-azzjoni, kull aġent magħżul jaqra l-messaġġi ġodda li għandu aċċess għalihom. Azzjoni speċifika għall-inbox tieħu prijorità. Battal il-lista biex terġa’ tuża l-azzjoni prestabbilita tal-kaxxa postali."
+      "Jekk l-inbox tiret l-azzjoni, kull aġent magħżul jaqra l-messaġġi ġodda li għandu aċċess għalihom. Azzjoni speċifika għall-inbox tieħu prijorità. Battal il-lista biex terġa’ tuża l-azzjoni prestabbilita tal-kaxxa postali.",
+      "Sid kaxxa postali privata jagħżel il-qarrejja tagħha. L-amministraturi tat-tim jagħżlu l-qarrejja ta’ kaxxa postali kondiviża.",
+      "It-tweġibiet awtomatiċi jeħtieġu permess separat. Biex tibdel l-aġent li jwieġeb għall-posta privata, waqqaf it-tweġibiet awtomatiċi tal-iskattatur attwali u agħti permess lis-sostitut. F’Clients, ħu f’idejk il-konversazzjoni biex twieġeb int. Kompli t-tweġibiet biex troddha lill-aġent."
     ]
   },
   "schedule": {
