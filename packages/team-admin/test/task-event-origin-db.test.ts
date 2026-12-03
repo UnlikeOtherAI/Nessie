@@ -328,6 +328,7 @@ runDatabaseTest('a board-source change is the source\'s, wherever the ticket lan
   assert.deepEqual(CreatedTaskEventPayloadSchema.parse(createdEvent?.payload), {
     by: `source:${s.sourceId}`, origin, assigneeUserId: null, boardId: s.boardId, columnId: s.columns.inProgress,
     providerCreatedAt: '2026-09-01T00:00:00.000Z',
+    assignmentRevision: 0, assignmentTriggerIds: [],
   })
 
   await applyInboundItem(prisma, context, item({ stateId: 'state-done', stateName: 'Done', updatedAt: '2026-09-03T00:00:00.000Z' }))

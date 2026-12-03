@@ -241,6 +241,7 @@ export const startRoomHarness = async (options: {
 
     /** The fire the scheduler makes, admission and all. */
     fire: async (room: Room, text: string) => {
+      const trigger = await prisma.agentTrigger.findUniqueOrThrow({ where: { id: room.triggerId } })
       await queueTriggerRun(prisma, {
         admissionPolicy: 'scheduled_fail_closed',
         dedupeKey: `${room.triggerId}:${randomUUID()}`,
@@ -251,6 +252,7 @@ export const startRoomHarness = async (options: {
           agentId: room.agentId,
           config: room.config,
           id: room.triggerId,
+          launchRevision: trigger.launchRevision,
           targetChannelId: room.roomId,
           targetThreadId: room.roomThreadId,
           type: 'scheduled',
