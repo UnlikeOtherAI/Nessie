@@ -220,7 +220,7 @@ extension PhoneStackHost {
 
   func openFromHome(_ path: String) {
     guard let home, path.hasPrefix("/") else { return }
-    guard ChatDestination.owns(path) else {
+    guard ChatPath.canOpenFromChannels(path) else {
       send(home.api.owner, "present-web", path, nil)
       return
     }
@@ -249,7 +249,7 @@ extension PhoneStackHost {
     case "present-web":
       send(home.api.owner, id, value.isEmpty ? (screen?.path ?? "/channels") : value, nil)
     default:
-      // Sections, sheets and anything else that is still a web screen.
+      // The web presenter validates present-message and opens that exact card, including replies.
       send(home.api.owner, id, value, nil)
     }
   }

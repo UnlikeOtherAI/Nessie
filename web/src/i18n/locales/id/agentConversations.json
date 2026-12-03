@@ -7,8 +7,9 @@
   "where": {
     "title": "Di mana menemukannya",
     "items": [
-      "Di versi pratinjau iPhone (iOS 17 atau lebih baru), buka percakapan dari kartu permintaan persetujuan atau izin untuk menanggapi.",
-      "Di iPhone, buka percakapan dan ketuk Pesan untuk melihat bagian lain, seperti berkas. Untuk kembali, ketuk tombol kembali atau usap ke kanan dari tepi kiri layar.",
+      "Di iPhone (pratinjau, iOS 17 atau lebih baru), mulai dari tab <strong>Saluran</strong> dan buka percakapan. Kartu persetujuan dan izin muncul di percakapan, jadi Anda menjawabnya di sana. Anda tidak perlu membuka percakapan di browser.",
+      "Di iPhone, bagian percakapan, seperti <strong>Berkas</strong>, terlihat di dalam percakapan itu sendiri. Pilih satu untuk membukanya. Untuk kembali, ketuk tombol kembali atau geser dari tepi kiri layar.",
+      "Di iPhone, gunakan alat pada kotak pesan untuk tugas seperti melampirkan berkas, menetapkan tujuan, atau memulai riset mendalam. Alat yang muncul bergantung pada agen, tim Anda, dan izin Anda.",
       "Di menu pesan, salin tautannya untuk membuka pesan di tim dan percakapan yang tepat, atau tandai sebagai belum dibaca untuk Anda sendiri.",
       "Buka <strong>Pesan belum dibaca</strong> di <strong>Saluran</strong> untuk melihat pesan yang dihitung pada tab. Ketuk pesan untuk membukanya dalam percakapan. Hanya pesan yang belum dibaca di kanal yang Anda ikuti yang dihitung. Setiap kali Anda bergabung dengan kanal, jumlah pesan yang belum dibaca dimulai dari nol.",
       "Di <strong>Saluran</strong>, setiap bagian yang diciutkan menampilkan jumlah semua item yang belum dibaca di dalamnya.",
@@ -148,7 +149,8 @@
       "Beberapa kartu menawarkan lebih dari satu jawaban. Usulan dari Perancang Agen, misalnya, memiliki <strong>Terima</strong>, <strong>Edit</strong>, dan <strong>Tolak</strong>.",
       "Jika Anda adalah orang yang harus menyetujui tetapi tidak dapat melihat percakapan tersebut, kartunya juga masuk ke percakapan Asisten Pribadi Anda.",
       "Untuk email dari Gmail Anda sendiri, <strong>Setujui, dan jangan tanya lagi</strong> atau <strong>Berhenti bertanya sebelum mengirim email</strong> (<strong>untuk hari ini</strong>, <strong>untuk 30 hari</strong>, atau <strong>sampai saya matikan</strong>) menyimpan sebuah aturan. Anda dapat mencabutnya di <strong>Akun terhubung</strong>. Aturan ini tidak pernah berlaku untuk jadwal atau otomatisasi.",
-      "Tidak ada daftar persetujuan yang terpisah. Persetujuan selalu berada di percakapan asalnya."
+      "Tidak ada daftar persetujuan yang terpisah. Persetujuan selalu berada di percakapan asalnya.",
+      "Jawab kartu persetujuan atau izin dengan kontrol pada kartu itu sendiri, di iPhone maupun di web. Jika kartu meminta Anda masuk ke penyedia, lakukan dari kartu tersebut."
     ],
     "figureAlt": "Kartu dari Perancang Agen yang mengusulkan agen penjualan, dengan Terima, Edit, dan Tolak",
     "figureCaption": "Kartu adalah pertanyaan dan jawabannya dalam satu tempat."
@@ -172,6 +174,7 @@
     "title": "Kartu dan entri aman",
     "items": [
       "Agen menggunakan kartu untuk apa pun yang perlu Anda putuskan atau isi: draf email yang akan dikirim, pilihan di antara beberapa opsi, atau rencana untuk disetujui.",
+      "Jika Nessie tidak dapat menampilkan kartu, Anda akan melihat ringkasan teks di percakapan jika tersedia.",
       "Pilih salah satu opsi pada kartu putih di percakapan. Beberapa kartu memungkinkan Anda memilih lebih dari satu opsi. Setelah jawaban dikirim, percakapan menampilkan siapa yang menjawab.",
       "Pilihan Anda dapat memunculkan kolom lain, misalnya nama ruangan untuk pertemuan tatap muka. Jika Anda mengubah pilihan dan kolom itu menghilang, isinya akan diabaikan.",
       "Buka detail untuk memeriksa data pada kartu tanpa meminta pesan baru dari agen.",
@@ -235,7 +238,8 @@
       "Jika percakapan tidak dapat dimulai, pesan Anda tetap di kotak dan alasannya muncul di atasnya, sehingga tidak ada yang Anda tulis hilang.",
       "Setelah Anda memiliki percakapan dengan agen, halaman pembukanya menampilkan <strong>Mulai dengan percakapan terbaru</strong> di pojok bawah. Saat diaktifkan, memilih agen di menu akan membuka percakapan terbaru Anda, bukan halaman pembuka. Pilih agen itu lagi dari dalam percakapan untuk kembali ke halaman pembuka, tempat Anda dapat mematikannya.",
       "Agen dapat menjadwalkan pekerjaan untuk nanti saat Anda memintanya; lihat <automations>pemicu dan otomatisasi</automations>.",
-      "Untuk membaca atau mengubah instruksi, alat, dan model agen, tekan <strong>Buka halaman agen</strong> di bilah judul percakapan Anda dengannya; lihat <agents>agen</agents>."
+      "Untuk membaca atau mengubah instruksi, alat, dan model agen, tekan <strong>Buka halaman agen</strong> di bilah judul percakapan Anda dengannya; lihat <agents>agen</agents>.",
+      "Percakapan yang berjalan dengan AI lokal hanya dapat menjawab selama model lokal tersedia. Jika tidak menjawab, periksa apakah model berjalan atau coba lagi nanti; lihat <localModels>model lokal</localModels>."
     ]
   }
 }

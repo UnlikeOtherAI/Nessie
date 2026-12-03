@@ -160,6 +160,32 @@ pressed. The app recognizes segments through `DictationSegments` with the
 `transcribeSegment` bridge action; a missing segment index fails the dictation.
 The app's screen and the computer keyboard show elapsed recording time.
 
+## iPhone message box (native chat)
+
+The native iPhone composer (`mobile/modules/nessie-chat/ios/ChatDictation.swift`) makes the same choice as the web
+composer and keeps no engine of its own. Its Swift side asks the app through `ChatDictationBridge.swift` and
+`mobile/src/lib/native-chat-dictation.ts`, which drive the recorder, segment rule, recognizer, dictionary and history
+described above (`DictationCapture` and `DictationSegments`):
+
+- Local English dictation ready and turned on: the whole dictation runs on the phone. Nothing is uploaded and it works
+  offline. Stop inserts the joined text into the composer that started it, never sends it.
+- Local dictation turned off after setup: the team's voice model (`/api/voice/transcriptions`) is the saved choice.
+- Local dictation missing, downloading, failed or unsupported: the composer asks. **Set up dictation** opens the shared
+  setup screen (no microphone, no automatic start); **Use your team's voice model** states that the audio goes to the
+  team's speech service and applies to that composer only. A phone that cannot run it and a team without a voice
+  model get a plain message.
+- A denied microphone offers **Open Settings**. An interruption, the background, a busy recognizer, the one-hour limit
+  and being offline end the dictation with the draft unchanged. Cancel and leaving the screen drop the recording.
+- The separate **Record voice message** attachment stays a file recording; the two never run together.
+
+If a previously connected dictation bridge disconnects, times out or sends an unreadable status,
+the composer leaves the microphone off. Cancelling during team transcription also cancels the pending
+segments. A late response from that recording cannot change the next draft or its recording state.
+
+Builds whose chat module has no dictation half use the team's voice model only. Physical checks: first tap with no
+model, with a downloading model and with a ready model; the team choice; denied microphone; airplane mode with each
+route; a phone call during a recording; the voice message while dictation is idle.
+
 ## Mac and Windows local API
 
 The loopback API is on by default and starts with the app, Nessie desktop or

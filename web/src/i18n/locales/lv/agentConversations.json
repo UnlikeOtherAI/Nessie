@@ -7,8 +7,9 @@
   "where": {
     "title": "Kur to atrast",
     "items": [
-      "iPhone priekšskatījuma versijā (iOS 17 vai jaunākā) atveriet sarunu no apstiprinājuma vai atļauju kartītes, lai atbildētu.",
-      "iPhone tālrunī atveriet sarunu un pieskarieties sadaļai Ziņojumi, lai redzētu arī citas sadaļas, piemēram, failus. Lai atgrieztos, pieskarieties atgriešanās pogai vai velciet no ekrāna kreisās malas pa labi.",
+      "iPhone tālrunī (priekšskatījums, iOS 17 vai jaunāks) sāciet cilnē <strong>Kanāli</strong> un atveriet sarunu. Apstiprinājuma un atļauju kartītes tiek rādītas sarunā, tāpēc atbildat uz tām tur. Sarunu nav jāatver pārlūkprogrammā.",
+      "iPhone tālrunī sarunas sadaļas, piemēram, <strong>Faili</strong>, ir redzamas pašā sarunā. Izvēlieties vienu, lai to atvērtu. Lai atgrieztos, pieskarieties atpakaļ pogai vai velciet no ekrāna kreisās malas.",
+      "iPhone tālrunī izmantojiet ziņojuma lodziņa rīkus tādiem darbiem kā failu pievienošana, mērķa iestatīšana vai padziļinātas izpētes sākšana. Kādi rīki tiek rādīti, atkarīgs no aģenta, jūsu komandas un jūsu atļaujām.",
       "Ziņojuma izvēlnē kopējiet saiti, lai atvērtu ziņojumu attiecīgās komandas sarunā, vai atzīmējiet to sev kā nelasītu.",
       "Sadaļā <strong>Kanāli</strong> atveriet <strong>Nelasītie ziņojumi</strong>, lai redzētu ziņojumus, kas iekļauti cilnē norādītajā skaitā. Pieskarieties ziņojumam, lai to atvērtu sarunā. Tiek skaitītas tikai nelasītās ziņas kanālos, kuros esat dalībnieks. Ikreiz, kad pievienojaties kanālam, nelasīto ziņu skaits sākas no nulles.",
       "Sadaļā <strong>Kanāli</strong> pie katras sakļautās kategorijas ir redzams kopējais nelasīto vienumu skaits tajā.",
@@ -148,7 +149,8 @@
       "Dažas kartītes piedāvā vairāk nekā vienu atbildi. Piemēram, Aģentu dizainera priekšlikumam ir <strong>Pieņemt</strong>, <strong>Rediģēt</strong> un <strong>Noraidīt</strong>.",
       "Ja jums jāapstiprina, bet jūs nevarat redzēt šo sarunu, kartīte nonāk arī jūsu Personīgā asistenta sarunā.",
       "E-pastam no jūsu pašu Gmail <strong>Apstiprināt un vairs nejautāt</strong> vai <strong>Pārstāt jautāt pirms e-pasta sūtīšanas</strong> (<strong>šodienai</strong>, <strong>30 dienām</strong> vai <strong>līdz izslēgšu</strong>) saglabā noteikumu. To var atsaukt sadaļā <strong>Savienotie konti</strong>. Tas nekad neattiecas uz grafiku vai automatizāciju.",
-      "Atsevišķa apstiprinājumu saraksta nav. Tie vienmēr atrodas sarunā, no kuras tie radušies."
+      "Atsevišķa apstiprinājumu saraksta nav. Tie vienmēr atrodas sarunā, no kuras tie radušies.",
+      "Uz apstiprinājuma vai atļaujas kartīti atbildiet ar pašas kartītes vadīklām — iPhone tālrunī tāpat kā tīmeklī. Ja kartīte prasa pieteikties pie pakalpojumu sniedzēja, dariet to no kartītes."
     ],
     "figureAlt": "Kartīte no Aģentu dizainera, kas piedāvā tirdzniecības aģentu, ar pogām Pieņemt, Rediģēt un Noraidīt",
     "figureCaption": "Kartīte ir jautājums un atbilde vienuviet."
@@ -172,6 +174,7 @@
     "title": "Kartītes un drošā ievade",
     "items": [
       "Aģenti izmanto kartītes visam, par ko jums jālemj vai kas jāaizpilda: e-pasta melnrakstam, kas jānosūta, izvēlei starp variantiem, plānam, ko apstiprināt.",
+      "Ja Nessie nevar parādīt kartīti, sarunā redzēsiet tās kopsavilkumu teksta formā, ja tāds ir pieejams.",
       "Sarunas baltajā kartītē izvēlieties atbildi. Dažās kartītēs var izvēlēties vairākus variantus. Pēc atbildes nosūtīšanas sarunā ir redzams, kurš atbildēja.",
       "Atkarībā no izvēles var parādīties papildu lauks, piemēram, telpai, ja tikšanās plānota klātienē. Ja maināt izvēli un lauks pazūd, tajā ievadītā atbilde netiek ņemta vērā.",
       "Izvērsiet detalizēto informāciju, lai apskatītu kartītes datus, neprasot aģentam jaunu ziņu.",
@@ -235,7 +238,8 @@
       "Ja sarunu nevar sākt, jūsu ziņa paliek laukā, un iemesls tiek rādīts virs tās, tāpēc nekas no uzrakstītā netiek zaudēts.",
       "Kad esat sarunājies ar aģentu, tā atvēršanas lapas apakšējā stūrī parādās <strong>Sākt ar jaunāko sarunu</strong>. Ja tas ir ieslēgts, aģenta izvēle izvēlnē atver jūsu jaunāko sarunu, nevis atvēršanas lapu. Lai atgrieztos atvēršanas lapā, sarunā vēlreiz izvēlieties aģentu; tur to var izslēgt.",
       "Aģents var ieplānot darbu vēlākam laikam, ja to lūdzat; skatiet <automations>trigerus un automatizāciju</automations>.",
-      "Lai izlasītu vai mainītu aģenta norādījumus, rīkus un modeli, nospiediet <strong>Atvērt aģenta lapu</strong> savas sarunas ar to virsrakstu joslā; skatiet <agents>aģenti</agents>."
+      "Lai izlasītu vai mainītu aģenta norādījumus, rīkus un modeli, nospiediet <strong>Atvērt aģenta lapu</strong> savas sarunas ar to virsrakstu joslā; skatiet <agents>aģenti</agents>.",
+      "Saruna, kas darbojas ar lokālo MI, var atbildēt tikai tad, kamēr lokālais modelis ir pieejams. Ja tā neatbild, pārbaudiet, vai modelis darbojas, vai mēģiniet vēlāk; skatiet <localModels>lokālos modeļus</localModels>."
     ]
   }
 }

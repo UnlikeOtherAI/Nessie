@@ -40,6 +40,7 @@ import { registerCreateThreadMessageRoute } from './thread-message-create.js'
 import { registerAnnouncementConfirmationRoutes } from './announcement-confirmations.js'
 import { registerThreadReplyRoutes } from './thread-replies.js'
 import { registerThreadActivityRoutes } from './thread-activity.js'
+import { registerThreadCardTextRoute } from './thread-card-text.js'
 import { registerThreadStreamRoute } from './thread-stream.js'
 import { registerUnreadDirectMessageRoutes } from './unread-direct-messages.js'
 import type { RouteDeps } from './types.js'
@@ -93,12 +94,13 @@ export const registerThreadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
       // but a message drawn from sources they cannot reach is still withheld.
       organizationId: actorContext.tenant.organizationId,
       ...(actorContext.actor.actorType === 'user'
-        ? { viewerUserId: actorContext.actor.actorId }
+        ? { viewerUserId: actorContext.actor.actorId, includeAuthorSendKeys: true }
         : {}),
       personDisplays: deps.personDisplays,
       teamId: actorContext.tenant.teamId ?? null,
       uoaIdentity: actorContext.actionContext.uoaIdentity,
     })
+    reply.header('Cache-Control', 'private, no-store')
     return createApiResponse(
       ThreadMessageRecordSchema.array().parse(page.data),
       page.meta,
@@ -106,6 +108,7 @@ export const registerThreadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
   })
 
   registerCreateThreadMessageRoute(app, deps)
+  registerThreadCardTextRoute(app, deps)
   registerAnnouncementConfirmationRoutes(app, deps)
   registerThreadReplyRoutes(app, deps)
   // Live document composition (bootstrap + address-bar retarget). Split out for

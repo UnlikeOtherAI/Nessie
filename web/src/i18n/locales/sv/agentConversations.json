@@ -7,8 +7,9 @@
   "where": {
     "title": "Så hittar du det",
     "items": [
-      "I förhandsversionen för iPhone (iOS 17 eller senare) kan du svara genom att öppna konversationen från kortet som ber om godkännande eller behörighet.",
-      "Öppna en konversation på iPhone och tryck på Meddelanden för att se de andra avsnitten, till exempel filer. Gå tillbaka genom att trycka på bakåtknappen eller svepa in från skärmens vänstra kant.",
+      "På iPhone (förhandsversionen, iOS 17 eller senare) börjar du på fliken <strong>Kanaler</strong> och öppnar konversationen. Godkännande- och behörighetskort visas i konversationen, så du svarar på dem där. Du behöver inte öppna konversationen i en webbläsare.",
+      "På iPhone syns konversationens avsnitt, till exempel <strong>Filer</strong>, i själva konversationen. Välj ett för att öppna det. Gå tillbaka med bakåtknappen eller svep in från skärmens vänstra kant.",
+      "På iPhone använder du verktygen i meddelanderutan för uppgifter som att bifoga filer, sätta ett mål eller starta djupgående research. Vilka verktyg som visas beror på agenten, ditt team och dina behörigheter.",
       "Kopiera länken i meddelandets meny för att öppna det i rätt team och konversation, eller markera det som oläst för dig själv.",
       "Öppna <strong>Olästa meddelanden</strong> i <strong>Kanaler</strong> för att se vilka meddelanden som räknas på fliken. Tryck på ett meddelande för att öppna det i konversationen. Endast olästa meddelanden i kanaler som du är medlem i räknas. Varje gång du går med i en kanal börjar antalet olästa meddelanden på noll.",
       "Under <strong>Kanaler</strong> visar varje hopfällt avsnitt det totala antalet olästa objekt i avsnittet.",
@@ -148,7 +149,8 @@
       "Vissa kort erbjuder mer än ett svar. Agent Designers förslag har till exempel <strong>Acceptera</strong>, <strong>Redigera</strong> och <strong>Neka</strong>.",
       "Om du är den person som ska godkänna men inte kan se den konversationen kommer kortet också till din konversation med din personliga assistent.",
       "För e-post från ditt egna Gmail sparar <strong>Godkänn och fråga inte igen</strong> eller <strong>Sluta fråga innan e-post skickas</strong> (<strong>för idag</strong>, <strong>i 30 dagar</strong> eller <strong>tills jag stänger av det</strong>) en regel. Du kan ta tillbaka den under <strong>Anslutna konton</strong>. Den gäller aldrig ett schema eller en automatisering.",
-      "Det finns ingen separat lista över godkännanden. De finns alltid i den konversation de kom från."
+      "Det finns ingen separat lista över godkännanden. De finns alltid i den konversation de kom från.",
+      "Svara på ett godkännande- eller behörighetskort med kontrollerna på själva kortet, på iPhone som på webben. Om ett kort ber dig logga in hos en leverantör gör du det från kortet."
     ],
     "figureAlt": "Ett kort från Agent Designer som föreslår en säljagent, med Acceptera, Redigera och Neka",
     "figureCaption": "Ett kort är frågan och svaret på samma ställe."
@@ -172,6 +174,7 @@
     "title": "Kort och säker inmatning",
     "items": [
       "Agenter använder kort för allt du ska bestämma eller fylla i: ett e-postutkast att skicka, ett val mellan alternativ, en plan att godkänna.",
+      "Om Nessie inte kan visa ett kort visas en sammanfattning i textform i samtalet, om en sådan finns.",
       "Välj ett alternativ på det vita kortet i samtalet. På vissa kort kan du välja flera. När du skickar ditt svar syns det i samtalet vem som svarade.",
       "Beroende på vad du väljer kan ett nytt fält visas, till exempel för lokalen vid ett möte på plats. Om du ändrar ditt val och fältet försvinner räknas det du skrev där inte med.",
       "Fäll ut detaljerna för att granska uppgifterna på kortet utan att be agenten om ett nytt meddelande.",
@@ -235,7 +238,8 @@
       "Om en konversation inte kan startas stannar ditt meddelande kvar i rutan och skälet visas ovanför den, så ingenting du skrivit går förlorat.",
       "När du har en konversation med en agent visar dess startsida <strong>Börja med senaste konversationen</strong> i nedre hörnet. När det är på öppnar det att välja agenten i menyn din senaste konversation i stället för startsidan. Välj agenten igen inifrån konversationen för att komma tillbaka till startsidan, där du kan stänga av det.",
       "En agent kan schemalägga arbete till senare när du ber om det; se <automations>utlösare och automatiseringar</automations>.",
-      "För att läsa eller ändra en agents instruktioner, verktyg och modell, tryck på <strong>Öppna agentsidan</strong> i namnraden i din konversation med den; se <agents>agenter</agents>."
+      "För att läsa eller ändra en agents instruktioner, verktyg och modell, tryck på <strong>Öppna agentsidan</strong> i namnraden i din konversation med den; se <agents>agenter</agents>.",
+      "En konversation som körs på lokal AI kan bara svara medan den lokala modellen är tillgänglig. Svarar den inte, kontrollera att modellen körs eller försök igen senare; se <localModels>lokala modeller</localModels>."
     ]
   }
 }

@@ -6,7 +6,7 @@ import { APPROVAL_ACTIONS, type ApprovalAction } from '../approval-records.js'
 import { BASIC_CATALOG_ID, readIntegrationUiCards } from '../basic-chat-surface.js'
 import {
   CHAT_CATALOG_ID, chatCatalogDefinition, createChatSurface, readChatComponents,
-  resolveMessageChatComponents, type ChatComponentName,
+  resolveMessageChatComponentPlan, resolveMessageChatComponents, type ChatComponentName,
 } from '../chat-surface.js'
 
 // Keep the enclosing message, referenced resource and thread distinct. None of
@@ -21,6 +21,68 @@ const query = 'release checks'
 const result = { position: 1, title: 'Release checklist', url }
 const call = { voiceSessionId: resource, turnCount: 2, durationMs: 30000, transcriptAttachmentId: revision }
 const integration = { kind: 'integration', productSlug: 'deep-water', status: 'completed', title: 'Release summary' }
+
+test('an unsupported catalog name preserves the valid cards on the same message', () => {
+  const original = createChatSurface(messageId, ref, threadId, 'assistant')!
+  const graph = original.createSurface
+  const future = {
+    ...original,
+    createSurface: {
+      ...graph,
+      dataModel: { ...graph.dataModel, delivery: { newDay: 'Friday' } },
+      components: [
+        { ...graph.components[0], children: ['MessageReference', 'FutureWidget'] },
+        graph.components[1],
+        { id: 'FutureWidget', component: 'FutureWidget', source: { '@path': '/source' },
+          delivery: { '@path': '/delivery' } },
+      ],
+    },
+  }
+  assert.equal(readChatComponents(future, messageId, threadId), undefined)
+  assert.deepEqual(resolveMessageChatComponentPlan(future, messageId, threadId, ref, 'assistant'),
+    { components: ['MessageReference'], unsupported: true })
+  assert.deepEqual(resolveMessageChatComponentPlan(future, resource, threadId, ref, 'assistant'),
+    { components: undefined, unsupported: false })
+})
+
+test('unsupported Basic results stay distinct from supported results and ordinary messages', () => {
+  const basic = {
+    version: '1.0',
+    createSurface: {
+      catalogId: BASIC_CATALOG_ID, surfaceId: 'example',
+      components: [{ id: 'root', component: 'FutureWidget' }],
+    },
+  }
+  const combined = { uiCards: [basic, integration] }
+  assert.deepEqual(resolveMessageChatComponentPlan(undefined, messageId, threadId, combined, 'assistant'),
+    { components: ['IntegrationResults'], unsupported: true })
+  assert.deepEqual(resolveMessageChatComponentPlan(undefined, messageId, threadId, { uiCards: [basic] }, 'assistant'),
+    { components: [], unsupported: true })
+  const wire = createChatSurface(messageId, combined, threadId, 'assistant')
+  assert.deepEqual(resolveMessageChatComponentPlan(wire, messageId, threadId, { uiCards: [basic] }, 'assistant'),
+    { components: [], unsupported: true })
+  assert.deepEqual(resolveMessageChatComponentPlan(undefined, messageId, threadId, { uiCards: [integration] }, 'assistant'),
+    { components: ['IntegrationResults'], unsupported: false })
+  assert.deepEqual(resolveMessageChatComponentPlan(undefined, messageId, threadId, undefined, 'assistant'),
+    { components: [], unsupported: false })
+})
+
+test('the server text presentation marker requests text without drawing a card', () => {
+  const marker = 'CardTextPresentation'
+  const wire = {
+    version: '1.0',
+    createSurface: {
+      catalogId: CHAT_CATALOG_ID, surfaceId: 'message/' + messageId,
+      dataModel: { source: { messageId, threadId } },
+      components: [
+        { id: 'root', component: 'Column', '@catalogId': BASIC_CATALOG_ID, children: [marker] },
+        { id: marker, component: marker, source: { '@path': '/source' } },
+      ],
+    },
+  }
+  assert.deepEqual(resolveMessageChatComponentPlan(wire, messageId, threadId, undefined, 'assistant'),
+    { components: [], unsupported: true })
+})
 
 type Example = { component: ChatComponentName; metadata: Record<string, unknown>; role?: 'user' | 'system'; variant?: string }
 

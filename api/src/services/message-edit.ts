@@ -133,6 +133,7 @@ export const softDeleteMessage = async (
       data: { deletedAt: new Date(), content: '' },
       include: messageInclude,
     })
+    if (existing.role === 'assistant') await tx.messageCardText.deleteMany({ where: { messageId: input.messageId } })
     if (existing.requiresConfirmation && input.actorContext) {
       await writeAuditEntryInTransaction(tx, {
         organizationId: existing.thread.channel.organizationId,

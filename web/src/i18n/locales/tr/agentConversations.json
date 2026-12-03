@@ -7,8 +7,9 @@
   "where": {
     "title": "Nerede bulunur",
     "items": [
-      "iPhone önizleme sürümünde (iOS 17 veya üzeri), onay veya izin isteğine yanıt vermek için karttan konuşmayı açın.",
-      "iPhone’da bir konuşma açın ve dosyalar gibi diğer bölümleri görmek için Mesajlar’a dokunun. Geri dönmek için geri düğmesine dokunun veya ekranın sol kenarından sağa kaydırın.",
+      "iPhone’da (önizleme, iOS 17 veya üzeri) <strong>Kanallar</strong> sekmesinden başlayıp görüşmeyi açın. Onay ve izin kartları görüşmede görünür, bu yüzden onlara orada yanıt verirsiniz. Görüşmeyi tarayıcıda açmanız gerekmez.",
+      "iPhone’da bir görüşmenin bölümleri, örneğin <strong>Dosyalar</strong>, görüşmenin içinde görünür. Açmak için birini seçin. Geri dönmek için geri düğmesine dokunun veya ekranın sol kenarından kaydırın.",
+      "iPhone’da mesaj kutusunun araçlarını dosya eklemek, hedef belirlemek veya derin araştırma başlatmak gibi işler için kullanın. Hangi araçların görüneceği; aracıya, ekibinize ve izinlerinize bağlıdır.",
       "Mesajın menüsünden bağlantısını kopyalayarak mesajı ilgili ekip ve sohbette açabilir veya kendiniz için okunmadı olarak işaretleyebilirsiniz.",
       "Sekmede sayılan iletileri görmek için <strong>Kanallar</strong> içinden <strong>Okunmamış iletiler</strong> bölümünü açın. Bir iletiyi konuşmada açmak için iletiye dokunun. Yalnızca üyesi olduğunuz kanallardaki okunmamış mesajlar sayılır. Bir kanala her katıldığınızda okunmamış mesaj sayısı sıfırdan başlar.",
       "<strong>Kanallar</strong> görünümünde, daraltılan her bölüm içindeki okunmamış öğelerin toplam sayısını gösterir.",
@@ -148,7 +149,8 @@
       "Bazı kartlar birden fazla yanıt sunar. Örneğin Agent Designer’ın önerisinde <strong>Kabul et</strong>, <strong>Düzenle</strong> ve <strong>Reddet</strong> bulunur.",
       "Onaylaması gereken kişi sizseniz ama o sohbeti göremiyorsanız, kart ayrıca Kişisel Asistan sohbetinize de gelir.",
       "Kendi Gmail hesabınızdan gelen e-postalar için <strong>Onayla ve bir daha sorma</strong> ya da <strong>E-posta göndermeden önce sormayı durdur</strong> (<strong>bugün için</strong>, <strong>30 gün için</strong> ya da <strong>ben kapatana kadar</strong>) bir kural kaydeder. Bunu <strong>Bağlı hesaplar</strong> bölümünden geri alabilirsiniz. Hiçbir zaman bir zamanlamaya ya da otomasyona uygulanmaz.",
-      "Ayrı bir onay listesi yoktur. Onaylar her zaman geldikleri sohbettedir."
+      "Ayrı bir onay listesi yoktur. Onaylar her zaman geldikleri sohbettedir.",
+      "Onay veya izin kartına, iPhone’da da web’de de kartın kendi denetimleriyle yanıt verin. Bir kart bir sağlayıcıda oturum açmanızı isterse bunu karttan yapın."
     ],
     "figureAlt": "Agent Designer’dan bir satış ajanı önerisi içeren bir kart; Kabul et, Düzenle ve Reddet seçenekleriyle",
     "figureCaption": "Bir kart, soru ve yanıt tek bir yerde."
@@ -172,6 +174,7 @@
     "title": "Kartlar ve güvenli giriş",
     "items": [
       "Ajanlar, karar vermeniz ya da doldurmanız gereken her şey için kart kullanır: gönderilecek bir e-posta taslağı, seçenekler arasında bir tercih, onaylanacak bir plan.",
+      "Nessie bir kartı gösteremezse, varsa kartın metin özetini konuşmada görürsünüz.",
       "Sohbetteki beyaz karttan bir seçenek belirleyin. Bazı kartlarda birden fazla seçenek belirleyebilirsiniz. Yanıtınızı gönderdiğinizde sohbette kimin yanıt verdiği görünür.",
       "Seçiminize bağlı olarak ek bir alan açılabilir. Örneğin yüz yüze görüşmeyi seçtiğinizde toplantı odası alanı görünebilir. Seçiminizi değiştirince alan kaybolursa o alana yazdığınız yanıt dikkate alınmaz.",
       "Karttaki verileri incelemek için ayrıntıları açın. Bunun için ajandan yeni bir mesaj istemeniz gerekmez.",
@@ -235,7 +238,8 @@
       "Bir ajanla sohbet başlatamazsanız mesajınız kutuda kalır ve nedeni üstünde görünür; böylece yazdığınız hiçbir şey kaybolmaz.",
       "Bir ajanla bir sohbetiniz olduktan sonra, açılış sayfası sağ alt köşede <strong>En son sohbetle başla</strong> seçeneğini gösterir. Açıkken menüden ajanı seçmek, açılış sayfası yerine en son sohbetinizi açar. Açılış sayfasına dönmek ve bunu kapatmak için ajanı sohbetin içinden yeniden seçin.",
       "Sizin istemeniz üzerine bir ajan işi daha sonrası için zamanlayabilir; bkz. <automations>tetikleyiciler ve otomasyonlar</automations>.",
-      "Bir ajanın talimatlarını, araçlarını ve modelini okumak ya da değiştirmek için, onunla sohbetinizin başlık çubuğunda <strong>Ajan sayfasını aç</strong>’a basın; bkz. <agents>ajanlar</agents>."
+      "Bir ajanın talimatlarını, araçlarını ve modelini okumak ya da değiştirmek için, onunla sohbetinizin başlık çubuğunda <strong>Ajan sayfasını aç</strong>’a basın; bkz. <agents>ajanlar</agents>.",
+      "Yerel yapay zekâyla çalışan bir görüşme yalnızca yerel model kullanılabilirken yanıt verebilir. Yanıt vermezse modelin çalıştığını kontrol edin veya daha sonra yeniden deneyin; bkz. <localModels>yerel modeller</localModels>."
     ]
   }
 }

@@ -320,6 +320,7 @@ export const ChannelMessageRow = ({
           ) : message.editedAt ? <span className="text-xs italic text-[color:var(--tx3)]">{t('messageFeed.edited')}</span> : null}
         </div>
         <ChannelMessageBody
+          allowCardText
           projectedReceipt={projectedReceipt}
           readOnly={readOnly}
           viewerCanConfigureAnnouncements={viewerCanConfigureAnnouncements}

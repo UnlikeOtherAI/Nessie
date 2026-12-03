@@ -7,8 +7,9 @@
   "where": {
     "title": "Kur tai rasti",
     "items": [
-      "Bandomojoje „iPhone“ versijoje („iOS 17“ ar naujesnė) atidarykite pokalbį iš patvirtinimo ar leidimų kortelės ir atsakykite.",
-      "„iPhone“ atidarykite pokalbį ir palieskite „Žinutės“, kad pamatytumėte kitas skiltis, pavyzdžiui, failus. Norėdami grįžti, palieskite grįžimo mygtuką arba braukite nuo kairiojo ekrano krašto į dešinę.",
+      "iPhone (peržiūros versijoje, iOS 17 ar naujesnė) pradėkite skirtuke <strong>Kanalai</strong> ir atidarykite pokalbį. Patvirtinimo ir leidimų kortelės rodomos pokalbyje, todėl atsakote ten. Pokalbio atidaryti naršyklėje nereikia.",
+      "iPhone pokalbio skiltys, pavyzdžiui, <strong>Failai</strong>, matomos paties pokalbio viduje. Pasirinkite vieną, kad ją atidarytumėte. Norėdami grįžti, bakstelėkite mygtuką atgal arba perbraukite nuo kairiojo ekrano krašto.",
+      "iPhone naudokite pranešimo lauko įrankius tokiems darbams kaip failų pridėjimas, tikslo nustatymas ar išsamaus tyrimo pradžia. Kokie įrankiai rodomi, priklauso nuo agento, jūsų komandos ir jūsų leidimų.",
       "Žinutės meniu nukopijuokite nuorodą, kuri atveria žinutę reikiamos komandos pokalbyje, arba pažymėkite žinutę kaip neskaitytą sau.",
       "Skiltyje <strong>Kanalai</strong> atidarykite <strong>Neskaityti pranešimai</strong>, kad pamatytumėte, kuriuos pranešimus rodo skirtuko skaitiklis. Bakstelėkite žinutę, kad ją atidarytumėte pokalbyje. Skaičiuojamos tik neperskaitytos žinutės tuose kanaluose, kurių narys esate. Kaskart prisijungus prie kanalo, neperskaitytų žinučių skaičius pradedamas skaičiuoti nuo nulio.",
       "Skiltyje <strong>Kanalai</strong> prie kiekvienos suskleistos kategorijos rodomas bendras joje esančių neskaitytų elementų skaičius.",
@@ -148,7 +149,8 @@
       "Kai kurios kortelės siūlo daugiau nei vieną atsakymą. Pavyzdžiui, Agento kūrėjo pasiūlymas turi <strong>Priimti</strong>, <strong>Redaguoti</strong> ir <strong>Atmesti</strong>.",
       "Jei turite patvirtinti, bet nematote to pokalbio, kortelė atkeliauja ir į jūsų Asmeninio asistento pokalbį.",
       "Laiškams iš savo Gmail paspaudus <strong>Patvirtinti ir daugiau neklausti</strong> arba <strong>Nebeklausti prieš siunčiant laiškus</strong> (<strong>šiandienai</strong>, <strong>30 dienų</strong> arba <strong>kol neišjungsiu</strong>), išsaugoma taisyklė. Ją galite atšaukti skiltyje <strong>Prijungtos paskyros</strong>. Ji niekada netaikoma tvarkaraščiams ar automatizavimams.",
-      "Atskiro patvirtinimų sąrašo nėra. Jie visada yra tame pokalbyje, iš kurio atsirado."
+      "Atskiro patvirtinimų sąrašo nėra. Jie visada yra tame pokalbyje, iš kurio atsirado.",
+      "Į patvirtinimo ar leidimo kortelę atsakykite pačios kortelės valdikliais – iPhone taip pat, kaip ir žiniatinklyje. Jei kortelė prašo prisijungti prie paslaugų teikėjo, tai padarykite iš kortelės."
     ],
     "figureAlt": "Agento kūrėjo kortelė, siūlanti pardavimų agentą, su mygtukais Priimti, Redaguoti ir Atmesti",
     "figureCaption": "Kortelė — klausimas ir atsakymas vienoje vietoje."
@@ -172,6 +174,7 @@
     "title": "Kortelės ir saugus įvedimas",
     "items": [
       "Agentai naudoja korteles viskam, dėl ko turėtumėte nuspręsti ar ką nors užpildyti: laiškų juodraščiui išsiųsti, pasirinkimui tarp variantų, planui patvirtinti.",
+      "Jei „Nessie“ negali parodyti kortelės, pokalbyje matysite jos tekstinę santrauką, jei tokia yra.",
       "Baltoje pokalbio kortelėje pasirinkite atsakymą. Kai kuriose kortelėse galima pasirinkti kelis variantus. Išsiuntus atsakymą, pokalbyje matyti, kas atsakė.",
       "Atsižvelgiant į pasirinkimą, gali atsirasti papildomas laukas, pavyzdžiui, susitikimo patalpai nurodyti, jei susitinkate gyvai. Jei pakeitus pasirinkimą laukas dingsta, jo turinys ignoruojamas.",
       "Išskleiskite išsamią informaciją, kad peržiūrėtumėte kortelės duomenis neprašydami agento naujos žinutės.",
@@ -235,7 +238,8 @@
       "Jei pokalbio pradėti nepavyksta, jūsų žinutė lieka lauke, o priežastis rodoma virš jos, todėl nieko, ką parašėte, neprarandate.",
       "Kai turite pokalbį su agentu, jo atidarymo puslapio apatiniame kampe rodoma <strong>Pradėti nuo naujausio pokalbio</strong>. Jei tai įjungta, pasirinkus agentą meniu atsidaro jūsų naujausias pokalbis, o ne atidarymo puslapis. Norėdami grįžti į atidarymo puslapį, pokalbio viduje vėl pasirinkite agentą; ten galite tai išjungti.",
       "Agentas gali suplanuoti darbą vėliau, kai to paprašote; žr. <automations>paleidikliai ir automatizavimas</automations>.",
-      "Norėdami perskaityti ar pakeisti agento instrukcijas, įrankius ir modelį, pokalbio su juo antraštės juostoje paspauskite <strong>Atidaryti agento puslapį</strong>; žr. <agents>agentai</agents>."
+      "Norėdami perskaityti ar pakeisti agento instrukcijas, įrankius ir modelį, pokalbio su juo antraštės juostoje paspauskite <strong>Atidaryti agento puslapį</strong>; žr. <agents>agentai</agents>.",
+      "Pokalbis, veikiantis su vietiniu DI, gali atsakyti tik tol, kol vietinis modelis pasiekiamas. Jei neatsako, patikrinkite, ar modelis veikia, arba pabandykite vėliau; žr. <localModels>vietinius modelius</localModels>."
     ]
   }
 }

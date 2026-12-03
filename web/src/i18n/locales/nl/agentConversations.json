@@ -7,8 +7,9 @@
   "where": {
     "title": "Waar je het vindt",
     "items": [
-      "Open in de previewversie voor iPhone (iOS 17 of hoger) het gesprek vanuit de kaart met het verzoek om goedkeuring of toestemming om te reageren.",
-      "Open op de iPhone een gesprek en tik op Berichten om andere onderdelen te bekijken, zoals bestanden. Tik op de terugknop of veeg vanaf de linkerrand van het scherm naar rechts om terug te gaan.",
+      "Begin op de iPhone (de preview, iOS 17 of nieuwer) op het tabblad <strong>Kanalen</strong> en open het gesprek. Goedkeurings- en toestemmingskaarten verschijnen in het gesprek, dus je beantwoordt ze daar. Je hoeft het gesprek niet in een browser te openen.",
+      "Op de iPhone zijn de onderdelen van een gesprek, zoals <strong>Bestanden</strong>, zichtbaar in het gesprek zelf. Kies er een om het te openen. Ga terug met de terugknop of veeg vanaf de linkerrand van het scherm.",
+      "Gebruik op de iPhone de hulpmiddelen van het berichtvak voor taken zoals bestanden bijvoegen, een doel instellen of diepgaand onderzoek starten. Welke hulpmiddelen je ziet, hangt af van de agent, je team en je rechten.",
       "Kopieer in het berichtmenu de link om het bericht in het juiste team en gesprek te openen, of markeer het voor jezelf als ongelezen.",
       "Open <strong>Ongelezen berichten</strong> in <strong>Kanalen</strong> om te zien welke berichten meetellen op het tabblad. Tik op een bericht om het in het gesprek te openen. Alleen ongelezen berichten uit kanalen waarvan je lid bent, tellen mee. Telkens als je lid wordt van een kanaal, begint de teller voor ongelezen berichten op nul.",
       "In <strong>Kanalen</strong> toont elke ingeklapte sectie het totale aantal ongelezen items in die sectie.",
@@ -148,7 +149,8 @@
       "Sommige kaarten bieden meer dan één antwoord. Het voorstel van de Agent Designer heeft bijvoorbeeld <strong>Accepteren</strong>, <strong>Bewerken</strong> en <strong>Weigeren</strong>.",
       "Als jij degene bent die moet goedkeuren maar dat gesprek niet kunt zien, komt de kaart ook in je Personal Assistant-gesprek.",
       "Voor e-mail uit je eigen Gmail bewaart <strong>Goedkeuren en niet meer vragen</strong> of <strong>Stop met vragen voordat e-mail wordt verstuurd</strong> (<strong>voor vandaag</strong>, <strong>voor 30 dagen</strong> of <strong>tot ik het uitzet</strong>) een regel. Je trekt die in via <strong>Gekoppelde accounts</strong>. Hij geldt nooit voor een planning of een automatisering.",
-      "Er is geen aparte lijst met goedkeuringen. Ze staan altijd in het gesprek waar ze vandaan komen."
+      "Er is geen aparte lijst met goedkeuringen. Ze staan altijd in het gesprek waar ze vandaan komen.",
+      "Beantwoord een goedkeurings- of toestemmingskaart met de knoppen op de kaart zelf, op de iPhone net als op het web. Vraagt een kaart je om in te loggen bij een aanbieder, doe dat dan vanaf de kaart."
     ],
     "figureAlt": "Een kaart van de Agent Designer met een voorstel voor een verkoopagent, met Accepteren, Bewerken en Weigeren",
     "figureCaption": "Een kaart is de vraag en het antwoord op één plek."
@@ -172,6 +174,7 @@
     "title": "Kaarten en veilige invoer",
     "items": [
       "Agents gebruiken kaarten voor alles wat je moet beslissen of invullen: een concept-e-mail om te versturen, een keuze tussen opties, een plan om goed te keuren.",
+      "Als Nessie een kaart niet kan weergeven, zie je een samenvatting als tekst in het gesprek, als die beschikbaar is.",
       "Kies een optie op de witte kaart in het gesprek. Op sommige kaarten kun je meerdere opties kiezen. Na het versturen van je antwoord is in het gesprek te zien wie heeft geantwoord.",
       "Afhankelijk van je keuze kan er een extra veld verschijnen, bijvoorbeeld voor de ruimte bij een bijeenkomst op locatie. Als je een andere optie kiest en het veld verdwijnt, telt je invoer in dat veld niet mee.",
       "Klap de details uit om de gegevens op de kaart te bekijken zonder de agent om een nieuw bericht te vragen.",
@@ -235,7 +238,8 @@
       "Als een gesprek niet kan worden gestart, blijft je bericht in het vak staan en verschijnt de reden erboven, zodat niets van wat je schreef verloren gaat.",
       "Zodra je een gesprek met een agent hebt, toont zijn openingspagina <strong>Begin met het laatste gesprek</strong> in de onderhoek. Als dit aanstaat, opent het kiezen van de agent in het menu je laatste gesprek in plaats van de openingspagina. Kies de agent opnieuw vanuit dat gesprek om terug te gaan naar de openingspagina, waar je het kunt uitschakelen.",
       "Een agent kan werk voor later inplannen als je dat vraagt; zie <automations>triggers en automatiseringen</automations>.",
-      "Om de instructies, tools en het model van een agent te lezen of te wijzigen, klik je op <strong>Agentpagina openen</strong> in de titelbalk van je gesprek met die agent; zie <agents>agents</agents>."
+      "Om de instructies, tools en het model van een agent te lezen of te wijzigen, klik je op <strong>Agentpagina openen</strong> in de titelbalk van je gesprek met die agent; zie <agents>agents</agents>.",
+      "Een gesprek dat op lokale AI draait, kan alleen antwoorden zolang het lokale model beschikbaar is. Antwoordt het niet, controleer dan of het model draait of probeer het later opnieuw; zie <localModels>lokale modellen</localModels>."
     ]
   }
 }
