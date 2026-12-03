@@ -160,7 +160,9 @@ export const TriggerDetailPage = () => {
 
   // Read-only for anyone but an owner: the server refuses each of these to them.
   const managedName = managedTriggerNameKey(trigger)
-  const actions: PageHeaderAction[] = !isOrganizationAdmin || manualStart || trigger.config?.managedMailSource ? [] : [
+  const readOnly = !isOrganizationAdmin || manualStart
+    || Boolean(trigger.config?.managedMailSource) || !!trigger.retiredAt
+  const actions: PageHeaderAction[] = readOnly ? [] : [
     {
       icon: 'trash',
       id: 'delete-trigger',
@@ -221,7 +223,8 @@ export const TriggerDetailPage = () => {
         <div className="grid gap-4">
           <div className="flex flex-wrap items-center gap-2">
             <Pill height="control" tone={manualStart ? deliveryStatusSentence('delivered').tone : getTriggerTone(trigger)} uppercase={false}>
-              {manualStart ? deliveryStatusSentence('delivered').label : triggerStateSentence(trigger).label}
+              {trigger.retiredAt ? t('detail.ticketTriggerRemoved')
+                : manualStart ? deliveryStatusSentence('delivered').label : triggerStateSentence(trigger).label}
             </Pill>
             <p className="text-sm text-[color:var(--tx3)]">{manualStart ? t('detail.privateManualStartDescription') : trigger.type === 'manual' ? t('typeLabels.manual') : getTriggerTypeLabel(trigger)}</p>
           </div>
