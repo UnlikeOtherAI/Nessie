@@ -155,12 +155,14 @@ export const documentPublicationPolicy = async (
   prisma: KnowledgeRouteDeps['prisma'], actor: AuthorizedActionContext, page: KnowledgePageRecord, space: KnowledgeSpaceRecord,
 ): Promise<PolicyDecision> => {
   const target = { ...actor, tenant: { ...actor.tenant, projectId: parseProjectId(page.projectId) },
-    actionContext: { ...actor.actionContext, agentId: space.ownerAgentId ? parseAgentId(space.ownerAgentId) : undefined } }
+    actionContext: { ...actor.actionContext,
+      agentId: space.ownerAgentId ? parseAgentId(space.ownerAgentId) : undefined } }
   const decision = await checkPolicy(prisma, target, 'knowledge_page', 'approve')
   if (decision.reasonCode !== 'NO_MATCHING_ALLOW' || !space.ownerAgentId || actor.actor.actorType !== 'user') return decision
   const owner = await prisma.agent.findFirst({
     where: {
-      id: space.ownerAgentId, organizationId: actor.tenant.organizationId, ...agentInTeamWhere(selectedTeamIdOf(actor.tenant)),
+      id: space.ownerAgentId, organizationId: actor.tenant.organizationId,
+        ...agentInTeamWhere(selectedTeamIdOf(actor.tenant)),
       ownerUserId: actor.actor.actorId, parentAgentId: null, systemManaged: false, deletedAt: null,
     },
     select: { id: true },
@@ -217,7 +219,8 @@ export const createKnowledgeAccess = (deps: KnowledgeRouteDeps) => {
 
   // Build the live organization proof once, then reuse it for the document
   // basis and ordinary space entitlement. UOA remains the authority for both.
-  const buildViewer = async (actorContext: AuthorizedActionContext, prepared?: LiveEntitlements): Promise<SpaceViewer> => {
+  const buildViewer = async (actorContext: AuthorizedActionContext,
+    prepared?: LiveEntitlements): Promise<SpaceViewer> => {
     enterKnowledgeInferenceActorContext(actorContext)
     const { actorType, actorId } = actorContext.actor
     const principal: SpaceViewerPrincipal =

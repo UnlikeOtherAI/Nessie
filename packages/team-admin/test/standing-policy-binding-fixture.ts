@@ -154,6 +154,7 @@ export const enableTicketQuestionWakeGrant = async (prisma: PrismaClient, machin
   const descriptor = ExecutorCapabilityDescriptorSchema.parse(latest.descriptor)
   if (!descriptor.codingSessions || latest.reviewStatus !== 'active') throw new Error('Fixture needs a reviewed coding bridge')
   await prisma.executorCapabilityRevision.update({ where: { id: latest.id }, data: {
-    descriptor: { ...descriptor, codingSessions: { ...descriptor.codingSessions, ticketQuestions: true } } as Prisma.InputJsonValue,
+    descriptor: { ...descriptor,
+      codingSessions: { ...descriptor.codingSessions, ticketQuestions: true } } as Prisma.InputJsonValue,
   } })
 }

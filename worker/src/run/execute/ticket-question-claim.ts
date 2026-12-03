@@ -37,7 +37,8 @@ export const claimRunJobExecution = async (
     // Another admitting worker may already have withdrawn a folded event.
     // Read the exact trigger and delivery this claim takes, even if this check withdrew nothing.
     const run = await tx.run.findUniqueOrThrow({
-      where: { id: runId }, select: { triggerDeliveryId: true, triggerMessage: { select: { content: true, metadata: true } } },
+      where: { id: runId },
+        select: { triggerDeliveryId: true, triggerMessage: { select: { content: true, metadata: true } } },
     })
     return { claim, run }
   }).catch((error: unknown) => {
@@ -55,5 +56,6 @@ export const claimRunJobExecution = async (
   if (!claim.claimed) return { claim: { ...claim, token: null } }
   registerExecutorFence(runId, token)
   if (run) context.run.triggerDeliveryId = run.triggerDeliveryId
-  return { claim: { claimed: true, priorStatus: claim.priorStatus, token }, ...(run?.triggerMessage ? { kickoff: run.triggerMessage } : {}) }
+  return { claim: { claimed: true, priorStatus: claim.priorStatus, token },
+    ...(run?.triggerMessage ? { kickoff: run.triggerMessage } : {}) }
 }

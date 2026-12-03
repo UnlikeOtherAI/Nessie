@@ -232,7 +232,8 @@ const approvalDisplayContext = (approval: {
 }
 
 const publicationResult = (approval: {
-  action: string; status: string; effectCompletedAt?: Date | null; documentPublicationOutcome?: DocumentPublicationOutcome | null
+  action: string; status: string; effectCompletedAt?: Date | null;
+    documentPublicationOutcome?: DocumentPublicationOutcome | null
 }) => {
   if (approval.documentPublicationOutcome) return { documentPublicationOutcome: approval.documentPublicationOutcome }
   if (approval.action === APPROVAL_ACTIONS.knowledgePagePublish) {

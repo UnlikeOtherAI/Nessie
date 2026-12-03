@@ -125,7 +125,8 @@ test('only a system kickoff made entirely of questions for the polled ticket ses
     { ...row, interactive: true },
     { ...row, message: { ...row.message, role: 'user' } },
     { ...row, actorContext: { actionContext: { ticketWorkId: OWNER } } },
-    { ...row, message: { ...row.message, metadata: { ticketWorkKickoff: { workId: OTHER, events: [questionEvent] } } } },
+    { ...row, message: { ...row.message,
+      metadata: { ticketWorkKickoff: { workId: OTHER, events: [questionEvent] } } } },
   ]
   for (const steer of steers) assert.equal(await pendingChecks(() => [row, steer]).personWrote(SESSION), true)
   assert.equal(await pendingChecks(() => [questionRow([questionEvent, questionEvent])]).personWrote(SESSION), false)

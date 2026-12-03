@@ -18,7 +18,8 @@ export type Seed = {
   userId: string
 }
 
-export const seed = async (prisma: PrismaClient, external?: { organizationId: string; subject: string }): Promise<Seed> => {
+export const seed = async (prisma: PrismaClient,
+  external?: { organizationId: string; subject: string }): Promise<Seed> => {
   const org = await prisma.organization.create({ data: { name: `pub ${randomUUID()}`, externalOrgId: external?.organizationId } })
   const project = await prisma.project.create({ data: { name: 'p', organizationId: org.id } })
   const user = await prisma.user.create({

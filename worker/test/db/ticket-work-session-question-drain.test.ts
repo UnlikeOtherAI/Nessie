@@ -17,7 +17,8 @@ for (const scenario of ['cleared', 'replaced', 'outstanding'] as const) {
       const report = (ticketQuestionId?: string) => reportFrom(prisma, machine, bridgeReport([
         { ownerKey, sessionId, status: 'working', turn: 3, ...(ticketQuestionId ? { ticketQuestionId } : {}) },
       ]))
-      const wakeCount = async () => (await prisma.agentTicketWork.findUniqueOrThrow({ where: { id: workId } })).wakeCount
+      const wakeCount = async () =>
+        (await prisma.agentTicketWork.findUniqueOrThrow({ where: { id: workId } })).wakeCount
       const delivery = (id: string) => prisma.agentTriggerDelivery.findFirstOrThrow({
         where: { triggerId: world.triggerId, dedupeKey: `session:${sessionId}:3:${id}` },
       })
@@ -43,7 +44,8 @@ for (const scenario of ['cleared', 'replaced', 'outstanding'] as const) {
       const kickoff = () => prisma.message.findUniqueOrThrow({ where: { id: pending.messageId } })
       const questionIds = async () => {
         const metadata = (await kickoff()).metadata as { ticketWorkKickoff: unknown }
-        return TicketWorkKickoffMetadataSchema.parse(metadata.ticketWorkKickoff).events.map(event => event.session?.questionId)
+        return TicketWorkKickoffMetadataSchema.parse(metadata.ticketWorkKickoff).events.map(event =>
+          event.session?.questionId)
       }
       assert.deepEqual(await questionIds(), scenario === 'replaced' ? [first, latest] : [first])
       assert.equal(await wakeCount(), before + 1)

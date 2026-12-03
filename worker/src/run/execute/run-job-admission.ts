@@ -89,7 +89,8 @@ export const admitRunJob = async (
   // claim below: only a stale executor heartbeat permits crash recovery.
   const existingRun = await deps.prisma.run.findUnique({
     where: { id: payload.runId },
-    select: { ticketWorkId: true, triggerMessageId: true, status: true, finishedAt: true, delegationRootRunId: true, continuationOfRunId: true },
+    select: { ticketWorkId: true, triggerMessageId: true, status: true, finishedAt: true,
+      delegationRootRunId: true, continuationOfRunId: true },
   })
   if (
     existingRun
@@ -116,13 +117,15 @@ export const admitRunJob = async (
   }
   if (existingRun?.status === 'pending' && existingRun.ticketWorkId && existingRun.triggerMessageId === payload.messageId) {
     const result = await deps.prisma.$transaction(tx => revalidateClaimedTicketQuestions(tx, { runId: context.run.id,
-      agentId: context.agent.id, threadId: context.run.threadId, workId: existingRun.ticketWorkId!, messageId: payload.messageId }))
+      agentId: context.agent.id, threadId: context.run.threadId,
+        workId: existingRun.ticketWorkId!, messageId: payload.messageId }))
     if (result === 'cancelled') {
       await finishWithdrawnQuestionRun(deps, context)
       return null
     }
     if (result === 'updated') {
-      const refreshed = await deps.prisma.run.findUniqueOrThrow({ where: { id: context.run.id }, select: { triggerDeliveryId: true } })
+      const refreshed = await deps.prisma.run.findUniqueOrThrow({ where: { id: context.run.id },
+        select: { triggerDeliveryId: true } })
       context.run.triggerDeliveryId = refreshed.triggerDeliveryId
     }
   }

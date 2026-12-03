@@ -20,7 +20,8 @@ test('both ticket operations recheck the work, computer, role, opt-in and caller
     trigger: { enabled: true, status: 'active', agentId } }
   const origin = { executorId, startedAt: new Date().toISOString(), policyId: randomUUID() }
   const db = { executorBinding: { findUnique: async () => binding },
-    agentTicketWork: { findUnique: async () => work, findFirst: async (query: { where: { sessionIds: { has: string } } }) =>
+    agentTicketWork: { findUnique: async () => work,
+      findFirst: async (query: { where: { sessionIds: { has: string } } }) =>
       query.where.sessionIds.has === sessionId ? { sessionOrigins: { [sessionId]: origin } } : null },
     run: { findUnique: async () => ({ agentId, threadId, triggerMessage: { role: 'system', metadata: {
       ticketWorkKickoff: { workId, events: [{ reason: 'reminder', at: new Date().toISOString(), text: 'Check the session' }] },

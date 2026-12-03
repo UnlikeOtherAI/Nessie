@@ -164,7 +164,8 @@ export type TicketWorkMachineState = 'free' | 'held' | 'quota' | 'offline' | 'go
 
 const machineState = async (
   tx: Prisma.TransactionClient,
-  input: { executorId: string; maxLiveSessions: number | null; now: Date; own: boolean; ownerKey: string; workId: string },
+  input: { executorId: string; maxLiveSessions: number | null; now: Date; own: boolean;
+    ownerKey: string; workId: string },
 ): Promise<TicketWorkMachineState> => {
   const executor = await tx.executor.findUnique({
     where: { id: input.executorId },
