@@ -143,8 +143,7 @@ export const pendingRunSweepAdmission = () => {
 export const settleStalePendingTriggerDeliveries = async (
   tx: Prisma.TransactionClient, rejected: bigint[],
 ): Promise<void> => {
-  // A direct adoption is unique by delivery ID. A batched adoption belongs
-  // to this pending marker's thread. Preserve either, even after completion.
+  // Preserve any adopted receipt, even after its run or workflow completes.
   await tx.$executeRaw(Prisma.sql`
     UPDATE agent_trigger_deliveries delivery
     SET status = 'skipped', error_message = 'trigger_paused', next_retry_at = NULL
@@ -152,11 +151,7 @@ export const settleStalePendingTriggerDeliveries = async (
     WHERE p.seq IN (${Prisma.join(rejected)}) AND delivery.id = p.trigger_delivery_id
       AND delivery.status IN ('pending', 'delivered')
       AND EXISTS (${staleStandingDelivery})
-      AND NOT EXISTS (SELECT 1 FROM runs r WHERE r.trigger_delivery_id = delivery.id)
-      AND NOT EXISTS (
-        SELECT 1 FROM runs r WHERE r.thread_id = p.thread_id AND r.agent_id = p.agent_id
-          AND delivery.id = ANY(r.drained_trigger_delivery_ids)
-      )
+      AND NOT trigger_delivery_has_adoption(delivery.id)
   `)
 }
 

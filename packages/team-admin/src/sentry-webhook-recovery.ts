@@ -49,6 +49,7 @@ export const rearmSentryWebhookDeliveries = async (
     WHERE rule.id = ${triggerId}::uuid AND delivery.trigger_id = rule.id
       AND rule.enabled AND rule.status = 'active' AND rule.type = 'webhook' AND rule.config ? 'sentry'
       AND delivery.status = 'failed' AND delivery.source IN ('webhook', 'sentry:issue')
-      AND NOT EXISTS (SELECT 1 FROM runs WHERE trigger_delivery_id = delivery.id)
+      AND delivery.delivered_at IS NULL AND delivery.next_retry_at IS NULL
+      AND sentry_delivery_is_unclaimed(delivery.id)
   `)
 }

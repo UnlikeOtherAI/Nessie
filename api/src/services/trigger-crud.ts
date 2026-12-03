@@ -324,7 +324,7 @@ export const resumeAgentTrigger = async (
       },
     })
     if (claimed.count === 0) return null
-    if (sentry) {
+    if (sentry && existing.status === 'error' && existing.healthReason) {
       await rearmSentryWebhookDeliveries(tx, triggerId)
       return tx.agentTrigger.findUniqueOrThrow({ where: { id: triggerId } })
     }
