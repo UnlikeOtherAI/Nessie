@@ -6,17 +6,21 @@ import { reviewedCampaign } from '../advertising-campaign.js'
 import { autoReviewRule, suspendedApproval } from './tool-authorization.assertions.js'
 
 test('a campaign edit binds the reviewed revision to the original human even when automatic review allows it', async () => {
-  const name = 'adgoes_campaign_update'
   const revision = '2026-11-30T12:00:00.000Z'
   const scope = { projectId: 'client-a', campaignId: 'spring' }
   const row = { project_id: scope.projectId, id: scope.campaignId, status: 'DRAFT', updated_at: revision }
-  const input = { toolName: name, advertisingWriteNames: [name],
-    mcpTools: { [name]: { inputSummary: name, success: true, output: 'changed' } },
-    rules: [autoReviewRule(name)], reviewer: 'allow' as const,
-    readAdvertisingReview: async (args: Record<string, unknown>) => reviewedCampaign(args, row)
-      ? { advertisingCampaignRevision: row.updated_at } : null }
-  for (const edit of [{ valueProposition: 'Approved brief' },
-    { estimation_snapshot: { scenarios: { base: 20 }, confidence: { score: 75, level: 'high' } } }]) {
+  const cases: [string, Record<string, unknown>][] = [
+    ['adgoes_campaign_update', { valueProposition: 'Approved brief' }],
+    ['adgoes_campaign_update', { estimation_snapshot: { scenarios: { base: 20 }, confidence: { score: 75, level: 'high' } } }],
+    ['adgoes_campaign_details_update', { subtitle: 'Reviewed subtitle' }],
+    ['adgoes_campaign_copy_update', { language: 'fr', platforms: { reddit: { title: 'Lire' } } }],
+  ]
+  for (const [name, edit] of cases) {
+    const input = { toolName: name, advertisingWriteNames: [name],
+      mcpTools: { [name]: { inputSummary: name, success: true, output: 'changed' } },
+      rules: [autoReviewRule(name)], reviewer: 'allow' as const,
+      readAdvertisingReview: async (args: Record<string, unknown>) => reviewedCampaign(args, row, name)
+        ? { advertisingCampaignRevision: row.updated_at } : null }
     row.updated_at = revision
     const args = { ...scope, ...edit, expectedUpdatedAt: revision }
     const parked = await runLoop({ ...input, toolArgs: args })
