@@ -5,7 +5,7 @@ import {
   WORKFLOW_OVERLAP_SKIP_REASON,
   admitWorkflowRunUnderOverlap,
   collectWorkflowTaintedRefs,
-  EXPLICIT_START_DELIVERY,
+  isManualWorkflowActor,
   parseWorkflowConcurrency,
   redactWorkflowSecretValues,
   recordManualStartDelivery,
@@ -181,6 +181,8 @@ export const retryWorkflowRun = async (
     manualActionKey?: string
   } = {},
 ): Promise<WorkflowRunRecord | null> => {
+  const manualActionKey = input.recovery ? undefined : input.manualActionKey
+  if (manualActionKey !== undefined && !isManualWorkflowActor(actorContext)) return null
   // The overlap lock keys on the installation, so resolve it first (the
   // authoritative re-read happens inside the transaction below).
   const runInstallation = await prisma.workflowRun.findFirst({
@@ -219,7 +221,6 @@ export const retryWorkflowRun = async (
         startedByActorType: true,
         triggerDeliveryId: true,
         triggerId: true,
-        triggerDelivery: { select: { source: true } },
       },
     })
     if (!existing) {
@@ -262,12 +263,9 @@ export const retryWorkflowRun = async (
       )
     }
 
-    const independent = !existing.parentRunId && !existing.planId && !existing.planStepId
-      && ((!existing.triggerId && !existing.triggerDeliveryId)
-        || existing.triggerDelivery?.source === EXPLICIT_START_DELIVERY)
-    const receipt = independent && !input.recovery && input.manualActionKey && actorContext.actor.actorType === 'user'
+    const receipt = manualActionKey !== undefined
       ? await recordManualStartDelivery(tx, actorContext, { workflowInstallationId: installation.id }, {
-        kind: 'workflow_retry', subjectId: existing.id, actionKey: input.manualActionKey,
+        kind: 'workflow_retry', subjectId: existing.id, actionKey: manualActionKey,
       })
       : undefined
     if (receipt?.replay) {
@@ -306,9 +304,9 @@ export const retryWorkflowRun = async (
         triggerId: receipt?.triggerId ?? existing.triggerId,
         triggerDeliveryId: receipt?.triggerDeliveryId ?? existing.triggerDeliveryId,
         retriedFromWorkflowRunId: existing.id,
-        parentRunId: existing.parentRunId,
-        planId: existing.planId,
-        planStepId: existing.planStepId,
+        parentRunId: receipt ? null : existing.parentRunId,
+        planId: receipt ? null : existing.planId,
+        planStepId: receipt ? null : existing.planStepId,
         // W25: a retry answers the same origin as the run it replaces.
         originChannelId: existing.originChannelId,
         originThreadId: existing.originThreadId,
