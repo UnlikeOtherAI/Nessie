@@ -74,7 +74,7 @@ export const CLIENTS_MANAGEMENT_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   },
   {
     ...management, id: CLIENTS_EMAIL_ACCOUNT_MANAGE_TOOL_ID, label: 'Manage Email Accounts',
-    summary: 'List, read and edit connected email accounts; never a password or a mail server.',
+    summary: 'List, read and edit connected email accounts; never a password or mail server.',
     description: 'Work on the email accounts connected in Clients as the live requesting person, inside their '
       + 'selected team. account_list returns the team’s shared IMAP/SMTP accounts they can see and their own '
       + 'accounts this agent is allowed to use. account_get returns one account they may edit, with '
@@ -88,7 +88,7 @@ export const CLIENTS_MANAGEMENT_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   },
   {
     ...management, id: CLIENTS_WORKSPACE_READ_TOOL_ID, label: 'Read Across Clients',
-    summary: 'Find and run any Clients read: inbox, outbox, people, lists, campaigns, channels, forms, phone.',
+    summary: 'Find and run any Clients read: inbox, people, lists, campaigns, channels, phone.',
     description: 'Everything a person can look at in Clients, as the live requesting person in their selected '
       + 'team. tools_list returns the Clients sections, or one section’s tools with their effects when section '
       + 'is given. tools_describe returns the descriptions and exact input schemas of up to 8 named tools. '
@@ -100,7 +100,7 @@ export const CLIENTS_MANAGEMENT_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   },
   {
     ...management, id: CLIENTS_WORKSPACE_CHANGE_TOOL_ID, label: 'Change Across Clients',
-    summary: 'Run any other Clients change or removal by name, after the person approves that exact call.',
+    summary: 'Run any other Clients change by name, once the person approves that exact call.',
     description: 'Everything a person can change in Clients except sending, as the live requesting person in '
       + 'their selected team. Find the tool and its schema with clients_workspace_read first. tool_write runs '
       + 'one tool whose effect is write, tool_delete one whose effect is delete, with arguments matching its '
