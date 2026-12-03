@@ -806,6 +806,20 @@ try {
     assert.equal(assignments[0].body.assigneeAgentId, '30000000-0000-4000-8000-000000000001')
     await recover.close()
 
+    const retry = await open(desktop, 'scenario=details&work=skipped-assignable&assignFailOnce=1')
+    const retryWrites = async () => (await calls(retry)).filter(row =>
+      row.method === 'POST' && row.path.endsWith('/assign'))
+    await retry.getByRole('button', { name: 'Assign to Perf agent' }).click()
+    const retryButton = retry.getByRole('button', { name: 'Retry', exact: true })
+    await retryButton.waitFor()
+    assert.equal((await retryWrites()).length, 1)
+    await retryButton.click()
+    await retry.waitForFunction(() => window.taskDialogCalls.filter(row =>
+      row.method === 'POST' && row.path.endsWith('/assign')).length === 2)
+    await retry.getByText('Saved', { exact: true }).waitFor()
+    assert.deepEqual((await retryWrites()).map(row => row.body), [assignments[0].body, assignments[0].body])
+    await retry.close()
+
     for (const [state, status, label] of [
       ['active', 'active', 'Perf agent · working'],
       ['stopped', 'failed', 'Perf agent · stopped — its wakes are used up'],
