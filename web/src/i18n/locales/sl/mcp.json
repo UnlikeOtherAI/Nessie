@@ -346,6 +346,11 @@
     }
   },
   "inbound": {
+    "teamAvatar": {
+      "heading": "Zamenjajte avatar ekipe",
+      "consent": "Odprite ekipo in povežite ali ponovno povežite program. Na Nessiejevem zaslonu za odobritev izberite trenutno ekipo in dovolite zamenjavo avatarja. Če želite preklicati dovoljenje, prekličite povezavo programa v varnostnih nastavitvah.",
+      "upload": "Prosite program, naj zamenja avatar. Orodje <code>nessie_team_avatar_upload</code> sprejema PNG, JPEG ali WebP do 1 MiB v kodiranju Base64 v polju <code>contentBase64</code>."
+    },
     "heading": "Povezovanje zunanjega agenta z Nessie",
     "intro": "Drugi smer. Nessie poganja lasten strežnik MCP na <code>POST /mcp</code> prek streamable HTTP in je brez stanja: vsak klic nosi svojo poverilnico in razreši svojega akterja, zato ni seje, s katero bi odjemalca pripeli na eno kopijo. ChatGPT, Claude, Claude Code, Codex ali agent na nečjem prenosniku lahko delajo na vaših tablah, dokumentih in strankah iz katerega koli orodja, ki ga oseba že uporablja. Korak za korakom za vsako aplikacijo je <connect>Povežite ChatGPT, Claude in druge aplikacije z UI</connect>.",
     "credential": {

@@ -92,6 +92,7 @@ export const mintAgentAccessCredential = async (
     resourceOrigin?: string | null
     resourceTeamId?: string | null
     allTeams?: boolean
+    teamAvatarUpload?: boolean
     label: string
     /**
      * The OAuth client a credential from the authorization-code grant is
@@ -129,8 +130,10 @@ export const mintAgentAccessCredential = async (
   // stays bound to the approver's sign-in deadline.
   const granted = (refreshes || input.allTeams) && input.grant && authority.identity
     ? await issueAgentConnectionGrant(prisma, input.grant.deps, { identity: authority.identity,
-      approvalId: input.grant.approvalId, connectionId: credentialId, allTeams: input.allTeams })
+      approvalId: input.grant.approvalId, connectionId: credentialId, allTeams: input.allTeams,
+      teamAvatarUpload: input.teamAvatarUpload })
     : null
+  if (input.teamAvatarUpload && !granted) throw new DelegatedCredentialAuthorityError('UOA_DELEGATION_REQUIRED')
   if (input.allTeams && authority.identity && !granted) throw new DelegatedCredentialAuthorityError('UOA_AUTHORIZATION_UNAVAILABLE')
   const uoaIdentity = granted?.identity ?? authority.identity
   const expiresAt = granted?.expiresAt ?? new Date(Math.min(Date.now() + (input.ttlMs ?? AGENT_CREDENTIAL_TTL_MS),

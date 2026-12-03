@@ -10,7 +10,7 @@ test('every exported MCP tool is assigned to exactly one section', async () => {
   assert.deepEqual(sections.map(section => section.id), [
     'projects', 'documents', 'tables', 'agents', 'calendar', 'coding-sessions', 'finance', 'website', 'mail',
     'clients-inbox',
-    'clients-outbox', 'clients-people', 'clients-campaigns', 'clients-channels', 'clients-phone',
+    'clients-outbox', 'clients-people', 'clients-campaigns', 'clients-channels', 'clients-phone', 'team',
   ])
   const assigned = new Map<string, string>()
   for (const { id, tools } of sections) {

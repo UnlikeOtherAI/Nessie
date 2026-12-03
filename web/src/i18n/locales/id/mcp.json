@@ -346,6 +346,11 @@
     }
   },
   "inbound": {
+    "teamAvatar": {
+      "heading": "Ganti avatar tim",
+      "consent": "Buka tim lalu hubungkan atau hubungkan kembali program Anda. Pada layar persetujuan Nessie, pilih tim saat ini dan izinkan penggantian avatar. Untuk menarik izin, cabut koneksi program di pengaturan keamanan.",
+      "upload": "Minta program mengganti avatar. Alat <code>nessie_team_avatar_upload</code> menerima PNG, JPEG, atau WebP hingga 1 MiB yang dikodekan dengan Base64 di <code>contentBase64</code>."
+    },
     "heading": "Menghubungkan agen luar ke Nessie",
     "intro": "Arah sebaliknya. Nessie menjalankan server MCP sendiri di <code>POST /mcp</code>, melalui HTTP streamable, dan bersifat stateless: setiap panggilan membawa kredensialnya sendiri dan menentukan aktornya sendiri, sehingga tidak ada sesi yang dapat dikunci ke satu replika. ChatGPT, Claude, Claude Code, Codex, atau agen di laptop seseorang dapat bekerja pada papan, dokumen, dan pelanggan Anda dari dalam alat apa pun yang sudah dipakai orang itu. Langkah demi langkah untuk setiap aplikasi ada di <connect>Hubungkan ChatGPT, Claude, dan aplikasi AI lainnya</connect>.",
     "credential": {

@@ -819,6 +819,10 @@
     }
   },
   "pairedAgents": {
+    "teamAvatar": {
+      "label": "Nahradit avatar týmu",
+      "detail": "Povolte programu {{program}} nahradit avatar týmu {{team}} v organizaci {{organization}}, dokud je toto připojení aktivní."
+    },
     "lifecycle": {
       "active": "Aktivní",
       "expired": "Platnost vypršela",

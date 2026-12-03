@@ -346,6 +346,11 @@
     }
   },
   "inbound": {
+    "teamAvatar": {
+      "heading": "Bytt teamets avatar",
+      "consent": "Åpne teamet og koble til programmet på nytt eller for første gang. Velg gjeldende team på godkjenningsskjermen i Nessie og tillat bytte av avatar. Opphev programmets tilkobling i sikkerhetsinnstillingene for å trekke tilbake tillatelsen.",
+      "upload": "Be programmet bytte avatar. Verktøyet <code>nessie_team_avatar_upload</code> tar imot PNG, JPEG eller WebP på opptil 1 MiB, kodet som Base64 i <code>contentBase64</code>."
+    },
     "heading": "Koble en ekstern agent til Nessie",
     "intro": "Den andre retningen. Nessie kjører en egen MCP-server på <code>POST /mcp</code>, over streamable HTTP, og den er tilstandsløs: hvert kall bærer sin egen legitimasjon og finner sin egen aktør, så det finnes ingen økt å feste en klient til én replika. ChatGPT, Claude, Claude Code, Codex eller en agent på noens bærbare kan arbeide med tavlene, dokumentene og kundene dine fra innsiden av verktøyet personen allerede bruker. Trinn for trinn for hver app står under <connect>Koble til ChatGPT, Claude og andre KI-apper</connect>.",
     "credential": {

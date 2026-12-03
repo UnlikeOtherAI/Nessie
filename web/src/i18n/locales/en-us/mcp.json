@@ -346,6 +346,11 @@
     }
   },
   "inbound": {
+    "teamAvatar": {
+      "heading": "Replace a team avatar",
+      "consent": "Open the team and connect or reconnect your program. On the Nessie approval screen, choose the current team and tick Replace the team avatar. To withdraw permission, revoke that program in your security settings.",
+      "upload": "Ask the program to replace the avatar. If you call MCP directly, run <code>nessie_team_avatar_upload</code> with nessie_tool_run_write. Send <code>contentBase64</code> containing a Base64-encoded PNG, JPEG or WebP up to 1 MiB."
+    },
     "heading": "Connecting an outside agent to Nessie",
     "intro": "The other direction. Nessie runs an MCP server of its own at <code>POST /mcp</code>, over streamable HTTP, and it is stateless: every call carries its own credential and resolves its own actor, so there is no session to pin a client to one replica. ChatGPT, Claude, Claude Code, Codex or an agent on somebody’s laptop can work on your boards, documents and customers from inside whatever tool that person already uses. The step-by-step for each app is <connect>Connect ChatGPT, Claude and other AI apps</connect>.",
     "credential": {

@@ -346,6 +346,11 @@
     }
   },
   "inbound": {
+    "teamAvatar": {
+      "heading": "Vaihda tiimin avatar",
+      "consent": "Avaa tiimi ja yhdistä ohjelma tai muodosta yhteys uudelleen. Valitse Nessien hyväksyntänäytössä nykyinen tiimi ja salli avatarin vaihtaminen. Peru lupa poistamalla ohjelman yhteys suojausasetuksissa.",
+      "upload": "Pyydä ohjelmaa vaihtamaan avatar. Työkalu <code>nessie_team_avatar_upload</code> hyväksyy enintään 1 MiB:n PNG-, JPEG- tai WebP-kuvan Base64-koodattuna kentässä <code>contentBase64</code>."
+    },
     "heading": "Ulkoisen agentin yhdistäminen Nessieen",
     "intro": "Toinen suunta. Nessie ajaa omaa MCP-palvelintaan osoitteessa <code>POST /mcp</code> striimattavan HTTP:n yli, ja se on tilaton: jokainen kutsu kantaa oman tunnistetietonsa ja ratkaisee oman toimijansa, joten yhtään istuntoa ei ole sidottava yhteen replikaan. ChatGPT, Claude, Claude Code, Codex tai agentti jonkun kannettavalla voi työskennellä taulujesi, dokumenttiesi ja asiakkaidesi kanssa sen työkalun sisältä, jota henkilö jo käyttää. Vaihe vaiheelta kullekin sovellukselle on kohdassa <connect>Yhdistä ChatGPT, Claude ja muut tekoälysovellukset</connect>.",
     "credential": {

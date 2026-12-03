@@ -13,7 +13,7 @@ import { requestUoaOrganization, UoaOrgRequestRejectedError, type UoaOrgRequestD
  * `agent_grant`, and resolves to `agent_grant:<handle>`. UOA's own references are base64url and
  * never contain `:`, so the two can never be confused. Signers put it in the assertion as
  * `agent_grant` instead of `assurance_ref`; UOA admits that only for token exchange and
- * organisation reads, never where a person must be present.
+ * organisation reads, plus the exact team avatar PUT if that grant has explicit consent.
  */
 
 export const AGENT_GRANT_PRODUCT = 'nessie'
@@ -48,20 +48,27 @@ const date = (value: unknown): Date => {
 export const issueUoaAgentGrant = async (
   settings: UoaDelegatedIdentitySettings,
   identity: UoaSubjectAssertionIdentity,
-  input: { requestId: string; connectionId: string; resource: string; allTeams?: boolean },
+  input: { requestId: string; connectionId: string; resource: string; allTeams?: boolean; teamAvatarUpload?: boolean },
   deps: Omit<UoaOrgRequestDeps, 'subjectAssertion'> = {},
 ): Promise<UoaAgentGrantIssued> => {
+  if (input.teamAvatarUpload && input.allTeams) {
+    throw new UoaOrgRequestRejectedError('[uoa] team avatar consent requires an exact team', 400)
+  }
   const subjectToken = await createUoaSubjectAssertion(settings, identity,
     `${settings.authBaseUrl.replace(/\/$/, '')}/auth/agent-grants`)
   const payload = record(await requestUoaOrganization(settings, '/auth/agent-grants', {
     method: 'POST',
-    body: { ...(input.allTeams ? { all_teams: true } : {}), request_id: input.requestId,
+    body: { ...(input.teamAvatarUpload ? { all_teams: false, team_avatar_upload: true }
+      : input.allTeams ? { all_teams: true } : {}), request_id: input.requestId,
       connection_id: input.connectionId, product: AGENT_GRANT_PRODUCT,
       resource: input.resource, subject_token: subjectToken,
       subject_token_type: 'urn:ietf:params:oauth:token-type:jwt' },
   }, deps))
   const handle = text(payload?.grant_handle)
   if (!handle || (input.allTeams && payload?.all_teams !== true)) throw new UoaOrgRequestRejectedError('[uoa] malformed agent grant answer', 502)
+  if (input.teamAvatarUpload && (payload?.team_avatar_upload !== true || payload?.all_teams === true)) {
+    throw new UoaOrgRequestRejectedError('[uoa] team avatar upload consent was not confirmed', 403)
+  }
   return { handle, idleExpiresAt: date(payload?.idle_expires_at), expiresAt: date(payload?.expires_at) }
 }
 

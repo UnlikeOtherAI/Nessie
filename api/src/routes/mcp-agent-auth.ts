@@ -26,6 +26,7 @@ import { agentGrantDeps, endAgentCredentialGrants } from '../services/mcp-agent/
 import { refreshAgentAccessCredential } from '../services/mcp-agent/oauth-tokens.js'
 import type { MintedAgentCredential } from '../services/mcp-agent/agent-credential.js'
 import { MailboxSelectionsSchema, resolveMailboxSelections } from './mcp-agent-mailboxes.js'
+import { offerTeamAvatarConsent, TeamAvatarConsentSchema, verifyTeamAvatarConsent } from './mcp-team-avatar-consent.js'
 
 /**
  * Pairing an agent with a person's account (RFC 8628), and managing what that
@@ -64,6 +65,7 @@ const ApproveBodySchema = z.object({
   mailboxSelections: MailboxSelectionsSchema,
   scopes: z.array(ScopeSchema).default([]),
   userCode: z.string().min(1),
+  teamAvatarConsent: TeamAvatarConsentSchema,
 })
 
 /** RFC 8628 §3.5 token response; a refreshing client also gets its rotating refresh token. */
@@ -191,6 +193,7 @@ export const registerMcpAgentAuthRoutes = (app: FastifyInstance, deps: RouteDeps
     if (proofId && (!proof || proof.revokedAt || proof.expiresAt.getTime() <= Date.now())) {
       return sendApiError(reply, 403, 'UOA_REAUTH_REQUIRED', 'Sign in again to approve this agent.')
     }
+    reply.header('Cache-Control', 'private, no-store')
     return createApiResponse({
       clientName: pending.clientName,
       // What the person is actually agreeing to, in the only unit that means
@@ -202,6 +205,7 @@ export const registerMcpAgentAuthRoutes = (app: FastifyInstance, deps: RouteDeps
       // A refreshing connection lives on a UOA grant its own use keeps alive: no fixed date.
       lastsWhileUsed: pending.refreshTokens && Boolean(proofId && config.api.publicUrl),
       requestedScopes: pending.requestedScopes,
+      teamAvatarConsent: pending.refreshTokens ? offerTeamAvatarConsent(deps, actorContext, pending.id) : undefined,
     })
   })
 
@@ -228,6 +232,8 @@ export const registerMcpAgentAuthRoutes = (app: FastifyInstance, deps: RouteDeps
     // stops an agent naming a workspace its human cannot reach.
     const tenant = await resolveAgentApprovalTenant(deps, actorContext, body, reply)
     if (!tenant) return reply
+    if (!verifyTeamAvatarConsent(deps, actorContext, { approve: body.approve, refreshable: pending.refreshTokens,
+      singleTeam: !body.allTeams, requestId: pending.id, proof: body.teamAvatarConsent }, reply)) return reply
     const mailboxes = await resolveMailboxSelections(deps, actorContext, {
       approve: body.approve, approvedScopes: body.scopes, requestedScopes: pending.requestedScopes,
       tokens: body.mailboxSelections,
@@ -244,6 +250,7 @@ export const registerMcpAgentAuthRoutes = (app: FastifyInstance, deps: RouteDeps
       projectId: tenant.projectId,
       requestId: pending.id,
       teamId: tenant.teamId,
+      teamAvatarUpload: body.teamAvatarConsent !== undefined,
       ...(actorContext.actionContext.uoaIdentity
         ? { uoaIdentity: actorContext.actionContext.uoaIdentity }
         : {}),
