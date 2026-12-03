@@ -21,6 +21,7 @@ export type ExecutorCommandCreateInput = {
   expiresAt: Date
   queueJobId: string
   toolCallId: string
+  ticketStartRole?: 'implementer' | 'reviewer'
   payload: Record<string, unknown>
 }
 
@@ -51,6 +52,8 @@ export const createExecutorCommand = async (
         ? captureActorAuthorityReference(input.actorContext) as Prisma.InputJsonObject
         : input.actorContext ? captureHumanAuthorityReference(input.actorContext) : Prisma.JsonNull,
       bindingId: input.bindingId,
+      ...(input.ticketStartRole && isLocalTicketAgent(input.actorContext)
+        ? { ticketStartRole: input.ticketStartRole } : {}),
       deliveryPayloadCiphertext: encryptExecutorCommandJson(input.encryptionSecret, payload),
       id: input.commandId,
       payloadExpiresAt: input.expiresAt,
