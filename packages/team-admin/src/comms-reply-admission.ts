@@ -4,6 +4,7 @@ import type { Prisma, PrismaClient } from '@prisma/client'
 import { commsAttachmentKindOfMime, type ClientsEmailReplyCoverage } from '@nessie/schemas'
 import { claimInboundEmailTurns } from './inbound-email-send-claim.js'
 import { readCommsEmailCoverage } from './comms-email-coverage.js'
+import { outboxFollowupInboundWhere } from './outbox/followup-inbound.js'
 
 /** Who a Clients reply is sent as: a person, or an agent acting on its own. */
 export type CommsReplyAuthor =
@@ -197,11 +198,14 @@ export const claimCommsReply = async (
     const [lastHour, lastDay] = await Promise.all([agentReplies(HOUR_MS), agentReplies(24 * HOUR_MS)])
     if (lastHour >= input.limits.perHour || lastDay >= input.limits.perDay) return 'limit'
   }
+  const outboxEmailInbound = input.emailAccount && input.admitOutboxClaim
+    ? outboxFollowupInboundWhere({ channel: 'email', conversationId: input.conversationId, streamId: input.streamId })
+    : {}
   if (input.emailAccount && input.inReplyToMessageId) {
     const account = input.emailAccount
     const covered = await tx.commsMessage.findMany({ where: {
       kind: 'inbound', providerDeletedAt: null, stream: { endpointId: input.endpointId },
-      ...(input.admitOutboxClaim ? { salesInboundKind: 'customer' } : {}),
+      ...outboxEmailInbound,
       ...(input.coveredMessageIds ? { id: { in: [...input.coveredMessageIds] } } : {
         conversationId: input.conversationId, streamId: input.streamId,
         OR: [{ id: input.inReplyToMessageId }, {
@@ -273,7 +277,7 @@ export const claimCommsReply = async (
         : { conversationId: input.conversationId, streamId: input.streamId }),
       kind: 'inbound',
       ...(input.emailAccount ? { providerDeletedAt: null } : {}),
-      ...(input.emailAccount && input.admitOutboxClaim ? { salesInboundKind: 'customer' } : {}),
+      ...outboxEmailInbound,
       importedAt: null,
       repliedAt: null,
       noReplyNeededAt: null,
