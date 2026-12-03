@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import type { PrismaClient } from '@prisma/client'
 import { normalizeGmailDeletion, normalizeGmailMessage } from '@nessie/comms-google'
+import { normalizeMicrosoftMessage } from '@nessie/comms-microsoft'
 import { TriggerEventDispatchJobPayloadSchema } from '@nessie/schemas'
 import { dispatchEmailArrivals } from '../src/control/comms-arrival-triggers.js'
 import { loadEmailArrivalOwner } from '../src/control/comms-arrival-access.js'
@@ -71,6 +72,22 @@ test('real Gmail arrivals enqueue only structural owner-attributed references wi
     assert.equal(JSON.stringify(job).includes(content), false, 'durable jobs contain no sender or message content')
   }
   assert.equal(job.dedupeKey, `email-arrival:${connection.id}:${event.canonicalMessageId}`)
+})
+
+test('repeated Graph arrivals preserve the provider folder and use one delivery dedupe key', async () => {
+  const { prisma, payloads } = queueRecorder()
+  const inboxId = 'AAMkOpaqueInbox='
+  const microsoft = { ...connection, provider: 'microsoft' }
+  const normalized = normalizeMicrosoftMessage('graph-tenant', { id: 'graph-message', conversationId: 'graph-thread',
+    parentFolderId: inboxId, receivedDateTime: '2026-10-13T07:00:00Z' })
+  const event = { ...normalized, mailFolderIds: [inboxId] }
+  await dispatchEmailArrivals(prisma, microsoft, [event])
+  await dispatchEmailArrivals(prisma, microsoft, [event])
+  const jobs = payloads.map(payload => TriggerEventDispatchJobPayloadSchema.parse(payload))
+  assert.equal(jobs.length, 2)
+  assert.deepEqual(jobs.map(job => job.payload.folderIds), [[inboxId], [inboxId]])
+  assert.deepEqual(new Set(jobs.map(job => job.dedupeKey)),
+    new Set([`email-arrival:${connection.id}:${event.canonicalMessageId}`]))
 })
 
 test('native mail receipts retain replay identifiers and exclude all sender, subject and body data', () => {

@@ -5,7 +5,9 @@
 Open the connected account and select agents under **Incoming mail actions →
 Inbox readers**. When the inbox inherits its action, each selected agent
 receives its own saved trigger delivery for new mail. Explicit folder actions
-take precedence. Clearing the list restores the mailbox default.
+take precedence. Clearing the list restores the mailbox default. Outlook
+identifies the Inbox by its Graph folder ID, so localized names and custom
+folders named Inbox do not change routing.
 
 Selections are scoped to the mailbox and selected team. Arrivals recheck each
 agent's grant and the trigger's captured authority before delivery and again
