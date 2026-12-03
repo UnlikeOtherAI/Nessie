@@ -388,7 +388,7 @@ export const fetchUoaTeamAvatar = async (
 export type UoaAvatarUpload = { body: Buffer; contentType: string; filename: string }
 
 /** UOA wants exactly one multipart part, named `file`. */
-const avatarUploadForm = (image: UoaAvatarUpload): FormData => {
+export const avatarUploadForm = (image: UoaAvatarUpload): FormData => {
   const form = new FormData()
   form.append(
     'file',

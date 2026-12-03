@@ -346,6 +346,11 @@
     }
   },
   "inbound": {
+    "teamAvatar": {
+      "heading": "Meeskonna avatari asendamine",
+      "consent": "Ava meeskond ja ühenda oma programm või loo ühendus uuesti. Vali Nessie kinnitusekraanil praegune meeskond ja luba avatari asendada. Loa tühistamiseks katkesta programmi ühendus turvaseadetes.",
+      "upload": "Palu programmil avatar asendada. Tööriist <code>nessie_team_avatar_upload</code> võtab väljal <code>contentBase64</code> vastu Base64-kodeeritud PNG-, JPEG- või WebP-pildi suurusega kuni 1 MiB."
+    },
     "heading": "Välise agendi ühendamine Nessiega",
     "intro": "Teine suund. Nessie käitab oma MCP serverit aadressil <code>POST /mcp</code> striimitava HTTP kaudu, ja see on olekuta: iga kutse kannab oma volitusandmeid ja lahendab oma tegija, seega puudub sessioon, mida klient saaks ühele replikale kinnitada. ChatGPT, Claude, Claude Code, Codex või agent kellegi sülearvutis saab töötada sinu tahvlite, dokumentide ja klientidega seest tööriistast, mida see inimene juba kasutab. Samm-sammuline juhend iga rakenduse jaoks on <connect>Ühenda ChatGPT, Claude ja muud tehisintellekti rakendused</connect>.",
     "credential": {

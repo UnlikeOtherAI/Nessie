@@ -27,16 +27,17 @@ test('a held scope passes and a missing one refuses by name', () => {
 })
 
 /**
- * The one tool that takes no scope, because it grants nothing.
+ * Tools with a separate authorization decision.
  *
  * `nessie_doc_publish` cannot publish. It opens an approval for a person to
  * answer, so there is no reach to narrow and nothing to refuse — the decision
- * it asks for is the gate. Every other tool does work directly and must check.
+ * it asks for is the gate. The avatar upload requires its own UOA grant bound
+ * to one connection and team, exercised through the MCP endpoint suite.
  */
-const SCOPELESS_TOOLS = ['nessie_doc_publish']
+const SEPARATE_AUTHORIZATION_TOOLS = ['nessie_doc_publish', 'nessie_team_avatar_upload']
 
 test('every tool that does work refuses without its scope', async () => {
-  const tools = nessieMcpTools().filter((tool) => !SCOPELESS_TOOLS.includes(tool.name))
+  const tools = nessieMcpTools().filter((tool) => !SEPARATE_AUTHORIZATION_TOOLS.includes(tool.name))
   assert.ok(tools.length > 0)
 
   for (const tool of tools) {

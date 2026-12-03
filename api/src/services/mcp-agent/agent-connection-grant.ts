@@ -2,8 +2,10 @@ import { createHash, randomUUID } from 'node:crypto'
 
 import type { Prisma, PrismaClient, UoaAssuranceCredential } from '@prisma/client'
 import {
-  agentGrantResource, decryptWithKeyRing, encryptWithKeyRing, issueUoaAgentGrant, loadUoaDelegatedIdentitySettings,
-  renewUoaAgentGrant, revokeUoaAgentGrant, toEncryptionKeyRing, UoaOrgRequestRejectedError,
+  agentGrantResource, decryptWithKeyRing, encryptWithKeyRing, isUoaAuthorizationUnavailableRejection,
+  issueUoaAgentGrant, loadUoaDelegatedIdentitySettings,
+  renewUoaAgentGrant, revokeUoaAgentGrant, toEncryptionKeyRing,
+  UoaOrgRequestRejectedError, UoaOrgRequestUnavailableError,
   type EncryptionKeyRingInput, type UoaAgentGrantRenewal, type UoaAssuranceResolver,
   type UoaDelegatedIdentitySettings, type UoaOrgRequestDeps,
 } from '@nessie/runtime'
@@ -41,7 +43,7 @@ type GrantRenewal =
   | { status: 'allowed'; renewal: UoaAgentGrantRenewal }
   | { status: 'denied' | 'unavailable' }
 
-const settingsFor = (deps: AgentGrantDeps): UoaDelegatedIdentitySettings | null => {
+export const agentGrantSettings = (deps: AgentGrantDeps): UoaDelegatedIdentitySettings | null => {
   const settings = deps.settings === undefined ? loadUoaDelegatedIdentitySettings() : deps.settings
   return settings ? { ...settings, assuranceResolver: deps.assuranceResolver } : null
 }
@@ -61,10 +63,12 @@ export const agentGrantRequestId = (approvalId: string, teamId: string): string 
 export const issueAgentConnectionGrant = async (
   tx: Pick<Prisma.TransactionClient, 'uoaAssuranceCredential'>,
   deps: AgentGrantDeps,
-  input: { identity: UoaSessionIdentity; approvalId: string; connectionId: string; allTeams?: boolean },
+  input: { identity: UoaSessionIdentity; approvalId: string; connectionId: string;
+    allTeams?: boolean; teamAvatarUpload?: boolean },
 ): Promise<{ identity: UoaSessionIdentity; expiresAt: Date } | null> => {
-  const settings = settingsFor(deps)
+  const settings = agentGrantSettings(deps)
   const identity = input.identity
+  if (input.teamAvatarUpload && input.allTeams) return null
   if (!settings || !deps.apiPublicUrl || identity.tokenVersion === null || !identity.assuranceCredentialId) return null
   const requestId = agentGrantRequestId(input.approvalId, identity.teamId)
   let issued
@@ -72,10 +76,16 @@ export const issueAgentConnectionGrant = async (
     issued = await issueUoaAgentGrant(settings, { organizationId: identity.organizationId, subject: identity.subject,
       teamId: identity.teamId, tokenVersion: identity.tokenVersion,
       assuranceCredentialId: identity.assuranceCredentialId },
-    { requestId, allTeams: input.allTeams, connectionId: input.connectionId,
+    { requestId, allTeams: input.allTeams, connectionId: input.connectionId, teamAvatarUpload: input.teamAvatarUpload,
       resource: agentGrantResource(deps.apiPublicUrl) }, deps.request)
   } catch (error) {
     if (!(error instanceof UoaOrgRequestRejectedError)) throw error
+    if (input.teamAvatarUpload) {
+      if (isUoaAuthorizationUnavailableRejection(error) || error.statusCode >= 500) {
+        throw new UoaOrgRequestUnavailableError('[uoa] team avatar grant issuance is temporarily unavailable')
+      }
+      return null
+    }
     console.warn('[mcp-agent] UOA refused an agent connection grant; the connection keeps its sign-in deadline',
       { status: error.statusCode, code: error.upstreamCode })
     return null
@@ -85,6 +95,7 @@ export const issueAgentConnectionGrant = async (
   await tx.uoaAssuranceCredential.create({ data: {
     // The handle exists only sealed in `ciphertext`; the public id names the UOA request instead.
     id: custodyId, allTeams: input.allTeams === true, kind: 'agent_grant', agentGrantRequestId: requestId, assuranceId: `agent_grant:${requestId}`,
+    ...(input.teamAvatarUpload ? { teamAvatarUpload: true } : {}),
     clientDomain: settings.sourceDomain, subject: identity.subject, organizationId: identity.organizationId,
     teamId: identity.teamId, tokenVersion: identity.tokenVersion, ciphertext: sealed.ciphertext, iv: sealed.iv,
     authTag: sealed.authTag, expiresAt: issued.expiresAt,
@@ -107,7 +118,7 @@ export const renewAgentConnectionGrant = async (
   touch: boolean,
   options?: { connectionOnly?: boolean; listTeams?: boolean; target?: { organizationId: string; teamId: string } },
 ): Promise<GrantRenewal> => {
-  const settings = settingsFor(deps)
+  const settings = agentGrantSettings(deps)
   if (!settings || row.kind !== 'agent_grant' || !row.agentGrantRequestId) return { status: 'denied' }
   let renewal: UoaAgentGrantRenewal
   try {
@@ -131,7 +142,7 @@ export const revokeAgentConnectionGrants = async (
   deps: AgentGrantDeps,
   custodyIds: string[],
 ): Promise<void> => {
-  const settings = settingsFor(deps)
+  const settings = agentGrantSettings(deps)
   const rows = custodyIds.length === 0 ? [] : await prisma.uoaAssuranceCredential.findMany({
     where: { id: { in: custodyIds }, kind: 'agent_grant' } })
   for (const row of rows) {

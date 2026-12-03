@@ -193,6 +193,10 @@ export const McpPage = () => {
       </ol>
       <p><Rich text={inbound.connect.humanStep} /></p>
 
+      <h3 id="replace-a-team-avatar">{inbound.teamAvatar.heading}</h3>
+      <p><Rich text={inbound.teamAvatar.consent} /></p>
+      <p><Rich text={inbound.teamAvatar.upload} /></p>
+
       <h3 id="discovery">{inbound.discovery.heading}</h3>
       <p><Rich text={inbound.discovery.chain} /></p>
       <p><Rich text={inbound.discovery.alias} /></p>

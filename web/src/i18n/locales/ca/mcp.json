@@ -346,6 +346,11 @@
     }
   },
   "inbound": {
+    "teamAvatar": {
+      "heading": "Substitueix l’avatar de l’equip",
+      "consent": "Obre l’equip i connecta o torna a connectar el programa. A la pantalla d’aprovació de Nessie, tria l’equip actual i permet substituir-ne l’avatar. Per retirar el permís, revoca la connexió del programa a la configuració de seguretat.",
+      "upload": "Demana al programa que substitueixi l’avatar. L’eina <code>nessie_team_avatar_upload</code> admet PNG, JPEG o WebP de fins a 1 MiB codificat en Base64 a <code>contentBase64</code>."
+    },
     "heading": "Connectar un agent extern a Nessie",
     "intro": "L'altra direcció. Nessie executa el seu propi servidor MCP a <code>POST /mcp</code>, sobre HTTP en flux, i és sense estat: cada crida porta la seva pròpia credencial i resol el seu propi actor, de manera que no hi ha cap sessió a la qual fixar un client a una rèplica. ChatGPT, Claude, Claude Code, Codex o un agent a l'ordinador portàtil d'algú poden treballar amb els teus taulers, documents i clients des de dins de qualsevol eina que aquella persona ja fa servir. El pas a pas per a cada aplicació és a <connect>Connecta ChatGPT, Claude i altres aplicacions d'IA</connect>.",
     "credential": {

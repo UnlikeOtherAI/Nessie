@@ -54,8 +54,7 @@ export type UoaOrgRequestDeps = {
   wait?: (delayMs: number, signal: AbortSignal) => Promise<void>
 }
 
-export type UoaOrgRequestInit = {
-  body?: unknown
+export type UoaOrgRequestInit = ({ body?: unknown; multipart?: never } | { body?: never; multipart: FormData }) & {
   /** An earlier caller deadline can shorten, but never extend, the ten-second request budget. */
   deadlineAt?: number
   /** Domain-only OAuth endpoints do not accept the org API's config discovery query. */
@@ -79,6 +78,7 @@ export class UoaOrgRequestRejectedError extends Error {
     message: string,
     public readonly statusCode: number,
     public readonly upstreamCode?: string,
+    public readonly retryAfterMs?: number,
   ) {
     super(message)
     this.name = 'UoaOrgRequestRejectedError'
@@ -166,7 +166,7 @@ export const requestUoaOrganization = async (
           : {}),
         ...(init.body === undefined ? {} : { 'Content-Type': 'application/json' }),
       },
-      ...(init.body === undefined ? {} : { body: JSON.stringify(init.body) }),
+      body: init.multipart ?? (init.body === undefined ? undefined : JSON.stringify(init.body)),
       signal,
     }, {
       ...(deps.fetchImpl ? { fetchImpl: deps.fetchImpl } : {}),
@@ -207,7 +207,7 @@ export const requestUoaOrganization = async (
       }
       failure = response.status >= 400 && response.status < 500
         ? new UoaOrgRequestRejectedError(`[uoa] the org API refused the request (${response.status})`,
-          response.status, upstreamCode)
+          response.status, upstreamCode, response.status === 429 ? retryAfterMs(response, now()) : undefined)
         : new UoaOrgRequestUnavailableError(`[uoa] the org API returned ${response.status}`,
           { kind: 'http', statusCode: response.status, publicCode: upstreamCode })
       retryable = TRANSIENT_HTTP_STATUSES.has(response.status)

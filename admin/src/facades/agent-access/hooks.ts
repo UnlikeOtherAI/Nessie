@@ -46,6 +46,7 @@ export type PendingAgentAuthorization = {
   /** It has no fixed date: it lasts until revoked or 90 days unused. */
   lastsWhileUsed?: boolean
   requestedScopes: AgentAccessScope[]
+  teamAvatarConsent?: { organizationId: string; teamId: string; uoaTeamId: string; proof: string }
 }
 
 /**
@@ -192,6 +193,7 @@ export const useDecideAgentOAuthAuthorization = () => {
       mailboxSelections: string[]
       requestId: string
       scopes: AgentAccessScope[]
+      teamAvatarConsent?: string
     }) => apiClient.post<AgentAuthorizationStep>(
       '/api/mcp/agent-access/authorization/decide',
       input,
@@ -296,6 +298,7 @@ export const useDecideAgentAuthorization = () => {
       approve: boolean
       mailboxSelections: string[]
       scopes: AgentAccessScope[]
+      teamAvatarConsent?: string
       userCode: string
     }) => apiClient.post('/api/mcp/agent-access/decide', input),
     onError: error => refreshChangedMailboxes(queryClient, error),
