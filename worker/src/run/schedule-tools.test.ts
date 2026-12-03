@@ -312,16 +312,23 @@ test('list_scheduled_tasks formats existing schedules', async () => {
 })
 
 test('cancel_scheduled_task disables a matching trigger', async () => {
+  const updatedAt = new Date('2026-12-02')
+  const config = { createdViaTool: true, createdByUserId: 'user-1' }
   const prisma = makeFakePrisma({
     findFirstTrigger: {
       id: 'trigger-1',
       name: 'JWST',
       enabled: true,
-      config: { createdViaTool: true, createdByUserId: 'user-1' },
+      config,
+      updatedAt,
     },
   })
   const result = await runCancelScheduledTaskTool(makeContext(prisma), { id: 'trigger-1' })
-  const update = (prisma.calls['agentTrigger.update'] as Array<{ data: Record<string, unknown> }>)[0]!
+  const update = prisma.calls['agentTrigger.updateMany']![0] as {
+    data: Record<string, unknown>; where: { updatedAt: Date; AND: unknown[] }
+  }
+  assert.equal(update.where.updatedAt, updatedAt)
+  assert.ok(update.where.AND.some(filter => JSON.stringify(filter) === JSON.stringify({ config: { equals: config } })))
   assert.equal(update.data.enabled, false)
   assert.equal(update.data.status, 'paused')
   assert.match(result.outputPreview, /Cancelled/)
@@ -343,7 +350,29 @@ test('cancel_scheduled_task refuses another user\'s schedule from an autonomous 
     () => runCancelScheduledTaskTool(ctx, { id: 'trigger-1' }),
     /No scheduled task found/,
   )
-  assert.equal(prisma.calls['agentTrigger.update'], undefined)
+  assert.equal(prisma.calls['agentTrigger.updateMany'], undefined)
+})
+
+test('a team-wide schedule with a human payer is outside the autonomous task tools', async () => {
+  const routine = { id: 'routine-1', name: 'Team report', enabled: true, status: 'active',
+    config: { createdViaTool: true, authorizerOrigin: { userId: 'user-1' } } }
+  const autonomous = { ...routine, id: 'autonomous-1', config: { createdViaTool: true } }
+  const prisma = makeFakePrisma({ findManyTriggers: [routine, autonomous], findFirstTrigger: routine })
+  const context = makeContext(prisma)
+  ;(context.actorContext.actor as { actorType: string }).actorType = 'agent'
+  const result = await runListScheduledTasksTool(context)
+  assert.doesNotMatch(result.outputPreview, /routine-1/)
+  assert.match(result.outputPreview, /autonomous-1/)
+  assert.match(JSON.stringify(prisma.calls['agentTrigger.findMany']), /authorizerOrigin/)
+  await assert.rejects(runScheduleTaskTool(context, { id: routine.id, instructions: 'Write the team report' }), /No active/)
+  await assert.rejects(runCancelScheduledTaskTool(context, { id: routine.id }), /No scheduled task found/)
+  assert.equal(prisma.calls['agentTrigger.updateMany'], undefined)
+})
+
+test('cancelling a task reports a concurrent change rather than overwriting it', async () => {
+  const config = { createdViaTool: true, createdByUserId: 'user-1' }
+  const prisma = makeFakePrisma({ findFirstTrigger: { id: 'task-1', enabled: true, config }, updateCount: 0 })
+  await assert.rejects(runCancelScheduledTaskTool(makeContext(prisma), { id: 'task-1' }), /task changed/)
 })
 
 test('cancel_scheduled_task errors when nothing matches', async () => {
