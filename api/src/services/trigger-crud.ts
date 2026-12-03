@@ -170,7 +170,9 @@ export const pauseAgentTrigger = async (
       data: { enabled: false },
     })
     if (!healthy.count && !unhealthy.count) return null
-    const trigger = await tx.agentTrigger.findFirst({ where })
+    // Pausing advances the launch revision. The successful write holds the row lock,
+    // so read the updated row in the same viewer scope without the pre-write revision.
+    const trigger = await tx.agentTrigger.findFirst({ where: triggerOperationWhere(scope, withoutManualStarts) })
     // A paused ticket trigger ends the work and the machine access it holds in
     // the same write (docs/standards/ticket-work.md); every other type holds none.
     if (trigger?.type === 'ticket_changed') {
