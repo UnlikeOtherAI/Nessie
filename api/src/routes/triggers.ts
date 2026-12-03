@@ -23,7 +23,9 @@ import {
 } from '../services/agent-trigger-writes.js'
 import { emitAuditEvent } from '../services/audit.js'
 import { checkPolicy } from '../services/policy.js'
-import { dispatchAgentTrigger, getAgentTrigger } from '../services/triggers.js'
+import { dispatchAgentTrigger } from '../services/triggers.js'
+import { mapTriggerRecord } from '../services/trigger-shared.js'
+import { triggerOperationScope, triggerOperationWhere } from '../services/trigger-operation-scope.js'
 import { registerTriggerIntakeRoutes } from './trigger-intake.js'
 import { registerTriggerLifecycleRoutes } from './trigger-lifecycle.js'
 import type { RouteDeps } from './types.js'
@@ -149,15 +151,13 @@ export const registerTriggerRoutes = (app: FastifyInstance, deps: RouteDeps): vo
     }
 
     const { triggerId } = request.params as { triggerId: string }
-    const scope = {
-      organizationId: actorContext.tenant.organizationId,
-      triggerId,
-    }
-    const trigger = await getAgentTrigger(prisma, scope)
-    if (!trigger) {
+    const scope = triggerOperationScope(actorContext, triggerId)
+    const revision = await prisma.agentTrigger.findFirst({ where: triggerOperationWhere(scope) })
+    if (!revision) {
       sendApiError(reply, 404, 'TRIGGER_NOT_FOUND', 'Trigger not found')
       return reply
     }
+    const trigger = mapTriggerRecord(revision)
 
     if (!(await isTriggerAccessibleToActor(actorContext, trigger))) {
       sendApiError(reply, 404, 'TRIGGER_NOT_FOUND', 'Trigger not found')
@@ -208,6 +208,7 @@ export const registerTriggerRoutes = (app: FastifyInstance, deps: RouteDeps): vo
     const dispatched = await dispatchAgentTrigger(prisma, {
       actorContext,
       dedupeKey,
+      operation: { scope, revision },
       payload: body.payload,
       prompt: body.prompt,
       source: 'manual',
@@ -215,6 +216,14 @@ export const registerTriggerRoutes = (app: FastifyInstance, deps: RouteDeps): vo
     })
 
     if (dispatched.kind === 'rejected') {
+      if (dispatched.reason === 'trigger_not_found') {
+        sendApiError(reply, 404, 'TRIGGER_NOT_FOUND', 'Trigger not found')
+        return reply
+      }
+      if (dispatched.reason === 'manual_dispatch_failed') {
+        sendApiError(reply, 409, 'TRIGGER_FIRE_FAILED', 'This attempt failed. Press Run again to start a new attempt.')
+        return reply
+      }
       const notFireable = NOT_FIREABLE[dispatched.reason]
       if (notFireable) {
         sendApiError(reply, 409, notFireable.code, notFireable.message)

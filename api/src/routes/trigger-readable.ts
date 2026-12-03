@@ -2,11 +2,12 @@ import { isAdminActor } from '@nessie/schemas'
 import { projectInTeamWhere, selectedTeamIdOf } from '@nessie/db'
 
 import type { AuthorizedActionContext } from '@nessie/schemas'
-import { agentTriggerScopeWhere, canActorEditProjectBoards, installHooksFor,
+import { canActorEditProjectBoards, installHooksFor,
   isOwnEmailReplyTrigger, readOwnPersonalAssistantTriggerHolder } from '@nessie/team-admin'
 import { z } from 'zod'
 
 import { mapTriggerRecord, TRIGGER_ADMIN_AUDIENCE } from '../services/trigger-shared.js'
+import { triggerOperationScope, triggerOperationWhere, triggerRevisionWhere } from '../services/trigger-operation-scope.js'
 import type { RouteDeps } from './types.js'
 import { PersonalAutomationAuthorizationError, readPrivatePersonalAutomation }
   from '../services/personal-automation-source.js'
@@ -36,24 +37,30 @@ export const createTriggerReader = (deps: Pick<RouteDeps, 'isTriggerAccessibleTo
   async (actorContext: AuthorizedActionContext, triggerId: string) => {
     if (!TriggerIdSchema.safeParse(triggerId).success) return null
     const scope = { organizationId: actorContext.tenant.organizationId, triggerId }
-    const row = await deps.prisma.agentTrigger.findFirst({ where: agentTriggerScopeWhere(scope) })
+    const operation = triggerOperationScope(actorContext, triggerId)
+    const row = await deps.prisma.agentTrigger.findFirst({ where: triggerOperationWhere(operation) })
     if (!row) return null
+    const readCurrent = async (audience?: typeof TRIGGER_ADMIN_AUDIENCE) => {
+      const current = await deps.prisma.agentTrigger.findFirst({ where: triggerOperationWhere(operation,
+        triggerRevisionWhere(row), { updatedAt: row.updatedAt }) })
+      return current ? { record: mapTriggerRecord(current, audience), scope } : null
+    }
     // A saved legacy email notification remains its PA author's own. Reading
     // it adds neither a stamped email source nor any automatic-reply approval.
     const config = row.config && typeof row.config === 'object' && !Array.isArray(row.config) ? row.config : null
     if (config && Object.hasOwn(config, 'emailSource')
       && await isOwnEmailReplyTrigger(deps.prisma, actorContext, row.id)) {
-      return { record: mapTriggerRecord(row), scope }
+      return readCurrent()
     }
     if (row.agentId && row.type === 'event' && config && !Object.hasOwn(config, 'emailSource')
       && Array.isArray(config['events']) && config['events'].includes('comms.email.received')) {
       const holder = await readOwnPersonalAssistantTriggerHolder(deps.prisma, actorContext, row.agentId)
       if (holder) return await deps.isTriggerAccessibleToActor(actorContext, { id: row.id, agentId: row.agentId })
-        ? { record: mapTriggerRecord(row), scope } : null
+        ? readCurrent() : null
     }
     if (isAdminActor(actorContext)) {
       const record = mapTriggerRecord(row, TRIGGER_ADMIN_AUDIENCE)
-      return (await deps.isTriggerAccessibleToActor(actorContext, record)) ? { record, scope } : null
+      return (await deps.isTriggerAccessibleToActor(actorContext, record)) ? readCurrent(TRIGGER_ADMIN_AUDIENCE) : null
     }
     if (row.type === 'scheduled' && actorContext.actor.actorType === 'user') {
       const record = mapTriggerRecord(row)
@@ -61,7 +68,7 @@ export const createTriggerReader = (deps: Pick<RouteDeps, 'isTriggerAccessibleTo
       try {
         await readPrivatePersonalAutomation(deps.prisma, { ...scope,
           teamId: selectedTeamIdOf(actorContext.tenant), ownerUserId: actorContext.actor.actorId })
-        return { record, scope }
+        return readCurrent()
       } catch (error) {
         if (!(error instanceof PersonalAutomationAuthorizationError)) throw error
         return null
@@ -73,7 +80,7 @@ export const createTriggerReader = (deps: Pick<RouteDeps, 'isTriggerAccessibleTo
     const readableBy = row.eventName && row.scopeRef ? installHooksFor(row.eventName).readableBy : undefined
     if (readableBy && row.scopeRef) {
       return await readableBy(deps.prisma, { actor: actorContext, scopeRef: row.scopeRef })
-        ? { record: mapTriggerRecord(row), scope }
+        ? readCurrent()
         : null
     }
     const author = ticketTriggerAuthorOf(row)
@@ -83,5 +90,5 @@ export const createTriggerReader = (deps: Pick<RouteDeps, 'isTriggerAccessibleTo
         project: { is: projectInTeamWhere(selectedTeamIdOf(actorContext.tenant)) } }, select: { projectId: true },
     })
     if (!board?.projectId || !await canActorEditProjectBoards(deps.prisma, actorContext, board.projectId)) return null
-    return { record: mapTriggerRecord(row), scope }
+    return readCurrent()
   }
