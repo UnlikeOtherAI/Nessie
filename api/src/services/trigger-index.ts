@@ -84,7 +84,8 @@ export const listOrganizationTriggers = async (
 const statusWhere = (status: string | undefined): Prisma.AgentTriggerWhereInput[] => {
   if (!status || status === 'all') return []
   if (status === 'done') return [doneOneOffScheduleWhere]
-  return [{ status: status as Prisma.EnumAgentTriggerStatusFilter['equals'] }, liveTriggerWhere]
+  // A delivered receipt uses a disabled trigger internally and has no automation status.
+  return [withoutManualStarts, { status: status as Prisma.EnumAgentTriggerStatusFilter['equals'] }, liveTriggerWhere]
 }
 
 export const listTriggerIndex = async (
