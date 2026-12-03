@@ -186,7 +186,7 @@ test('trigger discovery describes visibility and the MCP runner returns structur
   } })
   assert.ok(!result.isError)
   const text = (result.content as Array<{ text: string }>)[0]!.text
-  assert.deepEqual(result.structuredContent, JSON.parse(text))
+  assert.deepEqual(JSON.parse(JSON.stringify(result.structuredContent)), JSON.parse(text))
   assert.match(text, /"visibility": "team"/)
   assert.ok(text.includes(`/admin/automations/triggers/${id}`))
 })

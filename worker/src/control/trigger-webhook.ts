@@ -85,7 +85,7 @@ const WEBHOOK_SOURCE = 'webhook'
  */
 const recordWebhookFireSkip = async (
   prisma: PrismaClient,
-  input: { dedupeKey: string; launchRevision?: string; visibilityRevision?: string; payload: unknown; triggerId: string },
+  input: TriggerWebhookDispatchJobPayload,
   reason: TriggerFireSkipReason,
 ): Promise<void> => {
   try {
