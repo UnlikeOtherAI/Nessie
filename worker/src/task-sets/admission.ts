@@ -1,4 +1,4 @@
-import { admitsTaskSetAttempt } from '@nessie/db'
+import { readTaskSetAttemptAdmission, recordRunAdmission } from '@nessie/db'
 import { randomUUID } from 'node:crypto'
 import type { PrismaClient, TaskSet, TaskSetItem, TaskSetAttempt } from '@prisma/client'
 import { lockTaskSet, taskSetJson } from '@nessie/team-admin'
@@ -37,7 +37,8 @@ export const claimTaskSetItem = async (
     // This transaction commits the visible item state; the outer driver records the set health.
     return { blocked: 'blocked_dependency' as const }
   }
-  if (!await admitsTaskSetAttempt(tx, set.id)) throw new TaskSetBlocked('independent_run_admission_required')
+  const verifiedAdmission = await readTaskSetAttemptAdmission(tx, set.id)
+  if (verifiedAdmission === null) throw new TaskSetBlocked('independent_run_admission_required')
   const processor = TaskSetProcessorSchema.parse(set.processor)
   await lockTaskSetCapacity(tx, set.capacityKey)
   const limits = await tx.taskSet.aggregate({
@@ -67,6 +68,7 @@ export const claimTaskSetItem = async (
     id: runId, agentId: set.executionAgentId, threadId: set.executionThreadId,
     inferenceResourceAdmissionId: admissionId,
   } })
+  await recordRunAdmission(tx, runId, verifiedAdmission, 'task_set_attempt')
   const task = await tx.task.create({ data: {
     agentId: set.executionAgentId, organizationId: set.organizationId,
     runId, purpose: `Task set item ${item.sequence}`, status: 'inbox',
