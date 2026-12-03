@@ -1,0 +1,229 @@
+import { Prisma, type PrismaClient } from '@prisma/client'
+
+type Reader = Pick<PrismaClient, '$queryRaw'>
+
+export class IndependentRunAdmissionError extends Error {
+  constructor() {
+    super('INDEPENDENT_RUN_ADMISSION_REQUIRED')
+  }
+}
+
+// Compare is an explicit rollout override. The migration owns the cutoff;
+// worker restarts and changes to application clocks cannot move the boundary.
+const admit = (allowed: boolean, id: string): boolean => {
+  if (allowed) return true
+  if (process.env.NESSIE_INDEPENDENT_RUN_ADMISSION_MODE !== 'compare') return false
+  console.warn(JSON.stringify({ event: 'run.admission.would_deny', id }))
+  return true
+}
+
+const taskSetOrigin = Prisma.sql`
+      EXISTS (
+        SELECT 1 FROM audit_logs audit
+        JOIN agent_trigger_deliveries delivery ON delivery.id::text = audit.metadata->>'triggerDeliveryId'
+        JOIN agent_triggers trigger ON trigger.id = delivery.trigger_id AND trigger.agent_id = s.execution_agent_id
+        WHERE audit.resource_id = s.id::text AND audit.action = 'task_set.start' AND audit.outcome = 'success'
+          AND audit.actor_type = 'user' AND audit.actor_id = s.owner_user_id::text
+          AND audit.organization_id = s.organization_id AND audit.resource_type = 'task_set'
+          AND delivery.source = 'explicit_human_start' AND delivery.payload->>'kind' = 'task_set_start'
+          AND delivery.payload->>'subjectId' = s.id::text AND delivery.payload->>'actorId' = audit.actor_id
+          AND delivery.payload->>'organizationId' = audit.organization_id::text
+          AND delivery.payload->>'teamId' = c.team_id::text
+          AND trigger.type = 'manual' AND delivery.status = 'delivered'
+      )
+      OR (s.created_at < fence.cutoff AND EXISTS (
+        SELECT 1 FROM queue_jobs job WHERE job.topic = 'task_set.execute'
+          AND job.payload->>'taskSetId' = s.id::text AND job.enqueued_at < fence.cutoff
+      ))
+`
+
+const launchOrigin = Prisma.sql`
+  EXISTS (
+    SELECT 1 FROM runs parent
+    JOIN threads pt ON pt.id = parent.thread_id JOIN channels pc ON pc.id = pt.channel_id
+    WHERE parent.id = origin.parent_id AND parent.id IS DISTINCT FROM origin.run_id
+      AND pc.organization_id = c.organization_id AND pc.team_id = c.team_id
+  )
+  OR EXISTS (
+    SELECT 1 FROM agent_trigger_deliveries delivery
+    JOIN agent_triggers trigger ON trigger.id = delivery.trigger_id
+    WHERE delivery.id = origin.delivery_id AND trigger.agent_id = origin.agent_id
+      AND (
+        (origin.trigger_id = trigger.id AND delivery.source IS DISTINCT FROM 'explicit_human_start')
+        OR (
+          (origin.trigger_id IS NULL OR origin.trigger_id = trigger.id)
+          AND delivery.source = 'explicit_human_start'
+          AND delivery.payload->>'actorId' = origin.actor_id
+          AND trigger.type = 'manual' AND delivery.status = 'delivered'
+          AND delivery.payload->>'organizationId' = c.organization_id::text
+          AND delivery.payload->>'teamId' = c.team_id::text
+          AND delivery.payload->>'subjectId' = CASE delivery.payload->>'kind'
+            WHEN 'computer_launch' THEN t.id::text
+            WHEN 'integration_handoff' THEN t.id::text
+            WHEN 'todo_run_now' THEN (
+              SELECT kickoff.metadata #>> '{todoKickoff,todoId}' FROM messages kickoff
+              WHERE kickoff.id = origin.message_id AND kickoff.thread_id = t.id AND kickoff.role = 'system')
+            WHEN 'board_project_manager' THEN (
+              SELECT kickoff.metadata #>> '{projectManagerBoard,boardId}' FROM messages kickoff
+              WHERE kickoff.id = origin.message_id AND kickoff.thread_id = t.id AND kickoff.role = 'system')
+          END
+        )
+      )
+  )
+  OR EXISTS (
+    SELECT 1 FROM messages kickoff
+    JOIN messages source ON source.thread_id = kickoff.thread_id AND (
+      source.id = kickoff.id OR (
+        kickoff.role = 'system' AND kickoff.channel_decision IS NOT NULL
+        AND source.id::text = kickoff.metadata #>> '{channelPolicyKickoff,sourceMessageId}'
+      )
+    )
+    JOIN queue_jobs ingress ON ingress.topic = 'orchestrate.decide'
+      AND ingress.idempotency_key IN ('orchestrate:' || source.id::text,
+        'orchestrate:invite:' || source.id::text || ':' || origin.agent_id::text)
+      AND ingress.payload->>'messageId' = source.id::text
+      AND ingress.payload->>'threadId' = t.id::text
+      AND ingress.payload->>'channelId' = c.id::text
+      AND ingress.payload #>> '{actorContext,actor,actorType}' = 'user'
+      AND ingress.payload #>> '{actorContext,actor,actorId}' = source.user_id::text
+      AND ingress.payload->'channelAgents' @> jsonb_build_array(jsonb_build_object('id', origin.agent_id))
+    WHERE kickoff.id = origin.message_id AND kickoff.thread_id = t.id
+      AND source.role = 'user' AND source.agent_id IS NULL AND source.user_id IS NOT NULL
+  )
+  OR EXISTS (
+    SELECT 1 FROM messages kickoff
+    JOIN agent_mailbox_messages mail ON kickoff.client_message_id = 'mailbox:' || mail.id::text
+      AND mail.to_agent_id = origin.agent_id AND mail.organization_id = c.organization_id
+    JOIN workflow_step_runs step ON step.id = mail.workflow_step_run_id
+      AND step.workflow_run_id = mail.workflow_run_id
+    JOIN workflow_runs controller ON controller.id = step.workflow_run_id
+      AND controller.organization_id = c.organization_id
+    JOIN workflow_installations installation ON installation.id = controller.installation_id
+      AND installation.team_id = c.team_id
+    LEFT JOIN agent_trigger_deliveries delivery ON delivery.id = controller.trigger_delivery_id
+      AND delivery.trigger_id = controller.trigger_id
+    LEFT JOIN agent_triggers trigger ON trigger.id = delivery.trigger_id
+      AND trigger.workflow_installation_id = controller.installation_id
+    LEFT JOIN runs workflow_parent ON workflow_parent.id = controller.parent_run_id
+    LEFT JOIN threads wt ON wt.id = workflow_parent.thread_id
+    LEFT JOIN channels wc ON wc.id = wt.channel_id
+    WHERE kickoff.id = origin.message_id AND kickoff.thread_id = t.id AND kickoff.role = 'system'
+      AND controller.execution_admitted_at IS NOT NULL
+      AND (
+        (trigger.id IS NOT NULL AND (
+          delivery.source IS DISTINCT FROM 'explicit_human_start' OR (
+            trigger.type = 'manual' AND delivery.status = 'delivered'
+            AND delivery.payload->>'organizationId' = c.organization_id::text
+            AND delivery.payload->>'teamId' = c.team_id::text
+            AND delivery.payload->>'actorId' = CASE delivery.payload->>'kind'
+              WHEN 'workflow_start' THEN controller.started_by_actor_id
+              WHEN 'workflow_retry' THEN controller.retried_by_actor_id
+            END
+            AND delivery.payload->>'subjectId' = CASE delivery.payload->>'kind'
+              WHEN 'workflow_start' THEN controller.installation_id::text
+              WHEN 'workflow_retry' THEN controller.retried_from_workflow_run_id::text
+            END
+          )
+        ))
+        OR controller.execution_admitted_at < fence.cutoff
+        OR (wc.organization_id = c.organization_id AND wc.team_id = c.team_id))
+  )
+  OR EXISTS (
+    SELECT 1 FROM messages kickoff
+    JOIN agent_mailbox_messages mail ON kickoff.client_message_id = 'mailbox:' || mail.id::text
+      AND mail.to_agent_id = origin.agent_id AND mail.organization_id = c.organization_id
+    JOIN task_sets s ON s.id = mail.task_set_id AND s.organization_id = c.organization_id
+    JOIN threads st ON st.id = s.execution_thread_id
+    JOIN channels sc ON sc.id = st.channel_id AND sc.team_id = c.team_id
+    WHERE kickoff.id = origin.message_id AND kickoff.thread_id = t.id AND kickoff.role = 'system'
+      AND (${taskSetOrigin})
+  )
+`
+
+export const assertRunAdmission = async (
+  db: Reader, input: {
+    runId: string; agentId: string; threadId: string;
+    actorContext?: { actor: { actorType: string; actorId: string } }
+  },
+  pendingSeq?: bigint,
+): Promise<void> => {
+  const actor = input.actorContext?.actor
+  const actorId = actor?.actorType === 'user' ? actor.actorId : null
+  const [result] = await db.$queryRaw<{ allowed: boolean }[]>(Prisma.sql`
+    SELECT (
+      ${launchOrigin}
+      OR EXISTS (SELECT 1 FROM independent_run_admission_receipts receipt WHERE receipt.run_id = r.id)
+      OR (
+        r.created_at < fence.cutoff AND EXISTS (
+          SELECT 1 FROM queue_jobs job WHERE job.run_id = r.id AND job.topic = 'run.execute'
+            AND job.enqueued_at < fence.cutoff
+            AND job.payload->>'agentId' = r.agent_id::text AND job.payload->>'threadId' = r.thread_id::text
+        )
+      )
+      OR (p.seq IS NOT NULL AND p.created_at < fence.cutoff)
+    ) AS allowed
+    FROM runs r
+    JOIN threads t ON t.id = r.thread_id JOIN channels c ON c.id = t.channel_id
+    CROSS JOIN independent_run_admission_fence fence
+    LEFT JOIN run_thread_pending_messages p ON p.seq = ${pendingSeq ?? null}::bigint
+      AND p.agent_id = r.agent_id AND p.thread_id = r.thread_id
+      AND p.principal_user_id IS NOT DISTINCT FROM r.principal_user_id
+    LEFT JOIN agent_delegations delegation ON delegation.id = r.delegation_invocation_id
+      AND (delegation.target_run_id = r.id OR delegation.continuation_run_id = r.id)
+    CROSS JOIN LATERAL (
+      SELECT r.id AS run_id, r.agent_id, ${actorId}::text AS actor_id, COALESCE(p.message_id, r.trigger_message_id) AS message_id,
+        r.trigger_id, r.trigger_delivery_id AS delivery_id,
+        COALESCE((to_jsonb(r)->>'launch_parent_run_id')::uuid, r.restart_of_run_id,
+          r.continuation_of_run_id, delegation.parent_run_id) AS parent_id
+    ) origin
+    WHERE r.id = ${input.runId}::uuid AND r.agent_id = ${input.agentId}::uuid
+      AND r.thread_id = ${input.threadId}::uuid
+  `)
+  if (!admit(result?.allowed === true, input.runId)) throw new IndependentRunAdmissionError()
+  if (result?.allowed) await db.$queryRaw(Prisma.sql`
+    INSERT INTO independent_run_admission_receipts (run_id)
+    VALUES (${input.runId}::uuid) ON CONFLICT DO NOTHING RETURNING run_id
+  `)
+}
+
+// Shared with the sweep so rejected rows cannot fill its bounded candidate list.
+export const pendingRunAdmissionJoins = Prisma.sql`
+    JOIN threads t ON t.id = p.thread_id AND t.channel_id = p.channel_id
+    JOIN channels c ON c.id = t.channel_id
+    CROSS JOIN independent_run_admission_fence fence
+    CROSS JOIN LATERAL (
+      SELECT NULL::uuid AS run_id, p.agent_id, p.message_id,
+        CASE WHEN p.actor_context #>> '{actor,actorType}' = 'user'
+          THEN p.actor_context #>> '{actor,actorId}' END AS actor_id, p.trigger_id,
+        p.trigger_delivery_id AS delivery_id, (to_jsonb(p)->>'launch_parent_run_id')::uuid AS parent_id
+    ) origin
+`
+export const pendingRunAdmissionPredicate = Prisma.sql`(p.created_at < fence.cutoff OR ${launchOrigin})`
+export const pendingRunSweepAdmission = () => process.env.NESSIE_INDEPENDENT_RUN_ADMISSION_MODE === 'compare'
+  ? Prisma.sql`TRUE`
+  : pendingRunAdmissionPredicate
+
+export const readPendingRunAdmissions = async (
+  db: Reader, seqs: bigint[],
+): Promise<Set<bigint>> => {
+  const rows = await db.$queryRaw<{ seq: bigint; allowed: boolean }[]>(Prisma.sql`
+    SELECT p.seq, ${pendingRunAdmissionPredicate} AS allowed
+    FROM run_thread_pending_messages p
+    ${pendingRunAdmissionJoins}
+    WHERE p.seq IN (${Prisma.join(seqs)})
+  `)
+  return new Set(rows.filter(row => admit(row.allowed, String(row.seq))).map(row => row.seq))
+}
+
+export const admitsTaskSetAttempt = async (db: Reader, id: string): Promise<boolean> => {
+  const [result] = await db.$queryRaw<{ allowed: boolean }[]>(Prisma.sql`
+    SELECT (
+      ${taskSetOrigin}
+    ) AS allowed
+    FROM task_sets s
+    JOIN threads t ON t.id = s.execution_thread_id JOIN channels c ON c.id = t.channel_id
+    CROSS JOIN independent_run_admission_fence fence
+    WHERE s.id = ${id}::uuid
+  `)
+  return admit(result?.allowed === true, id)
+}
