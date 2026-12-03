@@ -14,6 +14,7 @@ import {
   type RunExecuteJobPayload,
 } from '@nessie/schemas'
 
+import { assertRunAdmission } from '../src/independent-run-admission.js'
 import { claimThreadRunOrPend, drainPendingThreadMessages } from '../src/thread-serialization.js'
 
 // A ticket-work wake is a hidden `system` kickoff rebuilt from its work record,
@@ -90,7 +91,16 @@ runDatabaseTest(`a ${name} pended between people's messages drains as a run of i
   })
 
   // The agent is mid-run, so everything below pends.
-  const busy = await prisma.run.create({ data: { agentId: agent.id, threadId: thread.id, status: 'running' } })
+  const schedule = await prisma.agentTrigger.create({ data: {
+    agentId: agent.id, type: 'scheduled', scopeProjectId: project.id, config: {},
+  } })
+  const receipts = await Promise.all([0, 1, 2].map(() =>
+    prisma.agentTriggerDelivery.create({ data: { triggerId: schedule.id, status: 'delivered' } })))
+  const busy = await prisma.run.create({ data: {
+    agentId: agent.id, threadId: thread.id, status: 'running',
+    triggerId: schedule.id, triggerDeliveryId: receipts[2]!.id,
+  } })
+  await assertRunAdmission(prisma, { runId: busy.id, agentId: agent.id, threadId: thread.id })
   // `messages.created_at` is `timestamp(3)`; state the arrival order rather
   // than race the clock for it.
   const base = Date.now()
@@ -108,6 +118,17 @@ runDatabaseTest(`a ${name} pended between people's messages drains as a run of i
     messageId,
     actorContext: wakeContext() as Prisma.InputJsonValue,
   })) })
+  const staleTrigger = await prisma.agentTrigger.create({ data: { agentId: agent.id, type: 'scheduled' } })
+  const staleDelivery = await prisma.agentTriggerDelivery.create({ data: {
+    triggerId: staleTrigger.id, status: 'delivered', source: 'scheduler',
+  } })
+  await prisma.runThreadPendingMessage.updateMany({
+    where: { messageId: rejectedIds[0]! },
+    data: {
+      triggerId: staleTrigger.id, triggerDeliveryId: staleDelivery.id, createdAt: new Date('2000-01-01T00:00:00Z'),
+    },
+  })
+  await prisma.agentTrigger.update({ where: { id: staleTrigger.id }, data: { enabled: false } })
   const arrivals = [
     { role: 'user' as const, content: 'Is the redirect fixed on staging?', context: personContext(), interactive: true },
     { role: 'user' as const, content: 'Include the staging URL.', context: personContext(), interactive: true },
@@ -116,11 +137,6 @@ runDatabaseTest(`a ${name} pended between people's messages drains as a run of i
     { role: 'system' as const, content: 'Ticket work wake: ticket_commented.', context: wakeContext(), interactive: false },
     { role: 'user' as const, content: 'Also check the mobile app.', context: personContext(), interactive: true },
   ]
-  const schedule = await prisma.agentTrigger.create({ data: {
-    agentId: agent.id, type: 'scheduled', scopeProjectId: project.id, config: {},
-  } })
-  const receipts = await Promise.all([0, 1].map(() =>
-    prisma.agentTriggerDelivery.create({ data: { triggerId: schedule.id, status: 'delivered' } })))
   const messageIds: string[] = []
   for (const [index, arrival] of arrivals.entries()) {
     const message = await prisma.message.create({ data: {
@@ -130,7 +146,17 @@ runDatabaseTest(`a ${name} pended between people's messages drains as a run of i
       threadId: thread.id,
       ...(arrival.role === 'user' ? { userId: person.id } : {}),
     } })
-    const receipt = receipts[index]
+    if (arrival.role === 'user') {
+      await prisma.queueJob.create({ data: {
+        topic: 'orchestrate.decide',
+        idempotencyKey: `orchestrate:${message.id}`,
+        payload: {
+          messageId: message.id, threadId: thread.id, channelId: channel.id,
+          channelAgents: [{ id: agent.id }], actorContext: { actor: { actorType: 'user', actorId: person.id } },
+        },
+      } })
+    }
+    const receipt = index < 2 ? receipts[index] : undefined
     messageIds.push(message.id)
     assert.equal(await prisma.$transaction((tx) => claimThreadRunOrPend(tx, {
       agentId: agent.id,
@@ -176,7 +202,7 @@ runDatabaseTest(`a ${name} pended between people's messages drains as a run of i
     assert.deepEqual(run.drainedMessageIds, turn.batch)
     assert.equal(run.launchParentRunId, turn.actorType === 'agent' ? busy.id : null)
     const fromSchedule = turn.batch.includes(firstAsk)
-    assert.deepEqual(run.drainedTriggerDeliveryIds, fromSchedule ? receipts.map(({ id }) => id) : [])
+    assert.deepEqual(run.drainedTriggerDeliveryIds, fromSchedule ? receipts.slice(0, 2).map(({ id }) => id) : [])
     assert.equal(run.triggerDeliveryId, fromSchedule ? receipts[1]!.id : null)
     if (fromSchedule) {
       assert.equal(await prisma.$transaction((tx) => claimThreadRunOrPend(tx, {

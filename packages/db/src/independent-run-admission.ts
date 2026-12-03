@@ -43,9 +43,12 @@ const runContributorsAreCurrent = Prisma.sql`
   (r.trigger_delivery_id IS NULL OR
     ${contributorIsCurrent(Prisma.sql`r.trigger_delivery_id`, Prisma.sql`r.trigger_id`)})
   AND NOT EXISTS (
-    SELECT 1 FROM unnest(r.drained_trigger_delivery_ids || COALESCE((
-      SELECT receipt.trigger_delivery_ids FROM independent_run_admission_receipts receipt WHERE receipt.run_id = r.id
-    ), ARRAY[]::uuid[])) AS contributor(id)
+    SELECT 1 FROM (
+      SELECT DISTINCT id FROM unnest(r.drained_trigger_delivery_ids || COALESCE((
+        SELECT receipt.trigger_delivery_ids FROM independent_run_admission_receipts receipt WHERE receipt.run_id = r.id
+      ), ARRAY[]::uuid[])) AS retained(id)
+      WHERE id IS DISTINCT FROM r.trigger_delivery_id
+    ) contributor
     WHERE NOT ${contributorIsCurrent(Prisma.sql`contributor.id`)}
   )
 `
@@ -337,25 +340,25 @@ export const pendingRunAdmissionJoins = Prisma.sql`
         p.trigger_delivery_id AS delivery_id, p.launch_parent_run_id AS parent_id
     ) origin
 `
-export const pendingRunAdmissionPredicate = Prisma.sql`
-  (p.created_at < fence.cutoff OR ${launchOrigin}) AND
+const pendingOriginIsAdmitted = Prisma.sql`(p.created_at < fence.cutoff OR ${launchOrigin})`
+const pendingContributorIsCurrent = Prisma.sql`
   (p.trigger_delivery_id IS NULL OR
     ${contributorIsCurrent(Prisma.sql`p.trigger_delivery_id`, Prisma.sql`p.trigger_id`)})
 `
 export const pendingRunSweepAdmission = () => process.env.NESSIE_INDEPENDENT_RUN_ADMISSION_MODE === 'compare'
-  ? Prisma.sql`TRUE`
-  : pendingRunAdmissionPredicate
+  ? pendingContributorIsCurrent
+  : Prisma.sql`${pendingContributorIsCurrent} AND ${pendingOriginIsAdmitted}`
 
 export const readPendingRunAdmissions = async (
   db: Reader, seqs: bigint[],
 ): Promise<Set<bigint>> => {
-  const rows = await db.$queryRaw<{ seq: bigint; allowed: boolean }[]>(Prisma.sql`
-    SELECT p.seq, ${pendingRunAdmissionPredicate} AS allowed
+  const rows = await db.$queryRaw<{ seq: bigint; allowed: boolean; current: boolean }[]>(Prisma.sql`
+    SELECT p.seq, ${pendingOriginIsAdmitted} AS allowed, ${pendingContributorIsCurrent} AS current
     FROM run_thread_pending_messages p
     ${pendingRunAdmissionJoins}
     WHERE p.seq IN (${Prisma.join(seqs)})
   `)
-  return new Set(rows.filter(row => admit(row.allowed, String(row.seq))).map(row => row.seq))
+  return new Set(rows.filter(row => row.current && admit(row.allowed, String(row.seq))).map(row => row.seq))
 }
 
 export const recordRunAdmission = async (

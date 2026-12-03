@@ -110,7 +110,6 @@ export type { ThreadRunClaimOutcome } from './thread-run-claim.js'
 // instructions, not a kickoff with its own requester.
 const DRAINS_ALONE_PURPOSES: ReadonlySet<string> = new Set([
   'agent.peer_delegation',
-  'agent-email.inbound',
   'sentry:issue',
   'document_changed', // Each review re-admits its own trigger and page receipt.
   TASK_SET_DELIVERY_PURPOSE,
@@ -431,7 +430,7 @@ export const sweepPendingThreadMessages = async (
     threadId: string
   }[]>(
     Prisma.sql`
-      SELECT DISTINCT p.agent_id AS "agentId",
+      SELECT p.agent_id AS "agentId",
              p.principal_user_id AS "principalUserId",
              p.thread_id AS "threadId"
       FROM run_thread_pending_messages p
@@ -443,6 +442,8 @@ export const sweepPendingThreadMessages = async (
           AND r.principal_user_id IS NOT DISTINCT FROM p.principal_user_id
           AND r.status IN ('pending', 'running', 'waiting_approval', 'waiting_input')
       )
+      GROUP BY p.agent_id, p.principal_user_id, p.thread_id
+      ORDER BY min(p.seq)
       LIMIT ${input.limit ?? 20}
     `,
   )
