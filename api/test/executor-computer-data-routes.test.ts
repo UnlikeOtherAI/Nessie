@@ -22,12 +22,13 @@ dbTest('HTTP conversation negotiation preserves installed viewers and admits own
   const sessionId = randomUUID()
   const ownerKey = 'sha256:' + 'a'.repeat(64)
   const base = `/api/executors/${world.executorId}/coding-sessions/${sessionId}`
-  const exchange = (extra: object, modern = true) => {
+  const exchange = (extra: object, modern = true, headers: Record<string, string> = {}) => {
     const payload = { executorId: world.executorId, connectionEpoch: '1', observedAt: new Date().toISOString(),
       frames: [], ...(modern ? { conversationVersion: 1 } : {}), ...extra }
     const signature = sign(null, Buffer.from(canonicalExecutorPayload('nessie.executor.daemon.session_view.v1', payload)),
       keys.privateKey).toString('base64url')
-    return app.inject({ method: 'POST', url: '/api/executor-daemon/session-views', payload: { ...payload, signature } })
+    return app.inject({ method: 'POST', url: '/api/executor-daemon/session-views', headers,
+      payload: { ...payload, signature } })
   }
   try {
     await prisma.teamMember.createMany({ data: [world.holderId, world.memberId].map(userId => ({
@@ -61,9 +62,12 @@ dbTest('HTTP conversation negotiation preserves installed viewers and admits own
     assert.deepEqual(Object.keys(legacyOffers.json().data), ['requests'])
     const offers = await exchange({})
     assert.equal(offers.statusCode, 200, offers.body)
+    assert.equal(Object.hasOwn(offers.json().data, 'inventoryScanStart'), false)
     assert.equal(offers.json().data.actions[0].id, body.id)
-    const receipt = await exchange({ receipts: [{ id: body.id, state: 'accepted', code: 'input_queued' }] })
+    const receipt = await exchange({ receipts: [{ id: body.id, state: 'accepted', code: 'input_queued' }] },
+      true, { 'x-nessie-inventory-scan-start': '1' })
     assert.equal(receipt.statusCode, 200, receipt.body)
+    assert.equal(receipt.json().data.inventoryScanStart, true)
     const delivered = await app.inject({ method: 'GET', url: `${base}/actions/${body.id}` })
     assert.equal(delivered.statusCode, 200, delivered.body)
     assert.equal(delivered.json().data.state, 'accepted')
