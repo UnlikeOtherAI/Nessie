@@ -49,7 +49,8 @@ dbTest('a dispatched start must finish before fresh machine observations release
     const beat = (elapsed: number) => {
       const now = new Date(base + elapsed)
       const payload = { executorId: f.executorId, connectionEpoch: f.currentEpoch(), observedAt: now.toISOString(),
-        localMcp: [{ server: 'coding-sessions', available: true, observedAt: now.toISOString(), codingSessions: [] }] }
+        localMcp: [{ server: 'coding-sessions', available: true, observedAt: now.toISOString(),
+          codingSessionsVerifiedComplete: true, codingSessions: [] }] }
       return reportExecutorHeartbeat(f.prisma, { ...payload, signature: f.signControl('heartbeat', payload) }, now)
     }
     assert.ok((await beat(90_000)).codingSessionClose?.some(row => row.ownerKey === f.ownerKey))
