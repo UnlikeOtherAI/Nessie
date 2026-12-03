@@ -31,6 +31,17 @@
       "<strong>Ręczny</strong> — tylko wtedy, gdy ktoś naciśnie <strong>Uruchom teraz</strong>."
     ]
   },
+  "ticketTriggerStatus": {
+    "title": "Stan wyzwalacza zgłoszenia",
+    "text": "Czerwony krzyżyk obok wyzwalacza na przypisanym zgłoszeniu oznacza, że reguła jest wstrzymana lub wycofana."
+  },
+  "inboxReaders": {
+    "title": "Czytelnicy skrzynki odbiorczej",
+    "items": [
+      "Otwórz połączone konto pocztowe. W sekcji <strong>Działania dla folderów</strong> wybierz co najmniej jednego agenta w polu <strong>Czytelnicy skrzynki odbiorczej</strong>.",
+      "Jeśli skrzynka odbiorcza dziedziczy działanie, każdy wybrany agent czyta nowe wiadomości, do których ma dostęp. Działanie ustawione osobno dla skrzynki odbiorczej ma pierwszeństwo. Wyczyść listę, aby przywrócić domyślne działanie skrzynki pocztowej."
+    ]
+  },
   "schedule": {
     "title": "Ustaw agentowi harmonogram",
     "steps": [

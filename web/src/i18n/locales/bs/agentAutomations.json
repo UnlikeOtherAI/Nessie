@@ -31,6 +31,17 @@
       "<strong>Ručno</strong> — samo kad neko pritisne <strong>Pokreni sada</strong>."
     ]
   },
+  "ticketTriggerStatus": {
+    "title": "Status okidača za zadatak",
+    "text": "Crveni X pored okidača na dodijeljenom zadatku znači da je pravilo pauzirano ili trajno ugašeno."
+  },
+  "inboxReaders": {
+    "title": "Čitači pristigle pošte",
+    "items": [
+      "Otvorite povezani račun e-pošte. Pod <strong>Radnje za mape</strong> odaberite jednog ili više agenata u odjeljku <strong>Čitači pristigle pošte</strong>.",
+      "Ako ulazna mapa nasljeđuje radnju, svaki odabrani agent čita nove poruke kojima ima pristup. Izričita radnja za ulaznu mapu ima prednost. Ispraznite listu za povratak na zadanu radnju sandučića."
+    ]
+  },
   "schedule": {
     "title": "Postavite agenta na raspored",
     "steps": [

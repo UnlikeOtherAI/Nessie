@@ -31,6 +31,17 @@
       "<strong>Manuel</strong> — kun når nogen trykker på <strong>Kør nu</strong>."
     ]
   },
+  "ticketTriggerStatus": {
+    "title": "Status for sagens udløser",
+    "text": "Et rødt kryds ved udløseren på en tildelt sag betyder, at reglen er sat på pause eller udfaset."
+  },
+  "inboxReaders": {
+    "title": "Agenter, der læser indbakken",
+    "items": [
+      "Åbn den tilknyttede mailkonto. Vælg en eller flere agenter under <strong>Mappehandlinger</strong> → <strong>Agenter, der læser indbakken</strong>.",
+      "Hvis indbakken arver handlingen, læser hver valgt agent nye mails, den har adgang til. En særskilt handling for indbakken har forrang. Ryd listen for at gendanne postkassens standardhandling."
+    ]
+  },
   "schedule": {
     "title": "Sæt en agent på en plan",
     "steps": [

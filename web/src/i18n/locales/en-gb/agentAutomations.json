@@ -31,6 +31,17 @@
       "<strong>Manual</strong> — only when somebody presses <strong>Run now</strong>."
     ]
   },
+  "ticketTriggerStatus": {
+    "title": "Ticket trigger status",
+    "text": "On an assigned ticket, a red X beside the trigger means the rule is paused or retired."
+  },
+  "inboxReaders": {
+    "title": "Inbox readers",
+    "items": [
+      "Open the connected email account. Under <strong>Folder actions</strong>, choose one or more agents in <strong>Inbox readers</strong>.",
+      "If the inbox inherits its action, each selected agent reads new mail it has access to. An explicit inbox action takes priority. Clear the list to restore the mailbox default."
+    ]
+  },
   "schedule": {
     "title": "Put an agent on a schedule",
     "steps": [

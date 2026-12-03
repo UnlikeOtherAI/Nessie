@@ -31,6 +31,17 @@
       "<strong>Handmatig</strong> — alleen wanneer iemand op <strong>Nu uitvoeren</strong> drukt."
     ]
   },
+  "ticketTriggerStatus": {
+    "title": "Status van de tickettrigger",
+    "text": "Een rood kruisje naast de trigger op een toegewezen ticket betekent dat de regel is gepauzeerd of buiten gebruik is gesteld."
+  },
+  "inboxReaders": {
+    "title": "Postvaklezers",
+    "items": [
+      "Open het gekoppelde e-mailaccount. Kies bij <strong>Mapacties</strong> een of meer agenten onder <strong>Postvaklezers</strong>.",
+      "Als het postvak IN de actie overneemt, leest elke gekozen agent nieuwe mails waartoe die toegang heeft. Een rechtstreeks voor het postvak IN ingestelde actie gaat voor. Maak de lijst leeg om de standaardactie van de mailbox te herstellen."
+    ]
+  },
   "schedule": {
     "title": "Zet een agent op een schema",
     "steps": [

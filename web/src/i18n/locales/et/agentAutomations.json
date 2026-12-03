@@ -31,6 +31,17 @@
       "<strong>Käsitsi</strong> — ainult siis, kui keegi vajutab nuppu <strong>Käivita kohe</strong>."
     ]
   },
+  "ticketTriggerStatus": {
+    "title": "Pileti päästiku olek",
+    "text": "Punane X määratud pileti päästiku kõrval tähendab, et reegel on peatatud või kasutuselt kõrvaldatud."
+  },
+  "inboxReaders": {
+    "title": "Postkasti lugejad",
+    "items": [
+      "Avage ühendatud e-posti konto. Valige jaotises <strong>Kaustatoimingud</strong> üks või mitu agenti loendis <strong>Postkasti lugejad</strong>.",
+      "Kui sisendkaust pärib toimingu, loeb iga valitud agent uusi kirju, millele tal on juurdepääs. Sisendkausta jaoks eraldi määratud toiming on ülimuslik. Postkasti vaiketoimingu taastamiseks tühjendage loend."
+    ]
+  },
   "schedule": {
     "title": "Pane agent ajastusele",
     "steps": [

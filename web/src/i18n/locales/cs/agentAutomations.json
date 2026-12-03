@@ -31,6 +31,17 @@
       "<strong>Ručně</strong> — pouze když někdo stiskne <strong>Spustit nyní</strong>."
     ]
   },
+  "ticketTriggerStatus": {
+    "title": "Stav spouštěče tiketu",
+    "text": "Červený křížek vedle spouštěče na přiřazeném tiketu znamená, že je pravidlo pozastavené nebo vyřazené."
+  },
+  "inboxReaders": {
+    "title": "Agenti pro doručenou poštu",
+    "items": [
+      "Otevřete připojený e-mailový účet. V části <strong>Akce složek</strong> vyberte jednoho nebo více agentů v položce <strong>Agenti pro doručenou poštu</strong>.",
+      "Pokud složka Doručená pošta akci přebírá, každý vybraný agent čte nové zprávy, ke kterým má přístup. Přednost má akce nastavená přímo pro složku. Vyprázdněním seznamu obnovíte výchozí akci schránky."
+    ]
+  },
   "schedule": {
     "title": "Nastavte agentovi plán",
     "steps": [

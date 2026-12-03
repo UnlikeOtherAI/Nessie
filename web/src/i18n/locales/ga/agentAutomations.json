@@ -31,6 +31,17 @@
       "<strong>De láimh</strong> — ach amháin nuair a bhrúnn duine <strong>Rith anois</strong>."
     ]
   },
+  "ticketTriggerStatus": {
+    "title": "Stádas thruicear an ticéid",
+    "text": "Má tá X dearg in aice leis an truicear ar thicéad sannta, tá an riail ar sos nó scortha."
+  },
+  "inboxReaders": {
+    "title": "Léitheoirí an bhosca isteach",
+    "items": [
+      "Oscail an cuntas ríomhphoist nasctha. Faoi <strong>Gníomhartha fillteáin</strong>, roghnaigh gníomhaire amháin nó níos mó in <strong>Léitheoirí an bhosca isteach</strong>.",
+      "Má fhaigheann an bosca isteach an gníomh le hoidhreacht, léann gach gníomhaire roghnaithe na teachtaireachtaí nua a bhfuil rochtain aige orthu. Bíonn tosaíocht ag gníomh ar leith don bhosca isteach. Glan an liosta chun réamhshocrú an bhosca poist a athbhunú."
+    ]
+  },
   "schedule": {
     "title": "Cuir gníomhaire ar sceideal",
     "steps": [

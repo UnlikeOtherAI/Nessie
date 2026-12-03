@@ -31,6 +31,17 @@
       "<strong>Elle</strong> — yalnızca biri <strong>Şimdi çalıştır</strong> düğmesine bastığında."
     ]
   },
+  "ticketTriggerStatus": {
+    "title": "Talep tetikleyicisinin durumu",
+    "text": "Atanmış bir talepte tetikleyicinin yanındaki kırmızı X, kuralın duraklatıldığı veya kullanımdan kaldırıldığı anlamına gelir."
+  },
+  "inboxReaders": {
+    "title": "Gelen kutusu okuyucuları",
+    "items": [
+      "Bağlı e-posta hesabını açın. <strong>Klasör işlemleri</strong> altında <strong>Gelen kutusu okuyucuları</strong> listesinden bir veya daha fazla aracı seçin.",
+      "Gelen kutusu işlemi devralıyorsa seçilen her aracı erişebildiği yeni e-postaları okur. Gelen kutusu için özel olarak ayarlanmış işlem önceliklidir. Posta kutusunun varsayılan işlemini geri yüklemek için listeyi temizleyin."
+    ]
+  },
   "schedule": {
     "title": "Bir ajanı zamanlayın",
     "steps": [

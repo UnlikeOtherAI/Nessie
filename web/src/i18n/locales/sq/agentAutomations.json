@@ -31,6 +31,17 @@
       "<strong>Manual</strong> — vetëm kur dikush shtyp <strong>Ekzekuto tani</strong>."
     ]
   },
+  "ticketTriggerStatus": {
+    "title": "Gjendja e aktivizuesit të kërkesës",
+    "text": "Një X i kuq pranë aktivizuesit në një kërkesë të caktuar do të thotë se rregulli është pezulluar ose tërhequr."
+  },
+  "inboxReaders": {
+    "title": "Lexuesit e postës hyrëse",
+    "items": [
+      "Hapni llogarinë e lidhur të emailit. Te <strong>Veprimet për dosjet</strong>, zgjidhni një ose më shumë agjentë te <strong>Lexuesit e postës hyrëse</strong>.",
+      "Nëse dosja hyrëse trashëgon veprimin, secili agjent i zgjedhur lexon mesazhet e reja ku ka qasje. Veprimi i caktuar posaçërisht për dosjen ka përparësi. Zbrazeni listën për të rikthyer veprimin e parazgjedhur të kutisë postare."
+    ]
+  },
   "schedule": {
     "title": "Vendoseni një agjent në orar",
     "steps": [
