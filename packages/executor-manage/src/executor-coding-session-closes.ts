@@ -218,6 +218,15 @@ export const closeExecutorCodingSessionsInTransaction = async (
       organizationId: executor.organizationId, actorUserId, agentId: input.only.agentId }, runningKeys)
     for (const key of ticketKeys) ownerKeys.add(key)
   }
+  if (input.reason === 'access_revoked') {
+    // A previous pause or lease close may expire or be withdrawn. Keep its history and start the
+    // revocation's own observation window so an older report cannot acknowledge this withdrawal.
+    await tx.executorCodingSessionCloseRequest.updateMany({
+      where: { executorId: input.executorId, ownerKey: { in: [...ownerKeys] }, sessionId: null,
+        resolvedAt: null, reason: { not: 'access_revoked' } },
+      data: { resolvedAt: new Date() },
+    })
+  }
   await writeCloseRequests(tx, input.executorId, [...ownerKeys].map((ownerKey) => ({
     ownerKey, reason: input.reason, requestedByUserId: input.requestedByUserId,
   })))
