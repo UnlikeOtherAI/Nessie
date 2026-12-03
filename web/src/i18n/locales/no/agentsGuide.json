@@ -56,6 +56,7 @@
     "note": "Innebygde verktøy er på til du slår dem av; tilkoblede apper og beskyttede verktøy er av fra start."
   },
   "hire": {
+    "advertising": "Ansett annonseagenten i agentbutikken og åpne samtalen. Spør hvilke kunder teamet ditt har tilgang til med UnlikeOtherAI-innloggingen din. Velg en kunde før du spør om en kampanje. Kontroller konto, beløp og datoer før du godkjenner en endring. Hvis resultatet er uklart, be agenten kontrollere kampanjen før du prøver igjen. Kontroller annonseinnholdet og den faktiske målrettingen før publisering. For Amazon kontrollerer du også produktet og budet. Hos Amazon og Microsoft reserveres beløpet for perioden lokalt. Dagsforbruket kan overstige gjennomsnittet, og leverandøren har ikke bekreftet noen samlet grense. Åpne kundens materiell fra den godkjente forespørselen for å laste opp et bilde eller en video. Be om teamets varsler og beslutningene i revisjonsloggen. Godkjenningsforespørselen har en lenke til plattformens offisielle budsjettregler. Hvis kampanjen endres mens du går gjennom den, ber du agenten vise den gjeldende versjonen og lage et nytt forslag.",
     "title": "Ansett en agent som Nessie leverer",
     "intro": "Nessie leverer agenter laget for én jobb. Den første er <strong>Salgssjefen</strong>: Den finner arbeid til virksomheten og hjelper til med å vinne det, etter Nessies salgsmetode. Når du ansetter den, kommer den inn i teamet ditt som en delt agent som du eier. Du endrer instruksjonene, modellen og verktøyene som på enhver agent du har laget selv.",
     "steps": [
@@ -399,7 +400,8 @@
       "En agent hører til ett team. Andre team i organisasjonen din ser aldri den, samtalene den har, eller dokumentene den har.",
       "Ingen andre ser dine private agenter, heller ikke eiere og administratorer i organisasjonen.",
       "Hver e-post en agent skriver, venter på at en person trykker på <strong>Send</strong>.",
-      "For å snakke med agenter, styre arbeidet deres og svare på det de spør om, se <conversations>å jobbe med en agent</conversations>."
+      "For å snakke med agenter, styre arbeidet deres og svare på det de spør om, se <conversations>å jobbe med en agent</conversations>.",
+      "En tilkoblet app som ChatGPT eller Claude kan endre en agent for deg når du tillater <strong>Opprett og endre agenter</strong>; se <connectAgents>Endre en agent fra en tilkoblet app</connectAgents>."
     ]
   }
 }

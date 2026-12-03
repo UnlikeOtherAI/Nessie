@@ -196,6 +196,22 @@
       "Stĺpec, ktorého tikety preberá agent, zobrazuje <strong>Pracovný postup agenta</strong> a meno agenta. Karta, na ktorej agent pracuje, ho ukazuje a tiket zobrazuje postup agenta. Presun tiketu do Hotovo alebo jeho opätovné priradenie ukončí prácu agenta na ňom. Novú prácu spúšťa iba akcia osoby na nástenke; agent sa nikdy nespustí sám."
     ]
   },
+  "startedWork": {
+    "title": "Keď agent začne pracovať na vašom tikete",
+    "text": [
+      "Keď tiket priradíte agentovi alebo ho presuniete do stĺpca, ktorý spúšťa prácu agenta, agent vám vo vašej konverzácii s ním pošle kartu <strong>Práca začatá</strong>."
+    ],
+    "items": [
+      "Karta zobrazuje tiket, stav práce a <strong>Otvoriť vlákno práce</strong>, kde agent uverejňuje svoj postup. Tiket otvoríte tak, že ho vyberiete.",
+      "Na prácu agenta sa opýtajte v tej istej konverzácii. Pamätá si, že kartu poslal.",
+      "Súkromný agent hovorí len svojmu vlastníkovi.",
+      "Agent vlastní tiket, kým nie je hotový. Kým práca beží, skontroluje ju aspoň raz za hodinu.",
+      "Ak práca potrebuje počítač a žiadny nie je agentovi dostupný, agent k tiketu napíše komentár, čo chýba, a do hodiny to skúsi znova."
+    ],
+    "after": [
+      "Programátorská práca na vašich počítačoch vrátane toho, ktorý programovací agent sa používa, je opísaná v <development>Vývoji</development>."
+    ]
+  },
   "words": {
     "title": "Čo znamenajú slová",
     "items": [

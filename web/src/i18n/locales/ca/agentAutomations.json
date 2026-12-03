@@ -25,7 +25,7 @@
       "<strong>Interval</strong> — cada tants minuts, a partir d'una primera execució que triïs, opcionalment fins a una hora de <strong>Atura després de</strong>.",
       "<strong>Esdeveniment</strong> — quan passa alguna cosa a Nessie, com ara un canvi d'estat d'una tasca, la finalització d'un flux de treball, un comentari nou a la pàgina de Facebook o al compte d'Instagram de l'equip, o quan els destinataris obren un butlletí.",
       "<strong>Webhook</strong> — quan un altre servei crida Nessie amb la clau pròpia d'aquest disparador.",
-      "<strong>Canvi de tasca</strong> — quan una persona mou una tasca a una columna d'inici de feina. Cada tasca té el seu propi fil de feina.",
+      "<strong>Canvi de tasca</strong> — quan una persona assigna un tiquet a l’agent o el mou a una columna d’inici de feina. Cada tiquet té el seu propi fil de feina, i l’agent envia a aquesta persona una targeta <strong>Feina iniciada</strong> a la seva conversa amb ell.",
       "<strong>Canvi de document</strong> — després que una persona desi un document del projecte que l'agent vigila. Revisa el canvi en un fil.",
       "<strong>Correu rebut</strong> — quan arriba correu a una bústia: <strong>Revisa el correu</strong>, <strong>Prepara una resposta</strong> o <strong>Respon automàticament</strong>.",
       "<strong>Manual</strong> — només quan algú prem <strong>Executa ara</strong>."

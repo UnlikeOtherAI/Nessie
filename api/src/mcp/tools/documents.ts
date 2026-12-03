@@ -1,10 +1,11 @@
-import { canReadSpace, canWriteSpace, ensureMyDocsSpace } from '@nessie/knowledge'
+import { canReadSpace, canWriteSpace, coreDocumentFilename, ensureMyDocsSpace, isAgentCoreDocumentPage,
+} from '@nessie/knowledge'
 import { z } from 'zod'
 
 import { emitAuditEvent } from '../../services/audit.js'
 import { requireScope } from '../scopes.js'
 import type { McpToolContext, McpToolDefinition } from '../tool-context.js'
-import { documentViewer, openMcpDocument } from './document-access.js'
+import { coreDocumentEditRefusal, documentViewer, openMcpDocument } from './document-access.js'
 import { spaceCreateTool } from './document-spaces.js'
 
 /**
@@ -173,7 +174,8 @@ export const documentTools = (): McpToolDefinition[] => [
   },
   {
     description: 'Read one document by id, including its body, status and editing tools for its format. '
-      + 'Uploaded files retain original bytes; use the advertised source tools instead of editing extracted text.',
+      + 'Uploaded files retain original bytes; use the advertised source tools instead of editing extracted text. '
+      + 'agentInstructions marks an agent\'s AGENTS.md or personality.md, which keeps its filename.',
     inputSchema: { pageId: z.string().uuid() },
     effect: 'read',
     title: 'Read a document',
@@ -187,8 +189,11 @@ export const documentTools = (): McpToolDefinition[] => [
           ? ['nessie_doc_package_read', 'nessie_doc_package_edit'] : page.kind === 'spreadsheet'
             ? ['nessie_sheet_describe', 'nessie_sheet_read_range', 'nessie_sheet_write_range'] : page.kind === 'document'
               ? ['nessie_doc_update'] : []
+      const core = await isAgentCoreDocumentPage(context.prisma, page.id)
       return { page, editingTools, ...(page.kind === 'file' && !page.publishedReadOnly
-        ? { attachmentId: page.latestVersion?.attachmentId ?? null } : {}) }
+        ? { attachmentId: page.latestVersion?.attachmentId ?? null } : {}),
+      ...(core ? { agentInstructions: { agentId: core.agentId, role: core.role,
+        filename: coreDocumentFilename(core.role) } } : {}) }
     },
   },
   {
@@ -290,6 +295,16 @@ export const documentTools = (): McpToolDefinition[] => [
       }
       if (Object.keys(fields).length === 0) {
         return { error: 'No updatable fields were provided.' }
+      }
+      // The same rules as the page PATCH: the agent page's edit authority, and the fixed filename.
+      const core = await isAgentCoreDocumentPage(context.prisma, existing.id)
+      if (core) {
+        const refusal = await coreDocumentEditRefusal(context, core)
+        if (refusal) return refusal
+        if (typeof input.title === 'string' && input.title !== coreDocumentFilename(core.role)) {
+          return { code: 'AGENT_CORE_FILENAME_REQUIRED',
+            error: `Required agent instructions must keep the filename ${coreDocumentFilename(core.role)}` }
+        }
       }
 
       try {

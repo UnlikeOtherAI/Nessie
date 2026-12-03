@@ -86,6 +86,12 @@ export type ExecutorReachFacts =
   | { kind: 'standing_refused'; reason: StandingPolicyRefusalReason }
   /** The agent is granted local apps, and nothing in this conversation binds them. */
   | { kind: 'unbound' }
+  /**
+   * A `ticket.work` run with no computer it can code on: none bound, or one
+   * bound that offers it no coding sessions. Told nothing, an agent searched
+   * its tool catalog turn after turn for a coding tool that was never there.
+   */
+  | { kind: 'ticket_no_computer'; bound: boolean }
 
 const LOCAL_APPS_TOOL_NAMES = EXECUTOR_LOCAL_APPS_OPERATION_KEYS.map(executorToolName)
 const NO_MACHINE_TOOLS = 'You have no machine tools this turn.'
@@ -196,6 +202,13 @@ export const buildExecutorReachBlock = (facts: ExecutorReachFacts | null): strin
       return `${NO_MACHINE_TOOLS} ${STANDING_POLICY_REFUSAL_SENTENCES[facts.reason]}`
     case 'unbound':
       return `${NO_MACHINE_TOOLS} A person starts them from the composer: Run on executor → Local apps on this machine.`
+    case 'ticket_no_computer':
+      return `${NO_MACHINE_TOOLS} ${facts.bound
+        ? 'The computer bound to this ticket offers you no coding sessions: on its Computers page its owner has '
+          + 'to confirm it is theirs, or allow coding sessions and your access.'
+        : 'None of the computers granted to you in Computers is online, confirmed by its owner and open to you.'} `
+        + 'Do not search for other tools. Comment on the ticket naming what is missing; you are woken again within '
+        + 'the hour to try again.'
   }
 }
 
@@ -322,6 +335,9 @@ export const loadExecutorReachFacts = async (
     return { kind: 'machines', machines }
   }
   const standing = input.standing?.bound
+  if (input.standing && !standing && (!input.lease || input.lease.kind === 'no_lease')) {
+    return { kind: 'ticket_no_computer', bound: false }
+  }
   const lease: ExecutorLeaseCarryOutcome | undefined = standing
     ? { kind: 'already_bound', lease: null }
     : input.lease
@@ -382,6 +398,8 @@ export const loadExecutorReachFacts = async (
   }
   // Carried or launched under a live lease, yet the toolset exposed no pair.
   if (leaseSummary) return { kind: 'refused', reason: 'executor_unavailable' }
+  // A ticket's machine is bound for coding sessions only, and offers none.
+  if (standing) return { kind: 'ticket_no_computer', bound: true }
   // Another bundle is bound: it says nothing about local apps, and names its own tools.
   if (lease.kind === 'already_bound') {
     const operations = [...input.toolNames].filter((name) => name.startsWith('executor_')).sort()

@@ -56,6 +56,7 @@
     "note": "Built-in tools start on unless you switch them off; connected apps and protected tools start off."
   },
   "hire": {
+    "advertising": "In the Agent Store, hire the Advertising Agent and open its conversation. Ask which clients your team can access with your UnlikeOtherAI sign-in. Select a client before asking about a campaign. Review the account, amount and dates before approving a change. If the outcome is unclear, ask the agent to check the campaign before trying again. Before deployment, check the saved creative and effective targeting. For Amazon, check the listing and bid. On Amazon and Microsoft the amount reserved for the schedule is local. Daily spending can exceed the average, and the provider has no verified lifetime cap. To upload an image or video, open the client’s assets from the approved request. Ask for your team’s alerts and the decisions in its audit log. The approval card links to the provider’s official budget policy. If the campaign changes during review, ask the agent to show the current version and make a new proposal.",
     "title": "Hire an agent Nessie provides",
     "intro": "Nessie provides agents made for one job. The first is the <strong>Sales Director</strong>: it finds work for the business and helps win it, following Nessie’s sales method. Hiring it adds it to your team as a shared agent that you own. You change its instructions, model and tools like those of any agent you made.",
     "steps": [
@@ -399,7 +400,8 @@
       "An agent belongs to one team. Other teams in your organization never see it, its conversations or its documents.",
       "Nobody else sees your private agents, organization owners and admins included.",
       "Every email an agent writes waits for a person to press <strong>Send</strong>.",
-      "To talk to agents, steer their work and answer what they ask, see <conversations>working with an agent</conversations>."
+      "To talk to agents, steer their work and answer what they ask, see <conversations>working with an agent</conversations>.",
+      "A connected app such as ChatGPT or Claude can change an agent for you once you allow <strong>Create and change agents</strong>; see <connectAgents>Change an agent from a connected app</connectAgents>."
     ]
   }
 }

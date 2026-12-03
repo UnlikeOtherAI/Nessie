@@ -64,7 +64,7 @@ test('action execute and publication consume the captured original control carri
   } finally { await f.cleanup() }
 })
 
-test('signed viewer check consumes captured A1 requester after A0 GC; renewal cannot retarget or grant action authority', async () => {
+test('signed viewer check consumes captured A1 requester after A0 GC; a view scope cannot be retargeted into action authority', async () => {
   const f = await originalCodingFixture()
   try {
     const started = await f.start(), originalProof = f.proofs.get(f.ownerId)!
@@ -73,7 +73,7 @@ test('signed viewer check consumes captured A1 requester after A0 GC; renewal ca
     await f.connect()
     const target = { executorId: f.executorId, sessionId: started.sessionId }
     const view = await readExecutorSessionView(f.prisma, f.encryption, phone, target)
-    assert.equal(view.canInteract, false)
+    assert.equal(view.canInteract, true, 'the owner keeps control from A1 after A0 was erased')
     const offers = await f.report([])
     const scope = offers.requests[0]?.codingSessionAuthority
     assert.ok(scope)

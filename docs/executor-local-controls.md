@@ -361,15 +361,21 @@ connections do not collect existing conversation metadata. Explicit owner
 queries refresh the provider inventory. A missing or expired heartbeat receipt
 stops channel delivery. Disabling the local switch takes effect immediately.
 
-### Owner confirmation after a UOA token change
+### Owner confirmation
 
-A paired computer retains the owner proof used when it was connected. A fresh
-UOA login can advance the owner’s token version while that retained proof still
-looks unexpired locally. The Computers detail now exposes Confirm owner when
-the admitted viewer is the same subject, organisation and team with a newer
-token version. Only the pairing owner’s explicit confirmation captures the new
-proof; reading computer details never refreshes it. The tray’s team-name refusal
-points to this recovery and retries the authoritative name lookup afterward.
+A paired computer holds its own UOA grant, issued from the owner's sign-in when
+it was paired and renewed while the computer's own heartbeat is recent, so the
+owner is never signed out of it by that sign-in's deadline. Any live sign-in of
+the owner controls it. The Computers detail exposes Confirm owner when the
+computer's owner proof is missing, expired or revoked, or when the admitted
+viewer is the same subject, organisation and team with a newer token version
+(after a sign-out everywhere, password reset or 2FA change). The owner confirms
+from any live sign-in of their own; no new pairing is needed, even when the
+original sign-in's proof has been erased. Only that explicit confirmation
+captures a new proof; reading computer details never refreshes it. The tray's
+team-name refusal points to this recovery and retries the authoritative name
+lookup afterward. See
+[UOA session assurance](standards/uoa-session-assurance.md#computers-hold-their-own-grant).
 
 The shared console’s AI tab and multiple local ChatGPT/model-server connections
 are described in `executor/docs/local-ai-connections.md`.

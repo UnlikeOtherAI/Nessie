@@ -10,6 +10,8 @@ import {
   TicketWorkThreadEventSchema,
 } from '@nessie/schemas'
 
+import { ensureTicketWorkCheckBack, TICKET_WORK_HOURLY_CHECK_NOTE } from '@nessie/team-admin'
+
 import { sweepDueAgentReminders } from '../../src/control/agent-reminder-fire.js'
 import { createConsumedSourceSink } from '../../src/run/execute/disclosure-basis.js'
 import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
@@ -140,6 +142,8 @@ runDatabaseTest('a ticket reminder fires as the record\'s own ticket.work wake, 
       + '\\d+ minutes fired\\. Your note: "waiting for CI"'),
   )
   assert.match(kickoff.content, /Pending reminder: none\./)
+  assert.match(kickoff.content, /You own this ticket end to end until it is done/)
+  assert.match(kickoff.content, /woken at least every 60 minutes/)
   const rows = (await prisma.message.findMany({ where: { threadId: work.threadId, role: 'system' } }))
     .flatMap((message) => {
       const metadata = message.metadata as Record<string, unknown> | null
@@ -345,4 +349,45 @@ runDatabaseTest('parking cancels the ticket\'s reminder, and a parked ticket tak
   const late = await prisma.agentReminder.findUniqueOrThrow({ where: { id: raced.id } })
   assert.deepEqual([late.status, late.cancelledReason], ['cancelled', 'work_parked'])
   assert.equal((await prisma.agentTicketWork.findUniqueOrThrow({ where: { id: work.id } })).wakeCount, wakes)
+})
+
+runDatabaseTest('live ticket work is checked at least hourly: longer waits are shortened, and a run that sets none gets one', async (t) => {
+  const prisma = new PrismaClient()
+  const s = await seedTicketWork(prisma)
+  t.after(async () => { await s.cleanup(); await prisma.$disconnect() })
+  const { task, work } = await startWork(prisma, s)
+  const context = await onRealRun(prisma, ticketWorkToolContext(prisma, s, work))
+
+  const before = Date.now()
+  const long = await executeBuiltinTool('check_back_in', { minutes: 240, note: 'waiting for a long build' }, context)
+  assert.equal(long.success, true, long.output)
+  assert.match(long.output, /checked at least hourly, so this is 60 minutes, not 240/)
+  const [shortened] = await pendingOf(prisma, { workId: work.id })
+  const minutes = (shortened!.dueAt.getTime() - before) / 60_000
+  assert.ok(minutes > 59.9 && minutes < 60.1, `due in 60 minutes, not ${minutes}`)
+
+  // A pending reminder is the agent's own: the run-end check leaves it alone.
+  assert.equal(await ensureTicketWorkCheckBack(prisma, { workId: work.id, runId: context.run.id }), false)
+  assert.deepEqual((await pendingOf(prisma, { workId: work.id })).map((row) => row.id), [shortened!.id])
+
+  // A run that ends without one gets an hourly check.
+  await prisma.agentReminder.update({ where: { id: shortened!.id }, data: { status: 'cancelled', cancelledReason: 'replaced' } })
+  assert.equal(await ensureTicketWorkCheckBack(prisma, { workId: work.id, runId: context.run.id }), true)
+  const [hourly] = await pendingOf(prisma, { workId: work.id })
+  assert.equal(hourly!.note, TICKET_WORK_HOURLY_CHECK_NOTE)
+  assert.equal(hourly!.threadId, work.threadId)
+  const hourlyMinutes = (hourly!.dueAt.getTime() - Date.now()) / 60_000
+  assert.ok(hourlyMinutes > 59 && hourlyMinutes <= 60, `due within the hour, not ${hourlyMinutes}`)
+
+  // Parked work waits for people, and ended work for nothing.
+  await prisma.agentReminder.update({ where: { id: hourly!.id }, data: { status: 'cancelled', cancelledReason: 'replaced' } })
+  await prisma.agentTicketWork.update({ where: { id: work.id }, data: { status: 'parked' } })
+  assert.equal(await ensureTicketWorkCheckBack(prisma, { workId: work.id, runId: context.run.id }), false)
+  await prisma.agentTicketWork.update({ where: { id: work.id }, data: { status: 'active' } })
+  await move(prisma, s, task.id, s.columns.done)
+  await drainTicketJobs(prisma, s, new Set())
+  const ended = await prisma.agentTicketWork.findUniqueOrThrow({ where: { id: work.id } })
+  assert.ok(['done', 'cancelled', 'failed'].includes(ended.status), `ended, not ${ended.status}`)
+  assert.equal(await ensureTicketWorkCheckBack(prisma, { workId: work.id, runId: context.run.id }), false)
+  assert.deepEqual(await pendingOf(prisma, { workId: work.id }), [])
 })

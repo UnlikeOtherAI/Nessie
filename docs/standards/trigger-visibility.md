@@ -110,8 +110,9 @@ Every unattended fire builds its identity in one place,
   queueing a run each occurrence that can never start. **Reauthorize**
   refreshes the payer. The person who armed it does that themself; an
   organisation owner or admin takes it over.
-- **Team-wide webhook, event and Run:** as before. The payer is admitted when
-  the run starts (`prepareConfiguredMachineAuthority`).
+- **Team-wide webhook and event:** hosted dispatch checks the payer's standing
+  before queueing. Run startup verifies that standing again through
+  `prepareConfiguredMachineAuthority`.
 - **A press of Run** (`POST /api/triggers/:triggerId/fire`) is a person's own
   live act and runs as the person who pressed it. Only the owner can press a
   private trigger's.

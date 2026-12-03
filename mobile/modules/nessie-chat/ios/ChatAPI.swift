@@ -176,7 +176,8 @@ final class ChatAPI: ObservableObject {
       let detail = body?["error"]["message"].text
       throw ChatFailure(
         message: detail.flatMap { $0.isEmpty ? nil : $0 }
-          ?? HTTPURLResponse.localizedString(forStatusCode: response.statusCode))
+          ?? HTTPURLResponse.localizedString(forStatusCode: response.statusCode),
+        status: response.statusCode, code: body?["error"]["code"].text ?? "", details: body?["error"]["details"] ?? .null)
     }
   }
   func page(_ path: String, _ method: String = "GET", _ body: [String: Any]? = nil) async throws
@@ -227,10 +228,10 @@ final class ChatAPI: ObservableObject {
     return try JSONDecoder().decode(ChatValue.self, from: result)["data"]
   }
   func stream(
-    _ thread: String, after: String,
+    _ thread: String, after: String, connected: (@MainActor () async -> Void)? = nil,
     receive: @escaping @MainActor (String, String, ChatValue) async -> Void
   ) async throws {
-    try await eventStream("/api/threads/\(thread)/stream", after: after, receive: receive)
+    try await eventStream("/api/threads/\(thread)/stream", after: after, connected: connected, receive: receive)
   }
 
   func channelEvents(

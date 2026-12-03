@@ -316,6 +316,7 @@ const paged = (data) => ({ data, meta: { hasMore: false, nextCursor: null, prevC
  */
 export const createSidebarMenuFixtures = ({
   groupDmWithAgent = false,
+  localAgentIds = [],
   mailboxes = [],
   navigationStyle = 'tree',
   nonMemberChannelId,
@@ -341,11 +342,11 @@ export const createSidebarMenuFixtures = ({
   const channelList = groupDmWithAgent
     ? [...channels, dm(ids.agentGroupDm, 36, 'Jakub Rafaj and Designer', { isGroupDm: true })]
     : channels
-  const agentList = groupDmWithAgent
-    ? agents.map((held) => (held.id === ids.designer
-      ? { ...held, channelIds: [...held.channelIds, ids.agentGroupDm] }
-      : held))
-    : agents
+  const agentList = agents.map(held => ({
+    ...held,
+    ...(localAgentIds.includes(held.id) ? { provider: 'local/ollama' } : {}),
+    ...(groupDmWithAgent && held.id === ids.designer ? { channelIds: [...held.channelIds, ids.agentGroupDm] } : {}),
+  }))
   const conversationList = groupDmWithAgent
     ? {
       ...conversations,

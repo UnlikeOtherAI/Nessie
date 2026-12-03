@@ -46,10 +46,27 @@
     "items": [
       "<strong>Ärenden:</strong> hitta projekt och tavlor, skapa, redigera och flytta ärenden, kommentera, bifoga filer, och hantera etiketter, ärendetyper och checklistor.",
       "<strong>Dokument:</strong> läsa dina kunskapsutrymmen, skriva och redigera dokument och spreadsheets, och be dig publicera ett.",
-      "<strong>Klienter:</strong> läs tillåtna kundkonversationer och kontakter, hantera konversationer och listor samt förbered nyhetsbrev eller utskick. Kundsvar och utskick kräver <strong>Meddela kunder</strong>. En person skickar fortfarande nyhetsbrev."
+      "<strong>Klienter:</strong> läs tillåtna kundkonversationer och kontakter, hantera konversationer och listor samt förbered nyhetsbrev eller utskick. Kundsvar och utskick kräver <strong>Meddela kunder</strong>. En person skickar fortfarande nyhetsbrev.",
+      "<strong>Agenter:</strong> läs de agenter du kan se och hur var och en är inställd. Med <strong>Skapa och ändra agenter</strong> kan du dessutom skapa agenter och ändra dem du får redigera."
     ],
     "phoneVerification": "Bekräfta ditt telefonnummer genom att öppna länken från appen och ange sms-koden i Nessie.",
     "start": "Starta en konversation med något i stil med ”lista mina Nessie-projekt”."
+  },
+  "agents": {
+    "title": "Ändra en agent från en ansluten app",
+    "text": [
+      "Bocka i <strong>Skapa och ändra agenter</strong> när du ansluter, så kan appen ändra alla agenter du får redigera, på samma sätt som agentens sida i Nessie gör. Be om det med vanliga ord, till exempel ”Ge copywritern vår försäljningsskill och väck den varje vardag kl. 9.00”."
+    ],
+    "items": [
+      "<strong>Inställningar:</strong> namn, uppgift, instruktioner, personlighet, modellnivå och tänkande, ansträngning, arbetskontext, rösten den talar med i ett samtal, att-göra-punkter och standardkreditgränsen för varje körning.",
+      "<strong>AGENTS.md och personality.md:</strong> appen läser och sparar dessa filer med sina dokumentverktyg. De behåller sina namn, och bara den som får redigera agenten kan spara dem.",
+      "<strong>Skills, underagenter, minnen, teamrum och triggers:</strong> vilka skills den använder, vem den lämnar över arbete till, om den sparar minnen, vilka teamrum den är med i och vad som väcker den.",
+      "<strong>Verktyg, molnwebbläsare och datorer:</strong> vad agenten får använda, så som dess <strong>Åtkomst</strong> visar det, och vilka datorer den får arbeta på."
+    ],
+    "after": [
+      "Varje ändring kräver samma behörighet som på agentens sida. Skyddade verktyg, molnwebbläsaren, teamrum och att-göra-kontakten kräver en organisationsägare eller administratör. Att låta en agent använda en dator kräver någon som hanterar den datorn.",
+      "En agents porträtt, en webhooks signeringshemlighet, överföring av en agent och radering av den finns kvar i Nessie."
+    ]
   },
   "mail": {
     "heading": "Fråga om din e-post",
@@ -95,7 +112,7 @@
     "steps": [
       "Byt till teamet som du vill lägga till.",
       "Öppna <strong>Dina inställningar › Säkerhet › Nessie MCP</strong>, öppna programmet och välj knappen <strong>Lägg till</strong> för teamet.",
-      "Om programmet kan läsa e-post väljer du brevlådorna för teamet och väljer <strong>Lägg till team med dessa brevlådor</strong> eller <strong>Lägg till team utan e-post</strong>."
+      "Du godkänner åtkomsten en gång för alla dina team. Om du vill dela postlådor i ett annat team öppnar du programmet i det teamet och väljer postlådorna innan du bekräftar."
     ],
     "after": [
       "Om du vill ta med alla team du kan använda öppnar du programmet i teamet där du anslöt det och väljer <strong>Tillåt alla team</strong> när alternativet finns."

@@ -950,7 +950,7 @@
       },
       "agents_write": {
         "label": "Créer et modifier des agents",
-        "detail": "Créer des agents qui vous appartiennent, modifier les instructions et le niveau de modèle des agents que vous pouvez modifier, et leur donner des sous-agents. Désactivé tant que vous ne l’activez pas."
+        "detail": "Créer des agents qui vous appartiennent. Pour les agents que vous pouvez modifier, changer leurs paramètres, AGENTS.md et personality.md, compétences, sous-agents, souvenirs, canaux, déclencheurs, outils, navigateur cloud et ordinateurs, dans la limite de vos propres autorisations. Désactivé tant que vous ne l’activez pas."
       },
       "calendar_read": {
         "label": "Lire le calendrier de l’équipe",

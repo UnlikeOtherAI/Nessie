@@ -23,10 +23,17 @@ export const preparePrivateTicketOwnerGrant = async (
   if (!origin || origin.userId !== input.ownerUserId) {
     return { decision: { status: 'denied', interactionRequired: true } }
   }
+  // The saved origin names a person, not a login: once its proof lapsed, the owner's computer
+  // grant or another open sign-in in the same team and epoch stands in, and is admitted live.
+  // The owner grant still records the saved origin itself, so every consumer matches it exactly.
+  const uoaIdentity = origin.uoaIdentity && admission.personStandIn
+    ? await admission.personStandIn({ organizationId: origin.organizationId, teamId: origin.teamId,
+      userId: origin.userId, uoaIdentity: origin.uoaIdentity })
+    : origin.uoaIdentity
   const actor: AuthorizedActionContext = { actor: { actorType: 'user', actorId: origin.userId },
     tenant: { organizationId: origin.organizationId, teamId: origin.teamId },
     actionContext: { requestId: `private-ticket-owner:${input.triggerId ?? 'configuration'}`,
-      ...(origin.uoaIdentity ? { uoaIdentity: origin.uoaIdentity } : {}) } }
+      ...(uoaIdentity ? { uoaIdentity } : {}) } }
   const prepared = await prepareActorHumanAuthority(admission, actor)
   if (prepared.decision.status !== 'allowed' || !prepared.actorContext) return { decision: prepared.decision }
   return bindOwnerGrant(origin, input.triggerId, prepared.actorContext, prepared.decision)

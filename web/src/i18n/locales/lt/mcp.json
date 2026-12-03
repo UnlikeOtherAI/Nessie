@@ -386,7 +386,7 @@
         "clientsSend": "Viskas, ką gauna klientas: atsakymas, pirmas el. laiškas ar SMS. Niekada nepažymima, nebent žmogus pažymi",
         "websiteTools": "Jūsų komandos registruotos svetainės puslapio įrankiai, veikiantys valdomoje debesies naršyklėje. Niekada nepažymima, nebent žmogus pažymi",
         "agentsRead": "Agentai, kuriuos matote, kaip kiekvienas nustatytas ir kuriems pagalbininkams jis perduoda darbą",
-        "agentsWrite": "Agentų kūrimas, jų instrukcijų ir modelio lygio keitimas bei pagalbininkų suteikimas. Niekada nepažymima, nebent žmogus pažymi",
+        "agentsWrite": "Agentų kūrimas ir jūsų redaguojamų agentų keitimas: jų nustatymai, instrukcijos, įgūdžiai, subagentai, atmintys, komandų kambariai, paleidikliai, įrankiai, debesų naršyklė ir kompiuteriai. Niekada nepažymima, nebent asmuo tai pažymi",
         "calendarRead": "Jūsų komandos kalendorius, kaip kiekvienas žmogus jį rodo, kada žmonės laisvi kartu, ir jūsų darbo laikas bei atostogos",
         "calendarWrite": "Jūsų darbo laikas, atostogos, tai, ką jūsų komanda mato iš jūsų kalendoriaus, ir susitikimų planavimas jūsų kalendoriuje su kvietimu dalyviams. Niekada nepažymima, nebent žmogus pažymi"
       },

@@ -27,7 +27,7 @@ const fromRecruit = (recruit: NessieRecruit): AgentPackage => ({
     ...(recruit.pageSkillSlugs.length > 0 ? { pageSkills: [...recruit.pageSkillSlugs] } : {}),
     personality: recruit.personality,
     role: recruit.role,
-    skill: recruit.skillSlug,
+    ...(recruit.skillSlug ? { skill: recruit.skillSlug } : {}),
     ...(recruit.toolCategories ? { toolCategories: [...recruit.toolCategories] } : {}),
   }],
   format: AGENT_PACKAGE_FORMAT,

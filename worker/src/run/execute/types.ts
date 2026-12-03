@@ -192,6 +192,7 @@ export type RunContext = {
   workerAssignment?: import('@nessie/schemas').GenericWorkerAssignment
   agent: {
     agentKind: 'personal_assistant' | 'shared'
+    recruitKey?: string | null
     systemManaged?: boolean
     /**
      * `Agent.deletedAt`. Optional so a fixture that predates the soft delete

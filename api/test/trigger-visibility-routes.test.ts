@@ -120,6 +120,14 @@ databaseTest('a private trigger is its owner\'s and runs as them; a team-wide on
       signedIn = colleague!
       assert.deepEqual(await listNames(), ['Default webhook', 'Team schedule'],
         'an organisation admin reads the team\'s, and nobody\'s private ones')
+      for (const path of ['/api/triggers', '/api/triggers?index=1', '/api/triggers/scheduled']) {
+        const response = await app.inject({ method: 'GET', url: path })
+        assert.equal(response.statusCode, 200, response.body)
+        const names = (response.json().data as Array<{ name: string }>).map((row) => row.name)
+        assert.ok(names.includes('Team schedule'), path)
+        assert.ok(!names.includes('Default interval'), path)
+        assert.ok(!names.includes('My webhook'), path)
+      }
       const doors: Array<[string, string, Json?]> = [
         ['GET', `/api/triggers/${mine.id}`],
         ['GET', `/api/triggers/${mine.id}/history`],
@@ -127,6 +135,7 @@ databaseTest('a private trigger is its owner\'s and runs as them; a team-wide on
         ['PUT', `/api/triggers/${mine.id}`, { visibility: 'team' }],
         ['POST', `/api/triggers/${mine.id}/pause`],
         ['POST', `/api/triggers/${mine.id}/resume`],
+        ['POST', `/api/triggers/${mine.id}/reauthorize`],
         ['POST', `/api/triggers/${mine.id}/fire`, { dedupeKey: 'x' }],
         ['DELETE', `/api/triggers/${mine.id}`],
       ]

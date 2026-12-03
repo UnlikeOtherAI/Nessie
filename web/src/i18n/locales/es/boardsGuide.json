@@ -196,6 +196,22 @@
       "Una columna cuyos tickets recoge un agente muestra <strong>Flujo de trabajo del agente</strong> y el nombre del agente. Una tarjeta en la que trabaja un agente lo muestra, y el ticket muestra el progreso del agente. Mover el ticket a Hecho, o reasignarlo, pone fin al trabajo del agente en él. Solo una acción de una persona en el tablero inicia trabajo nuevo; un agente nunca se inicia solo."
     ]
   },
+  "startedWork": {
+    "title": "Cuando un agente empieza con tu ticket",
+    "text": [
+      "Cuando asignas un ticket a un agente, o lo mueves a una columna que inicia el trabajo del agente, el agente te envía una tarjeta <strong>Trabajo iniciado</strong> en tu conversación con él."
+    ],
+    "items": [
+      "La tarjeta muestra el ticket, el estado del trabajo y <strong>Abrir el hilo de trabajo</strong>, donde el agente publica su progreso. Selecciona el ticket para abrirlo.",
+      "Pregúntale al agente sobre el trabajo en la misma conversación. Recuerda que envió la tarjeta.",
+      "Un agente privado solo informa a su propietario.",
+      "El agente es responsable del ticket hasta que esté terminado. Mientras el trabajo está en curso, lo revisa al menos una vez por hora.",
+      "Si el trabajo necesita un ordenador y no hay ninguno disponible para el agente, comenta en el ticket qué falta y vuelve a intentarlo en menos de una hora."
+    ],
+    "after": [
+      "El trabajo de programación en tus ordenadores, incluido el agente de programación que usa, está explicado en <development>Desarrollo</development>."
+    ]
+  },
   "words": {
     "title": "Qué significan las palabras",
     "items": [

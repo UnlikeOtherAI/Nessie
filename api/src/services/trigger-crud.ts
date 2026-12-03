@@ -25,6 +25,7 @@ import {
   ticketTriggerResumeRefusal,
   updateAgentTrigger,
   validateTodoTemplateTriggerConfig,
+  visibleTriggerWhere,
   enqueueBoardResearchDispatch,
   lockBoardResearchAgent,
   type AgentTriggerEditor,
@@ -82,6 +83,7 @@ export const listScheduledTriggers = async (
 ): Promise<AgentTriggerRecord[]> => {
   const triggers = await prisma.agentTrigger.findMany({
     where: {
+      AND: [visibleTriggerWhere(input.userId)],
       OR: [
         {
           agent: {

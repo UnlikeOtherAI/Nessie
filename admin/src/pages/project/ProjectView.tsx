@@ -114,7 +114,7 @@ export const ProjectView = () => {
   // Read here as well as in `ProjectBoardTab` — one URL and one query cache
   // behind both, so the header's controls and the board they steer cannot
   // disagree. Above the `projectId` guard with every other hook.
-  const chrome = useBoardChrome(onBoard ? projectId : undefined, onBoard ? board?.id : undefined)
+  const chrome = useBoardChrome(onBoard ? projectId : undefined, onBoard ? board?.id : undefined, canAdminister)
   const syncItems = useProjectBoardSourceMenu({ active: onBoard, boardId: board?.id, canAdminister, projectId })
   const archiveDone = useArchiveDoneTasks()
   const { pushToast } = useToasts()
@@ -176,7 +176,8 @@ export const ProjectView = () => {
   // that switch, as one group. Scoped to the board on screen — a board owns
   // its tickets, so this must not reach the completed work of a sibling
   // board — and offered only where the board has a Done column to empty.
-  const archiveItems: PageHeaderMenuItem[] = board && board.columns.some((column) => column.category === 'done')
+  const archiveItems: PageHeaderMenuItem[] = canAdminister && board
+    && board.columns.some((column) => column.category === 'done')
     ? [
         { days: null, icon: 'packageCheck' as const, id: 'archive-all-done', label: t('board.archiveAllDone') },
         { days: 7, icon: 'calendarClock' as const, id: 'archive-done-week', label: t('board.archiveOlderThanWeek') },
@@ -209,7 +210,7 @@ export const ProjectView = () => {
     ...(chrome.types.length > 0
       ? [boardTypeFilterAction({
           onChange: chrome.setTypeFilter,
-          onManage: board
+          onManage: canAdminister && board
             ? () => void navigate(`/projects/${projectId}/boards/${board.id}/settings?tab=types`)
             : null,
           t,
@@ -354,7 +355,7 @@ export const ProjectView = () => {
     >
       <ProjectPageHeader
         actions={onBoard ? openMembers => boardActions(openMembers)
-          .filter(action => action.id !== 'new-task' || !board?.managedSourceId) : []}
+          .filter(action => action.id !== 'new-task' || (canAdminister && !board?.managedSourceId)) : []}
         membersAction={!onBoard}
         project={project}
         tabs={
@@ -408,8 +409,10 @@ export const ProjectView = () => {
                   </Notice>
                 ) : null}
                 <ProjectBoardTab
+                  canModifyProject={canAdminister}
                   board={board}
-                  onAddToEpic={!project?.archivedAt && board && !board.archivedAt && !board.managedSourceId
+                  onAddToEpic={canAdminister && !project?.archivedAt
+                    && board && !board.archivedAt && !board.managedSourceId
                     ? setAddToEpicId : undefined}
                   onOpenTask={openTask}
                   projectId={projectId}
@@ -456,6 +459,7 @@ export const ProjectView = () => {
         open={taskDialogOpen || addToEpicId !== null || Boolean(taskIsInProject && taskBoard)}
         parentTaskId={taskIsInProject ? undefined : addToEpicId ?? undefined}
         projectId={projectId}
+        readOnly={taskIsInProject && requestedTask?.viewerCanEdit === false}
         task={taskIsInProject ? requestedTask : null}
         taskColumnId={taskIsInProject ? taskColumnId : undefined}
       />

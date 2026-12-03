@@ -5,6 +5,7 @@ import { type NativeChatAction } from '../../modules/nessie-chat'
 import { getChatModule, getChatScreen } from '../../modules/nessie-chat/platform'
 import type { NativeLocale } from '../i18n/native'
 import { isNativeFileExportSource } from '../lib/native-file-export'
+import { installNativeChatDictation } from '../lib/native-chat-dictation-install'
 import type { NativeShellPresentation } from './native-shell-presentation'
 import { nativeChatApiOrigin, nativeChatGrant } from '../lib/native-chat-origin'
 import { ADMIN_URL, APP_VARIANT } from '../app-variant'
@@ -69,6 +70,8 @@ export function useNativeChatPreview(
     const subscription = chatModule?.addListener?.('onStatusInk', refreshStatusInk)
     return () => subscription?.remove()
   }, [refreshStatusInk])
+  // The message box dictates through the app's own on-device dictation, never a second engine.
+  useEffect(() => installNativeChatDictation(chatModule), [])
   useEffect(() => {
     if (chatPreviewEnabled) {
       type Preferences = { setPreferencesAsync(v: object): Promise<void> }

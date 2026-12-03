@@ -117,7 +117,9 @@ cleared with it.
   the person is on returns the home's own conversations to the list; the page
   returns its own screens.
 - A dialog or menu the page opens while a native screen is on top shows over
-  that screen, and the bar stops taking presses until it closes.
+  that screen, and the bar stops taking presses until it closes. Centred
+  dialogs use the tab bar clearance published by the shell to keep their
+  actions above the bar. A docked keyboard clears that reservation.
 - A change decided while UIKit is still moving waits for that motion. A push or
   a pop ends in `didShow`; a sheet closing over the stack (More, the team
   picker, the account) ends without it, so the stack waits on the transition

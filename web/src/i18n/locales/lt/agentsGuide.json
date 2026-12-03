@@ -56,6 +56,7 @@
     "note": "Įmontuoti įrankiai įjungti, nebent jų išjungiate; prijungtos programėlės ir apsaugoti įrankiai išjungti."
   },
   "hire": {
+    "advertising": "Agentų parduotuvėje pasamdykite reklamos agentą ir atverkite pokalbį. Paklauskite, kuriuos klientus komanda gali pasiekti jums prisijungus per „UnlikeOtherAI“. Prieš klausdami apie kampaniją pasirinkite klientą. Prieš patvirtindami pakeitimą patikrinkite paskyrą, sumą ir datas. Jei rezultatas neaiškus, prieš bandydami dar kartą paprašykite patikrinti kampaniją. Prieš skelbdami patikrinkite reklamos turinį ir faktinį taikymą. „Amazon“ taip pat patikrinkite prekę ir kainos pasiūlymą. „Amazon“ ir „Microsoft“ laikotarpio suma rezervuojama vietoje. Dienos išlaidos gali viršyti vidurkį, o teikėjas nepatvirtino bendros ribos. Norėdami įkelti vaizdą ar vaizdo įrašą, atverkite kliento medžiagą iš patvirtintos užklausos. Paprašykite komandos įspėjimų ir jos audito žurnale įrašytų sprendimų. Patvirtinimo užklausoje pateikiama nuoroda į oficialias platformos biudžeto taisykles. Jei peržiūrint kampanija pasikeičia, paprašykite agento parodyti dabartinę versiją ir pateikti naują pasiūlymą.",
     "title": "Pasamdykite Nessie teikiamą agentą",
     "intro": "Nessie teikia agentus, sukurtus vienam darbui. Pirmasis yra <strong>Pardavimų direktorius</strong>: jis ieško darbo verslui ir padeda jį laimėti pagal Nessie pardavimų metodą. Pasamdytas jis įtraukiamas į jūsų komandą kaip bendras agentas, kurį valdote jūs. Jo instrukcijas, modelį ir įrankius keičiate taip pat, kaip bet kurio savo sukurto agento.",
     "steps": [
@@ -399,7 +400,8 @@
       "Agentas priklauso vienai komandai. Kitos jūsų organizacijos komandos niekada nemato jo, jo pokalbių ar dokumentų.",
       "Niekas kitas nemato jūsų privačių agentų, įskaitant organizacijos savininkus ir administratorius.",
       "Kiekvienas agento parašytas laiškas laukia, kol žmogus paspaus <strong>Siųsti</strong>.",
-      "Kaip kalbėtis su agentais, valdyti jų darbą ir atsakyti į jų klausimus, žr. <conversations>darbas su agentu</conversations>."
+      "Kaip kalbėtis su agentais, valdyti jų darbą ir atsakyti į jų klausimus, žr. <conversations>darbas su agentu</conversations>.",
+      "Prijungta programa, pavyzdžiui, ChatGPT ar Claude, gali už jus pakeisti agentą, kai leidžiate <strong>Kurti ir keisti agentus</strong>; žr. <connectAgents>Pakeiskite agentą iš prijungtos programos</connectAgents>."
     ]
   }
 }

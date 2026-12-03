@@ -50,7 +50,7 @@ import {
 import { visibleTriggerWhere, type TriggerVisibility } from './trigger-visibility.js'
 import { changeTriggerVisibility } from './trigger-visibility-change.js'
 
-export type AgentTriggerScope = { organizationId: string; triggerId: string }
+export type AgentTriggerScope = { organizationId: string; triggerId: string; viewerUserId?: string | null }
 
 /** The team of the PA conversation a Personal Assistant trigger posts into. */
 const personalAssistantTriggerTeamId = async (
@@ -72,6 +72,7 @@ export const OPEN_EVENT_STAYS_OPEN =
  * agents) or its workflow installation; never look up a caller id bare. */
 export const agentTriggerScopeWhere = (scope: AgentTriggerScope): Prisma.AgentTriggerWhereInput => ({
   id: scope.triggerId,
+  ...(scope.viewerUserId === undefined ? {} : { AND: [visibleTriggerWhere(scope.viewerUserId)] }),
   OR: [
     {
       agent: {
@@ -449,12 +450,33 @@ export const updateAgentTrigger = async (
     && approvesAsCarriedPerson(options.actorContext, author) && carriedWorkChanged({ config: existing.config,
       targetChannelId: existing.targetChannelId, targetThreadId: existing.targetThreadId }, work)
     ? stampCarriedAuthority(configRecord, author, work) : null
-  const write = (tx: PrismaClient | Prisma.TransactionClient, destination = target) => tx.agentTrigger.update({ where: { id: existing.id }, data: { signingSecret: input.webhookSigningSecret, name: input.name === undefined ? undefined : input.name, description: input.description === undefined ? undefined : input.description, enabled: status === 'paused' ? false : input.enabled, status, config: restamped ? restamped as Prisma.InputJsonValue : shouldPersistConfig ? normalizedConfig as Prisma.InputJsonValue : undefined, ...(targetChanged ? { targetChannelId: destination.channelId, targetThreadId: destination.threadId } : {}), nextRunAt } })
+  const configToWrite = restamped ?? (shouldPersistConfig ? normalizedConfig : undefined)
+  const write = async (tx: PrismaClient | Prisma.TransactionClient, destination = target) => {
+    try {
+      return await tx.agentTrigger.update({
+        where: { id: existing.id, ...(scope.viewerUserId === undefined ? {} : {
+          AND: [visibleTriggerWhere(scope.viewerUserId),
+            // A stale edit cannot restore a previous owner's launch authority.
+            ...(configToWrite === undefined ? [] : [{ config: { equals: existing.config === null
+              ? Prisma.JsonNull : existing.config as Prisma.InputJsonValue } }])],
+        }) },
+        data: { signingSecret: input.webhookSigningSecret, name: input.name, description: input.description,
+          enabled: status === 'paused' ? false : input.enabled, status,
+          config: configToWrite as Prisma.InputJsonValue | undefined,
+          ...(targetChanged ? { targetChannelId: destination.channelId, targetThreadId: destination.threadId } : {}),
+          nextRunAt },
+      })
+    } catch (error) {
+      if (scope.viewerUserId !== undefined && error instanceof Prisma.PrismaClientKnownRequestError
+        && error.code === 'P2025') return null
+      throw error
+    }
+  }
   if (sharedMailDestination && agentId) {
     const updated = await withMailRoutingDestination(prisma, { triggerId: existing.id, agentId,
       organizationId: scope.organizationId, config: existing.config, actorContext: options.actorContext,
       destination }, async (tx, destination) => write(tx, destination))
-    return mapTriggerRecord(updated, TRIGGER_ADMIN_AUDIENCE)
+    return updated ? mapTriggerRecord(updated, TRIGGER_ADMIN_AUDIENCE) : null
   }
   const trigger = Object.hasOwn(configRecord, 'todoTemplateId') && (input.config !== undefined || input.enabled === true)
     ? agentId
@@ -481,6 +503,6 @@ export const deleteAgentTrigger = async (
     // (`triggerId` is SetNull), so they end first, while they still know which
     // trigger held them.
     await endTicketWorkForTrigger(tx, { actor: options.actor, reason: 'trigger_deleted', triggerId: trigger.id })
-    return (await tx.agentTrigger.deleteMany({ where: { id: trigger.id } })).count > 0
+    return (await tx.agentTrigger.deleteMany({ where: agentTriggerScopeWhere(scope) })).count > 0
   })
 }

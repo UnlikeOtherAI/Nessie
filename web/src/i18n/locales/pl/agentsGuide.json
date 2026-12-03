@@ -56,6 +56,7 @@
     "note": "Wbudowane narzędzia są włączone, dopóki ich nie wyłączysz; podłączone aplikacje i chronione narzędzia są wyłączone."
   },
   "hire": {
+    "advertising": "Zatrudnij agenta reklamowego w sklepie z agentami i otwórz rozmowę. Zapytaj, do których klientów zespół ma dostęp po zalogowaniu przez UnlikeOtherAI. Wybierz klienta, zanim zapytasz o kampanię. Przed zatwierdzeniem zmiany sprawdź konto, kwotę i daty. Jeśli wynik jest niejasny, poproś o sprawdzenie kampanii przed ponowną próbą. Przed publikacją sprawdź treść reklamy i faktyczne kierowanie. W Amazon sprawdź też produkt i stawkę. W Amazon i Microsoft kwota na okres kampanii jest rezerwowana lokalnie. Dzienne wydatki mogą przekroczyć średnią, a dostawca nie potwierdził całkowitego limitu. Aby przesłać obraz lub film, otwórz materiały klienta z poziomu zatwierdzonego wniosku. Poproś o alerty zespołu i decyzje zapisane w jego dzienniku audytu. Wniosek o zatwierdzenie zawiera link do oficjalnych zasad budżetowych platformy. Jeśli kampania zmieni się w trakcie przeglądu, poproś agenta o pokazanie aktualnej wersji i przygotowanie nowej propozycji.",
     "title": "Zatrudnij agenta od Nessie",
     "intro": "Nessie dostarcza agentów stworzonych do jednej pracy. Pierwszy to <strong>Dyrektor sprzedaży</strong>: szuka dla firmy pracy i pomaga ją zdobyć, zgodnie z metodą sprzedaży Nessie. Po zatrudnieniu trafia do twojego zespołu jako wspólny agent, którego posiadasz. Jego instrukcje, model i narzędzia zmieniasz tak samo jak u agenta, którego sam stworzyłeś.",
     "steps": [
@@ -399,7 +400,8 @@
       "Agent należy do jednego zespołu. Inne zespoły w twojej organizacji nigdy nie widzą go, jego rozmów ani jego dokumentów.",
       "Nikt inny nie widzi twoich prywatnych agentów, nawet właściciele i administratorzy organizacji.",
       "Każdy e-mail napisany przez agenta czeka, aż osoba naciśnie <strong>Wyślij</strong>.",
-      "Aby rozmawiać z agentami, kierować ich pracą i odpowiadać na ich pytania, zobacz <conversations>praca z agentem</conversations>."
+      "Aby rozmawiać z agentami, kierować ich pracą i odpowiadać na ich pytania, zobacz <conversations>praca z agentem</conversations>.",
+      "Połączona aplikacja, na przykład ChatGPT lub Claude, może zmienić agenta za ciebie, gdy zezwolisz na <strong>Tworzenie i zmiana agentów</strong>; zobacz <connectAgents>Zmiana agenta z połączonej aplikacji</connectAgents>."
     ]
   }
 }

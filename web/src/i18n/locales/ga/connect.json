@@ -46,10 +46,27 @@
     "items": [
       "<strong>Ticéid:</strong> tionscadail agus clár a aimsiú, ticéid a chruthú, a chur in eagar agus a bhogadh, tuairimí a scríobh, comhaid a cheangal, agus lipéid, cineálacha ticéad agus liostaí seiceála a bhainistiú.",
       "<strong>Doiciméid:</strong> do spásanna eolais a léamh, dréachtaí agus spreadsheets a dhréachtú agus a chur in eagar, agus iarraidh ort ceann a fhoilsiú.",
-      "<strong>Clients:</strong> léigh comhráite agus teagmhálaithe ceadaithe custaiméirí, bainistigh comhráite agus liostaí, agus ullmhaigh nuachtlitreacha nó teagmháil amach. Teastaíonn <strong>Message customers</strong> ó fhreagraí custaiméirí agus seoltaí teagmhála amach. Fanann seoladh nuachtlitreacha le duine."
+      "<strong>Clients:</strong> léigh comhráite agus teagmhálaithe ceadaithe custaiméirí, bainistigh comhráite agus liostaí, agus ullmhaigh nuachtlitreacha nó teagmháil amach. Teastaíonn <strong>Message customers</strong> ó fhreagraí custaiméirí agus seoltaí teagmhála amach. Fanann seoladh nuachtlitreacha le duine.",
+      "<strong>Gníomhairí:</strong> léigh na gníomhairí a fheiceann tú agus conas atá gach ceann socraithe. Le <strong>Gníomhairí a chruthú agus a athrú</strong>, is féidir leat gníomhairí a chruthú freisin agus na cinn is féidir leat a chur in eagar a athrú."
     ],
     "phoneVerification": "Chun d’uimhir theileafóin a fhíorú, oscail an nasc a thugann an aip duit agus cuir isteach an cód SMS in Nessie.",
     "start": "Tosaigh comhrá le rud éigin mar “liostaigh mo thionscadail Nessie”."
+  },
+  "agents": {
+    "title": "Gníomhaire a athrú ó aip nasctha",
+    "text": [
+      "Cuir tic le <strong>Gníomhairí a chruthú agus a athrú</strong> nuair a nascann tú, agus is féidir leis an aip aon ghníomhaire is féidir leat a chur in eagar a athrú, ar an mbealach céanna a dhéanann leathanach an ghníomhaire in Nessie. Iarr le focail shimplí, mar shampla: “tabhair do Copywriter ár scil díolacháin agus dúisigh é gach lá oibre ag 9:00”."
+    ],
+    "items": [
+      "<strong>Socruithe:</strong> ainm, post, treoracha, pearsantacht, leibhéal samhla agus smaointeoireachta, iarracht, comhthéacs oibre, an guth a labhraíonn sé ar ghlao, tascanna le déanamh agus an teorainn chreidmheas réamhshocraithe do gach rith.",
+      "<strong>AGENTS.md agus personality.md:</strong> léann agus sábhálann an aip na comhaid seo lena huirlisí doiciméad. Coinníonn siad a n-ainmneacha, agus ní féidir ach leo siúd a chuireann an gníomhaire in eagar iad a shábháil.",
+      "<strong>Scileanna, fo-ghníomhairí, cuimhní, seomraí foirne agus sprioctha:</strong> na scileanna a úsáideann sé, cé leis a roinneann sé oibre, an gcoinníonn sé cuimhní, na seomraí foirne ina bhfuil sé agus cad a dhúisíonn é.",
+      "<strong>Uirlisí, brabhsálaí scamallach agus ríomhairí:</strong> cad is féidir leis an ngníomhaire a úsáid, mar a thaispeánann a <strong>Rochtain</strong>, agus na ríomhairí ar féidir leis oibriú orthu."
+    ],
+    "after": [
+      "Teastaíonn an stádas céanna i ngach athrú agus atá ar leathanach an ghníomhaire. Teastaíonn úinéir nó riarthóir na heagraíochta do na huirlisí cosanta, don bhrabhsálaí scamallach, do sheomraí foirne agus don lasc tascanna. Chun cead a thabhairt do ghníomhaire ríomhaire a úsáid, is gá duine a bhainistíonn an ríomhaire sin.",
+      "Fanann portráid an ghníomhaire, eochair rúnda shíniú an webhook, aistriú agus scriosadh an ghníomhaire in Nessie."
+    ]
   },
   "mail": {
     "heading": "Ceisteanna faoi do ríomhphost",
@@ -95,7 +112,7 @@
     "steps": [
       "Athraigh go dtí an fhoireann is mian leat a chur leis.",
       "Oscail <strong>Your settings › Security › Nessie MCP</strong>, oscail an clár agus roghnaigh an cnaipe <strong>Add</strong> don fhoireann sin.",
-      "Más féidir leis an gclár ríomhphost a léamh, roghnaigh na boscaí poist don fhoireann seo agus roghnaigh <strong>Add team with these mailboxes</strong> nó <strong>Add team without mail</strong>."
+      "Ní gá duit rochtain a cheadú ach uair amháin do na foirne go léir. Chun boscaí poist a roinnt i bhfoireann eile, oscail an clár san fhoireann sin agus roghnaigh na boscaí poist sula ndeimhníonn tú."
     ],
     "after": [
       "Chun gach foireann is féidir leat a úsáid a áireamh, oscail an clár san fhoireann inar cheangail tú é agus roghnaigh <strong>Allow all teams</strong> nuair atá sé ar fáil."

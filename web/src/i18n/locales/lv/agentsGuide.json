@@ -56,6 +56,7 @@
     "note": "Iebūvētie rīki ir ieslēgti, ja vien tos neizslēdzat; savienotās lietotnes un aizsargātie rīki sākumā ir izslēgti."
   },
   "hire": {
+    "advertising": "Aģentu veikalā nolīgstiet reklāmas aģentu un atveriet sarunu. Pajautājiet, kuri klienti ir pieejami jūsu komandai, kad piesakāties ar UnlikeOtherAI. Pirms jautājat par kampaņu, izvēlieties klientu. Pirms izmaiņu apstiprināšanas pārbaudiet kontu, summu un datumus. Ja rezultāts nav skaidrs, pirms atkārtota mēģinājuma lūdziet pārbaudīt kampaņu. Pirms publicēšanas pārbaudiet reklāmas saturu un faktisko mērķauditoriju. Amazon pārbaudiet arī preci un solīto cenu. Amazon un Microsoft perioda summa tiek rezervēta lokāli. Dienas tēriņi var pārsniegt vidējo, un pakalpojuma sniedzējs nav apstiprinājis kopējo limitu. Lai augšupielādētu attēlu vai video, atveriet klienta materiālus no apstiprinātā pieprasījuma. Lūdziet parādīt komandas brīdinājumus un audita žurnālā reģistrētos lēmumus. Apstiprinājuma pieprasījumā ir saite uz platformas oficiālajiem budžeta noteikumiem. Ja pārskatīšanas laikā kampaņa mainās, lūdziet aģentam parādīt pašreizējo versiju un sagatavot jaunu priekšlikumu.",
     "title": "Pieņemiet darbā aģentu, ko nodrošina Nessie",
     "intro": "Nessie nodrošina aģentus, kas izveidoti vienam darbam. Pirmais ir <strong>Pārdošanas direktors</strong>: tas meklē uzņēmumam darbu un palīdz to iegūt pēc Nessie pārdošanas metodes. Pieņemot to darbā, tas tiek pievienots jūsu komandai kā kopīgs aģents, kas pieder jums. Tā norādījumus, modeli un rīkus jūs mainiet tāpat kā jebkuram savam izveidotam aģentam.",
     "steps": [
@@ -399,7 +400,8 @@
       "Aģents pieder vienai komandai. Citas jūsu organizācijas komandas nekad neredz to, tā sarunas vai dokumentus.",
       "Neviens cits neredz jūsu privātos aģentus, arī organizācijas īpašnieki un administratori.",
       "Katrs e-pasts, ko aģents raksta, gaida, kamēr persona nospiedīs <strong>Sūtīt</strong>.",
-      "Lai runātu ar aģentiem, vadītu viņu darbu un atbildētu uz viņu jautājumiem, skatiet <conversations>darbs ar aģentu</conversations>."
+      "Lai runātu ar aģentiem, vadītu viņu darbu un atbildētu uz viņu jautājumiem, skatiet <conversations>darbs ar aģentu</conversations>.",
+      "Savienota lietotne, piemēram, ChatGPT vai Claude, var mainīt aģentu jūsu vietā, kad atļaujat <strong>Veidot un mainīt aģentus</strong>; skatiet <connectAgents>Mainiet aģentu no savienotas lietotnes</connectAgents>."
     ]
   }
 }

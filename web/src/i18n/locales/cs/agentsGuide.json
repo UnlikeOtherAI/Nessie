@@ -56,6 +56,7 @@
     "note": "Vestavěné nástroje jsou zapnuté, dokud je nevypnete; připojené aplikace a chráněné nástroje jsou vypnuté."
   },
   "hire": {
+    "advertising": "V obchodě s agenty najměte Reklamního agenta a otevřete s ním konverzaci. Zeptejte se, ke kterým klientům má váš tým přístup přes přihlášení UnlikeOtherAI. Vyberte klienta a pak se ptejte na kampaň. Před schválením změny zkontrolujte účet, částku a termíny. Pokud výsledek není jasný, před dalším pokusem požádejte agenta o kontrolu kampaně. Před nasazením zkontrolujte obsah reklamy a skutečné cílení. U Amazonu ověřte i produkt a nabídku. U Amazonu a Microsoftu se částka za období rezervuje místně. Denní útrata může rozpočet překročit a poskytovatel nepotvrdil celkový strop. Chcete-li nahrát obrázek nebo video, otevřete podklady klienta ze schválené žádosti. Požádejte o upozornění týmu a rozhodnutí z jeho auditního záznamu. Žádost o schválení obsahuje odkaz na oficiální pravidla platformy pro rozpočet. Pokud se kampaň během kontroly změní, požádejte agenta, aby zobrazil aktuální verzi a předložil nový návrh.",
     "title": "Najměte agenta od Nessie",
     "intro": "Nessie nabízí agenty vytvořené pro jednu práci. Prvním je <strong>Obchodní ředitel</strong>: hledá pro firmu práci a pomáhá ji získat podle obchodní metody Nessie. Po najmutí se přidá do vašeho týmu jako sdílený agent, který vlastníte. Jeho pokyny, model a nástroje měníte stejně jako u agenta, kterého jste vytvořili sami.",
     "steps": [
@@ -399,7 +400,8 @@
       "Agent patří jednomu týmu. Ostatní týmy ve vaší organizaci ho nikdy neuvidí, ani jeho konverzace nebo dokumenty.",
       "Vaše soukromé agenty nevidí nikdo jiný, ani vlastníci a správci organizace.",
       "Každý e-mail, který agent napíše, čeká, až člověk stiskne <strong>Odeslat</strong>.",
-      "Jak mluvit s agenty, řídit jejich práci a odpovídat na jejich dotazy, popisuje <conversations>práce s agentem</conversations>."
+      "Jak mluvit s agenty, řídit jejich práci a odpovídat na jejich dotazy, popisuje <conversations>práce s agentem</conversations>.",
+      "Připojená aplikace, například ChatGPT nebo Claude, může agenta změnit za vás, jakmile povolíte <strong>Vytvářet a upravovat agenty</strong>; viz <connectAgents>Změna agenta z připojené aplikace</connectAgents>."
     ]
   }
 }

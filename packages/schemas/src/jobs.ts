@@ -357,6 +357,25 @@ export type TicketWorkThreadMessageJobPayload =
   z.infer<typeof TicketWorkThreadMessageJobPayloadSchema>
 
 /**
+ * `ticket-work.started-ack` queue job — a person's own assignment or move
+ * started an agent's ticket work. The pickup enqueues it in its own
+ * transaction with idempotency key `ticket-work-started-ack:<workId>`, and the
+ * handler posts the agent's acknowledgement into that person's conversation
+ * with the agent (docs/standards/ticket-work.md → "Started-work
+ * acknowledgement"). The conversation is opened by the handler, never by the
+ * pickup: opening a new direct conversation can race the person opening it,
+ * and a lost race must not abort the pickup's transaction.
+ */
+export const TICKET_WORK_STARTED_ACK_TOPIC = 'ticket-work.started-ack'
+
+export const TicketWorkStartedAckJobPayloadSchema = z.object({
+  organizationId: z.string().uuid(),
+  workId: z.string().uuid(),
+}).strict()
+export type TicketWorkStartedAckJobPayload =
+  z.infer<typeof TicketWorkStartedAckJobPayloadSchema>
+
+/**
  * `trigger.document.dispatch` queue job — the end of one `document_changed`
  * trigger's quiet window for one page. Saves inside the window coalesce into
  * one job, so it carries no version: the handler reads the page's latest

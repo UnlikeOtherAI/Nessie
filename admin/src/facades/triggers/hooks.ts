@@ -8,6 +8,7 @@ import type {
   AgentTriggerRecord,
 } from '../../lib/api-client'
 import { agentKeys } from '../agents/keys'
+import { dashboardKeys } from '../dashboards/keys'
 import { runKeys } from '../runs/keys'
 import { standingPolicyKeys } from '../standing-policies/keys'
 import { taskKeys } from '../tasks/keys'
@@ -20,6 +21,11 @@ import { useApiClient } from '../../providers/ApiClientProvider'
  * — what the save did to that access (`PUT /api/triggers/:triggerId`).
  */
 export type SavedAgentTrigger = AgentTriggerRecord & { machineAccess?: AgentTriggerMachineAccessEffect }
+
+// A dashboard lists its own triggers under its own key, outside `triggerKeys`:
+// without this, a trigger saved from a dashboard did not appear until reload.
+const isDashboardTriggerList = (query: { queryKey: readonly unknown[] }): boolean =>
+  query.queryKey[0] === dashboardKeys.all[0] && query.queryKey[2] === 'triggers'
 
 export const useTriggers = (enabled = true) => {
   const apiClient = useApiClient()
@@ -162,6 +168,7 @@ export const useCreateAgentTrigger = () => {
       void queryClient.invalidateQueries({ queryKey: triggerKeys.all })
       void queryClient.invalidateQueries({ queryKey: agentKeys.all })
       void queryClient.invalidateQueries({ queryKey: taskKeys.boardWorkAll })
+      void queryClient.invalidateQueries({ predicate: isDashboardTriggerList })
       void queryClient.invalidateQueries({
         queryKey: agentKeys.triggers(variables.agentId),
       })
@@ -179,6 +186,7 @@ export const usePauseTrigger = () => {
       void queryClient.invalidateQueries({ queryKey: triggerKeys.all })
       void queryClient.invalidateQueries({ queryKey: agentKeys.all })
       void queryClient.invalidateQueries({ queryKey: taskKeys.boardWorkAll })
+      void queryClient.invalidateQueries({ predicate: isDashboardTriggerList })
     },
   })
 }
@@ -193,6 +201,7 @@ export const useResumeTrigger = () => {
       void queryClient.invalidateQueries({ queryKey: triggerKeys.all })
       void queryClient.invalidateQueries({ queryKey: agentKeys.all })
       void queryClient.invalidateQueries({ queryKey: taskKeys.boardWorkAll })
+      void queryClient.invalidateQueries({ predicate: isDashboardTriggerList })
     },
   })
 }
@@ -217,6 +226,7 @@ export const useReauthorizeTrigger = () => {
       void queryClient.invalidateQueries({ queryKey: triggerKeys.all })
       void queryClient.invalidateQueries({ queryKey: agentKeys.all })
       void queryClient.invalidateQueries({ queryKey: taskKeys.boardWorkAll })
+      void queryClient.invalidateQueries({ predicate: isDashboardTriggerList })
     },
   })
 }
@@ -246,6 +256,7 @@ export const useUpdateTrigger = () => {
       void queryClient.invalidateQueries({ queryKey: triggerKeys.all })
       void queryClient.invalidateQueries({ queryKey: agentKeys.all })
       void queryClient.invalidateQueries({ queryKey: taskKeys.boardWorkAll })
+      void queryClient.invalidateQueries({ predicate: isDashboardTriggerList })
       void queryClient.invalidateQueries({ queryKey: workflowKeys.installations })
       // A save that paused or lowered machine access moves the section that shows it.
       if (saved.machineAccess) void queryClient.invalidateQueries({ queryKey: standingPolicyKeys.all })
@@ -263,6 +274,7 @@ export const useDeleteTrigger = () => {
       void queryClient.invalidateQueries({ queryKey: triggerKeys.all })
       void queryClient.invalidateQueries({ queryKey: agentKeys.all })
       void queryClient.invalidateQueries({ queryKey: taskKeys.boardWorkAll })
+      void queryClient.invalidateQueries({ predicate: isDashboardTriggerList })
     },
   })
 }
@@ -316,6 +328,7 @@ export const useFireTrigger = () => {
       void queryClient.invalidateQueries({ queryKey: triggerKeys.all })
       void queryClient.invalidateQueries({ queryKey: agentKeys.all })
       void queryClient.invalidateQueries({ queryKey: taskKeys.boardWorkAll })
+      void queryClient.invalidateQueries({ predicate: isDashboardTriggerList })
       void queryClient.invalidateQueries({ queryKey: runKeys.all })
     },
   })

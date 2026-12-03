@@ -46,10 +46,27 @@
     "items": [
       "<strong>Naloge:</strong> najde projekte in table, ustvarja, ureja in premika naloge, komentira, priloži datoteke ter upravlja oznake, vrste nalog in kontrolne sezname.",
       "<strong>Dokumenti:</strong> bere vaše prostore znanja, pripravlja in ureja dokumente ter spreadsheete ter vas prosi, naj objavite enega.",
-      "<strong>Odjemalci:</strong> preberite dovoljene pogovore s strankami in stike, upravljajte pogovore in sezname ter pripravite novice ali nagovore. Odgovori strankam in pošiljanje nagovorov potrebujejo <strong>Sporočanje strankam</strong>. Pošiljanje novic ostane v rokah osebe."
+      "<strong>Odjemalci:</strong> preberite dovoljene pogovore s strankami in stike, upravljajte pogovore in sezname ter pripravite novice ali nagovore. Odgovori strankam in pošiljanje nagovorov potrebujejo <strong>Sporočanje strankam</strong>. Pošiljanje novic ostane v rokah osebe.",
+      "<strong>Agenti:</strong> preberite agente, ki jih vidite, in kako so nastavljeni. Z <strong>Ustvarjanje in spreminjanje agentov</strong> lahko tudi ustvarjate agente in spreminjate tiste, ki jih smete urejati."
     ],
     "phoneVerification": "Za potrditev telefonske številke odprite povezavo iz aplikacije in v Nessie vnesite kodo iz SMS-a.",
     "start": "Začnite pogovor z nečim takim kot „izpiši moje projekte v Nessie“."
+  },
+  "agents": {
+    "title": "Sprememba agenta iz povezane aplikacije",
+    "text": [
+      "Če pri povezovanju označite <strong>Ustvarjanje in spreminjanje agentov</strong>, lahko aplikacija spremeni katerega koli agenta, ki ga smete urediti, tako kot to zmore stran agenta v Nessie. Povprašajte z navadnimi besedami, na primer „dajte Copywriterju našo prodajno veščino in ga vsak delavnik ob 9:00 prebudite“."
+    ],
+    "items": [
+      "<strong>Nastavitve:</strong> ime, vloga, navodila, osebnost, raven modela in razmišljanja, napor, delovni kontekst, glas, s katerim govori med klicem, opravila to-do in privzeta omejitev kreditov za vsak zagon.",
+      "<strong>AGENTS.md in personality.md:</strong> aplikacija te datoteke bere in shranjuje s svojimi orodji za dokumente. Ohranijo svoja imena, shranjevati pa jih lahko samo, kdor sme agenta urejati.",
+      "<strong>Veščine, podagenti, spomini, ekipne sobe in sprožilci:</strong> katere veščine uporablja, komu predaja delo, ali hrani spomine, v katerih ekipnih sobah je in kaj ga prebudi.",
+      "<strong>Orodja, oblačni brskalnik in računalniki:</strong> kaj sme agent uporabljati, kot to prikazuje njegov <strong>Dostop</strong>, in na katerih računalnikih sme delati."
+    ],
+    "after": [
+      "Vsaka sprememba zahteva enake pravice kot na strani agenta. Zaščitena orodja, oblačni brskalnik, ekipne sobe in stikalo to-do zahtevajo lastnika ali skrbnika organizacije. Dovoljenje agentu za uporabo računalnika zahteva nekoga, ki upravlja ta računalnik.",
+      "Agentov portret, skrivni podpisni ključ webhooka, prenos agenta in njegovo brisanje ostanejo v Nessie."
+    ]
   },
   "mail": {
     "heading": "Vprašanja o vaši pošti",
@@ -95,7 +112,7 @@
     "steps": [
       "Preklopite na ekipo, ki jo želite dodati.",
       "Odprite <strong>Vaše nastavitve › Varnost › Nessie MCP</strong>, odprite program in za to ekipo izberite gumb <strong>Dodaj</strong>.",
-      "Če program lahko bere pošto, izberite nabiralnike za to ekipo in izberite <strong>Dodaj ekipo s temi nabiralniki</strong> ali <strong>Dodaj ekipo brez pošte</strong>."
+      "Dostop za vse svoje ekipe odobrite enkrat. Če želite deliti poštne predale druge ekipe, odprite program v tej ekipi in pred potrditvijo izberite predale."
     ],
     "after": [
       "Če želite vključiti vsako ekipo, ki jo lahko uporabljate, odprite program v ekipi, kjer ste ga povezali, in izberite <strong>Dovoli vse ekipe</strong>, ko je na voljo."

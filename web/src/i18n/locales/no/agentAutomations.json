@@ -25,7 +25,7 @@
       "<strong>Intervall</strong> — hvert så og så mange minutt, fra en første kjøring du velger, eventuelt til et tidspunkt for <strong>Stopp etter</strong>.",
       "<strong>Hendelse</strong> — når noe skjer i Nessie, for eksempel at en oppgave endrer status, at en arbeidsflyt er ferdig, at det kommer en ny kommentar på teamets Facebook-side eller Instagram-konto, eller at mottakere åpner et nyhetsbrev.",
       "<strong>Webhook</strong> — når en annen tjeneste kaller Nessie med utløserens egen nøkkel.",
-      "<strong>Sakendring</strong> — når en person flytter en sak inn i en startkolonne. Hver sak får sin egen arbeidstråd.",
+      "<strong>Sakendring</strong> — når en person tilordner en sak til agenten, eller flytter den inn i en kolonne som starter arbeidet. Hver sak får sin egen arbeidstråd, og agenten sender personen et kort <strong>Arbeid startet</strong> i samtalen sin med den.",
       "<strong>Dokumentendring</strong> — etter at en person lagrer et prosjektdokument agenten følger. Den gjennomgår endringen i en tråd.",
       "<strong>E-post mottatt</strong> — når post kommer inn i en postboks: <strong>Gjennomgå e-post</strong>, <strong>Forbered svar</strong> eller <strong>Svar automatisk</strong>.",
       "<strong>Manuell</strong> — bare når noen trykker på <strong>Kjør nå</strong>."

@@ -19,7 +19,7 @@ export type TriggerExecutionOrigin = {
   uoaIdentity?: UoaSessionIdentity
   userId: string | null
   /**
-   * A team-wide schedule's payer: the person who armed it
+   * A team-wide trigger's payer: the person who armed it
    * (docs/standards/trigger-visibility.md). The run acts as the agent, so this
    * is never its `userId`; admission asks only whether that person may still
    * authorize the team's automation.
@@ -162,10 +162,10 @@ export const resolveTriggerExecutionOrigin = (input: {
   const trustedAutonomousSchedule =
     config?.['createdViaTool'] === true
   const isSchedule = input.triggerType === 'scheduled' || input.triggerType === 'interval'
-  // A team-wide schedule carries nobody: it acts as the agent, and the person
+  // A team-wide trigger carries nobody: it acts as the agent, and the person
   // who armed it only pays for it.
-  const authorizer = isSchedule ? HumanAuthorizationOriginSchema.safeParse(config?.['authorizerOrigin']) : null
-  if (isSchedule && !trustedAutonomousSchedule && !authorizer?.success) {
+  const authorizer = HumanAuthorizationOriginSchema.safeParse(config?.['authorizerOrigin'])
+  if (isSchedule && !trustedAutonomousSchedule && !authorizer.success) {
     throw new TriggerLaunchOriginError(
       'launch_origin_invalid',
       'this legacy user-facing schedule has no authenticated launch origin',
@@ -180,8 +180,8 @@ export const resolveTriggerExecutionOrigin = (input: {
       'its agent organization no longer matches the target',
     )
   }
-  if (authorizer?.success && (authorizer.data.organizationId !== organizationId
-    || authorizer.data.teamId !== input.agent.teamId)) {
+  if (authorizer.success && (authorizer.data.organizationId !== organizationId
+    || (input.agent.teamId !== null && authorizer.data.teamId !== input.agent.teamId))) {
     throw new TriggerLaunchOriginError(
       'launch_origin_invalid',
       'the team it was set up in no longer matches its agent',
@@ -193,7 +193,7 @@ export const resolveTriggerExecutionOrigin = (input: {
     ...(input.agent.projectId ? { projectId: input.agent.projectId } : {}),
     ...(input.agent.teamId ? { teamId: input.agent.teamId } : {}),
     userId: null,
-    ...(authorizer?.success ? { authorizer: authorizer.data } : {}),
+    ...(authorizer.success ? { authorizer: authorizer.data } : {}),
   }
 }
 
@@ -205,8 +205,9 @@ export const assertTriggerExecutionOriginTenant = async (
   const organization = await prisma.organization.findUnique({ where: { id: origin.organizationId },
     select: { externalOrgId: true } })
   const bound = Boolean(organization?.externalOrgId)
-  if (bound && (!origin.userId || liveEntitlements?.kind !== 'uoa'
-    || liveEntitlements.userId !== origin.userId || liveEntitlements.organizationId !== origin.organizationId
+  const authorizedUserId = origin.userId ?? origin.authorizer?.userId
+  if (bound && (!authorizedUserId || liveEntitlements?.kind !== 'uoa'
+    || liveEntitlements.userId !== authorizedUserId || liveEntitlements.organizationId !== origin.organizationId
     || !origin.teamId || !liveEntitlements.teamIds.includes(origin.teamId))) {
     throw new TriggerLaunchOriginError('uoa_identity_unverifiable', 'its original authorization is no longer valid')
   }

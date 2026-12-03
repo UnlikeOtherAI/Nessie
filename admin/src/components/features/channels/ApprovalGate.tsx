@@ -1,3 +1,4 @@
+import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { Skeleton, SkeletonBlock } from '../../primitives/Skeleton'
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { useTranscriptRowState } from '../../primitives/transcript-row-state'
@@ -20,6 +21,7 @@ import {
 } from '../../../facades/approvals/gate-hooks'
 import { useToasts } from '../../../providers/ToastProvider'
 import { MailboxSendApprovalPreview } from './MailboxSendApprovalPreview'
+import { AdvertisingApprovalTerms } from './AdvertisingApprovalTerms'
 import { TicketPublicationApprovalPreview } from './TicketPublicationApprovalPreview'
 import type { ApprovalGateMetadata } from '@nessie/schemas'
 import { ActorName, useActorNames } from '../../shared/ActorName'
@@ -107,6 +109,8 @@ export const ApprovalGate = ({
   messageContent?: ReactNode
 }) => {
   const { t } = useTranslation('channels')
+  const { me } = useAuthSession()
+  const { t: recruits } = useTranslation('recruits')
   const { t: comms } = useTranslation('comms')
   const gate = readApprovalGate(metadata)
   const { approval, clients } = useApprovalPresentation(gate)
@@ -216,8 +220,18 @@ export const ApprovalGate = ({
 
   // Server-authored: a plain-language description beats the tool id, and the
   // audience line is what the person is really being asked about.
-  const headline = readString(context, 'headline')
-  const audience = readString(context, 'audience')
+  const advertising = readString(context, 'advertisingOperation')
+  const uploadClient = readString(context, 'advertisingHandoffProjectId')
+  const showAssets = advertising === 'adgoes_asset_upload_begin' && approval.data?.status === 'approved' &&
+    context?.['advertisingUploadReady'] === true &&
+    Boolean(me?.user.id && readString(context, 'advertisingHandoffOwner') === me.user.id) &&
+    uploadClient && /^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/iu.test(uploadClient)
+  const providerAuthorization = advertising === 'adgoes_platform_account_connect' && approval.data?.status === 'approved' &&
+    me?.user.id && readString(context, 'advertisingHandoffOwner') === me.user.id
+    ? readString(context, 'advertisingAuthorizationUrl') : null
+  const headline = advertising ? recruits('advertising.operations.' + advertising) : readString(context, 'headline')
+  const audience = advertising ? recruits('advertising.' + (context?.['advertisingSpend'] === true ? 'spend' : 'exact'))
+    : readString(context, 'audience')
   const details = isMailSend || isTicketPublication ? null : readString(context, 'inputSummary')
   const boundaryReason = readString(context, 'boundaryReason')
   const reason = approval.data?.reason
@@ -282,6 +296,14 @@ export const ApprovalGate = ({
           {audience}
         </p>
       ) : null}
+      {advertising && context ? <AdvertisingApprovalTerms context={context} /> : null}
+      {advertising && context ? ([
+        ['creative', context['advertisingCreative']], ['targeting', context['advertisingTargeting']], ['asset', context['advertisingAsset']],
+        ['providerTerms', context['advertisingBudgetTerms']],
+      ] as const).map(([key, value]) => value && typeof value === 'object' ? <div className="mt-2" key={key}>
+        <p className="text-sm font-semibold">{recruits('advertising.terms.' + key)}</p>
+        <pre className="max-h-64 overflow-auto whitespace-pre-wrap break-words text-xs">{JSON.stringify(value, null, 2)}</pre>
+      </div> : null) : null}
       {boundaryReason ? (
         <p className="mt-1 text-xs leading-5 text-[color:var(--tx3)]">
           {/* A send's reason is its own sentence; the prompt belongs to a note's automated review. */}
@@ -315,6 +337,11 @@ export const ApprovalGate = ({
       {/* The doorway to the thing being decided. It used to sit on the
           approvals list; it belongs with the question, because "should this be
           published" is not answerable without being able to open it. */}
+      {providerAuthorization?.startsWith('https://') && <a className="admin-button admin-button-secondary admin-button-compact"
+        href={providerAuthorization} target="_blank" rel="noopener noreferrer">{recruits('advertising.openProvider')}</a>}
+      {showAssets && uploadClient && <a className="admin-button admin-button-secondary admin-button-compact"
+        href={'https://app.adgoes.live/assets?projectId=' + encodeURIComponent(uploadClient)}
+        target="_blank" rel="noopener noreferrer">{recruits('advertising.openAssets')}</a>}
       {openSubject}
       {active && isMailSend && mailDraft.data ? (
         <MailboxSendApprovalPreview draft={mailDraft.data} />

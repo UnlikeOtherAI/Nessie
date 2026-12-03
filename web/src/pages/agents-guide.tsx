@@ -17,6 +17,7 @@ const tags = linkTags({
   automations: '/docs/agent-automations',
   browsers: '/docs/browsers',
   computers: '/docs/executors',
+  connectAgents: '/docs/connect#change-agents',
   conversations: '/docs/agent-conversations',
   crm: '/crm#phone',
   hire: '/docs/agents#hire',
@@ -65,6 +66,9 @@ export const AgentsGuidePage = () => {
       <RichItems items={copy.hire.rows} />
       <p><Rich text={copy.hire.rowsAfter} /></p>
       <RichItems items={copy.hire.notes} />
+
+      <h3 id="advertising-agent">AdGoes.live</h3>
+      <p>{copy.hire.advertising}</p>
 
       <h3 id="hire-access">{copy.hire.access.title}</h3>
       <p><Rich text={copy.hire.access.intro} /></p>

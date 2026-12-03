@@ -71,7 +71,7 @@ test('changing a renewed carrier scope fences accepted work without erasing immu
   } finally { await f.cleanup() }
 })
 
-test('accepted real start associates exactly one session; A0/A1 readers work without borrowing host custody or renewing it', async () => {
+test('accepted real start associates exactly one session; the owner reads and controls from A0 or A1, after A0 is erased too', async () => {
   const f = await originalCodingFixture()
   try {
     const started = await f.start(), input = { executorId: f.executorId, sessionId: started.sessionId }
@@ -88,21 +88,24 @@ test('accepted real start associates exactly one session; A0/A1 readers work wit
     const view = await readExecutorSessionView(f.prisma, f.encryption, phone, input)
     assert.equal(view.session.sessionId, started.sessionId)
     assert.equal(view.canShare, true)
-    assert.equal(view.canInteract, false, 'fresh phone identity alone is not original execution custody')
+    assert.equal(view.canInteract, true, 'the owner controls from any live sign-in of their own')
     const read = await prepareExecutorPrivateSessionOwner(f.prisma, phone, f.executorId, 'read')
     assert.ok(read)
     assert.ok(await consumeExecutorPrivateSessionOwner(f.prisma, phone, f.executorId, read, 'read'))
-    assert.equal(await consumeExecutorPrivateSessionOwner(f.prisma, phone, f.executorId, read, 'control'), null)
-    await assert.rejects(f.prisma.$transaction(tx => assertExecutorOwnerRenewal(tx, phone, f.executorId)))
+    assert.equal(await consumeExecutorPrivateSessionOwner(f.prisma, phone, f.executorId, read, 'control'), null,
+      'a read receipt never becomes a control receipt')
+    await f.prisma.$transaction(tx => assertExecutorOwnerRenewal(tx, phone, f.executorId))
     assert.deepEqual((await f.raw.executor.findUniqueOrThrow({
-      where: { id: f.executorId } })).pairingUoaIdentity, pairingIdentity)
+      where: { id: f.executorId } })).pairingUoaIdentity, pairingIdentity, 'checking renewal writes nothing')
     const original = await f.raw.executorPrivateSessionOwner.findUniqueOrThrow({ where: { executorId: f.executorId } })
     await f.raw.uoaAssuranceCredential.update({ where: { id: original.originalAssuranceCredentialId },
       data: { expiresAt: new Date(Date.now() - 1_000) } })
     assert.equal(await canReadExecutorSession(f.prisma, phone, input), true, 'retirement does not erase historical human ownership')
     await f.raw.uoaAssuranceCredential.delete({ where: { id: original.originalAssuranceCredentialId } })
     assert.equal(await canReadExecutorSession(f.prisma, phone, input), true, 'custody GC does not erase accepted session associations')
-    assert.equal(await prepareExecutorPrivateSessionOwner(f.prisma, phone, f.executorId, 'control'), null)
+    const control = await prepareExecutorPrivateSessionOwner(f.prisma, phone, f.executorId, 'control')
+    assert.equal((await consumeExecutorPrivateSessionOwner(f.prisma, phone, f.executorId, control))?.generationId,
+      original.generationId, 'custody GC of the pairing sign-in does not take control from the owner')
     assert.equal((await f.raw.executorPrivateSessionAdmission.findUniqueOrThrow({
       where: { executorId_sessionId: input } }))
       .generationId, original.generationId)

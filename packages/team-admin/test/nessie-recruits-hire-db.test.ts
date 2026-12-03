@@ -36,6 +36,7 @@ import { agentStoreTestDeps, dbTest, withPublisher, type PublisherSeed } from '.
  */
 
 const KEY = 'sales-director'
+const WORK_RECRUITS = [KEY, 'advertising-agent']
 const EXPLICIT = new Set(BUILTIN_TOOL_DEFINITIONS.filter((tool) => tool.requiresExplicitGrant).map((tool) => tool.id))
 
 const refused = (code: string) => (error: unknown) => error instanceof NessieRecruitError && error.code === code
@@ -234,19 +235,18 @@ dbTest('a hire makes an ordinary marked team agent from the definition, and a se
       assert.equal(await prisma.agent.count({ where: { deletedAt: null, recruitKey: KEY, teamId: seed.teamA.id } }), 1)
 
       const listed = await listNessieRecruits(prisma, asOwner)
-      assert.deepEqual(listed.recruits, [{
-        // The Sales Director's job needs nothing beyond its setup rows.
+      assert.deepEqual(listed.recruits, WORK_RECRUITS.map(key => ({
         access: [],
-        // One agent, as it ships: the shelf shows the app's own translated words.
         agentCount: 1, listing: null,
-        available: true, canHire: true, hiredAgentId: hired.agentId, key: KEY, minimumAge: null, offeredTo: 'adults',
+        available: true, canHire: true, hiredAgentId: key === KEY ? hired.agentId : null,
+        key, minimumAge: null, offeredTo: 'adults',
         // The team chose no style, so the shelf shows the default style's stock.
         portrait: {
           backgroundColor: '#D5E8FA',
-          url: `/api/recruits/${KEY}/portrait?style=friendly-professionals`,
+          url: `/api/recruits/${key}/portrait?style=friendly-professionals`,
         },
         skillReview: null,
-      }])
+      })))
       assert.equal((await listNessieRecruits(prisma, seed.actor(seed.owner.id, 'member', seed.teamB.id)))
         .recruits[0]?.hiredAgentId, null, 'another team has none')
     }))
@@ -327,7 +327,8 @@ dbTest('deleting the hired agent frees its key, and the next hire makes a new on
         asOwner)
       assert.ok(admitted.actorContext, 'the owner is an active member of the selected team')
       assert.equal((await deleteAgent(prisma, admitted.actorContext, first.agentId)).kind, 'deleted')
-      assert.deepEqual((await listNessieRecruits(prisma, asOwner)).recruits.map((row) => row.hiredAgentId), [null])
+      const listed = await listNessieRecruits(prisma, asOwner)
+      assert.deepEqual(listed.recruits.map(row => [row.key, row.hiredAgentId]), WORK_RECRUITS.map(key => [key, null]))
       const second = await hireNessieRecruit(prisma, deps, asOwner, KEY)
       assert.equal(second.created, true)
       assert.notEqual(second.agentId, first.agentId)
@@ -384,8 +385,10 @@ dbTest('a hire is refused without a team to create agents in, and for an unknown
     await withSalesSkill(prisma, true, () => withRecruitDeps(prisma, {}, async (deps) => {
       const noTeam = seed.actor(seed.owner.id, 'member', NO_SELECTED_TEAM_ID)
       await assert.rejects(hireNessieRecruit(prisma, deps, noTeam, KEY), refused('RECRUIT_HIRE_REFUSED'))
+      await assert.rejects(hireNessieRecruit(prisma, deps, noTeam, 'advertising-agent'), refused('RECRUIT_HIRE_REFUSED'))
       const listed = await listNessieRecruits(prisma, noTeam)
-      assert.deepEqual(listed.recruits.map((row) => [row.canHire, row.hiredAgentId]), [[false, null]])
+      assert.deepEqual(listed.recruits.map(row => [row.key, row.canHire, row.hiredAgentId]),
+        WORK_RECRUITS.map(key => [key, false, null]))
       const asOwner = seed.actor(seed.owner.id, 'member', seed.teamA.id)
       await assert.rejects(hireNessieRecruit(prisma, deps, asOwner, 'head-of-everything'), refused('RECRUIT_NOT_FOUND'))
       assert.equal(await prisma.agent.count({

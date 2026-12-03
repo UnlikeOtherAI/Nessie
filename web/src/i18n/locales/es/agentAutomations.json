@@ -25,7 +25,7 @@
       "<strong>Intervalo</strong> — cada cierto número de minutos, desde una primera ejecución que elijas, opcionalmente hasta una hora de <strong>Detener después de</strong>.",
       "<strong>Evento</strong> — cuando ocurre algo en Nessie, como un cambio de estado de una tarea, la finalización de un flujo de trabajo, un nuevo comentario en la página de Facebook o en la cuenta de Instagram del equipo, o cuando los destinatarios abren un boletín.",
       "<strong>Webhook</strong> — cuando otro servicio llama a Nessie con la clave propia de este disparador.",
-      "<strong>Cambio de ticket</strong> — cuando una persona mueve un ticket a una columna de inicio de trabajo. Cada ticket tiene su propio hilo de trabajo.",
+      "<strong>Cambio de ticket</strong> — cuando una persona asigna un ticket al agente o lo mueve a una columna de inicio de trabajo. Cada ticket tiene su propio hilo de trabajo, y el agente envía a esa persona una tarjeta <strong>Trabajo iniciado</strong> en su conversación con él.",
       "<strong>Cambio de documento</strong> — después de que una persona guarde un documento del proyecto que el agente vigila. El agente revisa el cambio en un hilo.",
       "<strong>Correo recibido</strong> — cuando llega correo a un buzón: <strong>Revisar correo</strong>, <strong>Preparar una respuesta</strong> o <strong>Responder automáticamente</strong>.",
       "<strong>Manual</strong> — solo cuando alguien pulsa <strong>Ejecutar ahora</strong>."

@@ -38,6 +38,20 @@
       "lastAdmin": "Membagikan kepada sebuah proyek atau seluruh tim juga memungkinkan administrator tim mengelola komputer tersebut. Memiliki organisasi tidak memberi akses ke komputer pribadi seseorang dengan sendirinya, dan komputer yang terhubung ke satu tim tidak pernah muncul di tim lain. Menggunakan komputer tidak membuka percakapan milik orang lain di sana."
     }
   },
+  "ownerControl": {
+    "title": "Tetap kendalikan komputer Anda",
+    "text": [
+      "Komputer yang Anda hubungkan tetap berada di bawah kendali Anda selama salah satu tanda masuk Anda ke Nessie masih berlaku. Komputer itu tidak bergantung pada tanda masuk yang Anda gunakan untuk menghubungkannya, dan selama daring, komputer itu terus memperbarui sambungannya sendiri.",
+      "Hal berikut tetap mengakhiri kendali Anda: keluar dari semua perangkat, mengubah kata sandi atau tanda masuk dua faktor, meninggalkan tim, dan menghapus komputer."
+    ],
+    "steps": [
+      "Buka komputer di <strong>Admin</strong> › <strong>Komputer</strong>.",
+      "Jika halamannya menyatakan Nessie tidak dapat memastikan Anda masih memilikinya, pilih <strong>Pastikan ini milik saya</strong>."
+    ],
+    "after": [
+      "Komputer yang terhubung sebelum Desember 2026 memerlukan langkah ini sekali. Begitu pula komputer mana pun setelah Anda keluar dari semua perangkat atau mengubah kata sandi atau tanda masuk dua faktor. Hanya Anda, sebagai pemiliknya, yang melihat tombol ini."
+    ]
+  },
   "operations": {
     "heading": "Apa yang sebenarnya dapat dilakukan agen dengan komputer",
     "intro": "Kosakata operasi tetap dalam kode, tidak dikonfigurasi per penerapan. Ia terbagi dua, dan pembagian itulah yang menentukan apa yang perlu Anda pasang: sebagian operasi dilayani Nessie Computer dari direktori sementaranya sendiri tanpa mesin virtual sama sekali, dan sisanya memerlukan VM tamu per sesi di host.",
