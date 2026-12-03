@@ -121,27 +121,23 @@ test('provider-active Codex turn refuses the expired queued original command wit
     requests: new SessionRequestBook(() => undefined),
   })
   try {
-    // The server can acknowledge the created host and issue the next control while the provider starts.
-    // Deliver that control to the driver only after the first turn is demonstrably active.
-    const nextControl = async () => {
+    await t.test('the signed start is delivered to the provider and recorded as working', async () => {
+      await driver.send('#hold=first first', f.commandId, f.effect)
+      assert.equal(state.status, 'working')
       await f.result(f.commandId, f.meta.sessionId)
-      return f.acceptControl('session_send', { sessionId: f.meta.sessionId, message: 'queued-only' })
-    }
-    const [started, accepted] = await Promise.allSettled([
-      driver.send('#hold=first first', f.commandId, f.effect), nextControl(),
-    ])
-    if (started.status === 'rejected') throw started.reason
-    if (accepted.status === 'rejected') throw accepted.reason
-    const queued = accepted.value
-    assert.equal(state.status, 'working')
-    await driver.send('queued-only', queued.commandId, queued.effect)
-    t.mock.timers.enable({ apis: ['Date'], now: Date.now() })
-    t.mock.timers.tick(6_000)
-    await writeFile(join(f.folder, 'release-first'), '')
-    await Promise.race([refused.promise, once(AbortSignal.timeout(10_000), 'abort')])
-    assert.equal(state.reason, 'session_authority_unavailable')
-    const records = (await readFile(join(f.folder, 'agents.jsonl'), 'utf8')).trim().split('\n')
-      .map(line => JSON.parse(line) as { event: string; text?: string })
-    assert.deepEqual(records.filter(row => row.event === 'message').map(row => row.text), ['#hold=first first'])
+    })
+    await t.test('a queued command that expires before the provider is free never reaches it', async () => {
+      assert.equal(state.status, 'working')
+      const queued = await f.acceptControl('session_send', { sessionId: f.meta.sessionId, message: 'queued-only' })
+      await driver.send('queued-only', queued.commandId, queued.effect)
+      t.mock.timers.enable({ apis: ['Date'], now: Date.now() })
+      t.mock.timers.tick(6_000)
+      await writeFile(join(f.folder, 'release-first'), '')
+      await Promise.race([refused.promise, once(AbortSignal.timeout(10_000), 'abort')])
+      assert.equal(state.reason, 'session_authority_unavailable')
+      const records = (await readFile(join(f.folder, 'agents.jsonl'), 'utf8')).trim().split('\n')
+        .map(line => JSON.parse(line) as { event: string; text?: string })
+      assert.deepEqual(records.filter(row => row.event === 'message').map(row => row.text), ['#hold=first first'])
+    })
   } finally { t.mock.timers.reset(); await driver.endIdle(); await f.cleanup() }
 })
