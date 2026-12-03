@@ -22,7 +22,9 @@ import { origin, receipt, replyTokenFrom, withQuestion } from './clients-questio
 
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
 
-async function askAboutDocument(f: Parameters<Parameters<typeof withQuestion>[0]>[0]) {
+type QuestionFixture = Parameters<Parameters<typeof withQuestion>[0]>[0]
+
+async function askAboutDocument(f: QuestionFixture) {
   const { prisma, context } = f
   const space = await prisma.knowledgeSpace.create({ data: { organizationId: f.organizationId,
     teamId: f.teamId, projectId: f.project.id, createdBy: f.memberId, name: 'Book catalogue', visibility: 'project' } })
@@ -110,22 +112,27 @@ databaseTest('sharing a staff answer excludes chat and queues one fresh wake wit
   })
 })
 
-databaseTest('a released staff answer sends exactly once and new project material still requires approval', async () => {
+async function releasedAnswer(f: QuestionFixture, cardId: string) {
+  const { prisma, agentId } = f
+  assert.equal((await f.share(cardId)).statusCode, 200)
+  const question = await prisma.commsQuestion.findUniqueOrThrow({ where: { cardId } })
+  const answerWake = await prisma.queueJob.findUniqueOrThrow({ where: {
+    idempotencyKey: `clients-question-answer:${question.id}`,
+  } })
+  await prisma.run.update({ where: { id: f.initialRun.id }, data: { status: 'completed' } })
+  const payload = CommsAgentWakeJobPayloadSchema.parse(answerWake.payload)
+  assert.deepEqual(await wakeClientsConversation(prisma, payload), { kind: 'started' })
+  const bound = await prisma.commsQuestion.findUniqueOrThrow({ where: { id: question.id } })
+  assert.ok(bound.answerKickoffMessageId)
+  const resumed = await prisma.run.findFirstOrThrow({ where: { agentId, triggerMessageId: bound.answerKickoffMessageId } })
+  return f.contextFor(resumed.id)
+}
+
+databaseTest('a released staff answer sends exactly once through SMTP', async () => {
   await withQuestion(async f => {
-    const { prisma, agentId } = f
-    const { cardId, document } = await askAboutDocument(f)
-    assert.equal((await f.share(cardId)).statusCode, 200)
-    const question = await prisma.commsQuestion.findUniqueOrThrow({ where: { cardId } })
-    const answerWake = await prisma.queueJob.findUniqueOrThrow({ where: {
-      idempotencyKey: `clients-question-answer:${question.id}`,
-    } })
-    await prisma.run.update({ where: { id: f.initialRun.id }, data: { status: 'completed' } })
-    const payload = CommsAgentWakeJobPayloadSchema.parse(answerWake.payload)
-    assert.deepEqual(await wakeClientsConversation(prisma, payload), { kind: 'started' })
-    const bound = await prisma.commsQuestion.findUniqueOrThrow({ where: { id: question.id } })
-    assert.ok(bound.answerKickoffMessageId)
-    const resumed = await prisma.run.findFirstOrThrow({ where: { agentId, triggerMessageId: bound.answerKickoffMessageId } })
-    const answering = f.contextFor(resumed.id)
+    const { prisma } = f
+    const { cardId } = await askAboutDocument(f)
+    const answering = await releasedAnswer(f, cardId)
     const read = await runClientsReadTool(answering, {})
     assert.ok(read.outputPreview.includes('Jo, jeden podepsaný výtisk máme.'))
     assert.deepEqual(answering.consumedSources!.list(), [{ scopeType: 'team', scopeId: f.teamId }])
@@ -133,15 +140,6 @@ databaseTest('a released staff answer sends exactly once and new project materia
     assert.equal((await evaluateClientsSendGate(prisma, answering.runContext!, {
       purpose: CLIENTS_REPLY_PURPOSE, args: { replyToken: token },
     })).required, false)
-    const protectedAnswering = f.contextFor(resumed.id)
-    const protectedRead = await runKbPageReadTool(protectedAnswering, { pageId: document.id })
-    assert.ok(protectedRead.outputPreview.includes('Signed-copy stock is not tracked here'))
-    assert.equal((await evaluateClientsSendGate(prisma, protectedAnswering.runContext!, {
-      purpose: CLIENTS_REPLY_PURPOSE, args: { replyToken: token },
-    })).reason, 'external_disclosure', 'Share answer never releases new arbitrary project material')
-    await assert.rejects(runClientsReplyTool(protectedAnswering, {
-      replyToken: token, text: 'Unreviewed project material',
-    }), /could not be sent/)
     await withSmtp(async (send, received) => {
       answering.commsMailboxSend = send
       const args = { replyToken: token, text: 'Ano, podepsaný výtisk je skladem a rezervujeme jej pro vás.' }
@@ -153,6 +151,22 @@ databaseTest('a released staff answer sends exactly once and new project materia
       assert.ok(received[0]!.includes(`From: ${f.address}`))
       assert.ok(received[0]!.includes(`In-Reply-To: <${f.incoming.messageId}>`))
     })
+  })
+})
+
+databaseTest('a released staff answer still needs approval after reading new project material', async () => {
+  await withQuestion(async f => {
+    const { cardId, document } = await askAboutDocument(f)
+    const protectedAnswering = await releasedAnswer(f, cardId)
+    const token = await receipt(protectedAnswering)
+    const protectedRead = await runKbPageReadTool(protectedAnswering, { pageId: document.id })
+    assert.ok(protectedRead.outputPreview.includes('Signed-copy stock is not tracked here'))
+    assert.equal((await evaluateClientsSendGate(f.prisma, protectedAnswering.runContext!, {
+      purpose: CLIENTS_REPLY_PURPOSE, args: { replyToken: token },
+    })).reason, 'external_disclosure', 'Share answer never releases new arbitrary project material')
+    await assert.rejects(runClientsReplyTool(protectedAnswering, {
+      replyToken: token, text: 'Unreviewed project material',
+    }), /could not be sent/)
   })
 })
 

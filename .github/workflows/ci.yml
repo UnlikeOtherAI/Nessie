@@ -603,6 +603,7 @@ jobs:
         run: |
           psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c 'ALTER DATABASE nessie_test SET jit TO off'
           pnpm --filter @nessie/api prisma:migrate:deploy
+          vacuumdb --dbname="$DATABASE_URL" --analyze
       - name: Run API tests
         env:
           CI_TEST_SHARD: ${{ matrix.shard }}/20
