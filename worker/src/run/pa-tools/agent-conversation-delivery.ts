@@ -88,6 +88,7 @@ export const wakeConversationAgent = async (
     agentId: input.agentId, threadId: input.threadId,
     pending: {
       actorContext, channelId: destination.id, interactive: false, messageId: input.messageId,
+      launchParentRunId: context.run.id,
     },
   })
   if (claim !== 'claimed') return claim
@@ -97,6 +98,7 @@ export const wakeConversationAgent = async (
   const run = await tx.run.create({
     data: {
       agentId: input.agentId, threadId: input.threadId, triggerMessageId: input.messageId,
+      launchParentRunId: context.run.id,
       status: 'pending', replyPlacement: soleReader ? 'channel' : 'thread',
     }, select: { id: true },
   })

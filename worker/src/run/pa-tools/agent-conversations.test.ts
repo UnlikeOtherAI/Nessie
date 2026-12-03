@@ -71,7 +71,7 @@ test('the target\'s run is claimed against the opener, unattended and threaded',
   })
 
   assert.deepEqual(fixture.runsCreated, [
-    { replyPlacement: 'thread', triggerMessageId: OPENER_ID },
+    { launchParentRunId: RUN_ID, replyPlacement: 'thread', triggerMessageId: OPENER_ID },
   ])
   // Two publications: the doorway on the run's own thread, and the opener on
   // the destination channel's lane.
@@ -89,8 +89,18 @@ test('in the requester’s own DM the target answers in the main chat', async ()
   })
 
   assert.deepEqual(fixture.runsCreated, [
-    { replyPlacement: 'channel', triggerMessageId: OPENER_ID },
+    { launchParentRunId: RUN_ID, replyPlacement: 'channel', triggerMessageId: OPENER_ID },
   ])
+})
+
+test('a busy target retains the calling run in its pending marker', async () => {
+  const fixture = makeFixture({ busy: true })
+  await runAgentConversationStartTool(fixture.context, {
+    agent: 'Researcher', channel: DESTINATION_CHANNEL_ID, message: 'Check the pricing page.',
+  })
+  assert.deepEqual(fixture.pendingParents, [RUN_ID])
+  assert.deepEqual(fixture.runsCreated, [])
+  assert.deepEqual(fixture.enqueuedKeys, [])
 })
 
 test('an unattended run may start a conversation', async () => {
