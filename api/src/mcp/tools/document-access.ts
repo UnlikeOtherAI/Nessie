@@ -3,7 +3,7 @@ import { canReadSpace, canWriteSpace, viewerHoldsPageShare, type isAgentCoreDocu
 import { captureSavedActorAuthority, consumeActorHumanAuthority, liveEntitlementsMatchReader,
   prepareActorHumanAuthority } from '@nessie/runtime'
 import type { KnowledgeAccess, McpToolContext } from '../tool-context.js'
-import { agentCoreDocumentEditRefusal } from '../../routes/knowledge-base-access.js'
+import { AGENT_CORE_HUMAN_EDIT_REQUIRED, agentCoreDocumentEditRefusal } from '../../routes/knowledge-base-access.js'
 import { requireScope } from '../scopes.js'
 import { admitMcpAgentActor } from './agents.js'
 
@@ -69,6 +69,7 @@ export const admitMcpDocument = async (
 export const admitCoreDocumentEditor = async (
   context: McpToolContext, core: NonNullable<Awaited<ReturnType<typeof isAgentCoreDocumentPage>>>,
 ): ReturnType<typeof admitMcpAgentActor> => {
+  if (context.actorContext.actor.actorType !== 'user') return AGENT_CORE_HUMAN_EDIT_REQUIRED
   const admitted = await admitMcpAgentActor(context)
   if ('code' in admitted) return admitted
   const { actor } = admitted

@@ -493,13 +493,17 @@ export const requireAgentCoreDocumentEditAuthority = async (
   return false
 }
 
+export const AGENT_CORE_HUMAN_EDIT_REQUIRED = {
+  code: 'AGENT_CORE_HUMAN_EDIT_REQUIRED', error: 'Only an authorized person may edit active agent instructions',
+} as const
+
 export const agentCoreDocumentEditRefusal = async (
   prisma: Prisma.TransactionClient,
   actorContext: AuthorizedActionContext,
   core: NonNullable<Awaited<ReturnType<typeof isAgentCoreDocumentPage>>>,
 ) => {
   if (actorContext.actor.actorType !== 'user') {
-    return { status: 403, code: 'AGENT_CORE_HUMAN_EDIT_REQUIRED', error: 'Only an authorized person may edit active agent instructions' }
+    return { status: 403, ...AGENT_CORE_HUMAN_EDIT_REQUIRED }
   }
   const agent = await prisma.agent.findFirst({
     where: { id: core.agentId, organizationId: actorContext.tenant.organizationId },
