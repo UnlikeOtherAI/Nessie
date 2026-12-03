@@ -93,7 +93,7 @@
         "Pritisnite <strong>Objavi</strong> kada je spreman za druge, ili ga ostavite kao nacrt. Pritisnite <strong>Gotovo</strong> da prestanete da menjate."
       ],
       "items": [
-        "Обичне документе можете да објавите из одељка Документи агента чији сте власник, у складу с правилима одобравања ваше организације.",
+        "Обичне документе можете да објавите из одељка Документи агента чији сте власник, у складу с правилима одобравања ваше организације. У разговору отворите картицу за одобравање да бисте видели да ли је прегледана верзија објављена. Ако је документ промењен или је ваш приступ престао, картица објашњава зашто је објављивање заустављено. Проверите документ и свој приступ пре него што затражите нови преглед.",
         "<strong>Nacrti.</strong> Dokument označen sa <strong>Nacrt</strong> još nije objavljen. Pretraga ga nalazi tek kada bude objavljen.",
         "<strong>Oznake.</strong> Ukucajte oznake ispod teksta; zarez ili razmak pretvara svaku u etiketu po kojoj možete tražiti dokumente.",
         "<strong>Veze između dokumenata.</strong> Ukucajte <strong>[[</strong> i početak naslova da povežete drugi dokument. Ako ne postoji, Nessie nudi da ga napravi. Dokument navodi dokumente koji vode do njega pod <strong>Povezano iz</strong>.",

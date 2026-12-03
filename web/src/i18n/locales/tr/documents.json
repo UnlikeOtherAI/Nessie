@@ -93,7 +93,7 @@
         "Başkaları için hazır olduğunda <strong>Yayınla</strong>’ya basın ya da bir taslak olarak tutun. Düzenlemeyi bırakmak için <strong>Bitti</strong>’ye basın."
       ],
       "items": [
-        "Sahibi olduğunuz bir ajanın Belgeler bölümündeki normal belgeleri, kuruluşunuzun onay kurallarına göre yayımlayabilirsiniz.",
+        "Sahibi olduğunuz bir ajanın Belgeler bölümündeki normal belgeleri, kuruluşunuzun onay kurallarına göre yayımlayabilirsiniz. Sohbette, incelenen sürümün yayımlanıp yayımlanmadığını görmek için onay kartını açın. Belge değiştiyse ya da erişiminiz sona erdiyse kart, yayımlamanın neden durdurulduğunu açıklar. Yeni bir inceleme istemeden önce belgeyi ve erişiminizi kontrol edin.",
         "<strong>Taslaklar.</strong> <strong>Taslak</strong> olarak işaretlenmiş bir belge henüz yayınlanmamıştır. Arama, ancak yayınlandığında onu bulur.",
         "<strong>Etiketler.</strong> Metnin altına etiket yazın; bir virgül ya da boşluk her birini, belgeleri bulmak için kullanabileceğiniz bir etikete dönüştürür.",
         "<strong>Belgeler arasındaki bağlantılar.</strong> Başka bir belgeye bağlanmak için <strong>[[</strong> ve başlığın başını yazın. Henüz yoksa, Nessie onu oluşturmayı önerir. Bir belge, ona bağlanan belgeleri <strong>Buradan bağlanan</strong> altında listeler.",
