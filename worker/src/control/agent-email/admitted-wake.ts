@@ -75,6 +75,7 @@ export const postReferenceAndWake = async (
       // floors apply and it may not open new outbound correspondence.
       interactive: false,
       messageId: promptMessage.id,
+      replyPlacement: 'thread',
       ...delivery,
     },
     threadId: conversation.threadId,
@@ -85,6 +86,7 @@ export const postReferenceAndWake = async (
     data: {
       agentId: mailbox.agentId,
       status: 'pending',
+      replyPlacement: 'thread',
       principalUserId: mailbox.principalUserId,
       threadId: conversation.threadId,
       triggerMessageId: promptMessage.id,
