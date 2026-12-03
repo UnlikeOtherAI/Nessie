@@ -26,6 +26,7 @@ import {
   recordMailboxDeliveryRun,
 } from './mailbox-delivery-run.js'
 import { enqueueRunExecution } from './queue.js'
+import { filterPendingTicketQuestions } from './ticket-kickoff-withdrawal.js'
 import { acquireThreadRunLock, findActiveThreadRun, runPrincipalWhere } from './thread-run-claim.js'
 
 export { claimThreadRunOrPend, isThreadRunSlotBusy, lockThreadRunSlot } from './thread-run-claim.js'
@@ -162,7 +163,7 @@ export const drainPendingThreadMessages = async (
     // Batch order is thread arrival order (the message's createdAt), not the
     // order concurrent decide jobs happened to record their pending markers;
     // seq is the deterministic tiebreaker.
-    const pendings = await tx.runThreadPendingMessage.findMany({
+    const queued = await tx.runThreadPendingMessage.findMany({
       where: {
         agentId: input.agentId,
         threadId: input.threadId,
@@ -172,6 +173,18 @@ export const drainPendingThreadMessages = async (
       orderBy: [{ message: { createdAt: 'asc' } }, { seq: 'asc' }],
       include: { message: { select: { content: true, role: true, metadata: true, clientMessageId: true } } },
     })
+    const pendings: typeof queued = []
+    for (const pending of queued) {
+      const update = await filterPendingTicketQuestions(tx, pending)
+      if (update === null) continue
+      if (update) {
+        pending.message.content = update.content
+        // The database write contains only serializable ticket kickoff fields.
+        pending.message.metadata = update.metadata as Prisma.JsonObject
+        if (update.triggerDeliveryId !== undefined) pending.triggerDeliveryId = update.triggerDeliveryId
+      }
+      pendings.push(pending)
+    }
     if (pendings.length === 0) {
       return null
     }

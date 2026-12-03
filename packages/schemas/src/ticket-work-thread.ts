@@ -150,3 +150,15 @@ export const TicketWorkKickoffMetadataSchema = z.object({
   detailSeen: z.object({ text: z.string().nullable() }).strict().optional(),
 }).strict()
 export type TicketWorkKickoffMetadata = z.infer<typeof TicketWorkKickoffMetadataSchema>
+
+export const ticketKickoffReasons = (events: readonly TicketWorkKickoffEvent[]): string[] => {
+  if (events.length === 1) {
+    const [event] = events
+    return ['## Why you were woken', `${event!.reason}: ${event!.text}`]
+  }
+  return [
+    '## Why you were woken',
+    `Since your last run, in order (${events.length} changes):`,
+    ...events.map((event, index) => `${index + 1}. ${event.reason}: ${event.text}`),
+  ]
+}

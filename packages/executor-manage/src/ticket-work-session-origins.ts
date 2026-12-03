@@ -1,5 +1,5 @@
 import type { Prisma } from '@prisma/client'
-import { ticketWorkCodingSessionContext, TicketWorkSessionOriginSchema, type TicketWorkSessionOrigin } from '@nessie/schemas'
+import { TicketWorkSessionOriginSchema, type TicketWorkSessionOrigin } from '@nessie/schemas'
 
 import { reportedExecutorCodingSessions } from './executor-coding-session-closes.js'
 
@@ -120,22 +120,4 @@ export const homeMachineOf = (
   return newest?.executorId ?? null
 }
 
-/** Durable session provenance, not an authorization grant. Legacy policy
- * references remain readable solely to close and account for existing sessions.
- */
-export const ticketWorkSessionOwner = async (
-  tx: Pick<Prisma.TransactionClient, 'executorStandingPolicy'>,
-  origin: TicketWorkSessionOrigin | undefined,
-  work: { agentId: string; policyId: string | null; taskId: string },
-): Promise<{ actorUserId: string; agentId: string; contextId: string } | null> => {
-  if (origin?.actorUserId && origin.contextId) {
-    return { actorUserId: origin.actorUserId, agentId: work.agentId, contextId: origin.contextId }
-  }
-  const policyId = origin?.policyId ?? work.policyId
-  if (!policyId) return null
-  const policy = await tx.executorStandingPolicy.findUnique({
-    where: { id: policyId }, select: { authorUserId: true },
-  })
-  return policy ? { actorUserId: policy.authorUserId, agentId: work.agentId,
-    contextId: ticketWorkCodingSessionContext(policyId, work.taskId) } : null
-}
+export { ticketWorkSessionOwner } from '@nessie/db'
