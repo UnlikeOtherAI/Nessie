@@ -45,8 +45,8 @@ import type { AgenticToolResult } from './tools.js'
  * A ticket holds at most two live sessions on a computer: the implementing
  * one, and one independent review session (`role: "reviewer"`) that reviews
  * its pull request, each with its own choice of Claude Code or Codex, model
- * and effort. A tool call without a sessionId names one of them by role — the
- * implementer unless it says otherwise — so it is never ambiguous. The
+ * and effort. A tool call without a sessionId names one of them by role â€” the
+ * implementer unless it says otherwise â€” so it is never ambiguous. The
  * wrapper records starts with their role and observations, and derives review
  * targets from the ticket's recorded pull request. Session results wake the
  * existing work thread; observations withdraw already-seen wakes. Terminal
@@ -61,7 +61,7 @@ export const TICKET_WORK_CODING_WAIT_TIMING: CodingWaitTiming = { timeoutMs: 90_
 export const TICKET_WORK_CODING_WAIT_TOOL_TIMEOUT_MS = 100_000
 
 const SESSION_TOOLS: ReadonlySet<string> = new Set([
-  CODING_SESSION_TOOL_NAMES.close, CODING_SESSION_TOOL_NAMES.interrupt, CODING_SESSION_TOOL_NAMES.review,
+  CODING_SESSION_TOOL_NAMES.answer, CODING_SESSION_TOOL_NAMES.close, CODING_SESSION_TOOL_NAMES.interrupt, CODING_SESSION_TOOL_NAMES.review,
   CODING_SESSION_TOOL_NAMES.send, CODING_SESSION_TOOL_NAMES.wait,
 ])
 
@@ -69,8 +69,8 @@ const LEAVE_ID_OUT = 'Leave sessionId out for this ticket\'s implementing sessio
   + 'review session.'
 
 const TICKET_DESCRIPTIONS: Partial<Record<CodingSessionToolName, string>> = {
-  coding_session_list: 'List what this ticket may use on this computer — its coding agents, the models and efforts '
-    + 'each takes, and its folders — and this ticket\'s own coding sessions with their roles.',
+  coding_session_list: 'List what this ticket may use on this computer â€” its coding agents, the models and efforts '
+    + 'each takes, and its folders â€” and this ticket\'s own coding sessions with their roles.',
   coding_session_review: 'Read what one of this ticket\'s sessions changed and its pull request, from git on the '
     + 'machine. Read the connected GitHub PR. Set delivery to hold when a person asks you to wait. ' + LEAVE_ID_OUT,
   coding_session_send: 'Give a coding session new information or a correction, then end your turn. Send the review '
@@ -123,6 +123,18 @@ export const ticketWorkCodingDescriptors = (
   const live = scope.modelCatalog !== undefined
   const offered = codingSessionDescriptors(facts)
     .filter((descriptor) => !TERMINAL_SESSION_TOOL_NAMES.has(descriptor.toolName))
+  if (facts.ticketQuestions && agents.length) offered.push({
+    toolName: CODING_SESSION_TOOL_NAMES.answer,
+    description: 'Answer an ordinary engineering question from coding_session_wait on the same session and role. '
+      + 'Use the two request IDs and every question ID from that result. Refer permissions, secrets, sign-in, '
+      + 'board pickup and owner consent to the person. Read wait again for the provider receipt and subsequent result.',
+    inputSchema: { type: 'object', additionalProperties: false,
+      required: ['requestId', 'providerRequestId', 'answers'], properties: { sessionId: { type: 'string' },
+        requestId: { type: 'string' }, providerRequestId: { type: 'string' }, answers: { type: 'array', minItems: 1,
+          maxItems: 8, items: { type: 'object', additionalProperties: false, required: ['questionId', 'values'],
+            properties: { questionId: { type: 'string' }, values: { type: 'array', minItems: 1, maxItems: 12,
+              items: { type: 'string', minLength: 1, maxLength: 4000 } } } } } } },
+  })
   return offered.map((descriptor) => {
     const schema = descriptor.inputSchema as { properties: Record<string, unknown>; required?: string[] }
     if (descriptor.toolName === CODING_SESSION_TOOL_NAMES.start) {
@@ -172,7 +184,7 @@ type TicketSession = { role: TicketWorkSessionRole; sessionId: string; status: s
 /**
  * The ticket's sessions as the record and the machine's last report hold
  * them, each with its role: a start whose answer was lost is taken back onto
- * the record here, by its forced title under the ticket's own owner key —
+ * the record here, by its forced title under the ticket's own owner key â€”
  * the ticket's title for the implementer, `ticketWorkReviewTitle` for the
  * reviewer. Live is `liveTicketWorkSessions`'s rule.
  */
@@ -198,8 +210,8 @@ const ticketSessions = async (
   for (const session of reported) {
     const role = session.title === scope.title ? 'implementer'
       : session.title === ticketWorkReviewTitle(scope.title) ? 'reviewer' : null
-    // A lost start has no origin. One with an origin was recorded and then let go — closed by the
-    // agent, released when the work left, or closed in the heartbeat intake (T5) — and stays out.
+    // A lost start has no origin. One with an origin was recorded and then let go â€” closed by the
+    // agent, released when the work left, or closed in the heartbeat intake (T5) â€” and stays out.
     if (!recorded.includes(session.sessionId) && !origins[session.sessionId] && role && session.status !== 'closed') {
       await appendTicketWorkSession(prisma, {
         executorId: scope.executorId, actorUserId: scope.actorUserId, contextId: scope.contextId,
@@ -431,6 +443,15 @@ export const ticketWorkCodingSessions = (
     const named = typeof args.sessionId === 'string' && args.sessionId.trim() ? args.sessionId : null
     if (named && !sessions.recorded.includes(named)) {
       return refusal(args, 'That session is not this ticket\'s. Leave sessionId out to use this ticket\'s own session.')
+    }
+    const questionOperation = toolName === CODING_SESSION_TOOL_NAMES.answer
+      || toolName === CODING_SESSION_TOOL_NAMES.wait && scope.ticketQuestions
+    if (questionOperation) {
+      if (!scope.ticketQuestions || !role) return refusal(args, 'Ticket question access or session role is unavailable.')
+      if (named && !sessions.live.some(s => s.sessionId === named && s.role === role)) {
+        return refusal(args, 'That session does not match the selected ticket role.')
+      }
+      args.role = role
     }
     if (!named) {
       if (!role) return refusal(args, ROLE_REFUSAL)

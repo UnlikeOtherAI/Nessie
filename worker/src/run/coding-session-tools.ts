@@ -22,6 +22,7 @@ import type { ToolSchemaDescriptor } from '@nessie/runtime'
  */
 
 export const CODING_SESSION_TOOL_NAMES = {
+  answer: 'coding_session_answer',
   queue: 'coding_session_queue',
   push: 'coding_session_push',
   steer: 'coding_session_steer',
@@ -58,6 +59,7 @@ export const isCodingSessionToolName = (name: string): name is CodingSessionTool
 
 /** The bridge tool each one calls: `coding_session_wait` polls `session_status`. */
 export const CODING_BRIDGE_TOOL: Record<CodingSessionToolName, string> = {
+  coding_session_answer: 'session_question_answer',
   coding_session_queue: 'session_queue',
   coding_session_push: 'session_push',
   coding_session_steer: 'session_steer',
@@ -371,6 +373,9 @@ export const codingBridgeArguments = (
   facts: ExecutorCodingSessionsFacts,
 ): Record<string, unknown> => {
   switch (toolName) {
+    case CODING_SESSION_TOOL_NAMES.answer:
+      return { sessionId: args.sessionId, role: args.role, requestId: args.requestId, providerRequestId: args.providerRequestId,
+        answers: args.answers }
     case CODING_SESSION_TOOL_NAMES.terminalStart:
       return { agent: 'terminal', command: args.command,
         ...(text(args.cwd) ? { cwd: text(args.cwd) } : {}),

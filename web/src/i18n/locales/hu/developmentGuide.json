@@ -78,7 +78,7 @@
   },
   "answer": {
     "title": "Válaszoljon arra, amit a munkamenet kér",
-    "intro": "A kódolóasszisztensek megállnak, és kérdeznek, mielőtt parancsot futtatnak, fájlokat módosítanak, eszközt használnak, választ igényelnek vagy kulcsot kérnek. Minden kérdés egy kártya a munkamenet beszélgetésének végén.",
+    "intro": "A kódolóasszisztensek megállnak, és kérdeznek, mielőtt parancsot futtatnak, fájlokat módosítanak, eszközt használnak, választ igényelnek vagy kulcsot kérnek. Minden kérdés egy kártya a munkamenet beszélgetésének végén. Ha a számítógép tulajdonosa bekapcsolja a <code>ticketQuestions</code> beállítást, a jegy ügynöke válaszolhat a saját programozási munkamenetében felmerülő műszaki kérdésekre. Az engedélyekkel és titkos adatokkal kapcsolatos kéréseket továbbra is a tulajdonos kapja.",
     "steps": [
       "Nyisd meg a <strong>Jóváhagyásra vár</strong>, <strong>Kérdése van</strong> vagy <strong>Titkot kér</strong> jelzésű munkamenetet.",
       "Olvassa el a kártyát: a pontos parancsot és mappát, a fájlokat a <strong>Változások megjelenítése</strong> gombbal, vagy a kérdést.",

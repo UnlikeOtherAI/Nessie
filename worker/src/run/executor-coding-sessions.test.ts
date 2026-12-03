@@ -4,6 +4,7 @@ import test from 'node:test'
 import type { PrismaClient } from '@prisma/client'
 import { AuthorizedActionContextSchema, type ExecutorCodingSessionsFacts } from '@nessie/schemas'
 
+import { ticketWorkCodingDescriptors } from './ticket-work-coding-sessions.js'
 import { CODING_SESSION_TOOL_NAMES } from './coding-session-tools.js'
 import type { ExecutorCommandOutcome } from './executor-command-dispatch.js'
 import { ExecutorUnknownOutcomeError } from './executor-command-timing.js'
@@ -100,6 +101,31 @@ const harness = (reply: (sent: Sent, index: number) => ExecutorCommandOutcome, c
   })
   return { ended, sent, sessions }
 }
+
+test('a ticket wait reads and answers the original question using its native and host IDs', async () => {
+  const enabled = { ...facts, ticketQuestions: true }
+  const descriptors = ticketWorkCodingDescriptors(enabled, { allowedRootNames: ['nessie'], codingAgents: ['codex'] })
+  const sent: Record<string, unknown>[] = []
+  const question = { status: 'pending', turn: 2, requestId: SESSION, providerRequestId: '19',
+    questions: [{ id: 'engine', question: 'Which engine?', options: [{ label: 'SQLite' }] }] }
+  const sessions = createExecutorCodingSessions({
+    facts: enabled, ticket: true, descriptors,
+    call: async (_, args) => { sent.push(args); return answer({ sessionId: SESSION, status: 'working', turn: 2,
+      providerQuestion: question }, 'row') },
+    endRecord: async () => {}, personWrote: async () => false, stopRequested: async () => false,
+  })
+  const read = await sessions.execute(CODING_SESSION_TOOL_NAMES.wait, { sessionId: SESSION }, 'read')
+  assert.match(read.output, /Which engine/)
+  assert.equal(sent.length, 1)
+  assert.equal(sent[0]?.tool, 'session_question_status')
+  assert.equal((sent[0]?.arguments as Record<string, unknown>).role, 'implementer')
+  const fields = { sessionId: SESSION, role: 'implementer', requestId: SESSION, providerRequestId: '19',
+    answers: [{ questionId: 'engine', values: ['SQLite'] }] }
+  await sessions.execute(CODING_SESSION_TOOL_NAMES.answer, fields, 'answer')
+  assert.deepEqual(sent[1], { server: facts.serverName, tool: 'session_question_answer', arguments: fields })
+  const ordinary = harness(() => { throw new Error('An owner-only tool list cannot forward a ticket reply') })
+  assert.equal((await ordinary.sessions.execute(CODING_SESSION_TOOL_NAMES.answer, fields, 'unoffered')).success, false)
+})
 
 test('a start is the bridge’s session_start: task becomes prompt, and the agent defaults to Claude Code', async () => {
   const { sent, sessions } = harness(() => answer({ sessionId: SESSION, status: 'starting' }, 'row-1'))

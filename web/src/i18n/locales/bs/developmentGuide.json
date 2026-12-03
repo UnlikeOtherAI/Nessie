@@ -78,7 +78,7 @@
   },
   "answer": {
     "title": "Odgovorite na ono što sesija traži",
-    "intro": "Asistenti za programiranje se zaustavljaju i pitaju prije nego što pokrenu komandu, promijene datoteke, koriste alat, trebaju odgovor ili trebaju ključ. Svako pitanje je kartica na kraju razgovora sesije.",
+    "intro": "Asistenti za programiranje se zaustavljaju i pitaju prije nego što pokrenu komandu, promijene datoteke, koriste alat, trebaju odgovor ili trebaju ključ. Svako pitanje je kartica na kraju razgovora sesije. Kad vlasnik računara uključi <code>ticketQuestions</code>, agent zadatka može odgovoriti na tehnička pitanja u svojoj sesiji programiranja. Zahtjevi za dozvole i tajne podatke i dalje idu vlasniku.",
     "steps": [
       "Otvorite sesiju označenu s <strong>Potrebno odobrenje</strong>, <strong>Ima pitanje</strong> ili <strong>Traži tajnu</strong>.",
       "Pročitajte karticu: tačnu komandu i fasciklu, datoteke uz <strong>Prikaži izmjene</strong>, ili pitanje.",

@@ -78,7 +78,7 @@
   },
   "answer": {
     "title": "Freagair an méid a iarrann seisiún",
-    "intro": "Stopann cúntóirí códaithe chun iarraidh sula rithfidh siad ordú, sula n-athróidh siad comhaid, sula n-úsáidfidh siad uirlis, sula dteastaíonn freagra nó eochair uathu. Is cárta é gach ceist ag deireadh chomhrá an tseisiúin.",
+    "intro": "Stopann cúntóirí códaithe chun iarraidh sula rithfidh siad ordú, sula n-athróidh siad comhaid, sula n-úsáidfidh siad uirlis, sula dteastaíonn freagra nó eochair uathu. Is cárta é gach ceist ag deireadh chomhrá an tseisiúin. Má chumasaíonn úinéir an ríomhaire <code>ticketQuestions</code>, is féidir le gníomhaire an ticéid ceisteanna teicniúla a fhreagairt ina sheisiún ríomhchláraithe féin. Téann iarratais ar cheadanna agus ar fhaisnéis rúnda chuig an úinéir fós.",
     "steps": [
       "Oscail an seisiún marcáilte <strong>Needs approval</strong>, <strong>Has a question</strong> nó <strong>Asks for a secret</strong>.",
       "Léigh an cárta: an t-ordú beacht agus an fillteán, na comhaid le <strong>Taispeáin na hathruithe</strong>, nó an cheist.",

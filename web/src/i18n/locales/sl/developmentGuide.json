@@ -78,7 +78,7 @@
   },
   "answer": {
     "title": "Odgovorite na to, kar seja sprašuje",
-    "intro": "Pomočniki za kodiranje se ustavijo in vprašajo, preden zaženejo ukaz, spremenijo datoteke, uporabijo orodje, potrebujejo odgovor ali ključ. Vsako vprašanje je kartica na koncu pogovora seje.",
+    "intro": "Pomočniki za kodiranje se ustavijo in vprašajo, preden zaženejo ukaz, spremenijo datoteke, uporabijo orodje, potrebujejo odgovor ali ključ. Vsako vprašanje je kartica na koncu pogovora seje. Če lastnik računalnika vklopi <code>ticketQuestions</code>, lahko agent naloge odgovarja na tehnična vprašanja v svoji programerski seji. Zahteve za dovoljenja in tajne podatke še vedno prejme lastnik.",
     "steps": [
       "Odprite sejo z oznako <strong>Potrebna odobritev</strong>, <strong>Ima vprašanje</strong> ali <strong>Prosi za skrivnost</strong>.",
       "Preberite kartico: točen ukaz in mapo, datoteke z <strong>Pokaži spremembe</strong> ali vprašanje.",

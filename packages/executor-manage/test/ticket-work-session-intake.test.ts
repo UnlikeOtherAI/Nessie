@@ -56,6 +56,18 @@ test('a turn that began and ended between two reports wakes once, for the new tu
   assert.deepEqual(repeated.wakes, [])
 })
 
+test('a new provider question wakes only its named session once per occurrence in a working turn', () => {
+  const id = randomUUID(), questionId = randomUUID()
+  const pending = summary(id, { ticketQuestionId: questionId, turn: 3 })
+  const wake = (named: string[], previous: ExecutorCodingSessionSummary[]) =>
+    decide({ named, previous, next: [pending] }).wakes
+  const expected = [{ questionId, sessionId: id, status: 'working', turn: 3 }]
+  assert.deepEqual(wake([id], [summary(id, { turn: 3 })]), expected)
+  assert.deepEqual(wake([id], [pending]), [])
+  assert.deepEqual(wake([id], [summary(id, { turn: 3, ticketQuestionId: randomUUID() })]), expected)
+  assert.deepEqual(wake([randomUUID()], []), [])
+})
+
 test('a slow turn wakes when it ends, never while it runs', () => {
   const id = randomUUID()
   assert.deepEqual(decide({
