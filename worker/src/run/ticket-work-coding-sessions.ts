@@ -159,10 +159,11 @@ const startDescription = (
   codingChoiceGuidance(facts, agents),
   'Put the goal, the ticket id and link, the acceptance criteria and the pull-request and merge rule in the task. '
     + 'Ask the implementing agent to include the exact ticket link in the pull request description. '
+    + 'Tell it to leave a GitHub PR open with auto-merge off until you authorize the reviewed head. '
     + 'Then post one short ticket comment and end your turn. Nessie wakes you here when its turn ends. It works in '
     + `one of these folders: ${roots.join(', ')}.`,
   'Once its pull request is open, start one independent review session with role "reviewer", preferably with the '
-    + 'other agent or a different model: ask it to review the pull request adversarially and report concrete '
+    + 'other agent or a different model. Use the reviewer the ticket calls for. Ask it to review the pull request adversarially and report concrete '
     + 'findings, then send its real findings to the implementing session with coding_session_send. A ticket holds '
     + 'one implementing and one review session at a time.',
 ].filter(Boolean).join(' ')

@@ -14,7 +14,8 @@ const target = z.object({
 const decision = z.object({ agentId: z.string(), runId: z.string(), at: z.string().datetime() })
 export const deliveryReceipt = z.object({
   polledAt: z.string().optional(),
-  reviews: z.record(z.string(), z.object({ turn: z.number().int(), head: sha.nullable(), runId: z.string() })).optional(),
+  reviews: z.record(z.string(), z.object({ turn: z.number().int(), head: sha.nullable(), runId: z.string(),
+    provider: z.string().optional(), model: z.string().optional() })).optional(),
   repository: target.pick({ sourceId: true, connectionId: true, epochId: true, repositoryId: true, pullNumber: true }).optional(),
   hold: decision.optional(),
   approval: target.merge(decision).extend({ reviewerSessionId: z.string(), turn: z.number().int(),
@@ -25,6 +26,7 @@ export type DeliveryReceipt = z.infer<typeof deliveryReceipt>
 
 export const reviewVerdict = (body: Record<string, unknown>, url: string) => {
   const result = z.object({ sessionId: z.string(), status: z.literal('waiting_for_input'), turn: z.number().int().positive(),
+    agent: z.string().max(64).optional(), model: z.string().max(200).optional(),
     queuedMessages: z.number().optional(), backgroundTasks: z.number().optional(), pendingNotice: z.string().optional(),
     lastResult: z.object({ text: z.string(), isError: z.boolean(), permissionDenials: z.array(z.unknown()) }),
   }).safeParse(body)
@@ -34,7 +36,8 @@ export const reviewVerdict = (body: Record<string, unknown>, url: string) => {
   const text = lastResult.text.trim()
   const head = !lastResult.isError && !lastResult.permissionDenials.length && !pendingNotice
     && !queuedMessages && !backgroundTasks && text.startsWith(prefix) ? sha.safeParse(text.slice(prefix.length)).data : null
-  return { turn, head: head ?? null }
+  return { turn, head: head ?? null, ...(result.data.agent ? { provider: result.data.agent } : {}),
+    ...(result.data.model ? { model: result.data.model } : {}) }
 }
 
 export const reviewBlocksDelivery = (receipt: DeliveryReceipt, reviewerId: string, head: string, turn: number) =>

@@ -67,10 +67,6 @@ export const ticketWorkRequesterConversation = async (
   const privateAgent = agent.visibility === 'private'
   if (privateAgent ? agent.ownerUserId !== work.startedByUserId
     : agent.agentKind !== 'shared' || agent.surfacePolicy !== 'shared' || agent.visibility !== 'team') return null
-  const member = await tx.organizationMember.count({
-    where: { organizationId: work.organizationId, userId: work.startedByUserId },
-  })
-  if (!member) return null
   const teamId = await projectOwningTeamId(tx, work.projectId)
   if (!teamId) return null
   const home = await resolveAgentConversation(tx, {
@@ -93,6 +89,10 @@ export const acknowledgeTicketWorkStarted = (
   })
   // Work that already ended before this ran has nothing to acknowledge.
   if (!work?.startedByUserId || !LIVE.has(work.status)) return 'skipped'
+  const member = await tx.organizationMember.count({
+    where: { organizationId: payload.organizationId, userId: work.startedByUserId },
+  })
+  if (!member) return 'skipped'
   const target = await ticketWorkRequesterConversation(tx, {
     agentId: work.agentId,
     organizationId: payload.organizationId,
