@@ -84,12 +84,6 @@ export const nessieMcpToolSections = (
   features: { tables: boolean } = { tables: true },
 ): ToolSection[] => [
   {
-    id: 'team',
-    title: 'Team',
-    summary: 'Replace the selected team’s avatar with permission from the person who connected the program.',
-    tools: [teamAvatarUploadTool],
-  },
-  {
     id: 'projects',
     title: 'Projects and tickets',
     summary: 'Find projects, manage boards and tickets, and work with people and labels.',
@@ -257,6 +251,12 @@ export const nessieMcpToolSections = (
       ...phoneCallTools(),
       ...telephoneProfileTools(),
     ],
+  },
+  {
+    id: 'team',
+    title: 'Team',
+    summary: 'Replace the selected team’s avatar with permission from the person who connected the program.',
+    tools: [teamAvatarUploadTool],
   },
 ]
 
