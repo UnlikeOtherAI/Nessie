@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
 
 import { PrismaClient } from '@prisma/client'
 import { TRIGGER_TICKET_DISPATCH_TOPIC, TriggerTicketDispatchJobPayloadSchema } from '@nessie/schemas'
-import { assignProjectTask, createProjectTask, transitionProjectTask } from '@nessie/team-admin'
+import { assignProjectTask, createProjectTask, loadTaskTicketWork, transitionProjectTask } from '@nessie/team-admin'
 
 import { createTicketWorkSeam } from '../../src/control/ticket-work.js'
 import type { TicketWorkSeam } from '../../src/control/ticket-work-seam.js'
@@ -153,4 +154,35 @@ runDatabaseTest('assignment starts work without a pickup column and reassignment
   await assign(null)
   await drainTicketJobs(prisma, s, seen)
   assert.equal(await prisma.agentTicketWork.count({ where: { taskId: task.id, status: 'active' } }), 0)
+})
+
+runDatabaseTest('a skipped API pickup recovers once through the board editor’s assignment', async (t) => {
+  const prisma = new PrismaClient()
+  const s = await seedTicketWork(prisma)
+  t.after(async () => { await s.cleanup(); await prisma.$disconnect() })
+  const trigger = await prisma.agentTrigger.findUniqueOrThrow({ where: { id: s.triggerId } })
+  await prisma.agentTrigger.update({ where: { id: s.triggerId }, data: { config: {
+    ...(trigger.config as object), onAssignment: true, endOn: [{ category: 'done' }],
+  } } })
+  const task = await newTask(prisma, s)
+  assert.ok(!('error' in await move(prisma, s, task.id, s.columns.inProgress, { kind: 'token', keyId: randomUUID() })))
+  const seen = new Set<string>()
+  await drainTicketJobs(prisma, s, seen)
+  const readWork = () => loadTaskTicketWork(prisma, { organizationId: s.organizationId,
+    teamId: s.teamId, viewerUserId: s.editorId, taskId: task.id })
+  const skipped = await readWork()
+  assert.deepEqual(skipped.records, [])
+  assert.equal(skipped.lastSkip?.reason, 'token_origin')
+  const agentId = skipped.lastSkip?.assignmentAgentId
+  assert.equal(agentId, s.agentId)
+  assert.ok(agentId)
+  assert.ok(!('error' in await assignProjectTask(prisma, { actorContext: s.actorContext,
+    organizationId: s.organizationId, taskId: task.id, assigneeAgentId: agentId, origin: SESSION })))
+  await drainTicketJobs(prisma, s, seen)
+  const records = await prisma.agentTicketWork.findMany({ where: { taskId: task.id },
+    select: { agentId: true, startedByUserId: true, status: true } })
+  assert.deepEqual(records, [{ agentId: s.agentId, startedByUserId: s.editorId, status: 'active' }])
+  assert.equal((await readWork()).lastSkip, null)
+  await drainTicketJobs(prisma, s, new Set())
+  assert.equal(await prisma.agentTicketWork.count({ where: { taskId: task.id } }), 1)
 })

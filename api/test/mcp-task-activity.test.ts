@@ -162,7 +162,8 @@ runDatabaseTest('paired ticket readers see work only inside their team and priva
     const project = await prisma.project.create({ data: { organizationId, name: 'Other team project' } })
     const team = await prisma.team.create({ data: { name: 'Other team', projectId: project.id } })
     await prisma.project.update({ where: { id: project.id }, data: { teamId: team.id } })
-    const foreign = await prisma.task.create({ data: { organizationId, projectId: project.id, title: 'Other team' } })
+    const foreign = await prisma.task.create({ data: { organizationId, projectId: project.id,
+      teamId: team.id, ownerUserId: s.userId, assigneeUserId: s.userId, title: 'My ticket in the other team' } })
     const task = await prisma.task.create({ data: { organizationId, projectId, title: 'Review workbook' } })
     const agent = await prisma.agent.create({ data: { organizationId, teamId, visibility: 'private',
       ownerUserId: s.userId, name: 'Private reviewer' } })
