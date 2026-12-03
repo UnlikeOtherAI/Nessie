@@ -131,7 +131,15 @@ export const dispatchEventTriggers = async (
   const facts = scoped.size && mail ? await emailArrivalSenderFacts(prisma, { payload: input.payload,
     organizationId: input.actorContext.tenant.organizationId, teamId: mail.teamId,
     userId: mail.ownerUserId }, emailArrivalReadDeps) : null
-  const approvedAddresses = new Set([...scoped.values()].filter(watch => watch?.approved).map(watch => watch!.address))
+  const watchedAddresses = new Map<string, Set<string>>()
+  for (const trigger of triggers) {
+    const watch = scoped.get(trigger.id)
+    if (!watch || !trigger.agentId || !trigger.targetThreadId
+      || isJsonRecord(trigger.config) && trigger.config['emailReplyBehavior'] === 'automatic' && !watch.approved) continue
+    const addresses = watchedAddresses.get(trigger.agentId) ?? new Set<string>()
+    addresses.add(watch.address)
+    watchedAddresses.set(trigger.agentId, addresses)
+  }
   for (const trigger of triggers) {
     if (routing && !mailArrivalRoutingAllowsTrigger(routing, trigger)) continue
     if (mail && !(await canReceiveEmailArrival(prisma, {
@@ -152,11 +160,11 @@ export const dispatchEventTriggers = async (
     if (source.success && source.data.senderAccount && !watch) continue
     if (source.success && isJsonRecord(trigger.config) && trigger.config['emailReplyBehavior'] === 'automatic'
       && !watch?.approved) continue
-    // Only an approved scope owns an arrival over the owner's existing notification.
-    // Unmatched senders retain exactly the previous reader/notification policy.
+    // A live exact watch replaces the same agent's generic work for its sender.
+    // Other recipients and unmatched messages retain their own delivery.
     const receiptPayloads = facts ? emailReceiptPayloads(input.payload, facts, fact => watch
       ? fact.normal && fact.from === watch.address
-      : !fact.normal || !fact.from || !approvedAddresses.has(fact.from)) : [input.payload]
+      : !fact.normal || !fact.from || !watchedAddresses.get(trigger.agentId ?? '')?.has(fact.from)) : [input.payload]
     for (const receiptPayload of receiptPayloads) {
     const suffix = receiptPayload['source'] === 'mailbox' && facts ? `:uid:${String(receiptPayload['uidFrom'])}` : ''
     const dedupeKey = input.dedupeKey ? `event:${trigger.id}:${input.dedupeKey}${suffix}` : undefined

@@ -165,7 +165,7 @@ const sendCommsMailboxMessage = async (
     author: input.author.kind === 'agent' ? { kind: 'agent', agentId: input.author.agentId }
       : { kind: 'person', userId: input.author.userId } })
   const claim = await claimCommsReply(prisma, { ...input, body: signed.text, emailBodyMediaKey, endpointId: endpoint.id,
-    conversationWide: true,
+    conversationWide: true, emailAccount: { teamId: endpoint.teamId, address: endpoint.address },
     ...(input.author.kind === 'agent' ? { limits: { perHour: CLIENTS_AGENT_REPLY_CAPS.perConversationPerHour,
       perDay: CLIENTS_AGENT_REPLY_CAPS.perConversationPerDay } } : {}),
     attachments: files.map((file) => ({ id: file.id, mime: file.mime })),

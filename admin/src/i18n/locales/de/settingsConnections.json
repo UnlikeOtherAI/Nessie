@@ -1001,6 +1001,7 @@
     "everyMinutes": "Prüfung alle {{minutes}} Minuten."
   },
   "mailAutomation": {
+    "inboxOverride": "Die Aktion für den Posteingang hat Vorrang. Um diese Agenten einzusetzen, wählen Sie unten für den Ordner Dieselbe Aktion wie für das gesamte Postfach.",
     "inboxReaders": "Agenten für den Posteingang",
     "title": "Ordneraktionen",
     "description": "Wählen Sie, welcher Agent neue E-Mails liest. Junk, Gesendet und Papierkorb werden übersprungen, sofern Sie für einen Ordner nichts anderes festlegen.",

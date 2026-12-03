@@ -4,7 +4,7 @@ import {
   CommsAgentWakeJobPayloadSchema,
   type AuthorizedActionContext,
 } from '@nessie/schemas'
-import { countChannelResponders, lockCommsConversation } from '@nessie/team-admin'
+import { countChannelResponders, lockCommsConversation, lockClientsEmailTakeover } from '@nessie/team-admin'
 import type { PrismaClient } from '@prisma/client'
 
 import { loadCommsConversationAccess } from './access.js'
@@ -27,6 +27,7 @@ export const resumeCommsConversationAutomation = async (
   // when a customer message is still owed an answer.
   const outcome = await prisma.$transaction(async (tx): Promise<ResumeOutcome> => {
     await lockCommsConversation(tx, conversationId)
+    await lockClientsEmailTakeover(tx, conversationId)
     const responders = await countChannelResponders(tx, { endpointIds })
     if (responders === 0) return 'no_responder'
     const current = await tx.commsConversation.findFirst({

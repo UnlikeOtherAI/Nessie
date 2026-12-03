@@ -1807,6 +1807,7 @@ model UoaTeamSwitchIntent {
 }
 
 model Organization {
+  inboundEmailSendClaims InboundEmailSendClaim[]
   financeCashBooks FinanceCashBook[]
   financeGeneralLedgerBooks FinanceGeneralLedgerBook[]
   mandatoryActions MandatoryActionRequirement[]
@@ -11861,6 +11862,20 @@ enum GmailDraftActionState {
 enum SendAuthorizationMode {
   always
   judged
+}
+
+/// Points to the existing transport receipt for one inbound email turn.
+model InboundEmailSendClaim {
+  organizationId String @map("organization_id") @db.Uuid
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  key          String   @id
+  source       String
+  requestId    String   @map("request_id") @db.Uuid
+  connectionId String?  @map("connection_id") @db.Uuid
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  @@index([organizationId])
+  @@map("inbound_email_send_claims")
 }
 
 /// The automatic reply trigger that holds one provider conversation.
