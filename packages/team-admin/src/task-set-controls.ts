@@ -27,12 +27,13 @@ export const controlTaskSetForActor = async (
   return deps.prisma.$transaction(async (tx) => {
     await lockTaskSet(tx, id)
     const set = await tx.taskSet.findUniqueOrThrow({ where: { id } })
+    const processorPin = set.processorPin ?? (processor ? taskSetJson(processor.pin) : null)
     const receipt = !invocation && (processor || (action.action === 'start' && manualActionKey))
       && actor.actor.actorType === 'user' && actor.actor.actorId === set.ownerUserId
       ? await recordManualStartDelivery(tx, actor, { agentId: set.executionAgentId }, {
         kind: `task_set_${action.action}`, subjectId: id,
         actionKey: manualActionKey ?? `${actor.actionContext.requestId}:${set.revision}`,
-        binding: { processor: set.processor, processorPin: set.processorPin },
+        binding: { processor: set.processor, processorPin },
       })
       : undefined
     if (receipt?.replay) return taskSetRecord(set)
@@ -66,7 +67,7 @@ export const controlTaskSetForActor = async (
       parent = {
         parentRunId: invocation.runId, parentAgentId: invocation.agentId, toolCallId: invocation.toolCallId,
         executionAgentId: set.executionAgentId, ownerUserId: set.ownerUserId, teamId,
-        processor: set.processor, processorPin: set.processorPin,
+        processor: set.processor, processorPin,
       }
     }
     const now = new Date()
@@ -129,6 +130,7 @@ export const controlTaskSetForActor = async (
     const updated = await tx.taskSet.update({ where: { id }, data: {
       status, statusChangedAt: now, reason: null, offlineSince: null,
       ...(processor ? { capacityKey: processor.capacityKey } : {}),
+      ...(processorPin && set.processorPin === null ? { processorPin } : {}),
       ...(receipt ? { launchOrigin: taskSetJson({
         actor: { actorType: 'user', actorId: actor.actor.actorId }, tenant: actor.tenant,
         actionContext: { requestId: actor.actionContext.requestId, effectiveUserId: actor.actor.actorId,
