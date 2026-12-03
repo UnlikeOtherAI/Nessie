@@ -42,6 +42,18 @@ runDatabaseTest('mailbox delivery while the thread is busy pends instead of spaw
     seed.secondRequesterId, peerIdentity(seed, 'requester-two'))
   const mailThree = await queueMail(prisma, seed, 'subtask result payload three', 1, [], [], undefined,
     peerIdentity(seed, 'requester-one'))
+  const parent = await prisma.run.create({ data: {
+    agentId: seed.fromAgentId, threadId: seed.threadId, status: 'completed',
+  } })
+  await prisma.agentMailboxMessage.update({ where: { id: mail.id }, data: { originatingRunId: parent.id } })
+  const wrongParent = await queueMail(prisma, seed, 'wrong source run', 1, [], [], undefined,
+    peerIdentity(seed, 'requester-one'))
+  await prisma.agentMailboxMessage.update({
+    where: { id: wrongParent.id }, data: { originatingRunId: activeRun.id },
+  })
+  assert.equal(await dispatchNextMailboxMessage(prisma, realtime, seed.authority.admission, wrongParent.id), true)
+  assert.equal((await prisma.agentMailboxMessage.findUniqueOrThrow({ where: { id: wrongParent.id } })).status,
+    'dead_letter')
   await dispatchSeededMail(prisma, mail, seed)
   await dispatchSeededMail(prisma, mailTwo, seed)
   await dispatchSeededMail(prisma, mailThree, seed)
@@ -59,6 +71,9 @@ runDatabaseTest('mailbox delivery while the thread is busy pends instead of spaw
   assert.equal(pendings.length, 3)
   assert.equal(pendings[0]?.channelId, seed.channelId)
   assert.equal(pendings[0]?.interactive, false)
+  assert.equal(await prisma.runThreadPendingMessage.count({
+    where: { mailboxMessageId: mail.id, launchParentRunId: parent.id },
+  }), 1)
 
   // The prompt message is in the thread and the mailbox row is delivered —
   // the pending marker IS the durable delivery.
@@ -90,6 +105,9 @@ runDatabaseTest('mailbox delivery while the thread is busy pends instead of spaw
       threadId: seed.threadId,
     })
     assert.ok(followUpRunId)
+    const drained = await prisma.run.findUniqueOrThrow({ where: { id: followUpRunId } })
+    const source = await prisma.message.findUniqueOrThrow({ where: { id: drained.triggerMessageId! } })
+    assert.equal(drained.launchParentRunId, source.clientMessageId === `mailbox:${mail.id}` ? parent.id : null)
     successorIds.push(followUpRunId)
     const rows = await prisma.$queryRaw<{ payload: { actorContext: { actionContext: { effectiveUserId?: string; purpose?: string; uoaIdentity?: unknown } } } }[]>`
       SELECT payload FROM queue_jobs WHERE payload->>'runId' = ${followUpRunId}
