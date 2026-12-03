@@ -34,32 +34,26 @@ descendants of a specialist, handoff or workflow, including later retries.
 | An agent delegates, hands work to a peer, runs a workflow step or resumes interrupted work | Follow the immediate parent or controller back to its originating delivery or chat. A batch retains every admitted input. | Inspect the run or specialist’s job detail. Compare the receipt IDs before and after retrying or draining a busy thread. |
 | A person sends an ordinary message in a chat or channel | The authenticated message and its orchestration record authorize the turn. | Send a follow-up in the same conversation after a one-shot fires. The one-shot still has a single delivery. |
 
-## Admission latency
+## Queue admission latency
 
-To measure the database decision, admit a fresh interval-trigger delivery and
-run in one transaction. Time only `assertRunAdmission`, after creating both
-rows. Alternate PostgreSQL session JIT on and off so the measured difference
-does not depend on the order of the samples.
+Time the full `enqueueRunExecution` call after the message, run and applicable
+delivery exist. Use one isolated PostgreSQL database per revision, apply its
+migrations, and alternate measurements across the two databases. Warm both
+connections before collecting samples. Use a fresh run for each observation.
+For chat, supply a human message and its recorded orchestration decision. For
+a schedule, supply a current delivered occurrence.
 
-On an isolated PostgreSQL 16 database on Maxis, three admissions with JIT on
-took 8.7–11.3 seconds before the query was split. With the bounded database
-functions they took 7.8–18.6 milliseconds. The same three admissions with
-session JIT off took 5.8–9.7 milliseconds after the change. The functions set
-JIT locally. Other database queries keep their existing settings. These timings
-cover one scheduled recipient and exclude queue wait, inference and delivery.
+On Maxis with PostgreSQL 16, four warm-up pairs and 30 measured runs per
+source gave these times in milliseconds. The base was `c93455b79a` and the
+trigger implementation was `ed4c2f70cb`.
 
-On revision `ccfa2fd812`, an isolated PostgreSQL 16 run on umac alternated
-human chat and single-recipient interval starts. After two warm-up pairs,
-30 fresh runs per source gave the following admission times in milliseconds.
+| Source | Base median | Base p95 | With launch evidence, median | With launch evidence, p95 |
+| --- | ---: | ---: | ---: | ---: |
+| Human chat | 5.3 | 6.3 | 13.2 | 17.8 |
+| Interval trigger | 5.7 | 7.2 | 15.6 | 21.1 |
 
-| Source | Median | 95th percentile |
-| --- | ---: | ---: |
-| Human chat | 41.1 | 46.4 |
-| Interval trigger | 42.5 | 54.6 |
-
-The timer began after the source and run were written and stopped when
-`assertRunAdmission` returned. The chat fixture used a persisted message and
-orchestration job. The interval fixture used a delivered occurrence. An end-to-end
-latency comparison needs source matching, queue wait and time to first reply as
-well. For a multi-reader inbox, count model usage per admitted reader and
-customer sends per inbound turn.
+The admission query resolves the room’s owning team once. This avoids compiling
+repeated lookups with PostgreSQL JIT. The measurements include the queue write
+and the admission receipt. To measure time to first reply, also include source
+matching, queue wait and inference. For a multi-reader inbox, count model usage
+per admitted reader and customer sends per inbound turn.
