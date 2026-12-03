@@ -1,3 +1,4 @@
+import type { DeliveryObservation } from './ticket-work-delivery.js'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import {
   ensureExecutorLogicalTools,
@@ -127,6 +128,8 @@ export const buildExecutorToolset = async (
      * ticket's own (`ticket-work-coding-sessions.ts`).
      */
     ticketWork?: readonly TicketWorkCodingScope[] | null
+    completeTicketWork?: (scope: TicketWorkCodingScope,
+      ...observation: Parameters<DeliveryObservation>) => ReturnType<DeliveryObservation>
     /** Whether a steer the run takes is waiting (`run-steering.ts`); a coding wait gives way to one. */
     steeringWaiting?: () => Promise<boolean>
   },
@@ -347,6 +350,7 @@ export const buildExecutorToolset = async (
   const liveModelCatalog = codingOffer !== null && Boolean(reportedCodingModelCatalog(
     codingBinding?.executor.localMcp, codingOffer.facts.configDigest,
   ))
+  const completeTicketWork = input.completeTicketWork
   // The coding tools reach the bridge over the mcp.call binding itself, which
   // a standing bind pins even though the generic tool is not offered.
   const baseCodingSessions = codingOffer
@@ -364,7 +368,8 @@ export const buildExecutorToolset = async (
       ...(ticketWork
         ? {
             descriptors: ticketWorkCodingDescriptors(codingOffer.facts, ticketWork),
-            observe: ticketWorkCodingObserver(prisma, ticketWork),
+            observe: ticketWorkCodingObserver(prisma, ticketWork, completeTicketWork
+              ? (...observation) => completeTicketWork(ticketWork, ...observation) : undefined),
             ticket: true,
             timing: TICKET_WORK_CODING_WAIT_TIMING,
           }

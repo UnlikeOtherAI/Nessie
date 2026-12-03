@@ -1,25 +1,20 @@
 import type { PrismaClient } from '@prisma/client'
 import {
   appendTicketWorkSession,
-  executorCodingSessionOwnerKey,
   liveTicketWorkSessions,
   recordTicketWorkPullRequest,
   recordTicketWorkSessionObservation,
-  reportedCodingModelCatalog,
   reportedExecutorCodingSessions,
   ticketWorkSessionOriginsOf,
   type ObservedPullRequest,
 } from '@nessie/executor-manage'
 import type { ToolSchemaDescriptor } from '@nessie/runtime'
 import {
-  ExecutorCapabilityDescriptorSchema,
   freshExecutorCodingModelCatalog,
-  ticketWorkCodingSessionContext,
   type ExecutorCodingAgentName,
   type ExecutorCodingSessionsFacts,
   type ExecutorCodingModelCatalog,
 } from '@nessie/schemas'
-import { ticketWorkThreadTitle } from '@nessie/team-admin'
 
 import {
   CODING_AGENT_LABELS,
@@ -33,6 +28,9 @@ import {
 } from './coding-session-tools.js'
 import type { CodingWaitTiming } from './coding-session-wait.js'
 import type { ExecutorCodingSessions } from './executor-coding-sessions.js'
+import type { DeliveryObservation, DeliveryResult } from './ticket-work-delivery.js'
+import { ticketWorkReviewTitle, type TicketWorkCodingScope } from './ticket-work-coding-scope.js'
+export { loadTicketWorkCodingScopes, ticketWorkReviewTitle, type TicketWorkCodingScope } from './ticket-work-coding-scope.js'
 import { writeTicketWorkCodingAudit } from './ticket-work-coding-audit.js'
 import { TICKET_MODEL_GUIDANCE, TICKET_ROLE_GUIDANCE, ticketModelCatalogText } from './ticket-coding-model-guidance.js'
 import { withdrawSeenSessionWakes } from '../control/ticket-work-session-withdraw.js'
@@ -55,80 +53,12 @@ import type { AgenticToolResult } from './tools.js'
  * sessions remain outside the ticket coding-session interface.
  */
 
-export type TicketWorkCodingScope = {
-  agentId: string
-  allowedRootNames: readonly string[]
-  /** Claude Code and Codex as the computer offers them; never the terminal. */
-  codingAgents: readonly ExecutorCodingAgentName[]
-  /** The models and efforts each agent takes, from the reviewed facts; absent from an older computer's. */
-  codingChoices?: Pick<ExecutorCodingSessionsFacts, 'models' | 'efforts'>
-  modelCatalog?: ExecutorCodingModelCatalog
-  contextId: string
-  executorId: string
-  organizationId: string
-  ownerKey: string
-  actorUserId: string
-  runId: string
-  taskId: string
-  title: string
-  workId: string
-}
-
 /** Which of a ticket's sessions: the one working the ticket, or the one reviewing its pull request. */
 export type TicketWorkSessionRole = 'implementer' | 'reviewer'
 
 /** A ticket-mode wait reads for about a minute, then hands back what it saw. */
 export const TICKET_WORK_CODING_WAIT_TIMING: CodingWaitTiming = { timeoutMs: 90_000, windowMs: 60_000 }
 export const TICKET_WORK_CODING_WAIT_TOOL_TIMEOUT_MS = 100_000
-
-const TITLE_MAX = 120
-
-/** The review session's title: how a start whose answer was lost is still known as the reviewer. */
-export const ticketWorkReviewTitle = (title: string): string => `Review: ${title}`.slice(0, TITLE_MAX)
-
-/** One scope per bound computer; Computers supplies its reviewed capabilities. */
-export const loadTicketWorkCodingScopes = async (
-  prisma: Pick<PrismaClient, 'agentTicketWork' | 'executorBinding' | 'executorAvailabilityCandidate'>,
-  input: { runId: string; workId: string },
-): Promise<TicketWorkCodingScope[]> => {
-  const bindings = await prisma.executorBinding.findMany({
-    where: { operationKey: 'mcp.call', runId: input.runId, ticketWorkId: input.workId },
-    select: { executorId: true, candidateHandleDigest: true, capabilityRevision: { select: { descriptor: true } },
-      executor: { select: { localMcp: true } } },
-  })
-  const work = await prisma.agentTicketWork.findUnique({
-    where: { id: input.workId },
-    select: { agentId: true, organizationId: true, taskId: true, policyId: true,
-      task: { select: { externalLink: { select: { externalKey: true } }, title: true } } },
-  })
-  if (!work) return []
-  const scopes: TicketWorkCodingScope[] = []
-  for (const binding of bindings) {
-    const descriptor = ExecutorCapabilityDescriptorSchema.safeParse(binding.capabilityRevision.descriptor)
-    const facts = descriptor.success ? descriptor.data.codingSessions : undefined
-    const candidate = await prisma.executorAvailabilityCandidate.findUnique({
-      where: { handleDigest: binding.candidateHandleDigest }, select: { actorUserId: true },
-    })
-    if (!facts || !candidate) continue
-    // Existing sessions retain their namespace through the configuration migration.
-    const contextId = ticketWorkCodingSessionContext(work.policyId ?? input.workId, work.taskId)
-    const modelCatalog = reportedCodingModelCatalog(binding.executor?.localMcp, facts.configDigest)
-    scopes.push({
-      agentId: work.agentId, allowedRootNames: facts.rootNames, codingAgents: structuredCodingAgents(facts),
-      ...(facts.models || facts.efforts ? { codingChoices: {
-        ...(facts.models ? { models: facts.models } : {}), ...(facts.efforts ? { efforts: facts.efforts } : {}),
-      } } : {}),
-      ...(modelCatalog ? { modelCatalog } : {}),
-      contextId, executorId: binding.executorId, organizationId: work.organizationId,
-      ownerKey: executorCodingSessionOwnerKey(binding.executorId, {
-        actorUserId: candidate.actorUserId, agentId: work.agentId, contextId,
-      }),
-      actorUserId: candidate.actorUserId, runId: input.runId, taskId: work.taskId,
-      title: ticketWorkThreadTitle(work.task).slice(0, TITLE_MAX), workId: input.workId,
-    })
-  }
-  return scopes
-}
 
 const SESSION_TOOLS: ReadonlySet<string> = new Set([
   CODING_SESSION_TOOL_NAMES.close, CODING_SESSION_TOOL_NAMES.interrupt, CODING_SESSION_TOOL_NAMES.review,
@@ -142,11 +72,13 @@ const TICKET_DESCRIPTIONS: Partial<Record<CodingSessionToolName, string>> = {
   coding_session_list: 'List what this ticket may use on this computer — its coding agents, the models and efforts '
     + 'each takes, and its folders — and this ticket\'s own coding sessions with their roles.',
   coding_session_review: 'Read what one of this ticket\'s sessions changed and its pull request, from git on the '
-    + 'machine. Run it before moving the ticket to Done, so the merged pull request is recorded. ' + LEAVE_ID_OUT,
+    + 'machine. Read the connected GitHub PR. Set delivery to hold when a person asks you to wait. ' + LEAVE_ID_OUT,
   coding_session_send: 'Give a coding session new information or a correction, then end your turn. Send the review '
     + 'session\'s real findings to the implementing session. ' + LEAVE_ID_OUT,
   coding_session_wait: 'Read what a session said at the end of its last turn. It returns within a minute. Do not use '
-    + 'it to watch work in progress. ' + LEAVE_ID_OUT,
+    + 'it to watch work in progress. For a native GitHub ticket, move it to Review yourself with ticket_move. '
+    + 'Read the ticket instructions, findings and any holds. With role reviewer, use delivery authorize_merge only '
+    + 'when you decide the reviewed head may merge. After GitHub confirms the merge, use delivery done when ready. ' + LEAVE_ID_OUT,
 }
 
 const ROLE_PROPERTY = {
@@ -167,6 +99,8 @@ const startDescription = (
     codingChoiceGuidance(facts, agents),
   ]),
   'Put the goal, the ticket id and link, the acceptance criteria and the pull-request and merge rule in the task. '
+    + 'Ask the implementing agent to include the exact ticket link in the pull request description. '
+    + 'Tell it to leave a GitHub PR open with auto-merge off until you authorize the reviewed head. '
     + 'Then post one short ticket comment and end your turn. Nessie wakes you here when its turn ends. It works in '
     + `one of these folders: ${roots.join(', ')}.`,
   'Once its pull request is open, start one independent review session with role "reviewer". '
@@ -218,7 +152,11 @@ export const ticketWorkCodingDescriptors = (
       description: TICKET_DESCRIPTIONS[descriptor.toolName as CodingSessionToolName] ?? descriptor.description,
       inputSchema: {
         ...schema,
-        properties: { ...properties, role: ROLE_PROPERTY },
+        properties: { ...properties, role: ROLE_PROPERTY,
+          ...(descriptor.toolName === CODING_SESSION_TOOL_NAMES.wait ? { delivery: { type: 'string',
+            enum: ['authorize_merge', 'done'] } } : descriptor.toolName === CODING_SESSION_TOOL_NAMES.review
+            ? { delivery: { type: 'string', enum: ['hold'] } } : {}),
+        },
         required: (schema.required ?? []).filter((key) => key !== 'sessionId' && key !== 'pullRequest'),
       },
     }
@@ -314,9 +252,10 @@ const ticketListAnswer = (
 })
 
 /** What the record learns from one answer, in the same step. */
-export const ticketWorkCodingObserver = (prisma: PrismaClient, scope: TicketWorkCodingScope) => async (
+export const ticketWorkCodingObserver = (prisma: PrismaClient, scope: TicketWorkCodingScope,
+  onDelivery?: DeliveryObservation) => async (
   toolName: CodingSessionToolName, args: Record<string, unknown>, body: Record<string, unknown>,
-): Promise<void> => {
+): Promise<DeliveryResult | void> => {
   const sessionId = typeof body.sessionId === 'string' ? body.sessionId
     : typeof args.sessionId === 'string' ? args.sessionId : null
   if (toolName === CODING_SESSION_TOOL_NAMES.start && sessionId && body.replayed !== true) {
@@ -349,7 +288,23 @@ export const ticketWorkCodingObserver = (prisma: PrismaClient, scope: TicketWork
       ? Object.values(body.pullRequests as Record<string, ObservedPullRequest>)
       : []
     const byUrl = body.pullRequest && typeof body.pullRequest === 'object' ? [body.pullRequest as ObservedPullRequest] : []
-    await recordTicketWorkPullRequest(prisma, { pullRequests: [...byUrl, ...byBranch], workId: scope.workId })
+    if (sessionId !== args.sessionId || !sessionId) return
+    const own = await prisma.agentTicketWork.findUnique({
+      where: { id: scope.workId }, select: { sessionOrigins: true },
+    })
+    const origin = ticketWorkSessionOriginsOf(own?.sessionOrigins)[sessionId]
+    if (origin && origin.role !== 'reviewer' && origin.executorId === scope.executorId) {
+      await recordTicketWorkPullRequest(prisma, { pullRequests: [...byUrl, ...byBranch], workId: scope.workId })
+      if (!onDelivery && args.delivery === 'hold') return { success: false, output: 'Could not record the hold.' }
+      return onDelivery?.(sessionId, args.delivery === 'hold' ? 'hold' : 'observe', body)
+    }
+    if (args.delivery === 'hold') return { success: false, output: 'Use the implementing session to record the hold.' }
+  }
+  if (toolName === CODING_SESSION_TOOL_NAMES.wait && sessionId && sessionId === args.sessionId) {
+    if (args.delivery === 'authorize_merge' || args.delivery === 'done') {
+      return await onDelivery?.(sessionId, args.delivery, body) ?? { success: false, output: 'Delivery checks are unavailable.' }
+    }
+    if (body.lastResult) await onDelivery?.(sessionId, 'review_result', body)
   }
 }
 
@@ -465,7 +420,9 @@ export const ticketWorkCodingSessions = (
         where: { id: scope.workId }, select: { pullRequestUrl: true },
       })
       const task = work?.pullRequestUrl && typeof args.task === 'string'
-        ? `${args.task}\n\nPull request to review: ${work.pullRequestUrl}` : args.task
+        ? `${args.task}\n\nPull request to review: ${work.pullRequestUrl}. Inspect the exact head independently. `
+          + 'Report every unresolved finding. Only when the head passes with all findings resolved, reply with '
+          + `exactly: APPROVED ${work.pullRequestUrl} <full reviewed head SHA>. Substitute the SHA and omit the period.` : args.task
       return base.execute(toolName, { ...args, agent, role, task, title: ticketWorkReviewTitle(scope.title) },
         providerToolCallId, { ...hooks, onModelRefused })
     }
@@ -497,6 +454,7 @@ export const ticketWorkCodingSessions = (
       })
       if (work?.pullRequestUrl) args.pullRequest = work.pullRequestUrl
     }
+    if (toolName === CODING_SESSION_TOOL_NAMES.wait && args.delivery !== undefined) args.wait = false
     return base.execute(toolName, args, providerToolCallId, hooks)
   }
   return { ...base, execute }

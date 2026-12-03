@@ -208,8 +208,9 @@ export const recordTicketWorkPullRequest = async (
   if (seen.length === 0) return
   await prisma.$transaction(async (tx) => {
     await lockWork(tx, input.workId)
-    const work = await tx.agentTicketWork.findUnique({ where: { id: input.workId }, select: { pullRequestUrl: true } })
-    if (!work) return
+    const work = await tx.agentTicketWork.findUnique({ where: { id: input.workId },
+      select: { pullRequestUrl: true, endedReason: true } })
+    if (!work || work.endedReason === 'merged') return
     const pr = seen.find((entry) => entry.url === work.pullRequestUrl) ?? (work.pullRequestUrl ? null : seen[0])
     if (!pr) return
     const state = TicketWorkPullRequestStateSchema.safeParse(pr.state)

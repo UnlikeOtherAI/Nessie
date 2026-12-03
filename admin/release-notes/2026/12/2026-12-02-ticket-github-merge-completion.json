@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Let the assigned agent finish reviewed GitHub tickets",
+  "changes": [
+    "The assigned agent can authorize a reviewed revision for merge into main, keep a held ticket in Review, and notify the requester when it moves the ticket to Done."
+  ]
+}
