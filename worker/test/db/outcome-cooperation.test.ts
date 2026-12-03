@@ -72,7 +72,7 @@ runDatabaseTest('one approved outcome team returns through the original chat aft
     const assignmentFrom = async (parentRunId: string, kind: string) => {
       await sweepAgentDelegations(prisma)
       const assignment = await prisma.agentDelegation.findFirstOrThrow({ where: { parentRunId, kind } })
-      assert(assignment.targetRunId)
+      assert(assignment.targetRunId, `Assignment ${kind} did not start: ${assignment.error ?? assignment.status}`)
       return { ...assignment, targetRunId: assignment.targetRunId }
     }
     const continuationOf = async (runId: string) => {
@@ -163,12 +163,18 @@ runDatabaseTest('one approved outcome team returns through the original chat aft
       agentId: scope.agentId, organizationId: scope.organizationId, projectId: scope.projectId,
       runId: approvalRun.id, title: 'Apply the accepted outcome setup',
     } })
+    const ingress = await prisma.queueJob.create({ data: {
+      topic: 'orchestrate.decide', status: 'done', idempotencyKey: `orchestrate:card:${card.id}`,
+      payload: { actorContext: seeded.payload.actorContext, messageId: acceptance.id, threadId: seeded.threadId,
+        channelId: scope.channelId, channelAgents: [{ id: scope.agentId }] },
+    } })
     await pipeline.enqueueRun(RunExecuteJobPayloadSchema.parse({
       ...seeded.payload, messageId: acceptance.id, runId: approvalRun.id, taskId: approvalTask.id,
       actorContext: { ...seeded.payload.actorContext, actionContext: {
         ...seeded.payload.actorContext.actionContext, taskId: approvalTask.id,
       } },
     }))
+    await prisma.queueJob.delete({ where: { id: ingress.id } })
     await execute(approvalRun.id, answer('The agreed team is starting.'))
     const approved = await prisma.toolCall.findFirst({ where: { runId: approvalRun.id,
       toolName: 'outcome_job_approve' }, orderBy: { startedAt: 'desc' } })
