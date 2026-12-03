@@ -1,4 +1,5 @@
 import { refreshBoardSourceWorkflow } from './board-source-workflow.js'
+import { syncTicketMerges } from './ticket-work-merge-sync.js'
 import { handleSyncFailure, failSource } from './board-source-sync-health.js'
 import { mutateCurrentBoardSourceEpoch } from './board-source-attempt-state.js'
 import { BoardSourceAuthorityError, consumeBoardSourceResultAuthority } from '@nessie/team-admin'
@@ -364,6 +365,9 @@ export const executeBoardSourceSync = async (
     // watchers hear one summary rather than one message per ticket. A webhook —
     // "this changed just now" — is the per-ticket case, and lives elsewhere.
     await notifyBoardWatchers(prisma, events, { delivery: 'sweep' })
+    if (source.provider === 'github' && container.kind === 'repository') {
+      await syncTicketMerges(deps, source, context)
+    }
     return { applied, outcome: 'completed' }
   } catch (cause) {
     await handleSyncFailure(deps, { ...source, authorityEpochId: input.authorityEpochId }, cause)

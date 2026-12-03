@@ -182,13 +182,16 @@ runDatabaseTest('ticket-mode coding tools keep to the ticket\'s own session, tit
       /^Codex on this computer takes no model choice: leave model out\./)
     // The list describes this computer's reviewed coding agents, their choices and roots.
     const listed = await call('coding_session_list', {})
-    assert.match(listed.output, /^On this computer the ticket may use Claude Code, Codex, in these folders: nessie, web\./)
-    assert.match(listed.output, /Claude Code takes model opus or sonnet and effort high or max; Codex takes effort low, medium or high\./)
+    assert.match(listed.output,
+      /^On this computer the ticket may use Claude Code, Codex, in these folders: nessie, web\./)
+    assert.ok(listed.output.includes('Claude Code takes model opus or sonnet and effort high or max; '
+      + 'Codex takes effort low, medium or high.'))
     assert.equal(calls.length, 0)
     // The machine last reported a minute ago, naming no session of this ticket's.
     await prisma.executor.update({
       where: { id: minis },
-      data: { localMcp: bridgeReport([], new Date(Date.now() - 60_000)), localMcpObservedAt: new Date(Date.now() - 60_000) },
+      data: { localMcp: bridgeReport([], new Date(Date.now() - 60_000)),
+        localMcpObservedAt: new Date(Date.now() - 60_000) },
     })
     // The agent chose Codex, at high effort, for this ticket.
     const begun = await call('coding_session_start', {
@@ -275,7 +278,9 @@ runDatabaseTest('ticket-mode coding tools keep to the ticket\'s own session, tit
     assert.deepEqual(calls.at(-1), {
       args: {
         agent: 'claude', effort: 'max', model: 'opus', root: 'nessie', title: 'Review: Fix login redirect',
-        prompt: `Review the pull request adversarially and report concrete findings.\n\nPull request to review: ${PR}`,
+        prompt: `Review the pull request adversarially and report concrete findings.\n\nPull request to review: ${PR}. Inspect the exact head independently. `
+          + 'Report every unresolved finding. Only when the head passes with all findings resolved, reply with '
+          + `exactly: APPROVED ${PR} <full reviewed head SHA>. Substitute the SHA and omit the period.`,
       },
       tool: 'session_start',
     })
