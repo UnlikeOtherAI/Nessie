@@ -1,3 +1,5 @@
+import { revalidateClaimedTicketQuestions } from './ticket-question-kickoff.js'
+import { cleanupTerminalRun } from './terminal-cleanup.js'
 import { assertHumanRunScope } from '../human-authority.js'
 import type { DeepWaterHandoffRunLocator } from '@nessie/runtime'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
@@ -86,7 +88,7 @@ export const admitRunJob = async (
   // claim below: only a stale executor heartbeat permits crash recovery.
   const existingRun = await deps.prisma.run.findUnique({
     where: { id: payload.runId },
-    select: { status: true, finishedAt: true, delegationRootRunId: true, continuationOfRunId: true },
+    select: { ticketWorkId: true, triggerMessageId: true, status: true, finishedAt: true, delegationRootRunId: true, continuationOfRunId: true },
   })
   if (
     existingRun
@@ -110,6 +112,20 @@ export const admitRunJob = async (
   })
   if (!context) {
     return null
+  }
+  if (existingRun?.status === 'pending' && existingRun.ticketWorkId && existingRun.triggerMessageId === payload.messageId) {
+    const result = await revalidateClaimedTicketQuestions(deps.prisma, { runId: context.run.id,
+      agentId: context.agent.id, threadId: context.run.threadId, workId: existingRun.ticketWorkId, messageId: payload.messageId })
+    if (result === 'cancelled') {
+      await cleanupTerminalRun(deps.prisma, context.run.id, deps.realtimeTransport, { mode: 'best-effort' })
+      await publishRunUpdated(deps.realtimeTransport, context, 'cancelled')
+      await publishTaskUpdated(deps.realtimeTransport, buildScopes(context), context.task.id, 'cancelled')
+      return null
+    }
+    if (result === 'updated') {
+      const refreshed = await deps.prisma.run.findUniqueOrThrow({ where: { id: context.run.id }, select: { triggerDeliveryId: true } })
+      context.run.triggerDeliveryId = refreshed.triggerDeliveryId
+    }
   }
   // Run admission for a soft-deleted agent. `DELETE /api/agents/:agentId`
   // cancels everything queued and asks every running loop to stop, but a job
