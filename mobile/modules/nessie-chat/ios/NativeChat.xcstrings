@@ -28202,6 +28202,59 @@
         }
       }
     },
+    "The record does not show whether this version was published.": {
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ze záznamu nelze zjistit, zda byla tato verze zveřejněna."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aus dem Eintrag geht nicht hervor, ob diese Version veröffentlicht wurde."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The record does not show whether this version was published."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The record does not show whether this version was published."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The record does not show whether this version was published."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El registro no indica si se publicó esta versión."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le dossier ne précise pas si cette version a été publiée."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dal registro non risulta se questa versione sia stata pubblicata."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "The reviewed version was published.": {
       "localizations": {
         "cs": {

@@ -806,7 +806,8 @@
         "denied": "I permessi di pubblicazione sono cambiati. Questa approvazione non ha pubblicato nulla. È stata mantenuta l’eventuale versione pubblicata in precedenza.",
         "missing": "Impossibile trovare il documento. Questa approvazione non ha pubblicato nulla.",
         "review_required": "Controlla il documento e richiedi una nuova revisione.",
-        "processing": "Approvazione ricevuta. La pubblicazione è in attesa."
+        "processing": "Approvazione ricevuta. La pubblicazione è in attesa.",
+        "unknown": "Dal registro non risulta se questa versione sia stata pubblicata."
       },
       "pageWaiting": "Una pagina attende la pubblicazione.",
       "todoWaiting": "Un modello di attività attende l’approvazione.",

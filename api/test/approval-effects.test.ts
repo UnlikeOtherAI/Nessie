@@ -55,13 +55,13 @@ test('runApprovalEffect refuses to publish a stale draft (newer version since th
   assert.match(result.note ?? '', /draft or location changed/)
 })
 
-test('legacy approvals require a fresh review even when their latest version is still present', async () => {
+test('an old approved intent cannot publish again or invent an outcome', async () => {
   const result = await runApprovalEffect(
     {} as never,
     { id: 'approval-1', action: 'knowledge.page.publish', context: { pageId, spaceId, versionId, revision: 1, title: 'Runbook' } },
     actorContext,
   )
-  assert.match(result.note ?? '', /request publication again/)
+  assert.deepEqual(result, {})
 })
 
 test('a v2 request missing its reviewed revision requires a new request', async () => {

@@ -231,6 +231,20 @@ const approvalDisplayContext = (approval: {
   return { ...context, inputSummary: `Team: ${args.teamId}\n${context.inputSummary}` }
 }
 
+const publicationResult = (approval: {
+  action: string; status: string; effectCompletedAt?: Date | null; documentPublicationOutcome?: DocumentPublicationOutcome | null
+}) => {
+  if (approval.documentPublicationOutcome) return { documentPublicationOutcome: approval.documentPublicationOutcome }
+  if (approval.action === APPROVAL_ACTIONS.knowledgePagePublish) {
+    if (approval.status === 'approved') return { documentPublicationOutcome: 'unknown' as const }
+    if (approval.status === 'expired') return { documentPublicationOutcome: 'review_required' as const }
+  }
+  if (approval.action === APPROVAL_ACTIONS.knowledgePagePublishV2 && approval.status === 'approved' && approval.effectCompletedAt === null) {
+    return { documentPublicationOutcome: 'processing' as const }
+  }
+  return {}
+}
+
 export const mapApprovalRequest = (approval: {
   id: string
   organizationId: string
@@ -280,9 +294,7 @@ export const mapApprovalRequest = (approval: {
   resolvedAt: approval.resolvedAt?.toISOString() ?? null,
   resolution: approval.resolution,
   resolutionNote: approval.resolutionNote,
-  ...(approval.documentPublicationOutcome ? { documentPublicationOutcome: approval.documentPublicationOutcome }
-    : approval.action === APPROVAL_ACTIONS.knowledgePagePublishV2 && approval.status === 'approved' && approval.effectCompletedAt === null
-      ? { documentPublicationOutcome: 'processing' as const } : {}),
+  ...publicationResult(approval),
   requiredApproverRole: approval.requiredApproverRole,
   toolName: approval.toolName,
   expiresAt: approval.expiresAt.toISOString(),

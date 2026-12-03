@@ -29,6 +29,14 @@ export const deliverApprovalEffect = async (
   if (claimed.count !== 1) return
   const approval = await prisma.approvalRequest.findUniqueOrThrow({ where: { id: approvalId } })
   try {
+    // Close an old delivery without replaying publication or overwriting historical evidence.
+    if (approval.action === APPROVAL_ACTIONS.knowledgePagePublish && approval.status === 'approved') {
+      await prisma.approvalRequest.updateMany({
+        where: { id: approvalId, effectClaimedAt: now, effectCompletedAt: null },
+        data: { effectCompletedAt: now, effectClaimedAt: null, effectRetryAt: null },
+      })
+      return
+    }
     // A crash between the page commit and delivery acknowledgement can leave work here.
     // The publication receipt was written in the page transaction, even if the page has since changed.
     if (approval.action === APPROVAL_ACTIONS.knowledgePagePublishV2 && approval.documentPublicationOutcome === 'published') {

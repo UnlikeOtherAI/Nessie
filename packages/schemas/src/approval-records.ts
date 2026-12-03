@@ -167,7 +167,7 @@ export const APPROVAL_EFFECT_ACTIONS: readonly ApprovalAction[] = [
 export const EFFECT_FREE_APPROVAL_ACTIONS: readonly ApprovalAction[] = []
 
 /** Recorded by delivery independently of the human decision and free-text resolution note. */
-export const DocumentPublicationOutcomeSchema = z.enum(['published', 'changed', 'denied', 'missing', 'review_required', 'processing'])
+export const DocumentPublicationOutcomeSchema = z.enum(['published', 'changed', 'denied', 'missing', 'review_required', 'processing', 'unknown'])
 export type DocumentPublicationOutcome = z.infer<typeof DocumentPublicationOutcomeSchema>
 
 /**
