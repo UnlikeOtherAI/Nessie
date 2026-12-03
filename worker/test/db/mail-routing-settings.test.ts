@@ -42,6 +42,11 @@ databaseTest('shared incoming actions wake each granted agent once and recheck r
     teamId: team.id, ownerUserId: user.id, visibility: 'team', toolPolicy: { mailbox_read: true } } })
   const second = await prisma.agent.create({ data: { name: 'Second reader', organizationId: org.id,
     teamId: team.id, ownerUserId: user.id, visibility: 'team', toolPolicy: { mailbox_read: true } } })
+  // The second manager can see the team readers through their public team binding.
+  // Organization management alone does not grant access to somebody else's agent.
+  await prisma.channel.create({ data: { organizationId: org.id, teamId: team.id, projectId: project.id,
+    label: 'Team readers', slug: 'team-readers', visibility: 'public',
+    agentBindings: { create: [{ agentId: agent.id }, { agentId: second.id }] } } })
   const mailbox = await prisma.mailboxConnection.create({ data: { organizationId: org.id, teamId: team.id,
     createdByUserId: user.id, label: 'Support', address: 'support@example.test', username: 'support@example.test',
     imapHost: 'imap.example.test', imapPort: 993, smtpHost: 'smtp.example.test', smtpPort: 465, status: 'active' } })
