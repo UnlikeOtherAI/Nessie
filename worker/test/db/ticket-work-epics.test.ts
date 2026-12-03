@@ -179,10 +179,14 @@ runDatabaseTest('a skipped API pickup recovers once through the board editor’s
   assert.ok(!('error' in await assignProjectTask(prisma, { actorContext: s.actorContext,
     organizationId: s.organizationId, taskId: task.id, assigneeAgentId: agentId, origin: SESSION })))
   await drainTicketJobs(prisma, s, seen)
-  const records = await prisma.agentTicketWork.findMany({ where: { taskId: task.id },
-    select: { agentId: true, startedByUserId: true, status: true } })
-  assert.deepEqual(records, [{ agentId: s.agentId, startedByUserId: s.editorId, status: 'active' }])
+  const work = await prisma.agentTicketWork.findFirstOrThrow({ where: { taskId: task.id } })
+  assert.equal(work.agentId, s.agentId)
+  assert.equal(work.startedByUserId, s.editorId)
+  assert.equal(work.status, 'active')
   assert.equal((await readWork()).lastSkip, null)
   await drainTicketJobs(prisma, s, new Set())
   assert.equal(await prisma.agentTicketWork.count({ where: { taskId: task.id } }), 1)
+  assert.equal(await prisma.run.count({ where: { threadId: work.threadId, agentId: s.agentId } }), 1)
+  assert.equal(await prisma.message.count({ where: { threadId: work.threadId, role: 'system',
+    metadata: { path: ['ticketWorkKickoff', 'workId'], equals: work.id } } }), 1)
 })
