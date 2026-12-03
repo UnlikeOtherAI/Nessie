@@ -7,7 +7,8 @@ import {
   canonicalExecutorPayload, exchangeExecutorSessionViews, EXECUTOR_HEARTBEAT_FRESHNESS_MS,
   localTicketSessionsInTransaction,
 } from '@nessie/executor-manage'
-import { ticketWorkCodingSessionContext, TICKET_WORK_SWEEP_TOPIC, type ExecutorLocalMcpReport } from '@nessie/schemas'
+import { ExecutorLocalMcpReportSchema, ticketWorkCodingSessionContext, TICKET_WORK_SWEEP_TOPIC,
+  type ExecutorLocalMcpReport } from '@nessie/schemas'
 
 import { assertLocalTicketStartAvailable } from '../../../packages/executor-manage/src/local-ticket-coding-sessions.js'
 import { bridgeReport, heartbeat, pairKey } from '../../../packages/team-admin/test/standing-policy-binding-fixture.js'
@@ -63,7 +64,8 @@ const report = (
   ticket: Ticket,
   localMcp: ExecutorLocalMcpReport | undefined,
   now = new Date(),
-) => heartbeat(client, { executorId: world.machines[0]!, key: ticket.key, now, ...(localMcp ? { localMcp } : {}) })
+) => heartbeat(client, { executorId: world.machines[0]!, key: ticket.key, now,
+  ...(localMcp ? { localMcp: ExecutorLocalMcpReportSchema.parse(localMcp) } : {}) })
 
 const withTicket = (run: (world: MachinesWorld, client: PrismaClient, ticket: Ticket) => Promise<void>) =>
   withMachinesWorld(['Minis'], async (world, client) => {
@@ -188,7 +190,7 @@ runDatabaseTest('only a newer complete signed scan closes omitted ticket session
     const [machine, other] = world.machines as [string, string]
     const reviewer = randomUUID()
     const unseen = randomUUID()
-    const question = randomUUID()
+    const question = `req-${randomUUID()}`
     const now = new Date()
     const at = (offset: number) => new Date(+now + offset)
     const contextId = ticketWorkCodingSessionContext(world.policyId, ticket.taskId)
