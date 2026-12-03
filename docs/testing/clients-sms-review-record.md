@@ -384,7 +384,7 @@ Maxis and headless Chromium on Minis through SSH port forwarding:
 - `test:e2e:clients-sms-unconfigured` against the same fixture started with
   `SMS_API_FIXTURE_UNCONFIGURED=1`: passed at both widths and for a member; only
   `/api/sms/status` reached the API.
-- `api/test/sms-api.test.ts` and `api/test/sms-unconfigured-api.test.ts` on a
+- `api/test/sms-api.test.ts` and `api/test/sms-unconfigured-api.cases.ts` on a
   dedicated migrated PostgreSQL database: 6 of 6 passed (CFG-05 and the
   refused agent save).
 
