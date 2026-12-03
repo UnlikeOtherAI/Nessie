@@ -1,3 +1,4 @@
+import { admitFixtureChatRun } from '../../packages/db/test/admitted-chat-run.js'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
@@ -10,7 +11,7 @@ import {
   AGENT_DESIGNER_BLUEPRINT,
   ensureGlobalAgentBootstrap,
 } from '@nessie/team-admin'
-import { enqueueOrchestrateDecide } from '@nessie/db'
+import { assertRunAdmission, enqueueOrchestrateDecide } from '@nessie/db'
 import { resumeSuspendedRun } from '@nessie/team-admin'
 import {
   resolveDelegatedRequesterUserId,
@@ -279,7 +280,7 @@ dbTest('a resumed wait:true card run recovers the delegated identity', async () 
     // context — deliberately unstamped here, which is precisely the state a
     // pre-fix card press left behind.
     const triggerMessage = await prisma.message.create({
-      data: { content: 'Build it', role: 'user', threadId: context.designerThreadId },
+      data: { content: 'Build it', role: 'user', userId: context.userId, threadId: context.designerThreadId },
       select: { id: true },
     })
     const parked = await prisma.run.create({
@@ -291,6 +292,7 @@ dbTest('a resumed wait:true card run recovers the delegated identity', async () 
       },
       select: { id: true },
     })
+    await admitFixtureChatRun(prisma, parked.id)
     await prisma.runCheckpoint.create({
       data: {
         sources: { version: 1, links: [], investigationReceipts: [] },
@@ -346,10 +348,10 @@ dbTest('a delegated checkpoint resumes inside its original cancellable job witho
       name: 'Researcher', organizationId: context.organizationId, ownerUserId: context.userId,
     } })
     const trigger = await prisma.message.create({ data: {
-      role: 'user', content: 'Research this design', threadId: context.ordinaryThreadId,
+      role: 'user', userId: context.userId, content: 'Research this design', threadId: context.ordinaryThreadId,
     } })
     const root = await prisma.run.create({ data: {
-      agentId: coordinator.id, threadId: context.ordinaryThreadId, status: 'completed',
+      agentId: coordinator.id, threadId: context.ordinaryThreadId, status: 'completed', triggerMessageId: trigger.id,
     } })
     const parked = await prisma.run.create({ data: {
       agentId: specialist.id, threadId: context.ordinaryThreadId, status: 'waiting_input',
@@ -362,7 +364,10 @@ dbTest('a delegated checkpoint resumes inside its original cancellable job witho
       correlationKey: randomUUID(), depth: 1, brief: 'Research', actorContext: actorContextFor(context),
       returnThreadId: context.ordinaryThreadId,
     } })
+    await admitFixtureChatRun(prisma, root.id)
     await prisma.run.update({ where: { id: parked.id }, data: { delegationInvocationId: invocation.id } })
+    await assertRunAdmission(prisma, { runId: parked.id, agentId: specialist.id,
+      threadId: context.ordinaryThreadId, actorContext: actorContextFor(context) })
     await prisma.runCheckpoint.create({ data: {
       sources: { version: 1, links: [], investigationReceipts: [] },
       agentId: specialist.id, organizationId: context.organizationId, reason: 'card_wait', note: 'Waiting',

@@ -1,3 +1,4 @@
+import { admitFixtureChatRun } from '../../../packages/db/test/admitted-chat-run.js'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 
@@ -65,7 +66,13 @@ runDatabaseTest('a design assignment opens in the requester’s home in the dele
     })
     const origin = await prisma.thread.create({ data: { channelId: room.id, title: 'General' } })
     threadIds.push(origin.id)
-    const parent = await prisma.run.create({ data: { agentId: lead.id, threadId: origin.id } })
+    const message = await prisma.message.create({ data: {
+      threadId: origin.id, userId: person.id, role: 'user', content: 'Assign the requested specialist work.',
+    } })
+    const parent = await prisma.run.create({ data: {
+      agentId: lead.id, threadId: origin.id, triggerMessageId: message.id, status: 'running',
+    } })
+    await admitFixtureChatRun(prisma, parent.id)
     const job = await prisma.outcomeJob.create({ data: {
       organizationId: organization.id, requesterUserId: person.id, originThreadId: origin.id,
       rootRunId: parent.id, leadAgentId: lead.id,
