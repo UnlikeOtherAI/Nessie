@@ -300,3 +300,5 @@ export { lockAttachmentOwnershipInTransaction, type AttachmentOwnershipRow } fro
 
 export { captureRunAuthorityOrigin, readRunAuthorityOrigin, validateRunExecutionOrigin,
   RunAuthorityOriginError } from './run-authority.js'
+
+export { readGrantedTicketQuestionReport } from './ticket-question-machine-report.js'

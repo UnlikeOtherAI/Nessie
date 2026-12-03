@@ -1,10 +1,11 @@
 import { generateKeyPairSync, randomUUID, sign, type KeyObject } from 'node:crypto'
 
-import type { PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
 import { bindStandingPolicyExecutor, reportExecutorHeartbeat } from '@nessie/executor-manage'
 import {
   AuthorizedActionContextSchema,
   canonicalExecutorPayload,
+  ExecutorCapabilityDescriptorSchema,
   TICKET_WORK_PURPOSE,
   type ExecutorLocalMcpReport,
   type RunExecuteJobPayload,
@@ -144,3 +145,15 @@ export const bridgeReport = (
   observedAt: observedAt.toISOString(),
   server: 'coding-sessions',
 }] as ExecutorLocalMcpReport
+
+/** Opt a confirmed test machine into ticket questions in its reviewed capability fixture. */
+export const enableTicketQuestionWakeGrant = async (prisma: PrismaClient, machineId: string): Promise<void> => {
+  const latest = await prisma.executorCapabilityRevision.findFirstOrThrow({
+    where: { executorId: machineId }, orderBy: { revision: 'desc' },
+  })
+  const descriptor = ExecutorCapabilityDescriptorSchema.parse(latest.descriptor)
+  if (!descriptor.codingSessions || latest.reviewStatus !== 'active') throw new Error('Fixture needs a reviewed coding bridge')
+  await prisma.executorCapabilityRevision.update({ where: { id: latest.id }, data: {
+    descriptor: { ...descriptor, codingSessions: { ...descriptor.codingSessions, ticketQuestions: true } } as Prisma.InputJsonValue,
+  } })
+}
