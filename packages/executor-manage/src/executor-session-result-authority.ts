@@ -53,9 +53,11 @@ export const validateExecutorSessionResult = async (
       }) }] }
     }
     if (result.isError === true && scope.operation === 'session_question_answer'
-      && body.code === 'coding_session_question_stale') {
+      && (body.code === 'coding_session_question_stale' || body.code === 'coding_session_question_uncertain')) {
       return { success: false, isError: true, content: [{ type: 'text', text: JSON.stringify({
-        code: 'coding_session_question_stale', message: 'The original provider request is no longer pending. Read status for its outcome.',
+        code: body.code, message: body.code === 'coding_session_question_stale'
+          ? 'The original provider request is no longer pending. Read status for its outcome.'
+          : 'The original answer delivery is uncertain. Check its receipt in this session.',
       }) }] }
     }
     return { success: false, code: 'EXECUTOR_CODING_SESSION_CALL_REFUSED' }
