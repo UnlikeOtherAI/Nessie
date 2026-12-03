@@ -139,12 +139,12 @@ const createTriggerHarness = (
     $queryRaw: async (query: { strings?: string[]; values?: unknown[] }) => {
       const sql = query.strings?.join('') ?? ''
       const values = query.values ?? []
-      if (sql.includes('FROM agent_triggers') && sql.includes('launch_revision')) {
+      if (sql.includes('FROM agent_triggers') && sql.includes('launch_revision') && !sql.includes('config IS NOT DISTINCT')) {
         return values[0] === TRIGGER_ID && values[1] === LAUNCH_REVISION ? [{ id: TRIGGER_ID }] : []
       }
       if (sql.includes('SELECT id FROM agent_triggers')) {
-        const [id, type, agentId, channelId, threadId, config] = values
-        return id === TRIGGER_ID && type === 'interval' && agentId === PA_AGENT_ID
+        const [id, revision, type, agentId, channelId, threadId, config] = values
+        return id === TRIGGER_ID && revision === LAUNCH_REVISION && type === 'interval' && agentId === PA_AGENT_ID
           && channelId === CHANNEL_ID && threadId === THREAD_ID && config === JSON.stringify(savedConfig)
           ? [{ id: TRIGGER_ID }] : []
       }

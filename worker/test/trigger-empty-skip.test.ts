@@ -106,6 +106,8 @@ test('recordEmptyFireSkip persists a skipped delivery', async () => {
 
   await recordEmptyFireSkip(prisma, {
     dedupeKey: 'scheduled:one',
+    launchRevision: LAUNCH_REVISION,
+    visibilityRevision: null,
     payload: { reason: 'empty_work_source' },
     source: 'scheduler',
     triggerId: TRIGGER_ID,
@@ -132,6 +134,8 @@ test('recordEmptyFireSkip swallows a duplicate-fire conflict', async () => {
   await assert.doesNotReject(
     recordEmptyFireSkip(prisma, {
       dedupeKey: 'scheduled:one',
+      launchRevision: LAUNCH_REVISION,
+      visibilityRevision: null,
       payload: {},
       source: 'scheduler',
       triggerId: TRIGGER_ID,
@@ -151,6 +155,8 @@ test('recordEmptyFireSkip rethrows non-conflict errors', async () => {
   await assert.rejects(
     recordEmptyFireSkip(prisma, {
       dedupeKey: 'scheduled:one',
+      launchRevision: LAUNCH_REVISION,
+      visibilityRevision: null,
       payload: {},
       source: 'scheduler',
       triggerId: TRIGGER_ID,
@@ -199,13 +205,14 @@ const makeSweepPrisma = (opts: {
     agentTicketWork: { findMany: async () => [] },
     executorStandingPolicy: { findMany: async () => [] },
     agentTriggerDelivery: {
-      create: async ({ data }: { data: { triggerId: string } }) => {
+      create: async ({ data }: { data: { triggerId: string; status: string } }) => {
+        if (data.status === 'skipped') calls.skippedDeliveries.push(data)
         deliveredTriggerId = data.triggerId
         return { id: DELIVERY_ID }
       },
       update: async () => ({}),
     },
-    agentTrigger: { update: async () => ({}) },
+    agentTrigger: { update: async () => ({}), count: async () => 1 },
     message: { create: async () => ({ id: MESSAGE_ID }) },
     run: {
       create: async ({ data }: { data: Prisma.RunUncheckedCreateInput }) => {
@@ -222,13 +229,14 @@ const makeSweepPrisma = (opts: {
     $queryRaw: async (query: { strings?: string[]; values?: unknown[] }) => {
       const sql = query.strings?.join('') ?? ''
       const values = query.values ?? []
-      if (sql.includes('FROM agent_triggers') && sql.includes('launch_revision')) {
+      if (sql.includes('FROM agent_triggers') && sql.includes('launch_revision') && !sql.includes('config IS NOT DISTINCT')) {
         const currentRevision = opts.currentLaunchRevision ?? LAUNCH_REVISION
         return values[0] === TRIGGER_ID && values[1] === currentRevision ? [{ id: TRIGGER_ID }] : []
       }
       if (sql.includes('SELECT id FROM agent_triggers')) {
-        const [id, type, agentId, channelId, threadId, config, , claimId, nextRunAt] = values
-        return id === TRIGGER_ID && type === 'scheduled' && agentId === AGENT_ID
+        const [id, revision, type, agentId, channelId, threadId, config, , claimId, nextRunAt] = values
+        return id === TRIGGER_ID && revision === (opts.currentLaunchRevision ?? LAUNCH_REVISION)
+          && type === 'scheduled' && agentId === AGENT_ID
           && channelId === CHANNEL_ID && threadId === THREAD_ID && config === JSON.stringify(opts.config)
           && claimId === CLAIM_ID && nextRunAt === NEXT_RUN_AT ? [{ id: TRIGGER_ID }] : []
       }
@@ -365,8 +373,9 @@ const makeSweepPrisma = (opts: {
 }
 
 test('empty opted-in schedule records a skip and never attempts a run', async () => {
+  const visibilityRevision = '56eb9df9-b16a-4469-8198-8fe939dcad5d'
   const { calls, prisma } = makeSweepPrisma({
-    config: { createdViaTool: true, cron: '0 9 * * *', skipWhenEmpty: true },
+    config: { createdViaTool: true, cron: '0 9 * * *', skipWhenEmpty: true, visibilityRevision },
     messageCount: 0,
   })
 
@@ -376,6 +385,8 @@ test('empty opted-in schedule records a skip and never attempts a run', async ()
   assert.equal(calls.skippedDeliveries.length, 1)
   assert.equal(calls.skippedDeliveries[0]?.['status'], 'skipped')
   assert.equal(calls.skippedDeliveries[0]?.['source'], 'scheduler')
+  assert.equal(calls.skippedDeliveries[0]?.['launchRevision'], LAUNCH_REVISION)
+  assert.equal(calls.skippedDeliveries[0]?.['visibilityRevision'], visibilityRevision)
   // Admission is deliberately checked before the empty-work optimisation.
   assert.equal(calls.threadLookups, 1)
   // The schedule still advances so the next fire is scheduled.

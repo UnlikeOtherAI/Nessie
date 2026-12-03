@@ -1,6 +1,8 @@
 import { claimDueScheduledTriggers, finalizeScheduledTriggerClaim, deferScheduledTriggerClaim,
   deliveryOwnsScheduledOccurrence, settleDeliveryOwnedScheduledClaim, settleRecurringClaim } from './trigger-scheduler-claims.js'
 import type { HumanAuthorityAdmission } from '@nessie/runtime'
+import { triggerVisibilityRevision } from '@nessie/schemas'
+import { lockTriggerLaunchRevision, StaleTriggerLaunchError } from '@nessie/db'
 import type { PrismaClient } from '@prisma/client'
 import {
   emptySkipReferenceTime,
@@ -205,14 +207,18 @@ export const sweepDueScheduledTriggers = async (
           threadId: targetThreadId,
         }))
       ) {
-        await recordEmptyFireSkip(prisma, {
-          dedupeKey,
-          payload: {
-            reason: 'empty_work_source',
-            scheduledFor: trigger.nextRunAt.toISOString(),
-          },
-          source: 'scheduler',
-          triggerId: trigger.id,
+        await prisma.$transaction(async tx => {
+          await lockTriggerLaunchRevision(tx, trigger.id, trigger.launchRevision)
+          if (!await tx.agentTrigger.count({ where: { id: trigger.id, schedulerClaimId: trigger.schedulerClaimId,
+            nextRunAt: trigger.nextRunAt } })) throw new StaleTriggerLaunchError()
+          await recordEmptyFireSkip(tx, {
+            dedupeKey,
+            launchRevision: trigger.launchRevision,
+            visibilityRevision: triggerVisibilityRevision(trigger.config) ?? null,
+            payload: { reason: 'empty_work_source', scheduledFor: trigger.nextRunAt.toISOString() },
+            source: 'scheduler',
+            triggerId: trigger.id,
+          })
         })
         await finalizeScheduledTriggerClaim(prisma, trigger, settleRecurringClaim({
           config: trigger.config,
@@ -245,6 +251,10 @@ export const sweepDueScheduledTriggers = async (
       await finalizeScheduledTriggerClaim(prisma, trigger, outcome === 'scope_changed' ? undefined
         : settleRecurringClaim({ config: trigger.config, from: trigger.nextRunAt, now, type: trigger.type }))
     } catch (error) {
+      if (error instanceof StaleTriggerLaunchError) {
+        await finalizeScheduledTriggerClaim(prisma, trigger)
+        continue
+      }
       // Never silently. A bare `catch {}` here meant a trigger that threw
       // before its delivery row existed retried every 60s forever with no log,
       // no delivery, and no counter — invisible by construction. A classified
