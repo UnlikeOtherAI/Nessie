@@ -4,7 +4,7 @@ import { randomUUID } from 'node:crypto'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { ticketWorkCodingSessionContext } from '@nessie/schemas'
 
-import { bridgeReport } from '../../../packages/team-admin/test/standing-policy-binding-fixture.js'
+import { bridgeReport, enableTicketQuestionWakeGrant } from '../../../packages/team-admin/test/standing-policy-binding-fixture.js'
 import {
   drainSessionJobs,
   finishRuns,
@@ -55,6 +55,7 @@ runDatabaseTest('only the outstanding ticket question wakes the CTO and a scoped
   await withMachinesWorld(['Minis'], async (world, prisma) => {
     const ticket = await workingTicket(prisma, world)
     const { sessionId, workId, threadId } = ticket
+    await enableTicketQuestionWakeGrant(prisma, ticket.machine)
     const report = (questionId?: string, turn = 3) => reportFrom(prisma, ticket.machine, bridgeReport([
       { ownerKey: ticket.ownerKey, sessionId, status: 'working', turn, ticketQuestionId: questionId },
     ]))

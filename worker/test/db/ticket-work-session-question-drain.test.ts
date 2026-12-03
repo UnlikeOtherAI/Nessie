@@ -4,7 +4,7 @@ import { randomUUID } from 'node:crypto'
 import { drainPendingThreadMessages } from '@nessie/db'
 import { TicketWorkKickoffMetadataSchema } from '@nessie/schemas'
 
-import { bridgeReport } from '../../../packages/team-admin/test/standing-policy-binding-fixture.js'
+import { bridgeReport, enableTicketQuestionWakeGrant } from '../../../packages/team-admin/test/standing-policy-binding-fixture.js'
 import { runDatabaseTest } from './support.js'
 import { drainSessionJobs, finishRuns, reportFrom, withMachinesWorld, workingTicket } from './ticket-work-machines-fixture.js'
 
@@ -12,6 +12,7 @@ for (const scenario of ['cleared', 'replaced', 'outstanding'] as const) {
   runDatabaseTest(`draining a pending ticket question after it is ${scenario}`, async () => {
     await withMachinesWorld(['Minis'], async (world, prisma) => {
       const { threadId, workId, sessionId, machine, ownerKey } = await workingTicket(prisma, world)
+      await enableTicketQuestionWakeGrant(prisma, machine)
       const scope = { threadId, agentId: world.agentId }
       const report = (ticketQuestionId?: string) => reportFrom(prisma, machine, bridgeReport([
         { ownerKey, sessionId, status: 'working', turn: 3, ...(ticketQuestionId ? { ticketQuestionId } : {}) },
