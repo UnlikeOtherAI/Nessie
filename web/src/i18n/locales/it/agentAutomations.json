@@ -51,7 +51,7 @@
     "items": [
       "Quando aggiungi un trigger a un agente condiviso, <strong>Per chi è</strong> ti chiede di scegliere <strong>Privato</strong> o <strong>Per tutto il team</strong>. Una nuova pianificazione nasce privata; un webhook, un evento o un trigger manuale nasce per tutto il team. Puoi cambiare la scelta più tardi nell’editor del trigger.",
       "<strong>Privato</strong> — solo tu vedi il trigger e solo tu puoi modificarlo. Viene eseguito a tuo nome, quindi l’agente può usare i file e gli account collegati a cui hai accesso tu.",
-      "<strong>Per tutto il team</strong> — vede il trigger chiunque possa usare l’agente. Viene eseguito con l’accesso proprio dell’agente nel team, mai con i tuoi file personali.",
+      "<strong>Per tutto il team</strong> — vede il trigger chiunque possa usare l’agente. Viene eseguito con l’accesso proprio dell’agente nel team, mai con i tuoi file personali. Questo vale per le esecuzioni automatiche. Quando premi Esegui, si applicano i tuoi permessi.",
       "Ogni elenco di trigger mostra quelli di tutto il team e i tuoi privati. Nessun altro vede un trigger privato, nemmeno un proprietario o amministratore dell’organizzazione.",
       "I trigger dell’Assistente personale e quelli di un agente privato sono sempre privati. I trigger <strong>Modifica del ticket</strong> e <strong>Modifica del documento</strong> sono sempre per tutto il team."
     ]

@@ -51,7 +51,7 @@
     "items": [
       "Keď pridávate spúšťač zdieľanému agentovi, pole <strong>Pre koho je</strong> sa pýta, či je <strong>Súkromný</strong> alebo <strong>Pre celý tím</strong>. Nový plán začína ako súkromný; webhook, udalosť alebo manuálny spúšťač začína ako tímový. Voľbu môžete neskôr zmeniť v editore spúšťača.",
       "<strong>Súkromný</strong> — spúšťač vidíte len vy a len vy ho môžete meniť. Beží vo vašom mene, takže agent môže používať súbory a prepojené účty, ku ktorým máte prístup vy.",
-      "<strong>Pre celý tím</strong> — spúšťač vidí každý, kto môže agenta používať. Beží s vlastným prístupom agenta v tíme, nikdy s vašimi osobnými súbormi.",
+      "<strong>Pre celý tím</strong> — spúšťač vidí každý, kto môže agenta používať. Beží s vlastným prístupom agenta v tíme, nikdy s vašimi osobnými súbormi. Platí to pre automatické spustenia. Keď kliknete na Spustiť, použijú sa vaše prístupové práva.",
       "Každý zoznam spúšťačov ukazuje tímové spúšťače a vaše súkromné. Súkromný spúšťač nevidí nikto iný, ani vlastník alebo správca organizácie.",
       "Spúšťače Osobného asistenta a spúšťače súkromného agenta sú vždy súkromné. Spúšťače <strong>Zmena tiketu</strong> a <strong>Zmena dokumentu</strong> sú vždy pre celý tím."
     ]

@@ -51,7 +51,7 @@
     "items": [
       "Når du føjer en trigger til en delt agent, beder <strong>Hvem den er til</strong> dig vælge <strong>Privat</strong> eller <strong>Hele teamet</strong>. En ny plan starter som privat; en webhook, en hændelse eller en manuel trigger starter som teamets. Du kan ændre valget senere i triggerens editor.",
       "<strong>Privat</strong> — kun du ser triggeren, og kun du kan ændre den. Den kører som dig, så agenten kan bruge de filer og tilknyttede konti, du har adgang til.",
-      "<strong>Hele teamet</strong> — alle, der kan bruge agenten, ser triggeren. Den kører med agentens egen adgang i teamet og aldrig med dine personlige filer.",
+      "<strong>Hele teamet</strong> — alle, der kan bruge agenten, ser triggeren. Den kører med agentens egen adgang i teamet og aldrig med dine personlige filer. Det gælder for automatiske kørsler. Når du trykker på Kør, bruges dine egne adgangsrettigheder.",
       "Alle lister over triggere viser teamets triggere og dine egne private. Ingen andre ser en privat trigger, heller ikke en organisationsejer eller administrator.",
       "En Personlig assistents triggere og en privat agents triggere er altid private. Triggere af typen <strong>Ticketændring</strong> og <strong>Dokumentændring</strong> er altid for hele teamet."
     ]

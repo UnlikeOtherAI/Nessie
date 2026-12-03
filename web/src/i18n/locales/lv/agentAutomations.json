@@ -51,7 +51,7 @@
     "items": [
       "Kad pievienojat trigeri koplietotam aģentam, lauks <strong>Kam tas paredzēts</strong> lūdz izvēlēties <strong>Privāts</strong> vai <strong>Visai komandai</strong>. Jauns grafiks sākas kā privāts; webhook, notikums vai manuāls trigeris sākas kā komandas trigeris. Izvēli vēlāk varat mainīt trigera redaktorā.",
       "<strong>Privāts</strong> — trigeri redzat tikai jūs, un tikai jūs varat to mainīt. Tas darbojas jūsu vārdā, tāpēc aģents var izmantot failus un saistītos kontus, kuriem piekļuve ir jums.",
-      "<strong>Visai komandai</strong> — trigeri redz visi, kas var izmantot aģentu. Tas darbojas ar paša aģenta piekļuvi komandā un nekad ar jūsu personīgajiem failiem.",
+      "<strong>Visai komandai</strong> — trigeri redz visi, kas var izmantot aģentu. Tas darbojas ar paša aģenta piekļuvi komandā un nekad ar jūsu personīgajiem failiem. Tas attiecas uz automātiskām palaišanām. Nospiežot Palaist, tiek izmantotas jūsu piekļuves tiesības.",
       "Katrā trigeru sarakstā ir redzami komandas trigeri un jūsu privātie trigeri. Privātu trigeri neredz neviens cits, pat organizācijas īpašnieks vai administrators.",
       "Personīgā asistenta trigeri un privāta aģenta trigeri vienmēr ir privāti. Trigeri <strong>Uzdevuma izmaiņa</strong> un <strong>Dokumenta izmaiņa</strong> vienmēr ir visai komandai."
     ]

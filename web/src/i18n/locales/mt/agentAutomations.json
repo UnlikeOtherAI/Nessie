@@ -51,7 +51,7 @@
     "items": [
       "Meta żżid trigger ma’ aġent kondiviż, <strong>Għal min hu</strong> jitolbok tagħżel <strong>Privat</strong> jew <strong>Għat-tim kollu</strong>. Skeda ġdida tibda bħala privata; webhook, avveniment jew trigger manwali jibda bħala tat-tim. Tista’ tbiddel l-għażla aktar tard fl-editur tat-trigger.",
       "<strong>Privat</strong> — int biss tara t-trigger u int biss tista’ tbiddlu. Jaħdem f’ismek, għalhekk l-aġent jista’ juża l-fajls u l-kontijiet konnessi li għandek aċċess għalihom int.",
-      "<strong>Għat-tim kollu</strong> — kull min jista’ juża l-aġent jara t-trigger. Jaħdem bl-aċċess tal-aġent stess fit-tim, qatt bil-fajls personali tiegħek.",
+      "<strong>Għat-tim kollu</strong> — kull min jista’ juża l-aġent jara t-trigger. Jaħdem bl-aċċess tal-aġent stess fit-tim, qatt bil-fajls personali tiegħek. Dan japplika għat-tħaddim awtomatiku. Meta tagħfas Ħaddem, jintużaw il-permessi ta’ aċċess tiegħek.",
       "Kull lista ta’ triggers turi dawk tat-tim u dawk privati tiegħek. Ħadd ieħor ma jara trigger privat, lanqas sid tal-organizzazzjoni jew amministratur.",
       "It-triggers tal-Assistent Personali u t-triggers ta’ aġent privat huma dejjem privati. It-triggers <strong>Bidla fil-biljett</strong> u <strong>Bidla fid-dokument</strong> huma dejjem għat-tim kollu."
     ]

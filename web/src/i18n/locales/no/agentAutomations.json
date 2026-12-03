@@ -51,7 +51,7 @@
     "items": [
       "Når du legger til en utløser på en delt agent, ber <strong>Hvem den er for</strong> deg velge <strong>Privat</strong> eller <strong>Hele teamet</strong>. En ny tidsplan starter som privat; en webhook, en hendelse eller en manuell utløser starter som teamets. Du kan endre valget senere i redigeringen av utløseren.",
       "<strong>Privat</strong> — bare du ser utløseren, og bare du kan endre den. Den kjører som deg, så agenten kan bruke filene og de tilkoblede kontoene du har tilgang til.",
-      "<strong>Hele teamet</strong> — alle som kan bruke agenten, ser utløseren. Den kjører med agentens egen tilgang i teamet, aldri med dine personlige filer.",
+      "<strong>Hele teamet</strong> — alle som kan bruke agenten, ser utløseren. Den kjører med agentens egen tilgang i teamet, aldri med dine personlige filer. Dette gjelder automatiske kjøringer. Når du trykker på Kjør, brukes dine egne tilgangsrettigheter.",
       "Hver liste over utløsere viser teamets utløsere og dine egne private. Ingen andre ser en privat utløser, ikke engang en eier eller administrator i organisasjonen.",
       "Utløserne til en Personlig assistent og utløserne til en privat agent er alltid private. Utløsere av typen <strong>Sakendring</strong> og <strong>Dokumentendring</strong> er alltid for hele teamet."
     ]

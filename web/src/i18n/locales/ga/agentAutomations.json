@@ -51,7 +51,7 @@
     "items": [
       "Nuair a chuireann tú spreagadh le gníomhaire comhroinnte, iarrann <strong>Cé dó é</strong> ort <strong>Príobháideach</strong> nó <strong>Don fhoireann ar fad</strong> a roghnú. Tosaíonn sceideal nua mar spreagadh príobháideach; tosaíonn webhook, imeacht nó spreagadh de láimh mar spreagadh foirne. Is féidir leat an rogha a athrú níos déanaí in eagarthóir an spreagtha.",
       "<strong>Príobháideach</strong> — ní fheiceann ach tusa an spreagadh agus ní féidir ach leatsa é a athrú. Ritheann sé i d’ainm, mar sin is féidir leis an ngníomhaire na comhaid agus na cuntais nasctha a úsáid a bhfuil rochtain agatsa orthu.",
-      "<strong>Don fhoireann ar fad</strong> — feiceann gach duine ar féidir leo an gníomhaire a úsáid an spreagadh. Ritheann sé le rochtain an ghníomhaire féin san fhoireann, agus ní le do chomhaid phearsanta riamh.",
+      "<strong>Don fhoireann ar fad</strong> — feiceann gach duine ar féidir leo an gníomhaire a úsáid an spreagadh. Ritheann sé le rochtain an ghníomhaire féin san fhoireann, agus ní le do chomhaid phearsanta riamh. Baineann sé sin le ritheanna uathoibríocha. Má bhrúnn tú Rith, úsáidtear do cheadanna rochtana féin.",
       "Taispeánann gach liosta spreagthaí spreagthaí na foirne agus do chuid spreagthaí príobháideacha féin. Ní fheiceann aon duine eile spreagadh príobháideach, fiú úinéir eagraíochta nó riarthóir.",
       "Bíonn spreagthaí an Chúntóra Phearsanta agus spreagthaí gníomhaire phríobháidigh príobháideach i gcónaí. Bíonn spreagthaí <strong>Athrú ticéid</strong> agus <strong>Athrú doiciméid</strong> don fhoireann ar fad i gcónaí."
     ]

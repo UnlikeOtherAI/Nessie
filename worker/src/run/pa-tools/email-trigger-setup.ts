@@ -46,7 +46,9 @@ export const runEmailTriggerSetupTool = async (
     : { agentId, ...options,
       sources: await readClientsEmailTriggerSources(context.prisma, viewer, agentId, member.actorContext),
       watches: (await listAgentTriggers(context.prisma, agentId, {
-        authorUserId: target?.agentKind === 'personal_assistant' ? member.userId : null, teamId: member.teamId }))
+        authorUserId: target?.agentKind === 'personal_assistant' ? member.userId : null,
+        teamId: member.teamId, viewerUserId: member.userId,
+      }))
         .filter(trigger => Array.isArray(trigger.config?.events) && trigger.config.events.includes('comms.email.received')) }
   return { toolName, inputSummary: `agentId=${agentId}`, outputPreview: JSON.stringify(output) }
 }

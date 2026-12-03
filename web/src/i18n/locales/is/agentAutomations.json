@@ -51,7 +51,7 @@
     "items": [
       "Þegar þú bætir kveikju við sameiginlegan umboðsmann biður <strong>Fyrir hvern hún er</strong> þig að velja <strong>Einka</strong> eða <strong>Allt teymið</strong>. Ný tímaáætlun byrjar sem einkakveikja; vefkrókur, atburður eða handvirk kveikja byrjar sem kveikja teymisins. Þú getur breytt valinu síðar í ritli kveikjunnar.",
       "<strong>Einka</strong> — aðeins þú sérð kveikjuna og aðeins þú getur breytt henni. Hún keyrir í þínu nafni, svo umboðsmaðurinn getur notað þær skrár og tengdu reikninga sem þú hefur aðgang að.",
-      "<strong>Allt teymið</strong> — allir sem geta notað umboðsmanninn sjá kveikjuna. Hún keyrir með eigin aðgangi umboðsmannsins í teyminu, aldrei með persónulegu skránum þínum.",
+      "<strong>Allt teymið</strong> — allir sem geta notað umboðsmanninn sjá kveikjuna. Hún keyrir með eigin aðgangi umboðsmannsins í teyminu, aldrei með persónulegu skránum þínum. Þetta á við um sjálfvirkar keyrslur. Þegar þú ýtir á Keyra er þinn aðgangur notaður.",
       "Hver listi yfir kveikjur sýnir kveikjur teymisins og þínar eigin einkakveikjur. Enginn annar sér einkakveikju, ekki einu sinni eigandi eða stjórnandi fyrirtækisins.",
       "Kveikjur Persónulega aðstoðarmannsins og kveikjur einkaumboðsmanns eru alltaf einkakveikjur. Kveikjurnar <strong>Breyting á verkmiða</strong> og <strong>Breyting á skjali</strong> eru alltaf fyrir allt teymið."
     ]

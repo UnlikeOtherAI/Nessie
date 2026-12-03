@@ -51,7 +51,7 @@
     "items": [
       "Quan afegeixes un disparador a un agent compartit, <strong>Per a qui és</strong> et demana que triïs <strong>Privat</strong> o <strong>Per a tot l'equip</strong>. Una programació nova comença com a privada; un webhook, un esdeveniment o un disparador manual comença per a tot l'equip. Pots canviar la tria més endavant a l'editor del disparador.",
       "<strong>Privat</strong> — només tu veus el disparador i només tu el pots canviar. S'executa en nom teu, de manera que l'agent pot fer servir els fitxers i els comptes connectats als quals tu tens accés.",
-      "<strong>Per a tot l'equip</strong> — veu el disparador tothom qui pot fer servir l'agent. S'executa amb l'accés propi de l'agent a l'equip, mai amb els teus fitxers personals.",
+      "<strong>Per a tot l'equip</strong> — veu el disparador tothom qui pot fer servir l'agent. S'executa amb l'accés propi de l'agent a l'equip, mai amb els teus fitxers personals. Això s’aplica a les execucions automàtiques. Quan prems Executa, es fan servir els teus permisos.",
       "Cada llista de disparadors mostra els de tot l'equip i els teus privats. Ningú més veu un disparador privat, ni tan sols un propietari o administrador de l'organització.",
       "Els disparadors de l'Assistent personal i els d'un agent privat sempre són privats. Els disparadors de <strong>Canvi de tasca</strong> i de <strong>Canvi de document</strong> sempre són per a tot l'equip."
     ]

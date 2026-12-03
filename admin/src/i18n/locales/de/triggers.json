@@ -1090,9 +1090,9 @@
     "private": "Privat",
     "team": "Teamweit",
     "privateHelp": "Nur Sie sehen diesen Auslöser. Er läuft in Ihrem Namen, sodass der Agent die Dateien und verbundenen Konten nutzen kann, auf die Sie Zugriff haben.",
-    "teamHelp": "Alle, die diesen Agenten nutzen können, sehen diesen Auslöser. Er läuft als der Agent, mit dem Zugriff, den der Agent in diesem Team hat, und nie mit Ihrem.",
+    "teamHelp": "Alle, die diesen Agenten nutzen können, sehen diesen Trigger. Automatische Ausführungen verwenden die Zugriffsrechte des Agenten in diesem Team. Wenn du auf Ausführen klickst, gelten deine eigenen Rechte.",
     "privateTitle": "Nur Sie sehen diesen Auslöser, und er läuft mit Ihrem Zugriff",
     "privateFact": "Privat. Nur Sie sehen ihn, und er läuft mit Ihrem Zugriff auf Dateien und verbundene Konten.",
-    "teamFact": "Teamweit. Alle, die diesen Agenten nutzen können, sehen ihn, und er läuft mit dem eigenen Zugriff des Agenten."
+    "teamFact": "Teamweit. Alle, die den Agenten nutzen können, sehen den Trigger. Automatische Ausführungen verwenden die Rechte des Agenten."
   }
 }

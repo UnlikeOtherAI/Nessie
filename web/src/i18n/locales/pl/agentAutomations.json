@@ -51,7 +51,7 @@
     "items": [
       "Gdy dodajesz wyzwalacz do wspólnego agenta, pole <strong>Dla kogo jest</strong> prosi o wybór: <strong>Prywatny</strong> albo <strong>Dla całego zespołu</strong>. Nowy harmonogram zaczyna jako prywatny; webhook, zdarzenie lub ręczny wyzwalacz zaczyna jako zespołowy. Wybór możesz później zmienić w edytorze wyzwalacza.",
       "<strong>Prywatny</strong> — wyzwalacz widzisz tylko ty i tylko ty możesz go zmieniać. Działa w twoim imieniu, więc agent może korzystać z plików i połączonych kont, do których masz dostęp.",
-      "<strong>Dla całego zespołu</strong> — wyzwalacz widzi każdy, kto może korzystać z agenta. Działa z własnym dostępem agenta w zespole, nigdy z twoimi osobistymi plikami.",
+      "<strong>Dla całego zespołu</strong> — wyzwalacz widzi każdy, kto może korzystać z agenta. Działa z własnym dostępem agenta w zespole, nigdy z twoimi osobistymi plikami. Dotyczy to uruchomień automatycznych. Gdy klikniesz Uruchom, zostaną użyte Twoje uprawnienia.",
       "Każda lista wyzwalaczy pokazuje wyzwalacze zespołowe i twoje prywatne. Prywatnego wyzwalacza nie widzi nikt inny, nawet właściciel organizacji ani administrator.",
       "Wyzwalacze Osobistego asystenta i wyzwalacze prywatnego agenta są zawsze prywatne. Wyzwalacze <strong>Zmiana zgłoszenia</strong> i <strong>Zmiana dokumentu</strong> są zawsze dla całego zespołu."
     ]
