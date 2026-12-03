@@ -5,6 +5,7 @@ import { reviewedCodingSessionsServer } from './executor-coding-session-owner.js
 import { ambiguousStartDigests } from './local-ticket-start-outcome.js'
 import type { ExecutorCodingSessionSummary } from '@nessie/schemas'
 import { ticketWorkSessionOriginsOf } from './ticket-work-session-origins.js'
+import { wakeAdoptedTicketSession } from './ticket-work-session-intake.js'
 import { reconcileLocalTicketStartReceipt } from './ticket-work-session-start-receipt.js'
 
 /** A signed positive report can settle an ambiguous journal receipt. Neither omission nor a title proves the launch. */
@@ -41,12 +42,16 @@ export const reconcileReportedTicketStarts = async (tx: Prisma.TransactionClient
       }) }] },
     })
     const work = await tx.agentTicketWork.findUnique({
-      where: { id: binding.ticketWorkId }, select: { sessionOrigins: true },
+      where: { id: binding.ticketWorkId },
+      select: { id: true, lastObservedTurn: true, organizationId: true, sessionIds: true, sessionOrigins: true, status: true },
     })
     const origin = ticketWorkSessionOriginsOf(work?.sessionOrigins)[row.sessionId]
     if (owner && origin?.executorId === executorId && origin.actorUserId === owner.actorUserId
       && origin.contextId === owner.contextId && (origin.role ?? 'implementer') === command.ticketStartRole) {
       await tx.executorCommand.update({ where: { id: command.id }, data: { ticketStartSessionId: row.sessionId } })
+      if (work?.status === 'active' && work.sessionIds.includes(row.sessionId)) {
+        await wakeAdoptedTicketSession(tx, work, row)
+      }
     }
   }
 }

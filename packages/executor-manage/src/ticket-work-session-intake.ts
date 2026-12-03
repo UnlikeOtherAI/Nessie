@@ -131,6 +131,29 @@ const numberMap = (value: Prisma.JsonValue | null | undefined): Map<string, numb
   return new Map(Object.entries(value).filter((entry): entry is [string, number] => typeof entry[1] === 'number'))
 }
 
+type WakeTarget = { id: string; organizationId: string }
+
+const enqueueSessionWakes = async (tx: Prisma.TransactionClient, record: WakeTarget, wakes: TicketWorkSessionWake[]) => {
+  for (const wake of wakes) {
+    const payload: TicketWorkSessionJobPayload = { organizationId: record.organizationId, workId: record.id, ...wake }
+    await enqueueQueueJob(tx, {
+      idempotencyKey: `session:${wake.sessionId}:${wake.turn}:${wake.questionId ?? wake.status}`,
+      payload,
+      topic: TICKET_WORK_SESSION_TOPIC,
+    })
+  }
+}
+
+/** A report received before the launch receipt was never delivered to this work. */
+export const wakeAdoptedTicketSession = async (tx: Prisma.TransactionClient,
+  work: WakeTarget & { lastObservedTurn: Prisma.JsonValue }, session: ExecutorCodingSessionSummary) => {
+  const { wakes } = ticketWorkSessionWakes({
+    named: new Set([session.sessionId]), next: [session], nextComplete: false,
+    observed: numberMap(work.lastObservedTurn), previous: [],
+  })
+  await enqueueSessionWakes(tx, work, wakes)
+}
+
 /** The bridge's sessions as this report states them, or null when it does not carry the field. */
 const reportedSessionsOrNull = (report: ExecutorLocalMcpReport): readonly ExecutorCodingSessionSummary[] | null =>
   report.find((status) => status.server === EXECUTOR_CODING_SESSIONS_MCP_SERVER_NAME)?.codingSessions ?? null
@@ -228,14 +251,7 @@ const intakeSessionReport = async (
         wakes.push({ sessionId: row.sessionId, status: 'working', questionId: row.ticketQuestionId, turn: row.turn })
       }
     }
-    for (const wake of wakes) {
-      const payload: TicketWorkSessionJobPayload = { organizationId: record.organizationId, workId: record.id, ...wake }
-      await enqueueQueueJob(tx, {
-        idempotencyKey: `session:${wake.sessionId}:${wake.turn}:${wake.questionId ?? wake.status}`,
-        payload,
-        topic: TICKET_WORK_SESSION_TOPIC,
-      })
-    }
+    await enqueueSessionWakes(tx, record, wakes)
     await forgetTicketWorkSessionsInTransaction(tx, { sessionIds: closed, workId: record.id })
     closedAny ||= closed.length > 0
   }
