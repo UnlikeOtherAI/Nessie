@@ -1001,6 +1001,7 @@
     "everyMinutes": "Comprobación cada {{minutes}} minutos."
   },
   "mailAutomation": {
+    "inboxOverride": "La acción de la carpeta de entrada tiene prioridad. Para usar estos agentes, elige abajo la misma acción que para todo el buzón.",
     "inboxReaders": "Agentes para la bandeja de entrada",
     "title": "Acciones de carpetas",
     "description": "Elige qué agente lee el correo nuevo. Correo no deseado, Enviados y Papelera se omiten salvo que configures una carpeta de otra forma.",
