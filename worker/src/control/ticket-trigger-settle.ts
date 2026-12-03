@@ -1,3 +1,4 @@
+import { TICKET_QUESTION_AWAITING_REPORT } from '@nessie/db'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import type { TicketTriggerDeliveryPayload, TicketTriggerSkipReason } from '@nessie/schemas'
 
@@ -75,6 +76,7 @@ export const settleTicketDelivery = async (
     base: DeliveryBase
     decision: SettledDecision
     /** The seam call for a start or a wake; absent for a skip. */
+    resumeQuestion?: boolean
     act?: SeamAct
     /** Dependency admission happened before locks; preserve its error through ordinary settlement. */
     preparationError?: unknown
@@ -83,13 +85,17 @@ export const settleTicketDelivery = async (
   },
 ): Promise<void> => {
   const { decision, dedupeKey, triggerId } = input
+  let deferredId: string | undefined
   if (!input.retry) {
     // At-least-once: a replayed job finds its row and does nothing twice.
     const existing = await prisma.agentTriggerDelivery.findFirst({
       where: { triggerId, dedupeKey },
-      select: { id: true },
+      select: { id: true, status: true, errorMessage: true },
     })
-    if (existing) return
+    if (existing) {
+      if (!input.resumeQuestion || existing.status !== 'skipped' || existing.errorMessage !== TICKET_QUESTION_AWAITING_REPORT) return
+      deferredId = existing.id
+    }
   }
   const payload = deliveryPayload(input.base, decision)
   try {
@@ -100,10 +106,16 @@ export const settleTicketDelivery = async (
         await markSkipped(tx, input.retry.reuseDeliveryId, stale, 'no_longer_applies')
         return
       }
+      if (deferredId) {
+        const claimed = await tx.agentTriggerDelivery.updateMany({ where: {
+          id: deferredId, status: 'skipped', errorMessage: TICKET_QUESTION_AWAITING_REPORT,
+        }, data: { status: 'pending' } })
+        if (!claimed.count) return
+      }
       const delivery = await upsertDelivery(tx, {
         dedupeKey,
         payload,
-        retry: input.retry,
+        retry: deferredId ? { reuseDeliveryId: deferredId } : input.retry,
         source: decision.source,
         triggerId,
       })

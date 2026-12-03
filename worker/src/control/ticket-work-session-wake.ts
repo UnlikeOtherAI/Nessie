@@ -1,4 +1,4 @@
-import { ticketQuestionIsPending } from '@nessie/db'
+import { ticketQuestionState, TICKET_QUESTION_AWAITING_REPORT } from '@nessie/db'
 import type { HumanAuthorityAdmission } from '@nessie/runtime'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import {
@@ -160,6 +160,7 @@ export const dispatchTicketWorkSession = async (
     dedupeKey,
     triggerId: trigger.id,
     ...retry,
+    resumeQuestion: Boolean(wake.questionId),
     act: async (tx, deliveryId) => {
       await lockThreadRunSlot(tx, { agentId, threadId: record.threadId })
       const pinned = await tx.agentTicketWork.findUnique({ where: { id: record.id }, select: { policyId: true } })
@@ -179,9 +180,11 @@ export const dispatchTicketWorkSession = async (
       if (alreadySeen || closedItself || letGo) {
         return { outcome: 'refused', reason: 'no_longer_applies' }
       }
-      if (wake.status === 'working' && !await ticketQuestionIsPending(tx, { ...fresh, agentId,
-        taskId: record.taskId, organizationId: record.organizationId }, wake)) {
-        return { outcome: 'refused', reason: 'no_longer_applies' }
+      if (wake.status === 'working') {
+        const state = await ticketQuestionState(tx, { ...fresh, agentId,
+          taskId: record.taskId, organizationId: record.organizationId }, wake)
+        if (state === 'unavailable') return { outcome: 'refused', reason: TICKET_QUESTION_AWAITING_REPORT }
+        if (state === 'gone') return { outcome: 'refused', reason: 'no_longer_applies' }
       }
       return seam.wakeTicketWork(tx, {
         deliveryId,

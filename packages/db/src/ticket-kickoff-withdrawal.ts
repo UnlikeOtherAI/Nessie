@@ -3,11 +3,11 @@ import {
   AuthorizedActionContextSchema, TICKET_WORK_PURPOSE, TicketWorkKickoffMetadataSchema, ticketKickoffReasons,
   type TicketWorkKickoffEvent, type TicketWorkKickoffMetadata,
 } from '@nessie/schemas'
-import { ticketQuestionIsPending } from './ticket-session-questions.js'
+import { ticketQuestionState, TICKET_QUESTION_AWAITING_REPORT, type TicketQuestionWork } from './ticket-session-questions.js'
 
 type KickoffWrite = { content: string; metadata: Prisma.InputJsonObject; triggerDeliveryId?: string | null }
 type KickoffInput = {
-  claimedRunId?: string; content: string; kickoff: TicketWorkKickoffMetadata; messageId: string
+  awaitingReport?: ReadonlySet<string>; claimedRunId?: string; content: string; kickoff: TicketWorkKickoffMetadata; messageId: string
   threadId: string; withdrawn: readonly TicketWorkKickoffEvent[]; workId: string
 }
 
@@ -22,16 +22,19 @@ export const withdrawTicketKickoffEvents = async (
     const session = event.session!
     const delivery = await tx.agentTriggerDelivery.findUnique({ where: { id: session.deliveryId }, select: { payload: true } })
     if (delivery?.payload && typeof delivery.payload === 'object' && !Array.isArray(delivery.payload)) {
+      const deferred = input.awaitingReport?.has(session.deliveryId)
       await tx.agentTriggerDelivery.update({ where: { id: session.deliveryId }, data: {
-        status: 'skipped', errorMessage: 'no_longer_applies', nextRetryAt: null,
-        payload: { ...delivery.payload, outcome: 'skipped', skipReason: 'no_longer_applies' },
+        status: 'skipped', errorMessage: deferred ? TICKET_QUESTION_AWAITING_REPORT : 'no_longer_applies', nextRetryAt: null,
+        payload: { ...delivery.payload, outcome: 'skipped', skipReason: deferred ? TICKET_QUESTION_AWAITING_REPORT : 'no_longer_applies' },
       } })
     }
     const equal = (key: string[], value: string | number) => ({ metadata: { path: ['ticketWorkEvent', ...key], equals: value } })
     await tx.message.deleteMany({ where: { role: 'system', threadId, AND: [
       equal(['kind'], 'woken'), equal(['workId'], workId), equal(['reason'], event.reason),
-      equal(['session', 'sessionId'], session.sessionId), equal(['session', 'turn'], session.turn),
-      ...(session.questionId ? [equal(['session', 'questionId'], session.questionId)] : []),
+      // Legacy session rows lack a question id. Match the whole strict session tuple.
+      { metadata: { path: ['ticketWorkEvent', 'session'], equals: {
+        sessionId: session.sessionId, turn: session.turn, ...(session.questionId ? { questionId: session.questionId } : {}),
+      } } },
     ] } })
   }
   const claimed = input.claimedRunId
@@ -61,6 +64,20 @@ export const withdrawTicketKickoffEvents = async (
     : await tx.runThreadPendingMessage.updateMany({ where: { threadId, messageId, triggerDeliveryId: { in: ids } },
       data: { triggerDeliveryId } })
   return { content, metadata, ...(updated.count ? { triggerDeliveryId } : {}) }
+}
+
+export const classifyTicketQuestionWithdrawals = async (
+  tx: Prisma.TransactionClient, work: TicketQuestionWork, questions: readonly TicketWorkKickoffEvent[],
+) => {
+  const withdrawn: TicketWorkKickoffEvent[] = []
+  const awaitingReport = new Set<string>()
+  for (const event of questions) {
+    if (!event.session) continue
+    const state = await ticketQuestionState(tx, work, event.session)
+    if (state !== 'pending') withdrawn.push(event)
+    if (state === 'unavailable') awaitingReport.add(event.session.deliveryId)
+  }
+  return { withdrawn, awaitingReport }
 }
 
 type Pending = {
@@ -93,10 +110,7 @@ export const filterPendingTicketQuestions = async (
     lastObservedTurn: true, sessionIds: true, sessionOrigins: true,
   } })
   if (!work) throw new Error('TICKET_WORK_INVALID_RUN_LINEAGE')
-  const withdrawn: TicketWorkKickoffEvent[] = []
-  for (const event of questions) {
-    if (!await ticketQuestionIsPending(tx, work, event.session!)) withdrawn.push(event)
-  }
+  const { withdrawn, awaitingReport } = await classifyTicketQuestionWithdrawals(tx, work, questions)
   if (!withdrawn.length) return
-  return withdrawTicketKickoffEvents(tx, { content: message.content, kickoff, threadId, workId: work.id, messageId, withdrawn })
+  return withdrawTicketKickoffEvents(tx, { content: message.content, kickoff, threadId, workId: work.id, messageId, withdrawn, awaitingReport })
 }
