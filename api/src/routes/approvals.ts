@@ -170,8 +170,11 @@ export const registerApprovalRoutes = (app: FastifyInstance, deps: RouteDeps): v
 
     if ('error' in result && result.error) {
       const err = APPROVAL_RESOLVE_ERROR_MAP[result.error]
-      const terminal = result.approval && result.approval.status !== 'pending'
-        ? { status: result.approval.status, documentPublicationOutcome: result.approval.documentPublicationOutcome } : undefined
+      const approval = result.approval
+      const terminal = approval && approval.status !== 'pending' ? {
+        status: approval.status,
+        ...('documentPublicationOutcome' in approval ? { documentPublicationOutcome: approval.documentPublicationOutcome } : {}),
+      } : undefined
       if (result.approval && (result.error === 'EXPIRED' || result.error === 'DOCUMENT_REVIEW_REQUIRED')) {
         await announce(result.approval, 'expired')
       }
