@@ -75,6 +75,7 @@ export const createEditFixture = () => {
   return {
     address: connection.address, id, patches, respond, unhandled: base.unhandled,
     listed: (value) => { listed = value },
+    rename: (label) => { connection = { ...connection, label } },
     refuse: (value) => { refuse = value },
   }
 }
