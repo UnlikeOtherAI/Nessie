@@ -387,7 +387,7 @@ export const buildExecutorToolset = async (
   const codingSessions = baseCodingSessions && ticketWork
     ? ticketWorkCodingSessions(prisma, baseCodingSessions, ticketWork,
       input.actorContext && isLocalTicketAgent(input.actorContext) && codingOffer
-        ? () => localTicketCodingBindingAvailable(prisma, input.actorContext!, { runId: input.runId,
+        ? tx => localTicketCodingBindingAvailable(tx, input.actorContext!, { runId: input.runId,
             executorId: ticketWork.executorId, bindingId: codingOffer.bindingId })
         : undefined)
     : baseCodingSessions

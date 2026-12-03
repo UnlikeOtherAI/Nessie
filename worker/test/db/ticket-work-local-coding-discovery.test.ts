@@ -1,31 +1,50 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
+import { dirname } from 'node:path'
 import { PrismaClient } from '@prisma/client'
 import { assertExecutorMcpCallPayload, createExecutorCommand, localTicketCodingBindingAvailable,
   pollExecutorCommand } from '@nessie/executor-manage'
-import { RunExecuteJobPayloadSchema } from '@nessie/schemas'
+import { RunExecuteJobPayloadSchema, type ExecutorCodingSessionsFacts } from '@nessie/schemas'
 import { localFixtureAdmission } from '../../test-harness/local-human-authority.js'
 import { prepareRunExecutorToolset } from '../../src/run/execute/run-setup-executor.js'
 import { prepareTicketWorkRun, withoutMcpTools } from '../../src/run/execute/ticket-work-standing-gate.js'
 import { loadRunContext } from '../../src/run/execute/run-context.js'
 import type { ExecutionDependencies } from '../../src/run/execute/types.js'
 import { createRunToolCatalog } from '../../src/run/tool-catalog-adapter.js'
-import { CODING_FACTS } from '../../../packages/team-admin/test/standing-policy-fixture.js'
-import { deleteLocalAppsLane, LANE_SECRET, localAppsToolPolicy, seedLocalAppsExecutor } from './executor-lane-fixture.js'
+import { bridgeReport } from '../../../packages/team-admin/test/standing-policy-binding-fixture.js'
+import { createCodingHarness, type CodingHarness } from '../../../executor/test/coding-session-harness.js'
+import { CODING_SESSIONS_CONFIG_DIGEST_ENV } from '../../../executor/src/coding-session/config.js'
+import { acceptSessionPairingSource } from '../../../executor/src/coding-session/session-authority.js'
+import { createCodingSessionsDaemon } from '../../../executor/src/coding-sessions-daemon.js'
+import { newLocalCommandPolicy } from '../../../executor/src/command-policy.js'
+import { deleteLocalAppsLane, LANE_SECRET, localAppsToolPolicy, seedLocalAppsExecutor, startStandInDaemon } from './executor-lane-fixture.js'
 import { drainTicketJobs, move, newTask, seedTicketWork } from './ticket-work-fixture.js'
 import { runDatabaseTest } from './support.js'
 
-runDatabaseTest('local ticket pickup discovers, loads and dispatches coding tools with its original computer binding', async () => {
+for (const history of ['originless', 'policy-only'] as const) runDatabaseTest(
+  `local ticket pickup discovers and dispatches coding tools and reconciles a retained ${history} session`, async () => {
   const prisma = new PrismaClient()
   const s = await seedTicketWork(prisma)
   const executorId = randomUUID()
   const runIds: string[] = []
+  let harness: CodingHarness | undefined
+  let daemon: ReturnType<typeof startStandInDaemon> | undefined
   try {
+    harness = await createCodingHarness({ reviewedDigest: true, codingSessions: { ticketQuestions: true } })
+    const pairingSource = { kind: 'unbound_local' as const, executorId,
+      acceptedPairing: { kind: 'code' as const, id: randomUUID() }, machinePublicKeyDigest: 'a'.repeat(64) }
+    await acceptSessionPairingSource(dirname(harness.configPath), pairingSource)
+    const facts: ExecutorCodingSessionsFacts = { agents: ['claude'], allowedToolCount: 0, rootNames: ['work'], serverName: 'coding-sessions',
+      environmentNames: [], permissionMode: { claude: 'default' }, ticketQuestions: true, existingSessions: true,
+      configDigest: harness.server.env![CODING_SESSIONS_CONFIG_DIGEST_ENV]! }
+    const codingBridge = createCodingSessionsDaemon({ executorId, commandRules: newLocalCommandPolicy,
+      facts, servers: [harness.server], sessions: harness.manager, log: () => undefined,
+      pairingSource: () => pairingSource })
     const toolPolicy = await localAppsToolPolicy(prisma, s.organizationId)
     await prisma.agent.update({ where: { id: s.agentId }, data: { toolPolicy } })
     await seedLocalAppsExecutor(prisma, s.actorContext, { executorId, agentId: s.agentId,
       organizationId: s.organizationId, userId: s.editorId, mcpServers: ['coding-sessions'],
-      codingSessions: { ...CODING_FACTS, existingSessions: true, ticketQuestions: true } })
+      codingSessions: facts })
     const task = await newTask(prisma, s)
     await move(prisma, s, task.id, s.columns.inProgress)
     await drainTicketJobs(prisma, s, new Set())
@@ -33,13 +52,20 @@ runDatabaseTest('local ticket pickup discovers, loads and dispatches coding tool
     const job = await prisma.queueJob.findFirstOrThrow({ where: { topic: 'run.execute', runId: run.id } })
     const payload = RunExecuteJobPayloadSchema.parse(job.payload)
     runIds.push(run.id)
+    // Migrated work keeps the old namespace. Its retired policy cannot authorize a command.
+    const policy = history === 'policy-only' ? await prisma.executorStandingPolicy.create({ data: {
+      agentId: s.agentId, authorUserId: s.editorId, organizationId: s.organizationId, triggerDigest: 'retired',
+      hostProfile: {}, status: 'ended', endedReason: 'person', endedAt: new Date(),
+    } }) : null
+    if (policy) await prisma.agentTicketWork.update({ where: { id: run.ticketWorkId! }, data: { policyId: policy.id } })
     const context = await loadRunContext(prisma, payload)
     assert.ok(context)
     const ticketWork = await prepareTicketWorkRun(prisma, { context, payload })
     assert.ok(ticketWork)
     const deps = { prisma, humanAuthorityAdmission: localFixtureAdmission(prisma),
       executorCommandEncryptionSecret: LANE_SECRET } as ExecutionDependencies
-    const prepare = () => prepareRunExecutorToolset(deps, { context, hostOutput: null, payload, ticketWork, toolPolicy })
+    const prepare = () => prepareRunExecutorToolset(deps,
+      { context, hostOutput: null, payload, ticketWork, toolPolicy })
     const tools = await prepare()
     const catalogOf = (descriptors: typeof tools.descriptors) =>
       createRunToolCatalog({ builtins: [], executorDescriptors: descriptors, mcpToolset: withoutMcpTools() })
@@ -62,6 +88,44 @@ runDatabaseTest('local ticket pickup discovers, loads and dispatches coding tool
       runId: run.id, owner, args: { server: 'coding-sessions', tool, arguments: args },
     })
     const request = body('session_list', { managedOnly: true })
+    daemon = startStandInDaemon(prisma, { codingBridge, executorId, sessions: harness.manager })
+    const start = () => tools.dispatch('coding_session_start', { agent: 'claude', root: 'work', task: 'Read the ticket.' }, randomUUID())
+    const started = await start()
+    assert.equal(started.success, true, started.output)
+    const [sessionId] = (await prisma.agentTicketWork.findUniqueOrThrow({ where: { id: scope.workId } })).sessionIds
+    assert.ok(sessionId)
+    assert.deepEqual(daemon.delivered[0]?.owner, owner)
+    assert.equal(daemon.delivered[0]?.args.tool, 'session_start')
+
+    const sessionOrigins = policy
+      ? { [sessionId]: { policyId: policy.id, executorId, startedAt: new Date().toISOString() } } : {}
+    await prisma.agentTicketWork.update({ where: { id: scope.workId }, data: { sessionOrigins } })
+    const list = async () => (await tools.dispatch('coding_session_list', {}, randomUUID())).output
+    assert.match(await list(), /yet to confirm/)
+    assert.ok(!(await list()).includes(sessionId))
+    assert.equal((await start()).success, false)
+    const report = async (ownerKey: string) => {
+      const data = bridgeReport([{ ownerKey, sessionId, title: scope.title }])
+      await prisma.executor.update({ where: { id: executorId },
+        data: { localMcp: data, localMcpObservedAt: new Date() } })
+    }
+    await report(`sha256:${'d'.repeat(64)}`)
+    assert.ok(!(await list()).includes(sessionId))
+    const status = body('session_status', { sessionId })
+    await assert.rejects(assertExecutorMcpCallPayload(prisma, binding.id, status, actor))
+    await report(scope.ownerKey)
+    assert.ok((await list()).includes(sessionId))
+    const waited = await tools.dispatch('coding_session_wait', { wait: false }, randomUUID())
+    assert.equal(waited.success, true, waited.output)
+    assert.ok(daemon.delivered.some(call => call.args.tool === 'session_question_status'))
+    await daemon.stop()
+    daemon = undefined
+    await prisma.executorCodingSessionCloseRequest.create({ data: { executorId, ownerKey: scope.ownerKey,
+      sessionId, reason: 'machine_reassigned' } })
+    await assert.rejects(assertExecutorMcpCallPayload(prisma, binding.id, status, actor))
+    assert.ok(!(await list()).includes(sessionId))
+    await prisma.agentTicketWork.update({ where: { id: scope.workId }, data: { sessionIds: [], sessionOrigins: {} } })
+    assert.ok(!(await list()).includes(sessionId), 'a late report must not readopt a withdrawn legacy session')
     await assert.rejects(assertExecutorMcpCallPayload(prisma, binding.id, body('session_list', {}), actor))
     await assert.rejects(assertExecutorMcpCallPayload(prisma, binding.id, body('session_user_action', {}), actor))
     await assert.rejects(assertExecutorMcpCallPayload(prisma, binding.id, body('session_status', { sessionId: randomUUID() }), actor))
@@ -75,9 +139,11 @@ runDatabaseTest('local ticket pickup discovers, loads and dispatches coding tool
       const call = await tx.toolCall.create({ data: { runId: run.id, agentId: s.agentId, executorBindingId: binding.id,
         toolName: ids[0]!, inputSummary: 'List ticket sessions', startedAt: new Date() } })
       await createExecutorCommand(tx, { bindingId: binding.id, commandId, toolCallId: call.id, queueJobId: queue.id,
-        actorContext: actor, encryptionSecret: LANE_SECRET, expiresAt: new Date(Date.now() + 60_000), payload: request })
+        actorContext: actor, encryptionSecret: LANE_SECRET, expiresAt: new Date(Date.now() + 60_000),
+        payload: request })
     })
-    const poll = () => pollExecutorCommand(prisma, LANE_SECRET, executorId, new Date(), { humanAuthority: deps.humanAuthorityAdmission })
+    const poll = () => pollExecutorCommand(prisma, LANE_SECRET, executorId, new Date(),
+      { humanAuthority: deps.humanAuthorityAdmission })
     assert.deepEqual((await poll())?.payload, request)
     const saved = await prisma.executorCommand.findUniqueOrThrow({ where: { id: commandId } })
     assert.deepEqual((saved.humanAuthority as { actor: unknown }).actor, { actorId: s.agentId, actorType: 'agent' })
@@ -87,6 +153,8 @@ runDatabaseTest('local ticket pickup discovers, loads and dispatches coding tool
     assert.equal(catalogOf((await prepare()).descriptors).execute({ action: 'load', operationIds: ids }).success, false)
   } finally {
     try {
+      await daemon?.stop()
+      await harness?.cleanup()
       await deleteLocalAppsLane(prisma, { executorId, organizationId: s.organizationId, runIds })
       await s.cleanup()
     } finally { await prisma.$disconnect() }

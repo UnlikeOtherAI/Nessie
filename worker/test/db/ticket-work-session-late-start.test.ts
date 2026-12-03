@@ -3,7 +3,8 @@ import { createHash, randomUUID } from 'node:crypto'
 import { PrismaClient } from '@prisma/client'
 import {
   assertExecutorMcpCallPayload, closeTicketWorkSessionsInTransaction, createExecutorCommand,
-  pollExecutorCommand, recordExecutorCommandReceipt, ticketWorkSessionOriginsOf, ticketWorkStartReceiptsOf,
+  localTicketCodingBindingAvailable, pollExecutorCommand, recordExecutorCommandReceipt,
+  ticketWorkSessionOriginsOf, ticketWorkStartReceiptsOf,
 } from '@nessie/executor-manage'
 import { canonicalExecutorJson, RunExecuteJobPayloadSchema } from '@nessie/schemas'
 import { assignProjectTask } from '@nessie/team-admin'
@@ -12,6 +13,7 @@ import { prepareRunExecutorToolset } from '../../src/run/execute/run-setup-execu
 import { prepareTicketWorkRun } from '../../src/run/execute/ticket-work-standing-gate.js'
 import { loadRunContext } from '../../src/run/execute/run-context.js'
 import type { ExecutionDependencies } from '../../src/run/execute/types.js'
+import { localTicketSessions } from '../../src/run/local-ticket-coding-sessions.js'
 import { ticketWorkCodingObserver } from '../../src/run/ticket-work-coding-sessions.js'
 import { CODING_FACTS } from '../../../packages/team-admin/test/standing-policy-fixture.js'
 import { deleteLocalAppsLane, LANE_SECRET, localAppsToolPolicy, seedLocalAppsExecutor } from './executor-lane-fixture.js'
@@ -26,6 +28,7 @@ type LocalStart = {
   editorId: string
   executorId: string
   expectAccessRefused: () => Promise<void>
+  expectUnconfirmedStart: () => Promise<void>
   observe: ReturnType<typeof ticketWorkCodingObserver>
   prisma: PrismaClient
   scope: Parameters<typeof ticketWorkCodingObserver>[1]
@@ -97,7 +100,14 @@ const withDispatchedStart = async (check: (start: LocalStart) => Promise<void>) 
     const expectAccessRefused = () => assert.rejects(assertExecutorMcpCallPayload(prisma, binding.id, {
       ...request, args: { server: 'coding-sessions', tool: 'session_status', arguments: { sessionId } },
     }, payload.actorContext))
-    await check({ acknowledge, assign, body, closes, editorId: s.editorId, executorId,
+    const expectUnconfirmedStart = async () => {
+      const target = { bindingId: binding.id, executorId, runId: run.id }
+      const sessions = await localTicketSessions(prisma, scope, tx =>
+        localTicketCodingBindingAvailable(tx, payload.actorContext, target))
+      assert.deepEqual(sessions?.live, [])
+      assert.deepEqual(sessions?.uncertain, new Set(['implementer', 'reviewer']))
+    }
+    await check({ acknowledge, assign, body, closes, editorId: s.editorId, executorId, expectUnconfirmedStart,
       expectAccessRefused, observe, prisma, scope })
   } finally {
     try {
@@ -141,7 +151,7 @@ runDatabaseTest('a local Computer completes a dispatched ticket start after reas
 
 runDatabaseTest('a local start receipt survives worker loss before ticket reassignment', () =>
   withDispatchedStart(async ({
-    acknowledge, assign, body, closes, editorId, executorId, expectAccessRefused, prisma, scope,
+    acknowledge, assign, body, closes, editorId, executorId, expectAccessRefused, expectUnconfirmedStart, prisma, scope,
   }) => {
     const { sessionId } = body
     const work = () => prisma.agentTicketWork.findUniqueOrThrow({ where: { id: scope.workId } })
@@ -156,6 +166,7 @@ runDatabaseTest('a local start receipt survives worker loss before ticket reassi
     assert.deepEqual([receipt.origin.executorId, receipt.origin.actorUserId, receipt.origin.contextId],
       [executorId, editorId, scope.contextId])
     await expectAccessRefused()
+    await expectUnconfirmedStart()
     assert.deepEqual(await closes(sessionId), [])
 
     await assign()

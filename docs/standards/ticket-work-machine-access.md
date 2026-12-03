@@ -26,6 +26,12 @@ the run's original authorization and the pairing owner captured on its
 `mcp.call` binding. The command retains the ticket agent as its actor. Session
 lists stay within the ticket namespace, and commands targeting an existing
 session require its recorded computer, owner and ticket context.
+For a retained local session missing its original owner stamp, the computer's
+managed session report must confirm the session ID under that ticket's owner
+key before the worker records its owner and context. While a live session is
+unconfirmed the ticket waits for a new report before starting another in its
+role. A session the ticket released stays out of its working set.
+
 Removing the agent from a local computer also queues closure of its ticket
 sessions there. An unreported session is covered by its original binding.
 If the worker stops after the computer acknowledges a start, its receipt records
