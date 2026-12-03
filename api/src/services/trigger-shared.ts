@@ -119,31 +119,19 @@ export const recordTriggerDeliveryFailure = async (
   const retryCount = Math.min(1, MAX_DELIVERY_RETRIES)
 
   if (input.dedupeKey) {
-    await prisma.agentTriggerDelivery.upsert({
-      where: {
-        triggerId_dedupeKey: {
-          triggerId: input.triggerId,
-          dedupeKey: input.dedupeKey,
-        },
-      },
-      create: {
-        launchRevision: input.launchRevision,
-        triggerId: input.triggerId,
-        dedupeKey: input.dedupeKey,
-        payload: input.payload,
-        source: input.source,
-        status: 'failed',
-        errorMessage,
-        retryCount,
-        nextRetryAt,
-      },
-      update: {
-        status: 'failed',
-        errorMessage,
-        retryCount,
-        nextRetryAt,
-      },
+    const where = { triggerId: input.triggerId, dedupeKey: input.dedupeKey }
+    const failure = { errorMessage, retryCount, nextRetryAt }
+    const inserted = await prisma.agentTriggerDelivery.createMany({
+      data: { ...where, ...failure, launchRevision: input.launchRevision,
+        payload: input.payload, source: input.source, status: 'failed' },
+      skipDuplicates: true,
     })
+    if (!inserted.count) {
+      await prisma.agentTriggerDelivery.updateMany({
+        where: { ...where, status: 'failed', launchRevision: input.launchRevision },
+        data: failure,
+      })
+    }
     return
   }
 

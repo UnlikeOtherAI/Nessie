@@ -144,6 +144,7 @@ test('a workflow delivery retry cannot bypass the personal-mail boundary', async
     payload: { eventType: 'comms.email.received', connectionId: connection.id },
     source: 'comms.sync',
     trigger: {
+      launchRevision: '00000000000000000000',
       id: '44444444-4444-4444-8444-444444444444',
       type: 'event',
       workflowInstallation: {

@@ -153,6 +153,7 @@ export const recordTriggerRunFailure = async (
   })
   if (input.error instanceof TriggerLaunchOriginError) {
     await recordTriggerHealthFailure(prisma, {
+      launchRevision: input.launchRevision,
       error: input.error,
       triggerId: input.triggerId,
     })
