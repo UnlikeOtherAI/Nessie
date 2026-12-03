@@ -1,5 +1,6 @@
 import { projectTicketAttachments } from '@nessie/team-admin'
 import { ticketDisplayViewer } from '../../services/ticket-display-viewer.js'
+import { ticketWorkViewerEntitlements } from '../../services/ticket-work-viewer.js'
 import { z } from 'zod'
 import { selectedTeamIdOf } from '@nessie/db'
 import {
@@ -300,6 +301,7 @@ export const boardTools = (): McpToolDefinition[] => [
         ? await loadTaskTicketWork(context.prisma, {
           ...viewer, viewerUserId: viewer.viewerUserId, taskId: task.id,
           isOrganizationAdmin: isAdminActor(context.actorContext),
+          liveEntitlements: await ticketWorkViewerEntitlements(context.prisma, context.actorContext, context.humanAuthority),
         })
         : undefined
       return {

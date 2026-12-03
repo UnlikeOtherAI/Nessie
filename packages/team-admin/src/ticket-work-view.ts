@@ -249,6 +249,7 @@ export const loadTaskTicketWork = async (
     teamId: string
     viewerUserId: string
     isOrganizationAdmin?: boolean
+    liveEntitlements?: LiveEntitlements
     personNames?: TicketPersonNames
   },
 ): Promise<TaskTicketWorkRecord> => {
@@ -264,6 +265,7 @@ export const loadTaskTicketWork = async (
         userId: input.viewerUserId,
         projectId: task.projectId,
         teamId: input.teamId,
+        liveEntitlements: input.liveEntitlements,
         ...(input.isOrganizationAdmin !== undefined ? { isOrganizationAdmin: input.isOrganizationAdmin } : {}),
       })
     : false
