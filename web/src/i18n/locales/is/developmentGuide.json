@@ -79,7 +79,7 @@
   },
   "answer": {
     "title": "Svaraðu því sem seta spyr um",
-    "intro": "Forritunaraðstoðarmenn stöðva til að spyrja áður en þeir keyra skipun, breyta skrám, nota verkfæri, þurfa svar eða þurfa lykil. Hver spurning er spjald í lok samtals setunnar. Ef eigandi tölvunnar virkjar <code>ticketQuestions</code> getur fulltrúi verksins svarað tæknilegum spurningum í sinni eigin forritunarlotu. Beiðnir um heimildir og leynilegar upplýsingar fara áfram til eigandans.",
+    "intro": "Forritunaraðstoðarmenn stöðva til að spyrja áður en þeir keyra skipun, breyta skrám, nota verkfæri, þurfa svar eða þurfa lykil. Hver spurning er spjald í lok samtals setunnar. Ef eigandi tölvunnar virkjar ticketQuestions getur fulltrúi verksins svarað tæknilegum spurningum í sinni eigin forritunarlotu. Beiðnir um heimildir og leynilegar upplýsingar fara áfram til eigandans.",
     "steps": [
       "Opnaðu lotuna sem er merkt <strong>Needs approval</strong>, <strong>Has a question</strong> eða <strong>Asks for a secret</strong>.",
       "Lestu spjaldið: nákvæmu skipunina og möppuna, skrárnar með <strong>Sýna breytingarnar</strong>, eða spurninguna.",

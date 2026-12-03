@@ -79,7 +79,7 @@
   },
   "answer": {
     "title": "Beantworten, was eine Sitzung fragt",
-    "intro": "Coding-Assistenten halten an und fragen, bevor sie einen Befehl ausführen, Dateien ändern, ein Werkzeug nutzen, eine Antwort brauchen oder einen Schlüssel benötigen. Jede Frage ist eine Karte am Ende der Unterhaltung der Sitzung. Wenn der Eigentümer des Computers <code>ticketQuestions</code> aktiviert, kann der Ticket-Agent technische Fragen in seiner eigenen Programmiersitzung beantworten. Anfragen zu Berechtigungen und geheimen Zugangsdaten gehen weiterhin an den Eigentümer.",
+    "intro": "Coding-Assistenten halten an und fragen, bevor sie einen Befehl ausführen, Dateien ändern, ein Werkzeug nutzen, eine Antwort brauchen oder einen Schlüssel benötigen. Jede Frage ist eine Karte am Ende der Unterhaltung der Sitzung. Wenn der Eigentümer des Computers ticketQuestions aktiviert, kann der Ticket-Agent technische Fragen in seiner eigenen Programmiersitzung beantworten. Anfragen zu Berechtigungen und geheimen Zugangsdaten gehen weiterhin an den Eigentümer.",
     "steps": [
       "Öffnen Sie die Sitzung mit dem Hinweis <strong>Genehmigung erforderlich</strong>, <strong>Frage vorhanden</strong> oder <strong>Geheimnis angefordert</strong>.",
       "Lesen Sie die Karte: den genauen Befehl und Ordner, die Dateien mit <strong>Änderungen anzeigen</strong> oder die Frage.",

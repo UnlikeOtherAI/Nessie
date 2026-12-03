@@ -79,7 +79,7 @@
   },
   "answer": {
     "title": "Responde a lo que pregunta una sesión",
-    "intro": "Los asistentes de programación se detienen para preguntar antes de ejecutar un comando, cambiar archivos, usar una herramienta, necesitar una respuesta o una clave. Cada pregunta es una tarjeta al final de la conversación de la sesión. Si el propietario del equipo activa <code>ticketQuestions</code>, el agente del ticket puede responder preguntas técnicas en su propia sesión de programación. Las solicitudes de permisos y secretos siguen llegando al propietario.",
+    "intro": "Los asistentes de programación se detienen para preguntar antes de ejecutar un comando, cambiar archivos, usar una herramienta, necesitar una respuesta o una clave. Cada pregunta es una tarjeta al final de la conversación de la sesión. Si el propietario del equipo activa ticketQuestions, el agente del ticket puede responder preguntas técnicas en su propia sesión de programación. Las solicitudes de permisos y secretos siguen llegando al propietario.",
     "steps": [
       "Abre la sesión marcada como <strong>Necesita aprobación</strong>, <strong>Tiene una pregunta</strong> o <strong>Solicita un secreto</strong>.",
       "Lee la tarjeta: el comando exacto y la carpeta, los archivos con <strong>Mostrar los cambios</strong>, o la pregunta.",
