@@ -11,6 +11,7 @@ import { signOutgoingMail } from './email-signature.js'
 import { publicEmailHtml } from './email-public-html.js'
 import { composeDraftForUser, sendDraftForUser, loadCredential, gmailFetch } from './gmail-drafts.js'
 import { EmailTriggerReplyError, type EmailReplyOwner } from './email-trigger-reply-authority.js'
+import { claimInboundEmailTurns, watchMaySendInboundEmailTurn, type InboundEmailTurn } from './inbound-email-send-claim.js'
 import { claimEmailTriggerReplyOwner } from './email-trigger-reply-owner.js'
 import { prepareEmailTriggerReplyDispatch, type EmailReplyRun } from './email-trigger-reply-dispatch-authority.js'
 
@@ -47,6 +48,7 @@ export const readEmailReplyProviderFacts = async (prisma: PrismaClient,
     .join('\r\n') + '\r\n\r\n')
   return { subject: original.subject, messageId: original.messageId, threadId: original.threadId,
     rfcMessageId: facts.rfcMessageId, fromAddressCount: facts.fromAddressCount, fromAddress: facts.fromAddress,
+    conversationRoot: facts.references[0] ?? facts.inReplyTo ?? facts.rfcMessageId,
     replyToAddress: facts.replyToAddress, classification: facts.classification, toAddresses: facts.toAddresses }
 }
 
@@ -62,13 +64,30 @@ export const replyToEmailTriggerArrival = async (
   const { scope, payload, owner, triggerId, authorizeDispatch } = permission
   if (args.message.kind !== scope.account.kind) throw new EmailTriggerReplyError()
   await assertDisclosure(permission)
-  const authorizeReplyDispatch = (assertOwner: Awaited<ReturnType<typeof claimEmailTriggerReplyOwner>>) =>
+  const reserveTurn = async (messageId: string, root: string, source: 'mailbox' | 'gmail', requestId: string) => {
+    const turn: InboundEmailTurn = { organizationId: owner.organizationId, teamId: owner.teamId,
+      mailbox: scope.accountAddress, sender: scope.senderAddress, messageId }
+    const ledger = { source, requestId, connectionId: scope.account.id }
+    await prisma.$transaction(async tx => {
+      if (!await watchMaySendInboundEmailTurn(tx, turn, root, run.agentId) || !await claimInboundEmailTurns(tx, [turn], ledger)) {
+        throw new EmailTriggerReplyError()
+      }
+    })
+    return async (tx: Prisma.TransactionClient) => {
+      if (!await watchMaySendInboundEmailTurn(tx, turn, root, run.agentId, ledger)) throw new EmailTriggerReplyError()
+    }
+  }
+  const authorizeReplyDispatch = (assertOwner: Awaited<ReturnType<typeof claimEmailTriggerReplyOwner>>,
+    reserve: () => ReturnType<typeof reserveTurn>) =>
     <T>(operation: () => Promise<T>): Promise<T> =>
     (async () => {
       // Prepare current document-grant authority immediately before dispatch locks, after provider reads.
       await assertDisclosure(permission)
+      // The transport has recorded its dispatching action before this callback.
+      const assertTurn = await reserve()
       return authorizeDispatch(operation, async (tx, currentOwner) => {
         await assertOwner(tx)
+        await assertTurn(tx)
         await assertDisclosure(permission, { prisma: tx, owner: currentOwner })
       })
     })()
@@ -108,13 +127,14 @@ export const replyToEmailTriggerArrival = async (
       mailboxId: mailbox.connection.id, address: mailbox.connection.address,
       author: { kind: 'agent', agentId: run.agentId }, body: args.text, teamId: owner.teamId,
       mediaAuthority: deps.emailMediaAuthority ?? 'refuse', documentLinks: deps.emailDocumentLinks })
-    const assertOwner = await claimEmailTriggerReplyOwner(prisma, permission,
-      original.replySafety.conversationId ?? original.messageId)
+    const root = original.replySafety.conversationId ?? original.messageId
+    const assertOwner = await claimEmailTriggerReplyOwner(prisma, permission, root)
+    const reserve = () => reserveTurn(original.messageId!, root, 'mailbox', key)
     return dispatchMailboxSendAction(prisma, { clientRequestId: key, connection: mailbox.connection,
       organizationId: owner.organizationId, ownerUserId: owner.userId, automaticReply: true, html: signed.html,
       inlineImages: signed.inlineImages,
       mail: { idempotencyKey: key, to: [scope.senderAddress], subject: original.subject,
-        body: signed.text, inReplyTo: original.messageId } }, { ...deps, authorizeDispatch: authorizeReplyDispatch(assertOwner) })
+        body: signed.text, inReplyTo: original.messageId } }, { ...deps, authorizeDispatch: authorizeReplyDispatch(assertOwner, reserve) })
   }
   const message = args.message
   if (payload['messageId'] !== message.messageId || payload['threadId'] !== message.threadId
@@ -146,6 +166,7 @@ export const replyToEmailTriggerArrival = async (
   const automaticReplyHtml = await publicEmailHtml(prisma, owner.organizationId, signed)
   const gmailDeps = { ...deps, automaticReply: true as const, automaticReplyHtml }
   const assertOwner = await claimEmailTriggerReplyOwner(prisma, permission, message.threadId)
+  const reserve = () => reserveTurn(facts.rfcMessageId!, facts.conversationRoot ?? facts.rfcMessageId!, 'gmail', key)
   const draft = await composeDraftForUser(prisma, {
     ...gmailOwner, connectionId: scope.account.id, idempotencyKey: key, providerThreadId: message.threadId,
     signatureAuthor: { kind: 'agent', agentId: run.agentId },
@@ -154,5 +175,5 @@ export const replyToEmailTriggerArrival = async (
   return sendDraftForUser(prisma, {
     ...gmailOwner, connectionId: scope.account.id, draftActionId: draft.id,
     expectedFingerprint: draft.contentFingerprint },
-  { ...gmailDeps, authorizeDispatch: authorizeReplyDispatch(assertOwner) })
+  { ...gmailDeps, authorizeDispatch: authorizeReplyDispatch(assertOwner, reserve) })
 }

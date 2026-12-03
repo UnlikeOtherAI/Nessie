@@ -31,7 +31,7 @@ export const readMailArrivalRouting = async (
   // Standalone notifications are already explicit saved author-owned work,
   // independent of the generic reader default. Only the owner's currently
   // authorized PA may use this existing exact-account event path.
-  const ownerWatchers: MailArrivalRouting['ownerWatchers'] = !selected.length && row.ownerUserId
+  const ownerWatchers: MailArrivalRouting['ownerWatchers'] = row.ownerUserId
     && !placement.automationExcluded
     ? { accountId: id, agentIds: [], payload: input.payload } : undefined
   if (ownerWatchers) {
@@ -67,7 +67,7 @@ export const mailArrivalRoutingAllowsTrigger = (
   const source = EmailTriggerSourceSchema.safeParse(config['emailSource'])
   if (source.success) {
     const scoped = route.ownerWatchers
-    return Boolean(route.action === 'none' && !route.triggerId && scoped
+    return Boolean((source.data.senderAccount || !route.recipients?.[trigger.agentId]) && scoped
       && scoped.agentIds.includes(trigger.agentId) && source.data.account.id === scoped.accountId
       && (source.data.account.kind === 'mailbox') === (scoped.payload['source'] === 'mailbox'))
   }
