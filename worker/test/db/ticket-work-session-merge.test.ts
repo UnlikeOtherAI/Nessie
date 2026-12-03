@@ -167,6 +167,9 @@ for (const earlyMerge of [true, false]) runDatabaseTest(earlyMerge
   if (earlyMerge) {
     assert.match((await call('coding_session_review', { delivery: 'hold' })).output, /on hold/)
     assert.match((await decide('authorize_merge')).output, /Hold active/)
+    const otherRun = { ...context, run: { ...context.run, id: randomUUID() } }
+    await assert.rejects(runTicketMoveTool(otherRun, { ticketId: task.id, columnId: s.columns.done }), /Cannot move/)
+    await assert.rejects(runTicketTransitionTool(otherRun, { ticketId: task.id, status: 'done' }), /transition|Cannot/i)
     githubAnswer = exact
     const connectionContext = await loadBoardSourceConnectionContext(prisma, connection.id, encryption,
       { humanAuthority, projectId: s.projectId, expectedEpochId: authorityEpochId })
@@ -180,9 +183,10 @@ for (const earlyMerge of [true, false]) runDatabaseTest(earlyMerge
     assert.match(reminder.note, /confirmed the merge/)
     await fireTicketWorkReminder(prisma, reminder.id, { humanAuthorityAdmission: humanAuthority })
     await sync()
-    assert.equal(await prisma.agentTriggerDelivery.count({ where: {
+    const wakes = await prisma.agentTriggerDelivery.findMany({ where: {
       triggerId: s.triggerId, dedupeKey: 'reminder:' + reminder.id,
-    } }), 1)
+    }, select: { status: true, errorMessage: true } })
+    assert.deepEqual(wakes, [{ status: 'delivered', errorMessage: null }])
     assert.equal(await prisma.agentReminder.count({ where: { workId: work.id, status: 'pending' } }), 0)
     assert.match((await decide('done')).output, /remains in Review/)
     assert.equal(await status(), 'review')
@@ -203,6 +207,7 @@ for (const earlyMerge of [true, false]) runDatabaseTest(earlyMerge
   const released = await createTaskComment(prisma, { ...requester, origin: { kind: 'session' } }, release)
   assert.ok('comment' in released)
   assert.match((await decide('authorize_merge')).output, /authorized merge/)
+  assert.match((await decide('authorize_merge')).output, /already authorized merge/)
   githubAnswer = { ...exact, merged_at: new Date().toISOString() }
   await call('coding_session_review')
   assert.equal(await status(), 'review', 'a GitHub merge wakes the agent without moving the ticket')

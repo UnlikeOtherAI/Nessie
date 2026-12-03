@@ -16,7 +16,7 @@ import {
   loadBoardSourceConnectionContext, lockTicketForWork, moveProjectTaskToColumn, ticketInWorkFlow,
 } from '@nessie/team-admin'
 
-import { holdRelease, reviewBlocksDelivery, reviewVerdict, ctoReviewEvent, deliveryReceipt, wakeOnMerge, type DeliveryDecision, type DeliveryResult } from './ticket-work-delivery.js'
+import { auditDeliveryDecision, holdRelease, reviewBlocksDelivery, reviewVerdict, ctoReviewEvent, deliveryReceipt, wakeOnMerge, type DeliveryDecision, type DeliveryResult } from './ticket-work-delivery.js'
 import { persistScheduledAgentMessage } from '../control/scheduled-message.js'
 import { resolveTicketAuthorizerPerson } from '../control/ticket-authorizer-people.js'
 import { consumeTicketWorkOwner, prepareTicketWorkOwner } from '../control/ticket-work-owner.js'
@@ -137,6 +137,7 @@ export const checkTicketDelivery = async (
     if (!current) return { success: false, output: 'Cannot record a hold on this work.' }
     const receipt = deliveryReceipt.parse(current.deliveryReceipt ?? {})
     if (!receipt.hold) {
+      await auditDeliveryDecision(tx, scope, 'hold', { at: attribution.at, revokedApproval: receipt.approval ?? null })
       delete receipt.approval
       await tx.agentTicketWork.update({ where: { id: work.id }, data: { deliveryReceipt: { ...receipt, hold: attribution } } })
     }
@@ -207,6 +208,11 @@ export const checkTicketDelivery = async (
     if (!turn || reviewBlocksDelivery(receipt, sessionId, target.head, turn)) return { success: false, message: 'The independent reviewer has not approved this exact head. Read its findings.' }
     if (decision === 'authorize_merge') {
       if (merge) return { success: false, message: 'The PR already merged. A later authorization cannot authorize an earlier merge.' }
+      const previous = receipt.approval
+      if (!receipt.hold && previous?.head === target.head && previous.reviewEventId === reviewEventId
+        && previous.reviewerSessionId === sessionId && previous.turn === turn) {
+        return { success: true, message: `You already authorized merge of reviewed head ${target.head}.` }
+      }
       let releaseCommentId: string | undefined
       if (receipt.hold) {
         const command = `Release merge hold ${pr.html_url} ${target.head}`
@@ -220,6 +226,8 @@ export const checkTicketDelivery = async (
       }
       receipt.approval = { ...attribution, at: new Date().toISOString(), ...target, reviewEventId, reviewerSessionId: sessionId, turn,
         ...(releaseCommentId ? { releaseCommentId } : {}) }
+      await auditDeliveryDecision(tx, scope, 'authorize_merge', { ...receipt.approval,
+        ...(releaseCommentId ? { releasedByUserId: current.startedByUserId } : {}) })
       await save()
       return { success: true, message: `You authorized merge of reviewed head ${target.head}. Instruct the implementing session to merge only that head.` }
     }
