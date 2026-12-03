@@ -123,8 +123,7 @@ export const claimThreadRunOrPend = async (
       messageId: string
       promptOverride?: string
       replyPlacement?: 'thread' | 'channel'
-      // Trigger provenance, set only by trigger-fire paths. Copied onto the
-      // batched follow-up run when the LATEST pending row carries it.
+      // Trigger provenance, kept on the delivery's own follow-up run.
       triggerId?: string
       triggerDeliveryId?: string
       todoTemplateId?: string
