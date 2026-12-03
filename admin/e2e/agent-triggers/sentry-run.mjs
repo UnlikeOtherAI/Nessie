@@ -13,7 +13,7 @@ try {
   for (const viewport of VIEWPORTS) {
     const { page, dialog, context, errors } = await openDialog(browser, viewport.options, 'sentry')
     await dialog.locator('#trigger-name').fill('Sentry issues')
-    await dialog.getByText('Webhook', { exact: true }).click()
+    await dialog.getByRole('group', { name: 'Trigger type' }).locator('input[type="radio"][value="webhook"]').check()
     await dialog.locator('#webhook-source').selectOption('sentry')
     assert.equal(await dialog.locator('#sentry-webhook-mode').inputValue(), 'new_issues')
     await dialog.locator('#sentry-webhook-mode').selectOption('every_event')
