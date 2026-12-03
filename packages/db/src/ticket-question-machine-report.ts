@@ -48,11 +48,15 @@ export const readGrantedTicketQuestionReport = async (
 
   const now = new Date()
   if (machine.status !== 'online' || !machine.lastSeenAt || machine.lastSeenAt < executorHeartbeatCutoff(now)
-    || machine.lastSeenAt > now || !executorLocalMcpObservationIsFresh(machine.localMcpObservedAt?.getTime(), now)) return TICKET_QUESTION_REPORT_STALE
+    || machine.lastSeenAt > now
+    || !executorLocalMcpObservationIsFresh(machine.localMcpObservedAt?.getTime(), now)) {
+    return TICKET_QUESTION_REPORT_STALE
+  }
   const report = ExecutorLocalMcpReportSchema.safeParse(machine.localMcp)
   const bridge = report.success && report.data.find(entry => entry.server === EXECUTOR_CODING_SESSIONS_MCP_SERVER_NAME)
   // Failed probes can retain sessions and their original observation time through a new heartbeat.
-  if (!bridge || !bridge.available || !bridge.codingSessions || !executorLocalMcpObservationIsFresh(Date.parse(bridge.observedAt), now)) {
+  if (!bridge || !bridge.available || !bridge.codingSessions
+    || !executorLocalMcpObservationIsFresh(Date.parse(bridge.observedAt), now)) {
     return TICKET_QUESTION_REPORT_STALE
   }
   return machine.localMcp
