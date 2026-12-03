@@ -101,10 +101,12 @@ dbTest('paged inventories reconcile only complete batches and conversation-only 
     const row = (id: string) => ({ sessionId: id, ownerKey, title: 'Task', agent: 'codex' as const, root: 'work',
       status: 'working' as const, updatedAt: now.toISOString() })
     await exchange({ sessions: [{ ...row(sessionId), turn: 6, totalCostUsd: 1.42 }] })
-    const batch = { id: randomUUID(), observedAt: now.toISOString(), complete: false }
-    await exchange({ sessions: ids.slice(0, 32).map(row), inventory: batch })
     const read = () => readExecutorSessionView(prisma, secret, world.holderContext,
       { executorId: world.executorId, sessionId }, now)
+    await exchange({ sessions: [], inventory: { id: randomUUID(), observedAt: now.toISOString(), complete: true } })
+    assert.equal((await read()).session.status, 'working', 'a legacy final page cannot prove the session closed')
+    const batch = { id: randomUUID(), observedAt: now.toISOString(), complete: false }
+    await exchange({ sessions: ids.slice(0, 32).map(row), inventory: batch })
     assert.equal((await read()).session.status, 'working', 'a partial batch must not close absent work')
     assert.equal((await read()).session.turn, 6)
     assert.equal((await read()).session.totalCostUsd, 1.42)

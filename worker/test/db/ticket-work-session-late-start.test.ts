@@ -5,7 +5,7 @@ import {
   assertExecutorMcpCallPayload, closeTicketWorkSessionsInTransaction, confirmExecutorAccessChange,
   createExecutorCommand,
   localTicketCodingBindingAvailable, pollExecutorCommand, prepareExecutorAccessChange, recordExecutorCommandReceipt,
-  requestExecutorCommandCancellation,
+  readExecutorCommandResult, requestExecutorCommandCancellation,
   ticketWorkSessionOriginsOf, ticketWorkStartReceiptsOf,
 } from '@nessie/executor-manage'
 import { canonicalExecutorJson, RunExecuteJobPayloadSchema } from '@nessie/schemas'
@@ -18,6 +18,7 @@ import type { ExecutionDependencies } from '../../src/run/execute/types.js'
 import { localTicketSessions } from '../../src/run/local-ticket-coding-sessions.js'
 import { deliveryReceipt } from '../../src/run/ticket-work-delivery.js'
 import { ticketWorkCodingObserver } from '../../src/run/ticket-work-coding-sessions.js'
+import { heartbeat, pairKey } from '../../../packages/team-admin/test/standing-policy-binding-fixture.js'
 import { CODING_FACTS } from '../../../packages/team-admin/test/standing-policy-fixture.js'
 import { deleteLocalAppsLane, LANE_SECRET, localAppsToolPolicy, seedLocalAppsExecutor } from './executor-lane-fixture.js'
 import { drainTicketJobs, finishRuns, move, newTask, seedTicketWork, SESSION } from './ticket-work-fixture.js'
@@ -371,6 +372,28 @@ for (const changed of ['generation', 'reviewKey'] as const) {
       assert.deepEqual(after.deliveryReceipt, receipt)
     }, 'reviewer', 'review'))
 }
+
+runDatabaseTest('a partial scan cannot release a retained session at first delivery of a queued start', () =>
+  withDispatchedStart(async ({ failStart, successorStart, prisma, scope, executorId }) => {
+    await failStart()
+    await assert.rejects(successorStart('reviewer'), /fixture worker stopped after dispatch/u)
+    const pending = await prisma.executorCommand.findFirstOrThrow({ where: {
+      binding: { ticketWorkId: scope.workId }, state: 'leased', ticketStartRole: 'reviewer' } })
+    const retained = randomUUID()
+    const work = await prisma.agentTicketWork.update({ where: { id: scope.workId }, data: { sessionIds: [retained] } })
+    const now = new Date(Math.max(Date.now(), work.updatedAt.getTime() + 1))
+    await heartbeat(prisma, { executorId, key: await pairKey(prisma, executorId), now,
+      localMcp: [{ server: 'coding-sessions', available: true, observedAt: now.toISOString(),
+        codingSessions: [], codingSessionsComplete: false }] })
+    await prisma.queueJob.update({ where: { id: pending.queueJobId }, data: { status: 'processing' } })
+    assert.equal(await pollExecutorCommand(prisma, LANE_SECRET, executorId, now), null)
+    const refused = await prisma.executorCommand.findUniqueOrThrow({ where: { id: pending.id } })
+    assert.equal(refused.ticketStartDelivered, false)
+    const result = await readExecutorCommandResult(prisma, LANE_SECRET, pending.id)
+    assert.match(String(result?.message), /yet to confirm its reviewer session/u)
+    assert.deepEqual((await prisma.agentTicketWork.findUniqueOrThrow({ where: { id: scope.workId } })).sessionIds,
+      [retained])
+  }, 'reviewer'))
 
 runDatabaseTest('an outstanding review whose head changes before first delivery never reaches the Computer', () =>
   withDispatchedStart(async ({ failStart, successorStart, prisma, scope, executorId }) => {

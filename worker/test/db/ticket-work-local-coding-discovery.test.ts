@@ -89,6 +89,19 @@ for (const history of ['originless', 'policy-only'] as const) runDatabaseTest(
       runId: run.id, owner, args: { server: 'coding-sessions', tool, arguments: args },
     })
     const request = body('session_list', { managedOnly: true })
+    const enqueue = (toolName: string, requestBody: ReturnType<typeof body>,
+      ticketStartRole?: 'implementer' | 'reviewer') => prisma.$transaction(async tx => {
+      const commandId = randomUUID()
+      const queue = await tx.queueJob.create({ data: {
+        topic: 'executor.command', payload: { commandId }, status: 'processing',
+      } })
+      const call = await tx.toolCall.create({ data: { runId: run.id, agentId: s.agentId,
+        executorBindingId: binding.id, toolName, inputSummary: toolName, startedAt: new Date() } })
+      await createExecutorCommand(tx, { bindingId: binding.id, commandId, toolCallId: call.id, queueJobId: queue.id,
+        actorContext: actor, encryptionSecret: LANE_SECRET, expiresAt: new Date(Date.now() + 60_000),
+        payload: requestBody, ticketStartRole })
+      return commandId
+    })
     daemon = startStandInDaemon(prisma, { codingBridge, executorId, sessions: harness.manager })
     const role = history === 'originless' ? 'reviewer' : 'implementer'
     const start = (requestedRole: 'implementer' | 'reviewer' = role) => tools.dispatch('coding_session_start',
@@ -114,6 +127,8 @@ for (const history of ['originless', 'policy-only'] as const) runDatabaseTest(
         codingSessions: scan.sessions, codingSessionsComplete: scan.complete,
       }] })
       assert.equal((await start()).success, false, 'an unreadable retained session still occupies its ticket role')
+      const startPayload = body('session_start', { agent: 'claude', root: 'work', task: 'Read the ticket.' })
+      await assert.rejects(enqueue('coding_session_start', startPayload, role), /yet to confirm/)
       assert.deepEqual((await prisma.agentTicketWork.findUniqueOrThrow({ where: { id: scope.workId } })).sessionIds,
         [sessionId])
     } finally {
@@ -175,15 +190,7 @@ for (const history of ['originless', 'policy-only'] as const) runDatabaseTest(
     assert.equal(await localTicketCodingBindingAvailable(prisma, { ...actor,
       actionContext: { ...actor.actionContext, purpose: 'other' } }, target), false)
 
-    const commandId = randomUUID()
-    await prisma.$transaction(async tx => {
-      const queue = await tx.queueJob.create({ data: { topic: 'executor.command', payload: { commandId }, status: 'processing' } })
-      const call = await tx.toolCall.create({ data: { runId: run.id, agentId: s.agentId, executorBindingId: binding.id,
-        toolName: ids[0]!, inputSummary: 'List ticket sessions', startedAt: new Date() } })
-      await createExecutorCommand(tx, { bindingId: binding.id, commandId, toolCallId: call.id, queueJobId: queue.id,
-        actorContext: actor, encryptionSecret: LANE_SECRET, expiresAt: new Date(Date.now() + 60_000),
-        payload: request })
-    })
+    const commandId = await enqueue('coding_session_list', request)
     const poll = () => pollExecutorCommand(prisma, LANE_SECRET, executorId, new Date(),
       { humanAuthority: deps.humanAuthorityAdmission })
     assert.deepEqual((await poll())?.payload, request)
