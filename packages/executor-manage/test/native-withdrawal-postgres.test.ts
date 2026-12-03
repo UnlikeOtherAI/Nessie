@@ -46,10 +46,11 @@ dbTest('a dispatched start must finish before fresh machine observations release
     const successor = await f.bind()
     const use = () => f.command(successor, f.owner, 'session_list')
     const base = Date.now()
-    const beat = (elapsed: number) => {
+    const beat = (elapsed: number, complete = true) => {
       const now = new Date(base + elapsed)
       const payload = { executorId: f.executorId, connectionEpoch: f.currentEpoch(), observedAt: now.toISOString(),
-        localMcp: [{ server: 'coding-sessions', available: true, observedAt: now.toISOString(), codingSessions: [] }] }
+        localMcp: [{ server: 'coding-sessions', available: true, observedAt: now.toISOString(),
+          codingSessions: [], codingSessionsComplete: complete }] }
       return reportExecutorHeartbeat(f.prisma, { ...payload, signature: f.signControl('heartbeat', payload) }, now)
     }
     assert.ok((await beat(90_000)).codingSessionClose?.some(row => row.ownerKey === f.ownerKey))
@@ -58,7 +59,9 @@ dbTest('a dispatched start must finish before fresh machine observations release
     await receipt('result_acknowledged', new Date(base + 181_000))
     await beat(250_000)
     await assert.rejects(use(), /confirm the withdrawn coding sessions/u)
-    await beat(320_000)
+    await beat(320_000, false)
+    await assert.rejects(use(), /confirm the withdrawn coding sessions/u)
+    await beat(390_000)
     assert.ok(await use())
   } finally { await f.cleanup() }
 })
