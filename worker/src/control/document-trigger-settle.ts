@@ -1,3 +1,4 @@
+import { INITIAL_TRIGGER_LAUNCH_REVISION, StaleTriggerLaunchError } from '@nessie/db'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import {
   DocumentTriggerDeliveryPayloadSchema,
@@ -10,7 +11,8 @@ import {
 } from '@nessie/schemas'
 
 import { enqueueQueueJob } from '../queue.js'
-import { recordTriggerRunFailure, upsertDelivery, type RetryContext } from './trigger-run.js'
+import { upsertDelivery } from './trigger-launch-delivery.js'
+import { recordTriggerRunFailure, type RetryContext } from './trigger-run.js'
 
 /**
  * A document trigger's quiet window and its one delivery
@@ -28,7 +30,7 @@ import { recordTriggerRunFailure, upsertDelivery, type RetryContext } from './tr
 export const releaseWindow = (prisma: PrismaClient, job: TriggerDocumentDispatchJobPayload) =>
   prisma.$executeRaw(Prisma.sql`
     UPDATE queue_jobs SET idempotency_key = NULL
-     WHERE idempotency_key = ${documentTriggerPendingKey(job.triggerId, job.pageId)}
+     WHERE idempotency_key = ${documentTriggerPendingKey(job.triggerId, job.pageId, job.launchRevision)}
        AND topic = ${TRIGGER_DOCUMENT_DISPATCH_TOPIC}
   `)
 
@@ -46,7 +48,8 @@ export const openNextWindowIfMoved = async (
   read: { fireOn: 'save' | 'publish'; quietSeconds: number; versionNumber: number },
 ): Promise<void> => {
   const trigger = await prisma.agentTrigger.findFirst({
-    where: { id: job.triggerId, enabled: true, status: 'active' },
+    where: { id: job.triggerId, enabled: true, status: 'active',
+      launchRevision: job.launchRevision ?? INITIAL_TRIGGER_LAUNCH_REVISION },
     select: { id: true },
   })
   if (!trigger) return
@@ -63,7 +66,7 @@ export const openNextWindowIfMoved = async (
   if (newest === undefined || newest <= read.versionNumber) return
   await enqueueQueueJob(prisma, {
     delayMs: read.quietSeconds * 1_000,
-    idempotencyKey: documentTriggerPendingKey(job.triggerId, job.pageId),
+    idempotencyKey: documentTriggerPendingKey(job.triggerId, job.pageId, job.launchRevision),
     payload: job,
     topic: TRIGGER_DOCUMENT_DISPATCH_TOPIC,
   })
@@ -113,6 +116,7 @@ export const settleDocumentDelivery = async (
   prisma: PrismaClient,
   input: {
     triggerId: string
+    launchRevision: string
     dedupeKey: string
     payload: DocumentTriggerDeliveryPayload
     act?: DocumentAct
@@ -129,6 +133,7 @@ export const settleDocumentDelivery = async (
   try {
     await prisma.$transaction(async (tx) => {
       const delivery = await upsertDelivery(tx, {
+        launchRevision: input.launchRevision,
         dedupeKey: input.dedupeKey,
         payload: input.payload,
         retry: input.retry,
@@ -160,9 +165,14 @@ export const settleDocumentDelivery = async (
       await tx.agentTrigger.update({ where: { id: input.triggerId }, data: { lastFiredAt: new Date() } })
     })
   } catch (error) {
+    if (error instanceof StaleTriggerLaunchError) {
+      await settleStaleRetry(prisma, input.retry)
+      return
+    }
     // Another worker settled this window's change first.
     if (!input.retry && isUniqueViolation(error)) return
     await recordTriggerRunFailure(prisma, {
+      launchRevision: input.launchRevision,
       dedupeKey: input.dedupeKey,
       error,
       payload: input.payload,

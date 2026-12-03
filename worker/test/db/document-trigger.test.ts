@@ -66,7 +66,7 @@ runDatabaseTest('saves in one quiet window are one review in the page\'s own thr
     where: { topic: 'trigger.document.dispatch', payload: { path: ['triggerId'], equals: d.documentTriggerId } },
   })
   assert.equal(jobs.length, 1)
-  assert.equal(jobs[0]!.idempotencyKey, `doc:${d.documentTriggerId}:${page.id}:pending`)
+  assert.equal(jobs[0]!.idempotencyKey, `doc:${d.documentTriggerId}:${page.id}:pending:${d.launchRevision}`)
   assert.ok(jobs[0]!.enqueuedAt.getTime() > Date.now() + 150_000, 'delayed by the default 180 s quiet window')
 
   assert.equal(await drainDocumentJobs(prisma, s, seen), 1)

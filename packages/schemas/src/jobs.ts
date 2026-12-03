@@ -369,6 +369,7 @@ export type TicketWorkThreadMessageJobPayload =
 export const TRIGGER_DOCUMENT_DISPATCH_TOPIC = 'trigger.document.dispatch'
 
 export const TriggerDocumentDispatchJobPayloadSchema = z.object({
+  launchRevision: z.string().regex(/^\d{20}$/).optional(),
   organizationId: z.string().uuid(),
   pageId: z.string().uuid(),
   triggerId: z.string().uuid(),

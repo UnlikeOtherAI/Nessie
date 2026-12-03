@@ -211,6 +211,7 @@ export const recordScheduledTriggerAdmissionFailure = async (
   input: {
     dedupeKey: string
     detail: string
+    launchRevision: string
     payload: unknown
     source: string
     triggerId: string
@@ -224,6 +225,7 @@ export const recordScheduledTriggerAdmissionFailure = async (
   await recordTriggerRunFailure(prisma, {
     dedupeKey: input.dedupeKey,
     error: new TriggerLaunchOriginError('agent_channel_access_lost', input.detail),
+    launchRevision: input.launchRevision,
     payload: normalizePayload(input.payload),
     source: input.source,
     triggerId: input.triggerId,
