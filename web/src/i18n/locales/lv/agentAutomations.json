@@ -84,6 +84,10 @@
       "Vecākam mēģinājumam izmantojiet <strong>Next page</strong> vai mainiet <strong>Items per page</strong>. Ja aktivizētājam nepieciešama uzmanība, pirms mēģināt vēlreiz izpildiet tā lapā sniegtos norādījumus."
     ]
   },
+  "oneTimeStarts": {
+    "title": "Vienreizēja palaišana",
+    "text": "Palaižot uzdevumu vai instalētu darbplūsmu, sadaļā Administrēšana → Automatizācija tiek reģistrēta vienreizēja piegāde. Atveriet manuālo palaidēju, lai to redzētu. Sākotnējā izpildē redzams rezultāts un tās sāktie darbi. Parastai tērzēšanas ziņai palaidējs nav vajadzīgs."
+  },
   "subscriptions": {
     "title": "Saņemiet aģenta jaunumus e-pastā",
     "steps": [

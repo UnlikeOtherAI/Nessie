@@ -84,6 +84,10 @@
       "Pour une tentative plus ancienne, utilisez <strong>Page suivante</strong> ou changez <strong>Éléments par page</strong>. Si le déclencheur nécessite une attention, suivez les instructions sur sa page avant de le réessayer."
     ]
   },
+  "oneTimeStarts": {
+    "title": "Lancements ponctuels",
+    "text": "Le lancement d’une tâche ou d’un flux de travail installé enregistre une livraison unique dans Administration → Automatisations. Ouvrez le déclencheur manuel pour la consulter. Retrouvez le résultat et les travaux lancés dans l’exécution d’origine. Un message ordinaire dans le chat ne nécessite aucun déclencheur."
+  },
   "subscriptions": {
     "title": "Recevez les mises à jour d’un agent par e-mail",
     "steps": [

@@ -84,6 +84,10 @@
       "Para consultar un intento anterior, usa <strong>Página siguiente</strong> o cambia <strong>Elementos por página</strong>. Si el activador necesita atención, sigue las instrucciones de su página antes de volver a intentarlo."
     ]
   },
+  "oneTimeStarts": {
+    "title": "Inicios de una sola vez",
+    "text": "Al iniciar una tarea pendiente o un flujo de trabajo instalado, se registra una entrega única en Administración → Automatizaciones. Abre el disparador manual para verla. Consulta la ejecución original para ver su resultado y el trabajo que inició. Un mensaje normal en el chat no requiere un disparador."
+  },
   "subscriptions": {
     "title": "Recibe por correo las actualizaciones de un agente",
     "steps": [

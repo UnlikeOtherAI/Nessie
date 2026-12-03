@@ -84,6 +84,10 @@
       "Për një përpjekje më të vjetër, përdorni <strong>Faqja tjetër</strong> ose ndryshoni <strong>Artikuj për faqe</strong>. Nëse shkaktuesi kërkon vëmendje, ndiqni udhëzimet në faqen e tij para se ta provoni përsëri."
     ]
   },
+  "oneTimeStarts": {
+    "title": "Nisje njëherëshe",
+    "text": "Nisja e një detyre ose e një rrjedhe pune të instaluar regjistron një dorëzim të vetëm te Administrimi → Automatizimet. Hapni aktivizuesin manual për ta parë. Rezultatin dhe punët e nisura i gjeni te ekzekutimi fillestar. Një mesazh i zakonshëm në bisedë nuk kërkon aktivizues."
+  },
   "subscriptions": {
     "title": "Merrni përditësimet e një agjenti me email",
     "steps": [

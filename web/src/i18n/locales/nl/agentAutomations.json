@@ -84,6 +84,10 @@
       "Gebruik voor een oudere poging <strong>Volgende pagina</strong> of wijzig <strong>Items per pagina</strong>. Heeft de trigger aandacht nodig, volg dan de instructies op de pagina voordat je het opnieuw probeert."
     ]
   },
+  "oneTimeStarts": {
+    "title": "Eenmalige starts",
+    "text": "Als je een taak of geïnstalleerde workflow start, wordt in Beheer → Automatiseringen een eenmalige levering vastgelegd. Open de handmatige trigger om die te bekijken. In de oorspronkelijke uitvoering vind je het resultaat en het werk dat daaruit voortkwam. Een gewoon chatbericht heeft geen trigger nodig."
+  },
   "subscriptions": {
     "title": "Updates van een agent per e-mail ontvangen",
     "steps": [

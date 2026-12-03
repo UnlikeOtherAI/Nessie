@@ -56,6 +56,9 @@ export const AgentAutomationsPage = () => {
       <h3 id="check-trigger-history">{copy.history.title}</h3>
       <RichSteps items={copy.history.steps} />
 
+      <h3 id="one-time-starts">{copy.oneTimeStarts.title}</h3>
+      <p>{copy.oneTimeStarts.text}</p>
+
       <h2 id="subscribe-to-agent-emails">{copy.subscriptions.title}</h2>
       <RichSteps items={copy.subscriptions.steps} />
 

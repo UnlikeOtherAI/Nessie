@@ -84,6 +84,10 @@
       "Vanemale katsele kasuta <strong>Next page</strong> või muuda <strong>Items per page</strong>. Kui trigger vajab tähelepanu, järgi selle lehe juhiseid enne taas proovimist."
     ]
   },
+  "oneTimeStarts": {
+    "title": "Ühekordsed käivitused",
+    "text": "Ülesande või paigaldatud töövoo käivitamine salvestab ühekordse edastuse jaotises Haldus → Automatiseerimised. Selle nägemiseks avage käsitsi käivitatav päästik. Tulemust ja alanud töid näete algse käituse juures. Tavaline vestlussõnum ei vaja päästikut."
+  },
   "subscriptions": {
     "title": "Saada agenti uuendused e-posti teel",
     "steps": [

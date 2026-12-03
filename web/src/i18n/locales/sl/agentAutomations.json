@@ -84,6 +84,10 @@
       "Pri starejšem poskusu uporabite <strong>Naslednja stran</strong> ali spremenite <strong>Elementov na stran</strong>. Če sprožilec potrebuje pozornost, pred ponovnim poskusom upoštevajte navodila na njegovi strani."
     ]
   },
+  "oneTimeStarts": {
+    "title": "Enkratni zagoni",
+    "text": "Zagon opravila ali nameščenega delovnega toka zabeleži enkratno dostavo v razdelku Skrbništvo → Avtomatizacije. Odprite ročni sprožilec, da jo vidite. Rezultat in začeta opravila najdete v prvotnem zagonu. Običajno sporočilo v klepetu ne potrebuje sprožilca."
+  },
   "subscriptions": {
     "title": "Prejemajte posodobitve agenta po e-pošti",
     "steps": [

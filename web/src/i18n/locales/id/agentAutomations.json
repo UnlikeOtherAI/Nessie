@@ -84,6 +84,10 @@
       "Untuk percobaan yang lebih lama, gunakan <strong>Halaman berikutnya</strong> atau ubah <strong>Item per halaman</strong>. Jika pemicu memerlukan perhatian, ikuti petunjuk di halamannya sebelum mencoba lagi."
     ]
   },
+  "oneTimeStarts": {
+    "title": "Mulai satu kali",
+    "text": "Menjalankan tugas atau alur kerja yang terpasang mencatat pengiriman satu kali di Admin → Otomatisasi. Buka pemicu manual untuk melihatnya. Lihat proses awal untuk mengetahui hasil dan pekerjaan yang dimulainya. Pesan chat biasa tidak memerlukan pemicu."
+  },
   "subscriptions": {
     "title": "Dapatkan pembaruan agen melalui email",
     "steps": [

@@ -84,6 +84,10 @@
       "Za stariji pokušaj upotrijebite <strong>Sljedeća stranica</strong> ili promijenite <strong>Stavki po stranici</strong>. Ako okidač treba pažnju, slijedite uputstva na njegovoj stranici prije nego što ga ponovo pokušate pokrenuti."
     ]
   },
+  "oneTimeStarts": {
+    "title": "Jednokratno pokretanje",
+    "text": "Pokretanje obaveze ili instaliranog toka rada bilježi jednokratnu isporuku u Administracija → Automatizacije. Otvorite ručni okidač da je vidite. Pratite izvorno izvršenje za rezultat i poslove koje je pokrenulo. Obična poruka u razgovoru ne zahtijeva okidač."
+  },
   "subscriptions": {
     "title": "Primajte ažuriranja agenta e-poštom",
     "steps": [

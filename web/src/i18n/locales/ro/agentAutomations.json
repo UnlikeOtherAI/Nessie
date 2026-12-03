@@ -84,6 +84,10 @@
       "Pentru o încercare mai veche, folosiți <strong>Pagina următoare</strong> sau schimbați <strong>Elemente pe pagină</strong>. Dacă declanșatorul necesită atenție, urmați instrucțiunile de pe pagina lui înainte de a încerca din nou."
     ]
   },
+  "oneTimeStarts": {
+    "title": "Porniri unice",
+    "text": "Pornirea unei sarcini sau a unui flux de lucru instalat înregistrează o livrare unică în Administrare → Automatizări. Deschideți declanșatorul manual pentru a o vedea. În rularea inițială găsiți rezultatul și activitățile pornite de aceasta. Un mesaj obișnuit în chat nu are nevoie de declanșator."
+  },
   "subscriptions": {
     "title": "Primiți prin e-mail actualizările unui agent",
     "steps": [

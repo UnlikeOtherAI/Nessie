@@ -84,6 +84,10 @@
       "Pri staršom pokuse použite <strong>Ďalšia strana</strong> alebo zmeňte <strong>Počet položiek na stránku</strong>. Ak spúšťač potrebuje pozornosť, pred ďalším pokusom postupujte podľa pokynov na jeho stránke."
     ]
   },
+  "oneTimeStarts": {
+    "title": "Jednorazové spustenia",
+    "text": "Spustenie úlohy alebo nainštalovaného pracovného postupu zaznamená jednorazové doručenie v časti Správa → Automatizácie. Zobrazíte ho otvorením ručného spúšťača. Výsledok a začatú prácu nájdete v pôvodnom behu. Bežná správa v chate spúšťač nepotrebuje."
+  },
   "subscriptions": {
     "title": "Dostávajte aktualizácie agenta e-mailom",
     "steps": [

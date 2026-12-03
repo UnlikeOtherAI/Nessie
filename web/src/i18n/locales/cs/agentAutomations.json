@@ -84,6 +84,10 @@
       "U staršího pokusu použijte <strong>Další stránka</strong> nebo změňte <strong>Počet položek na stránku</strong>. Pokud spouštěč vyžaduje pozornost, před dalším pokusem postupujte podle pokynů na jeho stránce."
     ]
   },
+  "oneTimeStarts": {
+    "title": "Jednorázové spuštění",
+    "text": "Spuštění úkolu nebo nainstalovaného postupu zaznamená jednorázové doručení v části Administrace → Automatizace. Zobrazíte ho otevřením ručního spouštěče. Výsledek a následnou práci najdete u původního běhu. Běžná zpráva v chatu spouštěč nepotřebuje."
+  },
   "subscriptions": {
     "title": "Dostávejte novinky agenta e-mailem",
     "steps": [
