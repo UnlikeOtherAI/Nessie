@@ -7,7 +7,7 @@ import type { ExecutorCodingSessionSummary } from '@nessie/schemas'
 import { ticketWorkSessionOriginsOf } from './ticket-work-session-origins.js'
 import { wakeAdoptedTicketSession } from './ticket-work-session-intake.js'
 import { reconcileLocalTicketStartReceipt } from './ticket-work-session-start-receipt.js'
-import { clearPendingReviewerReport, readPendingReviewerReport,
+import { clearPendingReviewerReport, isAfterReviewerConflict, readPendingReviewerReport,
   type PendingReviewerReport } from './ticket-work-pending-reviewer-report.js'
 
 type StartEvidence = Pick<ExecutorCodingSessionSummary, 'sessionId' | 'ownerKey' | 'status' | 'turn'
@@ -16,7 +16,8 @@ type StartEvidence = Pick<ExecutorCodingSessionSummary, 'sessionId' | 'ownerKey'
 /** A signed positive report can settle an ambiguous journal receipt. Neither omission nor a title proves the launch. */
 export const reconcileReportedTicketStarts = async (tx: Prisma.TransactionClient, encryption: EncryptionKeyRingInput,
   executorId: string, evidence: readonly (StartEvidence & { agent?: ExecutorCodingSessionSummary['agent'] })[],
-  source: { commandId: string; pendingReview?: PendingReviewerReport } | { observedAt?: string }) => {
+  source: { commandId: string; pendingReview?: PendingReviewerReport }
+    | { observedAt?: string; scanStartedAt?: string; previousHeartbeat?: Date | null }) => {
   const onlyCommand = 'commandId' in source ? source.commandId : undefined
   const observedAt = 'observedAt' in source ? source.observedAt : undefined
   const rows = evidence.filter(row => row.localStartCommandId
@@ -38,9 +39,16 @@ export const reconcileReportedTicketStarts = async (tx: Prisma.TransactionClient
     const hasReview = command.ticketStartRole === 'reviewer' && command.ticketReviewKey
     const pinned = 'commandId' in source ? source.pendingReview : hasReview
       ? await readPendingReviewerReport(tx, binding.ticketWorkId, executorId, command.id, row.ownerKey) : undefined
-    const freshAt = pinned && observedAt && Date.parse(observedAt) > Date.parse(pinned.observedAt)
-      ? observedAt : undefined
-    if (pinned && (pinned.sessionId !== row.sessionId || (pinned.conflicted && !freshAt))) continue
+    if (pinned && pinned.sessionId !== row.sessionId) continue
+    if (pinned?.conflicted) {
+      if ('commandId' in source || !source.scanStartedAt) continue
+      // Pins written before the cutoff was stored can use the last signed heartbeat as a conservative upper bound.
+      const lastHeartbeat = pinned.conflictThrough || source.previousHeartbeat !== undefined ? source.previousHeartbeat
+        : (await tx.executor.findUnique({ where: { id: executorId }, select: { localMcpObservedAt: true } }))
+          ?.localMcpObservedAt
+      if (!isAfterReviewerConflict(pinned, source.scanStartedAt, lastHeartbeat)) continue
+    }
+    const freshAt = pinned && observedAt && Date.parse(observedAt) > Date.parse(pinned.observedAt) ? observedAt : undefined
     const pendingReview = pinned && freshAt && pinned.status !== 'closed'
       ? { ...pinned, observedAt: freshAt, status: row.status, turn: row.turn, conflicted: false } : pinned
     const assigned = await tx.executorCommand.findFirst({ where: { binding: { executorId },

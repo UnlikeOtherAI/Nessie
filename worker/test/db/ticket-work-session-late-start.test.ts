@@ -586,7 +586,7 @@ runDatabaseTest('a verified pre-ACK closure survives a later bridge disconnect',
     await assert.rejects(statusAccess())
   }, 'reviewer', 'review'))
 
-for (const source of ['heartbeat', 'paged inventory', 'definite failure'] as const) {
+for (const source of ['heartbeat', 'paged inventory', 'heartbeat after upgrade', 'definite failure'] as const) {
   runDatabaseTest(`a conflicted pre-ACK reviewer pin settles through ${source} without admitting a replacement`, () =>
     withDispatchedStart(async ({ body, commandId, computer, prisma, scope, statusAccess }) => {
       const startedAt = Date.now()
@@ -597,8 +597,10 @@ for (const source of ['heartbeat', 'paged inventory', 'definite failure'] as con
         root: 'nessie', sessionId, status: 'waiting_for_input' as const,
         title: 'Review complete', turn: 1, updatedAt: scan.toISOString(),
       })
-      const report = (sessionId: string, scan: Date) => computer.report([{ available: true, server: 'coding-sessions',
-        observedAt: scan.toISOString(), codingSessions: [summary(sessionId, scan)] }], scan)
+      const report = (sessionId: string, scan: Date, envelope = scan) => computer.report([{
+        available: true, server: 'coding-sessions', observedAt: scan.toISOString(),
+        codingSessions: [summary(sessionId, scan)],
+      }], envelope)
       const work = () => prisma.agentTicketWork.findUniqueOrThrow({ where: { id: scope.workId } })
       const command = () => prisma.executorCommand.findUniqueOrThrow({ where: { id: commandId } })
       const assertUnsettled = async () => {
@@ -610,7 +612,7 @@ for (const source of ['heartbeat', 'paged inventory', 'definite failure'] as con
         await assert.rejects(statusAccess())
       }
       await report(body.sessionId, at(0))
-      await report(replacement, at(1_000))
+      await report(replacement, at(1_000), at(1_500))
       const failure = source === 'definite failure' ? 'coding_session_model_unavailable' : 'EXECUTOR_COMMAND_UNKNOWN_OUTCOME'
       const receipt = () => computer.receipt(commandId, 'result_acknowledged', { success: false, code: failure })
       await receipt()
@@ -621,15 +623,27 @@ for (const source of ['heartbeat', 'paged inventory', 'definite failure'] as con
         await assertUnsettled()
         return
       }
-      await report(replacement, at(2_000))
+      await report(replacement, at(2_000), at(2_500))
       await assertUnsettled()
-      await computer.inventory([summary(replacement, at(3_000))], at(3_000), at(3_000))
+      await computer.inventory([summary(replacement, at(3_000))], at(3_000), at(3_000), at(3_000))
       await assertUnsettled()
-      // The freshly signed envelope does not refresh the older inventory page within it.
-      await computer.inventory([summary(body.sessionId, at(0))], at(0), at(4_000))
+      // The old inventory's managed read preceded the conflict. Native collection finished after it.
+      const oldSession = summary(body.sessionId, at(0))
+      await computer.inventory([oldSession], at(3_500), at(4_000), at(500))
       await assertUnsettled()
-      if (source === 'heartbeat') await report(body.sessionId, at(5_000))
-      else await computer.inventory([summary(body.sessionId, at(5_000))], at(5_000), at(5_000))
+      // A legacy completion timestamp cannot demonstrate when its managed read began.
+      await computer.inventory([oldSession], at(3_500), at(4_000))
+      await assertUnsettled()
+      // A queued heartbeat scan whose lower bound is still within the conflict cannot clear it either.
+      await report(body.sessionId, at(2_100), at(4_500))
+      await assertUnsettled()
+      if (source === 'heartbeat after upgrade') {
+        await prisma.$executeRaw`UPDATE agent_ticket_work SET session_origins =
+          session_origins #- '{pendingReviewerReport,conflictThrough}' WHERE id = ${scope.workId}::uuid`
+      }
+      if (source === 'paged inventory') {
+        await computer.inventory([summary(body.sessionId, at(5_000))], at(5_100), at(5_200), at(5_000))
+      } else await report(body.sessionId, at(5_000), at(5_200))
       await receipt()
       const current = await work()
       assert.deepEqual(current.sessionIds, [body.sessionId])
