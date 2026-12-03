@@ -8,6 +8,7 @@ import { decryptExecutorCommandJson } from './executor-command-codec.js'
 import { reviewedCodingSessionsServer } from './executor-coding-session-owner.js'
 import { consumeExecutorPrivateSessionOwner } from './executor-private-session-owner.js'
 import type { PreparedExecutorSessionStartAdmission } from './executor-private-session-admission.js'
+import { reconcileLocalTicketStartReceipt } from './ticket-work-session-start-receipt.js'
 import { verifyExecutorSessionCommandAuthority } from './executor-session-command-authority.js'
 
 const record = (value: unknown): value is Record<string, unknown> =>
@@ -25,7 +26,17 @@ export const validateExecutorSessionResult = async (
       select: { organization: { select: { externalOrgId: true } } },
     } } } } })
   if (!command || command.binding.operationKey !== 'mcp.call') return result
-  if (command.binding.executor.organization.externalOrgId === null) return result
+  if (command.binding.executor.organization.externalOrgId === null) {
+    if (command.binding.ticketWorkId && !command.binding.standingPolicyId && !command.binding.originalOwnerGeneration
+      && command.deliveryPayloadCiphertext && result.success === true && result.isError !== true) {
+      await reconcileLocalTicketStartReceipt(tx, {
+        executorId, workId: command.binding.ticketWorkId, ownerKey: command.binding.codingSessionOwnerKey,
+        server: reviewedCodingSessionsServer(command.binding.capabilityRevision.descriptor),
+        payload: decryptExecutorCommandJson(encryption, command.deliveryPayloadCiphertext), result,
+      })
+    }
+    return result
+  }
   if (!command.deliveryPayloadCiphertext) return WITHHELD_EXECUTOR_SESSION_RESULT
   const payload = decryptExecutorCommandJson(encryption, command.deliveryPayloadCiphertext)
   if (!record(payload.args)

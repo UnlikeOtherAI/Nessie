@@ -34,21 +34,27 @@ type SessionRecord = {
   taskId: string
 }
 
-export const closeTicketWorkSessionsInTransaction = async (
+const closeSessions = async (
   tx: Prisma.TransactionClient,
   records: readonly SessionRecord[],
   reason: ExecutorCodingSessionCloseReason,
   requestedByUserId: string | null,
+  release: boolean,
+  keepExecutorId?: string | null,
 ): Promise<void> => {
-  const withSessions = records.filter((record) => record.sessionIds.length > 0)
-  if (withSessions.length === 0) return
-  const stored = new Map((await tx.agentTicketWork.findMany({
-    where: { id: { in: withSessions.map((record) => record.id) } },
-    select: { id: true, sessionOrigins: true },
-  })).map((row) => [row.id, ticketWorkSessionOriginsOf(row.sessionOrigins)]))
-  for (const record of withSessions) {
-    const origins = stored.get(record.id) ?? {}
-    for (const sessionId of record.sessionIds) {
+  if (!records.length) return
+  // Take the same row lock as a returning start before deciding even an empty set.
+  // A caller may have read its work list before the Computer acknowledged that start.
+  const ids = Prisma.join(records.map(({ id }) => Prisma.sql`${id}::uuid`))
+  const current = await tx.$queryRaw<(SessionRecord & { sessionOrigins: Prisma.JsonValue })[]>(Prisma.sql`
+    SELECT id, agent_id AS "agentId", task_id AS "taskId", policy_id AS "policyId",
+      executor_id AS "executorId", session_ids AS "sessionIds", session_origins AS "sessionOrigins"
+    FROM agent_ticket_work WHERE id IN (${ids}) ORDER BY id FOR NO KEY UPDATE`)
+  for (const record of current) {
+    const origins = ticketWorkSessionOriginsOf(record.sessionOrigins)
+    const leaving = record.sessionIds.filter(id => !keepExecutorId
+      || (origins[id]?.executorId ?? record.executorId) !== keepExecutorId)
+    for (const sessionId of leaving) {
       const origin = origins[sessionId]
       const executorId = origin?.executorId ?? record.executorId
       const owner = await ticketWorkSessionOwner(tx, origin, record)
@@ -57,8 +63,14 @@ export const closeTicketWorkSessionsInTransaction = async (
         executorId, owner, reason, requestedByUserId, sessionIds: [sessionId],
       })
     }
+    if (release) await forgetTicketWorkSessionsInTransaction(tx, { sessionIds: leaving, workId: record.id })
   }
 }
+
+export const closeTicketWorkSessionsInTransaction = (
+  tx: Prisma.TransactionClient, records: readonly SessionRecord[],
+  reason: ExecutorCodingSessionCloseReason, requestedByUserId: string | null,
+): Promise<void> => closeSessions(tx, records, reason, requestedByUserId, false)
 
 /**
  * These sessions leave the record's live set: no report of them wakes it again, nor counts as its own.
@@ -76,14 +88,7 @@ export const forgetTicketWorkSessionsInTransaction = async (
 }
 
 /** Close the sessions these records started, each on its own machine, and forget them: each record is leaving it. */
-export const releaseTicketWorkSessionsInTransaction = async (
-  tx: Prisma.TransactionClient,
-  records: readonly SessionRecord[],
-  reason: ExecutorCodingSessionCloseReason,
-  requestedByUserId: string | null,
-): Promise<void> => {
-  await closeTicketWorkSessionsInTransaction(tx, records, reason, requestedByUserId)
-  for (const record of records) {
-    await forgetTicketWorkSessionsInTransaction(tx, { sessionIds: record.sessionIds, workId: record.id })
-  }
-}
+export const releaseTicketWorkSessionsInTransaction = (
+  tx: Prisma.TransactionClient, records: readonly SessionRecord[],
+  reason: ExecutorCodingSessionCloseReason, requestedByUserId: string | null, keepExecutorId?: string | null,
+): Promise<void> => closeSessions(tx, records, reason, requestedByUserId, true, keepExecutorId)
