@@ -1,5 +1,5 @@
 import type { HumanAuthorityAdmission } from '@nessie/runtime'
-import type { PrismaClient } from '@prisma/client'
+import type { DocumentPublicationOutcome, PrismaClient } from '@prisma/client'
 import { z } from 'zod'
 import { enqueueQueueJob } from '@nessie/db'
 import {
@@ -46,6 +46,7 @@ export type ApprovalForEffect = {
 export type ApprovalEffectResult = {
   note?: string
   retry?: boolean
+  documentPublicationOutcome?: DocumentPublicationOutcome
 }
 
 const AgentTodoTemplatePublishContextSchema = z.object({
@@ -170,7 +171,7 @@ export const runApprovalEffect = async (
         await resumeDeepCrmRunFromApproval(prisma, approval.id, deepCrmApprovalPresser(actorContext), humanAuthority),
       )
     case APPROVAL_ACTIONS.knowledgePagePublish:
-      return { note: 'legacy approval — request publication again' }
+      return { documentPublicationOutcome: 'review_required', note: 'legacy approval — request publication again' }
     case APPROVAL_ACTIONS.knowledgePagePublishV2:
       return runKnowledgePagePublishEffect(prisma, approval, actorContext)
     case APPROVAL_ACTIONS.agentTodoTemplatePublish:

@@ -1,7 +1,7 @@
 import type { HumanAuthorityAdmission } from '@nessie/runtime'
 import { approvalVisibilityWhere } from './approval-visibility.js'
 import { prepareApprovalEffectActor } from './approval-effect-authority.js'
-import { Prisma, type PrismaClient } from '@prisma/client'
+import { Prisma, type DocumentPublicationOutcome, type PrismaClient } from '@prisma/client'
 import { APPROVAL_ACTIONS, AuthorizedActionContextSchema, isAdminRole } from '@nessie/schemas'
 import { settleCommsRecordApprovalDeclined, settleCommsServiceApprovalDeclined } from '@nessie/team-admin'
 import { runApprovalEffect, approvalResumeEffect, deepCrmApprovalPresser,
@@ -29,6 +29,16 @@ export const deliverApprovalEffect = async (
   if (claimed.count !== 1) return
   const approval = await prisma.approvalRequest.findUniqueOrThrow({ where: { id: approvalId } })
   try {
+    // A crash between the page commit and delivery acknowledgement can leave work here.
+    // The publication receipt was written in the page transaction, even if the page has since changed.
+    if (approval.action === APPROVAL_ACTIONS.knowledgePagePublishV2 && approval.documentPublicationOutcome === 'published') {
+      await prisma.approvalRequest.updateMany({
+        where: { id: approvalId, effectClaimedAt: now, effectCompletedAt: null },
+        data: { effectCompletedAt: now, effectClaimedAt: null, effectRetryAt: null,
+          resolutionNote: `${approval.resolutionNote ? `${approval.resolutionNote} · ` : ''}effect: already published` },
+      })
+      return
+    }
     const original = AuthorizedActionContextSchema.parse(approval.effectActorContext)
     const actorContext = await prepareApprovalEffectActor(prisma, original, humanAuthority)
     if (actorContext.actor.actorId !== approval.resolverId
@@ -43,11 +53,13 @@ export const deliverApprovalEffect = async (
     const visible = await prisma.approvalRequest.count({ where: { id: approval.id,
       organizationId: actorContext.tenant.organizationId, AND: [approvalVisibilityWhere(actorContext)] } })
     if (visible !== 1) throw new Error('Original approval resolver can no longer access this decision')
+    let documentPublicationOutcome: DocumentPublicationOutcome | undefined
     let note: string | undefined
     let retry = false
     if (approval.status === 'approved') {
       const effect = await runApprovalEffect(prisma, { id: approval.id, action: approval.action,
         context: approval.context as Record<string, unknown> | null }, actorContext, humanAuthority, services)
+      documentPublicationOutcome = effect.documentPublicationOutcome
       note = effect.note
       retry = effect.retry ?? false
     } else if (approval.action === APPROVAL_ACTIONS.clientsBatchSend) {
@@ -74,7 +86,7 @@ export const deliverApprovalEffect = async (
     }
     await prisma.approvalRequest.updateMany({
       where: { id: approval.id, effectClaimedAt: now, effectCompletedAt: null },
-      data: { effectCompletedAt: new Date(), effectClaimedAt: null, effectRetryAt: null,
+      data: { documentPublicationOutcome, effectCompletedAt: new Date(), effectClaimedAt: null, effectRetryAt: null,
         ...(note ? { resolutionNote: `${approval.resolutionNote ? `${approval.resolutionNote} · ` : ''}effect: ${note}` } : {}) },
     })
   } catch (error) {
