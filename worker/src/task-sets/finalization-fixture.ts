@@ -3,8 +3,7 @@ import { Readable } from 'node:stream'
 import type { TestContext } from 'node:test'
 import { Prisma, PrismaClient, type TaskSet } from '@prisma/client'
 import { AuthorizedActionContextSchema } from '@nessie/schemas'
-import { writeAuditEntryInTransaction } from '@nessie/db'
-import { recordManualStartDelivery } from '@nessie/team-admin/trigger-sources'
+import { auditTaskSetMutation, recordManualStartDelivery } from '@nessie/team-admin'
 import type { FileService } from '@nessie/runtime'
 import type { ExecutionDependencies } from '../run/execute/types.js'
 
@@ -20,12 +19,8 @@ export const seedCompletedTaskSetStart = async (prisma: PrismaClient, set: TaskS
       kind: 'task_set_start', subjectId: set.id, actionKey: actor.actionContext.requestId,
       binding: { processor: set.processor, processorPin: set.processorPin },
     })
-    await writeAuditEntryInTransaction(tx, {
-      action: 'task_set.start', actorId: actor.actor.actorId, actorType: 'user',
-      organizationId: set.organizationId, requestId: actor.actionContext.requestId,
-      resourceId: set.id, resourceType: 'task_set', outcome: 'success',
-      metadata: { triggerDeliveryId: delivery.triggerDeliveryId, launchRevision: set.revision },
-    })
+    await auditTaskSetMutation(tx, actor, set.id, 'start', delivery.triggerDeliveryId,
+      { launchRevision: set.revision })
   })
 }
 
