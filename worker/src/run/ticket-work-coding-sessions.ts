@@ -33,7 +33,9 @@ import { deliveryReceipt, invalidateReview, type DeliveryObservation, type Deliv
 import { ticketWorkReviewTitle, type TicketWorkCodingScope } from './ticket-work-coding-scope.js'
 export { loadTicketWorkCodingScopes, ticketWorkReviewTitle, type TicketWorkCodingScope } from './ticket-work-coding-scope.js'
 import { writeTicketWorkCodingAudit } from './ticket-work-coding-audit.js'
-import { TICKET_MODEL_GUIDANCE, TICKET_ROLE_GUIDANCE, ticketModelCatalogText } from './ticket-coding-model-guidance.js'
+import {
+  TICKET_MODEL_GUIDANCE, TICKET_ROLE_GUIDANCE, ticketModelCatalogText, ticketSessionStartDescription,
+} from './ticket-coding-model-guidance.js'
 import { withdrawSeenSessionWakes } from '../control/ticket-work-session-withdraw.js'
 import { summarizeToolInput } from './tool-util.js'
 import type { AgenticToolResult } from './tools.js'
@@ -97,28 +99,6 @@ const ROLE_PROPERTY = {
   type: 'string',
 }
 
-const startDescription = (
-  facts: ExecutorCodingSessionsFacts, agents: readonly ExecutorCodingAgentName[], roots: readonly string[],
-  live: boolean, delivery: boolean,
-): string => [
-  'Start a coding agent for this ticket.',
-  TICKET_ROLE_GUIDANCE,
-  ...(live ? ['Call coding_session_list before selecting a model and effort for either role. '
-    + 'Use the provider evidence for the task, and record your reasoning in selectionReason.'] : [
-    'This computer has not reported a provider catalog. The configured options have unknown availability.',
-    codingChoiceGuidance(facts, agents),
-  ]),
-  'Put the goal, the ticket id and link, the acceptance criteria and the pull-request and merge rule in the task. '
-    + 'Then post one short ticket comment and end your turn. Nessie wakes you here when its turn ends. It works in '
-    + `one of these folders: ${roots.join(', ')}.`,
-  delivery ? 'Include the ticket link in the PR. Leave the PR open with auto-merge off until you authorize '
-    + 'the independently reviewed head.' : '',
-  'Once its pull request is open, start an independent review session with role "reviewer" using the reviewer '
-    + 'in your published instructions. Ask it to inspect the pull request adversarially, then send its concrete '
-    + 'findings to the implementing session with coding_session_send. A ticket holds '
-    + 'one implementing and one review session at a time.',
-].filter(Boolean).join(' ')
-
 /**
  * The seven, described for ticket work: each by its purpose, sessionId
  * optional with a role in its place, the start's title the ticket's; never a
@@ -154,7 +134,7 @@ export const ticketWorkCodingDescriptors = (
         .filter(([key]) => key !== 'title' && key !== 'model' && key !== 'effort'))
       return {
         ...descriptor,
-        description: startDescription(facts, agents, roots, live, delivery),
+        description: ticketSessionStartDescription(facts, agents, roots, live, delivery),
         inputSchema: {
           ...schema,
           properties: {

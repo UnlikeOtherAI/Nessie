@@ -1,5 +1,5 @@
-import type { ExecutorCodingAgentName, ExecutorCodingModelCatalog } from '@nessie/schemas'
-import { CODING_AGENT_LABELS } from './coding-session-tools.js'
+import type { ExecutorCodingAgentName, ExecutorCodingModelCatalog, ExecutorCodingSessionsFacts } from '@nessie/schemas'
+import { CODING_AGENT_LABELS, codingChoiceGuidance } from './coding-session-tools.js'
 import { frameUntrustedOutput } from './executor-result-presentation.js'
 
 export const TICKET_ROLE_GUIDANCE = 'Follow the published owner and agent instructions for this role, including AGENTS.md, '
@@ -18,6 +18,28 @@ export const TICKET_MODEL_GUIDANCE = [
   'After a preflight model refusal, refresh with coding_session_list. Retry once if another permitted choice satisfies the role instructions.',
   'After a start with an unknown outcome, reconcile the original session before attempting any replacement.',
 ].join(' ')
+
+export const ticketSessionStartDescription = (
+  facts: ExecutorCodingSessionsFacts, agents: readonly ExecutorCodingAgentName[], roots: readonly string[],
+  live: boolean, delivery: boolean,
+): string => [
+  'Start a coding agent for this ticket.',
+  TICKET_ROLE_GUIDANCE,
+  ...(live ? ['Call coding_session_list before selecting a model and effort for either role. '
+    + 'Use the provider evidence for the task, and record your reasoning in selectionReason.'] : [
+    'This computer has not reported a provider catalog. The configured options have unknown availability.',
+    codingChoiceGuidance(facts, agents),
+  ]),
+  'Put the goal, the ticket id and link, the acceptance criteria and the pull-request and merge rule in the task. '
+    + 'Then post one short ticket comment and end your turn. Nessie wakes you here when its turn ends. It works in '
+    + `one of these folders: ${roots.join(', ')}.`,
+  delivery ? 'Include the ticket link in the PR. Leave the PR open with auto-merge off until you authorize '
+    + 'the independently reviewed head.' : '',
+  'Once its pull request is open, start an independent review session with role "reviewer" using the reviewer '
+    + 'in your published instructions. Ask it to inspect the pull request adversarially, then send its concrete '
+    + 'findings to the implementing session with coding_session_send. A ticket holds '
+    + 'one implementing and one review session at a time.',
+].filter(Boolean).join(' ')
 
 export const ticketModelCatalogText = (
   catalog: ExecutorCodingModelCatalog | undefined, agents: readonly ExecutorCodingAgentName[],
