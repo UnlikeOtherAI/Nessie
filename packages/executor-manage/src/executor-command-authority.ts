@@ -1,3 +1,4 @@
+import { isLocalTicketAgent } from './executor-local-ticket-coding.js'
 import type { Prisma } from '@prisma/client'
 import { AuthorizedActionContextSchema, type AuthorizedActionContext } from '@nessie/schemas'
 import { prepareActorHumanAuthority, type HumanAuthorityAdmission } from '@nessie/runtime'
@@ -16,6 +17,10 @@ export const prepareExecutorCommandAuthority = async (
   const bound = Boolean(command.binding.executor.organization.externalOrgId)
   const parsed = AuthorizedActionContextSchema.safeParse(command.humanAuthority)
   if (!parsed.success) return { commandId: command.id }
+  if (command.binding.executor.organization.externalOrgId === null && isLocalTicketAgent(parsed.data)) {
+    // The delivery transaction rechecks the ticket's binding and the captured owner on that computer.
+    return { commandId: command.id, actorContext: parsed.data }
+  }
   if (!admission) return bound ? null : { commandId: command.id, actorContext: parsed.data }
   const prepared = await prepareActorHumanAuthority(admission, parsed.data, { fresh: true })
   // An outage leaves the exact pending command available for its next poll.

@@ -1,7 +1,8 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
-import type { AuthorizedActionContext } from '@nessie/schemas'
+import { isLocalTicketAgent } from './executor-local-ticket-coding.js'
 import { captureHumanAuthorityReference } from '@nessie/runtime'
-import { EXECUTOR_COMMAND_CANCELLED_RESULT, ExecutorCommandEnvelopeSchema, type ExecutorCommandEnvelope } from '@nessie/schemas'
+import { captureActorAuthorityReference, EXECUTOR_COMMAND_CANCELLED_RESULT, ExecutorCommandEnvelopeSchema,
+  type AuthorizedActionContext, type ExecutorCommandEnvelope } from '@nessie/schemas'
 import { decryptExecutorCommandJson, encryptExecutorCommandJson,
   executorCommandDigest, executorCommandArgumentDigest } from './executor-command-codec.js'
 import { assertExecutorMcpCallPayload } from './executor-coding-session-owner.js'
@@ -46,7 +47,9 @@ export const createExecutorCommand = async (
   await prisma.executorCommand.create({
     data: {
       argumentDigest: executorCommandArgumentDigest(payload),
-      humanAuthority: input.actorContext ? captureHumanAuthorityReference(input.actorContext) : Prisma.JsonNull,
+      humanAuthority: input.actorContext && isLocalTicketAgent(input.actorContext) && input.payload.owner
+        ? captureActorAuthorityReference(input.actorContext) as Prisma.InputJsonObject
+        : input.actorContext ? captureHumanAuthorityReference(input.actorContext) : Prisma.JsonNull,
       bindingId: input.bindingId,
       deliveryPayloadCiphertext: encryptExecutorCommandJson(input.encryptionSecret, payload),
       id: input.commandId,
