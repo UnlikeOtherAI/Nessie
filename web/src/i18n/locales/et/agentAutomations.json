@@ -31,6 +31,17 @@
       "<strong>Käsitsi</strong> — ainult siis, kui keegi vajutab nuppu <strong>Käivita kohe</strong>."
     ]
   },
+  "ticketTriggerStatus": {
+    "title": "Pileti päästiku olek",
+    "text": "Punane X määratud pileti päästiku kõrval tähendab, et reegel on peatatud või kasutuselt kõrvaldatud."
+  },
+  "inboxReaders": {
+    "title": "Postkasti lugejad",
+    "items": [
+      "Avage ühendatud e-posti konto. Valige jaotises <strong>Kaustatoimingud</strong> üks või mitu agenti loendis <strong>Postkasti lugejad</strong>.",
+      "Kui sisendkaust pärib toimingu, loeb iga valitud agent uusi kirju, millele tal on juurdepääs. Sisendkausta jaoks eraldi määratud toiming on ülimuslik. Postkasti vaiketoimingu taastamiseks tühjendage loend."
+    ]
+  },
   "schedule": {
     "title": "Pane agent ajastusele",
     "steps": [
@@ -73,6 +84,10 @@
       "Vanemale katsele kasuta <strong>Next page</strong> või muuda <strong>Items per page</strong>. Kui trigger vajab tähelepanu, järgi selle lehe juhiseid enne taas proovimist.",
       "Ava vestluses mõttekäigu logi, et näha, milline päästik käivituse algatas, kui sul on sellele juurdepääs."
     ]
+  },
+  "oneTimeStarts": {
+    "title": "Ühekordsed käivitused",
+    "text": "Ülesande või paigaldatud töövoo käivitamine salvestab ühekordse edastuse jaotises Haldus → Automatiseerimised. Selle nägemiseks avage käsitsi käivitatav päästik. Tulemust ja alanud töid näete algse käituse juures. Tavaline vestlussõnum ei vaja päästikut."
   },
   "subscriptions": {
     "title": "Saada agenti uuendused e-posti teel",

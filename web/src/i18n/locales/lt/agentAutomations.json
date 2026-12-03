@@ -31,6 +31,17 @@
       "<strong>Rankinis</strong> — tik tada, kai kas nors paspaudžia <strong>Paleisti dabar</strong>."
     ]
   },
+  "ticketTriggerStatus": {
+    "title": "Užduoties paleidiklio būsena",
+    "text": "Raudonas X šalia priskirtos užduoties paleidiklio reiškia, kad taisyklė pristabdyta arba galutinai išjungta."
+  },
+  "inboxReaders": {
+    "title": "Gautųjų laiškų skaitytojai",
+    "items": [
+      "Atidarykite prijungtą el. pašto paskyrą. Skiltyje <strong>Aplankų veiksmai</strong> pasirinkite vieną ar kelis agentus dalyje <strong>Gautųjų laiškų skaitytojai</strong>.",
+      "Jei gautųjų aplankas perima veiksmą, kiekvienas pasirinktas agentas skaito naujus laiškus, kuriuos gali pasiekti. Pirmenybė teikiama aplankui tiesiogiai nustatytam veiksmui. Išvalykite sąrašą, kad atkurtumėte numatytąjį pašto dėžutės veiksmą."
+    ]
+  },
   "schedule": {
     "title": "Nustatykite agentui tvarkaraštį",
     "steps": [
@@ -73,6 +84,10 @@
       "Senesniam bandymui naudokite <strong>Kitas puslapis</strong> arba pakeiskite <strong>Elementų puslapyje</strong> reikšmę. Jei paleidikliui reikia dėmesio, prieš bandydami dar kartą vykdykite jo puslapyje pateiktas instrukcijas.",
       "Pokalbyje atverkite mąstymo eigos žurnalą ir sužinokite, kuris paleidiklis pradėjo vykdymą, jei turite prieigą prie jo."
     ]
+  },
+  "oneTimeStarts": {
+    "title": "Vienkartiniai paleidimai",
+    "text": "Paleidus užduotį ar įdiegtą darbo eigą, Administravimas → Automatizavimas įrašomas vienkartinis pristatymas. Atidarykite rankinį paleidiklį, kad jį pamatytumėte. Pradiniame vykdyme rasite rezultatą ir pradėtus darbus. Įprastai pokalbio žinutei paleidiklio nereikia."
   },
   "subscriptions": {
     "title": "Gaukite agento naujienas el. paštu",

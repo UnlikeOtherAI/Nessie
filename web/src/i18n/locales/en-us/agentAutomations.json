@@ -31,6 +31,17 @@
       "<strong>Manual</strong> — only when somebody presses <strong>Run now</strong>."
     ]
   },
+  "ticketTriggerStatus": {
+    "title": "Ticket trigger status",
+    "text": "On an assigned ticket, a red X beside the trigger means the rule is paused or retired."
+  },
+  "inboxReaders": {
+    "title": "Inbox readers",
+    "items": [
+      "Open the connected email account. Under <strong>Folder actions</strong>, choose one or more agents in <strong>Inbox readers</strong>.",
+      "If the inbox inherits its action, each selected agent reads new mail it has access to. An explicit inbox action takes priority. Clear the list to restore the mailbox default."
+    ]
+  },
   "schedule": {
     "title": "Put an agent on a schedule",
     "steps": [
@@ -73,6 +84,10 @@
       "For an older attempt, use <strong>Next page</strong> or change <strong>Items per page</strong>. If the trigger needs attention, follow the instructions on its page before trying it again.",
       "Open the thought log in the conversation to see which trigger started the run, if you can access it."
     ]
+  },
+  "oneTimeStarts": {
+    "title": "One-time starts",
+    "text": "Starting a to-do or an installed workflow records a one-time delivery in Admin → Automations. Open the manual trigger to see the delivery. Follow the original run for its result and any work it started. Sending an ordinary chat message needs no trigger."
   },
   "subscriptions": {
     "title": "Get an agent’s updates by email",

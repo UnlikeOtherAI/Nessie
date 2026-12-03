@@ -31,6 +31,17 @@
       "<strong>Manual</strong> — només quan algú prem <strong>Executa ara</strong>."
     ]
   },
+  "ticketTriggerStatus": {
+    "title": "Estat del disparador del tiquet",
+    "text": "En un tiquet assignat, una X vermella al costat del disparador indica que la regla està en pausa o retirada."
+  },
+  "inboxReaders": {
+    "title": "Lectors de la safata d’entrada",
+    "items": [
+      "Obre el compte de correu connectat. A <strong>Accions de carpeta</strong>, tria un o més agents a <strong>Lectors de la safata d’entrada</strong>.",
+      "Si la safata hereta l’acció, cada agent seleccionat llegeix els missatges nous als quals té accés. Una acció específica de la safata té prioritat. Buida la llista per restaurar l’acció predeterminada de la bústia."
+    ]
+  },
   "schedule": {
     "title": "Posa un agent en una programació",
     "steps": [
@@ -73,6 +84,10 @@
       "Per a un intent més antic, fes servir <strong>Pàgina següent</strong> o canvia <strong>Elements per pàgina</strong>. Si el disparador necessita atenció, segueix les instruccions de la seva pàgina abans de tornar-ho a provar.",
       "Obre el registre del procés de pensament de la conversa per veure quin activador ha iniciat l’execució, si hi tens accés."
     ]
+  },
+  "oneTimeStarts": {
+    "title": "Execucions puntuals",
+    "text": "Quan inicies una tasca pendent o un flux de treball instal·lat, se’n registra un lliurament únic a Administració → Automatitzacions. Obre el disparador manual per veure’l. Consulta l’execució original per veure’n el resultat i el treball que ha iniciat. Enviar un missatge normal al xat no requereix cap disparador."
   },
   "subscriptions": {
     "title": "Rep les actualitzacions d’un agent per correu electrònic",
