@@ -14,8 +14,8 @@ import {
 } from '../../services/approvals.js'
 import { requireScope } from '../scopes.js'
 import type { McpToolContext, McpToolDefinition } from '../tool-context.js'
-import { agentCoreDocumentEditRefusal, documentPublicationPolicy } from '../../routes/knowledge-base-access.js'
-import { documentViewer } from './document-access.js'
+import { documentPublicationPolicy } from '../../routes/knowledge-base-access.js'
+import { coreDocumentEditRefusal, documentViewer } from './document-access.js'
 import { NOT_AVAILABLE, PAGE_UNREACHABLE } from './documents.js'
 
 /**
@@ -97,8 +97,8 @@ export const requestMcpDocumentPublication = async (
   if (!decision.allowed) return { error: `Knowledge base access denied: ${decision.reasonCode}` }
   const core = await isAgentCoreDocumentPage(context.prisma, existing.id)
   if (core) {
-    const refusal = await agentCoreDocumentEditRefusal(context.prisma, actor, core)
-    if (refusal) return { code: refusal.code, error: refusal.error }
+    const refusal = await coreDocumentEditRefusal(context, core)
+    if (refusal) return refusal
   }
 
   if ((expectedVersionId && versionId !== expectedVersionId)

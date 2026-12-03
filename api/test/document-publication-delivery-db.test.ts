@@ -5,7 +5,7 @@ import test, { type TestContext } from 'node:test'
 import Fastify from 'fastify'
 import { PrismaClient, type Prisma } from '@prisma/client'
 import { applyTransferMove, createNativeKnowledgeProvider } from '@nessie/knowledge'
-import type { HumanAuthorityAdmission, HumanAuthorityReceipt } from '@nessie/runtime'
+import { createUoaHumanAdmission, type HumanAuthorityAdmission, type HumanAuthorityReceipt } from '@nessie/runtime'
 import { APPROVAL_ACTIONS, parseProjectId, type UoaSessionIdentity } from '@nessie/schemas'
 import { requestMcpDocumentPublication } from '../src/mcp/tools/document-publish.js'
 import { getApprovalRequest, listApprovalRequests, resolveApprovalRequest } from '../src/services/approvals.js'
@@ -47,6 +47,31 @@ const fixture = async (t: TestContext, identity?: UoaSessionIdentity) => {
   const read = async () => (await provider.getPage(s.organizationId, page.id))!
   return { prisma, s, provider, author, page, ask, resolve, read, resolver, requester }
 }
+
+dbTest('a local paired agent can request publication of AGENTS.md while its owner has team access', async t => {
+  const f = await fixture(t)
+  const { prisma, s, requester } = f
+  const teamId = f.resolver.tenant.teamId!
+  const owner = await prisma.agent.create({ data: { organizationId: s.organizationId, teamId,
+    ownerUserId: s.userId, name: 'CTO', visibility: 'team' } })
+  await prisma.agentCoreDocument.create({ data: { agentId: owner.id, pageId: f.page.id, role: 'working_rules' } })
+  requester.humanAuthority = createUoaHumanAdmission(prisma)
+  const id = await f.ask()
+  assert.equal((await f.read()).publishedVersionId, null)
+  assert.equal(await f.resolve(id, requester.humanAuthority), 'effect: published')
+  assert.equal((await f.read()).publishedVersionId, f.page.latestVersion!.id)
+
+  await f.provider.updatePage(f.page.id, { ...f.author, body: 'Revised working rules' })
+  const next = await f.ask()
+  await prisma.teamMember.deleteMany({ where: { teamId, userId: s.userId } })
+  const refused = await requestMcpDocumentPublication(requester, f.page.id)
+  assert.ok('error' in refused, JSON.stringify(refused))
+  assert.equal(await prisma.approvalRequest.count({ where: { organizationId: s.organizationId } }), 2)
+  await f.resolve(next, requester.humanAuthority)
+  const approval = await prisma.approvalRequest.findUniqueOrThrow({ where: { id: next } })
+  assert.equal(approval.documentPublicationOutcome, 'denied')
+  assert.equal((await f.read()).publishedVersionId, f.page.latestVersion!.id)
+})
 
 dbTest('metadata edits keep the version but require a fresh approval for the new revision', async t => {
   const f = await fixture(t)
