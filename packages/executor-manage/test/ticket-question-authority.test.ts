@@ -11,8 +11,8 @@ test('both ticket operations recheck the work, computer, role, opt-in and caller
   const agentId = randomUUID(), organizationId = randomUUID(), workId = randomUUID(), threadId = randomUUID()
   const actor = AuthorizedActionContextSchema.parse({ actor: { actorType: 'user', actorId: randomUUID() },
     tenant: { teamId, organizationId }, actionContext: { requestId: 'ticket' } })
-  const facts = { ticketQuestions: true, agents: ['claude'], allowedToolCount: 1,
-    configDigest: 'sha256:' + 'a'.repeat(64), environmentNames: [], permissionMode: { claude: 'acceptEdits', codex: 'default' },
+  const facts = { ticketQuestions: true as true | undefined, agents: ['claude'], allowedToolCount: 1,
+    configDigest: 'sha256:' + 'a'.repeat(64), environmentNames: [], permissionMode: { claude: 'acceptEdits' },
     rootNames: ['repo'], serverName: 'coding-sessions' }
   const binding = { operationKey: 'mcp.call', ticketWorkId: workId, executorId, runId,
     capabilityRevision: { descriptor: { codingSessions: facts } }, executor: { organization: { externalOrgId: null } } }
@@ -42,7 +42,7 @@ test('both ticket operations recheck the work, computer, role, opt-in and caller
       origin.executorId = randomUUID()
       await assert.rejects(check())
       origin.executorId = executorId
-      facts.ticketQuestions = false
+      facts.ticketQuestions = undefined
       await assert.rejects(check())
       facts.ticketQuestions = true
       work.trigger.enabled = false
