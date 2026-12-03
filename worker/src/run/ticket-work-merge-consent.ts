@@ -39,6 +39,7 @@ export async function priorMergeAuthorization(tx: Prisma.TransactionClient,
   if (consent.mergeCommit) return consent.mergeCommit === merge.mergeCommit ? prior : undefined
 
   // If no earlier read saw this merge, the original authorization and grant must still cover its possible time.
+  if (prior.checks !== checks.proof) return
   const { last } = mergeTimeBounds(merge.mergedAt)
   if (consent.withdrawnAt && Date.parse(consent.withdrawnAt) <= last) return
   if (prior.connectionId !== target.connectionId || prior.sourceId !== target.sourceId) return
