@@ -53,6 +53,22 @@ databaseTest('bound human starts use a private home’s owning team and exact ki
   await db.run.update({ where: { id: todoRun.id }, data: { triggerMessageId: todo.id } })
   await assertRunAdmission(db, todoCandidate)
 
+  const destination = await db.channel.create({ data: {
+    label: 'Project conversation', slug: `project-${randomUUID()}`, organizationId, projectId,
+    teamId, type: 'standard', visibility: 'public',
+  } })
+  try {
+    const target = await db.thread.create({ data: { channelId: destination.id } })
+    const child = await db.run.create({ data: {
+      agentId, threadId: target.id, launchParentRunId: todoRun.id,
+    } })
+    await assertRunAdmission(db, { agentId, threadId: target.id, runId: child.id })
+  } finally {
+    await db.run.deleteMany({ where: { thread: { channelId: destination.id } } })
+    await db.thread.deleteMany({ where: { channelId: destination.id } })
+    await db.channel.delete({ where: { id: destination.id } })
+  }
+
   const mailId = randomUUID()
   const mailReceipt = await createReceipt({ kind: 'mailbox_dispatch', subjectId: mailId, threadId })
   await db.agentMailboxMessage.create({ data: {

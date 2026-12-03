@@ -44,6 +44,7 @@ export const lockRunTriggerContributors = async (tx: Prisma.TransactionClient, r
 
 const owningTeam = channelOwningTeamIdSql(Prisma.raw('c'))
 const runOwningTeam = channelOwningTeamIdSql(Prisma.raw('run_channel'))
+const parentOwningTeam = channelOwningTeamIdSql(Prisma.raw('parent_channel'))
 const launchOrigin = (selectedTeam: Prisma.Sql) => Prisma.sql`
   COALESCE(
     CASE WHEN c.system_channel_type = 'system_agent' AND origin.message_id IS NOT NULL THEN
@@ -64,9 +65,18 @@ const launchOrigin = (selectedTeam: Prisma.Sql) => Prisma.sql`
     END,
     launch_task_set_room_mail_admission(origin.agent_id, origin.actor_id, origin.message_id,
       t.id, c.id, c.organization_id, ${selectedTeam}, fence.cutoff),
-    launch_origin_is_admitted(origin.run_id, origin.agent_id, origin.principal_id, origin.actor_id,
-      origin.message_id, origin.trigger_id, origin.delivery_id, origin.parent_id,
-      t.id, c.id, c.organization_id, c.team_id, fence.cutoff)
+    CASE WHEN EXISTS (
+      SELECT 1 FROM runs parent
+      JOIN threads parent_thread ON parent_thread.id = parent.thread_id
+      JOIN channels parent_channel ON parent_channel.id = parent_thread.channel_id
+      WHERE parent.id = origin.parent_id AND parent.id IS DISTINCT FROM origin.run_id
+        AND parent_channel.organization_id = c.organization_id AND ${parentOwningTeam} = ${selectedTeam}
+        AND launch_run_has_evidence(parent.id, fence.cutoff) AND launch_run_contributors_current(parent.id)
+    ) THEN true ELSE
+      launch_origin_is_admitted(origin.run_id, origin.agent_id, origin.principal_id, origin.actor_id,
+        origin.message_id, origin.trigger_id, origin.delivery_id, NULL,
+        t.id, c.id, c.organization_id, c.team_id, fence.cutoff)
+    END
   )
 `
 
