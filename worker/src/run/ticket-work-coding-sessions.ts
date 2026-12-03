@@ -225,7 +225,8 @@ const ticketSessions = async (
     // agent, released when the work left, or closed in the heartbeat intake (T5) â€” and stays out.
     if (!recorded.includes(session.sessionId) && !origins[session.sessionId] && role && session.status !== 'closed') {
       const live = await appendTicketWorkSession(prisma, {
-        executorId: scope.executorId, agentId: scope.agentId, actorUserId: scope.actorUserId, contextId: scope.contextId,
+        executorId: scope.executorId, agentId: scope.agentId,
+        actorUserId: scope.actorUserId, contextId: scope.contextId,
         ...(role === 'reviewer' ? { role } : {}), sessionId: session.sessionId, workId: scope.workId,
       }, 'report')
       if (!live) continue

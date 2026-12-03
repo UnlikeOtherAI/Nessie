@@ -140,7 +140,9 @@ runDatabaseTest('a local Computer completes a dispatched ticket start after reas
   }))
 
 runDatabaseTest('a local start receipt survives worker loss before ticket reassignment', () =>
-  withDispatchedStart(async ({ acknowledge, assign, body, closes, editorId, executorId, expectAccessRefused, prisma, scope }) => {
+  withDispatchedStart(async ({
+    acknowledge, assign, body, closes, editorId, executorId, expectAccessRefused, prisma, scope,
+  }) => {
     const { sessionId } = body
     const work = () => prisma.agentTicketWork.findUniqueOrThrow({ where: { id: scope.workId } })
     await acknowledge()
