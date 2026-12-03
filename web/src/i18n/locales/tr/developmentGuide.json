@@ -71,7 +71,7 @@
       "İletişim kutusu <strong>Codex başlatılıyor…</strong> yazar, ardından oturumu açar. Takip mesajları gönderin; bir turu durdurmak için <strong>Kesintiye uğrat</strong>’a, oturumu sonlandırmak için <strong>Kapat</strong>’a basın; tıpkı diğer oturumlarda olduğu gibi."
     ],
     "assistant": "Seçiçinde Personal Assistant’s model under its <strong>ayarlar → Model</strong>. Eğer that model runs üzerinde bir local host, check that host olur online. The başlat dialog uses Codex üzerinde selected computer. Eğer başlat needs approval veya Nessie cannot tell whether Codex başladı, select <strong>Açın konuşma</strong> ve check assistant’s reply before starting again.",
-    "before": "Allow sizin Personal Assistant üzerinde computer under <strong>ajanlar</strong>. Eğer <strong>yeni session</strong> olur unavailable, follow mesaj üzerinde computer’s sayfa. Bring bir offline computer back online, resume bir paused computer içinde Nessie Computer, veya ekle bir allowed folder if it olur missing. Eğer başlat istek failed içiçinde reach Nessie ve dialog offers <strong>Deneyin again</strong>, use it içiçinde retry same istek."
+    "before": "Allow sizin Personal Assistant üzerinde computer under <strong>ajanlar</strong>. Eğer <strong>yeni session</strong> olur unavailable, follow mesaj üzerinde computer’s sayfa. Bring bir offline computer back online, resume bir paused computer içinde Nessie Computer, veya ekle bir allowed folder if it olur missing. Eğer başlat istek failed içiçinde reach Nessie ve dialog offers <strong>Deneyin again</strong>, use it içiçinde retry same istek. Bilgisayar klasörü açamıyorsa alt klasörü düzeltin veya başka bir klasör seçip oturumu yeniden başlatın."
   },
   "answer": {
     "title": "Bir oturumun sorduğuna yanıt verin",

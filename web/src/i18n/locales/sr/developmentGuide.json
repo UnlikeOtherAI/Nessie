@@ -71,7 +71,7 @@
       "Dijalog prikazuje <strong>Pokretanje Codex-a na …</strong>, pa otvara sesiju. Šaljite dodatne poruke, pritisnite <strong>Prekini</strong> da zaustavite krug, i <strong>Zatvori</strong> da je završite, kao i kod svake sesije."
     ],
     "assistant": "Izaberite model Osobnog pomoćnika u njegovim <strong>Postavke → Model</strong>. Ako se taj model pokreće na lokalnom hostu, proverite je li host na mreži. Dijalog pokretanja koristi Codex na odabranom računaru. Ako pokretanje treba odobrenje ili Nessie ne može utvrditi je li Codex pokrenut, izaberite <strong>Otvori razgovor</strong> i proverite odgovor pomoćnika prije ponovog pokretanja.",
-    "before": "Dozvolite svom Osobnom pomoćniku na računaru u odeljku <strong>Agenti</strong>. Ako <strong>Nova sesija</strong> nije dostupna, slijedite poruku na stranici računari. Vratite računar izvan mreže na mrežu, nastavite pauzirano računar u Nessie Computeru ili dodajte dopuštenu mapu ako nedostaje. Ako zahtjev za pokretanje nije stigao do Nessieja i dijalog nudi <strong>Pokušaj ponovo</strong>, koristite ga za ponovni pokušaj istog zahtjeva."
+    "before": "Dozvolite svom Osobnom pomoćniku na računaru u odeljku <strong>Agenti</strong>. Ako <strong>Nova sesija</strong> nije dostupna, slijedite poruku na stranici računari. Vratite računar izvan mreže na mrežu, nastavite pauzirano računar u Nessie Computeru ili dodajte dopuštenu mapu ako nedostaje. Ako zahtjev za pokretanje nije stigao do Nessieja i dijalog nudi <strong>Pokušaj ponovo</strong>, koristite ga za ponovni pokušaj istog zahtjeva. Ako računar ne može da otvori fasciklu, ispravite potfasciklu ili izaberite drugu fasciklu i ponovo pokrenite sesiju."
   },
   "answer": {
     "title": "Odgovorite na ono što sesija traži",

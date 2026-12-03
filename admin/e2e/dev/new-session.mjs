@@ -100,6 +100,18 @@ export const checkNewSession = async (browser, output) => {
     await dialog.getByRole('button', { name: 'Start', exact: true }).waitFor()
     await shot('refused')
 
+    await open(page, 'start=ready&outcome=folder-unreachable')
+    dialog = await fillForm(page, { path: 'apps/unavailable' })
+    await dialog.getByRole('button', { name: 'Start', exact: true }).click()
+    await dialog.getByRole('alert').getByText('This computer couldn’t open web/apps/unavailable.', { exact: false }).waitFor()
+    await dialog.locator('#dev-new-session-path').fill('apps/admin')
+    await dialog.getByRole('button', { name: 'Start', exact: true }).click()
+    await at(page, `/dev/${STUDIO}/${STARTED}`)
+    const [unreachable, corrected] = (await sent(page)).bodies
+    assert.notEqual(unreachable.id, corrected.id, 'a corrected folder is a new start')
+    assert.equal(corrected.path, 'apps/admin')
+    assert.equal(corrected.prompt, unreachable.prompt)
+
     // The assistant is busy: nothing started, and why.
     await open(page, 'start=ready&outcome=busy')
     dialog = await fillForm(page)

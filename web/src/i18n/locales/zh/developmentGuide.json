@@ -71,7 +71,7 @@
       "对话框会显示<strong>正在 … 上启动 Codex</strong>，然后打开该会话。与任何会话一样，你可以发送后续消息，按下<strong>中断</strong>以停止本轮，按下<strong>关闭</strong>以结束会话。"
     ],
     "assistant": "在 Personal Assistant 的 <strong>Settings → Model</strong> 下选择模型。如果模型在本地主机运行，请确认主机在线。启动对话框会在选定计算机上使用 Codex。如果启动需要批准，或 Nessie 无法确认 Codex 是否启动，请选择 <strong>Open the conversation</strong>，查看助手回复后再启动。",
-    "before": "在计算机的 <strong>Agents</strong> 下允许你的 Personal Assistant。如果 <strong>New session</strong> 不可用，请按照计算机页面上的消息操作。让离线计算机重新上线，在 Nessie Computer 中恢复暂停的计算机，或添加缺失的允许文件夹。如果启动请求未到达 Nessie 且对话框提供 <strong>Try again</strong>，请使用它重试同一请求。"
+    "before": "在计算机的 <strong>Agents</strong> 下允许你的 Personal Assistant。如果 <strong>New session</strong> 不可用，请按照计算机页面上的消息操作。让离线计算机重新上线，在 Nessie Computer 中恢复暂停的计算机，或添加缺失的允许文件夹。如果启动请求未到达 Nessie 且对话框提供 <strong>Try again</strong>，请使用它重试同一请求。 如果电脑无法打开该文件夹，请修正子文件夹或选择其他文件夹，然后重新启动会话。"
   },
   "answer": {
     "title": "回答会话提出的问题",
