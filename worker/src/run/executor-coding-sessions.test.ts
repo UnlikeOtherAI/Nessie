@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import type { PrismaClient } from '@prisma/client'
-import { AuthorizedActionContextSchema, type ExecutorCodingSessionsFacts } from '@nessie/schemas'
+import { AuthorizedActionContextSchema, TICKET_WORK_PURPOSE, type ExecutorCodingSessionsFacts } from '@nessie/schemas'
 
 import { ticketWorkCodingDescriptors } from './ticket-work-coding-sessions.js'
 import { CODING_SESSION_TOOL_NAMES } from './coding-session-tools.js'
@@ -102,27 +102,66 @@ const harness = (reply: (sent: Sent, index: number) => ExecutorCommandOutcome, c
   return { ended, sent, sessions }
 }
 
+const questionEvent = { reason: 'reminder', text: 'Question available', at: '2026-12-01T12:00:00.000Z',
+  session: { sessionId: SESSION, deliveryId: OTHER, turn: 2, questionId: `req-${SESSION}` } }
+const questionRow = (events: unknown[] = [questionEvent]) => ({
+  interactive: false, actorContext: { actionContext: { purpose: TICKET_WORK_PURPOSE, ticketWorkId: OWNER } },
+  message: { role: 'system', metadata: { ticketWorkKickoff: { workId: OWNER, events } } },
+})
+const pendingChecks = (rows: () => unknown[]) => codingWaitRunChecks({
+  run: { findUnique: async () => ({ createdAt: new Date(0), principalUserId: null, threadId: 'thread-1' }) },
+  runThreadPendingMessage: { findMany: async () => rows() },
+} as unknown as Pick<PrismaClient, 'run' | 'runThreadPendingMessage'>, {
+  agentId: 'agent-1', runId: 'run-1', ticketWorkId: OWNER,
+})
+
+test('only a system kickoff made entirely of questions for the polled ticket session can wait', async () => {
+  const row = questionRow()
+  const steers = [
+    questionRow([questionEvent, { ...questionEvent, reason: 'thread_message' }]),
+    questionRow([{ ...questionEvent, session: { ...questionEvent.session, sessionId: OTHER } }]),
+    questionRow([{ ...questionEvent, session: { sessionId: SESSION, turn: 2, deliveryId: OTHER } }]),
+    questionRow([]),
+    { ...row, interactive: true },
+    { ...row, message: { ...row.message, role: 'user' } },
+    { ...row, actorContext: { actionContext: { ticketWorkId: OWNER } } },
+    { ...row, message: { ...row.message, metadata: { ticketWorkKickoff: { workId: OTHER, events: [questionEvent] } } } },
+  ]
+  for (const steer of steers) assert.equal(await pendingChecks(() => [row, steer]).personWrote(SESSION), true)
+  assert.equal(await pendingChecks(() => [questionRow([questionEvent, questionEvent])]).personWrote(SESSION), false)
+})
+
 test('a ticket wait reads and answers the original question using its native and host IDs', async () => {
   const enabled = { ...facts, ticketQuestions: true }
   const descriptors = ticketWorkCodingDescriptors(enabled, { allowedRootNames: ['nessie'], codingAgents: ['codex'] })
   const sent: Record<string, unknown>[] = []
+  const pending: unknown[] = []
+  let now = 0
   const question = { status: 'pending', turn: 2, requestId: SESSION, providerRequestId: '19',
     questions: [{ id: 'engine', question: 'Which engine?', options: [{ label: 'SQLite' }] }] }
   const sessions = createExecutorCodingSessions({
     facts: enabled, ticket: true, descriptors,
-    call: async (_, args) => { sent.push(args); return answer({ sessionId: SESSION, status: 'working', turn: 2,
-      providerQuestion: question }, 'row') },
-    endRecord: async () => {}, personWrote: async () => false, stopRequested: async () => false,
+    ...pendingChecks(() => pending),
+    call: async (_, args) => {
+      sent.push(args)
+      if (sent.length === 1) {
+        pending.push(questionRow())
+        return answer({ sessionId: SESSION, status: 'working', turn: 2 }, 'row-first')
+      }
+      return answer({ sessionId: SESSION, status: 'working', turn: 2, providerQuestion: question }, 'row')
+    },
+    endRecord: async () => {},
+    timing: { now: () => now, pollMs: 5_000, sleep: async (ms) => { now += ms } },
   })
   const read = await sessions.execute(CODING_SESSION_TOOL_NAMES.wait, { sessionId: SESSION }, 'read')
   assert.match(read.output, /Which engine/)
-  assert.equal(sent.length, 1)
+  assert.equal(sent.length, 2)
   assert.equal(sent[0]?.tool, 'session_question_status')
   assert.equal((sent[0]?.arguments as Record<string, unknown>).role, 'implementer')
   const fields = { sessionId: SESSION, role: 'implementer', requestId: SESSION, providerRequestId: '19',
     answers: [{ questionId: 'engine', values: ['SQLite'] }] }
   await sessions.execute(CODING_SESSION_TOOL_NAMES.answer, fields, 'answer')
-  assert.deepEqual(sent[1], { server: facts.serverName, tool: 'session_question_answer', arguments: fields })
+  assert.deepEqual(sent[2], { server: facts.serverName, tool: 'session_question_answer', arguments: fields })
   const ordinary = harness(() => { throw new Error('An owner-only tool list cannot forward a ticket reply') })
   assert.equal((await ordinary.sessions.execute(CODING_SESSION_TOOL_NAMES.answer, fields, 'unoffered')).success, false)
 })
