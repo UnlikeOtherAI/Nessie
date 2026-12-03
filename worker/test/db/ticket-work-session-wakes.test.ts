@@ -4,7 +4,8 @@ import { randomUUID, sign } from 'node:crypto'
 import type { PrismaClient } from '@prisma/client'
 import { localFixtureAdmission } from '../../test-harness/local-human-authority.js'
 import {
-  canonicalExecutorPayload, exchangeExecutorSessionViews, EXECUTOR_HEARTBEAT_FRESHNESS_MS, localTicketSessionsInTransaction,
+  canonicalExecutorPayload, exchangeExecutorSessionViews, EXECUTOR_HEARTBEAT_FRESHNESS_MS,
+  localTicketSessionsInTransaction,
 } from '@nessie/executor-manage'
 import { ticketWorkCodingSessionContext, TICKET_WORK_SWEEP_TOPIC, type ExecutorLocalMcpReport } from '@nessie/schemas'
 

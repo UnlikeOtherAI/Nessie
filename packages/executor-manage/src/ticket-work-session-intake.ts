@@ -205,7 +205,8 @@ const intakeSessionReport = async (
   const previous = previousBridge?.codingSessions ?? []
   // Relay first sightings and ticket starts use the server clock. Leave the signed heartbeat's
   // full clock-skew allowance between those timestamps and the machine's scan.
-  const previousScanAt = previousBridge?.codingSessions === undefined ? -Infinity : Date.parse(previousBridge.observedAt)
+  const previousScanAt = previousBridge?.codingSessions === undefined
+    ? -Infinity : Date.parse(previousBridge.observedAt)
   const historicalCutoff = nextComplete && observedAt !== undefined && observedAt > previousScanAt
     ? new Date(observedAt - EXECUTOR_HEARTBEAT_FRESHNESS_MS) : null
   const seen = new Set([...previous, ...next].map((session) => session.sessionId))
