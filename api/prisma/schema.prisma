@@ -5577,6 +5577,7 @@ model Run {
   @@index([threadId, createdAt])
   @@index([triggerId, createdAt])
   @@index([taskSetControllerDeliveryId])
+  @@index([drainedTriggerDeliveryIds], type: Gin, map: "runs_drained_trigger_delivery_ids_idx")
   @@index([ticketWorkId])
   @@index([restartOfRunId])
   @@index([continuationOfRunId])
@@ -6186,6 +6187,7 @@ model RunThreadPendingMessage {
   mailboxMessage    AgentMailboxMessage?  @relation(fields: [mailboxMessageId], references: [id], onDelete: SetNull)
 
   @@index([agentId, messageId, principalUserId])
+  @@index([triggerDeliveryId])
   @@index([todoTemplateId])
   @@index([threadId, seq])
   @@map("run_thread_pending_messages")
@@ -6915,6 +6917,7 @@ model WorkflowRun {
   @@index([installationId, createdAt(sort: Desc)])
   @@index([organizationId, status, createdAt(sort: Desc)])
   @@index([triggerId, createdAt(sort: Desc)])
+  @@index([triggerDeliveryId])
   @@index([parentRunId, createdAt(sort: Desc)])
   @@index([retriedFromWorkflowRunId, createdAt(sort: Desc)])
   @@index([originChannelId, createdAt(sort: Desc)])
@@ -20304,5 +20307,6 @@ model IndependentRunAdmissionReceipt {
   triggerDeliveryIds String[] @default([]) @map("trigger_delivery_ids") @db.Uuid
   run         Run     @relation(fields: [runId], references: [id], onDelete: Cascade)
 
+  @@index([triggerDeliveryIds], type: Gin, map: "independent_run_admission_receipts_trigger_delivery_ids_idx")
   @@map("independent_run_admission_receipts")
 }

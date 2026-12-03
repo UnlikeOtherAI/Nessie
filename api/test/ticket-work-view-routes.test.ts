@@ -589,7 +589,8 @@ dbTest('members and org admins see delegation without private work or actor meta
     assert.deepEqual(owner.data.delegated, [])
     assert.equal(owner.data.history[0]?.agentName, 'PRIVATE-CTO-SENTINEL')
     assert.deepEqual((await read<BoardTicketWorkRecord>(app, boardUrl)).data.inactiveAssignments, [{
-      taskId: s.working.id, rules: [{ id: privateRule.id, name: 'PRIVATE-ASSIGNMENT-SENTINEL', removed: false, status: 'paused' }],
+      taskId: s.working.id,
+      rules: [{ id: privateRule.id, name: 'PRIVATE-ASSIGNMENT-SENTINEL', removed: false, status: 'paused' }],
     }])
   })
 })

@@ -4,7 +4,9 @@ import test, { type TestContext } from 'node:test'
 
 import { Prisma, PrismaClient } from '@prisma/client'
 import { createNativeKnowledgeProvider } from '@nessie/knowledge'
-import { documentTriggerPendingKey, DocumentChangedStoredConfigSchema, TRIGGER_DOCUMENT_DISPATCH_TOPIC } from '@nessie/schemas'
+import {
+  documentTriggerPendingKey, DocumentChangedStoredConfigSchema, TRIGGER_DOCUMENT_DISPATCH_TOPIC,
+} from '@nessie/schemas'
 
 import {
   documentTriggerOnPagePublished,
@@ -344,7 +346,9 @@ runDatabaseTest('a watched save opens one quiet window; everything else opens no
   await provider.updatePage(s.specId, { ...s.scope, body: '<p>Login v2</p>' })
   await provider.updatePage(s.specId, { ...s.scope, body: '<p>Login v3</p>' })
   const pendingKey = async (id: string) => {
-    const { launchRevision } = await prisma.agentTrigger.findUniqueOrThrow({ where: { id }, select: { launchRevision: true } })
+    const { launchRevision } = await prisma.agentTrigger.findUniqueOrThrow({
+      where: { id }, select: { launchRevision: true },
+    })
     return documentTriggerPendingKey(id, s.specId, launchRevision)
   }
   const jobs = await pendingJobs(prisma, onSave.id)
