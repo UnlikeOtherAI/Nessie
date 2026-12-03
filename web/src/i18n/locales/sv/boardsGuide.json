@@ -39,7 +39,7 @@
     "title": "Tavlans inställningar",
     "text": [
       "Öppna en tavla och välj <strong>Konfigurera</strong> → <strong>Tavlans inställningar…</strong>. Flikarna är <strong>Allmänt</strong>, <strong>Kolumner</strong>, <strong>Bevakare</strong>, <strong>Etiketter</strong>, <strong>Typer</strong> och <strong>Anslutna källor</strong>. Under <strong>Allmänt</strong> byter du namn på tavlan, ändrar dess ikon och väljer <strong>Gör till standard</strong> för att göra den till tavlan som projektet öppnas på.",
-      "Välj ett annat team som du är medlem i under delning i tavlans inställningar och spara läs- eller redigeringsbehörighet. Teamet hittar tavlan i projektkatalogen. Bara det ursprungliga teamet kan ändra eller ta bort åtkomsten."
+      "Öppna Delning i tavlans inställningar och tryck på delningsknappen. Välj ett team du tillhör i dialogrutan och ge läs- eller redigeringsbehörighet. Upprepa för varje team. Tabellen visar alla team med åtkomst. Bara det ursprungliga teamet kan ändra eller ta bort åtkomsten på teamets rad. Mottagarna öppnar tavlan från Projekt → Bläddra bland alla projekt."
     ]
   },
   "columns": {

@@ -1,5 +1,11 @@
 {
   "boardSharing": {
+    "share": "Condividi bacheca",
+    "first": "Condividi con il primo team",
+    "sharedTeams": "Team con accesso",
+    "edit": "Modifica accesso",
+    "editTeam": "Modifica l’accesso di {{team}}",
+    "notShared": "Questa bacheca non è ancora stata condivisa con altri team.",
     "title": "Condivisione",
     "intro": "Condividi questa bacheca con un altro team di cui fai parte. Solo il team di origine può modificare la condivisione.",
     "team": "Team",

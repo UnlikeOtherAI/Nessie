@@ -39,7 +39,7 @@
     "title": "Pano ayarları",
     "text": [
       "Bir panoyu açın ve <strong>Yapılandır</strong> → <strong>Pano ayarları…</strong>’nı seçin. Sekmeleri <strong>Genel</strong>, <strong>Sütunlar</strong>, <strong>İzleyiciler</strong>, <strong>Etiketler</strong>, <strong>Türler</strong> ve <strong>Bağlı kaynaklar</strong>’dır. <strong>Genel</strong> sekmesinde panoyu yeniden adlandırır, simgesini değiştirir ve projenin açıldığı pano olması için <strong>Varsayılan yap</strong>’ı seçersiniz.",
-      "Panonun paylaşım ayarlarında üyesi olduğunuz başka bir takımı seçip görüntüleme veya düzenleme iznini kaydedin. Takım panoyu proje dizininde bulur. Erişimi yalnızca panonun sahibi olan takım değiştirebilir veya kaldırabilir."
+      "Pano ayarlarında Paylaşım bölümünü açıp paylaşma düğmesine basın. Açılan pencerede üyesi olduğunuz bir takımı seçip görüntüleme veya düzenleme izni verin. Her takım için bunu tekrarlayın. Erişimi olan her takım tabloda ayrı bir satırda görünür. Yalnızca panonun sahibi olan takım ilgili satırdan erişimi değiştirebilir veya kaldırabilir. Alıcı takımlar panoyu Projeler → Tüm projelere göz at bölümünden açar."
     ]
   },
   "columns": {

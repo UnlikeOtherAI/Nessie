@@ -1,5 +1,11 @@
 {
   "boardSharing": {
+    "share": "Partager le tableau",
+    "first": "Partager avec une première équipe",
+    "sharedTeams": "Équipes ayant accès",
+    "edit": "Modifier l’accès",
+    "editTeam": "Modifier l’accès de {{team}}",
+    "notShared": "Ce tableau n’a encore été partagé avec aucune équipe.",
     "title": "Partage",
     "intro": "Partagez ce tableau avec une autre équipe dont vous faites partie. Seule l’équipe d’origine peut modifier le partage.",
     "team": "Équipe",

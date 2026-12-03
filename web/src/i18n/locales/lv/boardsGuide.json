@@ -39,7 +39,7 @@
     "title": "Dēļa iestatījumi",
     "text": [
       "Atveriet dēli un izvēlieties <strong>Konfigurēt</strong> → <strong>Dēļa iestatījumi…</strong>. Tā cilnes ir <strong>Vispārīgi</strong>, <strong>Kolonnas</strong>, <strong>Novērotāji</strong>, <strong>Etiķetes</strong>, <strong>Veidi</strong> un <strong>Savienotie avoti</strong>. Cilnē <strong>Vispārīgi</strong> pārdēvējat dēli, mainat tā ikonu un izvēlaties <strong>Padarīt par noklusējumu</strong>, lai tas būtu dēlis, kurā projekts atveras.",
-      "Dēļa kopīgošanas iestatījumos izvēlieties citu komandu, kuras dalībnieks esat, un saglabājiet skatīšanas vai rediģēšanas tiesības. Komanda dēli atradīs projektu katalogā. Tikai sākotnējā komanda var mainīt vai atsaukt piekļuvi."
+      "Dēļa iestatījumos atveriet kopīgošanu un nospiediet kopīgošanas pogu. Dialoglodziņā izvēlieties komandu, kuras dalībnieks esat, un piešķiriet skatīšanas vai rediģēšanas tiesības. Atkārtojiet katrai komandai. Tabulā katrai komandai ar piekļuvi ir sava rinda. Tikai sākotnējā komanda attiecīgajā rindā var mainīt vai atsaukt piekļuvi. Saņēmēji atver dēli sadaļā Projekti → Pārlūkot visus projektus."
     ]
   },
   "columns": {

@@ -39,7 +39,7 @@
     "title": "Issettjar tal-bord",
     "text": [
       "Iftaħ bord u agħżel <strong>Ikkonfigura</strong> → <strong>Issettjar tal-bord…</strong>. It-tabs tiegħu huma <strong>Ġenerali</strong>, <strong>Kolonni</strong>, <strong>Osservaturi</strong>, <strong>Tikketti</strong>, <strong>Tipi</strong> u <strong>Sorsi konnessi</strong>. Fuq <strong>Ġenerali</strong> tibdel l-isem tal-bord, tibdel l-ikona tiegħu, u tagħżel <strong>Agħmlu predefinit</strong> biex isir il-bord li fuqu jinfetaħ il-proġett.",
-      "Fis-settings tal-qsim tal-bord, agħżel tim ieħor li int membru tiegħu u ssejvja l-permess biex jara jew jeditja. It-tim isib il-bord fid-direttorju tal-proġetti. It-tim oriġinali biss jista’ jibdel jew ineħħi l-aċċess."
+      "Fis-settings tal-bord, iftaħ il-qsim u agħfas il-buttuna biex taqsam il-bord. Fit-tieqa, agħżel tim li int membru tiegħu u agħtih permess biex jara jew jeditja l-bord. Irrepeti għal kull tim. It-tabella turi t-timijiet kollha li għandhom aċċess. It-tim oriġinali biss jista’ jibdel jew ineħħi l-aċċess mir-ringiela tat-tim. It-timijiet li jirċievu l-bord jiftħuh minn Proġetti → Ibbrawżja l-proġetti kollha."
     ]
   },
   "columns": {

@@ -39,7 +39,7 @@
     "title": "Cilësimet e tabelës",
     "text": [
       "Hapni një tabelë dhe zgjidhni <strong>Konfiguro</strong> → <strong>Cilësimet e tabelës…</strong>. Skedat e saj janë <strong>Të përgjithshme</strong>, <strong>Kolonat</strong>, <strong>Vëzhguesit</strong>, <strong>Etiketat</strong>, <strong>Llojet</strong> dhe <strong>Burimet e lidhura</strong>. Te <strong>Të përgjithshme</strong> e riemërtoni tabelën, ndryshoni ikonën dhe zgjidhni <strong>Bëje parazgjedhje</strong> për ta bërë tabelën ku hapet projekti.",
-      "Te cilësimet e ndarjes së tabelës, zgjidhni një ekip tjetër ku bëni pjesë dhe ruani lejen për shikim ose redaktim. Ekipi do ta gjejë tabelën në listën e projekteve. Vetëm ekipi fillestar mund ta ndryshojë ose heqë qasjen."
+      "Te cilësimet e tabelës, hapni ndarjen dhe shtypni butonin për ta ndarë. Në dritaren që hapet, zgjidhni një ekip ku bëni pjesë dhe jepini leje për të parë ose redaktuar. Përsëriteni për çdo ekip. Lista ka një rresht për çdo ekip me qasje. Vetëm ekipi fillestar mund ta ndryshojë ose ta heqë qasjen nga ai rresht. Ekipet e hapin tabelën te Projektet → Shfleto të gjitha projektet."
     ]
   },
   "columns": {

@@ -39,7 +39,7 @@
     "title": "Configuració del tauler",
     "text": [
       "Obre un tauler i tria <strong>Configura</strong> → <strong>Configuració del tauler…</strong>. Les seves pestanyes són <strong>General</strong>, <strong>Columnes</strong>, <strong>Observadors</strong>, <strong>Etiquetes</strong>, <strong>Tipus</strong> i <strong>Fonts connectades</strong>. A <strong>General</strong> pots canviar el nom del tauler, la icona, i triar <strong>Defineix com a predeterminat</strong> perquè sigui el tauler on s'obre el projecte.",
-      "A la configuració de compartició del tauler, tria un altre equip del qual formes part i desa el permís de lectura o edició. L’equip trobarà el tauler al directori de projectes. Només l’equip original pot canviar o retirar l’accés."
+      "A la configuració del tauler, obriu Compartició i premeu el botó per compartir. Al diàleg, trieu un equip del qual formeu part i doneu-li accés de lectura o edició. Repetiu-ho per a cada equip. La taula mostra tots els equips amb accés. Només l’equip original pot canviar o retirar l’accés des de la fila corresponent. Els equips obren el tauler des de Projectes → Explora tots els projectes."
     ]
   },
   "columns": {

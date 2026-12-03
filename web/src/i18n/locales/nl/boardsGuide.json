@@ -39,7 +39,7 @@
     "title": "Bordinstellingen",
     "text": [
       "Open een bord en kies <strong>Configureren</strong> → <strong>Bordinstellingen…</strong>. De tabbladen zijn <strong>Algemeen</strong>, <strong>Kolommen</strong>, <strong>Volgers</strong>, <strong>Labels</strong>, <strong>Typen</strong> en <strong>Gekoppelde bronnen</strong>. Op <strong>Algemeen</strong> hernoem je het bord, wijzig je het pictogram en kies je <strong>Als standaard instellen</strong> om het het bord te maken waarop het project opent.",
-      "Kies in de deelinstellingen van het bord een ander team waarvan je lid bent en sla de lees- of bewerkrechten op. Het team vindt het bord in de projectlijst. Alleen het oorspronkelijke team kan de toegang wijzigen of intrekken."
+      "Open Delen in de bordinstellingen en klik op de deelknop. Kies in het venster een team waarvan je lid bent en geef het lees- of bewerkrechten. Herhaal dit voor elk team. Elk team met toegang heeft een eigen rij in de tabel. Alleen het oorspronkelijke team kan de toegang in die rij wijzigen of intrekken. Ontvangende teams openen het bord via Projecten → Door alle projecten bladeren."
     ]
   },
   "columns": {

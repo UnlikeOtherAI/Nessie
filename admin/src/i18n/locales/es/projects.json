@@ -1,5 +1,11 @@
 {
   "boardSharing": {
+    "share": "Compartir tablero",
+    "first": "Compartir con el primer equipo",
+    "sharedTeams": "Equipos con acceso",
+    "edit": "Editar acceso",
+    "editTeam": "Editar el acceso de {{team}}",
+    "notShared": "Este tablero aún no se ha compartido con ningún equipo.",
     "title": "Compartir",
     "intro": "Comparte este tablero con otro equipo al que pertenezcas. Solo el equipo original puede cambiar el acceso.",
     "team": "Equipo",
