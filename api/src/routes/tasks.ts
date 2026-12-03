@@ -6,8 +6,7 @@ import { attributionFromActorContext } from '@nessie/runtime'
 import {
   type UoaRosterDeps,
   type ProjectTaskRecord, publishTaskUpdated, readPersonColours, repaintProjectBoards,
-  taskTeamScope, triageWritableTasksWhere,
-  TicketSearchCursorError,
+  taskTeamScope, TicketSearchCursorError, triageWritableTasksWhere,
 } from '@nessie/team-admin'
 import {
   ArchiveDoneTasksBodySchema,
