@@ -124,6 +124,10 @@ try {
     const [withoutAvatar] = await calls(page, '/api/mcp/agent-access/decide')
     assert.equal(withoutAvatar.body.teamAvatarConsent, undefined)
 
+    await open(page, 'oauth', '&avatar=stale')
+    await mail.waitFor()
+    assert.equal(await avatar.count(), 0, 'the displayed UOA team must match the offer')
+
     // The linked request expires while the server's earlier resume lookup still lists it.
     // Dismissal stays final even if that lookup settles after the dialog closes.
     for (const button of ['Done', 'Close']) {
