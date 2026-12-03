@@ -149,6 +149,7 @@ export const runAgentTriggerUpdateTool = async (
   await emitWorkerAuditEvent(context.prisma, member.actorContext, {
     action: 'trigger.updated',
     metadata: { fields: Object.keys(args).filter((key) => key !== 'triggerId'),
+      triggerAuditVisibility: triggerVisibilityOf(trigger) === 'private' ? 'private' : updated.visibility,
       ...(visibilityChanged ? { visibility: updated.visibility } : {}) },
     outcome: 'success',
     resourceId: trigger.id,
