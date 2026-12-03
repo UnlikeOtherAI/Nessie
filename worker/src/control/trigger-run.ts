@@ -427,8 +427,8 @@ export const queueTriggerRun = async (
       })
 
       // Scheduled/trigger runs respect the same per-(agent, thread) claim as
-      // chat replies: with a run already in flight the kickoff message pends
-      // for the batched follow-up instead of spawning a concurrent run. The
+      // chat replies: with a run already in flight the kickoff message waits
+      // for its own follow-up instead of spawning a concurrent run. The
       // delivery/trigger bookkeeping below still records the fire.
       const claim = await claimThreadRunOrPend(tx, {
         agentId: input.trigger.agentId,
@@ -438,8 +438,7 @@ export const queueTriggerRun = async (
           channelId: input.trigger.targetChannelId,
           interactive: false,
           messageId: message.id,
-          // Copied onto the batched follow-up run when this fire ends up as
-          // the latest pending row at drain time.
+          // Keeps this delivery with its own follow-up at drain time.
           triggerId: input.trigger.id,
           triggerDeliveryId: delivery.id,
           ...(scheduledTodo ? { todoTemplateId: scheduledTodo.todoTemplateId } : {}),

@@ -117,6 +117,10 @@ Every unattended fire builds its identity in one place,
   live act and runs as the person who pressed it. Only the owner can press a
   private trigger's.
 
+When the conversation is busy, each trigger delivery waits its turn and runs
+with its own kickoff, delivery and captured authority. Consecutive ordinary
+conversation turns still drain together in arrival order.
+
 A team-wide schedule carries nobody, so it does not read client records, which
 are read as the person a run carries
 ([Clients reads](clients-crm-records.md#reads)). A schedule that needs them is
@@ -171,6 +175,10 @@ a migrated `DATABASE_URL` exported:
   identity the queued run carries, and what a change of visibility moves.
 - `worker/src/control/trigger-identity.test.ts`: the execution origin of a
   private trigger of each type and of a team-wide schedule.
+- `worker/test/db/trigger-resource-permissions.test.ts`: scheduler, webhook and
+  open-event runs read a shared document and check a private stored file
+  against the queued identity and current grant. The busy-thread case checks
+  FIFO delivery and ordinary conversation batching.
 - `admin/test/trigger-visibility.test.ts`: when the editor asks and what it
   posts.
 

@@ -262,10 +262,8 @@ export const dispatchAgentTrigger = async (
       })
 
       // Same per-(agent, thread) claim as the worker's chat/trigger paths:
-      // with a run already in flight the kickoff message pends for the batched
-      // follow-up instead of spawning a concurrent run — the fire is batched,
-      // not dropped. The pending row carries the trigger linkage so the drain
-      // can attach it to the follow-up run.
+      // with a run already in flight the kickoff waits for its own follow-up.
+      // The pending row keeps the delivery and its actor context together.
       const claim = await claimThreadRunOrPend(tx, {
         agentId,
         threadId: threadTarget.threadId,
