@@ -15,7 +15,8 @@ export const offerTeamAvatarConsent = (deps: RouteDeps, actor: AuthorizedActionC
   const identity = actor.actionContext.uoaIdentity
   const { organizationId, teamId } = actor.tenant
   if (actor.actor.actorType !== 'user' || actor.actionContext.agentCredentialId || !teamId
-    || !identity?.assuranceCredentialId || identity.tokenVersion === null || !deps.config.api.publicUrl) return undefined
+    || !identity?.assuranceCredentialId || identity.tokenVersion === null
+    || !deps.config.api.publicUrl) return undefined
   // UOA allows this grant only for the first-party Nessie product binding.
   if (agentGrantSettings(agentGrantDeps(deps))?.sourceDomain !== 'api.nessie.works'
     || agentGrantResource(deps.config.api.publicUrl) !== 'https://api.nessie.works/mcp') return undefined

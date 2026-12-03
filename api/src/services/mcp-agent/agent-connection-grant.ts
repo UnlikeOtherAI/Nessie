@@ -3,7 +3,8 @@ import { createHash, randomUUID } from 'node:crypto'
 import type { Prisma, PrismaClient, UoaAssuranceCredential } from '@prisma/client'
 import {
   agentGrantResource, decryptWithKeyRing, encryptWithKeyRing, issueUoaAgentGrant, loadUoaDelegatedIdentitySettings,
-  renewUoaAgentGrant, revokeUoaAgentGrant, toEncryptionKeyRing, UoaOrgRequestRejectedError, UoaOrgRequestUnavailableError,
+  renewUoaAgentGrant, revokeUoaAgentGrant, toEncryptionKeyRing,
+  UoaOrgRequestRejectedError, UoaOrgRequestUnavailableError,
   type EncryptionKeyRingInput, type UoaAgentGrantRenewal, type UoaAssuranceResolver,
   type UoaDelegatedIdentitySettings, type UoaOrgRequestDeps,
 } from '@nessie/runtime'

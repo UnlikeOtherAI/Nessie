@@ -31,7 +31,8 @@ export const replaceAgentTeamAvatar = async (
     || actor.actor.actorId !== credential.userId || actor.tenant.organizationId !== credential.organizationId
     || actor.tenant.teamId !== credential.teamId || !identity?.assuranceCredentialId || identity.tokenVersion === null
     || !original || identity.assuranceCredentialId !== original.assuranceCredentialId
-    || identity.organizationId !== original.organizationId || identity.teamId !== original.teamId) return grantRequired()
+    || identity.organizationId !== original.organizationId
+    || identity.teamId !== original.teamId) return grantRequired()
 
   const settings = agentGrantSettings(deps)
   if (!settings) return unavailable()

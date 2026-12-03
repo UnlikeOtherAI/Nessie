@@ -99,7 +99,8 @@ export const registerMcpAgentConsentRoutes = (app: FastifyInstance, deps: RouteD
       // screen the program could not simply claim, so it is what they check.
       redirectHost: new URL(pending.redirectUri).host,
       requestedScopes: pending.requestedScopes,
-      teamAvatarConsent: !progress && selectedResource ? offerTeamAvatarConsent(deps, actorContext, pending.id) : undefined,
+      teamAvatarConsent: !progress && selectedResource
+        ? offerTeamAvatarConsent(deps, actorContext, pending.id) : undefined,
     })
   })
 
