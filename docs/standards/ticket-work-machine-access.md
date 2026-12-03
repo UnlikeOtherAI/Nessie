@@ -36,10 +36,13 @@ A session the ticket released stays out of its working set.
 
 Removing the agent from a local computer also queues closure of its ticket
 sessions there. An unreported session is covered by its original binding.
-If the worker stops after the computer acknowledges a start, its receipt records
-the session's computer and owner for cleanup. The ticket can use that session
-in a coding role once the original worker identifies the role. Removing access
-also closes an acknowledged session after its run and binding have expired.
+Before sending a local start, the ticket worker saves its selected role on the
+command. If the worker stops, the computer’s successful receipt can restore
+the session as implementer or reviewer while the ticket is active and the
+original binding still grants access. Older commands without a saved role
+retain the session ID and owner for cleanup until the original worker confirms
+the role. Removing access also closes an acknowledged session after its run
+and binding have expired.
 Restoring access leaves the close pending until the computer confirms it.
 
 Each bound machine has its own toolset and ticket coding scope. Capabilities and
