@@ -57,6 +57,7 @@ export const taskKeys = {
   ticketSearch: (search: string) => ['tasks', 'ticket-search', search] as const,
   ticketSearchAll: ['tasks', 'ticket-search'] as const,
   boardWorkAll: ['tasks', 'board-work'] as const,
+  boardWorkForProject: (projectId: string) => ['tasks', 'board-work', projectId] as const,
   boardWork: (projectId?: string, boardId?: string) =>
     ['tasks', 'board-work', projectId ?? 'none', boardId ?? 'none'] as const,
 }

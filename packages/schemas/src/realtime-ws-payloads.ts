@@ -247,6 +247,7 @@ export type DashboardUpdatedEvent = z.infer<typeof DashboardUpdatedEventSchema>
  */
 export const BoardUpdatedEventSchema = z.object({
   projectId: z.string().uuid(),
+  ticketRulesChanged: z.literal(true).optional(),
 })
 export type BoardUpdatedEvent = z.infer<typeof BoardUpdatedEventSchema>
 
