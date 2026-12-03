@@ -115,6 +115,11 @@ databaseTest('a private trigger is its owner\'s and runs as them; a team-wide on
       const defaultSchedule = await create({ type: 'interval', name: 'Default interval',
         targetThreadId: threads[2]!.id, config: { interval_minutes: 60, sentry: {} } })
       assert.equal(defaultSchedule.visibility, 'private')
+      for (const action of ['pause', 'resume']) {
+        const response = await app.inject({ method: 'POST', url: `/api/triggers/${defaultSchedule.id}/${action}` })
+        assert.equal(response.statusCode, 200, response.body)
+        assert.equal(response.json().data.status, action === 'pause' ? 'paused' : 'active')
+      }
       const defaultWebhook = await create({ type: 'webhook', name: 'Default webhook', targetThreadId: threads[2]!.id })
       assert.equal(defaultWebhook.visibility, 'team')
       assert.deepEqual((await stored(defaultWebhook.id))['authorizerOrigin'], originOf(owner!))

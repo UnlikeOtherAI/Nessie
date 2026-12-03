@@ -137,6 +137,12 @@ export const prepareTriggerResume = async (
     throw new TriggerResumeError('Repair this schedule\'s saved launch identity before resuming it.')
   }
 
+  const checkSavedProject = async (tx: Prisma.TransactionClient) => {
+    if (origin.projectId && !await tx.project.count({ where: {
+      id: origin.projectId, organizationId: origin.organizationId, deletedAt: null,
+      ...projectInTeamWhere(origin.teamId),
+    } })) throw new TriggerResumeError('Restore the saved project before resuming.')
+  }
   if (organization.externalOrgId) {
     if (!admission || !origin.uoaIdentity) throw new TriggerResumeError('Reauthorize the saved trigger grant.')
     const { receipt, decision } = await admission.prepare(origin, { fresh: true })
@@ -153,10 +159,7 @@ export const prepareTriggerResume = async (
         || !live.entitlements.teamIds.includes(origin.teamId)) {
         throw new TriggerResumeError('The original trigger grant is no longer active.')
       }
-      if (origin.projectId && !await tx.project.count({ where: {
-        id: origin.projectId, organizationId: origin.organizationId, deletedAt: null,
-        ...projectInTeamWhere(origin.teamId),
-      } })) throw new TriggerResumeError('Restore the saved project before resuming.')
+      await checkSavedProject(tx)
       if (!await tx.channelMember.count({ where: { channelId, userId } })) {
         throw new TriggerResumeError('Add the person back to the target channel before resuming.')
       }
@@ -180,7 +183,6 @@ export const prepareTriggerResume = async (
       ? prisma.team.findFirst({
           where: {
             id: origin.teamId,
-            ...(origin.projectId ? { projectId: origin.projectId } : {}),
             members: { some: { userId } },
             project: { organizationId: input.organizationId },
           },
@@ -197,4 +199,5 @@ export const prepareTriggerResume = async (
   if (!channelMember) {
     throw new TriggerResumeError('Add the person back to the target channel before resuming.')
   }
+  return checkSavedProject
 }
