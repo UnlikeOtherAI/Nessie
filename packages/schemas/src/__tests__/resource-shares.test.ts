@@ -92,7 +92,20 @@ test('resource share closes scope, tenant and lifecycle invariants', () => {
   }).success, false)
   assert.equal(ResourceShareRecordSchema.safeParse({
     ...activeBoardShare(),
+    recipientTeamId: IDS.sourceTeam,
+  }).success, false)
+  const sameOrganisation = {
+    ...activeBoardShare(),
+    recipientOrganizationId: IDS.sourceOrg,
     recipientExternalOrgId: 'uoa-org-source',
+  }
+  assert.equal(ResourceShareRecordSchema.safeParse(sameOrganisation).success, true,
+    'a board may be shared with another team in the same organisation')
+  assert.equal(ResourceShareRecordSchema.safeParse({
+    ...sameOrganisation,
+    scope: 'project',
+    targetBoardId: null,
+    boardId: null,
   }).success, false)
   assert.equal(ResourceShareRecordSchema.safeParse({
     ...activeBoardShare(),
