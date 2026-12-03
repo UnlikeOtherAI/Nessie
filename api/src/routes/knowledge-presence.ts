@@ -155,6 +155,7 @@ export const registerKnowledgePresenceRoutes = (
     const snapshot: CollabPresenceSnapshot = await collectCollabPresence({
       resourceId: pageId,
       requestFrom,
+      sleep: deps.waitForPresenceReplies,
       publishRequest: () => requestCollabPresence(presence, {
         organizationId, resourceId: pageId, fromClientId: requestFrom,
       }),

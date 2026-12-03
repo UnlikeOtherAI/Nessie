@@ -130,7 +130,7 @@ databaseTest('concurrent suggestion reads enqueue one job and disclose only read
 })
 
 databaseTest('suggestions refresh on new activity after the full cooldown and return a racing claim', async t => {
-  const { prisma, agent, home, clock, model, load, drain, refresh, advance, addMessage } = await suggestionHome(t)
+  const { prisma, agent, home, clock, model, refresh, advance, addMessage } = await suggestionHome(t)
   await addMessage()
   await refresh()
   advance()
@@ -157,20 +157,23 @@ databaseTest('suggestions refresh on new activity after the full cooldown and re
   clock.now = new Date(clock.now.getTime() + 1)
   await refresh()
   assert.equal(model.calls, 3, 'changed history regenerates exactly one hour after the previous attempt')
+})
 
+databaseTest('a racing run releases the claimed suggestion window until the run ends', async t => {
+  const { prisma, agent, home, model, load, drain, clock, refresh, addMessage } = await suggestionHome(t)
   // A run that starts between the claim and the job: nothing to ask, and the
   // window is handed back, as a read that saw the run would never have spent it.
-  advance()
+  await addMessage()
   await prisma.thread.create({ data: { channelId: home.channel.id, agentId: agent.id } })
   await load()
   const racingRun = await prisma.run.create({
     data: { agentId: agent.id, threadId: home.thread.id, status: 'running' },
   })
   await drain()
-  assert.equal(model.calls, 3, 'a job never asks while a run is answering')
+  assert.equal(model.calls, 0, 'a job never asks while a run is answering')
   await prisma.run.update({ where: { id: racingRun.id }, data: { status: 'completed', finishedAt: clock.now } })
   await refresh()
-  assert.equal(model.calls, 4, 'the released window is claimed again once the run ends')
+  assert.equal(model.calls, 1, 'the released window is claimed again once the run ends')
 })
 
 databaseTest('edited history, disclosure and membership changes invalidate cached suggestions', async t => {

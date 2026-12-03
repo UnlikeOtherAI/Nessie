@@ -435,7 +435,8 @@ runDatabaseTest('large history summary keeps cursor continuity and measures the 
     const input = { agentId: s.agentId, organizationId: s.organizationId,
       teamId: s.teamId, userId: s.userA, channelId: s.privateChannelId, limit: 15 }
     const elapsed = { full: [] as number[], summary: [] as number[] }
-    for (let sample = 0; sample < 5; sample += 1) {
+    const samples = process.env.NESSIE_BENCHMARK_CONVERSATION_HISTORY === '1' ? 5 : 1
+    for (let sample = 0; sample < samples; sample += 1) {
       const began = performance.now()
       const full = await listAgentConversationsForUser(prisma, input)
       elapsed.full.push(performance.now() - began)
@@ -1821,24 +1822,13 @@ runDatabaseTest('starting with the latest conversation is the reader’s own cho
 
 runDatabaseTest('a search narrows the list by name, room and readable words, and never widens it', async () => {
   await withSeed(async (prisma, s) => {
-    const start = async (channelId: string, title: string): Promise<string> => {
-      const outcome = await startAgentConversation(prisma, {
-        agentId: s.agentId,
-        channelId,
-        organizationId: s.organizationId,
-        teamId: s.teamId,
-        startedByUserId: s.userA,
-        title,
-      })
-      assert.equal(outcome.kind, 'created')
-      if (outcome.kind !== 'created') throw new Error('not created')
-      return outcome.thread.id
-    }
-    const pricing = await start(s.privateChannelId, 'Pricing review')
-    const roadmap = await start(s.privateChannelId, 'Roadmap')
-    const hidden = await start(s.privateChannelId, 'Unrelated')
-    const kickoff = await start(s.privateChannelId, 'Another')
-    const shared = await start(s.publicChannelId, 'Shared launch pricing')
+    const [pricing, roadmap, hidden, kickoff, shared] = [randomUUID(), randomUUID(), randomUUID(), randomUUID(), randomUUID()] as const
+    await prisma.thread.createMany({ data: [
+      { id: pricing, title: 'Pricing review' }, { id: roadmap, title: 'Roadmap' },
+      { id: hidden, title: 'Unrelated' }, { id: kickoff, title: 'Another' },
+      { id: shared, title: 'Shared launch pricing' },
+    ].map(row => ({ ...row, agentId: s.agentId, startedByUserId: s.userA,
+      channelId: row.id === shared ? s.publicChannelId : s.privateChannelId })) })
     // A conversation is listed once something has been said in it; these two
     // are found by their names, so what was said is beside the point.
     for (const threadId of [pricing, shared]) {

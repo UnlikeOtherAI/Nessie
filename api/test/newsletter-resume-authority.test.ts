@@ -152,13 +152,14 @@ dbTest('CRM changes and replacement sign-in alone cannot finish a partially revi
 
 
 dbTest('a first-admission deadline cannot be extended by later requests or a healthy proof', async t => {
+  t.mock.timers.enable({ apis: ['Date'], now: Date.now() })
   const f = await fixture(t)
   f.setRecheckMs(5_000)
   const first = await f.resume()
   assert.equal(first.complete, false)
   await assert.rejects(f.prisma.newsletterResumeReview.update({ where: { id: first.reviewId },
     data: { admissionRecheckBy: new Date(Date.now() + 600_000) } }))
-  await new Promise(resolve => setTimeout(resolve, 5_100))
+  t.mock.timers.tick(5_100)
   f.setRecheckMs(60_000)
   await assert.rejects(f.resume(first.reviewId), (error: unknown) => error instanceof Error
     && 'details' in error && typeof error.details === 'object' && error.details !== null

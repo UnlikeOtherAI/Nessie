@@ -47,6 +47,7 @@ import { projectResearchReader, type ResearchReaderProjection } from './knowledg
 // two-layer access model (coarse policy gate + per-space canRead/canWrite) and
 // the response envelope stay identical across them.
 export type KnowledgeRouteDeps = RouteDeps & {
+  waitForPresenceReplies?: (windowMs: number) => Promise<void>
   knowledgeProvider?: KnowledgeProvider
   // Tests may supply these exact runtime seams to verify request-local proof
   // reuse without performing a live UOA request.

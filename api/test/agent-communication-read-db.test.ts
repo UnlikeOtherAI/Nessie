@@ -129,29 +129,30 @@ databaseTest('communication history pages all 32 exchanges and binds search to t
   registerAgentCommunicationRoutes(app, {
     prisma, authSecret: suffix, requireActorContext: () => actor, requireUserActor: () => true,
   } as never)
+  const allIds: string[] = []
+  let cursor: string | undefined
   try {
-    const response = await app.inject({ method: 'GET', url: `/api/agents/${fixture.agentId}/communications?limit=1` })
+    const response = await app.inject({ method: 'GET', url: `/api/agents/${fixture.agentId}/communications?limit=16` })
     assert.equal(response.statusCode, 200, response.body)
     const envelope = createApiResponseSchema(AgentCommunicationPageSchema).parse(response.json())
     assert.equal(envelope.meta?.prevCursor, null)
-    assert.equal(envelope.data.items.length, 1)
+    assert.equal(envelope.data.items.length, 16)
     assert.equal(envelope.meta?.hasMore, true)
-    const cursor = envelope.meta?.nextCursor
+    allIds.push(...envelope.data.items.map(item => item.id))
+    cursor = envelope.meta?.nextCursor ?? undefined
     assert.ok(cursor)
     await assert.rejects(listAgentCommunications(prisma, actor, fixture.agentId, {
       cursorSecret: suffix, cursor, q: 'different-search',
     }), AgentCommunicationCursorError)
   } finally { await app.close() }
-  const allIds: string[] = []
-  let cursor: string | undefined
-  do {
+  while (cursor) {
     const page = await listAgentCommunications(prisma, actor, fixture.agentId, {
       cursorSecret: suffix, cursor, limit: 16,
     })
     assert.ok(page)
     allIds.push(...page.data.items.map((item) => item.id))
     cursor = page.meta.nextCursor ?? undefined
-  } while (cursor)
+  }
   assert.equal(allIds.length, 32)
   assert.equal(new Set(allIds).size, 32)
   assert.ok(allIds.includes(`delegation:${delegation.id}`))
@@ -268,9 +269,7 @@ databaseTest('the list orders exchanges by their latest linked reply and reads e
   } while (cursor)
   assert.deepEqual(paged, expected, 'keyset pages walk the same order')
   const peerSide = await listAgentCommunications(prisma, actor, peer.id, { cursorSecret: suffix })
-  assert.ok(peerSide?.data.items.some((item) => item.id === `delegation:${unrelated.id}`),
-    'a self-delegation is listed once on its own agent')
-  assert.equal(peerSide?.data.items.filter((item) => item.id === `delegation:${unrelated.id}`).length, 1)
+  assert.equal(peerSide?.data.items.filter(item => item.id === `delegation:${unrelated.id}`).length, 1)
   assert.equal(await listAgentCommunications(prisma, {
     ...actor, tenant: { ...actor.tenant, teamId: randomUUID() },
   }, fixture.agentId, { cursorSecret: suffix }), null, 'another selected team reads nothing')

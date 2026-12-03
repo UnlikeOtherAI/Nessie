@@ -311,9 +311,9 @@ databaseTest('paired MCP channel tools share authorization and stored state with
         channel_activity_get: { endpointId, threadId: thread.id }, meta_connect_get: { sessionId },
         mailbox_connect_result_get: { provider: 'microsoft' },
       }
-      for (const [suffix, args] of Object.entries(readCalls)) {
+      await Promise.all(Object.entries(readCalls).map(async ([suffix, args]) => {
         assert.equal((await noClients(suffix, args)).data.scope, 'clients_read', suffix)
-      }
+      }))
       const writeCalls = {
         channel_email_add: { mailboxConnectionId: mailbox.id },
         channel_sync: { endpointId, history: true }, channel_grant_set: grant,
@@ -324,9 +324,9 @@ databaseTest('paired MCP channel tools share authorization and stored state with
         channel_replies_set: { ...facebook, enabled: true }, channel_disconnect: { ...facebook, confirm: true },
         meta_connect_start: {}, meta_connect_complete: selection, mailbox_connect_start: { provider: 'imap_smtp' },
       }
-      for (const [suffix, args] of Object.entries(writeCalls)) {
+      await Promise.all(Object.entries(writeCalls).map(async ([suffix, args]) => {
         assert.equal((await readOnly(suffix, args)).data.scope, 'clients_write', suffix)
-      }
+      }))
     } finally {
       await Promise.all(clients.map(client => client.close()))
       await app.close()

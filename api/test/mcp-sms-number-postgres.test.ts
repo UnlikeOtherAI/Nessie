@@ -114,10 +114,10 @@ test('paired SMS tools keep browser authority, revisions and release recovery', 
   }
   const invoke = (name: keyof typeof cases, args: Record<string, unknown> = cases[name], token = owner) =>
     call(origin, token, name, args)
-  for (const [name, args] of Object.entries(cases)) {
+  await Promise.all(Object.entries(cases).map(async ([name, args]) => {
     const refusal = await call(origin, narrow, name, args)
     assert.equal(refusal.scope, scopes[name], `${name}: ${JSON.stringify(refusal)}`)
-  }
+  }))
   assert.equal(nessieMcpTools().find(tool => tool.name === 'nessie_clients_sms_number_release')?.effect, 'delete')
   for (const name of ['sms_number_settings_set', 'sms_number_pause', 'sms_number_release', 'sms_number_routing_set',
     'sms_number_messaging_set', 'sms_number_destination_set', 'sms_number_operation_recover', 'sms_inbox_access'] as const) {

@@ -46,7 +46,7 @@ test('cash classification keeps team scope, archived references and immutable hi
       return admitLocalFinanceHuman(db, AuthorizedActionContextSchema.parse({ actor: { actorType: 'user', actorId: user.id },
         tenant: { organizationId: org.id, teamId: team.id }, actionContext: { requestId: randomUUID() } }))
     }
-    const actor = await teamActor(), other = await teamActor()
+    const [actor, other] = await Promise.all([teamActor(), teamActor()])
     const app = Fastify()
     t.after(() => app.close())
     let currentActor = actor
@@ -67,8 +67,8 @@ test('cash classification keeps team scope, archived references and immutable hi
       date: '2024-01-01', opening: { currency: 'JPY', amount: '0' } })).resultId
     const post = (amount: string) => saveFinanceCash(db, actor, randomUUID(), { action: 'entry', accountId,
       date: '2024-02-01', description: 'Materials', amount, receiptId: null, supplierId: null })
-    const entryId = (await post('-90')).resultId
-    const secondId = (await post('-90')).resultId
+    const [entry, secondEntry] = await Promise.all([post('-90'), post('-90')])
+    const entryId = entry.resultId, secondId = secondEntry.resultId
     const create = { group: 'category', action: 'create', name: 'Paper', kind: 'expense' } as const
     const key = randomUUID()
     const part = await writeLabel(create, key)

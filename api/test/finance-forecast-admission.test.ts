@@ -15,6 +15,9 @@ registerForecastStatisticsCases()
 registerForecastFeasibilityCases()
 registerForecastPortfolioCases()
 
+// Eight invoices per origin exercise all 200 invoices and 30 debtors across the 26 weekly origins.
+const rotatingPortfolio = () => fixture(26, 200, 8)
+
 test('complete detached protocol is frozen before the supported final-artifact interface is called', () => {
   const f = fixture()
   const frozen = freezeFinanceForecastProtocol(f.protocol)
@@ -79,11 +82,12 @@ test('overlapping origins and repeated debtors cannot become independent confide
   assert.deepEqual(resultCell(f).point.reasons, ['confidence_method_unsupported', 'insufficient_support'])
 })
 test('cold starts count distinct invoices/debtors and require 180 days of complete history', () => {
-  assert.equal(resultCell(fixture(25)).point.status, 'withheld')
-  assert.equal(resultCell(fixture(26, 199)).metrics!.supportPassed, false)
-  const f = fixture(); cell(f).population.exposure.forEach(x => { x.debtorRef = 'one' }); refresh(f)
-  assert.equal(resultCell(f).metrics!.debtorCount, 1); assert.equal(resultCell(f).metrics!.supportPassed, false)
-  const g = fixture(); cell(g).coverage[0]!.historyCompleteFrom = at(186); refresh(g)
+  assert.equal(resultCell(fixture(25, 200, 8)).point.status, 'withheld')
+  assert.equal(resultCell(fixture(26, 199, 8)).metrics!.supportPassed, false)
+  const f = rotatingPortfolio(); cell(f).population.exposure.forEach(x => { x.debtorRef = 'one' }); refresh(f)
+  const metrics = resultCell(f).metrics!
+  assert.equal(metrics.debtorCount, 1); assert.equal(metrics.supportPassed, false)
+  const g = rotatingPortfolio(); cell(g).coverage[0]!.historyCompleteFrom = at(186); refresh(g)
   assert.equal(resultCell(g).metrics!.supportPassed, false)
 })
 test('paid-only support, future features, mixed pagination generations and label hashes refuse', () => {
@@ -106,22 +110,23 @@ test('lag is not completeness, source-required longer lags apply and future labe
 })
 test('different candidate/baseline population, labels, features, currency and row sets refuse', () => {
   for (const key of ['populationHash', 'labelHash', 'featureHash'] as const) {
-    const f = fixture(); cell(f).forecasts[1]![key] = hash('foreign')
+    const f = rotatingPortfolio(); cell(f).forecasts[1]![key] = hash('foreign')
     assert.deepEqual(resultCell(f).point.reasons, ['manifest_mismatch'])
   }
-  const f = fixture(); cell(f).forecasts[1]!.rows.pop(); refresh(f)
+  const f = rotatingPortfolio(); cell(f).forecasts[1]!.rows.pop(); refresh(f)
   assert.deepEqual(resultCell(f).point.reasons, ['manifest_mismatch'])
-  const g = fixture(); cell(g).forecasts[1]!.rows[0]!.point.currency = 'EUR' as 'GBP'; refresh(g)
+  const g = rotatingPortfolio(); cell(g).forecasts[1]!.rows[0]!.point.currency = 'EUR' as 'GBP'; refresh(g)
   assert.deepEqual(resultCell(g).point.reasons, ['manifest_mismatch'])
 })
 test('point and interval assessment are independent; missing intervals never become scenario ranges', () => {
-  const f = fixture(); cell(f).forecasts[0]!.rows[0]!.interval80 = null; refresh(f)
-  assert.equal(resultCell(f).point.status, 'assessable'); assert.equal(resultCell(f).interval80.status, 'withheld')
-  assert.ok(resultCell(f).interval80.reasons.includes('interval_missing'))
-  const g = fixture(); cell(g).forecasts[0]!.rows.forEach(x => { x.interval80 = { lower: money('-100'), upper: money('100') } })
-  refresh(g); assert.equal(resultCell(g).intervalMetrics!.coveredOrigins, 26)
-  assert.equal(resultCell(g).intervalMetrics!.scorePassed, false)
-  assert.ok(resultCell(g).interval80.reasons.includes('interval_score_failed'))
+  const f = rotatingPortfolio(); cell(f).forecasts[0]!.rows[0]!.interval80 = null; refresh(f)
+  const missing = resultCell(f)
+  assert.equal(missing.point.status, 'assessable'); assert.equal(missing.interval80.status, 'withheld')
+  assert.ok(missing.interval80.reasons.includes('interval_missing'))
+  const g = rotatingPortfolio(); cell(g).forecasts[0]!.rows.forEach(x => { x.interval80 = { lower: money('-100'), upper: money('100') } })
+  refresh(g); const wide = resultCell(g); assert.equal(wide.intervalMetrics!.coveredOrigins, 26)
+  assert.equal(wide.intervalMetrics!.scorePassed, false)
+  assert.ok(wide.interval80.reasons.includes('interval_score_failed'))
 })
 test('zero actual cash requires exactly zero aggregate prediction and zero baseline needs usefulness evidence', () => {
   const f = fixture(); cell(f).forecasts[0]!.rows[0]!.point = money('0.01'); refresh(f)
@@ -154,7 +159,7 @@ test('corrected labels preserve the campaign, supersede prior evidence and requi
 })
 
 test('negative net cash, exact end exclusion and opening sequence ties follow the frozen target', () => {
-  const f = fixture(), c = cell(f), origin = f.protocol.cells[0]!.origins[0]!
+  const f = rotatingPortfolio(), c = cell(f), origin = f.protocol.cells[0]!.origins[0]!
   c.receipts = [{ receiptId: 'prior', invoiceId: 'i0', sourceId: 'native-ledger', effectiveAt: at(364),
     knownAt: at(364), sequence: '1', amount: money('100') },
   { receiptId: 'opening', invoiceId: 'i0', sourceId: 'native-ledger', effectiveAt: origin,
@@ -169,15 +174,16 @@ test('negative net cash, exact end exclusion and opening sequence ties follow th
   c.forecasts[0]!.rows[0]!.point = money('-10')
   c.population.exposure.filter(x => x.origin !== origin).forEach(x => { x.openingSequence = '5' })
   refresh(f)
-  assert.equal(resultCell(f).metrics!.actualMinor, '-1000')
-  assert.equal(resultCell(f).metrics!.predictedMinor, '-1000')
-  assert.equal(resultCell(f).metrics!.signedBiasMinor, '0')
-  assert.equal(resultCell(f).metrics!.absoluteErrorSums.candidate, '0')
+  const metrics = resultCell(f).metrics!
+  assert.equal(metrics.actualMinor, '-1000')
+  assert.equal(metrics.predictedMinor, '-1000')
+  assert.equal(metrics.signedBiasMinor, '0')
+  assert.equal(metrics.absoluteErrorSums.candidate, '0')
   c.labels[0]!.events[0]!.receiptId = 'missing'; refresh(f)
   assert.deepEqual(resultCell(f).point.reasons, ['manifest_mismatch'])
 })
 test('exact aggregate five-percent improvement and signed five-percent bias boundaries use integer arithmetic', () => {
-  const f = fixture()
+  const f = rotatingPortfolio()
   for (const forecast of cell(f).forecasts) for (const row of forecast.rows) {
     row.point = money(forecast.kind === 'candidate' ? (row.origin === at(365) ? '0.95' : '-0.95') : '1')
   }
@@ -185,7 +191,7 @@ test('exact aggregate five-percent improvement and signed five-percent bias boun
   cell(f).forecasts[0]!.rows[0]!.point = money('0.96'); refresh(f)
   assert.equal(resultCell(f).metrics!.baselineImprovementPassed, false)
   // Non-zero actual with predictions exactly at and just beyond five percent.
-  const g = fixture(), c = cell(g)
+  const g = rotatingPortfolio(), c = cell(g)
   c.receipts = [{ receiptId: 'cash', invoiceId: 'i0', sourceId: 'native-ledger', effectiveAt: at(366),
     knownAt: at(366), sequence: '2', amount: money('100') }]
   c.labels[0]!.events = [{ ...c.receipts[0]!, eventId: 'cash-event', kind: 'receipt' }]
@@ -197,7 +203,7 @@ test('exact aggregate five-percent improvement and signed five-percent bias boun
   assert.equal(resultCell(g).metrics!.biasPassed, false)
 })
 test('7/30/90 elapsed horizons and currencies are assessed independently', () => {
-  const f = fixture(), original = structuredClone(cell(f))
+  const f = rotatingPortfolio(), original = structuredClone(cell(f))
   for (const horizon of ['30d', '90d'] as const) {
     const c = structuredClone(original); c.population.horizon = horizon
     c.forecasts.forEach(x => { x.horizon = horizon })
