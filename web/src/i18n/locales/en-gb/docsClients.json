@@ -219,7 +219,8 @@
       "If you are taking an unassigned team conversation, open the assignee menu and choose <strong>Assign to me</strong>.",
       "Write in the box under <strong>Reply</strong> and press <strong>Send</strong>. Type / to insert a saved reply. On email, <strong>Draft with AI</strong> writes a first version for you to edit.",
       "Switch to <strong>Note</strong> to leave something only your team sees, and press <strong>Add note</strong>.",
-      "When it is done, press <strong>Resolve</strong>. If you are waiting for the customer, choose <strong>Waiting on customer</strong> from the arrow beside it."
+      "When it is done, press <strong>Resolve</strong>. If you are waiting for the customer, choose <strong>Waiting on customer</strong> from the arrow beside it.",
+      "For Apple Messages for Business, open the customer’s conversation and write a reply. Choose Prepare in Outbox to let a colleague review it before sending."
     ],
     "after": [
       "A message that needs no answer, such as a thank you, can be marked <strong>No reply needed</strong> from its menu, so the conversation stops counting as waiting."

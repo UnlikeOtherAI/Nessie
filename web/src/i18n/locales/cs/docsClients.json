@@ -219,7 +219,8 @@
       "Pokud přebíráte nepřiřazenou týmovou konverzaci, otevřete nabídku řešitele a zvolte <strong>Přiřadit mně</strong>.",
       "Napište do pole pod <strong>Odpověď</strong> a stiskněte <strong>Odeslat</strong>. Zadáním / vložíte uloženou odpověď. U e-mailu vám <strong>Napsat s AI</strong> připraví první verzi k úpravám.",
       "Přepněte na <strong>Poznámku</strong>, chcete-li nechat něco, co vidí jen váš tým, a stiskněte <strong>Přidat poznámku</strong>.",
-      "Až budete hotovi, stiskněte <strong>Vyřešit</strong>. Čekáte-li na zákazníka, zvolte <strong>Čeká na zákazníka</strong> ze šipky vedle něj."
+      "Až budete hotovi, stiskněte <strong>Vyřešit</strong>. Čekáte-li na zákazníka, zvolte <strong>Čeká na zákazníka</strong> ze šipky vedle něj.",
+      "V Apple Messages for Business otevřete konverzaci se zákazníkem a napište odpověď. Pokud ji má před odesláním zkontrolovat kolega, připravte ji v poště k odeslání."
     ],
     "after": [
       "Zprávu, která nevyžaduje odpověď, například poděkování, lze v její nabídce označit <strong>Odpověď není potřeba</strong>, takže konverzace přestane být počítána jako čekající."

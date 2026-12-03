@@ -11,6 +11,7 @@ import { useIsOrganizationAdmin } from '../../../facades/auth/hooks'
 import { useWhatsAppStatus } from '../../../facades/comms/whatsapp'
 import { WhatsAppConnectForm } from './WhatsAppConnectForm'
 import { useSmsStatus } from '../../../facades/sms/hooks'
+import { useAppleBusinessChannel } from '../../../facades/comms/apple-business'
 import { SmsConnectForm } from './SmsConnectForm'
 import { ChannelAudiencePicker, type ClientsChannelAudience } from './ChannelAudiencePicker'
 import { MailboxConnectionForm } from '../mailbox-connections/MailboxConnectionForm'
@@ -103,6 +104,9 @@ export const AddChannelDialog = ({
     }
   }
 
+  const openChannel = (id: string) => { close(); void navigate(`/comms/accounts/${encodeURIComponent(id)}`) }
+  const apple = useAppleBusinessChannel({ teamId: team?.id, enabled: open && canManageNumbers,
+    onConnected: openChannel })
   if (open && (emailStep === 'personal' || emailStep === 'team')) {
     return <MailboxConnectionForm scope="user" startOpen onClose={close}
       existingQuery={emailStep === 'team' ? '?reviewChannel=team' : undefined}
@@ -112,7 +116,6 @@ export const AddChannelDialog = ({
         void navigate(emailStep === 'team' ? settings + '?reviewChannel=team' : settings)
       }} />
   }
-  const openChannel = (id: string) => { close(); void navigate(`/comms/accounts/${encodeURIComponent(id)}`) }
   const title = smsOpen ? 'accounts.add.sms' : whatsAppOpen ? 'accounts.add.whatsapp'
     : emailStep ? 'accounts.add.mailbox' : 'accounts.add.title'
   return (
@@ -153,6 +156,11 @@ export const AddChannelDialog = ({
           testId="add-channel-web-card"
           title={t('accounts.add.web')}
         />
+         {apple.label && <ChannelCard marks={<CommsProviderMark provider="apple_business" size={20} />}
+          badge={teamOnly} body={apple.label} testId="add-channel-apple-business" title={t('providers.apple_business')}
+          action={<button className="admin-button admin-button-secondary" type="button" disabled={apple.connect.isPending}
+            onClick={() => apple.connect.mutate()}>{t('accounts.add.connect')}</button>}
+          note={apple.connect.isError ? t('accounts.enrollError') : undefined} />}
         <ChannelCard
           marks={<CommsProviderMark provider="whatsapp" size={20} />}
           action={team && whatsAppStatus.data?.configured && <button className="admin-button admin-button-secondary admin-button-compact"

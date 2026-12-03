@@ -73,6 +73,9 @@ export const OutboxMessageEditor = ({
               : t(item.pixelIssued ? 'tracking.pending' : 'tracking.off')}
           </span>
         ) : null}
+        {item.channel === 'apple_business' && item.status === 'sent' ? (
+          <span className="text-xs text-[color:var(--tx2)]">{t(`tracking.${item.deliveryReport ?? 'sent'}`)}</span>
+        ) : null}
       </div>
       {email && item.status === 'to_review' && item.trackingDisabledBy ? (
         <p className="text-right text-xs text-[color:var(--tx3)]">
@@ -197,7 +200,7 @@ const OutboxText = ({ editable, item, onChange, who }: PartProps) => {
             />
           </FormField>
           <span className="text-right text-xs tabular-nums text-[color:var(--tx3)]">
-            {t('message.smsLength', { count: characters, parts: Math.max(1, Math.ceil(characters / SMS_SEGMENT)) })}
+            {item.channel === 'sms' ? t('message.smsLength', { count: characters, parts: Math.max(1, Math.ceil(characters / SMS_SEGMENT)) }) : characters + ' / 3000'}
           </span>
         </div>
       ) : (

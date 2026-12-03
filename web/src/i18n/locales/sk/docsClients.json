@@ -219,7 +219,8 @@
       "Ak preberáte nepriradenú tímovú konverzáciu, otvorte ponuku priradeného a vyberte <strong>Priradiť mne</strong>.",
       "Píšte do poľa pod <strong>Odpoveď</strong> a stlačte <strong>Odoslať</strong>. Zadajte / na vloženie uloženej odpovede. Pri e-maile <strong>Napísať s AI</strong> pripraví prvú verziu, ktorú môžete upraviť.",
       "Prepnite na <strong>Poznámku</strong>, ak chcete niečo zanechať len pre svoj tím, a stlačte <strong>Pridať poznámku</strong>.",
-      "Keď je hotovo, stlačte <strong>Vyriešiť</strong>. Ak čakáte na zákazníka, vyberte <strong>Čaká sa na zákazníka</strong> zo šípky vedľa neho."
+      "Keď je hotovo, stlačte <strong>Vyriešiť</strong>. Ak čakáte na zákazníka, vyberte <strong>Čaká sa na zákazníka</strong> zo šípky vedľa neho.",
+      "V Apple Messages for Business otvorte konverzáciu so zákazníkom a napíšte odpoveď. Ak ju má pred odoslaním skontrolovať kolega, pripravte ju v pošte na odoslanie."
     ],
     "after": [
       "Správu, ktorá nepotrebuje odpoveď, napríklad poďakovanie, možno z jej ponuky označiť ako <strong>Odpoveď nie je potrebná</strong>, takže konverzácia prestane počítať ako čakajúca."

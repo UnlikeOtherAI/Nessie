@@ -193,8 +193,11 @@ export const setCommsEndpointAgentAccess = async (
         await recordAccessChange(tx, change)
         return { agentId: input.agentId, mode: null }
       }
+      if (endpoint.provider === 'apple_business' && !['on_request', 'read'].includes(input.mode)) {
+        throw new CommsEndpointAgentError('AGENT_ACCESS_UNAVAILABLE', 'Apple business replies need a person to send them')
+      }
       if ((endpoint.provider !== 'facebook' && endpoint.provider !== 'instagram' && endpoint.provider !== 'sms'
-        && endpoint.provider !== 'email' && endpoint.provider !== 'web' && !(endpoint.provider === 'whatsapp' && endpoint.audience === 'team' && endpoint.status === 'active'))
+        && endpoint.provider !== 'apple_business' && endpoint.provider !== 'email' && endpoint.provider !== 'web' && !(endpoint.provider === 'whatsapp' && endpoint.audience === 'team' && endpoint.status === 'active'))
         || endpoint.status === 'disconnected'
         || (endpoint.provider === 'email' && !sharedMailboxIsActive(endpoint))) {
         throw new CommsEndpointAgentError('AGENT_ACCESS_UNAVAILABLE', 'Agents cannot be added to this channel')
@@ -222,7 +225,7 @@ export const setCommsEndpointAgentAccess = async (
       if (!personalAssistant && !eligibleAgent(agent, input.organizationId)) {
         throw new CommsEndpointAgentError('AGENT_NOT_ELIGIBLE', 'This agent cannot answer a Clients channel')
       }
-      if (!personalAssistant && (endpoint.provider === 'sms' || endpoint.provider === 'whatsapp' || endpoint.provider === 'email' || endpoint.provider === 'web')
+      if (!personalAssistant && (endpoint.provider === 'sms' || endpoint.provider === 'whatsapp' || endpoint.provider === 'email' || endpoint.provider === 'web' || endpoint.provider === 'apple_business')
         && agent?.teamId !== endpoint.teamId) {
         throw new CommsEndpointAgentError('AGENT_NOT_ELIGIBLE', 'This agent cannot answer a Clients channel')
       }
@@ -376,7 +379,7 @@ export const listCommsEndpointAgentCandidates = async (
       mailboxConnection: { select: { teamId: true, status: true } } },
   })
   if (!endpoint || (endpoint.provider !== 'facebook' && endpoint.provider !== 'instagram' &&
-    endpoint.provider !== 'sms' && endpoint.provider !== 'email' && endpoint.provider !== 'web'
+    endpoint.provider !== 'sms' && endpoint.provider !== 'apple_business' && endpoint.provider !== 'email' && endpoint.provider !== 'web'
     && !(endpoint.provider === 'whatsapp' && endpoint.audience === 'team' && endpoint.status === 'active'))
     || endpoint.status === 'disconnected'
     || (endpoint.provider === 'email' && !sharedMailboxIsActive(endpoint))) return { agents: [] }
@@ -391,7 +394,7 @@ export const listCommsEndpointAgentCandidates = async (
         }),
         {
           visibility: 'team',
-          ...(['email', 'web', 'whatsapp', 'sms'].includes(endpoint.provider) ? { teamId: endpoint.teamId } : {}),
+          ...(['email', 'web', 'whatsapp', 'sms', 'apple_business'].includes(endpoint.provider) ? { teamId: endpoint.teamId } : {}),
           agentKind: 'shared',
           executionMode: { not: 'external_mcp' },
           commsEndpointAccess: { none: { endpointId: input.endpointId } },
