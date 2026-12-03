@@ -10,6 +10,7 @@ import {
   peerIdentity,
   queueMail,
   realtime,
+  seedMailboxParent,
   seedTeam,
 } from './mailbox-serialization-fixture.js'
 // Integration tests against the local Postgres (see AGENTS.md): mailbox
@@ -42,10 +43,9 @@ runDatabaseTest('mailbox delivery while the thread is busy pends instead of spaw
     seed.secondRequesterId, peerIdentity(seed, 'requester-two'))
   const mailThree = await queueMail(prisma, seed, 'subtask result payload three', 1, [], [], undefined,
     peerIdentity(seed, 'requester-one'))
-  const parent = await prisma.run.create({ data: {
-    agentId: seed.fromAgentId, threadId: seed.threadId, status: 'completed',
-  } })
-  await prisma.agentMailboxMessage.update({ where: { id: mail.id }, data: { originatingRunId: parent.id } })
+  const parent = await seedMailboxParent(prisma, seed)
+  await prisma.agentMailboxMessage.updateMany({ where: { id: { in: [mail.id, mailTwo.id, mailThree.id] } },
+    data: { originatingRunId: parent.id } })
   const wrongParent = await queueMail(prisma, seed, 'wrong source run', 1, [], [], undefined,
     peerIdentity(seed, 'requester-one'))
   await prisma.agentMailboxMessage.update({
@@ -107,7 +107,8 @@ runDatabaseTest('mailbox delivery while the thread is busy pends instead of spaw
     assert.ok(followUpRunId)
     const drained = await prisma.run.findUniqueOrThrow({ where: { id: followUpRunId } })
     const source = await prisma.message.findUniqueOrThrow({ where: { id: drained.triggerMessageId! } })
-    assert.equal(drained.launchParentRunId, source.clientMessageId === `mailbox:${mail.id}` ? parent.id : null)
+    assert.equal(drained.launchParentRunId, parent.id)
+    assert.match(source.clientMessageId ?? '', /^mailbox:/)
     successorIds.push(followUpRunId)
     const rows = await prisma.$queryRaw<{ payload: { actorContext: { actionContext: { effectiveUserId?: string; purpose?: string; uoaIdentity?: unknown } } } }[]>`
       SELECT payload FROM queue_jobs WHERE payload->>'runId' = ${followUpRunId}
@@ -172,6 +173,8 @@ runDatabaseTest('a later scheduled marker cannot replace a selected peer brief',
   const basis = [{ scopeId: seed.requesterId, scopeType: 'user' }]
   const peerMail = await queueMail(prisma, seed, 'restricted peer brief', 1, basis, [], undefined,
     peerIdentity(seed, 'requester-one'))
+  const parent = await seedMailboxParent(prisma, seed)
+  await prisma.agentMailboxMessage.update({ where: { id: peerMail.id }, data: { originatingRunId: parent.id } })
   await dispatchSeededMail(prisma, peerMail, seed)
   const peerPending = await prisma.runThreadPendingMessage.findFirstOrThrow({
     where: { agentId: seed.toAgentId, threadId: seed.threadId },
@@ -205,6 +208,9 @@ runDatabaseTest('a later scheduled marker cannot replace a selected peer brief',
       threadId: seed.threadId,
     },
   })
+  const scheduledDelivery = await prisma.agentTriggerDelivery.create({ data: {
+    triggerId: trigger.id, source: 'scheduler', status: 'delivered',
+  } })
   await prisma.runThreadPendingMessage.create({
     data: {
       actorContext: peerPending.actorContext,
@@ -215,6 +221,7 @@ runDatabaseTest('a later scheduled marker cannot replace a selected peer brief',
       threadId: seed.threadId,
       todoTemplateId: template.id,
       triggerId: trigger.id,
+      triggerDeliveryId: scheduledDelivery.id,
     },
   })
 
@@ -263,7 +270,10 @@ runDatabaseTest('mailbox delivery on a free thread claims the slot and enqueues 
     await prisma.$disconnect()
   })
 
-  const mail = await queueMail(prisma, seed, 'do the subtask')
+  const mail = await queueMail(prisma, seed, 'do the subtask', 1, [], [], undefined,
+    peerIdentity(seed, 'requester-one'))
+  const parent = await seedMailboxParent(prisma, seed)
+  await prisma.agentMailboxMessage.update({ where: { id: mail.id }, data: { originatingRunId: parent.id } })
   await dispatchSeededMail(prisma, mail, seed)
 
   const runs = await prisma.run.findMany({

@@ -21,6 +21,7 @@ import {
   peerIdentity,
   queueMail,
   realtime,
+  seedMailboxParent,
   seedTeam,
 } from './mailbox-serialization-fixture.js'
 
@@ -108,9 +109,7 @@ runDatabaseTest('peer delivery keeps a restricted research basis through the coo
     undefined,
     peerIdentity(seed, 'requester-one'),
   )
-  const parent = await prisma.run.create({ data: {
-    agentId: seed.fromAgentId, threadId: seed.threadId, status: 'completed',
-  } })
+  const parent = await seedMailboxParent(prisma, seed)
   await prisma.agentMailboxMessage.update({ where: { id: mail.id }, data: { originatingRunId: parent.id } })
   await dispatchSeededMail(prisma, mail, seed)
 
