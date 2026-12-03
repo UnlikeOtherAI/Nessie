@@ -792,6 +792,29 @@ try {
     await skip.screenshot({ path: shot('16-work-skipped.png') })
     await page.close()
 
+    for (const [state, reason] of [['rule-paused', 'Paused'], ['rule-removed', 'Trigger removed']]) {
+      const label = `Review checkout on assignment · ${reason}`
+      const ticketPage = await open(desktop, `scenario=details&work=${state}`)
+      const ticket = ticketPage.getByRole('dialog')
+      const boardPage = await open(desktop, `scenario=card&work=${state}`)
+      const column = boardPage.getByTestId('column-starts-work')
+      for (const surface of [ticket, column]) {
+        const rule = surface.getByText(label, { exact: true })
+        await rule.waitFor()
+        const icon = rule.locator('xpath=preceding-sibling::*[1]')
+        assert.equal(await icon.getAttribute('data-icon'), 'xmark')
+        assert.equal(await icon.getAttribute('aria-hidden'), 'true')
+        assert.match(await icon.getAttribute('class'), /--danger-text/)
+      }
+      await column.getByLabel(label, { exact: true }).waitFor()
+      await ticket.getByText('Perf agent', { exact: true }).waitFor()
+      await boardPage.locator('[data-kanban-card]').getByText('Perf agent', { exact: true }).waitFor()
+      assert.equal(await ticket.getByTestId('ticket-work-chip').count(), 0)
+      assert.equal(await boardPage.getByTestId('ticket-work-card-dot').count(), 0)
+      await ticketPage.close()
+      await boardPage.close()
+    }
+
     for (const [state, status, label] of [
       ['active', 'active', 'Perf agent · working'],
       ['stopped', 'failed', 'Perf agent · stopped — its wakes are used up'],
