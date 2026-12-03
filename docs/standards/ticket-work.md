@@ -75,6 +75,12 @@ board events may follow existing work only when explicitly enabled. Human action
 are checked against current board access. The selected team remains the data
 boundary; no new identity or membership store is introduced.
 
+When a pickup was skipped because of its origin, the ticket can offer an editor
+an assignment to the agent. It checks the active assignment rule, board, ticket
+type and existing work before showing the action. Selecting it uses the same
+assignee writer as the board picker. Reading a ticket through `nessie_task_get`
+with `includeWork: true` returns the board viewer’s work status and skip reason.
+
 One ticket has at most one live work record. The ticket lock serializes pickup,
 reassignment and teardown, and the thread run slot serializes execution. Repeated
 events are deduplicated; pending events for the same work coalesce into one run.

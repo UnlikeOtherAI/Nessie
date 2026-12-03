@@ -744,6 +744,7 @@
       "cancelling": "Canceling…",
       "cancel": "Cancel",
       "startedBy": "Started by {{name}}",
+      "assignAgent": "Assign to {{agent}}",
       "openThread": "Open the work thread",
       "workHistory": "Work history ({{count}})",
       "ariaLabel": "Agent work on this ticket",

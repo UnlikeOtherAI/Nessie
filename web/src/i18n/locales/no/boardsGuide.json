@@ -206,7 +206,8 @@
       "Spør agenten om arbeidet i samme samtale. Den husker at den sendte kortet.",
       "En privat agent forteller bare eieren.",
       "Agenten eier saken til den er ferdig. Mens arbeidet pågår, sjekker den det minst én gang i timen.",
-      "Hvis arbeidet krever en datamaskin og ingen er tilgjengelig for agenten, kommenterer den saken med hva som mangler, og prøver igjen innen en time."
+      "Hvis arbeidet krever en datamaskin og ingen er tilgjengelig for agenten, kommenterer den saken med hva som mangler, og prøver igjen innen en time.",
+      "Hvis arbeidet ikke har startet og meldingen viser en tildelingsknapp, kan du bruke den til å tildele saken til agenten."
     ],
     "after": [
       "Kodearbeid på datamaskinene dine, inkludert hvilket kodeverktøy som brukes, er beskrevet under <development>Utvikling</development>."

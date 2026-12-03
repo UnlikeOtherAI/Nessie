@@ -206,7 +206,8 @@
       "Pregunta a l’agent per la feina a la mateixa conversa. Recorda que va enviar la targeta.",
       "Un agent privat només informa el seu propietari.",
       "L’agent és responsable del tiquet fins que estigui fet. Mentre la feina és en curs, la revisa almenys una vegada cada hora.",
-      "Si la feina necessita un ordinador i cap no està disponible per a l’agent, comenta al tiquet què falta i ho torna a provar en menys d’una hora."
+      "Si la feina necessita un ordinador i cap no està disponible per a l’agent, comenta al tiquet què falta i ho torna a provar en menys d’una hora.",
+      "Si la feina no ha començat i l’avís mostra un botó d’assignació, feu-lo servir per assignar el tiquet a l’agent."
     ],
     "after": [
       "La feina de programació als teus ordinadors, incloent-hi l’agent de programació que fa servir, s’explica a <development>Desenvolupament</development>."

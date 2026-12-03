@@ -792,6 +792,20 @@ try {
     await skip.screenshot({ path: shot('16-work-skipped.png') })
     await page.close()
 
+    const recover = await open(desktop, 'scenario=details&work=skipped-assignable')
+    const assignmentWrites = async () => (await calls(recover)).filter(row =>
+      row.method === 'POST' && row.path.endsWith('/assign'))
+    const assign = recover.getByRole('button', { name: 'Assign to Perf agent' })
+    await assign.waitFor()
+    assert.equal((await assignmentWrites()).length, 0)
+    await assign.click()
+    await recover.waitForFunction(() => window.taskDialogCalls.some(row =>
+      row.method === 'POST' && row.path.endsWith('/assign')))
+    const assignments = await assignmentWrites()
+    assert.equal(assignments.length, 1)
+    assert.equal(assignments[0].body.assigneeAgentId, '30000000-0000-4000-8000-000000000001')
+    await recover.close()
+
     for (const [state, status, label] of [
       ['active', 'active', 'Perf agent · working'],
       ['stopped', 'failed', 'Perf agent · stopped — its wakes are used up'],

@@ -744,6 +744,7 @@
       "cancelling": "Annullamento…",
       "cancel": "Annulla",
       "startedBy": "Avviato da {{name}}",
+      "assignAgent": "Assegna a {{agent}}",
       "openThread": "Apri il thread di lavoro",
       "workHistory": "Cronologia del lavoro ({{count}})",
       "ariaLabel": "Lavoro dell’agente su questo ticket",

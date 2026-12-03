@@ -206,7 +206,8 @@
       "Na práci agenta se zeptejte ve stejné konverzaci. Pamatuje si, že kartu poslal.",
       "Soukromý agent to oznámí jen svému vlastníkovi.",
       "Agent za úkol odpovídá, dokud není hotový. Dokud práce běží, kontroluje ji alespoň jednou za hodinu.",
-      "Pokud práce potřebuje počítač a žádný není agentovi k dispozici, agent do komentáře k úkolu napíše, co chybí, a do hodiny to zkusí znovu."
+      "Pokud práce potřebuje počítač a žádný není agentovi k dispozici, agent do komentáře k úkolu napíše, co chybí, a do hodiny to zkusí znovu.",
+      "Pokud práce nezačala a u upozornění je tlačítko pro přiřazení, můžete jím předat úkol agentovi."
     ],
     "after": [
       "Programování na vašich počítačích, včetně toho, kterého programovacího agenta agent použije, popisuje <development>Vývoj</development>."

@@ -211,6 +211,16 @@ dbTest('a move that started nothing is said on the ticket until work starts afte
     assert.deepEqual(said.data.records, [])
     assert.equal(said.data.lastSkip?.reason, 'agent_origin')
     assert.equal(said.data.lastSkip?.agentName, 'CTO')
+    assert.equal(said.data.lastSkip?.assignmentAgentId, undefined)
+    const assignmentRule = { boardId: s.board.id, onAssignment: true, instructions: { general: 'Triage it.' } }
+    await prisma.agentTrigger.update({ where: { id: s.trigger.id }, data: { config: assignmentRule } })
+    const readSuggestion = async () => (await read<TaskTicketWorkRecord>(app, `/api/tasks/${fresh.id}/work`))
+      .data.lastSkip?.assignmentAgentId
+    assert.equal(await readSuggestion(), s.trigger.agentId)
+    await prisma.agentTrigger.update({ where: { id: s.trigger.id }, data: {
+      config: { ...assignmentRule, typeIds: [randomUUID()] },
+    } })
+    assert.equal(await readSuggestion(), undefined)
 
     // Older than the work that did start: nothing to say any more.
     await skip(s.working.id, 'token_origin', new Date(Date.now() - 60 * 60 * 1000))

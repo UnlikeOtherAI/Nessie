@@ -206,7 +206,8 @@
       "Fragen Sie den Agenten in derselben Unterhaltung nach der Arbeit. Er weiß, dass er die Karte gesendet hat.",
       "Ein privater Agent informiert nur seinen Besitzer.",
       "Der Agent ist für das Ticket verantwortlich, bis es erledigt ist. Solange die Arbeit läuft, prüft er sie mindestens einmal pro Stunde.",
-      "Braucht die Arbeit einen Computer, und steht dem Agenten keiner zur Verfügung, hinterlässt er einen Kommentar am Ticket mit dem, was fehlt, und versucht es innerhalb der Stunde erneut."
+      "Braucht die Arbeit einen Computer, und steht dem Agenten keiner zur Verfügung, hinterlässt er einen Kommentar am Ticket mit dem, was fehlt, und versucht es innerhalb der Stunde erneut.",
+      "Wenn die Arbeit nicht begonnen hat und der Hinweis eine Schaltfläche zum Zuweisen enthält, können Sie das Ticket damit dem Agenten zuweisen."
     ],
     "after": [
       "Programmierarbeit auf Ihren Computern, einschließlich des verwendeten Coding-Agenten, wird unter <development>Entwicklung</development> beschrieben."

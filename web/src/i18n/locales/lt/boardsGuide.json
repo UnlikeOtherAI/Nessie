@@ -206,7 +206,8 @@
       "Klauskite agento apie darbą tame pačiame pokalbyje. Jis prisimena, kad išsiuntė kortelę.",
       "Privatus agentas praneša tik savo savininkui.",
       "Agentas valdo užduotį, kol ji atlikta. Kol darbas vyksta, jis tikrina jį bent kartą per valandą.",
-      "Jei darbui reikia kompiuterio, o agentui nėra nė vieno pasiekiamo, jis užduotyje komentuoja, ko trūksta, ir bando dar kartą per valandą."
+      "Jei darbui reikia kompiuterio, o agentui nėra nė vieno pasiekiamo, jis užduotyje komentuoja, ko trūksta, ir bando dar kartą per valandą.",
+      "Jei darbas neprasidėjo ir prie pranešimo matote priskyrimo mygtuką, juo galite priskirti užduotį agentui."
     ],
     "after": [
       "Kodavimo darbai jūsų kompiuteriuose, įskaitant tai, kurį kodavimo agentą jis naudoja, aprašyti skyriuje <development>Programinės įrangos kūrimas</development>."

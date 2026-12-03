@@ -96,6 +96,8 @@ export const ticketWorkFor = (state: string | null, agentId: string, options: { 
       endedAt: minutesAgo(2), lastWakeReason: 'ticket_moved', stateReason: 'left_flow', status: 'done',
     })] })
     case 'skipped': return answer({ history: [], lastSkip: skip(false), records: [] })
+    case 'skipped-assignable': return answer({ history: [], records: [],
+      lastSkip: { ...skip(false), reason: 'token_origin', assignmentAgentId: agentId } })
     // The agent set a reminder: a board editor sees Cancel, a reader does not.
     case 'reminder':
     case 'reminder-reader': return answer({

@@ -151,14 +151,15 @@ runDatabaseTest('kb_search dispatcher uses same-model semantic retrieval and ret
   })
   const semantic = await create('Recovery handbook', '<p>Restore service after an outage.</p>')
   await create('deployment checklist', '<p>deployment steps</p>')
-  const privatePage = await create('Hidden recovery', '<p>PRIVATE_SEMANTIC_SOURCE</p>')
+  const privatePage = await create('Hidden recovery', '<p>deployment PRIVATE_SEMANTIC_SOURCE</p>')
   await f.prisma.knowledgePage.update({ where: { id: privatePage.id },
     data: { privateToAgentId: f.agent.id } })
   await f.prisma.$executeRaw(Prisma.sql`UPDATE knowledge_page_chunks
     SET embedding = ${vector}::vector, embedding_model = 'kb-dispatch-test'
     WHERE page_id IN (${semantic.id}::uuid, ${privatePage.id}::uuid)`)
-  await f.prisma.$executeRaw(Prisma.sql`UPDATE knowledge_page_chunks
+  const privateChunks = await f.prisma.$executeRaw(Prisma.sql`UPDATE knowledge_page_chunks
     SET private_to_agent_id = ${f.agent.id}::uuid WHERE page_id = ${privatePage.id}::uuid`)
+  assert.ok(privateChunks > 0, 'the exclusion check needs an indexed private candidate')
   let calls = 0
   const builtin = { prisma: f.prisma, actorContext: f.actor, agentId: f.agent.id,
     agentKind: 'personal_assistant', channel: { ...f.channel, owningTeamId: f.team.id },
@@ -171,9 +172,14 @@ runDatabaseTest('kb_search dispatcher uses same-model semantic retrieval and ret
     assert.doesNotMatch(result.output, /PRIVATE_SEMANTIC_SOURCE|Hidden recovery/)
     return result.output
   }
-  const client = (embeddingModel?: string, fail = false) => ({ embeddingModel,
-    embed: async () => { calls++; if (fail) throw new Error('synthetic embedding failure')
-      return [1, ...Array<number>(EMBEDDING_DIMENSIONS - 1).fill(0)] },
+  const tail = Array<number>(EMBEDDING_DIMENSIONS - 1).fill(0)
+  const validVector = [1, ...tail]
+  const client = (embeddingModel?: string, response: number[] | Error = validVector) => ({ embeddingModel,
+    embed: async () => {
+      calls++
+      if (response instanceof Error) throw response
+      return response
+    },
   }) as unknown as BuiltinToolRuntimeContext['modelClient']
   builtin.modelClient = client('kb-dispatch-test')
   assert.match(await search(), /Recovery handbook/)
@@ -184,10 +190,13 @@ runDatabaseTest('kb_search dispatcher uses same-model semantic retrieval and ret
     assert.doesNotMatch(output, /Recovery handbook/)
     assert.match(output, /deployment checklist/)
   }
-  builtin.modelClient = client('kb-dispatch-test', true)
-  const fallback = await search()
-  assert.match(fallback, /deployment checklist/)
-  assert.doesNotMatch(fallback, /Recovery handbook/)
+  for (const response of [new Error('synthetic embedding failure'), [1], [0, ...tail],
+    [NaN, ...tail], [Number.MAX_VALUE, ...tail], [Number.MIN_VALUE, ...tail]]) {
+    builtin.modelClient = client('kb-dispatch-test', response)
+    const fallback = await search()
+    assert.match(fallback, /deployment checklist/)
+    assert.doesNotMatch(fallback, /Recovery handbook/)
+  }
   builtin.modelClient = undefined
   assert.match(await search(), /deployment checklist/)
 })

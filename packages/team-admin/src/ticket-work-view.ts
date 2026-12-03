@@ -115,7 +115,10 @@ const loadMachineRefusals = async (
  */
 const loadLastSkip = async (
   prisma: PrismaClient,
-  input: WorkViewer & { taskId: string; projectId: string; newestByTrigger: Map<string, Date> },
+  input: WorkViewer & {
+    taskId: string; projectId: string; newestByTrigger: Map<string, Date>
+    boardId: string | null; typeId: string | null; assigneeAgentId: string | null; offerAssignment: boolean
+  },
 ): Promise<TicketWorkSkipNotice | null> => {
   const deliveries = await prisma.agentTriggerDelivery.findMany({
     where: {
@@ -132,7 +135,8 @@ const loadLastSkip = async (
       source: true,
       status: true,
       triggerId: true,
-      trigger: { select: { agent: { select: { id: true, name: true } }, status: true } },
+      trigger: { select: { agent: { select: { id: true, name: true } }, status: true, enabled: true,
+        config: true, scopeBoard: { select: { id: true, isDefault: true } } } },
     },
   })
   const actors = await actorDisplays(prisma, input,
@@ -164,9 +168,18 @@ const loadLastSkip = async (
     if (delivery.source === 'follow' && !reentry) continue
     const newer = input.newestByTrigger.get(delivery.triggerId)
     if (newer && newer >= delivery.createdAt) return null
+    const { agent, scopeBoard } = delivery.trigger
+    const config = TicketChangedStoredConfigSchema.safeParse(delivery.trigger.config)
+    const canAssign = input.offerAssignment && delivery.source === 'pickup' && !reentry
+      && ['token_origin', 'agent_origin', 'source_origin', 'system_origin'].includes(payload.data.skipReason)
+      && delivery.trigger.enabled && delivery.trigger.status === 'active' && input.assigneeAgentId !== agent.id
+      && scopeBoard && (input.boardId === scopeBoard.id || (input.boardId === null && scopeBoard.isDefault))
+      && config.success && config.data.boardId === scopeBoard.id && config.data.onAssignment
+      && (!config.data.typeIds.length || (input.typeId !== null && config.data.typeIds.includes(input.typeId)))
     return {
       triggerId: delivery.triggerId,
       agentName: delivery.trigger.agent?.name ?? 'The agent',
+      ...(canAssign && { assignmentAgentId: parseAgentId(agent.id) }),
       reason: payload.data.skipReason,
       reentry,
       at: delivery.createdAt.toISOString(),
@@ -240,7 +253,7 @@ export const loadTaskTicketWork = async (
 ): Promise<TaskTicketWorkRecord> => {
   const task = await prisma.task.findFirst({
     where: { id: input.taskId, organizationId: input.organizationId },
-    select: { projectId: true },
+    select: { projectId: true, boardId: true, assigneeAgentId: true, typeId: true, archivedAt: true },
   })
   if (!task) return { records: [], lastSkip: null, history: [], viewerCanEditBoard: false }
   const viewerCanEditBoard = task.projectId
@@ -344,7 +357,10 @@ export const loadTaskTicketWork = async (
     if (!known || at > known) newestByTrigger.set(row.triggerId, at)
   }
   const lastSkip = task.projectId
-    ? await loadLastSkip(prisma, { ...input, taskId: input.taskId, projectId: task.projectId, newestByTrigger })
+    ? await loadLastSkip(prisma, {
+      ...input, ...task, projectId: task.projectId, newestByTrigger,
+      offerAssignment: viewerCanEditBoard && !task.archivedAt && !rows.some(row => LIVE.has(row.status)),
+    })
     : null
   const history = await loadWorkHistory(prisma, input.taskId, input)
   return { records, delegated, lastSkip, history, viewerCanEditBoard }

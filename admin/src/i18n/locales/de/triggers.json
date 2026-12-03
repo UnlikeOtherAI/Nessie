@@ -744,6 +744,7 @@
       "cancelling": "Wird abgebrochen…",
       "cancel": "Abbrechen",
       "startedBy": "Gestartet von {{name}}",
+      "assignAgent": "{{agent}} zuweisen",
       "openThread": "Arbeits-Thread öffnen",
       "workHistory": "Arbeitsverlauf ({{count}})",
       "ariaLabel": "Agentenarbeit an diesem Ticket",

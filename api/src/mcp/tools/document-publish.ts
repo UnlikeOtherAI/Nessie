@@ -1,4 +1,4 @@
-import { canWriteSpace } from '@nessie/knowledge'
+import { canWriteSpace, isAgentCoreDocumentPage } from '@nessie/knowledge'
 import { selectedTeamIdOf } from '@nessie/db'
 import { APPROVAL_ACTIONS } from '@nessie/schemas'
 import { z } from 'zod'
@@ -13,6 +13,7 @@ import {
 } from '../../services/approvals.js'
 import { requireScope } from '../scopes.js'
 import type { McpToolContext, McpToolDefinition } from '../tool-context.js'
+import { coreDocumentEditRefusal, documentViewer } from './document-access.js'
 import { NOT_AVAILABLE, PAGE_UNREACHABLE } from './documents.js'
 
 /**
@@ -93,10 +94,18 @@ export const requestMcpDocumentPublication = async (
   if (!existing) return PAGE_UNREACHABLE
 
   const space = await access.provider.getSpace(organizationId, existing.spaceId)
-  const viewer = await access.buildViewer(context.actorContext)
+  const { viewer, error } = await documentViewer(context, access)
+  if (!viewer) return { error }
   if (!space || !canWriteSpace(space, viewer)) return PAGE_UNREACHABLE
-  if ((await access.filterReadablePages(viewer, [existing])).length === 0) {
+  const [readable] = await access.filterReadablePages(viewer, [existing])
+  if (!readable || readable.publishedReadOnly || readable.latestVersion?.id !== existing.latestVersion?.id) {
     return PAGE_UNREACHABLE
+  }
+
+  const core = await isAgentCoreDocumentPage(context.prisma, existing.id)
+  if (core) {
+    const refusal = await coreDocumentEditRefusal(context, core)
+    if (refusal) return refusal
   }
 
   const versionId = existing.latestVersion?.id

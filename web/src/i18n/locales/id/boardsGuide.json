@@ -206,7 +206,8 @@
       "Tanyakan tentang pekerjaan kepada agen dalam percakapan yang sama. Agen ingat telah mengirim kartu tersebut.",
       "Agen privat hanya memberi tahu pemiliknya.",
       "Agen memegang tiket sampai selesai. Selama pekerjaan berjalan, agen memeriksanya setidaknya sekali per jam.",
-      "Jika pekerjaan memerlukan komputer dan tidak ada yang tersedia untuk agen, agen memberi komentar pada tiket tentang apa yang kurang dan mencoba lagi dalam satu jam."
+      "Jika pekerjaan memerlukan komputer dan tidak ada yang tersedia untuk agen, agen memberi komentar pada tiket tentang apa yang kurang dan mencoba lagi dalam satu jam.",
+      "Jika pekerjaan belum dimulai dan ada tombol penugasan di pemberitahuan, gunakan tombol itu untuk menugaskan tiket kepada agen."
     ],
     "after": [
       "Pekerjaan pengkodean di komputer Anda, termasuk agen pengkodean yang digunakan, dibahas di <development>Development</development>."

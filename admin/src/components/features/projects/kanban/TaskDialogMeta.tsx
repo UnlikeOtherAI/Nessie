@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { faCircleInfo } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import type { AgentVisibility } from '@nessie/schemas'
-import { AssigneePicker, type AssigneeOption } from '../../../shared/AssigneePicker'
+import { AssigneePicker, type AssigneeOption, type AssigneeValue } from '../../../shared/AssigneePicker'
 import { DelegatedTicketIdentity, delegatedTicketName } from '../../../shared/DelegatedTicketIdentity'
 import { FieldLabel } from '../../../primitives/FieldLabel'
 import { FormField } from '../../../shared/FormField'
@@ -128,6 +128,7 @@ export const TaskDialogMeta = ({
   const readOnlySourceName = task?.externalLink?.writeMode === 'read_only'
     ? PROVIDER_LABEL[task.externalLink.provider]
     : null
+  const changeAssignee = (next: AssigneeValue) => patchDraft({ assignee: next, assigneeTouched: true })
 
   return (
     <fieldset className="task-dialog-meta" disabled={!canEdit}>
@@ -156,7 +157,13 @@ export const TaskDialogMeta = ({
       ) : null}
 
       {/* What an agent's work on this ticket is doing, for everyone who reads it. */}
-      {isEdit && task ? <TicketWorkChip taskId={task.id} /> : null}
+      {isEdit && task ? <TicketWorkChip taskId={task.id} assignmentAction={(agentId) => {
+        if (!canEdit || pending || archived || (assignee?.kind === 'agent' && assignee.id === agentId)
+          || !agents.some(agent => agent.id === agentId)) {
+          return undefined
+        }
+        return () => changeAssignee({ id: agentId, kind: 'agent' })
+      }} /> : null}
 
       {/* What the ticket is on its home board: that board's types only. The
           Create menu's ticket has no board until one is chosen, and waits. */}
@@ -200,7 +207,7 @@ export const TaskDialogMeta = ({
         <div className="flex items-center gap-2">
           <AssigneePicker
             id="task-assignee"
-            onChange={(next) => patchDraft({ assignee: next, assigneeTouched: true })}
+            onChange={changeAssignee}
             options={assigneeOptions}
             selectedLabel={delegatedOwner ? delegatedTicketName(delegatedOwner) : undefined}
             value={assignee}
