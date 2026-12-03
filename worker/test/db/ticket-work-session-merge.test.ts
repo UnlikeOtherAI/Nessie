@@ -152,6 +152,7 @@ for (const [scenario, title] of Object.entries(cases)) runDatabaseTest(title, as
   let reviewTurn = 1
   let review = 'Unresolved finding: the exported workbook omits the required sheet.'
   let key = ''
+  let promptRead = ''
   let measured: string | undefined = model
   let subtype = 'success'
   const approved = () => 'APPROVED ' + url + ' ' + head + ' ' + key
@@ -160,6 +161,7 @@ for (const [scenario, title] of Object.entries(cases)) runDatabaseTest(title, as
       const { tool, arguments: args } = envelope as { tool: string; arguments: Record<string, unknown> }
       if ((tool === 'session_start' && String(args.title).startsWith('Review:')) || tool === 'session_send') {
         const prompt = String(args.prompt ?? args.message)
+        promptRead = prompt
         if (tool === 'session_start') assert.deepEqual([args.agent, args.model], ['codex', model])
         assert.match(prompt, /outstanding findings/)
         key = /<full reviewed head SHA> ([a-f0-9-]{36})$/.exec(prompt)?.[1] ?? ''
@@ -380,9 +382,12 @@ for (const [scenario, title] of Object.entries(cases)) runDatabaseTest(title, as
     await call('coding_session_wait', { role: 'reviewer', wait: false })
     assert.equal((await receipt()).approval, undefined)
     assert.equal((await call('coding_session_close', { role: 'reviewer' })).success, true)
+    const superseded = reviewerId + ':' + reviewTurn
+    assert.ok((await receipt()).openFindings?.[superseded])
     reviewerId = randomUUID()
     reviewTurn = 1
     assert.equal((await startReview()).success, true)
+    assert.ok(promptRead.includes(superseded))
     review = approved()
   }
   assert.equal((await call('coding_session_review', { delivery: 'hold' })).success, true)
@@ -393,6 +398,8 @@ for (const [scenario, title] of Object.entries(cases)) runDatabaseTest(title, as
   assert.ok('comment' in released)
   assert.match((await decide('authorize_merge')).output, /authorized merge/)
   assert.match((await decide('authorize_merge')).output, /already authorized merge/)
+  assert.ok(Object.keys((await receipt()).approval?.resolvedFindings ?? {}).length)
+  assert.equal((await receipt()).openFindings, undefined)
   githubAnswer = { ...exact, merged_at: new Date().toISOString() }
   await call('coding_session_review')
   assert.equal(await status(), 'review', 'a GitHub merge wakes the agent without moving the ticket')
