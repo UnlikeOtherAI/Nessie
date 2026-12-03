@@ -2,7 +2,8 @@ import { createHash, randomUUID } from 'node:crypto'
 
 import type { Prisma, PrismaClient, UoaAssuranceCredential } from '@prisma/client'
 import {
-  agentGrantResource, decryptWithKeyRing, encryptWithKeyRing, issueUoaAgentGrant, loadUoaDelegatedIdentitySettings,
+  agentGrantResource, decryptWithKeyRing, encryptWithKeyRing, isUoaAuthorizationUnavailableRejection,
+  issueUoaAgentGrant, loadUoaDelegatedIdentitySettings,
   renewUoaAgentGrant, revokeUoaAgentGrant, toEncryptionKeyRing,
   UoaOrgRequestRejectedError, UoaOrgRequestUnavailableError,
   type EncryptionKeyRingInput, type UoaAgentGrantRenewal, type UoaAssuranceResolver,
@@ -80,7 +81,7 @@ export const issueAgentConnectionGrant = async (
   } catch (error) {
     if (!(error instanceof UoaOrgRequestRejectedError)) throw error
     if (input.teamAvatarUpload) {
-      if (error.statusCode === 408 || error.statusCode === 429 || error.statusCode >= 500) {
+      if (isUoaAuthorizationUnavailableRejection(error) || error.statusCode >= 500) {
         throw new UoaOrgRequestUnavailableError('[uoa] team avatar grant issuance is temporarily unavailable')
       }
       return null

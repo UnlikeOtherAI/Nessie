@@ -3,7 +3,7 @@ import { generateKeyPairSync, randomUUID } from 'node:crypto'
 import test from 'node:test'
 
 import type { PrismaClient } from '@prisma/client'
-import { decryptWithKeyRing, encryptWithKeyRing, toEncryptionKeyRing } from '@nessie/runtime'
+import { decryptWithKeyRing, encryptWithKeyRing, toEncryptionKeyRing, UoaOrgRequestUnavailableError } from '@nessie/runtime'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 
 import { issueAgentConnectionGrant } from '../src/services/mcp-agent/agent-connection-grant.js'
@@ -111,6 +111,23 @@ test('an issued grant keeps its handle only sealed, never in a plain column', as
   assert.equal(decryptWithKeyRing(toEncryptionKeyRing(KEY), 'uoa.assurance', {
     ciphertext: String(created!.ciphertext), iv: String(created!.iv), authTag: String(created!.authTag),
   }).plaintext, 'secret-grant-handle')
+})
+
+test('avatar grant issuance leaves approval retryable when UOA configuration is unavailable', async () => {
+  const tx = { uoaAssuranceCredential: { create: async () => {
+    assert.fail('a failed grant must not write custody')
+  } } } as unknown as Pick<PrismaClient, 'uoaAssuranceCredential'>
+  const issue = (body: object) => issueAgentConnectionGrant(tx, {
+    encryptionKeyRing: KEY, assuranceResolver: async () => 'live-session-reference-from-sign-in',
+    apiPublicUrl: 'https://api.nessie.example', settings,
+    request: { resolveHost: async () => ['93.184.216.34'], fetchImpl: async () => new Response(
+      JSON.stringify(body), { status: 400, headers: { 'content-type': 'application/json' } },
+    ) },
+  }, { identity, approvalId: randomUUID(), connectionId: randomUUID(), teamAvatarUpload: true })
+
+  await assert.rejects(issue({ code: 'CONFIG_FETCH_FAILED' }), UoaOrgRequestUnavailableError)
+  await assert.rejects(issue({}), UoaOrgRequestUnavailableError)
+  assert.equal(await issue({ code: 'SSO_TEAM_REAUTH_REQUIRED' }), null)
 })
 
 test('a session-bound device can still reach its separately approved team after losing its original team', async () => {
