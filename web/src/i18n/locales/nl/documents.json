@@ -93,7 +93,7 @@
         "Druk op <strong>Publiceren</strong> als het klaar is voor anderen, of bewaar het als concept. Druk op <strong>Klaar</strong> om te stoppen met bewerken."
       ],
       "items": [
-        "Je kunt gewone documenten publiceren vanuit Documenten van een agent die je bezit. De goedkeuringsregels van je organisatie zijn van toepassing.",
+        "Je kunt gewone documenten publiceren vanuit Documenten van een agent die je bezit. De goedkeuringsregels van je organisatie zijn van toepassing. Open in het gesprek de goedkeuringskaart om te zien of de beoordeelde versie is gepubliceerd. Als het document is veranderd of je toegang is beëindigd, legt de kaart uit waarom het publiceren is gestopt. Controleer het document en je toegang voordat je om een nieuwe beoordeling vraagt.",
         "<strong>Concepten.</strong> Een document met de markering <strong>Concept</strong> is nog niet gepubliceerd. Zoeken vindt het pas als het is gepubliceerd.",
         "<strong>Labels.</strong> Typ labels onder de tekst; een komma of spatie maakt elk een tag waarop je documenten kunt vinden.",
         "<strong>Links tussen documenten.</strong> Typ <strong>[[</strong> en het begin van een titel om naar een ander document te linken. Bestaat het nog niet, dan biedt Nessie aan het te maken. Een document toont de documenten die ernaar linken onder <strong>Gelinkt vanaf</strong>.",
