@@ -37,12 +37,42 @@ const taskSetOrigin = Prisma.sql`
       ))
 `
 
+// Legacy evidence ties the same physical run to a pre-cutoff execution job or
+// to its item's pre-cutoff direct attempt or recorded execution task.
+const runAdmissionProof = (run: 'parent' | 'r' | 'workflow_parent') => {
+  const row = Prisma.raw(run)
+  return Prisma.sql`
+    EXISTS (SELECT 1 FROM independent_run_admission_receipts receipt
+      WHERE receipt.run_id = ${row}.id AND receipt.verified)
+    OR (${row}.created_at < fence.cutoff AND (
+      EXISTS (
+        SELECT 1 FROM queue_jobs job WHERE job.run_id = ${row}.id AND job.topic = 'run.execute'
+          AND job.enqueued_at < fence.cutoff AND job.payload->>'runId' = ${row}.id::text
+          AND job.payload->>'agentId' = ${row}.agent_id::text AND job.payload->>'threadId' = ${row}.thread_id::text
+      )
+      OR (${row}.started_at < fence.cutoff AND EXISTS (
+        SELECT 1 FROM tasks task WHERE task.run_id = ${row}.id AND task.agent_id = ${row}.agent_id
+          AND task.created_at < fence.cutoff
+      ))
+      OR EXISTS (
+        SELECT 1 FROM task_set_attempts attempt
+        JOIN task_set_items item ON item.id = attempt.item_id
+        JOIN task_sets controller ON controller.id = item.task_set_id
+        WHERE attempt.run_id = ${row}.id AND attempt.created_at < fence.cutoff
+          AND controller.execution_agent_id = ${row}.agent_id
+          AND controller.execution_thread_id = ${row}.thread_id
+      )
+    ))
+  `
+}
+
 const launchOrigin = Prisma.sql`
   EXISTS (
     SELECT 1 FROM runs parent
     JOIN threads pt ON pt.id = parent.thread_id JOIN channels pc ON pc.id = pt.channel_id
     WHERE parent.id = origin.parent_id AND parent.id IS DISTINCT FROM origin.run_id
       AND pc.organization_id = c.organization_id AND pc.team_id = c.team_id
+      AND (${runAdmissionProof('parent')})
   )
   OR EXISTS (
     SELECT 1 FROM agent_trigger_deliveries delivery
@@ -76,11 +106,26 @@ const launchOrigin = Prisma.sql`
       source.id = kickoff.id OR (
         kickoff.role = 'system' AND kickoff.channel_decision IS NOT NULL
         AND source.id::text = kickoff.metadata #>> '{channelPolicyKickoff,sourceMessageId}'
+        AND replace(kickoff.id::text, '-', '') = overlay(overlay(
+          left(encode(digest('nessie:channel-policy:' || source.id::text || ':' ||
+            origin.agent_id::text || ':' || COALESCE(origin.principal_id::text, ''), 'sha256'), 'hex'), 32)
+          placing '5' from 13 for 1) placing 'a' from 17 for 1)
       )
     )
     JOIN queue_jobs ingress ON ingress.topic = 'orchestrate.decide'
-      AND ingress.idempotency_key IN ('orchestrate:' || source.id::text,
-        'orchestrate:invite:' || source.id::text || ':' || origin.agent_id::text)
+      AND (
+        ingress.idempotency_key IN ('orchestrate:' || source.id::text,
+          'orchestrate:invite:' || source.id::text || ':' || origin.agent_id::text)
+        OR EXISTS (SELECT 1 FROM agent_cards card
+          WHERE card.response_message_id = source.id AND card.agent_id = origin.agent_id
+            AND card.thread_id = t.id AND card.organization_id = c.organization_id
+            AND ingress.idempotency_key = 'orchestrate:card:' || card.id::text)
+        OR (
+          ingress.idempotency_key = 'orchestrate:outbox:' || source.id::text
+          AND EXISTS (SELECT 1 FROM outbox_items item
+            WHERE item.sent_back_message_id = source.id AND item.organization_id = c.organization_id)
+        )
+      )
       AND ingress.payload->>'messageId' = source.id::text
       AND ingress.payload->>'threadId' = t.id::text
       AND ingress.payload->>'channelId' = c.id::text
@@ -89,6 +134,7 @@ const launchOrigin = Prisma.sql`
       AND ingress.payload->'channelAgents' @> jsonb_build_array(jsonb_build_object('id', origin.agent_id))
     WHERE kickoff.id = origin.message_id AND kickoff.thread_id = t.id
       AND source.role = 'user' AND source.agent_id IS NULL AND source.user_id IS NOT NULL
+      AND source.metadata->>'delegatedFromRunId' IS NULL
   )
   OR EXISTS (
     SELECT 1 FROM messages kickoff
@@ -126,7 +172,8 @@ const launchOrigin = Prisma.sql`
           )
         ))
         OR controller.execution_admitted_at < fence.cutoff
-        OR (wc.organization_id = c.organization_id AND wc.team_id = c.team_id))
+        OR (wc.organization_id = c.organization_id AND wc.team_id = c.team_id
+          AND (${runAdmissionProof('workflow_parent')})))
   )
   OR EXISTS (
     SELECT 1 FROM messages kickoff
@@ -152,14 +199,7 @@ export const assertRunAdmission = async (
   const [result] = await db.$queryRaw<{ allowed: boolean }[]>(Prisma.sql`
     SELECT (
       ${launchOrigin}
-      OR EXISTS (SELECT 1 FROM independent_run_admission_receipts receipt WHERE receipt.run_id = r.id)
-      OR (
-        r.created_at < fence.cutoff AND EXISTS (
-          SELECT 1 FROM queue_jobs job WHERE job.run_id = r.id AND job.topic = 'run.execute'
-            AND job.enqueued_at < fence.cutoff
-            AND job.payload->>'agentId' = r.agent_id::text AND job.payload->>'threadId' = r.thread_id::text
-        )
-      )
+      OR (${runAdmissionProof('r')})
       OR (p.seq IS NOT NULL AND p.created_at < fence.cutoff)
     ) AS allowed
     FROM runs r
@@ -171,19 +211,17 @@ export const assertRunAdmission = async (
     LEFT JOIN agent_delegations delegation ON delegation.id = r.delegation_invocation_id
       AND (delegation.target_run_id = r.id OR delegation.continuation_run_id = r.id)
     CROSS JOIN LATERAL (
-      SELECT r.id AS run_id, r.agent_id, ${actorId}::text AS actor_id, COALESCE(p.message_id, r.trigger_message_id) AS message_id,
+      SELECT r.id AS run_id, r.agent_id, r.principal_user_id AS principal_id,
+        ${actorId}::text AS actor_id, COALESCE(p.message_id, r.trigger_message_id) AS message_id,
         r.trigger_id, r.trigger_delivery_id AS delivery_id,
-        COALESCE((to_jsonb(r)->>'launch_parent_run_id')::uuid, r.restart_of_run_id,
+        COALESCE(r.launch_parent_run_id, r.restart_of_run_id,
           r.continuation_of_run_id, delegation.parent_run_id) AS parent_id
     ) origin
     WHERE r.id = ${input.runId}::uuid AND r.agent_id = ${input.agentId}::uuid
       AND r.thread_id = ${input.threadId}::uuid
   `)
   if (!admit(result?.allowed === true, input.runId)) throw new IndependentRunAdmissionError()
-  if (result?.allowed) await db.$queryRaw(Prisma.sql`
-    INSERT INTO independent_run_admission_receipts (run_id)
-    VALUES (${input.runId}::uuid) ON CONFLICT DO NOTHING RETURNING run_id
-  `)
+  await recordRunAdmission(db, input.runId, result?.allowed === true)
 }
 
 // Shared with the sweep so rejected rows cannot fill its bounded candidate list.
@@ -192,10 +230,10 @@ export const pendingRunAdmissionJoins = Prisma.sql`
     JOIN channels c ON c.id = t.channel_id
     CROSS JOIN independent_run_admission_fence fence
     CROSS JOIN LATERAL (
-      SELECT NULL::uuid AS run_id, p.agent_id, p.message_id,
+      SELECT NULL::uuid AS run_id, p.agent_id, p.principal_user_id AS principal_id, p.message_id,
         CASE WHEN p.actor_context #>> '{actor,actorType}' = 'user'
           THEN p.actor_context #>> '{actor,actorId}' END AS actor_id, p.trigger_id,
-        p.trigger_delivery_id AS delivery_id, (to_jsonb(p)->>'launch_parent_run_id')::uuid AS parent_id
+        p.trigger_delivery_id AS delivery_id, p.launch_parent_run_id AS parent_id
     ) origin
 `
 export const pendingRunAdmissionPredicate = Prisma.sql`(p.created_at < fence.cutoff OR ${launchOrigin})`
@@ -215,7 +253,20 @@ export const readPendingRunAdmissions = async (
   return new Set(rows.filter(row => admit(row.allowed, String(row.seq))).map(row => row.seq))
 }
 
-export const admitsTaskSetAttempt = async (db: Reader, id: string): Promise<boolean> => {
+export const recordRunAdmission = async (
+  db: Reader, runId: string, verified: boolean, writeTarget: 'queue' | 'task_set_attempt' = 'queue',
+): Promise<void> => {
+  await db.$queryRaw(Prisma.sql`
+    INSERT INTO independent_run_admission_receipts (run_id, verified, write_permit)
+    VALUES (${runId}::uuid, ${verified}, ${writeTarget})
+    ON CONFLICT (run_id) DO UPDATE SET
+      verified = independent_run_admission_receipts.verified OR EXCLUDED.verified,
+      write_permit = EXCLUDED.write_permit
+    RETURNING run_id
+  `)
+}
+
+export const readTaskSetAttemptAdmission = async (db: Reader, id: string): Promise<boolean | null> => {
   const [result] = await db.$queryRaw<{ allowed: boolean }[]>(Prisma.sql`
     SELECT (
       ${taskSetOrigin}
@@ -225,5 +276,6 @@ export const admitsTaskSetAttempt = async (db: Reader, id: string): Promise<bool
     CROSS JOIN independent_run_admission_fence fence
     WHERE s.id = ${id}::uuid
   `)
-  return admit(result?.allowed === true, id)
+  const verified = result?.allowed === true
+  return admit(verified, id) ? verified : null
 }
