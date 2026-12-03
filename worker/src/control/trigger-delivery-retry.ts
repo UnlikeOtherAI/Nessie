@@ -50,10 +50,15 @@ export const recordDeliveryFailure = async (
   // picked up for — a delivery that reads as "retry pending" forever while
   // nothing retries it. Exhaustion is now the same boundary on both sides.
   const exhausted = nextRetryCount >= MAX_DELIVERY_RETRIES
-  const nextRetryAt = exhausted || input.retryable === false
+  const retryAt = exhausted || input.retryable === false
     ? null
     : input.deferralMs === undefined ? computeNextRetryAt(input.retryCount)
     : new Date(Date.now() + input.deferralMs)
+  // The same column holds the lease and the next due time. Settlement must
+  // consume the lease even when the new delay lands on that exact timestamp.
+  const nextRetryAt = retryAt && retryAt.getTime() === input.retryLeaseUntil?.getTime()
+    ? new Date(retryAt.getTime() + 1)
+    : retryAt
   const errorMessage = errorMessageOf(input.error)
 
   if (input.existingDeliveryId) {
