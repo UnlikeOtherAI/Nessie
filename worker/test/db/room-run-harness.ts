@@ -3,13 +3,14 @@ import { randomUUID } from 'node:crypto'
 import { createServer, request as httpRequest, type Server } from 'node:http'
 
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { captureRunAuthorityOrigin } from '@nessie/db'
+import { enqueueRunExecution } from '@nessie/db'
+import { seedConsumedChatIngress } from '../../../packages/db/test/chat-launch-fixture.js'
 import type { MockScenario } from '@nessie/mock-llm'
 import { RunCompletionFollowupJobPayloadSchema, RunExecuteJobPayloadSchema } from '@nessie/schemas'
 
 // A public room with an agent and its owner's schedule, driven end to end
 // through the real trigger fire and run executor with only inference pointed
-// at the mock provider — every request that provider receives recorded, so a
+// at the mock provider â€” every request that provider receives recorded, so a
 // suite can assert what the model was sent. Shared by the room run suites in
 // this directory; not a test file itself (`test:db` globs `*.test.ts`).
 //
@@ -321,11 +322,10 @@ export const startRoomHarness = async (options: {
             taskId: task.id,
             threadId: room.roomThreadId,
           })
-      await captureRunAuthorityOrigin(prisma, run.id, payload.actorContext)
-      await prisma.queueJob.create({ data: {
-        payload: payload as unknown as Prisma.InputJsonValue,
-        topic: 'run.execute',
-      } })
+      await prisma.$transaction(async tx => {
+        await seedConsumedChatIngress(tx, { ...payload, channelId: room.roomId })
+        await enqueueRunExecution(tx, payload)
+      })
       return execute(run.id, input.text, input.expectedStatus, input.toolCalls, input.toolCallTurns)
     },
 
