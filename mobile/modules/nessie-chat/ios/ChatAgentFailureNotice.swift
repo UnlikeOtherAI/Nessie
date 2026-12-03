@@ -72,7 +72,19 @@ enum ChatAgentFailureNotice {
     else { return nil }
     let notice = metadata["agentFailureNotice"]
     // Like the web schema, a notice this build does not know reads as the unexpected-error copy.
-    let key = copy[notice["key"].text] == nil ? "unknown" : notice["key"].text
+    guard case .object(let values) = notice, case .string(let key) = values["key"], copy[key] != nil else {
+      return copy["unknown"].map(localize)
+    }
+    for field in ["provider", "model", "agent", "subject", "computer", "command"] {
+      if let value = values[field] {
+        guard case .string = value else { return copy["unknown"].map(localize) }
+      }
+    }
+    if let value = values["minutes"] {
+      guard case .number(let minutes) = value, minutes.isFinite, minutes > 0,
+        minutes.rounded(.towardZero) == minutes, minutes <= 9_007_199_254_740_991
+      else { return copy["unknown"].map(localize) }
+    }
     guard let format = copy[key] else { return nil }
     let arguments: [String]
     switch key {
