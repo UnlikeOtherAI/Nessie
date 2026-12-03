@@ -1,5 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { canMemberEditProjectBoards } from './resource-authority.js'
+import { canActorEditProjectBoards } from './resource-authority.js'
 import type { NormalisedComment } from '@nessie/board-sources'
 import { answerTicketWorkQuestions, applyTicketWorkAgentComment } from '@nessie/executor-manage'
 import {
@@ -8,6 +8,7 @@ import {
   parseAgentId,
   parseTaskId,
   parseUserId,
+  type AuthorizedActionContext,
   type TaskCommentAuthor,
   type TaskCommentList,
   type TaskCommentRecord,
@@ -252,7 +253,8 @@ export const createTaskComment = async (
      */
     awaitsAnswer?: boolean
   },
-  deps: { writeBack?: TaskCommentWriteBack; publicationReceipt?: TicketPublicationReceipt } = {},
+  deps: { writeBack?: TaskCommentWriteBack; publicationReceipt?: TicketPublicationReceipt;
+    requesterContext?: AuthorizedActionContext } = {},
 ): Promise<
   | { comment: TaskCommentRecord; projectId: string | null; propagated: boolean }
   | TaskCommentError
@@ -279,9 +281,10 @@ export const createTaskComment = async (
     let holdWorkId: string | undefined
     if (requesterHold) {
       await lockTicketForWork(tx, task.id)
-      if (!actor.userId || !task.projectId
-        || !await canMemberEditProjectBoards(tx, { ...actor, userId: actor.userId,
-            projectId: task.projectId })) return null
+      const requester = deps.requesterContext
+      if (!task.projectId || !requester || requester.actor.actorType !== 'user' || requester.actor.actorId !== actor.userId
+        || requester.tenant.organizationId !== task.organizationId
+        || !await canActorEditProjectBoards(tx, requester, task.projectId)) return null
       const work = await tx.agentTicketWork.findFirst({
         where: { taskId: task.id, startedByUserId: actor.userId, endedAt: null,
           boardResearchAuthorization: { equals: Prisma.DbNull } }, select: { id: true },
