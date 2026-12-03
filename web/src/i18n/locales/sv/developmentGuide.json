@@ -57,6 +57,7 @@
     "title": "Hitta en session och se resultatet",
     "intro": "I <strong>Admin → Datorer</strong> öppnar du <strong>Datorsessioner</strong> för att se flera datorer, eller väljer en dator och öppnar fliken <strong>Sessioner</strong>. Öppna din egen session eller en som delas med dig för att läsa meddelanden och rapporterade verktygsresultat, eller se liveskärmen för en terminalsession.",
     "first": "Om du har åtkomst till förhandsversionen av <strong>Dev</strong> kan du också hitta sessioner där. Om du vill begränsa listan till en dator väljer du den under <strong>Datorer</strong> och öppnar <strong>Datorsessioner</strong>.",
+    "grouping": "I <strong>Dev</strong> visar <strong>Working</strong> sessioner som pågår eller väntar på svar. Fäll ut <strong>Settled</strong> för att öppna en tidigare session igen.",
     "sections": "Använd <strong>Alla</strong> för att se rapporterade sessioner efter källa, eller välj <strong>Codex</strong> eller <strong>Claude</strong> för att begränsa listan. Använd <strong>Läs in fler sessioner</strong> om det visas. Äldre konversationer kan saknas om datorn ännu inte har rapporterat dem.",
     "rollout": "Om <strong>T3</strong> säger att historiken inte är tillgänglig har Nessie ingen auktoriserad T3-historik att visa där. Byt till <strong>Alla</strong> för att se andra rapporterade sessioner."
   },

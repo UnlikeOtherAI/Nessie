@@ -57,6 +57,7 @@
     "title": "Pronađite sesiju i pogledajte njene rezultate",
     "intro": "U <strong>Admin → Računari</strong> otvorite <strong>Sesije računara</strong> da pregledate računare ili izaberite računar i otvorite njegovu karticu <strong>Sesije</strong>. Otvorite vlastitu sesiju ili onu podijeljenu s vama da pročitate poruke i prijavljene rezultate alata ili da vidite uživo ekran terminalske sesije.",
     "first": "Ako imate pristup pregledu <strong>Razvoj</strong>, sesije možete pronaći i tamo. Da suzite spisak na jednu mašinu, izaberite je pod <strong>Računari</strong> i otvorite <strong>Sesije računara</strong>.",
+    "grouping": "U odjeljku <strong>Dev</strong>, <strong>Working</strong> prikazuje sesije koje su u toku ili čekaju odgovor. Otvorite <strong>Settled</strong> za povratak na raniju sesiju.",
     "sections": "Upotrijebite <strong>Sve</strong> da vidite prijavljene sesije po izvoru ili izaberite <strong>Codex</strong> ili <strong>Claude</strong> da suzite spisak. Upotrijebite <strong>Učitaj još sesija</strong> ako se pojavi. Stariji razgovori mogu nedostajati ako ih računar još nije prijavio.",
     "rollout": "Ako <strong>T3</strong> kaže da historija nije dostupna, Nessie nema autorizovanu T3 historiju koju bi vam tamo prikazao. Prebacite se na <strong>Sve</strong> da vidite druge prijavljene sesije."
   },

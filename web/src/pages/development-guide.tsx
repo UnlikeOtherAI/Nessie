@@ -73,6 +73,7 @@ export const DevelopmentGuidePage = () => {
       <h2 id="dev-section">{copy.dev.title}</h2>
       <Para text={copy.dev.intro} />
       <Para text={copy.dev.first} />
+      <Para text={copy.dev.grouping} />
       <Para text={copy.dev.sections} />
       <Para text={copy.dev.rollout} />
 

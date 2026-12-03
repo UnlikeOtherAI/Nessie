@@ -28,18 +28,21 @@ test('a session waiting on its owner needs them, whatever its wire status says',
   assert.equal(toDevTask(row('d')).stage, 'running')
 })
 
-test('work waiting on an answer is listed before work that only waits for its next message', () => {
+test('Working puts pending input first, while sessions between turns are Settled', () => {
   const groups = groupDevTasks([
     toDevTask(row('turn-ended', { status: 'waiting_for_input', updatedAt: '2026-11-05T12:30:00.000Z' })),
     toDevTask(row('asked-later', { pending: approval('2026-11-05T12:10:00.000Z') })),
     toDevTask(row('asked-first', { pending: approval('2026-11-05T12:05:00.000Z') })),
     toDevTask(row('shared', { pending: approval('2026-11-05T12:00:00.000Z'), shared: true })),
     toDevTask(row('elsewhere', { pending: approval('2026-11-05T11:00:00.000Z', false) })),
+    toDevTask(row('running')),
+    toDevTask(row('saved', { status: 'unknown', updatedAt: '2026-11-05T12:10:00.000Z' })),
+    toDevTask(row('closed', { status: 'closed', pending: approval('2026-11-05T11:00:00.000Z') })),
   ])
   // What only this reader can answer here leads; a shared session's wait, or
-  // one held by another client, follows; then what only waits for a message.
-  assert.deepEqual(groups.attention.map((task) => task.id),
-    ['asked-first', 'asked-later', 'elsewhere', 'shared', 'turn-ended'])
+  // one held by another client, follows before the sessions still running.
+  assert.deepEqual(groups.working.map((task) => task.id), ['asked-first', 'asked-later', 'elsewhere', 'shared', 'running'])
+  assert.deepEqual(groups.settled.map((task) => task.id), ['turn-ended', 'saved', 'closed'])
 })
 
 test('the column slows to a fallback only while changes arrive live', () => {

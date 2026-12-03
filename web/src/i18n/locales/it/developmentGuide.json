@@ -57,6 +57,7 @@
     "title": "Trova una sessione e vedi i suoi risultati",
     "intro": "In <strong>Admin → Computers</strong>, apri <strong>Computer sessions</strong> per guardare tra i computer, oppure scegli un computer e apri la sua scheda <strong>Sessions</strong>. Apri la tua sessione o una condivisa con te per leggere i suoi messaggi e i risultati degli strumenti segnalati, oppure vedi lo schermo live per una sessione terminale.",
     "first": "Se hai accesso alla preview <strong>Dev</strong>, puoi anche trovare le sessioni lì. Per restringere la lista a una macchina, seleziona quella sotto <strong>Computers</strong> e apri <strong>Computer sessions</strong>.",
+    "grouping": "In <strong>Dev</strong>, <strong>In corso</strong> mostra le sessioni attive o in attesa di una risposta. Espandi <strong>A riposo</strong> per tornare a una sessione precedente.",
     "sections": "Usa <strong>All</strong> per vedere le sessioni segnalate per fonte, oppure seleziona <strong>Codex</strong> o <strong>Claude</strong> per restringere la lista. Usa <strong>Load more sessions</strong> se appare. Le conversazioni più vecchie potrebbero mancare se il computer non le ha ancora segnalate.",
     "rollout": "Se <strong>T3</strong> dice che la cronologia non è disponibile, Nessie non ha una cronologia T3 autorizzata da mostrare lì. Passa a <strong>All</strong> per vedere altre sessioni segnalate."
   },

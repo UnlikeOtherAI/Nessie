@@ -57,6 +57,7 @@
     "title": "Find en session, og se dens resultater",
     "intro": "I <strong>Admin → Computere</strong> skal du åbne <strong>Computersessioner</strong> for at se på tværs af computere, eller vælge en computer og åbne fanen <strong>Sessioner</strong>. Åbn din egen session eller en, der er delt med dig, for at læse dens beskeder og rapporterede værktøjsresultater, eller se den live skærm for en terminalsession.",
     "first": "Hvis du har adgang til <strong>Dev</strong>-forhåndsvisningen, kan du også finde sessioner dér. Hvis du vil indsnævre listen til én maskine, skal du vælge den under <strong>Computere</strong> og åbne <strong>Computersessioner</strong>.",
+    "grouping": "I <strong>Dev</strong> viser <strong>Working</strong> sessioner, der kører eller venter på svar. Åbn <strong>Settled</strong> for at gå tilbage til en tidligere session.",
     "sections": "Brug <strong>Alle</strong> for at se rapporterede sessioner efter kilde, eller vælg <strong>Codex</strong> eller <strong>Claude</strong> for at indsnævre listen. Brug <strong>Indlæs flere sessioner</strong>, hvis det vises. Ældre samtaler kan mangle, hvis computeren endnu ikke har rapporteret dem.",
     "rollout": "Hvis <strong>T3</strong> siger, at historikken ikke er tilgængelig, har Nessie ingen autoriseret T3-historik at vise dig dér. Skift til <strong>Alle</strong> for at se andre rapporterede sessioner."
   },

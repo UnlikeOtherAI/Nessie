@@ -57,6 +57,7 @@
     "title": "Najděte relaci a prohlédněte její výsledky",
     "intro": "V části <strong>Administrace → Počítače</strong> otevřete <strong>Relace počítačů</strong> a prohledejte počítače, nebo vyberte počítač a otevřete jeho kartu <strong>Relace</strong>. Otevřete vlastní relaci nebo relaci sdílenou s vámi a přečtěte si zprávy a nahlášené výsledky nástrojů, případně si prohlédněte živou obrazovku terminálové relace.",
     "first": "Pokud máte přístup k náhledu <strong>Vývoj</strong>, můžete relace najít i tam. Seznam zúžíte na jeden počítač tak, že ho vyberete v části <strong>Počítače</strong> a otevřete <strong>Relace počítačů</strong>.",
+    "grouping": "V sekci <strong>Dev</strong> najdete spuštěné relace a relace čekající na odpověď pod <strong>Probíhá</strong>. Chcete-li otevřít dřívější relaci, rozbalte <strong>Ustálené</strong>.",
     "sections": "Pomocí <strong>Vše</strong> zobrazíte nahlášené relace podle zdroje, nebo výběrem <strong>Codex</strong> či <strong>Claude</strong> seznam zúžíte. Pokud se zobrazí, použijte <strong>Načíst další relace</strong>. Starší konverzace mohou chybět, pokud je počítač ještě nenahlásil.",
     "rollout": "Pokud <strong>T3</strong> oznámí, že historie není dostupná, Nessie tam nemá žádnou autorizovanou historii T3, kterou by vám mohla zobrazit. Přepněte na <strong>Vše</strong> a prohlédněte si ostatní nahlášené relace."
   },

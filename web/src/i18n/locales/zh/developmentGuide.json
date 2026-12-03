@@ -57,6 +57,7 @@
     "title": "找到一个 session 并查看其结果",
     "intro": "在 <strong>Admin → Computers</strong> 中，打开 <strong>Computer sessions</strong> 以跨计算机查看，或选择一台计算机并打开其 <strong>Sessions</strong> 标签页。打开自己的 session 或与你共享的 session，阅读其 messages 和 reported tool results，或查看 terminal session 的实时屏幕。",
     "first": "如果你有权访问 <strong>Dev</strong> preview，也可以在那里找到 sessions。要将列表缩小到一台 machine，请在 <strong>Computers</strong> 下选择它，然后打开 <strong>Computer sessions</strong>。",
+    "grouping": "在 <strong>Dev</strong> 中，<strong>Working</strong> 列出正在运行或等待输入的会话。展开 <strong>Settled</strong> 可重新打开先前的会话。",
     "sections": "使用 <strong>All</strong> 按 source 查看 reported sessions，或选择 <strong>Codex</strong> 或 <strong>Claude</strong> 来缩小列表。如果它出现，使用 <strong>Load more sessions</strong>。如果计算机尚未报告它们，较旧的 conversations 可能缺失。",
     "rollout": "如果 <strong>T3</strong> 显示历史记录不可用，说明 Nessie 没有可在此显示的已授权 T3 历史。切换到 <strong>All</strong> 查看其他已报告的会话。"
   },

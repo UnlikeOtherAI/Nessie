@@ -57,6 +57,7 @@
     "title": "Trouver une session et voir ses résultats",
     "intro": "Dans <strong>Admin → Computers</strong>, ouvrez <strong>Computer sessions</strong> pour regarder les ordinateurs, ou choisissez un ordinateur et ouvrez son onglet <strong>Sessions</strong>. Ouvrez votre propre session ou une session partagée avec vous pour lire ses messages et les résultats des outils signalés, ou voyez l'écran en direct pour une session terminal.",
     "first": "Si vous avez accès à la prévisualisation <strong>Dev</strong>, vous pouvez aussi trouver les sessions là. Pour réduire la liste à une seule machine, sélectionnez-la sous <strong>Computers</strong> et ouvrez <strong>Computer sessions</strong>.",
+    "grouping": "Dans <strong>Dev</strong>, <strong>En cours</strong> affiche les sessions actives ou en attente d’une réponse. Dépliez <strong>Au repos</strong> pour retrouver une session antérieure.",
     "sections": "Utilisez <strong>All</strong> pour voir les sessions signalées par source, ou sélectionnez <strong>Codex</strong> ou <strong>Claude</strong> pour réduire la liste. Utilisez <strong>Load more sessions</strong> s'il apparaît. Les conversations plus anciennes peuvent manquer si l'ordinateur n'a pas encore les signalées.",
     "rollout": "Si <strong>T3</strong> indique que l'historique est indisponible, Nessie n'a aucun historique T3 autorisé à vous montrer là. Basculez vers <strong>All</strong> pour voir les autres sessions signalées."
   },
