@@ -96,11 +96,10 @@ import { registerAppleBusiness } from './routes/comms/apple-business.js'
 import { registerWhatsAppConnectRoutes } from './routes/comms/whatsapp-connect.js'
 import { registerCommsMetaConnectRoutes } from './routes/comms/meta-connect.js'
 import { resolveCommsMetaRuntime } from './routes/comms/meta-runtime.js'
-import { resolveCommsSmsRuntime } from './routes/comms/sms-runtime.js'
+import { resolveCommsSmsRuntime, type CommsSmsRuntime } from './routes/comms/sms-runtime.js'
 import { registerOutreachWhatsAppTemplateRoutes } from './routes/comms/outreach-templates-whatsapp.js'
 import { resolveWhatsAppTemplateRuntime } from './services/comms/whatsapp-templates/aws-client.js'
 import { createUoaSmsRuntime } from '@nessie/team-admin'
-import type { CommsSmsRuntime } from './routes/comms/sms-runtime.js'
 import { registerSmsAdministrationRoutes } from './routes/sms-administration.js'
 import { registerCommsSmsWebhookRoutes } from './routes/comms-sms-webhooks.js'
 import { registerPhoneCallWebhookRoutes } from './routes/phone-call-webhooks.js'
@@ -245,10 +244,7 @@ export const registerApiRoutes = (
   // Dashboard HTTP and dashboard secret-card presses need the same namespaced
   // credential store. Construct it once so both routes preserve the exact same
   // write-only boundary.
-  const dashboardCredentials = createDashboardCredentialStore(
-    deps.prisma,
-    deps.encryptionKeyRing,
-  )
+  const dashboardCredentials = createDashboardCredentialStore(deps.prisma, deps.encryptionKeyRing)
 
   registerHealthRoutes(app, deps)
   registerSiteAgentPilotRoutes(app, deps)
