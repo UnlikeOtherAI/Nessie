@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { EXECUTOR_HEARTBEAT_INTERVAL_MS, LOCAL_MCP_REFRESH_INTERVAL_MS } from '@nessie/schemas'
 
 import { EXECUTOR_HEARTBEAT_FRESHNESS_MS, readGrantedTicketQuestionReport, TICKET_QUESTION_REPORT_STALE } from '@nessie/db'
 
@@ -26,10 +27,16 @@ dbTest('ticket question reports follow the live private machine grant and review
     await enableTicketQuestionWakeGrant(prisma, machineId)
     assert.deepEqual(await read(), report)
 
+    const cachedAt = new Date(now.getTime() - 115_000)
+    const cachedReport = bridgeReport([], cachedAt)
+    await heartbeat(prisma, { executorId: machineId, key, localMcp: cachedReport })
+    assert.deepEqual(await read(), cachedReport, 'a normal two-minute probe cycle stays usable between heartbeats')
+
     const stale = new Date(now.getTime() - EXECUTOR_HEARTBEAT_FRESHNESS_MS - 1)
     await prisma.executor.update({ where: { id: machineId }, data: { lastSeenAt: stale } })
     assert.equal(await read(), TICKET_QUESTION_REPORT_STALE, 'online status can outlive the last heartbeat')
-    await prisma.executor.update({ where: { id: machineId }, data: { localMcp: bridgeReport([], stale) } })
+    const expiredProbe = new Date(Date.now() - LOCAL_MCP_REFRESH_INTERVAL_MS - EXECUTOR_HEARTBEAT_INTERVAL_MS - 1)
+    await prisma.executor.update({ where: { id: machineId }, data: { localMcp: bridgeReport([], expiredProbe) } })
     await heartbeat(prisma, { executorId: machineId, key, localMcp: [{
       server: 'coding-sessions', available: true, observedAt: new Date().toISOString(),
     }] })
