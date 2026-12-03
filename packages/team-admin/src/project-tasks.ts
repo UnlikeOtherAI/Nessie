@@ -63,7 +63,7 @@ export {
 } from './task-access.js'
 
 const isOrganizationProject = async (
-  prisma: PrismaClient,
+  prisma: Pick<PrismaClient, 'project'>,
   organizationId: string,
   projectId: string,
 ): Promise<boolean> => Boolean(await prisma.project.findFirst({
@@ -181,12 +181,14 @@ export type ProjectTaskCreateError = {
 export const createProjectTask = async (
   prisma: PrismaClient,
   input: CreateProjectTaskInput,
+  transaction?: Prisma.TransactionClient,
 ): Promise<ProjectTaskRecord | ProjectTaskCreateError> => {
-  if (input.projectId && !(await isOrganizationProject(prisma, input.organizationId, input.projectId))) {
+  const db = transaction ?? prisma
+  if (input.projectId && !(await isOrganizationProject(db, input.organizationId, input.projectId))) {
     return { error: 'PROJECT_NOT_FOUND' }
   }
   if (input.iterationId) {
-    const iteration = await prisma.iteration.findFirst({
+    const iteration = await db.iteration.findFirst({
       where: { id: input.iterationId, projectId: input.projectId ?? undefined, organizationId: input.organizationId },
       select: { id: true },
     })
@@ -196,32 +198,32 @@ export const createProjectTask = async (
   // project — so a board from another project is a refusal, not a cross-project
   // create.
   if (input.boardId) {
-    const board = await prisma.board.findFirst({
+    const board = await db.board.findFirst({
       where: { id: input.boardId, projectId: input.projectId ?? undefined },
       select: { id: true },
     })
     if (!input.projectId || !board) return { error: 'BOARD_NOT_FOUND' }
   }
-  const landingBoard = await resolveTaskHomeBoard(prisma, {
+  const landingBoard = await resolveTaskHomeBoard(db, {
     projectId: input.projectId ?? null, boardId: input.boardId ?? null })
-  if (landingBoard && (await prisma.board.findUnique({ where: { id: landingBoard.id },
+  if (landingBoard && (await db.board.findUnique({ where: { id: landingBoard.id },
     select: { managedSourceId: true } }))?.managedSourceId) return { error: 'BOARD_MANAGED' }
   const recipients = input.ownerUserId || (input.assigneeUserId && !input.assignmentMember)
     ? await ticketRecipientsForActor(prisma, input.actorContext, input.rosterDeps) : null
   if (input.assigneeUserId && !(input.assignmentMember ? await input.assignmentMember(input.assigneeUserId)
     : recipients?.has(input.assigneeUserId))) return { error: 'ASSIGNEE_NOT_MEMBER' }
-  if (input.assigneeAgentId && !(await isAgentAccessibleToActor(prisma, input.actorContext, input.assigneeAgentId))) return { error: 'ASSIGNEE_AGENT_NOT_FOUND' }
+  if (input.assigneeAgentId && !(await isAgentAccessibleToActor(db, input.actorContext, input.assigneeAgentId))) return { error: 'ASSIGNEE_AGENT_NOT_FOUND' }
   if (input.ownerUserId && !recipients?.has(input.ownerUserId)) return { error: 'OWNER_NOT_MEMBER' }
   const labelIds = [...new Set(input.labelIds ?? [])]
   if (labelIds.length > 0) {
     // A new ticket is native, so every label is local; it only has to be a
     // label of the board the ticket lands on (`boardId`, else the default).
-    const board = await resolveTaskHomeBoard(prisma, {
+    const board = await resolveTaskHomeBoard(db, {
       projectId: input.projectId ?? null,
       boardId: input.boardId ?? null,
     })
     const labels = board
-      ? await prisma.taskLabel.findMany({
+      ? await db.taskLabel.findMany({
           where: { id: { in: labelIds.filter(isUuid) }, boardId: board.id },
           select: { id: true },
         })
@@ -233,7 +235,7 @@ export const createProjectTask = async (
   // A type, like a label, is the landing board's; checked again under the new
   // row's locks below, where the default board can no longer change under it.
   const typeRefusal = await refuseTaskTypeOffBoard(
-    prisma, { projectId: input.projectId ?? null, boardId: input.boardId ?? null }, input.typeId)
+    db, { projectId: input.projectId ?? null, boardId: input.boardId ?? null }, input.typeId)
   if (typeRefusal) return typeRefusal
   // Its epic, and an epic type's sprint (H2–H8; an epic is created into no
   // sprint): checked here, and again under the project lock below.
@@ -241,7 +243,7 @@ export const createProjectTask = async (
     typeId: input.typeId ?? null, parentTaskId: input.parentTaskId ?? null, iterationId: input.iterationId ?? null,
   }
   const hierarchy = input.typeId || input.parentTaskId
-    ? await planTaskHierarchy(prisma, {
+    ? await planTaskHierarchy(db, {
         id: null, organizationId: input.organizationId,
         projectId: input.projectId ?? null, boardId: input.boardId ?? null,
         typeId: null, parentTaskId: null, iterationId: null,
@@ -262,8 +264,10 @@ export const createProjectTask = async (
     : null
   const status: TaskStatus = unassigned && !pickup ? 'inbox' : 'assigned'
   const authorship = taskEventAuthorship({ ...input, userId: input.createdByUserId })
+  const write = <T>(work: (tx: Prisma.TransactionClient) => Promise<T>): Promise<T> =>
+    transaction ? work(transaction) : prisma.$transaction(work)
   const task = await catchTaskHierarchyRefusal(() =>
-    catchTaskTypeOffBoard(input.typeId, () => prisma.$transaction(async (tx) => {
+    catchTaskTypeOffBoard(input.typeId, () => write(async (tx) => {
     // The project row before the insert, and the epic judged again under it.
     if (hierarchy) await lockAndCheckTaskHierarchy(tx, hierarchy)
     if (input.projectId) {
@@ -347,7 +351,7 @@ export const createProjectTask = async (
     return result
   })))
   if ('error' in task) return task
-  return mapProjectTaskWithCount(prisma, task)
+  return mapProjectTaskWithCount(db, task)
 }
 
 export type ProjectTaskTransitionError = {

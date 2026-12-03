@@ -33,6 +33,7 @@ import { resolveEmailArrivalRunOwner } from './comms-arrival-access.js'
 import { appendEmailArrivalReceipt } from './comms-arrival-prompt.js'
 import type { EmailArrivalReadDeps } from './email-trigger-arrival-matching.js'
 import { lockTriggerFireCommit } from './trigger-fire-commit.js'
+import { lockSentryDeliveryLease } from './sentry-delivery-lease.js'
 
 // Shared "fire a run from a trigger" primitives used by both the scheduler sweep
 // and event dispatch. Kept separate from the scheduling/claim logic so the two
@@ -254,6 +255,8 @@ export const queueTriggerRun = async (
     dedupeKey?: string
     /** See `TriggerFireSkipRecorder`: only the webhook dispatcher passes one. */
     onSkipped?: TriggerFireSkipRecorder
+    /** Optional custody of a separate receipt that caused this fire. */
+    canCommit?: (tx: Prisma.TransactionClient) => Promise<boolean>
     payload: unknown
     retry?: RetryContext
     source: string
@@ -332,6 +335,11 @@ export const queueTriggerRun = async (
       if (!await lockTriggerFireCommit(tx, input.trigger, admission, {
         source: input.source, dedupeKey: input.dedupeKey, payload: normalizedPayload, visibilityRevision,
         savedMessage: Boolean(savedMessage), retryDeliveryId: input.retry?.reuseDeliveryId,
+      })) return 'scope_changed' as const
+      if (input.canCommit && !await input.canCommit(tx)) return 'scope_changed' as const
+      if (input.source === 'sentry:issue' && input.retry?.reuseDeliveryId && !await lockSentryDeliveryLease(tx, {
+        id: input.retry.reuseDeliveryId, leaseUntil: input.retry.retryLeaseUntil, triggerId: input.trigger.id,
+        source: 'sentry:issue', dedupeKey: input.dedupeKey, launchRevision: input.trigger.launchRevision, visibilityRevision,
       })) return 'scope_changed' as const
       const delivery = await upsertDelivery(tx, {
         launchRevision: input.trigger.launchRevision,
