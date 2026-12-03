@@ -93,7 +93,9 @@ for (const [scenario, title] of Object.entries(cases)) runDatabaseTest(title, as
       await rm(storage, { recursive: true, force: true })
     })
     const agent = await prisma.agent.update({ where: { id: s.agentId }, data: { systemPrompt: published } })
-    const admitted = await admitRunAgentCore({ prisma, organizationId: s.organizationId, run: { ...run, agent }, payload })
+    const admitted = await admitRunAgentCore({
+      prisma, organizationId: s.organizationId, run: { ...run, agent }, payload,
+    })
     core = admitted.coreDocuments ?? []
   }
   const reviewer = publishedReviewerPolicy(core)

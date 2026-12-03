@@ -32,7 +32,8 @@ export const revalidateClaimedTicketQuestions = async (tx: Prisma.TransactionCli
   const { withdrawn, awaitingReport } = await classifyTicketQuestionWithdrawals(tx, work, questions)
   if (!withdrawn.length) return 'unchanged'
   const remaining = await withdrawTicketKickoffEvents(tx, { workId: input.workId, threadId: input.threadId,
-    messageId: input.messageId, content: message.content, kickoff, withdrawn, awaitingReport, claimedRunId: input.runId })
+    messageId: input.messageId, content: message.content, kickoff, withdrawn, awaitingReport,
+    claimedRunId: input.runId })
   if (remaining) return 'updated'
   await tx.run.update({ where: { id: input.runId }, data: { status: 'cancelled', finishedAt: new Date() } })
   await tx.task.updateMany({ where: { runId: input.runId }, data: { status: 'cancelled' } })

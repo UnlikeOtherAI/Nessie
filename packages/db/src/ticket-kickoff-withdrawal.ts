@@ -7,7 +7,8 @@ import { ticketQuestionState, TICKET_QUESTION_AWAITING_REPORT, type TicketQuesti
 
 type KickoffWrite = { content: string; metadata: Prisma.InputJsonObject; triggerDeliveryId?: string | null }
 type KickoffInput = {
-  awaitingReport?: ReadonlySet<string>; claimedRunId?: string; content: string; kickoff: TicketWorkKickoffMetadata; messageId: string
+  awaitingReport?: ReadonlySet<string>; claimedRunId?: string; content: string
+  kickoff: TicketWorkKickoffMetadata; messageId: string
   threadId: string; withdrawn: readonly TicketWorkKickoffEvent[]; workId: string
 }
 
@@ -35,7 +36,8 @@ export const withdrawTicketKickoffEvents = async (
       equal(['kind'], 'woken'), equal(['workId'], workId), equal(['reason'], event.reason),
       // Legacy session rows lack a question id. Match the whole strict session tuple.
       { metadata: { path: ['ticketWorkEvent', 'session'], equals: {
-        sessionId: session.sessionId, turn: session.turn, ...(session.questionId ? { questionId: session.questionId } : {}),
+        sessionId: session.sessionId, turn: session.turn,
+        ...(session.questionId ? { questionId: session.questionId } : {}),
       } } },
     ] } })
   }

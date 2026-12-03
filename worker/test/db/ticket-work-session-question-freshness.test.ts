@@ -16,7 +16,9 @@ for (const stage of ['dispatch', 'pending', 'claimed', 'pending folded', 'claime
       const scope = { threadId, agentId: world.agentId }
       const questionId = `req-${randomUUID()}`
       const key = `session:${sessionId}:3:${questionId}`
-      const delivery = () => prisma.agentTriggerDelivery.findFirstOrThrow({ where: { triggerId: world.triggerId, dedupeKey: key } })
+      const delivery = () => prisma.agentTriggerDelivery.findFirstOrThrow({
+        where: { triggerId: world.triggerId, dedupeKey: key },
+      })
       const wakes = async () => (await prisma.agentTicketWork.findUniqueOrThrow({ where: { id: workId } })).wakeCount
       const report = (current?: string, observedAt = new Date()) => reportFrom(prisma, machine, bridgeReport([{
         sessionId, ownerKey, turn: 3, status: 'working', ticketQuestionId: current,
@@ -69,7 +71,9 @@ for (const stage of ['dispatch', 'pending', 'claimed', 'pending folded', 'claime
       if (stage !== 'cleared') {
         await dispatchTicketWorkSession(prisma, {
           workId, sessionId, organizationId: world.organizationId, questionId, turn: 3, status: 'working',
-        }, { retry: { reuseDeliveryId: after.id, retryCount: 1 }, humanAuthorityAdmission: localFixtureAdmission(prisma) })
+        }, {
+          retry: { reuseDeliveryId: after.id, retryCount: 1 }, humanAuthorityAdmission: localFixtureAdmission(prisma),
+        })
       }
       assert.equal(after.status, stage === 'cleared' ? 'skipped' : 'delivered')
       assert.equal(await wakes(), initial + Number(folded) + Number(stage !== 'cleared'))
