@@ -1,5 +1,5 @@
 import { EXPLICIT_START_DELIVERY } from './manual-trigger-delivery.js'
-import { mailRoutingTriggerWhere, withoutMailRoutingTriggers } from './mail-routing-trigger-access.js'
+import { mailRoutingTriggerWhere } from './mail-routing-trigger-access.js'
 import { withMailRoutingDestination } from './mail-automation-destination.js'
 import { validateSentryWebhookSettings } from './sentry-webhook-settings.js'
 import { captureBoardResearchAuthorization, boardResearchRuleDigest, BoardResearchAuthorityError, lockBoardResearchAgent } from './board-research-authority.js'
@@ -46,13 +46,13 @@ import {
 import { endTicketWorkForTrigger } from './ticket-trigger-teardown.js'
 import {
   isOwnPersonalAssistantChannel,
-  personalAssistantTriggerAuthorWhere,
   type AgentTriggerHolder,
 } from './personal-assistant-triggers.js'
 import { visibleTriggerWhere, type TriggerVisibility } from './trigger-visibility.js'
 import { changeTriggerVisibility } from './trigger-visibility-change.js'
+import { agentTriggerHolderWhere, agentTriggerScopeWhere, type AgentTriggerScope } from './trigger-access-scope.js'
 
-export type AgentTriggerScope = { organizationId: string; triggerId: string; viewerUserId?: string | null }
+export { agentTriggerHolderWhere, agentTriggerScopeWhere, type AgentTriggerScope }
 
 /** The team of the PA conversation a Personal Assistant trigger posts into. */
 const personalAssistantTriggerTeamId = async (
@@ -70,53 +70,6 @@ const personalAssistantTriggerTeamId = async (
 /** Why an open event trigger's config may not name a catalogue event. */
 export const OPEN_EVENT_STAYS_OPEN =
   'this trigger listens to open events; create another trigger for a catalogue event'
-/** Every trigger is tenant-scoped through its agent (including bound global
- * agents) or its workflow installation; never look up a caller id bare. */
-export const agentTriggerScopeWhere = (
-  scope: AgentTriggerScope, includeRetiredMailbox = false,
-): Prisma.AgentTriggerWhereInput => ({
-  id: scope.triggerId,
-  crmWatchId: null,
-  personalSmsAccessId: null,
-  guestBookingAllocationId: null,
-  admittedMailboxId: null,
-  ...(includeRetiredMailbox ? {} : { retiredAt: null }),
-  AND: [
-    ...(includeRetiredMailbox ? [{ OR: [{ retiredAt: null },
-      { config: { path: ['mailboxRouting', 'accountId'], not: Prisma.AnyNull } }] }] : []),
-    ...(scope.viewerUserId === undefined ? [] : [visibleTriggerWhere(scope.viewerUserId)]),
-  ],
-  OR: [
-    {
-      agent: {
-        OR: [
-          { organizationId: scope.organizationId },
-          { bindings: { some: { channel: { organizationId: scope.organizationId } } } },
-        ],
-      },
-    },
-    { workflowInstallation: { organizationId: scope.organizationId } },
-  ],
-})
-
-/** An agent's triggers a holder may read (`resolveAgentTriggerHolder`), before any narrowing. */
-export const agentTriggerHolderWhere = (
-  agentId: string,
-  holder: AgentTriggerHolder,
-  restrictMailbox = true,
-): Prisma.AgentTriggerWhereInput => ({
-  deliveries: { none: { source: EXPLICIT_START_DELIVERY } },
-  agentId,
-  admittedMailboxId: null,
-  retiredAt: null,
-  crmWatchId: null,
-  personalSmsAccessId: null,
-  guestBookingAllocationId: null,
-  AND: [...(restrictMailbox ? [holder.mailboxRules ?? withoutMailRoutingTriggers] : []),
-    holder.authorUserId === null
-      ? { OR: [visibleTriggerWhere(holder.viewerUserId ?? null), mailRoutingTriggerWhere] }
-      : personalAssistantTriggerAuthorWhere(holder.authorUserId, holder.teamId)],
-})
 
 /**
  * An agent's triggers; on the Personal Assistant, only the ones `holder` set up
@@ -519,8 +472,9 @@ export const updateAgentTrigger = async (
             ...(sharedMailDestination ? [mailRoutingTriggerWhere] : scope.viewerUserId === undefined
               ? [] : [visibleTriggerWhere(scope.viewerUserId)]),
             // A stale edit cannot restore a previous owner's launch authority.
-            ...(configToWrite === undefined && !sharedMailDestination ? [] : [{ config: { equals: existing.config === null
-              ? Prisma.JsonNull : existing.config as Prisma.InputJsonValue } }]),
+            ...(configToWrite === undefined && !sharedMailDestination ? [] : [{
+              config: { equals: existing.config === null ? Prisma.JsonNull : existing.config as Prisma.InputJsonValue },
+            }]),
           ],
         },
         data: { signingSecret: input.webhookSigningSecret, name: input.name, description: input.description,
