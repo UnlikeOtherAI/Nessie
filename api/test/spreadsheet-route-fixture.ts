@@ -48,7 +48,7 @@ export type SpreadsheetRouteFixture = {
    * Called with every lane publish, after the hub's collectors: a test plays a
    * pane on another replica by answering a `collab.presence.request` here.
    */
-  publishListeners: Set<(entry: { event: string; pageId: string; data: unknown }) => void>
+  publishListeners: Set<(entry: { event: string; pageId: string; data: unknown }) => void | Promise<void>>
   request: (
     actor: RouteActor,
     input: Parameters<FastifyInstance['inject']>[0],
@@ -206,7 +206,7 @@ export const seedSpreadsheetRoutes = async (
         for (const listener of [...collectors]) {
           if (listener.pageId === pageId) listener.handler({ pageId, event, data })
         }
-        for (const listener of [...publishListeners]) listener({ event, pageId, data })
+        await Promise.all([...publishListeners].map(listener => listener({ event, pageId, data })))
         return { inlined: true }
       },
       subscribeDocumentEvents: (
@@ -223,6 +223,8 @@ export const seedSpreadsheetRoutes = async (
       },
       removeDocumentConnection: () => undefined,
     },
+    // The fixture awaits peer replies in publishDocumentEvent before the collection window ends.
+    waitForPresenceReplies: async () => {},
     requireActorContext: (request: { headers: Record<string, unknown> }) => {
       const actor = request.headers['x-spreadsheet-actor']
       return typeof actor === 'string' ? contexts[actor as RouteActor] : undefined
