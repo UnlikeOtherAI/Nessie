@@ -200,7 +200,6 @@ export const resumeAgentTrigger = async (
       eventName: true,
       healthReason: true,
       healthRevision: true,
-      updatedAt: true,
       id: true,
       signingSecret: true,
       scopeBoardId: true,
