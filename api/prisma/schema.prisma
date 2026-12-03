@@ -6176,6 +6176,8 @@ model AgentTrigger {
   ticketEventsAfter DateTime? @map("ticket_events_after")
   /// Ordered generation of the rule that admitted work. Health telemetry and schedule leases leave it unchanged.
   launchRevision String @default(dbgenerated("next_trigger_launch_revision()")) @map("launch_revision")
+  admittedMailboxId String? @unique @map("admitted_mailbox_id") @db.Uuid
+  admittedMailbox AgentMailbox? @relation(fields: [admittedMailboxId], references: [id], onDelete: Cascade)
   personalInferenceAuthorization Json? @map("personal_inference_authorization")
   personalInferenceAuthorizationRevision Int @default(0) @map("personal_inference_authorization_revision")
   guestBookingAllocationId String?                   @map("guest_booking_allocation_id") @db.Uuid
@@ -12539,6 +12541,7 @@ enum EmailDomainStatus {
 }
 
 model AgentMailbox {
+  admittedTrigger AgentTrigger?
   id              String                 @id @default(uuid()) @db.Uuid
   organizationId  String                 @map("organization_id") @db.Uuid
   agentId         String                 @map("agent_id") @db.Uuid

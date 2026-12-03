@@ -74,6 +74,7 @@ export const agentTriggerScopeWhere = (scope: AgentTriggerScope): Prisma.AgentTr
   personalSmsAccessId: null,
   guestBookingAllocationId: null,
   retiredAt: null,
+  admittedMailboxId: null,
   OR: [
     {
       agent: {
@@ -93,8 +94,8 @@ export const agentTriggerHolderWhere = (
   holder: AgentTriggerHolder,
 ): Prisma.AgentTriggerWhereInput =>
   holder.authorUserId === null
-    ? { agentId, retiredAt: null, crmWatchId: null, personalSmsAccessId: null, guestBookingAllocationId: null }
-    : { AND: [{ agentId, retiredAt: null, crmWatchId: null, personalSmsAccessId: null, guestBookingAllocationId: null }, personalAssistantTriggerAuthorWhere(holder.authorUserId, holder.teamId)] }
+    ? { agentId, admittedMailboxId: null, retiredAt: null, crmWatchId: null, personalSmsAccessId: null, guestBookingAllocationId: null }
+    : { AND: [{ agentId, admittedMailboxId: null, retiredAt: null, crmWatchId: null, personalSmsAccessId: null, guestBookingAllocationId: null }, personalAssistantTriggerAuthorWhere(holder.authorUserId, holder.teamId)] }
 
 /**
  * An agent's triggers; on the Personal Assistant, only the ones `holder` set up
