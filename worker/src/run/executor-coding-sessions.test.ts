@@ -133,7 +133,7 @@ test('only a system kickoff made entirely of questions for the polled ticket ses
 })
 
 test('a ticket wait reads and answers the original question using its native and host IDs', async () => {
-  const enabled = { ...facts, ticketQuestions: true }
+  const enabled = { ...facts, ticketQuestions: true as const }
   const descriptors = ticketWorkCodingDescriptors(enabled, { allowedRootNames: ['nessie'], codingAgents: ['codex'] })
   const sent: Record<string, unknown>[] = []
   const pending: unknown[] = []
