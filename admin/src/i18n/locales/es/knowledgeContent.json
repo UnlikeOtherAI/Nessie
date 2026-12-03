@@ -45,7 +45,8 @@
     "reasons": {
       "policy": "la opción de compartir mediante enlaces está desactivada",
       "sensitivity": "el documento ahora está marcado como sensible",
-      "owner": "su propietario ya no lo tiene"
+      "owner": "su propietario ya no lo tiene",
+      "expired": "se ha alcanzado el límite de descargas o la fecha de caducidad"
     },
     "temporaryFailure": "No hemos podido cargarlo en este momento.",
     "tryAgain": "Volver a intentar",
@@ -427,5 +428,29 @@
     "formatting": "El formato puede diferir del original.",
     "downloadOriginal": "Descargar original",
     "downloadFailed": "No se pudo descargar el original. Inténtalo de nuevo."
+  },
+  "downloads": {
+    "access": "Acceso a la descarga",
+    "count": "Número limitado de descargas",
+    "until": "Hasta una fecha y hora",
+    "email": "Un destinatario de correo",
+    "everyone": "Cualquier persona con el enlace",
+    "address": "Correo del destinatario",
+    "limit": "Máximo de descargas",
+    "deadline": "Caduca a las (hora local)",
+    "hour": "El destinatario necesita un código por correo. El enlace caduca una hora después de la primera descarga.",
+    "create": "Crear enlace de descarga",
+    "remaining": "Descargas restantes: {{total}}",
+    "ends": "Caduca el {{date}}",
+    "send": "Enviar enlace por correo",
+    "sent": "Enlace enviado.",
+    "mailFailed": "No se pudo enviar el correo. Inténtalo más tarde.",
+    "verify": "Solicita un código para descargar el archivo. Se enviará a la dirección elegida por el remitente.",
+    "sendCode": "Enviarme un código",
+    "code": "Código de descarga",
+    "checkInbox": "Revisa tu correo. El código es válido durante diez minutos.",
+    "started": "Descarga iniciada.",
+    "codeFailed": "Comprueba el código o solicita otro. Puede que el enlace haya caducado.",
+    "privateFile": "Descarga privada"
   }
 }

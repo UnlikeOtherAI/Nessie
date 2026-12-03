@@ -188,10 +188,9 @@
         "Del et dokument eller en fil med en person, der ikke har en Nessie-konto. Du kan dele et team- eller projektdokument, som du kan åbne og redigere, eller et dokument, du ejer under <strong>Mine dokumenter</strong>, hvis dit team tillader deling med link. Følsomme dokumenter og dokumenter, der er private for en agent, kan ikke deles på denne måde."
       ],
       "steps": [
-        "Åbn dokumentets menu under <strong>Dokumenter</strong> og vælg <strong>Deling…</strong>.",
-        "Slå <strong>Alle med linket kan se</strong> til.",
-        "Tryk på <strong>Kopiér</strong> og send linket. Modtageren ser en forhåndsvisning eller en download, afhængigt af filtypen.",
-        "For at linket holder op med at virke, skal du gå tilbage til <strong>Deling…</strong> og slå <strong>Alle med linket kan se</strong> fra. Den, der allerede har linket, kan ikke længere åbne det."
+        "Højreklik på filen i Dokumenter eller i en agents filer, og vælg Del.",
+        "Begræns antallet af downloads (tre som standard), vælg et udløbstidspunkt, eller giv adgang til alle med linket eller én modtager. Den valgte modtager skal indtaste en kode fra sin e-mail. Linket udløber en time efter første download.",
+        "Opret linket, og kopiér det eller send det via e-mail. Modtageren åbner siden og vælger Download. Du kan stoppe delingen i samme vindue."
       ],
       "after": [
         "Et link kan vise senere versioner af dokumentet. Det holder op med at åbne, hvis dokumentet arkiveres, slettes eller gøres følsomt. Hvis du flytter dokumentet til et andet team, tilbagekaldes linket.",

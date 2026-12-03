@@ -7,6 +7,7 @@ import MarkdownIt from 'markdown-it'
 
 export const publicLinkPageInclude = {
   ...pageInclude,
+  coreDocumentFor: { select: { pageId: true } },
   space: { include: { members: { select: { userId: true, agentId: true } } } },
   _count: { select: { versions: { where: { OR: [
     { basisScopes: { some: {} } }, { disclosureSources: { some: {} } },

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { randomUUID } from 'node:crypto'
+import { createHash, randomUUID } from 'node:crypto'
 import { Readable } from 'node:stream'
 import test, { type TestContext } from 'node:test'
 import { disconnectPrismaClient, getPrismaClient } from '@nessie/db'
@@ -492,4 +492,63 @@ dbTest('published links stop opening on protection changes and a team move revok
   assert.equal(audit?.teamId, f.teamId)
   assert.equal(audit?.actorId, f.ownerId)
   assert.notEqual(tokenOf(await f.call('POST', path)), token)
+})
+
+dbTest('download limits count only admitted transfers and serialize the last attempt', async t => {
+  const f = await makeFixture(t)
+  const page = await f.makePage()
+  await f.makeVersion(page.id, 'Conference programme')
+  const url = management.page(page.id)
+  const create = (payload: Record<string, unknown>) => f.app.inject({ method: 'POST', url, payload,
+    headers: { origin, 'x-fixture-user': f.ownerId } })
+  const token = tokenOf(await create({ mode: 'count' }))
+  const download = (id: string) => f.app.inject({ method: 'POST', url: publicPaths.download(id), payload: {} })
+  const view = await f.app.inject(viewPath(token))
+  assert.equal(view.json().data.viewer, 'download')
+  assert.equal((await f.app.inject(publicPaths.content(token))).statusCode, 404)
+  assert.equal((await create({ mode: 'everyone' })).statusCode, 409)
+  const results = await Promise.all(Array.from({ length: 5 }, () => download(token)))
+  const ok = results.filter(result => result.statusCode === 200)
+  assert.equal(ok.length, 3)
+  assert.match(ok[0]!.headers['content-disposition'] as string, /^attachment;/)
+  assert.match(ok[0]!.body, /Conference programme/)
+  assert.equal((await f.app.inject(viewPath(token))).statusCode, 404)
+
+  await f.call('DELETE', url)
+  assert.equal((await create({ mode: 'until', expiresAt: new Date(0).toISOString() })).statusCode, 400)
+  const until = tokenOf(await create({ mode: 'until', expiresAt: new Date(Date.now() + 60000).toISOString() }))
+  assert.equal((await download(until)).statusCode, 200)
+  await f.prisma.documentPublicLink.update({ where: { token: until }, data: { expiresAt: new Date(0) } })
+  assert.equal((await download(until)).statusCode, 404)
+  await f.call('DELETE', url)
+  const everyone = tokenOf(await create({ mode: 'everyone' }))
+  for (let attempt = 0; attempt < 4; attempt++) assert.equal((await download(everyone)).statusCode, 200)
+})
+
+dbTest('recipient downloads require inbox proof and expire one hour after first use', async t => {
+  const f = await makeFixture(t)
+  const page = await f.makePage()
+  await f.makeVersion(page.id, 'Recipient copy')
+  const link = await createDocumentPublicLink(f.prisma, f.owner, page.id, undefined,
+    { mode: 'email', email: 'recipient@example.test', limit: 3 })
+  assert.ok('url' in link)
+  const token = new URL(link.url).pathname.split('/').at(-1)!
+  const download = (code: string) => f.app.inject({ method: 'POST', url: publicPaths.download(token), payload: { code } })
+  const view = (await f.app.inject(viewPath(token))).json().data
+  assert.deepEqual([view.title, view.downloadAccess], ['', 'email'])
+  assert.equal((await download('')).statusCode, 403)
+  assert.equal((await f.app.inject(publicPaths.content(token))).statusCode, 404)
+  const code = 'fixture-code'
+  const row = await f.prisma.documentPublicLink.update({ where: { token }, data: {
+    codeHash: createHash('sha256').update(code).digest('hex'), codeExpiresAt: new Date(Date.now() + 60000),
+  } })
+  assert.deepEqual([row.remainingDownloads, row.firstDownloadAt], [3, null])
+  assert.equal((await download(code)).statusCode, 200)
+  const first = await f.prisma.documentPublicLink.findUniqueOrThrow({ where: { token } })
+  assert.ok(first.firstDownloadAt)
+  assert.equal((await download(code)).statusCode, 200)
+  const next = await f.prisma.documentPublicLink.findUniqueOrThrow({ where: { token } })
+  assert.deepEqual(next.firstDownloadAt, first.firstDownloadAt)
+  await f.prisma.documentPublicLink.update({ where: { token }, data: { firstDownloadAt: new Date(Date.now() - 3600001) } })
+  assert.equal((await download(code)).statusCode, 404)
 })

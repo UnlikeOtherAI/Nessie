@@ -44,7 +44,7 @@ const openShare = async page => {
 }
 
 const nginx = await readFile(resolve(REPO_ROOT, 'infrastructure/docker/admin-nginx.conf'), 'utf8')
-const routePattern = '\\^/shared/\\[A-Za-z0-9_-\\]\\{43\\}/\\?\\$'
+const routePattern = '\\^/shared/\\(\\?:d_\\)\\?\\[A-Za-z0-9_-\\]\\{43\\}/\\?\\$'
 const pageLocation = nginx.match(new RegExp(`location ~ "${routePattern}" \\{([^}]+)\\}`))?.[1]
 const mediaSources = pageLocation?.match(/media-src ([^;]+);/)?.[1]
 assert.ok(mediaSources?.split(' ').includes(API_ORIGIN))
@@ -73,7 +73,7 @@ try {
     await signedIn.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: adminOrigin })
     await signedIn.route('**/api/**', api.handle(true))
     await recipient.route('**/api/**', api.handle(false))
-    await recipient.route(/\/shared\/[A-Za-z0-9_-]{43}\/?$/, async route => {
+    await recipient.route(/\/shared\/(?:d_)?[A-Za-z0-9_-]{43}\/?$/, async route => {
       try {
         const requestUrl = new URL(route.request().url())
         const response = await route.fetch({ url: `${adminOrigin}${requestUrl.pathname}${requestUrl.search}` })
@@ -250,6 +250,22 @@ try {
     assert.equal(await requestStatus(admin, managementPaths.list, { headers: authorization }), 403)
     assert.equal(await requestStatus(admin, `/api/settings/scoped?scope=team&teamId=${TEAM}`
       + `&keys=${DOCUMENT_PUBLIC_LINKS_SETTING_KEY}`, { headers: authorization }), 403)
+    const options = dialog(admin)
+    assert.equal(await options.getByLabel('Maximum downloads').inputValue(), '3')
+    await options.getByLabel('Download access').selectOption('email')
+    await options.getByLabel('Recipient email').fill('visitor@example.test')
+    await options.getByRole('button', { name: 'Create download link' }).click()
+    await options.getByRole('button', { name: 'Email link', exact: true }).click()
+    await see(admin, 'Link sent.')
+    await visit(out, await options.getByLabel('Public link').inputValue())
+    await heading(out, 'Private download').waitFor()
+    await out.getByRole('button', { name: 'Email me a code' }).click()
+    await see(out, 'Check your inbox for a code. It’s valid for ten minutes.')
+    await out.getByLabel('Download code').fill('fixture-code')
+    const saved = out.waitForEvent('download')
+    await out.getByRole('button', { name: 'Download', exact: true }).click()
+    assert.equal(await readFile(await (await saved).path(), 'utf8'), 'Workshop notes')
+    await options.getByRole('button', { name: 'Stop sharing', exact: true }).click()
     const allow = dialog(admin).getByRole('switch', { name: switchName })
     await checked(allow, false)
     assert.ok((await allow.boundingBox()).width > 200)

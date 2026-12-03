@@ -1,6 +1,6 @@
 # Documents shared by link
 
-The **Anyone with the link can view** switch in a document's Share dialog creates a URL anyone can open without an account. Each document has one active link. Turning the switch off, or **Stop sharing** in the settings list, revokes that token, and turning it on again issues a new one. Treat the whole URL as a bearer credential.
+For a preview, the **Anyone with the link can view** switch in a document's Share dialog creates a URL anyone can open without an account. Each document has one active link. Turning the switch off, or **Stop sharing** in the settings list, revokes that token, and turning it on again issues a new one. Treat the whole URL as a bearer credential.
 
 ## Authority and lifetime
 
@@ -9,6 +9,16 @@ A signed-in person can share a document in the selected team if they can open an
 `documents.publicLinks` defaults to `allowed` and follows the [scoped setting cascade](scoped-settings.md) from organisation to team. An organisation lock applies its choice to all teams. An unlocked team can set or lock its own choice. Switching sharing off blocks new links and stops existing URLs from opening. It keeps the rows available for revocation. Turning the setting back on can restore links that still meet the other rules, so revoke a link to retire its token permanently.
 
 Eligible pages are documents and files of normal sensitivity. Folders, spreadsheets, packages, private agent documents and pages whose current content has no public projection are ineligible. An anonymous read uses the live view projection without source-scope grants. A document's next publicly readable version can appear at the same URL. The link survives its creator leaving for a team document. It stops opening when the document becomes sensitive, private, archived or deleted. Moving to another team revokes the link in the move transaction. Concurrent creates converge on one active row, under the page lock that coordinates with a move. Creation and revocation write audit records without the token.
+
+## Download links
+
+Right-click a file in Documents or an agent's Files view and select **Share**. Choose a download count (three by default), a fixed deadline in the sender's local time, a single email recipient, or everyone with the link. **Create download link** opens the copy and email actions. Each page has one active link. Stop sharing before changing the terms. Existing preview URLs retain their behaviour.
+
+A new download URL starts with `d_` so an older API cannot treat it as a preview token during rollout. The branded page reads metadata without spending a download. The recipient presses **Download** to start a transfer. The API opens the file and atomically claims one attempt before sending bytes. An interrupted transfer counts. Preview and attachment routes reject download tokens. The recipient's address stays out of the public response. Email links also hide the filename until verification.
+
+Email delivery uses the deployment's hosted mail transport. The recipient requests a ten-minute code sent to the address the sharer chose. Resends and invitation delivery are rate limited. The first admitted download starts the one-hour window for an email link. Further downloads do not extend it. Count and fixed-deadline links have no first-download timer.
+
+Normal files in an agent's home use the existing selected-team and human editing checks. A download link stays bound to that agent. Agent-private files, canonical instructions and sensitive content remain ineligible.
 
 ## Hosts and public routes
 
@@ -19,6 +29,8 @@ Eligible pages are documents and files of normal sensitivity. Folders, spreadshe
 | `GET /api/shared-documents/:token` | View metadata and branding for the permitted host |
 | `GET /api/shared-documents/:token/content` | Projected Markdown or file bytes |
 | `GET /api/shared-documents/:token/attachments/:attachmentId` | An admitted image referenced by the current shared Markdown |
+| `POST /api/shared-documents/:token/code` | Send a download code to the designated inbox |
+| `POST /api/shared-documents/:token/download` | Claim an attempt and return a file attachment |
 | `GET /api/shared-documents/:token/logo` | The local organisation's public-link logo, when available |
 
 Every public API response sets `Cache-Control: no-store`, `X-Robots-Tag: noindex`, `Referrer-Policy: no-referrer` and `X-Content-Type-Options: nosniff`. The page also sets `noindex` and `no-referrer`. File responses set length, disposition and a sandbox CSP. Audio and video accept a single byte range and answer `206` or `416` as appropriate. Files stream through `FileService` with transfer usage attributed to `public`. Invalid, revoked and otherwise unavailable links share a `404`. Rate limits apply before lookup by IP (300 per minute by default) and after resolution by token (1,200 per minute by default). The `NESSIE_RATE_LIMIT_SHARED_DOCUMENT_IP_*` and `NESSIE_RATE_LIMIT_SHARED_DOCUMENT_TOKEN_*` settings override those limits.

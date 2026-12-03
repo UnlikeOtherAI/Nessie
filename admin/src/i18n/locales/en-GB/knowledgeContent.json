@@ -45,7 +45,8 @@
     "reasons": {
       "policy": "sharing by link is off",
       "sensitivity": "the document is now marked sensitive",
-      "owner": "its owner no longer has it"
+      "owner": "its owner no longer has it",
+      "expired": "the download limit or expiry has been reached"
     },
     "temporaryFailure": "We couldn’t load this right now.",
     "tryAgain": "Try again",
@@ -427,5 +428,29 @@
     "formatting": "Formatting may differ from the original.",
     "downloadOriginal": "Download original",
     "downloadFailed": "Could not download the original. Try again."
+  },
+  "downloads": {
+    "access": "Download access",
+    "count": "Limited number of downloads",
+    "until": "Until a date and time",
+    "email": "One email recipient",
+    "everyone": "Everyone with the link",
+    "address": "Recipient email",
+    "limit": "Maximum downloads",
+    "deadline": "Expires at (local time)",
+    "hour": "The recipient needs an email code. The link expires one hour after their first download.",
+    "create": "Create download link",
+    "remaining": "Downloads remaining: {{total}}",
+    "ends": "Expires {{date}}",
+    "send": "Email link",
+    "sent": "Link sent.",
+    "mailFailed": "Couldn’t send the email. Try again later.",
+    "verify": "To download this file, request a code at the email address chosen by the sender.",
+    "sendCode": "Email me a code",
+    "code": "Download code",
+    "checkInbox": "Check your inbox for a code. It’s valid for ten minutes.",
+    "started": "Download started.",
+    "codeFailed": "Check the code or request a new one. The link may have expired.",
+    "privateFile": "Private download"
   }
 }

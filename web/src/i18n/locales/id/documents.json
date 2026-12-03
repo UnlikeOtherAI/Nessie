@@ -188,10 +188,9 @@
         "Bagikan dokumen atau file kepada seseorang yang tidak memiliki akun Nessie. Anda dapat membagikan dokumen tim atau proyek yang bisa Anda buka dan sunting, atau dokumen milik Anda di <strong>Dokumen Saya</strong>, jika tim Anda mengizinkan berbagi dengan tautan. Dokumen sensitif dan dokumen privat milik agen tidak dapat dibagikan dengan cara ini."
       ],
       "steps": [
-        "Buka menu dokumen di <strong>Dokumen</strong> dan pilih <strong>Berbagi…</strong>.",
-        "Aktifkan <strong>Siapa pun dengan tautan dapat melihat</strong>.",
-        "Tekan <strong>Salin</strong> dan kirim tautannya. Penerima melihat pratinjau atau unduhan, tergantung jenis file.",
-        "Untuk membuat tautan berhenti berfungsi, kembali ke <strong>Berbagi…</strong> dan nonaktifkan <strong>Siapa pun dengan tautan dapat melihat</strong>. Siapa pun yang sudah memiliki tautan tidak dapat membukanya lagi."
+        "Di Dokumen atau berkas agen, klik kanan berkas lalu pilih Bagikan.",
+        "Batasi jumlah unduhan (standarnya tiga), tentukan waktu kedaluwarsa, atau izinkan semua orang yang memiliki tautan atau satu penerima saja. Penerima yang ditentukan harus memasukkan kode dari email. Tautan kedaluwarsa satu jam setelah unduhan pertama.",
+        "Buat tautan, lalu salin atau kirim melalui email. Penerima membuka halaman dan memilih Unduh. Anda dapat menghentikan berbagi dari dialog yang sama."
       ],
       "after": [
         "Sebuah tautan dapat menampilkan versi dokumen yang lebih baru. Tautan berhenti terbuka jika dokumen diarsipkan, dihapus, atau dibuat sensitif. Memindahkan dokumen ke tim lain mencabut tautan tersebut.",

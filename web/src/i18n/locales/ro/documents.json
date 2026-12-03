@@ -188,10 +188,9 @@
         "Partajați un document sau un fișier cu cineva care nu are cont Nessie. Puteți partaja un document al echipei sau al proiectului pe care îl puteți deschide și edita ori un document propriu din <strong>Documentele mele</strong>, dacă echipa dvs. permite partajarea prin link. Documentele sensibile și documentele private pentru un agent nu pot fi partajate în acest fel."
       ],
       "steps": [
-        "Deschideți meniul documentului din <strong>Documente</strong> și alegeți <strong>Partajare…</strong>.",
-        "Activați <strong>Oricine are linkul poate vedea</strong>.",
-        "Apăsați <strong>Copiază</strong> și trimiteți linkul. Destinatarul vede o previzualizare sau o descărcare, în funcție de tipul fișierului.",
-        "Ca linkul să nu mai poată fi deschis, reveniți la <strong>Partajare…</strong> și dezactivați <strong>Oricine are linkul poate vedea</strong>. Cei care au deja linkul nu îl mai pot deschide."
+        "În Documente sau în fișierele unui agent, faceți clic dreapta pe fișier și alegeți Partajare.",
+        "Limitați numărul de descărcări (implicit trei), stabiliți o dată de expirare sau acordați acces tuturor celor care au linkul ori unui singur destinatar. Destinatarul ales are nevoie de un cod primit prin e-mail. Linkul expiră la o oră după prima descărcare.",
+        "Creați linkul și copiați-l sau trimiteți-l prin e-mail. Destinatarul deschide pagina și alege Descărcare. Puteți opri partajarea din aceeași fereastră."
       ],
       "after": [
         "Un link poate afișa versiuni ulterioare ale documentului. Se oprește deschiderea dacă documentul este arhivat, șters sau sensibilizat. Mutarea documentului într-o altă echipă revocă legătura.",
