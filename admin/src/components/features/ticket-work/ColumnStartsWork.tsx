@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { faBolt, faXmark } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import type { TicketWorkPickupColumn } from '@nessie/schemas'
+import { inactiveTicketRuleLabel } from './ticket-work-presentation'
 
 /** Read-only notice of the workflow configured through Board Settings. */
 export const ColumnStartsWorkBadge = ({ pickups }: { pickups: readonly TicketWorkPickupColumn[] }) => {
@@ -12,7 +13,7 @@ export const ColumnStartsWorkBadge = ({ pickups }: { pickups: readonly TicketWor
       {pickups.map((pickup) => {
         const name = pickup.triggerName ?? pickup.agentName
         const label = pickup.inactive
-          ? `${name} · ${t(pickup.removed ? 'detail.ticketTriggerRemoved' : 'status.paused')}`
+          ? `${name} · ${t(inactiveTicketRuleLabel(pickup))}`
           : t('ticket.workUi.columnStarts', { agents: pickup.agentName })
         const title = pickup.inactive ? label : t('ticket.workUi.columnStartsTitle', { agents: pickup.agentName })
         return (

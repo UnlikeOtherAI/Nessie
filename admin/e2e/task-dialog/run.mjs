@@ -280,7 +280,10 @@ const assertDetails = async (page) => {
 }
 
 const assertInactiveAssignmentRules = async (context) => {
-  for (const [state, reason] of [['rule-paused', 'Paused'], ['rule-removed', 'Trigger removed']]) {
+  for (const [state, reason, pickup] of [
+    ['rule-paused', 'Paused', false], ['rule-removed', 'Trigger removed', false],
+    ['rule-error', 'Error', true], ['rule-reauthorize', 'Needs reauthorisation', true],
+  ]) {
     const label = `Review checkout on assignment · ${reason}`
     const ticketPage = await open(context, `scenario=details&work=${state}`)
     const ticket = ticketPage.getByRole('dialog', { name: 'Task details' })
@@ -305,6 +308,11 @@ const assertInactiveAssignmentRules = async (context) => {
       await siblings.waitFor()
       assert.equal(await siblings.getByTestId('inactive-assignment-rule').count(), 0)
     }
+    if (pickup) {
+      await boardPage.getByTestId('column-starts-work').getByLabel(
+        `Review checkout in To do · ${reason}`, { exact: true },
+      ).waitFor()
+    }
     await ticket.locator('#task-assignee').getByText('Perf agent', { exact: true }).waitFor()
     await card.getByText('Perf agent', { exact: true }).waitFor()
     await row.getByText('Perf agent', { exact: true }).waitFor()
@@ -325,7 +333,7 @@ try {
     const context = await browser.newContext({ viewport: { height: 1100, width: 1440 } })
     await routeBytes(context)
     await assertInactiveAssignmentRules(context)
-    console.log('Paused and removed assignment rule proofs passed on the ticket and board')
+    console.log('Inactive assignment and pickup rule proofs passed on the ticket and board')
   } else {
   await mkdir(SHOTS, { recursive: true })
   if (!validationOnly) await runDetailsProofs({ browser, calls, open, routeBytes, settled, shot,

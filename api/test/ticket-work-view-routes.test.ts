@@ -309,6 +309,14 @@ dbTest('an assignment retains its named rule after removal even before work star
     assert.deepEqual((await readBoard()).inactiveAssignments, [
       { taskId: assigned, rules: [{ id: s.paused.id, name: 'Original rule', removed: false }] },
     ])
+    for (const status of ['error', 'needs_reauthorization'] as const) {
+      await prisma.agentTrigger.update({ where: { id: s.paused.id }, data: { status } })
+      const rule = { id: s.paused.id, name: 'Original rule', removed: false, status }
+      assert.deepEqual((await read<TaskTicketWorkRecord>(app, workUrl(assigned))).data.inactiveAssignmentTriggers, [rule])
+      const board = await readBoard()
+      assert.deepEqual(board.inactiveAssignments, [{ taskId: assigned, rules: [rule] }])
+      assert.equal(board.pickups.find((pickup) => pickup.triggerId === s.paused.id)?.status, status)
+    }
     assert.equal(await deleteAgentTrigger(prisma, { organizationId: s.organization.id, triggerId: s.paused.id }), true)
     const noRule = await createAssigned()
     await prisma.agentTrigger.create({ data: { agentId: s.reviewer.id, type: 'ticket_changed',
