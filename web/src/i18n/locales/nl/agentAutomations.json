@@ -70,7 +70,8 @@
     "steps": [
       "Open de trigger op naam. Controleer bij een planning of interval <strong>Volgende run</strong>. Een trigger kan <strong>Aan</strong> zijn terwijl de laatste uitvoering is mislukt, dus controleer ook de laatste uitkomst.",
       "Zoek onder <strong>Recente leveringen</strong> het tijdstip en de bron van de poging. <strong>Afgeleverd</strong> betekent dat een run is gestart. Controleer de status van die run en het bestemmingsgesprek voor het resultaat. <strong>Mislukt</strong> bij een levering betekent dat de run niet kon starten. <strong>Overgeslagen</strong> kan betekenen dat er niets te doen was of dat de vorige run nog bezig was. Lees de reden naast het resultaat als die wordt getoond.",
-      "Gebruik voor een oudere poging <strong>Volgende pagina</strong> of wijzig <strong>Items per pagina</strong>. Heeft de trigger aandacht nodig, volg dan de instructies op de pagina voordat je het opnieuw probeert."
+      "Gebruik voor een oudere poging <strong>Volgende pagina</strong> of wijzig <strong>Items per pagina</strong>. Heeft de trigger aandacht nodig, volg dan de instructies op de pagina voordat je het opnieuw probeert.",
+      "Open het denklogboek in het gesprek om te zien welke trigger de uitvoering heeft gestart, als je er toegang toe hebt."
     ]
   },
   "subscriptions": {

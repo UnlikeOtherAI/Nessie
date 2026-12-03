@@ -70,7 +70,8 @@
     "steps": [
       "Iftaħ it-trigger bl-isem. Għal skeda jew intervall, iċċekkja <strong>Ħidma li jmiss</strong>. Trigger jista’ jkun <strong>Mixgħul</strong> anke meta l-aħħar ħidma tiegħu falliet, għalhekk iċċekkja wkoll l-aħħar riżultat.",
       "Taħt <strong>Kunsinni riċenti</strong>, sib il-ħin u s-sors tat-tentattiv. <strong>Imwassal</strong> tfisser li bdiet ħidma. Iċċekkja l-istatus tagħha u l-konverżazzjoni tad-destinazzjoni għar-riżultat. <strong>Falla</strong> f’kunsinna tfisser li l-ħidma ma setgħetx tibda. <strong>Maqbuż</strong> jista’ jfisser li ma kien hemm xejn x’isir jew li l-ħidma ta’ qabel kienet għadha għaddejja. Aqra r-raġuni ħdejn ir-riżultat meta tidher.",
-      "Għal tentattiv aktar antik, uża <strong>Paġna li jmiss</strong> jew ibdel <strong>Oġġetti għal kull paġna</strong>. Jekk it-trigger jeħtieġ attenzjoni, segwi l-istruzzjonijiet fil-paġna tiegħu qabel terġa’ tipprovah."
+      "Għal tentattiv aktar antik, uża <strong>Paġna li jmiss</strong> jew ibdel <strong>Oġġetti għal kull paġna</strong>. Jekk it-trigger jeħtieġ attenzjoni, segwi l-istruzzjonijiet fil-paġna tiegħu qabel terġa’ tipprovah.",
+      "Iftaħ ir-reġistru tal-ħsieb fil-konverżazzjoni biex tara liema skattatur beda l-eżekuzzjoni, jekk għandek aċċess għalih."
     ]
   },
   "subscriptions": {

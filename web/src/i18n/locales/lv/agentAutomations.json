@@ -70,7 +70,8 @@
     "steps": [
       "Atveriet aktivizētāju pēc nosaukuma. Grafikam vai intervālam pārbaudiet <strong>Next run</strong>. Aktivizētājs var būt <strong>On</strong> arī tad, ja pēdējā darbība neizdevās, tāpēc pārbaudiet arī jaunāko rezultātu.",
       "Sadaļā <strong>Recent deliveries</strong> atrodiet mēģinājuma laiku un avotu. <strong>Delivered</strong> nozīmē, ka darbība tika sākta. Pārbaudiet tās izpildes statusu un mērķa sarunu, lai redzētu rezultātu. Piegādes statuss <strong>Failed</strong> nozīmē, ka darbību nevarēja sākt. <strong>Skipped</strong> var nozīmēt, ka nebija ko darīt vai iepriekšējā darbība vēl turpinājās. Ja blakus rezultātam parādās iemesls, izlasiet to.",
-      "Vecākam mēģinājumam izmantojiet <strong>Next page</strong> vai mainiet <strong>Items per page</strong>. Ja aktivizētājam nepieciešama uzmanība, pirms mēģināt vēlreiz izpildiet tā lapā sniegtos norādījumus."
+      "Vecākam mēģinājumam izmantojiet <strong>Next page</strong> vai mainiet <strong>Items per page</strong>. Ja aktivizētājam nepieciešama uzmanība, pirms mēģināt vēlreiz izpildiet tā lapā sniegtos norādījumus.",
+      "Atveriet sarunas domāšanas gaitas žurnālu, lai redzētu, kurš palaidējs sāka izpildi, ja jums tam ir piekļuve."
     ]
   },
   "subscriptions": {

@@ -70,7 +70,8 @@
     "steps": [
       "按名称打开触发器。对于计划或间隔触发器，请检查 <strong>Next run</strong>。即使上次运行失败，触发器也可能仍为 <strong>On</strong>，因此还要查看最新结果。",
       "在 <strong>Recent deliveries</strong> 下找到尝试的时间和来源。<strong>Delivered</strong> 表示运行已启动。查看其运行状态和目标对话，确认结果。发送记录显示 <strong>Failed</strong> 表示运行无法启动。<strong>Skipped</strong> 可能表示没有需要执行的内容，或之前的运行仍在进行。结果旁出现原因时，请一并阅读。",
-      "要查看较早的尝试，请使用 <strong>Next page</strong>，或更改 <strong>Items per page</strong>。如果触发器需要处理，请先按照其页面上的说明操作，再次尝试。"
+      "要查看较早的尝试，请使用 <strong>Next page</strong>，或更改 <strong>Items per page</strong>。如果触发器需要处理，请先按照其页面上的说明操作，再次尝试。",
+      "打开对话中的思考日志，即可查看是哪个触发器启动了这次运行，前提是你有权访问该触发器。"
     ]
   },
   "subscriptions": {

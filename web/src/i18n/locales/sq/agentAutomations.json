@@ -70,7 +70,8 @@
     "steps": [
       "Hapni shkaktuesin sipas emrit. Për një orar ose interval, kontrolloni <strong>Ekzekutimi i radhës</strong>. Një shkaktues mund të jetë <strong>Aktiv</strong> edhe kur ekzekutimi i fundit dështoi, prandaj kontrolloni edhe rezultatin më të fundit.",
       "Te <strong>Dërgimet e fundit</strong>, gjeni orën dhe burimin e përpjekjes. <strong>Dërguar</strong> do të thotë se një ekzekutim filloi. Kontrolloni statusin e ekzekutimit dhe bisedën e destinacionit për rezultatin. <strong>Dështoi</strong> në një dërgim do të thotë se ekzekutimi nuk mund të fillonte. <strong>Kapërcyer</strong> mund të nënkuptojë se nuk kishte asgjë për të bërë ose se ekzekutimi i mëparshëm ishte ende në vazhdim. Lexoni arsyen pranë rezultatit kur shfaqet.",
-      "Për një përpjekje më të vjetër, përdorni <strong>Faqja tjetër</strong> ose ndryshoni <strong>Artikuj për faqe</strong>. Nëse shkaktuesi kërkon vëmendje, ndiqni udhëzimet në faqen e tij para se ta provoni përsëri."
+      "Për një përpjekje më të vjetër, përdorni <strong>Faqja tjetër</strong> ose ndryshoni <strong>Artikuj për faqe</strong>. Nëse shkaktuesi kërkon vëmendje, ndiqni udhëzimet në faqen e tij para se ta provoni përsëri.",
+      "Hapni regjistrin e arsyetimit në bisedë për të parë se cili aktivizues e nisi ekzekutimin, nëse keni akses tek ai."
     ]
   },
   "subscriptions": {

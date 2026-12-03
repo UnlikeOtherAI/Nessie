@@ -70,7 +70,8 @@
     "steps": [
       "Atidarykite paleidiklį pagal pavadinimą. Tvarkaraščio ar intervalo atveju patikrinkite <strong>Kitas paleidimas</strong>. Paleidiklis gali būti <strong>Įjungtas</strong>, net jei paskutinis paleidimas nepavyko, todėl patikrinkite ir naujausią rezultatą.",
       "Skiltyje <strong>Naujausi pristatymai</strong> raskite bandymo laiką ir šaltinį. <strong>Pristatyta</strong> reiškia, kad paleidimas prasidėjo. Patikrinkite jo būseną ir paskirties pokalbį, kad pamatytumėte rezultatą. Jei pristatymas pažymėtas <strong>Nepavyko</strong>, paleidimas negalėjo prasidėti. <strong>Praleista</strong> gali reikšti, kad nebuvo ką atlikti arba ankstesnis paleidimas dar vyko. Kai rodoma priežastis, perskaitykite ją šalia rezultato.",
-      "Senesniam bandymui naudokite <strong>Kitas puslapis</strong> arba pakeiskite <strong>Elementų puslapyje</strong> reikšmę. Jei paleidikliui reikia dėmesio, prieš bandydami dar kartą vykdykite jo puslapyje pateiktas instrukcijas."
+      "Senesniam bandymui naudokite <strong>Kitas puslapis</strong> arba pakeiskite <strong>Elementų puslapyje</strong> reikšmę. Jei paleidikliui reikia dėmesio, prieš bandydami dar kartą vykdykite jo puslapyje pateiktas instrukcijas.",
+      "Pokalbyje atverkite mąstymo eigos žurnalą ir sužinokite, kuris paleidiklis pradėjo vykdymą, jei turite prieigą prie jo."
     ]
   },
   "subscriptions": {

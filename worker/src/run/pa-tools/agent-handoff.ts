@@ -262,6 +262,7 @@ export const runAgentHandoffTool = async (
       content: args.brief,
       destinationChannelId: destination.id,
       idempotencyKey: `handoff:${runContext.run.id}:${blueprint.slug}`,
+      launchParentRunId: runContext.run.id,
       metadata: AgentHandoffBriefMetadataSchema.parse({
         fromAgentId: context.agentId,
         originChannelId: runContext.channel.id,

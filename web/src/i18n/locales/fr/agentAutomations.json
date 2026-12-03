@@ -70,7 +70,8 @@
     "steps": [
       "Ouvrez le déclencheur par son nom. Pour une planification ou un intervalle, vérifiez <strong>Prochaine exécution</strong>. Un déclencheur peut être <strong>Activé</strong> même si sa dernière exécution a échoué, alors vérifiez aussi le résultat le plus récent.",
       "Sous <strong>Livraisons récentes</strong>, trouvez l’heure et la source de la tentative. <strong>Livrée</strong> signifie qu’une exécution a commencé. Vérifiez son statut d’exécution et la conversation de destination pour le résultat. <strong>Échouée</strong> sur une livraison signifie que l’exécution n’a pas pu démarrer. <strong>Ignorée</strong> peut signifier qu’il n’y avait rien à faire ou que l’exécution précédente était encore en cours. Lisez la raison à côté du résultat lorsqu’elle apparaît.",
-      "Pour une tentative plus ancienne, utilisez <strong>Page suivante</strong> ou changez <strong>Éléments par page</strong>. Si le déclencheur nécessite une attention, suivez les instructions sur sa page avant de le réessayer."
+      "Pour une tentative plus ancienne, utilisez <strong>Page suivante</strong> ou changez <strong>Éléments par page</strong>. Si le déclencheur nécessite une attention, suivez les instructions sur sa page avant de le réessayer.",
+      "Ouvre le journal de réflexion dans la conversation pour voir quel déclencheur a lancé l’exécution, si tu y as accès."
     ]
   },
   "subscriptions": {

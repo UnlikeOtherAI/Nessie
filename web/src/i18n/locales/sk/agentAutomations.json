@@ -70,7 +70,8 @@
     "steps": [
       "Otvorte spúšťač podľa názvu. Pri plánovaní alebo intervale skontrolujte <strong>Ďalšie spustenie</strong>. Spúšťač môže byť <strong>Zapnutý</strong>, aj keď jeho posledné spustenie zlyhalo, preto skontrolujte aj najnovší výsledok.",
       "V časti <strong>Posledné doručenia</strong> nájdite čas a zdroj pokusu. <strong>Doručené</strong> znamená, že sa spustenie začalo. Skontrolujte stav jeho spustenia a cieľovú konverzáciu, či sa v nej nachádza výsledok. <strong>Zlyhané</strong> pri doručení znamená, že spustenie sa nemohlo začať. <strong>Preskočené</strong> môže znamenať, že nebolo čo urobiť alebo že predchádzajúce spustenie ešte prebiehalo. Keď sa zobrazí, prečítajte si dôvod vedľa výsledku.",
-      "Pri staršom pokuse použite <strong>Ďalšia strana</strong> alebo zmeňte <strong>Počet položiek na stránku</strong>. Ak spúšťač potrebuje pozornosť, pred ďalším pokusom postupujte podľa pokynov na jeho stránke."
+      "Pri staršom pokuse použite <strong>Ďalšia strana</strong> alebo zmeňte <strong>Počet položiek na stránku</strong>. Ak spúšťač potrebuje pozornosť, pred ďalším pokusom postupujte podľa pokynov na jeho stránke.",
+      "Otvorte záznam myšlienkového procesu v konverzácii. Ak máte prístup k spúšťaču, uvidíte, ktorý z nich spustil beh."
     ]
   },
   "subscriptions": {

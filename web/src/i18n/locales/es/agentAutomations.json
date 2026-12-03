@@ -70,7 +70,8 @@
     "steps": [
       "Abre el activador por su nombre. Si es una programación o un intervalo, comprueba <strong>Próxima ejecución</strong>. Un activador puede estar <strong>Activado</strong> aunque su última ejecución haya fallado, así que comprueba también el resultado más reciente.",
       "En <strong>Entregas recientes</strong>, busca la hora y el origen del intento. <strong>Entregado</strong> significa que una ejecución comenzó. Comprueba su estado y la conversación de destino para ver el resultado. <strong>Fallido</strong> en una entrega significa que la ejecución no pudo comenzar. <strong>Omitido</strong> puede significar que no había nada que hacer o que la ejecución anterior aún estaba en curso. Lee el motivo que aparece junto al resultado, si lo hay.",
-      "Para consultar un intento anterior, usa <strong>Página siguiente</strong> o cambia <strong>Elementos por página</strong>. Si el activador necesita atención, sigue las instrucciones de su página antes de volver a intentarlo."
+      "Para consultar un intento anterior, usa <strong>Página siguiente</strong> o cambia <strong>Elementos por página</strong>. Si el activador necesita atención, sigue las instrucciones de su página antes de volver a intentarlo.",
+      "Abre el registro de razonamiento de la conversación para ver qué activador inició la ejecución, si tienes acceso a él."
     ]
   },
   "subscriptions": {

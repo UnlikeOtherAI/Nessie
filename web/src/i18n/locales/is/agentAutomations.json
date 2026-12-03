@@ -70,7 +70,8 @@
     "steps": [
       "Opnaðu kveikjuna eftir heiti. Fyrir tímaáætlun eða bil skaltu athuga <strong>Next run</strong>. Kveikja getur verið <strong>On</strong> þótt síðasta keyrsla hafi mistekist, svo skoðaðu einnig nýjustu niðurstöðuna.",
       "Undir <strong>Recent deliveries</strong> skaltu finna tíma og uppruna tilraunarinnar. <strong>Delivered</strong> þýðir að keyrsla hófst. Athugaðu stöðu hennar og áfangastaðssamtalið til að sjá niðurstöðuna. <strong>Failed</strong> á afhendingu þýðir að keyrslan gat ekki hafist. <strong>Skipped</strong> getur þýtt að ekkert hafi verið að gera eða að fyrri keyrsla hafi enn verið í gangi. Lestu ástæðuna við hlið niðurstöðunnar þegar hún birtist.",
-      "Fyrir eldri tilraun skaltu nota <strong>Next page</strong> eða breyta <strong>Items per page</strong>. Ef kveikjan þarfnast athygli skaltu fylgja leiðbeiningunum á síðu hennar áður en þú reynir aftur."
+      "Fyrir eldri tilraun skaltu nota <strong>Next page</strong> eða breyta <strong>Items per page</strong>. Ef kveikjan þarfnast athygli skaltu fylgja leiðbeiningunum á síðu hennar áður en þú reynir aftur.",
+      "Opnaðu hugsanaferilinn í samtalinu til að sjá hvaða kveikja ræsti keyrsluna, ef þú hefur aðgang að henni."
     ]
   },
   "subscriptions": {

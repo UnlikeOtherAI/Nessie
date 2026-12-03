@@ -70,7 +70,8 @@
     "steps": [
       "Abra o gatilho pelo nome. Para um agendamento ou intervalo, verifique <strong>Próxima execução</strong>. Um gatilho pode estar <strong>Ativado</strong> mesmo quando a última execução falhou, então confira também o resultado mais recente.",
       "Em <strong>Entregas recentes</strong>, encontre o horário e a origem da tentativa. <strong>Entregue</strong> significa que uma execução foi iniciada. Confira o status da execução e a conversa de destino para ver o resultado. <strong>Falhou</strong> em uma entrega significa que a execução não pôde ser iniciada. <strong>Ignorada</strong> pode significar que não havia nada a fazer ou que a execução anterior ainda estava em andamento. Leia o motivo ao lado do resultado quando ele aparecer.",
-      "Para uma tentativa mais antiga, use <strong>Próxima página</strong> ou altere <strong>Itens por página</strong>. Se o gatilho precisar de atenção, siga as instruções na página dele antes de tentar novamente."
+      "Para uma tentativa mais antiga, use <strong>Próxima página</strong> ou altere <strong>Itens por página</strong>. Se o gatilho precisar de atenção, siga as instruções na página dele antes de tentar novamente.",
+      "Abra o registo de raciocínio na conversa para ver qual acionador iniciou a execução, se tiver acesso ao mesmo."
     ]
   },
   "subscriptions": {

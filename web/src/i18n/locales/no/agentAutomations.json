@@ -70,7 +70,8 @@
     "steps": [
       "Åpne utløseren etter navn. For en tidsplan eller et intervall sjekker du <strong>Neste kjøring</strong>. En utløser kan være <strong>På</strong> selv om siste kjøring mislyktes, så sjekk også siste resultat.",
       "Under <strong>Nylige leveranser</strong> finner du tidspunktet og kilden til forsøket. <strong>Levert</strong> betyr at en kjøring startet. Sjekk kjøringsstatusen og målkonversasjonen for resultatet. <strong>Mislyktes</strong> for en levering betyr at kjøringen ikke kunne starte. <strong>Hoppet over</strong> kan bety at det ikke var noe å gjøre, eller at den forrige kjøringen fortsatt pågikk. Les årsaken ved siden av resultatet når en vises.",
-      "For et eldre forsøk bruker du <strong>Neste side</strong> eller endrer <strong>Elementer per side</strong>. Hvis utløseren trenger oppmerksomhet, følger du instruksjonene på siden før du prøver igjen."
+      "For et eldre forsøk bruker du <strong>Neste side</strong> eller endrer <strong>Elementer per side</strong>. Hvis utløseren trenger oppmerksomhet, følger du instruksjonene på siden før du prøver igjen.",
+      "Åpne tankeloggen i samtalen for å se hvilken utløser som startet kjøringen, hvis du har tilgang til den."
     ]
   },
   "subscriptions": {

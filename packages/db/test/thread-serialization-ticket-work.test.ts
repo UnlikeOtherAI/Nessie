@@ -96,11 +96,17 @@ runDatabaseTest(`a ${name} pended between people's messages drains as a run of i
   const base = Date.now()
   const arrivals = [
     { role: 'user' as const, content: 'Is the redirect fixed on staging?', context: personContext(), interactive: true },
+    { role: 'user' as const, content: 'Include the staging URL.', context: personContext(), interactive: true },
     { role: 'user' as const, content: 'The login page is the one in the spec.',
       context: personContext(), interactive: true, creditBudgetIntent: { limitCredits: '2.125' } },
     { role: 'system' as const, content: 'Ticket work wake: ticket_commented.', context: wakeContext(), interactive: false },
     { role: 'user' as const, content: 'Also check the mobile app.', context: personContext(), interactive: true },
   ]
+  const schedule = await prisma.agentTrigger.create({ data: {
+    agentId: agent.id, type: 'scheduled', scopeProjectId: project.id, config: {},
+  } })
+  const receipts = await Promise.all([0, 1].map(() =>
+    prisma.agentTriggerDelivery.create({ data: { triggerId: schedule.id, status: 'delivered' } })))
   const messageIds: string[] = []
   for (const [index, arrival] of arrivals.entries()) {
     const message = await prisma.message.create({ data: {
@@ -110,6 +116,7 @@ runDatabaseTest(`a ${name} pended between people's messages drains as a run of i
       threadId: thread.id,
       ...(arrival.role === 'user' ? { userId: person.id } : {}),
     } })
+    const receipt = receipts[index]
     messageIds.push(message.id)
     assert.equal(await prisma.$transaction((tx) => claimThreadRunOrPend(tx, {
       agentId: agent.id,
@@ -119,16 +126,18 @@ runDatabaseTest(`a ${name} pended between people's messages drains as a run of i
         channelId: channel.id,
         interactive: arrival.interactive,
         messageId: message.id,
+        ...(receipt ? { triggerId: schedule.id, triggerDeliveryId: receipt.id } : {}),
+        ...(arrival.role === 'system' ? { launchParentRunId: busy.id } : {}),
         ...(arrival.context.actionContext.ticketWorkId ? { triggerId: ticketTrigger!.id } : {}),
         ...('creditBudgetIntent' in arrival
           ? { creditBudgetIntent: arrival.creditBudgetIntent } : {}),
       },
     })), 'pended')
   }
-  const [firstAsk, secondAsk, wake, laterAsk] = messageIds as [string, string, string, string]
+  const [firstAsk, extraAsk, secondAsk, wake, laterAsk] = messageIds as [string, string, string, string, string]
 
   const expected = [
-    { batch: [firstAsk], actorType: 'user', purpose: undefined, interactive: true, replyPlacement: null },
+    { batch: [firstAsk, extraAsk], actorType: 'user', purpose: undefined, interactive: true, replyPlacement: 'channel' },
     { batch: [secondAsk], actorType: 'user', purpose: undefined, interactive: true,
       replyPlacement: null, creditCap: '2.125' },
     // The hidden kickoff cannot own a reply thread, so the wake answers in the
@@ -144,12 +153,27 @@ runDatabaseTest(`a ${name} pended between people's messages drains as a run of i
 
     const run = await prisma.run.findUniqueOrThrow({ where: { id: runId }, select: {
       replyPlacement: true, triggerMessageId: true, ticketWorkId: true, triggerId: true,
+      drainedMessageIds: true, drainedTriggerDeliveryIds: true, launchParentRunId: true,
+      triggerDeliveryId: true,
     } })
     assert.equal(run.triggerMessageId, turn.batch[turn.batch.length - 1])
     assert.equal(run.replyPlacement, turn.replyPlacement)
+    assert.deepEqual(run.drainedMessageIds, turn.batch)
+    assert.equal(run.launchParentRunId, turn.actorType === 'agent' ? busy.id : null)
+    const fromSchedule = turn.batch.includes(firstAsk)
+    assert.deepEqual(run.drainedTriggerDeliveryIds, fromSchedule ? receipts.map(({ id }) => id) : [])
+    assert.equal(run.triggerDeliveryId, fromSchedule ? receipts[1]!.id : null)
+    if (fromSchedule) {
+      assert.equal(await prisma.$transaction((tx) => claimThreadRunOrPend(tx, {
+        agentId: agent.id, threadId: thread.id,
+        pending: {
+          actorContext: personContext(), channelId: channel.id, interactive: true, messageId: firstAsk,
+        },
+      })), 'duplicate', 'the earlier message in a batch cannot be queued again')
+    }
     const ticketWake = turn.purpose === TICKET_WORK_PURPOSE
     assert.equal(run.ticketWorkId, ticketWake ? ticketWork!.id : null)
-    assert.equal(run.triggerId, ticketWake ? ticketTrigger!.id : null)
+    assert.equal(run.triggerId, ticketWake ? ticketTrigger!.id : fromSchedule ? schedule.id : null)
 
     const job = await prisma.queueJob.findFirstOrThrow({ where: { idempotencyKey: `run:batch:${runId}` } })
     const payload = job.payload as RunExecuteJobPayload
