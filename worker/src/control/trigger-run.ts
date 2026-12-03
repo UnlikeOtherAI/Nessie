@@ -1,3 +1,5 @@
+import { StaleTriggerLaunchError } from '@nessie/db'
+import { upsertDelivery } from './trigger-launch-delivery.js'
 import { deliverScheduledMessage, readScheduledMessage } from './scheduled-message.js'
 import { readScheduledTaskDisclosure, stampScheduledTaskKickoff } from './scheduled-task-disclosure.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
@@ -41,7 +43,12 @@ import { lockTriggerFireCommit } from './trigger-fire-commit.js'
 // sp-webhook: a retry attempt (driven by the delivery-retry poller) reuses an
 // existing `failed` delivery row instead of creating a new one, so the
 // (trigger_id, dedupe_key) uniqueness holds and backoff state accumulates.
-export type RetryContext = { reuseDeliveryId?: string; retryCount?: number }
+export type RetryContext = {
+  reuseDeliveryId?: string
+  retryLeaseUntil?: Date
+  retryCount?: number
+  settledSchedulerRetry?: boolean
+}
 
 /**
  * Told when this fire is refused by the gate below rather than executed.
@@ -69,47 +76,9 @@ type TriggerRunAdmissionPolicy = 'recheck_then_skip' | 'scheduled_fail_closed'
 
 export type TriggerRunTarget = Omit<TriggerRunAdmissionInput, 'triggerType'> & {
   id: string
+  launchRevision: string
   type: AgentTriggerType
   schedulerClaim?: { id: string; nextRunAt: Date }
-}
-
-// Create the delivery for a fresh fire, or reuse+reset the row when retrying.
-export const upsertDelivery = async (
-  tx: Prisma.TransactionClient,
-  input: {
-    dedupeKey?: string
-    payload: Prisma.InputJsonValue
-    retry?: RetryContext
-    source: string
-    triggerId: string
-    visibilityRevision?: string | null
-  },
-): Promise<{ id: string }> => {
-  if (input.retry?.reuseDeliveryId) {
-    return tx.agentTriggerDelivery.update({
-      where: { id: input.retry.reuseDeliveryId },
-      data: {
-        payload: input.payload,
-        source: input.source,
-        status: 'pending',
-        errorMessage: null,
-        visibilityRevision: input.visibilityRevision,
-      },
-      select: { id: true },
-    })
-  }
-
-  return tx.agentTriggerDelivery.create({
-    data: {
-      dedupeKey: input.dedupeKey,
-      payload: input.payload,
-      source: input.source,
-      status: 'pending',
-      triggerId: input.triggerId,
-      visibilityRevision: input.visibilityRevision,
-    },
-    select: { id: true },
-  })
 }
 
 export const normalizePayload = (payload: unknown): Prisma.InputJsonValue => {
@@ -167,6 +136,7 @@ export const recordTriggerRunFailure = async (
   input: {
     dedupeKey?: string
     error: unknown
+    launchRevision?: string
     payload: Prisma.InputJsonValue
     retry?: RetryContext
     source: string
@@ -176,11 +146,13 @@ export const recordTriggerRunFailure = async (
 ): Promise<void> => {
   const classified = input.error instanceof TriggerLaunchOriginError
   const deferred = input.error instanceof QueueRetryAfterError ? input.error : null
-  await recordDeliveryFailure(prisma, {
-    visibilityRevision: triggerVisibilityRevision(input.config),
+  const recorded = await recordDeliveryFailure(prisma, {
+    visibilityRevision: input.config === undefined ? undefined : triggerVisibilityRevision(input.config) ?? null,
     dedupeKey: input.dedupeKey,
     error: input.error,
     existingDeliveryId: input.retry?.reuseDeliveryId,
+    retryLeaseUntil: input.retry?.retryLeaseUntil,
+    launchRevision: input.launchRevision,
     payload: input.payload,
     retryCount: input.retry?.retryCount ?? 0,
     retryable: !classified,
@@ -189,8 +161,9 @@ export const recordTriggerRunFailure = async (
     source: input.source,
     triggerId: input.triggerId,
   })
-  if (input.error instanceof TriggerLaunchOriginError) {
+  if (recorded && input.error instanceof TriggerLaunchOriginError) {
     await recordTriggerHealthFailure(prisma, {
+      launchRevision: input.launchRevision,
       error: input.error,
       triggerId: input.triggerId,
       expectedConfig: input.config,
@@ -232,6 +205,7 @@ export const preflightScheduledTriggerRun = async (
   } catch (error) {
     await recordTriggerRunFailure(prisma, {
       config: input.trigger.config,
+      launchRevision: input.trigger.launchRevision,
       dedupeKey: input.dedupeKey,
       error,
       payload,
@@ -249,6 +223,7 @@ export const recordScheduledTriggerAdmissionFailure = async (
     dedupeKey: string
     detail: string
     config?: unknown
+    launchRevision: string
     payload: unknown
     source: string
     triggerId: string
@@ -263,6 +238,7 @@ export const recordScheduledTriggerAdmissionFailure = async (
     dedupeKey: input.dedupeKey,
     error: new TriggerLaunchOriginError('agent_channel_access_lost', input.detail),
     config: input.config,
+    launchRevision: input.launchRevision,
     payload: normalizePayload(input.payload),
     source: input.source,
     triggerId: input.triggerId,
@@ -301,7 +277,9 @@ export const queueTriggerRun = async (
     if (!mailOwner) {
       if (input.retry?.reuseDeliveryId) await recordDeliveryFailure(prisma, {
         error: authorityError ?? new Error('Mail arrival owner or private destination no longer authorized'),
-        existingDeliveryId: input.retry.reuseDeliveryId, payload: normalizePayload(input.payload),
+        existingDeliveryId: input.retry.reuseDeliveryId, retryLeaseUntil: input.retry.retryLeaseUntil,
+        launchRevision: input.trigger.launchRevision, payload: normalizePayload(input.payload),
+        visibilityRevision: triggerVisibilityRevision(input.trigger.config) ?? null,
         retryCount: input.retry.retryCount ?? 0, retryable: authorityError !== undefined,
         source: input.source, triggerId: input.trigger.id,
       })
@@ -356,6 +334,7 @@ export const queueTriggerRun = async (
         savedMessage: Boolean(savedMessage), retryDeliveryId: input.retry?.reuseDeliveryId,
       })) return 'scope_changed' as const
       const delivery = await upsertDelivery(tx, {
+        launchRevision: input.trigger.launchRevision,
         dedupeKey: input.dedupeKey,
         payload: normalizedPayload,
         retry: input.retry,
@@ -475,6 +454,9 @@ export const queueTriggerRun = async (
       })
     })
   } catch (error) {
+    if (error instanceof StaleTriggerLaunchError) {
+      return 'scope_changed'
+    }
     if (
       input.dedupeKey &&
       error instanceof Prisma.PrismaClientKnownRequestError &&
@@ -486,6 +468,7 @@ export const queueTriggerRun = async (
     // tx) so the retry poller can re-attempt with backoff.
     await recordTriggerRunFailure(prisma, {
       config: input.trigger.config,
+      launchRevision: input.trigger.launchRevision,
       dedupeKey: input.dedupeKey,
       error,
       payload: normalizedPayload,
