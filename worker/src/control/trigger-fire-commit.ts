@@ -83,7 +83,10 @@ export const lockTriggerFireCommit = async (
 ): Promise<boolean> => {
   // Match the lock order used by manual fires before locking the trigger row.
   if (!input.savedMessage) await lockThreadRunSlot(tx, { agentId: trigger.agentId, threadId: trigger.targetThreadId })
-  if (!await lockTriggerFireScope(tx, trigger, admission, { ...input, retry: Boolean(input.retryDeliveryId) })) return false
+  const scopeLocked = await lockTriggerFireScope(tx, trigger, admission, {
+    ...input, retry: Boolean(input.retryDeliveryId),
+  })
+  if (!scopeLocked) return false
   return !input.retryDeliveryId || Boolean(await tx.agentTriggerDelivery.findFirst({
     where: { id: input.retryDeliveryId, triggerId: trigger.id, status: 'failed',
       visibilityRevision: input.visibilityRevision }, select: { id: true },

@@ -52,7 +52,8 @@ export const revalidateUnattendedTriggerRunAdmission = async (
 
   const trigger = await prisma.agentTrigger.findUnique({ where: { id: triggerId }, select: {
     agent: { select: { agentKind: true, organizationId: true, projectId: true, teamId: true } },
-    agentId: true, config: true, enabled: true, eventName: true, id: true, launchRevision: true, nextRunAt: true, status: true,
+    agentId: true, config: true, enabled: true, eventName: true, id: true,
+    launchRevision: true, nextRunAt: true, status: true,
     targetChannelId: true, targetThreadId: true, type: true, workflowInstallationId: true,
   } })
   if (!trigger) return 'cancelled'
