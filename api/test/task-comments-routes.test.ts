@@ -58,3 +58,31 @@ runDatabaseTest('comment routes: any reader comments, only the author edits or d
   assert.equal((await h.app.inject({ method: 'GET', url: `${base}?cursor=nope` })).statusCode, 400)
   assert.equal((await h.app.inject({ method: 'GET', url: '/api/tasks/not-a-uuid/comments' })).statusCode, 404)
 })
+
+runDatabaseTest('only the authenticated requester can hold ticket work waiting for a computer', async t => {
+  const prisma = new PrismaClient()
+  const h = await createRouteHarness(prisma, [registerTaskCommentRoutes], { session: true })
+  t.after(async () => {
+    await h.close()
+    await prisma.$disconnect()
+  })
+  const { taskId, projectId, organizationId, memberId, secondMemberId } = h.ids
+  const team = await prisma.team.findFirstOrThrow({ where: { projectId } })
+  const agent = await prisma.agent.create({ data: { name: 'CTO', organizationId, teamId: team.id } })
+  const room = await prisma.channel.create({ data: { label: 'CTO', slug: 'cto-' + taskId, projectId,
+    organizationId, teamId: team.id } })
+  const thread = await prisma.thread.create({ data: { channelId: room.id, agentId: agent.id } })
+  const work = await prisma.agentTicketWork.create({ data: { taskId, projectId, organizationId, agentId: agent.id,
+    threadId: thread.id, status: 'waiting_machine', startedByUserId: memberId } })
+  const hold = () => h.app.inject({ method: 'POST', url: '/api/tasks/' + taskId + '/comments',
+    payload: { body: 'Hold merge' } })
+  h.as(secondMemberId)
+  assert.equal((await hold()).statusCode, 409)
+  h.as(memberId)
+  const response = await hold()
+  assert.equal(response.statusCode, 201, response.body)
+  const saved = await prisma.agentTicketWork.findUniqueOrThrow({ where: { id: work.id } })
+  const receipt = saved.deliveryReceipt as { hold: { userId: string; commentId: string } }
+  assert.deepEqual([receipt.hold.userId, receipt.hold.commentId], [memberId, response.json().data.id])
+  assert.equal(saved.status, 'waiting_machine')
+})
