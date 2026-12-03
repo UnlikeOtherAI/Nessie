@@ -5,7 +5,7 @@
     "items": [
       "<strong>Întrebați în conversație.</strong> Spuneți unui agent ce să facă și când — „în fiecare luni la 8:00, rezumă tichetele săptămânii trecute” — iar el salvează singur programul.",
       "Pagina unui agent → <strong>Declanșatoare</strong>: tot ce îl trezește pe acest agent, cu programările unice care au rulat deja, listate sub <strong>Gata</strong>. <strong>Întreabă … pentru un program nou</strong> deschide conversația dvs. cu agentul, care poate configura singur un program; <strong>Adaugă singur un declanșator</strong> deschide formularul pentru orice tip de declanșator.",
-      "<strong>Admin</strong> → <strong>Automatizări</strong> → <strong>Programe și declanșatoare</strong>: toate declanșatoarele echipei, cu filtre după agent, proiect, tip și stare.",
+      "<strong>Admin</strong> → <strong>Automatizări</strong> → <strong>Programe și declanșatoare</strong> — declanșatoarele la care aveți acces, cu filtre după agent, proiect, tip și stare.",
       "Conversația dvs. cu <strong>Asistentul personal</strong> → <strong>Declanșatoare</strong>: declanșatoarele pe care le-ați configurat pentru asistentul dvs. personal. Le vedeți doar dumneavoastră.",
       "Într-un canal, deschideți <strong>Detalii</strong> → <strong>Automatizări</strong> pentru a vedea ce este configurat pentru canalul respectiv.",
       "Setările coloanelor unui panou de proiect, ale unui dosar de documente și ale setărilor de e-mail ale unei cutii poștale oferă declanșatoarele care le aparțin: schimbarea unui tichet, schimbarea unui document și e-mailul primit."
@@ -49,11 +49,12 @@
   "visibility": {
     "title": "Privat sau pentru toată echipa",
     "items": [
-      "Când adăugați un declanșator la un agent partajat, câmpul <strong>Pentru cine este</strong> vă cere să alegeți <strong>Privat</strong> sau <strong>Pentru toată echipa</strong>. Un program nou începe ca privat; un webhook, un eveniment sau un declanșator manual începe pentru toată echipa. Puteți schimba alegerea mai târziu în editorul declanșatorului.",
+      "Alegeți vizibilitatea când apare câmpul <strong>Pentru cine este</strong>. Evenimentele din catalog și webhookurile Sentry au o vizibilitate fixă. Un program nou începe ca privat; un webhook, un eveniment sau un declanșator manual începe pentru toată echipa. Puteți schimba alegerea mai târziu în editorul declanșatorului.",
       "<strong>Privat</strong> — numai dumneavoastră vedeți declanșatorul și numai dumneavoastră îl puteți modifica. Rulează în numele dumneavoastră, așa că agentul poate folosi fișierele și conturile conectate la care aveți acces.",
-      "<strong>Pentru toată echipa</strong> — declanșatorul este văzut de toți cei care pot folosi agentul. Rulează cu accesul propriu al agentului în echipă, niciodată cu fișierele dumneavoastră personale. Aceasta se aplică rulărilor automate. Când apeși pe Rulează, se folosesc permisiunile tale.",
-      "Fiecare listă de declanșatoare le arată pe cele ale echipei și pe cele private ale dumneavoastră. Nimeni altcineva nu vede un declanșator privat, nici măcar un proprietar sau administrator al organizației.",
-      "Declanșatoarele Asistentului personal sunt întotdeauna private. Declanșatoarele <strong>Modificarea unui tichet</strong> și <strong>Modificarea unui document</strong> sunt întotdeauna pentru toată echipa."
+      "<strong>Pentru toată echipa</strong> — rulează cu accesul propriu al agentului în echipă, niciodată cu fișierele dumneavoastră personale. Aceasta se aplică rulărilor automate. Când apeși pe Rulează, se folosesc permisiunile tale.",
+      "Proprietarii și administratorii organizației văd în liste declanșatoarele echipei la care au acces și propriile declanșatoare private. Nimeni altcineva nu vede un declanșator privat, nici măcar un proprietar sau administrator al organizației.",
+      "Declanșatoarele Asistentului personal sunt întotdeauna private. Declanșatoarele <strong>Modificarea unui tichet</strong> și <strong>Modificarea unui document</strong> sunt întotdeauna pentru toată echipa.",
+      "Când faceți privat un webhook generic, cheia API este înlocuită. Pentru cereri nesemnate, configurați cheia nouă în integrarea care trebuie să trimită cererile. Pentru cereri semnate, introduceți la salvare un alt secret de semnare și configurați-l la expeditor."
     ]
   },
   "chat": {
@@ -70,7 +71,7 @@
       "<strong>Rulează acum</strong> îl pornește imediat. Apăsați numele declanșatorului ca să deschideți pagina lui, unde rularea apare la <strong>Livrări recente</strong>.",
       "<strong>Pune pe pauză</strong> îl oprește până apăsați <strong>Reia</strong>. <strong>Editați</strong> îl modifică. Dacă puneți pe pauză un declanșator pentru documente, verificările aflate în așteptare nu pornesc. Când o planificare ajunge la termenul stabilit, ultima execuție programată poate avea loc în continuare.",
       "Un program setat să ruleze o singură dată trece sub <strong>Gata</strong> după ce ora lui a trecut: un rând cu momentul rulării și cu modul în care s-a încheiat. Apăsați rândul ca să îl deschideți. Ca să îl rulați din nou, apăsați <strong>Editează</strong> pe pagina lui și dați-i o oră nouă; revine printre programele active.",
-      "Pe fila <strong>Declanșatoare</strong> a unui agent, declanșatoarele active sunt mereu afișate integral, deasupra celor încheiate. Lista celor încheiate este împărțită în pagini; schimbați paginile în partea de jos. În <strong>Automatizări</strong>, filtrul <strong>Gata</strong> le arată pe toate pentru întreaga echipă.",
+      "Pe fila <strong>Declanșatoare</strong> a unui agent, declanșatoarele active sunt mereu afișate integral, deasupra celor încheiate. Lista celor încheiate este împărțită în pagini; schimbați paginile în partea de jos. În <strong>Automatizări</strong>, filtrul <strong>Gata</strong> afișează declanșatoarele încheiate la care aveți acces.",
       "<strong>Șterge declanșatorul</strong> îl șterge definitiv. Un declanșator care a rulat deja nu poate fi șters; puneți-l pe pauză.",
       "Când un program se oprește singur, pagina lui arată de ce și ce trebuie făcut. <strong>Reautorizează</strong> îl repornește, după ce ați remediat cauza."
     ]
@@ -98,7 +99,7 @@
       "<strong>Oprit</strong> — l-a pus pe pauză cineva, sau un program care se repetă și-a depășit ora <strong>Oprește după</strong>.",
       "<strong>Gata</strong> — a fost setat să ruleze o singură dată, iar ora respectivă a trecut. Nu va mai rula decât dacă îi dați o oră nouă.",
       "<strong>Eroare</strong> — s-a oprit din rulat; pagina lui spune de ce.",
-      "<strong>Necesită atenție</strong> — nu mai poate dovedi în numele cui rulează, de exemplu după ce s-a schimbat autentificarea. Reautorizați-l ca să reluați.",
+      "<strong>Necesită atenție</strong> — Autorizarea declanșatorului nu a putut fi verificată. Deschideți-l pentru a-l autoriza din nou.",
       "<strong>În curs</strong>, <strong>Reușit</strong>, <strong>Eșuat</strong>, <strong>Anulat</strong> — ce face ultima lui rulare sau cum s-a încheiat."
     ]
   },

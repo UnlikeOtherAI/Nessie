@@ -5,7 +5,7 @@
     "items": [
       "<strong>Zapytaj w rozmowie.</strong> Powiedz agentowi, co ma robić i kiedy — „w każdy poniedziałek o 8:00 podsumuj zgłoszenia z zeszłego tygodnia” — a sam zapisze harmonogram.",
       "Strona agenta → <strong>Wyzwalacze</strong>: wszystko, co budzi tego agenta; jednorazowe harmonogramy, które już się wykonały, są na liście pod <strong>Zakończone</strong>. <strong>Zapytaj … o nowy harmonogram</strong> otwiera rozmowę z agentem, który może sam ustawić harmonogram; <strong>Dodaj wyzwalacz samodzielnie</strong> otwiera formularz dla dowolnego rodzaju wyzwalacza.",
-      "<strong>Administracja</strong> → <strong>Automatyzacje</strong> → <strong>Harmonogramy i wyzwalacze</strong>: wszystkie wyzwalacze w zespole, z filtrami według agenta, projektu, typu i statusu.",
+      "<strong>Administracja</strong> → <strong>Automatyzacje</strong> → <strong>Harmonogramy i wyzwalacze</strong> — wyzwalacze, do których masz dostęp, z filtrami według agenta, projektu, typu i statusu.",
       "Rozmowa z twoim <strong>Osobistym asystentem</strong> → <strong>Wyzwalacze</strong>: wyzwalacze, które ustawiłeś dla swojego asystenta. Widzisz je tylko ty.",
       "Na kanale otwórz <strong>Szczegóły</strong> → <strong>Automatyzacje</strong>, aby zobaczyć, co jest skonfigurowane dla tego kanału.",
       "Ustawienia kolumn tablicy projektu, folder dokumentów i ustawienia e-mail skrzynki oferują wyzwalacze, które tam pasują: zmianę zgłoszenia, zmianę dokumentu i otrzymanie wiadomości."
@@ -49,11 +49,12 @@
   "visibility": {
     "title": "Prywatny czy dla całego zespołu",
     "items": [
-      "Gdy dodajesz wyzwalacz do wspólnego agenta, pole <strong>Dla kogo jest</strong> prosi o wybór: <strong>Prywatny</strong> albo <strong>Dla całego zespołu</strong>. Nowy harmonogram zaczyna jako prywatny; webhook, zdarzenie lub ręczny wyzwalacz zaczyna jako zespołowy. Wybór możesz później zmienić w edytorze wyzwalacza.",
+      "Wybierz widoczność, gdy pojawi się pole <strong>Dla kogo jest</strong>. Zdarzenia z katalogu i webhooki Sentry mają stałą widoczność. Nowy harmonogram zaczyna jako prywatny; webhook, zdarzenie lub ręczny wyzwalacz zaczyna jako zespołowy. Wybór możesz później zmienić w edytorze wyzwalacza.",
       "<strong>Prywatny</strong> — wyzwalacz widzisz tylko ty i tylko ty możesz go zmieniać. Działa w twoim imieniu, więc agent może korzystać z plików i połączonych kont, do których masz dostęp.",
-      "<strong>Dla całego zespołu</strong> — wyzwalacz widzi każdy, kto może korzystać z agenta. Działa z własnym dostępem agenta w zespole, nigdy z twoimi osobistymi plikami. Dotyczy to uruchomień automatycznych. Gdy klikniesz Uruchom, zostaną użyte Twoje uprawnienia.",
-      "Każda lista wyzwalaczy pokazuje wyzwalacze zespołowe i twoje prywatne. Prywatnego wyzwalacza nie widzi nikt inny, nawet właściciel organizacji ani administrator.",
-      "Wyzwalacze Osobistego asystenta są zawsze prywatne. Wyzwalacze <strong>Zmiana zgłoszenia</strong> i <strong>Zmiana dokumentu</strong> są zawsze dla całego zespołu."
+      "<strong>Dla całego zespołu</strong> — działa z własnym dostępem agenta w zespole, nigdy z twoimi osobistymi plikami. Dotyczy to uruchomień automatycznych. Gdy klikniesz Uruchom, zostaną użyte Twoje uprawnienia.",
+      "Właściciele i administratorzy organizacji widzą na listach dostępne dla nich wyzwalacze zespołowe oraz własne wyzwalacze prywatne. Prywatnego wyzwalacza nie widzi nikt inny, nawet właściciel organizacji ani administrator.",
+      "Wyzwalacze Osobistego asystenta są zawsze prywatne. Wyzwalacze <strong>Zmiana zgłoszenia</strong> i <strong>Zmiana dokumentu</strong> są zawsze dla całego zespołu.",
+      "Gdy ustawisz zwykły webhook jako prywatny, jego klucz API zostanie wymieniony. W przypadku niepodpisanych żądań ustaw nowy klucz w integracji wysyłającej żądania. W przypadku podpisanych żądań podaj przy zapisie inny sekret podpisu i ustaw go u nadawcy."
     ]
   },
   "chat": {
@@ -70,7 +71,7 @@
       "<strong>Uruchom teraz</strong> startuje go od razu. Naciśnij nazwę wyzwalacza, aby otworzyć jego stronę, na której uruchomienie pojawia się w sekcji <strong>Ostatnie dostarczenia</strong>.",
       "<strong>Wstrzymaj</strong> zatrzymuje go, aż naciśniesz <strong>Wznów</strong>. <strong>Edytuj</strong> zmienia jego ustawienia. Wstrzymanie wyzwalacza dokumentu blokuje rozpoczęcie przeglądów oczekujących w kolejce. Gdy harmonogram dobiegnie końca w wyznaczonym terminie, ostatnie zaplanowane zadanie nadal może się wykonać.",
       "Harmonogram ustawiony na jednorazowe uruchomienie przechodzi do <strong>Zakończone</strong>, gdy minie jego czas: jedna linia z informacją, kiedy się wykonał i jak się zakończył. Naciśnij linię, aby ją otworzyć. Aby uruchomić go ponownie, naciśnij na jego stronie <strong>Edytuj</strong> i podaj nowy czas; wróci wtedy wśród aktywnych harmonogramów.",
-      "Na karcie <strong>Wyzwalacze</strong> agenta aktywne wyzwalacze są zawsze wszystkie widoczne, nad zakończonymi. Lista zakończonych jest podzielona na strony; zmieniasz je na dole. W <strong>Automatyzacjach</strong> filtr <strong>Zakończone</strong> pokazuje je dla całego zespołu.",
+      "Na karcie <strong>Wyzwalacze</strong> agenta aktywne wyzwalacze są zawsze wszystkie widoczne, nad zakończonymi. Lista zakończonych jest podzielona na strony; zmieniasz je na dole. W <strong>Automatyzacjach</strong> filtr <strong>Zakończone</strong> pokazuje zakończone wyzwalacze, do których masz dostęp.",
       "<strong>Usuń wyzwalacz</strong> usuwa go na dobre. Wyzwalacza, który już się uruchomił, nie można usunąć — zamiast tego go wstrzymaj.",
       "Gdy harmonogram zatrzyma się sam, jego strona podaje powód i to, co zrobić. <strong>Ponownie autoryzuj</strong> uruchamia go znowu, gdy usuniesz przyczynę."
     ]
@@ -98,7 +99,7 @@
       "<strong>Wyłączony</strong> — ktoś go wstrzymał albo powtarzany harmonogram przekroczył czas <strong>Zatrzymaj po</strong>.",
       "<strong>Zakończony</strong> — miał się wykonać jednorazowo, a ten czas już minął. Nie uruchomi się ponownie, dopóki nie podasz nowego czasu.",
       "<strong>Błąd</strong> — przestał działać; jego strona wyjaśnia dlaczego.",
-      "<strong>Wymaga uwagi</strong> — nie może już potwierdzić, w czyim imieniu działa, na przykład po zmianie logowania. Autoryzuj go ponownie, aby wznowić.",
+      "<strong>Wymaga uwagi</strong> — Nie udało się zweryfikować autoryzacji wyzwalacza. Otwórz go, aby ponownie go autoryzować.",
       "<strong>Uruchomiony</strong>, <strong>Zakończony sukcesem</strong>, <strong>Nieudany</strong>, <strong>Anulowany</strong> — co robi jego ostatnie uruchomienie lub jak się zakończyło."
     ]
   },

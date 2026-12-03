@@ -40,15 +40,15 @@
     "done": "Finalizados"
   },
   "detail": {
-    "takeOverOwner": "Esta programación pertenece a otra persona. Toma el control explícitamente para ejecutarla en tu nombre.",
-    "takeOverTeam": "Tu equipo activo no es el mismo en el que se creó esta programación. Vuelve a ese equipo para reautorizarla o toma el control aquí.",
+    "takeOverOwner": "Otra persona autorizó este activador. Asume la autorización para reactivarlo con los permisos del agente.",
+    "takeOverTeam": "Cambia al equipo donde se configuró este activador para volver a autorizarlo.",
     "back": "Volver a activadores",
     "trigger": "Activador",
     "notFound": "No se encontró este activador. Puede que se haya eliminado.",
     "loadFailed": "No se pudieron cargar los activadores.",
-    "accessDenied": "No se pudo abrir este activador. Solo los propietarios y administradores y quien lo configuró pueden abrirlo.",
+    "accessDenied": "No se ha podido abrir este activador. Es posible que se haya eliminado o que no tengas acceso.",
     "loading": "Cargando activador…",
-    "reauthorizeFailed": "No se pudo volver a autorizar esta programación.",
+    "reauthorizeFailed": "No se pudo volver a autorizar este activador.",
     "fireFailed": "No se pudo ejecutar el activador.",
     "deleteFailed": "No se pudo eliminar el activador.",
     "deleteBlocked": "Este activador tiene un historial de entregas y no se puede eliminar. Páusalo.",
@@ -63,12 +63,13 @@
     "firing": "Activando…",
     "runNow": "Ejecutar ahora",
     "readOnly": "Solo el propietario o un administrador de la organización puede modificar este activador.",
-    "stopped": "Esta programación se ha detenido",
+    "stopped": "Este activador se ha detenido",
     "takeOver": "Tomar el control y reautorizar",
     "fired": "Activador ejecutado: la ejecución aparece entre las entregas recientes.",
     "deleteWarning": "Eliminar un activador es definitivo. Si tiene historial de entregas, no se puede eliminar; páusalo.",
     "deleteTitle": "¿Eliminar este activador?",
-    "backToAutomations": "Volver a Automatizaciones"
+    "backToAutomations": "Volver a Automatizaciones",
+    "takeOverSentry": "Otra persona autorizó este webhook de Sentry. Asume la autorización para que pueda usar tus permisos en el proyecto de destino."
   },
   "relative": {
     "soon": "en menos de 1 min",
@@ -117,8 +118,8 @@
     "unassigned": "sin asignar"
   },
   "health": {
-    "uoaIdentityUnverifiable": "Esta programación ya no puede verificar la identidad de UnlikeOtherAI con la que se creó, así que se ha detenido. Vuelve a autorizarla para reanudarla.",
-    "memberInactive": "La persona en cuyo nombre se ejecuta esta programación ya no es miembro activo de la organización, así que se ha detenido.",
+    "uoaIdentityUnverifiable": "Nessie no pudo verificar quién autorizó este activador. Vuelve a autorizarlo para reanudarlo.",
+    "memberInactive": "La persona que autorizó este activador ya no es miembro activo de la organización.",
     "teamUnreachable": "El equipo en el que se ejecuta esta programación ya no es accesible para esa persona, así que se ha detenido.",
     "channelAccessLost": "La persona en cuyo nombre se ejecuta esta programación ya no está en el canal de destino. Vuelve a añadirla y reanuda la programación.",
     "agentChannelAccessLost": "El agente ya no está en el canal de destino. Vuelve a añadirlo y reanuda la programación.",
@@ -1090,9 +1091,15 @@
     "private": "Privado",
     "team": "Para todo el equipo",
     "privateHelp": "Solo tú ves este activador. Se ejecuta en tu nombre, así que el agente puede usar los archivos y las cuentas conectadas a los que tú tienes acceso.",
-    "teamHelp": "Todas las personas que pueden usar este agente ven el activador. Las ejecuciones automáticas usan los permisos del agente en este equipo. Si pulsas Ejecutar, se usan tus permisos.",
+    "teamHelp": "Los propietarios y administradores de la organización con acceso al agente ven este activador. Las ejecuciones automáticas usan los permisos del agente en este equipo. Si pulsas Ejecutar ahora, se usan tus permisos.",
     "privateTitle": "Solo tú ves este activador, y se ejecuta con tu acceso",
     "privateFact": "Privado. Solo tú lo ves, y se ejecuta con tu acceso a archivos y cuentas conectadas.",
-    "teamFact": "Para todo el equipo. Todas las personas que pueden usar el agente lo ven. Las ejecuciones automáticas usan los permisos del agente."
+    "teamFact": "Para todo el equipo. Las ejecuciones automáticas usan los permisos del agente en este equipo.",
+    "sentryFact": "Para todo el equipo. Antes de registrar incidencias de Sentry, Nessie comprueba el acceso al proyecto de destino de quien autorizó el webhook.",
+    "webhookReconnect": "Este webhook ya es privado. Actualiza tu integración con la nueva clave de API que aparece en Avanzado. La clave anterior ya no funciona.",
+    "webhookSignedReconnect": "Este webhook ya es privado. Actualiza tu integración con el nuevo secreto de firma. El secreto anterior ya no funciona.",
+    "webhookSigningSecret": "Nuevo secreto de firma",
+    "webhookSigningSecretHelp": "Introduce un secreto de firma distinto de al menos 16 caracteres. Después de guardar, configúralo en la integración que envía los eventos.",
+    "webhookSigningSecretReused": "El nuevo secreto de firma debe ser distinto del anterior."
   }
 }

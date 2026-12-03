@@ -11,7 +11,8 @@ import { ApiClientError } from '@nessie/client-core'
 import { TriggerDetail } from '../components/features/triggers/TriggerDetail'
 import { TriggerEditorDialog } from '../components/features/triggers/TriggerEditorDialog'
 import { useTriggerRegistry } from '../components/features/triggers/useTriggersPageState'
-import { canRunTriggerNow, getTriggerHealthMessage, getTriggerTone, getTriggerTypeLabel } from '../components/features/triggers/trigger-presentation'
+import { canRunTriggerNow, getTriggerHealthMessage, getTriggerTone, getTriggerTypeLabel,
+  isSentryTrigger } from '../components/features/triggers/trigger-presentation'
 import { ConfirmDialog } from '../components/shared/ConfirmDialog'
 import { QueryState } from '../components/shared/QueryState'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
@@ -96,10 +97,7 @@ export const TriggerDetailPage = () => {
     trigger.status === 'needs_reauthorization' || trigger.status === 'error'
       ? getTriggerHealthMessage(trigger)
       : null
-  // The server refuses a plain repair when the schedule belongs to somebody
-  // else or was created in another team, and names which. Offering takeover
-  // only then keeps the ordinary path one click and the attribution-moving
-  // path deliberate.
+  // Team authorisation can be transferred to an admin in the same team.
   const reauthorize = (takeOver = false) => {
     setActionError(null)
     setNeedsTakeOver(false)
@@ -107,13 +105,17 @@ export const TriggerDetailPage = () => {
       { triggerId: trigger.id, ...(takeOver ? { takeOver: true } : {}) },
       {
         onError: (error) => {
-          if (error instanceof ApiClientError && !takeOver
-            && (error.code === 'TRIGGER_REAUTHORIZE_FORBIDDEN'
-              || error.code === 'TRIGGER_TEAM_CHANGED')) {
-            setNeedsTakeOver(true)
-            setActionError(t(error.code === 'TRIGGER_TEAM_CHANGED'
-              ? 'detail.takeOverTeam' : 'detail.takeOverOwner'))
-            return
+          if (error instanceof ApiClientError) {
+            if (error.code === 'TRIGGER_TEAM_CHANGED') {
+              setActionError(t('detail.takeOverTeam'))
+              return
+            }
+            if (!takeOver && error.code === 'TRIGGER_REAUTHORIZE_FORBIDDEN'
+              && isOrganizationAdmin && trigger.agentId && trigger.visibility === 'team') {
+              setNeedsTakeOver(true)
+              setActionError(t(isSentryTrigger(trigger) ? 'detail.takeOverSentry' : 'detail.takeOverOwner'))
+              return
+            }
           }
           setActionError(formErrorMessage(error, t('detail.reauthorizeFailed')))
         },
@@ -237,7 +239,8 @@ export const TriggerDetailPage = () => {
                 {t('detail.stopped')}
               </div>
               <p className="mt-1 text-sm text-[color:var(--tx2)]">{healthMessage}</p>
-              {needsTakeOver ? (
+              {needsTakeOver && trigger.status === 'needs_reauthorization'
+                && isOrganizationAdmin && trigger.visibility === 'team' ? (
                 <button
                   className="admin-button admin-button-secondary mt-2"
                   disabled={reauthorizeTrigger.isPending}

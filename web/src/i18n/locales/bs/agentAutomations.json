@@ -5,7 +5,7 @@
     "items": [
       "<strong>Pitajte u razgovoru.</strong> Recite agentu šta treba da uradi i kada — „svakog ponedjeljka u 8:00 sažmi tikete iz prošle sedmice“ — i on sam sačuva raspored.",
       "Stranica agenta → <strong>Okidači</strong>: sve što budi ovog agenta, a jednokratni rasporedi koji su već izvršeni navedeni su pod <strong>Završeno</strong>. <strong>Pitaj … za novi raspored</strong> otvara vaš razgovor s agentom, koji sam može postaviti raspored; <strong>Dodaj okidač sam</strong> otvara obrazac za bilo koju vrstu okidača.",
-      "<strong>Admin</strong> → <strong>Automatizacije</strong> → <strong>Rasporedi i okidači</strong>: svi okidači u timu, s filterima po agentu, projektu, vrsti i statusu.",
+      "<strong>Admin</strong> → <strong>Automatizacije</strong> → <strong>Rasporedi i okidači</strong> — okidači kojima imate pristup, s filterima po agentu, projektu, vrsti i statusu.",
       "Vaš razgovor s <strong>Personalnim asistentom</strong> → <strong>Okidači</strong>: okidači koje ste postavili za svog asistenta. Vidite ih samo vi.",
       "U kanalu otvorite <strong>Detalji</strong> → <strong>Automatizacije</strong> da vidite šta je postavljeno za taj kanal.",
       "Postavke kolone na tabli projekta, fascikla dokumenata i postavke e-pošte sandučeta nude okidače koji tamo pripadaju: promjena tiketa, promjena dokumenta i primljena e-pošta."
@@ -49,11 +49,12 @@
   "visibility": {
     "title": "Privatno ili za cijeli tim",
     "items": [
-      "Kada dodajete okidač zajedničkom agentu, polje <strong>Za koga je</strong> traži da odaberete <strong>Privatno</strong> ili <strong>Za cijeli tim</strong>. Novi raspored počinje kao privatan, a webhook, događaj ili ručni okidač kao timski. Izbor možete kasnije promijeniti u uređivaču okidača.",
+      "Odaberite vidljivost kad se pojavi polje <strong>Za koga je</strong>. Izbor nije dostupan za događaje iz kataloga ni za Sentry webhookove. Novi raspored počinje kao privatan, a webhook, događaj ili ručni okidač kao timski. Izbor možete kasnije promijeniti u uređivaču okidača.",
       "<strong>Privatno</strong> — okidač vidite samo vi i samo ga vi možete mijenjati. Radi u vaše ime, pa agent može koristiti datoteke i povezane račune kojima vi imate pristup.",
-      "<strong>Za cijeli tim</strong> — okidač vidi svako ko može koristiti agenta. Radi s vlastitim pristupom agenta u timu, nikada s vašim ličnim datotekama. To važi za automatska pokretanja. Kada pritisnete Pokreni, koriste se vaše dozvole.",
-      "Svaka lista okidača prikazuje timske okidače i vaše privatne. Privatni okidač ne vidi niko drugi, čak ni vlasnik ili administrator organizacije.",
-      "Okidači Personalnog asistenta uvijek su privatni. Okidači <strong>Promjena tiketa</strong> i <strong>Promjena dokumenta</strong> uvijek su za cijeli tim."
+      "<strong>Za cijeli tim</strong> — radi s vlastitim pristupom agenta u timu, nikada s vašim ličnim datotekama. To važi za automatska pokretanja. Kada pritisnete Pokreni, koriste se vaše dozvole.",
+      "Vlasnici i administratori organizacije na listama vide timske okidače kojima imaju pristup i svoje privatne okidače. Privatni okidač ne vidi niko drugi, čak ni vlasnik ili administrator organizacije.",
+      "Okidači Personalnog asistenta uvijek su privatni. Okidači <strong>Promjena tiketa</strong> i <strong>Promjena dokumenta</strong> uvijek su za cijeli tim.",
+      "Kad običan webhook postane privatan, stari API ključ prestaje raditi. Za nepotpisane zahtjeve unesite novi ključ u integraciju koja treba slati zahtjeve. Za potpisane zahtjeve unesite drugu tajnu za potpisivanje pri spremanju i postavite je kod pošiljaoca."
     ]
   },
   "chat": {
@@ -70,7 +71,7 @@
       "<strong>Pokreni sada</strong> ga odmah pokreće. Pritisnite naziv okidača da otvorite njegovu stranicu, gdje se izvršavanje pojavljuje pod <strong>Nedavne isporuke</strong>.",
       "<strong>Pauziraj</strong> ga zaustavlja dok ne pritisnete <strong>Nastavi</strong>. <strong>Uredi</strong> mijenja okidač. Kada pauzirate okidač za dokumente, pregledi koji čekaju u redu neće početi. Kada raspored dođe do zadanog vremena završetka, posljednji zakazani zadatak još se može izvršiti.",
       "Raspored postavljen za jednokratno izvršavanje prelazi pod <strong>Završeno</strong> kada prođe njegovo vrijeme: jedan red sa tim kada je izvršen i kako je završio. Pritisnite red da ga otvorite. Da ga ponovo pokrenete, pritisnite <strong>Uredi</strong> na njegovoj stranici i zadajte novo vrijeme; vraća se među aktivne rasporede.",
-      "Na kartici <strong>Okidači</strong> agenta aktivni okidači uvijek se prikazuju svi, iznad završenih. Lista završenih je podijeljena na stranice; mijenjajte stranice pri dnu. U <strong>Automatizacijama</strong>, filter <strong>Završeno</strong> ih prikazuje za cijeli tim.",
+      "Na kartici <strong>Okidači</strong> agenta aktivni okidači uvijek se prikazuju svi, iznad završenih. Lista završenih je podijeljena na stranice; mijenjajte stranice pri dnu. U <strong>Automatizacijama</strong>, filter <strong>Završeno</strong> prikazuje završene okidače kojima imate pristup.",
       "<strong>Obriši okidač</strong> ga trajno uklanja. Okidač koji se već pokrenuo ne može se obrisati; umjesto toga ga pauzirajte.",
       "Kad se raspored sam zaustavi, njegova stranica kaže zašto i šta treba uraditi. <strong>Ponovo autorizuj</strong> ga ponovo pokreće kad otklonite uzrok."
     ]
@@ -98,7 +99,7 @@
       "<strong>Isključen</strong> — neko ga je pauzirao, ili je ponavljajući raspored prošao svoje vrijeme za <strong>Zaustavi nakon</strong>.",
       "<strong>Završeno</strong> — bio je postavljen da se izvrši jednom i to vrijeme je prošlo. Neće se ponovo izvršiti osim ako mu ne zadate novo vrijeme.",
       "<strong>Greška</strong> — prestao je da radi; njegova stranica objašnjava zašto.",
-      "<strong>Treba pažnju</strong> — više ne može dokazati u čije ime radi, na primjer nakon promjene prijave. Ponovo ga autorizujte da nastavi.",
+      "<strong>Treba pažnju</strong> — Autorizaciju okidača nije bilo moguće provjeriti. Otvorite ga da ga ponovo autorizujete.",
       "<strong>Radi</strong>, <strong>Uspjelo</strong>, <strong>Neuspjelo</strong>, <strong>Otkazano</strong> — šta radi njegovo posljednje izvršavanje ili kako je završilo."
     ]
   },

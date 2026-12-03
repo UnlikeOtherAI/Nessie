@@ -40,15 +40,15 @@
     "done": "Hotovo"
   },
   "detail": {
-    "takeOverOwner": "Tento plán patří jiné osobě. Chcete-li jej spouštět za sebe, výslovně jej převezměte.",
-    "takeOverTeam": "Váš aktivní tým se liší od týmu, ve kterém byl plán vytvořen. Přepněte se zpět a znovu jej ověřte, nebo jej zde převezměte.",
+    "takeOverOwner": "Tento spouštěč povolil někdo jiný. Převezměte jeho autorizaci, aby znovu běžel s oprávněními agenta.",
+    "takeOverTeam": "Chcete-li spouštěč znovu autorizovat, přepněte se do týmu, ve kterém byl nastaven.",
     "back": "Zpět na spouštěče",
     "trigger": "Spouštěč",
     "notFound": "Spouštěč se nepodařilo najít. Možná byl smazán.",
     "loadFailed": "Spouštěče se nepodařilo načíst.",
-    "accessDenied": "Spouštěč nelze otevřít. Přístup má jen vlastník nebo správce a člověk, který jej nastavil.",
+    "accessDenied": "Spouštěč nelze otevřít. Možná byl smazán nebo k němu nemáte přístup.",
     "loading": "Načítání spouštěče…",
-    "reauthorizeFailed": "Plán se nepodařilo znovu ověřit.",
+    "reauthorizeFailed": "Spouštěč se nepodařilo znovu autorizovat.",
     "fireFailed": "Spouštěč se nepodařilo spustit.",
     "deleteFailed": "Spouštěč se nepodařilo smazat.",
     "deleteBlocked": "Spouštěč má historii doručení a nelze jej smazat. Místo toho jej pozastavte.",
@@ -59,16 +59,17 @@
     "resume": "Obnovit",
     "pause": "Pozastavit",
     "reauthorizing": "Nové ověření…",
-    "reauthorize": "Znovu ověřit",
+    "reauthorize": "Znovu autorizovat",
     "firing": "Spouštění…",
     "runNow": "Spustit nyní",
     "readOnly": "Tento spouštěč může změnit pouze vlastník nebo správce organizace.",
-    "stopped": "Tento plán se zastavil",
-    "takeOver": "Převzít a znovu ověřit",
+    "stopped": "Tento spouštěč se zastavil",
+    "takeOver": "Převzít a znovu autorizovat",
     "fired": "Spouštěč byl spuštěn — běh se objeví níže mezi nedávnými doručeními.",
     "deleteWarning": "Smazání spouštěče nelze vrátit. Spouštěč s historií doručení nelze smazat; místo toho jej pozastavte.",
     "deleteTitle": "Smazat tento spouštěč?",
-    "backToAutomations": "Zpět na Automatizace"
+    "backToAutomations": "Zpět na Automatizace",
+    "takeOverSentry": "Tento webhook pro Sentry povolil někdo jiný. Převezměte jeho autorizaci, aby mohl využít váš přístup k cílovému projektu."
   },
   "relative": {
     "soon": "za méně než minutu",
@@ -117,8 +118,8 @@
     "unassigned": "nepřiřazeno"
   },
   "health": {
-    "uoaIdentityUnverifiable": "Tento plán už nemůže ověřit identitu UnlikeOtherAI, se kterou byl vytvořen, a proto se zastavil. Znovu jej autorizujte.",
-    "memberInactive": "Osoba, pod jejíž identitou plán běží, už není aktivním členem organizace, a proto se plán zastavil.",
+    "uoaIdentityUnverifiable": "Nessie nemohla ověřit, kdo spouštěč povolil. Znovu ho autorizujte, aby mohl pokračovat.",
+    "memberInactive": "Osoba, která tento spouštěč povolila, už není aktivním členem organizace.",
     "teamUnreachable": "Tým, ve kterém plán běží, už pro tuto osobu není dostupný, a proto se plán zastavil.",
     "channelAccessLost": "Osoba, pod jejíž identitou plán běží, už není v cílovém kanálu. Přidejte ji zpět a pak plán obnovte.",
     "agentChannelAccessLost": "Agent už není v cílovém kanálu. Přidejte jej zpět a pak plán obnovte.",
@@ -1089,10 +1090,16 @@
     "label": "Pro koho je",
     "private": "Soukromý",
     "team": "Pro celý tým",
-    "privateHelp": "Tento trigger vidíte jen vy. Běží vaším jménem, takže agent může používat soubory a propojené účty, ke kterým máte přístup vy.",
-    "teamHelp": "Tento spouštěč vidí každý, kdo může agenta používat. Automatická spuštění využívají přístup agenta v tomto týmu. Když kliknete na Spustit, použije se váš přístup.",
-    "privateTitle": "Tento trigger vidíte jen vy a běží s vaším přístupem",
+    "privateHelp": "Tento spouštěč vidíte jen vy. Běží vaším jménem, takže agent může používat soubory a propojené účty, ke kterým máte přístup vy.",
+    "teamHelp": "Tento spouštěč vidí vlastníci a správci organizace s přístupem k agentovi. Při automatickém spuštění se použijí oprávnění agenta v tomto týmu. Pokud zvolíte Spustit nyní, použijí se vaše oprávnění.",
+    "privateTitle": "Tento spouštěč vidíte jen vy a běží s vaším přístupem",
     "privateFact": "Soukromý. Vidíte ho jen vy a běží s vaším přístupem k souborům a propojeným účtům.",
-    "teamFact": "Pro celý tým. Spouštěč vidí každý, kdo může agenta používat. Automatická spuštění využívají přístup agenta."
+    "teamFact": "Pro celý tým. Při automatickém spuštění se použijí oprávnění agenta v tomto týmu.",
+    "sentryFact": "Pro celý tým. Před založením tiketu ze Sentry Nessie ověří, že osoba, která webhook povolila, má přístup k cílovému projektu.",
+    "webhookReconnect": "Tento webhook je teď soukromý. V odesílající integraci nastavte nový klíč API z části Pokročilé. Předchozí klíč už nefunguje.",
+    "webhookSignedReconnect": "Tento webhook je teď soukromý. V odesílající integraci nastavte nový podpisový klíč. Předchozí klíč už nefunguje.",
+    "webhookSigningSecret": "Nový podpisový klíč",
+    "webhookSigningSecretHelp": "Zadejte jiný podpisový klíč s alespoň 16 znaky. Po uložení ho nastavte v odesílající integraci.",
+    "webhookSigningSecretReused": "Nový podpisový klíč se musí lišit od předchozího."
   }
 }

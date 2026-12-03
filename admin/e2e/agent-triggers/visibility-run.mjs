@@ -30,8 +30,8 @@ const SIGNED_TRIGGER = '60000000-0000-4000-8000-000000000803'
 const DONE_TRIGGER = '60000000-0000-4000-8000-000000000804'
 const PRIVATE_HELP = 'Only you see this trigger. It runs as you, so the agent can use the files and connected '
   + 'accounts you can.'
-const TEAM_HELP = 'Everyone who can use this agent sees this trigger. Automatic runs use the agent’s access in '
-  + 'this team. When you press Run, it uses your access.'
+const TEAM_HELP = 'Organisation owners and admins with access to this agent can see this trigger. '
+  + 'Automatic runs use the agent’s access in this team. If you press Run now, the run uses your access.'
 
 const choice = (dialog) => dialog.getByRole('radiogroup', { name: 'Who it is for' })
 // A type card is one radio laid over its label, so the radio is what takes the press.

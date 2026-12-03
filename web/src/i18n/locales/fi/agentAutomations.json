@@ -5,7 +5,7 @@
     "items": [
       "<strong>Kysy keskustelussa.</strong> Kerro agentille, mitä sen pitää tehdä ja milloin — ”joka maanantai kello 8.00, tiivistä viime viikon tiketit” — ja se tallentaa aikataulun itse.",
       "Agentin sivu → <strong>Triggerit</strong>: kaikki, mikä herättää tämän agentin, ja kertaluonteiset aikataulut, jotka ovat jo ajettuina, näkyvät kohdassa <strong>Valmiit</strong>. <strong>Kysy … uutta aikataulua</strong> avaa keskustelun agentin kanssa, joka voi asettaa aikataulun itse; <strong>Lisää trigger itse</strong> avaa lomakkeen mille tahansa triggerityypille.",
-      "<strong>Ylläpito</strong> → <strong>Automaatiot</strong> → <strong>Aikataulut ja triggerit</strong>: kaikki tiimin triggerit, suodatettavissa agentin, projektin, tyypin ja tilan mukaan.",
+      "<strong>Ylläpito</strong> → <strong>Automaatiot</strong> → <strong>Aikataulut ja triggerit</strong> — triggerit, joihin sinulla on pääsy, suodatettavissa agentin, projektin, tyypin ja tilan mukaan.",
       "Oman <strong>Personal Assistant</strong> -avustajasi keskustelu → <strong>Triggerit</strong>: triggerit, jotka asetit omalle avustajallesi. Vain sinä näet ne.",
       "Avaa kanavassa <strong>Tiedot</strong> → <strong>Automatisoinnit</strong> nähdäksesi, mitä kanavalle on määritetty.",
       "Projektitaulun sarakeasetukset, dokumenttikansio ja postilaatikon sähköpostiasetukset tarjoavat niihin kuuluvat triggerit: tiketin muutos, dokumentin muutos ja saapunut sähköposti."
@@ -49,11 +49,12 @@
   "visibility": {
     "title": "Yksityinen vai koko tiimin",
     "items": [
-      "Kun lisäät triggerin jaetulle agentille, <strong>Kenelle se on</strong> pyytää valitsemaan <strong>Yksityinen</strong> tai <strong>Koko tiimi</strong>. Uusi aikataulu alkaa yksityisenä; webhook, tapahtuma tai manuaalinen triggeri alkaa koko tiimin triggerinä. Voit muuttaa valintaa myöhemmin triggerin muokkaimessa.",
+      "Valitse näkyvyys, kun kenttä <strong>Kenelle se on</strong> näkyy. Luettelon tapahtumien ja Sentry-webhookien näkyvyys on kiinteä. Uusi aikataulu alkaa yksityisenä; webhook, tapahtuma tai manuaalinen triggeri alkaa koko tiimin triggerinä. Voit muuttaa valintaa myöhemmin triggerin muokkaimessa.",
       "<strong>Yksityinen</strong> — vain sinä näet triggerin ja vain sinä voit muuttaa sitä. Se toimii sinun nimissäsi, joten agentti voi käyttää tiedostoja ja yhdistettyjä tilejä, joihin sinulla on pääsy.",
-      "<strong>Koko tiimi</strong> — triggerin näkevät kaikki, jotka voivat käyttää agenttia. Se toimii agentin omilla oikeuksilla tiimissä, ei koskaan henkilökohtaisilla tiedostoillasi. Tämä koskee automaattisia suorituksia. Kun painat Suorita, käytetään omia käyttöoikeuksiasi.",
-      "Jokainen triggerilista näyttää koko tiimin triggerit ja omat yksityiset triggerisi. Kukaan muu ei näe yksityistä triggeriä, ei edes organisaation omistaja tai ylläpitäjä.",
-      "Personal Assistant -avustajan triggerit ovat aina yksityisiä. Triggerit <strong>Tiketin muutos</strong> ja <strong>Dokumentin muutos</strong> ovat aina koko tiimin."
+      "<strong>Koko tiimi</strong> — se toimii agentin omilla oikeuksilla tiimissä, ei koskaan henkilökohtaisilla tiedostoillasi. Tämä koskee automaattisia suorituksia. Kun painat Suorita, käytetään omia käyttöoikeuksiasi.",
+      "Organisaation omistajat ja ylläpitäjät näkevät listoissa tiimin triggerit, joihin heillä on pääsy, sekä omat yksityiset triggerinsä. Kukaan muu ei näe yksityistä triggeriä, ei edes organisaation omistaja tai ylläpitäjä.",
+      "Personal Assistant -avustajan triggerit ovat aina yksityisiä. Triggerit <strong>Tiketin muutos</strong> ja <strong>Dokumentin muutos</strong> ovat aina koko tiimin.",
+      "Kun vaihdat tavallisen webhookin yksityiseksi, sen API-avain vaihtuu. Allekirjoittamattomia pyyntöjä varten aseta uusi avain lähettävään integraatioon. Jos pyynnöt allekirjoitetaan, anna tallentaessasi uusi allekirjoitussalaisuus ja aseta se myös lähettäjälle."
     ]
   },
   "chat": {
@@ -70,7 +71,7 @@
       "<strong>Suorita nyt</strong> käynnistää sen heti. Paina triggerin nimeä avataksesi sen sivun, jossa ajo näkyy kohdassa <strong>Viimeisimmät toimitukset</strong>.",
       "<strong>Keskeytä</strong> pysäyttää sen, kunnes painat <strong>Jatka</strong>. <strong>Muokkaa</strong> muuttaa sitä. Kun keskeytät asiakirjan muutoksiin reagoivan käynnistimen, jonossa olevat tarkistukset eivät käynnisty. Kun ajastus päättyy asetettuna ajankohtana, viimeinen ajastettu suoritus voi vielä toteutua.",
       "Kertaluonteinen aikataulu siirtyy kohtaan <strong>Valmiit</strong>, kun sen aika on mennyt: yksi rivi, jossa näkyy, milloin se ajettiin ja miten se päättyi. Avaa rivi painamalla sitä. Ajaaksesi sen uudelleen paina sen sivulla <strong>Muokkaa</strong> ja anna uusi aika; se palaa aktiivisten aikataulujen joukkoon.",
-      "Agentin <strong>Triggerit</strong>-välilehdellä aktiiviset triggerit näkyvät aina kaikki, valmiiden yläpuolella. Valmiiden luettelo on jaettu sivuihin; vaihda sivua alareunassa. Kohdassa <strong>Automaatiot</strong> <strong>Valmiit</strong>-suodatin näyttää ne koko tiimille.",
+      "Agentin <strong>Triggerit</strong>-välilehdellä aktiiviset triggerit näkyvät aina kaikki, valmiiden yläpuolella. Valmiiden luettelo on jaettu sivuihin; vaihda sivua alareunassa. Kohdassa <strong>Automaatiot</strong> <strong>Valmiit</strong>-suodatin näyttää valmiit triggerit, joihin sinulla on pääsy.",
       "<strong>Poista triggeri</strong> poistaa sen pysyvästi. Triggeriä, joka on jo ajettu, ei voi poistaa; keskeytä se sen sijaan.",
       "Kun aikataulu pysähtyy itsestään, sen sivu kertoo syyn ja sen, mitä tehdä. <strong>Valtuuta uudelleen</strong> käynnistää sen uudelleen, kun olet korjannut syyn."
     ]
@@ -98,7 +99,7 @@
       "<strong>Pois päältä</strong> — joku keskeytti sen, tai toistuva aikataulu ohitti <strong>Lopeta jälkeen</strong> -aikansa.",
       "<strong>Valmis</strong> — se oli asetettu ajettavaksi kerran ja tuo aika on mennyt. Se ei aja uudelleen, ellet anna sille uutta aikaa.",
       "<strong>Virhe</strong> — se on lakannut ajamasta; sivu kertoo syyn.",
-      "<strong>Vaatii huomiota</strong> — se ei enää pysty osoittamaan, kenen nimissä se toimii, esimerkiksi kun kirjautuminen on muuttunut. Valtuuta se uudelleen, jotta se jatkaa.",
+      "<strong>Vaatii huomiota</strong> — Triggerin valtuutusta ei voitu tarkistaa. Avaa se ja valtuuta se uudelleen.",
       "<strong>Käynnissä</strong>, <strong>Onnistui</strong>, <strong>Epäonnistui</strong>, <strong>Peruttu</strong> — mitä sen viimeisin ajo tekee tai miten se päättyi."
     ]
   },

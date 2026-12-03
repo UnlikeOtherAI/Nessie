@@ -40,15 +40,15 @@
     "done": "Done"
   },
   "detail": {
-    "takeOverOwner": "This schedule belongs to somebody else. Take it over explicitly to run it as yourself.",
-    "takeOverTeam": "Your active team differs from the one that created this schedule. Switch back to reauthorise it, or take it over here.",
+    "takeOverOwner": "Someone else authorised this trigger. Take over its authorisation to restart it with the agent’s access.",
+    "takeOverTeam": "Switch to the team where this trigger was set up to reauthorise it.",
     "back": "Back to Triggers",
     "trigger": "Trigger",
     "notFound": "This trigger could not be found. It may have been deleted.",
     "loadFailed": "Triggers could not be loaded.",
-    "accessDenied": "This trigger could not be opened. Only owners and admins and the person who set it up can open it.",
+    "accessDenied": "This trigger could not be opened. It may have been deleted or you may not have access.",
     "loading": "Loading trigger…",
-    "reauthorizeFailed": "Failed to reauthorise this schedule.",
+    "reauthorizeFailed": "This trigger could not be reauthorised.",
     "fireFailed": "Failed to fire trigger.",
     "deleteFailed": "Failed to delete trigger.",
     "deleteBlocked": "This trigger has delivery history and cannot be deleted. Pause it instead.",
@@ -63,12 +63,13 @@
     "firing": "Firing…",
     "runNow": "Run now",
     "readOnly": "Only an organisation owner or admin can change this trigger.",
-    "stopped": "This schedule has stopped",
+    "stopped": "This trigger has stopped",
     "takeOver": "Take over and reauthorise",
     "fired": "Trigger fired — the run appears under recent deliveries below.",
     "deleteWarning": "Deleting a trigger cannot be undone. A trigger with delivery history cannot be deleted; pause it instead.",
     "deleteTitle": "Delete this trigger?",
-    "backToAutomations": "Back to Automations"
+    "backToAutomations": "Back to Automations",
+    "takeOverSentry": "Someone else authorised this Sentry webhook. Take over its authorisation to let it use your access to the destination project."
   },
   "relative": {
     "soon": "in <1 min",
@@ -117,8 +118,8 @@
     "unassigned": "unassigned"
   },
   "health": {
-    "uoaIdentityUnverifiable": "This schedule can no longer prove the UnlikeOtherAI identity it was created with, so it has stopped running. Reauthorise it to resume.",
-    "memberInactive": "The person this schedule runs as is no longer an active member of this organisation, so it has stopped running.",
+    "uoaIdentityUnverifiable": "Nessie could not verify who authorised this trigger. Reauthorise it to resume.",
+    "memberInactive": "The person who authorised this trigger is no longer an active member of the organisation.",
     "teamUnreachable": "The team this schedule runs in is no longer reachable for that person, so it has stopped running.",
     "channelAccessLost": "The person this schedule runs as is no longer in its target channel. Add them back, then resume this schedule.",
     "agentChannelAccessLost": "The agent is no longer in its target channel. Add the agent back, then resume this schedule.",
@@ -1090,9 +1091,15 @@
     "private": "Private",
     "team": "Team-wide",
     "privateHelp": "Only you see this trigger. It runs as you, so the agent can use the files and connected accounts you can.",
-    "teamHelp": "Everyone who can use this agent sees this trigger. Automatic runs use the agent’s access in this team. When you press Run, it uses your access.",
+    "teamHelp": "Organisation owners and admins with access to this agent can see this trigger. Automatic runs use the agent’s access in this team. If you press Run now, the run uses your access.",
     "privateTitle": "Only you see this trigger, and it runs with your access",
     "privateFact": "Private. Only you see it, and it runs with your access to files and connected accounts.",
-    "teamFact": "Team-wide. Everyone who can use this agent sees it. Automatic runs use the agent’s access."
+    "teamFact": "Team-wide. Automatic runs use the agent’s access in this team.",
+    "sentryFact": "Team-wide. Nessie checks the authoriser’s access to the destination project before filing Sentry issues.",
+    "webhookReconnect": "This webhook is now private. Update your integration with the new API key under Advanced. The previous key no longer works.",
+    "webhookSignedReconnect": "This webhook is now private. Update your integration with the new signing secret. The previous secret no longer works.",
+    "webhookSigningSecret": "New signing secret",
+    "webhookSigningSecretHelp": "Enter a different signing secret with at least 16 characters. After saving, update the sending integration with it.",
+    "webhookSigningSecretReused": "Enter a different signing secret to make this webhook private."
   }
 }

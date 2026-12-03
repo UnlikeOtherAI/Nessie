@@ -49,20 +49,20 @@ restated there:
 - The transition is claimed by a single conditional UPDATE whose WHERE clause
   carries the decision — `dispatchEventTriggers` fans out with no claim on the
   trigger, so a read-then-write would have raced. `trigger.health-alert`
-  writes a durable `UserAlert` for the organisation's active **owners** — the
-  set who can both reach the owner-gated Triggers page and repair the schedule
-  — and pushes under its own `pushTriggerHealth` preference with a generic
-  body (the cause stays behind the deep link, so a lock-screen notification
-  cannot carry a provider error). The alert is revalidated on read
-  (`visibleUserAlertWhere`), so it stops surfacing once the trigger is healthy.
+  writes a durable `UserAlert` for entitled recipients and pushes under
+  `pushTriggerHealth`. Follow [trigger visibility](trigger-visibility.md) for
+  private triggers, including on shared agents. Notification delivery and
+  bell reads must respect the trigger's current visibility. The provider
+  error stays on the trigger page. The bell also revalidates the trigger's
+  current health (`visibleUserAlertWhere`).
   Every trigger doorway uses `triggerUrl` and its `#trigger-<id>` consumed
   anchor, so a bell click selects the failed trigger and exposes its recovery
   controls rather than opening an unselected list.
-- `POST /api/triggers/:id/reauthorize` refuses and names a changed team;
-  an owner taking over somebody else's schedule is a separate explicit act. It
-  is the only recovery path: editing preserves the server-owned identity by
-  design, resuming without repair re-arms into the same failure, and deletion
-  is refused once any delivery exists.
+- `POST /api/triggers/:id/reauthorize` requires the original team for
+  team-wide authorisation. An organisation owner or admin can explicitly take
+  over the authorisation there. A team-wide schedule's runs continue using
+  the agent's access. Private triggers remain their owner's to reauthorise.
+  Use reauthorisation for a saved authority that no longer verifies.
 - **Nothing about a trigger's provenance leaves the server.** The record
   presenter strips `launchOrigin` / `createdByUserId` / `createdViaTool`, the
   webhook intake key is opt-in per audience (`TRIGGER_ADMIN_AUDIENCE`) so a

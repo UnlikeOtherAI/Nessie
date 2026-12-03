@@ -5,7 +5,7 @@
     "items": [
       "<strong>Tanyakan dalam percakapan.</strong> Beri tahu agen apa yang harus dikerjakan dan kapan — “setiap Senin pukul 8.00, rangkum tiket minggu lalu” — dan agen akan menyimpan jadwalnya sendiri.",
       "Halaman agen → <strong>Pemicu</strong>: semua yang membangunkan agen ini, dengan jadwal sekali yang sudah berjalan tercantum di bawah <strong>Selesai</strong>. <strong>Tanyakan … untuk jadwal baru</strong> membuka percakapan Anda dengan agen, yang dapat mengatur jadwal sendiri; <strong>Tambahkan pemicu sendiri</strong> membuka formulir untuk jenis pemicu apa pun.",
-      "<strong>Admin</strong> → <strong>Otomatisasi</strong> → <strong>Jadwal dan pemicu</strong>: setiap pemicu dalam tim, dengan filter menurut agen, proyek, jenis, dan status.",
+      "<strong>Admin</strong> → <strong>Otomatisasi</strong> → <strong>Jadwal dan pemicu</strong> — pemicu yang dapat Anda akses, dengan filter menurut agen, proyek, jenis, dan status.",
       "Percakapan <strong>Asisten Pribadi</strong> Anda → <strong>Pemicu</strong>: pemicu yang Anda atur untuk asisten Anda sendiri. Hanya Anda yang dapat melihatnya.",
       "Di sebuah kanal, buka <strong>Detail</strong> → <strong>Otomatisasi</strong> untuk melihat apa yang telah disiapkan untuk kanal tersebut.",
       "Pengaturan kolom papan proyek, folder dokumen, dan pengaturan email kotak surat menawarkan pemicu yang sesuai dengan tempat tersebut: perubahan tiket, perubahan dokumen, dan email diterima."
@@ -49,11 +49,12 @@
   "visibility": {
     "title": "Pribadi atau untuk seluruh tim",
     "items": [
-      "Saat Anda menambahkan pemicu ke agen bersama, <strong>Untuk siapa</strong> meminta Anda memilih <strong>Pribadi</strong> atau <strong>Seluruh tim</strong>. Jadwal baru dimulai sebagai pribadi; webhook, peristiwa, atau pemicu manual dimulai untuk seluruh tim. Anda dapat mengubah pilihan itu nanti di editor pemicu.",
+      "Pilih visibilitas saat kolom <strong>Untuk siapa</strong> muncul. Visibilitas peristiwa katalog dan webhook Sentry sudah ditentukan. Jadwal baru dimulai sebagai pribadi; webhook, peristiwa, atau pemicu manual dimulai untuk seluruh tim. Anda dapat mengubah pilihan itu nanti di editor pemicu.",
       "<strong>Pribadi</strong> — hanya Anda yang melihat pemicu ini dan hanya Anda yang dapat mengubahnya. Pemicu berjalan atas nama Anda, sehingga agen dapat menggunakan file dan akun terhubung yang dapat Anda akses.",
-      "<strong>Seluruh tim</strong> — semua orang yang dapat menggunakan agen melihat pemicu ini. Pemicu berjalan dengan akses agen sendiri di dalam tim, tidak pernah dengan file pribadi Anda. Ini berlaku untuk proses yang berjalan otomatis. Saat Anda menekan Jalankan, proses tersebut menggunakan akses Anda.",
-      "Setiap daftar pemicu menampilkan pemicu tim dan pemicu pribadi milik Anda. Tidak ada orang lain yang melihat pemicu pribadi, bahkan pemilik atau admin organisasi.",
-      "Pemicu Asisten Pribadi selalu bersifat pribadi. Pemicu <strong>Perubahan tiket</strong> dan <strong>Perubahan dokumen</strong> selalu untuk seluruh tim."
+      "<strong>Seluruh tim</strong> — pemicu berjalan dengan akses agen sendiri di dalam tim, tidak pernah dengan file pribadi Anda. Ini berlaku untuk proses yang berjalan otomatis. Saat Anda menekan Jalankan, proses tersebut menggunakan akses Anda.",
+      "Pemilik dan admin organisasi melihat pemicu tim yang dapat mereka akses serta pemicu pribadi milik mereka dalam daftar. Tidak ada orang lain yang melihat pemicu pribadi, bahkan pemilik atau admin organisasi.",
+      "Pemicu Asisten Pribadi selalu bersifat pribadi. Pemicu <strong>Perubahan tiket</strong> dan <strong>Perubahan dokumen</strong> selalu untuk seluruh tim.",
+      "Saat webhook umum dijadikan pribadi, kunci API-nya diganti. Untuk permintaan tanpa tanda tangan, pasang kunci baru di integrasi pengirim yang dimaksud. Untuk permintaan bertanda tangan, masukkan rahasia penandatanganan yang berbeda saat menyimpan dan pasang rahasia itu pada pengirim."
     ]
   },
   "chat": {
@@ -70,7 +71,7 @@
       "<strong>Jalankan sekarang</strong> memulainya seketika. Tekan nama pemicu untuk membuka halamannya, tempat eksekusinya muncul di bawah <strong>Pengiriman terbaru</strong>.",
       "<strong>Jeda</strong> menghentikannya sampai Anda menekan <strong>Lanjutkan</strong>. <strong>Edit</strong> mengubahnya. Jika Anda menjeda pemicu dokumen, peninjauan yang masih dalam antrean tidak akan dimulai. Saat jadwal mencapai waktu berakhirnya, tugas terakhir yang sudah dijadwalkan masih bisa berjalan.",
       "Jadwal yang diatur untuk berjalan sekali akan pindah ke <strong>Selesai</strong> setelah waktunya lewat: satu baris berisi waktu eksekusinya dan hasil akhirnya. Tekan barisnya untuk membukanya. Untuk menjalankannya lagi, tekan <strong>Edit</strong> di halamannya dan beri waktu baru; jadwal akan kembali ke daftar jadwal aktif.",
-      "Di tab <strong>Pemicu</strong> agen, pemicu aktif selalu ditampilkan semuanya di atas pemicu yang sudah selesai. Daftar yang selesai dibagi per halaman; ganti halaman di bagian bawah. Di <strong>Otomatisasi</strong>, filter <strong>Selesai</strong> menampilkannya untuk seluruh tim.",
+      "Di tab <strong>Pemicu</strong> agen, pemicu aktif selalu ditampilkan semuanya di atas pemicu yang sudah selesai. Daftar yang selesai dibagi per halaman; ganti halaman di bagian bawah. Di <strong>Otomatisasi</strong>, filter <strong>Selesai</strong> menampilkan pemicu selesai yang dapat Anda akses.",
       "<strong>Hapus pemicu</strong> menghapusnya secara permanen. Pemicu yang sudah pernah berjalan tidak dapat dihapus; jeda saja.",
       "Ketika jadwal berhenti dengan sendirinya, halamannya menjelaskan sebabnya dan apa yang perlu dilakukan. <strong>Otorisasi ulang</strong> memulainya kembali setelah penyebabnya diperbaiki."
     ]
@@ -98,7 +99,7 @@
       "<strong>Dimatikan</strong> — seseorang menjedanya, atau jadwal berulang telah melewati waktu <strong>Berhenti setelah</strong>-nya.",
       "<strong>Selesai</strong> — jadwal ini diatur untuk berjalan sekali dan waktunya sudah lewat. Tidak akan berjalan lagi kecuali Anda memberinya waktu baru.",
       "<strong>Galat</strong> — eksekusinya berhenti; halamannya menjelaskan sebabnya.",
-      "<strong>Perlu perhatian</strong> — pemicu tidak lagi dapat membuktikan atas nama siapa ia berjalan, misalnya setelah proses masuk berubah. Otorisasi ulang untuk melanjutkan.",
+      "<strong>Perlu perhatian</strong> — Otorisasi pemicu tidak dapat diverifikasi. Buka pemicu untuk mengotorisasi ulang.",
       "<strong>Berjalan</strong>, <strong>Berhasil</strong>, <strong>Gagal</strong>, <strong>Dibatalkan</strong> — apa yang sedang dikerjakan eksekusi terbarunya, atau bagaimana eksekusi itu berakhir."
     ]
   },

@@ -5,7 +5,7 @@
     "items": [
       "<strong>Spørg i samtalen.</strong> Fortæl en agent, hvad den skal gøre og hvornår — „hver mandag kl. 8.00, opsummér sidste uges tickets“ — og den gemmer selv planen.",
       "En agents side → <strong>Triggere</strong>: alt, der vækker denne agent, med engangsplaner, der allerede er kørt, listet under <strong>Færdig</strong>. <strong>Bed … om en ny plan</strong> åbner din samtale med agenten, som selv kan oprette en plan; <strong>Tilføj selv en trigger</strong> åbner formularen for enhver triggertype.",
-      "<strong>Admin</strong> → <strong>Automatiseringer</strong> → <strong>Planer og triggere</strong>: alle triggere i teamet, med filtre efter agent, projekt, type og status.",
+      "<strong>Admin</strong> → <strong>Automatiseringer</strong> → <strong>Planer og triggere</strong> — de triggere, du har adgang til, med filtre efter agent, projekt, type og status.",
       "Din <strong>Personlige assistent</strong>-samtale → <strong>Triggere</strong>: de triggere, du har sat op til din egen assistent. Kun du ser dem.",
       "I en kanal skal du åbne <strong>Detaljer</strong> → <strong>Automatiseringer</strong> for at se, hvad der er sat op for kanalen.",
       "Et projekts tavlekolonneindstillinger, en dokumentmappe og en mailboks’ mailindstillinger tilbyder de triggere, der hører hjemme dér: ticketændring, dokumentændring og modtaget mail."
@@ -49,11 +49,12 @@
   "visibility": {
     "title": "Privat eller for hele teamet",
     "items": [
-      "Når du føjer en trigger til en delt agent, beder <strong>Hvem den er til</strong> dig vælge <strong>Privat</strong> eller <strong>Hele teamet</strong>. En ny plan starter som privat; en webhook, en hændelse eller en manuel trigger starter som teamets. Du kan ændre valget senere i triggerens editor.",
+      "Vælg synlighed, når feltet <strong>Hvem den er til</strong> vises. Valget findes ikke for kataloghændelser eller Sentry-webhooks. En ny plan starter som privat; en webhook, en hændelse eller en manuel trigger starter som teamets. Du kan ændre valget senere i triggerens editor.",
       "<strong>Privat</strong> — kun du ser triggeren, og kun du kan ændre den. Den kører som dig, så agenten kan bruge de filer og tilknyttede konti, du har adgang til.",
-      "<strong>Hele teamet</strong> — alle, der kan bruge agenten, ser triggeren. Den kører med agentens egen adgang i teamet og aldrig med dine personlige filer. Det gælder for automatiske kørsler. Når du trykker på Kør, bruges dine egne adgangsrettigheder.",
-      "Alle lister over triggere viser teamets triggere og dine egne private. Ingen andre ser en privat trigger, heller ikke en organisationsejer eller administrator.",
-      "En Personlig assistents triggere er altid private. Triggere af typen <strong>Ticketændring</strong> og <strong>Dokumentændring</strong> er altid for hele teamet."
+      "<strong>Hele teamet</strong> — den kører med agentens egen adgang i teamet og aldrig med dine personlige filer. Det gælder for automatiske kørsler. Når du trykker på Kør, bruges dine egne adgangsrettigheder.",
+      "Organisationens ejere og administratorer ser teamtriggere, de har adgang til, og deres egne private triggere på listerne. Ingen andre ser en privat trigger, heller ikke en organisationsejer eller administrator.",
+      "En Personlig assistents triggere er altid private. Triggere af typen <strong>Ticketændring</strong> og <strong>Dokumentændring</strong> er altid for hele teamet.",
+      "Når en almindelig webhook gøres privat, holder den gamle API-nøgle op med at virke. Ved usignerede anmodninger sætter du den nye nøgle i den integration, der skal sende. Ved signerede anmodninger skal du angive en anden signeringshemmelighed, når du gemmer, og sætte den hos afsenderen."
     ]
   },
   "chat": {
@@ -70,7 +71,7 @@
       "<strong>Kør nu</strong> starter den med det samme. Tryk på triggerens navn for at åbne dens side, hvor kørslen vises under <strong>Seneste leveringer</strong>.",
       "<strong>Pause</strong> stopper den, indtil du trykker på <strong>Genoptag</strong>. <strong>Rediger</strong> ændrer den. Hvis du sætter en dokumentudløser på pause, starter gennemgange i køen ikke. Når en tidsplan når sit fastsatte sluttidspunkt, kan den sidste planlagte kørsel stadig finde sted.",
       "En plan, der er sat til at køre én gang, flyttes til <strong>Færdig</strong>, når tidspunktet er passeret: én linje med hvornår den kørte, og hvordan den endte. Tryk på linjen for at åbne den. Vil du køre den igen, så tryk på <strong>Rediger</strong> på dens side og angiv et nyt tidspunkt; den kommer så tilbage blandt de aktive planer.",
-      "På en agents fane <strong>Triggere</strong> vises de aktive triggere altid alle, over de færdige. Listen over færdige er sideopdelt; skift side nederst. Under <strong>Automatiseringer</strong> viser filteret <strong>Færdig</strong> dem for hele teamet.",
+      "På en agents fane <strong>Triggere</strong> vises de aktive triggere altid alle, over de færdige. Listen over færdige er sideopdelt; skift side nederst. Under <strong>Automatiseringer</strong> viser filteret <strong>Færdig</strong> de afsluttede triggere, du har adgang til.",
       "<strong>Slet trigger</strong> fjerner den for altid. En trigger, der allerede har kørt, kan ikke slettes; sæt den på pause i stedet.",
       "Når en plan stopper af sig selv, siger dens side hvorfor og hvad du skal gøre. <strong>Genautorisér</strong> starter den igen, når du har rettet årsagen."
     ]
@@ -98,7 +99,7 @@
       "<strong>Slået fra</strong> — nogen satte den på pause, eller en gentagende plan passerede sit <strong>Stop efter</strong>-tidspunkt.",
       "<strong>Færdig</strong> — den var sat til at køre én gang, og tidspunktet er passeret. Den kører ikke igen, medmindre du giver den et nyt tidspunkt.",
       "<strong>Fejl</strong> — den er holdt op med at køre; siden siger hvorfor.",
-      "<strong>Kræver opmærksomhed</strong> — den kan ikke længere bevise, hvem den kører som, fx efter at et login er ændret. Genautorisér den for at genoptage.",
+      "<strong>Kræver opmærksomhed</strong> — Triggerens autorisation kunne ikke bekræftes. Åbn den for at autorisere den igen.",
       "<strong>Kører</strong>, <strong>Lykkedes</strong>, <strong>Mislykkedes</strong>, <strong>Annulleret</strong> — hvad dens seneste kørsel gør, eller hvordan den endte."
     ]
   },

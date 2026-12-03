@@ -75,7 +75,7 @@ No surface works it out from a status and a missing next run.
 `AgentTriggerPanel` is the agent page's Triggers tab (`?tab=schedule`), a
 conversation's Triggers tab and the dashboard designer's schedule list.
 
-- **Live triggers are all shown, in full, on top.** `GET
+- **Live triggers the reader can see are shown on top.** `GET
   /api/agents/:agentId/triggers?state=live`, with its activity read
   (`…/triggers/activity?state=live`) covering the same rows.
 - **Done one-offs sit under the live schedules, one line each**: name, when it
@@ -89,7 +89,9 @@ conversation's Triggers tab and the dashboard designer's schedule list.
   finished.
 - **The reads keep the list's gate.** All three sit behind `holderForRead`: an
   owner or admin for a shared agent, and on the Personal Assistant only the
-  reader's own triggers in the selected team.
+  reader's own triggers in the selected team. The same visibility filter
+  applies to live and done rows. Done rows on a shared agent show the Private
+  marker next to the reader's private schedules. See [trigger visibility](trigger-visibility.md).
 - **The pager goes where the page's footer is.** `AgentScheduleTab` renders the
   panel in `PageBody` and `DoneSchedulesPager` in `PageFooter`. A panel inside a
   conversation has no page footer and closes its own list with the pager.

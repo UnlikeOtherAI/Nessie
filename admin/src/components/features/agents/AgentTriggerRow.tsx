@@ -57,6 +57,7 @@ export const AgentTriggerRow = ({
   marksPrivate?: boolean
 }) => {
   const { t } = useTranslation('agents')
+  const { t: triggerText } = useTranslation('triggers')
   const state = triggerStateSentence(trigger)
   const summary = getScheduleSummary(trigger)
   const title = trigger.name ?? summary
@@ -117,7 +118,7 @@ export const AgentTriggerRow = ({
         <div className="flex shrink-0 flex-wrap gap-2">
           {canRunTriggerNow(trigger) ? (
             <ChannelActionButton className={buttonClass} onClick={() => actions.onFire(trigger)} type="button">
-              {t('triggers.runNow')}
+              {triggerText('detail.runNow')}
             </ChannelActionButton>
           ) : null}
           {trigger.status === 'needs_reauthorization' ? (

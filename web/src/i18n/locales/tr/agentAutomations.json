@@ -5,7 +5,7 @@
     "items": [
       "<strong>Sohbette sorun.</strong> Bir ajana ne yapacağını ve ne zaman yapacağını söyleyin — “her pazartesi 08:00’de geçen haftanın görevlerini özetle” — o da zamanlamayı kendisi kaydeder.",
       "Bir ajanın sayfası → <strong>Tetikleyiciler</strong>: bu ajanı uyandıran her şey; önceden çalışmış tek seferlik zamanlamalar <strong>Tamamlananlar</strong> altında listelenir. <strong>Yeni zamanlama için sor…</strong> ajanla sohbetinizi açar; ajan kendisi bir zamanlama kurabilir. <strong>Kendin bir tetikleyici ekle</strong> her tür tetikleyici için formu açar.",
-      "<strong>Yönetici</strong> → <strong>Otomasyonlar</strong> → <strong>Zamanlamalar ve tetikleyiciler</strong>: ekipteki her tetikleyici; ajana, projeye, türe ve duruma göre süzebilirsiniz.",
+      "<strong>Yönetici</strong> → <strong>Otomasyonlar</strong> → <strong>Zamanlamalar ve tetikleyiciler</strong>. Erişebildiğiniz tetikleyicileri ajana, projeye, türe ve duruma göre süzebilirsiniz.",
       "<strong>Kişisel Asistan</strong> sohbetiniz → <strong>Tetikleyiciler</strong>: kendi asistanınız için kurduğunuz tetikleyiciler. Yalnızca siz görürsünüz.",
       "Kanalda, o kanal için yapılandırılanları görmek üzere <strong>Details</strong> → <strong>Automations</strong> seçeneklerini açın.",
       "Bir proje panosunun sütun ayarları, bir belge klasörü ve bir posta kutusunun e-posta ayarları, ait oldukları tetikleyicileri sunar: görev değişikliği, belge değişikliği ve e-posta alındı."
@@ -49,11 +49,12 @@
   "visibility": {
     "title": "Özel mi, tüm ekip için mi",
     "items": [
-      "Paylaşılan bir ajana tetikleyici eklerken <strong>Kimin için</strong> alanı <strong>Özel</strong> veya <strong>Tüm ekip</strong> seçmenizi ister. Yeni bir zamanlama özel olarak başlar; webhook, olay veya elle çalıştırılan tetikleyici tüm ekip için başlar. Seçimi daha sonra tetikleyicinin düzenleyicisinde değiştirebilirsiniz.",
+      "<strong>Kimin için</strong> alanı görünüyorsa görünürlüğü seçin. Katalog olaylarının ve Sentry webhook’larının görünürlüğü sabittir. Yeni bir zamanlama özel olarak başlar; webhook, olay veya elle çalıştırılan tetikleyici tüm ekip için başlar. Seçimi daha sonra tetikleyicinin düzenleyicisinde değiştirebilirsiniz.",
       "<strong>Özel</strong> — tetikleyiciyi yalnızca siz görürsünüz ve yalnızca siz değiştirebilirsiniz. Sizin adınıza çalışır; bu yüzden ajan, sizin erişebildiğiniz dosyaları ve bağlı hesapları kullanabilir.",
-      "<strong>Tüm ekip</strong> — tetikleyiciyi ajanı kullanabilen herkes görür. Ajanın ekipteki kendi erişimiyle çalışır, kişisel dosyalarınızla asla çalışmaz. Bu, otomatik çalıştırmalar için geçerlidir. Çalıştır’a bastığınızda sizin erişim izinleriniz kullanılır.",
-      "Her tetikleyici listesi ekibin tetikleyicilerini ve sizin özel tetikleyicilerinizi gösterir. Özel bir tetikleyiciyi başka hiç kimse göremez; kuruluş sahibi veya yöneticisi bile.",
-      "Kişisel Asistan’ın tetikleyicileri her zaman özeldir. <strong>Görev değişikliği</strong> ve <strong>Belge değişikliği</strong> tetikleyicileri her zaman tüm ekip içindir."
+      "<strong>Tüm ekip</strong> — ajanın ekipteki kendi erişimiyle çalışır, kişisel dosyalarınızla asla çalışmaz. Bu, otomatik çalıştırmalar için geçerlidir. Çalıştır’a bastığınızda sizin erişim izinleriniz kullanılır.",
+      "Kuruluş sahipleri ve yöneticiler listelerde erişebildikleri ekip tetikleyicilerini ve kendi özel tetikleyicilerini görür. Özel bir tetikleyiciyi başka hiç kimse göremez; kuruluş sahibi veya yöneticisi bile.",
+      "Kişisel Asistan’ın tetikleyicileri her zaman özeldir. <strong>Görev değişikliği</strong> ve <strong>Belge değişikliği</strong> tetikleyicileri her zaman tüm ekip içindir.",
+      "Genel bir webhook’u özel yaptığınızda API anahtarı değiştirilir. İmzasız istekler için yeni anahtarı istekleri gönderecek entegrasyonda ayarlayın. İmzalı istekler için kaydederken farklı bir imzalama sırrı girin ve bu sırrı gönderende de ayarlayın."
     ]
   },
   "chat": {
@@ -70,7 +71,7 @@
       "<strong>Şimdi çalıştır</strong> onu hemen başlatır. Tetikleyicinin adına basarak sayfasını açın; çalıştırma orada <strong>Son teslimatlar</strong> altında görünür.",
       "<strong>Duraklat</strong>, siz <strong>Sürdür</strong>’e basana kadar durdurur. <strong>Düzenle</strong> tetikleyiciyi değiştirir. Belge tetikleyicisini duraklattığınızda sıradaki incelemeler başlamaz. Bir zamanlama belirlenen bitiş saatine ulaştığında planlanan son görev yine de çalışabilir.",
       "Bir kez çalışacak şekilde ayarlanan bir zamanlama, zamanı geçince <strong>Tamamlananlar</strong> altına taşınır: ne zaman çalıştığını ve nasıl sonuçlandığını gösteren tek bir satır. Açmak için satıra basın. Yeniden çalıştırmak için sayfasında <strong>Düzenle</strong>’ye basıp yeni bir zaman verin; etkin zamanlamalar arasına geri döner.",
-      "Bir ajanın <strong>Tetikleyiciler</strong> sekmesinde etkin tetikleyiciler her zaman tamamlananların üstünde hepsi gösterilir. Tamamlananlar listesi sayfalara bölünür; sayfa değiştirmek için en altı kullanın. <strong>Otomasyonlar</strong> bölümünde <strong>Tamamlananlar</strong> filtresi bunları tüm ekip için gösterir.",
+      "Bir ajanın <strong>Tetikleyiciler</strong> sekmesinde etkin tetikleyiciler her zaman tamamlananların üstünde hepsi gösterilir. Tamamlananlar listesi sayfalara bölünür; sayfa değiştirmek için en altı kullanın. <strong>Otomasyonlar</strong> bölümünde <strong>Tamamlananlar</strong> filtresi erişebildiğiniz tamamlanan tetikleyicileri gösterir.",
       "<strong>Tetikleyiciyi sil</strong> onu kalıcı olarak kaldırır. Daha önce çalışmış bir tetikleyici silinemez; onun yerine duraklatın.",
       "Bir zamanlama kendiliğinden durduğunda, sayfası nedenini ve ne yapılması gerektiğini gösterir. Nedeni düzelttikten sonra <strong>Yeniden yetkilendir</strong>, zamanlamayı yeniden başlatır."
     ]
@@ -98,7 +99,7 @@
       "<strong>Kapalı</strong> — biri onu duraklattı ya da yinelenen bir zamanlama <strong>Şu süre sonra durdur</strong> saatini geçti.",
       "<strong>Tamamlandı</strong> — bir kez çalışacak şekilde ayarlanmıştı ve o zaman geçti. Yeni bir zaman vermedikçe yeniden çalışmaz.",
       "<strong>Hata</strong> — çalışmayı durdurdu; sayfası nedenini gösterir.",
-      "<strong>Dikkat gerekiyor</strong> — örneğin oturum açma değiştiğinden beri, kimin adına çalıştığını artık kanıtlayamıyor. Devam etmesi için yeniden yetkilendirin.",
+      "<strong>Dikkat gerekiyor</strong> — Tetikleyicinin yetkilendirmesi doğrulanamadı. Yeniden yetkilendirmek için tetikleyiciyi açın.",
       "<strong>Çalışıyor</strong>, <strong>Başarılı</strong>, <strong>Başarısız</strong>, <strong>İptal edildi</strong> — son çalıştırmasının ne yaptığı ya da nasıl bittiği."
     ]
   },
