@@ -68,7 +68,6 @@ const seededLocationContext = (
     pathname,
     search: '',
     state: null,
-    unstable_mask: undefined,
   },
   navigationType: NavigationType.Pop,
 })

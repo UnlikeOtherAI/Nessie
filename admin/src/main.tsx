@@ -31,20 +31,23 @@ if ('scrollRestoration' in window.history) window.history.scrollRestoration = 'm
 
 // The conversation screen is a download of its own
 // (docs/standards/admin/first-load.md). A document that will land on one asks
-// for it here, so it arrives beside the language and the session instead of
-// after them. Started and never awaited: the screen's code imports from this
-// entry module, which is not finished until the render below has been called,
-// so waiting for it here would wait for itself.
+// for it here so it arrives beside the language and the session.
 if (landsInChannels()) preloadChannelsPage()
 
-await initializeLocalization()
+// The first render needs its language. Let the entry module finish evaluating
+// while the catalog loads so lazy screens can share the shell's modules.
+async function renderApp() {
+  await initializeLocalization()
 
-ReactDOM.createRoot(document.getElementById('root')!, {
-  onUncaughtError: (error) => reportError(error, 'react'),
-  onCaughtError: (error) => reportError(error, 'react'),
-  onRecoverableError: (error) => reportError(error, 'react'),
-}).render(
-  <React.StrictMode>
-    <AppProvider />
-  </React.StrictMode>,
-)
+  ReactDOM.createRoot(document.getElementById('root')!, {
+    onUncaughtError: (error) => reportError(error, 'react'),
+    onCaughtError: (error) => reportError(error, 'react'),
+    onRecoverableError: (error) => reportError(error, 'react'),
+  }).render(
+    <React.StrictMode>
+      <AppProvider />
+    </React.StrictMode>,
+  )
+}
+
+void renderApp()

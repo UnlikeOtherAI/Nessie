@@ -16,6 +16,6 @@
     "typecheck": "node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json"
   },
   "devDependencies": {
-    "@types/node": "^20.19.24"
+    "@types/node": "^20.19.43"
   }
 }

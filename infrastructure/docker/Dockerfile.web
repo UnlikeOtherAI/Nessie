@@ -30,6 +30,7 @@ COPY cli/package.json cli/package.json
 COPY desktop/package.json desktop/package.json
 COPY gateway/package.json gateway/package.json
 COPY mobile/package.json mobile/package.json
+COPY api/patches/ api/patches/
 COPY mobile/patches/ mobile/patches/
 COPY worker/package.json worker/package.json
 
