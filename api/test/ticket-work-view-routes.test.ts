@@ -570,7 +570,10 @@ dbTest('members and org admins see delegation without private work or actor meta
       assert.deepEqual(response.data.history[0]?.byDelegatedOwner, { userId: s.editor.id, name: 'Ondrej' })
       const board = await read<BoardTicketWorkRecord>(app, boardUrl)
       assert.equal(board.status, 200)
-      assert.deepEqual(board.data.pickups, [])
+      assert.deepEqual(board.data.pickups, [
+        { agentId: s.reviewer.id, agentName: 'Reviewer', columnId: s.done.id, triggerId: s.paused.id, inactive: true },
+      ])
+      assert.deepEqual(board.data.inactiveAssignments, [])
       assert.deepEqual(board.data.cards, [])
       assert.equal(board.data.delegatedCards?.[0]?.owner.userId, s.editor.id)
       const json = JSON.stringify([response.data, board.data])
@@ -586,7 +589,7 @@ dbTest('members and org admins see delegation without private work or actor meta
     assert.deepEqual(owner.data.delegated, [])
     assert.equal(owner.data.history[0]?.agentName, 'PRIVATE-CTO-SENTINEL')
     assert.deepEqual((await read<BoardTicketWorkRecord>(app, boardUrl)).data.inactiveAssignments, [{
-      taskId: s.working.id, rules: [{ id: privateRule.id, name: 'PRIVATE-ASSIGNMENT-SENTINEL', removed: false }],
+      taskId: s.working.id, rules: [{ id: privateRule.id, name: 'PRIVATE-ASSIGNMENT-SENTINEL', removed: false, status: 'paused' }],
     }])
   })
 })

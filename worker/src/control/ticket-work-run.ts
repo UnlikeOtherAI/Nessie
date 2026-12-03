@@ -48,6 +48,8 @@ export type TicketWorkRunTarget = {
   trigger: { id: string; agentId: string; organizationId: string; config: unknown }
   event: DescribedWakeEvent
   deliveryId: string
+  /** The independent source rule, when a document delivery wakes this work. */
+  deliveryTriggerId?: string
 }
 
 export type TicketWorkRunOutcome =
@@ -64,10 +66,10 @@ type PendingKickoff = { messageId: string; metadata: Prisma.JsonValue }
 /** The kickoff still pending for this record in its thread, if there is one. */
 export const findPendingKickoff = async (
   tx: Prisma.TransactionClient,
-  input: { agentId: string; threadId: string; workId: string; replyRootMessageId?: string },
+  input: { agentId: string; threadId: string; workId: string; replyRootMessageId?: string; triggerId?: string },
 ): Promise<PendingKickoff | null> => {
   const pendings = await tx.runThreadPendingMessage.findMany({
-    where: { agentId: input.agentId, threadId: input.threadId, principalUserId: null,
+    where: { agentId: input.agentId, threadId: input.threadId, principalUserId: null, triggerId: input.triggerId,
       message: { rootMessageId: input.replyRootMessageId ?? null } },
     orderBy: { seq: 'asc' },
     select: { messageId: true, actorContext: true, message: { select: { metadata: true } } },
@@ -203,8 +205,8 @@ export const queueTicketWorkRun = async (
 
   // A reply to one list cannot fold into a kickoff that will answer a different root.
   const replyRootMessageId = input.event.replyRootMessageId
-  const pending = await findPendingKickoff(tx, {
-    agentId: trigger.agentId, threadId: work.threadId, workId: work.id, replyRootMessageId,
+  const pending = !input.deliveryTriggerId && await findPendingKickoff(tx, {
+    agentId: trigger.agentId, threadId: work.threadId, workId: work.id, replyRootMessageId, triggerId: trigger.id,
   })
   if (pending) {
     const events = [...kickoffEvents(pending.metadata), kickoffEvent(input.event)]
@@ -276,7 +278,7 @@ export const queueTicketWorkRun = async (
       interactive: false,
       messageId: kickoff.id,
       replyPlacement: 'channel',
-      triggerId: trigger.id,
+      triggerId: input.deliveryTriggerId ?? trigger.id,
       triggerDeliveryId: input.deliveryId,
     },
   })
@@ -290,7 +292,7 @@ export const queueTicketWorkRun = async (
       purpose: `Ticket work (${input.event.reason})${facts.ticket.title ? `: ${facts.ticket.title}` : ''}`,
       threadId: work.threadId,
       triggerDeliveryId: input.deliveryId,
-      triggerId: trigger.id,
+      triggerId: input.deliveryTriggerId ?? trigger.id,
     })
   }
   return { kind: claim === 'claimed' ? 'started' : 'pended', messageId: kickoff.id }

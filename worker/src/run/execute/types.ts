@@ -387,6 +387,7 @@ export type RunContext = {
     triggerId?: string | null
     /** Delivery to mark failed when queued authority is revoked before start. */
     triggerDeliveryId?: string | null
+    ticketWorkId?: string | null
     // Present only for a shared-channel PA presence. This is carried from the
     // durable Run row to every message/reaction write chokepoint.
     principalUserId?: string | null
