@@ -4,6 +4,7 @@ import test from 'node:test'
 import type { PrismaClient } from '@prisma/client'
 import { AuthorizedActionContextSchema, TICKET_WORK_PURPOSE, type ExecutorCodingSessionsFacts } from '@nessie/schemas'
 
+import { parseBridgeResult, presentCodingCall } from './coding-session-presentation.js'
 import { ticketWorkCodingDescriptors } from './ticket-work-coding-sessions.js'
 import { CODING_SESSION_TOOL_NAMES } from './coding-session-tools.js'
 import type { ExecutorCommandOutcome } from './executor-command-dispatch.js'
@@ -130,6 +131,25 @@ test('only a system kickoff made entirely of questions for the polled ticket ses
   ]
   for (const steer of steers) assert.equal(await pendingChecks(() => [row, steer]).personWrote(SESSION), true)
   assert.equal(await pendingChecks(() => [questionRow([questionEvent, questionEvent])]).personWrote(SESSION), false)
+})
+
+test('ticket answer pending, uncertain and stale reach the worker as distinct fixed outcomes', () => {
+  const canary = 'private-fixture-' + SESSION
+  for (const [code, expected] of [
+    ['coding_session_question_in_progress', 'still being delivered'],
+    ['coding_session_question_uncertain', 'delivery is uncertain'],
+    ['coding_session_question_stale', 'no longer pending'],
+  ] as const) {
+    const content = [{ type: 'text', text: JSON.stringify({ code, message: canary }) }]
+    const data = { success: false, isError: true, content }
+    const result = { inputSummary: '', success: false, output: JSON.stringify(data) }
+    const shown = presentCodingCall(
+      CODING_SESSION_TOOL_NAMES.answer, parseBridgeResult(result), result, { ticket: true })
+    assert.equal(shown.success, false)
+    assert.equal(shown.output.includes(expected), true)
+    assert.equal(shown.output.includes(code), true)
+    assert.equal(shown.output.includes(canary), false)
+  }
 })
 
 test('a ticket wait reads and answers the original question using its native and host IDs', async () => {
