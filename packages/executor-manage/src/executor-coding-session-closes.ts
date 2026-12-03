@@ -4,7 +4,7 @@ import { reportedExecutorCodingSessions, writeAuditEntryInTransaction } from '@n
 import {
   EXISTING_CODING_SESSION_OWNER_KEY,
   EXECUTOR_CODING_SESSION_CLOSE_MAXIMUM,
-  EXECUTOR_CODING_SESSION_REPORT_MAXIMUM,
+  codingSessionReportIsComplete,
   EXECUTOR_CODING_SESSIONS_MCP_SERVER_NAME,
   ExecutorLocalMcpReportSchema,
   type AuthorizedActionContext,
@@ -341,7 +341,7 @@ const reportShowsDone = (report: ExecutorLocalMcpReport | undefined, request: Op
   const boundary = Math.max(+request.createdAt, commandBoundary, Number(request.lastObservedOpenAt))
   if (bridge?.available && bridge.codingSessions && new Date(bridge.observedAt) <= envelopeAt
     && +new Date(bridge.observedAt) - EXECUTOR_HEARTBEAT_FRESHNESS_MS > boundary
-    && bridge.codingSessions.length < EXECUTOR_CODING_SESSION_REPORT_MAXIMUM
+    && codingSessionReportIsComplete(bridge)
     && !bridge.codingSessions.some(session => session.status !== 'closed' && session.ownerKey === request.ownerKey
       && (request.sessionId === null || session.sessionId === request.sessionId))) return true
   if (request.reason !== 'access_revoked') return report !== undefined && !bridge
@@ -391,7 +391,7 @@ export const takeExecutorCodingSessionClosesInTransaction = async (
   const inventory = withdrawn.length && input.connectionEpoch
     ? await tx.executorCodingCloseInventory.findUnique({ where: { executorId: input.executorId } }) : null
   const proof = inventory && inventory.connectionEpoch.toString() === input.connectionEpoch
-    ? inventory.confirmedAfter : null
+    ? inventory.scanConfirmedAfter : null
   const boundaries = await withdrawalCommandBoundaries(tx, input.executorId, withdrawn)
   const confirmed = (request: typeof open[number], after = 0) => {
     const command = request.reason === 'access_revoked' ? boundaries.get(request.ownerKey) ?? 0 : 0

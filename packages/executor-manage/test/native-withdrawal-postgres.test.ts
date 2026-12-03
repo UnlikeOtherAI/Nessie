@@ -161,7 +161,7 @@ dbTest('original private/ticket sources survive run retention and system withdra
       const now = new Date(Date.now() + (emptyReport ? elapsed : 1_000))
       const payload = { executorId: f.executorId, connectionEpoch: f.currentEpoch(), observedAt: now.toISOString(),
         ...(emptyReport ? { localMcp: [{ server: 'coding-sessions', available: true,
-          observedAt: now.toISOString(), codingSessions: [] }] } : {}) }
+          observedAt: now.toISOString(), codingSessionsComplete: true, codingSessions: [] }] } : {}) }
       return reportExecutorHeartbeat(f.prisma, { ...payload, signature: f.signControl('heartbeat', payload) }, now)
     }
     const delivered = await heartbeat(false)
