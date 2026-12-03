@@ -284,16 +284,22 @@ and its request would only ride every heartbeat for a day. The table's
 partial unique indexes keep one open request per owner and one per named
 session, so a pause that ends leases and fences the machine asks once.
 
-Every heartbeat answers with the executor's open requests, oldest first and at
-most `EXECUTOR_CODING_SESSION_CLOSE_MAXIMUM`, and omits `codingSessionClose`
-when there are none. A request is resolved by the local-MCP report a
-heartbeat carries when that report's `coding-sessions` status lists no open
-session for the owner (or not the named session), was observed more than the
-heartbeat's one-minute clock allowance after the request was made, and is not
-cut at its 32-session maximum; by any report from a daemon that fronts no
-bridge, whose close would do nothing; and, except for access withdrawal and machine reassignment, by any heartbeat
-once it is a day old. A status without `codingSessions` settles nothing, because the bridge was
-not asked.
+Each heartbeat carries up to 64 close instructions. When more are waiting,
+the offered requests move to the back of the queue, including requests the
+computer has already tried. A later heartbeat can retry a lost response.
+
+A heartbeat sample below 32 sessions can confirm closure after the one-minute
+clock allowance. If the sample stays full, the signed session-view exchange
+can confirm a managed access withdrawal. The server counts acknowledged pages
+on the same connection, remembers matching nonclosed sessions from every page,
+and waits for a complete snapshot below the bridge's 5,000-row limit. The
+preceding snapshot bounds when collection began. An incomplete provider scan,
+an unpaged legacy view, or a capped inventory cannot establish absence.
+
+Commands already dispatched under the withdrawn owner must finish or lose
+their chance to start. After observing closure, the server stops offering the
+close and waits for another fresh observation before admitting new commands.
+This gives the daemon time to finish work queued by earlier heartbeat responses.
 
 ### Original SSO source withdrawal
 

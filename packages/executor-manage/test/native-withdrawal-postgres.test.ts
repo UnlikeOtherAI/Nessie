@@ -109,9 +109,9 @@ dbTest('original private/ticket sources survive run retention and system withdra
     assert.ok(withdrawn.some(row => row.ownerKey === ticketKey), 'deleted mutable work cannot erase persistent withdrawal')
     f.allowed.delete(f.ownerId)
     await f.connect()
-    const heartbeat = async (emptyReport: boolean) => {
+    const heartbeat = async (emptyReport: boolean, elapsed = 90_000) => {
       // Closure evidence must postdate the request beyond the clock-skew margin.
-      const now = new Date(Date.now() + (emptyReport ? 90_000 : 1_000))
+      const now = new Date(Date.now() + (emptyReport ? elapsed : 1_000))
       const payload = { executorId: f.executorId, connectionEpoch: f.currentEpoch(), observedAt: now.toISOString(),
         ...(emptyReport ? { localMcp: [{ server: 'coding-sessions', available: true,
           observedAt: now.toISOString(), codingSessions: [] }] } : {}) }
@@ -120,7 +120,10 @@ dbTest('original private/ticket sources survive run retention and system withdra
     const delivered = await heartbeat(false)
     assert.ok(delivered.codingSessionClose?.some(close => close.ownerKey === ticketKey),
       'actual signed machine control delivers withdrawal without fresh human membership')
-    assert.deepEqual((await heartbeat(true)).codingSessionClose ?? [], [], 'a later signed empty report settles the requests')
+    assert.deepEqual((await heartbeat(true)).codingSessionClose ?? [], [], 'the daemon stops receiving owner-wide closes')
+    await heartbeat(true, 180_000)
+    assert.equal(await f.raw.executorCodingSessionCloseRequest.count({ where: { executorId: f.executorId,
+      ownerKey: ticketKey, resolvedAt: null } }), 0, 'a fresh scan after offers stopped lifts the fence')
     const terminal = await f.raw.executorCodingSessionSource.findFirstOrThrow({ where: { executorId: f.executorId,
       ownerKey: f.ownerKey } })
     assert.ok(terminal.withdrawnAt)

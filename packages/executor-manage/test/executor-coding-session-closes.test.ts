@@ -2,10 +2,13 @@ import assert from 'node:assert/strict'
 import { createHash, generateKeyPairSync, randomUUID, sign, type KeyObject } from 'node:crypto'
 import test from 'node:test'
 import { Prisma } from '@prisma/client'
-import type { ExecutorLocalMcpReport } from '@nessie/schemas'
+import { EXECUTOR_CODING_SESSION_CLOSE_MAXIMUM, EXECUTOR_CODING_SESSION_REPORT_MAXIMUM,
+  type ExecutorCodingSessionSummary, type ExecutorLocalMcpReport } from '@nessie/schemas'
 
 import {
   canonicalExecutorPayload,
+  assertExecutorMcpCallPayload,
+  exchangeExecutorSessionViews,
   confirmExecutorAccessChange,
   endExecutorConversationLease,
   executorCodingSessionOwnerKey,
@@ -384,6 +387,89 @@ dbTest('a daemon that fronts no bridge settles every request; a day settles any;
 
     await ask(world, { createdAt: new Date(now.getTime() - 25 * 60 * 60 * 1_000), ownerKey: holderKey(world) })
     assert.equal((await heartbeat(world, key, { now })).codingSessionClose, undefined, 'a day-old request is settled')
+  })
+})
+
+dbTest('saturated heartbeats rotate durable closes and a confirmed managed inventory unblocks a regrant', async () => {
+  await withWorld(OWNED, async world => {
+    const key = await pairMachine(world)
+    const base = Date.now()
+    const target = holderKey(world)
+    const filler = Array.from({ length: EXECUTOR_CODING_SESSION_CLOSE_MAXIMUM }, (_, i) =>
+      `sha256:${(i + 1).toString(16).padStart(64, '0')}`)
+    await world.prisma.executorCodingSessionCloseRequest.createMany({ data: filler.map(ownerKey => ({
+      executorId: world.executorId, ownerKey, reason: 'access_revoked', createdAt: new Date(base - 120_000),
+    })) })
+    await confirm(world, { kind: 'agent_executor_grant', agentId: world.agentId, state: 'denied' })
+    await confirm(world, { kind: 'agent_executor_grant', agentId: world.agentId, state: 'allowed' })
+    const launch = await launchLocalApps(world)
+    const binding = launch.bindings.find(row => row.operationKey === 'mcp.call')!
+    const use = () => assertExecutorMcpCallPayload(world.prisma, binding.bindingId, {
+      args: { server: 'coding-sessions', tool: 'session_list' },
+      owner: { actorUserId: world.holderId, agentId: world.agentId },
+    }, world.holderContext)
+    const epoch = (await world.prisma.executor.findUniqueOrThrow({ where: { id: world.executorId } }))
+      .activeConnectionEpoch.toString()
+    const sessions = reportListing(filler.slice(0, EXECUTOR_CODING_SESSION_REPORT_MAXIMUM)
+      .map(ownerKey => ({ ownerKey })), new Date(base))[0]!.codingSessions!
+    const beat = async (elapsed: number) => {
+      const now = new Date(base + elapsed)
+      return (await heartbeat(world, key, { now, localMcp: [{ server: 'coding-sessions', available: true,
+        observedAt: now.toISOString(), codingSessions: sessions }] })).codingSessionClose ?? []
+    }
+    const page = async (elapsed: number, id: string, complete: boolean, rows: ExecutorCodingSessionSummary[]) => {
+      const now = new Date(base + elapsed)
+      const payload = { executorId: world.executorId, connectionEpoch: epoch, observedAt: now.toISOString(),
+        frames: [], inventory: { id, observedAt: now.toISOString(), complete }, sessions: rows }
+      const bytes = Buffer.from(canonicalExecutorPayload('nessie.executor.daemon.session_view.v1', payload))
+      const signature = sign(null, bytes, key).toString('base64url')
+      return exchangeExecutorSessionViews(world.prisma, 'fixture-only', { ...payload, signature }, now)
+    }
+    const first = await beat(90_000)
+    assert.equal(first.length, EXECUTOR_CODING_SESSION_CLOSE_MAXIMUM)
+    assert.ok(first.every(row => row.ownerKey !== target))
+    const next = await beat(91_000)
+    assert.equal(next.length, EXECUTOR_CODING_SESSION_CLOSE_MAXIMUM)
+    assert.ok(next.some(row => row.ownerKey === target))
+    await assert.rejects(use(), /confirm the withdrawn coding sessions/u)
+    const live = { ...sessions[0]!, sessionId: randomUUID(), ownerKey: target, status: 'interrupted' as const }
+    const seen = randomUUID()
+    await page(92_000, seen, false, [live, ...sessions.slice(1)])
+    await page(92_000, seen, true, [sessions[0]!])
+    await page(93_000, randomUUID(), false, sessions)
+    await beat(145_000)
+    await assert.rejects(use(), /confirm the withdrawn coding sessions/u)
+    // A full batch names the target on an earlier page. The final page alone cannot clear it.
+    const stillLive = randomUUID()
+    await page(146_000, stillLive, false, [live, ...sessions.slice(1)])
+    await page(146_000, stillLive, true, [sessions[0]!])
+    await beat(180_000)
+    await assert.rejects(use(), /confirm the withdrawn coding sessions/u)
+    await page(181_000, randomUUID(), false, sessions)
+    await beat(225_000)
+    await page(225_500, randomUUID(), false, sessions)
+    // Retries exercise the raw 5,000-row ceiling without creating 5,000 retained session histories.
+    const capped = randomUUID()
+    for (let i = 0; i < 156; i++) await page(225_600, capped, false, sessions)
+    await page(225_600, capped, true, sessions.slice(0, 8))
+    await beat(225_700)
+    assert.equal((await openRows(world)).find(row => row.ownerKey === target)?.confirmingAt, null,
+      'even the signed final page of a 5,000-row inventory cannot confirm absence')
+    const closed = randomUUID()
+    await page(226_000, closed, false, sessions)
+    await page(226_000, closed, true, [{ ...live, status: 'closed' }])
+    await beat(227_000)
+    await assert.rejects(use(), /confirm the withdrawn coding sessions/u, 'a dispatched close may still be queued locally')
+    await beat(280_000)
+    await page(281_000, randomUUID(), false, sessions)
+    await beat(330_000)
+    await page(331_000, randomUUID(), false, sessions)
+    const final = randomUUID()
+    await page(332_000, final, false, sessions)
+    await page(332_000, final, true, [{ ...live, status: 'closed' }])
+    await beat(333_000)
+    await use()
+    assert.ok((await openRows(world)).some(row => row.ownerKey === filler[0]), 'unrelated open work remains fenced')
   })
 })
 
