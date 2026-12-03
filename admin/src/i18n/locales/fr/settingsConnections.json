@@ -1001,6 +1001,7 @@
     "everyMinutes": "Vérification toutes les {{minutes}} minutes."
   },
   "mailAutomation": {
+    "inboxReaders": "Agents pour la boîte de réception",
     "title": "Actions des dossiers",
     "description": "Choisissez l’agent qui lit les nouveaux e-mails. Les dossiers Indésirables, Envoyés et Corbeille sont ignorés, sauf si vous réglez un dossier autrement.",
     "default": "Toute la boîte",

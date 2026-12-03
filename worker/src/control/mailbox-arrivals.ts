@@ -1,7 +1,7 @@
 import type { Prisma } from '@prisma/client'
 import { enqueueQueueJob } from '@nessie/db'
 import { extractTriggerEffectiveUserId, extractTriggerLaunchOrigin, isJsonRecord } from '@nessie/runtime'
-import { mailAutomationTeamSettings, MailAutomationStoredSettingsSchema, resolveMailAutomationAction,
+import { mailAutomationTeamSettings, MailAutomationStoredSettingsSchema, resolveMailAutomationAction, resolveMailAutomationRecipients,
   parseOrganizationId, parseTeamId, parseUserId } from '@nessie/schemas'
 
 import { EMAIL_RECEIVED_EVENT_TYPE } from './comms-arrival-triggers.js'
@@ -37,15 +37,20 @@ export const dispatchMailboxArrival = async (
   if (!mailbox) return
   if (input.teamId) {
     const settings = mailAutomationTeamSettings(mailbox.mailAutomationSettings, input.teamId)
-    const action = resolveMailAutomationAction(mailbox.mailAutomationSettings, input.teamId, [input.folder ?? 'INBOX'],
-      { automationExcluded: input.automationExcluded })
-    const triggerId = settings?.routingTriggerIds[action]
-    if (!triggerId) return
-    const trigger = await tx.agentTrigger.findFirst({ where: { id: triggerId, agentId: action, enabled: true, status: 'active' },
-      select: { config: true } })
-    const origin = extractTriggerLaunchOrigin(trigger?.config)
-    if (!origin || origin.organizationId !== input.organizationId || origin.teamId !== input.teamId) return
-    await enqueueMailboxArrival(tx, { ...input, userId: origin.userId }, input.teamId, mailbox.ownershipRevision)
+    const recipients = resolveMailAutomationRecipients(mailbox.mailAutomationSettings, input.teamId,
+      [input.folder ?? 'INBOX'], { automationExcluded: input.automationExcluded })
+    const authors = new Set<string>()
+    for (const agentId of recipients) {
+      const triggerId = settings?.routingTriggerIds[agentId]
+      if (!triggerId) continue
+      const trigger = await tx.agentTrigger.findFirst({ where: { id: triggerId, agentId, enabled: true, status: 'active' },
+        select: { config: true } })
+      const origin = extractTriggerLaunchOrigin(trigger?.config)
+      if (origin?.organizationId === input.organizationId && origin.teamId === input.teamId) authors.add(origin.userId)
+    }
+    for (const userId of authors) {
+      await enqueueMailboxArrival(tx, { ...input, userId }, input.teamId, mailbox.ownershipRevision)
+    }
     return
   }
   const watchers = await tx.agentTrigger.findMany({ where: {
@@ -86,7 +91,7 @@ const enqueueMailboxArrival = async (
   await enqueueQueueJob(tx, {
 
     topic: 'trigger.event.dispatch',
-    idempotencyKey: `private-mail-arrival:${input.accountId}:${input.receiptId}:${teamId}`,
+    idempotencyKey: `private-mail-arrival:${input.accountId}:${input.receiptId}:${teamId}${input.teamId ? `:${input.userId}` : ''}`,
     payload: {
       actorContext: {
         actor: { actorId: input.userId, actorType: 'user', roles: [] },

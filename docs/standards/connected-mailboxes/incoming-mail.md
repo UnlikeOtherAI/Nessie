@@ -1,5 +1,17 @@
 # Incoming mail presentation and account policy
 
+## Standing inbox readers
+
+Open the connected account and select agents under **Incoming mail actions →
+Inbox readers**. When the inbox inherits its action, each selected agent
+receives its own saved trigger delivery for new mail. Explicit folder actions
+take precedence. Clearing the list restores the mailbox default.
+
+Selections are scoped to the mailbox and selected team. Arrivals recheck each
+agent's grant and the trigger's captured authority before delivery and again
+before retry. Saved readers follow the existing routing precedence over a
+Clients responder. Existing reply permissions continue to govern sending.
+
 ## Structured email results in chat
 
 `mail_present` renders a single thread or a fixed selection (up to ten thread

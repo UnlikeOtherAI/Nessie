@@ -172,7 +172,7 @@ export const useSetMailAutomationSettings = (accountId: string) => {
   const cache = useQueryClient()
   return useMutation({ mutationFn: (input: import('@nessie/schemas').MailAutomationSettings) => client.put(
     `${path(accountId)}/mail-automation`, MailAutomationSettingsInputSchema.parse({
-      defaultAction: input.defaultAction, folderActions: input.folderActions,
+      defaultAction: input.defaultAction, folderActions: input.folderActions, inboxAgentIds: input.inboxAgentIds,
     }), undefined, MailAutomationSettingsSchema),
   onSuccess: (settings) => cache.setQueryData(accountKeys.mailAutomation(accountId, teamId), settings) })
 }
