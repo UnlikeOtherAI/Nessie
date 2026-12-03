@@ -84,10 +84,32 @@ for (const earlyMerge of [true, false]) runDatabaseTest(earlyMerge
     body: `Fixes [the ticket](https://nessie.works/api/tasks/${task.id})` }
   const open = { ...exact, state: 'open', merged: false, merged_at: null, merge_commit_sha: null, merged_by: null }
   let githubAnswer: unknown = open
+  let checkHead = head
+  let checkState = 'COMPLETED'
+  let conclusion = 'SUCCESS'
+  let appId = 15368
+  let required = true
+  let runPresent = true
+  let forcePushId = 'initial'
   let duringRead: (() => Promise<unknown>) | undefined
   let reads = 0
   const readGitHub = async <T>(request: SourceFetchInput): Promise<T> => {
     if (request.url === 'https://api.github.com/repos/acme/engineering') return exact.base.repo as T
+    if (request.url.endsWith('/rules/branches/main?per_page=100')) return [] as T
+    if (request.url === 'https://api.github.com/graphql') {
+      const current = githubAnswer as typeof exact
+      assert.equal(request.method, 'POST')
+      return { data: { repository: { databaseId: 123, pullRequest: { headRefOid: current.head.sha,
+        baseRefName: current.base.ref, timelineItems: { nodes: [{ id: forcePushId }] } },
+        ref: { branchProtectionRule: { requiresStatusChecks: required, requiredStatusChecks: [
+          { context: 'Test', app: { databaseId: 15368 } },
+        ] } },
+        object: { oid: current.head.sha, statusCheckRollup: { contexts: { pageInfo: { hasNextPage: false, endCursor: null },
+          nodes: runPresent ? [{ __typename: 'CheckRun', databaseId: 876, name: 'Test', status: checkState, conclusion,
+            checkSuite: { app: { databaseId: appId }, commit: { oid: checkHead }, repository: { databaseId: 123 } } }] : [],
+        } } },
+      } } } as T
+    }
     reads++
     assert.equal(request.url, 'https://api.github.com/repos/acme/engineering/pulls/42')
     await request.assertCurrent?.()
