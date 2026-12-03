@@ -10,8 +10,8 @@ import { reconcileLocalTicketStartReceipt } from './ticket-work-session-start-re
 /** A signed positive report can settle an ambiguous journal receipt. Neither omission nor a title proves the launch. */
 export const reconcileReportedTicketStarts = async (tx: Prisma.TransactionClient, encryption: EncryptionKeyRingInput,
   executorId: string, evidence: readonly ExecutorCodingSessionSummary[], onlyCommand?: string) => {
-  const rows = evidence.filter(row => row.localStartCommandId && (!onlyCommand || row.localStartCommandId === onlyCommand)
-    && row.origin !== 'external' && row.agent !== 'terminal')
+  const rows = evidence.filter(row => row.localStartCommandId
+    && (!onlyCommand || row.localStartCommandId === onlyCommand) && row.origin !== 'external' && row.agent !== 'terminal')
   if (!rows.length) return
   const commands = await tx.executorCommand.findMany({ where: {
     id: { in: rows.map(row => row.localStartCommandId!) }, state: 'result_acknowledged', startedAt: { not: null },
@@ -24,13 +24,15 @@ export const reconcileReportedTicketStarts = async (tx: Prisma.TransactionClient
     const matches = rows.filter(row => row.localStartCommandId === command.id)
     const [row] = matches
     if (!row || matches.length !== 1 || evidence.some(other => other !== row && other.sessionId === row.sessionId)
-      || row.ownerKey !== binding.codingSessionOwnerKey || !binding.ticketWorkId || !command.deliveryPayloadCiphertext) continue
+      || row.ownerKey !== binding.codingSessionOwnerKey || !binding.ticketWorkId
+      || !command.deliveryPayloadCiphertext) continue
     const assigned = await tx.executorCommand.findFirst({ where: { binding: { executorId },
       ticketStartSessionId: row.sessionId }, select: { id: true } })
     if (assigned) continue
     const owner = await reconcileLocalTicketStartReceipt(tx, {
       executorId, workId: binding.ticketWorkId, ownerKey: row.ownerKey, bindingId: binding.id, runId: binding.runId,
-      role: command.ticketStartRole, reviewKey: command.ticketReviewKey, reviewGeneration: command.ticketReviewGeneration,
+      role: command.ticketStartRole, reviewKey: command.ticketReviewKey,
+      reviewGeneration: command.ticketReviewGeneration,
       actor: command.humanAuthority, cancelled: command.cancelRequestedAt !== null, reportedClosed: row.status === 'closed',
       server: reviewedCodingSessionsServer(binding.capabilityRevision.descriptor),
       payload: decryptExecutorCommandJson(encryption, command.deliveryPayloadCiphertext),
@@ -38,7 +40,9 @@ export const reconcileReportedTicketStarts = async (tx: Prisma.TransactionClient
         sessionId: row.sessionId, totalCostUsd: row.totalCostUsd,
       }) }] },
     })
-    const work = await tx.agentTicketWork.findUnique({ where: { id: binding.ticketWorkId }, select: { sessionOrigins: true } })
+    const work = await tx.agentTicketWork.findUnique({
+      where: { id: binding.ticketWorkId }, select: { sessionOrigins: true },
+    })
     const origin = ticketWorkSessionOriginsOf(work?.sessionOrigins)[row.sessionId]
     if (owner && origin?.executorId === executorId && origin.actorUserId === owner.actorUserId
       && origin.contextId === owner.contextId && (origin.role ?? 'implementer') === command.ticketStartRole) {

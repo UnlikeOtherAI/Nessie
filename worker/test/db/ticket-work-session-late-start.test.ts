@@ -452,7 +452,9 @@ runDatabaseTest('an expired signed offer lost before journaling is fenced before
   withDispatchedStart(async ({ commandId, computer, prisma, successorStart }) => {
     await assert.rejects(successorStart('reviewer'), /fixture worker stopped after dispatch/u)
     assert.equal((await successorStart('implementer')).success, false)
-    await prisma.executorCommand.update({ where: { id: commandId }, data: { payloadExpiresAt: new Date(Date.now() - 1_000) } })
+    await prisma.executorCommand.update({
+      where: { id: commandId }, data: { payloadExpiresAt: new Date(Date.now() - 1_000) },
+    })
     await assert.rejects(successorStart('implementer'), /fixture worker stopped after dispatch/u)
     const fenced = await prisma.executorCommand.findUniqueOrThrow({ where: { id: commandId } })
     assert.equal(fenced.state, 'unknown_outcome')

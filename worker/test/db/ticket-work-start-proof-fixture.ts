@@ -7,7 +7,9 @@ import { LANE_SECRET } from './executor-lane-fixture.js'
 
 export const signedTicketComputer = async (prisma: PrismaClient, executorId: string) => {
   const key = await pairKey(prisma, executorId)
-  const executor = await prisma.executor.findUniqueOrThrow({ where: { id: executorId }, select: { activeConnectionEpoch: true } })
+  const executor = await prisma.executor.findUniqueOrThrow({
+    where: { id: executorId }, select: { activeConnectionEpoch: true },
+  })
   const identity = { connectionEpoch: executor.activeConnectionEpoch.toString(), executorId }
   const signature = (kind: string, payload: unknown) =>
     sign(null, Buffer.from(canonicalExecutorPayload(`nessie.executor.daemon.${kind}.v1`, payload)), key).toString('base64url')
