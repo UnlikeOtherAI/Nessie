@@ -95,7 +95,8 @@ export function claimTaskSetItem(
       itemId: item.id, number: item.attempts + 1, runId, taskId: task.id,
       inputSnapshot: taskSetJson({
         itemRevision: item.revision, setRevision: set.revision, input: item.input, prompt: item.prompt,
-        objective: set.objective, instructions: set.instructions, processor: set.processor, processorPin: set.processorPin,
+        objective: set.objective, instructions: set.instructions,
+        processor: set.processor, processorPin: set.processorPin,
         dependencies: item.dependencies, disclosure: item.disclosure,
       }),
     } })
