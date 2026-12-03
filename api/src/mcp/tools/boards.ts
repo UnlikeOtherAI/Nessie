@@ -301,7 +301,8 @@ export const boardTools = (): McpToolDefinition[] => [
         ? await loadTaskTicketWork(context.prisma, {
           ...viewer, viewerUserId: viewer.viewerUserId, taskId: task.id,
           isOrganizationAdmin: isAdminActor(context.actorContext),
-          liveEntitlements: await ticketWorkViewerEntitlements(context.prisma, context.actorContext, context.humanAuthority),
+          liveEntitlements: await ticketWorkViewerEntitlements(context.prisma,
+            context.actorContext, context.humanAuthority),
         })
         : undefined
       return {

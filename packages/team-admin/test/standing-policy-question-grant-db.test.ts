@@ -15,7 +15,8 @@ dbTest('ticket question reports follow the live private machine grant and review
     const machineId = await world.machine()
     await confirmPolicy(world, [machineId])
     const taskId = await world.task('Review the outstanding question')
-    const input = { machineId, taskId, agentId: world.agentId, ownerUserId: world.authorId, organizationId: world.organizationId }
+    const input = { machineId, taskId, agentId: world.agentId, ownerUserId: world.authorId,
+      organizationId: world.organizationId }
     const read = () => prisma.$transaction(tx => readGrantedTicketQuestionReport(tx, input))
     const now = new Date()
     const report = bridgeReport([], now)
@@ -49,7 +50,8 @@ dbTest('ticket question reports follow the live private machine grant and review
     assert.deepEqual(await read(), report)
     await world.proposeRevision(machineId, 2, 'sha256:' + '2'.repeat(64))
     assert.equal(await read(), null, 'a pending replacement supersedes the older active revision')
-    await prisma.executorCapabilityRevision.update({ where: { executorId_revision: { executorId: machineId, revision: 2 } },
+    await prisma.executorCapabilityRevision.update({ where:
+      { executorId_revision: { executorId: machineId, revision: 2 } },
       data: { reviewStatus: 'active', reviewedByUserId: world.authorId } })
     assert.equal(await read(), null, 'the new reviewed revision withdrew question access')
   } finally {

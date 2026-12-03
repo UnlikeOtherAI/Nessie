@@ -77,7 +77,8 @@ export const agentClosedTicketWorkSessions = (value: Prisma.JsonValue | null | u
 
 export { observedQuestionKey } from '@nessie/db'
 
-export type ObservedSessionTurn = { closed?: boolean; questions?: readonly { requestId: string; turn: number }[]; sessionId: string; turn: number }
+export type ObservedSessionTurn = { closed?: boolean; questions?: readonly { requestId: string; turn: number }[];
+  sessionId: string; turn: number }
 
 export const recordTicketWorkSessionObservation = async (
   prisma: Client,
@@ -147,7 +148,8 @@ export const recordTicketWorkSessionObservation = async (
         }
       }
     }
-    if (questionsChanged || seen > (turns[input.sessionId] ?? -1) || (input.closedByAgent && !closed.includes(input.sessionId))) {
+    if (questionsChanged || seen > (turns[input.sessionId] ?? -1)
+      || (input.closedByAgent && !closed.includes(input.sessionId))) {
       const closedNow = input.closedByAgent ? [...new Set([...closed, input.sessionId])] : closed
       data.lastObservedTurn = {
         ...turns,

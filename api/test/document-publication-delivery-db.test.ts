@@ -67,7 +67,8 @@ for (const pinned of [false, true]) {
     const f = await fixture(t)
     const legacy = await f.ask()
     await f.prisma.approvalRequest.update({ where: { id: legacy }, data: { action: 'knowledge.page.publish', context: {
-      pageId: f.page.id, spaceId: f.page.spaceId, versionId: f.page.latestVersion!.id, ...(pinned ? { revision: f.page.revision } : {}),
+      pageId: f.page.id, spaceId: f.page.spaceId, versionId: f.page.latestVersion!.id,
+        ...(pinned ? { revision: f.page.revision } : {}),
     } } })
     const fresh = await f.ask()
     assert.notEqual(fresh, legacy)
@@ -130,7 +131,8 @@ dbTest('autosave can reuse the reviewed version number but never its publication
 dbTest('cross-space move of the reviewed version requires another approval', async t => {
   const f = await fixture(t)
   const approval = await f.ask()
-  const targetSpace = await f.prisma.knowledgeSpace.create({ data: { organizationId: f.s.organizationId, projectId: f.s.projectId,
+  const targetSpace = await f.prisma.knowledgeSpace.create({ data: { organizationId: f.s.organizationId,
+    projectId: f.s.projectId,
     name: 'Destination', createdBy: f.s.userId, visibility: 'organization' } })
   await f.prisma.$transaction(tx => applyTransferMove(tx, { organizationId: f.s.organizationId,
     targetSpace, pageIds: [f.page.id], rootIds: [f.page.id], parentPageId: null, startPosition: 0 }))
@@ -167,14 +169,16 @@ for (const revoked of ['policy', 'owner-space write', 'draft disclosure', 'team 
           action: 'approve' }, data: { effect: 'deny' } })
         break
       case 'owner-space write':
-        await prisma.knowledgeSpace.update({ where: { id: s.spaceId }, data: { createdBy: randomUUID(), writeRestricted: true } })
+        await prisma.knowledgeSpace.update({ where: { id: s.spaceId },
+          data: { createdBy: randomUUID(), writeRestricted: true } })
         break
       case 'draft disclosure':
         await prisma.knowledgePageVersionBasisScope.create({ data: { organizationId: s.organizationId,
           versionId: f.page.latestVersion!.id, scopeType: 'user', scopeId: randomUUID() } })
         break
       case 'organization membership':
-        await prisma.organizationMember.updateMany({ where: { organizationId: s.organizationId, userId: s.userId }, data: { deactivatedAt: new Date() } })
+        await prisma.organizationMember.updateMany({ where: { organizationId: s.organizationId, userId: s.userId },
+          data: { deactivatedAt: new Date() } })
         break
       case 'team membership':
         await prisma.teamMember.deleteMany({ where: { userId: s.userId, teamId: f.resolver.tenant.teamId } })
@@ -195,7 +199,8 @@ const teamAuthority = (identity: UoaSessionIdentity, organizationId: string, use
   } }
   const authority: HumanAuthorityAdmission = Object.assign(async () => current, {
     prepare: async () => ({ decision: current, receipt }),
-    consume: async (_db: unknown, scope: { teamId: string; uoaIdentity?: UoaSessionIdentity }, presented: HumanAuthorityReceipt) => {
+    consume: async (_db: unknown, scope: { teamId: string; uoaIdentity?: UoaSessionIdentity },
+      presented: HumanAuthorityReceipt) => {
       assert.equal(presented, receipt)
       assert.equal(scope.teamId, teamId)
       assert.deepEqual(scope.uoaIdentity, identity)
@@ -465,7 +470,8 @@ dbTest('pressing a legacy card returns its terminal status and invalidates the o
   t.after(() => app.close())
   const outcomes: string[] = []
   registerApprovalRoutes(app, { prisma: f.prisma, requireActorContext: () => f.resolver,
-    realtimeHub: { publishWs: async (_scopes: unknown, event: { data: { outcome: string } }) => { outcomes.push(event.data.outcome) } },
+    realtimeHub: { publishWs: async (_scopes: unknown, event: { data: { outcome: string } }) => {
+      outcomes.push(event.data.outcome) } },
   } as unknown as RouteDeps)
   const resolve = () => app.inject({ method: 'POST', url: `/api/approvals/${id}/resolve`, payload: { resolution: 'approved' } })
   const first = await resolve()
