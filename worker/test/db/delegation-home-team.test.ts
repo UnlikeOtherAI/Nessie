@@ -147,7 +147,13 @@ runDatabaseTest('a design assignment opens in the requester’s home in the dele
   })
   const homeThread = await prisma.thread.create({ data: { channelId: homeA.channelId, title: 'Home' } })
   threadIds.push(homeThread.id)
-  const homeParent = await prisma.run.create({ data: { agentId: homeA.agentId, threadId: homeThread.id } })
+  const homeMessage = await prisma.message.create({ data: {
+    threadId: homeThread.id, userId: person.id, role: 'user', content: 'Check the numbers.',
+  } })
+  const homeParent = await prisma.run.create({ data: {
+    agentId: homeA.agentId, threadId: homeThread.id, triggerMessageId: homeMessage.id,
+  } })
+  await admitFixtureChatRun(prisma, homeParent.id)
   const homeJob = await prisma.outcomeJob.create({ data: {
     organizationId: organization.id, requesterUserId: person.id, originThreadId: homeThread.id,
     rootRunId: homeParent.id, leadAgentId: homeA.agentId, status: 'working',
