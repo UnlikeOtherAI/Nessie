@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict'
 import { createHash, randomUUID } from 'node:crypto'
 import { PrismaClient } from '@prisma/client'
-import { ExecutorMcpCallPayloadSchema } from '@nessie/executor-protocol'
 import {
   assertExecutorMcpCallPayload, closeTicketWorkSessionsInTransaction, confirmExecutorAccessChange,
   createExecutorCommand,
@@ -9,7 +8,7 @@ import {
   readExecutorCommandResult, requestExecutorCommandCancellation,
   ticketWorkSessionOriginsOf, ticketWorkStartReceiptsOf,
 } from '@nessie/executor-manage'
-import { canonicalExecutorJson, RunExecuteJobPayloadSchema } from '@nessie/schemas'
+import { canonicalExecutorJson, ExecutorMcpCallPayloadSchema, RunExecuteJobPayloadSchema } from '@nessie/schemas'
 import { assignProjectTask, updateProjectTask } from '@nessie/team-admin'
 import { localFixtureAdmission } from '../../test-harness/local-human-authority.js'
 import { prepareRunExecutorToolset } from '../../src/run/execute/run-setup-executor.js'
