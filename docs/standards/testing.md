@@ -178,7 +178,7 @@ leg skips because it already passed is in [Turbo's cache in CI](#turbos-cache-in
 
 The CI install action shares installed workspace packages through GitHub Actions storage. An exact hit skips the frozen install and its private-package preparation. The key covers the runner platform, Node version, dependency declarations, lockfiles, patches and install configuration. Editing test scripts keeps the cache warm. Workspace install hooks force a fresh install because they can read source or generate files outside the cached directories. On a miss, pnpm can reuse its package store and pinned tool download. Once main saves an install, branches with the same inputs can restore it. A new lockfile used only on one branch warms that branch until it lands on main.
 
-API preparation checks out the tested revision and its pinned submodules once. A weekly Git bundle from main seeds common history across branches. Preparation generates Prisma, builds the prerequisites and uploads the source and outputs as a single Actions artifact. Twenty runners unpack that revision and each migrates its own database. The small fixture databases disable PostgreSQL JIT so repeated entitlement queries spend their time executing against the fixtures instead of compiling query plans.
+API preparation checks out the tested revision and its pinned submodules once. A weekly Git bundle from main seeds common history across branches. Preparation generates Prisma, builds the prerequisites and uploads the source and outputs as a single Actions artifact. Twenty runners unpack that revision and each migrates its own database. Each runs `VACUUM ANALYZE` after migration so PostgreSQL plans permission and pagination queries with statistics for the fixture schema. The small fixture databases disable PostgreSQL JIT so repeated entitlement queries spend their time executing against the fixtures instead of compiling query plans.
 
 Linux test legs install tmux before running the executor's interactive tests,
 from the package lists the runner image already has. The lists are refreshed
@@ -265,6 +265,13 @@ Local hosted-mode suites also need the deterministic test encryption ring and
 active version from the `test-legs.env` block in `.github/workflows/ci.yml`.
 Export those two fixture values for the run alongside the database URLs;
 without them the dedicated-key startup check fails before those assertions.
+
+Each API shard keeps PostgreSQL data on a disposable memory-backed volume and
+shares Node's compile cache among its test processes in the runner's temporary directory.
+
+The 990-thread conversation history test checks both readers and cursor continuity
+on every run. Set `NESSIE_BENCHMARK_CONVERSATION_HISTORY=1` for five timing samples
+per reader on the same database.
 
 ## Browser usability evaluations
 

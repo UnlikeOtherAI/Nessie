@@ -13,12 +13,14 @@ import { createRequestHelpers } from '../src/lib/request-helpers.js'
 import type { RouteDeps } from '../src/routes/types.js'
 
 export const origin = 'http://localhost:5455'
-export const receipt = async (context: ReturnType<MailFixture['toolContext']>) => {
-  const read = await runClientsReadTool(context, {})
+export const replyTokenFrom = (read: Awaited<ReturnType<typeof runClientsReadTool>>) => {
   const token = /replyToken: (\S+)/.exec(read.outputPreview)?.[1]
   assert.ok(token)
   return token
 }
+
+export const receipt = async (context: ReturnType<MailFixture['toolContext']>) =>
+  replyTokenFrom(await runClientsReadTool(context, {}))
 
 export const withQuestion = (run: (fixture: Awaited<ReturnType<typeof setup>>) => Promise<void>) =>
   withEmail(async (mail) => {
@@ -48,9 +50,8 @@ const setup = async (mail: MailFixture) => {
   await mail.sync([incoming])
   const conversation = await conversationOf(mail)
   const initialRun = await prisma.run.findFirstOrThrow({ where: { agentId, threadId: conversation.agentThreadId! } })
-  const room = await prisma.channel.findUniqueOrThrow({ where: { id: (await prisma.commsEndpoint.findUniqueOrThrow({
-    where: { id: endpointId },
-  })).roomChannelId! } })
+  const endpoint = await prisma.commsEndpoint.findUniqueOrThrow({ where: { id: endpointId }, select: { roomChannel: true } })
+  const room = endpoint.roomChannel!
   const contextFor = (runId: string) => {
     const context = mail.toolContext({ conversationId: conversation.id, runId })
     context.channel = { ...room, owningTeamId: teamId } as typeof context.channel

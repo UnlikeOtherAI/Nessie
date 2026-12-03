@@ -570,7 +570,9 @@ jobs:
           POSTGRES_DB: nessie_test
           POSTGRES_USER: nessie
           POSTGRES_PASSWORD: nessie
+        # Each shard discards its own migrated database on exit.
         options: >-
+          --tmpfs /var/lib/postgresql/data:rw,size=2g
           --health-cmd "pg_isready -h 127.0.0.1 -U nessie -d nessie_test"
           --health-interval 10s
           --health-timeout 5s
@@ -601,9 +603,11 @@ jobs:
         run: |
           psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c 'ALTER DATABASE nessie_test SET jit TO off'
           pnpm --filter @nessie/api prisma:migrate:deploy
+          vacuumdb --dbname="$DATABASE_URL" --analyze
       - name: Run API tests
         env:
           CI_TEST_SHARD: ${{ matrix.shard }}/20
+          NODE_COMPILE_CACHE: ${{ runner.temp }}/api-node-compile-cache
         run: node scripts/ci-tests.mjs --prepared-api-shard
 
   test-legs:

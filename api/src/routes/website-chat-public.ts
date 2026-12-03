@@ -131,6 +131,7 @@ export type WebsiteChatPublicDeps = Pick<RouteDeps, 'prisma' | 'lifecycle'>
     realtimeHub: Pick<RouteDeps['realtimeHub'], 'publishWs'>
     /** This replica's open events waits; a test passes its own. */
     heldPolls?: HeldPolls
+    waitForNextRead?: Parameters<typeof pollWebsiteChatEvents>[0]['waitForNextRead']
     /** Narrow test seams; production uses the configured egress-pinned runtime client. */
     welcomeTranslation?: {
       createClient?: typeof createModelClient
@@ -359,6 +360,7 @@ export const registerWebsiteChatPublicRoutes = (app: FastifyInstance, deps: Webs
           waitMs,
           signal: gone.signal,
           draining: () => isDraining(lifecycle),
+          waitForNextRead: deps.waitForNextRead,
         })
         return EventsAnswerSchema.parse(answer)
       } finally {

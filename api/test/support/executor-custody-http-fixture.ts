@@ -20,6 +20,7 @@ export const executorCustodyHttpFixture = async () => {
     UOA_REDIRECT_URL: 'https://nessie.test/callback', UOA_CONFIG_JWT_KID: assignmentSettings.kid,
     UOA_CONFIG_JWT_PRIVATE_KEY_B64: Buffer.from(assignmentSettings.privateKeyPem).toString('base64'),
     UOA_CLIENT_SECRET: assignmentSettings.clientSecret }
+  const assignmentPublicKey = createPublicKey(assignmentSettings.privateKeyPem)
   const saved = Object.fromEntries(Object.keys(environment).map(key => [key, process.env[key]]))
   Object.assign(process.env, environment)
   const challenges = new Map<string, { subject: string; digest: string; expiresAt: number; consumed: boolean }>()
@@ -34,7 +35,7 @@ export const executorCustodyHttpFixture = async () => {
     }
     const token = new Headers(init?.headers).get('x-uoa-subject-assertion')!
     const [header, payload, signature] = token.split('.')
-    assert.equal(verify('RSA-SHA256', Buffer.from(`${header}.${payload}`), createPublicKey(assignmentSettings.privateKeyPem),
+    assert.equal(verify('RSA-SHA256', Buffer.from(`${header}.${payload}`), assignmentPublicKey,
       Buffer.from(signature!, 'base64url')), true)
     const claims = JSON.parse(Buffer.from(payload!, 'base64url').toString()) as { sub: string }
     const body = JSON.parse(String(init?.body)) as { actionDigest: string; challengeId?: string; code?: string }
