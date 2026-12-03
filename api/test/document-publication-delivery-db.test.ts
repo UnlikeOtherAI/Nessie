@@ -305,7 +305,7 @@ dbTest('the drained cutover expires only outstanding legacy document requests an
     await tx.$executeRaw`SET LOCAL search_path TO pg_temp`
     for (const update of updates) await tx.$executeRawUnsafe(update)
     const rows = await tx.$queryRaw<{ specimen: string; status: string; done: boolean; outcome: string | null; note: string | null }[]>`
-      SELECT specimen, status, effect_completed_at IS NOT NULL AS done, document_publication_outcome AS outcome,
+      SELECT specimen, status::text, effect_completed_at IS NOT NULL AS done, document_publication_outcome::text AS outcome,
         resolution_note AS note FROM pg_temp.approval_requests ORDER BY specimen`
     assert.deepEqual(rows.filter(r => r.outcome).map(r => [r.specimen, r.status, r.done, r.outcome, r.note]), [
       ['pending', 'expired', false, 'review_required', null],
@@ -316,6 +316,93 @@ dbTest('the drained cutover expires only outstanding legacy document requests an
       ['ordinary', 'pending', false], ['rejected', 'rejected', false],
     ])
   })
+})
+
+dbTest('historical publication receipts use the old delivery acknowledgement or the exact successful publication audit', async t => {
+  const prisma = new PrismaClient()
+  t.after(() => prisma.$disconnect())
+  const repair = readFileSync(new URL('../prisma/migrations/20261203110000_historical_document_publication_receipts/migration.sql', import.meta.url), 'utf8')
+  await prisma.$transaction(async tx => {
+    await tx.$executeRaw`CREATE TEMP TABLE approval_requests ON COMMIT DROP AS
+      SELECT id, organization_id, context, action, status, effect_actor_context, effect_completed_at, resolution_note,
+        document_publication_outcome, ''::text AS specimen FROM public.approval_requests WITH NO DATA`
+    await tx.$executeRaw`CREATE TEMP TABLE audit_logs ON COMMIT DROP AS
+      SELECT organization_id, resource_type, resource_id, action, outcome, metadata FROM public.audit_logs WITH NO DATA`
+    await tx.$executeRaw`SET LOCAL search_path TO pg_temp, public`
+    const org = randomUUID()
+    await tx.$executeRaw`INSERT INTO pg_temp.approval_requests (id, organization_id, context, action, status,
+        effect_actor_context, effect_completed_at, resolution_note, document_publication_outcome, specimen)
+      SELECT gen_random_uuid(), ${org}::uuid, '{"pageId":"page","versionId":"version"}'::jsonb,
+        'knowledge.page.publish', 'approved', CASE WHEN inline THEN NULL ELSE '{}'::jsonb END,
+        CASE WHEN inline THEN NULL ELSE now() END, note, receipt::"DocumentPublicationOutcome", specimen
+      FROM (VALUES
+        ('delivered', false, 'Reviewed · effect: published', NULL),
+        ('superseded', false, 'effect: draft superseded by a newer version — re-request publication', NULL),
+        ('missing', false, 'Looks fine · effect: page no longer exists', NULL),
+        ('malformed', false, 'effect: approval context malformed — publish not attempted', NULL),
+        ('inline', true, 'Reviewed · effect: page no longer exists', NULL),
+        ('inline-no-ack', true, 'effect: published', NULL),
+        ('audited', false, 'Original decision', 'review_required'),
+        ('audited-before-refusal', false, 'effect: draft superseded by a newer version — re-request publication', NULL),
+        ('claimed-before-ack', false, 'Human note · effect: published', 'review_required'),
+        ('retry-before-ack', false, ' · effect failed: response lost', 'review_required'),
+        ('retry-refused', false, ' · effect failed: response lost · effect: page no longer exists', NULL),
+        ('unrecognised', false, 'effect: some other action was published', NULL),
+        ('pending-at-drain', false, NULL, 'review_required'),
+        ('ordinary', false, 'effect: published', NULL),
+        ('rejected', false, 'effect: published', NULL),
+        ('v2', false, 'effect: published', NULL)
+      ) AS cases(specimen, inline, note, receipt)`
+    await tx.$executeRaw`UPDATE pg_temp.approval_requests SET status = 'expired' WHERE specimen = 'pending-at-drain'`
+    await tx.$executeRaw`UPDATE pg_temp.approval_requests SET status = 'rejected' WHERE specimen = 'rejected'`
+    await tx.$executeRaw`UPDATE pg_temp.approval_requests SET action = 'tool.invoke' WHERE specimen = 'ordinary'`
+    await tx.$executeRaw`UPDATE pg_temp.approval_requests SET action = 'knowledge.page.publish.v2' WHERE specimen = 'v2'`
+    await tx.$executeRaw`INSERT INTO pg_temp.audit_logs SELECT organization_id, 'approval', id::text, 'approval.approved',
+      'success', jsonb_build_object('action', action) FROM pg_temp.approval_requests WHERE specimen = 'inline'`
+    await tx.$executeRaw`INSERT INTO pg_temp.audit_logs SELECT organization_id, 'knowledge_page', 'page', 'kb.page.published',
+      'success', jsonb_build_object('approvalId', id, 'publishedVersionId', 'version')
+      FROM pg_temp.approval_requests WHERE specimen IN ('audited', 'audited-before-refusal')`
+    await tx.$executeRaw`INSERT INTO pg_temp.audit_logs
+      SELECT CASE WHEN mismatch = 'org' THEN gen_random_uuid() ELSE a.organization_id END, 'knowledge_page',
+        CASE WHEN mismatch = 'page' THEN 'another page' ELSE 'page' END, 'kb.page.published', 'success',
+        jsonb_build_object('approvalId', CASE WHEN mismatch = 'approval' THEN gen_random_uuid() ELSE a.id END,
+          'publishedVersionId', CASE WHEN mismatch = 'version' THEN 'another version' ELSE 'version' END)
+      FROM pg_temp.approval_requests a CROSS JOIN unnest(ARRAY['org','page','approval','version']) AS mismatch
+      WHERE a.specimen = 'claimed-before-ack'`
+    const history = () => tx.$queryRaw`SELECT specimen, status::text, resolution_note, effect_completed_at
+      FROM pg_temp.approval_requests ORDER BY specimen`
+    const before = await history()
+    await tx.$executeRawUnsafe(repair)
+    assert.deepEqual(await history(), before)
+    const rows = await tx.$queryRaw<{ specimen: string; outcome: string | null }[]>`
+      SELECT specimen, document_publication_outcome::text AS outcome FROM pg_temp.approval_requests`
+    assert.deepEqual(Object.fromEntries(rows.map(row => [row.specimen, row.outcome])), {
+      delivered: 'published', superseded: 'changed', missing: 'missing', malformed: 'review_required',
+      inline: 'missing', 'inline-no-ack': null, audited: 'published', 'audited-before-refusal': 'published',
+      'claimed-before-ack': null, 'retry-before-ack': null, 'retry-refused': null, unrecognised: null,
+      'pending-at-drain': 'review_required', ordinary: null, rejected: null, v2: null,
+    })
+  })
+})
+
+dbTest('an approved legacy intent without a receipt stays unknown in reads and cannot replay', async t => {
+  const f = await fixture(t)
+  const id = await f.ask()
+  await f.prisma.approvalRequest.update({ where: { id }, data: { action: 'knowledge.page.publish', status: 'approved',
+    resolverId: f.s.userId, resolution: 'approved', resolvedAt: new Date(), resolutionNote: 'Human note · effect: published' } })
+  const read = () => getApprovalRequest(f.prisma, id, f.resolver)
+  assert.equal((await read())?.documentPublicationOutcome, 'unknown')
+  await deliverApprovalEffect(f.prisma, id)
+  await deliverApprovalEffect(f.prisma, id)
+  assert.equal((await read())?.documentPublicationOutcome, 'unknown')
+  const list = await listApprovalRequests(f.prisma, f.resolver, { action: 'knowledge.page.publish' })
+  assert.equal(list.data.find(row => row.id === id)?.documentPublicationOutcome, 'unknown')
+  const stored = await f.prisma.approvalRequest.findUniqueOrThrow({ where: { id } })
+  assert.equal(stored.resolutionNote, 'Human note · effect: published')
+  assert.equal(stored.status, 'approved')
+  assert.ok(stored.effectCompletedAt)
+  assert.equal((await f.read()).publishedVersionId, null)
+  assert.equal(await f.prisma.knowledgeChangeJournal.count({ where: { pageId: f.page.id, kind: 'page_published' } }), 0)
 })
 
 dbTest('pressing a legacy card returns its terminal status and invalidates the other open cards', async t => {

@@ -35,6 +35,7 @@ enum NativeApprovalModel {
     case "missing": return "The document could not be found. This approval published nothing."
     case "review_required": return "Check the document and request a fresh review."
     case "processing": return "Approval received. Publication is pending."
+    case "unknown": return "The record does not show whether this version was published."
     default: return nil
     }
   }

@@ -109,6 +109,13 @@ try {
       assert.deepEqual(await page.evaluate(() => window.__ticketPublication.posts), [{ resolution: 'approved' }])
       await page.evaluate(() => window.__ticketPublication.releaseRead())
     }
+    const history = new URL(page.url())
+    history.search = '?decision=unknown'
+    await page.goto(history.href)
+    const historicalCard = page.getByTestId('approval-gate')
+    await historicalCard.getByText('The record does not show whether this version was published.', { exact: true }).waitFor()
+    assert.equal(await historicalCard.getByRole('button', { name: 'Approve', exact: true }).count(), 0)
+    assert.deepEqual(await page.evaluate(() => window.__ticketPublication.posts), [])
     await context.close()
     console.log(`${width}: exact preview, loaded screenshot gate, closed draft, private verification status passed`)
   }

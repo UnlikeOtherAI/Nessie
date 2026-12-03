@@ -68,6 +68,7 @@ check(!NativeApprovalModel.isLive(gate: gate("a"), approval: json(#"{"status":"p
 check(NativeApprovalModel.publicationMessage(json(#"{"status":"approved","documentPublicationOutcome":"changed"}"#))?.contains("changed or moved") == true, "changed draft")
 check(NativeApprovalModel.publicationMessage(json(#"{"status":"approved","documentPublicationOutcome":"denied"}"#))?.contains("access changed") == true, "lost rights")
 check(NativeApprovalModel.publicationMessage(json(#"{"status":"expired","documentPublicationOutcome":"review_required"}"#))?.contains("fresh review") == true, "legacy review")
+check(NativeApprovalModel.publicationMessage(json(#"{"status":"approved","documentPublicationOutcome":"unknown"}"#)) == "The record does not show whether this version was published.", "legacy decision without a receipt")
 check(NativeApprovalModel.publicationMessage(json(#"{"status":"approved","resolutionNote":"effect: published"}"#)) == nil, "ordinary approval has no publication receipt")
 
 // MARK: DeepCRM
