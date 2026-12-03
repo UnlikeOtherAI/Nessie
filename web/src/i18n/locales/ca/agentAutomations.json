@@ -31,6 +31,19 @@
       "<strong>Manual</strong> — només quan algú prem <strong>Executa ara</strong>."
     ]
   },
+  "ticketTriggerStatus": {
+    "title": "Estat del disparador del tiquet",
+    "text": "Una × vermella al costat del disparador en un tiquet assignat indica que la regla està inactiva. L’etiqueta d’estat n’indica el motiu."
+  },
+  "inboxReaders": {
+    "title": "Lectors de la safata d’entrada",
+    "items": [
+      "Obre el compte de correu connectat. A <strong>Accions de carpeta</strong>, tria un o més agents a <strong>Lectors de la safata d’entrada</strong>.",
+      "Si la safata hereta l’acció, cada agent seleccionat llegeix els missatges nous als quals té accés. Una acció específica de la safata té prioritat. Buida la llista per restaurar l’acció predeterminada de la bústia.",
+      "El propietari de la bústia privada en tria els lectors. Els administradors de l’equip gestionen els lectors de la bústia compartida.",
+      "Les respostes automàtiques requereixen un permís propi. Per canviar l’agent que respon al correu privat, atura les respostes automàtiques del disparador actual i autoritza el seu substitut. A Clients, pren el control de la conversa per respondre i reprèn les respostes per tornar-la a l’agent."
+    ]
+  },
   "schedule": {
     "title": "Posa un agent en una programació",
     "steps": [
@@ -72,7 +85,7 @@
       "<strong>Pausa</strong> l'atura fins que premis <strong>Reprèn</strong>. <strong>Edita</strong> el canvia. Si poses en pausa un activador de documents, les revisions en cua no començaran. Quan una programació arriba a la data de fi prevista, l’última execució programada encara es pot dur a terme.",
       "Una programació configurada per executar-se una sola vegada passa a <strong>Fet</strong> quan ha passat l’hora: una línia amb quan s’ha executat i com ha acabat. Prem la línia per obrir-la. Per tornar-la a executar, prem <strong>Edita</strong> a la seva pàgina i posa-li una hora nova; tornarà a estar entre les programacions actives.",
       "A la pestanya <strong>Disparadors</strong> d’un agent sempre es mostren tots els disparadors actius, per sobre dels fets. La llista de fets es pagina; canvia de pàgina a la part inferior. A <strong>Automatitzacions</strong>, el filtre <strong>Fet</strong> mostra els disparadors acabats als quals tens accés.",
-      "<strong>Elimina el disparador</strong> el suprimeix per sempre. Un disparador que ja s’ha executat no es pot suprimir; pausa’l en lloc seu.",
+      "Eliminar un activador de tiquets conserva l’historial de feina. Posa en pausa els altres disparadors amb historial de lliuraments. Després de reprendre’l, obre el tiquet ja assignat i selecciona «Executa ara» al costat de l’activador. Les assignacions fetes durant la pausa no inicien la feina automàticament.",
       "Quan una programació s’atura sola, la seva pàgina explica per què i què cal fer. <strong>Torna a autoritzar</strong> la reinicia un cop has resolt la causa."
     ]
   },
@@ -81,8 +94,14 @@
     "steps": [
       "Obre el disparador pel nom. Per a una programació o un interval, comprova <strong>Propera execució</strong>. Un disparador pot estar <strong>Activat</strong> encara que l’última execució hagi fallat, així que comprova també el resultat més recent.",
       "A <strong>Entregues recents</strong>, troba l’hora i l’origen de l’intent. <strong>Entregat</strong> vol dir que s’ha iniciat una execució. Comprova l’estat de l’execució i la conversa de destinació per veure’n el resultat. <strong>Ha fallat</strong> en una entrega vol dir que l’execució no s’ha pogut iniciar. <strong>Omesa</strong> pot voler dir que no hi havia res a fer o que l’execució anterior encara continuava. Llegeix el motiu que hi ha al costat del resultat quan n’aparegui un.",
-      "Per a un intent més antic, fes servir <strong>Pàgina següent</strong> o canvia <strong>Elements per pàgina</strong>. Si el disparador necessita atenció, segueix les instruccions de la seva pàgina abans de tornar-ho a provar."
+      "Per a un intent més antic, fes servir <strong>Pàgina següent</strong> o canvia <strong>Elements per pàgina</strong>. Si el disparador necessita atenció, segueix les instruccions de la seva pàgina abans de tornar-ho a provar.",
+      "Obre el registre del procés de pensament de la conversa per veure quin activador ha iniciat l’execució, si hi tens accés."
     ]
+  },
+  "connectedSourceDoorways": "Si tens accés a la font, obre-la des de la pestanya Activadors de l’agent o des d’Iniciat per a l’execució.",
+  "oneTimeStarts": {
+    "title": "Execucions puntuals",
+    "text": "Quan inicies una tasca pendent o un flux de treball instal·lat, se’n registra un lliurament únic a Administració → Automatitzacions. Només la persona que l’ha iniciat pot veure el registre d’inici en aquest equip. Obre el disparador manual per veure’l. Consulta l’execució original per veure’n el resultat i el treball que ha iniciat. Enviar un missatge normal al xat no requereix cap disparador."
   },
   "subscriptions": {
     "title": "Rep les actualitzacions d’un agent per correu electrònic",

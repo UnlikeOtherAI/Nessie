@@ -248,3 +248,11 @@ Then, signed in:
   refusal — resolution is a lookup, and the switch that follows is the check.
 - `https://acme.nessie.works` opens your team there if you have exactly one,
   and Acme's directory of your teams if you have several.
+
+## Customer-owned team addresses
+
+The org administrator saves one custom hostname per selected team in **Admin → Enterprise**. Saving produces a team-specific TXT challenge. Test DNS checks the public routing record and that challenge before activating the address. Changing the pending name keeps the previous verified address until the replacement passes. Disconnecting removes the entry immediately. The canonical team address remains available throughout.
+
+Run `infrastructure/edge/enterprise-domains.Caddyfile` on a dedicated HTTPS listener with persistent Caddy certificate storage and public ports 80 and 443. Give it private connectivity to the Nessie API and the existing `NESSIE_TLS_CHECK_KEY`. Set `NESSIE_CUSTOM_DOMAIN_TARGET` on the API to the DNS hostname pointing at **that listener**. Keep the shared production Caddy dispatcher serving its other products on their existing listener.
+
+The ingress asks the API before issuing a certificate. Each visit resolves the active binding and obtains the current canonical team path through UOA. Sign-in and the authenticated app run on that canonical address. A DNS test confirms DNS only. Verify a new HTTPS visit from a signed-out browser and check the selected team after login. Repeat with the original team link.

@@ -206,7 +206,8 @@
         "advanced": "Advanced",
         "superUsers": "Super users",
         "appearance": "Appearance",
-        "finance": "Finance"
+        "finance": "Finance",
+        "enterprise": "Enterprise"
       },
       "agentsHome": {
         "storeDescription": "Browse and add agents your team can use.",
@@ -256,7 +257,8 @@
         "modelProfiles": "Model profiles",
         "cloudBrowsers": "Cloud browsers",
         "safeguarding": "Safeguarding",
-        "finance": "Finance"
+        "finance": "Finance",
+        "enterprise": "Enterprise"
       },
       "moreInSection": "More in this area",
       "doorways": {

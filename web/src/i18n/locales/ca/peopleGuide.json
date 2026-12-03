@@ -313,6 +313,12 @@
         "La supervisió pertany a un equip. Un membre supervisat al teu equip no està supervisat als altres equips de l’organització.",
         "Si un membre supervisat passa a ser propietari o administrador, ningú no pot llegir-ne ja les converses."
       ]
+    },
+    "enterprise": {
+      "title": "Utilitza una adreça pròpia per a l’equip",
+      "steps": [
+        "A Admin → Enterprise, desa el domini, afegeix els registres DNS indicats i comprova el DNS. L’adreça original de l’equip continua funcionant."
+      ]
     }
   }
 }

@@ -313,6 +313,12 @@
         "Gözetim tek bir ekibe aittir. Ekibinizde gözetim altında olan bir üye, kuruluşun diğer ekiplerinde gözetim altında değildir.",
         "Gözetim altındaki bir üye sahip ya da yönetici olursa artık kimse konuşmalarını okuyamaz."
       ]
+    },
+    "enterprise": {
+      "title": "Ekibiniz için kendi adresinizi kullanın",
+      "steps": [
+        "Admin → Enterprise bölümünde alan adınızı kaydedin, gösterilen DNS kayıtlarını ekleyin ve DNS ayarlarını test edin. Ekibinizin eski adresi çalışmaya devam eder."
+      ]
     }
   }
 }

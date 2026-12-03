@@ -38,7 +38,8 @@
   "boardSettings": {
     "title": "Taulun asetukset",
     "text": [
-      "Avaa taulu ja valitse <strong>Määritä</strong> → <strong>Taulun asetukset…</strong>. Välilehdet ovat <strong>Yleiset</strong>, <strong>Sarakkeet</strong>, <strong>Seuraajat</strong>, <strong>Tunnisteet</strong>, <strong>Tyypit</strong> ja <strong>Yhdistetyt lähteet</strong>. Välilehdellä <strong>Yleiset</strong> nimeät taulun uudelleen, vaihdat sen kuvakkeen ja valitset <strong>Tee oletukseksi</strong>, jolloin projekti avautuu tälle taululle."
+      "Avaa taulu ja valitse <strong>Määritä</strong> → <strong>Taulun asetukset…</strong>. Välilehdet ovat <strong>Yleiset</strong>, <strong>Sarakkeet</strong>, <strong>Seuraajat</strong>, <strong>Tunnisteet</strong>, <strong>Tyypit</strong> ja <strong>Yhdistetyt lähteet</strong>. Välilehdellä <strong>Yleiset</strong> nimeät taulun uudelleen, vaihdat sen kuvakkeen ja valitset <strong>Tee oletukseksi</strong>, jolloin projekti avautuu tälle taululle.",
+      "Avaa taulun asetuksista Jakaminen ja paina jakopainiketta. Valitse ikkunassa tiimi, johon kuulut, ja anna katselu- tai muokkausoikeus. Toista jokaiselle tiimille. Taulukossa näkyvät kaikki tiimit, joilla on pääsy tauluun. Vain alkuperäinen tiimi voi muuttaa tai poistaa oikeuden kyseisen tiimin riviltä. Vastaanottajat avaavat taulun kohdasta Projektit → Selaa kaikkia projekteja."
     ]
   },
   "columns": {

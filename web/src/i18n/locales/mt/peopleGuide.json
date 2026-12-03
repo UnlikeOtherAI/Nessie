@@ -313,6 +313,12 @@
         "Is-superviżjoni tappartjeni lil tim wieħed. Membru taħt superviżjoni fit-tim tiegħek mhuwiex taħt superviżjoni fit-timijiet l-oħra tal-organizzazzjoni.",
         "Jekk membru taħt superviżjoni jsir sid jew amministratur, ħadd ma jista’ jibqa’ jaqra l-konversazzjonijiet tiegħu."
       ]
+    },
+    "enterprise": {
+      "title": "Uża indirizz għat-tim tiegħek",
+      "steps": [
+        "F’Admin → Enterprise, issejvja d-dominju, żid ir-rekords tad-DNS murija u ttestja d-DNS. L-indirizz oriġinali tat-tim jibqa’ jaħdem."
+      ]
     }
   }
 }

@@ -186,7 +186,7 @@ export class MicrosoftGraphClient {
     return body as MicrosoftGraphUser
   }
 
-  async wellKnownFolderId(accessToken: string, name: 'junkemail' | 'deleteditems' | 'sentitems'): Promise<string> {
+  async wellKnownFolderId(accessToken: string, name: 'inbox' | 'junkemail' | 'deleteditems' | 'sentitems'): Promise<string> {
     const { body } = await requestJson(this.fetchImpl, 'mailFolders.known',
       `${MICROSOFT_GRAPH_BASE}/me/mailFolders/${name}?$select=id`, { headers: bearer(accessToken) })
     const id = (body as MicrosoftMailFolder).id
@@ -255,8 +255,11 @@ export class MicrosoftGraphClient {
     if (status === 404 || status === 410) return null
     const message = body as MicrosoftMessage
     if (message.id !== id || !message.parentFolderId) return null
-    const automationExcluded = (await this.excludedMailFolderIds(accessToken)).includes(message.parentFolderId)
-    return { folderIds: [message.parentFolderId], automationExcluded,
+    const [excluded, inboxFolderId] = await Promise.all([
+      this.excludedMailFolderIds(accessToken), this.wellKnownFolderId(accessToken, 'inbox'),
+    ])
+    const automationExcluded = excluded.includes(message.parentFolderId)
+    return { folderIds: [message.parentFolderId], inboxFolderId, automationExcluded,
       excludedFolderIds: automationExcluded ? [message.parentFolderId] : [] }
   }
 

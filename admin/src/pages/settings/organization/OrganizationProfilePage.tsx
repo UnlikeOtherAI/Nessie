@@ -95,6 +95,9 @@ export const OrganizationProfilePage = ({ host }: { host?: SettingsTabHostProps 
         </SettingsGroup>
 
         <LogoPanel />
+        {organization?.nameManagedExternally && <SettingsGroup title={t('enterprise.title')}>
+          <SettingsLinkRow title={t('enterprise.domain')} to="/admin/enterprise" />
+        </SettingsGroup>}
         <SettingsGroup title={t('sso.title')}>
           <SettingsLinkRow title={t('sso.title')} description={t('sso.doorway')}
             to="/admin/security?tab=sso" />

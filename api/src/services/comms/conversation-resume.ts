@@ -4,7 +4,7 @@ import {
   CommsAgentWakeJobPayloadSchema,
   type AuthorizedActionContext,
 } from '@nessie/schemas'
-import { countChannelResponders, lockCommsConversation } from '@nessie/team-admin'
+import { countChannelResponders, lockCommsConversation, lockClientsEmailTakeover } from '@nessie/team-admin'
 import type { PrismaClient } from '@prisma/client'
 
 import { loadCommsConversationAccess } from './access.js'
@@ -27,19 +27,23 @@ export const resumeCommsConversationAutomation = async (
   // when a customer message is still owed an answer.
   const outcome = await prisma.$transaction(async (tx): Promise<ResumeOutcome> => {
     await lockCommsConversation(tx, conversationId)
+    await lockClientsEmailTakeover(tx, conversationId)
     const responders = await countChannelResponders(tx, { endpointIds })
     if (responders === 0) return 'no_responder'
     const current = await tx.commsConversation.findFirst({
       where: { id: conversationId, organizationId: actor.tenant.organizationId },
-      select: { revision: true, assignedUserId: true, automationPausedAt: true },
+      select: { revision: true, assignedUserId: true, automationPausedAt: true, replyOwnerAgentId: true },
     })
     if (!current || current.revision !== expectedRevision) return 'changed'
     // Nothing is paused and nobody holds it: automatic replies are already on.
-    if (!current.assignedUserId && !current.automationPausedAt) return { revision: current.revision }
+    if (!current.assignedUserId && !current.automationPausedAt && !current.replyOwnerAgentId) {
+      return { revision: current.revision }
+    }
     await tx.commsConversation.update({
       where: { id: conversationId },
       data: {
         assignedUserId: null,
+        replyOwnerAgentId: null,
         previousAssignedUserId: current.assignedUserId,
         automationPausedAt: null,
         automationPausedReason: null,

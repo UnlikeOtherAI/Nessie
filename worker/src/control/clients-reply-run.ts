@@ -1,4 +1,5 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
+import { QueueRetryAfterError } from '@nessie/runtime'
 import {
   AuthorizedActionContextSchema,
   CLIENTS_AGENT_REPLY_CAPS,
@@ -13,6 +14,7 @@ import {
   type CommsSourceAuthorityDeps,
   commsAgentRoleAuthorized,
   smsAgentGrantAuthorized,
+  sharedMailboxIsActive,
   ensureCommsConversationThread,
   findChannelResponder,
   lockCommsConversation,
@@ -22,6 +24,7 @@ import {
   type CommsAgentArrival,
 } from '@nessie/team-admin'
 
+import { recordManagedMailDelivery } from '@nessie/team-admin'
 import { prepareClientsAnswerSource } from './clients-answer-source.js'
 import { buildAgentActorContext, startAgentRun } from './agent-run-start.js'
 import {
@@ -131,7 +134,7 @@ export const prepareClientsReplyAuthority = async (
 export const queueClientsReplyRun = async (
   tx: Prisma.TransactionClient,
   arrival: CommsAgentArrival,
-  options: { now?: Date; questionAnswerId?: string;
+  options: { now?: Date; questionAnswerId?: string; manualWake?: boolean;
     /** A settled customer service request whose result this wake tells the customer. */
     serviceRequestId?: string;
     /** A customer run's own `return_at` entry, due now (docs/standards/clients-records.md). */
@@ -165,7 +168,9 @@ export const queueClientsReplyRun = async (
       where: { id: arrival.endpointId, organizationId: arrival.organizationId },
       select: {
         id: true, organizationId: true, teamId: true, label: true, provider: true, status: true,
-        roomChannelId: true, monitorUserId: true,
+        roomChannelId: true, monitorUserId: true, gmailProviderAccountId: true,
+        gmailConnection: { select: { teamId: true, ownerUserId: true, providerAccountId: true, status: true,
+          mailAutomationSettings: true } },
         mailboxConnection: { select: { status: true, teamId: true, mailAutomationSettings: true } },
         metaPageConnection: { select: { status: true } },
         smsAllocations: { where: { endedAt: null }, select: { number: { select: {
@@ -177,7 +182,8 @@ export const queueClientsReplyRun = async (
     findChannelResponder(tx, arrival.endpointId),
     tx.commsConversation.findFirst({
       where: { id: arrival.conversationId, organizationId: arrival.organizationId },
-      select: { id: true, assignedUserId: true, automationPausedAt: true, state: true, agentThreadId: true },
+      select: { id: true, assignedUserId: true, automationPausedAt: true, state: true,
+        agentThreadId: true, replyOwnerAgentId: true, sendFenceRevision: true },
     }),
     tx.commsStream.findFirst({ where: { id: arrival.streamId, endpointId: arrival.endpointId,
       conversations: { some: { conversationId: arrival.conversationId } } },
@@ -190,6 +196,7 @@ export const queueClientsReplyRun = async (
   // A person always wins: an assigned or paused conversation wakes nobody.
   if (conversation.assignedUserId) return skipped('person_owns')
   if (conversation.automationPausedAt) return skipped('paused')
+  if (conversation.replyOwnerAgentId && conversation.replyOwnerAgentId !== responder.agentId) return skipped('authority_lost')
   const smsNumber = endpoint.smsAllocations[0]?.number
   // A website chat has no provider to connect: its widget is the whole of it.
   const providerReady = endpoint.provider === 'web'
@@ -197,8 +204,7 @@ export const queueClientsReplyRun = async (
     : endpoint.provider === 'sms'
     ? smsNumber?.status === 'active' && smsNumber.routingReady && smsNumber.registrationReady
     : endpoint.provider === 'email'
-      ? endpoint.mailboxConnection?.status === 'active'
-        && endpoint.mailboxConnection.teamId === endpoint.teamId && endpoint.monitorUserId !== null
+      ? sharedMailboxIsActive(endpoint) && endpoint.monitorUserId !== null
       : endpoint.metaPageConnection?.status === 'active'
   if (endpoint.status !== 'active' || !providerReady) {
     return skipped('channel_not_sending')
@@ -212,7 +218,8 @@ export const queueClientsReplyRun = async (
     if (!window || window.state === 'closed') return skipped('reply_window_closed')
   }
   if (endpoint.provider === 'email') {
-    if (!clientsResponderOwnsMailArrival(endpoint.mailboxConnection?.mailAutomationSettings, endpoint.teamId,
+    if (!clientsResponderOwnsMailArrival(endpoint.mailboxConnection?.mailAutomationSettings
+      ?? endpoint.gmailConnection?.mailAutomationSettings, endpoint.teamId,
       stream?.providerFolderId ?? 'INBOX', responder.agentId, stream?.mailAutomationExcluded)) {
       return skipped('automation_disabled')
     }
@@ -285,6 +292,18 @@ export const queueClientsReplyRun = async (
   })) {
     return { kind: 'folded' }
   }
+  if (!responder.accessId) return skipped('authority_lost')
+  const delivery = await recordManagedMailDelivery(tx, { source: CLIENTS_REPLY_PURPOSE,
+    sourceId: responder.accessId, agentId: responder.agentId, channelId: room.id, now,
+    dedupeKey: questionAnswer ? `answer:${questionAnswer.id}` : serviceResult ? `service-result:${serviceResult.id}`
+      : returnVisit ? `return:${returnVisit.id}` : options.manualWake ? `resume:${arrival.messageId}:${conversation.sendFenceRevision}`
+        : `inbound:${arrival.messageId}`,
+    payload: { endpointId: endpoint.id, conversationId: conversation.id, messageId: arrival.messageId } })
+  if (!delivery) return { kind: 'folded' }
+  if (endpoint.provider === 'email' && !conversation.replyOwnerAgentId) {
+    await tx.commsConversation.update({ where: { id: conversation.id },
+      data: { replyOwnerAgentId: responder.agentId } })
+  }
   const facts = await loadClientsKickoffFacts(tx, { conversationId: conversation.id, agentId: responder.agentId })
   const kickoff = await tx.message.create({
     data: {
@@ -318,7 +337,7 @@ export const queueClientsReplyRun = async (
   const claim = await claimThreadRunOrPend(tx, {
     agentId: responder.agentId,
     threadId,
-    pending: { actorContext, channelId: room.id, interactive: false, messageId: kickoff.id, replyPlacement: 'channel' },
+    pending: { actorContext, channelId: room.id, interactive: false, messageId: kickoff.id, replyPlacement: 'channel', ...delivery },
   })
   if (claim === 'claimed') {
     await startAgentRun(tx, {
@@ -327,6 +346,7 @@ export const queueClientsReplyRun = async (
       channelId: room.id,
       messageId: kickoff.id,
       organizationId: endpoint.organizationId,
+      ...delivery,
       purpose: `Client reply: ${customerLabel}`,
       threadId,
     })
@@ -345,39 +365,44 @@ export const wakeClientsConversation = async (
   payload: CommsAgentWakeJobPayload,
   deps: CommsSourceAuthorityDeps = {},
 ): Promise<ClientsReplyRunOutcome | null> => {
-  const link = await prisma.commsConversationStream.findFirst({ where: { conversationId: payload.conversationId },
-    orderBy: { streamId: 'asc' }, select: { stream: { select: { endpointId: true } } } })
-  const authority = link ? await prepareClientsReplyAuthority(prisma, link.stream.endpointId, deps) : undefined
+  const readOwed = (client: PrismaClient | Prisma.TransactionClient) => client.commsMessage.findFirst({
+    where: {
+      conversationId: payload.conversationId, kind: 'inbound',
+      importedAt: null, ...(payload.serviceRequestId || payload.recordEntryId ? {} : { repliedAt: null }),
+      noReplyNeededAt: null, ...(payload.recordEntryId ? { providerDeletedAt: null } : {}),
+    },
+    orderBy: [{ occurredAt: 'desc' }, { id: 'desc' }],
+    select: { id: true, streamId: true, stream: { select: { endpointId: true } } },
+  })
+  const initial = await readOwed(prisma)
+  const endpointId = initial?.stream?.endpointId
+  const authority = endpointId ? await prepareClientsReplyAuthority(prisma, endpointId, deps) : undefined
   const answerAuthority = payload.questionAnswerId && authority?.binding
     ? await prepareClientsAnswerSource(prisma, { questionId: payload.questionAnswerId,
       organizationId: authority.binding.organizationId, teamId: authority.binding.teamId }, deps) : undefined
   return prisma.$transaction(async (tx) => {
-  const locked = await lockCommsConversation(tx, payload.conversationId)
-  if (!locked) return null
+  const locked = await lockCommsConversation(tx, payload.conversationId, initial?.streamId ?? undefined)
+  if (!locked) {
+    if (initial?.streamId) throw new QueueRetryAfterError('Clients reply stream moved', 1000)
+    return null
+  }
   const [conversation, owed] = await Promise.all([
     tx.commsConversation.findUniqueOrThrow({
       where: { id: payload.conversationId }, select: { organizationId: true },
     }),
-    tx.commsMessage.findFirst({
-      where: {
-        conversationId: payload.conversationId, kind: 'inbound',
-        // A service result is owed even when the agent already told the customer to wait; a return
-        // follows the agent's own reply.
-        importedAt: null, ...(payload.serviceRequestId || payload.recordEntryId ? {} : { repliedAt: null }),
-        noReplyNeededAt: null, ...(payload.recordEntryId ? { providerDeletedAt: null } : {}),
-      },
-      orderBy: [{ occurredAt: 'desc' }, { id: 'desc' }],
-      select: { id: true, streamId: true },
-    }),
+    readOwed(tx),
   ])
-  const outcome = owed?.streamId ? await queueClientsReplyRun(tx, {
+  if (owed?.streamId && (owed.streamId !== locked.streamId || owed.stream?.endpointId !== endpointId)) {
+    throw new QueueRetryAfterError('Clients reply stream moved', 1000)
+  }
+  const outcome = owed?.streamId && endpointId ? await queueClientsReplyRun(tx, {
     organizationId: conversation.organizationId,
-    endpointId: locked.endpointId,
+    endpointId,
     conversationId: payload.conversationId,
     streamId: owed.streamId,
     messageId: owed.id,
   }, { questionAnswerId: payload.questionAnswerId, serviceRequestId: payload.serviceRequestId,
-    recordEntryId: payload.recordEntryId, authority, answerAuthority }) : null
+    recordEntryId: payload.recordEntryId, manualWake: true, authority, answerAuthority }) : null
   // A return that did not wake the agent ends once, with the structural reason, and is never retried.
   if (payload.recordEntryId && outcome?.kind !== 'started' && outcome?.kind !== 'pended') {
     await tx.commsRecordEntry.updateMany({ where: { id: payload.recordEntryId, status: 'scheduled' },

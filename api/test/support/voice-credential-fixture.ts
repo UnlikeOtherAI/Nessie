@@ -61,7 +61,7 @@ export const withVoiceCredentialSeed = async (
 
 export const bindVoiceCredentialSeed = async (prisma: PrismaClient, seeded: VoiceCredentialSeed) => {
   const identity = { subject: `subject-${seeded.userId}`, organizationId: `uoa-${seeded.organizationId}`,
-    teamId: 'uoa-team-a', tokenVersion: 4, assuranceCredentialId: randomUUID() }
+    teamId: `uoa-${seeded.teamId}`, tokenVersion: 4, assuranceCredentialId: randomUUID() }
   await prisma.organization.update({ where: { id: seeded.organizationId },
     data: { externalOrgId: identity.organizationId, name: null } })
   await prisma.team.update({ where: { id: seeded.teamId },

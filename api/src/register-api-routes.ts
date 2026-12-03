@@ -92,6 +92,7 @@ import { registerCommsCustomerAuthorityRoutes } from './routes/comms/customer-au
 import { registerCustomerCommsEndpointRoutes } from './routes/customer-comms-endpoints.js'
 import { registerCustomerCommsEndpointLifecycleRoutes } from './routes/customer-comms-endpoint-lifecycle.js'
 import { registerClientsSmsRoutes } from './routes/comms/clients-sms.js'
+import { registerAppleBusiness } from './routes/comms/apple-business.js'
 import { registerWhatsAppConnectRoutes } from './routes/comms/whatsapp-connect.js'
 import { registerCommsMetaConnectRoutes } from './routes/comms/meta-connect.js'
 import { resolveCommsMetaRuntime } from './routes/comms/meta-runtime.js'
@@ -304,7 +305,6 @@ export const registerApiRoutes = (
   registerTableTransferRoutes(app, deps)
   registerCommsImportSourceRoutes(app, deps, { apps: readImportSourceApps(process.env) })
   registerCommsContactRoutes(app, deps)
-  registerCommsContactAgentRoute(app, deps)
   const translation = createCommsTranslationActions(deps, app.log)
   registerCommsTranslationRoutes(app, deps, translation)
   registerCommsConversationTicketRoutes(app, deps)
@@ -357,13 +357,15 @@ export const registerApiRoutes = (
   const whatsappTemplates = resolveWhatsAppTemplateRuntime(process.env,
     { warn: (message) => app.log.warn(message) })
   // After the Clients runtimes, which its Clients tools share with the routes above.
-  registerMcpEndpointRoutes(app, deps, spreadsheetContext,
-    createMcpClientsRuntime(deps, { meta: commsMeta, sms: commsSms, stages: commsStages,
-      lifecycle: commsLifecycle,
-      logger: app.log, translation, whatsapp: whatsappTemplates, outboxTransport: overrides.outboxTransport,
-      resolveTelephoneModel }), undefined, memories)
+  const mcpClients = createMcpClientsRuntime(deps, { meta: commsMeta, sms: commsSms, stages: commsStages,
+    lifecycle: commsLifecycle, logger: app.log, translation, whatsapp: whatsappTemplates,
+    outboxTransport: overrides.outboxTransport, resolveTelephoneModel })
+  registerMcpEndpointRoutes(app, deps, spreadsheetContext, mcpClients, undefined, memories)
+  // An agent's Clients tools reach the rest of Clients through those same tools and that same runtime.
+  registerCommsContactAgentRoute(app, deps, mcpClients)
   registerCommsMetaConnectRoutes(app, deps, commsMeta)
   registerClientsSmsRoutes(app, deps)
+  registerAppleBusiness(app, deps)
   registerWhatsAppConnectRoutes(app, deps, commsMeta)
   // WhatsApp template approval: the AWS End User Messaging Social client is read once, here.
   registerOutreachWhatsAppTemplateRoutes(app, deps, whatsappTemplates)

@@ -6,4 +6,5 @@
 export const runKeys = {
   all: ['runs'] as const,
   active: ['runs', 'active'] as const,
+  startedBy: (generation: string, runId: string) => ['runs', 'started-by', generation, runId] as const,
 }

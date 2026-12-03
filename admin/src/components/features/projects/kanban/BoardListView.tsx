@@ -1,3 +1,5 @@
+import type { InactiveAssignmentRule } from '@nessie/schemas'
+import { InactiveAssignmentRules } from '../../ticket-work/InactiveAssignmentRules'
 import { useId, useMemo } from 'react'
 import type { BoardCardDisplayRecord } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
@@ -38,6 +40,7 @@ type RowContext = {
   onAddToEpic: ((epicId: string) => void) | undefined
   onOpenTask: (task: { id: string }) => void
   toggle: (epicId: string) => void
+  inactiveAssignmentsByTask: ReadonlyMap<string, readonly InactiveAssignmentRule[]>
   workByTask: ReadonlyMap<string, TicketWorkCardRecord | DelegatedTicketCard>
 }
 
@@ -80,6 +83,10 @@ export const BoardListView = ({
     ),
     [ticketWork],
   )
+  const inactiveAssignmentsByTask = useMemo(
+    () => new Map((ticketWork?.inactiveAssignments ?? []).map(({ taskId, rules }) => [taskId, rules] as const)),
+    [ticketWork],
+  )
   const folded = epicIdsWithTickets(tree)
   const allCollapsed = folded.length > 0 && folded.every((id) => collapsed.has(id))
   const context: RowContext = {
@@ -87,6 +94,7 @@ export const BoardListView = ({
     onAddToEpic,
     onOpenTask,
     toggle,
+    inactiveAssignmentsByTask,
     workByTask,
   }
 
@@ -130,6 +138,7 @@ const BoardListItem = ({ context, node }: { context: RowContext; node: Node }) =
   const hasChildren = node.children.length > 0
   const canAdd = context.onAddToEpic && node.epic && isOpen(node.epic)
   const work = row.kind === 'ticket' ? context.workByTask.get(row.task.id) : undefined
+  const inactiveRules = row.kind === 'ticket' ? context.inactiveAssignmentsByTask.get(row.task.id) : undefined
 
   return (
     <li className="board-list-item" data-board-list-item={node.id}>
@@ -179,6 +188,11 @@ const BoardListItem = ({ context, node }: { context: RowContext; node: Node }) =
               <TicketPriorityGlyph priority={row.task.priority} />
               {row.task.dueDate ? <TicketDuePill dueDate={row.task.dueDate} /> : null}
               {work ? <TicketWorkCardDot work={work} /> : null}
+            </span>
+          ) : null}
+          {inactiveRules?.length ? (
+            <span className="flex max-w-[40%] shrink-0 flex-col gap-1">
+              <InactiveAssignmentRules rules={inactiveRules} />
             </span>
           ) : null}
         </button>

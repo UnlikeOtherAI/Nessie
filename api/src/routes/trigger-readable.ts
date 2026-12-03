@@ -1,13 +1,17 @@
 import { isAdminActor } from '@nessie/schemas'
 import { projectInTeamWhere, selectedTeamIdOf } from '@nessie/db'
+import type { Prisma } from '@prisma/client'
 
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { canActorEditProjectBoards, installHooksFor,
-  isOwnEmailReplyTrigger, readOwnPersonalAssistantTriggerHolder } from '@nessie/team-admin'
+  hasMailRoutingTrigger, isOwnEmailReplyTrigger, readOwnPersonalAssistantTriggerHolder } from '@nessie/team-admin'
 import { z } from 'zod'
+import { manualStartDeliveryWhere, manualStartViewer, ownManualStartDeliveryWhere,
+  withoutManualStarts } from '../services/manual-start-visibility.js'
 
 import { mapTriggerRecord, TRIGGER_ADMIN_AUDIENCE } from '../services/trigger-shared.js'
-import { triggerOperationScope, triggerOperationWhere, triggerRevisionWhere } from '../services/trigger-operation-scope.js'
+import { triggerOperationScope, triggerOperationWhere, triggerRevisionWhere,
+  type TriggerOperationScope } from '../services/trigger-operation-scope.js'
 import type { RouteDeps } from './types.js'
 import { PersonalAutomationAuthorizationError, readPrivatePersonalAutomation }
   from '../services/personal-automation-source.js'
@@ -37,12 +41,36 @@ export const createTriggerReader = (deps: Pick<RouteDeps, 'isTriggerAccessibleTo
   async (actorContext: AuthorizedActionContext, triggerId: string) => {
     if (!TriggerIdSchema.safeParse(triggerId).success) return null
     const scope = triggerOperationScope(actorContext, triggerId)
-    const row = await deps.prisma.agentTrigger.findFirst({ where: triggerOperationWhere(scope) })
+    const mailboxScope = { ...scope, includeRetiredMailbox: true as const }
+    const row = await deps.prisma.agentTrigger.findFirst({ where: triggerOperationWhere(mailboxScope) })
     if (!row) return null
-    const readCurrent = async (audience?: typeof TRIGGER_ADMIN_AUDIENCE) => {
-      const current = await deps.prisma.agentTrigger.findFirst({ where: triggerOperationWhere(scope,
-        triggerRevisionWhere(row), { updatedAt: row.updatedAt }) })
-      return current ? { record: mapTriggerRecord(current, audience), scope } : null
+    const readCurrent = async (options: {
+      scope?: TriggerOperationScope
+      audience?: typeof TRIGGER_ADMIN_AUDIENCE
+      receipt?: Prisma.AgentTriggerDeliveryWhereInput
+    } = {}) => {
+      const readScope = options.scope ?? scope
+      const current = await deps.prisma.agentTrigger.findFirst({ where: triggerOperationWhere(readScope,
+        triggerRevisionWhere(row), { updatedAt: row.updatedAt }, options.receipt
+          ? { deliveries: { some: options.receipt } } : withoutManualStarts) })
+      return current ? { record: { ...mapTriggerRecord(current, options.audience),
+        ...(options.receipt ? { privateManualStart: true } : {}) }, scope: readScope } : null
+    }
+    if (hasMailRoutingTrigger(row.config)) {
+      if (!row.agentId || !await deps.isTriggerAccessibleToActor(actorContext, { id: row.id, agentId: row.agentId })) {
+        return null
+      }
+      return readCurrent({ scope: mailboxScope })
+    }
+    if (row.type === 'manual') {
+      const viewer = manualStartViewer(actorContext)
+      const receipt = await deps.prisma.agentTriggerDelivery.findFirst({
+        where: { triggerId, ...manualStartDeliveryWhere },
+        select: { id: true },
+      })
+      if (receipt) {
+        return viewer ? readCurrent({ receipt: { id: receipt.id, ...ownManualStartDeliveryWhere(viewer) } }) : null
+      }
     }
     // A saved legacy email notification remains its PA author's own. Reading
     // it adds neither a stamped email source nor any automatic-reply approval.
@@ -59,7 +87,8 @@ export const createTriggerReader = (deps: Pick<RouteDeps, 'isTriggerAccessibleTo
     }
     if (isAdminActor(actorContext)) {
       const record = mapTriggerRecord(row, TRIGGER_ADMIN_AUDIENCE)
-      return (await deps.isTriggerAccessibleToActor(actorContext, record)) ? readCurrent(TRIGGER_ADMIN_AUDIENCE) : null
+      return (await deps.isTriggerAccessibleToActor(actorContext, record))
+        ? readCurrent({ audience: TRIGGER_ADMIN_AUDIENCE }) : null
     }
     if (row.type === 'scheduled' && actorContext.actor.actorType === 'user') {
       const record = mapTriggerRecord(row)

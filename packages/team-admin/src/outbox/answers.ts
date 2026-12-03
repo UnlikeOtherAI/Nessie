@@ -1,3 +1,4 @@
+import { OutboxChannelSchema } from '@nessie/schemas'
 import { createHash } from 'node:crypto'
 import { Prisma } from '@prisma/client'
 import type { OutboxItemSendBack, OutboxItemUpdate } from '@nessie/schemas'
@@ -20,7 +21,7 @@ type Tx = Prisma.TransactionClient
 
 const requireStatus = requireOutboxStatus
 
-const channelOf = (row: OutboxItemRow) => (row.channel === 'sms' ? 'sms' : 'email') as 'sms' | 'email'
+const channelOf = (row: OutboxItemRow) => OutboxChannelSchema.parse(row.channel)
 
 /** The words a person changed while it waits for review; nothing else moves. */
 export const updateOutboxItemMessage = async (

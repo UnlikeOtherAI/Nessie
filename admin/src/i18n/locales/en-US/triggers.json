@@ -40,6 +40,8 @@
     "done": "Done"
   },
   "detail": {
+    "privateManualStart": "Private manual start",
+    "privateManualStartDescription": "Only you can see this start receipt in this team.",
     "takeOverOwner": "Someone else authorized this trigger. Take over its authorisation to restart it with the agent’s access.",
     "takeOverTeam": "Switch to the team where this trigger was set up to reauthorize it.",
     "back": "Back to Triggers",
@@ -66,6 +68,10 @@
     "stopped": "This trigger has stopped",
     "takeOver": "Take over and reauthorize",
     "fired": "Trigger fired — the run appears under recent deliveries below.",
+    "ticketTriggerRemoved": "Trigger removed",
+    "noAssignmentTrigger": "No trigger was configured for this assignment.",
+    "ticketStartQueued": "Ticket start queued.",
+    "deleteTicketWarning": "This stops the ticket automation and keeps its work history.",
     "deleteWarning": "Deleting a trigger cannot be undone. A trigger with delivery history cannot be deleted; pause it instead.",
     "deleteTitle": "Delete this trigger?",
     "backToAutomations": "Back to Automations",
@@ -997,6 +1003,13 @@
         }
       }
     }
+  },
+  "managedSource": {
+    "title": "Connected sources",
+    "guestBooking": "Guest booking",
+    "responder": "Clients channel responder",
+    "service": "Clients service request",
+    "inbound": "Incoming agent email"
   },
   "emailReceived": {
     "readAccessRequired": "This agent needs mailbox read access and enabled mail tools before it can review arrivals.",

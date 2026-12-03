@@ -75,6 +75,7 @@ export type ConnectResult = {
  */
 export type MailAutomationPlacement = {
   folderIds: string[]; automationExcluded: boolean; excludedFolderIds?: string[]
+  inboxFolderId?: string
 }
 
 export interface CommunicationsConnector {

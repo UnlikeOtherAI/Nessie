@@ -22,7 +22,7 @@ const googleSignIn = (): ConnectResult => {
 
 const recordFor = async (prisma: PrismaClient, endpointId: string, viewerId: string, isAdmin = false) =>
   commsEndpointRecord(await prisma.commsEndpoint.findUniqueOrThrow({ where: { id: endpointId },
-    include: commsEndpointRecordInclude(viewerId) }), { isAdmin })
+    include: commsEndpointRecordInclude(viewerId) }), { isAdmin, userId: viewerId })
 
 dbTest('a shared Gmail says when it needs its owner again; Disconnect unbinds the Team channel, sharing rebinds it', () =>
   withFixture(async fixture => {

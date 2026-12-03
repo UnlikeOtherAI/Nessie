@@ -31,6 +31,19 @@
       "<strong>Manual</strong> — hanya saat seseorang menekan <strong>Jalankan sekarang</strong>."
     ]
   },
+  "ticketTriggerStatus": {
+    "title": "Status pemicu tiket",
+    "text": "Tanda × merah di samping pemicu pada tiket yang sudah ditugaskan menunjukkan bahwa aturannya tidak aktif. Lihat status di sampingnya untuk mengetahui alasannya."
+  },
+  "inboxReaders": {
+    "title": "Pembaca kotak masuk",
+    "items": [
+      "Buka akun email yang terhubung. Di <strong>Tindakan folder</strong>, pilih satu atau beberapa agen di <strong>Pembaca kotak masuk</strong>.",
+      "Jika kotak masuk mewarisi tindakan, setiap agen terpilih membaca email baru yang dapat diaksesnya. Tindakan khusus kotak masuk diutamakan. Kosongkan daftar untuk memulihkan tindakan default kotak surat.",
+      "Pemilik kotak surat pribadi memilih siapa yang membacanya. Admin tim memilih pembaca kotak surat bersama.",
+      "Balasan otomatis memerlukan izin tersendiri. Untuk mengganti agen yang membalas email pribadi, hentikan balasan otomatis pada pemicu saat ini dan beri izin kepada penggantinya. Di Clients, ambil alih percakapan untuk membalas sendiri. Lanjutkan balasan untuk menyerahkannya kembali kepada agen."
+    ]
+  },
   "schedule": {
     "title": "Jadwalkan agen",
     "steps": [
@@ -72,7 +85,7 @@
       "<strong>Jeda</strong> menghentikannya sampai Anda menekan <strong>Lanjutkan</strong>. <strong>Edit</strong> mengubahnya. Jika Anda menjeda pemicu dokumen, peninjauan yang masih dalam antrean tidak akan dimulai. Saat jadwal mencapai waktu berakhirnya, tugas terakhir yang sudah dijadwalkan masih bisa berjalan.",
       "Jadwal yang diatur untuk berjalan sekali akan pindah ke <strong>Selesai</strong> setelah waktunya lewat: satu baris berisi waktu eksekusinya dan hasil akhirnya. Tekan barisnya untuk membukanya. Untuk menjalankannya lagi, tekan <strong>Edit</strong> di halamannya dan beri waktu baru; jadwal akan kembali ke daftar jadwal aktif.",
       "Di tab <strong>Pemicu</strong> agen, pemicu aktif selalu ditampilkan semuanya di atas pemicu yang sudah selesai. Daftar yang selesai dibagi per halaman; ganti halaman di bagian bawah. Di <strong>Otomatisasi</strong>, filter <strong>Selesai</strong> menampilkan pemicu selesai yang dapat Anda akses.",
-      "<strong>Hapus pemicu</strong> menghapusnya secara permanen. Pemicu yang sudah pernah berjalan tidak dapat dihapus; jeda saja.",
+      "Menghapus pemicu tiket tetap menyimpan riwayat pekerjaan. Jeda pemicu lain yang memiliki riwayat pengiriman. Setelah melanjutkan pemicu, buka tiket yang sudah ditugaskan dan pilih Jalankan sekarang di samping pemicu. Penugasan saat dijeda tidak memulai pekerjaan secara otomatis.",
       "Ketika jadwal berhenti dengan sendirinya, halamannya menjelaskan sebabnya dan apa yang perlu dilakukan. <strong>Otorisasi ulang</strong> memulainya kembali setelah penyebabnya diperbaiki."
     ]
   },
@@ -81,8 +94,14 @@
     "steps": [
       "Buka pemicu berdasarkan namanya. Untuk jadwal atau interval, periksa <strong>Proses berikutnya</strong>. Pemicu dapat tetap <strong>Aktif</strong> meskipun proses terakhirnya gagal, jadi periksa juga hasil terbaru.",
       "Di bagian <strong>Pengiriman terbaru</strong>, temukan waktu dan sumber percobaan. <strong>Terkirim</strong> berarti proses telah dimulai. Periksa status proses dan percakapan tujuan untuk melihat hasilnya. <strong>Gagal</strong> pada pengiriman berarti proses tidak dapat dimulai. <strong>Dilewati</strong> dapat berarti tidak ada yang perlu dilakukan atau proses sebelumnya masih berlangsung. Baca alasan di samping hasil jika muncul.",
-      "Untuk percobaan yang lebih lama, gunakan <strong>Halaman berikutnya</strong> atau ubah <strong>Item per halaman</strong>. Jika pemicu memerlukan perhatian, ikuti petunjuk di halamannya sebelum mencoba lagi."
+      "Untuk percobaan yang lebih lama, gunakan <strong>Halaman berikutnya</strong> atau ubah <strong>Item per halaman</strong>. Jika pemicu memerlukan perhatian, ikuti petunjuk di halamannya sebelum mencoba lagi.",
+      "Buka log proses berpikir di percakapan untuk melihat pemicu yang memulai proses, jika Anda memiliki akses ke pemicu itu."
     ]
+  },
+  "connectedSourceDoorways": "Jika Anda memiliki akses ke sumber, buka dari tab Pemicu agen atau dari bagian Dimulai oleh pada eksekusi.",
+  "oneTimeStarts": {
+    "title": "Mulai satu kali",
+    "text": "Menjalankan tugas atau alur kerja yang terpasang mencatat pengiriman satu kali di Admin → Otomatisasi. Hanya orang yang memulai proses yang dapat melihat bukti pemulaannya di tim tersebut. Buka pemicu manual untuk melihatnya. Lihat proses awal untuk mengetahui hasil dan pekerjaan yang dimulainya. Pesan chat biasa tidak memerlukan pemicu."
   },
   "subscriptions": {
     "title": "Dapatkan pembaruan agen melalui email",

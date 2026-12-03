@@ -13,9 +13,8 @@ import type { AppConfig } from './server-context.js'
  *     X-Forwarded-* header cannot steer a callback elsewhere.
  *  2. Local/dev mode with no configured public URL — fall back to Fastify's
  *     trust-proxy-scoped `request.protocol` / `request.hostname`. These honour
- *     X-Forwarded-* ONLY when the socket peer matches the configured
- *     `trustedProxyHops` count (`createFastifyTrustProxyConfig`), never on a
- *     raw direct connection.
+ *     forwarded host and protocol only when the immediate socket peer is
+ *     trusted (`createFastifyTrustProxyConfig`).
  *
  * Raw `x-forwarded-proto` / `x-forwarded-host` / `host` header reads are
  * banned outside the trust-proxy plumbing by ESLint (`no-restricted-syntax`

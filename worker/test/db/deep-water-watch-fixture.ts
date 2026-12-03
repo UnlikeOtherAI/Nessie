@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { Readable } from 'node:stream'
 
 import { PrismaClient } from '@prisma/client'
+import { assertRunAdmission } from '@nessie/db'
 import {
   LedgerIdentityError,
   applyDeepWaterScopeResult,
@@ -63,6 +64,7 @@ export type WatchFixture = {
   >
   identity: { subject: string; organizationId: string; teamId: string; tokenVersion: number }
   sourceActor: AuthorizedActionContext
+  seedOriginRun: (agentId: string, principalUserId?: string) => Promise<{ id: string }>
   successorActor: () => Promise<AuthorizedActionContext>
   authorityRequests: () => number
   authorityUnavailable: (value: boolean) => void
@@ -124,8 +126,22 @@ export const seedWatchFixture = async (bound = false): Promise<WatchFixture> => 
     data: { name: 'Analyst', organizationId: organization.id, projectId: project.id, teamId: team.id, role: 'assistant' },
   })
   await prisma.agentBinding.create({ data: { agentId: agent.id, channelId: channel.id } })
-  // Terminal, so no run sweep ever picks it up.
-  const originRun = await prisma.run.create({ data: { agentId: agent.id, threadId: thread.id, status: 'completed' } })
+  // The completed origin stands for an already-admitted trigger execution.
+  const seedOriginRun = (agentId: string, principalUserId?: string) => prisma.$transaction(async tx => {
+    const trigger = await tx.agentTrigger.create({ data: {
+      agentId, type: 'event', targetThreadId: thread.id, targetChannelId: channel.id,
+    } })
+    const delivery = await tx.agentTriggerDelivery.create({
+      data: { triggerId: trigger.id, source: 'event', status: 'delivered' },
+    })
+    const origin = await tx.run.create({ data: {
+      agentId, principalUserId, threadId: thread.id, status: 'completed',
+      triggerId: trigger.id, triggerDeliveryId: delivery.id,
+    } })
+    await assertRunAdmission(tx, { agentId, runId: origin.id, threadId: thread.id })
+    return { id: origin.id }
+  })
+  const originRun = await seedOriginRun(agent.id)
   const catalog = await prisma.mcpCatalogEntry.findFirstOrThrow({
     where: { name: 'deep-water', organizationId: null, visibility: 'public' },
     select: { id: true },
@@ -267,6 +283,7 @@ export const seedWatchFixture = async (bound = false): Promise<WatchFixture> => 
     ids,
     identity,
     sourceActor,
+    seedOriginRun,
     successorActor: async () => {
       if (!authority) throw new Error('Successor proof requires a bound fixture')
       await authority.issueSuccessor(requester.id)

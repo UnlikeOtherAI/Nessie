@@ -5,6 +5,7 @@ import test from 'node:test'
 import { Prisma, PrismaClient } from '@prisma/client'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
 
+import { recordRunAdmission } from '../src/independent-run-admission.js'
 import { enqueueRunExecution } from '../src/queue.js'
 
 const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
@@ -50,6 +51,7 @@ runDatabaseTest('a capped run and its admission are one durable queue unit', asy
       } as RunExecuteJobPayload
       const key = `test-run-cap:${run.id}`
 
+      await recordRunAdmission(tx, run.id, true)
       await tx.$executeRawUnsafe('SAVEPOINT admission_rollback')
       await enqueueRunExecution(tx, payload, key)
       await tx.$executeRawUnsafe('ROLLBACK TO SAVEPOINT admission_rollback')
@@ -96,6 +98,7 @@ runDatabaseTest('a capped run and its admission are one durable queue unit', asy
         const nextRun = await tx.run.create({ data: {
           agentId: agent.id, threadId: thread.id, status: 'pending',
         } })
+        await recordRunAdmission(tx, nextRun.id, true)
         const nextPayload = { ...payload, runId: nextRun.id,
           ...(explicit === undefined ? { creditBudgetIntent: undefined }
             : { creditBudgetIntent: { limitCredits: explicit } }) } as RunExecuteJobPayload

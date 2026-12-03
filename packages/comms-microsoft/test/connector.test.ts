@@ -211,13 +211,14 @@ test('rejects Graph continuations outside the fixed public Graph API origin', ()
 
 test('discovers Graph folders and classifies auth and policy failures structurally', async () => {
   const connector = createMicrosoftConnector(deps(makeFetch((url) => {
+    if (url.includes('/inbox?')) return { status: 200, body: { id: 'opaque-inbox' } }
     if (url.includes('/junkemail?')) return { status: 200, body: { id: 'junk' } }
     if (url.includes('/deleteditems?')) return { status: 200, body: { id: 'trash' } }
     if (url.includes('/sentitems?')) return { status: 200, body: { id: 'sent' } }
     if (url.includes('mailFolders')) {
       return {
         status: 200,
-        body: { value: [{ id: 'inbox', displayName: 'Inbox', wellKnownName: 'inbox' }] },
+        body: { value: [{ id: 'opaque-inbox', displayName: 'Doručená pošta' }] },
       }
     }
     throw new Error(`unexpected ${url}`)
@@ -225,8 +226,9 @@ test('discovers Graph folders and classifies auth and policy failures structural
   const resources = await connector.discoverResources(connection())
   assert.deepEqual(resources[0], {
     resourceType: 'mail_folder',
-    externalId: 'inbox',
-    name: 'Inbox',
+    externalId: 'opaque-inbox',
+    name: 'Doručená pošta',
+    inbox: true,
     visibility: 'private-mailbox',
     userHasAccess: true,
     syncEnabled: true,
@@ -453,6 +455,7 @@ test('folder discovery follows real nested provider folders and keeps paging bou
   const calls: string[] = []
   const connector = createMicrosoftConnector(deps(makeFetch((url) => {
     calls.push(url)
+    if (url.includes('/inbox?')) return { status: 200, body: { id: 'not-in-this-fixture' } }
     if (url.includes('/junkemail?')) return { status: 200, body: { id: 'junk' } }
     if (url.includes('/deleteditems?')) return { status: 200, body: { id: 'trash' } }
     if (url.includes('/sentitems?')) return { status: 200, body: { id: 'sent' } }
@@ -463,12 +466,13 @@ test('folder discovery follows real nested provider folders and keeps paging bou
   }, false)))
   const resources = await connector.discoverResources(connection())
   assert.deepEqual(resources.map((row) => row.externalId), ['parent', 'child'])
-  assert.equal(calls.length, 5)
+  assert.equal(calls.length, 6)
   assert.ok(calls.every((url) => url.startsWith('https://graph.microsoft.com/')))
 })
 
 test('Graph v1 folder discovery excludes provider Junk/Trash/Sent identities without beta-only wellKnownName', async () => {
   const connector = createMicrosoftConnector(deps(makeFetch((url) => {
+    if (url.includes('/inbox?')) return { status: 200, body: { id: 'opaque-inbox' } }
     if (url.includes('/junkemail?')) return { status: 200, body: { id: 'opaque-junk' } }
     if (url.includes('/deleteditems?')) return { status: 200, body: { id: 'opaque-trash' } }
     if (url.includes('/sentitems?')) return { status: 200, body: { id: 'opaque-sent' } }
@@ -477,9 +481,10 @@ test('Graph v1 folder discovery excludes provider Junk/Trash/Sent identities wit
       { id: 'opaque-junk', displayName: 'Spam (provider locale)' },
       { id: 'opaque-trash', displayName: 'Deleted (provider locale)' },
       { id: 'opaque-sent', displayName: 'Odeslaná pošta' },
-      { id: 'work', displayName: 'Junk projects' },
+      { id: 'inbox', displayName: 'Inbox (custom folder)' },
     ] } }
   }, false)))
   const resources = await connector.discoverResources(connection())
   assert.deepEqual(resources.map((row) => row.syncEnabled), [false, false, false, true])
+  assert.ok(resources.every(row => !row.inbox))
 })

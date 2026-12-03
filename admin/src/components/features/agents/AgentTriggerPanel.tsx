@@ -26,6 +26,8 @@ import { ClientsEmailTriggerSourceRow } from '../triggers/ClientsEmailTriggerSou
 import { QueryState } from '../../shared/QueryState'
 import { useAgentDmDoorway } from '../../../providers/useDirectConversationNavigation'
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
+import { useManagedRunSources } from '../../../facades/triggers/managed-run-sources'
+import { ManagedRunSourceSection } from './ManagedRunSourceLink'
 import {
   AgentDoneSchedules,
   DoneSchedulesPager,
@@ -90,8 +92,8 @@ const quietLinkClass =
   'inline-flex min-h-11 items-center text-[color:var(--lnk)] underline-offset-2 hover:underline'
 
 /**
- * Everything that wakes one agent — schedules, intervals, board columns,
- * document watches, webhooks, events — with the controls a person runs them
+ * Everything that wakes one agent â€” schedules, intervals, board columns,
+ * document watches, webhooks, events â€” with the controls a person runs them
  * by. The agent page's Triggers tab and a conversation's Triggers tab are this
  * one panel; the full trigger page stays one link away for its deliveries and
  * machine access.
@@ -106,8 +108,8 @@ const quietLinkClass =
  * button. The doorway promises a schedule and nothing more, because that is
  * the one kind an agent sets up for itself when asked; the Personal Assistant
  * also sets up Email received (`email_trigger_setup`), so its sentence names
- * both. The form stays one quiet link away for what asking cannot do — a
- * webhook, an event, a board column — and opens here, over the panel, locked
+ * both. The form stays one quiet link away for what asking cannot do â€” a
+ * webhook, an event, a board column â€” and opens here, over the panel, locked
  * to this agent and on a draft of its own, so the Automations page's unsent
  * create is never replaced by one begun here. Editing opens the same editor.
  *
@@ -149,13 +151,18 @@ export const AgentTriggerPanel = ({
     startTransition(() => setEditor(next))
   const [actionError, setActionError] = useState<string | null>(null)
 
+  const managedSources = useManagedRunSources(agent.id, !dashboardId && !channelId && !threadId)
+  const showManagedSources = managedSources.isSuccess && !managedSources.isFetching && managedSources.data.length > 0
+  const managedSourceSection = showManagedSources
+    ? <ManagedRunSourceSection sources={managedSources.data} /> : null
+
   if (!isOrganizationAdmin && !dashboardId && agent.agentKind !== 'personal_assistant') {
     return (
       <section className="grid gap-2" data-testid="agent-trigger-panel">
         <SectionLabel>{title ?? t('triggers.title')}</SectionLabel>
-        <p className="text-sm text-[color:var(--tx2)]">
+        {managedSourceSection ?? <p className="text-sm text-[color:var(--tx2)]">
           {t('triggers.ownerCanSee', { name: displayName })}
-        </p>
+        </p>}
       </section>
     )
   }
@@ -203,7 +210,9 @@ export const AgentTriggerPanel = ({
   // and its done one-offs are two reads, the second a page at a time.
   const listed = dashboardId ? dashboardTriggers.data ?? []
     : threadId ? agentTriggers.filter(trigger => trigger.targetThreadId === threadId) : agentTriggers
-  const live = listed.filter(trigger => !trigger.done)
+  const emailSources = dashboardId ? [] : sources.data ?? []
+  const represented = new Set(emailSources.map(source => source.triggerId))
+  const live = listed.filter(trigger => !trigger.done && !represented.has(trigger.id))
   const doneRows: DoneScheduleRow[] = dashboardId
     ? listed.filter(trigger => trigger.done).map(trigger => ({ lastOutcome: null, trigger }))
     : done.items
@@ -212,7 +221,6 @@ export const AgentTriggerPanel = ({
   const readOnly = Boolean(dashboardId) || !isOrganizationAdmin
   const marksPrivate = !dashboardId && agent.agentKind !== 'personal_assistant' && agent.visibility !== 'private'
   const groups = groupTriggers(live)
-  const emailSources = dashboardId ? [] : sources.data ?? []
   if (hasDone && !groups.some(group => group.key === 'time')) {
     groups.unshift({ key: 'time', triggers: [] })
   }
@@ -294,7 +302,9 @@ export const AgentTriggerPanel = ({
       </div>
       {actionError ? <p className="text-sm text-[color:var(--danger-text)]" role="alert">{actionError}</p> : null}
 
-      {groups.length === 0 ? (
+      {managedSourceSection}
+
+      {groups.length === 0 && !showManagedSources ? (
         // A conversation lists only the triggers that answer in it.
         <EmptyState>{t(threadId ? 'triggers.emptyHere' : 'triggers.empty', { name: displayName })}</EmptyState>
       ) : (

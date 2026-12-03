@@ -1,12 +1,13 @@
 import {
-  CommsEndpointDisconnectInputSchema, CommsEndpointEnrollInputSchema, CommsEndpointRepliesInputSchema,
+  CommsEndpointDisconnectInputSchema, CommsEndpointEnrollInputSchema, CommsEndpointRenameInputSchema,
+  CommsEndpointRepliesInputSchema,
   type AuthorizedActionContext,
 } from '@nessie/schemas'
 import { z } from 'zod'
 import { PublicOriginConfigError } from '../../lib/public-origin.js'
 import { getClientsChannel, enrollClientsChannel, listAvailableChannelMailboxes } from '../../services/comms/channels.js'
 import { SyncInputSchema } from '../../services/comms/channel-inputs.js'
-import { disconnectChannel, setChannelReplies } from '../../services/comms/channel-lifecycle.js'
+import { disconnectChannel, renameChannel, setChannelReplies } from '../../services/comms/channel-lifecycle.js'
 import { CLIENTS_UNAVAILABLE, clientsCall, type McpChannelManagement } from '../clients-runtime.js'
 import { requireScope } from '../scopes.js'
 import type { McpToolContext, McpToolDefinition } from '../tool-context.js'
@@ -71,6 +72,18 @@ export const clientsChannelTools = (): McpToolDefinition[] => [
     run: (context, input) => withChannelManagement(context, 'clients_write', ({ sync }, actor) =>
       sync(actor, endpointId.parse(input.endpointId),
         SyncInputSchema.parse({ history: input.history }))),
+  },
+  {
+    name: 'nessie_clients_channel_rename', title: 'Rename a Clients channel', effect: 'write',
+    description: 'Rename a channel you manage. A channel on an IMAP/SMTP mailbox is renamed together with that mailbox; a Google-backed email channel has only this name to change. The address is not changed.',
+    inputSchema: { endpointId, ...CommsEndpointRenameInputSchema.shape },
+    run: async (context, input) => {
+      requireScope(context.scopes, 'clients_write')
+      return clientsCall(() => withClientsPerson(context, actor => renameChannel(
+        context.prisma, actor, endpointId.parse(input.endpointId),
+        CommsEndpointRenameInputSchema.shape.label.parse(input.label),
+      )))
+    },
   },
   {
     name: 'nessie_clients_channel_replies_set', title: 'Set channel replies', effect: 'write',

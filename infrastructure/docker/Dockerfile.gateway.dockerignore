@@ -16,6 +16,10 @@
 !packages/knowledge/patches
 !packages/knowledge/patches/**
 
+!api
+!api/patches
+!api/patches/**
+
 !mobile
 !mobile/patches
 !mobile/patches/**

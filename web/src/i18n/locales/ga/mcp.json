@@ -346,6 +346,11 @@
     }
   },
   "inbound": {
+    "teamAvatar": {
+      "heading": "Athraigh abhatár na foirne",
+      "consent": "Oscail an fhoireann agus ceangail nó athcheangail do chlár. Ar scáileán ceadaithe Nessie, roghnaigh an fhoireann reatha agus ceadaigh athrú an abhatáir. Chun an cead a bhaint, cúlghair ceangal an chláir sna socruithe slándála.",
+      "upload": "Iarr ar an gclár an t-abhatár a athrú. Glacann <code>nessie_team_avatar_upload</code> le PNG, JPEG nó WebP suas le 1 MiB, ionchódaithe i Base64 in <code>contentBase64</code>."
+    },
     "heading": "Gníomhaire seachtrach a nascadh le Nessie",
     "intro": "An treo eile. Ritheann Nessie freastalaí MCP dá chuid féin ag <code>POST /mcp</code>, thar HTTP sruthaithe, agus tá sé doshonraithe: iompraíonn gach glao a dintiúr féin agus réitíonn sé a ghníomhaí féin, mar sin ní bhfuil seisiún ann le ceangal cliant le hath-chóip amháin. Is féidir le ChatGPT, Claude, Claude Code, Codex nó gníomhaire ar ríomhaire duine éigin oibriú ar do chláir, do dhoiciméid agus do chustaiméirí laistigh den uirlis ar bith a úsáideann an duine sin cheana. Is é an céim ar chéim do gach aip <connect>Nasc ChatGPT, Claude agus aipeanna AI eile</connect>.",
     "credential": {

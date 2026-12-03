@@ -1,5 +1,39 @@
 # Incoming mail presentation and account policy
 
+## Standing inbox readers
+
+Open the connected account and select agents under **Incoming mail actions →
+Inbox readers**. When the inbox inherits its action, each selected agent
+receives its own saved trigger delivery for new mail. Explicit folder actions
+take precedence. Clearing the list restores the mailbox default. Outlook
+identifies the Inbox by its Graph folder ID, so localized names and custom
+folders named Inbox do not change routing.
+
+Selections are scoped to the mailbox and selected team. Arrivals recheck each
+agent's grant and the trigger's captured authority before delivery and again
+before retry. Saved readers follow the existing routing precedence over a
+Clients responder. Existing reply permissions continue to govern sending.
+
+Changes to other readers or folders keep each saved reader's trigger and
+original author. Incoming mail actions shows when a trigger is paused, needs
+reauthorisation, or has been removed, and links to the trigger record when
+available. Use Triggers to resume or reauthorise an existing rule. To replace
+a removed rule, clear its assignment and then select the reader again.
+
+A Clients responder role has a standing trigger. Initial, pending, resumed and
+answer-recovery wakes carry the role's trigger ID and an individual delivery ID.
+Open the agent's **Triggers** tab and choose the Clients channel to see those
+deliveries. Manage the responder on the channel. Separate Clients service runs
+and admitted mail addressed directly to an agent record their own deliveries.
+
+On a Clients email, the responding agent holds the conversation across inbox
+streams. Use **Take over** in the conversation to stop agent replies and
+handle it yourself. **Resume** releases the old owner and wakes the current
+responder when a reply is still owed. A send already in flight stays bound to
+its original claim. The send ledger or a verified provider sent copy can
+settle it. While delivery is uncertain, the conversation holds its claim across
+streams so another reply cannot race it.
+
 ## Structured email results in chat
 
 `mail_present` renders a single thread or a fixed selection (up to ten thread

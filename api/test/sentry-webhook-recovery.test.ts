@@ -9,13 +9,51 @@ import { dispatchWebhookTrigger } from '../../worker/src/control/trigger-webhook
 import { reattemptTriggerDelivery } from '../../worker/src/control/trigger-retry-dispatch.js'
 import { retryFailedTriggerDeliveries } from '../../worker/src/control/trigger-delivery-retry.js'
 import { seedSentry } from '../../worker/test/db/sentry-webhook-fixture.js'
-import { resumeAgentTrigger } from '../src/services/trigger-crud.js'
+import { pauseAgentTrigger, resumeAgentTrigger } from '../src/services/trigger-crud.js'
 import { reauthorizeAgentTrigger } from '../src/services/trigger-reauthorize.js'
 
 const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
 const event = (patch: Partial<SentryWebhookEvent> = {}): SentryWebhookEvent => ({ issueId: '123',
   projectSlug: 'nessie-server', kind: 'issue', title: 'HTTP 404', level: 'error',
   seenAt: '2026-11-10T09:00:00.000Z', ...patch })
+
+runDatabaseTest('ordinary Sentry Pause and Resume leave a failed old receipt behind', async t => {
+  const prisma = new PrismaClient()
+  const s = await seedSentry(prisma, { defaultBoard: false })
+  t.after(async () => { await s.cleanup(); await prisma.$disconnect() })
+  const scope = { organizationId: s.organization.id, triggerId: s.trigger.id }
+  const receipt = await prisma.agentTriggerDelivery.create({ data: {
+    triggerId: s.trigger.id, dedupeKey: 'webhook:previous', status: 'failed', source: 'webhook', payload: event(),
+  } })
+  assert.equal((await pauseAgentTrigger(prisma, scope))?.status, 'paused')
+  assert.equal((await resumeAgentTrigger(prisma, scope, { userId: s.user.id }, s.actorContext))?.status, 'active')
+  const unchanged = await prisma.agentTriggerDelivery.findUniqueOrThrow({ where: { id: receipt.id } })
+  assert.equal(unchanged.launchRevision, receipt.launchRevision)
+  assert.equal(unchanged.nextRetryAt, null)
+})
+
+runDatabaseTest('explicit Sentry repair leaves a receipt already adopted by a batch run alone', async t => {
+  const prisma = new PrismaClient()
+  const s = await seedSentry(prisma, { defaultBoard: false })
+  t.after(async () => { await s.cleanup(); await prisma.$disconnect() })
+  await prisma.board.update({ where: { id: s.board.id }, data: { archivedAt: new Date() } })
+  const input = { triggerId: s.trigger.id, dedupeKey: 'already-adopted', payload: event() }
+  await assert.rejects(dispatchWebhookTrigger(prisma, input, s.admission), /configured board/)
+  const original = await prisma.agentTriggerDelivery.findFirstOrThrow({ where: {
+    triggerId: s.trigger.id, dedupeKey: 'webhook:already-adopted',
+  } })
+  await prisma.run.create({ data: { agentId: s.agent.id, threadId: s.thread.id, status: 'completed',
+    drainedTriggerDeliveryIds: [original.id] } })
+  await prisma.board.update({ where: { id: s.board.id }, data: { archivedAt: null } })
+  const scope = { organizationId: s.organization.id, triggerId: s.trigger.id }
+  assert.equal((await resumeAgentTrigger(prisma, scope, { userId: s.user.id }, s.actorContext))?.status, 'active')
+  await dispatchWebhookTrigger(prisma, input, s.admission)
+  const retained = await prisma.agentTriggerDelivery.findUniqueOrThrow({ where: { id: original.id } })
+  assert.equal(retained.launchRevision, original.launchRevision)
+  assert.equal(retained.nextRetryAt, null)
+  assert.equal(retained.status, 'failed')
+  assert.equal(await prisma.task.count({ where: { projectId: s.project.id, typeId: s.bug.id } }), 0)
+})
 
 runDatabaseTest('Sentry destination repair replays its retained receipt and refuses invalid routes', async t => {
   const prisma = new PrismaClient()

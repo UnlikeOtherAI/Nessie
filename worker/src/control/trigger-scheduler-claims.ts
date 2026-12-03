@@ -9,6 +9,7 @@ type ClaimedScheduledTrigger = {
   agentId: string | null
   config: unknown
   id: string
+  launchRevision: string
   nextRunAt: Date
   schedulerClaimId: string
   targetChannelId: string | null
@@ -57,6 +58,7 @@ export const claimDueScheduledTriggers = async (
         at."agent_id" AS "agentId",
         at."config",
         at."id",
+        at."launch_revision" AS "launchRevision",
         at."next_run_at" AS "nextRunAt",
         at."scheduler_claim_id" AS "schedulerClaimId",
         at."target_channel_id" AS "targetChannelId",
@@ -108,7 +110,7 @@ export const finalizeScheduledTriggerClaim = async (
     AND target_channel_id IS NOT DISTINCT FROM ${claimed.targetChannelId}::uuid
     AND target_thread_id IS NOT DISTINCT FROM ${claimed.targetThreadId}::uuid
     AND workflow_installation_id IS NOT DISTINCT FROM ${claimed.workflowInstallationId}::uuid
-    AND ((enabled AND status = 'active') OR (${input.settleUnhealthy === true}
+    AND ((enabled AND status = 'active' AND launch_revision = ${claimed.launchRevision}) OR (${input.settleUnhealthy === true}
       AND status IN ('error', 'needs_reauthorization')))` : Prisma.sql`false`
   await prisma.$executeRaw(
     Prisma.sql`

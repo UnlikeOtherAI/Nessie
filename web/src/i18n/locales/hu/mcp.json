@@ -346,6 +346,11 @@
     }
   },
   "inbound": {
+    "teamAvatar": {
+      "heading": "A csapat avatarjának cseréje",
+      "consent": "Nyissa meg a csapatot, majd csatlakoztassa vagy csatlakoztassa újra a programot. A Nessie jóváhagyó képernyőjén válassza ki az aktuális csapatot, és engedélyezze az avatar cseréjét. Az engedély visszavonásához szüntesse meg a program kapcsolatát a biztonsági beállításokban.",
+      "upload": "Kérje meg a programot az avatar cseréjére. A <code>nessie_team_avatar_upload</code> eszköz legfeljebb 1 MiB-os PNG, JPEG vagy WebP képet fogad Base64-kódolással a <code>contentBase64</code> mezőben."
+    },
     "heading": "Külső ügynök csatlakoztatása a Nessie-hez",
     "intro": "A másik irány. A Nessie saját MCP-kiszolgálót futtat a <code>POST /mcp</code> címen, streamelt HTTP-n, és állapotmentes: minden hívás hordozza a saját hitelesítő adatát, és feloldja a saját szereplőjét, így nincs munkamenet, amelyhez egy kliens egy replikához köthetne. A ChatGPT, a Claude, a Claude Code, a Codex vagy egy ügynök valakinek a laptopján dolgozhat az Ön tábláin, dokumentumain és ügyfelein belül bármely olyan eszközből, amelyet az illető már használ. Az egyes alkalmazások lépésről lépésre: <connect>ChatGPT, Claude és más MI-alkalmazások csatlakoztatása</connect>.",
     "credential": {

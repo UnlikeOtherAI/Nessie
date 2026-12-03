@@ -925,31 +925,36 @@ runDatabaseTest('a General row names the agent whose list it is, with that agent
       return page.data.find((row) => row.isGeneral && row.channel.id === s.publicChannelId)
     }
 
-    assert.equal((await generalRowFor(s.agentId))?.agentId, s.agentId)
-    assert.equal((await generalRowFor(s.otherAgentId))?.agentId, s.otherAgentId)
+    const readBothAgents = () => Promise.all([generalRowFor(s.agentId), generalRowFor(s.otherAgentId)])
+    const [firstAgent, otherAgent] = await readBothAgents()
+    assert.equal(firstAgent?.agentId, s.agentId)
+    assert.equal(otherAgent?.agentId, s.otherAgentId)
 
     // One run in that thread, belonging to the agent bound first.
     const firstRun = await prisma.run.create({
       data: { agentId: s.agentId, status: 'running', threadId: generalId },
       select: { id: true },
     })
-    assert.equal((await generalRowFor(s.agentId))?.activeRun?.id, firstRun.id)
+    const [running, idle] = await readBothAgents()
+    assert.equal(running?.activeRun?.id, firstRun.id)
     // The newest active run in the thread is not this agent's, so its row says
     // nothing is running — because for it, nothing is.
-    assert.equal((await generalRowFor(s.otherAgentId))?.activeRun, null)
+    assert.equal(idle?.activeRun, null)
 
     // A newer run for the second agent does not move the first agent's row.
     const secondRun = await prisma.run.create({
       data: { agentId: s.otherAgentId, status: 'running', threadId: generalId },
       select: { id: true },
     })
-    assert.equal((await generalRowFor(s.agentId))?.activeRun?.id, firstRun.id)
-    assert.equal((await generalRowFor(s.otherAgentId))?.activeRun?.id, secondRun.id)
+    const [firstActive, secondActive] = await readBothAgents()
+    assert.equal(firstActive?.activeRun?.id, firstRun.id)
+    assert.equal(secondActive?.activeRun?.id, secondRun.id)
 
     // The same pairing decides how the last run ended.
     await prisma.run.update({ where: { id: firstRun.id }, data: { status: 'failed' } })
-    assert.equal((await generalRowFor(s.agentId))?.lastRunOutcome, 'failed')
-    assert.equal((await generalRowFor(s.otherAgentId))?.lastRunOutcome, null)
+    const [failed, ongoing] = await readBothAgents()
+    assert.equal(failed?.lastRunOutcome, 'failed')
+    assert.equal(ongoing?.lastRunOutcome, null)
   })
 })
 

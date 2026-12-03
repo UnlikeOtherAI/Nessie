@@ -10,6 +10,7 @@ import { AuthorizedActionContextSchema, RunExecuteJobPayloadSchema } from '@ness
 import { createAgentTrigger } from '@nessie/team-admin'
 import { PrismaClient } from '@prisma/client'
 
+import { seedConsumedChatIngress } from '../../../packages/db/test/chat-launch-fixture.js'
 import { dispatchEventTriggers } from '../../src/control/trigger-events.js'
 import { sweepDueScheduledTriggers } from '../../src/control/trigger-scheduler.js'
 import { dispatchWebhookTrigger } from '../../src/control/trigger-webhook.js'
@@ -107,7 +108,10 @@ const setup = async (t: TestContext) => {
     if (type === 'scheduled') {
       await sweepDueScheduledTriggers(prisma, { now: occurrence, limit: 1, humanAuthorityAdmission: admission })
     } else if (type === 'webhook') {
-      await dispatchWebhookTrigger(prisma, { triggerId: trigger.id, dedupeKey, payload: {} }, admission)
+      const { launchRevision } = await prisma.agentTrigger.findUniqueOrThrow({
+        where: { id: trigger.id }, select: { launchRevision: true },
+      })
+      await dispatchWebhookTrigger(prisma, { triggerId: trigger.id, launchRevision, dedupeKey, payload: {} }, admission)
     } else {
       await dispatchEventTriggers(prisma, {
         actorContext: userActor(author.id), dedupeKey, eventType, source: 'events', payload: {},
@@ -184,6 +188,7 @@ runDatabaseTest('busy threads drain each trigger with its own authority between 
   const busy = await s.prisma.run.create({ data: { agentId, threadId, status: 'running' } })
   const pendChat = (text: string) => s.prisma.$transaction(async (tx) => {
     const message = await tx.message.create({ data: { content: text, role: 'user', userId, threadId } })
+    await seedConsumedChatIngress(tx, { actorContext: s.owner, agentId, channelId, threadId, messageId: message.id })
     const claim = await claimThreadRunOrPend(tx, { agentId, threadId, pending: {
       actorContext: s.owner, channelId, interactive: true, messageId: message.id,
     } })
@@ -212,6 +217,8 @@ runDatabaseTest('busy threads drain each trigger with its own authority between 
   const assertChatBatch = async (messageIds: string[]) => {
     const { run, payload } = await next()
     assert.equal(run.triggerDeliveryId, null)
+    assert.deepEqual(run.drainedTriggerDeliveryIds, [])
+    assert.deepEqual(run.drainedMessageIds, messageIds)
     assert.deepEqual(payload.batchMessageIds, messageIds)
     assert.equal(payload.messageId, messageIds.at(-1))
     assert.equal(payload.actorContext.actor.actorId, userId)
@@ -223,6 +230,8 @@ runDatabaseTest('busy threads drain each trigger with its own authority between 
     const { run, payload } = await next()
     assert.equal(run.triggerDeliveryId, delivery.id)
     assert.equal(run.triggerId, delivery.triggerId)
+    assert.deepEqual(run.drainedTriggerDeliveryIds, [delivery.id])
+    assert.deepEqual(run.drainedMessageIds, [payload.messageId])
     assert.equal(payload.messageId, pending[index]?.messageId)
     assert.deepEqual(payload.batchMessageIds, [payload.messageId])
     await s.assertResources(run.id, index === 0 ? 'private' : 'team', index === 0)

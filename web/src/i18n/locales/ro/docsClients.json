@@ -219,7 +219,8 @@
       "Dacă luați o conversație de echipă nealocată, deschideți meniul destinatarului și alegeți <strong>Assign to me</strong>.",
       "Scrieți în caseta de sub <strong>Răspunde</strong> și apăsați <strong>Trimite</strong>. Tastați / ca să inserați un răspuns salvat. La e-mail, <strong>Redactează cu AI</strong> scrie o primă versiune pe care o editați.",
       "Treceți la <strong>Notă</strong> ca să lăsați ceva ce vede doar echipa dvs. și apăsați <strong>Adăugați o notă</strong>.",
-      "Când ați terminat, apăsați <strong>Rezolvă</strong>. Dacă așteptați după client, alegeți <strong>Se așteaptă clientul</strong> din săgeata de lângă el."
+      "Când ați terminat, apăsați <strong>Rezolvă</strong>. Dacă așteptați după client, alegeți <strong>Se așteaptă clientul</strong> din săgeata de lângă el.",
+      "În Apple Messages for Business, deschideți conversația cu clientul și scrieți un răspuns. Pregătiți-l în căsuța de ieșire pentru ca un coleg să îl verifice înainte de trimitere."
     ],
     "after": [
       "Un mesaj care nu cere răspuns, precum un mulțumesc, poate fi marcat cu <strong>Nu este nevoie de răspuns</strong> din meniul său, astfel încât conversația nu mai este numărată ca așteptând."

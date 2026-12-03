@@ -130,7 +130,8 @@
     "resourcesSomeIncluded": "{{included}} von {{total}} sind enthalten",
     "disconnectPreservesImported": "Importierte Daten bleiben erhalten, bis du sie löschst.",
     "statusData": "Status und Daten",
-    "signInAgain": "Erneut bei {{provider}} anmelden"
+    "signInAgain": "Erneut bei {{provider}} anmelden",
+    "providerManaged": "{{provider}} verwaltet Namen, Adresse und Passwort dieses Kontos; geändert werden sie dort. Wenn eine erneute Anmeldung nötig ist, nutzen Sie die Schaltfläche unten."
   },
   "table": {
     "label": "Tabelle der verbundenen Konten",
@@ -1001,6 +1002,8 @@
     "everyMinutes": "Prüfung alle {{minutes}} Minuten."
   },
   "mailAutomation": {
+    "inboxOverride": "Die Aktion für den Posteingang hat Vorrang. Um diese Agenten einzusetzen, wählen Sie unten für den Ordner Dieselbe Aktion wie für das gesamte Postfach.",
+    "inboxReaders": "Agenten für den Posteingang",
     "title": "Ordneraktionen",
     "description": "Wählen Sie, welcher Agent neue E-Mails liest. Junk, Gesendet und Papierkorb werden übersprungen, sofern Sie für einen Ordner nichts anderes festlegen.",
     "default": "Gesamtes Postfach",

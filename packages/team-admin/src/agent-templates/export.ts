@@ -168,7 +168,7 @@ const loadTriggers = async (
   const rows = await prisma.agentTrigger.findMany({
     orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
     select: { config: true, description: true, name: true, type: true },
-    where: { AND: [{ agentId, type: { not: 'manual' }, workflowInstallationId: null },
+    where: { AND: [{ agentId, retiredAt: null, type: { not: 'manual' }, workflowInstallationId: null },
       visibleTriggerWhere(viewerUserId)] },
   })
   return rows.flatMap((row): ExportedTrigger[] => {

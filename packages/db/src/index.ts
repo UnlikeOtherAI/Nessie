@@ -1,3 +1,7 @@
+export { readTaskSetAttemptAdmission, recordRunAdmission, runTriggerContributorsAreCurrent, lockRunTriggerContributors, IndependentRunAdmissionError, assertRunAdmission } from './independent-run-admission.js'
+export { findTicketWorkRunLineage } from './ticket-work-run-lineage.js'
+export { readTaskSetAttemptOrigin } from './independent-run-admission.js'
+export { readTaskSetManualDelivery, readTaskSetRunManualDelivery } from './independent-run-admission.js'
 import { type Prisma, PrismaClient } from '@prisma/client'
 export * from './agent-mailbox-scope.js'
 
@@ -302,3 +306,5 @@ export { lockAttachmentOwnershipInTransaction, type AttachmentOwnershipRow } fro
 
 export { captureRunAuthorityOrigin, readRunAuthorityOrigin, validateRunExecutionOrigin,
   RunAuthorityOriginError } from './run-authority.js'
+
+export { INITIAL_TRIGGER_LAUNCH_REVISION, lockTriggerLaunchRevision, StaleTriggerLaunchError } from './trigger-launch-revision.js'

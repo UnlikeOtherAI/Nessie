@@ -46,8 +46,14 @@ export const dispatchSentryWebhook = async (
   const event = SentryWebhookEventSchema.parse(input.payload)
   const receipt = await prisma.agentTriggerDelivery.findFirst({ where: {
     triggerId: input.triggerId, dedupeKey: 'webhook:' + input.dedupeKey,
-  }, select: { id: true, status: true } })
-  if (receipt && receipt.status !== 'failed') return
+  }, select: { id: true, status: true, launchRevision: true, deliveredAt: true } })
+  if (receipt) {
+    if (receipt.status !== 'failed' || receipt.deliveredAt || receipt.launchRevision !== trigger.launchRevision) return
+    const [state] = await prisma.$queryRaw<{ unclaimed: boolean }[]>`
+      SELECT sentry_delivery_is_unclaimed(${receipt.id}::uuid) AS unclaimed
+    `
+    if (!state?.unclaimed) return
+  }
   const route = settings.routes.find(candidate => candidate.projectSlug === event.projectSlug)
   if (!route || settings.mode === 'new_issues' && event.kind === 'event') {
     await recordReceipt(prisma, input, undefined, 'sentry_event_filtered')

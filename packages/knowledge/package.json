@@ -38,7 +38,7 @@
     "test:wireframe-packages": "node --test --test-concurrency=1 --import tsx test/wireframe-package.test.ts test/wireframe-package-db.test.ts"
   },
   "dependencies": {
-    "@chonkiejs/core": "0.0.11",
+    "@chonkiejs/core": "0.0.12",
     "@ironcalc/nodejs": "0.8.3",
     "@nessie/db": "workspace:*",
     "@nessie/memory": "workspace:*",
@@ -46,20 +46,19 @@
     "@nessie/runtime": "workspace:*",
     "@nessie/schemas": "workspace:*",
     "@nessie/spreadsheet": "workspace:*",
-    "@prisma/client": "^6.17.1",
+    "@prisma/client": "^6.19.3",
     "exceljs": "4.4.0",
-    "jszip": "3.10.1",
-    "markdown-it": "^14.2.0",
-    "mammoth": "^1.12.0",
-    "parse5": "8.0.1",
-    "stream-json": "1.9.1",
-    "unzipper": "0.12.3",
+    "jszip": "3.10.2",
+    "markdown-it": "^14.3.3",
+    "mammoth": "^1.13.0",
+    "parse5": "8.1.1",
+    "stream-json": "3.9.0",
+    "unzipper": "0.12.5",
     "@nessie/wireframes": "workspace:*"
   },
   "devDependencies": {
-    "@types/markdown-it": "^14.1.2",
-    "@types/node": "^20.19.24",
-    "@types/stream-json": "1.7.8",
+    "@types/markdown-it": "^14.2.0",
+    "@types/node": "^20.19.43",
     "@types/unzipper": "0.10.11"
   }
 }

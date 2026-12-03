@@ -130,7 +130,8 @@
     "resourcesSomeIncluded": "Se incluyen {{included}} de {{total}}",
     "disconnectPreservesImported": "Los datos importados se conservan hasta que los elimines.",
     "statusData": "Estado y datos",
-    "signInAgain": "Volver a iniciar sesión en {{provider}}"
+    "signInAgain": "Volver a iniciar sesión en {{provider}}",
+    "providerManaged": "{{provider}} gestiona el nombre, la dirección y la contraseña de esta cuenta, así que se cambian allí. Si hay que volver a iniciar sesión, usa el botón de abajo."
   },
   "table": {
     "label": "Tabla de cuentas conectadas",
@@ -1001,6 +1002,8 @@
     "everyMinutes": "Comprobación cada {{minutes}} minutos."
   },
   "mailAutomation": {
+    "inboxOverride": "La acción de la carpeta de entrada tiene prioridad. Para usar estos agentes, elige abajo la misma acción que para todo el buzón.",
+    "inboxReaders": "Agentes para la bandeja de entrada",
     "title": "Acciones de carpetas",
     "description": "Elige qué agente lee el correo nuevo. Correo no deseado, Enviados y Papelera se omiten salvo que configures una carpeta de otra forma.",
     "default": "Todo el buzón",

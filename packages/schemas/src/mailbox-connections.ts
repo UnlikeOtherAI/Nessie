@@ -47,6 +47,24 @@ export const MailboxConnectionRecordSchema = z.object({
 })
 export type MailboxConnectionRecord = z.infer<typeof MailboxConnectionRecordSchema>
 
+/**
+ * What an edit form opens on. `canChangeServers` covers the mail servers, their
+ * ports and transport. Both flags are false for a channel manager of a shared
+ * team mailbox who is not an owner or admin: they may rename it and give it a
+ * new password, and may not point it at other servers or another username,
+ * which sharing proved for this address. A Clients-only address signs in as
+ * itself, so its username is fixed, and on a registered provider its servers
+ * are that provider's. The agents allowed to use the mailbox are not part of
+ * this read.
+ */
+export const EditableMailboxConnectionSchema = MailboxConnectionRecordSchema.omit({ agentIds: true }).extend({
+  canChangeServers: z.boolean(),
+  canChangeUsername: z.boolean(),
+  /** An address a member connected for Clients, which is why its sign-in is held to itself. */
+  clientsOnly: z.boolean(),
+})
+export type EditableMailboxConnection = z.infer<typeof EditableMailboxConnectionSchema>
+
 const hostname = z.string().min(1).max(253)
 const port = z.number().int().min(1).max(65_535)
 
@@ -84,6 +102,43 @@ export const CreateMailboxConnectionBodySchema = z.object({
   smtpSecurity: MailboxTransportSecuritySchema.optional(),
 })
 export type CreateMailboxConnectionBody = z.infer<typeof CreateMailboxConnectionBodySchema>
+
+/**
+ * Editing a connected mailbox in place. The address is the mailbox's identity
+ * and is never changed here; everything else a person gave when connecting can
+ * be. A field left out keeps its stored value, so a rename sends `label` alone.
+ * Any sign-in or server field makes the server prove the new settings, with the
+ * new password or the stored one, before anything is saved. A mail server
+ * moved to another host needs `password`: a stored password is only ever sent
+ * to the hosts it was proved on.
+ */
+export const UpdateMailboxConnectionBodySchema = z.object({
+  label: z.string().trim().min(1).max(120).optional(),
+  username: z.string().trim().min(1).max(320).optional(),
+  /** Submitted once and sealed; absent keeps the stored password. */
+  password: z.string().min(1).max(1024).optional(),
+  imapHost: hostname.optional(),
+  imapPort: port.optional(),
+  imapSecurity: MailboxTransportSecuritySchema.optional(),
+  smtpHost: hostname.optional(),
+  smtpPort: port.optional(),
+  smtpSecurity: MailboxTransportSecuritySchema.optional(),
+}).strict().refine((body) => Object.values(body).some((value) => value !== undefined), 'Nothing to change')
+export type UpdateMailboxConnectionBody = z.infer<typeof UpdateMailboxConnectionBodySchema>
+
+/**
+ * What a program may change. It carries no password, which a person types into
+ * Nessie, and therefore no mail server either: moving a mailbox to another host
+ * sends its password there, so that step needs the password typed afresh.
+ */
+export const UpdateMailboxConnectionProgramInputSchema = z.object({
+  label: z.string().trim().min(1).max(120).optional(),
+  username: z.string().trim().min(1).max(320).optional(),
+  imapPort: port.optional(),
+  imapSecurity: MailboxTransportSecuritySchema.optional(),
+  smtpPort: port.optional(),
+  smtpSecurity: MailboxTransportSecuritySchema.optional(),
+}).strict()
 
 /**
  * Why one leg produced no endpoint. `insecure` means we reached a server and
@@ -230,6 +285,11 @@ export const MailboxDiscoveryExistingConnectionSchema = z.object({
   kind: z.enum(['comms_connection', 'mailbox_connection']),
   /** Present for a Model A mailbox so the correct existing card can open. */
   scope: MailboxConnectionScopeSchema.optional(),
+  /**
+   * An address this person connected for Clients only. It is not their private
+   * mailbox yet, and they can take it as one without typing its password again.
+   */
+  adoptable: z.literal(true).optional(),
 })
 export type MailboxDiscoveryExistingConnection = z.infer<typeof MailboxDiscoveryExistingConnectionSchema>
 

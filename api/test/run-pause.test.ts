@@ -1,3 +1,4 @@
+import { admitFixtureChatRun } from '../../packages/db/test/admitted-chat-run.js'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
@@ -110,6 +111,7 @@ const createRun = async (
       ...(status === 'completed' ? { finishedAt: new Date() } : {}),
     },
   })
+  await admitFixtureChatRun(prisma, run.id)
   if (opts.delegated) {
     await prisma.run.update({ where: { id: run.id }, data: { delegationRootRunId: run.id } })
   }

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { Prisma, PrismaClient } from '@prisma/client'
+import { assertRunAdmission } from '@nessie/db'
 import { resolveRunTriggerDelivery, resumeSuspendedRun } from '@nessie/team-admin'
 import { captureActorAuthorityReference } from '@nessie/schemas'
 import type { RunAutoContinuationJobPayload, RunExecuteJobPayload } from '@nessie/schemas'
@@ -58,6 +59,7 @@ for (const scope of ['private', 'team'] as const) for (const resume of ['approva
     await prisma.run.update({ where: { id: source.id },
       data: { authorizationOrigin: captureActorAuthorityReference(actorContext) as Prisma.InputJsonValue,
         authorityCapturePending: false } })
+    await assertRunAdmission(prisma, { runId: source.id, agentId: agent.id, threadId: thread.id, actorContext })
     let continuedId: string | null
     if (resume === 'approval') {
       const result = await prisma.$transaction(tx => resumeSuspendedRun(tx, {

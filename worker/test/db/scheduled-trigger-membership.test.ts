@@ -438,25 +438,34 @@ for (const directMessage of [false, true]) {
   })
 }
 
-runDatabaseTest('scheduler settlement preserves a newer cadence while releasing its old claim', async () => {
-  const prisma = new PrismaClient()
-  await assertGlobalQueuesQuiet(prisma)
-  const seed = await seedSchedule(prisma)
-  try {
-    const claimed = (await claimDueScheduledTriggers(prisma, { limit: 10 })).find(row => row.id === seed.triggerId)
-    assert.ok(claimed)
-    const nextRunAt = new Date(Date.now() + 3_600_000)
-    await prisma.agentTrigger.update({ where: { id: seed.triggerId }, data: { nextRunAt } })
-    await finalizeScheduledTriggerClaim(prisma, claimed, { nextRunAt: null, status: 'paused' })
-    const trigger = await prisma.agentTrigger.findUniqueOrThrow({ where: { id: seed.triggerId } })
-    assert.equal(trigger.schedulerClaimId, null)
-    assert.equal(trigger.nextRunAt?.getTime(), nextRunAt.getTime())
-    assert.equal(trigger.status, 'active')
-  } finally {
-    await cleanup(prisma, seed)
-    await prisma.$disconnect()
-  }
-})
+for (const edit of ['cadence change', 'disable and re-enable']) {
+  runDatabaseTest(`scheduler releases its old claim after a ${edit}`, async () => {
+    const prisma = new PrismaClient()
+    await assertGlobalQueuesQuiet(prisma)
+    const seed = await seedSchedule(prisma)
+    try {
+      const where = { id: seed.triggerId }
+      const claimed = (await claimDueScheduledTriggers(prisma, { limit: 10 })).find(row => row.id === seed.triggerId)
+      assert.ok(claimed)
+      if (edit === 'cadence change') {
+        await prisma.agentTrigger.update({ where, data: { nextRunAt: new Date(Date.now() + 3_600_000) } })
+      } else {
+        await prisma.agentTrigger.update({ where, data: { enabled: false } })
+        await prisma.agentTrigger.update({ where, data: { enabled: true } })
+      }
+      const edited = await prisma.agentTrigger.findUniqueOrThrow({ where })
+      if (edit === 'disable and re-enable') assert.notEqual(edited.launchRevision, claimed.launchRevision)
+      await finalizeScheduledTriggerClaim(prisma, claimed, { nextRunAt: null, status: 'paused' })
+      const trigger = await prisma.agentTrigger.findUniqueOrThrow({ where })
+      assert.equal(trigger.schedulerClaimId, null)
+      assert.deepEqual(trigger.nextRunAt, edited.nextRunAt)
+      assert.equal(trigger.status, 'active')
+    } finally {
+      await cleanup(prisma, seed)
+      await prisma.$disconnect()
+    }
+  })
+}
 
 runDatabaseTest('a local team schedule stops when its payer leaves the team', async () => {
   const prisma = new PrismaClient()

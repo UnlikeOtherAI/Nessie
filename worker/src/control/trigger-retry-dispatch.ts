@@ -1,12 +1,12 @@
 import type { HumanAuthorityAdmission } from '@nessie/runtime'
 import { type PrismaClient } from '@prisma/client'
-import { INTERNAL_EVENT_DELIVERY_SOURCE, type AgentTriggerType } from '@nessie/schemas'
+import { INTERNAL_EVENT_DELIVERY_SOURCE, readSentryWebhookSettings, triggerVisibilityRevision,
+  type AgentTriggerType } from '@nessie/schemas'
 import { reattemptDocumentTriggerDelivery } from './document-trigger-dispatch.js'
 import { reattemptTicketWorkDelivery } from './ticket-work-retry.js'
 import { isSettledScheduledOccurrence } from './scheduled-occurrence.js'
 import { queueTriggerRun } from './trigger-run.js'
 import { dispatchWebhookTrigger } from './trigger-webhook.js'
-import { readSentryWebhookSettings, triggerVisibilityRevision } from '@nessie/schemas'
 import { queueWorkflowTriggerRun } from './workflow-trigger-run.js'
 
 // sp-webhook: re-attempt a previously-failed trigger delivery. Loads the trigger
@@ -20,22 +20,28 @@ export const reattemptTriggerDelivery = async (
     dedupeKey?: string
     payload: unknown
     reuseDeliveryId: string
+    retryLeaseUntil?: Date
     retryCount: number
-    visibilityRevision?: string
+    visibilityRevision?: string | null
     source: string
     triggerId: string
     type: AgentTriggerType
   },
   humanAuthorityAdmission?: HumanAuthorityAdmission,
 ): Promise<void> => {
-  // An internal event's delivery is written in its source's transaction and
-  // never left failed: a fire that throws rolls back with the fact, and the
-  // source's own retry fires it again (docs/standards/internal-events.md). So
-  // a failed one is never re-attempted here — this is a guard, not a path.
+  const lease = { id: input.reuseDeliveryId, triggerId: input.triggerId, status: 'failed' as const,
+    nextRetryAt: input.retryLeaseUntil, visibilityRevision: input.visibilityRevision }
+  // The source retries internal events. A manual fire requires the original requester.
   if (input.source === INTERNAL_EVENT_DELIVERY_SOURCE || input.source === 'manual') {
-    await prisma.agentTriggerDelivery.update({ where: { id: input.reuseDeliveryId }, data: { nextRetryAt: null } })
+    await prisma.agentTriggerDelivery.updateMany({ where: lease, data: { nextRetryAt: null } })
     return
   }
+  const delivery = await prisma.agentTriggerDelivery.findFirst({
+    where: lease,
+    select: { launchRevision: true, visibilityRevision: true },
+  })
+  if (!delivery) return
+  const ownedDelivery = { ...lease, launchRevision: delivery.launchRevision, visibilityRevision: delivery.visibilityRevision }
   const trigger = await prisma.agentTrigger.findUnique({
     where: { id: input.triggerId },
     include: {
@@ -62,9 +68,9 @@ export const reattemptTriggerDelivery = async (
     },
   })
 
-  if (trigger && triggerVisibilityRevision(trigger.config) !== input.visibilityRevision) {
+  if (trigger && (triggerVisibilityRevision(trigger.config) ?? null) !== delivery.visibilityRevision) {
     await prisma.agentTriggerDelivery.updateMany({
-      where: { id: input.reuseDeliveryId, triggerId: trigger.id, status: 'failed' },
+      where: ownedDelivery,
       data: { status: 'skipped', nextRetryAt: null, errorMessage: 'trigger_authority_changed' },
     })
     return
@@ -76,11 +82,12 @@ export const reattemptTriggerDelivery = async (
   // retries as before, including an operator pause that retains nextRunAt.
   if (
     !trigger
+    || trigger.launchRevision !== delivery.launchRevision
     || !trigger.enabled
     || (trigger.status !== 'active' && !isSettledScheduledOccurrence(trigger, input))
   ) {
-    await prisma.agentTriggerDelivery.update({
-      where: { id: input.reuseDeliveryId },
+    await prisma.agentTriggerDelivery.updateMany({
+      where: ownedDelivery,
       data: { nextRetryAt: null },
     })
     return
@@ -94,6 +101,7 @@ export const reattemptTriggerDelivery = async (
       payload: input.payload,
       retryCount: input.retryCount,
       reuseDeliveryId: input.reuseDeliveryId,
+      retryLeaseUntil: input.retryLeaseUntil,
       triggerId: trigger.id,
     }, humanAuthorityAdmission)
     return
@@ -102,21 +110,27 @@ export const reattemptTriggerDelivery = async (
   // A document trigger likewise: its dispatcher decides the page's change again.
   if (trigger.type === 'document_changed') {
     await reattemptDocumentTriggerDelivery(prisma, {
+      launchRevision: delivery.launchRevision,
       organizationId: trigger.agent?.organizationId ?? null,
       payload: input.payload,
       retryCount: input.retryCount,
       reuseDeliveryId: input.reuseDeliveryId,
+      retryLeaseUntil: input.retryLeaseUntil,
       triggerId: trigger.id,
     }, { humanAuthorityAdmission })
     return
   }
 
-  const retry = { retryCount: input.retryCount, reuseDeliveryId: input.reuseDeliveryId }
+  const retry = { retryCount: input.retryCount, reuseDeliveryId: input.reuseDeliveryId,
+    retryLeaseUntil: input.retryLeaseUntil,
+    settledSchedulerRetry: isSettledScheduledOccurrence(trigger, input) }
 
   if (trigger.type === 'webhook' && input.source === 'webhook' && readSentryWebhookSettings(trigger.config)) {
     const dedupeKey = input.dedupeKey?.replace(/^webhook:/, '')
     if (!dedupeKey) throw new Error('SENTRY_DELIVERY_KEY_REQUIRED')
-    await dispatchWebhookTrigger(prisma, { triggerId: input.triggerId, dedupeKey, payload: input.payload },
+    await dispatchWebhookTrigger(prisma, { triggerId: input.triggerId, dedupeKey,
+      payload: input.payload, launchRevision: delivery.launchRevision,
+      visibilityRevision: delivery.visibilityRevision ?? undefined },
       humanAuthorityAdmission, retry)
     return
   }
@@ -129,6 +143,7 @@ export const reattemptTriggerDelivery = async (
       source: input.source,
       trigger: {
         id: trigger.id,
+        launchRevision: trigger.launchRevision,
         type: trigger.type,
         workflowInstallation: trigger.workflowInstallation,
       },
@@ -137,8 +152,8 @@ export const reattemptTriggerDelivery = async (
   }
 
   if (!trigger.agent || !trigger.targetChannelId || !trigger.targetThreadId) {
-    await prisma.agentTriggerDelivery.update({
-      where: { id: input.reuseDeliveryId },
+    await prisma.agentTriggerDelivery.updateMany({
+      where: ownedDelivery,
       data: { nextRetryAt: null },
     })
     return
@@ -168,6 +183,7 @@ export const reattemptTriggerDelivery = async (
       id: trigger.id,
       targetChannelId: trigger.targetChannelId,
       targetThreadId: trigger.targetThreadId,
+      launchRevision: trigger.launchRevision,
       type: trigger.type,
     },
   })

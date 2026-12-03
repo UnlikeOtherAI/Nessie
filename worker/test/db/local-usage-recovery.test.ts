@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { Prisma } from '@prisma/client'
+import { enqueueRunExecution } from '@nessie/db'
 import { recoverClosedLocalRuns } from '../../src/run/local-inference-run-recovery.js'
 import { closedLocalExecutionFixture } from '../../src/run/execute/local-inference-legacy-usage.fixture.js'
 import { startOneOnOneHarness, type OneOnOneHarness } from './one-on-one-run-fixture.js'
@@ -21,9 +21,11 @@ const seedFailedExecution = async (t: Parameters<OneOnOneHarness['seedRoom']>[0]
     localInferenceBindingId: evidence.bindingId, localInferenceHostId: evidence.hostId,
     localInferenceModelDigest: evidence.modelDigest, contextView: { retained: 'original working view' },
   } })
-  await h.prisma.queueJob.create({ data: { topic: 'run.execute', status: 'done', attempt: 3,
-    payload: JSON.parse(JSON.stringify(started.payload)) as Prisma.InputJsonValue,
-    idempotencyKey: `original-local-fixture:${started.runId}` } })
+  const retainedJob = await h.prisma.$transaction(async tx => {
+    const idempotencyKey = `original-local-fixture:${started.runId}`
+    await enqueueRunExecution(tx, started.payload, idempotencyKey)
+    return tx.queueJob.update({ where: { idempotencyKey }, data: { status: 'done', attempt: 3 } })
+  })
   await h.prisma.message.create({ data: { threadId: room.threadId, agentId: room.agentId,
     role: 'assistant', content: 'root_usage_unknown', metadata: { postedByRunId: started.runId,
       agentFailureNotice: { key: 'root_usage_unknown' } } } })
@@ -45,11 +47,11 @@ const seedFailedExecution = async (t: Parameters<OneOnOneHarness['seedRoom']>[0]
   await h.prisma.tokenLedgerEvent.create({ data: { ...evidence.ledger[0]!, runId: started.runId,
     agentId: room.agentId, organizationId: room.organizationId, actorId: room.people[0]!, actorType: 'user',
     requestId: 'local-usage-recovery-fixture', occurredAt: new Date(), operationType: 'chat' } })
-  return { h, room, started, evidence }
+  return { h, room, started, evidence, retainedJob }
 }
 
 runDatabaseTest('overlapping progress sweeps reconcile once and requeue the same original run and authority', async t => {
-  const { h, started, evidence } = await seedFailedExecution(t)
+  const { h, started, evidence, retainedJob } = await seedFailedExecution(t)
   let arrivals = 0, release: () => void = () => undefined
   const both = new Promise<void>(resolve => { release = resolve })
   const overlapping = h.prisma.$extends({ query: { run: { async findUniqueOrThrow({ args, query }) {
@@ -71,7 +73,7 @@ runDatabaseTest('overlapping progress sweeps reconcile once and requeue the same
   assert.equal(jobs.length, 2)
   assert.equal(jobs.find(row => row.idempotencyKey?.startsWith('original-'))?.status, 'done')
   const recovery = jobs.find(row => row.idempotencyKey?.startsWith('run-local-receipt-recovery:'))!
-  assert.deepEqual(recovery.payload, JSON.parse(JSON.stringify(started.payload)))
+  assert.deepEqual(recovery.payload, retainedJob.payload)
   assert.equal((await h.prisma.runInvocation.findMany({ where: { runId: started.runId,
     id: { in: evidence.invocations.map(receipt => receipt.id) }, state: 'confirmed' } })).length, 3)
   assert.equal(await h.prisma.taskEvent.count({ where: { taskId: started.taskId,

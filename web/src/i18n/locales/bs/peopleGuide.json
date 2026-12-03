@@ -313,6 +313,12 @@
         "Nadzor pripada jednom timu. Član pod nadzorom u vašem timu nije pod nadzorom u drugim timovima organizacije.",
         "Ako član pod nadzorom postane vlasnik ili administrator, više niko ne može čitati njegove razgovore."
       ]
+    },
+    "enterprise": {
+      "title": "Vlastita adresa tima",
+      "steps": [
+        "U odjeljku Admin → Enterprise sačuvajte domenu, dodajte prikazane DNS zapise i testirajte DNS. Prvobitna adresa tima i dalje radi."
+      ]
     }
   }
 }

@@ -44,11 +44,11 @@
     "@nessie/schemas": "workspace:*",
     "@nessie/t3-session-source": "workspace:*",
     "effect": "4.1.2",
-    "jose": "6.2.3",
-    "@prisma/client": "^6.17.1",
+    "jose": "6.2.19",
+    "@prisma/client": "^6.19.3",
     "@nessie/executor-protocol": "workspace:*"
   },
   "devDependencies": {
-    "@types/node": "^20.19.24"
+    "@types/node": "^20.19.43"
   }
 }

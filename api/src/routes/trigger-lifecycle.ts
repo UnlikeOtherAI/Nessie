@@ -5,6 +5,8 @@ import type { FastifyInstance } from 'fastify'
 import { AgentTriggerRecordSchema, ReauthorizeAgentTriggerBodySchema } from '../contracts/triggers.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { emitAuditEvent } from '../services/audit.js'
+import { withoutManualStarts } from '../services/manual-start-visibility.js'
+import { publishTicketTriggerChange } from '../services/ticket-trigger-realtime.js'
 import {
   pauseAgentTrigger,
   reauthorizeAgentTrigger,
@@ -38,7 +40,7 @@ export const registerTriggerLifecycleRoutes = (
   } = deps
   const admit = async (actor: Parameters<typeof isTriggerAccessibleToActor>[0], triggerId: string) => {
     const scope = triggerOperationScope(actor, triggerId)
-    const revision = await prisma.agentTrigger.findFirst({ where: triggerOperationWhere(scope) })
+    const revision = await prisma.agentTrigger.findFirst({ where: triggerOperationWhere(scope, withoutManualStarts) })
     return revision && await isTriggerAccessibleToActor(actor, mapTriggerRecord(revision)) ? { scope, revision } : null
   }
 
@@ -92,6 +94,8 @@ export const registerTriggerLifecycleRoutes = (
       ...(body.takeOver === undefined ? {} : { metadata: { takeOver: body.takeOver } }),
     })
 
+    await publishTicketTriggerChange(deps, operation.scope.organizationId, result.trigger)
+      .catch((err) => request.log.warn({ err }, 'Could not refresh ticket rule views'))
     return createApiResponse(AgentTriggerRecordSchema.parse(result.trigger))
   })
 
@@ -128,6 +132,8 @@ export const registerTriggerLifecycleRoutes = (
       outcome: 'success',
     })
 
+    await publishTicketTriggerChange(deps, operation.scope.organizationId, updated)
+      .catch((err) => request.log.warn({ err }, 'Could not refresh ticket rule views'))
     return createApiResponse(AgentTriggerRecordSchema.parse(updated))
   })
 
@@ -156,8 +162,10 @@ export const registerTriggerLifecycleRoutes = (
         : null, actorContext, { revision: operation.revision, humanAuthority: deps.humanAuthority })
     } catch (error) {
       if (error instanceof TriggerResumeError) {
-        const visible = await prisma.agentTrigger.findFirst({ where: triggerOperationWhere(operation.scope), select: { id: true } })
-        if (visible) sendApiError(reply, 409, error.code, error.message)
+        const visible = await prisma.agentTrigger.findFirst({
+          where: triggerOperationWhere(operation.scope, withoutManualStarts), select: { id: true },
+        })
+        if (visible) sendApiError(reply, error.statusCode, error.code, error.message)
         else sendApiError(reply, 404, 'TRIGGER_NOT_FOUND', 'Trigger not found')
         return reply
       }
@@ -179,6 +187,8 @@ export const registerTriggerLifecycleRoutes = (
       metadata: { status: updated.status },
     })
 
+    await publishTicketTriggerChange(deps, operation.scope.organizationId, updated)
+      .catch((err) => request.log.warn({ err }, 'Could not refresh ticket rule views'))
     return createApiResponse(AgentTriggerRecordSchema.parse(updated))
   })
 }

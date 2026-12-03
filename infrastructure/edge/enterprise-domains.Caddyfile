@@ -1,0 +1,40 @@
+# Run on the listener dedicated to customer domains. NESSIE_API_UPSTREAM is
+# the private Nessie API service on the same network.
+{
+	on_demand_tls {
+		ask http://127.0.0.1:9981/allow
+	}
+}
+
+http://127.0.0.1:9981 {
+	bind 127.0.0.1
+	rewrite * /api/hosts/tls-check?custom=1&domain={query.domain}
+	reverse_proxy {$NESSIE_API_UPSTREAM:nessie-api:5554} {
+		header_up Host {upstream_hostport}
+		header_up -Cookie
+		header_up -Authorization
+		header_up X-Nessie-TLS-Check-Key {$NESSIE_TLS_CHECK_KEY}
+		transport http {
+			dial_timeout 2s
+			response_header_timeout 5s
+		}
+	}
+}
+
+https:// {
+	tls {
+		on_demand
+	}
+	@visit method GET HEAD
+	handle @visit {
+		rewrite * /api/hosts/custom-entry?host={host}
+		reverse_proxy {$NESSIE_API_UPSTREAM:nessie-api:5554} {
+			header_up Host {upstream_hostport}
+			header_up -Cookie
+			header_up -Authorization
+			header_up -Origin
+			header_down -Set-Cookie
+		}
+	}
+	respond 405
+}

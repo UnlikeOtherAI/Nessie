@@ -12,7 +12,7 @@ import { TriggerDetail } from '../components/features/triggers/TriggerDetail'
 import { TriggerEditorDialog } from '../components/features/triggers/TriggerEditorDialog'
 import { useTriggerRegistry } from '../components/features/triggers/useTriggersPageState'
 import { canRunTriggerNow, getTriggerHealthMessage, getTriggerTone, getTriggerTypeLabel,
-  isSentryTrigger } from '../components/features/triggers/trigger-presentation'
+  isSentryTrigger, managedTriggerNameKey } from '../components/features/triggers/trigger-presentation'
 import { ConfirmDialog } from '../components/shared/ConfirmDialog'
 import { QueryState } from '../components/shared/QueryState'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
@@ -21,7 +21,7 @@ import { Notice } from '../components/primitives/Notice'
 import { Pill } from '../components/primitives/Pill'
 import { useIsOrganizationAdmin } from '../facades/auth/hooks'
 import { formErrorMessage } from '../facades/forms/form-errors'
-import { triggerStateSentence } from '../lib/status-sentences'
+import { deliveryStatusSentence, triggerStateSentence } from '../lib/status-sentences'
 import { useDeleteTrigger, useFireTrigger, usePauseTrigger, useReauthorizeTrigger, useResumeTrigger, useTrigger } from '../facades/triggers/hooks'
 
 /**
@@ -47,6 +47,7 @@ export const TriggerDetailPage = () => {
   const history = useTriggerDeliveries(triggerId)
   const triggerQuery = useTrigger(triggerId)
   const trigger = triggerQuery.data?.id === triggerId ? triggerQuery.data : undefined
+  const manualStart = trigger?.privateManualStart === true
   const { agents, channels, registry, workflowInstallations, workflowTemplates } =
     useTriggerRegistry()
 
@@ -62,6 +63,7 @@ export const TriggerDetailPage = () => {
 
   // Reset transient state when the screen swaps to another trigger.
   useEffect(() => {
+    setEditorOpen(false)
     setConfirmDeleteOpen(false)
     setActionError(null)
     setNeedsTakeOver(false)
@@ -91,6 +93,16 @@ export const TriggerDetailPage = () => {
     )
   }
 
+  const readOnly = !isOrganizationAdmin || manualStart
+    || Boolean(trigger.config?.managedMailSource) || Boolean(trigger.retiredAt)
+  const canTakeOver = !readOnly && Boolean(trigger.agentId)
+    && trigger.visibility === 'team' && trigger.status === 'needs_reauthorization'
+  const managedName = managedTriggerNameKey(trigger)
+  const typeLabel = trigger.type === 'manual' ? t('typeLabels.manual') : getTriggerTypeLabel(trigger)
+  const title = manualStart ? t('detail.privateManualStart')
+    : managedName ? t(managedName) : trigger.name ?? (trigger.type === 'manual' ? typeLabel : trigger.type)
+  const status = manualStart ? deliveryStatusSentence('delivered') : triggerStateSentence(trigger)
+
   // Only while the schedule is actually stopped: a stale reason left over from
   // a repaired failure would otherwise keep claiming it is broken.
   const healthMessage =
@@ -110,8 +122,7 @@ export const TriggerDetailPage = () => {
               setActionError(t('detail.takeOverTeam'))
               return
             }
-            if (!takeOver && error.code === 'TRIGGER_REAUTHORIZE_FORBIDDEN'
-              && isOrganizationAdmin && trigger.agentId && trigger.visibility === 'team') {
+            if (!takeOver && error.code === 'TRIGGER_REAUTHORIZE_FORBIDDEN' && canTakeOver) {
               setNeedsTakeOver(true)
               setActionError(t(isSentryTrigger(trigger) ? 'detail.takeOverSentry' : 'detail.takeOverOwner'))
               return
@@ -159,8 +170,7 @@ export const TriggerDetailPage = () => {
     })
   }
 
-  // Read-only for anyone but an owner: the server refuses each of these to them.
-  const actions: PageHeaderAction[] = !isOrganizationAdmin ? [] : [
+  const actions: PageHeaderAction[] = readOnly ? [] : [
     {
       icon: 'trash',
       id: 'delete-trigger',
@@ -214,18 +224,20 @@ export const TriggerDetailPage = () => {
         actions={actions}
         backLabel={t('detail.backToAutomations')}
         onBack={backToList}
-        title={trigger.name ?? trigger.type}
+        title={title}
       />
 
       <PageBody>
         <div className="grid gap-4">
           <div className="flex flex-wrap items-center gap-2">
-            <Pill height="control" tone={getTriggerTone(trigger)} uppercase={false}>
-              {triggerStateSentence(trigger).label}
+            <Pill height="control" tone={manualStart ? status.tone : getTriggerTone(trigger)} uppercase={false}>
+              {trigger.retiredAt ? t('detail.ticketTriggerRemoved') : status.label}
             </Pill>
-            <p className="text-sm text-[color:var(--tx3)]">{getTriggerTypeLabel(trigger)}</p>
+            <p className="text-sm text-[color:var(--tx3)]">
+              {manualStart ? t('detail.privateManualStartDescription') : typeLabel}
+            </p>
           </div>
-          {!isOrganizationAdmin ? (
+          {!isOrganizationAdmin && !manualStart ? (
             <p className="max-w-3xl text-sm text-[color:var(--tx3)]" data-testid="trigger-read-only">
               {t('detail.readOnly')}
             </p>
@@ -239,8 +251,7 @@ export const TriggerDetailPage = () => {
                 {t('detail.stopped')}
               </div>
               <p className="mt-1 text-sm text-[color:var(--tx2)]">{healthMessage}</p>
-              {needsTakeOver && trigger.status === 'needs_reauthorization'
-                && isOrganizationAdmin && trigger.visibility === 'team' ? (
+              {needsTakeOver && canTakeOver ? (
                 <button
                   className="admin-button admin-button-secondary mt-2"
                   disabled={reauthorizeTrigger.isPending}
@@ -269,7 +280,7 @@ export const TriggerDetailPage = () => {
       </PageBody>
       <PageFooter><PaginationFooter {...history} /></PageFooter>
 
-      {isOrganizationAdmin ? (
+      {!readOnly ? (
         <>
           <TriggerEditorDialog
             agents={agents}
@@ -285,7 +296,7 @@ export const TriggerDetailPage = () => {
           />
 
           <ConfirmDialog
-            body={t('detail.deleteWarning')}
+            body={trigger.type === 'ticket_changed' ? t('detail.deleteTicketWarning') : t('detail.deleteWarning')}
             confirmLabel={t('detail.delete')}
             destructive
             onCancel={() => setConfirmDeleteOpen(false)}

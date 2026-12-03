@@ -1,5 +1,6 @@
 import { loadLedgerIdentitySettings } from '@nessie/runtime'
 import { isAdminActor, type AuthorizedActionContext, type ScheduledTriggerLaunchOrigin } from '@nessie/schemas'
+import { selectedTeamIdOf } from '@nessie/db'
 import {
   type AgentTriggerScope,
   BoardResearchAuthorityError,
@@ -7,6 +8,8 @@ import {
   deleteAgentTrigger as deleteSharedAgentTrigger,
   EmailTriggerSetupError,
   getAgentTrigger as getSharedAgentTrigger,
+  agentTriggerHolderWhere,
+  mailRoutingTriggerVisibility,
   personalAssistantTriggerCreateRefusal,
   readOwnPersonalAssistantTriggerHolder,
   TriggerConfigRefusalError,
@@ -266,14 +269,16 @@ export const admitAgentTriggerRead = async (
 ) => {
   const holder = await deps.resolveAgentTriggerHolder(actor, agentId)
   if (!holder) throw new AgentTriggerWriteError(404, 'AGENT_NOT_FOUND', 'Agent not found')
-  if (holder.authorUserId === null) {
-    requireOrganizationManager(actor)
-    return holder
-  }
   try {
-    const own = await readOwnPersonalAssistantTriggerHolder(deps.prisma, actor, agentId)
-    if (!own) throw new AgentTriggerWriteError(404, 'AGENT_NOT_FOUND', 'Agent not found')
-    return own
+    const readable = holder.authorUserId === null ? holder
+      : await readOwnPersonalAssistantTriggerHolder(deps.prisma, actor, agentId)
+    if (!readable) throw new AgentTriggerWriteError(404, 'AGENT_NOT_FOUND', 'Agent not found')
+    if (holder.authorUserId === null) requireOrganizationManager(actor)
+    if (actor.actor.actorType !== 'user') return readable
+    const viewer = { organizationId: actor.tenant.organizationId, teamId: selectedTeamIdOf(actor.tenant),
+      userId: actor.actor.actorId }
+    const base = agentTriggerHolderWhere(agentId, readable, false)
+    return { ...readable, mailboxRules: await mailRoutingTriggerVisibility(deps.prisma, viewer, base, actor) }
   } catch (error) {
     if (error instanceof EmailTriggerSetupError) {
       throw new AgentTriggerWriteError(error.status, error.code, error.message)

@@ -1,6 +1,7 @@
 import type { PrismaClient } from '@prisma/client'
 import type { z } from 'zod'
 import {
+  BOARD_TASK_LIMIT,
   parseAgentId,
   parseChannelId,
   parseTaskId,
@@ -17,6 +18,7 @@ import {
   TicketWorkStatusSchema,
   TicketWorkWakeReasonSchema,
   ticketWorkThreadMessageOutcome,
+  type BoardRecord,
   type BoardTicketWorkRecord,
   type TaskTicketWorkRecord,
   type TicketWorkChipRecord,
@@ -28,9 +30,11 @@ import {
 } from '@nessie/schemas'
 import type { LiveEntitlements } from '@nessie/runtime'
 
+import { assignmentRule, inactiveRuleStatus } from './ticket-assignment-rule-view.js'
 import { canReadPrivateTicketWorkThread } from './ticket-work-thread-read.js'
 import { readTicketActorDisplay, type TicketPersonNames } from './ticket-actor-display.js'
 import { buildViewerThreadWhere } from './agent-conversations.js'
+import { boardFilterWhere, boardTaskPoolWhere, resolveTaskHomeBoard } from './board-placement.js'
 import { canMemberEditProjectBoards } from './resource-authority.js'
 import { canPostInTicketWorkThread, findTicketWorkThread, ticketWorkThreadTitle } from './ticket-work-thread.js'
 
@@ -240,7 +244,9 @@ export const loadTaskTicketWork = async (
 ): Promise<TaskTicketWorkRecord> => {
   const task = await prisma.task.findFirst({
     where: { id: input.taskId, organizationId: input.organizationId },
-    select: { projectId: true },
+    select: {
+      projectId: true, boardId: true, assigneeAgentId: true, assignmentTriggerIds: true, typeId: true, createdAt: true,
+    },
   })
   if (!task) return { records: [], lastSkip: null, history: [], viewerCanEditBoard: false }
   const viewerCanEditBoard = task.projectId
@@ -287,7 +293,31 @@ export const loadTaskTicketWork = async (
     const key = row.triggerId ?? row.id
     if (!newest.has(key)) newest.set(key, row)
   }
-  const actors = await actorDisplays(prisma, input, rows.map((row) => row.agent.id))
+  const board = task.assigneeAgentId ? await resolveTaskHomeBoard(prisma, task) : null
+  const binding = Array.isArray(task.assignmentTriggerIds) ? task.assignmentTriggerIds : null
+  const lastAssignment = board && binding === null ? await prisma.taskEvent.findFirst({
+    where: { taskId: input.taskId, eventType: { in: ['assigned', 'unassigned'] } },
+    orderBy: { createdAt: 'desc' }, select: { createdAt: true },
+  }) : null
+  const assignmentTriggers = board && task.assigneeAgentId ? await prisma.agentTrigger.findMany({
+    where: {
+      agentId: task.assigneeAgentId, scopeBoardId: board.id, type: 'ticket_changed',
+      ...(binding ? { id: { in: binding.filter((id): id is string => typeof id === 'string') } }
+        : { createdAt: { lte: lastAssignment?.createdAt ?? task.createdAt },
+          OR: [{ retiredAt: null }, { retiredAt: { gt: lastAssignment?.createdAt ?? task.createdAt } }] }),
+    },
+    select: { id: true, name: true, config: true, enabled: true, status: true, retiredAt: true },
+    orderBy: { createdAt: 'asc' },
+  }) : []
+  const actors = await actorDisplays(prisma, input,
+    [...rows.map((row) => row.agent.id), ...(task.assigneeAgentId ? [task.assigneeAgentId] : [])])
+  const assignee = task.assigneeAgentId ? actors.get(task.assigneeAgentId) : null
+  const matchingTriggers = assignee?.kind === 'agent'
+    ? assignmentTriggers.flatMap((trigger) => assignmentRule(trigger, assignee.name, task.typeId, binding !== null))
+    : []
+  const inactiveAssignmentTriggers = matchingTriggers.filter((trigger) => !trigger.active)
+  const startableAssignmentTriggers = viewerCanEditBoard && !rows.some((row) => LIVE.has(row.status))
+    ? matchingTriggers.filter((trigger) => trigger.active && !trigger.research) : []
   const selected = [...newest.values()].sort(byLiveThenNewest).slice(0, CHIP_RECORD_LIMIT)
   const delegated = selected.flatMap((row) => {
     const actor = actors.get(row.agent.id)
@@ -347,7 +377,10 @@ export const loadTaskTicketWork = async (
     ? await loadLastSkip(prisma, { ...input, taskId: input.taskId, projectId: task.projectId, newestByTrigger })
     : null
   const history = await loadWorkHistory(prisma, input.taskId, input)
-  return { records, delegated, lastSkip, history, viewerCanEditBoard }
+  return { records, delegated, lastSkip, history, viewerCanEditBoard,
+    ...(inactiveAssignmentTriggers.length ? { inactiveAssignmentTriggers } : {}),
+    ...(board && assignee?.kind === 'agent' && matchingTriggers.length === 0 ? { noAssignmentTrigger: true } : {}),
+    ...(startableAssignmentTriggers.length ? { startableAssignmentTriggers } : {}) }
 }
 
 /** The statuses a board card shows a dot for: live work, and work a limit stopped. */
@@ -355,24 +388,25 @@ const CARD_STATUSES = new Set<TicketWorkStatus>([...TICKET_WORK_LIVE_STATUSES, '
 
 /**
  * `GET /api/projects/:projectId/boards/:boardId/ticket-work`: the columns that
- * start work, as the dispatcher finds them (enabled, active, scoped to this
- * board), and the project's cards whose newest work is live or stopped.
+ * have a start-work trigger, including paused rules on this board, and the
+ * project's cards whose newest work is live or stopped.
  */
 export const loadBoardTicketWork = async (
   prisma: PrismaClient,
-  input: WorkViewer & { board: { id: string; projectId: string }; viewerCanCreateTriggers: boolean },
+  input: WorkViewer & { board: BoardRecord; viewerCanCreateTriggers: boolean },
 ): Promise<BoardTicketWorkRecord> => {
   const [triggers, columns, newest] = await Promise.all([
     prisma.agentTrigger.findMany({
       where: {
         type: 'ticket_changed',
-        enabled: true,
-        status: 'active',
         scopeBoardId: input.board.id,
         agent: { organizationId: input.organizationId },
       },
       orderBy: { createdAt: 'asc' },
-      select: { agent: { select: { id: true, name: true } }, config: true, id: true },
+      select: {
+        agent: { select: { id: true, name: true } }, config: true, id: true, name: true,
+        enabled: true, status: true, retiredAt: true, createdAt: true,
+      },
     }),
     prisma.boardColumn.findMany({ where: { boardId: input.board.id }, select: { id: true } }),
     // One row per ticket: its newest record, whatever its status.
@@ -390,6 +424,47 @@ export const loadBoardTicketWork = async (
   ])
   const actors = await actorDisplays(prisma, input,
     [...triggers.flatMap((row) => row.agent ? [row.agent.id] : []), ...newest.map((row) => row.agent.id)])
+  const parsedRules = new Map(triggers.map(trigger =>
+    [trigger.id, TicketChangedStoredConfigSchema.safeParse(trigger.config)] as const))
+  const inactiveByAgent = new Map<string, (typeof triggers)[number][]>()
+  for (const trigger of triggers) {
+    if (!trigger.agent || actors.get(trigger.agent.id)?.kind !== 'agent'
+      || (trigger.enabled && trigger.status === 'active' && !trigger.retiredAt)) continue
+    const rules = inactiveByAgent.get(trigger.agent.id) ?? []
+    rules.push(trigger)
+    inactiveByAgent.set(trigger.agent.id, rules)
+  }
+  const assignmentTasks = inactiveByAgent.size ? await prisma.task.findMany({
+    where: {
+      organizationId: input.organizationId,
+      projectId: input.board.projectId,
+      AND: [boardTaskPoolWhere(input.board), boardFilterWhere(input.board.filter)],
+      assigneeAgentId: { in: [...inactiveByAgent.keys()] },
+    },
+    orderBy: [{ updatedAt: 'desc' }, { id: 'asc' }],
+    take: BOARD_TASK_LIMIT,
+    select: {
+      id: true, typeId: true, createdAt: true, assigneeAgentId: true, assignmentTriggerIds: true,
+    },
+  }) : []
+  const legacyTaskIds = assignmentTasks.filter(task => !Array.isArray(task.assignmentTriggerIds)).map(task => task.id)
+  const legacyAssignmentDates = legacyTaskIds.length ? await prisma.taskEvent.groupBy({
+    by: ['taskId'],
+    where: { taskId: { in: legacyTaskIds }, eventType: { in: ['assigned', 'unassigned'] } },
+    _max: { createdAt: true },
+  }) : []
+  const assignmentDates = new Map(legacyAssignmentDates.map(row => [row.taskId, row._max.createdAt]))
+  const inactiveAssignments = assignmentTasks.flatMap((task) => {
+    const binding = Array.isArray(task.assignmentTriggerIds) ? task.assignmentTriggerIds : null
+    const assignedAt = assignmentDates.get(task.id) ?? task.createdAt
+    const rules = (inactiveByAgent.get(task.assigneeAgentId ?? '') ?? []).flatMap((trigger) => {
+      const matched = binding ? binding.includes(trigger.id)
+        : trigger.createdAt <= assignedAt && (!trigger.retiredAt || trigger.retiredAt > assignedAt)
+      if (!matched || !trigger.agent) return []
+      return assignmentRule(trigger, trigger.agent.name, task.typeId, binding !== null, parsedRules.get(trigger.id))
+    }).map(({ id, name, removed, status }) => ({ id, name, removed, ...inactiveRuleStatus(status) }))
+    return rules.length ? [{ taskId: task.id, rules }] : []
+  })
   const delegatedCards = newest.flatMap((row) => {
     const actor = actors.get(row.agent.id)
     const status = TicketWorkStatusSchema.parse(row.status)
@@ -398,16 +473,20 @@ export const loadBoardTicketWork = async (
   })
   const columnIds = new Set(columns.map((column) => column.id))
   const pickups = triggers.flatMap((trigger) => {
-    const parsed = TicketChangedStoredConfigSchema.safeParse(trigger.config)
-    if (!trigger.agent || actors.get(trigger.agent.id)?.kind !== 'agent' || !parsed.success || !parsed.data.pickup) return []
+    const parsed = parsedRules.get(trigger.id)
+    if (!trigger.agent || actors.get(trigger.agent.id)?.kind !== 'agent'
+      || !parsed?.success || !parsed.data.pickup) return []
     const agent = trigger.agent
     return parsed.data.pickup.columnIds
       .filter((columnId) => columnIds.has(columnId))
       .map((columnId) => ({
         columnId,
         triggerId: trigger.id,
+        ...(!trigger.enabled || trigger.status !== 'active' || trigger.retiredAt ? { inactive: true } : {}),
+        ...(trigger.retiredAt ? { removed: true } : inactiveRuleStatus(trigger.status)),
         agentId: parseAgentId(agent.id),
         agentName: agent.name,
+        ...(trigger.name ? { triggerName: trigger.name } : {}),
       }))
   })
   const cards = newest.flatMap((row) => {
@@ -421,7 +500,11 @@ export const loadBoardTicketWork = async (
       stateReason: nullableReason(TicketWorkStateReasonSchema, row.stateReason),
     }]
   })
-  return { pickups, cards, delegatedCards, viewerCanCreateTriggers: input.viewerCanCreateTriggers }
+  return {
+    pickups, cards, delegatedCards,
+    ...(inactiveAssignments.length ? { inactiveAssignments } : {}),
+    viewerCanCreateTriggers: input.viewerCanCreateTriggers,
+  }
 }
 
 /**

@@ -28,9 +28,36 @@ const row = (provider: 'facebook' | 'instagram' | 'email', grantedScopes: string
   grants: [],
 }) as unknown as CommsEndpointRecordRow
 
+// Edit is offered by the mailbox's own rule, which is not the channel's `canManage`.
+test('a channel offers Edit exactly where the mailbox route accepts one', () => {
+  const viewerId = '70000000-0000-4000-8000-000000000009'
+  const email = (mailbox: Record<string, unknown> | null, role: string | null, status = 'active') => ({
+    ...row('email', null), status, audience: 'team',
+    mailboxConnection: mailbox && { status: 'active', teamId: '70000000-0000-4000-8000-000000000003', ...mailbox },
+    grants: role ? [{ role }] : [],
+  }) as unknown as CommsEndpointRecordRow
+  const offered = (endpoint: CommsEndpointRecordRow, isAdmin: boolean) =>
+    CommsEndpointSchema.parse(commsEndpointRecord(endpoint, { isAdmin, userId: viewerId })).canEditMailbox
+  const shared = { clientsOnly: false, createdByUserId: 'someone', ownerUserId: null }
+  const clients = { clientsOnly: true, createdByUserId: 'someone', ownerUserId: null }
+  assert.equal(offered(email(shared, null), true), true, 'an owner or admin edits the team mailbox')
+  assert.equal(offered(email(shared, 'manager'), false), true, 'and so does its channel manager')
+  assert.equal(offered(email(shared, 'responder'), false), false)
+  assert.equal(offered(email(clients, null), true), false,
+    'an admin manages a Team channel without being the manager of its Clients-only mailbox')
+  assert.equal(offered(email(clients, 'manager'), false), true)
+  assert.equal(offered(email({ ...shared, ownerUserId: viewerId }, null), false), true, 'a private mailbox, to its owner')
+  assert.equal(offered(email({ ...shared, ownerUserId: 'another-person' }, 'manager'), true), false)
+  assert.equal(offered(email(shared, 'manager', 'disconnected'), true), false)
+  assert.equal(offered(email({ ...shared, status: 'disabled' }, 'manager'), true), false)
+  assert.equal(offered(email(null, 'manager'), true), false, 'a Google channel has no stored sign-in to edit')
+})
+
 test('an endpoint says whether its connection allows public comments', () => {
   const allowed = (provider: 'facebook' | 'instagram' | 'email', scopes: string[] | null) =>
-    CommsEndpointSchema.parse(commsEndpointRecord(row(provider, scopes), { isAdmin: true })).commentsAllowed
+    CommsEndpointSchema.parse(commsEndpointRecord(row(provider, scopes), {
+      isAdmin: true, userId: '70000000-0000-4000-8000-000000000009',
+    })).commentsAllowed
   assert.equal(allowed('facebook', COMMENTS), true)
   assert.equal(allowed('instagram', COMMENTS), true)
   assert.equal(allowed('facebook', MESSAGING), false, 'connected before comments: reconnect to allow them')

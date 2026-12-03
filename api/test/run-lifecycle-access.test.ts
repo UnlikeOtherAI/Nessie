@@ -1,3 +1,4 @@
+import { admitFixtureChatRun } from '../../packages/db/test/admitted-chat-run.js'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
@@ -180,6 +181,7 @@ const createRun = async (
       triggerMessageId: message.id,
     },
   })
+  await admitFixtureChatRun(prisma, run.id)
   await prisma.task.create({
     data: { agentId: input.agentId, organizationId: orgId, runId: run.id, status: 'inbox' },
   })

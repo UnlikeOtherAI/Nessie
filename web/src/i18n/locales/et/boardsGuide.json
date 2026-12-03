@@ -38,7 +38,8 @@
   "boardSettings": {
     "title": "Tahvli seaded",
     "text": [
-      "Ava tahvel ja vali <strong>Seadista</strong> → <strong>Tahvli seaded…</strong>. Selle vahekaardid on <strong>Üldine</strong>, <strong>Veerud</strong>, <strong>Jälgijad</strong>, <strong>Sildid</strong>, <strong>Tüübid</strong> ja <strong>Ühendatud allikad</strong>. Jaotises <strong>Üldine</strong> nimetad tahvli ümber, muudad selle ikooni ning valid <strong>Muuda vaikimisi</strong>, et teha sellest tahvel, millega projekt avaneb."
+      "Ava tahvel ja vali <strong>Seadista</strong> → <strong>Tahvli seaded…</strong>. Selle vahekaardid on <strong>Üldine</strong>, <strong>Veerud</strong>, <strong>Jälgijad</strong>, <strong>Sildid</strong>, <strong>Tüübid</strong> ja <strong>Ühendatud allikad</strong>. Jaotises <strong>Üldine</strong> nimetad tahvli ümber, muudad selle ikooni ning valid <strong>Muuda vaikimisi</strong>, et teha sellest tahvel, millega projekt avaneb.",
+      "Ava tahvli seadetes jagamine ja vajuta jagamisnuppu. Vali avanevas aknas meeskond, kuhu kuulud, ning anna vaatamis- või muutmisõigus. Korda seda iga meeskonna puhul. Tabelis on iga juurdepääsuga meeskonna kohta oma rida. Ainult algne meeskond saab sellel real õigusi muuta või eemaldada. Meeskonnad avavad tahvli jaotisest Projektid → Sirvi kõiki projekte."
     ]
   },
   "columns": {

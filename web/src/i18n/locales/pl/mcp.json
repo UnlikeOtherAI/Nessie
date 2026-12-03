@@ -346,6 +346,11 @@
     }
   },
   "inbound": {
+    "teamAvatar": {
+      "heading": "Zastąp awatar zespołu",
+      "consent": "Otwórz zespół i połącz lub ponownie połącz program. Na ekranie zatwierdzania w Nessie wybierz bieżący zespół i zezwól na zastąpienie jego awatara. Aby cofnąć uprawnienie, odwołaj połączenie programu w ustawieniach zabezpieczeń.",
+      "upload": "Poproś program o zastąpienie awatara. Narzędzie <code>nessie_team_avatar_upload</code> przyjmuje plik PNG, JPEG lub WebP do 1 MiB zakodowany w Base64 w polu <code>contentBase64</code>."
+    },
     "heading": "Podłączanie zewnętrznego agenta do Nessie",
     "intro": "Drugi kierunek. Nessie uruchamia własny serwer MCP pod <code>POST /mcp</code>, przez strumieniowy HTTP, i jest bezstanowy: każde wywołanie niesie własne poświadczenie i samo ustala swojego aktora, więc nie ma sesji, do której mógłby przypiąć się klient do jednej repliki. ChatGPT, Claude, Claude Code, Codex lub agent na czyimś laptopie mogą pracować z twoimi tablicami, dokumentami i klientami z poziomu dowolnego narzędzia, którego ta osoba już używa. Instrukcje krok po kroku dla każdej aplikacji znajdziesz w <connect>Połącz ChatGPT, Claude i inne aplikacje AI</connect>.",
     "credential": {

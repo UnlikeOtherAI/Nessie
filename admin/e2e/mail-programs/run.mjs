@@ -100,6 +100,34 @@ try {
     assert.deepEqual(decision.additionalTeams ?? [], [], 'account-wide consent never queues team switches')
     assert.deepEqual(decision.mailboxSelections, ['token-sales-support'])
 
+    // Avatar approval belongs to the displayed team and stays off by default.
+    await open(page, 'oauth', '&avatar=1')
+    const avatar = dialog.getByRole('checkbox', { name: 'Replace the team avatar' })
+    await avatar.waitFor()
+    assert.equal(await avatar.isChecked(), false)
+    await dialog.getByText('Allow Claude to replace the avatar for Sales in Northwind while this connection is active.').waitFor()
+    await avatar.check()
+    await allTeams.click()
+    await avatar.waitFor({ state: 'hidden' })
+    await allTeams.click()
+    assert.equal(await avatar.isChecked(), false)
+    await avatar.check()
+    await dialog.getByRole('button', { name: 'Allow', exact: true }).click()
+    await page.getByText('Returned to the program').waitFor()
+    assert.equal(await page.evaluate(() => JSON.parse(sessionStorage.getItem('mailProgramsDecision')).teamAvatarConsent), 'a'.repeat(64))
+
+    await open(page, 'device', '&avatar=1')
+    await avatar.waitFor()
+    assert.equal(await avatar.isChecked(), false)
+    await dialog.getByRole('button', { name: 'Allow', exact: true }).click()
+    await dialog.getByRole('button', { name: 'Done', exact: true }).waitFor()
+    const [withoutAvatar] = await calls(page, '/api/mcp/agent-access/decide')
+    assert.equal(withoutAvatar.body.teamAvatarConsent, undefined)
+
+    await open(page, 'oauth', '&avatar=stale')
+    await mail.waitFor()
+    assert.equal(await avatar.count(), 0, 'the displayed UOA team must match the offer')
+
     // The linked request expires while the server's earlier resume lookup still lists it.
     // Dismissal stays final even if that lookup settles after the dialog closes.
     for (const button of ['Done', 'Close']) {

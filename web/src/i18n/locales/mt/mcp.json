@@ -346,6 +346,11 @@
     }
   },
   "inbound": {
+    "teamAvatar": {
+      "heading": "Ibdel l-avatar tat-tim",
+      "consent": "Iftaħ it-tim u qabbad jew erġa’ qabbad il-programm tiegħek. Fl-iskrin tal-approvazzjoni ta’ Nessie, agħżel it-tim attwali u ppermetti li jinbidel l-avatar. Biex tirtira l-permess, irrevoka l-konnessjoni tal-programm fis-settings tas-sigurtà.",
+      "upload": "Itlob lill-programm jibdel l-avatar. L-għodda <code>nessie_team_avatar_upload</code> taċċetta PNG, JPEG jew WebP sa 1 MiB ikkodifikat f’Base64 f’<code>contentBase64</code>."
+    },
     "heading": "Ikkonnettja aġent ta’ barra ma’ Nessie",
     "intro": "Id-direzzjoni l-oħra. Nessie jaħdem server tal-MCP tiegħu stess fuq <code>POST /mcp</code>, permezz ta’ streamable HTTP, u huwa stateless: kull sejħa tġorr il-kredenzjal tagħha stess u tirrisolvi l-attur tagħha stess, għalhekk ma hemm l-ebda sessjoni biex client jiġi marbut ma’ replica waħda. ChatGPT, Claude, Claude Code, Codex jew aġent fuq il-laptop ta’ xi ħadd jistgħu jaħdmu fuq il-bordijiet, id-dokumenti u l-klijenti tiegħek minn ġewwa kwalunkwe għodda li dik il-persuna diġà tuża. Il-pass bil-pass għal kull app huwa <connect>Ikkonnetti ChatGPT, Claude u apps oħra tal-IA</connect>.",
     "credential": {

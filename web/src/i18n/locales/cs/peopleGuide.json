@@ -313,6 +313,12 @@
         "Dohled patří jednomu týmu. Člen pod dohledem ve vašem týmu není pod dohledem v ostatních týmech organizace.",
         "Když se člen pod dohledem stane vlastníkem nebo správcem, jeho konverzace už nikdo číst nemůže."
       ]
+    },
+    "enterprise": {
+      "title": "Vlastní adresa týmu",
+      "steps": [
+        "V části Správa → Enterprise uložte doménu, přidejte uvedené DNS záznamy a otestujte DNS. Původní adresa týmu zůstane funkční."
+      ]
     }
   }
 }

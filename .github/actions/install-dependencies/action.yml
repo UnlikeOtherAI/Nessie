@@ -10,14 +10,51 @@ inputs:
 runs:
   using: composite
   steps:
-    - shell: bash
+    - name: Identify the CI install environment
+      if: github.workflow == 'CI'
+      id: platform
+      shell: bash
+      run: |
+        echo "image=$ImageOS" >> "$GITHUB_OUTPUT"
+        echo "node=$(node --version)" >> "$GITHUB_OUTPUT"
+        pnpm --recursive list --depth=-1 --json | node "$GITHUB_ACTION_PATH/workspace-cache.mjs" >> "$GITHUB_OUTPUT"
+    - name: Restore the installed workspace
+      id: installed
+      if: github.workflow == 'CI' && github.event_name != 'schedule' && steps.platform.outputs.cacheable == 'true'
+      uses: actions/cache/restore@v4
+      with:
+        path: ${{ steps.platform.outputs.paths }}
+        key: workspace-install-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.platform.outputs.image }}-${{ steps.platform.outputs.node }}-${{ steps.platform.outputs.manifests }}-${{ hashFiles('**/pnpm-lock.yaml', '**/pnpm-workspace.yaml', '**/.npmrc', '**/.pnpmfile.cjs', '**/*.patch', '.github/actions/install-dependencies/**', 'scripts/with-private-package-tokens*.sh') }}
+    - name: Restore the pnpm store for a cold install
+      if: github.workflow == 'CI' && steps.installed.outputs.cache-hit != 'true'
+      uses: actions/setup-node@v4
+      with:
+        node-version: ${{ steps.platform.outputs.node }}
+        cache: pnpm
+    - name: Locate the pnpm version used to prepare Deep.Agent
+      if: steps.installed.outputs.cache-hit != 'true'
+      shell: bash
+      id: tool
+      run: |
+        version=9.12.0
+        echo "version=$version" >> "$GITHUB_OUTPUT"
+        echo "path=$PNPM_HOME/.tools/pnpm/$version" >> "$GITHUB_OUTPUT"
+    - name: Restore pinned pnpm for CI
+      if: github.workflow == 'CI' && steps.installed.outputs.cache-hit != 'true'
+      uses: actions/cache@v4
+      with:
+        path: ${{ steps.tool.outputs.path }}
+        key: pnpm-tool-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.tool.outputs.version }}
+    - name: Install locked packages
+      if: steps.installed.outputs.cache-hit != 'true'
+      shell: bash
       env:
         DEEP_AGENT_READ_TOKEN: ${{ inputs.deep-agent-read-token }}
         REMEMBER_READ_TOKEN: ${{ inputs.remember-read-token }}
         # The pnpm version Deep.Agent's packages pin in their own
         # `packageManager` field. Keep it in step with that repository.
         # remember.ninja pins this repository's own pnpm, so it needs no warm-up.
-        DEEP_AGENT_PNPM_VERSION: "9.12.0"
+        DEEP_AGENT_PNPM_VERSION: ${{ steps.tool.outputs.version }}
       run: |
         # An unset repository secret reaches here as an empty string. Name it
         # on the run summary instead of failing later inside a Git fetch.
@@ -30,7 +67,7 @@ runs:
         done
         [ "$missing" = 0 ] || exit 1
 
-        bash scripts/with-private-package-tokens.test.sh
+        time bash scripts/with-private-package-tokens.test.sh
 
         # Deep.Agent is a git-hosted dependency, so pnpm prepares each of its
         # packages by running `pnpm install` inside it. Those packages pin an
@@ -44,7 +81,13 @@ runs:
         warm_dir="$(mktemp -d)"
         printf '{"name":"pnpm-version-warmup","private":true,"packageManager":"pnpm@%s"}\n' \
           "$DEEP_AGENT_PNPM_VERSION" > "$warm_dir/package.json"
-        (cd "$warm_dir" && pnpm --version)
+        (cd "$warm_dir" && time pnpm --version)
         rm -rf "$warm_dir"
 
         scripts/with-private-package-tokens.sh pnpm install --frozen-lockfile
+    - name: Save the installed workspace
+      if: steps.installed.outcome == 'success' && steps.installed.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v4
+      with:
+        path: ${{ steps.platform.outputs.paths }}
+        key: ${{ steps.installed.outputs.cache-primary-key }}

@@ -4,6 +4,7 @@ import { Readable } from 'node:stream'
 import test from 'node:test'
 import { AuthorizedActionContextSchema, FrozenTicketCommentPublicationSchema,
   RunExecuteJobPayloadSchema } from '@nessie/schemas'
+import { assertRunAdmission } from '@nessie/db'
 import { resolveApprovalRequest } from '../../../api/src/services/approvals.js'
 import { seedTicketPublication } from '../../../packages/team-admin/test/ticket-publication-db-fixture.js'
 import { assertConsumedTicketPublication } from '@nessie/team-admin'
@@ -43,7 +44,14 @@ dbTest('private publication uses the ordinary owner approval, continuation and o
     attribution: { organizationId: s.org.id, actorId: s.user.id, userId: s.user.id } })
   const message = await s.prisma.message.create({ data: { threadId: s.thread.id, userId: s.user.id,
     role: 'user', content: 'Review the draft and approve its publication.' } })
-  await s.prisma.run.update({ where: { id: s.run.id }, data: { triggerMessageId: message.id } })
+  const delivery = await s.prisma.agentTriggerDelivery.create({ data: {
+    triggerId: s.trigger.id, status: 'delivered', source: 'assignment',
+    launchRevision: s.trigger.launchRevision, deliveredAt: new Date(),
+  } })
+  await s.prisma.run.update({ where: { id: s.run.id }, data: {
+    triggerMessageId: message.id, triggerDeliveryId: delivery.id,
+  } })
+  await assertRunAdmission(s.prisma, { runId: s.run.id, agentId: s.agent.id, threadId: s.thread.id })
   const parsedActor = AuthorizedActionContextSchema.parse({
     actor: { actorId: s.agent.id, actorType: 'agent', roles: [] },
     tenant: { organizationId: s.org.id, teamId: s.team.id, projectId: s.project.id },

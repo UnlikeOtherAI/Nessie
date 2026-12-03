@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto'
-import { captureRunAuthorityOrigin } from '@nessie/db'
+import { assertRunAdmission, captureRunAuthorityOrigin } from '@nessie/db'
+import { seedConsumedChatIngress } from '../../../packages/db/test/chat-launch-fixture.js'
 import { prepareLocalFixtureActor } from '../../test-harness/local-human-authority.js'
 import { createServer, request as httpRequest } from 'node:http'
 
@@ -15,7 +16,7 @@ import {
 // A person's own conversation with one agent, driven end to end through the
 // real run executor with inference pointed at the mock provider. Every main
 // inference request (the ones offered tools) is recorded, and `beforeMain` runs
-// before one is forwarded — while the run waits on its model, which is where a
+// before one is forwarded â€” while the run waits on its model, which is where a
 // suite sends a message "while the agent works". Shared by the steering and
 // pause suites; not a test file itself (`test:db` globs `*.test.ts`).
 //
@@ -269,7 +270,7 @@ export const startOneOnOneHarness = async () => {
 
     /**
      * A person's message and the run the orchestrator claims for it, answered
-     * in the main chat — or, with `replyPlacement: 'thread'`, in the thread that
+     * in the main chat â€” or, with `replyPlacement: 'thread'`, in the thread that
      * opens under it, and with `rootMessageId`, in that root's thread, which the
      * message is a reply in.
      */
@@ -306,7 +307,11 @@ export const startOneOnOneHarness = async () => {
         threadId: room.threadId,
       })
       const original = await prepareLocalFixtureActor(prisma, payload.actorContext)
-      await captureRunAuthorityOrigin(prisma, run.id, original)
+      await prisma.$transaction(async tx => {
+        await seedConsumedChatIngress(tx, { ...payload, actorContext: original, channelId: room.channelId })
+        await assertRunAdmission(tx, { ...payload, actorContext: original })
+        await captureRunAuthorityOrigin(tx, run.id, original)
+      })
       payload.actorContext = original
       return { messageId: asked.id, payload, runId: run.id, taskId: task.id }
     },
@@ -330,17 +335,21 @@ export const startOneOnOneHarness = async () => {
         })
       }
       const sourceActor = await prepareLocalFixtureActor(prisma, personContext(room, userId))
-      const outcome = await prisma.$transaction((tx) => claimThreadRunOrPend(tx, {
-        agentId: room.agentId,
-        threadId: room.threadId,
-        pending: {
-          actorContext: sourceActor,
-          channelId: room.channelId,
-          interactive: true,
-          messageId: sent.id,
-          replyPlacement: 'channel',
-        },
-      }))
+      const outcome = await prisma.$transaction(async tx => {
+        await seedConsumedChatIngress(tx, { actorContext: sourceActor, agentId: room.agentId,
+          channelId: room.channelId, messageId: sent.id, threadId: room.threadId })
+        return claimThreadRunOrPend(tx, {
+          agentId: room.agentId,
+          threadId: room.threadId,
+          pending: {
+            actorContext: sourceActor,
+            channelId: room.channelId,
+            interactive: true,
+            messageId: sent.id,
+            replyPlacement: 'channel',
+          },
+        })
+      })
       if (outcome !== 'pended') throw new Error(`expected the message to pend behind the run, got ${outcome}`)
       return sent.id
     },

@@ -1,4 +1,5 @@
-import type { FastifyInstance } from 'fastify'
+import { randomUUID } from 'node:crypto'
+import type { FastifyInstance, RouteHandlerMethod } from 'fastify'
 import { z } from 'zod'
 import {
   TaskSetActionSchema, TaskSetCreateSchema, TaskSetItemInputSchema,
@@ -20,7 +21,7 @@ export const registerTaskSetRoutes = (app: FastifyInstance, deps: RouteDeps): vo
     modelConfig: deps.config.model, ledgerIdentity: deps.ledgerIdentity }
   const route = (
     method: 'GET' | 'POST' | 'PATCH', url: string,
-    handler: Parameters<FastifyInstance['route']>[0]['handler'],
+    handler: RouteHandlerMethod,
   ): void => { app.route({ method, url, handler, errorHandler: (error, _request, reply) => {
     if (error instanceof TaskSetError) return sendApiError(reply, error.statusCode, error.code, error.message)
     throw error
@@ -62,7 +63,9 @@ export const registerTaskSetRoutes = (app: FastifyInstance, deps: RouteDeps): vo
     const params = parseInput(Params, request.params, reply)
     const input = parseInput(TaskSetActionSchema, request.body, reply)
     if (!actor || !params || !input) return reply
-    return createApiResponse(await controlTaskSetForActor(service, actor, params.id, input))
+    const idempotencyKey = request.headers['idempotency-key']
+    return createApiResponse(await controlTaskSetForActor(service, actor, params.id, input,
+      typeof idempotencyKey === 'string' ? idempotencyKey.trim() || randomUUID() : randomUUID()))
   })
   route('GET', '/api/task-sets/:id/items', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)

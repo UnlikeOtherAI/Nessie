@@ -25,6 +25,13 @@ import {
   mailboxDeliveryRunSource,
   recordMailboxDeliveryRun,
 } from './mailbox-delivery-run.js'
+import {
+  pendingRunAdmissionJoins,
+  pendingRunSweepAdmission,
+  readPendingRunAdmissions,
+  settleStalePendingTriggerDeliveries,
+} from './independent-run-admission.js'
+import { findTicketWorkRunLineage } from './ticket-work-run-lineage.js'
 import { enqueueRunExecution } from './queue.js'
 import { acquireThreadRunLock, findActiveThreadRun, runPrincipalWhere } from './thread-run-claim.js'
 
@@ -118,6 +125,8 @@ const DRAINS_ALONE_PURPOSES: ReadonlySet<string> = new Set([
   CLIENTS_REPLY_PURPOSE,
   CLIENTS_SERVICE_PURPOSE,
   EMAIL_TRIGGER_REPLY_PURPOSE,
+  'crm_record_watch',
+  'agent-email.inbound',
 ])
 
 /**
@@ -153,27 +162,57 @@ export const drainPendingThreadMessages = async (
       return null
     }
 
+    // A mailbox disable takes an update lock on this standing trigger before
+    // discarding its pending wakes. Share the lock until the follow-up commits.
+    await tx.$queryRaw`
+      SELECT t.id FROM agent_triggers t
+      WHERE t.admitted_mailbox_id IS NOT NULL AND EXISTS (
+        SELECT 1 FROM run_thread_pending_messages p
+        WHERE p.trigger_id = t.id AND p.agent_id = ${input.agentId}::uuid
+          AND p.thread_id = ${input.threadId}::uuid
+      ) ORDER BY t.id FOR SHARE OF t
+    `
+
     // Batch order is thread arrival order (the message's createdAt), not the
     // order concurrent decide jobs happened to record their pending markers;
     // seq is the deterministic tiebreaker.
-    const pendings = await tx.runThreadPendingMessage.findMany({
+    const readCandidates = () => tx.runThreadPendingMessage.findMany({
       where: {
         agentId: input.agentId,
         threadId: input.threadId,
         ...(input.onlyMessageId ? { messageId: input.onlyMessageId } : {}),
         ...runPrincipalWhere(input.principalUserId),
       },
+      take: 64,
       orderBy: [{ message: { createdAt: 'asc' } }, { seq: 'asc' }],
-      include: { message: { select: { content: true, role: true, metadata: true, clientMessageId: true } } },
+      include: {
+        message: { select: { content: true, role: true, metadata: true, clientMessageId: true } },
+        mailboxMessage: { select: { taskSetControllerDeliveryId: true } },
+      },
     })
-    if (pendings.length === 0) {
-      return null
-    }
+    let pendings: Awaited<ReturnType<typeof readCandidates>>
+    do {
+      const candidates = await readCandidates()
+      if (candidates.length === 0) return null
+
+      const admissions = await readPendingRunAdmissions(tx, candidates.map(row => row.seq))
+      const rejected = candidates.filter(row => !admissions.has(row.seq))
+      if (rejected.length > 0) {
+        // Keep the conversation history. Remove only its denied launch markers
+        // so they cannot hold up a later eligible contributor.
+        const standing = rejected.filter(row => row.triggerId && row.triggerDeliveryId).map(row => row.seq)
+        if (standing.length > 0) await settleStalePendingTriggerDeliveries(tx, standing)
+        await tx.runThreadPendingMessage.deleteMany({ where: { seq: { in: rejected.map(row => row.seq) } } })
+      }
+      pendings = candidates.filter(row => admissions.has(row.seq))
+    } while (pendings.length === 0)
+
     const firstAloneIndex = pendings.findIndex((pending) => {
       const purpose = AuthorizedActionContextSchema.parse(pending.actorContext).actionContext.purpose
-      // A customer's cap belongs to their own immutable run origin. Folding
-      // another sender into that run would require authority over their cap.
-      return Boolean(pending.triggerDeliveryId || pending.promptOverride || pending.creditBudgetIntent)
+      // A delivery keeps its own kickoff and authority. A parent run or credit
+      // cap also belongs to one launch and cannot be inherited by a batch.
+      return Boolean(pending.triggerDeliveryId || pending.launchParentRunId
+        || pending.promptOverride || pending.creditBudgetIntent)
         || purposeDrainsAlone(purpose)
     })
     // Preserve arrival order. Drain ordinary work before the first row that
@@ -200,9 +239,8 @@ export const drainPendingThreadMessages = async (
       select: { channel: { select: { organizationId: true } } },
     })
 
-    // A batch may contain fires from more than one schedule. Preserve the
-    // latest fire's trigger provenance for each template while coalescing
-    // repeated fires of the same checklist into one adopting-run instance.
+    // Keep the saved trigger reference when materializing a scheduled to-do.
+    // Legacy pending rows without a delivery can still share a batch.
     const scheduledTemplates = [...pendingBatch.reduce((templates, pending) => {
       if (pending.todoTemplateId && pending.triggerId) {
         templates.set(pending.todoTemplateId, {
@@ -233,10 +271,14 @@ export const drainPendingThreadMessages = async (
       ? actorContext.actionContext.ticketWorkId : null
     if (actorContext.actionContext.purpose === TICKET_WORK_PURPOSE
       && (!ticketWorkId || actorContext.actor.actorType !== 'agent' || actorContext.actor.actorId !== input.agentId
-        || actorContext.actionContext.effectiveUserId || !await tx.agentTicketWork.findFirst({
-          where: { id: ticketWorkId, agentId: input.agentId, threadId: input.threadId,
-            organizationId: thread.channel.organizationId, triggerId: latest.triggerId }, select: { id: true },
-        }))) throw new Error('TICKET_WORK_INVALID_RUN_LINEAGE')
+        || actorContext.actionContext.effectiveUserId || !await findTicketWorkRunLineage(tx, {
+          workId: ticketWorkId, agentId: input.agentId, threadId: input.threadId,
+          organizationId: thread.channel.organizationId, triggerId: latest.triggerId,
+          triggerDeliveryId: latest.triggerDeliveryId,
+        }))) {
+      await tx.runThreadPendingMessage.deleteMany({ where: { seq: { in: pendingBatch.map(row => row.seq) } } })
+      return null
+    }
     const run = await tx.run.create({
       data: {
         promptOverride: latest.promptOverride ?? null,
@@ -260,6 +302,11 @@ export const drainPendingThreadMessages = async (
         triggerMessageId: scheduledKickoff?.id ?? latest.messageId,
         triggerId: latest.triggerId ?? null,
         triggerDeliveryId: latest.triggerDeliveryId ?? null,
+        launchParentRunId: latest.launchParentRunId ?? null,
+        taskSetControllerDeliveryId: latest.mailboxMessage?.taskSetControllerDeliveryId ?? null,
+        drainedMessageIds: pendingBatch.map(({ messageId }) => messageId),
+        drainedTriggerDeliveryIds: [...new Set(pendingBatch.flatMap(({ triggerDeliveryId }) =>
+          triggerDeliveryId ? [triggerDeliveryId] : []))],
       },
       select: { id: true },
     })
@@ -324,7 +371,14 @@ export const drainPendingThreadMessages = async (
     })
     // Keyed by the fresh run id so the follow-up enqueue never collides with
     // the per-message `run:<messageId>:<agentId>` keys of prior turns.
-    await enqueueRunExecution(tx, payload, `run:batch:${run.id}`)
+    await enqueueRunExecution(tx, payload, `run:batch:${run.id}`, latest.seq)
+    if (latest.triggerDeliveryId
+      && actorContext.actionContext.purpose === 'agent-email.inbound') {
+      await tx.agentTriggerDelivery.updateMany({
+        where: { id: latest.triggerDeliveryId, status: 'pending', source: 'agent-mail' },
+        data: { status: 'delivered', deliveredAt: new Date() },
+      })
+    }
     if (deliveryStep && latest.mailboxMessageId) {
       await recordMailboxDeliveryRun(tx, {
         agentId: input.agentId,
@@ -384,17 +438,20 @@ export const sweepPendingThreadMessages = async (
     threadId: string
   }[]>(
     Prisma.sql`
-      SELECT DISTINCT p.agent_id AS "agentId",
+      SELECT p.agent_id AS "agentId",
              p.principal_user_id AS "principalUserId",
              p.thread_id AS "threadId"
       FROM run_thread_pending_messages p
-      WHERE NOT EXISTS (
+      ${pendingRunAdmissionJoins}
+      WHERE ${pendingRunSweepAdmission()} AND NOT EXISTS (
         SELECT 1 FROM runs r
         WHERE r.agent_id = p.agent_id
           AND r.thread_id = p.thread_id
           AND r.principal_user_id IS NOT DISTINCT FROM p.principal_user_id
           AND r.status IN ('pending', 'running', 'waiting_approval', 'waiting_input')
       )
+      GROUP BY p.agent_id, p.principal_user_id, p.thread_id
+      ORDER BY min(p.seq)
       LIMIT ${input.limit ?? 20}
     `,
   )

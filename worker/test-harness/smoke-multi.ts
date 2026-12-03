@@ -22,6 +22,7 @@ import {
   openSse,
   type ManagedProcess,
 } from './smoke-multi-runtime.js'
+import { recordHandledChatIngress } from './handled-chat-ingress.js'
 import { assertSharedStorageReachable } from './smoke-multi-storage.js'
 import { createSmokeUoaFixture } from './smoke-multi-uoa.js'
 import { multiSmokeToolDiagnostics } from './smoke-multi-diagnostics.js'
@@ -91,7 +92,7 @@ const waitFor = async (label: string, probe: Probe, timeoutMs = 120_000): Promis
 }
 
 type Check = { detail: string; name: string; ok: boolean }
-type Seed = { messageId: string; threadId: string }
+type Seed = { content: string; messageId: string; threadId: string }
 const checks: Check[] = []
 const check = (name: string, ok: boolean, detail: string): void => { checks.push({ detail, name, ok }) }
 
@@ -238,21 +239,21 @@ const main = async (): Promise<void> => {
     const posted = await call(PROXY_URL, 'POST', `/api/threads/${thread.id}/messages`, token, { content })
     if (posted.status !== 201) throw new Error(`post failed (${posted.status}): ${JSON.stringify(posted.body)}`)
     const message = (posted.body['data'] as { message: { id: string } }).message
-    return { messageId: message.id, threadId: thread.id }
+    return { content, messageId: message.id, threadId: thread.id }
   }
 
   const enqueueRun = async (seed: Seed): Promise<string> => {
-    const run = await prisma.run.create({ data: { agentId: agent.id, threadId: seed.threadId } })
-    const task = await prisma.task.create({
-      data: {
-        agentId: agent.id, organizationId, projectId: general.projectId, runId: run.id,
-        title: `multi-smoke run ${run.id.slice(0, 8)}`,
-      },
-    })
-    runIds.push(run.id)
-    // The production run-entry captures the immutable original authorizer
-    // before publishing work; a direct queue write would bypass that contract.
-    await enqueueRunExecution(prisma, RunExecuteJobPayloadSchema.parse({
+    const runId = await prisma.$transaction(async tx => {
+      const run = await tx.run.create({
+        data: { agentId: agent.id, threadId: seed.threadId, triggerMessageId: seed.messageId },
+      })
+      const task = await tx.task.create({
+        data: {
+          agentId: agent.id, organizationId, projectId: general.projectId, runId: run.id,
+          title: `multi-smoke run ${run.id.slice(0, 8)}`,
+        },
+      })
+      const payload = RunExecuteJobPayloadSchema.parse({
         actorContext: {
           actionContext: {
             agentId: agent.id, channelId: channel.id, correlationId: randomUUID(),
@@ -270,8 +271,13 @@ const main = async (): Promise<void> => {
         runId: run.id,
         taskId: task.id,
         threadId: seed.threadId,
-      }))
-    return run.id
+      })
+      await recordHandledChatIngress(tx, payload, channel.id, seed.content)
+      await enqueueRunExecution(tx, payload, `run:${run.id}`)
+      return run.id
+    })
+    runIds.push(runId)
+    return runId
   }
 
   const waitForTerminal = async (runId: string, timeoutMs = 90_000): Promise<string> => {
@@ -478,6 +484,9 @@ const main = async (): Promise<void> => {
       await pool.query(`DELETE FROM queue_jobs WHERE payload->>'runId' = ANY($1::text[])`, [runIds])
       await prisma.tokenLedgerEvent.deleteMany({ where: { runId: { in: runIds } } })
     }
+    if (scenarioComplete) await prisma.queueJob.deleteMany({
+      where: { topic: 'orchestrate.decide', payload: { path: ['channelId'], equals: channel.id } },
+    })
     // The channel cascade takes threads, messages and runs; the agent row stays.
     if (scenarioComplete) await prisma.channel.delete({ where: { id: channel.id } }).catch(() => undefined)
     else {

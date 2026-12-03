@@ -321,6 +321,37 @@ honoured for no other client.
 Not built: Client ID Metadata Documents. ChatGPT and Claude both fall back to
 registration when an authorization server does not advertise them.
 
+### Replace the selected team’s avatar
+
+When a person connects a program through OAuth or a device code that supports
+refresh, the single-team approval offers **Replace the team avatar** unchecked.
+The browser submits the selected team’s review proof only when the person ticks
+it. Approval binds the proof to the request, person and exact local and UOA team.
+Existing connections need a new approval. Revoking the connection withdraws
+permission. Expanding it to **All my teams** also ends the upload grant.
+
+The MCP **Team** section exposes `nessie_team_avatar_upload` through
+`nessie_tool_run_write`. Supply standard Base64 in `contentBase64`, with up to
+1 MiB of PNG, JPEG or WebP bytes. Nessie relays the image without storing it.
+UOA checks live team admission and `teams.manage` and owns the image and replay
+record. Each call signs a fresh, one-use proof for the exact avatar PUT. The
+upload is never automatically replayed after a lost response. A caller can
+retry with backoff, which makes a new attempt and signs a new proof.
+
+Deploy UOA with the grant schema and avatar route from merge `9566327b`
+before enabling this workflow. UOA admits this permission for the verified
+`api.nessie.works` product and `https://api.nessie.works/mcp` resource.
+Nessie requires the explicit permission
+in the issuance response. Older UOA versions cannot create an upload-capable
+connection. The [UOA avatar contract](https://github.com/UnlikeOtherAI/UnlikeOtherAuthenticator/blob/9566327b/Docs/Auth/avatars.md#nessie-mcp-upload-consent-and-proof)
+defines the authority boundary and HTTP responses.
+
+Run the API `test:mcp-team-admission` suite for the browser approval route,
+selected-team runner and signed multipart request. The runtime
+`uoa-agent-grant.test.ts` suite checks grant issuance and recovery.
+The admin `test:e2e:mail-programs` fixture exercises the shared OAuth and
+device-code consent screen, including switching to **All my teams**.
+
 ### Several teams on one connection
 
 Removing pre-consent credentials expires their outstanding action requests and retains
@@ -507,8 +538,14 @@ conversation note, claim and update routes and tools share
   LinkedIn); typing a password or secret, which never passes through a tool
   argument; paying for an SMS number and the carrier’s identity check;
   creating a public document link; answering an approval card that is
-  human-only; publishing a Knowledge page, saved replies included; and hiring
-  a Nessie recruit. A program’s read never sends a read receipt or a typing
+  human-only; publishing a Knowledge page, saved replies included; hiring
+  a Nessie recruit; and deciding who else may use a mailbox or number of
+  yours (agents with access, sharing it with the team, transferring it), with
+  disconnecting a personal or shared mailbox; taking a Clients-only address as
+  a private mailbox; and setting up a WhatsApp number, which happens in Meta's
+  own sign-up window. A personal WhatsApp or mobile
+  number's conversations are its owner's alone and are not shown to a
+  program. A program’s read never sends a read receipt or a typing
   indicator.
 - Email signatures use `nessie_clients_signature_get`, `nessie_clients_signature_values_get`
   and `nessie_clients_signature_address_get` with `clients_read`. With

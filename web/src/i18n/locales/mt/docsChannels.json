@@ -85,6 +85,7 @@
       "Għal kanal tat-tim, is-settings tal-indirizz imbagħad jinfetħu fuq <strong>Aqsam ma’</strong> u l-isem tat-tim tiegħek. Tlesta hemm, kif deskritt f’<share>Aqsam kanal mat-tim tiegħek</share>."
     ],
     "after": [
+      "Fis-settings tal-kaxxa tal-posta, iftaħ l-azzjonijiet għall-posta li tidħol u agħżel l-aġenti li se jirċievu messaġġi ġodda. Biex twieġeb int, iftaħ il-konverżazzjoni fil-Klijenti u ħudha f’idejk.",
       "Fuq l-email, aġent iħejji t-tweġibiet u persuna dejjem tagħfas Ibgħat.",
       "Jekk hemm kaxxi tal-posta tat-tim li tista’ tiżid, l-għażla ta’ <strong>Tat-tim</strong> ttella’ listi tagħhom taħt <strong>Kaxxa tal-posta</strong>. Agħżel waħda u agħfas <strong>Żid kaxxa tal-posta</strong>, jew agħfas <strong>Żid indirizz tal-email</strong> biex tikkonnettja waħda ġdida.",
       "Kaxxa tal-posta tat-tim miżjuda b’dan il-mod tibda bħala <strong>Qari biss</strong>. Meta ħadd ieħor ma jwieġeb minn dak l-indirizz iktar, imla <strong>Ibda tibgħat minn Nessie</strong> u agħfas <strong>Attiva t-tibgħit</strong>. Taħt <strong>Taqra l-posta li tasal bħala</strong>, agħżel xi ħadd li jibqa’ fit-tim; Nessie taqra l-kaxxa bl-aċċess tiegħu.",
@@ -238,7 +239,9 @@
       "It-tweġibiet ta’ WhatsApp ikunu disponibbli għal 24 siegħa wara l-aħħar messaġġ tal-klijent. Fuq Facebook u Instagram, iċċekkja <strong>Tweġibiet</strong> fil-paġna tal-kanal. Dan juri meta n-nies fit-tim tiegħek jistgħu jwieġbu sa sebat ijiem.",
       "Aġent tal-chat tal-websajt jaqra biss il-folders li għażilt, kwalunkwe ħaġa oħra jista’ jaraha f’postijiet oħra.",
       "Aġent jibgħat sa 8 tweġibiet awtomatiċi kull siegħa u 30 kuljum lil konversazzjoni waħda.",
-      "Indirizz tal-email li tikkonnettja bħala <strong>Personali</strong> jibqa’ l-posta tiegħek stess, immarkat <strong>Tiegħi biss</strong>. Isir kanal tat-tim biss jekk taqsmu."
+      "Indirizz tal-email li tikkonnettja bħala <strong>Personali</strong> jibqa’ l-posta tiegħek stess, immarkat <strong>Tiegħi biss</strong>. Isir kanal tat-tim biss jekk taqsmu.",
+      "Biex tibdel l-isem ta' indirizz tal-email jew tagħtih password ġdida, agħżel <strong>Iftaħ settings tal-kaxxa tal-posta</strong> jew iftaħ il-kanal tiegħu, imbagħad agħfas <strong>Editja</strong>. Xejn ma jiġi skonnettjat, u dak kollu li kien issettjat għall-indirizz jibqa' kif inhu.",
+      "Indirizz li qabbadt biss għal Clients jista' jsir ukoll il-kaxxa tal-posta privata tiegħek. Daħħlu f'<strong>Qabbad l-email</strong> u agħżel <strong>Uża bħala l-kaxxa tal-posta privata tiegħi</strong>. Nessie juża l-password li diġà għandu, u l-kanal fi Clients jibqa' kif inhu."
     ]
   },
   "recovery": {

@@ -313,6 +313,12 @@
         "Baineann maoirseacht le foireann amháin. Ní bhíonn ball atá faoi mhaoirseacht i d’fhoireann faoi mhaoirseacht i bhfoirne eile na heagraíochta.",
         "Má éiríonn ball faoi mhaoirseacht ina úinéir nó ina riarthóir, ní féidir le haon duine a chomhráite a léamh a thuilleadh."
       ]
+    },
+    "enterprise": {
+      "title": "Úsáid do sheoladh foirne féin",
+      "steps": [
+        "Faoi Admin → Enterprise, sábháil an fearann, cuir na taifid DNS a thaispeántar leis agus tástáil DNS. Oibríonn bunseoladh na foirne fós."
+      ]
     }
   }
 }

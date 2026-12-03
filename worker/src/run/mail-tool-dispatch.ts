@@ -37,6 +37,7 @@ import {
   runEmailAccountConnectTool,
   runEmailAccountDisconnectTool,
   runEmailAccountListTool,
+  runEmailAccountUpdateTool,
   runEmailListTool,
   runEmailReadTool,
   runEmailSendTool,
@@ -113,6 +114,8 @@ export const dispatchMailTool = (
       return wrapTool(inputSummary, () => runEmailAccountDisconnectTool(context, args))
     case 'email_account_agent_access':
       return wrapTool(inputSummary, () => runEmailAccountAgentAccessTool(context, args))
+    case 'email_account_update':
+      return wrapTool(inputSummary, () => runEmailAccountUpdateTool(context, args))
     case 'gmail_search':
       return wrapTool(inputSummary, () => runGmailSearchTool(context, args))
     case 'gmail_thread_read':

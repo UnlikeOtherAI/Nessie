@@ -155,13 +155,15 @@ export const KanbanBoard = ({
     () => new Map(Object.values(byColumn).flat().map((node) => [node.instanceId, node])), [byColumn],
   )
 
-  const { pickupsByColumn, workByTask } = useMemo(() => {
+  const { pickupsByColumn, workByTask, inactiveAssignmentsByTask } = useMemo(() => {
     const byColumn = new Map<string, NonNullable<typeof ticketWork>['pickups']>()
     for (const pickup of ticketWork?.pickups ?? []) {
       byColumn.set(pickup.columnId, [...(byColumn.get(pickup.columnId) ?? []), pickup])
     }
     return {
       pickupsByColumn: byColumn,
+      inactiveAssignmentsByTask: new Map((ticketWork?.inactiveAssignments ?? [])
+        .map(({ taskId, rules }) => [taskId, rules] as const)),
       workByTask: new Map([...(ticketWork?.cards ?? []), ...(ticketWork?.delegatedCards ?? [])]
         .map((card) => [card.taskId as string, card] as const)),
     }
@@ -267,6 +269,7 @@ export const KanbanBoard = ({
     task,
     view,
     work: workByTask.get(task.id) ?? null,
+    inactiveAssignmentRules: inactiveAssignmentsByTask.get(task.id),
   })
 
   const renderGroup = (node: KanbanGroupNode) => {

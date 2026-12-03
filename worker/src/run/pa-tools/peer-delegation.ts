@@ -89,6 +89,7 @@ export const runAgentPeerDelegateTool = async (
         correlationId,
         fromAgentId: context.agentId,
         organizationId: member.organizationId,
+        originatingRunId: context.run.id,
         peerDelegationDepth: nextDepth,
         // The authenticated tuple is immutable run provenance. Its later
         // Ledger use still verifies the original human's live account link,
@@ -105,7 +106,12 @@ export const runAgentPeerDelegateTool = async (
   } catch (error) {
     if (!(error instanceof Prisma.PrismaClientKnownRequestError) || error.code !== 'P2002') throw error
     const existing = await context.prisma.agentMailboxMessage.findFirst({
-      where: { correlationId, organizationId: member.organizationId, toAgentId: target.id }, select: { id: true },
+      where: {
+        correlationId, organizationId: member.organizationId, toAgentId: target.id,
+        fromAgentId: context.agentId, channelId: context.channel.id, threadId: context.run.threadId,
+        OR: [{ originatingRunId: context.run.id }, { originatingRunId: null }],
+      },
+      select: { id: true },
     })
     if (!existing) throw error
     mail = existing

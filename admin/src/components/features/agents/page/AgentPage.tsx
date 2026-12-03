@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useManagedRunSources } from '../../../../facades/triggers/managed-run-sources'
 import { useAgentModelFunding } from '../../../../facades/agents/model-funding'
 import { useAgentDocuments } from '../../../../facades/agents/hooks'
 import type { AgentRecord } from '../../../../lib/api-client'
@@ -9,6 +10,7 @@ import { Skeleton } from '../../../primitives/Skeleton'
 import { PageBody } from '../../../shared/PageBody'
 import { useCanEditAgent } from '../agent-edit-authority'
 import { AgentDocumentsTab } from '../AgentDocumentsTab'
+import { ManagedRunSourceSection } from '../ManagedRunSourceLink'
 import { AgentScheduleTab } from '../AgentScheduleTab'
 import { AgentLearningPane } from '../AgentLearningPane'
 import { HelpRail, HelpRailGuideLink, HelpRailLayout, HelpRailSection, useHelpRail } from '../../../shared/HelpRail'
@@ -55,9 +57,12 @@ type ReadyProps = {
 const AgentPageReady = ({ agent, builtIn, canEdit, coreDocuments, documents, funding, onBack,
   instructionsReadable }: ReadyProps) => {
   const { t } = useTranslation('agentPage')
-  const tabs = useMemo(() => agentPageTabs(agent), [agent])
+  const managed = useManagedRunSources(agent.id, builtIn)
+  const managedSources = managed.isSuccess && !managed.isFetching ? managed.data : []
+  const hasManagedSources = managedSources.length > 0
+  const tabs = useMemo(() => agentPageTabs(agent, hasManagedSources), [agent, hasManagedSources])
   // `?tab=` names a tab of the strip or a surface Advanced opens; anything else reads as About.
-  const views = useMemo(() => agentPageViews(agent), [agent])
+  const views = useMemo(() => agentPageViews(agent, hasManagedSources), [agent, hasManagedSources])
   const [view, selectView] = useTabParam('tab', views, 'about')
   const modelOnly = builtIn || !canEdit
   const form = useAgentConfigForm({ agent, coreDocuments, modelOnly, funding, instructionsReadable })
@@ -85,7 +90,8 @@ const AgentPageReady = ({ agent, builtIn, canEdit, coreDocuments, documents, fun
       case 'sub-agents':
         return <AgentSubAgentsTab agentId={agent.id} jobOnly={agent.systemSlug === 'delivery-manager'} />
       case 'schedule':
-        return <AgentScheduleTab agent={agent} />
+        return builtIn ? <PageBody><ManagedRunSourceSection sources={managedSources} /></PageBody>
+          : <AgentScheduleTab agent={agent} />
       case 'advanced':
         return (
           <AgentAdvancedTab agent={agent} builtIn={builtIn} canEdit={canEdit}

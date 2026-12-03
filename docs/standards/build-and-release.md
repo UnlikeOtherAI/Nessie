@@ -340,8 +340,11 @@ The Dev coding-session engine's executor-local SQLite state is independent of
 Remember's CLI. Removing the CLI build dependency does not change session
 storage or the built-in `node:sqlite` reader for uploaded task-set sources.
 
+The API’s pinned `geoip-country` database builder uses the native BigInt accessor
+from `ip-address` 10 to write IPv4 range endpoints.
+
 Frozen installs also read every registered `patchedDependencies` file before
-applying workspace filters. Keep both `packages/knowledge/patches/` and
+applying workspace filters. Keep `api/patches/`, `packages/knowledge/patches/` and
 `mobile/patches/` in Docker contexts and copy them before `pnpm install`, including
 the standalone gateway image. Mobile source and dependencies remain excluded
 from server images; the patch files are install inputs even when mobile is not.

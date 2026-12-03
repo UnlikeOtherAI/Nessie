@@ -31,6 +31,19 @@
       "<strong>Ręczny</strong> — tylko wtedy, gdy ktoś naciśnie <strong>Uruchom teraz</strong>."
     ]
   },
+  "ticketTriggerStatus": {
+    "title": "Stan wyzwalacza zgłoszenia",
+    "text": "Czerwony znak × przy wyzwalaczu przypisanego zgłoszenia oznacza, że reguła jest nieaktywna. Widoczny obok stan podaje przyczynę."
+  },
+  "inboxReaders": {
+    "title": "Czytelnicy skrzynki odbiorczej",
+    "items": [
+      "Otwórz połączone konto pocztowe. W sekcji <strong>Działania dla folderów</strong> wybierz co najmniej jednego agenta w polu <strong>Czytelnicy skrzynki odbiorczej</strong>.",
+      "Jeśli skrzynka odbiorcza dziedziczy działanie, każdy wybrany agent czyta nowe wiadomości, do których ma dostęp. Działanie ustawione osobno dla skrzynki odbiorczej ma pierwszeństwo. Wyczyść listę, aby przywrócić domyślne działanie skrzynki pocztowej.",
+      "Właściciel prywatnej skrzynki wybiera jej czytelników. Administratorzy zespołu wybierają czytelników wspólnej skrzynki.",
+      "Automatyczne odpowiedzi wymagają osobnego zezwolenia. Aby zmienić agenta odpowiadającego na prywatną pocztę, zatrzymaj automatyczne odpowiedzi obecnego wyzwalacza i zezwól na nie jego następcy. Przejmij rozmowę w sekcji Klienci, aby odpowiedzieć samodzielnie. Wznów odpowiedzi, aby oddać rozmowę agentowi."
+    ]
+  },
   "schedule": {
     "title": "Ustaw agentowi harmonogram",
     "steps": [
@@ -72,7 +85,7 @@
       "<strong>Wstrzymaj</strong> zatrzymuje go, aż naciśniesz <strong>Wznów</strong>. <strong>Edytuj</strong> zmienia jego ustawienia. Wstrzymanie wyzwalacza dokumentu blokuje rozpoczęcie przeglądów oczekujących w kolejce. Gdy harmonogram dobiegnie końca w wyznaczonym terminie, ostatnie zaplanowane zadanie nadal może się wykonać.",
       "Harmonogram ustawiony na jednorazowe uruchomienie przechodzi do <strong>Zakończone</strong>, gdy minie jego czas: jedna linia z informacją, kiedy się wykonał i jak się zakończył. Naciśnij linię, aby ją otworzyć. Aby uruchomić go ponownie, naciśnij na jego stronie <strong>Edytuj</strong> i podaj nowy czas; wróci wtedy wśród aktywnych harmonogramów.",
       "Na karcie <strong>Wyzwalacze</strong> agenta aktywne wyzwalacze są zawsze wszystkie widoczne, nad zakończonymi. Lista zakończonych jest podzielona na strony; zmieniasz je na dole. W <strong>Automatyzacjach</strong> filtr <strong>Zakończone</strong> pokazuje zakończone wyzwalacze, do których masz dostęp.",
-      "<strong>Usuń wyzwalacz</strong> usuwa go na dobre. Wyzwalacza, który już się uruchomił, nie można usunąć — zamiast tego go wstrzymaj.",
+      "Usunięcie wyzwalacza zgłoszeń zachowuje historię pracy. Wstrzymaj pozostałe wyzwalacze, które mają historię dostarczeń. Po wznowieniu otwórz już przypisane zgłoszenie i wybierz „Uruchom teraz” obok wyzwalacza. Przypisania dokonane podczas wstrzymania nie rozpoczynają pracy automatycznie.",
       "Gdy harmonogram zatrzyma się sam, jego strona podaje powód i to, co zrobić. <strong>Ponownie autoryzuj</strong> uruchamia go znowu, gdy usuniesz przyczynę."
     ]
   },
@@ -81,8 +94,14 @@
     "steps": [
       "Otwórz wyzwalacz według nazwy. W przypadku harmonogramu lub interwału sprawdź <strong>Następne uruchomienie</strong>. Wyzwalacz może być <strong>Włączony</strong>, nawet gdy jego ostatnie uruchomienie się nie powiodło, dlatego sprawdź też najnowszy wynik.",
       "W sekcji <strong>Ostatnie dostarczenia</strong> znajdź godzinę i źródło próby. <strong>Dostarczono</strong> oznacza, że uruchomienie się rozpoczęło. Sprawdź jego status oraz rozmowę docelową, aby zobaczyć wynik. <strong>Niepowodzenie</strong> dostarczenia oznacza, że uruchomienie nie mogło się rozpocząć. <strong>Pominięto</strong> może oznaczać, że nie było nic do zrobienia albo wcześniejsze uruchomienie wciąż trwało. Gdy pojawi się uzasadnienie, przeczytaj je obok wyniku.",
-      "W przypadku starszej próby użyj opcji <strong>Następna strona</strong> albo zmień ustawienie <strong>Elementów na stronę</strong>. Jeśli wyzwalacz wymaga uwagi, przed ponowną próbą wykonaj instrukcje na jego stronie."
+      "W przypadku starszej próby użyj opcji <strong>Następna strona</strong> albo zmień ustawienie <strong>Elementów na stronę</strong>. Jeśli wyzwalacz wymaga uwagi, przed ponowną próbą wykonaj instrukcje na jego stronie.",
+      "Otwórz dziennik rozumowania w rozmowie, aby sprawdzić, który wyzwalacz rozpoczął wykonanie, jeśli masz do niego dostęp."
     ]
+  },
+  "connectedSourceDoorways": "Jeśli masz dostęp do źródła, otwórz je na karcie Wyzwalacze agenta lub w sekcji Uruchomione przez w przebiegu.",
+  "oneTimeStarts": {
+    "title": "Jednorazowe uruchomienia",
+    "text": "Uruchomienie zadania lub zainstalowanego przepływu pracy zapisuje jednorazowe dostarczenie w sekcji Administracja → Automatyzacje. Pokwitowanie uruchomienia w tym zespole widzi tylko osoba, która je rozpoczęła. Otwórz ręczny wyzwalacz, aby je zobaczyć. Wynik oraz rozpoczęte prace znajdziesz w pierwotnym uruchomieniu. Zwykła wiadomość na czacie nie wymaga wyzwalacza."
   },
   "subscriptions": {
     "title": "Otrzymuj aktualizacje agenta e-mailem",

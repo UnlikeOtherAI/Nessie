@@ -65,10 +65,12 @@ export const dispatchEventTriggers = async (
   if (routing?.action === 'none' && !routing.ownerWatchers) return
   const triggers = await prisma.agentTrigger.findMany({
     where: {
+      ...(input.eventPosition ? { launchRevision: { lte: input.eventPosition } } : {}),
       enabled: true,
       status: 'active',
       type: 'event',
       eventName: null,
+      admittedMailboxId: null,
       // An old event cannot exercise authority granted by a later edit. Old
       // queue rows lack an immutable acceptance time and can use only unchanged triggers.
       ...(input.acceptedAt ? { AND: [{ OR: [
@@ -103,6 +105,7 @@ export const dispatchEventTriggers = async (
       },
       agentId: true,
       config: true,
+      launchRevision: true,
       id: true,
       targetChannelId: true,
       targetThreadId: true,
@@ -136,7 +139,16 @@ export const dispatchEventTriggers = async (
   const facts = scoped.size && mail ? await emailArrivalSenderFacts(prisma, { payload: input.payload,
     organizationId: input.actorContext.tenant.organizationId, teamId: mail.teamId,
     userId: mail.ownerUserId }, emailArrivalReadDeps) : null
-  const approvedAddresses = new Set([...scoped.values()].filter(watch => watch?.approved).map(watch => watch!.address))
+  const watchedAddresses = new Map<string, Set<string>>()
+  for (const trigger of triggers) {
+    const watch = scoped.get(trigger.id)
+    if (!watch || !trigger.agentId || !trigger.targetThreadId
+      || isJsonRecord(trigger.config) && trigger.config['emailReplyBehavior'] === 'automatic' && !watch.approved) continue
+    const addresses = watchedAddresses.get(trigger.agentId) ?? new Set<string>()
+    addresses.add(watch.address)
+    watchedAddresses.set(trigger.agentId, addresses)
+  }
+
   let failure: { error: unknown } | undefined
   const dispatchMatch = async (dispatch: () => Promise<void>): Promise<void> => {
     try {
@@ -170,11 +182,11 @@ export const dispatchEventTriggers = async (
     if (source.success && source.data.senderAccount && !watch) continue
     if (source.success && isJsonRecord(trigger.config) && trigger.config['emailReplyBehavior'] === 'automatic'
       && !watch?.approved) continue
-    // Only an approved scope owns an arrival over the owner's existing notification.
-    // Unmatched senders retain exactly the previous reader/notification policy.
+    // A live exact watch replaces the same agent's generic work for its sender.
+    // Other recipients and unmatched messages retain their own delivery.
     const receiptPayloads = facts ? emailReceiptPayloads(input.payload, facts, fact => watch
       ? fact.normal && fact.from === watch.address
-      : !fact.normal || !fact.from || !approvedAddresses.has(fact.from)) : [input.payload]
+      : !fact.normal || !fact.from || !watchedAddresses.get(trigger.agentId ?? '')?.has(fact.from)) : [input.payload]
     for (const receiptPayload of receiptPayloads) {
       const suffix = receiptPayload['source'] === 'mailbox' && facts ? `:uid:${String(receiptPayload['uidFrom'])}` : ''
       const dedupeKey = input.dedupeKey ? `event:${trigger.id}:${input.dedupeKey}${suffix}`
@@ -191,7 +203,7 @@ export const dispatchEventTriggers = async (
           dedupeKey,
           payload,
           source: input.source,
-          trigger: { id: trigger.id, type: trigger.type, workflowInstallation },
+          trigger: { id: trigger.id, launchRevision: trigger.launchRevision, type: trigger.type, workflowInstallation },
         }))
         continue
       }
@@ -210,6 +222,7 @@ export const dispatchEventTriggers = async (
           id: trigger.id,
           targetChannelId,
           targetThreadId,
+          launchRevision: trigger.launchRevision,
           type: trigger.type,
         },
       }))

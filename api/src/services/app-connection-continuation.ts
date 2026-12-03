@@ -25,6 +25,9 @@ export const settleAppConnectionRequest = async (
     } } },
   })
   if (!request || request.continuationRunId) return
+  // A non-expired request waiting for a client has no runnable continuation.
+  // Interactive callers still read its presenter and publish the current card.
+  if (!realtime && request.status === 'needs_client' && request.expiresAt > new Date()) return
   // A connecting OAuth callback owns the result after it exchanges the code
   // and probes the stored credential. A sweep between probe and callback
   // settlement must not replace that exact result with a generic failure.

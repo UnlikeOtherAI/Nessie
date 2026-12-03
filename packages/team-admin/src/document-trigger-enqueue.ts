@@ -22,7 +22,7 @@ import {
  * no trigger watches costs one indexed read and no queue row.
  *
  * The first save of a window enqueues `trigger.document.dispatch` delayed by
- * the trigger's `quietSeconds`, keyed `doc:<triggerId>:<pageId>:pending`;
+ * the trigger's `quietSeconds`, keyed by trigger, page and rule revision;
  * every later save in the window hits that key and adds nothing. The job reads
  * the page's newest version when it fires, so the saves in between coalesce
  * into one wake. Every save is enqueued, the agent's own included: whose saves
@@ -64,7 +64,7 @@ export const enqueueDocumentTriggerDispatch = async (
   if (!WATCHABLE_KINDS.has(event.kind)) return
   const triggers = await tx.agentTrigger.findMany({
     where: { type: 'document_changed', enabled: true, status: 'active', scopeProjectId: event.projectId },
-    select: { id: true, config: true },
+    select: { id: true, config: true, launchRevision: true },
   })
   if (triggers.length === 0) return
   let facts: DocumentTriggerScopeFacts | null = null
@@ -89,10 +89,11 @@ export const enqueueDocumentTriggerDispatch = async (
       organizationId: event.organizationId,
       pageId: event.pageId,
       triggerId: trigger.id,
+      launchRevision: trigger.launchRevision,
     }
     await enqueueQueueJob(tx, {
       delayMs: config.data.quietSeconds * 1_000,
-      idempotencyKey: documentTriggerPendingKey(trigger.id, event.pageId),
+      idempotencyKey: documentTriggerPendingKey(trigger.id, event.pageId, trigger.launchRevision),
       // A save joining an open window row-locks its job until the save
       // commits, so the job's release waits for it and its read sees it.
       onConflict: 'lock',
