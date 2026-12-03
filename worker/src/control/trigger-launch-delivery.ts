@@ -17,7 +17,8 @@ export const upsertDelivery = async (
   await lockTriggerLaunchRevision(tx, input.triggerId, input.launchRevision, input.retry?.settledSchedulerRetry)
   if (input.retry?.reuseDeliveryId) {
     const updated = await tx.agentTriggerDelivery.updateMany({
-      where: { id: input.retry.reuseDeliveryId, triggerId: input.triggerId, launchRevision: input.launchRevision, status: 'failed' },
+      where: { id: input.retry.reuseDeliveryId, triggerId: input.triggerId, launchRevision: input.launchRevision,
+        status: 'failed', nextRetryAt: input.retry.retryLeaseUntil },
       data: {
         payload: input.payload,
         source: input.source,

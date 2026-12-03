@@ -224,6 +224,7 @@ export const queueWorkflowTriggerRun = async (
       dedupeKey: input.dedupeKey,
       error,
       existingDeliveryId: input.retry?.reuseDeliveryId,
+      retryLeaseUntil: input.retry?.retryLeaseUntil,
       payload: normalizedPayload,
       retryCount: input.retry?.retryCount ?? 0,
       source: input.source,

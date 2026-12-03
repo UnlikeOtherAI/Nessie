@@ -20,6 +20,7 @@ export const reattemptTriggerDelivery = async (
     dedupeKey?: string
     payload: unknown
     reuseDeliveryId: string
+    retryLeaseUntil?: Date
     retryCount: number
     source: string
     triggerId: string
@@ -32,11 +33,11 @@ export const reattemptTriggerDelivery = async (
   // source's own retry fires it again (docs/standards/internal-events.md). So
   // a failed one is never re-attempted here — this is a guard, not a path.
   if (input.source === INTERNAL_EVENT_DELIVERY_SOURCE) {
-    await prisma.agentTriggerDelivery.update({ where: { id: input.reuseDeliveryId }, data: { nextRetryAt: null } })
+    await prisma.agentTriggerDelivery.updateMany({ where: { id: input.reuseDeliveryId, status: 'failed', nextRetryAt: input.retryLeaseUntil }, data: { nextRetryAt: null } })
     return
   }
   const delivery = await prisma.agentTriggerDelivery.findFirst({
-    where: { id: input.reuseDeliveryId, triggerId: input.triggerId, status: 'failed' },
+    where: { id: input.reuseDeliveryId, triggerId: input.triggerId, status: 'failed', nextRetryAt: input.retryLeaseUntil },
     select: { launchRevision: true },
   })
   if (!delivery) return
@@ -76,8 +77,8 @@ export const reattemptTriggerDelivery = async (
     || !trigger.enabled
     || (trigger.status !== 'active' && !isSettledScheduledOccurrence(trigger, input))
   ) {
-    await prisma.agentTriggerDelivery.update({
-      where: { id: input.reuseDeliveryId },
+    await prisma.agentTriggerDelivery.updateMany({
+      where: { id: input.reuseDeliveryId, status: 'failed', nextRetryAt: input.retryLeaseUntil },
       data: { nextRetryAt: null },
     })
     return
@@ -91,6 +92,7 @@ export const reattemptTriggerDelivery = async (
       payload: input.payload,
       retryCount: input.retryCount,
       reuseDeliveryId: input.reuseDeliveryId,
+      retryLeaseUntil: input.retryLeaseUntil,
       triggerId: trigger.id,
     }, humanAuthorityAdmission)
     return
@@ -103,12 +105,14 @@ export const reattemptTriggerDelivery = async (
       payload: input.payload,
       retryCount: input.retryCount,
       reuseDeliveryId: input.reuseDeliveryId,
+      retryLeaseUntil: input.retryLeaseUntil,
       triggerId: trigger.id,
     }, { humanAuthorityAdmission })
     return
   }
 
   const retry = { retryCount: input.retryCount, reuseDeliveryId: input.reuseDeliveryId,
+    retryLeaseUntil: input.retryLeaseUntil,
     settledSchedulerRetry: isSettledScheduledOccurrence(trigger, input) }
 
   if (trigger.type === 'webhook' && input.source === 'webhook' && readSentryWebhookSettings(trigger.config)) {
@@ -136,8 +140,8 @@ export const reattemptTriggerDelivery = async (
   }
 
   if (!trigger.agent || !trigger.targetChannelId || !trigger.targetThreadId) {
-    await prisma.agentTriggerDelivery.update({
-      where: { id: input.reuseDeliveryId },
+    await prisma.agentTriggerDelivery.updateMany({
+      where: { id: input.reuseDeliveryId, status: 'failed', nextRetryAt: input.retryLeaseUntil },
       data: { nextRetryAt: null },
     })
     return

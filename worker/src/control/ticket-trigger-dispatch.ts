@@ -254,7 +254,7 @@ const settleStaleRetry = async (
 ): Promise<void> => {
   if (!retry?.reuseDeliveryId) return
   await prisma.agentTriggerDelivery.updateMany({
-    where: { id: retry.reuseDeliveryId, status: 'failed' },
+    where: { id: retry.reuseDeliveryId, status: 'failed', nextRetryAt: retry.retryLeaseUntil },
     data: { status: 'skipped', errorMessage: 'no_longer_applies', nextRetryAt: null },
   })
 }
@@ -374,20 +374,22 @@ export const reattemptTicketTriggerDelivery = async (
     payload: unknown
     retryCount: number
     reuseDeliveryId: string
+    retryLeaseUntil?: Date
     triggerId: string
   },
   options: Pick<TicketDispatchOptions, 'seam' | 'humanAuthorityAdmission'> = {},
 ): Promise<void> => {
   const parsed = TicketTriggerDeliveryPayloadSchema.safeParse(input.payload)
   if (!parsed.success || !input.organizationId) {
-    await prisma.agentTriggerDelivery.update({
-      where: { id: input.reuseDeliveryId },
+    await prisma.agentTriggerDelivery.updateMany({
+      where: { id: input.reuseDeliveryId, status: 'failed', nextRetryAt: input.retryLeaseUntil },
       data: { nextRetryAt: null },
     })
     return
   }
   const retry = {
     reuseDeliveryId: input.reuseDeliveryId,
+    retryLeaseUntil: input.retryLeaseUntil,
     retryCount: input.retryCount,
     triggerId: input.triggerId,
   }

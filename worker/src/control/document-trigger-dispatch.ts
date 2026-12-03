@@ -119,7 +119,7 @@ const decideWindow = async (
       select: { dedupeKey: true },
     })
     if (row?.dedupeKey !== dedupeKey) {
-      await settleStaleRetry(prisma, retry)
+      if (!await settleStaleRetry(prisma, retry)) return null
       retry = undefined
     }
   }
@@ -247,18 +247,19 @@ export const reattemptDocumentTriggerDelivery = async (
     payload: unknown
     retryCount: number
     reuseDeliveryId: string
+    retryLeaseUntil?: Date
     triggerId: string
   },
   options: Pick<DocumentDispatchOptions, 'seam' | 'humanAuthorityAdmission'> = {},
 ): Promise<void> => {
   const parsed = DocumentTriggerDeliveryPayloadSchema.safeParse(input.payload)
   if (!parsed.success || !input.organizationId) {
-    await prisma.agentTriggerDelivery.update({ where: { id: input.reuseDeliveryId }, data: { nextRetryAt: null } })
+    await prisma.agentTriggerDelivery.updateMany({ where: { id: input.reuseDeliveryId, status: 'failed', nextRetryAt: input.retryLeaseUntil }, data: { nextRetryAt: null } })
     return
   }
   await dispatchDocumentChange(
     prisma,
     { organizationId: input.organizationId, pageId: parsed.data.pageId, triggerId: input.triggerId },
-    { ...options, retry: { reuseDeliveryId: input.reuseDeliveryId, retryCount: input.retryCount } },
+    { ...options, retry: { reuseDeliveryId: input.reuseDeliveryId, retryCount: input.retryCount, retryLeaseUntil: input.retryLeaseUntil } },
   )
 }
