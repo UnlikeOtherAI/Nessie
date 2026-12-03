@@ -231,6 +231,8 @@ test('saved exact-account PA notification triggers remain independent of the gen
   assert.equal(mailArrivalRoutingAllowsTrigger(route, { id, agentId, config }), true)
   assert.equal(mailArrivalRoutingAllowsTrigger({ ...route, action: agentId, triggerId: id },
     { id, agentId, config }), false, 'a selected dedicated reader excludes the standalone notification wake')
+  assert.equal(mailArrivalRoutingAllowsTrigger({ ...route, action: id, recipients: { [id]: id } },
+    { id, agentId, config }), true, 'a different reader leaves the standalone notification eligible')
   assert.equal(mailArrivalRoutingAllowsTrigger(route,
     { id, agentId, config: { events: config.events } }), false)
   assert.equal(mailArrivalRoutingAllowsTrigger(route,
