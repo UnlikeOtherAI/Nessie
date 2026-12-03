@@ -1,3 +1,4 @@
+import { lockRunTriggerContributors } from '@nessie/db'
 import { agentTodoInventoryWhere, agentTodoScopeWhere, type AgentTodoScope } from './agent-todo-scope.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import {
@@ -387,6 +388,7 @@ export const materializeScheduledAgentTodosForRun = async (
 ): Promise<AgentTodoRecord[]> =>
   withTransaction(prisma, async (tx) => {
     await acquireAgentTodoRunLock(tx, input.runId)
+    await lockRunTriggerContributors(tx, input.runId)
     await refuseIfRunAlreadyHasTodo(tx, input)
     const templateRefs = [...new Map(
       input.templateRefs.map((template) => [template.templateId, template]),
