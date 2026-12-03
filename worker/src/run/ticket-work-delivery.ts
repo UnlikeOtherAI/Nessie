@@ -1,7 +1,8 @@
-import type { Prisma } from '@prisma/client'
+import { Prisma, type PrismaClient } from '@prisma/client'
 import { createHash, randomUUID } from 'node:crypto'
 import { writeAuditEntryInTransaction } from '@nessie/db'
 import { z } from 'zod'
+import { lockTicketForWork } from '@nessie/team-admin'
 
 export type DeliveryDecision = 'observe' | 'hold' | 'review_result' | 'authorize_merge' | 'done'
 export type DeliveryResult = { success: boolean; output: string }
@@ -14,7 +15,16 @@ const target = z.object({
   pullNumber: z.number().int().positive(), target: z.literal('main'), head: sha,
 })
 const decision = z.object({ agentId: z.string(), runId: z.string(), at: z.string().datetime() })
+export const deliveryApproval = target.merge(decision).extend({ reviewerSessionId: z.string(), turn: z.number().int(),
+    consentId: z.string().uuid().optional(), authorizedReadSerial: z.number().int().optional(),
+    headGeneration: z.string().optional(),
+    reviewerProvider: z.string().optional(), reviewerModel: z.string().optional(),
+    key: z.string().optional(), policy: z.string().optional(), checks: z.string().optional(),
+    resolvedFindings: z.record(z.string(), z.string()).optional(),
+    reviewEventId: z.string(), releaseCommentId: z.string().optional() })
+
 export const deliveryReceipt = z.object({
+  deliveryPolicy: z.object({ versionId: z.string(), provider: z.enum(['codex', 'claude']), model: z.string() }).optional(),
   polledAt: z.string().optional(),
   readSerial: z.number().int().optional(),
   appliedSerial: z.number().int().optional(),
@@ -30,10 +40,9 @@ export const deliveryReceipt = z.object({
   }).optional(),
   hold: z.union([decision, z.object({
     userId: z.string().uuid(), commentId: z.string().uuid(), at: z.string().datetime() })]).optional(),
-  approval: target.merge(decision).extend({ reviewerSessionId: z.string(), turn: z.number().int(),
-    key: z.string().optional(), policy: z.string().optional(), checks: z.string().optional(),
-    resolvedFindings: z.record(z.string(), z.string()).optional(),
-    reviewEventId: z.string(), releaseCommentId: z.string().optional() }).optional(),
+  approval: deliveryApproval.optional(),
+  consent: z.object({ id: z.string().uuid(), withdrawnAt: z.string().datetime().optional(),
+    openAfterConsentAt: z.string().datetime().optional(), mergeCommit: sha.optional() }).optional(),
   merge: target.extend({ mergeCommit: sha, mergedAt: z.string(), mergedByGitHubId: z.number().int() }).optional(),
 })
 export type DeliveryReceipt = z.infer<typeof deliveryReceipt>
@@ -48,8 +57,35 @@ export const publishedReviewerPolicy = (docs: readonly { role: string; markdown:
     versionId: identity.versionId } : undefined
 }
 
-export const invalidateReview = (receipt: DeliveryReceipt) => {
+/** Record the first admitted opt-in on the work. A later edit can never remove its board gate. */
+export async function admitTicketDeliveryPolicy(prisma: PrismaClient, input: {
+  workId: string; organizationId: string; runId: string; agentId: string; reviewer?: ReviewerPolicy
+}) {
+  if (!input.reviewer) return
+  const work = await prisma.agentTicketWork.findFirst({ where: { id: input.workId,
+    organizationId: input.organizationId, agentId: input.agentId, endedAt: null,
+    runs: { some: { id: input.runId, agentId: input.agentId } },
+    task: { externalLink: null }, boardResearchAuthorization: { equals: Prisma.DbNull } },
+    select: { taskId: true, deliveryReceipt: true } })
+  if (!work || deliveryReceipt.parse(work.deliveryReceipt ?? {}).deliveryPolicy) return
+  const policy = JSON.stringify(input.reviewer)
+  await prisma.$transaction(async tx => {
+    await lockTicketForWork(tx, work.taskId)
+    await tx.$executeRaw`UPDATE agent_ticket_work SET delivery_receipt =
+      coalesce(delivery_receipt, '{}'::jsonb) || jsonb_build_object('deliveryPolicy', ${policy}::jsonb)
+      WHERE id = ${input.workId}::uuid AND ended_at IS NULL AND delivery_receipt->'deliveryPolicy' IS NULL`
+  })
+}
+
+export const withdrawApproval = (receipt: DeliveryReceipt) => {
+  if (receipt.approval && receipt.consent && !receipt.consent.withdrawnAt) {
+    receipt.consent.withdrawnAt = new Date().toISOString()
+  }
   delete receipt.approval
+}
+
+export const invalidateReview = (receipt: DeliveryReceipt) => {
+  withdrawApproval(receipt)
   delete receipt.reviewSessionId
   receipt.reviewKey = randomUUID()
 }

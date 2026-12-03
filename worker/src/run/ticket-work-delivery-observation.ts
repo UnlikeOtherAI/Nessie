@@ -1,5 +1,6 @@
+import { orderedAfterConsent } from './ticket-work-merge-consent.js'
 import type { Prisma } from '@prisma/client'
-import { invalidateReview, type DeliveryReceipt } from './ticket-work-delivery.js'
+import { invalidateReview, withdrawApproval, wakeOnMerge, type DeliveryReceipt } from './ticket-work-delivery.js'
 import type { readTicketPullRequest } from './ticket-work-github-read.js'
 
 type Readback = NonNullable<Awaited<ReturnType<typeof readTicketPullRequest>>>
@@ -32,11 +33,39 @@ export const reconcileDeliveryRead = (receipt: DeliveryReceipt, read: Readback, 
   }
   const generation = JSON.stringify([target.sourceId, target.connectionId, target.epochId, target.repositoryId,
     target.pullNumber, target.target, target.head, checks?.generation ?? null])
+  const approval = receipt.approval
+  if (approval && receipt.consent && receipt.consent.id === approval.consentId && !receipt.hold
+    && !receipt.consent.withdrawnAt && generation === receipt.generation && approval.head === target.head
+    && approval.epochId === target.epochId && checks?.proof && checks.proof === approval.checks) {
+    if (!merge && approval.authorizedReadSerial !== undefined && serial > approval.authorizedReadSerial) {
+      receipt.consent.openAfterConsentAt ??= new Date().toISOString()
+    }
+    if (merge && orderedAfterConsent(approval.at, merge.mergedAt, Boolean(receipt.consent.openAfterConsentAt))) {
+      receipt.consent.mergeCommit ??= merge.mergeCommit
+    }
+  }
   if (generation !== receipt.generation) invalidateReview(receipt)
-  if (!checks?.proof || (receipt.approval && receipt.approval.checks !== checks.proof)) delete receipt.approval
+  if (!checks?.proof || (receipt.approval && receipt.approval.checks !== checks.proof)) withdrawApproval(receipt)
   receipt.generation = generation
   receipt.repository = { repositoryId: target.repositoryId, pullNumber: target.pullNumber, sourceId: target.sourceId,
     connectionId: target.connectionId, epochId: target.epochId }
   receipt.appliedSerial = serial
+  return true
+}
+
+/** The tool and source poller commit the same observation and create one wake under the work lock. */
+export async function applyDeliveryRead(tx: Prisma.TransactionClient, work: { id: string; threadId: string },
+  agentId: string, runId: string | null, receipt: DeliveryReceipt, read: Readback | undefined, serial: number) {
+  if (!read || !reconcileDeliveryRead(receipt, read, serial)) {
+    if (invalidateDeliveryRead(receipt, serial)) await tx.agentTicketWork.update({
+      where: { id: work.id }, data: { deliveryReceipt: receipt } })
+    return false
+  }
+  if (read.merge) {
+    if (!receipt.merge) await wakeOnMerge(tx, work, agentId, runId)
+    receipt.merge = read.merge
+  }
+  await tx.agentTicketWork.update({ where: { id: work.id }, data: { deliveryReceipt: receipt,
+    lastPrState: read.merge ? 'MERGED' : 'OPEN', prSeenAt: new Date() } })
   return true
 }

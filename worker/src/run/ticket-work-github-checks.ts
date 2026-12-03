@@ -6,7 +6,7 @@ const id = z.number().int().positive()
 const name = z.string().min(1).max(255)
 const app = z.object({ databaseId: id })
 const check = z.object({
-  __typename: z.literal('CheckRun'), databaseId: id, name, status: z.string(), conclusion: z.string().nullable(),
+  __typename: z.literal('CheckRun'), id: z.string().min(1).max(255), name, status: z.string(), conclusion: z.string().nullable(),
   checkSuite: z.object({ app: app.nullable(), commit: z.object({ oid: z.string() }),
     repository: z.object({ databaseId: id }) }),
 })
@@ -42,7 +42,7 @@ const query = `query($owner:String!,$repo:String!,$number:Int!,$head:String!,$af
         requiresStatusChecks requiresStrictStatusChecks requiredStatusChecks { context app { databaseId } } } }
     object(expression:$head) { ... on Commit { oid statusCheckRollup { contexts(first:100,after:$after) {
       pageInfo { hasNextPage endCursor } nodes { __typename ... on StatusContext { context state }
-        ... on CheckRun { databaseId name status conclusion checkSuite { app { databaseId } commit { oid }
+        ... on CheckRun { id name status conclusion checkSuite { app { databaseId } commit { oid }
           repository { databaseId } } } } } } } }
   }
 }`
@@ -82,9 +82,9 @@ export const readDeliveryChecks = async (
     }))).data.repository
     if (response.databaseId !== repoId || response.pullRequest.state !== (merged ? 'MERGED' : 'OPEN')
       || response.pullRequest.headRefOid !== head
-      || response.object.oid !== head) return null
+      || response.object.oid !== head) return { generation: null, proof: null }
     const forcePush = response.pullRequest.timelineItems.nodes[0]?.id ?? 'initial'
-    if (page && forcePush !== generation) return null
+    if (page && forcePush !== generation) return { generation: null, proof: null }
     generation = forcePush
     const classic = response.ref.branchProtectionRule
     if (!page && classic?.requiresStatusChecks) {
@@ -111,7 +111,9 @@ export const readDeliveryChecks = async (
       else statuses.push(node)
     }
     if (!contexts.pageInfo.hasNextPage) break
-    if (!contexts.pageInfo.endCursor || contexts.pageInfo.endCursor === after || page === 9) return null
+    if (!contexts.pageInfo.endCursor || contexts.pageInfo.endCursor === after || page === 9) {
+      return { generation, proof: null }
+    }
     after = contexts.pageInfo.endCursor
   }
   const results: string[] = []
@@ -122,7 +124,7 @@ export const readDeliveryChecks = async (
         || run.checkSuite.commit.oid !== head || run.checkSuite.repository.databaseId !== repoId)) {
       return { generation, proof: null }
     }
-    for (const run of matches) results.push(JSON.stringify([c.context, c.app, run.databaseId]))
+    for (const run of matches) results.push(JSON.stringify([c.context, c.app, run.id]))
   }
   const proof = results.length ? createHash('sha256').update(JSON.stringify([strict, ...[...new Set(results)].sort()])).digest('hex') : null
   return { generation, proof }
