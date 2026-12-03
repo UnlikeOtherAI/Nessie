@@ -5,6 +5,9 @@ import { EXECUTOR_CODING_SESSION_REPORT_MAXIMUM, ExecutorLocalMcpReportSchema, t
 import { ticketWorkReviewTitle, type TicketWorkCodingScope } from './ticket-work-coding-scope.js'
 
 type Role = 'implementer' | 'reviewer'
+export type TicketSession = { sessionId: string; role: Role; status: string }
+export const unconfirmedSession = (role: Role) =>
+  `The computer has yet to confirm this ticket’s ${role} session. Wait for its next report before starting another.`
 
 /** Only the bound local Computer can confirm a retained ID without its original owner stamp. */
 export const localTicketSessions = (prisma: PrismaClient, scope: TicketWorkCodingScope,
@@ -24,10 +27,11 @@ export const localTicketSessions = (prisma: PrismaClient, scope: TicketWorkCodin
   const ids = new Set([...work.sessionIds, ...reports.map(row => row.sessionId)])
   const closes = await tx.executorCodingSessionCloseRequest.findMany({ where: { executorId: scope.executorId,
     ownerKey: scope.ownerKey, sessionId: { in: [...ids] } }, select: { sessionId: true, resolvedAt: true } })
-  const withdrawn = new Set([...agentClosedTicketWorkSessions(work.lastObservedTurn), ...closes.map(row => row.sessionId)])
+  const withdrawn = new Set([...agentClosedTicketWorkSessions(work.lastObservedTurn),
+    ...closes.map(row => row.sessionId)])
   const closing = new Set(closes.filter(row => !row.resolvedAt).map(row => row.sessionId))
   const origins = ticketWorkSessionOriginsOf(work.sessionOrigins)
-  const live: Array<{ sessionId: string; role: Role; status: string }> = []
+  const live: TicketSession[] = []
   const uncertain = new Set<Role>()
   const confirmed: Record<string, TicketWorkSessionOrigin> = {}
   const recovered: string[] = []
@@ -55,7 +59,8 @@ export const localTicketSessions = (prisma: PrismaClient, scope: TicketWorkCodin
     }
     if (origin?.policyId) {
       const historical = await ticketWorkSessionOwner(tx, origin, work)
-      if (!historical || historical.contextId !== scope.contextId || historical.actorUserId !== scope.actorUserId) continue
+      if (!historical || historical.contextId !== scope.contextId
+        || historical.actorUserId !== scope.actorUserId) continue
     }
     if (!report) {
       if (retained) uncertain.add(role)

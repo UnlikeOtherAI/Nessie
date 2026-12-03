@@ -38,7 +38,8 @@ for (const history of ['originless', 'policy-only'] as const) runDatabaseTest(
       environmentNames: [], permissionMode: { claude: 'default' }, ticketQuestions: true, existingSessions: true,
       configDigest: harness.server.env![CODING_SESSIONS_CONFIG_DIGEST_ENV]! }
     const codingBridge = createCodingSessionsDaemon({ executorId, commandRules: newLocalCommandPolicy,
-      facts, servers: [harness.server], sessions: harness.manager, log: () => undefined, pairingSource: () => pairingSource })
+      facts, servers: [harness.server], sessions: harness.manager, log: () => undefined,
+      pairingSource: () => pairingSource })
     const toolPolicy = await localAppsToolPolicy(prisma, s.organizationId)
     await prisma.agent.update({ where: { id: s.agentId }, data: { toolPolicy } })
     await seedLocalAppsExecutor(prisma, s.actorContext, { executorId, agentId: s.agentId,
@@ -54,7 +55,7 @@ for (const history of ['originless', 'policy-only'] as const) runDatabaseTest(
     // Migrated work keeps the old namespace. Its retired policy cannot authorize a command.
     const policy = history === 'policy-only' ? await prisma.executorStandingPolicy.create({ data: {
       agentId: s.agentId, authorUserId: s.editorId, organizationId: s.organizationId, triggerDigest: 'retired',
-      hostProfile: {}, status: 'ended', endedAt: new Date(),
+      hostProfile: {}, status: 'ended', endedReason: 'person', endedAt: new Date(),
     } }) : null
     if (policy) await prisma.agentTicketWork.update({ where: { id: run.ticketWorkId! }, data: { policyId: policy.id } })
     const context = await loadRunContext(prisma, payload)
@@ -63,7 +64,8 @@ for (const history of ['originless', 'policy-only'] as const) runDatabaseTest(
     assert.ok(ticketWork)
     const deps = { prisma, humanAuthorityAdmission: localFixtureAdmission(prisma),
       executorCommandEncryptionSecret: LANE_SECRET } as ExecutionDependencies
-    const prepare = () => prepareRunExecutorToolset(deps, { context, hostOutput: null, payload, ticketWork, toolPolicy })
+    const prepare = () => prepareRunExecutorToolset(deps,
+      { context, hostOutput: null, payload, ticketWork, toolPolicy })
     const tools = await prepare()
     const catalogOf = (descriptors: typeof tools.descriptors) =>
       createRunToolCatalog({ builtins: [], executorDescriptors: descriptors, mcpToolset: withoutMcpTools() })
@@ -95,7 +97,8 @@ for (const history of ['originless', 'policy-only'] as const) runDatabaseTest(
     assert.deepEqual(daemon.delivered[0]?.owner, owner)
     assert.equal(daemon.delivered[0]?.args.tool, 'session_start')
 
-    const sessionOrigins = policy ? { [sessionId]: { policyId: policy.id, executorId, startedAt: new Date().toISOString() } } : {}
+    const sessionOrigins = policy
+      ? { [sessionId]: { policyId: policy.id, executorId, startedAt: new Date().toISOString() } } : {}
     await prisma.agentTicketWork.update({ where: { id: scope.workId }, data: { sessionOrigins } })
     const list = async () => (await tools.dispatch('coding_session_list', {}, randomUUID())).output
     assert.match(await list(), /yet to confirm/)
@@ -103,7 +106,8 @@ for (const history of ['originless', 'policy-only'] as const) runDatabaseTest(
     assert.equal((await start()).success, false)
     const report = async (ownerKey: string) => {
       const data = bridgeReport([{ ownerKey, sessionId, title: scope.title }])
-      await prisma.executor.update({ where: { id: executorId }, data: { localMcp: data, localMcpObservedAt: new Date() } })
+      await prisma.executor.update({ where: { id: executorId },
+        data: { localMcp: data, localMcpObservedAt: new Date() } })
     }
     await report(`sha256:${'d'.repeat(64)}`)
     assert.ok(!(await list()).includes(sessionId))
@@ -135,9 +139,11 @@ for (const history of ['originless', 'policy-only'] as const) runDatabaseTest(
       const call = await tx.toolCall.create({ data: { runId: run.id, agentId: s.agentId, executorBindingId: binding.id,
         toolName: ids[0]!, inputSummary: 'List ticket sessions', startedAt: new Date() } })
       await createExecutorCommand(tx, { bindingId: binding.id, commandId, toolCallId: call.id, queueJobId: queue.id,
-        actorContext: actor, encryptionSecret: LANE_SECRET, expiresAt: new Date(Date.now() + 60_000), payload: request })
+        actorContext: actor, encryptionSecret: LANE_SECRET, expiresAt: new Date(Date.now() + 60_000),
+        payload: request })
     })
-    const poll = () => pollExecutorCommand(prisma, LANE_SECRET, executorId, new Date(), { humanAuthority: deps.humanAuthorityAdmission })
+    const poll = () => pollExecutorCommand(prisma, LANE_SECRET, executorId, new Date(),
+      { humanAuthority: deps.humanAuthorityAdmission })
     assert.deepEqual((await poll())?.payload, request)
     const saved = await prisma.executorCommand.findUniqueOrThrow({ where: { id: commandId } })
     assert.deepEqual((saved.humanAuthority as { actor: unknown }).actor, { actorId: s.agentId, actorType: 'agent' })

@@ -28,7 +28,7 @@ import {
 } from './coding-session-tools.js'
 import { questionsInTicketStatus, type CodingWaitTiming } from './coding-session-wait.js'
 import type { ExecutorCodingSessions } from './executor-coding-sessions.js'
-import { localTicketSessions } from './local-ticket-coding-sessions.js'
+import { localTicketSessions, unconfirmedSession, type TicketSession } from './local-ticket-coding-sessions.js'
 import { deliveryReceipt, invalidateReview, type DeliveryObservation, type DeliveryResult } from './ticket-work-delivery.js'
 import { ticketWorkReviewTitle, type TicketWorkCodingScope } from './ticket-work-coding-scope.js'
 export { loadTicketWorkCodingScopes, ticketWorkReviewTitle, type TicketWorkCodingScope } from './ticket-work-coding-scope.js'
@@ -191,8 +191,6 @@ const refusal = (args: Record<string, unknown>, output: string): AgenticToolResu
   correctable: true, inputSummary: summarizeToolInput(args), output, success: false,
 })
 
-type TicketSession = { role: TicketWorkSessionRole; sessionId: string; status: string }
-
 /**
  * The ticket's sessions as the record and the machine's last report hold
  * them, each with its role: a start whose answer was lost is taken back onto
@@ -245,9 +243,6 @@ const ticketSessions = async (
       status: session.status }))
   return { live, recorded, uncertain: new Set() }
 }
-
-const unconfirmedSession = (role: TicketWorkSessionRole) =>
-  `The computer has yet to confirm this ticket’s ${role} session. Wait for its next session report before starting another.`
 
 const ticketListAnswer = (
   args: Record<string, unknown>,

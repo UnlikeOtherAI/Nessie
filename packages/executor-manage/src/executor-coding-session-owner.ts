@@ -177,7 +177,7 @@ export const assertExecutorMcpCallPayload = async (
   if (refusal) throw new ExecutorError(EXECUTOR_ERROR_CODES.COMMAND_PAYLOAD_INVALID, refusal)
   // Consume the captured owner only inside this binding's reviewed bridge. Command attribution stays with the agent.
   const args = isRecord(payload.args) ? payload.args : {}
-  if (codingSessionsServer && args.server === codingSessionsServer && actorContext && isLocalTicketAgent(actorContext)) {
+  if (codingSessionsServer && args.server === codingSessionsServer && isLocalTicketAgent(actorContext)) {
     if (payload.runId !== binding.runId || binding.ticketWorkId !== actorContext.actionContext.ticketWorkId) {
       throw ownerOnlyRefusal(binding.executor)
     }
