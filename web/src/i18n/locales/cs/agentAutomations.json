@@ -62,7 +62,7 @@
   "visibility": {
     "title": "Soukromý, nebo pro celý tým",
     "items": [
-      "Viditelnost vyberte, pokud se zobrazí pole <strong>Pro koho je</strong>. U událostí z katalogu a webhooků pro Sentry tato volba není. Nový plán začíná jako soukromý; webhook, událost nebo ruční spouštěč začíná jako týmový. Volbu můžete později změnit v editoru spouštěče.",
+      "Viditelnost vyberte, pokud se zobrazí pole <strong>Pro koho je</strong>. U událostí z katalogu a webhooků pro Sentry tato volba není. Nový plán začíná jako <strong>soukromý</strong>; webhook, událost nebo ruční spouštěč začíná jako <strong>týmový</strong>. Volbu můžete později změnit v editoru spouštěče.",
       "<strong>Soukromý</strong> — spouštěč vidíte jen vy a jen vy ho můžete měnit. Běží vaším jménem, takže agent může používat soubory a propojené účty, ke kterým máte přístup vy.",
       "<strong>Pro celý tým</strong> — běží s vlastním přístupem agenta v týmu, nikdy s vašimi osobními soubory. To platí pro automatická spuštění. Když zvolíte <strong>Spustit nyní</strong>, použije se váš přístup.",
       "Vlastníci a správci organizace v seznamech vidí týmové spouštěče, ke kterým mají přístup, a své soukromé spouštěče. Soukromý spouštěč nevidí nikdo jiný, ani vlastník nebo správce organizace.",
@@ -85,7 +85,7 @@
       "<strong>Pozastavit</strong> ho zastaví, dokud nestisknete <strong>Obnovit</strong>. <strong>Upravit</strong> ho změní. Když pozastavíte spouštěč změn dokumentů, čekající kontroly se nespustí. Když plán dosáhne nastaveného konce, jeho poslední naplánovaný běh může ještě proběhnout.",
       "Plán nastavený na jednorázové spuštění se po uplynutí času přesune pod <strong>Hotovo</strong>: jeden řádek s tím, kdy běžel a jak skončil. Stiskněte řádek a otevřete jej. Chcete-li jej spustit znovu, stiskněte na jeho stránce <strong>Upravit</strong> a nastavte nový čas; vrátí se mezi aktivní plány.",
       "Na kartě <strong>Spouštěče</strong> agenta jsou vždy zobrazeny všechny aktivní spouštěče, nad těmi hotovými. Seznam hotových je stránkovaný; přepínejte stránky dole. V <strong>Automatizacích</strong> zobrazíte dostupné dokončené spouštěče filtrem <strong>Hotovo</strong>.",
-      "Smazáním spouštěče úkolů zastavíte automatizaci a zachováte historii práce na úkolu. Ostatní spouštěče s historií doručení pozastavte. Po obnovení spouštěče otevřete již přiřazený úkol a vedle spouštěče zvolte <strong>Spustit nyní</strong>. Přiřazení provedená během pozastavení sama práci nespustí.",
+      "Smazáním spouštěče úkolů zastavíte automatizaci a zachováte historii práce na úkolu. Ostatní spouštěče s historií doručení <strong>pozastavte</strong>. Po obnovení spouštěče otevřete již přiřazený úkol a vedle spouštěče zvolte <strong>Spustit nyní</strong>. Přiřazení provedená během pozastavení sama práci nespustí.",
       "Když se plán zastaví sám, jeho stránka uvede proč a co dělat. <strong>Znovu autorizovat</strong> jej spustí znovu, až odstraníte příčinu."
     ]
   },

@@ -62,9 +62,9 @@
   "visibility": {
     "title": "Súkromný alebo pre celý tím",
     "items": [
-      "Viditeľnosť vyberte, keď sa zobrazí pole <strong>Pre koho je</strong>. Udalosti z katalógu a webhooky Sentry majú pevnú viditeľnosť. Nový plán začína ako súkromný; webhook, udalosť alebo manuálny spúšťač začína ako tímový. Voľbu môžete neskôr zmeniť v editore spúšťača.",
+      "Viditeľnosť vyberte, keď sa zobrazí pole <strong>Pre koho je</strong>. Udalosti z katalógu a webhooky Sentry majú pevnú viditeľnosť. Nový plán začína ako <strong>súkromný</strong>; webhook, udalosť alebo manuálny spúšťač začína ako <strong>tímový</strong>. Voľbu môžete neskôr zmeniť v editore spúšťača.",
       "<strong>Súkromný</strong> — spúšťač vidíte len vy a len vy ho môžete meniť. Beží vo vašom mene, takže agent môže používať súbory a prepojené účty, ku ktorým máte prístup vy.",
-      "<strong>Pre celý tím</strong> — beží s vlastným prístupom agenta v tíme, nikdy s vašimi osobnými súbormi. Platí to pre automatické spustenia. Keď kliknete na Spustiť, použijú sa vaše prístupové práva.",
+      "<strong>Pre celý tím</strong> — beží s vlastným prístupom agenta v tíme, nikdy s vašimi osobnými súbormi. Platí to pre automatické spustenia. Keď kliknete na <strong>Spustiť</strong>, použijú sa vaše prístupové práva.",
       "Vlastníci a správcovia organizácie v zoznamoch vidia tímové spúšťače, ku ktorým majú prístup, a vlastné súkromné spúšťače. Súkromný spúšťač nevidí nikto iný, ani vlastník alebo správca organizácie.",
       "Spúšťače Osobného asistenta sú vždy súkromné. Spúšťače <strong>Zmena tiketu</strong> a <strong>Zmena dokumentu</strong> sú vždy pre celý tím.",
       "Keď bežný webhook nastavíte ako súkromný, jeho kľúč API sa vymení. Pri nepodpísaných požiadavkách nastavte nový kľúč v odosielajúcej integrácii. Pri podpísaných požiadavkách zadajte pri uložení iný podpisový kľúč a nastavte ho aj u odosielateľa."
@@ -85,7 +85,7 @@
       "<strong>Pozastaviť</strong> ho zastaví, kým nestlačíte <strong>Obnoviť</strong>. <strong>Upraviť</strong> ho zmení. Po pozastavení spúšťača dokumentov sa čakajúce kontroly nespustia. Keď plán dosiahne nastavený koniec, posledné naplánované spustenie ešte môže prebehnúť.",
       "Plán nastavený na jednorazové spustenie sa po uplynutí svojho času presunie pod <strong>Hotovo</strong>: jeden riadok s tým, kedy bežal a ako skončil. Stlačením riadku ho otvoríte. Ak ho chcete spustiť znova, na jeho stránke stlačte <strong>Upraviť</strong> a zadajte nový čas; vráti sa medzi živé plány.",
       "Na karte <strong>Spúšťače</strong> agenta sa živé spúšťače vždy zobrazia všetky, nad tými hotovými. Zoznam hotových je stránkovaný; prepínajte strany dole. V <strong>Automatizáciách</strong> filter <strong>Hotovo</strong> zobrazí dokončené spúšťače, ku ktorým máte prístup.",
-      "Odstránením spúšťača úloh sa zachová história práce. Ostatné spúšťače s históriou doručení pozastavte. Po obnovení otvorte už priradenú úlohu a vedľa spúšťača vyberte „Spustiť teraz“. Priradenia počas pozastavenia nespúšťajú prácu automaticky.",
+      "Odstránením spúšťača úloh sa zachová história práce. Ostatné spúšťače s históriou doručení <strong>pozastavte</strong>. Po obnovení otvorte už priradenú úlohu a vedľa spúšťača vyberte „<strong>Spustiť teraz</strong>“. Priradenia počas pozastavenia nespúšťajú prácu automaticky.",
       "Keď sa plán zastaví sám, jeho stránka hovorí prečo a čo máte urobiť. <strong>Znovu autorizovať</strong> ho spustí znova, keď odstránite príčinu."
     ]
   },

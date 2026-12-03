@@ -62,9 +62,9 @@
   "visibility": {
     "title": "Privat eller for hele teamet",
     "items": [
-      "Vælg synlighed, når feltet <strong>Hvem den er til</strong> vises. Valget findes ikke for kataloghændelser eller Sentry-webhooks. En ny plan starter som privat; en webhook, en hændelse eller en manuel trigger starter som teamets. Du kan ændre valget senere i triggerens editor.",
+      "Vælg synlighed, når feltet <strong>Hvem den er til</strong> vises. Valget findes ikke for kataloghændelser eller Sentry-webhooks. En ny plan starter som <strong>privat</strong>; en webhook, en hændelse eller en manuel trigger starter som <strong>teamets</strong>. Du kan ændre valget senere i triggerens editor.",
       "<strong>Privat</strong> — kun du ser triggeren, og kun du kan ændre den. Den kører som dig, så agenten kan bruge de filer og tilknyttede konti, du har adgang til.",
-      "<strong>Hele teamet</strong> — den kører med agentens egen adgang i teamet og aldrig med dine personlige filer. Det gælder for automatiske kørsler. Når du trykker på Kør, bruges dine egne adgangsrettigheder.",
+      "<strong>Hele teamet</strong> — den kører med agentens egen adgang i teamet og aldrig med dine personlige filer. Det gælder for automatiske kørsler. Når du trykker på <strong>Kør</strong>, bruges dine egne adgangsrettigheder.",
       "Organisationens ejere og administratorer ser teamtriggere, de har adgang til, og deres egne private triggere på listerne. Ingen andre ser en privat trigger, heller ikke en organisationsejer eller administrator.",
       "En Personlig assistents triggere er altid private. Triggere af typen <strong>Ticketændring</strong> og <strong>Dokumentændring</strong> er altid for hele teamet.",
       "Når en almindelig webhook gøres privat, holder den gamle API-nøgle op med at virke. Ved usignerede anmodninger sætter du den nye nøgle i den integration, der skal sende. Ved signerede anmodninger skal du angive en anden signeringshemmelighed, når du gemmer, og sætte den hos afsenderen."
@@ -85,7 +85,7 @@
       "<strong>Pause</strong> stopper den, indtil du trykker på <strong>Genoptag</strong>. <strong>Rediger</strong> ændrer den. Hvis du sætter en dokumentudløser på pause, starter gennemgange i køen ikke. Når en tidsplan når sit fastsatte sluttidspunkt, kan den sidste planlagte kørsel stadig finde sted.",
       "En plan, der er sat til at køre én gang, flyttes til <strong>Færdig</strong>, når tidspunktet er passeret: én linje med hvornår den kørte, og hvordan den endte. Tryk på linjen for at åbne den. Vil du køre den igen, så tryk på <strong>Rediger</strong> på dens side og angiv et nyt tidspunkt; den kommer så tilbage blandt de aktive planer.",
       "På en agents fane <strong>Triggere</strong> vises de aktive triggere altid alle, over de færdige. Listen over færdige er sideopdelt; skift side nederst. Under <strong>Automatiseringer</strong> viser filteret <strong>Færdig</strong> de afsluttede triggere, du har adgang til.",
-      "Når en sagsudløser slettes, bevares arbejdshistorikken. Sæt andre udløsere med leveringshistorik på pause. Når du har genoptaget udløseren, skal du åbne den allerede tildelte sag og vælge Kør nu. Tildelinger under pausen starter ikke arbejdet automatisk.",
+      "Når en sagsudløser slettes, bevares arbejdshistorikken. Sæt andre udløsere med leveringshistorik <strong>på pause</strong>. Når du har genoptaget udløseren, skal du åbne den allerede tildelte sag og vælge <strong>Kør nu</strong>. Tildelinger under pausen starter ikke arbejdet automatisk.",
       "Når en plan stopper af sig selv, siger dens side hvorfor og hvad du skal gøre. <strong>Genautorisér</strong> starter den igen, når du har rettet årsagen."
     ]
   },

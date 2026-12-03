@@ -62,9 +62,9 @@
   "visibility": {
     "title": "Yksityinen vai koko tiimin",
     "items": [
-      "Valitse näkyvyys, kun kenttä <strong>Kenelle se on</strong> näkyy. Luettelon tapahtumien ja Sentry-webhookien näkyvyys on kiinteä. Uusi aikataulu alkaa yksityisenä; webhook, tapahtuma tai manuaalinen triggeri alkaa koko tiimin triggerinä. Voit muuttaa valintaa myöhemmin triggerin muokkaimessa.",
+      "Valitse näkyvyys, kun kenttä <strong>Kenelle se on</strong> näkyy. Luettelon tapahtumien ja Sentry-webhookien näkyvyys on kiinteä. Uusi aikataulu alkaa <strong>yksityisenä</strong>; webhook, tapahtuma tai manuaalinen triggeri alkaa <strong>koko tiimin</strong> triggerinä. Voit muuttaa valintaa myöhemmin triggerin muokkaimessa.",
       "<strong>Yksityinen</strong> — vain sinä näet triggerin ja vain sinä voit muuttaa sitä. Se toimii sinun nimissäsi, joten agentti voi käyttää tiedostoja ja yhdistettyjä tilejä, joihin sinulla on pääsy.",
-      "<strong>Koko tiimi</strong> — se toimii agentin omilla oikeuksilla tiimissä, ei koskaan henkilökohtaisilla tiedostoillasi. Tämä koskee automaattisia suorituksia. Kun painat Suorita, käytetään omia käyttöoikeuksiasi.",
+      "<strong>Koko tiimi</strong> — se toimii agentin omilla oikeuksilla tiimissä, ei koskaan henkilökohtaisilla tiedostoillasi. Tämä koskee automaattisia suorituksia. Kun painat <strong>Suorita</strong>, käytetään omia käyttöoikeuksiasi.",
       "Organisaation omistajat ja ylläpitäjät näkevät listoissa tiimin triggerit, joihin heillä on pääsy, sekä omat yksityiset triggerinsä. Kukaan muu ei näe yksityistä triggeriä, ei edes organisaation omistaja tai ylläpitäjä.",
       "Personal Assistant -avustajan triggerit ovat aina yksityisiä. Triggerit <strong>Tiketin muutos</strong> ja <strong>Dokumentin muutos</strong> ovat aina koko tiimin.",
       "Kun vaihdat tavallisen webhookin yksityiseksi, sen API-avain vaihtuu. Allekirjoittamattomia pyyntöjä varten aseta uusi avain lähettävään integraatioon. Jos pyynnöt allekirjoitetaan, anna tallentaessasi uusi allekirjoitussalaisuus ja aseta se myös lähettäjälle."
@@ -85,7 +85,7 @@
       "<strong>Keskeytä</strong> pysäyttää sen, kunnes painat <strong>Jatka</strong>. <strong>Muokkaa</strong> muuttaa sitä. Kun keskeytät asiakirjan muutoksiin reagoivan käynnistimen, jonossa olevat tarkistukset eivät käynnisty. Kun ajastus päättyy asetettuna ajankohtana, viimeinen ajastettu suoritus voi vielä toteutua.",
       "Kertaluonteinen aikataulu siirtyy kohtaan <strong>Valmiit</strong>, kun sen aika on mennyt: yksi rivi, jossa näkyy, milloin se ajettiin ja miten se päättyi. Avaa rivi painamalla sitä. Ajaaksesi sen uudelleen paina sen sivulla <strong>Muokkaa</strong> ja anna uusi aika; se palaa aktiivisten aikataulujen joukkoon.",
       "Agentin <strong>Triggerit</strong>-välilehdellä aktiiviset triggerit näkyvät aina kaikki, valmiiden yläpuolella. Valmiiden luettelo on jaettu sivuihin; vaihda sivua alareunassa. Kohdassa <strong>Automaatiot</strong> <strong>Valmiit</strong>-suodatin näyttää valmiit triggerit, joihin sinulla on pääsy.",
-      "Tiketin käynnistimen poistaminen säilyttää työhistorian. Keskeytä muut käynnistimet, joilla on toimitushistoriaa. Kun käynnistin on otettu uudelleen käyttöön, avaa jo osoitettu tiketti ja valitse käynnistimen vierestä Suorita nyt. Tauon aikana osoitetut tiketit eivät käynnisty automaattisesti.",
+      "Tiketin käynnistimen poistaminen säilyttää työhistorian. <strong>Keskeytä</strong> muut käynnistimet, joilla on toimitushistoriaa. Kun käynnistin on otettu uudelleen käyttöön, avaa jo osoitettu tiketti ja valitse käynnistimen vierestä <strong>Suorita nyt</strong>. Tauon aikana osoitetut tiketit eivät käynnisty automaattisesti.",
       "Kun aikataulu pysähtyy itsestään, sen sivu kertoo syyn ja sen, mitä tehdä. <strong>Valtuuta uudelleen</strong> käynnistää sen uudelleen, kun olet korjannut syyn."
     ]
   },

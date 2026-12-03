@@ -62,9 +62,9 @@
   "visibility": {
     "title": "Privado ou para toda a equipa",
     "items": [
-      "Escolha a visibilidade quando aparecer o campo <strong>Para quem é</strong>. Os eventos do catálogo e os webhooks do Sentry têm visibilidade fixa. Um novo agendamento começa como privado; um webhook, um evento ou um gatilho manual começa para toda a equipa. Pode alterar a escolha mais tarde no editor do gatilho.",
+      "Escolha a visibilidade quando aparecer o campo <strong>Para quem é</strong>. Os eventos do catálogo e os webhooks do Sentry têm visibilidade fixa. Um novo agendamento começa como <strong>privado</strong>; um webhook, um evento ou um gatilho manual começa <strong>para toda a equipa</strong>. Pode alterar a escolha mais tarde no editor do gatilho.",
       "<strong>Privado</strong> — só você vê o gatilho e só você o pode alterar. É executado em seu nome, pelo que o agente pode usar os ficheiros e as contas ligadas a que você tem acesso.",
-      "<strong>Para toda a equipa</strong> — é executado com o acesso próprio do agente na equipa, nunca com os seus ficheiros pessoais. Isto aplica-se a execuções automáticas. Quando clica em Executar, são usadas as suas permissões.",
+      "<strong>Para toda a equipa</strong> — é executado com o acesso próprio do agente na equipa, nunca com os seus ficheiros pessoais. Isto aplica-se a execuções automáticas. Quando clica em <strong>Executar</strong>, são usadas as suas permissões.",
       "Os proprietários e administradores da organização veem nas listas os gatilhos de equipa a que têm acesso e os seus próprios gatilhos privados. Mais ninguém vê um gatilho privado, nem mesmo um proprietário ou administrador da organização.",
       "Os gatilhos do Assistente Pessoal são sempre privados. Os gatilhos de <strong>Alteração de ticket</strong> e de <strong>Alteração de documento</strong> são sempre para toda a equipa.",
       "Ao tornar privado um webhook genérico, a chave de API é substituída. Para pedidos não assinados, configure a nova chave na integração que deve enviar os pedidos. Para pedidos assinados, introduza um segredo de assinatura diferente ao guardar e configure-o também no remetente."
@@ -85,7 +85,7 @@
       "<strong>Pausar</strong> para-o até carregar em <strong>Retomar</strong>. <strong>Editar</strong> altera-o. Ao colocar em pausa um acionador de documentos, as revisões em espera deixam de poder começar. Quando um agendamento chega ao fim previsto, a última execução agendada ainda pode ocorrer.",
       "Um agendamento definido para executar uma vez passa para <strong>Concluídos</strong> quando a hora tiver passado: uma linha com a hora em que correu e como terminou. Carregue na linha para a abrir. Para a executar de novo, carregue em <strong>Editar</strong> na página e indique uma nova hora; volta então a ficar entre os agendamentos ativos.",
       "No separador <strong>Gatilhos</strong> de um agente, os gatilhos ativos são sempre todos mostrados, acima dos concluídos. A lista de concluídos é paginada; mude de página na parte inferior. Em <strong>Automatizações</strong>, o filtro <strong>Concluídos</strong> apresenta os gatilhos concluídos a que tem acesso.",
-      "Eliminar um acionador de tarefas preserva o histórico de trabalho. Coloque em pausa os restantes gatilhos com histórico de entregas. Depois de retomar o acionador, abra a tarefa já atribuída e escolha Executar agora junto ao acionador. As atribuições feitas durante a pausa não iniciam o trabalho automaticamente.",
+      "Eliminar um acionador de tarefas preserva o histórico de trabalho. <strong>Coloque em pausa</strong> os restantes gatilhos com histórico de entregas. Depois de retomar o acionador, abra a tarefa já atribuída e escolha <strong>Executar agora</strong> junto ao acionador. As atribuições feitas durante a pausa não iniciam o trabalho automaticamente.",
       "Quando um agendamento para por si próprio, a página indica porquê e o que fazer. <strong>Reautorizar</strong> volta a iniciá-lo, depois de corrigir a causa."
     ]
   },
