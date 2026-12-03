@@ -2,8 +2,8 @@ import assert from 'node:assert/strict'
 import { createHash, randomUUID } from 'node:crypto'
 import { PrismaClient } from '@prisma/client'
 import {
-  assertExecutorMcpCallPayload, closeTicketWorkSessionsInTransaction, createExecutorCommand,
-  localTicketCodingBindingAvailable, pollExecutorCommand, recordExecutorCommandReceipt,
+  assertExecutorMcpCallPayload, closeTicketWorkSessionsInTransaction, confirmExecutorAccessChange, createExecutorCommand,
+  localTicketCodingBindingAvailable, pollExecutorCommand, prepareExecutorAccessChange, recordExecutorCommandReceipt,
   ticketWorkSessionOriginsOf, ticketWorkStartReceiptsOf,
 } from '@nessie/executor-manage'
 import { canonicalExecutorJson, RunExecuteJobPayloadSchema } from '@nessie/schemas'
@@ -31,6 +31,7 @@ type LocalStart = {
   expectUnconfirmedStart: () => Promise<void>
   observe: ReturnType<typeof ticketWorkCodingObserver>
   prisma: PrismaClient
+  seed: Awaited<ReturnType<typeof seedTicketWork>>
   scope: Parameters<typeof ticketWorkCodingObserver>[1]
 }
 
@@ -132,7 +133,7 @@ const withDispatchedStart = async (
       assert.deepEqual(sessions?.uncertain, new Set(['implementer', 'reviewer']))
     }
     await check({ acknowledge, assign, body, closes, editorId: s.editorId, executorId,
-      statusAccess, expectUnconfirmedStart, observe, prisma, scope })
+      statusAccess, expectUnconfirmedStart, observe, prisma, scope, seed: s })
   } finally {
     try {
       await deleteLocalAppsLane(prisma, { executorId, organizationId: s.organizationId, runIds })
@@ -246,4 +247,27 @@ runDatabaseTest('a stamped local receipt closes under its original binding when 
     assert.equal(ticketWorkSessionOriginsOf(work.sessionOrigins)[body.sessionId]?.role, 'reviewer')
     assert.deepEqual(await closes(body.sessionId), [{ ownerKey: scope.ownerKey, reason: 'access_revoked' }])
     await assert.rejects(statusAccess())
+  }, 'reviewer'))
+
+runDatabaseTest('replaying an admitted local start after granting another agent access keeps the session', () =>
+  withDispatchedStart(async ({ acknowledge, body, closes, executorId, prisma, scope, seed }) => {
+    await acknowledge()
+    const work = () => prisma.agentTicketWork.findUniqueOrThrow({ where: { id: scope.workId },
+      select: { sessionIds: true, sessionOrigins: true, costUsd: true } })
+    const admitted = await work()
+    assert.deepEqual(admitted.sessionIds, [body.sessionId])
+    const other = await prisma.agent.create({ data: {
+      name: 'Second agent', organizationId: seed.organizationId, teamId: seed.teamId,
+    } })
+    const before = await prisma.executor.findUniqueOrThrow({ where: { id: executorId },
+      select: { authorizationRevision: true } })
+    const change = await prepareExecutorAccessChange(prisma, seed.actorContext, {
+      executorId, change: { kind: 'agent_executor_access', agentId: other.id, state: 'allowed' },
+    })
+    const confirmed = await confirmExecutorAccessChange(prisma, seed.actorContext, { accessChangeId: change.accessChangeId,
+      confirmationToken: change.confirmationToken, freshVerificationSatisfied: true })
+    assert.ok(confirmed.authorizationRevision > before.authorizationRevision)
+    await acknowledge()
+    assert.deepEqual(await work(), admitted)
+    assert.deepEqual(await closes(body.sessionId), [])
   }, 'reviewer'))
