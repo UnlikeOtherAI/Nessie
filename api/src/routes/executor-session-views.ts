@@ -197,11 +197,12 @@ export const registerExecutorSessionViewRoutes = (app: FastifyInstance, deps: Ro
     const query = parseInput(z.object({ transcript: z.literal('2').optional() }).strict(), request.query, reply)
     if (!query) return reply
     try {
-      return createApiResponse(ExecutorSessionViewOffersSchema.parse(
-        await exchangeExecutorSessionViews(deps.prisma, deps.encryptionKeyRing, body, new Date(), deps.humanAuthority,
-          { transcriptV2: query.transcript === '2',
-            onSessionChanges: (changes) => publishExecutorSessionChanges(deps.prisma, deps.realtimeHub, changes) }),
-      ))
+      const offers = await exchangeExecutorSessionViews(deps.prisma, deps.encryptionKeyRing, body,
+        new Date(), deps.humanAuthority, { transcriptV2: query.transcript === '2',
+          onSessionChanges: (changes) => publishExecutorSessionChanges(deps.prisma, deps.realtimeHub, changes) })
+      return createApiResponse(ExecutorSessionViewOffersSchema.parse({ ...offers,
+        ...(request.headers['x-nessie-inventory-scan-start'] === '1' ? { inventoryScanStart: true } : {}),
+      }))
     } catch (error) {
       if (sendExecutorError(reply, error)) return reply
       throw error

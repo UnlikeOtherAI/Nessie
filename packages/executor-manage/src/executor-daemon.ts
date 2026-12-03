@@ -278,10 +278,11 @@ export const reportExecutorHeartbeat = async (
     // closes wake their tickets, and a machine back online resumes the work
     // waiting for it (T5).
     if (monitorEncryption && mcp.accepted) {
-      await rememberPendingReviewerReport(tx, executor.id, mcp.accepted)
+      await rememberPendingReviewerReport(tx, executor.id, mcp.accepted, input.observedAt, previous?.localMcpObservedAt)
+      const scanStartedAt = codingBridge(mcp.accepted)?.observedAt
       await reconcileReportedTicketStarts(
         tx, monitorEncryption, executor.id, reportedExecutorCodingSessions(mcp.accepted),
-        { observedAt: codingBridge(mcp.accepted)?.observedAt },
+        { observedAt: scanStartedAt, scanStartedAt, previousHeartbeat: previous?.localMcpObservedAt ?? null },
       )
     }
     const charged = await recordTicketWorkHeartbeatCostsInTransaction(tx, {

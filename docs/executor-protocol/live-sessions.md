@@ -125,6 +125,12 @@ interleave, and it now also:
 The list (`GET /api/executor-sessions`) and the view now carry `pending` on the
 session summary. Only the session's page shows what is asked.
 
+When a heartbeat conflicts with a pending ticket reviewer, its signed envelope
+time bounds the conflict. Recovery needs the original session from a managed
+scan that started after that bound. Updated Computers sign the inventory's scan
+start after negotiating `inventoryScanStart`. Older Computers can recover with
+a fresh heartbeat, whose coding report timestamp precedes its managed reads.
+
 ## Realtime audience
 
 A session whose **status or pending summary** changed — including one first

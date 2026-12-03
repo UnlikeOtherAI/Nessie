@@ -24,9 +24,11 @@ export const signedTicketComputer = async (prisma: PrismaClient, executorId: str
       const data = { ...identity, receipt }
       return recordAuthorizedExecutorCommandReceipt(prisma, LANE_SECRET, { ...data, result, signature: signature('receipt', data) })
     },
-    inventory: (sessions: ExecutorCodingSessionSummary[], pageAt?: Date, now = new Date()) => {
+    inventory: (sessions: ExecutorCodingSessionSummary[], pageAt?: Date, now = new Date(), scanStartedAt?: Date) => {
       const data = { ...identity, observedAt: now.toISOString(), frames: [], sessions,
-        ...(pageAt ? { inventory: { id: randomUUID(), observedAt: pageAt.toISOString(), complete: false } } : {}) }
+        ...(pageAt ? { inventory: { id: randomUUID(), observedAt: pageAt.toISOString(), complete: false,
+          ...(scanStartedAt ? { scanStartedAt: scanStartedAt.toISOString(), verifiedScanComplete: true } : {}),
+        } } : {}) }
       return exchangeExecutorSessionViews(prisma, LANE_SECRET, { ...data, signature: signature('session_view', data) }, now)
     },
     report: (localMcp: ExecutorLocalMcpReport, now = new Date()) => {
