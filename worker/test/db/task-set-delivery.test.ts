@@ -90,7 +90,12 @@ runDatabaseTest('resuming after a processor change records the new processor and
 })
 
 runDatabaseTest('each task-set item retains its own manual controller receipt after resume', async (t) => {
-  const { prisma, create, actor, team, user, organization } = await seedTaskSetRecoveryFixture(t)
+  const { prisma, create, actor, team, user, organization, project, channel } = await seedTaskSetRecoveryFixture(t)
+  const hidden = await prisma.team.create({ data: { projectId: project.id, name: 'System home', systemManaged: true } })
+  await prisma.project.update({ where: { id: project.id }, data: { teamId: team.id, channelRoot: true } })
+  await prisma.channel.update({ where: { id: channel.id }, data: {
+    teamId: hidden.id, systemChannelType: 'system_agent', type: 'dm', visibility: 'private',
+  } })
   const set = await create()
   const authorize = (action: 'start' | 'resume') => prisma.$transaction(async (tx) => {
     const current = await tx.taskSet.findUniqueOrThrow({ where: { id: set.id } })

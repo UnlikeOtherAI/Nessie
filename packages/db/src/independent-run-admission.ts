@@ -1,4 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
+import { channelOwningTeamIdSql } from './team-scope.js'
 
 type Reader = Pick<PrismaClient, '$queryRaw'>
 
@@ -41,6 +42,9 @@ export const lockRunTriggerContributors = async (tx: Prisma.TransactionClient, r
   if (!await runTriggerContributorsAreCurrent(tx, runId)) throw new IndependentRunAdmissionError()
 }
 
+const owningTeam = channelOwningTeamIdSql(Prisma.raw('c'))
+const runOwningTeam = channelOwningTeamIdSql(Prisma.raw('run_channel'))
+
 const launchOrigin = Prisma.sql`
   COALESCE(
     CASE WHEN c.system_channel_type = 'system_agent' AND origin.message_id IS NOT NULL THEN
@@ -48,7 +52,11 @@ const launchOrigin = Prisma.sql`
         origin.trigger_id, origin.delivery_id, origin.parent_id, t.id, c.id, c.organization_id, fence.cutoff)
     END,
     launch_mailbox_dispatch_admission(origin.agent_id, origin.actor_id, origin.message_id,
-      origin.trigger_id, origin.delivery_id, t.id, c.id, c.organization_id, c.team_id),
+      origin.trigger_id, origin.delivery_id, t.id, c.id, c.organization_id, ${owningTeam}),
+    launch_bound_todo_admission(origin.agent_id, origin.actor_id, origin.message_id,
+      origin.trigger_id, origin.delivery_id, t.id, c.id, c.organization_id, ${owningTeam}),
+    launch_task_set_room_mail_admission(origin.agent_id, origin.actor_id, origin.message_id,
+      t.id, c.id, c.organization_id, ${owningTeam}, fence.cutoff),
     launch_origin_is_admitted(origin.run_id, origin.agent_id, origin.principal_id, origin.actor_id,
       origin.message_id, origin.trigger_id, origin.delivery_id, origin.parent_id,
       t.id, c.id, c.organization_id, c.team_id, fence.cutoff)
@@ -70,7 +78,7 @@ export const assertRunAdmission = async (
       OR (launch_run_has_evidence(r.id, fence.cutoff))
       OR (p.seq IS NOT NULL AND p.created_at < fence.cutoff)
     ) AND (launch_run_contributors_current(r.id)) AS allowed,
-    launch_task_set_mail_parent_current(origin.message_id, t.id, r.agent_id, c.team_id) AS "taskSetParentCurrent"
+    launch_task_set_mail_parent_current(origin.message_id, t.id, r.agent_id, ${owningTeam}) AS "taskSetParentCurrent"
     FROM runs r
     JOIN threads t ON t.id = r.thread_id JOIN channels c ON c.id = t.channel_id
     CROSS JOIN independent_run_admission_fence fence
@@ -113,7 +121,7 @@ const pendingContributorIsCurrent = Prisma.sql`
     launch_delivery_is_current(p.trigger_delivery_id, p.trigger_id))
   AND NOT EXISTS (SELECT 1 FROM runs parent WHERE parent.id = p.launch_parent_run_id
     AND NOT (launch_run_contributors_current(parent.id)))
-  AND launch_task_set_mail_parent_current(p.message_id, p.thread_id, p.agent_id, c.team_id)
+  AND launch_task_set_mail_parent_current(p.message_id, p.thread_id, p.agent_id, ${owningTeam})
 `
 export const pendingRunSweepAdmission = () => process.env.NESSIE_INDEPENDENT_RUN_ADMISSION_MODE === 'compare'
   ? pendingContributorIsCurrent
@@ -157,11 +165,11 @@ export const recordRunAdmission = async (
     LEFT JOIN runs parent ON parent.id = COALESCE(r.launch_parent_run_id, r.restart_of_run_id,
       r.continuation_of_run_id, delegation.parent_run_id, controller.parent_run_id,
       CASE WHEN plan_step.id IS NOT NULL THEN plan.run_id END,
-      launch_task_set_parent_run(mail.task_set_id, run_channel.team_id))
+      launch_task_set_parent_run(mail.task_set_id, ${runOwningTeam}))
     LEFT JOIN independent_run_admission_receipts parent_receipt ON parent_receipt.run_id = parent.id
       AND parent_receipt.verified
     WHERE r.id = ${runId}::uuid
-      AND launch_task_set_parent_binding_current(mail.task_set_id, run_channel.team_id)
+      AND launch_task_set_parent_binding_current(mail.task_set_id, ${runOwningTeam})
     ON CONFLICT (run_id) DO UPDATE SET
       verified = independent_run_admission_receipts.verified OR EXCLUDED.verified,
       write_permit = EXCLUDED.write_permit,
@@ -179,10 +187,10 @@ export const readTaskSetAttemptOrigin = async (
     allowed: boolean; parentRunId: string | null; parentCurrent: boolean; controllerDeliveryId: string | null
   }[]>(Prisma.sql`
     SELECT (
-      launch_task_set_is_authorized(s.id, c.team_id, fence.cutoff)
-    ) AS allowed, launch_task_set_parent_run(s.id, c.team_id) AS "parentRunId",
-    launch_task_set_parent_binding_current(s.id, c.team_id) AS "parentCurrent",
-    launch_task_set_manual_delivery(s.id, c.team_id) AS "controllerDeliveryId"
+      launch_task_set_is_authorized(s.id, ${owningTeam}, fence.cutoff)
+    ) AS allowed, launch_task_set_parent_run(s.id, ${owningTeam}) AS "parentRunId",
+    launch_task_set_parent_binding_current(s.id, ${owningTeam}) AS "parentCurrent",
+    launch_task_set_manual_delivery(s.id, ${owningTeam}) AS "controllerDeliveryId"
     FROM task_sets s
     JOIN threads t ON t.id = s.execution_thread_id JOIN channels c ON c.id = t.channel_id
     CROSS JOIN independent_run_admission_fence fence
@@ -202,7 +210,7 @@ export const readTaskSetAttemptAdmission = async (db: Reader, id: string): Promi
 
 export const readTaskSetManualDelivery = async (db: Reader, id: string): Promise<string | null> => {
   const [result] = await db.$queryRaw<{ deliveryId: string | null }[]>(Prisma.sql`
-    SELECT launch_task_set_manual_delivery(s.id, c.team_id) AS "deliveryId"
+    SELECT launch_task_set_manual_delivery(s.id, ${owningTeam}) AS "deliveryId"
     FROM task_sets s JOIN threads t ON t.id = s.execution_thread_id JOIN channels c ON c.id = t.channel_id
     WHERE s.id = ${id}::uuid
   `)

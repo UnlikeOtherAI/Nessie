@@ -7,6 +7,69 @@ import { seedLiveness } from './run-liveness-fixture.js'
 
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
 
+databaseTest('bound human starts use a private home’s owning team and exact kickoff', async (t) => {
+  const db = new PrismaClient()
+  const seed = await seedLiveness(db)
+  const user = await db.user.create({ data: { displayName: 'Sender', email: `${randomUUID()}@example.test` } })
+  const { agentId, threadId, organizationId } = seed
+  const { channel } = await db.thread.findUniqueOrThrow({ where: { id: threadId }, include: { channel: true } })
+  const teamId = channel.teamId
+  assert.ok(channel.projectId)
+  const projectId = channel.projectId
+  t.after(async () => {
+    await db.project.update({ where: { id: projectId }, data: { teamId: null } })
+    await seed.cleanup()
+    await db.user.delete({ where: { id: user.id } })
+    await db.$disconnect()
+  })
+  const hidden = await db.team.create({ data: {
+    name: 'System home', projectId, systemManaged: true,
+  } })
+  await db.project.update({ where: { id: projectId }, data: { channelRoot: true, teamId } })
+  await db.channel.update({ where: { id: channel.id }, data: {
+    teamId: hidden.id, systemChannelType: 'system_agent',
+  } })
+  const createReceipt = async (payload: Prisma.InputJsonObject) => {
+    const trigger = await db.agentTrigger.create({
+      data: { agentId, type: 'manual', enabled: false, status: 'paused' },
+    })
+    return db.agentTriggerDelivery.create({ data: {
+      triggerId: trigger.id, source: 'explicit_human_start', status: 'delivered',
+      payload: { actorId: user.id, organizationId, teamId, channelId: channel.id, ...payload },
+    } })
+  }
+  const createKickoff = (extra: { clientMessageId?: string; metadata?: Prisma.InputJsonObject } = {}) =>
+    db.message.create({ data: { threadId, role: 'system', content: 'Start work', ...extra } })
+  const todoId = randomUUID()
+  const todo = await createKickoff({ metadata: { todoKickoff: { todoId } } })
+  const other = await createKickoff({ metadata: { todoKickoff: { todoId } } })
+  const todoReceipt = await createReceipt({ kind: 'todo_run_now', subjectId: todoId, messageId: todo.id })
+  const todoRun = await db.run.create({ data: {
+    agentId, threadId, triggerMessageId: other.id, triggerDeliveryId: todoReceipt.id,
+  } })
+  const owner = { actor: { actorType: 'user', actorId: user.id } }
+  const todoCandidate = { runId: todoRun.id, agentId, threadId, actorContext: owner }
+  await assert.rejects(assertRunAdmission(db, todoCandidate), IndependentRunAdmissionError)
+  await db.run.update({ where: { id: todoRun.id }, data: { triggerMessageId: todo.id } })
+  await assertRunAdmission(db, todoCandidate)
+
+  const mailId = randomUUID()
+  const mailReceipt = await createReceipt({ kind: 'mailbox_dispatch', subjectId: mailId, threadId })
+  await db.agentMailboxMessage.create({ data: {
+    id: mailId, organizationId, actorId: user.id, actorType: 'user', creationTeamId: teamId,
+    toAgentId: agentId, channelId: channel.id, threadId, body: 'Start work', triggerDeliveryId: mailReceipt.id,
+  } })
+  const kickoff = await createKickoff({ clientMessageId: `mailbox:${mailId}` })
+  const mailRun = await db.run.create({ data: {
+    agentId, threadId, triggerMessageId: kickoff.id, triggerDeliveryId: mailReceipt.id,
+  } })
+  const mailCandidate = { runId: mailRun.id, agentId, threadId, actorContext: owner }
+  await assert.rejects(assertRunAdmission(db, {
+    ...mailCandidate, actorContext: { actor: { actorType: 'user', actorId: randomUUID() } },
+  }), IndependentRunAdmissionError)
+  await assertRunAdmission(db, mailCandidate)
+})
+
 databaseTest('run admission needs causal evidence and preserves a proven legacy job', async (t) => {
   const db = new PrismaClient()
   const seed = await seedLiveness(db)
