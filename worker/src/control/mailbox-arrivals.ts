@@ -2,7 +2,8 @@ import type { Prisma } from '@prisma/client'
 import { enqueueQueueJob } from '@nessie/db'
 import { extractTriggerEffectiveUserId, extractTriggerLaunchOrigin, isJsonRecord } from '@nessie/runtime'
 import {
-  mailAutomationTeamSettings, MailAutomationStoredSettingsSchema, resolveMailAutomationAction, resolveMailAutomationRecipients,
+  mailAutomationTeamSettings, MailAutomationStoredSettingsSchema,
+  resolveMailAutomationAction, resolveMailAutomationRecipients,
   parseOrganizationId, parseTeamId, parseUserId } from '@nessie/schemas'
 
 import { EMAIL_RECEIVED_EVENT_TYPE } from './comms-arrival-triggers.js'
