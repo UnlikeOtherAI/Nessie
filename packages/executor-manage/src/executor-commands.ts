@@ -1,4 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
+import { assertLocalTicketStartAvailable } from './local-ticket-coding-sessions.js'
 import { isLocalTicketAgent } from './executor-local-ticket-coding.js'
 import { captureHumanAuthorityReference } from '@nessie/runtime'
 import { captureActorAuthorityReference, EXECUTOR_COMMAND_CANCELLED_RESULT, ExecutorCommandEnvelopeSchema,
@@ -22,6 +23,7 @@ export type ExecutorCommandCreateInput = {
   queueJobId: string
   toolCallId: string
   ticketStartRole?: 'implementer' | 'reviewer'
+  ticketReview?: { key: string; generation: string }
   payload: Record<string, unknown>
 }
 
@@ -41,9 +43,15 @@ export const createExecutorCommand = async (
   prisma: PrismaClient | Prisma.TransactionClient,
   input: ExecutorCommandCreateInput,
 ): Promise<void> => {
+  if (input.ticketStartRole && isLocalTicketAgent(input.actorContext) && '$transaction' in prisma) {
+    return prisma.$transaction(tx => createExecutorCommand(tx, input))
+  }
   await assertExecutorMcpCallPayload(prisma, input.bindingId, input.payload, input.actorContext)
   const payload = await stampExecutorSessionCommandAuthority(prisma, input.bindingId, input.commandId,
     input.payload, input.actorContext)
+  const local = isLocalTicketAgent(input.actorContext) ? input.actorContext : null
+  if (local && input.ticketStartRole) await assertLocalTicketStartAvailable(prisma, input.bindingId,
+    local.actionContext.ticketWorkId, local.actor.actorId, input.ticketStartRole)
   await touchExecutorConversationLeaseForBinding(prisma, input.bindingId)
   await prisma.executorCommand.create({
     data: {
@@ -53,7 +61,9 @@ export const createExecutorCommand = async (
         : input.actorContext ? captureHumanAuthorityReference(input.actorContext) : Prisma.JsonNull,
       bindingId: input.bindingId,
       ...(input.ticketStartRole && isLocalTicketAgent(input.actorContext)
-        ? { ticketStartRole: input.ticketStartRole } : {}),
+        ? { ticketStartRole: input.ticketStartRole, ticketStartDelivered: false,
+          ...(input.ticketStartRole === 'reviewer' && input.ticketReview
+            ? { ticketReviewKey: input.ticketReview.key, ticketReviewGeneration: input.ticketReview.generation } : {}) } : {}),
       deliveryPayloadCiphertext: encryptExecutorCommandJson(input.encryptionSecret, payload),
       id: input.commandId,
       payloadExpiresAt: input.expiresAt,
@@ -152,6 +162,23 @@ export const pollExecutorCommandInTransaction = async (
     // a poll failure that would hold every later command behind it.
     try {
       await assertExecutorMcpCallPayload(tx, command.bindingId, payload, prepared?.actorContext)
+      if (command.ticketStartRole && command.ticketStartDelivered === false) {
+        const actor = prepared?.actorContext
+        if (!isLocalTicketAgent(actor)) throw new ExecutorError(EXECUTOR_ERROR_CODES.BINDING_FENCED,
+          'The ticket start has no current local binding.')
+        await assertLocalTicketStartAvailable(tx, command.bindingId, actor.actionContext.ticketWorkId,
+          actor.actor.actorId, command.ticketStartRole, command.id)
+        if (command.ticketReviewKey && command.ticketReviewGeneration && !await tx.agentTicketWork.findFirst({ where: {
+          id: actor.actionContext.ticketWorkId, status: 'active', AND: [
+            { deliveryReceipt: { path: ['reviewKey'], equals: command.ticketReviewKey } },
+            { deliveryReceipt: { path: ['generation'], equals: command.ticketReviewGeneration } },
+          ],
+        }, select: { id: true } })) throw new ExecutorError(EXECUTOR_ERROR_CODES.BINDING_FENCED,
+          'The pull request or review request changed before this review started.')
+        const offered = await tx.executorCommand.updateMany({ where: { id: command.id, state: 'leased',
+          cancelRequestedAt: null, ticketStartDelivered: false }, data: { ticketStartDelivered: true } })
+        if (!offered.count) return null
+      }
       const scope = await verifyExecutorSessionCommandAuthority(tx, command.bindingId, command.id,
         payload, prepared?.actorContext)
       if (scope) payload = { ...payload, codingSessionAuthority: { ...scope,

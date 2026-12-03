@@ -17,6 +17,7 @@ import { prepareDerivedActorHumanAuthority } from '@nessie/runtime'
 import { executorCommandTtlMs } from './executor-command-timing.js'
 import { isCorrectableExecutorFailure } from './executor-correctable-failures.js'
 import { HOST_OUTPUT_OPERATION_KEYS } from './executor-host-output.js'
+import { deliveryReceipt, invalidateReview } from './ticket-work-delivery.js'
 import { summarizeToolInput } from './tool-util.js'
 import type { AgenticToolResult } from './tools.js'
 import { RunInterruption, runInterruptionOf } from './execute/run-control.js'
@@ -97,6 +98,7 @@ const executorCommandPayload = (
 
 export type ExecutorCommandDispatchOptions = {
   ticketStartRole?: 'implementer' | 'reviewer'
+  ticketReview?: { key: string; previousKey?: string; generation: string }
   signal?: AbortSignal
   /** A deadline the command must expire by, when the caller's is shorter than its TTL. */
   expiresBy?: Date
@@ -243,10 +245,21 @@ export const createExecutorCommandDispatch = (input: {
         encryptionSecret,
         expiresAt,
         payload: executorCommandPayload(target, args, input.runId, binding),
-        ticketStartRole: options.ticketStartRole,
+        ticketStartRole: options.ticketStartRole, ticketReview: options.ticketReview,
         queueJobId: queueJob.id,
         toolCallId: toolCall.id,
       })
+      // Only the winning reviewer may replace the challenge in the prompt handed to the Computer.
+      if (options.ticketReview && actorContext?.actionContext.ticketWorkId) {
+        const workId = actorContext.actionContext.ticketWorkId
+        const work = await tx.agentTicketWork.findUniqueOrThrow({ where: { id: workId }, select: { deliveryReceipt: true } })
+        const receipt = deliveryReceipt.parse(work.deliveryReceipt ?? {})
+        if (receipt.generation !== options.ticketReview.generation || receipt.reviewKey !== options.ticketReview.previousKey) {
+          throw new ExecutorError(EXECUTOR_ERROR_CODES.BINDING_FENCED, 'The pull request or review request changed before dispatch.')
+        }
+        invalidateReview(receipt, options.ticketReview.key)
+        await tx.agentTicketWork.update({ where: { id: workId }, data: { deliveryReceipt: receipt } })
+      }
       return { capped, expiresAt, toolCallId: toolCall.id }
     })).catch((error: unknown) => {
     // An authorization refusal before dispatch rolled back the command transaction.

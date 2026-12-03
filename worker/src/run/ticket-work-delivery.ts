@@ -84,10 +84,10 @@ export const withdrawApproval = (receipt: DeliveryReceipt) => {
   delete receipt.approval
 }
 
-export const invalidateReview = (receipt: DeliveryReceipt) => {
+export const invalidateReview = (receipt: DeliveryReceipt, key: string = randomUUID()) => {
   withdrawApproval(receipt)
   delete receipt.reviewSessionId
-  receipt.reviewKey = randomUUID()
+  receipt.reviewKey = key
 }
 
 export const auditDeliveryDecision = (tx: Prisma.TransactionClient, scope: {

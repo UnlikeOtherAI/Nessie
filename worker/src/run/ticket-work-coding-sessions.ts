@@ -295,9 +295,12 @@ export const ticketWorkCodingObserver = (prisma: PrismaClient, scope: TicketWork
     })
     if (live && role.role && typeof args.deliveryReviewKey === 'string') {
       const key = args.deliveryReviewKey
+      const generation = typeof args.deliveryReviewGeneration === 'string' ? args.deliveryReviewGeneration : null
       await prisma.$executeRaw`UPDATE agent_ticket_work SET delivery_receipt =
         jsonb_set(delivery_receipt, '{reviewSessionId}', to_jsonb(${sessionId}::text))
-        WHERE id = ${scope.workId}::uuid AND status = 'active' AND delivery_receipt->>'reviewKey' = ${key}`
+        WHERE id = ${scope.workId}::uuid AND status = 'active' AND delivery_receipt->>'reviewKey' = ${key}
+          AND (${generation}::text IS NULL OR delivery_receipt->>'generation' = ${generation})
+          AND (delivery_receipt->>'reviewSessionId' IS NULL OR delivery_receipt->>'reviewSessionId' = ${sessionId})`
     }
     if (body.replayed !== true) {
       await writeTicketWorkCodingAudit(prisma, scope, { action: 'executor.coding_session.started', ...role, sessionId })
@@ -358,7 +361,7 @@ const ROLE_REFUSAL = 'role is implementer (the default) or reviewer.'
 
 /** Invalidate the previous decision before dispatching a new review, including a replacement session. */
 const newReviewPrompt = (
-  prisma: PrismaClient, scope: TicketWorkCodingScope, sessionId?: string,
+  prisma: PrismaClient, scope: TicketWorkCodingScope, sessionId?: string, deferUntilDispatch = false,
 ) => prisma.$transaction(async tx => {
   await tx.$queryRaw`SELECT id FROM agent_ticket_work WHERE id = ${scope.workId}::uuid FOR UPDATE`
   const work = await tx.agentTicketWork.findFirst({ where: { id: scope.workId, status: 'active', agentId: scope.agentId,
@@ -366,9 +369,10 @@ const newReviewPrompt = (
     select: { deliveryReceipt: true, pullRequestUrl: true } })
   const receipt = deliveryReceipt.parse(work?.deliveryReceipt ?? {})
   if (!work?.pullRequestUrl || !receipt.generation) return null
+  const previousKey = receipt.reviewKey
   invalidateReview(receipt)
   if (sessionId) receipt.reviewSessionId = sessionId
-  await tx.agentTicketWork.update({ where: { id: scope.workId }, data: { deliveryReceipt: receipt } })
+  if (!deferUntilDispatch) await tx.agentTicketWork.update({ where: { id: scope.workId }, data: { deliveryReceipt: receipt } })
   const prior = Object.keys(receipt.openFindings ?? {})
   const findings = prior.length
     ? ' Recheck the findings from these session:turn references: ' + prior.join(', ')
@@ -377,7 +381,7 @@ const newReviewPrompt = (
   const prompt = `Review ${work.pullRequestUrl} and all outstanding findings from prior reviews.` + findings
     + 'Inspect the current head and the fixes yourself. Report all remaining findings. If all are resolved, reply exactly '
     + `APPROVED ${work.pullRequestUrl} <full reviewed head SHA> ${receipt.reviewKey}`
-  return { key: receipt.reviewKey, prompt }
+  return { key: receipt.reviewKey!, previousKey, generation: receipt.generation, prompt }
 })
 
 /** A start's own rules: one live session per role, an offered agent, an allowed root. */
@@ -419,6 +423,7 @@ export const ticketWorkCodingSessions = (
     if (localBindingAvailable && !local) return refusal(args, 'Ticket coding access is no longer available.')
     const sessionsForTicket = () => local ?? ticketSessions(prisma, scope)
     delete args.deliveryReviewKey
+    delete args.deliveryReviewGeneration
     if (TERMINAL_SESSION_TOOL_NAMES.has(toolName)) {
       return refusal(args, 'This ticket interface offers coding sessions; terminal sessions are unavailable.')
     }
@@ -496,11 +501,12 @@ export const ticketWorkCodingSessions = (
           { ...hooks, onModelRefused })
       }
       if (scope.reviewer) {
-        const prompt = await newReviewPrompt(prisma, scope)
+        const prompt = await newReviewPrompt(prisma, scope, undefined, Boolean(local))
         if (!prompt) return refusal(args, 'First read the ticket PR from its connected GitHub repository.')
-        return base.execute(toolName, { ...args, agent, role, deliveryReviewKey: prompt.key,
+        return base.execute(toolName, { ...args, agent, role, deliveryReviewKey: prompt.key, deliveryReviewGeneration: prompt.generation,
           task: `${args.task}\n\n${prompt.prompt}`,
-          title: ticketWorkReviewTitle(scope.title) }, providerToolCallId, { ...hooks, onModelRefused })
+          title: ticketWorkReviewTitle(scope.title) }, providerToolCallId, { ...hooks, onModelRefused,
+            ...(local ? { ticketReview: { key: prompt.key, previousKey: prompt.previousKey, generation: prompt.generation } } : {}) })
       }
       // The reviewer is told which pull request: only the record names it, never the model.
       const work = await prisma.agentTicketWork.findUnique({

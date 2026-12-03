@@ -37,11 +37,17 @@ A session the ticket released stays out of its working set.
 Removing the agent from a local computer also queues closure of its ticket
 sessions there. An unreported session is covered by its original binding.
 Before sending a local start, the ticket worker saves its selected role on the
-command. If the worker stops, the computer’s successful receipt can restore
+command. A pending start reserves its role on that computer. The other role
+can start independently. A failed start or an expired command the computer
+never received frees the role. If a delivered command has an unknown outcome,
+a successor waits for its receipt. If the worker stops, the computer’s successful receipt can restore
 the session as implementer or reviewer while the ticket is active and the
 original binding still grants access. Older commands without a saved role
 retain the session ID and owner for cleanup until the original worker confirms
-the role. Removing access also closes an acknowledged session after its run
+the role. For a pull request review, the command also records its review key
+and head generation. The first verdict can count after a worker restart if
+the ticket still has that key and generation. The usual checks on the review,
+hold and merge still apply. Removing access also closes an acknowledged session after its run
 and binding have expired.
 Restoring access leaves the close pending until the computer confirms it.
 

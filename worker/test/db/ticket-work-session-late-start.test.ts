@@ -14,13 +14,23 @@ import { prepareTicketWorkRun } from '../../src/run/execute/ticket-work-standing
 import { loadRunContext } from '../../src/run/execute/run-context.js'
 import type { ExecutionDependencies } from '../../src/run/execute/types.js'
 import { localTicketSessions } from '../../src/run/local-ticket-coding-sessions.js'
+import { deliveryReceipt } from '../../src/run/ticket-work-delivery.js'
 import { ticketWorkCodingObserver } from '../../src/run/ticket-work-coding-sessions.js'
 import { CODING_FACTS } from '../../../packages/team-admin/test/standing-policy-fixture.js'
 import { deleteLocalAppsLane, LANE_SECRET, localAppsToolPolicy, seedLocalAppsExecutor } from './executor-lane-fixture.js'
 import { drainTicketJobs, move, newTask, seedTicketWork } from './ticket-work-fixture.js'
 import { runDatabaseTest } from './support.js'
 
+const pullUrl = 'https://github.com/example/project/pull/19'
+const reviewedHead = 'a'.repeat(40)
+const reviewer = { provider: 'claude', model: 'sonnet', versionId: 'published-review-policy' } as const
+type Role = 'implementer' | 'reviewer'
+
 type LocalStart = {
+  failStart: () => Promise<void>
+  successorStart: (role: Role) => Promise<{ success: boolean; output: string }>
+  waitForReview: (key: string) => Promise<void>
+  commandId: string
   acknowledge: () => Promise<void>
   assign: () => Promise<void>
   body: { sessionId: string; status: string; totalCostUsd: number }
@@ -35,18 +45,18 @@ type LocalStart = {
 }
 
 const withDispatchedStart = async (
-  check: (start: LocalStart) => Promise<void>, workerRole?: 'implementer' | 'reviewer',
+  check: (start: LocalStart) => Promise<void>, workerRole?: Role, scenario?: 'race' | 'review',
 ) => {
   const prisma = new PrismaClient()
   const s = await seedTicketWork(prisma)
   const executorId = randomUUID()
   const runIds: string[] = []
   try {
-    const toolPolicy = await localAppsToolPolicy(prisma, s.organizationId)
+    const toolPolicy = { ...await localAppsToolPolicy(prisma, s.organizationId), ticket_move: true }
     await prisma.agent.update({ where: { id: s.agentId }, data: { toolPolicy } })
     await seedLocalAppsExecutor(prisma, s.actorContext, { executorId, agentId: s.agentId,
       organizationId: s.organizationId, userId: s.editorId, mcpServers: ['coding-sessions'],
-      codingSessions: { ...CODING_FACTS, existingSessions: true, ticketQuestions: true } })
+      codingSessions: { ...CODING_FACTS, models: { claude: ['sonnet'] }, existingSessions: true, ticketQuestions: true } })
     const task = await newTask(prisma, s)
     await move(prisma, s, task.id, s.columns.inProgress)
     await drainTicketJobs(prisma, s, new Set())
@@ -58,13 +68,20 @@ const withDispatchedStart = async (
     assert.ok(context)
     const ticketWork = await prepareTicketWorkRun(prisma, { context, payload })
     assert.ok(ticketWork)
+    if (scenario === 'review') {
+      context.coreDocuments = [{ role: 'identity', markdown: 'Delivery reviewer: claude sonnet', versionId: reviewer.versionId }]
+      await prisma.run.update({ where: { id: run.id }, data: { status: 'running' } })
+      await prisma.agentTicketWork.update({ where: { id: ticketWork.workId }, data: { pullRequestUrl: pullUrl,
+        deliveryReceipt: { deliveryPolicy: reviewer, generation: reviewedHead, hold: {
+          agentId: s.agentId, runId: run.id, at: new Date().toISOString() } } } })
+    }
     // Only the result waiter disappears. The command has committed and its daemon still acknowledges it.
     const stoppedWorker = prisma.$extends({ query: { executorCommand: { async findUnique({ args, query }) {
       if (args.select?.resultCiphertext) throw new Error('fixture worker stopped after dispatch')
       return query(args)
     } } } })
     const deps = { prisma: workerRole ? stoppedWorker : prisma, humanAuthorityAdmission: localFixtureAdmission(prisma),
-      executorCommandEncryptionSecret: LANE_SECRET } as ExecutionDependencies
+      atRestEncryptionKeyRing: LANE_SECRET, executorCommandEncryptionSecret: LANE_SECRET } as ExecutionDependencies
     const tools = await prepareRunExecutorToolset(deps, { context, hostOutput: null, payload, ticketWork, toolPolicy })
     const [scope] = context.ticketWorkMachine!.coding
     assert.ok(scope)
@@ -77,10 +94,19 @@ const withDispatchedStart = async (
     const owner = { agentId: s.agentId, actorUserId: s.editorId, contextId: scope.contextId }
     const request = { runId: run.id, owner, args: { server: 'coding-sessions', tool: 'session_start',
       arguments: { agent: 'claude', root: 'nessie', prompt: 'Review the change', title: 'Review: Fix login redirect' } } }
+    const start = (toolset: typeof tools, role: Role) => toolset.dispatch('coding_session_start', {
+      role, agent: 'claude', root: 'nessie', task: 'Review the change',
+    }, randomUUID())
+    const successorStart = async (role: Role) => start(await prepareRunExecutorToolset(deps,
+      { context, hostOutput: null, payload, ticketWork, toolPolicy }), role)
     if (workerRole) {
-      await assert.rejects(tools.dispatch('coding_session_start', {
-        role: workerRole, agent: 'claude', root: 'nessie', task: 'Review the change',
-      }, 'interrupted-start'), /fixture worker stopped after dispatch/u)
+      if (scenario === 'race') {
+        const competing = await Promise.allSettled([start(tools, workerRole), successorStart(workerRole)])
+        assert.equal(competing.filter(row => row.status === 'rejected'
+          && /fixture worker stopped after dispatch/u.test(String(row.reason))).length, 1)
+        assert.equal(competing.filter(row => row.status === 'fulfilled' && !row.value.success).length, 1)
+        assert.equal(await prisma.executorCommand.count({ where: { bindingId: binding.id } }), 1)
+      } else await assert.rejects(start(tools, workerRole), /fixture worker stopped after dispatch/u)
       const command = await prisma.executorCommand.findFirstOrThrow({ where: { bindingId: binding.id } })
       assert.equal(command.ticketStartRole, workerRole)
       commandId = command.id
@@ -121,6 +147,38 @@ const withDispatchedStart = async (
     const ack = { commandId, occurredAt: new Date().toISOString(), resultDigest: `sha256:${digest}`,
       state: 'result_acknowledged' }
     const acknowledge = () => recordExecutorCommandReceipt(prisma, LANE_SECRET, executorId, ack, result)
+    const failStart = async () => {
+      const failure = { success: false, code: 'coding_session_model_unavailable' }
+      const failedDigest = createHash('sha256').update(canonicalExecutorJson(failure)).digest('hex')
+      await recordExecutorCommandReceipt(prisma, LANE_SECRET, executorId,
+        { ...ack, resultDigest: `sha256:${failedDigest}` }, failure)
+    }
+    const waitForReview = async (key: string) => {
+      // Collect the successor's real wait command precisely when it starts waiting for the Computer.
+      const answering = prisma.$extends({ query: { executorCommand: { async findUnique({ args, query }) {
+        if (args.select?.resultCiphertext && args.where.id) {
+          const cmd = await prisma.executorCommand.findUniqueOrThrow({ where: { id: args.where.id } })
+          await prisma.queueJob.update({ where: { id: cmd.queueJobId }, data: { status: 'processing' } })
+          const envelope = await pollExecutorCommand(prisma, LANE_SECRET, executorId, new Date(),
+            { humanAuthority: deps.humanAuthorityAdmission })
+          assert.equal(envelope?.commandId, cmd.id)
+          for (const state of ['accepted', 'started'] as const) await recordExecutorCommandReceipt(prisma, LANE_SECRET,
+            executorId, { commandId: cmd.id, occurredAt: new Date().toISOString(), state }, undefined)
+          const verdict = { sessionId, agent: reviewer.provider, status: 'waiting_for_input', turn: 1, lastResult: {
+            text: `APPROVED ${pullUrl} ${reviewedHead} ${key}`, providerModel: reviewer.model,
+            subtype: 'success', isError: false, permissionDenials: [] } }
+          const result = { success: true, content: [{ type: 'text', text: JSON.stringify(verdict) }] }
+          const digest = createHash('sha256').update(canonicalExecutorJson(result)).digest('hex')
+          await recordExecutorCommandReceipt(prisma, LANE_SECRET, executorId, { commandId: cmd.id,
+            occurredAt: new Date().toISOString(), state: 'result_acknowledged', resultDigest: `sha256:${digest}` }, result)
+        }
+        return query(args)
+      } } } })
+      const successor = await prepareRunExecutorToolset({ ...deps, prisma: answering } as ExecutionDependencies,
+        { context, hostOutput: null, payload, ticketWork, toolPolicy })
+      const result = await successor.dispatch('coding_session_wait', { role: 'reviewer' }, randomUUID())
+      assert.equal(result.success, true, result.output)
+    }
     const statusAccess = () => assertExecutorMcpCallPayload(prisma, binding.id, {
       ...request, args: { server: 'coding-sessions', tool: 'session_status', arguments: { sessionId } },
     }, payload.actorContext)
@@ -131,7 +189,7 @@ const withDispatchedStart = async (
       assert.deepEqual(sessions?.live, [])
       assert.deepEqual(sessions?.uncertain, new Set(['implementer', 'reviewer']))
     }
-    await check({ acknowledge, assign, body, closes, editorId: s.editorId, executorId,
+    await check({ acknowledge, assign, body, closes, commandId, failStart, successorStart, waitForReview, editorId: s.editorId, executorId,
       statusAccess, expectUnconfirmedStart, observe, prisma, scope })
   } finally {
     try {
@@ -247,3 +305,61 @@ runDatabaseTest('a stamped local receipt closes under its original binding when 
     assert.deepEqual(await closes(body.sessionId), [{ ownerKey: scope.ownerKey, reason: 'access_revoked' }])
     await assert.rejects(statusAccess())
   }, 'reviewer'))
+
+
+runDatabaseTest('one pending local start reserves its role through delivery and releases it on failure', () =>
+  withDispatchedStart(async ({ failStart, successorStart }) => {
+    assert.equal((await successorStart('implementer')).success, false)
+    await assert.rejects(successorStart('reviewer'), /fixture worker stopped after dispatch/u)
+    await failStart()
+    await assert.rejects(successorStart('implementer'), /fixture worker stopped after dispatch/u)
+  }, 'implementer', 'race'))
+
+runDatabaseTest('the recovered reviewer records its first verdict for the original held head without resending', () =>
+  withDispatchedStart(async ({ acknowledge, body, commandId, prisma, scope, successorStart, waitForReview }) => {
+    const command = await prisma.executorCommand.findUniqueOrThrow({ where: { id: commandId } })
+    assert.ok(command.ticketReviewKey)
+    assert.equal(command.ticketReviewGeneration, reviewedHead)
+    assert.equal((await successorStart('reviewer')).success, false)
+    await acknowledge()
+    await acknowledge()
+    await waitForReview(command.ticketReviewKey)
+    const current = await prisma.agentTicketWork.findUniqueOrThrow({ where: { id: scope.workId } })
+    const receipt = deliveryReceipt.parse(current.deliveryReceipt)
+    assert.equal(receipt.reviewSessionId, body.sessionId)
+    assert.equal(receipt.reviews?.[body.sessionId]?.head, reviewedHead)
+    assert.equal(receipt.reviews?.[body.sessionId]?.key, command.ticketReviewKey)
+    assert.ok(receipt.hold)
+    assert.equal(receipt.approval, undefined)
+  }, 'reviewer', 'review'))
+
+for (const changed of ['generation', 'reviewKey'] as const) {
+  runDatabaseTest(`a recovered reviewer cannot claim a changed ${changed}`, () =>
+    withDispatchedStart(async ({ acknowledge, prisma, scope }) => {
+      const current = await prisma.agentTicketWork.findUniqueOrThrow({ where: { id: scope.workId } })
+      const receipt = deliveryReceipt.parse(current.deliveryReceipt)
+      receipt[changed] = changed === 'generation' ? 'b'.repeat(40) : randomUUID()
+      await prisma.agentTicketWork.update({ where: { id: scope.workId }, data: { deliveryReceipt: receipt } })
+      await acknowledge()
+      const after = await prisma.agentTicketWork.findUniqueOrThrow({ where: { id: scope.workId } })
+      assert.deepEqual(after.deliveryReceipt, receipt)
+    }, 'reviewer', 'review'))
+}
+
+runDatabaseTest('an outstanding review whose head changes before first delivery never reaches the Computer', () =>
+  withDispatchedStart(async ({ failStart, successorStart, prisma, scope, executorId }) => {
+    await failStart()
+    await assert.rejects(successorStart('reviewer'), /fixture worker stopped after dispatch/u)
+    const pending = await prisma.executorCommand.findFirstOrThrow({ where: {
+      binding: { ticketWorkId: scope.workId }, state: 'leased', ticketStartRole: 'reviewer' } })
+    const work = await prisma.agentTicketWork.findUniqueOrThrow({ where: { id: scope.workId } })
+    const receipt = deliveryReceipt.parse(work.deliveryReceipt)
+    await prisma.agentTicketWork.update({ where: { id: scope.workId }, data: {
+      deliveryReceipt: { ...receipt, generation: 'b'.repeat(40) } } })
+    await prisma.queueJob.update({ where: { id: pending.queueJobId }, data: { status: 'processing' } })
+    assert.equal(await pollExecutorCommand(prisma, LANE_SECRET, executorId), null)
+    const refused = await prisma.executorCommand.findUniqueOrThrow({ where: { id: pending.id } })
+    assert.equal(refused.state, 'result_acknowledged')
+    assert.equal(refused.ticketStartDelivered, false)
+    await assert.rejects(successorStart('reviewer'), /fixture worker stopped after dispatch/u)
+  }, 'reviewer', 'review'))

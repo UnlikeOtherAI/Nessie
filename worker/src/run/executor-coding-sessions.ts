@@ -54,6 +54,7 @@ import type { AgenticToolResult } from './tools.js'
  * wind-down, which a wait does not run past.
  */
 export type CodingSessionHooks = {
+  ticketReview?: { key: string; previousKey?: string; generation: string }
   onProgress?: (toolName: string, line: string) => Promise<void>
   onList?: (body: Record<string, unknown>) => void
   onModelRefused?: () => void
@@ -224,7 +225,7 @@ export const createExecutorCodingSessions = (input: {
     const options = hooks.signal ? { signal: hooks.signal } : undefined
     const role = input.ticket && toolName === CODING_SESSION_TOOL_NAMES.start ? args.role : undefined
     const outcome = await input.call(toolName, envelope(toolName, args), providerToolCallId,
-      role === 'reviewer' || role === 'implementer' ? { ...options, ticketStartRole: role } : options)
+      role === 'reviewer' || role === 'implementer' ? { ...options, ticketStartRole: role, ticketReview: hooks.ticketReview } : options)
     if (outcome.kind === 'expired') throw new ExecutorUnknownOutcomeError(outcome.toolCallRecordId)
     const parsed = parseBridgeResult(outcome.result)
     if (toolName === CODING_SESSION_TOOL_NAMES.start && parsed.kind === 'bridge_error'

@@ -9632,6 +9632,9 @@ model ExecutorCommand {
   state                     ExecutorCommandReceiptState @default(leased)
   /// Selected by the ticket worker before dispatch. Older or non-ticket commands have no role.
   ticketStartRole           TicketCodingSessionRole?    @map("ticket_start_role")
+  ticketStartDelivered      Boolean?                    @map("ticket_start_delivered")
+  ticketReviewKey           String?                     @map("ticket_review_key") @db.Uuid
+  ticketReviewGeneration    String?                     @map("ticket_review_generation")
   argumentDigest            String                      @map("argument_digest")
   humanAuthority            Json?                       @map("human_authority")
   deliveryPayloadCiphertext String?                     @map("delivery_payload_ciphertext")

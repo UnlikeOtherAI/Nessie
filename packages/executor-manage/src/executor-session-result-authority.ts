@@ -32,6 +32,7 @@ export const validateExecutorSessionResult = async (
       await reconcileLocalTicketStartReceipt(tx, {
         executorId, workId: command.binding.ticketWorkId, ownerKey: command.binding.codingSessionOwnerKey,
         bindingId: command.bindingId, runId: command.binding.runId, role: command.ticketStartRole,
+        reviewKey: command.ticketReviewKey, reviewGeneration: command.ticketReviewGeneration,
         actor: command.humanAuthority, cancelled: command.cancelRequestedAt !== null,
         server: reviewedCodingSessionsServer(command.binding.capabilityRevision.descriptor),
         payload: decryptExecutorCommandJson(encryption, command.deliveryPayloadCiphertext), result,
