@@ -1,5 +1,5 @@
 import type { HumanAuthorityAdmission } from '@nessie/runtime'
-import { readSentryWebhookSettings } from '@nessie/schemas'
+import { readSentryWebhookSettings, triggerVisibilityRevision } from '@nessie/schemas'
 import { dispatchSentryWebhook } from './sentry-webhook.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
 
@@ -85,13 +85,14 @@ const WEBHOOK_SOURCE = 'webhook'
  */
 const recordWebhookFireSkip = async (
   prisma: PrismaClient,
-  input: { dedupeKey: string; payload: unknown; triggerId: string },
+  input: { dedupeKey: string; payload: unknown; triggerId: string; visibilityRevision?: string },
   reason: TriggerFireSkipReason,
 ): Promise<void> => {
   try {
     await prisma.agentTriggerDelivery.create({
       data: {
         dedupeKey: input.dedupeKey,
+        visibilityRevision: input.visibilityRevision,
         // Named on the row an operator reads, so "nothing ran" is diagnosable
         // without correlating a queue job that succeeded.
         errorMessage: reason,
@@ -156,7 +157,7 @@ export const dispatchWebhookTrigger = async (
   const skipped: TriggerFireSkipRecorder = (reason) =>
     recordWebhookFireSkip(
       prisma,
-      { dedupeKey, payload: input.payload, triggerId: input.triggerId },
+      { ...input, dedupeKey },
       reason,
     )
 
@@ -164,6 +165,13 @@ export const dispatchWebhookTrigger = async (
     // Deleted between the ack and the claim: the cascade took its deliveries, so
     // there is nowhere to write. See the header — the trigger's own 404 is the
     // answer here.
+    return
+  }
+
+  if (input.visibilityRevision !== triggerVisibilityRevision(trigger.config)) {
+    // The new audience can see the delivery ledger. The body was accepted under the old authority.
+    await recordWebhookFireSkip(prisma, { ...input, dedupeKey, payload: {} },
+      'trigger_authority_changed')
     return
   }
 
@@ -198,7 +206,7 @@ export const dispatchWebhookTrigger = async (
         agentId: trigger.agentId, agent: trigger.agent, targetChannelId: trigger.targetChannelId,
         targetThreadId: trigger.targetThreadId }, humanAuthorityAdmission)
     } catch (error) {
-      await recordTriggerRunFailure(prisma, { dedupeKey, error, payload: normalizePayload(input.payload),
+      await recordTriggerRunFailure(prisma, { dedupeKey, error, config: trigger.config, payload: normalizePayload(input.payload),
         retry, source: WEBHOOK_SOURCE, triggerId: input.triggerId })
       throw error
     }

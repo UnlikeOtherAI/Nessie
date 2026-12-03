@@ -230,6 +230,31 @@ databaseTest('a private trigger is its owner\'s and runs as them; a team-wide on
       const before = await stored(mine.id)
       assert.equal((await change(mine.id, 'private')).visibility, 'private')
       assert.deepEqual(await stored(mine.id), before)
+
+      const sharedKey = (await stored(defaultWebhook.id)).apiKey
+      assert.equal(typeof sharedKey, 'string')
+      await change(defaultWebhook.id, 'private')
+      const newConfig = await stored(defaultWebhook.id)
+      assert.notEqual(newConfig.apiKey, sharedKey)
+      assert.equal(typeof newConfig.visibilityRevision, 'string')
+      await change(defaultWebhook.id, 'private')
+      assert.deepEqual(await stored(defaultWebhook.id), newConfig)
+
+      const originalSecret = randomUUID()
+      const signed = await create({ type: 'webhook', name: 'Signed delivery', visibility: 'team',
+        targetThreadId: threads[0]!.id, webhookSigningSecret: originalSecret })
+      const updateSigned = (replacement?: string) => app.inject({ method: 'PUT', url: `/api/triggers/${signed.id}`,
+        payload: { visibility: 'private', webhookSigningSecret: replacement } })
+      for (const replacement of [undefined, originalSecret]) {
+        const refused = await updateSigned(replacement)
+        assert.equal(refused.json().error.code, 'TRIGGER_CONFIG_REFUSED')
+        assert.equal((await stored(signed.id)).createdByUserId, undefined)
+      }
+      const replacement = randomUUID()
+      const replaced = await updateSigned(replacement)
+      assert.equal(replaced.statusCode, 200, replaced.body)
+      assert.equal(replaced.json().data.hasWebhookSigningSecret, true)
+      assert.equal((await prisma.agentTrigger.findUniqueOrThrow({ where: { id: signed.id } })).signingSecret, replacement)
     } finally {
       await app.close()
       await prisma.queueJob.deleteMany({ where: {

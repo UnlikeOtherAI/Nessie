@@ -11,6 +11,7 @@ import {
 } from '@nessie/runtime'
 import {
   EMAIL_TRIGGER_REPLY_PURPOSE, HumanAuthorizationOriginSchema,
+  triggerVisibilityRevision,
   type AgentTriggerType,
   type TriggerFireSkipReason,
 } from '@nessie/schemas'
@@ -166,11 +167,13 @@ export const recordTriggerRunFailure = async (
     retry?: RetryContext
     source: string
     triggerId: string
+    config?: unknown
   },
 ): Promise<void> => {
   const classified = input.error instanceof TriggerLaunchOriginError
   const deferred = input.error instanceof QueueRetryAfterError ? input.error : null
   await recordDeliveryFailure(prisma, {
+    visibilityRevision: triggerVisibilityRevision(input.config),
     dedupeKey: input.dedupeKey,
     error: input.error,
     existingDeliveryId: input.retry?.reuseDeliveryId,
@@ -223,6 +226,7 @@ export const preflightScheduledTriggerRun = async (
     return 'ready'
   } catch (error) {
     await recordTriggerRunFailure(prisma, {
+      config: input.trigger.config,
       dedupeKey: input.dedupeKey,
       error,
       payload,
@@ -486,6 +490,7 @@ export const queueTriggerRun = async (
     // sp-webhook: persist a retryable failed delivery (outside the rolled-back
     // tx) so the retry poller can re-attempt with backoff.
     await recordTriggerRunFailure(prisma, {
+      config: input.trigger.config,
       dedupeKey: input.dedupeKey,
       error,
       payload: normalizedPayload,

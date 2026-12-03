@@ -6271,6 +6271,8 @@ model AgentTrigger {
 }
 
 model AgentTriggerDelivery {
+  /// Pins failed deliveries to the authority they were first dispatched with.
+  visibilityRevision       String?                   @map("visibility_revision") @db.Uuid
   id                       String                     @id @default(uuid()) @db.Uuid
   triggerId                String                     @map("trigger_id") @db.Uuid
   dedupeKey                String?                    @map("dedupe_key")

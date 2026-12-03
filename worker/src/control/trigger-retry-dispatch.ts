@@ -6,7 +6,7 @@ import { reattemptTicketWorkDelivery } from './ticket-work-retry.js'
 import { isSettledScheduledOccurrence } from './scheduled-occurrence.js'
 import { queueTriggerRun } from './trigger-run.js'
 import { dispatchWebhookTrigger } from './trigger-webhook.js'
-import { readSentryWebhookSettings } from '@nessie/schemas'
+import { readSentryWebhookSettings, triggerVisibilityRevision } from '@nessie/schemas'
 import { queueWorkflowTriggerRun } from './workflow-trigger-run.js'
 
 // sp-webhook: re-attempt a previously-failed trigger delivery. Loads the trigger
@@ -21,6 +21,7 @@ export const reattemptTriggerDelivery = async (
     payload: unknown
     reuseDeliveryId: string
     retryCount: number
+    visibilityRevision?: string
     source: string
     triggerId: string
     type: AgentTriggerType
@@ -31,7 +32,7 @@ export const reattemptTriggerDelivery = async (
   // never left failed: a fire that throws rolls back with the fact, and the
   // source's own retry fires it again (docs/standards/internal-events.md). So
   // a failed one is never re-attempted here — this is a guard, not a path.
-  if (input.source === INTERNAL_EVENT_DELIVERY_SOURCE) {
+  if (input.source === INTERNAL_EVENT_DELIVERY_SOURCE || input.source === 'manual') {
     await prisma.agentTriggerDelivery.update({ where: { id: input.reuseDeliveryId }, data: { nextRetryAt: null } })
     return
   }
@@ -60,6 +61,14 @@ export const reattemptTriggerDelivery = async (
       },
     },
   })
+
+  if (trigger && triggerVisibilityRevision(trigger.config) !== input.visibilityRevision) {
+    await prisma.agentTriggerDelivery.updateMany({
+      where: { id: input.reuseDeliveryId, triggerId: trigger.id, status: 'failed' },
+      data: { status: 'skipped', nextRetryAt: null, errorMessage: 'trigger_authority_changed' },
+    })
+    return
+  }
 
   // A terminal scheduled occurrence has no next run and can be paused while
   // its already-persisted delivery is retrying. That delivery predates the

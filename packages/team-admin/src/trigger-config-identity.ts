@@ -7,6 +7,7 @@ const SERVER_OWNED_TRIGGER_CONFIG_KEYS = new Set([
   'emailReplyBehavior',
   'authorUserId',
   'createdByUserId',
+  'visibilityRevision',
   'createdViaTool',
   // Whose standing an internal event's recheck asks
   // (docs/standards/internal-events.md): stamped by the server on every

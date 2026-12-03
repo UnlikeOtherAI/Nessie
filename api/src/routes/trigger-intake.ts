@@ -7,6 +7,7 @@ import { decodeSentryWebhook } from '@nessie/team-admin'
 import {
   isInternalEventName,
   readSentryWebhookSettings,
+  triggerVisibilityRevision,
   type SentryWebhookEvent,
   TRIGGER_WEBHOOK_DISPATCH_TOPIC,
   type TriggerEventDispatchJobPayload,
@@ -87,6 +88,7 @@ export const registerTriggerIntakeRoutes = (app: FastifyInstance, deps: RouteDep
     request: FastifyRequest,
     reply: FastifyReply,
     triggerId: string,
+    visibilityRevision: string | undefined,
     sentryEvent?: SentryWebhookEvent,
   ) => {
     // The sender's own delivery id when it offers one; otherwise a key unique to
@@ -114,6 +116,7 @@ export const registerTriggerIntakeRoutes = (app: FastifyInstance, deps: RouteDep
     }
 
     const payload: TriggerWebhookDispatchJobPayload = {
+      ...(visibilityRevision ? { visibilityRevision } : {}),
       dedupeKey,
       payload: sentryEvent ?? request.body,
       triggerId,
@@ -160,8 +163,8 @@ export const registerTriggerIntakeRoutes = (app: FastifyInstance, deps: RouteDep
     // `20260907120000_agent_trigger_webhook_key_index`. A trigger holding a
     // `signingSecret` is excluded here exactly as before: it MUST use the
     // HMAC-signed endpoint below and bearer-key auth is never accepted for it.
-    const matched = await prisma.$queryRaw<Array<{ id: string }>>`
-      SELECT "id"
+    const matched = await prisma.$queryRaw<Array<{ id: string; visibilityRevision: string | null }>>`
+      SELECT "id", "config" ->> 'visibilityRevision' AS "visibilityRevision"
       FROM "agent_triggers"
       WHERE "type" = 'webhook'::"AgentTriggerType"
         AND "signing_secret" IS NULL
@@ -175,7 +178,7 @@ export const registerTriggerIntakeRoutes = (app: FastifyInstance, deps: RouteDep
       return reply
     }
 
-    return acceptVerifiedWebhook(request, reply, matchedTrigger.id)
+    return acceptVerifiedWebhook(request, reply, matchedTrigger.id, triggerVisibilityRevision(matchedTrigger))
   })
 
   // sp-webhook: HMAC-signed intake. The trigger is identified by path so its
@@ -217,9 +220,9 @@ export const registerTriggerIntakeRoutes = (app: FastifyInstance, deps: RouteDep
         if (!event || !sentry.routes.some(route => route.projectSlug === event.projectSlug)) {
           return reply.code(202).send(createApiResponse({ accepted: true, ignored: true }))
         }
-        return acceptVerifiedWebhook(request, reply, trigger.id, event)
+        return acceptVerifiedWebhook(request, reply, trigger.id, triggerVisibilityRevision(trigger.config), event)
       }
-      return acceptVerifiedWebhook(request, reply, trigger.id)
+      return acceptVerifiedWebhook(request, reply, trigger.id, triggerVisibilityRevision(trigger.config))
     },
   )
 
