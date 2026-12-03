@@ -110,6 +110,7 @@ export const recordTriggerDeliveryFailure = async (
     error: unknown
     payload: Prisma.InputJsonValue
     source: string
+    launchRevision: string
     triggerId: string
   },
 ): Promise<void> => {
@@ -126,6 +127,7 @@ export const recordTriggerDeliveryFailure = async (
         },
       },
       create: {
+        launchRevision: input.launchRevision,
         triggerId: input.triggerId,
         dedupeKey: input.dedupeKey,
         payload: input.payload,
@@ -147,6 +149,7 @@ export const recordTriggerDeliveryFailure = async (
 
   await prisma.agentTriggerDelivery.create({
     data: {
+      launchRevision: input.launchRevision,
       triggerId: input.triggerId,
       payload: input.payload,
       source: input.source,

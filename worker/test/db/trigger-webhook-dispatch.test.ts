@@ -244,3 +244,30 @@ runDatabaseTest('an agent unbound between the ack and the claim leaves a deliver
     await prisma.$disconnect()
   }
 })
+
+runDatabaseTest('a pause and resume cannot revive an acknowledged webhook or its retry', async () => {
+  const prisma = new PrismaClient()
+  const context = await seed(prisma)
+  try {
+    const where = { id: context.triggerId }
+    const original = await prisma.agentTrigger.findUniqueOrThrow({ where })
+    const job = { triggerId: context.triggerId, launchRevision: original.launchRevision,
+      dedupeKey: randomUUID(), payload: { event: 'build' } }
+    await prisma.agentTrigger.update({ where, data: { enabled: false, status: 'paused' } })
+    const resumed = await prisma.agentTrigger.update({ where, data: { enabled: true, status: 'active' } })
+    assert.notEqual(original.launchRevision, resumed.launchRevision)
+    await Promise.all([dispatchWebhookTrigger(prisma, job), dispatchWebhookTrigger(prisma, job)])
+    const receipt = await prisma.agentTriggerDelivery.findUniqueOrThrow({
+      where: { triggerId_dedupeKey: { triggerId: context.triggerId, dedupeKey: 'webhook:' + job.dedupeKey } },
+    })
+    assert.equal(receipt.status, 'skipped')
+    assert.equal(receipt.launchRevision, original.launchRevision)
+    assert.equal(await prisma.run.count({ where: { threadId: context.threadId } }), 0)
+    await dispatchWebhookTrigger(prisma, { ...job, launchRevision: resumed.launchRevision, dedupeKey: randomUUID() })
+    assert.equal(await prisma.run.count({ where: { threadId: context.threadId } }), 1)
+  } finally {
+    await deleteThreadQueueJobs(prisma, context.threadId)
+    await prisma.organization.delete({ where: { id: context.organizationId } })
+    await prisma.$disconnect()
+  }
+})

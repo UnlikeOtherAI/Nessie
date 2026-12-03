@@ -87,6 +87,7 @@ export const registerTriggerIntakeRoutes = (app: FastifyInstance, deps: RouteDep
     request: FastifyRequest,
     reply: FastifyReply,
     triggerId: string,
+    launchRevision: string,
     sentryEvent?: SentryWebhookEvent,
   ) => {
     // The sender's own delivery id when it offers one; otherwise a key unique to
@@ -114,6 +115,7 @@ export const registerTriggerIntakeRoutes = (app: FastifyInstance, deps: RouteDep
     }
 
     const payload: TriggerWebhookDispatchJobPayload = {
+      launchRevision,
       dedupeKey,
       payload: sentryEvent ?? request.body,
       triggerId,
@@ -160,8 +162,8 @@ export const registerTriggerIntakeRoutes = (app: FastifyInstance, deps: RouteDep
     // `20260907120000_agent_trigger_webhook_key_index`. A trigger holding a
     // `signingSecret` is excluded here exactly as before: it MUST use the
     // HMAC-signed endpoint below and bearer-key auth is never accepted for it.
-    const matched = await prisma.$queryRaw<Array<{ id: string }>>`
-      SELECT "id"
+    const matched = await prisma.$queryRaw<Array<{ id: string; launchRevision: string }>>`
+      SELECT "id", "launch_revision" AS "launchRevision"
       FROM "agent_triggers"
       WHERE "type" = 'webhook'::"AgentTriggerType"
         AND "signing_secret" IS NULL
@@ -175,7 +177,7 @@ export const registerTriggerIntakeRoutes = (app: FastifyInstance, deps: RouteDep
       return reply
     }
 
-    return acceptVerifiedWebhook(request, reply, matchedTrigger.id)
+    return acceptVerifiedWebhook(request, reply, matchedTrigger.id, matchedTrigger.launchRevision)
   })
 
   // sp-webhook: HMAC-signed intake. The trigger is identified by path so its
@@ -192,7 +194,7 @@ export const registerTriggerIntakeRoutes = (app: FastifyInstance, deps: RouteDep
       const { triggerId } = request.params as { triggerId: string }
       const trigger = await prisma.agentTrigger.findFirst({
         where: { id: triggerId, type: 'webhook' },
-        select: { id: true, signingSecret: true, config: true },
+        select: { id: true, signingSecret: true, config: true, launchRevision: true },
       })
 
       if (!trigger || !trigger.signingSecret) {
@@ -217,9 +219,9 @@ export const registerTriggerIntakeRoutes = (app: FastifyInstance, deps: RouteDep
         if (!event || !sentry.routes.some(route => route.projectSlug === event.projectSlug)) {
           return reply.code(202).send(createApiResponse({ accepted: true, ignored: true }))
         }
-        return acceptVerifiedWebhook(request, reply, trigger.id, event)
+        return acceptVerifiedWebhook(request, reply, trigger.id, trigger.launchRevision, event)
       }
-      return acceptVerifiedWebhook(request, reply, trigger.id)
+      return acceptVerifiedWebhook(request, reply, trigger.id, trigger.launchRevision)
     },
   )
 

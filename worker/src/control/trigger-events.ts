@@ -64,6 +64,7 @@ export const dispatchEventTriggers = async (
   if (routing?.action === 'none' && !routing.ownerWatchers) return
   const triggers = await prisma.agentTrigger.findMany({
     where: {
+      ...(input.eventPosition ? { launchRevision: { lte: input.eventPosition } } : {}),
       enabled: true,
       status: 'active',
       type: 'event',
@@ -95,6 +96,7 @@ export const dispatchEventTriggers = async (
       },
       agentId: true,
       config: true,
+      launchRevision: true,
       id: true,
       targetChannelId: true,
       targetThreadId: true,
@@ -170,6 +172,7 @@ export const dispatchEventTriggers = async (
         source: input.source,
         trigger: {
           id: trigger.id,
+          launchRevision: trigger.launchRevision,
           type: trigger.type,
           workflowInstallation: trigger.workflowInstallation,
         },
@@ -201,6 +204,7 @@ export const dispatchEventTriggers = async (
         id: trigger.id,
         targetChannelId,
         targetThreadId,
+        launchRevision: trigger.launchRevision,
         type: trigger.type,
       },
     })

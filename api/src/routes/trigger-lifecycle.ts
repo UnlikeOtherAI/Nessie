@@ -173,7 +173,7 @@ export const registerTriggerLifecycleRoutes = (
       const uoaIdentity = actorContext.actionContext.uoaIdentity
       updated = await resumeAgentTrigger(prisma, scope, actorContext.actor.actorType === 'user'
         ? { userId: actorContext.actor.actorId, ...(uoaIdentity ? { uoaIdentity } : {}) }
-        : null, actorContext)
+        : null, actorContext, deps.humanAuthority)
     } catch (error) {
       if (error instanceof TriggerResumeError) {
         sendApiError(reply, 409, error.code, error.message)
