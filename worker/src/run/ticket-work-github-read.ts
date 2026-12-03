@@ -1,3 +1,4 @@
+import type { Prisma } from '@prisma/client'
 import { sourceFetchJson, type ConnectionContext } from '@nessie/board-sources'
 import { z } from 'zod'
 import { sha } from './ticket-work-delivery.js'
@@ -63,4 +64,20 @@ export const readTicketPullRequest = async (
   if (!merge && (pr.merged || pr.state !== 'open')) return
   const checks = await readDeliveryChecks(get, name, pr.number, target.head, repo.data.id).catch(() => null)
   return { pr, target, merge, checks }
+}
+
+export const repositorySource = async (db: Prisma.TransactionClient, work: { projectId: string },
+  organizationId: string, name: string) => {
+  const sources = await db.boardSource.findMany({
+    where: { projectId: work.projectId, organizationId, provider: 'github', healthState: 'active',
+      containerKey: { equals: `repo:${name}`, mode: 'insensitive' },
+      OR: [{ boardId: null }, { board: { archivedAt: null } }] },
+    select: { id: true, connectionId: true, container: true },
+    take: 2,
+  })
+  if (sources.length !== 1) return null
+  const source = sources[0]!
+  const parsed = repository.safeParse(source.container)
+  return parsed.success && `${parsed.data.owner}/${parsed.data.repo}`.toLowerCase() === name.toLowerCase()
+    ? source : null
 }

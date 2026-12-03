@@ -31,7 +31,8 @@ import {
 } from './coding-session-tools.js'
 import type { CodingWaitTiming } from './coding-session-wait.js'
 import type { CodingSessionHooks, ExecutorCodingSessions } from './executor-coding-sessions.js'
-import type { DeliveryObservation, DeliveryResult } from './ticket-work-delivery.js'
+import { deliveryReceipt, invalidateReview, type DeliveryObservation, type DeliveryResult,
+  type ReviewerPolicy } from './ticket-work-delivery.js'
 import { writeTicketWorkCodingAudit } from './ticket-work-coding-audit.js'
 import { withdrawSeenSessionWakes } from '../control/ticket-work-session-withdraw.js'
 import { summarizeToolInput } from './tool-util.js'
@@ -54,6 +55,7 @@ import type { AgenticToolResult } from './tools.js'
  */
 
 export type TicketWorkCodingScope = {
+  reviewer?: ReviewerPolicy
   agentId: string
   allowedRootNames: readonly string[]
   /** Claude Code and Codex as the computer offers them; never the terminal. */
@@ -163,7 +165,7 @@ const startDescription = (
     + 'Then post one short ticket comment and end your turn. Nessie wakes you here when its turn ends. It works in '
     + `one of these folders: ${roots.join(', ')}.`,
   'Once its pull request is open, start one independent review session with role "reviewer", preferably with the '
-    + 'other agent or a different model. Use the reviewer the ticket calls for. Ask it to review the pull request adversarially and report concrete '
+    + 'other agent or a different model. Use the reviewer in your published instructions. Ask it to inspect the pull request and report concrete '
     + 'findings, then send its real findings to the implementing session with coding_session_send. A ticket holds '
     + 'one implementing and one review session at a time.',
 ].filter(Boolean).join(' ')
@@ -352,7 +354,7 @@ export const ticketWorkCodingObserver = (prisma: PrismaClient, scope: TicketWork
     if (args.delivery === 'authorize_merge' || args.delivery === 'done') {
       return await onDelivery?.(sessionId, args.delivery, body) ?? { success: false, output: 'Delivery checks are unavailable.' }
     }
-    if (body.lastResult) await onDelivery?.(sessionId, 'review_result', body)
+    await onDelivery?.(sessionId, 'review_result', body)
   }
 }
 
@@ -363,6 +365,20 @@ const roleOf = (args: Record<string, unknown>): TicketWorkSessionRole | null => 
 }
 
 const ROLE_REFUSAL = 'role is implementer (the default) or reviewer.'
+
+/** Invalidate the previous decision before dispatching a new review, including a replacement session. */
+const newReviewPrompt = (prisma: PrismaClient, scope: TicketWorkCodingScope) => prisma.$transaction(async tx => {
+  await tx.$queryRaw`SELECT id FROM agent_ticket_work WHERE id = ${scope.workId}::uuid FOR UPDATE`
+  const work = await tx.agentTicketWork.findFirst({ where: { id: scope.workId, status: 'active', agentId: scope.agentId,
+    taskId: scope.taskId, organizationId: scope.organizationId }, select: { deliveryReceipt: true, pullRequestUrl: true } })
+  const receipt = deliveryReceipt.parse(work?.deliveryReceipt ?? {})
+  if (!work?.pullRequestUrl || !receipt.generation) return null
+  invalidateReview(receipt)
+  await tx.agentTicketWork.update({ where: { id: scope.workId }, data: { deliveryReceipt: receipt } })
+  return `Review ${work.pullRequestUrl} and all outstanding findings from prior reviews. `
+    + 'Inspect the current head and the fixes yourself. Report all remaining findings. If all are resolved, reply exactly '
+    + `APPROVED ${work.pullRequestUrl} <full reviewed head SHA> ${receipt.reviewKey}`
+})
 
 /** A start's own rules: one live session per role, an offered agent, an allowed root. */
 const startRefusal = (
@@ -406,11 +422,21 @@ export const ticketWorkCodingSessions = (
     const role = roleOf(args)
     if (toolName === CODING_SESSION_TOOL_NAMES.start) {
       if (!role) return refusal(args, ROLE_REFUSAL)
+      if (role === 'reviewer' && scope.reviewer) {
+        args.agent = scope.reviewer.provider
+        args.model = scope.reviewer.model
+      }
       const refused = startRefusal(args, scope, role, (await ticketSessions(prisma, scope)).live)
       if (refused) return refusal(args, refused)
       const agent = typeof args.agent === 'string' && args.agent.trim() ? args.agent : scope.codingAgents[0]
       if (role === 'implementer') {
         return base.execute(toolName, { ...args, agent, role, title: scope.title }, providerToolCallId, hooks)
+      }
+      if (scope.reviewer) {
+        const prompt = await newReviewPrompt(prisma, scope)
+        if (!prompt) return refusal(args, 'First read the ticket PR from its connected GitHub repository.')
+        return base.execute(toolName, { ...args, agent, role, task: `${args.task}\n\n${prompt}`,
+          title: ticketWorkReviewTitle(scope.title) }, providerToolCallId, hooks)
       }
       // The reviewer is told which pull request: only the record names it, never the model.
       const work = await prisma.agentTicketWork.findUnique({
@@ -442,6 +468,14 @@ export const ticketWorkCodingSessions = (
           + `(${candidates.map((session) => session.sessionId).join(', ')}): name the sessionId.`)
       }
       args.sessionId = candidates[0]!.sessionId
+    }
+    if (toolName === CODING_SESSION_TOOL_NAMES.send && scope.reviewer) {
+      const work = await prisma.agentTicketWork.findUnique({ where: { id: scope.workId }, select: { sessionOrigins: true } })
+      if (ticketWorkSessionOriginsOf(work?.sessionOrigins)[String(args.sessionId)]?.role === 'reviewer') {
+        const prompt = await newReviewPrompt(prisma, scope)
+        if (!prompt) return refusal(args, 'First read the ticket PR from its connected GitHub repository.')
+        args.message = `${args.message}\n\n${prompt}`
+      }
     }
     if (toolName === CODING_SESSION_TOOL_NAMES.review) {
       // Only the record names the ticket's pull request: never the model.
