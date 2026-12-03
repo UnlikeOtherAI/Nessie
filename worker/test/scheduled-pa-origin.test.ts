@@ -100,7 +100,10 @@ const createTriggerHarness = (
 
   const tx = {
     channel: { findFirst: async () => ({ projectId: PROJECT_ID, teamId: TEAM_ID, systemChannelType: null }) },
-    project: { findFirst: async () => teamScopeValid ? { teamId: TEAM_ID, teams: [] } : null },
+    project: {
+      findUnique: async ({ where }: { where: { id: string } }) =>
+        teamScopeValid && where.id === PROJECT_ID ? { teamId: TEAM_ID, teams: [] } : null,
+    },
     agentTicketWork: { findMany: async () => [] },
     executorStandingPolicy: { findMany: async () => [] },
     agentTriggerDelivery: {

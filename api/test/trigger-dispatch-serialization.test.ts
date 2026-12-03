@@ -7,6 +7,7 @@ import { drainPendingThreadMessages } from '@nessie/db'
 import {
   createAgentTodoTemplate,
   materializeScheduledAgentTodosForRun,
+  readAgentTodoScheduledKickoff,
 } from '@nessie/team-admin'
 
 import { dispatchAgentTrigger } from '../src/services/trigger-dispatch.js'
@@ -14,7 +15,7 @@ import { dispatchAgentTrigger } from '../src/services/trigger-dispatch.js'
 // Integration tests against the local Postgres (see AGENTS.md): API-side
 // trigger dispatch (webhook intake + manual fire) takes the same per-
 // (agent, thread) claim as the worker paths, so a fire that arrives while a
-// run is in flight is batched — not dropped and never concurrent.
+// run is in flight waits for its own turn.
 const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
 
 type Seed = {
@@ -113,7 +114,7 @@ runDatabaseTest('webhook dispatch while a run is active pends, then drains into 
   assert.ok(first.runId)
   assert.equal(first.existing, false)
 
-  // Second fire while the first run is in flight: batched, not dropped.
+  // The second fire waits while the first run is in flight.
   const second = await dispatchAgentTrigger(prisma, {
     dedupeKey: `d-${randomUUID()}`,
     payload: { n: 2 },
@@ -182,7 +183,7 @@ runDatabaseTest('webhook dispatch while a run is active pends, then drains into 
   )
 })
 
-runDatabaseTest('manual to-do fire carries pending provenance and materializes one pinned checklist', async (t) => {
+runDatabaseTest('pending manual fires each materialize their own pinned checklist in order', async (t) => {
   const prisma = new PrismaClient()
   const seed = await seedTeam(prisma)
   t.after(async () => {
@@ -252,43 +253,37 @@ runDatabaseTest('manual to-do fire carries pending provenance and materializes o
   const firstRun = await prisma.run.findFirstOrThrow({
     where: { agentId: seed.agentId, threadId: seed.threadId },
   })
-  await prisma.run.update({
-    where: { id: firstRun.id }, data: { finishedAt: new Date(), status: 'completed' },
-  })
-  const adoptedRunId = await drainPendingThreadMessages(prisma, {
-    agentId: seed.agentId,
-    threadId: seed.threadId,
-  })
-  assert.ok(adoptedRunId)
-  const adoptedRun = await prisma.run.findUniqueOrThrow({ where: { id: adoptedRunId } })
-  const kickoff = await prisma.message.findUniqueOrThrow({
-    where: { id: adoptedRun.triggerMessageId ?? assert.fail('missing scheduled kickoff') },
-  })
-  assert.deepEqual(kickoff.metadata, {
-    todoScheduledKickoff: {
-      todoTemplates: [
-        { templateId: template.id, triggerId: seed.triggerId },
-        { templateId: secondTemplate.id, triggerId: secondTrigger.id },
-      ],
-    },
-  })
-
-  const todos = await materializeScheduledAgentTodosForRun(prisma, {
-    agentId: seed.agentId,
-    organizationId: seed.organizationId,
-    teamId: seed.teamId,
-    runId: adoptedRun.id,
-    templateRefs: [
-      { templateId: template.id, triggerId: seed.triggerId },
-      { templateId: template.id, triggerId: seed.triggerId },
-      { templateId: secondTemplate.id, triggerId: secondTrigger.id },
-    ],
-    threadId: seed.threadId,
-  })
-  assert.equal(todos.length, 2, 'same-template pends coalesce while distinct templates each materialize')
-  assert.equal(todos[0]?.templateVersion, template.version)
-  assert.equal(todos[0]?.triggerId, seed.triggerId)
-  assert.equal(todos[1]?.triggerId, secondTrigger.id)
+  let activeRunId = firstRun.id
+  const todoIds: string[] = []
+  for (const pending of [
+    { fire: second, template, triggerId: seed.triggerId },
+    { fire: third, template: secondTemplate, triggerId: secondTrigger.id },
+  ]) {
+    await prisma.run.update({
+      where: { id: activeRunId }, data: { finishedAt: new Date(), status: 'completed' },
+    })
+    const runId = await drainPendingThreadMessages(prisma, { agentId: seed.agentId, threadId: seed.threadId })
+    assert.ok(runId)
+    const run = await prisma.run.findUniqueOrThrow({ where: { id: runId } })
+    assert.equal(run.triggerId, pending.triggerId)
+    assert.equal(run.triggerDeliveryId, pending.fire.delivery.id)
+    assert.ok(run.triggerMessageId)
+    const kickoff = await prisma.message.findUniqueOrThrow({ where: { id: run.triggerMessageId } })
+    const scheduled = readAgentTodoScheduledKickoff(kickoff.metadata)
+    assert.ok(scheduled)
+    assert.deepEqual(scheduled.todoTemplates, [{ templateId: pending.template.id, triggerId: pending.triggerId }])
+    const todos = await materializeScheduledAgentTodosForRun(prisma, {
+      agentId: seed.agentId, organizationId: seed.organizationId, teamId: seed.teamId,
+      runId, templateRefs: scheduled.todoTemplates, threadId: seed.threadId,
+    })
+    assert.equal(todos.length, 1)
+    const [todo] = todos
+    assert.ok(todo)
+    assert.equal(todo.templateVersion, pending.template.version)
+    assert.equal(todo.triggerId, pending.triggerId)
+    todoIds.push(todo.id)
+    activeRunId = runId
+  }
   await prisma.agentTodoTemplate.update({
     where: { id: template.id },
     data: {
@@ -297,7 +292,7 @@ runDatabaseTest('manual to-do fire carries pending provenance and materializes o
     },
   })
   const copied = await prisma.agentTodo.findUniqueOrThrow({
-    include: { steps: true }, where: { id: todos[0]?.id ?? assert.fail('missing to-do') },
+    include: { steps: true }, where: { id: todoIds[0] ?? assert.fail('missing to-do') },
   })
   assert.equal(copied.steps[0]?.instructions, 'Keep this copied instruction.')
 })
