@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Coding sessions on Mac use your existing provider sign-in",
+  "changes": [
+    "Claude Code and Codex use the provider already signed in on your Mac. If Nessie Computer cannot access the working folder, it reports the folder error separately from a missing provider or a sign-in failure."
+  ]
+}
