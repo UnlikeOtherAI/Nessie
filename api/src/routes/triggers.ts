@@ -23,6 +23,7 @@ import {
 } from '../services/agent-trigger-writes.js'
 import { emitAuditEvent } from '../services/audit.js'
 import { checkPolicy } from '../services/policy.js'
+import { triggerDeliveryHistoryWhere } from '../services/trigger-history.js'
 import { dispatchAgentTrigger, getAgentTrigger } from '../services/triggers.js'
 import { registerTriggerIntakeRoutes } from './trigger-intake.js'
 import { registerTriggerLifecycleRoutes } from './trigger-lifecycle.js'
@@ -234,6 +235,15 @@ export const registerTriggerRoutes = (app: FastifyInstance, deps: RouteDeps): vo
         return reply
       }
 
+      sendApiError(reply, 409, 'TRIGGER_UNAVAILABLE', 'Trigger is not available for execution')
+      return reply
+    }
+
+    if (dispatched.existing && !await prisma.agentTriggerDelivery.findFirst({
+      where: { id: dispatched.delivery.id, ...triggerDeliveryHistoryWhere({ ...scope,
+        viewerUserId: actorContext.actor.actorType === 'user' ? actorContext.actor.actorId : null }) },
+      select: { id: true },
+    })) {
       sendApiError(reply, 409, 'TRIGGER_UNAVAILABLE', 'Trigger is not available for execution')
       return reply
     }

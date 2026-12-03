@@ -106,6 +106,10 @@ export const registerTriggerReadRoutes = (app: FastifyInstance, deps: RouteDeps)
     const query = parseInput(PaginationParamsSchema, request.query, reply, 'query')
     if (!query) return reply
     const page = await listTriggerDeliveryHistory(deps.prisma, readable.scope, query)
+    if (!page) {
+      sendApiError(reply, 404, 'TRIGGER_NOT_FOUND', 'Trigger not found')
+      return reply
+    }
     return createApiResponse(page.data, page.meta)
   })
 }

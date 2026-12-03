@@ -35,7 +35,8 @@ const ticketTriggerAuthorOf = (
 export const createTriggerReader = (deps: Pick<RouteDeps, 'isTriggerAccessibleToActor' | 'prisma'>) =>
   async (actorContext: AuthorizedActionContext, triggerId: string) => {
     if (!TriggerIdSchema.safeParse(triggerId).success) return null
-    const scope = { organizationId: actorContext.tenant.organizationId, triggerId }
+    const scope = { organizationId: actorContext.tenant.organizationId, triggerId,
+      viewerUserId: actorContext.actor.actorType === 'user' ? actorContext.actor.actorId : null }
     const row = await deps.prisma.agentTrigger.findFirst({ where: agentTriggerScopeWhere(scope) })
     if (!row) return null
     // A saved legacy email notification remains its PA author's own. Reading

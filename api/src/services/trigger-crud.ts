@@ -53,6 +53,7 @@ export { deleteAgentTrigger, getAgentTrigger, listAgentTriggers, updateAgentTrig
 export type { AgentTriggerScope }
 
 import { personalAssistantTriggersOf } from './trigger-index.js'
+import { triggerDeliveryHistoryWhere } from './trigger-history.js'
 export { listOrganizationTriggers } from './trigger-index.js'
 
 export const listWorkflowInstallationTriggers = async (
@@ -477,7 +478,7 @@ export const listAgentTriggerDeliveries = async (
   limit: number,
 ): Promise<AgentTriggerDeliveryRecord[]> => {
   const deliveries = await prisma.agentTriggerDelivery.findMany({
-    where: { trigger: agentTriggerScopeWhere(scope) },
+    where: triggerDeliveryHistoryWhere(scope),
     include: {
       run: {
         select: { id: true, status: true },

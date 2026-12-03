@@ -1,9 +1,10 @@
-import { Prisma } from '@prisma/client'
 import {
   isInternalEventTriggerConfig, type AgentTriggerType, type AgentTriggerVisibility, type AgentVisibility,
 } from '@nessie/schemas'
 
 import { TriggerConfigRefusalError } from './trigger-config-refusal.js'
+export { isTriggerVisibleTo, privateTriggerOwnerOf, teamTriggerWhere, triggerVisibilityOf,
+  visibleTriggerWhere } from '@nessie/db'
 
 /**
  * Whether a trigger is one person's or the team's
@@ -38,51 +39,8 @@ import { TriggerConfigRefusalError } from './trigger-config-refusal.js'
 
 export type TriggerVisibility = AgentTriggerVisibility
 
-type VisibilityCandidate = { agentId?: string | null | undefined; config: unknown; type: AgentTriggerType }
-
 const recordOf = (value: unknown): Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value) ? value as Record<string, unknown> : {}
-
-export const triggerVisibilityOf = (trigger: VisibilityCandidate): TriggerVisibility => {
-  const config = recordOf(trigger.config)
-  const sentryWebhook = trigger.type === 'webhook' && config['sentry'] != null
-  return Boolean(trigger.agentId) && config['createdByUserId'] != null && !sentryWebhook
-    ? 'private'
-    : 'team'
-}
-
-/** The one person a private trigger belongs to. Null for a team-wide one, and for a malformed owner: nobody. */
-export const privateTriggerOwnerOf = (trigger: VisibilityCandidate): string | null => {
-  if (triggerVisibilityOf(trigger) !== 'private') return null
-  const owner = recordOf(trigger.config)['createdByUserId']
-  return typeof owner === 'string' ? owner : null
-}
-
-/** May this person read the trigger at all, before any other gate. `null` is no person: a token or an agent. */
-export const isTriggerVisibleTo = (trigger: VisibilityCandidate, viewerUserId: string | null): boolean =>
-  triggerVisibilityOf(trigger) === 'team' || (viewerUserId !== null && privateTriggerOwnerOf(trigger) === viewerUserId)
-
-const NO_PERSON: Prisma.AgentTriggerWhereInput = { config: { path: ['createdByUserId'], equals: Prisma.AnyNull } }
-const SENTRY_WEBHOOK: Prisma.AgentTriggerWhereInput = {
-  type: 'webhook',
-  config: { path: ['sentry'], not: Prisma.AnyNull },
-}
-
-/**
- * `triggerVisibilityOf(...) === 'team'`, as the database answers it. Written
- * as the cases that make a trigger the team's rather than as `NOT` over the
- * private one: a JSON path comparison answers NULL for a key that is not
- * there, and a row the database cannot decide would be shown to nobody.
- */
-export const teamTriggerWhere = {
-  OR: [{ agentId: null }, NO_PERSON, SENTRY_WEBHOOK],
-} satisfies Prisma.AgentTriggerWhereInput
-
-/** `isTriggerVisibleTo`, as the database answers it. */
-export const visibleTriggerWhere = (viewerUserId: string | null): Prisma.AgentTriggerWhereInput =>
-  viewerUserId === null
-    ? teamTriggerWhere
-    : { OR: [...teamTriggerWhere.OR, { config: { path: ['createdByUserId'], equals: viewerUserId } }] }
 
 /** The types a person chooses private or team-wide for. Every other type is one or the other by what it does. */
 const CHOICE_TYPES: readonly AgentTriggerType[] = ['manual', 'scheduled', 'interval', 'webhook', 'event']

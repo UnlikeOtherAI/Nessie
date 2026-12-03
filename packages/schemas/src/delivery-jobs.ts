@@ -185,6 +185,7 @@ export type BudgetAlertDispatchJobPayload = z.infer<typeof BudgetAlertDispatchJo
  */
 export const TriggerHealthAlertJobPayloadSchema = z.object({
   healthRevision: z.number().int().nonnegative(),
+  visibilityRevision: z.string().optional(),
   reason: z.string(),
   status: z.enum(['error', 'needs_reauthorization']),
   triggerId: z.string().uuid(),

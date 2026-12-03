@@ -6235,6 +6235,8 @@ model AgentTrigger {
   scopeKind                String?                   @map("scope_kind")
   scopeRef                 String?                   @map("scope_ref") @db.Uuid
   scopeExclusive           Boolean                   @default(false) @map("scope_exclusive")
+  /// Database time of the last change to who may authorize an open event.
+  visibilityChangedAt      DateTime?                 @map("visibility_changed_at") @db.Timestamptz(6)
   createdAt                DateTime                  @default(now()) @map("created_at")
   updatedAt                DateTime                  @updatedAt @map("updated_at")
   agent                    Agent?                    @relation(fields: [agentId], references: [id], onDelete: Cascade)
@@ -6277,6 +6279,8 @@ model AgentTriggerDelivery {
   status                   AgentTriggerDeliveryStatus @default(pending)
   source                   String?
   payload                  Json                       @default("{}")
+  /// Insert-time audience stamped by Postgres: team, a person ID, or null when unknown.
+  historyAudience          String?                    @map("history_audience")
   errorMessage             String?                    @map("error_message")
   deliveredAt              DateTime?                  @map("delivered_at")
   // Delivery retry/backoff (sp-webhook). A `failed` delivery with
