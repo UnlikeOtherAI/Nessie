@@ -24,6 +24,7 @@ type Written = {
 }
 
 type FixtureOptions = {
+  busy?: boolean
   /** Make the target's claim blow up, to prove the doorway rolls back with it. */
   claimThrows?: boolean
   /** Scopes the run has already consumed, which decide the opener's basis. */
@@ -79,7 +80,8 @@ export const makeFixture = (options: FixtureOptions = {}) => {
   const committed: Written[] = []
   const committedThreads: string[] = []
   const enqueuedKeys: string[] = []
-  const runsCreated: Array<{ triggerMessageId: string; replyPlacement: string }> = []
+  const runsCreated: Array<{ launchParentRunId: string; triggerMessageId: string; replyPlacement: string }> = []
+  const pendingParents: string[] = []
   const published: Array<{ event: string }> = []
   const basisRows: Array<{ messageId: string; scopeId: string; scopeType: string }> = []
   let authorizationOrigin: unknown = null
@@ -179,22 +181,26 @@ export const makeFixture = (options: FixtureOptions = {}) => {
       run: {
         // Serves both of `claimThreadRunOrPend`'s reads: no run already
         // delivered for this message, and no run in flight on the thread.
-        findFirst: async () => {
+        findFirst: async ({ where }: { where: { status?: unknown } }) => {
           if (options.claimThrows) throw new Error('claim exploded')
-          return null
+          return options.busy && where.status ? { id: 'busy-target-run' } : null
         },
-        // The sending run's boundary, which the woken run inherits.
-        create: async ({ data }: { data: { replyPlacement: string; triggerMessageId: string } }) => {
+        create: async ({ data }: { data: { launchParentRunId: string; replyPlacement: string; triggerMessageId: string } }) => {
           runsCreated.push({
+            launchParentRunId: data.launchParentRunId,
             replyPlacement: data.replyPlacement,
             triggerMessageId: data.triggerMessageId,
           })
           return { id: RUN_ID }
         },
       },
+      taskEvent: { findFirst: async () => null },
       runThreadPendingMessage: {
         findFirst: async () => null,
-        create: async () => ({}),
+        create: async ({ data }: { data: { launchParentRunId: string } }) => {
+          pendingParents.push(data.launchParentRunId)
+          return {}
+        },
       },
       task: { create: async () => ({ id: '00000000-0000-4000-8000-0000000000aa' }) },
     }
@@ -310,5 +316,5 @@ export const makeFixture = (options: FixtureOptions = {}) => {
     ;(context.actorContext.actionContext as { effectiveUserId?: string }).effectiveUserId = ACTOR_ID
   }
 
-  return { basisRows, committed, committedThreads, context, enqueuedKeys, published, runsCreated }
+  return { basisRows, committed, committedThreads, context, enqueuedKeys, pendingParents, published, runsCreated }
 }
