@@ -10,6 +10,7 @@ import { getAppConnectionRequestPresenter, prepareAppConnectionPresenterRead } f
 import { loadRecoverableAppDependencies } from './app-connection-recovery-state.js'
 import { reauthorizeAgentTrigger } from './trigger-reauthorize.js'
 import { dispatchAgentTrigger } from './trigger-dispatch.js'
+import { triggerOperationScope } from './trigger-operation-scope.js'
 import { checkPolicy } from './policy.js'
 import { emitAuditEvent } from './audit.js'
 import { AppConnectionRequestActionError, APP_CONNECTION_REQUEST_ACTION_ERROR_CODES } from './app-connection-request-actions.js'
@@ -124,6 +125,7 @@ export const resumeAppConnectionRecovery = async (
       if (!binding || !policy.allowed) refuse('You can no longer run one of these routines.')
       const repaired = await reauthorizeAgentTrigger(prisma, {
         transaction: tx, actorContext: actor, isOrganizationAdmin: isAdminActor(actor),
+        operation: { scope: triggerOperationScope(actor, trigger.id), revision: trigger },
         triggerId: trigger.id, expectedHealthRevision: dependency.pausedHealthRevision! })
       if (repaired.kind === 'error') refuse(repaired.message)
       const config = isJsonRecord(trigger.config) ? trigger.config : {}
