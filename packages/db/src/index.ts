@@ -1,5 +1,6 @@
 export { readTaskSetAttemptAdmission, recordRunAdmission, runTriggerContributorsAreCurrent, lockRunTriggerContributors, IndependentRunAdmissionError, assertRunAdmission } from './independent-run-admission.js'
 export { readTaskSetAttemptOrigin } from './independent-run-admission.js'
+export { readTaskSetManualDelivery, readTaskSetRunManualDelivery } from './independent-run-admission.js'
 import { type Prisma, PrismaClient } from '@prisma/client'
 export * from './agent-mailbox-scope.js'
 

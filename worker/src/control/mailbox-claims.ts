@@ -21,6 +21,7 @@ export type ClaimedMailboxMessage = {
   planStepId: string | null
   peerDelegationDepth: number | null
   taskSetId: string | null
+  taskSetControllerDeliveryId: string | null
   subject: string | null
   threadId: string | null
   toAgentId: string
@@ -73,6 +74,7 @@ export const claimNextMailboxMessage = async (
         amm."plan_step_id" AS "planStepId",
         amm."peer_delegation_depth" AS "peerDelegationDepth",
         amm."task_set_id" AS "taskSetId",
+        amm."task_set_controller_delivery_id" AS "taskSetControllerDeliveryId",
         amm."subject" AS "subject",
         amm."thread_id" AS "threadId",
         amm."to_agent_id" AS "toAgentId",

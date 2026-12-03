@@ -1,12 +1,16 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
-import { readTaskSetAttemptAdmission, readTaskSetAttemptOrigin, recordRunAdmission } from '@nessie/db'
+import {
+  readTaskSetAttemptAdmission, readTaskSetAttemptOrigin, readTaskSetRunManualDelivery, recordRunAdmission,
+} from '@nessie/db'
 import { AuthorizedActionContextSchema } from '@nessie/schemas'
 import { controlTaskSetForActor, updateTaskSetForActor, type TaskSetModelDeps } from '@nessie/team-admin'
+import { auditTaskSetMutation, recordManualStartDelivery } from '@nessie/team-admin'
 import { finalizeTaskSet } from '../../src/task-sets/finalize.js'
 import { claimTaskSetItem } from '../../src/task-sets/admission.js'
 import { dispatchNextMailboxMessage } from '../../src/control/mailbox.js'
 import { seedCompletedTaskSetStart, taskSetFinalizationFixture } from '../../src/task-sets/finalization-fixture.js'
+import { seedTaskSetRecoveryFixture } from '../../src/task-sets/recovery-fixture.js'
 import { assertGlobalQueuesQuiet, runDatabaseTest } from './support.js'
 import { realtime } from './mailbox-serialization-fixture.js'
 
@@ -69,7 +73,7 @@ runDatabaseTest('resuming after a processor change records the new processor and
   await recordRunAdmission(f.prisma, parent.id, true)
   await agentResume()
   assert.deepEqual(await readTaskSetAttemptOrigin(f.prisma, saved.id), {
-    verified: true, parentRunId: parent.id,
+    verified: true, parentRunId: parent.id, controllerDeliveryId: null,
   })
   assert.equal(await claimTaskSetItem(f.prisma, saved.id, paused.revision), 'stale')
   const parentAudit = await f.prisma.auditLog.findFirstOrThrow({
@@ -83,6 +87,48 @@ runDatabaseTest('resuming after a processor change records the new processor and
   })
   await f.prisma.agentTrigger.update({ where: { id: parentTrigger.id }, data: { enabled: false } })
   assert.equal(await readTaskSetAttemptOrigin(f.prisma, saved.id), null)
+})
+
+runDatabaseTest('each task-set item retains its own manual controller receipt after resume', async (t) => {
+  const { prisma, create, actor, team, user, organization } = await seedTaskSetRecoveryFixture(t)
+  const set = await create()
+  const authorize = (action: 'start' | 'resume') => prisma.$transaction(async (tx) => {
+    const current = await tx.taskSet.findUniqueOrThrow({ where: { id: set.id } })
+    const receipt = await recordManualStartDelivery(tx, actor, { agentId: current.executionAgentId }, {
+      kind: `task_set_${action}`, subjectId: current.id, actionKey: randomUUID(),
+      binding: { processor: current.processor, processorPin: current.processorPin },
+    })
+    await auditTaskSetMutation(tx, actor, set.id, action, receipt.triggerDeliveryId,
+      { launchRevision: current.revision })
+    return receipt.triggerDeliveryId
+  })
+  const lookup = (runId: string, userId = user.id, teamId = team.id) =>
+    readTaskSetRunManualDelivery(prisma, { runId, userId, teamId, organizationId: organization.id })
+  const firstReceipt = await authorize('start')
+  const first = await claimTaskSetItem(prisma, set.id)
+  assert.ok(first && !('blocked' in first))
+  assert.equal(await lookup(first.attempt.runId), firstReceipt)
+  assert.equal(await lookup(first.attempt.runId, randomUUID()), null)
+  assert.equal(await lookup(first.attempt.runId, user.id, randomUUID()), null)
+
+  // Simulate a completed first item and a different processor selected before resuming.
+  await prisma.$transaction([
+    prisma.run.update({ where: { id: first.attempt.runId }, data: { status: 'completed' } }),
+    prisma.taskSetAttempt.update({ where: { id: first.attempt.id }, data: { status: 'completed' } }),
+    prisma.taskSetItem.update({ where: { id: first.item.id }, data: { status: 'completed', result: 'Done' } }),
+    prisma.taskSet.update({ where: { id: set.id }, data: {
+      currentItemId: null, nextSequence: 2, nextAttemptAt: new Date(0), revision: { increment: 1 },
+      processor: { provider: 'openai', model: 'replacement' }, processorPin: { model: 'replacement' },
+    } }),
+  ])
+  const secondReceipt = await authorize('resume')
+  const second = await claimTaskSetItem(prisma, set.id)
+  assert.ok(second && !('blocked' in second))
+  assert.notEqual(firstReceipt, secondReceipt)
+  assert.equal(await lookup(second.attempt.runId), secondReceipt)
+  assert.equal(await lookup(first.attempt.runId), firstReceipt)
+  await assert.rejects(prisma.run.update({ where: { id: first.attempt.runId },
+    data: { taskSetControllerDeliveryId: secondReceipt } }), /task-set controller delivery is immutable/)
 })
 
 runDatabaseTest('task-set mailbox delivery stamps full basis, private authors and original actor without peer depth', async (t) => {
@@ -105,6 +151,14 @@ runDatabaseTest('task-set mailbox delivery stamps full basis, private authors an
   assert.equal((await f.prisma.agentMailboxMessage.findUniqueOrThrow({ where: { id: mail.id } })).status, 'delivered')
   const prompt = await f.prisma.message.findFirstOrThrow({ where: { threadId: f.thread.id, role: 'system' },
     include: { basisScopes: true, disclosureSources: true } })
+  const receipt = await f.prisma.run.findFirstOrThrow({
+    where: { triggerMessageId: prompt.id }, select: { id: true, taskSetControllerDeliveryId: true },
+  })
+  assert.ok(mail.taskSetControllerDeliveryId)
+  assert.equal(receipt.taskSetControllerDeliveryId, mail.taskSetControllerDeliveryId)
+  assert.equal(await readTaskSetRunManualDelivery(f.prisma, {
+    runId: receipt.id, organizationId: f.org.id, teamId: f.origin.tenant.teamId, userId: f.user.id,
+  }), mail.taskSetControllerDeliveryId)
   assert.deepEqual(prompt.disclosureSources.map(({ sourceChannelId, sourceAuthorUserId }) =>
     ({ sourceChannelId, sourceAuthorUserId })), disclosure.disclosureSources)
   assert.ok(prompt.basisScopes.some((scope) => scope.scopeType === 'user' && scope.scopeId === f.user.id))

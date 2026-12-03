@@ -1,7 +1,7 @@
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 import type { AuthorizedActionContext } from '@nessie/schemas'
-import { selectedTeamIdOf } from '@nessie/db'
+import { readTaskSetRunManualDelivery, selectedTeamIdOf } from '@nessie/db'
 import { canReadTemporaryDelegationRun } from '@nessie/team-admin'
 import { createApiResponse, parseInput } from '../lib/api.js'
 import { findThreadForUser } from '../services/message-read-state.js'
@@ -36,6 +36,7 @@ export const loadRunStartedBy = async (
     const lineage: {
       agentId: string
       triggerDeliveryId: string | null
+      taskSetControllerDeliveryId: string | null
       drainedTriggerDeliveryIds: string[]
       continuationOfRunId: string | null
       restartOfRunId: string | null
@@ -45,6 +46,7 @@ export const loadRunStartedBy = async (
       where: { id: runId, thread: { channel: { organizationId: audience.organizationId } } },
       select: {
         agentId: true, triggerDeliveryId: true, drainedTriggerDeliveryIds: true,
+        taskSetControllerDeliveryId: true,
         continuationOfRunId: true, restartOfRunId: true, launchParentRunId: true,
         delegationInvocation: { select: { parentRunId: true } },
       },
@@ -66,9 +68,13 @@ export const loadRunStartedBy = async (
       audience.uoaIdentity, actor.actionContext.uoaTeamRoles, actor,
     )) break
 
+    const taskSetDelivery = lineage.taskSetControllerDeliveryId
+      ? await readTaskSetRunManualDelivery(prisma, { ...audience, runId })
+      : null
     const ids = [...new Set([
       ...lineage.drainedTriggerDeliveryIds,
       ...(lineage.triggerDeliveryId ? [lineage.triggerDeliveryId] : []),
+      ...(taskSetDelivery ? [taskSetDelivery] : []),
     ])].filter((id) => !evidence.has(id))
     if (ids.length) {
       const receipts = await prisma.agentTriggerDelivery.findMany({

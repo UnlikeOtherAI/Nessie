@@ -170,14 +170,15 @@ export const recordRunAdmission = async (
 
 export const readTaskSetAttemptOrigin = async (
   db: Reader, id: string,
-): Promise<{ verified: boolean; parentRunId: string | null } | null> => {
+): Promise<{ verified: boolean; parentRunId: string | null; controllerDeliveryId: string | null } | null> => {
   const [result] = await db.$queryRaw<{
-    allowed: boolean; parentRunId: string | null; parentCurrent: boolean
+    allowed: boolean; parentRunId: string | null; parentCurrent: boolean; controllerDeliveryId: string | null
   }[]>(Prisma.sql`
     SELECT (
       launch_task_set_is_authorized(s.id, c.team_id, fence.cutoff)
     ) AS allowed, launch_task_set_parent_run(s.id, c.team_id) AS "parentRunId",
-    launch_task_set_parent_binding_current(s.id, c.team_id) AS "parentCurrent"
+    launch_task_set_parent_binding_current(s.id, c.team_id) AS "parentCurrent",
+    launch_task_set_manual_delivery(s.id, c.team_id) AS "controllerDeliveryId"
     FROM task_sets s
     JOIN threads t ON t.id = s.execution_thread_id JOIN channels c ON c.id = t.channel_id
     CROSS JOIN independent_run_admission_fence fence
@@ -185,8 +186,32 @@ export const readTaskSetAttemptOrigin = async (
   `)
   if (result?.parentCurrent === false) return null
   const verified = result?.allowed === true
-  return admit(verified, id) ? { verified, parentRunId: result?.parentRunId ?? null } : null
+  return admit(verified, id) ? {
+    verified,
+    parentRunId: result?.parentRunId ?? null,
+    controllerDeliveryId: verified ? result?.controllerDeliveryId ?? null : null,
+  } : null
 }
 
 export const readTaskSetAttemptAdmission = async (db: Reader, id: string): Promise<boolean | null> =>
   (await readTaskSetAttemptOrigin(db, id))?.verified ?? null
+
+export const readTaskSetManualDelivery = async (db: Reader, id: string): Promise<string | null> => {
+  const [result] = await db.$queryRaw<{ deliveryId: string | null }[]>(Prisma.sql`
+    SELECT launch_task_set_manual_delivery(s.id, c.team_id) AS "deliveryId"
+    FROM task_sets s JOIN threads t ON t.id = s.execution_thread_id JOIN channels c ON c.id = t.channel_id
+    WHERE s.id = ${id}::uuid
+  `)
+  return result?.deliveryId ?? null
+}
+
+export const readTaskSetRunManualDelivery = async (
+  db: Reader, input: { runId: string; organizationId: string; teamId: string; userId: string },
+): Promise<string | null> => {
+  const [result] = await db.$queryRaw<{ deliveryId: string | null }[]>(Prisma.sql`
+    SELECT launch_task_set_run_manual_delivery(
+      ${input.runId}::uuid, ${input.organizationId}::uuid, ${input.teamId}::uuid, ${input.userId}::uuid
+    ) AS "deliveryId"
+  `)
+  return result?.deliveryId ?? null
+}
