@@ -44,26 +44,26 @@ export const lockRunTriggerContributors = async (tx: Prisma.TransactionClient, r
 
 const owningTeam = channelOwningTeamIdSql(Prisma.raw('c'))
 const runOwningTeam = channelOwningTeamIdSql(Prisma.raw('run_channel'))
-const launchOrigin = Prisma.sql`
+const launchOrigin = (selectedTeam: Prisma.Sql) => Prisma.sql`
   COALESCE(
     CASE WHEN c.system_channel_type = 'system_agent' AND origin.message_id IS NOT NULL THEN
       launch_global_brief_admission(origin.run_id, origin.agent_id, origin.actor_id, origin.message_id,
         origin.trigger_id, origin.delivery_id, origin.parent_id, t.id, c.id, c.organization_id, fence.cutoff)
     END,
     launch_mailbox_dispatch_admission(origin.agent_id, origin.actor_id, origin.message_id,
-      origin.trigger_id, origin.delivery_id, t.id, c.id, c.organization_id, ${owningTeam}),
+      origin.trigger_id, origin.delivery_id, t.id, c.id, c.organization_id, ${selectedTeam}),
     launch_bound_todo_admission(origin.agent_id, origin.actor_id, origin.message_id,
-      origin.trigger_id, origin.delivery_id, t.id, c.id, c.organization_id, ${owningTeam}),
+      origin.trigger_id, origin.delivery_id, t.id, c.id, c.organization_id, ${selectedTeam}),
     CASE WHEN EXISTS (
       SELECT 1 FROM agent_trigger_deliveries delivery WHERE delivery.id = origin.delivery_id
         AND delivery.source = 'explicit_human_start' AND delivery.payload->>'kind' = 'computer_launch'
     ) THEN
       launch_origin_is_admitted(origin.run_id, origin.agent_id, origin.principal_id, origin.actor_id,
         origin.message_id, origin.trigger_id, origin.delivery_id, NULL,
-        t.id, c.id, c.organization_id, ${owningTeam}, fence.cutoff)
+        t.id, c.id, c.organization_id, ${selectedTeam}, fence.cutoff)
     END,
     launch_task_set_room_mail_admission(origin.agent_id, origin.actor_id, origin.message_id,
-      t.id, c.id, c.organization_id, ${owningTeam}, fence.cutoff),
+      t.id, c.id, c.organization_id, ${selectedTeam}, fence.cutoff),
     launch_origin_is_admitted(origin.run_id, origin.agent_id, origin.principal_id, origin.actor_id,
       origin.message_id, origin.trigger_id, origin.delivery_id, origin.parent_id,
       t.id, c.id, c.organization_id, c.team_id, fence.cutoff)
@@ -81,14 +81,14 @@ export const assertRunAdmission = async (
   const actorId = actor?.actorType === 'user' ? actor.actorId : null
   const [result] = await db.$queryRaw<{ allowed: boolean; taskSetParentCurrent: boolean }[]>(Prisma.sql`
     SELECT (
-      ${launchOrigin}
+      ${launchOrigin(Prisma.sql`run_scope.team_id`)}
       OR CASE WHEN delegation.target_run_id = r.id THEN
         launch_delegation_origin_is_admitted(r.id, delegation.id, fence.cutoff)
       ELSE false END
       OR (launch_run_has_evidence(r.id, fence.cutoff))
       OR (p.seq IS NOT NULL AND p.created_at < fence.cutoff)
     ) AND (launch_run_contributors_current(r.id)) AS allowed,
-    launch_task_set_mail_parent_current(origin.message_id, t.id, r.agent_id, ${owningTeam}) AS "taskSetParentCurrent"
+    launch_task_set_mail_parent_current(origin.message_id, t.id, r.agent_id, run_scope.team_id) AS "taskSetParentCurrent"
     FROM runs r
     JOIN threads t ON t.id = r.thread_id JOIN channels c ON c.id = t.channel_id
     CROSS JOIN independent_run_admission_fence fence
@@ -104,6 +104,8 @@ export const assertRunAdmission = async (
         COALESCE(r.launch_parent_run_id, r.restart_of_run_id,
           r.continuation_of_run_id, delegation.parent_run_id) AS parent_id
     ) origin
+    -- Keep the owning-team lookup out of each admission branch's plan.
+    CROSS JOIN LATERAL (SELECT ${owningTeam} AS team_id OFFSET 0) run_scope
     WHERE r.id = ${input.runId}::uuid AND r.agent_id = ${input.agentId}::uuid
       AND r.thread_id = ${input.threadId}::uuid
   `)
@@ -125,7 +127,7 @@ export const pendingRunAdmissionJoins = Prisma.sql`
         p.trigger_delivery_id AS delivery_id, p.launch_parent_run_id AS parent_id
     ) origin
 `
-const pendingOriginIsAdmitted = Prisma.sql`(p.created_at < fence.cutoff OR ${launchOrigin})`
+const pendingOriginIsAdmitted = Prisma.sql`(p.created_at < fence.cutoff OR ${launchOrigin(owningTeam)})`
 const pendingContributorIsCurrent = Prisma.sql`
   (p.trigger_delivery_id IS NULL OR
     launch_delivery_is_current(p.trigger_delivery_id, p.trigger_id))
