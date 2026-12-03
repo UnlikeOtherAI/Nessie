@@ -4,6 +4,7 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { PrismaClient } from '@prisma/client'
+import { resolvePrivateTicketWorkAuthority } from '@nessie/runtime'
 import type { SourceFetchInput } from '@nessie/board-sources'
 import { executorCodingSessionOwnerKey } from '@nessie/executor-manage'
 import { RunExecuteJobPayloadSchema, ticketWorkCodingSessionContext } from '@nessie/schemas'
@@ -11,6 +12,7 @@ import { RunExecuteJobPayloadSchema, ticketWorkCodingSessionContext } from '@nes
 import {
   seedLocalBoardSourceAuthority,
 } from '../../../packages/team-admin/test/board-source-local-authority-fixture.js'
+import { persistBoardSourceConnection } from '../../../api/src/routes/board-sources/connection-persist.js'
 import { CODING_FACTS } from '../../../packages/team-admin/test/standing-policy-fixture.js'
 import { createExecutorCodingSessions } from '../../src/run/executor-coding-sessions.js'
 import {
@@ -72,6 +74,8 @@ for (const [scenario, title] of Object.entries(cases)) runDatabaseTest(title, as
     payload: { path: ['runId'], equals: run.id } } })
   const payload = RunExecuteJobPayloadSchema.parse(kickoff.payload)
   const actor = payload.actorContext
+  assert.equal(actor.actionContext.ticketWorkId, work.id)
+  assert.equal(actor.tenant.projectId, s.projectId)
   const contextId = ticketWorkCodingSessionContext(work.policyId ?? work.id, task.id)
   const model = 'gpt-6.2-sol'
   const facts = { ...CODING_FACTS, agents: ['claude', 'codex'], models: { claude: ['opus'], codex: [model] } } as const
@@ -273,6 +277,17 @@ for (const [scenario, title] of Object.entries(cases)) runDatabaseTest(title, as
   const startReview = () => call('coding_session_start', { root: 'nessie', role: 'reviewer',
     agent: 'claude', model: 'opus', task: 'Inspect the reviewed head.' })
   assert.equal((await startReview()).success, true)
+  if (privateHome) {
+    const live = await prisma.run.findUniqueOrThrow({ where: { id: run.id }, include: { thread: true } })
+    assert.deepEqual([live.status, live.triggerId, live.thread.channelId],
+      ['running', s.triggerId, privateHome.channel.id])
+    assert.equal(await prisma.executorBinding.count({ where: {
+      runId: live.id, ticketWorkId: work.id, executorId, operationKey: 'mcp.call' } }), 1)
+    const authority = await resolvePrivateTicketWorkAuthority(prisma, { organizationId: s.organizationId,
+      agentId: s.agentId, runId: run.id, threadId: work.threadId, ticketWorkId: work.id,
+      taskId: task.id, mode: 'mutate' })
+    assert.equal(authority?.ownerUserId, s.editorId, 'the private owner retains access through review')
+  }
   const decide = (delivery: string) => call('coding_session_wait', { role: 'reviewer', delivery })
   const fresh = async () => {
     const sent = await call('coding_session_send', { role: 'reviewer', message: 'Recheck the fix and prior findings.' })
@@ -398,9 +413,11 @@ for (const [scenario, title] of Object.entries(cases)) runDatabaseTest(title, as
     await fresh()
     assert.match((await decide('authorize_merge')).output, /authorized merge/)
     await prisma.boardSourceAuthorityEpoch.update({ where: { id: authorityEpochId }, data: { revokedAt: new Date() } })
-    await prisma.boardSourceConnection.update({ where: { id: connection.id }, data: { currentAuthorityEpochId: null } })
-    await seedLocalBoardSourceAuthority(prisma, { connectionId: connection.id, projectId: s.projectId,
-      userId: s.editorId, encryption })
+    await persistBoardSourceConnection(prisma, { organizationId: s.organizationId, ownerUserId: s.editorId,
+      teamId: s.teamId, actorContext: s.actorContext, humanAuthority, targetConnectionId: connection.id,
+      provider: 'github', authMethod: 'oauth', encryptionSecret: encryption,
+      result: { externalAccountId: connection.externalAccountId, externalTenantId: connection.externalTenantId,
+        credential: { accessToken: 'synthetic-reconnect-token', scopes: ['repo'] }, grantedScopes: ['repo'] } })
     await sync()
     assert.notEqual((await receipt()).repository?.epochId, authorityEpochId)
     assert.equal((await receipt()).approval, undefined)
@@ -445,7 +462,8 @@ for (const [scenario, title] of Object.entries(cases)) runDatabaseTest(title, as
     await prisma.channelMember.create({ data: { channelId: privateHome.channel.id, userId: s.editorId } })
   }
   const attempts = await Promise.all([decide('done'), decide('done')])
-  assert.equal(attempts.filter(attempt => attempt.output.startsWith('You moved')).length, 1)
+  assert.equal(attempts.filter(attempt => attempt.output.startsWith('You moved')).length, 1,
+    attempts.map(attempt => attempt.output.split('\n', 1)[0]).join(' / '))
   await decide('done')
   assert.equal(await status(), 'done')
   const ended = await prisma.agentTicketWork.findUniqueOrThrow({ where: { id: work.id } })
