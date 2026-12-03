@@ -18,9 +18,9 @@ for (const stage of ['dispatch', 'pending', 'claimed', 'pending folded', 'claime
       const key = `session:${sessionId}:3:${questionId}`
       const delivery = () => prisma.agentTriggerDelivery.findFirstOrThrow({ where: { triggerId: world.triggerId, dedupeKey: key } })
       const wakes = async () => (await prisma.agentTicketWork.findUniqueOrThrow({ where: { id: workId } })).wakeCount
-      const report = (current?: string) => reportFrom(prisma, machine, bridgeReport([{
+      const report = (current?: string, observedAt = new Date()) => reportFrom(prisma, machine, bridgeReport([{
         sessionId, ownerKey, turn: 3, status: 'working', ticketQuestionId: current,
-      }]))
+      }], observedAt))
       const seen = new Set<string>()
       const dispatch = () => drainSessionJobs(prisma, workId, seen)
       const folded = stage.endsWith('folded')
@@ -60,7 +60,7 @@ for (const stage of ['dispatch', 'pending', 'claimed', 'pending folded', 'claime
         await prisma.queueJob.update({ where: { id: original.id }, data: { status: 'done' } })
       }
       const previousDelivery = stage === 'exhausted' ? null : (await delivery()).id
-      await report(stage === 'cleared' ? undefined : questionId)
+      await report(stage === 'cleared' ? undefined : questionId, new Date(Date.now() - 115_000))
       await dispatch()
       await report(stage === 'cleared' ? undefined : questionId)
       await dispatch()
