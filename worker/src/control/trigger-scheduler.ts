@@ -141,6 +141,7 @@ export const sweepDueScheduledTriggers = async (
         await recordScheduledTriggerAdmissionFailure(prisma, {
           dedupeKey,
           detail: 'its saved agent or target channel is missing',
+          config: trigger.config,
           payload,
           source: 'scheduler',
           triggerId: trigger.id,
@@ -160,6 +161,7 @@ export const sweepDueScheduledTriggers = async (
         await recordScheduledTriggerAdmissionFailure(prisma, {
           dedupeKey,
           detail: 'its saved agent no longer exists',
+          config: trigger.config,
           payload,
           source: 'scheduler',
           triggerId: trigger.id,
