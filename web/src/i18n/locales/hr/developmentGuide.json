@@ -79,7 +79,7 @@
   },
   "answer": {
     "title": "Odgovorite na ono što sesija pita",
-    "intro": "Pomoćnici za programiranje zaustavljaju se i pitaju prije nego što pokrenu naredbu, promijene datoteke, upotrijebe alat, trebaju odgovor ili trebaju ključ. Svako pitanje je kartica na kraju razgovora sesije. Ako vlasnik računala uključi <code>ticketQuestions</code>, agent zadatka može odgovarati na tehnička pitanja u svojoj programskoj sesiji. Zahtjevi za dozvole i tajne podatke i dalje se šalju vlasniku.",
+    "intro": "Pomoćnici za programiranje zaustavljaju se i pitaju prije nego što pokrenu naredbu, promijene datoteke, upotrijebe alat, trebaju odgovor ili trebaju ključ. Svako pitanje je kartica na kraju razgovora sesije. Ako vlasnik računala uključi ticketQuestions, agent zadatka može odgovarati na tehnička pitanja u svojoj programskoj sesiji. Zahtjevi za dozvole i tajne podatke i dalje se šalju vlasniku.",
     "steps": [
       "Otvorite sesiju označenu s <strong>Potrebno odobrenje</strong>, <strong>Ima pitanje</strong> ili <strong>Traži tajnu</strong>.",
       "Pročitajte karticu: točnu naredbu i mapu, datoteke uz <strong>Prikaži promjene</strong> ili pitanje.",

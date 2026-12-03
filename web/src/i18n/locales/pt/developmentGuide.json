@@ -79,7 +79,7 @@
   },
   "answer": {
     "title": "Responda ao que uma sessão pede",
-    "intro": "Os assistentes de programação param para perguntar antes de executar um comando, alterar ficheiros, usar uma ferramenta, precisar de uma resposta ou de uma chave. Cada pergunta é um cartão no fim da conversa da sessão. Se o proprietário do computador ativar <code>ticketQuestions</code>, o agente do ticket pode responder a perguntas técnicas na sua própria sessão de programação. Os pedidos de permissões e de dados secretos continuam a ser enviados ao proprietário.",
+    "intro": "Os assistentes de programação param para perguntar antes de executar um comando, alterar ficheiros, usar uma ferramenta, precisar de uma resposta ou de uma chave. Cada pergunta é um cartão no fim da conversa da sessão. Se o proprietário do computador ativar ticketQuestions, o agente do ticket pode responder a perguntas técnicas na sua própria sessão de programação. Os pedidos de permissões e de dados secretos continuam a ser enviados ao proprietário.",
     "steps": [
       "Abra a sessão marcada como <strong>Precisa de aprovação</strong>, <strong>Tem uma pergunta</strong> ou <strong>Solicita um segredo</strong>.",
       "Leia o cartão: o comando exato e a pasta, os ficheiros com <strong>Mostrar as alterações</strong>, ou a pergunta.",

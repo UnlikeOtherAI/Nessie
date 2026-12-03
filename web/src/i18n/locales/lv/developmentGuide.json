@@ -79,7 +79,7 @@
   },
   "answer": {
     "title": "Atbildiet uz to, ko sesija jautā",
-    "intro": "Kodēšanas palīgi apstājas un jautā, pirms izpilda komandu, maina failus, izmanto rīku, vajag atbildi vai atslēgu. Katrs jautājums ir kartīte sesijas sarunas beigās. Ja datora īpašnieks ieslēdz <code>ticketQuestions</code>, uzdevuma aģents savā programmēšanas sesijā var atbildēt uz tehniskiem jautājumiem. Atļauju un slepenu datu pieprasījumi joprojām tiek nosūtīti īpašniekam.",
+    "intro": "Kodēšanas palīgi apstājas un jautā, pirms izpilda komandu, maina failus, izmanto rīku, vajag atbildi vai atslēgu. Katrs jautājums ir kartīte sesijas sarunas beigās. Ja datora īpašnieks ieslēdz ticketQuestions, uzdevuma aģents savā programmēšanas sesijā var atbildēt uz tehniskiem jautājumiem. Atļauju un slepenu datu pieprasījumi joprojām tiek nosūtīti īpašniekam.",
     "steps": [
       "Atveriet sesiju ar atzīmi <strong>Needs approval</strong>, <strong>Has a question</strong> vai <strong>Asks for a secret</strong>.",
       "Izlasiet kartīti: precīzo komandu un mapi, failus ar <strong>Rādīt izmaiņas</strong> vai jautājumu.",

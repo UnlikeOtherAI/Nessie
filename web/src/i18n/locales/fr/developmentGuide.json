@@ -79,7 +79,7 @@
   },
   "answer": {
     "title": "Répondre à ce qu’une session demande",
-    "intro": "Les assistants de code s’arrêtent pour demander avant d’exécuter une commande, de modifier des fichiers, d’utiliser un outil, d’avoir besoin d’une réponse ou d’une clé. Chaque question est une carte à la fin de la conversation de la session. Si le propriétaire de l’ordinateur active <code>ticketQuestions</code>, l’agent du ticket peut répondre aux questions techniques dans sa propre session de développement. Les demandes d’autorisation et de secrets restent adressées au propriétaire.",
+    "intro": "Les assistants de code s’arrêtent pour demander avant d’exécuter une commande, de modifier des fichiers, d’utiliser un outil, d’avoir besoin d’une réponse ou d’une clé. Chaque question est une carte à la fin de la conversation de la session. Si le propriétaire de l’ordinateur active ticketQuestions, l’agent du ticket peut répondre aux questions techniques dans sa propre session de développement. Les demandes d’autorisation et de secrets restent adressées au propriétaire.",
     "steps": [
       "Ouvrez la session marquée <strong>Needs approval</strong>, <strong>Has a question</strong> ou <strong>Asks for a secret</strong>.",
       "Lisez la carte : la commande exacte et le dossier, les fichiers avec <strong>Afficher les modifications</strong>, ou la question.",
