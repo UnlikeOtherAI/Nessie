@@ -1,6 +1,7 @@
 import { canReadSpace, canWriteSpace, viewerHoldsPageShare, type isAgentCoreDocumentPage, type KnowledgePageRecord,
   type KnowledgeSpaceRecord } from '@nessie/knowledge'
-import { consumeActorHumanAuthority, liveEntitlementsMatchReader, prepareActorHumanAuthority } from '@nessie/runtime'
+import { captureSavedActorAuthority, consumeActorHumanAuthority, liveEntitlementsMatchReader,
+  prepareActorHumanAuthority } from '@nessie/runtime'
 import type { KnowledgeAccess, McpToolContext } from '../tool-context.js'
 import { agentCoreDocumentEditRefusal } from '../../routes/knowledge-base-access.js'
 import { requireScope } from '../scopes.js'
@@ -70,6 +71,16 @@ export const coreDocumentEditRefusal = async (
 ): Promise<{ code: string; error: string } | null> => {
   const admitted = await admitMcpAgentActor(context)
   if ('code' in admitted) return admitted
-  const refusal = await agentCoreDocumentEditRefusal(context.prisma, admitted.actor, core)
+  const { actor } = admitted
+  if (!actor.actionContext.uoaIdentity) {
+    const teamId = actor.tenant.teamId ?? actor.actionContext.teamId
+    const standing = teamId && await captureSavedActorAuthority(context.prisma, {
+      organizationId: actor.tenant.organizationId, teamId, userId: actor.actor.actorId,
+    }, actor)
+    if (!standing || standing.decision.status !== 'allowed' || standing.decision.entitlements.kind !== 'local') {
+      return { code: 'NOT_A_MEMBER', error: 'Your access to this team is not active.' }
+    }
+  }
+  const refusal = await agentCoreDocumentEditRefusal(context.prisma, actor, core)
   return refusal ? { code: refusal.code, error: refusal.error } : null
 }

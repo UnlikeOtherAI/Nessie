@@ -4,7 +4,10 @@ import {
   allKnowledgePageVersionsReadable, canWriteSpace, createNativeKnowledgeProvider,
   isAgentCoreDocumentPage, KnowledgeConflictError, KnowledgePageRevisionConflictError, loadSpaceViewer,
 } from '@nessie/knowledge'
-import { captureSavedActorAuthority, liveEntitlementsMatchReader, resolveDisclosureViewer } from '@nessie/runtime'
+import {
+  captureSavedActorAuthority, createUoaHumanAdmission, liveEntitlementsMatchReader, prepareActorHumanAuthority,
+  resolveDisclosureViewer, type HumanAuthorityAdmission,
+} from '@nessie/runtime'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { documentTriggerOnPagePublished } from '@nessie/team-admin'
 import { agentCoreDocumentEditRefusal, documentPublicationPolicy } from '../routes/knowledge-base-access.js'
@@ -21,6 +24,7 @@ const denied: ApprovalEffectResult = { documentPublicationOutcome: 'denied', not
 
 export const runKnowledgePagePublishEffect = async (
   prisma: PrismaClient, approval: ApprovalForEffect, actorContext: AuthorizedActionContext,
+  humanAuthority?: HumanAuthorityAdmission,
 ): Promise<ApprovalEffectResult> => {
   const review = reviewSchema.safeParse(approval.context)
   // A pending request from before revision pinning cannot establish what the person saw.
@@ -74,7 +78,16 @@ export const runKnowledgePagePublishEffect = async (
   if (!(await documentPublicationPolicy(prisma, actorContext, page, space)).allowed) return denied
   const core = await isAgentCoreDocumentPage(prisma, pageId)
   if (core) {
-    const refusal = await agentCoreDocumentEditRefusal(prisma, actorContext, core)
+    // Local approval delivery restores the resolver's roles. Core edits also consume a selected-team receipt.
+    let editor = actorContext
+    if (liveEntitlements.kind === 'local') {
+      const prepared = await prepareActorHumanAuthority(humanAuthority ?? createUoaHumanAdmission(prisma), actorContext)
+      if (prepared.decision.status === 'unavailable') return { note: 'resolver authority unavailable', retry: true }
+      if (prepared.decision.status !== 'allowed' || prepared.decision.entitlements.kind !== 'local'
+        || !prepared.actorContext) return denied
+      editor = prepared.actorContext
+    }
+    const refusal = await agentCoreDocumentEditRefusal(prisma, editor, core)
     if (refusal) return { documentPublicationOutcome: 'denied', note: refusal.error }
   }
 

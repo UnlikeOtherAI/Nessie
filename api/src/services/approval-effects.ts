@@ -175,7 +175,7 @@ export const runApprovalEffect = async (
       // The drained legacy writer may already have committed. Only its recorded evidence can tell.
       return {}
     case APPROVAL_ACTIONS.knowledgePagePublishV2:
-      return runKnowledgePagePublishEffect(prisma, approval, actorContext)
+      return runKnowledgePagePublishEffect(prisma, approval, actorContext, humanAuthority)
     case APPROVAL_ACTIONS.agentTodoTemplatePublish:
       return runAgentTodoTemplatePublishEffect(prisma, approval, actorContext)
     case APPROVAL_ACTIONS.clientsServiceRun:
