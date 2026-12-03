@@ -82,7 +82,7 @@
       "L’agente pubblica una scheda che dice quanti ne ha preparati. Premi <strong>Rivedi nell’Outbox</strong>, oppure apri <strong>Clienti</strong> › <strong>Outbox</strong> › <strong>Da verificare</strong>.",
       "Apri un messaggio. Prima viene il messaggio, con il destinatario e il mittente. Sotto, <strong>Perché questo messaggio</strong> mostra perché l’agente li ha scelti, cosa ha trovato e le prove.",
       "Hai finito con una parte del ragionamento? Premi il suo titolo per ripiegarla. Resta ripiegata per ogni messaggio che apri su questo dispositivo; premila di nuovo per aprirla.",
-      "Per un’email, in <strong>Da</strong> scegli una casella collegata da cui hai il permesso di inviare. Modifica o aggiungi indirizzi in <strong>A</strong> e premi <strong>Cc</strong> per mandare una copia ad altre persone. Separa gli indirizzi con virgole.",
+      "Per un’email, in <strong>Da</strong> scegli una casella collegata da cui hai il permesso di inviare. Modifica o aggiungi indirizzi in <strong>A</strong> e premi <strong>Cc</strong> per mandare una copia ad altre persone. Separa gli indirizzi con virgole. Qui puoi scegliere la tua casella di posta privata. Solo tu puoi inviare messaggi da questa casella.",
       "Modifica l’oggetto o il testo se vuoi. <strong>Annulla le mie modifiche</strong> ripristina la versione dell’agente.",
       "Premi <strong>Invia email</strong> o <strong>Invia testo</strong>, oppure <strong>Pianifica…</strong> per inviarlo più tardi. Si apre il messaggio successivo."
     ],

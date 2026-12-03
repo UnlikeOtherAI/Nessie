@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation, useParams } from 'react-router-dom'
 
-import { CommsEndpointSignature } from '../../components/features/comms/CommsEndpointSignature'
+import { ComposerSignature } from '../../components/features/email-signatures/ComposerSignature'
 import { OutboxScreen } from '../../components/features/comms/outbox/OutboxScreen'
 import { emailMediaProblems } from '../../components/shared/email-composer/use-email-media-check'
 import { useEmailComposerMedia } from '../../components/features/comms/useEmailComposerMedia'
@@ -12,9 +12,8 @@ import {
   type OutboxItem, type OutboxRequest,
 } from '../../facades/comms/outbox-model'
 import { useOutboxDrafts } from '../../components/features/comms/outbox/useOutboxDrafts'
-import { useCommsEndpoints } from '../../facades/comms/hooks'
 import {
-  useOutboxItem, useOutboxItems, useOutboxSummary, useRestoreOutboxItem, useScheduleOutboxItem,
+  useOutboxEmailSenders, useOutboxItem, useOutboxItems, useOutboxSummary, useRestoreOutboxItem, useScheduleOutboxItem,
   useSendBackOutboxItem, useSendOutboxItem, useSkipOutboxItem, useUnscheduleOutboxItem,
 } from '../../facades/comms/outbox'
 import { useOpenRoute } from '../../navigation/useOpenRoute'
@@ -96,8 +95,7 @@ export const CommsOutboxPage = () => {
     .map(item => drafts.withDraft(exact && item.id === exact.id && exact.revision >= item.revision ? exact : item))
   const selected = exact && drafts.withDraft(exact)
   const local = exact && drafts.conflict(exact)
-  const endpoints = useCommsEndpoints(selected?.channel === 'email')
-  const senders = endpoints.data?.endpoints.filter((endpoint) => endpoint.provider === 'email' && endpoint.canReply)
+  const senders = useOutboxEmailSenders(selected?.channel === 'email').data?.senders
 
   const advance = (id: string): OutboxItem | null => {
     const next = nextOutboxItem(items, criteria, id)
@@ -187,9 +185,9 @@ export const CommsOutboxPage = () => {
       </div> : <p role="status">{t('history.loading')}</p>) : undefined}
       senders={senders}
       // The person pressing Send signs the email, through the account's mailbox.
-      signatureFor={(item) => item.channel === 'email' ? <CommsEndpointSignature
+      signatureFor={(item) => item.channel === 'email' ? <ComposerSignature
         address={outboxSelectedSender(item, senders)?.address ?? item.from}
-        endpointId={item.message.senderEndpointId ?? item.endpointId} /> : null}
+        accountId={outboxSelectedSender(item, senders)?.signatureAccountId ?? null} /> : null}
       totalCount={visibleSummary
         ? Object.values(visibleSummary.counts).reduce((sum, count) => sum + count, 0) : undefined}
       truncated={list.data?.truncated === true}
