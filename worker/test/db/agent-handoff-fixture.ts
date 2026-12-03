@@ -1,3 +1,4 @@
+import { assertRunAdmission } from '@nessie/db'
 import { randomUUID } from 'node:crypto'
 
 import type { PrismaClient } from '@prisma/client'
@@ -74,9 +75,15 @@ export const seed = async (prisma: PrismaClient): Promise<Seed> => {
 
     },
   })
-  const run = await prisma.run.create({
-    data: { agentId: agent.id, status: 'running', threadId: thread.id },
+  const trigger = await prisma.agentTrigger.create({ data: { agentId: agent.id, type: 'event' } })
+  const delivery = await prisma.agentTriggerDelivery.create({
+    data: { triggerId: trigger.id, source: 'event', status: 'delivered' },
   })
+  const run = await prisma.run.create({
+    data: { agentId: agent.id, status: 'running', threadId: thread.id,
+      triggerId: trigger.id, triggerDeliveryId: delivery.id },
+  })
+  await assertRunAdmission(prisma, { agentId: agent.id, threadId: thread.id, runId: run.id })
 
   return {
     agentId: agent.id,

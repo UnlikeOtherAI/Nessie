@@ -103,6 +103,13 @@ runDatabaseTest('a brief pended behind a busy home DM drains alone, before the p
     tenant: { organizationId: team.organizationId, projectId: team.projectId, teamId: team.teamId },
     actionContext: { requestId: randomUUID() },
   }), { systemChannelType: 'system_agent' })
+  await prisma.queueJob.create({ data: {
+    topic: 'orchestrate.decide', idempotencyKey: `orchestrate:${typed.id}`,
+    payload: {
+      messageId: typed.id, threadId: home.threadId, channelId: home.channelId,
+      actorContext: typedContext, channelAgents: [{ id: home.agentId }],
+    },
+  } })
   assert.equal(await prisma.$transaction((tx) => claimThreadRunOrPend(tx, {
     agentId: home.agentId,
     threadId: home.threadId,
