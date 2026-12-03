@@ -167,7 +167,7 @@ runDatabaseTest('paired ticket readers see work only inside their team and priva
     const task = await prisma.task.create({ data: { organizationId, projectId, title: 'Review workbook' } })
     const agent = await prisma.agent.create({ data: { organizationId, teamId, visibility: 'private',
       ownerUserId: s.userId, name: 'Private reviewer' } })
-    const channel = await prisma.channel.create({ data: { organizationId, projectId, teamId, label: 'Delivery' } })
+    const channel = await prisma.channel.create({ data: { organizationId, projectId, teamId, label: 'Delivery', slug: 'delivery' } })
     const thread = await prisma.thread.create({ data: { agentId: agent.id, channelId: channel.id } })
     const work = await prisma.agentTicketWork.create({ data: { organizationId, projectId, taskId: task.id,
       agentId: agent.id, threadId: thread.id, status: 'active', sessionIds: [randomUUID()] } })
