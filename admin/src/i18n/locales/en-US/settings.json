@@ -1643,5 +1643,23 @@
       "not_in_team": "{{name}} isn’t in this team."
     },
     "notice": "This team’s admins wrote guidance that agents here follow when they work for you."
+  },
+  "enterprise": {
+    "title": "Enterprise",
+    "domain": "Custom domain for this team",
+    "save": "Save domain",
+    "records": "Add these DNS records at your domain provider. Use DNS-only mode. For a root domain, use a flattened CNAME or ALIAS.",
+    "propagation": "DNS changes can take time to reach all resolvers.",
+    "test": "Test DNS",
+    "testing": "Testing DNS…",
+    "remove": "Disconnect domain",
+    "ok": "Both DNS records are correct.",
+    "fixRoute": "Point the domain to the CNAME target shown above.",
+    "fixProof": "Add the TXT record with the exact name and value shown above.",
+    "connected": "Connected address: {{hostname}}",
+    "original": "Sign-in and the team open at {{url}}. You can always use this address directly.",
+    "invalid": "Enter a public domain name without a protocol, port or path.",
+    "inUse": "This domain is already connected to a team.",
+    "retry": "Could not complete the request. Please try again."
   }
 }

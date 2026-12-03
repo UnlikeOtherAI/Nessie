@@ -313,6 +313,12 @@
         "Tillsyn hör till ett team. En medlem under tillsyn i ditt team står inte under tillsyn i organisationens andra team.",
         "Om en medlem under tillsyn blir ägare eller administratör kan ingen längre läsa deras samtal."
       ]
+    },
+    "enterprise": {
+      "title": "Använd teamets egen adress",
+      "steps": [
+        "Spara domänen under Admin → Enterprise, lägg till DNS-posterna som visas och testa DNS. Teamets ursprungliga adress fungerar fortfarande."
+      ]
     }
   }
 }
