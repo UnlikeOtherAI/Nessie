@@ -87,6 +87,7 @@
       "Nyisd meg a beszélgetés gondolatnaplóját, és ha hozzáférsz az indítóhoz, láthatod, melyik indította el a futást."
     ]
   },
+  "connectedSourceDoorways": "Ha hozzáférsz a forráshoz, nyisd meg az ügynök Indítók lapjáról vagy a futás Indította mezőjéből.",
   "oneTimeStarts": {
     "title": "Egyszeri indítások",
     "text": "Egy teendő vagy telepített munkafolyamat indításakor egyszeri kézbesítés jelenik meg az Adminisztráció → Automatizálások alatt. Nyissa meg a kézi indítót a megtekintéséhez. Az eredményt és az elindított további munkákat az eredeti futásnál találja. A csevegés szokásos üzeneteihez nincs szükség indítóra."

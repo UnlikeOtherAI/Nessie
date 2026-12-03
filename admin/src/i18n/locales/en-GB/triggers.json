@@ -1004,6 +1004,8 @@
     }
   },
   "managedSource": {
+    "title": "Connected sources",
+    "guestBooking": "Guest booking",
     "responder": "Clients channel responder",
     "service": "Clients service request",
     "inbound": "Incoming agent email"

@@ -87,6 +87,7 @@
       "Öffne das Denkprotokoll im Gespräch. Dort siehst du, welcher Auslöser den Lauf gestartet hat, sofern du darauf zugreifen kannst."
     ]
   },
+  "connectedSourceDoorways": "Wenn du Zugriff auf die Quelle hast, öffne sie im Tab „Auslöser“ des Agenten oder im Lauf unter „Gestartet von“.",
   "oneTimeStarts": {
     "title": "Einmalige Starts",
     "text": "Wenn Sie eine Aufgabe oder einen installierten Workflow starten, erscheint unter Verwaltung → Automatisierungen eine einmalige Zustellung. Öffnen Sie den manuellen Auslöser, um sie zu sehen. Im ursprünglichen Lauf finden Sie das Ergebnis und die daraus gestarteten Arbeiten. Eine gewöhnliche Chatnachricht braucht keinen Auslöser."

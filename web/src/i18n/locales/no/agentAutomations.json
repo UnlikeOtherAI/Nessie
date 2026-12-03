@@ -87,6 +87,7 @@
       "Åpne tankeloggen i samtalen for å se hvilken utløser som startet kjøringen, hvis du har tilgang til den."
     ]
   },
+  "connectedSourceDoorways": "Hvis du har tilgang til kilden, åpner du den fra agentens Utløsere-fane eller fra Startet av i kjøringen.",
   "oneTimeStarts": {
     "title": "Engangsstart",
     "text": "Når du starter en oppgave eller en installert arbeidsflyt, registreres en engangslevering under Administrasjon → Automatiseringer. Åpne den manuelle utløseren for å se leveringen. Resultatet og arbeid den startet, finner du i den opprinnelige kjøringen. En vanlig chatmelding krever ingen utløser."

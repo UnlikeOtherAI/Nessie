@@ -87,6 +87,7 @@
       "Ava vestluses mõttekäigu logi, et näha, milline päästik käivituse algatas, kui sul on sellele juurdepääs."
     ]
   },
+  "connectedSourceDoorways": "Kui sul on allikale juurdepääs, ava see agendi vahekaardilt Päästikud või käivituse jaotisest Käivitas.",
   "oneTimeStarts": {
     "title": "Ühekordsed käivitused",
     "text": "Ülesande või paigaldatud töövoo käivitamine salvestab ühekordse edastuse jaotises Haldus → Automatiseerimised. Selle nägemiseks avage käsitsi käivitatav päästik. Tulemust ja alanud töid näete algse käituse juures. Tavaline vestlussõnum ei vaja päästikut."

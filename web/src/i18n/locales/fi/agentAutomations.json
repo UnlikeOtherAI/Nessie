@@ -87,6 +87,7 @@
       "Avaa keskustelun ajatusloki nähdäksesi, mikä käynnistin aloitti ajon, jos sinulla on siihen käyttöoikeus."
     ]
   },
+  "connectedSourceDoorways": "Jos sinulla on pääsy lähteeseen, avaa se agentin Käynnistimet-välilehdeltä tai ajon Käynnistäjä-kohdasta.",
   "oneTimeStarts": {
     "title": "Kertakäynnistykset",
     "text": "Kun käynnistät tehtävän tai asennetun työnkulun, Hallinta → Automaatiot kirjaa kertaluonteisen toimituksen. Avaa manuaalinen käynnistin nähdäksesi sen. Alkuperäisestä ajosta näet tuloksen ja sen käynnistämät työt. Tavallinen chatviesti ei tarvitse käynnistintä."

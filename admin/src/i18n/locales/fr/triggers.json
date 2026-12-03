@@ -1004,6 +1004,8 @@
     }
   },
   "managedSource": {
+    "title": "Sources connectées",
+    "guestBooking": "Réservation des invités",
     "responder": "Agent de réponse dans Clients",
     "service": "Demande de service dans Clients",
     "inbound": "E-mail entrant de l’agent"

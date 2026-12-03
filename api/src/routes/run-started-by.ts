@@ -7,6 +7,7 @@ import { createApiResponse, parseInput } from '../lib/api.js'
 import { findThreadForUser } from '../services/message-read-state.js'
 import { loadRunForActor } from '../services/run-access.js'
 import { canUserReadRunBasis } from '../services/run-disclosure.js'
+import { createManagedRunSourceReader, type ManagedRunSource } from '../services/managed-run-source.js'
 import { createTriggerReader } from './trigger-readable.js'
 import type { RouteDeps } from './types.js'
 
@@ -26,9 +27,12 @@ export const loadRunStartedBy = async (
     uoaIdentity: actor.actionContext.uoaIdentity,
   }
   const readTrigger = createTriggerReader(deps)
+  const managedSources = createManagedRunSourceReader(deps, actor)
   const visited = new Set<string>()
-  type DisplaySource = { name: string | null; privateManualStart?: boolean }
-  const evidence = new Map<string, DisplaySource & { triggerId: string; deliveryId: string }>()
+  type TriggerSource = { name: string | null; privateManualStart?: boolean }
+  type DisplaySource = { trigger: TriggerSource } | { managedSource: ManagedRunSource }
+  const evidence = new Map<string, (TriggerSource & { triggerId: string; deliveryId: string })
+    | { managedSource: ManagedRunSource }>()
   const triggerSources = new Map<string, DisplaySource | null>()
   let runId: string | null = firstRunId
   while (runId && !visited.has(runId) && visited.size < 64) {
@@ -87,13 +91,19 @@ export const loadRunStartedBy = async (
         if (!triggerId) continue
         if (!triggerSources.has(triggerId)) {
           const readable = await readTrigger(actor, triggerId)
-          triggerSources.set(triggerId, readable ? {
-            name: readable.record.name ?? null,
-            ...(readable.record.privateManualStart ? { privateManualStart: true } : {}),
-          } : null)
+          if (readable) {
+            triggerSources.set(triggerId, { trigger: {
+              name: readable.record.name ?? null,
+              ...(readable.record.privateManualStart ? { privateManualStart: true } : {}),
+            } })
+          } else {
+            const managedSource = await managedSources.forTrigger(triggerId)
+            triggerSources.set(triggerId, managedSource ? { managedSource } : null)
+          }
         }
         const source = triggerSources.get(triggerId)
-        if (source) evidence.set(deliveryId, { deliveryId, triggerId, ...source })
+        if (source) evidence.set(deliveryId, 'trigger' in source
+          ? { deliveryId, triggerId, ...source.trigger } : source)
       }
     }
     runId = lineage.continuationOfRunId ?? lineage.restartOfRunId ?? lineage.delegationInvocation?.parentRunId

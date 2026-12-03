@@ -87,6 +87,7 @@
       "Open het denklogboek in het gesprek om te zien welke trigger de uitvoering heeft gestart, als je er toegang toe hebt."
     ]
   },
+  "connectedSourceDoorways": "Als je toegang hebt tot de bron, open je die via het tabblad Triggers van de agent of via Gestart door bij de uitvoering.",
   "oneTimeStarts": {
     "title": "Eenmalige starts",
     "text": "Als je een taak of geïnstalleerde workflow start, wordt in Beheer → Automatiseringen een eenmalige levering vastgelegd. Open de handmatige trigger om die te bekijken. In de oorspronkelijke uitvoering vind je het resultaat en het werk dat daaruit voortkwam. Een gewoon chatbericht heeft geen trigger nodig."

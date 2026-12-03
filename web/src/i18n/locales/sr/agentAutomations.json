@@ -87,6 +87,7 @@
       "Отворите запис тока размишљања у разговору да видите који је окидач покренуо извршавање, ако му имате приступ."
     ]
   },
+  "connectedSourceDoorways": "Ако имате приступ извору, отворите га на картици Окидачи агента или у одељку Покренуо у приказу извршавања.",
   "oneTimeStarts": {
     "title": "Jednokratna pokretanja",
     "text": "Pokretanje obaveze ili instaliranog toka rada beleži jednokratnu isporuku u Administracija → Automatizacije. Otvorite ručni okidač da je vidite. Rezultat i poslove koje je pokrenulo pogledajte u prvobitnom izvršenju. Obična poruka u razgovoru ne zahteva okidač."

@@ -1004,6 +1004,8 @@
     }
   },
   "managedSource": {
+    "title": "Verbundene Quellen",
+    "guestBooking": "Gastbuchung",
     "responder": "Antwort-Agent für Kunden",
     "service": "Serviceanfrage in Kunden",
     "inbound": "Eingehende E-Mail an Agenten"

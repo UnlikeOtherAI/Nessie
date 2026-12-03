@@ -87,6 +87,7 @@
       "Obre el registre del procés de pensament de la conversa per veure quin activador ha iniciat l’execució, si hi tens accés."
     ]
   },
+  "connectedSourceDoorways": "Si tens accés a la font, obre-la des de la pestanya Activadors de l’agent o des d’Iniciat per a l’execució.",
   "oneTimeStarts": {
     "title": "Execucions puntuals",
     "text": "Quan inicies una tasca pendent o un flux de treball instal·lat, se’n registra un lliurament únic a Administració → Automatitzacions. Obre el disparador manual per veure’l. Consulta l’execució original per veure’n el resultat i el treball que ha iniciat. Enviar un missatge normal al xat no requereix cap disparador."

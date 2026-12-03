@@ -87,6 +87,7 @@
       "Apri il registro del ragionamento nella conversazione per vedere quale attivatore ha avviato l’esecuzione, se puoi accedervi."
     ]
   },
+  "connectedSourceDoorways": "Se hai accesso alla fonte, aprila dalla scheda Trigger dell’agente o dalla sezione Avviato da dell’esecuzione.",
   "oneTimeStarts": {
     "title": "Avvii una tantum",
     "text": "L’avvio di un’attività o di un flusso di lavoro installato registra un invio una tantum in Amministrazione → Automazioni. Apri il trigger manuale per visualizzarlo. Nell’esecuzione originale trovi il risultato e le attività avviate. Un normale messaggio in chat non richiede un trigger."
