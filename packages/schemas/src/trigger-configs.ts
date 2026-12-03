@@ -47,11 +47,19 @@ const untilField = z
  * in it: it is one choice for the trigger, not a setting of a type.
  */
 export const TRIGGER_VISIBILITY_RULE =
-  '"private": only the person asking sees the trigger, and its runs act as them, with their access to files '
-  + 'and connected accounts. "team": everybody who can use the agent sees it, and its runs act as the agent, '
-  + 'with the access the agent has in the team. Left out, a schedule is private and anything else is team. '
-  + 'Chosen for manual, scheduled, interval, webhook and open event triggers; a ticket, document or catalogue '
-  + 'event trigger is always team, and a trigger of the Personal Assistant or of a private agent is always private.'
+  '"private": only the owner sees the trigger, and automatic runs act as them, with their access to files '
+  + 'and connected accounts. "team": the trigger follows team access, and automatic runs act as the agent, '
+  + 'with the access the agent has in the team.'
+
+export const TRIGGER_CREATE_VISIBILITY_DESCRIPTION = `${TRIGGER_VISIBILITY_RULE} On a shared agent, scheduled and `
+  + 'interval triggers default to private. Manual, ordinary webhook and open event triggers default to team. '
+  + 'The Personal Assistant is always private. A private agent’s selectable triggers are private. '
+  + 'Ticket, document, catalogue event and Sentry webhook triggers are team-wide.'
+
+export const TRIGGER_UPDATE_VISIBILITY_DESCRIPTION = `${TRIGGER_VISIBILITY_RULE} Omit visibility to keep it. `
+  + 'On a live turn in your private conversation, an eligible trigger made private belongs to you. '
+  + 'Made team-wide, it uses the agent’s team access and you become its payer. '
+  + 'Fixed-scope and email triggers keep their scope.'
 
 /** Deliveries accepted before a change of authority keep their original revision. */
 export const triggerVisibilityRevision = (config: unknown): string | undefined => {

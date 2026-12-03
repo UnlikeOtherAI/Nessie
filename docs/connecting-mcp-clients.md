@@ -272,7 +272,9 @@ its own name. See [Tool sections](standards/paired-agents.md#tool-sections).
   (`nessie_agent_access_get` / `_set`) and computers
   (`nessie_agent_computers_list`, `nessie_agent_computer_access_set`), each
   with the same standing the agent's page asks for. An agent it creates is
-  yours. Its portrait, transferring it, deleting it, mailbox and app grants and
+  yours. Trigger results include their saved visibility and a link to their page.
+  To change an existing trigger between Private and Team-wide, open that link in
+  Nessie. Its portrait, transferring it, deleting it, mailbox and app grants and
   a webhook's signing secret stay in Nessie. A platform super user's
   connection can also read the agents Nessie offers every team
   (`nessie_agent_template_list`, `nessie_agent_template_get`) and save a

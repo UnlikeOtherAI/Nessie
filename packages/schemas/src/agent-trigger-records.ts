@@ -66,7 +66,7 @@ export const CreateAgentTriggerBodySchema = z.object({
   name: z.string().min(1).optional(),
   description: z.string().min(1).optional(),
   enabled: z.boolean().optional(),
-  // Left out, a schedule is its creator's and anything else the team's.
+  // When selectable on a shared agent, schedules and intervals default to private.
   visibility: AgentTriggerVisibilitySchema.optional(),
   config: z.record(z.unknown()).optional(),
   nextRunAt: TimestampSchema.optional(),

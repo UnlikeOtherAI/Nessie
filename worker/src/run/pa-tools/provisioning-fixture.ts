@@ -82,7 +82,8 @@ export const buildContext = (
       ...prisma,
     },
     realtimeTransport: {},
-    run: { id: 'run-1', messageId: 'message-1', threadId: THREAD_ID },
+    run: { id: 'run-1', interactive: true, messageId: 'message-1', threadId: THREAD_ID },
+    runContext: { soleReaderUserId: USER_ID },
     toolCallId: 'call-1',
   }) as unknown as BuiltinToolRuntimeContext
 
