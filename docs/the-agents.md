@@ -1523,7 +1523,7 @@ Triggers are first-class records. An agent may have zero, one, or many triggers.
 
 ### Private and team-wide
 
-Every trigger is private or team-wide. A private trigger's owner alone can read and change it. Its automatic runs use the owner's access to files and connected accounts. Anyone who can use the agent in its team can see a team-wide trigger, and its automatic runs use the agent's own access. Pressing **Run** uses the signed-in person's access. A person chooses on a shared agent for `manual`, `scheduled`, `interval`, `webhook` and open `event` triggers. Schedules default to private and the other types default to team-wide. See [trigger visibility](standards/trigger-visibility.md) for the full rules.
+Private triggers are visible only to their owner where they have access to the trigger surface. Their automatic runs carry that owner's identity and still follow resource grants and disclosure rules. Organisation owners and admins see the team-wide triggers they can access and their own private triggers in Admin lists. Team-wide automatic runs normally use the agent's access. Sentry uses the authoriser's access to the destination project. **Run now** uses the signed-in person's access. On a shared agent the editor offers a choice for manual triggers, schedules, intervals, generic webhooks and open events. Schedules and intervals start private by default. See [trigger visibility](standards/trigger-visibility.md) for the full rules.
 
 ### Trigger Config Examples
 
@@ -1890,7 +1890,7 @@ The agent detail page in admin shows:
 - **Webhook secrets** are generated server-side (32 bytes, base64url), returned once on creation, stored as bcrypt hash. Cannot be retrieved — only rotated.
 - **Event subscriptions** respect org/project boundaries. An agent in project A cannot subscribe to events from project B.
 - **Scheduled agents** inherit all existing permission constraints: tool policy, budget limits, approval gates.
-- **A trigger's visibility decides whose access its automatic runs have.** A private trigger runs as its owner, and a team-wide trigger runs as the agent ([trigger visibility](standards/trigger-visibility.md)).
+- **Automatic run authority follows the trigger's saved identity.** See [trigger visibility](standards/trigger-visibility.md) for the private, team-wide and integration-specific rules.
 - **Manual trigger** via API requires the caller to have `agent:trigger` permission on the target agent.
 - **Webhook IP allowlisting** is optional but recommended for known sources (GitHub, Stripe, etc.).
 - **Rate limits** prevent webhook flood attacks from creating unbounded runs.

@@ -251,7 +251,7 @@
       "Sagatavošana nenosūta neko. Izejošās ziņas var lasīt ikviens komandā, bet tās ziņas var sūtīt tikai persona, kas var atbildēt šajā kanālā.",
       "Aģenta izpēte darbojas ar tā modeli un izmanto jūsu komandas kredītus, ja vien tā modelis nedarbojas datorā, kas ir jūsu: skatiet <localModels>MI modeļi jūsu pašu datoros</localModels>.",
       "Izejošās ziņas ir paredzētas katrai personai atsevišķi. Lai nosūtītu tādu pašu ziņu visam sarakstam, izmantojiet sazināšanās izsūtni: skatiet <outreach>Sazināšanās un izejošās ziņas</outreach>.",
-      "Aģents lasa savu kanālu Izejošās ziņas katrā sarakstā, arī to, kas nosūtīts, vai tas ir ticis galā un vai klients atbildējis. Tā plānotais darbs var lasīt arī Klientus, tāpēc iknedēļas pārskatam neviena klātbūtne nav vajadzīga. Klientu ierakstus plānotajā darbā lasa kā cilvēks, kas izveidoja grafiku.",
+      "Aģents lasa savu kanālu Izejošās ziņas katrā sarakstā, arī to, kas nosūtīts, vai tas ir ticis galā un vai klients atbildējis. Iknedēļas klientu ierakstu pārskatam izmantojiet privātu grafiku. Tā īpašniekam jābūt piekļuvei ierakstiem un jāapstiprina uzdevums un vieta, kur aģents publicēs rezultātus.",
       "Izejošajās ziņās ir e-pasta un teksta ziņas. Pirmā ziņa uzņēmumam Facebook vai Instagram tā vietā iziet no komandas pārlūkprogrammas, kamēr jūs esat kopā ar aģentu projekta sarunā. Aģents parāda jums kontu un precīzos vārdus un sūta tikai pēc jūsu piekrišanas. Nessie pirms sūtīšanas vairs nejautā, tāpēc izlasiet vārdus, pirms piekrītat. Tas sūta pa vienai ziņai, nekad ne partijās un ne pēc grafika. Komandas pārlūkprogrammai vajadzīga īpašnieka vai administratora atļauja: skatiet <browsers>aģenti ar pārlūkprogrammu</browsers>."
     ]
   }

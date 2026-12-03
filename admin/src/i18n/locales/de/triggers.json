@@ -40,15 +40,15 @@
     "done": "Erledigt"
   },
   "detail": {
-    "takeOverOwner": "Dieser Zeitplan gehört einer anderen Person. Übernehmen Sie ihn ausdrücklich, um ihn als Sie selbst auszuführen.",
-    "takeOverTeam": "Ihr aktives Team unterscheidet sich von dem Team, in dem dieser Zeitplan erstellt wurde. Wechseln Sie zurück, um ihn erneut zu autorisieren, oder übernehmen Sie ihn hier.",
+    "takeOverOwner": "Eine andere Person hat diesen Auslöser autorisiert. Übernehmen Sie die Autorisierung, damit er wieder mit den Rechten des Agenten ausgeführt wird.",
+    "takeOverTeam": "Wechseln Sie in das Team, in dem dieser Auslöser eingerichtet wurde, um ihn erneut zu autorisieren.",
     "back": "Zurück zu Auslösern",
     "trigger": "Auslöser",
     "notFound": "Dieser Auslöser wurde nicht gefunden. Vielleicht wurde er gelöscht.",
     "loadFailed": "Auslöser konnten nicht geladen werden.",
-    "accessDenied": "Dieser Auslöser konnte nicht geöffnet werden. Nur Eigentümer, Administratoren und die Person, die ihn eingerichtet hat, dürfen ihn öffnen.",
+    "accessDenied": "Dieser Auslöser konnte nicht geöffnet werden. Er wurde möglicherweise gelöscht oder Sie haben keinen Zugriff.",
     "loading": "Auslöser wird geladen…",
-    "reauthorizeFailed": "Zeitplan konnte nicht erneut autorisiert werden.",
+    "reauthorizeFailed": "Dieser Auslöser konnte nicht erneut autorisiert werden.",
     "fireFailed": "Auslöser konnte nicht gestartet werden.",
     "deleteFailed": "Auslöser konnte nicht gelöscht werden.",
     "deleteBlocked": "Dieser Auslöser hat eine Zustellhistorie und kann nicht gelöscht werden. Pausieren Sie ihn stattdessen.",
@@ -63,12 +63,13 @@
     "firing": "Wird gestartet…",
     "runNow": "Jetzt starten",
     "readOnly": "Nur Inhaber oder Administratoren der Organisation können diesen Auslöser ändern.",
-    "stopped": "Dieser Zeitplan wurde angehalten",
+    "stopped": "Dieser Auslöser wurde angehalten",
     "takeOver": "Übernehmen und erneut autorisieren",
     "fired": "Auslöser gestartet — der Lauf erscheint unten unter den letzten Zustellungen.",
     "deleteWarning": "Das Löschen eines Auslösers kann nicht rückgängig gemacht werden. Ein Auslöser mit Zustellhistorie kann nicht gelöscht werden; pausieren Sie ihn stattdessen.",
     "deleteTitle": "Diesen Auslöser löschen?",
-    "backToAutomations": "Zurück zu Automatisierungen"
+    "backToAutomations": "Zurück zu Automatisierungen",
+    "takeOverSentry": "Eine andere Person hat diesen Sentry-Webhook autorisiert. Übernehmen Sie die Autorisierung, damit er Ihre Rechte im Zielprojekt nutzen kann."
   },
   "relative": {
     "soon": "in weniger als 1 Min.",
@@ -117,8 +118,8 @@
     "unassigned": "nicht zugewiesen"
   },
   "health": {
-    "uoaIdentityUnverifiable": "Dieser Zeitplan kann die UnlikeOtherAI-Identität, mit der er erstellt wurde, nicht mehr nachweisen und wurde angehalten. Autorisiere ihn erneut.",
-    "memberInactive": "Die Person, in deren Namen dieser Zeitplan läuft, ist kein aktives Organisationsmitglied mehr. Der Zeitplan wurde angehalten.",
+    "uoaIdentityUnverifiable": "Nessie konnte nicht prüfen, wer diesen Auslöser autorisiert hat. Autorisieren Sie ihn erneut, damit er weiterläuft.",
+    "memberInactive": "Die Person, die diesen Auslöser autorisiert hat, ist kein aktives Mitglied der Organisation mehr.",
     "teamUnreachable": "Das Team, in dem dieser Zeitplan läuft, ist für diese Person nicht mehr erreichbar. Der Zeitplan wurde angehalten.",
     "channelAccessLost": "Die Person, in deren Namen dieser Zeitplan läuft, ist nicht mehr im Zielkanal. Füge sie wieder hinzu und setze den Zeitplan fort.",
     "agentChannelAccessLost": "Der Agent ist nicht mehr im Zielkanal. Füge ihn wieder hinzu und setze den Zeitplan fort.",
@@ -1090,9 +1091,15 @@
     "private": "Privat",
     "team": "Teamweit",
     "privateHelp": "Nur Sie sehen diesen Auslöser. Er läuft in Ihrem Namen, sodass der Agent die Dateien und verbundenen Konten nutzen kann, auf die Sie Zugriff haben.",
-    "teamHelp": "Alle, die diesen Agenten nutzen können, sehen diesen Trigger. Automatische Ausführungen verwenden die Zugriffsrechte des Agenten in diesem Team. Wenn du auf Ausführen klickst, gelten deine eigenen Rechte.",
+    "teamHelp": "Inhaber und Administratoren der Organisation mit Zugriff auf den Agenten sehen diesen Auslöser. Automatische Ausführungen nutzen die Rechte des Agenten in diesem Team. Wenn Sie Jetzt starten wählen, gelten Ihre eigenen Rechte.",
     "privateTitle": "Nur Sie sehen diesen Auslöser, und er läuft mit Ihrem Zugriff",
     "privateFact": "Privat. Nur Sie sehen ihn, und er läuft mit Ihrem Zugriff auf Dateien und verbundene Konten.",
-    "teamFact": "Teamweit. Alle, die den Agenten nutzen können, sehen den Trigger. Automatische Ausführungen verwenden die Rechte des Agenten."
+    "teamFact": "Teamweit. Automatische Ausführungen nutzen die Rechte des Agenten in diesem Team.",
+    "sentryFact": "Teamweit. Bevor Nessie Sentry-Tickets anlegt, prüft es den Zugriff der Person, die den Webhook autorisiert hat, auf das Zielprojekt.",
+    "webhookReconnect": "Dieser Webhook ist jetzt privat. Hinterlegen Sie den neuen API-Schlüssel aus Erweitert in Ihrer Integration. Der bisherige Schlüssel funktioniert nicht mehr.",
+    "webhookSignedReconnect": "Dieser Webhook ist jetzt privat. Hinterlegen Sie das neue Signaturgeheimnis in Ihrer Integration. Das bisherige Geheimnis funktioniert nicht mehr.",
+    "webhookSigningSecret": "Neues Signaturgeheimnis",
+    "webhookSigningSecretHelp": "Geben Sie ein anderes Signaturgeheimnis mit mindestens 16 Zeichen ein. Hinterlegen Sie es nach dem Speichern in der sendenden Integration.",
+    "webhookSigningSecretReused": "Das neue Signaturgeheimnis muss sich vom bisherigen unterscheiden."
   }
 }

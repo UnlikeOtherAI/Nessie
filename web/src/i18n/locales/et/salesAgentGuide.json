@@ -251,7 +251,7 @@
       "Ettevalmistamine ei saada midagi. Väljuvat kasti saavad lugeda kõik meeskonnas, kuid selle sõnumeid saab saata ainult inimene, kes saab selles kanalis vastata.",
       "Agendi uurimine töötab tema mudelil ja kasutab sinu meeskonna krediite, välja arvatud juhul, kui tema mudel töötab sinu arvutis: vaata <localModels>tehisintellekti mudelid oma arvutites</localModels>.",
       "Väljuva kasti sõnumid on igaühele eraldi. Sama sõnumi saatmiseks kogu nimekirjale kasuta väljuvat partiid: vaata <outreach>Väljuvad sõnumid ja väljuv kast</outreach>.",
-      "Agent loeb oma kanalite väljuvat kasti igas loendis, sealhulgas seda, mis on saadetud, kas see jõudis kohale ja kas klient vastas. Tema ajastatud töö saab lugeda ka Kliente, nii et iganädalane ülevaatus ei vaja kedagi kohale. Ajastatud töös loetakse kliendikirjeid ajakava loonud inimesena.",
+      "Agent loeb oma kanalite väljuvat kasti igas loendis, sealhulgas seda, mis on saadetud, kas see jõudis kohale ja kas klient vastas. Kliendikirjete iganädalaseks ülevaatuseks kasuta privaatset ajastust. Selle omanikul peab olema kirjetele ligipääs ning ta peab kinnitama ülesande ja koha, kuhu agent tulemused postitab.",
       "Väljuvas kastis on e-kirjad ja tekstisõnumid. Esimene sõnum ettevõttele Facebookis või Instagramis läheb selle asemel meeskonna brauserist, kui oled agendiga projekti vestluses. Agent näitab sulle kontot ja täpseid sõnu ning saadab alles pärast sinu nõusolekut. Nessie ei küsi enne saatmist uuesti, nii et loe sõnad läbi, enne kui nõustud. Ta saadab ühe sõnumi korraga, mitte kunagi partiidena ega ajakava järgi. Meeskonna brauser vajab omaniku või administraatori luba: vaata <browsers>brauseritega agendid</browsers>."
     ]
   }

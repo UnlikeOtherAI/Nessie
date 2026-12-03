@@ -5,7 +5,7 @@
     "items": [
       "<strong>Fråga i konversationen.</strong> Berätta för en agent vad den ska göra och när, till exempel ”varje måndag kl. 8.00, sammanfatta förra veckans ärenden”, så sparar den schemat själv.",
       "Agentens sida → <strong>Utlösare</strong>: allt som väcker den här agenten, med engångsscheman som redan körts under <strong>Klara</strong>. <strong>Fråga … om ett nytt schema</strong> öppnar din konversation med agenten, som kan ställa in ett schema själv; <strong>Lägg till en utlösare själv</strong> öppnar formuläret för alla slags utlösare.",
-      "<strong>Admin</strong> → <strong>Automatiseringar</strong> → <strong>Scheman och utlösare</strong>: alla utlösare i teamet, med filter för agent, projekt, typ och status.",
+      "<strong>Admin</strong> → <strong>Automatiseringar</strong> → <strong>Scheman och utlösare</strong> — utlösare som du har åtkomst till, med filter för agent, projekt, typ och status.",
       "Din konversation med <strong>Din personliga assistent</strong> → <strong>Utlösare</strong>: de utlösare du har satt upp för din egen assistent. Bara du ser dem.",
       "I en kanal öppnar du <strong>Detaljer</strong> → <strong>Automatiseringar</strong> för att se vad som har ställts in för kanalen.",
       "En projekttavlas kolumninställningar, en dokumentmapp och en postlådas e-postinställningar erbjuder de utlösare som hör dit: ärendeändring, dokumentändring och e-post mottagen."
@@ -49,11 +49,12 @@
   "visibility": {
     "title": "Privat eller för hela teamet",
     "items": [
-      "När du lägger till en utlösare på en delad agent ber <strong>Vem den är till för</strong> dig välja <strong>Privat</strong> eller <strong>Hela teamet</strong>. Ett nytt schema börjar som privat; en webhook, en händelse eller en manuell utlösare börjar som teamets. Du kan ändra valet senare i utlösarens redigerare.",
+      "Välj synlighet när fältet <strong>Vem den är till för</strong> visas. Kataloghändelser och Sentry-webhooks har fast synlighet. Ett nytt schema börjar som privat; en webhook, en händelse eller en manuell utlösare börjar som teamets. Du kan ändra valet senare i utlösarens redigerare.",
       "<strong>Privat</strong> — bara du ser utlösaren och bara du kan ändra den. Den körs som du, så agenten kan använda de filer och anslutna konton som du har åtkomst till.",
-      "<strong>Hela teamet</strong> — alla som kan använda agenten ser utlösaren. Den körs med agentens egen åtkomst i teamet, aldrig med dina personliga filer. Det gäller automatiska körningar. När du trycker på Kör används dina egna åtkomsträttigheter.",
-      "Varje lista med utlösare visar teamets utlösare och dina egna privata. Ingen annan ser en privat utlösare, inte ens en ägare eller administratör i organisationen.",
-      "En personlig assistents utlösare är alltid privata. Utlösare av typen <strong>Ärendeändring</strong> och <strong>Dokumentändring</strong> är alltid för hela teamet."
+      "<strong>Hela teamet</strong> — den körs med agentens egen åtkomst i teamet, aldrig med dina personliga filer. Det gäller automatiska körningar. När du trycker på Kör används dina egna åtkomsträttigheter.",
+      "Organisationens ägare och administratörer ser de teamutlösare som de har åtkomst till och sina egna privata utlösare i listorna. Ingen annan ser en privat utlösare, inte ens en ägare eller administratör i organisationen.",
+      "En personlig assistents utlösare är alltid privata. Utlösare av typen <strong>Ärendeändring</strong> och <strong>Dokumentändring</strong> är alltid för hela teamet.",
+      "När du gör en vanlig webhook privat byts API-nyckeln ut. För osignerade anrop anger du den nya nyckeln i integrationen som ska skicka anropen. För signerade anrop anger du en annan signeringshemlighet när du sparar och ställer in den hos avsändaren."
     ]
   },
   "chat": {
@@ -70,7 +71,7 @@
       "<strong>Kör nu</strong> startar den direkt. Tryck på utlösarens namn för att öppna dess sida, där körningen visas under <strong>Senaste leveranser</strong>.",
       "<strong>Pausa</strong> stoppar den tills du trycker på <strong>Återuppta</strong>. <strong>Redigera</strong> ändrar den. Om du pausar en dokumentutlösare startar inga köade granskningar. När ett schema når sin sluttid kan den sista schemalagda körningen fortfarande genomföras.",
       "Ett schema som är inställt att köras en gång flyttas under <strong>Klara</strong> när dess tid passerat: en rad med när det kördes och hur det slutade. Tryck på raden för att öppna den. För att köra det igen, tryck på <strong>Redigera</strong> på dess sida och ange en ny tid; det går tillbaka bland de aktiva scheman.",
-      "På en agents flik <strong>Utlösare</strong> visas de aktiva utlösarna alltid, ovanför de klara. Listan över klara är sidnumrerad; byt sida längst ned. Under <strong>Automatiseringar</strong> visar filtret <strong>Klara</strong> dem för hela teamet.",
+      "På en agents flik <strong>Utlösare</strong> visas de aktiva utlösarna alltid, ovanför de klara. Listan över klara är sidnumrerad; byt sida längst ned. Under <strong>Automatiseringar</strong> visar filtret <strong>Klara</strong> de klara utlösare som du har åtkomst till.",
       "<strong>Ta bort utlösare</strong> tar bort den för gott. En utlösare som redan har körts kan inte tas bort; pausa den i stället.",
       "När ett schema slutar av sig självt visar dess sida varför och vad du ska göra. <strong>Auktorisera om</strong> startar den igen, när du har åtgärdat orsaken."
     ]
@@ -98,7 +99,7 @@
       "<strong>Avstängd</strong> — någon pausade den, eller så har ett återkommande schema passerat sin tidpunkt för <strong>Stoppa efter</strong>.",
       "<strong>Klar</strong> — den var inställd att köras en gång och tiden har passerat. Den körs inte igen om du inte anger en ny tid.",
       "<strong>Fel</strong> — den har slutat köras; sidan visar varför.",
-      "<strong>Behöver åtgärdas</strong> — den kan inte längre visa vem den kör som, till exempel efter att en inloggning ändrats. Auktorisera om den för att återuppta.",
+      "<strong>Behöver åtgärdas</strong> — Det gick inte att verifiera utlösarens behörighet. Öppna utlösaren och auktorisera den på nytt.",
       "<strong>Kör</strong>, <strong>Lyckades</strong>, <strong>Misslyckades</strong>, <strong>Avbruten</strong> — vad dess senaste körning gör, eller hur den slutade."
     ]
   },

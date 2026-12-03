@@ -5,7 +5,7 @@
     "items": [
       "<strong>Küsi vestluses.</strong> Ütle agendile, mida ja millal teha — „igal esmaspäeval kell 8.00 võta kokku eelmise nädala piletid“ — ning ta salvestab ajastuse ise.",
       "Agendi lehel → <strong>Päästikud</strong>: kõik, mis seda agenti äratab, ja ühekordsed ajastused, mis on juba käivitunud, on loetletud jaotises <strong>Lõpetatud</strong>. <strong>Küsi … uut ajastust</strong> avab vestluse agendiga, kes saab ajastuse ise seadistada; <strong>Lisa päästik ise</strong> avab vormi igat tüüpi päästiku jaoks.",
-      "<strong>Admin</strong> → <strong>Automaatika</strong> → <strong>Ajastused ja päästikud</strong>: kõik meeskonna päästikud, mida saab filtreerida agendi, projekti, tüübi ja oleku järgi.",
+      "<strong>Admin</strong> → <strong>Automaatika</strong> → <strong>Ajastused ja päästikud</strong> — päästikud, millele sul on ligipääs, mida saab filtreerida agendi, projekti, tüübi ja oleku järgi.",
       "Sinu <strong>isikliku assistendi</strong> vestlus → <strong>Päästikud</strong>: sinu assistendi jaoks seadistatud päästikud. Neid näed ainult sina.",
       "Kanalis ava <strong>Details</strong> → <strong>Automations</strong>, et näha, mis on selle kanali jaoks seadistatud.",
       "Projektitahvli veergude seadistused, dokumendikaust ja postkasti e-posti seaded pakuvad päästikuid, mis neisse kuuluvad: pileti muutus, dokumendi muutus ja saabunud e-kiri."
@@ -49,11 +49,12 @@
   "visibility": {
     "title": "Privaatne või kogu meeskonnale",
     "items": [
-      "Kui lisad jagatud agendile päästiku, küsib väli <strong>Kellele see on</strong>, kas see on <strong>Privaatne</strong> või <strong>Kogu meeskonnale</strong>. Uus ajastus algab privaatsena; veebikonks, sündmus või käsitsi päästik algab meeskonna omana. Valikut saad hiljem päästiku redaktoris muuta.",
+      "Vali nähtavus, kui kuvatakse väli <strong>Kellele see on</strong>. Kataloogi sündmustel ja Sentry veebikonksudel on kindel nähtavus. Uus ajastus algab privaatsena; veebikonks, sündmus või käsitsi päästik algab meeskonna omana. Valikut saad hiljem päästiku redaktoris muuta.",
       "<strong>Privaatne</strong> — päästikut näed ainult sina ja ainult sina saad seda muuta. See töötab sinu nimel, seega saab agent kasutada faile ja ühendatud kontosid, millele sinul on ligipääs.",
-      "<strong>Kogu meeskonnale</strong> — päästikut näevad kõik, kes saavad agenti kasutada. See töötab agendi enda ligipääsuga meeskonnas, mitte kunagi sinu isiklike failidega. See kehtib automaatsete käivituste kohta. Kui vajutad Käivita, kasutatakse sinu juurdepääsuõigusi.",
-      "Iga päästikute loend näitab meeskonna päästikuid ja sinu enda privaatseid. Privaatset päästikut ei näe keegi teine, ka mitte organisatsiooni omanik ega administraator.",
-      "Isikliku assistendi päästikud on alati privaatsed. Päästikud <strong>Pileti muutus</strong> ja <strong>Dokumendi muutus</strong> on alati kogu meeskonnale."
+      "<strong>Kogu meeskonnale</strong> — see töötab agendi enda ligipääsuga meeskonnas, mitte kunagi sinu isiklike failidega. See kehtib automaatsete käivituste kohta. Kui vajutad Käivita, kasutatakse sinu juurdepääsuõigusi.",
+      "Organisatsiooni omanikud ja administraatorid näevad loendites meeskonna päästikuid, millele neil on ligipääs, ning enda privaatseid päästikuid. Privaatset päästikut ei näe keegi teine, ka mitte organisatsiooni omanik ega administraator.",
+      "Isikliku assistendi päästikud on alati privaatsed. Päästikud <strong>Pileti muutus</strong> ja <strong>Dokumendi muutus</strong> on alati kogu meeskonnale.",
+      "Kui muudad tavalise veebikonksu privaatseks, vahetub API-võti. Allkirjastamata päringute korral seadista uus võti integratsioonis, mis peab päringuid saatma. Allkirjastatud päringute korral sisesta salvestamisel teine allkirjastamissaladus ja määra see saatja juures."
     ]
   },
   "chat": {
@@ -70,7 +71,7 @@
       "<strong>Käivita kohe</strong> käivitab selle kohe. Vajuta päästiku nime, et avada tema leht, kus käivitus ilmub jaotisse <strong>Viimased edastused</strong>.",
       "<strong>Peata</strong> seiskab päästiku, kuni vajutad <strong>Jätka</strong>. <strong>Muuda</strong> võimaldab seda muuta. Dokumendipäästiku peatamisel ei käivitu järjekorras olevad ülevaatused. Kui ajakava jõuab määratud lõpuajani, võib viimane kavandatud käivitus siiski toimuda.",
       "Ühekordne ajastus liigub pärast oma aja möödumist jaotisse <strong>Lõpetatud</strong>: üks rida, millal see käivitus ja kuidas lõppes. Vajuta reale, et seda avada. Et see uuesti käivitada, vajuta tema lehel <strong>Muuda</strong> ja anna uus aeg; siis läheb see tagasi aktiivsete ajastuste hulka.",
-      "Agendi vahekaardil <strong>Päästikud</strong> kuvatakse aktiivsed päästikud alati kõik, lõpetatutest eespool. Lõpetatute loend on lehekülgedel; lehtede vahetamine on all. Jaotises <strong>Automaatika</strong> näitab filter <strong>Lõpetatud</strong> neid kogu meeskonna kohta.",
+      "Agendi vahekaardil <strong>Päästikud</strong> kuvatakse aktiivsed päästikud alati kõik, lõpetatutest eespool. Lõpetatute loend on lehekülgedel; lehtede vahetamine on all. Jaotises <strong>Automaatika</strong> näitab filter <strong>Lõpetatud</strong> lõpetatud päästikuid, millele sul on ligipääs.",
       "<strong>Kustuta päästik</strong> eemaldab selle jäädavalt. Päästikut, mis on juba käivitunud, ei saa kustutada; selle asemel peata see.",
       "Kui ajastus peatub iseenesest, ütleb selle leht, miks ja mida teha. <strong>Anna uuesti luba</strong> käivitab selle uuesti, kui oled põhjuse kõrvaldanud."
     ]
@@ -98,7 +99,7 @@
       "<strong>Välja lülitatud</strong> — keegi lülitas selle välja või korduv ajastus ületas oma ajapiiri <strong>Peata pärast</strong>.",
       "<strong>Lõpetatud</strong> — see oli seatud käivituma üks kord ja see aeg on möödas. See ei käivitu enam, kui sa sellele uut aega ei anna.",
       "<strong>Viga</strong> — see on lõpetanud käivitamise; leht ütleb, miks.",
-      "<strong>Vajab tähelepanu</strong> — see ei suuda enam tõendada, kelle nimel ta töötab, näiteks pärast seda, kui sisselogimine muutus. Anna luba uuesti, et jätkata.",
+      "<strong>Vajab tähelepanu</strong> — Päästiku volitust ei õnnestunud kontrollida. Ava päästik ja anna sellele uuesti luba.",
       "<strong>Töötab</strong>, <strong>Õnnestus</strong>, <strong>Ebaõnnestus</strong>, <strong>Tühistatud</strong> — mida tema viimane käitus parasjagu teeb või kuidas see lõppes."
     ]
   },

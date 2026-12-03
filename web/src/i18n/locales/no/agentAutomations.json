@@ -5,7 +5,7 @@
     "items": [
       "<strong>Spør i samtalen.</strong> Si til en agent hva den skal gjøre og når – «hver mandag kl. 08:00, oppsummer forrige ukes saker» – så lagrer den tidsplanen selv.",
       "Agentens side → <strong>Utløsere</strong>: alt som vekker denne agenten, med engangsplanlagte kjøringer som allerede har gått, vist under <strong>Ferdig</strong>. <strong>Spør … om en ny plan</strong> åpner samtalen din med agenten, som selv kan sette opp en plan; <strong>Legg til en utløser selv</strong> åpner skjemaet for alle typer utløsere.",
-      "<strong>Admin</strong> → <strong>Automatisering</strong> → <strong>Tidsplaner og utløsere</strong>: alle utløsere i teamet, med filtre for agent, prosjekt, type og status.",
+      "<strong>Admin</strong> → <strong>Automatisering</strong> → <strong>Tidsplaner og utløsere</strong> — utløsere du har tilgang til, med filtre for agent, prosjekt, type og status.",
       "Samtalen med din <strong>Personlige assistent</strong> → <strong>Utløsere</strong>: utløserne du har satt opp for din egen assistent. Bare du ser dem.",
       "I en kanal åpner du <strong>Detaljer</strong> → <strong>Automatisering</strong> for å se hva som er satt opp for kanalen.",
       "Innstillingene for en kolonne på en prosjekttavle, en dokumentmappe og e-postinnstillingene for en postboks tilbyr utløserne som hører til der: endring av sak, endring av dokument og e-post mottatt."
@@ -49,11 +49,12 @@
   "visibility": {
     "title": "Privat eller for hele teamet",
     "items": [
-      "Når du legger til en utløser på en delt agent, ber <strong>Hvem den er for</strong> deg velge <strong>Privat</strong> eller <strong>Hele teamet</strong>. En ny tidsplan starter som privat; en webhook, en hendelse eller en manuell utløser starter som teamets. Du kan endre valget senere i redigeringen av utløseren.",
+      "Velg synlighet når feltet <strong>Hvem den er for</strong> vises. Kataloghendelser og Sentry-webhooker har fast synlighet. En ny tidsplan starter som privat; en webhook, en hendelse eller en manuell utløser starter som teamets. Du kan endre valget senere i redigeringen av utløseren.",
       "<strong>Privat</strong> — bare du ser utløseren, og bare du kan endre den. Den kjører som deg, så agenten kan bruke filene og de tilkoblede kontoene du har tilgang til.",
-      "<strong>Hele teamet</strong> — alle som kan bruke agenten, ser utløseren. Den kjører med agentens egen tilgang i teamet, aldri med dine personlige filer. Dette gjelder automatiske kjøringer. Når du trykker på Kjør, brukes dine egne tilgangsrettigheter.",
-      "Hver liste over utløsere viser teamets utløsere og dine egne private. Ingen andre ser en privat utløser, ikke engang en eier eller administrator i organisasjonen.",
-      "Utløserne til en Personlig assistent er alltid private. Utløsere av typen <strong>Sakendring</strong> og <strong>Dokumentendring</strong> er alltid for hele teamet."
+      "<strong>Hele teamet</strong> — den kjører med agentens egen tilgang i teamet, aldri med dine personlige filer. Dette gjelder automatiske kjøringer. Når du trykker på Kjør, brukes dine egne tilgangsrettigheter.",
+      "Organisasjonseiere og administratorer ser teamutløserne de har tilgang til, og sine egne private utløsere i listene. Ingen andre ser en privat utløser, ikke engang en eier eller administrator i organisasjonen.",
+      "Utløserne til en Personlig assistent er alltid private. Utløsere av typen <strong>Sakendring</strong> og <strong>Dokumentendring</strong> er alltid for hele teamet.",
+      "Når du gjør en vanlig webhook privat, byttes API-nøkkelen ut. For usignerte forespørsler legger du inn den nye nøkkelen i integrasjonen som skal sende forespørslene. Ved signerte forespørsler oppgir du en annen signeringshemmelighet når du lagrer, og legger den inn hos avsenderen."
     ]
   },
   "chat": {
@@ -70,7 +71,7 @@
       "<strong>Kjør nå</strong> starter den med en gang. Trykk på utløserens navn for å åpne siden, der kjøringen vises under <strong>Nylige leveranser</strong>.",
       "<strong>Pause</strong> stopper den til du trykker på <strong>Fortsett</strong>. <strong>Rediger</strong> endrer den. Når du setter en dokumentutløser på pause, starter ingen gjennomganger som ligger i kø. Når en tidsplan når den fastsatte sluttiden, kan den siste planlagte kjøringen fortsatt gjennomføres.",
       "En plan som er satt til å kjøre én gang, flyttes under <strong>Ferdig</strong> når tidspunktet er passert: én linje med når den kjørte og hvordan den endte. Trykk på linjen for å åpne den. For å kjøre den igjen, trykk på <strong>Rediger</strong> på siden og gi den et nytt tidspunkt; den havner da blant de aktive planene igjen.",
-      "På en agents fane <strong>Utløsere</strong> vises alltid alle aktive utløsere, over de ferdige. Listen over ferdige er delt i sider; bytt side nederst. Under <strong>Automatisering</strong> viser filteret <strong>Ferdig</strong> dem for hele teamet.",
+      "På en agents fane <strong>Utløsere</strong> vises alltid alle aktive utløsere, over de ferdige. Listen over ferdige er delt i sider; bytt side nederst. Under <strong>Automatisering</strong> viser filteret <strong>Ferdig</strong> de ferdige utløserne du har tilgang til.",
       "<strong>Slett utløser</strong> fjerner den for godt. En utløser som allerede har kjørt, kan ikke slettes; sett den på pause i stedet.",
       "Når en plan stopper av seg selv, forklarer siden hvorfor og hva du bør gjøre. <strong>Autoriser på nytt</strong> starter den igjen når du har rettet årsaken."
     ]
@@ -98,7 +99,7 @@
       "<strong>Slått av</strong> — noen satte den på pause, eller en gjentakende plan har passert tidspunktet for <strong>Stopp etter</strong>.",
       "<strong>Ferdig</strong> — den var satt til å kjøre én gang, og det tidspunktet har passert. Den kjører ikke igjen med mindre du gir den et nytt tidspunkt.",
       "<strong>Feil</strong> — den har sluttet å kjøre; siden forklarer hvorfor.",
-      "<strong>Trenger oppmerksomhet</strong> — den kan ikke lenger bevise hvem den kjører som, for eksempel etter at en innlogging er endret. Autoriser den på nytt for å fortsette.",
+      "<strong>Trenger oppmerksomhet</strong> — Kunne ikke bekrefte autorisasjonen for utløseren. Åpne den for å autorisere den på nytt.",
       "<strong>Kjører</strong>, <strong>Vellykket</strong>, <strong>Mislyktes</strong>, <strong>Avbrutt</strong> — hva den siste kjøringen gjør, eller hvordan den endte."
     ]
   },

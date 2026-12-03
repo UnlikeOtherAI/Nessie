@@ -433,8 +433,8 @@ opening hours; it does not export attached files or arbitrary JSON documents.
 An agent on a Clients channel reads what is on it in scheduled runs as in a
 person's ([reading and writing](clients-meta-channels.md#agents)).
 `clients_crm_read` is `safe` and needs no live person; it keeps its explicit
-grant. In a run nobody is live in it reads as the person the run carries: the
-schedule's creator. The worker refuses a run that carries nobody
+grant. In a scheduled run it reads as the private trigger's current owner.
+The worker refuses a run that carries nobody, including a team-wide schedule
 (`clientsReadPerson`). The API admits the carried person only when the run is
 the fire of an active scheduled or interval trigger of this agent into this
 thread, the trigger's saved launch origin names this person in this team, and
@@ -447,15 +447,15 @@ requester-identity refusal and moves the trigger to `needs_reauthorization`
 with one health alert (`readClientsAsPerson`). The person carries only the
 work they approved: a digest of the schedule's instructions and destination,
 named for them (`config.carriedAuthority`, `trigger-carried-authority.ts`), is
-stored when they create the schedule or change it themself, as a signed-in
-person on their own request (the API, a live `schedule_task`, Reauthorize or
-Take over). A change by anybody else — an administrator's edit, a paired
-agent's, an unattended amendment — leaves the old digest; the schedule keeps
+stored when they create, edit or reauthorise the private schedule on their own
+live request. Making a team-wide schedule private also records approval of
+its current work and destination. A change without the owner's live approval,
+such as a paired agent's edit, leaves the old digest. The schedule keeps
 running, but its next carried read finds it does not match, is refused
 `CLIENTS_CARRIED_PERSON_REFUSED`, and the trigger moves to
-`needs_reauthorization`. The editor carries it only by reauthorizing or taking
-it over, an explicit act of their own. A schedule nobody approved this way
-carries nobody. Only reads take this arm: every
+`needs_reauthorization`. The private schedule's owner can reauthorise the
+current work explicitly. Without that approval the schedule cannot read
+Clients records. Only reads take this arm. Every
 record, schema and profile write keeps needing a live person. A record read
 keeps stamping `user:<person>`, so a reply built from it stays restricted in a
 room with other readers. A customer's wake and an untrusted event's wake never
