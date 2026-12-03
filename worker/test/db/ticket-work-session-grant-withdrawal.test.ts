@@ -44,12 +44,20 @@ runDatabaseTest('revoking local ticket access closes unreported and retained ses
     }
     const unreported = await startTicket()
     const retained = await startTicket()
+    const receiptOnly = await startTicket()
     const sessionId = randomUUID()
     const startedAt = new Date().toISOString()
     const origin = { executorId, actorUserId: s.editorId, contextId: retained.contextId, startedAt }
     await prisma.agentTicketWork.update({ where: { id: retained.workId },
       data: { sessionIds: [sessionId], sessionOrigins: { [sessionId]: origin } } })
     await prisma.run.delete({ where: { id: retained.runId } })
+    // The Computer acknowledged the start before the worker recorded a role or the first heartbeat arrived.
+    const receiptOrigin = { ...origin, contextId: receiptOnly.contextId }
+    await prisma.agentTicketWork.update({ where: { id: receiptOnly.workId }, data: { sessionOrigins: {
+      [randomUUID()]: { startReceipt: receiptOrigin, released: false },
+      [randomUUID()]: { startReceipt: { ...receiptOrigin, contextId: randomUUID() }, released: true },
+    } } })
+    await prisma.run.delete({ where: { id: receiptOnly.runId } })
     const unrelatedKey = executorCodingSessionOwnerKey(executorId, { actorUserId: s.editorId, agentId: randomUUID() })
     const report = (keys: string[]) => prisma.executor.update({ where: { id: executorId }, data: { localMcp: [{
       server: 'coding-sessions', available: true, observedAt: startedAt, codingSessions: keys.map(ownerKey => ({
@@ -78,7 +86,7 @@ runDatabaseTest('revoking local ticket access closes unreported and retained ses
     })
     await change('denied')
     assert.ok((await prisma.executorCodingSessionCloseRequest.findUniqueOrThrow({ where: { id: pause.id } })).resolvedAt)
-    const expected = new Set([unreported.ownerKey, retained.ownerKey,
+    const expected = new Set([unreported.ownerKey, retained.ownerKey, receiptOnly.ownerKey,
       executorCodingSessionOwnerKey(executorId, { actorUserId: s.editorId, agentId: s.agentId })])
     const checkPending = async () => {
       const requests = await pending()

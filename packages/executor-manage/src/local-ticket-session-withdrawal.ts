@@ -1,7 +1,7 @@
 import type { Prisma } from '@prisma/client'
 import { executorCodingSessionOwnerKey } from '@nessie/db'
 import { ticketWorkCodingSessionContext } from '@nessie/schemas'
-import { ticketWorkSessionOriginsOf } from './ticket-work-session-origins.js'
+import { ticketWorkSessionOriginsOf, ticketWorkStartReceiptsOf } from './ticket-work-session-origins.js'
 
 /** A session may already be running before its first report, or outlive the run and its binding. */
 export const localTicketSessionKeysForWithdrawal = async (
@@ -30,8 +30,12 @@ export const localTicketSessionKeysForWithdrawal = async (
     const reportedKey = keyFor(ticketWorkCodingSessionContext(ticket.policyId ?? ticket.id, ticket.taskId))
     if (runningKeys.has(reportedKey)) keys.add(reportedKey)
     const origins = ticketWorkSessionOriginsOf(ticket.sessionOrigins)
-    for (const id of ticket.sessionIds) {
-      const origin = origins[id]
+    const receipts = Object.values(ticketWorkStartReceiptsOf(ticket.sessionOrigins))
+    const candidates = [
+      ...ticket.sessionIds.map(id => origins[id]),
+      ...receipts.filter(receipt => !receipt.released).map(receipt => receipt.origin),
+    ]
+    for (const origin of candidates) {
       if (origin?.executorId !== executorId || origin.actorUserId !== actorUserId || !origin.contextId) continue
       const key = keyFor(origin.contextId)
       if (!ticket.endedAt || runningKeys.has(key)) keys.add(key)
