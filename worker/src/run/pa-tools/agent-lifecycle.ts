@@ -1,17 +1,23 @@
-import { isJsonRecord } from '@nessie/runtime'
 import { agentRealtimeScopes, channelInTeamWhere } from '@nessie/db'
 import {
+  EXPLICIT_START_DELIVERY,
+  agentTriggerHolderWhere,
+  agentTriggerScopeWhere,
+  canReadMailRoutingTrigger,
+  checkPolicy,
   deleteAgent,
   deleteAgentTrigger,
-  checkPolicy,
+  hasMailRoutingTrigger,
   isAgentAccessibleToActor,
   isTriggerVisibleTo,
   listAgentTriggers,
   loadChannelForAgentManagement,
+  mailRoutingTriggerVisibility,
   standingPolicyTriggerEditSentence,
   triggerVisibilityOf,
   unbindAgentFromChannel,
   updateAgentTrigger,
+  visibleTriggerWhere,
 } from '@nessie/team-admin'
 import { AgentTriggerStatusSchema, AgentTriggerVisibilitySchema, parseAgentId } from '@nessie/schemas'
 import { z } from 'zod'
@@ -55,8 +61,14 @@ export const runAgentTriggerListTool = async (
   await assertOwnTriggerScope(context, member, agentId)
   if (operatorProjectId) await assertAgentOfProject(context, agentId, operatorProjectId)
   const ownPrivate = canManagePrivateTriggersInConversation(context, member)
+  const holder = { authorUserId: null, viewerUserId: ownPrivate ? member.userId : null } as const
+  const conversationVisibility = visibleTriggerWhere(holder.viewerUserId)
+  // Mailbox entitlement adds an account gate. The tool still needs the trigger's conversation audience.
+  const mailboxRules = await mailRoutingTriggerVisibility(context.prisma, member, {
+    AND: [agentTriggerHolderWhere(agentId, holder, false), conversationVisibility],
+  })
   const records = await listAgentTriggers(context.prisma, agentId, {
-    authorUserId: null, viewerUserId: ownPrivate ? member.userId : null,
+    ...holder, mailboxRules: { AND: [conversationVisibility, mailboxRules] },
   })
   const scoped = face === 'project_operator' ? new Set((await context.prisma.agentTrigger.findMany({
     where: { agentId, targetChannel: { AND: [channelInTeamWhere(member.teamId),
@@ -99,25 +111,29 @@ export const runAgentTriggerUpdateTool = async (
   const { member, operatorProjectId } = await resolveOperatorAwareMember(context, 'agent_trigger_update')
   requireOrganizationAdminMember(member, 'update an agent’s trigger')
   const viewerUserId = canManagePrivateTriggersInConversation(context, member) ? member.userId : null
+  const triggerScope = { organizationId: member.organizationId, triggerId: args.triggerId, viewerUserId }
   const trigger = await context.prisma.agentTrigger.findFirst({
     where: {
-      id: args.triggerId,
+      ...agentTriggerScopeWhere(triggerScope),
       agent: { organizationId: member.organizationId },
+      deliveries: { none: { source: EXPLICIT_START_DELIVERY } },
     },
   })
+  const mailboxRouting = hasMailRoutingTrigger(trigger?.config)
   // Somebody else's private trigger is not found, exactly as a missing one.
   if (!trigger?.agentId || !isTriggerVisibleTo(trigger, viewerUserId) || !await isAgentAccessibleToActor(
     context.prisma,
     member.actorContext,
     trigger.agentId,
-  )) {
+  ) || (mailboxRouting && !await canReadMailRoutingTrigger(context.prisma, member, trigger))) {
     throw new Error('Trigger not found.')
   }
   const visibility = triggerVisibilityOf(trigger)
   const visibilityChanged = args.visibility !== undefined && args.visibility !== visibility
+  const actor = context.actorContext.actor
+  const ownLiveTurn = context.run?.interactive === true && actor.actorType === 'user' && actor.actorId === member.userId
   if (visibilityChanged) {
-    const actor = context.actorContext.actor
-    if (context.run?.interactive !== true || actor.actorType !== 'user' || actor.actorId !== member.userId) {
+    if (!ownLiveTurn) {
       throw new Error('Changing who a trigger belongs to requires the requesting person’s own live turn.')
     }
     if (!viewerUserId) throw new Error(PRIVATE_TRIGGER_CONVERSATION_REQUIRED)
@@ -135,16 +151,12 @@ export const runAgentTriggerUpdateTool = async (
   // other type answers null. The live requester is the editor, asked whether
   // they can read a document trigger's space.
   if ((args.targetChannelId !== undefined || args.targetThreadId !== undefined)
-    && isJsonRecord(trigger.config) && isJsonRecord(trigger.config['mailboxRouting']) && !context.run?.interactive) {
-    throw new Error('Changing a shared email destination requires a live requester.')
+    && mailboxRouting && !ownLiveTurn) {
+    throw new Error('Changing a shared email destination requires the requesting person’s own live turn.')
   }
   const uoaIdentity = member.actorContext.actionContext.uoaIdentity
   const launchOrigin = visibilityChanged ? captureChatTriggerOrigin(member) : undefined
-  const updated = await updateAgentTrigger(context.prisma, {
-    organizationId: member.organizationId,
-    triggerId: trigger.id,
-    viewerUserId,
-  }, args, {
+  const updated = await updateAgentTrigger(context.prisma, triggerScope, args, {
     actorContext: member.actorContext,
     actor: { requestId: member.actorContext.actionContext.requestId, userId: member.actorContext.actor.actorId },
     editor: { userId: member.userId, ...(uoaIdentity ? { uoaIdentity } : {}) },
@@ -156,7 +168,7 @@ export const runAgentTriggerUpdateTool = async (
   await emitWorkerAuditEvent(context.prisma, member.actorContext, {
     action: 'trigger.updated',
     metadata: { fields: Object.keys(args).filter((key) => key !== 'triggerId'),
-      triggerAuditVisibility: triggerVisibilityOf(trigger) === 'private' ? 'private' : updated.visibility,
+      triggerAuditVisibility: visibility === 'private' ? 'private' : updated.visibility,
       ...(visibilityChanged ? { visibility: updated.visibility } : {}) },
     outcome: 'success',
     resourceId: trigger.id,
@@ -190,10 +202,12 @@ export const runAgentTriggerDeleteTool = async (
   const { member, operatorProjectId } = await resolveOperatorAwareMember(context, 'agent_trigger_delete')
   requireOrganizationAdminMember(member, 'delete another agent’s trigger')
   const viewerUserId = canManagePrivateTriggersInConversation(context, member) ? member.userId : null
+  const triggerScope = { organizationId: member.organizationId, triggerId, viewerUserId }
   const trigger = await context.prisma.agentTrigger.findFirst({
     where: {
-      id: triggerId,
+      ...agentTriggerScopeWhere(triggerScope),
       agent: { organizationId: member.organizationId },
+      deliveries: { none: { source: EXPLICIT_START_DELIVERY } },
     },
     select: {
       agentId: true, config: true, id: true, scopeProjectId: true,
@@ -204,16 +218,12 @@ export const runAgentTriggerDeleteTool = async (
     context.prisma,
     member.actorContext,
     trigger.agentId,
-  )) {
+  ) || (hasMailRoutingTrigger(trigger.config) && !await canReadMailRoutingTrigger(context.prisma, member, trigger))) {
     throw new Error('Trigger not found.')
   }
   await assertOwnTriggerScope(context, member, trigger.agentId, trigger, false)
   if (operatorProjectId) await assertOperatorTriggerUpdateScope(context, { args: {}, operatorProjectId, trigger })
-  if (!await deleteAgentTrigger(context.prisma, {
-    organizationId: member.organizationId,
-    triggerId,
-    viewerUserId,
-  }, {
+  if (!await deleteAgentTrigger(context.prisma, triggerScope, {
     actor: { requestId: member.actorContext.actionContext.requestId, userId: member.actorContext.actor.actorId },
   })) {
     throw new Error('Trigger with delivery history cannot be deleted.')
