@@ -56,7 +56,8 @@ export type GlobalAgentBriefInput = {
   destinationChannelId: string
   /** Distinguishes a redelivery of the same request from a fresh one. */
   idempotencyKey: string
-  launchParentRunId?: string
+  handoff?: Pick<Prisma.AgentHandoffRequestUncheckedCreateInput,
+    'originRunId' | 'fromAgentId' | 'targetSlug' | 'requestedByUserId' | 'cooldownUntil' | 'expiresAt'>
   metadata: Prisma.InputJsonValue
   organizationId: string
   /** Already scoped to the destination DM by the caller. */
@@ -131,13 +132,20 @@ export const deliverGlobalAgentBrief = async (
     select: { id: true },
   })
 
+  if (input.handoff) {
+    await tx.agentHandoffRequest.create({ data: {
+      ...input.handoff, briefMessageId: brief.id, destinationChannelId: input.destinationChannelId,
+      destinationThreadId: input.threadId, organizationId: input.organizationId, targetAgentId: input.agentId,
+    } })
+  }
+
   const claim = await queue.claimThreadRunOrPend(tx, {
     agentId: input.agentId,
     pending: {
       actorContext: requesterActorContext,
       channelId: input.destinationChannelId,
       interactive: true,
-      launchParentRunId: input.launchParentRunId,
+      launchParentRunId: input.handoff?.originRunId,
       messageId: brief.id,
       triggerDeliveryId,
     },
@@ -150,7 +158,7 @@ export const deliverGlobalAgentBrief = async (
   const run = await tx.run.create({
     data: {
       agentId: input.agentId,
-      launchParentRunId: input.launchParentRunId,
+      launchParentRunId: input.handoff?.originRunId,
       replyPlacement: 'channel',
       status: 'pending',
       threadId: input.threadId,

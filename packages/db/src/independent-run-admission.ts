@@ -43,6 +43,10 @@ export const lockRunTriggerContributors = async (tx: Prisma.TransactionClient, r
 
 const launchOrigin = Prisma.sql`
   COALESCE(
+    CASE WHEN c.system_channel_type = 'system_agent' AND origin.message_id IS NOT NULL THEN
+      launch_global_brief_admission(origin.run_id, origin.agent_id, origin.actor_id, origin.message_id,
+        origin.trigger_id, origin.delivery_id, origin.parent_id, t.id, c.id, c.organization_id, fence.cutoff)
+    END,
     launch_mailbox_dispatch_admission(origin.agent_id, origin.actor_id, origin.message_id,
       origin.trigger_id, origin.delivery_id, t.id, c.id, c.organization_id, c.team_id),
     launch_origin_is_admitted(origin.run_id, origin.agent_id, origin.principal_id, origin.actor_id,
