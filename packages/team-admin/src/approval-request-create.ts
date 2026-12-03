@@ -136,6 +136,15 @@ export type PendingApprovalMatch = {
   argsHash: string | null
 }
 
+/** A metadata or placement edit can change the page revision without creating a version. */
+export const reviewedKnowledgePublication = (
+  page: { id: string; revision: number; spaceId: string; title: string }, versionId: string,
+) => ({
+  context: { pageId: page.id, revision: page.revision, spaceId: page.spaceId, title: page.title, versionId },
+  matches: ({ context }: PendingApprovalMatch) => context?.['pageId'] === page.id
+    && context['spaceId'] === page.spaceId && context['revision'] === page.revision && context['versionId'] === versionId,
+})
+
 /**
  * The row, shaped once.
  *

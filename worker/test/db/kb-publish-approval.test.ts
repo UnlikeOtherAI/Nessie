@@ -168,6 +168,9 @@ runDatabaseTest('concurrent publish requests for one draft version open ONE appr
     const context = approval.context as Record<string, unknown>
     assert.equal(context['pageId'], s.pageId)
     assert.equal(context['versionId'], s.versionId)
+    const page = await prisma.knowledgePage.findUniqueOrThrow({ where: { id: s.pageId } })
+    assert.equal(context['revision'], page.revision)
+    assert.equal(context['spaceId'], page.spaceId)
   } finally {
     await cleanup(prisma, s)
   }

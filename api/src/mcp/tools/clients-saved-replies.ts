@@ -74,6 +74,7 @@ const createSavedReply = async (context: McpToolContext, input: z.infer<typeof c
   })
 
   let page: KnowledgePageRecord | null
+  let revision: number
   let versionId: string | null
   if (creationKey) {
     if (!supportsKnowledgeCreationReceipts(provider)) {
@@ -84,21 +85,26 @@ const createSavedReply = async (context: McpToolContext, input: z.infer<typeof c
       return { code: 'KNOWLEDGE_CREATION_CONFLICT', error: 'This creation key belongs to a different draft.' }
     }
     page = result.page
+    revision = result.receipt.createdRevision
     versionId = result.receipt.createdVersionId
     if (page?.spaceId !== spaceId || !isSavedReply(page)) return replyNotFound
     page = (await knowledge.filterReadablePages(destination.viewer, [page]))[0] ?? null
   } else {
     page = await provider.createPage(write)
+    revision = page.revision
     versionId = page.latestVersion?.id ?? null
     await audit(prisma, page)
   }
   if (!page) return replyNotFound
   const href = pageUrl(context, page)
-  if (versionId && page.publishedVersionId === versionId) {
+  if (versionId && page.latestVersion?.id === versionId && page.publishedVersionId === versionId
+    && page.status === 'published' && page.revision === revision + 1) {
     return { page, pageUrl: href, publication: { status: 'published' } }
   }
   const publication = versionId
-    ? await requestMcpDocumentPublication(context, page.id, { expectedVersionId: versionId, expectedSpaceId: spaceId })
+    ? await requestMcpDocumentPublication(context, page.id, {
+      expectedVersionId: versionId, expectedSpaceId: spaceId, expectedRevision: revision,
+    })
     : { error: 'This page has no draft to publish.' }
   return {
     page, pageUrl: href,

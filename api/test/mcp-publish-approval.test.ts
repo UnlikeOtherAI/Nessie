@@ -10,6 +10,8 @@ import {
   PENDING_APPROVALS_PER_REQUESTER,
   resolveApprovalRequest,
 } from '../src/services/approvals.js'
+import { deliverApprovalEffect } from '../src/services/approval-effect-delivery.js'
+import { cleanup, contextFor, publicationResolver, seed } from './mcp-publish-approval-fixture.js'
 import { McpScopeError } from '../src/mcp/scopes.js'
 import { nessieMcpTools } from '../src/mcp/server.js'
 import type { McpToolContext } from '../src/mcp/tool-context.js'
@@ -30,92 +32,6 @@ const tool = (name: string) => {
   assert.ok(found, `${name} is not registered`)
   return found
 }
-
-type Seed = {
-  credentialId: string
-  organizationId: string
-  projectId: string
-  spaceId: string
-  userId: string
-}
-
-const seed = async (prisma: PrismaClient): Promise<Seed> => {
-  const org = await prisma.organization.create({ data: { name: `pub ${randomUUID()}` } })
-  const project = await prisma.project.create({ data: { name: 'p', organizationId: org.id } })
-  const user = await prisma.user.create({
-    data: { displayName: 'Author', email: `pub-${randomUUID()}@example.test` },
-  })
-  await prisma.organizationMember.create({
-    data: { organizationId: org.id, role: 'owner', userId: user.id },
-  })
-  const space = await prisma.knowledgeSpace.create({
-    data: {
-      createdBy: user.id,
-      name: 'Handbook',
-      organizationId: org.id,
-      projectId: project.id,
-      visibility: 'organization',
-    },
-  })
-  // A real credential row: the approval carries an FK to it, so a fake id would
-  // fail at the write rather than at the assertion that matters.
-  const credential = await prisma.agentAccessCredential.create({
-    data: {
-      expiresAt: new Date(Date.now() + 86_400_000),
-      label: 'Claude Code',
-      organizationId: org.id,
-      projectId: project.id,
-      scopes: ['documents_read', 'documents_write'],
-      tokenHash: randomUUID(),
-      tokenPrefix: 'nag1_test',
-      tokenVersion: 0,
-      userId: user.id,
-    },
-  })
-  return {
-    credentialId: credential.id,
-    organizationId: org.id,
-    projectId: project.id,
-    spaceId: space.id,
-    userId: user.id,
-  }
-}
-
-const cleanup = async (prisma: PrismaClient, s: Seed) => {
-  // A team's channel root names its team; let go of it before the team goes.
-  await prisma.project.updateMany({ where: { organizationId: s.organizationId }, data: { teamId: null } })
-  await prisma.organization.delete({ where: { id: s.organizationId } })
-  await prisma.user.delete({ where: { id: s.userId } }).catch(() => undefined)
-  await prisma.$disconnect()
-}
-
-const contextFor = (prisma: PrismaClient, s: Seed): McpToolContext => ({
-  actorContext: AuthorizedActionContextSchema.parse({
-    // The credential marker is what the verifier puts here on a real call, and
-    // it is what the tool pins the approval to.
-    actionContext: { agentCredentialId: s.credentialId, requestId: randomUUID() },
-    actor: { actorId: s.userId, actorType: 'user', roles: ['owner'] },
-    tenant: { organizationId: s.organizationId, projectId: s.projectId },
-  }),
-  encryptionKeyRing: { activeVersion: 'test', keys: { test: 'mcp-publish-encryption-root' } },
-  checkPolicy: async () => ({ allowed: true, reasonCode: 'ALLOWED' }),
-  getTask: async () => null,
-  isProjectAccessibleToActor: async () => true,
-  knowledge: {
-    // A bypass viewer carries no disclosure viewer, so production's version
-    // filter returns every page for it; the fake says the same.
-    buildDisclosureViewer: () => null,
-    buildViewer: async () => ({
-      bypass: true,
-      userId: s.userId,
-      visibleAgentIds: new Set<string>(),
-    }) as never,
-    filterReadablePages: async (_viewer, pages) => [...pages],
-    provider: createNativeKnowledgeProvider(prisma, {}),
-  },
-  prisma,
-  scopes: ['documents_read', 'documents_write'],
-})
 
 runDatabaseTest('publishing opens an approval and leaves the draft a draft', async () => {
   const prisma = new PrismaClient()
@@ -204,27 +120,20 @@ runDatabaseTest('the borrowed account can approve, and that publishes', async ()
       pageId: created.page.id,
     }) as { approvalId: string }
 
-    // The subtle half of the design. This person is the actor the credential
-    // acts as, so if the approval had named *them* as requester the self-
-    // approval guard would refuse here and the draft could never be published
-    // by the only person entitled to publish it.
-    const resolved = await resolveApprovalRequest(
-      prisma,
-      asked.approvalId,
-      AuthorizedActionContextSchema.parse({
-        actionContext: { requestId: randomUUID() },
-        actor: { actorId: s.userId, actorType: 'user', roles: ['owner'] },
-        tenant: { organizationId: s.organizationId, projectId: s.projectId },
-      }),
-      'approved',
-    )
-    assert.ok(resolved && !('error' in resolved && resolved.error), 'the owner must be able to approve')
-
-    const stored = await prisma.knowledgePage.findUniqueOrThrow({
-      select: { status: true },
-      where: { id: created.page.id },
-    })
+    const resolver = await publicationResolver(prisma, s)
+    const resolved = await resolveApprovalRequest(prisma, asked.approvalId, resolver, 'approved')
+    assert.equal(resolved && 'approval' in resolved && resolved.approval?.resolutionNote, 'effect: published')
+    const stored = await prisma.knowledgePage.findUniqueOrThrow({ where: { id: created.page.id } })
     assert.equal(stored.status, 'published')
+    // Model a process loss after the publication commits, before the delivery is acknowledged.
+    await prisma.approvalRequest.update({ where: { id: asked.approvalId }, data: { effectCompletedAt: null } })
+    await deliverApprovalEffect(prisma, asked.approvalId)
+    const replay = await prisma.approvalRequest.findUniqueOrThrow({ where: { id: asked.approvalId } })
+    assert.ok(replay.effectCompletedAt)
+    assert.match(replay.resolutionNote ?? '', /already published$/)
+    assert.equal((await prisma.knowledgePage.findUniqueOrThrow({ where: { id: stored.id } })).revision, stored.revision)
+    assert.equal(await prisma.knowledgeChangeJournal.count({ where: { pageId: stored.id, kind: 'page_published' } }), 1)
+    assert.equal(await prisma.auditLog.count({ where: { resourceId: stored.id, action: 'kb.page.published' } }), 1)
   } finally {
     await cleanup(prisma, s)
   }

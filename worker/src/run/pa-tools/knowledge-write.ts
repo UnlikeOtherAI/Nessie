@@ -8,6 +8,7 @@ import { APPROVAL_ACTIONS } from '@nessie/schemas'
 import {
   APPROVAL_EXPIRY_UNATTENDED_MS,
   createApprovalRequestOnce,
+  reviewedKnowledgePublication,
 } from '@nessie/team-admin'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
 import { buildSpaceViewerPrincipal, resolveRunTeamId } from './access.js'
@@ -391,13 +392,11 @@ export const runKbPublishRequestTool = async (
     action: APPROVAL_ACTIONS.knowledgePagePublish,
     actorContext: context.actorContext,
     channelId: context.channel.id,
-    context: { pageId: page.id, versionId, spaceId: page.spaceId, title: page.title },
+    ...reviewedKnowledgePublication(page, versionId),
     // A person may take days to review a draft and nobody is suspended on the
     // answer — the same week a paired credential's request gets.
     expiresInMs: APPROVAL_EXPIRY_UNATTENDED_MS,
     lockKey: `kb-publish:${organizationId}:${context.agentId}`,
-    matches: (pending) =>
-      pending.context?.['pageId'] === page.id && pending.context?.['versionId'] === versionId,
     // Scoped to the page being decided, not to whatever the session claim
     // happens to carry.
     projectId: page.projectId,
