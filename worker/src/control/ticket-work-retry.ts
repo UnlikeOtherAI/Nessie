@@ -26,7 +26,9 @@ export const reattemptTicketWorkDelivery = async (
   humanAuthorityAdmission?: HumanAuthorityAdmission,
 ): Promise<void> => {
   const parsed = TicketTriggerDeliveryPayloadSchema.safeParse(input.payload)
-  const retry = { reuseDeliveryId: input.reuseDeliveryId, retryCount: input.retryCount, retryLeaseUntil: input.retryLeaseUntil }
+  const retry = {
+    reuseDeliveryId: input.reuseDeliveryId, retryCount: input.retryCount, retryLeaseUntil: input.retryLeaseUntil,
+  }
   if (parsed.success && parsed.data.reminderId) {
     await fireTicketWorkReminder(prisma, parsed.data.reminderId, { retry, humanAuthorityAdmission })
     return

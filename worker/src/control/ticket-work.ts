@@ -121,14 +121,19 @@ const startTicketWork = async (
   const columnId = await lockTicketColumn(tx, task.id)
   const current = await tx.task.findUnique({
     where: { id: task.id }, select: {
-      assigneeAgentId: true, assignmentTriggerIds: true, typeId: true, assignmentRevision: true, projectId: true, boardId: true,
+      assigneeAgentId: true, assignmentTriggerIds: true, typeId: true, assignmentRevision: true,
+      projectId: true, boardId: true,
       externalLink: { select: { localAgentAssignment: true, remoteAssigneeExternalId: true } },
     },
   })
   const assignmentStart = event.eventType === 'assigned' || event.eventType === 'work_start_requested'
   if (assignmentStart) {
     const row = await tx.taskEvent.findUnique({ where: { id: event.id }, select: { payload: true } })
-    const payload = row?.payload as { assignmentRevision?: number; sourceLocalAssignment?: boolean; sourceAssigneeExternalId?: string | null } | null
+    const payload = row?.payload as {
+      assignmentRevision?: number
+      sourceLocalAssignment?: boolean
+      sourceAssigneeExternalId?: string | null
+    } | null
     if ((payload?.assignmentRevision ?? 0) !== current?.assignmentRevision
       || !current || (await resolveTaskHomeBoard(tx, current))?.id !== trigger.config.boardId) {
       return { outcome: 'refused', reason: 'no_longer_applies' }

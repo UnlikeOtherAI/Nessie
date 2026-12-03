@@ -283,7 +283,9 @@ export const dispatchTicketEvent = async (
             { ticketWork: { some: { taskId: event.task.id, status: { in: [...TICKET_WORK_LIVE_STATUSES] } } } },
           ],
         },
-        select: { id: true, agentId: true, config: true, targetChannelId: true, scopeBoardId: true, launchRevision: true },
+        select: {
+          id: true, agentId: true, config: true, targetChannelId: true, scopeBoardId: true, launchRevision: true,
+        },
         orderBy: { createdAt: 'asc' },
       })
     : []
