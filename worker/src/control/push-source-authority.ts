@@ -1,10 +1,10 @@
-import type { PrismaClient } from '@prisma/client'
-import { projectOwningTeamId, resolveChannelOwningTeamId } from '@nessie/db'
+import { Prisma, type PrismaClient } from '@prisma/client'
+import { isTriggerVisibleTo, projectOwningTeamId, resolveChannelOwningTeamId, triggerVisibilityOf } from '@nessie/db'
 
 export type PushAuthorityTarget =
   | { kind: 'comms'; endpointId: string }
   | { kind: 'workflow'; installationId: string }
-  | { kind: 'trigger'; triggerId: string }
+  | { kind: 'trigger'; triggerId: string; healthRevision: number; visibilityRevision: string | null }
   | { kind: 'budget'; scopeType: string; scopeId: string }
   | { kind: 'executor_session'; executorId: string; teamId: string }
   | { kind: 'supervisor_concern'; concernId: string; teamId: string }
@@ -60,8 +60,13 @@ export const readPushSource = async (
     return { teamId, allowed: Boolean(creator || manager), requiresAdmin: false }
   }
   if (target.kind === 'trigger') {
-    const trigger = await prisma.agentTrigger.findUnique({ where: { id: target.triggerId }, select: {
+    const trigger = await prisma.agentTrigger.findUnique({ where: {
+      id: target.triggerId, healthRevision: target.healthRevision,
+      status: { in: ['error', 'needs_reauthorization'] },
+      config: { path: ['visibilityRevision'], equals: target.visibilityRevision ?? Prisma.AnyNull },
+    }, select: {
       agent: { select: { organizationId: true, teamId: true, visibility: true, ownerUserId: true } },
+      agentId: true, config: true, type: true,
       targetChannel: { select: { id: true, organizationId: true } },
       workflowInstallation: { select: { organizationId: true, teamId: true } },
     } })
@@ -70,8 +75,10 @@ export const readPushSource = async (
     if (!trigger || sourceOrg !== organizationId) return null
     const teamId = trigger.agent?.teamId ?? trigger.workflowInstallation?.teamId ?? (trigger.targetChannel
       ? await resolveChannelOwningTeamId(prisma, { organizationId, channelId: trigger.targetChannel.id }) : null)
-    return { teamId, allowed: trigger.agent?.visibility !== 'private' || trigger.agent.ownerUserId === userId,
-      requiresAdmin: trigger.agent?.visibility !== 'private' }
+    const privateAgent = trigger.agent?.visibility === 'private'
+    return { teamId, allowed: isTriggerVisibleTo(trigger, userId)
+      && (!privateAgent || trigger.agent?.ownerUserId === userId),
+    requiresAdmin: !privateAgent && triggerVisibilityOf(trigger) === 'team' }
   }
   if (target.scopeType === 'organization') {
     return target.scopeId === organizationId ? { teamId: null, allowed: true, requiresAdmin: true } : null

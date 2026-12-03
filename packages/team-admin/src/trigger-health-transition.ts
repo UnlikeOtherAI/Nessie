@@ -42,7 +42,7 @@ export const recordTriggerHealthFailureInTransaction = async (
   // so a trigger that keeps failing the same way alerts once, and two
   // concurrent failures of one trigger produce one transition.
   // `IS DISTINCT FROM` because `health_reason` is nullable.
-  const rows = await tx.$queryRaw<Array<{ healthRevision: number }>>(
+  const rows = await tx.$queryRaw<Array<{ healthRevision: number; visibilityRevision: string | null }>>(
     Prisma.sql`
       UPDATE "agent_triggers"
       SET
@@ -59,15 +59,16 @@ export const recordTriggerHealthFailureInTransaction = async (
           "status" <> ${status}::"AgentTriggerStatus"
           OR "health_reason" IS DISTINCT FROM ${input.error.reason}
         )
-      RETURNING "health_revision" AS "healthRevision"
+      RETURNING "health_revision" AS "healthRevision", "config"->>'visibilityRevision' AS "visibilityRevision"
     `,
   )
   // The trigger is off now, so its ticket work ends with it, in this same
   // write — the rule a person's pause follows.
   await endTicketWorkForTrigger(tx, { triggerId: input.triggerId })
 
-  const healthRevision = rows[0]?.healthRevision
-  if (healthRevision === undefined) return null
+  const transition = rows[0]
+  if (!transition) return null
+  const { healthRevision, visibilityRevision } = transition
 
   await enqueueQueueJob(tx, {
     // One job per transition; the consumer's `UserAlert` rows are unique on
@@ -76,6 +77,7 @@ export const recordTriggerHealthFailureInTransaction = async (
     idempotencyKey: `trigger-health:${input.triggerId}:${healthRevision}`,
     payload: {
       healthRevision,
+      ...(visibilityRevision == null ? {} : { visibilityRevision }),
       reason: input.error.reason,
       status,
       triggerId: input.triggerId,

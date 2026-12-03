@@ -2,6 +2,7 @@ import type { Prisma } from '@prisma/client'
 import { COMMS_CUSTOMER_ATTENTION_REASONS } from '@nessie/schemas'
 import { alertReaderWhere, alertAdministratorWhere, type UserAlertVisibilityInput } from './user-alert-authority.js'
 import { readerAlertsWhere } from './user-alert-bounds.js'
+import { visibleTriggerWhere } from './trigger-visibility.js'
 import { visibleKnowledgeSpaceWhere } from './knowledge-space-visibility.js'
 import { userAlertTeamWhere } from './user-alert-team.js'
 import { billingAlertVisibility } from './user-alert-billing.js'
@@ -141,7 +142,15 @@ export const visibleUserAlertWhere = (input: UserAlertVisibilityInput): Prisma.U
       // organisation.
       kind: 'trigger_health',
       trigger: {
-        is: { status: { in: ['error', 'needs_reauthorization'] }, healthAlerts: readerAlertsWhere(input) },
+        is: {
+          status: { in: ['error', 'needs_reauthorization'] },
+          healthAlerts: readerAlertsWhere(input),
+          AND: [visibleTriggerWhere(input.userId), { OR: [
+            { agent: null },
+            { agent: { visibility: 'team' } },
+            { agent: { ownerUserId: input.userId } },
+          ] }],
+        },
       },
     },
     {

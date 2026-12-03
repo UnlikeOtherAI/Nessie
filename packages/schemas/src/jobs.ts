@@ -279,6 +279,8 @@ export type ExecutionEnvironmentTerminateJobPayload = z.infer<
 >
 
 export const TriggerEventDispatchJobPayloadSchema = z.object({
+  /** Original database acceptance time. Older queue rows have no captured time. */
+  acceptedAt: z.string().datetime({ offset: true }).optional(),
   actorContext: AuthorizedActionContextSchema,
   dedupeKey: NonEmptyStringSchema.optional(),
   eventType: NonEmptyStringSchema,

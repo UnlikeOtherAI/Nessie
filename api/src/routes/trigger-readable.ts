@@ -36,12 +36,11 @@ const ticketTriggerAuthorOf = (
 export const createTriggerReader = (deps: Pick<RouteDeps, 'isTriggerAccessibleToActor' | 'prisma'>) =>
   async (actorContext: AuthorizedActionContext, triggerId: string) => {
     if (!TriggerIdSchema.safeParse(triggerId).success) return null
-    const scope = { organizationId: actorContext.tenant.organizationId, triggerId }
-    const operation = triggerOperationScope(actorContext, triggerId)
-    const row = await deps.prisma.agentTrigger.findFirst({ where: triggerOperationWhere(operation) })
+    const scope = triggerOperationScope(actorContext, triggerId)
+    const row = await deps.prisma.agentTrigger.findFirst({ where: triggerOperationWhere(scope) })
     if (!row) return null
     const readCurrent = async (audience?: typeof TRIGGER_ADMIN_AUDIENCE) => {
-      const current = await deps.prisma.agentTrigger.findFirst({ where: triggerOperationWhere(operation,
+      const current = await deps.prisma.agentTrigger.findFirst({ where: triggerOperationWhere(scope,
         triggerRevisionWhere(row), { updatedAt: row.updatedAt }) })
       return current ? { record: mapTriggerRecord(current, audience), scope } : null
     }
