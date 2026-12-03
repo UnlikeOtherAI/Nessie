@@ -102,6 +102,7 @@ export const deliverGlobalAgentBrief = async (
   queue: GlobalAgentBriefQueue,
   input: GlobalAgentBriefInput,
   triggerDeliveryId?: string,
+  messageId?: string,
 ): Promise<GlobalAgentBriefResult> => {
   // A brief is always delivered into a global agent's own home DM, so the run
   // it starts owes that DM's delegated identity. Both callers stamp it before
@@ -121,6 +122,7 @@ export const deliverGlobalAgentBrief = async (
 
   const brief = await tx.message.create({
     data: {
+      id: messageId,
       content: input.content,
       metadata: input.metadata,
       role: 'system',
