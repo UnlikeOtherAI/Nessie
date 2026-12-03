@@ -3,6 +3,7 @@ import { resolve } from 'node:path'
 import { createServer } from 'vite'
 import { ADMIN_PORT, ADMIN_ROOT } from '../navigation/lib/config.mjs'
 import { channels, createSidebarMenuFixtures, ids, me, reorderMailboxes } from './fixtures.mjs'
+import { createSidebarChat } from './native-chat-demo.mjs'
 
 const channel = channels.find(room => room.id === ids.watercooler)
 const thread = channel.defaultThreadId
@@ -30,8 +31,19 @@ function message(id, content, component, metadata, createdAt) {
 }
 const approval = message('00000001-0000-4000-8000-000000000302', 'Publish the meeting notes?',
   'Approval', { approvalGate: gate }, '2026-11-25T10:01:00Z')
+const approvalRecord = {
+  id: gate.approvalId, organizationId: ids.org, projectId: null, teamId: ids.team, channelId: channel.id,
+  taskId: null, runId: null, agentId: ids.cto, agentAccessCredentialId: null, requesterId: ids.user,
+  action: gate.action, reason: approval.content, context: {}, status: gate.status, resolverId: null,
+  resolvedAt: null, resolution: null, resolutionNote: null, requiredApproverRole: null, toolName: null,
+  expiresAt: new Date(Date.now() + 86_400_000).toISOString(),
+  createdAt: approval.createdAt, updatedAt: approval.createdAt,
+}
 const update = message('00000001-0000-4000-8000-000000000301', 'Project update',
   'IntegrationResults', { uiCards: [result] }, '2026-11-25T10:00:00Z')
+// What the phone writes while a person uses the demo: sends, replies, goals and DeepWater plans. It is the
+// Product team's alone; the Billing team gets the API's answer for a thread or research it cannot see.
+const chat = createSidebarChat({ seeds: new Map([[thread, [approval, update]]]) })
 // Two real membership rows exercise the same session rotation used by a local installation.
 const teamNames = new Map([[ids.team, 'Product'], [ids.billingTeam, 'Billing']])
 const invite = { inviteId: 'design-invite', teamId: 'design', organizationId: ids.org,
@@ -45,6 +57,7 @@ const session = (account, selectedTeam) => ({ ...account, user: { ...account.use
 })
 const fixtures = new Map([...teamNames.keys()].map(team => [team, createSidebarMenuFixtures({
   mailboxes: reorderMailboxes,
+  localAgentIds: team === ids.team ? [ids.cto, ids.designer] : [],
   session: account => session(account, team),
   unreadMessages: [{ channelId: channel.id, channelLabel: channel.label, unreadCount: 3,
     latestMessage: { content: update.content, createdAt: update.createdAt },
@@ -70,25 +83,40 @@ const server = await createServer({
           res.writeHead(status, { 'Content-Type': contentType })
           res.end(json === undefined ? body ?? '' : JSON.stringify(json))
         }
-        if (req.method === 'GET') {
-          if (url.pathname === messagesPath) return fulfill({ json: {
-            data: url.searchParams.has('rootMessageId') ? [] : [approval, update], meta: { hasMore: false, nextCursor: null, prevCursor: null },
-          } })
-          if (url.pathname === messagesPath + '/' + approval.id) {
-            return fulfill({ json: { data: { message: approval } } })
-          }
-          if (url.pathname === '/api/threads/' + thread) {
-            return fulfill({ json: { data: { id: thread, channelId: channel.id } } })
-          }
-          if (url.pathname === '/api/approvals/' + gate.approvalId) return fulfill({ json: { data: {
-            id: gate.approvalId, status: gate.status, action: gate.action, context: {}, requestedBy: ids.user,
-          } } })
-        }
-        if (url.pathname === '/api/approvals/' + gate.approvalId + '/resolve') {
-          return fulfill({ status: 409, json: { error: 'This demo approval stays pending.' } })
+        const authorization = req.headers.authorization
+        const selected = authorization === 'Bearer sidebar-menus-fixture'
+          ? ids.team : /^Bearer sidebar-menus-fixture\/([\w-]+)$/.exec(authorization ?? '')?.[1]
+        const product = selected === ids.team
+        const approvalPath = '/api/approvals/' + gate.approvalId
+        const approvalRoutes = [approvalPath, approvalPath + '/resolve', messagesPath + '/' + approval.id]
+        if (!product && approvalRoutes.includes(url.pathname)) {
+          return fulfill({ status: 404, json: { error: { message: 'Approval not found' } } })
         }
         let body = ''
         for await (const chunk of req) body += chunk
+        const chatted = chat.handle({ method: req.method, pathname: url.pathname, query: url.searchParams, body,
+          headers: req.headers, product })
+        if (chatted) return fulfill(chatted)
+        if (req.method === 'GET') {
+          if (url.pathname === '/api/threads/' + thread) {
+            return fulfill({ json: { data: { id: thread, channelId: channel.id } } })
+          }
+          if (url.pathname === approvalPath) return fulfill({ json: { data: approvalRecord } })
+        }
+        if (req.method === 'POST' && url.pathname === approvalPath + '/resolve') {
+          const { resolution, note } = JSON.parse(body || '{}')
+          if (!['approved', 'rejected'].includes(resolution)) {
+            return fulfill({ status: 400, json: { error: { message: 'Invalid resolution' } } })
+          }
+          if (gate.status !== 'pending') {
+            return fulfill({ status: 409, json: { error: { message: 'Approval already resolved' } } })
+          }
+          const now = new Date().toISOString()
+          gate.status = resolution
+          Object.assign(approvalRecord, { status: resolution, resolverId: ids.user, resolvedAt: now,
+            resolution, resolutionNote: note ?? null, updatedAt: now })
+          return fulfill({ json: { data: approvalRecord } })
+        }
         // The native Channels home signs in on its own: authorize, code exchange, refresh, team switch.
         const nativeSession = (team, status = 200) => {
           res.writeHead(status, { 'Content-Type': 'application/json',
@@ -137,7 +165,6 @@ const server = await createServer({
         if (req.method === 'POST' && url.pathname === '/api/team/invitations/' + invite.inviteId + '/accept') {
           return fulfill({ status: 409, json: { error: 'The demo invitation has expired.' } })
         }
-        const selected = req.headers.authorization?.replace(/^Bearer sidebar-menus-fixture\//, '')
         const fixture = fixtures.get(selected) ?? fixtures.get(ids.team)
         // Stars made in the native app stay starred for the life of the demo.
         const favorite = /^\/api\/favorites\/(channel|user|agent|project)\/([0-9a-f-]{36})$/.exec(url.pathname)

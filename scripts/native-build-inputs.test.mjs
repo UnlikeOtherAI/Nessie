@@ -280,15 +280,17 @@ test('edge publication ignores docs, test fixtures and other platforms', () => {
 
 test('the repository lockfile follows native dependency records without unrelated API records', () => {
   const before = readFileSync(new URL('../pnpm-lock.yaml', import.meta.url), 'utf8');
-  const serverKey = "  '@dnd-kit/core@";
-  const start = before.indexOf(serverKey);
-  assert.ok(start >= 0);
-  const after = `${before.slice(0, start)}${before.slice(start).replace('integrity:', 'unrelatedIntegrity:')}`;
+  const changePackageIntegrity = (name) => {
+    // A package can have several versions and can also appear as an override key.
+    const changed = before.replace(/^  '([^'\r\n]+)':\r?\n    resolution: \{integrity: /gm,
+      (header, key) => key.startsWith(`${name}@`) ? `${header}changed-` : header);
+    assert.notEqual(changed, before, `No package integrity found for ${name}`);
+    return changed;
+  };
+  const after = changePackageIntegrity('@dnd-kit/core');
   assert.equal(nativeLockfileChanged(before, after), false);
   assert.equal(nativeLockfileChanged(before, after, 'linux'), false);
-  const sdkStart = before.indexOf("  '@modelcontextprotocol/sdk@");
-  assert.ok(sdkStart >= 0);
-  const native = `${before.slice(0, sdkStart)}${before.slice(sdkStart).replace('integrity:', 'nativeIntegrity:')}`;
+  const native = changePackageIntegrity('@modelcontextprotocol/sdk');
   assert.equal(nativeLockfileChanged(before, native), true);
   assert.equal(nativeLockfileChanged(before, native, 'linux'), false);
 });

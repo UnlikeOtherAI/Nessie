@@ -106,7 +106,7 @@
     "heading": "置于域名之后，并启用 TLS",
     "origins": "一个部署会提供三个名称：公开网站、管理后台和 API。<strong>管理后台与 API 的来源不可互换。</strong><code>Dockerfile.admin</code> 会在构建时将 <code>VITE_API_BASE_URL</code> 烘焙进包中，因此每个已构建的管理后台产物——包括嵌入了它的桌面版构建——都必须针对 API 来源进行构建。如果针对管理后台自身的来源进行构建，<code>/api/auth/providers</code> 会解析为管理后台的 HTML 外壳，导致登录卡在“正在加载提供方...”。",
     "proxy": "生产环境在 Caddy 处终止 TLS，Caddy 通过 HTTP-01 为每个主机名获取证书，这一过程不需要 DNS 提供方插件。将代理指向管理后台和网站容器的 80 端口，并将其指向 API 的内部端口。",
-    "hops": "将 <code>NESSIE_API_TRUSTED_PROXY_HOPS</code> 设置为 API 前方的代理数量——若只有一个反向代理，则为 1。其默认值为 <code>0</code>，此时会完全忽略 <code>X-Forwarded-For</code>。这一决定会产生两个后果：它同时也是认证速率限制的键，因此设置过低时，每个客户端都会共享代理的桶；设置过高时，客户端可以伪造自己的地址。宁可设置得低一些，并进行测量。",
+    "hops": "将 <code>NESSIE_API_TRUSTED_PROXY_HOPS</code> 设为 API 前方的代理数量，并在 <code>NESSIE_API_TRUSTED_PROXY_PEERS</code> 中填写这些代理的 IP 地址、CIDR 范围或服务名，例如 <code>dns:proxy</code>。默认仅信任环回地址。跳数为默认值 0 时，API 按连接来源地址限制登录尝试次数。",
     "subdomains": "可以为每个组织和团队提供各自的子域名，但默认关闭。该功能由 <code>NESSIE_TEAM_HOST_BASE_DOMAIN</code> 控制：若未设置，则租户根本不会按主机名路由；而证书签发闸门 <code>NESSIE_TLS_CHECK_KEY</code> 在未设置时会拒绝所有请求——对于不使用此功能的部署而言，这是正确的默认值。",
     "health": {
       "heading": "健康检查",

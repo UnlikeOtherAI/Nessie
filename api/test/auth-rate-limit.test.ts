@@ -24,12 +24,18 @@ const dbStub = [
 ].join('\n')
 const unusedAudit = 'export const emitAuditEvent = () => { throw new Error("Unexpected authenticated audit") }'
 const moduleUrl = (source: string) => `data:text/javascript,${encodeURIComponent(source)}`
+const limiterPath = new URL('../src/services/rate-limit.ts', import.meta.url).pathname
+const limiterPaths = [limiterPath, limiterPath.replace(/\.ts$/, '.js')]
 const dbLoader = `
 export async function resolve(specifier, context, nextResolve) {
+  const parent = context.parentURL && new URL(context.parentURL)
+  if (parent?.protocol !== 'file:' || !${JSON.stringify(limiterPaths)}.includes(parent.pathname)) {
+    return nextResolve(specifier, context)
+  }
   if (specifier === '@nessie/db') {
     return { shortCircuit: true, url: ${JSON.stringify(moduleUrl(dbStub))} }
   }
-  if (specifier === './audit.js' && context.parentURL?.endsWith('/services/rate-limit.ts')) {
+  if (specifier === './audit.js' || specifier === './audit.ts') {
     return { shortCircuit: true, url: ${JSON.stringify(moduleUrl(unusedAudit))} }
   }
   return nextResolve(specifier, context)

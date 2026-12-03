@@ -18,10 +18,10 @@
     "@nessie/executor-protocol": "workspace:*",
     "@nessie/t3-session-source": "workspace:*",
     "effect": "4.1.2",
-    "ws": "8.22.0"
+    "ws": "8.23.1"
   },
   "devDependencies": {
-    "@types/node": "^20.19.24",
+    "@types/node": "^20.19.43",
     "@types/ws": "8.18.2"
   }
 }

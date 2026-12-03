@@ -7,8 +7,9 @@
   "where": {
     "title": "Unde îl găsiți",
     "items": [
-      "În versiunea de test pentru iPhone (iOS 17 sau ulterior), deschide conversația din cardul de aprobare sau de permisiuni pentru a răspunde.",
-      "Pe iPhone, deschide o conversație și atinge Mesaje pentru a vedea celelalte secțiuni, cum ar fi fișierele. Pentru a reveni, atinge butonul Înapoi sau glisează spre dreapta din marginea stângă a ecranului.",
+      "Pe iPhone (previzualizarea, iOS 17 sau mai nou), începeți din fila <strong>Canale</strong> și deschideți conversația. Cardurile de aprobare și de permisiuni apar în conversație, deci răspundeți la ele acolo. Nu e nevoie să deschideți conversația într-un browser.",
+      "Pe iPhone, secțiunile unei conversații, precum <strong>Fișiere</strong>, sunt vizibile chiar în conversație. Alegeți una pentru a o deschide. Pentru a reveni, atingeți butonul înapoi sau glisați dinspre marginea stângă a ecranului.",
+      "Pe iPhone, folosiți instrumentele casetei de mesaj pentru sarcini precum atașarea fișierelor, stabilirea unui obiectiv sau pornirea unei cercetări aprofundate. Instrumentele afișate depind de agent, de echipa dvs. și de permisiunile dvs.",
       "Din meniul mesajului, copiază linkul pentru a-l deschide în echipa și conversația potrivite sau marchează-l ca necitit pentru tine.",
       "Deschideți <strong>Mesaje necitite</strong> în <strong>Canale</strong> pentru a vedea mesajele incluse în numărul de pe filă. Sunt numărate doar mesajele necitite din canalele din care faci parte. De fiecare dată când intri într-un canal, numărul mesajelor necitite pornește de la zero.",
       "În <strong>Canale</strong>, fiecare secțiune restrânsă afișează numărul total de elemente necitite din ea.",
@@ -148,7 +149,8 @@
       "Unele carduri oferă mai multe răspunsuri. Propunerea Agent Designer, de exemplu, are <strong>Acceptă</strong>, <strong>Editați</strong> și <strong>Refuză</strong>.",
       "Dacă dvs. sunteți persoana care trebuie să aprobe, dar nu puteți vedea acea conversație, cardul ajunge și în conversația dvs. cu Personal Assistant.",
       "Pentru e-mailurile din Gmail-ul dvs., <strong>Aprobă și nu mai întreba</strong> sau <strong>Nu mai cere aprobare înainte de a trimite e-mailuri</strong> (<strong>pentru azi</strong>, <strong>pentru 30 de zile</strong> sau <strong>până o opresc</strong>) salvează o regulă. O puteți retrage din <strong>Conturi conectate</strong>. Nu se aplică niciodată unui program sau unei automatizări.",
-      "Nu există o listă separată de aprobări. Acestea se află mereu în conversația din care provin."
+      "Nu există o listă separată de aprobări. Acestea se află mereu în conversația din care provin.",
+      "Răspundeți la un card de aprobare sau de permisiune cu comenzile de pe card, pe iPhone ca și pe web. Dacă un card vă cere să vă conectați la un furnizor, faceți asta din card."
     ],
     "figureAlt": "Un card din Agent Designer care propune un agent de vânzări, cu Acceptă, Editează și Refuză",
     "figureCaption": "Un card este întrebarea și răspunsul, laolaltă."
@@ -172,6 +174,7 @@
     "title": "Carduri și introducere securizată",
     "items": [
       "Agenții folosesc carduri pentru tot ce trebuie să decideți sau să completați: un proiect de e-mail de trimis, o alegere între variante, un plan de aprobat.",
+      "Dacă Nessie nu poate afișa un card, vei vedea în conversație un rezumat în format text, dacă este disponibil.",
       "Alegeți o opțiune pe cardul alb din conversație. Unele carduri permit mai multe alegeri. După ce trimiteți răspunsul, în conversație se vede cine a răspuns.",
       "În funcție de alegere, poate apărea un câmp suplimentar, de exemplu pentru sală în cazul unei întâlniri față în față. Dacă schimbați opțiunea și câmpul dispare, răspunsul introdus acolo este ignorat.",
       "Deschideți detaliile pentru a consulta datele de pe card fără să cereți un alt mesaj de la agent.",
@@ -235,7 +238,8 @@
       "Dacă o conversație nu poate fi pornită, mesajul dvs. rămâne în casetă, iar motivul apare deasupra lui, ca să nu se piardă nimic din ce ați scris.",
       "Odată ce aveți o conversație cu un agent, pagina lui de deschidere afișează <strong>Începe cu ultima conversație</strong> în colțul de jos. Dacă este activată, alegerea agentului din meniu deschide ultima dvs. conversație în loc de pagina de deschidere. Alegeți din nou agentul din interiorul conversației ca să reveniți la pagina de deschidere, unde o puteți dezactiva.",
       "Un agent poate programa lucrul pentru mai târziu când îi cereți; vedeți <automations>declanșatoare și automatizări</automations>.",
-      "Ca să citiți sau să modificați instrucțiunile, instrumentele și modelul unui agent, apăsați <strong>Deschideți pagina agentului</strong> din bara de titlu a conversației cu el; vedeți <agents>agenții</agents>."
+      "Ca să citiți sau să modificați instrucțiunile, instrumentele și modelul unui agent, apăsați <strong>Deschideți pagina agentului</strong> din bara de titlu a conversației cu el; vedeți <agents>agenții</agents>.",
+      "O conversație care rulează pe IA locală poate răspunde doar cât timp modelul local este disponibil. Dacă nu răspunde, verificați dacă modelul rulează sau încercați mai târziu; vedeți <localModels>modelele locale</localModels>."
     ]
   }
 }

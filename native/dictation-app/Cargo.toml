@@ -7,7 +7,7 @@ publish = false
 tauri-build = { version = "2.6.2", features = [] }
 [dependencies]
 nessie-dictation = { path = "../dictation", features = ["capture"] }
-tauri = { version = "=2.11.2", features = ["image-png"] }
+tauri = { version = "=2.13.0", features = ["image-png"] }
 tauri-plugin-global-shortcut = "=2.3.2"
 arboard = { version = "3.6", default-features = false }
 serde_json = "1"

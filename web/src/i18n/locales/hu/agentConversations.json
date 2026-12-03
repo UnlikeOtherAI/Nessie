@@ -7,8 +7,9 @@
   "where": {
     "title": "Hol találja",
     "items": [
-      "Az iPhone-os előzetes verzióban (iOS 17 vagy újabb) a jóváhagyást vagy engedélyt kérő kártyáról nyisd meg a beszélgetést a válaszadáshoz.",
-      "iPhone-on nyiss meg egy beszélgetést, és koppints az Üzenetek feliratra a többi rész, például a fájlok megtekintéséhez. A visszalépéshez koppintson a vissza gombra, vagy húzza jobbra az ujját a képernyő bal szélétől.",
+      "iPhone-on (az előzetes verzió, iOS 17 vagy újabb) a <strong>Csatornák</strong> fülön kezdje, és nyissa meg a beszélgetést. A jóváhagyási és engedélykérő kártyák a beszélgetésben jelennek meg, ezért ott válaszol rájuk. A beszélgetést nem kell böngészőben megnyitni.",
+      "iPhone-on a beszélgetés szakaszai, például a <strong>Fájlok</strong>, magában a beszélgetésben láthatók. A megnyitáshoz válasszon ki egyet. Visszalépni a vissza gombbal vagy a képernyő bal szélétől indított csúsztatással lehet.",
+      "iPhone-on az üzenetmező eszközeivel olyan feladatokat végezhet, mint fájlok csatolása, cél kitűzése vagy mélykutatás indítása. Hogy mely eszközök jelennek meg, az az ügynöktől, a csapatától és az engedélyeitől függ.",
       "Az üzenet menüjéből kimásolhatod a hivatkozást, amely a megfelelő csapat beszélgetésében nyitja meg az üzenetet, vagy olvasatlanként jelölheted meg magadnak.",
       "Nyissa meg az <strong>Olvasatlan üzenetek</strong> listát a <strong>Csatornák</strong> nézetben a fülön jelzett üzenetek megtekintéséhez. Csak azoknak a csatornáknak az olvasatlan üzenetei számítanak bele az összesítésbe, amelyeknek tagja vagy. Amikor csatlakozol egy csatornához, az olvasatlan üzenetek számlálója nulláról indul.",
       "A <strong>Csatornák</strong> nézetben minden összecsukott szakasz az olvasatlan elemeinek teljes számát mutatja.",
@@ -148,7 +149,8 @@
       "Egyes kártyák több válaszlehetőséget kínálnak. Az Ügynöktervező javaslatánál például az <strong>Elfogadás</strong>, a <strong>Szerkesztés</strong> és az <strong>Elutasítás</strong> szerepel.",
       "Ha Ön az a személy, akinek jóvá kell hagynia, de nem látja azt a beszélgetést, a kártya a Személyi asszisztensének beszélgetésében is megjelenik.",
       "Az Ön saját Gmail-fiókjából érkező e-mailek esetén a <strong>Jóváhagyás, és ne kérdezzen újra</strong> vagy az <strong>E-mail küldése előtt ne kérdezzen</strong> (<strong>mai napra</strong>, <strong>30 napra</strong> vagy <strong>amíg ki nem kapcsolom</strong>) szabályt ment. Ezt a <strong>Csatlakoztatott fiókok</strong> menüpontban visszavonhatja. Soha nem vonatkozik ütemezésre vagy automatizálásra.",
-      "Külön jóváhagyási lista nincs. A kártyák mindig abban a beszélgetésben vannak, amelyből származnak."
+      "Külön jóváhagyási lista nincs. A kártyák mindig abban a beszélgetésben vannak, amelyből származnak.",
+      "A jóváhagyási vagy engedélykérő kártyára a kártyán lévő vezérlőkkel válaszoljon, iPhone-on ugyanúgy, mint a weben. Ha egy kártya arra kéri, hogy jelentkezzen be egy szolgáltatónál, azt a kártyáról tegye meg."
     ],
     "figureAlt": "Egy Ügynöktervező-kártya, amely értékesítési ügynököt javasol, Elfogadás, Szerkesztés és Elutasítás gombokkal",
     "figureCaption": "A kártya egy helyen tartalmazza a kérdést és a választ."
@@ -172,6 +174,7 @@
     "title": "Kártyák és biztonságos bevitel",
     "items": [
       "Az ügynökök kártyákat használnak mindenre, amiről Önnek kell döntenie vagy amit ki kell töltenie: küldendő e-mail-tervezet, választás lehetőségek között, jóváhagyandó terv.",
+      "Ha a Nessie nem tud megjeleníteni egy kártyát, a beszélgetésben szöveges összefoglalót látsz, ha van ilyen.",
       "Válasszon egy lehetőséget a beszélgetésben megjelenő fehér kártyán. Egyes kártyákon több lehetőséget is megjelölhet. A válasz elküldése után a beszélgetésben látható, hogy ki válaszolt.",
       "A választástól függően újabb mező jelenhet meg, például a helyiség neve személyes találkozó esetén. Ha módosítja a választását, és a mező eltűnik, a rendszer figyelmen kívül hagyja a mezőbe írt választ.",
       "Nyissa meg a részleteket a kártya adatainak megtekintéséhez. Ehhez nem kell új üzenetet kérnie az ügynöktől.",
@@ -235,7 +238,8 @@
       "Ha egy beszélgetés nem indítható el, az üzenete a mezőben marad, az ok pedig fölötte jelenik meg, így semmi sem vész el abból, amit írt.",
       "Ha már van beszélgetése egy ügynökkel, annak nyitóoldalán a sarokban megjelenik a <strong>Indítás a legutóbbi beszélgetéssel</strong> lehetőség. Ha ez be van kapcsolva, a menüben az ügynök kiválasztása a nyitóoldal helyett a legutóbbi beszélgetését nyitja meg. Az ügynököt újra kiválasztva a beszélgetésen belül juthat vissza a nyitóoldalra, ahol kikapcsolhatja.",
       "Ha kéri, egy ügynök később vagy ismétlődően is ütemezhet munkát; lásd: <automations>triggerek és automatizálás</automations>.",
-      "Egy ügynök utasításainak, eszközeinek és modelljének megtekintéséhez vagy módosításához nyomja meg az <strong>Ügynök oldalának megnyitása</strong> gombot a beszélgetése címsorában; lásd: <agents>ügynökök</agents>."
+      "Egy ügynök utasításainak, eszközeinek és modelljének megtekintéséhez vagy módosításához nyomja meg az <strong>Ügynök oldalának megnyitása</strong> gombot a beszélgetése címsorában; lásd: <agents>ügynökök</agents>.",
+      "A helyi MI-vel futó beszélgetés csak akkor tud válaszolni, amíg a helyi modell elérhető. Ha nem válaszol, ellenőrizze, hogy a modell fut-e, vagy próbálja újra később; lásd: <localModels>helyi modellek</localModels>."
     ]
   }
 }

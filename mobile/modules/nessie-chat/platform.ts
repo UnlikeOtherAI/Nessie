@@ -21,6 +21,12 @@ type ChatModule = {
   addListener?(event: 'onMore', listener: (event: NativeMoreEvent) => void): { remove(): void }
   addListener?(event: 'onCreation', listener: (event: NativeChatAction) => void): { remove(): void }
   addListener?(event: 'onStatusInk', listener: () => void): { remove(): void }
+  /** The message box's dictation, answered by the app's own engine (src/lib/native-chat-dictation.ts). */
+  dictationVersion?: number
+  dictationConnected?(connected: boolean): void
+  dictationReply?(id: string, json: string): void
+  dictationEvent?(json: string): void
+  addListener?(event: 'onDictation', listener: (message: { id: string; command: string }) => void): { remove(): void }
 }
 export type NativeMoreEvent =
   | { type: 'select'; id: string }

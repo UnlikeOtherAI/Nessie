@@ -305,6 +305,12 @@ variable "trusted_proxy_hops" {
   default     = 1
 }
 
+variable "trusted_proxy_peers" {
+  description = "Comma-separated addresses or CIDRs of proxies allowed to forward client addresses."
+  type        = string
+  default     = "loopback"
+}
+
 variable "shutdown_timeout_ms" {
   description = "NESSIE_SHUTDOWN_TIMEOUT_MS. Cloud Run *services* SIGKILL 10 seconds after SIGTERM and that grace is not configurable, so the app default of 25000 would be cut off mid-drain. 9000 finishes inside the grace. The worker runs as a worker pool precisely because its checkpoint budget does not fit in 10 seconds."
   type        = number

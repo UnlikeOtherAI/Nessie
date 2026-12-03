@@ -75,7 +75,7 @@ test('it names this origin as the authorization server, at either well-known pat
 // that address checks that the metadata names it (RFC 9728 §3.3), and signs
 // in at the API, which accepts it as the resource.
 test('reached through an alias origin, the resource is that address', async () => {
-  const app = Fastify({ trustProxy: 1 })
+  const app = Fastify({ trustProxy: 'loopback' })
   registerWellKnownMcpResourceRoutes(app, {
     config: { api: { mcpAliasOrigins: ['https://example.test'], publicUrl: 'https://api.example.test' }, mode: 'selfHosted' },
   } as never)
