@@ -1,4 +1,5 @@
-import { configureEmailTrigger, listAgentTriggers, readClientsEmailTriggerSources,
+import { agentTriggerHolderWhere, configureEmailTrigger, listAgentTriggers, mailRoutingTriggerVisibility,
+  readClientsEmailTriggerSources,
   readEmailTriggerSetupOptions } from '@nessie/team-admin'
 import { EmailTriggerSetupSchema } from '@nessie/schemas'
 import { z } from 'zod'
@@ -44,11 +45,15 @@ export const runEmailTriggerSetupTool = async (
     setup.targetChannelId = context.channel.id
     setup.targetThreadId = context.run.threadId
   }
+  const holder = {
+    authorUserId: target?.agentKind === 'personal_assistant' ? member.userId : null, teamId: member.teamId,
+  }
+  const mailboxRules = write ? undefined : await mailRoutingTriggerVisibility(context.prisma, viewer,
+    agentTriggerHolderWhere(agentId, holder, false))
   const output = write ? await configureEmailTrigger(mailDeps, viewer, member.actorContext, agentId, setup!)
     : { agentId, ...options,
       sources: await readClientsEmailTriggerSources(context.prisma, viewer, agentId, member.actorContext),
-      watches: (await listAgentTriggers(context.prisma, agentId, {
-        authorUserId: target?.agentKind === 'personal_assistant' ? member.userId : null, teamId: member.teamId }))
+      watches: (await listAgentTriggers(context.prisma, agentId, { ...holder, mailboxRules }))
         .filter(trigger => Array.isArray(trigger.config?.events) && trigger.config.events.includes('comms.email.received')) }
   return { toolName, inputSummary: `agentId=${agentId}`, outputPreview: JSON.stringify(output) }
 }

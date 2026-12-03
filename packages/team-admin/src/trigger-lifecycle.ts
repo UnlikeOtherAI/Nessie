@@ -1,4 +1,5 @@
 import { EXPLICIT_START_DELIVERY } from './manual-trigger-delivery.js'
+import { withoutMailRoutingTriggers } from './mail-routing-trigger-access.js'
 import { withMailRoutingDestination } from './mail-automation-destination.js'
 import { validateSentryWebhookSettings } from './sentry-webhook-settings.js'
 import { captureBoardResearchAuthorization, boardResearchRuleDigest, BoardResearchAuthorityError, lockBoardResearchAgent } from './board-research-authority.js'
@@ -95,6 +96,7 @@ export const agentTriggerScopeWhere = (
 export const agentTriggerHolderWhere = (
   agentId: string,
   holder: AgentTriggerHolder,
+  restrictMailbox = true,
 ): Prisma.AgentTriggerWhereInput => ({
   deliveries: { none: { source: EXPLICIT_START_DELIVERY } },
   agentId,
@@ -103,9 +105,8 @@ export const agentTriggerHolderWhere = (
   crmWatchId: null,
   personalSmsAccessId: null,
   guestBookingAllocationId: null,
-  ...(holder.authorUserId === null ? {} : {
-    AND: [personalAssistantTriggerAuthorWhere(holder.authorUserId, holder.teamId)],
-  }),
+  AND: [...(restrictMailbox ? [holder.mailboxRules ?? withoutMailRoutingTriggers] : []),
+    ...(holder.authorUserId === null ? [] : [personalAssistantTriggerAuthorWhere(holder.authorUserId, holder.teamId)])],
 })
 
 /**
