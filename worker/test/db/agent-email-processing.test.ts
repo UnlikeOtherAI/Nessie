@@ -12,6 +12,7 @@ import type { ExecutionDependencies, RunContext } from '../../src/run/execute/ty
 import type { RunExecuteJobPayload } from '@nessie/schemas'
 import { processInboundReceipt } from '../../src/control/agent-email/inbound.js'
 import { sweepEmailProcessing } from '../../src/control/agent-email/processing.js'
+import { drainPendingThreadMessages } from '../../src/run/thread-serialization.js'
 import { sweepSpamRetention } from '../../src/control/agent-email/spam-retention.js'
 import { applyMailboxMessageAction } from '../../../api/src/services/agent-mail-folders.js'
 import { runDatabaseTest, assertGlobalQueuesQuiet } from './support.js'
@@ -154,7 +155,14 @@ for (const executionMode of ['inference', 'external_mcp'] as const) {
         if (target?.kind === 'ready') assert.equal(target.target.instanceId, seed.externalInstance?.id)
         assert.equal(run.principalUserId, seed.user.id)
       }
-      assert.equal(await prisma.run.count({ where: { agentId: seed.agent.id } }), 1)
+      const run = await prisma.run.findFirstOrThrow({ where: { agentId: seed.agent.id },
+        include: { trigger: true, triggerDelivery: true } })
+      assert.equal(run.trigger?.admittedMailboxId, seed.mailbox.id)
+      assert.equal(run.triggerDelivery?.triggerId, run.triggerId)
+      assert.equal(run.triggerDelivery?.status, 'delivered')
+      const source = await prisma.emailMessage.findFirstOrThrow({ where: { mailboxId: seed.mailbox.id } })
+      assert.equal(run.triggerDelivery?.dedupeKey, source.id)
+      assert.deepEqual(run.triggerDelivery?.payload, { messageId: source.id })
       await processInboundReceipt(deps, incoming)
       await sweepEmailProcessing(deps)
       assert.equal(await prisma.run.count({ where: { agentId: seed.agent.id } }), 1)
@@ -166,6 +174,42 @@ for (const executionMode of ['inference', 'external_mcp'] as const) {
     } finally { await cleanupProcessingSeed(prisma, seed); await prisma.$disconnect() }
   })
 }
+
+runDatabaseTest('busy agent email keeps its delivery through drain and disable discards a later wake', async () => {
+  const prisma = new PrismaClient()
+  await assertGlobalQueuesQuiet(prisma)
+  const seed = await seedProcessingMailbox(prisma)
+  try {
+    const receive = async (replyTo?: string) => {
+      const deps = processingDeps(prisma, seed, 'Please review this proposal.', replyTo)
+      deps.decisionClient = jev(() => answer('act'))
+      await processInboundReceipt(deps, receipt(seed))
+      await sweepEmailProcessing(deps)
+    }
+    await receive()
+    const first = await prisma.run.findFirstOrThrow({ where: { agentId: seed.agent.id } })
+    const source = await prisma.emailMessage.findFirstOrThrow({ where: { mailboxId: seed.mailbox.id } })
+    const key = { agentId: seed.agent.id, threadId: first.threadId,
+      principalUserId: first.principalUserId ?? undefined }
+    await receive(source.rfcMessageId)
+    const pending = await prisma.runThreadPendingMessage.findFirstOrThrow({ where: key })
+    assert.equal(pending.triggerId, first.triggerId)
+    assert.ok(pending.triggerDeliveryId)
+    await prisma.run.update({ where: { id: first.id }, data: { status: 'completed' } })
+    const drained = await drainPendingThreadMessages(prisma, key)
+    assert.ok(drained)
+    const followup = await prisma.run.findUniqueOrThrow({ where: { id: drained }, include: { triggerDelivery: true } })
+    assert.equal(followup.triggerDeliveryId, pending.triggerDeliveryId)
+    assert.equal(followup.triggerDelivery?.status, 'delivered')
+    await receive(source.rfcMessageId)
+    const later = await prisma.runThreadPendingMessage.findFirstOrThrow({ where: key })
+    assert.ok(later.triggerDeliveryId)
+    await prisma.agentMailbox.update({ where: { id: seed.mailbox.id }, data: { enabled: false } })
+    assert.equal(await prisma.runThreadPendingMessage.count({ where: key }), 0)
+    const skipped = await prisma.agentTriggerDelivery.findUniqueOrThrow({ where: { id: later.triggerDeliveryId } })
+    assert.equal(skipped.status, 'skipped')
+  } finally { await cleanupProcessingSeed(prisma, seed); await prisma.$disconnect() }
+})
 
 runDatabaseTest('Spam cleanup preserves young mail and shared staging; a committed restore wins', async () => {
   const prisma = new PrismaClient()

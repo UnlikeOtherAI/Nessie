@@ -82,6 +82,7 @@ export const listScheduledTriggers = async (
 ): Promise<AgentTriggerRecord[]> => {
   const triggers = await prisma.agentTrigger.findMany({
     where: {
+      admittedMailboxId: null,
       OR: [
         {
           agent: {
