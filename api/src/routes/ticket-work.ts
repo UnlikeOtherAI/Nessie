@@ -109,14 +109,18 @@ export const registerTicketWorkRoutes = (app: FastifyInstance, deps: RouteDeps):
     const event = await prisma.$transaction(async (tx) => {
       const { home } = await lockTaskHomeBoard(tx, taskId)
       if (!home || home.projectId !== projectId || home.organizationId !== organizationId) return null
-      const current = await tx.task.findFirst({ where: { id: taskId, assigneeAgentId, archivedAt: null, assignmentRevision: observed.assignmentRevision },
-        select: { assignmentRevision: true } })
+      const current = await tx.task.findFirst({
+        where: { id: taskId, assigneeAgentId, archivedAt: null, assignmentRevision: observed.assignmentRevision },
+        select: { assignmentRevision: true },
+      })
       const trigger = await tx.agentTrigger.findFirst({ where: { id: triggerId, scopeBoardId: home.id,
         agentId: assigneeAgentId, type: 'ticket_changed', enabled: true, status: 'active', retiredAt: null },
         select: { id: true } })
       if (!current || !trigger) return null
       return recordTaskEvent(tx, { taskId, eventType: 'work_start_requested',
-        payload: { by: viewerUserId, origin, triggerId, assigneeAgentId, assignmentRevision: observed.assignmentRevision },
+        payload: {
+          by: viewerUserId, origin, triggerId, assigneeAgentId, assignmentRevision: observed.assignmentRevision,
+        },
         scope: { organizationId, projectId } })
     })
     if (!event) return sendApiError(reply, 409, 'TICKET_START_CHANGED', 'Ticket start is unavailable')

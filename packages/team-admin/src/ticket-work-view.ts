@@ -240,7 +240,9 @@ export const loadTaskTicketWork = async (
 ): Promise<TaskTicketWorkRecord> => {
   const task = await prisma.task.findFirst({
     where: { id: input.taskId, organizationId: input.organizationId },
-    select: { projectId: true, boardId: true, assigneeAgentId: true, assignmentTriggerIds: true, typeId: true, createdAt: true },
+    select: {
+      projectId: true, boardId: true, assigneeAgentId: true, assignmentTriggerIds: true, typeId: true, createdAt: true,
+    },
   })
   if (!task) return { records: [], lastSkip: null, history: [], viewerCanEditBoard: false }
   const viewerCanEditBoard = task.projectId
@@ -406,7 +408,10 @@ export const loadBoardTicketWork = async (
         agent: { organizationId: input.organizationId },
       },
       orderBy: { createdAt: 'asc' },
-      select: { agent: { select: { id: true, name: true } }, config: true, id: true, name: true, enabled: true, status: true, retiredAt: true },
+      select: {
+        agent: { select: { id: true, name: true } }, config: true, id: true, name: true,
+        enabled: true, status: true, retiredAt: true,
+      },
     }),
     prisma.boardColumn.findMany({ where: { boardId: input.board.id }, select: { id: true } }),
     // One row per ticket: its newest record, whatever its status.

@@ -19,7 +19,11 @@ const dispatch = async (
 ): Promise<void> => {
   const row = await prisma.agentTrigger.findFirst({ where: { id: input.triggerId, type: 'ticket_changed',
     enabled: true, status: 'active', agent: { organizationId: input.organizationId } },
-  select: { id: true, agentId: true, targetChannelId: true, config: true, scopeBoardId: true, scopeProjectId: true, launchRevision: true } })
+  select: {
+    id: true, agentId: true, targetChannelId: true, config: true,
+    scopeBoardId: true, scopeProjectId: true, launchRevision: true,
+  },
+})
   if (!row?.agentId || !row.scopeBoardId || !row.scopeProjectId) return
   const config = TicketChangedStoredConfigSchema.safeParse(row.config)
   if (!config.success || !config.data.boardResearch || !config.data.pickup) return
