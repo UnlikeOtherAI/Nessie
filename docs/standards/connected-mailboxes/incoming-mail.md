@@ -12,6 +12,20 @@ agent's grant and the trigger's captured authority before delivery and again
 before retry. Saved readers follow the existing routing precedence over a
 Clients responder. Existing reply permissions continue to govern sending.
 
+A Clients responder role has a standing trigger. Initial, pending, resumed and
+answer-recovery wakes carry the role's trigger ID and an individual delivery ID.
+Open the agent's **Triggers** tab and choose the Clients channel to see those
+deliveries. Manage the responder on the channel. Separate Clients service runs
+and admitted mail addressed directly to an agent record their own deliveries.
+
+On a Clients email, the responding agent holds the conversation across inbox
+streams. Use **Take over** in the conversation to stop agent replies and
+handle it yourself. **Resume** releases the old owner and wakes the current
+responder when a reply is still owed. A send already in flight stays bound to
+its original claim. The send ledger or a verified provider sent copy can
+settle it. While delivery is uncertain, the conversation holds its claim across
+streams so another reply cannot race it.
+
 ## Structured email results in chat
 
 `mail_present` renders a single thread or a fixed selection (up to ten thread

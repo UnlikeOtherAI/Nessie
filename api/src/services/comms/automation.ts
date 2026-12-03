@@ -15,6 +15,7 @@ export type CommsAutomationResponder = { agentId: string; name: string; mode: Co
 
 export type CommsAutomationFacts = {
   conversation: {
+    replyOwnerAgentId?: string | null
     assignedUserId: string | null
     automationPausedAt: Date | null
     automationPausedReason: string | null
@@ -47,6 +48,7 @@ const stateOf = (facts: CommsAutomationFacts): CommsAutomationState => {
   if (conversation.automationPausedAt) {
     return PAUSED_BY_REASON[conversation.automationPausedReason ?? 'person'] ?? 'paused_by_person'
   }
+  if (conversation.replyOwnerAgentId && conversation.replyOwnerAgentId !== facts.responder.agentId) return 'paused_authority'
   if (facts.run === 'waiting_approval') return 'awaiting_approval'
   if (facts.run === 'in_flight') return 'working'
   return 'on'
@@ -114,7 +116,10 @@ export const commsConversationAutomation = (
 ): CommsAutomation => {
   const eligible = conversation.streams.filter(({ stream }) => stream.endpoint.provider !== 'sms'
     || SmsE164.safeParse(stream.customerAddress).success)
-  const answered = eligible.find(({ stream }) => context.responderOf(stream.endpointId)) ?? eligible[0]
+  const currentOwner = conversation.replyOwnerAgentId
+  const answered = (currentOwner
+    ? eligible.find(({ stream }) => context.responderOf(stream.endpointId)?.agentId === currentOwner)
+    : null) ?? eligible.find(({ stream }) => context.responderOf(stream.endpointId)) ?? eligible[0]
   return deriveCommsAutomation({
     conversation,
     responder: answered ? context.responderOf(answered.stream.endpointId) : null,

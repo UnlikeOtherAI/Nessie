@@ -67,10 +67,10 @@ const EmailIncomingSection = ({ endpoint }: { endpoint: CommsEndpoint }) => {
             {sync.isPending ? t('sync.running') : t('accounts.syncHealth.syncNow')}
           </button>
         ) : null}
-        {code === 'provider_needs_reauthorization' && endpoint.canManage && mailboxConnectionId ? (
+        {endpoint.canManage && mailboxConnectionId ? (
           <button
             className="admin-button admin-button-secondary admin-button-compact"
-            onClick={() => openMailSettings({ id: mailboxConnectionId, scope: 'shared', source: 'mailbox' })}
+            onClick={() => openMailSettings({ id: mailboxConnectionId, scope: endpoint.audience === 'personal' ? 'personal' : 'shared', source: 'mailbox' })}
             type="button"
           >
             {t('accounts.syncHealth.openMailboxSettings')}

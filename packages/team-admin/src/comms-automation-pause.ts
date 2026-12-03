@@ -30,9 +30,10 @@ type Tx = Prisma.TransactionClient
 export const lockCommsConversation = async (
   tx: Tx,
   conversationId: string,
+  streamId?: string,
 ): Promise<{ endpointId: string; streamId: string } | null> => {
   const link = await tx.commsConversationStream.findFirst({
-    where: { conversationId },
+    where: { conversationId, ...(streamId ? { streamId } : {}) },
     orderBy: { streamId: 'asc' },
     select: { streamId: true, stream: { select: { endpointId: true } } },
   })

@@ -1001,6 +1001,11 @@
       }
     }
   },
+  "managedSource": {
+    "responder": "Antwort-Agent für Kunden",
+    "service": "Serviceanfrage in Kunden",
+    "inbound": "Eingehende E-Mail an Agenten"
+  },
   "emailReceived": {
     "readAccessRequired": "Dieser Agent braucht Lesezugriff auf das Postfach und aktivierte E-Mail-Werkzeuge, bevor er neue E-Mails prüfen kann.",
     "openAccountAccess": "Kontozugriff öffnen",

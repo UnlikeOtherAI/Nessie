@@ -4,6 +4,7 @@ import { CommsQuestionError, lockCommsConversation, prepareCommsQuestionReplyAut
 import { PreparedUoaReadExpired } from '@nessie/runtime'
 import { isThreadRunSlotBusy } from '../run/thread-serialization.js'
 import { buildAgentActorContext, startAgentRun } from './agent-run-start.js'
+import { recordManagedMailDelivery } from '@nessie/team-admin'
 import { captureClientsReplyBillingOrigin } from './clients-reply-billing.js'
 import { findEmptyQuestionFailure, QUESTION_RECOVERY_MANIFEST_FAILURE } from './clients-question-recovery-proof.js'
 
@@ -49,7 +50,7 @@ export const recoverClientsQuestionAnswer = async (
     if (await isThreadRunSlotBusy(tx, { agentId: question.agentId, threadId })) return null
     const role = await tx.commsEndpointAgentAccess.findUniqueOrThrow({ where: {
       endpointId_agentId: { endpointId: question.endpointId, agentId: question.agentId } },
-    select: { grantedByUserId: true, endpoint: { select: { teamId: true } } } })
+    select: { id: true, grantedByUserId: true, endpoint: { select: { teamId: true } } } })
     const room = await tx.thread.findUniqueOrThrow({ where: { id: threadId }, select: {
       channelId: true, channel: { select: { projectId: true, teamId: true } } } })
     const billingOrigin = await captureClientsReplyBillingOrigin(tx, { organizationId,
@@ -58,7 +59,13 @@ export const recoverClientsQuestionAnswer = async (
     const actorContext = withActionContext(buildAgentActorContext({ agentId: question.agentId,
       channelId: room.channelId, threadId, organizationId, projectId: room.channel.projectId,
       teamId: room.channel.teamId, source: CLIENTS_REPLY_PURPOSE }), { billingOrigin })
-    const started = await startAgentRun(tx, { actorContext, agentId: question.agentId,
+    const delivery = await recordManagedMailDelivery(tx, { source: CLIENTS_REPLY_PURPOSE,
+      sourceId: role.id, agentId: question.agentId, channelId: room.channelId, now: new Date(),
+      dedupeKey: `answer-recovery:${question.id}:${recoveryId ?? failed.id}`,
+      payload: { endpointId: question.endpointId, conversationId: question.conversationId,
+        messageId: question.inboundMessageId, questionId } })
+    if (!delivery) return null
+    const started = await startAgentRun(tx, { ...delivery, actorContext, agentId: question.agentId,
       channelId: room.channelId, messageId: kickoff, organizationId, threadId,
       purpose: 'Customer reply from the intentionally shared answer' })
     await tx.run.update({ where: { id: started.runId }, data: { restartOfRunId: failed.id } })

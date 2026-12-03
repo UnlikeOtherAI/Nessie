@@ -76,6 +76,7 @@ export const claimCommsConversation = async (
       },
       data: {
         assignedUserId: actor.actor.actorId,
+        replyOwnerAgentId: null,
         // Taking over is a person's pause: the channel's agent stops, and
         // any words it left when it asked for help are answered by this.
         automationPausedAt: new Date(),
@@ -149,6 +150,7 @@ export const updateCommsConversation = async (
         ...(input.state !== undefined ? { state: input.state } : {}),
         ...(input.assignedUserId !== undefined ? {
           assignedUserId: input.assignedUserId,
+          replyOwnerAgentId: null,
           previousAssignedUserId: access.conversation.assignedUserId,
           automationPausedAt: new Date(),
           automationPausedReason: 'person',

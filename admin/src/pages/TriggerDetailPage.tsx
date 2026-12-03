@@ -11,7 +11,7 @@ import { ApiClientError } from '@nessie/client-core'
 import { TriggerDetail } from '../components/features/triggers/TriggerDetail'
 import { TriggerEditorDialog } from '../components/features/triggers/TriggerEditorDialog'
 import { useTriggerRegistry } from '../components/features/triggers/useTriggersPageState'
-import { canRunTriggerNow, getTriggerHealthMessage, getTriggerTone, getTriggerTypeLabel } from '../components/features/triggers/trigger-presentation'
+import { canRunTriggerNow, getTriggerHealthMessage, getTriggerTone, getTriggerTypeLabel, managedTriggerNameKey } from '../components/features/triggers/trigger-presentation'
 import { ConfirmDialog } from '../components/shared/ConfirmDialog'
 import { QueryState } from '../components/shared/QueryState'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
@@ -159,7 +159,8 @@ export const TriggerDetailPage = () => {
   }
 
   // Read-only for anyone but an owner: the server refuses each of these to them.
-  const actions: PageHeaderAction[] = !isOrganizationAdmin || manualStart ? [] : [
+  const managedName = managedTriggerNameKey(trigger)
+  const actions: PageHeaderAction[] = !isOrganizationAdmin || manualStart || trigger.config?.managedMailSource ? [] : [
     {
       icon: 'trash',
       id: 'delete-trigger',
@@ -213,7 +214,7 @@ export const TriggerDetailPage = () => {
         actions={actions}
         backLabel={t('detail.backToAutomations')}
         onBack={backToList}
-        title={trigger.name ?? trigger.type}
+        title={managedName ? t(managedName) : trigger.name ?? trigger.type}
       />
 
       <PageBody>
@@ -267,7 +268,7 @@ export const TriggerDetailPage = () => {
       </PageBody>
       <PageFooter><PaginationFooter {...history} /></PageFooter>
 
-      {isOrganizationAdmin && !manualStart ? (
+      {isOrganizationAdmin && !manualStart && !trigger.config?.managedMailSource ? (
         <>
           <TriggerEditorDialog
             agents={agents}

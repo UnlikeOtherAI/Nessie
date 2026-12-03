@@ -4,6 +4,7 @@ import test from 'node:test'
 
 import { claimCommsReply, type CommsReplyClaimInput } from '../src/comms-reply-admission.js'
 import { importCommsMetaEvents } from '../src/comms-meta-intake.js'
+import { settleCommsReply } from '../src/comms-reply-settlement.js'
 import { recoverCommsReply } from '../src/comms-reply-recovery.js'
 import { graphId, metaEvent, withMetaChannel, type MetaChannelFixture } from './comms-meta-support.js'
 
@@ -127,5 +128,36 @@ databaseTest('recovery fails a stale pending Meta reply and makes a stale dispat
     const stream = await fixture.prisma.commsStream.findUniqueOrThrow({ where: { id: dispatchingTarget.stream.id } })
     assert.equal(stream.sendClaimId, dispatching.idempotencyKey, 'an uncertain send keeps its claim')
     assert.equal(await recoverCommsReply(fixture.prisma, dispatching.idempotencyKey), 'delivery_unknown')
+  })
+})
+
+
+databaseTest('takeover retains an uncertain claim across every stream until the ledger confirms settlement', async () => {
+  await withMetaChannel(async (fixture) => {
+    const { prisma } = fixture
+    const target = await conversationWithMessage(fixture)
+    const linked = await conversationWithMessage(fixture)
+    await prisma.commsConversationStream.create({ data: {
+      streamId: linked.stream.id, conversationId: target.conversation.id,
+    } })
+    const agent = await prisma.agent.create({ data: { name: 'Reply owner', organizationId: fixture.organizationId } })
+    const first = claimInput(fixture, target, { conversationWide: true, author: { kind: 'agent', agentId: agent.id } })
+    assert.equal(await claimCommsReply(prisma, first), 'claimed')
+    const owned = await prisma.commsConversation.findUniqueOrThrow({ where: { id: target.conversation.id } })
+    assert.equal(owned.replyOwnerAgentId, agent.id)
+    await prisma.$transaction(tx => settleCommsReply(tx, { clientRequestId: first.idempotencyKey,
+      deliveryState: 'delivery_unknown' }))
+    const taken = await prisma.commsConversation.update({ where: { id: owned.id }, data: {
+      assignedUserId: fixture.memberId, replyOwnerAgentId: null, revision: { increment: 1 },
+      sendFenceRevision: { increment: 1 },
+    } })
+    const competing = claimInput(fixture, { ...target, conversation: taken, stream: linked.stream },
+      { conversationWide: true, inReplyToMessageId: null })
+    assert.equal(await claimCommsReply(prisma, competing), 'changed')
+    await prisma.$transaction(tx => settleCommsReply(tx, { clientRequestId: first.idempotencyKey,
+      deliveryState: 'sent' }))
+    const settled = await prisma.commsConversation.findUniqueOrThrow({ where: { id: owned.id } })
+    assert.equal(await claimCommsReply(prisma, { ...competing, expectedRevision: settled.revision,
+      expectedSendFenceRevision: settled.sendFenceRevision }), 'claimed')
   })
 })
