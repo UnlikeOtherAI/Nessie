@@ -26,8 +26,8 @@ dbTest('a signed v2 upload resumes by sequence, survives viewer absence and enfo
   let now = new Date()
   const exchange = (input: Partial<ExecutorSessionViewExchange>, transcriptV2 = true) => {
     now = new Date(now.getTime() + 1_000)
-    const payload = { ...target, connectionEpoch: '1', observedAt: now.toISOString(), frames: [], ...input }
-    const { sessionId: _, ...signed } = payload
+    const signed = { executorId: target.executorId, connectionEpoch: '1',
+      observedAt: now.toISOString(), frames: [], ...input }
     const signature = sign(null, Buffer.from(canonicalExecutorPayload('nessie.executor.daemon.session_view.v1', signed)),
       privateKey).toString('base64url')
     return exchangeExecutorSessionViews(prisma, secret, { ...signed, signature }, now, undefined, { transcriptV2 })
