@@ -356,6 +356,8 @@ export type RunContext = {
    * every other run, and until setup has run.
    */
   ticketWorkMachine?: import('./ticket-work-setup.js').TicketWorkMachine
+  /** Original ticket kickoff carrying questions that must still be live when this worker claims it. */
+  ticketQuestionWorkId?: string
   /**
    * A `ticket.work` run's ticket, and whether the run is standing: bound to
    * its policy's machine, or serving a record that has held a coding session
