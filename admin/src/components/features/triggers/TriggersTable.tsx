@@ -4,7 +4,7 @@ import { DataTable, type DataTableColumn } from '../../shared/DataTable'
 import { Pill } from '../../primitives/Pill'
 import { triggerStateSentence } from '../../../lib/status-sentences'
 import { formatRelativeTime, formatTimestamp, formatTriggerTarget, getScheduleSummary, getTriggerHealthMessage,
-  getTriggerTone, getTriggerTypeLabel, type TriggerRegistryMaps } from './trigger-presentation'
+  getTriggerTone, getTriggerTypeLabel, managedTriggerNameKey, type TriggerRegistryMaps } from './trigger-presentation'
 
 type Props = {
   emptyMessage: string; isLoading: boolean; onOpen: (triggerId: string) => void
@@ -13,13 +13,17 @@ type Props = {
 
 export const TriggersTable = ({ emptyMessage, isLoading, onOpen, registry, triggers }: Props) => {
   const { t } = useTranslation('triggers')
+  const titleOf = (row: AgentTriggerRecord) => {
+    const key = managedTriggerNameKey(row)
+    return key ? t(key) : row.name ?? getTriggerTypeLabel(row)
+  }
   const status = (row: AgentTriggerRecord) => <Pill height="control" tone={getTriggerTone(row)} uppercase={false}>
     {triggerStateSentence(row).label}
   </Pill>
   const next = (row: AgentTriggerRecord) => row.status === 'active' ? formatRelativeTime(row.nextRunAt) ?? '—' : '—'
   const columns: DataTableColumn<AgentTriggerRecord>[] = [
     { key: 'trigger', header: t('table.trigger'), render: (row) => <>
-      <span className="break-words font-medium">{row.name ?? getTriggerTypeLabel(row)}</span>
+      <span className="break-words font-medium">{titleOf(row)}</span>
       <span className="block text-xs text-[color:var(--tx3)]">
         {getScheduleSummary(row)} · {formatTriggerTarget(row, registry)}
       </span>
@@ -36,6 +40,6 @@ export const TriggersTable = ({ emptyMessage, isLoading, onOpen, registry, trigg
 
   ]
   return <DataTable columns={columns} empty={emptyMessage} expandable={false} label={t('table.ariaLabel')}
-    rowActionLabel={(row) => `${t('table.open')} ${row.name ?? getTriggerTypeLabel(row)}`}
+    rowActionLabel={(row) => `${t('table.open')} ${titleOf(row)}`}
     layout="fixed" loading={isLoading} rows={triggers} rowKey={(row) => row.id} onRowClick={(row) => onOpen(row.id)} />
 }

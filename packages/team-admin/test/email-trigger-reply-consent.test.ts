@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { emailTriggerReplyConsent } from '../src/email-trigger-reply-consent.js'
 import { prepareEmailTriggerReplyDispatch } from '../src/email-trigger-reply-dispatch-authority.js'
+import { claimEmailTriggerReplyOwner } from '../src/email-trigger-reply-owner.js'
 import { emailReplyFixture } from './email-trigger-reply-fixture.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
@@ -72,4 +73,24 @@ dbTest('final dispatch rechecks revocation and sender registration after permiss
   await emailTriggerReplyConsent(f.prisma, f.actor, f.trigger.id, { kind: 'revoke', consentId })
   await assert.rejects(prepared.authorizeDispatch(async () => { providerWrites++ }))
   assert.equal(providerWrites, 0)
+})
+
+
+dbTest('a private provider conversation can only be taken over when the previous consent ends', async t => {
+  const f = await emailReplyFixture(t)
+  const pending = await emailTriggerReplyConsent(f.prisma, f.actor, f.trigger.id, { kind: 'request',
+    input: { senderAccount: f.source.senderAccount } })
+  const consentId = pending.requests[0]!.id
+  await emailTriggerReplyConsent(f.prisma, f.actor, f.trigger.id, { kind: 'approve', consentId, duration: '10m' })
+  const permission = await prepareEmailTriggerReplyDispatch(f.prisma, await f.createRun())
+  const replacement = await f.prisma.agentTrigger.create({ data: { type: 'event', agentId: f.agent.id } })
+  const contender = { ...permission, triggerId: replacement.id }
+  const conversation = 'original@example.test'
+  const assertOriginalOwner = await claimEmailTriggerReplyOwner(f.prisma, permission, conversation)
+  await assert.rejects(claimEmailTriggerReplyOwner(f.prisma, contender, conversation))
+  await emailTriggerReplyConsent(f.prisma, f.actor, f.trigger.id, { kind: 'revoke', consentId })
+  const assertReplacement = await claimEmailTriggerReplyOwner(f.prisma, contender, conversation)
+  await assert.rejects(f.prisma.$transaction(assertOriginalOwner))
+  await f.prisma.$transaction(assertReplacement)
+  f.markSuccessful()
 })

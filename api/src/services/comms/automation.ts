@@ -116,7 +116,10 @@ export const commsConversationAutomation = (
 ): CommsAutomation => {
   const eligible = conversation.streams.filter(({ stream }) => stream.endpoint.provider !== 'sms'
     || SmsE164.safeParse(stream.customerAddress).success)
-  const answered = eligible.find(({ stream }) => context.responderOf(stream.endpointId)) ?? eligible[0]
+  const currentOwner = conversation.replyOwnerAgentId
+  const answered = (currentOwner
+    ? eligible.find(({ stream }) => context.responderOf(stream.endpointId)?.agentId === currentOwner)
+    : null) ?? eligible.find(({ stream }) => context.responderOf(stream.endpointId)) ?? eligible[0]
   return deriveCommsAutomation({
     conversation,
     responder: answered ? context.responderOf(answered.stream.endpointId) : null,

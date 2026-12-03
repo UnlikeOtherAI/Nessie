@@ -1,4 +1,5 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
+import { QueueRetryAfterError } from '@nessie/runtime'
 import {
   AuthorizedActionContextSchema,
   CLIENTS_AGENT_REPLY_CAPS,
@@ -362,34 +363,39 @@ export const wakeClientsConversation = async (
   payload: CommsAgentWakeJobPayload,
   deps: CommsSourceAuthorityDeps = {},
 ): Promise<ClientsReplyRunOutcome | null> => {
-  const link = await prisma.commsConversationStream.findFirst({ where: { conversationId: payload.conversationId },
-    orderBy: { streamId: 'asc' }, select: { stream: { select: { endpointId: true } } } })
-  const authority = link ? await prepareClientsReplyAuthority(prisma, link.stream.endpointId, deps) : undefined
+  const readOwed = (client: PrismaClient | Prisma.TransactionClient) => client.commsMessage.findFirst({
+    where: {
+      conversationId: payload.conversationId, kind: 'inbound',
+      importedAt: null, ...(payload.serviceRequestId || payload.recordEntryId ? {} : { repliedAt: null }),
+      noReplyNeededAt: null, ...(payload.recordEntryId ? { providerDeletedAt: null } : {}),
+    },
+    orderBy: [{ occurredAt: 'desc' }, { id: 'desc' }],
+    select: { id: true, streamId: true, stream: { select: { endpointId: true } } },
+  })
+  const initial = await readOwed(prisma)
+  const endpointId = initial?.stream?.endpointId
+  const authority = endpointId ? await prepareClientsReplyAuthority(prisma, endpointId, deps) : undefined
   const answerAuthority = payload.questionAnswerId && authority?.binding
     ? await prepareClientsAnswerSource(prisma, { questionId: payload.questionAnswerId,
       organizationId: authority.binding.organizationId, teamId: authority.binding.teamId }, deps) : undefined
   return prisma.$transaction(async (tx) => {
-  const locked = await lockCommsConversation(tx, payload.conversationId)
-  if (!locked) return null
+  const locked = await lockCommsConversation(tx, payload.conversationId, initial?.streamId ?? undefined)
+  if (!locked) {
+    if (initial?.streamId) throw new QueueRetryAfterError('Clients reply stream moved', 1000)
+    return null
+  }
   const [conversation, owed] = await Promise.all([
     tx.commsConversation.findUniqueOrThrow({
       where: { id: payload.conversationId }, select: { organizationId: true },
     }),
-    tx.commsMessage.findFirst({
-      where: {
-        conversationId: payload.conversationId, kind: 'inbound',
-        // A service result is owed even when the agent already told the customer to wait; a return
-        // follows the agent's own reply.
-        importedAt: null, ...(payload.serviceRequestId || payload.recordEntryId ? {} : { repliedAt: null }),
-        noReplyNeededAt: null, ...(payload.recordEntryId ? { providerDeletedAt: null } : {}),
-      },
-      orderBy: [{ occurredAt: 'desc' }, { id: 'desc' }],
-      select: { id: true, streamId: true },
-    }),
+    readOwed(tx),
   ])
-  const outcome = owed?.streamId ? await queueClientsReplyRun(tx, {
+  if (owed?.streamId && (owed.streamId !== locked.streamId || owed.stream?.endpointId !== endpointId)) {
+    throw new QueueRetryAfterError('Clients reply stream moved', 1000)
+  }
+  const outcome = owed?.streamId && endpointId ? await queueClientsReplyRun(tx, {
     organizationId: conversation.organizationId,
-    endpointId: locked.endpointId,
+    endpointId,
     conversationId: payload.conversationId,
     streamId: owed.streamId,
     messageId: owed.id,
