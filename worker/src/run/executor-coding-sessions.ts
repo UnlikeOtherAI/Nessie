@@ -238,6 +238,9 @@ export const createExecutorCodingSessions = (input: {
       }
       observation = await input.observe?.(toolName, args, parsed.body)
     }
+    if (toolName === CODING_SESSION_TOOL_NAMES.start && observation?.success === false) {
+      return { ...observation, inputSummary: summarizeToolInput(args) }
+    }
     const presented = presentCodingCall(toolName, parsed, outcome.result, { ticket: input.ticket === true })
     return {
       ...presented,

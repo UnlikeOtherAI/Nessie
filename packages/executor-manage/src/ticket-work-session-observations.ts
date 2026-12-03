@@ -3,7 +3,7 @@ import { lockThreadRunSlot, observedQuestionKey } from '@nessie/db'
 import { TicketWorkPullRequestStateSchema } from '@nessie/schemas'
 
 import { addTicketWorkCostInTransaction } from './executor-standing-policy-limits.js'
-import { ticketWorkSessionOriginEntry, ticketWorkSessionOriginsOf } from './ticket-work-session-origins.js'
+import { ticketWorkSessionOriginsOf } from './ticket-work-session-origins.js'
 import { forgetTicketWorkSessionsInTransaction } from './ticket-work-session-release.js'
 
 /**
@@ -43,29 +43,7 @@ const numberMap = (value: Prisma.JsonValue | null | undefined): Record<string, n
 const lockWork = (tx: Prisma.TransactionClient, workId: string) =>
   tx.$queryRaw(Prisma.sql`SELECT id FROM agent_ticket_work WHERE id = ${workId}::uuid FOR UPDATE`)
 
-/**
- * A session this ticket started, onto its record once, with where and when it
- * started (`session_origins`): the machine it runs on, the policy whose owner
- * context it was started under, and `reviewer` for the ticket's review session.
- */
-export const appendTicketWorkSession = async (
-  prisma: Client,
-  input: {
-    executorId: string; now?: Date; policyId?: string; actorUserId?: string;
-    contextId?: string; role?: 'reviewer'; sessionId: string; workId: string
-  },
-): Promise<void> => {
-  const origin = JSON.stringify(ticketWorkSessionOriginEntry(input.sessionId, {
-    executorId: input.executorId, ...(input.policyId ? { policyId: input.policyId } : {}),
-    ...(input.actorUserId ? { actorUserId: input.actorUserId, contextId: input.contextId } : {}),
-    ...(input.role ? { role: input.role } : {}),
-    startedAt: input.now ?? new Date(),
-  }))
-  await prisma.$executeRaw(Prisma.sql`
-    UPDATE agent_ticket_work SET session_ids = array_append(session_ids, ${input.sessionId}),
-      session_origins = session_origins || ${origin}::jsonb, updated_at = now()
-    WHERE id = ${input.workId}::uuid AND NOT (${input.sessionId} = ANY(session_ids))`)
-}
+export { appendTicketWorkSession } from './ticket-work-session-start.js'
 
 const TURN_ENDED = new Set(['waiting_for_input', 'interrupted', 'failed', 'closed'])
 
