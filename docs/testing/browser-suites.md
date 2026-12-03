@@ -58,7 +58,10 @@ They run locally on request, never in GitHub Actions; the rules are in
   In the browser a person asks their Personal Assistant which email accounts
   it can work with, asks to have an address they connected for Clients as
   their private email, presses **Use as my private mailbox** on the Connect
-  email dialog the assistant offers, and asks again. It checks the tool calls
+  email dialog the assistant offers, and asks again. They then ask it to rename
+  a Clients channel that has no mailbox, which only **Read Across Clients** and
+  **Change Across Clients** can do, and press **Approve** on the card the
+  change waits on. It checks the tool calls
   and rows the conversation leaves, not the model's wording, and writes
   `transcript.json` and screenshots to `MAIL_CONVERSATION_ARTIFACTS`. The
   mailbox is a fixture row under `example.test`: its password is never opened

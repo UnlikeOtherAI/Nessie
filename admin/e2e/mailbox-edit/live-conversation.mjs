@@ -10,7 +10,9 @@
 // API with its embedded worker, the admin, a freshly migrated database and an
 // OpenAI-compatible model on loopback. The person asks the assistant which
 // accounts it can work with, asks to connect the address, takes it on the
-// Connect email dialog the assistant offers, and asks again.
+// Connect email dialog the assistant offers, and asks again. They then ask it to
+// rename another Clients channel, which only the assistant's tools over the rest
+// of Clients can do, and approve that change on the card it waits on.
 //
 // One thing is a fixture and the report says so: the mailbox. Its address is
 // under `example.test`, its password is never opened and no mail server is
@@ -106,18 +108,66 @@ const say = async (page, prisma, channelId, text) => {
   }, TURN_TIMEOUT_MS)
   // The reply is written a moment before the run row settles; the page paints it a moment after.
   await delay(3_000)
+  const turn = { prompt: text, runId: run.id, since: message.createdAt, status: run.status,
+    threadId: message.threadId }
+  return { ...turn, ...await outcome(prisma, turn) }
+}
+
+/** What a turn has left so far: every tool call and reply since its message, whichever run made them. */
+const outcome = async (prisma, turn) => {
+  const runs = await prisma.run.findMany({
+    select: { id: true }, where: { createdAt: { gte: turn.since }, threadId: turn.threadId } })
   const tools = await prisma.toolCall.findMany({
     orderBy: { startedAt: 'asc' }, select: { outputPreview: true, success: true, toolName: true },
-    where: { runId: run.id },
+    where: { runId: { in: [turn.runId, ...runs.map((run) => run.id)] } },
   })
   const replies = (await prisma.message.findMany({
     orderBy: { createdAt: 'asc' }, select: { content: true },
-    where: { createdAt: { gt: message.createdAt }, role: 'assistant', threadId: message.threadId },
+    where: { createdAt: { gt: turn.since }, role: 'assistant', threadId: turn.threadId },
   })).map((row) => row.content)
   const used = tools.map((tool) => `${tool.toolName}${tool.success ? '' : ' (failed)'}`).join(', ')
-  console.log(`  run ${run.status}; tools: ${used || 'none'}`)
+  console.log(`  run ${turn.status}; tools: ${used || 'none'}`)
   for (const reply of replies) console.log(`< ${reply}`)
-  return { prompt: text, replies, status: run.status, threadId: message.threadId, tools }
+  return { replies, tools }
+}
+
+/** A Clients channel with no mailbox behind it, so only the tools over the rest of Clients can rename it. */
+const seedPlainChannel = (prisma, { organizationId, teamId, userId }) => {
+  const address = `desk-${randomUUID().slice(0, 8)}@example.test`
+  return prisma.commsEndpoint.create({ data: {
+    address, externalAccountId: address, grantRequired: true, label: 'Support desk', organizationId,
+    provider: 'email', status: 'active', teamId,
+    grants: { create: { grantedByUserId: userId, role: 'manager', userId } },
+  } })
+}
+
+/** Ask for a change in the rest of Clients, approve it on the card it waits on, and see it made. */
+const renameThroughTheAssistant = async ({ assistant, page, prisma, scope, turns }) => {
+  const desk = await seedPlainChannel(prisma, scope)
+  const label = async () => (await prisma.commsEndpoint.findUniqueOrThrow({
+    select: { label: true }, where: { id: desk.id } })).label
+  const turn = await say(page, prisma, assistant.channel.id,
+    'In Clients there is a channel called Support desk. Please rename it to Front desk.')
+  turns.push(turn)
+  check(turn.tools.some((tool) => tool.toolName === 'clients_workspace_read' && tool.success),
+    'the assistant found the channel through its read across Clients')
+  check(turn.status === 'waiting_approval', `the change waits for the person’s approval (${turn.status})`)
+  check(await label() === 'Support desk', 'nothing is renamed before the person approves')
+  const approve = page.getByRole('button', { exact: true, name: 'Approve' }).last()
+  const asked = await approve.waitFor({ timeout: 30_000 }).then(() => true, () => false)
+  await shot(page, '6-change-waits-for-approval')
+  check(asked, 'the approval is asked in the conversation')
+  if (!asked) return
+  await approve.click()
+  const renamed = await until('the channel to be renamed', async () => await label() === 'Front desk',
+    TURN_TIMEOUT_MS).catch(() => false)
+  check(renamed, 'approving it renamed the channel')
+  // The assistant's own words on what it did follow the change.
+  await delay(20_000)
+  Object.assign(turn, await outcome(prisma, turn))
+  check(turn.tools.some((tool) => tool.toolName === 'clients_workspace_change' && tool.success),
+    'through its change across Clients')
+  await shot(page, '7-renamed')
 }
 
 /** The dialog the assistant's card opens: the address, then the offer to take it. */
@@ -198,6 +248,9 @@ const exercise = async ({ browser, prisma, seed }) => {
     check(last.tools.some((tool) => tool.toolName === 'email_account_list' && tool.success
       && tool.outputPreview?.includes(clients.address)), 'the assistant’s account read now returns the address')
     check(last.replies.some((reply) => reply.includes(clients.address)), 'and its answer names the address')
+
+    await open()
+    await renameThroughTheAssistant({ assistant, page, prisma, scope, turns })
     check(errors.length === 0, `no page errors${errors.length ? ` (${errors.join(' | ')})` : ''}`)
   } catch (error) {
     await shot(page, 'failure').catch(() => undefined)
