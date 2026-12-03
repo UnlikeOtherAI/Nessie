@@ -364,11 +364,15 @@ export const updateAgentTrigger = async (
     where: agentTriggerScopeWhere(scope),
     select: {
       agent: { select: { agentKind: true } },
-      agentId: true, config: true, enabled: true, eventName: true, id: true, scopeRef: true, targetChannelId: true,
+      agentId: true, config: true, enabled: true, eventName: true, id: true, managedSourceKey: true, scopeRef: true, targetChannelId: true,
       targetThreadId: true, type: true, signingSecret: true, status: true,
     },
   })
   if (!existing) return null
+  if (existing.managedSourceKey) {
+    throw new TriggerConfigRefusalError([{ path: 'config',
+      reason: 'Change this trigger through the mailbox or Clients channel that owns it.' }])
+  }
   if (existing.type === 'webhook' && isJsonRecord(existing.config) && existing.config.sentry
     && (existing.status === 'needs_reauthorization' && (input.enabled !== undefined || input.status !== undefined)
       || existing.status === 'error' && (input.enabled === true || input.status === 'active'))) {
@@ -465,8 +469,9 @@ export const deleteAgentTrigger = async (
 ): Promise<boolean> => {
   if (await prisma.agentTriggerDelivery.count({ where: { triggerId: scope.triggerId } })) return false
   return prisma.$transaction(async (tx) => {
-    const trigger = await tx.agentTrigger.findFirst({ where: agentTriggerScopeWhere(scope), select: { id: true } })
-    if (!trigger) return false
+    const trigger = await tx.agentTrigger.findFirst({ where: agentTriggerScopeWhere(scope),
+      select: { id: true, managedSourceKey: true } })
+    if (!trigger || trigger.managedSourceKey) return false
     // A ticket trigger's work records and machine access outlive it
     // (`triggerId` is SetNull), so they end first, while they still know which
     // trigger held them.

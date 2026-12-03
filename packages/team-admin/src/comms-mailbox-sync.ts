@@ -261,7 +261,7 @@ export const syncCommsMailboxEndpoint = async (
             ? await tx.commsMessage.findFirst({
               where: {
                 conversationId, streamId: stream.id,
-                rfcMessageId: message.messageId,
+                rfcMessageId: google ? { in: [message.messageId, `<${message.messageId}>`] } : message.messageId,
                 kind: 'outbound',
               },
             }) : null
@@ -279,11 +279,9 @@ export const syncCommsMailboxEndpoint = async (
               && pendingOutbound.streamId === stream.id ? pendingOutbound : null)
           if (matchingOutbound) {
             const key = matchingOutbound.clientRequestId
-            const outbox = key && matchingOutbound.deliveryState !== 'sent'
-              ? await tx.outboxItem.findUnique({ where: { sendKey: key }, select: { id: true } }) : null
             // From and Message-ID on a received copy cannot establish provider acceptance.
-            if (key && matchingOutbound.deliveryState !== 'sent' && (message.providerSent === true || !outbox ||
-              (action?.state === 'sent' && action.clientRequestId === key))) {
+            if (key && matchingOutbound.deliveryState !== 'sent' && (message.providerSent === true
+              || (action?.state === 'sent' && action.clientRequestId === key))) {
               await settleCommsReply(tx, {
                 clientRequestId: key,
                 deliveryState: 'sent',

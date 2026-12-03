@@ -158,7 +158,7 @@ export const TriggerDetailPage = () => {
   }
 
   // Read-only for anyone but an owner: the server refuses each of these to them.
-  const actions: PageHeaderAction[] = !isOrganizationAdmin ? [] : [
+  const actions: PageHeaderAction[] = !isOrganizationAdmin || trigger.config?.managedMailSource ? [] : [
     {
       icon: 'trash',
       id: 'delete-trigger',

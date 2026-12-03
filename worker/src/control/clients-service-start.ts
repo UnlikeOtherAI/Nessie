@@ -14,6 +14,7 @@ import {
 import { captureRunBillingOrigin } from '@nessie/team-admin/run-billing-origin'
 
 import { claimThreadRunOrPend } from '../run/thread-serialization.js'
+import { recordManagedMailDelivery } from '@nessie/team-admin'
 import { buildAgentActorContext, startAgentRun } from './agent-run-start.js'
 import { renderClientsServicePrompt } from './clients-service-prompt.js'
 
@@ -111,7 +112,7 @@ export const startClientsServiceRequest = async (
         teamId: current.teamId }, select: { id: true, organizationId: true, teamId: true, label: true,
         roomChannelId: true, status: true } }),
       tx.commsEndpointAgentAccess.findUnique({ where: { endpointId_agentId: {
-        endpointId: current.endpointId, agentId: current.agentId } }, select: { agentId: true } }),
+        endpointId: current.endpointId, agentId: current.agentId } }, select: { id: true } }),
       tx.agent.findFirst({ where: { id: current.agentId, organizationId: current.organizationId, deletedAt: null },
         select: { id: true } }),
     ])
@@ -126,6 +127,10 @@ export const startClientsServiceRequest = async (
 
     const { threadId, room } = await ensureCommsServiceRequestThread(tx, { requestId: current.id, endpoint,
       agentId: current.agentId, title: `${service.name} · ${current.customerAddress}` })
+    const delivery = await recordManagedMailDelivery(tx, { source: CLIENTS_SERVICE_PURPOSE,
+      sourceId: access.id, agentId: current.agentId, channelId: room.id, now: new Date(),
+      dedupeKey: `service:${current.id}`, payload: { endpointId: endpoint.id, serviceRequestId: current.id } })
+    if (!delivery) return fail('authority')
     const kickoff = await tx.message.create({ data: { threadId, role: 'system',
       content: renderClientsServicePrompt({ serviceName: service.name, procedure: service.procedure,
         channelLabel: endpoint.label, input: current.input as CommsServiceInput, capability: capability.data,
@@ -138,8 +143,8 @@ export const startClientsServiceRequest = async (
       teamId: room.teamId, threadId, ...(billingOrigin.uoaIdentity ? { uoaIdentity: billingOrigin.uoaIdentity } : {}),
     }), { billingOrigin, clientsServiceRequestId: current.id })
     const claim = await claimThreadRunOrPend(tx, { agentId: current.agentId, threadId,
-      pending: { actorContext, channelId: room.id, interactive: false, messageId: kickoff.id, replyPlacement: 'channel' } })
-    const run = claim === 'claimed' ? await startAgentRun(tx, { actorContext, agentId: current.agentId,
+      pending: { actorContext, channelId: room.id, interactive: false, messageId: kickoff.id, replyPlacement: 'channel', ...delivery } })
+    const run = claim === 'claimed' ? await startAgentRun(tx, { ...delivery, actorContext, agentId: current.agentId,
       channelId: room.id, messageId: kickoff.id, organizationId: current.organizationId,
       purpose: `Customer service: ${service.name}`, threadId }) : null
     // A pended kickoff binds its run on the run's first read (`loadClientsServiceRun`).

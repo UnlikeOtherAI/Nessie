@@ -85,6 +85,7 @@
       "For en teamkanal åbner adressens indstillinger derefter på <strong>Del med</strong> og dit teams navn. Afslut der, som beskrevet under <share>Del en kanal med dit team</share>."
     ],
     "after": [
+      "Åbn handlinger for indgående post i postkassens indstillinger, og vælg de agenter, der skal modtage nye mails. Åbn samtalen i Kunder, og overtag den, hvis du selv vil svare.",
       "På mail forbereder en agent svar, og en person trykker altid på Send.",
       "Hvis der er teampostkasser, du kan tilføje, viser valget <strong>Team</strong> dem under <strong>Postkasse</strong>. Vælg en og tryk på <strong>Tilføj postkasse</strong>, eller tryk på <strong>Tilføj mailadresse</strong> for at forbinde en ny.",
       "En teampostkasse, der tilføjes på den måde, starter som <strong>Kun læsning</strong>. Når intet andet længere svarer fra den adresse, udfylder du <strong>Begynd at sende fra Nessie</strong> og trykker på <strong>Aktivér afsendelse</strong>. Under <strong>Læser indgående mail som</strong> vælger du en person, der bliver i teamet; Nessie læser postkassen med vedkommendes adgang.",

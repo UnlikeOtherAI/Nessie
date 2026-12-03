@@ -3,6 +3,7 @@ import { parseAgentId, parseRunId, parseTaskId, parseThreadId } from '@nessie/sc
 import type { ParsedEmail } from '@nessie/agent-mail'
 import { enqueueRunExecution } from '../../queue.js'
 import { claimThreadRunOrPend } from '../../run/thread-serialization.js'
+import { recordManagedMailDelivery } from '@nessie/team-admin'
 import { mailboxExecutionOrigin } from './authority.js'
 import { buildInboundEmailActorContext } from './actor.js'
 import type { InboundEmailDeps } from './inbound.js'
@@ -20,7 +21,7 @@ export const postReferenceAndWake = async (
   deps: InboundEmailDeps,
   mailbox: ResolvedMailbox,
   conversation: { id: string; threadId: string },
-  parsed: ParsedEmail & { id?: string },
+  parsed: ParsedEmail & { id: string },
 ): Promise<string | null> => {
   const { origin, authorizerId } = mailboxExecutionOrigin({ ...mailbox,
     inferenceOrigin: mailbox.inferenceOrigin ?? null, createdByUserId: mailbox.createdByUserId ?? null })
@@ -29,6 +30,11 @@ export const postReferenceAndWake = async (
     : parsed.fromAddress ?? 'unknown sender'
   const content = `📧 New email from ${sender}\nSubject: ${parsed.subject}`
 
+  const delivery = await recordManagedMailDelivery(tx, { source: 'agent-email.inbound',
+    sourceId: mailbox.id, agentId: mailbox.agentId, channelId: mailbox.channelId, now: new Date(),
+    dedupeKey: `email:${parsed.id}`, payload: { mailboxId: mailbox.id, conversationId: conversation.id,
+      messageId: parsed.id } })
+  if (!delivery) return null
   const promptMessage = await tx.message.create({
     data: {
       content,
@@ -69,6 +75,7 @@ export const postReferenceAndWake = async (
       // floors apply and it may not open new outbound correspondence.
       interactive: false,
       messageId: promptMessage.id,
+      ...delivery,
     },
     threadId: conversation.threadId,
   })
@@ -81,6 +88,7 @@ export const postReferenceAndWake = async (
       principalUserId: mailbox.principalUserId,
       threadId: conversation.threadId,
       triggerMessageId: promptMessage.id,
+      ...delivery,
     },
     select: { id: true },
   })

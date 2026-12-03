@@ -85,6 +85,7 @@
       "Pour un canal d’équipe, les réglages de l’adresse s’ouvrent ensuite sur <strong>Partager avec</strong> et le nom de votre équipe. Terminez à cet endroit, comme décrit dans <share>Partager un canal avec votre équipe</share>."
     ],
     "after": [
+      "Dans les paramètres de la boîte mail, ouvrez les actions du courrier entrant et choisissez les agents qui recevront les nouveaux messages. Pour répondre vous-même, ouvrez la conversation dans Clients et prenez-la en charge.",
       "Pour l’e-mail, un agent prépare les réponses et une personne appuie toujours sur Envoyer.",
       "Si vous pouvez ajouter des boîtes mail d’équipe, choisir <strong>Équipe</strong> les affiche sous <strong>Boîte mail</strong>. Sélectionnez-en une et appuyez sur <strong>Ajouter la boîte mail</strong>, ou sur <strong>Ajouter une adresse e-mail</strong> pour en connecter une nouvelle.",
       "Une boîte mail d’équipe ajoutée ainsi démarre en <strong>Lecture seule</strong>. Lorsque plus rien d’autre ne répond depuis cette adresse, renseignez <strong>Commencer à envoyer depuis Nessie</strong> et appuyez sur <strong>Activer l’envoi</strong>. Sous <strong>Lit le courrier entrant en tant que</strong>, choisissez une personne qui reste dans l’équipe ; Nessie lit la boîte avec ses accès.",

@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import type { AgentTriggerRecord } from '../../../lib/api-client'
 import { getBaseUrl } from '../../../lib/api-client'
@@ -54,7 +55,8 @@ export const TriggerDetail = ({ registry, trigger }: TriggerDetailProps) => {
   const privateReplies = !email?.legacy && email?.replyBehavior === 'automatic'
     && agent?.agentKind === 'personal_assistant'
   // A ticket, document or internal event trigger's facts say when it acts; it has no schedule.
-  const acts = trigger.type === 'ticket_changed' || trigger.type === 'document_changed'
+  const managedEndpoint = trigger.config?.managedClientsEndpointId
+  const acts = Boolean(trigger.config?.managedMailSource) || trigger.type === 'ticket_changed' || trigger.type === 'document_changed'
     || internalEventFacts.length > 0 || emailFacts.length > 0
 
   return (
@@ -102,6 +104,11 @@ export const TriggerDetail = ({ registry, trigger }: TriggerDetailProps) => {
       />
 
 
+      {typeof managedEndpoint === 'string' ? (
+        <Link className="w-fit text-sm underline" to={`/comms/accounts/${encodeURIComponent(managedEndpoint)}`}>
+          {t('emailReceived.managedInClients')}
+        </Link>
+      ) : null}
       <EmailTriggerSourceSummary agentName={agentName} trigger={trigger} />
       {privateReplies ? <EmailTriggerReplyConsentSection agentName={agentName} trigger={trigger} /> : null}
       {trigger.type === 'webhook' ? (
