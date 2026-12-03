@@ -281,8 +281,10 @@ dbTest('a Start request cannot adopt a newer assignment to the same agent', asyn
   }, async (prisma) => {
     if (raced || !ticketId || !originalAgentId || !otherAgentId) return
     raced = true
-    await prisma.task.update({ where: { id: ticketId }, data: { assigneeAgentId: otherAgentId, assignmentRevision: 8 } })
-    await prisma.task.update({ where: { id: ticketId }, data: { assigneeAgentId: originalAgentId, assignmentRevision: 9 } })
+    await prisma.task.update({ where: { id: ticketId },
+      data: { assigneeAgentId: otherAgentId, assignmentRevision: 8 } })
+    await prisma.task.update({ where: { id: ticketId },
+      data: { assigneeAgentId: originalAgentId, assignmentRevision: 9 } })
   })
 })
 
@@ -300,7 +302,8 @@ dbTest('an assignment retains its named rule after removal even before work star
     })
     const assigned = await createAssigned()
     const workUrl = (id: string) => `/api/tasks/${id}/work`
-    assert.equal((await read<TaskTicketWorkRecord>(app, workUrl(assigned))).data.inactiveAssignmentTriggers?.[0]?.id, s.paused.id)
+    const result = await read<TaskTicketWorkRecord>(app, workUrl(assigned))
+    assert.equal(result.data.inactiveAssignmentTriggers?.[0]?.id, s.paused.id)
     assert.equal(await deleteAgentTrigger(prisma, { organizationId: s.organization.id, triggerId: s.paused.id }), true)
     const noRule = await createAssigned()
     await prisma.agentTrigger.create({ data: { agentId: s.reviewer.id, type: 'ticket_changed',

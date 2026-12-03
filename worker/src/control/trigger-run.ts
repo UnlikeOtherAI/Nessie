@@ -42,7 +42,12 @@ import type { EmailArrivalReadDeps } from './email-trigger-arrival-matching.js'
 // sp-webhook: a retry attempt (driven by the delivery-retry poller) reuses an
 // existing `failed` delivery row instead of creating a new one, so the
 // (trigger_id, dedupe_key) uniqueness holds and backoff state accumulates.
-export type RetryContext = { reuseDeliveryId?: string; retryLeaseUntil?: Date; retryCount?: number; settledSchedulerRetry?: boolean }
+export type RetryContext = {
+  reuseDeliveryId?: string
+  retryLeaseUntil?: Date
+  retryCount?: number
+  settledSchedulerRetry?: boolean
+}
 
 /**
  * Told when this fire is refused by the gate below rather than executed.

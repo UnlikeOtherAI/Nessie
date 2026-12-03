@@ -81,7 +81,8 @@ const fireConversationReminder = async (
     if (!(await lockPendingReminder(tx, id))) return
     const reminder = await tx.agentReminder.findUniqueOrThrow({
       where: { id },
-      select: { agentId: true, threadId: true, note: true, createdAt: true, dueAt: true, createdByRunId: true, authorizationOrigin: true },
+      select: { agentId: true, threadId: true, note: true, createdAt: true,
+        dueAt: true, createdByRunId: true, authorizationOrigin: true },
     })
     const authorization = AgentReminderAuthorizationSchema.safeParse(reminder.authorizationOrigin)
     // Preserve legacy work for explicit repair; never infer a missing grant from a later run.

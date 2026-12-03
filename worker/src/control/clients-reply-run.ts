@@ -182,7 +182,8 @@ export const queueClientsReplyRun = async (
     findChannelResponder(tx, arrival.endpointId),
     tx.commsConversation.findFirst({
       where: { id: arrival.conversationId, organizationId: arrival.organizationId },
-      select: { id: true, assignedUserId: true, automationPausedAt: true, state: true, agentThreadId: true, replyOwnerAgentId: true, sendFenceRevision: true },
+      select: { id: true, assignedUserId: true, automationPausedAt: true, state: true,
+        agentThreadId: true, replyOwnerAgentId: true, sendFenceRevision: true },
     }),
     tx.commsStream.findFirst({ where: { id: arrival.streamId, endpointId: arrival.endpointId,
       conversations: { some: { conversationId: arrival.conversationId } } },
@@ -300,7 +301,8 @@ export const queueClientsReplyRun = async (
     payload: { endpointId: endpoint.id, conversationId: conversation.id, messageId: arrival.messageId } })
   if (!delivery) return { kind: 'folded' }
   if (endpoint.provider === 'email' && !conversation.replyOwnerAgentId) {
-    await tx.commsConversation.update({ where: { id: conversation.id }, data: { replyOwnerAgentId: responder.agentId } })
+    await tx.commsConversation.update({ where: { id: conversation.id },
+      data: { replyOwnerAgentId: responder.agentId } })
   }
   const facts = await loadClientsKickoffFacts(tx, { conversationId: conversation.id, agentId: responder.agentId })
   const kickoff = await tx.message.create({

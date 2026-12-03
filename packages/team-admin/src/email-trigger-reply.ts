@@ -69,7 +69,8 @@ export const replyToEmailTriggerArrival = async (
       mailbox: scope.accountAddress, sender: scope.senderAddress, messageId }
     const ledger = { source, requestId, connectionId: scope.account.id }
     await prisma.$transaction(async tx => {
-      if (!await watchMaySendInboundEmailTurn(tx, turn, root, run.agentId) || !await claimInboundEmailTurns(tx, [turn], ledger)) {
+      if (!await watchMaySendInboundEmailTurn(tx, turn, root, run.agentId)
+        || !await claimInboundEmailTurns(tx, [turn], ledger)) {
         throw new EmailTriggerReplyError()
       }
     })
@@ -134,7 +135,8 @@ export const replyToEmailTriggerArrival = async (
       organizationId: owner.organizationId, ownerUserId: owner.userId, automaticReply: true, html: signed.html,
       inlineImages: signed.inlineImages,
       mail: { idempotencyKey: key, to: [scope.senderAddress], subject: original.subject,
-        body: signed.text, inReplyTo: original.messageId } }, { ...deps, authorizeDispatch: authorizeReplyDispatch(assertOwner, reserve) })
+        body: signed.text, inReplyTo: original.messageId },
+        }, { ...deps, authorizeDispatch: authorizeReplyDispatch(assertOwner, reserve) })
   }
   const message = args.message
   if (payload['messageId'] !== message.messageId || payload['threadId'] !== message.threadId

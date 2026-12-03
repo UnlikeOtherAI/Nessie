@@ -15,7 +15,9 @@ import { MailActionChoice } from './MailActionChoice'
 
 type Folder = Settings['folders'][number]
 type Routing = Pick<Settings, 'defaultAction' | 'folderActions' | 'inboxAgentIds'>
-const routingOf = ({ defaultAction, folderActions, inboxAgentIds }: Settings): Routing => ({ defaultAction, folderActions, inboxAgentIds })
+const routingOf = ({ defaultAction, folderActions, inboxAgentIds }: Settings): Routing => ({
+  defaultAction, folderActions, inboxAgentIds,
+})
 const rowClass = 'grid items-center gap-2 py-3 sm:grid-cols-[minmax(0,1fr)_auto]'
 
 /** What a folder does when nobody chose for it: follow the whole mailbox, or — Junk, Sent, Trash — nothing. */

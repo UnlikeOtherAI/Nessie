@@ -36,7 +36,9 @@ export const resumeCommsConversationAutomation = async (
     })
     if (!current || current.revision !== expectedRevision) return 'changed'
     // Nothing is paused and nobody holds it: automatic replies are already on.
-    if (!current.assignedUserId && !current.automationPausedAt && !current.replyOwnerAgentId) return { revision: current.revision }
+    if (!current.assignedUserId && !current.automationPausedAt && !current.replyOwnerAgentId) {
+      return { revision: current.revision }
+    }
     await tx.commsConversation.update({
       where: { id: conversationId },
       data: {

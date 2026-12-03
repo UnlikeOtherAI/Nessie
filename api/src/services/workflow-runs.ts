@@ -174,7 +174,12 @@ export const retryWorkflowRun = async (
   prisma: PrismaClient,
   actorContext: AuthorizedActionContext,
   workflowRunId: string,
-  input: { reason?: string; recovery?: boolean; executionActorContext?: AuthorizedActionContext; manualActionKey?: string } = {},
+  input: {
+    reason?: string
+    recovery?: boolean
+    executionActorContext?: AuthorizedActionContext
+    manualActionKey?: string
+  } = {},
 ): Promise<WorkflowRunRecord | null> => {
   // The overlap lock keys on the installation, so resolve it first (the
   // authoritative re-read happens inside the transaction below).
@@ -267,7 +272,8 @@ export const retryWorkflowRun = async (
       : undefined
     if (receipt?.replay) {
       return tx.workflowRun.findFirstOrThrow({
-        where: { installationId: installation.id, triggerDeliveryId: receipt.triggerDeliveryId, retriedFromWorkflowRunId: existing.id },
+        where: { installationId: installation.id, triggerDeliveryId: receipt.triggerDeliveryId,
+          retriedFromWorkflowRunId: existing.id },
       })
     }
 

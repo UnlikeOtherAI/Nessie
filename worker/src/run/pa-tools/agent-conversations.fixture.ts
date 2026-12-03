@@ -185,7 +185,9 @@ export const makeFixture = (options: FixtureOptions = {}) => {
           if (options.claimThrows) throw new Error('claim exploded')
           return options.busy && where.status ? { id: 'busy-target-run' } : null
         },
-        create: async ({ data }: { data: { launchParentRunId: string; replyPlacement: string; triggerMessageId: string } }) => {
+        create: async ({ data }: {
+          data: { launchParentRunId: string; replyPlacement: string; triggerMessageId: string }
+        }) => {
           runsCreated.push({
             launchParentRunId: data.launchParentRunId,
             replyPlacement: data.replyPlacement,

@@ -185,7 +185,8 @@ export const processEmailClaim = async (deps: EmailProcessingDeps, claim: Claim)
             agent: { deletedAt: null, systemPrompt: mailbox.agent.systemPrompt } },
             include: { admittedTrigger: { select: { id: true, enabled: true, status: true,
               agentId: true, targetChannelId: true } } } })
-          if (!current || emailAuthorizationHash(current.inferenceOrigin) !== emailAuthorizationHash(mailbox.inferenceOrigin)) {
+          if (!current
+            || emailAuthorizationHash(current.inferenceOrigin) !== emailAuthorizationHash(mailbox.inferenceOrigin)) {
             throw new Error('Mail instruction or capability changed during admission')
           }
           const executionAvailable = mailbox.agent.executionMode === 'inference'

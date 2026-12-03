@@ -26,7 +26,11 @@ export type MailAutomationViewer = {
 export const mailAutomationSettings = async (
   deps: MailAutomationDependencies, viewer: MailAutomationViewer, actor: AuthorizedActionContext,
   target: { id: string; kind: string },
-  write?: { defaultAction: MailAutomationAction; folderActions: Record<string, MailAutomationAction>; inboxAgentIds?: string[] },
+  write?: {
+    defaultAction: MailAutomationAction
+    folderActions: Record<string, MailAutomationAction>
+    inboxAgentIds?: string[]
+  },
   readFolders: typeof readMailAutomationFolders = readMailAutomationFolders,
   prepareBaselines: typeof prepareMailAutomationFolderBaselines = prepareMailAutomationFolderBaselines,
   readerSetup?: { agentId: string; name: string; prompt: string; source: EmailTriggerSource;
@@ -68,7 +72,8 @@ export const mailAutomationSettings = async (
   })) agents.push(agent)
   const allowed = new Set(agents.map((agent) => agent.id))
   const folderSet = new Set(folders.map((folder) => folder.id))
-  const selections = write ? [write.defaultAction, ...Object.values(write.folderActions), ...(write.inboxAgentIds ?? [])] : []
+  const selections = write
+    ? [write.defaultAction, ...Object.values(write.folderActions), ...(write.inboxAgentIds ?? [])] : []
   if (write && (write.defaultAction === 'inherit' || Object.keys(write.folderActions).some((id) => !folderSet.has(id))
     || selections.some((action) => action !== 'inherit' && action !== 'none' && !allowed.has(action))
     || (target.kind === 'comms' && new Set(Object.values(write.folderActions)
@@ -122,7 +127,8 @@ export const mailAutomationSettings = async (
       : current ?? { defaultAction: 'none' as const, folderActions: {}, inboxAgentIds: [] }
     if (write) {
       const routingTriggerIds: Record<string, string> = readerSetup ? { ...current?.routingTriggerIds } : {}
-      const savedSelections = [settings.defaultAction, ...Object.values(settings.folderActions), ...(settings.inboxAgentIds ?? [])]
+      const savedSelections = [settings.defaultAction, ...Object.values(settings.folderActions),
+        ...(settings.inboxAgentIds ?? [])]
       const selectedAgentIds = [...new Set(savedSelections.filter((action) => action !== 'inherit' && action !== 'none'))]
         .filter(agentId => !readerSetup || agentId === readerSetup.agentId || !routingTriggerIds[agentId])
       for (const agentId of selectedAgentIds) {
@@ -181,7 +187,8 @@ export const mailAutomationSettings = async (
     const clientsResponder = endpoint && responder && responderAgent
       ? { agentId: responder.agentId, name: responderAgent.name, mode: responder.mode as 'draft' | 'auto',
         settingsUrl: `/comms/accounts/${endpoint.id}` } : undefined
-    return { defaultAction: settings.defaultAction, folderActions: settings.folderActions, inboxAgentIds: settings.inboxAgentIds, folders, agents, canManage,
+    return { defaultAction: settings.defaultAction, folderActions: settings.folderActions,
+      inboxAgentIds: settings.inboxAgentIds, folders, agents, canManage,
       ...(clientsResponder ? { clientsResponder } : {}) }
   })
 }

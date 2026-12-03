@@ -94,9 +94,15 @@ export const agentTriggerHolderWhere = (
   holder: AgentTriggerHolder,
 ): Prisma.AgentTriggerWhereInput => ({
   deliveries: { none: { source: EXPLICIT_START_DELIVERY } },
-  AND: [holder.authorUserId === null
-    ? { agentId, admittedMailboxId: null, retiredAt: null, crmWatchId: null, personalSmsAccessId: null, guestBookingAllocationId: null }
-    : { AND: [{ agentId, admittedMailboxId: null, retiredAt: null, crmWatchId: null, personalSmsAccessId: null, guestBookingAllocationId: null }, personalAssistantTriggerAuthorWhere(holder.authorUserId, holder.teamId)] }],
+  agentId,
+  admittedMailboxId: null,
+  retiredAt: null,
+  crmWatchId: null,
+  personalSmsAccessId: null,
+  guestBookingAllocationId: null,
+  ...(holder.authorUserId === null ? {} : {
+    AND: [personalAssistantTriggerAuthorWhere(holder.authorUserId, holder.teamId)],
+  }),
 })
 
 /**
@@ -229,7 +235,9 @@ const updateTicketChangedTrigger = async (
     { origin: original.data, ownerUserId: original.data.userId, triggerId: existing.id }) : null
   const trigger = await prisma.$transaction(async (tx) => {
     await lockBoardResearchAgent(tx, agentId)
-    const current = await tx.agentTrigger.findFirst({ where: { id: existing.id, retiredAt: null }, select: { enabled: true, status: true } })
+    const current = await tx.agentTrigger.findFirst({
+      where: { id: existing.id, retiredAt: null }, select: { enabled: true, status: true },
+    })
     if (!current) return null
     const agent = await tx.agent.findUnique({
       where: { id: agentId },
@@ -378,7 +386,8 @@ export const updateAgentTrigger = async (
     where: { AND: [agentTriggerScopeWhere(scope), { deliveries: { none: { source: EXPLICIT_START_DELIVERY } } }] },
     select: {
       agent: { select: { agentKind: true } },
-      agentId: true, config: true, enabled: true, eventName: true, id: true, managedSourceKey: true, scopeRef: true, targetChannelId: true,
+      agentId: true, config: true, enabled: true, eventName: true, id: true,
+      managedSourceKey: true, scopeRef: true, targetChannelId: true,
       targetThreadId: true, type: true, signingSecret: true, status: true,
     },
   })
@@ -482,7 +491,9 @@ export const deleteAgentTrigger = async (
   options: AgentTriggerWriteOptions = {},
 ): Promise<boolean> => {
   return prisma.$transaction(async (tx) => {
-    const trigger = await tx.agentTrigger.findFirst({ where: agentTriggerScopeWhere(scope), select: { id: true, type: true, agentId: true, managedSourceKey: true } })
+    const trigger = await tx.agentTrigger.findFirst({
+      where: agentTriggerScopeWhere(scope), select: { id: true, type: true, agentId: true, managedSourceKey: true },
+    })
     if (!trigger || trigger.managedSourceKey) return false
     if (trigger.type === 'ticket_changed' && trigger.agentId) {
       await lockBoardResearchAgent(tx, trigger.agentId)
