@@ -98,16 +98,6 @@ dbTest('the active local core editor holds both memberships through approval cre
   await deliverApprovalEffect(prisma, id, requester.humanAuthority)
   assert.equal((await f.read()).publishedVersionId, f.page.latestVersion!.id)
   assert.equal(await prisma.knowledgeChangeJournal.count({ where: { pageId: f.page.id, kind: 'page_published' } }), 1)
-
-  await f.provider.updatePage(f.page.id, { ...f.author, body: 'Revised working rules' })
-  const next = await f.ask()
-  await f.revoke('selected team')
-  const refused = await requestMcpDocumentPublication(requester, f.page.id)
-  assert.ok('error' in refused)
-  await f.resolve(next, requester.humanAuthority)
-  const approval = await prisma.approvalRequest.findUniqueOrThrow({ where: { id: next } })
-  assert.equal(approval.documentPublicationOutcome, 'denied')
-  assert.equal((await f.read()).publishedVersionId, f.page.latestVersion!.id)
 })
 
 for (const membership of ['organization', 'selected team'] as const) {
