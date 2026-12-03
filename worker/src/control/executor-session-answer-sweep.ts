@@ -1,5 +1,5 @@
 import { withSweepLock } from '@nessie/db'
-import { expireSessionActionSecrets } from '@nessie/executor-manage'
+import { expireSessionActionSecrets, pruneExecutorSessionTranscripts } from '@nessie/executor-manage'
 import type { WorkerSweepDeps } from '../worker-runtime-types.js'
 
 export const EXECUTOR_SESSION_ANSWER_SWEEP_LOCK = 'executor-session-answer-expiry'
@@ -15,7 +15,10 @@ export const startExecutorSessionAnswerSweep = (deps: WorkerSweepDeps): (() => v
   const interval = setInterval(() => {
     if (inFlight || deps.abortSignal.aborted) return
     inFlight = true
-    void withSweepLock(deps.pool, EXECUTOR_SESSION_ANSWER_SWEEP_LOCK, () => expireSessionActionSecrets(deps.prisma))
+    void withSweepLock(deps.pool, EXECUTOR_SESSION_ANSWER_SWEEP_LOCK, async () => {
+      await expireSessionActionSecrets(deps.prisma)
+      await pruneExecutorSessionTranscripts(deps.prisma)
+    })
       .catch((error: unknown) => console.error('[worker.executor-session-answer-expiry] failed', error))
       .finally(() => { inFlight = false })
   }, EXECUTOR_SESSION_ANSWER_SWEEP_INTERVAL_MS)

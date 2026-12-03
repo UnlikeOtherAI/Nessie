@@ -57,8 +57,10 @@
     "title": "Etsi istunto ja katso sen tulokset",
     "intro": "Avaa <strong>Järjestelmänvalvoja → Tietokoneet</strong> -kohdassa <strong>Tietokoneistunnot</strong>, jos haluat tarkastella tietokoneita, tai valitse tietokone ja avaa sen <strong>Istunnot</strong>-välilehti. Avaa oma tai kanssasi jaettu istunto lukeaksesi sen viestit ja raportoidut työkalutulokset tai nähdäksesi pääteistunnon live-näytön.",
     "first": "Jos sinulla on pääsy <strong>Kehittäjä</strong>-esikatseluun, voit etsiä siellä myös istuntoja. Jos haluat rajata luettelon yhteen koneeseen, valitse se kohdasta <strong>Tietokonet</strong> ja avaa <strong>Tietokoneistunnot</strong>.",
+    "grouping": "<strong>Dev</strong>-osiossa <strong>Working</strong> näyttää käynnissä olevat ja vastausta odottavat istunnot. Avaa <strong>Settled</strong>, jos haluat palata aiempaan istuntoon.",
     "sections": "Valitse <strong>Kaikki</strong> nähdäksesi raportoidut istunnot lähteen mukaan tai valitse <strong>Codex</strong> tai <strong>Claude</strong> rajataksesi luetteloa. Käytä <strong>Lataa lisää istuntoja</strong>, jos se tulee näkyviin. Vanhemmat keskustelut saattavat puuttua, jos tietokone ei ole vielä ilmoittanut niistä.",
-    "rollout": "Jos <strong>T3</strong> sanoo, että historia ei ole käytettävissä, Nessiellä ei ole valtuutettua T3-historiaa näyttämään sinulle siellä. Vaihda kohtaan <strong>Kaikki</strong> nähdäksesi muut raportoidut istunnot."
+    "rollout": "Jos <strong>T3</strong> sanoo, että historia ei ole käytettävissä, Nessiellä ei ole valtuutettua T3-historiaa näyttämään sinulle siellä. Vaihda kohtaan <strong>Kaikki</strong> nähdäksesi muut raportoidut istunnot.",
+    "transcript": "Avaa istunto verkossa tai iPhonen <strong>Dev</strong>-osiossa. Päivitetyt tietokoneet näyttävät viestit, työkalujen toiminnan ja tiedostomuutokset reaaliajassa. Nessie säilyttää ilmoitetut tapahtumat 30 päivää. Tietokoneen yhdistänyt henkilö voi lähettää jatkoviestin tai keskeyttää vuoron. Ne, joille istunto on jaettu, voivat seurata sitä."
   },
   "start": {
     "title": "Aloita Codex-sessio itse",
@@ -66,12 +68,13 @@
     "steps": [
       "Avaa <strong>Kehittäjä</strong> ja valitse <strong>Tietokoneet</strong> -kohdasta kassalla oleva kone.",
       "Paina sivun yläreunassa <strong>Uusi sessio</strong>.",
+      "Jos tietokone näyttää malleja, valitse uuden istunnon ikkunassa malli ja päättelytaso. Valinnat riippuvat kirjautuneesta tilistä ja käyttöoikeusasetuksista.",
       "Valitse <strong>Kansio</strong> — kansiot, jotka lisäsit Nessie Computerin kohtaan <strong>Käyttöoikeudet</strong> — ja jos työ on syvemmällä siinä, <strong>Alikansio</strong>, kuten <code>apps/web</code>.",
       "Kuvaile tehtävä kohdassa <strong>Mitä Codexin pitäisi tehdä?</strong> ja paina <strong>Aloita</strong>.",
       "Ikkuna näyttää <strong>Käynnistetään Codexia …</strong>, ja avaa sitten session. Lähetä jatkokysymyksiä, paina <strong>Keskeytä</strong> pysäyttääksesi vuoron ja <strong>Sulje</strong> lopettaaksesi session kuten minkä tahansa muun session kanssa."
     ],
     "assistant": "Valitse Personal Assistantin malli kohdasta <strong>Asetukset → Malli</strong>. Jos tämä malli toimii paikallisessa isännässä, tarkista, että isäntä on online-tilassa. Aloitusikkuna käyttää Codexia valitussa tietokoneessa. Jos aloitus vaatii hyväksynnän tai Nessie ei tiedä aloitiko Codex, valitse <strong>Avaa keskustelu</strong> ja tarkista avustajan vastaus ennen kuin aloitat uudelleen.",
-    "before": "Salli Personal Assistant käyttää tietokonetta kohdassa <strong>Agentit</strong>. Jos <strong>Uusi istunto</strong> ei ole käytettävissä, seuraa tietokoneen sivulla olevaa viestiä. Tuo offline-tietokone takaisin verkkoon, jatka keskeytettyä tietokonetta Nessie Computerissa tai lisää sallittu kansio, jos se puuttuu. Jos aloituspyyntö ei saavuttanut Nessietä ja valintaikkunassa on <strong>Yritä uudelleen</strong>, yritä samaa pyyntöä sen avulla uudelleen."
+    "before": "Salli Personal Assistant käyttää tietokonetta kohdassa <strong>Agentit</strong>. Jos <strong>Uusi istunto</strong> ei ole käytettävissä, seuraa tietokoneen sivulla olevaa viestiä. Tuo offline-tietokone takaisin verkkoon, jatka keskeytettyä tietokonetta Nessie Computerissa tai lisää sallittu kansio, jos se puuttuu. Jos aloituspyyntö ei saavuttanut Nessietä ja valintaikkunassa on <strong>Yritä uudelleen</strong>, yritä samaa pyyntöä sen avulla uudelleen. Jos tietokone ei voi avata kansiota, korjaa alikansio tai valitse toinen kansio ja aloita istunto uudelleen."
   },
   "answer": {
     "title": "Vastaa siihen, mitä sessio kysyy",

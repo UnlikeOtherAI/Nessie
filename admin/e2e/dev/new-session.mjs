@@ -31,7 +31,7 @@ const fillForm = async (page, {
   folder = 'web', path = 'apps/admin', prompt = 'Fix the failing pricing test.',
 } = {}) => {
   await headerAction(page, 'New session')
-  const dialog = page.getByRole('dialog', { name: 'New Codex session' })
+  const dialog = page.getByRole('dialog', { name: 'New session' })
   await dialog.waitFor()
   await dialog.locator('#dev-new-session-root').selectOption(folder)
   await dialog.locator('#dev-new-session-path').fill(path)
@@ -82,6 +82,23 @@ export const checkNewSession = async (browser, output) => {
     await at(page, '/dev')
     assert.deepEqual((await sent(page)).closes, [{ ownerKey: `sha256:${'b'.repeat(64)}`, sessionId: STARTED }])
 
+    await open(page, 'start=ready&catalog=1&outcome=model-refused')
+    dialog = await fillForm(page)
+    await dialog.locator('#dev-new-session-agent').selectOption('claude')
+    await dialog.locator('#dev-new-session-model').selectOption('claude-review')
+    await dialog.locator('#dev-new-session-effort').selectOption('high')
+    await dialog.getByText('For multi-file review').waitFor()
+    await shot('model-picker')
+    await dialog.getByRole('button', { name: 'Start', exact: true }).click()
+    await page.getByTestId('dev-new-session-refused').getByText('The selected model is unavailable.', { exact: false }).waitFor()
+    await dialog.locator('#dev-new-session-agent').selectOption('codex')
+    await dialog.getByRole('button', { name: 'Start', exact: true }).click()
+    await at(page, `/dev/${STUDIO}/${STARTED}`)
+    const [firstChoice, nextChoice] = (await sent(page)).bodies
+    assert.deepEqual([firstChoice.agent, firstChoice.model, firstChoice.effort], ['claude', 'claude-review', 'high'])
+    assert.deepEqual([nextChoice.agent, nextChoice.model, nextChoice.effort], ['codex', undefined, undefined])
+    assert.notEqual(firstChoice.id, nextChoice.id)
+
     // Waiting on the owner's approval in the assistant's conversation.
     await open(page, 'start=ready&outcome=approval')
     dialog = await fillForm(page)
@@ -100,6 +117,18 @@ export const checkNewSession = async (browser, output) => {
     await dialog.getByRole('button', { name: 'Start', exact: true }).waitFor()
     await shot('refused')
 
+    await open(page, 'start=ready&outcome=folder-unreachable')
+    dialog = await fillForm(page, { path: 'apps/unavailable' })
+    await dialog.getByRole('button', { name: 'Start', exact: true }).click()
+    await dialog.getByRole('alert').getByText('This computer couldn’t open web/apps/unavailable.', { exact: false }).waitFor()
+    await dialog.locator('#dev-new-session-path').fill('apps/admin')
+    await dialog.getByRole('button', { name: 'Start', exact: true }).click()
+    await at(page, `/dev/${STUDIO}/${STARTED}`)
+    const [unreachable, corrected] = (await sent(page)).bodies
+    assert.notEqual(unreachable.id, corrected.id, 'a corrected folder is a new start')
+    assert.equal(corrected.path, 'apps/admin')
+    assert.equal(corrected.prompt, unreachable.prompt)
+
     // The assistant is busy: nothing started, and why.
     await open(page, 'start=ready&outcome=busy')
     dialog = await fillForm(page)
@@ -109,7 +138,7 @@ export const checkNewSession = async (browser, output) => {
     // A computer that cannot take one says why instead of offering a dead button.
     await open(page, 'start=computer_offline')
     await page.getByTestId('dev-new-session-unavailable')
-      .getByText('New Codex sessions need this computer to be online.').waitFor()
+      .getByText('New coding sessions need this computer to be online.').waitFor()
     assert.equal(await page.getByRole('button', { name: 'New session', exact: true }).count(), 0)
     await shot('offline')
 

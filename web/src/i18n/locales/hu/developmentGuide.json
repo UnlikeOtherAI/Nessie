@@ -57,8 +57,10 @@
     "title": "Munkamenet megkeresése és eredményeinek megtekintése",
     "intro": "Az <strong>Admin → Számítógépek</strong> alatt nyisd meg a <strong>Számítógépes munkamenetek</strong> részt a számítógépek áttekintéséhez, vagy válassz ki egy számítógépet, és nyisd meg a <strong>Munkamenetek</strong> lapját. Nyisd meg a saját vagy a veled megosztott munkamenetet az üzenetek és jelentett eszközeredmények olvasásához, illetve élő képernyő megtekintéséhez terminál-munkamenetben.",
     "first": "Ha hozzáférsz a <strong>Dev</strong> előnézethez, ott is megtalálhatod a munkameneteket. Egy gépre szűkítéshez válaszd ki a <strong>Számítógépek</strong> alatt, és nyisd meg a <strong>Számítógépes munkamenetek</strong> részt.",
+    "grouping": "A <strong>Dev</strong> nézet <strong>Working</strong> csoportjában a futó és a válaszra váró munkamenetek jelennek meg. Korábbi munkamenethez nyisd meg a <strong>Settled</strong> csoportot.",
     "sections": "Az <strong>Összes</strong> lehetőséggel a forrás szerint jelentett munkameneteket látod, vagy válaszd a <strong>Codex</strong> és <strong>Claude</strong> lehetőséget a lista szűkítéséhez. Ha megjelenik, használd a <strong>További munkamenetek betöltése</strong> gombot. Régebbi beszélgetések hiányozhatnak, ha a számítógép még nem jelentette őket.",
-    "rollout": "Ha a <strong>T3</strong> szerint az előzmények nem érhetők el, a Nessie-ben nincs megjeleníthető hitelesített T3-előzményed. Válts az <strong>Összes</strong> nézetre a többi jelentett munkamenethez."
+    "rollout": "Ha a <strong>T3</strong> szerint az előzmények nem érhetők el, a Nessie-ben nincs megjeleníthető hitelesített T3-előzményed. Válts az <strong>Összes</strong> nézetre a többi jelentett munkamenethez.",
+    "transcript": "Nyisson meg egy munkamenetet a <strong>Dev</strong> szakaszban a weben vagy iPhone-on. A frissített számítógépek valós időben mutatják az üzeneteket, az eszközök használatát és a fájlmódosításokat. A Nessie 30 napig őrzi a jelentett eseményeket. A számítógépet csatlakoztató személy új üzenetet küldhet vagy megszakíthatja a folyamatban lévő kört. Akikkel megosztotta a munkamenetet, olvashatják azt."
   },
   "start": {
     "title": "Saját Codex-munkamenet indítása",
@@ -66,12 +68,13 @@
     "steps": [
       "Nyisd meg a <strong>Dev</strong> részt, és válaszd ki a klónt tartalmazó gépet a <strong>Számítógépek</strong> alatt.",
       "Nyomja meg az <strong>Új munkamenet</strong> gombot az oldal tetején.",
+      "Ha a számítógép modelleket jelenít meg, az új munkamenet ablakában válaszd ki a modellt és a következtetés szintjét. A lehetőségek a bejelentkezett fióktól és a hozzáférési beállításoktól függenek.",
       "Válasszon egy <strong>Mappát</strong> — a Nessie Computer <strong>Hozzáférés</strong> részében hozzáadott mappák közül —, és ha a munka mélyebben van benne, egy <strong>Almappát</strong>, például <code>apps/web</code>.",
       "Írja le a feladatot a <strong>Mit tegyen a Codex?</strong> alatt, és nyomja meg az <strong>Indítás</strong> gombot.",
       "A párbeszédablak a <strong>Codex indítása ezen: …</strong> üzenetet mutatja, majd megnyitja a munkamenetet. Küldhet további üzeneteket, a <strong>Megszakítás</strong> gombbal leállíthat egy kört, a <strong>Bezárás</strong> gombbal pedig véget vethet a munkamenetnek, ahogy bármely másiknál."
     ],
     "assistant": "Válaszd ki a Személyi asszisztensed modelljét a <strong>Beállítások → Modell</strong> alatt. Ha a modell helyi gépen fut, ellenőrizd, hogy a gép online van. Az indítási párbeszédpanel a kiválasztott számítógépen használja a Codexet. Ha az indításhoz jóváhagyás kell, vagy a Nessie nem tudja megállapítani, elindult-e a Codex, válaszd a <strong>Beszélgetés megnyitása</strong> lehetőséget, és újraindítás előtt ellenőrizd az asszisztens válaszát.",
-    "before": "Engedélyezd a Személyi asszisztensedet a számítógépen az <strong>Ügynökök</strong> alatt. Ha az <strong>Új munkamenet</strong> nem érhető el, kövesd a számítógép oldalán megjelenő üzenetet. Hozz vissza online állapotba egy offline számítógépet, folytass egy szüneteltetett számítógépet a Nessie Computerben, vagy adj hozzá hiányzó engedélyezett mappát. Ha az indítási kérés nem érte el a Nessie-t, és a párbeszédpanel a <strong>Újrapróbálás</strong> lehetőséget kínálja, használd ugyanannak a kérésnek az újrapróbálására."
+    "before": "Engedélyezd a Személyi asszisztensedet a számítógépen az <strong>Ügynökök</strong> alatt. Ha az <strong>Új munkamenet</strong> nem érhető el, kövesd a számítógép oldalán megjelenő üzenetet. Hozz vissza online állapotba egy offline számítógépet, folytass egy szüneteltetett számítógépet a Nessie Computerben, vagy adj hozzá hiányzó engedélyezett mappát. Ha az indítási kérés nem érte el a Nessie-t, és a párbeszédpanel a <strong>Újrapróbálás</strong> lehetőséget kínálja, használd ugyanannak a kérésnek az újrapróbálására. Ha a számítógép nem tudja megnyitni a mappát, javítsd az almappát, vagy válassz másik mappát, majd indítsd újra a munkamenetet."
   },
   "answer": {
     "title": "Válaszoljon arra, amit a munkamenet kér",

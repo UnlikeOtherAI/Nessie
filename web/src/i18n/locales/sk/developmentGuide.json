@@ -57,8 +57,10 @@
     "title": "Nájdite sedenie a pozrite si jeho výsledky",
     "intro": "V časti <strong>Správa → Počítače</strong> otvorte <strong>Sedenia počítačov</strong> a pozrite sa naprieč počítačmi alebo vyberte počítač a otvorte jeho kartu <strong>Sedenia</strong>. Otvorte svoje sedenie alebo sedenie zdieľané s vami a prečítajte si správy a nahlásené výsledky nástrojov, prípadne si pozrite živú obrazovku terminálového sedenia.",
     "first": "Ak máte prístup k ukážke <strong>Vývoj</strong>, sedenia môžete nájsť aj tam. Ak chcete zoznam zúžiť na jeden počítač, vyberte ho v časti <strong>Počítače</strong> a otvorte <strong>Sedenia počítačov</strong>.",
+    "grouping": "V časti <strong>Dev</strong> skupina <strong>Working</strong> zobrazuje prebiehajúce relácie a relácie čakajúce na odpoveď. Rozbaľte <strong>Settled</strong>, ak sa chcete vrátiť k staršej relácii.",
     "sections": "Pomocou možnosti <strong>Všetky</strong> zobrazte nahlásené sedenia podľa zdroja alebo vyberte <strong>Codex</strong> či <strong>Claude</strong> a zoznam zúžte. Ak sa zobrazí, použite <strong>Načítať ďalšie sedenia</strong>. Staršie konverzácie môžu chýbať, ak ich počítač ešte nenahlásil.",
-    "rollout": "Ak <strong>T3</strong> oznámi, že história nie je dostupná, Nessie tam nemá autorizovanú históriu T3, ktorú by vám zobrazila. Ak chcete vidieť iné nahlásené sedenia, prepnite na <strong>Všetky</strong>."
+    "rollout": "Ak <strong>T3</strong> oznámi, že história nie je dostupná, Nessie tam nemá autorizovanú históriu T3, ktorú by vám zobrazila. Ak chcete vidieť iné nahlásené sedenia, prepnite na <strong>Všetky</strong>.",
+    "transcript": "Otvorte reláciu v časti <strong>Dev</strong> na webe alebo iPhone. Aktualizované počítače zobrazujú správy, činnosť nástrojov a zmeny súborov v reálnom čase. Nessie uchováva nahlásené udalosti 30 dní. Kto počítač pripojil, môže poslať ďalšiu správu alebo prerušiť kolo. Ľudia, s ktorými reláciu zdieľa, ju môžu čítať."
   },
   "start": {
     "title": "Spustite reláciu Codex sami",
@@ -66,12 +68,13 @@
     "steps": [
       "Otvorte <strong>Vývoj</strong> a v časti <strong>Počítače</strong> vyberte počítač s checkoutom.",
       "Stlačte <strong>Nová relácia</strong> v hornej časti stránky.",
+      "Ak počítač zobrazí modely, vyberte v okne novej relácie model a úroveň uvažovania. Ponuka závisí od prihláseného účtu a nastavení prístupu.",
       "Vyberte <strong>Priečinok</strong> — priečinky, ktoré ste pridali v <strong>Prístupe</strong> Nessie Computer — a ak je práca hlbšie v ňom, <strong>Podpriečinok</strong>, napríklad <code>apps/web</code>.",
       "Opíšte úlohu pod <strong>Čo má Codex urobiť?</strong> a stlačte <strong>Spustiť</strong>.",
       "Dialóg zobrazí <strong>Spúšťa sa Codex na …</strong> a potom otvorí reláciu. Posielajte ďalšie správy, stlačte <strong>Prerušiť</strong> na zastavenie kroku a <strong>Zavrieť</strong> na ukončenie, ako pri každej relácii."
     ],
     "assistant": "Vyberte model Osobného asistenta v jeho časti <strong>Nastavenia → Model</strong>. Ak model beží na miestnom hostiteľovi, skontrolujte, či je hostiteľ online. Dialóg spustenia používa Codex na vybranom počítači. Ak spustenie vyžaduje schválenie alebo Nessie nedokáže zistiť, či sa Codex spustil, vyberte <strong>Otvoriť konverzáciu</strong> a pred ďalším spustením skontrolujte odpoveď asistenta.",
-    "before": "Povoľte svojho Osobného asistenta na počítači v časti <strong>Agenti</strong>. Ak <strong>Nové sedenie</strong> nie je dostupné, postupujte podľa správy na stránke počítača. Offline počítač znova pripojte, obnovte pozastavený počítač v Nessie Computer alebo pridajte chýbajúci povolený priečinok. Ak sa požiadavka na spustenie nedostala do Nessie a dialóg ponúka <strong>Skúsiť znova</strong>, použite to na opakovanie rovnakej požiadavky."
+    "before": "Povoľte svojho Osobného asistenta na počítači v časti <strong>Agenti</strong>. Ak <strong>Nové sedenie</strong> nie je dostupné, postupujte podľa správy na stránke počítača. Offline počítač znova pripojte, obnovte pozastavený počítač v Nessie Computer alebo pridajte chýbajúci povolený priečinok. Ak sa požiadavka na spustenie nedostala do Nessie a dialóg ponúka <strong>Skúsiť znova</strong>, použite to na opakovanie rovnakej požiadavky. Ak počítač nemôže otvoriť priečinok, opravte podpriečinok alebo vyberte iný priečinok a spustite reláciu znova."
   },
   "answer": {
     "title": "Odpovedajte na to, čo relácia pýta",

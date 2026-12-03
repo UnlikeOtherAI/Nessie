@@ -57,8 +57,10 @@
     "title": "Znajdź sesję i zobobacz jej wyniki",
     "intro": "W <strong>Admin → Computers</strong> otwórz <strong>Computer sessions</strong>, aby zobaczyć sesje na komputerach, lub wybierz komputer i otwórz jego zakładkę <strong>Sessions</strong>. Otwórz swoją sesję lub jedną współdzieloną z tobą, aby przeczytać jej wiadomości i zgłoszone wyniki narzędzi, lub zobobacz live screen dla sesji terminala.",
     "first": "Jeśli masz dostęp do podglądu <strong>Dev</strong>, możesz też znaleźć sesje tam. Aby zawęzić listę do jednej maszyny, wybierz ją pod <strong>Computers</strong> i otwórz <strong>Computer sessions</strong>.",
+    "grouping": "W sekcji <strong>Dev</strong> grupa <strong>Working</strong> pokazuje trwające sesje i te, które czekają na odpowiedź. Rozwiń <strong>Settled</strong>, aby wrócić do wcześniejszej sesji.",
     "sections": "Użyj <strong>All</strong>, aby zobaczyć zgłoszone sesje według źródła, lub wybierz <strong>Codex</strong> lub <strong>Claude</strong>, aby zawęzić listę. Użyj <strong>Load more sessions</strong>, jeśli się pojawi. Starsze rozmowy mogą być brakujące, jeśli komputer jeszcze ich nie zgłosił.",
-    "rollout": "Jeśli <strong>T3</strong> mówi, że historia jest niedostępna, Nessie nie ma autoryzowanej historii T3, którą może pokazać tam. Przełącz się do <strong>All</strong>, aby zobaczyć inne zgłoszone sesje."
+    "rollout": "Jeśli <strong>T3</strong> mówi, że historia jest niedostępna, Nessie nie ma autoryzowanej historii T3, którą może pokazać tam. Przełącz się do <strong>All</strong>, aby zobaczyć inne zgłoszone sesje.",
+    "transcript": "Otwórz sesję w sekcji <strong>Dev</strong> w przeglądarce lub na iPhonie. Zaktualizowane komputery pokazują na bieżąco wiadomości, działania narzędzi i zmiany plików. Nessie przechowuje zgłoszone zdarzenia przez 30 dni. Osoba, która podłączyła komputer, może wysłać kolejną wiadomość lub przerwać turę. Osoby, którym udostępniono sesję, mogą ją czytać."
   },
   "start": {
     "title": "Uruchom sesję Codex samodzielnie",
@@ -66,12 +68,13 @@
     "steps": [
       "Otwórz <strong>Dev</strong> i wybierz maszynę z checkout pod <strong>Computers</strong>.",
       "Naciśnij <strong>Nowa sesja</strong> u góry strony.",
+      "Jeśli komputer pokazuje modele, wybierz model i poziom rozumowania w oknie nowej sesji. Opcje zależą od zalogowanego konta i ustawień dostępu.",
       "Wybierz <strong>Folder</strong> — foldery, które dodałeś w <strong>Dostęp</strong> w Nessie Computer — a jeśli praca znajduje się głębiej w nim, <strong>Podfolder</strong>, na przykład <code>apps/web</code>.",
       "Opisz zadanie w polu <strong>Co ma zrobić Codex?</strong> i naciśnij <strong>Start</strong>.",
       "Okno pokazuje <strong>Uruchamianie Codex na …</strong>, a potem otwiera sesję. Wysyłaj kolejne wiadomości, naciśnij <strong>Przerwij</strong>, by zatrzymać turę, i <strong>Zamknij</strong>, by zakończyć sesję, tak jak w każdej innej."
     ],
     "assistant": "Wybierz model Personal Assistant pod jego <strong>Settings → Model</strong>. Jeśli ten model działa na lokalnym hoście, sprawdź, czy host jest online. Dialog uruchomienia używa Codex na wybranym komputerze. Jeśli uruchomienie wymaga zatwierdzenia lub Nessie nie może stwierdzić, czy Codex się uruchomił, wybierz <strong>Open the conversation</strong> i sprawdź odpowiedź asystenta przed ponownym uruchomieniem.",
-    "before": "Zezwól swojej Personal Assistant na komputerze pod <strong>Agents</strong>. Jeśli <strong>New session</strong> jest niedostępny, postępuj zgodnie z wiadomością na stronie komputera. Przywróć offline komputer do online, wznow pausowany komputer w Nessie Computer lub dodaj dozwolony folder, jeśli jest brakujący. Jeśli żądanie uruchomienia nie dotarło do Nessie i dialog oferuje <strong>Try again</strong>, użyj go, aby ponowić to samo żądanie."
+    "before": "Zezwól swojej Personal Assistant na komputerze pod <strong>Agents</strong>. Jeśli <strong>New session</strong> jest niedostępny, postępuj zgodnie z wiadomością na stronie komputera. Przywróć offline komputer do online, wznow pausowany komputer w Nessie Computer lub dodaj dozwolony folder, jeśli jest brakujący. Jeśli żądanie uruchomienia nie dotarło do Nessie i dialog oferuje <strong>Try again</strong>, użyj go, aby ponowić to samo żądanie. Jeśli komputer nie może otworzyć folderu, popraw podfolder lub wybierz inny folder i uruchom sesję ponownie."
   },
   "answer": {
     "title": "Odpowiadaj na to, o co pyta sesja",

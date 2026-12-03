@@ -57,8 +57,10 @@
     "title": "Poiščite sejo in si oglejte njene rezultate",
     "intro": "V razdelku <strong>Skrbništvo → Računalniki</strong> odprite <strong>Seje računalnikov</strong>, da pregledate računalnike, ali izberite računalnik in odprite njegov zavihek <strong>Seje</strong>. Odprite svojo sejo ali sejo, ki je v skupni rabi z vami, da preberete njena sporočila in prijavljene rezultate orodij ali si ogledate zaslon v živo za terminalsko sejo.",
     "first": "Če imate dostop do predogleda <strong>Dev</strong>, lahko seje poiščete tudi tam. Če želite seznam omejiti na en računalnik, ga izberite pod <strong>Računalniki</strong> in odprite <strong>Seje računalnikov</strong>.",
+    "grouping": "V razdelku <strong>Dev</strong> skupina <strong>Working</strong> prikazuje seje, ki potekajo ali čakajo na odgovor. Razširite <strong>Settled</strong>, da se vrnete na prejšnjo sejo.",
     "sections": "Uporabite <strong>Vse</strong>, da vidite prijavljene seje po viru, ali izberite <strong>Codex</strong> oziroma <strong>Claude</strong>, da seznam zožite. Če se prikaže, uporabite <strong>Naloži več sej</strong>. Starejši pogovori lahko manjkajo, če jih računalnik še ni prijavil.",
-    "rollout": "Če <strong>T3</strong> pravi, da zgodovina ni na voljo, vam Nessie tam nima pooblaščene zgodovine T3, ki bi jo lahko prikazala. Preklopite na <strong>Vse</strong>, da vidite druge prijavljene seje."
+    "rollout": "Če <strong>T3</strong> pravi, da zgodovina ni na voljo, vam Nessie tam nima pooblaščene zgodovine T3, ki bi jo lahko prikazala. Preklopite na <strong>Vse</strong>, da vidite druge prijavljene seje.",
+    "transcript": "Odprite sejo v razdelku <strong>Dev</strong> v spletu ali na iPhonu. Posodobljeni računalniki prikazujejo sporočila, dejavnost orodij in spremembe datotek v realnem času. Nessie hrani sporočene dogodke 30 dni. Oseba, ki je povezala računalnik, lahko pošlje dodatno sporočilo ali prekine trenutni krog. Osebe z dovoljenjem za ogled lahko berejo sejo."
   },
   "start": {
     "title": "Sami začnite sejo s Codexom",
@@ -66,12 +68,13 @@
     "steps": [
       "Odprite <strong>Dev</strong> in pod <strong>Računalniki</strong> izberite napravo s klonom.",
       "Na vrhu strani pritisnite <strong>Nova seja</strong>.",
+      "Če računalnik prikaže modele, v oknu nove seje izberite model in raven sklepanja. Možnosti so odvisne od prijavljenega računa in nastavitev dostopa.",
       "Izberite <strong>Mapo</strong> – mape, ki ste jih dodali v <strong>Dostop</strong> Nessie Computer – in, če je delo globlje v njej, <strong>Podmapo</strong>, na primer <code>apps/web</code>.",
       "Opišite nalogo pod <strong>Kaj naj naredi Codex?</strong> in pritisnite <strong>Začni</strong>.",
       "Pogovorno okno prikaže <strong>Zagon Codexa na …</strong>, nato odpre sejo. Pošiljajte nadaljnja sporočila, pritisnite <strong>Prekini</strong>, da ustavite krog, in <strong>Zapri</strong>, da sejo končate, kot pri vsaki seji."
     ],
     "assistant": "Model osebnega pomočnika izberite pod njegovimi <strong>Nastavitve → Model</strong>. Če model teče na lokalnem gostitelju, preverite, ali je gostitelj povezan. Pogovorno okno za začetek uporablja Codex v izbranem računalniku. Če začetek potrebuje odobritev ali Nessie ne more povedati, ali se je Codex zagnal, izberite <strong>Odpri pogovor</strong> in preverite odgovor pomočnika, preden začnete znova.",
-    "before": "Osebnemu pomočniku dovolite uporabo računalnika pod <strong>Agenti</strong>. Če <strong>Nova seja</strong> ni na voljo, sledite sporočilu na strani računalnika. Računalnik brez povezave znova povežite, začasno ustavljen računalnik nadaljujte v Nessie Computer ali dodajte dovoljeno mapo, če manjka. Če začetna zahteva ni dosegla Nessie in pogovorno okno ponuja <strong>Poskusi znova</strong>, jo uporabite za ponovitev iste zahteve."
+    "before": "Osebnemu pomočniku dovolite uporabo računalnika pod <strong>Agenti</strong>. Če <strong>Nova seja</strong> ni na voljo, sledite sporočilu na strani računalnika. Računalnik brez povezave znova povežite, začasno ustavljen računalnik nadaljujte v Nessie Computer ali dodajte dovoljeno mapo, če manjka. Če začetna zahteva ni dosegla Nessie in pogovorno okno ponuja <strong>Poskusi znova</strong>, jo uporabite za ponovitev iste zahteve. Če računalnik ne more odpreti mape, popravite podmapo ali izberite drugo mapo in znova zaženite sejo."
   },
   "answer": {
     "title": "Odgovorite na to, kar seja sprašuje",

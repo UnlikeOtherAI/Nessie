@@ -21,12 +21,14 @@ import {
   EXECUTOR_CODING_SESSIONS_MCP_SERVER_NAME,
   ExecutorCapabilityDescriptorSchema,
   ExecutorLocalMcpReportSchema,
+  freshExecutorCodingModelCatalog,
 } from '@nessie/schemas'
 
 import {
   CODING_AGENT_LABELS, STRUCTURED_CODING_SESSION_TOOL_NAMES, TERMINAL_SESSION_TOOL_NAMES,
 } from '../coding-session-tools.js'
 import type { ExecutorHostOutputDisclosure } from '../executor-host-output.js'
+import { ticketModelCatalogText } from '../ticket-coding-model-guidance.js'
 import { executorToolName } from '../executor-toolset.js'
 import type { TicketWorkMachine } from './ticket-work-setup.js'
 import type { ExecutorLeaseCarryOutcome, ExecutorLeaseRefusalReason } from './types.js'
@@ -36,6 +38,7 @@ export type ExecutorCodingSessionsReach = {
   /** The coding agents the reviewed facts offer, as a person knows them. */
   agents: string[]
   roots: string[]
+  modelOptions?: string
   terminal?: true
   /**
    * The open sessions this agent holds there for this person, as the machine
@@ -136,6 +139,8 @@ const codingSentences = (coding: ExecutorCodingSessionsReach, machine: string): 
       + '(any folder, the home folder by default), `terminal_session_read` shows its screen and status, and '
       + '`terminal_session_write` types into it. Use `coding_session_close` when finished; do not repeat completed '
       + 'commands.'] : []),
+    ...(coding.modelOptions ? ['Refresh these reported choices with coding_session_list before starting either ticket role.',
+      coding.modelOptions] : []),
   ].join(' ')
   if (coding.sessions === null) return reach
   if (coding.sessions.length === 0) return `${reach} You hold no open coding sessions there.`
@@ -369,6 +374,8 @@ export const loadExecutorReachFacts = async (
     const facts = descriptor.success ? descriptor.data.codingSessions : undefined
     // A ticket's work is told only what its policy pinned: Claude Code, in the pinned folders.
     const scope = input.standing?.coding.find((entry) => entry.executorId === binding?.executorId)
+    const catalog = scope?.modelCatalog && facts
+      ? freshExecutorCodingModelCatalog(scope.modelCatalog, facts.configDigest) : undefined
     const codingSessions: ExecutorCodingSessionsReach | undefined = coding && facts && binding
       ? {
           agents: facts.agents.filter((agent) => (agent === 'terminal' ? terminal : structured)
@@ -376,10 +383,13 @@ export const loadExecutorReachFacts = async (
             .map((agent) => CODING_AGENT_LABELS[agent]),
           roots: facts.rootNames.filter((root) => !scope || scope.allowedRootNames.includes(root)),
           sessions: reportedOwnSessions(binding, input.agentId, ownDm, scope?.contextId),
+          ...(scope && catalog && structured
+            ? { modelOptions: ticketModelCatalogText(catalog, scope.codingAgents) } : {}),
           ...(terminal && facts.terminalCommands === 'commandRules' ? { terminal: true as const } : {}),
         }
       : undefined
-    if (codingSessions?.sessions?.some((session) => session.title !== undefined) && input.hostOutput) {
+    if ((codingSessions?.modelOptions || codingSessions?.sessions?.some((session) => session.title !== undefined))
+      && input.hostOutput) {
       input.hostOutput.sink.addHostOutputScope(input.hostOutput.launchScope)
     }
     const servers = descriptor.success ? descriptor.data.mcpServers ?? [] : null

@@ -2,6 +2,7 @@ import type { ExecutorHostSession, Prisma, PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import {
   EXISTING_CODING_SESSION_OWNER_KEY, ExecutorCodingSessionSummarySchema, ExecutorSessionPendingSummarySchema,
+  ExecutorTranscriptSummarySchema,
   type ExecutorSessionPendingSummary,
 } from '@nessie/schemas'
 
@@ -26,6 +27,7 @@ export const sessionSummary = (session: ExecutorHostSession) => ExecutorCodingSe
   ...(session.totalCostUsd === null ? {} : { totalCostUsd: session.totalCostUsd }),
   ...(session.lastTurnEndedAt ? { lastTurnEndedAt: session.lastTurnEndedAt.toISOString() } : {}),
   ...(sessionPending(session) ? { pending: sessionPending(session) } : {}),
+  ...ExecutorTranscriptSummarySchema.safeParse(session.transcriptSummary).data,
 })
 
 /** The stored pending summary, or null when the session waits on nobody. */

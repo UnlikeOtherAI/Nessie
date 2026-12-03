@@ -36,7 +36,9 @@ export const parseBridgeResult = (result: AgenticToolResult): ParsedBridgeResult
 const CORRECTABLE_BRIDGE_CODES: ReadonlySet<string> = new Set([
   'coding_session_closed',
   'coding_session_failed',
+  'coding_session_folder_unreachable',
   'coding_session_invalid_arguments',
+  'coding_session_model_unavailable',
   'coding_session_not_found',
   'coding_session_path_invalid',
   'coding_session_quota_exceeded',
@@ -49,16 +51,28 @@ const oneLine = (value: unknown, max: number): string => {
   return flat.length <= max ? flat : `${flat.slice(0, max - 1)}…`
 }
 
+/** Only the executor's fixed folder error may supply an OS code. */
+const folderDiagnostic = (message: string): string => {
+  const prefix = 'The computer could not enter the working folder ('
+  const errno = message.startsWith(prefix) && message.endsWith(').') ? message.slice(prefix.length, -2) : ''
+  const known = /^(?:EACCES|EPERM|ENOENT|ENOTDIR|EIO|ESTALE|ENODEV)$/u.test(errno)
+  return `The computer could not open the selected folder${known ? ` (${errno})` : ''}. `
+    + 'Correct the subfolder or choose another reviewed folder, then start again.'
+}
+
 /** A failure as ours: the bridge's code and fixed text, or the lane's refusal, unframed. */
 export const presentCodingFailure = (
   parsed: ParsedBridgeResult,
   result: AgenticToolResult,
 ): AgenticToolResult => {
   if (parsed.kind === 'bridge_error') {
+    const message = parsed.code === 'coding_session_folder_unreachable'
+      ? folderDiagnostic(parsed.message)
+      : oneLine(parsed.message, 600)
     return {
       ...result,
       ...(CORRECTABLE_BRIDGE_CODES.has(parsed.code) ? { correctable: true as const } : {}),
-      output: `The call did not complete (${oneLine(parsed.code, 64)}). ${oneLine(parsed.message, 600)}`,
+      output: `The call did not complete (${oneLine(parsed.code, 64)}). ${message}`,
       success: false,
     }
   }

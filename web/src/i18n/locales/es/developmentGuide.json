@@ -57,8 +57,10 @@
     "title": "Busca una sesión y consulta sus resultados",
     "intro": "En <strong>Administración → Ordenadores</strong>, abre <strong>Sesiones de ordenadores</strong> para consultar varios ordenadores, o elige un ordenador y abre su pestaña <strong>Sesiones</strong>. Abre tu propia sesión o una compartida contigo para leer sus mensajes y los resultados de herramientas registrados, o ver la pantalla en directo de una sesión de terminal.",
     "first": "Si tienes acceso a la vista previa de <strong>Dev</strong>, también puedes encontrar allí las sesiones. Para limitar la lista a una máquina, selecciónala en <strong>Ordenadores</strong> y abre <strong>Sesiones de ordenadores</strong>.",
+    "grouping": "En <strong>Dev</strong>, <strong>En curso</strong> muestra las sesiones activas o que esperan una respuesta. Despliega <strong>En reposo</strong> para volver a una sesión anterior.",
     "sections": "Usa <strong>Todos</strong> para ver las sesiones registradas por origen, o selecciona <strong>Codex</strong> o <strong>Claude</strong> para limitar la lista. Usa <strong>Cargar más sesiones</strong> si aparece. Es posible que falten conversaciones antiguas si el ordenador aún no las ha registrado.",
-    "rollout": "Si <strong>T3</strong> indica que el historial no está disponible, Nessie no tiene historial autorizado de T3 que mostrarte allí. Cambia a <strong>Todos</strong> para ver otras sesiones registradas."
+    "rollout": "Si <strong>T3</strong> indica que el historial no está disponible, Nessie no tiene historial autorizado de T3 que mostrarte allí. Cambia a <strong>Todos</strong> para ver otras sesiones registradas.",
+    "transcript": "Abre una sesión en <strong>Dev</strong> en la web o en el iPhone. Los equipos actualizados muestran en directo los mensajes, la actividad de las herramientas y los cambios en archivos. Nessie guarda los eventos comunicados durante 30 días. Quien conectó el equipo puede enviar otro mensaje o interrumpir el turno. Las personas con acceso compartido pueden seguir la sesión."
   },
   "start": {
     "title": "Inicia tú mismo una sesión de Codex",
@@ -66,12 +68,13 @@
     "steps": [
       "Abre <strong>Dev</strong> y elige la máquina que contiene el checkout en <strong>Ordenadores</strong>.",
       "Pulsa <strong>Nueva sesión</strong> en la parte superior de la página.",
+      "Si el ordenador muestra modelos, elige un Modelo y el Esfuerzo de razonamiento en el diálogo. Las opciones dependen de la cuenta conectada y de los ajustes de acceso.",
       "Elige una <strong>Carpeta</strong> —las carpetas que añadiste en <strong>Acceso</strong> de Nessie Computer— y, si el trabajo está más adentro, una <strong>Subcarpeta</strong> como <code>apps/web</code>.",
       "Describe la tarea en <strong>¿Qué debe hacer Codex?</strong> y pulsa <strong>Iniciar</strong>.",
       "El diálogo muestra <strong>Iniciando Codex en …</strong>, y luego abre la sesión. Envía seguimientos, pulsa <strong>Interrumpir</strong> para detener un turno y <strong>Cerrar</strong> para terminar la sesión, como con cualquier otra."
     ],
     "assistant": "Elige el modelo del Asistente personal en <strong>Configuración → Modelo</strong>. Si ese modelo se ejecuta en un host local, comprueba que el host esté conectado. El cuadro de inicio usa Codex en el ordenador seleccionado. Si el inicio necesita aprobación o Nessie no puede saber si Codex se inició, selecciona <strong>Abrir la conversación</strong> y comprueba la respuesta del asistente antes de volver a iniciarlo.",
-    "before": "Permite que tu Asistente personal use el ordenador en <strong>Agentes</strong>. Si <strong>Nueva sesión</strong> no está disponible, sigue el mensaje de la página del ordenador. Vuelve a conectar un ordenador desconectado, reanuda un ordenador pausado en Nessie Computer o añade una carpeta permitida si falta. Si la solicitud de inicio no llegó a Nessie y el cuadro ofrece <strong>Volver a intentarlo</strong>, úsalo para reintentar la misma solicitud."
+    "before": "Permite que tu Asistente personal use el ordenador en <strong>Agentes</strong>. Si <strong>Nueva sesión</strong> no está disponible, sigue el mensaje de la página del ordenador. Vuelve a conectar un ordenador desconectado, reanuda un ordenador pausado en Nessie Computer o añade una carpeta permitida si falta. Si la solicitud de inicio no llegó a Nessie y el cuadro ofrece <strong>Volver a intentarlo</strong>, úsalo para reintentar la misma solicitud. Si el ordenador no puede abrir la carpeta, corrige la subcarpeta o elige otra carpeta y vuelve a iniciar la sesión."
   },
   "answer": {
     "title": "Responde a lo que pregunta una sesión",

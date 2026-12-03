@@ -57,8 +57,10 @@
     "title": "Hitta en session och se resultatet",
     "intro": "I <strong>Admin → Datorer</strong> öppnar du <strong>Datorsessioner</strong> för att se flera datorer, eller väljer en dator och öppnar fliken <strong>Sessioner</strong>. Öppna din egen session eller en som delas med dig för att läsa meddelanden och rapporterade verktygsresultat, eller se liveskärmen för en terminalsession.",
     "first": "Om du har åtkomst till förhandsversionen av <strong>Dev</strong> kan du också hitta sessioner där. Om du vill begränsa listan till en dator väljer du den under <strong>Datorer</strong> och öppnar <strong>Datorsessioner</strong>.",
+    "grouping": "I <strong>Dev</strong> visar <strong>Working</strong> sessioner som pågår eller väntar på svar. Fäll ut <strong>Settled</strong> för att öppna en tidigare session igen.",
     "sections": "Använd <strong>Alla</strong> för att se rapporterade sessioner efter källa, eller välj <strong>Codex</strong> eller <strong>Claude</strong> för att begränsa listan. Använd <strong>Läs in fler sessioner</strong> om det visas. Äldre konversationer kan saknas om datorn ännu inte har rapporterat dem.",
-    "rollout": "Om <strong>T3</strong> säger att historiken inte är tillgänglig har Nessie ingen auktoriserad T3-historik att visa där. Byt till <strong>Alla</strong> för att se andra rapporterade sessioner."
+    "rollout": "Om <strong>T3</strong> säger att historiken inte är tillgänglig har Nessie ingen auktoriserad T3-historik att visa där. Byt till <strong>Alla</strong> för att se andra rapporterade sessioner.",
+    "transcript": "Öppna en session under <strong>Dev</strong> på webben eller på iPhone. Uppdaterade datorer visar meddelanden, verktygsaktivitet och filändringar i realtid. Nessie sparar rapporterade händelser i 30 dagar. Den som anslöt datorn kan skicka ett uppföljningsmeddelande eller avbryta omgången. Personer med delad åtkomst kan läsa sessionen."
   },
   "start": {
     "title": "Starta en Codex-session själv",
@@ -66,12 +68,13 @@
     "steps": [
       "Öppna <strong>Dev</strong> och välj maskinen med klonen under <strong>Datorer</strong>.",
       "Tryck på <strong>Ny session</strong> överst på sidan.",
+      "Om datorn visar modeller väljer du modell och resonemangsnivå i dialogrutan för en ny session. Alternativen beror på det inloggade kontot och åtkomstinställningarna.",
       "Välj en <strong>Mapp</strong> — de mappar du lagt till i Nessie Computers <strong>Åtkomst</strong> — och, om arbetet ligger djupare, en <strong>Undermapp</strong> som <code>apps/web</code>.",
       "Beskriv uppgiften under <strong>Vad ska Codex göra?</strong> och tryck på <strong>Starta</strong>.",
       "Dialogen visar <strong>Startar Codex på …</strong> och öppnar sedan sessionen. Skicka uppföljningar, tryck på <strong>Avbryt</strong> för att stoppa ett steg, och <strong>Stäng</strong> för att avsluta den, precis som med vilken session som helst."
     ],
     "assistant": "Välj den personliga assistentens modell under dess <strong>Inställningar → Modell</strong>. Om modellen körs på en lokal värd kontrollerar du att värden är online. Startdialogen använder Codex på den valda datorn. Om starten behöver godkännande eller Nessie inte kan avgöra om Codex startade väljer du <strong>Öppna konversation</strong> och kontrollerar assistentens svar innan du startar igen.",
-    "before": "Tillåt din personliga assistent på datorn under <strong>Agenter</strong>. Om <strong>Ny session</strong> inte är tillgängligt följer du meddelandet på datorns sida. Ta en offline-dator online igen, återuppta en pausad dator i Nessie Computer eller lägg till en tillåten mapp om den saknas. Om startbegäran inte nådde Nessie och dialogen erbjuder <strong>Försök igen</strong> använder du det för att försöka med samma begäran igen."
+    "before": "Tillåt din personliga assistent på datorn under <strong>Agenter</strong>. Om <strong>Ny session</strong> inte är tillgängligt följer du meddelandet på datorns sida. Ta en offline-dator online igen, återuppta en pausad dator i Nessie Computer eller lägg till en tillåten mapp om den saknas. Om startbegäran inte nådde Nessie och dialogen erbjuder <strong>Försök igen</strong> använder du det för att försöka med samma begäran igen. Om datorn inte kan öppna mappen, rätta undermappen eller välj en annan mapp och starta sessionen igen."
   },
   "answer": {
     "title": "Svara på det en session frågar om",

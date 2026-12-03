@@ -2,14 +2,17 @@ import type { PrismaClient } from '@prisma/client'
 import type { EncryptionKeyRingInput } from '@nessie/runtime'
 import {
   ExecutorCodingSessionsFactsSchema,
+  freshExecutorCodingModelCatalog,
   type AuthorizedActionContext,
   type ExecutorSessionStartUnavailableReason,
+  type ExecutorSessionStartOptions,
 } from '@nessie/schemas'
 
 import { requireHumanActor } from './executor-access.js'
 import { latestActiveCapabilityRevision } from './executor-access-mutations.js'
 import { resolveExecutorAvailabilityCandidates } from './executor-availability-resolution.js'
 import { parseCodingBridgeDocument } from './executor-coding-bridge-answer.js'
+import { reportedCodingModelCatalog } from './executor-coding-model-catalog.js'
 import { readExecutorCommandResult } from './executor-command-results.js'
 import { EXECUTOR_LOCAL_APPS_OPERATION_KEYS } from './executor-conversation-lease.js'
 import { EXECUTOR_ERROR_CODES, ExecutorError } from './executor-errors.js'
@@ -36,7 +39,7 @@ const notFound = () => new ExecutorError(EXECUTOR_ERROR_CODES.NOT_FOUND, 'Execut
  */
 export const readExecutorSessionStartFacts = async (
   prisma: PrismaClient, actor: AuthorizedActionContext, executorId: string,
-): Promise<{ rootNames: string[]; unavailable: ExecutorSessionStartUnavailableReason | null }> => {
+): Promise<ExecutorSessionStartOptions> => {
   const userId = requireHumanActor(actor)
   if (!userId) throw notFound()
   const executor = await prisma.executor.findFirst({
@@ -45,21 +48,27 @@ export const readExecutorSessionStartFacts = async (
       id: executorId, organizationId: actor.tenant.organizationId, pairingOwnerUserId: userId,
       removedAt: null, scopeKind: 'private',
     },
-    select: { ownerPausedAt: true, status: true },
+    select: { ownerPausedAt: true, status: true, localMcp: true },
   })
   if (!executor) throw notFound()
   const latest = await latestActiveCapabilityRevision(prisma, executorId)
   const facts = ExecutorCodingSessionsFactsSchema.safeParse(
     (latest?.descriptor as { codingSessions?: unknown } | null | undefined)?.codingSessions,
   )
+  const reported = facts.success ? reportedCodingModelCatalog(executor.localMcp, facts.data.configDigest) : undefined
+  const modelCatalog = reported && (freshExecutorCodingModelCatalog(reported, reported.configDigest) ?? {
+    ...reported,
+    providers: Object.fromEntries(Object.keys(reported.providers).map(agent => [agent, { status: 'unknown' as const }])),
+  })
   const unavailable: ExecutorSessionStartUnavailableReason | null = executor.status !== 'online'
     ? 'computer_offline'
     : executor.ownerPausedAt ? 'computer_paused'
     : !facts.success ? 'coding_sessions_off'
-    : !facts.data.agents.includes('codex') ? 'codex_missing'
+    : !facts.data.agents.includes('codex') && !modelCatalog?.providers.claude ? 'codex_missing'
     : facts.data.rootNames.length === 0 ? 'roots_missing'
     : null
-  return { rootNames: unavailable || !facts.success ? [] : facts.data.rootNames, unavailable }
+  return { rootNames: unavailable || !facts.success ? [] : facts.data.rootNames, unavailable,
+    ...(!unavailable && modelCatalog ? { modelCatalog } : {}) }
 }
 
 /**

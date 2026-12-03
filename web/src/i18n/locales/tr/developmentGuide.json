@@ -57,8 +57,10 @@
     "title": "Bulun bir session ve gör its sonuçlar",
     "intro": "In <strong>yönetici → Computers</strong>, open <strong>Computer sessions</strong> içiçinde look across computers, veya choose bir computer ve open its <strong>Sessions</strong> tab. Açın sizin own session veya one paylaşılan ile siz içiçinde read its mesajlar ve reported tool sonuçlar, veya gör live screen for bir terminal session.",
     "first": "Eğer siz have erişim içiçinde <strong>Dev</strong> preview, siz ebilir also find sessions there. To narrow list içiçinde one machine, select it under <strong>Computers</strong> ve open <strong>Computer sessions</strong>.",
+    "grouping": "<strong>Dev</strong> bölümünde <strong>Working</strong>, devam eden veya yanıt bekleyen oturumları gösterir. Önceki bir oturuma dönmek için <strong>Settled</strong> grubunu açın.",
     "sections": "Kullanın <strong>Tümü</strong> içiçinde gör reported sessions by source, veya select <strong>Codex</strong> veya <strong>Claude</strong> içiçinde narrow list. Kullanın <strong>Load more sessions</strong> if it appears. Older konuşmalar ebilir olur missing if computer has yet içiçinde report them.",
-    "rollout": "Eğer <strong>T3</strong> says history olur unavailable, Nessie has no authorised T3 history içiçinde göster siz there. Geçiçinde <strong>Tümü</strong> içiçinde gör other reported sessions."
+    "rollout": "Eğer <strong>T3</strong> says history olur unavailable, Nessie has no authorised T3 history içiçinde göster siz there. Geçiçinde <strong>Tümü</strong> içiçinde gör other reported sessions.",
+    "transcript": "Web’de veya iPhone’da <strong>Dev</strong> bölümünden bir oturum açın. Güncel bilgisayarlar iletileri, araç etkinliklerini ve dosya değişikliklerini anlık gösterir. Nessie bildirilen olayları 30 gün boyunca saklar. Bilgisayarı bağlayan kişi yeni bir mesaj gönderebilir veya turu durdurabilir. Oturumun paylaşıldığı kişiler oturumu okuyabilir."
   },
   "start": {
     "title": "Kendiniz bir Codex oturumu başlatın",
@@ -66,12 +68,13 @@
     "steps": [
       "Açın <strong>Dev</strong> ve choose machine ile checkout under <strong>Computers</strong>.",
       "Sayfanın üstündeki <strong>Yeni oturum</strong>’a basın.",
+      "Bilgisayar model seçeneklerini gösteriyorsa yeni oturum penceresinde modeli ve akıl yürütme düzeyini seçin. Seçenekler, oturum açılan hesaba ve erişim ayarlarına bağlıdır.",
       "Bir <strong>Klasör</strong> seçin — Nessie Computer’ın <strong>Erişim</strong> bölümünde eklediğiniz klasörler — ve iş onun daha derinindeyse <code>apps/web</code> gibi bir <strong>Alt klasör</strong>.",
       "Görevi <strong>Codex ne yapmalı?</strong> altında tarif edin ve <strong>Başlat</strong>’a basın.",
       "İletişim kutusu <strong>Codex başlatılıyor…</strong> yazar, ardından oturumu açar. Takip mesajları gönderin; bir turu durdurmak için <strong>Kesintiye uğrat</strong>’a, oturumu sonlandırmak için <strong>Kapat</strong>’a basın; tıpkı diğer oturumlarda olduğu gibi."
     ],
     "assistant": "Seçiçinde Personal Assistant’s model under its <strong>ayarlar → Model</strong>. Eğer that model runs üzerinde bir local host, check that host olur online. The başlat dialog uses Codex üzerinde selected computer. Eğer başlat needs approval veya Nessie cannot tell whether Codex başladı, select <strong>Açın konuşma</strong> ve check assistant’s reply before starting again.",
-    "before": "Allow sizin Personal Assistant üzerinde computer under <strong>ajanlar</strong>. Eğer <strong>yeni session</strong> olur unavailable, follow mesaj üzerinde computer’s sayfa. Bring bir offline computer back online, resume bir paused computer içinde Nessie Computer, veya ekle bir allowed folder if it olur missing. Eğer başlat istek failed içiçinde reach Nessie ve dialog offers <strong>Deneyin again</strong>, use it içiçinde retry same istek."
+    "before": "Allow sizin Personal Assistant üzerinde computer under <strong>ajanlar</strong>. Eğer <strong>yeni session</strong> olur unavailable, follow mesaj üzerinde computer’s sayfa. Bring bir offline computer back online, resume bir paused computer içinde Nessie Computer, veya ekle bir allowed folder if it olur missing. Eğer başlat istek failed içiçinde reach Nessie ve dialog offers <strong>Deneyin again</strong>, use it içiçinde retry same istek. Bilgisayar klasörü açamıyorsa alt klasörü düzeltin veya başka bir klasör seçip oturumu yeniden başlatın."
   },
   "answer": {
     "title": "Bir oturumun sorduğuna yanıt verin",

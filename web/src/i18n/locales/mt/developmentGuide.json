@@ -57,8 +57,10 @@
     "title": "Sib sessjoni u ara r-riżultati tagħha",
     "intro": "F’<strong>Amministrazzjoni → Kompjuters</strong>, iftaħ <strong>Sessjonijiet tal-kompjuters</strong> biex tħares bejn il-kompjuters, jew agħżel kompjuter u iftaħ it-tab <strong>Sessjonijiet</strong> tiegħu. Iftaħ is-sessjoni tiegħek jew waħda kondiviża miegħek biex taqra l-messaġġi u r-riżultati tal-għodod irrappurtati, jew ara l-iskrin live għal sessjoni tat-terminal.",
     "first": "Jekk għandek aċċess għall-preview <strong>Dev</strong>, tista’ ssib is-sessjonijiet hemm ukoll. Biex tillimita l-lista għal magna waħda, agħżelha taħt <strong>Kompjuters</strong> u iftaħ <strong>Sessjonijiet tal-kompjuters</strong>.",
+    "grouping": "F’<strong>Dev</strong>, <strong>Working</strong> turi s-sessjonijiet li għaddejjin jew qed jistennew tweġiba. Iftaħ <strong>Settled</strong> biex terġa’ lura għal sessjoni preċedenti.",
     "sections": "Uża <strong>Kollha</strong> biex tara sessjonijiet irrappurtati skont is-sors, jew agħżel <strong>Codex</strong> jew <strong>Claude</strong> biex tillimita l-lista. Uża <strong>Għabbi aktar sessjonijiet</strong> jekk tidher. Konverżazzjonijiet antiki jistgħu jkunu neqsin jekk il-kompjuter għadu ma rrapportahomx.",
-    "rollout": "Jekk <strong>T3</strong> tgħid li l-istorja mhix disponibbli, Nessie m’għandha l-ebda storja T3 awtorizzata x’turik hemm. Aqleb għal <strong>Kollha</strong> biex tara sessjonijiet oħra rrappurtati."
+    "rollout": "Jekk <strong>T3</strong> tgħid li l-istorja mhix disponibbli, Nessie m’għandha l-ebda storja T3 awtorizzata x’turik hemm. Aqleb għal <strong>Kollha</strong> biex tara sessjonijiet oħra rrappurtati.",
+    "transcript": "Iftaħ sessjoni f’<strong>Dev</strong> fuq il-web jew fuq iPhone. Kompjuters aġġornati juru l-messaġġi, l-attività tal-għodod u l-bidliet fil-fajls hekk kif iseħħu. Nessie iżomm l-avvenimenti rrappurtati għal 30 jum. Il-persuna li qabbdet il-kompjuter tista’ tibgħat messaġġ ieħor jew twaqqaf id-dawra li tkun għaddejja. Dawk li ngħataw aċċess jistgħu jaqraw is-sessjoni."
   },
   "start": {
     "title": "Ibda sessjoni ta’ Codex int stess",
@@ -66,12 +68,13 @@
     "steps": [
       "Iftaħ <strong>Dev</strong> u agħżel il-magna bil-checkout taħt <strong>Kompjuters</strong>.",
       "Agħfas <strong>Sessjoni ġdida</strong> fuq nett tal-paġna.",
+      "Jekk il-kompjuter juri mudelli, agħżel il-mudell u l-livell ta’ raġunament fit-tieqa tas-sessjoni l-ġdida. L-għażliet jiddependu mill-kont li jkun illoggjat u mis-settings tal-aċċess.",
       "Agħżel <strong>Folder</strong> — il-folders li żidt fl-<strong>Aċċess</strong> ta’ Nessie Computer — u, jekk ix-xogħol jinsab aktar ’l ġewwa, <strong>Subfolder</strong> bħal <code>apps/web</code>.",
       "Iddeskrivi l-kompitu taħt <strong>X’għandu jagħmel Codex?</strong> u agħfas <strong>Ibda</strong>.",
       "Id-djalogu juri <strong>Qed jibda Codex fuq …</strong>, imbagħad jiftaħ is-sessjoni. Ibgħat segwiti, agħfas <strong>Interrompi</strong> biex twaqqaf dawra, u <strong>Agħlaq</strong> biex tieqaf, bħal kull sessjoni oħra."
     ],
     "assistant": "Agħżel il-mudell tal-Assistent Personali taħt <strong>Settings → Mudell</strong> tiegħu. Jekk dak il-mudell jimxi fuq host lokali, iċċekkja li l-host ikun online. Id-djalogu tal-bidu juża Codex fuq il-kompjuter magħżul. Jekk il-bidu jeħtieġ approvazzjoni jew Nessie ma tistax tgħid jekk Codex bediex, agħżel <strong>Iftaħ il-konverżazzjoni</strong> u iċċekkja t-tweġiba tal-assistent qabel terġa’ tibda.",
-    "before": "Ħalli lill-Assistent Personali tiegħek fuq il-kompjuter taħt <strong>Aġenti</strong>. Jekk <strong>Sessjoni ġdida</strong> mhix disponibbli, segwi l-messaġġ fil-paġna tal-kompjuter. Erġa’ ġib kompjuter offline online, kompli kompjuter pawżat f’Nessie Computer, jew żid folder permess jekk ikun nieqes. Jekk it-talba tal-bidu ma laħqitx lil Nessie u d-djalogu joffri <strong>Erġa’ pprova</strong>, użaha biex terġa’ tipprova l-istess talba."
+    "before": "Ħalli lill-Assistent Personali tiegħek fuq il-kompjuter taħt <strong>Aġenti</strong>. Jekk <strong>Sessjoni ġdida</strong> mhix disponibbli, segwi l-messaġġ fil-paġna tal-kompjuter. Erġa’ ġib kompjuter offline online, kompli kompjuter pawżat f’Nessie Computer, jew żid folder permess jekk ikun nieqes. Jekk it-talba tal-bidu ma laħqitx lil Nessie u d-djalogu joffri <strong>Erġa’ pprova</strong>, użaha biex terġa’ tipprova l-istess talba. Jekk il-kompjuter ma jistax jiftaħ il-fowlder, ikkoreġi s-subfowlder jew agħżel fowlder ieħor u erġa’ ibda s-sessjoni."
   },
   "answer": {
     "title": "Wieġeb dak li sessjoni tistaqsi",
