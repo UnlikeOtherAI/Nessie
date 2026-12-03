@@ -1,4 +1,5 @@
-import type { Prisma, PrismaClient } from '@prisma/client'
+import { Prisma, type PrismaClient } from '@prisma/client'
+import { canActorEditProjectBoards } from './resource-authority.js'
 import type { NormalisedComment } from '@nessie/board-sources'
 import { answerTicketWorkQuestions, applyTicketWorkAgentComment } from '@nessie/executor-manage'
 import {
@@ -7,6 +8,7 @@ import {
   parseAgentId,
   parseTaskId,
   parseUserId,
+  type AuthorizedActionContext,
   type TaskCommentAuthor,
   type TaskCommentList,
   type TaskCommentRecord,
@@ -251,7 +253,8 @@ export const createTaskComment = async (
      */
     awaitsAnswer?: boolean
   },
-  deps: { writeBack?: TaskCommentWriteBack; publicationReceipt?: TicketPublicationReceipt } = {},
+  deps: { writeBack?: TaskCommentWriteBack; publicationReceipt?: TicketPublicationReceipt;
+    requesterContext?: AuthorizedActionContext } = {},
 ): Promise<
   | { comment: TaskCommentRecord; projectId: string | null; propagated: boolean }
   | TaskCommentError
@@ -273,6 +276,22 @@ export const createTaskComment = async (
     authorAgentId: actor.agentId ?? null,
   }
   const commentId = await prisma.$transaction(async (tx) => {
+    const requesterHold = !link && input.body.trim() === 'Hold merge' && !actor.agentId
+      && actor.userId && actor.origin?.kind === 'session'
+    let holdWorkId: string | undefined
+    if (requesterHold) {
+      await lockTicketForWork(tx, task.id)
+      const requester = deps.requesterContext
+      if (!task.projectId || !requester || requester.actor.actorType !== 'user' || requester.actor.actorId !== actor.userId
+        || requester.tenant.organizationId !== task.organizationId
+        || !await canActorEditProjectBoards(tx, requester, task.projectId)) return null
+      const work = await tx.agentTicketWork.findFirst({
+        where: { taskId: task.id, startedByUserId: actor.userId, endedAt: null,
+          boardResearchAuthorization: { equals: Prisma.DbNull } }, select: { id: true },
+      })
+      if (!work) return null
+      holdWorkId = work.id
+    }
     if (deps.publicationReceipt) {
       await lockTicketForWork(tx, task.id)
       await tx.$queryRaw`SELECT id FROM projects WHERE id = ${task.projectId}::uuid FOR UPDATE`
@@ -307,6 +326,12 @@ export const createTaskComment = async (
           data: { organizationId: task.organizationId, taskId: task.id, body, ...author },
           select: { id: true },
         })
+    if (holdWorkId) {
+      await tx.$executeRaw`UPDATE agent_ticket_work SET delivery_receipt =
+        (coalesce(delivery_receipt, '{}'::jsonb) - 'approval') || jsonb_build_object('hold',
+          jsonb_build_object('userId', ${actor.userId}::text, 'commentId', ${comment.id}::text, 'at', ${new Date().toISOString()}::text))
+        WHERE id = ${holdWorkId}::uuid`
+    }
     // An agent's comment opens or closes the question on its own work; anyone
     // else's answers every question open on the ticket (ticket-work-clock.ts).
     let answeredWorkIds: string[] = []
@@ -347,6 +372,7 @@ export const createTaskComment = async (
     await recordAttachmentsAdded(tx, { taskId: task.id, by, attachmentIds: linked, commentId: comment.id })
     return comment.id
   })
+  if (!commentId) return { error: 'COMMENT_NOT_WRITABLE' }
   return { comment: await readComment(prisma, actor, commentId), projectId: task.projectId, propagated: echo !== null }
 }
 

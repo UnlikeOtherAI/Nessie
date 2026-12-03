@@ -1,6 +1,8 @@
+import type { Prisma } from '@prisma/client'
 import { sourceFetchJson, type ConnectionContext } from '@nessie/board-sources'
 import { z } from 'zod'
 import { sha } from './ticket-work-delivery.js'
+import { readDeliveryChecks } from './ticket-work-github-checks.js'
 
 export const PR_URL = /^https:\/\/github\.com\/([a-z\d-]+\/[a-z\d_.-]+)\/pull\/([1-9]\d*)$/i
 export const repository = z.object({ kind: z.literal('repository'), owner: z.string(), repo: z.string() })
@@ -32,11 +34,13 @@ export const readTicketPullRequest = async (
   const url = PR_URL.exec(work.pullRequestUrl)
   if (!url?.[1] || !url[2] || !connection.authorityEpochId) return
   const [, name, number] = url
-  const get = (url: string) => readGitHub<unknown>({
+  const get = (url: string, body?: string) => readGitHub<unknown>({
     url, allowedHosts: ['api.github.com'],
+    ...(body ? { method: 'POST', body } : {}),
     ...(connection.assertCurrent ? { assertCurrent: connection.assertCurrent } : {}),
     ...(connection.signal ? { signal: connection.signal } : {}),
     headers: { authorization: `Bearer ${connection.credential.accessToken}`, accept: 'application/vnd.github+json',
+      ...(body ? { 'content-type': 'application/json' } : {}),
       'x-github-api-version': '2022-11-28', 'user-agent': 'nessie-board-source' },
   })
   const repoUrl = `https://api.github.com/repos/${name}`
@@ -58,5 +62,23 @@ export const readTicketPullRequest = async (
   const merge = pr.merged && pr.state === 'closed' && pr.merge_commit_sha && pr.merged_at && pr.merged_by
     ? { ...target, mergeCommit: pr.merge_commit_sha, mergedAt: pr.merged_at, mergedByGitHubId: pr.merged_by.id } : null
   if (!merge && (pr.merged || pr.state !== 'open')) return
-  return { pr, target, merge }
+  const checks = await readDeliveryChecks(get, name, pr.number, target.head, repo.data.id, Boolean(merge))
+    .catch(() => null)
+  return { pr, target, merge, checks }
+}
+
+export const repositorySource = async (db: Prisma.TransactionClient, work: { projectId: string },
+  organizationId: string, name: string) => {
+  const sources = await db.boardSource.findMany({
+    where: { projectId: work.projectId, organizationId, provider: 'github', healthState: 'active',
+      containerKey: { equals: `repo:${name}`, mode: 'insensitive' },
+      OR: [{ boardId: null }, { board: { archivedAt: null } }] },
+    select: { id: true, connectionId: true, container: true },
+    take: 2,
+  })
+  if (sources.length !== 1) return null
+  const source = sources[0]!
+  const parsed = repository.safeParse(source.container)
+  return parsed.success && `${parsed.data.owner}/${parsed.data.repo}`.toLowerCase() === name.toLowerCase()
+    ? source : null
 }

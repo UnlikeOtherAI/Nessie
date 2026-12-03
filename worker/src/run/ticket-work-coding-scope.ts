@@ -5,9 +5,11 @@ import {
   type ExecutorCodingAgentName, type ExecutorCodingModelCatalog, type ExecutorCodingSessionsFacts,
 } from '@nessie/schemas'
 import { ticketWorkThreadTitle } from '@nessie/team-admin'
+import type { ReviewerPolicy } from './ticket-work-delivery.js'
 import { structuredCodingAgents } from './coding-session-tools.js'
 
 export type TicketWorkCodingScope = {
+  reviewer?: ReviewerPolicy
   agentId: string
   ticketQuestions?: boolean
   allowedRootNames: readonly string[]

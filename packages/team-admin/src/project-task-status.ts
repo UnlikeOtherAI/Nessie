@@ -22,10 +22,14 @@ export const isArchivedProjectTaskStatus = (status: TaskStatus): boolean =>
 /** All agent entry points honor the active ticket's delivery decision, across conversations. */
 export const requiresTicketDelivery = async (tx: Prisma.TransactionClient, taskId: string,
   origin: TaskEventOrigin | undefined): Promise<boolean> => {
-  if (origin?.kind !== 'agent') return false
   await lockTicketForWork(tx, taskId)
-  return await tx.agentTicketWork.count({ where: { taskId, status: { in: [...TICKET_WORK_LIVE_STATUSES] },
-    boardResearchAuthorization: { equals: Prisma.DbNull },
-    OR: [{ pullRequestUrl: { startsWith: 'https://github.com/', mode: 'insensitive' } },
-      { deliveryReceipt: { not: Prisma.DbNull } }] } }) > 0
+  const work = { taskId, status: { in: [...TICKET_WORK_LIVE_STATUSES] },
+    boardResearchAuthorization: { equals: Prisma.DbNull } }
+  if (origin?.kind === 'agent') {
+    return await tx.agentTicketWork.count({ where: { ...work,
+      OR: [{ pullRequestUrl: { startsWith: 'https://github.com/', mode: 'insensitive' } },
+        { deliveryReceipt: { not: Prisma.DbNull } }] } }) > 0
+  }
+  return await tx.agentTicketWork.count({ where: { ...work,
+    deliveryReceipt: { path: ['hold'], not: Prisma.AnyNull } } }) > 0
 }
