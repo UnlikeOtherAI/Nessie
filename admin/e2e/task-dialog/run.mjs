@@ -32,6 +32,7 @@ import { runTypeProofs } from './types-run.mjs'
 const SHOTS = process.env.NESSIE_TASK_DIALOG_ARTIFACTS_DIR ?? resolve(REPO_ROOT, 'e2e/screenshots/task-dialog')
 const captureBaseline = process.argv.includes('--before')
 const validationOnly = process.argv.includes('--validation-only')
+const inactiveRulesOnly = process.argv.includes('--inactive-rules-only')
 const shot = (name) => resolve(SHOTS, name)
 
 // A 320×180 gradient PNG, so a resolved description image is visibly an image.
@@ -278,9 +279,42 @@ const assertDetails = async (page) => {
   return dialog
 }
 
+const assertInactiveAssignmentRules = async (context) => {
+  for (const [state, reason] of [['rule-paused', 'Paused'], ['rule-removed', 'Trigger removed']]) {
+    const label = `Review checkout on assignment · ${reason}`
+    const ticketPage = await open(context, `scenario=details&work=${state}`)
+    const ticket = ticketPage.getByRole('dialog', { name: 'Task details' })
+    const boardPage = await open(context, `scenario=card&work=${state}`)
+    const column = boardPage.getByTestId('column-starts-work')
+    for (const [surfaceName, surface] of [['ticket', ticket], ['board column', column]]) {
+      const rule = surface.getByText(label, { exact: true })
+      await rule.waitFor({ timeout: 10_000 }).catch((error) => {
+        throw new Error(`${state}: ${surfaceName} must show ${label}`, { cause: error })
+      })
+      const icon = rule.locator('xpath=preceding-sibling::*[1]')
+      assert.equal(await icon.getAttribute('data-icon'), 'xmark')
+      assert.equal(await icon.getAttribute('aria-hidden'), 'true')
+      assert.match(await icon.getAttribute('class'), /--danger-text/)
+    }
+    await column.getByLabel(label, { exact: true }).waitFor()
+    await ticket.locator('#task-assignee').getByText('Perf agent', { exact: true }).waitFor()
+    await boardPage.locator('[data-kanban-card]').getByText('Perf agent', { exact: true }).waitFor()
+    assert.equal(await ticket.getByTestId('ticket-work-chip').count(), 0)
+    assert.equal(await boardPage.getByTestId('ticket-work-card-dot').count(), 0)
+    await ticketPage.close()
+    await boardPage.close()
+  }
+}
+
 const admin = captureBaseline ? null : await startAdmin()
 const browser = await launchBrowser()
 try {
+  if (inactiveRulesOnly) {
+    const context = await browser.newContext({ viewport: { height: 1100, width: 1440 } })
+    await routeBytes(context)
+    await assertInactiveAssignmentRules(context)
+    console.log('Paused and removed assignment rule proofs passed on the ticket and board')
+  } else {
   await mkdir(SHOTS, { recursive: true })
   if (!validationOnly) await runDetailsProofs({ browser, calls, open, routeBytes, settled, shot,
     failNextDocument: () => { uploads.documentFail = true } })
@@ -792,28 +826,7 @@ try {
     await skip.screenshot({ path: shot('16-work-skipped.png') })
     await page.close()
 
-    for (const [state, reason] of [['rule-paused', 'Paused'], ['rule-removed', 'Trigger removed']]) {
-      const label = `Review checkout on assignment · ${reason}`
-      const ticketPage = await open(desktop, `scenario=details&work=${state}`)
-      const ticket = ticketPage.getByRole('dialog')
-      const boardPage = await open(desktop, `scenario=card&work=${state}`)
-      const column = boardPage.getByTestId('column-starts-work')
-      for (const surface of [ticket, column]) {
-        const rule = surface.getByText(label, { exact: true })
-        await rule.waitFor()
-        const icon = rule.locator('xpath=preceding-sibling::*[1]')
-        assert.equal(await icon.getAttribute('data-icon'), 'xmark')
-        assert.equal(await icon.getAttribute('aria-hidden'), 'true')
-        assert.match(await icon.getAttribute('class'), /--danger-text/)
-      }
-      await column.getByLabel(label, { exact: true }).waitFor()
-      await ticket.getByText('Perf agent', { exact: true }).waitFor()
-      await boardPage.locator('[data-kanban-card]').getByText('Perf agent', { exact: true }).waitFor()
-      assert.equal(await ticket.getByTestId('ticket-work-chip').count(), 0)
-      assert.equal(await boardPage.getByTestId('ticket-work-card-dot').count(), 0)
-      await ticketPage.close()
-      await boardPage.close()
-    }
+    await assertInactiveAssignmentRules(desktop)
 
     for (const [state, status, label] of [
       ['active', 'active', 'Perf agent · working'],
@@ -1102,6 +1115,7 @@ try {
   }
 
   console.log(`Task dialog proofs passed: ${SHOTS}`)
+  }
 } finally {
   await browser.close()
   await stopProcess(admin)
