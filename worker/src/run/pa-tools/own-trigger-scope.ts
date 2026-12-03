@@ -1,5 +1,6 @@
 import { channelInTeamWhere } from '@nessie/db'
 import { loadLedgerIdentitySettings } from '@nessie/runtime'
+import { isDelegatedSystemDmChannelType } from '@nessie/schemas'
 import { captureScheduledLaunchOrigin, TriggerConfigRefusalError } from '@nessie/team-admin'
 
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
@@ -11,12 +12,14 @@ export const PRIVATE_TRIGGER_CONVERSATION_REQUIRED =
 
 const ledgerSigningConfigured = loadLedgerIdentitySettings() !== null
 
-export const captureChatTriggerOrigin = (member: ActingMember) => {
+export const captureChatTriggerOrigin = (context: BuiltinToolRuntimeContext, member: ActingMember) => {
   const captured = captureScheduledLaunchOrigin({ actorContext: member.actorContext, ledgerSigningConfigured })
   if (captured.kind === 'no_team') throw new Error('Select an active team before saving the trigger.')
   if (captured.kind === 'no_uoa_identity') {
     throw new Error('Sign in through UnlikeOtherAI SSO before saving the trigger.')
   }
+  // A system DM lives in its own project. The trigger belongs to the person's selected team.
+  if (isDelegatedSystemDmChannelType(context.channel.systemChannelType)) delete captured.launchOrigin.projectId
   return captured.launchOrigin
 }
 

@@ -153,7 +153,8 @@ const createTriggerHarness = (
       }
       if (sql.includes('FROM threads t')) {
         const [agentId, threadId, channelId, organizationId] = values
-        return agentId === PA_AGENT_ID && threadId === THREAD_ID && channelId === CHANNEL_ID && organizationId === ORGANIZATION_ID
+        return agentId === PA_AGENT_ID && threadId === THREAD_ID
+          && channelId === CHANNEL_ID && organizationId === ORGANIZATION_ID
           ? [{ id: CHANNEL_ID, hosted: false }] : []
       }
       if (sql.includes('FROM agent_bindings')) {

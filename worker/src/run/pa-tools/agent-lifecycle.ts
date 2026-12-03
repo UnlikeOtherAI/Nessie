@@ -155,7 +155,7 @@ export const runAgentTriggerUpdateTool = async (
     throw new Error('Changing a shared email destination requires the requesting person’s own live turn.')
   }
   const uoaIdentity = member.actorContext.actionContext.uoaIdentity
-  const launchOrigin = visibilityChanged ? captureChatTriggerOrigin(member) : undefined
+  const launchOrigin = visibilityChanged ? captureChatTriggerOrigin(context, member) : undefined
   const updated = await updateAgentTrigger(context.prisma, triggerScope, args, {
     actorContext: member.actorContext,
     actor: { requestId: member.actorContext.actionContext.requestId, userId: member.actorContext.actor.actorId },
