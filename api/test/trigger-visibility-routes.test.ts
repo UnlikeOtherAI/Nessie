@@ -10,6 +10,8 @@ import { queueTriggerRun } from '@nessie/worker'
 
 import { registerTriggerRoutes } from '../src/routes/triggers.js'
 import { readAccountUsedIn } from '../src/services/accounts/account-used-in.js'
+import { dispatchAgentTrigger } from '../src/services/trigger-dispatch.js'
+import { triggerOperationScope } from '../src/services/trigger-operation-scope.js'
 import { createLocalHumanAuthorityFixture } from './fixtures/local-human-authority.js'
 
 /**
@@ -52,6 +54,7 @@ databaseTest('a private trigger is its owner\'s and runs as them; a team-wide on
       await prisma.agentBinding.create({ data: { agentId: agent.id, channelId: channel.id } })
 
       let signedIn = owner!
+      let afterTriggerAdmission: ((id: string) => Promise<void>) | undefined
       const sourceFor = (user: { id: string }, role: string) => AuthorizedActionContextSchema.parse({
         actor: { actorType: 'user', actorId: user.id, roles: [role] },
         tenant: { organizationId: organization.id, projectId: project.id, teamId: team.id },
@@ -67,10 +70,13 @@ databaseTest('a private trigger is its owner\'s and runs as them; a team-wide on
         // The real gates: these are what the change is.
         resolveAgentTriggerHolder: (actor: Parameters<typeof resolveAgentTriggerHolder>[1], id: string) =>
           resolveAgentTriggerHolder(prisma, actor, id),
-        isTriggerAccessibleToActor: (actor: Parameters<typeof resolveAgentTriggerHolder>[1],
-          record: { agentId?: string; id: string }) => record.agentId
-          ? isAgentTriggerAccessibleToActor(prisma, actor, { agentId: record.agentId, id: record.id })
-          : Promise.resolve(false),
+        isTriggerAccessibleToActor: async (actor: Parameters<typeof resolveAgentTriggerHolder>[1],
+          record: { agentId?: string; id: string }) => {
+          const admitted = Boolean(record.agentId && await isAgentTriggerAccessibleToActor(prisma, actor,
+            { agentId: record.agentId, id: record.id }))
+          if (admitted) await afterTriggerAdmission?.(record.id)
+          return admitted
+        },
         isTriggerTargetWritableByActor: async () => true,
       } as unknown as Parameters<typeof registerTriggerRoutes>[1])
 
@@ -181,6 +187,115 @@ databaseTest('a private trigger is its owner\'s and runs as them; a team-wide on
         'a team-wide schedule\'s run acts as the agent, with nobody\'s private access')
       assert.deepEqual(teamRun.actionContext.authorizerOrigin, originOf(owner!))
       assert.deepEqual(teamRun.tenant, { organizationId: organization.id, projectId: project.id, teamId: team.id })
+
+      // The final query must use the same definition and authority that the route admitted.
+      await prisma.policyRule.create({ data: { organizationId: organization.id, scope: 'organization',
+        scopeId: organization.id, resourceType: 'agent', action: 'invoke', effect: 'allow', createdBy: owner!.id,
+        bindings: { create: { actorType: 'user', actorId: colleague!.id } } } })
+      for (const [method, action, status] of [
+        ['GET', '', 'active'], ['POST', '/pause', 'active'], ['POST', '/resume', 'paused'],
+        ['POST', '/reauthorize', 'needs_reauthorization'], ['POST', '/fire', 'active'],
+      ] as const) {
+        const config = { interval_minutes: 30, prompt: 'Team instructions', authorizerOrigin: originOf(owner!) }
+        const raced = await prisma.agentTrigger.create({ data: { agentId: agent.id, type: 'interval', config, status,
+          enabled: status === 'active', targetChannelId: channel.id, targetThreadId: threads[1]!.id } })
+        const promoted = { interval_minutes: 30, prompt: 'Private instructions', createdByUserId: owner!.id,
+          launchOrigin: originOf(owner!) }
+        afterTriggerAdmission = async id => {
+          assert.equal(id, raced.id)
+          afterTriggerAdmission = undefined
+          await prisma.agentTrigger.update({ where: { id }, data: { config: promoted } })
+        }
+        const response = await app.inject({ method, url: `/api/triggers/${raced.id}${action}`,
+          ...(action === '/fire' ? { payload: { dedupeKey: 'stale' } } : {}) })
+        assert.equal(response.statusCode, 404, `${method} ${action}: ${response.body}`)
+        assert.equal(afterTriggerAdmission, undefined)
+        const current = await prisma.agentTrigger.findUniqueOrThrow({ where: { id: raced.id } })
+        assert.deepEqual(current.config, promoted)
+        assert.equal(current.status, status)
+        assert.equal(current.enabled, status === 'active')
+        assert.equal(await prisma.agentTriggerDelivery.count({ where: { triggerId: raced.id } }), 0)
+      }
+
+      const manual = await prisma.agentTrigger.create({ data: { agentId: agent.id, type: 'manual',
+        config: { prompt: 'Original' }, targetChannelId: channel.id, targetThreadId: threads[1]!.id } })
+      const actor = sourceFor(colleague!, 'admin')
+      const scope = triggerOperationScope(actor, manual.id)
+      const dispatch = (client: PrismaClient, revision: typeof manual, dedupeKey: string) =>
+        dispatchAgentTrigger(client, { actorContext: actor, operation: { scope, revision }, dedupeKey,
+          source: 'manual', triggerId: manual.id })
+      const changeAtDispatch = prisma.$extends({ query: { agentBinding: { async findFirst({ args, query }) {
+        await prisma.agentTrigger.update({ where: { id: manual.id }, data: { config: { prompt: 'Edited' } } })
+        return query(args)
+      } } } }) as unknown as PrismaClient
+      assert.deepEqual(await dispatch(changeAtDispatch, manual, 'stale-at-commit'),
+        { kind: 'rejected', reason: 'trigger_not_found' })
+      assert.equal(await prisma.agentTriggerDelivery.count({ where: { triggerId: manual.id } }), 0)
+      assert.equal((await prisma.agentTrigger.findUniqueOrThrow({ where: { id: manual.id } })).lastFiredAt, null)
+
+      const currentManual = await prisma.agentTrigger.findUniqueOrThrow({ where: { id: manual.id } })
+      const otherProject = await prisma.project.create({ data: { organizationId: organization.id, name: 'Other project' } })
+      const otherTeam = await prisma.team.create({ data: { projectId: otherProject.id, name: 'Other team' } })
+      await prisma.teamMember.create({ data: { teamId: otherTeam.id, userId: colleague!.id, role: 'admin' } })
+      const elsewhere = AuthorizedActionContextSchema.parse({ ...actor,
+        tenant: { ...actor.tenant, projectId: otherProject.id, teamId: otherTeam.id } })
+      assert.deepEqual(await dispatchAgentTrigger(prisma, { actorContext: elsewhere, source: 'manual', triggerId: manual.id,
+        operation: { scope: triggerOperationScope(elsewhere, manual.id), revision: currentManual } }),
+        { kind: 'rejected', reason: 'trigger_not_found' })
+      const dispatchFailure = prisma.$extends({ query: { agentTriggerDelivery: { async create() {
+        throw new Error('Fixture dispatch failure')
+      } } } }) as unknown as PrismaClient
+      const failed = { kind: 'rejected', reason: 'manual_dispatch_failed' }
+      assert.deepEqual(await dispatch(dispatchFailure, currentManual, 'first-click'), failed)
+      const receipt = await prisma.agentTriggerDelivery.findFirstOrThrow({ where: { triggerId: manual.id } })
+      assert.equal(receipt.status, 'failed')
+      assert.equal(receipt.nextRetryAt, null)
+      assert.deepEqual(await dispatch(prisma, currentManual, 'first-click'), failed)
+      assert.equal((await dispatch(prisma, currentManual, 'fresh-click')).kind, 'queued')
+
+      // A payer authorizes the team's schedule without being a reader of its destination.
+      signedIn = owner!
+      const pausedTeam = await create({ type: 'interval', visibility: 'team', enabled: false,
+        targetThreadId: threads[0]!.id, config: { interval_minutes: 30 } })
+      signedIn = colleague!
+      await prisma.channelMember.deleteMany({ where: { channelId: channel.id, userId: owner!.id } })
+      const resume = () => app.inject({ method: 'POST', url: `/api/triggers/${pausedTeam.id}/resume` })
+      const resumed = await resume()
+      assert.equal(resumed.statusCode, 200, resumed.body)
+      assert.equal(resumed.json().data.status, 'active')
+      assert.deepEqual((await stored(pausedTeam.id))['authorizerOrigin'], originOf(owner!))
+      assert.equal((await stored(pausedTeam.id))['createdByUserId'], undefined)
+      const pause = await app.inject({ method: 'POST', url: `/api/triggers/${pausedTeam.id}/pause` })
+      assert.equal(pause.statusCode, 200, pause.body)
+      await prisma.teamMember.deleteMany({ where: { teamId: team.id, userId: owner!.id } })
+      const refusedResume = await resume()
+      assert.equal(refusedResume.statusCode, 409, refusedResume.body)
+      assert.equal((await prisma.agentTrigger.findUniqueOrThrow({ where: { id: pausedTeam.id } })).status, 'paused')
+      await prisma.teamMember.create({ data: { teamId: team.id, userId: owner!.id, role: 'admin' } })
+      await prisma.channelMember.create({ data: { channelId: channel.id, userId: owner!.id } })
+
+      const visibilityRevision = randomUUID()
+      const markAuthorizationStale = () => prisma.agentTrigger.update({ where: { id: pausedTeam.id },
+        data: { enabled: false, status: 'needs_reauthorization' } })
+      await prisma.agentTrigger.update({ where: { id: pausedTeam.id }, data: {
+        config: { interval_minutes: 30, authorizerOrigin: originOf(owner!), visibilityRevision },
+      } })
+      await markAuthorizationStale()
+      const refresh = (takeOver: boolean) => app.inject({ method: 'POST',
+        url: `/api/triggers/${pausedTeam.id}/reauthorize`, payload: { takeOver } })
+      signedIn = owner!
+      const repaired = await refresh(false)
+      assert.equal(repaired.statusCode, 200, repaired.body)
+      assert.equal((await stored(pausedTeam.id))['visibilityRevision'], visibilityRevision)
+      await markAuthorizationStale()
+      signedIn = colleague!
+      const tookOver = await refresh(true)
+      assert.equal(tookOver.statusCode, 200, tookOver.body)
+      const replaced = await stored(pausedTeam.id)
+      assert.deepEqual(replaced['authorizerOrigin'], originOf(colleague!))
+      assert.notEqual(replaced['visibilityRevision'], visibilityRevision)
+      assert.equal(typeof replaced['visibilityRevision'], 'string')
+      assert.equal(replaced['createdByUserId'], undefined)
 
       // ── What a change of visibility moves ───────────────────────────────
       const change = async (id: string, visibility: 'private' | 'team') => {

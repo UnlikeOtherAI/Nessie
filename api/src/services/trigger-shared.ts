@@ -175,7 +175,7 @@ export const isTriggerDeliveryDedupeConflict = (
 
 export const loadExistingDeliveryRun = async (
   prisma: PrismaClient,
-  input: { dedupeKey: string; triggerId: string },
+  input: { dedupeKey: string; triggerId: string; triggerWhere?: Prisma.AgentTriggerWhereInput | undefined },
 ): Promise<
   | null
   | {
@@ -188,6 +188,7 @@ export const loadExistingDeliveryRun = async (
     where: {
       dedupeKey: input.dedupeKey,
       triggerId: input.triggerId,
+      ...(input.triggerWhere ? { trigger: input.triggerWhere } : {}),
     },
     include: {
       run: {
@@ -234,6 +235,7 @@ export type DispatchTriggerResult =
       // `internal_event_trigger_not_fireable`, which wakes when its event happens.
       reason:
         | TriggerFireSkipReason
+        | 'manual_dispatch_failed'
         | 'skipped_overlap'
         | 'webhook_secret_mismatch'
         | 'sentry_webhook_not_fireable'

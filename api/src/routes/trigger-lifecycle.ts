@@ -6,12 +6,13 @@ import { AgentTriggerRecordSchema, ReauthorizeAgentTriggerBodySchema } from '../
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { emitAuditEvent } from '../services/audit.js'
 import {
-  getAgentTrigger,
   pauseAgentTrigger,
   reauthorizeAgentTrigger,
   resumeAgentTrigger,
   TriggerResumeError,
 } from '../services/triggers.js'
+import { mapTriggerRecord } from '../services/trigger-shared.js'
+import { triggerOperationScope, triggerOperationWhere } from '../services/trigger-operation-scope.js'
 import type { RouteDeps } from './types.js'
 import { registerTriggerPersonalAuthorizationRoutes } from './trigger-personal-authorization.js'
 
@@ -35,6 +36,11 @@ export const registerTriggerLifecycleRoutes = (
     requireUserActor,
     isTriggerAccessibleToActor,
   } = deps
+  const admit = async (actor: Parameters<typeof isTriggerAccessibleToActor>[0], triggerId: string) => {
+    const scope = triggerOperationScope(actor, triggerId)
+    const revision = await prisma.agentTrigger.findFirst({ where: triggerOperationWhere(scope) })
+    return revision && await isTriggerAccessibleToActor(actor, mapTriggerRecord(revision)) ? { scope, revision } : null
+  }
 
   // Recovery doorway for a schedule whose captured identity stopped verifying.
   // Deliberately explicit rather than an automatic re-stamp on login: signing in
@@ -52,17 +58,8 @@ export const registerTriggerLifecycleRoutes = (
     }
 
     const { triggerId } = request.params as { triggerId: string }
-    const scope = {
-      organizationId: actorContext.tenant.organizationId,
-      triggerId,
-    }
-    const trigger = await getAgentTrigger(prisma, scope)
-    if (!trigger) {
-      sendApiError(reply, 404, 'TRIGGER_NOT_FOUND', 'Trigger not found')
-      return reply
-    }
-
-    if (!(await isTriggerAccessibleToActor(actorContext, trigger))) {
+    const operation = await admit(actorContext, triggerId)
+    if (!operation) {
       sendApiError(reply, 404, 'TRIGGER_NOT_FOUND', 'Trigger not found')
       return reply
     }
@@ -75,6 +72,7 @@ export const registerTriggerLifecycleRoutes = (
     const result = await reauthorizeAgentTrigger(prisma, {
       actorContext,
       isOrganizationAdmin: isAdminActor(actorContext),
+      operation,
       ...(body.takeOver === undefined ? {} : { takeOver: body.takeOver }),
       triggerId,
     })
@@ -108,24 +106,15 @@ export const registerTriggerLifecycleRoutes = (
     }
 
     const { triggerId } = request.params as { triggerId: string }
-    const scope = {
-      organizationId: actorContext.tenant.organizationId,
-      triggerId,
-    }
-    const trigger = await getAgentTrigger(prisma, scope)
-    if (!trigger) {
+    const operation = await admit(actorContext, triggerId)
+    if (!operation) {
       sendApiError(reply, 404, 'TRIGGER_NOT_FOUND', 'Trigger not found')
       return reply
     }
 
-    if (!(await isTriggerAccessibleToActor(actorContext, trigger))) {
-      sendApiError(reply, 404, 'TRIGGER_NOT_FOUND', 'Trigger not found')
-      return reply
-    }
-
-    const updated = await pauseAgentTrigger(prisma, scope, {
+    const updated = await pauseAgentTrigger(prisma, operation.scope, {
       requestId: actorContext.actionContext.requestId, userId: actorContext.actor.actorId,
-    })
+    }, operation.revision)
     if (!updated) {
       sendApiError(reply, 404, 'TRIGGER_NOT_FOUND', 'Trigger not found')
       return reply
@@ -153,17 +142,8 @@ export const registerTriggerLifecycleRoutes = (
     }
 
     const { triggerId } = request.params as { triggerId: string }
-    const scope = {
-      organizationId: actorContext.tenant.organizationId,
-      triggerId,
-    }
-    const trigger = await getAgentTrigger(prisma, scope)
-    if (!trigger) {
-      sendApiError(reply, 404, 'TRIGGER_NOT_FOUND', 'Trigger not found')
-      return reply
-    }
-
-    if (!(await isTriggerAccessibleToActor(actorContext, trigger))) {
+    const operation = await admit(actorContext, triggerId)
+    if (!operation) {
       sendApiError(reply, 404, 'TRIGGER_NOT_FOUND', 'Trigger not found')
       return reply
     }
@@ -171,12 +151,14 @@ export const registerTriggerLifecycleRoutes = (
     let updated
     try {
       const uoaIdentity = actorContext.actionContext.uoaIdentity
-      updated = await resumeAgentTrigger(prisma, scope, actorContext.actor.actorType === 'user'
+      updated = await resumeAgentTrigger(prisma, operation.scope, actorContext.actor.actorType === 'user'
         ? { userId: actorContext.actor.actorId, ...(uoaIdentity ? { uoaIdentity } : {}) }
-        : null, actorContext)
+        : null, actorContext, { revision: operation.revision, humanAuthority: deps.humanAuthority })
     } catch (error) {
       if (error instanceof TriggerResumeError) {
-        sendApiError(reply, 409, error.code, error.message)
+        const visible = await prisma.agentTrigger.findFirst({ where: triggerOperationWhere(operation.scope), select: { id: true } })
+        if (visible) sendApiError(reply, 409, error.code, error.message)
+        else sendApiError(reply, 404, 'TRIGGER_NOT_FOUND', 'Trigger not found')
         return reply
       }
       throw error
