@@ -29,6 +29,7 @@ import {
 import type { LiveEntitlements } from '@nessie/runtime'
 
 import { canReadPrivateTicketWorkThread } from './ticket-work-thread-read.js'
+import { ticketInWorkFlow } from './ticket-work-lock.js'
 import { readTicketActorDisplay, type TicketPersonNames } from './ticket-actor-display.js'
 import { buildViewerThreadWhere } from './agent-conversations.js'
 import { canMemberEditProjectBoards } from './resource-authority.js'
@@ -117,7 +118,7 @@ const loadLastSkip = async (
   prisma: PrismaClient,
   input: WorkViewer & {
     taskId: string; projectId: string; newestByTrigger: Map<string, Date>
-    boardId: string | null; typeId: string | null; assigneeAgentId: string | null; offerAssignment: boolean
+    typeId: string | null; assigneeAgentId: string | null; offerAssignment: boolean
   },
 ): Promise<TicketWorkSkipNotice | null> => {
   const deliveries = await prisma.agentTriggerDelivery.findMany({
@@ -136,7 +137,7 @@ const loadLastSkip = async (
       status: true,
       triggerId: true,
       trigger: { select: { agent: { select: { id: true, name: true } }, status: true, enabled: true,
-        config: true, scopeBoard: { select: { id: true, isDefault: true } } } },
+        config: true, scopeBoardId: true } },
     },
   })
   const actors = await actorDisplays(prisma, input,
@@ -168,14 +169,14 @@ const loadLastSkip = async (
     if (delivery.source === 'follow' && !reentry) continue
     const newer = input.newestByTrigger.get(delivery.triggerId)
     if (newer && newer >= delivery.createdAt) return null
-    const { agent, scopeBoard } = delivery.trigger
+    const { agent, scopeBoardId } = delivery.trigger
     const config = TicketChangedStoredConfigSchema.safeParse(delivery.trigger.config)
     const canAssign = input.offerAssignment && delivery.source === 'pickup' && !reentry
       && ['token_origin', 'agent_origin', 'source_origin', 'system_origin'].includes(payload.data.skipReason)
       && delivery.trigger.enabled && delivery.trigger.status === 'active' && input.assigneeAgentId !== agent.id
-      && scopeBoard && (input.boardId === scopeBoard.id || (input.boardId === null && scopeBoard.isDefault))
-      && config.success && config.data.boardId === scopeBoard.id && config.data.onAssignment
+      && scopeBoardId && config.success && config.data.onAssignment
       && (!config.data.typeIds.length || (input.typeId !== null && config.data.typeIds.includes(input.typeId)))
+      && await ticketInWorkFlow(prisma, { boardId: scopeBoardId, config: config.data, taskId: input.taskId })
     return {
       triggerId: delivery.triggerId,
       agentName: delivery.trigger.agent?.name ?? 'The agent',
@@ -253,7 +254,8 @@ export const loadTaskTicketWork = async (
 ): Promise<TaskTicketWorkRecord> => {
   const task = await prisma.task.findFirst({
     where: { id: input.taskId, organizationId: input.organizationId },
-    select: { projectId: true, boardId: true, assigneeAgentId: true, typeId: true, archivedAt: true },
+    select: { projectId: true, assigneeAgentId: true, typeId: true, archivedAt: true,
+      agentWork: { where: { status: { in: [...TICKET_WORK_LIVE_STATUSES] } }, take: 1, select: { id: true } } },
   })
   if (!task) return { records: [], lastSkip: null, history: [], viewerCanEditBoard: false }
   const viewerCanEditBoard = task.projectId
@@ -359,7 +361,7 @@ export const loadTaskTicketWork = async (
   const lastSkip = task.projectId
     ? await loadLastSkip(prisma, {
       ...input, ...task, projectId: task.projectId, newestByTrigger,
-      offerAssignment: viewerCanEditBoard && !task.archivedAt && !rows.some(row => LIVE.has(row.status)),
+      offerAssignment: viewerCanEditBoard && !task.archivedAt && !task.agentWork.length,
     })
     : null
   const history = await loadWorkHistory(prisma, input.taskId, input)

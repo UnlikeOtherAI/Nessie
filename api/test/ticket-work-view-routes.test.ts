@@ -217,6 +217,14 @@ dbTest('a move that started nothing is said on the ticket until work starts afte
     const readSuggestion = async () => (await read<TaskTicketWorkRecord>(app, `/api/tasks/${fresh.id}/work`))
       .data.lastSkip?.assignmentAgentId
     assert.equal(await readSuggestion(), s.trigger.agentId)
+    await prisma.task.update({ where: { id: fresh.id }, data: { status: 'done' } })
+    assert.equal(await readSuggestion(), undefined, 'the ticket has since moved into the default ending category')
+    await prisma.task.update({ where: { id: fresh.id }, data: { status: 'in_progress' } })
+    assert.equal(await readSuggestion(), s.trigger.agentId)
+    await prisma.agentTrigger.update({ where: { id: s.trigger.id }, data: {
+      config: { ...assignmentRule, endOn: [{ id: s.doing.id }] },
+    } })
+    assert.equal(await readSuggestion(), undefined, 'the rule ends work in this particular column')
     await prisma.agentTrigger.update({ where: { id: s.trigger.id }, data: {
       config: { ...assignmentRule, typeIds: [randomUUID()] },
     } })
