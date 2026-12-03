@@ -9,6 +9,7 @@ import { createRequestHelpers } from '../src/lib/request-helpers.js'
 import { AgentCardResponseError, respondToAgentCard } from '../src/services/agent-card-response.js'
 import { sweepExpiredAgentCards } from '../src/services/agent-card-sweep.js'
 import { loadReadableCard, presentAgentCard } from '../src/services/agent-cards.js'
+import { recordParkedChatAdmission } from './agent-card-waiting-fixture.js'
 
 /**
  * The fifth secret destination, `browser_field`, at the press
@@ -63,12 +64,16 @@ const seed = async (t: test.TestContext) => {
   } as const
   /** As `browser_secret_request` posts it: a waiting run, the asker alone, fifteen minutes. */
   const postCard = async (spec: Record<string, unknown>) => {
+    const question = await prisma.message.create({
+      data: { content: 'Check the shop', role: 'user', threadId: thread.id, userId: user.id },
+    })
     const message = await prisma.message.create({
       data: { agentId: agent.id, content: 'Password for shop.example', role: 'assistant', threadId: thread.id },
     })
     const run = await prisma.run.create({
-      data: { agentId: agent.id, status: 'waiting_input', threadId: thread.id, triggerMessageId: message.id },
+      data: { agentId: agent.id, status: 'waiting_input', threadId: thread.id, triggerMessageId: question.id },
     })
+    await recordParkedChatAdmission(prisma, run, channel.id, question.id, actorContext)
     await prisma.runCheckpoint.create({
       data: {
         agentId: agent.id, note: 'wait', organizationId: organization.id, reason: 'waiting_input',
@@ -80,7 +85,7 @@ const seed = async (t: test.TestContext) => {
       data: {
         agentId: agent.id, channelId: channel.id, expiresAt: new Date(Date.now() + 15 * 60_000),
         messageId: message.id, organizationId: organization.id, respondentUserIds: [user.id],
-        resumeState: { actorContext, interactive: true, messageId: message.id }, runId: run.id,
+        resumeState: { actorContext, interactive: true, messageId: question.id }, runId: run.id,
         spec, status: 'open', threadId: thread.id, waitRunId: run.id,
       },
     })
