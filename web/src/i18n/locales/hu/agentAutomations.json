@@ -53,7 +53,7 @@
       "<strong>Privát</strong> — a triggert csak Ön látja, és csak Ön módosíthatja. Az Ön nevében fut, így az ügynök használhatja azokat a fájlokat és összekapcsolt fiókokat, amelyekhez Önnek van hozzáférése.",
       "<strong>Az egész csapaté</strong> — a triggert mindenki látja, aki használhatja az ügynököt. Az ügynök saját, csapaton belüli hozzáférésével fut, soha nem az Ön személyes fájljaival. Ez az automatikus futásokra vonatkozik. Ha a Futtatás gombra kattintasz, a saját hozzáférésed érvényes.",
       "Minden triggerlista a csapat triggereit és az Ön saját privát triggereit mutatja. Privát triggert senki más nem lát, a szervezet tulajdonosa vagy adminisztrátora sem.",
-      "A Személyi asszisztens triggerei és egy privát ügynök triggerei mindig privátak. A <strong>Jegyváltozás</strong> és a <strong>Dokumentumváltozás</strong> triggerek mindig az egész csapatéi."
+      "A Személyi asszisztens triggerei mindig privátak. A <strong>Jegyváltozás</strong> és a <strong>Dokumentumváltozás</strong> triggerek mindig az egész csapatéi."
     ]
   },
   "chat": {
@@ -72,7 +72,7 @@
       "Ha egy egyszer futtatandó ütemezés ideje elmúlt, a <strong>Kész</strong> alá kerül: egy sor azzal, hogy mikor futott és hogyan végződött. A sorra kattintva megnyitható. Az újrafuttatáshoz nyomja meg az oldalán a <strong>Szerkesztés</strong> gombot, és adjon meg új időpontot; visszakerül az élő ütemezések közé.",
       "Az ügynök <strong>Triggerek</strong> lapján az élő triggerek mindig az összes, a kész triggerek felett láthatók. A kész lista oldalakra van bontva; az oldalak váltása a lista alján történik. Az <strong>Automatizálás</strong> alatt a <strong>Kész</strong> szűrő a teljes csapat ilyen triggereit mutatja.",
       "A <strong>Trigger törlése</strong> véglegesen eltávolítja. Egy már lefutott triggert nem lehet törölni; helyette szüneteltesse.",
-      "Ha egy ütemezés magától leáll, az oldala megmondja, miért, és mit kell tennie. Az <strong>Újra engedélyezés</strong> az ok kijavítása után ismét az Ön nevében indítja el."
+      "Ha egy ütemezés magától leáll, az oldala megmondja, miért, és mit kell tennie. Az <strong>Újra engedélyezés</strong> az ok kijavítása után ismét indítja el."
     ]
   },
   "history": {
@@ -105,7 +105,6 @@
   "good": {
     "title": "Jó tudni",
     "items": [
-      "Egy ütemezés annak a személynek a nevében fut, aki beállította, az ő hozzáférésével. Ha elhagyja a szervezetet, a csapatot vagy a csatornát, az ütemezés leáll, és ezt jelzi.",
       "Egy ütemezett futtatás csak a kivételekről számol be. Ha nincs új információ, az ügynök úgy is befejezheti, hogy nem tesz közzé semmit.",
       "A Személyi asszisztensén lévő triggerek kizárólag Öné, és csak az Ön asszisztensével folytatott beszélgetésébe írnak.",
       "A beépített ügynököknek nincsenek saját triggereik; kérje ehelyett a Személyi asszisztensét vagy az egyik ügynökét.",

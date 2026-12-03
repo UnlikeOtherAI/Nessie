@@ -129,6 +129,14 @@ const panel = async (browser, { name, options }) => {
   await assertPicked(dialog, 'Private', `${name} saved trigger after the change`)
   await settled(page)
   await page.screenshot({ path: resolve(SHOTS, `visibility-edit-${width}.png`) })
+  await option(dialog, 'Team-wide').click()
+  await page.waitForFunction(
+    (path) => window.__agentTriggersFixture.posted.filter((row) => row.path === path).length >= 2,
+    `/api/triggers/${TEAM_TRIGGER}`,
+  )
+  const saves = (await posted(page)).filter((row) => row.path === `/api/triggers/${TEAM_TRIGGER}`)
+  assert.equal(saves[1].body.visibility, 'team', `${name}: the same editor can restore team-wide visibility`)
+  await assertPicked(dialog, 'Team-wide', `${name} saved trigger after restoring team-wide`)
   assert.deepEqual(errors, [], `${name} panel: no page errors`)
   await context.close()
 }

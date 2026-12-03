@@ -53,7 +53,7 @@
       "<strong>Privat</strong> — numai dumneavoastră vedeți declanșatorul și numai dumneavoastră îl puteți modifica. Rulează în numele dumneavoastră, așa că agentul poate folosi fișierele și conturile conectate la care aveți acces.",
       "<strong>Pentru toată echipa</strong> — declanșatorul este văzut de toți cei care pot folosi agentul. Rulează cu accesul propriu al agentului în echipă, niciodată cu fișierele dumneavoastră personale. Aceasta se aplică rulărilor automate. Când apeși pe Rulează, se folosesc permisiunile tale.",
       "Fiecare listă de declanșatoare le arată pe cele ale echipei și pe cele private ale dumneavoastră. Nimeni altcineva nu vede un declanșator privat, nici măcar un proprietar sau administrator al organizației.",
-      "Declanșatoarele Asistentului personal și cele ale unui agent privat sunt întotdeauna private. Declanșatoarele <strong>Modificarea unui tichet</strong> și <strong>Modificarea unui document</strong> sunt întotdeauna pentru toată echipa."
+      "Declanșatoarele Asistentului personal sunt întotdeauna private. Declanșatoarele <strong>Modificarea unui tichet</strong> și <strong>Modificarea unui document</strong> sunt întotdeauna pentru toată echipa."
     ]
   },
   "chat": {
@@ -72,7 +72,7 @@
       "Un program setat să ruleze o singură dată trece sub <strong>Gata</strong> după ce ora lui a trecut: un rând cu momentul rulării și cu modul în care s-a încheiat. Apăsați rândul ca să îl deschideți. Ca să îl rulați din nou, apăsați <strong>Editează</strong> pe pagina lui și dați-i o oră nouă; revine printre programele active.",
       "Pe fila <strong>Declanșatoare</strong> a unui agent, declanșatoarele active sunt mereu afișate integral, deasupra celor încheiate. Lista celor încheiate este împărțită în pagini; schimbați paginile în partea de jos. În <strong>Automatizări</strong>, filtrul <strong>Gata</strong> le arată pe toate pentru întreaga echipă.",
       "<strong>Șterge declanșatorul</strong> îl șterge definitiv. Un declanșator care a rulat deja nu poate fi șters; puneți-l pe pauză.",
-      "Când un program se oprește singur, pagina lui arată de ce și ce trebuie făcut. <strong>Reautorizează</strong> îl repornește în numele dumneavoastră, după ce ați remediat cauza."
+      "Când un program se oprește singur, pagina lui arată de ce și ce trebuie făcut. <strong>Reautorizează</strong> îl repornește, după ce ați remediat cauza."
     ]
   },
   "history": {
@@ -105,7 +105,6 @@
   "good": {
     "title": "Bine de știut",
     "items": [
-      "Un program rulează în numele persoanei care l-a configurat, cu accesul ei. Dacă aceasta părăsește organizația, echipa sau canalul, programul se oprește și vă anunță.",
       "O rulare programată raportează doar excepțiile. Când nu există nimic nou, agentul poate termina fără să publice.",
       "Declanșatoarele asistentului dvs. personal vă aparțin doar dumneavoastră și publică numai în conversația dvs. cu el.",
       "Agenții încorporați nu au declanșatoare proprii; cereți asistentului dvs. personal sau unuia dintre agenții dvs.",

@@ -273,7 +273,6 @@ export const getEditState = (
     internalEvent: trigger.type === 'event' ? internalEventStateFromConfig(config) : getDefaultInternalEventState(),
     email: emailStateFromTrigger(trigger) ?? undefined,
     webhook: webhookStateFromConfig(config),
-    visibility: trigger.visibility,
   }
 }
 
@@ -484,10 +483,10 @@ export const buildSubmitPayload = (
 ): BuildSubmitResult => {
   const result = buildBaseSubmitPayload(form, mode, trigger, webhookSigningSecret)
   if (!('payload' in result)) return result
-  // A create says what the form shows; an edit only what the person changed.
+  // A create sends its default. An edit sends a choice once the person makes
+  // one, even if they return to the visibility the trigger had when opened.
   const visibility = !triggerVisibilityIsChosen(form, agent) ? undefined
-    : mode === 'create' ? formTriggerVisibility(form)
-      : form.visibility !== trigger?.visibility ? form.visibility : undefined
+    : mode === 'create' ? formTriggerVisibility(form) : form.visibility
   const payload: SubmitPayload = { ...result.payload, ...(visibility ? { visibility } : {}) }
   return { payload: mode === 'edit' && trigger ? preserveUneditedTriggerTiming(payload, form, trigger) : payload }
 }

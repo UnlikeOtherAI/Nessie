@@ -53,7 +53,7 @@
       "<strong>Privatno</strong> — okidač vidite samo vi i samo vi možete da ga menjate. Radi u vaše ime, pa agent može da koristi datoteke i povezane naloge kojima vi imate pristup.",
       "<strong>Za ceo tim</strong> — okidač vidi svako ko može da koristi agenta. Radi sa sopstvenim pristupom agenta u timu, nikada sa vašim ličnim datotekama. To važi za automatska pokretanja. Kada pritisnete Pokreni, koriste se vaše dozvole.",
       "Svaka lista okidača prikazuje timske okidače i vaše privatne. Privatni okidač ne vidi niko drugi, čak ni vlasnik ili administrator organizacije.",
-      "Okidači Ličnog asistenta i okidači privatnog agenta uvek su privatni. Okidači <strong>Promena zadatka</strong> i <strong>Promena dokumenta</strong> uvek su za ceo tim."
+      "Okidači Ličnog asistenta uvek su privatni. Okidači <strong>Promena zadatka</strong> i <strong>Promena dokumenta</strong> uvek su za ceo tim."
     ]
   },
   "chat": {
@@ -72,7 +72,7 @@
       "Raspored postavljen da se izvrši jednom prelazi pod <strong>Završeno</strong> kada prođe njegovo vreme: jedan red sa vremenom izvršavanja i ishodom. Pritisnite red da ga otvorite. Da ga ponovo pokrenete, pritisnite <strong>Izmeni</strong> na njegovoj stranici i zadajte novo vreme; vraća se među aktivne rasporede.",
       "Na kartici <strong>Okidači</strong> agenta, aktivni okidači su uvek svi prikazani, iznad završenih. Lista završenih je podeljena na stranice; menjate ih na dnu. Pod <strong>Automatizacije</strong>, filter <strong>Završeno</strong> ih prikazuje za ceo tim.",
       "<strong>Obriši okidač</strong> ga trajno uklanja. Okidač koji se već izvršio ne može se obrisati; umesto toga pauzirajte ga.",
-      "Kada se raspored sam zaustavi, njegova stranica kaže zašto i šta da uradite. <strong>Ponovo autorizuj</strong> ga pokreće ponovo, u vaše ime, kada otklonite uzrok."
+      "Kada se raspored sam zaustavi, njegova stranica kaže zašto i šta da uradite. <strong>Ponovo autorizuj</strong> ga pokreće ponovo, kada otklonite uzrok."
     ]
   },
   "history": {
@@ -105,7 +105,6 @@
   "good": {
     "title": "Dobro je znati",
     "items": [
-      "Raspored radi u ime osobe koja ga je podesila, sa njenim pristupom. Ako ta osoba napusti organizaciju, tim ili kanal, raspored se zaustavlja i to kaže.",
       "Zakazano izvršavanje javlja samo izuzetke. Kada nema ičega novog, agent može da završi bez objavljivanja.",
       "Okidači na vašem Ličnom asistentu samo su vaši i objavljuju samo u vašem razgovoru sa njim.",
       "Ugrađeni agenti nemaju sopstvene okidače; umesto toga pitajte svog Ličnog asistenta ili nekog od svojih agenata.",

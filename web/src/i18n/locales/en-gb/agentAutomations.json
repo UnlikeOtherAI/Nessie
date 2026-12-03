@@ -53,7 +53,7 @@
       "<strong>Private</strong> — only you see the trigger and only you can change it. It runs as you, so the agent can use the files and connected accounts you can.",
       "<strong>Team-wide</strong> — everyone who can use the agent sees the trigger. It runs with the agent’s own access in the team, never with your personal files. That applies to automatic runs. When you press Run, the run uses your access.",
       "Every list of triggers shows the team-wide ones and your own private ones. Nobody else sees a private trigger, not even an organisation owner or admin.",
-      "A Personal Assistant’s triggers and a private agent’s triggers are always private. <strong>Ticket change</strong> and <strong>Document change</strong> triggers are always team-wide."
+      "A Personal Assistant’s triggers are always private. <strong>Ticket change</strong> and <strong>Document change</strong> triggers are always team-wide."
     ]
   },
   "chat": {
@@ -72,7 +72,7 @@
       "A schedule set to run once moves under <strong>Done</strong> when its time has passed: one line with when it ran and how it ended. Press the line to open it. To run it again, press <strong>Edit</strong> on its page and give it a new time; it goes back among the live schedules.",
       "On an agent’s <strong>Triggers</strong> tab the live triggers are always all shown, above the done ones. The done list is paged; change pages at the bottom. In <strong>Automations</strong>, the <strong>Done</strong> filter shows them for the whole team.",
       "<strong>Delete trigger</strong> removes it for good. A trigger that has already run cannot be deleted; pause it instead.",
-      "When a schedule stops by itself, its page says why and what to do. <strong>Reauthorise</strong> starts it again as you once you have fixed the cause."
+      "When a schedule stops by itself, its page says why and what to do. <strong>Reauthorise</strong> starts it again once you have fixed the cause."
     ]
   },
   "history": {
@@ -105,7 +105,6 @@
   "good": {
     "title": "Good to know",
     "items": [
-      "A schedule runs as the person who set it up, with their access. If they leave the organisation, the team or the channel, it stops and says so.",
       "A scheduled run reports by exception. When there is nothing new, the agent may finish without posting.",
       "Triggers on your Personal Assistant are yours alone and post only in your own conversation with it.",
       "Built-in agents hold no triggers of their own; ask your Personal Assistant or one of your agents instead.",

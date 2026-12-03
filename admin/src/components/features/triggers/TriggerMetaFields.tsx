@@ -265,7 +265,7 @@ export const TriggerMetaFields = ({
     {triggerVisibilityIsChosen(form, selectedAgent) ? (
       <TriggerVisibilityField
         onChange={(visibility) => setForm((current) => ({ ...current, visibility }))}
-        value={creating ? formTriggerVisibility(form) : form.visibility ?? 'team'}
+        value={creating ? formTriggerVisibility(form) : form.visibility ?? trigger?.visibility ?? 'team'}
       />
     ) : null}
   </div>

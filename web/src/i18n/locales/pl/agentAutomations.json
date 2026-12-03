@@ -53,7 +53,7 @@
       "<strong>Prywatny</strong> — wyzwalacz widzisz tylko ty i tylko ty możesz go zmieniać. Działa w twoim imieniu, więc agent może korzystać z plików i połączonych kont, do których masz dostęp.",
       "<strong>Dla całego zespołu</strong> — wyzwalacz widzi każdy, kto może korzystać z agenta. Działa z własnym dostępem agenta w zespole, nigdy z twoimi osobistymi plikami. Dotyczy to uruchomień automatycznych. Gdy klikniesz Uruchom, zostaną użyte Twoje uprawnienia.",
       "Każda lista wyzwalaczy pokazuje wyzwalacze zespołowe i twoje prywatne. Prywatnego wyzwalacza nie widzi nikt inny, nawet właściciel organizacji ani administrator.",
-      "Wyzwalacze Osobistego asystenta i wyzwalacze prywatnego agenta są zawsze prywatne. Wyzwalacze <strong>Zmiana zgłoszenia</strong> i <strong>Zmiana dokumentu</strong> są zawsze dla całego zespołu."
+      "Wyzwalacze Osobistego asystenta są zawsze prywatne. Wyzwalacze <strong>Zmiana zgłoszenia</strong> i <strong>Zmiana dokumentu</strong> są zawsze dla całego zespołu."
     ]
   },
   "chat": {
@@ -72,7 +72,7 @@
       "Harmonogram ustawiony na jednorazowe uruchomienie przechodzi do <strong>Zakończone</strong>, gdy minie jego czas: jedna linia z informacją, kiedy się wykonał i jak się zakończył. Naciśnij linię, aby ją otworzyć. Aby uruchomić go ponownie, naciśnij na jego stronie <strong>Edytuj</strong> i podaj nowy czas; wróci wtedy wśród aktywnych harmonogramów.",
       "Na karcie <strong>Wyzwalacze</strong> agenta aktywne wyzwalacze są zawsze wszystkie widoczne, nad zakończonymi. Lista zakończonych jest podzielona na strony; zmieniasz je na dole. W <strong>Automatyzacjach</strong> filtr <strong>Zakończone</strong> pokazuje je dla całego zespołu.",
       "<strong>Usuń wyzwalacz</strong> usuwa go na dobre. Wyzwalacza, który już się uruchomił, nie można usunąć — zamiast tego go wstrzymaj.",
-      "Gdy harmonogram zatrzyma się sam, jego strona podaje powód i to, co zrobić. <strong>Ponownie autoryzuj</strong> uruchamia go znowu jako ty, gdy usuniesz przyczynę."
+      "Gdy harmonogram zatrzyma się sam, jego strona podaje powód i to, co zrobić. <strong>Ponownie autoryzuj</strong> uruchamia go znowu, gdy usuniesz przyczynę."
     ]
   },
   "history": {
@@ -105,7 +105,6 @@
   "good": {
     "title": "Warto wiedzieć",
     "items": [
-      "Harmonogram działa w imieniu osoby, która go ustawiła, z jej dostępem. Jeśli ta osoba opuści organizację, zespół lub kanał, harmonogram zatrzyma się i poinformuje o tym.",
       "Zaplanowane uruchomienie zgłasza tylko wyjątki. Gdy nic nowego nie ma, agent może zakończyć pracę bez publikacji.",
       "Wyzwalacze w twoim Osobistym asystencie należą wyłącznie do ciebie i publikują tylko w twojej rozmowie z nim.",
       "Wbudowani agenci nie mają własnych wyzwalaczy; poproś o nie swojego Osobistego asystenta albo jednego z twoich agentów.",

@@ -9,6 +9,7 @@ import { isAgentTriggerAccessibleToActor, resolveAgentTriggerHolder } from '@nes
 import { queueTriggerRun } from '@nessie/worker'
 
 import { registerTriggerRoutes } from '../src/routes/triggers.js'
+import { readAccountUsedIn } from '../src/services/accounts/account-used-in.js'
 import { createLocalHumanAuthorityFixture } from './fixtures/local-human-authority.js'
 
 /**
@@ -104,7 +105,7 @@ databaseTest('a private trigger is its owner\'s and runs as them; a team-wide on
 
       // Nobody says: a schedule is its creator's, anything woken from outside the team's.
       const defaultSchedule = await create({ type: 'interval', name: 'Default interval',
-        targetThreadId: threads[2]!.id, config: { interval_minutes: 60 } })
+        targetThreadId: threads[2]!.id, config: { interval_minutes: 60, sentry: {} } })
       assert.equal(defaultSchedule.visibility, 'private')
       const defaultWebhook = await create({ type: 'webhook', name: 'Default webhook', targetThreadId: threads[2]!.id })
       assert.equal(defaultWebhook.visibility, 'team')
@@ -120,6 +121,10 @@ databaseTest('a private trigger is its owner\'s and runs as them; a team-wide on
       signedIn = colleague!
       assert.deepEqual(await listNames(), ['Default webhook', 'Team schedule'],
         'an organisation admin reads the team\'s, and nobody\'s private ones')
+      const privateInterval = await app.inject({
+        method: 'PUT', url: `/api/triggers/${defaultSchedule.id}`, payload: { name: 'Taken' },
+      })
+      assert.equal(privateInterval.statusCode, 404, 'the Sentry exception is only for webhooks')
       for (const path of ['/api/triggers', '/api/triggers?index=1', '/api/triggers/scheduled']) {
         const response = await app.inject({ method: 'GET', url: path })
         assert.equal(response.statusCode, 200, response.body)
@@ -148,7 +153,7 @@ databaseTest('a private trigger is its owner\'s and runs as them; a team-wide on
       assert.equal(readable.statusCode, 200, readable.body)
 
       // ── Whose identity its run carries ──────────────────────────────────
-      const fire = async (id: string, type: 'webhook' | 'scheduled', threadId: string) => {
+      const fire = async (id: string, type: 'webhook' | 'scheduled' | 'interval', threadId: string) => {
         const trigger = await prisma.agentTrigger.findUniqueOrThrow({ where: { id } })
         await queueTriggerRun(prisma, {
           dedupeKey: `visibility:${randomUUID()}`, source: type === 'webhook' ? 'webhook' : 'scheduler',
@@ -167,6 +172,8 @@ databaseTest('a private trigger is its owner\'s and runs as them; a team-wide on
       assert.equal(privateRun.actionContext.effectiveUserId, owner!.id,
         'a private webhook\'s run acts as its owner, so it reads what they read')
       assert.equal(privateRun.actionContext.authorizerOrigin, undefined)
+      const intervalRun = await fire(defaultSchedule.id, 'interval', threads[2]!.id)
+      assert.equal(intervalRun.actionContext.effectiveUserId, owner!.id, 'the interval still carries its owner')
 
       const teamRun = await fire(teams.id, 'scheduled', threads[1]!.id)
       assert.equal(teamRun.actor.actorType, 'agent')
@@ -202,6 +209,22 @@ databaseTest('a private trigger is its owner\'s and runs as them; a team-wide on
       }
       signedIn = owner!
       assert.equal((await app.inject({ method: 'GET', url: `/api/triggers/${teams.id}` })).statusCode, 200)
+
+      // The connected account's dependents respect the same private-trigger boundary.
+      const connectionId = randomUUID()
+      const eventConfig = { events: ['email.received'], filter: { connectionId } }
+      await create({ type: 'event', name: 'Private mail trigger', visibility: 'private',
+        targetThreadId: threads[2]!.id, config: eventConfig })
+      await create({ type: 'event', name: 'Team mail trigger', visibility: 'team',
+        targetThreadId: threads[2]!.id, config: eventConfig })
+      const dependents = async (userId: string) => readAccountUsedIn(prisma, {
+        isManager: true, isOrganizationAdmin: true, organizationId: organization.id, teamId: team.id, userId,
+      }, { id: connectionId, kind: 'comms' }, async () => 'all')
+      assert.deepEqual((await dependents(owner!.id)).automations.map(({ name }) => name).sort(),
+        ['Private mail trigger', 'Team mail trigger'])
+      const visibleToColleague = await dependents(colleague!.id)
+      assert.deepEqual(visibleToColleague.automations.map(({ name }) => name), ['Team mail trigger'])
+      assert.equal(visibleToColleague.hiddenCount, 0)
 
       // Saying what it already is changes nothing, and needs no new capture.
       const before = await stored(mine.id)

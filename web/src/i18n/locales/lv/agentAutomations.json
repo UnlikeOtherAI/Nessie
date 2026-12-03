@@ -53,7 +53,7 @@
       "<strong>Privāts</strong> — trigeri redzat tikai jūs, un tikai jūs varat to mainīt. Tas darbojas jūsu vārdā, tāpēc aģents var izmantot failus un saistītos kontus, kuriem piekļuve ir jums.",
       "<strong>Visai komandai</strong> — trigeri redz visi, kas var izmantot aģentu. Tas darbojas ar paša aģenta piekļuvi komandā un nekad ar jūsu personīgajiem failiem. Tas attiecas uz automātiskām palaišanām. Nospiežot Palaist, tiek izmantotas jūsu piekļuves tiesības.",
       "Katrā trigeru sarakstā ir redzami komandas trigeri un jūsu privātie trigeri. Privātu trigeri neredz neviens cits, pat organizācijas īpašnieks vai administrators.",
-      "Personīgā asistenta trigeri un privāta aģenta trigeri vienmēr ir privāti. Trigeri <strong>Uzdevuma izmaiņa</strong> un <strong>Dokumenta izmaiņa</strong> vienmēr ir visai komandai."
+      "Personīgā asistenta trigeri vienmēr ir privāti. Trigeri <strong>Uzdevuma izmaiņa</strong> un <strong>Dokumenta izmaiņa</strong> vienmēr ir visai komandai."
     ]
   },
   "chat": {
@@ -72,7 +72,7 @@
       "Grafiks, kas iestatīts izpildīties vienreiz, pārvietojas uz <strong>Pabeigts</strong>, kad tā laiks ir pagājis: viena rindiņa ar to, kad tas tika izpildīts un kā beidzās. Nospiediet rindiņu, lai to atvērtu. Lai to palaistu vēlreiz, savā lapā nospiediet <strong>Rediģēt</strong> un iestatiet jaunu laiku; tad tas atgriežas starp aktīvajiem grafikiem.",
       "Aģenta cilnē <strong>Trigeri</strong> aktīvie trigeri vienmēr ir redzami visi, virs pabeigtajiem. Pabeigto sarakstu sadala lappusēs; lappuses mainiet apakšā. Sadaļā <strong>Automatizācija</strong> filtrs <strong>Pabeigts</strong> rāda tos visai komandai.",
       "<strong>Dzēst trigeri</strong> to neatgriezeniski noņem. Trigeri, kas jau ir izpildījušies, nevar dzēst; tā vietā pauzējiet to.",
-      "Kad grafiks apstājas pats, tā lapā ir norādīts iemesls un tas, ko darīt. <strong>Atkārtoti autorizēt</strong> to palaiž atkal kā jūs, kad esat novērsis cēloni."
+      "Kad grafiks apstājas pats, tā lapā ir norādīts iemesls un tas, ko darīt. <strong>Atkārtoti autorizēt</strong> to palaiž atkal, kad esat novērsis cēloni."
     ]
   },
   "history": {
@@ -105,7 +105,6 @@
   "good": {
     "title": "Noderīgi zināt",
     "items": [
-      "Grafiks darbojas kā persona, kura to iestatīja, ar viņas piekļuvi. Ja šī persona pamet organizāciju, komandu vai kanālu, grafiks apstājas un par to paziņo.",
       "Plānota izpilde ziņo tikai par izņēmumiem. Ja nav nekā jauna, aģents var pabeigt darbu, neko neierakstot.",
       "Trigeri jūsu Personīgajā asistentā pieder tikai jums un ieraksta tikai jūsu sarunā ar to.",
       "Iebūvētajiem aģentiem nav pašu trigeru; pajautājiet savam Personīgajam asistentam vai kādam no saviem aģentiem.",

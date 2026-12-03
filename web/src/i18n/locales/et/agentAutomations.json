@@ -53,7 +53,7 @@
       "<strong>Privaatne</strong> — päästikut näed ainult sina ja ainult sina saad seda muuta. See töötab sinu nimel, seega saab agent kasutada faile ja ühendatud kontosid, millele sinul on ligipääs.",
       "<strong>Kogu meeskonnale</strong> — päästikut näevad kõik, kes saavad agenti kasutada. See töötab agendi enda ligipääsuga meeskonnas, mitte kunagi sinu isiklike failidega. See kehtib automaatsete käivituste kohta. Kui vajutad Käivita, kasutatakse sinu juurdepääsuõigusi.",
       "Iga päästikute loend näitab meeskonna päästikuid ja sinu enda privaatseid. Privaatset päästikut ei näe keegi teine, ka mitte organisatsiooni omanik ega administraator.",
-      "Isikliku assistendi päästikud ja privaatse agendi päästikud on alati privaatsed. Päästikud <strong>Pileti muutus</strong> ja <strong>Dokumendi muutus</strong> on alati kogu meeskonnale."
+      "Isikliku assistendi päästikud on alati privaatsed. Päästikud <strong>Pileti muutus</strong> ja <strong>Dokumendi muutus</strong> on alati kogu meeskonnale."
     ]
   },
   "chat": {
@@ -72,7 +72,7 @@
       "Ühekordne ajastus liigub pärast oma aja möödumist jaotisse <strong>Lõpetatud</strong>: üks rida, millal see käivitus ja kuidas lõppes. Vajuta reale, et seda avada. Et see uuesti käivitada, vajuta tema lehel <strong>Muuda</strong> ja anna uus aeg; siis läheb see tagasi aktiivsete ajastuste hulka.",
       "Agendi vahekaardil <strong>Päästikud</strong> kuvatakse aktiivsed päästikud alati kõik, lõpetatutest eespool. Lõpetatute loend on lehekülgedel; lehtede vahetamine on all. Jaotises <strong>Automaatika</strong> näitab filter <strong>Lõpetatud</strong> neid kogu meeskonna kohta.",
       "<strong>Kustuta päästik</strong> eemaldab selle jäädavalt. Päästikut, mis on juba käivitunud, ei saa kustutada; selle asemel peata see.",
-      "Kui ajastus peatub iseenesest, ütleb selle leht, miks ja mida teha. <strong>Anna uuesti luba</strong> käivitab selle uuesti sinu nimel, kui oled põhjuse kõrvaldanud."
+      "Kui ajastus peatub iseenesest, ütleb selle leht, miks ja mida teha. <strong>Anna uuesti luba</strong> käivitab selle uuesti, kui oled põhjuse kõrvaldanud."
     ]
   },
   "history": {
@@ -105,7 +105,6 @@
   "good": {
     "title": "Hea teada",
     "items": [
-      "Ajastus töötab selle inimese nimel, kes ta seadistas, ja tema õigustega. Kui ta lahkub organisatsioonist, meeskonnast või kanalist, seiskub ajastus ja teatab sellest.",
       "Ajastatud käivitus annab aru erandi korral. Kui uut pole, võib agent lõpetada ilma sõnumit postitamata.",
       "Sinu isikliku assistendi päästikud on ainult sinu omad ja postitavad ainult sinu enda vestlusse assistendiga.",
       "Sisseehitatud agentidel ei ole omi päästikuid; selle asemel küsi oma isiklikult assistendilt või mõnelt oma agendilt.",
