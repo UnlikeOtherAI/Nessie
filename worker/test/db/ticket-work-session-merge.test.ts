@@ -224,11 +224,12 @@ for (const [scenario, title] of Object.entries(cases)) runDatabaseTest(title, as
   const receipt = async () => deliveryReceipt.parse((await prisma.agentTicketWork.findUniqueOrThrow({
     where: { id: work.id }, select: { deliveryReceipt: true },
   })).deliveryReceipt ?? {})
-  const reconnect = () => persistBoardSourceConnection(prisma, { organizationId: s.organizationId, ownerUserId: s.editorId,
-      teamId: s.teamId, actorContext: s.actorContext, humanAuthority, targetConnectionId: connection.id,
-      provider: 'github', authMethod: 'oauth', encryptionSecret: encryption,
-      result: { externalAccountId: connection.externalAccountId, externalTenantId: connection.externalTenantId,
-        credential: { accessToken: 'synthetic-reconnect-token', scopes: ['repo'] }, grantedScopes: ['repo'] } })
+  const reconnect = () => persistBoardSourceConnection(prisma, {
+    organizationId: s.organizationId, ownerUserId: s.editorId,
+    teamId: s.teamId, actorContext: s.actorContext, humanAuthority, targetConnectionId: connection.id,
+    provider: 'github', authMethod: 'oauth', encryptionSecret: encryption,
+    result: { externalAccountId: connection.externalAccountId, externalTenantId: connection.externalTenantId,
+      credential: { accessToken: 'synthetic-reconnect-token', scopes: ['repo'] }, grantedScopes: ['repo'] } })
   const sync = async () => {
     const authority = await loadBoardSourceConnectionContext(prisma, connection.id, encryption,
       { humanAuthority, projectId: s.projectId })
