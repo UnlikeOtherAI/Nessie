@@ -159,7 +159,7 @@ export const dispatchWebhookTrigger = async (
   const skipped: TriggerFireSkipRecorder = (reason) =>
     recordWebhookFireSkip(
       prisma,
-      { ...input, dedupeKey },
+      { ...input, dedupeKey, payload: reason === 'trigger_authority_changed' ? {} : input.payload },
       reason,
     )
 
@@ -172,8 +172,7 @@ export const dispatchWebhookTrigger = async (
 
   if (input.visibilityRevision !== triggerVisibilityRevision(trigger.config)) {
     // The new audience can see the delivery ledger. The body was accepted under the old authority.
-    await recordWebhookFireSkip(prisma, { ...input, dedupeKey, payload: {} },
-      'trigger_authority_changed')
+    await skipped('trigger_authority_changed')
     return
   }
 
@@ -207,9 +206,10 @@ export const dispatchWebhookTrigger = async (
 
   if (readSentryWebhookSettings(trigger.config)) {
     try {
-      await dispatchSentryWebhook(prisma, input, { ...trigger, id: input.triggerId,
+      const outcome = await dispatchSentryWebhook(prisma, input, { ...trigger, id: input.triggerId,
         agentId: trigger.agentId, agent: trigger.agent, targetChannelId: trigger.targetChannelId,
-        targetThreadId: trigger.targetThreadId }, humanAuthorityAdmission)
+        targetThreadId: trigger.targetThreadId }, humanAuthorityAdmission, retry)
+      if (outcome === 'scope_changed') await skipped('trigger_authority_changed')
     } catch (error) {
       await recordTriggerRunFailure(prisma, { dedupeKey, error, config: trigger.config, payload: normalizePayload(input.payload),
         retry, launchRevision: trigger.launchRevision, source: WEBHOOK_SOURCE, triggerId: input.triggerId })
@@ -239,7 +239,5 @@ export const dispatchWebhookTrigger = async (
       type: trigger.type,
     },
   })
-  if (outcome === 'scope_changed') {
-    await recordWebhookFireSkip(prisma, { ...input, dedupeKey, payload: {} }, 'trigger_authority_changed')
-  }
+  if (outcome === 'scope_changed') await skipped('trigger_authority_changed')
 }

@@ -127,7 +127,7 @@ export const resolveAgentReadEntitlements = async (
  * every surface deciding for the person asking takes its answer from here.
  */
 export const resolveOriginalActorEntitlements = async (
-  prisma: PrismaClient,
+  prisma: PrismaClient | Prisma.TransactionClient,
   actorContext: AuthorizedActionContext,
 ): Promise<LiveEntitlements> => {
   if (actorContext.actionContext.uoaIdentity) {
@@ -155,7 +155,7 @@ export const resolveOriginalActorEntitlements = async (
  * whole agent list with it.
  */
 export const isAgentAccessibleToActor = async (
-  prisma: PrismaClient,
+  prisma: PrismaClient | Prisma.TransactionClient,
   actorContext: AuthorizedActionContext,
   agentId: string,
   verifiedEntitlements?: LiveEntitlements,
