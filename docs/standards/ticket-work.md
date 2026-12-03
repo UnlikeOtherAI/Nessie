@@ -164,9 +164,12 @@ Ordinary thread serialization, access revocation and execution budgets remain.
 
 ## Completion after a GitHub merge
 
-The assigned agent moves the native ticket to Review with `ticket_move`. The
-team publishes the reviewer in the agent's AGENTS.md identity document, using
-one line such as `Delivery reviewer: codex gpt-6.2-sol`. The CTO starts a
+A team opts native GitHub ticket work into CTO delivery by publishing its
+reviewer in the agent's AGENTS.md identity document. For example, add
+one line reading `Delivery reviewer: codex gpt-6.2-sol`. Run admission
+records the policy on the work. A later missing or malformed declaration keeps
+the gate in place. Other agents keep their ordinary board workflow.
+The CTO moves the ticket to Review and starts a
 separate reviewer session on the connected computer. Its provider must confirm
 a successful turn with that model. The reviewer checks the current head and
 all outstanding findings, then returns the requested verdict in its own session.
@@ -186,7 +189,15 @@ computer is offline. The CTO can also record a hold using `coding_session_review
 with delivery `hold`. A hold withdraws prior authorization and blocks board
 moves to Done. To release it while the PR is open, the requester posts the
 exact `Release merge hold` command the tool provides. A merge before
-authorization stays in Review.
+authorization stays in Review. On work outside CTO delivery, the requester
+who placed a hold can lift it with the ticket comment `Release merge hold`.
+
+After authorization, Nessie reads the open PR again. That observation establishes
+ordering when GitHub reports the merge in the same second. After a GitHub
+reconnect, the CTO requests a fresh review and checks the merge with the current
+grant. Done references the original pre-merge authorization in the audit chain,
+including its GitHub grant and check results. A changed head, active hold or
+unresolved finding keeps the ticket in Review.
 
 The connected repository's regular sync rediscovers recorded PRs under the current grant after the originating
 run stops. Its first confirmed merge schedules a durable wake on the existing work.

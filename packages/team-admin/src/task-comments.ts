@@ -1,3 +1,4 @@
+import { isJsonRecord } from '@nessie/runtime'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { canActorEditProjectBoards } from './resource-authority.js'
 import type { NormalisedComment } from '@nessie/board-sources'
@@ -276,10 +277,11 @@ export const createTaskComment = async (
     authorAgentId: actor.agentId ?? null,
   }
   const commentId = await prisma.$transaction(async (tx) => {
-    const requesterHold = !link && input.body.trim() === 'Hold merge' && !actor.agentId
-      && actor.userId && actor.origin?.kind === 'session'
+    const command = input.body.trim()
+    const requesterCommand = !link && !actor.agentId && actor.userId && actor.origin?.kind === 'session'
+      && (command === 'Hold merge' || command === 'Release merge hold')
     let holdWorkId: string | undefined
-    if (requesterHold) {
+    if (requesterCommand) {
       await lockTicketForWork(tx, task.id)
       const requester = deps.requesterContext
       if (!task.projectId || !requester || requester.actor.actorType !== 'user' || requester.actor.actorId !== actor.userId
@@ -287,9 +289,14 @@ export const createTaskComment = async (
         || !await canActorEditProjectBoards(tx, requester, task.projectId)) return null
       const work = await tx.agentTicketWork.findFirst({
         where: { taskId: task.id, startedByUserId: actor.userId, endedAt: null,
-          boardResearchAuthorization: { equals: Prisma.DbNull } }, select: { id: true },
+          boardResearchAuthorization: { equals: Prisma.DbNull } }, select: { id: true, deliveryReceipt: true },
       })
       if (!work) return null
+      if (command === 'Release merge hold') {
+        const receipt = work.deliveryReceipt
+        if (!isJsonRecord(receipt) || receipt['deliveryPolicy'] || !isJsonRecord(receipt['hold'])
+          || receipt['hold']['userId'] !== actor.userId) return null
+      }
       holdWorkId = work.id
     }
     if (deps.publicationReceipt) {
@@ -326,9 +333,12 @@ export const createTaskComment = async (
           data: { organizationId: task.organizationId, taskId: task.id, body, ...author },
           select: { id: true },
         })
-    if (holdWorkId) {
+    if (holdWorkId && command === 'Release merge hold') {
+      await tx.$executeRaw`UPDATE agent_ticket_work SET delivery_receipt = (delivery_receipt - 'hold')
+        || jsonb_build_object('releasedHoldCommentId', ${comment.id}::text) WHERE id = ${holdWorkId}::uuid`
+    } else if (holdWorkId) {
       await tx.$executeRaw`UPDATE agent_ticket_work SET delivery_receipt =
-        (coalesce(delivery_receipt, '{}'::jsonb) - 'approval') || jsonb_build_object('hold',
+        (coalesce(delivery_receipt, '{}'::jsonb) - 'approval' - 'consent') || jsonb_build_object('hold',
           jsonb_build_object('userId', ${actor.userId}::text, 'commentId', ${comment.id}::text, 'at', ${new Date().toISOString()}::text))
         WHERE id = ${holdWorkId}::uuid`
     }
