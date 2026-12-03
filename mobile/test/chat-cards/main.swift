@@ -188,14 +188,14 @@ let everything: [String: ChatValue] = [
   "deepWaterNotice": obj(["kind": str("result"), "runId": uuid]),
   "outboxRequestRef": obj(["requestId": uuid]), "tableRef": obj(["tableId": uuid]),
   "workflowRun": obj(["installationId": uuid, "workflowRunId": uuid, "status": str("failed")]),
-  "workflowPreview": obj(["workflowTemplateId": uuid]),
+  "workflowPreview": obj(["workflowTemplateId": uuid]), "ticketWorkStarted": started,
 ]
 let drawn = plan(message(metadata: everything), integrations: 1)
 precondition(drawn.components == [
   "MessageReference", "Approval", "VoiceCall", "IntegrationResults", "DashboardWidgets", "Dashboard", "Tickets",
   "RecordList", "Mail", "AppSetup", "ContinueRun", "RestartRun", "AgentCard", "Outcome", "Specialists",
   "SearchResults", "Progress", "Handoff", "Conversation", "Research", "ResearchNotice", "Outbox", "Table",
-  "WorkflowRun", "WorkflowPreview",
+  "WorkflowRun", "WorkflowPreview", "TicketWorkStarted",
 ])
 // The integration results component is drawn only when the message really has results.
 precondition(!plan(message(metadata: everything), integrations: 0).components.contains("IntegrationResults"))
@@ -204,7 +204,7 @@ precondition(Set(drawn.components).isSubset(of: ChatCardCatalogue.known))
 // The text twin of a card is replaced only for components the web replaces.
 precondition(ChatCardCatalogue.replacing == [
   "AgentCard", "SearchResults", "Research", "Outbox", "Tickets", "Specialists", "Outcome", "RecordList", "Table",
-  "VoiceCall",
+  "VoiceCall", "TicketWorkStarted",
 ])
 precondition(ChatCardCatalogue.replacing.isSubset(of: ChatCardCatalogue.known))
 
