@@ -1,3 +1,4 @@
+import { admitsTaskSetAttempt } from '@nessie/db'
 import { randomUUID } from 'node:crypto'
 import type { PrismaClient, TaskSet, TaskSetItem, TaskSetAttempt } from '@prisma/client'
 import { lockTaskSet, taskSetJson } from '@nessie/team-admin'
@@ -36,6 +37,7 @@ export const claimTaskSetItem = async (
     // This transaction commits the visible item state; the outer driver records the set health.
     return { blocked: 'blocked_dependency' as const }
   }
+  if (!await admitsTaskSetAttempt(tx, set.id)) throw new TaskSetBlocked('independent_run_admission_required')
   const processor = TaskSetProcessorSchema.parse(set.processor)
   await lockTaskSetCapacity(tx, set.capacityKey)
   const limits = await tx.taskSet.aggregate({
