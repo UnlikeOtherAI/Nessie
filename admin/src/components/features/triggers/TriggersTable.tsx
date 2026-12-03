@@ -40,7 +40,7 @@ export const TriggersTable = ({ emptyMessage, isLoading, onOpen, registry, trigg
       <div className="mt-1 flex flex-wrap items-center gap-2 text-xs">
         {status(row)}{row.privateManualStart ? null : <span>{row.type === 'manual' ? t('typeLabels.manual') : getTriggerTypeLabel(row)}</span>}
         {/* A done one-off has no next run; when it ran is what is left to say. */}
-        {row.done || row.privateManualStart
+        {row.privateManualStart ? <span>{formatTimestamp(row.lastFiredAt)}</span> : row.done
           ? <span data-testid="trigger-last-run">{t('table.lastRan')}: {formatTimestamp(row.lastFiredAt)}</span>
           : <span data-testid="trigger-next-run">{t('table.nextRun')}: {next(row)}</span>}
       </div>

@@ -2,7 +2,9 @@ import { Prisma } from '@prisma/client'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
-import { createTriggerReader } from '../src/routes/trigger-readable.js'
+import Fastify from 'fastify'
+import { registerTriggerReadRoutes } from '../src/routes/trigger-reads.js'
+import type { RouteDeps } from '../src/routes/types.js'
 import { discloseWorkflowRunTriggerRefs } from '../src/services/manual-start-visibility.js'
 import { listTriggerIndex } from '../src/services/trigger-index.js'
 import { listWorkflowInstallationTriggers } from '../src/services/trigger-crud.js'
@@ -47,21 +49,42 @@ dbTest('manual start receipts belong to the initiating user in the selected team
     ...actor, actor: { actorType: 'user', actorId: randomUUID(), roles: ['admin'] },
   }
   const switched = { ...actor, tenant: { ...actor.tenant, teamId: sibling.id } }
-  const reader = createTriggerReader({ prisma, isTriggerAccessibleToActor: async () => true })
+  const app = Fastify()
+  t.after(() => app.close())
+  let requestActor = actor
+  registerTriggerReadRoutes(app, {
+    prisma,
+    requireActorContext: () => requestActor,
+    isTriggerAccessibleToActor: async () => true,
+  } as Pick<RouteDeps, 'prisma' | 'requireActorContext' | 'isTriggerAccessibleToActor'> as RouteDeps)
+  const triggerUrl = `/api/triggers/${triggerId}`
+  const historyUrl = `${triggerUrl}/history`
   const index = (viewer: AuthorizedActionContext, teamId: string) => listTriggerIndex(prisma, {
     organizationId: viewer.tenant.organizationId,
     userId: viewer.actor.actorId,
     teamId,
   }, { type: 'manual' })
 
-  assert.equal((await reader(actor, triggerId))?.record.privateManualStart, true)
+  const detail = await app.inject(triggerUrl)
+  assert.equal(detail.statusCode, 200)
+  assert.equal(detail.json().data.privateManualStart, true)
+  const history = await app.inject(historyUrl)
+  assert.equal(history.statusCode, 200)
+  assert.equal(history.json().meta.total, 1)
+  assert.equal(history.json().data[0].id, run.triggerDeliveryId)
   assert.deepEqual((await index(actor, installation.teamId!)).data.map(row => row.id), [triggerId])
   const [ownRun] = await discloseWorkflowRunTriggerRefs(prisma, actor, [run])
   assert.equal(ownRun?.triggerId, triggerId)
   assert.deepEqual(await listWorkflowInstallationTriggers(prisma, installation.id), [])
+  const paused = await listTriggerIndex(prisma, {
+    organizationId: actor.tenant.organizationId, userId: actor.actor.actorId, teamId: installation.teamId!,
+  }, { status: 'paused' })
+  assert.equal(paused.meta.total, 0)
 
   for (const [viewer, teamId] of [[otherAdmin, installation.teamId!], [switched, sibling.id]] as const) {
-    assert.equal(await reader(viewer, triggerId), null)
+    requestActor = viewer
+    assert.equal((await app.inject(triggerUrl)).statusCode, 404)
+    assert.equal((await app.inject(historyUrl)).statusCode, 404)
     const page = await index(viewer, teamId)
     assert.deepEqual(page.data, [])
     assert.equal(page.meta.total, 0)

@@ -89,7 +89,7 @@ export const TriggerDetail = ({ registry, trigger }: TriggerDetailProps) => {
                 },
               ]
             : []),
-          { label: t('facts.lastFired'), value: formatTimestamp(trigger.lastFiredAt) },
+          ...(trigger.privateManualStart ? [] : [{ label: t('facts.lastFired'), value: formatTimestamp(trigger.lastFiredAt) }]),
           ...(eventNames.length > 0 && emailFacts.length === 0
             ? [{ label: t('facts.events'), value: eventNames.join(', ') }]
             : []),
