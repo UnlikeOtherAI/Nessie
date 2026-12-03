@@ -84,6 +84,10 @@
       "For et eldre forsøk bruker du <strong>Neste side</strong> eller endrer <strong>Elementer per side</strong>. Hvis utløseren trenger oppmerksomhet, følger du instruksjonene på siden før du prøver igjen."
     ]
   },
+  "oneTimeStarts": {
+    "title": "Engangsstart",
+    "text": "Når du starter en oppgave eller en installert arbeidsflyt, registreres en engangslevering under Administrasjon → Automatiseringer. Åpne den manuelle utløseren for å se leveringen. Resultatet og arbeid den startet, finner du i den opprinnelige kjøringen. En vanlig chatmelding krever ingen utløser."
+  },
   "subscriptions": {
     "title": "Få en agents oppdateringer på e-post",
     "steps": [

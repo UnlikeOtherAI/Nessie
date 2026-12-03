@@ -84,6 +84,10 @@
       "For an older attempt, use <strong>Next page</strong> or change <strong>Items per page</strong>. If the trigger needs attention, follow the instructions on its page before trying it again."
     ]
   },
+  "oneTimeStarts": {
+    "title": "One-time starts",
+    "text": "Starting a to-do or an installed workflow records a one-time delivery in Admin → Automations. Open the manual trigger to see the delivery. Follow the original run for its result and any work it started. Sending an ordinary chat message needs no trigger."
+  },
   "subscriptions": {
     "title": "Get an agent’s updates by email",
     "steps": [

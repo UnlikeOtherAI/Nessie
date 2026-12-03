@@ -84,6 +84,10 @@
       "För ett äldre försök använder du <strong>Nästa sida</strong> eller ändrar <strong>Objekt per sida</strong>. Om utlösaren behöver åtgärdas följer du instruktionerna på dess sida innan du försöker igen."
     ]
   },
+  "oneTimeStarts": {
+    "title": "Engångsstarter",
+    "text": "När du startar en uppgift eller ett installerat arbetsflöde registreras en engångsleverans under Administration → Automatiseringar. Öppna den manuella utlösaren för att se leveransen. Resultatet och arbetet som startades finns i den ursprungliga körningen. Ett vanligt chattmeddelande kräver ingen utlösare."
+  },
   "subscriptions": {
     "title": "Få en agents uppdateringar via e-post",
     "steps": [

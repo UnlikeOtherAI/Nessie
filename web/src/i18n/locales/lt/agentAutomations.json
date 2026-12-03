@@ -84,6 +84,10 @@
       "Senesniam bandymui naudokite <strong>Kitas puslapis</strong> arba pakeiskite <strong>Elementų puslapyje</strong> reikšmę. Jei paleidikliui reikia dėmesio, prieš bandydami dar kartą vykdykite jo puslapyje pateiktas instrukcijas."
     ]
   },
+  "oneTimeStarts": {
+    "title": "Vienkartiniai paleidimai",
+    "text": "Paleidus užduotį ar įdiegtą darbo eigą, Administravimas → Automatizavimas įrašomas vienkartinis pristatymas. Atidarykite rankinį paleidiklį, kad jį pamatytumėte. Pradiniame vykdyme rasite rezultatą ir pradėtus darbus. Įprastai pokalbio žinutei paleidiklio nereikia."
+  },
   "subscriptions": {
     "title": "Gaukite agento naujienas el. paštu",
     "steps": [

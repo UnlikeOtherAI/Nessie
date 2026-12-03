@@ -84,6 +84,10 @@
       "Le haghaidh iarracht níos sine, úsáid <strong>Next page</strong> nó athraigh <strong>Items per page</strong>. Má theastaíonn aird ón spreagadh, lean na treoracha ar a leathanach sula mbaineann tú triail eile as."
     ]
   },
+  "oneTimeStarts": {
+    "title": "Tosuithe aonuaire",
+    "text": "Nuair a thosaíonn tú tasc nó sreabhadh oibre suiteáilte, taifeadtar seachadadh aonuaire faoi Riarachán → Uathoibrithe. Oscail an truicear láimhe chun é a fheiceáil. Seiceáil an rith bunaidh chun an toradh agus an obair a thosaigh sé a fheiceáil. Ní gá truicear do ghnáth-theachtaireacht chomhrá."
+  },
   "subscriptions": {
     "title": "Faigh nuashonruithe gníomhaire trí ríomhphost",
     "steps": [

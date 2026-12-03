@@ -84,6 +84,10 @@
       "Għal tentattiv aktar antik, uża <strong>Paġna li jmiss</strong> jew ibdel <strong>Oġġetti għal kull paġna</strong>. Jekk it-trigger jeħtieġ attenzjoni, segwi l-istruzzjonijiet fil-paġna tiegħu qabel terġa’ tipprovah."
     ]
   },
+  "oneTimeStarts": {
+    "title": "Bidu ta’ darba waħda",
+    "text": "Meta tibda kompitu jew fluss tax-xogħol installat, titniżżel konsenja ta’ darba waħda f’Amministrazzjoni → Awtomazzjonijiet. Iftaħ l-iskattatur manwali biex taraha. Ara l-eżekuzzjoni oriġinali għar-riżultat u għax-xogħol li bdiet. Messaġġ ordinarju fiċ-chat ma jeħtieġx skattatur."
+  },
   "subscriptions": {
     "title": "Irċievi l-aġġornamenti ta’ aġent bl-email",
     "steps": [

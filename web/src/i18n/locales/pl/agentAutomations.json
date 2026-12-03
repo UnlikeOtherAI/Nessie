@@ -84,6 +84,10 @@
       "W przypadku starszej próby użyj opcji <strong>Następna strona</strong> albo zmień ustawienie <strong>Elementów na stronę</strong>. Jeśli wyzwalacz wymaga uwagi, przed ponowną próbą wykonaj instrukcje na jego stronie."
     ]
   },
+  "oneTimeStarts": {
+    "title": "Jednorazowe uruchomienia",
+    "text": "Uruchomienie zadania lub zainstalowanego przepływu pracy zapisuje jednorazowe dostarczenie w sekcji Administracja → Automatyzacje. Otwórz ręczny wyzwalacz, aby je zobaczyć. Wynik oraz rozpoczęte prace znajdziesz w pierwotnym uruchomieniu. Zwykła wiadomość na czacie nie wymaga wyzwalacza."
+  },
   "subscriptions": {
     "title": "Otrzymuj aktualizacje agenta e-mailem",
     "steps": [

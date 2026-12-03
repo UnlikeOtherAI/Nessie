@@ -84,6 +84,10 @@
       "Per un tentativo più vecchio, usa <strong>Next page</strong> o cambia <strong>Items per page</strong>. Se il trigger richiede attenzione, segui le istruzioni sulla sua pagina prima di riprovarlo."
     ]
   },
+  "oneTimeStarts": {
+    "title": "Avvii una tantum",
+    "text": "L’avvio di un’attività o di un flusso di lavoro installato registra un invio una tantum in Amministrazione → Automazioni. Apri il trigger manuale per visualizzarlo. Nell’esecuzione originale trovi il risultato e le attività avviate. Un normale messaggio in chat non richiede un trigger."
+  },
   "subscriptions": {
     "title": "Ricevi gli aggiornamenti di un agente per email",
     "steps": [

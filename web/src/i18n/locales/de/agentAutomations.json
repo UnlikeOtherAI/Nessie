@@ -84,6 +84,10 @@
       "Für einen älteren Versuch wählen Sie <strong>Nächste Seite</strong> oder ändern Sie <strong>Einträge pro Seite</strong>. Wenn der Auslöser Aufmerksamkeit erfordert, folgen Sie den Anweisungen auf seiner Seite, bevor Sie es erneut versuchen."
     ]
   },
+  "oneTimeStarts": {
+    "title": "Einmalige Starts",
+    "text": "Wenn Sie eine Aufgabe oder einen installierten Workflow starten, erscheint unter Verwaltung → Automatisierungen eine einmalige Zustellung. Öffnen Sie den manuellen Auslöser, um sie zu sehen. Im ursprünglichen Lauf finden Sie das Ergebnis und die daraus gestarteten Arbeiten. Eine gewöhnliche Chatnachricht braucht keinen Auslöser."
+  },
   "subscriptions": {
     "title": "E-Mail-Updates von einem Agent erhalten",
     "steps": [

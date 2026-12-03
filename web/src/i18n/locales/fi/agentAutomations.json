@@ -84,6 +84,10 @@
       "Jos kyseessä on vanhempi yritys, käytä <strong>Seuraava sivu</strong> -toimintoa tai muuta <strong>Kohteita sivulla</strong> -määrää. Jos käynnistin tarvitsee huomiota, noudata sen sivulla olevia ohjeita ennen uutta yritystä."
     ]
   },
+  "oneTimeStarts": {
+    "title": "Kertakäynnistykset",
+    "text": "Kun käynnistät tehtävän tai asennetun työnkulun, Hallinta → Automaatiot kirjaa kertaluonteisen toimituksen. Avaa manuaalinen käynnistin nähdäksesi sen. Alkuperäisestä ajosta näet tuloksen ja sen käynnistämät työt. Tavallinen chatviesti ei tarvitse käynnistintä."
+  },
   "subscriptions": {
     "title": "Vastaanota agentin päivitykset sähköpostitse",
     "steps": [

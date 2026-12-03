@@ -84,6 +84,10 @@
       "Daha eski bir deneme için <strong>Next page</strong> seçeneğini kullanın veya <strong>Items per page</strong> değerini değiştirin. Tetikleyicinin ilgilenilmesi gerekiyorsa yeniden denemeden önce sayfasındaki talimatları izleyin."
     ]
   },
+  "oneTimeStarts": {
+    "title": "Tek seferlik başlatmalar",
+    "text": "Bir yapılacak işi veya kurulu iş akışını başlatmak, Yönetim → Otomasyonlar bölümünde tek seferlik bir teslim kaydeder. Teslimi görmek için manuel tetikleyiciyi açın. Sonucu ve başlatılan işleri ilk çalıştırmada görebilirsiniz. Sıradan bir sohbet mesajı tetikleyici gerektirmez."
+  },
   "subscriptions": {
     "title": "Bir ajanın güncellemelerini e-postayla alın",
     "steps": [
