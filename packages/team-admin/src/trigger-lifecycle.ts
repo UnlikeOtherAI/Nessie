@@ -464,10 +464,10 @@ export const updateAgentTrigger = async (
       return await tx.agentTrigger.update({
         where: {
           id: existing.id,
-          managedSourceKey: null,
           ...(privatizingWebhook ? { signingSecret: existing.signingSecret } : {}),
           AND: [
             editableWhere,
+            { managedSourceKey: null },
             // Mailbox destination edits already recheck the live grant under both row locks.
             ...(sharedMailDestination ? [mailRoutingTriggerWhere] : scope.viewerUserId === undefined
               ? [] : [visibleTriggerWhere(scope.viewerUserId)]),
