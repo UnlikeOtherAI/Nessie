@@ -66,6 +66,7 @@
     "steps": [
       "Otvorite <strong>Dev</strong> i odaberite stroj s klonom u odjeljku <strong>Računala</strong>.",
       "Pritisnite <strong>Nova sesija</strong> na vrhu stranice.",
+      "Ako računalo prikazuje modele, odaberite model i razinu rasuđivanja u prozoru za novu sesiju. Izbor ovisi o prijavljenom računu i postavkama pristupa.",
       "Odaberite <strong>Mapa</strong> — mape koje ste dodali u Nessie Computeru pod <strong>Pristup</strong> — i, ako je posao dublje unutar nje, <strong>Podmapa</strong> poput <code>apps/web</code>.",
       "Opišite zadatak pod <strong>Što Codex treba učiniti?</strong> i pritisnite <strong>Pokreni</strong>.",
       "Dijaloški okvir prikazuje <strong>Pokretanje Codexa na …</strong>, zatim otvara sesiju. Šaljite dodatne poruke, pritisnite <strong>Prekini</strong> da zaustavite potez i <strong>Zatvori</strong> da završite sesiju, kao i kod svake druge."

@@ -66,6 +66,7 @@
     "steps": [
       "Apri <strong>Dev</strong> e scegli la macchina con il checkout sotto <strong>Computers</strong>.",
       "Premi <strong>Nuova sessione</strong> in cima alla pagina.",
+      "Se il computer mostra i modelli, scegli il Modello e l’Impegno di ragionamento nella finestra. Le opzioni dipendono dall’account connesso e dalle impostazioni di accesso.",
       "Scegli una <strong>Cartella</strong> — una di quelle che hai aggiunto in <strong>Accesso</strong> di Nessie Computer — e, se il lavoro si trova più in profondità, una <strong>Sottocartella</strong> come <code>apps/web</code>.",
       "Descrivi il compito in <strong>Cosa deve fare Codex?</strong> e premi <strong>Avvia</strong>.",
       "La finestra mostra <strong>Avvio di Codex su …</strong>, poi apre la sessione. Invia seguiti, premi <strong>Interrompi</strong> per fermare un turno, e <strong>Chiudi</strong> per terminarla, come con qualsiasi sessione."

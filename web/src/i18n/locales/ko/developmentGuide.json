@@ -66,6 +66,7 @@
     "steps": [
       "<strong>개발</strong>을 열고 <strong>컴퓨터</strong>에서 체크아웃이 있는 머신을 선택하세요.",
       "페이지 상단의 <strong>새 세션</strong>을 누르세요.",
+      "컴퓨터에 모델 목록이 표시되면 새 세션 창에서 모델과 추론 수준을 선택하세요. 선택지는 로그인한 계정과 접근 설정에 따라 달라집니다.",
       "<strong>폴더</strong>를 고르세요. Nessie Computer의 <strong>접근</strong>에서 추가한 폴더 중 하나입니다. 작업이 그 안쪽에 있다면 <code>apps/web</code> 같은 <strong>하위 폴더</strong>를 고르세요.",
       "<strong>Codex가 무엇을 해야 하나요?</strong> 아래에 작업을 설명하고 <strong>시작</strong>을 누르세요.",
       "대화 상자에 <strong>…에서 Codex 시작 중</strong>이 표시된 뒤 세션이 열립니다. 다른 세션과 마찬가지로, 후속 메시지를 보내고, 차례를 멈추려면 <strong>중단</strong>을 누르고, 세션을 끝내려면 <strong>닫기</strong>를 누르세요."

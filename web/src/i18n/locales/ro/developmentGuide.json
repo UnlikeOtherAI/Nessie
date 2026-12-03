@@ -66,6 +66,7 @@
     "steps": [
       "Deschideți <strong>Dev</strong> și alegeți mașina cu checkout sub <strong>Computers</strong>.",
       "Apăsați <strong>Sesiune nouă</strong> din partea de sus a paginii.",
+      "Dacă pe computer apar modele, alege modelul și nivelul de raționament în fereastra sesiunii noi. Opțiunile depind de contul conectat și de setările de acces.",
       "Alegeți un <strong>Dosar</strong> — dosarele pe care le-ați adăugat în <strong>Acces</strong> din Nessie Computer — și, dacă lucrul este mai adânc în el, un <strong>Subdosar</strong>, cum ar fi <code>apps/web</code>.",
       "Descrieți sarcina sub <strong>Ce ar trebui să facă Codex?</strong> și apăsați <strong>Pornește</strong>.",
       "Dialogul arată <strong>Se pornește Codex pe …</strong>, apoi deschide sesiunea. Trimiteți continuări, apăsați <strong>Întrerupe</strong> ca să opriți o rundă și <strong>Închide</strong> ca să încheiați sesiunea, ca la orice sesiune."

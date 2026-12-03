@@ -5,6 +5,7 @@ import {
   liveTicketWorkSessions,
   recordTicketWorkPullRequest,
   recordTicketWorkSessionObservation,
+  reportedCodingModelCatalog,
   reportedExecutorCodingSessions,
   ticketWorkSessionOriginsOf,
   type ObservedPullRequest,
@@ -12,9 +13,11 @@ import {
 import type { ToolSchemaDescriptor } from '@nessie/runtime'
 import {
   ExecutorCapabilityDescriptorSchema,
+  freshExecutorCodingModelCatalog,
   ticketWorkCodingSessionContext,
   type ExecutorCodingAgentName,
   type ExecutorCodingSessionsFacts,
+  type ExecutorCodingModelCatalog,
 } from '@nessie/schemas'
 import { ticketWorkThreadTitle } from '@nessie/team-admin'
 
@@ -30,8 +33,9 @@ import {
   type CodingSessionToolName,
 } from './coding-session-tools.js'
 import type { CodingWaitTiming } from './coding-session-wait.js'
-import type { CodingSessionHooks, ExecutorCodingSessions } from './executor-coding-sessions.js'
+import type { ExecutorCodingSessions } from './executor-coding-sessions.js'
 import { writeTicketWorkCodingAudit } from './ticket-work-coding-audit.js'
+import { TICKET_MODEL_GUIDANCE, ticketModelCatalogText } from './ticket-coding-model-guidance.js'
 import { withdrawSeenSessionWakes } from '../control/ticket-work-session-withdraw.js'
 import { summarizeToolInput } from './tool-util.js'
 import type { AgenticToolResult } from './tools.js'
@@ -59,6 +63,7 @@ export type TicketWorkCodingScope = {
   codingAgents: readonly ExecutorCodingAgentName[]
   /** The models and efforts each agent takes, from the reviewed facts; absent from an older computer's. */
   codingChoices?: Pick<ExecutorCodingSessionsFacts, 'models' | 'efforts'>
+  modelCatalog?: ExecutorCodingModelCatalog
   contextId: string
   executorId: string
   organizationId: string
@@ -89,7 +94,8 @@ export const loadTicketWorkCodingScopes = async (
 ): Promise<TicketWorkCodingScope[]> => {
   const bindings = await prisma.executorBinding.findMany({
     where: { operationKey: 'mcp.call', runId: input.runId, ticketWorkId: input.workId },
-    select: { executorId: true, candidateHandleDigest: true, capabilityRevision: { select: { descriptor: true } } },
+    select: { executorId: true, candidateHandleDigest: true, capabilityRevision: { select: { descriptor: true } },
+      executor: { select: { localMcp: true } } },
   })
   const work = await prisma.agentTicketWork.findUnique({
     where: { id: input.workId },
@@ -107,11 +113,13 @@ export const loadTicketWorkCodingScopes = async (
     if (!facts || !candidate) continue
     // Existing sessions retain their namespace through the configuration migration.
     const contextId = ticketWorkCodingSessionContext(work.policyId ?? input.workId, work.taskId)
+    const modelCatalog = reportedCodingModelCatalog(binding.executor?.localMcp, facts.configDigest)
     scopes.push({
       agentId: work.agentId, allowedRootNames: facts.rootNames, codingAgents: structuredCodingAgents(facts),
       ...(facts.models || facts.efforts ? { codingChoices: {
         ...(facts.models ? { models: facts.models } : {}), ...(facts.efforts ? { efforts: facts.efforts } : {}),
       } } : {}),
+      ...(modelCatalog ? { modelCatalog } : {}),
       contextId, executorId: binding.executorId, organizationId: work.organizationId,
       ownerKey: executorCodingSessionOwnerKey(binding.executorId, {
         actorUserId: candidate.actorUserId, agentId: work.agentId, contextId,
@@ -150,10 +158,15 @@ const ROLE_PROPERTY = {
 
 const startDescription = (
   facts: ExecutorCodingSessionsFacts, agents: readonly ExecutorCodingAgentName[], roots: readonly string[],
+  live: boolean,
 ): string => [
   'Start a coding agent for this ticket.',
-  codingAgentGuidance(agents),
-  codingChoiceGuidance(facts, agents),
+  ...(live ? ['Call coding_session_list before selecting a model and effort for either role. '
+    + 'Use the provider evidence for the task, and record your reasoning in selectionReason.'] : [
+    codingAgentGuidance(agents),
+    'This computer has not reported a provider catalog. The configured options have unknown availability.',
+    codingChoiceGuidance(facts, agents),
+  ]),
   'Put the goal, the ticket id and link, the acceptance criteria and the pull-request and merge rule in the task. '
     + 'Then post one short ticket comment and end your turn. Nessie wakes you here when its turn ends. It works in '
     + `one of these folders: ${roots.join(', ')}.`,
@@ -170,10 +183,11 @@ const startDescription = (
  */
 export const ticketWorkCodingDescriptors = (
   facts: ExecutorCodingSessionsFacts,
-  scope: Pick<TicketWorkCodingScope, 'allowedRootNames' | 'codingAgents'>,
+  scope: Pick<TicketWorkCodingScope, 'allowedRootNames' | 'codingAgents' | 'modelCatalog'>,
 ): ToolSchemaDescriptor[] => {
   const agents = structuredCodingAgents(facts).filter((agent) => scope.codingAgents.includes(agent))
   const roots = facts.rootNames.filter((root) => scope.allowedRootNames.includes(root))
+  const live = scope.modelCatalog !== undefined
   const offered = codingSessionDescriptors(facts)
     .filter((descriptor) => !TERMINAL_SESSION_TOOL_NAMES.has(descriptor.toolName))
   return offered.map((descriptor) => {
@@ -183,11 +197,11 @@ export const ticketWorkCodingDescriptors = (
         .filter(([key]) => key !== 'title' && key !== 'model' && key !== 'effort'))
       return {
         ...descriptor,
-        description: startDescription(facts, agents, roots),
+        description: startDescription(facts, agents, roots, live),
         inputSchema: {
           ...schema,
           properties: {
-            ...properties, agent: { enum: agents, type: 'string' }, ...codingChoiceProperties(facts, agents),
+            ...properties, agent: { enum: agents, type: 'string' }, ...codingChoiceProperties(facts, agents, live),
             role: { ...ROLE_PROPERTY, description: 'implementer (the default) works the ticket; reviewer is the one '
               + 'independent review of its pull request.' },
             root: { enum: roots, type: 'string' },
@@ -275,18 +289,25 @@ const ticketListAnswer = (
   args: Record<string, unknown>,
   scope: TicketWorkCodingScope,
   live: readonly TicketSession[],
+  catalog?: ExecutorCodingModelCatalog,
+  observed: readonly unknown[] = [],
 ): AgenticToolResult => ({
   inputSummary: summarizeToolInput(args),
   output: [
     `On this computer the ticket may use ${scope.codingAgents.map((agent) => CODING_AGENT_LABELS[agent])
       .join(', ')}, in these folders: ${scope.allowedRootNames.join(', ')}.`,
-    codingChoiceGuidance({ agents: [...scope.codingAgents], ...scope.codingChoices }, scope.codingAgents),
+    ticketModelCatalogText(catalog, scope.codingAgents),
+    ...(scope.modelCatalog ? [TICKET_MODEL_GUIDANCE] : [
+      'Configured choices have unknown availability. '
+        + codingChoiceGuidance({ agents: [...scope.codingAgents], ...scope.codingChoices }, scope.codingAgents),
+    ]),
     live.length === 0
       ? 'This ticket has no live coding session: start one with coding_session_start.'
       : `This ticket's coding session${live.length === 1 ? '' : 's'}: ${live
         .map((session) => `${session.sessionId} (${session.role}, ${session.status})`).join('; ')}. `
         + 'Use coding_session_send, with role "reviewer" for the review session.',
-  ].filter(Boolean).join(' '),
+    ...(observed.length ? [`Measured session facts for this ticket (duration in milliseconds): ${JSON.stringify(observed)}`] : []),
+  ].filter(Boolean).join('\n'),
   success: true,
 })
 
@@ -367,15 +388,34 @@ export const ticketWorkCodingSessions = (
   prisma: PrismaClient,
   base: ExecutorCodingSessions,
   scope: TicketWorkCodingScope,
-): ExecutorCodingSessions => ({
-  ...base,
-  execute: async (toolName, rawArgs, providerToolCallId, hooks?: CodingSessionHooks) => {
+): ExecutorCodingSessions => {
+  let refreshed: ExecutorCodingModelCatalog | undefined
+  const refusedChoices = new Map<TicketWorkSessionRole, Set<string>>()
+  const execute: ExecutorCodingSessions['execute'] = async (toolName, rawArgs, providerToolCallId, hooks) => {
     const args = { ...rawArgs }
     if (TERMINAL_SESSION_TOOL_NAMES.has(toolName)) {
       return refusal(args, 'This ticket interface offers coding sessions; terminal sessions are unavailable.')
     }
     if (toolName === CODING_SESSION_TOOL_NAMES.list) {
-      return ticketListAnswer(args, scope, (await ticketSessions(prisma, scope)).live)
+      const { live, recorded } = await ticketSessions(prisma, scope)
+      if (!scope.modelCatalog) return ticketListAnswer(args, scope, live)
+      let catalog: ExecutorCodingModelCatalog | undefined
+      const observed: unknown[] = []
+      const digest = scope.modelCatalog.configDigest
+      const result = await base.execute(toolName, { managedOnly: true }, providerToolCallId, { ...hooks, onList: (body) => {
+        catalog = freshExecutorCodingModelCatalog(body.modelCatalog, digest)
+        if (!Array.isArray(body.sessions)) return
+        for (const row of body.sessions) {
+          if (!row || typeof row !== 'object' || !recorded.includes(row.sessionId)) continue
+          const { sessionId, agent, model, effort, resolvedModel, lastTurnModel, lastTurnDurationMs, lastTurnCostUsd } = row
+          observed.push({ sessionId, agent, model, effort, resolvedModel, lastTurnModel, lastTurnDurationMs, lastTurnCostUsd })
+        }
+      } })
+      refreshed = catalog
+      const answer = ticketListAnswer(args, scope, live, catalog, observed)
+      return { ...answer, success: result.success,
+        ...(result.correctable ? { correctable: result.correctable } : {}),
+        ...(result.toolCallRecordId ? { toolCallRecordId: result.toolCallRecordId } : {}) }
     }
     const role = roleOf(args)
     if (toolName === CODING_SESSION_TOOL_NAMES.start) {
@@ -383,8 +423,35 @@ export const ticketWorkCodingSessions = (
       const refused = startRefusal(args, scope, role, (await ticketSessions(prisma, scope)).live)
       if (refused) return refusal(args, refused)
       const agent = typeof args.agent === 'string' && args.agent.trim() ? args.agent : scope.codingAgents[0]
+      const key = JSON.stringify([agent, args.model || '', args.effort || ''])
+      const earlier = refusedChoices.get(role)
+      if (earlier && (earlier.size >= 2 || earlier.has(key))) {
+        return refusal(args, earlier.size >= 2 ? 'Both starts were refused before sending work. Report the model access problem.'
+          : 'That choice was refused before sending work. Pick a different advertised choice for this role.')
+      }
+      const onModelRefused = () => {
+        refreshed = undefined
+        const choices = refusedChoices.get(role) ?? new Set<string>()
+        choices.add(key)
+        refusedChoices.set(role, choices)
+      }
+      if (scope.modelCatalog && (agent === 'claude' || agent === 'codex')) {
+        const current = freshExecutorCodingModelCatalog(refreshed, scope.modelCatalog.configDigest)
+        if (!current) return refusal(args, 'Read coding_session_list for current model choices before starting this role.')
+        const provider = current.providers[agent]
+        const choice = provider?.status === 'listed' && provider.models.find(model =>
+          typeof args.model === 'string' && args.model.trim() ? model.selectable && model.id === args.model : model.isDefault)
+        if (!choice || typeof args.effort === 'string' && args.effort.trim()
+          && !choice.efforts?.some(effort => effort.level === args.effort && effort.selectable !== false)) {
+          return refusal(args, 'Choose an advertised model and effort for this agent from coding_session_list.')
+        }
+        if (typeof args.selectionReason !== 'string' || !args.selectionReason.trim()) {
+          return refusal(args, 'Record why the model and effort fit this role in selectionReason.')
+        }
+      }
       if (role === 'implementer') {
-        return base.execute(toolName, { ...args, agent, role, title: scope.title }, providerToolCallId, hooks)
+        return base.execute(toolName, { ...args, agent, role, title: scope.title }, providerToolCallId,
+          { ...hooks, onModelRefused })
       }
       // The reviewer is told which pull request: only the record names it, never the model.
       const work = await prisma.agentTicketWork.findUnique({
@@ -393,7 +460,7 @@ export const ticketWorkCodingSessions = (
       const task = work?.pullRequestUrl && typeof args.task === 'string'
         ? `${args.task}\n\nPull request to review: ${work.pullRequestUrl}` : args.task
       return base.execute(toolName, { ...args, agent, role, task, title: ticketWorkReviewTitle(scope.title) },
-        providerToolCallId, hooks)
+        providerToolCallId, { ...hooks, onModelRefused })
     }
     if (!SESSION_TOOLS.has(toolName)) return base.execute(toolName, args, providerToolCallId, hooks)
     const sessions = await ticketSessions(prisma, scope)
@@ -424,5 +491,6 @@ export const ticketWorkCodingSessions = (
       if (work?.pullRequestUrl) args.pullRequest = work.pullRequestUrl
     }
     return base.execute(toolName, args, providerToolCallId, hooks)
-  },
-})
+  }
+  return { ...base, execute }
+}

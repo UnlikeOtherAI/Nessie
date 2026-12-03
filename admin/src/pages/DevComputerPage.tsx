@@ -29,7 +29,7 @@ export const DevComputerPage = () => {
   const monitor = useExecutorMonitor(executorId, false)
   const snapshot = monitor.data?.snapshot
   // New session is the pairing owner's alone; the server answers nobody else.
-  const startOptions = useExecutorSessionStartOptions(executorId).data
+  const { data: startOptions, refetch: refreshStartOptions } = useExecutorSessionStartOptions(executorId)
   const [starting, setStarting] = useState(false)
   return (
     <div className="flex h-full min-h-0 flex-col">
@@ -68,7 +68,8 @@ export const DevComputerPage = () => {
       {/* Kept while open, so a start in flight is not lost when the computer's state moves. */}
       {computer && startOptions && (starting || !startOptions.unavailable) ? (
         <NewSessionDialog computerLabel={computer.label} executorId={executorId} onClose={() => setStarting(false)}
-          open={starting} rootNames={startOptions.rootNames} />
+          open={starting} rootNames={startOptions.rootNames} refreshChoices={refreshStartOptions}
+          {...(startOptions.modelCatalog ? { modelCatalog: startOptions.modelCatalog } : {})} />
       ) : null}
     </div>
   )

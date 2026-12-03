@@ -66,6 +66,7 @@
     "steps": [
       "Atveriet <strong>Dev</strong> un sadaļā <strong>Computers</strong> izvēlieties mašīnu ar klonu.",
       "Nospiediet <strong>Jauna sesija</strong> lapas augšdaļā.",
+      "Ja dators rāda modeļus, jaunās sesijas logā izvēlieties modeli un spriešanas līmeni. Izvēle ir atkarīga no konta, ar kuru esat pierakstījies, un piekļuves iestatījumiem.",
       "Izvēlieties <strong>Mapi</strong> — mapes, ko pievienojāt Nessie Computer sadaļā <strong>Piekļuve</strong> — un, ja darbs atrodas dziļāk tajā, <strong>Apakšmapi</strong>, piemēram, <code>apps/web</code>.",
       "Aprakstiet uzdevumu sadaļā <strong>Ko Codex vajadzētu darīt?</strong> un nospiediet <strong>Sākt</strong>.",
       "Dialoglodziņš rāda <strong>Codex sāk darbu uz …</strong>, pēc tam atver sesiju. Sūtiet papildjautājumus, nospiediet <strong>Pārtraukt</strong>, lai apturētu soli, un <strong>Aizvērt</strong>, lai to beigtu, kā jebkurā sesijā."
