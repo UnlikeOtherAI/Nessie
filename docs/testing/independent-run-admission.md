@@ -22,3 +22,17 @@ ordinary chat ingress, old queue evidence, same-team causal lineage and
 generation changes to earlier contributors in a drained batch. A child inherits the
 delivery IDs of its admitted parent. Pausing that rule also stops unstarted
 descendants of a specialist, handoff or workflow, including later retries.
+
+## Admission latency
+
+To measure the database decision, admit a fresh interval-trigger delivery and
+run in one transaction. Time only `assertRunAdmission`, after creating both
+rows. Alternate PostgreSQL session JIT on and off so the measured difference
+does not depend on the order of the samples.
+
+On an isolated PostgreSQL 16 database on Maxis, three admissions with JIT on
+took 8.7–11.3 seconds before the query was split. With the bounded database
+functions they took 7.8–18.6 milliseconds. The same three admissions with
+session JIT off took 5.8–9.7 milliseconds after the change. The functions set
+JIT locally. Other database queries keep their existing settings. These timings
+cover one scheduled recipient and exclude queue wait, inference and delivery.
