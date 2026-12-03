@@ -11,7 +11,6 @@ import {
   type TicketWorkSessionJobPayload,
 } from '@nessie/schemas'
 
-import { reportedExecutorCodingSessions } from './executor-coding-session-closes.js'
 import { executorCodingSessionOwnerKey } from './executor-coding-session-owner.js'
 import { executorHeartbeatCutoff } from './executor-liveness.js'
 import { enqueueTicketWorkSweep } from './executor-standing-policy-pool.js'
@@ -180,16 +179,14 @@ export const withLastKnownCodingSessions = (
 ): ExecutorLocalMcpReport => {
   const bridge = next.find((status) => status.server === EXECUTOR_CODING_SESSIONS_MCP_SERVER_NAME)
   if (!bridge || bridge.codingSessions !== undefined) return next
-  const last = reportedExecutorCodingSessions(stored)
-  const lastBridge = Array.isArray(stored)
-    ? (stored as Array<{ codingSessions?: unknown; observedAt?: unknown; server?: unknown }>)
-      .find((status) => (
-        status.server === EXECUTOR_CODING_SESSIONS_MCP_SERVER_NAME && status.codingSessions !== undefined))
-    : undefined
-  if (!lastBridge) return next
+  const last = ExecutorLocalMcpReportSchema.safeParse(stored).data
+    ?.find((status) => status.server === EXECUTOR_CODING_SESSIONS_MCP_SERVER_NAME)
+  if (last?.codingSessions === undefined) return next
   // The sessions keep the moment they were read: a session recorded since then is in no report yet.
-  const observedAt = typeof lastBridge.observedAt === 'string' ? lastBridge.observedAt : bridge.observedAt
-  return next.map((status) => (status === bridge ? { ...status, codingSessions: [...last], observedAt } : status))
+  const carried = { ...bridge, codingSessions: last.codingSessions, observedAt: last.observedAt,
+    ...(last.codingSessionsVerifiedComplete === undefined ? {}
+      : { codingSessionsVerifiedComplete: last.codingSessionsVerifiedComplete }) }
+  return next.map((status) => status === bridge ? carried : status)
 }
 
 const intakeSessionReport = async (

@@ -8,8 +8,11 @@ import { prepareExecutorMonitorHeartbeat } from './executor-monitor.js'
 import { applyExecutorCapabilityUpdate } from './executor-capability-update.js'
 import type { ExecutorLeaseRef } from './executor-conversation-lease.js'
 import { createHash } from 'node:crypto'
+import { isDeepStrictEqual } from 'node:util'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import {
+  EXECUTOR_CODING_SESSIONS_MCP_SERVER_NAME,
+  ExecutorLocalMcpReportSchema,
   ExecutorPlatformFactsSchema,
   type ExecutorMonitorSnapshot,
   type ExecutorSoftwareStatus,
@@ -33,6 +36,28 @@ import {
   intakeTicketWorkHeartbeatInTransaction,
   withLastKnownCodingSessions,
 } from './ticket-work-session-intake.js'
+
+const codingBridge = (report: ExecutorLocalMcpReport | undefined) =>
+  report?.find(row => row.server === EXECUTOR_CODING_SESSIONS_MCP_SERVER_NAME)
+
+/** Heartbeats may repeat the last discovery sweep. Only a later sweep can change its result. */
+const prepareHeartbeatMcp = (previous: unknown, incoming: ExecutorLocalMcpReport | undefined, envelopeAt: Date) => {
+  if (!incoming) return {}
+  const next = codingBridge(incoming)
+  if (next?.codingSessions === undefined) {
+    return { stored: withLastKnownCodingSessions(previous, incoming), accepted: incoming }
+  }
+  const last = codingBridge(ExecutorLocalMcpReportSchema.safeParse(previous).data)
+  const scanAt = Date.parse(next.observedAt)
+  const lastScanAt = last?.codingSessions === undefined ? -Infinity : Date.parse(last.observedAt)
+  const repeated = scanAt === lastScanAt && next.codingSessionsVerifiedComplete === last?.codingSessionsVerifiedComplete
+    && isDeepStrictEqual(next.codingSessions, last?.codingSessions)
+  if (scanAt <= +envelopeAt && (scanAt > lastScanAt || repeated || Number.isNaN(lastScanAt))) {
+    return { stored: incoming, accepted: incoming }
+  }
+  // Keep the prior scan and let other servers update. No coding consumer receives the rejected rows.
+  return { stored: incoming.flatMap(row => row === next ? (last ? [last] : []) : [row]) }
+}
 
 const challengeHash = (challenge: string): string =>
   `sha256:${createHash('sha256').update(challenge).digest('hex')}`
@@ -201,6 +226,7 @@ export const reportExecutorHeartbeat = async (
     const previousLocalMcp = input.localMcp === undefined
       ? null
       : (await tx.executor.findUnique({ where: { id: executor.id }, select: { localMcp: true } }))?.localMcp ?? null
+    const mcp = prepareHeartbeatMcp(previousLocalMcp, input.localMcp, observedAt)
     const updated = await tx.executor.update({
       where: { id: executor.id },
       data: {
@@ -213,10 +239,10 @@ export const reportExecutorHeartbeat = async (
         // observation with nothing would destroy the only thing we know.
         // The same holds for the coding bridge's sessions within a report that
         // was taken without them: the last list stays until one replaces it.
-        ...(input.localMcp === undefined
+        ...(mcp.stored === undefined
           ? {}
           : {
-              localMcp: withLastKnownCodingSessions(previousLocalMcp, input.localMcp),
+              localMcp: mcp.stored,
               localMcpObservedAt: observedAt,
             }),
         // Every heartbeat states the owner's pause: present means paused (since
@@ -245,13 +271,13 @@ export const reportExecutorHeartbeat = async (
     // ride this very answer; then its sessions' turns, interruptions and
     // closes wake their tickets, and a machine back online resumes the work
     // waiting for it (T5).
-    if (monitorEncryption && input.localMcp) {
+    if (monitorEncryption && mcp.accepted) {
       await reconcileReportedTicketStarts(
-        tx, monitorEncryption, executor.id, reportedExecutorCodingSessions(input.localMcp),
+        tx, monitorEncryption, executor.id, reportedExecutorCodingSessions(mcp.accepted),
       )
     }
     const charged = await recordTicketWorkHeartbeatCostsInTransaction(tx, {
-      executorId: executor.id, localMcp: input.localMcp, now,
+      executorId: executor.id, localMcp: mcp.accepted, now,
     })
     await enforceTicketWorkLimitsInTransaction(tx, {
       now,
@@ -263,14 +289,14 @@ export const reportExecutorHeartbeat = async (
       await intakeTicketWorkHeartbeatInTransaction(tx, {
         cameOnline: executorWasOffline(executor, now),
         executorId: executor.id,
-        ...(input.localMcp === undefined ? {} : { localMcp: input.localMcp }),
+        ...(mcp.accepted === undefined ? {} : { localMcp: mcp.accepted }),
         now,
         previousLocalMcp,
       })
     }
     const codingSessionClose = await takeExecutorCodingSessionClosesInTransaction(tx, {
       executorId: executor.id, connectionEpoch: input.connectionEpoch, observedAt,
-      ...(input.localMcp === undefined ? {} : { localMcp: input.localMcp }), now,
+      ...(mcp.accepted === undefined ? {} : { localMcp: mcp.accepted }), now,
     })
     return {
       existingSessionsAllowed: executor.scopeKind === 'private',

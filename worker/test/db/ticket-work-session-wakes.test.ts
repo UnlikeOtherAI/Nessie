@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto'
 
 import type { PrismaClient } from '@prisma/client'
 import { localFixtureAdmission } from '../../test-harness/local-human-authority.js'
+import { localTicketSessionsInTransaction } from '@nessie/executor-manage'
 import { ticketWorkCodingSessionContext, TICKET_WORK_SWEEP_TOPIC, type ExecutorLocalMcpReport } from '@nessie/schemas'
 
 import { bridgeReport, heartbeat, pairKey } from '../../../packages/team-admin/test/standing-policy-binding-fixture.js'
@@ -158,7 +159,7 @@ runDatabaseTest('a session missing from the report counts closed, but not from a
 
     // The next complete scan can settle the omission without seeing the session again.
     const at = new Date()
-    await report(client, world, ticket, bridgeReport(others(2)), at)
+    await report(client, world, ticket, bridgeReport(others(2), at), at)
     assert.ok((await keysOf(client, ticket.workId)).includes(`session:${ticket.sessionId}:2:closed`))
     const record = await client.agentTicketWork.findUniqueOrThrow({ where: { id: ticket.workId } })
     assert.deepEqual(record.sessionIds, [], 'a closed session leaves the record\'s live set at once')
@@ -172,35 +173,62 @@ runDatabaseTest('a session missing from the report counts closed, but not from a
   })
 })
 
-runDatabaseTest('a complete signed scan closes omitted ticket sessions once after partial scans', async () => {
+runDatabaseTest('only a newer complete signed scan closes omitted ticket sessions and frees both roles', async () => {
   await withMachinesWorld(['Minis', 'Studio'], async (world, client) => {
     const ticket = await working(client, world)
     const [machine, other] = world.machines as [string, string]
     const reviewer = randomUUID()
     const unseen = randomUUID()
     const question = randomUUID()
+    const now = new Date()
+    const at = (offset: number) => new Date(+now + offset)
+    const contextId = ticketWorkCodingSessionContext(world.policyId, ticket.taskId)
+    const origin = { actorUserId: world.authorId, contextId, executorId: machine, startedAt: at(-20_000).toISOString() }
     const record = () => client.agentTicketWork.findUniqueOrThrow({ where: { id: ticket.workId } })
+    const storedReport = async () => (await client.executor.findUniqueOrThrow({
+      where: { id: machine }, select: { localMcp: true },
+    })).localMcp
+    const reserved = async () => {
+      const roles = await client.$transaction(tx => localTicketSessionsInTransaction(tx, {
+        organizationId: world.organizationId, agentId: world.agentId, actorUserId: world.authorId, executorId: machine,
+        taskId: ticket.taskId, workId: ticket.workId, contextId, ownerKey: ticket.ownerKey,
+      }))
+      return roles.recorded.map(row => [row.role, row.sessionId])
+    }
+    const expectedRoles = [['implementer', ticket.sessionId], ['reviewer', reviewer]]
     await client.agentTicketWork.update({ where: { id: ticket.workId }, data: {
       sessionIds: [ticket.sessionId, reviewer, unseen],
-      sessionOrigins: { [reviewer]: {
-        actorUserId: world.authorId, contextId: ticketWorkCodingSessionContext(world.policyId, ticket.taskId),
-        executorId: machine, role: 'reviewer', startedAt: new Date().toISOString(),
-      } },
+      sessionOrigins: { [ticket.sessionId]: origin, [reviewer]: { ...origin, role: 'reviewer' } },
     } })
     const session = (sessionId: string, turn: number) => ({ ownerKey: ticket.ownerKey, sessionId, turn })
     const pending = { ...session(ticket.sessionId, 2), ticketQuestionId: question }
-    await report(client, world, ticket, bridgeReport([pending, session(reviewer, 7)]))
+    const live = bridgeReport([pending, session(reviewer, 7)], at(-5_000))
+    await report(client, world, ticket, live, at(-2_000))
+    await report(client, world, ticket, live, at(-1_000))
     const questionWake = `session:${ticket.sessionId}:2:${question}`
     assert.deepEqual(await keysOf(client, ticket.workId), [questionWake])
 
-    // An empty partial result is possible even below the row cap.
-    const partial = bridgeReport([])
-    partial[0]!.codingSessionsVerifiedComplete = false
-    await report(client, world, ticket, partial)
-    await report(client, world, ticket, partial)
-    const stored = await client.executor.findUniqueOrThrow({ where: { id: machine }, select: { localMcp: true } })
-    assert.deepEqual(stored.localMcp, partial, 'the previous question is absent from the current report')
+    const stale = bridgeReport([], at(-10_000))
+    const kelpie = { server: 'kelpie', available: true, observedAt: now.toISOString(), toolCount: 3 } as const
+    await report(client, world, ticket, [...stale, kelpie], now)
+    await report(client, world, ticket, [...bridgeReport([], at(-5_000)), kelpie], now)
+    await report(client, world, ticket, [...bridgeReport([], at(10_000)), kelpie], now)
+    assert.deepEqual(await storedReport(), [...live, kelpie],
+      'older, conflicting and future scans leave the live row stored')
+    assert.deepEqual(await reserved(), expectedRoles)
+    assert.deepEqual(await keysOf(client, ticket.workId), [questionWake])
     assert.deepEqual((await record()).sessionIds, [ticket.sessionId, reviewer, unseen])
+
+    // An empty partial result is possible even below the row cap.
+    const partial = bridgeReport([], at(-3_000))
+    partial[0]!.codingSessionsVerifiedComplete = false
+    await report(client, world, ticket, partial, now)
+    const partialOrigins = (await record()).sessionOrigins
+    await report(client, world, ticket, stale, now)
+    assert.deepEqual(await storedReport(), partial, 'the stale complete scan cannot replace the partial snapshot')
+    assert.deepEqual((await record()).sessionOrigins, partialOrigins)
+    assert.deepEqual((await record()).sessionIds, [ticket.sessionId, reviewer, unseen])
+    assert.deepEqual(await reserved(), expectedRoles)
 
     // Neither a complete scan of another machine nor a foreign-owner close can release these IDs.
     await reportFrom(client, other, bridgeReport([pending, session(reviewer, 7)]))
@@ -209,7 +237,7 @@ runDatabaseTest('a complete signed scan closes omitted ticket sessions once afte
       ...session(sessionId, 99), ownerKey: `sha256:${'c'.repeat(64)}`, status: 'closed',
     }))
     await report(client, world, ticket, bridgeReport(foreign))
-    await report(client, world, ticket, bridgeReport([], new Date(Date.now() - 60_000)))
+    await report(client, world, ticket, stale)
     assert.deepEqual(await keysOf(client, ticket.workId), [questionWake])
     assert.deepEqual((await record()).sessionIds, [ticket.sessionId, reviewer, unseen])
 
@@ -217,6 +245,7 @@ runDatabaseTest('a complete signed scan closes omitted ticket sessions once afte
     await report(client, world, ticket, complete)
     await report(client, world, ticket, complete)
     assert.deepEqual((await record()).sessionIds, [unseen])
+    assert.deepEqual(await reserved(), [])
     assert.deepEqual((await keysOf(client, ticket.workId)).sort(), [
       questionWake, `session:${ticket.sessionId}:2:closed`, `session:${reviewer}:7:closed`,
     ].sort())
