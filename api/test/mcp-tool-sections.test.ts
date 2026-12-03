@@ -8,9 +8,9 @@ import { nessieMcpToolSections } from '../src/mcp/tool-sections.js'
 test('every exported MCP tool is assigned to exactly one section', async () => {
   const sections = nessieMcpToolSections()
   assert.deepEqual(sections.map(section => section.id), [
-    'team', 'projects', 'documents', 'tables', 'agents', 'calendar', 'coding-sessions', 'finance', 'website', 'mail',
+    'projects', 'documents', 'tables', 'agents', 'calendar', 'coding-sessions', 'finance', 'website', 'mail',
     'clients-inbox',
-    'clients-outbox', 'clients-people', 'clients-campaigns', 'clients-channels', 'clients-phone',
+    'clients-outbox', 'clients-people', 'clients-campaigns', 'clients-channels', 'clients-phone', 'team',
   ])
   const assigned = new Map<string, string>()
   for (const { id, tools } of sections) {

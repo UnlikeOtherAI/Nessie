@@ -471,7 +471,7 @@ test('the HTTP endpoint lists discovery and runner tools and returns selected sc
   }
   assert.deepEqual(sections.map(section => section.id), [
     'projects', 'documents', 'agents', 'calendar', 'coding-sessions', 'finance', 'website', 'mail',
-    'clients-inbox', 'clients-outbox', 'clients-people', 'clients-campaigns', 'clients-channels', 'clients-phone',
+    'clients-inbox', 'clients-outbox', 'clients-people', 'clients-campaigns', 'clients-channels', 'clients-phone', 'team',
   ])
   assert.ok(sections.every(section => section.title && section.summary))
   const reports = await f.sectionTools({ tools: ['nessie_finance_report_export', 'nessie_finance_report_download'] })
