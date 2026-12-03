@@ -1,4 +1,4 @@
-import type { Prisma, TaskStatus } from '@prisma/client'
+import { Prisma, type TaskStatus } from '@prisma/client'
 import type { TaskEventOrigin } from '@nessie/schemas'
 
 const VALID_TRANSITIONS: Record<TaskStatus, TaskStatus[]> = {
@@ -22,4 +22,5 @@ export const isArchivedProjectTaskStatus = (status: TaskStatus): boolean =>
 export const requiresTicketDelivery = async (tx: Prisma.TransactionClient, taskId: string,
   origin: TaskEventOrigin | undefined): Promise<boolean> =>
   origin?.kind === 'agent' && await tx.run.count({ where: { id: origin.runId, agentId: origin.agentId,
-    ticketWork: { taskId, OR: [{ pullRequestUrl: { not: null } }, { sessionIds: { isEmpty: false } }] } } }) > 0
+    ticketWork: { taskId, OR: [{ pullRequestUrl: { startsWith: 'https://github.com/' } },
+      { deliveryReceipt: { not: Prisma.DbNull } }] } } }) > 0
