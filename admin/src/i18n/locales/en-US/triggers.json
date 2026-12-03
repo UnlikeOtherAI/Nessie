@@ -40,6 +40,8 @@
     "done": "Done"
   },
   "detail": {
+    "privateManualStart": "Private manual start",
+    "privateManualStartDescription": "Only you can see this start receipt in this team.",
     "takeOverOwner": "This schedule belongs to somebody else. Take it over explicitly to run it as yourself.",
     "takeOverTeam": "Your active team differs from the one that created this schedule. Switch back to reauthorize it, or take it over here.",
     "back": "Back to Triggers",

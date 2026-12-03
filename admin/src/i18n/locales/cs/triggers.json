@@ -40,6 +40,8 @@
     "done": "Hotovo"
   },
   "detail": {
+    "privateManualStart": "Soukromé ruční spuštění",
+    "privateManualStartDescription": "Tento záznam o spuštění v tomto týmu vidíte jen vy.",
     "takeOverOwner": "Tento plán patří jiné osobě. Chcete-li jej spouštět za sebe, výslovně jej převezměte.",
     "takeOverTeam": "Váš aktivní tým se liší od týmu, ve kterém byl plán vytvořen. Přepněte se zpět a znovu jej ověřte, nebo jej zde převezměte.",
     "back": "Zpět na spouštěče",

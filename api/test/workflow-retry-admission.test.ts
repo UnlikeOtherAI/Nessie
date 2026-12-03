@@ -2,6 +2,10 @@ import { Prisma } from '@prisma/client'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
+import { createTriggerReader } from '../src/routes/trigger-readable.js'
+import { discloseWorkflowRunTriggerRefs } from '../src/services/manual-start-visibility.js'
+import { listTriggerIndex } from '../src/services/trigger-index.js'
+import { listWorkflowInstallationTriggers } from '../src/services/trigger-crud.js'
 import { retryWorkflowRun } from '../src/services/workflow-runs.js'
 import { sweepWorkflowExecutionIdentityFailures } from '../src/services/workflow-execution-recovery.js'
 import { loadWorkflowAdmissionActorContext, startWorkflowRunForActor } from '@nessie/team-admin'
@@ -32,6 +36,39 @@ dbTest('concurrent explicit workflow starts and retries each consume one deliver
   assert.equal(receipt.trigger.enabled, false)
   assert.equal(receipt.trigger.status, 'paused')
   assert.equal(receipt.trigger.personalInferenceAuthorization, null)
+})
+
+dbTest('manual start receipts belong to the initiating user in the selected team', async (t) => {
+  const { prisma, actor, installation, sibling } = await seedWorkflowAudit(t)
+  const run = await startWorkflowRunForActor(prisma, actor, installation.id, {}, randomUUID())
+  assert.ok(run?.triggerId && run.triggerDeliveryId)
+  const triggerId = run.triggerId
+  const otherAdmin: AuthorizedActionContext = {
+    ...actor, actor: { actorType: 'user', actorId: randomUUID(), roles: ['admin'] },
+  }
+  const switched = { ...actor, tenant: { ...actor.tenant, teamId: sibling.id } }
+  const reader = createTriggerReader({ prisma, isTriggerAccessibleToActor: async () => true })
+  const index = (viewer: AuthorizedActionContext, teamId: string) => listTriggerIndex(prisma, {
+    organizationId: viewer.tenant.organizationId,
+    userId: viewer.actor.actorId,
+    teamId,
+  }, { type: 'manual' })
+
+  assert.equal((await reader(actor, triggerId))?.record.privateManualStart, true)
+  assert.deepEqual((await index(actor, installation.teamId!)).data.map(row => row.id), [triggerId])
+  const [ownRun] = await discloseWorkflowRunTriggerRefs(prisma, actor, [run])
+  assert.equal(ownRun?.triggerId, triggerId)
+  assert.deepEqual(await listWorkflowInstallationTriggers(prisma, installation.id), [])
+
+  for (const [viewer, teamId] of [[otherAdmin, installation.teamId!], [switched, sibling.id]] as const) {
+    assert.equal(await reader(viewer, triggerId), null)
+    const page = await index(viewer, teamId)
+    assert.deepEqual(page.data, [])
+    assert.equal(page.meta.total, 0)
+    const [redacted] = await discloseWorkflowRunTriggerRefs(prisma, viewer, [run])
+    assert.equal(redacted?.triggerId, undefined)
+    assert.equal(redacted?.triggerDeliveryId, undefined)
+  }
 })
 
 for (const condition of ['allowed', 'sibling-team', 'removed', 'overwritten-proof'] as const) {

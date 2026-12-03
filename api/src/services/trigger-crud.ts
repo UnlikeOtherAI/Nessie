@@ -1,3 +1,4 @@
+import { withoutManualStarts } from './manual-start-visibility.js'
 import { prepareTriggerResume, TriggerResumeError } from './trigger-resume-authority.js'
 export { TriggerResumeError } from './trigger-resume-authority.js'
 import type { Prisma, PrismaClient } from '@prisma/client'
@@ -61,7 +62,7 @@ export const listWorkflowInstallationTriggers = async (
   workflowInstallationId: string,
 ): Promise<AgentTriggerRecord[]> => {
   const triggers = await prisma.agentTrigger.findMany({
-    where: { workflowInstallationId },
+    where: { workflowInstallationId, ...withoutManualStarts },
     orderBy: [{ createdAt: 'asc' }],
   })
 

@@ -4,7 +4,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useTranslation } from 'react-i18next'
 import { DataTable, type DataTableColumn } from '../../shared/DataTable'
 import { Pill } from '../../primitives/Pill'
-import { triggerStateSentence } from '../../../lib/status-sentences'
+import { deliveryStatusSentence, triggerStateSentence } from '../../../lib/status-sentences'
 import { formatRelativeTime, formatTimestamp, formatTriggerTarget, getScheduleSummary, getTriggerHealthMessage,
   getTriggerTone, getTriggerTypeLabel, managedTriggerNameKey, type TriggerRegistryMaps } from './trigger-presentation'
 
@@ -17,10 +17,11 @@ export const TriggersTable = ({ emptyMessage, isLoading, onOpen, registry, trigg
   const { t } = useTranslation('triggers')
   const titleOf = (row: AgentTriggerRecord) => {
     const key = managedTriggerNameKey(row)
-    return key ? t(key) : row.name ?? getTriggerTypeLabel(row)
+    return row.privateManualStart ? t('detail.privateManualStart')
+      : key ? t(key) : row.name ?? (row.type === 'manual' ? t('typeLabels.manual') : getTriggerTypeLabel(row))
   }
-  const status = (row: AgentTriggerRecord) => <Pill height="control" tone={getTriggerTone(row)} uppercase={false}>
-    {triggerStateSentence(row).label}
+  const status = (row: AgentTriggerRecord) => <Pill height="control" tone={row.privateManualStart ? deliveryStatusSentence('delivered').tone : getTriggerTone(row)} uppercase={false}>
+    {row.privateManualStart ? deliveryStatusSentence('delivered').label : triggerStateSentence(row).label}
   </Pill>
   const next = (row: AgentTriggerRecord) => row.status === 'active' ? formatRelativeTime(row.nextRunAt) ?? '—' : '—'
   const columns: DataTableColumn<AgentTriggerRecord>[] = [
@@ -32,14 +33,14 @@ export const TriggersTable = ({ emptyMessage, isLoading, onOpen, registry, trigg
         {titleOf(row)}
       </span>
       <span className="block text-xs text-[color:var(--tx3)]">
-        {getScheduleSummary(row)} · {formatTriggerTarget(row, registry)}
+        {row.privateManualStart ? formatTriggerTarget(row, registry) : <>{getScheduleSummary(row)} · {formatTriggerTarget(row, registry)}</>}
       </span>
       {row.status === 'error' || row.status === 'needs_reauthorization' ?
         <span className="block text-xs text-[color:var(--danger-text)]">{getTriggerHealthMessage(row)}</span> : null}
       <div className="mt-1 flex flex-wrap items-center gap-2 text-xs">
-        {status(row)}<span>{getTriggerTypeLabel(row)}</span>
+        {status(row)}{row.privateManualStart ? null : <span>{row.type === 'manual' ? t('typeLabels.manual') : getTriggerTypeLabel(row)}</span>}
         {/* A done one-off has no next run; when it ran is what is left to say. */}
-        {row.done
+        {row.done || row.privateManualStart
           ? <span data-testid="trigger-last-run">{t('table.lastRan')}: {formatTimestamp(row.lastFiredAt)}</span>
           : <span data-testid="trigger-next-run">{t('table.nextRun')}: {next(row)}</span>}
       </div>

@@ -16,6 +16,7 @@ import {
   WorkflowListQuerySchema,
   WorkflowRunRecordSchema,
 } from '../../contracts/workflows.js'
+import { discloseWorkflowRunTriggerRefs } from '../../services/manual-start-visibility.js'
 import { createApiResponse, parseInput, sendApiError } from '../../lib/api.js'
 import { createWorkflowTrigger, listWorkflowInstallationTriggers } from '../../services/triggers.js'
 import {
@@ -390,7 +391,8 @@ export const registerWorkflowInstallationRoutes = (app: FastifyInstance, deps: R
       ...query,
       installationId,
     })
-    return createApiResponse(WorkflowRunRecordSchema.array().parse(page.data), page.meta)
+    const runs = await discloseWorkflowRunTriggerRefs(prisma, actorContext, page.data)
+    return createApiResponse(WorkflowRunRecordSchema.array().parse(runs), page.meta)
   })
 
   app.get('/api/workflow-installations/:installationId/triggers', async (request, reply) => {

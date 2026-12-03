@@ -1,4 +1,5 @@
 export type AgentTriggerRecord = {
+  privateManualStart?: boolean | undefined
   scopeProjectId?: string
   id: string
   agentId?: string
@@ -119,6 +120,7 @@ export type WorkflowInstallationRecord = {
 }
 
 export type WorkflowRunRecord = {
+  privateManualStart?: boolean | undefined
   id: string
   installationId: string
   organizationId: string

@@ -56,7 +56,7 @@ export const TriggerDetail = ({ registry, trigger }: TriggerDetailProps) => {
     && agent?.agentKind === 'personal_assistant'
   // A ticket, document or internal event trigger's facts say when it acts; it has no schedule.
   const managedEndpoint = trigger.config?.managedClientsEndpointId
-  const acts = Boolean(trigger.config?.managedMailSource) || trigger.type === 'ticket_changed' || trigger.type === 'document_changed'
+  const acts = trigger.privateManualStart || Boolean(trigger.config?.managedMailSource) || trigger.type === 'ticket_changed' || trigger.type === 'document_changed'
     || internalEventFacts.length > 0 || emailFacts.length > 0
 
   return (
