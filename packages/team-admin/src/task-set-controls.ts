@@ -3,7 +3,7 @@ import { enqueueQueueJob } from '@nessie/db'
 import {
   TaskSetActionSchema, TaskSetProcessorSchema, type AuthorizedActionContext, type TaskSetAction,
 } from '@nessie/schemas'
-import { auditTaskSetMutation, getTaskSetForActor, TaskSetError } from './task-set-access.js'
+import { auditTaskSetMutation, getTaskSetForActor, TaskSetError, taskSetJson } from './task-set-access.js'
 import { lockTaskSet } from './task-set-items.js'
 import { resolveTaskSetProcessor, type TaskSetModelDeps } from './task-set-processors.js'
 import { taskSetRecord } from './task-set-read.js'
@@ -26,12 +26,18 @@ export const controlTaskSetForActor = async (
   return deps.prisma.$transaction(async (tx) => {
     await lockTaskSet(tx, id)
     const set = await tx.taskSet.findUniqueOrThrow({ where: { id } })
-    const receipt = action.action === 'start' && manualActionKey && actor.actor.actorType === 'user'
+    const receipt = (processor || (action.action === 'start' && manualActionKey))
+      && actor.actor.actorType === 'user' && actor.actor.actorId === set.ownerUserId
       ? await recordManualStartDelivery(tx, actor, { agentId: set.executionAgentId }, {
-        kind: 'task_set_start', subjectId: id, actionKey: manualActionKey,
+        kind: `task_set_${action.action}`, subjectId: id,
+        actionKey: manualActionKey ?? `${actor.actionContext.requestId}:${set.revision}`,
+        binding: { processor: set.processor, processorPin: set.processorPin },
       })
       : undefined
     if (receipt?.replay) return taskSetRecord(set)
+    if (processor && set.revision !== previous.revision) {
+      throw new TaskSetError('TASK_SET_BUSY', 'The set changed before it could start. Try again.')
+    }
     const now = new Date()
     if (set.status === 'completed' && action.action === 'retry' && set.deliveryStatus === 'blocked') {
       const updated = await tx.taskSet.update({ where: { id }, data: {
@@ -92,6 +98,11 @@ export const controlTaskSetForActor = async (
     const updated = await tx.taskSet.update({ where: { id }, data: {
       status, statusChangedAt: now, reason: null, offlineSince: null,
       ...(processor ? { capacityKey: processor.capacityKey } : {}),
+      ...(receipt ? { launchOrigin: taskSetJson({
+        actor: { actorType: 'user', actorId: actor.actor.actorId }, tenant: actor.tenant,
+        actionContext: { requestId: actor.actionContext.requestId, effectiveUserId: actor.actor.actorId,
+          ...(actor.actionContext.uoaIdentity ? { uoaIdentity: actor.actionContext.uoaIdentity } : {}) },
+      }) } : {}),
       revision: { increment: 1 }, nextAttemptAt: now,
       ...(status === 'running' && !set.inputClosedAt ? { inputClosedAt: now } : {}),
     } })

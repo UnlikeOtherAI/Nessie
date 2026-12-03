@@ -18,7 +18,12 @@ export const recordManualStartDelivery = async (
   tx: Prisma.TransactionClient,
   actor: AuthorizedActionContext,
   target: ManualStartTarget,
-  input: { kind: string; actionKey: string; subjectId: string },
+  input: {
+    kind: string
+    actionKey: string
+    subjectId: string
+    binding?: Prisma.InputJsonObject
+  },
 ) => {
   if (actor.actor.actorType !== 'user') throw new Error('A manual start requires a human actor')
 
@@ -58,7 +63,7 @@ export const recordManualStartDelivery = async (
       source: EXPLICIT_START_DELIVERY,
       status: 'delivered',
       deliveredAt: now,
-      payload: { kind: input.kind, subjectId: input.subjectId, actorId, organizationId, teamId },
+      payload: { ...input.binding, kind: input.kind, subjectId: input.subjectId, actorId, organizationId, teamId },
     },
     select: { id: true },
   })

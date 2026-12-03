@@ -6,7 +6,12 @@ import { AuthorizedActionContextSchema, type AuthorizedActionContext } from '@ne
 export const loadWorkflowAdmissionActorContext = async (
   prisma: PrismaClient | Prisma.TransactionClient,
   workflowRunId: string,
+  ancestry = new Set<string>(),
 ): Promise<AuthorizedActionContext> => {
+  if (ancestry.has(workflowRunId) || ancestry.size >= 64) {
+    throw new Error('Workflow admission requester ancestry is inconsistent')
+  }
+  ancestry.add(workflowRunId)
   const run = await prisma.workflowRun.findUniqueOrThrow({ where: { id: workflowRunId }, select: {
     admissionActorContext: true, installationId: true, organizationId: true,
     retriedByActorId: true, retriedByActorType: true, retriedFromWorkflowRunId: true,
@@ -27,6 +32,14 @@ export const loadWorkflowAdmissionActorContext = async (
     throw new Error('Workflow admission requester proof is unavailable')
   }
   const structuralService = parsed.data.actor.actorType === 'service' && actorId === run.installationId
+  if (structuralService && run.retriedFromWorkflowRunId
+    && parsed.data.actionContext.purpose === 'workflow.identity.recovery') {
+    const preceding = await prisma.workflowRun.findFirst({ where: {
+      id: run.retriedFromWorkflowRunId, installationId: run.installationId, organizationId: run.organizationId,
+    }, select: { id: true } })
+    if (!preceding) throw new Error('Workflow admission requester ancestry is inconsistent')
+    return loadWorkflowAdmissionActorContext(prisma, preceding.id, ancestry)
+  }
   if (!structuralService && !await prisma.workflowInstallation.count({ where: {
     id: run.installationId, organizationId: run.organizationId,
     ...workflowInstallationInTeamWhere(selectedTeamIdOf(parsed.data.tenant)),
