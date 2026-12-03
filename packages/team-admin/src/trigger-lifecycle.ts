@@ -92,10 +92,12 @@ export const agentTriggerScopeWhere = (scope: AgentTriggerScope): Prisma.AgentTr
 export const agentTriggerHolderWhere = (
   agentId: string,
   holder: AgentTriggerHolder,
-): Prisma.AgentTriggerWhereInput =>
-  holder.authorUserId === null
+): Prisma.AgentTriggerWhereInput => ({
+  deliveries: { none: { source: EXPLICIT_START_DELIVERY } },
+  AND: [holder.authorUserId === null
     ? { agentId, admittedMailboxId: null, retiredAt: null, crmWatchId: null, personalSmsAccessId: null, guestBookingAllocationId: null }
-    : { AND: [{ agentId, admittedMailboxId: null, retiredAt: null, crmWatchId: null, personalSmsAccessId: null, guestBookingAllocationId: null }, personalAssistantTriggerAuthorWhere(holder.authorUserId, holder.teamId)] }
+    : { AND: [{ agentId, admittedMailboxId: null, retiredAt: null, crmWatchId: null, personalSmsAccessId: null, guestBookingAllocationId: null }, personalAssistantTriggerAuthorWhere(holder.authorUserId, holder.teamId)] }],
+})
 
 /**
  * An agent's triggers; on the Personal Assistant, only the ones `holder` set up
@@ -161,7 +163,9 @@ export const getAgentTrigger = async (
   prisma: PrismaClient,
   scope: AgentTriggerScope,
 ): Promise<AgentTriggerRecord | null> => {
-  const trigger = await prisma.agentTrigger.findFirst({ where: agentTriggerScopeWhere(scope) })
+  const trigger = await prisma.agentTrigger.findFirst({
+    where: { AND: [agentTriggerScopeWhere(scope), { deliveries: { none: { source: EXPLICIT_START_DELIVERY } } }] },
+  })
   return trigger ? mapTriggerRecord(trigger) : null
 }
 

@@ -40,6 +40,8 @@
     "done": "Terminés"
   },
   "detail": {
+    "privateManualStart": "Démarrage manuel privé",
+    "privateManualStartDescription": "Vous seul pouvez voir cette confirmation de démarrage dans cette équipe.",
     "takeOverOwner": "Cette planification appartient à une autre personne. Reprenez-la explicitement pour l’exécuter en votre nom.",
     "takeOverTeam": "Votre équipe active n’est pas celle dans laquelle cette planification a été créée. Revenez à cette équipe pour la réautoriser, ou reprenez-la ici.",
     "back": "Retour aux déclencheurs",

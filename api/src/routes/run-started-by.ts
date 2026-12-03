@@ -27,8 +27,9 @@ export const loadRunStartedBy = async (
   }
   const readTrigger = createTriggerReader(deps)
   const visited = new Set<string>()
-  const evidence = new Map<string, { triggerId: string; deliveryId: string; name: string | null }>()
-  const triggerNames = new Map<string, string | null | undefined>()
+  type DisplaySource = { name: string | null; privateManualStart?: boolean }
+  const evidence = new Map<string, DisplaySource & { triggerId: string; deliveryId: string }>()
+  const triggerSources = new Map<string, DisplaySource | null>()
   let runId: string | null = firstRunId
   while (runId && !visited.has(runId) && visited.size < 64) {
     visited.add(runId)
@@ -78,12 +79,15 @@ export const loadRunStartedBy = async (
       for (const deliveryId of ids) {
         const triggerId = triggerIds.get(deliveryId)
         if (!triggerId) continue
-        if (!triggerNames.has(triggerId)) {
+        if (!triggerSources.has(triggerId)) {
           const readable = await readTrigger(actor, triggerId)
-          triggerNames.set(triggerId, readable ? readable.record.name ?? null : undefined)
+          triggerSources.set(triggerId, readable ? {
+            name: readable.record.name ?? null,
+            ...(readable.record.privateManualStart ? { privateManualStart: true } : {}),
+          } : null)
         }
-        const name = triggerNames.get(triggerId)
-        if (name !== undefined) evidence.set(deliveryId, { deliveryId, triggerId, name })
+        const source = triggerSources.get(triggerId)
+        if (source) evidence.set(deliveryId, { deliveryId, triggerId, ...source })
       }
     }
     runId = lineage.continuationOfRunId ?? lineage.restartOfRunId ?? lineage.delegationInvocation?.parentRunId

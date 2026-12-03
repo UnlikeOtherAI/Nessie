@@ -2,7 +2,7 @@
 
 Open an agent’s to-do and choose **Run now**, start an installed workflow from its installation page, or retry an independent workflow from its run page. Computer launches, task-set starts, integration handoffs, and **Project Manager** in board settings also record a manual start.
 
-The launch keeps its existing run, task, or conversation controls. If the destination is busy, a queued to-do or Project Manager brief keeps its own receipt until its run is created. In **Admin → Automations**, open the manual trigger to see its delivery. A task-set start audit entry links to its receipt. Workflow run records include the trigger and delivery IDs.
+The launch keeps its existing run, task, or conversation controls. If the destination is busy, a queued to-do or Project Manager brief keeps its own receipt until its run is created. Open **Thought process → Started by** from the Project Manager conversation to see its start receipt. In a workflow run, choose **Private manual start**. Team administrators can also find their own receipts in **Admin → Automations**. A receipt is visible only to the person who started the action while that team is selected.
 
 The receipt is a delivered, disabled manual trigger. It cannot authorize scheduled work. Changing or revoking access still follows the original launch and execution checks. Workflow descendants and automated recovery retain their original lineage.
 

@@ -40,6 +40,8 @@
     "done": "Erledigt"
   },
   "detail": {
+    "privateManualStart": "Privater manueller Start",
+    "privateManualStartDescription": "Diesen Startbeleg können in diesem Team nur Sie sehen.",
     "takeOverOwner": "Dieser Zeitplan gehört einer anderen Person. Übernehmen Sie ihn ausdrücklich, um ihn als Sie selbst auszuführen.",
     "takeOverTeam": "Ihr aktives Team unterscheidet sich von dem Team, in dem dieser Zeitplan erstellt wurde. Wechseln Sie zurück, um ihn erneut zu autorisieren, oder übernehmen Sie ihn hier.",
     "back": "Zurück zu Auslösern",
