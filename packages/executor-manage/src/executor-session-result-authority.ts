@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto'
 import type { Prisma } from '@prisma/client'
 import { canonicalExecutorJson, CODING_MODEL_UNAVAILABLE, CODING_MODEL_UNAVAILABLE_MESSAGE,
-  ExecutorManagedSessionEvidenceSchema,
+  ExecutorManagedSessionEvidenceSchema, ticketQuestionFailure,
   executorCodingSessionResultScope, executorManagedSessionEvidenceInput } from '@nessie/schemas'
 import type { EncryptionKeyRingInput } from '@nessie/runtime'
 import { decryptExecutorCommandJson } from './executor-command-codec.js'
@@ -52,14 +52,8 @@ export const validateExecutorSessionResult = async (
         code: CODING_MODEL_UNAVAILABLE, message: CODING_MODEL_UNAVAILABLE_MESSAGE,
       }) }] }
     }
-    if (result.isError === true && scope.operation === 'session_question_answer'
-      && (body.code === 'coding_session_question_stale' || body.code === 'coding_session_question_uncertain')) {
-      return { success: false, isError: true, content: [{ type: 'text', text: JSON.stringify({
-        code: body.code, message: body.code === 'coding_session_question_stale'
-          ? 'The original provider request is no longer pending. Read status for its outcome.'
-          : 'The original answer delivery is uncertain. Check its receipt in this session.',
-      }) }] }
-    }
+    const question = result.isError === true ? ticketQuestionFailure(scope.operation, body.code) : undefined
+    if (question) return { success: false, isError: true, content: [{ type: 'text', text: JSON.stringify(question) }] }
     return { success: false, code: 'EXECUTOR_CODING_SESSION_CALL_REFUSED' }
   }
   const allowed = new Set(scope.admissions.map(row => row.sessionId))
