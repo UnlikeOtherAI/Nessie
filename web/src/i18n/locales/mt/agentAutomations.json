@@ -62,9 +62,9 @@
   "visibility": {
     "title": "Privat jew għat-tim kollu",
     "items": [
-      "Agħżel il-viżibbiltà meta jidher il-kamp <strong>Għal min hu</strong>. Il-viżibbiltà tal-avvenimenti tal-katalgu u tal-webhooks ta’ Sentry hija fissa. Skeda ġdida tibda bħala privata; webhook, avveniment jew trigger manwali jibda bħala tat-tim. Tista’ tbiddel l-għażla aktar tard fl-editur tat-trigger.",
+      "Agħżel il-viżibbiltà meta jidher il-kamp <strong>Għal min hu</strong>. Il-viżibbiltà tal-avvenimenti tal-katalgu u tal-webhooks ta’ Sentry hija fissa. Skeda ġdida tibda bħala <strong>privata</strong>; webhook, avveniment jew trigger manwali jibda bħala <strong>tat-tim</strong>. Tista’ tbiddel l-għażla aktar tard fl-editur tat-trigger.",
       "<strong>Privat</strong> — int biss tara t-trigger u int biss tista’ tbiddlu. Jaħdem f’ismek, għalhekk l-aġent jista’ juża l-fajls u l-kontijiet konnessi li għandek aċċess għalihom int.",
-      "<strong>Għat-tim kollu</strong> — jaħdem bl-aċċess tal-aġent stess fit-tim, qatt bil-fajls personali tiegħek. Dan japplika għat-tħaddim awtomatiku. Meta tagħfas Ħaddem, jintużaw il-permessi ta’ aċċess tiegħek.",
+      "<strong>Għat-tim kollu</strong> — jaħdem bl-aċċess tal-aġent stess fit-tim, qatt bil-fajls personali tiegħek. Dan japplika għat-tħaddim awtomatiku. Meta tagħfas <strong>Ħaddem</strong>, jintużaw il-permessi ta’ aċċess tiegħek.",
       "Is-sidien u l-amministraturi tal-organizzazzjoni jaraw fil-listi t-triggers tat-tim li jistgħu jaċċessaw u t-triggers privati tagħhom stess. Ħadd ieħor ma jara trigger privat, lanqas sid tal-organizzazzjoni jew amministratur.",
       "It-triggers tal-Assistent Personali huma dejjem privati. It-triggers <strong>Bidla fil-biljett</strong> u <strong>Bidla fid-dokument</strong> huma dejjem għat-tim kollu.",
       "Meta tagħmel webhook ġeneriku privat, tinbidel iċ-ċavetta API tiegħu. Għal talbiet mhux iffirmati, issettja ċ-ċavetta l-ġdida fl-integrazzjoni li għandha tibgħat it-talbiet. Għal talbiet iffirmati, daħħal sigriet tal-iffirmar differenti meta tissejvja u ssettjah ukoll għand il-mittent."
@@ -85,7 +85,7 @@
       "<strong>Ipawża</strong> iwaqqfu sakemm tagħfas <strong>Kompli</strong>. <strong>Editja</strong> ibiddlu. Meta twaqqaf temporanjament grillu tad-dokumenti, ir-reviżjonijiet fil-kju ma jibdewx. Meta skeda tasal fi tmiemha fil-ħin stabbilit, l-aħħar xogħol skedat xorta jista’ jsir.",
       "Skeda stabbilita biex tmexxi darba biss tmur taħt <strong>Lest</strong> meta jgħaddi l-ħin tagħha: linja waħda b’meta mexxiet u kif spiċċat. Agħfas il-linja biex tiftaħha. Biex terġa’ tmexxiha, agħfas <strong>Editja</strong> fuq il-paġna tagħha u agħtiha ħin ġdid; terġa’ tmur fost l-iskedi attivi.",
       "Fit-tab <strong>Triggers</strong> ta’ aġent dejjem jidhru t-triggers li għadhom attivi kollha, fuq dawk lesti. Il-lista tal-lesti hija mqassma f’paġni; ibdel il-paġna fil-qiegħ. F’<strong>Awtomazzjonijiet</strong>, il-filtru <strong>Lest</strong> juri t-triggers lesti li tista’ taċċessa.",
-      "Meta tħassar skattatur tal-biljetti, l-istorja tax-xogħol tinżamm. Waqqaf temporanjament it-triggers l-oħra li għandhom storja tal-kunsinni. Wara li terġa’ tattiva l-iskattatur, iftaħ il-biljett diġà assenjat u agħżel Ħaddem issa maġenbu. Assenjazzjonijiet waqt il-pawża ma jibdewx ix-xogħol awtomatikament.",
+      "Meta tħassar skattatur tal-biljetti, l-istorja tax-xogħol tinżamm. <strong>Waqqaf temporanjament</strong> it-triggers l-oħra li għandhom storja tal-kunsinni. Wara li terġa’ tattiva l-iskattatur, iftaħ il-biljett diġà assenjat u agħżel <strong>Ħaddem issa</strong> maġenbu. Assenjazzjonijiet waqt il-pawża ma jibdewx ix-xogħol awtomatikament.",
       "Meta skeda tieqaf waħedha, il-paġna tagħha tgħid għaliex u x’għandek tagħmel. <strong>Erġa’ awtorizza</strong> jerġa’ jibdiha wara li tkun issewwiet il-kawża."
     ]
   },

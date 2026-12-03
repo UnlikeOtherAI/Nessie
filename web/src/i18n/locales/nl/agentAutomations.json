@@ -62,9 +62,9 @@
   "visibility": {
     "title": "Privé of voor het hele team",
     "items": [
-      "Kies de zichtbaarheid wanneer het veld <strong>Voor wie het is</strong> verschijnt. Catalogusgebeurtenissen en Sentry-webhooks hebben een vaste zichtbaarheid. Een nieuwe planning begint als privé; een webhook, een gebeurtenis of een handmatige trigger begint voor het hele team. Je kunt de keuze later wijzigen in de editor van de trigger.",
+      "Kies de zichtbaarheid wanneer het veld <strong>Voor wie het is</strong> verschijnt. Catalogusgebeurtenissen en Sentry-webhooks hebben een vaste zichtbaarheid. Een nieuwe planning begint als <strong>privé</strong>; een webhook, een gebeurtenis of een handmatige trigger begint <strong>voor het hele team</strong>. Je kunt de keuze later wijzigen in de editor van de trigger.",
       "<strong>Privé</strong> — alleen jij ziet de trigger en alleen jij kunt hem wijzigen. Hij draait als jij, dus de agent kan de bestanden en gekoppelde accounts gebruiken waar jij toegang toe hebt.",
-      "<strong>Hele team</strong> — hij draait met de eigen toegang van de agent in het team, nooit met jouw persoonlijke bestanden. Dit geldt voor automatische uitvoeringen. Als je op Uitvoeren klikt, worden jouw toegangsrechten gebruikt.",
+      "<strong>Hele team</strong> — hij draait met de eigen toegang van de agent in het team, nooit met jouw persoonlijke bestanden. Dit geldt voor automatische uitvoeringen. Als je op <strong>Uitvoeren</strong> klikt, worden jouw toegangsrechten gebruikt.",
       "Eigenaren en beheerders van de organisatie zien in de lijsten de teamtriggers waartoe ze toegang hebben en hun eigen privétriggers. Niemand anders ziet een privétrigger, ook geen eigenaar of beheerder van de organisatie.",
       "De triggers van een Personal Assistant zijn altijd privé. Triggers van het type <strong>Ticketwijziging</strong> en <strong>Documentwijziging</strong> zijn altijd voor het hele team.",
       "Als je een algemene webhook privé maakt, wordt de API-sleutel vervangen. Voor niet-ondertekende verzoeken stel je de nieuwe sleutel in bij de integratie die verzoeken moet sturen. Gebruik je ondertekende verzoeken, voer dan bij het opslaan een ander ondertekeningsgeheim in en stel dat ook in bij de afzender."
@@ -85,7 +85,7 @@
       "<strong>Pauzeren</strong> stopt hem tot je op <strong>Hervatten</strong> drukt. <strong>Bewerken</strong> past hem aan. Als je een documenttrigger pauzeert, starten controles in de wachtrij niet. Wanneer een planning de ingestelde eindtijd bereikt, kan de laatste geplande taak nog worden uitgevoerd.",
       "Een planning die eenmalig moet draaien, verschuift naar <strong>Klaar</strong> zodra het tijdstip is verstreken: één regel met wanneer hij draaide en hoe hij eindigde. Klik op de regel om hem te openen. Wil je hem opnieuw laten draaien, klik dan op <strong>Bewerken</strong> op de pagina en geef hem een nieuw tijdstip; hij gaat dan terug naar de actieve planningen.",
       "Op het tabblad <strong>Triggers</strong> van een agent worden de actieve triggers altijd allemaal getoond, boven de afgeronde. De lijst met afgeronde triggers is in pagina’s verdeeld; wissel onderaan van pagina. In <strong>Automatiseringen</strong> toont het filter <strong>Klaar</strong> de afgeronde triggers waartoe je toegang hebt.",
-      "Als je een tickettrigger verwijdert, blijft de werkgeschiedenis behouden. Pauzeer andere triggers die een aflevergeschiedenis hebben. Open na het hervatten het al toegewezen ticket en kies Nu uitvoeren naast de trigger. Toewijzingen tijdens de pauze starten het werk niet automatisch.",
+      "Als je een tickettrigger verwijdert, blijft de werkgeschiedenis behouden. <strong>Pauzeer</strong> andere triggers die een aflevergeschiedenis hebben. Open na het hervatten het al toegewezen ticket en kies <strong>Nu uitvoeren</strong> naast de trigger. Toewijzingen tijdens de pauze starten het werk niet automatisch.",
       "Wanneer een planning zichzelf stopt, legt de pagina uit waarom en wat je kunt doen. <strong>Opnieuw autoriseren</strong> start hem weer, zodra je de oorzaak hebt opgelost."
     ]
   },

@@ -62,9 +62,9 @@
   "visibility": {
     "title": "Privaatne või kogu meeskonnale",
     "items": [
-      "Vali nähtavus, kui kuvatakse väli <strong>Kellele see on</strong>. Kataloogi sündmustel ja Sentry veebikonksudel on kindel nähtavus. Uus ajastus algab privaatsena; veebikonks, sündmus või käsitsi päästik algab meeskonna omana. Valikut saad hiljem päästiku redaktoris muuta.",
+      "Vali nähtavus, kui kuvatakse väli <strong>Kellele see on</strong>. Kataloogi sündmustel ja Sentry veebikonksudel on kindel nähtavus. Uus ajastus algab <strong>privaatsena</strong>; veebikonks, sündmus või käsitsi päästik algab <strong>meeskonna omana</strong>. Valikut saad hiljem päästiku redaktoris muuta.",
       "<strong>Privaatne</strong> — päästikut näed ainult sina ja ainult sina saad seda muuta. See töötab sinu nimel, seega saab agent kasutada faile ja ühendatud kontosid, millele sinul on ligipääs.",
-      "<strong>Kogu meeskonnale</strong> — see töötab agendi enda ligipääsuga meeskonnas, mitte kunagi sinu isiklike failidega. See kehtib automaatsete käivituste kohta. Kui vajutad Käivita, kasutatakse sinu juurdepääsuõigusi.",
+      "<strong>Kogu meeskonnale</strong> — see töötab agendi enda ligipääsuga meeskonnas, mitte kunagi sinu isiklike failidega. See kehtib automaatsete käivituste kohta. Kui vajutad <strong>Käivita</strong>, kasutatakse sinu juurdepääsuõigusi.",
       "Organisatsiooni omanikud ja administraatorid näevad loendites meeskonna päästikuid, millele neil on ligipääs, ning enda privaatseid päästikuid. Privaatset päästikut ei näe keegi teine, ka mitte organisatsiooni omanik ega administraator.",
       "Isikliku assistendi päästikud on alati privaatsed. Päästikud <strong>Pileti muutus</strong> ja <strong>Dokumendi muutus</strong> on alati kogu meeskonnale.",
       "Kui muudad tavalise veebikonksu privaatseks, vahetub API-võti. Allkirjastamata päringute korral seadista uus võti integratsioonis, mis peab päringuid saatma. Allkirjastatud päringute korral sisesta salvestamisel teine allkirjastamissaladus ja määra see saatja juures."
@@ -85,7 +85,7 @@
       "<strong>Peata</strong> seiskab päästiku, kuni vajutad <strong>Jätka</strong>. <strong>Muuda</strong> võimaldab seda muuta. Dokumendipäästiku peatamisel ei käivitu järjekorras olevad ülevaatused. Kui ajakava jõuab määratud lõpuajani, võib viimane kavandatud käivitus siiski toimuda.",
       "Ühekordne ajastus liigub pärast oma aja möödumist jaotisse <strong>Lõpetatud</strong>: üks rida, millal see käivitus ja kuidas lõppes. Vajuta reale, et seda avada. Et see uuesti käivitada, vajuta tema lehel <strong>Muuda</strong> ja anna uus aeg; siis läheb see tagasi aktiivsete ajastuste hulka.",
       "Agendi vahekaardil <strong>Päästikud</strong> kuvatakse aktiivsed päästikud alati kõik, lõpetatutest eespool. Lõpetatute loend on lehekülgedel; lehtede vahetamine on all. Jaotises <strong>Automaatika</strong> näitab filter <strong>Lõpetatud</strong> lõpetatud päästikuid, millele sul on ligipääs.",
-      "Pileti päästiku kustutamisel jääb tööajalugu alles. Peata muud päästikud, millel on edastuste ajalugu. Pärast jätkamist ava juba määratud pilet ja vali päästiku juures „Käivita kohe“. Pausi ajal määratud piletid ei käivitu automaatselt.",
+      "Pileti päästiku kustutamisel jääb tööajalugu alles. <strong>Peata</strong> muud päästikud, millel on edastuste ajalugu. Pärast jätkamist ava juba määratud pilet ja vali päästiku juures „<strong>Käivita kohe</strong>“. Pausi ajal määratud piletid ei käivitu automaatselt.",
       "Kui ajastus peatub iseenesest, ütleb selle leht, miks ja mida teha. <strong>Anna uuesti luba</strong> käivitab selle uuesti, kui oled põhjuse kõrvaldanud."
     ]
   },

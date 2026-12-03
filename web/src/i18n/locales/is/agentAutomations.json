@@ -62,9 +62,9 @@
   "visibility": {
     "title": "Einka eða fyrir allt teymið",
     "items": [
-      "Veldu sýnileika þegar reiturinn <strong>Fyrir hvern hún er</strong> birtist. Sýnileiki atburða úr skránni og Sentry-vefkróka er fyrirfram ákveðinn. Ný tímaáætlun byrjar sem einkakveikja; vefkrókur, atburður eða handvirk kveikja byrjar sem kveikja teymisins. Þú getur breytt valinu síðar í ritli kveikjunnar.",
+      "Veldu sýnileika þegar reiturinn <strong>Fyrir hvern hún er</strong> birtist. Sýnileiki atburða úr skránni og Sentry-vefkróka er fyrirfram ákveðinn. Ný tímaáætlun byrjar sem <strong>einkakveikja</strong>; vefkrókur, atburður eða handvirk kveikja byrjar sem <strong>kveikja teymisins</strong>. Þú getur breytt valinu síðar í ritli kveikjunnar.",
       "<strong>Einka</strong> — aðeins þú sérð kveikjuna og aðeins þú getur breytt henni. Hún keyrir í þínu nafni, svo umboðsmaðurinn getur notað þær skrár og tengdu reikninga sem þú hefur aðgang að.",
-      "<strong>Allt teymið</strong> — hún keyrir með eigin aðgangi umboðsmannsins í teyminu, aldrei með persónulegu skránum þínum. Þetta á við um sjálfvirkar keyrslur. Þegar þú ýtir á Keyra er þinn aðgangur notaður.",
+      "<strong>Allt teymið</strong> — hún keyrir með eigin aðgangi umboðsmannsins í teyminu, aldrei með persónulegu skránum þínum. Þetta á við um sjálfvirkar keyrslur. Þegar þú ýtir á <strong>Keyra</strong> er þinn aðgangur notaður.",
       "Eigendur og stjórnendur fyrirtækisins sjá kveikjur teymisins sem þeir hafa aðgang að og sínar eigin einkakveikjur á listunum. Enginn annar sér einkakveikju, ekki einu sinni eigandi eða stjórnandi fyrirtækisins.",
       "Kveikjur Persónulega aðstoðarmannsins eru alltaf einkakveikjur. Kveikjurnar <strong>Breyting á verkmiða</strong> og <strong>Breyting á skjali</strong> eru alltaf fyrir allt teymið.",
       "Þegar almennur vefkrókur er gerður að einkakveikju er API-lyklinum skipt út. Fyrir óundirritaðar beiðnir stillirðu nýja lykilinn hjá þeim sem á að senda beiðnirnar. Fyrir undirritaðar beiðnir skaltu slá inn nýjan undirritunarlykil við vistun og stilla hann líka hjá sendanda."
@@ -85,7 +85,7 @@
       "<strong>Gera hlé</strong> stöðvar hana þar til þú ýtir á <strong>Halda áfram</strong>. <strong>Breyta</strong> breytir henni. Ef þú gerir skjalakveikju óvirka tímabundið hefst engin yfirferð sem bíður í röð. Þegar áætlun lýkur á tilsettum tíma getur síðasta áætlaða keyrslan samt farið fram.",
       "Áætlun sem er stillt á að keyra einu sinni færist undir <strong>Lokið</strong> þegar tíminn hennar er liðinn: ein lína með því hvenær hún keyrði og hvernig henni lauk. Ýttu á línuna til að opna hana. Til að keyra hana aftur skaltu ýta á <strong>Breyta</strong> á síðunni hennar og gefa henni nýjan tíma; hún fer þá aftur í hóp virkra áætlana.",
       "Á flipanum <strong>Kveikjur</strong> hjá umboðsmanni birtast virkar kveikjur alltaf allar, fyrir ofan þær sem eru lokið. Listinn yfir lokið er í síðum; skiptu um síður neðst. Í <strong>Sjálfvirkni</strong> sýnir síukosturinn <strong>Lokið</strong> loknar kveikjur sem þú hefur aðgang að.",
-      "Þegar verkbeiðnikveikju er eytt varðveitist vinnusagan. Settu aðrar kveikjur með afhendingarsögu í hlé. Þegar kveikjan er virk aftur skaltu opna verkbeiðnina sem þegar hefur verið úthlutað og velja Keyra núna. Úthlutanir í hléi hefja ekki vinnu sjálfkrafa.",
+      "Þegar verkbeiðnikveikju er eytt varðveitist vinnusagan. Settu aðrar kveikjur með afhendingarsögu <strong>í hlé</strong>. Þegar kveikjan er virk aftur skaltu opna verkbeiðnina sem þegar hefur verið úthlutað og velja <strong>Keyra núna</strong>. Úthlutanir í hléi hefja ekki vinnu sjálfkrafa.",
       "Þegar áætlun stöðvast af sjálfu sér segir síðan hennar hvers vegna og hvað þú átt að gera. <strong>Veita heimild að nýju</strong> ræsir hana aftur þegar þú hefur lagað orsökina."
     ]
   },

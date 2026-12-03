@@ -62,9 +62,9 @@
   "visibility": {
     "title": "Privatus arba visai komandai",
     "items": [
-      "Pasirinkite matomumą, kai rodomas laukas <strong>Kam jis skirtas</strong>. Katalogo įvykių ir „Sentry“ webhookų matomumas yra fiksuotas. Naujas tvarkaraštis pradedamas kaip privatus; webhook, įvykis ar rankinis paleidiklis pradedamas kaip komandos. Pasirinkimą vėliau galite pakeisti paleidiklio redaktoriuje.",
+      "Pasirinkite matomumą, kai rodomas laukas <strong>Kam jis skirtas</strong>. Katalogo įvykių ir „Sentry“ webhookų matomumas yra fiksuotas. Naujas tvarkaraštis pradedamas kaip <strong>privatus</strong>; webhook, įvykis ar rankinis paleidiklis pradedamas kaip <strong>komandos</strong>. Pasirinkimą vėliau galite pakeisti paleidiklio redaktoriuje.",
       "<strong>Privatus</strong> — paleidiklį matote tik jūs ir tik jūs galite jį keisti. Jis veikia jūsų vardu, todėl agentas gali naudoti failus ir susietas paskyras, prie kurių prieigą turite jūs.",
-      "<strong>Visai komandai</strong> — jis veikia su paties agento prieiga komandoje ir niekada su jūsų asmeniniais failais. Tai taikoma automatiniams paleidimams. Paspaudus Vykdyti, naudojamos jūsų prieigos teisės.",
+      "<strong>Visai komandai</strong> — jis veikia su paties agento prieiga komandoje ir niekada su jūsų asmeniniais failais. Tai taikoma automatiniams paleidimams. Paspaudus <strong>Vykdyti</strong>, naudojamos jūsų prieigos teisės.",
       "Organizacijos savininkai ir administratoriai sąrašuose mato jiems pasiekiamus komandos paleidiklius ir savo privačius paleidiklius. Privataus paleidiklio nemato niekas kitas, net organizacijos savininkas ar administratorius.",
       "Asmeninio asistento paleidikliai visada yra privatūs. Paleidikliai <strong>Užduoties pokytis</strong> ir <strong>Dokumento pokytis</strong> visada skirti visai komandai.",
       "Kai įprastą webhooką padarote privatų, jo API raktas pakeičiamas. Nepasirašytoms užklausoms nustatykite naują raktą užklausas siunčiančioje integracijoje. Jei užklausos pasirašomos, išsaugodami įveskite kitą pasirašymo slaptąjį raktą ir nustatykite jį siuntėjo pusėje."
@@ -85,7 +85,7 @@
       "<strong>Pristabdyti</strong> sustabdo jį, kol nepaspausite <strong>Tęsti</strong>. <strong>Redaguoti</strong> keičia jį. Pristabdžius dokumento pakeitimų paleidiklį, eilėje laukiančios peržiūros nepradedamos. Pasibaigus nustatytam tvarkaraščio laikui, paskutinė suplanuota užduotis dar gali būti įvykdyta.",
       "Vienkartinis tvarkaraštis, kai jo laikas praėjo, perkeliamas į <strong>Atlikta</strong>: viena eilutė, kurioje nurodyta, kada jis vykdytas ir kaip baigėsi. Paspauskite eilutę, kad ją atidarytumėte. Norėdami paleisti jį dar kartą, puslapyje paspauskite <strong>Redaguoti</strong> ir nustatykite naują laiką; tada jis grįš tarp aktyvių tvarkaraščių.",
       "Agento skirtuke <strong>Paleidikliai</strong> aktyvūs paleidikliai visada rodomi visi, virš atliktų. Atliktų sąrašas skirstomas į puslapius, o puslapius keičiate apačioje. Skiltyje <strong>Automatizavimas</strong> filtras <strong>Atlikta</strong> rodo baigtus paleidiklius, prie kurių turite prieigą.",
-      "Ištrynus užduoties paleidiklį, darbo istorija išsaugoma. Kitus paleidiklius su pristatymų istorija pristabdykite. Atnaujinę paleidiklį atverkite jau priskirtą užduotį ir šalia jo pasirinkite „Vykdyti dabar“. Per pauzę atlikti priskyrimai darbo automatiškai nepradeda.",
+      "Ištrynus užduoties paleidiklį, darbo istorija išsaugoma. Kitus paleidiklius su pristatymų istorija <strong>pristabdykite</strong>. Atnaujinę paleidiklį atverkite jau priskirtą užduotį ir šalia jo pasirinkite „<strong>Vykdyti dabar</strong>“. Per pauzę atlikti priskyrimai darbo automatiškai nepradeda.",
       "Kai tvarkaraštis sustoja pats, jo puslapyje parašyta, kodėl ir ką daryti. <strong>Iš naujo autorizuoti</strong> paleidžia jį iš naujo, kai ištaisote priežastį."
     ]
   },
