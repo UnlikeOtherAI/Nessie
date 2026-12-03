@@ -1,11 +1,17 @@
-import { ticketQuestionState, TICKET_QUESTION_AWAITING_REPORT } from '@nessie/db'
+import {
+  executorHeartbeatCutoff, executorLocalMcpObservationIsFresh, ticketQuestionState, TICKET_QUESTION_AWAITING_REPORT,
+} from '@nessie/db'
 import type { HumanAuthorityAdmission } from '@nessie/runtime'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import {
   agentClosedTicketWorkSessions,
+  isFirstTicketReviewTurn,
   lockTicketWorkPoliciesInTransaction,
+  ticketWorkSessionOriginsOf,
 } from '@nessie/executor-manage'
 import {
+  EXECUTOR_CODING_SESSIONS_MCP_SERVER_NAME,
+  ExecutorLocalMcpReportSchema,
   TicketChangedStoredConfigSchema,
   type TicketWorkSessionJobPayload,
   type TicketWorkWakeReason,
@@ -28,6 +34,8 @@ import { lockThreadRunSlot } from '../run/thread-serialization.js'
  * other wake, and the wake counts against `wakesPerTicket` — with the reason
  * the status names and one line of what happened. Exactly one delivery row per
  * report of it, deduped on the job's own key, `session:<id>:<turn>:<status>`.
+ * A recovered first review waits for a fresh Computer report before queuing
+ * the kickoff that will read its verdict.
  * It is skipped (`no_longer_applies`, the row says so) when the record is no
  * longer `active` — parked, queued, waiting for its machine or ended — when a
  * turn-ended wake's turn, or a later one, was already seen to end by a wait or
@@ -105,6 +113,20 @@ const observedTurn = (value: Prisma.JsonValue | null | undefined, sessionId: str
   return typeof turn === 'number' ? turn : undefined
 }
 
+const reviewComputerIsReady = async (tx: Prisma.TransactionClient, executorId: string, now: Date) => {
+  // Match the question wake's lock ordering. A signature accepted concurrently
+  // must be visible either here or to the report that requeues this delivery.
+  await tx.$queryRaw`SELECT id FROM executors WHERE id = ${executorId}::uuid FOR SHARE NOWAIT`
+  const machine = await tx.executor.findUnique({ where: { id: executorId }, select: {
+    lastSeenAt: true, localMcp: true, localMcpObservedAt: true, status: true,
+  } })
+  if (!machine || machine.status !== 'online' || !machine.lastSeenAt || machine.lastSeenAt < executorHeartbeatCutoff(now)
+    || !executorLocalMcpObservationIsFresh(machine.localMcpObservedAt?.getTime(), now)) return false
+  const bridge = ExecutorLocalMcpReportSchema.safeParse(machine.localMcp).data
+    ?.find(entry => entry.server === EXECUTOR_CODING_SESSIONS_MCP_SERVER_NAME)
+  return bridge?.available === true && executorLocalMcpObservationIsFresh(Date.parse(bridge.observedAt), now)
+}
+
 export const dispatchTicketWorkSession = async (
   prisma: PrismaClient,
   wake: TicketWorkSessionJobPayload,
@@ -136,6 +158,8 @@ export const dispatchTicketWorkSession = async (
   }
   const dedupeKey = `session:${wake.sessionId}:${wake.turn}:${wake.questionId ?? wake.status}`
   const retry = options.retry ? { retry: options.retry } : {}
+  const resumeWhenSkipped = wake.questionId ? TICKET_QUESTION_AWAITING_REPORT
+    : wake.status === 'waiting_for_input' && wake.turn === 1 ? 'machine_offline' as const : undefined
   const config = TicketChangedStoredConfigSchema.safeParse(trigger.config)
   // A trigger switched off ends its work; one in error keeps it and wakes none of it.
   const refusal = !config.success ? 'config_invalid' as const
@@ -144,7 +168,7 @@ export const dispatchTicketWorkSession = async (
   if (refusal || !config.success) {
     await settleTicketDelivery(prisma, {
       base, decision: { kind: 'skip', reason: refusal ?? 'config_invalid', source: 'session' }, dedupeKey,
-      triggerId: trigger.id, resumeQuestion: Boolean(wake.questionId), ...retry,
+      triggerId: trigger.id, resumeWhenSkipped, ...retry,
     })
     return
   }
@@ -161,14 +185,14 @@ export const dispatchTicketWorkSession = async (
     dedupeKey,
     triggerId: trigger.id,
     ...retry,
-    resumeQuestion: Boolean(wake.questionId),
+    resumeWhenSkipped,
     act: async (tx, deliveryId) => {
       await lockThreadRunSlot(tx, { agentId, threadId: record.threadId })
       const pinned = await tx.agentTicketWork.findUnique({ where: { id: record.id }, select: { policyId: true } })
       await lockTicketWorkPoliciesInTransaction(tx, { policyId: pinned?.policyId ?? null, triggerId: trigger.id })
       const fresh = await tx.agentTicketWork.findUnique({
         where: { id: record.id },
-        select: { executorId: true, lastObservedTurn: true, policyId: true,
+        select: { deliveryReceipt: true, executorId: true, lastObservedTurn: true, policyId: true,
           sessionIds: true, sessionOrigins: true, status: true },
       })
       if (fresh?.status !== 'active') return { outcome: 'refused', reason: 'no_longer_applies' }
@@ -187,6 +211,11 @@ export const dispatchTicketWorkSession = async (
           taskId: record.taskId, organizationId: record.organizationId }, wake)
         if (state === 'unavailable') return { outcome: 'refused', reason: TICKET_QUESTION_AWAITING_REPORT }
         if (state === 'gone') return { outcome: 'refused', reason: 'no_longer_applies' }
+      }
+      const origin = ticketWorkSessionOriginsOf(fresh.sessionOrigins)[wake.sessionId]
+      if (origin?.role === 'reviewer' && isFirstTicketReviewTurn(fresh.deliveryReceipt, wake)
+        && !await reviewComputerIsReady(tx, origin.executorId, options.now ?? new Date())) {
+        return { outcome: 'refused', reason: 'machine_offline' }
       }
       return seam.wakeTicketWork(tx, {
         deliveryId,

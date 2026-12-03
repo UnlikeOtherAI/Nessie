@@ -1,4 +1,3 @@
-import { TICKET_QUESTION_AWAITING_REPORT } from '@nessie/db'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import type { TicketTriggerDeliveryPayload, TicketTriggerSkipReason } from '@nessie/schemas'
 
@@ -75,8 +74,9 @@ export const settleTicketDelivery = async (
     dedupeKey: string
     base: DeliveryBase
     decision: SettledDecision
+    /** A fresh Computer report may resume this otherwise skipped delivery. */
+    resumeWhenSkipped?: TicketTriggerSkipReason | undefined
     /** The seam call for a start or a wake; absent for a skip. */
-    resumeQuestion?: boolean
     act?: SeamAct
     /** Dependency admission happened before locks; preserve its error through ordinary settlement. */
     preparationError?: unknown
@@ -93,7 +93,7 @@ export const settleTicketDelivery = async (
       select: { id: true, status: true, errorMessage: true },
     })
     if (existing) {
-      if (!input.resumeQuestion || existing.status !== 'skipped' || existing.errorMessage !== TICKET_QUESTION_AWAITING_REPORT) return
+      if (!input.resumeWhenSkipped || existing.status !== 'skipped' || existing.errorMessage !== input.resumeWhenSkipped) return
       deferredId = existing.id
     }
   }
@@ -106,12 +106,12 @@ export const settleTicketDelivery = async (
         await markSkipped(tx, input.retry.reuseDeliveryId, stale, 'no_longer_applies')
         return
       }
-      const questionDeliveryId = deferredId ?? (input.resumeQuestion ? input.retry?.reuseDeliveryId : undefined)
-      if (questionDeliveryId) {
+      const reportDeliveryId = deferredId ?? (input.resumeWhenSkipped ? input.retry?.reuseDeliveryId : undefined)
+      if (reportDeliveryId) {
         // A late retry lease may have outlived both a deferred delivery and its heartbeat recovery.
         const claimed = await tx.agentTriggerDelivery.updateMany({ where: {
-          id: questionDeliveryId, triggerId, dedupeKey,
-          ...(deferredId ? { status: 'skipped', errorMessage: TICKET_QUESTION_AWAITING_REPORT } : { status: 'failed' }),
+          id: reportDeliveryId, triggerId, dedupeKey,
+          ...(deferredId ? { status: 'skipped', errorMessage: input.resumeWhenSkipped } : { status: 'failed' }),
         }, data: { status: 'pending' } })
         if (!claimed.count) return
       }
@@ -151,7 +151,7 @@ export const settleTicketDelivery = async (
     if (error instanceof ClaimLost || (!input.retry && isUniqueViolation(error))) return
     // A heartbeat holding its machine lock is a transient queue conflict. Preserve
     // the current occurrence so a fresh report can recover even an exhausted job.
-    if (input.resumeQuestion && !input.retry && error instanceof Prisma.PrismaClientKnownRequestError
+    if (input.resumeWhenSkipped && !input.retry && error instanceof Prisma.PrismaClientKnownRequestError
       && (error.code === 'P2034' || (error.code === 'P2010' && ['55P03', '40P01', '40001'].includes(String(error.meta?.code))))) throw error
     await recordTriggerRunFailure(prisma, {
       dedupeKey,
