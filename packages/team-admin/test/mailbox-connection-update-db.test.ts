@@ -174,6 +174,29 @@ dbTest('settings the mail server refuses change nothing', async (t) => {
   assert.equal(await password(f.prisma, f.personal.id), 'stored-password')
 })
 
+dbTest('the shared edit blocks over-budget provider attempts and keeps renames available', async (t) => {
+  const f = await fixture(t)
+  const mail = servers()
+  const checked: Array<[string, number, string]> = []
+  const options: Parameters<typeof updateMailboxConnection>[2] = {
+    encryptionSecret: key, ...mail,
+    checkProofRate: async (bucket, rule, identity) => {
+      checked.push([bucket, rule.max, identity])
+      return { limited: bucket === 'mailbox.edit.proof.mailbox' }
+    },
+  }
+  const target = f.target(f.personal, f.as(f.owner))
+  await assert.rejects(updateMailboxConnection(f.prisma, { ...target, password: 'next' }, options),
+    { refusal: 'rate_limited' })
+  const renamed = await updateMailboxConnection(f.prisma, { ...target, label: 'Personal mail' }, options)
+  assert.equal(renamed.label, 'Personal mail')
+  assert.equal(mail.dialled.length, 0)
+  assert.deepEqual(checked, [
+    ['mailbox.edit.proof.person', 30, f.owner.id],
+    ['mailbox.edit.proof.mailbox', 10, `${f.owner.id}:${f.personal.id}`],
+  ])
+})
+
 dbTest('an address a member connected for Clients keeps its own-address, own-domain sign-in', async (t) => {
   const f = await fixture(t)
   const mail = servers()

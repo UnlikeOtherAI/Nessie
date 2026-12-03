@@ -111,6 +111,17 @@ test('unattended/customer runs and restricted-source team writes stop before the
   assert.equal(calls.length, 1, 'the person’s own watch stays private')
 })
 
+test('nested Clients writes cannot dispatch private conversation with ordinary approval alone', async () => {
+  const { calls, context } = fixture()
+  const input = { action: 'tool_write', name: 'nessie_clients_crm_record_update' }
+  context.consumedSources.addPrivateConversationSource({ sourceAuthorUserId: USER, sourceChannelId: RECORD })
+  await assert.rejects(runClientsManagementTool('clients_workspace_change', context as never, input), /original author/)
+  assert.equal(calls.length, 0)
+  await runClientsManagementTool('clients_workspace_change', { ...context,
+    consumedSources: createConsumedSourceSink() } as never, input)
+  assert.equal(calls.length, 1)
+})
+
 test('a scheduled run reads records as the person it carries; nobody, a customer wake or a refused person cannot',
   async () => {
     const { calls, context } = fixture()
