@@ -5,6 +5,7 @@ import { assertRunAdmission } from '@nessie/db'
 import { createLivePersonDisplayResolver } from '@nessie/team-admin'
 import type { AuthorizedActionContext, RunExecuteJobPayload, WsScope } from '@nessie/schemas'
 import Fastify, { type FastifyInstance } from 'fastify'
+import { seedConsumedChatIngress } from '../../packages/db/test/chat-launch-fixture.js'
 
 import { createRequestHelpers } from '../src/lib/request-helpers.js'
 import { registerAgentCardRoutes } from '../src/routes/agent-cards.js'
@@ -30,10 +31,7 @@ export const recordParkedChatAdmission = async (
 ): Promise<void> => {
   await prisma.$transaction(async tx => {
     const payload = { runId: run.id, agentId: run.agentId, threadId: run.threadId, messageId, actorContext }
-    const ingress = await tx.queueJob.create({ data: {
-      topic: 'orchestrate.decide', status: 'done', idempotencyKey: 'orchestrate:' + messageId,
-      payload: { actorContext, channelId, messageId, threadId: run.threadId, channelAgents: [{ id: run.agentId }] },
-    } })
+    const ingress = await seedConsumedChatIngress(tx, { ...payload, channelId })
     await assertRunAdmission(tx, payload)
     const execution = await tx.queueJob.create({ data: {
       topic: 'run.execute', status: 'done', idempotencyKey: 'run:' + run.id, payload: retainedExecution ?? payload,
