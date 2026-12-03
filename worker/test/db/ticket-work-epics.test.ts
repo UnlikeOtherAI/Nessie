@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto'
 
 import { PrismaClient } from '@prisma/client'
 import { TRIGGER_TICKET_DISPATCH_TOPIC, TriggerTicketDispatchJobPayloadSchema } from '@nessie/schemas'
-import { assignProjectTask, createProjectTask, loadTaskTicketWork, transitionProjectTask } from '@nessie/team-admin'
+import { assignProjectTask, createProjectTask, loadTaskTicketWork, moveProjectTaskToColumn, transitionProjectTask } from '@nessie/team-admin'
 
 import { createTicketWorkSeam } from '../../src/control/ticket-work.js'
 import type { TicketWorkSeam } from '../../src/control/ticket-work-seam.js'
@@ -79,6 +79,75 @@ runDatabaseTest('every ticket type, including epics, can start work through move
     'each epic started work',
   )
   assert.equal(await prisma.agentTicketWork.count({ where: { taskId: plain.id } }), 1)
+})
+
+runDatabaseTest('cross-board pickup uses the destination type for assignment and worker dispatch', async (t) => {
+  const prisma = new PrismaClient()
+  const s = await seedTicketWork(prisma)
+  t.after(async () => { await s.cleanup(); await prisma.$disconnect() })
+  const { organizationId, projectId, actorContext } = s
+  const source = await prisma.board.create({ data: { organizationId, projectId, name: 'Intake', position: 1 } })
+  await prisma.boardColumn.create({ data: { organizationId, boardId: source.id, category: 'review',
+    name: 'Review', position: 0 } })
+  const type = (boardId: string, name: string) => prisma.taskType.create({ data: {
+    organizationId, projectId, boardId, name, normalizedName: name.toLowerCase(), icon: 'bug', position: 0,
+  } })
+  const sourceBug = await type(source.id, 'Bug')
+  const destinationBug = await type(s.boardId, 'Bug')
+  const sourceFeature = await type(source.id, 'Feature')
+  const trigger = await prisma.agentTrigger.findUniqueOrThrow({ where: { id: s.triggerId } })
+  await prisma.agentTrigger.update({ where: { id: s.triggerId }, data: { config: {
+    ...(trigger.config as object), typeIds: [destinationBug.id],
+  } } })
+
+  const ticket = (title: string, typeId: string) => prisma.task.create({ data: {
+    organizationId, projectId, boardId: source.id, typeId, title, status: 'review',
+  } })
+  const moveInput = (taskId: string) => ({ organizationId, taskId, columnId: s.columns.inProgress,
+    actorContext, actorId: s.editorId, origin: SESSION })
+  const eligible = await ticket('Fix import', sourceBug.id)
+  const other = await ticket('Add export', sourceFeature.id)
+  for (const id of [eligible.id, other.id]) {
+    const moved = await moveProjectTaskToColumn(prisma, moveInput(id))
+    assert.ok(!('error' in moved), JSON.stringify(moved))
+    assert.equal(moved.boardId, s.boardId)
+  }
+  const stored = await prisma.task.findUniqueOrThrow({ where: { id: eligible.id } })
+  assert.equal(stored.typeId, destinationBug.id)
+  assert.deepEqual(await assignees(prisma, eligible.id), [s.agentId, null, 'in_progress'])
+  const feature = await prisma.taskType.findUniqueOrThrow({ where: {
+    boardId_normalizedName: { boardId: s.boardId, normalizedName: 'feature' },
+  } })
+  assert.equal((await prisma.task.findUniqueOrThrow({ where: { id: other.id } })).typeId, feature.id)
+  assert.deepEqual(await assignees(prisma, other.id), [null, s.editorId, 'in_progress'])
+
+  // Replay the persisted column entry through the same dispatcher as the first delivery.
+  await drainTicketJobs(prisma, s, new Set())
+  await drainTicketJobs(prisma, s, new Set())
+  assert.equal(await prisma.agentTicketWork.count({ where: { taskId: other.id } }), 0)
+  const works = await prisma.agentTicketWork.findMany({ where: { taskId: eligible.id } })
+  assert.equal(works.length, 1)
+  const [work] = works
+  assert.ok(work)
+  const entered = await prisma.taskEvent.findFirstOrThrow({ where: { taskId: eligible.id, eventType: 'column_entered' } })
+  assert.equal(work.startedByEventId, entered.id)
+  assert.equal(await prisma.run.count({ where: { threadId: work.threadId, agentId: s.agentId } }), 1)
+  assert.equal(await prisma.message.count({ where: { threadId: work.threadId, role: 'system',
+    metadata: { path: ['ticketWorkKickoff', 'workId'], equals: work.id } } }), 1)
+
+  const claimed = await ticket('Already under investigation', sourceBug.id)
+  await prisma.teamMember.create({ data: { teamId: s.teamId, userId: s.outsiderId } })
+  // The write-back check is between the move's first read and its transaction.
+  // Commit the competing assignment there, so the order is independent of timing.
+  const moved = await moveProjectTaskToColumn(prisma, moveInput(claimed.id), { apply: async () => {
+    const assigned = await assignProjectTask(prisma, { organizationId, actorContext, taskId: claimed.id,
+      assigneeUserId: s.outsiderId, origin: SESSION })
+    assert.ok(!('error' in assigned), JSON.stringify(assigned))
+    return null
+  } })
+  assert.ok(!('error' in moved), JSON.stringify(moved))
+  assert.deepEqual(await assignees(prisma, claimed.id), [null, s.outsiderId, 'in_progress'])
+  assert.equal(await prisma.taskEvent.count({ where: { taskId: claimed.id, eventType: 'assigned' } }), 1)
 })
 
 runDatabaseTest('a type filter is rechecked under the ticket lock before starting work', async (t) => {
