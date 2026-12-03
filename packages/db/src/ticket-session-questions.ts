@@ -2,7 +2,8 @@ import { createHash } from 'node:crypto'
 import type { Prisma } from '@prisma/client'
 import {
   EXECUTOR_CODING_SESSIONS_MCP_SERVER_NAME, executorCodingSessionOwnerKeyInput, ExecutorLocalMcpReportSchema,
-  ticketWorkCodingSessionContext, TicketWorkSessionOriginSchema, type ExecutorCodingSessionSummary, type TicketWorkSessionOrigin,
+  ticketWorkCodingSessionContext, TicketWorkSessionOriginSchema,
+  type ExecutorCodingSessionSummary, type TicketWorkSessionOrigin,
 } from '@nessie/schemas'
 import { readGrantedTicketQuestionReport } from './ticket-question-machine-report.js'
 
@@ -61,7 +62,8 @@ export type TicketQuestionWork = {
 
 /** Both initial dispatch and a later queue drain require the same question on its recorded machine. */
 export const ticketQuestionIsPending = async (
-  tx: Prisma.TransactionClient, work: TicketQuestionWork, question: { questionId?: string; sessionId: string; turn: number },
+  tx: Prisma.TransactionClient, work: TicketQuestionWork,
+  question: { questionId?: string; sessionId: string; turn: number },
 ): Promise<boolean> => {
   const { questionId, sessionId, turn } = question
   if (!questionId || work.status !== 'active' || !work.sessionIds.includes(sessionId)) return false
@@ -83,7 +85,8 @@ export const ticketQuestionIsPending = async (
   // machine writer owns its own locks first; let the job or drain retry instead of inverting them.
   await tx.$queryRaw`SELECT id FROM executors WHERE id = ${machineId}::uuid FOR SHARE NOWAIT`
   const report = await readGrantedTicketQuestionReport(tx, {
-    machineId, agentId: work.agentId, ownerUserId: owner.actorUserId, organizationId: work.organizationId, taskId: work.taskId,
+    machineId, agentId: work.agentId, ownerUserId: owner.actorUserId,
+    organizationId: work.organizationId, taskId: work.taskId,
   })
   const ownerKey = executorCodingSessionOwnerKey(machineId, owner)
   return reportedExecutorCodingSessions(report).some(row => row.sessionId === sessionId && row.ownerKey === ownerKey

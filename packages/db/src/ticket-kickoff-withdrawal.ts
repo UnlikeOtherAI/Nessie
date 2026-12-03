@@ -20,7 +20,9 @@ export const withdrawTicketKickoffEvents = async (
   const remaining = kickoff.events.filter(event => !event.session || !ids.includes(event.session.deliveryId))
   for (const event of withdrawn) {
     const session = event.session!
-    const delivery = await tx.agentTriggerDelivery.findUnique({ where: { id: session.deliveryId }, select: { payload: true } })
+    const delivery = await tx.agentTriggerDelivery.findUnique({
+      where: { id: session.deliveryId }, select: { payload: true },
+    })
     if (delivery?.payload && typeof delivery.payload === 'object' && !Array.isArray(delivery.payload)) {
       await tx.agentTriggerDelivery.update({ where: { id: session.deliveryId }, data: {
         status: 'skipped', errorMessage: 'no_longer_applies', nextRetryAt: null,
@@ -98,5 +100,7 @@ export const filterPendingTicketQuestions = async (
     if (!await ticketQuestionIsPending(tx, work, event.session!)) withdrawn.push(event)
   }
   if (!withdrawn.length) return
-  return withdrawTicketKickoffEvents(tx, { content: message.content, kickoff, threadId, workId: work.id, messageId, withdrawn })
+  return withdrawTicketKickoffEvents(tx, {
+    content: message.content, kickoff, threadId, workId: work.id, messageId, withdrawn,
+  })
 }

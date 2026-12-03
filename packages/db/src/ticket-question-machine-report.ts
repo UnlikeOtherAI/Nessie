@@ -27,7 +27,8 @@ export const readGrantedTicketQuestionReport = async (
   const machine = await tx.executor.findFirst({
     where: {
       id: input.machineId, organizationId: input.organizationId, scopeKind: 'private',
-      pairingOwnerUserId: input.ownerUserId, pairingTeamId: { in: team.externalTeamId ? [teamId, team.externalTeamId] : [teamId] },
+      pairingOwnerUserId: input.ownerUserId,
+      pairingTeamId: { in: team.externalTeamId ? [teamId, team.externalTeamId] : [teamId] },
       status: { in: ['online', 'offline'] }, ownerPausedAt: null, removedAt: null,
       privateAssignments: { some: { agentId: input.agentId, principalKind: 'agent', role: 'use', invalidatedAt: null } },
       AND: questionOperations.map(operationKey => ({
