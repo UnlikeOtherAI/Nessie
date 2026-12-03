@@ -25,5 +25,5 @@ export const reconcileLocalTicketStartReceipt = async (tx: Prisma.TransactionCli
   await recordTicketWorkSessionStart(tx, {
     ...namespace, executorId: input.executorId, sessionId: body.sessionId, workId: input.workId,
     ...(typeof body.totalCostUsd === 'number' ? { totalCostUsd: body.totalCostUsd } : {}),
-  }, { onlyAfterTeardown: true })
+  }, 'receipt')
 }
