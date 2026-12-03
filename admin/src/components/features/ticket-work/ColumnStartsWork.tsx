@@ -11,10 +11,10 @@ export const ColumnStartsWorkBadge = ({ pickups }: { pickups: readonly TicketWor
     <div className="flex min-w-0 flex-wrap gap-1" data-testid="column-starts-work">
       {pickups.map((pickup) => {
         const name = pickup.triggerName ?? pickup.agentName
-        const label = pickup.inactive ? name : t('ticket.workUi.columnStarts', { agents: pickup.agentName })
-        const title = pickup.inactive
-          ? `${name} · ${t('status.paused')}`
-          : t('ticket.workUi.columnStartsTitle', { agents: pickup.agentName })
+        const label = pickup.inactive
+          ? `${name} · ${t(pickup.removed ? 'detail.ticketTriggerRemoved' : 'status.paused')}`
+          : t('ticket.workUi.columnStarts', { agents: pickup.agentName })
+        const title = pickup.inactive ? label : t('ticket.workUi.columnStartsTitle', { agents: pickup.agentName })
         return (
           <span key={pickup.triggerId} title={title} aria-label={title}
             className="flex min-w-0 items-center gap-1.5 rounded-md bg-[color:var(--overlay)] px-2 py-1 text-[11px] text-[color:var(--tx2)]">
