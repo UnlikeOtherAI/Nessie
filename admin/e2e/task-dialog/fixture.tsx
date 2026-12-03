@@ -315,6 +315,10 @@ const now = () => new Date().toISOString()
 const mutate = (method: string) => async (path: string, body?: Record<string, unknown>) => {
   calls.push({ body, method, path })
   const route = new URL(path, location.origin).pathname
+  if (method === 'POST' && route === `/api/tasks/${TASK}/assign` && params.has('assignFailOnce')) {
+    params.delete('assignFailOnce')
+    throw new ApiClientError('Assignment unavailable', 'INTERNAL', 503)
+  }
   if (method === 'POST' && documentsFixture.handlesMutation(route)) return documentsFixture.mutate(route, body)
   if (documentLinksFixture.handles(route)) return documentLinksFixture.mutate(method, route, body)
   if (checklistFixture.handles(route)) return checklistFixture.mutate(method, route, body)

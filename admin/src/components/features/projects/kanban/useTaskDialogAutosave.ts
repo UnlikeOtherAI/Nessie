@@ -88,7 +88,8 @@ export const useTaskDialogAutosave = ({ draft, patchDraft, task, taskColumnId }:
   // opened, then every change that landed.
   const held = useRef<TaskDraft>(draft)
   const placedIn = useRef<string | null>(taskColumnId ?? null)
-  const failed = useRef<readonly TaskFieldKey[]>([])
+  const failed = useRef<TaskFieldPatch | null>(null)
+  const savingTicket = useRef<string | null>(null)
   const [fieldRefusal, setFieldRefusal] = useState<TaskHierarchyRefusal | null>(null)
   const [message, setMessage] = useState<string | null>(null)
   const [titleHeld, setTitleHeld] = useState(false)
@@ -96,6 +97,7 @@ export const useTaskDialogAutosave = ({ draft, patchDraft, task, taskColumnId }:
   const send = async (patch: TaskFieldPatch) => {
     const current = latest.current.task
     if (!current) return
+    savingTicket.current = current.id
     const update = updateOf(current.id, held.current, patch)
     if (update) {
       await updateTask(update)
@@ -120,8 +122,9 @@ export const useTaskDialogAutosave = ({ draft, patchDraft, task, taskColumnId }:
   }
 
   const autosave = useAutosave<TaskFieldPatch>(send, (patch, error) => {
+    if (savingTicket.current !== latest.current.task?.id) return
     const fields = Object.keys(patch) as TaskFieldKey[]
-    failed.current = fields
+    failed.current = patch
     const refusal = taskHierarchyRefusal(error, t)
     if (refusal?.field === 'typeId' || refusal?.field === 'parentTaskId') setFieldRefusal(refusal)
     setMessage(refusal?.field === 'typeId' || refusal?.field === 'parentTaskId' ? null
@@ -179,16 +182,22 @@ export const useTaskDialogAutosave = ({ draft, patchDraft, task, taskColumnId }:
   const reset = useCallback((opened: TaskDraft, column: string | null) => {
     held.current = opened
     placedIn.current = column
-    failed.current = []
+    savingTicket.current = null
+    failed.current = null
     setFieldRefusal(null)
     setMessage(null)
     setTitleHeld(false)
   }, [])
 
   const retry = () => {
-    const { draft: shown } = latest.current
-    const patch: TaskFieldPatch = {}
-    for (const field of failed.current) Object.assign(patch, { [field]: shown[field] })
+    if (!failed.current) return
+    const patch = { ...failed.current }
+    // Choices were rolled back on refusal. Retry the choice the person made,
+    // and keep any edits they have since made in text fields.
+    for (const field of TYPED) {
+      if (field in patch) Object.assign(patch, { [field]: latest.current.draft[field] })
+    }
+    patchDraft(patch)
     commit(patch)
   }
 
@@ -200,7 +209,8 @@ export const useTaskDialogAutosave = ({ draft, patchDraft, task, taskColumnId }:
     flush,
     reset,
     // A refusal said on its field (Type, Epic) is not said again on the line.
-    status: { error: message, onRetry: retry, state: fieldRefusal ? 'idle' as const : autosave.state },
+    status: { error: message, onRetry: retry,
+      state: fieldRefusal || (autosave.state === 'failed' && !failed.current) ? 'idle' as const : autosave.state },
     titleHeld,
     type,
   }
