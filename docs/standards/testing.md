@@ -266,6 +266,10 @@ active version from the `test-legs.env` block in `.github/workflows/ci.yml`.
 Export those two fixture values for the run alongside the database URLs;
 without them the dedicated-key startup check fails before those assertions.
 
+The 990-thread conversation history test checks both readers and cursor continuity
+on every run. Set `NESSIE_BENCHMARK_CONVERSATION_HISTORY=1` for five timing samples
+per reader on the same database.
+
 ## Browser usability evaluations
 
 **UI tests must never run in CI**, whether they render React components,

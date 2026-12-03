@@ -10,7 +10,7 @@ import { evaluateClientsSendGate } from '../../worker/src/run/execute/clients-se
 import { runClientsReadTool, runClientsReplyTool } from '../../worker/src/run/pa-tools/clients-tools.js'
 import { withSmtp } from '../../worker/test/db/clients-email-smtp-fixture.js'
 import { clientsQuestionDelivery } from '../src/services/clients-question-delivery.js'
-import { receipt, withQuestion } from './clients-question-fixture.js'
+import { receipt, replyTokenFrom, withQuestion } from './clients-question-fixture.js'
 import { loadRunContext } from '../../worker/src/run/execute/run-context.js'
 import { prepareRunExecution } from '../../worker/src/run/execute/run-setup.js'
 import { createRunContextController } from '../../worker/src/run/execute/context-controller.js'
@@ -131,9 +131,10 @@ databaseTest('maintenance replaces one exact empty failed recovery and the prepa
       const sending = f.contextFor(claimed[0]!)
       Object.assign(sending, { actorContext: prepared.payload.actorContext, channel: prepared.context.channel,
         run: prepared.context.run, runContext: prepared.context, consumedSources: prepared.context.consumedSources })
-      assert.ok((await runClientsReadTool(sending, {})).outputPreview.includes('PK0426'),
+      const read = await runClientsReadTool(sending, {})
+      assert.ok(read.outputPreview.includes('PK0426'),
         'the actual prepared run reads the intentionally shared answer through the canonical tool')
-      const token = await receipt(sending)
+      const token = replyTokenFrom(read)
       await withSmtp(async (send, received) => {
         sending.commsMailboxSend = send
         const args = { replyToken: token, text: 'Kód pro váš původní dotaz je PK0426.' }

@@ -10,6 +10,7 @@ import Fastify from 'fastify'
 import { registerGeneralLedgerRoutes } from '../src/routes/finance-general-ledger.js'
 import type { RouteDeps } from '../src/routes/types.js'
 import { createPolicyRule } from '../src/services/policy-rules.js'
+import { seedLedgerAccounts } from './finance-ledger-accounts.fixture.js'
 import { admitLocalFinanceHuman } from './finance-authority.fixture.js'
 
 test('posted journals tie all three statements and keep prior downloads and drill-down reproducible', {
@@ -58,15 +59,15 @@ test('posted journals tie all three statements and keep prior downloads and dril
     return response.json().data.id
   }
   await save({ action: 'setup', currency: 'GBP', opensOn: '2026-01-01' })
-  const account = (code: string, name: string, kind: Extract<GeneralLedgerCommand, { action: 'account' }>['kind']) =>
-    save({ action: 'account', code, name, kind })
-  const bank = await account('1000', '=Bank', 'asset')
-  const debtor = await account('1100', 'Receivables', 'asset')
-  const vat = await account('2100', 'VAT payable', 'liability')
-  const payable = await account('2200', 'Trade payables', 'liability')
-  const equity = await account('3000', 'Contributed capital', 'equity')
-  const income = await account('4000', 'Sales', 'income')
-  const expense = await account('5000', 'Office expenses', 'expense')
+  const bank = await save({ action: 'account', code: '1000', name: '=Bank', kind: 'asset' })
+  const { debtor, vat, payable, equity, income, expense } = await seedLedgerAccounts(prisma, { organizationId: org.id, teamId: team.id }, user.id, {
+    debtor: { code: '1100', name: 'Receivables', kind: 'asset' },
+    vat: { code: '2100', name: 'VAT payable', kind: 'liability' },
+    payable: { code: '2200', name: 'Trade payables', kind: 'liability' },
+    equity: { code: '3000', name: 'Contributed capital', kind: 'equity' },
+    income: { code: '4000', name: 'Sales', kind: 'income' },
+    expense: { code: '5000', name: 'Office expenses', kind: 'expense' },
+  })
   const line = (accountId: string, side: GeneralLedgerLine['side'], amount: string): GeneralLedgerLine =>
     ({ accountId, side, amount })
   const post = (date: string, memo: string, lines: GeneralLedgerLine[],

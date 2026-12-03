@@ -255,14 +255,14 @@ dbTest('paired SMS tools share the application, evidence and checkout routes wit
 
       const purchaseTool = nessieMcpTools().find(tool => tool.name === rpcTool('number_purchase'))
       assert.equal(purchaseTool?.effect, 'write')
-      for (const [name, args] of inputs) {
+      await Promise.all(Array.from(inputs).map(async ([name, args]) => {
         const refused = await call(unscoped.token, name, args)
         assert.equal(refused.isError, true, name)
         assert.ok(scopes.includes(refused.payload.scope), name)
-        if (['status', 'team_numbers'].includes(name)) continue
+        if (['status', 'team_numbers'].includes(name)) return
         const denied = await call(ordinary.token, name, args)
         assert.equal(denied.payload.code, 'SMS_ADMIN_UNAVAILABLE', name)
-      }
+      }))
       const sibling = await prisma.team.create({ data: { projectId: project.id, name: 'Sibling team' } })
       const allocation = await prisma.smsAllocation.findUniqueOrThrow({ where: { id: fixture.allocation.id } })
       await prisma.commsEndpoint.update({ where: { id: allocation.endpointId }, data: { teamId: sibling.id } })
