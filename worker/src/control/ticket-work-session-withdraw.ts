@@ -31,7 +31,8 @@ const seenBy = (seen: ObservedSessionTurn) => (event: TicketWorkKickoffEvent): b
     (event.reason === 'session_turn_ended' && event.session.turn <= seen.turn)
     || (event.session.questionId !== undefined && (seen.closed === true
       || event.session.turn <= seen.turn
-        || seen.questions?.some(q => q.requestId === event.session!.questionId && q.turn === event.session!.turn) === true))
+        || seen.questions?.some(q => q.requestId === event.session!.questionId
+          && q.turn === event.session!.turn) === true))
     || (seen.closed === true && event.reason === 'session_closed'))
 
 export const withdrawSeenSessionWakes = async (
