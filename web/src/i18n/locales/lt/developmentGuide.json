@@ -78,7 +78,7 @@
   },
   "answer": {
     "title": "Atsakykite į tai, ko klausia sesija",
-    "intro": "Kodavimo asistentai sustoja ir klausia prieš vykdydami komandą, keisdami failus, naudodami įrankį, laukdami atsakymo ar reikalaudami rakto. Kiekvienas klausimas yra kortelė sesijos pokalbio pabaigoje. Jei kompiuterio savininkas įjungia <code>ticketQuestions</code>, užduoties agentas gali atsakyti į techninius klausimus savo programavimo seanse. Prašymai suteikti leidimus ar slaptus duomenis ir toliau siunčiami savininkui.",
+    "intro": "Kodavimo asistentai sustoja ir klausia prieš vykdydami komandą, keisdami failus, naudodami įrankį, laukdami atsakymo ar reikalaudami rakto. Kiekvienas klausimas yra kortelė sesijos pokalbio pabaigoje. Jei kompiuterio savininkas įjungia ticketQuestions, užduoties agentas gali atsakyti į techninius klausimus savo programavimo seanse. Prašymai suteikti leidimus ar slaptus duomenis ir toliau siunčiami savininkui.",
     "steps": [
       "Atidarykite seansą, pažymėtą <strong>Reikia patvirtinimo</strong>, <strong>Yra klausimas</strong> arba <strong>Prašo paslapties</strong>.",
       "Perskaitykite kortelę: tikslią komandą ir aplanką, failus su <strong>Rodyti pakeitimus</strong>, ar klausimą.",

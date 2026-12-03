@@ -78,7 +78,7 @@
   },
   "answer": {
     "title": "Jawab apa yang diminta sebuah sesi",
-    "intro": "Asisten pengodean berhenti untuk bertanya sebelum menjalankan perintah, mengubah berkas, menggunakan alat, memerlukan jawaban, atau memerlukan kunci. Setiap pertanyaan berupa kartu di akhir percakapan sesi. Jika pemilik komputer mengaktifkan <code>ticketQuestions</code>, agen tiket dapat menjawab pertanyaan teknis dalam sesi pemrogramannya sendiri. Permintaan izin dan informasi rahasia tetap ditujukan kepada pemilik.",
+    "intro": "Asisten pengodean berhenti untuk bertanya sebelum menjalankan perintah, mengubah berkas, menggunakan alat, memerlukan jawaban, atau memerlukan kunci. Setiap pertanyaan berupa kartu di akhir percakapan sesi. Jika pemilik komputer mengaktifkan ticketQuestions, agen tiket dapat menjawab pertanyaan teknis dalam sesi pemrogramannya sendiri. Permintaan izin dan informasi rahasia tetap ditujukan kepada pemilik.",
     "steps": [
       "Buka sesi bertanda <strong>Memerlukan persetujuan</strong>, <strong>Memiliki pertanyaan</strong>, atau <strong>Meminta rahasia</strong>.",
       "Baca kartunya: perintah dan folder yang tepat, berkas dengan <strong>Tampilkan perubahan</strong>, atau pertanyaannya.",

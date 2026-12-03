@@ -78,7 +78,7 @@
   },
   "answer": {
     "title": "Svara på det en session frågar om",
-    "intro": "Kodassistenter stannar för att fråga innan de kör ett kommando, ändrar filer, använder ett verktyg, behöver ett svar eller behöver en nyckel. Varje fråga är ett kort i slutet av sessionens konversation. Om datorns ägare aktiverar <code>ticketQuestions</code> kan ärendets agent besvara tekniska frågor i sin egen programmeringssession. Förfrågningar om behörigheter och hemliga uppgifter går fortfarande till ägaren.",
+    "intro": "Kodassistenter stannar för att fråga innan de kör ett kommando, ändrar filer, använder ett verktyg, behöver ett svar eller behöver en nyckel. Varje fråga är ett kort i slutet av sessionens konversation. Om datorns ägare aktiverar ticketQuestions kan ärendets agent besvara tekniska frågor i sin egen programmeringssession. Förfrågningar om behörigheter och hemliga uppgifter går fortfarande till ägaren.",
     "steps": [
       "Öppna sessionen som är markerad <strong>Behöver godkännande</strong>, <strong>Har en fråga</strong> eller <strong>Ber om en hemlighet</strong>.",
       "Läs kortet: det exakta kommandot och mappen, filerna med <strong>Visa ändringarna</strong>, eller frågan.",

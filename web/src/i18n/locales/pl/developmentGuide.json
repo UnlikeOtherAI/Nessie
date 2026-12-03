@@ -78,7 +78,7 @@
   },
   "answer": {
     "title": "Odpowiadaj na to, o co pyta sesja",
-    "intro": "Asystenci kodowania zatrzymują się i pytają, zanim uruchomią polecenie, zmienią pliki, użyją narzędzia, potrzebują odpowiedzi albo klucza. Każde pytanie to karta na końcu rozmowy sesji. Gdy właściciel komputera włączy <code>ticketQuestions</code>, agent zgłoszenia może odpowiadać na pytania techniczne we własnej sesji programowania. Prośby o uprawnienia i poufne dane nadal trafiają do właściciela.",
+    "intro": "Asystenci kodowania zatrzymują się i pytają, zanim uruchomią polecenie, zmienią pliki, użyją narzędzia, potrzebują odpowiedzi albo klucza. Każde pytanie to karta na końcu rozmowy sesji. Gdy właściciel komputera włączy ticketQuestions, agent zgłoszenia może odpowiadać na pytania techniczne we własnej sesji programowania. Prośby o uprawnienia i poufne dane nadal trafiają do właściciela.",
     "steps": [
       "Otwórz sesję oznaczoną <strong>Needs approval</strong>, <strong>Has a question</strong> lub <strong>Asks for a secret</strong>.",
       "Przeczytaj kartę: dokładne polecenie i folder, pliki z <strong>Pokaż zmiany</strong> albo pytanie.",

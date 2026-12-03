@@ -78,7 +78,7 @@
   },
   "answer": {
     "title": "Beantwoord wat een sessie vraagt",
-    "intro": "Codeerassistenten stoppen om toestemming te vragen voordat ze een opdracht uitvoeren, bestanden wijzigen, een tool gebruiken, een antwoord nodig hebben of een sleutel nodig hebben. Elke vraag is een kaart aan het eind van het gesprek van de sessie. Als de eigenaar van de computer <code>ticketQuestions</code> inschakelt, kan de ticketagent technische vragen in zijn eigen programmeersessie beantwoorden. Verzoeken om toestemming en geheime gegevens gaan nog steeds naar de eigenaar.",
+    "intro": "Codeerassistenten stoppen om toestemming te vragen voordat ze een opdracht uitvoeren, bestanden wijzigen, een tool gebruiken, een antwoord nodig hebben of een sleutel nodig hebben. Elke vraag is een kaart aan het eind van het gesprek van de sessie. Als de eigenaar van de computer ticketQuestions inschakelt, kan de ticketagent technische vragen in zijn eigen programmeersessie beantwoorden. Verzoeken om toestemming en geheime gegevens gaan nog steeds naar de eigenaar.",
     "steps": [
       "Open de sessie met de markering <strong>Goedkeuring nodig</strong>, <strong>Heeft een vraag</strong> of <strong>Vraagt om een geheim</strong>.",
       "Lees de kaart: de exacte opdracht en map, de bestanden met <strong>Wijzigingen tonen</strong>, of de vraag.",

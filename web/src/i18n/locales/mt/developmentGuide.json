@@ -78,7 +78,7 @@
   },
   "answer": {
     "title": "Wieġeb dak li sessjoni tistaqsi",
-    "intro": "L-assistenti tal-kodifikazzjoni jieqfu jistaqsu qabel ma jmexxu kmand, jibdlu fajls, jużaw għodda, jeħtieġu tweġiba jew ċavetta. Kull mistoqsija hija kartuna fl-aħħar tal-konversazzjoni tas-sessjoni. Jekk sid il-kompjuter jattiva <code>ticketQuestions</code>, l-aġent tal-biljett jista’ jwieġeb mistoqsijiet tekniċi fis-sessjoni ta’ programmar tiegħu stess. It-talbiet għall-permessi u għal informazzjoni sigrieta jibqgħu jintbagħtu lis-sid.",
+    "intro": "L-assistenti tal-kodifikazzjoni jieqfu jistaqsu qabel ma jmexxu kmand, jibdlu fajls, jużaw għodda, jeħtieġu tweġiba jew ċavetta. Kull mistoqsija hija kartuna fl-aħħar tal-konversazzjoni tas-sessjoni. Jekk sid il-kompjuter jattiva ticketQuestions, l-aġent tal-biljett jista’ jwieġeb mistoqsijiet tekniċi fis-sessjoni ta’ programmar tiegħu stess. It-talbiet għall-permessi u għal informazzjoni sigrieta jibqgħu jintbagħtu lis-sid.",
     "steps": [
       "Iftaħ is-sessjoni mmarkata <strong>Teħtieġ approvazzjoni</strong>, <strong>Għandha mistoqsija</strong> jew <strong>Qed titlob sigriet</strong>.",
       "Aqra l-kartuna: il-kmand eżatt u l-folder, il-fajls b’<strong>Uri l-bidliet</strong>, jew il-mistoqsija.",

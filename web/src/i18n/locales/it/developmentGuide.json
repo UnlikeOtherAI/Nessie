@@ -78,7 +78,7 @@
   },
   "answer": {
     "title": "Rispondere a ciò che chiede una sessione",
-    "intro": "Gli assistenti di programmazione si fermano a chiedere prima di eseguire un comando, modificare file, usare uno strumento, avere una risposta o una chiave. Ogni domanda è una scheda in fondo alla conversazione della sessione. Se il proprietario del computer abilita <code>ticketQuestions</code>, l’agente del ticket può rispondere alle domande tecniche nella propria sessione di programmazione. Le richieste di autorizzazioni e segreti restano a carico del proprietario.",
+    "intro": "Gli assistenti di programmazione si fermano a chiedere prima di eseguire un comando, modificare file, usare uno strumento, avere una risposta o una chiave. Ogni domanda è una scheda in fondo alla conversazione della sessione. Se il proprietario del computer abilita ticketQuestions, l’agente del ticket può rispondere alle domande tecniche nella propria sessione di programmazione. Le richieste di autorizzazioni e segreti restano a carico del proprietario.",
     "steps": [
       "Apri la sessione contrassegnata <strong>Needs approval</strong>, <strong>Has a question</strong> o <strong>Asks for a secret</strong>.",
       "Leggi la scheda: il comando esatto e la cartella, i file con <strong>Mostra le modifiche</strong>, oppure la domanda.",

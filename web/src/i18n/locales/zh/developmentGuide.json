@@ -78,7 +78,7 @@
   },
   "answer": {
     "title": "回答会话提出的问题",
-    "intro": "编程助手在运行命令、更改文件、使用工具、需要回答或需要密钥之前，都会停下来询问。每个问题都是会话对话末尾的一张卡片。 电脑所有者启用 <code>ticketQuestions</code> 后，工单代理可以在自己的编程会话中回答技术问题。权限和机密信息请求仍由所有者处理。",
+    "intro": "编程助手在运行命令、更改文件、使用工具、需要回答或需要密钥之前，都会停下来询问。每个问题都是会话对话末尾的一张卡片。 电脑所有者启用 ticketQuestions 后，工单代理可以在自己的编程会话中回答技术问题。权限和机密信息请求仍由所有者处理。",
     "steps": [
       "打开标记为 <strong>Needs approval</strong>、<strong>Has a question</strong> 或 <strong>Asks for a secret</strong> 的会话。",
       "阅读卡片：具体的命令和文件夹、通过<strong>查看更改</strong>查看的文件，或该问题本身。",

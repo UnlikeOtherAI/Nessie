@@ -78,7 +78,7 @@
   },
   "answer": {
     "title": "Vastaa siihen, mitä sessio kysyy",
-    "intro": "Koodausavustajat pysähtyvät kysymään ennen kuin ne ajavat komennon, muuttavat tiedostoja, käyttävät työkalua, tarvitsevat vastauksen tai avaimen. Jokainen kysymys on kortti session keskustelun lopussa. Kun tietokoneen omistaja ottaa <code>ticketQuestions</code>-asetuksen käyttöön, tiketin agentti voi vastata teknisiin kysymyksiin omassa ohjelmointi-istunnossaan. Käyttöoikeuksia ja salaisia tietoja koskevat pyynnöt ohjataan edelleen omistajalle.",
+    "intro": "Koodausavustajat pysähtyvät kysymään ennen kuin ne ajavat komennon, muuttavat tiedostoja, käyttävät työkalua, tarvitsevat vastauksen tai avaimen. Jokainen kysymys on kortti session keskustelun lopussa. Kun tietokoneen omistaja ottaa ticketQuestions-asetuksen käyttöön, tiketin agentti voi vastata teknisiin kysymyksiin omassa ohjelmointi-istunnossaan. Käyttöoikeuksia ja salaisia tietoja koskevat pyynnöt ohjataan edelleen omistajalle.",
     "steps": [
       "Avaa istunto, jossa on merkintä <strong>Vaatii hyväksynnän</strong>, <strong>On kysymys</strong> tai <strong>Pyytää salaisuutta</strong>.",
       "Lue kortti: tarkka komento ja kansio, tiedostot kohdalla <strong>Näytä muutokset</strong> tai kysymys.",
