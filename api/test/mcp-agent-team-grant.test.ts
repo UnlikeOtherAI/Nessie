@@ -100,10 +100,11 @@ test('an issued grant keeps its handle only sealed, never in a plain column', as
     apiPublicUrl: 'https://api.nessie.example', settings,
     request: { resolveHost: async () => ['93.184.216.34'], fetchImpl: async () => new Response(JSON.stringify({
       grant_handle: 'secret-grant-handle', idle_expires_at: '2027-02-20T00:00:00.000Z',
-      expires_at: '2027-02-20T00:00:00.000Z' }), { status: 201 }) },
-  }, { identity, approvalId: randomUUID(), connectionId: randomUUID() })
+      expires_at: '2027-02-20T00:00:00.000Z', team_avatar_upload: true }), { status: 201 }) },
+  }, { identity, approvalId: randomUUID(), connectionId: randomUUID(), teamAvatarUpload: true })
   assert.ok(issued)
   assert.ok(created)
+  assert.equal(created.teamAvatarUpload, true)
   const plain = Object.entries(created!).filter(([key]) => !['ciphertext', 'iv', 'authTag'].includes(key))
   assert.ok(plain.every(([, value]) => !String(value).includes('secret-grant-handle')),
     'the handle appears in no column but the sealed ciphertext')

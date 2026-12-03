@@ -11,7 +11,7 @@ import { CodeInput } from '../../primitives/CodeInput'
 import { Dialog } from '../../shared/Dialog'
 import { FormActions, FormError, FormSuccess } from '../../shared/FormActions'
 import { useMailboxSelection } from './MailboxChoices'
-import { PairingDecision, useGrantedScopes, usePairingTenantReady } from './PairingDecision'
+import { PairingDecision, useGrantedScopes, usePairingTenantReady, useTeamAvatarConsent } from './PairingDecision'
 
 type PairAgentDialogProps = {
   /** From `?code=`, the agent's own `verification_uri_complete`. */
@@ -44,6 +44,11 @@ export const PairAgentDialog = ({ initialCode, onClose, open }: PairAgentDialogP
 
   const pending = usePendingAgentAuthorization(open && complete && !decided ? code : '')
   const decide = useDecideAgentAuthorization()
+  const teamAvatar = useTeamAvatarConsent(pending.data?.teamAvatarConsent, !allTeams)
+  const chooseAllTeams = (all: boolean) => {
+    teamAvatar.clear()
+    setAllTeams(all)
+  }
 
   const requested = useMemo(
     () => pending.data?.requestedScopes ?? [],
@@ -65,7 +70,7 @@ export const PairAgentDialog = ({ initialCode, onClose, open }: PairAgentDialogP
   const canReview = complete && Boolean(pending.data) && !pending.isError
 
   const close = () => {
-    setAllTeams(false)
+    chooseAllTeams(false)
     setCode('')
     setDecided(null)
     setActionError(null)
@@ -80,6 +85,7 @@ export const PairAgentDialog = ({ initialCode, onClose, open }: PairAgentDialogP
         approve, allTeams: approve && allTeams,
         mailboxSelections: approve && granted.includes('mail_read') ? mailboxes : [],
         scopes: approve ? granted : [],
+        teamAvatarConsent: approve ? teamAvatar.proof : undefined,
         userCode: code,
       },
       {
@@ -124,7 +130,7 @@ export const PairAgentDialog = ({ initialCode, onClose, open }: PairAgentDialogP
           onChange={(next) => {
             setDecided(null)
             setActionError(null)
-            setAllTeams(false)
+            chooseAllTeams(false)
             setCode(next)
           }}
           value={code}
@@ -155,7 +161,7 @@ export const PairAgentDialog = ({ initialCode, onClose, open }: PairAgentDialogP
 
         {canReview && pending.data && !decided ? (
           <>
-          <AuthorizeProgramTeams all={allTeams} currentTeam={activeTeam(me)?.label ?? me?.context.teamId ?? ''} onChange={setAllTeams} />
+          <AuthorizeProgramTeams all={allTeams} currentTeam={activeTeam(me)?.label ?? me?.context.teamId ?? ''} onChange={chooseAllTeams} />
           <PairingDecision
             clientName={pending.data.clientName}
             credentialExpiresAt={pending.data.credentialExpiresAt}
@@ -168,6 +174,7 @@ export const PairAgentDialog = ({ initialCode, onClose, open }: PairAgentDialogP
             note={t('pairedAgents.verifyClient')}
             onGrantedChange={setGranted}
             requested={requested}
+            teamAvatar={teamAvatar.choice}
           />
           </>
         ) : null}

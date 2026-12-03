@@ -346,6 +346,11 @@
     }
   },
   "inbound": {
+    "teamAvatar": {
+      "heading": "Nahradit avatar týmu",
+      "consent": "Otevřete tým a připojte nebo znovu připojte program. Na schvalovací obrazovce Nessie vyberte aktuální tým a zaškrtněte Nahradit avatar týmu. Pokud chcete oprávnění odebrat, zrušte připojení programu v nastavení zabezpečení.",
+      "upload": "Požádejte program o nahrazení avataru. Nástroj <code>nessie_team_avatar_upload</code> přijímá PNG, JPEG nebo WebP do 1 MiB v kódování Base64 v poli <code>contentBase64</code>."
+    },
     "heading": "Připojení cizího agenta k Nessie",
     "intro": "Opačný směr. Nessie provozuje vlastní server MCP na <code>POST /mcp</code>, přes streamovatelné HTTP, a je bezstavový: každé volání nese vlastní přihlašovací údaj a určuje vlastního aktéra, takže není žádná relace, ke které by se klient mohl připnout na jednu repliku. ChatGPT, Claude, Claude Code, Codex nebo agent na něčím notebooku mohou pracovat s vašimi nástěnkami, dokumenty a zákazníky z jakéhokoli nástroje, který ta osoba už používá. Postup krok za krokem pro každou aplikaci je v <connect>Připojení ChatGPT, Claude a dalších aplikací AI</connect>.",
     "credential": {

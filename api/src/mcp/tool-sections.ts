@@ -68,6 +68,7 @@ import { taskActivityTools } from './tools/task-activity.js'
 import { taskAssignmentTools } from './tools/task-assignment.js'
 import { taskChecklistTools } from './tools/task-checklists.js'
 import { taskTypeTools } from './tools/task-types.js'
+import { teamAvatarUploadTool } from './tools/team-avatar.js'
 
 type ToolSection = {
   id: string
@@ -82,6 +83,12 @@ export const nessieMcpToolSections = (
   catalogServices?: T3CatalogToolServices,
   features: { tables: boolean } = { tables: true },
 ): ToolSection[] => [
+  {
+    id: 'team',
+    title: 'Team',
+    summary: 'Replace the selected team’s avatar with permission from the person who connected the program.',
+    tools: [teamAvatarUploadTool],
+  },
   {
     id: 'projects',
     title: 'Projects and tickets',

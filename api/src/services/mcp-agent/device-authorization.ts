@@ -207,7 +207,7 @@ export const redeemDeviceAuthorization = async (
     organizationId: request.approvedOrganizationId, projectId: request.approvedProjectId,
     scopes: request.approvedScopes, teamId: request.approvedTeamId,
     uoaIdentity: request.approvedUoaIdentity, userId: request.approvedByUserId,
-    refreshable: request.refreshTokens, allTeams: request.allTeams,
+    refreshable: request.refreshTokens, allTeams: request.allTeams, teamAvatarUpload: request.teamAvatarUpload,
     ...(grantDeps ? { grant: { deps: grantDeps, approvalId: request.id } } : {}) }
   try {
     // A transient authority failure rolls back the claim and keeps this same

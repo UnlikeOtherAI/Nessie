@@ -346,6 +346,11 @@
     }
   },
   "inbound": {
+    "teamAvatar": {
+      "heading": "Komandas avatāra aizstāšana",
+      "consent": "Atveriet komandu un pievienojiet programmu vai savienojiet to atkārtoti. Nessie apstiprinājuma ekrānā atlasiet pašreizējo komandu un atļaujiet avatāra aizstāšanu. Lai atsauktu atļauju, drošības iestatījumos atsauciet programmas savienojumu.",
+      "upload": "Lūdziet programmai aizstāt avatāru. Rīks <code>nessie_team_avatar_upload</code> laukā <code>contentBase64</code> pieņem Base64 kodētu PNG, JPEG vai WebP attēlu līdz 1 MiB."
+    },
     "heading": "Ārēja aģenta savienošana ar Nessie",
     "intro": "Otrs virziens. Nessie darbina pats savu MCP serveri adresē <code>POST /mcp</code>, pa straumējamo HTTP, un tas ir bezstāvokļa: katrs izsaukums nes savu akreditāciju un pats atrisina savu aktoru, tāpēc nav sesijas, kas piesaistītu klientu vienai replikai. ChatGPT, Claude, Claude Code, Codex vai aģents uz kāda klēpjdatora var strādāt ar jūsu dēļiem, dokumentiem un klientiem no jebkura rīka, ko šī persona jau lieto. Soli pa solim katrai lietotnei skatiet <connect>Savienot ChatGPT, Claude un citas MI lietotnes</connect>.",
     "credential": {

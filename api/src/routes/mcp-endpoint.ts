@@ -1,6 +1,7 @@
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js'
-import { agentGrantDeps } from '../services/mcp-agent/agent-connection-grant.js'
+import { agentGrantDeps, type AgentGrantDeps } from '../services/mcp-agent/agent-connection-grant.js'
 import { verifyAgentAccessCredential } from '../services/mcp-agent/agent-credential.js'
+import { replaceAgentTeamAvatar } from '../services/mcp-agent/team-avatar.js'
 import { standingTeams, standingPathTeam, admitStandingTeam, TeamDirectoryError } from '../services/mcp-agent/standing-teams.js'
 import { createMailRuntime } from '../mcp/mail-runtime.js'
 import type { AuthorizedActionContext } from '@nessie/schemas'
@@ -95,6 +96,7 @@ export const registerMcpEndpointRoutes = (
   finance: McpFinanceRuntime = createMcpFinanceRuntime(deps, app.log),
   /** The Memories routes' own memory service connection, shared with the agent tools. */
   memories: AgentMemoriesDeps | null = null,
+  authority: AgentGrantDeps = agentGrantDeps(deps),
 ): void => {
   const { prisma, isProjectAccessibleToActor } = deps
   const sitePages = createSitePagesRuntime(deps)
@@ -177,7 +179,6 @@ export const registerMcpEndpointRoutes = (
         mail: mailFor(teamActor, async () => {
           const token = request.headers.authorization?.slice('Bearer '.length).trim()
           if (!token) return null
-          const authority = agentGrantDeps(deps)
           const current = await verifyAgentAccessCredential(prisma, token, deps.authorizeUoa, authority)
           if (!current.ok || current.credential.id !== credential.id || !current.scopes.includes('mail_read')) return null
           if (current.credential.allTeams) {
@@ -202,6 +203,7 @@ export const registerMcpEndpointRoutes = (
         auditRequest: { ipAddress: request.ip, userAgent: request.headers['user-agent'] },
         taskAssignees: () => readMcpTaskAssignees(prisma, teamActor, deps.uoaIdentityDirectory),
         actorContext: teamActor,
+        replaceTeamAvatar: image => replaceAgentTeamAvatar(prisma, authority, credential, teamActor, image),
         requestMetadata: { ip: request.ip, userAgent: request.headers['user-agent'] },
         codingSessions,
         encryptionKeyRing: deps.encryptionKeyRing,
@@ -241,7 +243,6 @@ export const registerMcpEndpointRoutes = (
         taskEventOrigin: taskEventOriginFor(request),
       })
       const targetId = request.params.teamId
-      const authority = agentGrantDeps(deps)
       let pathContext: AuthorizedActionContext | null = null
       let connected: AgentConnectionTeam[]
       try {
@@ -285,7 +286,7 @@ export const registerMcpEndpointRoutes = (
           if (credential.allTeams) {
             let admitted
             try {
-              admitted = team && await admitStandingTeam(deps, agentGrantDeps(deps), actorContext, team)
+              admitted = team && await admitStandingTeam(deps, authority, actorContext, team)
             } catch (error) {
               if (!(error instanceof TeamDirectoryError)) throw error
               return { code: 'UOA_AUTHORIZATION_UNAVAILABLE', error: 'Retry the call when team access can be verified.' }
@@ -298,7 +299,7 @@ export const registerMcpEndpointRoutes = (
               : { code: 'TEAM_UNAVAILABLE', error: 'No approved team is available.' }
           }
           const admitted = await admitAgentTeam(prisma, { base: actorContext, team }, deps.authorizeUoa,
-            agentGrantDeps(deps))
+            authority)
           return admitted.ok
             ? { context: contextFor(admitted.actorContext) }
             : { code: admitted.code, error: admitted.message }

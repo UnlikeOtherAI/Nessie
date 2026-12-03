@@ -346,6 +346,11 @@
     }
   },
   "inbound": {
+    "teamAvatar": {
+      "heading": "Takım avatarını değiştirin",
+      "consent": "Takımı açın ve programınızı bağlayın veya yeniden bağlayın. Nessie onay ekranında mevcut takımı seçip avatarı değiştirme izni verin. İzni geri almak için güvenlik ayarlarından program bağlantısını iptal edin.",
+      "upload": "Programdan avatarı değiştirmesini isteyin. <code>nessie_team_avatar_upload</code> aracı <code>contentBase64</code> alanında Base64 olarak kodlanmış en fazla 1 MiB boyutunda PNG, JPEG veya WebP kabul eder."
+    },
     "heading": "Dışarıdaki bir ajanı Nessie’ye bağlamak",
     "intro": "Diğer yön. Nessie, <code>POST /mcp</code> adresinde kendi MCP sunucusunu akışlı HTTP üzerinden çalıştırır ve bu sunucu durumsuzdur: her çağrı kendi kimlik bilgisini taşır ve kendi aktörünü çözer; bu nedenle bir istemciyi tek bir replikaya sabitleyecek bir oturum yoktur. ChatGPT, Claude, Claude Code, Codex ya da birinin dizüstü bilgisayarındaki bir ajan, o kişinin zaten kullandığı herhangi bir araçtan panolarınızda, belgelerinizde ve müşterilerinizde çalışabilir. Her uygulama için adım adım rehber: <connect>ChatGPT, Claude ve diğer yapay zekâ uygulamalarını bağlayın</connect>.",
     "credential": {

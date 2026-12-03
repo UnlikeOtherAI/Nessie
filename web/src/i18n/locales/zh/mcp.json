@@ -346,6 +346,11 @@
     }
   },
   "inbound": {
+    "teamAvatar": {
+      "heading": "更换团队头像",
+      "consent": "打开团队，连接或重新连接你的程序。在 Nessie 的授权页面选择当前团队，并允许更换团队头像。若要收回权限，请在安全设置中撤销该程序的连接。",
+      "upload": "让程序更换头像。<code>nessie_team_avatar_upload</code> 工具通过 <code>contentBase64</code> 接收 Base64 编码的 PNG、JPEG 或 WebP 图片，上限为 1 MiB。"
+    },
     "heading": "将外部智能体连接到 Nessie",
     "intro": "这是相反的方向。Nessie 在 <code>POST /mcp</code> 上运行其自己的 MCP 服务器，采用可流式传输的 HTTP，并且它是无状态的：每次调用都携带其自身的凭据，并解析自身的执行者，因此没有会话可以将客户端固定到某个副本上。ChatGPT、Claude、Claude Code、Codex，或某人笔记本电脑上的智能体，都可以在该人已在使用的任何工具之中，处理你的看板、文档和客户。每个应用的分步说明请参阅<connect>连接 ChatGPT、Claude 和其他 AI 应用</connect>。",
     "credential": {

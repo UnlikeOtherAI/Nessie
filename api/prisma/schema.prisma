@@ -1725,6 +1725,7 @@ model UoaSessionCredential {
 /// Immutable records keep queued work bound to its original proof across refreshes.
 model UoaAssuranceCredential {
   allTeams Boolean @default(false) @map("all_teams")
+  teamAvatarUpload Boolean @default(false) @map("team_avatar_upload")
   id             String    @id @db.Uuid
   assuranceId    String    @map("assurance_id")
   clientDomain   String?   @map("client_domain")
@@ -14440,6 +14441,7 @@ model AgentOAuthClient {
 /// entitlements, so a person has to choose to lend them.
 model AgentAuthorizationRequest {
   allTeams Boolean @default(false) @map("all_teams")
+  teamAvatarUpload Boolean @default(false) @map("team_avatar_upload")
   id String @id @default(uuid()) @db.Uuid
 
   grant AgentAuthorizationGrant @default(device_code)
