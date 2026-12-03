@@ -1,4 +1,5 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
+import { holdsPrivateOutboxClaim, privateOutboxSource } from './outbox/private-email-senders.js'
 import { buildOutboundMime } from '@nessie/agent-mail'
 import { GmailApiError, sendPreparedGmailMessage } from '@nessie/comms-google'
 import { capabilityIsGranted, getGoogleCapability } from '@nessie/schemas/google-capabilities'
@@ -15,7 +16,7 @@ type Input = Omit<CommsMailboxReplyInput, 'inReplyToMessageId'> & {
   inReplyToMessageId: string | null; additionalTo?: string[]; cc?: string[]
   admitOutboxClaim?: (tx: Prisma.TransactionClient, channelClaimed: boolean) => Promise<boolean>
 }
-type Binding = { endpointId: string; teamId: string; connectionId: string; ownerId: string; address: string;
+type Binding = { privateOutboxItemId?: string; endpointId: string; teamId: string; connectionId: string; ownerId: string; address: string;
   subjectId: string; revision: number; scopes: Prisma.JsonValue; blocked: Prisma.JsonValue; recipient: string;
   title: string; threadId?: string; replyReference?: string; signed: SignedOutgoingMail;
   agentAuthority?: (tx: Prisma.TransactionClient) => Promise<boolean> }
@@ -36,7 +37,12 @@ export const sendSharedGmailReply = async (
   let dispatched = false
   try {
     const capability = grants(binding.scopes, binding.blocked, 'gmail.send') ? 'gmail.send' : 'gmail.compose'
-    const monitor = await prepareCommsEndpointMonitor(prisma, binding.endpointId, input.sourceAuthority ?? {})
+    const monitor = binding.privateOutboxItemId ? async (db: PrismaClient | Prisma.TransactionClient) => {
+      const endpoint = await db.commsEndpoint.findUnique({ where: { id: binding.endpointId } })
+      if (!endpoint || input.author.kind !== 'person' || input.author.userId !== binding.ownerId) return 'denied'
+      const source = await privateOutboxSource(db, endpoint, input.author.userId)
+      return source?.source === 'gmail' && source.accountId === binding.connectionId ? 'allowed' : 'denied'
+    } : await prepareCommsEndpointMonitor(prisma, binding.endpointId, input.sourceAuthority ?? {})
     if (!await input.authorize() || await monitor(prisma) !== 'allowed') throw refuse()
     const credential = await loadUserGoogleCommsCredential(prisma, {
       organizationId: input.organizationId, teamId: binding.teamId,
@@ -61,7 +67,7 @@ export const sendSharedGmailReply = async (
       const connection = await tx.commsConnection.findFirst({ where: { id: binding.connectionId, provider: 'google', status: 'active',
         organizationId: input.organizationId, teamId: binding.teamId, ownerUserId: binding.ownerId, transferredAt: null,
         authorizationRevision: binding.revision, providerAccountId: binding.subjectId, externalUserId: binding.address,
-        sharedClientsEndpoint: { id: binding.endpointId, status: 'active', audience: 'team', monitorUserId: binding.ownerId } },
+        sharedClientsEndpoint: binding.privateOutboxItemId ? null : { id: binding.endpointId, status: 'active', audience: 'team', monitorUserId: binding.ownerId } },
         select: { grantedScopes: true, disabledCapabilities: true } })
       const conversation = await tx.commsConversation.findFirst({ where: {
         id: input.conversationId, organizationId: input.organizationId,
@@ -71,14 +77,15 @@ export const sendSharedGmailReply = async (
         } } },
       }, select: { assignedUserId: true, automationPausedAt: true } })
       if (!connection || !conversation || !grants(connection.grantedScopes, connection.disabledCapabilities, capability)
-        || !grants(connection.grantedScopes, connection.disabledCapabilities, 'gmail.read')
+        || (!binding.privateOutboxItemId && !grants(connection.grantedScopes, connection.disabledCapabilities, 'gmail.read'))
         || await monitor(tx) !== 'allowed') throw refuse()
       const author = input.author
       const mayDispatch = author.kind === 'person'
         ? await humanMayDispatchReply(tx, binding.endpointId, author.userId, conversation.assignedUserId)
         : !conversation.assignedUserId && !conversation.automationPausedAt
           && Boolean(await binding.agentAuthority?.(tx)) && Boolean(await input.authorizeDraftSend?.(tx))
-      if (!mayDispatch) throw refuse()
+      if (!mayDispatch || (binding.privateOutboxItemId && !await holdsPrivateOutboxClaim(tx, binding.privateOutboxItemId,
+        binding.endpointId, input.idempotencyKey, binding.ownerId))) throw refuse()
       if (input.admitOutboxClaim && !await input.admitOutboxClaim(tx, true)) throw refuse()
       const claimed = await tx.commsMessage.updateMany({ where: { clientRequestId: input.idempotencyKey, deliveryState: 'pending' },
         data: { rfcMessageId: messageId, deliveryState: 'dispatching', dispatchedAt: new Date() } })

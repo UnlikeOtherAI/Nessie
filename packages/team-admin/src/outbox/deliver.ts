@@ -137,7 +137,8 @@ export type OutboxSendAnswer =
   | { kind: 'refused'; code: string; refusals?: EmailMediaRefusal[] }
 
 const refusalCode = (error: unknown): string =>
-  error instanceof SmsDomainError || error instanceof CommsMailboxReplyError ? error.code : 'SENDER_FAULT'
+  error instanceof SmsDomainError || error instanceof CommsMailboxReplyError || error instanceof OutboxError
+    ? error.code : 'SENDER_FAULT'
 
 /** Serialize issuance with the team switch, so disabling also retires every earlier token. */
 const issueOutboxPixel = async (prisma: PrismaClient, claim: OutboxSendClaim): Promise<string | undefined> => {
@@ -217,7 +218,7 @@ export const sendOutboxClaim = async (
         cc: claim.recipients?.cc }, senders.email)
       return { kind: 'sent' }
     }
-    await startCommsEmailConversation(prisma, { author, authorize: senders.authorize, body: claim.body, openPixelUrl,
+    await startCommsEmailConversation(prisma, { author, outboxItemId: claim.itemId, authorize: senders.authorize, body: claim.body, openPixelUrl,
       endpointId: claim.endpointId, idempotencyKey: claim.sendKey, organizationId: claim.organizationId,
       subject: claim.subject ?? '', teamId: claim.teamId, to: claim.recipients?.to[0] ?? claim.to,
       additionalTo: claim.recipients?.to.slice(1), cc: claim.recipients?.cc }, senders.email)
@@ -237,6 +238,7 @@ const FAILURES: Readonly<Record<string, OutboxFailure>> = {
   INTERRUPTED: 'interrupted',
   MESSAGE_TOO_LONG: 'rejected',
   NOT_FOUND: 'authorization',
+  OUTBOX_SENDER_UNAVAILABLE: 'authorization',
   PREPAID_AUTHORIZATION_REQUIRED: 'authorization',
   PREPAID_SCOPE_CHANGED: 'authorization',
   PROVIDER_FAILED: 'rejected',

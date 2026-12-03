@@ -28,7 +28,7 @@ export {
 
 /** What a person asked an agent for, as the list's request chip and row pill name it. */
 export type OutboxRequest = { agentName: string; id: string; title: string }
-export type OutboxEmailSender = Pick<CommsEndpoint, 'id' | 'address'>
+export type OutboxEmailSender = Pick<CommsEndpoint, 'id' | 'address'> & { signatureAccountId?: string; privateMailbox?: boolean }
 
 export const outboxSelectedSender = (item: OutboxItem, senders?: readonly OutboxEmailSender[]) =>
   senders?.find(({ id }) => id === (item.message.senderEndpointId ?? item.endpointId))

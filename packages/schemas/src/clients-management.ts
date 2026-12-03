@@ -43,8 +43,17 @@ export const ClientsOutreachReadInputSchema = z.discriminatedUnion('action', [
 ])
 export type ClientsOutreachReadInput = z.infer<typeof ClientsOutreachReadInputSchema>
 
+const OutboxDraftIds = z.array(Id).min(1).max(50)
+const ReviewedDrafts = z.array(z.object({ itemId: Id, expectedRevision: z.number().int().nonnegative() }).strict())
+  .min(1).max(50).refine(rows => new Set(rows.map(row => row.itemId)).size === rows.length, 'Choose each draft once')
+
 /** Preparation and reporting only. Sending keeps its existing person-approved pathway. */
 export const ClientsOutreachManageInputSchema = z.discriminatedUnion('action', [
+  z.object({ action: z.literal('outbox_senders') }).strict(),
+  z.object({ action: z.literal('outbox_drafts'), ids: OutboxDraftIds.optional(), after: Id.optional() }).strict(),
+  z.object({ action: z.literal('outbox_set_sender'), senderEndpointId: Id, drafts: ReviewedDrafts,
+    signature: z.string().trim().min(1).max(4000).optional(),
+    previousSignature: z.string().trim().min(1).max(4000).optional() }).strict(),
   z.object({ action: z.literal('channels_list') }).strict(),
   z.object({ action: z.literal('contact_lists') }).strict(),
   z.object({ action: z.literal('batch_list'), query: OutreachBatchListQuerySchema.optional() }).strict(),
@@ -102,7 +111,7 @@ export type ClientsManagementOperation = z.infer<typeof ClientsManagementOperati
 
 const READ_ACTIONS: readonly string[] = [
   'channels_list', 'contact_lists', 'batch_list', 'batch_get', 'recipients_list', 'settings_get',
-  'template_list', 'template_get',
+  'template_list', 'template_get', 'outbox_senders', 'outbox_drafts',
 ]
 export const clientsOutreachActionWrites = (action: z.infer<typeof ClientsOutreachManageInputSchema>['action']
   | z.infer<typeof ClientsTemplateManageInputSchema>['action']) => !READ_ACTIONS.includes(action)

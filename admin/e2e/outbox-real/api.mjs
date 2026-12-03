@@ -13,7 +13,7 @@ await withSmtp(async (send, received) => {
     if (!raw) throw new Error('The SMTP fixture received no MIME.')
     const parsed = await parseInboundEmail(raw)
     await writeFile(capture, JSON.stringify({
-      html: message.html, contentIds: message.inlineImages?.map(image => image.contentId),
+      from: endpoints.address, html: message.html, contentIds: message.inlineImages?.map(image => image.contentId),
       subject: parsed.subject, decodedHtml: parsed.htmlBody, raw,
     }))
   } } })

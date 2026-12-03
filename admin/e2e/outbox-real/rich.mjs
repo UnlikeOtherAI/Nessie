@@ -10,7 +10,7 @@ import { RICH_ASK } from './model.mjs'
 const PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4zxDwHwAFoAJPtrD2LgAAAABJRU5ErkJggg=='
 
 export const exerciseRichOutbox = async ({
-  prisma, model, scope, userId, token, agent, room, page, change, capture,
+  prisma, model, scope, userId, token, agent, room, page, change, capture, snap,
 }) => {
   const config = loadConfig()
   const ring = resolveEncryptionKeyRing(config, process.env.NESSIE_AUTH_SECRET)
@@ -22,6 +22,13 @@ export const exerciseRichOutbox = async ({
     smtpHost: 'mail.example.test', smtpPort: 465, smtpSecurity: 'tls',
     credential: { create: { secretCiphertext: sealSecret(ring, 'outbox-real-fixture',
       AT_REST_SECRET_PURPOSE.mailboxCredential) } },
+  } })
+  const privateAddress = 'robin@example.test'
+  await prisma.mailboxConnection.create({ data: {
+    organizationId, ownerUserId: userId, createdByUserId: userId, label: 'Robin', status: 'active',
+    address: privateAddress, username: privateAddress, imapHost: 'mail.example.test', imapPort: 993,
+    smtpHost: 'mail.example.test', smtpPort: 465,
+    credential: { create: { secretCiphertext: sealSecret(ring, 'private-outbox-fixture', AT_REST_SECRET_PURPOSE.mailboxCredential) } },
   } })
   const endpoint = await prisma.commsEndpoint.create({ data: { organizationId, teamId,
     mailboxConnectionId: mailbox.id, externalAccountId: mailbox.id, status: 'active', senderActivatedAt: new Date(),
@@ -66,6 +73,13 @@ export const exerciseRichOutbox = async ({
   await page.getByTestId('markdown-document-card').filter({ hasText: 'Tasting guide' })
     .getByText('When you send this, anyone with the link can open it.').waitFor()
   await showsPicture()
+  await page.getByRole('combobox', { name: 'From', exact: true }).selectOption({ label: privateAddress })
+  await eventually(async () => {
+    const row = await prisma.outboxItem.findUniqueOrThrow({ where: { id: item.id } })
+    assert.equal(row.emailSenderAddress, privateAddress)
+    assert.equal(row.status, 'to_review')
+  })
+  await snap('outbox-private-from')
   await page.getByRole('button', { name: 'Send email', exact: true }).click()
   await eventually(async () => {
     const row = await prisma.outboxItem.findUniqueOrThrow({ where: { id: item.id } })
@@ -73,6 +87,7 @@ export const exerciseRichOutbox = async ({
   }, 60_000)
   const link = await prisma.documentPublicLink.findFirstOrThrow({ where: { pageId: guide.id, revokedAt: null } })
   const delivery = JSON.parse(await readFile(capture, 'utf8'))
+  assert.equal(delivery.from, privateAddress)
   assert.equal(delivery.subject, 'A brewery tasting')
   assert.match(delivery.html, /<img src="cid:img-[a-f0-9-]+@nessie"[^>]*alt="Fotka pivovaru"/u)
   assert.ok(delivery.html.includes(link.token), 'the delivered document card uses the public link')
