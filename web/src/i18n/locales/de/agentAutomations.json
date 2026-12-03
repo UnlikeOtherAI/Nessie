@@ -51,7 +51,7 @@
     "items": [
       "Wenn Sie einem gemeinsam genutzten Agenten einen Trigger hinzufügen, fragt <strong>Für wen er ist</strong>, ob er <strong>Privat</strong> oder <strong>Teamweit</strong> ist. Ein neuer Zeitplan beginnt als privat; ein Webhook, ein Ereignis oder ein manueller Trigger beginnt als teamweit. Sie können die Wahl später im Editor des Triggers ändern.",
       "<strong>Privat</strong> — nur Sie sehen den Trigger, und nur Sie können ihn ändern. Er läuft in Ihrem Namen, sodass der Agent die Dateien und verbundenen Konten nutzen kann, auf die Sie Zugriff haben.",
-      "<strong>Teamweit</strong> — alle, die den Agenten nutzen können, sehen den Trigger. Er läuft mit dem eigenen Zugriff des Agenten im Team, nie mit Ihren persönlichen Dateien.",
+      "<strong>Teamweit</strong> — alle, die den Agenten nutzen können, sehen den Trigger. Er läuft mit dem eigenen Zugriff des Agenten im Team, nie mit Ihren persönlichen Dateien. Das gilt für automatische Ausführungen. Wenn du auf Ausführen klickst, gelten deine eigenen Zugriffsrechte.",
       "Jede Triggerliste zeigt die teamweiten Trigger und Ihre eigenen privaten. Niemand sonst sieht einen privaten Trigger, auch kein Organisationsinhaber oder Administrator.",
       "Die Trigger des Personal Assistant und die Trigger eines privaten Agenten sind immer privat. Trigger vom Typ <strong>Ticketänderung</strong> und <strong>Dokumentänderung</strong> sind immer teamweit."
     ]

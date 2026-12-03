@@ -51,7 +51,7 @@
     "items": [
       "Ko skupnemu agentu dodate sprožilec, vas polje <strong>Komu je namenjen</strong> vpraša, ali je <strong>Zaseben</strong> ali <strong>Za vso ekipo</strong>. Nov urnik se začne kot zaseben; webhook, dogodek ali ročni sprožilec se začne kot ekipni. Izbiro lahko pozneje spremenite v urejevalniku sprožilca.",
       "<strong>Zaseben</strong> — sprožilec vidite samo vi in samo vi ga lahko spreminjate. Deluje v vašem imenu, zato lahko agent uporablja datoteke in povezane račune, do katerih imate dostop vi.",
-      "<strong>Za vso ekipo</strong> — sprožilec vidi vsak, ki lahko uporablja agenta. Deluje z agentovim lastnim dostopom v ekipi, nikoli z vašimi osebnimi datotekami.",
+      "<strong>Za vso ekipo</strong> — sprožilec vidi vsak, ki lahko uporablja agenta. Deluje z agentovim lastnim dostopom v ekipi, nikoli z vašimi osebnimi datotekami. To velja za samodejne zagone. Ko kliknete Zaženi, se uporabijo vaša dovoljenja za dostop.",
       "Vsak seznam sprožilcev prikazuje ekipne sprožilce in vaše zasebne. Zasebnega sprožilca ne vidi nihče drug, niti lastnik ali skrbnik organizacije.",
       "Sprožilci Osebnega pomočnika in sprožilci zasebnega agenta so vedno zasebni. Sprožilci <strong>Sprememba naloge</strong> in <strong>Sprememba dokumenta</strong> so vedno za vso ekipo."
     ]

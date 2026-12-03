@@ -51,7 +51,7 @@
     "items": [
       "Kada dodajete okidač zajedničkom agentu, polje <strong>Za koga je</strong> traži da izaberete <strong>Privatno</strong> ili <strong>Za ceo tim</strong>. Novi raspored počinje kao privatan, a webhook, događaj ili ručni okidač kao timski. Izbor možete kasnije da promenite u uređivaču okidača.",
       "<strong>Privatno</strong> — okidač vidite samo vi i samo vi možete da ga menjate. Radi u vaše ime, pa agent može da koristi datoteke i povezane naloge kojima vi imate pristup.",
-      "<strong>Za ceo tim</strong> — okidač vidi svako ko može da koristi agenta. Radi sa sopstvenim pristupom agenta u timu, nikada sa vašim ličnim datotekama.",
+      "<strong>Za ceo tim</strong> — okidač vidi svako ko može da koristi agenta. Radi sa sopstvenim pristupom agenta u timu, nikada sa vašim ličnim datotekama. To važi za automatska pokretanja. Kada pritisnete Pokreni, koriste se vaše dozvole.",
       "Svaka lista okidača prikazuje timske okidače i vaše privatne. Privatni okidač ne vidi niko drugi, čak ni vlasnik ili administrator organizacije.",
       "Okidači Ličnog asistenta i okidači privatnog agenta uvek su privatni. Okidači <strong>Promena zadatka</strong> i <strong>Promena dokumenta</strong> uvek su za ceo tim."
     ]

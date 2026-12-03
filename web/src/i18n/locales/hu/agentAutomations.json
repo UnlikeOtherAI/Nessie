@@ -51,7 +51,7 @@
     "items": [
       "Amikor triggert ad egy megosztott ügynökhöz, a <strong>Kinek szól</strong> mező megkérdezi, hogy <strong>Privát</strong> vagy <strong>Az egész csapaté</strong> legyen-e. Az új ütemezés privátként indul; a webhook, az esemény vagy a kézi trigger a csapatéként. A választást később a trigger szerkesztőjében módosíthatja.",
       "<strong>Privát</strong> — a triggert csak Ön látja, és csak Ön módosíthatja. Az Ön nevében fut, így az ügynök használhatja azokat a fájlokat és összekapcsolt fiókokat, amelyekhez Önnek van hozzáférése.",
-      "<strong>Az egész csapaté</strong> — a triggert mindenki látja, aki használhatja az ügynököt. Az ügynök saját, csapaton belüli hozzáférésével fut, soha nem az Ön személyes fájljaival.",
+      "<strong>Az egész csapaté</strong> — a triggert mindenki látja, aki használhatja az ügynököt. Az ügynök saját, csapaton belüli hozzáférésével fut, soha nem az Ön személyes fájljaival. Ez az automatikus futásokra vonatkozik. Ha a Futtatás gombra kattintasz, a saját hozzáférésed érvényes.",
       "Minden triggerlista a csapat triggereit és az Ön saját privát triggereit mutatja. Privát triggert senki más nem lát, a szervezet tulajdonosa vagy adminisztrátora sem.",
       "A Személyi asszisztens triggerei és egy privát ügynök triggerei mindig privátak. A <strong>Jegyváltozás</strong> és a <strong>Dokumentumváltozás</strong> triggerek mindig az egész csapatéi."
     ]

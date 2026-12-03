@@ -9,7 +9,7 @@ things at once, and they never come apart:
 | | Private | Team-wide |
 | --- | --- | --- |
 | Who reads, changes, fires and deletes it | Its owner alone. An organisation owner or admin does not see it. | Everybody who could before: whoever reaches its agent, under the role gates the Triggers routes already have. |
-| Who its runs act as | Its owner (`effectiveUserId`), on every type: a schedule, an interval, a webhook, an open event, a press of Run. | The agent itself. Nobody is the effective user. |
+| Who its automatic runs act as | Its owner (`effectiveUserId`) on every type that can run automatically. | The agent itself. Nobody is the effective user. |
 | What the agent can reach in such a run | What the owner can reach: their files, their connected accounts, the rooms they are in. Checked live at every fire. | What the agent can reach in the team: the documents of the channels it is bound to, organisation-wide spaces, its own documents home and explicit grants. Never one person's private files. |
 | Who pays | The owner. | The person who armed it (`authorizerOrigin`), as its payer only. |
 

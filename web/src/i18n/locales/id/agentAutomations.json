@@ -51,7 +51,7 @@
     "items": [
       "Saat Anda menambahkan pemicu ke agen bersama, <strong>Untuk siapa</strong> meminta Anda memilih <strong>Pribadi</strong> atau <strong>Seluruh tim</strong>. Jadwal baru dimulai sebagai pribadi; webhook, peristiwa, atau pemicu manual dimulai untuk seluruh tim. Anda dapat mengubah pilihan itu nanti di editor pemicu.",
       "<strong>Pribadi</strong> — hanya Anda yang melihat pemicu ini dan hanya Anda yang dapat mengubahnya. Pemicu berjalan atas nama Anda, sehingga agen dapat menggunakan file dan akun terhubung yang dapat Anda akses.",
-      "<strong>Seluruh tim</strong> — semua orang yang dapat menggunakan agen melihat pemicu ini. Pemicu berjalan dengan akses agen sendiri di dalam tim, tidak pernah dengan file pribadi Anda.",
+      "<strong>Seluruh tim</strong> — semua orang yang dapat menggunakan agen melihat pemicu ini. Pemicu berjalan dengan akses agen sendiri di dalam tim, tidak pernah dengan file pribadi Anda. Ini berlaku untuk proses yang berjalan otomatis. Saat Anda menekan Jalankan, proses tersebut menggunakan akses Anda.",
       "Setiap daftar pemicu menampilkan pemicu tim dan pemicu pribadi milik Anda. Tidak ada orang lain yang melihat pemicu pribadi, bahkan pemilik atau admin organisasi.",
       "Pemicu Asisten Pribadi dan pemicu agen pribadi selalu bersifat pribadi. Pemicu <strong>Perubahan tiket</strong> dan <strong>Perubahan dokumen</strong> selalu untuk seluruh tim."
     ]

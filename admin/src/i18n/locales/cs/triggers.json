@@ -1090,9 +1090,9 @@
     "private": "Soukromý",
     "team": "Pro celý tým",
     "privateHelp": "Tento trigger vidíte jen vy. Běží vaším jménem, takže agent může používat soubory a propojené účty, ke kterým máte přístup vy.",
-    "teamHelp": "Tento trigger vidí každý, kdo může agenta používat. Běží jménem agenta, s přístupem, který má agent v tomto týmu, a nikdy s vaším.",
+    "teamHelp": "Tento spouštěč vidí každý, kdo může agenta používat. Automatická spuštění využívají přístup agenta v tomto týmu. Když kliknete na Spustit, použije se váš přístup.",
     "privateTitle": "Tento trigger vidíte jen vy a běží s vaším přístupem",
     "privateFact": "Soukromý. Vidíte ho jen vy a běží s vaším přístupem k souborům a propojeným účtům.",
-    "teamFact": "Pro celý tým. Vidí ho každý, kdo může agenta používat, a běží s vlastním přístupem agenta."
+    "teamFact": "Pro celý tým. Spouštěč vidí každý, kdo může agenta používat. Automatická spuštění využívají přístup agenta."
   }
 }

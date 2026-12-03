@@ -51,7 +51,7 @@
     "items": [
       "Když přidáváte spouštěč sdílenému agentovi, pole <strong>Pro koho je</strong> se ptá, zda je <strong>Soukromý</strong>, nebo <strong>Pro celý tým</strong>. Nový plán začíná jako soukromý; webhook, událost nebo ruční spouštěč začíná jako týmový. Volbu můžete později změnit v editoru spouštěče.",
       "<strong>Soukromý</strong> — spouštěč vidíte jen vy a jen vy ho můžete měnit. Běží vaším jménem, takže agent může používat soubory a propojené účty, ke kterým máte přístup vy.",
-      "<strong>Pro celý tým</strong> — spouštěč vidí každý, kdo může agenta používat. Běží s vlastním přístupem agenta v týmu, nikdy s vašimi osobními soubory.",
+      "<strong>Pro celý tým</strong> — spouštěč vidí každý, kdo může agenta používat. Běží s vlastním přístupem agenta v týmu, nikdy s vašimi osobními soubory. To platí pro automatická spuštění. Když kliknete na Spustit, použije se váš přístup.",
       "Každý seznam spouštěčů ukazuje týmové spouštěče a vaše soukromé. Soukromý spouštěč nevidí nikdo jiný, ani vlastník nebo správce organizace.",
       "Spouštěče Osobního asistenta a spouštěče soukromého agenta jsou vždy soukromé. Spouštěče <strong>Změna úkolu</strong> a <strong>Změna dokumentu</strong> jsou vždy pro celý tým."
     ]

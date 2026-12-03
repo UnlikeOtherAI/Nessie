@@ -51,7 +51,7 @@
     "items": [
       "Paylaşılan bir ajana tetikleyici eklerken <strong>Kimin için</strong> alanı <strong>Özel</strong> veya <strong>Tüm ekip</strong> seçmenizi ister. Yeni bir zamanlama özel olarak başlar; webhook, olay veya elle çalıştırılan tetikleyici tüm ekip için başlar. Seçimi daha sonra tetikleyicinin düzenleyicisinde değiştirebilirsiniz.",
       "<strong>Özel</strong> — tetikleyiciyi yalnızca siz görürsünüz ve yalnızca siz değiştirebilirsiniz. Sizin adınıza çalışır; bu yüzden ajan, sizin erişebildiğiniz dosyaları ve bağlı hesapları kullanabilir.",
-      "<strong>Tüm ekip</strong> — tetikleyiciyi ajanı kullanabilen herkes görür. Ajanın ekipteki kendi erişimiyle çalışır, kişisel dosyalarınızla asla çalışmaz.",
+      "<strong>Tüm ekip</strong> — tetikleyiciyi ajanı kullanabilen herkes görür. Ajanın ekipteki kendi erişimiyle çalışır, kişisel dosyalarınızla asla çalışmaz. Bu, otomatik çalıştırmalar için geçerlidir. Çalıştır’a bastığınızda sizin erişim izinleriniz kullanılır.",
       "Her tetikleyici listesi ekibin tetikleyicilerini ve sizin özel tetikleyicilerinizi gösterir. Özel bir tetikleyiciyi başka hiç kimse göremez; kuruluş sahibi veya yöneticisi bile.",
       "Kişisel Asistan’ın tetikleyicileri ve özel bir ajanın tetikleyicileri her zaman özeldir. <strong>Görev değişikliği</strong> ve <strong>Belge değişikliği</strong> tetikleyicileri her zaman tüm ekip içindir."
     ]

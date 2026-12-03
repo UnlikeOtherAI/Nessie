@@ -1090,9 +1090,9 @@
     "private": "Private",
     "team": "Team-wide",
     "privateHelp": "Only you see this trigger. It runs as you, so the agent can use the files and connected accounts you can.",
-    "teamHelp": "Everyone who can use this agent sees this trigger. It runs as the agent, with the access the agent has in this team, and never with yours.",
+    "teamHelp": "Everyone who can use this agent sees this trigger. Automatic runs use the agent’s access in this team. When you press Run, it uses your access.",
     "privateTitle": "Only you see this trigger, and it runs with your access",
     "privateFact": "Private. Only you see it, and it runs with your access to files and connected accounts.",
-    "teamFact": "Team-wide. Everyone who can use this agent sees it, and it runs with the agent’s own access."
+    "teamFact": "Team-wide. Everyone who can use this agent sees it. Automatic runs use the agent’s access."
   }
 }

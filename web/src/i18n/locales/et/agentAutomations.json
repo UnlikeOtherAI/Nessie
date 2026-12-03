@@ -51,7 +51,7 @@
     "items": [
       "Kui lisad jagatud agendile päästiku, küsib väli <strong>Kellele see on</strong>, kas see on <strong>Privaatne</strong> või <strong>Kogu meeskonnale</strong>. Uus ajastus algab privaatsena; veebikonks, sündmus või käsitsi päästik algab meeskonna omana. Valikut saad hiljem päästiku redaktoris muuta.",
       "<strong>Privaatne</strong> — päästikut näed ainult sina ja ainult sina saad seda muuta. See töötab sinu nimel, seega saab agent kasutada faile ja ühendatud kontosid, millele sinul on ligipääs.",
-      "<strong>Kogu meeskonnale</strong> — päästikut näevad kõik, kes saavad agenti kasutada. See töötab agendi enda ligipääsuga meeskonnas, mitte kunagi sinu isiklike failidega.",
+      "<strong>Kogu meeskonnale</strong> — päästikut näevad kõik, kes saavad agenti kasutada. See töötab agendi enda ligipääsuga meeskonnas, mitte kunagi sinu isiklike failidega. See kehtib automaatsete käivituste kohta. Kui vajutad Käivita, kasutatakse sinu juurdepääsuõigusi.",
       "Iga päästikute loend näitab meeskonna päästikuid ja sinu enda privaatseid. Privaatset päästikut ei näe keegi teine, ka mitte organisatsiooni omanik ega administraator.",
       "Isikliku assistendi päästikud ja privaatse agendi päästikud on alati privaatsed. Päästikud <strong>Pileti muutus</strong> ja <strong>Dokumendi muutus</strong> on alati kogu meeskonnale."
     ]
