@@ -73,6 +73,7 @@ type TriggerPrismaHarness = {
   teamQueries: Array<Record<string, unknown>>
   transactionCount: number
   triggerUpdates: Array<Record<string, unknown>>
+  saveConfig: (config: Record<string, unknown>) => void
   prisma: PrismaClient
 }
 
@@ -91,8 +92,11 @@ const createTriggerHarness = (
   const teamQueries: Array<Record<string, unknown>> = []
   let transactionCount = 0
   let authorizationOrigin: unknown = null
+  let savedConfig: Record<string, unknown> | undefined
 
   const tx = {
+    channel: { findFirst: async () => ({ projectId: PROJECT_ID, teamId: TEAM_ID, systemChannelType: null }) },
+    project: { findFirst: async () => teamScopeValid ? { teamId: TEAM_ID, teams: [] } : null },
     agentTicketWork: { findMany: async () => [] },
     executorStandingPolicy: { findMany: async () => [] },
     agentTriggerDelivery: {
@@ -123,13 +127,37 @@ const createTriggerHarness = (
     // Prisma model API. Capture its bound values in the order the SQL binds
     // them: detail, reason, status.
     $queryRaw: async (query: { strings?: string[]; values?: unknown[] }) => {
-      if (query.strings?.join('').includes('SELECT r.authorization_origin')) {
+      const sql = query.strings?.join('') ?? ''
+      const values = query.values ?? []
+      if (sql.includes('SELECT id FROM agent_triggers')) {
+        const [id, type, agentId, channelId, threadId, config] = values
+        return id === TRIGGER_ID && type === 'interval' && agentId === PA_AGENT_ID
+          && channelId === CHANNEL_ID && threadId === THREAD_ID && config === JSON.stringify(savedConfig)
+          ? [{ id: TRIGGER_ID }] : []
+      }
+      if (sql.includes('FROM threads t')) {
+        const [agentId, threadId, channelId, organizationId] = values
+        return agentId === PA_AGENT_ID && threadId === THREAD_ID && channelId === CHANNEL_ID && organizationId === ORGANIZATION_ID
+          ? [{ id: CHANNEL_ID, hosted: false }] : []
+      }
+      if (sql.includes('FROM agent_bindings')) {
+        return agentBound && values[0] === PA_AGENT_ID && values[1] === CHANNEL_ID ? [{ id: 'binding' }] : []
+      }
+      if (sql.includes('FROM channel_members')) {
+        return values[1] === CHANNEL_ID && channelMembers.includes(String(values[0])) ? [{ id: 'channel-member' }] : []
+      }
+      if (sql.includes('FROM organization_members')) {
+        return organizationMemberActive && teamScopeValid && values[0] === ORGANIZATION_ID
+          && values[1] === USER_ID && values[2] === TEAM_ID ? [{ id: 'organization-member' }] : []
+      }
+      if (sql.includes('SELECT r.authorization_origin')) {
         return [{ authorization_origin: authorizationOrigin, external_org_id: null,
           organization_id: ORGANIZATION_ID, team_id: TEAM_ID, project_id: PROJECT_ID,
           agent_id: PA_AGENT_ID, thread_id: THREAD_ID }]
       }
-      if (query.strings?.join('').includes('default_run_credit_cap')) return [{ default_run_credit_cap: null }]
-      const [healthDetail, healthReason, status] = query.values ?? []
+      if (sql.includes('default_run_credit_cap')) return [{ default_run_credit_cap: null }]
+      assert.match(sql, /UPDATE "agent_triggers"/)
+      const [healthDetail, healthReason, status] = values
       triggerUpdates.push({ healthDetail, healthReason, status })
       return [{ healthRevision: 1 }]
     },
@@ -218,6 +246,7 @@ const createTriggerHarness = (
     queuePayloads,
     teamQueries,
     triggerUpdates,
+    saveConfig: (config) => { savedConfig = config },
     prisma: prisma as unknown as PrismaClient,
   }
 }
@@ -236,21 +265,24 @@ const fireSchedule = async (
     projectId: null,
     teamId: null,
   },
-): Promise<void> => queueTriggerRun(harness.prisma, {
-  admissionPolicy: 'scheduled_fail_closed',
-  dedupeKey: 'scheduled:one',
-  payload: { scheduledFor: '2026-07-19T10:00:00.000Z' },
-  source: 'scheduler',
-  trigger: {
-    agent,
-    agentId: PA_AGENT_ID,
-    config,
-    id: TRIGGER_ID,
-    targetChannelId: CHANNEL_ID,
-    targetThreadId: THREAD_ID,
-    type: 'interval',
-  },
-})
+): Promise<void> => {
+  harness.saveConfig(config)
+  await queueTriggerRun(harness.prisma, {
+    admissionPolicy: 'scheduled_fail_closed',
+    dedupeKey: 'scheduled:one',
+    payload: { scheduledFor: '2026-07-19T10:00:00.000Z' },
+    source: 'scheduler',
+    trigger: {
+      agent,
+      agentId: PA_AGENT_ID,
+      config,
+      id: TRIGGER_ID,
+      targetChannelId: CHANNEL_ID,
+      targetThreadId: THREAD_ID,
+      type: 'interval',
+    },
+  })
+}
 
 test('schedule_task to PA firing preserves exact launch scope through memory', async () => {
   const config = await createSchedule()

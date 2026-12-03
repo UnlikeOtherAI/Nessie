@@ -190,6 +190,7 @@ const makeSweepPrisma = (opts: {
   let authorizationOrigin: unknown = null
 
   const tx = {
+    channel: { findFirst: async () => ({ projectId: null, teamId: null, systemChannelType: null }) },
     agentTicketWork: { findMany: async () => [] },
     executorStandingPolicy: { findMany: async () => [] },
     agentTriggerDelivery: {
@@ -208,13 +209,29 @@ const makeSweepPrisma = (opts: {
     },
     task: { create: async () => ({ id: TASK_ID }) },
     $queryRaw: async (query: { strings?: string[]; values?: unknown[] }) => {
-      if (query.strings?.join('').includes('SELECT r.authorization_origin')) {
+      const sql = query.strings?.join('') ?? ''
+      const values = query.values ?? []
+      if (sql.includes('SELECT id FROM agent_triggers')) {
+        const [id, type, agentId, channelId, threadId, config, , claimId, nextRunAt] = values
+        return id === TRIGGER_ID && type === 'scheduled' && agentId === AGENT_ID
+          && channelId === CHANNEL_ID && threadId === THREAD_ID && config === JSON.stringify(opts.config)
+          && claimId === CLAIM_ID && nextRunAt === NEXT_RUN_AT ? [{ id: TRIGGER_ID }] : []
+      }
+      if (sql.includes('FROM threads t')) {
+        return values[0] === AGENT_ID && values[1] === THREAD_ID && values[2] === CHANNEL_ID
+          && values[3] === ORGANIZATION_ID ? [{ hosted: false }] : []
+      }
+      if (sql.includes('FROM agent_bindings')) {
+        return opts.agentBound !== false && values[0] === AGENT_ID && values[1] === CHANNEL_ID ? [{ id: 'binding' }] : []
+      }
+      if (sql.includes('SELECT r.authorization_origin')) {
         return [{ authorization_origin: authorizationOrigin, external_org_id: null,
           organization_id: ORGANIZATION_ID, team_id: null, project_id: null,
           agent_id: AGENT_ID, thread_id: THREAD_ID }]
       }
-      if (query.strings?.join('').includes('default_run_credit_cap')) return [{ default_run_credit_cap: null }]
-      const healthReason = query.values?.find((value) =>
+      if (sql.includes('default_run_credit_cap')) return [{ default_run_credit_cap: null }]
+      assert.match(sql, /UPDATE "agent_triggers"/)
+      const healthReason = values.find((value) =>
         value === 'agent_channel_access_lost' || value === 'channel_access_lost')
       if (typeof healthReason === 'string') calls.healthReasons.push(healthReason)
       return [{ healthRevision: 1 }]

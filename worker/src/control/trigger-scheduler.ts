@@ -66,11 +66,9 @@ export const sweepDueScheduledTriggers = async (
       const workflowInstallation = relation?.workflowInstallation
 
       if (!workflowInstallation) {
-        await finalizeScheduledTriggerClaim(prisma, {
-          claimId: trigger.schedulerClaimId,
+        await finalizeScheduledTriggerClaim(prisma, trigger, {
           nextRunAt: trigger.nextRunAt,
           status: 'error',
-          triggerId: trigger.id,
         })
         continue
       }
@@ -90,16 +88,12 @@ export const sweepDueScheduledTriggers = async (
           },
         })
 
-        await finalizeScheduledTriggerClaim(prisma, {
-          claimId: trigger.schedulerClaimId,
-          ...settleRecurringClaim({
-            config: trigger.config,
-            from: trigger.nextRunAt,
-            now,
-            type: trigger.type,
-          }),
-          triggerId: trigger.id,
-        })
+        await finalizeScheduledTriggerClaim(prisma, trigger, settleRecurringClaim({
+          config: trigger.config,
+          from: trigger.nextRunAt,
+          now,
+          type: trigger.type,
+        }))
       } catch (error) {
         console.error(
           '[worker.trigger-sweep] workflow dispatch failed',
@@ -111,14 +105,7 @@ export const sweepDueScheduledTriggers = async (
         )
         const dedupeKey = `scheduled:${trigger.id}:${trigger.nextRunAt.toISOString()}`
         if (await deliveryOwnsScheduledOccurrence(prisma, { dedupeKey, triggerId: trigger.id })) {
-          await settleDeliveryOwnedScheduledClaim(prisma, {
-            claimId: trigger.schedulerClaimId,
-            config: trigger.config,
-            from: trigger.nextRunAt,
-            now,
-            triggerId: trigger.id,
-            type: trigger.type,
-          })
+          await settleDeliveryOwnedScheduledClaim(prisma, trigger, now)
         } else {
           await deferScheduledTriggerClaim(prisma, {
             claimId: trigger.schedulerClaimId,
@@ -146,14 +133,7 @@ export const sweepDueScheduledTriggers = async (
           source: 'scheduler',
           triggerId: trigger.id,
         })
-        await settleDeliveryOwnedScheduledClaim(prisma, {
-          claimId: trigger.schedulerClaimId,
-          config: trigger.config,
-          from: trigger.nextRunAt,
-          now,
-          triggerId: trigger.id,
-          type: trigger.type,
-        })
+        await settleDeliveryOwnedScheduledClaim(prisma, trigger, now)
         continue
       }
 
@@ -166,14 +146,7 @@ export const sweepDueScheduledTriggers = async (
           source: 'scheduler',
           triggerId: trigger.id,
         })
-        await settleDeliveryOwnedScheduledClaim(prisma, {
-          claimId: trigger.schedulerClaimId,
-          config: trigger.config,
-          from: trigger.nextRunAt,
-          now,
-          triggerId: trigger.id,
-          type: trigger.type,
-        })
+        await settleDeliveryOwnedScheduledClaim(prisma, trigger, now)
         continue
       }
 
@@ -203,14 +176,7 @@ export const sweepDueScheduledTriggers = async (
         },
       })
       if (preflight === 'handled') {
-        await settleDeliveryOwnedScheduledClaim(prisma, {
-          claimId: trigger.schedulerClaimId,
-          config: trigger.config,
-          from: trigger.nextRunAt,
-          now,
-          triggerId: trigger.id,
-          type: trigger.type,
-        })
+        await settleDeliveryOwnedScheduledClaim(prisma, trigger, now)
         continue
       }
 
@@ -244,20 +210,16 @@ export const sweepDueScheduledTriggers = async (
           source: 'scheduler',
           triggerId: trigger.id,
         })
-        await finalizeScheduledTriggerClaim(prisma, {
-          claimId: trigger.schedulerClaimId,
-          ...settleRecurringClaim({
-            config: trigger.config,
-            from: trigger.nextRunAt,
-            now,
-            type: trigger.type,
-          }),
-          triggerId: trigger.id,
-        })
+        await finalizeScheduledTriggerClaim(prisma, trigger, settleRecurringClaim({
+          config: trigger.config,
+          from: trigger.nextRunAt,
+          now,
+          type: trigger.type,
+        }))
         continue
       }
 
-      await queueTriggerRun(prisma, {
+      const outcome = await queueTriggerRun(prisma, {
         humanAuthorityAdmission: input.humanAuthorityAdmission,
         admissionPolicy: 'scheduled_fail_closed',
         dedupeKey,
@@ -268,22 +230,15 @@ export const sweepDueScheduledTriggers = async (
           agentId,
           config: trigger.config,
           id: trigger.id,
+          schedulerClaim: { id: trigger.schedulerClaimId, nextRunAt: trigger.nextRunAt },
           targetChannelId,
           targetThreadId,
           type: trigger.type,
         },
       })
 
-      await finalizeScheduledTriggerClaim(prisma, {
-        claimId: trigger.schedulerClaimId,
-        ...settleRecurringClaim({
-          config: trigger.config,
-          from: trigger.nextRunAt,
-          now,
-          type: trigger.type,
-        }),
-        triggerId: trigger.id,
-      })
+      await finalizeScheduledTriggerClaim(prisma, trigger, outcome === 'scope_changed' ? undefined
+        : settleRecurringClaim({ config: trigger.config, from: trigger.nextRunAt, now, type: trigger.type }))
     } catch (error) {
       // Never silently. A bare `catch {}` here meant a trigger that threw
       // before its delivery row existed retried every 60s forever with no log,
@@ -300,14 +255,7 @@ export const sweepDueScheduledTriggers = async (
         error,
       )
       if (await deliveryOwnsScheduledOccurrence(prisma, { dedupeKey, triggerId: trigger.id })) {
-        await settleDeliveryOwnedScheduledClaim(prisma, {
-          claimId: trigger.schedulerClaimId,
-          config: trigger.config,
-          from: trigger.nextRunAt,
-          now,
-          triggerId: trigger.id,
-          type: trigger.type,
-        })
+        await settleDeliveryOwnedScheduledClaim(prisma, trigger, now)
       } else {
         await deferScheduledTriggerClaim(prisma, {
           claimId: trigger.schedulerClaimId,

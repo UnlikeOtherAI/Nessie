@@ -138,6 +138,9 @@ export const resolveTriggerExecutionOrigin = (input: {
         'its saved organization no longer matches the target',
       )
     }
+    if (input.agent.teamId !== null && launchOrigin.teamId !== input.agent.teamId) {
+      throw new TriggerLaunchOriginError('launch_origin_invalid', 'its saved team no longer matches its agent')
+    }
 
     return {
       organizationId: launchOrigin.organizationId,
@@ -211,13 +214,14 @@ export const assertTriggerExecutionOriginTenant = async (
     || !origin.teamId || !liveEntitlements.teamIds.includes(origin.teamId))) {
     throw new TriggerLaunchOriginError('uoa_identity_unverifiable', 'its original authorization is no longer valid')
   }
+  const localAuthorizerId = bound ? null : authorizedUserId
   const [organizationMember, team, project] = await Promise.all([
-    origin.userId && !bound
+    localAuthorizerId
       ? prisma.organizationMember.findFirst({
           where: {
             deactivatedAt: null,
             organizationId: origin.organizationId,
-            userId: origin.userId,
+            userId: localAuthorizerId,
           },
           select: { id: true },
         })
@@ -226,8 +230,8 @@ export const assertTriggerExecutionOriginTenant = async (
       ? prisma.team.findFirst({
           where: {
             id: origin.teamId,
-            ...(origin.userId && !bound
-              ? { members: { some: { userId: origin.userId } } }
+            ...(localAuthorizerId
+              ? { members: { some: { userId: localAuthorizerId } } }
               : {}),
             project: { organizationId: origin.organizationId },
           },
@@ -242,6 +246,10 @@ export const assertTriggerExecutionOriginTenant = async (
       : Promise.resolve(null),
   ])
 
+  if (localAuthorizerId && !origin.userId && (!organizationMember || !team)) {
+    throw new TriggerLaunchOriginError('uoa_identity_unverifiable',
+      'the person who set it up can no longer authorize it')
+  }
   if (origin.userId && !bound && !organizationMember) {
     throw new TriggerLaunchOriginError(
       'member_inactive',

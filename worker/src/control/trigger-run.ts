@@ -10,8 +10,7 @@ import {
   isJsonRecord,
 } from '@nessie/runtime'
 import {
-  EMAIL_TRIGGER_REPLY_PURPOSE, HumanAuthorizationOriginSchema,
-  triggerVisibilityRevision,
+  EMAIL_TRIGGER_REPLY_PURPOSE, triggerVisibilityRevision,
   type AgentTriggerType,
   type TriggerFireSkipReason,
 } from '@nessie/schemas'
@@ -31,6 +30,7 @@ import { EMAIL_RECEIVED_EVENT_TYPE } from './comms-arrival-triggers.js'
 import { resolveEmailArrivalRunOwner } from './comms-arrival-access.js'
 import { appendEmailArrivalReceipt } from './comms-arrival-prompt.js'
 import type { EmailArrivalReadDeps } from './email-trigger-arrival-matching.js'
+import { lockTriggerFireCommit } from './trigger-fire-commit.js'
 
 // Shared "fire a run from a trigger" primitives used by both the scheduler sweep
 // and event dispatch. Kept separate from the scheduling/claim logic so the two
@@ -70,6 +70,7 @@ type TriggerRunAdmissionPolicy = 'recheck_then_skip' | 'scheduled_fail_closed'
 export type TriggerRunTarget = Omit<TriggerRunAdmissionInput, 'triggerType'> & {
   id: string
   type: AgentTriggerType
+  schedulerClaim?: { id: string; nextRunAt: Date }
 }
 
 // Create the delivery for a fresh fire, or reuse+reset the row when retrying.
@@ -81,6 +82,7 @@ export const upsertDelivery = async (
     retry?: RetryContext
     source: string
     triggerId: string
+    visibilityRevision?: string | null
   },
 ): Promise<{ id: string }> => {
   if (input.retry?.reuseDeliveryId) {
@@ -91,6 +93,7 @@ export const upsertDelivery = async (
         source: input.source,
         status: 'pending',
         errorMessage: null,
+        visibilityRevision: input.visibilityRevision,
       },
       select: { id: true },
     })
@@ -103,6 +106,7 @@ export const upsertDelivery = async (
       source: input.source,
       status: 'pending',
       triggerId: input.triggerId,
+      visibilityRevision: input.visibilityRevision,
     },
     select: { id: true },
   })
@@ -279,7 +283,7 @@ export const queueTriggerRun = async (
     source: string
     trigger: TriggerRunTarget
   },
-): Promise<void> => {
+): Promise<void | 'scope_changed'> => {
   // Repeat on delivery retry, which enters here without event dispatch. Refuse
   // before even recording a failure carrying somebody else's mail metadata.
   let mailOwner: string | null = null
@@ -304,22 +308,7 @@ export const queueTriggerRun = async (
       return
     }
   }
-  // The personal assistant is its owner's delegate, so it is exempt from the
-  // *binding* gate — it is not bound to channels the way a shared agent is. It
-  // is NOT exempt from the membership re-check: a PA's reach is its owner's
-  // reach, so if the owner has since left any target channel the unattended
-  // trigger must not fire, even where ordinary public browsing remains open.
-  //
-  // DELIBERATELY STILL PA-KEYED, not moved onto the shared delegation
-  // predicate. What is exempted here is the binding lookup, and a DM-homed
-  // global agent is genuinely bound: bootstrap writes exactly one
-  // `AgentBinding` into its home DM. So it needs no exemption, and granting it
-  // one would let a leftover trigger row fire into a channel the agent is not
-  // bound to. v1 global agents own no automation at all — `createAgentTrigger`
-  // refuses a `systemSlug` target — and a row that predates that refusal is
-  // stopped twice more downstream: `assertGlobalAgentRunPlacement` refuses any
-  // destination but the home DM, and the identity-tool gate admits nothing on a
-  // run that is not an interactive human turn.
+  // Replays of a settled delivery never rewrite its outcome after a scope change.
   const existingDelivery = await findExistingDelivery(prisma, {
     dedupeKey: input.dedupeKey,
     triggerId: input.trigger.id,
@@ -334,7 +323,7 @@ export const queueTriggerRun = async (
       admission = await assertTriggerRunAdmission(prisma, {
         ...input.trigger,
         triggerType: input.trigger.type,
-      }, input.humanAuthorityAdmission)
+      }, input.humanAuthorityAdmission, { prepareForCommit: true })
     } catch (error) {
       if (
         input.admissionPolicy !== 'scheduled_fail_closed'
@@ -358,17 +347,23 @@ export const queueTriggerRun = async (
       config: input.trigger.config,
       triggerId: input.trigger.id,
     })
+    const savedMessage = readScheduledMessage(input.trigger.config)
+    const visibilityRevision = triggerVisibilityRevision(input.trigger.config) ?? null
 
-    await prisma.$transaction(async (tx) => {
+    return await prisma.$transaction(async (tx) => {
+      if (!await lockTriggerFireCommit(tx, input.trigger, admission, {
+        source: input.source, dedupeKey: input.dedupeKey, payload: normalizedPayload, visibilityRevision,
+        savedMessage: Boolean(savedMessage), retryDeliveryId: input.retry?.reuseDeliveryId,
+      })) return 'scope_changed' as const
       const delivery = await upsertDelivery(tx, {
         dedupeKey: input.dedupeKey,
         payload: normalizedPayload,
         retry: input.retry,
         source: input.source,
         triggerId: input.trigger.id,
+        visibilityRevision,
       })
 
-      const savedMessage = readScheduledMessage(input.trigger.config)
       if (savedMessage) {
         await deliverScheduledMessage(tx, { trigger: input.trigger, deliveryId: delivery.id,
           message: savedMessage, organizationId: executionOrigin.organizationId })
@@ -414,10 +409,8 @@ export const queueTriggerRun = async (
           basis: [{ scopeType: 'user', scopeId: mailOwner }],
         })
       }
-      const authorizer = HumanAuthorizationOriginSchema.safeParse(
-        isJsonRecord(input.trigger.config) ? input.trigger.config['authorizerOrigin'] : undefined)
       const actorContext = buildActorContext({
-        ...(authorizer.success ? { authorizerOrigin: authorizer.data } : {}),
+        ...(executionOrigin.authorizer ? { authorizerOrigin: executionOrigin.authorizer } : {}),
         agentId: input.trigger.agentId,
         channelId: input.trigger.targetChannelId,
         effectiveUserId: executionOrigin.userId,
