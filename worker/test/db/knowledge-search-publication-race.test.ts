@@ -6,6 +6,7 @@ import { emailTriggerReplyConsent, EmailTriggerReplyError } from '@nessie/team-a
 import { emailReplyFixture, EMAIL_REPLY_TEST_KEY } from '../../../packages/team-admin/test/email-trigger-reply-fixture.js'
 import { createConsumedSourceSink } from '../../src/run/execute/disclosure-basis.js'
 import { loadEmailReplyConfinement } from '../../src/run/execute/email-trigger-reply-confinement.js'
+import { dispatchKbTool } from '../../src/run/kb-tool-dispatch.js'
 import { runKbSearchTool } from '../../src/run/pa-tools/knowledge.js'
 import { runEmailTriggerReplyTool } from '../../src/run/pa-tools/email-trigger-replies.js'
 import { emailReplyReviewedDocumentSources } from '../../src/run/pa-tools/knowledge-email-reply-scope.js'
@@ -136,4 +137,57 @@ runDatabaseTest('real hybrid publication changes cannot relabel old snippets, in
     assert.equal(received.length, 0, 'changing the exact publication after read refuses before SMTP')
     assert.equal((await provider.listVersions(f.org.id, page.id)).length, 3, 'all version history survives')
   })
+})
+
+runDatabaseTest('kb_search dispatcher uses same-model semantic retrieval and retains authorized lexical fallback', async t => {
+  const f = await emailReplyFixture(t)
+  const provider = createNativeKnowledgeProvider(f.prisma)
+  const space = await provider.createSpace({ organizationId: f.org.id, projectId: f.project.id,
+    teamId: f.team.id, name: 'Retrieval', createdBy: f.owner.id, visibility: 'project' })
+  const create = async (title: string, body: string) => provider.createPage({
+    organizationId: f.org.id, spaceId: space.id, title, body,
+    authorId: f.owner.id, authorType: 'user', createdBy: f.owner.id,
+    basisScopes: [{ scopeType: 'project', scopeId: f.project.id }],
+  })
+  const semantic = await create('Recovery handbook', '<p>Restore service after an outage.</p>')
+  await create('deployment checklist', '<p>deployment steps</p>')
+  const privatePage = await create('Hidden recovery', '<p>PRIVATE_SEMANTIC_SOURCE</p>')
+  await f.prisma.knowledgePage.update({ where: { id: privatePage.id },
+    data: { privateToAgentId: f.agent.id } })
+  await f.prisma.$executeRaw(Prisma.sql`UPDATE knowledge_page_chunks
+    SET embedding = ${vector}::vector, embedding_model = 'kb-dispatch-test'
+    WHERE page_id IN (${semantic.id}::uuid, ${privatePage.id}::uuid)`)
+  await f.prisma.$executeRaw(Prisma.sql`UPDATE knowledge_page_chunks
+    SET private_to_agent_id = ${f.agent.id}::uuid WHERE page_id = ${privatePage.id}::uuid`)
+  let calls = 0
+  const builtin = { prisma: f.prisma, actorContext: f.actor, agentId: f.agent.id,
+    agentKind: 'personal_assistant', channel: { ...f.channel, owningTeamId: f.team.id },
+    run: { id: f.agent.id, threadId: f.thread.id, interactive: false },
+  } as BuiltinToolRuntimeContext
+  const search = async () => {
+    const result = await dispatchKbTool('kb_search', { query: 'deployment', spaceId: space.id }, builtin, 'deployment')
+    assert.ok(result)
+    assert.equal(result.success, true, result.output)
+    assert.doesNotMatch(result.output, /PRIVATE_SEMANTIC_SOURCE|Hidden recovery/)
+    return result.output
+  }
+  const client = (embeddingModel?: string, fail = false) => ({ embeddingModel,
+    embed: async () => { calls++; if (fail) throw new Error('synthetic embedding failure')
+      return [1, ...Array<number>(EMBEDDING_DIMENSIONS - 1).fill(0)] },
+  }) as unknown as BuiltinToolRuntimeContext['modelClient']
+  builtin.modelClient = client('kb-dispatch-test')
+  assert.match(await search(), /Recovery handbook/)
+  assert.equal(calls, 1, 'one existing embedding call')
+  for (const model of [undefined, 'incompatible-model']) {
+    builtin.modelClient = client(model)
+    const output = await search()
+    assert.doesNotMatch(output, /Recovery handbook/)
+    assert.match(output, /deployment checklist/)
+  }
+  builtin.modelClient = client('kb-dispatch-test', true)
+  const fallback = await search()
+  assert.match(fallback, /deployment checklist/)
+  assert.doesNotMatch(fallback, /Recovery handbook/)
+  builtin.modelClient = undefined
+  assert.match(await search(), /deployment checklist/)
 })

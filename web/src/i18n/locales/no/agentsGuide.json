@@ -400,7 +400,8 @@
       "En agent hører til ett team. Andre team i organisasjonen din ser aldri den, samtalene den har, eller dokumentene den har.",
       "Ingen andre ser dine private agenter, heller ikke eiere og administratorer i organisasjonen.",
       "Hver e-post en agent skriver, venter på at en person trykker på <strong>Send</strong>.",
-      "For å snakke med agenter, styre arbeidet deres og svare på det de spør om, se <conversations>å jobbe med en agent</conversations>."
+      "For å snakke med agenter, styre arbeidet deres og svare på det de spør om, se <conversations>å jobbe med en agent</conversations>.",
+      "En tilkoblet app som ChatGPT eller Claude kan endre en agent for deg når du tillater <strong>Opprett og endre agenter</strong>; se <connectAgents>Endre en agent fra en tilkoblet app</connectAgents>."
     ]
   }
 }

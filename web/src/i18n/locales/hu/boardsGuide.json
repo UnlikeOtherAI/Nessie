@@ -196,6 +196,22 @@
       "Az az oszlop, amelynek jegyeit egy ügynök átveszi, az <strong>Ügynöki munkafolyamat</strong> feliratot és az ügynök nevét mutatja. Az ügynök által végzett munkán lévő kártya ezt jelzi, a jegy pedig az ügynök haladását. A jegy Kész oszlopba helyezése vagy újra hozzárendelése véget vet az ügynök munkájának rajta. Új munkát csak egy személy táblán végzett művelete indíthat; ügynök soha nem indul el magától."
     ]
   },
+  "startedWork": {
+    "title": "Amikor egy ügynök elkezdi a jegyedet",
+    "text": [
+      "Amikor jegyet rendelsz egy ügynökhöz, vagy olyan oszlopba mozgatod, amely elindítja az ügynök munkáját, az ügynök a vele folytatott beszélgetésedben egy <strong>Munka elindult</strong> kártyát küld neked."
+    ],
+    "items": [
+      "A kártyán látható a jegy, a munka állapota és a <strong>Munkaszál megnyitása</strong>, ahol az ügynök közzéteszi a haladását. A megnyitáshoz válaszd ki a jegyet.",
+      "Kérdezd az ügynököt a munkáról ugyanabban a beszélgetésben. Emlékszik, hogy elküldte a kártyát.",
+      "A privát ügynök csak a tulajdonosának szól.",
+      "Az ügynök addig birtokolja a jegyet, amíg az el nem készül. Amíg a munka folyamatban van, legalább óránként ellenőrzi.",
+      "Ha a munkához számítógép kell, és az ügynök számára nincs elérhető, a jegyen megírja, mi hiányzik, és egy órán belül újra próbálkozik."
+    ],
+    "after": [
+      "A számítógépeiden végzett kódolási munka, beleértve azt is, melyik kódolóügynököt használja, a <development>Fejlesztés</development> részben található."
+    ]
+  },
   "words": {
     "title": "A szavak jelentése",
     "items": [

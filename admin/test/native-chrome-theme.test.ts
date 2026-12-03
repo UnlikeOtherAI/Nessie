@@ -44,6 +44,25 @@ test('native chat uses work-surface links and controls alongside navigation sele
     link: '#85445f', danger: '#971a37', warning: '#894b20', contentSelection: '#f9e6ef', selection: '#524052',
     contentAccent: '', contentOnAccent: '',
     navDanger: '', navWarning: '', navDivider: '', navControlSurface: '', navControlPressed: '',
+    success: '', warningFill: '', dangerFill: '', navSuccess: '', navWarningFill: '', navDangerFill: '',
+    navDangerSoft: '', navMuted: '',
+  })
+})
+
+test('native lists read presence and unread fills from the navigation scope, conversations from the work surface', () => {
+  const work = palette({ '--success': '#15803d', '--warning': '#d97706', '--danger': '#dc2626' })
+  const navigation = palette({
+    '--success': '#4ade80', '--warning': '#fbbf24', '--danger': '#f87171', '--danger-soft': 'rgba(248,113,113,.16)',
+    '--muted': '#9fb0c8',
+  })
+  const colors = readNativeChatColors(work, navigation)
+  assert.deepEqual({
+    success: colors.success, warningFill: colors.warningFill, dangerFill: colors.dangerFill,
+    navSuccess: colors.navSuccess, navWarningFill: colors.navWarningFill, navDangerFill: colors.navDangerFill,
+    navDangerSoft: colors.navDangerSoft, navMuted: colors.navMuted,
+  }, {
+    success: '#15803d', warningFill: '#d97706', dangerFill: '#dc2626', navSuccess: '#4ade80',
+    navWarningFill: '#fbbf24', navDangerFill: '#f87171', navDangerSoft: 'rgba(248,113,113,.16)', navMuted: '#9fb0c8',
   })
 })
 

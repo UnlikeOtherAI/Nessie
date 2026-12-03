@@ -386,7 +386,7 @@
         "clientsSend": "Minden, amit egy ügyfél kap: válasz, első e-mail vagy SMS. Soha nincs bejelölve, hacsak a személy be nem jelöli",
         "websiteTools": "A csapata regisztrált weboldalának oldaleszközei, egy felhőböngészőben működtetve, amelyet Ön irányíthat. Soha nincs bejelölve, hacsak a személy be nem jelöli",
         "agentsRead": "Az Ön által látható ügynökök, azok beállításai és az, hogy melyik al-ügynöknek adnak munkát",
-        "agentsWrite": "Ügynökök létrehozása, utasításaik és modellszintjük módosítása, illetve al-ügynökök adása. Soha nincs bejelölve, hacsak a személy be nem jelöli",
+        "agentsWrite": "Ügynökök létrehozása, valamint a szerkeszthető ügynökök módosítása: beállításaik, utasításaik, képességeik, al-ügynökeik, emlékeik, csapatszobáik, indítóik, eszközeik, felhőböngészőjük és számítógépeik. Soha nincs bejelölve, hacsak a személy be nem jelöli",
         "calendarRead": "A csapat naptára annyiban, amennyit mindenki megmutat belőle, a közös szabad idősávok, valamint az Ön munkaideje és szabadsága",
         "calendarWrite": "Az Ön munkaideje, szabadsága és az, hogy a csapata mit lát a naptárából, valamint megbeszélés ütemezése az Ön naptárában a vendégek meghívásával. Soha nincs bejelölve, hacsak a személy be nem jelöli"
       },

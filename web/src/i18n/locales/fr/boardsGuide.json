@@ -196,6 +196,22 @@
       "Une colonne dont les tickets sont repris par un agent affiche <strong>Flux de travail d’agent</strong> et le nom de l’agent. Une carte sur laquelle travaille un agent l’affiche, et le ticket montre l’avancement de l’agent. Déplacer le ticket vers Terminé, ou le réassigner, met fin au travail de l’agent sur ce ticket. Seule une action d’une personne sur le tableau démarre un nouveau travail ; un agent ne se lance jamais de lui-même."
     ]
   },
+  "startedWork": {
+    "title": "Lorsqu’un agent démarre sur votre ticket",
+    "text": [
+      "Lorsque vous assignez un ticket à un agent, ou que vous le déplacez dans une colonne qui lance le travail de l’agent, celui-ci vous envoie une carte <strong>Travail démarré</strong> dans votre conversation avec lui."
+    ],
+    "items": [
+      "La carte affiche le ticket, l’état du travail et <strong>Ouvrir le fil de travail</strong>, où l’agent publie sa progression. Sélectionnez le ticket pour l’ouvrir.",
+      "Interrogez l’agent sur le travail dans la même conversation. Il se souvient d’avoir envoyé la carte.",
+      "Un agent privé n’informe que son propriétaire.",
+      "L’agent reste responsable du ticket jusqu’à ce qu’il soit terminé. Tant que le travail est en cours, il le vérifie au moins une fois par heure.",
+      "Si le travail nécessite un ordinateur et qu’aucun n’est disponible pour l’agent, il commente le ticket pour indiquer ce qui manque et réessaie dans l’heure."
+    ],
+    "after": [
+      "Le travail de code sur vos ordinateurs, y compris l’agent de code utilisé, est décrit dans <development>Développement</development>."
+    ]
+  },
   "words": {
     "title": "Le sens des termes",
     "items": [

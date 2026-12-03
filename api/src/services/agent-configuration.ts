@@ -28,7 +28,14 @@ export type AgentConfigurationDeps = Pick<RouteDeps,
   'config' | 'fileService' | 'humanAuthority' | 'isAgentAccessibleToActor' | 'ledgerIdentity' | 'prisma'
   | 'subscriptionSecrets'>
 
-export type UpdateAgentBody = z.infer<typeof UpdateAgentBodySchema>
+export type UpdateAgentBody = z.infer<typeof UpdateAgentBodySchema> & {
+  /**
+   * Ordinary tools to set while keeping every other one, merged under the
+   * policy lock (`updateAgentRecord`). Not in the REST body: the Access tab
+   * sends the whole policy; the MCP `nessie_agent_access_set` tool sends this.
+   */
+  toolPolicyChanges?: Record<string, boolean>
+}
 
 export const updateAgentForPerson = async (
   deps: AgentConfigurationDeps,

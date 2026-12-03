@@ -196,6 +196,22 @@
       "Kolona čije tikete agent preuzima prikazuje <strong>Tok rada agenta</strong> i ime agenta. Kartica na kojoj agent radi to prikazuje, a tiket prikazuje napredak agenta. Pomjeranje tiketa u Završeno, ili njegovo ponovno dodjeljivanje, završava rad agenta na njemu. Samo radnja osobe na tabli pokreće novi rad; agent nikad ne pokreće sam sebe."
     ]
   },
+  "startedWork": {
+    "title": "Kad agent počne raditi na vašem tiketu",
+    "text": [
+      "Kad tiket dodijelite agentu ili ga pomjerite u kolonu koja pokreće rad agenta, agent vam u vašem razgovoru s njim šalje karticu <strong>Rad je započet</strong>."
+    ],
+    "items": [
+      "Kartica prikazuje tiket, status rada i <strong>Otvori nit rada</strong>, gdje agent objavljuje svoj napredak. Tiket otvarate tako što ga odaberete.",
+      "Pitajte agenta o radu u istom razgovoru. Sjeća se da je poslao karticu.",
+      "Privatni agent govori samo svom vlasniku.",
+      "Agent posjeduje tiket dok nije završen. Dok je rad u toku, provjerava ga najmanje jednom na sat.",
+      "Ako rad treba računar, a nijedan nije dostupan agentu, agent na tiketu komentariše šta nedostaje i pokušava ponovo unutar sata."
+    ],
+    "after": [
+      "Programerski rad na vašim računarima, uključujući to koji programski agent se koristi, opisan je u <development>Razvoju</development>."
+    ]
+  },
   "words": {
     "title": "Šta znače riječi",
     "items": [

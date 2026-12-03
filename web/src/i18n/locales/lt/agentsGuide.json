@@ -400,7 +400,8 @@
       "Agentas priklauso vienai komandai. Kitos jūsų organizacijos komandos niekada nemato jo, jo pokalbių ar dokumentų.",
       "Niekas kitas nemato jūsų privačių agentų, įskaitant organizacijos savininkus ir administratorius.",
       "Kiekvienas agento parašytas laiškas laukia, kol žmogus paspaus <strong>Siųsti</strong>.",
-      "Kaip kalbėtis su agentais, valdyti jų darbą ir atsakyti į jų klausimus, žr. <conversations>darbas su agentu</conversations>."
+      "Kaip kalbėtis su agentais, valdyti jų darbą ir atsakyti į jų klausimus, žr. <conversations>darbas su agentu</conversations>.",
+      "Prijungta programa, pavyzdžiui, ChatGPT ar Claude, gali už jus pakeisti agentą, kai leidžiate <strong>Kurti ir keisti agentus</strong>; žr. <connectAgents>Pakeiskite agentą iš prijungtos programos</connectAgents>."
     ]
   }
 }

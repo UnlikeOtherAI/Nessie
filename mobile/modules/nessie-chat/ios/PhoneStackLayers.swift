@@ -239,19 +239,13 @@ extension PhoneStackHost {
     switch id {
     case "navigate":
       guard value.hasPrefix("/") else { return }
-      if ChannelsRoute.isNative(value) { openFromHome(value) } else { send(home.api.owner, "present-web", value, nil) }
+      if ChatPath.canOpenFromChannels(value) { openFromHome(value) } else { send(home.api.owner, "present-web", value, nil) }
     case "back", "close":
       if let screen, screens.last === screen { show(Array(screens.dropLast()), animated: true) }
     case "present-web":
       send(home.api.owner, id, value.isEmpty ? (screen?.path ?? "/channels") : value, nil)
-    case "present-message":
-      // channel/thread/root/message: open that conversation natively.
-      let parts = value.split(separator: "/").map(String.init)
-      guard parts.count == 4, parts.allSatisfy({ UUID(uuidString: $0) != nil }) else { return }
-      let room = "/channels/" + parts[0] + "/threads/" + parts[1]
-      openFromHome(parts[2] == parts[3] ? room : room + "/replies/" + parts[2])
     default:
-      // Sections, sheets and anything else that is still a web screen.
+      // The web presenter validates present-message and opens that exact card, including replies.
       send(home.api.owner, id, value, nil)
     }
   }

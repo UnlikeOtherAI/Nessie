@@ -25,7 +25,7 @@
       "<strong>Interval</strong> — elke zoveel minuten, vanaf een eerste run die je kiest, eventueel tot een tijdstip dat je instelt bij <strong>Stoppen na</strong>.",
       "<strong>Gebeurtenis</strong> — wanneer er iets gebeurt in Nessie, zoals een taak die van status verandert, een workflow die eindigt, een nieuwe reactie op de Facebook-pagina of het Instagram-account van het team, of ontvangers die een nieuwsbrief openen.",
       "<strong>Webhook</strong> — wanneer een andere dienst Nessie aanroept met de eigen sleutel van deze trigger.",
-      "<strong>Ticketwijziging</strong> — wanneer iemand een ticket in een kolom voor het starten van werk zet. Elk ticket krijgt zijn eigen werkthread.",
+      "<strong>Ticketwijziging</strong> — wanneer iemand een ticket aan de agent toewijst of het in een kolom voor het starten van werk zet. Elk ticket krijgt zijn eigen werkthread, en de agent stuurt die persoon een kaartje <strong>Werk gestart</strong> in hun gesprek met hem.",
       "<strong>Documentwijziging</strong> — nadat iemand een projectdocument heeft opgeslagen dat de agent volgt. Hij bekijkt de wijziging in een thread.",
       "<strong>E-mail ontvangen</strong> — wanneer post in een postbus binnenkomt: <strong>E-mail beoordelen</strong>, <strong>Antwoord voorbereiden</strong> of <strong>Automatisch antwoorden</strong>.",
       "<strong>Handmatig</strong> — alleen wanneer iemand op <strong>Nu uitvoeren</strong> drukt."

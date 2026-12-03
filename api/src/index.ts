@@ -95,10 +95,15 @@ export const buildApp = async (
   // Jev on the same Ledger route, for memory capture's extraction gate.
   let decisionClient: import('@nessie/runtime').DecisionModelClient | undefined
   let ledgerIdentity: import('@nessie/runtime').LedgerIdentityService | null = null
+  const proxies = createFastifyTrustProxyConfig(config.api.trustedProxyHops, config.api.trustedProxyPeers)
   const app = Fastify({
-    trustProxy: createFastifyTrustProxyConfig(config.api.trustedProxyHops),
+    trustProxy: proxies.trustProxy,
     logger: createApiLoggerOptions(),
   })
+  if (proxies.refresh) {
+    app.addHook('onReady', proxies.refresh)
+    app.addHook('onRequest', proxies.refresh)
+  }
   registerApiErrorHandler(app)
   registerApiErrorReporting(app)
   registerRawBodyJsonParser(app)

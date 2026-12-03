@@ -386,7 +386,7 @@
         "clientsSend": "Orice primește un client: un răspuns, un prim e-mail sau un SMS. Nu se bifează niciodată decât dacă persoana îl bifează",
         "websiteTools": "Instrumentele de pagină ale site-ului înregistrat al echipei dvs., operate într-un browser găzduit pe care îl puteți controla. Nu se bifează niciodată decât dacă persoana îl bifează",
         "agentsRead": "Agenții pe care îi vedeți, modul în care este configurat fiecare și subagenții cărora le dă lucru",
-        "agentsWrite": "Crearea agenților, schimbarea instrucțiunilor și a nivelului de model ai acestora și darea de subagenți. Nu se bifează niciodată decât dacă persoana îl bifează",
+        "agentsWrite": "Crearea agenților și modificarea celor pe care îi puteți edita: setările, instrucțiunile, competențele, subagenții, amintirile, camerele de echipă, declanșatorii, instrumentele, browserul în cloud și computerele. Niciodată bifat decât dacă persoana îl bifează",
         "calendarRead": "Calendarul echipei dvs., așa cum îl arată fiecare persoană, când sunt liberi toți împreună, precum și programul dvs. de lucru și concediile dvs",
         "calendarWrite": "Programul dvs. de lucru, concediile și ce vede echipa din calendarul dvs., precum și programarea unei întâlniri în calendarul dvs., care trimite invitații invitaților. Nu se bifează niciodată decât dacă persoana îl bifează"
       },

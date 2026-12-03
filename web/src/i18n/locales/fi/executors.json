@@ -38,6 +38,20 @@
       "lastAdmin": "Jakaminen projektin tai koko tiimin kanssa antaa myös tiimin ylläpitäjille oikeuden hallita konetta. Organisaation omistaminen ei yksinään anna pääsyä kenenkään henkilökohtaiselle tietokoneelle, eikä tiimiin yhdistetty kone näy koskaan toisessa. Koneen käyttäminen ei avaa kenenkään muun keskusteluja siellä."
     }
   },
+  "ownerControl": {
+    "title": "Pidä tietokoneesi hallinnassasi",
+    "text": [
+      "Yhdistämäsi tietokone pysyy hallinnassasi niin kauan kuin jokin Nessie-kirjautumisistasi on voimassa. Se ei riipu kirjautumisesta, jolla yhdistit sen, ja kun se on verkossa, se uusii oman yhteytensä.",
+      "Nämä kuitenkin päättävät hallintasi: kirjautuminen ulos kaikkialta, salasanan tai kaksivaiheisen kirjautumisen vaihtaminen, tiimistä poistuminen ja tietokoneen poistaminen."
+    ],
+    "steps": [
+      "Avaa tietokone kohdassa <strong>Järjestelmänvalvoja</strong> › <strong>Tietokoneet</strong>.",
+      "Jos sen sivulla lukee, ettei Nessie voi vahvistaa, että omistat sen yhä, valitse <strong>Vahvista, että se on minun</strong>."
+    ],
+    "after": [
+      "Ennen joulukuuta 2026 yhdistetty tietokone tarvitsee tämän kerran. Samoin mikä tahansa tietokone sen jälkeen, kun olet kirjautunut ulos kaikkialta tai vaihtanut salasanasi tai kaksivaiheisen kirjautumisen. Painikkeen näkee vain sinä omistajana."
+    ]
+  },
   "operations": {
     "heading": "Mitä agentti todella voi tehdä sillä",
     "intro": "Toimintojen sanasto on kiinteä koodissa, eikä sitä määritetä käyttöönottokohtaisesti. Se jakautuu kahtia, ja jako määrää, mitä sinun täytyy asentaa: jotkin toiminnot Nessie Computer palvelee omasta väliaikaishakemistostaan ilman virtuaalikonetta, ja loput tarvitsevat isännällä istuntokohtaisen vierasvirtuaalikoneen.",

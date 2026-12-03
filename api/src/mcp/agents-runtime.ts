@@ -1,3 +1,7 @@
+import { ExecutorError } from '@nessie/executor-manage'
+import { PlatformSkillError } from '@nessie/knowledge'
+import { RememberRequestError } from '@nessie/memory'
+import { CatalogContentReviewError } from '@nessie/runtime'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import {
   AgentModelSelectionError,
@@ -8,16 +12,22 @@ import {
   type ExportedAgentPackage,
   type SubAgentTemplateDeps,
 } from '@nessie/team-admin'
+import type { FastifyBaseLogger } from 'fastify'
 
 import { createAgentStoreDeps } from '../routes/agent-store.js'
+import { applyExecutorAgentAccessChange } from '../routes/executor-agent-access-change.js'
 import type { createKnowledgeAccess } from '../routes/knowledge-base-access.js'
 import type { RouteDeps } from '../routes/types.js'
+import { AgentChannelBindingError } from '../services/agent-channel-bindings.js'
 import { updateAgentForPerson, type UpdateAgentBody } from '../services/agent-configuration.js'
 import { readAgentCoreForPerson } from '../services/agent-core-read.js'
 import { agentModelTierSourcesFor } from '../services/agent-model-tier-sources.js'
 import { createAgentForPerson, type CreateAgentBody } from '../services/agent-creation.js'
 import { AgentEditAuthorityError } from '../services/agent-management.js'
+import { AgentMemoryError, type AgentMemoriesDeps } from '../services/agent-memories.js'
+import { AgentToolGrantError, setAgentExplicitToolGrantsAsPerson } from '../services/agent-tool-grants.js'
 import { AgentToolPolicyError } from '../services/agent-tool-policy.js'
+import { AgentTriggerWriteError, type AgentTriggerWriteDeps } from '../services/agent-trigger-writes.js'
 import { AgentManagementError } from '../services/agents.js'
 import { LocalInferenceBindingError } from '../services/local-inference-bindings.js'
 
@@ -39,11 +49,23 @@ export type McpAgentsRuntime = {
   subAgentDeps: (actor: AuthorizedActionContext) => SubAgentTemplateDeps
   /** `GET /api/agents/:agentId/package`'s function: the agent and its sub-agents as a package. */
   exportPackage: (actor: AuthorizedActionContext, agentId: string) => Promise<ExportedAgentPackage>
+  /** `PATCH /api/mcp/tools/policy-targets/:agentId`'s function: explicit grants, all or nothing. */
+  setToolGrants: (actor: AuthorizedActionContext, agentId: string,
+    entries: ReadonlyArray<{ toolRegistryEntryId: string; enabled: boolean }>) =>
+    ReturnType<typeof setAgentExplicitToolGrantsAsPerson>
+  /** `PUT /api/accounts/computer:<id>/agents/<agentId>`'s sequence: assign a computer or take it away. */
+  setComputerAccess: (actor: AuthorizedActionContext,
+    input: { agentId: string; executorId: string; state: 'allowed' | 'denied' }) => Promise<void>
+  /** What the trigger routes read and write with. */
+  triggers: AgentTriggerWriteDeps
+  /** The memory service connection the Memories routes use; null where none is configured. */
+  memories: AgentMemoriesDeps | null
 }
 
 export const createMcpAgentsRuntime = (
   deps: RouteDeps,
   coreKnowledge: ReturnType<typeof createKnowledgeAccess>,
+  extras: { log?: FastifyBaseLogger; memories?: AgentMemoriesDeps | null } = {},
 ): McpAgentsRuntime => ({
   core: (actor, agentId) => readAgentCoreForPerson(deps, coreKnowledge, actor, agentId),
   exportPackage: (actor, agentId) => exportAgentPackage(deps.prisma, createAgentStoreDeps(deps), actor, agentId),
@@ -60,6 +82,13 @@ export const createMcpAgentsRuntime = (
     models: agentModelTierSourcesFor(deps, actor),
   }),
   update: (actor, agentId, body) => updateAgentForPerson(deps, coreKnowledge, actor, agentId, body),
+  setToolGrants: (actor, agentId, entries) => setAgentExplicitToolGrantsAsPerson(deps, actor, agentId, entries),
+  setComputerAccess: async (actor, input) => {
+    if (!extras.log) throw new Error('Computer access changes need the process logger')
+    await applyExecutorAgentAccessChange(deps, extras.log, actor, input)
+  },
+  triggers: deps,
+  memories: extras.memories ?? null,
 })
 
 export const AGENTS_UNAVAILABLE = {
@@ -67,22 +96,36 @@ export const AGENTS_UNAVAILABLE = {
   error: 'Agents cannot be managed on this deployment right now.',
 } as const
 
+type Refusal = { code: string; error: string; details?: unknown }
+
 /**
  * A named refusal of the agent services, as a result a program can read and
  * act on. Anything else is a fault and is thrown.
  */
-const agentRefusal = (error: unknown): { code: string; error: string } => {
+const agentRefusal = (error: unknown): Refusal => {
   if (error instanceof AgentSpecialistError || error instanceof SpecialistAuthorityUnavailableError
     || error instanceof AgentManagementError || error instanceof AgentModelSelectionError
-    || error instanceof AgentEditAuthorityError || error instanceof AgentToolPolicyError
-    || error instanceof LedgerAgentModelCatalogError || error instanceof LocalInferenceBindingError) {
+    || error instanceof AgentEditAuthorityError || error instanceof LedgerAgentModelCatalogError
+    || error instanceof LocalInferenceBindingError || error instanceof ExecutorError
+    || error instanceof AgentChannelBindingError || error instanceof AgentMemoryError) {
     return { code: error.code, error: error.message }
+  }
+  if (error instanceof AgentToolPolicyError || error instanceof AgentToolGrantError
+    || error instanceof AgentTriggerWriteError) {
+    return { code: error.code, error: error.message, ...(error.details ? { details: error.details } : {}) }
+  }
+  if (error instanceof PlatformSkillError || error instanceof CatalogContentReviewError) {
+    return { code: 'AGENT_SKILL_ERROR', error: error.message }
+  }
+  if (error instanceof RememberRequestError) {
+    return { code: `MEMORY_${error.failure.toUpperCase()}`,
+      error: 'The memory service could not answer this request. Try again shortly.' }
   }
   throw error
 }
 
 /** Run an agent call, answering a named refusal as a result. */
-export const agentsCall = async <T>(work: () => Promise<T>): Promise<T | { code: string; error: string }> => {
+export const agentsCall = async <T>(work: () => Promise<T>): Promise<T | Refusal> => {
   try {
     return await work()
   } catch (error) {

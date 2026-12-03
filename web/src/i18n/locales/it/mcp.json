@@ -386,7 +386,7 @@
         "clientsSend": "Qualsiasi cosa riceva un cliente: una risposta, una prima email o un messaggio di testo. Mai selezionato a meno che non lo selezioni la persona",
         "websiteTools": "Gli strumenti di pagina del sito web registrato del tuo team, gestiti in un browser ospitato che puoi controllare. Mai selezionato a meno che non lo selezioni la persona",
         "agentsRead": "Gli agenti che puoi vedere, come è impostato ciascuno e a quali sottoagenti affida lavoro",
-        "agentsWrite": "Creare agenti, cambiare le loro istruzioni e il livello di modello e assegnare loro sottoagenti. Mai spuntato se la persona non lo spunta",
+        "agentsWrite": "Creare agenti e modificare quelli che puoi modificare: le loro impostazioni, istruzioni, competenze, sotto-agenti, memorie, stanze del team, trigger, strumenti, browser cloud e computer. Mai selezionato a meno che la persona non lo selezioni",
         "calendarRead": "Il calendario del tuo team per quanto ciascuno lo mostra, quando le persone sono libere insieme, e il tuo orario di lavoro e le tue assenze",
         "calendarWrite": "Il tuo orario di lavoro, le tue assenze e ciò che il team vede del tuo calendario, e la pianificazione di una riunione nel tuo calendario, che invita i suoi partecipanti. Mai spuntato se la persona non lo spunta"
       },

@@ -196,6 +196,22 @@
       "O coloană ale cărei tichete le preia un agent arată <strong>Fluxul de lucru al agentului</strong> și numele agentului. Un card pe care lucrează un agent îl arată, iar tichetul arată progresul agentului. Mutarea tichetului în Gata sau reatribuirea lui încheie lucrul agentului la el. Doar o acțiune a unei persoane pe panou pornește lucru nou; un agent nu se pornește niciodată singur."
     ]
   },
+  "startedWork": {
+    "title": "Când un agent începe pe tichetul dumneavoastră",
+    "text": [
+      "Când atribuiți un tichet unui agent sau îl mutați într-o coloană care pornește lucrul agentului, agentul vă trimite un card <strong>Lucru început</strong> în conversația dumneavoastră cu el."
+    ],
+    "items": [
+      "Cardul arată tichetul, starea lucrului și <strong>Deschideți firul de lucru</strong>, unde agentul publică progresul. Selectați tichetul pentru a-l deschide.",
+      "Întrebați agentul despre lucru în aceeași conversație. Își amintește că a trimis cardul.",
+      "Un agent privat le spune doar proprietarului său.",
+      "Agentul răspunde de tichet până când este terminat. Cât timp lucrul este în desfășurare, îl verifică cel puțin o dată pe oră.",
+      "Dacă lucrul are nevoie de un computer și niciunul nu este disponibil agentului, el comentează pe tichet ce lipsește și încearcă din nou în decurs de o oră."
+    ],
+    "after": [
+      "Lucrul de programare pe computerele dumneavoastră, inclusiv agentul de programare folosit, este descris în <development>Dezvoltarea</development>."
+    ]
+  },
   "words": {
     "title": "Ce înseamnă cuvintele",
     "items": [

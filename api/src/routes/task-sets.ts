@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import type { FastifyInstance } from 'fastify'
+import type { FastifyInstance, RouteHandlerMethod } from 'fastify'
 import { z } from 'zod'
 import {
   TaskSetActionSchema, TaskSetCreateSchema, TaskSetItemInputSchema,
@@ -21,7 +21,7 @@ export const registerTaskSetRoutes = (app: FastifyInstance, deps: RouteDeps): vo
     modelConfig: deps.config.model, ledgerIdentity: deps.ledgerIdentity }
   const route = (
     method: 'GET' | 'POST' | 'PATCH', url: string,
-    handler: Parameters<FastifyInstance['route']>[0]['handler'],
+    handler: RouteHandlerMethod,
   ): void => { app.route({ method, url, handler, errorHandler: (error, _request, reply) => {
     if (error instanceof TaskSetError) return sendApiError(reply, error.statusCode, error.code, error.message)
     throw error

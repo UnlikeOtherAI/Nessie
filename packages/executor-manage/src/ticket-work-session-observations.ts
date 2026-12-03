@@ -45,19 +45,20 @@ const lockWork = (tx: Prisma.TransactionClient, workId: string) =>
 
 /**
  * A session this ticket started, onto its record once, with where and when it
- * started (`session_origins`): the machine it runs on and the policy whose
- * owner context it was started under.
+ * started (`session_origins`): the machine it runs on, the policy whose owner
+ * context it was started under, and `reviewer` for the ticket's review session.
  */
 export const appendTicketWorkSession = async (
   prisma: Client,
   input: {
     executorId: string; now?: Date; policyId?: string; actorUserId?: string;
-    contextId?: string; sessionId: string; workId: string
+    contextId?: string; role?: 'reviewer'; sessionId: string; workId: string
   },
 ): Promise<void> => {
   const origin = JSON.stringify(ticketWorkSessionOriginEntry(input.sessionId, {
     executorId: input.executorId, ...(input.policyId ? { policyId: input.policyId } : {}),
     ...(input.actorUserId ? { actorUserId: input.actorUserId, contextId: input.contextId } : {}),
+    ...(input.role ? { role: input.role } : {}),
     startedAt: input.now ?? new Date(),
   }))
   await prisma.$executeRaw(Prisma.sql`

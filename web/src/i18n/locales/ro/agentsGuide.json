@@ -400,7 +400,8 @@
       "Un agent aparține unei singure echipe. Celelalte echipe din organizația dvs. nu văd niciodată agentul, conversațiile sau documentele lui.",
       "Nimeni altcineva nu vede agenții dvs. privați, inclusiv proprietarii și administratorii organizației.",
       "Fiecare e-mail scris de un agent așteaptă ca o persoană să apese <strong>Trimite</strong>.",
-      "Pentru a vorbi cu agenții, a le direcționa lucrul și a răspunde la ce vă cer, vedeți <conversations>lucrul cu un agent</conversations>."
+      "Pentru a vorbi cu agenții, a le direcționa lucrul și a răspunde la ce vă cer, vedeți <conversations>lucrul cu un agent</conversations>.",
+      "O aplicație conectată, precum ChatGPT sau Claude, vă poate modifica un agent după ce permiteți <strong>Creați și modificați agenți</strong>; vedeți <connectAgents>Modificați un agent dintr-o aplicație conectată</connectAgents>."
     ]
   }
 }

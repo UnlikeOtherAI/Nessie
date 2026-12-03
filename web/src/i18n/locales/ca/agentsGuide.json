@@ -400,7 +400,8 @@
       "Un agent pertany a un sol equip. Els altres equips de la teva organització mai no el veuen, ni les seves converses ni els seus documents.",
       "Ningú més no veu els teus agents privats, ni tan sols els propietaris i administradors de l'organització.",
       "Cada correu que escriu un agent espera que una persona premi <strong>Envia</strong>.",
-      "Per parlar amb els agents, dirigir la seva feina i respondre el que demanen, consulta <conversations>treballar amb un agent</conversations>."
+      "Per parlar amb els agents, dirigir la seva feina i respondre el que demanen, consulta <conversations>treballar amb un agent</conversations>.",
+      "Una aplicació connectada com ChatGPT o Claude pot canviar un agent per tu un cop permetis <strong>Crear i canviar agents</strong>; consulta <connectAgents>Canvia un agent des d’una aplicació connectada</connectAgents>."
     ]
   }
 }

@@ -55,6 +55,7 @@ export const authorizationTeamsProgress = async (
 ): Promise<AuthorizationTeamsProgress | null> => {
   const request = await prisma.agentAuthorizationRequest.findFirst({
     select: {
+      allTeams: true,
       approvedScopes: true,
       approvedTeamId: true,
       approvedUoaIdentity: true,
@@ -74,7 +75,9 @@ export const authorizationTeamsProgress = async (
     homeTeamRefs: [request.approvedTeamId, ...(homeUoaTeam ? [homeUoaTeam] : [])],
     mailRead: request.approvedScopes.includes('mail_read'),
     recorded: ids.map((id) => ({ id, name: names.get(id) ?? '' })),
-    remaining: pendingTeamsOf(request.pendingTeams),
+    // Older clients queued every team for mailbox review on account-wide approvals.
+    // Finish with the mailbox selections already recorded.
+    remaining: request.allTeams ? [] : pendingTeamsOf(request.pendingTeams),
   }
 }
 

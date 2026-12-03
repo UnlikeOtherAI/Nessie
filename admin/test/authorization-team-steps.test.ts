@@ -5,7 +5,6 @@ import type { MeResponse } from '@nessie/schemas'
 import {
   homeTeamToReturnTo,
   nextAuthorizationTeamStep,
-  otherAccessibleTeams,
   switchAttemptKey,
 } from '../src/components/features/paired-agents/authorization-team-steps.js'
 
@@ -31,10 +30,6 @@ const meIn = (activeTeamId: string, localTeamId: string) => ({
 
 const pendingB = { organizationRef: 'org-1', teamRef: 'team-b' }
 const pendingC = { organizationRef: 'org-1', teamRef: 'team-c' }
-
-test('the screen offers the other teams of the signed-in account', () => {
-  assert.deepEqual(otherAccessibleTeams(meIn('team-a', 'local-a')).map((team) => team.teamId), ['team-b', 'team-c', 'team-x'])
-})
 
 test('in a chosen team, it is added; otherwise the next one is switched into', () => {
   const none = new Set<string>()

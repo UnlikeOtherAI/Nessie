@@ -30,6 +30,9 @@ struct ChannelsHomeData {
   var attention: ChatValue = .null
   var threadsUnread = 0
   var presence: [String: ChatValue] = [:]
+  /// The integrated products and the surfaces they declare, read beside the menu. A product that
+  /// declares a chat assistant gets a row of its own under the viewer's conversation.
+  var products: [ChatValue] = []
   /// Whether the computer a local agent runs on answers now, by agent. Read beside the menu,
   /// one agent at a time, as the web's `AgentAvailability` does: an ordinary agent has no entry.
   var availability: [String: Availability] = [:]
@@ -37,6 +40,46 @@ struct ChannelsHomeData {
   struct Availability: Equatable {
     let state: String
     let until: Date
+  }
+
+  /// A product's own assistant, pinned in Direct messages as `useSidebarDms` pins it: the room is
+  /// the product's external-agent channel, found by the product's name.
+  struct ProductAssistant {
+    let slug: String
+    let label: String
+    let glyph: String
+    let room: ChatValue
+  }
+
+  /// Whether a surface's requirements hold for the live product, every clause ANDed
+  /// (`collectProductSurfaces`).
+  private static func meets(_ product: ChatValue, _ requires: ChatValue) -> Bool {
+    if requires["linked"].yes && product["accountLink"]["status"].text != "linked" { return false }
+    if requires["teamEnabled"].yes && !product["teamEnablement"]["enabled"].yes { return false }
+    let capability = requires["capability"].text
+    if !capability.isEmpty && !product["capabilities"].items.contains(.string(capability)) { return false }
+    if requires["connectorActive"].yes && product["mcpInstallation"]["lifecycleState"].text != "active" {
+      return false
+    }
+    return true
+  }
+
+  /// The product assistants that are live and already have their room; one whose room is not set
+  /// up yet does not appear, as on the web.
+  var productAssistants: [ProductAssistant] {
+    products.flatMap { product -> [ProductAssistant] in
+      product["surfaces"].items.compactMap { surface in
+        guard surface["type"].text == "chat_assistant", Self.meets(product, surface["requires"]),
+          let room = channels.first(where: {
+            kind($0) == "external_agent" && $0["label"].text == product["name"].text
+          })
+        else { return nil }
+        let label = surface["label"].text
+        return ProductAssistant(slug: surface["productSlug"].text.nilIfEmpty ?? product["slug"].text,
+          label: label, glyph: surface["iconGlyph"].text.nilIfEmpty ?? String(label.prefix(1)).uppercased(),
+          room: room)
+      }
+    }
   }
 
   /// An agent that runs on a person's computer rather than with a hosted provider.
@@ -78,6 +121,7 @@ struct ChannelsHomeData {
     async let attention = try? api.get("/api/alerts/summary")
     async let activity = try? api.get("/api/threads/activity?unread=true")
     async let presence = try? api.get("/api/presence")
+    async let products = try? api.get("/api/integrations/products")
     var data = Self()
     data.me = try await me
     data.channels = try await channels.items
@@ -89,8 +133,23 @@ struct ChannelsHomeData {
     data.locked = await locked?.items ?? []
     data.attention = await attention ?? .null
     data.threadsUnread = await activity?["unreadTotal"].count ?? 0
-    for entry in await presence?["users"].items ?? [] { data.presence[entry["userId"].text] = entry }
+    data.presence = Self.presenceByUser(await presence)
+    data.products = await products?.items ?? []
     return data
+  }
+
+  static func presenceByUser(_ list: ChatValue?) -> [String: ChatValue] {
+    var byUser: [String: ChatValue] = [:]
+    for entry in list?["users"].items ?? [] { byUser[entry["userId"].text] = entry }
+    return byUser
+  }
+
+  /// A person's presence, as the web's `PresenceProvider` reports it: the server's entry, offline
+  /// when there is none. The viewer is online while they use the app, unless they chose Away.
+  func presenceState(of person: String) -> String {
+    let entry = presence[person]
+    guard person == viewerID else { return entry?["state"].text.nilIfEmpty ?? "offline" }
+    return entry?["manualState"].text == "away" ? "away" : "online"
   }
 
   var viewerID: String { me["user"]["id"].text }
@@ -103,7 +162,7 @@ struct ChannelsHomeData {
       teamPhoto: team["avatarImageUrl"].text,
       userName: me["user"]["displayName"].text,
       userPhoto: viewer?["avatarUrl"].text.nilIfEmpty ?? me["user"]["avatarUrl"].text,
-      presence: presence[viewerID]?["state"].text.nilIfEmpty ?? "active")
+      presence: presenceState(of: viewerID))
   }
 
   /// The team this session is on: UOA's directory entry, else the membership row (`admin/src/lib/teams.ts`).
@@ -158,17 +217,31 @@ private func isProjectOwned(_ channel: ChatValue) -> Bool {
 }
 private func unread(_ channel: ChatValue?) -> Int { channel?["unreadCount"].count ?? 0 }
 
-/// What a row or header does when tapped. Starring lives on the conversation's own bar.
+/// What "mark as read" covers: the thread activity, or the messages of some rooms or projects.
+enum HomeReadScope {
+  case threads
+  case messages(channels: [String], projects: [String])
+}
+
+/// What a row or header does when tapped, or when its long-press menu is used.
 enum HomeAction {
   case open(ChannelsHomeData.Destination)
   case toggle(String)
   case create(String)
+  case markRead(HomeReadScope)
+  /// Star or unstar a person, agent, project or room; `room` is the conversation an older
+  /// preference may have starred in its place.
+  case star(type: String, id: String, room: String?, on: Bool)
+  /// A page the app does not draw itself.
+  case web(String)
 }
 
 /// The home's rows as the menu column draws them, and what each control does.
 struct ChannelsHomeMenu {
   var column: MenuColumn
   var actions: [String: HomeAction]
+  /// What a long press on a row offers, by row, as the web's row menu does.
+  var context: [String: [MenuContextItem]] = [:]
 }
 
 extension ChannelsHomeData {
@@ -176,6 +249,7 @@ extension ChannelsHomeData {
   func menu(collapsed: Set<String>, now: Date = Date()) -> ChannelsHomeMenu {
     var entries: [MenuEntry] = []
     var actions: [String: HomeAction] = [:]
+    var context: [String: [MenuContextItem]] = [:]
     let channelByID = Dictionary(channels.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
 
     // Starred: preferences first, then favorites, deduped by type and id.
@@ -224,6 +298,8 @@ extension ChannelsHomeData {
       starredUsers.contains(id) || dm(of: id).map { starredChannels.contains($0.id) } == true
     }
 
+    let productAssistants = self.productAssistants
+    let productRooms = Set(productAssistants.map { $0.room.id })
     let assistantRoom = channels.first(where: isAssistantRoom)
     let assistantAgent: ChatValue = assistant["agent"].id.isEmpty
       ? agents.first { $0["agentKind"].text == "personal_assistant" } ?? .null : assistant["agent"]
@@ -261,11 +337,37 @@ extension ChannelsHomeData {
         selected: nil, ancestor: nil, emphasized: nil, starred: nil, presence: nil, accessories: nil, commands: [],
         reorder: nil, reorderGroup: nil)
     }
+    /// The actions a long press offers on a row or header: mark what is waiting read, star or
+    /// unstar, and a project's settings. Nothing is offered that would do nothing.
+    func contextual(_ entry: MenuEntry, read: HomeReadScope? = nil,
+      pending: Int? = nil, star: (type: String, id: String, room: String?)? = nil,
+      settings project: String? = nil) -> MenuEntry
+    {
+      var items: [MenuContextItem] = []
+      if let read, (pending ?? (entry.unread == nil ? 0 : 1)) > 0 {
+        actions[entry.id + "#read"] = .markRead(read)
+        items.append(MenuContextItem(id: entry.id + "#read", label: L("Mark all as read"), symbol: "checkmark.circle"))
+      }
+      if let star {
+        let on = starred.contains { $0.type == star.type && $0.id == star.id }
+          || star.room.map { starredChannels.contains($0) } == true
+        actions[entry.id + "#star"] = .star(type: star.type, id: star.id, room: star.room, on: !on)
+        items.append(MenuContextItem(id: entry.id + "#star", label: L(on ? "Remove from Starred" : "Add to Starred"),
+          symbol: on ? "star.slash" : "star"))
+      }
+      if let project {
+        actions[entry.id + "#settings"] = .web("/projects/" + project + "/settings")
+        items.append(MenuContextItem(id: entry.id + "#settings", label: L("Project settings"), symbol: "gearshape"))
+      }
+      if !items.isEmpty { context[entry.id] = items }
+      return entry
+    }
     func roomRow(_ room: ChatValue, prefix: String = "", depth: Int) -> MenuEntry {
       let locked = room["visibility"].text == "protected" || room["visibility"].text == "private"
       let title = room["label"].text
-      return row(prefix + "channel:" + room.id, title: title, depth: depth,
-        icon: locked ? "lock" : "channel", unread: unread(room), to: .path("/channels/" + room.id))
+      return contextual(row(prefix + "channel:" + room.id, title: title, depth: depth,
+        icon: locked ? "lock" : "channel", unread: unread(room), to: .path("/channels/" + room.id)),
+        read: .messages(channels: [room.id], projects: []), star: ("channel", room.id, nil))
     }
     func lockedRows(_ project: String?, listed: [ChatValue], depth: Int) -> [MenuEntry] {
       let ids = Set(listed.map(\.id))
@@ -285,9 +387,10 @@ extension ChannelsHomeData {
       let open = inStarred || !collapsed.contains(id)
       let emoji = project["avatarEmoji"].text
       let title = project["name"].text
-      var rows = [row(id, title: title, depth: 1, icon: emoji.isEmpty ? "folder" : nil, glyph: emoji.nilIfEmpty,
+      var rows = [contextual(row(id, title: title, depth: 1, icon: emoji.isEmpty ? "folder" : nil, glyph: emoji.nilIfEmpty,
         unread: inStarred ? shown.map(unread).reduce(0, +) : open ? 0 : projectBadge(project, shown),
-        emphasized: true, to: nil, disclosure: inStarred ? nil : open)]
+        emphasized: true, to: nil, disclosure: inStarred ? nil : open),
+        read: .messages(channels: [], projects: [project.id]), star: ("project", project.id, nil), settings: project.id)]
       if open {
         let children = shown.map { roomRow($0, prefix: prefix, depth: 2) }
           + (prefix.isEmpty ? lockedRows(project.id, listed: shown, depth: 2) : [])
@@ -300,13 +403,14 @@ extension ChannelsHomeData {
       let status = presence[person.id]
       let emoji = status?["statusEmoji"].text ?? ""
       let title = person["displayName"].text
-      return row(prefix + "user:" + person.id, title: title, depth: 1,
+      return contextual(row(prefix + "user:" + person.id, title: title, depth: 1,
         avatar: person["avatarUrl"].text.nilIfEmpty, glyph: "", unread: unread(room),
         hint: person.id == viewerID ? L("you") : nil,
         accessories: emoji.isEmpty ? nil : [MenuAccessory(label: status?["statusLabel"].text.nilIfEmpty ?? emoji,
           text: emoji, icon: nil, warning: nil, progress: nil)],
-        presence: status?["state"].text.nilIfEmpty ?? "offline",
-        to: room.map { Destination.path("/channels/" + $0.id) } ?? Destination.person(userID: person.id))
+        presence: presenceState(of: person.id),
+        to: room.map { Destination.path("/channels/" + $0.id) } ?? Destination.person(userID: person.id)),
+        read: room.map { HomeReadScope.messages(channels: [$0.id], projects: []) }, star: ("user", person.id, room?.id))
     }
     func agentName(_ agent: ChatValue) -> String { agent["displayName"].text.nilIfEmpty ?? agent["name"].text }
     /// An agent's picture when it has one, else the bolt the web draws.
@@ -325,25 +429,38 @@ extension ChannelsHomeData {
       if let agent = agents.first(where: { $0["channelIds"].items.contains(.string(room.id)) }) {
         let title = agentName(agent)
         let picture = agentPicture(agent)
-        return row(prefix + "agent:" + agent.id, title: title, depth: 1, icon: picture.icon, avatar: picture.avatar,
-          glyph: picture.glyph, unread: unread(room), presence: agentPresence(agent),
-          to: .path("/channels/" + room.id))
+        return contextual(row(prefix + "agent:" + agent.id, title: title, depth: 1, icon: picture.icon,
+          avatar: picture.avatar, glyph: picture.glyph, unread: unread(room), presence: agentPresence(agent),
+          to: .path("/channels/" + room.id)),
+          read: .messages(channels: [room.id], projects: []), star: ("agent", agent.id, room.id))
       }
       guard kind(room) == "external_agent" || kind(room) == "system_agent" else { return nil }
-      return row(prefix + "agent:" + room.id, title: room["label"].text, depth: 1, icon: "bot", unread: unread(room),
-        to: .path("/channels/" + room.id))
+      return contextual(row(prefix + "agent:" + room.id, title: room["label"].text, depth: 1, icon: "bot",
+        unread: unread(room), to: .path("/channels/" + room.id)),
+        read: .messages(channels: [room.id], projects: []), star: ("channel", room.id, nil))
+    }
+    /// A product's assistant keeps its glyph and no readiness dot, as on the web.
+    func productAssistantRow(_ item: ProductAssistant, prefix: String = "") -> MenuEntry {
+      contextual(row(prefix + "assistant:" + item.slug, title: item.label, depth: 1, glyph: item.glyph,
+        unread: unread(item.room), to: .path("/channels/" + item.room.id)),
+        read: .messages(channels: [item.room.id], projects: []), star: ("channel", item.room.id, nil))
     }
     func groupRow(_ room: ChatValue, prefix: String = "") -> MenuEntry {
-      return row(prefix + "group:" + room.id, title: room["label"].text, depth: 1, icon: "users",
-        unread: unread(room), to: .path("/channels/" + room.id))
+      return contextual(row(prefix + "group:" + room.id, title: room["label"].text, depth: 1, icon: "users",
+        unread: unread(room), to: .path("/channels/" + room.id)),
+        read: .messages(channels: [room.id], projects: []), star: ("channel", room.id, nil))
     }
     func assistantRow(prefix: String = "") -> MenuEntry {
       let picture = agentPicture(assistantAgent)
       let title = L("Personal Assistant")
-      return row(prefix + "assistant", title: title, depth: 1, icon: picture.icon, avatar: picture.avatar,
+      var target: (type: String, id: String, room: String?)?
+      if !assistantAgent.id.isEmpty { target = ("agent", assistantAgent.id, assistantRoom?.id) }
+      return contextual(row(prefix + "assistant", title: title, depth: 1, icon: picture.icon, avatar: picture.avatar,
         glyph: picture.glyph, unread: unread(assistantRoom),
         presence: assistantAgent.id.isEmpty ? nil : agentPresence(assistantAgent),
-        to: assistantRoom.map { Destination.path("/channels/" + $0.id) } ?? Destination.assistant)
+        to: assistantRoom.map { Destination.path("/channels/" + $0.id) } ?? Destination.assistant),
+        read: assistantRoom.map { HomeReadScope.messages(channels: [$0.id], projects: []) },
+        star: target)
     }
     func header(_ id: String, _ title: String, unread count: Int, icon: String?, create: (String, String)?)
       -> MenuEntry
@@ -363,19 +480,30 @@ extension ChannelsHomeData {
         accessories: nil, commands: commands, reorder: nil, reorderGroup: nil)
     }
     func section(_ id: String, _ title: String, unread count: Int, icon: String? = nil,
-      create: (String, String)? = nil, rows: [MenuEntry])
+      create: (String, String)? = nil, read: HomeReadScope? = nil, rows: [MenuEntry])
     {
-      entries.append(header(id, title, unread: count, icon: icon, create: create))
+      entries.append(contextual(header(id, title, unread: count, icon: icon, create: create), read: read,
+        pending: count))
       if !collapsed.contains(id) { entries += rows }
+    }
+    /// The rooms the rows open, for marking a whole section read.
+    /// Nil when there are none: an empty scope would mean everything.
+    func readScope(for rows: [MenuEntry]) -> HomeReadScope? {
+      let channels = rows.compactMap { row -> String? in
+        guard case .open(.path(let path)) = actions[row.id + "#open"], path.hasPrefix("/channels/") else { return nil }
+        return String(path.dropFirst("/channels/".count))
+      }
+      let projects = rows.filter { $0.id.hasPrefix("starred:project:") }.map { String($0.id.dropFirst("starred:project:".count)) }
+      return channels.isEmpty && projects.isEmpty ? nil : .messages(channels: channels, projects: projects)
     }
     func total(_ rows: [MenuEntry]) -> Int { rows.compactMap { $0.unread.flatMap(Int.init) }.reduce(0, +) }
 
     // Threads and Unread messages.
     let allUnread = channels.map(unread).reduce(0, +)
-    entries.append(row("threads", title: L("Threads"), depth: 0, unread: threadsUnread, emphasized: threadsUnread > 0,
-      to: .path("/threads")))
-    entries.append(row("unread-messages", title: L("Unread messages"), depth: 0, unread: allUnread,
-      emphasized: allUnread > 0, to: .path("/unread-messages")))
+    entries.append(contextual(row("threads", title: L("Threads"), depth: 0, unread: threadsUnread,
+      emphasized: threadsUnread > 0, to: .path("/threads")), read: .threads))
+    entries.append(contextual(row("unread-messages", title: L("Unread messages"), depth: 0, unread: allUnread,
+      emphasized: allUnread > 0, to: .path("/unread-messages")), read: .messages(channels: [], projects: [])))
 
     // Starred, in star order (`useVisibleStarredEntries.ts`).
     var starredRows: [MenuEntry] = []
@@ -397,6 +525,8 @@ extension ChannelsHomeData {
             let person = people.first { $0.id == room["dmUserId"].text }
               ?? .object(["id": room["dmUserId"], "displayName": room["label"]])
             listed = personRow(person, prefix: "starred:")
+          } else if let item = productAssistants.first(where: { $0.room.id == room.id }) {
+            listed = productAssistantRow(item, prefix: "starred:")
           } else if room["type"].text == "dm" { listed = agentRow(room, prefix: "starred:") }
           else { listed = roomRow(room, prefix: "starred:", depth: 1) }
           if let listed { starredOrder.append(.rows([listed])) }
@@ -419,10 +549,11 @@ extension ChannelsHomeData {
         } else {
           let room = channels.first { agent["channelIds"].items.contains(.string($0.id)) && $0["type"].text == "dm" }
           let picture = agentPicture(agent)
-          starredOrder.append(.rows([row("starred:agent:" + agent.id, title: agentName(agent), depth: 1,
+          starredOrder.append(.rows([contextual(row("starred:agent:" + agent.id, title: agentName(agent), depth: 1,
             icon: picture.icon, avatar: picture.avatar, glyph: picture.glyph, unread: unread(room),
             presence: agentPresence(agent),
-            to: room.map { Destination.path("/channels/" + $0.id) } ?? Destination.path("/agents/" + agent.id))]))
+            to: room.map { Destination.path("/channels/" + $0.id) } ?? Destination.path("/agents/" + agent.id)),
+            read: room.map { HomeReadScope.messages(channels: [$0.id], projects: []) }, star: ("agent", agent.id, room?.id))]))
         }
       default:
         guard let person = people.first(where: { $0.id == item.id }) else { continue }
@@ -438,7 +569,7 @@ extension ChannelsHomeData {
     }
     if !starredOrder.isEmpty {
       section("starred", L("Starred"), unread: total(starredRows.filter { $0.depth <= 1 }), icon: "star",
-        rows: starredRows)
+        read: readScope(for: starredRows), rows: starredRows)
     }
 
     // Projects: starred projects and rooms are drawn in Starred only.
@@ -452,19 +583,24 @@ extension ChannelsHomeData {
       ? [note("projects:empty", L("There are no projects in this team yet."), depth: 1)]
       : visibleProjects.flatMap { projectRows($0.0, $0.1) }
     section("projects", L("Projects"), unread: visibleProjects.map { projectBadge($0.0, $0.1) }.reduce(0, +),
-      create: ("project", L("Create project")), rows: projectEntries)
+      create: ("project", L("Create project")),
+      read: visibleProjects.isEmpty ? nil : .messages(channels: [], projects: visibleProjects.map { $0.0.id }),
+      rows: projectEntries)
 
     // Shared channels.
     let shared = standalone.filter { !starredChannels.contains($0.id) }.sorted(by: byCreation)
     let sharedRows = shared.map { roomRow($0, depth: 1) } + lockedRows(nil, listed: shared, depth: 1)
     section("channels", L("Shared channels"), unread: shared.map(unread).reduce(0, +),
-      create: ("channel", L("Create channel")), rows: sharedRows.isEmpty ? [note("channels:empty", L("There are no shared channels yet."), depth: 1)] : sharedRows)
+      create: ("channel", L("Create channel")),
+      read: shared.isEmpty ? nil : .messages(channels: shared.map { $0.id }, projects: []),
+      rows: sharedRows.isEmpty ? [note("channels:empty", L("There are no shared channels yet."), depth: 1)] : sharedRows)
 
     // Direct messages: the assistant, the viewer, agents, groups, then everyone else with a conversation.
     let assistantStarred = starredAgents.contains(assistantAgent.id)
       || assistantRoom.map { starredChannels.contains($0.id) } == true
     let agentRooms = channels.filter {
       $0["type"].text == "dm" && !isAssistantRoom($0) && !$0["isGroupDm"].yes && !isUserDM($0)
+        && !productRooms.contains($0.id)
         && (!$0["lastMessageAt"].text.isEmpty || starredChannels.contains($0.id))
     }
     let agentRows = agentRooms.filter { room in
@@ -477,10 +613,11 @@ extension ChannelsHomeData {
     }
     var direct: [MenuEntry] = assistantStarred ? [] : [assistantRow()]
     if !starredPerson(viewerID) { direct.append(personRow(people[0])) }
+    direct += productAssistants.filter { !starredChannels.contains($0.room.id) }.map { productAssistantRow($0) }
     direct += agentRows + groupRows + others.map { personRow($0) }
-    section("dms", L("Direct messages"), unread: total(direct), rows: direct)
+    section("dms", L("Direct messages"), unread: total(direct), read: readScope(for: direct), rows: direct)
 
     return ChannelsHomeMenu(column: MenuColumn(id: "channels", label: L("Channels"), entries: entries),
-      actions: actions)
+      actions: actions, context: context)
   }
 }

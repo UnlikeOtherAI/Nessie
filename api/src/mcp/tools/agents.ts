@@ -1,7 +1,9 @@
 import { selectedTeamIdOf } from '@nessie/db'
+import { coreDocumentFilename } from '@nessie/knowledge'
 import { prepareActorHumanAuthority } from '@nessie/runtime'
 import {
-  AgentModelTierSchema, AgentVisibilitySchema, StoredAgentThinkingSchema, SubAgentTemplateKeySchema, isAdminActor,
+  AgentContextStrategySchema, AgentEffortSchema, AgentModelTierSchema, AgentVisibilitySchema, RunCreditLimitSchema,
+  StoredAgentThinkingSchema, SubAgentTemplateKeySchema, VoiceNameSchema, isAdminActor,
   type AgentRecord, type AuthorizedActionContext,
 } from '@nessie/schemas'
 import {
@@ -22,7 +24,7 @@ import type { McpToolContext, McpToolDefinition } from '../tool-context.js'
  * sub-agent only where that person may edit it.
  */
 
-const agentId = z.string().uuid().describe('An agent id from nessie_agent_list.')
+export const agentId = z.string().uuid().describe('An agent id from nessie_agent_list.')
 const subAgentId = z.string().uuid().describe('The id of the agent that receives the work.')
 const name = z.string().trim().min(1).max(120).describe('The agent\'s name, unique in its team.')
 const role = z.string().trim().min(1).max(200).describe('Its job in a few words, shown beside its name.')
@@ -34,8 +36,17 @@ const level = AgentModelTierSchema.describe('The model level on the organisation
 const thinking = StoredAgentThinkingSchema.describe('Thinking on the level: quick, deep, or null for Standard.')
 const purpose = z.string().trim().min(1).max(1000)
   .describe('When the agent should hand it work and what it should send back.')
+const effort = AgentEffortSchema.describe('How hard a person\'s own model thinks per turn. It does not limit what a '
+  + 'task may spend. An agent on a level uses thinking instead.')
+const contextStrategy = AgentContextStrategySchema.describe('Working context. agent_managed lets the agent decide '
+  + 'what to retain, shorten or retrieve as it works; standard keeps the conversation as it is.')
+const voice = VoiceNameSchema.nullable().describe('The voice it speaks in on a call; null for the default voice.')
+const todosEnabled = z.boolean().describe('Whether it keeps to-do checklists. Only an organisation owner or admin '
+  + 'can change this; everyone who can see the agent can read the steps.')
+const defaultRunCreditCap = RunCreditLimitSchema.nullable().describe('The most credits one run may spend by '
+  + 'default, as a decimal string such as "2.5"; null for no default cap.')
 
-const scope = (actor: AuthorizedActionContext) => ({
+export const entitlementScope = (actor: AuthorizedActionContext) => ({
   includeUnbound: isAdminActor(actor),
   organizationId: actor.tenant.organizationId,
   sourceActor: actor,
@@ -83,7 +94,7 @@ export const admitMcpAgentActor = async (
     : { code: 'NOT_A_MEMBER', error: 'Your access to this team is not active.' }
 }
 
-const withAgents = async <T>(context: McpToolContext, required: 'agents_read' | 'agents_write',
+export const withAgents = async <T>(context: McpToolContext, required: 'agents_read' | 'agents_write',
   work: (runtime: McpAgentsRuntime, actor: AuthorizedActionContext) => Promise<T>) => {
   requireScope(context.scopes, required)
   const runtime = context.agents
@@ -93,7 +104,21 @@ const withAgents = async <T>(context: McpToolContext, required: 'agents_read' | 
   return agentsCall(() => work(runtime, admitted.actor))
 }
 
-const NOT_FOUND = { code: 'AGENT_NOT_FOUND', error: 'Agent not found' } as const
+export const NOT_FOUND = { code: 'AGENT_NOT_FOUND', error: 'Agent not found' } as const
+
+/** What the agent's About and Access tabs show, beside its summary. */
+const settings = (agent: AgentRecord) => ({
+  effort: agent.effort ?? null,
+  contextStrategy: agent.contextStrategy ?? 'standard',
+  voice: agent.voiceName ?? null,
+  todosEnabled: agent.todosEnabled,
+  defaultRunCreditCap: agent.defaultRunCreditCap ?? null,
+  // Fixed by what kind of agent it is; no page changes them.
+  delegationMode: agent.delegationMode ?? 'none',
+  surfacePolicy: agent.surfacePolicy ?? 'shared',
+  browserEnabled: agent.browserEnabled === true,
+  channelIds: agent.channelIds,
+})
 
 /** The team around one agent: who hands work to whom, and the ready-made sub-agents it can still be given. */
 const team = async (context: McpToolContext, actor: AuthorizedActionContext, id: string) => {
@@ -129,7 +154,7 @@ export const agentTools = (): McpToolDefinition[] => [
       + 'Built-in agents are not listed.',
     inputSchema: { query: z.string().trim().min(1).max(200).optional() },
     run: (context, input) => withAgents(context, 'agents_read', async (_runtime, actor) => {
-      const { includeUnbound, organizationId, teamId, userId } = scope(actor)
+      const { includeUnbound, organizationId, teamId, userId } = entitlementScope(actor)
       const agents = await listAgentsForUser(context.prisma, userId, organizationId, teamId, includeUnbound,
         false, actor)
       // A filter over the already-authorized list, never a second query.
@@ -144,19 +169,28 @@ export const agentTools = (): McpToolDefinition[] => [
   },
   {
     name: 'nessie_agent_get', title: 'Read an agent', effect: 'read',
-    description: 'Read one agent: its job, model level, visibility, and its instructions and personality where '
-      + 'this account may read them. nessie_agent_team_get reads who it hands work to.',
+    description: 'Read one agent: its job, model level, visibility, settings, the conversations it is in, and its '
+      + 'instructions and personality where this account may read them. coreDocuments names the AGENTS.md and '
+      + 'personality.md pages they live in: read one with nessie_doc_source_read and save a new version with '
+      + 'nessie_doc_source_update. nessie_agent_team_get reads who it hands work to.',
     inputSchema: { agentId },
     run: (context, input) => withAgents(context, 'agents_read', async (runtime, actor) => {
       const id = agentId.parse(input.agentId)
-      const agent = await findEntitledAgent(context.prisma, id, scope(actor))
+      const agent = await findEntitledAgent(context.prisma, id, entitlementScope(actor))
       if (!agent) return NOT_FOUND
       const core = await runtime.core(actor, id)
       return {
         ...summary(actor, agent),
+        ...settings(agent),
         ...(core === 'denied'
           ? { instructionsUnavailable: 'This account may not read this agent\'s instructions.' }
-          : { instructions: core?.systemPrompt ?? '', personality: core?.speakingStyle ?? '' }),
+          : {
+            instructions: core?.systemPrompt ?? '', personality: core?.speakingStyle ?? '',
+            coreDocuments: (core?.documents ?? []).map((document) => ({
+              role: document.role, filename: coreDocumentFilename(document.role),
+              pageId: document.pageId, versionId: document.versionId,
+            })),
+          }),
       }
     }),
   },
@@ -192,8 +226,10 @@ export const agentTools = (): McpToolDefinition[] => [
   },
   {
     name: 'nessie_agent_update', title: 'Change an agent', effect: 'write',
-    description: 'Change an agent this account may edit: its name, job, instructions, personality or model '
-      + 'level. Omit a field to keep it. Tools and access are changed by a person on the agent\'s Access page.',
+    description: 'Change an agent this account may edit, as its About tab does: name, job, instructions, '
+      + 'personality, model level and thinking, reasoning effort, working context, call voice, to-dos and the '
+      + 'default credit cap for a run. Omit a field to keep it. Tools and the browser are changed with '
+      + 'nessie_agent_access_set, computers with nessie_agent_computer_access_set.',
     inputSchema: {
       agentId,
       name: name.optional(),
@@ -202,6 +238,11 @@ export const agentTools = (): McpToolDefinition[] => [
       personality: personality.optional(),
       level: level.optional(),
       thinking: thinking.optional(),
+      effort: effort.optional(),
+      contextStrategy: contextStrategy.optional(),
+      voice: voice.optional(),
+      todosEnabled: todosEnabled.optional(),
+      defaultRunCreditCap: defaultRunCreditCap.optional(),
     },
     run: (context, input) => withAgents(context, 'agents_write', async (runtime, actor) => {
       const id = agentId.parse(input.agentId)
@@ -212,8 +253,15 @@ export const agentTools = (): McpToolDefinition[] => [
         ...(input.personality === undefined ? {} : { speakingStyle: personality.parse(input.personality) }),
         ...(input.level === undefined ? {} : { modelTier: level.parse(input.level) }),
         ...(input.thinking === undefined ? {} : { thinking: thinking.parse(input.thinking) }),
+        ...(input.effort === undefined ? {} : { effort: effort.parse(input.effort) }),
+        ...(input.contextStrategy === undefined ? {}
+          : { contextStrategy: contextStrategy.parse(input.contextStrategy) }),
+        ...(input.voice === undefined ? {} : { voiceName: voice.parse(input.voice) }),
+        ...(input.todosEnabled === undefined ? {} : { todosEnabled: todosEnabled.parse(input.todosEnabled) }),
+        ...(input.defaultRunCreditCap === undefined ? {}
+          : { defaultRunCreditCap: defaultRunCreditCap.parse(input.defaultRunCreditCap) }),
       })
-      return agent ? { updated: true, ...summary(actor, agent) } : NOT_FOUND
+      return agent ? { updated: true, ...summary(actor, agent), ...settings(agent) } : NOT_FOUND
     }),
   },
   {

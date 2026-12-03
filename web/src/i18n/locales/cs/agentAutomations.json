@@ -25,7 +25,7 @@
       "<strong>Interval</strong> — každých několik minut, od prvního spuštění, které zvolíte, volitelně až do času <strong>Zastavit po</strong>.",
       "<strong>Událost</strong> — když se v Nessie něco stane, například když se změní stav úkolu, dokončí workflow, přibude nový komentář na Facebook Page nebo účtu Instagram týmu, nebo když příjemci otevřou newsletter.",
       "<strong>Webhook</strong> — když jiná služba zavolá Nessie s vlastním klíčem tohoto spouštěče.",
-      "<strong>Změna úkolu</strong> — když člověk přesune úkol do sloupce pro zahájení práce. Každý úkol dostane vlastní vlákno práce.",
+      "<strong>Změna úkolu</strong> — když člověk přiřadí úkol agentovi nebo ho přesune do sloupce pro zahájení práce. Každý úkol dostane vlastní vlákno práce a agent té osobě ve své konverzaci s ní pošle kartu <strong>Práce zahájena</strong>.",
       "<strong>Změna dokumentu</strong> — poté, co člověk uloží projektový dokument, který agent sleduje. Agent změnu zkontroluje ve vlákně.",
       "<strong>Přijatý e-mail</strong> — když dorazí pošta do schránky: <strong>Zkontrolovat e-mail</strong>, <strong>Připravit odpověď</strong> nebo <strong>Odpovědět automaticky</strong>.",
       "<strong>Ručně</strong> — pouze když někdo stiskne <strong>Spustit nyní</strong>."

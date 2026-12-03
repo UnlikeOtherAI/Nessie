@@ -46,10 +46,27 @@
     "items": [
       "<strong>Tickets:</strong> projecten en borden vinden, tickets aanmaken, bewerken en verplaatsen, opmerkingen plaatsen, bestanden bijvoegen, en labels, tickettypen en checklists beheren.",
       "<strong>Documenten:</strong> je kennisruimten lezen, documenten en spreadsheets opstellen en bewerken, en vragen er een te publiceren.",
-      "<strong>Clients:</strong> lees toegestane klantgesprekken en contacten, beheer gesprekken en lijsten en bereid nieuwsbrieven of outreach voor. Voor klantreacties en outreach-verzendingen is <strong>Klanten berichten</strong> nodig. Nieuwsbrieven verstuurt altijd een persoon."
+      "<strong>Clients:</strong> lees toegestane klantgesprekken en contacten, beheer gesprekken en lijsten en bereid nieuwsbrieven of outreach voor. Voor klantreacties en outreach-verzendingen is <strong>Klanten berichten</strong> nodig. Nieuwsbrieven verstuurt altijd een persoon.",
+      "<strong>Agents:</strong> lees de agents die je ziet en hoe elk is ingesteld. Met <strong>Agents maken en wijzigen</strong> kun je ook agents maken en de agents wijzigen die je mag bewerken."
     ],
     "phoneVerification": "Open de link van je gekoppelde app en voer de sms-code in Nessie in om je telefoonnummer te verifiëren.",
     "start": "Begin een gesprek met zoiets als „toon mijn Nessie-projecten”."
+  },
+  "agents": {
+    "title": "Een agent wijzigen vanuit een verbonden app",
+    "text": [
+      "Vink bij het verbinden <strong>Agents maken en wijzigen</strong> aan, dan kan de app elke agent wijzigen die je mag bewerken, zoals de agentpagina in Nessie dat doet. Vraag het in gewone woorden, bijvoorbeeld „Geef de Copywriter onze verkoop-skill en wek hem elke werkdag om 9:00.”"
+    ],
+    "items": [
+      "<strong>Instellingen:</strong> naam, functie, instructies, persoonlijkheid, modelniveau en denken, inspanning, werkcontext, de stem waarmee hij spreekt tijdens een gesprek, to-dos en de standaard kredietlimiet per run.",
+      "<strong>AGENTS.md en personality.md:</strong> de app leest en bewaart deze bestanden met zijn documenttools. Ze behouden hun naam, en alleen wie de agent mag bewerken, kan ze opslaan.",
+      "<strong>Skills, sub-agents, geheugen, teamruimtes en triggers:</strong> welke skills hij gebruikt, aan wie hij werk doorgeeft, of hij een geheugen bewaart, in welke teamruimtes hij zit en wat hem wekt.",
+      "<strong>Tools, cloudbrowser en computers:</strong> wat de agent mag gebruiken, zoals zijn <strong>Toegang</strong> het toont, en op welke computers hij mag werken."
+    ],
+    "after": [
+      "Elke wijziging vereist dezelfde bevoegdheid als op de agentpagina. Beveiligde tools, de cloudbrowser, teamruimtes en de schakelaar voor to-dos vereisen een organisatie-eigenaar of beheerder. Een agent toestaan een computer te gebruiken vereist iemand die die computer beheert.",
+      "Het portret van een agent, het ondertekeningsgeheim van een webhook, het overdragen van een agent en het verwijderen ervan blijven in Nessie."
+    ]
   },
   "mail": {
     "heading": "Vragen over je mail",
@@ -95,7 +112,7 @@
     "steps": [
       "Schakel over naar het team dat je wilt toevoegen.",
       "Open <strong>Je instellingen › Beveiliging › Nessie MCP</strong>, open het programma en selecteer voor dat team de knop <strong>Toevoegen</strong>.",
-      "Kan het programma e-mail lezen, kies dan de mailboxen voor dit team en selecteer <strong>Team met deze mailboxen toevoegen</strong> of <strong>Team zonder e-mail toevoegen</strong>."
+      "Je geeft één keer toestemming voor al je teams. Wil je postvakken van een ander team delen, open dan het programma in dat team en kies de postvakken voordat je bevestigt."
     ],
     "after": [
       "Wil je elk team opnemen dat je kunt gebruiken, open dan het programma in het team waarin je het hebt verbonden en selecteer waar beschikbaar <strong>Alle teams toestaan</strong>."

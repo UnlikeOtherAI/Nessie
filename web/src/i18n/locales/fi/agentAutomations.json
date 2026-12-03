@@ -25,7 +25,7 @@
       "<strong>Väli</strong> — joka tietty määrä minuutteja, valitsemastasi ensimmäisestä ajosta alkaen, halutessasi siihen asti kunnes <strong>Lopeta jälkeen</strong> -aika tulee.",
       "<strong>Tapahtuma</strong> — kun Nessiessä tapahtuu jotakin, kuten tehtävän tilan muutos, työnkulun päättyminen, uusi kommentti tiimin Facebook-sivulla tai Instagram-tilillä tai uutiskirjeen avaaminen vastaanottajien toimesta.",
       "<strong>Webhook</strong> — kun toinen palvelu kutsuu Nessietä tämän triggerin omalla avaimella.",
-      "<strong>Tiketin muutos</strong> — kun henkilö siirtää tiketin aloitustyön sarakkeeseen. Jokaisella tiketillä on oma työketjunsa.",
+      "<strong>Tiketin muutos</strong> — kun henkilö antaa tiketin agentille tai siirtää sen aloitustyön sarakkeeseen. Jokaisella tiketillä on oma työketjunsa, ja agentti lähettää kyseiselle henkilölle kortin <strong>Työ aloitettu</strong> keskusteluunsa sen kanssa.",
       "<strong>Dokumentin muutos</strong> — kun henkilö tallentaa projektidokumentin, jota agentti seuraa. Agentti tarkastelee muutosta ketjussa.",
       "<strong>Saapunut sähköposti</strong> — kun postilaatikkoon saapuu viesti: <strong>Tarkista sähköposti</strong>, <strong>Valmistele vastaus</strong> tai <strong>Vastaa automaattisesti</strong>.",
       "<strong>Manuaalinen</strong> — vain kun joku painaa <strong>Suorita nyt</strong> -painiketta."

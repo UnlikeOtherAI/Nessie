@@ -400,7 +400,8 @@
       "Agent patrí jednému tímu. Ostatné tímy vo vašej organizácii nikdy nevidia jeho konverzácie ani dokumenty.",
       "Nikto iný nevidí vaših súkromných agentov, vrátane vlastníkov a správcov organizácie.",
       "Každý e-mail, ktorý agent napíše, čaká, kým ho osoba odošle stlačením <strong>Odoslať</strong>.",
-      "Ak chcete hovoriť s agentmi, riadiť ich prácu a odpovedať na to, čo sa pýtajú, pozri <conversations>prácu s agentom</conversations>."
+      "Ak chcete hovoriť s agentmi, riadiť ich prácu a odpovedať na to, čo sa pýtajú, pozri <conversations>prácu s agentom</conversations>.",
+      "Pripojená aplikácia, ako ChatGPT alebo Claude, môže agenta zmeniť za vás, akonáhle povolíte <strong>Vytvárať a upravovať agentov</strong>; pozrite <connectAgents>Zmena agenta z pripojenej aplikácie</connectAgents>."
     ]
   }
 }

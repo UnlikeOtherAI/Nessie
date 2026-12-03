@@ -9,6 +9,7 @@ import { resolveLiveEntitlementDecision, type LiveEntitlements,
   type ResolveLiveEntitlementsDeps, type UoaLiveEntitlementsPrisma } from './uoa-live-entitlements.js'
 import { registerUoaLiveCache } from './uoa-live-cache.js'
 import { seedUoaOrgMeRequestScope, type UoaOrgMeRequestScope } from './uoa-org-me.js'
+import { resolveUoaPersonStandIn, uoaPersonStandInStore, type UoaPersonStandInScope } from './uoa-person-stand-in.js'
 
 export type HumanAuthorityScope = {
   organizationId: string
@@ -41,6 +42,11 @@ export type HumanAuthorityAdmission = {
   prepare(scope: HumanAuthorityScope, options?: HumanAuthorityPrepareOptions): Promise<PreparedHumanAuthorityAdmission>
   consume(prisma: HumanAuthorityAdmissionDb, scope: HumanAuthorityScope, receipt: HumanAuthorityReceipt):
     Promise<HumanAuthorityDecision | { status: 'expired' }>
+  /**
+   * The live custody that stands for a saved owner or author proof once that proof lapsed
+   * (`resolveUoaPersonStandIn`). Absent on a narrow test double, which keeps the saved proof.
+   */
+  readonly personStandIn?: (scope: UoaPersonStandInScope) => Promise<UoaSessionIdentity>
 }
 
 export type HumanAuthorityAdmissionDb = UoaLiveEntitlementsPrisma & Pick<PrismaClient, 'team' | 'uoaAssuranceCredential' | '$queryRaw'>
@@ -279,6 +285,13 @@ export const createUoaHumanAdmission = (
     if (prepared.deadline === null || prepared.deadline <= clock()) return { status: 'expired' }
     return copyAllowed({ ...prepared.result, recheckBy: new Date(prepared.deadline) })
   }
+  // Only the application's full client can read computers and open sign-ins; a narrower one keeps the saved proof.
+  const standIns = uoaPersonStandInStore(prisma)
+  Object.defineProperty(admission, 'personStandIn', {
+    value: async (scope: UoaPersonStandInScope) => standIns
+      ? resolveUoaPersonStandIn(standIns, scope, new Date(clock())) : scope.uoaIdentity,
+    writable: false, configurable: false, enumerable: false,
+  })
   Object.defineProperty(admission, 'assuranceResolver', {
     value: deps.assuranceResolver ?? deps.settings?.assuranceResolver,
     writable: false, configurable: false, enumerable: false,

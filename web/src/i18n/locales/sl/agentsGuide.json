@@ -400,7 +400,8 @@
       "Agent pripada eni ekipi. Druge ekipe v vaši organizaciji ga nikoli ne vidijo, prav tako ne njegovih pogovorov ali dokumentov.",
       "Nihče drug ne vidi vaših zasebnih agentov, tudi lastniki in skrbniki organizacije ne.",
       "Vsaka e-pošta, ki jo napiše agent, počaka, da oseba pritisne <strong>Pošlji</strong>.",
-      "Za pogovor z agenti, usmerjanje njihovega dela in odgovarjanje na njihova vprašanja glejte <conversations>delo z agentom</conversations>."
+      "Za pogovor z agenti, usmerjanje njihovega dela in odgovarjanje na njihova vprašanja glejte <conversations>delo z agentom</conversations>.",
+      "Povezana aplikacija, na primer ChatGPT ali Claude, lahko za vas spremeni agenta, ko dovolite <strong>Ustvarjanje in spreminjanje agentov</strong>; glejte <connectAgents>Sprememba agenta iz povezane aplikacije</connectAgents>."
     ]
   }
 }

@@ -25,7 +25,7 @@
       "<strong>Intervallo</strong> — ogni tot minuti, da una prima esecuzione che scegli, eventualmente fino a un orario di <strong>Interrompi dopo</strong>.",
       "<strong>Evento</strong> — quando succede qualcosa in Nessie, come il cambio di stato di un’attività, il completamento di un flusso di lavoro, un nuovo commento sulla pagina Facebook o sull’account Instagram del team, oppure l’apertura di una newsletter da parte dei destinatari.",
       "<strong>Webhook</strong> — quando un altro servizio chiama Nessie con la chiave propria di questo trigger.",
-      "<strong>Modifica del ticket</strong> — quando una persona sposta un ticket in una colonna di avvio lavoro. Ogni ticket ha una propria discussione di lavoro.",
+      "<strong>Modifica del ticket</strong> — quando una persona assegna un ticket all’agente o lo sposta in una colonna di avvio lavoro. Ogni ticket ha un proprio thread di lavoro, e l’agente invia a quella persona una scheda <strong>Lavoro avviato</strong> nella sua conversazione con lui.",
       "<strong>Modifica del documento</strong> — dopo che una persona salva un documento di progetto che l’agente osserva. L’agente esamina la modifica in una discussione.",
       "<strong>Email ricevuta</strong> — quando arriva posta in una casella: <strong>Esamina email</strong>, <strong>Prepara una risposta</strong> o <strong>Rispondi automaticamente</strong>.",
       "<strong>Manuale</strong> — solo quando qualcuno preme <strong>Esegui ora</strong>."

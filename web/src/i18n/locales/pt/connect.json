@@ -46,10 +46,27 @@
     "items": [
       "<strong>Tickets:</strong> encontrar projetos e quadros, criar, editar e mover tickets, comentar, anexar ficheiros e gerir etiquetas, tipos de ticket e listas de verificação.",
       "<strong>Documentos:</strong> ler os seus espaços de conhecimento, redigir e editar documentos e spreadsheets, e pedir-lhe que publique um.",
-      "<strong>Clientes:</strong> leia conversas e contatos de clientes permitidos, gerencie conversas e listas e prepare newsletters ou contatos de prospecção. Respostas de clientes e envios de prospecção precisam de <strong>Enviar mensagens aos clientes</strong>. O envio de newsletters continua sendo feito por uma pessoa."
+      "<strong>Clientes:</strong> leia conversas e contatos de clientes permitidos, gerencie conversas e listas e prepare newsletters ou contatos de prospecção. Respostas de clientes e envios de prospecção precisam de <strong>Enviar mensagens aos clientes</strong>. O envio de newsletters continua sendo feito por uma pessoa.",
+      "<strong>Agentes:</strong> consulte os agentes que pode ver e a forma como cada um está configurado. Com <strong>Criar e alterar agentes</strong>, também pode criar agentes e alterar os que tem permissão para editar."
     ],
     "phoneVerification": "Para verificar o seu número de telefone, abra a ligação fornecida pela aplicação e introduza o código recebido por SMS no Nessie.",
     "start": "Inicie uma conversa com algo como «liste os meus projetos do Nessie»."
+  },
+  "agents": {
+    "title": "Alterar um agente a partir de uma aplicação ligada",
+    "text": [
+      "Marque <strong>Criar e alterar agentes</strong> ao ligar, e a aplicação pode alterar qualquer agente que você possa editar, da mesma forma que a página do agente no Nessie. Peça em linguagem simples, por exemplo: “dê ao Copywriter a nossa competência de vendas e acorde-o todos os dias úteis às 9:00”."
+    ],
+    "items": [
+      "<strong>Definições:</strong> nome, função, instruções, personalidade, nível do modelo e de raciocínio, esforço, contexto de trabalho, a voz com que fala numa chamada, tarefas pendentes e o limite de créditos predefinido para cada execução.",
+      "<strong>AGENTS.md e personality.md:</strong> a aplicação lê e guarda estes ficheiros com as suas ferramentas de documentos. Mantêm os nomes, e só quem pode editar o agente os pode guardar.",
+      "<strong>Competências, subagentes, memórias, salas de equipa e gatilhos:</strong> que competências usa, a quem delega trabalho, se guarda memórias, em que salas de equipa está e o que o acorda.",
+      "<strong>Ferramentas, navegador na nuvem e computadores:</strong> o que o agente pode usar, como indica o seu <strong>Acesso</strong>, e em que computadores pode trabalhar."
+    ],
+    "after": [
+      "Cada alteração exige o mesmo nível de permissão que na página do agente. As ferramentas protegidas, o navegador na nuvem, as salas de equipa e o interruptor das tarefas pendentes exigem um proprietário ou administrador da organização. Deixar um agente usar um computador exige alguém que gere esse computador.",
+      "O retrato de um agente, a chave secreta de assinatura de um webhook, a transferência e a eliminação de um agente continuam no Nessie."
+    ]
   },
   "mail": {
     "heading": "Perguntar sobre o seu correio",
@@ -95,7 +112,7 @@
     "steps": [
       "Mude para a equipe que você quer adicionar.",
       "Abra <strong>Suas configurações › Segurança › Nessie MCP</strong>, abra o programa e selecione o botão <strong>Adicionar</strong> dessa equipe.",
-      "Se o programa puder ler e-mails, escolha as caixas de correio dessa equipe e selecione <strong>Adicionar equipe com estas caixas de correio</strong> ou <strong>Adicionar equipe sem e-mail</strong>."
+      "Aprova o acesso uma única vez para todas as suas equipas. Para partilhar caixas de correio de outra equipa, abra o programa nessa equipa e escolha as caixas antes de confirmar."
     ],
     "after": [
       "Para incluir todas as equipes que você pode usar, abra o programa na equipe onde o conectou e selecione <strong>Permitir todas as equipes</strong>, quando disponível."

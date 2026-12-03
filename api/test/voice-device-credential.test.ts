@@ -49,12 +49,12 @@ dbTest('a native credential retains original UOA provenance and checks live acce
   await withSeed(async (prisma, seeded) => {
     const uoaIdentity = await bindVoiceCredentialSeed(prisma, seeded)
     const { token } = await mintVoiceDeviceCredential(prisma, { ...seeded, tokenVersion: 0, uoaIdentity },
-      async () => ({ status: 'allowed', role: 'member', externalTeamIds: ['uoa-team-a'] }))
+      async () => ({ status: 'allowed', role: 'member', externalTeamIds: [uoaIdentity.teamId] }))
     let standing: 'allowed' | 'forbidden' | 'unavailable' = 'allowed'
     const authorize = async (_org: string, identity: unknown) => {
       assert.deepEqual(identity, uoaIdentity, 'account-link changes cannot rewrite the approving subject/team/epoch')
       return standing === 'allowed'
-      ? { status: 'allowed' as const, role: 'member', externalTeamIds: ['uoa-team-a'] }
+      ? { status: 'allowed' as const, role: 'member', externalTeamIds: [uoaIdentity.teamId] }
       : { status: standing }
     }
     const first = await verifyVoiceDeviceCredential(prisma, token, authorize)

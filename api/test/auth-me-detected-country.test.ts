@@ -19,7 +19,7 @@ const user = { id: userId, email: 'owner@example.com', displayName: 'Owner', ava
 
 /** The real GET /api/auth/me handler behind one trusted proxy hop, as production runs behind Caddy. */
 const makeApp = () => {
-  const app = Fastify({ logger: false, trustProxy: 1 })
+  const app = Fastify({ logger: false, trustProxy: 'loopback' })
   registerAuthRoutes(app, {
     prisma: {
       organizationMember: { findMany: async () => [] },

@@ -88,6 +88,7 @@ services:
       NESSIE_API_HOST: 0.0.0.0
       NESSIE_API_PORT: "5554"
       NESSIE_API_TRUSTED_PROXY_HOPS: "1"
+      NESSIE_API_TRUSTED_PROXY_PEERS: dns:proxy
       NESSIE_AUTH_SECRET: ${NESSIE_MULTI_AUTH_SECRET:-nessie-multi-instance-development-secret}
       NESSIE_MODE: ${NESSIE_MULTI_MODE:-local}
       NESSIE_MODEL_API_KEY: ${NESSIE_MODEL_API_KEY:-nessie-multi-instance}

@@ -151,8 +151,7 @@ dbTest('device approval stages reviewed selections only with mail_read', async (
   assert.equal(foreign.statusCode, 404)
 })
 
-dbTest('OAuth decide and the extra team step each take their own team\'s selections', async (t) => {
-  const f = await fixture(t)
+const startMailApproval = async (f: Fixture, t: TestContext) => {
   const redirectUri = 'https://client.example.test/callback'
   const client = await f.prisma.agentOAuthClient.create({ data: { clientName: `oauth-${randomUUID()}`,
     redirectUris: [redirectUri], tokenEndpointAuthMethod: 'none' } })
@@ -162,7 +161,32 @@ dbTest('OAuth decide and the extra team step each take their own team\'s selecti
     code_challenge: createHash('sha256').update(verifier).digest('base64url'), code_challenge_method: 'S256',
     response_type: 'code' } })
   assert.ok('requestId' in started)
-  const requestId = started.requestId
+  return started.requestId
+}
+
+dbTest('account-wide mail consent finishes even when an older client submits every team', async (t) => {
+  const f = await fixture(t)
+  const requestId = await startMailApproval(f, t)
+  const choices = await picker(f)
+  const payload = {
+    allTeams: true, approve: true, requestId, scopes: ['mail_read'],
+    additionalTeams: [{ organizationRef: f.organization.id, teamRef: f.secondTeam.id }],
+    mailboxSelections: [tokenFor(choices, f.shared.id)],
+  }
+  const decision = await f.app.inject({ method: 'POST', url: '/api/mcp/agent-access/authorization/decide', payload })
+  assert.equal(decision.statusCode, 200)
+  assert.ok(new URL(decision.json().data.redirectTo).searchParams.get('code'))
+  assert.deepEqual(decision.json().data.remaining, [])
+  const approval = await f.prisma.agentAuthorizationRequest.findUniqueOrThrow({ where: { id: requestId } })
+  assert.equal(approval.allTeams, true)
+  assert.equal(approval.status, 'approved')
+  assert.deepEqual(await f.prisma.agentAuthorizationMailbox.findMany({ where: { requestId },
+    select: { mailboxConnectionId: true, teamId: true } }), [{ mailboxConnectionId: f.shared.id, teamId: f.team.id }])
+})
+
+dbTest('OAuth decide and the extra team step each take their own team\'s selections', async (t) => {
+  const f = await fixture(t)
+  const requestId = await startMailApproval(f, t)
 
   const fresh = await f.app.inject({ method: 'GET', url: `/api/mcp/agent-access/authorization?request=${requestId}` })
   assert.ok((fresh.json().data.requestedScopes as string[]).includes('mail_read'))
@@ -190,4 +214,20 @@ dbTest('OAuth decide and the extra team step each take their own team\'s selecti
   assert.deepEqual(staged.map((row) => `${row.teamId}:${row.mailboxConnectionId}`).sort(), [
     `${f.team.id}:${f.shared.id}`, `${f.secondTeam.id}:${f.personal.id}`,
   ].sort())
+})
+
+dbTest('resuming an older account-wide approval finishes without opening another team', async (t) => {
+  const f = await fixture(t)
+  const requestId = await startMailApproval(f, t)
+  const teams = [{ organizationRef: f.organization.id, teamRef: f.secondTeam.id }]
+  const response = await f.app.inject({ method: 'POST', url: '/api/mcp/agent-access/authorization/decide',
+    payload: { approve: true, requestId, additionalTeams: teams, scopes: ['mail_read'] } })
+  assert.deepEqual(response.json().data.remaining, teams)
+  // The previous version persisted this pending queue even for account-wide approvals.
+  await f.prisma.agentAuthorizationRequest.update({ where: { id: requestId }, data: { allTeams: true } })
+  const resumed = await f.app.inject({ method: 'GET', url: `/api/mcp/agent-access/authorization?request=${requestId}` })
+  assert.deepEqual(resumed.json().data.progress.remaining, [])
+  const finished = await f.app.inject({ method: 'POST', url: '/api/mcp/agent-access/authorization/finish',
+    payload: { requestId } })
+  assert.ok(new URL(finished.json().data.redirectTo).searchParams.get('code'))
 })

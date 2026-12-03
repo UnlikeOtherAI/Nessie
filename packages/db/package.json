@@ -28,6 +28,6 @@
   },
   "dependencies": {
     "@nessie/schemas": "workspace:*",
-    "@prisma/client": "^6.17.1"
+    "@prisma/client": "^6.19.3"
   }
 }

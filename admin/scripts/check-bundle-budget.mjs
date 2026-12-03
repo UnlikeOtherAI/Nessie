@@ -16,8 +16,8 @@
 //
 // Two checks:
 //   1. A locale chunk that imports the entry fails every build, everywhere:
-//      main.tsx awaits the starting language before it renders, so that import
-//      is a deadlock and a blank page, not a slow one.
+//      the shell loads a catalog before rendering. Its language chunks must
+//      load independently, including in entries that await them at module scope.
 //   2. Size. A build fails for weight it adds, never for weight it found:
 //        - under budget: passes;
 //        - over budget, with a measurement of main to compare with
@@ -149,10 +149,7 @@ const sum = (sizes) => sizes.reduce((total, size) => ({
   raw: total.raw + size.raw, gzip: total.gzip + size.gzip, brotli: total.brotli + size.brotli,
 }), { raw: 0, gzip: 0, brotli: 0 })
 
-/**
- * main.tsx awaits the starting language's chunk before it renders, so a
- * locale chunk that imports the entry waits on the entry forever: a blank page.
- */
+/** A starting language must load without importing the shell that requested it. */
 const localeChunksImportingEntry = async (distDir, entry) => {
   const assets = join(distDir, ASSETS_DIR)
   const locales = (await readdir(assets)).filter((name) => /^locale-.+\.js$/.test(name) && !/\.(br|gz)\.js$/.test(name))

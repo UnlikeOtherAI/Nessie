@@ -13,13 +13,14 @@ import {
 import { bindVoiceCredentialSeed, withVoiceCredentialSeed } from './support/voice-credential-fixture.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
-const allowed: UoaRequestAuthorization = {
-  status: 'allowed', role: 'member', teamRoles: { 'uoa-team-a': 'member' }, externalTeamIds: ['uoa-team-a'],
-}
+const memberOfTeam = (teamId: string): UoaRequestAuthorization => ({
+  status: 'allowed', role: 'member', teamRoles: { [teamId]: 'member' }, externalTeamIds: [teamId],
+})
 
 dbTest('the signed-in enrolment route persists its original identity with the selected team', async () => {
   await withVoiceCredentialSeed(async (prisma, seeded) => {
     const identity = await bindVoiceCredentialSeed(prisma, seeded)
+    const allowed = memberOfTeam(identity.teamId)
     const app = Fastify()
     registerVoiceEnrolmentRoutes(app, { prisma, requireActorContext: () => ({
       actor: { actorId: seeded.userId, actorType: 'user', roles: ['member'] },
@@ -44,6 +45,7 @@ dbTest('the signed-in enrolment route persists its original identity with the se
 dbTest('legacy and malformed bound credentials require fresh provisioning without link backfill', async () => {
   await withVoiceCredentialSeed(async (prisma, seeded) => {
     const identity = await bindVoiceCredentialSeed(prisma, seeded)
+    const allowed = memberOfTeam(identity.teamId)
     let calls = 0
     const authorize = async () => { calls += 1; return allowed }
     for (const proof of [Prisma.DbNull, {}, { ...identity, tokenVersion: '4' },
@@ -66,6 +68,7 @@ dbTest('legacy and malformed bound credentials require fresh provisioning withou
 dbTest('rotation retains the original tuple across account-link team and epoch drift', async () => {
   await withVoiceCredentialSeed(async (prisma, seeded) => {
     const identity = await bindVoiceCredentialSeed(prisma, seeded)
+    const allowed = memberOfTeam(identity.teamId)
     const minted = await mintVoiceDeviceCredential(prisma,
       { ...seeded, tokenVersion: 0, uoaIdentity: identity }, async () => allowed)
     await prisma.productAccountLink.update({ where: { organizationId_userId_productSlug: {
@@ -102,6 +105,7 @@ dbTest('rotation retains the original tuple across account-link team and epoch d
 dbTest('live UOA roles and selected-team membership control a bound credential', async () => {
   await withVoiceCredentialSeed(async (prisma, seeded) => {
     const identity = await bindVoiceCredentialSeed(prisma, seeded)
+    const allowed = memberOfTeam(identity.teamId)
     const minted = await mintVoiceDeviceCredential(prisma,
       { ...seeded, tokenVersion: 0, uoaIdentity: identity }, async () => allowed)
     // Stale local authority is deliberately opposite to UOA's current role.
@@ -113,12 +117,12 @@ dbTest('live UOA roles and selected-team membership control a bound credential',
         async () => ({ ...allowed, role }))
       assert.ok(verified.ok)
       assert.deepEqual(verified.actorContext.actor.roles, [role])
-      assert.deepEqual(verified.actorContext.actionContext.uoaTeamRoles, { 'uoa-team-a': 'member' })
+      assert.deepEqual(verified.actorContext.actionContext.uoaTeamRoles, { [identity.teamId]: 'member' })
     }
     for (const externalTeamIds of [['uoa-team-b'], [], undefined]) {
       const result = await verifyVoiceDeviceCredential(prisma, minted.token,
         async () => ({ status: 'allowed', role: 'owner', externalTeamIds,
-          teamRoles: { 'uoa-team-a': 'owner' } }))
+          teamRoles: { [identity.teamId]: 'owner' } }))
       assert.equal(result.ok === false && result.code, 'VOICE_CREDENTIAL_REVOKED')
     }
     assert.equal(await admitsUoaSelectedTeam(prisma, { organizationId: seeded.organizationId }, allowed), false)
@@ -135,7 +139,7 @@ dbTest('unbound local pairing and rotation do not contact UOA', async () => {
     const minted = await mintVoiceDeviceCredential(prisma,
         { ...seeded, tokenVersion: 0 }, async () => { throw new Error('local pairing must not call UOA') })
     const rotated = await rotateVoiceDeviceCredential(prisma, minted.credential,
-      async () => allowed)
+      async () => { throw new Error('local rotation must not call UOA') })
     const verified = await verifyVoiceDeviceCredential(prisma, rotated.token,
       async () => { throw new Error('local pairing must not call UOA') })
     assert.ok(verified.ok)
@@ -148,6 +152,7 @@ dbTest('unbound local pairing and rotation do not contact UOA', async () => {
 dbTest('the real voice auth hook returns retryable 503, recovers, and reserves 401 for revocation', async () => {
   await withVoiceCredentialSeed(async (prisma, seeded) => {
     const identity = await bindVoiceCredentialSeed(prisma, seeded)
+    const allowed = memberOfTeam(identity.teamId)
     const minted = await mintVoiceDeviceCredential(prisma,
       { ...seeded, tokenVersion: 0, uoaIdentity: identity }, async () => allowed)
     let standing: UoaRequestAuthorization = { status: 'unavailable' }

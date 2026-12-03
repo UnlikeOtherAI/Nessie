@@ -46,10 +46,27 @@
     "items": [
       "<strong>Tiket:</strong> mencari proyek dan papan, membuat, mengedit, dan memindahkan tiket, berkomentar, melampirkan berkas, serta mengelola label, jenis tiket, dan daftar periksa.",
       "<strong>Dokumen:</strong> membaca ruang pengetahuan Anda, membuat draf dan mengedit dokumen serta spreadsheet, dan meminta Anda menerbitkan salah satunya.",
-      "<strong>Klien:</strong> membaca percakapan pelanggan dan kontak yang diizinkan, mengelola percakapan dan daftar, serta menyiapkan newsletter atau penjangkauan. Balasan pelanggan dan pengiriman penjangkauan memerlukan <strong>Pesan pelanggan</strong>. Pengiriman newsletter tetap dilakukan oleh seseorang."
+      "<strong>Klien:</strong> membaca percakapan pelanggan dan kontak yang diizinkan, mengelola percakapan dan daftar, serta menyiapkan newsletter atau penjangkauan. Balasan pelanggan dan pengiriman penjangkauan memerlukan <strong>Pesan pelanggan</strong>. Pengiriman newsletter tetap dilakukan oleh seseorang.",
+      "<strong>Agen:</strong> baca agen yang dapat Anda lihat dan cara setiap agen diatur. Dengan <strong>Buat dan ubah agen</strong>, Anda juga dapat membuat agen dan mengubah agen yang boleh Anda edit."
     ],
     "phoneVerification": "Untuk memverifikasi nomor telepon Anda, buka tautan dari aplikasi dan masukkan kode SMS di Nessie.",
     "start": "Mulailah percakapan dengan sesuatu seperti “daftar proyek Nessie saya”."
+  },
+  "agents": {
+    "title": "Ubah agen dari aplikasi yang terhubung",
+    "text": [
+      "Centang <strong>Buat dan ubah agen</strong> saat Anda menghubungkan, dan aplikasi dapat mengubah agen mana pun yang boleh Anda edit, seperti cara halaman agen di Nessie. Mintalah dengan kata-kata biasa, misalnya “berikan keterampilan penjualan kami kepada Copywriter dan bangunkan dia setiap hari kerja pukul 9:00”."
+    ],
+    "items": [
+      "<strong>Pengaturan:</strong> nama, pekerjaan, instruksi, kepribadian, tingkat model dan pemikiran, effort, konteks kerja, suara yang digunakan saat panggilan, to-do, dan batas kredit default untuk setiap run.",
+      "<strong>AGENTS.md dan personality.md:</strong> aplikasi membaca dan menyimpan file ini dengan alat dokumennya. Nama file tetap sama, dan hanya orang yang boleh mengedit agen yang dapat menyimpannya.",
+      "<strong>Keterampilan, sub-agen, memori, ruang tim, dan pemicu:</strong> keterampilan yang digunakan, kepada siapa pekerjaan diserahkan, apakah agen menyimpan memori, ruang tim mana yang ia ikuti, dan apa yang membangunkannya.",
+      "<strong>Alat, peramban cloud, dan komputer:</strong> apa yang boleh digunakan agen, sebagaimana ditampilkan <strong>Akses</strong>-nya, dan komputer mana yang boleh ia gunakan."
+    ],
+    "after": [
+      "Setiap perubahan memerlukan izin yang sama seperti di halaman agen. Alat yang dilindungi, peramban cloud, ruang tim, dan sakelar to-do memerlukan pemilik atau admin organisasi. Mengizinkan agen menggunakan komputer memerlukan orang yang mengelola komputer tersebut.",
+      "Foto agen, kunci penandatanganan webhook, pemindahan agen, dan penghapusannya tetap dilakukan di Nessie."
+    ]
   },
   "mail": {
     "heading": "Bertanya tentang email Anda",
@@ -95,7 +112,7 @@
     "steps": [
       "Beralih ke tim yang ingin Anda tambahkan.",
       "Buka <strong>Pengaturan Anda › Keamanan › Nessie MCP</strong>, buka program tersebut, lalu pilih tombol <strong>Tambah</strong> untuk tim itu.",
-      "Jika program dapat membaca email, pilih kotak surat untuk tim ini lalu pilih <strong>Tambahkan tim dengan kotak surat ini</strong> atau <strong>Tambahkan tim tanpa email</strong>."
+      "Anda cukup menyetujui akses sekali untuk semua tim. Untuk berbagi kotak surat di tim lain, buka program di tim tersebut dan pilih kotak surat sebelum mengonfirmasi."
     ],
     "after": [
       "Untuk menyertakan setiap tim yang dapat Anda gunakan, buka program di tim tempat Anda menghubungkannya lalu pilih <strong>Izinkan semua tim</strong> jika tersedia."

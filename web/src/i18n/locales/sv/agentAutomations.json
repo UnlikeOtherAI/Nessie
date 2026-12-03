@@ -25,7 +25,7 @@
       "<strong>Intervall</strong> — var så många minuter, från en första körning du väljer, eventuellt till en tidpunkt för <strong>Stoppa efter</strong>.",
       "<strong>Händelse</strong> — när något händer i Nessie, till exempel att en uppgift ändrar status, att ett arbetsflöde blir klart, en ny kommentar på teamets Facebook-sida eller Instagram-konto, eller att mottagare öppnar ett nyhetsbrev.",
       "<strong>Webhook</strong> — när en annan tjänst anropar Nessie med utlösarens egen nyckel.",
-      "<strong>Ärendeändring</strong> — när en person flyttar ett ärende till en kolumn för påbörjat arbete. Varje ärende får sin egen arbetstråd.",
+      "<strong>Ärendeändring</strong> — när en person tilldelar ett ärende till agenten eller flyttar det till en kolumn som startar arbetet. Varje ärende får sin egen arbetstråd, och agenten skickar personen ett kort <strong>Arbete påbörjat</strong> i deras samtal med agenten.",
       "<strong>Dokumentändring</strong> — efter att en person sparat ett projektdokument som agenten bevakar. Den granskar ändringen i en tråd.",
       "<strong>E-post mottagen</strong> — när post kommer in i en postlåda: <strong>Granska e-post</strong>, <strong>Förbered ett svar</strong> eller <strong>Svara automatiskt</strong>.",
       "<strong>Manuell</strong> — bara när någon trycker på <strong>Kör nu</strong>."

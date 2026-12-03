@@ -1,7 +1,14 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import type { ExecutorCodingSessionsFacts } from '@nessie/schemas'
-import { codingBridgeArguments, codingSessionDescriptors } from './coding-session-tools.js'
+import {
+  codingAgentGuidance,
+  codingBridgeArguments,
+  codingChoiceGuidance,
+  codingChoiceProperties,
+  codingChoiceRefusal,
+  codingSessionDescriptors,
+} from './coding-session-tools.js'
 
 const facts = { agents: ['terminal'], rootNames: [], terminalCommands: 'commandRules' } as unknown as ExecutorCodingSessionsFacts
 const send = (args: Record<string, unknown>) => codingBridgeArguments('terminal_session_write', {
@@ -48,4 +55,17 @@ test('an older machine, whose terminal ran one configured program, gets no termi
   const older = { agents: ['claude', 'terminal'], rootNames: ['projects'] } as unknown as ExecutorCodingSessionsFacts
   assert.ok(!codingSessionDescriptors(older).some((tool) => tool.toolName.startsWith('terminal_')))
   assert.ok(codingSessionDescriptors(facts).some((tool) => tool.toolName === 'terminal_session_start'))
+})
+
+test('the start tells the model to choose the agent itself, and to switch to the other when one does not work', () => {
+  const both = { agents: ['claude', 'codex', 'terminal'], rootNames: ['projects'] } as unknown as ExecutorCodingSessionsFacts
+  const start = codingSessionDescriptors(both).find((tool) => tool.toolName === 'coding_session_start')!
+  assert.match(start.description, /Choose the agent yourself: Claude Code \("claude"\) or Codex \("codex"\)/)
+  assert.deepEqual((start.inputSchema.properties as { agent: { enum: string[] } }).agent.enum, ['claude', 'codex'],
+    'never the terminal')
+  assert.equal(codingAgentGuidance(['codex', 'terminal']), 'Agent: Codex ("codex"), the only one offered.')
+  // An older machine's facts name no lists: nothing about models or efforts is said or offered.
+  assert.equal(codingChoiceGuidance(both), '')
+  assert.deepEqual(codingChoiceProperties(both), {})
+  assert.equal(codingChoiceRefusal(both, 'claude', { effort: ' ' }), undefined, 'a blank choice is no choice')
 })

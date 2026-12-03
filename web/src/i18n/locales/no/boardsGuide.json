@@ -196,6 +196,22 @@
       "En kolonne som agenter plukker opp saker fra, viser <strong>Agentarbeidsflyt</strong> og agentens navn. Et kort en agent jobber med, viser det, og saken viser agentens fremdrift. Når saken flyttes til Ferdig, eller tildeles på nytt, avsluttes agentens arbeid på den. Bare en persons handling på tavlen starter nytt arbeid; en agent starter aldri seg selv."
     ]
   },
+  "startedWork": {
+    "title": "Når en agent begynner på saken din",
+    "text": [
+      "Når du tilordner en sak til en agent, eller flytter den til en kolonne som starter agentens arbeid, sender agenten deg et kort <strong>Arbeid startet</strong> i samtalen din med den."
+    ],
+    "items": [
+      "Kortet viser saken, statusen på arbeidet og <strong>Åpne arbeidstråden</strong>, der agenten legger ut fremdriften. Velg saken for å åpne den.",
+      "Spør agenten om arbeidet i samme samtale. Den husker at den sendte kortet.",
+      "En privat agent forteller bare eieren.",
+      "Agenten eier saken til den er ferdig. Mens arbeidet pågår, sjekker den det minst én gang i timen.",
+      "Hvis arbeidet krever en datamaskin og ingen er tilgjengelig for agenten, kommenterer den saken med hva som mangler, og prøver igjen innen en time."
+    ],
+    "after": [
+      "Kodearbeid på datamaskinene dine, inkludert hvilket kodeverktøy som brukes, er beskrevet under <development>Utvikling</development>."
+    ]
+  },
   "words": {
     "title": "Hva ordene betyr",
     "items": [

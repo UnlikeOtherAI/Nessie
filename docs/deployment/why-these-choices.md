@@ -7,7 +7,7 @@ Chapter of [deployment.md](../deployment.md). The dedicated pgvector Postgres, o
 - **Dedicated Postgres, not the shared one.** Nessie's migrations require the
   `vector` extension (`CREATE EXTENSION vector`, `vector(1024)` columns). The
   host's shared `postgres:17-alpine` lacks pgvector, so Nessie runs its own
-  `pgvector/pgvector:pg17` container on the shared `db` network. Fully additive —
+  `pgvector/pgvector:pg17` container on the shared `db` network. Fully additive â€”
   it does not touch the shared Postgres or any other app's data. **The Compose
   service is named `nessie-postgres`, never `postgres`:** the service name becomes
   a DNS alias on the shared `db` network, so naming it `postgres` would collide
@@ -24,8 +24,8 @@ Chapter of [deployment.md](../deployment.md). The dedicated pgvector Postgres, o
   `Dockerfile.admin` bakes `VITE_API_BASE_URL=https://api.nessie.works` into the
   Vite bundle and serves it with nginx, so the admin calls the API
   cross-origin and `NESSIE_CORS_ORIGINS` allowlists the shared browser entry `https://nessie.works` and the installed-shell origin `https://app.nessie.works`
-  plus the legacy admin alias. Every built admin artifact — including the Tauri
-  desktop app when it embeds `admin/dist` — must use the **api** origin:
+  plus the legacy admin alias. Every built admin artifact â€” including the Tauri
+  desktop app when it embeds `admin/dist` â€” must use the **api** origin:
   building with `https://app.nessie.works` makes `/api/auth/providers` resolve
   to the admin HTML shell, leaving login stuck at "Loading providers...".
 - **Desktop CORS is deliberate.** The Fastify CORS policy always allows the
@@ -34,14 +34,14 @@ Chapter of [deployment.md](../deployment.md). The dedicated pgvector Postgres, o
   `https://api.nessie.works` directly.
 - **Proxy trust is explicit.** The API uses Fastify's configured proxy trust
   rather than parsing `X-Forwarded-For` itself. Production behind Caddy sets
-  `NESSIE_API_TRUSTED_PROXY_HOPS=1`; local and unproxied deployments default to
+  `NESSIE_API_TRUSTED_PROXY_HOPS=1` and trusts the address of `dns:caddy`. Local and unproxied deployments default to
   `0`, so forwarded client IP headers are ignored.
 
 ### Personal model subscriptions vault
 
 Personal model subscriptions (a person's own Kimi/GLM plan powering the agents
 they own) keep their token bundles in a **dedicated, separately-ACLed Infisical
-project** — never the shared `/nessie/<org>/personal/<user>` partition, which
+project** â€” never the shared `/nessie/<org>/personal/<user>` partition, which
 also holds a person's ordinary captured secrets and would hand any identity
 scoped to it every one of them.
 
@@ -55,7 +55,7 @@ scoped to it every one of them.
 Both the API and the **worker** need these: inference runs in the worker, so it
 holds its own machine identity for this project (the executor and agent
 sandboxes still receive nothing). With any of the three unset, the feature is
-simply unavailable — `/settings/accounts?tab=ai` says so and linking is refused;
+simply unavailable â€” `/settings/accounts?tab=ai` says so and linking is refused;
 there is deliberately no PostgreSQL fallback. Because both services need them,
 these four live in the Compose `.env` (which `api` and `worker` both read via
 `env_file`), not in the API-only Docker secret that carries the Nessie Secrets
@@ -65,32 +65,32 @@ across every deploy.
 #### Provisioning the subscriptions project
 
 Production is provisioned (2026-09-02). To reproduce it on another instance,
-create a **second project** and an identity scoped to it alone — never reuse
+create a **second project** and an identity scoped to it alone â€” never reuse
 the Nessie Secrets project or its token. Using the instance admin identity
 stored at `/srv/nessie-secrets/infisical-bootstrap.json`:
 
-1. `POST /api/v2/team` — `{"projectName":"Nessie Subscriptions",
+1. `POST /api/v2/team` â€” `{"projectName":"Nessie Subscriptions",
    "slug":"nessie-subscriptions","type":"secret-manager"}`. New projects come
    with `dev`/`staging`/`prod` environments; `prod` is what the default
    `NESSIE_SUBSCRIPTION_VAULT_ENVIRONMENT` expects.
 2. `POST /api/v1/identities` with organisation role **`no-access`**, so the
    identity has no standing on anything else in the org.
 3. `POST /api/v1/auth/token-auth/identities/{id}` with
-   `accessTokenTTL: 0` / `accessTokenMaxTTL: 0` — the vault client holds a
+   `accessTokenTTL: 0` / `accessTokenMaxTTL: 0` â€” the vault client holds a
    static bearer and has no refresh path, so an expiring token would silently
    break every subscription-routed run once it lapsed.
 4. `POST /api/v2/team/{projectId}/identity-memberships/{identityId}` with
-   role `admin` — project-scoped, so it grants nothing outside this project.
+   role `admin` â€” project-scoped, so it grants nothing outside this project.
 5. `POST /api/v1/auth/token-auth/identities/{id}/tokens` mints the bearer.
    Production keeps it at `/srv/nessie-secrets/infisical-subscriptions-token`
    (mode `0600`) and copies it into `NESSIE_SUBSCRIPTION_VAULT_TOKEN`.
 
 Verify isolation before trusting it: the new token must round-trip a secret in
 its own project **and** be refused (403) against `INFISICAL_PROJECT_ID`. That
-refusal is the whole point of the separate project — it is what stops a
+refusal is the whole point of the separate project â€” it is what stops a
 subscription-scoped identity from reading everyone's captured secrets.
 
-Rotating is steps 3–5 again against the same identity, then updating `.env` and
+Rotating is steps 3â€“5 again against the same identity, then updating `.env` and
 recreating `api` + `worker`.
 
 ### Infisical vault
@@ -104,7 +104,7 @@ this file contains a dedicated Infisical machine-identity access token. Set the
 corresponding `INFISICAL_*` values in the Compose `.env`; create the separate
 root-readable `.env.infisical` from
 `infrastructure/compose/.env.infisical.example` for the vault database URI,
-encryption key, and auth secret. Those are Infisical’s own values; Nessie’s
+encryption key, and auth secret. Those are Infisicalâ€™s own values; Nessieâ€™s
 separately versioned at-rest encryption ring remains in the application Compose
 `.env`. The machine identity has `no-access` at the
 Infisical organisation level and Developer membership only in the Nessie

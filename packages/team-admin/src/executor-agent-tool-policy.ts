@@ -4,7 +4,7 @@ import {
   resolveExecutorWholeSuiteOperationKeys, type ExecutorAccessChange,
 } from '@nessie/executor-manage'
 import { ImplementedExecutorOperationKeySchema, type ImplementedExecutorOperationKey } from '@nessie/schemas'
-import { acquireAgentToolPolicyLock, mergeAgentToolPolicy } from './agent-tool-policy-core.js'
+import { acquireAgentToolPolicyLock, AgentToolPolicyError, mergeAgentToolPolicy } from './agent-tool-policy-core.js'
 import { mutateAgentToolPolicyInTransaction } from './agent-tool-policy.js'
 
 /** The logical tool policy is per agent and organisation; the grant is per
@@ -38,7 +38,9 @@ export const applyExecutorAgentPolicyChange = async (
   for (const key of keys) {
     if (heldElsewhere.has(key)) continue
     const toolRegistryEntryId = tools.get(key)
-    if (!toolRegistryEntryId) throw new Error('Executor logical tool registry is incomplete.')
+    if (!toolRegistryEntryId) {
+      throw new AgentToolPolicyError('EXECUTOR_TOOL_UNAVAILABLE', `Nessie has no agent tool for ${key} yet.`)
+    }
     policyKeys.push(toolRegistryEntryId)
   }
   if (policyKeys.length === 0) return

@@ -21,10 +21,10 @@
   "dependencies": {
     "@nessie/runtime": "workspace:*",
     "@nessie/schemas": "workspace:*",
-    "@prisma/client": "^6.17.1",
+    "@prisma/client": "^6.19.3",
     "zod": "^3.25.76"
   },
   "devDependencies": {
-    "@types/node": "^20.19.24"
+    "@types/node": "^20.19.43"
   }
 }

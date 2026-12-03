@@ -44,6 +44,12 @@ const logicalTools: readonly ExecutorLogicalTool[] = serverOperationKeys.map((ke
   ...logicalToolDetails[key],
 }))
 
+const serverOperationKeySet: ReadonlySet<ImplementedExecutorOperationKey> = new Set(serverOperationKeys)
+
+/** Whether Nessie offers this operation as an agent tool. A computer may offer more (see above). */
+export const isServerExecutorOperationKey = (key: ImplementedExecutorOperationKey): boolean =>
+  serverOperationKeySet.has(key)
+
 export const executorLogicalToolId = (operationKey: ImplementedExecutorOperationKey): string =>
   `executor.${operationKey}`
 

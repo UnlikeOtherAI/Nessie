@@ -9,9 +9,11 @@ import {
   lockTicketWorkPoliciesInTransaction,
   recordTicketWorkActivity,
 } from '@nessie/executor-manage'
-import { TICKET_WORK_LIVE_STATUSES } from '@nessie/schemas'
-import { ensureTicketWorkThread, lockBoardResearchAgent, lockTicketColumn, lockTicketForWork, resolveTaskHomeBoard,
-  ticketWorkThreadTitle } from '@nessie/team-admin'
+import { TICKET_WORK_LIVE_STATUSES, TICKET_WORK_STARTED_ACK_TOPIC } from '@nessie/schemas'
+import {
+  ensureTicketWorkThread, lockBoardResearchAgent, lockTicketColumn, lockTicketForWork,
+  resolveTaskHomeBoard, ticketWorkThreadTitle,
+} from '@nessie/team-admin'
 
 import { endColumnIds } from './ticket-trigger-decision.js'
 import { describeWakeEvent, type WakeEventSource } from './ticket-work-events.js'
@@ -28,6 +30,7 @@ import type {
 } from './ticket-work-seam.js'
 import { TriggerLaunchOriginError } from './trigger-origin.js'
 import { lockThreadRunSlot } from '../run/thread-serialization.js'
+import { enqueueQueueJob } from '../queue.js'
 import { privateTicketWorkTarget } from './private-ticket-work-admission.js'
 
 /**
@@ -47,9 +50,9 @@ import { privateTicketWorkTarget } from './private-ticket-work-admission.js'
 
 /**
  * The target channel has to be where the agent still is: live and bound, and
- * still readable by the whole project audience — public, ordinary. A trigger
+ * still readable by the whole project audience â€” public, ordinary. A trigger
  * that lost it cannot work any ticket, so this is the trigger's health, not a
- * skip — the same classified failure a scheduled trigger records.
+ * skip â€” the same classified failure a scheduled trigger records.
  */
 export const assertTargetChannel = async (
   tx: Pick<Prisma.TransactionClient, 'channel'>,
@@ -222,6 +225,16 @@ const startTicketWork = async (
     by: event.by ?? input.startedByUserId, eventType: 'work_started', reason: null, status: 'active', work,
   })
   await queueTicketWorkRun(tx, { work: ref, trigger, event: described, deliveryId: input.deliveryId })
+  // The person whose own assignment or move started it hears from the agent in
+  // their conversation with it. Only queued here: opening that conversation
+  // can lose a unique-key race, which would abort this pickup's transaction.
+  if (input.startedByUserId) {
+    await enqueueQueueJob(tx, {
+      topic: TICKET_WORK_STARTED_ACK_TOPIC,
+      idempotencyKey: `ticket-work-started-ack:${work.id}`,
+      payload: { organizationId: trigger.organizationId, workId: work.id },
+    })
+  }
   return { outcome: 'started', workId: work.id }
 }
 
@@ -312,8 +325,8 @@ const wakeTicketWork = async (
   if (!work || (!live && !input.machineLess)) return { outcome: 'refused', reason: 'no_longer_applies' }
   // Every lock before any write, in the one order ticket work takes them:
   // the ticket, then the thread's run slot,
-  // then the policy rows the wake reads, shared — so a suspension or an end
-  // waits for a resume that read its policy live (T5) — then the record: the
+  // then the policy rows the wake reads, shared â€” so a suspension or an end
+  // waits for a resume that read its policy live (T5) â€” then the record: the
   // order a pickup, a reminder's claim and a quiet wake's claim take them too,
   // so no two of them can wait on each other.
   await lockTicketForWork(tx, input.task.id)

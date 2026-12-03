@@ -46,10 +46,27 @@
     "items": [
       "<strong>Zgłoszenia:</strong> znajdować projekty i tablice, tworzyć, edytować i przenosić zgłoszenia, komentować, dołączać pliki oraz zarządzać etykietami, typami zgłoszeń i listami kontrolnymi.",
       "<strong>Dokumenty:</strong> czytać przestrzenie wiedzy, pisać i edytować dokumenty oraz spreadsheety oraz prosić cię o opublikowanie jednego z nich.",
-      "<strong>Clients:</strong> czytaj dozwolone rozmowy i kontakty klientów, zarządzaj rozmowami i listami oraz przygotowuj newslettery lub outreach. Odpowiedzi klientów i wysyłanie outreach wymagają <strong>Message customers</strong>. Wysyłanie newsletterów pozostaje z człowiekiem."
+      "<strong>Clients:</strong> czytaj dozwolone rozmowy i kontakty klientów, zarządzaj rozmowami i listami oraz przygotowuj newslettery lub outreach. Odpowiedzi klientów i wysyłanie outreach wymagają <strong>Message customers</strong>. Wysyłanie newsletterów pozostaje z człowiekiem.",
+      "<strong>Agenci:</strong> czytaj agentów, których widzisz, i sposób ich konfiguracji. Dzięki <strong>Tworzenie i zmiana agentów</strong> możesz także tworzyć agentów i zmieniać tych, których wolno ci edytować."
     ],
     "phoneVerification": "Aby zweryfikować numer telefonu, otwórz link z aplikacji i wpisz kod z SMS-a w Nessie.",
     "start": "Rozpocznij rozmowę czymś w rodzaju „wypisz moje projekty w Nessie”."
+  },
+  "agents": {
+    "title": "Zmiana agenta z połączonej aplikacji",
+    "text": [
+      "Zaznacz przy łączeniu <strong>Tworzenie i zmiana agentów</strong>, a aplikacja może zmienić każdego agenta, którego możesz edytować, tak jak robi to strona agenta w Nessie. Poproś zwykłymi słowami, na przykład „daj Copywriterowi naszą umiejętność sprzedażową i codziennie w dni robocze o 9:00 go budź”."
+    ],
+    "items": [
+      "<strong>Ustawienia:</strong> nazwa, rola, instrukcje, osobowość, poziom modelu i myślenia, wysiłek, kontekst pracy, głos, którym mówi podczas rozmowy, zadania to-do oraz domyślny limit kredytów na każde uruchomienie.",
+      "<strong>AGENTS.md i personality.md:</strong> aplikacja czyta te pliki i zapisuje je swoimi narzędziami do dokumentów. Zachowują swoje nazwy, a zapisać je może tylko ktoś, kto może edytować agenta.",
+      "<strong>Umiejętności, podagenci, wspomnienia, pokoje zespołu i wyzwalacze:</strong> z jakich umiejętności korzysta, komu przekazuje pracę, czy zachowuje wspomnienia, w jakich pokojach zespołu jest i co go budzi.",
+      "<strong>Narzędzia, przeglądarka w chmurze i komputery:</strong> czego agent może używać, jak pokazuje to jego <strong>Dostęp</strong> oraz na których komputerach może pracować."
+    ],
+    "after": [
+      "Każda zmiana wymaga takich samych uprawnień jak na stronie agenta. Chronione narzędzia, przeglądarka w chmurze, pokoje zespołu i przełącznik zadań to-do wymagają właściciela lub administratora organizacji. Zezwolenie agentowi na korzystanie z komputera wymaga kogoś, kto zarządza tym komputerem.",
+      "Portret agenta, sekretny klucz podpisu webhooka, przeniesienie agenta i jego usunięcie pozostają w Nessie."
+    ]
   },
   "mail": {
     "heading": "Pytania o pocztę",
@@ -95,7 +112,7 @@
     "steps": [
       "Przełącz się do zespołu, który chcesz dodać.",
       "Otwórz <strong>Twoje ustawienia › Bezpieczeństwo › Nessie MCP</strong>, otwórz program i wybierz przycisk <strong>Dodaj</strong> dla tego zespołu.",
-      "Jeśli program może czytać pocztę, wybierz skrzynki pocztowe dla tego zespołu i wybierz <strong>Dodaj zespół z tymi skrzynkami pocztowymi</strong> lub <strong>Dodaj zespół bez poczty</strong>."
+      "Dostęp do wszystkich swoich zespołów zatwierdzasz raz. Aby udostępnić skrzynki pocztowe innego zespołu, otwórz w nim program i wybierz skrzynki przed zatwierdzeniem."
     ],
     "after": [
       "Aby uwzględnić wszystkie zespoły, których możesz używać, otwórz program w zespole, w którym go połączyłeś, i wybierz <strong>Zezwól na wszystkie zespoły</strong>, gdy jest dostępny."
