@@ -1,6 +1,11 @@
 import type { PrismaClient } from '@prisma/client'
-import { isLocalTicketAgent, localTicketCodingBindingAvailable, executorCodingSessionsAllowed, prepareExecutorPrivateSessionOwner,
-  consumeExecutorPrivateSessionOwner } from '@nessie/executor-manage'
+import {
+  consumeExecutorPrivateSessionOwner,
+  executorCodingSessionsAllowed,
+  isLocalTicketAgent,
+  localTicketCodingBindingAvailable,
+  prepareExecutorPrivateSessionOwner,
+} from '@nessie/executor-manage'
 import { prepareSavedActorHumanAuthority } from '@nessie/runtime'
 import {
   ExecutorCodingSessionsFactsSchema,
@@ -100,7 +105,9 @@ export const codingSessionsOffer = async (
   if (!facts.success) return null
   if (actorContext && isLocalTicketAgent(actorContext)) {
     if (!ticket || ticket.workId !== actorContext.actionContext.ticketWorkId || ticket.executorId !== binding.executorId
-      || !await localTicketCodingBindingAvailable(prisma, actorContext, { ...ticket, bindingId: binding.id })) return null
+      || !await localTicketCodingBindingAvailable(prisma, actorContext, { ...ticket, bindingId: binding.id })) {
+      return null
+    }
     return { bindingId: binding.id, facts: facts.data }
   }
   const candidate = await prisma.executorAvailabilityCandidate.findUnique({
