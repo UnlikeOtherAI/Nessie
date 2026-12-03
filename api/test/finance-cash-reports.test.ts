@@ -254,14 +254,16 @@ test('cash reports freeze exact currency exclusions, transfers and original down
   assert.equal(csv.headers['cache-control'], 'private, no-store')
   assert.equal(csv.body, before)
   assert.deepEqual((await download(first.resultId, 'json')).json(), document)
-
 })
 
 test('cash export history rechecks access after a receivables grant is revoked', { skip: !process.env.DATABASE_URL }, async t => {
-  const { db, org, team, scope, period, actor, download, app, basePath, grantReceivableReads } = await cashReportWorld(t)
+  const { db, org, team, book, scope, period, actor, download, app, basePath, grantReceivableReads } = await cashReportWorld(t)
+  await db.financeCashAccount.create({ data: { bookId: book.id, name: 'Counter till', currency: 'GBP',
+    openedOn: cashDate(period.since), opening: '12.50' } })
   const freezeKey = randomUUID()
   const first = await freezeCashReport(db, actor, freezeKey, period)
   const before = cashExportCsv(await readFrozenCashReport(db, scope, actor, first.resultId))
+  assert.match(before, /Counter till/)
   const nativeLedgerId = randomUUID()
   const permissions = await grantReceivableReads(team.id)
   const saveExport = (exportKey: string) => app.inject({ method: 'POST', url: basePath + '/exports',

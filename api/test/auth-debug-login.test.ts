@@ -1,3 +1,4 @@
+import './site-agent-session-handoff.cases.js'
 import assert from 'node:assert/strict'
 import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'

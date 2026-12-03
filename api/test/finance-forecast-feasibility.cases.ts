@@ -34,15 +34,15 @@ function emptyOrigin(f: ReturnType<typeof fixture>, origin: string) {
 }
 export function registerForecastFeasibilityCases() {
   test('a complete empty opening week contributes zero on the frozen grid without invented support', () => {
-    const f = supportedFixture(26, 200), origin = f.protocol.cells[0]!.origins[5]!
+    const f = supportedFixture(26, 200, '7d', 1, 16), origin = f.protocol.cells[0]!.origins[5]!
     emptyOrigin(f, origin); const output = resultCell(f)
     assert.deepEqual(output.point.reasons, [])
     assert.equal(output.metrics!.originCount, 26); assert.equal(output.metrics!.maeDenominator, 26)
     assert.equal(output.metrics!.invoiceCount, 200); assert.equal(output.metrics!.debtorCount, 30)
-    assert.equal(output.metrics!.absoluteErrorSums.contractual, '500000')
+    assert.equal(output.metrics!.absoluteErrorSums.contractual, '40000')
     assert.equal(output.metrics!.actualMinor, '0'); assert.equal(output.metrics!.supportPassed, true)
     assert.equal(output.intervalMetrics!.origins, 26); assert.equal(output.intervalMetrics!.coveredOrigins, 26)
-    assert.equal(output.intervalMetrics!.candidateScoreSumMinor, '1000000')
+    assert.equal(output.intervalMetrics!.candidateScoreSumMinor, '80000')
     assert.equal(output.statistics!.effectiveTimeBlocks, 26)
     const before = output.statistics!
     cell(f).population.exposure.reverse(); cell(f).labels.reverse(); cell(f).coverage.reverse()

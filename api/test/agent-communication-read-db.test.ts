@@ -59,8 +59,8 @@ async function communicationDelegation(t: TestContext) {
   return { prisma, fixture, actor, suffix, target, delegation, longBrief, result, privateChannel }
 }
 
-databaseTest('communication details return the full delegation only while both ends and its result remain readable', async t => {
-  const { prisma, fixture, actor, suffix, target, delegation, longBrief, result, privateChannel } = await communicationDelegation(t)
+databaseTest('communication details return the full readable delegation and exclude hidden system messages', async t => {
+  const { prisma, fixture, actor, delegation, longBrief, result } = await communicationDelegation(t)
   let capturedChannels: string[] = []
   const detail = await getAgentCommunication(prisma, actor, fixture.agentId, `delegation:${delegation.id}`, {
     onRead: source => { capturedChannels = source.channelIds },
@@ -69,6 +69,10 @@ databaseTest('communication details return the full delegation only while both e
   assert.deepEqual(detail?.messages.map(message => message.content), [longBrief, result])
   assert.ok(!JSON.stringify(detail).includes('hidden-system-canary'))
   assert.equal(await getAgentCommunication(prisma, actor, fixture.agentId, 'delegation:------------------------------------'), null)
+})
+
+databaseTest('delegation details and list recheck target, result and selected team visibility', async t => {
+  const { prisma, fixture, actor, suffix, target, delegation, privateChannel } = await communicationDelegation(t)
   const restricted = await privateChannel()
   const privateThread = await prisma.thread.create({ data: { channelId: restricted.id } })
   await prisma.run.update({ where: { id: target.id }, data: { threadId: privateThread.id } })
@@ -118,51 +122,59 @@ databaseTest('communication details correlate mailbox replies and recheck their 
   assert.equal(await getAgentCommunication(prisma, actor, fixture.agentId, `mailbox:${mailboxId}`), null)
 })
 
-databaseTest('communication history pages all 32 exchanges and binds search to the cursor', async t => {
-  const { prisma, fixture, actor, suffix, delegation } = await communicationDelegation(t)
-  await prisma.agentMailboxMessage.createMany({ data: Array.from({ length: 31 }, (_, index) => ({
-    organizationId: fixture.organizationId, fromAgentId: fixture.agentId, toAgentId: fixture.agentId,
-    threadId: fixture.threadId, channelId: fixture.channelId, subject: `Update ${index}`,
-    body: `Actual colleague update ${index}`,
-  })) })
+async function pagedExchanges(t: TestContext) {
+  const world = await communicationDelegation(t)
+  const { prisma, fixture } = world
+  const mailbox = Array.from({ length: 31 }, (_, index) => ({
+    id: randomUUID(), organizationId: fixture.organizationId, fromAgentId: fixture.agentId,
+    toAgentId: fixture.agentId, threadId: fixture.threadId, channelId: fixture.channelId,
+    subject: `Update ${index}`, body: `Actual colleague update ${index}`,
+    updatedAt: new Date(Date.UTC(2024, 0, 1, 0, index)),
+  }))
+  const seedRows = (start: number, end: number) => prisma.agentMailboxMessage.createMany({ data: mailbox.slice(start, end) })
+  const ids = (start: number, end: number) => mailbox.slice(start, end).reverse().map(row => `mailbox:${row.id}`)
+  return { ...world, seedRows, ids }
+}
+
+databaseTest('the first half of a 32-exchange history has the expected order and binds search to its cursor', async t => {
+  const { prisma, fixture, actor, suffix, delegation, seedRows, ids } = await pagedExchanges(t)
+  await seedRows(0, 31)
   const app = Fastify()
+  t.after(() => app.close())
   registerAgentCommunicationRoutes(app, {
     prisma, authSecret: suffix, requireActorContext: () => actor, requireUserActor: () => true,
   } as never)
-  const allIds: string[] = []
-  let cursor: string | undefined
-  try {
-    const response = await app.inject({ method: 'GET', url: `/api/agents/${fixture.agentId}/communications?limit=16` })
-    assert.equal(response.statusCode, 200, response.body)
-    const envelope = createApiResponseSchema(AgentCommunicationPageSchema).parse(response.json())
-    assert.equal(envelope.meta?.prevCursor, null)
-    assert.equal(envelope.data.items.length, 16)
-    assert.equal(envelope.meta?.hasMore, true)
-    allIds.push(...envelope.data.items.map(item => item.id))
-    cursor = envelope.meta?.nextCursor ?? undefined
-    assert.ok(cursor)
-    await assert.rejects(listAgentCommunications(prisma, actor, fixture.agentId, {
-      cursorSecret: suffix, cursor, q: 'different-search',
-    }), AgentCommunicationCursorError)
-  } finally { await app.close() }
-  while (cursor) {
-    const page = await listAgentCommunications(prisma, actor, fixture.agentId, {
-      cursorSecret: suffix, cursor, limit: 16,
-    })
-    assert.ok(page)
-    allIds.push(...page.data.items.map((item) => item.id))
-    cursor = page.meta.nextCursor ?? undefined
-  }
-  assert.equal(allIds.length, 32)
-  assert.equal(new Set(allIds).size, 32)
-  assert.ok(allIds.includes(`delegation:${delegation.id}`))
-  const filtered = await listAgentCommunications(prisma, actor, fixture.agentId, {
-    cursorSecret: suffix, q: 'Update 30',
-  })
-  assert.equal(filtered?.data.items.length, 1)
+  const response = await app.inject({ method: 'GET', url: `/api/agents/${fixture.agentId}/communications?limit=16` })
+  assert.equal(response.statusCode, 200, response.body)
+  const envelope = createApiResponseSchema(AgentCommunicationPageSchema).parse(response.json())
+  assert.equal(envelope.meta?.prevCursor, null)
+  assert.deepEqual(envelope.data.items.map(item => item.id), [`delegation:${delegation.id}`, ...ids(16, 31)])
+  assert.equal(envelope.meta?.hasMore, true)
+  const cursor = envelope.meta?.nextCursor
+  assert.ok(cursor)
+  await assert.rejects(listAgentCommunications(prisma, actor, fixture.agentId, {
+    cursorSecret: suffix, cursor, q: 'different-search',
+  }), AgentCommunicationCursorError)
+  const filtered = await listAgentCommunications(prisma, actor, fixture.agentId, { cursorSecret: suffix, q: 'Update 30' })
+  assert.deepEqual(filtered?.data.items.map(item => item.id), ids(30, 31))
 })
 
-databaseTest('the list orders exchanges by their latest linked reply and reads each delegation side', async (t) => {
+databaseTest('a real keyset cursor reaches exactly the last 16 exchanges of a 32-exchange history', async t => {
+  const { prisma, fixture, actor, suffix, delegation, seedRows, ids } = await pagedExchanges(t)
+  await seedRows(0, 17)
+  const page = (limit: number, cursor?: string) =>
+    listAgentCommunications(prisma, actor, fixture.agentId, { cursorSecret: suffix, limit, cursor })
+  // Obtain the same boundary from the real reader before filling in rows newer than that boundary.
+  const boundary = await page(2)
+  assert.deepEqual(boundary?.data.items.map(item => item.id), [`delegation:${delegation.id}`, ...ids(16, 17)])
+  assert.ok(boundary?.meta.nextCursor)
+  await seedRows(17, 31)
+  const tail = await page(16, boundary.meta.nextCursor)
+  assert.deepEqual(tail?.data.items.map(item => item.id), ids(0, 16))
+  assert.equal(tail?.meta.nextCursor, null)
+})
+
+async function orderedExchanges(t: TestContext) {
   const prisma = new PrismaClient()
   const suffix = randomUUID()
   const fixture = await seed(prisma, suffix)
@@ -254,10 +266,24 @@ databaseTest('the list orders exchanges by their latest linked reply and reads e
     `mailbox:${byTrigger.id}`, `mailbox:${byBatch.id}`, `mailbox:${byFollowUp.id}`,
     `mailbox:${quiet.id}`, `delegation:${incoming.id}`,
   ]
+  return { prisma, actor, fixture, suffix, peer, expected, unrelated }
+}
+
+databaseTest('the list orders exchanges by their latest linked reply and reads each delegation side', async t => {
+  const { prisma, actor, fixture, suffix, peer, expected, unrelated } = await orderedExchanges(t)
   const whole = await listAgentCommunications(prisma, actor, fixture.agentId, { cursorSecret: suffix })
   assert.deepEqual(whole?.data.items.map((item) => item.id), expected)
   assert.ok(!whole?.data.items.some((item) => item.id === `delegation:${unrelated.id}`),
     'a delegation between two other agents is not this agent\'s')
+  const peerSide = await listAgentCommunications(prisma, actor, peer.id, { cursorSecret: suffix })
+  assert.equal(peerSide?.data.items.filter(item => item.id === `delegation:${unrelated.id}`).length, 1)
+  assert.equal(await listAgentCommunications(prisma, {
+    ...actor, tenant: { ...actor.tenant, teamId: randomUUID() },
+  }, fixture.agentId, { cursorSecret: suffix }), null, 'another selected team reads nothing')
+})
+
+databaseTest('keyset pages preserve the order of replies, follow-ups and unanswered exchanges', async t => {
+  const { prisma, actor, fixture, suffix, expected } = await orderedExchanges(t)
   const paged: string[] = []
   let cursor: string | undefined
   do {
@@ -268,11 +294,6 @@ databaseTest('the list orders exchanges by their latest linked reply and reads e
     cursor = page?.meta.nextCursor ?? undefined
   } while (cursor)
   assert.deepEqual(paged, expected, 'keyset pages walk the same order')
-  const peerSide = await listAgentCommunications(prisma, actor, peer.id, { cursorSecret: suffix })
-  assert.equal(peerSide?.data.items.filter(item => item.id === `delegation:${unrelated.id}`).length, 1)
-  assert.equal(await listAgentCommunications(prisma, {
-    ...actor, tenant: { ...actor.tenant, teamId: randomUUID() },
-  }, fixture.agentId, { cursorSecret: suffix }), null, 'another selected team reads nothing')
 })
 
 databaseTest('sender history includes delivered updates and excludes delegation-only General containers', async (t) => {

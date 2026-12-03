@@ -85,7 +85,6 @@ async function acquisitionFixture(t: test.TestContext) {
     const result = await rpc(token, 'tools/call', { name: rpcTool(name), arguments: args })
     return { isError: result.isError === true, payload: JSON.parse(result.content[0].text) }
   }
-  const verified = new Set<string>()
   const inputs = new Map<string, Record<string, unknown>>()
   const use = async (name: string, args: Record<string, unknown> = {}, options?: {
     token?: string; refusal?: string
@@ -94,7 +93,6 @@ async function acquisitionFixture(t: test.TestContext) {
     const result = await call(options?.token ?? manager.token, name, args)
     assert.equal(result.isError, Boolean(options?.refusal), `${name}: ${JSON.stringify(result.payload)}`)
     if (options?.refusal) assert.equal(result.payload.code, options.refusal, name)
-    verified.add(rpcTool(name))
     return result.payload
   }
   const read = async (path: string, method = 'GET') => {
@@ -107,14 +105,23 @@ async function acquisitionFixture(t: test.TestContext) {
     return body.data
   }
 
+  const checkScopes = async (expected: string[]) => {
+    assert.deepEqual([...inputs.keys()].sort(), expected.sort())
+    await Promise.all(Array.from(inputs).map(async ([name, args]) => {
+      const refused = await call(unscoped.token, name, args)
+      assert.equal(refused.isError, true, name)
+      assert.ok(scopes.includes(refused.payload.scope), name)
+      if (['status', 'team_numbers'].includes(name)) return
+      const denied = await call(ordinary.token, name, args)
+      assert.equal(denied.payload.code, 'SMS_ADMIN_UNAVAILABLE', name)
+    }))
+  }
   const directory = async () => SmsDirectorySchema.parse(await use('directory'))
-  return { fixture, app, prisma, project, ordinary, unscoped, scopes, quote, payments, payment, use, call,
-    directory, read, inputs, verified }
+  return { fixture, app, prisma, project, ordinary, quote, payments, payment, use, directory, read, checkScopes }
 }
 
-dbTest('paired SMS tools share the application, evidence and checkout routes without expanding authority', async t => {
-  const { fixture, app, prisma, project, ordinary, unscoped, scopes, quote, payments, use, call,
-    directory, read, inputs, verified } = await acquisitionFixture(t)
+dbTest('paired SMS application and evidence routes enforce revision and scope checks', async t => {
+  const { fixture, app, ordinary, use, directory, read, checkScopes } = await acquisitionFixture(t)
   assert.deepEqual(SmsStatusSchema.parse(await use('status')), await read('status'))
   const initial = await directory()
   assert.equal(initial.numbers[0]?.id, fixture.number.id)
@@ -185,6 +192,19 @@ dbTest('paired SMS tools share the application, evidence and checkout routes wit
   await use('application_cancel', { applicationId: disposable.id, revision: 0 })
   assert.equal((await directory()).applications.find(item => item.id === disposable.id)?.status, 'cancelled')
 
+  await checkScopes(['status', 'directory', 'team_numbers', 'countries', 'eligibility', 'register_lookup',
+    'application_start', 'application_draft', 'application_address_create', 'number_operation_recover',
+    'application_document_upload', 'application_save', 'application_submit', 'application_refresh',
+    'application_verification_start', 'application_cancel'])
+})
+
+dbTest('paired mobile checkout shares payment state with the browser and respects sibling team boundaries', async t => {
+  const { fixture, prisma, project, quote, payments, use, directory, read, checkScopes } = await acquisitionFixture(t)
+  const source = await use('application_start', { country: 'CZ', businessId: fixture.application.businessId })
+  const { id: addressId } = await use('application_address_create', {
+    applicationId: source.id, idempotencyKey: randomUUID(), customerName: 'Fixture company',
+    street: '1 Example Street', city: 'London', region: 'London', postalCode: 'SW1A 1AA', country: 'GB',
+  })
   const approved = fixture.application.id
   const inventory = SmsInventorySchema.parse(await use('inventory', { applicationId: approved }))
   assert.deepEqual((await use('inventory', { applicationId: approved, requireVoice: true })).numbers, [])
@@ -211,14 +231,6 @@ dbTest('paired SMS tools share the application, evidence and checkout routes wit
   assert.equal(payments.size, 1, 'Continuation preserves the original payment operation')
   const purchaseTool = nessieMcpTools().find(tool => tool.name === rpcTool('number_purchase'))
   assert.equal(purchaseTool?.effect, 'write')
-  await Promise.all(Array.from(inputs).map(async ([name, args]) => {
-    const refused = await call(unscoped.token, name, args)
-    assert.equal(refused.isError, true, name)
-    assert.ok(scopes.includes(refused.payload.scope), name)
-    if (['status', 'team_numbers'].includes(name)) return
-    const denied = await call(ordinary.token, name, args)
-    assert.equal(denied.payload.code, 'SMS_ADMIN_UNAVAILABLE', name)
-  }))
   const sibling = await prisma.team.create({ data: { projectId: project.id, name: 'Sibling team' } })
   const allocation = await prisma.smsAllocation.findUniqueOrThrow({ where: { id: fixture.allocation.id } })
   await prisma.commsEndpoint.update({ where: { id: allocation.endpointId }, data: { teamId: sibling.id } })
@@ -233,7 +245,8 @@ dbTest('paired SMS tools share the application, evidence and checkout routes wit
   await use('number_operation_recover', { operationId: siblingOperation.id, action: 'reconcile' }, { refusal: 'NOT_FOUND' })
   await use('number_operation_recover', { operationId: siblingOperation.id, action: 'resume' }, { refusal: 'NOT_FOUND' })
   assert.deepEqual((await use('team_numbers')).numbers, [])
-  assert.equal(verified.size, 21, 'Every M1 tool and operation recovery were exercised')
+  await checkScopes(['application_start', 'application_address_create', 'directory', 'team_numbers', 'inventory',
+    'number_purchase', 'number_operation_recover', 'payment_status', 'payment_continue', 'payment_cancel'])
 })
 
 dbTest('national voice numbers require their own approved application and price', async t => {

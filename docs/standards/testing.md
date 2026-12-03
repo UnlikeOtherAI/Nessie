@@ -266,6 +266,9 @@ active version from the `test-legs.env` block in `.github/workflows/ci.yml`.
 Export those two fixture values for the run alongside the database URLs;
 without them the dedicated-key startup check fails before those assertions.
 
+Each API shard keeps PostgreSQL data on a disposable memory-backed volume and
+shares Node's compile cache among its test processes in the runner's temporary directory.
+
 The 990-thread conversation history test checks both readers and cursor continuity
 on every run. Set `NESSIE_BENCHMARK_CONVERSATION_HISTORY=1` for five timing samples
 per reader on the same database.

@@ -49,7 +49,7 @@ const call = async (origin: string, token: string, name: string, args: Record<st
   return JSON.parse(result.content[0].text)
 }
 
-test('paired SMS tools keep browser authority, revisions and release recovery', { timeout: 120_000 }, async t => {
+async function numberFixture(t: test.TestContext) {
   const runtimeKey = process.env.UOA_SMS_RUNTIME_APP_KEY_NESSIE
   delete process.env.UOA_SMS_RUNTIME_APP_KEY_NESSIE
   t.after(() => { if (runtimeKey !== undefined) process.env.UOA_SMS_RUNTIME_APP_KEY_NESSIE = runtimeKey })
@@ -114,6 +114,16 @@ test('paired SMS tools keep browser authority, revisions and release recovery', 
   }
   const invoke = (name: keyof typeof cases, args: Record<string, unknown> = cases[name], token = owner) =>
     call(origin, token, name, args)
+  const siblingToken = async () => {
+    const otherTeam = await f.prisma.team.create({ data: { projectId: f.project.id, name: 'Other team' } })
+    await f.prisma.teamMember.create({ data: { teamId: otherTeam.id, userId: f.owner.id, role: 'admin' } })
+    return mint(f.owner.id, ['clients_write', 'clients_read'], otherTeam.id)
+  }
+  return { f, origin, narrow, member, api, directory, numberId, numberKey, agent, settings, cases, invoke, siblingToken }
+}
+
+test('paired number and call tools require their declared scopes and team authority', async t => {
+  const { origin, narrow, member, cases, invoke, settings, numberId, siblingToken } = await numberFixture(t)
   await Promise.all(Object.entries(cases).map(async ([name, args]) => {
     const refusal = await call(origin, narrow, name, args)
     assert.equal(refusal.scope, scopes[name], `${name}: ${JSON.stringify(refusal)}`)
@@ -127,12 +137,14 @@ test('paired SMS tools keep browser authority, revisions and release recovery', 
     'sms_number_prepaid_set', 'sms_number_prepaid_reconcile'] as const) {
     assert.equal((await invoke(name, cases[name], member)).code, 'NOT_FOUND')
   }
-  const otherTeam = await f.prisma.team.create({ data: { projectId: f.project.id, name: 'Other team' } })
-  await f.prisma.teamMember.create({ data: { teamId: otherTeam.id, userId: f.owner.id, role: 'admin' } })
-  const other = await mint(f.owner.id, ['clients_write', 'clients_read'], otherTeam.id)
+  const other = await siblingToken()
   assert.equal((await invoke('sms_number_settings_set', settings, other)).code, 'NOT_FOUND')
   assert.equal((await invoke('sms_number_prepaid_get', { numberId }, other)).code, 'NOT_FOUND')
 
+})
+
+test('number allocation revisions, inbox grants and agent changes agree with the browser API', async t => {
+  const { f, numberId, api, directory, settings, agent, invoke } = await numberFixture(t)
   assert.deepEqual(await invoke('sms_number_settings_set'), { id: numberId })
   assert.equal((await directory()).name, settings.name)
   assert.equal((await invoke('sms_number_settings_set')).code, 'REVISION_CHANGED')
@@ -157,6 +169,11 @@ test('paired SMS tools keep browser authority, revisions and release recovery', 
   assert.deepEqual(await invoke('sms_number_agent_set', { ...agent, revision: (await directory()).revision }), { id: numberId })
   assert.equal((await directory()).agentId, agent.agentId)
 
+})
+
+test('number routing and release replay the stored operation without a second provider deletion', async t => {
+  const { f, numberId, numberKey, cases, invoke, directory, member, api, siblingToken } = await numberFixture(t)
+  const other = await siblingToken()
   const routing = await invoke('sms_number_routing_set', { ...numberKey, revision: (await directory()).revision })
   assert.equal(routing.state, 'succeeded', JSON.stringify(routing))
   assert.equal((await invoke('sms_number_operation_recover', { operationId: routing.operationId, action: 'reconcile' },
@@ -210,5 +227,4 @@ test('paired SMS tools keep browser authority, revisions and release recovery', 
   assert.deepEqual((await api(`/api/sms/teams/${f.team.id}`)).data.numbers, [])
   assert.equal(f.transport.requests.filter(request => request.method === 'DELETE'
     && request.path.includes('/IncomingPhoneNumbers/')).length, 1)
-  t.diagnostic('Exercised 22 paired scope refusals and read SMS settings back through the browser API.')
 })
