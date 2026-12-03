@@ -20,7 +20,7 @@ import {
 } from '../../src/run/ticket-work-coding-sessions.js'
 import { runTicketMoveTool, runTicketTransitionTool } from '../../src/run/pa-tools/tickets.js'
 import { admitRunAgentCore } from '../../src/run/execute/agent-core-admission.js'
-import { publishedReviewerPolicy, deliveryReceipt } from '../../src/run/ticket-work-delivery.js'
+import { admitTicketDeliveryPolicy, publishedReviewerPolicy, deliveryReceipt } from '../../src/run/ticket-work-delivery.js'
 import { preparePrivateTicketHome } from './private-ticket-home-fixture.js'
 import { checkTicketDelivery } from '../../src/run/ticket-work-merged-pr.js'
 import { assignProjectTask, createTaskComment, loadBoardSourceConnectionContext, isBoardSourceCredentialError } from '@nessie/team-admin'
@@ -34,6 +34,7 @@ const url = 'https://github.com/acme/engineering/pull/42'
 
 const cases = {
   early: 'An external merge during a requester hold wakes the CTO once and remains in Review',
+  unwitnessed: 'A same-second merge without an open read after consent stays in Review',
   normal: 'A fresh authorized review survives replay and completes only once',
   private: 'Private CTO delivery checks owner access at commit and messages only the requester in their home',
 }
@@ -93,11 +94,14 @@ for (const [scenario, title] of Object.entries(cases)) runDatabaseTest(title, as
       await rm(storage, { recursive: true, force: true })
     })
     const agent = await prisma.agent.update({ where: { id: s.agentId }, data: { systemPrompt: published } })
-    const admitted = await admitRunAgentCore({ prisma, organizationId: s.organizationId, run: { ...run, agent }, payload })
+    const admitted = await admitRunAgentCore({ prisma, organizationId: s.organizationId,
+      run: { ...run, agent }, payload })
     core = admitted.coreDocuments ?? []
   }
   const reviewer = publishedReviewerPolicy(core)
   assert.ok(reviewer)
+  if (scenario !== 'normal') await admitTicketDeliveryPolicy(prisma, {
+    workId: work.id, organizationId: s.organizationId, runId: run.id, agentId: s.agentId, reviewer })
   const scope: TicketWorkCodingScope = {
     agentId: s.agentId, allowedRootNames: ['nessie'], codingAgents: facts.agents, codingChoices: { models: facts.models }, reviewer,
     contextId, executorId, organizationId: s.organizationId, actorUserId: s.editorId,
@@ -220,6 +224,11 @@ for (const [scenario, title] of Object.entries(cases)) runDatabaseTest(title, as
   const receipt = async () => deliveryReceipt.parse((await prisma.agentTicketWork.findUniqueOrThrow({
     where: { id: work.id }, select: { deliveryReceipt: true },
   })).deliveryReceipt ?? {})
+  const reconnect = () => persistBoardSourceConnection(prisma, { organizationId: s.organizationId, ownerUserId: s.editorId,
+      teamId: s.teamId, actorContext: s.actorContext, humanAuthority, targetConnectionId: connection.id,
+      provider: 'github', authMethod: 'oauth', encryptionSecret: encryption,
+      result: { externalAccountId: connection.externalAccountId, externalTenantId: connection.externalTenantId,
+        credential: { accessToken: 'synthetic-reconnect-token', scopes: ['repo'] }, grantedScopes: ['repo'] } })
   const sync = async () => {
     const authority = await loadBoardSourceConnectionContext(prisma, connection.id, encryption,
       { humanAuthority, projectId: s.projectId })
@@ -322,6 +331,7 @@ for (const [scenario, title] of Object.entries(cases)) runDatabaseTest(title, as
     await assert.rejects(runTicketTransitionTool(otherRun, { ticketId: task.id, status: 'done' }),
       /Cannot transition/)
     githubAnswer = exact
+    await reconnect()
     await sync()
     const reminder = await prisma.agentReminder.findFirstOrThrow({ where: { workId: work.id, status: 'pending' } })
     await sync()
@@ -340,7 +350,18 @@ for (const [scenario, title] of Object.entries(cases)) runDatabaseTest(title, as
     assert.equal((await completionMessages()).length, 0)
     return
   }
-  if (!privateHome) {
+  if (scenario === 'unwitnessed') {
+    duringRead = async () => {
+      const prior = (await receipt()).approval
+      if (prior) githubAnswer = { ...exact, merged_at: prior.at.replace(/\.\d+Z$/, 'Z') }
+    }
+    assert.match((await decide('authorize_merge')).output, /did not confirm the PR was still open/)
+    assert.equal((await receipt()).consent?.openAfterConsentAt, undefined)
+    assert.match((await decide('done')).output, /remains in Review/)
+    assert.equal(await status(), 'review')
+    return
+  }
+  if (scenario === 'normal') {
     for (const wrong of [undefined, 'different-model']) {
       measured = wrong
       assert.match((await decide('authorize_merge')).output, /has not approved/)
@@ -371,7 +392,7 @@ for (const [scenario, title] of Object.entries(cases)) runDatabaseTest(title, as
     await noChecks()
     ruleset = true
     hiddenRequired = true
-    await noChecks()
+    assert.match((await decide('authorize_merge')).output, /GitHub connection owner/)
     hiddenRequired = false
     await call('coding_session_review')
     await fresh()
@@ -413,11 +434,7 @@ for (const [scenario, title] of Object.entries(cases)) runDatabaseTest(title, as
     await fresh()
     assert.match((await decide('authorize_merge')).output, /authorized merge/)
     await prisma.boardSourceAuthorityEpoch.update({ where: { id: authorityEpochId }, data: { revokedAt: new Date() } })
-    await persistBoardSourceConnection(prisma, { organizationId: s.organizationId, ownerUserId: s.editorId,
-      teamId: s.teamId, actorContext: s.actorContext, humanAuthority, targetConnectionId: connection.id,
-      provider: 'github', authMethod: 'oauth', encryptionSecret: encryption,
-      result: { externalAccountId: connection.externalAccountId, externalTenantId: connection.externalTenantId,
-        credential: { accessToken: 'synthetic-reconnect-token', scopes: ['repo'] }, grantedScopes: ['repo'] } })
+    await reconnect()
     await sync()
     assert.notEqual((await receipt()).repository?.epochId, authorityEpochId)
     assert.equal((await receipt()).approval, undefined)
@@ -447,8 +464,34 @@ for (const [scenario, title] of Object.entries(cases)) runDatabaseTest(title, as
   assert.match((await decide('authorize_merge')).output, /already authorized merge/)
   assert.ok(Object.keys((await receipt()).approval?.resolvedFindings ?? {}).length)
   assert.equal((await receipt()).openFindings, undefined)
-  githubAnswer = { ...exact, merged_at: new Date().toISOString() }
-  await call('coding_session_review')
+  const original = (await receipt()).approval!
+  assert.ok((await receipt()).consent?.openAfterConsentAt)
+  githubAnswer = { ...exact, merged_at: privateHome ? new Date().toISOString() : original.at.replace(/\.\d+Z$/, 'Z') }
+  // The private case first observes the merge with the new grant. The shared case saw it before reconnecting.
+  if (!privateHome) {
+    await call('coding_session_review')
+    assert.equal((await receipt()).consent?.mergeCommit, exact.merge_commit_sha)
+  }
+  await reconnect()
+  await sync()
+  assert.notEqual((await receipt()).repository?.epochId, original.epochId)
+  assert.equal((await receipt()).approval, undefined)
+  assert.equal((await decide('done')).success, false, 'a changed grant needs a fresh independent verdict')
+  await fresh()
+  assert.match((await decide('authorize_merge')).output, /already merged/)
+  if (!privateHome) {
+    const valid = githubAnswer
+    githubAnswer = { ...exact, head: { sha: 'e'.repeat(40) } }
+    assert.equal((await decide('done')).success, false)
+    githubAnswer = valid
+    await call('coding_session_review')
+    await fresh()
+    reviewTurn++
+    review = 'One more finding after reconnect'
+    assert.equal((await decide('done')).success, false)
+    assert.ok(Object.keys((await receipt()).openFindings ?? {}).length)
+    await fresh()
+  }
   assert.equal(await status(), 'review', 'a GitHub merge wakes the agent without moving the ticket')
   if (privateHome) {
     duringRead = async () => {
@@ -473,6 +516,11 @@ for (const [scenario, title] of Object.entries(cases)) runDatabaseTest(title, as
     sourceId: source.id, connectionId: connection.id, epochId: (await receipt()).repository?.epochId, repositoryId: 123, pullNumber: 42, target: 'main', head,
     mergeCommit: exact.merge_commit_sha, mergedAt: (githubAnswer as typeof exact).merged_at, mergedByGitHubId: 543,
   })
+  const event = await prisma.taskEvent.findFirstOrThrow({ where: { taskId: task.id, eventType: 'work_ended' } })
+  const auditData = JSON.stringify(event.payload)
+  assert.ok(auditData.includes(original.consentId!) && auditData.includes(original.epochId))
+  assert.ok(auditData.includes((await receipt()).repository!.epochId))
+  assert.equal((await receipt()).openFindings, undefined)
   const messages = await completionMessages()
   assert.equal(messages.length, 1)
   assert.match(messages[0]!.content, /https:\/\/github\.com\/acme\/engineering\/pull\/42/)

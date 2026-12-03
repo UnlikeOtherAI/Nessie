@@ -17,8 +17,9 @@ import {
   loadBoardSourceConnectionContext, lockTicketForWork, moveProjectTaskToColumn, ticketInWorkFlow,
 } from '@nessie/team-admin'
 
-import { invalidateDeliveryRead, reconcileDeliveryRead, reserveDeliveryRead } from './ticket-work-delivery-observation.js'
-import { auditDeliveryDecision, invalidateReview, holdRelease, reviewBlocksDelivery, reviewVerdict, ctoReviewEvent, deliveryReceipt, wakeOnMerge, type DeliveryDecision, type DeliveryResult } from './ticket-work-delivery.js'
+import { priorMergeAuthorization } from './ticket-work-merge-consent.js'
+import { applyDeliveryRead, reserveDeliveryRead } from './ticket-work-delivery-observation.js'
+import { auditDeliveryDecision, invalidateReview, holdRelease, reviewBlocksDelivery, reviewVerdict, ctoReviewEvent, deliveryReceipt, type DeliveryDecision, type DeliveryResult } from './ticket-work-delivery.js'
 import { persistScheduledAgentMessage } from '../control/scheduled-message.js'
 import { resolveTicketAuthorizerPerson } from '../control/ticket-authorizer-people.js'
 import { consumeTicketWorkOwner, prepareTicketWorkOwner } from '../control/ticket-work-owner.js'
@@ -104,6 +105,11 @@ export const checkTicketDelivery = async (
 ): Promise<DeliveryResult | undefined> => {
   const work = await workFor(prisma, scope, sessionId)
   if (!work) return decision === 'observe' ? undefined : { success: false, output: 'This work is no longer available.' }
+  const gate = deliveryReceipt.parse(work.deliveryReceipt ?? {})
+  if (!gate.deliveryPolicy && decision !== 'hold') {
+    return decision === 'observe' || decision === 'review_result' ? undefined
+      : { success: false, output: 'This ticket has no published delivery policy. Follow its board workflow.' }
+  }
   const deciding = decision === 'authorize_merge' || decision === 'done' || decision === 'review_result'
   if (decision === 'review_result' && work.origin.role !== 'reviewer') return
   if (deciding !== (work.origin.role === 'reviewer')) return { success: false, output: 'Use the independent review session for this decision.' }
@@ -125,6 +131,7 @@ export const checkTicketDelivery = async (
     if (!receipt.hold) {
       await auditDeliveryDecision(tx, scope, 'hold', { at: attribution.at, revokedApproval: receipt.approval ?? null })
       delete receipt.approval
+      delete receipt.consent
       await tx.agentTicketWork.update({ where: { id: work.id },
         data: { deliveryReceipt: { ...receipt, hold: attribution } } })
     }
@@ -188,9 +195,7 @@ export const checkTicketDelivery = async (
   if (!readback) {
     await prisma.$transaction(async tx => {
       const state = await currentReceipt(tx)
-      if (state && invalidateDeliveryRead(state.receipt, serial)) await tx.agentTicketWork.update({
-        where: { id: work.id }, data: { deliveryReceipt: state.receipt },
-      })
+      if (state) await applyDeliveryRead(tx, work, scope.agentId, scope.runId, state.receipt, undefined, serial)
     })
     return { success: false, output: 'GitHub did not confirm this ticket, repository, or PR targeting main.' }
   }
@@ -200,21 +205,14 @@ export const checkTicketDelivery = async (
     const state = await currentReceipt(tx)
     if (!state) return { success: false, message: 'Ticket or GitHub authority changed. Read the ticket again.' }
     const { current, receipt } = state
-    if (!reconcileDeliveryRead(receipt, readback, serial)) {
-      if (invalidateDeliveryRead(receipt, serial)) await tx.agentTicketWork.update({
-        where: { id: work.id }, data: { deliveryReceipt: receipt },
-      })
+    if (!await applyDeliveryRead(tx, work, scope.agentId, scope.runId, receipt, readback, serial)) {
       return { success: false, message: 'A newer GitHub read or a different repository superseded this check.' }
     }
-    if (merge) {
-      if (!receipt.merge) await wakeOnMerge(tx, work, scope.agentId, scope.runId)
-      receipt.merge = merge
-    }
-    const save = async () => tx.agentTicketWork.update({ where: { id: work.id }, data: { deliveryReceipt: receipt,
-      lastPrState: merge ? 'MERGED' : 'OPEN', prSeenAt: new Date() } })
-    await save()
     if (decision === 'observe') return { success: true, message: `GitHub reports ${merge ? 'merged' : 'open'} on main at head ${target.head}.` }
-    if (!readback.checks?.proof) return { success: false, message: 'Required GitHub checks have not passed for this head.' }
+    if (decision === 'done' && receipt.hold) return { success: false, message: 'Delivery remains in Review while the requester hold is active.' }
+    if (!readback.checks) return { success: false,
+      message: 'Nessie could not read or verify main’s required check policy. Ask the GitHub connection owner to confirm access to branch protection, repository rules and checks.' }
+    if (!readback.checks.proof || !readback.checks.generation) return { success: false, message: 'Required GitHub checks have not passed for this head.' }
     if (!scope.reviewer) return { success: false, message: 'Publish a delivery reviewer in AGENTS.md and start a new run.' }
     const reviewEventId = current.task.status === 'review' && await ctoReviewEvent(tx, current.taskId, current.id, scope.agentId)
     if (!reviewEventId || current.awaitingAnswerAt) return { success: false, message: 'Move the ticket to Review and resolve any outstanding question first.' }
@@ -223,10 +221,11 @@ export const checkTicketDelivery = async (
     if (decision === 'authorize_merge') {
       if (merge) return { success: false, message: 'The PR already merged. A later authorization cannot authorize an earlier merge.' }
       const previous = receipt.approval
-      if (!receipt.hold && previous?.head === target.head && previous.reviewEventId === reviewEventId
+      if (!receipt.hold && previous?.consentId && receipt.consent?.id === previous.consentId && previous.head === target.head && previous.reviewEventId === reviewEventId
         && previous.reviewerSessionId === sessionId && previous.turn === turn && previous.key === receipt.reviewKey
         && previous.policy === scope.reviewer.versionId && previous.checks === readback.checks.proof) {
-        return { success: true, message: `You already authorized merge of reviewed head ${target.head}.` }
+        return { witness: receipt.consent?.openAfterConsentAt ? undefined : receipt.consent?.id,
+          success: true, message: `You already authorized merge of reviewed head ${target.head}.` }
       }
       let releaseCommentId: string | undefined
       if (receipt.hold) {
@@ -241,7 +240,10 @@ export const checkTicketDelivery = async (
         if (!releaseCommentId) return { success: false, message: `Hold active. Ask the requester to comment: ${command}` }
         delete receipt.hold
       }
-      receipt.approval = { ...attribution, at: new Date().toISOString(), ...target, reviewEventId,
+      const consentId = randomUUID()
+      receipt.consent = { id: consentId }
+      receipt.approval = { consentId, authorizedReadSerial: serial, headGeneration: readback.checks.generation,
+        reviewerProvider: scope.reviewer.provider, reviewerModel: scope.reviewer.model, ...attribution, at: new Date().toISOString(), ...target, reviewEventId,
         reviewerSessionId: sessionId, turn, key: receipt.reviewKey, policy: scope.reviewer.versionId,
         checks: readback.checks.proof,
         ...(receipt.openFindings ? { resolvedFindings: receipt.openFindings } : {}),
@@ -249,19 +251,32 @@ export const checkTicketDelivery = async (
       delete receipt.openFindings
       await auditDeliveryDecision(tx, scope, 'authorize_merge', { ...receipt.approval,
         ...(releaseCommentId ? { releasedByUserId: current.startedByUserId } : {}) })
-      await save()
-      return { success: true, message: `You authorized merge of reviewed head ${target.head}. Instruct the implementing session to merge only that head.` }
+      await tx.agentTicketWork.update({ where: { id: work.id }, data: { deliveryReceipt: receipt } })
+      return { witness: consentId, success: true, message: `You authorized merge of reviewed head ${target.head}. Instruct the implementing session to merge only that head.` }
     }
-    const approval = receipt.approval
-    if (!merge || receipt.hold || !approval || Date.parse(merge.mergedAt) < Date.parse(approval.at)
-      || approval.key !== receipt.reviewKey || approval.policy !== scope.reviewer.versionId
-      || approval.checks !== readback.checks.proof
-      || approval.head !== target.head || approval.reviewEventId !== reviewEventId
-      || approval.reviewerSessionId !== sessionId || approval.turn !== turn) return { success: false, message: 'Delivery remains in Review. The merge needs your prior authorization for this exact reviewed head and no outstanding hold.' }
-    return { approval }
+    const consent = !receipt.hold && merge && await priorMergeAuthorization(tx, scope, receipt, readback, reviewEventId)
+    if (!consent) return { success: false, message: 'Delivery remains in Review. The merge needs your prior authorization for this exact reviewed head and no outstanding hold.' }
+    return { consent, reviewKey: receipt.reviewKey, turn, resolvedFindings: receipt.openFindings }
   })
-  if (!checked.approval || !merge) return { success: checked.success === true, output: checked.message ?? 'Merge is unconfirmed.' }
-  const { approval } = checked
+  if (checked.witness) {
+    // Only a read started after the consent transaction committed can establish open-before-merge ordering.
+    const nextSerial = await reserveDeliveryRead(prisma, work.id)
+    if (!nextSerial) return { success: false, output: 'This ticket is no longer active.' }
+    const next = await readTicketPullRequest(connection, source, { ...work, pullRequestUrl: work.pullRequestUrl },
+      deps.publicUrl, deps.readGitHub).catch(() => undefined)
+    const confirmedOpen = await prisma.$transaction(async tx => {
+      const state = await currentReceipt(tx)
+      if (!state || state.receipt.consent?.id !== checked.witness) return false
+      const { receipt } = state
+      const accepted = await applyDeliveryRead(tx, work, scope.agentId, scope.runId, receipt, next, nextSerial)
+      return accepted && next?.merge === null && receipt.approval?.consentId === checked.witness
+        && Boolean(receipt.consent?.openAfterConsentAt)
+    })
+    if (!confirmedOpen) return { success: false,
+      output: 'The authorization was recorded, but GitHub did not confirm the PR was still open. Keep it in Review and check again.' }
+  }
+  if (!checked.consent || !merge) return { success: checked.success === true, output: checked.message ?? 'Merge is unconfirmed.' }
+  const { consent, turn: deliveryTurn } = checked
   const actor = work.agent.visibility === 'private' && trigger.ownerGrant
     ? carryPrivateTicketOwnerGrant(deps.actor, trigger.ownerGrant) : deps.actor
   if (!actor) return { success: false, output: 'Private ticket authority changed. Read the ticket again.' }
@@ -269,18 +284,23 @@ export const checkTicketDelivery = async (
     taskId: work.taskId, organizationId: scope.organizationId, columnId, actorId: null, agentId: scope.agentId,
     unattended: true, origin: { kind: 'agent', agentId: scope.agentId, runId: scope.runId }, actorContext: actor,
   }, undefined, {
-    workId: work.id, evidence: { ...merge, reviewedHead: target.head, reviewerSessionId: sessionId,
-      reviewTurn: approval.turn, reviewerPolicyVersion: approval.policy!, checks: approval.checks!,
-      reviewerProvider: scope.reviewer!.provider, reviewerModel: scope.reviewer!.model,
-      authorizedByRunId: approval.runId, completedByRunId: scope.runId },
+    workId: work.id, evidence: { ...merge, reviewedHead: target.head, reviewerSessionId: consent.reviewerSessionId,
+      reviewTurn: consent.turn, reviewerPolicyVersion: consent.policy, authorizedByRunId: consent.runId,
+      reviewerProvider: consent.reviewerProvider, reviewerModel: consent.reviewerModel,
+      authorizationId: consent.consentId, authorizedSourceId: consent.sourceId,
+      authorizedConnectionId: consent.connectionId,
+      authorizedEpochId: consent.epochId, authorizedChecks: consent.checks, completedByRunId: scope.runId,
+      deliveryReviewerSessionId: sessionId, deliveryReviewTurn: deliveryTurn,
+      ...(checked.resolvedFindings ? { resolvedFindings: checked.resolvedFindings } : {}),
+      deliveryReviewerPolicyVersion: scope.reviewer!.versionId, checks: readback.checks!.proof! },
     beforeMove: async tx => {
       const state = await currentReceipt(tx)
-      if (!state || state.receipt.appliedSerial !== state.receipt.readSerial
-        || state.receipt.reviewKey !== approval.key || state.receipt.approval?.checks !== approval.checks
-        || reviewBlocksDelivery(state.receipt, sessionId, target.head, approval.turn)
+      if (!state || state.receipt.appliedSerial !== serial || state.receipt.readSerial !== serial
+        || state.receipt.consent?.id !== consent.consentId || state.receipt.merge?.mergeCommit !== merge.mergeCommit
+        || state.receipt.reviewKey !== checked.reviewKey
+        || reviewBlocksDelivery(state.receipt, sessionId, target.head, deliveryTurn)
         || state.current.task.status !== 'review' || state.current.awaitingAnswerAt || state.receipt.hold
-        || state.receipt.approval?.at !== approval.at || state.receipt.approval.runId !== approval.runId
-        || await ctoReviewEvent(tx, work.taskId, work.id, scope.agentId) !== approval.reviewEventId) return false
+        || await ctoReviewEvent(tx, work.taskId, work.id, scope.agentId) !== consent.reviewEventId) return false
       const goal = parseGoalMetadata(state.current.goalMetadata)
       return !goal || (goalView({ kind: 'ticket_work', id: work.id }, 'active', goal).state === 'active'
         && !completionProblems(goal, 0).length)
@@ -288,6 +308,10 @@ export const checkTicketDelivery = async (
     afterMove: async tx => {
       const ended = await tx.agentTicketWork.findUnique({ where: { id: work.id }, select: { endedReason: true } })
       if (ended?.endedReason !== 'merged') throw new Error('Merged ticket work did not end with its board move')
+      if (checked.resolvedFindings) {
+        await tx.$executeRaw`UPDATE agent_ticket_work SET delivery_receipt = delivery_receipt - 'openFindings'
+          WHERE id = ${work.id}::uuid`
+      }
       const author = TaskEventAuthorshipSchema.safeParse(work.startedByEvent?.payload)
       if (!work.startedByUserId || work.startedByEvent?.taskId !== work.taskId || !author.success
         || author.data.origin.kind !== 'session' || author.data.by !== work.startedByUserId) return

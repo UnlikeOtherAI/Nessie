@@ -82,7 +82,7 @@ export const readDeliveryChecks = async (
     }))).data.repository
     if (response.databaseId !== repoId || response.pullRequest.state !== (merged ? 'MERGED' : 'OPEN')
       || response.pullRequest.headRefOid !== head
-      || response.object.oid !== head) return null
+      || response.object.oid !== head) return { generation: null, proof: null }
     const forcePush = response.pullRequest.timelineItems.nodes[0]?.id ?? 'initial'
     if (page && forcePush !== generation) return null
     generation = forcePush

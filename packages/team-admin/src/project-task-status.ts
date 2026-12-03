@@ -25,11 +25,11 @@ export const requiresTicketDelivery = async (tx: Prisma.TransactionClient, taskI
   await lockTicketForWork(tx, taskId)
   const work = { taskId, status: { in: [...TICKET_WORK_LIVE_STATUSES] },
     boardResearchAuthorization: { equals: Prisma.DbNull } }
-  if (origin?.kind === 'agent') {
-    return await tx.agentTicketWork.count({ where: { ...work,
-      OR: [{ pullRequestUrl: { startsWith: 'https://github.com/', mode: 'insensitive' } },
-        { deliveryReceipt: { not: Prisma.DbNull } }] } }) > 0
-  }
-  return await tx.agentTicketWork.count({ where: { ...work,
-    deliveryReceipt: { path: ['hold'], not: Prisma.AnyNull } } }) > 0
+  return await tx.agentTicketWork.count({ where: { ...work, OR: [
+    { deliveryReceipt: { path: ['hold'], not: Prisma.AnyNull } },
+    ...(origin?.kind === 'agent' ? [{
+      deliveryReceipt: { path: ['deliveryPolicy'], not: Prisma.AnyNull },
+      pullRequestUrl: { startsWith: 'https://github.com/', mode: 'insensitive' as const },
+    }] : []),
+  ] } }) > 0
 }

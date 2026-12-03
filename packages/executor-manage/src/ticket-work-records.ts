@@ -42,6 +42,15 @@ export type TicketWorkMergeEvidence = {
   reviewerProvider: string
   reviewerModel: string
   checks: string
+  authorizationId: string
+  authorizedSourceId: string
+  authorizedConnectionId: string
+  authorizedEpochId: string
+  authorizedChecks: string
+  resolvedFindings?: Record<string, string>
+  deliveryReviewerSessionId: string
+  deliveryReviewTurn: number
+  deliveryReviewerPolicyVersion: string
   authorizedByRunId: string
   completedByRunId: string
   mergedByGitHubId: number
