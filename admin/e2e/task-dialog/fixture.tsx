@@ -435,7 +435,11 @@ const Scenario = () => {
       title: 'Sibling without an assignment rule', position: 1 }
     const tasks = [placed, sibling]
     const ticketWork = {
-      pickups: [], cards: [], viewerCanCreateTriggers: true,
+      pickups: inactiveRule.status ? [{
+        agentId: AGENT, agentName: 'Perf agent', columnId: COLUMN_TODO, inactive: true,
+        status: inactiveRule.status, triggerId: inactiveRule.id, triggerName: 'Review checkout in To do',
+      }] : [],
+      cards: [], viewerCanCreateTriggers: true,
       inactiveAssignments: [{ taskId: TASK, rules: [inactiveRule] }],
     }
     return scenario === 'list'

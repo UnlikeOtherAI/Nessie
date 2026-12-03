@@ -121,10 +121,13 @@ export type TicketWorkHistoryEntry = z.infer<typeof TicketWorkHistoryEntrySchema
 export const TICKET_WORK_REMINDER_READ_ONLY_SENTENCE =
   'Only people who can edit this board can cancel the agent\'s reminder. Comment on the ticket instead.'
 
+const InactiveTicketRuleStatusSchema = z.enum(['error', 'needs_reauthorization'])
+
 const InactiveAssignmentRuleSchema = z.object({
   id: uuid,
   name: z.string(),
   removed: z.boolean().optional(),
+  status: InactiveTicketRuleStatusSchema.optional(),
 })
 export type InactiveAssignmentRule = z.infer<typeof InactiveAssignmentRuleSchema>
 
@@ -184,6 +187,7 @@ export const TicketWorkPickupColumnSchema = z.object({
   agentName: z.string(),
   inactive: z.boolean().optional(),
   removed: z.boolean().optional(),
+  status: InactiveTicketRuleStatusSchema.optional(),
   triggerName: z.string().optional(),
 })
 export type TicketWorkPickupColumn = z.infer<typeof TicketWorkPickupColumnSchema>
