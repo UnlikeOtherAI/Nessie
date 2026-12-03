@@ -31,6 +31,19 @@
       "<strong>Manual</strong> — only when somebody presses <strong>Run now</strong>."
     ]
   },
+  "ticketTriggerStatus": {
+    "title": "Ticket trigger status",
+    "text": "A red X next to a trigger on an assigned ticket marks an inactive rule. The status beside it says why."
+  },
+  "inboxReaders": {
+    "title": "Inbox readers",
+    "items": [
+      "Open the connected email account. Under <strong>Folder actions</strong>, choose one or more agents in <strong>Inbox readers</strong>.",
+      "If the inbox inherits its action, each selected agent reads new mail it has access to. An explicit inbox action takes priority. Clear the list to restore the mailbox default.",
+      "The owner of a private mailbox chooses its readers. Team admins choose the readers for a shared mailbox.",
+      "Automatic replies need separate permission. To change who replies to private mail, stop automatic replies on the current trigger and grant permission to its replacement. In a Clients conversation, use Take over to answer yourself. Resume replies when you want to hand it back."
+    ]
+  },
   "schedule": {
     "title": "Put an agent on a schedule",
     "steps": [
@@ -72,7 +85,7 @@
       "<strong>Pause</strong> stops it until you press <strong>Resume</strong>. <strong>Edit</strong> changes it. Pausing a document trigger stops queued reviews from starting. When a schedule ends at its set time, its last scheduled run can still go ahead.",
       "A schedule set to run once moves under <strong>Done</strong> when its time has passed: one line with when it ran and how it ended. Press the line to open it. To run it again, press <strong>Edit</strong> on its page and give it a new time; it goes back among the live schedules.",
       "On an agent’s <strong>Triggers</strong> tab, live triggers appear above completed schedules. Change pages at the bottom of the completed list. In <strong>Automations</strong>, use <strong>Done</strong> to filter for completed schedules you can access.",
-      "<strong>Delete trigger</strong> removes it for good. A trigger that has already run cannot be deleted; pause it instead.",
+      "Deleting a ticket trigger stops the automation and keeps the ticket’s work history. Use <strong>Pause</strong> for other triggers with delivery history. After resuming a ticket trigger, open an already assigned ticket and select <strong>Run now</strong> next to that trigger to start work. Assignments made while it was paused do not start work on their own.",
       "When a schedule stops by itself, its page says why and what to do. <strong>Reauthorise</strong> starts it again once you have fixed the cause."
     ]
   },
@@ -81,8 +94,14 @@
     "steps": [
       "Open the trigger by name. For a schedule or interval, check <strong>Next run</strong>. A trigger can be <strong>On</strong> even when its last run failed, so check the latest outcome too.",
       "Under <strong>Recent deliveries</strong>, find the time and source of the attempt. <strong>Delivered</strong> means a run started. Check its run status and the destination conversation for the result. <strong>Failed</strong> on a delivery means the run could not start. <strong>Skipped</strong> can mean there was nothing to do or the earlier run was still going. Read the reason beside the result when one appears.",
-      "For an older attempt, use <strong>Next page</strong> or change <strong>Items per page</strong>. If the trigger needs attention, follow the instructions on its page before trying it again."
+      "For an older attempt, use <strong>Next page</strong> or change <strong>Items per page</strong>. If the trigger needs attention, follow the instructions on its page before trying it again.",
+      "Open the thought log in the conversation to see which trigger started the run, if you can access it."
     ]
+  },
+  "connectedSourceDoorways": "If you have access to a connected source, open it from the agent’s Triggers tab or from Started by on the run.",
+  "oneTimeStarts": {
+    "title": "One-time starts",
+    "text": "Starting a to-do or an installed workflow records a one-time delivery in Admin → Automations. Only the person who started it can see the receipt in that team. Open the manual trigger to see the delivery. Follow the original run for its result and any work it started. Sending an ordinary chat message needs no trigger."
   },
   "subscriptions": {
     "title": "Get an agent’s updates by email",
