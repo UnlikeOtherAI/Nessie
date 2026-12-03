@@ -206,7 +206,8 @@
       "Kysy agentilta työstä samassa keskustelussa. Se muistaa lähettäneensä kortin.",
       "Yksityinen agentti kertoo vain omistajalleen.",
       "Agentti omistaa tiketin, kunnes se on valmis. Kun työ on käynnissä, se tarkistaa sen vähintään kerran tunnissa.",
-      "Jos työ vaatii tietokoneen eikä agentilla ole käytettävissä yhtään, se kommentoi tikettiin, mitä puuttuu, ja yrittää uudelleen tunnin sisällä."
+      "Jos työ vaatii tietokoneen eikä agentilla ole käytettävissä yhtään, se kommentoi tikettiin, mitä puuttuu, ja yrittää uudelleen tunnin sisällä.",
+      "Jos työ ei alkanut ja ilmoituksessa näkyy määrityspainike, voit antaa tehtävän sillä agentille."
     ],
     "after": [
       "Ohjelmointityö tietokoneillasi, mukaan lukien se, mitä koodausagenttia käytetään, on kuvattu kohdassa <development>Kehitys</development>."

@@ -1,7 +1,7 @@
 import type { HumanAuthorityAdmission } from '@nessie/runtime'
 import type { PrismaClient } from '@prisma/client'
 import { z } from 'zod'
-import { createNativeKnowledgeProvider } from '@nessie/knowledge'
+import { createNativeKnowledgeProvider, isAgentCoreDocumentPage } from '@nessie/knowledge'
 import { enqueueQueueJob } from '@nessie/db'
 import {
   APPROVAL_ACTIONS,
@@ -12,6 +12,7 @@ import {
 } from '@nessie/schemas'
 import { activateAgentTodoTemplate, documentTriggerOnPagePublished } from '@nessie/team-admin'
 import { emitAuditEvent } from './audit.js'
+import { agentCoreDocumentEditRefusal } from '../routes/knowledge-base-access.js'
 import {
   resumeDeepCrmRunFromApproval,
   resumeRunFromApproval,
@@ -90,6 +91,12 @@ const runKnowledgePagePublishEffect = async (
   }
   if (page.latestVersion?.id !== versionId) {
     return { note: 'draft superseded by a newer version — re-request publication' }
+  }
+
+  const core = await isAgentCoreDocumentPage(prisma, pageId)
+  if (core) {
+    const refusal = await agentCoreDocumentEditRefusal(prisma, actorContext, core)
+    if (refusal) return { note: refusal.error }
   }
 
   const published = await provider.publishPage({

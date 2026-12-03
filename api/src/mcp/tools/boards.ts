@@ -4,6 +4,7 @@ import { z } from 'zod'
 import { selectedTeamIdOf } from '@nessie/db'
 import {
   BOARD_TASK_LIMIT,
+  isAdminActor,
   isTaskHierarchyErrorCode,
   TaskLabelIdsSchema,
   taskHierarchyRefusalSentence,
@@ -13,6 +14,7 @@ import {
   findBoard,
   readExistingBoards,
   listBoardTaskTypes,
+  loadTaskTicketWork,
   type ProjectTaskRecord,
   publishTaskUpdated,
   taskTeamScope,
@@ -272,8 +274,10 @@ export const boardTools = (): McpToolDefinition[] => [
       + 'be written through Nessie, its labels, its attachments and how many '
       + 'comments it has (read them with nessie_task_comment_list). `task.parent` is '
       + 'the epic it is in and, for an epic, `task.progress` counts its tasks done. '
+      + 'Set includeWork to see whether a board change started agent work, why a pickup was skipped, '
+      + 'and the work status visible to this ticket’s reader. '
       + `\`task.detail\` is the description. ${MARKDOWN_NOTE}`,
-    inputSchema: { taskId: z.string().uuid() },
+    inputSchema: { taskId: z.string().uuid(), includeWork: z.boolean().optional() },
     effect: 'read',
     title: 'Read a ticket',
     name: 'nessie_task_get',
@@ -291,12 +295,25 @@ export const boardTools = (): McpToolDefinition[] => [
         context.prisma, task as unknown as ProjectTaskRecord, taskViewerOf(context.actorContext,
           context.personDisplays),
       )
+      const viewer = ticketDisplayViewer(context.prisma, context.actorContext, context.personDisplays)
+      const work = input.includeWork === true && viewer.viewerUserId
+        ? await loadTaskTicketWork(context.prisma, {
+          ...viewer, viewerUserId: viewer.viewerUserId, taskId: task.id,
+          isOrganizationAdmin: isAdminActor(context.actorContext),
+        })
+        : undefined
       return {
         origin: describeOrigin(task.externalLink),
         task: { ...task, ...placed },
+        ...(work && { work: {
+          records: work.records.map(({ agent, status, stateReason, startedAt, endedAt }) =>
+            ({ agent, status, stateReason, startedAt, endedAt })),
+          delegated: work.delegated ?? [],
+          lastSkip: work.lastSkip,
+        } }),
         labels: task.labels ?? [],
         attachments: 'error' in files ? [] : await projectTicketAttachments(context.prisma, files.attachments,
-          ticketDisplayViewer(context.prisma, context.actorContext, context.personDisplays)),
+          viewer),
         commentCount: task.commentCount ?? 0,
       }
     },

@@ -206,7 +206,8 @@
       "Pergunte ao agente sobre o trabalho na mesma conversa. Ele lembra-se de ter enviado o cartão.",
       "Um agente privado informa apenas o seu proprietário.",
       "O agente é responsável pelo ticket até estar concluído. Enquanto o trabalho estiver em curso, verifica-o pelo menos uma vez por hora.",
-      "Se o trabalho precisar de um computador e nenhum estiver disponível para o agente, comenta no ticket o que falta e tenta de novo dentro de uma hora."
+      "Se o trabalho precisar de um computador e nenhum estiver disponível para o agente, comenta no ticket o que falta e tenta de novo dentro de uma hora.",
+      "Se o trabalho não tiver começado e o aviso apresentar um botão de atribuição, use-o para atribuir o pedido ao agente."
     ],
     "after": [
       "O trabalho de programação nos seus computadores, incluindo o agente de programação que usa, está descrito em <development>Desenvolvimento</development>."

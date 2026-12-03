@@ -175,7 +175,10 @@ const DelegatedWorkAvatar = ({ owner }: { owner: import('@nessie/schemas').Deleg
     size={24} token={token} />
 }
 
-export const TicketWorkChip = ({ taskId }: { taskId: string }) => {
+export const TicketWorkChip = ({ taskId, assignmentAction }: {
+  taskId: string
+  assignmentAction?: (agentId: string) => (() => void) | undefined
+}) => {
   const { t } = useTranslation('triggers')
   const { data } = useTaskTicketWork(taskId)
   const records = data?.records ?? []
@@ -183,6 +186,8 @@ export const TicketWorkChip = ({ taskId }: { taskId: string }) => {
   const lastSkip = data?.lastSkip ?? null
   const history = data?.history ?? []
   const canCancelReminder = data?.viewerCanEditBoard === true
+  const assign = canCancelReminder && lastSkip?.assignmentAgentId
+    ? assignmentAction?.(lastSkip.assignmentAgentId) : undefined
   // A refused move back is said on the parked work's own row, not twice.
   const skipOnRow = records.some((record) => refusedReentryOf(record, lastSkip) !== null)
   if (records.length === 0 && delegated.length === 0 && !lastSkip && history.length === 0) return null
@@ -213,6 +218,8 @@ export const TicketWorkChip = ({ taskId }: { taskId: string }) => {
         >
           <span className="font-semibold text-[color:var(--tx)]">{lastSkip.agentName}:</span>{' '}
           {ticketSkipSentence(lastSkip.reason, { reentry: lastSkip.reentry })}
+          {assign ? <button className="block text-left font-semibold text-[color:var(--lnk)] hover:underline"
+            onClick={assign} type="button">{t('ticket.workUi.assignAgent', { agent: lastSkip.agentName })}</button> : null}
         </p>
       ) : null}
       {history.length > 0 ? <WorkHistory history={history} /> : null}

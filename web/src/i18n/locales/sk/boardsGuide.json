@@ -206,7 +206,8 @@
       "Na prácu agenta sa opýtajte v tej istej konverzácii. Pamätá si, že kartu poslal.",
       "Súkromný agent hovorí len svojmu vlastníkovi.",
       "Agent vlastní tiket, kým nie je hotový. Kým práca beží, skontroluje ju aspoň raz za hodinu.",
-      "Ak práca potrebuje počítač a žiadny nie je agentovi dostupný, agent k tiketu napíše komentár, čo chýba, a do hodiny to skúsi znova."
+      "Ak práca potrebuje počítač a žiadny nie je agentovi dostupný, agent k tiketu napíše komentár, čo chýba, a do hodiny to skúsi znova.",
+      "Ak sa práca nezačala a pri upozornení je tlačidlo na priradenie, môžete ním priradiť úlohu agentovi."
     ],
     "after": [
       "Programátorská práca na vašich počítačoch vrátane toho, ktorý programovací agent sa používa, je opísaná v <development>Vývoji</development>."

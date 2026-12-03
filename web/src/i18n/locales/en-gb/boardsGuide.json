@@ -206,7 +206,8 @@
       "Ask the agent about the work in the same conversation. It remembers sending the card.",
       "A private agent tells only its owner.",
       "The agent owns the ticket until it is done. While the work is live, it checks on it at least once an hour.",
-      "If the work needs a computer and none is available to the agent, it comments on the ticket saying what is missing and tries again within the hour."
+      "If the work needs a computer and none is available to the agent, it comments on the ticket saying what is missing and tries again within the hour.",
+      "If work did not start and the notice offers an assignment button, use it to assign the ticket to the agent."
     ],
     "after": [
       "Coding work on your computers, including which coding agent it uses, is covered in <development>Development</development>."

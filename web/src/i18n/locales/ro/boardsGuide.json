@@ -206,7 +206,8 @@
       "Întrebați agentul despre lucru în aceeași conversație. Își amintește că a trimis cardul.",
       "Un agent privat le spune doar proprietarului său.",
       "Agentul răspunde de tichet până când este terminat. Cât timp lucrul este în desfășurare, îl verifică cel puțin o dată pe oră.",
-      "Dacă lucrul are nevoie de un computer și niciunul nu este disponibil agentului, el comentează pe tichet ce lipsește și încearcă din nou în decurs de o oră."
+      "Dacă lucrul are nevoie de un computer și niciunul nu este disponibil agentului, el comentează pe tichet ce lipsește și încearcă din nou în decurs de o oră.",
+      "Dacă lucrul nu a început și lângă notificare apare un buton de atribuire, folosiți-l pentru a atribui tichetul agentului."
     ],
     "after": [
       "Lucrul de programare pe computerele dumneavoastră, inclusiv agentul de programare folosit, este descris în <development>Dezvoltarea</development>."

@@ -206,7 +206,8 @@
       "Interrogez l’agent sur le travail dans la même conversation. Il se souvient d’avoir envoyé la carte.",
       "Un agent privé n’informe que son propriétaire.",
       "L’agent reste responsable du ticket jusqu’à ce qu’il soit terminé. Tant que le travail est en cours, il le vérifie au moins une fois par heure.",
-      "Si le travail nécessite un ordinateur et qu’aucun n’est disponible pour l’agent, il commente le ticket pour indiquer ce qui manque et réessaie dans l’heure."
+      "Si le travail nécessite un ordinateur et qu’aucun n’est disponible pour l’agent, il commente le ticket pour indiquer ce qui manque et réessaie dans l’heure.",
+      "Si le travail n’a pas démarré et que l’avis propose un bouton d’attribution, utilisez-le pour attribuer le ticket à l’agent."
     ],
     "after": [
       "Le travail de code sur vos ordinateurs, y compris l’agent de code utilisé, est décrit dans <development>Développement</development>."

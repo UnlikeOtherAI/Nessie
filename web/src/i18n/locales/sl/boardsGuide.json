@@ -206,7 +206,8 @@
       "Agenta o delu vprašajte v istem pogovoru. Spomni se, da je poslal kartico.",
       "Zasebni agent sporoča samo svojemu lastniku.",
       "Agent je lastnik naloge, dokler ni končana. Dokler delo teče, jo preverja vsaj enkrat na uro.",
-      "Če delo potrebuje računalnik, agent pa nobenega nima na voljo, na nalogo zapiše, kaj manjka, in poskusi znova v eni uri."
+      "Če delo potrebuje računalnik, agent pa nobenega nima na voljo, na nalogo zapiše, kaj manjka, in poskusi znova v eni uri.",
+      "Če se delo ni začelo in je ob obvestilu gumb za dodelitev, lahko z njim dodelite nalogo agentu."
     ],
     "after": [
       "Programersko delo na vaših računalnikih, vključno s tem, kateri programski agent se uporablja, je opisano v <development>Razvoju</development>."

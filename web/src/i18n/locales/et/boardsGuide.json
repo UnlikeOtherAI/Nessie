@@ -206,7 +206,8 @@
       "Küsi agendilt töö kohta samas vestluses. Ta mäletab, et saatis kaardi.",
       "Privaatne agent räägib ainult oma omanikuga.",
       "Agent omab pileti kuni selle valmimiseni. Kui töö on pooleli, kontrollib agent seda vähemalt kord tunnis.",
-      "Kui töö vajab arvutit ja agendi jaoks pole ühtegi saadaval, kommenteerib agent piletit, öeldes, mis puudu on, ja proovib uuesti tunni jooksul."
+      "Kui töö vajab arvutit ja agendi jaoks pole ühtegi saadaval, kommenteerib agent piletit, öeldes, mis puudu on, ja proovib uuesti tunni jooksul.",
+      "Kui töö ei alanud ja teate kõrval on määramisnupp, saate selle abil pileti agendile määrata."
     ],
     "after": [
       "Sinu arvutites tehtav kodeerimistöö, sealhulgas see, millist kodeerimisagenti kasutatakse, on kaetud jaotises <development>Arendus</development>."

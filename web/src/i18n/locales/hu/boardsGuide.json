@@ -206,7 +206,8 @@
       "Kérdezd az ügynököt a munkáról ugyanabban a beszélgetésben. Emlékszik, hogy elküldte a kártyát.",
       "A privát ügynök csak a tulajdonosának szól.",
       "Az ügynök addig birtokolja a jegyet, amíg az el nem készül. Amíg a munka folyamatban van, legalább óránként ellenőrzi.",
-      "Ha a munkához számítógép kell, és az ügynök számára nincs elérhető, a jegyen megírja, mi hiányzik, és egy órán belül újra próbálkozik."
+      "Ha a munkához számítógép kell, és az ügynök számára nincs elérhető, a jegyen megírja, mi hiányzik, és egy órán belül újra próbálkozik.",
+      "Ha a munka nem indult el, és az értesítésnél megjelenik a hozzárendelés gombja, azzal rendelheti a jegyet az ügynökhöz."
     ],
     "after": [
       "A számítógépeiden végzett kódolási munka, beleértve azt is, melyik kódolóügynököt használja, a <development>Fejlesztés</development> részben található."

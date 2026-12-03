@@ -206,7 +206,8 @@
       "Vraag de agent in hetzelfde gesprek naar het werk. Hij weet dat hij het kaartje heeft gestuurd.",
       "Een privéagent vertelt alleen zijn eigenaar.",
       "De agent is eigenaar van het ticket tot het af is. Zolang het werk loopt, controleert hij het minstens één keer per uur.",
-      "Als het werk een computer nodig heeft en er geen beschikbaar is voor de agent, plaatst hij een opmerking bij het ticket over wat ontbreekt en probeert het binnen het uur opnieuw."
+      "Als het werk een computer nodig heeft en er geen beschikbaar is voor de agent, plaatst hij een opmerking bij het ticket over wat ontbreekt en probeert het binnen het uur opnieuw.",
+      "Als het werk niet is gestart en de melding een toewijzingsknop toont, kun je het ticket daarmee aan de agent toewijzen."
     ],
     "after": [
       "Programmeerwerk op je computers, inclusief welke programmeeragent wordt gebruikt, staat in <development>Ontwikkeling</development>."
