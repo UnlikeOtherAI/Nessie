@@ -142,6 +142,7 @@ export const runKbSearchTool = async (
     organizationId,
     query,
     queryEmbedding,
+    embeddingModel: context.modelClient?.embeddingModel,
     viewer,
     projectId: input.projectId,
     spaceId: input.spaceId,
