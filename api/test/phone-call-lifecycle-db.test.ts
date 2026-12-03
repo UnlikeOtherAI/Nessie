@@ -1,15 +1,154 @@
 import assert from 'node:assert/strict'
-import { randomUUID } from 'node:crypto'
+import { createHmac, randomUUID } from 'node:crypto'
 import test from 'node:test'
 import { allocateSmsNumber } from '../../packages/team-admin/src/sms-number-allocation.js'
 import { withSmsNumber } from '../../packages/team-admin/test/sms-domain-support.js'
 import { recordPhoneAssistantText, phoneCallListWhere } from '../src/services/voice/telephony/phone-call-transcript.js'
 import { readPhoneCallUsage } from '../src/services/voice/telephony/phone-call-usage.js'
 import { admitIncomingPhoneCall } from '../../packages/team-admin/src/phone-call-incoming.js'
+import { requestPersonalGuestBooking } from '../../packages/team-admin/src/personal-guest-booking.js'
+import { personalSmsOwnerHome } from '../../packages/team-admin/src/personal-sms-scope.js'
+import { captureSmsReceipt } from '../../packages/team-admin/src/sms-receipt-intake.js'
+import { verifySmsWebhook } from '../../packages/team-admin/src/sms-provider-webhook.js'
+import { ensurePersonalAssistantBootstrap } from '../src/services/personal-assistant.js'
+import { findThreadForUser } from '../src/services/message-read-state.js'
 import { phoneBillingGrant } from '../src/services/voice/telephony/phone-paid-admission.js'
 import { recordPhoneCallStatus } from '../src/services/voice/telephony/phone-call-status.js'
 
 if (!process.env.DATABASE_URL) throw new Error('Telephone lifecycle tests require DATABASE_URL')
+
+test('signed guest SMS and voice intake each create one private owner booking review', async () =>
+  withSmsNumber(async f => {
+    const { prisma, number, organizationId } = f
+    const teamId = f.teams[0]!.id
+    await allocateSmsNumber(f.deps, f.actor, { numberId: number.id, revision: 0,
+      teamId, name: 'Guest booking', description: '' })
+    const ownerSubject = randomUUID()
+    const guestSubject = randomUUID()
+    const owner = await prisma.user.create({ data: { uoaSub: ownerSubject } })
+    const orgSubject = randomUUID()
+    const teamSubject = randomUUID()
+    const allocation = await prisma.smsAllocation.findFirstOrThrow({ where: { numberId: number.id, endedAt: null } })
+    try {
+      await prisma.organization.update({ where: { id: organizationId }, data: { externalOrgId: orgSubject } })
+      await prisma.team.update({ where: { id: teamId },
+        data: { externalOrgId: orgSubject, externalTeamId: teamSubject } })
+      await prisma.productAccountLink.create({ data: { organizationId, userId: owner.id, productSlug: 'nessie',
+        status: 'linked', uoaSub: ownerSubject, uoaTokenVersion: 1 } })
+      await prisma.smsAllocation.update({ where: { id: allocation.id }, data: { personalOwnerSub: ownerSubject } })
+      // The synthetic provider is ready to receive SMS and calls.
+      await prisma.commsEndpoint.update({ where: { id: allocation.endpointId }, data: { status: 'active' } })
+      await prisma.smsNumber.update({ where: { id: number.id }, data: {
+        status: 'active', routingReady: true, voiceAllowed: true, voiceCapable: true,
+      } })
+      const home = await ensurePersonalAssistantBootstrap(prisma, { organizationId, teamId, userId: owner.id })
+      const specialist = await prisma.agent.create({ data: { organizationId, teamId, name: 'Guest responder' } })
+      const resolvedHome = await personalSmsOwnerHome(prisma, { organizationId, teamId, ownerSubject })
+      assert.equal(resolvedHome?.id, home.channelId)
+      assert.equal(resolvedHome?.agentId, home.agentId)
+      assert.equal(await personalSmsOwnerHome(prisma, { organizationId, teamId: f.teams[1]!.id, ownerSubject }), null)
+      assert.ok(resolvedHome)
+      const delegate = await prisma.commsEndpointAgentAccess.create({ data: { organizationId,
+        endpointId: allocation.endpointId, agentId: specialist.id, grantedByUserId: owner.id, mode: 'auto' } })
+      const voiceBinding = await prisma.phoneVoiceBinding.create({ data: { allocationId: allocation.id,
+        agentId: specialist.id, inboundEnabled: true, providerVerifiedAt: new Date() } })
+      const from = '+447700900456'
+      const sign = (publicUrl: string, fields: Record<string, string>) => {
+        const authToken = f.deps.provider.config.webhookAuthToken
+        const material = Object.keys(fields).sort().reduce((value, key) => value + key + fields[key], publicUrl)
+        const signature = createHmac('sha1', authToken).update(material).digest('base64')
+        assert.ok(verifySmsWebhook({ publicUrl, fields, authToken, signature }))
+        assert.equal(verifySmsWebhook({ publicUrl: publicUrl + '?tampered=1', fields, authToken, signature }), false)
+      }
+      const capture = async () => {
+        const fields = { AccountSid: number.accountSid, MessageSid: 'SM' + randomUUID().replaceAll('-', ''),
+          From: from, To: number.number, Body: 'Book an appointment', NumMedia: '0' }
+        sign(f.deps.publicInboundUrl + '?allocation=' + allocation.id, fields)
+        return captureSmsReceipt(prisma, { kind: 'inbound', fields, accountSid: number.accountSid,
+          allocationId: allocation.id, readInboundCreation: async () => new Date(),
+          senderAdmission: { status: 'admitted', teamId, ownerSubject, subject: guestSubject,
+            accessScope: 'personal_guest', tokenVersion: 1 } })
+      }
+      const receiptId = await capture()
+      const fields = { AccountSid: number.accountSid, CallSid: 'CA' + randomUUID().replaceAll('-', ''),
+        From: from, To: number.number }
+      sign('https://api.example.test/api/voice/telephone/incoming', fields)
+      const call = await admitIncomingPhoneCall(prisma, { accountSid: number.accountSid, fields })
+      assert.ok(call)
+      // Model the synthetic caller assurance and reserved transport at the booking tool boundary.
+      await prisma.phoneCall.update({ where: { id: call.id }, data: {
+        callerSubject: guestSubject, callerTokenVersion: 1, callerAccessScope: 'personal_guest',
+        callerProofExpiresAt: new Date(Date.now() + 60_000), billingState: 'reserved',
+      } })
+      const booking = { title: 'Appointment', start: new Date(Date.now() + 3_600_000).toISOString(),
+        end: new Date(Date.now() + 7_200_000).toISOString() }
+      const input = { organizationId, teamId, allocationId: allocation.id, numberId: number.id,
+        ownerUserId: owner.id, agentId: home.agentId, responderId: specialist.id, grantorUserId: owner.id,
+        channelId: resolvedHome.id, projectId: resolvedHome.projectId, booking, authorize: async () => true }
+      const sms = { kind: 'sms' as const, receiptId, delegateRevision: delegate.updatedAt.toISOString() }
+      const voice = { kind: 'voice' as const, callId: call.id, toolCallId: randomUUID(), callerSubject: guestSubject,
+        callerTokenVersion: 1, ownerSubject, bindingRevision: voiceBinding.revision }
+      await assert.rejects(requestPersonalGuestBooking(prisma, { ...input, origin: sms, responderId: home.agentId }),
+        { code: 'GUEST_BOOKING_BINDING_CHANGED' })
+      for (const origin of [sms, voice]) {
+        const [review, replay] = await Promise.all([
+          requestPersonalGuestBooking(prisma, { ...input, origin }),
+          requestPersonalGuestBooking(prisma, { ...input, origin }),
+        ])
+        assert.equal(review.status, 'awaiting_owner')
+        assert.deepEqual(replay, review)
+        const operation = await prisma.smsOperation.findUniqueOrThrow({
+          where: { organizationId_key: { organizationId, key: review.requestId } },
+        })
+        assert.equal(operation.state, 'claimed')
+        assert.equal(operation.kind, origin.kind === 'sms' ? 'personal_booking' : 'personal_voice_booking')
+        const saved = operation.input as { runId: string; threadId: string; booking: unknown }
+        assert.deepEqual(saved.booking, booking)
+        const run = await prisma.run.findUniqueOrThrow({ where: { id: saved.runId }, include: {
+          trigger: { include: { deliveries: true } },
+          thread: { include: { channel: { include: { members: true } } } },
+        } })
+        assert.equal(run.agentId, home.agentId)
+        assert.equal(run.threadId, saved.threadId)
+        assert.equal(run.thread.startedByUserId, owner.id)
+        assert.equal(run.thread.channel.id, home.channelId)
+        assert.equal(run.thread.channel.visibility, 'private')
+        assert.deepEqual(run.thread.channel.members.map(member => member.userId), [owner.id])
+        assert.ok(await findThreadForUser(prisma, run.threadId, owner.id, organizationId, teamId))
+        assert.equal(await findThreadForUser(prisma, run.threadId, guestSubject, organizationId, teamId), null)
+        assert.equal(await findThreadForUser(prisma, run.threadId, owner.id, organizationId, f.teams[1]!.id), null)
+        assert.equal(run.trigger?.guestBookingAllocationId, allocation.id)
+        assert.equal(run.trigger?.guestBookingKind, origin.kind)
+        assert.deepEqual(run.trigger?.deliveries.map(delivery => [delivery.id, delivery.status]),
+          [[run.triggerDeliveryId, 'delivered']])
+        assert.equal(run.triggerDeliveryId, review.requestId)
+        const job = await prisma.queueJob.findFirstOrThrow({ where: { idempotencyKey: `run:${run.id}` } })
+        const payload = job.payload as { actorContext: { actionContext: { effectiveUserId: string } } }
+        assert.equal(payload.actorContext.actionContext.effectiveUserId, owner.id)
+      }
+      await prisma.commsEndpointAgentAccess.delete({ where: { id: delegate.id } })
+      const newReceipt = { ...sms, receiptId: await capture() }
+      await assert.rejects(requestPersonalGuestBooking(prisma, { ...input, origin: newReceipt }),
+        { code: 'GUEST_BOOKING_BINDING_CHANGED' })
+      await prisma.phoneVoiceBinding.update({ where: { id: voiceBinding.id }, data: { inboundEnabled: false } })
+      const newVoiceRequest = { ...voice, toolCallId: randomUUID() }
+      await assert.rejects(requestPersonalGuestBooking(prisma, { ...input, origin: newVoiceRequest }),
+        { code: 'GUEST_BOOKING_BINDING_CHANGED' })
+      assert.equal(await prisma.smsOperation.count({ where: { organizationId,
+        kind: { in: ['personal_booking', 'personal_voice_booking'] } } }), 2)
+      assert.equal(await prisma.run.count({ where: { trigger: { guestBookingAllocationId: allocation.id } } }), 2)
+    } finally {
+      const runs = await prisma.run.findMany({
+        where: { thread: { channel: { organizationId } } }, select: { id: true },
+      })
+      await prisma.queueJob.deleteMany({ where: { idempotencyKey: { in: runs.map(run => `run:${run.id}`) } } })
+      await prisma.phoneCall.deleteMany({ where: { organizationId } })
+      await prisma.phoneVoiceBinding.deleteMany({ where: { allocationId: allocation.id } })
+      await prisma.productAccountLink.deleteMany({ where: { organizationId, userId: owner.id } })
+      await prisma.channelMember.deleteMany({ where: { channel: { organizationId }, userId: owner.id } })
+      await prisma.user.delete({ where: { id: owner.id } })
+    }
+  }))
 
 test('concurrent transcript replay is one immutable row and a parent admits one transfer', async () =>
   withSmsNumber(async f => {
