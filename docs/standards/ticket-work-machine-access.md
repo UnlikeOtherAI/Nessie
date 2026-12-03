@@ -28,9 +28,11 @@ lists stay within the ticket namespace, and commands targeting an existing
 session require its recorded computer, owner and ticket context.
 For a retained local session missing its original owner stamp, the computer's
 managed session report must confirm the session ID under that ticket's owner
-key before the worker records its owner and context. While a live session is
-unconfirmed the ticket waits for a new report before starting another in its
-role. A session the ticket released stays out of its working set.
+key before the worker records its owner and context. If the original role is
+missing, the worker reads the start audit for that session, ticket, agent and
+computer. Until it knows which role the session holds, it defers starts for both
+roles. Question reads and answers also check the recorded role at dispatch.
+A session the ticket released stays out of its working set.
 
 Removing the agent from a local computer also queues closure of its ticket
 sessions there. An unreported session is covered by its original binding.

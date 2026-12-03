@@ -89,7 +89,9 @@ for (const history of ['originless', 'policy-only'] as const) runDatabaseTest(
     })
     const request = body('session_list', { managedOnly: true })
     daemon = startStandInDaemon(prisma, { codingBridge, executorId, sessions: harness.manager })
-    const start = () => tools.dispatch('coding_session_start', { agent: 'claude', root: 'work', task: 'Read the ticket.' }, randomUUID())
+    const role = history === 'originless' ? 'reviewer' : 'implementer'
+    const start = (requestedRole: 'implementer' | 'reviewer' = role) => tools.dispatch('coding_session_start',
+      { agent: 'claude', role: requestedRole, root: 'work', task: 'Read the ticket.' }, randomUUID())
     const started = await start()
     assert.equal(started.success, true, started.output)
     const [sessionId] = (await prisma.agentTicketWork.findUniqueOrThrow({ where: { id: scope.workId } })).sessionIds
@@ -104,8 +106,8 @@ for (const history of ['originless', 'policy-only'] as const) runDatabaseTest(
     assert.match(await list(), /yet to confirm/)
     assert.ok(!(await list()).includes(sessionId))
     assert.equal((await start()).success, false)
-    const report = async (ownerKey: string) => {
-      const data = bridgeReport([{ ownerKey, sessionId, title: scope.title }])
+    const report = async (ownerKey: string, id = sessionId) => {
+      const data = bridgeReport([{ ownerKey, sessionId: id, title: scope.title }])
       await prisma.executor.update({ where: { id: executorId },
         data: { localMcp: data, localMcpObservedAt: new Date() } })
     }
@@ -113,9 +115,31 @@ for (const history of ['originless', 'policy-only'] as const) runDatabaseTest(
     assert.ok(!(await list()).includes(sessionId))
     const status = body('session_status', { sessionId })
     await assert.rejects(assertExecutorMcpCallPayload(prisma, binding.id, status, actor))
+    if (history === 'originless') {
+      const unknown = randomUUID()
+      await prisma.agentTicketWork.update({ where: { id: scope.workId }, data: { sessionIds: [unknown] } })
+      await report(scope.ownerKey, unknown)
+      for (const requestedRole of ['implementer', 'reviewer'] as const) {
+        const refused = await start(requestedRole)
+        assert.equal(refused.success, false)
+        assert.match(refused.output, /yet to confirm/)
+      }
+      assert.ok(!(await list()).includes(unknown))
+      await prisma.agentTicketWork.update({ where: { id: scope.workId }, data: { sessionIds: [sessionId] } })
+    }
     await report(scope.ownerKey)
     assert.ok((await list()).includes(sessionId))
-    const waited = await tools.dispatch('coding_session_wait', { wait: false }, randomUUID())
+    // The report uses the implementer title for both histories. Only the original start identifies the reviewer.
+    const wrongRole = role === 'reviewer' ? 'implementer' : 'reviewer'
+    for (const tool of ['session_question_status', 'session_question_answer']) {
+      const args = tool === 'session_question_status' ? { sessionId } : {
+        sessionId, requestId: randomUUID(), providerRequestId: 'fixture-request',
+        answers: [{ questionId: 'database', values: ['SQLite'] }],
+      }
+      await assertExecutorMcpCallPayload(prisma, binding.id, body(tool, { ...args, role }), actor)
+      await assert.rejects(assertExecutorMcpCallPayload(prisma, binding.id, body(tool, { ...args, role: wrongRole }), actor))
+    }
+    const waited = await tools.dispatch('coding_session_wait', { role, wait: false }, randomUUID())
     assert.equal(waited.success, true, waited.output)
     assert.ok(daemon.delivered.some(call => call.args.tool === 'session_question_status'))
     await daemon.stop()
