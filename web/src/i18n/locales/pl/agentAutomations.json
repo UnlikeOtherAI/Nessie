@@ -87,6 +87,7 @@
       "Otwórz dziennik rozumowania w rozmowie, aby sprawdzić, który wyzwalacz rozpoczął wykonanie, jeśli masz do niego dostęp."
     ]
   },
+  "connectedSourceDoorways": "Jeśli masz dostęp do źródła, otwórz je na karcie Wyzwalacze agenta lub w sekcji Uruchomione przez w przebiegu.",
   "oneTimeStarts": {
     "title": "Jednorazowe uruchomienia",
     "text": "Uruchomienie zadania lub zainstalowanego przepływu pracy zapisuje jednorazowe dostarczenie w sekcji Administracja → Automatyzacje. Otwórz ręczny wyzwalacz, aby je zobaczyć. Wynik oraz rozpoczęte prace znajdziesz w pierwotnym uruchomieniu. Zwykła wiadomość na czacie nie wymaga wyzwalacza."

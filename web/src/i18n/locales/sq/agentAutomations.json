@@ -87,6 +87,7 @@
       "Hapni regjistrin e arsyetimit në bisedë për të parë se cili aktivizues e nisi ekzekutimin, nëse keni akses tek ai."
     ]
   },
+  "connectedSourceDoorways": "Nëse keni qasje te burimi, hapeni nga skeda Aktivizuesit e agjentit ose nga seksioni Nisur nga te ekzekutimi.",
   "oneTimeStarts": {
     "title": "Nisje njëherëshe",
     "text": "Nisja e një detyre ose e një rrjedhe pune të instaluar regjistron një dorëzim të vetëm te Administrimi → Automatizimet. Hapni aktivizuesin manual për ta parë. Rezultatin dhe punët e nisura i gjeni te ekzekutimi fillestar. Një mesazh i zakonshëm në bisedë nuk kërkon aktivizues."

@@ -87,6 +87,7 @@
       "Pokalbyje atverkite mąstymo eigos žurnalą ir sužinokite, kuris paleidiklis pradėjo vykdymą, jei turite prieigą prie jo."
     ]
   },
+  "connectedSourceDoorways": "Jei turite prieigą prie šaltinio, atidarykite jį agento skirtuke „Aktyvikliai“ arba vykdymo skiltyje „Paleido“.",
   "oneTimeStarts": {
     "title": "Vienkartiniai paleidimai",
     "text": "Paleidus užduotį ar įdiegtą darbo eigą, Administravimas → Automatizavimas įrašomas vienkartinis pristatymas. Atidarykite rankinį paleidiklį, kad jį pamatytumėte. Pradiniame vykdyme rasite rezultatą ir pradėtus darbus. Įprastai pokalbio žinutei paleidiklio nereikia."

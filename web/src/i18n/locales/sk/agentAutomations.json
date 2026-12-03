@@ -87,6 +87,7 @@
       "Otvorte záznam myšlienkového procesu v konverzácii. Ak máte prístup k spúšťaču, uvidíte, ktorý z nich spustil beh."
     ]
   },
+  "connectedSourceDoorways": "Ak máte prístup k zdroju, otvorte ho na karte Spúšťače agenta alebo v časti Spustil pri behu.",
   "oneTimeStarts": {
     "title": "Jednorazové spustenia",
     "text": "Spustenie úlohy alebo nainštalovaného pracovného postupu zaznamená jednorazové doručenie v časti Správa → Automatizácie. Zobrazíte ho otvorením ručného spúšťača. Výsledok a začatú prácu nájdete v pôvodnom behu. Bežná správa v chate spúšťač nepotrebuje."

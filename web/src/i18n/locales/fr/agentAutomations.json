@@ -87,6 +87,7 @@
       "Ouvre le journal de réflexion dans la conversation pour voir quel déclencheur a lancé l’exécution, si tu y as accès."
     ]
   },
+  "connectedSourceDoorways": "Si vous avez accès à la source, ouvrez-la depuis l’onglet Déclencheurs de l’agent ou depuis la rubrique Lancé par dans l’exécution.",
   "oneTimeStarts": {
     "title": "Lancements ponctuels",
     "text": "Le lancement d’une tâche ou d’un flux de travail installé enregistre une livraison unique dans Administration → Automatisations. Ouvrez le déclencheur manuel pour la consulter. Retrouvez le résultat et les travaux lancés dans l’exécution d’origine. Un message ordinaire dans le chat ne nécessite aucun déclencheur."

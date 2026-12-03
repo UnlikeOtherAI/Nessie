@@ -1,22 +1,14 @@
 import { useTranslation } from 'react-i18next'
 import { useRunStartedBy } from '../../../facades/runs/useRunStartedBy'
 import { triggerUrl } from '../../../facades/alerts/trigger-url'
-import { useOpenRoute } from '../../../navigation/useOpenRoute'
+import { ManagedRunSourceLink, RunSourceLink } from './ManagedRunSourceLink'
 
 export const TriggerSourceLink = ({ triggerId, label, onOpen }: {
   triggerId: string
   label: string
   onOpen?: () => void
 }) => {
-  const openRoute = useOpenRoute()
-  return (
-    <button className="underline" type="button" onClick={() => {
-      onOpen?.()
-      void openRoute(triggerUrl(triggerId))
-    }}>
-      {label}
-    </button>
-  )
+  return <RunSourceLink href={triggerUrl(triggerId)} label={label} onOpen={onOpen} />
 }
 
 export const RunStartedBy = ({ runId, onOpen }: { runId: string; onOpen?: () => void }) => {
@@ -24,16 +16,20 @@ export const RunStartedBy = ({ runId, onOpen }: { runId: string; onOpen?: () => 
   const { t: triggerText } = useTranslation('triggers')
   const query = useRunStartedBy(runId)
   if (query.isFetching || query.isError || !query.data?.length) return null
-  const triggers = new Map(query.data.map(({ triggerId, name, privateManualStart }) => [
-    triggerId, privateManualStart ? triggerText('detail.privateManualStart') : name || t('child.thoughtProcess.trigger'),
-  ]))
+  const sources = new Map(query.data.map(entry => [
+    'managedSource' in entry ? `${entry.managedSource.kind}:${entry.managedSource.href}` : entry.triggerId,
+    entry,
+  ] as const))
   return (
     <div className="mb-3 flex flex-wrap items-baseline gap-x-2 text-sm text-[color:var(--tx2)]">
       <span>{t('child.thoughtProcess.startedBy')}</span>
       <ul className="flex flex-wrap gap-x-2">
-        {[...triggers].map(([triggerId, name]) => (
-          <li key={triggerId}>
-            <TriggerSourceLink triggerId={triggerId} label={name} onOpen={onOpen} />
+        {[...sources].map(([key, source]) => (
+          <li key={key}>
+            {'managedSource' in source ? <ManagedRunSourceLink source={source.managedSource} onOpen={onOpen} />
+              : <TriggerSourceLink triggerId={source.triggerId} onOpen={onOpen}
+                label={source.privateManualStart ? triggerText('detail.privateManualStart')
+                  : source.name || t('child.thoughtProcess.trigger')} />}
           </li>
         ))}
       </ul>

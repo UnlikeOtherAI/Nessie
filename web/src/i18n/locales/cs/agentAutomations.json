@@ -87,6 +87,7 @@
       "V konverzaci otevřete záznam myšlenkového procesu. Uvidíte spouštěč, který běh zahájil, pokud k němu máte přístup."
     ]
   },
+  "connectedSourceDoorways": "Pokud máte ke zdroji přístup, otevřete ho na kartě Spouštěče agenta nebo v části Spustil u běhu.",
   "oneTimeStarts": {
     "title": "Jednorázové spuštění",
     "text": "Spuštění úkolu nebo nainstalovaného postupu zaznamená jednorázové doručení v části Administrace → Automatizace. Zobrazíte ho otevřením ručního spouštěče. Výsledek a následnou práci najdete u původního běhu. Běžná zpráva v chatu spouštěč nepotřebuje."

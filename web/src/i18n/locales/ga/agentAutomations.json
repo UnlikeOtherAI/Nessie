@@ -87,6 +87,7 @@
       "Oscail loga an phróisis smaointeoireachta sa chomhrá chun a fheiceáil cén truicear a chuir tús leis an rith, má tá rochtain agat air."
     ]
   },
+  "connectedSourceDoorways": "Má tá rochtain agat ar an bhfoinse, oscail í ó chluaisín Truicear an ghníomhaire nó ó Started by sa rith.",
   "oneTimeStarts": {
     "title": "Tosuithe aonuaire",
     "text": "Nuair a thosaíonn tú tasc nó sreabhadh oibre suiteáilte, taifeadtar seachadadh aonuaire faoi Riarachán → Uathoibrithe. Oscail an truicear láimhe chun é a fheiceáil. Seiceáil an rith bunaidh chun an toradh agus an obair a thosaigh sé a fheiceáil. Ní gá truicear do ghnáth-theachtaireacht chomhrá."

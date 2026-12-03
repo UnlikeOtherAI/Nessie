@@ -87,6 +87,7 @@
       "Abre el registro de razonamiento de la conversación para ver qué activador inició la ejecución, si tienes acceso a él."
     ]
   },
+  "connectedSourceDoorways": "Si tienes acceso a la fuente, ábrela desde la pestaña Activadores del agente o desde Iniciado por en la ejecución.",
   "oneTimeStarts": {
     "title": "Inicios de una sola vez",
     "text": "Al iniciar una tarea pendiente o un flujo de trabajo instalado, se registra una entrega única en Administración → Automatizaciones. Abre el disparador manual para verla. Consulta la ejecución original para ver su resultado y el trabajo que inició. Un mensaje normal en el chat no requiere un disparador."

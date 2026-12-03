@@ -87,6 +87,7 @@
       "Deschide jurnalul de raționament din conversație pentru a vedea ce declanșator a pornit execuția, dacă ai acces la el."
     ]
   },
+  "connectedSourceDoorways": "Dacă ai acces la sursă, deschide-o din fila Declanșatoare a agentului sau din secțiunea Pornit de a rulării.",
   "oneTimeStarts": {
     "title": "Porniri unice",
     "text": "Pornirea unei sarcini sau a unui flux de lucru instalat înregistrează o livrare unică în Administrare → Automatizări. Deschideți declanșatorul manual pentru a o vedea. În rularea inițială găsiți rezultatul și activitățile pornite de aceasta. Un mesaj obișnuit în chat nu are nevoie de declanșator."
