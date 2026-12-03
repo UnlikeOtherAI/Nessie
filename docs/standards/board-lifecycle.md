@@ -119,3 +119,12 @@ suite covers the move keeping every tree and clearing a stale link, and a
 default-board change keeping a tree on one board. The headless admin test:e2e:board-removal suite covers desktop
 and phone selection, cancelling the second confirmation, all three payloads,
 the archived-board doorway and readable ticket snapshot, and explicit source destinations.
+
+## Board sharing
+
+A person in the original team can explicitly share one board with another UOA
+team they belong to, including one in another organisation. The receiving
+team opens it from the project directory. Its selected team, current membership
+and live board grant qualify each read and ticket edit. The grant gives no
+access to the project or its other boards. Sharing preferences belong to the
+original team. A person with view-only source access can grant view access.

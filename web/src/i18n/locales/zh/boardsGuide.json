@@ -38,7 +38,8 @@
   "boardSettings": {
     "title": "看板设置",
     "text": [
-      "打开一块看板，选择<strong>配置</strong> → <strong>看板设置…</strong>。其选项卡包括<strong>常规</strong>、<strong>列</strong>、<strong>关注者</strong>、<strong>标签</strong>、<strong>类型</strong>和<strong>已连接的来源</strong>。在<strong>常规</strong>中，你可以重命名看板、更改其图标，并选择<strong>设为默认</strong>，使其成为项目打开时显示的看板。"
+      "打开一块看板，选择<strong>配置</strong> → <strong>看板设置…</strong>。其选项卡包括<strong>常规</strong>、<strong>列</strong>、<strong>关注者</strong>、<strong>标签</strong>、<strong>类型</strong>和<strong>已连接的来源</strong>。在<strong>常规</strong>中，你可以重命名看板、更改其图标，并选择<strong>设为默认</strong>，使其成为项目打开时显示的看板。",
+      "在看板设置中打开“共享”，点击共享按钮。在弹窗中选择你所属的团队，并授予查看或编辑权限。可以重复此步骤添加多个团队。表格按行列出所有有权访问的团队。只有原团队可以在相应行更改或撤销权限。接收团队可在“项目 → 浏览所有项目”中打开同一块看板。"
     ]
   },
   "columns": {

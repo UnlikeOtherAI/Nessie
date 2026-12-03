@@ -81,6 +81,7 @@ runDatabaseTest('shared authority re-qualifies the live grant and project in Pos
   const accessInput = {
     action: 'read' as const,
     actor: {
+      teamId: seeded.recipientTeamId,
       isOrganizationAdmin: true,
       organizationId: seeded.recipientOrganizationId,
       uoaIdentity: recipientIdentity,
@@ -101,6 +102,7 @@ runDatabaseTest('shared authority re-qualifies the live grant and project in Pos
       kind: 'uoa' as const,
       organizationId: seeded.recipientOrganizationId,
       organizationRole: 'owner' as const,
+      teamRoles: {},
       teamIds: [seeded.recipientTeamId],
       userId: seeded.recipientUserId,
     }),

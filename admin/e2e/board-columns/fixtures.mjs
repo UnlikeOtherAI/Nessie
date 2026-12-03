@@ -26,6 +26,11 @@ const applyMove = (items, item, position) => {
 export const createBoardSettingsFixtures = (connected = false) => {
   const base = createConnectedBoardSourceFixtures()
   const board = makeBoard(), types = makeTypes(), writes = []
+  const sharingTeams = [
+    { teamId: uuid(60), organizationId: ids.organization, orgName: 'North Studio', label: 'Design' },
+    { teamId: uuid(61), organizationId: uuid(62), orgName: 'Harbour Group', label: 'Delivery' },
+    { teamId: uuid(63), organizationId: uuid(62), orgName: 'Harbour Group', label: 'Operations' },
+  ].map(team => ({ ...team, canGrant: true, access: null }))
   let rejectMove = false, rejectRename = false
   const sources = [{ ...base.detail, id: ids.source, boardId: connected ? board.id : ids.board, provider: 'jira',
     name: 'Jira delivery', stateMapping: [
@@ -49,6 +54,14 @@ export const createBoardSettingsFixtures = (connected = false) => {
     if (path === '/api/themes') return json({ themes: [], organizationDefault: null, teamDefault: null,
       effectiveDefault: 'sandstone', canManageOrganization: true, canManageTeam: true })
     if (path === `/api/projects/${ids.project}/boards`) return json([{ ...board, columns: ordered(board.columns) }])
+    if (path === `/api/projects/${ids.project}/boards/${board.id}/sharing`) {
+      if (method === 'GET') return json({ teams: sharingTeams, canEdit: true })
+      const { teamId, organizationId, access, previousAccess } = request.postDataJSON()
+      const target = sharingTeams.find(team => team.teamId === teamId && team.organizationId === organizationId)
+      if (method !== 'PUT' || !target || target.access !== previousAccess) return json(null, 409)
+      target.access = access
+      return json({ ok: true })
+    }
     if (path === `/api/projects/${ids.project}/sources`) return json(sources)
     const column = board.columns.find(item => path.endsWith(`/columns/${item.id}`))
     const type = types.find(item => path.endsWith(`/types/${item.id}`))
