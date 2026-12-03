@@ -7,8 +7,9 @@
   "where": {
     "title": "Kust seda leida",
     "items": [
-      "iPhone’i eelvaateversioonis (iOS 17 või uuem) ava vastamiseks vestlus kinnituse või õiguste kaardilt.",
-      "Avage iPhone’is vestlus ja puudutage sõnumite pealkirja, et näha teisi jaotisi, näiteks faile. Tagasi liikumiseks puudutage tagasinuppu või nipsake ekraani vasakust servast paremale.",
+      "iPhone’is (eelvaade, iOS 17 või uuem) alusta vahelehelt <strong>Kanalid</strong> ja ava vestlus. Kinnitus- ja loakaardid ilmuvad vestlusse, nii et vastad neile seal. Vestlust pole vaja brauseris avada.",
+      "iPhone’is on vestluse jaotised, näiteks <strong>Failid</strong>, nähtavad vestluses endas. Ava jaotis, valides selle. Tagasi pääsed tagasinupuga või pühkides ekraani vasakust servast.",
+      "iPhone’is kasuta sõnumiaknas olevaid tööriistu näiteks failide lisamiseks, eesmärgi seadmiseks või põhjaliku uuringu alustamiseks. Millised tööriistad kuvatakse, sõltub agendist, sinu tiimist ja sinu õigustest.",
       "Sõnumi menüüst saad kopeerida lingi, mis avab sõnumi õiges meeskonnas ja vestluses, või märkida sõnumi enda jaoks lugemata sõnumiks.",
       "Ava vaates <strong>Kanalid</strong> valik <strong>Lugemata sõnumid</strong>, et näha vahekaardi loendurisse arvestatud sõnumeid. Arvesse lähevad ainult lugemata sõnumid kanalites, mille liige oled. Kanaliga liitudes algab lugemata sõnumite arv nullist.",
       "Vaates <strong>Kanalid</strong> näitab iga ahendatud jaotis selles olevate lugemata üksuste koguarvu.",
@@ -148,7 +149,8 @@
       "Mõned kaardid pakuvad mitut vastust. Näiteks Agendi kujundaja ettepanekul on <strong>Nõustu</strong>, <strong>Muuda</strong> ja <strong>Keeldu</strong>.",
       "Kui sa pead kinnitama, kuid ei näe seda vestlust, tuleb kaart ka sinu isikliku assistendi vestlusse.",
       "E-kirja puhul sinu enda Gmailist saab <strong>Kinnita ja ära enam küsi</strong> või <strong>Ära enam küsi enne e-kirja saatmist</strong> (<strong>tänaseks</strong>, <strong>30 päevaks</strong> või <strong>kuni ma selle välja lülitan</strong>) salvestada reegli. Selle saad tagasi võtta jaotises <strong>Ühendatud kontod</strong>. See ei kehti kunagi ajastuse ega automaatika kohta.",
-      "Eraldi kinnituste loendit ei ole. Need on alati vestluses, kust nad pärinevad."
+      "Eraldi kinnituste loendit ei ole. Need on alati vestluses, kust nad pärinevad.",
+      "Vasta kinnitus- või loakaardile kaardil endal olevate juhtnuppudega, iPhone’is nii nagu veebis. Kui kaart palub sul teenusepakkujasse sisse logida, tee seda kaardilt."
     ],
     "figureAlt": "Agendi kujundajalt kaart, mis pakub müügiagenti, valikutega Nõustu, Muuda ja Keeldu",
     "figureCaption": "Kaart on küsimus ja vastus ühes kohas."
@@ -172,6 +174,7 @@
     "title": "Kaardid ja turvaline sisestus",
     "items": [
       "Agendid kasutavad kaarte kõige jaoks, mille üle pead otsustama või mida pead täitma: e-kirja mustand, mida saata, valik variantide vahel, plaan kinnitamiseks.",
+      "Kui Nessie ei saa kaarti kuvada, näed vestluses tekstilist kokkuvõtet, kui see on saadaval.",
       "Vali vestluses valgel kaardil sobiv vastus. Mõnel kaardil saad valida mitu vastust. Pärast vastuse saatmist on vestluses näha, kes vastas.",
       "Sinu valik võib avada lisavälja, näiteks ruumi määramiseks kohapealse kohtumise puhul. Kui muudad valikut ja väli kaob, jäetakse sellele väljale sisestatu arvestamata.",
       "Ava üksikasjad, et vaadata kaardi andmeid ilma agendilt uut sõnumit küsimata.",
@@ -235,7 +238,8 @@
       "Kui vestlust ei saa alustada, jääb sinu sõnum kasti ja põhjus ilmub selle kohale, nii et midagi, mida kirjutasid, ei kao.",
       "Kui oled agendiga vestelnud, näitab tema avaleht all nurgas <strong>Alusta viimasest vestlusest</strong>. Kui see on sees, avab agendi valimine menüüst sinu viimase vestluse avalehe asemel. Avalehele tagasi pääsed, valides agendi uuesti sellest vestlusest; seal saad selle välja lülitada.",
       "Agent saab ajastada tööd hiljemaks, kui palud; vaata <automations>päästikud ja automaatika</automations>.",
-      "Agendi juhiste, tööriistade ja mudeli lugemiseks või muutmiseks vajuta vestluse pealkirjaribal <strong>Ava agendi leht</strong>; vaata <agents>agente</agents>."
+      "Agendi juhiste, tööriistade ja mudeli lugemiseks või muutmiseks vajuta vestluse pealkirjaribal <strong>Ava agendi leht</strong>; vaata <agents>agente</agents>.",
+      "Kohaliku tehisintellektiga töötav vestlus saab vastata ainult siis, kui kohalik mudel on saadaval. Kui see ei vasta, kontrolli, kas mudel töötab, või proovi hiljem uuesti; vt <localModels>kohalikud mudelid</localModels>."
     ]
   }
 }

@@ -1,0 +1,29 @@
+# From a project goal to a ticket someone can accept
+
+## Before a ticket enters Do
+
+In project chat the CTO turns a goal into a short brief. Name the first observable outcome, the relevant architectural decision, dependencies, and the smallest change that someone can use. Explain why ticket A unblocks ticket B. Ask the owner for a decision only when it changes the scope, authority or intended outcome. Keep the rationale in the project and the acceptance criteria on the ticket.
+
+Give each important capability a short feature map using the existing product docs and focused checks. Record where the person starts, the action, expected result and one meaningful failure or recovery path. For a machine-only feature, use its supported interface and observable result. An example for ticket reassignment is “from the board, reassign an active ticket while its computer is offline, reconnect it, and confirm the former worker cannot advance the new owner's ticket.”
+
+Lauren Tan described coding agents repeatedly importing Electron main-process code into the renderer. Her team made the boundary visible in the directory structure and checked dependencies. She also described mapping features so agents can find and exercise them. Apply both ideas: when a defect recurs, fix the immediate problem and propose a specific prevention measure. A broken Back action may justify extending the existing navigation lint. A wider refactor gets its own ticket. [Architecture example](https://www.youtube.com/watch?v=O_zcc6Xl12g&t=370s) · [Runtime verification and feature maps](https://www.youtube.com/watch?v=O_zcc6Xl12g&t=580s)
+
+## Start and implement
+
+1. The user sets the board's Do column by its stable ID, designates the CTO and chooses a handoff target. Project Manager can explain and configure the rule through the existing board doorway.
+2. Both conditions must hold: the ticket is in Do and explicitly assigned to this agent. Moving first and assigning second, or assigning first and moving second, produces one start. Another agent's ticket stays with its owner. Interpret repeated deliveries against the current locked ticket.
+3. Keep current board-editor authorization. A connected provider event may update evidence or wake admitted work only within its authority. This combined rule is for the shared catalogue recruit. Existing private workers keep their assignment-only start. For assignment-before-move, preserve a verifiable assignment authorization bound to this ticket, worker and assignment generation, then recheck it on the authorized move. A historical assignee ID by itself cannot grant access.
+4. The CTO sends the eligible computer the repository, ticket, goal, scope, acceptance criteria, applicable repo rules and delivery target. The coding agent uses an isolated worktree and branch, scopes the commit to the ticket and opens a PR. Existing repo conventions govern PR readiness and check selection.
+5. The coding agent builds and exercises the changed capability on the appropriate machine. An independent reviewer inspects the change. The CTO compares the results with each criterion, returns specific gaps to the implementing session, and records what was actually verified.
+6. Clear CI failures, actionable feedback and conflicts go back to the implementing session. The CTO takes ambiguity or a real product decision to the person with a concrete question. A hold stops further writes. On disconnect, reconcile the original operation before retrying elsewhere.
+
+## What the person receives
+
+| Target | Completion evidence | Who acts next |
+| --- | --- | --- |
+| Testing | A reachable preview, installable artifact or working test environment for the observed revision, acceptance steps, and the actual verification result. | Tester opens it from the ticket. A failed test goes back to the CTO with the observed result. |
+| Final Approval | The current PR and revision, verified criteria, unresolved concerns, and the decision requested from a named eligible approver. | Approver accepts or requests changes. The handoff itself grants no permission to merge. |
+| Done on merge | Repository policy satisfied and the host confirms the PR merged into the configured base. | CTO records the merge, notifies the requester and moves the ticket under current board authority. |
+| Done on deployment | The configured environment identifies the deployed revision or a verified artifact from it, and its agreed acceptance check passes. | CTO records the environment and result. A failed rollout keeps the ticket awaiting delivery. |
+
+When a dependency clears, explain which ticket is ready and why. Unattended admission of successive tickets would need a separate revocable authorization for a named set, an audit trail, dependency checks and a stop control. A project conversation or an agent-authored board move supplies no standing authorization today.

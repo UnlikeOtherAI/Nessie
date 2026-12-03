@@ -386,7 +386,7 @@
         "clientsSend": "Apa pun yang diterima pelanggan: balasan, email pertama, atau pesan teks. Tidak pernah dicentang kecuali orang itu mencentangnya",
         "websiteTools": "Alat halaman dari situs web tim Anda yang terdaftar, dioperasikan di peramban yang di-host yang boleh Anda kendalikan. Tidak pernah dicentang kecuali orang itu mencentangnya",
         "agentsRead": "Agen yang dapat Anda lihat, cara pengaturannya, dan sub-agen yang diberinya pekerjaan",
-        "agentsWrite": "Membuat agen, mengubah instruksi dan tingkat modelnya, serta memberinya sub-agen. Tidak pernah dicentang kecuali orang itu mencentangnya",
+        "agentsWrite": "Membuat agen dan mengubah agen yang boleh Anda edit: pengaturan, instruksi, keterampilan, sub-agen, memori, ruang tim, pemicu, alat, peramban cloud, dan komputer. Tidak pernah dicentang kecuali orang tersebut yang mencentangnya",
         "calendarRead": "Kalender tim Anda sejauh yang dibagikan tiap orang, kapan orang-orang bebas bersama, serta jam kerja dan waktu libur Anda sendiri",
         "calendarWrite": "Jam kerja dan waktu libur Anda, apa yang dilihat tim dari kalender Anda, serta menjadwalkan rapat di kalender Anda, yang mengundang tamunya. Tidak pernah dicentang kecuali orang itu mencentangnya"
       },

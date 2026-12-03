@@ -6,6 +6,7 @@ import {
   parseOrganizationId,
   parseProjectId,
   parseTeamId,
+  parseUserId,
   type AuthorizedActionContext,
 } from '@nessie/schemas'
 import { resolveApprovalRequest } from '../src/services/approvals.js'
@@ -184,6 +185,35 @@ runDatabaseTest('approving a tool gate claims its checkpoint and queues one appr
   const resolved = await prisma.approvalRequest.findUniqueOrThrow({ where: { id: suspended.approval.id } })
   assert.ok(resolved.effectCompletedAt)
   assert.equal((resolved.effectActorContext as AuthorizedActionContext).actor.actorId, seed.userId)
+})
+
+runDatabaseTest('only the original person can queue the exact advertising call from a specialist assignment', async t => {
+  const prisma = new PrismaClient()
+  const seed = await seedTeam(prisma)
+  t.after(async () => { await cleanup(prisma, seed); await prisma.$disconnect() })
+  const parked = await seedSuspendedApproval(prisma, seed)
+  const original = actorFor(seed)
+  original.actionContext.purpose = 'agent.specialist_delegation'
+  original.actionContext.effectiveUserId = parseUserId(seed.userId)
+  const name = 'adgoes_campaign_update'
+  const args = { projectId: randomUUID(), campaignId: randomUUID(), name: 'Spring' }
+  await prisma.approvalRequest.update({ where: { id: parked.approval.id }, data: {
+    toolName: name, requiredApproverUserId: seed.userId, resumeState: {
+      actorContext: original, args, messageId: parked.run.triggerMessageId!, interactive: false,
+    },
+  } })
+  const paired = { ...original, actionContext: { ...original.actionContext, agentCredentialId: randomUUID() } }
+  const refused = await resolveApprovalRequest(prisma, parked.approval.id, paired, 'approved')
+  assert.ok(refused && 'error' in refused && refused.error === 'APPROVER_REQUIRED')
+  const approved = await resolveApprovalRequest(prisma, parked.approval.id, actorFor(seed), 'approved')
+  assert.ok(approved && !('error' in approved))
+  const child = await prisma.run.findFirstOrThrow({ where: { continuationOfRunId: parked.run.id } })
+  const rows = await prisma.$queryRaw<Array<{ payload: { preparedToolCalls: unknown; interactive: boolean } }>>`
+    SELECT payload FROM queue_jobs WHERE idempotency_key = ${'run:approval:' + child.id}`
+  assert.equal(rows[0]?.payload.interactive, false)
+  assert.deepEqual(rows[0]?.payload.preparedToolCalls, [{
+    arguments: args, toolName: name, toolCallId: 'approval:' + parked.approval.id,
+  }])
 })
 
 runDatabaseTest('a committed approval decision recovers its effect after a lost delivery lease', async (t) => {

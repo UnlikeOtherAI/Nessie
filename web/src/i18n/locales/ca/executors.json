@@ -38,6 +38,20 @@
       "lastAdmin": "Compartir amb un projecte o amb tot l'equip també permet que els administradors de l'equip gestionin l'ordinador. Ser propietari de l'organització no dona accés per si mateix a l'ordinador personal d'algú, i un ordinador connectat a un equip mai no apareix en un altre. Fer servir un ordinador no obre les converses de ningú més que hi hagi."
     }
   },
+  "ownerControl": {
+    "title": "Mantén el control del teu ordinador",
+    "text": [
+      "Un ordinador que has connectat continua sota el teu control mentre qualsevol de les teves sessions a Nessie sigui vigent. No depèn de la sessió que vas fer servir per connectar-lo i, mentre és en línia, renova la seva pròpia connexió.",
+      "Això encara posa fi al teu control: tancar la sessió a tot arreu, canviar la contrasenya o la verificació en dos passos, deixar l’equip i eliminar l’ordinador."
+    ],
+    "steps": [
+      "Obre l’ordinador a <strong>Admin</strong> › <strong>Ordinadors</strong>.",
+      "Si la seva pàgina diu que Nessie no pot confirmar que encara n’ets el propietari, selecciona <strong>Confirma que és meu</strong>."
+    ],
+    "after": [
+      "Un ordinador connectat abans de desembre de 2026 necessita això una vegada. També qualsevol ordinador després de tancar la sessió a tot arreu o de canviar la contrasenya o la verificació en dos passos. Només tu, com a propietari, veus el botó."
+    ]
+  },
   "operations": {
     "heading": "Què pot fer realment un agent amb un ordinador",
     "intro": "El vocabulari d'operacions és fix en el codi, no es configura per desplegament. Es divideix en dos, i la divisió decideix què cal instal·lar: algunes operacions Nessie Computer les serveix des del seu propi directori temporal sense cap màquina virtual, i les altres necessiten una micromàquina virtual convidada per sessió a l'amfitrió.",

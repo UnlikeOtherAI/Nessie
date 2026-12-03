@@ -19,7 +19,7 @@ const operations = [
 ] as const
 
 export const ExecutorOverview = () => {
-  const { what, computers, operations: ops } = useCopy('executors')
+  const { what, computers, operations: ops, ownerControl } = useCopy('executors')
   const { owner } = what
   return (
     <>
@@ -37,6 +37,8 @@ export const ExecutorOverview = () => {
         rows={owner.rows.map((row) => [row.scope, row.invoke, row.manage])}
       />
       <p>{owner.lastAdmin}</p>
+
+      <GuideSection copy={ownerControl} id="stay-in-control" level={3} tags={tags} />
 
       <GuideSection copy={computers} id="find-your-computers" tags={tags} />
 

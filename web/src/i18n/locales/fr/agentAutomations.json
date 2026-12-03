@@ -25,7 +25,7 @@
       "<strong>Intervalle</strong> — toutes les n minutes, à partir d’une première exécution choisie, éventuellement jusqu’à une heure d’arrêt <strong>Arrêter après</strong>.",
       "<strong>Événement</strong> — lorsqu’il se passe quelque chose dans Nessie, par exemple un changement d’état de tâche, la fin d’un flux de travail, un nouveau commentaire sur la page Facebook ou le compte Instagram de l’équipe, ou l’ouverture d’une newsletter par ses destinataires.",
       "<strong>Webhook</strong> — lorsqu’un autre service appelle Nessie avec la clé propre à ce déclencheur.",
-      "<strong>Changement de ticket</strong> — lorsqu’une personne déplace un ticket dans une colonne de début de travail. Chaque ticket a son propre fil de travail.",
+      "<strong>Changement de ticket</strong> — lorsqu’une personne assigne un ticket à l’agent ou le déplace dans une colonne de démarrage du travail. Chaque ticket a son propre fil de travail, et l’agent envoie à cette personne une carte <strong>Travail démarré</strong> dans leur conversation avec lui.",
       "<strong>Changement de document</strong> — après l’enregistrement, par une personne, d’un document du projet que l’agent surveille. Il examine le changement dans un fil.",
       "<strong>E-mail reçu</strong> — lorsqu’un message arrive dans une boîte : <strong>Examiner l’e-mail</strong>, <strong>Préparer une réponse</strong> ou <strong>Répondre automatiquement</strong>.",
       "<strong>Manuel</strong> — uniquement lorsque quelqu’un appuie sur <strong>Lancer maintenant</strong>."

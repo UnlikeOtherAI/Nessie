@@ -196,6 +196,22 @@
       "Dálkur sem umboðsmenn taka verkmiða úr sýnir <strong>Vinnuflæði umboðsmanns</strong> og nafn umboðsmannsins. Spjald sem umboðsmaður vinnur að sýnir það, og verkmiðinn sýnir framvindu umboðsmannsins. Ef verkmiðinn er færður í Lokið, eða honum úthlutað aftur, lýkur vinnu umboðsmannsins við hann. Aðeins aðgerð manneskju á borðinu ræsir nýja vinnu; umboðsmaður ræsir sig aldrei sjálfur."
     ]
   },
+  "startedWork": {
+    "title": "Þegar umboðsmaður byrjar á verkmiðanum þínum",
+    "text": [
+      "Þegar þú úthlutar verkmiða til umboðsmanns, eða færir hann í dálk sem hefur vinnu umboðsmannsins, sendir umboðsmaðurinn þér spjald <strong>Vinna hafin</strong> í samtali ykkar."
+    ],
+    "items": [
+      "Spjaldið sýnir verkmiðann, stöðu vinnunnar og <strong>Opna vinnuþráðinn</strong>, þar sem umboðsmaðurinn birtir framvindu sína. Veldu verkmiðann til að opna hann.",
+      "Spurðu umboðsmanninn um vinnuna í sama samtali. Hann man að hann sendi spjaldið.",
+      "Einkaumboðsmaður segir aðeins eiganda sínum frá.",
+      "Umboðsmaðurinn ber ábyrgð á verkmiðanum þar til honum er lokið. Meðan vinnan er virk athugar hann stöðu hennar að minnsta kosti einu sinni á klukkustund.",
+      "Ef vinnan þarf tölvu og engin er tiltæk fyrir umboðsmanninn skrifar hann athugasemd á verkmiðann um hvað vantar og reynir aftur innan klukkustundar."
+    ],
+    "after": [
+      "Forritunarvinna á tölvunum þínum, þar á meðal hvaða forritunarumboðsmaður er notaður, er útskýrð undir <development>Þróun</development>."
+    ]
+  },
   "words": {
     "title": "Hvað orðin þýða",
     "items": [

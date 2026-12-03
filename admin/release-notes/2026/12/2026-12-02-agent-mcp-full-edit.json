@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "title": "Connected programs can edit an agent the way its page does",
+  "changes": [
+    "A program you connect with Create and change agents can now change an agent's reasoning effort, working context, call voice, to-dos and default run credit cap, and read them back with its other settings.",
+    "Reading an agent names its AGENTS.md and personality.md files. A program saves them with the document tools, only as a person who may edit the agent, and the files keep their names.",
+    "Programs can now read and change an agent's skills, its memory switch, the team rooms it is in and its triggers, each with the standing the agent's page asks for.",
+    "Programs can read and change an agent's tools, cloud browser and computers. Explicit grants, the browser and computers still need an organisation owner or admin, or the computer's manager. A webhook's signing secret, the portrait, transfers and deletion stay in Nessie."
+  ]
+}

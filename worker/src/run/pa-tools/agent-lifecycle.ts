@@ -9,6 +9,7 @@ import {
   listAgentTriggers,
   loadChannelForAgentManagement,
   standingPolicyTriggerEditSentence,
+  triggerVisibilityOf,
   unbindAgentFromChannel,
   updateAgentTrigger,
 } from '@nessie/team-admin'
@@ -122,7 +123,11 @@ export const runAgentTriggerUpdateTool = async (
   const uoaIdentity = context.actorContext.actionContext.uoaIdentity
   // Changing whose it is takes the asking person's own session, as a create does (`runAgentTriggerCreateTool`).
   const teamId = context.actorContext.tenant.teamId ?? context.actorContext.actionContext.teamId
-  const launchOrigin = args.visibility !== undefined && teamId ? {
+  const visibilityChanged = args.visibility !== undefined && args.visibility !== triggerVisibilityOf(trigger)
+  if (visibilityChanged && !context.run?.interactive) {
+    throw new Error('Changing who a trigger belongs to requires a live requester.')
+  }
+  const launchOrigin = visibilityChanged && teamId ? {
     organizationId: context.actorContext.tenant.organizationId,
     ...(context.actorContext.tenant.projectId ? { projectId: context.actorContext.tenant.projectId } : {}),
     teamId,
@@ -132,6 +137,7 @@ export const runAgentTriggerUpdateTool = async (
   const updated = await updateAgentTrigger(context.prisma, {
     organizationId: member.organizationId,
     triggerId: trigger.id,
+    viewerUserId: member.userId,
   }, args, {
     actorContext: member.actorContext,
     actor: { requestId: member.actorContext.actionContext.requestId, userId: member.actorContext.actor.actorId },
@@ -142,7 +148,8 @@ export const runAgentTriggerUpdateTool = async (
   const scope = await describeResolvedTriggerScope(context, member, updated)
   await emitWorkerAuditEvent(context.prisma, member.actorContext, {
     action: 'trigger.updated',
-    metadata: { fields: Object.keys(args).filter((key) => key !== 'triggerId') },
+    metadata: { fields: Object.keys(args).filter((key) => key !== 'triggerId'),
+      ...(visibilityChanged ? { visibility: updated.visibility } : {}) },
     outcome: 'success',
     resourceId: trigger.id,
     resourceType: 'agent_trigger',
@@ -195,6 +202,7 @@ export const runAgentTriggerDeleteTool = async (
   if (!await deleteAgentTrigger(context.prisma, {
     organizationId: member.organizationId,
     triggerId,
+    viewerUserId: member.userId,
   }, {
     actor: { requestId: member.actorContext.actionContext.requestId, userId: member.actorContext.actor.actorId },
   })) {

@@ -4207,6 +4207,7 @@ model Message {
   basisScopes                 MessageBasisScope[]
   disclosureSources           MessageDisclosureSource[]
   disclosureGrants            DisclosureGrant[]
+  cardTexts                   MessageCardText[]
   embedding                   MessageEmbedding?
   pushSurfacePresences        UserPushSurfacePresence[]      @relation("PushSurfaceReplyRoot")
   unreadMarks                 MessageUnreadMark[]
@@ -4227,6 +4228,20 @@ model MessageReferenceList {
   message   Message @relation(fields: [messageId], references: [id], onDelete: Cascade)
 
   @@map("message_reference_lists")
+}
+
+// Short-lived derived text and a fenced inference claim, shared by API replicas.
+model MessageCardText {
+  key        String    @id
+  messageId  String    @map("message_id") @db.Uuid
+  leaseToken String?   @map("lease_token") @db.Uuid
+  text       String?
+  expiresAt  DateTime  @map("expires_at") @db.Timestamptz
+  message    Message   @relation(fields: [messageId], references: [id], onDelete: Cascade)
+
+  @@index([expiresAt])
+  @@index([messageId])
+  @@map("message_card_texts")
 }
 
 /// A derived semantic projection of the canonical Message.  It intentionally

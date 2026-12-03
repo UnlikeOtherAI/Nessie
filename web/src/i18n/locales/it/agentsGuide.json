@@ -56,6 +56,7 @@
     "note": "Gli strumenti integrati sono attivi finché non li disattivi; le app collegate e gli strumenti protetti partono disattivati."
   },
   "hire": {
+    "advertising": "Assumi l’agente pubblicitario nel negozio degli agenti e apri la conversazione. Chiedi a quali clienti può accedere il tuo team con il tuo account UnlikeOtherAI. Seleziona il cliente prima di chiedere informazioni su una campagna. Verifica conto, importo e date prima di approvare una modifica. Se l’esito è incerto, chiedi di controllare la campagna prima di riprovare. Prima della pubblicazione, verifica la creatività e il targeting effettivo. Su Amazon controlla anche il prodotto e l’offerta. Su Amazon e Microsoft, l’importo per il periodo viene riservato localmente. La spesa giornaliera può superare la media e il fornitore non ha verificato un tetto complessivo. Per caricare un’immagine o un video, apri le risorse del cliente dalla richiesta approvata. Chiedi gli avvisi del team e le decisioni registrate nel suo log di audit. La richiesta di approvazione include un collegamento alle regole ufficiali della piattaforma sul budget. Se la campagna cambia durante la verifica, chiedi all’agente di mostrarti la versione attuale e di fare una nuova proposta.",
     "title": "Assumere un agente fornito da Nessie",
     "intro": "Nessie fornisce agenti fatti per un solo lavoro. Il primo è il <strong>Direttore commerciale</strong>: trova lavoro per l’azienda e aiuta a ottenerlo, seguendo il metodo di vendita di Nessie. Assumerlo lo aggiunge al tuo team come agente condiviso di cui sei responsabile. Ne modifichi le istruzioni, il modello e gli strumenti come per qualsiasi agente che hai creato.",
     "steps": [
@@ -399,7 +400,8 @@
       "Un agente appartiene a un solo team. Gli altri team della tua organizzazione non vedono mai lui, le sue conversazioni o i suoi documenti.",
       "Nessun altro vede i tuoi agenti privati, nemmeno i proprietari e gli amministratori dell’organizzazione.",
       "Ogni email che un agente scrive attende che una persona prema <strong>Invia</strong>.",
-      "Per parlare con gli agenti, guidarne il lavoro e rispondere a ciò che chiedono, vedi <conversations>lavorare con un agente</conversations>."
+      "Per parlare con gli agenti, guidarne il lavoro e rispondere a ciò che chiedono, vedi <conversations>lavorare con un agente</conversations>.",
+      "Un’app collegata come ChatGPT o Claude può modificare un agente per te, una volta che consenti <strong>Creare e modificare agenti</strong>; vedi <connectAgents>Modificare un agente da un’app collegata</connectAgents>."
     ]
   }
 }

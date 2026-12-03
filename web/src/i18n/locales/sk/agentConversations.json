@@ -7,8 +7,9 @@
   "where": {
     "title": "Kde to nájdete",
     "items": [
-      "V testovacej verzii pre iPhone (iOS 17 alebo novší) otvorte konverzáciu z karty so žiadosťou o schválenie alebo povolenie a odpovedzte.",
-      "Na iPhone otvorte konverzáciu a klepnutím na Správy zobrazte ďalšie časti, napríklad súbory. Späť sa vrátite klepnutím na tlačidlo späť alebo potiahnutím od ľavého okraja obrazovky doprava.",
+      "Na iPhone (ukážka, iOS 17 alebo novší) začnite na karte <strong>Kanály</strong> a otvorte konverzáciu. Karty na schválenie a oprávnenia sa zobrazujú v konverzácii, takže na ne odpovedáte tam. Konverzáciu nemusíte otvárať v prehliadači.",
+      "Na iPhone sú sekcie konverzácie, napríklad <strong>Súbory</strong>, viditeľné priamo v konverzácii. Vyberte jednu, aby sa otvorila. Späť sa vrátite klepnutím na tlačidlo späť alebo potiahnutím od ľavého okraja obrazovky.",
+      "Na iPhone použite nástroje poľa správy na úlohy ako pripojenie súborov, nastavenie cieľa alebo spustenie hĺbkového výskumu. Ktoré nástroje sa zobrazia, závisí od agenta, vášho tímu a vašich oprávnení.",
       "V ponuke správy skopírujte odkaz, ktorý ju otvorí v správnom tíme a konverzácii, alebo si ju označte ako neprečítanú.",
       "V časti <strong>Kanály</strong> otvorte <strong>Neprečítané správy</strong> a uvidíte správy započítané do čísla na karte. Počítajú sa iba neprečítané správy z kanálov, ktorých ste členom. Pri každom pripojení ku kanálu sa počet neprečítaných správ začína od nuly.",
       "V časti <strong>Kanály</strong> zobrazuje každá zbalená sekcia celkový počet neprečítaných položiek, ktoré obsahuje.",
@@ -148,7 +149,8 @@
       "Niektoré karty ponúkajú viac odpovedí. Návrh Dizajnéra agentov má napríklad <strong>Prijať</strong>, <strong>Upraviť</strong> a <strong>Odmietnuť</strong>.",
       "Ak ste osoba, ktorá musí schváliť, ale nevidíte túto konverzáciu, karta príde aj do vašej konverzácie s Osobným asistentom.",
       "Pri e-maile z vášho vlastného Gmailu <strong>Schváliť a už nepýtať</strong> alebo <strong>Prestať sa pýtať pred odoslaním e-mailu</strong> (<strong>na dnes</strong>, <strong>na 30 dní</strong> alebo <strong>dokým to nevypnem</strong>) uloží pravidlo. Môžete ho zrušiť v <strong>Pripojených účtoch</strong>. Nikdy sa neuplatňuje na plán ani na automatizáciu.",
-      "Samostatný zoznam schválení neexistuje. Vždy sú v konverzácii, z ktorej prišli."
+      "Samostatný zoznam schválení neexistuje. Vždy sú v konverzácii, z ktorej prišli.",
+      "Na kartu na schválenie alebo oprávnenie odpovedajte ovládacími prvkami priamo na nej, na iPhone rovnako ako na webe. Ak vás karta žiada o prihlásenie k poskytovateľovi, urobte to z karty."
     ],
     "figureAlt": "Karta z Dizajnéra agentov navrhujúca predajného agenta, s tlačidlami Prijať, Upraviť a Odmietnuť",
     "figureCaption": "Karta je otázka aj odpoveď na jednom mieste."
@@ -172,6 +174,7 @@
     "title": "Karty a bezpečné zadanie",
     "items": [
       "Agenti používajú karty na všetko, o čom máte rozhodnúť alebo čo máte vyplniť: návrh e-mailu na odoslanie, výber medzi možnosťami, plán na schválenie.",
+      "Ak Nessie nemôže zobraziť kartu, v konverzácii uvidíte jej textové zhrnutie, ak je k dispozícii.",
       "Na bielej karte v konverzácii vyberte možnosť. Niektoré karty umožňujú vybrať viac možností. Po odoslaní odpovede je v konverzácii vidieť, kto odpovedal.",
       "Podľa výberu sa môže zobraziť ďalšie pole, napríklad na zadanie miestnosti pri osobnom stretnutí. Ak zmeníte výber a pole zmizne, jeho obsah sa pri odoslaní nezohľadní.",
       "Rozbaľte podrobnosti a prezrite si údaje na karte bez toho, aby ste od agenta žiadali ďalšiu správu.",
@@ -235,7 +238,8 @@
       "Ak sa konverzáciu nepodarí začať, vaša správa zostane v poli a dôvod sa zobrazí nad ním, takže nič, čo ste napísali, sa nestratí.",
       "Keď máte konverzáciu s agentom, jeho úvodná stránka v dolnom rohu zobrazuje <strong>Začať s poslednou konverzáciou</strong>. Keď je zapnuté, výber agenta v menu otvorí vašu poslednú konverzáciu namiesto úvodnej stránky. Ak chcete späť na úvodnú stránku, vyberte agenta znova zo vnútra tej konverzácie, kde ju môžete vypnúť.",
       "Agent môže naplánovať prácu na neskôr, keď ho o to požiadate; pozri <automations>spúšťače a automatizácie</automations>.",
-      "Ak chcete prečítať alebo zmeniť pokyny, nástroje a model agenta, stlačte <strong>Otvoriť stránku agenta</strong> na lište názvu vašej konverzácie s ním; pozri <agents>agentov</agents>."
+      "Ak chcete prečítať alebo zmeniť pokyny, nástroje a model agenta, stlačte <strong>Otvoriť stránku agenta</strong> na lište názvu vašej konverzácie s ním; pozri <agents>agentov</agents>.",
+      "Konverzácia, ktorá beží na lokálnej AI, môže odpovedať, iba kým je lokálny model dostupný. Ak neodpovedá, skontrolujte, či model beží, alebo to skúste neskôr; pozrite <localModels>lokálne modely</localModels>."
     ]
   }
 }

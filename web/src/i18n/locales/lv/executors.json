@@ -38,6 +38,20 @@
       "lastAdmin": "Kopīgošana ar projektu vai visu komandu ļauj arī komandas administratoriem pārvaldīt datoru. Organizācijas īpašumtiesības paši par sevi nedod piekļuvi kāda personiskajam datoram, un dators, kas savienots ar vienu komandu, nekad neparādās citā. Datora izmantošana neatver nevienam citam sarunas tajā."
     }
   },
+  "ownerControl": {
+    "title": "Paturiet savu datoru savā kontrolē",
+    "text": [
+      "Savienotais dators paliek jūsu kontrolē, kamēr ir spēkā kāda no jūsu pierakstīšanās Nessie. Tas nav atkarīgs no pierakstīšanās, ar kuru to savienojāt, un, kamēr tas ir tiešsaistē, tas uztur savu savienojumu atjaunotu.",
+      "Šie joprojām beidz jūsu kontroli: izrakstīšanās visur, paroles vai divfaktoru pierakstīšanās maiņa, atstāšana komandai un datora noņemšana."
+    ],
+    "steps": [
+      "Atveriet datoru sadaļā <strong>Admin</strong> › <strong>Computers</strong>.",
+      "Ja tā lapā teikts, ka Nessie nevar apstiprināt, ka dators joprojām ir jūsu, atlasiet <strong>Apstiprināt, ka tas ir mans</strong>."
+    ],
+    "after": [
+      "Dators, kas savienots pirms 2026. gada decembra, to vajag vienreiz. Tas pats attiecas uz jebkuru datoru pēc izrakstīšanās visur vai paroles vai divfaktoru pierakstīšanās maiņas. Pogu redz tikai jūs kā īpašnieks."
+    ]
+  },
   "operations": {
     "heading": "Ko aģents patiesībā var darīt ar datoru",
     "intro": "Operāciju vārdnīca ir fiksēta kodā, nevis konfigurēta katrā izvietojumā. Tā dalās divās daļās, un dalījums nosaka, kas jums jāinstalē: dažas operācijas Nessie Computer apkalpo no savas pagaidu mapes bez virtuālās mašīnas, bet pārējām nepieciešama viesmašīna katrai sesijai resursdatorā.",

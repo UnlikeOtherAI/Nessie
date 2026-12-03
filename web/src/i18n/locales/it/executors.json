@@ -38,6 +38,20 @@
       "lastAdmin": "Condividere con un progetto o con l’intero team permette anche agli amministratori del team di gestire il computer. Essere proprietari dell’organizzazione non dà, da solo, alcun accesso al computer personale di qualcuno, e un computer collegato a un team non compare mai in un altro. Usare un computer non apre le conversazioni di nessun altro su di esso."
     }
   },
+  "ownerControl": {
+    "title": "Mantieni il controllo del tuo computer",
+    "text": [
+      "Un computer che hai collegato resta sotto il tuo controllo finché uno dei tuoi accessi a Nessie è valido. Non dipende dall’accesso usato per collegarlo e, mentre è online, rinnova da sé la propria connessione.",
+      "Restano comunque azioni che interrompono il tuo controllo: uscire ovunque, cambiare la password o l’accesso in due passaggi, lasciare il team e rimuovere il computer."
+    ],
+    "steps": [
+      "Apri il computer in <strong>Admin</strong> › <strong>Computer</strong>.",
+      "Se la sua pagina dice che Nessie non riesce a confermare che è ancora tuo, seleziona <strong>Conferma che è mio</strong>."
+    ],
+    "after": [
+      "Un computer collegato prima di dicembre 2026 richiede questo passaggio una sola volta. Lo richiede anche qualunque computer dopo che esci ovunque o cambi la password o l’accesso in due passaggi. Solo tu, come proprietario, vedi il pulsante."
+    ]
+  },
   "operations": {
     "heading": "Cosa può fare davvero un agente con un computer",
     "intro": "Il vocabolario delle operazioni è fisso nel codice, non configurato per distribuzione. Si divide in due, e la divisione decide cosa devi installare: alcune operazioni Nessie Computer le serve dalla propria directory temporanea senza alcuna macchina virtuale, e le altre richiedono una VM ospite per sessione sull’host.",

@@ -386,7 +386,7 @@
         "clientsSend": "Alt en kunde mottar: et svar, en første e-post eller en tekst. Aldri avkrysset med mindre personen krysser det av",
         "websiteTools": "Sideverktøyene på teamets registrerte nettsted, betjent i en hostet nettleser du kan kontrollere. Aldri avkrysset med mindre personen krysser det av",
         "agentsRead": "Agentene du kan se, hvordan hver er satt opp, og hvilke underagenter den gir arbeid til",
-        "agentsWrite": "Å opprette agenter, endre instruksjonene og modellnivået deres, og gi dem underagenter. Aldri avkrysset med mindre personen krysser det av",
+        "agentsWrite": "Opprette agenter og endre dem du har lov til å redigere: innstillingene deres, instruksjoner, skills, underagenter, minner, teamrom, utløsere, verktøy, skybrowser og datamaskiner. Krysses aldri av med mindre personen krysser det av",
         "calendarRead": "Teamets kalender slik hver person viser den, når folk er ledige sammen, og din egen arbeidstid og fravær",
         "calendarWrite": "Din egen arbeidstid, fravær og hva teamet ser av kalenderen din, og å planlegge et møte i kalenderen din, som inviterer gjestene. Aldri avkrysset med mindre personen krysser det av"
       },

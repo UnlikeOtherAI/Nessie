@@ -55,17 +55,19 @@ export const registerBoardRoutes = (app: FastifyInstance, deps: RouteDeps): void
     })
   }
 
-  // Public project reads admit a team member to the board directory.
-  const loadProjectForBoardList = async (actorContext: AuthorizedActionContext, projectId: string) => {
+  // Both the board directory and its cards are readable throughout a public project’s team.
+  const loadReadableProject = async (actorContext: AuthorizedActionContext, projectId: string) => {
     const memberProject = await loadProject(actorContext, projectId)
-    if (memberProject || actorContext.actor.actorType !== 'user') return memberProject
-    const organizationId = actorContext.tenant.organizationId
-    const teamId = selectedTeamIdOf(actorContext.tenant)
-    return prisma.project.findFirst({
-      where: { id: projectId, organizationId, deletedAt: null, channelRoot: false,
-        visibility: 'public', AND: [projectInTeamWhere(teamId)] },
+    if (memberProject) return { project: memberProject, memberAccess: true }
+    if (actorContext.actor.actorType !== 'user') return null
+    const project = await prisma.project.findFirst({
+      where: {
+        id: projectId, organizationId: actorContext.tenant.organizationId, deletedAt: null, channelRoot: false,
+        visibility: 'public', AND: [projectInTeamWhere(selectedTeamIdOf(actorContext.tenant))],
+      },
       select: { id: true, organizationId: true },
     })
+    return project ? { project, memberAccess: false } : null
   }
 
   // A board made, renamed or removed repaints every open copy of the
@@ -119,14 +121,14 @@ export const registerBoardRoutes = (app: FastifyInstance, deps: RouteDeps): void
     if (!actorContext) return reply
 
     const { projectId } = request.params as { projectId: string }
-    const project = await loadProjectForBoardList(actorContext, projectId)
-    if (!project) {
+    const access = await loadReadableProject(actorContext, projectId)
+    if (!access) {
       sendApiError(reply, 404, 'PROJECT_NOT_FOUND', 'Project not found')
       return reply
     }
     const query = parseInput(BoardListQuerySchema, request.query, reply)
     if (!query) return reply
-    const boards = await readExistingBoards(prisma, project, query.archived === 'true')
+    const boards = await readExistingBoards(prisma, access.project, query.archived === 'true')
     return createApiResponse(BoardRecordSchema.array().parse(boards))
   })
 
@@ -218,12 +220,12 @@ export const registerBoardRoutes = (app: FastifyInstance, deps: RouteDeps): void
     const params = parseInput(BoardRouteParamsSchema, request.params, reply)
     if (!params) return reply
     const { projectId, boardId } = params
-    const project = await loadProject(actorContext, projectId)
-    if (!project) {
+    const access = await loadReadableProject(actorContext, projectId)
+    if (!access) {
       sendApiError(reply, 404, 'PROJECT_NOT_FOUND', 'Project not found')
       return reply
     }
-    const board = await findBoard(prisma, project.id, boardId)
+    const board = await findBoard(prisma, access.project.id, boardId)
     if (!board) {
       sendApiError(reply, 404, 'BOARD_NOT_FOUND', 'Board not found')
       return reply
@@ -235,10 +237,17 @@ export const registerBoardRoutes = (app: FastifyInstance, deps: RouteDeps): void
       organizationId: actorContext.tenant.organizationId,
       teamId: selectedTeamIdOf(actorContext.tenant),
       uoaIdentity: actorContext.actionContext.uoaIdentity,
+      sourceActor: actorContext.actor.actorType === 'user' ? actorContext : undefined,
       userId: actorContext.actor.actorId,
       personDisplays: deps.personDisplays,
       isOrganizationAdmin: isAdminActor(actorContext),
     })
+    if (!access.memberAccess) {
+      for (const task of read.tasks) {
+        if (task.projectId === projectId && task.ownerUserId !== actorContext.actor.actorId
+          && task.assigneeUserId !== actorContext.actor.actorId) task.viewerCanEdit = false
+      }
+    }
     return createApiResponse(BoardTasksResponseSchema.parse(read))
   })
 

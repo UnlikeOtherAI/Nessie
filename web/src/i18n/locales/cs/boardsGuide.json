@@ -196,6 +196,22 @@
       "Sloupec, jehož úkoly agent převezme, zobrazuje <strong>Workflow agenta</strong> a jméno agenta. Karta, na které agent pracuje, to ukazuje a úkol ukazuje postup agenta. Přesun úkolu do Hotovo nebo jeho přiřazení jinam práci agenta na něm ukončí. Novou práci spouští jen akce člověka na nástěnce; agent se nikdy nespustí sám."
     ]
   },
+  "startedWork": {
+    "title": "Když agent začne pracovat na vašem úkolu",
+    "text": [
+      "Když přiřadíte úkol agentovi, nebo ho přesunete do sloupce, který spouští práci agenta, agent vám ve vaší konverzaci s ním pošle kartu <strong>Práce zahájena</strong>."
+    ],
+    "items": [
+      "Karta ukazuje úkol, stav práce a <strong>Otevřít pracovní vlákno</strong>, kde agent zveřejňuje svůj postup. Úkol otevřete tak, že ho vyberete.",
+      "Na práci agenta se zeptejte ve stejné konverzaci. Pamatuje si, že kartu poslal.",
+      "Soukromý agent to oznámí jen svému vlastníkovi.",
+      "Agent za úkol odpovídá, dokud není hotový. Dokud práce běží, kontroluje ji alespoň jednou za hodinu.",
+      "Pokud práce potřebuje počítač a žádný není agentovi k dispozici, agent do komentáře k úkolu napíše, co chybí, a do hodiny to zkusí znovu."
+    ],
+    "after": [
+      "Programování na vašich počítačích, včetně toho, kterého programovacího agenta agent použije, popisuje <development>Vývoj</development>."
+    ]
+  },
   "words": {
     "title": "Co znamenají pojmy",
     "items": [

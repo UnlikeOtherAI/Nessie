@@ -25,7 +25,7 @@
       "<strong>间隔</strong>——每隔若干分钟运行一次，从你选择的首次运行时间开始，可选择在<strong>停止于</strong>时间之后结束。",
       "<strong>事件</strong>——Nessie 中发生某事时触发，例如任务状态变更、工作流完成、团队的 Facebook 主页或 Instagram 账户出现新评论，或收件人打开新闻简报。",
       "<strong>Webhook</strong>——另一项服务使用该触发器专属密钥调用 Nessie 时触发。",
-      "<strong>工单变更</strong>——有人把工单移入开始工作的列时触发。每张工单都有自己的工作线程。",
+      "<strong>工单变更</strong>——有人把工单分配给智能体，或将其移入开始工作的列时触发。每张工单都有自己的工作线程，智能体会在与该人的对话中发送一张<strong>开始工作</strong>卡片。",
       "<strong>文档变更</strong>——有人保存智能体所监视的项目文档之后触发。智能体在线程中审阅该变更。",
       "<strong>收到邮件</strong>——邮箱收到邮件时触发：<strong>审阅邮件</strong>、<strong>准备回复</strong>或<strong>自动回复</strong>。",
       "<strong>手动</strong>——仅当有人按下<strong>立即运行</strong>时触发。"

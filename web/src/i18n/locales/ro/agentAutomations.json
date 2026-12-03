@@ -25,7 +25,7 @@
       "<strong>Interval</strong> — la fiecare câteva minute, de la o primă rulare aleasă de dumneavoastră, opțional până la ora <strong>Oprește după</strong>.",
       "<strong>Eveniment</strong> — atunci când se întâmplă ceva în Nessie, de exemplu când o sarcină își schimbă starea, când se termină un flux de lucru, când apare un comentariu nou pe pagina de Facebook sau pe contul de Instagram al echipei ori când destinatarii deschid un buletin informativ.",
       "<strong>Webhook</strong> — atunci când un alt serviciu apelează Nessie cu cheia proprie a acestui declanșator.",
-      "<strong>Modificarea unui tichet</strong> — atunci când o persoană mută un tichet într-o coloană de început al lucrului. Fiecare tichet își primește propriul fir de lucru.",
+      "<strong>Modificarea unui tichet</strong> — când o persoană atribuie un tichet agentului sau îl mută într-o coloană de început al lucrului. Fiecare tichet are propriul fir de lucru, iar agentul trimite acelei persoane un card <strong>Lucru început</strong> în conversația ei cu el.",
       "<strong>Modificarea unui document</strong> — după ce o persoană salvează un document de proiect pe care agentul îl urmărește. Agentul analizează modificarea într-un fir de discuție.",
       "<strong>E-mail primit</strong> — atunci când sosește un e-mail într-o cutie poștală: <strong>Revizuiește e-mailul</strong>, <strong>Pregătește un răspuns</strong> sau <strong>Răspunde automat</strong>.",
       "<strong>Manual</strong> — doar atunci când cineva apasă <strong>Rulează acum</strong>."

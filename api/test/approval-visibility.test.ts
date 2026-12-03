@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import type { Prisma, PrismaClient } from '@prisma/client'
-import type { AuthorizedActionContext } from '@nessie/schemas'
+import { AuthorizedActionContextSchema } from '@nessie/schemas'
 import { makeScopeChannel, matchesVisibilityWhere, type ScopeChannel } from './visibility-scope.fixture.js'
 
 import {
@@ -24,11 +24,11 @@ const makeChannel = (overrides: Partial<ScopeChannel> = {}): ScopeChannel =>
 
 const actorCtx = (
   actorId: string, roles: string[] = [], selectedTeamId: string | null = teamId,
-): AuthorizedActionContext =>
-  ({
-    actor: { actorType: 'user', actorId, roles },
-    tenant: { organizationId, ...(selectedTeamId ? { teamId: selectedTeamId } : {}) },
-  }) as unknown as AuthorizedActionContext
+) => AuthorizedActionContextSchema.parse({
+  actor: { actorType: 'user', actorId, roles },
+  tenant: { organizationId, ...(selectedTeamId ? { teamId: selectedTeamId } : {}) },
+  actionContext: { requestId: 'approval-visibility' },
+})
 
 /**
  * An approval with the actual channel/project/member relations Postgres filters.

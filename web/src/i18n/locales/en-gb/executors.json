@@ -38,6 +38,20 @@
       "lastAdmin": "Sharing with a project or the whole team also lets the team’s administrators manage the computer. Owning the organisation gives no access to someone’s personal computer on its own, and a computer connected to one team never appears in another. Using a computer does not open anyone else’s conversations on it."
     }
   },
+  "ownerControl": {
+    "title": "Stay in control of your computer",
+    "text": [
+      "A computer you connected stays under your control while any of your sign-ins to Nessie is current. It does not depend on the sign-in you used to connect it, and while it is online it keeps its own connection renewed.",
+      "These still end your control: signing out everywhere, changing your password or two-factor sign-in, leaving the team and removing the computer."
+    ],
+    "steps": [
+      "Open the computer in <strong>Admin</strong> › <strong>Computers</strong>.",
+      "If its page says Nessie can’t confirm you still own it, select <strong>Confirm it’s mine</strong>."
+    ],
+    "after": [
+      "A computer connected before December 2026 needs this once. So does any computer after you sign out everywhere or change your password or two-factor sign-in. Only you, as its owner, see the button."
+    ]
+  },
   "operations": {
     "heading": "What an agent can actually do with one",
     "intro": "The operation vocabulary is fixed in code, not configured per deployment. It divides in two, and the division decides what you need to install: some operations Nessie Computer serves from its own scratch directory with no virtual machine at all, and the rest need a per-session guest VM on the host.",

@@ -203,8 +203,16 @@ const approvalDisplayContext = (approval: {
   status: string
   resumeState?: unknown
   requiredApproverUserId?: string | null
-}): Record<string, unknown> | null => {
+}, viewingPersonId?: string): Record<string, unknown> | null => {
   const context = approval.context as Record<string, unknown> | null
+  if (isJsonRecord(context) && ('advertisingAuthorizationUrl' in context || 'advertisingUploadReady' in context) &&
+      !(viewingPersonId && approval.status === 'approved' && approval.requiredApproverUserId === viewingPersonId &&
+        context.advertisingHandoffOwner === viewingPersonId)) {
+    const publicContext = { ...context }
+    delete publicContext.advertisingAuthorizationUrl
+    delete publicContext.advertisingUploadReady
+    return publicContext
+  }
   if (approval.status !== 'pending' || approval.toolName !== 'teams_channel_message_send'
     || !approval.requiredApproverUserId || context?.contentPreview !== true
     || typeof context.inputSummary !== 'string' || !isJsonRecord(approval.resumeState)) return context
@@ -242,7 +250,7 @@ export const mapApprovalRequest = (approval: {
   expiresAt: Date
   createdAt: Date
   updatedAt: Date
-}) => ({
+}, viewingPersonId?: string) => ({
   id: approval.id,
   organizationId: approval.organizationId,
   projectId: approval.projectId,
@@ -255,7 +263,7 @@ export const mapApprovalRequest = (approval: {
   requesterId: approval.requesterId,
   action: approval.action,
   reason: approval.reason,
-  context: approvalDisplayContext(approval),
+  context: approvalDisplayContext(approval, viewingPersonId),
   status: approval.status,
   resolverId: approval.resolverId,
   resolvedAt: approval.resolvedAt?.toISOString() ?? null,

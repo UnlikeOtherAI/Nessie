@@ -43,6 +43,9 @@ export const AgentAvailability = ({
     return () => clearTimeout(timer)
   }, [expiresAt])
   if (!isLocal && !value?.inference) return null
+  // No local model is chosen for this agent (a built-in's reader has not picked
+  // one, or a stale binding names none): there is nothing to call offline.
+  if (value?.reason === 'unconfigured' && !value.inference) return null
 
   const state = availability.isError || !Number.isFinite(expiresAt) || expiresAt <= Math.max(now, Date.now())
     ? 'unknown' : value?.availability ?? 'unknown'

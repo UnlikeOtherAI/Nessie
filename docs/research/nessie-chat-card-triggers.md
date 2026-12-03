@@ -17,7 +17,7 @@ The allowed-by-rule receipt still has a writer. Its writer omitted two optional 
 
 ## Current catalog checks
 
-The published message catalog has 31 components. Some can appear together on one message. The list below describes source reachability. It supplies no production posting or click counts.
+The published message catalog has 32 components. Some can appear together on one message. The list below describes source reachability. It supplies no production posting or click counts.
 
 | When a person sees it | Catalog components |
 | --- | --- |
@@ -28,6 +28,7 @@ The published message catalog has 31 components. Some can appear together on one
 | A message presents tickets, a table, a dashboard, or individual dashboard widgets | `Tickets`, `Table`, `Dashboard`, `DashboardWidgets` |
 | A run posts progress or an outcome, offers continuation or restart, or previews or starts a workflow | `Progress`, `Outcome`, `ContinueRun`, `RestartRun`, `WorkflowPreview`, `WorkflowRun` |
 | A research run or ticket-work event has a durable update | `Research`, `ResearchNotice`, `TicketWorkEvent` |
+| A person's own assignment or move starts an agent's ticket work | `TicketWorkStarted` |
 
 Mentioning a nonmember invokes the same choice renderer directly in the sender’s composer. Reading channel membership determines whether to show it. This uses no model turn and adds no catalog entry.
 
@@ -43,6 +44,7 @@ The [dispatch matrix](../../packages/schemas/src/__tests__/chat-catalog-triggers
 | Provider permissions and standing-rule receipts | The [Google](../../admin/e2e/google-permissions/run.mjs) and [Microsoft](../../admin/e2e/microsoft-permissions/run.mjs) journeys use provider-specific fixtures. The [receipt reader test](../../admin/test/allowed-by-rule-card.test.ts) covers optional rule and detail fields. |
 | Earlier messages, results and voice | The [mixed-message journey](../../admin/e2e/chat-surface/run.mjs) covers references, search, integration results, withdrawn access, historical markers and stale voice metadata. The [voice writer test](../../api/test/voice-transcript-durability.test.ts) covers revocation during recording. |
 | Ticket-work events | Wakes and stops come from [work records](../../packages/executor-manage/src/ticket-work-records.ts), document wakes from the [document trigger](../../worker/src/control/document-trigger-run.ts), and reminder cancellation from [agent reminders](../../packages/team-admin/src/agent-reminders.ts). The [event schema tests](../../packages/schemas/src/__tests__/ticket-work-thread.test.ts) and [feed reader](../../admin/src/components/features/ticket-work/TicketWorkEventRow.tsx) specify the admitted payload and role. |
+| Started-work acknowledgement | The [acknowledgement handler](../../worker/src/control/ticket-work-started-ack.ts) posts it as the agent's own message in the starter's conversation. The [handler suite](../../worker/test/db/ticket-work-started-ack.test.ts) covers who receives it, idempotency and the agent's window; the [card test](../../admin/test/ticket-work-started-card.test.ts) covers the presenter. |
 
 The [tool inventory regression](../../worker/src/run/tool-discovery-inventory.test.ts) covers the retired standing-policy preparation tool. The five other retired paths above are message markers or integration actions.
 

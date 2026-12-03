@@ -89,7 +89,7 @@ as well, an `mcp.tools` listing of the bridge included.
 | Tool | Bridge tool | What it is for |
 | --- | --- | --- |
 | `coding_session_list` | `session_list` | the folders, agents and the caller's sessions |
-| `coding_session_start {root, task, path?, title?, agent?}` | `session_start` (`task` is its `prompt`; `agent` defaults to Claude Code when offered) | a new session with a task |
+| `coding_session_start {root, task, path?, title?, agent?, model?, effort?}` | `session_start` (`task` is its `prompt`; `agent` defaults to Claude Code when offered; `model` and `effort` only when the facts state lists) | a new session with a task |
 | `coding_session_wait {sessionId}` | `session_status`, read by the worker | following a session until it needs the agent |
 | `coding_session_send {sessionId, message}` | `session_send` | a follow-up or correction |
 | `coding_session_interrupt {sessionId}` | `session_interrupt` | stopping a turn |
@@ -317,8 +317,8 @@ The owner configures the bridge through
 `configure --configuration-input-stdin`, whose JSON gains a `codingSessions`
 object (`null` withdraws the bridge, absent keeps it). That object is closed:
 `roots`, `agents` (`claude`: `command`, `args`, `permissionMode`,
-`allowedTools`, `disallowedTools`, `model`; `codex`: `command`, `args`,
-`model`), `agentEnv` (`inheritUserSession`, `pass`, `set`),
+`allowedTools`, `disallowedTools`, `model`, `models`, `efforts`; `codex`:
+`command`, `args`, `model`, `models`, `efforts`), `agentEnv` (`inheritUserSession`, `pass`, `set`),
 `maxLiveSessionsPerOwner` (3), `idleMinutes` (30), `maxTurnMinutes` (45),
 `maxBudgetUsd` and `closeOnDaemonShutdown` (false). Unknown keys are refused.
 `agents` may be empty, and `roots` too unless Claude Code or Codex is
@@ -330,6 +330,25 @@ letters, digits, `_` or `-`): which modes exist is the installed CLI's to
 say, so the host checks it against the choices the CLI's own `--help` lists
 before every start (see "Environment and self-check"), and a mode a newer
 Claude Code adds needs no executor release.
+
+What a session's start may choose is the owner's too. An agent's `model` is
+the one a start runs when it names none; `models` lists further models a
+start may name (distinct names or aliases, at most 16), and `efforts` the
+thinking efforts it may name — Claude Code's `--effort` levels `low`,
+`medium`, `high`, `xhigh` and `max`, Codex's reasoning efforts `minimal`,
+`low`, `medium`, `high` and `xhigh`. Without `efforts` a start may choose
+`low`, `medium` or `high`; `efforts: []` allows none. An owner whose own
+`args` pass `--model` or `--effort` has fixed it, and a start may not choose
+it. `session_start` takes `model` and `effort` for Claude Code and Codex and
+refuses anything else with `coding_session_invalid_arguments`, naming what
+the agent allows; the choice is written to the session's `meta.json`, and
+every host checks it against the reviewed file again before it starts or
+resumes the agent, so a model the owner withdraws never runs again
+(`agent_choice_withdrawn`). `session_list` answers `choices` per agent, and
+`session_status` the session's own `model` and `effort`. Unlike every other
+default, `models` and `efforts` stay out of the normalised form when the file
+omits them, so a file reviewed before they existed keeps its digest; the facts
+state the effective lists the next time the configuration is applied.
 
 An agent's `args` and `command` may not carry what the facts below would not
 show. For Claude that is every flag that bypasses, widens or relocates its
@@ -366,7 +385,7 @@ The executor then:
 - adds `codingSessions` to the signed descriptor, inside `localPolicyDigest`:
   `{serverName, agents, permissionMode, allowedToolCount, environmentNames,
   rootNames, configDigest, maxBudgetUsd, maxLiveSessionsPerOwner,
-  mergeCommands, unaskedCommands}`. Claude's
+  mergeCommands, unaskedCommands, models, efforts}`. Claude's
   mode is its `permissionMode` (`default` when unset); Codex's is the stance
   its reviewed `args` take (`bypassApprovalsAndSandbox`, `fullAuto`,
   `approveForMe`, `sandbox:<mode>` or `default`). `environmentNames` lists,
@@ -397,7 +416,15 @@ The executor then:
   (`claudeUnaskedCommands`, beside `claudeMergeCommands`). Standing machine
   access on a machine that states `any` needs its author's separate "run any
   command" tick, and a descriptor without the fact is a machine too old for
-  standing access.
+  standing access. `models` and `efforts` state, per offered Claude Code and
+  Codex, exactly what a start may choose — the configured model first — so a
+  review shows a widened list. A descriptor an older daemon signed has
+  neither: its bridge takes no `model` or `effort`, and the worker offers
+  neither input there and refuses one before the machine is asked, so its
+  sessions start on the machine's defaults as before. A reviewed descriptor
+  keeps what it states until the configuration is applied again; as with
+  every fact added before, the descriptor grammar is closed, so the server
+  that reads these facts ships before a Nessie Computer that states them.
 
 Both CLIs still read their own configuration on this machine — Claude Code
 its user, project and local settings (`~/.claude/settings.json`, a
@@ -434,7 +461,7 @@ One process per live host:
 `-p --input-format stream-json --output-format stream-json --verbose
 --replay-user-messages (--session-id|--resume) <uuid> --permission-prompts host
 --permission-prompt-tool stdio [--permission-mode] [--allowedTools …]
-[--disallowedTools …] [--model] [--max-budget-usd] [args]
+[--disallowedTools …] [--model] [--effort] [--max-budget-usd] [args]
 [--mcp-config <the session's request_secret server>] --append-system-prompt <text>`
 (`claudeArguments` in `executor/src/coding-session/claude-adapter.ts`).
 
@@ -485,7 +512,10 @@ stdio (`codex-adapter.ts`, `codex-driver.ts`). `thread/start` — or
 `thread/resume` for a session that already has a thread — carries the
 reviewed sandbox and approval policy as parameters rather than `exec` flags;
 an argument the mapping does not know refuses the start rather than being
-dropped. `turn/start` begins a turn, `turn/interrupt` stops it, and a turn
+dropped. A model the session's start chose is the thread's `model`, and its
+chosen effort rides every `turn/start` as `effort`, which the server applies
+to that turn and the ones after (a resumed thread gets it again with its next
+turn); neither is a `-c` override. `turn/start` begins a turn, `turn/interrupt` stops it, and a turn
 reports `item/started` and `item/completed` for its commands, file changes,
 tool calls and messages before `turn/completed` with its status (`completed`,
 `interrupted`, or `failed` with an `error`). The server's own requests are its
@@ -564,8 +594,9 @@ gains is required with it:
   `--permission-prompt-tool`, the Agent SDK's own option, which no help
   lists); then
   `--permission-mode`, `--allowedTools`, `--disallowedTools`, `--model` and
-  `--max-budget-usd` when the configuration turns each on; and every flag in
-  the owner's `args`. A configured `permissionMode` must be one of the
+  `--max-budget-usd` when the configuration turns each on; `--model` and
+  `--effort` when the session's start chose them; and every flag in the
+  owner's `args`. A configured `permissionMode` must be one of the
   `(choices: …)` that `--permission-mode` lists (2.1.280: `acceptEdits`,
   `auto`, `bypassPermissions`, `manual`, `dontAsk`, `plan` — no `default`),
   or the start fails with `permission_mode_unsupported`, as it does with no

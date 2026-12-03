@@ -386,7 +386,7 @@
         "clientsSend": "Anything a customer receives: a reply, a first email or a text. Never ticked unless the person ticks it",
         "websiteTools": "The page tools of your team’s registered website, operated in a hosted browser you may control. Never ticked unless the person ticks it",
         "agentsRead": "The agents you can see, how each is set up, and which sub-agents it hands work to",
-        "agentsWrite": "Creating agents, changing their instructions and model level, and giving them sub-agents. Never ticked unless the person ticks it",
+        "agentsWrite": "Creating agents and changing the ones you may edit: their settings, instructions, skills, sub-agents, memories, team rooms, triggers, tools, cloud browser and computers. Never ticked unless the person ticks it",
         "calendarRead": "Your team’s calendar as far as each person shows it, when people are free together, and your own working hours and time off",
         "calendarWrite": "Your own working hours, time off and what your team sees of your calendar, and scheduling a meeting on your calendar, which invites its guests. Never ticked unless the person ticks it"
       },

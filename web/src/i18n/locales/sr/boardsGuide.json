@@ -196,6 +196,22 @@
       "Kolona čije zadatke agent preuzima prikazuje <strong>Tok rada agenta</strong> i ime agenta. Kartica na kojoj agent radi to prikazuje, a zadatak prikazuje napredak agenta. Pomeranje zadatka u Završeno, ili njegovo ponovno dodeljivanje, prekida rad agenta na njemu. Samo radnja osobe na tabli pokreće novi rad; agent nikada ne pokreće sam sebe."
     ]
   },
+  "startedWork": {
+    "title": "Kada agent počne da radi na vašem zadatku",
+    "text": [
+      "Kada zadatak dodelite agentu ili ga prebacite u kolonu koja pokreće rad agenta, agent vam u vašem razgovoru s njim šalje karticu <strong>Rad je započet</strong>."
+    ],
+    "items": [
+      "Kartica prikazuje zadatak, status rada i <strong>Otvori nit rada</strong>, gde agent objavljuje svoj napredak. Zadatak otvarate tako što ga izaberete.",
+      "Pitajte agenta o radu u istom razgovoru. Seća se da je poslao karticu.",
+      "Privatni agent govori samo svom vlasniku.",
+      "Agent poseduje zadatak dok nije završen. Dok je rad u toku, proverava ga najmanje jednom na sat.",
+      "Ako rad zahteva računar, a nijedan nije dostupan agentu, agent na zadatku komentariše šta nedostaje i pokušava ponovo u roku od sat vremena."
+    ],
+    "after": [
+      "Programerski rad na vašim računarima, uključujući to koji programski agent se koristi, opisan je u <development>Razvoju</development>."
+    ]
+  },
   "words": {
     "title": "Šta znače reči",
     "items": [

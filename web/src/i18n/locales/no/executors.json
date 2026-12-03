@@ -38,6 +38,20 @@
       "lastAdmin": "Deling med et prosjekt eller hele teamet lar også teamets administratorer administrere maskinen. Å eie organisasjonen gir ingen tilgang til noens personlige maskin alene, og en maskin koblet til ett team vises aldri i et annet. Å bruke en maskin åpner ingens andre samtaler på den."
     }
   },
+  "ownerControl": {
+    "title": "Behold kontrollen over datamaskinen din",
+    "text": [
+      "En datamaskin du koblet til forblir under din kontroll så lenge noen av innloggingene dine til Nessie er gyldige. Det avhenger ikke av innloggingen du brukte for å koble den til, og mens den er online, fornyer den sin egen tilkobling.",
+      "Dette avslutter fortsatt kontrollen din: logge ut overalt, endre passordet eller tofaktorinnloggingen, forlate teamet og fjerne datamaskinen."
+    ],
+    "steps": [
+      "Åpne datamaskinen under <strong>Admin</strong> › <strong>Maskiner</strong>.",
+      "Hvis siden sier at Nessie ikke kan bekrefte at du fortsatt eier den, velg <strong>Bekreft at den er min</strong>."
+    ],
+    "after": [
+      "En datamaskin koblet til før desember 2026 trenger dette én gang. Det samme gjelder enhver datamaskin etter at du har logget ut overalt eller endret passord eller tofaktorinnlogging. Bare du, som eier, ser knappen."
+    ]
+  },
   "operations": {
     "heading": "Hva en agent faktisk kan gjøre med en",
     "intro": "Vokabularet for operasjoner er fastsatt i koden, ikke konfigurert per distribusjon. Det deles i to, og inndelingen avgjør hva du må installere: noen operasjoner Nessie Computer betjener fra sin egen arbeidskatalog uten noen virtuell maskin i det hele tatt, og resten trenger en gjest-VM per økt på verten.",

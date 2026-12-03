@@ -335,6 +335,7 @@
     "dev:interface-demo": "node e2e/sidebar-menus/serve-native.mjs",
     "test:e2e:channel-interface": "node e2e/sidebar-menus/native-channel-panels.mjs",
     "test:e2e:interface-menus": "node e2e/sidebar-menus/native-column.mjs",
+    "test:native-chat-demo": "node --test e2e/sidebar-menus/native-chat-demo.check.mjs",
     "test:e2e:sidebar-menus": "node e2e/sidebar-menus/run.mjs",
     "test:e2e:sidebar-resize": "node e2e/sidebar-menus/resize.mjs",
     "test:e2e:tenant-org-address": "node e2e/tenant-org-address/run.mjs",

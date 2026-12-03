@@ -38,6 +38,20 @@
       "lastAdmin": "Deling med et projekt eller hele teamet lader også teamets administratorer administrere computeren. At eje organisationen giver i sig selv ingen adgang til nogens personlige computer, og en computer forbundet til ét team dukker aldrig op i et andet. At bruge en computer åbner ikke andres samtaler på den."
     }
   },
+  "ownerControl": {
+    "title": "Bliv ved med at have kontrol over din computer",
+    "text": [
+      "En computer, du har forbundet, forbliver under din kontrol, så længe et af dine logins til Nessie er gyldigt. Det afhænger ikke af det login, du brugte til at forbinde den, og mens den er online, fornyer den selv sin forbindelse.",
+      "Disse ophæver stadig din kontrol: log ud alle steder, skift din adgangskode eller to-faktor-login, forlad teamet og fjern computeren."
+    ],
+    "steps": [
+      "Åbn computeren under <strong>Admin</strong> › <strong>Computere</strong>.",
+      "Hvis dens side siger, at Nessie ikke kan bekræfte, at du stadig ejer den, skal du vælge <strong>Bekræft, at den er min</strong>."
+    ],
+    "after": [
+      "En computer, der blev forbundet før december 2026, skal have dette én gang. Det samme gælder enhver computer, efter du har logget ud alle steder eller ændret din adgangskode eller to-faktor-login. Kun du som ejer ser knappen."
+    ]
+  },
   "operations": {
     "heading": "Hvad en agent faktisk kan gøre med den",
     "intro": "Operationsordforrådet er fastlagt i koden, ikke konfigureret pr. installation. Det deles i to, og opdelingen afgør, hvad du skal installere: nogle operationer serveres af Nessie Computer fra dens egen scratch-mappe uden nogen virtuel maskine overhovedet, og resten kræver en gæst-VM pr. session på værten.",

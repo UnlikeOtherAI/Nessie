@@ -1,3 +1,4 @@
+import { advertisingToolset } from '../advertising-toolset.js'
 import { createWorkerPersonReader } from '../person-displays.js'
 import { prepareBoardResearchCrm } from '../board-research-crm.js'
 import { attributionFromActorContext } from '@nessie/runtime'
@@ -41,6 +42,9 @@ export const buildRunMcpToolset = async (
   payload: RunExecuteJobPayload,
   input: { deepWaterHandoffGuard: DeepWaterHandoffGuard; toolPolicy: McpToolPolicy },
 ) => {
+  if (context.agent.recruitKey === 'advertising-agent') {
+    return advertisingToolset(deps, context, payload)
+  }
   const boardResearch = await prepareBoardResearchCrm(deps.prisma,
     { actorContext: payload.actorContext, runId: context.run.id }, deps.humanAuthorityAdmission)
   if (boardResearch) context.boardResearchWorkId = payload.actorContext.actionContext.ticketWorkId

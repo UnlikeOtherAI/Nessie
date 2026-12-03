@@ -87,7 +87,13 @@ export const deniedReadFamilies = (key: QueryKey): QueryKey[] => {
   }
   if (same(key, channelKeys.all)) return [channelKeys.all, agentKeys.all]
   if (key[0] === channelKeys.all[0]) return [key]
-  if (key[0] === projectKeys.all[0]) return [projectKeys.all, taskKeys.all]
+  if (key[0] === projectKeys.all[0]) {
+    // A section can be member-only in a project that the reader can still open.
+    // Keep canonical project and board list refusals clearing their derived data.
+    if (typeof key[1] === 'string' && key.length >= 3 && key[1] !== projectKeys.directory[1]
+      && !same(key, projectKeys.boards(key[1])) && !same(key, projectKeys.archivedBoards(key[1]))) return [key]
+    return [projectKeys.all, taskKeys.all]
+  }
   if (key[0] === taskKeys.presentedAll[0]) return [taskKeys.presentedAll, taskKeys.all]
   // The board endpoint returns 404 for both a missing board and lost project
   // access. Retire that project's task reads and cross-project task arrays;

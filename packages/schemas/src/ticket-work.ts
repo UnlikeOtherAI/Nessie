@@ -147,6 +147,12 @@ export const TicketWorkSessionOriginSchema = z.object({
   actorUserId: z.string().uuid().optional(),
   contextId: z.string().min(1).optional(),
   startedAt: z.string().datetime(),
+  /**
+   * `reviewer`: the ticket's independent review session, started beside the
+   * implementing one to review its pull request. Absent for the implementing
+   * session, which every session recorded before roles existed is.
+   */
+  role: z.literal('reviewer').optional(),
 }).refine((origin) => Boolean(origin.policyId || (origin.actorUserId && origin.contextId)), {
   message: 'A session must name its owner and context, or its historical policy.',
 })
@@ -278,6 +284,13 @@ export const AGENT_REMINDER_PURPOSE = 'agent.reminder'
 
 /** `check_back_in`'s bounds, in minutes, and what the tool says when a value is outside them. */
 export const CHECK_BACK_IN_MINUTES = { min: 5, max: 1440 } as const
+
+/**
+ * Live ticket work is checked at least this often: a longer `check_back_in`
+ * there is shortened to it, and a run that ends without a pending reminder
+ * gets one this far out (`ensureTicketWorkCheckBack`).
+ */
+export const TICKET_WORK_CHECK_BACK_MAX_MINUTES = 60
 
 /** How long a reminder's note may be: a line, never a plan. */
 export const AGENT_REMINDER_NOTE_MAX_CHARS = 280

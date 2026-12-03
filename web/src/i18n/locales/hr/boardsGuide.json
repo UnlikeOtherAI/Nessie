@@ -196,6 +196,22 @@
       "Stupac čije zadatke agent preuzima prikazuje <strong>Tijek rada agenta</strong> i ime agenta. Kartica na kojoj agent radi to prikazuje, a zadatak prikazuje napredak agenta. Premještanje zadatka u Gotovo ili njegovo ponovno dodjeljivanje završava agentov rad na njemu. Novi rad pokreće samo radnja osobe na ploči; agent se nikad ne pokreće sam."
     ]
   },
+  "startedWork": {
+    "title": "Kad agent počne raditi na vašem zadatku",
+    "text": [
+      "Kad zadatak dodijelite agentu ili ga premjestite u stupac koji pokreće rad agenta, agent vam u vašem razgovoru s njim šalje karticu <strong>Rad je započet</strong>."
+    ],
+    "items": [
+      "Kartica prikazuje zadatak, status rada i <strong>Otvori nit rada</strong>, gdje agent objavljuje svoj napredak. Zadatak otvarate tako da ga odaberete.",
+      "Pitajte agenta o radu u istom razgovoru. Sjeća se da je poslao karticu.",
+      "Privatni agent govori samo svom vlasniku.",
+      "Agent posjeduje zadatak dok nije gotov. Dok je rad u tijeku, provjerava ga najmanje jednom na sat.",
+      "Ako rad treba računalo, a nijedno nije dostupno agentu, agent na zadatku komentira što nedostaje i pokušava ponovno unutar sata."
+    ],
+    "after": [
+      "Programerski rad na vašim računalima, uključujući to koji programski agent se koristi, opisan je u <development>Razvoju</development>."
+    ]
+  },
   "words": {
     "title": "Što znače pojmovi",
     "items": [

@@ -105,15 +105,15 @@ export const reauthorizeAgentTrigger = async (
   const sentry = trigger.type === 'webhook' && readSentryWebhookSettings(trigger.config) !== null
   const storedConfig = isJsonRecord(trigger.config) ? trigger.config : null
   const launchOrigin = extractTriggerLaunchOrigin(storedConfig)
-  // A team-wide schedule acts as nobody; the identity that goes stale is its
+  // A team-wide trigger acts as nobody; the identity that goes stale is its
   // payer's, the person who armed it (docs/standards/trigger-visibility.md).
-  const payer = !launchOrigin && isScheduler
+  const payer = !launchOrigin && (isScheduler || trigger.type === 'webhook' || trigger.type === 'event')
     ? HumanAuthorizationOriginSchema.safeParse(storedConfig?.['authorizerOrigin']) : null
   const storedOrigin = launchOrigin ?? (payer?.success ? payer.data : null)
   if (!isScheduler && !storedOrigin) {
     return failure(
       'TRIGGER_NOT_REAUTHORIZABLE',
-      'Only scheduled, interval, Sentry and Personal Assistant triggers carry a launch identity.',
+      'This trigger has no saved identity to reauthorize.',
       409,
     )
   }
@@ -191,6 +191,8 @@ export const reauthorizeAgentTrigger = async (
     && captured.launchOrigin.teamId === storedOrigin.teamId
   if (sentry && !sameTeam) return failure('TRIGGER_TEAM_CHANGED',
     'A Sentry trigger must stay in its original organization and team.', 409)
+  if (payer?.success && !sameTeam) return failure('TRIGGER_TEAM_CHANGED',
+    'Switch to the team where this trigger was set up to reauthorize it.', 409)
   if (input.takeOver && !input.isOrganizationAdmin) {
     return failure(
       'TRIGGER_REAUTHORIZE_FORBIDDEN',
@@ -204,7 +206,8 @@ export const reauthorizeAgentTrigger = async (
     if (!isCreator) {
       return failure(
         'TRIGGER_REAUTHORIZE_FORBIDDEN',
-        'This schedule belongs to somebody else. Take it over explicitly to run it as yourself.',
+        payer?.success ? 'Somebody else authorized this trigger. Take over its authorization to rearm it.'
+          : 'This schedule belongs to somebody else. Take it over explicitly to run it as yourself.',
         403,
       )
     }
@@ -295,7 +298,8 @@ export const reauthorizeAgentTrigger = async (
         status: 'active',
       },
       where: { id: trigger.id, status: 'needs_reauthorization',
-        healthRevision: input.expectedHealthRevision ?? trigger.healthRevision, healthReason: trigger.healthReason },
+        healthRevision: input.expectedHealthRevision ?? trigger.healthRevision, healthReason: trigger.healthReason,
+        config: { equals: trigger.config as Prisma.InputJsonValue } },
     })
     if (claimed.count && sentry) await rearmSentryWebhookDeliveries(tx, trigger.id)
     return claimed

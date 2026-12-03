@@ -25,7 +25,7 @@
       "<strong>Interval</strong> — hvert bestemt antal minutter, fra en første kørsel du vælger, eventuelt indtil et tidspunkt for <strong>Stop efter</strong>.",
       "<strong>Hændelse</strong> — når noget sker i Nessie, fx at en opgave skifter status, at en workflow afsluttes, en ny kommentar på teamets Facebook-side eller Instagram-konto, eller at modtagere åbner et nyhedsbrev.",
       "<strong>Webhook</strong> — når en anden tjeneste kalder Nessie med denne triggers egen nøgle.",
-      "<strong>Ticketændring</strong> — når en person flytter et ticket til en kolonne for påbegyndt arbejde. Hvert ticket får sin egen arbejdstråd.",
+      "<strong>Ticketændring</strong> — når en person tildeler et ticket til agenten eller flytter det til en kolonne for påbegyndt arbejde. Hvert ticket får sin egen arbejdstråd, og agenten sender den person et <strong>Arbejde startet</strong>-kort i deres samtale med den.",
       "<strong>Dokumentændring</strong> — efter at en person gemmer et projektdokument, agenten følger. Den gennemgår ændringen i en tråd.",
       "<strong>Modtaget mail</strong> — når mail kommer ind i en mailboks: <strong>Gennemgå mail</strong>, <strong>Forbered et svar</strong> eller <strong>Svar automatisk</strong>.",
       "<strong>Manuel</strong> — kun når nogen trykker på <strong>Kør nu</strong>."

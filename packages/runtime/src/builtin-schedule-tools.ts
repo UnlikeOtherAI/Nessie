@@ -1,4 +1,4 @@
-import { AGENT_REMINDER_CAPS, CHECK_BACK_IN_MINUTES } from '@nessie/schemas'
+import { AGENT_REMINDER_CAPS, CHECK_BACK_IN_MINUTES, TICKET_WORK_CHECK_BACK_MAX_MINUTES } from '@nessie/schemas'
 
 import type { BuiltinToolDefinition } from './builtin-tools-types.js'
 
@@ -113,7 +113,8 @@ export const CHECK_BACK_IN_TOOL_DEFINITION: BuiltinToolDefinition = {
     `Wake me in this thread after \`minutes\` (${CHECK_BACK_IN_MINUTES.min} to ${CHECK_BACK_IN_MINUTES.max}). `
     + 'Use it when you are waiting for something that will not wake you, such as CI or a person\'s answer. '
     + 'It replaces this ticket\'s pending reminder. In ticket work every reminder that fires counts as '
-    + 'one of the ticket\'s wakes. Outside ticket work you wake as yourself, with nobody behind the run, '
+    + `one of the ticket's wakes, and a wait longer than ${TICKET_WORK_CHECK_BACK_MAX_MINUTES} minutes is shortened `
+    + 'to that: an assigned ticket is checked at least hourly. Outside ticket work you wake as yourself, with nobody behind the run, '
     + `and a conversation holds at most ${AGENT_REMINDER_CAPS.pendingPerThread} pending reminders; it is `
     + 'refused in a direct conversation with the Personal Assistant or the Agent Designer.',
   parameters: {
