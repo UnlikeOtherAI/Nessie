@@ -275,6 +275,7 @@ export const runScheduleTaskTool = async (
 
 type ScheduleFilter = {
   agentId: string
+  type: { in: AgentTriggerType[] }
   AND: Prisma.AgentTriggerWhereInput[]
 }
 
@@ -283,6 +284,7 @@ const buildOwnedScheduleWhere = (
   userId: string | null,
 ): ScheduleFilter => ({
   agentId: context.agentId,
+  type: { in: ['scheduled', 'interval'] },
   AND: [
     { config: { path: ['createdViaTool'], equals: true } },
     { targetChannel: {
@@ -291,17 +293,17 @@ const buildOwnedScheduleWhere = (
     ...(context.channel.dashboardId ? [{ targetChannelId: context.channel.id }] : []),
     ...(userId
       ? [{ config: { path: ['createdByUserId'], equals: userId } }]
-      : []),
+      : ['createdByUserId', 'launchOrigin', 'authorizerOrigin'].map(key => ({
+        config: { path: [key], equals: Prisma.AnyNull },
+      }))),
   ],
 })
 
-// Final ownership guard applied in JS. The DB filter narrows the user case, but
-// it can't express "createdByUserId key absent", so an autonomous (no-user) call
-// must additionally exclude schedules a named user created via this agent.
 const scheduleBelongsToCaller = (config: unknown, userId: string | null): boolean => {
-  const owner = asRecord(config)['createdByUserId']
-  const ownerId = typeof owner === 'string' && owner.trim().length > 0 ? owner.trim() : null
-  return userId ? ownerId === userId : ownerId === null
+  const record = asRecord(config)
+  if (record['createdViaTool'] !== true) return false
+  return userId ? record['createdByUserId'] === userId
+    : record['createdByUserId'] == null && record['launchOrigin'] == null && record['authorizerOrigin'] == null
 }
 
 const describeStoredSchedule = (config: unknown): string => {
@@ -386,7 +388,7 @@ const amendScheduledTask = async (
   const userId = resolveEffectiveUserId(context)
   const owned = buildOwnedScheduleWhere(context, userId)
   const trigger = await context.prisma.agentTrigger.findFirst({
-    where: { ...owned, id, enabled: true, status: 'active', type: { in: ['scheduled', 'interval'] } },
+    where: { ...owned, id, enabled: true, status: 'active' },
   })
   if (!trigger || !scheduleBelongsToCaller(trigger.config, userId)) {
     throw new Error(`No active scheduled task found matching id "${id}".`)
@@ -462,7 +464,7 @@ export const runCancelScheduledTaskTool = async (
         id ? { id } : { name: { equals: name as string, mode: 'insensitive' } },
       ],
     },
-    select: { id: true, name: true, enabled: true, config: true },
+    select: { id: true, name: true, enabled: true, config: true, updatedAt: true },
   })
 
   if (!trigger || !scheduleBelongsToCaller(trigger.config, userId)) {
@@ -479,10 +481,12 @@ export const runCancelScheduledTaskTool = async (
     }
   }
 
-  await context.prisma.agentTrigger.update({
-    where: { id: trigger.id },
+  const updated = await context.prisma.agentTrigger.updateMany({
+    where: { ...base, id: trigger.id, enabled: true, updatedAt: trigger.updatedAt,
+      AND: [...base.AND, { config: { equals: trigger.config ?? Prisma.JsonNull } }] },
     data: { enabled: false, status: 'paused' },
   })
+  if (updated.count !== 1) throw new Error('The scheduled task changed. Read it again before cancelling it.')
 
   return {
     inputSummary: id ?? name ?? '',
