@@ -28,6 +28,7 @@ export const triggerIndexWhere = (
   personalSmsAccessId: null,
   guestBookingAllocationId: null,
   retiredAt: null,
+  admittedMailboxId: null,
   OR: [
     {
       agent: {
