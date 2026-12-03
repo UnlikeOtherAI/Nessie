@@ -73,7 +73,9 @@ export const mailArrivalRoutingAllowsTrigger = (
   }
   const watchers = route.ownerWatchers
   const filter = isJsonRecord(config['filter']) ? config['filter'] : null
-  return Boolean(route.action === 'none' && !route.triggerId && watchers && filter && watchers.agentIds.includes(trigger.agentId)
+  const alreadyHasReader = route.recipients?.[trigger.agentId]
+    ?? (route.action === trigger.agentId ? route.triggerId : undefined)
+  return Boolean(!alreadyHasReader && watchers && filter && watchers.agentIds.includes(trigger.agentId)
     && Array.isArray(config['events']) && config['events'].includes('comms.email.received')
     && filter['connectionId'] === watchers.accountId
     && Object.entries(filter).every(([key, value]) => watchers.payload[key] === value))
