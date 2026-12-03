@@ -104,7 +104,7 @@ export const AgentTriggerRow = ({
           <p className="mt-1 text-xs text-[color:var(--tx3)]">{times}</p>
         </div>
       </div>
-      {!readOnly ? (
+      {!readOnly && !trigger.config?.managedMailSource ? (
         <div className="flex shrink-0 flex-wrap gap-2">
           {canRunTriggerNow(trigger) ? (
             <ChannelActionButton className={buttonClass} onClick={() => actions.onFire(trigger)} type="button">

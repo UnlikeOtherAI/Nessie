@@ -191,7 +191,7 @@ export const processEmailClaim = async (deps: EmailProcessingDeps, claim: Claim)
             toAddresses: [], ccAddresses: [], attachments: [], blockedRemoteContent: false, date: source.occurredAt,
             // This stored reference does not retain original header multiplicity; it is never reply authority.
             fromAddressCount: 0,
-          } as ParsedEmail)
+          } as ParsedEmail & { id: string })
         })
       } catch (error) {
         if (error instanceof QueueRetryAfterError) {

@@ -85,6 +85,7 @@
       "Tiimin kanavan osoitteen asetukset avautuvat sitten kohtaan <strong>Jaa kanssa</strong> ja tiimisi nimi. Viimeistele siellä, kuten kohdassa <share>Kanavan jakaminen tiimin kanssa</share> kerrotaan."
     ],
     "after": [
+      "Avaa postilaatikon asetuksista saapuvan postin toiminnot ja valitse agentit, jotka saavat uudet viestit. Jos haluat vastata itse, avaa keskustelu Asiakkaat-osiossa ja ota se hoitaaksesi.",
       "Sähköpostissa agentti valmistelee vastaukset ja henkilö painaa aina Lähetä.",
       "Jos voit lisätä tiimin postilaatikoita, valitsemalla <strong>Tiimi</strong> ne luetellaan kohdassa <strong>Postilaatikko</strong>. Valitse yksi ja paina <strong>Lisää postilaatikko</strong>, tai paina <strong>Lisää sähköpostiosoite</strong> yhdistääksesi uuden.",
       "Näin lisätty tiimin postilaatikko alkaa tilassa <strong>Vain luku</strong>. Kun mikään muu ei enää vastaa tästä osoitteesta, täytä <strong>Aloita lähettäminen Nessiestä</strong> ja paina <strong>Aktivoi lähettäminen</strong>. Valitse kohdassa <strong>Lukee saapuvan postin nimissä</strong> joku, joka pysyy tiimissä; Nessie lukee postilaatikon hänen käyttöoikeuksillaan.",

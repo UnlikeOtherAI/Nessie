@@ -85,6 +85,7 @@
       "Per a un canal d'equip, la configuració de l'adreça s'obre després a <strong>Comparteix amb</strong> i el nom del teu equip. Acaba-ho allà, tal com es descriu a <share>Comparteix un canal amb el teu equip</share>."
     ],
     "after": [
+      "A la configuració de la bústia, obriu les accions del correu entrant i trieu els agents que rebran els missatges nous. Per respondre-hi personalment, obriu la conversa a Clients i feu-vos-en càrrec.",
       "Al correu, un agent prepara les respostes i una persona sempre prem Envia.",
       "Si hi ha bústies d'equip que pots afegir, triar <strong>Equip</strong> les llista a <strong>Bústia</strong>. Tria'n una i prem <strong>Afegeix la bústia</strong>, o prem <strong>Afegeix una adreça de correu</strong> per connectar-ne una de nova.",
       "Una bústia d'equip afegida d'aquesta manera comença com a <strong>Només lectura</strong>. Quan ja no respongui res més des d'aquesta adreça, omple <strong>Comença a enviar des de Nessie</strong> i prem <strong>Activa l'enviament</strong>. Sota <strong>Llegeix el correu entrant com a</strong>, tria algú que es mantingui a l'equip; Nessie llegeix la bústia amb el seu accés.",

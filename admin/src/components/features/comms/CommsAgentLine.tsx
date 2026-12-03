@@ -13,10 +13,10 @@ type Conversation = CommsConversationDetail['conversation']
 
 /** The states in which a person may take the conversation from its agent. */
 const TAKE_OVER_STATES: ReadonlySet<CommsAutomationState> = new Set([
-  'on', 'working', 'paused_by_agent', 'paused_limit',
+  'on', 'working', 'awaiting_approval', 'paused_by_agent', 'paused_limit', 'paused_authority',
 ])
 const RESUME_STATES: ReadonlySet<CommsAutomationState> = new Set([
-  'paused_by_person', 'paused_by_agent', 'paused_limit',
+  'paused_by_person', 'paused_by_agent', 'paused_limit', 'paused_authority',
 ])
 
 /** True when the line shows Take over, which is the reader's Claim under this line's name. */
@@ -127,7 +127,7 @@ export const CommsAgentLine = ({ conversation }: { conversation: Conversation })
           {emailReview ? <button className={buttonClass} onClick={() => setReviewOpen(true)} type="button">
             {t('agentLine.review')}</button>
             : review ? <Link className={buttonClass} to={activityPath(conversation.endpointId, review)}>{t('agentLine.review')}</Link> : null}
-          {state === 'paused_authority' ? (
+          {email || state === 'paused_authority' ? (
             <Link className="text-[color:var(--lnk)] hover:underline" to={`/comms/accounts/${encodeURIComponent(conversation.endpointId)}`}>
               {t('agentLine.openChannel')}
             </Link>

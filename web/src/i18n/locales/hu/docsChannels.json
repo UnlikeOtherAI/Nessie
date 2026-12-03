@@ -85,6 +85,7 @@
       "Csapatcsatorna esetén az adott cím beállításai ezután a <strong>Megosztás ezzel</strong> lehetőségnél és csapata nevénél nyílnak meg. Itt fejezze be, ahogy a <share>Csatorna megosztása a csapatával</share> részben leírjuk."
     ],
     "after": [
+      "A postaláda beállításaiban nyissa meg a bejövő levelek műveleteit, és válassza ki az új üzeneteket fogadó ügynököket. Ha személyesen szeretne válaszolni, nyissa meg a beszélgetést az Ügyfelek részen, és vegye át.",
       "E-mailnél az ügynök előkészíti a válaszokat, és egy személy mindig megnyomja a Küldés gombot.",
       "Ha vannak hozzáadható csapat-postafiókok, a <strong>Csapat</strong> választása ezeket a <strong>Postafiók</strong> alatt listázza. Válasszon egyet, és nyomja meg a <strong>Postafiók hozzáadása</strong> gombot, vagy nyomja meg az <strong>E-mail-cím hozzáadása</strong> gombot új cím csatlakoztatásához.",
       "Így hozzáadott csapat-postafiók <strong>Csak olvasható</strong> állapotban indul. Amikor onnan már semmi más nem válaszol, töltse ki a <strong>Küldés indítása a Nessie-ből</strong> részt, és nyomja meg a <strong>Küldés aktiválása</strong> gombot. A <strong>Bejövő leveleket így olvassa</strong> alatt válasszon olyan személyt, aki a csapatban marad; a Nessie az ő hozzáférésével olvassa a postafiókot.",

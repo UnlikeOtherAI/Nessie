@@ -60,7 +60,7 @@ export const readOwnPersonalAssistantTriggerHolder = async (
     ? { authorUserId: current.userId, teamId: current.teamId } : null
 }
 
-/** Current configured Clients wakes, with their actual owning doorway rather than manufactured triggers. */
+/** Current Clients roles and the persisted trigger once the role has received a wake. */
 export const readClientsEmailTriggerSources = async (
   prisma: PrismaClient, viewer: MailAutomationViewer, agentId: string, actor: AuthorizedActionContext,
   authority?: EmailTriggerAuthority,
@@ -74,25 +74,37 @@ export const readClientsEmailTriggerSources = async (
   const rows = await prisma.commsEndpointAgentAccess.findMany({ where: { agentId,
     organizationId: viewer.organizationId, mode: { in: ['draft', 'auto'] }, endpoint: {
       organizationId: viewer.organizationId, teamId: viewer.teamId, provider: 'email',
-      status: { in: ['active', 'read_only'] }, mailboxConnection: {
-        is: { organizationId: viewer.organizationId, ownerUserId: null, teamId: viewer.teamId, status: 'active' } },
-    } }, select: { mode: true, endpoint: { select: {
-      id: true, label: true, mailboxConnectionId: true, status: true,
+      status: { in: ['active', 'read_only'] }, OR: [
+        { mailboxConnection: { is: { organizationId: viewer.organizationId, ownerUserId: null,
+          teamId: viewer.teamId, status: 'active' } } },
+        { audience: 'team', gmailConnection: { is: { organizationId: viewer.organizationId,
+          teamId: viewer.teamId, provider: 'google', status: 'active' } } },
+      ],
+    } }, select: { id: true, mode: true, endpoint: { select: {
+      id: true, label: true, mailboxConnectionId: true, gmailConnectionId: true, status: true,
       mailboxConnection: { select: { mailAutomationSettings: true } },
+      gmailConnection: { select: { mailAutomationSettings: true } },
     } } }, orderBy: { endpointId: 'asc' } })
+  const triggers = rows.length ? await prisma.agentTrigger.findMany({ where: { agentId,
+    managedSourceKey: { in: rows.map(row => `clients.reply:${row.id}`) } },
+    select: { id: true, managedSourceKey: true } }) : []
+  const triggerByKey = new Map(triggers.map(trigger => [trigger.managedSourceKey, trigger.id]))
   const result: ClientsEmailTriggerSource[] = []
   for (const row of rows) {
-    if (!row.endpoint.mailboxConnectionId) continue
+    const accountId = row.endpoint.mailboxConnectionId ?? row.endpoint.gmailConnectionId
+    if (!accountId) continue
     const reach = await authorize(prisma, row.endpoint.id, viewer.userId, live.decision)
     if (reach === 'unavailable') throw new EmailTriggerSetupError('EMAIL_TRIGGER_AUTHORITY_UNAVAILABLE',
       'Current email access could not be checked. Try again when identity authority is available.', 503)
     if (reach !== 'allowed') continue
     result.push({ source: 'clients_email', endpointId: row.endpoint.id, agentId,
-      accountId: row.endpoint.mailboxConnectionId, label: row.endpoint.label,
+      triggerId: triggerByKey.get(`clients.reply:${row.id}`),
+      accountId, label: row.endpoint.label,
       mode: 'draft', status: row.endpoint.status as 'active' | 'read_only',
       settingsUrl: `/comms/accounts/${row.endpoint.id}`,
       receivesInbox: row.endpoint.status === 'active' && clientsResponderOwnsMailArrival(
-        row.endpoint.mailboxConnection?.mailAutomationSettings, viewer.teamId, 'INBOX', agentId) })
+        row.endpoint.mailboxConnection?.mailAutomationSettings ?? row.endpoint.gmailConnection?.mailAutomationSettings,
+        viewer.teamId, 'INBOX', agentId) })
   }
   return result
 }
