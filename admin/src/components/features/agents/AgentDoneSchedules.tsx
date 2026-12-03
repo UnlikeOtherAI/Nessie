@@ -8,6 +8,7 @@ import { Pill } from '../../primitives/Pill'
 import { DataTable, type DataTableColumn } from '../../shared/DataTable'
 import { PaginationFooter } from '../../shared/PaginationFooter'
 import { formatTimestamp, getScheduleSummary } from '../triggers/trigger-presentation'
+import { TriggerVisibilityPill } from '../triggers/TriggerVisibilityField'
 
 /**
  * The paged read of an agent's done one-off schedules, as the Triggers tab
@@ -55,10 +56,12 @@ const Outcome = ({ outcome }: { outcome: DoneScheduleRow['lastOutcome'] }) => {
  */
 export const AgentDoneSchedules = ({
   loading = false,
+  marksPrivate = false,
   openable,
   rows,
 }: {
   loading?: boolean
+  marksPrivate?: boolean
   /** Whether this reader may open a trigger's page; the row is plain text otherwise. */
   openable: boolean
   rows: DoneScheduleRow[]
@@ -75,7 +78,10 @@ export const AgentDoneSchedules = ({
       key: 'schedule',
       render: (row) => (
         <>
-          <span className="break-words font-medium">{nameOf(row)}</span>
+          <span className="flex flex-wrap items-center gap-2">
+            <span className="break-words font-medium">{nameOf(row)}</span>
+            {marksPrivate ? <TriggerVisibilityPill visibility={row.trigger.visibility} /> : null}
+          </span>
           {/* The Ran and Result columns, folded under the name while the table is narrow. */}
           <span className="mt-1 flex flex-wrap items-center gap-2 text-xs text-[color:var(--tx3)] @3xl:hidden">
             <span>{ran(row)}</span>

@@ -24,14 +24,23 @@ export const defaultTriggerVisibility = (type: AgentTriggerRecord['type']): Trig
 export const triggerVisibilityIsChosen = (
   form: TriggerFormState,
   agent: Pick<AgentRecord, 'agentKind' | 'visibility'> | undefined,
+  savedTrigger?: Pick<AgentTriggerRecord, 'config'>,
 ): boolean => {
   if (form.targetKind !== 'agent' || !agent) return false
   if (agent.agentKind === 'personal_assistant' || agent.visibility === 'private') return false
   if (!CHOICE_TYPES.includes(form.triggerType)) return false
   if (form.triggerType === 'event') return !form.email && form.internalEvent?.event === 'open'
-  return !(form.triggerType === 'webhook' && form.webhook?.source === 'sentry')
+  return !(form.triggerType === 'webhook' && (savedTrigger
+    ? savedTrigger.config?.sentry != null
+    : form.webhook?.source === 'sentry'))
 }
 
 /** The choice the form shows and posts: what the person picked, else the default for its type. */
 export const formTriggerVisibility = (form: TriggerFormState): TriggerVisibility =>
   form.visibility ?? defaultTriggerVisibility(form.triggerType)
+
+export const isPrivateWebhookConversion = (
+  trigger: Pick<AgentTriggerRecord, 'type' | 'visibility' | 'config'> | undefined,
+  visibility: TriggerVisibility | undefined,
+): boolean => trigger?.type === 'webhook' && trigger.visibility === 'team'
+  && trigger.config?.sentry == null && visibility === 'private'

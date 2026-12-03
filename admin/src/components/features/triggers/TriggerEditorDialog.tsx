@@ -38,12 +38,13 @@ import { internalEventSubject } from './internal-event-presentation'
 import { IntervalTriggerFields } from './IntervalTriggerFields'
 import { TicketTriggerFields } from './TicketTriggerFields'
 import { groupTicketRefusals } from './ticket-trigger-form'
-import type { TriggerFieldErrors } from './trigger-refusals'
+import { groupTriggerRefusals, type TriggerFieldErrors } from './trigger-refusals'
 import { ScheduledTriggerFields } from './ScheduledTriggerFields'
 import { useTriggerTargetSelection } from './useTriggerTargetSelection'
 import { TriggerSaveHeld, useTriggerEditAutosave } from './useTriggerEditAutosave'
 import { TriggerMetaFields } from './TriggerMetaFields'
 import { WebhookTriggerFields } from './WebhookTriggerFields'
+import { isPrivateWebhookConversion, triggerVisibilityIsChosen } from './trigger-visibility'
 import { draftKey, useDraft } from '../../../hooks/useDraft'
 import { TriggerEditorFooter } from './TriggerEditorFooter'
 import { Dialog } from '../../shared/Dialog'
@@ -91,6 +92,11 @@ export const TriggerEditorDialog = ({
   const { t } = useTranslation('triggers')
   const { t: agentText } = useTranslation('agents')
   const nameInputRef = useRef<HTMLInputElement>(null)
+  const lastSaved = useRef<AgentTriggerRecord | undefined>(undefined)
+  const [webhookReconnect, setWebhookReconnect] = useState<'signed' | 'bearer' | null>(null)
+  const [replacementSecret, setReplacementSecret] = useState('')
+  const [signingSecretRejected, setSigningSecretRejected] = useState(false)
+  const [savedEdit, setSavedEdit] = useState<AgentTriggerRecord>()
   const createAgentTrigger = useCreateAgentTrigger()
   const createWorkflowTrigger = useCreateWorkflowInstallationTrigger()
   const updateTrigger = useUpdateTrigger()
@@ -186,6 +192,13 @@ export const TriggerEditorDialog = ({
     createAgentTrigger.isPending ||
     createWorkflowTrigger.isPending ||
     updateTrigger.isPending || emailSave.isPending
+  const savedRecord = (recent: AgentTriggerRecord | undefined) => trigger && recent?.id === trigger.id
+    && recent.updatedAt >= trigger.updatedAt ? recent : trigger
+  const savedTrigger = savedRecord(savedEdit)
+  const signedConversion = savedTrigger?.hasWebhookSigningSecret === true
+    && triggerVisibilityIsChosen(form, selectedAgent, savedTrigger)
+    && isPrivateWebhookConversion(savedTrigger, form.visibility)
+  const replacementValid = replacementSecret.trim().length >= 16 && replacementSecret.trim().length <= 2048
 
   // The draft hook seeds the form (from its stored row, else the baseline)
   // whenever the key changes; opening only has to clear the last error.
@@ -197,12 +210,18 @@ export const TriggerEditorDialog = ({
     setFieldErrors({})
   }, [open, trigger])
 
+  useEffect(() => {
+    setReplacementSecret('')
+    setSigningSecretRejected(false)
+    setWebhookReconnect(null)
+  }, [open, trigger?.id])
+
   useTriggerTargetSelection({ agentChannels, eligibleAgents, form, selectedAgent, selectedWorkflowInstallation,
     setForm, targetPin, workflowInstallations })
 
   // Existing email edits preserve their saved source and filter.
-  const payloadFor = (current: TriggerFormState) => buildSubmitPayload(
-    catalogueOffered && !isEmail ? current : { ...current, internalEvent: undefined }, mode, trigger,
+  const payloadFor = (current: TriggerFormState, saved: AgentTriggerRecord | undefined = trigger) =>
+    buildSubmitPayload(catalogueOffered && !isEmail ? current : { ...current, internalEvent: undefined }, mode, saved,
     mode === 'create' ? webhookSigningSecret : undefined, selectedAgent)
 
   const showInvalid = (result: Extract<BuildSubmitResult, { error: string }>) => {
@@ -240,28 +259,53 @@ export const TriggerEditorDialog = ({
   }
 
   // One committed change of a saved trigger: the whole trigger as it stands.
-  const saveEdit = async (current: TriggerFormState) => {
-    if (!trigger) return
-    const result = payloadFor(current)
+  const saveEdit = async (current: TriggerFormState, signingSecret: string | undefined) => {
+    const saved = savedRecord(lastSaved.current)
+    if (!saved) return
+    const convertingWebhook = triggerVisibilityIsChosen(current, selectedAgent, saved)
+      && isPrivateWebhookConversion(saved, current.visibility)
+    const replacingSignature = convertingWebhook && saved.hasWebhookSigningSecret === true
+    if (replacingSignature && !signingSecret) return false
+    const result = payloadFor(current, saved)
     if ('error' in result) {
       showInvalid(result)
       throw new TriggerSaveHeld()
     }
     const payload = result.payload
     try {
-      await updateTrigger.mutateAsync({
-        triggerId: trigger.id,
+      const updated = await updateTrigger.mutateAsync({
+        triggerId: saved.id,
         name: payload.name,
         description: payload.description ?? null,
-        enabled: payload.enabled,
+        ...(payload.enabled !== saved.enabled ? { enabled: payload.enabled } : {}),
         config: payload.config,
         nextRunAt: payload.nextRunAt ?? undefined,
-        visibility: payload.visibility,
-        ...(trigger.agentId && current.targetChannelId && eventChannel !== 'event_owned'
+        ...(payload.visibility !== saved.visibility && payload.visibility ? { visibility: payload.visibility } : {}),
+        ...(replacingSignature && signingSecret ? { webhookSigningSecret: signingSecret } : {}),
+        ...(saved.agentId && current.targetChannelId && current.targetChannelId !== saved.targetChannelId
+          && eventChannel !== 'event_owned'
           ? { targetChannelId: current.targetChannelId }
           : {}),
       })
+      if (updated.id === saved.id) {
+        lastSaved.current = updated
+        setSavedEdit(updated)
+        if (convertingWebhook && updated.visibility === 'private') {
+          setReplacementSecret('')
+          setWebhookReconnect(replacingSignature ? 'signed' : 'bearer')
+        } else if (updated.visibility === 'team') {
+          setWebhookReconnect(null)
+        }
+      }
     } catch (error) {
+      if (replacingSignature && error instanceof ApiClientError && error.code === 'TRIGGER_CONFIG_REFUSED') {
+        const { fields } = groupTriggerRefusals(error.details, path =>
+          path === 'webhookSigningSecret' ? 'webhookSigningSecret' : null)
+        if (fields.webhookSigningSecret) {
+          setSigningSecretRejected(true)
+          return false
+        }
+      }
       showRefusal(error, current)
       throw error
     }
@@ -292,9 +336,12 @@ export const TriggerEditorDialog = ({
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    // Enter in a saved trigger's field commits it; there is no Save to press.
+    // Enter flushes autosave. A signed conversion needs explicit secret submission.
     if (mode === 'edit') {
       edit.flush()
+      if (signedConversion && replacementValid && !signingSecretRejected && !isSubmitting) {
+        edit.save({ form, signingSecret: replacementSecret.trim() })
+      }
       return
     }
     setFormError(null)
@@ -427,7 +474,7 @@ export const TriggerEditorDialog = ({
             targetLocked={targetLocked}
             typeLocked={typeLocked}
             templatesById={templatesById}
-            trigger={trigger}
+            trigger={savedTrigger}
             workflowInstallations={workflowInstallations}
           />
 
@@ -444,8 +491,14 @@ export const TriggerEditorDialog = ({
           ) : null}
 
           {form.triggerType === 'webhook' ? (
-            <WebhookTriggerFields mode={mode} trigger={trigger} webhookUrl={webhookUrl} form={form} setForm={setForm}
-              secret={webhookSigningSecret} setSecret={setWebhookSigningSecret} />
+            <WebhookTriggerFields mode={mode} trigger={savedTrigger} webhookUrl={webhookUrl}
+              form={form} setForm={setForm}
+              secret={webhookSigningSecret} setSecret={setWebhookSigningSecret} reconnect={webhookReconnect}
+              conversion={signedConversion ? {
+                canSubmit: replacementValid && !signingSecretRejected, pending: isSubmitting,
+                rejected: signingSecretRejected, secret: replacementSecret,
+                setSecret: (value) => { setReplacementSecret(value); setSigningSecretRejected(false) },
+              } : null} />
           ) : null}
 
           {form.triggerType === 'event' ? (
