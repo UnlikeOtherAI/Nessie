@@ -66,6 +66,7 @@
     "steps": [
       "Avaa <strong>Kehittäjä</strong> ja valitse <strong>Tietokoneet</strong> -kohdasta kassalla oleva kone.",
       "Paina sivun yläreunassa <strong>Uusi sessio</strong>.",
+      "Jos tietokone näyttää malleja, valitse uuden istunnon ikkunassa malli ja päättelytaso. Valinnat riippuvat kirjautuneesta tilistä ja käyttöoikeusasetuksista.",
       "Valitse <strong>Kansio</strong> — kansiot, jotka lisäsit Nessie Computerin kohtaan <strong>Käyttöoikeudet</strong> — ja jos työ on syvemmällä siinä, <strong>Alikansio</strong>, kuten <code>apps/web</code>.",
       "Kuvaile tehtävä kohdassa <strong>Mitä Codexin pitäisi tehdä?</strong> ja paina <strong>Aloita</strong>.",
       "Ikkuna näyttää <strong>Käynnistetään Codexia …</strong>, ja avaa sitten session. Lähetä jatkokysymyksiä, paina <strong>Keskeytä</strong> pysäyttääksesi vuoron ja <strong>Sulje</strong> lopettaaksesi session kuten minkä tahansa muun session kanssa."

@@ -66,6 +66,7 @@
     "steps": [
       "Öppna <strong>Dev</strong> och välj maskinen med klonen under <strong>Datorer</strong>.",
       "Tryck på <strong>Ny session</strong> överst på sidan.",
+      "Om datorn visar modeller väljer du modell och resonemangsnivå i dialogrutan för en ny session. Alternativen beror på det inloggade kontot och åtkomstinställningarna.",
       "Välj en <strong>Mapp</strong> — de mappar du lagt till i Nessie Computers <strong>Åtkomst</strong> — och, om arbetet ligger djupare, en <strong>Undermapp</strong> som <code>apps/web</code>.",
       "Beskriv uppgiften under <strong>Vad ska Codex göra?</strong> och tryck på <strong>Starta</strong>.",
       "Dialogen visar <strong>Startar Codex på …</strong> och öppnar sedan sessionen. Skicka uppföljningar, tryck på <strong>Avbryt</strong> för att stoppa ett steg, och <strong>Stäng</strong> för att avsluta den, precis som med vilken session som helst."

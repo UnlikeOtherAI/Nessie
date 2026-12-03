@@ -48,6 +48,8 @@ import type { AgenticToolResult } from './tools.js'
  */
 export type CodingSessionHooks = {
   onProgress?: (toolName: string, line: string) => Promise<void>
+  onList?: (body: Record<string, unknown>) => void
+  onModelRefused?: () => void
   runWindDownAt?: number
   signal?: AbortSignal
 }
@@ -143,6 +145,7 @@ export const createExecutorCodingSessions = (input: {
   /** Descriptors in place of the ordinary seven: a `ticket.work` run's (`ticket-work-coding-sessions.ts`). */
   descriptors?: ToolSchemaDescriptor[]
   facts: ExecutorCodingSessionsFacts
+  liveModelCatalog?: boolean
   /**
    * The machine the coding sessions run on: each answer names its session's
    * viewer path. Absent for a `ticket.work` run, whose thread is a project room.
@@ -204,7 +207,10 @@ export const createExecutorCodingSessions = (input: {
       hooks.signal ? { signal: hooks.signal } : undefined)
     if (outcome.kind === 'expired') throw new ExecutorUnknownOutcomeError(outcome.toolCallRecordId)
     const parsed = parseBridgeResult(outcome.result)
+    if (toolName === CODING_SESSION_TOOL_NAMES.start && parsed.kind === 'bridge_error'
+      && parsed.code === 'coding_session_model_unavailable') hooks.onModelRefused?.()
     if (parsed.kind === 'answer') {
+      if (toolName === CODING_SESSION_TOOL_NAMES.list) hooks.onList?.(parsed.body)
       remember(toolName, parsed.body)
       const addLink = (body: Record<string, unknown>): void => {
         if (input.executorId && typeof body.sessionId === 'string'
@@ -312,7 +318,7 @@ export const createExecutorCodingSessions = (input: {
     }
   }
 
-  const descriptors = input.descriptors ?? codingSessionDescriptors(input.facts)
+  const descriptors = input.descriptors ?? codingSessionDescriptors(input.facts, input.liveModelCatalog)
   const schemaOf = new Map(descriptors.map((descriptor) => [descriptor.toolName, descriptor.inputSchema]))
   return {
     descriptors,
@@ -323,7 +329,7 @@ export const createExecutorCodingSessions = (input: {
       if (toolName === CODING_SESSION_TOOL_NAMES.start) {
         // A model or effort the chosen agent does not take is the model's to correct, before the machine is asked.
         const { agent } = codingBridgeArguments(toolName, args, input.facts) as { agent: ExecutorCodingAgentName }
-        const refused = codingChoiceRefusal(input.facts, agent, args)
+        const refused = input.liveModelCatalog ? undefined : codingChoiceRefusal(input.facts, agent, args)
         if (refused) {
           return { correctable: true, inputSummary: summarizeToolInput(args), output: refused, success: false }
         }

@@ -66,6 +66,7 @@
     "steps": [
       "Otevřete <strong>Vývoj</strong> a v části <strong>Počítače</strong> vyberte zařízení s checkoutem.",
       "Nahoře na stránce stiskněte <strong>Nová relace</strong>.",
+      "Pokud počítač nabízí modely, v okně nové relace vyberte model a úsilí při uvažování. Nabídka závisí na přihlášeném účtu a nastavení přístupu.",
       "Vyberte <strong>Složku</strong> — složky, které jste přidali v <strong>Přístupu</strong> Nessie Computer — a pokud je práce hlouběji uvnitř, <strong>Podsložku</strong>, například <code>apps/web</code>.",
       "Popište úkol pod <strong>Co má Codex udělat?</strong> a stiskněte <strong>Spustit</strong>.",
       "Dialog ukáže <strong>Spouštím Codex v …</strong> a pak otevře relaci. Posílejte navazující zprávy, stiskem <strong>Přerušit</strong> zastavíte jedno kolo a stiskem <strong>Zavřít</strong> relaci ukončíte, jako u kterékoli jiné relace."

@@ -66,6 +66,7 @@
     "steps": [
       "Åpne <strong>Dev</strong> og velg maskinen med utsjekkingen under <strong>Maskiner</strong>.",
       "Trykk på <strong>Ny økt</strong> øverst på siden.",
+      "Hvis datamaskinen viser modeller, velger du modell og resonneringsnivå i dialogen for en ny økt. Valgene avhenger av kontoen som er logget på, og tilgangsinnstillingene.",
       "Velg en <strong>Mappe</strong> – mappene du la til under <strong>Tilgang</strong> i Nessie Computer – og, hvis arbeidet ligger dypere inne i den, en <strong>Undermappe</strong> som <code>apps/web</code>.",
       "Beskriv oppgaven under <strong>Hva skal Codex gjøre?</strong> og trykk på <strong>Start</strong>.",
       "Dialogen viser <strong>Starter Codex på …</strong>, og åpner deretter økten. Send oppfølgingsspørsmål, trykk på <strong>Avbryt</strong> for å stoppe en runde, og <strong>Lukk</strong> for å avslutte økten, som for enhver annen økt."

@@ -66,6 +66,7 @@
     "steps": [
       "Abre <strong>Dev</strong> y elige la máquina que contiene el checkout en <strong>Ordenadores</strong>.",
       "Pulsa <strong>Nueva sesión</strong> en la parte superior de la página.",
+      "Si el ordenador muestra modelos, elige un Modelo y el Esfuerzo de razonamiento en el diálogo. Las opciones dependen de la cuenta conectada y de los ajustes de acceso.",
       "Elige una <strong>Carpeta</strong> —las carpetas que añadiste en <strong>Acceso</strong> de Nessie Computer— y, si el trabajo está más adentro, una <strong>Subcarpeta</strong> como <code>apps/web</code>.",
       "Describe la tarea en <strong>¿Qué debe hacer Codex?</strong> y pulsa <strong>Iniciar</strong>.",
       "El diálogo muestra <strong>Iniciando Codex en …</strong>, y luego abre la sesión. Envía seguimientos, pulsa <strong>Interrumpir</strong> para detener un turno y <strong>Cerrar</strong> para terminar la sesión, como con cualquier otra."

@@ -61,16 +61,17 @@
     "rollout": "If <strong>T3</strong> says history is unavailable, Nessie has no authorized T3 history to show you there. Switch to <strong>All</strong> to see other reported sessions."
   },
   "start": {
-    "title": "Start a Codex session yourself",
-    "intro": "If you have the Dev preview, you can start Codex on a computer you connected. Your Personal Assistant sends the start request to that computer.",
+    "title": "Start a coding session yourself",
+    "intro": "If you have the Dev preview, you can start a coding session on a computer you connected. Your Personal Assistant sends the start request to that computer.",
     "steps": [
       "Open <strong>Dev</strong> and choose the machine with the checkout under <strong>Computers</strong>.",
       "Press <strong>New session</strong> at the top of the page.",
+      "If the computer reports model choices, pick a Model and Thinking effort in the dialog. The choices depend on the signed-in account and the computer’s access settings.",
       "Pick a <strong>Folder</strong> — the folders you added in Nessie Computer’s <strong>Access</strong> — and, if the work is deeper inside it, a <strong>Subfolder</strong> such as <code>apps/web</code>.",
-      "Describe the task under <strong>What should Codex do?</strong> and press <strong>Start</strong>.",
-      "The dialog shows <strong>Starting Codex on …</strong>, then opens the session. Send follow-ups, press <strong>Interrupt</strong> to stop a turn, and <strong>Close</strong> to end it, as with any session."
+      "Describe the task under <strong>What should the coding agent do?</strong> and press <strong>Start</strong>.",
+      "The dialog shows <strong>Starting the session on …</strong>, then opens the session. Send follow-ups, press <strong>Interrupt</strong> to stop a turn, and <strong>Close</strong> to end it."
     ],
-    "assistant": "Choose the Personal Assistant’s model under its <strong>Settings → Model</strong>. If that model runs on a local host, check that the host is online. The start dialog uses Codex on the selected computer. If the start needs approval or Nessie cannot tell whether Codex started, select <strong>Open the conversation</strong> and check the assistant’s reply before starting again.",
+    "assistant": "Choose the Personal Assistant’s model under its <strong>Settings → Model</strong>. If that model runs on a local host, check that the host is online. If the coding session needs approval or Nessie cannot tell whether it started, select <strong>Open the conversation</strong> and check the assistant’s reply before starting again.",
     "before": "Allow your Personal Assistant on the computer under <strong>Agents</strong>. If <strong>New session</strong> is unavailable, follow the message on the computer’s page. Bring an offline computer back online, resume a paused computer in Nessie Computer, or add an allowed folder if it is missing. If the start request failed to reach Nessie and the dialog offers <strong>Try again</strong>, use it to retry the same request."
   },
   "answer": {

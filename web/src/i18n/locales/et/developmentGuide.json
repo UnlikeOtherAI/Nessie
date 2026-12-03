@@ -66,6 +66,7 @@
     "steps": [
       "Ava <strong>Dev</strong> ja vali jaotises <strong>Computers</strong> masin, kus kloon asub.",
       "Vajuta lehe ülaosas <strong>Uus seanss</strong>.",
+      "Kui arvuti näitab mudeleid, vali uue seansi aknas mudel ja arutlemise tase. Valikud sõltuvad sisselogitud kontost ja juurdepääsu seadetest.",
       "Vali <strong>Kaust</strong> — kaustad, mille lisasid Nessie Computeri vahekaardil <strong>Ligipääs</strong> — ja kui töö on sees sügavamal, <strong>Alamkaust</strong>, näiteks <code>apps/web</code>.",
       "Kirjelda ülesannet jaotises <strong>Mida Codex peaks tegema?</strong> ja vajuta <strong>Alusta</strong>.",
       "Dialoog näitab <strong>Codexi käivitamine kohas …</strong> ja avab seejärel seansi. Saada järelpäringuid, vajuta <strong>Katkesta</strong>, et peatada käik, ja <strong>Sulge</strong>, et seanss lõpetada, nagu iga teise seansi puhul."
