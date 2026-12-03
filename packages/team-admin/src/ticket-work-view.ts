@@ -424,6 +424,7 @@ export const loadBoardTicketWork = async (
   ])
   const actors = await actorDisplays(prisma, input,
     [...triggers.flatMap((row) => row.agent ? [row.agent.id] : []), ...newest.map((row) => row.agent.id)])
+  const parsedRules = new Map(triggers.map(trigger => [trigger.id, TicketChangedStoredConfigSchema.safeParse(trigger.config)]))
   const inactiveByAgent = new Map<string, (typeof triggers)[number][]>()
   for (const trigger of triggers) {
     if (!trigger.agent || actors.get(trigger.agent.id)?.kind !== 'agent'
@@ -443,20 +444,23 @@ export const loadBoardTicketWork = async (
     take: BOARD_TASK_LIMIT,
     select: {
       id: true, typeId: true, createdAt: true, assigneeAgentId: true, assignmentTriggerIds: true,
-      events: {
-        where: { eventType: { in: ['assigned', 'unassigned'] } },
-        orderBy: { createdAt: 'desc' }, take: 1, select: { createdAt: true },
-      },
     },
   }) : []
+  const legacyTaskIds = assignmentTasks.filter(task => !Array.isArray(task.assignmentTriggerIds)).map(task => task.id)
+  const legacyAssignmentDates = legacyTaskIds.length ? await prisma.taskEvent.groupBy({
+    by: ['taskId'],
+    where: { taskId: { in: legacyTaskIds }, eventType: { in: ['assigned', 'unassigned'] } },
+    _max: { createdAt: true },
+  }) : []
+  const assignmentDates = new Map(legacyAssignmentDates.map(row => [row.taskId, row._max.createdAt]))
   const inactiveAssignments = assignmentTasks.flatMap((task) => {
     const binding = Array.isArray(task.assignmentTriggerIds) ? task.assignmentTriggerIds : null
-    const assignedAt = task.events[0]?.createdAt ?? task.createdAt
+    const assignedAt = assignmentDates.get(task.id) ?? task.createdAt
     const rules = (inactiveByAgent.get(task.assigneeAgentId ?? '') ?? []).flatMap((trigger) => {
       const matched = binding ? binding.includes(trigger.id)
         : trigger.createdAt <= assignedAt && (!trigger.retiredAt || trigger.retiredAt > assignedAt)
       if (!matched || !trigger.agent) return []
-      return assignmentRule(trigger, trigger.agent.name, task.typeId, binding !== null)
+      return assignmentRule(trigger, trigger.agent.name, task.typeId, binding !== null, parsedRules.get(trigger.id))
     }).map(({ id, name, removed, status }) => ({ id, name, removed, ...inactiveRuleStatus(status) }))
     return rules.length ? [{ taskId: task.id, rules }] : []
   })
@@ -468,8 +472,8 @@ export const loadBoardTicketWork = async (
   })
   const columnIds = new Set(columns.map((column) => column.id))
   const pickups = triggers.flatMap((trigger) => {
-    const parsed = TicketChangedStoredConfigSchema.safeParse(trigger.config)
-    if (!trigger.agent || actors.get(trigger.agent.id)?.kind !== 'agent' || !parsed.success || !parsed.data.pickup) return []
+    const parsed = parsedRules.get(trigger.id)
+    if (!trigger.agent || actors.get(trigger.agent.id)?.kind !== 'agent' || !parsed?.success || !parsed.data.pickup) return []
     const agent = trigger.agent
     return parsed.data.pickup.columnIds
       .filter((columnId) => columnIds.has(columnId))

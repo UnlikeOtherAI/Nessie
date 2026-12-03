@@ -340,6 +340,36 @@ dbTest('an assignment retains its named rule after removal even before work star
   })
 })
 
+dbTest('the board uses assignment history only for tickets without stored rule bindings', async () => {
+  await withRoutes(async ({ app, prisma, s }) => {
+    const day = (value: number) => new Date(Date.UTC(2026, 0, value))
+    await prisma.agentTrigger.update({ where: { id: s.paused.id }, data: {
+      createdAt: day(3), config: { boardId: s.board.id, onAssignment: true },
+    } })
+    const create = (createdAt: Date, binding?: string[]) => prisma.task.create({ data: {
+      organizationId: s.organization.id, projectId: s.project.id, title: 'Assigned ticket',
+      assigneeAgentId: s.reviewer.id, createdAt,
+      ...(binding === undefined ? {} : { assignmentTriggerIds: binding }),
+    } })
+    const [bound, empty, legacy, tooEarly, fallback] = await Promise.all([
+      create(day(1), [s.paused.id]), create(day(5), []), create(day(1)),
+      create(day(1)), create(day(5)),
+    ])
+    await prisma.taskEvent.createMany({ data: [
+      { taskId: legacy.id, eventType: 'assigned', createdAt: day(2) },
+      { taskId: legacy.id, eventType: 'unassigned', createdAt: day(4) },
+      { taskId: tooEarly.id, eventType: 'assigned', createdAt: day(2) },
+      { taskId: tooEarly.id, eventType: 'commented', createdAt: day(5) },
+    ] })
+    const board = await read<BoardTicketWorkRecord>(app, `/api/projects/${s.project.id}/boards/${s.board.id}/ticket-work`)
+    assert.equal(board.status, 200)
+    assert.deepEqual(board.data.inactiveAssignments?.map(mark => mark.taskId).sort(),
+      [bound.id, legacy.id, fallback.id].sort())
+    assert.ok(board.data.inactiveAssignments?.every(mark => mark.rules[0]?.id === s.paused.id))
+    assert.ok(!board.data.inactiveAssignments?.some(mark => mark.taskId === empty.id))
+  })
+})
+
 dbTest('the board says which columns start work, which cards work is on, and who may add a doorway', async () => {
   await withRoutes(async ({ app, as, s }) => {
     const { status, data } = await read<BoardTicketWorkRecord>(
