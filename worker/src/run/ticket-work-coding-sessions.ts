@@ -1,4 +1,4 @@
-import type { PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
 import {
   appendTicketWorkSession,
   liveTicketWorkSessions,
@@ -28,6 +28,7 @@ import {
 } from './coding-session-tools.js'
 import { questionsInTicketStatus, type CodingWaitTiming } from './coding-session-wait.js'
 import type { ExecutorCodingSessions } from './executor-coding-sessions.js'
+import { localTicketSessions, unconfirmedSession, type TicketSession } from './local-ticket-coding-sessions.js'
 import { deliveryReceipt, invalidateReview, type DeliveryObservation, type DeliveryResult } from './ticket-work-delivery.js'
 import { ticketWorkReviewTitle, type TicketWorkCodingScope } from './ticket-work-coding-scope.js'
 export { loadTicketWorkCodingScopes, ticketWorkReviewTitle, type TicketWorkCodingScope } from './ticket-work-coding-scope.js'
@@ -190,8 +191,6 @@ const refusal = (args: Record<string, unknown>, output: string): AgenticToolResu
   correctable: true, inputSummary: summarizeToolInput(args), output, success: false,
 })
 
-type TicketSession = { role: TicketWorkSessionRole; sessionId: string; status: string }
-
 /**
  * The ticket's sessions as the record and the machine's last report hold
  * them, each with its role: a start whose answer was lost is taken back onto
@@ -202,7 +201,7 @@ type TicketSession = { role: TicketWorkSessionRole; sessionId: string; status: s
 const ticketSessions = async (
   prisma: PrismaClient,
   scope: TicketWorkCodingScope,
-): Promise<{ live: TicketSession[]; recorded: string[] }> => {
+): Promise<{ live: TicketSession[]; recorded: string[]; uncertain: Set<TicketWorkSessionRole> }> => {
   const [work, executor] = await Promise.all([
     prisma.agentTicketWork.findUnique({
       where: { id: scope.workId }, select: { sessionIds: true, sessionOrigins: true },
@@ -244,13 +243,14 @@ const ticketSessions = async (
   }).filter((session) => recorded.includes(session.sessionId))
     .map((session) => ({ role: roles.get(session.sessionId) ?? 'implementer', sessionId: session.sessionId,
       status: session.status }))
-  return { live, recorded }
+  return { live, recorded, uncertain: new Set() }
 }
 
 const ticketListAnswer = (
   args: Record<string, unknown>,
   scope: TicketWorkCodingScope,
   live: readonly TicketSession[],
+  uncertain: ReadonlySet<TicketWorkSessionRole>,
   catalog?: ExecutorCodingModelCatalog,
   observed: readonly unknown[] = [],
 ): AgenticToolResult => ({
@@ -268,8 +268,9 @@ const ticketListAnswer = (
       'Configured choices have unknown availability. '
         + codingChoiceGuidance({ agents: [...scope.codingAgents], ...scope.codingChoices }, scope.codingAgents),
     ]),
+    ...[...uncertain].map(unconfirmedSession),
     live.length === 0
-      ? 'This ticket has no live coding session: start one with coding_session_start.'
+      ? uncertain.size ? '' : 'This ticket has no live coding session: start one with coding_session_start.'
       : `This ticket's coding session${live.length === 1 ? '' : 's'}: ${live
         .map((session) => `${session.sessionId} (${session.role}, ${session.status})`).join('; ')}. `
         + 'Use coding_session_send, with role "reviewer" for the review session.',
@@ -408,20 +409,22 @@ export const ticketWorkCodingSessions = (
   prisma: PrismaClient,
   base: ExecutorCodingSessions,
   scope: TicketWorkCodingScope,
-  localBindingAvailable?: () => Promise<boolean>,
+  localBindingAvailable?: (tx: Prisma.TransactionClient) => Promise<boolean>,
 ): ExecutorCodingSessions => {
   let refreshed: ExecutorCodingModelCatalog | undefined
   const refusedChoices = new Map<TicketWorkSessionRole, Set<string>>()
   const execute: ExecutorCodingSessions['execute'] = async (toolName, rawArgs, providerToolCallId, hooks) => {
     const args = { ...rawArgs }
-    if (localBindingAvailable && !await localBindingAvailable()) return refusal(args, 'Ticket coding access is no longer available.')
+    const local = localBindingAvailable ? await localTicketSessions(prisma, scope, localBindingAvailable) : null
+    if (localBindingAvailable && !local) return refusal(args, 'Ticket coding access is no longer available.')
+    const sessionsForTicket = () => local ?? ticketSessions(prisma, scope)
     delete args.deliveryReviewKey
     if (TERMINAL_SESSION_TOOL_NAMES.has(toolName)) {
       return refusal(args, 'This ticket interface offers coding sessions; terminal sessions are unavailable.')
     }
     if (toolName === CODING_SESSION_TOOL_NAMES.list) {
-      const { live, recorded } = await ticketSessions(prisma, scope)
-      if (!scope.modelCatalog) return ticketListAnswer(args, scope, live)
+      const { live, recorded, uncertain } = await sessionsForTicket()
+      if (!scope.modelCatalog) return ticketListAnswer(args, scope, live, uncertain)
       let catalog: ExecutorCodingModelCatalog | undefined
       const observed: unknown[] = []
       const digest = scope.modelCatalog.configDigest
@@ -442,7 +445,7 @@ export const ticketWorkCodingSessions = (
         },
       })
       refreshed = catalog
-      const answer = ticketListAnswer(args, scope, live, catalog, observed)
+      const answer = ticketListAnswer(args, scope, live, uncertain, catalog, observed)
       return { ...answer, success: result.success,
         ...(result.correctable ? { correctable: result.correctable } : {}),
         ...(result.toolCallRecordId ? { toolCallRecordId: result.toolCallRecordId } : {}) }
@@ -457,7 +460,9 @@ export const ticketWorkCodingSessions = (
         args.agent = scope.reviewer.provider
         args.model = scope.reviewer.model
       }
-      const refused = startRefusal(args, scope, role, (await ticketSessions(prisma, scope)).live)
+      const { live, uncertain } = await sessionsForTicket()
+      if (uncertain.has(role)) return refusal(args, unconfirmedSession(role))
+      const refused = startRefusal(args, scope, role, live)
       if (refused) return refusal(args, refused)
       const agent = typeof args.agent === 'string' && args.agent.trim() ? args.agent : scope.codingAgents[0]
       const key = JSON.stringify([agent, args.model || '', args.effort || ''])
@@ -507,7 +512,7 @@ export const ticketWorkCodingSessions = (
         providerToolCallId, { ...hooks, onModelRefused })
     }
     if (!SESSION_TOOLS.has(toolName)) return base.execute(toolName, args, providerToolCallId, hooks)
-    const sessions = await ticketSessions(prisma, scope)
+    const sessions = await sessionsForTicket()
     const named = typeof args.sessionId === 'string' && args.sessionId.trim() ? args.sessionId : null
     if (named && !sessions.recorded.includes(named)) {
       return refusal(args, 'That session is not this ticket\'s. Leave sessionId out to use this ticket\'s own session.')
@@ -525,6 +530,7 @@ export const ticketWorkCodingSessions = (
       if (!role) return refusal(args, ROLE_REFUSAL)
       const candidates = sessions.live.filter((session) => session.role === role)
       if (candidates.length === 0) {
+        if (sessions.uncertain.has(role)) return refusal(args, unconfirmedSession(role))
         return refusal(args, role === 'implementer'
           ? 'This ticket has no open coding session yet. Start one with coding_session_start.'
           : 'This ticket has no open review session. Start one with coding_session_start and role "reviewer".')

@@ -1,5 +1,5 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { executorCodingSessionOwnerKey, type ExecutorCodingSessionOwner } from '@nessie/db'
+import { executorCodingSessionOwnerKey, reportedExecutorCodingSessions, type ExecutorCodingSessionOwner } from '@nessie/db'
 import { AuthorizedActionContextSchema, ExecutorCodingSessionsFactsSchema, matchesActorAuthorityReference,
   TICKET_WORK_PURPOSE, type AuthorizedActionContext, type ExecutorCodingSessionsFacts } from '@nessie/schemas'
 import { assertExecutorCommandBindingCurrent } from './executor-command-fence.js'
@@ -52,15 +52,16 @@ export const localTicketCodingOwner = async (
   const receipt = await prepareExecutorPrivateSessionOwner(db, captured.data, target.executorId)
   const current = await consumeExecutorPrivateSessionOwner(db, captured.data, target.executorId, receipt)
   if (!current || current.generationId !== null || await db.executorCodingSessionCloseRequest.findFirst({
-    where: { executorId: target.executorId, ownerKey: binding.codingSessionOwnerKey, reason: 'access_revoked',
+    where: { executorId: target.executorId, ownerKey: binding.codingSessionOwnerKey, OR: [{ reason: 'access_revoked' }, { sessionId: null }],
       resolvedAt: null }, select: { id: true } })) throw denied()
   return { actor: captured.data, receipt, executorId: target.executorId, facts: facts.data, owner }
 }
 
-export const localTicketCodingBindingAvailable = async (db: PrismaClient, actor: AuthorizedActionContext,
+export const localTicketCodingBindingAvailable = async (db: Db, actor: AuthorizedActionContext,
   target: Target): Promise<boolean> => {
   try {
-    await db.$transaction(tx => localTicketCodingOwner(tx, actor, target))
+    if ('$transaction' in db) await db.$transaction(tx => localTicketCodingOwner(tx, actor, target))
+    else await localTicketCodingOwner(db, actor, target)
     return true
   } catch (error) {
     if (error instanceof ExecutorError) return false
@@ -87,4 +88,12 @@ export const assertLocalTicketCodingOperation = async (db: Db,
   const origin = ticketWorkSessionOriginsOf(work?.sessionOrigins)[input.sessionId]
   if (origin?.executorId !== access.executorId || origin.actorUserId !== access.owner.actorUserId
     || origin.contextId !== access.owner.contextId) throw denied()
+  const ownerKey = executorCodingSessionOwnerKey(access.executorId, access.owner)
+  const [executor, withdrawn] = await Promise.all([
+    db.executor.findUnique({ where: { id: access.executorId }, select: { localMcp: true } }),
+    db.executorCodingSessionCloseRequest.findFirst({ where: { executorId: access.executorId, ownerKey,
+      OR: [{ sessionId: input.sessionId }, { sessionId: null, resolvedAt: null }] }, select: { id: true } }),
+  ])
+  if (withdrawn || reportedExecutorCodingSessions(executor?.localMcp).some(row => row.sessionId === input.sessionId
+    && (row.ownerKey !== ownerKey || row.origin === 'external' || row.agent === 'terminal' || row.status === 'closed'))) throw denied()
 }
