@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { createHash, randomUUID } from 'node:crypto'
 import { PrismaClient } from '@prisma/client'
+import { ExecutorMcpCallPayloadSchema } from '@nessie/executor-protocol'
 import {
   assertExecutorMcpCallPayload, closeTicketWorkSessionsInTransaction, confirmExecutorAccessChange,
   createExecutorCommand,
@@ -23,6 +24,8 @@ import { CODING_FACTS } from '../../../packages/team-admin/test/standing-policy-
 import { deleteLocalAppsLane, LANE_SECRET, localAppsToolPolicy, seedLocalAppsExecutor } from './executor-lane-fixture.js'
 import { drainTicketJobs, finishRuns, move, newTask, seedTicketWork, SESSION } from './ticket-work-fixture.js'
 import { signedTicketComputer } from './ticket-work-start-proof-fixture.js'
+import { drainSessionJobs, sessionJobs } from './ticket-work-machines-fixture.js'
+import { withLostTicketStartReply } from '../../../executor/test/coding-session-lost-reply-fixture.js'
 import { runDatabaseTest } from './support.js'
 
 const pullUrl = 'https://github.com/example/project/pull/19'
@@ -34,6 +37,8 @@ type LocalStart = {
   failStart: () => Promise<void>
   successorStart: (role: Role) => Promise<{ success: boolean; output: string }>
   waitForReview: (key: string) => Promise<void>
+  resumeFromWake: () => Promise<void>
+  polledPayload: unknown
   commandId: string
   computer: Awaited<ReturnType<typeof signedTicketComputer>>
   acknowledge: () => Promise<void>
@@ -51,18 +56,21 @@ type LocalStart = {
 }
 
 const withDispatchedStart = async (
-  check: (start: LocalStart) => Promise<void>, workerRole?: Role, scenario?: 'race' | 'review' | 'cancel-offered' | 'lost-offer',
+  check: (start: LocalStart) => Promise<void>, workerRole?: Role,
+  scenario?: 'race' | 'review' | 'cancel-offered' | 'lost-offer' | 'bridge-drop',
 ) => {
   const prisma = new PrismaClient()
   const s = await seedTicketWork(prisma)
   const executorId = randomUUID()
   const runIds: string[] = []
+  const root = scenario === 'bridge-drop' ? 'work' : 'nessie'
   try {
     const toolPolicy = { ...await localAppsToolPolicy(prisma, s.organizationId), ticket_move: true }
     await prisma.agent.update({ where: { id: s.agentId }, data: { toolPolicy } })
     await seedLocalAppsExecutor(prisma, s.actorContext, { executorId, agentId: s.agentId,
       organizationId: s.organizationId, userId: s.editorId, mcpServers: ['coding-sessions'],
-      codingSessions: { ...CODING_FACTS, models: { claude: ['sonnet'] }, existingSessions: true, ticketQuestions: true } })
+      codingSessions: { ...CODING_FACTS, rootNames: [root], models: { claude: ['sonnet'] },
+        existingSessions: true, ticketQuestions: true } })
     const task = await newTask(prisma, s)
     await move(prisma, s, task.id, s.columns.inProgress)
     const seen = new Set<string>()
@@ -102,7 +110,7 @@ const withDispatchedStart = async (
     const request = { runId: run.id, owner, args: { server: 'coding-sessions', tool: 'session_start',
       arguments: { agent: 'claude', root: 'nessie', prompt: 'Review the change', title: 'Review: Fix login redirect' } } }
     const start = (toolset: typeof tools, role: Role) => toolset.dispatch('coding_session_start', {
-      role, agent: 'claude', root: 'nessie', task: 'Review the change',
+      role, agent: 'claude', root, task: 'Review the change',
     }, randomUUID())
     let next = { context, payload, ticketWork }
     const successorStart = async (role: Role) => start(await prepareRunExecutorToolset(deps,
@@ -139,18 +147,11 @@ const withDispatchedStart = async (
       assert.equal(await pollExecutorCommand(prisma, LANE_SECRET, executorId), null)
       assert.equal((await successorStart('reviewer')).success, false)
     }
-    const receipt = (state: 'accepted' | 'started') => recordExecutorCommandReceipt(prisma, LANE_SECRET, executorId,
-      { commandId, occurredAt: new Date().toISOString(), state }, undefined)
     if (scenario !== 'lost-offer') {
-      await receipt('accepted')
-      await receipt('started')
+      await computer.receipt(commandId, 'accepted')
+      await computer.receipt(commandId, 'started')
     }
-    if (scenario === 'race') {
-      // The next ticket event creates a different run and binding while the first start still has no result.
-      await finishRuns(prisma, run.threadId)
-      await updateProjectTask(prisma, { taskId: task.id, organizationId: s.organizationId, actorId: s.editorId,
-        fields: { detail: 'Also verify the redirect target.' }, origin: SESSION })
-      await drainTicketJobs(prisma, s, seen)
+    const prepareSuccessor = async () => {
       const successor = await prisma.run.findFirstOrThrow({ where: { threadId: run.threadId,
         ticketWorkId: scope.workId, id: { not: run.id } } })
       runIds.push(successor.id)
@@ -161,6 +162,20 @@ const withDispatchedStart = async (
       const nextWork = await prepareTicketWorkRun(prisma, { context: nextContext, payload: nextPayload })
       assert.ok(nextWork)
       next = { context: nextContext, payload: nextPayload, ticketWork: nextWork }
+    }
+    const resumeFromWake = async () => {
+      await finishRuns(prisma, run.threadId)
+      await drainSessionJobs(prisma, scope.workId, new Set())
+      await prepareSuccessor()
+      next.context.coreDocuments = context.coreDocuments
+      await prisma.run.update({ where: { id: next.payload.runId }, data: { status: 'running' } })
+    }
+    if (scenario === 'race') {
+      await finishRuns(prisma, run.threadId)
+      await updateProjectTask(prisma, { taskId: task.id, organizationId: s.organizationId, actorId: s.editorId,
+        fields: { detail: 'Also verify the redirect target.' }, origin: SESSION })
+      await drainTicketJobs(prisma, s, seen)
+      await prepareSuccessor()
     }
 
     const closes = (id: string) => prisma.executorCodingSessionCloseRequest.findMany({
@@ -194,6 +209,7 @@ const withDispatchedStart = async (
           const envelope = await pollExecutorCommand(prisma, LANE_SECRET, executorId, new Date(),
             { humanAuthority: deps.humanAuthorityAdmission })
           assert.equal(envelope?.commandId, cmd.id)
+          assert.equal(ExecutorMcpCallPayloadSchema.parse(envelope?.payload).args.tool, 'session_status')
           for (const state of ['accepted', 'started'] as const) await recordExecutorCommandReceipt(prisma, LANE_SECRET,
             executorId, { commandId: cmd.id, occurredAt: new Date().toISOString(), state }, undefined)
           const verdict = { sessionId, agent: reviewer.provider, status: 'waiting_for_input', turn: 1, lastResult: {
@@ -207,7 +223,7 @@ const withDispatchedStart = async (
         return query(args)
       } } } })
       const successor = await prepareRunExecutorToolset({ ...deps, prisma: answering } as ExecutionDependencies,
-        { context, hostOutput: null, payload, ticketWork, toolPolicy })
+        { ...next, hostOutput: null, toolPolicy })
       const result = await successor.dispatch('coding_session_wait', { role: 'reviewer' }, randomUUID())
       assert.equal(result.success, true, result.output)
     }
@@ -222,7 +238,8 @@ const withDispatchedStart = async (
       assert.deepEqual(sessions?.uncertain, new Set(['implementer', 'reviewer']))
     }
     await check({ acknowledge, assign, body, closes, commandId, computer, failStart, successorStart, waitForReview,
-      editorId: s.editorId, executorId, statusAccess, expectUnconfirmedStart, observe, prisma, scope, seed: s })
+      editorId: s.editorId, executorId, statusAccess, expectUnconfirmedStart, observe, prisma, scope, seed: s,
+      resumeFromWake, polledPayload: polled?.payload })
   } finally {
     try {
       await deleteLocalAppsLane(prisma, { executorId, organizationId: s.organizationId, runIds })
@@ -464,6 +481,56 @@ runDatabaseTest('an expired signed offer lost before journaling is fenced before
     }
     await computer.receipt(commandId, 'result_acknowledged', { code: 'EXECUTOR_COMMAND_UNKNOWN_OUTCOME', success: false })
   }, 'implementer', 'lost-offer'))
+
+runDatabaseTest('a dropped bridge reply reserves the role until the signed host claim recovers one session', () =>
+  withDispatchedStart(async ({ commandId, computer, polledPayload, prisma, scope, successorStart }) => {
+    const { args } = ExecutorMcpCallPayloadSchema.parse(polledPayload)
+    assert.equal(args.tool, 'session_start')
+    assert.ok(args.arguments)
+    await withLostTicketStartReply(commandId, scope.ownerKey, args.arguments, async (result, session) => {
+      await computer.receipt(commandId, 'result_acknowledged', result)
+      assert.equal((await successorStart('implementer')).success, false)
+      await computer.report([{ available: true, observedAt: new Date().toISOString(), server: args.server,
+        codingSessions: [session] }])
+      const work = await prisma.agentTicketWork.findUniqueOrThrow({ where: { id: scope.workId } })
+      assert.deepEqual(work.sessionIds, [session.sessionId])
+      const starts = await prisma.executorCommand.findMany({ where: {
+        ticketStartRole: 'implementer', binding: { ticketWorkId: scope.workId },
+      }, select: { id: true, ticketStartSessionId: true } })
+      assert.deepEqual(starts, [{ id: commandId, ticketStartSessionId: session.sessionId }])
+    })
+  }, 'implementer', 'bridge-drop'))
+
+runDatabaseTest('a reviewer turn reported before the ambiguous receipt wakes once and keeps its first verdict', () =>
+  withDispatchedStart(async ({ body, commandId, computer, prisma, resumeFromWake, scope, waitForReview }) => {
+    const command = await prisma.executorCommand.findUniqueOrThrow({ where: { id: commandId } })
+    assert.ok(command.ticketReviewKey)
+    const observedAt = new Date().toISOString()
+    const report = () => computer.report([{ available: true, observedAt, server: 'coding-sessions', codingSessions: [{
+      agent: 'claude', localStartCommandId: commandId, ownerKey: scope.ownerKey, root: 'nessie', sessionId: body.sessionId,
+      status: 'waiting_for_input', title: 'Review complete', turn: 1, updatedAt: observedAt,
+    }] }])
+    const receipt = () => computer.receipt(commandId, 'result_acknowledged', { code: 'EXECUTOR_COMMAND_UNKNOWN_OUTCOME',
+      success: false })
+    await report()
+    assert.equal((await sessionJobs(prisma, scope.workId)).length, 0)
+    await receipt()
+    const expected = [`session:${body.sessionId}:1:waiting_for_input`]
+    const wakeKeys = async () => (await sessionJobs(prisma, scope.workId)).map(job => job.idempotencyKey)
+    assert.deepEqual(await wakeKeys(), expected)
+    await report()
+    await receipt()
+    assert.deepEqual(await wakeKeys(), expected)
+    await resumeFromWake()
+    await waitForReview(command.ticketReviewKey)
+    const work = await prisma.agentTicketWork.findUniqueOrThrow({ where: { id: scope.workId } })
+    const delivery = deliveryReceipt.parse(work.deliveryReceipt)
+    assert.equal(delivery.reviewSessionId, body.sessionId)
+    assert.equal(delivery.reviews?.[body.sessionId]?.head, reviewedHead)
+    assert.equal(delivery.reviews?.[body.sessionId]?.key, command.ticketReviewKey)
+    assert.ok(delivery.hold)
+    assert.equal(delivery.approval, undefined)
+  }, 'reviewer', 'review'))
 
 for (const ordering of ['report first', 'receipt first'] as const) {
   runDatabaseTest(`an interrupted launch recovers only from its original signed command proof (${ordering})`, () =>
