@@ -150,7 +150,7 @@ export const dispatchEventTriggers = async (
   }
 
   let failure: { error: unknown } | undefined
-  const dispatchMatch = async (dispatch: () => Promise<void>): Promise<void> => {
+  const dispatchMatch = async (dispatch: () => Promise<void | 'scope_changed'>): Promise<void> => {
     try {
       await dispatch()
     } catch (error) {
