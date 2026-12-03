@@ -71,7 +71,7 @@ test('a terminal match leaves later matches eligible and an unkeyed queue job ke
   const workflowId = randomUUID()
   const jobId = randomUUID()
   const acceptedAt = '2026-12-03T10:30:00.000Z'
-  const failures: Array<{ triggerId: string; dedupeKey: string; status: string }> = []
+  const failures: Array<{ id: string; triggerId: string; dedupeKey: string; status: string }> = []
   const workflowReads: string[] = []
   let where: unknown
   const prisma = {
@@ -92,11 +92,17 @@ test('a terminal match leaves later matches eligible and an unkeyed queue job ke
     agentBinding: { findFirst: async () => ({ id: randomUUID() }) },
     agentTriggerDelivery: {
       findFirst: async ({ where: filter }: { where: { triggerId: string; dedupeKey: string } }) => {
-        if (filter.triggerId === brokenId) return failures[0] ?? null
+        if (filter.triggerId === brokenId) {
+          return failures.find(row => row.triggerId === filter.triggerId && row.dedupeKey === filter.dedupeKey) ?? null
+        }
         workflowReads.push(filter.dedupeKey)
         return { workflowRuns: [{ id: randomUUID() }] }
       },
-      create: async ({ data }: { data: (typeof failures)[number] }) => { failures.push(data) },
+      create: async ({ data }: { data: Omit<(typeof failures)[number], 'id'> }) => {
+        const receipt = { ...data, id: randomUUID() }
+        failures.push(receipt)
+        return receipt
+      },
     },
     $transaction: async () => null,
   } as unknown as PrismaClient
