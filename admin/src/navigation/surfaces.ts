@@ -346,6 +346,16 @@ export const SURFACES: Surface[] = [
     type: 'detail',
   },
   {
+    depth: 2,
+    fillsViewport: true,
+    identityOf: match => `shared-board:${match[1]}`,
+    parentOf: () => ({ label: 'Back to projects', pathname: '/projects/directory' }),
+    pattern: /^\/projects\/shared-boards\/([^/]+)$/,
+    root: PROJECTS_ROOT,
+    section: 'projects',
+    type: 'detail',
+  },
+  {
     // One board's settings. Reached from Settings › Boards, from the board's
     // own Configure menu and from a board just created, so Back returns to
     // whichever the reader came from; a cold link falls back to the project's

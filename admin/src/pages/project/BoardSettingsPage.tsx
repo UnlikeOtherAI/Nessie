@@ -31,10 +31,11 @@ import { BoardColumnsEditor, type BindableState } from './settings/BoardColumnsE
 import { BoardWatchersEditor } from './settings/BoardWatchersEditor'
 import { LabelsSettingsSection } from './settings/LabelsSettingsSection'
 import { TypesSettingsSection } from './settings/TypesSettingsSection'
+import { BoardSharingSection } from './settings/BoardSharingSection'
 import { BoardProjectManager } from './settings/BoardProjectManager'
 
 // Appended, never reordered: every existing `?tab=` link keeps its meaning.
-const TABS = ['general', 'columns', 'watchers', 'labels', 'types', 'sources'] as const
+const TABS = ['general', 'columns', 'watchers', 'labels', 'types', 'sources', 'sharing'] as const
 const BOARD_SETTINGS_INTENTS = ['connect'] as const
 
 type SaveState = { message?: string; status: 'error' | 'idle' | 'success' }
@@ -212,6 +213,7 @@ export const BoardSettingsPage = () => {
               { label: t('taskLabels.title'), value: 'labels' },
               { label: t('taskTypes.title'), value: 'types' },
               { label: t('projectSettings.sectionLabels.sources'), value: 'sources' },
+              { label: t('boardSharing.title'), value: 'sharing' },
             ]}
             onChange={selectTab}
             role="tablist"
@@ -236,7 +238,8 @@ export const BoardSettingsPage = () => {
           <>
             <FormSuccess>{saveState.status === 'success' ? t('boardSettings.saved') : undefined}</FormSuccess>
             <FormError>{saveState.status === 'error' ? saveState.message : undefined}</FormError>
-            {!canAdminister ? <p className="text-sm text-[color:var(--tx3)]">{t('boardSettings.permission')}</p> : null}
+            {tab === 'sharing' ? <BoardSharingSection projectId={projectId} boardId={board.id} /> : null}
+            {!canAdminister && tab !== 'sharing' ? <p className="text-sm text-[color:var(--tx3)]">{t('boardSettings.permission')}</p> : null}
             {canAdminister && tab === 'general' ? (
               <BoardGeneralSettings
                 board={board}

@@ -38,7 +38,8 @@
   "boardSettings": {
     "title": "Lentos nustatymai",
     "text": [
-      "Atidarykite lentą ir pasirinkite <strong>Konfigūruoti</strong> → <strong>Lentos nustatymai…</strong>. Jos skirtukai: <strong>Bendra</strong>, <strong>Stulpeliai</strong>, <strong>Stebėtojai</strong>, <strong>Žymos</strong>, <strong>Tipai</strong> ir <strong>Prijungti šaltiniai</strong>. Skirtuke <strong>Bendra</strong> galite pervadinti lentą, pakeisti jos piktogramą ir pasirinkti <strong>Padaryti numatytąja</strong>, kad ji taptų lenta, kurią projektas atidaro pirmiausia."
+      "Atidarykite lentą ir pasirinkite <strong>Konfigūruoti</strong> → <strong>Lentos nustatymai…</strong>. Jos skirtukai: <strong>Bendra</strong>, <strong>Stulpeliai</strong>, <strong>Stebėtojai</strong>, <strong>Žymos</strong>, <strong>Tipai</strong> ir <strong>Prijungti šaltiniai</strong>. Skirtuke <strong>Bendra</strong> galite pervadinti lentą, pakeisti jos piktogramą ir pasirinkti <strong>Padaryti numatytąja</strong>, kad ji taptų lenta, kurią projektas atidaro pirmiausia.",
+      "Lentos nustatymuose atverkite bendrinimą ir paspauskite bendrinimo mygtuką. Dialogo lange pasirinkite komandą, kuriai priklausote, ir suteikite teisę peržiūrėti arba redaguoti. Pakartokite kiekvienai komandai. Lentelėje matomos visos prieigą turinčios komandos. Tik pradinė komanda gali pakeisti ar atšaukti prieigą atitinkamoje eilutėje. Gavėjai lentą atveria pasirinkę Projektai → Naršyti visus projektus."
     ]
   },
   "columns": {

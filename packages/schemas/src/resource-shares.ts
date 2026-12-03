@@ -144,10 +144,11 @@ export const ResourceShareRecordSchema = ResourceShareRecordBaseSchema.superRefi
       addIssue(context, ['boardId'], 'a live board offer or grant requires board ancestry')
     }
     if (
-      share.sourceOrganizationId === share.recipientOrganizationId ||
-      share.sourceExternalOrgId === share.recipientExternalOrgId
+      share.sourceTeamId === share.recipientTeamId ||
+      share.sourceExternalTeamId === share.recipientExternalTeamId ||
+      (share.scope === 'project' && share.sourceOrganizationId === share.recipientOrganizationId)
     ) {
-      addIssue(context, ['recipientOrganizationId'], 'source and recipient organisations must differ')
+      addIssue(context, ['recipientTeamId'], 'choose a different recipient team in the allowed scope')
     }
     if (share.proposedRevision > share.revision) {
       addIssue(context, ['proposedRevision'], 'proposed revision cannot exceed row revision')

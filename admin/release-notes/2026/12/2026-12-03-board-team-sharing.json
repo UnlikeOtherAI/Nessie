@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Share a project board with another team",
+  "changes": [
+    "In Board settings, open Sharing to see every team with access. Share the board with more teams, including teams in another organisation, and choose view or edit access for each one.",
+    "Open boards shared with your team from the project directory. Only the original team can change sharing."
+  ]
+}

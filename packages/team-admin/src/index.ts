@@ -242,6 +242,7 @@ export * from "./workflow-concurrency.js"
 export * from './mail.js'
 
 export * from './resource-shares.js'
+export * from './member-board-share.js'
 export * from './board-source-apply-activity.js'
 export * from './task-access.js'
 export * from './task-event-dispatch.js'

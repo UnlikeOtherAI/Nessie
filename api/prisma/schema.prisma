@@ -2422,6 +2422,8 @@ model Board {
 /// for compare-and-swap transitions.
 model ResourceShare {
   id                      String               @id @default(uuid()) @db.Uuid
+  /// Direct board grants made by a member of both teams.
+  memberManaged           Boolean              @default(false) @map("member_managed")
   scope                   ResourceShareScope
   sourceOrganizationId    String               @map("source_organization_id") @db.Uuid
   sourceExternalOrgId     String               @map("source_external_org_id")
