@@ -150,9 +150,9 @@ runDatabaseTest('ticket-mode coding tools keep to the ticket\'s own session, tit
     const start = base.descriptors.find((descriptor) => descriptor.toolName === 'coding_session_start')!
     assert.match(start.description, /Follow the published owner and agent instructions for this role/)
     assert.match(start.description, /use an authorized fallback or report which requirement is blocked/)
-    assert.match(start.description, /start one independent review session with role "reviewer"\./)
+    assert.match(start.description, /independent review session with role "reviewer" using the reviewer in your published instructions/)
     assert.doesNotMatch(start.description, /start the other instead|preferably with the other agent/)
-    assert.match(start.description, /send its real findings to the implementing session with coding_session_send/)
+    assert.match(start.description, /findings to the implementing session with coding_session_send/)
     const startProperties = (start.inputSchema as { properties: Record<string, { enum?: string[] }> }).properties
     assert.equal(startProperties.title, undefined)
     assert.deepEqual(startProperties.agent?.enum, ['claude', 'codex'])
