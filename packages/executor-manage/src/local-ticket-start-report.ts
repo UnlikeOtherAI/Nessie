@@ -48,7 +48,8 @@ export const reconcileReportedTicketStarts = async (tx: Prisma.TransactionClient
           ?.localMcpObservedAt
       if (!isAfterReviewerConflict(pinned, source.scanStartedAt, lastHeartbeat)) continue
     }
-    const freshAt = pinned && observedAt && Date.parse(observedAt) > Date.parse(pinned.observedAt) ? observedAt : undefined
+    const freshAt = pinned && observedAt && Date.parse(observedAt) > Date.parse(pinned.observedAt)
+      ? observedAt : undefined
     const pendingReview = pinned && freshAt && pinned.status !== 'closed'
       ? { ...pinned, observedAt: freshAt, status: row.status, turn: row.turn, conflicted: false } : pinned
     const assigned = await tx.executorCommand.findFirst({ where: { binding: { executorId },

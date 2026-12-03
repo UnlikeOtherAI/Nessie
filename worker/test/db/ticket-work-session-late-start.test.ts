@@ -613,6 +613,7 @@ for (const source of ['heartbeat', 'paged inventory', 'heartbeat after upgrade',
       }
       await report(body.sessionId, at(0))
       await report(replacement, at(1_000), at(1_500))
+      await report(body.sessionId, at(1_100), at(1_800))
       const failure = source === 'definite failure' ? 'coding_session_model_unavailable' : 'EXECUTOR_COMMAND_UNKNOWN_OUTCOME'
       const receipt = () => computer.receipt(commandId, 'result_acknowledged', { success: false, code: failure })
       await receipt()
@@ -630,6 +631,8 @@ for (const source of ['heartbeat', 'paged inventory', 'heartbeat after upgrade',
       // The old inventory's managed read preceded the conflict. Native collection finished after it.
       const oldSession = summary(body.sessionId, at(0))
       await computer.inventory([oldSession], at(3_500), at(4_000), at(500))
+      await assertUnsettled()
+      await computer.inventory([oldSession], at(3_500), at(4_000), at(2_100))
       await assertUnsettled()
       // A legacy completion timestamp cannot demonstrate when its managed read began.
       await computer.inventory([oldSession], at(3_500), at(4_000))

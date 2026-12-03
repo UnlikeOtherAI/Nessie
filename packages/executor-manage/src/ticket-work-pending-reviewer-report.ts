@@ -67,7 +67,8 @@ export const rememberPendingReviewerReport = async (tx: Prisma.TransactionClient
     const conflicted = !valid && matches.length > 0
     // After an ambiguous ACK, only advance an existing conflict here. The verified original row settles it below.
     if (command.state === 'result_acknowledged' && (!prior?.conflicted || !conflicted)) continue
-    if (prior?.conflicted && !conflicted && !isAfterReviewerConflict(prior, bridge.observedAt, previousHeartbeat)) continue
+    if (prior?.conflicted && !conflicted
+      && !isAfterReviewerConflict(prior, bridge.observedAt, previousHeartbeat)) continue
     const session = valid ? row : prior
     if (!session || (!valid && !matches.length && !codingSessionReportIsComplete(bridge))) continue
     const next = { sessionId: session.sessionId, status: valid || matches.length ? session.status : 'closed',
