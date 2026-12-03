@@ -78,3 +78,18 @@ test('standing inbox recipients dedupe and respect explicit folder choices', () 
   assert.deepEqual(resolveMailAutomationRecipients(stored, team, ['INBOX'], { automationExcluded: true }), [])
   assert.equal(clientsResponderOwnsMailArrival(stored, team, 'INBOX', agent), false)
 })
+
+
+test('Graph standing inbox readers use exact provider folder IDs and dedupe within the selected team', () => {
+  const inboxFolderId = 'AAMkInbox='
+  const placement = { inboxFolderId }
+  const teamSettings = { defaultAction: 'none', inboxAgentIds: [agent, other, agent], folderActions: {} }
+  const stored = { version: 1, teams: { [team]: teamSettings } }
+  assert.deepEqual(resolveMailAutomationRecipients(stored, team, [inboxFolderId], placement), [agent, other])
+  assert.deepEqual(resolveMailAutomationRecipients(stored, other, [inboxFolderId], placement), [])
+  assert.deepEqual(resolveMailAutomationRecipients(stored, team, ['inbox'], placement), [])
+  assert.deepEqual(resolveMailAutomationRecipients(stored, team, [inboxFolderId.toLowerCase()], placement), [])
+  assert.deepEqual(resolveMailAutomationRecipients({ ...stored, teams: { [team]: {
+    ...teamSettings, folderActions: { [inboxFolderId]: 'none' },
+  } } }, team, [inboxFolderId], placement), [])
+})

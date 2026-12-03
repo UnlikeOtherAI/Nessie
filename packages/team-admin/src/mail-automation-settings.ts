@@ -105,7 +105,8 @@ export const mailAutomationSettings = async (
       throw new EmailTriggerSetupError('EMAIL_TRIGGER_READER_CONFLICT',
         'This mailbox already has another incoming reader. Change that decision in its mailbox settings first.')
     }
-    const inboxOverride = current?.folderActions['INBOX']
+    const inboxId = folders.find(folder => folder.inbox)?.id ?? 'INBOX'
+    const inboxOverride = current?.folderActions[inboxId]
     if (readerSetup && inboxOverride && inboxOverride !== 'inherit' && inboxOverride !== readerSetup.agentId) {
       throw new EmailTriggerSetupError('EMAIL_TRIGGER_INBOX_OVERRIDE',
         'Inbox has an explicit action. Change Incoming mail actions before choosing this email trigger reader.')
