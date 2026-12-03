@@ -156,6 +156,24 @@ ticket. Reports without session information do not imply that sessions closed.
 Reminders remain one per work record and can be cancelled by a board editor.
 Ordinary thread serialization, access revocation and execution budgets remain.
 
+## Completion after a GitHub merge
+
+When the implementing session reviews its pull request, Nessie reads the PR
+from GitHub using the repository source already connected to the same project
+and team. The recorded PR must belong to that repository and its description
+must link to the exact ticket. The GitHub merge result is recorded in the work
+audit.
+
+For a native ticket with a single eligible Done column in its active workflow,
+Nessie uses the normal board move, ends the work, closes its sessions and
+cancels its reminders. If the person who started the work can still edit the
+board and receive a message from the agent, their Nessie conversation gets a
+single completion message. The move and message commit together.
+
+Reassigning or archiving the ticket, disabling the trigger, losing access or
+disconnecting the repository takes effect before completion. Provider-managed
+tickets and columns keep their provider's workflow.
+
 ## Upgrade and retained records
 
 The migration combines saved instruction sections into `instructions.general`,

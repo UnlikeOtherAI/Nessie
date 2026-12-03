@@ -154,7 +154,7 @@ export const createExecutorCodingSessions = (input: {
    */
   observe?: (
     toolName: CodingSessionToolName, args: Record<string, unknown>, body: Record<string, unknown>,
-  ) => Promise<void>
+  ) => Promise<string | void>
   personWrote: () => Promise<boolean>
   /** Whether a steer this run takes is waiting; absent for a run that takes none (`CodingWaitInput`). */
   steeringWaiting?: () => Promise<boolean>
@@ -204,6 +204,7 @@ export const createExecutorCodingSessions = (input: {
       hooks.signal ? { signal: hooks.signal } : undefined)
     if (outcome.kind === 'expired') throw new ExecutorUnknownOutcomeError(outcome.toolCallRecordId)
     const parsed = parseBridgeResult(outcome.result)
+    let observation: string | void = undefined
     if (parsed.kind === 'answer') {
       remember(toolName, parsed.body)
       const addLink = (body: Record<string, unknown>): void => {
@@ -218,10 +219,12 @@ export const createExecutorCodingSessions = (input: {
           if (session && typeof session === 'object') addLink(session as Record<string, unknown>)
         }
       }
-      await input.observe?.(toolName, args, parsed.body)
+      observation = await input.observe?.(toolName, args, parsed.body)
     }
+    const presented = presentCodingCall(toolName, parsed, outcome.result, { ticket: input.ticket === true })
     return {
-      ...presentCodingCall(toolName, parsed, outcome.result, { ticket: input.ticket === true }),
+      ...presented,
+      ...(observation ? { output: `${observation}\n\n${presented.output}` } : {}),
       inputSummary: summarizeToolInput(args),
     }
   }

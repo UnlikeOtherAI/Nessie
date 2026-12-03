@@ -1,4 +1,5 @@
 import { privateTicketOwnerGrantForActor } from '@nessie/runtime'
+import type { TicketWorkMergeEvidence } from '@nessie/executor-manage'
 import { resolvePrivateTicketWorkAuthority } from '@nessie/runtime'
 import type { Prisma, PrismaClient, TaskStatus } from '@prisma/client'
 import {
@@ -21,7 +22,7 @@ import { isProjectTaskTransitionValid } from './project-task-status.js'
 import { rehomeTaskLabels } from './task-labels.js'
 import { rehomeTaskType } from './task-type-rehome.js'
 import { catchTaskHierarchyRefusal, detachForBoardMove, type TaskHierarchyError } from './task-hierarchy.js'
-import { taskEventAuthorship } from './task-access.js'
+import { SYSTEM_TASK_EVENT_ORIGIN, taskEventAuthorship } from './task-access.js'
 import { recordColumnEntered, resolveHomeColumnId } from './task-column-events.js'
 import { recordTaskEvent } from './task-event-dispatch.js'
 import { recordPickupAssignment, resolvePickupAssignment } from './ticket-work-pickup.js'
@@ -134,6 +135,12 @@ export const moveProjectTaskToColumn = async (
    * involved". A source-owned transition requires its provider connection.
    */
   writeBack?: BoardSourceWriteBack,
+  mergedWork?: {
+    workId: string
+    evidence: TicketWorkMergeEvidence
+    beforeMove: (tx: Prisma.TransactionClient) => Promise<boolean>
+    afterMove: (tx: Prisma.TransactionClient) => Promise<void>
+  },
 ): Promise<ProjectTaskMoveResult | ProjectTaskMoveError> => {
   const existing = await prisma.task.findFirst({
     where: { id: input.taskId, organizationId: input.organizationId },
@@ -150,6 +157,9 @@ export const moveProjectTaskToColumn = async (
   })
   if (!existing) return { error: 'NOT_FOUND' }
   if (!existing.projectId) return { error: 'COLUMN_NOT_FOUND' }
+  if (mergedWork && (existing.externalLink || existing.archivedAt || existing.status === 'done')) {
+    return { error: 'INVALID_TRANSITION', from: existing.status }
+  }
 
   // Managed All may display a different canonical project. Native moves below
   // still require the task's own project; no column move changes ownership.
@@ -264,7 +274,9 @@ export const moveProjectTaskToColumn = async (
     : !existing.externalLink && unassigned && target === 'in_progress' ? mover : null
   const assignmentData = autoAssignee ?? {}
 
-  const authorship = taskEventAuthorship({ ...input, userId: input.actorId })
+  const authorship = mergedWork
+    ? { by: 'system', origin: SYSTEM_TASK_EVENT_ORIGIN }
+    : taskEventAuthorship({ ...input, userId: input.actorId })
   const scope = { organizationId: input.organizationId, projectId: existing.projectId }
 
   const moved = await catchTaskHierarchyRefusal(() => withLockedBoardTaskPool(prisma, {
@@ -285,6 +297,7 @@ export const moveProjectTaskToColumn = async (
     if (!destination || destination.managedSourceId) return { error: 'COLUMN_NOT_FOUND' as const }
     const leaving = await lockTaskHomeBoard(tx, existing.id)
     const changesBoard = leaving.home?.id !== column.board.id
+    if (mergedWork && (changesBoard || column.category !== 'done' || !await mergedWork.beforeMove(tx))) return null
     const materializesBoard = leaving.boardId !== column.board.id
     // Nothing of the tree leaves with it: an epic holding tickets is refused,
     // a child leaves its epic (`parent_changed`, `moved_board`).
@@ -378,7 +391,9 @@ export const moveProjectTaskToColumn = async (
       fromColumnId,
       toColumnId: column.id,
       authorship,
+      ...(mergedWork ? { mergedWork: { workId: mergedWork.workId, evidence: mergedWork.evidence } } : {}),
     })
+    if (mergedWork) await mergedWork.afterMove(tx)
     const row = await tx.task.findFirst({ where: { id: existing.id }, include: projectTaskInclude })
     return row ? { row, leftEpicId: detached.leftEpicId } : null
   }))

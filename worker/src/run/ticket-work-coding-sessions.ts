@@ -135,7 +135,7 @@ const TICKET_DESCRIPTIONS: Partial<Record<CodingSessionToolName, string>> = {
   coding_session_list: 'List what this ticket may use on this computer — its coding agents, the models and efforts '
     + 'each takes, and its folders — and this ticket\'s own coding sessions with their roles.',
   coding_session_review: 'Read what one of this ticket\'s sessions changed and its pull request, from git on the '
-    + 'machine. Run it before moving the ticket to Done, so the merged pull request is recorded. ' + LEAVE_ID_OUT,
+    + 'machine. Nessie checks the linked repository for a merge and can move the ticket to Done. ' + LEAVE_ID_OUT,
   coding_session_send: 'Give a coding session new information or a correction, then end your turn. Send the review '
     + 'session\'s real findings to the implementing session. ' + LEAVE_ID_OUT,
   coding_session_wait: 'Read what a session said at the end of its last turn. It returns within a minute. Do not use '
@@ -155,6 +155,7 @@ const startDescription = (
   codingAgentGuidance(agents),
   codingChoiceGuidance(facts, agents),
   'Put the goal, the ticket id and link, the acceptance criteria and the pull-request and merge rule in the task. '
+    + 'Ask the implementing agent to include the exact ticket link in the pull request description. '
     + 'Then post one short ticket comment and end your turn. Nessie wakes you here when its turn ends. It works in '
     + `one of these folders: ${roots.join(', ')}.`,
   'Once its pull request is open, start one independent review session with role "reviewer", preferably with the '
@@ -291,9 +292,10 @@ const ticketListAnswer = (
 })
 
 /** What the record learns from one answer, in the same step. */
-export const ticketWorkCodingObserver = (prisma: PrismaClient, scope: TicketWorkCodingScope) => async (
+export const ticketWorkCodingObserver = (prisma: PrismaClient, scope: TicketWorkCodingScope,
+  onPullRequestReviewed?: (sessionId: string) => Promise<boolean | undefined>) => async (
   toolName: CodingSessionToolName, args: Record<string, unknown>, body: Record<string, unknown>,
-): Promise<void> => {
+): Promise<string | void> => {
   const sessionId = typeof body.sessionId === 'string' ? body.sessionId
     : typeof args.sessionId === 'string' ? args.sessionId : null
   if (toolName === CODING_SESSION_TOOL_NAMES.start && sessionId && body.replayed !== true) {
@@ -327,6 +329,10 @@ export const ticketWorkCodingObserver = (prisma: PrismaClient, scope: TicketWork
       : []
     const byUrl = body.pullRequest && typeof body.pullRequest === 'object' ? [body.pullRequest as ObservedPullRequest] : []
     await recordTicketWorkPullRequest(prisma, { pullRequests: [...byUrl, ...byBranch], workId: scope.workId })
+    if (onPullRequestReviewed && typeof args.sessionId === 'string' && args.sessionId === sessionId
+      && (byUrl.length || byBranch.length) && await onPullRequestReviewed(sessionId)) {
+      return 'GitHub confirmed the merge. Nessie moved the ticket to Done and ended its work. End your turn.'
+    }
   }
 }
 

@@ -131,7 +131,8 @@ runDatabaseTest('three pickups start independently of a two-machine pool and end
     } })
     await moveTo(prisma, world, one.taskId, world.columns.done)
     const ended = await prisma.agentTicketWork.findUniqueOrThrow({ where: { id: one.id } })
-    assert.deepEqual([ended.status, ended.stateReason], ['done', 'merged'])
+    assert.deepEqual([ended.status, ended.stateReason], ['done', 'left_flow'],
+      'a machine observation alone does not certify a merge on an ordinary move')
     const close = await prisma.executorCodingSessionCloseRequest.findFirstOrThrow({ where: { sessionId } })
     assert.deepEqual([close.executorId, close.reason], [world.minis, 'ticket_left_flow'])
   })

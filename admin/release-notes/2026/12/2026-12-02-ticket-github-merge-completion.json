@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Finish tickets when GitHub confirms the merge",
+  "changes": [
+    "When a linked GitHub pull request merges, Nessie can move the native ticket to Done and message the person who started the work."
+  ]
+}

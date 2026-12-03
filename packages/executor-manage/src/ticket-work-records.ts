@@ -28,6 +28,12 @@ import { syncTicketWorkClock } from './ticket-work-clock.js'
  */
 
 export type TicketWorkRecordRef = { id: string; taskId: string; triggerId: string | null; agentId: string }
+export type TicketWorkMergeEvidence = {
+  repositoryId: number
+  pullNumber: number
+  mergeCommit: string
+  mergedAt: string
+}
 
 type ActivityWriter = Pick<Prisma.TransactionClient, 'taskEvent'>
 
@@ -132,6 +138,7 @@ export const endTicketWork = async (
     by?: string | null
     /** The `column_entered` whose move ended it; its end wake is matched by it. */
     causeEventId?: string
+    mergeEvidence?: TicketWorkMergeEvidence
   },
 ): Promise<boolean> => {
   const endedAt = new Date()
@@ -187,6 +194,7 @@ export const endTicketWork = async (
       status: input.status,
       taskId: input.work.taskId,
       triggerId: input.work.triggerId,
+      ...(input.mergeEvidence ? { merge: input.mergeEvidence } : {}),
     },
     organizationId: record.organizationId,
     workId: input.work.id,

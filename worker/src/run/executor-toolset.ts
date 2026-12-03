@@ -126,6 +126,7 @@ export const buildExecutorToolset = async (
      * ticket's own (`ticket-work-coding-sessions.ts`).
      */
     ticketWork?: readonly TicketWorkCodingScope[] | null
+    completeTicketWork?: (scope: TicketWorkCodingScope, sessionId: string) => Promise<boolean | undefined>
     /** Whether a steer the run takes is waiting (`run-steering.ts`); a coding wait gives way to one. */
     steeringWaiting?: () => Promise<boolean>
   },
@@ -342,6 +343,7 @@ export const buildExecutorToolset = async (
     agentId: input.agentId, encryptionSecret, prisma, recordHostOutput, recordIdByProviderCall, runId: input.runId,
   })
   const ticketWork = input.ticketWork?.find((scope) => scope.executorId === bindings[0]?.executorId) ?? null
+  const completeTicketWork = input.completeTicketWork
   // The coding tools reach the bridge over the mcp.call binding itself, which
   // a standing bind pins even though the generic tool is not offered.
   const baseCodingSessions = codingOffer
@@ -358,7 +360,8 @@ export const buildExecutorToolset = async (
       ...(ticketWork
         ? {
             descriptors: ticketWorkCodingDescriptors(codingOffer.facts, ticketWork),
-            observe: ticketWorkCodingObserver(prisma, ticketWork),
+            observe: ticketWorkCodingObserver(prisma, ticketWork, completeTicketWork
+              ? (sessionId) => completeTicketWork(ticketWork, sessionId) : undefined),
             ticket: true,
             timing: TICKET_WORK_CODING_WAIT_TIMING,
           }
