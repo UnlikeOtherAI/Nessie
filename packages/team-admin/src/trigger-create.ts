@@ -32,6 +32,7 @@ import { resolveTicketChangedTrigger } from './trigger-ticket-config.js'
 import { unreleasedTriggerTypeRefusal } from './trigger-type-availability.js'
 import { acquireAgentTodoAgentLock } from './agent-todo-lock.js'
 import { isOwnPersonalAssistantChannel, personalAssistantTriggerTypeRefusal } from './personal-assistant-triggers.js'
+import { resolveTriggerVisibility, type TriggerVisibility } from './trigger-visibility.js'
 
 /**
  * The config JSON is otherwise open-ended. This named check is the one place
@@ -84,6 +85,8 @@ type CreateAgentTriggerInput = {
   targetChannelId?: string
   targetThreadId?: string
   type: AgentTriggerType
+  /** Private or team-wide, where the person chooses (`resolveTriggerVisibility`). */
+  visibility?: TriggerVisibility
 }
 
 /**
@@ -95,8 +98,11 @@ type CreateAgentTriggerInput = {
  * `authorUserId` is who set the trigger up, recorded for every type. It is
  * authorship only and grants nothing: no fire path reads it as the identity a
  * run acts as (docs/standards/ticket-work.md). The identity a fire acts as is
- * `launchOrigin`, stamped as `createdByUserId` with it: on a schedule, and on
- * every type of Personal Assistant trigger, and on Sentry webhook triage.
+ * `launchOrigin`, stamped as `createdByUserId` with it: on every private
+ * trigger, whatever wakes it, and on Sentry webhook triage. A team-wide
+ * trigger gets the same capture as its `authorizerOrigin` instead: who armed
+ * it and pays for it, never who its runs act as
+ * (docs/standards/trigger-visibility.md).
  *
  * A `ticket_changed` or `document_changed` config is resolved and checked
  * field by field (`resolveTicketChangedTrigger`, `resolveDocumentChangedTrigger`),
@@ -126,6 +132,7 @@ export const createAgentTrigger = async (
       name: true,
       organizationId: true,
       systemSlug: true,
+      visibility: true,
     },
   })
 
@@ -147,7 +154,12 @@ export const createAgentTrigger = async (
   }
   const clientConfig = stripServerOwnedTriggerConfig(input.config)
   const isScheduled = SCHEDULER_TRIGGER_TYPES.includes(input.type)
-  const carriesLaunchOrigin = isScheduled || isPersonalAssistant
+  // Whose the trigger is decides whose identity its fires carry: a private
+  // one its owner's, on every type; a team-wide one nobody's.
+  const visibility = resolveTriggerVisibility({
+    agent, config: clientConfig, requested: input.visibility, type: input.type,
+  })
+  const carriesLaunchOrigin = visibility === 'private'
     || input.type === 'webhook' && Object.hasOwn(clientConfig, 'sentry')
   const parsedLaunchOrigin = carriesLaunchOrigin
     ? ScheduledTriggerLaunchOriginSchema.safeParse(trusted.launchOrigin)

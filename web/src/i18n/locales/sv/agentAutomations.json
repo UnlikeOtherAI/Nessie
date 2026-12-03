@@ -59,6 +59,16 @@
     "figureAlt": "Skapa en utlösare: ett Cron-schema som upprepas på vardagar kl. 9:00 i tidszonen Europe/London",
     "figureCaption": "Ett schema: när det upprepas, i vilken tidszon och om tysta körningar förblir tysta."
   },
+  "visibility": {
+    "title": "Privat eller för hela teamet",
+    "items": [
+      "När du lägger till en utlösare på en delad agent ber <strong>Vem den är till för</strong> dig välja <strong>Privat</strong> eller <strong>Hela teamet</strong>. Ett nytt schema börjar som privat; en webhook, en händelse eller en manuell utlösare börjar som teamets. Du kan ändra valet senare i utlösarens redigerare.",
+      "<strong>Privat</strong> — bara du ser utlösaren och bara du kan ändra den. Den körs som du, så agenten kan använda de filer och anslutna konton som du har åtkomst till.",
+      "<strong>Hela teamet</strong> — alla som kan använda agenten ser utlösaren. Den körs med agentens egen åtkomst i teamet, aldrig med dina personliga filer. Det gäller automatiska körningar. När du trycker på Kör används dina egna åtkomsträttigheter.",
+      "Varje lista med utlösare visar teamets utlösare och dina egna privata. Ingen annan ser en privat utlösare, inte ens en ägare eller administratör i organisationen.",
+      "En personlig assistents utlösare är alltid privata. Utlösare av typen <strong>Ärendeändring</strong> och <strong>Dokumentändring</strong> är alltid för hela teamet."
+    ]
+  },
   "chat": {
     "title": "Schemalägg från en konversation",
     "items": [
@@ -75,7 +85,7 @@
       "Ett schema som är inställt att köras en gång flyttas under <strong>Klara</strong> när dess tid passerat: en rad med när det kördes och hur det slutade. Tryck på raden för att öppna den. För att köra det igen, tryck på <strong>Redigera</strong> på dess sida och ange en ny tid; det går tillbaka bland de aktiva scheman.",
       "På en agents flik <strong>Utlösare</strong> visas de aktiva utlösarna alltid, ovanför de klara. Listan över klara är sidnumrerad; byt sida längst ned. Under <strong>Automatiseringar</strong> visar filtret <strong>Klara</strong> dem för hela teamet.",
       "När en ärendeutlösare tas bort finns arbetshistoriken kvar. När du har återupptagit utlösaren öppnar du det redan tilldelade ärendet och väljer Kör nu. Tilldelningar under pausen startar inte arbetet automatiskt.",
-      "När ett schema slutar av sig självt visar dess sida varför och vad du ska göra. <strong>Auktorisera om</strong> startar den igen som du, när du har åtgärdat orsaken."
+      "När ett schema slutar av sig självt visar dess sida varför och vad du ska göra. <strong>Auktorisera om</strong> startar den igen, när du har åtgärdat orsaken."
     ]
   },
   "history": {
@@ -114,7 +124,6 @@
   "good": {
     "title": "Bra att veta",
     "items": [
-      "Ett schema körs som den person som satte upp det, med deras åtkomst. Om den personen lämnar organisationen, teamet eller kanalen stoppas det och sidan säger det.",
       "En schemalagd körning rapporterar bara avvikelser. När det inte finns något nytt kan agenten avsluta utan att posta något.",
       "Utlösare på din personliga assistent är bara dina och postar bara i din egen konversation med assistenten.",
       "Inbyggda agenter har inga egna utlösare; fråga din personliga assistent eller en av dina agenter i stället.",

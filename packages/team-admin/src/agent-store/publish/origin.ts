@@ -1,6 +1,7 @@
 import type { PrismaClient } from '@prisma/client'
 import type { AgentStoreOrigin, AuthorizedActionContext } from '@nessie/schemas'
 
+import { visibleTriggerWhere } from '../../trigger-visibility.js'
 import type { AgentStoreDeps } from '../authority.js'
 import { AgentSnapshotConfigSchema } from '../snapshot-config.js'
 import { agentListingVisibleWhere, readAgentStoreReader } from '../visibility.js'
@@ -55,7 +56,10 @@ export const readAgentStoreOrigin = async (
       },
     }),
     prisma.agentTrigger.count({
-      where: { agentId: agent.id, enabled: false, type: { in: ['scheduled', 'interval'] } },
+      where: {
+        agentId: agent.id, enabled: false, type: { in: ['scheduled', 'interval'] },
+        AND: [visibleTriggerWhere(actor.actor.actorType === 'user' ? actor.actor.actorId : null)],
+      },
     }),
     agentReachedApps(prisma, agent),
     agentGrantNeeds(prisma, agent),

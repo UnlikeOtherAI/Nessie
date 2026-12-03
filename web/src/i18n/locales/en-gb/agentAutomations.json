@@ -59,6 +59,16 @@
     "figureAlt": "Creating a trigger: a Cron schedule repeating on weekdays at 9:00 in the Europe/London timezone",
     "figureCaption": "A schedule: when it repeats, in which timezone, and whether quiet runs stay quiet."
   },
+  "visibility": {
+    "title": "Private or team-wide",
+    "items": [
+      "When you add a trigger to a shared agent, <strong>Who it is for</strong> asks you to choose <strong>Private</strong> or <strong>Team-wide</strong>. A new schedule starts as private; a webhook, an event or a manual trigger starts as team-wide. You can change the choice later in the trigger’s editor.",
+      "<strong>Private</strong> — only you see the trigger and only you can change it. It runs as you, so the agent can use the files and connected accounts you can.",
+      "<strong>Team-wide</strong> — everyone who can use the agent sees the trigger. It runs with the agent’s own access in the team, never with your personal files. That applies to automatic runs. When you press Run, the run uses your access.",
+      "Every list of triggers shows the team-wide ones and your own private ones. Nobody else sees a private trigger, not even an organisation owner or admin.",
+      "A Personal Assistant’s triggers are always private. <strong>Ticket change</strong> and <strong>Document change</strong> triggers are always team-wide."
+    ]
+  },
   "chat": {
     "title": "Schedule from a conversation",
     "items": [
@@ -75,7 +85,7 @@
       "A schedule set to run once moves under <strong>Done</strong> when its time has passed: one line with when it ran and how it ended. Press the line to open it. To run it again, press <strong>Edit</strong> on its page and give it a new time; it goes back among the live schedules.",
       "On an agent’s <strong>Triggers</strong> tab the live triggers are always all shown, above the done ones. The done list is paged; change pages at the bottom. In <strong>Automations</strong>, the <strong>Done</strong> filter shows them for the whole team.",
       "Deleting a ticket trigger stops the automation and keeps the ticket’s work history. Other triggers with deliveries can be paused. After resuming a ticket trigger, open an already assigned ticket and select Run now next to that trigger to start work. Assignments made while it was paused do not start work on their own.",
-      "When a schedule stops by itself, its page says why and what to do. <strong>Reauthorise</strong> starts it again as you once you have fixed the cause."
+      "When a schedule stops by itself, its page says why and what to do. <strong>Reauthorise</strong> starts it again once you have fixed the cause."
     ]
   },
   "history": {
@@ -114,7 +124,6 @@
   "good": {
     "title": "Good to know",
     "items": [
-      "A schedule runs as the person who set it up, with their access. If they leave the organisation, the team or the channel, it stops and says so.",
       "A scheduled run reports by exception. When there is nothing new, the agent may finish without posting.",
       "Triggers on your Personal Assistant are yours alone and post only in your own conversation with it.",
       "Built-in agents hold no triggers of their own; ask your Personal Assistant or one of your agents instead.",

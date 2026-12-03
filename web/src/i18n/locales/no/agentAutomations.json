@@ -59,6 +59,16 @@
     "figureAlt": "Oppretting av en utløser: en Cron-plan som gjentas på hverdager kl. 9:00 i tidssonen Europe/London",
     "figureCaption": "En tidsplan: når den gjentas, i hvilken tidssone, og om stille kjøringer forblir stille."
   },
+  "visibility": {
+    "title": "Privat eller for hele teamet",
+    "items": [
+      "Når du legger til en utløser på en delt agent, ber <strong>Hvem den er for</strong> deg velge <strong>Privat</strong> eller <strong>Hele teamet</strong>. En ny tidsplan starter som privat; en webhook, en hendelse eller en manuell utløser starter som teamets. Du kan endre valget senere i redigeringen av utløseren.",
+      "<strong>Privat</strong> — bare du ser utløseren, og bare du kan endre den. Den kjører som deg, så agenten kan bruke filene og de tilkoblede kontoene du har tilgang til.",
+      "<strong>Hele teamet</strong> — alle som kan bruke agenten, ser utløseren. Den kjører med agentens egen tilgang i teamet, aldri med dine personlige filer. Dette gjelder automatiske kjøringer. Når du trykker på Kjør, brukes dine egne tilgangsrettigheter.",
+      "Hver liste over utløsere viser teamets utløsere og dine egne private. Ingen andre ser en privat utløser, ikke engang en eier eller administrator i organisasjonen.",
+      "Utløserne til en Personlig assistent er alltid private. Utløsere av typen <strong>Sakendring</strong> og <strong>Dokumentendring</strong> er alltid for hele teamet."
+    ]
+  },
   "chat": {
     "title": "Planlegg fra en samtale",
     "items": [
@@ -75,7 +85,7 @@
       "En plan som er satt til å kjøre én gang, flyttes under <strong>Ferdig</strong> når tidspunktet er passert: én linje med når den kjørte og hvordan den endte. Trykk på linjen for å åpne den. For å kjøre den igjen, trykk på <strong>Rediger</strong> på siden og gi den et nytt tidspunkt; den havner da blant de aktive planene igjen.",
       "På en agents fane <strong>Utløsere</strong> vises alltid alle aktive utløsere, over de ferdige. Listen over ferdige er delt i sider; bytt side nederst. Under <strong>Automatisering</strong> viser filteret <strong>Ferdig</strong> dem for hele teamet.",
       "Når en saksutløser slettes, beholdes arbeidshistorikken. Etter at du har gjenopptatt utløseren, åpner du den allerede tildelte saken og velger Kjør nå. Tildelinger mens utløseren var satt på pause starter ikke arbeidet automatisk.",
-      "Når en plan stopper av seg selv, forklarer siden hvorfor og hva du bør gjøre. <strong>Autoriser på nytt</strong> starter den igjen som deg når du har rettet årsaken."
+      "Når en plan stopper av seg selv, forklarer siden hvorfor og hva du bør gjøre. <strong>Autoriser på nytt</strong> starter den igjen når du har rettet årsaken."
     ]
   },
   "history": {
@@ -114,7 +124,6 @@
   "good": {
     "title": "Greit å vite",
     "items": [
-      "En tidsplan kjører som personen som satte den opp, med vedkommendes tilganger. Hvis personen forlater organisasjonen, teamet eller kanalen, stopper den og sier fra om det.",
       "En planlagt kjøring rapporterer ved avvik. Når det ikke er noe nytt, kan agenten avslutte uten å legge ut noe.",
       "Utløsere på din Personlige assistent er bare dine, og legger bare ut meldinger i din egen samtale med den.",
       "Innebygde agenter har ingen utløsere av seg selv; spør din Personlige assistent eller en av dine egne agenter i stedet.",

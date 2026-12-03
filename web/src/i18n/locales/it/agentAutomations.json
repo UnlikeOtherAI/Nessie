@@ -59,6 +59,16 @@
     "figureAlt": "Creazione di un trigger: una pianificazione Cron che si ripete nei giorni feriali alle 9:00, nel fuso orario Europe/London",
     "figureCaption": "Una pianificazione: quando si ripete, in quale fuso orario e se le esecuzioni silenziose restano silenziose."
   },
+  "visibility": {
+    "title": "Privato o per tutto il team",
+    "items": [
+      "Quando aggiungi un trigger a un agente condiviso, <strong>Per chi è</strong> ti chiede di scegliere <strong>Privato</strong> o <strong>Per tutto il team</strong>. Una nuova pianificazione nasce privata; un webhook, un evento o un trigger manuale nasce per tutto il team. Puoi cambiare la scelta più tardi nell’editor del trigger.",
+      "<strong>Privato</strong> — solo tu vedi il trigger e solo tu puoi modificarlo. Viene eseguito a tuo nome, quindi l’agente può usare i file e gli account collegati a cui hai accesso tu.",
+      "<strong>Per tutto il team</strong> — vede il trigger chiunque possa usare l’agente. Viene eseguito con l’accesso proprio dell’agente nel team, mai con i tuoi file personali. Questo vale per le esecuzioni automatiche. Quando premi Esegui, si applicano i tuoi permessi.",
+      "Ogni elenco di trigger mostra quelli di tutto il team e i tuoi privati. Nessun altro vede un trigger privato, nemmeno un proprietario o amministratore dell’organizzazione.",
+      "I trigger dell’Assistente personale sono sempre privati. I trigger <strong>Modifica del ticket</strong> e <strong>Modifica del documento</strong> sono sempre per tutto il team."
+    ]
+  },
   "chat": {
     "title": "Pianificare da una conversazione",
     "items": [
@@ -75,7 +85,7 @@
       "Una pianificazione impostata per una sola esecuzione passa in <strong>Completate</strong> quando il suo orario è trascorso: una riga con quando è stata eseguita e come si è conclusa. Premi la riga per aprirla. Per eseguirla di nuovo, premi <strong>Modifica</strong> nella sua pagina e assegnale un nuovo orario; tornerà tra le pianificazioni attive.",
       "Nella scheda <strong>Trigger</strong> di un agente vengono sempre mostrati tutti i trigger attivi, sopra quelli completati. L’elenco delle completate è suddiviso in pagine; cambia pagina in fondo. In <strong>Automazioni</strong>, il filtro <strong>Completate</strong> le mostra per l’intero team.",
       "Eliminare un trigger per i ticket interrompe l’automazione e conserva la cronologia del lavoro. Gli altri trigger con consegne possono essere messi in pausa. Dopo aver riattivato il trigger, apri un ticket già assegnato e seleziona Esegui ora accanto al trigger. Le assegnazioni durante la pausa non avviano il lavoro automaticamente.",
-      "Quando una pianificazione si ferma da sola, la sua pagina spiega il motivo e cosa fare. <strong>Riautorizza</strong> la riavvia come te, una volta risolta la causa."
+      "Quando una pianificazione si ferma da sola, la sua pagina spiega il motivo e cosa fare. <strong>Riautorizza</strong> la riavvia, una volta risolta la causa."
     ]
   },
   "history": {
@@ -114,7 +124,6 @@
   "good": {
     "title": "Da sapere",
     "items": [
-      "Una pianificazione viene eseguita come la persona che l’ha impostata, con i suoi accessi. Se questa persona lascia l’organizzazione, il team o il canale, la pianificazione si ferma e lo segnala.",
       "Un’esecuzione pianificata riferisce solo le eccezioni. Quando non c’è nulla di nuovo, l’agente può concludere senza pubblicare nulla.",
       "I trigger del tuo Assistente personale sono solo tuoi e pubblicano soltanto nella tua conversazione con lui.",
       "Gli agenti integrati non hanno trigger propri; chiedi al tuo Assistente personale o a uno dei tuoi agenti.",

@@ -59,6 +59,16 @@
     "figureAlt": "Einen Trigger anlegen: ein Cron-Zeitplan, der werktags um 9:00 Uhr in der Zeitzone Europe/London wiederholt wird",
     "figureCaption": "Ein Zeitplan: wann er sich wiederholt, in welcher Zeitzone und ob stille Läufe still bleiben."
   },
+  "visibility": {
+    "title": "Privat oder teamweit",
+    "items": [
+      "Wenn Sie einem gemeinsam genutzten Agenten einen Trigger hinzufügen, fragt <strong>Für wen er ist</strong>, ob er <strong>Privat</strong> oder <strong>Teamweit</strong> ist. Ein neuer Zeitplan beginnt als privat; ein Webhook, ein Ereignis oder ein manueller Trigger beginnt als teamweit. Sie können die Wahl später im Editor des Triggers ändern.",
+      "<strong>Privat</strong> — nur Sie sehen den Trigger, und nur Sie können ihn ändern. Er läuft in Ihrem Namen, sodass der Agent die Dateien und verbundenen Konten nutzen kann, auf die Sie Zugriff haben.",
+      "<strong>Teamweit</strong> — alle, die den Agenten nutzen können, sehen den Trigger. Er läuft mit dem eigenen Zugriff des Agenten im Team, nie mit Ihren persönlichen Dateien. Das gilt für automatische Ausführungen. Wenn du auf Ausführen klickst, gelten deine eigenen Zugriffsrechte.",
+      "Jede Triggerliste zeigt die teamweiten Trigger und Ihre eigenen privaten. Niemand sonst sieht einen privaten Trigger, auch kein Organisationsinhaber oder Administrator.",
+      "Die Trigger des Personal Assistant sind immer privat. Trigger vom Typ <strong>Ticketänderung</strong> und <strong>Dokumentänderung</strong> sind immer teamweit."
+    ]
+  },
   "chat": {
     "title": "Aus einer Unterhaltung planen",
     "items": [
@@ -75,7 +85,7 @@
       "Ein Zeitplan, der nur einmal laufen soll, wandert nach <strong>Erledigt</strong>, sobald sein Zeitpunkt vorbei ist: eine Zeile mit dem Zeitpunkt des Laufs und dem Ergebnis. Drücken Sie auf die Zeile, um sie zu öffnen. Um ihn erneut laufen zu lassen, drücken Sie auf seiner Seite <strong>Bearbeiten</strong> und geben Sie einen neuen Zeitpunkt an; er kehrt dann zu den aktiven Zeitplänen zurück.",
       "Auf dem Tab <strong>Trigger</strong> eines Agenten werden die aktiven Trigger immer vollständig oberhalb der erledigten angezeigt. Die Liste der erledigten Trigger ist seitenweise aufgeteilt; blättern Sie unten. Unter <strong>Automatisierungen</strong> zeigt der Filter <strong>Erledigt</strong> sie für das ganze Team.",
       "Beim Löschen eines Ticket-Triggers endet die Automatisierung und der Arbeitsverlauf bleibt erhalten. Andere Trigger mit Zustellungen können pausiert werden. Öffnen Sie nach der Reaktivierung ein bereits zugewiesenes Ticket und wählen Sie neben dem Trigger Jetzt ausführen. Zuweisungen während der Pause starten die Arbeit nicht automatisch.",
-      "Hält ein Zeitplan von selbst an, nennt seine Seite den Grund und was zu tun ist. Wenn Sie die Ursache behoben haben, startet <strong>Erneut autorisieren</strong> ihn wieder in Ihrem Namen."
+      "Hält ein Zeitplan von selbst an, nennt seine Seite den Grund und was zu tun ist. Wenn Sie die Ursache behoben haben, startet <strong>Erneut autorisieren</strong> ihn wieder."
     ]
   },
   "history": {
@@ -114,7 +124,6 @@
   "good": {
     "title": "Gut zu wissen",
     "items": [
-      "Ein Zeitplan läuft im Namen der Person, die ihn eingerichtet hat, mit deren Zugriffsrechten. Verlässt diese Person die Organisation, das Team oder den Kanal, hält er an und teilt das mit.",
       "Ein geplanter Lauf meldet nur Auffälligkeiten. Gibt es nichts Neues, kann der Agent beenden, ohne etwas zu schreiben.",
       "Trigger für Ihren Personal Assistant gehören nur Ihnen und schreiben ausschließlich in Ihre eigene Unterhaltung mit ihm.",
       "Eingebaute Agenten besitzen keine eigenen Trigger; fragen Sie stattdessen Ihren Personal Assistant oder einen Ihrer Agenten.",

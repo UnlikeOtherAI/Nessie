@@ -1097,5 +1097,15 @@
     "setup": "In Sentry eine interne Integration erstellen und Issue-Webhooks abonnieren. Für jedes Fehlerereignis zusätzlich Error-Webhooks abonnieren. Diese URL in die Integration einfügen.",
     "invalid": "Organisation, Projekt, Board, Tickettyp und ein Epic für jedes Sentry-Projekt auswählen.",
     "secretRequired": "Sentry-Client-Secret eingeben."
+  },
+  "visibility": {
+    "label": "Für wen er ist",
+    "private": "Privat",
+    "team": "Teamweit",
+    "privateHelp": "Nur Sie sehen diesen Auslöser. Er läuft in Ihrem Namen, sodass der Agent die Dateien und verbundenen Konten nutzen kann, auf die Sie Zugriff haben.",
+    "teamHelp": "Alle, die diesen Agenten nutzen können, sehen diesen Trigger. Automatische Ausführungen verwenden die Zugriffsrechte des Agenten in diesem Team. Wenn du auf Ausführen klickst, gelten deine eigenen Rechte.",
+    "privateTitle": "Nur Sie sehen diesen Auslöser, und er läuft mit Ihrem Zugriff",
+    "privateFact": "Privat. Nur Sie sehen ihn, und er läuft mit Ihrem Zugriff auf Dateien und verbundene Konten.",
+    "teamFact": "Teamweit. Alle, die den Agenten nutzen können, sehen den Trigger. Automatische Ausführungen verwenden die Rechte des Agenten."
   }
 }

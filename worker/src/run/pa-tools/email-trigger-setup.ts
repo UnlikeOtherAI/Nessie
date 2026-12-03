@@ -47,6 +47,7 @@ export const runEmailTriggerSetupTool = async (
   }
   const holder = {
     authorUserId: target?.agentKind === 'personal_assistant' ? member.userId : null, teamId: member.teamId,
+    viewerUserId: member.userId,
   }
   const mailboxRules = write ? undefined : await mailRoutingTriggerVisibility(context.prisma, viewer,
     agentTriggerHolderWhere(agentId, holder, false))

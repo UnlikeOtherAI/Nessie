@@ -1,7 +1,8 @@
 import { loadLedgerIdentitySettings } from '@nessie/runtime'
-import { isAdminActor, type AuthorizedActionContext } from '@nessie/schemas'
+import { isAdminActor, type AuthorizedActionContext, type ScheduledTriggerLaunchOrigin } from '@nessie/schemas'
 import { selectedTeamIdOf } from '@nessie/db'
 import {
+  type AgentTriggerScope,
   BoardResearchAuthorityError,
   captureScheduledLaunchOrigin,
   deleteAgentTrigger as deleteSharedAgentTrigger,
@@ -105,10 +106,11 @@ export const createAgentTriggerAsPerson = async (
     throw new AgentTriggerWriteError(400, personalRefusal.code, personalRefusal.message, personalRefusal.field)
   }
 
-  // A schedule's fires act as its creator, and so does every fire of a
-  // Personal Assistant trigger: the assistant acts for its person.
+  // Private fires act as their owner. Team-wide triggers use the same capture
+  // to record who armed them and pays for their runs.
   const isScheduled = body.type === 'scheduled' || body.type === 'interval'
-  const carriesLaunchOrigin = isScheduled || holder.authorUserId !== null || actor.actor.actorType === 'user'
+  const carriesLaunchOrigin = isScheduled || body.visibility === 'private'
+    || holder.authorUserId !== null || actor.actor.actorType === 'user'
   if (carriesLaunchOrigin && actor.actor.actorType !== 'user') {
     throw new AgentTriggerWriteError(403, 'FORBIDDEN', 'User actor required')
   }
@@ -159,7 +161,7 @@ export const createAgentTriggerAsPerson = async (
     resourceType: 'agent_trigger',
     resourceId: trigger.id,
     outcome: 'success',
-    metadata: { agentId, type: body.type },
+    metadata: { agentId, type: body.type, visibility: trigger.visibility },
   })
   return trigger
 }
@@ -174,15 +176,32 @@ export const admitAgentTriggerChange = async (
   if (!trigger || !(await deps.isTriggerAccessibleToActor(actor, trigger))) {
     throw new AgentTriggerWriteError(404, 'TRIGGER_NOT_FOUND', 'Trigger not found')
   }
-  return { scope, trigger }
+  return { scope: { ...scope, viewerUserId: actor.actor.actorType === 'user' ? actor.actor.actorId : null }, trigger }
 }
 
 export const updateAgentTriggerAsPerson = async (
   deps: AgentTriggerWriteDeps,
   actor: AuthorizedActionContext,
-  scope: { organizationId: string; triggerId: string },
+  { scope, trigger }: Awaited<ReturnType<typeof admitAgentTriggerChange>>,
   body: UpdateAgentTriggerBody,
 ) => {
+  let launchOrigin: ScheduledTriggerLaunchOrigin | undefined
+  if (body.visibility !== undefined && body.visibility !== trigger.visibility) {
+    if (actor.actor.actorType !== 'user') {
+      throw new AgentTriggerWriteError(403, 'FORBIDDEN', 'User actor required', 'visibility')
+    }
+    const captured = captureScheduledLaunchOrigin({ actorContext: actor, ledgerSigningConfigured })
+    if (captured.kind === 'no_team') {
+      throw new AgentTriggerWriteError(400, 'TRIGGER_LAUNCH_ORIGIN_REQUIRED',
+        'Changing who a trigger belongs to requires an authenticated user with an active team.', 'visibility')
+    }
+    if (captured.kind === 'no_uoa_identity') {
+      throw new AgentTriggerWriteError(400, 'TRIGGER_UOA_IDENTITY_REQUIRED',
+        'Changing who a trigger belongs to requires an UnlikeOtherAI SSO session. Sign in through SSO and try again.',
+        'visibility')
+    }
+    launchOrigin = captured.launchOrigin
+  }
   let updated
   try {
     // The editor, for the checks that ask what the person making the edit may
@@ -195,6 +214,7 @@ export const updateAgentTriggerAsPerson = async (
       ...(actor.actor.actorType === 'user'
         ? { editor: { userId: actor.actor.actorId, ...(uoaIdentity ? { uoaIdentity } : {}) } }
         : {}),
+      ...(launchOrigin ? { launchOrigin } : {}),
     })
   } catch (error) {
     throw triggerRefusal(error) ?? error
@@ -207,7 +227,7 @@ export const updateAgentTriggerAsPerson = async (
     resourceType: 'agent_trigger',
     resourceId: scope.triggerId,
     outcome: 'success',
-    metadata: { fields: Object.keys(body) },
+    metadata: { fields: Object.keys(body), ...(launchOrigin ? { visibility: updated.visibility } : {}) },
   })
   return updated
 }
@@ -215,7 +235,7 @@ export const updateAgentTriggerAsPerson = async (
 export const deleteAgentTriggerAsPerson = async (
   deps: AgentTriggerWriteDeps,
   actor: AuthorizedActionContext,
-  scope: { organizationId: string; triggerId: string },
+  scope: AgentTriggerScope,
 ): Promise<void> => {
   const deleted = await deleteSharedAgentTrigger(deps.prisma, scope, {
     actor: { requestId: actor.actionContext.requestId, userId: actor.actor.actorId },

@@ -9,6 +9,7 @@ import { triggerStateSentence } from '../../../lib/status-sentences'
 import { Pill } from '../../primitives/Pill'
 import { EmailTriggerSourceSummary } from '../triggers/EmailTriggerPresentation'
 import { TriggerRunState } from '../triggers/TriggerRunState'
+import { TriggerVisibilityPill } from '../triggers/TriggerVisibilityField'
 import { isEmailReceivedTrigger } from '../triggers/email-trigger-form'
 import {
   TRIGGER_TYPE_ICONS,
@@ -43,12 +44,19 @@ export const AgentTriggerRow = ({
   agentName,
   trigger,
   readOnly = false,
+  marksPrivate = false,
 }: {
   activity: AgentTriggerActivityRecord | undefined
   actions: AgentTriggerRowActions
   agentName: string
   trigger: AgentTriggerRecord
   readOnly?: boolean
+  /**
+   * On a shared agent a private trigger sits among the team's, and says so.
+   * On the Personal Assistant or a private agent every trigger is private, and
+   * a chip on each row would say nothing.
+   */
+  marksPrivate?: boolean
 }) => {
   const { t } = useTranslation('agents')
   const { t: triggerText } = useTranslation('triggers')
@@ -95,6 +103,7 @@ export const AgentTriggerRow = ({
               </Link>
             )}
             <Pill title={state.sentence} tone={state.tone} uppercase={false}>{state.label}</Pill>
+            {marksPrivate ? <TriggerVisibilityPill visibility={trigger.visibility} /> : null}
             {/* Configuration state and run state are two different answers —
                 a trigger turned off can still have a run finishing — so they
                 are two chips, never one merged word. */}

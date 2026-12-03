@@ -1,6 +1,8 @@
 import type { PrismaClient } from '@prisma/client'
 import { isMarkdownAttachment } from '@nessie/knowledge'
 import { parseIntervalMinutes, parseScheduledCronConfig } from '@nessie/runtime'
+
+import { visibleTriggerWhere } from '../../trigger-visibility.js'
 import {
   AGENT_STORE_LIMITS,
   AGENT_STORE_MEMORY_KINDS,
@@ -240,11 +242,17 @@ const BOUND_TRIGGER_TYPES = ['webhook', 'event', 'ticket_changed', 'document_cha
  * has an instruction of its own; anything bound to something that exists only
  * here (a webhook, an event, a ticket board, a document, a checklist) stays.
  */
-export const loadSourceSchedules = async (prisma: PrismaClient, agent: SourceAgent): Promise<SourceSchedule[]> => {
+export const loadSourceSchedules = async (
+  prisma: PrismaClient,
+  agent: SourceAgent,
+  /** Whose private triggers are offered with the team's: the publisher's, never somebody else's. */
+  viewerUserId: string | null,
+): Promise<SourceSchedule[]> => {
   const rows = await prisma.agentTrigger.findMany({
     orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
     select: { config: true, id: true, name: true, type: true },
-    where: { agentId: agent.id, retiredAt: null, type: { in: ['scheduled', 'interval', ...BOUND_TRIGGER_TYPES] } },
+    where: { AND: [{ agentId: agent.id, retiredAt: null, type: { in: ['scheduled', 'interval', ...BOUND_TRIGGER_TYPES] } },
+      visibleTriggerWhere(viewerUserId)] },
   })
   return rows.map((row) => {
     const config = metadataOf(row.config)
