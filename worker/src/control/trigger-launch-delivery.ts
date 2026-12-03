@@ -24,6 +24,7 @@ export const upsertDelivery = async (
         source: input.source,
         status: 'pending',
         errorMessage: null,
+        nextRetryAt: null,
       },
     })
     if (!updated.count) throw new StaleTriggerLaunchError('This delivery is already settled.')
