@@ -58,6 +58,14 @@ type WakingStatus = TicketWorkSessionJobPayload['status']
 
 type SessionObservation = Pick<ExecutorCodingSessionSummary, 'sessionId' | 'status' | 'turn' | 'reason' | 'ticketQuestionId'>
 
+/** The first turn of the session currently bound to the delivery review. */
+export const isFirstTicketReviewTurn = (receipt: Prisma.JsonValue, wake: {
+  sessionId: string; status: string; turn?: number
+}): boolean => wake.status === 'waiting_for_input' && wake.turn === 1
+  && receipt !== null && typeof receipt === 'object' && !Array.isArray(receipt)
+  && receipt.reviewSessionId === wake.sessionId && typeof receipt.reviewKey === 'string'
+  && typeof receipt.generation === 'string'
+
 export type TicketWorkSessionWake = { questionId?: string; reason?: string; sessionId: string;
   status: WakingStatus; turn: number }
 
@@ -229,7 +237,7 @@ const intakeSessionReport = async (
   // An omitted bridge replaces the public snapshot. Save its prior sightings as with a partial scan.
   const next = bridge?.codingSessions ?? []
   const observedAt = bridge && Date.parse(bridge.observedAt)
-  const freshQuestions = bridge?.available && executorLocalMcpObservationIsFresh(observedAt, input.now)
+  const freshBridge = bridge?.available && executorLocalMcpObservationIsFresh(observedAt, input.now)
   const nextComplete = codingSessionReportIsComplete(bridge)
   const previousBridge = ExecutorLocalMcpReportSchema.safeParse(input.previousLocalMcp).data
     ?.find(entry => entry.server === EXECUTOR_CODING_SESSIONS_MCP_SERVER_NAME)
@@ -256,7 +264,7 @@ const intakeSessionReport = async (
       status: { in: [...TICKET_WORK_LIVE_STATUSES] },
     },
     select: {
-      agentId: true, executorId: true, id: true, lastObservedTurn: true, organizationId: true,
+      agentId: true, deliveryReceipt: true, executorId: true, id: true, lastObservedTurn: true, organizationId: true,
       policyId: true, sessionIds: true,
       sessionOrigins: true, taskId: true, triggerId: true,
     },
@@ -323,19 +331,28 @@ const intakeSessionReport = async (
     // A retained report may still show the same request after the old dispatch,
     // pending kickoff or unstarted run was withdrawn. A fresh probe is the retry
     // signal even when the original queue job has already completed or died.
-    if (freshQuestions && record.triggerId) {
+    if (freshBridge && record.triggerId) {
       for (const row of ownNext) {
-        if (row.status !== 'working' || !row.ticketQuestionId || row.turn === undefined
-          || wakes.some(wake => wake.sessionId === row.sessionId && wake.questionId === row.ticketQuestionId)) continue
-        const key = `session:${row.sessionId}:${row.turn}:${row.ticketQuestionId}`
+        if (row.turn === undefined) continue
+        const question = row.status === 'working' ? row.ticketQuestionId : undefined
+        const firstReview = origins[row.sessionId]?.role === 'reviewer' && isFirstTicketReviewTurn(record.deliveryReceipt, row)
+        if ((!question && !firstReview) || (question && wakes.some(wake => wake.sessionId === row.sessionId
+          && wake.questionId === question))) continue
+        const key = `session:${row.sessionId}:${row.turn}:${question ?? row.status}`
         const delivery = await tx.agentTriggerDelivery.findFirst({
           where: { triggerId: record.triggerId, dedupeKey: key }, select: { status: true, errorMessage: true },
         })
-        if (delivery && !(delivery.status === 'skipped' && delivery.errorMessage === TICKET_QUESTION_AWAITING_REPORT)) continue
+        const deferred = delivery?.status === 'skipped'
+          && delivery.errorMessage === (question ? TICKET_QUESTION_AWAITING_REPORT : 'machine_offline')
+        if (!deferred && (delivery || !question)) continue
         // Keep the historical job and its attempts. Only a finished job yields its key.
         await tx.queueJob.updateMany({ where: { topic: TICKET_WORK_SESSION_TOPIC, idempotencyKey: key,
           status: { in: ['dead', 'done'] } }, data: { idempotencyKey: null } })
-        wakes.push({ sessionId: row.sessionId, status: 'working', questionId: row.ticketQuestionId, turn: row.turn })
+        if (question) wakes.push({ sessionId: row.sessionId, status: 'working', questionId: question, turn: row.turn })
+        else if (!wakes.some(wake => wake.sessionId === row.sessionId && wake.turn === row.turn
+          && wake.status === 'waiting_for_input')) {
+          wakes.push({ sessionId: row.sessionId, status: 'waiting_for_input', turn: row.turn })
+        }
       }
     }
     await enqueueSessionWakes(tx, record, wakes)
