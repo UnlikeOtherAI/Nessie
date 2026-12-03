@@ -123,9 +123,42 @@ const pendingContributorIsCurrent = Prisma.sql`
     AND NOT (launch_run_contributors_current(parent.id)))
   AND launch_task_set_mail_parent_current(p.message_id, p.thread_id, p.agent_id, ${owningTeam})
 `
-export const pendingRunSweepAdmission = () => process.env.NESSIE_INDEPENDENT_RUN_ADMISSION_MODE === 'compare'
-  ? pendingContributorIsCurrent
-  : Prisma.sql`${pendingContributorIsCurrent} AND ${pendingOriginIsAdmitted}`
+const staleStandingDelivery = Prisma.sql`
+  SELECT delivery.id
+  FROM agent_trigger_deliveries delivery
+  JOIN agent_triggers trigger ON trigger.id = delivery.trigger_id
+  WHERE delivery.id = p.trigger_delivery_id AND trigger.id = p.trigger_id
+    AND trigger.type <> 'manual' AND delivery.status IN ('pending', 'delivered')
+    AND delivery.launch_revision <> trigger.launch_revision
+`
+
+export const pendingRunSweepAdmission = () => {
+  const admitted = process.env.NESSIE_INDEPENDENT_RUN_ADMISSION_MODE === 'compare'
+    ? pendingContributorIsCurrent
+    : Prisma.sql`${pendingContributorIsCurrent} AND ${pendingOriginIsAdmitted}`
+  return Prisma.sql`((${admitted}) OR (p.trigger_id IS NOT NULL AND p.trigger_delivery_id IS NOT NULL
+    AND EXISTS (${staleStandingDelivery})))`
+}
+
+export const settleStalePendingTriggerDeliveries = async (
+  tx: Prisma.TransactionClient, rejected: bigint[],
+): Promise<void> => {
+  // A direct adoption is unique by delivery ID. A batched adoption belongs
+  // to this pending marker's thread. Preserve either, even after completion.
+  await tx.$executeRaw(Prisma.sql`
+    UPDATE agent_trigger_deliveries delivery
+    SET status = 'skipped', error_message = 'trigger_paused', next_retry_at = NULL
+    FROM run_thread_pending_messages p
+    WHERE p.seq IN (${Prisma.join(rejected)}) AND delivery.id = p.trigger_delivery_id
+      AND delivery.status IN ('pending', 'delivered')
+      AND EXISTS (${staleStandingDelivery})
+      AND NOT EXISTS (SELECT 1 FROM runs r WHERE r.trigger_delivery_id = delivery.id)
+      AND NOT EXISTS (
+        SELECT 1 FROM runs r WHERE r.thread_id = p.thread_id AND r.agent_id = p.agent_id
+          AND delivery.id = ANY(r.drained_trigger_delivery_ids)
+      )
+  `)
+}
 
 export const readPendingRunAdmissions = async (
   db: Reader, seqs: bigint[],
