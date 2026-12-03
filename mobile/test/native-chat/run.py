@@ -12,6 +12,7 @@ def main():
         "channels-home": ["ChatWire", "Catalogue.generated", "ChannelsHome"],
         "chat-markdown": ["ChatMarkdownParser"],
         "chat-cards": ["ChatWire", "ChatCardCatalogue"],
+        "agent-failure-notice": ["ChatWire", "ChatAgentFailureNotice"],
         "chat-drafts": ["ChatDraftStore", "ChatSecretScan", "ChatDrafts"],
         "chat-path": ["ChatPath"],
         "companion-actions": ["ChatWire", "NativeCompanionPlans"],
