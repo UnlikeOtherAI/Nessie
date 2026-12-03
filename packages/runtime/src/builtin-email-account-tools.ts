@@ -238,7 +238,9 @@ export const EMAIL_ACCOUNT_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     description:
       'Show the requesting person the secure address-first Connect email flow in chat. '
       + 'The person enters credentials only in the protected form or provider OAuth page; '
-      + 'never ask them to paste an email password or OAuth code into the conversation.',
+      + 'never ask them to paste an email password or OAuth code into the conversation. '
+      + 'Use it too when a person wants an address they connected for Clients as their own private email: '
+      + 'the form recognises that address and offers it as their private mailbox without asking for its password.',
     id: EMAIL_ACCOUNT_CONNECT_TOOL_ID,
     inputSchema: EmailAccountConnectToolInputSchema,
     label: 'Connect Email Account',
