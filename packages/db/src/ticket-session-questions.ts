@@ -2,7 +2,8 @@ import { createHash } from 'node:crypto'
 import type { Prisma } from '@prisma/client'
 import {
   EXECUTOR_CODING_SESSIONS_MCP_SERVER_NAME, executorCodingSessionOwnerKeyInput, ExecutorLocalMcpReportSchema,
-  ticketWorkCodingSessionContext, TicketWorkSessionOriginSchema, type ExecutorCodingSessionSummary, type TicketWorkSessionOrigin,
+  ticketWorkCodingSessionContext, TicketWorkSessionOriginSchema,
+  type ExecutorCodingSessionSummary, type TicketWorkSessionOrigin,
 } from '@nessie/schemas'
 import { readGrantedTicketQuestionReport, TICKET_QUESTION_REPORT_STALE } from './ticket-question-machine-report.js'
 
@@ -62,9 +63,9 @@ export type TicketQuestionWork = {
 export const TICKET_QUESTION_AWAITING_REPORT = 'question_report_unavailable'
 
 /** Recheck the original question on its recorded machine when delivering a wake. */
-
 export const ticketQuestionState = async (
-  tx: Prisma.TransactionClient, work: TicketQuestionWork, question: { questionId?: string; sessionId: string; turn: number },
+  tx: Prisma.TransactionClient, work: TicketQuestionWork,
+  question: { questionId?: string; sessionId: string; turn: number },
 ): Promise<'pending' | 'gone' | 'unavailable'> => {
   const { questionId, sessionId, turn } = question
   if (!questionId || work.status !== 'active' || !work.sessionIds.includes(sessionId)) return 'gone'
@@ -86,7 +87,8 @@ export const ticketQuestionState = async (
   // machine writer owns its own locks first; let the job or drain retry instead of inverting them.
   await tx.$queryRaw`SELECT id FROM executors WHERE id = ${machineId}::uuid FOR SHARE NOWAIT`
   const report = await readGrantedTicketQuestionReport(tx, {
-    machineId, agentId: work.agentId, ownerUserId: owner.actorUserId, organizationId: work.organizationId, taskId: work.taskId,
+    machineId, agentId: work.agentId, ownerUserId: owner.actorUserId,
+    organizationId: work.organizationId, taskId: work.taskId,
   })
   if (report === TICKET_QUESTION_REPORT_STALE) return 'unavailable'
   const ownerKey = executorCodingSessionOwnerKey(machineId, owner)
