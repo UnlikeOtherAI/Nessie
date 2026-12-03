@@ -2,7 +2,9 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { PrismaClient } from '@prisma/client'
 import { executorCodingSessionOwnerKey } from '@nessie/db'
-import { bindTicketExecutors, confirmExecutorAccessChange, prepareExecutorAccessChange } from '@nessie/executor-manage'
+import {
+  bindTicketExecutors, confirmExecutorAccessChange, prepareExecutorAccessChange, transitionExecutorLifecycle,
+} from '@nessie/executor-manage'
 import { RunExecuteJobPayloadSchema, ticketWorkCodingSessionContext } from '@nessie/schemas'
 import { CODING_FACTS } from '../../../packages/team-admin/test/standing-policy-fixture.js'
 import { deleteLocalAppsLane, localAppsToolPolicy, seedLocalAppsExecutor } from './executor-lane-fixture.js'
@@ -49,12 +51,20 @@ runDatabaseTest('revoking local ticket access closes unreported and retained ses
       data: { sessionIds: [sessionId], sessionOrigins: { [sessionId]: origin } } })
     await prisma.run.delete({ where: { id: retained.runId } })
     const unrelatedKey = executorCodingSessionOwnerKey(executorId, { actorUserId: s.editorId, agentId: randomUUID() })
-    await prisma.executor.update({ where: { id: executorId }, data: { localMcp: [{
-      server: 'coding-sessions', available: true, observedAt: startedAt, codingSessions: [{
-        sessionId: randomUUID(), ownerKey: unrelatedKey, root: 'repo', title: 'Other work',
-        agent: 'codex', status: 'working', updatedAt: startedAt,
-      }],
+    const report = (keys: string[]) => prisma.executor.update({ where: { id: executorId }, data: { localMcp: [{
+      server: 'coding-sessions', available: true, observedAt: startedAt, codingSessions: keys.map(ownerKey => ({
+        sessionId: ownerKey === retained.ownerKey ? sessionId : randomUUID(), ownerKey, root: 'repo',
+        title: 'Fixture session', agent: 'codex', status: 'working', updatedAt: startedAt,
+      })),
     }] } })
+    await report([retained.ownerKey, unrelatedKey])
+    await transitionExecutorLifecycle(prisma, s.actorContext, { executorId, action: 'pause' })
+    const pause = await prisma.executorCodingSessionCloseRequest.findFirstOrThrow({
+      where: { executorId, ownerKey: retained.ownerKey, reason: 'executor_paused', resolvedAt: null },
+    })
+    await transitionExecutorLifecycle(prisma, s.actorContext, { executorId, action: 'resume' })
+    // Run retention and an incomplete current view leave the original session record as evidence.
+    await report([unrelatedKey])
 
     const change = async (state: 'allowed' | 'denied') => {
       const prepared = await prepareExecutorAccessChange(prisma, s.actorContext, {
@@ -67,6 +77,7 @@ runDatabaseTest('revoking local ticket access closes unreported and retained ses
       where: { executorId, reason: 'access_revoked', resolvedAt: null }, select: { ownerKey: true, sessionId: true },
     })
     await change('denied')
+    assert.ok((await prisma.executorCodingSessionCloseRequest.findUniqueOrThrow({ where: { id: pause.id } })).resolvedAt)
     const expected = new Set([unreported.ownerKey, retained.ownerKey,
       executorCodingSessionOwnerKey(executorId, { actorUserId: s.editorId, agentId: s.agentId })])
     const checkPending = async () => {
@@ -77,6 +88,9 @@ runDatabaseTest('revoking local ticket access closes unreported and retained ses
     await checkPending()
     await change('allowed')
     await checkPending()
+    assert.ok(await prisma.executorCodingSessionCloseRequest.findFirst({
+      where: { executorId, ownerKey: unrelatedKey, reason: 'executor_paused', resolvedAt: null },
+    }), 'withdrawing the agent never upgrades another agent’s pause')
   } finally {
     try {
       await deleteLocalAppsLane(prisma, { executorId, organizationId: s.organizationId, runIds })
