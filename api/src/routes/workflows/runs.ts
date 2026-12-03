@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto'
 import type { FastifyInstance } from 'fastify'
 
 import {
@@ -158,7 +159,11 @@ export const registerWorkflowRunRoutes = (app: FastifyInstance, deps: RouteDeps)
 
     const { workflowRunId } = request.params as { workflowRunId: string }
     try {
-      const retried = await retryWorkflowRun(prisma, actorContext, workflowRunId, body)
+      const idempotencyKey = request.headers['idempotency-key']
+      const retried = await retryWorkflowRun(prisma, actorContext, workflowRunId, {
+        ...body,
+        manualActionKey: typeof idempotencyKey === 'string' ? idempotencyKey.trim() || randomUUID() : randomUUID(),
+      })
       if (!retried) {
         sendApiError(reply, 404, 'WORKFLOW_RUN_NOT_FOUND', 'Workflow run not found')
         return reply

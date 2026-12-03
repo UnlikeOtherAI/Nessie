@@ -200,7 +200,7 @@ const DELIVERY_SOURCE: Record<string, string> = {
 }
 
 export const deliverySourceWords = (source: string | undefined): string => {
-  if (!source) return translated('deliverySource.manual', DELIVERY_SOURCE.manual ?? 'Run now')
+  if (!source || source === 'explicit_human_start') return translated('deliverySource.manual', DELIVERY_SOURCE.manual ?? 'Run now')
   return Object.prototype.hasOwnProperty.call(DELIVERY_SOURCE, source)
     ? translated(`deliverySource.${source}`, DELIVERY_SOURCE[source] ?? source)
     : source.replaceAll('_', ' ')

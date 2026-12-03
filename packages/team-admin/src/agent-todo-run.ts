@@ -21,6 +21,7 @@ import {
 import { agentTodoWithOrderedSteps } from './agent-todo-records.js'
 import { isTerminalAgentTodoRunStatus } from './agent-todo-run-statuses.js'
 import { ensureDefaultThread } from './channel-records.js'
+import { recordManualStartDelivery } from './manual-trigger-delivery.js'
 
 type PrismaLike = PrismaClient | Prisma.TransactionClient
 
@@ -35,6 +36,7 @@ export type AgentTodoRunQueue = {
         channelId: string
         interactive: boolean
         messageId: string
+        triggerDeliveryId?: string
       }
     },
   ) => Promise<'claimed' | 'pended' | 'duplicate'>
@@ -146,6 +148,11 @@ export const startAgentTodoRun = async (
         threadId,
       },
     })
+    const receipt = input.actorContext.actor.actorType === 'user'
+      ? await recordManualStartDelivery(tx, input.actorContext, { agentId: input.agentId }, {
+        kind: 'todo_run_now', subjectId: todo.id, actionKey: message.id,
+      })
+      : undefined
     const claim = await queue.claimThreadRunOrPend(tx, {
       agentId: input.agentId,
       threadId,
@@ -154,6 +161,7 @@ export const startAgentTodoRun = async (
         channelId: input.channelId,
         interactive: false,
         messageId: message.id,
+        triggerDeliveryId: receipt?.triggerDeliveryId,
       },
     })
     if (claim !== 'claimed') {
@@ -174,6 +182,7 @@ export const startAgentTodoRun = async (
         status: 'pending',
         threadId,
         triggerMessageId: message.id,
+        triggerDeliveryId: receipt?.triggerDeliveryId,
       },
       select: { id: true },
     })
