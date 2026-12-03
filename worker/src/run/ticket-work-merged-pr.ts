@@ -207,6 +207,7 @@ export const checkTicketDelivery = async (
       lastPrState: merge ? 'MERGED' : 'OPEN', prSeenAt: new Date() } })
     await save()
     if (decision === 'observe') return { success: true, message: `GitHub reports ${merge ? 'merged' : 'open'} on main at head ${target.head}.` }
+    if (!readback.checks?.proof) return { success: false, message: 'Required GitHub checks have not passed for this head.' }
     const reviewEventId = current.task.status === 'review' && await ctoReviewEvent(tx, current.taskId, current.id, scope.agentId)
     if (!reviewEventId || current.awaitingAnswerAt) return { success: false, message: 'Move the ticket to Review and resolve any outstanding question first.' }
     if (!turn || reviewBlocksDelivery(receipt, sessionId, target.head, turn)) return { success: false, message: 'The independent reviewer has not approved this exact head. Read its findings.' }

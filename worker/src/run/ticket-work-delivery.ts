@@ -20,7 +20,7 @@ export const deliveryReceipt = z.object({
   repository: target.pick({
     sourceId: true, connectionId: true, epochId: true, repositoryId: true, pullNumber: true,
   }).optional(),
-  hold: decision.optional(),
+  hold: z.union([decision, z.object({ userId: z.string().uuid(), commentId: z.string().uuid(), at: z.string().datetime() })]).optional(),
   approval: target.merge(decision).extend({ reviewerSessionId: z.string(), turn: z.number().int(),
     reviewEventId: z.string(), releaseCommentId: z.string().optional() }).optional(),
   merge: target.extend({ mergeCommit: sha, mergedAt: z.string(), mergedByGitHubId: z.number().int() }).optional(),
