@@ -121,7 +121,7 @@ test('ticket answer pending, uncertain and stale reach the worker as distinct fi
 })
 
 test('a ticket wait reads and answers the original question using its native and host IDs', async () => {
-  const enabled = { ...facts, ticketQuestions: true }
+  const enabled: ExecutorCodingSessionsFacts = { ...facts, ticketQuestions: true }
   const descriptors = ticketWorkCodingDescriptors(enabled, { allowedRootNames: ['nessie'], codingAgents: ['codex'] })
   const sent: Record<string, unknown>[] = []
   const question = { status: 'pending', turn: 2, requestId: SESSION, providerRequestId: '19',
