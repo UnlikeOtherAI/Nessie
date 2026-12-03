@@ -27,6 +27,7 @@ import {
 } from '../services/uoa-org-roster.js'
 import type { UoaDirectoryRefreshDeps } from '../services/uoa-directory-refresh.js'
 import type { RouteDeps } from './types.js'
+import { registerCustomDomainRoutes } from './team-custom-domain.js'
 import { registerTenantHostRoutes } from './tenant-hosts.js'
 import { ORGANIZATION_CREATED_ACTION } from '../services/provisioned-team-interface.js'
 
@@ -167,6 +168,7 @@ export const registerTeamProvisioningRoutes = (
 ): void => {
   rosterDeps = { assuranceResolver: deps.uoaAssuranceResolver, ...rosterDeps }
   directoryDeps = { assuranceResolver: deps.uoaAssuranceResolver, ...directoryDeps }
+  registerCustomDomainRoutes(app, deps, rosterDeps)
   registerTenantHostRoutes(app, deps, rosterDeps, directoryDeps)
   const {
     prisma,

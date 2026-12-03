@@ -313,6 +313,12 @@
         "Valvonta kuuluu yhdelle tiimille. Tiimissäsi valvottu jäsen ei ole valvottu organisaation muissa tiimeissä.",
         "Jos valvotusta jäsenestä tulee omistaja tai ylläpitäjä, kukaan ei voi enää lukea hänen keskustelujaan."
       ]
+    },
+    "enterprise": {
+      "title": "Käytä tiimin omaa osoitetta",
+      "steps": [
+        "Tallenna verkkotunnus kohdassa Admin → Enterprise, lisää näytetyt DNS-tietueet ja testaa DNS. Tiimin alkuperäinen osoite toimii edelleen."
+      ]
     }
   }
 }

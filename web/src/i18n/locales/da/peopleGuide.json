@@ -313,6 +313,12 @@
         "Tilsyn hører til ét team. Et medlem under tilsyn i dit team er ikke under tilsyn i organisationens andre teams.",
         "Bliver et medlem under tilsyn ejer eller administrator, kan ingen længere læse deres samtaler."
       ]
+    },
+    "enterprise": {
+      "title": "Brug teamets eget domæne",
+      "steps": [
+        "Gem domænet under Admin → Enterprise, tilføj de viste DNS-poster, og test DNS. Teamets oprindelige adresse virker stadig."
+      ]
     }
   }
 }

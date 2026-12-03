@@ -313,6 +313,12 @@
         "Nadzor pripada eni ekipi. Član pod nadzorom v vaši ekipi ni pod nadzorom v drugih ekipah organizacije.",
         "Če član pod nadzorom postane lastnik ali skrbnik, nihče več ne more brati njegovih pogovorov."
       ]
+    },
+    "enterprise": {
+      "title": "Lastni naslov ekipe",
+      "steps": [
+        "V razdelku Admin → Enterprise shranite domeno, dodajte prikazane zapise DNS in preverite DNS. Prvotni naslov ekipe še vedno deluje."
+      ]
     }
   }
 }

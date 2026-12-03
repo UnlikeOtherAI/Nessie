@@ -300,6 +300,9 @@ export const TeamsPage = lazy(() =>
 export const TeamPage = lazy(() =>
   import('./pages/admin/TeamPage').then((m) => ({ default: m.TeamPage })),
 )
+export const EnterprisePage = lazy(() =>
+  import('./pages/admin/EnterprisePage').then((m) => ({ default: m.EnterprisePage })),
+)
 export const OrganizationPage = lazy(() =>
   import('./pages/admin/OrganizationPage').then((m) => ({ default: m.OrganizationPage })),
 )

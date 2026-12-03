@@ -313,6 +313,12 @@
         "Supervision belongs to one team. A member supervised in your team is not supervised in the organisation’s other teams.",
         "If a supervised member becomes an owner or admin, nobody can read their conversations any more."
       ]
+    },
+    "enterprise": {
+      "title": "Use your own team address",
+      "steps": [
+        "In Admin → Enterprise, save your domain, add the DNS records shown and select Test DNS. Your original team address still works."
+      ]
     }
   }
 }

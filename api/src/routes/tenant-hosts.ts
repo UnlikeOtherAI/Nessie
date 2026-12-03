@@ -8,6 +8,7 @@ import { resolveUoaOrgAddress, resolveUoaOrgHost, resolveUoaTeamAddress, resolve
 import { isPathAddressableTeamSlug, isSoleTeamInItsOrganisation, soleTeamInOrganisation,
   tenantTeamOrigin, tenantTeamPathUrl } from '../services/tenant-host-address.js'
 import { actorHoldsUoaTeam, readActorUoaTeams } from '../services/tenant-host-team-access.js'
+import { checkCustomDomainDns, customHostname } from '../services/team-custom-domain-dns.js'
 import { parseTenantHost } from '../services/tenant-host-parser.js'
 import { resolveTenantHostOrganisation } from '../services/tenant-host-resolution.js'
 import type { UoaDirectoryRefreshDeps } from '../services/uoa-directory-refresh.js'
@@ -30,6 +31,7 @@ const LEGAL_LABEL = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/
 
 const TlsCheckQuerySchema = z.object({
   domain: z.string().trim().min(1).max(253),
+  custom: z.literal('1').optional(),
 })
 
 const TLS_CHECK_KEY_HEADER = 'x-nessie-tls-check-key'
@@ -69,9 +71,20 @@ export const registerTenantHostRoutes = (
     if (!query.success) return refuse()
 
     const parsed = parseTenantHost(query.data.domain, teamHostBaseDomain)
-    if (!parsed) return refuse()
-
     try {
+      if (query.data.custom) {
+        const host = teamHostBaseDomain && customHostname(query.data.domain, teamHostBaseDomain)
+        const target = process.env.NESSIE_CUSTOM_DOMAIN_TARGET?.trim().toLowerCase()
+        if (!host || !target) return refuse()
+        const binding = await prisma.teamCustomDomain.findUnique({ where: { activeHostname: host },
+          select: { activeChallenge: true, team: { select: { externalTeamId: true } } } })
+        const id = binding?.team.externalTeamId
+        if (!binding?.activeChallenge || !id) return refuse()
+        const dns = await checkCustomDomainDns(host, target, binding.activeChallenge)
+        if (!dns.ownership || !dns.routing || !await teamHasTenantHost(prisma, id)) return refuse()
+        return await resolveUoaTeamAddress({ teamId: id }, rosterDeps) ? reply.code(204).send() : refuse()
+      }
+      if (!parsed) return refuse()
       // A family exists in UOA like any organisation, but it has no tenant
       // host, so no certificate is ever requested for its generated address.
       if (parsed.kind === 'organisation') {

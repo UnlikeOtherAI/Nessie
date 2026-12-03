@@ -89,6 +89,7 @@ import {
   NotificationsPage,
   OpsHealthPage,
   OrganizationPage,
+  EnterprisePage,
   AdminSecurityPage,
   OrganizationPairedAgentDetailPage,
   PersonalSecurityRedirect,
@@ -219,18 +220,9 @@ export const createAppRouter = (basename = '/') => createBrowserRouter([
     // Eager, like the shell roots: it explains a lazy screen that failed to load.
     errorElement: <RouteErrorPage />,
     children: [
-  {
-    path: '/',
-    element: <RootRouteRedirect />,
-  },
-  {
-    path: '/bootstrap',
-    element: <BootstrapPage />,
-  },
-  {
-    path: '/login',
-    element: <LoginRoute />,
-  },
+  { path: '/', element: <RootRouteRedirect /> },
+  { path: '/bootstrap', element: <BootstrapPage /> },
+  { path: '/login', element: <LoginRoute /> },
   ...createPublicRoutes(suspended),
   // A redirect has no stack screen; resolve the saved bookmark before mounting the shell.
   { path: '/knowledge-base/pages/:pageId', element: <KnowledgePageRedirect /> },
@@ -468,6 +460,7 @@ export const createAppRouter = (basename = '/') => createBrowserRouter([
       { path: '/admin/email-addresses', element: lazyElement(EmailAddressesPage, 'list') },
       { path: '/admin/email-addresses/new', element: lazyElement(AddEmailAddressPage, 'detail') },
       { path: '/admin/email-addresses/:accountId', element: lazyElement(EmailAddressAccountPage, 'detail') },
+      { path: '/admin/enterprise', element: lazyElement(EnterprisePage, 'detail') },
       { path: '/admin/organisation', element: lazyElement(OrganizationPage, 'detail') },
       { path: '/admin/models', element: lazyElement(ModelsPage, 'list') },
       { path: '/admin/connections', element: lazyElement(CompanyConnectionsPage, 'detail') },

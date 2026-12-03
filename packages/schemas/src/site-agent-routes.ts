@@ -170,6 +170,7 @@ export const SITE_AGENT_ROUTE_TEMPLATES = [
   "/admin/email-addresses/new",
   "/admin/email-addresses/:accountId",
   "/admin/organisation",
+  "/admin/enterprise",
   "/admin/models",
   "/admin/connections",
   "/admin/connections/:accountId",

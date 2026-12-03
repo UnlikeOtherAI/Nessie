@@ -61,7 +61,7 @@ export type AdminNavItem = {
 export type AdminNavGroupId =
   | 'agents' | 'workflows' | 'computers' | 'billing' | 'security' | 'connections'
   | 'finance' | 'preferences' | 'appearance' | 'people' | 'models' | 'clients' | 'phoneNumbers' | 'emailAddresses'
-  | 'advanced' | 'superUsers';
+  | 'advanced' | 'enterprise' | 'superUsers';
 
 export type AdminNavGroup = {
   id: AdminNavGroupId;
@@ -254,6 +254,20 @@ export const ADMIN_NAV: AdminNavGroup[] = [
     ],
   },
   {
+    id: 'enterprise',
+    heading: 'Enterprise',
+    leading: { icon: 'organisation' },
+    collapsedByDefault: true,
+    items: [
+      {
+        path: '/admin/enterprise',
+        label: 'Enterprise',
+        visibleTo: ({ canManageOrganization, isUoaSession }) => canManageOrganization && isUoaSession,
+        leading: { icon: 'organisation' },
+      },
+    ],
+  },
+  {
     id: 'models',
     heading: 'AI models',
     leading: { icon: 'aiModels' },
@@ -426,6 +440,7 @@ const ADMIN_NAV_ITEM_TRANSLATION_KEYS: Record<string, string> = {
   '/admin/teams': 'teams',
   '/admin/phone-numbers': 'phoneNumbers',
   '/admin/email-addresses': 'emailAddresses',
+  '/admin/enterprise': 'enterprise',
   '/admin/organisation': 'organisation',
   '/admin/models': 'models',
   '/admin/connections': 'companyConnections',

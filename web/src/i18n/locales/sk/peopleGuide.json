@@ -313,6 +313,12 @@
         "Dohľad patrí jednému tímu. Člen pod dohľadom vo vašom tíme nie je pod dohľadom v ostatných tímoch organizácie.",
         "Ak sa člen pod dohľadom stane vlastníkom alebo správcom, jeho konverzácie už nikto čítať nemôže."
       ]
+    },
+    "enterprise": {
+      "title": "Vlastná adresa tímu",
+      "steps": [
+        "V časti Admin → Enterprise uložte doménu, pridajte zobrazené záznamy DNS a otestujte DNS. Pôvodná adresa tímu bude naďalej fungovať."
+      ]
     }
   }
 }

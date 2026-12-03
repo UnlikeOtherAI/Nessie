@@ -313,6 +313,12 @@
         "Aufsicht gehört zu einem Team. Ein Mitglied, das in Ihrem Team unter Aufsicht steht, steht in den anderen Teams der Organisation nicht unter Aufsicht.",
         "Wird ein Mitglied unter Aufsicht zum Inhaber oder Admin, kann niemand mehr seine Unterhaltungen lesen."
       ]
+    },
+    "enterprise": {
+      "title": "Eigene Teamadresse verwenden",
+      "steps": [
+        "Speichere unter Admin → Enterprise deine Domain, lege die angezeigten DNS-Einträge an und prüfe sie mit DNS testen. Die bisherige Teamadresse funktioniert weiterhin."
+      ]
     }
   }
 }

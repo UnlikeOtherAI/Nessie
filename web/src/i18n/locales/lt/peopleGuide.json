@@ -313,6 +313,12 @@
         "Priežiūra priklauso vienai komandai. Jūsų komandoje prižiūrimas narys nėra prižiūrimas kitose organizacijos komandose.",
         "Jei prižiūrimas narys tampa savininku ar administratoriumi, niekas nebegali skaityti jo pokalbių."
       ]
+    },
+    "enterprise": {
+      "title": "Naudokite savo komandos adresą",
+      "steps": [
+        "Skiltyje Admin → Enterprise išsaugokite domeną, pridėkite nurodytus DNS įrašus ir patikrinkite DNS. Pradinis komandos adresas veiks ir toliau."
+      ]
     }
   }
 }
