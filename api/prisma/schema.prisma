@@ -7822,6 +7822,7 @@ model TemporaryContextSession {
 }
 
 model Task {
+  assignmentTriggerIds Json? @map("assignment_trigger_ids")
   assignmentRevision Int @default(0) @map("assignment_revision")
   id                      String                   @id @default(uuid()) @db.Uuid
   runId                   String?                  @map("run_id") @db.Uuid

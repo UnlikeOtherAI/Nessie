@@ -4,10 +4,13 @@ import type { Prisma } from '@prisma/client'
 import { enqueueQueueJob } from '@nessie/db'
 import {
   isTicketTriggerEventType,
+  TicketChangedStoredConfigSchema,
   TaskEventOriginSchema,
   TRIGGER_TICKET_DISPATCH_TOPIC,
   type TriggerTicketDispatchJobPayload,
 } from '@nessie/schemas'
+
+import { resolveTaskHomeBoard } from './board-placement.js'
 
 /**
  * The one writer of a `TaskEvent` a ticket trigger can act on.
@@ -25,7 +28,7 @@ import {
  * else about the decision — which trigger, whether the origin may start or
  * steer work — is the dispatcher's, read afresh when it runs.
  */
-export type TaskEventWriter = Pick<Prisma.TransactionClient, 'taskEvent' | 'task' | 'agentTrigger' | '$executeRaw'>
+export type TaskEventWriter = Pick<Prisma.TransactionClient, 'taskEvent' | 'task' | 'board' | 'agentTrigger' | '$executeRaw'>
 
 /**
  * The description a `detail_edited` event wrote, as a hash: history never
@@ -39,6 +42,23 @@ export const taskDetailSha256 = (detail: string | null): string | null =>
 /** The ticket's organisation and project, when the caller already holds them. */
 export type TaskEventScope = { organizationId: string; projectId: string | null }
 
+const assignmentRules = async (tx: TaskEventWriter, taskId: string): Promise<string[]> => {
+  const task = await tx.task.findUnique({ where: { id: taskId },
+    select: { assigneeAgentId: true, organizationId: true, boardId: true, projectId: true, typeId: true } })
+  if (!task?.assigneeAgentId) return []
+  const board = await resolveTaskHomeBoard(tx, task)
+  if (!board || board.organizationId !== task.organizationId) return []
+  const triggers = await tx.agentTrigger.findMany({
+    where: { type: 'ticket_changed', scopeBoardId: board.id, agentId: task.assigneeAgentId, retiredAt: null },
+    select: { id: true, config: true },
+  })
+  return triggers.filter(({ config }) => {
+    const parsed = TicketChangedStoredConfigSchema.safeParse(config)
+    return parsed.success && parsed.data.onAssignment
+      && (parsed.data.typeIds.length === 0 || Boolean(task.typeId && parsed.data.typeIds.includes(task.typeId)))
+  }).map(({ id }) => id)
+}
+
 export const recordTaskEvent = async (
   tx: TaskEventWriter,
   input: {
@@ -48,13 +68,20 @@ export const recordTaskEvent = async (
     scope?: TaskEventScope
   },
 ): Promise<{ id: string }> => {
-  const assignment = input.eventType === 'assigned' || input.eventType === 'unassigned'
-    ? await tx.task.update({ where: { id: input.taskId }, data: { assignmentRevision: { increment: 1 } },
+  const changesAssignment = input.eventType === 'assigned' || input.eventType === 'unassigned'
+  const assignmentTriggerIds = changesAssignment || input.eventType === 'created'
+    ? await assignmentRules(tx, input.taskId) : null
+  const assignment = assignmentTriggerIds
+    ? await tx.task.update({ where: { id: input.taskId }, data: {
+        assignmentTriggerIds,
+        ...(changesAssignment ? { assignmentRevision: { increment: 1 } } : {}),
+      },
         select: { assignmentRevision: true } })
     : null
   const event = await tx.taskEvent.create({
     data: { taskId: input.taskId, eventType: input.eventType,
-      payload: assignment ? { ...input.payload, assignmentRevision: assignment.assignmentRevision } : input.payload },
+      payload: assignment ? { ...input.payload, assignmentTriggerIds,
+        assignmentRevision: assignment.assignmentRevision } : input.payload },
     select: { id: true },
   })
   if (isTicketTriggerEventType(input.eventType)) {
