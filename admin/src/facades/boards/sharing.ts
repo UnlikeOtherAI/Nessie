@@ -7,6 +7,7 @@ import type {
   TaskPriority,
 } from '@nessie/schemas'
 import { useApiClient } from '../../providers/ApiClientProvider'
+import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { useMutation } from '../../providers/useContentMutation'
 
 export type TeamChoice = {
@@ -15,6 +16,7 @@ export type TeamChoice = {
   orgName?: string
   label: string
   access: ResourceShareAccess | null
+  canGrant: boolean
 }
 type BoardLabel = Pick<BoardRecord, 'name' | 'systemNameKey'>
 export type ReceivedBoard = BoardLabel & {
@@ -37,7 +39,8 @@ export const useBoardSharing = (projectId: string, boardId: string) => {
   const client = useApiClient()
   const cache = useQueryClient()
   const path = `/api/projects/${projectId}/boards/${boardId}/sharing`
-  const queryKey = ['board-sharing', projectId, boardId]
+  const { me } = useAuthSession()
+  const queryKey = ['board-sharing', me?.context.teamId, me?.user.id, projectId, boardId]
   const query = useQuery({
     queryKey,
     queryFn: () => client.get<{ teams: TeamChoice[]; canEdit: boolean }>(path),
@@ -55,8 +58,9 @@ export const useBoardSharing = (projectId: string, boardId: string) => {
 }
 export const useReceivedBoards = () => {
   const client = useApiClient()
+  const { me } = useAuthSession()
   return useQuery({
-    queryKey: ['shared-boards'],
+    queryKey: ['shared-boards', me?.context.teamId, me?.user.id],
     placeholderData: undefined,
     queryFn: () =>
       client.get<(BoardLabel & { id: string; access: ResourceShareAccess })[]>('/api/shared-boards'),
@@ -65,7 +69,8 @@ export const useReceivedBoards = () => {
 export const useReceivedBoard = (id: string) => {
   const client = useApiClient()
   const cache = useQueryClient()
-  const queryKey = ['shared-boards', id]
+  const { me } = useAuthSession()
+  const queryKey = ['shared-boards', me?.context.teamId, me?.user.id, id]
   const path = `/api/shared-boards/${id}`
   const query = useQuery({
     queryKey,

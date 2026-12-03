@@ -90,9 +90,11 @@ const TeamAccessField = ({
           onChange={(e) => setAccess(e.target.value as ResourceShareAccess | '')}
         >
           <option value="">{t('boardSharing.none')}</option>
-          <option value="read">{t('boardSharing.read')}</option>
+          <option value="read" disabled={!team.canGrant}>
+            {t('boardSharing.read')}
+          </option>
           {(canEdit || team.access === 'write') && (
-            <option value="write" disabled={!canEdit}>
+            <option value="write" disabled={!canEdit || !team.canGrant}>
               {t('boardSharing.write')}
             </option>
           )}

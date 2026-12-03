@@ -32,6 +32,8 @@ import {
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { listBoardTasksForUser } from '../services/tasks.js'
 import type { RouteDeps } from './types.js'
+import { registerBoardSharingRoutes } from './board-sharing.js'
+import { registerSharedBoardRoutes } from './shared-boards.js'
 import { unregisterBoardSourceWebhook, webhookRemovalSelect } from '../services/board-source-webhook-removal.js'
 
 /**
@@ -45,6 +47,8 @@ import { unregisterBoardSourceWebhook, webhookRemovalSelect } from '../services/
  * gone for both: the entitlement and the lookup below each refuse it.
  */
 export const registerBoardRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
+  registerBoardSharingRoutes(app, deps)
+  registerSharedBoardRoutes(app, deps)
   const { prisma, realtimeHub, requireActorContext, requireProjectModifier, isProjectAccessibleToActor } = deps
 
   const loadProject = async (actorContext: AuthorizedActionContext, projectId: string) => {
