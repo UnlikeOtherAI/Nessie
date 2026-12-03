@@ -46,7 +46,7 @@ test('runApprovalEffect refuses to publish a stale draft (newer version since th
     readPage(page) as never,
     {
       id: 'approval-1',
-      action: 'knowledge.page.publish',
+      action: 'knowledge.page.publish.v2',
       context: { pageId, versionId: staleVersionId, revision: 1, spaceId, title: 'Runbook' },
     },
     actorContext,
@@ -58,10 +58,17 @@ test('runApprovalEffect refuses to publish a stale draft (newer version since th
 test('legacy approvals require a fresh review even when their latest version is still present', async () => {
   const result = await runApprovalEffect(
     {} as never,
-    { id: 'approval-1', action: 'knowledge.page.publish', context: { pageId, spaceId, versionId, title: 'Runbook' } },
+    { id: 'approval-1', action: 'knowledge.page.publish', context: { pageId, spaceId, versionId, revision: 1, title: 'Runbook' } },
     actorContext,
   )
   assert.match(result.note ?? '', /request publication again/)
+})
+
+test('a v2 request missing its reviewed revision requires a new request', async () => {
+  const result = await runApprovalEffect({} as never, {
+    id: 'approval-1', action: 'knowledge.page.publish.v2', context: { pageId, spaceId, versionId },
+  }, actorContext)
+  assert.match(result.note ?? '', /incomplete draft reference/)
 })
 
 test('runApprovalEffect reports a missing page without throwing', async () => {
@@ -69,7 +76,7 @@ test('runApprovalEffect reports a missing page without throwing', async () => {
     readPage(null) as never,
     {
       id: 'approval-1',
-      action: 'knowledge.page.publish',
+      action: 'knowledge.page.publish.v2',
       context: { pageId, versionId, revision: 1, spaceId, title: 'Runbook' },
     },
     actorContext,

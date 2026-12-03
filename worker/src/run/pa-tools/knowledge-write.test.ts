@@ -126,7 +126,7 @@ const buildApprovalRow = (row: { id: string } & Record<string, unknown>) => ({
   toolCallId: null,
   toolName: null,
   updatedAt: now,
-  action: 'knowledge.page.publish',
+  action: 'knowledge.page.publish.v2',
   reason: 'reason',
   ...row,
 })

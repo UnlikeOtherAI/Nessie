@@ -5,7 +5,9 @@ import {
   APPROVAL_ACTION_VALUES,
   APPROVAL_ACTIONS,
   APPROVAL_EFFECT_ACTIONS,
+  ApprovalActionSchema,
   ApprovalGateMetadataSchema,
+  approvalDisplayAction,
   EFFECT_FREE_APPROVAL_ACTIONS,
   FINANCE_PROPOSAL_APPROVAL_ACTIONS,
 } from '../approval-records.js'
@@ -45,6 +47,13 @@ test('an approval card accepts a known action and refuses an invented one', () =
     action: 'knowledge.page.publsh',
   })
   assert.equal(typo.success, false)
+})
+
+test('reviewed document effects have a distinct stored action and keep the published card vocabulary', () => {
+  const effect = ApprovalActionSchema.parse('knowledge.page.publish.v2')
+  assert.notEqual(effect, APPROVAL_ACTIONS.knowledgePagePublish)
+  assert.equal(approvalDisplayAction(effect), APPROVAL_ACTIONS.knowledgePagePublish)
+  assert.equal(approvalDisplayAction(APPROVAL_ACTIONS.knowledgePagePublish), APPROVAL_ACTIONS.knowledgePagePublish)
 })
 
 test('no two names map to the same action string', () => {
