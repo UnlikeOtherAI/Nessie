@@ -17,6 +17,7 @@ export type InboxRole = 'reader' | 'watch' | 'clients'
  */
 export const inboxHandover = (incoming: IncomingActions, agentId: string, role: InboxRole):
   { blocker: MailAutomationAction; next: (routing: Routing) => Routing } | null => {
+  const inboxFolderId = incoming.inboxFolderId ?? 'INBOX'
   if (role === 'reader') {
     const inboxOverride = incoming.inboxFolderAction !== 'inherit' && incoming.inboxFolderAction !== agentId
     const otherRoot = incoming.defaultAction !== 'none' && incoming.defaultAction !== agentId
@@ -26,7 +27,7 @@ export const inboxHandover = (incoming: IncomingActions, agentId: string, role: 
       next: (routing) => ({
         defaultAction: otherRoot ? agentId : routing.defaultAction,
         folderActions: inboxOverride ? Object.fromEntries(Object.entries(routing.folderActions)
-          .filter(([folderId]) => folderId !== 'INBOX')) : routing.folderActions,
+          .filter(([folderId]) => folderId !== inboxFolderId)) : routing.folderActions,
       }),
     }
   }
@@ -34,6 +35,6 @@ export const inboxHandover = (incoming: IncomingActions, agentId: string, role: 
     && (role === 'watch' || incoming.inboxEffectiveAction !== agentId || incoming.inboxReaderHasTrigger)
   return taken ? {
     blocker: incoming.inboxEffectiveAction,
-    next: (routing) => ({ ...routing, folderActions: { ...routing.folderActions, INBOX: 'none' } }),
+    next: (routing) => ({ ...routing, folderActions: { ...routing.folderActions, [inboxFolderId]: 'none' } }),
   } : null
 }

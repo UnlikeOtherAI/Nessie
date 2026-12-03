@@ -14,6 +14,12 @@ agent's grant and the trigger's captured authority before delivery and again
 before retry. Saved readers follow the existing routing precedence over a
 Clients responder. Existing reply permissions continue to govern sending.
 
+Changes to other readers or folders keep each saved reader's trigger and
+original author. Incoming mail actions shows when a trigger is paused, needs
+reauthorisation, or has been removed, and links to the trigger record when
+available. Use Triggers to resume or reauthorise an existing rule. To replace
+a removed rule, clear its assignment and then select the reader again.
+
 A Clients responder role has a standing trigger. Initial, pending, resumed and
 answer-recovery wakes carry the role's trigger ID and an individual delivery ID.
 Open the agent's **Triggers** tab and choose the Clients channel to see those

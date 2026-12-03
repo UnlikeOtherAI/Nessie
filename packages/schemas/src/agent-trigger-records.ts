@@ -44,6 +44,7 @@ export const AgentTriggerRecordSchema = z.object({
   // that had already run kept reading as Active. Present only when true, and
   // it outranks `status` on every surface.
   done: z.boolean().optional(),
+  retiredAt: z.string().datetime().optional(),
   createdAt: TimestampSchema,
   updatedAt: TimestampSchema,
 })

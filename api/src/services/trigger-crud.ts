@@ -370,7 +370,7 @@ export const listAgentTriggerDeliveries = async (
   limit: number,
 ): Promise<AgentTriggerDeliveryRecord[]> => {
   const deliveries = await prisma.agentTriggerDelivery.findMany({
-    where: { trigger: agentTriggerScopeWhere(scope) },
+    where: { trigger: agentTriggerScopeWhere(scope, true) },
     include: {
       run: {
         select: { id: true, status: true },
