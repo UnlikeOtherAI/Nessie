@@ -1,3 +1,4 @@
+import { INITIAL_TRIGGER_LAUNCH_REVISION } from '@nessie/db'
 import { registerMessageDeliverySubscriptions } from './worker-subscriptions-message-delivery.js'
 import { registerContentIndexingSubscriptions } from './worker-subscriptions-content-indexing.js'
 import { deliverClientTaskReminder } from '@nessie/team-admin'
@@ -428,7 +429,8 @@ subscribe(
 subscribe(
   'trigger.event.dispatch',
   async (job) => {
-    const payload = TriggerEventDispatchJobPayloadSchema.parse(job.payload)
+    const parsed = TriggerEventDispatchJobPayloadSchema.parse(job.payload)
+    const payload = { ...parsed, eventPosition: parsed.eventPosition ?? INITIAL_TRIGGER_LAUNCH_REVISION }
     await dispatchEventTriggers(prisma, payload, {}, deps.humanAuthorityAdmission, job.id)
   },
   {
@@ -441,7 +443,8 @@ subscribe(
 subscribe(
   TRIGGER_WEBHOOK_DISPATCH_TOPIC,
   async (job) => {
-    const payload = TriggerWebhookDispatchJobPayloadSchema.parse(job.payload)
+    const parsed = TriggerWebhookDispatchJobPayloadSchema.parse(job.payload)
+    const payload = { ...parsed, eventPosition: parsed.eventPosition ?? INITIAL_TRIGGER_LAUNCH_REVISION }
     await dispatchWebhookTrigger(prisma, payload, deps.humanAuthorityAdmission)
   },
   {

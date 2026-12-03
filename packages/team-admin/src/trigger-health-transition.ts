@@ -34,7 +34,13 @@ export type TriggerHealthTransition = {
 
 export const recordTriggerHealthFailureInTransaction = async (
   tx: Prisma.TransactionClient,
-  input: { error: ClassifiedTriggerHealthError; triggerId: string; onlyActive?: boolean; expectedConfig?: unknown },
+  input: {
+    error: ClassifiedTriggerHealthError
+    triggerId: string
+    onlyActive?: boolean
+    expectedConfig?: unknown
+    launchRevision?: string
+  },
 ): Promise<TriggerHealthTransition | null> => {
   const status: TriggerHealthStatus = input.error.isReauthorizable ? 'needs_reauthorization' : 'error'
   // One conditional statement, not a read followed by a write: the revision
@@ -54,6 +60,8 @@ export const recordTriggerHealthFailureInTransaction = async (
       WHERE "id" = ${input.triggerId}::uuid
         ${input.expectedConfig === undefined ? Prisma.empty
           : Prisma.sql`AND "config" = ${JSON.stringify(input.expectedConfig)}::jsonb`}
+        ${input.launchRevision === undefined ? Prisma.empty
+          : Prisma.sql`AND "launch_revision" = ${input.launchRevision}`}
         AND (${input.onlyActive !== true} OR ("enabled" = true AND "status" = 'active'::"AgentTriggerStatus"))
         AND (
           "status" <> ${status}::"AgentTriggerStatus"
@@ -62,13 +70,11 @@ export const recordTriggerHealthFailureInTransaction = async (
       RETURNING "health_revision" AS "healthRevision", "config"->>'visibilityRevision' AS "visibilityRevision"
     `,
   )
-  // The trigger is off now, so its ticket work ends with it, in this same
-  // write — the rule a person's pause follows.
-  await endTicketWorkForTrigger(tx, { triggerId: input.triggerId })
-
   const transition = rows[0]
   if (!transition) return null
   const { healthRevision, visibilityRevision } = transition
+  // Only the transition that stopped the trigger can end its ticket work.
+  await endTicketWorkForTrigger(tx, { triggerId: input.triggerId })
 
   await enqueueQueueJob(tx, {
     // One job per transition; the consumer's `UserAlert` rows are unique on
