@@ -62,7 +62,8 @@ export const dispatchAgentTrigger = async (
   const dedupeNamespace = viewer ? `manual:${viewer.organizationId}:${viewer.teamId}:${viewer.userId}` : input.source
   const dedupeKey = input.dedupeKey ? `${dedupeNamespace}:${input.dedupeKey}` : undefined
   const admittedWhere = input.operation
-    ? triggerOperationWhere(input.operation.scope, triggerRevisionWhere(input.operation.revision), withoutManualStarts) : undefined
+    ? triggerOperationWhere(input.operation.scope, triggerRevisionWhere(input.operation.revision), withoutManualStarts)
+    : undefined
 
   const loadTrigger = () =>
     prisma.agentTrigger.findFirst({
@@ -95,7 +96,10 @@ export const dispatchAgentTrigger = async (
   if (!trigger) {
     return { kind: 'rejected', reason: 'trigger_not_found' }
   }
-  const provenance = { launchRevision: trigger.launchRevision, visibilityRevision: triggerVisibilityRevision(trigger.config) ?? null }
+  const provenance = {
+    launchRevision: trigger.launchRevision,
+    visibilityRevision: triggerVisibilityRevision(trigger.config) ?? null,
+  }
 
   if (!trigger.enabled || trigger.status !== 'active') {
     return { kind: 'rejected', reason: 'trigger_paused' }
