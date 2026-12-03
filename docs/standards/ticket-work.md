@@ -309,6 +309,7 @@ access. Its deliveries and ticket work history retain their original trigger
 reference. Work teardown attributes the action to the person who took it.
 
 Assignment captures its matching rules even when they are paused and no work exists.
-A retired rule stays visible by name on the ticket and in its configured board
-columns. A replacement rule applies to new assignments. An assignment made
-without a configured rule says so on the ticket.
+Open the board in Cards or List view to see the paused or removed rule on the
+assigned ticket. The ticket details show the same reason. A configured column
+pickup still has its own column badge. A replacement rule applies to new assignments.
+An assignment made without a configured rule says so on the ticket.
