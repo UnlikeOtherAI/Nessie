@@ -4,7 +4,7 @@ import type { sourceFetchJson } from '@nessie/board-sources'
 import { PR_URL, readTicketPullRequest, repositorySource } from './ticket-work-github-read.js'
 import { ticketWorkSessionOriginsOf } from '@nessie/executor-manage'
 import {
-  isJsonRecord, resolvePrivateTicketWorkAuthority, runCarriesDisclosureBasis,
+  carryPrivateTicketOwnerGrant, isJsonRecord, resolvePrivateTicketWorkAuthority, runCarriesDisclosureBasis,
   type EncryptionKeyRingInput, type HumanAuthorityAdmission, type PrivateTicketOwnerGrant,
 } from '@nessie/runtime'
 import {
@@ -261,9 +261,12 @@ export const checkTicketDelivery = async (
   })
   if (!checked.approval || !merge) return { success: checked.success === true, output: checked.message ?? 'Merge is unconfirmed.' }
   const { approval } = checked
+  const actor = work.agent.visibility === 'private' && trigger.ownerGrant
+    ? carryPrivateTicketOwnerGrant(deps.actor, trigger.ownerGrant) : deps.actor
+  if (!actor) return { success: false, output: 'Private ticket authority changed. Read the ticket again.' }
   const resultMove = await moveProjectTaskToColumn(prisma, {
     taskId: work.taskId, organizationId: scope.organizationId, columnId, actorId: null, agentId: scope.agentId,
-    unattended: true, origin: { kind: 'agent', agentId: scope.agentId, runId: scope.runId }, actorContext: deps.actor,
+    unattended: true, origin: { kind: 'agent', agentId: scope.agentId, runId: scope.runId }, actorContext: actor,
   }, undefined, {
     workId: work.id, evidence: { ...merge, reviewedHead: target.head, reviewerSessionId: sessionId,
       reviewTurn: approval.turn, reviewerPolicyVersion: approval.policy!, checks: approval.checks!,
