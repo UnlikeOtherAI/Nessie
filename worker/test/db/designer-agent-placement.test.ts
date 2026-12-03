@@ -165,7 +165,7 @@ runDatabaseTest('project_create, agent_list and agent_trigger_create hand back l
   assert.equal(
     triggers.outputPreview,
     `- [Night sweep](/admin/automations/triggers/${trigger.id}) | type=manual | status=active | enabled=true`
-    + ' | visibility=team',
+    + ' | visibility=team\nOpen your private conversation with Agent Designer or use Automations to manage private triggers.',
   )
   const paused = await runAgentTriggerUpdateTool(context, {
     enabled: false,

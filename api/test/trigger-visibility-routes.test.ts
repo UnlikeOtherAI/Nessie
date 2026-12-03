@@ -366,9 +366,9 @@ databaseTest('a private trigger is its owner\'s and runs as them; a team-wide on
         assert.equal((await stored(signed.id)).createdByUserId, undefined)
       }
       const replacement = randomUUID()
-      const replaced = await updateSigned(replacement)
-      assert.equal(replaced.statusCode, 200, replaced.body)
-      assert.equal(replaced.json().data.hasWebhookSigningSecret, true)
+      const signedResponse = await updateSigned(replacement)
+      assert.equal(signedResponse.statusCode, 200, signedResponse.body)
+      assert.equal(signedResponse.json().data.hasWebhookSigningSecret, true)
       assert.equal((await prisma.agentTrigger.findUniqueOrThrow({ where: { id: signed.id } })).signingSecret, replacement)
     } finally {
       await app.close()

@@ -76,7 +76,7 @@ const runTool = async (connection: McpConnection, tool: McpToolDefinition, input
     const result = toolResult(payload)
     if (!tool.outputSchema || result.isError) return result
     const structuredContent = z.object(tool.outputSchema).parse(payload)
-    return { ...result, structuredContent }
+    return { ...toolResult(structuredContent), structuredContent }
   } catch (error) {
     if (error instanceof McpScopeError) {
       return toolResult({ error: error.message, scope: error.required }, true)
