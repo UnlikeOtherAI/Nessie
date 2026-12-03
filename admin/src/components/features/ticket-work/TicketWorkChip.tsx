@@ -191,7 +191,7 @@ export const TicketWorkChip = ({ taskId }: { taskId: string }) => {
   // A refused move back is said on the parked work's own row, not twice.
   const skipOnRow = records.some((record) => refusedReentryOf(record, lastSkip) !== null)
   if (records.length === 0 && delegated.length === 0 && !lastSkip && history.length === 0
-    && inactiveTriggers.length === 0 && startableTriggers.length === 0) return null
+    && inactiveTriggers.length === 0 && startableTriggers.length === 0 && !data?.noAssignmentTrigger) return null
   return (
     <section aria-label={t('ticket.workUi.ariaLabel')} className="grid gap-2">
       {startableTriggers.map((trigger) => (
@@ -205,10 +205,11 @@ export const TicketWorkChip = ({ taskId }: { taskId: string }) => {
       ))}
       {start.isError ? <p role="alert">{formErrorMessage(start.error, t('detail.fireFailed'))}</p> : null}
       {start.isSuccess && startableTriggers.length > 0 ? <p role="status">{t('detail.ticketStartQueued')}</p> : null}
+      {data?.noAssignmentTrigger ? <p className="text-xs">{t('detail.noAssignmentTrigger')}</p> : null}
       {inactiveTriggers.map((trigger) => (
         <div className="flex items-center gap-1.5 text-sm" key={trigger.id}>
           <FontAwesomeIcon aria-hidden icon={faXmark} className="text-[color:var(--danger-text)]" />
-          <span>{trigger.name} · {t('status.paused')}</span>
+          <span>{trigger.name} · {t(trigger.removed ? 'detail.ticketTriggerRemoved' : 'status.paused')}</span>
         </div>
       ))}
       {delegated.map((record, index) => (

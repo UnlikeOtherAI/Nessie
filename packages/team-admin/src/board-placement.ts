@@ -197,7 +197,7 @@ export const resolveProjectTaskDetailPlacement = async (
  * is why "the ticket's labels" and "its board's labels" are the same set.
  */
 export const resolveTaskHomeBoard = async (
-  db: PrismaClient | Prisma.TransactionClient,
+  db: Pick<Prisma.TransactionClient, 'board'>,
   task: { projectId: string | null; boardId: string | null },
 ): Promise<BoardRef | null> => {
   if (!task.projectId) return null

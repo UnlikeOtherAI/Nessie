@@ -91,7 +91,7 @@ const startTicketWork = async (
   await lockBoardResearchAgent(tx, trigger.agentId)
   const active = await tx.agentTrigger.findFirst({
     where: { id: trigger.id, retiredAt: null, enabled: true, status: 'active' },
-    select: { ticketEventsAfter: true },
+    select: { ticketEventsAfter: true, createdAt: true },
   })
   if (!active || (active.ticketEventsAfter && event.createdAt <= active.ticketEventsAfter)) {
     return { outcome: 'refused', reason: 'no_longer_applies' }
@@ -121,7 +121,7 @@ const startTicketWork = async (
   const columnId = await lockTicketColumn(tx, task.id)
   const current = await tx.task.findUnique({
     where: { id: task.id }, select: {
-      assigneeAgentId: true, typeId: true, assignmentRevision: true, projectId: true, boardId: true,
+      assigneeAgentId: true, assignmentTriggerIds: true, typeId: true, assignmentRevision: true, projectId: true, boardId: true,
       externalLink: { select: { localAgentAssignment: true, remoteAssigneeExternalId: true } },
     },
   })
@@ -139,7 +139,9 @@ const startTicketWork = async (
       return { outcome: 'refused', reason: 'no_longer_applies' }
     }
   }
-  const assigned = trigger.config.onAssignment && current?.assigneeAgentId === trigger.agentId
+  const binding = current?.assignmentTriggerIds
+  const matchesBinding = Array.isArray(binding) ? binding.includes(trigger.id) : active.createdAt <= event.createdAt
+  const assigned = matchesBinding && trigger.config.onAssignment && current?.assigneeAgentId === trigger.agentId
     && (assignmentStart || (event.eventType === 'created' && current.assignmentRevision === 0))
   // A delayed assignment must never start the former assignee, even when
   // the ticket also happens to be in that trigger's pickup column.

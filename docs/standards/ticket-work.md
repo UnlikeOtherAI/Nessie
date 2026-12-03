@@ -262,3 +262,8 @@ duplicate live work. The request does not change the assignment or the rule.
 Deleting a ticket trigger retires it and ends its live work and standing machine
 access. Its deliveries and ticket work history retain their original trigger
 reference. Work teardown attributes the action to the person who took it.
+
+Assignment captures its matching rules even when they are paused and no work exists.
+A retired rule stays visible by name on the ticket and in its configured board
+columns. A replacement rule applies to new assignments. An assignment made
+without a configured rule says so on the ticket.

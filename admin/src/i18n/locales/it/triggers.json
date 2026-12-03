@@ -66,6 +66,8 @@
     "stopped": "Questa programmazione si è interrotta",
     "takeOver": "Prendi il controllo e autorizza di nuovo",
     "fired": "Trigger attivato: l’esecuzione appare nelle consegne recenti qui sotto.",
+    "ticketTriggerRemoved": "Trigger rimosso",
+    "noAssignmentTrigger": "Non era configurato alcun trigger per questa assegnazione.",
     "ticketStartQueued": "L’avvio del ticket è in coda.",
     "deleteTicketWarning": "L’automazione dei ticket si arresta e la cronologia del lavoro viene conservata.",
     "deleteWarning": "L’eliminazione è definitiva. Un trigger con cronologia delle consegne non può essere eliminato; mettilo in pausa.",
