@@ -232,7 +232,7 @@ dbTest('the selected-team MCP requester and resolver use the destination noteboo
   const teamId = f.resolver.tenant.teamId!
   const ambient = await prisma.project.create({ data: { organizationId: s.organizationId, teamId, name: 'Pairing project' } })
   const owner = await prisma.agent.create({ data: { organizationId: s.organizationId, teamId, name: 'Notebook owner',
-    ownerUserId: s.userId } })
+    ownerUserId: s.userId, visibility: 'private' } })
   requester.actorContext = { ...requester.actorContext,
     tenant: { ...f.resolver.tenant, projectId: parseProjectId(ambient.id) },
     actionContext: { ...requester.actorContext.actionContext, uoaIdentity: identity } }
@@ -275,6 +275,32 @@ dbTest('the selected-team MCP requester and resolver use the destination noteboo
     const reviewedVersion = draft.latestVersion!.id
     assert.notEqual(reviewedVersion, draft.publishedVersionId)
     assert.equal(draft.publishedVersionId, f.page.latestVersion!.id)
+
+    // Core instructions require a destination approval grant as well as the private agent's edit authority.
+    assert.deepEqual(await request(), { error: 'Knowledge base access denied: NO_MATCHING_ALLOW' })
+    const grant = await rule('agent', owner.id, 'deny')
+    assert.deepEqual(await request(), { error: 'Knowledge base access denied: EXPLICIT_DENY' })
+    await prisma.policyRule.update({ where: { id: grant.id }, data: { effect: 'allow' } })
+
+    const beforeTransfer = await f.ask()
+    const notebookMember = await prisma.knowledgeSpaceMember.create({ data: {
+      organizationId: s.organizationId, spaceId: s.spaceId, userId: s.userId,
+    } })
+    const newOwner = await prisma.user.create({ data: { uoaSub: randomUUID() } })
+    try {
+      await prisma.agent.update({ where: { id: owner.id }, data: { ownerUserId: newOwner.id } })
+      // The former owner retains both notebook write access and the agent-scoped approval grant.
+      const refused = await request()
+      assert.equal('code' in refused && refused.code, 'AGENT_EDIT_PRIVATE_OWNER_ONLY', JSON.stringify(refused))
+      await f.resolve(beforeTransfer, requester.humanAuthority)
+      const receipt = await prisma.approvalRequest.findUniqueOrThrow({ where: { id: beforeTransfer } })
+      assert.equal(receipt.documentPublicationOutcome, 'denied')
+      assert.equal((await f.read()).publishedVersionId, draft.publishedVersionId)
+    } finally {
+      await prisma.agent.update({ where: { id: owner.id }, data: { ownerUserId: s.userId } })
+      await prisma.user.delete({ where: { id: newOwner.id } })
+      await prisma.knowledgeSpaceMember.delete({ where: { id: notebookMember.id } })
+    }
 
     const next = await f.ask()
     assert.equal(await f.ask(), next)
