@@ -294,7 +294,8 @@ export const updateMailboxConnection = async (
       countRateLimitHit(prisma, { bucket, rule, keyHash: rateLimitKeyHash(bucket, identity) }))
     const person = input.actor.userId
     const personBudget = await checkProofRate('mailbox.edit.proof.person', PROOFS_PER_PERSON, person)
-    const mailboxBudget = await checkProofRate('mailbox.edit.proof.mailbox', PROOFS_PER_MAILBOX, `${person}:${connection.id}`)
+    const mailboxBudget = await checkProofRate(
+      'mailbox.edit.proof.mailbox', PROOFS_PER_MAILBOX, `${person}:${connection.id}`)
     if (personBudget.limited || mailboxBudget.limited) {
       throw new MailboxConnectionError('rate_limited',
         'Too many sign-in checks for this mailbox. Try again in a few minutes.')

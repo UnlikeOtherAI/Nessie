@@ -336,10 +336,12 @@ const noCrm = (prisma: PrismaClient) => ({ ...prisma,
   commsCrmAuthority: { findUnique: async () => { throw new Error('This family needs no CRM binding') } },
 }) as unknown as PrismaClient
 
-test('nested Clients writes require the original author’s exact request in a Personal Assistant conversation', async () => {
+test('nested Clients writes in a Personal Assistant conversation require the author’s exact request', async () => {
   const f = familyCall('clients_workspace_change', { action: 'tool_write', name: 'nessie_clients_crm_record_update',
     arguments: { name: 'Friday desk' } })
-  const prisma = { ...f.prisma, agent: { findUnique: async () => ({ agentKind: 'personal_assistant' }) } } as PrismaClient
+  const prisma = { ...f.prisma,
+    agent: { findUnique: async () => ({ agentKind: 'personal_assistant' }) },
+  } as PrismaClient
   f.current.request.content = 'Rename the Clients record to Friday desk.'
   const admission = await f.mint({ prisma })
   assert.equal(admission.status, 'authorized')
