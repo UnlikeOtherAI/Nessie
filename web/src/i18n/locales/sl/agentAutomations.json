@@ -87,6 +87,7 @@
       "Odprite dnevnik razmišljanja v pogovoru in preverite, kateri sprožilec je začel izvajanje, če imate dostop do njega."
     ]
   },
+  "connectedSourceDoorways": "Če imate dostop do vira, ga odprite na agentovem zavihku Sprožilci ali v razdelku Zagnal pri zagonu.",
   "oneTimeStarts": {
     "title": "Enkratni zagoni",
     "text": "Zagon opravila ali nameščenega delovnega toka zabeleži enkratno dostavo v razdelku Skrbništvo → Avtomatizacije. Odprite ročni sprožilec, da jo vidite. Rezultat in začeta opravila najdete v prvotnem zagonu. Običajno sporočilo v klepetu ne potrebuje sprožilca."

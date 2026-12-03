@@ -87,6 +87,7 @@
       "Buka log proses berpikir di percakapan untuk melihat pemicu yang memulai proses, jika Anda memiliki akses ke pemicu itu."
     ]
   },
+  "connectedSourceDoorways": "Jika Anda memiliki akses ke sumber, buka dari tab Pemicu agen atau dari bagian Dimulai oleh pada eksekusi.",
   "oneTimeStarts": {
     "title": "Mulai satu kali",
     "text": "Menjalankan tugas atau alur kerja yang terpasang mencatat pengiriman satu kali di Admin → Otomatisasi. Buka pemicu manual untuk melihatnya. Lihat proses awal untuk mengetahui hasil dan pekerjaan yang dimulainya. Pesan chat biasa tidak memerlukan pemicu."

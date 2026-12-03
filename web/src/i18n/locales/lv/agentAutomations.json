@@ -87,6 +87,7 @@
       "Atveriet sarunas domāšanas gaitas žurnālu, lai redzētu, kurš palaidējs sāka izpildi, ja jums tam ir piekļuve."
     ]
   },
+  "connectedSourceDoorways": "Ja jums ir piekļuve avotam, atveriet to aģenta cilnē Trigeri vai izpildes sadaļā Sāka.",
   "oneTimeStarts": {
     "title": "Vienreizēja palaišana",
     "text": "Palaižot uzdevumu vai instalētu darbplūsmu, sadaļā Administrēšana → Automatizācija tiek reģistrēta vienreizēja piegāde. Atveriet manuālo palaidēju, lai to redzētu. Sākotnējā izpildē redzams rezultāts un tās sāktie darbi. Parastai tērzēšanas ziņai palaidējs nav vajadzīgs."

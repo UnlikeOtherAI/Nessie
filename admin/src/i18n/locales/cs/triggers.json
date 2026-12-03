@@ -1004,6 +1004,8 @@
     }
   },
   "managedSource": {
+    "title": "Připojené zdroje",
+    "guestBooking": "Rezervace hostů",
     "responder": "Agent pro odpovědi v Klientech",
     "service": "Požadavek na službu v Klientech",
     "inbound": "Příchozí e-mail agenta"

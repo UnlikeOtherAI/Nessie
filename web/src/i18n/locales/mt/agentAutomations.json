@@ -87,6 +87,7 @@
       "Iftaħ ir-reġistru tal-ħsieb fil-konverżazzjoni biex tara liema skattatur beda l-eżekuzzjoni, jekk għandek aċċess għalih."
     ]
   },
+  "connectedSourceDoorways": "Jekk għandek aċċess għas-sors, iftħu mit-tab Triggers tal-aġent jew minn Started by fl-eżekuzzjoni.",
   "oneTimeStarts": {
     "title": "Bidu ta’ darba waħda",
     "text": "Meta tibda kompitu jew fluss tax-xogħol installat, titniżżel konsenja ta’ darba waħda f’Amministrazzjoni → Awtomazzjonijiet. Iftaħ l-iskattatur manwali biex taraha. Ara l-eżekuzzjoni oriġinali għar-riżultat u għax-xogħol li bdiet. Messaġġ ordinarju fiċ-chat ma jeħtieġx skattatur."

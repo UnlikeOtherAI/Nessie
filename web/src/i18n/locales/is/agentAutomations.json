@@ -87,6 +87,7 @@
       "Opnaðu hugsanaferilinn í samtalinu til að sjá hvaða kveikja ræsti keyrsluna, ef þú hefur aðgang að henni."
     ]
   },
+  "connectedSourceDoorways": "Ef þú hefur aðgang að upprunanum geturðu opnað hann á flipanum Kveikjur hjá fulltrúanum eða undir Ræst af í keyrslunni.",
   "oneTimeStarts": {
     "title": "Einskiptisræsingar",
     "text": "Þegar þú ræsir verkefni eða uppsett verkflæði skráist einskiptisafhending undir Stjórnun → Sjálfvirkni. Opnaðu handvirku kveikjuna til að sjá færsluna. Skoðaðu upphaflegu keyrsluna til að sjá niðurstöðuna og verkin sem hún ræsti. Venjuleg spjallskilaboð þurfa enga kveikju."

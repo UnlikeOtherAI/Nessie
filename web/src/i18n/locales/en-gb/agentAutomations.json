@@ -87,6 +87,7 @@
       "Open the thought log in the conversation to see which trigger started the run, if you can access it."
     ]
   },
+  "connectedSourceDoorways": "If you have access to a connected source, open it from the agent’s Triggers tab or from Started by on the run.",
   "oneTimeStarts": {
     "title": "One-time starts",
     "text": "Starting a to-do or an installed workflow records a one-time delivery in Admin → Automations. Open the manual trigger to see the delivery. Follow the original run for its result and any work it started. Sending an ordinary chat message needs no trigger."

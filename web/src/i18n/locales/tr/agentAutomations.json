@@ -87,6 +87,7 @@
       "Çalışmayı hangi tetikleyicinin başlattığını görmek için konuşmadaki düşünce kaydını açın. Tetikleyiciye erişiminiz varsa bilgiyi görebilirsiniz."
     ]
   },
+  "connectedSourceDoorways": "Kaynağa erişiminiz varsa aracının Tetikleyiciler sekmesinden veya çalıştırmanın Başlatan bölümünden açın.",
   "oneTimeStarts": {
     "title": "Tek seferlik başlatmalar",
     "text": "Bir yapılacak işi veya kurulu iş akışını başlatmak, Yönetim → Otomasyonlar bölümünde tek seferlik bir teslim kaydeder. Teslimi görmek için manuel tetikleyiciyi açın. Sonucu ve başlatılan işleri ilk çalıştırmada görebilirsiniz. Sıradan bir sohbet mesajı tetikleyici gerektirmez."

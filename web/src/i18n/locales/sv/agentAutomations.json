@@ -87,6 +87,7 @@
       "Öppna tankeloggen i konversationen för att se vilken utlösare som startade körningen, om du har åtkomst till den."
     ]
   },
+  "connectedSourceDoorways": "Om du har åtkomst till källan kan du öppna den på agentens flik Utlösare eller under Startad av i körningen.",
   "oneTimeStarts": {
     "title": "Engångsstarter",
     "text": "När du startar en uppgift eller ett installerat arbetsflöde registreras en engångsleverans under Administration → Automatiseringar. Öppna den manuella utlösaren för att se leveransen. Resultatet och arbetet som startades finns i den ursprungliga körningen. Ett vanligt chattmeddelande kräver ingen utlösare."
