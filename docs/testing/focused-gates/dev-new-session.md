@@ -16,6 +16,10 @@ Run the database suites through Turbo with
 The real flow needs a deployed server and the owner's signed-in Codex on an
 installed Nessie Computer; these checks do not stand in for it.
 
+The browser fixture refuses an inaccessible subfolder at both widths. The
+dialog names the failed folder and sends a fresh request after the person
+corrects it, with the same task text.
+
 The focused database gate is `pnpm exec turbo run test:executor-session-starts
 --filter=@nessie/executor-manage --filter=@nessie/api`, with `DATABASE_URL`
 exported. It includes the command-result/first-inventory race: the start stays

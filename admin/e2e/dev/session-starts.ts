@@ -7,7 +7,7 @@
  *
  * - `start=ready` offers two folders; `start=<reason>` says why it cannot.
  * - `outcome=` is what the start comes to: `started` (default), `approval`,
- *   `refused` (the bridge refuses the folder) or `busy` (the assistant is busy).
+ *   `refused`, `folder-unreachable` or `busy`.
  */
 const params = new URLSearchParams(window.location.search)
 const start = params.get('start')
@@ -44,6 +44,10 @@ export const answerSessionStart = (url: string, init?: RequestInit): unknown => 
     const id = url.split('/').at(-1) ?? ''
     // The first read finds the run still on its way; the next finds its answer.
     if (sessionStarts.reads < 2) return { data: { channelId: CHANNEL, id, state: 'starting' } }
+    if (outcome === 'folder-unreachable'
+      && sessionStarts.bodies.some(body => body.id === id && body.path === 'apps/unavailable')) {
+      return { data: { channelId: CHANNEL, code: 'coding_session_folder_unreachable', id, state: 'refused' } }
+    }
     return { data: outcome === 'approval' ? { channelId: CHANNEL, id, state: 'waiting_approval' }
       : outcome === 'refused' ? { channelId: CHANNEL, code: 'coding_session_path_invalid', id, state: 'refused' }
       : { channelId: CHANNEL, id, sessionId: STARTED_SESSION, state: 'started' } }

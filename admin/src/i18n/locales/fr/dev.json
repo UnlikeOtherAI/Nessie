@@ -451,6 +451,7 @@
     },
     "refused": {
       "coding_session_root_unknown": "Cet ordinateur ne propose plus {{folder}}. Choisissez un autre dossier.",
+      "coding_session_folder_unreachable": "Cet ordinateur n’a pas pu ouvrir {{folder}}. Corrigez le sous-dossier ou choisissez un autre dossier, puis relancez la session.",
       "coding_session_root_unavailable": "{{folder}} n’est pas disponible sur cet ordinateur pour le moment.",
       "coding_session_path_invalid": "Ce sous-dossier n’existe pas dans {{folder}}.",
       "coding_session_quota_exceeded": "Cet ordinateur exécute déjà autant de sessions qu’il le permet. Fermez-en une et réessayez.",

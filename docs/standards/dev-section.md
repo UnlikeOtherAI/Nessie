@@ -180,6 +180,10 @@ the computer does not exist. A computer that cannot take one — offline, paused
 by its owner, coding sessions off, no Codex, no folders — says which in a line
 on the page instead of offering the button.
 
+If the computer cannot open the requested folder, the dialog names the
+folder and keeps the task text. Edit the subfolder or choose another
+reviewed folder, then press **Start** to make a fresh request.
+
 A start is not a second way to reach the computer. It is the person asking
 their own Personal Assistant, in its home conversation, through the same
 launch the composer's Run on executor makes (`launchExecutorRun`):

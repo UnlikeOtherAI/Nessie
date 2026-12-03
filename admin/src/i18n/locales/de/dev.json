@@ -451,6 +451,7 @@
     },
     "refused": {
       "coding_session_root_unknown": "Dieser Computer bietet {{folder}} nicht mehr an. Wählen Sie einen anderen Ordner.",
+      "coding_session_folder_unreachable": "Dieser Computer konnte {{folder}} nicht öffnen. Korrigiere den Unterordner oder wähle einen anderen Ordner und starte die Sitzung erneut.",
       "coding_session_root_unavailable": "{{folder}} ist auf diesem Computer gerade nicht verfügbar.",
       "coding_session_path_invalid": "Dieser Unterordner existiert in {{folder}} nicht.",
       "coding_session_quota_exceeded": "Auf diesem Computer laufen bereits so viele Sitzungen, wie er zulässt. Schließen Sie eine und versuchen Sie es erneut.",
