@@ -5,7 +5,7 @@
     "items": [
       "<strong>Demana-ho a la conversa.</strong> Digues a un agent què ha de fer i quan —«cada dilluns a les 8:00, resumeix les incidències de la setmana passada»— i ell mateix en desarà la programació.",
       "Pàgina d’un agent → <strong>Disparadors</strong>: tot el que desperta aquest agent, amb les programacions d’una sola vegada que ja s’han executat enumerades a <strong>Fet</strong>. <strong>Demana … una programació nova</strong> obre la conversa amb l’agent, que pot configurar una programació ell mateix; <strong>Afegeix un disparador tu mateix</strong> obre el formulari per a qualsevol tipus de disparador.",
-      "<strong>Admin</strong> → <strong>Automatitzacions</strong> → <strong>Programacions i disparadors</strong>: tots els disparadors de l'equip, amb filtres per agent, projecte, tipus i estat.",
+      "<strong>Admin</strong> → <strong>Automatitzacions</strong> → <strong>Programacions i disparadors</strong> — els disparadors als quals tens accés, amb filtres per agent, projecte, tipus i estat.",
       "La conversa amb el teu <strong>Assistent personal</strong> → <strong>Disparadors</strong>: els disparadors que has configurat per al teu assistent. Només els veus tu.",
       "En un canal, obre <strong>Detalls</strong> → <strong>Automatitzacions</strong> per veure què està configurat per a aquest canal.",
       "La configuració de columnes d'un tauler de projecte, una carpeta de documents i la configuració de correu d'una bústia ofereixen els disparadors que hi pertoquen: canvi de tasca, canvi de document i correu rebut."
@@ -49,11 +49,12 @@
   "visibility": {
     "title": "Privat o per a tot l'equip",
     "items": [
-      "Quan afegeixes un disparador a un agent compartit, <strong>Per a qui és</strong> et demana que triïs <strong>Privat</strong> o <strong>Per a tot l'equip</strong>. Una programació nova comença com a privada; un webhook, un esdeveniment o un disparador manual comença per a tot l'equip. Pots canviar la tria més endavant a l'editor del disparador.",
+      "Tria la visibilitat quan aparegui el camp <strong>Per a qui és</strong>. Aquesta opció no apareix als esdeveniments del catàleg ni als webhooks de Sentry. Una programació nova comença com a privada; un webhook, un esdeveniment o un disparador manual comença per a tot l'equip. Pots canviar la tria més endavant a l'editor del disparador.",
       "<strong>Privat</strong> — només tu veus el disparador i només tu el pots canviar. S'executa en nom teu, de manera que l'agent pot fer servir els fitxers i els comptes connectats als quals tu tens accés.",
-      "<strong>Per a tot l'equip</strong> — veu el disparador tothom qui pot fer servir l'agent. S'executa amb l'accés propi de l'agent a l'equip, mai amb els teus fitxers personals. Això s’aplica a les execucions automàtiques. Quan prems Executa, es fan servir els teus permisos.",
-      "Cada llista de disparadors mostra els de tot l'equip i els teus privats. Ningú més veu un disparador privat, ni tan sols un propietari o administrador de l'organització.",
-      "Els disparadors de l'Assistent personal sempre són privats. Els disparadors de <strong>Canvi de tasca</strong> i de <strong>Canvi de document</strong> sempre són per a tot l'equip."
+      "<strong>Per a tot l'equip</strong> — s'executa amb l'accés propi de l'agent a l'equip, mai amb els teus fitxers personals. Això s’aplica a les execucions automàtiques. Quan prems Executa, es fan servir els teus permisos.",
+      "Els propietaris i administradors de l’organització veuen a les llistes els disparadors d’equip als quals tenen accés i els seus privats. Ningú més veu un disparador privat, ni tan sols un propietari o administrador de l'organització.",
+      "Els disparadors de l'Assistent personal sempre són privats. Els disparadors de <strong>Canvi de tasca</strong> i de <strong>Canvi de document</strong> sempre són per a tot l'equip.",
+      "Quan fas privat un webhook genèric, la clau d’API anterior deixa de funcionar. Per a peticions sense signar, configura la clau nova a la integració que ha d’enviar les peticions. Per a peticions signades, introdueix un secret de signatura diferent en desar i configura’l a la integració."
     ]
   },
   "chat": {
@@ -70,7 +71,7 @@
       "<strong>Executa ara</strong> l’inicia a l’instant. Prem el nom del disparador per obrir la seva pàgina, on l’execució apareix a <strong>Lliuraments recents</strong>.",
       "<strong>Pausa</strong> l'atura fins que premis <strong>Reprèn</strong>. <strong>Edita</strong> el canvia. Si poses en pausa un activador de documents, les revisions en cua no començaran. Quan una programació arriba a la data de fi prevista, l’última execució programada encara es pot dur a terme.",
       "Una programació configurada per executar-se una sola vegada passa a <strong>Fet</strong> quan ha passat l’hora: una línia amb quan s’ha executat i com ha acabat. Prem la línia per obrir-la. Per tornar-la a executar, prem <strong>Edita</strong> a la seva pàgina i posa-li una hora nova; tornarà a estar entre les programacions actives.",
-      "A la pestanya <strong>Disparadors</strong> d’un agent sempre es mostren tots els disparadors actius, per sobre dels fets. La llista de fets es pagina; canvia de pàgina a la part inferior. A <strong>Automatitzacions</strong>, el filtre <strong>Fet</strong> els mostra per a tot l’equip.",
+      "A la pestanya <strong>Disparadors</strong> d’un agent sempre es mostren tots els disparadors actius, per sobre dels fets. La llista de fets es pagina; canvia de pàgina a la part inferior. A <strong>Automatitzacions</strong>, el filtre <strong>Fet</strong> mostra els disparadors acabats als quals tens accés.",
       "<strong>Elimina el disparador</strong> el suprimeix per sempre. Un disparador que ja s’ha executat no es pot suprimir; pausa’l en lloc seu.",
       "Quan una programació s’atura sola, la seva pàgina explica per què i què cal fer. <strong>Torna a autoritzar</strong> la reinicia un cop has resolt la causa."
     ]
@@ -98,7 +99,7 @@
       "<strong>Desactivat</strong> — algú l’ha pausat, o una programació repetida ha superat la seva hora <strong>Atura després de</strong>.",
       "<strong>Fet</strong> — estava configurat per executar-se una sola vegada i aquella hora ja ha passat. No s’executarà de nou tret que li donis una hora nova.",
       "<strong>Error</strong> — ha deixat d’executar-se; la seva pàgina explica per què.",
-      "<strong>Cal atenció</strong> — ja no pot demostrar en nom de qui s’executa, per exemple després d’un canvi d’inici de sessió. Torna a autoritzar-lo per reprendre’l.",
+      "<strong>Cal atenció</strong> — No s’ha pogut verificar l’autorització del disparador. Obre’l per tornar-lo a autoritzar.",
       "<strong>En curs</strong>, <strong>Reeixit</strong>, <strong>Fallit</strong>, <strong>Cancel·lat</strong> — què fa la seva última execució, o com ha acabat."
     ]
   },

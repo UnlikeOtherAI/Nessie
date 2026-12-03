@@ -5,7 +5,7 @@
     "items": [
       "<strong>Ask in the conversation.</strong> Tell an agent what to do and when — “every Monday at 8:00, summarize last week’s tickets” — and it saves the schedule itself.",
       "An agent’s page → <strong>Triggers</strong>: everything that wakes this agent, with one-off schedules that have already run listed under <strong>Done</strong>. <strong>Ask … for a new schedule</strong> opens your conversation with the agent, which can set up a schedule itself; <strong>Add a trigger yourself</strong> opens the form for any kind of trigger.",
-      "<strong>Admin</strong> → <strong>Automations</strong> → <strong>Schedules and triggers</strong>: every trigger in the team, with filters by agent, project, type and status.",
+      "<strong>Admin</strong> → <strong>Automations</strong> → <strong>Schedules and triggers</strong> — triggers you can access, with filters by agent, project, type and status.",
       "Your <strong>Personal Assistant</strong> conversation → <strong>Triggers</strong>: the triggers you set up for your own assistant. Only you see them.",
       "In a channel, open <strong>Details</strong> → <strong>Automations</strong> to see what is set up for that channel.",
       "A project board’s column settings, a document folder and a mailbox’s email settings offer the triggers that belong there: ticket change, document change and email received."
@@ -49,11 +49,12 @@
   "visibility": {
     "title": "Private or team-wide",
     "items": [
-      "When you add a trigger to a shared agent, <strong>Who it is for</strong> asks you to choose <strong>Private</strong> or <strong>Team-wide</strong>. A new schedule starts as private; a webhook, an event or a manual trigger starts as team-wide. You can change the choice later in the trigger’s editor.",
+      "On a shared agent, choose <strong>Private</strong> or <strong>Team-wide</strong> when <strong>Who it is for</strong> appears. Catalog events and Sentry webhooks are always team-wide. The default is Private for schedules and intervals. Generic webhooks, open events and manual triggers start as Team-wide. You can change the choice later in the trigger’s editor.",
       "<strong>Private</strong> — only you see the trigger and only you can change it. It runs as you, so the agent can use the files and connected accounts you can.",
-      "<strong>Team-wide</strong> — everyone who can use the agent sees the trigger. It runs with the agent’s own access in the team, never with your personal files. That applies to automatic runs. When you press Run, the run uses your access.",
-      "Every list of triggers shows the team-wide ones and your own private ones. Nobody else sees a private trigger, not even an organization owner or admin.",
-      "A Personal Assistant’s triggers are always private. <strong>Ticket change</strong> and <strong>Document change</strong> triggers are always team-wide."
+      "<strong>Team-wide</strong> — automatic runs use the agent’s access to the team’s resources. If you press <strong>Run now</strong>, the run uses your access.",
+      "Organization owners and admins see team-wide triggers they can access and their own private triggers in the trigger lists. Nobody else sees a private trigger, not even an organization owner or admin.",
+      "A Personal Assistant’s triggers are always private. <strong>Ticket change</strong> and <strong>Document change</strong> triggers are always team-wide.",
+      "Making a generic webhook private replaces its API key. For unsigned requests, update the intended sender with the new key. For signed requests, enter a different signing secret when you save and configure that secret on the sender."
     ]
   },
   "chat": {
@@ -70,7 +71,7 @@
       "<strong>Run now</strong> starts it at once. Press the trigger’s name to open its page, where the run appears under <strong>Recent deliveries</strong>.",
       "<strong>Pause</strong> stops it until you press <strong>Resume</strong>. <strong>Edit</strong> changes it. Pausing a document trigger stops queued reviews from starting. When a schedule ends at its set time, its last scheduled run can still go ahead.",
       "A schedule set to run once moves under <strong>Done</strong> when its time has passed: one line with when it ran and how it ended. Press the line to open it. To run it again, press <strong>Edit</strong> on its page and give it a new time; it goes back among the live schedules.",
-      "On an agent’s <strong>Triggers</strong> tab the live triggers are always all shown, above the done ones. The done list is paged; change pages at the bottom. In <strong>Automations</strong>, the <strong>Done</strong> filter shows them for the whole team.",
+      "On an agent’s <strong>Triggers</strong> tab, live triggers appear above completed schedules. Change pages at the bottom of the completed list. In <strong>Automations</strong>, use <strong>Done</strong> to filter for completed schedules you can access.",
       "<strong>Delete trigger</strong> removes it for good. A trigger that has already run cannot be deleted; pause it instead.",
       "When a schedule stops by itself, its page says why and what to do. <strong>Reauthorize</strong> starts it again once you have fixed the cause."
     ]
@@ -98,7 +99,7 @@
       "<strong>Turned off</strong> — somebody paused it, or a repeating schedule passed its <strong>Stop after</strong> time.",
       "<strong>Done</strong> — it was set to run once and that time has passed. It will not run again unless you give it a new time.",
       "<strong>Error</strong> — it has stopped running; its page says why.",
-      "<strong>Needs attention</strong> — it can no longer prove who it runs as, for example after a sign-in changed. Reauthorize it to resume.",
+      "<strong>Needs attention</strong> — Nessie could not verify the trigger’s authorization. Open it to reauthorize it.",
       "<strong>Running</strong>, <strong>Succeeded</strong>, <strong>Failed</strong>, <strong>Canceled</strong> — what its latest run is doing, or how it ended."
     ]
   },

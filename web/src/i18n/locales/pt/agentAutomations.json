@@ -5,7 +5,7 @@
     "items": [
       "<strong>Pergunte na conversa.</strong> Diga a um agente o que deve fazer e quando — «todas as segundas às 8:00, resuma os tickets da semana passada» — e ele guarda o agendamento por si.",
       "Página de um agente → <strong>Gatilhos</strong>: tudo o que acorda este agente, com os agendamentos de uma só vez já executados listados em <strong>Concluídos</strong>. <strong>Pedir … um novo agendamento</strong> abre a sua conversa com o agente, que pode configurar um agendamento sozinho; <strong>Adicionar gatilho manualmente</strong> abre o formulário para qualquer tipo de gatilho.",
-      "<strong>Admin</strong> → <strong>Automatizações</strong> → <strong>Agendamentos e gatilhos</strong>: todos os gatilhos da equipa, com filtros por agente, projeto, tipo e estado.",
+      "<strong>Admin</strong> → <strong>Automatizações</strong> → <strong>Agendamentos e gatilhos</strong> — os gatilhos a que tem acesso, com filtros por agente, projeto, tipo e estado.",
       "A sua conversa com o <strong>Assistente Pessoal</strong> → <strong>Gatilhos</strong>: os gatilhos que configurou para o seu próprio assistente. Só você os vê.",
       "Na conversa, abra <strong>Detalhes</strong> → <strong>Automações</strong> para ver o que está configurado nesse canal.",
       "As definições de coluna de um quadro de projeto, uma pasta de documentos e as definições de email de uma caixa de correio oferecem os gatilhos que pertencem a cada um: alteração de ticket, alteração de documento e email recebido."
@@ -49,11 +49,12 @@
   "visibility": {
     "title": "Privado ou para toda a equipa",
     "items": [
-      "Quando adiciona um gatilho a um agente partilhado, <strong>Para quem é</strong> pede-lhe que escolha <strong>Privado</strong> ou <strong>Para toda a equipa</strong>. Um novo agendamento começa como privado; um webhook, um evento ou um gatilho manual começa para toda a equipa. Pode alterar a escolha mais tarde no editor do gatilho.",
+      "Escolha a visibilidade quando aparecer o campo <strong>Para quem é</strong>. Os eventos do catálogo e os webhooks do Sentry têm visibilidade fixa. Um novo agendamento começa como privado; um webhook, um evento ou um gatilho manual começa para toda a equipa. Pode alterar a escolha mais tarde no editor do gatilho.",
       "<strong>Privado</strong> — só você vê o gatilho e só você o pode alterar. É executado em seu nome, pelo que o agente pode usar os ficheiros e as contas ligadas a que você tem acesso.",
-      "<strong>Para toda a equipa</strong> — todas as pessoas que podem usar o agente veem o gatilho. É executado com o acesso próprio do agente na equipa, nunca com os seus ficheiros pessoais. Isto aplica-se a execuções automáticas. Quando clica em Executar, são usadas as suas permissões.",
-      "Cada lista de gatilhos mostra os de toda a equipa e os seus privados. Mais ninguém vê um gatilho privado, nem mesmo um proprietário ou administrador da organização.",
-      "Os gatilhos do Assistente Pessoal são sempre privados. Os gatilhos de <strong>Alteração de ticket</strong> e de <strong>Alteração de documento</strong> são sempre para toda a equipa."
+      "<strong>Para toda a equipa</strong> — é executado com o acesso próprio do agente na equipa, nunca com os seus ficheiros pessoais. Isto aplica-se a execuções automáticas. Quando clica em Executar, são usadas as suas permissões.",
+      "Os proprietários e administradores da organização veem nas listas os gatilhos de equipa a que têm acesso e os seus próprios gatilhos privados. Mais ninguém vê um gatilho privado, nem mesmo um proprietário ou administrador da organização.",
+      "Os gatilhos do Assistente Pessoal são sempre privados. Os gatilhos de <strong>Alteração de ticket</strong> e de <strong>Alteração de documento</strong> são sempre para toda a equipa.",
+      "Ao tornar privado um webhook genérico, a chave de API é substituída. Para pedidos não assinados, configure a nova chave na integração que deve enviar os pedidos. Para pedidos assinados, introduza um segredo de assinatura diferente ao guardar e configure-o também no remetente."
     ]
   },
   "chat": {
@@ -70,7 +71,7 @@
       "<strong>Executar agora</strong> inicia-o de imediato. Carregue no nome do gatilho para abrir a sua página, onde a execução aparece em <strong>Entregas recentes</strong>.",
       "<strong>Pausar</strong> para-o até carregar em <strong>Retomar</strong>. <strong>Editar</strong> altera-o. Ao colocar em pausa um acionador de documentos, as revisões em espera deixam de poder começar. Quando um agendamento chega ao fim previsto, a última execução agendada ainda pode ocorrer.",
       "Um agendamento definido para executar uma vez passa para <strong>Concluídos</strong> quando a hora tiver passado: uma linha com a hora em que correu e como terminou. Carregue na linha para a abrir. Para a executar de novo, carregue em <strong>Editar</strong> na página e indique uma nova hora; volta então a ficar entre os agendamentos ativos.",
-      "No separador <strong>Gatilhos</strong> de um agente, os gatilhos ativos são sempre todos mostrados, acima dos concluídos. A lista de concluídos é paginada; mude de página na parte inferior. Em <strong>Automatizações</strong>, o filtro <strong>Concluídos</strong> mostra-os para toda a equipa.",
+      "No separador <strong>Gatilhos</strong> de um agente, os gatilhos ativos são sempre todos mostrados, acima dos concluídos. A lista de concluídos é paginada; mude de página na parte inferior. Em <strong>Automatizações</strong>, o filtro <strong>Concluídos</strong> apresenta os gatilhos concluídos a que tem acesso.",
       "<strong>Eliminar gatilho</strong> remove-o de forma definitiva. Um gatilho que já executou não pode ser eliminado; pause-o em vez disso.",
       "Quando um agendamento para por si próprio, a página indica porquê e o que fazer. <strong>Reautorizar</strong> volta a iniciá-lo, depois de corrigir a causa."
     ]
@@ -98,7 +99,7 @@
       "<strong>Desligado</strong> — alguém o pôs em pausa, ou um agendamento repetido ultrapassou a hora de <strong>Parar após</strong>.",
       "<strong>Concluído</strong> — estava definido para executar uma vez e essa hora já passou. Não voltará a executar-se, a menos que lhe dê uma nova hora.",
       "<strong>Erro</strong> — parou de executar; a sua página indica o motivo.",
-      "<strong>Requer atenção</strong> — já não consegue provar em nome de quem executa, por exemplo depois de alterar um início de sessão. Autorize-o de novo para retomar.",
+      "<strong>Requer atenção</strong> — Não foi possível verificar a autorização do gatilho. Abra-o para voltar a autorizá-lo.",
       "<strong>A executar</strong>, <strong>Concluída com êxito</strong>, <strong>Falhou</strong>, <strong>Cancelada</strong> — o que está a fazer a última execução, ou como terminou."
     ]
   },

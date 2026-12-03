@@ -251,7 +251,7 @@
       "Priprema ništa ne šalje. Odlaznu poštu može da čita svako u timu, ali njene poruke može da šalje samo osoba koja može da odgovara na tom kanalu.",
       "Istraživanje agenta radi na njegovom modelu i troši timske kredite, osim ako njegov model radi na vašem računaru: pogledajte <localModels>AI modeli na sopstvenim računarima</localModels>.",
       "Poruke iz Odlazne pošte su za jednu osobu. Da pošaljete istu poruku celoj listi, koristite seriju masovnih poruka: pogledajte <outreach>Masovne poruke i Odlaznu poštu</outreach>.",
-      "Agent čita Odlaznu poštu svojih kanala u svim listama, uključujući šta je poslato, da li je stiglo i da li je kupac odgovorio. Njegov planirani rad može da čita i Klijente, pa nedeljni pregled ne treba nikoga uz sebe. Zapisi klijenata u planiranom radu čitaju se kao osoba koja je napravila raspored.",
+      "Agent čita Odlaznu poštu svojih kanala u svim listama, uključujući šta je poslato, da li je stiglo i da li je kupac odgovorio. Za nedeljni pregled evidencije klijenata koristite privatni raspored. Njegov vlasnik mora imati pristup evidenciji i odobriti zadatak i mesto na kojem će agent objaviti rezultate.",
       "Odlazna pošta sadrži imejlove i tekstualne poruke. Prva poruka firmi na Facebooku ili Instagramu umesto toga odlazi iz pregledača tima, dok ste sa agentom u razgovoru projekta. Agent vam pokazuje nalog i tačne reči i šalje tek kada pristanete. Nessie vas pre slanja ne pita ponovo, zato pročitajte reči pre nego što pristanete. Šalje jednu po jednu poruku, nikada skupno niti po rasporedu. Pregledaču tima treba dozvola vlasnika ili administratora: pogledajte <browsers>Agenti sa pregledačima</browsers>."
     ]
   }

@@ -5,7 +5,7 @@
     "items": [
       "<strong>Fragen Sie in der Unterhaltung.</strong> Sagen Sie einem Agenten, was er wann tun soll – „jeden Montag um 8:00 Uhr die Tickets der letzten Woche zusammenfassen“ –, und er legt den Zeitplan selbst an.",
       "Seite eines Agenten → <strong>Trigger</strong>: alles, was diesen Agenten weckt; einmalige Zeitpläne, die bereits gelaufen sind, stehen unter <strong>Erledigt</strong>. <strong>… für einen neuen Zeitplan fragen</strong> öffnet Ihre Unterhaltung mit dem Agenten, der den Zeitplan selbst einrichten kann; <strong>Trigger selbst hinzufügen</strong> öffnet das Formular für jede Art von Trigger.",
-      "<strong>Admin</strong> → <strong>Automatisierungen</strong> → <strong>Zeitpläne und Trigger</strong>: alle Trigger des Teams, filterbar nach Agent, Projekt, Typ und Status.",
+      "<strong>Admin</strong> → <strong>Automatisierungen</strong> → <strong>Zeitpläne und Trigger</strong> — die Auslöser, auf die Sie Zugriff haben, filterbar nach Agent, Projekt, Typ und Status.",
       "Ihre Unterhaltung mit dem <strong>Personal Assistant</strong> → <strong>Trigger</strong>: die Trigger, die Sie für Ihren eigenen Assistenten eingerichtet haben. Nur Sie sehen sie.",
       "Öffnen Sie in einem Kanal <strong>Details</strong> → <strong>Automatisierungen</strong>, um zu sehen, was für diesen Kanal eingerichtet ist.",
       "Die Spalteneinstellungen eines Projekt-Boards, ein Dokumentordner und die E-Mail-Einstellungen eines Postfachs bieten die Trigger an, die dorthin gehören: Ticketänderung, Dokumentänderung und eingegangene E-Mail."
@@ -28,7 +28,7 @@
       "<strong>Ticketänderung</strong> – wenn eine Person einem Agenten ein Ticket zuweist oder es in eine Spalte für den Arbeitsbeginn verschiebt. Jedes Ticket erhält seinen eigenen Arbeits-Thread, und der Agent sendet dieser Person eine Karte <strong>Arbeit begonnen</strong> in ihrer Unterhaltung mit ihm.",
       "<strong>Dokumentänderung</strong> – nachdem eine Person ein Projektdokument gespeichert hat, das der Agent beobachtet. Er prüft die Änderung in einem Faden.",
       "<strong>E-Mail eingegangen</strong> – wenn in einem Postfach Post eintrifft: <strong>E-Mail prüfen</strong>, <strong>Antwort vorbereiten</strong> oder <strong>Automatisch antworten</strong>.",
-      "<strong>Manuell</strong> – nur wenn jemand <strong>Jetzt ausführen</strong> drückt."
+      "<strong>Manuell</strong> – nur wenn jemand <strong>Jetzt starten</strong> drückt."
     ]
   },
   "schedule": {
@@ -49,11 +49,12 @@
   "visibility": {
     "title": "Privat oder teamweit",
     "items": [
-      "Wenn Sie einem gemeinsam genutzten Agenten einen Trigger hinzufügen, fragt <strong>Für wen er ist</strong>, ob er <strong>Privat</strong> oder <strong>Teamweit</strong> ist. Ein neuer Zeitplan beginnt als privat; ein Webhook, ein Ereignis oder ein manueller Trigger beginnt als teamweit. Sie können die Wahl später im Editor des Triggers ändern.",
+      "Wählen Sie die Sichtbarkeit, wenn das Feld <strong>Für wen er ist</strong> erscheint. Bei Ereignissen aus dem Katalog und Sentry-Webhooks gibt es diese Auswahl nicht. Ein neuer Zeitplan beginnt als privat; ein Webhook, ein Ereignis oder ein manueller Trigger beginnt als teamweit. Sie können die Wahl später im Editor des Triggers ändern.",
       "<strong>Privat</strong> — nur Sie sehen den Trigger, und nur Sie können ihn ändern. Er läuft in Ihrem Namen, sodass der Agent die Dateien und verbundenen Konten nutzen kann, auf die Sie Zugriff haben.",
-      "<strong>Teamweit</strong> — alle, die den Agenten nutzen können, sehen den Trigger. Er läuft mit dem eigenen Zugriff des Agenten im Team, nie mit Ihren persönlichen Dateien. Das gilt für automatische Ausführungen. Wenn du auf Ausführen klickst, gelten deine eigenen Zugriffsrechte.",
-      "Jede Triggerliste zeigt die teamweiten Trigger und Ihre eigenen privaten. Niemand sonst sieht einen privaten Trigger, auch kein Organisationsinhaber oder Administrator.",
-      "Die Trigger des Personal Assistant sind immer privat. Trigger vom Typ <strong>Ticketänderung</strong> und <strong>Dokumentänderung</strong> sind immer teamweit."
+      "<strong>Teamweit</strong> — er läuft mit dem eigenen Zugriff des Agenten im Team, nie mit Ihren persönlichen Dateien. Das gilt für automatische Ausführungen. Wenn Sie <strong>Jetzt starten</strong> wählen, gelten Ihre eigenen Rechte.",
+      "Inhaber und Administratoren der Organisation sehen in den Listen die teamweiten Auslöser, auf die sie Zugriff haben, und ihre eigenen privaten Auslöser. Niemand sonst sieht einen privaten Trigger, auch kein Organisationsinhaber oder Administrator.",
+      "Die Trigger des Personal Assistant sind immer privat. Trigger vom Typ <strong>Ticketänderung</strong> und <strong>Dokumentänderung</strong> sind immer teamweit.",
+      "Wenn Sie einen allgemeinen Webhook privat machen, verliert der alte API-Schlüssel seine Gültigkeit. Bei unsignierten Anfragen hinterlegen Sie den neuen Schlüssel in der sendenden Integration. Geben Sie bei signierten Anfragen beim Speichern ein anderes Signaturgeheimnis ein und hinterlegen Sie es beim Absender."
     ]
   },
   "chat": {
@@ -67,10 +68,10 @@
   "manage": {
     "title": "Trigger ausführen, pausieren oder korrigieren",
     "items": [
-      "<strong>Jetzt ausführen</strong> startet ihn sofort. Drücken Sie auf den Namen des Triggers, um seine Seite zu öffnen; dort erscheint der Lauf unter <strong>Letzte Zustellungen</strong>.",
+      "<strong>Jetzt starten</strong> startet ihn sofort. Drücken Sie auf den Namen des Triggers, um seine Seite zu öffnen; dort erscheint der Lauf unter <strong>Letzte Zustellungen</strong>.",
       "<strong>Pausieren</strong> stoppt ihn, bis Sie <strong>Fortsetzen</strong> drücken. <strong>Bearbeiten</strong> ändert ihn. Wenn Sie einen Dokumentauslöser pausieren, starten ausstehende Prüfungen nicht. Erreicht ein Zeitplan sein festgelegtes Ende, kann der letzte geplante Lauf noch stattfinden.",
       "Ein Zeitplan, der nur einmal laufen soll, wandert nach <strong>Erledigt</strong>, sobald sein Zeitpunkt vorbei ist: eine Zeile mit dem Zeitpunkt des Laufs und dem Ergebnis. Drücken Sie auf die Zeile, um sie zu öffnen. Um ihn erneut laufen zu lassen, drücken Sie auf seiner Seite <strong>Bearbeiten</strong> und geben Sie einen neuen Zeitpunkt an; er kehrt dann zu den aktiven Zeitplänen zurück.",
-      "Auf dem Tab <strong>Trigger</strong> eines Agenten werden die aktiven Trigger immer vollständig oberhalb der erledigten angezeigt. Die Liste der erledigten Trigger ist seitenweise aufgeteilt; blättern Sie unten. Unter <strong>Automatisierungen</strong> zeigt der Filter <strong>Erledigt</strong> sie für das ganze Team.",
+      "Auf dem Tab <strong>Trigger</strong> eines Agenten werden die aktiven Trigger immer vollständig oberhalb der erledigten angezeigt. Die Liste der erledigten Trigger ist seitenweise aufgeteilt; blättern Sie unten. Unter <strong>Automatisierungen</strong> zeigt der Filter <strong>Erledigt</strong> die für Sie sichtbaren erledigten Auslöser.",
       "<strong>Trigger löschen</strong> entfernt ihn endgültig. Ein Trigger, der bereits gelaufen ist, lässt sich nicht löschen; pausieren Sie ihn stattdessen.",
       "Hält ein Zeitplan von selbst an, nennt seine Seite den Grund und was zu tun ist. Wenn Sie die Ursache behoben haben, startet <strong>Erneut autorisieren</strong> ihn wieder."
     ]
@@ -98,7 +99,7 @@
       "<strong>Ausgeschaltet</strong> — jemand hat ihn pausiert, oder ein wiederkehrender Zeitplan hat seine Zeit unter <strong>Beenden nach</strong> überschritten.",
       "<strong>Erledigt</strong> — er sollte nur einmal laufen, und dieser Zeitpunkt ist vorbei. Er läuft nicht erneut, außer Sie geben ihm einen neuen Zeitpunkt.",
       "<strong>Fehler</strong> — er hat aufgehört zu laufen; seine Seite nennt den Grund.",
-      "<strong>Braucht Aufmerksamkeit</strong> — er kann nicht mehr nachweisen, in wessen Namen er läuft, etwa nachdem sich eine Anmeldung geändert hat. Autorisieren Sie ihn erneut, damit er weiterläuft.",
+      "<strong>Braucht Aufmerksamkeit</strong> — Die Autorisierung des Auslösers konnte nicht geprüft werden. Öffnen Sie ihn, um ihn erneut zu autorisieren.",
       "<strong>Läuft</strong>, <strong>Erfolgreich</strong>, <strong>Fehlgeschlagen</strong>, <strong>Abgebrochen</strong> — was sein letzter Lauf gerade tut oder wie er endete."
     ]
   },
@@ -124,7 +125,7 @@
       "Verbinden Sie unter <strong>Apps</strong> in Nessie ein projektweit geteiltes, nur lesendes Sentry-Integrationstoken und gewähren Sie dem Agenten seine geprüften Lesewerkzeuge. Aktivieren Sie im Tab <strong>Zugriff</strong> des Agenten <strong>Ticket lesen</strong> und <strong>Ticket aktualisieren</strong>. Nutzen Sie einen Kanal des Zielprojekts und weisen Sie den Agenten an, die bestehende Beschreibung beim Anhängen von Ergebnissen beizubehalten."
     ],
     "limits": "Jedes Sentry-Problem erhält genau ein Ticket und eine erste Analyse. Wiederholte Ereignisse aktualisieren seinen Eingang, ohne einen weiteren Modelllauf auszulösen; bei wieder aufgetretenen Problemen ist pro Problem und UTC-Tag ein Nachfassen erlaubt. Menschliche Änderungen am Ticket bleiben erhalten. Viele verschiedene Probleme können dennoch viele Analysen auslösen; nutzen Sie daher bei Bedarf die Ausgabenkontrollen Ihres Agenten und Teams.",
-    "recovery": "Prüfen Sie den Zustellungsverlauf des Triggers, wenn ein Ticket nicht erscheint. Stellen Sie den Zugriff wieder her oder reparieren Sie das Ziel, dann kann die gespeicherte Zustellung erneut versucht werden. Testen Sie aus Sentry heraus; „Jetzt ausführen“ ist nicht verfügbar. Um das Secret zu erneuern, fügen Sie das neue ein und drücken Sie „Client-Secret speichern“. Das gespeicherte Secret wird nie erneut angezeigt."
+    "recovery": "Prüfen Sie den Zustellungsverlauf des Triggers, wenn ein Ticket nicht erscheint. Stellen Sie den Zugriff wieder her oder reparieren Sie das Ziel, dann kann die gespeicherte Zustellung erneut versucht werden. Testen Sie aus Sentry heraus; „Jetzt starten“ ist nicht verfügbar. Um das Secret zu erneuern, fügen Sie das neue ein und drücken Sie „Client-Secret speichern“. Das gespeicherte Secret wird nie erneut angezeigt."
   },
   "boardResearch": {
     "title": "Unternehmen einzeln aus einem Board recherchieren",

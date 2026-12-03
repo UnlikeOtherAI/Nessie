@@ -251,7 +251,7 @@
       "Preparing sends nothing. Everyone in the team can read the Outbox, but only a person who can answer on that channel can send its messages.",
       "The agent's research runs on its model and uses your team's credits, unless its model runs on a computer of yours: see <localModels>AI models on your own computers</localModels>.",
       "Outbox messages are for one person each. To send the same message to a whole list, use an outreach batch: see <outreach>Outreach and the Outbox</outreach>.",
-      "The agent reads the Outbox of its channels in every list, including what was sent, whether it arrived and whether the customer wrote back. Its scheduled work can read Clients too, so a weekly review needs nobody present. Client records in scheduled work are read as the person who created the schedule.",
+      "The agent reads the Outbox of its channels in every list, including what was sent, whether it arrived and whether the customer wrote back. For a weekly review of client records, use a private schedule. The owner needs access to the records and must approve the task and where the agent posts the results.",
       "The Outbox holds email and text messages. A first message to a business on Facebook or Instagram goes from the team’s browser instead, while you are with the agent in the project’s conversation. The agent shows you the account and the exact words and sends only after you agree. Nessie does not ask again before it sends, so read the words before you agree. It sends one message at a time, never in bulk or on a schedule. The team’s browser needs a grant from an owner or admin: see <browsers>Agents with browsers</browsers>."
     ]
   }

@@ -251,7 +251,7 @@
       "Ruošimas nieko neišsiunčia. Siuntimo dėžutę gali skaityti visi komandos nariai, bet jos žinutes siųsti gali tik asmuo, galintis atsakyti tame kanale.",
       "Agento tyrimas veikia pagal jo modelį ir naudoja jūsų komandos kreditus, nebent jo modelis veikia jūsų kompiuteryje: žr. <localModels>DI modeliai jūsų kompiuteriuose</localModels>.",
       "Siuntimo dėžutės žinutės skirtos po vienam asmeniui. Norėdami išsiųsti tą pačią žinutę visam sąrašui, naudokite siuntimo paketą: žr. <outreach>Siuntimas ir Siuntimo dėžutė</outreach>.",
-      "Agentas skaito savo kanalų Siuntimo dėžutę kiekviename sąraše, įskaitant tai, kas išsiųsta, ar pasiekė ir ar klientas atsakė. Jo suplanuotas darbas taip pat gali skaityti Klientus, todėl savaitinei peržiūrai niekam nereikia būti šalia. Klientų įrašai suplanuotame darbe skaitomi kaip tas, kas sukūrė tvarkaraštį.",
+      "Agentas skaito savo kanalų Siuntimo dėžutę kiekviename sąraše, įskaitant tai, kas išsiųsta, ar pasiekė ir ar klientas atsakė. Savaitinei klientų įrašų peržiūrai naudokite privatų tvarkaraštį. Jo savininkas turi turėti prieigą prie įrašų ir patvirtinti užduotį bei vietą, kurioje agentas paskelbs rezultatus.",
       "Siuntimo dėžutėje yra el. laiškai ir tekstinės žinutės. Pirma žinutė įmonei „Facebook“ ar „Instagram“ vietoj to išeina iš komandos naršyklės, kol esate su agentu projekto pokalbyje. Agentas parodo jums paskyrą ir tikslius žodžius ir siunčia tik jums sutikus. Nessie prieš siųsdama nebeklausia dar kartą, todėl perskaitykite žodžius prieš sutikdami. Jis siunčia po vieną žinutę, niekada ne partijomis ir ne pagal tvarkaraštį. Komandos naršyklei reikia savininko ar administratoriaus leidimo: žr. <browsers>agentai su naršyklėmis</browsers>."
     ]
   }

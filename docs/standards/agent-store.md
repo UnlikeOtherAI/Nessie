@@ -67,7 +67,9 @@ of people and organisations are resolved when needed, never copied as profiles.
 
 The two canonical instruction documents, selected text documents with an empty
 disclosure basis, this agent's readable procedures/templates/examples/experiences,
-team checklist templates and portable schedules may travel. Every selected id
+team checklist templates and portable schedules may travel. The publisher can
+select eligible team-wide schedules they can access and their own eligible
+private schedules. See [trigger visibility](trigger-visibility.md). Every selected id
 is checked again during collection; invalid selections are refused rather than
 silently dropped. Facts and personal preferences stay behind, as do private
 source lineage, credentials, conversation history, grants and machine bindings.

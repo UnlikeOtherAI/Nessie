@@ -11,6 +11,7 @@ import {
   getRollingStatusLabel,
   getScheduleSummary,
   getTriggerEventNames,
+  isSentryTrigger,
   type TriggerRegistryMaps,
 } from './trigger-presentation'
 import { useDocumentTriggerFacts } from './document-trigger-facts'
@@ -49,6 +50,9 @@ export const TriggerDetail = ({ registry, trigger }: TriggerDetailProps) => {
   const emailFacts = useEmailTriggerFacts(trigger)
   const internalEventFacts = useInternalEventFacts(trigger)
   const email = emailStateFromTrigger(trigger)
+  const sentry = isSentryTrigger(trigger)
+  const visibilityFact = sentry ? 'visibility.sentryFact'
+    : trigger.visibility === 'private' ? 'visibility.privateFact' : 'visibility.teamFact'
   const agent = registry.agentsById.get(trigger.agentId ?? '')
   const agentName = agent ? agentDisplayName(agent, agentText) : ''
   const privateReplies = !email?.legacy && email?.replyBehavior === 'automatic'
@@ -77,8 +81,7 @@ export const TriggerDetail = ({ registry, trigger }: TriggerDetailProps) => {
           { label: t('facts.target'), value: formatTriggerTarget(trigger, registry) },
           // Whose access its runs have: why it can, or cannot, read something.
           ...(trigger.agentId && trigger.visibility
-            ? [{ label: t('visibility.label'),
-                value: t(trigger.visibility === 'private' ? 'visibility.privateFact' : 'visibility.teamFact') }]
+            ? [{ label: t('visibility.label'), value: t(visibilityFact) }]
             : []),
           ...(acts ? [] : [{ label: t('facts.schedule'), value: getScheduleSummary(trigger) }]),
           ...(!trigger.done && trigger.status === 'active'
