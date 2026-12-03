@@ -7,6 +7,7 @@ import { auditTaskSetMutation, getTaskSetForActor, TaskSetError } from './task-s
 import { lockTaskSet } from './task-set-items.js'
 import { resolveTaskSetProcessor, type TaskSetModelDeps } from './task-set-processors.js'
 import { taskSetRecord } from './task-set-read.js'
+import { recordManualStartDelivery } from './manual-trigger-delivery.js'
 
 export const enqueueTaskSet = async (tx: Prisma.TransactionClient, id: string, revision: number, delayMs = 0) =>
   enqueueQueueJob(tx, {
@@ -16,6 +17,7 @@ export const enqueueTaskSet = async (tx: Prisma.TransactionClient, id: string, r
 
 export const controlTaskSetForActor = async (
   deps: TaskSetModelDeps, actor: AuthorizedActionContext, id: string, raw: TaskSetAction,
+  manualActionKey?: string,
 ) => {
   const action = TaskSetActionSchema.parse(raw)
   const previous = await getTaskSetForActor(deps.prisma, actor, id)
@@ -24,6 +26,12 @@ export const controlTaskSetForActor = async (
   return deps.prisma.$transaction(async (tx) => {
     await lockTaskSet(tx, id)
     const set = await tx.taskSet.findUniqueOrThrow({ where: { id } })
+    const receipt = action.action === 'start' && manualActionKey && actor.actor.actorType === 'user'
+      ? await recordManualStartDelivery(tx, actor, { agentId: set.executionAgentId }, {
+        kind: 'task_set_start', subjectId: id, actionKey: manualActionKey,
+      })
+      : undefined
+    if (receipt?.replay) return taskSetRecord(set)
     const now = new Date()
     if (set.status === 'completed' && action.action === 'retry' && set.deliveryStatus === 'blocked') {
       const updated = await tx.taskSet.update({ where: { id }, data: {
@@ -88,7 +96,7 @@ export const controlTaskSetForActor = async (
       ...(status === 'running' && !set.inputClosedAt ? { inputClosedAt: now } : {}),
     } })
     if (['running', 'importing'].includes(status)) await enqueueTaskSet(tx, id, updated.revision)
-    await auditTaskSetMutation(tx, actor, id, action.action)
+    await auditTaskSetMutation(tx, actor, id, action.action, receipt?.triggerDeliveryId)
     return taskSetRecord(updated)
   })
 }

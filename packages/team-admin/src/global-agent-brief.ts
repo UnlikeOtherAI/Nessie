@@ -78,6 +78,7 @@ export type GlobalAgentBriefQueue = {
         channelId: string
         interactive: boolean
         messageId: string
+        triggerDeliveryId?: string
       }
     },
   ) => Promise<'claimed' | 'pended' | 'duplicate'>
@@ -98,6 +99,7 @@ export const deliverGlobalAgentBrief = async (
   tx: Prisma.TransactionClient,
   queue: GlobalAgentBriefQueue,
   input: GlobalAgentBriefInput,
+  triggerDeliveryId?: string,
 ): Promise<GlobalAgentBriefResult> => {
   // A brief is always delivered into a global agent's own home DM, so the run
   // it starts owes that DM's delegated identity. Both callers stamp it before
@@ -132,6 +134,7 @@ export const deliverGlobalAgentBrief = async (
       channelId: input.destinationChannelId,
       interactive: true,
       messageId: brief.id,
+      triggerDeliveryId,
     },
     threadId: input.threadId,
   })
@@ -146,6 +149,7 @@ export const deliverGlobalAgentBrief = async (
       status: 'pending',
       threadId: input.threadId,
       triggerMessageId: brief.id,
+      triggerDeliveryId,
     },
     select: { id: true },
   })

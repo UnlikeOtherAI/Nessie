@@ -17,6 +17,7 @@ import {
   deleteAgentTrigger,
   documentTriggerResumeRefusal,
   endTicketWorkForTrigger,
+  EXPLICIT_START_DELIVERY,
   getAgentTrigger,
   internalEventOneLiveRefusal,
   internalEventScopePath,
@@ -209,7 +210,7 @@ export const resumeAgentTrigger = async (
       type: true,
       updatedAt: true,
     },
-    where: agentTriggerScopeWhere(scope),
+    where: { AND: [agentTriggerScopeWhere(scope), { deliveries: { none: { source: EXPLICIT_START_DELIVERY } } }] },
   })
   if (!existing) return null
   const triggerId = existing.id

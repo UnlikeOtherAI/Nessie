@@ -1,3 +1,4 @@
+import { EXPLICIT_START_DELIVERY } from './manual-trigger-delivery.js'
 import { withMailRoutingDestination } from './mail-automation-destination.js'
 import { validateSentryWebhookSettings } from './sentry-webhook-settings.js'
 import { captureBoardResearchAuthorization, boardResearchRuleDigest, BoardResearchAuthorityError, lockBoardResearchAgent } from './board-research-authority.js'
@@ -369,7 +370,7 @@ export const updateAgentTrigger = async (
   options: AgentTriggerWriteOptions = {},
 ): Promise<AgentTriggerUpdateResult | null> => {
   const existing = await prisma.agentTrigger.findFirst({
-    where: agentTriggerScopeWhere(scope),
+    where: { AND: [agentTriggerScopeWhere(scope), { deliveries: { none: { source: EXPLICIT_START_DELIVERY } } }] },
     select: {
       agent: { select: { agentKind: true } },
       agentId: true, config: true, enabled: true, eventName: true, id: true, scopeRef: true, targetChannelId: true,

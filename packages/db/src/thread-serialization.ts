@@ -181,6 +181,7 @@ export const drainPendingThreadMessages = async (
       // A customer's cap belongs to their own immutable run origin. Folding
       // another sender into that run would require authority over their cap.
       return Boolean(pending.promptOverride || pending.creditBudgetIntent)
+        || Boolean(pending.triggerDeliveryId && !pending.triggerId)
         || purposeDrainsAlone(purpose)
     })
     // Preserve arrival order. Drain ordinary work before the first row that

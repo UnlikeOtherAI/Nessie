@@ -4,6 +4,7 @@ import { Prisma, type PrismaClient } from '@prisma/client'
 import { buildTriggerPrompt } from '@nessie/runtime'
 import {
   createSystemAuthoredMessage,
+  EXPLICIT_START_DELIVERY,
   prepareScheduledAgentTodoTrigger,
 } from '@nessie/team-admin'
 import {
@@ -59,7 +60,7 @@ export const dispatchAgentTrigger = async (
 
   const loadTrigger = () =>
     prisma.agentTrigger.findUnique({
-      where: { id: input.triggerId },
+      where: { id: input.triggerId, deliveries: { none: { source: EXPLICIT_START_DELIVERY } } },
       include: {
         agent: {
           select: {
