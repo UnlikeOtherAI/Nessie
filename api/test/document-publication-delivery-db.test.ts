@@ -22,7 +22,7 @@ const migrationSql = (name: string) => readFileSync(new URL(`../prisma/migration
 const historicalReceipts = migrationSql('20261203110000_historical_document_publication_receipts')
 const ambiguousRetries = migrationSql('20261203120000_ambiguous_document_publication_retries')
 
-const fixture = async (t: TestContext, identity?: UoaSessionIdentity) => {
+const fixture = async (t: TestContext, identity?: UoaSessionIdentity, title = 'Draft') => {
   const prisma = new PrismaClient()
   const s = await seed(prisma, identity)
   t.after(() => cleanup(prisma, s))
@@ -31,7 +31,7 @@ const fixture = async (t: TestContext, identity?: UoaSessionIdentity) => {
   requester.actorContext.tenant = resolver.tenant
   const provider = createNativeKnowledgeProvider(prisma)
   const author = { organizationId: s.organizationId, authorId: s.userId, authorType: 'user' as const }
-  const page = await provider.createPage({ ...author, createdBy: s.userId, spaceId: s.spaceId, title: 'Draft', body: 'One' })
+  const page = await provider.createPage({ ...author, createdBy: s.userId, spaceId: s.spaceId, title, body: 'One' })
   const ask = async () => {
     const result = await requestMcpDocumentPublication(requester, page.id)
     assert.ok('approvalId' in result && result.approvalId, JSON.stringify(result))
@@ -49,12 +49,12 @@ const fixture = async (t: TestContext, identity?: UoaSessionIdentity) => {
 }
 
 dbTest('a local paired agent can request publication of AGENTS.md while its owner has team access', async t => {
-  const f = await fixture(t)
+  const f = await fixture(t, undefined, 'AGENTS.md')
   const { prisma, s, requester } = f
   const teamId = f.resolver.tenant.teamId!
   const owner = await prisma.agent.create({ data: { organizationId: s.organizationId, teamId,
     ownerUserId: s.userId, name: 'CTO', visibility: 'team' } })
-  await prisma.agentCoreDocument.create({ data: { agentId: owner.id, pageId: f.page.id, role: 'working_rules' } })
+  await prisma.agentCoreDocument.create({ data: { agentId: owner.id, pageId: f.page.id, role: 'identity' } })
   requester.humanAuthority = createUoaHumanAdmission(prisma)
   const id = await f.ask()
   assert.equal((await f.read()).publishedVersionId, null)
