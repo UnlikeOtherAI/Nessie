@@ -30,6 +30,7 @@ const swiftKinds = [...swiftCatalogue.slice(swiftCatalogue.indexOf('static let c
   swiftCatalogue.indexOf('static let known')).matchAll(/"([a-z_]+)": "([A-Za-z]+)"/g)]
   .map(match => [match[1], match[2]])
 
+const handoffs = strings(swiftCatalogue, 'static let webHandoff: Set<String> = [', ']')
 const displayed = strings(ios('NativeDisplayCards.swift'), 'static let handles: Set<String> = [', ']')
 const interactive = strings(ios('NativeInteractiveChatCard.swift'), 'static let handles: Set<String> = [', ']')
 // Components that change something: the actionable-card work owns them, and until it draws one the
@@ -38,20 +39,17 @@ const mutating = ['AgentCard', 'Approval', 'AppSetup', 'ContinueRun', 'RestartRu
   'ConnectEmail', 'Outcome', 'Research', 'ResearchNotice', 'WorkflowRun']
 
 test('the Swift catalogue lists the web components in the web order', () => {
-  assert.equal(webParts.length, 27)
+  assert.equal(new Set(webParts.map(([name]) => name)).size, webParts.length)
   assert.deepEqual(swiftParts, webParts)
   assert.deepEqual(swiftKinds, webKinds)
 })
 
 test('every catalogue component has one disposition and display cards never change anything', () => {
   const all = new Set([...webParts, ...webKinds].map(([, component]) => component))
-  assert.equal(all.size, 31)
-  for (const name of displayed) assert.ok(all.has(name), `${name} is not a catalogue component`)
-  for (const name of mutating) assert.ok(all.has(name), `${name} is not a catalogue component`)
-  assert.deepEqual(displayed.filter(name => mutating.includes(name)), [])
-  // Everything else is drawn from the Basic catalogue by the A2UI renderer.
-  const rest = [...all].filter(name => !displayed.includes(name) && !mutating.includes(name))
-  assert.deepEqual(rest, ['IntegrationResults'])
+  const dispositions = [...displayed, ...mutating, ...handoffs, 'IntegrationResults']
+  assert.equal(new Set(dispositions).size, dispositions.length, 'each component has only one disposition')
+  assert.deepEqual(new Set(dispositions), all)
+  assert.deepEqual(handoffs, ['TicketWorkStarted'])
   assert.deepEqual([...interactive].sort(), [...mutating].sort())
 })
 
@@ -69,7 +67,10 @@ test('text that a card replaces matches the web and is kept when the card is onl
 
 test('a part this build cannot draw, or a graph naming one, hands the conversation to the web', () => {
   const dispatcher = ios('ChatCards.swift')
-  assert.match(dispatcher, /plan\.unknown > 0 \|\| plan\.components\.contains \{ !Self\.draws\(\$0\) \}/)
+  assert.match(dispatcher,
+    /plan\.unknown > 0 \|\| plan\.components\.contains \{\s*!ChatCardCatalogue\.webHandoff\.contains\(\$0\) && !Self\.draws/)
+  assert.match(dispatcher, /plan\.hasWebHandoff \|\| Self\.needsTextVersion\(plan\)/)
+  assert.match(dispatcher, /if let openInWeb, needsWeb \{ ChatCardLink\(title: L\("Open conversation"\)/)
   assert.match(dispatcher, /credits_exhausted/)
   assert.match(swiftCatalogue, /unknown: ordered\.filter \{ !known\.contains\(\$0\) \}\.count/)
 })
