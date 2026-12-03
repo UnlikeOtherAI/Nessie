@@ -53,7 +53,7 @@
       "<strong>Privé</strong> — alleen jij ziet de trigger en alleen jij kunt hem wijzigen. Hij draait als jij, dus de agent kan de bestanden en gekoppelde accounts gebruiken waar jij toegang toe hebt.",
       "<strong>Hele team</strong> — iedereen die de agent kan gebruiken, ziet de trigger. Hij draait met de eigen toegang van de agent in het team, nooit met jouw persoonlijke bestanden. Dit geldt voor automatische uitvoeringen. Als je op Uitvoeren klikt, worden jouw toegangsrechten gebruikt.",
       "Elke lijst met triggers toont de triggers van het team en je eigen privétriggers. Niemand anders ziet een privétrigger, ook geen eigenaar of beheerder van de organisatie.",
-      "De triggers van een Personal Assistant en die van een privéagent zijn altijd privé. Triggers van het type <strong>Ticketwijziging</strong> en <strong>Documentwijziging</strong> zijn altijd voor het hele team."
+      "De triggers van een Personal Assistant zijn altijd privé. Triggers van het type <strong>Ticketwijziging</strong> en <strong>Documentwijziging</strong> zijn altijd voor het hele team."
     ]
   },
   "chat": {
@@ -72,7 +72,7 @@
       "Een planning die eenmalig moet draaien, verschuift naar <strong>Klaar</strong> zodra het tijdstip is verstreken: één regel met wanneer hij draaide en hoe hij eindigde. Klik op de regel om hem te openen. Wil je hem opnieuw laten draaien, klik dan op <strong>Bewerken</strong> op de pagina en geef hem een nieuw tijdstip; hij gaat dan terug naar de actieve planningen.",
       "Op het tabblad <strong>Triggers</strong> van een agent worden de actieve triggers altijd allemaal getoond, boven de afgeronde. De lijst met afgeronde triggers is in pagina’s verdeeld; wissel onderaan van pagina. In <strong>Automatiseringen</strong> toont het filter <strong>Klaar</strong> ze voor het hele team.",
       "<strong>Trigger verwijderen</strong> verwijdert hem voorgoed. Een trigger die al is uitgevoerd, kan niet worden verwijderd; pauzeer hem in plaats daarvan.",
-      "Wanneer een planning zichzelf stopt, legt de pagina uit waarom en wat je kunt doen. <strong>Opnieuw autoriseren</strong> start hem weer als jij, zodra je de oorzaak hebt opgelost."
+      "Wanneer een planning zichzelf stopt, legt de pagina uit waarom en wat je kunt doen. <strong>Opnieuw autoriseren</strong> start hem weer, zodra je de oorzaak hebt opgelost."
     ]
   },
   "history": {
@@ -105,7 +105,6 @@
   "good": {
     "title": "Goed om te weten",
     "items": [
-      "Een planning draait als de persoon die hem instelde, met diens toegang. Verlaat die persoon de organisatie, het team of het kanaal, dan stopt de planning en meldt hij dat.",
       "Een geplande run meldt alleen uitzonderingen. Als er niets nieuws is, kan de agent eindigen zonder iets te posten.",
       "Triggers op je Personal Assistant zijn alleen van jou en posten alleen in je eigen gesprek met die assistent.",
       "Ingebouwde agents hebben zelf geen triggers; vraag je Personal Assistant of een van je eigen agents.",

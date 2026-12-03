@@ -53,7 +53,7 @@
       "<strong>Privado</strong> — solo tú ves el disparador y solo tú puedes cambiarlo. Se ejecuta en tu nombre, así que el agente puede usar los archivos y las cuentas conectadas a los que tú tienes acceso.",
       "<strong>Para todo el equipo</strong> — ven el disparador todas las personas que pueden usar el agente. Se ejecuta con el acceso propio del agente en el equipo, nunca con tus archivos personales. Esto se aplica a las ejecuciones automáticas. Si pulsas Ejecutar, se usan tus permisos.",
       "Cada lista de disparadores muestra los de todo el equipo y los tuyos privados. Nadie más ve un disparador privado, ni siquiera el propietario o un administrador de la organización.",
-      "Los disparadores de Personal Assistant y los de un agente privado siempre son privados. Los disparadores de <strong>Cambio de ticket</strong> y de <strong>Cambio de documento</strong> siempre son para todo el equipo."
+      "Los disparadores de Personal Assistant siempre son privados. Los disparadores de <strong>Cambio de ticket</strong> y de <strong>Cambio de documento</strong> siempre son para todo el equipo."
     ]
   },
   "chat": {
@@ -72,7 +72,7 @@
       "Una programación configurada para ejecutarse una vez pasa a <strong>Hecho</strong> cuando su hora ha pasado: una línea con cuándo se ejecutó y cómo terminó. Pulsa la línea para abrirla. Para volver a ejecutarla, pulsa <strong>Editar</strong> en su página y pon una hora nueva; volverá a aparecer entre las programaciones activas.",
       "En la pestaña <strong>Disparadores</strong> de un agente siempre se muestran todos los disparadores activos, por encima de los terminados. La lista de terminados está paginada; cambia de página en la parte inferior. En <strong>Automatizaciones</strong>, el filtro <strong>Hecho</strong> los muestra para todo el equipo.",
       "<strong>Eliminar disparador</strong> lo borra de forma definitiva. Un disparador que ya se ha ejecutado no se puede eliminar; en ese caso, pausarlo.",
-      "Cuando una programación se detiene por sí sola, su página indica el motivo y qué hacer. <strong>Volver a autorizar</strong> la inicia de nuevo en tu nombre una vez corregida la causa."
+      "Cuando una programación se detiene por sí sola, su página indica el motivo y qué hacer. <strong>Volver a autorizar</strong> la inicia de nuevo una vez corregida la causa."
     ]
   },
   "history": {
@@ -105,7 +105,6 @@
   "good": {
     "title": "Conviene saber",
     "items": [
-      "Una programación se ejecuta en nombre de la persona que la configuró, con sus permisos. Si esa persona abandona la organización, el equipo o el canal, se detiene y lo indica.",
       "Una ejecución programada informa solo de las excepciones. Cuando no hay nada nuevo, el agente puede terminar sin publicar nada.",
       "Los disparadores de tu Personal Assistant son solo tuyos y publican únicamente en tu conversación con él.",
       "Los agentes integrados no tienen disparadores propios; pídeselos a tu Personal Assistant o a uno de tus agentes.",

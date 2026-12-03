@@ -53,7 +53,7 @@
       "<strong>Privat</strong> — int biss tara t-trigger u int biss tista’ tbiddlu. Jaħdem f’ismek, għalhekk l-aġent jista’ juża l-fajls u l-kontijiet konnessi li għandek aċċess għalihom int.",
       "<strong>Għat-tim kollu</strong> — kull min jista’ juża l-aġent jara t-trigger. Jaħdem bl-aċċess tal-aġent stess fit-tim, qatt bil-fajls personali tiegħek. Dan japplika għat-tħaddim awtomatiku. Meta tagħfas Ħaddem, jintużaw il-permessi ta’ aċċess tiegħek.",
       "Kull lista ta’ triggers turi dawk tat-tim u dawk privati tiegħek. Ħadd ieħor ma jara trigger privat, lanqas sid tal-organizzazzjoni jew amministratur.",
-      "It-triggers tal-Assistent Personali u t-triggers ta’ aġent privat huma dejjem privati. It-triggers <strong>Bidla fil-biljett</strong> u <strong>Bidla fid-dokument</strong> huma dejjem għat-tim kollu."
+      "It-triggers tal-Assistent Personali huma dejjem privati. It-triggers <strong>Bidla fil-biljett</strong> u <strong>Bidla fid-dokument</strong> huma dejjem għat-tim kollu."
     ]
   },
   "chat": {
@@ -72,7 +72,7 @@
       "Skeda stabbilita biex tmexxi darba biss tmur taħt <strong>Lest</strong> meta jgħaddi l-ħin tagħha: linja waħda b’meta mexxiet u kif spiċċat. Agħfas il-linja biex tiftaħha. Biex terġa’ tmexxiha, agħfas <strong>Editja</strong> fuq il-paġna tagħha u agħtiha ħin ġdid; terġa’ tmur fost l-iskedi attivi.",
       "Fit-tab <strong>Triggers</strong> ta’ aġent dejjem jidhru t-triggers li għadhom attivi kollha, fuq dawk lesti. Il-lista tal-lesti hija mqassma f’paġni; ibdel il-paġna fil-qiegħ. F’<strong>Awtomazzjonijiet</strong>, il-filtru <strong>Lest</strong> juri dawn għat-tim kollu.",
       "<strong>Ħassar trigger</strong> jneħħih għal dejjem. Trigger li diġà mexa ma jistax jitħassar; ipawżah minflok.",
-      "Meta skeda tieqaf waħedha, il-paġna tagħha tgħid għaliex u x’għandek tagħmel. <strong>Erġa’ awtorizza</strong> jerġa’ jibdiha bħalek wara li tkun issewwiet il-kawża."
+      "Meta skeda tieqaf waħedha, il-paġna tagħha tgħid għaliex u x’għandek tagħmel. <strong>Erġa’ awtorizza</strong> jerġa’ jibdiha wara li tkun issewwiet il-kawża."
     ]
   },
   "history": {
@@ -105,7 +105,6 @@
   "good": {
     "title": "Affarijiet utli li jridu jkunu magħrufa",
     "items": [
-      "Skeda taħdem bħala l-persuna li waqqafha, bl-aċċess tagħha. Jekk titlaq mill-organizzazzjoni, mit-tim jew mill-kanal, tieqaf u jgħid hekk.",
       "Tmexxija skedata tirrapporta biss meta jkun hemm eċċezzjoni. Meta ma jkun hemm xejn ġdid, l-aġent jista’ jispiċċa mingħajr ma jippubblika.",
       "Triggers fuq l-Assistent Personali tiegħek huma tiegħek biss u jippubblikaw biss fil-konversazzjoni tiegħek magħhom.",
       "L-aġenti integrati ma għandhom l-ebda trigger tagħhom stess; staqsi lill-Personal Assistant tiegħek jew lil wieħed mill-aġenti tiegħek minflok.",

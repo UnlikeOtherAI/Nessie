@@ -53,7 +53,7 @@
       "<strong>Privat</strong> — kun du ser triggeren, og kun du kan ændre den. Den kører som dig, så agenten kan bruge de filer og tilknyttede konti, du har adgang til.",
       "<strong>Hele teamet</strong> — alle, der kan bruge agenten, ser triggeren. Den kører med agentens egen adgang i teamet og aldrig med dine personlige filer. Det gælder for automatiske kørsler. Når du trykker på Kør, bruges dine egne adgangsrettigheder.",
       "Alle lister over triggere viser teamets triggere og dine egne private. Ingen andre ser en privat trigger, heller ikke en organisationsejer eller administrator.",
-      "En Personlig assistents triggere og en privat agents triggere er altid private. Triggere af typen <strong>Ticketændring</strong> og <strong>Dokumentændring</strong> er altid for hele teamet."
+      "En Personlig assistents triggere er altid private. Triggere af typen <strong>Ticketændring</strong> og <strong>Dokumentændring</strong> er altid for hele teamet."
     ]
   },
   "chat": {
@@ -72,7 +72,7 @@
       "En plan, der er sat til at køre én gang, flyttes til <strong>Færdig</strong>, når tidspunktet er passeret: én linje med hvornår den kørte, og hvordan den endte. Tryk på linjen for at åbne den. Vil du køre den igen, så tryk på <strong>Rediger</strong> på dens side og angiv et nyt tidspunkt; den kommer så tilbage blandt de aktive planer.",
       "På en agents fane <strong>Triggere</strong> vises de aktive triggere altid alle, over de færdige. Listen over færdige er sideopdelt; skift side nederst. Under <strong>Automatiseringer</strong> viser filteret <strong>Færdig</strong> dem for hele teamet.",
       "<strong>Slet trigger</strong> fjerner den for altid. En trigger, der allerede har kørt, kan ikke slettes; sæt den på pause i stedet.",
-      "Når en plan stopper af sig selv, siger dens side hvorfor og hvad du skal gøre. <strong>Genautorisér</strong> starter den igen som dig, når du har rettet årsagen."
+      "Når en plan stopper af sig selv, siger dens side hvorfor og hvad du skal gøre. <strong>Genautorisér</strong> starter den igen, når du har rettet årsagen."
     ]
   },
   "history": {
@@ -105,7 +105,6 @@
   "good": {
     "title": "Godt at vide",
     "items": [
-      "En plan kører som den person, der satte den op, med hendes adgang. Hvis personen forlader organisationen, teamet eller kanalen, stopper den og siger det.",
       "En planlagt kørsel rapporterer ved undtagelse. Når der ikke er noget nyt, kan agenten afslutte uden at skrive noget.",
       "Triggere på din Personlige assistent er kun dine og skriver kun i din egen samtale med den.",
       "Indbyggede agenter har ikke egne triggere; spørg din Personlige assistent eller en af dine egne agenter i stedet.",

@@ -16,7 +16,7 @@ import type { AgentRecord, AgentTriggerRecord, ChannelRecord } from '../src/lib/
 
 // Private or team-wide (docs/standards/trigger-visibility.md): the editor asks
 // only where the person chooses, shows the default for the type until they
-// pick, and an edit posts it only when they changed it.
+// pick, and an edit posts it once they pick.
 
 const SHARED = { agentKind: 'shared', channelIds: ['room-1'], id: 'agent-1', name: 'Scout', visibility: 'team' } as unknown as AgentRecord
 const OWNED = { ...SHARED, id: 'agent-2', visibility: 'private' } as unknown as AgentRecord
@@ -93,12 +93,13 @@ const saved = (overrides: Partial<AgentTriggerRecord> = {}): AgentTriggerRecord 
   updatedAt: '2026-12-01T09:00:00.000Z', visibility: 'team', ...overrides,
 } as AgentTriggerRecord)
 
-test('an edit posts it only when the person changed it', () => {
+test('an edit can restore the original visibility while the same editor is open', () => {
   const trigger = saved()
   const state = getEditState(trigger, channels)
-  assert.equal(state.visibility, 'team')
+  assert.equal(state.visibility, undefined)
   assert.equal(posted(state, SHARED, 'edit', trigger), undefined, 'renaming it does not restate whose it is')
   assert.equal(posted({ ...state, visibility: 'private' }, SHARED, 'edit', trigger), 'private')
+  assert.equal(posted({ ...state, visibility: 'team' }, SHARED, 'edit', trigger), 'team')
   const mine = saved({ visibility: 'private' })
   assert.equal(posted(getEditState(mine, channels), SHARED, 'edit', mine), undefined)
   assert.equal(posted({ ...getEditState(mine, channels), visibility: 'team' }, SHARED, 'edit', mine), 'team')

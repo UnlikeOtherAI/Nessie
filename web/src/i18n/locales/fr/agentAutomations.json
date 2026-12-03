@@ -53,7 +53,7 @@
       "<strong>Privé</strong> — vous seul voyez le déclencheur et vous seul pouvez le modifier. Il s’exécute en votre nom : l’agent peut donc utiliser les fichiers et les comptes connectés auxquels vous avez accès.",
       "<strong>Pour toute l’équipe</strong> — toutes les personnes qui peuvent utiliser l’agent voient le déclencheur. Il s’exécute avec l’accès propre de l’agent dans l’équipe, jamais avec vos fichiers personnels. Cela vaut pour les exécutions automatiques. Lorsque vous cliquez sur Exécuter, vos droits s’appliquent.",
       "Chaque liste de déclencheurs affiche ceux de toute l’équipe et vos déclencheurs privés. Personne d’autre ne voit un déclencheur privé, pas même un propriétaire ou un administrateur de l’organisation.",
-      "Les déclencheurs de l’Assistant personnel et ceux d’un agent privé sont toujours privés. Les déclencheurs <strong>Changement de ticket</strong> et <strong>Changement de document</strong> sont toujours pour toute l’équipe."
+      "Les déclencheurs de l’Assistant personnel sont toujours privés. Les déclencheurs <strong>Changement de ticket</strong> et <strong>Changement de document</strong> sont toujours pour toute l’équipe."
     ]
   },
   "chat": {
@@ -72,7 +72,7 @@
       "Une planification à exécution unique passe sous <strong>Terminés</strong> lorsque son heure est passée : une ligne indiquant quand elle s’est exécutée et comment elle s’est terminée. Appuyez sur la ligne pour l’ouvrir. Pour la relancer, appuyez sur <strong>Modifier</strong> sur sa page et donnez-lui une nouvelle heure ; elle reprend sa place parmi les planifications actives.",
       "Dans l’onglet <strong>Déclencheurs</strong> d’un agent, les déclencheurs actifs sont toujours tous affichés, au-dessus des terminés. La liste des terminés est paginée ; changez de page en bas. Dans <strong>Automatisations</strong>, le filtre <strong>Terminés</strong> les affiche pour toute l’équipe.",
       "<strong>Supprimer le déclencheur</strong> le retire définitivement. Un déclencheur déjà exécuté ne peut pas être supprimé ; suspendez-le plutôt.",
-      "Lorsqu’une planification s’arrête d’elle-même, sa page indique pourquoi et quoi faire. <strong>Réautoriser</strong> la relance en votre nom une fois la cause corrigée."
+      "Lorsqu’une planification s’arrête d’elle-même, sa page indique pourquoi et quoi faire. <strong>Réautoriser</strong> la relance une fois la cause corrigée."
     ]
   },
   "history": {
@@ -105,7 +105,6 @@
   "good": {
     "title": "Bon à savoir",
     "items": [
-      "Une planification s’exécute au nom de la personne qui l’a créée, avec ses droits d’accès. Si cette personne quitte l’organisation, l’équipe ou le canal, elle s’arrête et l’indique.",
       "Une exécution planifiée rend compte par exception. Lorsqu’il n’y a rien de nouveau, l’agent peut terminer sans rien publier.",
       "Les déclencheurs de votre Assistant personnel ne sont qu’à vous et ne publient que dans votre propre conversation avec lui.",
       "Les agents intégrés ne possèdent aucun déclencheur ; demandez plutôt à votre Assistant personnel ou à l’un de vos agents.",

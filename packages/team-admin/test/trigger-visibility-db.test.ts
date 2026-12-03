@@ -59,6 +59,10 @@ const SHAPES: Shape[] = [
     config: { cron: '0 9 * * *', createdByUserId: MINE, launchOrigin: ORIGIN(MINE) } },
   { name: 'their schedule', type: 'scheduled', visibility: 'private', owner: THEIRS,
     config: { cron: '0 9 * * *', createdByUserId: THEIRS, launchOrigin: ORIGIN(THEIRS) } },
+  { name: 'their schedule with an unrelated sentry key', type: 'scheduled', visibility: 'private', owner: THEIRS,
+    config: { cron: '0 9 * * *', sentry: {}, createdByUserId: THEIRS, launchOrigin: ORIGIN(THEIRS) } },
+  { name: 'my interval with an unrelated sentry key', type: 'interval', visibility: 'private', owner: MINE,
+    config: { interval_minutes: 5, sentry: {}, createdByUserId: MINE, launchOrigin: ORIGIN(MINE) } },
   { name: 'my webhook', type: 'webhook', visibility: 'private', owner: MINE,
     config: { apiKey: 'ntk_y', createdByUserId: MINE, launchOrigin: ORIGIN(MINE) } },
   { name: 'their open event', type: 'event', visibility: 'private', owner: THEIRS,
@@ -78,7 +82,7 @@ const AGENT = randomUUID()
 
 for (const shape of SHAPES) {
   test(`a row in hand: ${shape.name} is ${shape.visibility}`, () => {
-    const row = { agentId: AGENT, config: shape.config }
+    const row = { agentId: AGENT, config: shape.config, type: shape.type }
     assert.equal(triggerVisibilityOf(row), shape.visibility)
     assert.equal(privateTriggerOwnerOf(row), shape.owner ?? null)
     assert.equal(isTriggerVisibleTo(row, MINE), shape.visibility === 'team' || shape.owner === MINE)
@@ -87,7 +91,7 @@ for (const shape of SHAPES) {
 }
 
 test('a workflow\'s trigger is its team\'s, whatever its config carries', () => {
-  const row = { agentId: null, config: { createdByUserId: MINE, launchOrigin: ORIGIN(MINE) } }
+  const row = { agentId: null, type: 'scheduled' as const, config: { createdByUserId: MINE, launchOrigin: ORIGIN(MINE) } }
   assert.equal(triggerVisibilityOf(row), 'team')
   assert.equal(privateTriggerOwnerOf(row), null)
   assert.equal(isTriggerVisibleTo(row, THEIRS), true)
@@ -95,7 +99,7 @@ test('a workflow\'s trigger is its team\'s, whatever its config carries', () => 
 
 test('a config that is not an object carries nobody', () => {
   for (const config of [null, 'text', ['createdByUserId']]) {
-    assert.equal(triggerVisibilityOf({ agentId: AGENT, config }), 'team')
+    assert.equal(triggerVisibilityOf({ agentId: AGENT, config, type: 'webhook' }), 'team')
   }
 })
 

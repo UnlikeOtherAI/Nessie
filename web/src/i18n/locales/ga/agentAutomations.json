@@ -53,7 +53,7 @@
       "<strong>Príobháideach</strong> — ní fheiceann ach tusa an spreagadh agus ní féidir ach leatsa é a athrú. Ritheann sé i d’ainm, mar sin is féidir leis an ngníomhaire na comhaid agus na cuntais nasctha a úsáid a bhfuil rochtain agatsa orthu.",
       "<strong>Don fhoireann ar fad</strong> — feiceann gach duine ar féidir leo an gníomhaire a úsáid an spreagadh. Ritheann sé le rochtain an ghníomhaire féin san fhoireann, agus ní le do chomhaid phearsanta riamh. Baineann sé sin le ritheanna uathoibríocha. Má bhrúnn tú Rith, úsáidtear do cheadanna rochtana féin.",
       "Taispeánann gach liosta spreagthaí spreagthaí na foirne agus do chuid spreagthaí príobháideacha féin. Ní fheiceann aon duine eile spreagadh príobháideach, fiú úinéir eagraíochta nó riarthóir.",
-      "Bíonn spreagthaí an Chúntóra Phearsanta agus spreagthaí gníomhaire phríobháidigh príobháideach i gcónaí. Bíonn spreagthaí <strong>Athrú ticéid</strong> agus <strong>Athrú doiciméid</strong> don fhoireann ar fad i gcónaí."
+      "Bíonn spreagthaí an Chúntóra Phearsanta príobháideach i gcónaí. Bíonn spreagthaí <strong>Athrú ticéid</strong> agus <strong>Athrú doiciméid</strong> don fhoireann ar fad i gcónaí."
     ]
   },
   "chat": {
@@ -72,7 +72,7 @@
       "Nuair a bhíonn sceideal socraithe le rith uair amháin, bogann sé faoi <strong>Críochnaithe</strong> nuair a bhíonn a am imithe: líne amháin leis an am a rith sé agus conas a chríochnaigh sé. Brúigh an líne chun é a oscailt. Chun é a rith arís, brúigh <strong>Cuir in eagar</strong> ar a leathanach agus tabhair am nua dó; téann sé ar ais i measc na sceideal beo.",
       "Ar chluaisín <strong>Spreagthaí</strong> an ghníomhaire taispeántar na spreagthaí beo i gcónaí, os cionn na gcríochnaithe. Tá liosta na gcríochnaithe leathanaithe; athraigh leathanaigh ag bun an liosta. In <strong>Uathoibriúcháin</strong>, taispeánann an scagaire <strong>Críochnaithe</strong> iad don fhoireann ar fad.",
       "<strong>Scrios spreagadh</strong> baintear go buan é. Ní féidir spreagadh a bhfuil rith déanta aige a scriosadh; cuir ar sos é ina ionad.",
-      "Nuair a stopann sceideal leis féin, insíonn a leathanach cén fáth agus cad is féidir a dhéanamh. Tosaíonn <strong>Athúdaraigh</strong> arís é mar thusa, tar éis duit an chúis a dheisiú."
+      "Nuair a stopann sceideal leis féin, insíonn a leathanach cén fáth agus cad is féidir a dhéanamh. Tosaíonn <strong>Athúdaraigh</strong> arís é, tar éis duit an chúis a dheisiú."
     ]
   },
   "history": {
@@ -105,7 +105,6 @@
   "good": {
     "title": "Go maith le fios",
     "items": [
-      "Ritheann sceideal mar an duine a chuir ar bun é, lena rochtain féin. Má fhágann sé an eagraíocht, an fhoireann nó an cainéal, stopann sé agus deir sé sin.",
       "Tuairisceoidh rith sceidealaithe de réir eisceachta. Nuair nach bhfuil aon rud nua ann, b’fhéidir go gcríochnóidh an gníomhaire gan postáil.",
       "Is leatsa amháin na spreagthaí ar do Chúntóir Pearsanta, agus postálann siad i do chomhrá féin leis amháin.",
       "Níl spreagthaí féin ag gníomhairí tógtha; iarr ar do Chúntóir Pearsanta nó ar cheann de do ghníomhairí iad a shocrú ina ionad.",
