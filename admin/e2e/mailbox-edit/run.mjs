@@ -62,10 +62,11 @@ const walk = async ({ fixture, page, shot, width }) => {
   await dialog.getByRole('button', { name: 'Cancel', exact: true }).click()
   await dialog.waitFor({ state: 'detached' })
 
-  // Unchanged, Save closes without a request.
+  // Another client renamed the account while Edit was closed.
+  fixture.rename('Sales desk')
   await edit.click()
   await dialog.getByRole('heading', { name: fixture.address }).waitFor()
-  assert.equal(await field(0).inputValue(), 'Front desk', 'the saved name is what the form opens on next')
+  assert.equal(await field(0).inputValue(), 'Sales desk', 'reopening reads the current name')
   await save.click()
   await dialog.waitFor({ state: 'detached' })
   assert.equal(fixture.patches.length, 1, 'nothing changed, nothing sent')

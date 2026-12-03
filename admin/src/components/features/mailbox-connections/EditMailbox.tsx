@@ -52,16 +52,17 @@ const EditMailboxDialog = ({ connectionId, onClose }: { connectionId: string; on
         query={mailbox}>
         {/* Never a remembered copy: the form waits for the read this opening made. */}
         {() => mailbox.data && mailbox.isFetchedAfterMount
-          ? <EditMailboxForm connection={mailbox.data} onClose={onClose} />
+          ? <EditMailboxForm initialConnection={mailbox.data} key={connectionId} onClose={onClose} />
           : <Skeleton label={commonT('loading')} variant="detail" />}
       </QueryState>
     </Dialog>
   )
 }
 
-const EditMailboxForm = ({ connection, onClose }: { connection: EditableMailboxConnection; onClose: () => void }) => {
+const EditMailboxForm = ({ initialConnection, onClose }: { initialConnection: EditableMailboxConnection; onClose: () => void }) => {
   const { t } = useTranslation('mailConnections')
   const update = useUpdateMailbox()
+  const [connection] = useState(initialConnection)
   const [values, setValues] = useState<MailboxEditValues>(() => mailboxEditValues(connection))
   const [error, setError] = useState<string | null>(null)
   const set = <K extends keyof MailboxEditValues>(key: K) => (value: MailboxEditValues[K]) => {

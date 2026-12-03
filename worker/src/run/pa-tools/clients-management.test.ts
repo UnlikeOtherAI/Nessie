@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { zodToJsonSchema } from 'zod-to-json-schema'
-import { BUILTIN_TOOL_DEFINITIONS } from '@nessie/runtime'
+import { BUILTIN_TOOL_DEFINITIONS, STRUCTURALLY_APPROVAL_GATED_TOOL_IDS } from '@nessie/runtime'
 import { parseOrganizationId, parseTeamId, type CommsContactAgentRequest } from '@nessie/schemas'
 import { builtinCatalogOperations } from '../tool-catalog-adapter.js'
 import { createConsumedSourceSink } from '../execute/disclosure-basis.js'
@@ -68,8 +68,9 @@ test('management discovery carries nested canonical schemas and customer wakes c
       assert.match(schema, /contact_lists/)
     }
     else assert.match(schema, /action/)
-    if (id === 'clients_crm_profile_write' || id === 'clients_crm_schema_write') {
+    if (id === 'clients_crm_profile_write' || id === 'clients_crm_schema_write' || id === 'clients_workspace_change') {
       assert.equal(definition.requiresApproval, true)
+      assert.ok(STRUCTURALLY_APPROVAL_GATED_TOOL_IDS.has(id), id)
     }
   }
 })
