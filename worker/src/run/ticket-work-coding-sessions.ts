@@ -24,7 +24,6 @@ import { ticketWorkThreadTitle } from '@nessie/team-admin'
 import {
   CODING_AGENT_LABELS,
   CODING_SESSION_TOOL_NAMES,
-  codingAgentGuidance,
   codingChoiceGuidance,
   codingChoiceProperties,
   codingSessionDescriptors,
@@ -35,7 +34,7 @@ import {
 import type { CodingWaitTiming } from './coding-session-wait.js'
 import type { ExecutorCodingSessions } from './executor-coding-sessions.js'
 import { writeTicketWorkCodingAudit } from './ticket-work-coding-audit.js'
-import { TICKET_MODEL_GUIDANCE, ticketModelCatalogText } from './ticket-coding-model-guidance.js'
+import { TICKET_MODEL_GUIDANCE, TICKET_ROLE_GUIDANCE, ticketModelCatalogText } from './ticket-coding-model-guidance.js'
 import { withdrawSeenSessionWakes } from '../control/ticket-work-session-withdraw.js'
 import { summarizeToolInput } from './tool-util.js'
 import type { AgenticToolResult } from './tools.js'
@@ -161,18 +160,18 @@ const startDescription = (
   live: boolean,
 ): string => [
   'Start a coding agent for this ticket.',
+  TICKET_ROLE_GUIDANCE,
   ...(live ? ['Call coding_session_list before selecting a model and effort for either role. '
     + 'Use the provider evidence for the task, and record your reasoning in selectionReason.'] : [
-    codingAgentGuidance(agents),
     'This computer has not reported a provider catalog. The configured options have unknown availability.',
     codingChoiceGuidance(facts, agents),
   ]),
   'Put the goal, the ticket id and link, the acceptance criteria and the pull-request and merge rule in the task. '
     + 'Then post one short ticket comment and end your turn. Nessie wakes you here when its turn ends. It works in '
     + `one of these folders: ${roots.join(', ')}.`,
-  'Once its pull request is open, start one independent review session with role "reviewer", preferably with the '
-    + 'other agent or a different model: ask it to review the pull request adversarially and report concrete '
-    + 'findings, then send its real findings to the implementing session with coding_session_send. A ticket holds '
+  'Once its pull request is open, start one independent review session with role "reviewer". '
+    + 'Ask it to review the pull request adversarially and report concrete findings, '
+    + 'then send its real findings to the implementing session with coding_session_send. A ticket holds '
     + 'one implementing and one review session at a time.',
 ].filter(Boolean).join(' ')
 
@@ -297,6 +296,9 @@ const ticketListAnswer = (
     `On this computer the ticket may use ${scope.codingAgents.map((agent) => CODING_AGENT_LABELS[agent])
       .join(', ')}, in these folders: ${scope.allowedRootNames.join(', ')}.`,
     ticketModelCatalogText(catalog, scope.codingAgents),
+    TICKET_ROLE_GUIDANCE,
+    'Remaining account allowance is unknown under this ticket grant. It offers no account picker or balance readings. '
+      + 'Turn cost, duration and the number of listed providers cannot establish which account has the most allowance.',
     ...(scope.modelCatalog ? [TICKET_MODEL_GUIDANCE] : [
       'Configured choices have unknown availability. '
         + codingChoiceGuidance({ agents: [...scope.codingAgents], ...scope.codingChoices }, scope.codingAgents),
@@ -432,7 +434,7 @@ export const ticketWorkCodingSessions = (
       const earlier = refusedChoices.get(role)
       if (earlier && (earlier.size >= 2 || earlier.has(key))) {
         return refusal(args, earlier.size >= 2 ? 'Both starts were refused before sending work. Report the model access problem.'
-          : 'That choice was refused before sending work. Pick a different advertised choice for this role.')
+          : 'That choice was refused before sending work. Retry only if another advertised choice satisfies the role instructions.')
       }
       const onModelRefused = () => {
         refreshed = undefined
