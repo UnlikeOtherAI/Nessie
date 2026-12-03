@@ -59,8 +59,8 @@ const workFor = async (db: Prisma.TransactionClient, scope: TicketWorkCodingScop
         targetChannelId: true, type: true, enabled: true, status: true, config: true } },
       startedByEvent: { select: { taskId: true, payload: true } },
       agent: { select: { visibility: true, deletedAt: true, toolPolicy: true } },
-      task: { select: { status: true, assigneeAgentId: true, archivedAt: true, projectId: true, runId: true, title: true,
-        externalLink: { select: { id: true } } } },
+      task: { select: { status: true, assigneeAgentId: true, archivedAt: true, projectId: true, runId: true,
+        title: true, externalLink: { select: { id: true } } } },
     },
   })
   if (!work?.trigger || work.agent.deletedAt || !isJsonRecord(work.agent.toolPolicy)
@@ -139,7 +139,8 @@ export const checkTicketDelivery = async (
     if (!receipt.hold) {
       await auditDeliveryDecision(tx, scope, 'hold', { at: attribution.at, revokedApproval: receipt.approval ?? null })
       delete receipt.approval
-      await tx.agentTicketWork.update({ where: { id: work.id }, data: { deliveryReceipt: { ...receipt, hold: attribution } } })
+      await tx.agentTicketWork.update({ where: { id: work.id },
+        data: { deliveryReceipt: { ...receipt, hold: attribution } } })
     }
     return { success: true, output: 'Delivery is on hold. Keep the ticket in Review until its requester releases the hold.' }
   })
@@ -172,7 +173,8 @@ export const checkTicketDelivery = async (
   if (isBoardSourceCredentialError(connection) || connection.provider !== 'github') return
   const sourceAuthority = boardSourceResultAuthorityFor(connection)
   if (!sourceAuthority) return
-  const readback = await readTicketPullRequest(connection, source, { ...work, pullRequestUrl: work.pullRequestUrl }, deps.publicUrl, deps.readGitHub)
+  const readback = await readTicketPullRequest(connection, source, { ...work, pullRequestUrl: work.pullRequestUrl },
+    deps.publicUrl, deps.readGitHub)
   if (!readback) return { success: false, output: 'GitHub did not confirm this ticket, repository, or PR targeting main.' }
   const { pr, target, merge } = readback
   const turn = verdict?.head === target.head ? verdict.turn : null
@@ -184,9 +186,11 @@ export const checkTicketDelivery = async (
     if (linked?.id !== source.id || linked.connectionId !== source.connectionId) return null
     const receipt = deliveryReceipt.parse(current.deliveryReceipt ?? {})
     const pinned = receipt.repository
-    if (pinned && (pinned.epochId !== target.epochId || pinned.repositoryId !== target.repositoryId || pinned.sourceId !== source.id
+    if (pinned && (pinned.epochId !== target.epochId || pinned.repositoryId !== target.repositoryId
+      || pinned.sourceId !== source.id
       || pinned.connectionId !== source.connectionId || pinned.pullNumber !== pr.number)) return null
-    if (receipt.merge && (!merge || receipt.merge.mergeCommit !== merge.mergeCommit || receipt.merge.head !== target.head)) return null
+    if (receipt.merge && (!merge || receipt.merge.mergeCommit !== merge.mergeCommit
+      || receipt.merge.head !== target.head)) return null
     return { current, receipt }
   }
   const checked = await prisma.$transaction(async tx => {
@@ -219,12 +223,15 @@ export const checkTicketDelivery = async (
         const requesterId = current.startedByUserId
         if (requesterId && (await resolveTicketAuthorizerPerson(tx, { ...trigger, projectId: current.projectId,
           userId: requesterId })).editor) {
-          releaseCommentId = await holdRelease(tx, { taskId: current.taskId, requesterId, command, after: receipt.hold.at })
+          releaseCommentId = await holdRelease(tx, {
+            taskId: current.taskId, requesterId, command, after: receipt.hold.at,
+          })
         }
         if (!releaseCommentId) return { success: false, message: `Hold active. Ask the requester to comment: ${command}` }
         delete receipt.hold
       }
-      receipt.approval = { ...attribution, at: new Date().toISOString(), ...target, reviewEventId, reviewerSessionId: sessionId, turn,
+      receipt.approval = { ...attribution, at: new Date().toISOString(), ...target, reviewEventId,
+        reviewerSessionId: sessionId, turn,
         ...(releaseCommentId ? { releaseCommentId } : {}) }
       await auditDeliveryDecision(tx, scope, 'authorize_merge', { ...receipt.approval,
         ...(releaseCommentId ? { releasedByUserId: current.startedByUserId } : {}) })

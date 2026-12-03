@@ -127,7 +127,8 @@ export const buildExecutorToolset = async (
      * ticket's own (`ticket-work-coding-sessions.ts`).
      */
     ticketWork?: readonly TicketWorkCodingScope[] | null
-    completeTicketWork?: (scope: TicketWorkCodingScope, ...observation: Parameters<DeliveryObservation>) => ReturnType<DeliveryObservation>
+    completeTicketWork?: (scope: TicketWorkCodingScope,
+      ...observation: Parameters<DeliveryObservation>) => ReturnType<DeliveryObservation>
     /** Whether a steer the run takes is waiting (`run-steering.ts`); a coding wait gives way to one. */
     steeringWaiting?: () => Promise<boolean>
   },

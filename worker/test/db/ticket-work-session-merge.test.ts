@@ -168,13 +168,16 @@ for (const earlyMerge of [true, false]) runDatabaseTest(earlyMerge
     assert.match((await call('coding_session_review', { delivery: 'hold' })).output, /on hold/)
     assert.match((await decide('authorize_merge')).output, /Hold active/)
     const otherRun = { ...context, run: { ...context.run, id: randomUUID() } }
-    await assert.rejects(runTicketMoveTool(otherRun, { ticketId: task.id, columnId: s.columns.done }), /Cannot move/)
-    await assert.rejects(runTicketTransitionTool(otherRun, { ticketId: task.id, status: 'done' }), /transition|Cannot/i)
+    await assert.rejects(runTicketMoveTool(otherRun, { ticketId: task.id, columnId: s.columns.done }),
+      /Cannot move/)
+    await assert.rejects(runTicketTransitionTool(otherRun, { ticketId: task.id, status: 'done' }),
+      /Cannot transition/)
     githubAnswer = exact
     const connectionContext = await loadBoardSourceConnectionContext(prisma, connection.id, encryption,
       { humanAuthority, projectId: s.projectId, expectedEpochId: authorityEpochId })
     assert.ok(!isBoardSourceCredentialError(connectionContext))
-    const sync = () => syncTicketMerges({ prisma, humanAuthority, publicApiUrl: null }, source, connectionContext, readGitHub)
+    const sync = () => syncTicketMerges({ prisma, humanAuthority, publicApiUrl: null },
+      source, connectionContext, readGitHub)
     await sync()
     const reminder = await prisma.agentReminder.findFirstOrThrow({ where: { workId: work.id, status: 'pending' } })
     await sync()

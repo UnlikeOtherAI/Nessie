@@ -52,7 +52,8 @@ export const syncTicketMerges = async (
     })
     const work = await lookup(prisma)
     const trigger = work?.trigger
-    if (!work?.pullRequestUrl || !trigger || trigger.agentId !== work.agentId || work.task.assigneeAgentId !== work.agentId
+    if (!work?.pullRequestUrl || !trigger || trigger.agentId !== work.agentId
+      || work.task.assigneeAgentId !== work.agentId
       || source.containerKey.toLowerCase() !== 'repo:' + PR_URL.exec(work.pullRequestUrl)?.[1]?.toLowerCase()) return
     const config = TicketChangedStoredConfigSchema.safeParse(trigger.config)
     if (!config.success || config.data.boardResearch || config.data.boardId !== trigger.scopeBoardId) return
@@ -70,8 +71,11 @@ export const syncTicketMerges = async (
       if (!current || current.pullRequestUrl !== work.pullRequestUrl || current.task.assigneeAgentId !== work.agentId
         || current.trigger?.id !== owner.id || current.trigger.agentId !== work.agentId) return
       const config = TicketChangedStoredConfigSchema.safeParse(current.trigger.config)
-      if (!config.success || !config.data.boardId || config.data.boardResearch || config.data.boardId !== current.trigger.scopeBoardId
-        || !await ticketInWorkFlow(tx, { taskId: work.taskId, boardId: config.data.boardId, config: config.data })) return
+      if (!config.success || !config.data.boardId || config.data.boardResearch
+        || config.data.boardId !== current.trigger.scopeBoardId
+        || !await ticketInWorkFlow(tx, { taskId: work.taskId, boardId: config.data.boardId, config: config.data })) {
+        return
+      }
       const receipt = deliveryReceipt.parse(current.deliveryReceipt)
       const pin = receipt.repository
       if (receipt.merge || !pin || pin.repositoryId !== merge.repositoryId || pin.sourceId !== source.id
