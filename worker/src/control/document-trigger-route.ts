@@ -157,7 +157,9 @@ export const routeDocumentChange = async (
   const route = input.preparedRoute ?? await ticketRoute(prisma, input)
   if (route.kind === 'thread') return reviewInThread(tx, { ...input, channelId }, route.note)
   const described = describeDocumentChange(input.facts)
-  const delivery = await tx.agentTriggerDelivery.findUniqueOrThrow({ where: { id: input.deliveryId }, select: { payload: true } })
+  const delivery = await tx.agentTriggerDelivery.findUniqueOrThrow({
+    where: { id: input.deliveryId }, select: { payload: true },
+  })
   await tx.agentTriggerDelivery.update({ where: { id: input.deliveryId }, data: { payload: {
     ...DocumentTriggerDeliveryPayloadSchema.parse(delivery.payload),
     outcome: 'ticket_work', workId: route.work.id, threadId: route.work.threadId,

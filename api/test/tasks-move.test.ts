@@ -130,7 +130,9 @@ const makePrisma = (
       findUnique: async ({ where }: { where: { id: string } }) =>
         where.id === task.id ? hydrateTask(task) : null,
       findMany: async () => tasks.map(hydrateTask),
-      update: async ({ data }: { data: Omit<Partial<TaskFixture>, 'assignmentRevision'> & { assignmentRevision?: { increment: number } } }) => {
+      update: async ({ data }: {
+        data: Omit<Partial<TaskFixture>, 'assignmentRevision'> & { assignmentRevision?: { increment: number } }
+      }) => {
         const { assignmentRevision, ...changes } = data
         updateTask(changes)
         if (assignmentRevision) task.assignmentRevision += assignmentRevision.increment
