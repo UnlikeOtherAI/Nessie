@@ -24,6 +24,7 @@ export type ClaimedMailboxMessage = {
   subject: string | null
   threadId: string | null
   toAgentId: string
+  triggerDeliveryId: string | null
   uoaIdentity: unknown
   workflowRunId: string | null
   workflowStepRunId: string | null
@@ -75,6 +76,7 @@ export const claimNextMailboxMessage = async (
         amm."subject" AS "subject",
         amm."thread_id" AS "threadId",
         amm."to_agent_id" AS "toAgentId",
+        amm."trigger_delivery_id" AS "triggerDeliveryId",
         amm."uoa_identity" AS "uoaIdentity",
         amm."workflow_run_id" AS "workflowRunId",
         amm."workflow_step_run_id" AS "workflowStepRunId"

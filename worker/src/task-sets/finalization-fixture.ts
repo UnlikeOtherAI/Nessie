@@ -1,9 +1,32 @@
 import { randomUUID } from 'node:crypto'
 import { Readable } from 'node:stream'
 import type { TestContext } from 'node:test'
-import { Prisma, PrismaClient } from '@prisma/client'
+import { Prisma, PrismaClient, type TaskSet } from '@prisma/client'
+import { writeAuditEntryInTransaction } from '@nessie/db'
 import type { FileService } from '@nessie/runtime'
 import type { ExecutionDependencies } from '../run/execute/types.js'
+
+/** Fixture sets skip the processor, but still need the evidence it leaves behind. */
+export const seedCompletedTaskSetStart = async (prisma: PrismaClient, set: TaskSet, teamId: string) => {
+  await prisma.$transaction(async tx => {
+    const trigger = await tx.agentTrigger.create({ data: {
+      agentId: set.executionAgentId, type: 'manual', enabled: false, status: 'paused',
+    } })
+    const delivery = await tx.agentTriggerDelivery.create({ data: {
+      triggerId: trigger.id, source: 'explicit_human_start', status: 'delivered',
+      payload: {
+        kind: 'task_set_start', subjectId: set.id, actorId: set.ownerUserId,
+        organizationId: set.organizationId, teamId, processor: set.processor, processorPin: set.processorPin,
+      },
+    } })
+    await writeAuditEntryInTransaction(tx, {
+      action: 'task_set.start', actorId: set.ownerUserId, actorType: 'user',
+      organizationId: set.organizationId, requestId: randomUUID(),
+      resourceId: set.id, resourceType: 'task_set', outcome: 'success',
+      metadata: { triggerDeliveryId: delivery.id },
+    })
+  })
+}
 
 export const taskSetFinalizationFixture = async (t: TestContext, count = 1) => {
   const prisma = new PrismaClient()

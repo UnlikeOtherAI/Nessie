@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
+import { readTaskSetAttemptAdmission } from '@nessie/db'
 import { controlTaskSetForActor, updateTaskSetForActor, type TaskSetModelDeps } from '@nessie/team-admin'
 import { finalizeTaskSet } from '../../src/task-sets/finalize.js'
 import { dispatchNextMailboxMessage } from '../../src/control/mailbox.js'
-import { taskSetFinalizationFixture } from '../../src/task-sets/finalization-fixture.js'
+import { seedCompletedTaskSetStart, taskSetFinalizationFixture } from '../../src/task-sets/finalization-fixture.js'
 import { assertGlobalQueuesQuiet, runDatabaseTest } from './support.js'
 import { realtime } from './mailbox-serialization-fixture.js'
 
@@ -33,6 +34,7 @@ runDatabaseTest('resuming after a processor change records the new processor and
     where: { source: 'explicit_human_start', trigger: { agentId: f.receiver.id } },
   })
   assert.equal(resumed.status, 'running')
+  assert.equal(await readTaskSetAttemptAdmission(f.prisma, saved.id), true)
   assert.deepEqual(receipt.payload, {
     kind: 'task_set_resume', subjectId: saved.id, actorId: f.user.id, organizationId: f.org.id,
     teamId: f.origin.tenant.teamId, processor, processorPin: saved.processorPin,
@@ -46,6 +48,7 @@ runDatabaseTest('resuming after a processor change records the new processor and
 runDatabaseTest('task-set mailbox delivery stamps full basis, private authors and original actor without peer depth', async (t) => {
   const f = await taskSetFinalizationFixture(t)
   await assertGlobalQueuesQuiet(f.prisma)
+  await seedCompletedTaskSetStart(f.prisma, f.set, f.origin.tenant.teamId)
   const disclosure = { ...f.disclosure,
     disclosureSources: [{ sourceChannelId: f.channel.id, sourceAuthorUserId: f.user.id }] }
   await f.prisma.taskSetItem.update({ where: { taskSetId_sequence: { taskSetId: f.set.id, sequence: 1 } }, data: {
