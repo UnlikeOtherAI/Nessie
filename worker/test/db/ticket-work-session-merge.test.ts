@@ -106,26 +106,40 @@ for (const [scenario, title] of Object.entries(cases)) runDatabaseTest(title, as
   let conclusion = 'SUCCESS'
   let appId = 15368
   let required = true
+  let ruleset = false
+  let mergeState = 'CLEAN'
   let runPresent = true
   let forcePushId = 'initial'
+  let afterChecks: (() => Promise<void>) | undefined
   let duringRead: (() => Promise<unknown>) | undefined
   let reads = 0
   const readGitHub = async <T>(request: SourceFetchInput): Promise<T> => {
     if (request.url === 'https://api.github.com/repos/acme/engineering') return exact.base.repo as T
-    if (request.url.endsWith('/rules/branches/main?per_page=100')) return [] as T
+    if (request.url.endsWith('/rules/branches/main?per_page=100')) return (ruleset ? [{
+      type: 'required_status_checks', parameters: { strict_required_status_checks_policy: true,
+        required_status_checks: [{ context: 'Test', integration_id: 15368 }] },
+    }] : []) as T
     if (request.url === 'https://api.github.com/graphql') {
       const current = githubAnswer as typeof exact
       assert.equal(request.method, 'POST')
-      return { data: { repository: { databaseId: 123, pullRequest: { headRefOid: current.head.sha,
-        baseRefName: current.base.ref, timelineItems: { nodes: [{ id: forcePushId }] } },
-        ref: { branchProtectionRule: { requiresStatusChecks: required, requiredStatusChecks: [
+      const answer = { data: { repository: { databaseId: 123, pullRequest: { headRefOid: current.head.sha,
+        baseRefName: current.base.ref, state: current.merged ? 'MERGED' : 'OPEN', mergeStateStatus: mergeState,
+        timelineItems: { nodes: [{ id: forcePushId }] } },
+        ref: { branchProtectionRule: { requiresStatusChecks: required, requiresStrictStatusChecks: false,
+          requiredStatusChecks: [
           { context: 'Test', app: { databaseId: 15368 } },
         ] } },
-        object: { oid: current.head.sha, statusCheckRollup: { contexts: { pageInfo: { hasNextPage: false, endCursor: null },
+        object: { oid: current.head.sha, statusCheckRollup: { contexts: {
+          pageInfo: { hasNextPage: false, endCursor: null },
           nodes: runPresent ? [{ __typename: 'CheckRun', databaseId: 876, name: 'Test', status: checkState, conclusion,
-            checkSuite: { app: { databaseId: appId }, commit: { oid: checkHead }, repository: { databaseId: 123 } } }] : [],
+            checkSuite: { app: { databaseId: appId }, commit: { oid: checkHead },
+              repository: { databaseId: 123 } } }] : [],
         } } },
       } } } as T
+      const pending = afterChecks
+      afterChecks = undefined
+      await pending?.()
+      return answer
     }
     reads++
     assert.equal(request.url, 'https://api.github.com/repos/acme/engineering/pulls/42')
@@ -216,6 +230,7 @@ for (const [scenario, title] of Object.entries(cases)) runDatabaseTest(title, as
   duringRead = undefined
   await prisma.agentTrigger.update({ where: { id: s.triggerId }, data: { enabled: true } })
 
+  await call('coding_session_review')
   const context = ticketWorkToolContext(prisma, s, work)
   context.run.id = run.id
   context.actorContext = actor
@@ -252,7 +267,11 @@ for (const [scenario, title] of Object.entries(cases)) runDatabaseTest(title, as
     const saved = (await receipt()).hold
     assert.ok(saved && 'commentId' in saved)
     assert.deepEqual([saved.userId, saved.commentId], [s.editorId, hold.comment.id])
-    const [manual, cto] = await Promise.all([move(prisma, s, task.id, s.columns.done), decide('authorize_merge')])
+    const [manual, cto, repeatedHold] = await Promise.all([
+      move(prisma, s, task.id, s.columns.done), decide('authorize_merge'),
+      createTaskComment(prisma, { ...requester, origin: { kind: 'session' } }, { taskId: task.id, body: 'Hold merge' }),
+    ])
+    assert.ok('comment' in repeatedHold)
     assert.ok('error' in manual)
     assert.match(cto.output, /Hold active/)
     const otherRun = { ...context, run: { ...context.run, id: randomUUID() } }
@@ -308,8 +327,31 @@ for (const [scenario, title] of Object.entries(cases)) runDatabaseTest(title, as
     checkHead = head
     required = false
     await noChecks()
+    ruleset = true
+    mergeState = 'BEHIND'
+    await noChecks()
+    mergeState = 'CLEAN'
+    assert.match((await decide('authorize_merge')).output, /authorized merge/)
+    ruleset = false
     required = true
     assert.match((await decide('authorize_merge')).output, /authorized merge/)
+    const readStarted = Promise.withResolvers<void>()
+    const continueRead = Promise.withResolvers<void>()
+    afterChecks = async () => {
+      readStarted.resolve()
+      await continueRead.promise
+    }
+    const earlier = decide('authorize_merge')
+    await Promise.race([readStarted.promise, earlier.then(answer => assert.fail(answer.output))])
+    try {
+      conclusion = 'FAILURE'
+      await noChecks()
+      assert.equal((await receipt()).approval, undefined)
+    } finally {
+      continueRead.resolve()
+    }
+    assert.equal((await earlier).success, false, 'slow prior success cannot overwrite the newer failure')
+    conclusion = 'SUCCESS'
     githubAnswer = { ...open, base: { ...open.base, ref: 'release' } }
     assert.match((await decide('authorize_merge')).output, /targeting main/)
     githubAnswer = { ...open, head: { sha: 'c'.repeat(40) } }

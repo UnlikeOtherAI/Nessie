@@ -14,8 +14,10 @@ const status = z.object({ __typename: z.literal('StatusContext'), context: name,
 const result = z.object({ errors: z.never().optional(), data: z.object({ repository: z.object({
   databaseId: id,
   pullRequest: z.object({ headRefOid: z.string(), baseRefName: z.literal('main'),
+    state: z.enum(['OPEN', 'MERGED', 'CLOSED']), mergeStateStatus: z.string(),
     timelineItems: z.object({ nodes: z.array(z.object({ id: z.string() })).max(1) }) }),
-  ref: z.object({ branchProtectionRule: z.object({ requiresStatusChecks: z.boolean(),
+  ref: z.object({ branchProtectionRule: z.object({
+    requiresStatusChecks: z.boolean(), requiresStrictStatusChecks: z.boolean(),
     requiredStatusChecks: z.array(z.object({ context: name, app: app.nullable() })).nullable() }).nullable() }),
   object: z.object({ oid: z.string(), statusCheckRollup: z.object({ contexts: z.object({
     pageInfo: z.object({ hasNextPage: z.boolean(), endCursor: z.string().nullable() }),
@@ -26,10 +28,10 @@ const result = z.object({ errors: z.never().optional(), data: z.object({ reposit
 // Ask for identity and verdict only. Logs, annotations and status descriptions stay on GitHub.
 const query = `query($owner:String!,$repo:String!,$number:Int!,$head:String!,$after:String) {
   repository(owner:$owner,name:$repo) {
-    databaseId pullRequest(number:$number) { headRefOid baseRefName
+    databaseId pullRequest(number:$number) { headRefOid baseRefName state mergeStateStatus
       timelineItems(last:1,itemTypes:[HEAD_REF_FORCE_PUSHED_EVENT]) { nodes { ... on HeadRefForcePushedEvent { id } } } }
     ref(qualifiedName:"refs/heads/main") { branchProtectionRule {
-      requiresStatusChecks requiredStatusChecks { context app { databaseId } } } }
+      requiresStatusChecks requiresStrictStatusChecks requiredStatusChecks { context app { databaseId } } } }
     object(expression:$head) { ... on Commit { oid statusCheckRollup { contexts(first:100,after:$after) {
       pageInfo { hasNextPage endCursor } nodes { __typename ... on StatusContext { context state }
         ... on CheckRun { databaseId name status conclusion checkSuite { app { databaseId } commit { oid }
@@ -37,21 +39,28 @@ const query = `query($owner:String!,$repo:String!,$number:Int!,$head:String!,$af
   }
 }`
 const activeRules = z.array(z.object({ type: z.string(), parameters: z.unknown().optional() })).max(99)
-const requiredChecks = z.object({ required_status_checks: z.array(z.object({
+const requiredChecks = z.object({ strict_required_status_checks_policy: z.boolean(),
+  required_status_checks: z.array(z.object({
   context: name, integration_id: z.number().int().nullable().optional(),
 })) })
 
-export const readDeliveryChecks = async (read: Read, repoName: string, number: number, head: string, repoId: number) => {
+export const readDeliveryChecks = async (
+  read: Read, repoName: string, number: number, head: string, repoId: number,
+) => {
   const [owner, repo] = repoName.split('/')
   const rules = activeRules.parse(await read('https://api.github.com/repos/' + repoName + '/rules/branches/main?per_page=100'))
+  let strict = false
   const required: { context: string; app: number }[] = []
   // For a name-only requirement accept only the GitHub Actions application (never a user-authored commit status).
   const actions = 15368
   for (const rule of rules) {
     if (['workflows', 'code_scanning', 'required_deployments'].includes(rule.type)) return null
     if (rule.type === 'required_status_checks') {
-      for (const c of requiredChecks.parse(rule.parameters).required_status_checks) {
-        required.push({ context: c.context, app: c.integration_id && c.integration_id > 0 ? c.integration_id : actions })
+      const policy = requiredChecks.parse(rule.parameters)
+      strict ||= policy.strict_required_status_checks_policy
+      for (const c of policy.required_status_checks) {
+        const appId = c.integration_id && c.integration_id > 0 ? c.integration_id : actions
+        required.push({ context: c.context, app: appId })
       }
     }
   }
@@ -60,19 +69,27 @@ export const readDeliveryChecks = async (read: Read, repoName: string, number: n
   let after: string | null = null
   let generation = ''
   for (let page = 0; page < 10; page++) {
-    const response = result.parse(await read('https://api.github.com/graphql', JSON.stringify({
+    const response: z.infer<typeof result>['data']['repository'] = result.parse(await read('https://api.github.com/graphql', JSON.stringify({
       query, variables: { owner, repo, number, head, after },
     }))).data.repository
-    if (response.databaseId !== repoId || response.pullRequest.headRefOid !== head || response.object.oid !== head) return null
+    if (response.databaseId !== repoId || response.pullRequest.headRefOid !== head
+      || response.object.oid !== head) return null
     const forcePush = response.pullRequest.timelineItems.nodes[0]?.id ?? 'initial'
     if (page && forcePush !== generation) return null
     generation = forcePush
     const classic = response.ref.branchProtectionRule
     if (!page && classic?.requiresStatusChecks) {
+      strict ||= classic.requiresStrictStatusChecks
       if (!classic.requiredStatusChecks?.length) return null
-      for (const c of classic.requiredStatusChecks) required.push({ context: c.context, app: c.app?.databaseId ?? actions })
+      for (const c of classic.requiredStatusChecks) {
+        required.push({ context: c.context, app: c.app?.databaseId ?? actions })
+      }
     }
-    const contexts = response.object.statusCheckRollup?.contexts
+    if (strict && response.pullRequest.state === 'OPEN' && response.pullRequest.mergeStateStatus !== 'CLEAN') {
+      return { generation, proof: null }
+    }
+    const contexts: NonNullable<typeof response.object.statusCheckRollup>['contexts'] | undefined =
+      response.object.statusCheckRollup?.contexts
     if (!contexts) break
     for (const node of contexts.nodes) {
       if (node.__typename === 'CheckRun') runs.push(node)
@@ -92,6 +109,6 @@ export const readDeliveryChecks = async (read: Read, repoName: string, number: n
     }
     for (const run of matches) results.push(JSON.stringify([c.context, c.app, run.databaseId]))
   }
-  const proof = results.length ? createHash('sha256').update(JSON.stringify([...new Set(results)].sort())).digest('hex') : null
+  const proof = results.length ? createHash('sha256').update(JSON.stringify([strict, ...[...new Set(results)].sort()])).digest('hex') : null
   return { generation, proof }
 }

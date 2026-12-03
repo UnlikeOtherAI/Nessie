@@ -2,7 +2,7 @@ import { Prisma, type PrismaClient } from '@prisma/client'
 import type { ConnectionContext, sourceFetchJson } from '@nessie/board-sources'
 import { TicketChangedStoredConfigSchema } from '@nessie/schemas'
 import { boardSourceResultAuthorityFor, consumeBoardSourceResultAuthority, lockTicketForWork, ticketInWorkFlow } from '@nessie/team-admin'
-import { reconcileDeliveryRead, reserveDeliveryRead } from '../run/ticket-work-delivery-observation.js'
+import { invalidateDeliveryRead, reconcileDeliveryRead, reserveDeliveryRead } from '../run/ticket-work-delivery-observation.js'
 import { deliveryReceipt, wakeOnMerge } from '../run/ticket-work-delivery.js'
 import { PR_URL, readTicketPullRequest, repositorySource } from '../run/ticket-work-github-read.js'
 import { consumeTicketWorkOwner, prepareTicketWorkOwner } from './ticket-work-owner.js'
@@ -68,9 +68,7 @@ export const syncTicketMerges = async (
     const serial = await reserveDeliveryRead(prisma, work.id)
     if (!serial) return
     const result = await readTicketPullRequest(connection, source, { ...work, pullRequestUrl: work.pullRequestUrl },
-      deps.publicApiUrl ?? undefined, readGitHub)
-    if (!result) return
-    const { merge } = result
+      deps.publicApiUrl ?? undefined, readGitHub).catch(() => undefined)
     await prisma.$transaction(async tx => {
       await lockTicketForWork(tx, work.taskId)
       await tx.$queryRaw`SELECT id FROM agent_ticket_work WHERE id = ${id}::uuid FOR NO KEY UPDATE`
@@ -87,8 +85,14 @@ export const syncTicketMerges = async (
       const linked = await repositorySource(tx, source, source.organizationId, name)
       if (linked?.id !== source.id || linked.connectionId !== connection.connectionId) return
       const receipt = deliveryReceipt.parse(current.deliveryReceipt ?? {})
-      if (!reconcileDeliveryRead(receipt, result, serial)) return
       await consumeTicketWorkOwner(tx, owner, work.projectId, work.id)
+      if (!result || !reconcileDeliveryRead(receipt, result, serial)) {
+        if (invalidateDeliveryRead(receipt, serial)) await tx.agentTicketWork.update({
+          where: { id }, data: { deliveryReceipt: receipt },
+        })
+        return
+      }
+      const { merge } = result
       if (merge) {
         if (!receipt.merge) await wakeOnMerge(tx, work, work.agentId, null)
         receipt.merge = merge

@@ -13,12 +13,21 @@ export const reserveDeliveryRead = async (tx: Prisma.TransactionClient, workId: 
   return row?.serial
 }
 
+export const invalidateDeliveryRead = (receipt: DeliveryReceipt, serial: number) => {
+  if ((receipt.readSerial ?? 0) !== serial || (receipt.appliedSerial ?? 0) > serial) return false
+  invalidateReview(receipt)
+  delete receipt.generation
+  receipt.appliedSerial = serial
+  return true
+}
+
 export const reconcileDeliveryRead = (receipt: DeliveryReceipt, read: Readback, serial: number) => {
   const { target, merge, checks } = read
-  if ((receipt.appliedSerial ?? 0) > serial) return false
+  if ((receipt.readSerial ?? 0) !== serial || (receipt.appliedSerial ?? 0) > serial) return false
   if (receipt.repository && (receipt.repository.repositoryId !== target.repositoryId
     || receipt.repository.pullNumber !== target.pullNumber)) return false
-  if (receipt.merge && (!merge || receipt.merge.mergeCommit !== merge.mergeCommit || receipt.merge.head !== target.head)) {
+  if (receipt.merge && (!merge || receipt.merge.mergeCommit !== merge.mergeCommit
+    || receipt.merge.head !== target.head)) {
     return false
   }
   const generation = JSON.stringify([target.sourceId, target.connectionId, target.epochId, target.repositoryId,
