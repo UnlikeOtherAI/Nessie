@@ -37,6 +37,9 @@ export const taskSetFinalizationFixture = async (t: TestContext, count = 1) => {
     await prisma.$executeRaw(Prisma.sql`DELETE FROM queue_jobs WHERE payload->>'taskSetId' IN
       (SELECT id::text FROM task_sets WHERE organization_id = ${org.id}::uuid)`)
     await prisma.taskSet.deleteMany({ where: { organizationId: org.id } })
+    await prisma.agent.updateMany({ where: { organizationId: org.id, localInferenceBindingId: { not: null } },
+      data: { localInferenceBindingId: null } })
+    await prisma.agentLocalInferenceBinding.deleteMany({ where: { organizationId: org.id } })
     await prisma.organization.delete({ where: { id: org.id } })
     await prisma.user.delete({ where: { id: user.id } })
     await prisma.$disconnect()
