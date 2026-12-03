@@ -12,14 +12,20 @@ test('the Clients source projection uses the selected team and canonical role re
   const authority = { viewer: async () => viewer, decision: async () => ({ status: 'allowed' as const,
     entitlements: { kind: 'local' as const, organizationId: viewer.organizationId, userId: viewer.userId } }) } satisfies EmailTriggerAuthority
   let settings: unknown = {}
+  let managedTriggers: Array<{ id: string; managedSourceKey: string }> = []
   const prisma = { agent: { findFirst: async () => ({ id: 'agent' }) },
+    agentTrigger: { findMany: async ({ where }: { where: unknown }) => {
+      assert.deepEqual(where, { agentId: 'agent', managedSourceKey: { in: ['clients.reply:access'] } })
+      return managedTriggers
+    } },
     commsEndpointAgentAccess: { findMany: async ({ where }: { where: {
       organizationId: string; mode: { in: string[] }; endpoint: { teamId: string; provider: string } } }) => {
       assert.equal(where.organizationId, viewer.organizationId)
       assert.equal(where.endpoint.teamId, viewer.teamId)
       assert.equal(where.endpoint.provider, 'email')
       assert.deepEqual(where.mode.in, ['draft', 'auto'])
-      return [{ mode: 'draft', endpoint: { id: 'endpoint', mailboxConnectionId: 'account', label: 'Support', status: 'active',
+      return [{ id: 'access', mode: 'draft', endpoint: { id: 'endpoint',
+        mailboxConnectionId: 'account', label: 'Support', status: 'active',
         mailboxConnection: { mailAutomationSettings: settings } } }]
     } } } as unknown as PrismaClient
   const sources = await readClientsEmailTriggerSources(prisma, viewer, 'agent', actor, authority, async (_db, endpoint, user) => {
@@ -38,6 +44,9 @@ test('the Clients source projection uses the selected team and canonical role re
   const separate = await readClientsEmailTriggerSources(prisma, viewer, 'agent', actor, authority, async () => 'allowed')
   assert.equal(separate[0]?.receivesInbox, true, 'No action for the generic reader retains separate Clients intake')
   assert.equal(Object.hasOwn(sources[0]!, 'triggerId'), false)
+  managedTriggers = [{ id: 'trigger', managedSourceKey: 'clients.reply:access' }]
+  const managed = await readClientsEmailTriggerSources(prisma, viewer, 'agent', actor, authority, async () => 'allowed')
+  assert.equal(managed[0]?.triggerId, 'trigger')
   assert.deepEqual(await readClientsEmailTriggerSources(prisma, viewer, 'agent', actor, authority, async () => 'denied'), [])
   await assert.rejects(readClientsEmailTriggerSources(prisma, viewer, 'agent', actor, authority, async () => 'unavailable'),
     /could not be checked/, 'an upstream outage cannot paint an empty automatic-source list')

@@ -97,8 +97,9 @@ export const readClientsEmailTriggerSources = async (
     if (reach === 'unavailable') throw new EmailTriggerSetupError('EMAIL_TRIGGER_AUTHORITY_UNAVAILABLE',
       'Current email access could not be checked. Try again when identity authority is available.', 503)
     if (reach !== 'allowed') continue
+    const triggerId = triggerByKey.get(`clients.reply:${row.id}`)
     result.push({ source: 'clients_email', endpointId: row.endpoint.id, agentId,
-      triggerId: triggerByKey.get(`clients.reply:${row.id}`),
+      ...(triggerId ? { triggerId } : {}),
       accountId, label: row.endpoint.label,
       mode: 'draft', status: row.endpoint.status as 'active' | 'read_only',
       settingsUrl: `/comms/accounts/${row.endpoint.id}`,
