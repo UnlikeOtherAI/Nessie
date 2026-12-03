@@ -24,7 +24,8 @@ import { BoardSettingsPage } from '../../src/pages/project/BoardSettingsPage'
 import { AgentIdentityProvider } from '../../src/providers/AgentIdentityProvider'
 import { AuthSessionProvider } from '../../src/providers/AuthSessionProvider'
 import '../../src/styles.css'
-import { ticketWorkFor as ticketWorkForState, WORK_REMINDER } from './ticket-work'
+import { ColumnStartsWorkBadge } from '../../src/components/features/ticket-work/ColumnStartsWork'
+import { inactiveAssignmentRule, ticketWorkFor as ticketWorkForState, WORK_REMINDER } from './ticket-work'
 import { taskTypeFixture } from './task-types'
 
 /**
@@ -242,11 +243,17 @@ let comments = createFixtureComments({ taskId: TASK, sourceId: SOURCE, agentId: 
 // An agent's work on the ticket in the state `&work=` names (`ticket-work.ts`).
 const delegatedFixture = params.get('delegated') === '1' ? applyDelegatedFixture(task, comments, PERSON) : null
 const WORK_STATE = params.get('work')
+const inactiveRule = inactiveAssignmentRule(WORK_STATE)
+if (inactiveRule) {
+  task.assigneeAgentId = AGENT
+  task.assigneeName = 'Perf agent'
+  task.assigneeUserId = null
+}
 // A board editor's Cancel takes the reminder away, as the route does.
 let reminderCancelled = false
 const ticketWorkFor = (state: string | null) => delegatedFixture?.work
   ?? ticketWorkForState(state, AGENT, { reminderCancelled })
-const cardWork = delegatedFixture?.card ?? (WORK_STATE && WORK_STATE !== 'skipped'
+const cardWork = delegatedFixture?.card ?? (WORK_STATE && WORK_STATE !== 'skipped' && !inactiveRule
   ? (() => {
       const record = ticketWorkFor(WORK_STATE).records[0]!
       return { agentId: AGENT, agentName: 'Perf agent', stateReason: record.stateReason, status: record.status, taskId: TASK }
@@ -431,6 +438,10 @@ const Scenario = () => {
     } as TaskRecord
     return (
       <div className="p-6" style={{ width: 320 }}>
+        {inactiveRule ? <ColumnStartsWorkBadge pickups={[{
+          agentId: AGENT, agentName: 'Perf agent', columnId: COLUMN_DOING, inactive: true,
+          removed: inactiveRule.removed, triggerId: inactiveRule.id, triggerName: inactiveRule.name,
+        }]} /> : null}
         <DndContext>
           <SortableContext items={[TASK]}>
             <KanbanCard

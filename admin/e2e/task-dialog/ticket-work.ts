@@ -71,10 +71,19 @@ const skip = (reentry: boolean) =>
 /** Its `check_back_in`, due in 20 minutes; gone once a board editor cancels it. */
 const reminder = { dueAt: new Date(Date.now() + 20 * 60_000).toISOString(), id: WORK_REMINDER, note: 'waiting for CI' }
 
+export const inactiveAssignmentRule = (state: string | null) =>
+  state === 'rule-paused' || state === 'rule-removed'
+    ? { id: WORK_TRIGGER, name: 'Review checkout on assignment', removed: state === 'rule-removed' }
+    : null
+
 export const ticketWorkFor = (state: string | null, agentId: string, options: { reminderCancelled?: boolean } = {}) => {
   const record = (extra: Record<string, unknown>) => workRecord(agentId, extra)
   const answer = <T extends { records: ReturnType<typeof record>[] }>(value: T) =>
     ({ viewerCanEditBoard: true, ...value })
+  const inactiveRule = inactiveAssignmentRule(state)
+  if (inactiveRule) return answer({
+    history: [], lastSkip: null, records: [], inactiveAssignmentTriggers: [inactiveRule],
+  })
   switch (state) {
     case 'active': return answer({
       history: [HISTORY.resumed, HISTORY.paused, HISTORY.started], lastSkip: null, records: [record({})],
