@@ -1,5 +1,11 @@
 {
   "boardSharing": {
+    "share": "Sdílet nástěnku",
+    "first": "Sdílet s prvním týmem",
+    "sharedTeams": "Týmy s přístupem",
+    "edit": "Upravit přístup",
+    "editTeam": "Upravit přístup pro tým {{team}}",
+    "notShared": "Tuto nástěnku zatím nesdílíte s žádným týmem.",
     "title": "Sdílení",
     "intro": "Sdílejte tuto nástěnku s dalším týmem, jehož jste členem. Sdílení může změnit pouze původní tým.",
     "team": "Tým",

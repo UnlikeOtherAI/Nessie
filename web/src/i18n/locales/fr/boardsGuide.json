@@ -39,7 +39,7 @@
     "title": "Réglages du tableau",
     "text": [
       "Ouvrez un tableau et choisissez <strong>Configurer</strong> → <strong>Réglages du tableau…</strong>. Ses onglets sont <strong>Général</strong>, <strong>Colonnes</strong>, <strong>Observateurs</strong>, <strong>Libellés</strong>, <strong>Types</strong> et <strong>Sources connectées</strong>. Dans <strong>Général</strong>, vous renommez le tableau, changez son icône et choisissez <strong>Définir par défaut</strong> pour en faire le tableau sur lequel s’ouvre le projet.",
-      "Dans les réglages du tableau, ouvrez Partage, choisissez une autre équipe dont vous faites partie et enregistrez le droit de lecture ou de modification. L’équipe retrouvera le tableau dans l’annuaire des projets. Seule l’équipe d’origine peut modifier ou retirer l’accès."
+      "Dans les paramètres du tableau, ouvrez le partage. Choisissez « Partager avec une première équipe » ou « Partager le tableau » pour en ajouter une autre. Dans la fenêtre, choisissez une équipe dont vous faites partie et accordez-lui un accès en lecture ou en modification. Chaque équipe figure sur une ligne. Seule l’équipe d’origine peut y modifier ou retirer l’accès. Les équipes destinataires ouvrent le tableau depuis Projets → Parcourir tous les projets."
     ]
   },
   "columns": {

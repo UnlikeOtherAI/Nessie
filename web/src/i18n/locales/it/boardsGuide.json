@@ -39,7 +39,7 @@
     "title": "Impostazioni bacheca",
     "text": [
       "Apri una bacheca e scegli <strong>Configura</strong> → <strong>Impostazioni bacheca…</strong>. Le sue schede sono <strong>Generale</strong>, <strong>Colonne</strong>, <strong>Osservatori</strong>, <strong>Etichette</strong>, <strong>Tipi</strong> e <strong>Fonti collegate</strong>. In <strong>Generale</strong> rinomini la bacheca, ne cambi l’icona e scegli <strong>Imposta come predefinita</strong> per farne la bacheca su cui si apre il progetto.",
-      "Nelle impostazioni della bacheca apri Condivisione, scegli un altro team di cui fai parte e salva il permesso di lettura o modifica. Il team troverà la bacheca nell’elenco dei progetti. Solo il team di origine può modificare o revocare l’accesso."
+      "Nelle impostazioni della bacheca apri la condivisione. Scegli «Condividi con il primo team» oppure «Condividi bacheca» per aggiungerne un altro. Nella finestra scegli un team di cui fai parte e concedi l’accesso in lettura o modifica. Ogni team compare in una riga. Solo il team di origine può modificare o revocare l’accesso da quella riga. I team destinatari aprono la bacheca da Progetti → Sfoglia tutti i progetti."
     ]
   },
   "columns": {

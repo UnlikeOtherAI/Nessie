@@ -1,115 +1,220 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ResourceShareAccess } from '@nessie/schemas'
-import { FormError, FormSuccess } from '../../../components/shared/FormActions'
+import { DataTable } from '../../../components/shared/DataTable'
+import { Dialog } from '../../../components/shared/Dialog'
+import { EmptyState } from '../../../components/shared/EmptyState'
+import { FormActions, FormError } from '../../../components/shared/FormActions'
 import { FormField } from '../../../components/shared/FormField'
 import { Select } from '../../../components/shared/FormControls'
 import { Section } from '../../../components/shared/PageBody'
 import { QueryState } from '../../../components/shared/QueryState'
 import { useBoardSharing, type TeamChoice } from '../../../facades/boards/sharing'
 
+const teamName = (team: TeamChoice) => (team.orgName ? `${team.orgName} / ${team.label}` : team.label)
+
 export const BoardSharingSection = ({ boardId, projectId }: { boardId: string; projectId: string }) => {
   const { t } = useTranslation('projects')
   const { query, save } = useBoardSharing(projectId, boardId)
-  const [selected, setSelected] = useState('')
-  const team = query.data?.teams.find((item) => item.teamId === selected)
+  const [dialog, setDialog] = useState<TeamChoice | 'new' | null>(null)
+  const shared = query.data?.teams.filter((team) => team.access !== null) ?? []
+  const available = query.data?.teams.filter((team) => team.canGrant && team.access === null) ?? []
+
+  const open = (team: TeamChoice | 'new') => {
+    save.reset()
+    setDialog(team)
+  }
+  const add = (
+    <button
+      className="admin-button admin-button-primary pointer-coarse:min-h-11"
+      type="button"
+      disabled={!available.length}
+      onClick={() => open('new')}
+    >
+      {t(shared.length ? 'boardSharing.share' : 'boardSharing.first')}
+    </button>
+  )
+
   return (
-    <Section title={t('boardSharing.title')} description={t('boardSharing.intro')}>
+    <Section
+      title={t('boardSharing.title')}
+      description={t('boardSharing.intro')}
+      actions={query.isSuccess && shared.length > 0 && available.length > 0 ? add : undefined}
+    >
       <QueryState
         query={query}
         loadingLabel={t('boardSettings.loading')}
         errorLabel={t('boardSettings.loadError')}
       >
         {() =>
-          query.data?.teams.length ? (
-            <div className="grid max-w-lg gap-4">
-              <FormField label={t('boardSharing.team')}>
-                <Select
-                  value={selected}
-                  disabled={save.isPending}
-                  onChange={(e) => {
-                    setSelected(e.target.value)
-                    save.reset()
-                  }}
-                >
-                  <option value="">{t('boardSharing.choose')}</option>
-                  {query.data.teams.map((item) => (
-                    <option key={item.teamId} value={item.teamId}>
-                      {item.orgName ? `${item.orgName} / ${item.label}` : item.label}
-                    </option>
-                  ))}
-                </Select>
-              </FormField>
-              {team && (
-                <TeamAccessField
-                  key={team.teamId + team.access}
-                  team={team}
-                  canEdit={query.data.canEdit}
-                  pending={save.isPending}
-                  onSave={(access) =>
-                    save.mutate({
-                      organizationId: team.organizationId,
-                      teamId: team.teamId,
-                      previousAccess: team.access,
-                      access,
-                    })
-                  }
-                />
-              )}
-              <FormError>{save.isError ? t('boardSettings.saveError') : undefined}</FormError>
-              <FormSuccess>{save.isSuccess ? t('boardSettings.saved') : undefined}</FormSuccess>
-            </div>
+          shared.length ? (
+            <DataTable<TeamChoice>
+              expandable={false}
+              label={t('boardSharing.sharedTeams')}
+              rows={shared}
+              rowKey={(team) => team.teamId}
+              columns={[
+                {
+                  key: 'team',
+                  header: t('boardSharing.team'),
+                  render: (team) => (
+                    <div className="grid gap-0.5 break-words">
+                      <span className="font-medium">{team.label}</span>
+                      {team.orgName && (
+                        <span className="text-xs text-[color:var(--tx3)]">{team.orgName}</span>
+                      )}
+                    </div>
+                  ),
+                },
+                {
+                  key: 'access',
+                  header: t('boardSharing.access'),
+                  render: (team) => t(team.access === 'write' ? 'boardSharing.write' : 'boardSharing.read'),
+                },
+                {
+                  key: 'actions',
+                  header: t('boardDirectory.actions'),
+                  headerSrOnly: true,
+                  align: 'right',
+                  render: (team) => (
+                    <button
+                      className="admin-link pointer-coarse:min-h-11"
+                      type="button"
+                      onClick={() => open(team)}
+                      aria-label={t('boardSharing.editTeam', { team: teamName(team) })}
+                    >
+                      {t('boardSharing.edit')}
+                    </button>
+                  ),
+                },
+              ]}
+            />
           ) : (
-            <p>{t('boardSharing.empty')}</p>
+            <EmptyState
+              className="text-center"
+              action={add}
+              hint={available.length ? undefined : t('boardSharing.empty')}
+            >
+              {t('boardSharing.notShared')}
+            </EmptyState>
           )
         }
       </QueryState>
+      {dialog && query.data && (
+        <SharingDialog
+          existing={dialog === 'new' ? undefined : dialog}
+          available={available}
+          canEdit={query.data.canEdit}
+          pending={save.isPending}
+          failed={save.isError}
+          onClose={() => setDialog(null)}
+          onSave={(team, access) =>
+            save.mutate(
+              {
+                organizationId: team.organizationId,
+                teamId: team.teamId,
+                previousAccess: team.access,
+                access,
+              },
+              { onSuccess: () => setDialog(null) },
+            )
+          }
+        />
+      )}
     </Section>
   )
 }
 
-const TeamAccessField = ({
-  team,
-  canEdit,
-  pending,
-  onSave,
-}: {
-  team: TeamChoice
+type SharingDialogProps = {
+  existing?: TeamChoice
+  available: TeamChoice[]
   canEdit: boolean
   pending: boolean
-  onSave: (mode: ResourceShareAccess | null) => void
-}) => {
+  failed: boolean
+  onClose: () => void
+  onSave: (team: TeamChoice, access: ResourceShareAccess | null) => void
+}
+
+const SharingDialog = ({
+  existing,
+  available,
+  canEdit,
+  pending,
+  failed,
+  onClose,
+  onSave,
+}: SharingDialogProps) => {
   const { t } = useTranslation('projects')
-  const [access, setAccess] = useState<ResourceShareAccess | ''>(team.access ?? '')
+  const [teamId, setTeamId] = useState('')
+  const [access, setAccess] = useState<ResourceShareAccess | ''>(existing?.access ?? 'read')
+  const team = existing ?? available.find((candidate) => candidate.teamId === teamId)
+  const canWrite = canEdit && Boolean(team?.canGrant)
+  const canSave =
+    team &&
+    !pending &&
+    (access || null) !== team.access &&
+    (!access || team.canGrant) &&
+    (access !== 'write' || canWrite)
+
   return (
-    <>
-      <FormField label={t('boardSharing.access')}>
-        <Select
-          value={access}
-          disabled={pending}
-          onChange={(e) => setAccess(e.target.value as ResourceShareAccess | '')}
-        >
-          <option value="">{t('boardSharing.none')}</option>
-          <option value="read" disabled={!team.canGrant}>
-            {t('boardSharing.read')}
-          </option>
-          {(canEdit || team.access === 'write') && (
-            <option value="write" disabled={!canEdit || !team.canGrant}>
-              {t('boardSharing.write')}
+    <Dialog
+      open
+      onClose={onClose}
+      dismissDisabled={pending}
+      title={t(existing ? 'boardSharing.edit' : 'boardSharing.share')}
+      description={existing ? teamName(existing) : undefined}
+    >
+      <form
+        className="grid gap-4"
+        onSubmit={(event) => {
+          event.preventDefault()
+          if (canSave) onSave(team, access || null)
+        }}
+      >
+        {!existing && (
+          <FormField label={t('boardSharing.team')}>
+            <Select
+              value={teamId}
+              disabled={pending}
+              required
+              onChange={(event) => setTeamId(event.target.value)}
+            >
+              <option value="">{t('boardSharing.choose')}</option>
+              {available.map((candidate) => (
+                <option key={candidate.teamId} value={candidate.teamId}>
+                  {teamName(candidate)}
+                </option>
+              ))}
+            </Select>
+          </FormField>
+        )}
+        <FormField label={t('boardSharing.access')}>
+          <Select
+            value={access}
+            disabled={pending}
+            onChange={(event) => setAccess(event.target.value as ResourceShareAccess | '')}
+          >
+            <option value="read" disabled={existing && !existing.canGrant}>
+              {t('boardSharing.read')}
             </option>
-          )}
-        </Select>
-      </FormField>
-      <div>
-        <button
-          className="admin-button"
-          type="button"
-          disabled={pending || access === (team.access ?? '')}
-          onClick={() => onSave(access || null)}
-        >
-          {t('comments.save')}
-        </button>
-      </div>
-    </>
+            {(canEdit || existing?.access === 'write') && (
+              <option value="write" disabled={Boolean(existing && !canWrite)}>
+                {t('boardSharing.write')}
+              </option>
+            )}
+            {existing && <option value="">{t('boardSharing.none')}</option>}
+          </Select>
+        </FormField>
+        <FormError>{failed ? t('boardSettings.saveError') : undefined}</FormError>
+        <FormActions>
+          <button type="button" className="admin-button" disabled={pending} onClick={onClose}>
+            {t('cancel', { ns: 'common' })}
+          </button>
+          <button type="submit" className="admin-button admin-button-primary" disabled={!canSave}>
+            {t(existing ? 'comments.save' : 'boardSharing.share')}
+          </button>
+        </FormActions>
+      </form>
+    </Dialog>
   )
 }

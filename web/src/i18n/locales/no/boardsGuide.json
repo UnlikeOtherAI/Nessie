@@ -39,7 +39,7 @@
     "title": "Tavleinnstillinger",
     "text": [
       "Åpne en tavle og velg <strong>Konfigurer</strong> → <strong>Tavleinnstillinger…</strong>. Fanene er <strong>Generelt</strong>, <strong>Kolonner</strong>, <strong>Følgere</strong>, <strong>Etiketter</strong>, <strong>Typer</strong> og <strong>Tilkoblede kilder</strong>. Under <strong>Generelt</strong> gir du tavlen nytt navn, endrer ikonet, og velger <strong>Gjør til standard</strong> for å gjøre den til tavlen prosjektet åpnes på.",
-      "Velg et annet team du er medlem av i tavlens delingsinnstillinger, og lagre lese- eller redigeringstilgang. Teamet finner tavlen i prosjektoversikten. Bare det opprinnelige teamet kan endre eller fjerne tilgangen."
+      "Åpne Deling i tavleinnstillingene og trykk på deleknappen. Velg et team du er medlem av i dialogen, og gi det lese- eller redigeringstilgang. Gjenta for hvert team. Tabellen viser alle team med tilgang. Bare det opprinnelige teamet kan endre eller fjerne tilgangen på den aktuelle raden. Mottakerne åpner tavlen fra Prosjekter → Bla gjennom alle prosjekter."
     ]
   },
   "columns": {

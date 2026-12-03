@@ -39,7 +39,7 @@
     "title": "Postavke table",
     "text": [
       "Otvorite tablu i izaberite <strong>Podesi</strong> → <strong>Postavke table…</strong>. Njene kartice su <strong>Opšte</strong>, <strong>Kolone</strong>, <strong>Pratioci</strong>, <strong>Oznake</strong>, <strong>Tipovi</strong> i <strong>Povezani izvori</strong>. Na <strong>Opšte</strong> preimenujete tablu, mijenjate joj ikonu i birate <strong>Postavi kao zadanu</strong> da bude tabla na kojoj se projekat otvara.",
-      "U postavkama dijeljenja ploče odaberite drugi tim kojem pripadate i sačuvajte dozvolu za pregled ili uređivanje. Tim će ploču pronaći u imeniku projekata. Samo izvorni tim može promijeniti ili ukinuti pristup."
+      "U postavkama ploče otvorite Dijeljenje i pritisnite dugme za dijeljenje. U dijalogu odaberite tim kojem pripadate i pristup za pregled ili uređivanje. Ponovite za svaki tim. Tabela prikazuje sve timove s pristupom. Samo izvorni tim može promijeniti ili ukinuti pristup u odgovarajućem redu. Timovi otvaraju dijeljenu ploču iz Projekti → Pregled svih projekata."
     ]
   },
   "columns": {

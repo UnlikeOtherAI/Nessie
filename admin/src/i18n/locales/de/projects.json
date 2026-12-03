@@ -1,5 +1,11 @@
 {
   "boardSharing": {
+    "share": "Board teilen",
+    "first": "Mit dem ersten Team teilen",
+    "sharedTeams": "Teams mit Zugriff",
+    "edit": "Zugriff ändern",
+    "editTeam": "Zugriff für {{team}} ändern",
+    "notShared": "Dieses Board wurde noch mit keinem Team geteilt.",
     "title": "Freigabe",
     "intro": "Gib dieses Board für ein anderes Team frei, dem du angehörst. Nur das ursprüngliche Team kann die Freigabe ändern.",
     "team": "Team",

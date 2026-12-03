@@ -39,7 +39,7 @@
     "title": "Podešavanja table",
     "text": [
       "Otvorite tablu i izaberite <strong>Podesi</strong> → <strong>Podešavanja table…</strong>. Kartice su <strong>Opšte</strong>, <strong>Kolone</strong>, <strong>Pratioci</strong>, <strong>Oznake</strong>, <strong>Vrste</strong> i <strong>Povezani izvori</strong>. Na <strong>Opšte</strong> preimenujete tablu, menjate joj ikonicu, i izaberete <strong>Postavi kao podrazumevanu</strong> da bude tabla na kojoj se projekat otvara.",
-      "У подешавањима дељења табле изаберите други тим чији сте члан и сачувајте дозволу за преглед или уређивање. Тим ће таблу пронаћи у именику пројеката. Само изворни тим може променити или укинути приступ."
+      "У подешавањима табле отворите дељење и притисните дугме за дељење. У дијалогу изаберите тим чији сте члан и дозволите преглед или уређивање. Поновите за сваки тим. У табели сваки тим са приступом има свој ред. Само изворни тим може да промени или укине приступ у том реду. Тимови отварају таблу преко Пројекти → Преглед свих пројеката."
     ]
   },
   "columns": {
