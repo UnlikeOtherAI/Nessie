@@ -38,7 +38,8 @@ type PollInput = {
   waitMs: number
   /** Aborted when the visitor's request goes away. */
   signal: AbortSignal
-  /** True once this server has begun to drain: answer now, so `SIGTERM` is not held open. */
+  waitForNextRead?: (ms: number, signal: AbortSignal) => Promise<void>
+  /** Answer immediately when the server begins draining. */
   draining: () => boolean
 }
 
@@ -64,12 +65,17 @@ const readOnce = async (input: PollInput, afterId: bigint): Promise<{ answer: Ev
 /** Answers as soon as there is a new message or a change of handling or state, or when the wait runs out. */
 export const pollWebsiteChatEvents = async (input: PollInput): Promise<EventsAnswer> => {
   const deadline = Date.now() + Math.min(Math.max(input.waitMs, 0), WEBSITE_CHAT_MAX_WAIT_MS)
+  const wait = input.waitForNextRead ?? ((ms, signal) => sleep(ms, undefined, { signal }))
   let afterId = input.after?.eventId ?? 0n
   for (;;) {
     const { answer, lastId } = await readOnce(input, afterId)
     afterId = lastId
     const remaining = deadline - Date.now()
     if (answer.events.length > 0 || remaining <= 0 || input.signal.aborted || input.draining()) return answer
-    await sleep(Math.min(READ_EVERY_MS, remaining), undefined, { signal: input.signal }).catch(() => undefined)
+    try {
+      await wait(Math.min(READ_EVERY_MS, remaining), input.signal)
+    } catch (error) {
+      if (!input.signal.aborted) throw error
+    }
   }
 }
