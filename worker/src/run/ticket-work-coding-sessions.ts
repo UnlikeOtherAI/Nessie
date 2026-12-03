@@ -248,8 +248,10 @@ const ticketListAnswer = (
       .join(', ')}, in these folders: ${scope.allowedRootNames.join(', ')}.`,
     ticketModelCatalogText(catalog, scope.codingAgents),
     TICKET_ROLE_GUIDANCE,
-    'Remaining account allowance is unknown under this ticket grant. It offers no account picker or balance readings. '
-      + 'Turn cost, duration and the number of listed providers cannot establish which account has the most allowance.',
+    'Remaining account allowance is unknown to this ticket. At start the computer chooses among the owner’s '
+      + 'approved connections for the requested model and effort. Only connectionSelection "highest_comparable" '
+      + 'confirms a comparison. "only_eligible" means one eligible route. "unknown" or an absent result means '
+      + 'no ranking was established. Cost, duration and model listings cannot establish account allowance.',
     ...(scope.modelCatalog ? [TICKET_MODEL_GUIDANCE] : [
       'Configured choices have unknown availability. '
         + codingChoiceGuidance({ agents: [...scope.codingAgents], ...scope.codingChoices }, scope.codingAgents),
@@ -381,10 +383,12 @@ export const ticketWorkCodingSessions = (
           if (!Array.isArray(body.sessions)) return
           for (const row of body.sessions) {
             if (!row || typeof row !== 'object' || !recorded.includes(row.sessionId)) continue
-            const { sessionId, agent, model, effort, resolvedModel, lastTurnModel,
+            const { sessionId, agent, model, effort, resolvedModel, lastTurnModel, connectionSelection,
               lastTurnDurationMs, lastTurnCostUsd } = row
             observed.push({ sessionId, agent, model, effort, resolvedModel, lastTurnModel,
-              lastTurnDurationMs, lastTurnCostUsd })
+              lastTurnDurationMs, lastTurnCostUsd,
+              ...(['only_eligible', 'highest_comparable', 'unknown'].includes(connectionSelection)
+                ? { connectionSelection } : {}) })
           }
         },
       })
