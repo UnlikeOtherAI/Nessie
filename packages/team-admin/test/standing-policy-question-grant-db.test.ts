@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { readGrantedTicketQuestionReport } from '@nessie/db'
+import { EXECUTOR_HEARTBEAT_FRESHNESS_MS, readGrantedTicketQuestionReport, TICKET_QUESTION_REPORT_STALE } from '@nessie/db'
 
-import { confirmPolicy, enableTicketQuestionWakeGrant } from './standing-policy-binding-fixture.js'
+import { bridgeReport, confirmPolicy, enableTicketQuestionWakeGrant, heartbeat, pairKey } from './standing-policy-binding-fixture.js'
 import { seedStandingPolicyWorld, testPrisma } from './standing-policy-fixture.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
@@ -17,12 +17,27 @@ dbTest('ticket question reports follow the live private machine grant and review
     const taskId = await world.task('Review the outstanding question')
     const input = { machineId, taskId, agentId: world.agentId, ownerUserId: world.authorId, organizationId: world.organizationId }
     const read = () => prisma.$transaction(tx => readGrantedTicketQuestionReport(tx, input))
-    const report = [{ server: 'coding-sessions' }]
-    await prisma.executor.update({ where: { id: machineId }, data: { localMcp: report } })
+    const now = new Date()
+    const report = bridgeReport([], now)
+    const key = await pairKey(prisma, machineId)
+    await heartbeat(prisma, { executorId: machineId, key, localMcp: report, now })
     assert.equal(await read(), null, 'ticket questions require a reviewed opt-in')
     await enableTicketQuestionWakeGrant(prisma, machineId)
     assert.deepEqual(await read(), report)
 
+    const stale = new Date(now.getTime() - EXECUTOR_HEARTBEAT_FRESHNESS_MS - 1)
+    await prisma.executor.update({ where: { id: machineId }, data: { lastSeenAt: stale } })
+    assert.equal(await read(), TICKET_QUESTION_REPORT_STALE, 'online status can outlive the last heartbeat')
+    await prisma.executor.update({ where: { id: machineId }, data: { localMcp: bridgeReport([], stale) } })
+    await heartbeat(prisma, { executorId: machineId, key, localMcp: [{
+      server: 'coding-sessions', available: true, observedAt: new Date().toISOString(),
+    }] })
+    assert.equal(await read(), TICKET_QUESTION_REPORT_STALE, 'an incomplete probe retained an old bridge observation')
+    const future = new Date(Date.now() + 3600_000)
+    await prisma.executor.update({ where: { id: machineId }, data: { localMcp: bridgeReport([], future) } })
+    assert.equal(await read(), TICKET_QUESTION_REPORT_STALE, 'a future bridge observation is unavailable')
+    await heartbeat(prisma, { executorId: machineId, key, localMcp: report })
+    assert.deepEqual(await read(), report, 'a fresh observation recovers')
     const grant = { executorId_agentId_operationKey: { executorId: machineId, agentId: world.agentId, operationKey: 'mcp.call' } }
     await prisma.executorAgentOperationGrant.update({ where: grant, data: { state: 'denied' } })
     assert.equal(await read(), null)
