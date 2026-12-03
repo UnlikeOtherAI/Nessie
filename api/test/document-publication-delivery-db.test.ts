@@ -242,7 +242,7 @@ dbTest('the selected-team MCP requester and resolver use the destination noteboo
   const request = () => requestMcpDocumentPublication(requester, f.page.id)
   assert.deepEqual(await request(), { error: 'Knowledge base access denied: NO_MATCHING_ALLOW' })
 
-  await prisma.knowledgeSpace.update({ where: { id: s.spaceId }, data: { ownerAgentId: owner.id } })
+  await prisma.knowledgeSpace.update({ where: { id: s.spaceId }, data: { ownerAgentId: owner.id, visibility: 'private' } })
   const projectDeny = await rule('project', s.projectId, 'deny')
   assert.deepEqual(await request(), { error: 'Knowledge base access denied: EXPLICIT_DENY' })
   await prisma.policyRule.delete({ where: { id: projectDeny.id } })
