@@ -128,6 +128,7 @@ for (const [scenario, title] of Object.entries(cases)) runDatabaseTest(title, as
   let appId = 15368
   let required = true
   let ruleset = false
+  let hiddenRequired = false
   let behindBy = 0
   let runPresent = true
   let forcePushId = 'initial'
@@ -148,6 +149,7 @@ for (const [scenario, title] of Object.entries(cases)) runDatabaseTest(title, as
         timelineItems: { nodes: [{ id: forcePushId }] } },
         ref: { target: { oid: head }, compare: { behindBy, headTarget: { oid: current.head.sha },
             baseTarget: { oid: head } },
+          refUpdateRule: { requiredStatusCheckContexts: hiddenRequired ? ['Private required check'] : [] },
           branchProtectionRule: { requiresStatusChecks: required, requiresStrictStatusChecks: false,
           requiredStatusChecks: [
           { context: 'Test', app: { databaseId: 15368 } },
@@ -353,6 +355,11 @@ for (const [scenario, title] of Object.entries(cases)) runDatabaseTest(title, as
     required = false
     await noChecks()
     ruleset = true
+    hiddenRequired = true
+    await noChecks()
+    hiddenRequired = false
+    await call('coding_session_review')
+    await fresh()
     behindBy = 1
     await noChecks()
     behindBy = 0

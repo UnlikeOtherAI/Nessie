@@ -20,9 +20,10 @@ const result = z.object({ errors: z.never().optional(), data: z.object({ reposit
     target: z.object({ oid: z.string() }),
     compare: z.object({ behindBy: z.number().int(), headTarget: z.object({ oid: z.string() }),
       baseTarget: z.object({ oid: z.string() }) }).nullable(),
+    refUpdateRule: z.object({ requiredStatusCheckContexts: z.array(name).nullable() }).nullable(),
     branchProtectionRule: z.object({
-    requiresStatusChecks: z.boolean(), requiresStrictStatusChecks: z.boolean(),
-    requiredStatusChecks: z.array(z.object({ context: name, app: app.nullable() })).nullable() }).nullable() }),
+      requiresStatusChecks: z.boolean(), requiresStrictStatusChecks: z.boolean(),
+      requiredStatusChecks: z.array(z.object({ context: name, app: app.nullable() })).nullable() }).nullable() }),
   object: z.object({ oid: z.string(), statusCheckRollup: z.object({ contexts: z.object({
     pageInfo: z.object({ hasNextPage: z.boolean(), endCursor: z.string().nullable() }),
     nodes: z.array(z.discriminatedUnion('__typename', [check, status])),
@@ -36,8 +37,9 @@ const query = `query($owner:String!,$repo:String!,$number:Int!,$head:String!,$af
       timelineItems(last:1,itemTypes:[HEAD_REF_FORCE_PUSHED_EVENT]) { nodes { ... on HeadRefForcePushedEvent { id } } } }
     ref(qualifiedName:"refs/heads/main") { target { oid }
       compare(headRef:$head) { behindBy headTarget { oid } baseTarget { oid } }
+      refUpdateRule { requiredStatusCheckContexts }
       branchProtectionRule {
-      requiresStatusChecks requiresStrictStatusChecks requiredStatusChecks { context app { databaseId } } } }
+        requiresStatusChecks requiresStrictStatusChecks requiredStatusChecks { context app { databaseId } } } }
     object(expression:$head) { ... on Commit { oid statusCheckRollup { contexts(first:100,after:$after) {
       pageInfo { hasNextPage endCursor } nodes { __typename ... on StatusContext { context state }
         ... on CheckRun { databaseId name status conclusion checkSuite { app { databaseId } commit { oid }
@@ -92,6 +94,10 @@ export const readDeliveryChecks = async (
         required.push({ context: c.context, app: c.app?.databaseId ?? actions })
       }
     }
+    // Viewers can see required names even when the app-bound classic rule is inaccessible.
+    const visible = response.ref.refUpdateRule?.requiredStatusCheckContexts
+    if (visible?.length && (!classic?.requiresStatusChecks
+      || visible.some(context => !required.some(check => check.context === context)))) return null
     const comparison = response.ref.compare
     if (strict && !merged && (!comparison || comparison.behindBy !== 0 || comparison.headTarget.oid !== head
       || comparison.baseTarget.oid !== response.ref.target.oid)) {
