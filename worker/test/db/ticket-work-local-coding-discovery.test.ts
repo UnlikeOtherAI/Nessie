@@ -154,7 +154,8 @@ for (const history of ['originless', 'policy-only'] as const) runDatabaseTest(
         answers: [{ questionId: 'database', values: ['SQLite'] }],
       }
       await assertExecutorMcpCallPayload(prisma, binding.id, body(tool, { ...args, role }), actor)
-      await assert.rejects(assertExecutorMcpCallPayload(prisma, binding.id, body(tool, { ...args, role: wrongRole }), actor))
+      await assert.rejects(assertExecutorMcpCallPayload(prisma, binding.id,
+        body(tool, { ...args, role: wrongRole }), actor))
     }
     const waited = await tools.dispatch('coding_session_wait', { role, wait: false }, randomUUID())
     assert.equal(waited.success, true, waited.output)
