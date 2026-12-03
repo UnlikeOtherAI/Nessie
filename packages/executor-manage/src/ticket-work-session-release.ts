@@ -2,7 +2,7 @@ import { Prisma } from '@prisma/client'
 import { type ExecutorCodingSessionCloseReason } from '@nessie/schemas'
 
 import { requestExecutorCodingSessionCloseForSessionsInTransaction } from './executor-coding-session-closes.js'
-import { ticketWorkSessionOriginsOf, ticketWorkSessionOwner } from './ticket-work-session-origins.js'
+import { ticketWorkSessionOriginsOf, ticketWorkSessionOwner, ticketWorkStartReceiptsOf } from './ticket-work-session-origins.js'
 
 /**
  * A ticket's coding sessions, closed by the platform
@@ -52,16 +52,23 @@ const closeSessions = async (
     FROM agent_ticket_work WHERE id IN (${ids}) ORDER BY id FOR NO KEY UPDATE`)
   for (const record of current) {
     const origins = ticketWorkSessionOriginsOf(record.sessionOrigins)
-    const leaving = record.sessionIds.filter(id => !keepExecutorId
-      || (origins[id]?.executorId ?? record.executorId) !== keepExecutorId)
+    const receipts = ticketWorkStartReceiptsOf(record.sessionOrigins)
+    const pending = Object.keys(receipts).filter(id => !receipts[id]!.released)
+    const leaving = [...new Set([...record.sessionIds, ...pending])].filter(id => !keepExecutorId
+      || (origins[id]?.executorId ?? receipts[id]?.origin.executorId ?? record.executorId) !== keepExecutorId)
     for (const sessionId of leaving) {
-      const origin = origins[sessionId]
+      const origin = origins[sessionId] ?? receipts[sessionId]?.origin
       const executorId = origin?.executorId ?? record.executorId
       const owner = await ticketWorkSessionOwner(tx, origin, record)
       if (!executorId || !owner) continue
       await requestExecutorCodingSessionCloseForSessionsInTransaction(tx, {
         executorId, owner, reason, requestedByUserId, sessionIds: [sessionId],
       })
+      if (receipts[sessionId]) {
+        await tx.$executeRaw`UPDATE agent_ticket_work SET updated_at = now(),
+          session_origins = jsonb_set(session_origins, ARRAY[${sessionId}, 'released']::text[], 'true')
+          WHERE id = ${record.id}::uuid`
+      }
     }
     if (release) await forgetTicketWorkSessionsInTransaction(tx, { sessionIds: leaving, workId: record.id })
   }

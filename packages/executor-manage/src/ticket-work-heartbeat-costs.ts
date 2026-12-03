@@ -4,7 +4,7 @@ import { type ExecutorLocalMcpReport } from '@nessie/schemas'
 import { reportedExecutorCodingSessions } from './executor-coding-session-closes.js'
 import { executorCodingSessionOwnerKey } from './executor-coding-session-owner.js'
 import { addTicketWorkCostInTransaction } from './executor-standing-policy-limits.js'
-import { ticketWorkSessionOriginsOf, ticketWorkSessionOwner } from './ticket-work-session-origins.js'
+import { ticketWorkSessionOriginsOf, ticketWorkSessionOwner, ticketWorkStartReceiptsOf } from './ticket-work-session-origins.js'
 
 /**
  * The heartbeat's cost intake (docs/standards/ticket-work-machine-access.md →
@@ -57,12 +57,14 @@ export const recordTicketWorkHeartbeatCostsInTransaction = async (
     })
     if (!work) continue
     const origins = ticketWorkSessionOriginsOf(work.sessionOrigins)
+    const receipts = ticketWorkStartReceiptsOf(work.sessionOrigins)
     const costs = numberMap(work.sessionCosts)
     const next = { ...costs }
     let delta = 0
-    for (const sessionId of new Set([...work.sessionIds, ...Object.keys(origins)])) {
+    for (const sessionId of costed.keys()) {
+      if (!origins[sessionId] && !receipts[sessionId] && !work.sessionIds.includes(sessionId)) continue
       const session = costed.get(sessionId)
-      const origin = origins[sessionId]
+      const origin = origins[sessionId] ?? receipts[sessionId]?.origin
       const machine = origin?.executorId ?? work.executorId
       if (!session || machine !== input.executorId) continue
       const owner = await ticketWorkSessionOwner(tx, origin, work)

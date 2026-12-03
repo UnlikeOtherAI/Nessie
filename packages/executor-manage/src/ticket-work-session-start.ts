@@ -4,10 +4,10 @@ import { TICKET_WORK_TERMINAL_STATUSES } from '@nessie/schemas'
 import { requestExecutorCodingSessionCloseForSessionsInTransaction } from './executor-coding-session-closes.js'
 import { addTicketWorkCostInTransaction } from './executor-standing-policy-limits.js'
 import { ticketWorkSessionOriginEntry, ticketWorkSessionOriginsOf,
-  ticketWorkSessionOwner } from './ticket-work-session-origins.js'
+  ticketWorkSessionOwner, ticketWorkStartReceiptsOf } from './ticket-work-session-origins.js'
 
 type SessionStart = {
-  executorId: string; now?: Date; policyId?: string; actorUserId?: string; contextId?: string
+  executorId: string; agentId?: string; now?: Date; policyId?: string; actorUserId?: string; contextId?: string
   role?: 'reviewer'; sessionId: string; workId: string; totalCostUsd?: number
 }
 
@@ -15,7 +15,7 @@ const terminal = new Set<string>(TICKET_WORK_TERMINAL_STATUSES)
 
 /** A receipt may arrive after its worker has stopped. Both it and the worker serialize with teardown. */
 export const recordTicketWorkSessionStart = async (
-  tx: Prisma.TransactionClient, start: SessionStart, options?: { onlyAfterTeardown: true },
+  tx: Prisma.TransactionClient, start: SessionStart, source: 'worker' | 'receipt' | 'report' = 'worker',
 ): Promise<boolean> => {
   const { sessionId, workId } = start
   await tx.$queryRaw`SELECT id FROM agent_ticket_work WHERE id = ${workId}::uuid FOR NO KEY UPDATE`
@@ -23,36 +23,46 @@ export const recordTicketWorkSessionStart = async (
     agentId: true, policyId: true, taskId: true, status: true, stateReason: true,
     sessionIds: true, sessionOrigins: true, sessionCosts: true,
   } })
-  if (!work) return false
-  const released = terminal.has(work.status) || work.stateReason === 'trigger_disabled'
-  if (!released && options?.onlyAfterTeardown) return false
-  const old = ticketWorkSessionOriginsOf(work.sessionOrigins)[sessionId]
+  if (!work || (start.agentId && work.agentId !== start.agentId)) return false
+  const observed = ticketWorkSessionOriginsOf(work.sessionOrigins)[sessionId]
+  const receipt = ticketWorkStartReceiptsOf(work.sessionOrigins)[sessionId]
+  const original = observed ?? receipt?.origin
+  if (original && (original.executorId !== start.executorId
+    || (original.actorUserId && original.actorUserId !== start.actorUserId)
+    || (original.contextId && original.contextId !== start.contextId))) return false
+  // A bridge report can recover an unknown start by title. A receipt already identifies this
+  // command, but its title is mutable and cannot assign a missing role to it.
+  if (source === 'report' && receipt) return false
+  const ended = terminal.has(work.status) || work.stateReason === 'trigger_disabled'
   const recorded = work.sessionIds.includes(sessionId)
-  // A heartbeat, release or agent close already retired this ID. A retry keeps its history.
-  const live = !released && (recorded || !old)
+  const released = ended || receipt?.released === true || (observed !== undefined && !recorded)
+  const live = !released && (source !== 'receipt' || recorded)
   const first = ticketWorkSessionOriginEntry(sessionId, {
     executorId: start.executorId, startedAt: start.now ?? new Date(),
     ...(start.policyId ? { policyId: start.policyId } : {}),
     ...(start.actorUserId ? { actorUserId: start.actorUserId, contextId: start.contextId } : {}),
     ...(start.role ? { role: start.role } : {}),
   })
-  const origin = old ?? ticketWorkSessionOriginsOf(first)[sessionId]
-  // A late receipt carries the namespace; the observing worker also knows the role it requested.
-  if (!old || (released && start.role && !old.role && old.executorId === start.executorId)) {
-    const entry = old ? { [sessionId]: { ...old, role: start.role } } : first
-    await tx.$executeRaw`UPDATE agent_ticket_work SET session_origins = session_origins || ${JSON.stringify(entry)}::jsonb,
-      updated_at = now() WHERE id = ${workId}::uuid`
+  const origin = original ?? ticketWorkSessionOriginsOf(first)[sessionId]
+  // A successful receipt is sufficient for cleanup and costing, even if its worker never returns.
+  // Only the original observer knows whether the command started the reviewer or the implementer.
+  if (!observed && (!receipt || source !== 'receipt' || (ended && !receipt.released))) {
+    const entry = source === 'receipt'
+      ? { startReceipt: origin, released: Boolean(released) }
+      : { ...origin, ...(start.role ? { role: start.role } : {}) }
+    await tx.$executeRaw`UPDATE agent_ticket_work
+      SET session_origins = session_origins || ${JSON.stringify({ [sessionId]: entry })}::jsonb, updated_at = now()
+      WHERE id = ${workId}::uuid`
   }
   if (live !== recorded) {
     await tx.agentTicketWork.update({ where: { id: workId }, data: {
       sessionIds: live ? { push: sessionId } : work.sessionIds.filter(id => id !== sessionId),
     } })
   }
-  if (!released) return live
-  if (!old || recorded) {
+  if (ended && !receipt?.released && (!observed || recorded)) {
     const owner = await ticketWorkSessionOwner(tx, origin, work)
     if (owner) await requestExecutorCodingSessionCloseForSessionsInTransaction(tx, {
-      executorId: origin?.executorId ?? start.executorId, owner, reason: work.stateReason === 'trigger_disabled'
+      executorId: start.executorId, owner, reason: work.stateReason === 'trigger_disabled'
         ? 'trigger_changed' : 'ticket_left_flow', requestedByUserId: null, sessionIds: [sessionId],
     })
   }
@@ -63,8 +73,9 @@ export const recordTicketWorkSessionStart = async (
       data: { sessionCosts: { ...costs, [sessionId]: start.totalCostUsd } } })
     await addTicketWorkCostInTransaction(tx, { workId, deltaUsd: start.totalCostUsd - previous })
   }
-  return false
+  return live
 }
 
-export const appendTicketWorkSession = (prisma: PrismaClient, start: SessionStart): Promise<boolean> =>
-  prisma.$transaction(tx => recordTicketWorkSessionStart(tx, start))
+export const appendTicketWorkSession = (
+  prisma: PrismaClient, start: SessionStart, source: 'worker' | 'report' = 'worker',
+): Promise<boolean> => prisma.$transaction(tx => recordTicketWorkSessionStart(tx, start, source))
