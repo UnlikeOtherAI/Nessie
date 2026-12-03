@@ -31,6 +31,17 @@
       "<strong>Ručno</strong> — samo kada neko pritisne <strong>Pokreni odmah</strong>."
     ]
   },
+  "ticketTriggerStatus": {
+    "title": "Status okidača zadatka",
+    "text": "Crveni X pored okidača na dodeljenom zadatku znači da je pravilo pauzirano ili trajno povučeno."
+  },
+  "inboxReaders": {
+    "title": "Čitaoci dolazne pošte",
+    "items": [
+      "Otvorite povezani nalog e-pošte. U odeljku <strong>Radnje za fascikle</strong> izaberite jednog ili više agenata pod <strong>Čitaoci dolazne pošte</strong>.",
+      "Ako prijemno sanduče nasleđuje radnju, svaki izabrani agent čita nove poruke kojima ima pristup. Radnja posebno podešena za prijemno sanduče ima prednost. Ispraznite listu da vratite podrazumevanu radnju poštanskog sandučeta."
+    ]
+  },
   "schedule": {
     "title": "Stavite agenta na raspored",
     "steps": [
@@ -73,6 +84,10 @@
       "Za stariji pokušaj koristite <strong>Sledeću stranicu</strong> ili promijenite <strong>Stavke po stranici</strong>. Ako okidač zahtijeva pažnju, slijedite uputstva na njegovoj stranici prije ponovog pokušaja.",
       "Отворите запис тока размишљања у разговору да видите који је окидач покренуо извршавање, ако му имате приступ."
     ]
+  },
+  "oneTimeStarts": {
+    "title": "Jednokratna pokretanja",
+    "text": "Pokretanje obaveze ili instaliranog toka rada beleži jednokratnu isporuku u Administracija → Automatizacije. Otvorite ručni okidač da je vidite. Rezultat i poslove koje je pokrenulo pogledajte u prvobitnom izvršenju. Obična poruka u razgovoru ne zahteva okidač."
   },
   "subscriptions": {
     "title": "Primajte agentove novosti e-poštam",

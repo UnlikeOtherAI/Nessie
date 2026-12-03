@@ -31,6 +31,17 @@
       "<strong>Manuell</strong> — bara när någon trycker på <strong>Kör nu</strong>."
     ]
   },
+  "ticketTriggerStatus": {
+    "title": "Status för ärendets utlösare",
+    "text": "Ett rött kryss bredvid utlösaren på ett tilldelat ärende betyder att regeln har pausats eller tagits ur bruk."
+  },
+  "inboxReaders": {
+    "title": "Agenter som läser inkorgen",
+    "items": [
+      "Öppna det anslutna e-postkontot. Under <strong>Mappåtgärder</strong> väljer du en eller flera agenter i <strong>Agenter som läser inkorgen</strong>.",
+      "Om inkorgen ärver åtgärden läser varje vald agent ny e-post som den har tillgång till. En särskild åtgärd för inkorgen har företräde. Töm listan för att återställa brevlådans standardåtgärd."
+    ]
+  },
   "schedule": {
     "title": "Lägg en agent på ett schema",
     "steps": [
@@ -73,6 +84,10 @@
       "För ett äldre försök använder du <strong>Nästa sida</strong> eller ändrar <strong>Objekt per sida</strong>. Om utlösaren behöver åtgärdas följer du instruktionerna på dess sida innan du försöker igen.",
       "Öppna tankeloggen i konversationen för att se vilken utlösare som startade körningen, om du har åtkomst till den."
     ]
+  },
+  "oneTimeStarts": {
+    "title": "Engångsstarter",
+    "text": "När du startar en uppgift eller ett installerat arbetsflöde registreras en engångsleverans under Administration → Automatiseringar. Öppna den manuella utlösaren för att se leveransen. Resultatet och arbetet som startades finns i den ursprungliga körningen. Ett vanligt chattmeddelande kräver ingen utlösare."
   },
   "subscriptions": {
     "title": "Få en agents uppdateringar via e-post",

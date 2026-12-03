@@ -31,6 +31,17 @@
       "<strong>Manual</strong> — apenas quando alguém carrega em <strong>Executar agora</strong>."
     ]
   },
+  "ticketTriggerStatus": {
+    "title": "Estado do acionador do pedido",
+    "text": "Um X vermelho junto ao acionador de um pedido atribuído indica que a regra foi pausada ou desativada em definitivo."
+  },
+  "inboxReaders": {
+    "title": "Leitores da caixa de entrada",
+    "items": [
+      "Abra a conta de email ligada. Em <strong>Ações de pasta</strong>, escolha um ou mais agentes em <strong>Leitores da caixa de entrada</strong>.",
+      "Se a caixa de entrada herdar a ação, cada agente selecionado lê os novos emails a que tem acesso. Uma ação específica da caixa de entrada tem prioridade. Limpe a lista para repor a ação predefinida da caixa de correio."
+    ]
+  },
   "schedule": {
     "title": "Colocar um agente num agendamento",
     "steps": [
@@ -73,6 +84,10 @@
       "Para uma tentativa mais antiga, use <strong>Próxima página</strong> ou altere <strong>Itens por página</strong>. Se o gatilho precisar de atenção, siga as instruções na página dele antes de tentar novamente.",
       "Abra o registo de raciocínio na conversa para ver qual acionador iniciou a execução, se tiver acesso ao mesmo."
     ]
+  },
+  "oneTimeStarts": {
+    "title": "Execuções pontuais",
+    "text": "Iniciar uma tarefa ou um fluxo de trabalho instalado regista uma entrega única em Administração → Automatizações. Abra o acionador manual para a consultar. Veja o resultado e o trabalho iniciado na execução original. Uma mensagem normal na conversa dispensa um acionador."
   },
   "subscriptions": {
     "title": "Receba as atualizações de um agente por e-mail",

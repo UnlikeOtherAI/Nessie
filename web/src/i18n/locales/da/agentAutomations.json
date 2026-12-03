@@ -31,6 +31,17 @@
       "<strong>Manuel</strong> — kun når nogen trykker på <strong>Kør nu</strong>."
     ]
   },
+  "ticketTriggerStatus": {
+    "title": "Status for sagens udløser",
+    "text": "Et rødt kryds ved udløseren på en tildelt sag betyder, at reglen er sat på pause eller udfaset."
+  },
+  "inboxReaders": {
+    "title": "Agenter, der læser indbakken",
+    "items": [
+      "Åbn den tilknyttede mailkonto. Vælg en eller flere agenter under <strong>Mappehandlinger</strong> → <strong>Agenter, der læser indbakken</strong>.",
+      "Hvis indbakken arver handlingen, læser hver valgt agent nye mails, den har adgang til. En særskilt handling for indbakken har forrang. Ryd listen for at gendanne postkassens standardhandling."
+    ]
+  },
   "schedule": {
     "title": "Sæt en agent på en plan",
     "steps": [
@@ -73,6 +84,10 @@
       "For et ældre forsøg skal du bruge <strong>Næste side</strong> eller ændre <strong>Elementer pr. side</strong>. Hvis triggeren kræver opmærksomhed, skal du følge vejledningen på dens side, før du prøver igen.",
       "Åbn tankeloggen i samtalen for at se, hvilken udløser der startede kørslen, hvis du har adgang til den."
     ]
+  },
+  "oneTimeStarts": {
+    "title": "Engangskørsler",
+    "text": "Når du starter en opgave eller et installeret workflow, registreres en engangslevering under Administration → Automatiseringer. Åbn den manuelle udløser for at se leveringen. Følg den oprindelige kørsel for at se resultatet og det arbejde, den satte i gang. En almindelig chatbesked kræver ingen udløser."
   },
   "subscriptions": {
     "title": "Få en agents opdateringer via mail",

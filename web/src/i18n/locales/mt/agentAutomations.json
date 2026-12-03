@@ -31,6 +31,17 @@
       "<strong>Manwali</strong> — biss meta xi ħadd jagħfas <strong>Mexxi issa</strong>."
     ]
   },
+  "ticketTriggerStatus": {
+    "title": "Status tal-iskattatur tal-biljett",
+    "text": "X ħamra ħdejn l-iskattatur fuq biljett assenjat tfisser li r-regola twaqqfet temporanjament jew tneħħiet mill-użu."
+  },
+  "inboxReaders": {
+    "title": "Qarrejja tal-inbox",
+    "items": [
+      "Iftaħ il-kont tal-email konness. Taħt <strong>Azzjonijiet għall-folders</strong>, agħżel aġent wieħed jew aktar f’<strong>Qarrejja tal-inbox</strong>.",
+      "Jekk l-inbox tiret l-azzjoni, kull aġent magħżul jaqra l-messaġġi ġodda li għandu aċċess għalihom. Azzjoni speċifika għall-inbox tieħu prijorità. Battal il-lista biex terġa’ tuża l-azzjoni prestabbilita tal-kaxxa postali."
+    ]
+  },
   "schedule": {
     "title": "Poġġi aġent fuq skeda",
     "steps": [
@@ -73,6 +84,10 @@
       "Għal tentattiv aktar antik, uża <strong>Paġna li jmiss</strong> jew ibdel <strong>Oġġetti għal kull paġna</strong>. Jekk it-trigger jeħtieġ attenzjoni, segwi l-istruzzjonijiet fil-paġna tiegħu qabel terġa’ tipprovah.",
       "Iftaħ ir-reġistru tal-ħsieb fil-konverżazzjoni biex tara liema skattatur beda l-eżekuzzjoni, jekk għandek aċċess għalih."
     ]
+  },
+  "oneTimeStarts": {
+    "title": "Bidu ta’ darba waħda",
+    "text": "Meta tibda kompitu jew fluss tax-xogħol installat, titniżżel konsenja ta’ darba waħda f’Amministrazzjoni → Awtomazzjonijiet. Iftaħ l-iskattatur manwali biex taraha. Ara l-eżekuzzjoni oriġinali għar-riżultat u għax-xogħol li bdiet. Messaġġ ordinarju fiċ-chat ma jeħtieġx skattatur."
   },
   "subscriptions": {
     "title": "Irċievi l-aġġornamenti ta’ aġent bl-email",

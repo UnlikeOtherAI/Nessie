@@ -31,6 +31,17 @@
       "<strong>Manuell</strong> – nur wenn jemand <strong>Jetzt ausführen</strong> drückt."
     ]
   },
+  "ticketTriggerStatus": {
+    "title": "Status des Ticket-Auslösers",
+    "text": "Ein rotes X neben dem Auslöser eines zugewiesenen Tickets zeigt, dass die Regel pausiert oder stillgelegt ist."
+  },
+  "inboxReaders": {
+    "title": "Agenten für den Posteingang",
+    "items": [
+      "Öffnen Sie das verbundene E-Mail-Konto. Wählen Sie unter <strong>Ordneraktionen</strong> bei <strong>Agenten für den Posteingang</strong> einen oder mehrere Agenten aus.",
+      "Wenn der Posteingang die Aktion erbt, liest jeder ausgewählte Agent neue E-Mails, auf die er Zugriff hat. Eine direkt für den Posteingang festgelegte Aktion hat Vorrang. Leeren Sie die Liste, um die Standardaktion des Postfachs wiederherzustellen."
+    ]
+  },
   "schedule": {
     "title": "Einen Agenten planen",
     "steps": [
@@ -73,6 +84,10 @@
       "Für einen älteren Versuch wählen Sie <strong>Nächste Seite</strong> oder ändern Sie <strong>Einträge pro Seite</strong>. Wenn der Auslöser Aufmerksamkeit erfordert, folgen Sie den Anweisungen auf seiner Seite, bevor Sie es erneut versuchen.",
       "Öffne das Denkprotokoll im Gespräch. Dort siehst du, welcher Auslöser den Lauf gestartet hat, sofern du darauf zugreifen kannst."
     ]
+  },
+  "oneTimeStarts": {
+    "title": "Einmalige Starts",
+    "text": "Wenn Sie eine Aufgabe oder einen installierten Workflow starten, erscheint unter Verwaltung → Automatisierungen eine einmalige Zustellung. Öffnen Sie den manuellen Auslöser, um sie zu sehen. Im ursprünglichen Lauf finden Sie das Ergebnis und die daraus gestarteten Arbeiten. Eine gewöhnliche Chatnachricht braucht keinen Auslöser."
   },
   "subscriptions": {
     "title": "E-Mail-Updates von einem Agent erhalten",

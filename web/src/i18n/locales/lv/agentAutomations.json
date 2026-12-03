@@ -31,6 +31,17 @@
       "<strong>Manuāls</strong> — tikai tad, kad kāds nospiež <strong>Palaist tagad</strong>."
     ]
   },
+  "ticketTriggerStatus": {
+    "title": "Pieteikuma palaidēja statuss",
+    "text": "Sarkans X blakus palaidējam piešķirtā pieteikumā nozīmē, ka kārtula ir apturēta vai izņemta no lietošanas."
+  },
+  "inboxReaders": {
+    "title": "Iesūtnes lasītāji",
+    "items": [
+      "Atveriet pievienoto e-pasta kontu. Sadaļā <strong>Mapju darbības</strong> izvēlieties vienu vai vairākus aģentus sadaļā <strong>Iesūtnes lasītāji</strong>.",
+      "Ja iesūtne pārmanto darbību, katrs izvēlētais aģents lasa jaunos e-pastus, kam var piekļūt. Iesūtnei atsevišķi iestatītai darbībai ir prioritāte. Notīriet sarakstu, lai atjaunotu pastkastes noklusējuma darbību."
+    ]
+  },
   "schedule": {
     "title": "Ieplānojiet aģentam grafiku",
     "steps": [
@@ -73,6 +84,10 @@
       "Vecākam mēģinājumam izmantojiet <strong>Next page</strong> vai mainiet <strong>Items per page</strong>. Ja aktivizētājam nepieciešama uzmanība, pirms mēģināt vēlreiz izpildiet tā lapā sniegtos norādījumus.",
       "Atveriet sarunas domāšanas gaitas žurnālu, lai redzētu, kurš palaidējs sāka izpildi, ja jums tam ir piekļuve."
     ]
+  },
+  "oneTimeStarts": {
+    "title": "Vienreizēja palaišana",
+    "text": "Palaižot uzdevumu vai instalētu darbplūsmu, sadaļā Administrēšana → Automatizācija tiek reģistrēta vienreizēja piegāde. Atveriet manuālo palaidēju, lai to redzētu. Sākotnējā izpildē redzams rezultāts un tās sāktie darbi. Parastai tērzēšanas ziņai palaidējs nav vajadzīgs."
   },
   "subscriptions": {
     "title": "Saņemiet aģenta jaunumus e-pastā",

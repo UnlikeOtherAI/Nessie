@@ -31,6 +31,17 @@
       "<strong>Manual</strong> — doar atunci când cineva apasă <strong>Rulează acum</strong>."
     ]
   },
+  "ticketTriggerStatus": {
+    "title": "Starea declanșatorului tichetului",
+    "text": "Un X roșu lângă declanșator într-un tichet atribuit arată că regula este întreruptă temporar sau retrasă."
+  },
+  "inboxReaders": {
+    "title": "Cititori ai mesajelor primite",
+    "items": [
+      "Deschideți contul de e-mail conectat. În <strong>Acțiuni pentru dosare</strong>, alegeți unul sau mai mulți agenți în <strong>Cititori ai mesajelor primite</strong>.",
+      "Dacă dosarul de mesaje primite moștenește acțiunea, fiecare agent selectat citește mesajele noi la care are acces. O acțiune stabilită direct pentru dosar are prioritate. Goliți lista pentru a restabili acțiunea implicită a căsuței poștale."
+    ]
+  },
   "schedule": {
     "title": "Puneți un agent pe un program",
     "steps": [
@@ -73,6 +84,10 @@
       "Pentru o încercare mai veche, folosiți <strong>Pagina următoare</strong> sau schimbați <strong>Elemente pe pagină</strong>. Dacă declanșatorul necesită atenție, urmați instrucțiunile de pe pagina lui înainte de a încerca din nou.",
       "Deschide jurnalul de raționament din conversație pentru a vedea ce declanșator a pornit execuția, dacă ai acces la el."
     ]
+  },
+  "oneTimeStarts": {
+    "title": "Porniri unice",
+    "text": "Pornirea unei sarcini sau a unui flux de lucru instalat înregistrează o livrare unică în Administrare → Automatizări. Deschideți declanșatorul manual pentru a o vedea. În rularea inițială găsiți rezultatul și activitățile pornite de aceasta. Un mesaj obișnuit în chat nu are nevoie de declanșator."
   },
   "subscriptions": {
     "title": "Primiți prin e-mail actualizările unui agent",

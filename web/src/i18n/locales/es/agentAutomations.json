@@ -31,6 +31,17 @@
       "<strong>Manual</strong> — solo cuando alguien pulsa <strong>Ejecutar ahora</strong>."
     ]
   },
+  "ticketTriggerStatus": {
+    "title": "Estado del disparador de la incidencia",
+    "text": "Una X roja junto al disparador de una incidencia asignada indica que la regla está en pausa o se ha retirado."
+  },
+  "inboxReaders": {
+    "title": "Agentes para la bandeja de entrada",
+    "items": [
+      "Abre la cuenta de correo conectada. En <strong>Acciones de carpetas</strong>, elige uno o varios agentes en <strong>Agentes para la bandeja de entrada</strong>.",
+      "Si la bandeja hereda la acción, cada agente seleccionado lee los mensajes nuevos a los que tiene acceso. Una acción configurada explícitamente para la bandeja tiene prioridad. Vacía la lista para restaurar la acción predeterminada del buzón."
+    ]
+  },
   "schedule": {
     "title": "Poner un agente en una programación",
     "steps": [
@@ -73,6 +84,10 @@
       "Para consultar un intento anterior, usa <strong>Página siguiente</strong> o cambia <strong>Elementos por página</strong>. Si el activador necesita atención, sigue las instrucciones de su página antes de volver a intentarlo.",
       "Abre el registro de razonamiento de la conversación para ver qué activador inició la ejecución, si tienes acceso a él."
     ]
+  },
+  "oneTimeStarts": {
+    "title": "Inicios de una sola vez",
+    "text": "Al iniciar una tarea pendiente o un flujo de trabajo instalado, se registra una entrega única en Administración → Automatizaciones. Abre el disparador manual para verla. Consulta la ejecución original para ver su resultado y el trabajo que inició. Un mensaje normal en el chat no requiere un disparador."
   },
   "subscriptions": {
     "title": "Recibe por correo las actualizaciones de un agente",

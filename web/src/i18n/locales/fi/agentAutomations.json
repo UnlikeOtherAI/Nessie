@@ -31,6 +31,17 @@
       "<strong>Manuaalinen</strong> — vain kun joku painaa <strong>Suorita nyt</strong> -painiketta."
     ]
   },
+  "ticketTriggerStatus": {
+    "title": "Tiketin käynnistimen tila",
+    "text": "Punainen rasti osoitetun tiketin käynnistimen vieressä kertoo, että sääntö on keskeytetty tai poistettu käytöstä pysyvästi."
+  },
+  "inboxReaders": {
+    "title": "Saapuvan postin lukijat",
+    "items": [
+      "Avaa yhdistetty sähköpostitili. Valitse kohdassa <strong>Kansiotoiminnot</strong> yksi tai useampi agentti luettelosta <strong>Saapuvan postin lukijat</strong>.",
+      "Jos saapuvan postin kansio perii toiminnon, kukin valittu agentti lukee uudet viestit, joihin sillä on pääsy. Kansiolle erikseen asetettu toiminto on ensisijainen. Tyhjennä luettelo palauttaaksesi postilaatikon oletustoiminnon."
+    ]
+  },
   "schedule": {
     "title": "Aseta agentti aikatauluun",
     "steps": [
@@ -73,6 +84,10 @@
       "Jos kyseessä on vanhempi yritys, käytä <strong>Seuraava sivu</strong> -toimintoa tai muuta <strong>Kohteita sivulla</strong> -määrää. Jos käynnistin tarvitsee huomiota, noudata sen sivulla olevia ohjeita ennen uutta yritystä.",
       "Avaa keskustelun ajatusloki nähdäksesi, mikä käynnistin aloitti ajon, jos sinulla on siihen käyttöoikeus."
     ]
+  },
+  "oneTimeStarts": {
+    "title": "Kertakäynnistykset",
+    "text": "Kun käynnistät tehtävän tai asennetun työnkulun, Hallinta → Automaatiot kirjaa kertaluonteisen toimituksen. Avaa manuaalinen käynnistin nähdäksesi sen. Alkuperäisestä ajosta näet tuloksen ja sen käynnistämät työt. Tavallinen chatviesti ei tarvitse käynnistintä."
   },
   "subscriptions": {
     "title": "Vastaanota agentin päivitykset sähköpostitse",

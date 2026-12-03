@@ -31,6 +31,17 @@
       "<strong>Elle</strong> — yalnızca biri <strong>Şimdi çalıştır</strong> düğmesine bastığında."
     ]
   },
+  "ticketTriggerStatus": {
+    "title": "Talep tetikleyicisinin durumu",
+    "text": "Atanmış bir talepte tetikleyicinin yanındaki kırmızı X, kuralın duraklatıldığı veya kullanımdan kaldırıldığı anlamına gelir."
+  },
+  "inboxReaders": {
+    "title": "Gelen kutusu okuyucuları",
+    "items": [
+      "Bağlı e-posta hesabını açın. <strong>Klasör işlemleri</strong> altında <strong>Gelen kutusu okuyucuları</strong> listesinden bir veya daha fazla aracı seçin.",
+      "Gelen kutusu işlemi devralıyorsa seçilen her aracı erişebildiği yeni e-postaları okur. Gelen kutusu için özel olarak ayarlanmış işlem önceliklidir. Posta kutusunun varsayılan işlemini geri yüklemek için listeyi temizleyin."
+    ]
+  },
   "schedule": {
     "title": "Bir ajanı zamanlayın",
     "steps": [
@@ -73,6 +84,10 @@
       "Daha eski bir deneme için <strong>Next page</strong> seçeneğini kullanın veya <strong>Items per page</strong> değerini değiştirin. Tetikleyicinin ilgilenilmesi gerekiyorsa yeniden denemeden önce sayfasındaki talimatları izleyin.",
       "Çalışmayı hangi tetikleyicinin başlattığını görmek için konuşmadaki düşünce kaydını açın. Tetikleyiciye erişiminiz varsa bilgiyi görebilirsiniz."
     ]
+  },
+  "oneTimeStarts": {
+    "title": "Tek seferlik başlatmalar",
+    "text": "Bir yapılacak işi veya kurulu iş akışını başlatmak, Yönetim → Otomasyonlar bölümünde tek seferlik bir teslim kaydeder. Teslimi görmek için manuel tetikleyiciyi açın. Sonucu ve başlatılan işleri ilk çalıştırmada görebilirsiniz. Sıradan bir sohbet mesajı tetikleyici gerektirmez."
   },
   "subscriptions": {
     "title": "Bir ajanın güncellemelerini e-postayla alın",

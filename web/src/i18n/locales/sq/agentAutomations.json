@@ -31,6 +31,17 @@
       "<strong>Manual</strong> — vetëm kur dikush shtyp <strong>Ekzekuto tani</strong>."
     ]
   },
+  "ticketTriggerStatus": {
+    "title": "Gjendja e aktivizuesit të kërkesës",
+    "text": "Një X i kuq pranë aktivizuesit në një kërkesë të caktuar do të thotë se rregulli është pezulluar ose tërhequr."
+  },
+  "inboxReaders": {
+    "title": "Lexuesit e postës hyrëse",
+    "items": [
+      "Hapni llogarinë e lidhur të emailit. Te <strong>Veprimet për dosjet</strong>, zgjidhni një ose më shumë agjentë te <strong>Lexuesit e postës hyrëse</strong>.",
+      "Nëse dosja hyrëse trashëgon veprimin, secili agjent i zgjedhur lexon mesazhet e reja ku ka qasje. Veprimi i caktuar posaçërisht për dosjen ka përparësi. Zbrazeni listën për të rikthyer veprimin e parazgjedhur të kutisë postare."
+    ]
+  },
   "schedule": {
     "title": "Vendoseni një agjent në orar",
     "steps": [
@@ -73,6 +84,10 @@
       "Për një përpjekje më të vjetër, përdorni <strong>Faqja tjetër</strong> ose ndryshoni <strong>Artikuj për faqe</strong>. Nëse shkaktuesi kërkon vëmendje, ndiqni udhëzimet në faqen e tij para se ta provoni përsëri.",
       "Hapni regjistrin e arsyetimit në bisedë për të parë se cili aktivizues e nisi ekzekutimin, nëse keni akses tek ai."
     ]
+  },
+  "oneTimeStarts": {
+    "title": "Nisje njëherëshe",
+    "text": "Nisja e një detyre ose e një rrjedhe pune të instaluar regjistron një dorëzim të vetëm te Administrimi → Automatizimet. Hapni aktivizuesin manual për ta parë. Rezultatin dhe punët e nisura i gjeni te ekzekutimi fillestar. Një mesazh i zakonshëm në bisedë nuk kërkon aktivizues."
   },
   "subscriptions": {
     "title": "Merrni përditësimet e një agjenti me email",

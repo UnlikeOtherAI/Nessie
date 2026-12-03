@@ -25,6 +25,12 @@ export const AgentAutomationsPage = () => {
       <h2 id="types">{copy.types.title}</h2>
       <RichItems items={copy.types.items} />
 
+      <h3 id="ticket-trigger-status">{copy.ticketTriggerStatus.title}</h3>
+      <p>{copy.ticketTriggerStatus.text}</p>
+
+      <h3 id="inbox-readers">{copy.inboxReaders.title}</h3>
+      <RichItems items={copy.inboxReaders.items} />
+
       <h2 id="schedule">{copy.schedule.title}</h2>
       <RichSteps items={copy.schedule.steps} />
       <Narrow width={agentMedia.schedule.width}>
@@ -49,6 +55,9 @@ export const AgentAutomationsPage = () => {
 
       <h3 id="check-trigger-history">{copy.history.title}</h3>
       <RichSteps items={copy.history.steps} />
+
+      <h3 id="one-time-starts">{copy.oneTimeStarts.title}</h3>
+      <p>{copy.oneTimeStarts.text}</p>
 
       <h2 id="subscribe-to-agent-emails">{copy.subscriptions.title}</h2>
       <RichSteps items={copy.subscriptions.steps} />

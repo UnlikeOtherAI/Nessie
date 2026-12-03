@@ -31,6 +31,17 @@
       "<strong>Manuale</strong> — solo quando qualcuno preme <strong>Esegui ora</strong>."
     ]
   },
+  "ticketTriggerStatus": {
+    "title": "Stato del trigger del ticket",
+    "text": "Una X rossa accanto al trigger di un ticket assegnato indica che la regola è in pausa o ritirata."
+  },
+  "inboxReaders": {
+    "title": "Agenti per la posta in arrivo",
+    "items": [
+      "Apri l’account email collegato. In <strong>Azioni delle cartelle</strong>, scegli uno o più agenti in <strong>Agenti per la posta in arrivo</strong>.",
+      "Se la cartella eredita l’azione, ogni agente selezionato legge le nuove email a cui ha accesso. Un’azione impostata appositamente per la cartella ha la precedenza. Svuota l’elenco per ripristinare l’azione predefinita della casella."
+    ]
+  },
   "schedule": {
     "title": "Mettere un agente in pianificazione",
     "steps": [
@@ -73,6 +84,10 @@
       "Per un tentativo più vecchio, usa <strong>Next page</strong> o cambia <strong>Items per page</strong>. Se il trigger richiede attenzione, segui le istruzioni sulla sua pagina prima di riprovarlo.",
       "Apri il registro del ragionamento nella conversazione per vedere quale attivatore ha avviato l’esecuzione, se puoi accedervi."
     ]
+  },
+  "oneTimeStarts": {
+    "title": "Avvii una tantum",
+    "text": "L’avvio di un’attività o di un flusso di lavoro installato registra un invio una tantum in Amministrazione → Automazioni. Apri il trigger manuale per visualizzarlo. Nell’esecuzione originale trovi il risultato e le attività avviate. Un normale messaggio in chat non richiede un trigger."
   },
   "subscriptions": {
     "title": "Ricevi gli aggiornamenti di un agente per email",

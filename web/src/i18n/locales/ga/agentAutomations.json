@@ -31,6 +31,17 @@
       "<strong>De láimh</strong> — ach amháin nuair a bhrúnn duine <strong>Rith anois</strong>."
     ]
   },
+  "ticketTriggerStatus": {
+    "title": "Stádas thruicear an ticéid",
+    "text": "Má tá X dearg in aice leis an truicear ar thicéad sannta, tá an riail ar sos nó scortha."
+  },
+  "inboxReaders": {
+    "title": "Léitheoirí an bhosca isteach",
+    "items": [
+      "Oscail an cuntas ríomhphoist nasctha. Faoi <strong>Gníomhartha fillteáin</strong>, roghnaigh gníomhaire amháin nó níos mó in <strong>Léitheoirí an bhosca isteach</strong>.",
+      "Má fhaigheann an bosca isteach an gníomh le hoidhreacht, léann gach gníomhaire roghnaithe na teachtaireachtaí nua a bhfuil rochtain aige orthu. Bíonn tosaíocht ag gníomh ar leith don bhosca isteach. Glan an liosta chun réamhshocrú an bhosca poist a athbhunú."
+    ]
+  },
   "schedule": {
     "title": "Cuir gníomhaire ar sceideal",
     "steps": [
@@ -73,6 +84,10 @@
       "Le haghaidh iarracht níos sine, úsáid <strong>Next page</strong> nó athraigh <strong>Items per page</strong>. Má theastaíonn aird ón spreagadh, lean na treoracha ar a leathanach sula mbaineann tú triail eile as.",
       "Oscail loga an phróisis smaointeoireachta sa chomhrá chun a fheiceáil cén truicear a chuir tús leis an rith, má tá rochtain agat air."
     ]
+  },
+  "oneTimeStarts": {
+    "title": "Tosuithe aonuaire",
+    "text": "Nuair a thosaíonn tú tasc nó sreabhadh oibre suiteáilte, taifeadtar seachadadh aonuaire faoi Riarachán → Uathoibrithe. Oscail an truicear láimhe chun é a fheiceáil. Seiceáil an rith bunaidh chun an toradh agus an obair a thosaigh sé a fheiceáil. Ní gá truicear do ghnáth-theachtaireacht chomhrá."
   },
   "subscriptions": {
     "title": "Faigh nuashonruithe gníomhaire trí ríomhphost",
