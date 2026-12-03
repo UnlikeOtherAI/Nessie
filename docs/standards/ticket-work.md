@@ -148,10 +148,11 @@ The ticket agent follows the published owner and agent instructions for each
 role. It chooses among the computer's permitted coding agents, models and
 efforts. If a required option is unavailable, it uses an authorized fallback
 or reports what is blocked. An older computer may offer only its defaults.
-The selected coding agent uses its configured provider connection on that
-computer. Ticket work has no account picker or permission to read the pairing
-owner's subscription balances. Remaining allowance is unknown even if several
-providers report models or a completed turn reports cost and duration.
+When a computer owner has configured several signed-in CLI profiles for a
+provider, the computer selects among those that offer the requested model and
+effort. It reports whether it found one eligible connection, compared remaining
+allowance, or could establish no ranking. The ticket receives no account names
+or balances. A follow-up uses the connection pinned at start.
 
 A ticket holds at most one implementing session and, once its pull request is
 open, one independent review session (`role: "reviewer"`) per computer. Both
