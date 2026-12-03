@@ -75,7 +75,7 @@ for (const [scenario, title] of Object.entries(cases)) runDatabaseTest(title, as
   const payload = RunExecuteJobPayloadSchema.parse(kickoff.payload)
   const actor = payload.actorContext
   assert.equal(actor.actionContext.ticketWorkId, work.id)
-  assert.equal(actor.tenant.projectId, s.projectId)
+  assert.equal(actor.tenant.projectId, privateHome?.home.id ?? s.projectId)
   const contextId = ticketWorkCodingSessionContext(work.policyId ?? work.id, task.id)
   const model = 'gpt-6.2-sol'
   const facts = { ...CODING_FACTS, agents: ['claude', 'codex'], models: { claude: ['opus'], codex: [model] } } as const

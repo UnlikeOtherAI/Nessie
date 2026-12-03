@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { Prisma, type PrismaClient } from '@prisma/client'
+import { channelRoomTeamId } from '@nessie/db'
 import type { sourceFetchJson } from '@nessie/board-sources'
 import { PR_URL, readTicketPullRequest, repositorySource } from './ticket-work-github-read.js'
 import { ticketWorkSessionOriginsOf } from '@nessie/executor-manage'
@@ -323,14 +324,24 @@ const stillHasTicketAccess = async (tx: Prisma.TransactionClient, actor: Authori
     triggerId: work.trigger.id, threadId: work.threadId, status: 'running', cancelRequestedAt: null,
     principalUserId: null,
     executorBindings: { some: { ticketWorkId: work.id, executorId: scope.executorId, operationKey: 'mcp.call' } } },
-    select: { threadId: true, thread: { select: { channelId: true } } } })
-  if (actor.actor.actorType !== 'agent' || actor.actor.actorId !== scope.agentId
-    || actor.actionContext.purpose !== 'ticket.work' || !run || run.thread.channelId !== work.trigger.targetChannelId
-    || actor.actionContext.ticketWorkId !== work.id || actor.tenant.projectId !== work.projectId) return false
-  if (work.agent.visibility === 'private') return Boolean(await resolvePrivateTicketWorkAuthority(tx, {
-    organizationId: scope.organizationId, agentId: scope.agentId, runId: scope.runId,
-    threadId: run.threadId, ticketWorkId: work.id, taskId: work.taskId, mode: 'mutate',
-  }, { ownerGrant }))
+    select: { threadId: true, thread: { select: { channelId: true, channel: { select: {
+      organizationId: true, projectId: true, teamId: true, project: { select: { teamId: true } },
+    } } } } } })
+  if (!run || actor.actor.actorType !== 'agent' || actor.actor.actorId !== scope.agentId
+    || actor.actionContext.effectiveUserId || actor.actionContext.ticketWorkId !== work.id
+    || actor.actionContext.purpose !== 'ticket.work' || actor.actionContext.threadId !== run.threadId
+    || run.thread.channelId !== work.trigger.targetChannelId) return false
+  // Execution belongs to the conversation. A private assignment grants the ticket's board separately.
+  const room = run.thread.channel
+  const teamId = actor.tenant.teamId ?? actor.actionContext.teamId
+  if (room.organizationId !== scope.organizationId || actor.tenant.organizationId !== room.organizationId
+    || (actor.tenant.projectId ?? null) !== room.projectId || teamId !== channelRoomTeamId(room)) return false
+  if (work.agent.visibility === 'private') {
+    const authority = await resolvePrivateTicketWorkAuthority(tx, { organizationId: scope.organizationId,
+      agentId: scope.agentId, runId: scope.runId, threadId: run.threadId, ticketWorkId: work.id,
+      taskId: work.taskId, mode: 'mutate' }, { ownerGrant })
+    return authority?.teamId === teamId && authority?.projectId === work.projectId
+  }
   return !await runCarriesDisclosureBasis(tx, work.task.runId)
     && await tx.agentBinding.count({ where: { agentId: scope.agentId,
       channel: { id: run.thread.channelId, projectId: work.projectId, deletedAt: null, archivedAt: null } } }) > 0
