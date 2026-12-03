@@ -62,9 +62,9 @@
   "visibility": {
     "title": "Privat eller for hele teamet",
     "items": [
-      "Velg synlighet når feltet <strong>Hvem den er for</strong> vises. Kataloghendelser og Sentry-webhooker har fast synlighet. En ny tidsplan starter som privat; en webhook, en hendelse eller en manuell utløser starter som teamets. Du kan endre valget senere i redigeringen av utløseren.",
+      "Velg synlighet når feltet <strong>Hvem den er for</strong> vises. Kataloghendelser og Sentry-webhooker har fast synlighet. En ny tidsplan starter som <strong>privat</strong>; en webhook, en hendelse eller en manuell utløser starter som <strong>teamets</strong>. Du kan endre valget senere i redigeringen av utløseren.",
       "<strong>Privat</strong> — bare du ser utløseren, og bare du kan endre den. Den kjører som deg, så agenten kan bruke filene og de tilkoblede kontoene du har tilgang til.",
-      "<strong>Hele teamet</strong> — den kjører med agentens egen tilgang i teamet, aldri med dine personlige filer. Dette gjelder automatiske kjøringer. Når du trykker på Kjør, brukes dine egne tilgangsrettigheter.",
+      "<strong>Hele teamet</strong> — den kjører med agentens egen tilgang i teamet, aldri med dine personlige filer. Dette gjelder automatiske kjøringer. Når du trykker på <strong>Kjør</strong>, brukes dine egne tilgangsrettigheter.",
       "Organisasjonseiere og administratorer ser teamutløserne de har tilgang til, og sine egne private utløsere i listene. Ingen andre ser en privat utløser, ikke engang en eier eller administrator i organisasjonen.",
       "Utløserne til en Personlig assistent er alltid private. Utløsere av typen <strong>Sakendring</strong> og <strong>Dokumentendring</strong> er alltid for hele teamet.",
       "Når du gjør en vanlig webhook privat, byttes API-nøkkelen ut. For usignerte forespørsler legger du inn den nye nøkkelen i integrasjonen som skal sende forespørslene. Ved signerte forespørsler oppgir du en annen signeringshemmelighet når du lagrer, og legger den inn hos avsenderen."
@@ -85,7 +85,7 @@
       "<strong>Pause</strong> stopper den til du trykker på <strong>Fortsett</strong>. <strong>Rediger</strong> endrer den. Når du setter en dokumentutløser på pause, starter ingen gjennomganger som ligger i kø. Når en tidsplan når den fastsatte sluttiden, kan den siste planlagte kjøringen fortsatt gjennomføres.",
       "En plan som er satt til å kjøre én gang, flyttes under <strong>Ferdig</strong> når tidspunktet er passert: én linje med når den kjørte og hvordan den endte. Trykk på linjen for å åpne den. For å kjøre den igjen, trykk på <strong>Rediger</strong> på siden og gi den et nytt tidspunkt; den havner da blant de aktive planene igjen.",
       "På en agents fane <strong>Utløsere</strong> vises alltid alle aktive utløsere, over de ferdige. Listen over ferdige er delt i sider; bytt side nederst. Under <strong>Automatisering</strong> viser filteret <strong>Ferdig</strong> de ferdige utløserne du har tilgang til.",
-      "Når en saksutløser slettes, beholdes arbeidshistorikken. Sett andre utløsere med leveringshistorikk på pause. Etter at du har gjenopptatt utløseren, åpner du den allerede tildelte saken og velger Kjør nå. Tildelinger mens utløseren var satt på pause starter ikke arbeidet automatisk.",
+      "Når en saksutløser slettes, beholdes arbeidshistorikken. Sett andre utløsere med leveringshistorikk <strong>på pause</strong>. Etter at du har gjenopptatt utløseren, åpner du den allerede tildelte saken og velger <strong>Kjør nå</strong>. Tildelinger mens utløseren var satt på pause starter ikke arbeidet automatisk.",
       "Når en plan stopper av seg selv, forklarer siden hvorfor og hva du bør gjøre. <strong>Autoriser på nytt</strong> starter den igjen når du har rettet årsaken."
     ]
   },

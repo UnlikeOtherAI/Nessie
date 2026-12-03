@@ -62,9 +62,9 @@
   "visibility": {
     "title": "Özel mi, tüm ekip için mi",
     "items": [
-      "<strong>Kimin için</strong> alanı görünüyorsa görünürlüğü seçin. Katalog olaylarının ve Sentry webhook’larının görünürlüğü sabittir. Yeni bir zamanlama özel olarak başlar; webhook, olay veya elle çalıştırılan tetikleyici tüm ekip için başlar. Seçimi daha sonra tetikleyicinin düzenleyicisinde değiştirebilirsiniz.",
+      "<strong>Kimin için</strong> alanı görünüyorsa görünürlüğü seçin. Katalog olaylarının ve Sentry webhook’larının görünürlüğü sabittir. Yeni bir zamanlama <strong>özel</strong> olarak başlar; webhook, olay veya elle çalıştırılan tetikleyici <strong>tüm ekip için</strong> başlar. Seçimi daha sonra tetikleyicinin düzenleyicisinde değiştirebilirsiniz.",
       "<strong>Özel</strong> — tetikleyiciyi yalnızca siz görürsünüz ve yalnızca siz değiştirebilirsiniz. Sizin adınıza çalışır; bu yüzden ajan, sizin erişebildiğiniz dosyaları ve bağlı hesapları kullanabilir.",
-      "<strong>Tüm ekip</strong> — ajanın ekipteki kendi erişimiyle çalışır, kişisel dosyalarınızla asla çalışmaz. Bu, otomatik çalıştırmalar için geçerlidir. Çalıştır’a bastığınızda sizin erişim izinleriniz kullanılır.",
+      "<strong>Tüm ekip</strong> — ajanın ekipteki kendi erişimiyle çalışır, kişisel dosyalarınızla asla çalışmaz. Bu, otomatik çalıştırmalar için geçerlidir. <strong>Çalıştır</strong>’a bastığınızda sizin erişim izinleriniz kullanılır.",
       "Kuruluş sahipleri ve yöneticiler listelerde erişebildikleri ekip tetikleyicilerini ve kendi özel tetikleyicilerini görür. Özel bir tetikleyiciyi başka hiç kimse göremez; kuruluş sahibi veya yöneticisi bile.",
       "Kişisel Asistan’ın tetikleyicileri her zaman özeldir. <strong>Görev değişikliği</strong> ve <strong>Belge değişikliği</strong> tetikleyicileri her zaman tüm ekip içindir.",
       "Genel bir webhook’u özel yaptığınızda API anahtarı değiştirilir. İmzasız istekler için yeni anahtarı istekleri gönderecek entegrasyonda ayarlayın. İmzalı istekler için kaydederken farklı bir imzalama sırrı girin ve bu sırrı gönderende de ayarlayın."
@@ -85,7 +85,7 @@
       "<strong>Duraklat</strong>, siz <strong>Sürdür</strong>’e basana kadar durdurur. <strong>Düzenle</strong> tetikleyiciyi değiştirir. Belge tetikleyicisini duraklattığınızda sıradaki incelemeler başlamaz. Bir zamanlama belirlenen bitiş saatine ulaştığında planlanan son görev yine de çalışabilir.",
       "Bir kez çalışacak şekilde ayarlanan bir zamanlama, zamanı geçince <strong>Tamamlananlar</strong> altına taşınır: ne zaman çalıştığını ve nasıl sonuçlandığını gösteren tek bir satır. Açmak için satıra basın. Yeniden çalıştırmak için sayfasında <strong>Düzenle</strong>’ye basıp yeni bir zaman verin; etkin zamanlamalar arasına geri döner.",
       "Bir ajanın <strong>Tetikleyiciler</strong> sekmesinde etkin tetikleyiciler her zaman tamamlananların üstünde hepsi gösterilir. Tamamlananlar listesi sayfalara bölünür; sayfa değiştirmek için en altı kullanın. <strong>Otomasyonlar</strong> bölümünde <strong>Tamamlananlar</strong> filtresi erişebildiğiniz tamamlanan tetikleyicileri gösterir.",
-      "Bir görev tetikleyicisini silmek çalışma geçmişini korur. Teslimat geçmişi olan diğer tetikleyicileri duraklatın. Tetikleyiciyi sürdürdükten sonra daha önce atanmış görevi açın ve tetikleyicinin yanındaki Şimdi çalıştır seçeneğini seçin. Duraklatma sırasında yapılan atamalar çalışmayı otomatik başlatmaz.",
+      "Bir görev tetikleyicisini silmek çalışma geçmişini korur. Teslimat geçmişi olan diğer tetikleyicileri <strong>duraklatın</strong>. Tetikleyiciyi sürdürdükten sonra daha önce atanmış görevi açın ve tetikleyicinin yanındaki <strong>Şimdi çalıştır</strong> seçeneğini seçin. Duraklatma sırasında yapılan atamalar çalışmayı otomatik başlatmaz.",
       "Bir zamanlama kendiliğinden durduğunda, sayfası nedenini ve ne yapılması gerektiğini gösterir. Nedeni düzelttikten sonra <strong>Yeniden yetkilendir</strong>, zamanlamayı yeniden başlatır."
     ]
   },

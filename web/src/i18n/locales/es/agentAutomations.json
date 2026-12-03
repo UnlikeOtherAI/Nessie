@@ -62,7 +62,7 @@
   "visibility": {
     "title": "Privado o para todo el equipo",
     "items": [
-      "Elige la visibilidad si aparece el campo <strong>Para quién es</strong>. Los eventos del catálogo y los webhooks de Sentry tienen una visibilidad fija. Una programación nueva empieza como privada; un webhook, un evento o un disparador manual empieza para todo el equipo. Puedes cambiar la elección más adelante en el editor del disparador.",
+      "Elige la visibilidad si aparece el campo <strong>Para quién es</strong>. Los eventos del catálogo y los webhooks de Sentry tienen una visibilidad fija. Una programación nueva empieza como <strong>privada</strong>; un webhook, un evento o un disparador manual empieza <strong>para todo el equipo</strong>. Puedes cambiar la elección más adelante en el editor del disparador.",
       "<strong>Privado</strong> — solo tú ves el disparador y solo tú puedes cambiarlo. Se ejecuta en tu nombre, así que el agente puede usar los archivos y las cuentas conectadas a los que tú tienes acceso.",
       "<strong>Para todo el equipo</strong> — se ejecuta con el acceso propio del agente en el equipo, nunca con tus archivos personales. Esto se aplica a las ejecuciones automáticas. Si pulsas <strong>Ejecutar ahora</strong>, se usan tus permisos.",
       "Los propietarios y administradores de la organización ven en las listas los disparadores del equipo a los que tienen acceso y sus propios disparadores privados. Nadie más ve un disparador privado, ni siquiera el propietario o un administrador de la organización.",
@@ -85,7 +85,7 @@
       "<strong>Pausar</strong> lo detiene hasta que pulses <strong>Reanudar</strong>. <strong>Editar</strong> lo modifica. Si pausas un desencadenador de documentos, las revisiones pendientes no se inician. Cuando una programación llega a su fin previsto, la última ejecución programada aún puede realizarse.",
       "Una programación configurada para ejecutarse una vez pasa a <strong>Hecho</strong> cuando su hora ha pasado: una línea con cuándo se ejecutó y cómo terminó. Pulsa la línea para abrirla. Para volver a ejecutarla, pulsa <strong>Editar</strong> en su página y pon una hora nueva; volverá a aparecer entre las programaciones activas.",
       "En la pestaña <strong>Disparadores</strong> de un agente siempre se muestran todos los disparadores activos, por encima de los terminados. La lista de terminados está paginada; cambia de página en la parte inferior. En <strong>Automatizaciones</strong>, usa <strong>Hecho</strong> para filtrar los disparadores terminados a los que tienes acceso.",
-      "Eliminar un disparador de tareas detiene la automatización y conserva el historial de trabajo. Pausa los demás disparadores que tengan historial de entregas. Tras reanudar el disparador, abre una tarea ya asignada y selecciona <strong>Ejecutar ahora</strong> junto al disparador. Las asignaciones hechas durante la pausa no inician el trabajo automáticamente.",
+      "Eliminar un disparador de tareas detiene la automatización y conserva el historial de trabajo. <strong>Pausa</strong> los demás disparadores que tengan historial de entregas. Tras reanudar el disparador, abre una tarea ya asignada y selecciona <strong>Ejecutar ahora</strong> junto al disparador. Las asignaciones hechas durante la pausa no inician el trabajo automáticamente.",
       "Cuando una programación se detiene por sí sola, su página indica el motivo y qué hacer. <strong>Volver a autorizar</strong> la inicia de nuevo una vez corregida la causa."
     ]
   },

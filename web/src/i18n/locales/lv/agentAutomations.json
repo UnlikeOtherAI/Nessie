@@ -62,9 +62,9 @@
   "visibility": {
     "title": "Privāts vai visai komandai",
     "items": [
-      "Izvēlieties redzamību, ja ir redzams lauks <strong>Kam tas paredzēts</strong>. Kataloga notikumu un Sentry webhook redzamība ir fiksēta. Jauns grafiks sākas kā privāts; webhook, notikums vai manuāls trigeris sākas kā komandas trigeris. Izvēli vēlāk varat mainīt trigera redaktorā.",
+      "Izvēlieties redzamību, ja ir redzams lauks <strong>Kam tas paredzēts</strong>. Kataloga notikumu un Sentry webhook redzamība ir fiksēta. Jauns grafiks sākas kā <strong>privāts</strong>; webhook, notikums vai manuāls trigeris sākas kā <strong>komandas</strong> trigeris. Izvēli vēlāk varat mainīt trigera redaktorā.",
       "<strong>Privāts</strong> — trigeri redzat tikai jūs, un tikai jūs varat to mainīt. Tas darbojas jūsu vārdā, tāpēc aģents var izmantot failus un saistītos kontus, kuriem piekļuve ir jums.",
-      "<strong>Visai komandai</strong> — tas darbojas ar paša aģenta piekļuvi komandā un nekad ar jūsu personīgajiem failiem. Tas attiecas uz automātiskām palaišanām. Nospiežot Palaist, tiek izmantotas jūsu piekļuves tiesības.",
+      "<strong>Visai komandai</strong> — tas darbojas ar paša aģenta piekļuvi komandā un nekad ar jūsu personīgajiem failiem. Tas attiecas uz automātiskām palaišanām. Nospiežot <strong>Palaist</strong>, tiek izmantotas jūsu piekļuves tiesības.",
       "Organizācijas īpašnieki un administratori sarakstos redz komandas trigerus, kuriem var piekļūt, un savus privātos trigerus. Privātu trigeri neredz neviens cits, pat organizācijas īpašnieks vai administrators.",
       "Personīgā asistenta trigeri vienmēr ir privāti. Trigeri <strong>Uzdevuma izmaiņa</strong> un <strong>Dokumenta izmaiņa</strong> vienmēr ir visai komandai.",
       "Padarot parastu webhook privātu, tā API atslēga tiek nomainīta. Neparakstītiem pieprasījumiem iestatiet jauno atslēgu integrācijā, kurai jāsūta pieprasījumi. Parakstītiem pieprasījumiem saglabājot ievadiet citu parakstīšanas noslēpumu un iestatiet to arī pie sūtītāja."
@@ -85,7 +85,7 @@
       "<strong>Pauzēt</strong> aptur to līdz brīdim, kad nospiedīsiet <strong>Atsākt</strong>. <strong>Rediģēt</strong> maina to. Apturot dokumentu izmaiņu trigeri, rindā gaidošās pārbaudes nesākas. Kad pienāk grafika beigu laiks, pēdējā plānotā izpilde joprojām var notikt.",
       "Grafiks, kas iestatīts izpildīties vienreiz, pārvietojas uz <strong>Pabeigts</strong>, kad tā laiks ir pagājis: viena rindiņa ar to, kad tas tika izpildīts un kā beidzās. Nospiediet rindiņu, lai to atvērtu. Lai to palaistu vēlreiz, savā lapā nospiediet <strong>Rediģēt</strong> un iestatiet jaunu laiku; tad tas atgriežas starp aktīvajiem grafikiem.",
       "Aģenta cilnē <strong>Trigeri</strong> aktīvie trigeri vienmēr ir redzami visi, virs pabeigtajiem. Pabeigto sarakstu sadala lappusēs; lappuses mainiet apakšā. Sadaļā <strong>Automatizācija</strong> filtrs <strong>Pabeigts</strong> rāda pabeigtos trigerus, kuriem varat piekļūt.",
-      "Dzēšot uzdevuma aktivizētāju, darba vēsture tiek saglabāta. Pauzējiet citus trigerus, kuriem ir piegāžu vēsture. Pēc aktivizētāja darbības atsākšanas atveriet jau piešķirto uzdevumu un blakus tam izvēlieties „Palaist tagad“. Pauzes laikā piešķirtie uzdevumi netiek sākti automātiski.",
+      "Dzēšot uzdevuma aktivizētāju, darba vēsture tiek saglabāta. <strong>Pauzējiet</strong> citus trigerus, kuriem ir piegāžu vēsture. Pēc aktivizētāja darbības atsākšanas atveriet jau piešķirto uzdevumu un blakus tam izvēlieties „<strong>Palaist tagad</strong>“. Pauzes laikā piešķirtie uzdevumi netiek sākti automātiski.",
       "Kad grafiks apstājas pats, tā lapā ir norādīts iemesls un tas, ko darīt. <strong>Atkārtoti autorizēt</strong> to palaiž atkal, kad esat novērsis cēloni."
     ]
   },

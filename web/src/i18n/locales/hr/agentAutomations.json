@@ -62,9 +62,9 @@
   "visibility": {
     "title": "Privatno ili za cijeli tim",
     "items": [
-      "Odaberite vidljivost kada se pojavi polje <strong>Za koga je</strong>. Vidljivost događaja iz kataloga i Sentry webhookova unaprijed je određena. Novi raspored počinje kao privatan, a webhook, događaj ili ručni okidač kao timski. Odabir možete kasnije promijeniti u uređivaču okidača.",
+      "Odaberite vidljivost kada se pojavi polje <strong>Za koga je</strong>. Vidljivost događaja iz kataloga i Sentry webhookova unaprijed je određena. Novi raspored počinje kao <strong>privatan</strong>, a webhook, događaj ili ručni okidač kao <strong>timski</strong>. Odabir možete kasnije promijeniti u uređivaču okidača.",
       "<strong>Privatno</strong> — okidač vidite samo vi i samo ga vi možete mijenjati. Radi u vaše ime, pa agent može koristiti datoteke i povezane račune kojima vi imate pristup.",
-      "<strong>Za cijeli tim</strong> — radi s vlastitim pristupom agenta u timu, nikada s vašim osobnim datotekama. To vrijedi za automatska pokretanja. Kada pritisnete Pokreni, koriste se vaše dozvole.",
+      "<strong>Za cijeli tim</strong> — radi s vlastitim pristupom agenta u timu, nikada s vašim osobnim datotekama. To vrijedi za automatska pokretanja. Kada pritisnete <strong>Pokreni</strong>, koriste se vaše dozvole.",
       "Vlasnici i administratori organizacije u popisima vide timske okidače kojima imaju pristup i vlastite privatne okidače. Privatni okidač ne vidi nitko drugi, čak ni vlasnik ili administrator organizacije.",
       "Okidači Personal Assistanta uvijek su privatni. Okidači <strong>Promjena zadatka</strong> i <strong>Promjena dokumenta</strong> uvijek su za cijeli tim.",
       "Kad običan webhook učinite privatnim, njegov se API ključ mijenja. Za nepotpisane zahtjeve postavite novi ključ u integraciji koja treba slati zahtjeve. Za potpisane zahtjeve pri spremanju unesite drugu tajnu za potpisivanje i postavite je kod pošiljatelja."
@@ -85,7 +85,7 @@
       "<strong>Pauziraj</strong> ga zaustavlja dok ne pritisnete <strong>Nastavi</strong>. <strong>Uredi</strong> ga mijenja. Kad pauzirate okidač za dokumente, pregledi na čekanju ne mogu započeti. Kad raspored dosegne zadano vrijeme završetka, posljednji zakazani zadatak i dalje se može izvršiti.",
       "Raspored postavljen na jedno pokretanje prelazi pod <strong>Gotovo</strong> kad mu prođe vrijeme: jedan redak s vremenom izvršenja i načinom završetka. Pritisnite redak da ga otvorite. Za novo pokretanje na njegovoj stranici pritisnite <strong>Uredi</strong> i unesite novo vrijeme; vraća se među aktivne rasporede.",
       "Na kartici <strong>Okidači</strong> agenta uvijek se prikazuju svi aktivni okidači, iznad gotovih. Popis gotovih je straničen; promijenite stranicu pri dnu. U <strong>Automatizacijama</strong> filtar <strong>Gotovo</strong> prikazuje dovršene okidače kojima imate pristup.",
-      "Brisanje okidača zadataka zadržava povijest rada. Pauzirajte ostale okidače koji imaju povijest isporuka. Nakon nastavka otvorite već dodijeljeni zadatak i odaberite „Pokreni sada“ uz okidač. Dodjele tijekom pauze ne pokreću rad automatski.",
+      "Brisanje okidača zadataka zadržava povijest rada. <strong>Pauzirajte</strong> ostale okidače koji imaju povijest isporuka. Nakon nastavka otvorite već dodijeljeni zadatak i odaberite „<strong>Pokreni sada</strong>“ uz okidač. Dodjele tijekom pauze ne pokreću rad automatski.",
       "Kad se raspored sam zaustavi, njegova stranica kaže zašto i što učiniti. Nakon što otklonite uzrok, <strong>Ponovno autoriziraj</strong> ga ponovno pokreće."
     ]
   },

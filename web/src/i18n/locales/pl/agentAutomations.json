@@ -62,9 +62,9 @@
   "visibility": {
     "title": "Prywatny czy dla całego zespołu",
     "items": [
-      "Wybierz widoczność, gdy pojawi się pole <strong>Dla kogo jest</strong>. Zdarzenia z katalogu i webhooki Sentry mają stałą widoczność. Nowy harmonogram zaczyna jako prywatny; webhook, zdarzenie lub ręczny wyzwalacz zaczyna jako zespołowy. Wybór możesz później zmienić w edytorze wyzwalacza.",
+      "Wybierz widoczność, gdy pojawi się pole <strong>Dla kogo jest</strong>. Zdarzenia z katalogu i webhooki Sentry mają stałą widoczność. Nowy harmonogram zaczyna jako <strong>prywatny</strong>; webhook, zdarzenie lub ręczny wyzwalacz zaczyna jako <strong>zespołowy</strong>. Wybór możesz później zmienić w edytorze wyzwalacza.",
       "<strong>Prywatny</strong> — wyzwalacz widzisz tylko ty i tylko ty możesz go zmieniać. Działa w twoim imieniu, więc agent może korzystać z plików i połączonych kont, do których masz dostęp.",
-      "<strong>Dla całego zespołu</strong> — działa z własnym dostępem agenta w zespole, nigdy z twoimi osobistymi plikami. Dotyczy to uruchomień automatycznych. Gdy klikniesz Uruchom, zostaną użyte Twoje uprawnienia.",
+      "<strong>Dla całego zespołu</strong> — działa z własnym dostępem agenta w zespole, nigdy z twoimi osobistymi plikami. Dotyczy to uruchomień automatycznych. Gdy klikniesz <strong>Uruchom</strong>, zostaną użyte Twoje uprawnienia.",
       "Właściciele i administratorzy organizacji widzą na listach dostępne dla nich wyzwalacze zespołowe oraz własne wyzwalacze prywatne. Prywatnego wyzwalacza nie widzi nikt inny, nawet właściciel organizacji ani administrator.",
       "Wyzwalacze Osobistego asystenta są zawsze prywatne. Wyzwalacze <strong>Zmiana zgłoszenia</strong> i <strong>Zmiana dokumentu</strong> są zawsze dla całego zespołu.",
       "Gdy ustawisz zwykły webhook jako prywatny, jego klucz API zostanie wymieniony. W przypadku niepodpisanych żądań ustaw nowy klucz w integracji wysyłającej żądania. W przypadku podpisanych żądań podaj przy zapisie inny sekret podpisu i ustaw go u nadawcy."
@@ -85,7 +85,7 @@
       "<strong>Wstrzymaj</strong> zatrzymuje go, aż naciśniesz <strong>Wznów</strong>. <strong>Edytuj</strong> zmienia jego ustawienia. Wstrzymanie wyzwalacza dokumentu blokuje rozpoczęcie przeglądów oczekujących w kolejce. Gdy harmonogram dobiegnie końca w wyznaczonym terminie, ostatnie zaplanowane zadanie nadal może się wykonać.",
       "Harmonogram ustawiony na jednorazowe uruchomienie przechodzi do <strong>Zakończone</strong>, gdy minie jego czas: jedna linia z informacją, kiedy się wykonał i jak się zakończył. Naciśnij linię, aby ją otworzyć. Aby uruchomić go ponownie, naciśnij na jego stronie <strong>Edytuj</strong> i podaj nowy czas; wróci wtedy wśród aktywnych harmonogramów.",
       "Na karcie <strong>Wyzwalacze</strong> agenta aktywne wyzwalacze są zawsze wszystkie widoczne, nad zakończonymi. Lista zakończonych jest podzielona na strony; zmieniasz je na dole. W <strong>Automatyzacjach</strong> filtr <strong>Zakończone</strong> pokazuje zakończone wyzwalacze, do których masz dostęp.",
-      "Usunięcie wyzwalacza zgłoszeń zachowuje historię pracy. Wstrzymaj pozostałe wyzwalacze, które mają historię dostarczeń. Po wznowieniu otwórz już przypisane zgłoszenie i wybierz „Uruchom teraz” obok wyzwalacza. Przypisania dokonane podczas wstrzymania nie rozpoczynają pracy automatycznie.",
+      "Usunięcie wyzwalacza zgłoszeń zachowuje historię pracy. <strong>Wstrzymaj</strong> pozostałe wyzwalacze, które mają historię dostarczeń. Po wznowieniu otwórz już przypisane zgłoszenie i wybierz „<strong>Uruchom teraz</strong>” obok wyzwalacza. Przypisania dokonane podczas wstrzymania nie rozpoczynają pracy automatycznie.",
       "Gdy harmonogram zatrzyma się sam, jego strona podaje powód i to, co zrobić. <strong>Ponownie autoryzuj</strong> uruchamia go znowu, gdy usuniesz przyczynę."
     ]
   },

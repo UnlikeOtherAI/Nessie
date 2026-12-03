@@ -62,9 +62,9 @@
   "visibility": {
     "title": "Privat o per a tot l'equip",
     "items": [
-      "Tria la visibilitat quan aparegui el camp <strong>Per a qui és</strong>. Aquesta opció no apareix als esdeveniments del catàleg ni als webhooks de Sentry. Una programació nova comença com a privada; un webhook, un esdeveniment o un disparador manual comença per a tot l'equip. Pots canviar la tria més endavant a l'editor del disparador.",
+      "Tria la visibilitat quan aparegui el camp <strong>Per a qui és</strong>. Aquesta opció no apareix als esdeveniments del catàleg ni als webhooks de Sentry. Una programació nova comença com a <strong>privada</strong>; un webhook, un esdeveniment o un disparador manual comença <strong>per a tot l'equip</strong>. Pots canviar la tria més endavant a l'editor del disparador.",
       "<strong>Privat</strong> — només tu veus el disparador i només tu el pots canviar. S'executa en nom teu, de manera que l'agent pot fer servir els fitxers i els comptes connectats als quals tu tens accés.",
-      "<strong>Per a tot l'equip</strong> — s'executa amb l'accés propi de l'agent a l'equip, mai amb els teus fitxers personals. Això s’aplica a les execucions automàtiques. Quan prems Executa, es fan servir els teus permisos.",
+      "<strong>Per a tot l'equip</strong> — s'executa amb l'accés propi de l'agent a l'equip, mai amb els teus fitxers personals. Això s’aplica a les execucions automàtiques. Quan prems <strong>Executa</strong>, es fan servir els teus permisos.",
       "Els propietaris i administradors de l’organització veuen a les llistes els disparadors d’equip als quals tenen accés i els seus privats. Ningú més veu un disparador privat, ni tan sols un propietari o administrador de l'organització.",
       "Els disparadors de l'Assistent personal sempre són privats. Els disparadors de <strong>Canvi de tasca</strong> i de <strong>Canvi de document</strong> sempre són per a tot l'equip.",
       "Quan fas privat un webhook genèric, la clau d’API anterior deixa de funcionar. Per a peticions sense signar, configura la clau nova a la integració que ha d’enviar les peticions. Per a peticions signades, introdueix un secret de signatura diferent en desar i configura’l a la integració."
@@ -85,7 +85,7 @@
       "<strong>Pausa</strong> l'atura fins que premis <strong>Reprèn</strong>. <strong>Edita</strong> el canvia. Si poses en pausa un activador de documents, les revisions en cua no començaran. Quan una programació arriba a la data de fi prevista, l’última execució programada encara es pot dur a terme.",
       "Una programació configurada per executar-se una sola vegada passa a <strong>Fet</strong> quan ha passat l’hora: una línia amb quan s’ha executat i com ha acabat. Prem la línia per obrir-la. Per tornar-la a executar, prem <strong>Edita</strong> a la seva pàgina i posa-li una hora nova; tornarà a estar entre les programacions actives.",
       "A la pestanya <strong>Disparadors</strong> d’un agent sempre es mostren tots els disparadors actius, per sobre dels fets. La llista de fets es pagina; canvia de pàgina a la part inferior. A <strong>Automatitzacions</strong>, el filtre <strong>Fet</strong> mostra els disparadors acabats als quals tens accés.",
-      "Eliminar un activador de tiquets conserva l’historial de feina. Posa en pausa els altres disparadors amb historial de lliuraments. Després de reprendre’l, obre el tiquet ja assignat i selecciona «Executa ara» al costat de l’activador. Les assignacions fetes durant la pausa no inicien la feina automàticament.",
+      "Eliminar un activador de tiquets conserva l’historial de feina. <strong>Posa en pausa</strong> els altres disparadors amb historial de lliuraments. Després de reprendre’l, obre el tiquet ja assignat i selecciona «<strong>Executa ara</strong>» al costat de l’activador. Les assignacions fetes durant la pausa no inicien la feina automàticament.",
       "Quan una programació s’atura sola, la seva pàgina explica per què i què cal fer. <strong>Torna a autoritzar</strong> la reinicia un cop has resolt la causa."
     ]
   },
