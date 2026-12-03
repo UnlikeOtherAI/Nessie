@@ -92,6 +92,7 @@ import { registerCommsCustomerAuthorityRoutes } from './routes/comms/customer-au
 import { registerCustomerCommsEndpointRoutes } from './routes/customer-comms-endpoints.js'
 import { registerCustomerCommsEndpointLifecycleRoutes } from './routes/customer-comms-endpoint-lifecycle.js'
 import { registerClientsSmsRoutes } from './routes/comms/clients-sms.js'
+import { registerAppleBusiness } from './routes/comms/apple-business.js'
 import { registerWhatsAppConnectRoutes } from './routes/comms/whatsapp-connect.js'
 import { registerCommsMetaConnectRoutes } from './routes/comms/meta-connect.js'
 import { resolveCommsMetaRuntime } from './routes/comms/meta-runtime.js'
@@ -364,6 +365,7 @@ export const registerApiRoutes = (
   registerCommsContactAgentRoute(app, deps, mcpClients)
   registerCommsMetaConnectRoutes(app, deps, commsMeta)
   registerClientsSmsRoutes(app, deps)
+  registerAppleBusiness(app, deps)
   registerWhatsAppConnectRoutes(app, deps, commsMeta)
   // WhatsApp template approval: the AWS End User Messaging Social client is read once, here.
   registerOutreachWhatsAppTemplateRoutes(app, deps, whatsappTemplates)

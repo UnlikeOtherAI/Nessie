@@ -18,7 +18,7 @@ import { CommsLifecycleStageSchema } from './customer-comms.js'
  * The channels an item can leave by: the ones with a person's first-message
  * sender. WhatsApp joins when a one-to-one WhatsApp sender exists.
  */
-export const OUTBOX_CHANNELS = ['email', 'sms'] as const
+export const OUTBOX_CHANNELS = ['email', 'sms', 'apple_business'] as const
 export const OutboxChannelSchema = z.enum(OUTBOX_CHANNELS)
 export type OutboxChannel = z.infer<typeof OutboxChannelSchema>
 
@@ -104,7 +104,7 @@ export const OUTBOX_LIMITS = {
 } as const
 
 export const outboxBodyLimit = (channel: OutboxChannel): number =>
-  channel === 'email' ? OUTBOX_LIMITS.emailBodyCharacters : OUTBOX_LIMITS.smsBodyCharacters
+  channel === 'email' ? OUTBOX_LIMITS.emailBodyCharacters : channel === 'apple_business' ? 3000 : OUTBOX_LIMITS.smsBodyCharacters
 
 export const OUTBOX_EVIDENCE_KINDS = [
   'conversation', 'dashboard', 'document', 'file', 'link', 'record', 'research',

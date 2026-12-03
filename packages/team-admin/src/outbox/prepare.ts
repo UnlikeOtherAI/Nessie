@@ -1,3 +1,5 @@
+import { OutboxChannelSchema } from '@nessie/schemas'
+import { appleCustomerId } from '../apple-business-provider.js'
 import { createHash, randomUUID } from 'node:crypto'
 import { Prisma } from '@prisma/client'
 import {
@@ -51,9 +53,15 @@ export type OutboxPrepareResult = {
 
 /** The address as it is sent to and compared: E.164 for a text, lowercased for an email. */
 export const outboxAddress = (channel: OutboxChannel, raw: string): string | null => {
+  if (channel === 'apple_business') return appleCustomerId.safeParse(raw).success ? raw : null
   if (channel === 'sms') return smsStartAddress(raw)
   const parsed = EmailRecipientSchema.safeParse(raw.trim().toLowerCase())
   return parsed.success ? parsed.data : null
+}
+
+function primaryRecipient(channel: string, row: { emailTo: string | null; recipientAddress: string }) {
+  if (channel === 'apple_business') return row.recipientAddress
+  return (row.emailTo ?? row.recipientAddress).split(/[,;]/)[0]?.trim().toLowerCase()
 }
 
 const requestFor = async (tx: Tx, input: OutboxPrepareInput) => {
@@ -139,8 +147,7 @@ export const prepareOutboxItems = async (tx: Tx, input: OutboxPrepareInput): Pro
     if (!message.replacesItemId) continue
     const row = held.find(item => item.id === message.replacesItemId)
     if (!row || (row.emailSenderEndpointId ?? row.endpointId) !== input.endpointId
-        || (row.emailTo ?? row.recipientAddress).split(/[,;]/)[0]?.trim().toLowerCase()
-          !== outboxAddress(input.channel, message.to.address)) {
+        || primaryRecipient(input.channel, row) !== outboxAddress(input.channel, message.to.address)) {
       throw new OutboxError('OUTBOX_NOT_AUTHORIZED', 'Replacement requires the original request, current sender and primary recipient')
     }
   }
@@ -160,8 +167,9 @@ export const prepareOutboxItems = async (tx: Tx, input: OutboxPrepareInput): Pro
   for (const message of input.messages) {
     const address = outboxAddress(input.channel, message.to.address)
     if (!address) {
-      refused.push({ address: message.to.address, reason: input.channel === 'sms'
-        ? 'not a mobile number in international form, like +447700900123' : 'not an email address' })
+      const reason = input.channel === 'apple_business' ? 'Use the customer identifier from the Apple conversation'
+        : input.channel === 'sms' ? 'not a mobile number in international form, like +447700900123' : 'not an email address'
+      refused.push({ address: message.to.address, reason })
       continue
     }
     if (message.replacesItemId) {
@@ -210,7 +218,7 @@ export const prepareOutboxItems = async (tx: Tx, input: OutboxPrepareInput): Pro
     }
     const binding = message.inReplyToMessageId
       ? await prepareOutboxReplyBinding(tx, input, address, message.inReplyToMessageId) : null
-    if (message.inReplyToMessageId && !binding) {
+    if ((message.inReplyToMessageId || input.channel === 'apple_business') && !binding) {
       refused.push({ address, reason: 'Read the latest message on this recipient’s channel before preparing a follow-up.' })
       continue
     }
@@ -284,8 +292,7 @@ export const reviseOutboxItems = async (
       refused.push({ itemId: revision.itemId, reason: 'you only read the channel it leaves from' })
       continue
     }
-    if (options.address && (row.emailTo ?? row.recipientAddress).split(/[,;]/)[0]?.trim().toLowerCase()
-      !== options.address) {
+    if (options.address && primaryRecipient(row.channel, row) !== options.address) {
       refused.push({ itemId: revision.itemId, reason: 'the primary recipient changed' })
       continue
     }
@@ -312,7 +319,7 @@ export const reviseOutboxItems = async (
     }
     let words
     try {
-      words = outboxMessageFor(row.channel === 'sms' ? 'sms' : 'email', revision)
+      words = outboxMessageFor(OutboxChannelSchema.parse(row.channel), revision)
     } catch (error) {
       if (!(error instanceof OutboxError)) throw error
       refused.push({ itemId: revision.itemId, reason: error.message })

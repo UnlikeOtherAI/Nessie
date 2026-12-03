@@ -219,7 +219,8 @@
       "Kui võtad määramata meeskonnavestluse enda kanda, ava määraja menüü ja vali <strong>Assign to me</strong>.",
       "Kirjuta kasti <strong>Vasta</strong> alla ja vajuta <strong>Saada</strong>. Salvestatud vastuse lisamiseks kirjuta /. E-posti puhul kirjutab <strong>Koosta tehisintellektiga</strong> sulle esimese versiooni, mida muuta.",
       "Lülitu <strong>Märkus</strong>'ile, et jätta midagi, mida näeb ainult sinu meeskond, ja vajuta <strong>Lisa märkus</strong>.",
-      "Kui oled valmis, vajuta <strong>Lahenda</strong>. Kui ootad kliendi vastust, vali selle kõrval olevast noolest <strong>Ootab klienti</strong>."
+      "Kui oled valmis, vajuta <strong>Lahenda</strong>. Kui ootad kliendi vastust, vali selle kõrval olevast noolest <strong>Ootab klienti</strong>.",
+      "Avage Apple Messages for Businessi kliendivestlus ja kirjutage vastus. Kui kolleeg peab selle enne saatmist üle vaatama, salvestage vastus väljundkausta."
     ],
     "after": [
       "Sõnumi puhul, mis ei vaja vastust, näiteks tänukiri, võid selle menüüst märkida <strong>Vastus pole vajalik</strong>, nii et vestlus lõpetab ootamise loendamise."

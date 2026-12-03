@@ -40,7 +40,7 @@ const sendEmail = z.object({
 })
 
 const withItem = async <T>(
-  context: McpToolContext, itemId: string, channel: 'email' | 'sms',
+  context: McpToolContext, itemId: string, channel: import('@nessie/schemas').OutboxChannel,
   run: (input: {
     scope: OutboxScope
     item: Awaited<ReturnType<typeof readOutboxItem>>
@@ -60,7 +60,7 @@ const withItem = async <T>(
 }
 
 const sendReviewedOutboxItem = async (context: McpToolContext, input: Record<string, unknown>,
-  channel: 'email' | 'sms') => {
+  channel: import('@nessie/schemas').OutboxChannel) => {
   requireScope(context.scopes, 'clients_send')
   const clients = context.clients
   if (!clients?.outbox) return CLIENTS_UNAVAILABLE

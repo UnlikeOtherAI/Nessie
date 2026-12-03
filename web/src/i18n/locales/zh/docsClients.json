@@ -219,7 +219,8 @@
       "如果你要接手未分配的团队对话，请打开负责人菜单并选择 <strong>Assign to me</strong>。",
       "在<strong>回复</strong>下方的输入框中书写，然后按下<strong>发送</strong>。输入 / 可插入已保存的回复。对于电子邮件，<strong>用 AI 起草</strong>会为你写出第一版草稿供你编辑。",
       "切换到<strong>备注</strong>，即可留下只有团队能看到的内容，然后按下<strong>添加备注</strong>。",
-      "完成后，按下<strong>解决</strong>。如果你在等待客户回复，请从其旁边的箭头中选择<strong>等待客户回复</strong>。"
+      "完成后，按下<strong>解决</strong>。如果你在等待客户回复，请从其旁边的箭头中选择<strong>等待客户回复</strong>。",
+      "在 Apple Messages for Business 中打开与客户的对话并撰写回复。如需同事在发送前审核，请先将回复存入发件箱。"
     ],
     "after": [
       "对于无需回复的消息，例如感谢语，可以从其菜单中标记为<strong>无需回复</strong>，这样该对话便不再计为等待中。"

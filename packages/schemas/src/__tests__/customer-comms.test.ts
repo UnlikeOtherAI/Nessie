@@ -124,7 +124,7 @@ test('an endpoint refuses a provider or connection status outside the vocabulary
 })
 
 test('the provider vocabulary is one enum that names Facebook and the website chat', () => {
-  assert.deepEqual(CommsEndpointProviderSchema.options, ['email', 'whatsapp', 'instagram', 'facebook', 'sms', 'web'])
+  assert.deepEqual(CommsEndpointProviderSchema.options, ['email', 'whatsapp', 'instagram', 'facebook', 'sms', 'web', 'apple_business'])
 })
 
 test('an old-shaped conversation summary reads as one no agent answers', () => {

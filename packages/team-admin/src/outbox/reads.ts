@@ -208,13 +208,14 @@ export type OutboxListOptions = {
 
 const deliveryWhere = (outcome: OutboxDeliveryFilter): Prisma.OutboxItemWhereInput => {
   const email = { channel: 'email', status: 'sent' } as const
+  const reported = { channel: { in: ['email', 'apple_business'] }, status: 'sent' }
   switch (outcome) {
-    case 'bounced': return { ...email, deliveryReport: { in: [...OUTBOX_BOUNCE_REASONS] } }
-    case 'sent': return { ...email, deliveryReport: null }
+    case 'bounced': return { ...reported, deliveryReport: { in: [...OUTBOX_BOUNCE_REASONS] } }
+    case 'sent': return { ...reported, deliveryReport: null }
     case 'loaded': return { ...email, firstOpenedAt: { not: null } }
     case 'pending': return { ...email, firstOpenedAt: null, pixelToken: { not: null } }
     case 'off': return { ...email, pixelToken: null }
-    default: return { ...email, deliveryReport: outcome }
+    default: return { ...reported, deliveryReport: outcome }
   }
 }
 

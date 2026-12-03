@@ -594,6 +594,7 @@
     }
   },
   "providers": {
+    "apple_business": "Apple Messages for Business",
     "email": "E-mail",
     "whatsapp": "WhatsApp",
     "instagram": "Instagram",
