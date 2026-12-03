@@ -19,7 +19,8 @@
       "在工作应当运行的 Mac、PC 或 Linux 机器上安装 <strong>Nessie Computer</strong>，并将其连接到你的团队。<setup>设置指南</setup>会逐步介绍。",
       "在该电脑上，以 Nessie Computer 运行所用的同一账户，安装并登录你希望智能体使用的编程助手——Claude Code、Codex 或任何其他命令行工具。在 macOS 和 Linux 上，终端会话还需要 tmux。",
       "在该电脑上的 Nessie Computer 中，打开<strong>权限</strong>，并在<strong>文件夹</strong>下添加项目的文件夹。Claude Code、Codex 和 T3 Code 可以立即运行；其他任何程序都会先在电脑上询问你。",
-      "拥有一个用于该工作的带看板的项目。项目的任何成员都可以更改其看板设置。"
+      "拥有一个用于该工作的带看板的项目。项目的任何成员都可以更改其看板设置。",
+      "配置编程会话时，如不想限制会话数量或单轮时长，可省略对应设置。旧配置中已批准的限制会一直生效，直到你重新应用配置。"
     ]
   },
   "repositories": {

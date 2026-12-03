@@ -19,7 +19,8 @@
       "Namestite <strong>Nessie Computer</strong> na Mac, PC ali Linux stroj, na katerem naj teče delo, in ga povežite s svojo ekipo. <setup>Vodnik za nastavitev</setup> vas vodi skozi to.",
       "Na tem računalniku namestite in se prijavite v pomočnike za kodiranje, ki naj jih agenti uporabljajo – Claude Code, Codex ali katero koli drugo orodje ukazne vrstice –, pod istim računom, pod katerim teče Nessie Computer. Na macOS in Linuxu sejam terminala potrebujete tudi tmux.",
       "V Nessie Computer na tem računalniku odprite <strong>Dostop</strong> in pod <strong>Mape</strong> dodajte mapo projekta. Claude Code, Codex in T3 Code lahko začnejo takoj; vsak drug program vas najprej vpraša na računalniku.",
-      "Za delo imejte projekt s tablo. Vsak član projekta lahko spremeni nastavitve njegove table."
+      "Za delo imejte projekt s tablo. Vsak član projekta lahko spremeni nastavitve njegove table.",
+      "Pri nastavljanju programerskih sej izpustite število sej ali trajanje posamezne poteze, če te omejitve ne želite. Prejšnje nastavitve obdržijo odobrene omejitve, dokler jih znova ne uporabite."
     ]
   },
   "repositories": {

@@ -134,9 +134,7 @@ rather than a hundred and twenty.
 The window is long because each return is a full-context inference for the
 agent: a twenty-minute turn is two waits, not five
 ([tech-and-run-budgets.md](../standards/tech-and-run-budgets.md) → "What a
-coding wait costs"). A turn can still outlive the run that started it — a
-turn may run 45 minutes (`maxTurnMinutes`), as long as the whole run's
-wallclock — and nothing wakes the agent when such a turn ends: the person
+coding wait costs"). A turn can outlive the run that started it. When the run ends first, the person
 learns of it when they next write, and the agent reads the session's state
 then.
 
@@ -319,8 +317,14 @@ object (`null` withdraws the bridge, absent keeps it). That object is closed:
 `roots`, `agents` (`claude`: `command`, `args`, `permissionMode`,
 `allowedTools`, `disallowedTools`, `model`, `models`, `efforts`; `codex`:
 `command`, `args`, `model`, `models`, `efforts`), `agentEnv` (`inheritUserSession`, `pass`, `set`),
-`maxLiveSessionsPerOwner` (3), `idleMinutes` (30), `maxTurnMinutes` (45),
+`maxLiveSessionsPerOwner`, `idleMinutes` (30), `maxTurnMinutes`,
 `maxBudgetUsd` and `closeOnDaemonShutdown` (false). Unknown keys are refused.
+When applying a new coding configuration, omit `maxLiveSessionsPerOwner` or
+`maxTurnMinutes` to leave that limit open. The reviewed file records each open
+limit as `null`. Files reviewed by an older version keep their signed defaults
+of three sessions and 45 minutes until the owner reapplies the configuration.
+A numeric value always enforces that limit.
+
 `agents` may be empty, and `roots` too unless Claude Code or Codex is
 configured: the `terminal` agent is built in and is never configured here — an
 older file's `agents.terminal` is read only to keep its reviewed digest, and

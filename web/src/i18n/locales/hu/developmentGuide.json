@@ -19,7 +19,8 @@
       "Telepítse a <strong>Nessie Computert</strong> arra a Mac-, PC- vagy Linux-gépre, amelyen a munkának futnia kell, és csatlakoztassa a csapatához. A <setup>beállítási útmutató</setup> végigvezeti.",
       "Telepítse és jelentkezzen be a kódolóasszisztensekbe, amelyeket az ügynökök használhatnak — Claude Code, Codex vagy bármely más parancssori eszköz — ugyanazon a számítógépen, ugyanazzal a fiókkal, amellyel a Nessie Computer fut. macOS-en és Linuxon a terminál-munkamenetekhez tmux is kell.",
       "A számítógépen futó Nessie Computerben nyissa meg a <strong>Hozzáférés</strong> menüpontot, és a <strong>Mappák</strong> alatt adja hozzá a projekt mappáját. A Claude Code, a Codex és a T3 Code azonnal futhat; bármely más program először a számítógépen kérdez Öntől.",
-      "Legyen a munkához egy projektje táblával. A projekt bármely tagja módosíthatja a tábla beállításait."
+      "Legyen a munkához egy projektje táblával. A projekt bármely tagja módosíthatja a tábla beállításait.",
+      "A kódolási munkamenetek beállításakor hagyja megadatlanul a munkamenetek számát vagy egy kör időtartamát, ha nem szeretné korlátozni. A korábbi beállítások jóváhagyott korlátai az újbóli alkalmazásig érvényesek."
     ]
   },
   "repositories": {

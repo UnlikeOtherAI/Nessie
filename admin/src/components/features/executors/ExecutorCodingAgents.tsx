@@ -73,10 +73,10 @@ export const describeExecutorCodingAgents = (facts: ExecutorCodingSessionsFacts)
   ].join('; ')
 }
 
-/** The live-session quota in words, or nothing for a machine too old to state it. */
+/** Show the numerical quota when the computer enforces one. */
 export const describeExecutorCodingSessionQuota = (facts: ExecutorCodingSessionsFacts): string | undefined => {
   const most = facts.maxLiveSessionsPerOwner
-  if (most === undefined) return undefined
+  if (most == null) return undefined
   return `Each agent may keep ${most === 1 ? 'one session' : `up to ${most} sessions`} open at once for the `
     + 'person it works for.'
 }

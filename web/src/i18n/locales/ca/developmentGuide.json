@@ -19,7 +19,8 @@
       "Instal·la <strong>Nessie Computer</strong> a la màquina Mac, PC o Linux on ha de funcionar la feina, i connecta-la al teu equip. La <setup>guia de configuració</setup> ho explica pas a pas.",
       "Instal·la i inicia sessió als assistents de programació que vulguis que facin servir els agents —Claude Code, Codex o qualsevol altra eina de línia d'ordres— en aquell ordinador, amb el mateix compte amb què s'executa Nessie Computer. A macOS i Linux, les sessions de terminal també necessiten tmux.",
       "A Nessie Computer d'aquell ordinador, obre <strong>Accés</strong> i afegeix la carpeta del projecte a <strong>Carpetes</strong>. Claude Code, Codex i T3 Code poden executar-se de seguida; qualsevol altre programa et demana permís primer a l'ordinador.",
-      "Ten un projecte amb un tauler per a la feina. Qualsevol membre del projecte pot canviar la configuració del seu tauler."
+      "Ten un projecte amb un tauler per a la feina. Qualsevol membre del projecte pot canviar la configuració del seu tauler.",
+      "Quan configureu les sessions de programació, ometeu el nombre de sessions o la durada del torn si no voleu fixar-hi cap límit. Les configuracions anteriors mantenen els límits aprovats fins que les torneu a aplicar."
     ]
   },
   "repositories": {
