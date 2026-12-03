@@ -148,6 +148,7 @@ export const codingRequestPending = (body: CodingStatusBody): boolean =>
 
 /** Whether this answer is one the model has to act on. */
 export const codingSessionNeedsModel = (body: CodingStatusBody, awaitTurnAbove?: number): boolean => {
+  if (isRecord(body.providerQuestion) && body.providerQuestion.status === 'pending') return true
   switch (body.status) {
     case 'starting':
     case 'working':

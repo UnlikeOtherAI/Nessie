@@ -78,7 +78,7 @@
   },
   "answer": {
     "title": "Përgjigjuni asaj që pyet një seancë",
-    "intro": "Asistentët e kodimit ndalen dhe pyesin përpara se të ekzekutojnë një komandë, të ndryshojnë skedarë, të përdorin një mjet, të kenë nevojë për një përgjigje ose për një çelës. Çdo pyetje është një kartelë në fund të bisedës së seancës.",
+    "intro": "Asistentët e kodimit ndalen dhe pyesin përpara se të ekzekutojnë një komandë, të ndryshojnë skedarë, të përdorin një mjet, të kenë nevojë për një përgjigje ose për një çelës. Çdo pyetje është një kartelë në fund të bisedës së seancës. Nëse pronari i kompjuterit aktivizon <code>ticketQuestions</code>, agjenti i çështjes mund t’u përgjigjet pyetjeve teknike në seancën e vet të programimit. Kërkesat për leje dhe të dhëna sekrete vazhdojnë t’i dërgohen pronarit.",
     "steps": [
       "Hapni seancën e shënuar <strong>Kërkon miratim</strong>, <strong>Ka një pyetje</strong> ose <strong>Kërkon një sekret</strong>.",
       "Lexoni kartelën: komandën e saktë dhe dosjen, skedarët me <strong>Shfaq ndryshimet</strong>, ose pyetjen.",

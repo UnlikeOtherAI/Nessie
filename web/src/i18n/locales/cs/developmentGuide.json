@@ -78,7 +78,7 @@
   },
   "answer": {
     "title": "Odpovězte na to, na co se relace ptá",
-    "intro": "Programovací asistenti se zastaví a zeptají se, než spustí příkaz, změní soubory, použijí nástroj, potřebují odpověď nebo klíč. Každá otázka je karta na konci konverzace relace.",
+    "intro": "Programovací asistenti se zastaví a zeptají se, než spustí příkaz, změní soubory, použijí nástroj, potřebují odpověď nebo klíč. Každá otázka je karta na konci konverzace relace. Když vlastník počítače povolí <code>ticketQuestions</code>, může agent úkolu odpovídat na technické otázky ve své programovací relaci. O oprávněních a předání tajných údajů dál rozhoduje vlastník.",
     "steps": [
       "Otevřete relaci označenou <strong>Vyžaduje schválení</strong>, <strong>Má otázku</strong> nebo <strong>Žádá tajemství</strong>.",
       "Přečtěte si kartu: přesný příkaz a složku, soubory s <strong>Zobrazit změny</strong>, nebo otázku.",

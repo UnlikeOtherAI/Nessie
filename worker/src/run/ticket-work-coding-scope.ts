@@ -9,6 +9,7 @@ import { structuredCodingAgents } from './coding-session-tools.js'
 
 export type TicketWorkCodingScope = {
   agentId: string
+  ticketQuestions?: boolean
   allowedRootNames: readonly string[]
   /** Claude Code and Codex as the computer offers them; never the terminal. */
   codingAgents: readonly ExecutorCodingAgentName[]
@@ -69,6 +70,7 @@ export const loadTicketWorkCodingScopes = async (
         actorUserId: candidate.actorUserId, agentId: work.agentId, contextId,
       }),
       actorUserId: candidate.actorUserId, runId: input.runId, taskId: work.taskId,
+      ticketQuestions: facts.ticketQuestions,
       title: ticketWorkThreadTitle(work.task).slice(0, TITLE_MAX), workId: input.workId,
     })
   }
