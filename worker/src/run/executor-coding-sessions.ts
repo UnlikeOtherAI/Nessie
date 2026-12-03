@@ -221,8 +221,10 @@ export const createExecutorCodingSessions = (input: {
     toolName: CodingSessionToolName, args: Record<string, unknown>, providerToolCallId: string,
     hooks: CodingSessionHooks,
   ): Promise<AgenticToolResult> => {
+    const options = hooks.signal ? { signal: hooks.signal } : undefined
+    const role = input.ticket && toolName === CODING_SESSION_TOOL_NAMES.start ? args.role : undefined
     const outcome = await input.call(toolName, envelope(toolName, args), providerToolCallId,
-      hooks.signal ? { signal: hooks.signal } : undefined)
+      role === 'reviewer' || role === 'implementer' ? { ...options, ticketStartRole: role } : options)
     if (outcome.kind === 'expired') throw new ExecutorUnknownOutcomeError(outcome.toolCallRecordId)
     const parsed = parseBridgeResult(outcome.result)
     if (toolName === CODING_SESSION_TOOL_NAMES.start && parsed.kind === 'bridge_error'

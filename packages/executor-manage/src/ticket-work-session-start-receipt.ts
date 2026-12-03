@@ -1,5 +1,9 @@
 import type { Prisma } from '@prisma/client'
 import { executorCodingSessionOwnerKey } from '@nessie/db'
+import { AuthorizedActionContextSchema } from '@nessie/schemas'
+import { parseCodingBridgeDocument } from './executor-coding-bridge-answer.js'
+import { ExecutorError } from './executor-errors.js'
+import { isLocalTicketAgent, localTicketCodingOwner } from './executor-local-ticket-coding.js'
 import { recordTicketWorkSessionStart } from './ticket-work-session-start.js'
 
 const record = (value: unknown): value is Record<string, unknown> =>
@@ -9,6 +13,7 @@ const record = (value: unknown): value is Record<string, unknown> =>
 export const reconcileLocalTicketStartReceipt = async (tx: Prisma.TransactionClient, input: {
   executorId: string; workId: string; ownerKey: string | null; server: string | null
   payload: Record<string, unknown>; result: Record<string, unknown>
+  bindingId: string; runId: string; actor: Prisma.JsonValue; cancelled: boolean; role: 'implementer' | 'reviewer' | null
 }): Promise<void> => {
   const { args, owner } = input.payload
   if (!record(args) || !input.server || args.server !== input.server || args.tool !== 'session_start'
@@ -16,14 +21,29 @@ export const reconcileLocalTicketStartReceipt = async (tx: Prisma.TransactionCli
     || typeof owner.contextId !== 'string' || !owner.contextId) return
   const namespace = { actorUserId: owner.actorUserId, agentId: owner.agentId, contextId: owner.contextId }
   if (executorCodingSessionOwnerKey(input.executorId, namespace) !== input.ownerKey) return
-  const first = Array.isArray(input.result.content) && input.result.content[0]
-  if (!record(first) || first.type !== 'text' || typeof first.text !== 'string') return
-  let body: unknown
-  try { body = JSON.parse(first.text) } catch { return }
-  if (!record(body) || typeof body.sessionId !== 'string'
-    || !/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/iu.test(body.sessionId)) return
+  const answer = parseCodingBridgeDocument(input.result)
+  if (answer.kind !== 'answer') return
+  const { body } = answer
+  if (typeof body.sessionId !== 'string' || !/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/iu.test(body.sessionId)) return
+  // An unstamped command can only record cleanup provenance. For a new dispatch, recheck the original
+  // binding under the Computer lock before taking the work lock, as grant withdrawal does.
+  let source: 'receipt' | 'dispatch' | 'withdrawn' = 'receipt'
+  if (input.role) {
+    source = 'withdrawn'
+    const actor = AuthorizedActionContextSchema.safeParse(input.actor)
+    if (!input.cancelled && actor.success && isLocalTicketAgent(actor.data)
+      && actor.data.actionContext.ticketWorkId === input.workId && actor.data.actor.actorId === namespace.agentId) {
+      try {
+        const access = await localTicketCodingOwner(tx, actor.data, input)
+        if (executorCodingSessionOwnerKey(input.executorId, access.owner) === input.ownerKey) source = 'dispatch'
+      } catch (error) {
+        if (!(error instanceof ExecutorError)) throw error
+      }
+    }
+  }
   await recordTicketWorkSessionStart(tx, {
-    ...namespace, executorId: input.executorId, sessionId: body.sessionId, workId: input.workId,
+    ...namespace, ...(input.role === 'reviewer' ? { role: input.role } : {}),
+    executorId: input.executorId, sessionId: body.sessionId, workId: input.workId,
     ...(typeof body.totalCostUsd === 'number' ? { totalCostUsd: body.totalCostUsd } : {}),
-  }, 'receipt')
+  }, source)
 }

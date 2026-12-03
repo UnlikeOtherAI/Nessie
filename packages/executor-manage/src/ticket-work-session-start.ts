@@ -15,7 +15,8 @@ const terminal = new Set<string>(TICKET_WORK_TERMINAL_STATUSES)
 
 /** A receipt may arrive after its worker has stopped. Both it and the worker serialize with teardown. */
 export const recordTicketWorkSessionStart = async (
-  tx: Prisma.TransactionClient, start: SessionStart, source: 'worker' | 'receipt' | 'report' = 'worker',
+  tx: Prisma.TransactionClient, start: SessionStart,
+  source: 'worker' | 'receipt' | 'report' | 'dispatch' | 'withdrawn' = 'worker',
 ): Promise<boolean> => {
   const { sessionId, workId } = start
   await tx.$queryRaw`SELECT id FROM agent_ticket_work WHERE id = ${workId}::uuid FOR NO KEY UPDATE`
@@ -34,8 +35,9 @@ export const recordTicketWorkSessionStart = async (
   // command, but its title is mutable and cannot assign a missing role to it.
   if (source === 'report' && receipt) return false
   const ended = terminal.has(work.status) || work.stateReason === 'trigger_disabled'
+  const withdrawn = source === 'withdrawn' || (source === 'dispatch' && work.status !== 'active')
   const recorded = work.sessionIds.includes(sessionId)
-  const released = ended || receipt?.released === true || (observed !== undefined && !recorded)
+  const released = ended || withdrawn || receipt?.released === true || (observed !== undefined && !recorded)
   const live = !released && (source !== 'receipt' || recorded)
   const first = ticketWorkSessionOriginEntry(sessionId, {
     executorId: start.executorId, startedAt: start.now ?? new Date(),
@@ -45,7 +47,7 @@ export const recordTicketWorkSessionStart = async (
   })
   const origin = original ?? ticketWorkSessionOriginsOf(first)[sessionId]
   // A successful receipt is sufficient for cleanup and costing, even if its worker never returns.
-  // Only the original observer knows whether the command started the reviewer or the implementer.
+  // A stamped dispatch or its worker identifies the role. An older receipt alone cannot.
   if (!observed && (!receipt || source !== 'receipt' || (ended && !receipt.released))) {
     const entry = source === 'receipt'
       ? { startReceipt: origin, released: Boolean(released) }
@@ -59,11 +61,12 @@ export const recordTicketWorkSessionStart = async (
       sessionIds: live ? { push: sessionId } : work.sessionIds.filter(id => id !== sessionId),
     } })
   }
-  if (ended && !receipt?.released && (!observed || recorded)) {
+  if ((ended || withdrawn) && !receipt?.released && (!observed || recorded)) {
     const owner = await ticketWorkSessionOwner(tx, origin, work)
     if (owner) await requestExecutorCodingSessionCloseForSessionsInTransaction(tx, {
       executorId: start.executorId, owner, reason: work.stateReason === 'trigger_disabled'
-        ? 'trigger_changed' : 'ticket_left_flow', requestedByUserId: null, sessionIds: [sessionId],
+        ? 'trigger_changed' : withdrawn && !ended ? 'access_revoked' : 'ticket_left_flow',
+      requestedByUserId: null, sessionIds: [sessionId],
     })
   }
   const costs = work.sessionCosts as Record<string, number> | null

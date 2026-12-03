@@ -9601,12 +9601,19 @@ model ExecutorStandingPolicyDailySpend {
   @@map("executor_standing_policy_daily_spend")
 }
 
+enum TicketCodingSessionRole {
+  implementer
+  reviewer
+}
+
 model ExecutorCommand {
   id                        String                      @id @default(uuid()) @db.Uuid
   bindingId                 String                      @map("binding_id") @db.Uuid
   queueJobId                String                      @unique @map("queue_job_id") @db.Uuid
   toolCallId                String                      @unique @map("tool_call_id") @db.Uuid
   state                     ExecutorCommandReceiptState @default(leased)
+  /// Selected by the ticket worker before dispatch. Older or non-ticket commands have no role.
+  ticketStartRole           TicketCodingSessionRole?    @map("ticket_start_role")
   argumentDigest            String                      @map("argument_digest")
   humanAuthority            Json?                       @map("human_authority")
   deliveryPayloadCiphertext String?                     @map("delivery_payload_ciphertext")
