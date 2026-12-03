@@ -120,8 +120,8 @@ async function acquisitionFixture(t: test.TestContext) {
   return { fixture, app, prisma, project, ordinary, quote, payments, payment, use, directory, read, checkScopes }
 }
 
-dbTest('paired SMS application and evidence routes enforce revision and scope checks', async t => {
-  const { fixture, app, ordinary, use, directory, read, checkScopes } = await acquisitionFixture(t)
+dbTest('paired SMS discovery returns the same status, numbers and eligibility as the browser', async t => {
+  const { fixture, ordinary, use, directory, read, checkScopes } = await acquisitionFixture(t)
   assert.deepEqual(SmsStatusSchema.parse(await use('status')), await read('status'))
   const initial = await directory()
   assert.equal(initial.numbers[0]?.id, fixture.number.id)
@@ -133,6 +133,11 @@ dbTest('paired SMS application and evidence routes enforce revision and scope ch
   assert.equal((await use('register_lookup', { country: 'CZ', number: '00006947' })).match.legalName,
     'Ministerstvo financí')
 
+  await checkScopes(['status', 'directory', 'team_numbers', 'countries', 'eligibility', 'register_lookup'])
+})
+
+dbTest('paired SMS application and evidence routes enforce revision and scope checks', async t => {
+  const { fixture, app, prisma, use, directory, read, checkScopes } = await acquisitionFixture(t)
   const { id: applicationId } = await use('application_start', {
     country: 'CZ', businessId: fixture.application.businessId,
   })
@@ -141,8 +146,11 @@ dbTest('paired SMS application and evidence routes enforce revision and scope ch
     assert.ok(row)
     return row
   }
+  const revision = async () => (await prisma.smsApplication.findUniqueOrThrow({
+    where: { id: applicationId }, select: { revision: true },
+  })).revision
   const fields = { business_name: 'Fixture company' }
-  await use('application_draft', { applicationId, revision: (await application()).revision,
+  await use('application_draft', { applicationId, revision: await revision(),
     fields, documentIds: [], registeredCountry: 'GB' })
   fixture.transport.controls.loseNext = 'address'
   await use('application_address_create', {
@@ -159,10 +167,10 @@ dbTest('paired SMS application and evidence routes enforce revision and scope ch
   await use('number_operation_recover', { operationId: addressOperation, action: 'resume' },
     { refusal: 'RESUME_UNAVAILABLE' })
   const { id: documentId } = await use('application_document_upload', {
-    applicationId, revision: (await application()).revision, name: 'Registered address.pdf', kind: 'address',
+    applicationId, revision: await revision(), name: 'Registered address.pdf', kind: 'address',
     contentType: 'application/pdf', contentBase64: pdf, attributes: { address_sids: [addressId] },
   })
-  await use('application_save', { applicationId, revision: (await application()).revision,
+  await use('application_save', { applicationId, revision: await revision(),
     fields, documentIds: [documentId] })
   const uploaded = SmsDirectorySchema.parse(await read('directory')).businesses
     .find(item => item.id === fixture.application.businessId)?.documents.find(item => item.id === documentId)
@@ -171,7 +179,7 @@ dbTest('paired SMS application and evidence routes enforce revision and scope ch
   await use('application_draft', { applicationId, revision: 0, fields, documentIds: [documentId] },
     { refusal: 'REVISION_CHANGED' })
   fixture.transport.controls.loseNext = 'submit'
-  const submission = await use('application_submit', { applicationId, revision: (await application()).revision,
+  const submission = await use('application_submit', { applicationId, revision: await revision(),
     contactEmail: 'legal@example.test', idempotencyKey: randomUUID() })
   assert.equal(submission.state, 'uncertain')
   assert.equal((await use('number_operation_recover', {
@@ -192,8 +200,7 @@ dbTest('paired SMS application and evidence routes enforce revision and scope ch
   await use('application_cancel', { applicationId: disposable.id, revision: 0 })
   assert.equal((await directory()).applications.find(item => item.id === disposable.id)?.status, 'cancelled')
 
-  await checkScopes(['status', 'directory', 'team_numbers', 'countries', 'eligibility', 'register_lookup',
-    'application_start', 'application_draft', 'application_address_create', 'number_operation_recover',
+  await checkScopes(['directory', 'application_start', 'application_draft', 'application_address_create', 'number_operation_recover',
     'application_document_upload', 'application_save', 'application_submit', 'application_refresh',
     'application_verification_start', 'application_cancel'])
 })

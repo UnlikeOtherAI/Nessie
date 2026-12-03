@@ -200,24 +200,20 @@ async function orderedExchanges(t: TestContext) {
   } })
   const parent = await prisma.run.create({ data: { agentId: peer.id, threadId: fixture.threadId, status: 'completed' } })
   const delegate = async (coordinatorAgentId: string, targetAgentId: string, minute: number) => {
-    const row = await prisma.agentDelegation.create({ data: {
+    return prisma.agentDelegation.create({ data: {
       organizationId: fixture.organizationId, coordinatorAgentId, targetAgentId,
       rootRunId: parent.id, parentRunId: parent.id, kind: 'specialist', status: 'completed',
       correlationKey: randomUUID(), depth: 1, brief: `Brief ${minute}`, actorContext: {},
-      returnThreadId: fixture.threadId,
+      returnThreadId: fixture.threadId, updatedAt: at(minute),
     } })
-    await prisma.$executeRaw`UPDATE agent_delegations SET updated_at = ${at(minute)} WHERE id = ${row.id}::uuid`
-    return row
   }
   const incoming = await delegate(peer.id, fixture.agentId, 1)
   const unrelated = await delegate(peer.id, peer.id, 50)
   const mailbox = async (minute: number) => {
-    const row = await prisma.agentMailboxMessage.create({ data: {
+    return prisma.agentMailboxMessage.create({ data: {
       organizationId: fixture.organizationId, fromAgentId: peer.id, toAgentId: fixture.agentId,
-      threadId: fixture.threadId, channelId: fixture.channelId, body: `Update ${minute}`,
+      threadId: fixture.threadId, channelId: fixture.channelId, body: `Update ${minute}`, updatedAt: at(minute),
     } })
-    await prisma.$executeRaw`UPDATE agent_mailbox_messages SET updated_at = ${at(minute)} WHERE id = ${row.id}::uuid`
-    return row
   }
   const reply = (runId: string, minute: number) => prisma.message.create({ data: {
     threadId: fixture.threadId, agentId: fixture.agentId, role: 'assistant', content: `Reply ${minute}`,
@@ -275,8 +271,8 @@ databaseTest('the list orders exchanges by their latest linked reply and reads e
   assert.deepEqual(whole?.data.items.map((item) => item.id), expected)
   assert.ok(!whole?.data.items.some((item) => item.id === `delegation:${unrelated.id}`),
     'a delegation between two other agents is not this agent\'s')
-  const peerSide = await listAgentCommunications(prisma, actor, peer.id, { cursorSecret: suffix })
-  assert.equal(peerSide?.data.items.filter(item => item.id === `delegation:${unrelated.id}`).length, 1)
+  const peerSide = await listAgentCommunications(prisma, actor, peer.id, { cursorSecret: suffix, q: unrelated.brief })
+  assert.deepEqual(peerSide?.data.items.map(item => item.id), [`delegation:${unrelated.id}`])
   assert.equal(await listAgentCommunications(prisma, {
     ...actor, tenant: { ...actor.tenant, teamId: randomUUID() },
   }, fixture.agentId, { cursorSecret: suffix }), null, 'another selected team reads nothing')

@@ -121,10 +121,19 @@ test('provider-active Codex turn refuses the expired queued original command wit
     requests: new SessionRequestBook(() => undefined),
   })
   try {
-    await driver.send('#hold=first first', f.commandId, f.effect)
+    // The server can acknowledge the created host and issue the next control while the provider starts.
+    // Deliver that control to the driver only after the first turn is demonstrably active.
+    const nextControl = async () => {
+      await f.result(f.commandId, f.meta.sessionId)
+      return f.acceptControl('session_send', { sessionId: f.meta.sessionId, message: 'queued-only' })
+    }
+    const [started, accepted] = await Promise.allSettled([
+      driver.send('#hold=first first', f.commandId, f.effect), nextControl(),
+    ])
+    if (started.status === 'rejected') throw started.reason
+    if (accepted.status === 'rejected') throw accepted.reason
+    const queued = accepted.value
     assert.equal(state.status, 'working')
-    await f.result(f.commandId, f.meta.sessionId)
-    const queued = await f.acceptControl('session_send', { sessionId: f.meta.sessionId, message: 'queued-only' })
     await driver.send('queued-only', queued.commandId, queued.effect)
     t.mock.timers.enable({ apis: ['Date'], now: Date.now() })
     t.mock.timers.tick(6_000)
