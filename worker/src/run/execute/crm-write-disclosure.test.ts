@@ -52,6 +52,7 @@ const fixture = () => {
     record: { id: 'cafe-1', displayName: 'Native Falkirk café', version: '7', values: {}, redactedKeys: [] },
   }
   const prisma = {
+    agent: { findUnique: async () => ({ agentKind: 'personal_assistant' }) },
     message: { findFirst: async ({ where }: { where: { id: string; threadId: string } }) =>
       where.id === MESSAGE && where.threadId === OTHER && current.request.deletedAt === null ? current.request : null },
     run: { findFirst: async () => current.running ? current.run : null },
@@ -339,17 +340,14 @@ const noCrm = (prisma: PrismaClient) => ({ ...prisma,
 test('nested Clients writes in a Personal Assistant conversation require the author’s exact request', async () => {
   const f = familyCall('clients_workspace_change', { action: 'tool_write', name: 'nessie_clients_crm_record_update',
     arguments: { name: 'Friday desk' } })
-  const prisma = { ...f.prisma,
-    agent: { findUnique: async () => ({ agentKind: 'personal_assistant' }) },
-  } as PrismaClient
   f.current.request.content = 'Rename the Clients record to Friday desk.'
-  const admission = await f.mint({ prisma })
+  const admission = await f.mint()
   assert.equal(admission.status, 'authorized')
   if (admission.status !== 'authorized') return
   assert.equal(await consumeCrmWriteDisclosure(admission.permit, { ...f.call,
     args: { ...f.call.args, arguments: { name: 'Different name' } } }), false)
   f.sources.addPrivateConversationSource({ sourceAuthorUserId: OTHER, sourceChannelId: OTHER })
-  assert.equal((await f.mint({ prisma })).status, 'denied')
+  assert.equal((await f.mint()).status, 'denied')
   assert.equal(f.current.prompts.length, 1, 'another author is refused before the model judges the request')
 })
 
