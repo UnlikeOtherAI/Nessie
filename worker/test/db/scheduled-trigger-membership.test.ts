@@ -372,7 +372,11 @@ for (const type of ['scheduled', 'interval', 'webhook', 'event'] as const) {
       const admit = () => revalidateUnattendedTriggerRunAdmission(prisma, context, actorContext)
       assert.equal(await admit(), 'admitted')
 
-      if (type === 'webhook' || type === 'event') {
+      if (type === 'interval') {
+        await prisma.agentTrigger.update({ where: { id: seed.triggerId }, data: { enabled: false } })
+        await prisma.agentTrigger.update({ where: { id: seed.triggerId }, data: { enabled: true } })
+        assert.equal(await admit(), 'cancelled')
+      } else if (type === 'webhook' || type === 'event') {
         await prisma.channelMember.deleteMany({ where: { channelId: seed.channelId, userId: ownerUserId } })
         assert.equal(await admit(), 'cancelled')
         const trigger = await prisma.agentTrigger.findUniqueOrThrow({ where: { id: seed.triggerId } })

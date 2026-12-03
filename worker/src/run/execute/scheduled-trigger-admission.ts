@@ -52,7 +52,7 @@ export const revalidateUnattendedTriggerRunAdmission = async (
 
   const trigger = await prisma.agentTrigger.findUnique({ where: { id: triggerId }, select: {
     agent: { select: { agentKind: true, organizationId: true, projectId: true, teamId: true } },
-    agentId: true, config: true, enabled: true, eventName: true, id: true, nextRunAt: true, status: true,
+    agentId: true, config: true, enabled: true, eventName: true, id: true, launchRevision: true, nextRunAt: true, status: true,
     targetChannelId: true, targetThreadId: true, type: true, workflowInstallationId: true,
   } })
   if (!trigger) return 'cancelled'
@@ -63,13 +63,14 @@ export const revalidateUnattendedTriggerRunAdmission = async (
 
   const delivery = lineage ? await prisma.agentTriggerDelivery.findFirst({
     where: { id: lineage.triggerDeliveryId, triggerId, status: 'delivered' },
-    select: { id: true, source: true, dedupeKey: true, payload: true, visibilityRevision: true },
+    select: { id: true, source: true, dedupeKey: true, launchRevision: true, payload: true, visibilityRevision: true },
   }) : null
   if (!delivery) return 'cancelled'
   if (delivery.source === 'manual' || delivery.source === 'connector-recovery') {
     return actor.actor.actorType === 'user' ? 'admitted' : 'cancelled'
   }
   if (!trigger.enabled || (trigger.status !== 'active' && !isSettledScheduledOccurrence(trigger, delivery))
+    || delivery.launchRevision !== trigger.launchRevision
     || (delivery.visibilityRevision ?? undefined) !== triggerVisibilityRevision(trigger.config)) return 'cancelled'
 
   const { agent, agentId, targetChannelId, targetThreadId } = trigger
@@ -99,18 +100,19 @@ export const revalidateUnattendedTriggerRunAdmission = async (
 /** An old run must not mark an edited or reauthorized trigger unhealthy. */
 const failCurrentDelivery = async (prisma: PrismaClient, trigger: {
   id: string; config: Prisma.JsonValue; targetChannelId: string | null; targetThreadId: string | null;
-  status: string;
+  status: string; launchRevision: string;
 }, deliveryId: string, error: TriggerLaunchOriginError): Promise<void> => {
   await prisma.$transaction(async tx => {
     const current = await tx.$queryRaw<Array<{ id: string }>>(Prisma.sql`
-      SELECT id FROM agent_triggers WHERE id = ${trigger.id}::uuid
+      SELECT id FROM agent_triggers WHERE id = ${trigger.id}::uuid AND launch_revision = ${trigger.launchRevision}
         AND enabled AND status = ${trigger.status}::"AgentTriggerStatus"
         AND config IS NOT DISTINCT FROM ${JSON.stringify(trigger.config)}::jsonb
         AND target_channel_id IS NOT DISTINCT FROM ${trigger.targetChannelId}::uuid
         AND target_thread_id IS NOT DISTINCT FROM ${trigger.targetThreadId}::uuid
       FOR NO KEY UPDATE`)
     if (!current.length) return
-    await recordTriggerHealthFailureInTransaction(tx, { triggerId: trigger.id, error, expectedConfig: trigger.config })
+    await recordTriggerHealthFailureInTransaction(tx, { triggerId: trigger.id, error, expectedConfig: trigger.config,
+      launchRevision: trigger.launchRevision })
     await tx.agentTriggerDelivery.updateMany({ where: { id: deliveryId, triggerId: trigger.id, status: 'delivered' },
       data: { errorMessage: error.message, nextRetryAt: null, status: 'failed' } })
   })
