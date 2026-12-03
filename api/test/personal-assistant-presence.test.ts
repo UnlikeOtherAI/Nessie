@@ -12,7 +12,7 @@ import {
 } from '@nessie/team-admin'
 
 import { listChannelsForUser } from '../src/services/channels.js'
-import { ensurePersonalAssistantBootstrap } from '../src/services/personal-assistant.js'
+import { ensurePersonalAssistantAgent, ensurePersonalAssistantBootstrap } from '../src/services/personal-assistant.js'
 import { setOrganizationMemberDeactivated } from '../src/services/local-organization-membership.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
@@ -64,20 +64,10 @@ dbTest('a shared channel keeps one PA presence per live member and removes it on
         projectId: project.id,
         slug: `shared-pa-presence-${organizationId}`,
         teamId: team.id,
+        members: { createMany: { data: [firstUserId, secondUserId, managerUserId].map(userId => ({ userId })) } },
       },
     })
-    await prisma.channelMember.createMany({
-      data: [
-        { channelId: channel.id, userId: firstUserId },
-        { channelId: channel.id, userId: secondUserId },
-        { channelId: channel.id, userId: managerUserId },
-      ],
-    })
-    const assistant = await ensurePersonalAssistantBootstrap(prisma, {
-      organizationId,
-      teamId: team.id,
-      userId: firstUserId,
-    })
+    const agentId = await ensurePersonalAssistantAgent(prisma, organizationId)
 
     // The HTTP placement gate accepts null for an ordinary channel.
     assert.equal((await getChannelIfMember(
@@ -106,7 +96,7 @@ dbTest('a shared channel keeps one PA presence per live member and removes it on
     })).kind, 'created')
     assert.equal(await prisma.agentBinding.count({
       where: {
-        agentId: assistant.agentId,
+        agentId,
         channelId: channel.id,
         principalUserId: { not: null },
       },
@@ -155,7 +145,7 @@ dbTest('a shared channel keeps one PA presence per live member and removes it on
       where: { channelId_userId: { channelId: channel.id, userId: firstUserId } },
     })
     assert.equal(await prisma.agentBinding.count({
-      where: { agentId: assistant.agentId, channelId: channel.id, principalUserId: firstUserId },
+      where: { agentId, channelId: channel.id, principalUserId: firstUserId },
     }), 0)
 
     await prisma.channelMember.create({ data: { channelId: channel.id, userId: firstUserId } })
@@ -173,10 +163,10 @@ dbTest('a shared channel keeps one PA presence per live member and removes it on
       userId: firstUserId,
     })
     assert.equal(await prisma.agentBinding.count({
-      where: { agentId: assistant.agentId, channelId: channel.id, principalUserId: firstUserId },
+      where: { agentId, channelId: channel.id, principalUserId: firstUserId },
     }), 0)
     assert.equal(await prisma.agentBinding.count({
-      where: { agentId: assistant.agentId, channelId: channel.id, principalUserId: secondUserId },
+      where: { agentId, channelId: channel.id, principalUserId: secondUserId },
     }), 1)
   } finally {
     await prisma.organization.deleteMany({ where: { id: organizationId } })
