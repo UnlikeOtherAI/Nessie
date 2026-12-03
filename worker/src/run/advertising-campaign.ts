@@ -6,12 +6,16 @@ type Fields = Record<string, unknown>
 const object = (v: unknown): v is Fields => Boolean(v && typeof v === 'object' && !Array.isArray(v))
 const trim = (v: unknown) => typeof v === 'string' ? v.trim() : undefined
 export const campaignReviewAgain = 'Read the current campaign revision and ask the original requester to review a new approval.'
-export function reviewedCampaign(args: Fields, row: unknown) {
+export const campaignContentEdit = (name?: string) =>
+  name === 'adgoes_campaign_details_update' || name === 'adgoes_campaign_copy_update'
+export const campaignRevisionEdit = (name?: string) => name === 'adgoes_campaign_update' || campaignContentEdit(name)
+
+export function reviewedCampaign(args: Fields, row: unknown, operation?: string) {
   const expected = advertisingTimestamp(args.expectedUpdatedAt)
   if (!object(row) || !Number.isFinite(expected) || advertisingTimestamp(row.updated_at) !== expected ||
       !trim(args.campaignId) || !trim(args.projectId) ||
       row.id !== args.campaignId || row.project_id !== args.projectId ||
-      (row.status !== 'DRAFT' && row.status !== 'REVIEW')) return null
+      (!campaignContentEdit(operation) && row.status !== 'DRAFT' && row.status !== 'REVIEW')) return null
   return row
 }
 
