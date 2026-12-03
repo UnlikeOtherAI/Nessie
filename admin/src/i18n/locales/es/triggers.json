@@ -997,6 +997,11 @@
       }
     }
   },
+  "managedSource": {
+    "responder": "Agente de respuesta en Clientes",
+    "service": "Solicitud de servicio en Clientes",
+    "inbound": "Correo entrante del agente"
+  },
   "emailReceived": {
     "readAccessRequired": "Este agente necesita acceso de lectura al buzón y herramientas de correo activadas antes de revisar los mensajes nuevos.",
     "openAccountAccess": "Abrir acceso a la cuenta",

@@ -11835,7 +11835,7 @@ enum SendAuthorizationMode {
   judged
 }
 
-/// Owner-reviewed, exact email-trigger reply permission. This never grants general sending.
+/// The automatic reply trigger that holds one provider conversation.
 model EmailTriggerReplyOwner {
   key       String @id
   triggerId String @map("trigger_id") @db.Uuid
@@ -11845,6 +11845,7 @@ model EmailTriggerReplyOwner {
   @@map("email_trigger_reply_owners")
 }
 
+/// Owner-reviewed, exact email-trigger reply permission. This never grants general sending.
 model EmailTriggerReplyConsent {
   id             String       @id @default(uuid()) @db.Uuid
   organizationId String       @map("organization_id") @db.Uuid

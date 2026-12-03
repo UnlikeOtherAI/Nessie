@@ -997,6 +997,11 @@
       }
     }
   },
+  "managedSource": {
+    "responder": "Agent pro odpovědi v Klientech",
+    "service": "Požadavek na službu v Klientech",
+    "inbound": "Příchozí e-mail agenta"
+  },
   "emailReceived": {
     "readAccessRequired": "Než může tento agent kontrolovat příchozí e-maily, potřebuje přístup ke čtení schránky a zapnuté poštovní nástroje.",
     "openAccountAccess": "Otevřít přístup k účtu",

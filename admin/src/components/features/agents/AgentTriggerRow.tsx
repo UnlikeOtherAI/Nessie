@@ -15,6 +15,7 @@ import {
   formatTimestamp,
   getScheduleSummary,
   getTriggerHealthMessage,
+  managedTriggerNameKey,
 } from '../triggers/trigger-presentation'
 
 export type AgentTriggerRowActions = {
@@ -49,9 +50,11 @@ export const AgentTriggerRow = ({
   readOnly?: boolean
 }) => {
   const { t } = useTranslation('agents')
+  const { t: triggerText } = useTranslation('triggers')
   const state = triggerStateSentence(trigger)
   const summary = getScheduleSummary(trigger)
-  const title = trigger.name ?? summary
+  const managedName = managedTriggerNameKey(trigger)
+  const title = managedName ? triggerText(managedName) : trigger.name ?? summary
   const healthMessage =
     trigger.status === 'error' || trigger.status === 'needs_reauthorization'
       ? getTriggerHealthMessage(trigger)
@@ -95,7 +98,7 @@ export const AgentTriggerRow = ({
                 are two chips, never one merged word. */}
             <TriggerRunState activity={activity} />
           </div>
-          {summary !== title ? <p className="mt-1 text-sm text-[color:var(--tx2)]">{summary}</p> : null}
+          {!managedName && summary !== title ? <p className="mt-1 text-sm text-[color:var(--tx2)]">{summary}</p> : null}
           {detail ? <p className="mt-1 break-words text-sm text-[color:var(--tx2)]">{detail}</p> : null}
           <EmailTriggerSourceSummary agentName={agentName} trigger={trigger} />
           {healthMessage ? (
