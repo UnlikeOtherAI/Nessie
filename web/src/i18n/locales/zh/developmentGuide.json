@@ -66,6 +66,7 @@
     "steps": [
       "打开 <strong>Dev</strong>，在 <strong>Computers</strong> 下选择包含该检出的计算机。",
       "按下页面顶部的<strong>新建会话</strong>。",
+      "如果电脑显示模型选项，请在新建会话窗口中选择模型和推理强度。可选项取决于当前登录的账户和访问设置。",
       "选择一个<strong>文件夹</strong>——即你在 Nessie Computer 的<strong>权限</strong>中添加的文件夹——如果工作位于其更深的位置，再选择一个<strong>子文件夹</strong>，例如 <code>apps/web</code>。",
       "在<strong>Codex 应当做什么？</strong>下描述任务，然后按下<strong>开始</strong>。",
       "对话框会显示<strong>正在 … 上启动 Codex</strong>，然后打开该会话。与任何会话一样，你可以发送后续消息，按下<strong>中断</strong>以停止本轮，按下<strong>关闭</strong>以结束会话。"

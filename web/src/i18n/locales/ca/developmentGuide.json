@@ -66,6 +66,7 @@
     "steps": [
       "Obre <strong>Dev</strong> i tria la màquina amb el checkout a <strong>Ordinadors</strong>.",
       "Prem <strong>Sessió nova</strong> a la part superior de la pàgina.",
+      "Si l’ordinador mostra models, tria un model i el nivell de raonament al diàleg de nova sessió. Les opcions depenen del compte connectat i de la configuració d’accés.",
       "Tria una <strong>Carpeta</strong> —les carpetes que has afegit a <strong>Accés</strong> de Nessie Computer— i, si la feina és més endins, una <strong>Subcarpeta</strong> com <code>apps/web</code>.",
       "Descriu la tasca a <strong>Què ha de fer Codex?</strong> i prem <strong>Inicia</strong>.",
       "El diàleg mostra <strong>S'està iniciant Codex a …</strong>, i després obre la sessió. Envia seguiments, prem <strong>Interromp</strong> per aturar un torn, i <strong>Tanca</strong> per acabar-la, com en qualsevol sessió."

@@ -66,6 +66,7 @@
     "steps": [
       "Buka <strong>Dev</strong> lalu pilih mesin dengan checkout di bawah <strong>Komputer</strong>.",
       "Tekan <strong>Sesi baru</strong> di bagian atas halaman.",
+      "Jika komputer menampilkan pilihan model, pilih model dan tingkat penalaran di dialog sesi baru. Pilihan bergantung pada akun yang masuk dan pengaturan akses.",
       "Pilih <strong>Folder</strong> — folder yang Anda tambahkan di <strong>Akses</strong> Nessie Computer — dan, jika pekerjaannya ada lebih dalam di dalamnya, sebuah <strong>Subfolder</strong> seperti <code>apps/web</code>.",
       "Jelaskan tugasnya di bawah <strong>Apa yang harus dilakukan Codex?</strong> dan tekan <strong>Mulai</strong>.",
       "Dialog menampilkan <strong>Memulai Codex di …</strong>, lalu membuka sesi. Kirim tindak lanjut, tekan <strong>Interupsi</strong> untuk menghentikan satu giliran, dan <strong>Tutup</strong> untuk mengakhiri sesi, seperti sesi lainnya."

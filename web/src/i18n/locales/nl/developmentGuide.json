@@ -66,6 +66,7 @@
     "steps": [
       "Open <strong>Dev</strong> en kies de machine met de checkout onder <strong>Computers</strong>.",
       "Druk bovenaan de pagina op <strong>Nieuwe sessie</strong>.",
+      "Als de computer modellen toont, kies je in het venster voor een nieuwe sessie een model en redeneerniveau. De keuzes hangen af van het aangemelde account en de toegangsinstellingen.",
       "Kies een <strong>Map</strong> — de mappen die je in de <strong>Toegang</strong> van Nessie Computer hebt toegevoegd — en, als het werk dieper in die map zit, een <strong>Submap</strong> zoals <code>apps/web</code>.",
       "Beschrijf de taak onder <strong>Wat moet Codex doen?</strong> en druk op <strong>Starten</strong>.",
       "Het venster toont <strong>Codex starten op …</strong> en opent daarna de sessie. Stuur vervolgberichten, druk op <strong>Onderbreken</strong> om een beurt te stoppen, en op <strong>Sluiten</strong> om de sessie te beëindigen, zoals bij elke sessie."

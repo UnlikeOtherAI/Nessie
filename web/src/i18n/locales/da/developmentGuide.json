@@ -66,6 +66,7 @@
     "steps": [
       "Åbn <strong>Dev</strong>, og vælg maskinen med checkoutet under <strong>Computere</strong>.",
       "Tryk på <strong>Ny session</strong> øverst på siden.",
+      "Hvis computeren viser modeller, kan du vælge model og ræsonneringsniveau i dialogen til en ny session. Valgene afhænger af den konto, der er logget ind, og adgangsindstillingerne.",
       "Vælg en <strong>Mappe</strong> — de mapper, du tilføjede under Nessie Computers <strong>Adgang</strong> — og, hvis arbejdet ligger dybere inde i den, en <strong>Undermappe</strong> som <code>apps/web</code>.",
       "Beskriv opgaven under <strong>Hvad skal Codex gøre?</strong>, og tryk på <strong>Start</strong>.",
       "Dialogen viser <strong>Starter Codex på …</strong>, og åbner derefter sessionen. Send opfølgninger, tryk på <strong>Afbryd</strong> for at stoppe en tur, og <strong>Luk</strong> for at afslutte den, ligesom med enhver anden session."

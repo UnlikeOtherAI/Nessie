@@ -66,6 +66,7 @@
     "steps": [
       "Otvorite <strong>Razvoj</strong> i izaberite mašinu s checkoutom pod <strong>Računari</strong>.",
       "Pritisnite <strong>Nova sesija</strong> pri vrhu stranice.",
+      "Ako računar prikaže modele, odaberite model i nivo razmišljanja u prozoru za novu sesiju. Izbor zavisi od prijavljenog računa i postavki pristupa.",
       "Izaberite <strong>Fasciklu</strong> — fascikle koje ste dodali u <strong>Pristup</strong> Nessie Computera — i, ako je rad dublje unutar nje, <strong>Podfasciklu</strong> poput <code>apps/web</code>.",
       "Opišite zadatak pod <strong>Šta Codex treba da uradi?</strong> i pritisnite <strong>Pokreni</strong>.",
       "Dijalog prikazuje <strong>Pokretanje Codexa na …</strong>, zatim otvara sesiju. Šaljite dodatne poruke, pritisnite <strong>Prekini</strong> da zaustavite krug, i <strong>Zatvori</strong> da završite sesiju, kao i kod svake druge sesije."

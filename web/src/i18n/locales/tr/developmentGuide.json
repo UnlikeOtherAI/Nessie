@@ -66,6 +66,7 @@
     "steps": [
       "Açın <strong>Dev</strong> ve choose machine ile checkout under <strong>Computers</strong>.",
       "Sayfanın üstündeki <strong>Yeni oturum</strong>’a basın.",
+      "Bilgisayar model seçeneklerini gösteriyorsa yeni oturum penceresinde modeli ve akıl yürütme düzeyini seçin. Seçenekler, oturum açılan hesaba ve erişim ayarlarına bağlıdır.",
       "Bir <strong>Klasör</strong> seçin — Nessie Computer’ın <strong>Erişim</strong> bölümünde eklediğiniz klasörler — ve iş onun daha derinindeyse <code>apps/web</code> gibi bir <strong>Alt klasör</strong>.",
       "Görevi <strong>Codex ne yapmalı?</strong> altında tarif edin ve <strong>Başlat</strong>’a basın.",
       "İletişim kutusu <strong>Codex başlatılıyor…</strong> yazar, ardından oturumu açar. Takip mesajları gönderin; bir turu durdurmak için <strong>Kesintiye uğrat</strong>’a, oturumu sonlandırmak için <strong>Kapat</strong>’a basın; tıpkı diğer oturumlarda olduğu gibi."

@@ -66,6 +66,7 @@
     "steps": [
       "Öffnen Sie <strong>Dev</strong> und wählen Sie unter <strong>Computer</strong> die Maschine aus, auf der sich das Checkout befindet.",
       "Drücken Sie oben auf der Seite <strong>Neue Sitzung</strong>.",
+      "Wenn der Computer Modelle anzeigt, wähle im Dialog für die neue Sitzung Modell und Denkaufwand. Die Auswahl hängt vom angemeldeten Konto und den Zugriffseinstellungen ab.",
       "Wählen Sie einen <strong>Ordner</strong> – die Ordner, die Sie unter <strong>Zugriff</strong> in Nessie Computer hinzugefügt haben – und, falls die Arbeit tiefer darin liegt, einen <strong>Unterordner</strong> wie <code>apps/web</code>.",
       "Beschreiben Sie die Aufgabe unter <strong>Was soll Codex tun?</strong> und drücken Sie <strong>Starten</strong>.",
       "Der Dialog zeigt <strong>Codex wird gestartet auf …</strong> und öffnet dann die Sitzung. Senden Sie Folgenachrichten, drücken Sie <strong>Unterbrechen</strong>, um einen Durchgang zu stoppen, und <strong>Schließen</strong>, um die Sitzung zu beenden, wie bei jeder anderen Sitzung."

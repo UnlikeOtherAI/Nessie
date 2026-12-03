@@ -66,6 +66,7 @@
     "steps": [
       "Hapni <strong>Dev</strong> dhe zgjidhni makinën me checkout-in te <strong>Kompjuterët</strong>.",
       "Shtypni <strong>Seancë e re</strong> në krye të faqes.",
+      "Nëse kompjuteri shfaq modele, zgjidh modelin dhe nivelin e arsyetimit në dritaren e sesionit të ri. Zgjedhjet varen nga llogaria që ka hyrë dhe nga cilësimet e qasjes.",
       "Zgjidhni një <strong>Dosje</strong> — dosjet që keni shtuar te <strong>Qasja</strong> e Nessie Computer — dhe, nëse puna është më thellë brenda saj, një <strong>Nën-dosje</strong> si <code>apps/web</code>.",
       "Përshkruani detyrën nën <strong>Çfarë duhet të bëjë Codex?</strong> dhe shtypni <strong>Nis</strong>.",
       "Dialogu shfaq <strong>Duke nisur Codex në …</strong>, pastaj hap seancën. Dërgoni vazhdime, shtypni <strong>Ndërpre</strong> për të ndaluar një radhë, dhe <strong>Mbyll</strong> për ta përfunduar, si me çdo seancë tjetër."

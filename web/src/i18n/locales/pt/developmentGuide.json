@@ -66,6 +66,7 @@
     "steps": [
       "Abra <strong>Dev</strong> e escolha a máquina com o checkout em <strong>Computadores</strong>.",
       "Carregue em <strong>Nova sessão</strong> no topo da página.",
+      "Se o computador mostrar modelos, escolha o modelo e o nível de raciocínio na janela da nova sessão. As opções dependem da conta com sessão iniciada e das definições de acesso.",
       "Escolha uma <strong>Pasta</strong> — as pastas que acrescentou em <strong>Acesso</strong> no Nessie Computer — e, se o trabalho estiver mais dentro dela, uma <strong>Subpasta</strong> como <code>apps/web</code>.",
       "Descreva a tarefa em <strong>O que deve o Codex fazer?</strong> e carregue em <strong>Iniciar</strong>.",
       "A janela mostra <strong>A iniciar o Codex em …</strong> e depois abre a sessão. Envie seguimentos, carregue em <strong>Interromper</strong> para parar uma intervenção, e em <strong>Fechar</strong> para terminar, como em qualquer sessão."

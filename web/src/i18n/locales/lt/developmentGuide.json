@@ -66,6 +66,7 @@
     "steps": [
       "Atidarykite <strong>Dev</strong> ir skiltyje <strong>Kompiuteriai</strong> pasirinkite mašiną, kurioje yra išsiregistruota saugykla.",
       "Viršuje paspauskite <strong>Nauja sesija</strong>.",
+      "Jei kompiuteryje rodomi modeliai, naujos sesijos lange pasirinkite modelį ir samprotavimo lygį. Parinktys priklauso nuo prisijungtos paskyros ir prieigos nustatymų.",
       "Pasirinkite <strong>Aplanką</strong> — aplankus, kuriuos pridėjote Nessie Computer skiltyje <strong>Prieiga</strong> —, ir, jei darbas yra giliau jame, <strong>Poaplankį</strong>, pavyzdžiui <code>apps/web</code>.",
       "Aprašykite užduotį skiltyje <strong>Ką turėtų padaryti Codex?</strong> ir paspauskite <strong>Pradėti</strong>.",
       "Dialogas rodo <strong>Pradedamas Codex …</strong>, tada atidaro sesiją. Siųskite tęsinius, paspauskite <strong>Pertraukti</strong>, kad sustabdytumėte posūkį, ir <strong>Uždaryti</strong>, kad užbaigtumėte, kaip ir bet kurioje sesijoje."

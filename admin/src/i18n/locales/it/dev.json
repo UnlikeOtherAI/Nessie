@@ -423,31 +423,32 @@
   },
   "newSession": {
     "action": "Nuova sessione",
-    "title": "Nuova sessione Codex",
-    "description": "Codex lavora su {{computer}} con il tuo account, nella cartella che scegli. La avvia il tuo assistente personale e tu la segui qui.",
+    "title": "Nuova sessione",
+    "description": "L’agente di programmazione lavora a tuo nome su {{computer}}, nella cartella che scegli. L’assistente personale avvia la sessione.",
     "folder": "Cartella",
     "path": "Sottocartella",
     "pathPlaceholder": "Facoltativa, ad esempio apps/web",
     "pathHint": "Dentro {{folder}}. Lasciala vuota per lavorare direttamente in {{folder}}.",
-    "prompt": "Che cosa deve fare Codex?",
+    "prompt": "Cosa deve fare l’agente di programmazione?",
     "promptPlaceholder": "Descrivi il compito, come appare quando è finito e se aprire una pull request.",
     "start": "Avvia",
     "retry": "Riprova",
-    "starting": "Avvio di Codex su {{computer}}…",
-    "waitingApproval": "Il tuo assistente personale ha bisogno della tua approvazione prima di avviare Codex. Approvala nella conversazione.",
+    "starting": "Avvio della sessione su {{computer}}…",
+    "waitingApproval": "L’assistente personale ha bisogno della tua approvazione per avviare la sessione. Concedila nella conversazione.",
     "openConversation": "Apri la conversazione",
     "openAgents": "Apri gli agenti del computer",
     "sendRefused": "Nessie non ha accettato questo avvio. Modifica i dettagli e riavvialo.",
     "sendFailed": "L’avvio non ha raggiunto Nessie. Riprova: non partirà due volte.",
-    "message": "Avvia una sessione Codex su {{computer}} in {{folder}} con il compito qui sotto. La seguirò in Dev, quindi non serve che la controlli.\n\n{{prompt}}",
+    "message": "Avvia una sessione {{agent}} su {{computer}} in {{folder}} con il compito qui sotto. La seguirò in Dev, quindi non serve che la controlli.\n\n{{prompt}}",
     "unavailable": {
-      "computer_offline": "Le nuove sessioni Codex richiedono che questo computer sia online.",
+      "computer_offline": "Il computer deve essere online per avviare una sessione di programmazione.",
       "computer_paused": "Questo computer è in pausa e non accetta nuove sessioni. Riprendilo sul computer per avviarne una.",
-      "coding_sessions_off": "Le sessioni di programmazione non sono attive su questo computer, quindi qui non può partire una sessione Codex.",
+      "coding_sessions_off": "Le sessioni di programmazione sono disattivate su questo computer.",
       "codex_missing": "Codex non è configurato su questo computer, quindi qui non può partire una sessione Codex.",
-      "roots_missing": "Questo computer non ha cartelle configurate per le sessioni di programmazione, quindi qui non può partire una sessione Codex.",
+      "roots_missing": "Su questo computer non ci sono cartelle configurate per le sessioni di programmazione.",
       "assistant_no_access": "Il tuo assistente personale non può ancora usare questo computer. Aggiungilo nella scheda Agenti del computer e riprova.",
-      "assistant_busy": "Il tuo assistente personale è occupato nella sua conversazione. Riprova quando ha finito."
+      "assistant_busy": "Il tuo assistente personale è occupato nella sua conversazione. Riprova quando ha finito.",
+      "model_unavailable": "Il modello scelto non è disponibile. Scegli un altro modello o controlla l’accesso al tuo account sul computer."
     },
     "refused": {
       "coding_session_root_unknown": "Questo computer non offre più {{folder}}. Scegli un’altra cartella.",
@@ -455,10 +456,26 @@
       "coding_session_root_unavailable": "{{folder}} non è disponibile su questo computer in questo momento.",
       "coding_session_path_invalid": "Quella sottocartella non esiste dentro {{folder}}.",
       "coding_session_quota_exceeded": "Questo computer esegue già tutte le sessioni che consente. Chiudine una e riprova.",
-      "outcome_unknown": "Nessie non è riuscita a capire se Codex è partito. Controlla la conversazione prima di riprovare.",
-      "not_started": "Codex non è partito. Il tuo assistente personale spiega perché nella sua conversazione.",
-      "other": "Codex non è partito. Il tuo assistente personale spiega perché nella sua conversazione."
-    }
+      "outcome_unknown": "Nessie non ha potuto confermare l’avvio della sessione. Controlla la conversazione prima di riprovare.",
+      "not_started": "La sessione non è stata avviata. L’assistente personale spiega il motivo nella conversazione.",
+      "other": "La sessione non è stata avviata. L’assistente personale spiega il motivo nella conversazione.",
+      "coding_session_model_unavailable": "Il modello scelto non è disponibile. Scegli un altro modello o controlla l’accesso al tuo account sul computer."
+    },
+    "codingAgent": "Agente di programmazione",
+    "model": "Modello",
+    "effort": "Impegno di ragionamento",
+    "providerDefault": "Predefinito",
+    "chooseModel": "Scegli un modello dall’elenco attuale.",
+    "modelsUnknown": "I modelli disponibili sono ancora sconosciuti. Attendi che il computer li comunichi.",
+    "efforts": {
+      "minimal": "Minimo",
+      "low": "Basso",
+      "medium": "Medio",
+      "high": "Alto",
+      "xhigh": "Molto alto",
+      "max": "Massimo"
+    },
+    "modelRestricted": "{{model}} · Limitato su questo computer"
   },
   "doorway": {
     "title": "Collega un computer per usare Dev",
