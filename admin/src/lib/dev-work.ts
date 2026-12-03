@@ -43,18 +43,19 @@ export type DevTask = {
   turn: number | null
   /** When the computer last reported on it. */
   updatedAt: string
+  branch?: string | null
+  pullRequest?: string | null
+  workingSince?: string | null
 }
 
 /**
- * The four states a person sorts this work into, which are the list column's
- * groups. They are a reading of the seven wire statuses, not a second set:
+ * The list combines attention and running into Working, and idle and finished
+ * into Settled. These stages are a reading of the seven wire statuses:
  * `unknown` is a saved conversation whose live state the computer cannot see,
  * so it is `idle` and never `running` — counting it as running once filled a
  * computer's list with days-old Codex history.
  */
 export type DevStage = 'attention' | 'running' | 'idle' | 'finished'
-
-export const DEV_STAGES: readonly DevStage[] = ['attention', 'running', 'idle', 'finished']
 
 const STAGES: Record<ExecutorCodingSessionStatus, DevStage> = {
   closed: 'finished',
@@ -62,7 +63,7 @@ const STAGES: Record<ExecutorCodingSessionStatus, DevStage> = {
   interrupted: 'finished',
   starting: 'running',
   unknown: 'idle',
-  waiting_for_input: 'attention',
+  waiting_for_input: 'idle',
   working: 'running',
 }
 
@@ -77,7 +78,7 @@ export const devStageOf = (
   status: ExecutorCodingSessionStatus, pending: ExecutorSessionPendingSummary | null,
 ): DevStage => pending && STAGES[status] !== 'finished' ? 'attention' : STAGES[status]
 
-export const toDevTask = (session: HostSession & { source?: NativeSessionSource }): DevTask => ({
+export const toDevTask = (session: HostSession & Pick<DevTask, 'source' | 'branch' | 'pullRequest' | 'workingSince'>): DevTask => ({
   source: session.source,
   agent: session.agent,
   computer: session.executorLabel,
@@ -93,6 +94,9 @@ export const toDevTask = (session: HostSession & { source?: NativeSessionSource 
   totalCostUsd: session.totalCostUsd ?? null,
   turn: session.turn ?? null,
   updatedAt: session.updatedAt,
+  branch: session.branch,
+  pullRequest: session.pullRequest,
+  workingSince: session.workingSince,
 })
 
 /** The address Dev watches one task at. */
@@ -112,22 +116,25 @@ const urgency = (task: DevTask): number => !task.pending ? 2 : task.pending.answ
  * first.
  */
 const byUrgency = (left: DevTask, right: DevTask): number => {
+  if (left.stage !== right.stage) return left.stage === 'attention' ? -1 : 1
   const rank = urgency(left) - urgency(right)
   if (rank) return rank
   if (left.pending && right.pending) return left.pending.since.localeCompare(right.pending.since)
   return right.updatedAt.localeCompare(left.updatedAt)
 }
 
-export const groupDevTasks = (tasks: readonly DevTask[]): Record<DevStage, DevTask[]> => {
-  const groups: Record<DevStage, DevTask[]> = { attention: [], running: [], idle: [], finished: [] }
-  for (const task of tasks) groups[task.stage].push(task)
-  for (const stage of DEV_STAGES) groups[stage].sort(byUrgency)
-  return groups
+const isWorking = (task: DevTask): boolean => task.stage === 'attention' || task.stage === 'running'
+
+export const groupDevTasks = <Task extends DevTask>(tasks: readonly Task[]) => {
+  const working: Task[] = []
+  const settled: Task[] = []
+  for (const task of tasks) (isWorking(task) ? working : settled).push(task)
+  return { working: working.sort(byUrgency), settled: settled.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)) }
 }
 
 /** How many pieces of work are live now: what the rail's badge and the empty state count. */
 export const devLiveCount = (tasks: readonly DevTask[]): number =>
-  tasks.filter((task) => task.stage === 'attention' || task.stage === 'running').length
+  tasks.filter(isWorking).length
 
 /* -------------------------------------------------------------------------- */
 /* The computers the work runs on                                             */
@@ -155,9 +162,7 @@ export const toDevComputer = (
 ): DevComputer => ({
   id: executor.id,
   name: executor.label,
-  running: tasks.filter((task) => (
-    task.computerId === executor.id && (task.stage === 'running' || task.stage === 'attention')
-  )).length,
+  running: tasks.filter((task) => task.computerId === executor.id && isWorking(task)).length,
   status: executor.status,
 })
 

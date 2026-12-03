@@ -18,6 +18,10 @@
       "question": "Má otázku",
       "secret": "Žádá o tajný údaj"
     },
+    "waitingIn": "Je potřeba odpovědět v aplikaci {{program}}",
+    "elapsed": "Běží už {{duration}}",
+    "updated": "Aktualizováno {{time}}",
+    "pullRequest": "Pull request č. {{number}}",
     "pendingElsewhere": "Čeká na schválení v {{program}}"
   },
   "filter": {
@@ -57,6 +61,8 @@
     "closeFailed": "Požadavek se k počítači nedostal. Možná je offline — zkuste to za chvíli znovu."
   },
   "sections": {
+    "working": "Probíhá",
+    "settled": "Ustálené",
     "computers": "Počítače",
     "active": "Aktivní relace",
     "idle": "Nečinné relace",

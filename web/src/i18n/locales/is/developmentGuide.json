@@ -57,6 +57,7 @@
     "title": "Finndu lotu og skoðaðu niðurstöður hennar",
     "intro": "Í <strong>Admin → Computers</strong> skaltu opna <strong>Computer sessions</strong> til að leita yfir tölvur eða velja tölvu og opna flipann <strong>Sessions</strong>. Opnaðu þína eigin lotu eða lotu sem deilt er með þér til að lesa skilaboð hennar og tilkynntar niðurstöður verkfæra eða sjá lifandi skjá fyrir flugstöðvarlotu.",
     "first": "Ef þú hefur aðgang að <strong>Dev</strong>-forskoðuninni geturðu einnig fundið lotur þar. Til að þrengja listann að einni vél skaltu velja hana undir <strong>Computers</strong> og opna <strong>Computer sessions</strong>.",
+    "grouping": "Í <strong>Dev</strong> sýnir <strong>Working</strong> lotur sem eru í gangi eða bíða eftir svari. Opnaðu <strong>Settled</strong> til að fara aftur í eldri lotu.",
     "sections": "Notaðu <strong>All</strong> til að sjá tilkynntar lotur eftir uppruna eða veldu <strong>Codex</strong> eða <strong>Claude</strong> til að þrengja listann. Notaðu <strong>Load more sessions</strong> ef það birtist. Eldri samtöl gætu vantað ef tölvan hefur ekki enn tilkynnt þau.",
     "rollout": "Ef <strong>T3</strong> segir að ferill sé ekki tiltækur hefur Nessie enga heimilaða T3-ferla til að sýna þér þar. Skiptu yfir í <strong>All</strong> til að sjá aðrar tilkynntar lotur."
   },

@@ -57,6 +57,7 @@
     "title": "Busca una sesión y consulta sus resultados",
     "intro": "En <strong>Administración → Ordenadores</strong>, abre <strong>Sesiones de ordenadores</strong> para consultar varios ordenadores, o elige un ordenador y abre su pestaña <strong>Sesiones</strong>. Abre tu propia sesión o una compartida contigo para leer sus mensajes y los resultados de herramientas registrados, o ver la pantalla en directo de una sesión de terminal.",
     "first": "Si tienes acceso a la vista previa de <strong>Dev</strong>, también puedes encontrar allí las sesiones. Para limitar la lista a una máquina, selecciónala en <strong>Ordenadores</strong> y abre <strong>Sesiones de ordenadores</strong>.",
+    "grouping": "En <strong>Dev</strong>, <strong>En curso</strong> muestra las sesiones activas o que esperan una respuesta. Despliega <strong>En reposo</strong> para volver a una sesión anterior.",
     "sections": "Usa <strong>Todos</strong> para ver las sesiones registradas por origen, o selecciona <strong>Codex</strong> o <strong>Claude</strong> para limitar la lista. Usa <strong>Cargar más sesiones</strong> si aparece. Es posible que falten conversaciones antiguas si el ordenador aún no las ha registrado.",
     "rollout": "Si <strong>T3</strong> indica que el historial no está disponible, Nessie no tiene historial autorizado de T3 que mostrarte allí. Cambia a <strong>Todos</strong> para ver otras sesiones registradas."
   },

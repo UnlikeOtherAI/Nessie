@@ -17,6 +17,10 @@
       "question": "Tiene una pregunta",
       "secret": "Pide un secreto"
     },
+    "waitingIn": "Se necesita una respuesta en {{program}}",
+    "elapsed": "En marcha desde hace {{duration}}",
+    "updated": "Actualizado {{time}}",
+    "pullRequest": "Solicitud de cambios n.º {{number}}",
     "pendingElsewhere": "Esperando aprobación en {{program}}"
   },
   "filter": {
@@ -54,6 +58,8 @@
     "closeFailed": "La petición no ha llegado al ordenador. Puede estar desconectado — inténtalo en un momento."
   },
   "sections": {
+    "working": "En curso",
+    "settled": "En reposo",
     "computers": "Ordenadores",
     "active": "Sesiones activas",
     "idle": "Sesiones inactivas",

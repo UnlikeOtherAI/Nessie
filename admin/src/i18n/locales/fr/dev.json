@@ -17,6 +17,10 @@
       "question": "A une question",
       "secret": "Demande un secret"
     },
+    "waitingIn": "Une réponse est attendue dans {{program}}",
+    "elapsed": "En cours depuis {{duration}}",
+    "updated": "Mis à jour {{time}}",
+    "pullRequest": "Demande de fusion nº {{number}}",
     "pendingElsewhere": "Attend une validation dans {{program}}"
   },
   "filter": {
@@ -54,6 +58,8 @@
     "closeFailed": "La demande n'a pas atteint l'ordinateur. Il est peut-être hors ligne — réessayez dans un instant."
   },
   "sections": {
+    "working": "En cours",
+    "settled": "Au repos",
     "computers": "Ordinateurs",
     "active": "Sessions actives",
     "idle": "Sessions en veille",
