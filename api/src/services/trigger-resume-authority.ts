@@ -108,8 +108,10 @@ export const prepareTriggerResume = async (
       if (input.agent.organizationId !== input.organizationId) {
         throw new TriggerResumeError('Restore this schedule\'s original team and target before resuming.')
       }
-      return prepareTeamPayer(prisma, payer.data, { organizationId: input.organizationId,
-        channelId: input.targetChannelId, agentTeamId: input.agent.teamId, hosted: Boolean(organization.externalOrgId) }, admission)
+      return prepareTeamPayer(prisma, payer.data, {
+        organizationId: input.organizationId, channelId: input.targetChannelId,
+        agentTeamId: input.agent.teamId, hosted: Boolean(organization.externalOrgId),
+      }, admission)
     }
     const schedulerRequiresOrigin = isSchedule && config?.['createdViaTool'] !== true
     if (

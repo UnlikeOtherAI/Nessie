@@ -256,7 +256,8 @@ export const reauthorizeAgentTrigger = async (
       : { ...storedOrigin, uoaIdentity: captured.launchOrigin.uoaIdentity }),
   }
   // Same-person repairs keep the revision so accepted deliveries remain recoverable.
-  const authorityReplaced = refreshed.userId !== storedOrigin.userId || refreshed.organizationId !== storedOrigin.organizationId
+  const authorityReplaced = refreshed.userId !== storedOrigin.userId
+    || refreshed.organizationId !== storedOrigin.organizationId
     || refreshed.teamId !== storedOrigin.teamId || refreshed.projectId !== storedOrigin.projectId
   if (authorityReplaced) {
     config['visibilityRevision'] = randomUUID()

@@ -141,7 +141,9 @@ export const pauseAgentTrigger = async (
   definition?: TriggerDefinition,
 ): Promise<AgentTriggerRecord | null> => {
   const paused = await prisma.$transaction(async (tx) => {
-    const where = triggerOperationWhere(scope, withoutManualStarts, ...(definition ? [triggerDefinitionWhere(definition)] : []))
+    const where = triggerOperationWhere(
+      scope, withoutManualStarts, ...(definition ? [triggerDefinitionWhere(definition)] : []),
+    )
     const source = await tx.agentTrigger.findFirst({ where,
       select: { agentId: true, type: true } })
     if (!source) return null

@@ -180,7 +180,9 @@ export const registerTriggerIntakeRoutes = (app: FastifyInstance, deps: RouteDep
       return reply
     }
 
-    return acceptVerifiedWebhook(request, reply, matchedTrigger.id, matchedTrigger.launchRevision, triggerVisibilityRevision(matchedTrigger))
+    return acceptVerifiedWebhook(
+      request, reply, matchedTrigger.id, matchedTrigger.launchRevision, triggerVisibilityRevision(matchedTrigger),
+    )
   })
 
   // sp-webhook: HMAC-signed intake. The trigger is identified by path so its
@@ -211,6 +213,7 @@ export const registerTriggerIntakeRoutes = (app: FastifyInstance, deps: RouteDep
         return reply
       }
 
+      const visibilityRevision = triggerVisibilityRevision(trigger.config)
       if (sentry) {
         let event: SentryWebhookEvent | null
         try {
@@ -222,9 +225,9 @@ export const registerTriggerIntakeRoutes = (app: FastifyInstance, deps: RouteDep
         if (!event || !sentry.routes.some(route => route.projectSlug === event.projectSlug)) {
           return reply.code(202).send(createApiResponse({ accepted: true, ignored: true }))
         }
-        return acceptVerifiedWebhook(request, reply, trigger.id, trigger.launchRevision, triggerVisibilityRevision(trigger.config), event)
+        return acceptVerifiedWebhook(request, reply, trigger.id, trigger.launchRevision, visibilityRevision, event)
       }
-      return acceptVerifiedWebhook(request, reply, trigger.id, trigger.launchRevision, triggerVisibilityRevision(trigger.config))
+      return acceptVerifiedWebhook(request, reply, trigger.id, trigger.launchRevision, visibilityRevision)
     },
   )
 
