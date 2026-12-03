@@ -4,7 +4,7 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { PrismaClient } from '@prisma/client'
-import { resolvePrivateTicketWorkAuthority } from '@nessie/runtime'
+import { isJsonRecord, resolvePrivateTicketWorkAuthority } from '@nessie/runtime'
 import type { SourceFetchInput } from '@nessie/board-sources'
 import { executorCodingSessionOwnerKey } from '@nessie/executor-manage'
 import { RunExecuteJobPayloadSchema, ticketWorkCodingSessionContext } from '@nessie/schemas'
@@ -495,15 +495,16 @@ for (const [scenario, title] of Object.entries(cases)) runDatabaseTest(title, as
   }
   assert.equal(await status(), 'review', 'a GitHub merge wakes the agent without moving the ticket')
   if (privateHome) {
-    duringRead = async () => {
-      duringRead = undefined
-      await prisma.channelMember.deleteMany({ where: { channelId: privateHome.channel.id, userId: s.editorId } })
+    const boardMembership = { projectId: s.projectId, userId: s.editorId }
+    afterChecks = async () => {
+      await prisma.projectMember.delete({ where: { projectId_userId: boardMembership } })
     }
     const revoked = await decide('done').catch(() => ({ success: false }))
+    assert.equal(await prisma.projectMember.count({ where: boardMembership }), 0)
     assert.equal(revoked.success, false)
     assert.equal(await status(), 'review')
     assert.equal((await completionMessages()).length, 0)
-    await prisma.channelMember.create({ data: { channelId: privateHome.channel.id, userId: s.editorId } })
+    await prisma.projectMember.create({ data: boardMembership })
   }
   const attempts = await Promise.all([decide('done'), decide('done')])
   assert.equal(attempts.filter(attempt => attempt.output.startsWith('You moved')).length, 1,
@@ -517,10 +518,18 @@ for (const [scenario, title] of Object.entries(cases)) runDatabaseTest(title, as
     sourceId: source.id, connectionId: connection.id, epochId: (await receipt()).repository?.epochId, repositoryId: 123, pullNumber: 42, target: 'main', head,
     mergeCommit: exact.merge_commit_sha, mergedAt: (githubAnswer as typeof exact).merged_at, mergedByGitHubId: 543,
   })
-  const event = await prisma.taskEvent.findFirstOrThrow({ where: { taskId: task.id, eventType: 'work_ended' } })
-  const auditData = JSON.stringify(event.payload)
-  assert.ok(auditData.includes(original.consentId!) && auditData.includes(original.epochId))
-  assert.ok(auditData.includes((await receipt()).repository!.epochId))
+  const terminal = await prisma.auditLog.findMany({ where: { organizationId: s.organizationId,
+    action: 'ticket.work.ended', resourceType: 'agent_ticket_work', resourceId: work.id, entryHash: { not: null } },
+    select: { actorId: true, metadata: true } })
+  assert.equal(terminal.length, 1)
+  assert.equal(terminal[0]!.actorId, 'agent:' + s.agentId)
+  const metadata = terminal[0]!.metadata
+  assert.ok(isJsonRecord(metadata) && isJsonRecord(metadata['merge']))
+  const evidence = metadata['merge']
+  assert.deepEqual([evidence['authorizationId'], evidence['authorizedEpochId'], evidence['epochId']],
+    [original.consentId, original.epochId, (await receipt()).repository!.epochId])
+  assert.deepEqual([evidence['reviewedHead'], evidence['mergeCommit'], evidence['reviewerModel']],
+    [head, exact.merge_commit_sha, model])
   assert.equal((await receipt()).openFindings, undefined)
   const messages = await completionMessages()
   assert.equal(messages.length, 1)
