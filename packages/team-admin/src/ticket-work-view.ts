@@ -20,6 +20,7 @@ import {
   ticketWorkThreadMessageOutcome,
   type BoardRecord,
   type BoardTicketWorkRecord,
+  type InactiveAssignmentRule,
   type TaskTicketWorkRecord,
   type TicketWorkChipRecord,
   type TicketWorkHistoryEntry,
@@ -229,7 +230,7 @@ const loadWorkHistory = async (
   })
 }
 
-const inactiveRuleStatus = (status: string) =>
+const inactiveRuleStatus = (status: string | undefined): Pick<InactiveAssignmentRule, 'status'> =>
   status === 'error' || status === 'needs_reauthorization' ? { status } : {}
 
 const assignmentRule = (
@@ -239,7 +240,7 @@ const assignmentRule = (
   agentName: string,
   typeId: string | null,
   binding: boolean,
-) => {
+): (InactiveAssignmentRule & { active: boolean; research: boolean })[] => {
   if (trigger.retiredAt && binding) return [{ id: trigger.id, name: trigger.name ?? agentName,
     active: false, research: false, removed: true }]
   const parsed = TicketChangedStoredConfigSchema.safeParse(trigger.config)
@@ -480,7 +481,7 @@ export const loadBoardTicketWork = async (
         : trigger.createdAt <= assignedAt && (!trigger.retiredAt || trigger.retiredAt > assignedAt)
       if (!matched || !trigger.agent) return []
       return assignmentRule(trigger, trigger.agent.name, task.typeId, binding !== null)
-    }).map(({ id, name, removed, status }) => ({ id, name, removed, ...inactiveRuleStatus(status ?? '') }))
+    }).map(({ id, name, removed, status }) => ({ id, name, removed, ...inactiveRuleStatus(status) }))
     return rules.length ? [{ taskId: task.id, rules }] : []
   })
   const delegatedCards = newest.flatMap((row) => {
