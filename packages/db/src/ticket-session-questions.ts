@@ -4,7 +4,7 @@ import {
   EXECUTOR_CODING_SESSIONS_MCP_SERVER_NAME, executorCodingSessionOwnerKeyInput, ExecutorLocalMcpReportSchema,
   ticketWorkCodingSessionContext, TicketWorkSessionOriginSchema, type ExecutorCodingSessionSummary, type TicketWorkSessionOrigin,
 } from '@nessie/schemas'
-import { readGrantedTicketQuestionReport } from './ticket-question-machine-report.js'
+import { readGrantedTicketQuestionReport, TICKET_QUESTION_REPORT_STALE } from './ticket-question-machine-report.js'
 
 /**
  * Who an `mcp.call` to the bridge acts for: `ExecutorMcpCallOwnerSchema`,
@@ -59,33 +59,37 @@ export type TicketQuestionWork = {
   policyId: string | null; sessionIds: string[]; sessionOrigins: Prisma.JsonValue; status: string; taskId: string
 }
 
-/** Both initial dispatch and a later queue drain require the same question on its recorded machine. */
-export const ticketQuestionIsPending = async (
+export const TICKET_QUESTION_AWAITING_REPORT = 'question_report_unavailable'
+
+/** Recheck the original question on its recorded machine when delivering a wake. */
+
+export const ticketQuestionState = async (
   tx: Prisma.TransactionClient, work: TicketQuestionWork, question: { questionId?: string; sessionId: string; turn: number },
-): Promise<boolean> => {
+): Promise<'pending' | 'gone' | 'unavailable'> => {
   const { questionId, sessionId, turn } = question
-  if (!questionId || work.status !== 'active' || !work.sessionIds.includes(sessionId)) return false
+  if (!questionId || work.status !== 'active' || !work.sessionIds.includes(sessionId)) return 'gone'
   const observed = work.lastObservedTurn
   if (observed && typeof observed === 'object' && !Array.isArray(observed)) {
     const ended = observed[sessionId]
-    if ((typeof ended === 'number' && ended >= turn) || observed[observedQuestionKey(sessionId, questionId)] === turn) return false
+    if ((typeof ended === 'number' && ended >= turn) || observed[observedQuestionKey(sessionId, questionId)] === turn) return 'gone'
   }
   const origins = work.sessionOrigins
   const entry = origins && typeof origins === 'object' && !Array.isArray(origins) ? origins[sessionId] : undefined
   const parsedOrigin = TicketWorkSessionOriginSchema.safeParse(entry)
-  if (entry !== undefined && !parsedOrigin.success) return false
+  if (entry !== undefined && !parsedOrigin.success) return 'gone'
   const origin = parsedOrigin.data
   const machineId = origin?.executorId ?? work.executorId
-  if (!machineId) return false
+  if (!machineId) return 'gone'
   const owner = await ticketWorkSessionOwner(tx, origin, work)
-  if (!owner) return false
+  if (!owner) return 'gone'
   // A report cannot be replaced between this decision and the wake's commit. A concurrent
   // machine writer owns its own locks first; let the job or drain retry instead of inverting them.
   await tx.$queryRaw`SELECT id FROM executors WHERE id = ${machineId}::uuid FOR SHARE NOWAIT`
   const report = await readGrantedTicketQuestionReport(tx, {
     machineId, agentId: work.agentId, ownerUserId: owner.actorUserId, organizationId: work.organizationId, taskId: work.taskId,
   })
+  if (report === TICKET_QUESTION_REPORT_STALE) return 'unavailable'
   const ownerKey = executorCodingSessionOwnerKey(machineId, owner)
   return reportedExecutorCodingSessions(report).some(row => row.sessionId === sessionId && row.ownerKey === ownerKey
-    && row.status === 'working' && row.turn === turn && row.ticketQuestionId === questionId)
+    && row.status === 'working' && row.turn === turn && row.ticketQuestionId === questionId) ? 'pending' : 'gone'
 }
