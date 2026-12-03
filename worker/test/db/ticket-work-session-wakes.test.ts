@@ -3,13 +3,14 @@ import { randomUUID } from 'node:crypto'
 
 import type { PrismaClient } from '@prisma/client'
 import { localFixtureAdmission } from '../../test-harness/local-human-authority.js'
-import { TICKET_WORK_SWEEP_TOPIC, type ExecutorLocalMcpReport } from '@nessie/schemas'
+import { ticketWorkCodingSessionContext, TICKET_WORK_SWEEP_TOPIC, type ExecutorLocalMcpReport } from '@nessie/schemas'
 
 import { bridgeReport, heartbeat, pairKey } from '../../../packages/team-admin/test/standing-policy-binding-fixture.js'
 import {
   drainSessionJobs,
   finishRuns,
   pickUp,
+  reportFrom,
   sessionJobs,
   ticketOwnerKey,
   withMachinesWorld,
@@ -155,8 +156,7 @@ runDatabaseTest('a session missing from the report counts closed, but not from a
     assert.deepEqual((await client.agentTicketWork.findUniqueOrThrow({ where: { id: ticket.workId } })).sessionIds,
       [ticket.sessionId])
 
-    // Back in a list that could hold it, then gone from one: closed.
-    await report(client, world, ticket, bridgeReport([ours]))
+    // The next complete scan can settle the omission without seeing the session again.
     const at = new Date()
     await report(client, world, ticket, bridgeReport(others(2)), at)
     assert.ok((await keysOf(client, ticket.workId)).includes(`session:${ticket.sessionId}:2:closed`))
@@ -169,6 +169,57 @@ runDatabaseTest('a session missing from the report counts closed, but not from a
     await drainSessionJobs(client, ticket.workId, new Set())
     const closed = await client.agentTicketWork.findUniqueOrThrow({ where: { id: ticket.workId } })
     assert.equal(closed.lastWakeReason, 'session_closed')
+  })
+})
+
+runDatabaseTest('a complete signed scan closes omitted ticket sessions once after partial scans', async () => {
+  await withMachinesWorld(['Minis', 'Studio'], async (world, client) => {
+    const ticket = await working(client, world)
+    const [machine, other] = world.machines as [string, string]
+    const reviewer = randomUUID()
+    const unseen = randomUUID()
+    const question = randomUUID()
+    const record = () => client.agentTicketWork.findUniqueOrThrow({ where: { id: ticket.workId } })
+    await client.agentTicketWork.update({ where: { id: ticket.workId }, data: {
+      sessionIds: [ticket.sessionId, reviewer, unseen],
+      sessionOrigins: { [reviewer]: {
+        actorUserId: world.authorId, contextId: ticketWorkCodingSessionContext(world.policyId, ticket.taskId),
+        executorId: machine, role: 'reviewer', startedAt: new Date().toISOString(),
+      } },
+    } })
+    const session = (sessionId: string, turn: number) => ({ ownerKey: ticket.ownerKey, sessionId, turn })
+    const pending = { ...session(ticket.sessionId, 2), ticketQuestionId: question }
+    await report(client, world, ticket, bridgeReport([pending, session(reviewer, 7)]))
+    const questionWake = `session:${ticket.sessionId}:2:${question}`
+    assert.deepEqual(await keysOf(client, ticket.workId), [questionWake])
+
+    // An empty partial result is possible even below the row cap.
+    const partial = bridgeReport([])
+    partial[0]!.codingSessionsVerifiedComplete = false
+    await report(client, world, ticket, partial)
+    await report(client, world, ticket, partial)
+    const stored = await client.executor.findUniqueOrThrow({ where: { id: machine }, select: { localMcp: true } })
+    assert.deepEqual(stored.localMcp, partial, 'the previous question is absent from the current report')
+    assert.deepEqual((await record()).sessionIds, [ticket.sessionId, reviewer, unseen])
+
+    // Neither a complete scan of another machine nor a foreign-owner close can release these IDs.
+    await reportFrom(client, other, bridgeReport([pending, session(reviewer, 7)]))
+    await reportFrom(client, other, bridgeReport([]))
+    const foreign = [ticket.sessionId, reviewer].map(sessionId => ({
+      ...session(sessionId, 99), ownerKey: `sha256:${'c'.repeat(64)}`, status: 'closed',
+    }))
+    await report(client, world, ticket, bridgeReport(foreign))
+    await report(client, world, ticket, bridgeReport([], new Date(Date.now() - 60_000)))
+    assert.deepEqual(await keysOf(client, ticket.workId), [questionWake])
+    assert.deepEqual((await record()).sessionIds, [ticket.sessionId, reviewer, unseen])
+
+    const complete = bridgeReport([])
+    await report(client, world, ticket, complete)
+    await report(client, world, ticket, complete)
+    assert.deepEqual((await record()).sessionIds, [unseen])
+    assert.deepEqual((await keysOf(client, ticket.workId)).sort(), [
+      questionWake, `session:${ticket.sessionId}:2:closed`, `session:${reviewer}:7:closed`,
+    ].sort())
   })
 })
 
