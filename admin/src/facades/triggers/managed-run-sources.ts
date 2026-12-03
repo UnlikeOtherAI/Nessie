@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { z } from 'zod'
+import { agentKeys } from '../agents/keys'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useTeamContentContext } from '../../providers/useTeamContentContext'
 
@@ -13,7 +14,7 @@ export const useManagedRunSources = (agentId: string, enabled: boolean) => {
   const api = useApiClient()
   const scope = useTeamContentContext()
   return useQuery({
-    queryKey: ['agents', 'managed-run-sources', scope.generation, agentId],
+    queryKey: agentKeys.managedRunSources(scope.generation, agentId),
     queryFn: async () => ManagedRunSourceSchema.array().parse(await api.get(`/api/agents/${agentId}/managed-run-sources`)),
     enabled,
     gcTime: 0,
