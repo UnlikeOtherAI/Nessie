@@ -1,8 +1,10 @@
 import { createMcpSecretResolver } from '@nessie/mcp-manage'
-import { listMessageTemplates, listOutreachBatches, loadOutreachBatch, outreachBatchView,
-  readMessageTemplate, readOutreachSettings } from '@nessie/team-admin'
+import { listMailboxConnectionsForUser, listMessageTemplates, listOutreachBatches, loadOutreachBatch,
+  MailboxConnectionError, outreachBatchView, readEditableMailboxConnection, readMessageTemplate,
+  readOutreachSettings } from '@nessie/team-admin'
 import { MessageTemplateListQuerySchema, OutreachBatchListQuerySchema, OutreachRecipientQuerySchema,
-  type ClientsManagementOperation, type CommsContactAgentRequest } from '@nessie/schemas'
+  type AuthorizedActionContext, type ClientsManagementOperation, type CommsContactAgentRequest,
+} from '@nessie/schemas'
 import { createCrmRecordWatchService } from './crm-records/watch.js'
 import { createCrmProfileSetupService } from './crm-records/profile-setup.js'
 import { createCrmRecordService } from './crm-records/service.js'
@@ -22,9 +24,24 @@ import { clientsRecordCreateArgumentsHash } from '@nessie/runtime'
 import { listClientsChannels } from './channels.js'
 import { listContactLists } from './contact-lists/service.js'
 import { resolveCommsConversationScope } from './conversation-query.js'
+import { mailboxActingMember } from '../mailbox-acting-member.js'
+import { editMailboxConnection } from '../mailbox-connection-edit.js'
+
+/**
+ * The rest of Clients, through the paired MCP server's own Clients tools
+ * (`api/src/mcp/clients-workspace.ts`). An interface here, built by whoever
+ * composes the operation, so this service never reaches into the MCP layer.
+ */
+export type ClientsWorkspace = {
+  list: (section?: string) => unknown
+  describe: (names: readonly string[]) => unknown
+  run: (actor: AuthorizedActionContext, effect: 'read' | 'write' | 'delete', name: string,
+    args: Record<string, unknown>) => Promise<unknown>
+}
 
 /** Bounded worker transport over the same application services as UI and public MCP. */
-export const createClientsManagementOperation = (deps: Parameters<typeof createOutreachServices>[0]) => {
+export const createClientsManagementOperation = (deps: Parameters<typeof createOutreachServices>[0],
+  workspace?: ClientsWorkspace) => {
   const services = createOutreachServices(deps, { sms: null, logger: console })
   const whatsapp = resolveWhatsAppTemplateRuntime(process.env, console)
   const crm = { prisma: deps.prisma, encryptionKeyRing: deps.encryptionKeyRing,
@@ -82,6 +99,43 @@ export const createClientsManagementOperation = (deps: Parameters<typeof createO
       if (input.action === 'install') return profiles.install(actor, crmScope, input.installation)
       if (input.action === 'mapping') return profiles.mapping(actor, crmScope, input.mapping)
       return profiles.advance(actor, crmScope, input.advance)
+    }
+    if (management.tool === 'clients_workspace_read' || management.tool === 'clients_workspace_change') {
+      if (!workspace) throw new CrmRecordError(503, 'CLIENTS_WORKSPACE_UNAVAILABLE')
+      const input = management.input
+      if (input.action === 'tools_list') return workspace.list(input.section)
+      if (input.action === 'tools_describe') return workspace.describe(input.names)
+      const effect = input.action === 'tool_read' ? 'read' : input.action === 'tool_write' ? 'write' : 'delete'
+      return workspace.run(actor, effect, input.name, input.arguments ?? {})
+    }
+    if (management.tool === 'clients_email_account_manage') {
+      const input = management.input
+      const member = mailboxActingMember(actor)
+      const organizationId = actor.tenant.organizationId
+      // A person's own mailbox is an agent's only where that person allowed this agent to use it:
+      // the grant that lets it work in the mailbox is the one that lets it see and edit its settings.
+      const allowed = new Set((await deps.prisma.mailboxConnectionAgentAccess.findMany({
+        select: { connectionId: true },
+        where: { agentId: request.agentId, organizationId,
+          connection: { ownerUserId: actor.actor.actorId, teamId: null } },
+      })).map((grant) => grant.connectionId))
+      if (input.action === 'account_list') {
+        const connections = await listMailboxConnectionsForUser(deps.prisma, { actor: member, organizationId })
+        return { accounts: connections.filter((connection) => connection.ownerUserId === null
+          || allowed.has(connection.id)).map((connection) => ({ ...connection, agentIds: undefined })) }
+      }
+      const own = await deps.prisma.mailboxConnection.findFirst({
+        select: { ownerUserId: true }, where: { id: input.mailboxConnectionId, organizationId },
+      })
+      if (own?.ownerUserId && !allowed.has(input.mailboxConnectionId)) {
+        throw new MailboxConnectionError('connection_not_found', 'That mailbox connection is gone.')
+      }
+      if (input.action === 'account_get') {
+        return readEditableMailboxConnection(deps.prisma,
+          { actor: member, connectionId: input.mailboxConnectionId, organizationId })
+      }
+      const saved = await editMailboxConnection(deps, actor, member, input.mailboxConnectionId, input.changes)
+      return { ...saved, agentIds: undefined }
     }
     if (management.tool === 'clients_crm_watch') {
       const input = management.input

@@ -238,7 +238,9 @@
       "Auf WhatsApp können Sie innerhalb von 24 Stunden nach der letzten Nachricht des Kunden antworten. Prüfen Sie bei Facebook und Instagram auf der Kanalseite den Bereich <strong>Antworten</strong>. Dort sehen Sie bis zu sieben Tage im Voraus, wann Personen Ihres Teams antworten können.",
       "Ein Agent des Website-Chats liest nur die Ordner, die Sie gewählt haben, was er anderswo auch sehen dürfte.",
       "Ein Agent sendet höchstens 8 automatische Antworten pro Stunde und 30 pro Tag an eine Unterhaltung.",
-      "Eine E-Mail-Adresse, die Sie als <strong>Persönlich</strong> verbinden, bleibt Ihre eigene Post und ist mit <strong>Nur Sie</strong> markiert. Sie wird nur dann zu einem Team-Kanal, wenn Sie sie teilen."
+      "Eine E-Mail-Adresse, die Sie als <strong>Persönlich</strong> verbinden, bleibt Ihre eigene Post und ist mit <strong>Nur Sie</strong> markiert. Sie wird nur dann zu einem Team-Kanal, wenn Sie sie teilen.",
+      "Um eine E-Mail-Adresse umzubenennen oder ihr ein neues Passwort zu geben, wählen Sie <strong>Postfacheinstellungen öffnen</strong> oder öffnen Sie ihren Kanal und drücken Sie dann <strong>Bearbeiten</strong>. Nichts wird getrennt, und alles, was für die Adresse eingerichtet ist, bleibt unverändert.",
+      "Eine Adresse, die Sie nur für Clients verbunden haben, kann auch Ihr privates Postfach werden. Geben Sie sie unter <strong>E-Mail verbinden</strong> ein und wählen Sie <strong>Als mein privates Postfach nutzen</strong>. Nessie verwendet das bereits gespeicherte Passwort, und der Kanal in Clients bleibt, wie er ist."
     ]
   },
   "recovery": {

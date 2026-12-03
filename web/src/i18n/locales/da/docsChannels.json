@@ -238,7 +238,9 @@
       "WhatsApp-svar er tilgængelige i 24 timer efter kundens seneste besked. På Facebook og Instagram skal du kontrollere <strong>Svar</strong> på kanalsiden. Her kan du se, hvornår personer på dit team kan svare i op til syv dage.",
       "En agent på chatten på hjemmesiden læser kun de mapper, du valgte, uanset hvad den ellers må se andre steder.",
       "En agent sender højst 8 automatiske svar i timen og 30 om dagen til én samtale.",
-      "En mailadresse, du forbinder som <strong>Personlig</strong>, forbliver din egen mail, markeret med <strong>Kun dig</strong>. Den bliver kun en teamkanal, hvis du deler den."
+      "En mailadresse, du forbinder som <strong>Personlig</strong>, forbliver din egen mail, markeret med <strong>Kun dig</strong>. Den bliver kun en teamkanal, hvis du deler den.",
+      "Hvis du vil omdøbe en e-mailadresse eller give den en ny adgangskode, skal du vælge <strong>Åbn postkasseindstillinger</strong> eller åbne dens kanal og derefter trykke på <strong>Rediger</strong>. Intet bliver afbrudt, og alt, der er sat op for adressen, forbliver som det er.",
+      "En adresse, du kun har forbundet til Clients, kan også blive din private postkasse. Indtast den i <strong>Forbind e-mail</strong>, og vælg <strong>Brug som min private postkasse</strong>. Nessie bruger den adgangskode, den allerede har, og kanalen i Clients forbliver, som den er."
     ]
   },
   "recovery": {

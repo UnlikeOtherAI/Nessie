@@ -119,7 +119,7 @@
     "test:clients-email": "node --test --test-concurrency=1 --import tsx test/comms-agent-reply-token.test.ts test/gmail-draft-create-replay.test.ts test/gmail-drafts.test.ts test/comms-endpoint-agents-db.test.ts test/connected-mail-presentation.test.ts test/run-trigger-lineage.test.ts",
     "test:clients-ownership": "node --test --test-concurrency=1 --import tsx test/comms-endpoint-agents-db.test.ts",
     "test:clients-services": "node --test --test-concurrency=1 --import tsx test/comms-endpoint-services-db.test.ts",
-    "test:private-mailboxes": "node --test --test-concurrency=1 --import tsx test/private-mailbox-transfer-db.test.ts test/connected-mail.test.ts test/mailbox-connection-diagnostics.test.ts",
+    "test:private-mailboxes": "node --test --test-concurrency=1 --import tsx test/private-mailbox-transfer-db.test.ts test/mailbox-connection-update-db.test.ts test/connected-mail.test.ts test/mailbox-connection-diagnostics.test.ts",
     "test:mail-product": "node --test --test-concurrency=1 --import tsx test/mail-automation-authority.test.ts test/connected-mail.test.ts test/connected-mail-read-state.test.ts test/mailbox-folder-baselines.test.ts test/email-trigger-sources.test.ts test/email-trigger-authority.test.ts",
     "test:email-attachments": "node --test --test-concurrency=1 --import tsx test/gmail-draft-validation.test.ts test/gmail-drafts.test.ts test/gmail-draft-create-replay.test.ts test/connected-mail.test.ts",
     "test:email-signatures": "node --test --test-concurrency=1 --import tsx \"test/email-signature*.test.ts\"",

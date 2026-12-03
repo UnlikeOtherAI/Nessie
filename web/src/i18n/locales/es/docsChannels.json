@@ -238,7 +238,9 @@
       "Las respuestas de WhatsApp están disponibles durante 24 horas después del último mensaje del cliente. En Facebook e Instagram, comprueba <strong>Respuestas</strong> en la página del canal. Muestra cuándo pueden responder las personas de tu equipo durante un máximo de siete días.",
       "Un agente del chat de la web solo lee las carpetas que elegiste, sea cual sea el resto a lo que pueda acceder en otro lugar.",
       "Un agente envía como máximo 8 respuestas automáticas por hora y 30 al día a una misma conversación.",
-      "Una dirección de correo que conectas como <strong>Personal</strong> sigue siendo tu correo propio, marcado con <strong>Solo tú</strong>. Solo pasa a ser un canal del equipo si lo compartes."
+      "Una dirección de correo que conectas como <strong>Personal</strong> sigue siendo tu correo propio, marcado con <strong>Solo tú</strong>. Solo pasa a ser un canal del equipo si lo compartes.",
+      "Para cambiar el nombre de una dirección de correo o ponerle una contraseña nueva, elige <strong>Abrir ajustes del buzón</strong> o abre su canal y pulsa <strong>Editar</strong>. No se desconecta nada, y todo lo que estaba configurado para la dirección sigue igual.",
+      "Una dirección que conectaste solo para Clientes también puede ser tu buzón privado. Introdúcela en <strong>Conectar correo</strong> y elige <strong>Usar como mi buzón privado</strong>. Nessie usa la contraseña que ya tiene, y el canal de Clientes se queda como está."
     ]
   },
   "recovery": {

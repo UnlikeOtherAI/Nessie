@@ -96,7 +96,12 @@
     "evidenceLine": "Důkazy: {{evidence}}",
     "evidenceEntry": "{{source}} {{score}}{{trusted}}",
     "trusted": "důvěryhodný zdroj",
-    "noEvidence": "žádné"
+    "noEvidence": "žádné",
+    "existingAssistant": "Váš osobní asistent s ním už může pracovat, pokud jste to nevypnuli v části Agenti s přístupem.",
+    "adoptLead": "Tuto adresu jste připojili pro Klienty.",
+    "adoptHelp": "Použijte ji i jako svou soukromou schránku, s heslem, které už Nessie má. Váš osobní asistent s ní pak může pracovat a její kanál v Klientech zůstane beze změny.",
+    "adoptAction": "Použít jako mou soukromou schránku",
+    "adoptFailed": "Tuto adresu se nepodařilo přidat jako vaši soukromou schránku. Zkuste to znovu."
   },
   "panel": {
     "teamTitle": "Sdílené schránky",
@@ -271,5 +276,27 @@
     "draftUnavailable": "Tento koncept od poskytovatele nelze aktualizovat.",
     "chooseSendAction": "Vyberte akci pro odeslání ze schránky.",
     "undoUnavailable": "Toto odeslání nelze vrátit zpět."
+  },
+  "edit": {
+    "button": "Upravit",
+    "title": "Upravit e-mailový účet",
+    "help": "Změňte název, heslo nebo poštovní servery. Nové přihlašovací údaje Nessie před uložením ověří.",
+    "passwordKeep": "Chcete-li ponechat stávající heslo, nechte pole prázdné",
+    "failed": "Nastavení se nepodařilo uložit.",
+    "loadFailed": "E-mailový účet se nepodařilo načíst.",
+    "passwordForServer": "Chcete-li schránku přesunout na jiný poštovní server, zadejte heslo.",
+    "passwordRequired": "Chcete-li toto nastavení uložit, zadejte heslo ke schránce.",
+    "credentialsRejected": "Poštovní server toto uživatelské jméno a heslo nepřijal.",
+    "incomingFailed": "Nessie se nepodařilo připojit k serveru příchozí pošty. Zkontrolujte jeho adresu, port a zabezpečení.",
+    "outgoingFailed": "Nessie se nepodařilo připojit k serveru odchozí pošty. Zkontrolujte jeho adresu, port a zabezpečení.",
+    "serversFailed": "Nessie se nepodařilo připojit k těmto poštovním serverům. Zkontrolujte jejich adresy, porty a zabezpečení.",
+    "invalidPort": "Zadejte port od 1 do 65535.",
+    "serverRequired": "Zadejte adresu obou poštovních serverů.",
+    "changedMeanwhile": "Tento e-mailový účet se během úprav změnil. Zavřete okno a otevřete úpravy znovu.",
+    "serversLocked": "Poštovní servery a uživatelské jméno této sdílené schránky může změnit jen vlastník nebo správce.",
+    "usernameFixed": "Tato schránka se přihlašuje svou vlastní adresou a používá poštovní servery vlastní domény.",
+    "encryptedOnly": "Podporujeme jen šifrovaná spojení TLS nebo STARTTLS. U poštovního serveru, který změníte, Nessie vyzkouší běžné porty, pokud nezadáte jiný.",
+    "providerServers": "Tato schránka se přihlašuje svou vlastní adresou a používá poštovní servery svého poskytovatele.",
+    "tooManyChecks": "Nessie ověřovala přihlášení k této schránce příliš mnohokrát. Zkuste to znovu za několik minut."
   }
 }

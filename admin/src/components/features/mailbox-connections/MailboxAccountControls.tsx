@@ -7,11 +7,13 @@ import type { MailboxConnectionRecord } from '../../../lib/api-client'
 import { useDisconnectMailbox, useTestMailboxConnection } from '../../../facades/mailbox-connections/hooks'
 import { ConfirmDialog } from '../../shared/ConfirmDialog'
 import { FormError } from '../../shared/FormActions'
+import { EditMailbox } from './EditMailbox'
 import { PrivateMailboxTransfer } from './PrivateMailboxTransfer'
 
 /**
- * A connected mailbox's own controls, on its account page: open it, test both
- * legs against the stored password, or disconnect it. Which agents may use it
+ * A connected mailbox's own controls, on its account page: open it, edit its
+ * name, password or servers in place, test both legs against the stored
+ * password, or disconnect it. Which agents may use it
  * is the page's Agents with access, and who may press these is the mailbox
  * routes' own rule — the person who connected a personal mailbox, or an owner
  * or admin for a team's shared one — which the page passes as `canManage`.
@@ -51,6 +53,7 @@ export const MailboxAccountControls = ({
         ) : null}
         {canManage ? (
           <>
+            <EditMailbox connectionId={connection.id} />
             {connection.scope === 'user' ? (
               <PrivateMailboxTransfer address={connection.address} connectionId={connection.id}
                 onTransferred={onDisconnected} />

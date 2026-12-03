@@ -130,7 +130,8 @@
     "resourcesSomeIncluded": "{{included}} of {{total}} are included",
     "disconnectPreservesImported": "What was imported stays until you delete it.",
     "statusData": "Status and data",
-    "signInAgain": "Sign in to {{provider}} again"
+    "signInAgain": "Sign in to {{provider}} again",
+    "providerManaged": "{{provider}} keeps this account’s name, address and password, so they are changed with {{provider}}. If it needs signing in again, use the button below."
   },
   "table": {
     "label": "Connected accounts table",

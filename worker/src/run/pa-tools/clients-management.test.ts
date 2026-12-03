@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { zodToJsonSchema } from 'zod-to-json-schema'
-import { BUILTIN_TOOL_DEFINITIONS } from '@nessie/runtime'
+import { BUILTIN_TOOL_DEFINITIONS, STRUCTURALLY_APPROVAL_GATED_TOOL_IDS } from '@nessie/runtime'
 import { parseOrganizationId, parseTeamId, type CommsContactAgentRequest } from '@nessie/schemas'
 import { builtinCatalogOperations } from '../tool-catalog-adapter.js'
 import { createConsumedSourceSink } from '../execute/disclosure-basis.js'
@@ -68,8 +68,9 @@ test('management discovery carries nested canonical schemas and customer wakes c
       assert.match(schema, /contact_lists/)
     }
     else assert.match(schema, /action/)
-    if (id === 'clients_crm_profile_write' || id === 'clients_crm_schema_write') {
+    if (id === 'clients_crm_profile_write' || id === 'clients_crm_schema_write' || id === 'clients_workspace_change') {
       assert.equal(definition.requiresApproval, true)
+      assert.ok(STRUCTURALLY_APPROVAL_GATED_TOOL_IDS.has(id), id)
     }
   }
 })
@@ -108,6 +109,17 @@ test('unattended/customer runs and restricted-source team writes stop before the
   assert.equal(calls.length, 0)
   await runClientsManagementTool('clients_crm_watch', context as never, { action: 'read', recordId: RECORD })
   assert.equal(calls.length, 1, 'the person’s own watch stays private')
+})
+
+test('nested Clients writes cannot dispatch private conversation with ordinary approval alone', async () => {
+  const { calls, context } = fixture()
+  const input = { action: 'tool_write', name: 'nessie_clients_crm_record_update' }
+  context.consumedSources.addPrivateConversationSource({ sourceAuthorUserId: USER, sourceChannelId: RECORD })
+  await assert.rejects(runClientsManagementTool('clients_workspace_change', context as never, input), /original author/)
+  assert.equal(calls.length, 0)
+  await runClientsManagementTool('clients_workspace_change', { ...context,
+    consumedSources: createConsumedSourceSink() } as never, input)
+  assert.equal(calls.length, 1)
 })
 
 test('a scheduled run reads records as the person it carries; nobody, a customer wake or a refused person cannot',

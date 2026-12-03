@@ -244,6 +244,12 @@
       "title": "Siti web",
       "seen": "Modulo di iscrizione · visto {{when}}",
       "seenContact": "Modulo di contatto · visto {{when}}"
+    },
+    "rename": {
+      "title": "Rinomina canale",
+      "name": "Nome",
+      "help": "È il nome con cui il tuo team vede {{address}} in Clienti. L’indirizzo resta lo stesso; password e accesso restano a Google.",
+      "failed": "Impossibile rinominare il canale. Riprova."
     }
   },
   "sync": {

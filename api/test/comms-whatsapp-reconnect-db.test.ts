@@ -17,7 +17,7 @@ const dbTest = process.env.DATABASE_URL ? test : test.skip
 
 const recordFor = async (prisma: PrismaClient, endpointId: string, viewerId: string, isAdmin = false) =>
   commsEndpointRecord(await prisma.commsEndpoint.findUniqueOrThrow({ where: { id: endpointId },
-    include: commsEndpointRecordInclude(viewerId) }), { isAdmin })
+    include: commsEndpointRecordInclude(viewerId) }), { isAdmin, userId: viewerId })
 
 dbTest('a Team number Meta stops accepting needs reconnecting once, then reconnects and disconnects onto its own channel',
   () => withFixture(async fixture => {

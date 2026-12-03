@@ -301,6 +301,7 @@
     "test:e2e:mailbox-access": "node e2e/accounts/mailbox-access.mjs",
     "test:e2e:accounts": "node e2e/accounts/run.mjs",
     "test:e2e:mailbox-onboarding": "node e2e/mailbox-onboarding/run.mjs",
+    "test:e2e:mailbox-edit": "node e2e/mailbox-edit/run.mjs",
     "test:e2e:comms-validation": "node e2e/form-validation-comms/run.mjs",
     "test:e2e:email-addresses": "node e2e/email-addresses/run.mjs",
     "test:e2e:member-management": "node e2e/member-management/run.mjs",

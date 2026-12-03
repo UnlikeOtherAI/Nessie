@@ -130,7 +130,8 @@
     "resourcesSomeIncluded": "Se incluyen {{included}} de {{total}}",
     "disconnectPreservesImported": "Los datos importados se conservan hasta que los elimines.",
     "statusData": "Estado y datos",
-    "signInAgain": "Volver a iniciar sesión en {{provider}}"
+    "signInAgain": "Volver a iniciar sesión en {{provider}}",
+    "providerManaged": "{{provider}} gestiona el nombre, la dirección y la contraseña de esta cuenta, así que se cambian allí. Si hay que volver a iniciar sesión, usa el botón de abajo."
   },
   "table": {
     "label": "Tabla de cuentas conectadas",

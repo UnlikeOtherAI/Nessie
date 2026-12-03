@@ -15,7 +15,7 @@ export const clientsMailboxConnectTools = (): McpToolDefinition[] => [
   {
     name: 'nessie_clients_mailbox_connect_start', title: 'Start connecting an email address',
     effect: 'write', openWorld: true,
-    description: 'For a personal Google or Microsoft mailbox, give the person the provider consent address and then call nessie_clients_mailbox_connect_result_get. For a Clients-only or IMAP/SMTP mailbox, send the person to the secure form.',
+    description: 'For a personal Google or Microsoft mailbox, give the person the provider consent address and then call nessie_clients_mailbox_connect_result_get. For any other (IMAP/SMTP) mailbox, send the person to formUrl: there they press Add channel, choose Email and then Personal or Team, and type the password themselves. Find the result with nessie_clients_mailbox_list.',
     inputSchema: { provider, loginHint: CommsConnectionStartRequestSchema.shape.loginHint },
     run: (context, input) => withChannelManagement(context, 'clients_write', async ({ deps }, actor) => {
       const selectedProvider = provider.parse(input.provider)
@@ -24,7 +24,9 @@ export const clientsMailboxConnectTools = (): McpToolDefinition[] => [
         if (!origin) {
           throw new CommsChannelError(503, 'ADMIN_ORIGIN_NOT_CONFIGURED', 'The secure mailbox form has no configured address')
         }
-        return { formUrl: `${origin}/admin/email-addresses/new?clients=1` }
+        // The doorway people use, so a mailbox connected for a program is the same
+        // Personal or Team mailbox as one connected by hand, never a third kind.
+        return { formUrl: `${origin}/comms/accounts`, steps: ['Add channel', 'Email', 'Personal or Team'] }
       }
       const body = CommsConnectionStartRequestSchema.parse({
         loginHint: input.loginHint,

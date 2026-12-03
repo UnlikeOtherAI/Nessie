@@ -174,4 +174,9 @@ test('connect posts only a scoped doorway card, never connection secrets', async
   assert.doesNotMatch(JSON.stringify(metadata), /password|oauth|imap|smtp/i)
   assert.equal(published, true)
   assert.match(result.outputPreview, /Presented the secure connection form/)
+  assert.doesNotMatch(result.outputPreview, /private mailbox/, 'a team connect is not a person taking their own address')
+  // A person's own connect says what the form does with an address they connected for Clients,
+  // so the assistant does not tell them to type a password the form never asks for.
+  const own = await runEmailAccountConnectTool(context, {})
+  assert.match(own.outputPreview, /Presented the secure connection form.*stored password and asks for none/)
 })

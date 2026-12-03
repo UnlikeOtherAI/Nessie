@@ -238,7 +238,9 @@
       "A WhatsApp-válaszok az ügyfél utolsó üzenete után 24 órán át érhetők el. Facebookon és Instagramon ellenőrizd a csatorna oldalán a <strong>Válaszok</strong> részt. Megmutatja, mikor válaszolhatnak a csapatod tagjai legfeljebb hét napig.",
       "A weboldali csevegés ügynöke csak az Ön által kiválasztott mappákat olvassa, bármi mást lásson is máshol.",
       "Egy ügynök óránként legfeljebb 8, naponta legfeljebb 30 automatikus választ küld egy beszélgetésbe, majd szünetel, és ezt megmondja.",
-      "A <strong>Személyes</strong> csatornaként csatlakoztatott e-mail-cím az Ön saját levele marad, <strong>Csak Ön</strong> jelzéssel. Csak akkor válik csapatcsatornává, ha megosztja."
+      "A <strong>Személyes</strong> csatornaként csatlakoztatott e-mail-cím az Ön saját levele marad, <strong>Csak Ön</strong> jelzéssel. Csak akkor válik csapatcsatornává, ha megosztja.",
+      "Egy e-mail-cím átnevezéséhez vagy új jelszó megadásához válassza a <strong>Postafiók beállításainak megnyitása</strong> lehetőséget, vagy nyissa meg a csatornáját, majd nyomja meg a <strong>Szerkesztés</strong> gombot. Semmi sem szakad meg, és minden, ami a címhez be van állítva, változatlan marad.",
+      "Az a cím, amelyet csak a Clients számára csatlakoztatott, a privát postafiókja is lehet. Írja be az <strong>E-mail csatlakoztatása</strong> ablakban, és válassza a <strong>Használat privát postafiókomként</strong> lehetőséget. A Nessie a már meglévő jelszót használja, a Clients-csatorna pedig változatlan marad."
     ]
   },
   "recovery": {
