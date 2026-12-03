@@ -21,6 +21,12 @@ agent, active trigger and kickoff to remain live. Removing the Computers grant
 fences subsequent commands. A candidate for another run, work record or human
 cannot be substituted. A failed machine does not prevent another from binding.
 
+On a local installation, the worker and daemon check the ticket agent against
+the run's original authorization and the pairing owner captured on its
+`mcp.call` binding. The command retains the ticket agent as its actor. Session
+lists stay within the ticket namespace, and commands targeting an existing
+session require its recorded computer, owner and ticket context.
+
 Each bound machine has its own toolset and ticket coding scope. Capabilities and
 coding roots come from that computer's reviewed descriptor. The agent can select
 among available authorized machines. Ticket work retains its disclosure controls:

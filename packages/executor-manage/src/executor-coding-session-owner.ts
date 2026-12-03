@@ -9,6 +9,7 @@ import {
 import { prepareExecutorPrivateSessionOwner, consumeExecutorPrivateSessionOwner, executorPrivateOwnerReceiptMatches,
   type PreparedExecutorPrivateSessionOwner } from './executor-private-session-owner.js'
 
+import { isLocalTicketAgent, localTicketCodingOwner, assertLocalTicketCodingOperation } from './executor-local-ticket-coding.js'
 import { EXECUTOR_ERROR_CODES, ExecutorError } from './executor-errors.js'
 import {
   isStandingBinding,
@@ -141,7 +142,7 @@ export const assertExecutorMcpCallPayload = async (
   const binding = await prisma.executorBinding.findUnique({
     where: { id: bindingId },
     select: {
-      humanAuthority: true,
+      humanAuthority: true, runId: true,
       codingSessionOwnerKey: true,
       originalOwnerGeneration: true,
       candidateHandleDigest: true,
@@ -174,6 +175,19 @@ export const assertExecutorMcpCallPayload = async (
   const contextId = await standingBindingContextId(prisma, binding)
   const refusal = await standingStartRefusal(prisma, binding, payload)
   if (refusal) throw new ExecutorError(EXECUTOR_ERROR_CODES.COMMAND_PAYLOAD_INVALID, refusal)
+  // Consume the captured owner only inside this binding's reviewed bridge. Command attribution stays with the agent.
+  const args = isRecord(payload.args) ? payload.args : {}
+  if (codingSessionsServer && args.server === codingSessionsServer && actorContext && isLocalTicketAgent(actorContext)) {
+    if (payload.runId !== binding.runId || binding.ticketWorkId !== actorContext.actionContext.ticketWorkId) {
+      throw ownerOnlyRefusal(binding.executor)
+    }
+    const access = await localTicketCodingOwner(prisma, actorContext, { bindingId, runId: binding.runId,
+      executorId: binding.executorId })
+    await assertLocalTicketCodingOperation(prisma, access, actorContext.actionContext.ticketWorkId, args)
+    assertExecutorMcpCallAllowed({ originalOwner: access, codingSessionsServer, executor: binding.executor,
+      operationKey: binding.operationKey, owner: access.owner }, payload)
+    return
+  }
   const receipt = actorContext
     ? await prepareExecutorPrivateSessionOwner(prisma, actorContext, binding.executorId) : null
   const original = actorContext
