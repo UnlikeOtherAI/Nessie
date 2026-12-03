@@ -1,6 +1,7 @@
 import {
   AgentTriggerStatusSchema,
   AgentTriggerTypeSchema,
+  AgentTriggerVisibilitySchema,
   CreateAgentTriggerBodySchema as BaseCreateAgentTriggerBodySchema,
   ChannelIdSchema,
   RunIdSchema,
@@ -53,6 +54,9 @@ export const UpdateAgentTriggerBodySchema = z.object({
   description: z.string().min(1).nullable().optional(),
   enabled: z.boolean().optional(),
   status: AgentTriggerStatusSchema.optional(),
+  // Changes whose the trigger is, and so whose access its runs have: the
+  // person saving it becomes its owner (private) or its payer (team).
+  visibility: AgentTriggerVisibilitySchema.optional(),
   config: z.record(z.unknown()).optional(),
   nextRunAt: TimestampSchema.nullable().optional(),
   targetChannelId: ChannelIdSchema.nullable().optional(),

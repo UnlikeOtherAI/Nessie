@@ -173,6 +173,7 @@ export const useCreateAgentTrigger = () => {
       nextRunAt?: string
       targetChannelId?: string
       targetThreadId?: string
+      visibility?: AgentTriggerRecord['visibility']
     }) =>
       apiClient.post<AgentTriggerRecord>(`/api/agents/${input.agentId}/triggers`, {
         type: input.type,
@@ -180,6 +181,7 @@ export const useCreateAgentTrigger = () => {
         name: input.name,
         description: input.description,
         enabled: input.enabled,
+        visibility: input.visibility,
         config: input.config,
         nextRunAt: input.nextRunAt,
         targetChannelId: input.targetChannelId,
@@ -256,6 +258,7 @@ export const useUpdateTrigger = () => {
       nextRunAt?: string | null
       targetChannelId?: string | null
       targetThreadId?: string | null
+      visibility?: AgentTriggerRecord['visibility']
     }) => {
       const { triggerId, ...body } = input
       return apiClient.put<SavedAgentTrigger>(`/api/triggers/${triggerId}`, body)

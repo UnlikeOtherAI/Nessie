@@ -41,6 +41,18 @@ const untilField = z
   .optional()
   .describe('An ISO 8601 time after which it never runs again.')
 
+/**
+ * Whose a trigger is, as the agent tools describe their `visibility` argument
+ * (docs/standards/trigger-visibility.md). Beside the config union rather than
+ * in it: it is one choice for the trigger, not a setting of a type.
+ */
+export const TRIGGER_VISIBILITY_RULE =
+  '"private": only the person asking sees the trigger, and its runs act as them, with their access to files '
+  + 'and connected accounts. "team": everybody who can use the agent sees it, and its runs act as the agent, '
+  + 'with the access the agent has in the team. Left out, a schedule is private and anything else is team. '
+  + 'Chosen for manual, scheduled, interval, webhook and open event triggers; a ticket, document or catalogue '
+  + 'event trigger is always team, and a trigger of the Personal Assistant or of a private agent is always private.'
+
 export const ManualTriggerConfigSchema = z
   .object({ prompt: promptField })
   .passthrough()
@@ -55,7 +67,7 @@ export const ScheduledTriggerConfigSchema = z
     prompt: promptField,
   })
   .passthrough()
-  .describe('Runs on a cron schedule, as the person who created it.')
+  .describe('Runs on a cron schedule.')
 
 export const IntervalTriggerConfigSchema = z
   .object({
@@ -64,7 +76,7 @@ export const IntervalTriggerConfigSchema = z
     prompt: promptField,
   })
   .passthrough()
-  .describe('Runs every so many minutes, as the person who created it.')
+  .describe('Runs every so many minutes.')
 
 export const WebhookTriggerConfigSchema = z
   .object({ prompt: promptField })

@@ -59,6 +59,16 @@
     "figureAlt": "Ustvarjanje sprožilca: urnik Cron, ki se ponavlja ob delavnikih ob 9:00 v časovnem pasu Europe/London",
     "figureCaption": "Urnik: kdaj se ponovi, v katerem časovnem pasu in ali tihi zagoni ostanejo tihi."
   },
+  "visibility": {
+    "title": "Zasebno ali za vso ekipo",
+    "items": [
+      "Ko skupnemu agentu dodate sprožilec, vas polje <strong>Komu je namenjen</strong> vpraša, ali je <strong>Zaseben</strong> ali <strong>Za vso ekipo</strong>. Nov urnik se začne kot zaseben; webhook, dogodek ali ročni sprožilec se začne kot ekipni. Izbiro lahko pozneje spremenite v urejevalniku sprožilca.",
+      "<strong>Zaseben</strong> — sprožilec vidite samo vi in samo vi ga lahko spreminjate. Deluje v vašem imenu, zato lahko agent uporablja datoteke in povezane račune, do katerih imate dostop vi.",
+      "<strong>Za vso ekipo</strong> — sprožilec vidi vsak, ki lahko uporablja agenta. Deluje z agentovim lastnim dostopom v ekipi, nikoli z vašimi osebnimi datotekami. To velja za samodejne zagone. Ko kliknete Zaženi, se uporabijo vaša dovoljenja za dostop.",
+      "Vsak seznam sprožilcev prikazuje ekipne sprožilce in vaše zasebne. Zasebnega sprožilca ne vidi nihče drug, niti lastnik ali skrbnik organizacije.",
+      "Sprožilci Osebnega pomočnika so vedno zasebni. Sprožilci <strong>Sprememba naloge</strong> in <strong>Sprememba dokumenta</strong> so vedno za vso ekipo."
+    ]
+  },
   "chat": {
     "title": "Načrtovanje iz pogovora",
     "items": [
@@ -75,7 +85,7 @@
       "Urnik, nastavljen za enkratni zagon, se po poteku časa premakne pod <strong>Opravljeno</strong>: ena vrstica s tem, kdaj je tekel in kako se je končal. Pritisnite vrstico, da jo odprete. Če ga želite znova zagnati, na njegovi strani pritisnite <strong>Uredi</strong> in vnesite nov čas; vrne se med žive urnike.",
       "Na zavihku <strong>Sprožilci</strong> agenta so živi sprožilci vedno vsi prikazani nad opravljenimi. Seznam opravljenih je razdeljen na strani; strani menjate spodaj. V <strong>Avtomatizacijah</strong> jih filter <strong>Opravljeno</strong> prikaže za celo ekipo.",
       "Brisanje sprožilca za naloge ohrani zgodovino dela. Po nadaljevanju odprite že dodeljeno nalogo in ob sprožilcu izberite »Zaženi zdaj«. Dodelitve med premorom ne zaženejo dela samodejno.",
-      "Ko se urnik sam ustavi, njegova stran pove, zakaj in kaj storiti. Ko odpravite vzrok, <strong>Ponovno odobri</strong> ga znova zažene v vašem imenu."
+      "Ko se urnik sam ustavi, njegova stran pove, zakaj in kaj storiti. Ko odpravite vzrok, <strong>Ponovno odobri</strong> ga znova zažene."
     ]
   },
   "history": {
@@ -114,7 +124,6 @@
   "good": {
     "title": "Dobro je vedeti",
     "items": [
-      "Urnik teče v imenu osebe, ki ga je nastavila, z njenim dostopom. Če oseba zapusti organizacijo, ekipo ali kanal, se urnik ustavi in to pove.",
       "Načrtovani zagon poroča le o izjemah. Če ni novega, lahko agent konča brez objave.",
       "Sprožilci na vašem Osebnem pomočniku so samo vaši in objavljajo le v vašem pogovoru z njim.",
       "Vgrajeni agenti nimajo lastnih sprožilcev; vprašajte svojega Osebnega pomočnika ali enega od svojih agentov.",

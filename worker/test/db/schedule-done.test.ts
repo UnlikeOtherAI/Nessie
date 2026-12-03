@@ -13,7 +13,6 @@ import { assertGlobalQueuesQuiet, runDatabaseTest } from './support.js'
  * Schedule tab is built from — and a new time brings it back.
  */
 
-const EVERYBODY = { authorUserId: null }
 const inAnHour = () => new Date(Date.now() + 60 * 60_000)
 const lineFor = (output: string, id: string): string =>
   output.split('\n').find((line) => line.includes(id)) ?? ''
@@ -22,6 +21,7 @@ runDatabaseTest('a one-off the scheduler has fired is done for the agent and for
   const prisma = new PrismaClient()
   await assertGlobalQueuesQuiet(prisma)
   const s = await seedProjectOperatorWorld(prisma)
+  const holder = { authorUserId: null, viewerUserId: s.ownerId }
   let threadId: string | undefined
   t.after(async () => {
     if (threadId) await prisma.queueJob.deleteMany({ where: { payload: { path: ['threadId'], equals: threadId } } })
@@ -36,7 +36,7 @@ runDatabaseTest('a one-off the scheduler has fired is done for the agent and for
     schedule: { kind: 'once', at: inAnHour().toISOString() } })
   const waiting = await prisma.agentTrigger.findFirstOrThrow({ where: { agentId: s.ctoId } })
   assert.match(lineFor((await runListScheduledTasksTool(context)).outputPreview, waiting.id), /\(thread .*; active, next /)
-  assert.deepEqual((await listDoneAgentTriggers(prisma, s.ctoId, EVERYBODY, {})).data, [])
+  assert.deepEqual((await listDoneAgentTriggers(prisma, s.ctoId, holder, {})).data, [])
 
   await sweepDueScheduledTriggers(prisma, { limit: 10, now: waiting.nextRunAt! })
   const fired = await prisma.agentTrigger.findUniqueOrThrow({ where: { id: waiting.id } })
@@ -47,22 +47,24 @@ runDatabaseTest('a one-off the scheduler has fired is done for the agent and for
   assert.equal(await prisma.agentTriggerDelivery.count({ where: { triggerId: waiting.id } }), 1)
 
   assert.match(lineFor((await runListScheduledTasksTool(context)).outputPreview, waiting.id), /; done, next n\/a\)/)
-  const done = await listDoneAgentTriggers(prisma, s.ctoId, EVERYBODY, {})
+  const done = await listDoneAgentTriggers(prisma, s.ctoId, holder, {})
   assert.deepEqual(done.data.map((record) => [record.id, record.done]), [[waiting.id, true]])
-  assert.deepEqual(await listAgentTriggers(prisma, s.ctoId, EVERYBODY, { state: 'live' }), [])
+  assert.deepEqual((await listDoneAgentTriggers(prisma, s.ctoId, { authorUserId: null }, {})).data, [])
+  assert.deepEqual(await listAgentTriggers(prisma, s.ctoId, holder, { state: 'live' }), [])
 
   // The agent gives it a new time in conversation: it is live again, not a second schedule.
   await runScheduleTaskTool(context, { id: waiting.id, instructions: 'Remind the team about the release.',
     schedule: { kind: 'once', at: inAnHour().toISOString() } })
   assert.match(lineFor((await runListScheduledTasksTool(context)).outputPreview, waiting.id), /; active, next 2/)
-  assert.deepEqual((await listDoneAgentTriggers(prisma, s.ctoId, EVERYBODY, {})).data, [])
-  assert.deepEqual((await listAgentTriggers(prisma, s.ctoId, EVERYBODY, { state: 'live' })).map((record) => record.id),
+  assert.deepEqual((await listDoneAgentTriggers(prisma, s.ctoId, holder, {})).data, [])
+  assert.deepEqual((await listAgentTriggers(prisma, s.ctoId, holder, { state: 'live' })).map((record) => record.id),
     [waiting.id])
 })
 
 runDatabaseTest('finished one-offs do not use up the schedules an agent may hold, and live ones still do', async (t) => {
   const prisma = new PrismaClient()
   const s = await seedProjectOperatorWorld(prisma)
+  const holder = { authorUserId: null, viewerUserId: s.ownerId }
   t.after(() => s.cleanup().then(() => prisma.$disconnect()))
   const context = await operatorContext(prisma, s, s.ownerId, { channelId: s.dmId })
   await runScheduleTaskTool(context, { instructions: 'First reminder', name: 'Reminder 0',
@@ -78,7 +80,7 @@ runDatabaseTest('finished one-offs do not use up the schedules an agent may hold
   await prisma.agentTrigger.createMany({
     data: Array.from({ length: 24 }, (_, index) => ({ ...spent, name: `Reminder ${index + 1}` })),
   })
-  assert.equal((await listDoneAgentTriggers(prisma, s.ctoId, EVERYBODY, {})).meta.total, 25)
+  assert.equal((await listDoneAgentTriggers(prisma, s.ctoId, holder, {})).meta.total, 25)
 
   await runScheduleTaskTool(context, { instructions: 'One more', name: 'Reminder 26',
     schedule: { kind: 'once', at: inAnHour().toISOString() } })

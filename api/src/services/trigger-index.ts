@@ -4,7 +4,7 @@ import { agentInTeamWhere, workflowInstallationInTeamWhere } from '@nessie/db'
 import { buildPage, decodeKeysetCursor, resolvePageLimit,
   type AuthorizedActionContext, type PaginationParams } from '@nessie/schemas'
 import { buildAgentVisibilityWhere, doneOneOffScheduleWhere, liveTriggerWhere,
-  mailRoutingTriggerVisibility, personalAssistantTriggerAuthorWhere } from '@nessie/team-admin'
+  mailRoutingTriggerVisibility, mailRoutingTriggerWhere, personalAssistantTriggerAuthorWhere, visibleTriggerWhere } from '@nessie/team-admin'
 import { mapTriggerRecord, TRIGGER_ADMIN_AUDIENCE } from './trigger-shared.js'
 
 /** The caller's own Personal Assistant triggers (`personal-assistant-triggers.ts` in @nessie/team-admin). */
@@ -35,6 +35,8 @@ export const triggerIndexWhere = (
     { type: 'manual', deliveries: { some: ownManualStartDeliveryWhere({ organizationId, teamId, userId }) } },
     { ...withoutManualStarts, OR: [
         {
+          // The mailbox gate below checks shared mail audiences separately.
+          AND: [{ OR: [visibleTriggerWhere(userId), mailRoutingTriggerWhere] }],
           agent: {
             AND: [agentInTeamWhere(teamId), buildAgentVisibilityWhere({ organizationId, userId })],
             agentKind: 'shared',

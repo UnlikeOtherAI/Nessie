@@ -6,6 +6,7 @@ import { parseSystemHomeKey, type AgentTriggerType, type AuthorizedActionContext
 import { WORKFLOW_TRIGGER_TYPES } from './trigger-type-availability.js'
 import { canReadMailRoutingTrigger, hasMailRoutingTrigger, readMailRoutingViewer }
   from './mail-routing-trigger-access.js'
+import { visibleTriggerWhere } from './trigger-visibility.js'
 
 /**
  * The Personal Assistant's own triggers
@@ -90,15 +91,21 @@ export const isOwnPersonalAssistantChannel = async (
 }
 
 /**
- * Whose triggers on this agent the caller may manage: every one on an agent
- * they can reach (`authorUserId: null`), or on the Personal Assistant only the
- * ones they set up. `null` is no agent of theirs, answered as not found.
+ * Whose triggers on this agent the caller may manage: on an agent they can
+ * reach (`authorUserId: null`), every team-wide one and the private ones that
+ * are their own; on the Personal Assistant only the ones they set up. `null`
+ * is no agent of theirs, answered as not found.
  *
  * The PA arm is decided first and never falls through to the other: it is
- * the one agent whose triggers belong to different people.
+ * the one agent every trigger of which belongs to one person.
  */
 export type AgentTriggerHolder = (
-  | { authorUserId: null }
+  /**
+   * `viewerUserId` is whose private triggers are read with the team-wide ones
+   * (docs/standards/trigger-visibility.md). Left out or null it is nobody's:
+   * a token, an agent, or a caller that forgot reads the team's alone.
+   */
+  | { authorUserId: null; viewerUserId?: string | null }
   /** The PA arm: the author, in the team whose PA conversation the triggers post into. */
   | { authorUserId: string; teamId: string }
 ) & { mailboxRules?: Prisma.AgentTriggerWhereInput }
@@ -114,7 +121,9 @@ export const resolveAgentTriggerHolder = async (
       ? { authorUserId: actorContext.actor.actorId, teamId: selectedTeamIdOf(actorContext.tenant) }
       : null
   }
-  return (await isAgentAccessibleToActor(prisma, actorContext, agentId)) ? { authorUserId: null } : null
+  return (await isAgentAccessibleToActor(prisma, actorContext, agentId))
+    ? { authorUserId: null, viewerUserId: actorContext.actor.actorType === 'user' ? actorContext.actor.actorId : null }
+    : null
 }
 
 /**
@@ -162,13 +171,16 @@ export const isAgentTriggerAccessibleToActor = async (
     const viewer = await readMailRoutingViewer(prisma, { organizationId: actorContext.tenant.organizationId,
       teamId: selectedTeamIdOf(actorContext.tenant), userId: actorContext.actor.actorId }, actorContext)
     if (!viewer || !await canReadMailRoutingTrigger(prisma, viewer, row)) return false
+    if (holder.authorUserId === null) return true
   }
-  if (holder.authorUserId === null) return true
   return (await prisma.agentTrigger.count({
     where: {
       AND: [
         { agentId: trigger.agentId, id: trigger.id },
-        personalAssistantTriggerAuthorWhere(holder.authorUserId, holder.teamId),
+        // Reaching the agent reaches its team-wide triggers; a private one is its owner's alone.
+        holder.authorUserId === null
+          ? visibleTriggerWhere(holder.viewerUserId ?? null)
+          : personalAssistantTriggerAuthorWhere(holder.authorUserId, holder.teamId),
       ],
     },
   })) > 0

@@ -59,6 +59,16 @@
     "figureAlt": "Paleidiklio kūrimas: Cron tvarkaraštis, kartojamas darbo dienomis 9:00 Europe/London laiko juostoje",
     "figureCaption": "Tvarkaraštis: kada jis kartojasi, kurioje laiko juostoje ir ar tyliuosius paleidimus laikyti tyliais."
   },
+  "visibility": {
+    "title": "Privatus arba visai komandai",
+    "items": [
+      "Kai pridedate paleidiklį bendrai naudojamam agentui, laukas <strong>Kam jis skirtas</strong> prašo pasirinkti <strong>Privatus</strong> arba <strong>Visai komandai</strong>. Naujas tvarkaraštis pradedamas kaip privatus; webhook, įvykis ar rankinis paleidiklis pradedamas kaip komandos. Pasirinkimą vėliau galite pakeisti paleidiklio redaktoriuje.",
+      "<strong>Privatus</strong> — paleidiklį matote tik jūs ir tik jūs galite jį keisti. Jis veikia jūsų vardu, todėl agentas gali naudoti failus ir susietas paskyras, prie kurių prieigą turite jūs.",
+      "<strong>Visai komandai</strong> — paleidiklį mato visi, kurie gali naudotis agentu. Jis veikia su paties agento prieiga komandoje ir niekada su jūsų asmeniniais failais. Tai taikoma automatiniams paleidimams. Paspaudus Vykdyti, naudojamos jūsų prieigos teisės.",
+      "Kiekviename paleidiklių sąraše rodomi komandos paleidikliai ir jūsų privatūs paleidikliai. Privataus paleidiklio nemato niekas kitas, net organizacijos savininkas ar administratorius.",
+      "Asmeninio asistento paleidikliai visada yra privatūs. Paleidikliai <strong>Užduoties pokytis</strong> ir <strong>Dokumento pokytis</strong> visada skirti visai komandai."
+    ]
+  },
   "chat": {
     "title": "Planuokite iš pokalbio",
     "items": [
@@ -75,7 +85,7 @@
       "Vienkartinis tvarkaraštis, kai jo laikas praėjo, perkeliamas į <strong>Atlikta</strong>: viena eilutė, kurioje nurodyta, kada jis vykdytas ir kaip baigėsi. Paspauskite eilutę, kad ją atidarytumėte. Norėdami paleisti jį dar kartą, puslapyje paspauskite <strong>Redaguoti</strong> ir nustatykite naują laiką; tada jis grįš tarp aktyvių tvarkaraščių.",
       "Agento skirtuke <strong>Paleidikliai</strong> aktyvūs paleidikliai visada rodomi visi, virš atliktų. Atliktų sąrašas skirstomas į puslapius, o puslapius keičiate apačioje. Skiltyje <strong>Automatizavimas</strong> filtras <strong>Atlikta</strong> parodo juos visai komandai.",
       "Ištrynus užduoties paleidiklį, darbo istorija išsaugoma. Atnaujinę paleidiklį atverkite jau priskirtą užduotį ir šalia jo pasirinkite „Vykdyti dabar“. Per pauzę atlikti priskyrimai darbo automatiškai nepradeda.",
-      "Kai tvarkaraštis sustoja pats, jo puslapyje parašyta, kodėl ir ką daryti. <strong>Iš naujo autorizuoti</strong> paleidžia jį iš naujo jūsų vardu, kai ištaisote priežastį."
+      "Kai tvarkaraštis sustoja pats, jo puslapyje parašyta, kodėl ir ką daryti. <strong>Iš naujo autorizuoti</strong> paleidžia jį iš naujo, kai ištaisote priežastį."
     ]
   },
   "history": {
@@ -114,7 +124,6 @@
   "good": {
     "title": "Verta žinoti",
     "items": [
-      "Tvarkaraštis paleidžiamas kaip asmuo, kuris jį nustatė, su jo prieigomis. Jei jis palieka organizaciją, komandą ar kanalą, tvarkaraštis sustoja ir apie tai praneša.",
       "Suplanuotas paleidimas praneša tik apie išimtis. Kai naujienų nėra, agentas gali baigti darbą nieko neskelbdamas.",
       "Jūsų Asmeninio asistento paleidikliai priklauso tik jums ir skelbia tik jūsų pokalbyje su juo.",
       "Įmontuoti agentai savo paleidiklių neturi; vietoj to paklauskite savo Asmeninio asistento ar vieno iš savo agentų.",

@@ -18,7 +18,8 @@ import {
   isJsonRecord,
   loadLedgerIdentitySettings,
 } from '@nessie/runtime'
-import { readSentryWebhookSettings, type AgentTriggerType, type AuthorizedActionContext } from '@nessie/schemas'
+import { HumanAuthorizationOriginSchema, readSentryWebhookSettings, type AgentTriggerType,
+  type AuthorizedActionContext } from '@nessie/schemas'
 import type { AgentTriggerRecord } from '../contracts/triggers.js'
 const ledgerSigningConfigured = loadLedgerIdentitySettings() !== null
 
@@ -102,13 +103,17 @@ export const reauthorizeAgentTrigger = async (
   // Assistant trigger, whose fires act as its author whatever wakes them.
   const isScheduler = SCHEDULER_TRIGGER_TYPES.includes(trigger.type as AgentTriggerType)
   const sentry = trigger.type === 'webhook' && readSentryWebhookSettings(trigger.config) !== null
-  const storedOrigin = extractTriggerLaunchOrigin(
-    isJsonRecord(trigger.config) ? trigger.config : null,
-  )
+  const storedConfig = isJsonRecord(trigger.config) ? trigger.config : null
+  const launchOrigin = extractTriggerLaunchOrigin(storedConfig)
+  // A team-wide trigger acts as nobody; the identity that goes stale is its
+  // payer's, the person who armed it (docs/standards/trigger-visibility.md).
+  const payer = !launchOrigin && (isScheduler || trigger.type === 'webhook' || trigger.type === 'event')
+    ? HumanAuthorizationOriginSchema.safeParse(storedConfig?.['authorizerOrigin']) : null
+  const storedOrigin = launchOrigin ?? (payer?.success ? payer.data : null)
   if (!isScheduler && !storedOrigin) {
     return failure(
       'TRIGGER_NOT_REAUTHORIZABLE',
-      'Only scheduled, interval, Sentry and Personal Assistant triggers carry a launch identity.',
+      'This trigger has no saved identity to reauthorize.',
       409,
     )
   }
@@ -186,6 +191,8 @@ export const reauthorizeAgentTrigger = async (
     && captured.launchOrigin.teamId === storedOrigin.teamId
   if (sentry && !sameTeam) return failure('TRIGGER_TEAM_CHANGED',
     'A Sentry trigger must stay in its original organization and team.', 409)
+  if (payer?.success && !sameTeam) return failure('TRIGGER_TEAM_CHANGED',
+    'Switch to the team where this trigger was set up to reauthorize it.', 409)
   if (input.takeOver && !input.isOrganizationAdmin) {
     return failure(
       'TRIGGER_REAUTHORIZE_FORBIDDEN',
@@ -199,7 +206,8 @@ export const reauthorizeAgentTrigger = async (
     if (!isCreator) {
       return failure(
         'TRIGGER_REAUTHORIZE_FORBIDDEN',
-        'This schedule belongs to somebody else. Take it over explicitly to run it as yourself.',
+        payer?.success ? 'Somebody else authorized this trigger. Take over its authorization to rearm it.'
+          : 'This schedule belongs to somebody else. Take it over explicitly to run it as yourself.',
         403,
       )
     }
@@ -214,8 +222,9 @@ export const reauthorizeAgentTrigger = async (
   }
 
   // The identity is only as good as the reach it implies: whoever the schedule
-  // will now run as must still be able to read the room it posts into.
-  if (trigger.targetChannelId) {
+  // will now run as must still be able to read the room it posts into. A
+  // team-wide schedule runs as the agent, which is in that room already.
+  if (launchOrigin && trigger.targetChannelId) {
     const channel = await getChannelIfMember(
       prisma,
       captured.launchOrigin.userId,
@@ -250,18 +259,20 @@ export const reauthorizeAgentTrigger = async (
     )
   }
 
-  const restamped = {
-    ...config,
-    createdByUserId: captured.launchOrigin.userId,
-    launchOrigin: {
-      ...(input.takeOver
-        ? captured.launchOrigin
-        : { ...storedOrigin, uoaIdentity: captured.launchOrigin.uoaIdentity }),
-    },
+  const refreshed = {
+    ...(input.takeOver
+      ? captured.launchOrigin
+      : { ...storedOrigin, uoaIdentity: captured.launchOrigin.uoaIdentity }),
   }
+  // The same key it was read from: a private trigger keeps acting as a
+  // person, a team-wide one keeps acting as the agent under a payer.
+  const restamped = launchOrigin
+    ? { ...config, createdByUserId: captured.launchOrigin.userId, launchOrigin: refreshed }
+    : { ...config, authorizerOrigin: refreshed }
   // Reauthorizing is the person approving the schedule's current work as theirs, by their own act: the
   // creator again, or whoever takes it over. A schedule another person changed carries them from here on.
-  const nextConfig = isScheduler && approvesAsCarriedPerson(input.actorContext, captured.launchOrigin.userId)
+  const nextConfig = launchOrigin && isScheduler
+    && approvesAsCarriedPerson(input.actorContext, captured.launchOrigin.userId)
     ? stampCarriedAuthority(restamped, captured.launchOrigin.userId,
       { targetChannelId: trigger.targetChannelId, targetThreadId: trigger.targetThreadId }) : restamped
 
@@ -287,7 +298,8 @@ export const reauthorizeAgentTrigger = async (
         status: 'active',
       },
       where: { id: trigger.id, status: 'needs_reauthorization',
-        healthRevision: input.expectedHealthRevision ?? trigger.healthRevision, healthReason: trigger.healthReason },
+        healthRevision: input.expectedHealthRevision ?? trigger.healthRevision, healthReason: trigger.healthReason,
+        config: { equals: trigger.config as Prisma.InputJsonValue } },
     })
     if (claimed.count && sentry) await rearmSentryWebhookDeliveries(tx, trigger.id)
     return claimed

@@ -59,6 +59,16 @@
     "figureAlt": "Vytváranie spúšťača: Cron plán, ktorý sa opakuje v pracovné dni o 9:00 v časovom pásme Europe/London",
     "figureCaption": "Plán: kedy sa opakuje, v akom časovom pásme a či tiché behy zostávajú tiché."
   },
+  "visibility": {
+    "title": "Súkromný alebo pre celý tím",
+    "items": [
+      "Keď pridávate spúšťač zdieľanému agentovi, pole <strong>Pre koho je</strong> sa pýta, či je <strong>Súkromný</strong> alebo <strong>Pre celý tím</strong>. Nový plán začína ako súkromný; webhook, udalosť alebo manuálny spúšťač začína ako tímový. Voľbu môžete neskôr zmeniť v editore spúšťača.",
+      "<strong>Súkromný</strong> — spúšťač vidíte len vy a len vy ho môžete meniť. Beží vo vašom mene, takže agent môže používať súbory a prepojené účty, ku ktorým máte prístup vy.",
+      "<strong>Pre celý tím</strong> — spúšťač vidí každý, kto môže agenta používať. Beží s vlastným prístupom agenta v tíme, nikdy s vašimi osobnými súbormi. Platí to pre automatické spustenia. Keď kliknete na Spustiť, použijú sa vaše prístupové práva.",
+      "Každý zoznam spúšťačov ukazuje tímové spúšťače a vaše súkromné. Súkromný spúšťač nevidí nikto iný, ani vlastník alebo správca organizácie.",
+      "Spúšťače Osobného asistenta sú vždy súkromné. Spúšťače <strong>Zmena tiketu</strong> a <strong>Zmena dokumentu</strong> sú vždy pre celý tím."
+    ]
+  },
   "chat": {
     "title": "Naplánujte z konverzácie",
     "items": [
@@ -75,7 +85,7 @@
       "Plán nastavený na jednorazové spustenie sa po uplynutí svojho času presunie pod <strong>Hotovo</strong>: jeden riadok s tým, kedy bežal a ako skončil. Stlačením riadku ho otvoríte. Ak ho chcete spustiť znova, na jeho stránke stlačte <strong>Upraviť</strong> a zadajte nový čas; vráti sa medzi živé plány.",
       "Na karte <strong>Spúšťače</strong> agenta sa živé spúšťače vždy zobrazia všetky, nad tými hotovými. Zoznam hotových je stránkovaný; prepínajte strany dole. V <strong>Automatizáciách</strong> filter <strong>Hotovo</strong> ich zobrazí pre celý tím.",
       "Odstránením spúšťača úloh sa zachová história práce. Po obnovení otvorte už priradenú úlohu a vedľa spúšťača vyberte „Spustiť teraz“. Priradenia počas pozastavenia nespúšťajú prácu automaticky.",
-      "Keď sa plán zastaví sám, jeho stránka hovorí prečo a čo máte urobiť. <strong>Znovu autorizovať</strong> ho spustí znova ako vás, keď odstránite príčinu."
+      "Keď sa plán zastaví sám, jeho stránka hovorí prečo a čo máte urobiť. <strong>Znovu autorizovať</strong> ho spustí znova, keď odstránite príčinu."
     ]
   },
   "history": {
@@ -114,7 +124,6 @@
   "good": {
     "title": "Dobré vedieť",
     "items": [
-      "Plán beží ako osoba, ktorá ho nastavila, a s jej prístupom. Ak túto osobu opustí organizáciu, tím alebo kanál, plán sa zastaví a oznámi to.",
       "Naplánovaný beh hlási výnimky. Keď nie je nič nové, agent môže skončiť bez zverejnenia.",
       "Spúšťače vášho Osobného asistenta sú len vaše a zverejňujú iba vo vašej konverzácii s ním.",
       "Vstavaní agenti nemajú vlastné spúšťače; opýtajte sa svojho Osobného asistenta alebo niektorého zo svojich agentov.",

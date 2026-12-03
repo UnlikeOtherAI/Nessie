@@ -59,6 +59,16 @@
     "figureAlt": "Triggerin luominen: Cron-aikataulu, joka toistuu arkisin kello 9:00 aikavyöhykkeellä Europe/London",
     "figureCaption": "Aikataulu: milloin se toistuu, missä aikavyöhykkeessä ja pysyvätkö hiljaiset ajot hiljaisina."
   },
+  "visibility": {
+    "title": "Yksityinen vai koko tiimin",
+    "items": [
+      "Kun lisäät triggerin jaetulle agentille, <strong>Kenelle se on</strong> pyytää valitsemaan <strong>Yksityinen</strong> tai <strong>Koko tiimi</strong>. Uusi aikataulu alkaa yksityisenä; webhook, tapahtuma tai manuaalinen triggeri alkaa koko tiimin triggerinä. Voit muuttaa valintaa myöhemmin triggerin muokkaimessa.",
+      "<strong>Yksityinen</strong> — vain sinä näet triggerin ja vain sinä voit muuttaa sitä. Se toimii sinun nimissäsi, joten agentti voi käyttää tiedostoja ja yhdistettyjä tilejä, joihin sinulla on pääsy.",
+      "<strong>Koko tiimi</strong> — triggerin näkevät kaikki, jotka voivat käyttää agenttia. Se toimii agentin omilla oikeuksilla tiimissä, ei koskaan henkilökohtaisilla tiedostoillasi. Tämä koskee automaattisia suorituksia. Kun painat Suorita, käytetään omia käyttöoikeuksiasi.",
+      "Jokainen triggerilista näyttää koko tiimin triggerit ja omat yksityiset triggerisi. Kukaan muu ei näe yksityistä triggeriä, ei edes organisaation omistaja tai ylläpitäjä.",
+      "Personal Assistant -avustajan triggerit ovat aina yksityisiä. Triggerit <strong>Tiketin muutos</strong> ja <strong>Dokumentin muutos</strong> ovat aina koko tiimin."
+    ]
+  },
   "chat": {
     "title": "Aikatauluta keskustelusta",
     "items": [
@@ -75,7 +85,7 @@
       "Kertaluonteinen aikataulu siirtyy kohtaan <strong>Valmiit</strong>, kun sen aika on mennyt: yksi rivi, jossa näkyy, milloin se ajettiin ja miten se päättyi. Avaa rivi painamalla sitä. Ajaaksesi sen uudelleen paina sen sivulla <strong>Muokkaa</strong> ja anna uusi aika; se palaa aktiivisten aikataulujen joukkoon.",
       "Agentin <strong>Triggerit</strong>-välilehdellä aktiiviset triggerit näkyvät aina kaikki, valmiiden yläpuolella. Valmiiden luettelo on jaettu sivuihin; vaihda sivua alareunassa. Kohdassa <strong>Automaatiot</strong> <strong>Valmiit</strong>-suodatin näyttää ne koko tiimille.",
       "Tiketin käynnistimen poistaminen säilyttää työhistorian. Kun käynnistin on otettu uudelleen käyttöön, avaa jo osoitettu tiketti ja valitse käynnistimen vierestä Suorita nyt. Tauon aikana osoitetut tiketit eivät käynnisty automaattisesti.",
-      "Kun aikataulu pysähtyy itsestään, sen sivu kertoo syyn ja sen, mitä tehdä. <strong>Valtuuta uudelleen</strong> käynnistää sen uudelleen sinun nimissäsi, kun olet korjannut syyn."
+      "Kun aikataulu pysähtyy itsestään, sen sivu kertoo syyn ja sen, mitä tehdä. <strong>Valtuuta uudelleen</strong> käynnistää sen uudelleen, kun olet korjannut syyn."
     ]
   },
   "history": {
@@ -114,7 +124,6 @@
   "good": {
     "title": "Hyvä tietää",
     "items": [
-      "Aikataulu ajetaan sen asettaneen henkilön nimissä ja tämän käyttöoikeuksilla. Jos hän lähtee organisaatiosta, tiimistä tai kanavalta, aikataulu pysähtyy ja kertoo siitä.",
       "Aikataulutettu ajo raportoi poikkeuksista. Kun uutta ei ole, agentti voi päättyä kirjoittamatta mitään.",
       "Personal Assistant -avustajasi triggerit ovat vain sinun, ja ne kirjoittavat vain omaan keskusteluusi avustajan kanssa.",
       "Sisäänrakennetuilla agenteilla ei ole omia triggereitä; pyydä niitä Personal Assistantiltasi tai jonkin omasi agentin kautta.",

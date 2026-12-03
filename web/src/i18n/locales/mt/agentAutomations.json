@@ -59,6 +59,16 @@
     "figureAlt": "Ħolqien ta’ trigger: skeda Cron li tirrepeti fil-ġranet tax-xogħol fid-9:00 fiż-żona Europe/London",
     "figureCaption": "Skeda: meta tirrepeti, f’liema żona taż-żmien, u jekk it-tmexxijiet ta’ bil-kwiet jibqgħu bil-kwiet."
   },
+  "visibility": {
+    "title": "Privat jew għat-tim kollu",
+    "items": [
+      "Meta żżid trigger ma’ aġent kondiviż, <strong>Għal min hu</strong> jitolbok tagħżel <strong>Privat</strong> jew <strong>Għat-tim kollu</strong>. Skeda ġdida tibda bħala privata; webhook, avveniment jew trigger manwali jibda bħala tat-tim. Tista’ tbiddel l-għażla aktar tard fl-editur tat-trigger.",
+      "<strong>Privat</strong> — int biss tara t-trigger u int biss tista’ tbiddlu. Jaħdem f’ismek, għalhekk l-aġent jista’ juża l-fajls u l-kontijiet konnessi li għandek aċċess għalihom int.",
+      "<strong>Għat-tim kollu</strong> — kull min jista’ juża l-aġent jara t-trigger. Jaħdem bl-aċċess tal-aġent stess fit-tim, qatt bil-fajls personali tiegħek. Dan japplika għat-tħaddim awtomatiku. Meta tagħfas Ħaddem, jintużaw il-permessi ta’ aċċess tiegħek.",
+      "Kull lista ta’ triggers turi dawk tat-tim u dawk privati tiegħek. Ħadd ieħor ma jara trigger privat, lanqas sid tal-organizzazzjoni jew amministratur.",
+      "It-triggers tal-Assistent Personali huma dejjem privati. It-triggers <strong>Bidla fil-biljett</strong> u <strong>Bidla fid-dokument</strong> huma dejjem għat-tim kollu."
+    ]
+  },
   "chat": {
     "title": "Oħloq skeda minn konversazzjoni",
     "items": [
@@ -75,7 +85,7 @@
       "Skeda stabbilita biex tmexxi darba biss tmur taħt <strong>Lest</strong> meta jgħaddi l-ħin tagħha: linja waħda b’meta mexxiet u kif spiċċat. Agħfas il-linja biex tiftaħha. Biex terġa’ tmexxiha, agħfas <strong>Editja</strong> fuq il-paġna tagħha u agħtiha ħin ġdid; terġa’ tmur fost l-iskedi attivi.",
       "Fit-tab <strong>Triggers</strong> ta’ aġent dejjem jidhru t-triggers li għadhom attivi kollha, fuq dawk lesti. Il-lista tal-lesti hija mqassma f’paġni; ibdel il-paġna fil-qiegħ. F’<strong>Awtomazzjonijiet</strong>, il-filtru <strong>Lest</strong> juri dawn għat-tim kollu.",
       "Meta tħassar skattatur tal-biljetti, l-istorja tax-xogħol tinżamm. Wara li terġa’ tattiva l-iskattatur, iftaħ il-biljett diġà assenjat u agħżel Ħaddem issa maġenbu. Assenjazzjonijiet waqt il-pawża ma jibdewx ix-xogħol awtomatikament.",
-      "Meta skeda tieqaf waħedha, il-paġna tagħha tgħid għaliex u x’għandek tagħmel. <strong>Erġa’ awtorizza</strong> jerġa’ jibdiha bħalek wara li tkun issewwiet il-kawża."
+      "Meta skeda tieqaf waħedha, il-paġna tagħha tgħid għaliex u x’għandek tagħmel. <strong>Erġa’ awtorizza</strong> jerġa’ jibdiha wara li tkun issewwiet il-kawża."
     ]
   },
   "history": {
@@ -114,7 +124,6 @@
   "good": {
     "title": "Affarijiet utli li jridu jkunu magħrufa",
     "items": [
-      "Skeda taħdem bħala l-persuna li waqqafha, bl-aċċess tagħha. Jekk titlaq mill-organizzazzjoni, mit-tim jew mill-kanal, tieqaf u jgħid hekk.",
       "Tmexxija skedata tirrapporta biss meta jkun hemm eċċezzjoni. Meta ma jkun hemm xejn ġdid, l-aġent jista’ jispiċċa mingħajr ma jippubblika.",
       "Triggers fuq l-Assistent Personali tiegħek huma tiegħek biss u jippubblikaw biss fil-konversazzjoni tiegħek magħhom.",
       "L-aġenti integrati ma għandhom l-ebda trigger tagħhom stess; staqsi lill-Personal Assistant tiegħek jew lil wieħed mill-aġenti tiegħek minflok.",

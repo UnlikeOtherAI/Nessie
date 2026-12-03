@@ -16,8 +16,8 @@ import { agentId, withAgents } from './agents.js'
  * Each calls the function the Triggers tab's routes call
  * (`agent-trigger-writes.ts`): an organisation owner or admin manages an
  * ordinary agent's triggers, a person their own Personal Assistant's. A
- * schedule fires as the person who created it. A webhook's signing secret is
- * typed by a person and never passes through here.
+ * private trigger fires as its owner. A webhook's signing secret is typed
+ * by a person and never passes through here.
  */
 
 const triggerId = z.string().uuid().describe('A trigger id from nessie_agent_triggers_list.')
@@ -35,7 +35,8 @@ export const agentTriggerTools = (): McpToolDefinition[] => [
   {
     name: 'nessie_agent_triggers_list', title: 'List an agent\'s triggers', effect: 'read',
     description: 'List what wakes an agent, as its Triggers tab shows it: each trigger\'s type, name, whether it '
-      + 'is on, its settings, where it posts and when it next runs. Set live to leave out finished one-off schedules.',
+      + 'is on, who it is for, its settings, where it posts and when it next runs. '
+      + 'Set live to leave out finished one-off schedules.',
     inputSchema: { agentId, live: z.boolean().optional() },
     run: (context, input) => withAgents(context, 'agents_read', async (runtime, actor) => {
       const id = agentId.parse(input.agentId)
@@ -47,7 +48,8 @@ export const agentTriggerTools = (): McpToolDefinition[] => [
   {
     name: 'nessie_agent_trigger_create', title: 'Add a trigger to an agent', effect: 'write',
     description: 'Add a trigger that wakes an agent, as its Triggers tab does: a schedule or interval, a webhook, '
-      + 'an event, or a ticket or document change. ' + CONFIG_HELP + ' A schedule runs as this person.',
+      + 'an event, or a ticket or document change. Private triggers run as their owner and team-wide triggers '
+      + 'run as the agent. ' + CONFIG_HELP,
     inputSchema: { agentId, ...createShape },
     run: (context, input) => withAgents(context, 'agents_write', async (runtime, actor) => {
       const { agentId: raw, ...body } = input
@@ -63,16 +65,17 @@ export const agentTriggerTools = (): McpToolDefinition[] => [
   {
     name: 'nessie_agent_trigger_update', title: 'Change an agent\'s trigger', effect: 'write',
     description: 'Change a trigger, as its row on the Triggers tab does: its name, description, whether it is on, '
-      + 'its settings, where it posts or when it next runs. Omit a field to keep it; null clears an optional one. '
+      + 'who it is for, its settings, where it posts or when it next runs. Omit a field to keep it. '
+      + 'Use null to clear an optional field. '
       + CONFIG_HELP,
     inputSchema: { triggerId, ...updateShape },
     run: (context, input) => withAgents(context, 'agents_write', async (runtime, actor) => {
       const { triggerId: raw, ...body } = input
-      const { scope } = await admitAgentTriggerChange(runtime.triggers, actor, triggerId.parse(raw))
+      const admitted = await admitAgentTriggerChange(runtime.triggers, actor, triggerId.parse(raw))
       const parsed = UpdateBodySchema.safeParse(body)
       if (!parsed.success) return { code: 'VALIDATION_ERROR', error: 'The change is not valid.',
         details: parsed.error.issues.map((issue) => ({ path: issue.path.join('.'), message: issue.message })) }
-      const updated = await updateAgentTriggerAsPerson(runtime.triggers, actor, scope, parsed.data)
+      const updated = await updateAgentTriggerAsPerson(runtime.triggers, actor, admitted, parsed.data)
       return { updated: true, trigger: updated }
     }),
   },

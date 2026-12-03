@@ -101,13 +101,13 @@ export const registerTriggerRoutes = (app: FastifyInstance, deps: RouteDeps): vo
 
     const { triggerId } = request.params as { triggerId: string }
     try {
-      const { scope } = await admitAgentTriggerChange(deps, actorContext, triggerId)
+      const admitted = await admitAgentTriggerChange(deps, actorContext, triggerId)
       const body = parseInput(UpdateAgentTriggerBodySchema, request.body, reply)
       if (!body) {
         return reply
       }
-      const updated = await updateAgentTriggerAsPerson(deps, actorContext, scope, body)
-      await publishTicketTriggerChange(deps, scope.organizationId, updated)
+      const updated = await updateAgentTriggerAsPerson(deps, actorContext, admitted, body)
+      await publishTicketTriggerChange(deps, admitted.scope.organizationId, updated)
         .catch((err) => request.log.warn({ err }, 'Could not refresh ticket rule views'))
       // What the save did to a ticket trigger's standing machine access, beside
       // the trigger, so the editor can say it paused access rather than let it

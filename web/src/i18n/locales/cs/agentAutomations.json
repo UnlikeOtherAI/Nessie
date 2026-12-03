@@ -59,6 +59,16 @@
     "figureAlt": "Vytváření spouštěče: plán Cron, který se opakuje ve všední dny v 9:00 v časovém pásmu Europe/London",
     "figureCaption": "Plán: kdy se opakuje, v jakém časovém pásmu a zda tiché běhy zůstávají tiché."
   },
+  "visibility": {
+    "title": "Soukromý, nebo pro celý tým",
+    "items": [
+      "Když přidáváte spouštěč sdílenému agentovi, pole <strong>Pro koho je</strong> se ptá, zda je <strong>Soukromý</strong>, nebo <strong>Pro celý tým</strong>. Nový plán začíná jako soukromý; webhook, událost nebo ruční spouštěč začíná jako týmový. Volbu můžete později změnit v editoru spouštěče.",
+      "<strong>Soukromý</strong> — spouštěč vidíte jen vy a jen vy ho můžete měnit. Běží vaším jménem, takže agent může používat soubory a propojené účty, ke kterým máte přístup vy.",
+      "<strong>Pro celý tým</strong> — spouštěč vidí každý, kdo může agenta používat. Běží s vlastním přístupem agenta v týmu, nikdy s vašimi osobními soubory. To platí pro automatická spuštění. Když kliknete na Spustit, použije se váš přístup.",
+      "Každý seznam spouštěčů ukazuje týmové spouštěče a vaše soukromé. Soukromý spouštěč nevidí nikdo jiný, ani vlastník nebo správce organizace.",
+      "Spouštěče Osobního asistenta jsou vždy soukromé. Spouštěče <strong>Změna úkolu</strong> a <strong>Změna dokumentu</strong> jsou vždy pro celý tým."
+    ]
+  },
   "chat": {
     "title": "Naplánujte si to v konverzaci",
     "items": [
@@ -75,7 +85,7 @@
       "Plán nastavený na jednorázové spuštění se po uplynutí času přesune pod <strong>Hotovo</strong>: jeden řádek s tím, kdy běžel a jak skončil. Stiskněte řádek a otevřete jej. Chcete-li jej spustit znovu, stiskněte na jeho stránce <strong>Upravit</strong> a nastavte nový čas; vrátí se mezi aktivní plány.",
       "Na kartě <strong>Spouštěče</strong> agenta jsou vždy zobrazeny všechny aktivní spouštěče, nad těmi hotovými. Seznam hotových je stránkovaný; přepínejte stránky dole. V <strong>Automatizacích</strong> filtr <strong>Hotovo</strong> zobrazí hotové pro celý tým.",
       "Smazáním spouštěče úkolů zastavíte automatizaci a zachováte historii práce na úkolu. Jiné spouštěče s historií doručení můžete pozastavit. Po obnovení spouštěče otevřete již přiřazený úkol a vedle spouštěče zvolte Spustit nyní. Přiřazení provedená během pozastavení sama práci nespustí.",
-      "Když se plán zastaví sám, jeho stránka uvede proč a co dělat. <strong>Znovu autorizovat</strong> jej spustí znovu jako vás, až odstraníte příčinu."
+      "Když se plán zastaví sám, jeho stránka uvede proč a co dělat. <strong>Znovu autorizovat</strong> jej spustí znovu, až odstraníte příčinu."
     ]
   },
   "history": {
@@ -114,7 +124,6 @@
   "good": {
     "title": "Dobré vědět",
     "items": [
-      "Plán běží pod osobou, která ho nastavila, a s jejím přístupem. Pokud tato osoba opustí organizaci, tým nebo kanál, plán se zastaví a stránka to uvede.",
       "Naplánovaný běh hlásí jen výjimky. Pokud není nic nového, agent může skončit bez zveřejnění zprávy.",
       "Spouštěče u vašeho Osobního asistenta patří jen vám a zveřejňují pouze ve vaší konverzaci s ním.",
       "Vestavění agenti nemají vlastní spouštěče; požádejte místo toho svého Osobního asistenta nebo některého ze svých agentů.",

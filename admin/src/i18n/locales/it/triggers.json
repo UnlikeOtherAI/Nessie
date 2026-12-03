@@ -1097,5 +1097,15 @@
     "setup": "In Sentry, crea un’integrazione interna e attiva i webhook dei problemi (issue). Per ogni evento, attiva anche i webhook degli errori (error). Incolla questo URL nell’integrazione.",
     "invalid": "Scegli un’organizzazione, un progetto, una bacheca, un tipo di ticket e un’epic per ogni progetto Sentry.",
     "secretRequired": "Inserisci il segreto client di Sentry."
+  },
+  "visibility": {
+    "label": "Per chi è",
+    "private": "Privato",
+    "team": "Per tutto il team",
+    "privateHelp": "Solo tu vedi questo trigger. Viene eseguito a tuo nome, quindi l’agente può usare i file e gli account collegati a cui hai accesso tu.",
+    "teamHelp": "Chiunque possa usare questo agente vede l’attivatore. Le esecuzioni automatiche usano i permessi dell’agente in questo team. Se premi Esegui, si applicano i tuoi permessi.",
+    "privateTitle": "Solo tu vedi questo trigger, che viene eseguito con il tuo accesso",
+    "privateFact": "Privato. Lo vedi solo tu e viene eseguito con il tuo accesso ai file e agli account collegati.",
+    "teamFact": "Per tutto il team. Chiunque possa usare l’agente vede l’attivatore. Le esecuzioni automatiche usano i permessi dell’agente."
   }
 }

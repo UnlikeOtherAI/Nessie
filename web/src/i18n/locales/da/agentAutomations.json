@@ -59,6 +59,16 @@
     "figureAlt": "Oprettelse af en trigger: en Cron-plan, der gentages på hverdage kl. 9.00 i tidszonen Europe/London",
     "figureCaption": "En plan: hvornår den gentages, i hvilken tidszone, og om stille kørsler forbliver stille."
   },
+  "visibility": {
+    "title": "Privat eller for hele teamet",
+    "items": [
+      "Når du føjer en trigger til en delt agent, beder <strong>Hvem den er til</strong> dig vælge <strong>Privat</strong> eller <strong>Hele teamet</strong>. En ny plan starter som privat; en webhook, en hændelse eller en manuel trigger starter som teamets. Du kan ændre valget senere i triggerens editor.",
+      "<strong>Privat</strong> — kun du ser triggeren, og kun du kan ændre den. Den kører som dig, så agenten kan bruge de filer og tilknyttede konti, du har adgang til.",
+      "<strong>Hele teamet</strong> — alle, der kan bruge agenten, ser triggeren. Den kører med agentens egen adgang i teamet og aldrig med dine personlige filer. Det gælder for automatiske kørsler. Når du trykker på Kør, bruges dine egne adgangsrettigheder.",
+      "Alle lister over triggere viser teamets triggere og dine egne private. Ingen andre ser en privat trigger, heller ikke en organisationsejer eller administrator.",
+      "En Personlig assistents triggere er altid private. Triggere af typen <strong>Ticketændring</strong> og <strong>Dokumentændring</strong> er altid for hele teamet."
+    ]
+  },
   "chat": {
     "title": "Planlæg fra en samtale",
     "items": [
@@ -75,7 +85,7 @@
       "En plan, der er sat til at køre én gang, flyttes til <strong>Færdig</strong>, når tidspunktet er passeret: én linje med hvornår den kørte, og hvordan den endte. Tryk på linjen for at åbne den. Vil du køre den igen, så tryk på <strong>Rediger</strong> på dens side og angiv et nyt tidspunkt; den kommer så tilbage blandt de aktive planer.",
       "På en agents fane <strong>Triggere</strong> vises de aktive triggere altid alle, over de færdige. Listen over færdige er sideopdelt; skift side nederst. Under <strong>Automatiseringer</strong> viser filteret <strong>Færdig</strong> dem for hele teamet.",
       "Når en sagsudløser slettes, bevares arbejdshistorikken. Når du har genoptaget udløseren, skal du åbne den allerede tildelte sag og vælge Kør nu. Tildelinger under pausen starter ikke arbejdet automatisk.",
-      "Når en plan stopper af sig selv, siger dens side hvorfor og hvad du skal gøre. <strong>Genautorisér</strong> starter den igen som dig, når du har rettet årsagen."
+      "Når en plan stopper af sig selv, siger dens side hvorfor og hvad du skal gøre. <strong>Genautorisér</strong> starter den igen, når du har rettet årsagen."
     ]
   },
   "history": {
@@ -114,7 +124,6 @@
   "good": {
     "title": "Godt at vide",
     "items": [
-      "En plan kører som den person, der satte den op, med hendes adgang. Hvis personen forlader organisationen, teamet eller kanalen, stopper den og siger det.",
       "En planlagt kørsel rapporterer ved undtagelse. Når der ikke er noget nyt, kan agenten afslutte uden at skrive noget.",
       "Triggere på din Personlige assistent er kun dine og skriver kun i din egen samtale med den.",
       "Indbyggede agenter har ikke egne triggere; spørg din Personlige assistent eller en af dine egne agenter i stedet.",
