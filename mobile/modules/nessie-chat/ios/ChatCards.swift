@@ -38,7 +38,9 @@ struct ChatCards: View {
   }
 
   static func needsTextVersion(_ plan: ChatCardCatalogue.Plan) -> Bool {
-    plan.unknown > 0 || plan.components.contains { !Self.draws($0) } || plan.unsupportedIntegration
+    plan.unknown > 0 || plan.components.contains {
+      !ChatCardCatalogue.webHandoff.contains($0) && !Self.draws($0)
+    } || plan.unsupportedIntegration
   }
 
   var body: some View {
@@ -47,7 +49,7 @@ struct ChatCards: View {
     }
     let notice = message["metadata"]["orchestrationNotice"]
     let needsWeb = message["requiresConfirmation"].yes || message["restrictedSources"].yes
-      || Self.needsTextVersion(plan)
+      || plan.hasWebHandoff || Self.needsTextVersion(plan)
       || (message["role"].text == "assistant" && notice["kind"].text == "credits_exhausted")
     let card = ChatCardContext(
       api: api, channel: channel, message: message, navigate: navigate, openInWeb: openInWeb)
