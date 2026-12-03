@@ -170,6 +170,8 @@ export const runApprovalEffect = async (
         await resumeDeepCrmRunFromApproval(prisma, approval.id, deepCrmApprovalPresser(actorContext), humanAuthority),
       )
     case APPROVAL_ACTIONS.knowledgePagePublish:
+      return { note: 'legacy approval — request publication again' }
+    case APPROVAL_ACTIONS.knowledgePagePublishV2:
       return runKnowledgePagePublishEffect(prisma, approval, actorContext)
     case APPROVAL_ACTIONS.agentTodoTemplatePublish:
       return runAgentTodoTemplatePublishEffect(prisma, approval, actorContext)

@@ -14,7 +14,8 @@ import {
 } from '../../services/approvals.js'
 import { requireScope } from '../scopes.js'
 import type { McpToolContext, McpToolDefinition } from '../tool-context.js'
-import { coreDocumentEditRefusal, documentViewer } from './document-access.js'
+import { agentCoreDocumentEditRefusal, documentPublicationPolicy } from '../../routes/knowledge-base-access.js'
+import { documentViewer } from './document-access.js'
 import { NOT_AVAILABLE, PAGE_UNREACHABLE } from './documents.js'
 
 /**
@@ -74,44 +75,30 @@ export const requestMcpDocumentPublication = async (
   const access = context.knowledge
   if (!access) return NOT_AVAILABLE
 
-  // `approve`, not `edit`. Publishing is a different decision from writing,
-  // and the policy engine already says so — this is the gate on whether the
-  // granting human could publish this page at all. It is not a substitute
-  // for the approval below: the question that gate answers is "may this
-  // account publish here", and the question left over is "did a person
-  // actually decide to publish *this*".
-  const decision = await context.checkPolicy(
-    context.prisma,
-    context.actorContext,
-    'knowledge_page',
-    'approve',
-  )
-  if (!decision.allowed) {
-    return { error: `Knowledge base access denied: ${decision.reasonCode}` }
-  }
-
+  const { actor, viewer, error } = await documentViewer(context, access)
+  if (!viewer) return { error }
   const organizationId = context.actorContext.tenant.organizationId
   const existing = await access.provider.getPage(organizationId, pageId)
   if (!existing) return PAGE_UNREACHABLE
 
   const space = await access.provider.getSpace(organizationId, existing.spaceId)
-  const { viewer, error } = await documentViewer(context, access)
-  if (!viewer) return { error }
   if (!space || !canWriteSpace(space, viewer)) return PAGE_UNREACHABLE
   const [readable] = await access.filterReadablePages(viewer, [existing])
   if (!readable || readable.publishedReadOnly || readable.latestVersion?.id !== existing.latestVersion?.id) {
     return PAGE_UNREACHABLE
   }
 
-  const core = await isAgentCoreDocumentPage(context.prisma, existing.id)
-  if (core) {
-    const refusal = await coreDocumentEditRefusal(context, core)
-    if (refusal) return refusal
-  }
-
   const versionId = existing.latestVersion?.id
   if (!versionId) {
     return { error: 'That page has no draft to publish.' }
+  }
+
+  const decision = await documentPublicationPolicy(context.prisma, actor, existing, space)
+  if (!decision.allowed) return { error: `Knowledge base access denied: ${decision.reasonCode}` }
+  const core = await isAgentCoreDocumentPage(context.prisma, existing.id)
+  if (core) {
+    const refusal = await agentCoreDocumentEditRefusal(context.prisma, actor, core)
+    if (refusal) return { code: refusal.code, error: refusal.error }
   }
 
   if ((expectedVersionId && versionId !== expectedVersionId)
@@ -135,8 +122,9 @@ export const requestMcpDocumentPublication = async (
   let opened: Awaited<ReturnType<typeof createApprovalRequestOnce>>
   try {
     opened = await createApprovalRequestOnce(context.prisma, {
-      action: APPROVAL_ACTIONS.knowledgePagePublish,
-      actorContext: context.actorContext,
+      action: APPROVAL_ACTIONS.knowledgePagePublishV2,
+      actorContext: actor,
+      projectId: existing.projectId,
       ...reviewedKnowledgePublication(existing, versionId),
       lockKey: `mcp-doc-publish:${credentialId}`,
       reason:

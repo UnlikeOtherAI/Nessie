@@ -4,6 +4,7 @@ import { STRUCTURALLY_APPROVAL_GATED_TOOL_IDS } from '@nessie/runtime'
 import {
   APPROVAL_ACTIONS,
   ApprovalActionSchema,
+  approvalDisplayAction,
   parseAgentId,
   type ApprovalAction,
   type RunExecuteJobPayload,
@@ -112,7 +113,7 @@ const raiseApprovalAlert = async (
  */
 const requestAction = async (deps: ExecutionDependencies, approvalId: string): Promise<ApprovalAction> => {
   const row = await deps.prisma.approvalRequest.findUnique({ where: { id: approvalId }, select: { action: true } })
-  const parsed = ApprovalActionSchema.safeParse(row?.action)
+  const parsed = ApprovalActionSchema.safeParse(row && approvalDisplayAction(row.action))
   return parsed.success ? parsed.data : APPROVAL_ACTIONS.toolInvoke
 }
 

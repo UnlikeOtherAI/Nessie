@@ -61,7 +61,7 @@ runDatabaseTest('publishing opens an approval and leaves the draft a draft', asy
     const approval = await prisma.approvalRequest.findUniqueOrThrow({
       where: { id: asked.approvalId as string },
     })
-    assert.equal(approval.action, 'knowledge.page.publish')
+    assert.equal(approval.action, 'knowledge.page.publish.v2')
     assert.equal(approval.status, 'pending')
     // The two halves of the one-of, and the pin.
     assert.equal(approval.agentId, null, 'a credential request has no Agent row')
@@ -99,7 +99,7 @@ runDatabaseTest('asking twice for the same draft returns the request already ope
 
     assert.equal(second.approvalId, first.approvalId, 'a polling agent must not stack requests')
     const count = await prisma.approvalRequest.count({
-      where: { action: 'knowledge.page.publish', organizationId: s.organizationId },
+      where: { action: 'knowledge.page.publish.v2', organizationId: s.organizationId },
     })
     assert.equal(count, 1, 'exactly one approval for one draft')
   } finally {
@@ -160,7 +160,7 @@ runDatabaseTest('a credential with no document grant cannot even ask', async () 
     assert.equal(refused.required, 'documents_write')
 
     const count = await prisma.approvalRequest.count({
-      where: { action: 'knowledge.page.publish', organizationId: s.organizationId },
+      where: { action: 'knowledge.page.publish.v2', organizationId: s.organizationId },
     })
     assert.equal(count, 0, 'a refused caller must open nothing')
   } finally {
@@ -212,7 +212,7 @@ runDatabaseTest('concurrent asks for one draft converge on a single approval', a
 
     assert.equal(first.approvalId, second.approvalId, 'a race must not open two decisions')
     const count = await prisma.approvalRequest.count({
-      where: { action: 'knowledge.page.publish', organizationId: s.organizationId },
+      where: { action: 'knowledge.page.publish.v2', organizationId: s.organizationId },
     })
     assert.equal(count, 1, 'exactly one approval survived the race')
   } finally {
@@ -295,7 +295,7 @@ runDatabaseTest('a requester at the pending ceiling is refused, not queued', asy
     assert.match(String(refusal), /already .* waiting for a person/i)
 
     const count = await prisma.approvalRequest.count({
-      where: { action: 'knowledge.page.publish', organizationId: s.organizationId },
+      where: { action: 'knowledge.page.publish.v2', organizationId: s.organizationId },
     })
     assert.equal(count, PENDING_APPROVALS_PER_REQUESTER, 'the ceiling holds in the database')
   } finally {
@@ -316,17 +316,17 @@ runDatabaseTest('a policy refusal stops the request being opened at all', async 
     // The approval answers "did a person decide to publish this". It is not a
     // way around "may this account publish here at all", which the policy
     // engine still owns.
-    const denied: McpToolContext = {
-      ...context,
-      checkPolicy: async () => ({ allowed: false, reasonCode: 'NO_MATCHING_ALLOW' }),
-    }
-    const refused = await tool('nessie_doc_publish').run(denied, {
+    await prisma.policyRule.updateMany({
+      where: { organizationId: s.organizationId, resourceType: 'knowledge_page', action: 'approve' },
+      data: { effect: 'deny' },
+    })
+    const refused = await tool('nessie_doc_publish').run(context, {
       pageId: created.page.id,
     }) as { error?: string }
     assert.match(String(refused.error), /denied/i)
 
     const count = await prisma.approvalRequest.count({
-      where: { action: 'knowledge.page.publish', organizationId: s.organizationId },
+      where: { action: 'knowledge.page.publish.v2', organizationId: s.organizationId },
     })
     assert.equal(count, 0, 'a denied caller must not be able to fill an Approvals page')
   } finally {

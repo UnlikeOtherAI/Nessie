@@ -389,7 +389,7 @@ export const runKbPublishRequestTool = async (
   // not one version's slice of it — two different versions may race, and both
   // must see the same count.
   const opened = await createApprovalRequestOnce(context.prisma, {
-    action: APPROVAL_ACTIONS.knowledgePagePublish,
+    action: APPROVAL_ACTIONS.knowledgePagePublishV2,
     actorContext: context.actorContext,
     channelId: context.channel.id,
     ...reviewedKnowledgePublication(page, versionId),

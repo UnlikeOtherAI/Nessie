@@ -46,6 +46,7 @@ export const seed = async (prisma: PrismaClient, external?: { organizationId: st
       userId: user.id,
     },
   })
+  await seedDefaultPolicies(prisma, org.id, user.id)
   return {
     credentialId: credential.id,
     organizationId: org.id,
@@ -95,7 +96,6 @@ export const publicationResolver = async (prisma: PrismaClient, s: Seed, identit
   const team = await prisma.team.create({ data: { name: 'Publishing', projectId: s.projectId,
     externalOrgId: identity?.organizationId, externalTeamId: identity?.teamId } })
   if (!identity) await prisma.teamMember.create({ data: { teamId: team.id, userId: s.userId } })
-  await seedDefaultPolicies(prisma, s.organizationId, s.userId)
   return AuthorizedActionContextSchema.parse({
     actor: { actorType: 'user', actorId: s.userId, roles: ['owner'] },
     tenant: { organizationId: s.organizationId, projectId: s.projectId, teamId: team.id },

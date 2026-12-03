@@ -4,7 +4,7 @@ import type { ApprovalRequest, Prisma, PrismaClient } from '@prisma/client'
 
 import { writeAuditEntry } from '@nessie/db'
 import { createApprovalUserAlerts, isJsonRecord } from '@nessie/runtime'
-import type { ApprovalAction, AuthorizedActionContext } from '@nessie/schemas'
+import { approvalDisplayAction, type ApprovalAction, type AuthorizedActionContext } from '@nessie/schemas'
 
 /**
  * How long an approval stands before it expires, by who is waiting on the
@@ -270,7 +270,7 @@ export const mapApprovalRequest = (approval: {
   agentId: approval.agentId,
   agentAccessCredentialId: approval.agentAccessCredentialId ?? approval.retiredCredentialId ?? null,
   requesterId: approval.requesterId,
-  action: approval.action,
+  action: approvalDisplayAction(approval.action),
   reason: approval.reason,
   context: approvalDisplayContext(approval, viewingPersonId),
   status: approval.status,
