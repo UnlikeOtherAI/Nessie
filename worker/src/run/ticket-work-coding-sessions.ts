@@ -224,10 +224,11 @@ const ticketSessions = async (
     // A lost start has no origin. One with an origin was recorded and then let go â€” closed by the
     // agent, released when the work left, or closed in the heartbeat intake (T5) â€” and stays out.
     if (!recorded.includes(session.sessionId) && !origins[session.sessionId] && role && session.status !== 'closed') {
-      await appendTicketWorkSession(prisma, {
+      const live = await appendTicketWorkSession(prisma, {
         executorId: scope.executorId, actorUserId: scope.actorUserId, contextId: scope.contextId,
         ...(role === 'reviewer' ? { role } : {}), sessionId: session.sessionId, workId: scope.workId,
       })
+      if (!live) continue
       recorded.push(session.sessionId)
       roles.set(session.sessionId, role)
     }
@@ -283,19 +284,23 @@ export const ticketWorkCodingObserver = (prisma: PrismaClient, scope: TicketWork
 ): Promise<DeliveryResult | void> => {
   const sessionId = typeof body.sessionId === 'string' ? body.sessionId
     : typeof args.sessionId === 'string' ? args.sessionId : null
-  if (toolName === CODING_SESSION_TOOL_NAMES.start && sessionId && body.replayed !== true) {
+  if (toolName === CODING_SESSION_TOOL_NAMES.start && sessionId) {
     const role = args.role === 'reviewer' ? { role: 'reviewer' as const } : {}
-    await appendTicketWorkSession(prisma, {
+    const live = await appendTicketWorkSession(prisma, {
       executorId: scope.executorId, actorUserId: scope.actorUserId, contextId: scope.contextId,
       ...role, sessionId, workId: scope.workId,
+      ...(typeof body.totalCostUsd === 'number' ? { totalCostUsd: body.totalCostUsd } : {}),
     })
-    if (role.role && typeof args.deliveryReviewKey === 'string') {
+    if (live && role.role && typeof args.deliveryReviewKey === 'string') {
       const key = args.deliveryReviewKey
       await prisma.$executeRaw`UPDATE agent_ticket_work SET delivery_receipt =
         jsonb_set(delivery_receipt, '{reviewSessionId}', to_jsonb(${sessionId}::text))
         WHERE id = ${scope.workId}::uuid AND status = 'active' AND delivery_receipt->>'reviewKey' = ${key}`
     }
-    await writeTicketWorkCodingAudit(prisma, scope, { action: 'executor.coding_session.started', ...role, sessionId })
+    if (body.replayed !== true) {
+      await writeTicketWorkCodingAudit(prisma, scope, { action: 'executor.coding_session.started', ...role, sessionId })
+    }
+    if (!live) return { success: false, output: 'This session is no longer active for the ticket.' }
   }
   if (toolName === CODING_SESSION_TOOL_NAMES.close && sessionId) {
     await writeTicketWorkCodingAudit(prisma, scope, { action: 'executor.coding_session.closed', sessionId })
