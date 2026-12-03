@@ -26,10 +26,11 @@ const rowClass = 'grid items-center gap-2 py-3 sm:grid-cols-[minmax(0,1fr)_auto]
 type ReaderStateValue = NonNullable<Settings['readerStates']>[string]
 
 const ReaderState = ({ state, id }: { state: ReaderStateValue | undefined; id?: string }) => {
-  const { t } = useTranslation('triggers')
+  const { t: triggerText } = useTranslation('triggers')
   if (!state || state.status === 'active') return null
-  const reason = state.status === 'removed' ? t('detail.ticketTriggerRemoved')
-    : state.status === 'needs_reauthorization' ? t('status.needsReauthorization') : t(`status.${state.status}`)
+  const reason = state.status === 'removed' ? triggerText('detail.ticketTriggerRemoved')
+    : state.status === 'needs_reauthorization' ? triggerText('status.needsReauthorization')
+      : triggerText(`status.${state.status}`)
   return <span id={id} className="inline-flex items-center gap-1.5 text-[color:var(--danger-text)]">
     <FontAwesomeIcon icon={faXmark} aria-hidden="true" />
     {state.triggerId ? <Link to={triggerUrl(state.triggerId)} className="underline">{reason}</Link> : reason}
