@@ -367,7 +367,7 @@ runDatabaseTest('a verified scan recovers a pre-upgrade omission from the origin
       id: randomUUID(), requestId: randomUUID(), issuerEnrollmentId: issuer.id, generation: randomUUID(),
       captureGeneration: 'history:first', executorRevision: 1, connectionEpoch: executor.activeConnectionEpoch,
       selection: { kind: 'whole_source' }, challenge: {}, challengeDigest: 'c'.repeat(64), humanAuthority: {},
-      challengeExpiresAt: at(120_000), expiresAt: at(180_000),
+      challengeExpiresAt: at(180_000), expiresAt: at(120_000),
     } })
     const indexed = (id: string) => ({ executorId, sessionId: id, ownerKey: ticket.ownerKey,
       agent: 'codex', root: 'work', title: 'Fix login redirect', status: 'working',
