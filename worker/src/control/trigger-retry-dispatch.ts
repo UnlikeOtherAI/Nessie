@@ -41,7 +41,9 @@ export const reattemptTriggerDelivery = async (
     select: { launchRevision: true, visibilityRevision: true },
   })
   if (!delivery) return
-  const ownedDelivery = { ...lease, launchRevision: delivery.launchRevision, visibilityRevision: delivery.visibilityRevision }
+  const ownedDelivery = {
+    ...lease, launchRevision: delivery.launchRevision, visibilityRevision: delivery.visibilityRevision,
+  }
   const trigger = await prisma.agentTrigger.findUnique({
     where: { id: input.triggerId },
     include: {

@@ -211,8 +211,10 @@ export const dispatchWebhookTrigger = async (
         targetThreadId: trigger.targetThreadId }, humanAuthorityAdmission, retry)
       if (outcome === 'scope_changed') await skipped('trigger_authority_changed')
     } catch (error) {
-      await recordTriggerRunFailure(prisma, { dedupeKey, error, config: trigger.config, payload: normalizePayload(input.payload),
-        retry, launchRevision: trigger.launchRevision, source: WEBHOOK_SOURCE, triggerId: input.triggerId })
+      await recordTriggerRunFailure(prisma, {
+        dedupeKey, error, config: trigger.config, payload: normalizePayload(input.payload),
+        retry, launchRevision: trigger.launchRevision, source: WEBHOOK_SOURCE, triggerId: input.triggerId,
+      })
       throw error
     }
     return
