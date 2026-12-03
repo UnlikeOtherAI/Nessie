@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto'
 
 import { Prisma, PrismaClient } from '@prisma/client'
 import { AuthorizedActionContextSchema, type RunExecuteJobPayload } from '@nessie/schemas'
-import { recordManualStartDelivery } from '@nessie/team-admin/trigger-sources'
+import { recordManualStartDelivery } from '@nessie/team-admin'
 
 import { maybeContinueParentWorkflow } from '../../src/run/execute/parent-workflow.js'
 import { claimThreadRunOrPend, drainPendingThreadMessages } from '../../src/run/thread-serialization.js'

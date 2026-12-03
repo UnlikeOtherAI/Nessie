@@ -25,6 +25,7 @@ export type AgentTriggerRecord = {
    * state is shown or acted on.
    */
   done?: boolean
+  retiredAt?: string
   createdAt: string
   updatedAt: string
 }
