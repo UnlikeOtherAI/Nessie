@@ -63,7 +63,9 @@ dbTest('final dispatch rechecks revocation and sender registration after permiss
   } } })
   const selected = await prepareEmailTriggerReplyDispatch(f.prisma, await f.createRun())
   assert.equal(await selected.authorizeDispatch(async () => 'still authorized'), 'still authorized')
-  await f.prisma.mailboxConnection.update({ where: { id: f.correspondent.id }, data: { ownershipRevision: { increment: 1 } } })
+  await f.prisma.mailboxConnection.update({
+    where: { id: f.correspondent.id }, data: { ownershipRevision: { increment: 1 } },
+  })
   let providerWrites = 0
   await assert.rejects(prepared.authorizeDispatch(async () => { providerWrites++ }))
   assert.equal(providerWrites, 0)
