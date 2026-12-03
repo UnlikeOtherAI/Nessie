@@ -27,7 +27,7 @@ import { QueryState } from '../../shared/QueryState'
 import { useAgentDmDoorway } from '../../../providers/useDirectConversationNavigation'
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { useManagedRunSources } from '../../../facades/triggers/managed-run-sources'
-import { ManagedRunSourceLink } from './ManagedRunSourceLink'
+import { ManagedRunSourceSection } from './ManagedRunSourceLink'
 import {
   AgentDoneSchedules,
   DoneSchedulesPager,
@@ -153,16 +153,8 @@ export const AgentTriggerPanel = ({
 
   const managedSources = useManagedRunSources(agent.id, !dashboardId && !channelId && !threadId)
   const showManagedSources = managedSources.isSuccess && !managedSources.isFetching && managedSources.data.length > 0
-  const managedSourceSection = showManagedSources ? (
-    <section aria-label={emailText('managedSource.title')} className="grid gap-2">
-      <SectionLabel>{emailText('managedSource.title')}</SectionLabel>
-      <ul className="grid gap-2 text-sm">
-        {managedSources.data.map(source => <li key={`${source.kind}:${source.href}`}>
-          <ManagedRunSourceLink source={source} />
-        </li>)}
-      </ul>
-    </section>
-  ) : null
+  const managedSourceSection = showManagedSources
+    ? <ManagedRunSourceSection sources={managedSources.data} /> : null
 
   if (!isOrganizationAdmin && !dashboardId && agent.agentKind !== 'personal_assistant') {
     return (
