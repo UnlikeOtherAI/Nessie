@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import type {
   AgentTriggerType, AgentVisibility, AuthorizedActionContext, ScheduledTriggerLaunchOrigin,
@@ -79,6 +80,7 @@ export const changeTriggerVisibility = async (
     return refuse(TRIGGER_VISIBILITY_REFUSALS.needsPerson)
   }
 
+  config['visibilityRevision'] = randomUUID()
   if (requested === 'team') {
     delete config['createdByUserId']
     delete config['launchOrigin']

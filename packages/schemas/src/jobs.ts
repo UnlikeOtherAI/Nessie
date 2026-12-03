@@ -312,6 +312,7 @@ export type TriggerEventDispatchJobPayload = z.infer<typeof TriggerEventDispatch
 export const TRIGGER_WEBHOOK_DISPATCH_TOPIC = 'trigger.webhook.dispatch'
 
 export const TriggerWebhookDispatchJobPayloadSchema = z.object({
+  visibilityRevision: z.string().uuid().optional(),
   dedupeKey: NonEmptyStringSchema,
   payload: z.unknown(),
   triggerId: z.string().uuid(),

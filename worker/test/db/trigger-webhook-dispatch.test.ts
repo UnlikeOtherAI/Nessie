@@ -73,6 +73,34 @@ const seed = async (prisma: PrismaClient): Promise<Seed> => {
   }
 }
 
+runDatabaseTest('a webhook delivery stays bound to its accepted authority revision', async () => {
+  const prisma = new PrismaClient()
+  const context = await seed(prisma)
+  try {
+    const revision = randomUUID()
+    await prisma.agentTrigger.update({ where: { id: context.triggerId }, data: { config: { visibilityRevision: revision } } })
+    for (const previous of [undefined, randomUUID()]) {
+      const dedupeKey = randomUUID()
+      await dispatchWebhookTrigger(prisma, { triggerId: context.triggerId, dedupeKey,
+        visibilityRevision: previous, payload: { sample: 'original audience only' } })
+      const receipt = await prisma.agentTriggerDelivery.findUniqueOrThrow({
+        where: { triggerId_dedupeKey: { triggerId: context.triggerId, dedupeKey: `webhook:${dedupeKey}` } },
+      })
+      assert.equal(receipt.errorMessage, 'trigger_authority_changed')
+      assert.equal(receipt.status, 'skipped')
+      assert.deepEqual(receipt.payload, {})
+    }
+    assert.equal(await prisma.run.count({ where: { triggerId: context.triggerId } }), 0)
+    await dispatchWebhookTrigger(prisma, { triggerId: context.triggerId, dedupeKey: randomUUID(),
+      visibilityRevision: revision, payload: {} })
+    assert.equal(await prisma.run.count({ where: { triggerId: context.triggerId } }), 1)
+  } finally {
+    await deleteThreadQueueJobs(prisma, context.threadId)
+    await prisma.organization.delete({ where: { id: context.organizationId } })
+    await prisma.$disconnect()
+  }
+})
+
 runDatabaseTest('replaying a webhook dispatch fires the trigger once', async () => {
   const prisma = new PrismaClient()
   const context = await seed(prisma)

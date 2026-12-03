@@ -32,6 +32,7 @@ export const recordDeliveryFailure = async (
     dedupeKey?: string | null
     error: unknown
     existingDeliveryId?: string
+    visibilityRevision?: string
     payload: Prisma.InputJsonValue
     retryCount: number
     preserveRetryBudget?: boolean
@@ -81,6 +82,7 @@ export const recordDeliveryFailure = async (
       await prisma.agentTriggerDelivery.create({
         data: {
           triggerId: input.triggerId,
+          visibilityRevision: input.visibilityRevision,
           dedupeKey: input.dedupeKey,
           payload: input.payload,
           source: input.source,
@@ -116,6 +118,7 @@ export const recordDeliveryFailure = async (
   await prisma.agentTriggerDelivery.create({
     data: {
       triggerId: input.triggerId,
+      visibilityRevision: input.visibilityRevision,
       payload: input.payload,
       source: input.source,
       status: 'failed',
@@ -132,6 +135,7 @@ type RetryReattempt = (
     dedupeKey?: string
     payload: unknown
     reuseDeliveryId: string
+    visibilityRevision?: string
     retryCount: number
     source: string
     triggerId: string
@@ -169,6 +173,7 @@ export const retryFailedTriggerDeliveries = async (
   // failure overwrites the lease with real backoff, and a success takes the row
   // out of `failed`, which the poller filters on anyway.
   const due = await prisma.$queryRaw<Array<{
+    visibilityRevision: string | null
     dedupeKey: string | null
     id: string
     payload: unknown
@@ -194,6 +199,7 @@ export const retryFailedTriggerDeliveries = async (
       FROM due, "agent_triggers" AS t
       WHERE d."id" = due."id" AND t."id" = d."trigger_id"
       RETURNING
+        d."visibility_revision" AS "visibilityRevision",
         d."dedupe_key" AS "dedupeKey",
         d."id",
         d."payload",
@@ -210,6 +216,7 @@ export const retryFailedTriggerDeliveries = async (
         dedupeKey: delivery.dedupeKey ?? undefined,
         payload: delivery.payload,
         reuseDeliveryId: delivery.id,
+        ...(delivery.visibilityRevision ? { visibilityRevision: delivery.visibilityRevision } : {}),
         retryCount: delivery.retryCount,
         source: delivery.source ?? 'webhook',
         triggerId: delivery.triggerId,

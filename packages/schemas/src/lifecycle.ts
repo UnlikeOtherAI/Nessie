@@ -119,6 +119,7 @@ export const TriggerFireSkipReasonSchema = z.enum([
   'agent_not_bound',
   'trigger_not_found',
   'trigger_paused',
+  'trigger_authority_changed',
   'workflow_installation_not_ready',
 ])
 export type TriggerFireSkipReason = z.infer<typeof TriggerFireSkipReasonSchema>

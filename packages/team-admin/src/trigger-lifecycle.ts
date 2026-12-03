@@ -424,7 +424,15 @@ export const updateAgentTrigger = async (
   const config = input.config === undefined
     ? identified
     : mergeTriggerConfigPreservingIdentity(identified, input.config)
-  const normalizedConfig = existing.type === 'webhook' ? ensureWebhookConfig(config) : config
+  const privatizingWebhook = existing.type === 'webhook' && reidentified !== null && input.visibility === 'private'
+  if (privatizingWebhook && existing.signingSecret
+    && (!input.webhookSigningSecret || input.webhookSigningSecret === existing.signingSecret)) {
+    throw new TriggerConfigRefusalError([{ path: 'webhookSigningSecret',
+      reason: 'To make this signed webhook private, supply a new signing secret for its sender.' }])
+  }
+  const normalizedConfig = existing.type === 'webhook'
+    ? ensureWebhookConfig(privatizingWebhook && isJsonRecord(config) ? { ...config, apiKey: undefined } : config)
+    : config
   if (existing.type === 'webhook' && Boolean(isJsonRecord(existing.config) && existing.config.sentry)
     !== Boolean(isJsonRecord(normalizedConfig) && normalizedConfig.sentry)) {
     throw new TriggerConfigRefusalError([{ path: 'sentry', reason: 'Create another trigger to change its webhook source.' }])
@@ -454,12 +462,16 @@ export const updateAgentTrigger = async (
   const write = async (tx: PrismaClient | Prisma.TransactionClient, destination = target) => {
     try {
       return await tx.agentTrigger.update({
-        where: { id: existing.id, ...(scope.viewerUserId === undefined ? {} : {
-          AND: [visibleTriggerWhere(scope.viewerUserId),
+        where: {
+          id: existing.id,
+          ...(privatizingWebhook ? { signingSecret: existing.signingSecret } : {}),
+          AND: [
+            ...(scope.viewerUserId === undefined ? [] : [visibleTriggerWhere(scope.viewerUserId)]),
             // A stale edit cannot restore a previous owner's launch authority.
             ...(configToWrite === undefined ? [] : [{ config: { equals: existing.config === null
-              ? Prisma.JsonNull : existing.config as Prisma.InputJsonValue } }])],
-        }) },
+              ? Prisma.JsonNull : existing.config as Prisma.InputJsonValue } }]),
+          ],
+        },
         data: { signingSecret: input.webhookSigningSecret, name: input.name, description: input.description,
           enabled: status === 'paused' ? false : input.enabled, status,
           config: configToWrite as Prisma.InputJsonValue | undefined,
@@ -467,7 +479,7 @@ export const updateAgentTrigger = async (
           nextRunAt },
       })
     } catch (error) {
-      if (scope.viewerUserId !== undefined && error instanceof Prisma.PrismaClientKnownRequestError
+      if (error instanceof Prisma.PrismaClientKnownRequestError
         && error.code === 'P2025') return null
       throw error
     }

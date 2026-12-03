@@ -53,6 +53,13 @@ export const TRIGGER_VISIBILITY_RULE =
   + 'Chosen for manual, scheduled, interval, webhook and open event triggers; a ticket, document or catalogue '
   + 'event trigger is always team, and a trigger of the Personal Assistant or of a private agent is always private.'
 
+/** Deliveries accepted before a change of authority keep their original revision. */
+export const triggerVisibilityRevision = (config: unknown): string | undefined => {
+  if (!config || typeof config !== 'object' || !('visibilityRevision' in config)) return undefined
+  const parsed = uuid.safeParse(config.visibilityRevision)
+  return parsed.success ? parsed.data : undefined
+}
+
 export const ManualTriggerConfigSchema = z
   .object({ prompt: promptField })
   .passthrough()
