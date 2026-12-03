@@ -9,6 +9,7 @@ import {
 } from '@nessie/executor-manage'
 import { ticketWorkCodingSessionContext, TICKET_WORK_SWEEP_TOPIC, type ExecutorLocalMcpReport } from '@nessie/schemas'
 
+import { assertLocalTicketStartAvailable } from '../../../packages/executor-manage/src/local-ticket-coding-sessions.js'
 import { bridgeReport, heartbeat, pairKey } from '../../../packages/team-admin/test/standing-policy-binding-fixture.js'
 import {
   drainSessionJobs,
@@ -289,6 +290,40 @@ runDatabaseTest('a report without the field, or no report at all, infers nothing
   })
 })
 
+for (const delay of [0, 5_000]) runDatabaseTest(
+  `a ${delay ? 'newer' : 'same-time'} missing-bridge heartbeat preserves the last positive scan for closure`,
+  async () => {
+    await withTicket(async (world, client, ticket) => {
+      const executorId = world.machines[0]!
+      const observedAt = new Date()
+      const disconnectedAt = new Date(+observedAt + delay)
+      const envelopeAt = new Date(+disconnectedAt + 1_000)
+      const work = () => client.agentTicketWork.findUniqueOrThrow({ where: { id: ticket.workId } })
+      const snapshot = () => client.executor.findUniqueOrThrow({ where: { id: executorId },
+        select: { localMcp: true, localMcpObservedAt: true } })
+      const live = bridgeReport([{ ownerKey: ticket.ownerKey, sessionId: ticket.sessionId, turn: 7 }], observedAt)
+      await report(client, world, ticket, live, observedAt)
+      assert.equal(await client.executorHostSession.count({ where: { executorId, sessionId: ticket.sessionId } }), 0)
+
+      await report(client, world, ticket, [], disconnectedAt)
+      assert.deepEqual(await snapshot(), { localMcp: [], localMcpObservedAt: disconnectedAt })
+      assert.deepEqual((await work()).sessionIds, [ticket.sessionId])
+      assert.deepEqual(await keysOf(client, ticket.workId), [])
+
+      const delayed = bridgeReport([], disconnectedAt)
+      await report(client, world, ticket, delayed, envelopeAt)
+      assert.deepEqual((await snapshot()).localMcp, [])
+      assert.deepEqual(await keysOf(client, ticket.workId), [])
+      const completeAt = new Date(+envelopeAt + 1_000)
+      const complete = bridgeReport([], completeAt)
+      await report(client, world, ticket, complete, completeAt)
+      await report(client, world, ticket, complete, completeAt)
+      assert.deepEqual((await work()).sessionIds, [])
+      assert.deepEqual(await keysOf(client, ticket.workId), [`session:${ticket.sessionId}:7:closed`])
+    })
+  },
+)
+
 runDatabaseTest('a verified scan recovers a pre-upgrade omission from the original signed relay sighting', async () => {
   await withMachinesWorld(['Minis', 'Studio'], async (world, client) => {
     const ticket = await working(client, world)
@@ -340,13 +375,37 @@ runDatabaseTest('a verified scan recovers a pre-upgrade omission from the origin
       { ...indexed(imported), importGrantId: grant.id, firstObservedAt: firstSeen },
       { ...indexed(otherMachine), executorId: other, firstObservedAt: firstSeen },
     ] })
-    const sessionIds = [ticket.sessionId, ...retained]
+    const legacyPolicy = randomUUID()
+    const originless = randomUUID()
+    const remainingIds = [...retained, legacyPolicy, originless]
+    const sessionIds = [ticket.sessionId, ...remainingIds]
     const origin = { executorId, actorUserId: world.authorId, startedAt: at(187).toISOString(),
       contextId: ticketWorkCodingSessionContext(world.policyId, ticket.taskId) }
     const work = () => client.agentTicketWork.findUniqueOrThrow({ where: { id: ticket.workId } })
     await client.agentTicketWork.update({ where: { id: ticket.workId }, data: {
-      sessionIds, sessionOrigins: Object.fromEntries(sessionIds.map(id => [id, origin])),
+      sessionIds, sessionOrigins: {
+        [ticket.sessionId]: origin,
+        ...Object.fromEntries(retained.map(id => [id, { ...origin, role: 'reviewer' }])),
+        [legacyPolicy]: { executorId, policyId: world.policyId, startedAt: origin.startedAt },
+      },
     } })
+    const run = await client.run.findFirstOrThrow({ where: { threadId: (await work()).threadId }, select: { id: true } })
+    const revision = await client.executorCapabilityRevision.findFirstOrThrow({ where: { executorId } })
+    const checkStart = (role: 'implementer' | 'reviewer') => client.$transaction(async tx => {
+      const candidate = await tx.executorAvailabilityCandidate.create({ data: {
+        actorUserId: world.authorId, agentId: world.agentId, executorId, runId: run.id,
+        authorizationRevision: executor.authorizationRevision, capabilityRevisionId: revision.id,
+        handleDigest: randomUUID(), operationKeys: ['mcp.call'], expiresAt: at(180_000),
+      } })
+      const binding = await tx.executorBinding.create({ data: {
+        candidateHandleDigest: candidate.handleDigest, capabilityRevisionId: revision.id, executorId, runId: run.id,
+        authorizationRevision: executor.authorizationRevision, operationKey: 'mcp.call', fence: 1n,
+        codingSessionOwnerKey: ticket.ownerKey, ticketWorkId: ticket.workId,
+      } })
+      await assertLocalTicketStartAvailable(tx, binding.id, ticket.workId, world.agentId, role)
+      await tx.executorBinding.delete({ where: { id: binding.id } })
+      await tx.executorAvailabilityCandidate.delete({ where: { id: candidate.id } })
+    })
 
     const scan = (offset: number, verified: boolean, rows: Parameters<typeof bridgeReport>[0] = []) => {
       const atScan = at(offset)
@@ -358,6 +417,7 @@ runDatabaseTest('a verified scan recovers a pre-upgrade omission from the origin
     await scan(10_000, false)
     await scan(EXECUTOR_HEARTBEAT_FRESHNESS_MS / 2, true)
     assert.deepEqual((await work()).sessionIds, sessionIds, 'a scan inside the clock allowance cannot close the work')
+    await assert.rejects(checkStart('implementer'), /has yet to confirm its implementer session/u)
     await scan(EXECUTOR_HEARTBEAT_FRESHNESS_MS + 100, true)
     assert.deepEqual((await work()).sessionIds, sessionIds, 'the sighting can predate the recorded start')
     await scan(EXECUTOR_HEARTBEAT_FRESHNESS_MS + 5_000, false)
@@ -370,7 +430,9 @@ runDatabaseTest('a verified scan recovers a pre-upgrade omission from the origin
     const closureAt = EXECUTOR_HEARTBEAT_FRESHNESS_MS + 30_000
     await scan(closureAt, true, [conflictRow])
     await scan(closureAt, true, [conflictRow])
-    assert.deepEqual((await work()).sessionIds, retained)
+    assert.deepEqual((await work()).sessionIds, remainingIds)
+    await checkStart('implementer')
+    await assert.rejects(checkStart('reviewer'), /has yet to confirm its reviewer session/u)
     assert.deepEqual(await keysOf(client, ticket.workId), [`session:${ticket.sessionId}:0:closed`])
     const before = await work()
     await drainSessionJobs(client, ticket.workId, new Set())

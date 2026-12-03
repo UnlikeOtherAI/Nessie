@@ -101,7 +101,12 @@ export const localTicketSessionsInTransaction = async (tx: Prisma.TransactionCli
       continue
     }
     const report = reportsForId[0]
-    if (report?.status === 'closed' || !report && completeAt > (origin ? Date.parse(origin.startedAt) : work.updatedAt.getTime())) continue
+    // Intake releases a retained, owner-stamped ID after confirming its omission.
+    // Legacy rows and receipt-only starts still use their existing scan-time fallback.
+    const awaitsIntake = retained && !receipt && origin?.actorUserId && origin.contextId
+    const absentAfterStart = !report && !awaitsIntake
+      && completeAt > (origin ? Date.parse(origin.startedAt) : work.updatedAt.getTime())
+    if (report?.status === 'closed' || absentAfterStart) continue
     if (receipt) {
       // A local start may have succeeded before its worker identified the role.
       if (!receipt.released) reserve()
