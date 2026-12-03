@@ -6,6 +6,7 @@ import { z } from 'zod'
 import {
   postApprovalCards,
   resolveApprovalCardTargets,
+  reviewedKnowledgePublication,
 } from '@nessie/team-admin'
 import {
   createApprovalRequestOnce,
@@ -67,8 +68,8 @@ export const documentPublishTools = (): McpToolDefinition[] => [
 export const requestMcpDocumentPublication = async (
   context: McpToolContext,
   pageId: string,
-  { reason, expectedVersionId, expectedSpaceId }:
-    { reason?: string; expectedVersionId?: string; expectedSpaceId?: string } = {},
+  { reason, expectedVersionId, expectedSpaceId, expectedRevision }:
+    { reason?: string; expectedVersionId?: string; expectedSpaceId?: string; expectedRevision?: number } = {},
 ) => {
   const access = context.knowledge
   if (!access) return NOT_AVAILABLE
@@ -114,6 +115,7 @@ export const requestMcpDocumentPublication = async (
   }
 
   if ((expectedVersionId && versionId !== expectedVersionId)
+    || (expectedRevision !== undefined && existing.revision !== expectedRevision)
     || (expectedSpaceId && existing.spaceId !== expectedSpaceId)) {
     return { error: 'This draft changed before publication could be requested.', retryable: true }
   }
@@ -135,16 +137,8 @@ export const requestMcpDocumentPublication = async (
     opened = await createApprovalRequestOnce(context.prisma, {
       action: APPROVAL_ACTIONS.knowledgePagePublish,
       actorContext: context.actorContext,
-      context: {
-        pageId: existing.id,
-        spaceId: existing.spaceId,
-        title: existing.title,
-        versionId,
-      },
-      lockKey: `mcp-doc-publish:${credentialId}:${pageId}:${versionId}`,
-      matches: (pending) =>
-        pending.context?.['pageId'] === pageId
-        && pending.context?.['versionId'] === versionId,
+      ...reviewedKnowledgePublication(existing, versionId),
+      lockKey: `mcp-doc-publish:${credentialId}`,
       reason:
         reason?.trim()
         || 'Requested by a paired agent through the MCP endpoint.',
