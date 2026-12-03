@@ -8,7 +8,7 @@ Human execution-key enrollment stays outside page tools and follows [the enrollm
 
 MCP launch retries use the broker's persisted-attempt guard and [receipt reconciliation](docs/plans/2026-11-07-t3-coding-sessions/broker-intake.md#launch-receipt-reconciliation), never a replacement reader or command. Session-effect fixture setup failures release their resources under [T3 focused checks](docs/testing/focused-gates/t3-sessions.md).
 
-Use the internal [Unslop skill](https://github.com/UnlikeOtherAI/nessie-skills/blob/main/skills/unslop/SKILL.md) for all copy and composition. App Release Agent, its skills and publication prerequisites follow [app releases](docs/standards/app-release-agent.md).
+Use the internal [Unslop skill](https://github.com/UnlikeOtherAI/nessie-skills/blob/main/skills/unslop/SKILL.md) for all copy and composition. App Release Agent, its skills and publication prerequisites follow [app releases](docs/standards/app-release-agent.md). Advertising Agent campaign content, draft geography, requester approvals and asset handoffs follow the [AdGoes MCP contract and conversation checks](docs/testing/advertising-agent.md).
 The local app is **Nessie Computer** ("Computers" in navigation): user-visible copy never says executor, while identifiers, routes and tables keep it ([vocabulary](executor/docs/plans/2026-11-08-nessie-computer.md#2-vocabulary-user-visible-cli-help-uses-the-same-words)). Installation copy distinguishes Nessie Computer on a person's machine from enterprise hosting of the Nessie platform.
 
 ## Rule zero — a capability is not done until a person can reach it
