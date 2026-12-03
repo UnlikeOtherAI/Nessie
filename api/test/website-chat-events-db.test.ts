@@ -135,25 +135,23 @@ dbTest('the handling and the state are reported when they change, and the visito
 })
 
 dbTest('a poll waits for a reply and answers as soon as one is sent', async (t) => {
-  const f = await websiteChatWorld(t)
+  const updates: (() => Promise<unknown>)[] = []
+  const f = await websiteChatWorld(t, { waitForNextRead: async ms => {
+    assert.equal(ms, 1_500)
+    const update = updates.shift()
+    assert.ok(update, 'the next read should return the pending event')
+    await update()
+  } })
   const conversation = await f.started()
-  const startedAt = Date.now()
-  const waiting = poll(f, conversation, { wait: 15_000 })
-  await new Promise((resolve) => setTimeout(resolve, 2_000))
-  await f.prisma.commsConversation.update({
+  updates.push(() => f.prisma.commsConversation.update({
     where: { id: conversation.conversationId }, data: { assignedUserId: f.manager.id },
-  })
-  // The assignment alone is news to the panel; take it, and wait again for the reply.
-  const assigned = await waiting
+  }))
+  const assigned = await poll(f, conversation, { wait: 15_000 })
   assert.deepEqual(assigned.events, [{ type: 'handling', handling: 'person' }])
-  const next = poll(f, conversation, { after: assigned.cursor, wait: 15_000 })
-  await new Promise((resolve) => setTimeout(resolve, 2_000))
-  await personReplies(f, conversation.conversationId, 'Hned to zjistím.')
-  const answered = await next
-  const elapsed = Date.now() - startedAt
-  assert.deepEqual(messagesOf(answered.events).map((message) => message.text), ['Hned to zjistím.'])
-  assert.ok(elapsed >= 4_000, `answered after ${elapsed} ms`)
-  assert.ok(elapsed < 15_000, `answered after ${elapsed} ms`)
+  updates.push(() => personReplies(f, conversation.conversationId, 'Hned to zjistím.'))
+  const answered = await poll(f, conversation, { after: assigned.cursor, wait: 15_000 })
+  assert.deepEqual(messagesOf(answered.events).map(message => message.text), ['Hned to zjistím.'])
+  assert.equal(updates.length, 0, 'both polls waited before observing their database change')
 })
 
 dbTest('a poll with nothing to say answers empty when its wait runs out, or at once when the server drains', async (t) => {

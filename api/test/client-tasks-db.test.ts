@@ -14,7 +14,7 @@ import type { RouteDeps } from '../src/routes/types.js'
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 const origin = { kind: 'session' } as const
 
-dbTest('client next steps persist one Task, exact reminder timing, reason history and stale-job fencing', async t => {
+async function taskWorld(t: test.TestContext) {
   const prisma = new PrismaClient()
   const org = await prisma.organization.create({ data: { name: `Client task QA ${randomUUID()}` } })
   const user = await prisma.user.create({ data: { displayName: 'Synthetic colleague' } })
@@ -49,17 +49,23 @@ dbTest('client next steps persist one Task, exact reminder timing, reason histor
   const deps = { prisma, config: { integrations: { deepCrmMcpUrl: '' } },
     encryptionKeyRing: 'ci-test-dedicated-encryption-root-material' } as unknown as RouteDeps
   const service = createClientTaskService(deps, crm as never)
-  assert.equal((await service.search(actor, { query: 'Synthetic', kind: 'business',
-    cursor: 'opaque-next-search-page' })).nextCursor, 'next-search-page')
   const clientReference = { provider: 'deepcrm' as const, teamId: team.id, objectId: 'company',
     recordId: 'synthetic-prospect' }
-  await assert.rejects(async () => service.people({ ...actor, tenant: { organizationId: org.id } }),
-    /CLIENT_TASK_NOT_FOUND/)
   const dueDate = '2026-11-03T10:00:00.000Z'
   const remindAt = '2026-11-03T09:30:00.000Z'
-  const id = randomUUID(); taskIds.push(id)
   const input = { title: 'Prepare a tailored message for Synthetic Prospect', clientReference,
     assigneeUserId: user.id, dueDate, remindAt }
+  return { prisma, org, user, other, project, team, foreignTeam, taskIds, actor, deps, crm, service,
+    dueDate, remindAt, input, hideRecord: () => { visible = false } }
+}
+
+dbTest('client next steps persist one Task, exact reminder timing, reason history and stale-job fencing', async t => {
+  const { prisma, org, user, other, project, team, foreignTeam, taskIds, actor, service, dueDate, remindAt, input, hideRecord } = await taskWorld(t)
+  assert.equal((await service.search(actor, { query: 'Synthetic', kind: 'business',
+    cursor: 'opaque-next-search-page' })).nextCursor, 'next-search-page')
+  await assert.rejects(async () => service.people({ ...actor, tenant: { organizationId: org.id } }),
+    /CLIENT_TASK_NOT_FOUND/)
+  const id = randomUUID(); taskIds.push(id)
   const created = await service.create(actor, input, id, origin)
   assert.equal(created.task.id, id)
   assert.equal(created.task.projectId, null, 'no ambient project narrowing')
@@ -72,23 +78,6 @@ dbTest('client next steps persist one Task, exact reminder timing, reason histor
   assert.equal(queue.enqueuedAt.getTime(), new Date(remindAt).getTime())
   await assert.rejects(deliverClientTaskReminder(prisma, { taskId: id, generation: 1 },
     new Date('2026-11-03T09:29:59Z')), error => error instanceof QueueRetryAfterError && error.delayMs === 1000)
-  const delayedId = randomUUID(); taskIds.push(delayedId)
-  const [clock] = await prisma.$queryRaw<{ now: Date }[]>`SELECT clock_timestamp() AS now`
-  const exact = new Date(clock!.now.getTime() + 2000)
-  await prisma.$transaction(async tx => {
-    await tx.$executeRaw`SELECT pg_sleep(0.7)`
-    await enqueueClientTaskReminder(tx, { id: delayedId, remindAt: exact, reminderGeneration: 1 })
-  })
-  const timed = await prisma.queueJob.findFirstOrThrow({ where: {
-    idempotencyKey: `client-task-reminder:${delayedId}:1` } })
-  assert.equal(timed.enqueuedAt.getTime(), exact.getTime(), 'transaction age cannot advance the stored deadline')
-  const [early] = await prisma.$queryRaw<{ eligible: boolean }[]>`
-    SELECT enqueued_at <= clock_timestamp() AS eligible FROM queue_jobs WHERE id = ${timed.id}::uuid`
-  assert.equal(early!.eligible, false, 'the actual queue predicate cannot claim a delayed transaction early')
-  await prisma.$executeRaw`SELECT pg_sleep(1.5)`
-  const [due] = await prisma.$queryRaw<{ eligible: boolean }[]>`
-    SELECT enqueued_at <= clock_timestamp() AS eligible FROM queue_jobs WHERE id = ${timed.id}::uuid`
-  assert.equal(due!.eligible, true, 'the same durable receipt becomes eligible at its actual time')
   const moved = await service.change(actor, id, { action: 'reschedule', dueDate: '2026-11-05T10:00:00Z',
     remindAt: '2026-11-05T09:45:00Z', reason: 'Waiting for the venue contact' }, origin)
   assert.equal(moved.task.remindAt, '2026-11-05T09:45:00.000Z')
@@ -126,6 +115,52 @@ dbTest('client next steps persist one Task, exact reminder timing, reason histor
   assert.equal(await deliverClientTaskReminder(prisma, { taskId: second, generation: 2 },
     new Date('2028-01-01T00:00:00Z')), false)
 
+  await prisma.$transaction(tx => seedDefaultBoard(tx, { id: project.id, organizationId: org.id }))
+  await prisma.projectMember.create({ data: { projectId: project.id, userId: user.id, role: 'member' } })
+  const projectTaskId = randomUUID(); taskIds.push(projectTaskId)
+  const projectTask = await service.create(actor, { ...input, dueDate: '2020-01-01T10:00:00Z', remindAt: null }, projectTaskId, origin, project.id)
+  assert.equal(projectTask.task.projectId, project.id)
+  assert.ok((await service.list(actor, { assignee: 'me', state: 'open' })).items.some(item => item.task.id === projectTaskId),
+    'selected-team Tasks home includes the admitted project task')
+  await prisma.teamMember.create({ data: { teamId: team.id, userId: other.id, role: 'member' } })
+  const outsider = { ...actor, actor: { ...actor.actor, actorId: other.id } }
+  await assert.rejects(service.read(outsider, projectTaskId), /CLIENT_TASK_NOT_FOUND/)
+  await assert.rejects(service.change(outsider, projectTaskId, { action: 'cancel' }, origin), /CLIENT_TASK_NOT_FOUND/)
+  await service.change(actor, projectTaskId, { action: 'cancel' }, origin)
+
+  const outsiderHistory = await service.list(outsider, { assignee: 'all', state: 'history', limit: 1 })
+  assert.equal(outsiderHistory.items.length, 1, 'hidden project work does not occupy a page slot')
+  const outsiderCursor = decodeKeysetCursor(outsiderHistory.meta.nextCursor ?? undefined)
+  assert.ok(outsiderCursor)
+  assert.notEqual(outsiderCursor.id, projectTaskId)
+  assert.notEqual(outsiderCursor.createdAt.toISOString(), '2020-01-01T10:00:00.000Z')
+  assert.equal(JSON.stringify(outsiderHistory).includes(projectTaskId), false,
+    'the hidden project task and its earlier date cannot enter a visible cursor')
+
+  const privateAlertTask = randomUUID(); taskIds.push(privateAlertTask)
+  const pastReminder = new Date(Date.now() - 10_000).toISOString()
+  await service.create(actor, { ...input, title: 'Private task wording must stay off the bell',
+    dueDate: pastReminder, remindAt: pastReminder }, privateAlertTask, origin)
+  assert.equal(await deliverClientTaskReminder(prisma, { taskId: privateAlertTask, generation: 1 }), true)
+  await prisma.task.update({ where: { id: privateAlertTask }, data: { status: 'failed' } })
+  assert.equal(await prisma.userAlert.count({ where: { taskId: privateAlertTask, AND: [visibleUserAlertWhere({
+    organizationId: org.id, userId: user.id, teamId: team.id })] } }), 0,
+  'a delivered reminder disappears when canonical Task work fails')
+  assert.equal(await deliverClientTaskReminder(prisma, { taskId: privateAlertTask, generation: 1 }), false)
+  await prisma.task.update({ where: { id: privateAlertTask }, data: { status: 'assigned' } })
+  hideRecord()
+  const bell = await listUserAlerts(prisma, { organizationId: org.id, userId: user.id, teamId: team.id,
+    currentTeamIds: [team.id] })
+  assert.ok(bell.data.some(alert => alert.taskId === privateAlertTask && alert.kind === 'task_due'))
+  assert.equal(JSON.stringify(bell).includes('Private task wording'), false)
+  assert.equal(JSON.stringify(bell).includes('Synthetic Prospect Ltd'), false,
+    'bell hydration contains only the generic alert and stable Task reference after CRM access revocation')
+  assert.equal((await service.list(actor, { assignee: 'all', state: 'open' })).items.length, 0)
+  await assert.rejects(service.read(actor, second), /CRM_RECORD_NOT_FOUND/)
+})
+
+dbTest('concurrent task creation and cancellation fence duplicate reminders', async t => {
+  const { prisma, taskIds, actor, deps, crm, service, input } = await taskWorld(t)
   const raceId = randomUUID(); taskIds.push(raceId)
   let reached = 0
   let release!: () => void
@@ -156,29 +191,10 @@ dbTest('client next steps persist one Task, exact reminder timing, reason histor
   const raceState = await prisma.task.findUniqueOrThrow({ where: { id: raceId } })
   assert.equal(await deliverClientTaskReminder(prisma, { taskId: raceId, generation: raceState.reminderGeneration },
     new Date('2028-01-01T00:00:00Z')), false)
+})
 
-  await prisma.$transaction(tx => seedDefaultBoard(tx, { id: project.id, organizationId: org.id }))
-  await prisma.projectMember.create({ data: { projectId: project.id, userId: user.id, role: 'member' } })
-  const projectTaskId = randomUUID(); taskIds.push(projectTaskId)
-  const projectTask = await service.create(actor, { ...input, dueDate: '2020-01-01T10:00:00Z', remindAt: null }, projectTaskId, origin, project.id)
-  assert.equal(projectTask.task.projectId, project.id)
-  assert.ok((await service.list(actor, { assignee: 'me', state: 'open' })).items.some(item => item.task.id === projectTaskId),
-    'selected-team Tasks home includes the admitted project task')
-  await prisma.teamMember.create({ data: { teamId: team.id, userId: other.id, role: 'member' } })
-  const outsider = { ...actor, actor: { ...actor.actor, actorId: other.id } }
-  await assert.rejects(service.read(outsider, projectTaskId), /CLIENT_TASK_NOT_FOUND/)
-  await assert.rejects(service.change(outsider, projectTaskId, { action: 'cancel' }, origin), /CLIENT_TASK_NOT_FOUND/)
-  await service.change(actor, projectTaskId, { action: 'cancel' }, origin)
-
-  const outsiderHistory = await service.list(outsider, { assignee: 'all', state: 'history', limit: 1 })
-  assert.equal(outsiderHistory.items.length, 1, 'hidden project work does not occupy a page slot')
-  const outsiderCursor = decodeKeysetCursor(outsiderHistory.meta.nextCursor ?? undefined)
-  assert.ok(outsiderCursor)
-  assert.notEqual(outsiderCursor.id, projectTaskId)
-  assert.notEqual(outsiderCursor.createdAt.toISOString(), '2020-01-01T10:00:00.000Z')
-  assert.equal(JSON.stringify(outsiderHistory).includes(projectTaskId), false,
-    'the hidden project task and its earlier date cannot enter a visible cursor')
-
+dbTest('task reminders retain local offsets and all 205 open tasks remain reachable', async t => {
+  const { prisma, org, team, user, actor, service, taskIds, input } = await taskWorld(t)
   const zonedId = randomUUID(); taskIds.push(zonedId)
   const summer = await service.create(actor, { ...input, dueDate: '2027-07-03T10:00:00+01:00',
     remindAt: '2027-07-03T09:30:00+01:00' }, zonedId, origin)
@@ -193,7 +209,7 @@ dbTest('client next steps persist one Task, exact reminder timing, reason histor
 
   const pagedIds = Array.from({ length: 205 }, () => randomUUID())
   await prisma.task.createMany({ data: pagedIds.map(id => ({ id, organizationId: org.id, teamId: team.id,
-    title: 'Synthetic pagination action', clientReference, status: 'assigned', assigneeUserId: user.id,
+    title: 'Synthetic pagination action', clientReference: input.clientReference, status: 'assigned', assigneeUserId: user.id,
     dueDate: new Date('2026-01-01T10:00:00Z') })) })
   let cursor: string | undefined
   const visited: string[] = []
@@ -205,26 +221,6 @@ dbTest('client next steps persist one Task, exact reminder timing, reason histor
   assert.equal(visited.length, 205)
   assert.equal(new Set(visited).size, 205, 'all cursor pages remain reachable without duplicates')
   assert.deepEqual(new Set(visited), new Set(pagedIds))
-  const privateAlertTask = randomUUID(); taskIds.push(privateAlertTask)
-  const pastReminder = new Date(Date.now() - 10_000).toISOString()
-  await service.create(actor, { ...input, title: 'Private task wording must stay off the bell',
-    dueDate: pastReminder, remindAt: pastReminder }, privateAlertTask, origin)
-  assert.equal(await deliverClientTaskReminder(prisma, { taskId: privateAlertTask, generation: 1 }), true)
-  await prisma.task.update({ where: { id: privateAlertTask }, data: { status: 'failed' } })
-  assert.equal(await prisma.userAlert.count({ where: { taskId: privateAlertTask, AND: [visibleUserAlertWhere({
-    organizationId: org.id, userId: user.id, teamId: team.id })] } }), 0,
-  'a delivered reminder disappears when canonical Task work fails')
-  assert.equal(await deliverClientTaskReminder(prisma, { taskId: privateAlertTask, generation: 1 }), false)
-  await prisma.task.update({ where: { id: privateAlertTask }, data: { status: 'assigned' } })
-  visible = false
-  const bell = await listUserAlerts(prisma, { organizationId: org.id, userId: user.id, teamId: team.id,
-    currentTeamIds: [team.id] })
-  assert.ok(bell.data.some(alert => alert.taskId === privateAlertTask && alert.kind === 'task_due'))
-  assert.equal(JSON.stringify(bell).includes('Private task wording'), false)
-  assert.equal(JSON.stringify(bell).includes('Synthetic Prospect Ltd'), false,
-    'bell hydration contains only the generic alert and stable Task reference after CRM access revocation')
-  assert.equal((await service.list(actor, { assignee: 'all', state: 'open' })).items.length, 0)
-  await assert.rejects(service.read(actor, second), /CRM_RECORD_NOT_FOUND/)
 })
 
 test('task dates require explicit offsets; reasons stay optional and rescheduling requires a date', () => {
@@ -236,4 +232,29 @@ test('task dates require explicit offsets; reasons stay optional and reschedulin
   assert.equal(ClientTaskCreateSchema.safeParse({ title: 'Call', assigneeUserId: randomUUID(),
     clientReference: { provider: 'deepcrm', teamId: randomUUID(), objectId: 'company', recordId: 'synthetic' },
     dueDate: '2026-10-24T09:00:00+01:00', remindAt: '2026-10-24T08:30:00+01:00' }).success, true)
+})
+
+dbTest('a reminder queued inside an ageing transaction becomes eligible at the exact database deadline', async t => {
+  const prisma = new PrismaClient()
+  const delayedId = randomUUID()
+  t.after(async () => {
+    await prisma.queueJob.deleteMany({ where: { idempotencyKey: `client-task-reminder:${delayedId}:1` } })
+    await prisma.$disconnect()
+  })
+  const [clock] = await prisma.$queryRaw<{ now: Date }[]>`SELECT clock_timestamp() AS now`
+  const exact = new Date(clock!.now.getTime() + 2000)
+  await prisma.$transaction(async tx => {
+    await tx.$executeRaw`SELECT pg_sleep(0.7)`
+    await enqueueClientTaskReminder(tx, { id: delayedId, remindAt: exact, reminderGeneration: 1 })
+  })
+  const timed = await prisma.queueJob.findFirstOrThrow({ where: {
+    idempotencyKey: `client-task-reminder:${delayedId}:1` } })
+  assert.equal(timed.enqueuedAt.getTime(), exact.getTime(), 'transaction age cannot advance the stored deadline')
+  const [early] = await prisma.$queryRaw<{ eligible: boolean }[]>`
+    SELECT enqueued_at <= clock_timestamp() AS eligible FROM queue_jobs WHERE id = ${timed.id}::uuid`
+  assert.equal(early!.eligible, false, 'the actual queue predicate cannot claim a delayed transaction early')
+  await prisma.$executeRaw`SELECT pg_sleep(1.5)`
+  const [due] = await prisma.$queryRaw<{ eligible: boolean }[]>`
+    SELECT enqueued_at <= clock_timestamp() AS eligible FROM queue_jobs WHERE id = ${timed.id}::uuid`
+  assert.equal(due!.eligible, true, 'the same durable receipt becomes eligible at its actual time')
 })
