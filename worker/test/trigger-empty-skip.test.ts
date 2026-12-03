@@ -21,6 +21,7 @@ const ORGANIZATION_ID = '20000000-0000-4000-8000-000000000007'
 const MESSAGE_ID = '20000000-0000-4000-8000-000000000008'
 const RUN_ID = '20000000-0000-4000-8000-000000000009'
 const TASK_ID = '20000000-0000-4000-8000-00000000000a'
+const LAUNCH_REVISION = '00000000000000000001'
 const NEXT_RUN_AT = new Date('2026-07-23T09:00:00.000Z')
 
 // --- pure decision helpers ---------------------------------------------------
@@ -188,18 +189,27 @@ const makeSweepPrisma = (opts: {
   }
   let existingDelivery: { id: string; status: string } | null = null
   let authorizationOrigin: unknown = null
+  let deliveredTriggerId: string | undefined
+  let createdRun: Prisma.RunUncheckedCreateInput | undefined
+  let admittedRunId: string | undefined
 
   const tx = {
     agentTicketWork: { findMany: async () => [] },
     executorStandingPolicy: { findMany: async () => [] },
     agentTriggerDelivery: {
-      create: async () => ({ id: DELIVERY_ID }),
+      create: async ({ data }: { data: { triggerId: string } }) => {
+        deliveredTriggerId = data.triggerId
+        return { id: DELIVERY_ID }
+      },
       update: async () => ({}),
     },
     agentTrigger: { update: async () => ({}) },
     message: { create: async () => ({ id: MESSAGE_ID }) },
     run: {
-      create: async () => ({ id: RUN_ID }),
+      create: async ({ data }: { data: Prisma.RunUncheckedCreateInput }) => {
+        createdRun = data
+        return { id: RUN_ID }
+      },
       findFirst: async () => null,
     },
     runThreadPendingMessage: {
@@ -208,6 +218,22 @@ const makeSweepPrisma = (opts: {
     },
     task: { create: async () => ({ id: TASK_ID }) },
     $queryRaw: async (query: { strings?: string[]; values?: unknown[] }) => {
+      const sql = query.strings?.join('') ?? ''
+      const values = query.values ?? []
+      if (sql.includes('FROM agent_triggers') && sql.includes('launch_revision')) {
+        return values[0] === TRIGGER_ID && values[1] === LAUNCH_REVISION ? [{ id: TRIGGER_ID }] : []
+      }
+      if (sql.includes('AS "taskSetParentCurrent"')) {
+        const [runId, agentId, threadId] = values.slice(-3)
+        const allowed = runId === RUN_ID && createdRun?.agentId === agentId && createdRun?.threadId === threadId
+          && deliveredTriggerId === TRIGGER_ID && createdRun?.triggerId === deliveredTriggerId
+          && createdRun?.triggerDeliveryId === DELIVERY_ID
+        admittedRunId = allowed ? RUN_ID : undefined
+        return [{ allowed, taskSetParentCurrent: true }]
+      }
+      if (sql.includes('INSERT INTO independent_run_admission_receipts')) {
+        return values.includes(admittedRunId) && admittedRunId ? [{ run_id: admittedRunId }] : []
+      }
       if (query.strings?.join('').includes('SELECT r.authorization_origin')) {
         return [{ authorization_origin: authorizationOrigin, external_org_id: null,
           organization_id: ORGANIZATION_ID, team_id: null, project_id: null,
@@ -231,7 +257,10 @@ const makeSweepPrisma = (opts: {
         (value): value is string =>
           typeof value === 'string' && value.includes('"actorContext"'),
       )
-      if (encoded) calls.runEnqueues += 1
+      if (encoded) {
+        assert.equal(JSON.parse(encoded).runId, admittedRunId)
+        calls.runEnqueues += 1
+      }
       return 1
     },
   }
@@ -243,6 +272,7 @@ const makeSweepPrisma = (opts: {
         agentId: AGENT_ID,
         config: opts.config,
         id: TRIGGER_ID,
+        launchRevision: LAUNCH_REVISION,
         nextRunAt: NEXT_RUN_AT,
         schedulerClaimId: CLAIM_ID,
         targetChannelId: CHANNEL_ID,
