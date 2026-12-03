@@ -15,6 +15,7 @@ import { personalAssistantKeys } from '../personal-assistant/keys'
 import { invalidateAfterProductUpdate } from '../integrations/deep-crm-events'
 import { projectKeys } from '../projects/keys'
 import { taskKeys } from '../tasks/keys'
+import { invalidateTicketRuleReads } from '../ticket-work/realtime'
 import { iterationKeys } from '../iterations/keys'
 import { threadKeys } from '../threads/keys'
 import { agentKeys } from './keys'
@@ -297,6 +298,10 @@ export const useAgentRealtime = (input: {
     }
 
     if (message.event === 'board.updated') {
+      if (message.data.ticketRulesChanged) {
+        void invalidateTicketRuleReads(queryClient, message.data)
+        return
+      }
       // Column/name changes must refresh the board shell as well as its cards.
       void queryClient.invalidateQueries({ queryKey: projectKeys.boards(message.data.projectId) })
       // Content-free by design: a project id and nothing else, on the
