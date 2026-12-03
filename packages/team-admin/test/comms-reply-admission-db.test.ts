@@ -70,7 +70,9 @@ databaseTest('an agent at its reply limit is refused, counting only agent replie
     }), 0)
     const stream = await fixture.prisma.commsStream.findUniqueOrThrow({ where: { id: target.stream.id } })
     assert.equal(stream.sendClaimId, null, 'no claim is taken at the limit')
-    const unchanged = await fixture.prisma.commsConversation.findUniqueOrThrow({ where: { id: target.conversation.id } })
+    const unchanged = await fixture.prisma.commsConversation.findUniqueOrThrow({
+      where: { id: target.conversation.id },
+    })
     assert.equal(unchanged.revision, current.revision)
     // A person is never limited.
     assert.equal(await claimCommsReply(fixture.prisma, claimInput(fixture, { ...target, conversation: current }, {

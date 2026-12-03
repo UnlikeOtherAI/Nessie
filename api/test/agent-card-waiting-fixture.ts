@@ -1,8 +1,9 @@
 import { randomUUID } from 'node:crypto'
 
 import { PrismaClient } from '@prisma/client'
+import { assertRunAdmission } from '@nessie/db'
 import { createLivePersonDisplayResolver } from '@nessie/team-admin'
-import type { AuthorizedActionContext, WsScope } from '@nessie/schemas'
+import type { AuthorizedActionContext, RunExecuteJobPayload, WsScope } from '@nessie/schemas'
 import Fastify, { type FastifyInstance } from 'fastify'
 
 import { createRequestHelpers } from '../src/lib/request-helpers.js'
@@ -18,6 +19,30 @@ import type { RouteDeps } from '../src/routes/types.js'
  * the agent waiting. The room is a one-on-one DM unless a test asks for
  * another person or agent in it. Shared by the typed-reply and expiry suites.
  */
+
+export const recordParkedChatAdmission = async (
+  prisma: PrismaClient,
+  run: { id: string; agentId: string; threadId: string },
+  channelId: string,
+  messageId: string,
+  actorContext: AuthorizedActionContext,
+  retainedExecution?: RunExecuteJobPayload,
+): Promise<void> => {
+  await prisma.$transaction(async tx => {
+    const payload = { runId: run.id, agentId: run.agentId, threadId: run.threadId, messageId, actorContext }
+    const ingress = await tx.queueJob.create({ data: {
+      topic: 'orchestrate.decide', status: 'done', idempotencyKey: 'orchestrate:' + messageId,
+      payload: { actorContext, channelId, messageId, threadId: run.threadId, channelAgents: [{ id: run.agentId }] },
+    } })
+    await assertRunAdmission(tx, payload)
+    const execution = await tx.queueJob.create({ data: {
+      topic: 'run.execute', status: 'done', idempotencyKey: 'run:' + run.id, payload: retainedExecution ?? payload,
+    } })
+    // Model queue retention after the real chat turn parked on its card.
+    await tx.queueJob.delete({ where: { id: ingress.id } })
+    if (!retainedExecution) await tx.queueJob.delete({ where: { id: execution.id } })
+  })
+}
 
 export const CHOICE_SPEC = {
   schemaVersion: 1,
@@ -155,6 +180,7 @@ export const seedWaitingCard = async (
     actor: { actorId: user.id, actorType: 'user', roles: ['member'] },
     tenant: { organizationId: organization.id, projectId: project.id, teamId: team.id },
   } as unknown as AuthorizedActionContext
+  await recordParkedChatAdmission(prisma, run, channel.id, trigger.id, actorContext)
   const card = await prisma.agentCard.create({
     data: {
       agentId: agent.id,

@@ -169,7 +169,8 @@ runDatabaseTest('a label-filtered trigger sees a page created with its label, an
   const labelled = await d.provider.createPage({ ...d.scope, body: '<p>Spec</p>', labels: ['Spec'], title: 'Spec' })
   const notes = await d.provider.createPage({ ...d.scope, body: '<p>Notes</p>', title: 'Notes' })
   const pending = (pageId: string) => documentTriggerPendingKey(d.documentTriggerId, pageId, d.launchRevision)
-  assert.deepEqual((await openWindows(prisma, d.documentTriggerId)).map((row) => row.idempotencyKey), [pending(labelled.id)],
+  const windows = await openWindows(prisma, d.documentTriggerId)
+  assert.deepEqual(windows.map(row => row.idempotencyKey), [pending(labelled.id)],
     'created with the label: its window opens; without it: none')
   await d.provider.updatePage(notes.id, { ...d.scope, labels: ['spec'] })
   assert.deepEqual((await openWindows(prisma, d.documentTriggerId)).map((row) => row.idempotencyKey).sort(),

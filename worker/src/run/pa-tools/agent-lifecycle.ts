@@ -171,7 +171,9 @@ export const runAgentTriggerDeleteTool = async (
       id: triggerId,
       agent: { organizationId: member.organizationId },
     },
-    select: { agentId: true, id: true, config: true, scopeProjectId: true, targetChannelId: true, targetThreadId: true },
+    select: {
+      agentId: true, id: true, config: true, scopeProjectId: true, targetChannelId: true, targetThreadId: true,
+    },
   })
   if (!trigger?.agentId || !await isAgentAccessibleToActor(
     context.prisma,
