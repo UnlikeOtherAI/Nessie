@@ -57,8 +57,10 @@
     "title": "Aimsigh seisiún agus féach ar a thorthaí",
     "intro": "In <strong>Admin → Computers</strong>, oscail <strong>Computer sessions</strong> chun breathnú trasna ríomhairí, nó roghnaigh ríomhaire agus oscail a chluaisín <strong>Sessions</strong>. Oscail do sheisiún féin nó ceann atá comhroinnte leat chun a theachtaireachtaí agus torthaí uirlisí tuairiscithe a léamh, nó féach ar an scáileán beo le haghaidh seisiún teirminéil.",
     "first": "Má tá rochtain agat ar réamhamharc <strong>Dev</strong>, is féidir leat seisiúin a aimsiú ansin freisin. Chun an liosta a chúngú go meaisín amháin, roghnaigh é faoi <strong>Computers</strong> agus oscail <strong>Computer sessions</strong>.",
+    "grouping": "In <strong>Dev</strong>, taispeánann <strong>Working</strong> na seisiúin atá ar siúl nó ag fanacht le freagra. Oscail <strong>Settled</strong> chun filleadh ar sheisiún níos luaithe.",
     "sections": "Úsáid <strong>All</strong> chun seisiúin tuairiscithe a fheiceáil de réir foinse, nó roghnaigh <strong>Codex</strong> nó <strong>Claude</strong> chun an liosta a chúngú. Úsáid <strong>Load more sessions</strong> má thaispeántar é. D’fhéadfadh comhráite níos sine a bheith ar iarraidh mura bhfuil an ríomhaire tar éis iad a thuairisciú fós.",
-    "rollout": "Má deir <strong>T3</strong> nach bhfuil an stair ar fáil, níl aon stair T3 údaraithe ag Nessie le taispeáint duit ansin. Athraigh go <strong>All</strong> chun seisiúin thuairiscithe eile a fheiceáil."
+    "rollout": "Má deir <strong>T3</strong> nach bhfuil an stair ar fáil, níl aon stair T3 údaraithe ag Nessie le taispeáint duit ansin. Athraigh go <strong>All</strong> chun seisiúin thuairiscithe eile a fheiceáil.",
+    "transcript": "Oscail seisiún in <strong>Dev</strong> ar an ngréasán nó ar iPhone. Taispeánann ríomhairí nuashonraithe teachtaireachtaí, gníomhaíocht uirlisí agus athruithe ar chomhaid de réir mar a tharlaíonn siad. Coinníonn Nessie na himeachtaí tuairiscithe ar feadh 30 lá. Is féidir leis an duine a cheangail an ríomhaire teachtaireacht eile a sheoladh nó an babhta a stopadh. Is féidir le daoine a bhfuil rochtain chomhroinnte acu an seisiún a léamh."
   },
   "start": {
     "title": "Tosaigh seisiún Codex thú féin",
@@ -66,12 +68,13 @@
     "steps": [
       "Oscail <strong>Dev</strong> agus roghnaigh an meaisín leis an tseiceáil amach faoi <strong>Computers</strong>.",
       "Brúigh <strong>Seisiún nua</strong> ag barr an leathanaigh.",
+      "Má thaispeánann an ríomhaire samhlacha, roghnaigh samhail agus leibhéal réasúnaíochta sa dialóg don seisiún nua. Braitheann na roghanna ar an gcuntas atá sínithe isteach agus ar na socruithe rochtana.",
       "Roghnaigh <strong>Fillteán</strong> — na fillteáin a chuir tú leis faoi <strong>Rochtain</strong> in Nessie Computer — agus, má tá an obair níos doimhne ann, <strong>Fo-fhillteán</strong> mar <code>apps/web</code>.",
       "Déan cur síos ar an tasc faoi <strong>Cad ba chóir do Codex a dhéanamh?</strong> agus brúigh <strong>Tosaigh</strong>.",
       "Taispeánann an dialóg <strong>Codex á thosú ar …</strong>, agus ansin osclaíonn sé an seisiún. Seol leanúint ar aghaidh, brúigh <strong>Idirbhriseadh</strong> chun casadh amháin a stopadh, agus <strong>Dún</strong> chun é a chríochnú, mar a dhéanfá le haon seisiún."
     ],
     "assistant": "Roghnaigh samhail an Chúntóra Phearsanta faoina <strong>Settings → Model</strong>. Má ritheann an tsamhail sin ar óstach áitiúil, seiceáil go bhfuil an t-óstach ar líne. Úsáideann an dialóg tosaigh Codex ar an ríomhaire roghnaithe. Má theastaíonn cead ón tús nó mura féidir le Nessie a rá ar thosaigh Codex, roghnaigh <strong>Open the conversation</strong> agus seiceáil freagra an chúntóra sula dtosaíonn tú arís.",
-    "before": "Ceadaigh do Chúntóir Pearsanta ar an ríomhaire faoi <strong>Agents</strong>. Mura bhfuil <strong>New session</strong> ar fáil, lean an teachtaireacht ar leathanach an ríomhaire. Cuir ríomhaire as líne ar ais ar líne, atosaigh ríomhaire ar sos in Nessie Computer, nó cuir fillteán ceadaithe leis má tá sé ar iarraidh. Má theip ar an iarratas tosaithe Nessie a bhaint amach agus má thairgeann an dialóg <strong>Try again</strong>, úsáid é chun an t-iarratas céanna a athiarracht."
+    "before": "Ceadaigh do Chúntóir Pearsanta ar an ríomhaire faoi <strong>Agents</strong>. Mura bhfuil <strong>New session</strong> ar fáil, lean an teachtaireacht ar leathanach an ríomhaire. Cuir ríomhaire as líne ar ais ar líne, atosaigh ríomhaire ar sos in Nessie Computer, nó cuir fillteán ceadaithe leis má tá sé ar iarraidh. Má theip ar an iarratas tosaithe Nessie a bhaint amach agus má thairgeann an dialóg <strong>Try again</strong>, úsáid é chun an t-iarratas céanna a athiarracht. Mura féidir leis an ríomhaire an fillteán a oscailt, ceartaigh an fofhillteán nó roghnaigh fillteán eile agus cuir tús leis an seisiún arís."
   },
   "answer": {
     "title": "Freagair an méid a iarrann seisiún",

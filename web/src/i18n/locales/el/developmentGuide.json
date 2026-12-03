@@ -57,8 +57,10 @@
     "title": "Παρακολουθήστε και απαντήστε στο Dev",
     "intro": "Στα ελληνικά: In <strong>Admin → Computers</strong>, open <strong>Computer sessions</strong> to look across computers, or choose a computer and open its <strong>Sessions</strong> tab. Open your own session or one shared with you to read its messages and reported tool results, or see the live screen for a terminal session.",
     "first": "Στα ελληνικά: If you have access to the <strong>Dev</strong> preview, you can also find sessions there. To narrow the list to one machine, select it under <strong>Computers</strong> and open <strong>Computer sessions</strong>.",
+    "grouping": "Στο <strong>Dev</strong>, η ενότητα <strong>Working</strong> δείχνει τις συνεδρίες που εκτελούνται ή περιμένουν απάντηση. Άνοιξε την ενότητα <strong>Settled</strong> για να επιστρέψεις σε μια προηγούμενη συνεδρία.",
     "sections": "Η λίστα έχει τέσσερα μέρη. Οι <strong>Υπολογιστές</strong> δείχνουν κάθε μηχάνημα και πόση από τη δουλειά σας βρίσκεται σε αυτό· ανοίξτε έναν για τις μετρήσεις του και, στους δικούς σας υπολογιστές, τα όρια του Claude Code και του Codex. Οι <strong>Ενεργές συνεδρίες</strong> είναι ό,τι τρέχει, με ό,τι χρειάζεται πρώτα εσάς. Οι <strong>Αδρανείς συνεδρίες</strong> και οι <strong>Ολοκληρωμένες συνεδρίες</strong> ξεκινούν διπλωμένες.",
-    "rollout": "Το Dev φτάνει στις ομάδες σταδιακά. Αν δεν το βλέπετε ακόμη στο πλαϊνό μενού, ανοίξτε το <strong>Admin › Υπολογιστές</strong>, επιλέξτε τον υπολογιστή και μετά <strong>Συνεδρίες → Παρακολούθηση</strong>: είναι η ίδια σελίδα, με τα ίδια κουμπιά."
+    "rollout": "Το Dev φτάνει στις ομάδες σταδιακά. Αν δεν το βλέπετε ακόμη στο πλαϊνό μενού, ανοίξτε το <strong>Admin › Υπολογιστές</strong>, επιλέξτε τον υπολογιστή και μετά <strong>Συνεδρίες → Παρακολούθηση</strong>: είναι η ίδια σελίδα, με τα ίδια κουμπιά.",
+    "transcript": "Ανοίξτε μια συνεδρία στην ενότητα <strong>Dev</strong> στον ιστό ή στο iPhone. Οι ενημερωμένοι υπολογιστές εμφανίζουν τα μηνύματα, τη δραστηριότητα εργαλείων και τις αλλαγές αρχείων τη στιγμή που συμβαίνουν. Το Nessie διατηρεί τα καταγεγραμμένα συμβάντα για 30 ημέρες. Το άτομο που συνέδεσε τον υπολογιστή μπορεί να στείλει νέο μήνυμα ή να διακόψει τον γύρο. Όσοι έχουν πρόσβαση στη συνεδρία μπορούν να τη διαβάσουν."
   },
   "start": {
     "title": "Ξεκινήστε μόνοι σας συνεδρία Codex",
@@ -66,12 +68,13 @@
     "steps": [
       "Ανοίξτε το <strong>Dev</strong>, και μετά τον υπολογιστή κάτω από τους <strong>Υπολογιστές</strong>.",
       "Πατήστε <strong>Νέα συνεδρία</strong> στην κορυφή της σελίδας.",
+      "Αν ο υπολογιστής εμφανίζει μοντέλα, επίλεξε μοντέλο και επίπεδο συλλογισμού στο παράθυρο νέας συνεδρίας. Οι επιλογές εξαρτώνται από τον συνδεδεμένο λογαριασμό και τις ρυθμίσεις πρόσβασης.",
       "Επιλέξτε <strong>Φάκελο</strong> — τους φακέλους που προσθέσατε στην <strong>Πρόσβαση</strong> του Nessie Computer — και, αν η δουλειά βρίσκεται βαθύτερα μέσα του, έναν <strong>Υποφάκελο</strong> όπως <code>apps/web</code>.",
       "Περιγράψτε την εργασία στο <strong>Τι πρέπει να κάνει το Codex;</strong> και πατήστε <strong>Έναρξη</strong>.",
       "Ο διάλογος δείχνει <strong>Εκκίνηση του Codex στο …</strong>, και μετά ανοίγει τη συνεδρία. Στείλτε συνέχειες, πατήστε <strong>Διακοπή</strong> για να σταματήσετε μια σειρά, και <strong>Κλείσιμο</strong> για να τερματίσετε, όπως σε κάθε συνεδρία."
     ],
     "assistant": "Στα ελληνικά: Choose the Personal Assistant’s model under its <strong>Settings → Model</strong>. If that model runs on a local host, check that the host is online. The start dialog uses Codex on the selected computer. If the start needs approval or Nessie cannot tell whether Codex started, select <strong>Open the conversation</strong> and check the assistant’s reply before starting again.",
-    "before": "Στα ελληνικά: Allow your Personal Assistant on the computer under <strong>Agents</strong>. If <strong>New session</strong> is unavailable, follow the message on the computer’s page. Bring an offline computer back online, resume a paused computer in Nessie Computer, or add an allowed folder if it is missing. If the start request failed to reach Nessie and the dialog offers <strong>Try again</strong>, use it to retry the same request."
+    "before": "Στα ελληνικά: Allow your Personal Assistant on the computer under <strong>Agents</strong>. If <strong>New session</strong> is unavailable, follow the message on the computer’s page. Bring an offline computer back online, resume a paused computer in Nessie Computer, or add an allowed folder if it is missing. If the start request failed to reach Nessie and the dialog offers <strong>Try again</strong>, use it to retry the same request. Αν ο υπολογιστής δεν μπορεί να ανοίξει τον φάκελο, διορθώστε τον υποφάκελο ή επιλέξτε άλλον φάκελο και ξεκινήστε ξανά τη συνεδρία."
   },
   "answer": {
     "title": "Απαντήστε σε ό,τι ζητά μια συνεδρία",

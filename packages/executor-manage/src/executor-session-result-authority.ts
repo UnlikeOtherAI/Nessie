@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto'
 import type { Prisma } from '@prisma/client'
-import { canonicalExecutorJson, ExecutorManagedSessionEvidenceSchema,
+import { canonicalExecutorJson, CODING_MODEL_UNAVAILABLE, CODING_MODEL_UNAVAILABLE_MESSAGE,
+  ExecutorManagedSessionEvidenceSchema,
   executorCodingSessionResultScope, executorManagedSessionEvidenceInput } from '@nessie/schemas'
 import type { EncryptionKeyRingInput } from '@nessie/runtime'
 import { decryptExecutorCommandJson } from './executor-command-codec.js'
@@ -45,8 +46,14 @@ export const validateExecutorSessionResult = async (
   try { body = JSON.parse(first.text) } catch { return WITHHELD_EXECUTOR_SESSION_RESULT }
   if (!record(body) || canonicalExecutorJson(body.resultScope)
     !== canonicalExecutorJson(executorCodingSessionResultScope(scope))) return WITHHELD_EXECUTOR_SESSION_RESULT
-  if (result.success !== true || result.isError === true) return { success: false,
-    code: 'EXECUTOR_CODING_SESSION_CALL_REFUSED' }
+  if (result.success !== true || result.isError === true) {
+    if (result.isError === true && scope.operation === 'session_start' && body.code === CODING_MODEL_UNAVAILABLE) {
+      return { success: false, isError: true, content: [{ type: 'text', text: JSON.stringify({
+        code: CODING_MODEL_UNAVAILABLE, message: CODING_MODEL_UNAVAILABLE_MESSAGE,
+      }) }] }
+    }
+    return { success: false, code: 'EXECUTOR_CODING_SESSION_CALL_REFUSED' }
+  }
   const allowed = new Set(scope.admissions.map(row => row.sessionId))
   if (scope.operation === 'session_start') {
     const proof = ExecutorManagedSessionEvidenceSchema.safeParse(body.startEvidence)

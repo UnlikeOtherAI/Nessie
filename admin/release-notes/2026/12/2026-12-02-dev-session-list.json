@@ -1,0 +1,5 @@
+{
+  "schema": 1,
+  "title": "Find working and settled sessions in Dev",
+  "changes": ["Open Dev to see which coding sessions are running or waiting for input and reopen earlier sessions under Settled. Each row shows the computer, folder and coding assistant, with running time and Git details when the computer reports them."]
+}

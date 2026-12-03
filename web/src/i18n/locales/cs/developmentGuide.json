@@ -57,8 +57,10 @@
     "title": "Najděte relaci a prohlédněte její výsledky",
     "intro": "V části <strong>Administrace → Počítače</strong> otevřete <strong>Relace počítačů</strong> a prohledejte počítače, nebo vyberte počítač a otevřete jeho kartu <strong>Relace</strong>. Otevřete vlastní relaci nebo relaci sdílenou s vámi a přečtěte si zprávy a nahlášené výsledky nástrojů, případně si prohlédněte živou obrazovku terminálové relace.",
     "first": "Pokud máte přístup k náhledu <strong>Vývoj</strong>, můžete relace najít i tam. Seznam zúžíte na jeden počítač tak, že ho vyberete v části <strong>Počítače</strong> a otevřete <strong>Relace počítačů</strong>.",
+    "grouping": "V sekci <strong>Dev</strong> najdete spuštěné relace a relace čekající na odpověď pod <strong>Probíhá</strong>. Chcete-li otevřít dřívější relaci, rozbalte <strong>Ustálené</strong>.",
     "sections": "Pomocí <strong>Vše</strong> zobrazíte nahlášené relace podle zdroje, nebo výběrem <strong>Codex</strong> či <strong>Claude</strong> seznam zúžíte. Pokud se zobrazí, použijte <strong>Načíst další relace</strong>. Starší konverzace mohou chybět, pokud je počítač ještě nenahlásil.",
-    "rollout": "Pokud <strong>T3</strong> oznámí, že historie není dostupná, Nessie tam nemá žádnou autorizovanou historii T3, kterou by vám mohla zobrazit. Přepněte na <strong>Vše</strong> a prohlédněte si ostatní nahlášené relace."
+    "rollout": "Pokud <strong>T3</strong> oznámí, že historie není dostupná, Nessie tam nemá žádnou autorizovanou historii T3, kterou by vám mohla zobrazit. Přepněte na <strong>Vše</strong> a prohlédněte si ostatní nahlášené relace.",
+    "transcript": "Otevřete relaci v sekci <strong>Vývoj</strong> na webu nebo iPhonu. Aktualizované počítače zobrazují zprávy, činnost nástrojů a změny souborů v reálném čase. Nessie uchovává nahlášené události 30 dní. Kdo počítač připojil, může poslat další zprávu nebo přerušit kolo. Lidé, s nimiž relaci sdílí, ji mohou číst."
   },
   "start": {
     "title": "Spusťte relaci Codexu sami",
@@ -66,12 +68,13 @@
     "steps": [
       "Otevřete <strong>Vývoj</strong> a v části <strong>Počítače</strong> vyberte zařízení s checkoutem.",
       "Nahoře na stránce stiskněte <strong>Nová relace</strong>.",
+      "Pokud počítač nabízí modely, v okně nové relace vyberte model a úsilí při uvažování. Nabídka závisí na přihlášeném účtu a nastavení přístupu.",
       "Vyberte <strong>Složku</strong> — složky, které jste přidali v <strong>Přístupu</strong> Nessie Computer — a pokud je práce hlouběji uvnitř, <strong>Podsložku</strong>, například <code>apps/web</code>.",
       "Popište úkol pod <strong>Co má Codex udělat?</strong> a stiskněte <strong>Spustit</strong>.",
       "Dialog ukáže <strong>Spouštím Codex v …</strong> a pak otevře relaci. Posílejte navazující zprávy, stiskem <strong>Přerušit</strong> zastavíte jedno kolo a stiskem <strong>Zavřít</strong> relaci ukončíte, jako u kterékoli jiné relace."
     ],
     "assistant": "V části <strong>Nastavení → Model</strong> Osobního asistenta vyberte jeho model. Pokud model běží na místním hostiteli, ověřte, že je hostitel online. Dialog spuštění používá Codex na vybraném počítači. Pokud spuštění vyžaduje schválení nebo Nessie nedokáže určit, zda Codex začal, zvolte <strong>Otevřít konverzaci</strong> a před novým spuštěním zkontrolujte odpověď asistenta.",
-    "before": "V počítači povolte svého Osobního asistenta v části <strong>Agenti</strong>. Pokud <strong>Nová relace</strong> není dostupná, postupujte podle zprávy na stránce počítače. Offline počítač znovu připojte, pozastavený počítač obnovte v Nessie Computer nebo přidejte chybějící povolenou složku. Pokud se požadavek na spuštění do Nessie nedostal a dialog nabízí <strong>Zkusit znovu</strong>, použijte ho k opakování stejného požadavku."
+    "before": "V počítači povolte svého Osobního asistenta v části <strong>Agenti</strong>. Pokud <strong>Nová relace</strong> není dostupná, postupujte podle zprávy na stránce počítače. Offline počítač znovu připojte, pozastavený počítač obnovte v Nessie Computer nebo přidejte chybějící povolenou složku. Pokud se požadavek na spuštění do Nessie nedostal a dialog nabízí <strong>Zkusit znovu</strong>, použijte ho k opakování stejného požadavku. Pokud počítač složku nemůže otevřít, opravte podsložku nebo vyberte jinou složku a spusťte relaci znovu."
   },
   "answer": {
     "title": "Odpovězte na to, na co se relace ptá",

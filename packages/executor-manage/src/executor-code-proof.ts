@@ -6,6 +6,7 @@ import {
 } from '@nessie/schemas'
 import { canonicalExecutorJson, canonicalExecutorPayload } from './executor-canonical-json.js'
 import { closeExecutorCodingSessionsInTransaction } from './executor-coding-session-closes.js'
+import { eraseExecutorSessionTranscripts } from './executor-session-transcripts.js'
 import {
   endExecutorConversationLeasesInTransaction,
   type ExecutorLeaseRef,
@@ -89,6 +90,7 @@ export const revokePairingExecutor = async (
   await tx.executorSession.updateMany({
     where: { executorId, status: { in: ['pending', 'active'] } }, data: { status: 'stopped' },
   })
+  await eraseExecutorSessionTranscripts(tx, executorId)
   const ended = await endExecutorConversationLeasesInTransaction(tx, {
     actor: { actorId: 'executor-pairing', actorType: 'system', requestId: `executor-pairing:${executorId}` },
     endedByUserId: null,

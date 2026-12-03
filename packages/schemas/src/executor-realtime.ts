@@ -46,5 +46,7 @@ export const ExecutorSessionChangedSchema = z.object({
   status: ExecutorCodingSessionStatusSchema,
   pending: ExecutorSessionPendingSummarySchema.nullable(),
   updatedAt: z.string().datetime(),
+  transcriptCursor: z.number().int().nonnegative().optional(),
+  transcriptOnly: z.literal(true).optional(),
 }).strict()
 export type ExecutorSessionChanged = z.infer<typeof ExecutorSessionChangedSchema>

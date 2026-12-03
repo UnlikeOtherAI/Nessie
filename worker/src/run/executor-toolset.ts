@@ -1,6 +1,7 @@
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import {
   ensureExecutorLogicalTools,
+  reportedCodingModelCatalog,
   reviewedCodingSessionsServer,
 } from '@nessie/executor-manage'
 import { EXECUTOR_CODING_SESSIONS_MCP_SERVER_NAME, ExecutorMcpServerNamesSchema } from '@nessie/schemas'
@@ -156,7 +157,7 @@ export const buildExecutorToolset = async (
         candidateHandleDigest: true,
         originalOwnerGeneration: true,
         executorId: true,
-        executor: { select: { label: true, pairingOwnerUserId: true, scopeKind: true } },
+        executor: { select: { label: true, pairingOwnerUserId: true, scopeKind: true, localMcp: true } },
         id: true,
         operationKey: true,
         session: { select: { id: true, profile: true, status: true } },
@@ -342,6 +343,10 @@ export const buildExecutorToolset = async (
     agentId: input.agentId, encryptionSecret, prisma, recordHostOutput, recordIdByProviderCall, runId: input.runId,
   })
   const ticketWork = input.ticketWork?.find((scope) => scope.executorId === bindings[0]?.executorId) ?? null
+  const codingBinding = bindings.find(binding => binding.id === codingOffer?.bindingId)
+  const liveModelCatalog = codingOffer !== null && Boolean(reportedCodingModelCatalog(
+    codingBinding?.executor.localMcp, codingOffer.facts.configDigest,
+  ))
   // The coding tools reach the bridge over the mcp.call binding itself, which
   // a standing bind pins even though the generic tool is not offered.
   const baseCodingSessions = codingOffer
@@ -355,6 +360,7 @@ export const buildExecutorToolset = async (
       }, toolName, args, providerToolCallId, options),
       endRecord: endRecord('A status read of the coding session.'),
       facts: codingOffer.facts,
+      liveModelCatalog,
       ...(ticketWork
         ? {
             descriptors: ticketWorkCodingDescriptors(codingOffer.facts, ticketWork),

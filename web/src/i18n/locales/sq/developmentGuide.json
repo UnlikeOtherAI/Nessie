@@ -57,8 +57,10 @@
     "title": "Gjeni një seancë dhe shihni rezultatet e saj",
     "intro": "Te <strong>Administrimi → Kompjuterët</strong>, hapni <strong>Seancat e kompjuterëve</strong> për të parë kompjuterët ose zgjidhni një kompjuter dhe hapni skedën <strong>Seancat</strong>. Hapni seancën tuaj ose një të ndarë me ju për të lexuar mesazhet dhe rezultatet e mjeteve të raportuara, ose shihni ekranin drejtpërdrejt për një seancë terminali.",
     "first": "Nëse keni qasje në pamjen paraprake <strong>Dev</strong>, mund t’i gjeni seancat edhe atje. Për ta ngushtuar listën në një makinë, zgjidheni te <strong>Kompjuterët</strong> dhe hapni <strong>Seancat e kompjuterëve</strong>.",
+    "grouping": "Te <strong>Dev</strong>, <strong>Working</strong> shfaq seancat në zhvillim ose në pritje të një përgjigjeje. Hapni <strong>Settled</strong> për t’u kthyer te një seancë e mëparshme.",
     "sections": "Përdorni <strong>Të gjitha</strong> për të parë seancat e raportuara sipas burimit ose zgjidhni <strong>Codex</strong> ose <strong>Claude</strong> për ta ngushtuar listën. Përdorni <strong>Ngarko më shumë seanca</strong> nëse shfaqet. Bisedat më të vjetra mund të mungojnë nëse kompjuteri ende nuk i ka raportuar.",
-    "rollout": "Nëse <strong>T3</strong> thotë se historiku nuk është i disponueshëm, Nessie nuk ka historik T3 të autorizuar për t’ju shfaqur atje. Kaloni te <strong>Të gjitha</strong> për të parë seancat e tjera të raportuara."
+    "rollout": "Nëse <strong>T3</strong> thotë se historiku nuk është i disponueshëm, Nessie nuk ka historik T3 të autorizuar për t’ju shfaqur atje. Kaloni te <strong>Të gjitha</strong> për të parë seancat e tjera të raportuara.",
+    "transcript": "Hapni një seancë te <strong>Dev</strong> në ueb ose në iPhone. Kompjuterët e përditësuar shfaqin në kohë reale mesazhet, veprimtarinë e mjeteve dhe ndryshimet e skedarëve. Nessie i ruan ngjarjet e raportuara për 30 ditë. Personi që ka lidhur kompjuterin mund të dërgojë një mesazh tjetër ose të ndërpresë radhën. Personat me qasje të përbashkët mund ta lexojnë seancën."
   },
   "start": {
     "title": "Nisni vetë një seancë Codex",
@@ -66,12 +68,13 @@
     "steps": [
       "Hapni <strong>Dev</strong> dhe zgjidhni makinën me checkout-in te <strong>Kompjuterët</strong>.",
       "Shtypni <strong>Seancë e re</strong> në krye të faqes.",
+      "Nëse kompjuteri shfaq modele, zgjidh modelin dhe nivelin e arsyetimit në dritaren e sesionit të ri. Zgjedhjet varen nga llogaria që ka hyrë dhe nga cilësimet e qasjes.",
       "Zgjidhni një <strong>Dosje</strong> — dosjet që keni shtuar te <strong>Qasja</strong> e Nessie Computer — dhe, nëse puna është më thellë brenda saj, një <strong>Nën-dosje</strong> si <code>apps/web</code>.",
       "Përshkruani detyrën nën <strong>Çfarë duhet të bëjë Codex?</strong> dhe shtypni <strong>Nis</strong>.",
       "Dialogu shfaq <strong>Duke nisur Codex në …</strong>, pastaj hap seancën. Dërgoni vazhdime, shtypni <strong>Ndërpre</strong> për të ndaluar një radhë, dhe <strong>Mbyll</strong> për ta përfunduar, si me çdo seancë tjetër."
     ],
     "assistant": "Zgjidhni modelin e Asistentit personal te <strong>Cilësimet → Modeli</strong> i tij. Nëse ai model funksionon në një host lokal, kontrolloni që hosti të jetë në linjë. Dialogu i nisjes përdor Codex në kompjuterin e zgjedhur. Nëse nisja kërkon miratim ose Nessie nuk mund të tregojë nëse Codex filloi, zgjidhni <strong>Hap bisedën</strong> dhe kontrolloni përgjigjen e asistentit para se të provoni përsëri.",
-    "before": "Lejoni Asistentin tuaj personal në kompjuter te <strong>Agjentët</strong>. Nëse <strong>Seancë e re</strong> nuk është e disponueshme, ndiqni mesazhin në faqen e kompjuterit. Riktheni në linjë një kompjuter jashtë linje, rifilloni një kompjuter të pezulluar në Nessie Computer ose shtoni një dosje të lejuar nëse mungon. Nëse kërkesa e nisjes nuk arriti te Nessie dhe dialogu ofron <strong>Provo përsëri</strong>, përdoreni për të riprovuar të njëjtën kërkesë."
+    "before": "Lejoni Asistentin tuaj personal në kompjuter te <strong>Agjentët</strong>. Nëse <strong>Seancë e re</strong> nuk është e disponueshme, ndiqni mesazhin në faqen e kompjuterit. Riktheni në linjë një kompjuter jashtë linje, rifilloni një kompjuter të pezulluar në Nessie Computer ose shtoni një dosje të lejuar nëse mungon. Nëse kërkesa e nisjes nuk arriti te Nessie dhe dialogu ofron <strong>Provo përsëri</strong>, përdoreni për të riprovuar të njëjtën kërkesë. Nëse kompjuteri nuk mund ta hapë dosjen, korrigjoni nëndosjen ose zgjidhni një dosje tjetër dhe niseni seancën përsëri."
   },
   "answer": {
     "title": "Përgjigjuni asaj që pyet një seancë",

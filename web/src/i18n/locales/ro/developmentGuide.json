@@ -57,8 +57,10 @@
     "title": "Găsiți o sesiune și vedeți rezultatele acesteia",
     "intro": "În <strong>Admin → Computers</strong>, deschideți <strong>Computer sessions</strong> pentru a căuta peste computere sau alegeți un computer și deschideți fila <strong>Sessions</strong>. Deschideți propria dvs. sesiune sau una partajată cu dvs. pentru a citi mesajele acesteia și a raportat rezultatele instrumentului sau pentru a vedea ecranul live pentru o sesiune de terminal.",
     "first": "Dacă aveți acces la previzualizarea <strong>Dev</strong>, puteți găsi și sesiuni acolo. Pentru a restrânge lista la o singură mașină, selectați-o sub <strong>Computers</strong> și deschideți <strong>Computer sessions</strong>.",
+    "grouping": "În <strong>Dev</strong>, <strong>Working</strong> afișează sesiunile în desfășurare sau care așteaptă un răspuns. Deschide <strong>Settled</strong> pentru a reveni la o sesiune anterioară.",
     "sections": "Utilizați <strong>All</strong> pentru a vedea sesiunile raportate după sursă sau selectați <strong>Codex</strong> sau <strong>Claude</strong> pentru a restrânge lista. Folosiți <strong>Încărcați mai multe sesiuni</strong> dacă apare. Conversațiile mai vechi pot lipsi dacă computerul încă nu le-a raportat.",
-    "rollout": "Dacă <strong>T3</strong> spune că istoricul nu este disponibil, Nessie nu are un istoric autorizat T3 pentru a vă arăta acolo. Comutați la <strong>All</strong> pentru a vedea alte sesiuni raportate."
+    "rollout": "Dacă <strong>T3</strong> spune că istoricul nu este disponibil, Nessie nu are un istoric autorizat T3 pentru a vă arăta acolo. Comutați la <strong>All</strong> pentru a vedea alte sesiuni raportate.",
+    "transcript": "Deschideți o sesiune în <strong>Dev</strong> pe web sau pe iPhone. Computerele actualizate afișează în timp real mesajele, activitatea instrumentelor și modificările fișierelor. Nessie păstrează evenimentele raportate timp de 30 de zile. Persoana care a conectat computerul poate trimite un mesaj suplimentar sau întrerupe runda. Persoanele cu acces partajat pot citi sesiunea."
   },
   "start": {
     "title": "Porniți singur o sesiune Codex",
@@ -66,12 +68,13 @@
     "steps": [
       "Deschideți <strong>Dev</strong> și alegeți mașina cu checkout sub <strong>Computers</strong>.",
       "Apăsați <strong>Sesiune nouă</strong> din partea de sus a paginii.",
+      "Dacă pe computer apar modele, alege modelul și nivelul de raționament în fereastra sesiunii noi. Opțiunile depind de contul conectat și de setările de acces.",
       "Alegeți un <strong>Dosar</strong> — dosarele pe care le-ați adăugat în <strong>Acces</strong> din Nessie Computer — și, dacă lucrul este mai adânc în el, un <strong>Subdosar</strong>, cum ar fi <code>apps/web</code>.",
       "Descrieți sarcina sub <strong>Ce ar trebui să facă Codex?</strong> și apăsați <strong>Pornește</strong>.",
       "Dialogul arată <strong>Se pornește Codex pe …</strong>, apoi deschide sesiunea. Trimiteți continuări, apăsați <strong>Întrerupe</strong> ca să opriți o rundă și <strong>Închide</strong> ca să încheiați sesiunea, ca la orice sesiune."
     ],
     "assistant": "Alegeți modelul Asistentului personal din Setări <strong> → Model</strong>. Dacă acel model rulează pe o gazdă locală, verificați dacă gazda este online. Dialogul de pornire folosește Codex pe computerul selectat. Dacă începerea necesită aprobare sau Nessie nu poate spune dacă Codex a pornit, selectați <strong>Deschideți conversația</strong> și verificați răspunsul asistentului înainte de a începe din nou.",
-    "before": "Permiteți Asistentului dvs. personal pe computer sub <strong>Agents</strong>. Dacă <strong>New session</strong> nu este disponibilă, urmați mesajul de pe pagina computerului. Readuceți un computer offline online, reluați un computer întrerupt în Nessie Computer sau adăugați un dosar permis dacă lipsește. Dacă solicitarea de pornire nu a reușit să ajungă la Nessie și dialogul oferă <strong>Încercați din nou</strong>, utilizați-o pentru a reîncerca aceeași solicitare."
+    "before": "Permiteți Asistentului dvs. personal pe computer sub <strong>Agents</strong>. Dacă <strong>New session</strong> nu este disponibilă, urmați mesajul de pe pagina computerului. Readuceți un computer offline online, reluați un computer întrerupt în Nessie Computer sau adăugați un dosar permis dacă lipsește. Dacă solicitarea de pornire nu a reușit să ajungă la Nessie și dialogul oferă <strong>Încercați din nou</strong>, utilizați-o pentru a reîncerca aceeași solicitare. Dacă dispozitivul nu poate deschide dosarul, corectează subdosarul sau alege alt dosar și pornește din nou sesiunea."
   },
   "answer": {
     "title": "Răspundeți la ce cere o sesiune",

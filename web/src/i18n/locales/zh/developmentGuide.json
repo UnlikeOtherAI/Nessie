@@ -57,8 +57,10 @@
     "title": "找到一个 session 并查看其结果",
     "intro": "在 <strong>Admin → Computers</strong> 中，打开 <strong>Computer sessions</strong> 以跨计算机查看，或选择一台计算机并打开其 <strong>Sessions</strong> 标签页。打开自己的 session 或与你共享的 session，阅读其 messages 和 reported tool results，或查看 terminal session 的实时屏幕。",
     "first": "如果你有权访问 <strong>Dev</strong> preview，也可以在那里找到 sessions。要将列表缩小到一台 machine，请在 <strong>Computers</strong> 下选择它，然后打开 <strong>Computer sessions</strong>。",
+    "grouping": "在 <strong>Dev</strong> 中，<strong>Working</strong> 列出正在运行或等待输入的会话。展开 <strong>Settled</strong> 可重新打开先前的会话。",
     "sections": "使用 <strong>All</strong> 按 source 查看 reported sessions，或选择 <strong>Codex</strong> 或 <strong>Claude</strong> 来缩小列表。如果它出现，使用 <strong>Load more sessions</strong>。如果计算机尚未报告它们，较旧的 conversations 可能缺失。",
-    "rollout": "如果 <strong>T3</strong> 显示历史记录不可用，说明 Nessie 没有可在此显示的已授权 T3 历史。切换到 <strong>All</strong> 查看其他已报告的会话。"
+    "rollout": "如果 <strong>T3</strong> 显示历史记录不可用，说明 Nessie 没有可在此显示的已授权 T3 历史。切换到 <strong>All</strong> 查看其他已报告的会话。",
+    "transcript": "在网页或 iPhone 上打开 <strong>Dev</strong> 中的会话。更新后的电脑会实时显示消息、工具活动和文件改动。Nessie 会保留已上报的事件 30 天。连接电脑的人可以发送后续消息或中断当前轮次。获准访问的人可以查看会话。"
   },
   "start": {
     "title": "自己启动 Codex 会话",
@@ -66,12 +68,13 @@
     "steps": [
       "打开 <strong>Dev</strong>，在 <strong>Computers</strong> 下选择包含该检出的计算机。",
       "按下页面顶部的<strong>新建会话</strong>。",
+      "如果电脑显示模型选项，请在新建会话窗口中选择模型和推理强度。可选项取决于当前登录的账户和访问设置。",
       "选择一个<strong>文件夹</strong>——即你在 Nessie Computer 的<strong>权限</strong>中添加的文件夹——如果工作位于其更深的位置，再选择一个<strong>子文件夹</strong>，例如 <code>apps/web</code>。",
       "在<strong>Codex 应当做什么？</strong>下描述任务，然后按下<strong>开始</strong>。",
       "对话框会显示<strong>正在 … 上启动 Codex</strong>，然后打开该会话。与任何会话一样，你可以发送后续消息，按下<strong>中断</strong>以停止本轮，按下<strong>关闭</strong>以结束会话。"
     ],
     "assistant": "在 Personal Assistant 的 <strong>Settings → Model</strong> 下选择模型。如果模型在本地主机运行，请确认主机在线。启动对话框会在选定计算机上使用 Codex。如果启动需要批准，或 Nessie 无法确认 Codex 是否启动，请选择 <strong>Open the conversation</strong>，查看助手回复后再启动。",
-    "before": "在计算机的 <strong>Agents</strong> 下允许你的 Personal Assistant。如果 <strong>New session</strong> 不可用，请按照计算机页面上的消息操作。让离线计算机重新上线，在 Nessie Computer 中恢复暂停的计算机，或添加缺失的允许文件夹。如果启动请求未到达 Nessie 且对话框提供 <strong>Try again</strong>，请使用它重试同一请求。"
+    "before": "在计算机的 <strong>Agents</strong> 下允许你的 Personal Assistant。如果 <strong>New session</strong> 不可用，请按照计算机页面上的消息操作。让离线计算机重新上线，在 Nessie Computer 中恢复暂停的计算机，或添加缺失的允许文件夹。如果启动请求未到达 Nessie 且对话框提供 <strong>Try again</strong>，请使用它重试同一请求。 如果电脑无法打开该文件夹，请修正子文件夹或选择其他文件夹，然后重新启动会话。"
   },
   "answer": {
     "title": "回答会话提出的问题",

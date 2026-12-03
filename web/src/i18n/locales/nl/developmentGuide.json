@@ -57,8 +57,10 @@
     "title": "Een sessie vinden en de resultaten bekijken",
     "intro": "Open in <strong>Admin → Computers</strong> <strong>Computersessies</strong> om op computers te zoeken, of kies een computer en open het tabblad <strong>Sessies</strong>. Open je eigen sessie of een met jou gedeelde sessie om de berichten en gemelde toolresultaten te lezen, of bekijk het live scherm van een terminalsessie.",
     "first": "Heb je toegang tot de <strong>Dev</strong>-preview, dan kun je daar ook sessies vinden. Beperk de lijst tot één machine door die onder <strong>Computers</strong> te selecteren en <strong>Computersessies</strong> te openen.",
+    "grouping": "In <strong>Dev</strong> toont <strong>Working</strong> sessies die actief zijn of op een antwoord wachten. Open <strong>Settled</strong> om terug te keren naar een eerdere sessie.",
     "sections": "Gebruik <strong>Alles</strong> om gemelde sessies per bron te zien, of selecteer <strong>Codex</strong> of <strong>Claude</strong> om de lijst te beperken. Gebruik <strong>Meer sessies laden</strong> als die optie verschijnt. Oudere gesprekken ontbreken mogelijk als de computer ze nog niet heeft gemeld.",
-    "rollout": "Zegt <strong>T3</strong> dat de geschiedenis niet beschikbaar is, dan heeft Nessie daar geen geautoriseerde T3-geschiedenis om te tonen. Schakel over naar <strong>Alles</strong> om andere gemelde sessies te zien."
+    "rollout": "Zegt <strong>T3</strong> dat de geschiedenis niet beschikbaar is, dan heeft Nessie daar geen geautoriseerde T3-geschiedenis om te tonen. Schakel over naar <strong>Alles</strong> om andere gemelde sessies te zien.",
+    "transcript": "Open een sessie in <strong>Dev</strong> op het web of op je iPhone. Bijgewerkte computers tonen berichten, toolactiviteit en bestandswijzigingen live. Nessie bewaart gerapporteerde gebeurtenissen 30 dagen. Wie de computer heeft verbonden, kan een vervolgbericht sturen of de beurt onderbreken. Mensen met gedeelde toegang kunnen meelezen."
   },
   "start": {
     "title": "Zelf een Codex-sessie starten",
@@ -66,12 +68,13 @@
     "steps": [
       "Open <strong>Dev</strong> en kies de machine met de checkout onder <strong>Computers</strong>.",
       "Druk bovenaan de pagina op <strong>Nieuwe sessie</strong>.",
+      "Als de computer modellen toont, kies je in het venster voor een nieuwe sessie een model en redeneerniveau. De keuzes hangen af van het aangemelde account en de toegangsinstellingen.",
       "Kies een <strong>Map</strong> — de mappen die je in de <strong>Toegang</strong> van Nessie Computer hebt toegevoegd — en, als het werk dieper in die map zit, een <strong>Submap</strong> zoals <code>apps/web</code>.",
       "Beschrijf de taak onder <strong>Wat moet Codex doen?</strong> en druk op <strong>Starten</strong>.",
       "Het venster toont <strong>Codex starten op …</strong> en opent daarna de sessie. Stuur vervolgberichten, druk op <strong>Onderbreken</strong> om een beurt te stoppen, en op <strong>Sluiten</strong> om de sessie te beëindigen, zoals bij elke sessie."
     ],
     "assistant": "Kies het model van de Personal Assistant onder <strong>Instellingen → Model</strong>. Draait dat model op een lokale host, controleer dan of die online is. Het startvenster gebruikt Codex op de geselecteerde computer. Als voor de start goedkeuring nodig is of Nessie niet kan zien of Codex is gestart, selecteer dan <strong>Gesprek openen</strong> en controleer het antwoord van de assistent voordat je opnieuw start.",
-    "before": "Sta je Personal Assistant op de computer toe onder <strong>Agents</strong>. Is <strong>Nieuwe sessie</strong> niet beschikbaar, volg dan het bericht op de computerpagina. Breng een offline computer weer online, hervat een gepauzeerde computer in Nessie Computer of voeg een toegestane map toe als die ontbreekt. Mislukte de startaanvraag om Nessie te bereiken en biedt het dialoogvenster <strong>Opnieuw proberen</strong>, gebruik dat dan om dezelfde aanvraag opnieuw te proberen."
+    "before": "Sta je Personal Assistant op de computer toe onder <strong>Agents</strong>. Is <strong>Nieuwe sessie</strong> niet beschikbaar, volg dan het bericht op de computerpagina. Breng een offline computer weer online, hervat een gepauzeerde computer in Nessie Computer of voeg een toegestane map toe als die ontbreekt. Mislukte de startaanvraag om Nessie te bereiken en biedt het dialoogvenster <strong>Opnieuw proberen</strong>, gebruik dat dan om dezelfde aanvraag opnieuw te proberen. Als de computer de map niet kan openen, corrigeer dan de submap of kies een andere map en start de sessie opnieuw."
   },
   "answer": {
     "title": "Beantwoord wat een sessie vraagt",

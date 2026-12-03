@@ -57,8 +57,10 @@
     "title": "Sitzung finden und Ergebnisse ansehen",
     "intro": "Öffnen Sie unter <strong>Admin → Computer</strong> die <strong>Computersitzungen</strong>, um alle Computer zu durchsuchen, oder wählen Sie einen Computer und öffnen Sie den Tab <strong>Sitzungen</strong>. Öffnen Sie Ihre eigene Sitzung oder eine mit Ihnen geteilte Sitzung, um Nachrichten und gemeldete Tool-Ergebnisse zu lesen oder den Live-Bildschirm einer Terminalsitzung anzusehen.",
     "first": "Wenn Sie Zugriff auf die <strong>Dev</strong>-Vorschau haben, finden Sie Sitzungen auch dort. Um die Liste auf einen Computer einzugrenzen, wählen Sie ihn unter <strong>Computer</strong> aus und öffnen Sie <strong>Computersitzungen</strong>.",
+    "grouping": "Unter <strong>Dev</strong> zeigt <strong>In Arbeit</strong> laufende Sitzungen und solche, die auf eine Antwort warten. Öffne <strong>Ruhend</strong>, um zu einer früheren Sitzung zurückzukehren.",
     "sections": "Unter <strong>Alle</strong> sehen Sie gemeldete Sitzungen nach Quelle. Wählen Sie <strong>Codex</strong> oder <strong>Claude</strong>, um die Liste einzugrenzen. Wählen Sie <strong>Weitere Sitzungen laden</strong>, falls verfügbar. Ältere Unterhaltungen fehlen möglicherweise, wenn der Computer sie noch nicht gemeldet hat.",
-    "rollout": "Wenn <strong>T3</strong> meldet, dass der Verlauf nicht verfügbar ist, hat Nessie keinen autorisierten T3-Verlauf, den es dort anzeigen kann. Wechseln Sie zu <strong>Alle</strong>, um weitere gemeldete Sitzungen zu sehen."
+    "rollout": "Wenn <strong>T3</strong> meldet, dass der Verlauf nicht verfügbar ist, hat Nessie keinen autorisierten T3-Verlauf, den es dort anzeigen kann. Wechseln Sie zu <strong>Alle</strong>, um weitere gemeldete Sitzungen zu sehen.",
+    "transcript": "Öffne eine Sitzung in <strong>Dev</strong> im Web oder auf dem iPhone. Aktualisierte Computer zeigen Nachrichten, Werkzeugaktivitäten und Dateiänderungen live. Nessie speichert gemeldete Ereignisse 30 Tage lang. Wer den Computer verbunden hat, kann eine weitere Nachricht senden oder den laufenden Durchgang unterbrechen. Personen mit Freigabe können mitlesen."
   },
   "start": {
     "title": "Selbst eine Codex-Sitzung starten",
@@ -66,12 +68,13 @@
     "steps": [
       "Öffnen Sie <strong>Dev</strong> und wählen Sie unter <strong>Computer</strong> die Maschine aus, auf der sich das Checkout befindet.",
       "Drücken Sie oben auf der Seite <strong>Neue Sitzung</strong>.",
+      "Wenn der Computer Modelle anzeigt, wähle im Dialog für die neue Sitzung Modell und Denkaufwand. Die Auswahl hängt vom angemeldeten Konto und den Zugriffseinstellungen ab.",
       "Wählen Sie einen <strong>Ordner</strong> – die Ordner, die Sie unter <strong>Zugriff</strong> in Nessie Computer hinzugefügt haben – und, falls die Arbeit tiefer darin liegt, einen <strong>Unterordner</strong> wie <code>apps/web</code>.",
       "Beschreiben Sie die Aufgabe unter <strong>Was soll Codex tun?</strong> und drücken Sie <strong>Starten</strong>.",
       "Der Dialog zeigt <strong>Codex wird gestartet auf …</strong> und öffnet dann die Sitzung. Senden Sie Folgenachrichten, drücken Sie <strong>Unterbrechen</strong>, um einen Durchgang zu stoppen, und <strong>Schließen</strong>, um die Sitzung zu beenden, wie bei jeder anderen Sitzung."
     ],
     "assistant": "Wählen Sie unter <strong>Einstellungen → Modell</strong> das Modell des persönlichen Assistants aus. Läuft das Modell auf einem lokalen Host, prüfen Sie, ob dieser online ist. Das Startfenster verwendet Codex auf dem ausgewählten Computer. Wenn der Start eine Genehmigung erfordert oder Nessie nicht feststellen kann, ob Codex gestartet wurde, wählen Sie <strong>Unterhaltung öffnen</strong> und prüfen Sie die Antwort des Assistants, bevor Sie es erneut versuchen.",
-    "before": "Erlauben Sie Ihrem persönlichen Assistant auf dem Computer den Zugriff unter <strong>Agents</strong>. Wenn <strong>Neue Sitzung</strong> nicht verfügbar ist, folgen Sie dem Hinweis auf der Computerseite. Verbinden Sie einen Offline-Computer erneut, setzen Sie einen pausierten Computer in Nessie Computer fort oder fügen Sie einen fehlenden erlaubten Ordner hinzu. Wenn die Startanfrage Nessie nicht erreicht hat und im Dialog <strong>Erneut versuchen</strong> angeboten wird, wählen Sie es, um dieselbe Anfrage erneut zu senden."
+    "before": "Erlauben Sie Ihrem persönlichen Assistant auf dem Computer den Zugriff unter <strong>Agents</strong>. Wenn <strong>Neue Sitzung</strong> nicht verfügbar ist, folgen Sie dem Hinweis auf der Computerseite. Verbinden Sie einen Offline-Computer erneut, setzen Sie einen pausierten Computer in Nessie Computer fort oder fügen Sie einen fehlenden erlaubten Ordner hinzu. Wenn die Startanfrage Nessie nicht erreicht hat und im Dialog <strong>Erneut versuchen</strong> angeboten wird, wählen Sie es, um dieselbe Anfrage erneut zu senden. Wenn der Computer den Ordner nicht öffnen kann, korrigiere den Unterordner oder wähle einen anderen Ordner und starte die Sitzung erneut."
   },
   "answer": {
     "title": "Beantworten, was eine Sitzung fragt",

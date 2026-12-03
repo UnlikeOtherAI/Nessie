@@ -57,8 +57,10 @@
     "title": "Trova una sessione e vedi i suoi risultati",
     "intro": "In <strong>Admin → Computers</strong>, apri <strong>Computer sessions</strong> per guardare tra i computer, oppure scegli un computer e apri la sua scheda <strong>Sessions</strong>. Apri la tua sessione o una condivisa con te per leggere i suoi messaggi e i risultati degli strumenti segnalati, oppure vedi lo schermo live per una sessione terminale.",
     "first": "Se hai accesso alla preview <strong>Dev</strong>, puoi anche trovare le sessioni lì. Per restringere la lista a una macchina, seleziona quella sotto <strong>Computers</strong> e apri <strong>Computer sessions</strong>.",
+    "grouping": "In <strong>Dev</strong>, <strong>In corso</strong> mostra le sessioni attive o in attesa di una risposta. Espandi <strong>A riposo</strong> per tornare a una sessione precedente.",
     "sections": "Usa <strong>All</strong> per vedere le sessioni segnalate per fonte, oppure seleziona <strong>Codex</strong> o <strong>Claude</strong> per restringere la lista. Usa <strong>Load more sessions</strong> se appare. Le conversazioni più vecchie potrebbero mancare se il computer non le ha ancora segnalate.",
-    "rollout": "Se <strong>T3</strong> dice che la cronologia non è disponibile, Nessie non ha una cronologia T3 autorizzata da mostrare lì. Passa a <strong>All</strong> per vedere altre sessioni segnalate."
+    "rollout": "Se <strong>T3</strong> dice che la cronologia non è disponibile, Nessie non ha una cronologia T3 autorizzata da mostrare lì. Passa a <strong>All</strong> per vedere altre sessioni segnalate.",
+    "transcript": "Apri una sessione in <strong>Dev</strong> sul web o su iPhone. I computer aggiornati mostrano in tempo reale messaggi, attività degli strumenti e modifiche ai file. Nessie conserva gli eventi trasmessi per 30 giorni. Chi ha collegato il computer può inviare un altro messaggio o interrompere il turno. Chi ha accesso alla sessione può leggerla."
   },
   "start": {
     "title": "Avviare tu una sessione Codex",
@@ -66,12 +68,13 @@
     "steps": [
       "Apri <strong>Dev</strong> e scegli la macchina con il checkout sotto <strong>Computers</strong>.",
       "Premi <strong>Nuova sessione</strong> in cima alla pagina.",
+      "Se il computer mostra i modelli, scegli il Modello e l’Impegno di ragionamento nella finestra. Le opzioni dipendono dall’account connesso e dalle impostazioni di accesso.",
       "Scegli una <strong>Cartella</strong> — una di quelle che hai aggiunto in <strong>Accesso</strong> di Nessie Computer — e, se il lavoro si trova più in profondità, una <strong>Sottocartella</strong> come <code>apps/web</code>.",
       "Descrivi il compito in <strong>Cosa deve fare Codex?</strong> e premi <strong>Avvia</strong>.",
       "La finestra mostra <strong>Avvio di Codex su …</strong>, poi apre la sessione. Invia seguiti, premi <strong>Interrompi</strong> per fermare un turno, e <strong>Chiudi</strong> per terminarla, come con qualsiasi sessione."
     ],
     "assistant": "Scegli il modello del Personal Assistant sotto le sue <strong>Settings → Model</strong>. Se quel modello viene eseguito su un host locale, verifica che l'host sia online. La finestra di avvio usa Codex sul computer selezionato. Se l'avvio richiede approvazione o Nessie non può sapere se Codex è stato avviato, seleziona <strong>Open the conversation</strong> e controlla la risposta dell'assistente prima di avviare di nuovo.",
-    "before": "Consenti il tuo Personal Assistant sul computer sotto <strong>Agents</strong>. Se <strong>New session</strong> non è disponibile, segui il messaggio sulla pagina del computer. Porta un computer offline di nuovo online, riprendi un computer in pausa in Nessie Computer, o aggiungi una cartella consentita se manca. Se la richiesta di avvio non è arrivata a Nessie e la finestra offre <strong>Try again</strong>, usala per riprovare la stessa richiesta."
+    "before": "Consenti il tuo Personal Assistant sul computer sotto <strong>Agents</strong>. Se <strong>New session</strong> non è disponibile, segui il messaggio sulla pagina del computer. Porta un computer offline di nuovo online, riprendi un computer in pausa in Nessie Computer, o aggiungi una cartella consentita se manca. Se la richiesta di avvio non è arrivata a Nessie e la finestra offre <strong>Try again</strong>, usala per riprovare la stessa richiesta. Se il computer non riesce ad aprire la cartella, correggi la sottocartella o scegli un’altra cartella, poi avvia di nuovo la sessione."
   },
   "answer": {
     "title": "Rispondere a ciò che chiede una sessione",

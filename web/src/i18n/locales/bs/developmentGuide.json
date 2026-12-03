@@ -57,8 +57,10 @@
     "title": "Pronađite sesiju i pogledajte njene rezultate",
     "intro": "U <strong>Admin → Računari</strong> otvorite <strong>Sesije računara</strong> da pregledate računare ili izaberite računar i otvorite njegovu karticu <strong>Sesije</strong>. Otvorite vlastitu sesiju ili onu podijeljenu s vama da pročitate poruke i prijavljene rezultate alata ili da vidite uživo ekran terminalske sesije.",
     "first": "Ako imate pristup pregledu <strong>Razvoj</strong>, sesije možete pronaći i tamo. Da suzite spisak na jednu mašinu, izaberite je pod <strong>Računari</strong> i otvorite <strong>Sesije računara</strong>.",
+    "grouping": "U odjeljku <strong>Dev</strong>, <strong>Working</strong> prikazuje sesije koje su u toku ili čekaju odgovor. Otvorite <strong>Settled</strong> za povratak na raniju sesiju.",
     "sections": "Upotrijebite <strong>Sve</strong> da vidite prijavljene sesije po izvoru ili izaberite <strong>Codex</strong> ili <strong>Claude</strong> da suzite spisak. Upotrijebite <strong>Učitaj još sesija</strong> ako se pojavi. Stariji razgovori mogu nedostajati ako ih računar još nije prijavio.",
-    "rollout": "Ako <strong>T3</strong> kaže da historija nije dostupna, Nessie nema autorizovanu T3 historiju koju bi vam tamo prikazao. Prebacite se na <strong>Sve</strong> da vidite druge prijavljene sesije."
+    "rollout": "Ako <strong>T3</strong> kaže da historija nije dostupna, Nessie nema autorizovanu T3 historiju koju bi vam tamo prikazao. Prebacite se na <strong>Sve</strong> da vidite druge prijavljene sesije.",
+    "transcript": "Otvorite sesiju u odjeljku <strong>Dev</strong> na webu ili iPhoneu. Ažurirani računari prikazuju poruke, aktivnost alata i promjene datoteka čim nastanu. Nessie čuva prijavljene događaje 30 dana. Osoba koja je povezala računar može poslati dodatnu poruku ili prekinuti trenutni korak. Osobe s kojima je sesija podijeljena mogu je pratiti."
   },
   "start": {
     "title": "Sami pokrenite Codex sesiju",
@@ -66,12 +68,13 @@
     "steps": [
       "Otvorite <strong>Razvoj</strong> i izaberite mašinu s checkoutom pod <strong>Računari</strong>.",
       "Pritisnite <strong>Nova sesija</strong> pri vrhu stranice.",
+      "Ako računar prikaže modele, odaberite model i nivo razmišljanja u prozoru za novu sesiju. Izbor zavisi od prijavljenog računa i postavki pristupa.",
       "Izaberite <strong>Fasciklu</strong> — fascikle koje ste dodali u <strong>Pristup</strong> Nessie Computera — i, ako je rad dublje unutar nje, <strong>Podfasciklu</strong> poput <code>apps/web</code>.",
       "Opišite zadatak pod <strong>Šta Codex treba da uradi?</strong> i pritisnite <strong>Pokreni</strong>.",
       "Dijalog prikazuje <strong>Pokretanje Codexa na …</strong>, zatim otvara sesiju. Šaljite dodatne poruke, pritisnite <strong>Prekini</strong> da zaustavite krug, i <strong>Zatvori</strong> da završite sesiju, kao i kod svake druge sesije."
     ],
     "assistant": "Izaberite model Personalnog asistenta pod njegovim <strong>Postavke → Model</strong>. Ako taj model radi na lokalnom hostu, provjerite da je host na mreži. Dijalog za pokretanje koristi Codex na odabranom računaru. Ako pokretanje treba odobrenje ili Nessie ne može reći je li Codex pokrenut, izaberite <strong>Otvori razgovor</strong> i provjerite odgovor asistenta prije ponovnog pokretanja.",
-    "before": "Dozvolite svom Personalnom asistentu na računaru pod <strong>Agentima</strong>. Ako <strong>Nova sesija</strong> nije dostupna, slijedite poruku na stranici računara. Vratite računar van mreže na mrežu, nastavite pauzirani računar u Nessie Computeru ili dodajte dozvoljenu fasciklu ako nedostaje. Ako zahtjev za pokretanje nije stigao do Nessieja i dijalog nudi <strong>Pokušaj ponovo</strong>, upotrijebite to da ponovite isti zahtjev."
+    "before": "Dozvolite svom Personalnom asistentu na računaru pod <strong>Agentima</strong>. Ako <strong>Nova sesija</strong> nije dostupna, slijedite poruku na stranici računara. Vratite računar van mreže na mrežu, nastavite pauzirani računar u Nessie Computeru ili dodajte dozvoljenu fasciklu ako nedostaje. Ako zahtjev za pokretanje nije stigao do Nessieja i dijalog nudi <strong>Pokušaj ponovo</strong>, upotrijebite to da ponovite isti zahtjev. Ako računar ne može otvoriti mapu, ispravite podmapu ili odaberite drugu mapu pa ponovo pokrenite sesiju."
   },
   "answer": {
     "title": "Odgovorite na ono što sesija traži",

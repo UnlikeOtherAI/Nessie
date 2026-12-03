@@ -285,6 +285,7 @@ export const codingWaitDigest = (done: CodingWaitDone): Record<string, unknown> 
     return {
       status: typeof last.status === 'string' ? last.status : 'unknown',
       ...(typeof last.reason === 'string' ? { reason: oneLine(last.reason, 64) } : {}),
+      ...(typeof last.providerFailure === 'string' ? { providerFailure: oneLine(last.providerFailure, 350) } : {}),
       turn: typeof last.turn === 'number' ? last.turn : 0,
       ...(title ? { title } : {}),
       waitedSeconds: Math.round(done.waitedMs / 1_000),
@@ -313,6 +314,7 @@ export const codingTurnEnd = (last: CodingStatusBody): Record<string, unknown> |
     : Array.isArray(last.permissionDenials) ? last.permissionDenials : []
   return {
     finalSummary: typeof result.text === 'string' ? result.text : '',
+    ...(typeof result.resolvedModel === 'string' ? { resolvedModel: result.resolvedModel } : {}),
     ...(result.isError === true ? { isError: true } : {}),
     ...(denials.length > 0 ? { permissionDenials: denials } : {}),
   }

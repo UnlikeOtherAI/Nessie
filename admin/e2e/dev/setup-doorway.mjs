@@ -36,7 +36,7 @@ try {
     await page.goto(fixture(''), { timeout: 120_000 })
     await menu.getByText('No computer is connected yet.').waitFor({ timeout: 120_000 })
     if (!baseline) {
-      assert.equal(await menu.getByText('Active sessions', { exact: true }).count(), 0,
+      assert.equal(await menu.getByRole('button', { name: 'Working', exact: true }).count(), 0,
         'no session sections without a computer')
       assert.equal(await menu.getByTestId('dev-dashboard').count(), 1)
       assert.equal(await menu.getByTestId('dev-failing-ci').count(), 1)
