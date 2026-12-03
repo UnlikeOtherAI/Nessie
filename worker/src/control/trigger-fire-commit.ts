@@ -21,7 +21,8 @@ export const lockTriggerFireScope = async (
     AND next_run_at = ${trigger.schedulerClaim.nextRunAt}` : Prisma.empty
   const revision = await tx.$queryRaw<Array<{ id: string }>>(Prisma.sql`
     SELECT id FROM agent_triggers
-    WHERE id = ${trigger.id}::uuid AND type = ${trigger.type}::"AgentTriggerType"
+    WHERE id = ${trigger.id}::uuid AND launch_revision = ${trigger.launchRevision}
+      AND type = ${trigger.type}::"AgentTriggerType"
       AND agent_id = ${trigger.agentId}::uuid AND target_channel_id = ${trigger.targetChannelId}::uuid
       AND target_thread_id = ${trigger.targetThreadId}::uuid
       AND config IS NOT DISTINCT FROM ${JSON.stringify(trigger.config) ?? null}::jsonb
