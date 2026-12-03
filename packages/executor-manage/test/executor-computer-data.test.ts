@@ -123,7 +123,8 @@ dbTest('paged inventories reconcile only complete batches and conversation-only 
     assert.equal((await read()).session.status, 'working', 'a partial batch must not close absent work')
     assert.equal((await read()).session.turn, 6)
     assert.equal((await read()).session.totalCostUsd, 1.42)
-    await exchange({ sessions: ids.slice(32).map(row), inventory: { ...batch, complete: true, verifiedScanComplete: true } })
+    await exchange({ sessions: ids.slice(32).map(row),
+      inventory: { ...batch, complete: true, verifiedScanComplete: true } })
     assert.equal((await read()).session.status, 'closed')
     assert.equal(await prisma.executorHostSession.count({
       where: { executorId: world.executorId, status: 'working' },

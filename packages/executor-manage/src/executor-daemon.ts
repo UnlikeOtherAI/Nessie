@@ -41,18 +41,23 @@ const codingBridge = (report: ExecutorLocalMcpReport | undefined) =>
   report?.find(row => row.server === EXECUTOR_CODING_SESSIONS_MCP_SERVER_NAME)
 
 /** Heartbeats may repeat the last discovery sweep. Only a later sweep can change its result. */
-const prepareHeartbeatMcp = (previous: unknown, incoming: ExecutorLocalMcpReport | undefined, envelopeAt: Date) => {
-  if (!incoming) return {}
+const prepareHeartbeatMcp = (previous: { localMcp: unknown; localMcpObservedAt: Date | null } | null,
+  incoming: ExecutorLocalMcpReport | undefined, envelopeAt: Date) => {
+  if (!incoming || (previous?.localMcpObservedAt && envelopeAt < previous.localMcpObservedAt)) return {}
   const next = codingBridge(incoming)
   if (next?.codingSessions === undefined) {
-    return { stored: withLastKnownCodingSessions(previous, incoming), accepted: incoming }
+    return { stored: withLastKnownCodingSessions(previous?.localMcp, incoming), accepted: incoming }
   }
-  const last = codingBridge(ExecutorLocalMcpReportSchema.safeParse(previous).data)
+  const last = codingBridge(ExecutorLocalMcpReportSchema.safeParse(previous?.localMcp).data)
   const scanAt = Date.parse(next.observedAt)
-  const lastScanAt = last?.codingSessions === undefined ? -Infinity : Date.parse(last.observedAt)
+  // If the bridge disappeared, a scan taken before that report cannot reintroduce it.
+  const lastScanAt = last?.codingSessions === undefined
+    ? previous?.localMcpObservedAt?.getTime() ?? -Infinity : Date.parse(last.observedAt)
+  const owners = new Map(next.codingSessions.map(row => [row.sessionId, row.ownerKey]))
+  const consistentOwners = next.codingSessions.every(row => owners.get(row.sessionId) === row.ownerKey)
   const repeated = scanAt === lastScanAt && next.codingSessionsVerifiedComplete === last?.codingSessionsVerifiedComplete
     && isDeepStrictEqual(next.codingSessions, last?.codingSessions)
-  if (scanAt <= +envelopeAt && (scanAt > lastScanAt || repeated || Number.isNaN(lastScanAt))) {
+  if (consistentOwners && scanAt <= +envelopeAt && (scanAt > lastScanAt || repeated)) {
     return { stored: incoming, accepted: incoming }
   }
   // Keep the prior scan and let other servers update. No coding consumer receives the rejected rows.
@@ -223,10 +228,10 @@ export const reportExecutorHeartbeat = async (
     }
     const monitor = prepareExecutorMonitorHeartbeat(executor, input, now, monitorEncryption)
     // The report this one replaces, for the session intake to compare against.
-    const previousLocalMcp = input.localMcp === undefined
-      ? null
-      : (await tx.executor.findUnique({ where: { id: executor.id }, select: { localMcp: true } }))?.localMcp ?? null
-    const mcp = prepareHeartbeatMcp(previousLocalMcp, input.localMcp, observedAt)
+    const previous = input.localMcp === undefined ? null : await tx.executor.findUnique({
+      where: { id: executor.id }, select: { localMcp: true, localMcpObservedAt: true },
+    })
+    const mcp = prepareHeartbeatMcp(previous, input.localMcp, observedAt)
     const updated = await tx.executor.update({
       where: { id: executor.id },
       data: {
@@ -291,7 +296,7 @@ export const reportExecutorHeartbeat = async (
         executorId: executor.id,
         ...(mcp.accepted === undefined ? {} : { localMcp: mcp.accepted }),
         now,
-        previousLocalMcp,
+        previousLocalMcp: previous?.localMcp,
       })
     }
     const codingSessionClose = await takeExecutorCodingSessionClosesInTransaction(tx, {

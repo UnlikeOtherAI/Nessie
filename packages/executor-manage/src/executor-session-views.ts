@@ -79,7 +79,8 @@ export const exchangeExecutorSessionViews = async (
     if (!clock) throw new Error('Executor session observation clock unavailable')
     // Older paged scanners inferred a managed close from an incomplete state file.
     // A current scanner validates each row even when another directory makes the page partial.
-    const sessions = input.sessions?.filter(row => !input.inventory || input.inventory.verifiedScanComplete !== undefined
+    const sessions = input.sessions?.filter(row => !input.inventory
+      || input.inventory.verifiedScanComplete !== undefined
       || row.origin === 'external' || row.status !== 'closed')
     const reportedIds = (sessions ?? []).map((session) => session.sessionId)
     if (sessions) await reconcileReportedTicketStarts(tx, encryptionSecret, input.executorId, sessions)

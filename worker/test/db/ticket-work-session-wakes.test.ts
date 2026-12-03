@@ -31,7 +31,9 @@ import { runDatabaseTest } from './support.js'
  * saw or that finds the work no longer active.
  */
 
-type Ticket = { key: Awaited<ReturnType<typeof pairKey>>; ownerKey: string; sessionId: string; taskId: string; workId: string }
+type Ticket = {
+  key: Awaited<ReturnType<typeof pairKey>>; ownerKey: string; sessionId: string; taskId: string; workId: string
+}
 
 /** One picked-up ticket working on the world's machine, with one session on record. */
 const working = async (prisma: PrismaClient, world: MachinesWorld): Promise<Ticket> => {
@@ -39,7 +41,8 @@ const working = async (prisma: PrismaClient, world: MachinesWorld): Promise<Tick
   const { taskId, work } = await pickUp(prisma, world, 'Fix login redirect', new Set())
   assert.equal(work.status, 'active')
   const sessionId = randomUUID()
-  await prisma.agentTicketWork.update({ where: { id: work.id }, data: { sessionIds: [sessionId], executorId: machine, policyId: world.policyId } })
+  await prisma.agentTicketWork.update({ where: { id: work.id },
+    data: { sessionIds: [sessionId], executorId: machine, policyId: world.policyId } })
   return {
     key: await pairKey(prisma, machine),
     ownerKey: ticketOwnerKey(world, { executorId: machine, policyId: world.policyId, taskId }),
@@ -72,7 +75,8 @@ runDatabaseTest('a fast turn inside one report wakes the ticket exactly once', a
       bridgeReport([{ ownerKey: ticket.ownerKey, sessionId: ticket.sessionId, status, turn }])
     await report(client, world, ticket, session(3))
     // Its first report already showed turn 3 ended; the agent saw it through its own wait.
-    await client.agentTicketWork.update({ where: { id: ticket.workId }, data: { lastObservedTurn: { [ticket.sessionId]: 3 } } })
+    await client.agentTicketWork.update({ where: { id: ticket.workId },
+      data: { lastObservedTurn: { [ticket.sessionId]: 3 } } })
     // Turn 4 began and ended between two heartbeats: the status reads the same, the turn moved.
     await report(client, world, ticket, session(4))
     await report(client, world, ticket, session(4))
@@ -127,7 +131,8 @@ runDatabaseTest('an interruption and a failure each wake, with what to do next',
       where: { threadId: interrupted.threadId, metadata: { path: ['ticketWorkKickoff', 'workId'], equals: ticket.workId } },
       orderBy: { createdAt: 'desc' },
     })
-    assert.match(kickoff.content, /interrupted in turn 5 \(max_turn_minutes\)\. It hit its per-turn time limit and can resume: send it "continue"/)
+    assert.ok(kickoff.content.includes('interrupted in turn 5 (max_turn_minutes). '
+      + 'It hit its per-turn time limit and can resume: send it "continue"'))
 
     await finishRuns(client, interrupted.threadId)
     await report(client, world, ticket, session('failed', 'agent_missing'))
@@ -193,7 +198,7 @@ runDatabaseTest('only a newer complete signed scan closes omitted ticket session
         organizationId: world.organizationId, agentId: world.agentId, actorUserId: world.authorId, executorId: machine,
         taskId: ticket.taskId, workId: ticket.workId, contextId, ownerKey: ticket.ownerKey,
       }))
-      return roles.recorded.map(row => [row.role, row.sessionId])
+      return roles.live.map(row => [row.role, row.sessionId])
     }
     const expectedRoles = [['implementer', ticket.sessionId], ['reviewer', reviewer]]
     await client.agentTicketWork.update({ where: { id: ticket.workId }, data: {
@@ -230,20 +235,32 @@ runDatabaseTest('only a newer complete signed scan closes omitted ticket session
     assert.deepEqual((await record()).sessionIds, [ticket.sessionId, reviewer, unseen])
     assert.deepEqual(await reserved(), expectedRoles)
 
+    // A heartbeat may report no MCP servers at all. Its envelope still fences a delayed scan.
+    await report(client, world, ticket, [], now)
+    await report(client, world, ticket, [], at(-6_000))
+    await report(client, world, ticket, bridgeReport([], at(-4_000)), at(1))
+    assert.deepEqual(await storedReport(), [])
+    assert.deepEqual(await reserved(), expectedRoles)
+    assert.deepEqual(await keysOf(client, ticket.workId), [questionWake])
+
     // Neither a complete scan of another machine nor a foreign-owner close can release these IDs.
     await reportFrom(client, other, bridgeReport([pending, session(reviewer, 7)]))
     await reportFrom(client, other, bridgeReport([]))
     const foreign = [ticket.sessionId, reviewer].map(sessionId => ({
       ...session(sessionId, 99), ownerKey: `sha256:${'c'.repeat(64)}`, status: 'closed',
     }))
-    await report(client, world, ticket, bridgeReport(foreign))
-    await report(client, world, ticket, stale)
+    const foreignOnly = bridgeReport(foreign, at(10))
+    await report(client, world, ticket, foreignOnly, at(20))
+    const conflicting = [...foreign, { ...session(reviewer, 99), status: 'closed' }]
+    await report(client, world, ticket, bridgeReport(conflicting, at(30)), at(40))
+    await report(client, world, ticket, stale, at(50))
+    assert.deepEqual(await storedReport(), foreignOnly)
     assert.deepEqual(await keysOf(client, ticket.workId), [questionWake])
     assert.deepEqual((await record()).sessionIds, [ticket.sessionId, reviewer, unseen])
 
-    const complete = bridgeReport([])
-    await report(client, world, ticket, complete)
-    await report(client, world, ticket, complete)
+    const complete = bridgeReport([], at(60))
+    await report(client, world, ticket, complete, at(70))
+    await report(client, world, ticket, complete, at(80))
     assert.deepEqual((await record()).sessionIds, [unseen])
     assert.deepEqual(await reserved(), [])
     assert.deepEqual((await keysOf(client, ticket.workId)).sort(), [
