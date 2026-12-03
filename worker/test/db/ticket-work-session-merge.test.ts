@@ -160,7 +160,7 @@ for (const [scenario, title] of Object.entries(cases)) runDatabaseTest(title, as
         ] } },
         object: { oid: current.head.sha, statusCheckRollup: { contexts: {
           pageInfo: { hasNextPage: false, endCursor: null },
-          nodes: runPresent ? [{ __typename: 'CheckRun', databaseId: 876, name: 'Test', status: checkState, conclusion,
+          nodes: runPresent ? [{ __typename: 'CheckRun', id: 'CR_1_80962374461', name: 'Test', status: checkState, conclusion,
             checkSuite: { app: { databaseId: appId }, commit: { oid: checkHead },
               repository: { databaseId: 123 } } }] : [],
         } } },
