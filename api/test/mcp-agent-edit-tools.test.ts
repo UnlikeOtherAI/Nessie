@@ -161,12 +161,16 @@ test('paired MCP refuses both trigger visibility changes and links to the editor
 test('trigger discovery describes visibility and the MCP runner returns structured trigger records', async (t) => {
   const id = randomUUID()
   const date = new Date('2026-01-01T00:00:00Z')
-  const prisma = { agentTrigger: { findMany: async () => [{
-    id, agentId, type: 'interval', status: 'active', enabled: true, config: { interval_minutes: 15 },
-    createdAt: date, updatedAt: date,
-  }] } } as unknown as McpToolContext['prisma']
-  const triggers = { resolveAgentTriggerHolder: async () => ({ authorUserId: null }) }
-  const context = contextFor(actorOf('user'), { prisma, agents: { triggers } as unknown as McpAgentsRuntime })
+  const actor = actorOf('user')
+  const prisma = { agentTrigger: { findMany: async ({ select }: { select?: { config: boolean } }) => {
+    if (select) return [] // This agent has no mailbox routing rules.
+    return [{ id, agentId, type: 'interval', status: 'active', enabled: true,
+      config: { interval_minutes: 15 }, createdAt: date, updatedAt: date }]
+  } } } as unknown as McpToolContext['prisma']
+  const triggers = { prisma, resolveAgentTriggerHolder: async () => ({
+    authorUserId: null, teamId, viewerUserId: actor.actor.actorId,
+  }) }
+  const context = contextFor(actor, { prisma, agents: { triggers } as unknown as McpAgentsRuntime })
   const server = buildNessieMcpServer({ teams: [], contextIn: async () => ({ context }) })
   const client = new Client({ name: 'trigger-visibility-test', version: '1' })
   const [caller, service] = InMemoryTransport.createLinkedPair()
@@ -184,8 +188,8 @@ test('trigger discovery describes visibility and the MCP runner returns structur
   const result = await client.callTool({ name: 'nessie_tool_run_read', arguments: {
     name: 'nessie_agent_triggers_list', arguments: { agentId },
   } })
-  assert.ok(!result.isError)
   const text = (result.content as Array<{ text: string }>)[0]!.text
+  assert.ok(!result.isError, text)
   assert.deepEqual(JSON.parse(JSON.stringify(result.structuredContent)), JSON.parse(text))
   assert.match(text, /"visibility": "team"/)
   assert.ok(text.includes(`/admin/automations/triggers/${id}`))
