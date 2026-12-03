@@ -58,7 +58,8 @@
     "intro": "V časti <strong>Správa → Počítače</strong> otvorte <strong>Sedenia počítačov</strong> a pozrite sa naprieč počítačmi alebo vyberte počítač a otvorte jeho kartu <strong>Sedenia</strong>. Otvorte svoje sedenie alebo sedenie zdieľané s vami a prečítajte si správy a nahlásené výsledky nástrojov, prípadne si pozrite živú obrazovku terminálového sedenia.",
     "first": "Ak máte prístup k ukážke <strong>Vývoj</strong>, sedenia môžete nájsť aj tam. Ak chcete zoznam zúžiť na jeden počítač, vyberte ho v časti <strong>Počítače</strong> a otvorte <strong>Sedenia počítačov</strong>.",
     "sections": "Pomocou možnosti <strong>Všetky</strong> zobrazte nahlásené sedenia podľa zdroja alebo vyberte <strong>Codex</strong> či <strong>Claude</strong> a zoznam zúžte. Ak sa zobrazí, použite <strong>Načítať ďalšie sedenia</strong>. Staršie konverzácie môžu chýbať, ak ich počítač ešte nenahlásil.",
-    "rollout": "Ak <strong>T3</strong> oznámi, že história nie je dostupná, Nessie tam nemá autorizovanú históriu T3, ktorú by vám zobrazila. Ak chcete vidieť iné nahlásené sedenia, prepnite na <strong>Všetky</strong>."
+    "rollout": "Ak <strong>T3</strong> oznámi, že história nie je dostupná, Nessie tam nemá autorizovanú históriu T3, ktorú by vám zobrazila. Ak chcete vidieť iné nahlásené sedenia, prepnite na <strong>Všetky</strong>.",
+    "transcript": "Otvorte reláciu v časti <strong>Dev</strong> na webe alebo iPhone. Aktualizované počítače zobrazujú správy, činnosť nástrojov a zmeny súborov v reálnom čase. Nessie uchováva nahlásené udalosti 30 dní. Kto počítač pripojil, môže poslať ďalšiu správu alebo prerušiť kolo. Ľudia, s ktorými reláciu zdieľa, ju môžu čítať."
   },
   "start": {
     "title": "Spustite reláciu Codex sami",

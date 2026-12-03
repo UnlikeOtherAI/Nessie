@@ -58,7 +58,8 @@
     "intro": "In <strong>Admin → Computers</strong>, open <strong>Computer sessions</strong> to look across computers, or choose a computer and open its <strong>Sessions</strong> tab. Open your own session or one shared with you to read its messages and reported tool results, or see the live screen for a terminal session.",
     "first": "If you have access to the <strong>Dev</strong> preview, you can also find sessions there. To narrow the list to one machine, select it under <strong>Computers</strong> and open <strong>Computer sessions</strong>.",
     "sections": "Use <strong>All</strong> to see reported sessions by source, or select <strong>Codex</strong> or <strong>Claude</strong> to narrow the list. Use <strong>Load more sessions</strong> if it appears. Older conversations may be missing if the computer has yet to report them.",
-    "rollout": "If <strong>T3</strong> says history is unavailable, Nessie has no authorised T3 history to show you there. Switch to <strong>All</strong> to see other reported sessions."
+    "rollout": "If <strong>T3</strong> says history is unavailable, Nessie has no authorised T3 history to show you there. Switch to <strong>All</strong> to see other reported sessions.",
+    "transcript": "Open a session in <strong>Dev</strong> on the web or iPhone. Updated computers show messages, tool activity and file changes as they happen. Nessie keeps 30 days of reported events. The person who connected the computer can send a follow-up or interrupt the turn. Shared viewers can read along."
   },
   "start": {
     "title": "Start a coding session yourself",

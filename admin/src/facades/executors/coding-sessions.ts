@@ -35,7 +35,7 @@ export const useExecutorSessionView = (executorId: string, sessionId: string) =>
     placeholderData: undefined,
     gcTime: 0,
     retry: false,
-    refetchInterval: 1_000,
+    refetchInterval: (query) => query.state.data?.transcriptVersion === 2 ? 5_000 : 1_000,
   })
 }
 

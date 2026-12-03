@@ -58,7 +58,8 @@
     "intro": "În <strong>Admin → Computers</strong>, deschideți <strong>Computer sessions</strong> pentru a căuta peste computere sau alegeți un computer și deschideți fila <strong>Sessions</strong>. Deschideți propria dvs. sesiune sau una partajată cu dvs. pentru a citi mesajele acesteia și a raportat rezultatele instrumentului sau pentru a vedea ecranul live pentru o sesiune de terminal.",
     "first": "Dacă aveți acces la previzualizarea <strong>Dev</strong>, puteți găsi și sesiuni acolo. Pentru a restrânge lista la o singură mașină, selectați-o sub <strong>Computers</strong> și deschideți <strong>Computer sessions</strong>.",
     "sections": "Utilizați <strong>All</strong> pentru a vedea sesiunile raportate după sursă sau selectați <strong>Codex</strong> sau <strong>Claude</strong> pentru a restrânge lista. Folosiți <strong>Încărcați mai multe sesiuni</strong> dacă apare. Conversațiile mai vechi pot lipsi dacă computerul încă nu le-a raportat.",
-    "rollout": "Dacă <strong>T3</strong> spune că istoricul nu este disponibil, Nessie nu are un istoric autorizat T3 pentru a vă arăta acolo. Comutați la <strong>All</strong> pentru a vedea alte sesiuni raportate."
+    "rollout": "Dacă <strong>T3</strong> spune că istoricul nu este disponibil, Nessie nu are un istoric autorizat T3 pentru a vă arăta acolo. Comutați la <strong>All</strong> pentru a vedea alte sesiuni raportate.",
+    "transcript": "Deschideți o sesiune în <strong>Dev</strong> pe web sau pe iPhone. Computerele actualizate afișează în timp real mesajele, activitatea instrumentelor și modificările fișierelor. Nessie păstrează evenimentele raportate timp de 30 de zile. Persoana care a conectat computerul poate trimite un mesaj suplimentar sau întrerupe runda. Persoanele cu acces partajat pot citi sesiunea."
   },
   "start": {
     "title": "Porniți singur o sesiune Codex",

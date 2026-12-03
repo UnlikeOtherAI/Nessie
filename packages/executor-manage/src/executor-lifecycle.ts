@@ -7,6 +7,7 @@ import {
   requireManagedExecutor,
 } from './executor-access-mutations.js'
 import { closeExecutorCodingSessionsInTransaction } from './executor-coding-session-closes.js'
+import { eraseExecutorSessionTranscripts } from './executor-session-transcripts.js'
 import {
   EXECUTOR_LOCAL_APPS_OPERATION_KEYS,
   endExecutorConversationLeasesInTransaction,
@@ -138,6 +139,7 @@ export const transitionExecutorLifecycleInTransaction = async (
       executorId: executor.id, reason: LIFECYCLE_END_REASON[input.action], requestedByUserId: actorUserId,
     })
   }
+  if (endsPairing(input.action)) await eraseExecutorSessionTranscripts(tx, executor.id)
   return updated
 }
 

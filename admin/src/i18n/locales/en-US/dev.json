@@ -143,7 +143,8 @@
     "part": {
       "thinking": "Thinking",
       "tool_call": "Tool call",
-      "tool_result": "Tool result"
+      "tool_result": "Tool result",
+      "file_change": "File change"
     },
     "send": {
       "managed": "Send",
@@ -162,7 +163,9 @@
       "accepted": "{{computer}} accepted the request. This does not confirm the agent has read it.",
       "failed": "{{computer}} refused the request. It was not delivered.",
       "outcome_unknown": "Nessie couldn’t confirm delivery and won’t resend this request. Check the session on {{computer}} before sending it again.",
-      "expired": "This request expired before delivery was confirmed. Check the session on {{computer}} before sending it again."
+      "expired": "This request expired before delivery was confirmed. Check the session on {{computer}} before sending it again.",
+      "queued": "{{computer}} queued the message.",
+      "delivered": "Delivered to {{program}}."
     },
     "share": "Share",
     "tool": "Tool: {{name}}",
@@ -173,7 +176,16 @@
     "disconnected": "{{computer}} is not answering. You can send when it reconnects.",
     "interruptRequested": "Interrupt requested on {{computer}}.",
     "declinePlaceholder": "Tell {{program}} what to do instead",
-    "declineSend": "Decline and send"
+    "declineSend": "Decline and send",
+    "transcript": {
+      "loading": "Loading transcript",
+      "error": "The transcript could not be loaded.",
+      "expired": "Older events have expired.",
+      "turn_started": "Turn {{turn}} started",
+      "turn_ended": "Turn {{turn}} ended",
+      "pullRequest": "Pull request #{{number}}",
+      "startedAt": "Turn started {{when}}"
+    }
   },
   "request": {
     "pill": {

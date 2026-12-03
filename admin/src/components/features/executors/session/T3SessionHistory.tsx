@@ -4,12 +4,10 @@ import {
   matchesT3Item, t3ProjectedItemKey, type T3ItemInput, type T3ItemResult,
   type T3DetailSource, type T3HistoryWindow, type T3ProjectedItem, type T3ThreadProjection, type T3TurnItem,
 } from '../../../../facades/executors/t3-session/original-types'
-import { MessageMarkdown } from '../../../shared/MessageMarkdown'
 import { Notice } from '../../../primitives/Notice'
+import { ExecutorSessionMarkdown as Markdown } from '../ExecutorSessionMarkdown'
 
 export type T3ItemReader = (input: T3ItemInput, signal: AbortSignal) => Promise<T3ItemResult>
-const Markdown = ({ text }: { text: string }) => <MessageMarkdown allowRemoteImages={false}
-  renderInlineText={(value) => value}>{text}</MessageMarkdown>
 const Output = ({ text }: { text: string }) =>
   <pre className="max-h-96 overflow-auto whitespace-pre-wrap break-all text-xs">{text}</pre>
 

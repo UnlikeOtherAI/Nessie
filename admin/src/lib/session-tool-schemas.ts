@@ -8,7 +8,8 @@ const index = { type: 'integer', minimum: 0, maximum: 200 }
 const offset = { type: 'integer', minimum: 0, maximum: 32_000 }
 export const SESSION_TOOL_SCHEMAS = {
   inspect: object({}),
-  read: object({ observation, messageIndex: index, partIndex: index, offset }, ['observation', 'messageIndex', 'partIndex']),
+  read: object({ observation, messageIndex: index, partIndex: index, offset,
+    sequence: { type: 'integer', minimum: 1, maximum: 2_147_483_647 } }, ['observation']),
   request: object({ observation, requestId: text(160),
     field: { enum: ['title', 'justification', 'command', 'cwd', 'diff', 'tool', 'input', 'question', 'files'] },
     index, offset }, ['observation', 'requestId', 'field']),

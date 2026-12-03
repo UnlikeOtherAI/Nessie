@@ -147,7 +147,8 @@
     "part": {
       "thinking": "Přemýšlení",
       "tool_call": "Volání nástroje",
-      "tool_result": "Výsledek nástroje"
+      "tool_result": "Výsledek nástroje",
+      "file_change": "Změna souboru"
     },
     "send": {
       "managed": "Odeslat",
@@ -166,7 +167,9 @@
       "accepted": "Počítač {{computer}} požadavek přijal. To nepotvrzuje, že jej agent přečetl.",
       "failed": "Počítač {{computer}} požadavek odmítl. Nebyl doručen.",
       "outcome_unknown": "Nessie nedokázala potvrdit doručení a požadavek znovu neodešle. Před dalším odesláním zkontrolujte relaci na počítači {{computer}}.",
-      "expired": "Platnost požadavku vypršela před potvrzením doručení. Před dalším odesláním zkontrolujte relaci na počítači {{computer}}."
+      "expired": "Platnost požadavku vypršela před potvrzením doručení. Před dalším odesláním zkontrolujte relaci na počítači {{computer}}.",
+      "queued": "Počítač {{computer}} zařadil zprávu do fronty.",
+      "delivered": "Doručeno do programu {{program}}."
     },
     "share": "Sdílet",
     "tool": "Nástroj: {{name}}",
@@ -177,7 +180,16 @@
     "disconnected": "Počítač {{computer}} neodpovídá. Odesílat můžete, až se znovu připojí.",
     "interruptRequested": "Na počítači {{computer}} bylo vyžádáno přerušení.",
     "declinePlaceholder": "Napište, co má {{program}} udělat místo toho",
-    "declineSend": "Odmítnout a odeslat"
+    "declineSend": "Odmítnout a odeslat",
+    "transcript": {
+      "loading": "Načítá se přepis",
+      "error": "Přepis se nepodařilo načíst.",
+      "expired": "Platnost starších událostí vypršela.",
+      "turn_started": "Kolo {{turn}} začalo",
+      "turn_ended": "Kolo {{turn}} skončilo",
+      "pullRequest": "Pull request č. {{number}}",
+      "startedAt": "Kolo začalo {{when}}"
+    }
   },
   "request": {
     "pill": {

@@ -2,12 +2,13 @@ import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ExecutorSessionConversation, ExecutorSessionActionBody } from '@nessie/schemas'
 import { useTrackedSessionAction } from '../../../facades/executors/session-actions'
+import { useSessionTranscript } from '../../../facades/executors/use-session-transcript'
 import {
   emptySessionComposerDraft, reviveSessionComposerDraft, sessionComposerDraftIsEmpty, sessionComposerIdentity,
 } from '../../../facades/executors/t3-session/composer-draft'
 import { draftKey, useDraft } from '../../../navigation/useDraft'
 import { Notice } from '../../primitives/Notice'
-import { MessageMarkdown } from '../../shared/MessageMarkdown'
+import { QueryState } from '../../shared/QueryState'
 import { Textarea } from '../../shared/FormControls'
 import { FormField } from '../../shared/FormField'
 import {
@@ -15,6 +16,7 @@ import {
 } from '../../../lib/executor-session-requests'
 import { ExecutorSessionDelivery, type SessionDeliveryState } from './ExecutorSessionDelivery'
 import { ExecutorSessionRequests } from './ExecutorSessionRequests'
+import { ExecutorTranscript } from './ExecutorTranscript'
 
 /**
  * A coding session's conversation, what it asks its owner, and — for the
@@ -23,12 +25,14 @@ import { ExecutorSessionRequests } from './ExecutorSessionRequests'
  * coding clients themselves; the placeholder and the button say so.
  */
 export const ExecutorConversation = ({
-  conversation, canInteract, online, executorId, sessionId, computerLabel, program,
+  conversation, canInteract, online, executorId, sessionId, computerLabel, program, streaming = false,
 }: {
   conversation: ExecutorSessionConversation; canInteract: boolean; online: boolean
   executorId: string; sessionId: string; computerLabel: string; program: string
+  streaming?: boolean
 }) => {
   const { t } = useTranslation('dev')
+  const transcript = useSessionTranscript(executorId, sessionId, streaming)
   const draft = useDraft(canInteract ? draftKey('coding-session', sessionComposerIdentity(executorId, sessionId)) : null, {
     initial: emptySessionComposerDraft, isEmpty: sessionComposerDraftIsEmpty, revive: reviveSessionComposerDraft,
   })
@@ -98,10 +102,20 @@ export const ExecutorConversation = ({
       setSaving(false)
     }
   }
-  const describe = (state: SessionDeliveryState) =>
-    submitted?.kind === 'answer' ? t(`request.delivery.${state}`, { computer: computerLabel, program })
-      : t(state === 'accepted' && submitted?.kind === 'interrupt' ? 'chat.interruptRequested' : `chat.delivery.${state}`,
-        { computer: computerLabel })
+  const inputDelivered = !transcript.isError && Boolean(submitted && transcript.data?.events.some(({ entry }) =>
+    entry.kind === 'message' && entry.role === 'user' && entry.inputId === submitted.id))
+  const describe = (state: SessionDeliveryState) => {
+    if (submitted?.kind === 'answer') return t(`request.delivery.${state}`, { computer: computerLabel, program })
+    if (inputDelivered) return t('chat.delivery.delivered', { program })
+    if (state === 'accepted' && submitted?.kind === 'interrupt') {
+      return t('chat.interruptRequested', { computer: computerLabel })
+    }
+    const code = action.outcome?.code
+    if (state === 'accepted' && (code === 'input_queued' || code === 'queued_natively')) {
+      return t('chat.delivery.queued', { computer: computerLabel })
+    }
+    return t(`chat.delivery.${state}`, { computer: computerLabel })
+  }
   const describeRefusal = (code: string) => submitted?.kind === 'answer'
     ? t(`request.refusal.${answerRefusalKey(code)}`, { computer: computerLabel, program })
     : t('chat.delivery.failed', { computer: computerLabel })
@@ -110,28 +124,24 @@ export const ExecutorConversation = ({
   const blocked = draftBlocked || !online
   return <section className="grid min-w-0 gap-5" aria-label={t('chat.title')}>
     {conversation.truncated ? <p className="text-xs text-[color:var(--tx3)]">{t('chat.recent', { computer: computerLabel })}</p> : null}
-    <ol className="grid min-w-0 gap-5">
-      {conversation.messages.map((entry) => <li key={entry.id} className="min-w-0 break-words">
-        <p className="mb-1 text-xs font-semibold text-[color:var(--tx2)]">{t(`chat.role.${entry.role}`)}</p>
-        {entry.parts.map((part, index) => part.kind === 'text'
-          ? <MessageMarkdown key={index} allowRemoteImages={false} renderInlineText={(text) => text}>
-            {part.text}</MessageMarkdown>
-          : <details key={index} className="min-w-0 text-sm">
-            <summary className="min-h-11 cursor-pointer py-3 text-[color:var(--tx2)]">
-              {part.name ? t('chat.tool', { name: part.name }) : t(`chat.part.${part.kind}`)}
-            </summary>
-            <pre className="max-h-80 overflow-auto whitespace-pre-wrap break-all text-xs">{part.text}</pre>
-          </details>)}
-      </li>)}
-    </ol>
-    {!conversation.messages.length && !requests.length
+    {streaming ? <QueryState query={transcript} loadingLabel={t('chat.transcript.loading')}
+      errorLabel={t('chat.transcript.error')}>
+      {() => <>
+        {transcript.data?.oldest
+          ? <p className="text-xs text-[color:var(--tx3)]">{t('chat.transcript.expired')}</p> : null}
+        {transcript.data?.events.length || requests.length
+          ? <ExecutorTranscript events={transcript.data?.events} legacy={[]} />
+          : <p className="text-sm text-[color:var(--tx2)]">{t('chat.empty')}</p>}
+      </>}
+    </QueryState> : <ExecutorTranscript legacy={conversation.messages} />}
+    {!streaming && !conversation.messages.length && !requests.length
       ? <p className="text-sm text-[color:var(--tx2)]">{t('chat.empty')}</p> : null}
     <ExecutorSessionRequests requests={requests} context={{
       answered, canInteract, computer: computerLabel, executorId, onAnswered: remember, onRefused: refused, online,
       program, sessionId,
     }} />
     <ExecutorSessionDelivery action={action} describe={describe} describeRefusal={describeRefusal} extra={(state) => <>
-      {sentText ? <p className="mt-2 whitespace-pre-wrap break-words text-sm">{sentText}</p> : null}
+      {sentText && !inputDelivered ? <p className="mt-2 whitespace-pre-wrap break-words text-sm">{sentText}</p> : null}
       {state === 'failed' && sentText ? <button type="button"
         className="admin-button admin-button-secondary ml-2"
         onClick={() => setMessage(sentText)}>{t('chat.restore')}</button> : null}

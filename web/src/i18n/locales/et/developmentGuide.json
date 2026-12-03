@@ -58,7 +58,8 @@
     "intro": "Ava <strong>Admin → Computers</strong> ja vali arvutiteüleseks vaatamiseks <strong>Computer sessions</strong> või vali arvuti ning ava vahekaart <strong>Sessions</strong>. Sõnumite ja teatatud tööriistatulemuste lugemiseks ava oma seanss või sinuga jagatud seanss; terminaliseansi puhul näed ka otseekraani.",
     "first": "Kui sul on juurdepääs <strong>Dev</strong>-i eelvaatele, leiad seansid ka sealt. Loendi ühe masinaga piiramiseks vali see jaotises <strong>Computers</strong> ning ava <strong>Computer sessions</strong>.",
     "sections": "Kasuta allika järgi teatatud seansside vaatamiseks valikut <strong>All</strong> või vali loendi kitsendamiseks <strong>Codex</strong> või <strong>Claude</strong>. Kui see kuvatakse, kasuta <strong>Load more sessions</strong>. Vanemad vestlused võivad puududa, kui arvuti pole neist veel teatanud.",
-    "rollout": "Kui <strong>T3</strong> ütleb, et ajalugu pole saadaval, pole Nessiel sulle kuvamiseks volitatud T3 ajalugu. Teiste teatatud seansside nägemiseks lülitu valikule <strong>All</strong>."
+    "rollout": "Kui <strong>T3</strong> ütleb, et ajalugu pole saadaval, pole Nessiel sulle kuvamiseks volitatud T3 ajalugu. Teiste teatatud seansside nägemiseks lülitu valikule <strong>All</strong>.",
+    "transcript": "Ava seanss jaotises <strong>Dev</strong> veebis või iPhone’is. Värskendatud arvutid näitavad sõnumeid, tööriistade tegevust ja failimuudatusi reaalajas. Nessie hoiab teatatud sündmusi 30 päeva. Arvuti ühendanud inimene saab saata jätkusõnumi või töövooru katkestada. Jagatud juurdepääsuga inimesed saavad seanssi lugeda."
   },
   "start": {
     "title": "Alusta ise Codexi seanssi",

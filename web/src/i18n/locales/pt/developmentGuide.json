@@ -58,7 +58,8 @@
     "intro": "Em <strong>Administração → Computadores</strong>, abra <strong>Sessões de computador</strong> para consultar vários computadores ou escolha um computador e abra a aba <strong>Sessões</strong>. Abra sua própria sessão ou uma compartilhada com você para ler as mensagens e os resultados de ferramentas relatados, ou veja a tela ao vivo de uma sessão de terminal.",
     "first": "Se você tiver acesso à prévia <strong>Dev</strong>, também poderá encontrar sessões lá. Para restringir a lista a uma máquina, selecione-a em <strong>Computadores</strong> e abra <strong>Sessões de computador</strong>.",
     "sections": "Use <strong>Todas</strong> para ver sessões relatadas por origem ou selecione <strong>Codex</strong> ou <strong>Claude</strong> para restringir a lista. Use <strong>Carregar mais sessões</strong> se aparecer. Conversas mais antigas podem estar ausentes se o computador ainda não as tiver relatado.",
-    "rollout": "Se o <strong>T3</strong> disser que o histórico não está disponível, o Nessie não tem histórico autorizado do T3 para mostrar ali. Mude para <strong>Todas</strong> para ver outras sessões relatadas."
+    "rollout": "Se o <strong>T3</strong> disser que o histórico não está disponível, o Nessie não tem histórico autorizado do T3 para mostrar ali. Mude para <strong>Todas</strong> para ver outras sessões relatadas.",
+    "transcript": "Abra uma sessão em <strong>Dev</strong> na web ou no iPhone. Os computadores atualizados mostram mensagens, atividade das ferramentas e alterações nos ficheiros em tempo real. A Nessie guarda os eventos comunicados durante 30 dias. Quem ligou o computador pode enviar outra mensagem ou interromper o turno. As pessoas com acesso partilhado podem acompanhar a sessão."
   },
   "start": {
     "title": "Iniciar você mesmo uma sessão de Codex",
