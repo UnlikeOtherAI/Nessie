@@ -10,6 +10,7 @@ import {
   useUpdateTask,
 } from '../../../../facades/tasks/hooks'
 import { useAutosave } from '../../../../hooks/useAutosave'
+import type { SavedFields } from '../../../../hooks/usePatchQueue'
 import { taskAssignmentError } from './task-assignment-errors'
 import { taskAssignmentWasEdited, type PatchTaskDraft, type TaskDraft } from './task-dialog-draft'
 import { changedFieldValues, fieldValuesPatch, sameIds } from './task-edit-patch'
@@ -94,30 +95,33 @@ export const useTaskDialogAutosave = ({ draft, patchDraft, task, taskColumnId }:
   const [message, setMessage] = useState<string | null>(null)
   const [titleHeld, setTitleHeld] = useState(false)
 
-  const send = async (patch: TaskFieldPatch) => {
+  const send = async (patch: TaskFieldPatch, saved: SavedFields<TaskFieldPatch>) => {
     const current = latest.current.task
     if (!current) return
     savingTicket.current = current.id
-    const update = updateOf(current.id, held.current, patch)
+    const { columnId, assignee, assigneeTouched, ...edits } = patch
+    const update = updateOf(current.id, held.current, edits)
     if (update) {
       await updateTask(update)
       held.current = landed(held.current, update)
       if (patch.due !== undefined) held.current = { ...held.current, due: patch.due }
     }
-    if (patch.assignee !== undefined) {
+    saved(...Object.keys(edits) as TaskFieldKey[])
+    if (assignee !== undefined) {
       const next = {
-        assigneeAgentId: patch.assignee?.kind === 'agent' ? patch.assignee.id : null,
-        assigneeUserId: patch.assignee?.kind === 'user' ? patch.assignee.id : null,
+        assigneeAgentId: assignee?.kind === 'agent' ? assignee.id : null,
+        assigneeUserId: assignee?.kind === 'user' ? assignee.id : null,
       }
-      if (taskAssignmentWasEdited(current, patch.assigneeTouched, next)) {
+      if (taskAssignmentWasEdited(current, assigneeTouched, next)) {
         await assignTask({ id: current.id, ...next })
-        held.current = { ...held.current, assignee: patch.assignee }
+        held.current = { ...held.current, assignee }
       }
     }
-    if (patch.columnId && patch.columnId !== placedIn.current) {
-      await moveTask({ columnId: patch.columnId, id: current.id })
-      placedIn.current = patch.columnId
-      held.current = { ...held.current, columnId: patch.columnId }
+    saved('assignee', 'assigneeTouched')
+    if (columnId && columnId !== placedIn.current) {
+      await moveTask({ columnId, id: current.id })
+      placedIn.current = columnId
+      held.current = { ...held.current, columnId }
     }
   }
 
