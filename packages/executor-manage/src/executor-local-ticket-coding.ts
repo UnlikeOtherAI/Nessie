@@ -26,7 +26,9 @@ type TicketCodingAccess = {
   owner: ExecutorCodingSessionOwner
   facts: ExecutorCodingSessionsFacts
 }
-export const localTicketCodingOwner = async (db: Db, actor: AuthorizedActionContext, target: Target): Promise<TicketCodingAccess> => {
+export const localTicketCodingOwner = async (
+  db: Db, actor: AuthorizedActionContext, target: Target,
+): Promise<TicketCodingAccess> => {
   if (!isLocalTicketAgent(actor)) throw denied()
   const binding = await db.executorBinding.findFirst({ where: { id: target.bindingId, runId: target.runId,
     executorId: target.executorId, operationKey: 'mcp.call', ticketWorkId: actor.actionContext.ticketWorkId,
@@ -38,7 +40,8 @@ export const localTicketCodingOwner = async (db: Db, actor: AuthorizedActionCont
   if (!binding || !matchesActorAuthorityReference(binding.run.authorizationOrigin, actor)) throw denied()
   const captured = AuthorizedActionContextSchema.safeParse(binding.humanAuthority)
   if (!captured.success || captured.data.actor.actorType !== 'user' || captured.data.actionContext.uoaIdentity
-    || captured.data.actionContext.effectiveUserId || captured.data.tenant.organizationId !== actor.tenant.organizationId
+    || captured.data.actionContext.effectiveUserId
+    || captured.data.tenant.organizationId !== actor.tenant.organizationId
     || captured.data.tenant.teamId !== actor.tenant.teamId) throw denied()
   const facts = ExecutorCodingSessionsFactsSchema.safeParse(
     (binding.capabilityRevision.descriptor as { codingSessions?: unknown } | null)?.codingSessions)
