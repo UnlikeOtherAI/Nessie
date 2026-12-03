@@ -19,7 +19,8 @@
       "Installeer <strong>Nessie Computer</strong> op de Mac-, pc- of Linux-machine waarop het werk moet draaien, en koppel die aan je team. De <setup>installatiegids</setup> loopt het door.",
       "Installeer en meld je aan bij de codeerassistenten die agents mogen gebruiken — Claude Code, Codex of een ander opdrachtregelhulpmiddel — op die computer, onder hetzelfde account waarmee Nessie Computer draait. Op macOS en Linux hebben terminalsessies ook tmux nodig.",
       "Open in Nessie Computer op die computer <strong>Toegang</strong> en voeg de map van het project toe onder <strong>Mappen</strong>. Claude Code, Codex en T3 Code mogen meteen aan de slag; elk ander programma vraagt je eerst op de computer.",
-      "Zorg voor een project met een bord voor het werk. Elk lid van het project kan de bordinstellingen wijzigen."
+      "Zorg voor een project met een bord voor het werk. Elk lid van het project kan de bordinstellingen wijzigen.",
+      "Laat bij het instellen van programmeersessies het aantal sessies of de duur van een beurt weg als je die niet wilt beperken. Eerdere configuraties behouden de goedgekeurde limieten totdat je ze opnieuw toepast."
     ]
   },
   "repositories": {

@@ -164,7 +164,7 @@ export type TicketWorkMachineState = 'free' | 'held' | 'quota' | 'offline' | 'go
 
 const machineState = async (
   tx: Prisma.TransactionClient,
-  input: { executorId: string; maxLiveSessions: number; now: Date; own: boolean; ownerKey: string; workId: string },
+  input: { executorId: string; maxLiveSessions: number | null; now: Date; own: boolean; ownerKey: string; workId: string },
 ): Promise<TicketWorkMachineState> => {
   const executor = await tx.executor.findUnique({
     where: { id: input.executorId },
@@ -180,7 +180,7 @@ const machineState = async (
     },
   })
   if (held > 0) return 'held'
-  if (input.own) return 'free'
+  if (input.own || input.maxLiveSessions === null) return 'free'
   const live = reportedExecutorCodingSessions(executor.localMcp)
     .filter((session) => session.ownerKey === input.ownerKey && session.status !== 'closed' && session.status !== 'failed')
     .length
@@ -329,9 +329,10 @@ const machineStateFor = (
   input: { executorId: string; now: Date; own: boolean; policy: Omit<PlacingPolicy, 'pinnedTerms'>; work: PlacedWork },
 ): Promise<TicketWorkMachineState> => {
   const profile = StandingPolicyHostProfileSchema.safeParse(input.policy.hostProfile)
-  const maxLiveSessions = profile.success
-    ? profile.data.machines.find((machine) => machine.executorId === input.executorId)?.maxLiveSessionsPerOwner ?? 0
-    : 0
+  const machine = profile.success
+    ? profile.data.machines.find((machine) => machine.executorId === input.executorId)
+    : undefined
+  const maxLiveSessions = machine ? machine.maxLiveSessionsPerOwner : 0
   const ownerKey = executorCodingSessionOwnerKey(input.executorId, {
     actorUserId: input.policy.authorUserId,
     agentId: input.work.agentId,

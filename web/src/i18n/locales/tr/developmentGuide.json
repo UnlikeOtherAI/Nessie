@@ -19,7 +19,8 @@
       "İşin çalışması gereken Mac, PC ya da Linux makinesine <strong>Nessie Computer</strong>’ı kurun ve ekibinize bağlayın. <setup>kurulum rehberi</setup> adımları gösterir.",
       "Ajanların kullanmasını istediğiniz kodlama asistanlarını — Claude Code, Codex ya da başka herhangi bir komut satırı aracını — o bilgisayarda, Nessie Computer’ın çalıştığı hesapla kurun ve oturum açın. macOS ve Linux’ta terminal oturumları ayrıca tmux gerektirir.",
       "O bilgisayarda Nessie Computer’da <strong>Erişim</strong>’i açın ve projenin klasörünü <strong>Klasörler</strong> altına ekleyin. Claude Code, Codex ve T3 Code hemen çalışabilir; başka herhangi bir program bilgisayarda önce sizi sorar.",
-      "İş için bir panosu olan bir projeniz olsun. Projenin herhangi bir üyesi pano ayarlarını değiştirebilir."
+      "İş için bir panosu olan bir projeniz olsun. Projenin herhangi bir üyesi pano ayarlarını değiştirebilir.",
+      "Kodlama oturumlarını yapılandırırken oturum sayısını veya tur süresini sınırlamak istemiyorsanız ilgili değeri belirtmeyin. Önceki yapılandırmalarda onayladığınız sınırlar, yapılandırmayı yeniden uygulayana kadar geçerlidir."
     ]
   },
   "repositories": {

@@ -19,7 +19,8 @@
       "Įdiekite <strong>Nessie Computer</strong> Mac, PC ar Linux mašinoje, kurioje darbas turi vykti, ir prijunkite ją prie savo komandos. <setup>Nustatymo vadovas</setup> nuosekliai aprašo tai.",
       "Tame kompiuteryje įdiekite ir prisijunkite prie kodavimo asistentų, kuriuos norite, kad agentai naudotų — Claude Code, Codex ar bet kurio kito komandinės eilutės įrankio —, su ta pačia paskyra, kuria veikia Nessie Computer. macOS ir Linux sistemose terminalo sesijoms reikia ir tmux.",
       "Tame kompiuteryje Nessie Computer atidarykite <strong>Prieiga</strong> ir pridėkite projekto aplanką skiltyje <strong>Aplankai</strong>. Claude Code, Codex ir T3 Code gali veikti iš karto; bet kuri kita programa kompiuteryje pirmiausia klausia jūsų.",
-      "Turėkite projektą su lenta darbui. Bet kuris projekto narys gali keisti jos nustatymus."
+      "Turėkite projektą su lenta darbui. Bet kuris projekto narys gali keisti jos nustatymus.",
+      "Konfigūruodami programavimo sesijas nenurodykite sesijų skaičiaus ar vieno ėjimo trukmės, jei nenorite jų riboti. Anksčiau patvirtinti apribojimai galioja tol, kol iš naujo pritaikysite konfigūraciją."
     ]
   },
   "repositories": {
