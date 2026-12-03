@@ -1,3 +1,4 @@
+import { ticketQuestionFailure } from '@nessie/schemas'
 import { parseCodingBridgeOutput, type CodingBridgeAnswer } from '@nessie/executor-manage'
 import {
   CODING_AGENT_LABELS,
@@ -66,6 +67,8 @@ export const presentCodingFailure = (
   result: AgenticToolResult,
 ): AgenticToolResult => {
   if (parsed.kind === 'bridge_error') {
+    const question = ticketQuestionFailure('session_question_answer', parsed.code)
+    if (question) return { ...result, success: false, output: question.message + ' (' + question.code + ')' }
     const message = parsed.code === 'coding_session_folder_unreachable'
       ? folderDiagnostic(parsed.message)
       : oneLine(parsed.message, 600)
