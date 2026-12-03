@@ -276,6 +276,18 @@ const launchOrigin = Prisma.sql`
           )
         ))
         OR (controller.trigger_delivery_id IS NULL AND controller.execution_admitted_at < fence.cutoff)
+        OR (controller.trigger_id IS NULL AND controller.trigger_delivery_id IS NULL AND EXISTS (
+          WITH RECURSIVE legacy_lineage(id, parent_id, admitted_at) AS (
+            SELECT controller.id, controller.retried_from_workflow_run_id, controller.execution_admitted_at
+            UNION
+            SELECT previous.id, previous.retried_from_workflow_run_id, previous.execution_admitted_at
+            FROM legacy_lineage JOIN workflow_runs previous ON previous.id = legacy_lineage.parent_id
+            WHERE previous.installation_id = controller.installation_id
+              AND previous.organization_id = controller.organization_id
+              AND previous.trigger_id IS NULL AND previous.trigger_delivery_id IS NULL
+          )
+          SELECT 1 FROM legacy_lineage WHERE id <> controller.id AND admitted_at < fence.cutoff
+        ))
         OR (wc.organization_id = c.organization_id AND wc.team_id = c.team_id
           AND (${runAdmissionProof('workflow_parent')})))
   )

@@ -5,6 +5,7 @@ import test from 'node:test'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { RUN_TERMINAL_FOLLOWUP_TOPIC, runTerminalFollowupKey } from '@nessie/schemas'
 
+import { recordRunAdmission } from '../src/independent-run-admission.js'
 import { transitionRunTerminal, type RunTerminalTransitionInput } from '../src/run-terminal.js'
 import {
   barrierClient,
@@ -204,9 +205,11 @@ runDatabaseTest('a recovery queued behind a fresh enqueue sees the new job and l
   // A writer making the run recoverable holds the run row while it commits.
   const holder = await holdTransaction(prisma, async (tx) => {
     await tx.$queryRaw(Prisma.sql`SELECT id FROM runs WHERE id = ${runId}::uuid FOR KEY SHARE`)
+    await recordRunAdmission(tx, runId, true)
     await tx.$queryRaw(Prisma.sql`
       INSERT INTO queue_jobs (topic, payload, status, attempt, max_attempts, enqueued_at)
-      VALUES ('run.execute', ${JSON.stringify({ runId, threadId: seed.threadId })}::jsonb, 'pending', 0, 3, now())
+      VALUES ('run.execute', ${JSON.stringify({ runId, threadId: seed.threadId, agentId: seed.agentId })}::jsonb,
+        'pending', 0, 3, now())
       RETURNING id
     `)
   })
