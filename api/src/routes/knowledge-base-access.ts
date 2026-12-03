@@ -151,7 +151,7 @@ export const requireKnowledgePolicy = async (
 
 /** A person who owns a team agent can publish its ordinary notebook pages by default. */
 export const agentDocumentPublicationPolicy = async (
-  deps: KnowledgeRouteDeps,
+  deps: Pick<KnowledgeRouteDeps, 'prisma'>,
   actorContext: AuthorizedActionContext,
   provider: KnowledgeProvider,
   page: KnowledgePageRecord,

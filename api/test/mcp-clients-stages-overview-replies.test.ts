@@ -218,6 +218,7 @@ databaseTest('paired replies use team spaces, a revision fence and a human publi
   const pageApi = `/api/knowledge-base/pages/${created.page.id}`
   const published = await person(`${pageApi}/publish`, { expectedVersionId: created.page.latestVersion.id })
   assert.equal(published.publishedVersion.id, created.page.latestVersion.id)
+  assert.equal((await call('nessie_clients_saved_reply_create', draft)).publication.status, 'published')
   const hits = await person('/api/knowledge-base/search', search)
   assert.ok(hits.find((hit: { page: { id: string; publishedVersion: unknown } }) =>
     hit.page.id === created.page.id && hit.page.publishedVersion))
@@ -232,4 +233,14 @@ databaseTest('paired replies use team spaces, a revision fence and a human publi
   assert.equal(updated.page.publishedVersion.id, published.publishedVersion.id)
   assert.equal((await call('nessie_clients_saved_reply_update', update)).code, 'KNOWLEDGE_PAGE_REVISION_CONFLICT')
   assert.equal((await person(pageApi)).latestVersion.id, updated.page.latestVersion.id)
+  assert.equal((await call('nessie_clients_saved_reply_create', draft)).publication.code, 'SAVED_REPLY_PUBLICATION_REFUSED')
+
+  // A receipt for the creation cannot request review of later metadata with the same version ID.
+  const secondDraft = { ...draft, creationKey: randomUUID(), title: 'Returns' }
+  const second = await call('nessie_clients_saved_reply_create', secondDraft)
+  await prisma.knowledgePage.update({ where: { id: second.page.id },
+    data: { metadata: { edition: 2 }, revision: { increment: 1 } } })
+  const changed = await call('nessie_clients_saved_reply_create', secondDraft)
+  assert.equal(changed.page.latestVersion.id, second.page.latestVersion.id)
+  assert.equal(changed.publication.code, 'SAVED_REPLY_PUBLICATION_REFUSED')
 })
