@@ -1,4 +1,5 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
+import { lockTriggerLaunchRevision, StaleTriggerLaunchError } from '@nessie/db'
 import { TriggerOperationChanged } from './trigger-operation-scope.js'
 import type { DispatchTriggerResult } from './trigger-shared.js'
 
@@ -23,21 +24,26 @@ export const recordManualTriggerDispatchFailure = async (
     admittedWhere: Prisma.AgentTriggerWhereInput | undefined
     dedupeKey: string | undefined
     error: unknown
+    launchRevision: string
     payload: Prisma.InputJsonValue
     triggerId: string
+    visibilityRevision: string | null
   },
 ): Promise<DispatchTriggerResult> => {
   try {
     await prisma.$transaction(async tx => {
+      await lockTriggerLaunchRevision(tx, input.triggerId, input.launchRevision)
       const recorded = await tx.agentTriggerDelivery.createMany({
         data: {
           dedupeKey: input.dedupeKey,
           errorMessage: input.error instanceof Error ? input.error.message : String(input.error),
+          launchRevision: input.launchRevision,
           nextRetryAt: null,
           payload: input.payload,
           source: 'manual',
           status: 'failed',
           triggerId: input.triggerId,
+          visibilityRevision: input.visibilityRevision,
         },
         skipDuplicates: true,
       })
@@ -52,6 +58,9 @@ export const recordManualTriggerDispatchFailure = async (
     })
   } catch (error) {
     if (error instanceof TriggerOperationChanged) return { kind: 'rejected', reason: 'trigger_not_found' }
+    if (error instanceof StaleTriggerLaunchError) {
+      return { kind: 'rejected', reason: input.admittedWhere ? 'trigger_not_found' : 'trigger_paused' }
+    }
     throw error
   }
   return { kind: 'rejected', reason: 'manual_dispatch_failed' }
