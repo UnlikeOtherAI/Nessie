@@ -151,6 +151,7 @@ export const startAgentTodoRun = async (
     const receipt = input.actorContext.actor.actorType === 'user'
       ? await recordManualStartDelivery(tx, input.actorContext, { agentId: input.agentId }, {
         kind: 'todo_run_now', subjectId: todo.id, actionKey: message.id,
+        binding: { messageId: message.id, channelId: input.channelId },
       })
       : undefined
     const claim = await queue.claimThreadRunOrPend(tx, {

@@ -30,6 +30,7 @@ export const seedTaskSetRecoveryFixture = async (t: TestContext) => {
     await prisma.taskSet.deleteMany({ where: { id: { in: sets } } })
     await prisma.inferenceResourceAdmission.deleteMany({ where: { resource: { organizationId: organization.id } } })
     await prisma.localInferenceResource.deleteMany({ where: { organizationId: organization.id } })
+    await prisma.project.update({ where: { id: project.id }, data: { teamId: null } })
     await prisma.organization.delete({ where: { id: organization.id } })
     await prisma.user.delete({ where: { id: user.id } })
     await Promise.all([prisma.$disconnect(), second.$disconnect()])
