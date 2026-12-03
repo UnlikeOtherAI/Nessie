@@ -17,7 +17,9 @@ const allocationSelect = {
 
 const sourceSelect = {
   id: true, agentId: true, guestBookingKind: true,
-  crmWatch: { select: { organizationId: true, teamId: true, userId: true, authorityId: true, objectId: true, recordId: true } },
+  crmWatch: { select: {
+    organizationId: true, teamId: true, userId: true, authorityId: true, objectId: true, recordId: true,
+  } },
   personalSmsAccess: { select: { endpoint: { select: {
     smsAllocations: { where: { endedAt: null }, select: allocationSelect, take: 1 },
   } } } },
@@ -88,7 +90,8 @@ export const createManagedRunSourceReader = (deps: SourceDeps, actor: Authorized
     if (!mailbox || mailbox.agentId !== row.agentId
       || (mailbox.principalUserId && mailbox.principalUserId !== userId)
       || !await canReadAgentMailbox(prisma, { mailboxId: mailbox.id, organizationId, teamId: readScope, userId,
-        uoaIdentity: actor.actionContext.uoaIdentity }, { actorContext: actor, assuranceResolver: deps.uoaAssuranceResolver })) {
+        uoaIdentity: actor.actionContext.uoaIdentity },
+      { actorContext: actor, assuranceResolver: deps.uoaAssuranceResolver })) {
       return null
     }
     return { kind: 'agentEmail', href: `/admin/agents/${row.agentId}/mailbox` }
