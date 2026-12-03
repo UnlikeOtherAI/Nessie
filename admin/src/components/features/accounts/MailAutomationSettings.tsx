@@ -64,7 +64,7 @@ const FolderActions = ({ accountId, settings }: { accountId: string; settings: S
           if (defaultAction !== 'inherit' && defaultAction !== shown.defaultAction) save(defaultAction, shown.folderActions)
         }} />
     </div>
-    {shown.folders.some(folder => folder.id.toUpperCase() === 'INBOX') && settings.agents.length
+    {shown.folders.some(folder => folder.inbox ?? folder.id.toUpperCase() === 'INBOX') && settings.agents.length
       ? <fieldset className="grid gap-2 py-3" disabled={disabled}>
       <legend className="text-sm font-medium">{t('mailAutomation.inboxReaders')}</legend>
       {settings.agents.map(agent => {

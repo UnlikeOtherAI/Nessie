@@ -2,12 +2,13 @@ import { resolveConnector } from '@nessie/comms-connect'
 import { listMailboxFolders } from '@nessie/agent-mail'
 import { loadCommsSyncCredential } from './comms-credential-coordinator.js'
 import { mailboxDialOptions, mailboxEndpointsFor } from './mailbox-connection-endpoints.js'
+import type { MailAutomationSettings } from '@nessie/schemas'
 import type { MailAutomationDependencies } from './mail-automation-settings.js'
 
 /** Read provider-owned folder identities; neither credentials nor mail content leave this service. */
 export const readMailAutomationFolders = async (
   deps: MailAutomationDependencies, target: { id: string; kind: 'mailbox' | 'comms' },
-): Promise<Array<{ id: string; name: string; excluded: boolean }>> => {
+): Promise<MailAutomationSettings['folders']> => {
   if (target.kind === 'mailbox') {
     const connection = await deps.prisma.mailboxConnection.findUniqueOrThrow({ where: { id: target.id } })
     return listMailboxFolders(await mailboxEndpointsFor(deps.prisma, connection, deps.encryptionKeyRing),
@@ -22,6 +23,7 @@ export const readMailAutomationFolders = async (
       if (typeof resource.name !== 'string' || !resource.name.trim()) {
         throw new Error('The mail provider returned a folder without its name.')
       }
-      return { id: resource.externalId, name: resource.name, excluded: !resource.syncEnabled }
+      return { id: resource.externalId, name: resource.name, excluded: !resource.syncEnabled,
+        ...(resource.inbox === undefined ? {} : { inbox: resource.inbox }) }
     })
 }

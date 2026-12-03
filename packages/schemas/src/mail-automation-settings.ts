@@ -20,7 +20,7 @@ export const MailAutomationSettingsSchema = MailAutomationSettingsInputSchema.ex
   canManage: z.boolean(),
   clientsResponder: z.object({ agentId: z.string().uuid(), name: z.string().min(1),
     mode: z.enum(['draft', 'auto']), settingsUrl: z.string().min(1) }).optional(),
-  folders: z.array(z.object({ id: z.string().min(1), name: z.string().min(1), excluded: z.boolean() })),
+  folders: z.array(z.object({ id: z.string().min(1), name: z.string().min(1), excluded: z.boolean(), inbox: z.boolean().optional() })),
   agents: z.array(z.object({ id: z.string().uuid(), name: z.string().min(1) })),
 })
 export type MailAutomationSettings = z.infer<typeof MailAutomationSettingsSchema>
@@ -30,10 +30,13 @@ export const mailAutomationTeamSettings = (stored: unknown, teamId: string) => {
   return parsed.success ? parsed.data.teams[teamId] : undefined
 }
 
+const containsInbox = (folderIds: readonly string[], inboxFolderId?: string) =>
+  inboxFolderId === undefined ? folderIds.some(id => id.toUpperCase() === 'INBOX') : folderIds.includes(inboxFolderId)
+
 /** Structural placement only. No content or user intent is classified here. */
 export const resolveMailAutomationAction = (
   stored: unknown, teamId: string, folderIds: readonly string[],
-  placement: { automationExcluded?: boolean; excludedFolderIds?: readonly string[] } = {},
+  placement: { automationExcluded?: boolean; excludedFolderIds?: readonly string[]; inboxFolderId?: string } = {},
 ): MailAutomationAction => {
   const settings = mailAutomationTeamSettings(stored, teamId)
   const explicit = folderIds.flatMap((id) => {
@@ -56,7 +59,7 @@ export const resolveMailAutomationAction = (
   // Different Gmail labels cannot race to choose a destination.
   if (agents.length > 1) return 'none'
   if (agents[0]) return agents[0]
-  if (!placement.automationExcluded && folderIds.some(id => id.toUpperCase() === 'INBOX') && settings?.inboxAgentIds?.[0]) {
+  if (!placement.automationExcluded && containsInbox(folderIds, placement.inboxFolderId) && settings?.inboxAgentIds?.[0]) {
     return settings.inboxAgentIds[0]
   }
   return settings?.defaultAction ?? 'none'
@@ -74,7 +77,7 @@ export const resolveMailAutomationRecipients = (
     const choice = settings?.folderActions[id]
     return choice !== undefined && choice !== 'inherit'
   })
-  return !explicit && !placement.automationExcluded && folderIds.some(id => id.toUpperCase() === 'INBOX') && settings?.inboxAgentIds?.length
+  return !explicit && !placement.automationExcluded && containsInbox(folderIds, placement.inboxFolderId) && settings?.inboxAgentIds?.length
     ? [...new Set(settings.inboxAgentIds)] : [action]
 }
 
