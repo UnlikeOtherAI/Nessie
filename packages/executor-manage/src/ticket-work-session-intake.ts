@@ -157,10 +157,6 @@ export const wakeAdoptedTicketSession = async (tx: Prisma.TransactionClient,
   await enqueueSessionWakes(tx, work, wakes)
 }
 
-/** The bridge's sessions as this report states them, or null when it does not carry the field. */
-const reportedSessionsOrNull = (report: ExecutorLocalMcpReport): readonly ExecutorCodingSessionSummary[] | null =>
-  report.find((status) => status.server === EXECUTOR_CODING_SESSIONS_MCP_SERVER_NAME)?.codingSessions ?? null
-
 // A server-owned entry beside the origins. It carries no question or status and never enters localMcp.
 const OMITTED_SESSIONS = 'heartbeatOmittedSessions'
 const SESSION_UUID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/iu
@@ -219,9 +215,10 @@ const intakeSessionReport = async (
   tx: Prisma.TransactionClient,
   input: { executorId: string; localMcp: ExecutorLocalMcpReport; now: Date; previousLocalMcp: unknown },
 ): Promise<void> => {
-  const next = reportedSessionsOrNull(input.localMcp)
-  if (next === null) return
   const bridge = input.localMcp.find(entry => entry.server === EXECUTOR_CODING_SESSIONS_MCP_SERVER_NAME)
+  if (bridge && bridge.codingSessions === undefined) return
+  // An omitted bridge replaces the public snapshot. Save its prior sightings as with a partial scan.
+  const next = bridge?.codingSessions ?? []
   const observedAt = bridge && Date.parse(bridge.observedAt)
   const freshQuestions = bridge?.available && executorLocalMcpObservationIsFresh(observedAt, input.now)
   const nextComplete = codingSessionReportIsComplete(bridge)
