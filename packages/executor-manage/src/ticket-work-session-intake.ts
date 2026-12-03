@@ -1,5 +1,5 @@
 import type { Prisma } from '@prisma/client'
-import { enqueueQueueJob, TICKET_QUESTION_AWAITING_REPORT } from '@nessie/db'
+import { enqueueQueueJob, executorLocalMcpObservationIsFresh, TICKET_QUESTION_AWAITING_REPORT } from '@nessie/db'
 import {
   EXECUTOR_CODING_SESSION_REPORT_MAXIMUM,
   EXECUTOR_CODING_SESSIONS_MCP_SERVER_NAME,
@@ -184,8 +184,7 @@ const intakeSessionReport = async (
   })
   const bridge = input.localMcp.find(entry => entry.server === EXECUTOR_CODING_SESSIONS_MCP_SERVER_NAME)
   const observedAt = bridge && Date.parse(bridge.observedAt)
-  const freshQuestions = bridge?.available && observedAt !== undefined
-    && observedAt >= executorHeartbeatCutoff(input.now).getTime() && observedAt <= input.now.getTime()
+  const freshQuestions = bridge?.available && executorLocalMcpObservationIsFresh(observedAt, input.now)
   const nextComplete = next.length < EXECUTOR_CODING_SESSION_REPORT_MAXIMUM
   let closedAny = false
   for (const record of records) {
