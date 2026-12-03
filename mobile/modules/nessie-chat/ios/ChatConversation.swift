@@ -542,7 +542,7 @@ struct ChatConversation: View {
           }
           if !readOnly { Button(L("Add reaction")) { emoji = .init(id: m.id) } }
           if !m["content"].text.isEmpty {
-            Button(L("Copy text")) { UIPasteboard.general.string = m["content"].text }
+            Button(L("Copy text")) { UIPasteboard.general.string = chatMessageText(m) }
           }
           if let link = api.messageLink(channelID: channel.id, message: m) {
             Button(L("Copy link to message")) { UIPasteboard.general.string = link.absoluteString }

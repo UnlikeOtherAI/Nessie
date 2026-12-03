@@ -1,5 +1,10 @@
 import SwiftUI
 
+/// The words a message shows: its content, or a server failure notice in the viewer's language.
+func chatMessageText(_ message: ChatValue) -> String {
+  ChatAgentFailureNotice.text(message, localize: L) ?? message["content"].text
+}
+
 func chatMessageReference(channelID: String, message: ChatValue) -> String? {
   let root = message["rootMessageId"].text
   let ids = [channelID, message["threadId"].text, root.isEmpty ? message.id : root, message.id]
@@ -86,7 +91,7 @@ struct ChatMessageProse: View {
 
   var body: some View {
     let assistant = message["role"].text == "assistant"
-    let original = message["content"].text
+    let original = chatMessageText(message)
     let unsupported = ChatCards.needsTextVersion(plan)
     let request = ChatCardTextRequest(message, locale: palette.values["language"] ?? "en-GB",
       unsupported: unsupported, generation: api.generation)
