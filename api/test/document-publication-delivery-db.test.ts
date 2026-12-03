@@ -227,7 +227,7 @@ for (const includesTeam of [true, false]) {
 dbTest('the selected-team MCP requester and resolver use the destination notebook policy', async t => {
   const identity = { organizationId: randomUUID(), teamId: randomUUID(), subject: randomUUID(),
     tokenVersion: 1, assuranceCredentialId: randomUUID() }
-  const f = await fixture(t, identity)
+  const f = await fixture(t, identity, 'AGENTS.md')
   const { prisma, s, requester } = f
   const teamId = f.resolver.tenant.teamId!
   const ambient = await prisma.project.create({ data: { organizationId: s.organizationId, teamId, name: 'Pairing project' } })
@@ -267,6 +267,21 @@ dbTest('the selected-team MCP requester and resolver use the destination noteboo
   assert.equal(stored.action, 'knowledge.page.publish.v2')
   assert.equal(await f.resolve(id, requester.humanAuthority), 'effect: published')
   assert.equal((await f.read()).publishedVersionId, f.page.latestVersion!.id)
+
+  await t.test('the bound owner can approve a new AGENTS.md version in the private agent notebook', async () => {
+    await prisma.agentCoreDocument.create({ data: { agentId: owner.id, pageId: f.page.id, role: 'identity' } })
+    await f.provider.updatePage(f.page.id, { ...f.author, body: 'Use the current computer catalog for coding and review.' })
+    const draft = await f.read()
+    const reviewedVersion = draft.latestVersion!.id
+    assert.notEqual(reviewedVersion, draft.publishedVersionId)
+    assert.equal(draft.publishedVersionId, f.page.latestVersion!.id)
+
+    const next = await f.ask()
+    assert.equal(await f.ask(), next)
+    assert.equal((await f.read()).publishedVersionId, draft.publishedVersionId)
+    assert.equal(await f.resolve(next, requester.humanAuthority), 'effect: published')
+    assert.equal((await f.read()).publishedVersionId, reviewedVersion)
+  })
 })
 
 dbTest('refusing a newer draft keeps the previous publication and its original receipt', async t => {
