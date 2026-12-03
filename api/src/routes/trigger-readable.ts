@@ -3,7 +3,7 @@ import { projectInTeamWhere, selectedTeamIdOf } from '@nessie/db'
 
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { agentTriggerScopeWhere, canActorEditProjectBoards, installHooksFor,
-  isOwnEmailReplyTrigger, readOwnPersonalAssistantTriggerHolder } from '@nessie/team-admin'
+  hasMailRoutingTrigger, isOwnEmailReplyTrigger, readOwnPersonalAssistantTriggerHolder } from '@nessie/team-admin'
 import { z } from 'zod'
 import { manualStartDeliveryWhere, manualStartViewer, ownManualStartDeliveryWhere } from '../services/manual-start-visibility.js'
 
@@ -37,8 +37,14 @@ export const createTriggerReader = (deps: Pick<RouteDeps, 'isTriggerAccessibleTo
   async (actorContext: AuthorizedActionContext, triggerId: string) => {
     if (!TriggerIdSchema.safeParse(triggerId).success) return null
     const scope = { organizationId: actorContext.tenant.organizationId, triggerId }
-    const row = await deps.prisma.agentTrigger.findFirst({ where: agentTriggerScopeWhere(scope) })
+    const row = await deps.prisma.agentTrigger.findFirst({ where: agentTriggerScopeWhere(scope, true) })
     if (!row) return null
+    if (hasMailRoutingTrigger(row.config)) {
+      if (!row.agentId || !await deps.isTriggerAccessibleToActor(actorContext, { id: row.id, agentId: row.agentId })) {
+        return null
+      }
+      return { record: mapTriggerRecord(row), scope }
+    }
     if (row.type === 'manual') {
       const viewer = manualStartViewer(actorContext)
       const receipt = await deps.prisma.agentTriggerDelivery.findFirst({
