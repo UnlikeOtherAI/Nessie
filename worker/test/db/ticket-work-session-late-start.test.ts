@@ -436,6 +436,8 @@ for (const ordering of ['report first', 'receipt first'] as const) {
       } else {
         await report(commandId)
         await assert.rejects(statusAccess())
+        assert.equal((await successorStart('reviewer')).success, false)
+        await assert.rejects(successorStart('implementer'), /fixture worker stopped after dispatch/u)
         await computer.receipt(commandId, 'result_acknowledged', unknown)
       }
       await statusAccess()

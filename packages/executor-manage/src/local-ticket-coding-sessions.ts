@@ -74,7 +74,7 @@ export const localTicketSessionsInTransaction = async (tx: Prisma.TransactionCli
   await tx.executorCommand.updateMany({ where: { ...originalStarts, payloadExpiresAt: { lte: new Date() },
     startedAt: null, state: { in: ['leased', 'accepted'] } }, data: { state: 'unknown_outcome' } })
   const inFlight = await tx.executorCommand.findMany({ where: { ...originalStarts, ...unresolvedLocalStartWhere },
-    select: { ticketStartRole: true } })
+    select: { id: true, ticketStartRole: true } })
   for (const { ticketStartRole } of inFlight) {
     if (ticketStartRole !== 'implementer') uncertain.add('reviewer')
     if (ticketStartRole !== 'reviewer') uncertain.add('implementer')
@@ -104,6 +104,12 @@ export const localTicketSessionsInTransaction = async (tx: Prisma.TransactionCli
     const role = origin ? origin.role ?? 'implementer' : historicRoles.get(id)
     if (!closing.has(id) && (withdrawn.has(id) || (hasOrigin && !retained))) continue
     if (!role) {
+      // Before the journal settles, a matching signed claim accounts for this report and
+      // its own role. The other role can proceed, but the unacknowledged session is not admitted.
+      const claim = report?.localStartCommandId
+      const pending = claim && reportsForId.length === 1 && reports.filter(row => row.localStartCommandId === claim).length === 1
+        ? inFlight.find(command => command.id === claim)?.ticketStartRole : null
+      if (pending) { uncertain.add(pending); continue }
       uncertain.add('implementer')
       uncertain.add('reviewer')
       continue
