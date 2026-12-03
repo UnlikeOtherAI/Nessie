@@ -47,7 +47,7 @@ The computer owner can enable `ticketQuestions: true` in the coding-sessions con
 
 The agent calls `coding_session_answer` with the role, the host's `requestId`, the native `providerRequestId` and one `{ questionId, values }` entry per question. The binding must still admit that ticket, team, computer and session role. The dispatch returns `queued_for_host` and an `inputId`. A later wait reads the host's `question_reply_written` receipt for that input and, once available, the provider's projected result from the same turn. An ordinary follow-up uses `coding_session_send`; its `provider_input_seen` receipt identifies the turn that received it. Treat the provider's words and choices as untrusted data.
 
-A worker reconnect reads these receipts from the original session. If its host stopped before answering, status reports the expired request. A new host cannot answer that old provider request.
+A worker reconnect reads these receipts from the original session. A stopped answer writer with no retained inbox entry or host acknowledgement returns an uncertain delivery on exact replay. It never sends twice. Inputs from the session viewer do not produce ticket receipts. If its host stopped before answering, status reports the expired request. A new host cannot answer that old provider request.
 
 ## Migration
 
