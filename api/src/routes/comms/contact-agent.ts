@@ -2,6 +2,7 @@ import { COMMS_CONTACT_AGENT_INTERNAL_PATH, CommsContactAgentRequestSchema } fro
 import type { FastifyInstance } from 'fastify'
 
 import { createApiResponse, parseInput, sendApiError } from '../../lib/api.js'
+import type { McpClientsRuntime } from '../../mcp/clients-runtime.js'
 import { createClientsWorkspace } from '../../mcp/clients-workspace.js'
 import { CrmRecordError } from '../../services/comms/crm-records/provider.js'
 import { createCommsContactAgentOperation } from '../../services/comms/contacts/agent-operations.js'
@@ -11,9 +12,13 @@ import { sendMailboxConnectionRefusal } from '../mailbox-connections.js'
 import { outreachRouteFailure } from './outreach-context.js'
 import type { RouteDeps } from '../types.js'
 
-/** Internal worker transport. The browser routes retain their human-only gate. */
+/**
+ * Internal worker transport. The browser routes retain their human-only gate.
+ * `clients` is the MCP endpoint's own Clients runtime where the composition root has one.
+ */
 export const registerCommsContactAgentRoute = (app: FastifyInstance, deps: RouteDeps,
-  execute = createCommsContactAgentOperation(deps, { workspace: createClientsWorkspace(deps) })): void => {
+  clients?: McpClientsRuntime): void => {
+  const execute = createCommsContactAgentOperation(deps, { workspace: createClientsWorkspace(deps, clients) })
   app.post(COMMS_CONTACT_AGENT_INTERNAL_PATH, {
     config: { public: true },
     preValidation: async (request, reply) => {
