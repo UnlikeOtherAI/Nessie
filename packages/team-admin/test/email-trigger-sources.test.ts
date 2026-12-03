@@ -3,7 +3,7 @@ import test from 'node:test'
 import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { EmailTriggerAuthority } from '../src/email-trigger-authority.js'
-import { readClientsEmailTriggerSources } from '../src/email-trigger-sources.js'
+import { emailTriggerIncomingActions, readClientsEmailTriggerSources } from '../src/email-trigger-sources.js'
 import { mergeTriggerConfigPreservingIdentity, stripServerOwnedTriggerConfig } from '../src/trigger-config-identity.js'
 
 test('the Clients source projection uses the selected team and canonical role reader, never fake triggers', async () => {
@@ -59,4 +59,20 @@ test('generic trigger writes cannot mint or replace the canonical email source o
   assert.deepEqual(mergeTriggerConfigPreservingIdentity({ emailSource: source, emailReplyBehavior: 'review', prompt: 'Old' },
     { emailSource: { approved: true }, emailReplyBehavior: 'automatic', prompt: 'New' }),
   { emailSource: source, emailReplyBehavior: 'review', prompt: 'New' })
+})
+
+test('the builder projects secondary readers and honors an explicit Graph Inbox action', () => {
+  const teamId = '10000000-0000-4000-8000-000000000001'
+  const first = '10000000-0000-4000-8000-000000000002'
+  const second = '10000000-0000-4000-8000-000000000003'
+  const settings = { defaultAction: 'none', inboxFolderId: 'graph-folder', folderActions: { INBOX: 'none' },
+    inboxAgentIds: [first, second], routingTriggerIds: { [second]: '10000000-0000-4000-8000-000000000004' } }
+  const stored = { version: 1, teams: { [teamId]: settings } }
+  const incoming = emailTriggerIncomingActions(stored, teamId)
+  assert.deepEqual(incoming.inboxReaderAgentIds, [first, second])
+  assert.equal(incoming.inboxReaderHasTrigger, true)
+  assert.equal(incoming.inboxFolderId, 'graph-folder')
+  const overridden = { ...settings, folderActions: { 'graph-folder': 'none' } }
+  assert.deepEqual(emailTriggerIncomingActions({ version: 1, teams: { [teamId]: overridden } }, teamId)
+    .inboxReaderAgentIds, [])
 })

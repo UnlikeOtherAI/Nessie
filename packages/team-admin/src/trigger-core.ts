@@ -109,6 +109,7 @@ export const mapTriggerRecord = (
     lastFiredAt: Date | null
     name: string | null
     nextRunAt: Date | null
+    retiredAt?: Date | null
     healthDetail?: string | null
     healthReason?: string | null
     status: 'active' | 'paused' | 'error' | 'needs_reauthorization'
@@ -127,6 +128,7 @@ export const mapTriggerRecord = (
   type: trigger.type,
   status: trigger.status,
   enabled: trigger.enabled,
+  ...(trigger.retiredAt ? { retiredAt: trigger.retiredAt.toISOString() } : {}),
   name: trigger.name ?? undefined,
   description: trigger.description ?? undefined,
   config: redactTriggerConfig(trigger.config),

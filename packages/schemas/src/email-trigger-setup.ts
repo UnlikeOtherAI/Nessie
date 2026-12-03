@@ -40,6 +40,8 @@ export type ClientsEmailTriggerSource = z.infer<typeof ClientsEmailTriggerSource
 export const EmailTriggerIncomingActionsSchema = z.object({
   defaultAction: MailAutomationDefaultActionSchema, inboxFolderAction: MailAutomationActionSchema,
   inboxEffectiveAction: MailAutomationActionSchema, inboxReaderHasTrigger: z.boolean(),
+  inboxFolderId: z.string().optional(),
+  inboxReaderAgentIds: z.array(z.string().uuid()).optional(),
 })
 export const EmailTriggerSetupResultSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('trigger'), trigger: AgentTriggerRecordSchema,

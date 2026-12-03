@@ -41,6 +41,8 @@ try {
           ...actions, canManage, folders: [{ id: 'INBOX', name: 'Inbox', excluded: false },
             { id: 'Junk', name: 'Junk', excluded: true }, { id: 'Work', name: 'Work', excluded: false }, { id: 'SENT', name: 'Sent Items', excluded: true }],
           agents: [{ id: fixture.ids.agentA, name: 'Support Bot' }, { id: fixture.ids.agentB, name: 'Sales Bot' }],
+          readerStates: { [fixture.ids.agentA]: { name: 'Support Bot', status: 'paused',
+            triggerId: '10000000-0000-4000-8000-000000000005' } },
           clientsResponder: { agentId: fixture.ids.agentA, name: 'Support Bot', mode: 'draft',
             settingsUrl: `/comms/accounts/${fixture.ids.endpoint}` },
         } }) })
@@ -176,6 +178,10 @@ try {
     await salesReader.waitFor()
     assert.equal(await supportReader.isChecked(), true)
     assert.equal(await salesReader.isChecked(), true)
+    const paused = readers.getByRole('link', { name: 'Paused' })
+    assert.equal(await paused.getAttribute('href'), '/admin/automations/triggers/10000000-0000-4000-8000-000000000005')
+    const reasonId = await supportReader.getAttribute('aria-describedby')
+    assert.equal(await page.locator(`[id="${reasonId}"]`).innerText(), 'Paused')
     await supportReader.uncheck()
     await saved(7)
     assert.deepEqual(actionWrites[6].inboxAgentIds, [fixture.ids.agentB])

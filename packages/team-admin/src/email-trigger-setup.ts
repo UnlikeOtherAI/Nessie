@@ -102,10 +102,11 @@ export const configureEmailTrigger = async (
       { config: { path: ['mailboxRouting', 'teamId'], equals: viewer.teamId } },
     ] }, orderBy: { createdAt: 'desc' } })
     if (!trigger) throw unavailable()
-    return { kind: 'trigger', trigger: mapTriggerRecord(trigger), incomingMailActions: {
-      defaultAction: saved.defaultAction, inboxFolderAction: saved.folderActions['INBOX'] ?? 'inherit',
-      inboxEffectiveAction: saved.folderActions['INBOX'] && saved.folderActions['INBOX'] !== 'inherit'
-        ? saved.folderActions['INBOX'] : saved.defaultAction, inboxReaderHasTrigger: true } }
+    return { kind: 'trigger', trigger: mapTriggerRecord(trigger), incomingMailActions: emailTriggerIncomingActions({
+      version: 1, teams: { [viewer.teamId]: { defaultAction: saved.defaultAction, folderActions: saved.folderActions,
+        inboxFolderId: saved.inboxFolderId, inboxAgentIds: saved.inboxAgentIds,
+        routingTriggerIds: { [agentId]: trigger.id } } },
+    }, viewer.teamId) }
   }
   // The PA watch is independent of the root reader. It never rewrites legacy
   // notifications, folder choices or Clients roles. Dispatch owns precedence.
