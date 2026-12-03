@@ -73,7 +73,7 @@ const TICKET_DESCRIPTIONS: Partial<Record<CodingSessionToolName, string>> = {
   coding_session_list: 'List what this ticket may use on this computer â€” its coding agents, the models and efforts '
     + 'each takes, and its folders â€” and this ticket\'s own coding sessions with their roles.',
   coding_session_review: 'Read what one of this ticket\'s sessions changed and its pull request, from git on the '
-    + 'machine. Run it before moving the ticket to Done, so the merged pull request is recorded. ' + LEAVE_ID_OUT,
+    + 'machine. Run it to record the pull request link on the ticket. ' + LEAVE_ID_OUT,
   coding_session_send: 'Give a coding session new information or a correction, then end your turn. Send the review '
     + 'session\'s real findings to the implementing session. ' + LEAVE_ID_OUT,
   coding_session_wait: 'Read what a session said at the end of its last turn. It returns within a minute. Do not use '

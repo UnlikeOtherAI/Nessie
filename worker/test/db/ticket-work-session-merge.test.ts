@@ -35,6 +35,7 @@ const url = 'https://github.com/acme/engineering/pull/42'
 const cases = {
   early: 'An external merge during a requester hold wakes the CTO once and remains in Review',
   unwitnessed: 'A same-second merge without an open read after consent stays in Review',
+  replacedCheck: 'A merge first observed with a replacement check run stays in Review after a fresh verdict',
   normal: 'A fresh authorized review survives replay and completes only once',
   unnotified: 'Done reports zero requester messages after the original requester loses board access',
   private: 'Private CTO delivery checks owner access at commit and messages only the requester in their home',
@@ -140,6 +141,7 @@ for (const [scenario, title] of Object.entries(cases)) runDatabaseTest(title, as
   const open = { ...exact, state: 'open', merged: false, merged_at: null, merge_commit_sha: null, merged_by: null }
   let githubAnswer: unknown = open
   let checkHead = head
+  let checkRunId = 'CR_1_80962374461'
   let checkState = 'COMPLETED'
   let conclusion = 'SUCCESS'
   let appId = 15368
@@ -173,7 +175,7 @@ for (const [scenario, title] of Object.entries(cases)) runDatabaseTest(title, as
         ] } },
         object: { oid: current.head.sha, statusCheckRollup: { contexts: {
           pageInfo: { hasNextPage: false, endCursor: null },
-          nodes: runPresent ? [{ __typename: 'CheckRun', id: 'CR_1_80962374461', name: 'Test', status: checkState, conclusion,
+          nodes: runPresent ? [{ __typename: 'CheckRun', id: checkRunId, name: 'Test', status: checkState, conclusion,
             checkSuite: { app: { databaseId: appId }, commit: { oid: checkHead },
               repository: { databaseId: 123 } } }] : [],
         } } },
@@ -476,11 +478,28 @@ for (const [scenario, title] of Object.entries(cases)) runDatabaseTest(title, as
   assert.equal((await receipt()).openFindings, undefined)
   const original = (await receipt()).approval!
   assert.ok((await receipt()).consent?.openAfterConsentAt)
+  if (scenario === 'replacedCheck') {
+    const openAt = (await receipt()).consent!.openAfterConsentAt!
+    githubAnswer = { ...exact, merged_at: openAt }
+    checkRunId = 'CR_2_80962374462'
+    await call('coding_session_review')
+    const observed = (await receipt()).consent!
+    assert.equal(observed.mergeCommit, undefined)
+    assert.ok(Date.parse(observed.withdrawnAt!) > Date.parse(openAt), 'withdrawal followed the reported merge')
+    await fresh()
+    const result = await decide('done')
+    assert.equal(result.success, false)
+    assert.match(result.output, /remains in Review/)
+    assert.equal(await status(), 'review')
+    assert.equal((await completionMessages()).length, 0)
+    return
+  }
   githubAnswer = { ...exact, merged_at: privateHome ? new Date().toISOString() : original.at.replace(/\.\d+Z$/, 'Z') }
   // The private case first observes the merge with the new grant. The shared case saw it before reconnecting.
   if (!privateHome) {
     await call('coding_session_review')
     assert.equal((await receipt()).consent?.mergeCommit, exact.merge_commit_sha)
+    if (scenario === 'normal') checkRunId = 'CR_2_80962374462'
   }
   await reconnect()
   await sync()
