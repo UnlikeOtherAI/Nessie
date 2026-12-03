@@ -39,7 +39,9 @@
     "title": "Pembaca kotak masuk",
     "items": [
       "Buka akun email yang terhubung. Di <strong>Tindakan folder</strong>, pilih satu atau beberapa agen di <strong>Pembaca kotak masuk</strong>.",
-      "Jika kotak masuk mewarisi tindakan, setiap agen terpilih membaca email baru yang dapat diaksesnya. Tindakan khusus kotak masuk diutamakan. Kosongkan daftar untuk memulihkan tindakan default kotak surat."
+      "Jika kotak masuk mewarisi tindakan, setiap agen terpilih membaca email baru yang dapat diaksesnya. Tindakan khusus kotak masuk diutamakan. Kosongkan daftar untuk memulihkan tindakan default kotak surat.",
+      "Pemilik kotak surat pribadi memilih siapa yang membacanya. Admin tim memilih pembaca kotak surat bersama.",
+      "Balasan otomatis memerlukan izin tersendiri. Untuk mengganti agen yang membalas email pribadi, hentikan balasan otomatis pada pemicu saat ini dan beri izin kepada penggantinya. Di Clients, ambil alih percakapan untuk membalas sendiri. Lanjutkan balasan untuk menyerahkannya kembali kepada agen."
     ]
   },
   "schedule": {

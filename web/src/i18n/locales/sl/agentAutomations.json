@@ -39,7 +39,9 @@
     "title": "Bralci prejete pošte",
     "items": [
       "Odprite povezani e-poštni račun. V razdelku <strong>Dejanja za mape</strong> izberite enega ali več agentov pod <strong>Bralci prejete pošte</strong>.",
-      "Če mapa prejete pošte podeduje dejanje, vsak izbrani agent bere nova sporočila, do katerih ima dostop. Posebej določeno dejanje za mapo ima prednost. Izpraznite seznam, da obnovite privzeto dejanje nabiralnika."
+      "Če mapa prejete pošte podeduje dejanje, vsak izbrani agent bere nova sporočila, do katerih ima dostop. Posebej določeno dejanje za mapo ima prednost. Izpraznite seznam, da obnovite privzeto dejanje nabiralnika.",
+      "Lastnik zasebnega nabiralnika izbere njegove bralce. Skrbniki ekipe izberejo bralce skupnega nabiralnika.",
+      "Za samodejne odgovore je potrebno posebno dovoljenje. Če želite zamenjati agenta, ki odgovarja na zasebno pošto, ustavite samodejne odgovore trenutnega sprožilca in dovolite odgovore njegovemu nasledniku. V Clients prevzemite pogovor, da odgovorite sami. Nadaljujte odgovarjanje, da pogovor vrnete agentu."
     ]
   },
   "schedule": {

@@ -39,7 +39,9 @@
     "title": "Agents pour la boîte de réception",
     "items": [
       "Ouvrez le compte de messagerie connecté. Dans <strong>Actions des dossiers</strong>, sélectionnez un ou plusieurs agents sous <strong>Agents pour la boîte de réception</strong>.",
-      "Si la boîte de réception hérite de l’action, chaque agent sélectionné lit les nouveaux messages auxquels il a accès. Une action propre à la boîte de réception est prioritaire. Videz la liste pour rétablir l’action par défaut de la boîte aux lettres."
+      "Si la boîte de réception hérite de l’action, chaque agent sélectionné lit les nouveaux messages auxquels il a accès. Une action propre à la boîte de réception est prioritaire. Videz la liste pour rétablir l’action par défaut de la boîte aux lettres.",
+      "Le propriétaire d’une boîte privée choisit ses lecteurs. Les administrateurs de l’équipe choisissent ceux d’une boîte partagée.",
+      "Les réponses automatiques nécessitent une autorisation distincte. Pour changer l’agent qui répond aux messages privés, arrêtez les réponses automatiques du déclencheur actuel et autorisez son remplaçant. Dans Clients, prenez en charge la conversation pour répondre, puis reprenez les réponses pour la rendre à l’agent."
     ]
   },
   "schedule": {

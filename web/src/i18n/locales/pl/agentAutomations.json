@@ -39,7 +39,9 @@
     "title": "Czytelnicy skrzynki odbiorczej",
     "items": [
       "Otwórz połączone konto pocztowe. W sekcji <strong>Działania dla folderów</strong> wybierz co najmniej jednego agenta w polu <strong>Czytelnicy skrzynki odbiorczej</strong>.",
-      "Jeśli skrzynka odbiorcza dziedziczy działanie, każdy wybrany agent czyta nowe wiadomości, do których ma dostęp. Działanie ustawione osobno dla skrzynki odbiorczej ma pierwszeństwo. Wyczyść listę, aby przywrócić domyślne działanie skrzynki pocztowej."
+      "Jeśli skrzynka odbiorcza dziedziczy działanie, każdy wybrany agent czyta nowe wiadomości, do których ma dostęp. Działanie ustawione osobno dla skrzynki odbiorczej ma pierwszeństwo. Wyczyść listę, aby przywrócić domyślne działanie skrzynki pocztowej.",
+      "Właściciel prywatnej skrzynki wybiera jej czytelników. Administratorzy zespołu wybierają czytelników wspólnej skrzynki.",
+      "Automatyczne odpowiedzi wymagają osobnego zezwolenia. Aby zmienić agenta odpowiadającego na prywatną pocztę, zatrzymaj automatyczne odpowiedzi obecnego wyzwalacza i zezwól na nie jego następcy. Przejmij rozmowę w sekcji Klienci, aby odpowiedzieć samodzielnie. Wznów odpowiedzi, aby oddać rozmowę agentowi."
     ]
   },
   "schedule": {

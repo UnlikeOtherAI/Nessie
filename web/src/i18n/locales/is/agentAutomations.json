@@ -39,7 +39,9 @@
     "title": "Lesendur innhólfs",
     "items": [
       "Opnaðu tengda tölvupóstreikninginn. Undir <strong>Möppuaðgerðir</strong> skaltu velja einn eða fleiri aðstoðarmenn í <strong>Lesendur innhólfs</strong>.",
-      "Ef innhólfið erfir aðgerðina les hver valinn aðstoðarmaður nýjan póst sem hann hefur aðgang að. Sérstök aðgerð fyrir innhólfið hefur forgang. Tæmdu listann til að endurheimta sjálfgefna aðgerð pósthólfsins."
+      "Ef innhólfið erfir aðgerðina les hver valinn aðstoðarmaður nýjan póst sem hann hefur aðgang að. Sérstök aðgerð fyrir innhólfið hefur forgang. Tæmdu listann til að endurheimta sjálfgefna aðgerð pósthólfsins.",
+      "Eigandi einkapósthólfs velur lesendur þess. Stjórnendur teymisins velja lesendur sameiginlegs pósthólfs.",
+      "Sjálfvirk svör þurfa sérstakt leyfi. Til að skipta um aðstoðarmann sem svarar einkapósti skaltu stöðva sjálfvirk svör núverandi kveikju og veita nýju kveikjunni leyfi. Taktu yfir samtalið í Clients til að svara sjálf. Haltu svörunum áfram til að afhenda aðstoðarmanninum samtalið aftur."
     ]
   },
   "schedule": {

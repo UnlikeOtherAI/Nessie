@@ -39,7 +39,9 @@
     "title": "Cititori ai mesajelor primite",
     "items": [
       "Deschideți contul de e-mail conectat. În <strong>Acțiuni pentru dosare</strong>, alegeți unul sau mai mulți agenți în <strong>Cititori ai mesajelor primite</strong>.",
-      "Dacă dosarul de mesaje primite moștenește acțiunea, fiecare agent selectat citește mesajele noi la care are acces. O acțiune stabilită direct pentru dosar are prioritate. Goliți lista pentru a restabili acțiunea implicită a căsuței poștale."
+      "Dacă dosarul de mesaje primite moștenește acțiunea, fiecare agent selectat citește mesajele noi la care are acces. O acțiune stabilită direct pentru dosar are prioritate. Goliți lista pentru a restabili acțiunea implicită a căsuței poștale.",
+      "Proprietarul unei căsuțe poștale private îi alege cititorii. Administratorii echipei aleg cititorii unei căsuțe partajate.",
+      "Răspunsurile automate necesită o permisiune separată. Pentru a schimba agentul care răspunde la e-mailurile private, opriți răspunsurile automate ale declanșatorului actual și autorizați-l pe cel nou. În Clients, preluați conversația ca să răspundeți personal. Reluați răspunsurile pentru a o reda agentului."
     ]
   },
   "schedule": {

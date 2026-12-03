@@ -39,7 +39,9 @@
     "title": "Saapuvan postin lukijat",
     "items": [
       "Avaa yhdistetty sähköpostitili. Valitse kohdassa <strong>Kansiotoiminnot</strong> yksi tai useampi agentti luettelosta <strong>Saapuvan postin lukijat</strong>.",
-      "Jos saapuvan postin kansio perii toiminnon, kukin valittu agentti lukee uudet viestit, joihin sillä on pääsy. Kansiolle erikseen asetettu toiminto on ensisijainen. Tyhjennä luettelo palauttaaksesi postilaatikon oletustoiminnon."
+      "Jos saapuvan postin kansio perii toiminnon, kukin valittu agentti lukee uudet viestit, joihin sillä on pääsy. Kansiolle erikseen asetettu toiminto on ensisijainen. Tyhjennä luettelo palauttaaksesi postilaatikon oletustoiminnon.",
+      "Yksityisen postilaatikon omistaja valitsee sen lukijat. Tiimin ylläpitäjät valitsevat jaetun postilaatikon lukijat.",
+      "Automaattiset vastaukset tarvitsevat erillisen luvan. Vaihda yksityispostiin vastaavaa agenttia pysäyttämällä nykyisen käynnistimen automaattiset vastaukset ja antamalla lupa korvaavalle. Ota keskustelu Clientsissa haltuun vastataksesi itse. Palauta se agentille jatkamalla vastauksia."
     ]
   },
   "schedule": {
