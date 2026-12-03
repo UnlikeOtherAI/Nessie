@@ -17,6 +17,7 @@ import {
 } from './connected-mail.js'
 import { isCommsMailboxForwardedCopy } from './comms-mailbox-routing.js'
 import type { CommsAgentArrival } from './comms-meta-intake.js'
+import { inboundEmailWatchSentAt } from './inbound-email-send-claim.js'
 import { settleCommsReply } from './comms-reply-settlement.js'
 import { hasPendingCommsAttachment, queueCommsAttachmentSync } from './comms-attachment-queue.js'
 import { readCommsMailboxPages, type CommsMailboxSyncWindow } from './comms-mailbox-sync-window.js'
@@ -317,6 +318,10 @@ export const syncCommsMailboxEndpoint = async (
             salesInReplyTo: message.inReplyTo,
             salesReferences: message.references ?? [],
           } : null
+          const reconciledWatch = inboundFacts && !suppressed && message.messageId
+            && inboundFacts.salesParticipant === stream.customerAddress.toLowerCase()
+            ? await inboundEmailWatchSentAt(tx, { organizationId: endpoint.organizationId, teamId: endpoint.teamId,
+              mailbox: endpoint.address, sender: stream.customerAddress, messageId: message.messageId }) : null
           const result = await tx.commsMessage.createMany({
             data: [{
               conversationId,
@@ -331,12 +336,21 @@ export const syncCommsMailboxEndpoint = async (
               occurredAt,
               importedAt: imported ? new Date() : null,
               noReplyNeededAt: suppressed ? new Date() : null,
+              repliedAt: reconciledWatch,
               deliveryState: kind === 'outbound' ? 'sent' : null,
               ...(attachments.length > 0 ? { attachmentSummary: attachments } : {}),
             }],
             skipDuplicates: true,
           })
           if (result.count === 0) {
+            if (reconciledWatch) {
+              const settled = await tx.commsMessage.updateMany({
+                where: { conversationId, streamId: stream.id, kind: 'inbound', providerMessageId: message.id,
+                  rfcMessageId: message.messageId, repliedAt: null, replyClaimId: null, noReplyNeededAt: null },
+                data: { repliedAt: reconciledWatch },
+              })
+              if (settled.count) reconciled = true
+            }
             // A verified re-read can qualify a pre-migration message. Never infer
             // its original type from a later human disposition in the database.
             if (inboundFacts) await tx.commsMessage.updateMany({
@@ -371,8 +385,8 @@ export const syncCommsMailboxEndpoint = async (
             })
             await queueCommsAttachmentSync(tx, { messageId: storedMessage.id, reason: 'arrival' })
           }
-          if (kind === 'inbound' && !imported && !suppressed) addedEligibleInbound += 1
-          if (kind === 'inbound' && !imported && !suppressed && message.messageId) {
+          if (kind === 'inbound' && !imported && !suppressed && !reconciledWatch) addedEligibleInbound += 1
+          if (kind === 'inbound' && !imported && !suppressed && !reconciledWatch && message.messageId) {
             latestEligibleId = (await tx.commsMessage.findUniqueOrThrow({
               where: { streamId_providerMessageId: { streamId: stream.id, providerMessageId: message.id } },
               select: { id: true },
@@ -410,7 +424,8 @@ export const syncCommsMailboxEndpoint = async (
               latestMessageAt: newest?.occurredAt ?? null,
               oldestNeedsReplyAt: oldest?.occurredAt ?? null,
               ...(current.state !== 'needs_routing' && addedEligibleInbound > 0
-                ? { state: 'needs_reply', resolutionOutcome: null } : {}),
+                ? { state: 'needs_reply', resolutionOutcome: null }
+                : reconciled && !oldest && current.state === 'needs_reply' ? { state: 'waiting_on_customer' } : {}),
             },
           })
         }
