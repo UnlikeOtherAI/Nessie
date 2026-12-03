@@ -374,7 +374,8 @@ export const codingBridgeArguments = (
 ): Record<string, unknown> => {
   switch (toolName) {
     case CODING_SESSION_TOOL_NAMES.answer:
-      return { sessionId: args.sessionId, role: args.role, requestId: args.requestId, providerRequestId: args.providerRequestId,
+      return { sessionId: args.sessionId, role: args.role, requestId: args.requestId,
+        providerRequestId: args.providerRequestId,
         answers: args.answers }
     case CODING_SESSION_TOOL_NAMES.terminalStart:
       return { agent: 'terminal', command: args.command,

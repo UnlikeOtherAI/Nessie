@@ -129,7 +129,8 @@ export const dispatchTicketWorkSession = async (
     eventType: 'session',
     originKind: 'system',
     session: {
-      sessionId: wake.sessionId, status: wake.status, turn: wake.turn, ...question, ...(wake.reason ? { reason: wake.reason } : {}),
+      sessionId: wake.sessionId, status: wake.status, turn: wake.turn, ...question,
+        ...(wake.reason ? { reason: wake.reason } : {}),
     },
     taskId: record.taskId,
   }
@@ -166,7 +167,8 @@ export const dispatchTicketWorkSession = async (
       await lockTicketWorkPoliciesInTransaction(tx, { policyId: pinned?.policyId ?? null, triggerId: trigger.id })
       const fresh = await tx.agentTicketWork.findUnique({
         where: { id: record.id },
-        select: { executorId: true, lastObservedTurn: true, policyId: true, sessionIds: true, sessionOrigins: true, status: true },
+        select: { executorId: true, lastObservedTurn: true, policyId: true,
+          sessionIds: true, sessionOrigins: true, status: true },
       })
       if (fresh?.status !== 'active') return { outcome: 'refused', reason: 'no_longer_applies' }
       const seen = observedTurn(fresh.lastObservedTurn, wake.sessionId)

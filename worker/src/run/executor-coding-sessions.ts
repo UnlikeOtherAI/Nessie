@@ -403,7 +403,8 @@ export const codingWaitRunChecks = (
           const actor = row.actorContext as { actionContext?: { purpose?: unknown; ticketWorkId?: unknown } } | null
           const metadata = row.message.metadata as { ticketWorkKickoff?: unknown } | null
           const kickoff = TicketWorkKickoffMetadataSchema.safeParse(metadata?.ticketWorkKickoff)
-          if (actor?.actionContext?.purpose !== TICKET_WORK_PURPOSE || actor.actionContext.ticketWorkId !== input.ticketWorkId
+          if (actor?.actionContext?.purpose !== TICKET_WORK_PURPOSE
+            || actor.actionContext.ticketWorkId !== input.ticketWorkId
             || !kickoff.success || kickoff.data.workId !== input.ticketWorkId) return true
           // The next read delivers this question. Any other event still interrupts the wait.
           return kickoff.data.events.some((event) => event.reason !== 'reminder'

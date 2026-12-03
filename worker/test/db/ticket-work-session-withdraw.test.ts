@@ -35,7 +35,8 @@ import { runDatabaseTest } from './support.js'
 const recordOf = (prisma: PrismaClient, id: string) => prisma.agentTicketWork.findUniqueOrThrow({ where: { id } })
 
 /** The observer a bound run's coding tools write through, for this ticket. */
-const observer = (prisma: PrismaClient, world: MachinesWorld, ticket: WorkingTicket) => ticketWorkCodingObserver(prisma, {
+const observer = (prisma: PrismaClient, world: MachinesWorld, ticket: WorkingTicket) =>
+  ticketWorkCodingObserver(prisma, {
   agentId: world.agentId,
   allowedRootNames: ['nessie'],
   codingAgents: ['claude'],
@@ -89,7 +90,8 @@ runDatabaseTest('only the outstanding ticket question wakes the CTO and a scoped
     await report(second)
     await drain()
     const shown = async () => {
-      const metadata = (await pending())?.message.metadata as { ticketWorkKickoff: { events: { session: { questionId: string } }[] } }
+      const metadata = (await pending())?.message.metadata as {
+        ticketWorkKickoff: { events: { session: { questionId: string } }[] } }
       return metadata.ticketWorkKickoff.events.map(e => e.session.questionId)
     }
     assert.deepEqual(await shown(), [first, second])

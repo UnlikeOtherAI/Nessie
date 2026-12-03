@@ -57,7 +57,8 @@ import { forgetTicketWorkSessionsInTransaction } from './ticket-work-session-rel
 
 type WakingStatus = TicketWorkSessionJobPayload['status']
 
-export type TicketWorkSessionWake = { questionId?: string; reason?: string; sessionId: string; status: WakingStatus; turn: number }
+export type TicketWorkSessionWake = { questionId?: string; reason?: string; sessionId: string;
+  status: WakingStatus; turn: number }
 
 const IN_PROGRESS: ReadonlySet<string> = new Set(['starting', 'working'])
 

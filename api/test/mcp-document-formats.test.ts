@@ -183,7 +183,8 @@ test('document list and read carry the selected team proof and enforce the same 
     prisma: { agentCoreDocument: { findUnique: async () => null } },
     checkPolicy: async () => ({ allowed: true }),
     knowledge: {
-      provider: { getSpace: async () => ({}), getPage: async (_org: string, id: string) => pages.find(row => row.id === id),
+      provider: { getSpace: async () => ({}),
+        getPage: async (_org: string, id: string) => pages.find(row => row.id === id),
         listPages: async () => pages },
       buildViewer: async (actor: McpToolContext['actorContext']) => {
         const proof = await consumeActorHumanAuthority(context.prisma, actor)
@@ -191,7 +192,8 @@ test('document list and read carry the selected team proof and enforce the same 
         return { bypass: true }
       },
       buildDisclosureViewer: () => null,
-      filterReadablePages: async (_viewer: SpaceViewer, pages: KnowledgePageRecord[]) => pages.filter(row => row.id !== hidden.id),
+      filterReadablePages: async (_viewer: SpaceViewer, pages: KnowledgePageRecord[]) =>
+        pages.filter(row => row.id !== hidden.id),
     },
   } as unknown as McpToolContext
   const list = documentTools().find(tool => tool.name === 'nessie_doc_list')!
