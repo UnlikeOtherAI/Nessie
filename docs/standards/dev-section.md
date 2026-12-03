@@ -132,6 +132,8 @@ cursor after a reconnect. Desktop web and the iPhone's Dev page use the same
 renderer and composer. A queued message becomes delivered when the provider
 reports its input ID. The person who connected the computer can send and
 interrupt. A shared viewer can follow the transcript.
+The page's `coding_session_read` tool uses the same authorized transcript
+route to read one event by sequence.
 
 The active turn's start time and provider-confirmed model come from the
 computer. After a turn Nessie Computer reads the branch in the session's

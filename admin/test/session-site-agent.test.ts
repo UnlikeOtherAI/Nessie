@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import type { ExecutorSessionRequest } from '@nessie/schemas'
+import type { ExecutorSessionRequest, ExecutorTranscriptPage } from '@nessie/schemas'
 import { registerSiteAgentCapabilities } from '@nessie/site-agent-browser'
 import { siteAgentCapabilities } from '../../packages/site-agent-browser/src/capability-registry'
 import { createExecutorSessionTransport, type ExecutorSessionToolView } from '../src/facades/executors/session-transport'
@@ -21,7 +21,7 @@ const viewFixture = (): ExecutorSessionToolView => ({
 const approval = (): ExecutorSessionRequest => ({ id: 'original-request', kind: 'command', status: 'pending',
   answerable: true, openedAt: '2026-11-08T00:00:00.000Z', title: 'Run checks', command: 'pnpm lint',
   decisions: ['decline', 'accept'] })
-const fixture = (initialView = viewFixture()) => {
+const fixture = (initialView = viewFixture(), transcript?: (after: number) => ExecutorTranscriptPage) => {
   let view = initialView, active = true, loseResponse = false, blocked = false
   const calls: { method: string; path: string; body?: unknown }[] = []
   let beforeRead: (() => void) | undefined
@@ -30,6 +30,7 @@ const fixture = (initialView = viewFixture()) => {
     get: async (path: string) => {
       calls.push({ method: 'GET', path })
       beforeRead?.()
+      if (transcript && path.includes('/transcript?after=')) return transcript(Number(path.split('=').at(-1)))
       return path.endsWith('/view?conversation=1') ? view : { id: actionId, state: 'pending', code: null }
     },
     post: async (path: string, body: unknown) => {
@@ -61,6 +62,25 @@ const fixture = (initialView = viewFixture()) => {
   }
 }
 const send = (observation: unknown, message = 'Přidej test, pls.') => ({ observation, id: actionId, mode: 'queue', message })
+
+test('a read-only viewer can inspect and resume the sequenced transcript through its authorized route', async () => {
+  const view = viewFixture()
+  const event = { seq: 14, at: view.session.updatedAt, entry: {
+    kind: 'file_change' as const, id: actionId, mode: 'replace' as const, name: 'pricing.ts', text: '+new price',
+  } }
+  const f = fixture({ ...view, transcriptVersion: 2, canInteract: false,
+    conversation: { ...view.conversation!, messages: [] } },
+  after => ({ cursor: 14, oldest: 13, more: false, events: after < 14 ? [event] : [] }))
+  try {
+    const result = await f.execute('inspect')
+    assert.deepEqual(result.history, { kind: 'sequenced_transcript', firstSequence: 14 })
+    assert.equal(f.capabilities.definitions().some(tool => tool.name === 'coding_session_send'), false)
+    const read = await f.execute('read', { observation: result.observation, sequence: 14 })
+    assert.equal(read.text, '+new price')
+    assert.equal(read.nextSequence, null)
+    assert.equal(f.calls.at(-1)!.path, `${base}/transcript?after=13`)
+  } finally { f.dispose() }
+})
 
 test('registered inspection withholds source identity and reports missing operation owners without usage', async () => {
   const f = fixture()
