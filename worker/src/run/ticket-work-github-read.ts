@@ -62,7 +62,8 @@ export const readTicketPullRequest = async (
   const merge = pr.merged && pr.state === 'closed' && pr.merge_commit_sha && pr.merged_at && pr.merged_by
     ? { ...target, mergeCommit: pr.merge_commit_sha, mergedAt: pr.merged_at, mergedByGitHubId: pr.merged_by.id } : null
   if (!merge && (pr.merged || pr.state !== 'open')) return
-  const checks = await readDeliveryChecks(get, name, pr.number, target.head, repo.data.id).catch(() => null)
+  const checks = await readDeliveryChecks(get, name, pr.number, target.head, repo.data.id, Boolean(merge))
+    .catch(() => null)
   return { pr, target, merge, checks }
 }
 

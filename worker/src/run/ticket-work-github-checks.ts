@@ -14,9 +14,13 @@ const status = z.object({ __typename: z.literal('StatusContext'), context: name,
 const result = z.object({ errors: z.never().optional(), data: z.object({ repository: z.object({
   databaseId: id,
   pullRequest: z.object({ headRefOid: z.string(), baseRefName: z.literal('main'),
-    state: z.enum(['OPEN', 'MERGED', 'CLOSED']), mergeStateStatus: z.string(),
+    state: z.enum(['OPEN', 'MERGED', 'CLOSED']),
     timelineItems: z.object({ nodes: z.array(z.object({ id: z.string() })).max(1) }) }),
-  ref: z.object({ branchProtectionRule: z.object({
+  ref: z.object({
+    target: z.object({ oid: z.string() }),
+    compare: z.object({ behindBy: z.number().int(), headTarget: z.object({ oid: z.string() }),
+      baseTarget: z.object({ oid: z.string() }) }).nullable(),
+    branchProtectionRule: z.object({
     requiresStatusChecks: z.boolean(), requiresStrictStatusChecks: z.boolean(),
     requiredStatusChecks: z.array(z.object({ context: name, app: app.nullable() })).nullable() }).nullable() }),
   object: z.object({ oid: z.string(), statusCheckRollup: z.object({ contexts: z.object({
@@ -28,9 +32,11 @@ const result = z.object({ errors: z.never().optional(), data: z.object({ reposit
 // Ask for identity and verdict only. Logs, annotations and status descriptions stay on GitHub.
 const query = `query($owner:String!,$repo:String!,$number:Int!,$head:String!,$after:String) {
   repository(owner:$owner,name:$repo) {
-    databaseId pullRequest(number:$number) { headRefOid baseRefName state mergeStateStatus
+    databaseId pullRequest(number:$number) { headRefOid baseRefName state
       timelineItems(last:1,itemTypes:[HEAD_REF_FORCE_PUSHED_EVENT]) { nodes { ... on HeadRefForcePushedEvent { id } } } }
-    ref(qualifiedName:"refs/heads/main") { branchProtectionRule {
+    ref(qualifiedName:"refs/heads/main") { target { oid }
+      compare(headRef:$head) { behindBy headTarget { oid } baseTarget { oid } }
+      branchProtectionRule {
       requiresStatusChecks requiresStrictStatusChecks requiredStatusChecks { context app { databaseId } } } }
     object(expression:$head) { ... on Commit { oid statusCheckRollup { contexts(first:100,after:$after) {
       pageInfo { hasNextPage endCursor } nodes { __typename ... on StatusContext { context state }
@@ -41,11 +47,11 @@ const query = `query($owner:String!,$repo:String!,$number:Int!,$head:String!,$af
 const activeRules = z.array(z.object({ type: z.string(), parameters: z.unknown().optional() })).max(99)
 const requiredChecks = z.object({ strict_required_status_checks_policy: z.boolean(),
   required_status_checks: z.array(z.object({
-  context: name, integration_id: z.number().int().nullable().optional(),
-})) })
+    context: name, integration_id: z.number().int().nullable().optional(),
+  })) })
 
 export const readDeliveryChecks = async (
-  read: Read, repoName: string, number: number, head: string, repoId: number,
+  read: Read, repoName: string, number: number, head: string, repoId: number, merged: boolean,
 ) => {
   const [owner, repo] = repoName.split('/')
   const rules = activeRules.parse(await read('https://api.github.com/repos/' + repoName + '/rules/branches/main?per_page=100'))
@@ -72,7 +78,8 @@ export const readDeliveryChecks = async (
     const response: z.infer<typeof result>['data']['repository'] = result.parse(await read('https://api.github.com/graphql', JSON.stringify({
       query, variables: { owner, repo, number, head, after },
     }))).data.repository
-    if (response.databaseId !== repoId || response.pullRequest.headRefOid !== head
+    if (response.databaseId !== repoId || response.pullRequest.state !== (merged ? 'MERGED' : 'OPEN')
+      || response.pullRequest.headRefOid !== head
       || response.object.oid !== head) return null
     const forcePush = response.pullRequest.timelineItems.nodes[0]?.id ?? 'initial'
     if (page && forcePush !== generation) return null
@@ -85,7 +92,9 @@ export const readDeliveryChecks = async (
         required.push({ context: c.context, app: c.app?.databaseId ?? actions })
       }
     }
-    if (strict && response.pullRequest.state === 'OPEN' && response.pullRequest.mergeStateStatus !== 'CLEAN') {
+    const comparison = response.ref.compare
+    if (strict && !merged && (!comparison || comparison.behindBy !== 0 || comparison.headTarget.oid !== head
+      || comparison.baseTarget.oid !== response.ref.target.oid)) {
       return { generation, proof: null }
     }
     const contexts: NonNullable<typeof response.object.statusCheckRollup>['contexts'] | undefined =
