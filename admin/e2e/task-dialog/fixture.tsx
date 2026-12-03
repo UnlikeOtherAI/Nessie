@@ -14,7 +14,7 @@ import { SortableContext } from '@dnd-kit/sortable'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createRoot } from 'react-dom/client'
 import { Route, Routes } from 'react-router-dom'
-import type { TaskAttachmentRecord, TaskLabelRecord, TaskRecord } from '@nessie/schemas'
+import { BoardColumnRecordSchema, type TaskAttachmentRecord, type TaskLabelRecord, type TaskRecord } from '@nessie/schemas'
 
 import { KanbanCard } from '../../src/components/features/projects/kanban/KanbanCard'
 import { TaskDialog } from '../../src/components/features/projects/kanban/TaskDialog'
@@ -430,6 +430,7 @@ const Scenario = () => {
     )
   }
   if (inactiveRule && (scenario === 'card' || scenario === 'list')) {
+    const columns = board.columns.map((column) => BoardColumnRecordSchema.parse(column))
     const placed = { ...task, columnId: COLUMN_DOING, position: 0 }
     const sibling = { ...placed, id: '20000000-0000-4000-8000-000000000099' as typeof TASK,
       title: 'Sibling without an assignment rule', position: 1 }
@@ -443,9 +444,9 @@ const Scenario = () => {
       inactiveAssignments: [{ taskId: TASK, rules: [inactiveRule] }],
     }
     return scenario === 'list'
-      ? <BoardListView board={board} epics={[]} filterKey={null} onOpenTask={() => {}}
+      ? <BoardListView board={{ id: BOARD, columns }} epics={[]} filterKey={null} onOpenTask={() => {}}
           showArchived={false} tasks={tasks} ticketWork={ticketWork} />
-      : <KanbanBoard boardId={BOARD} columns={board.columns} onMoveTask={async () => {}} onOpenTask={() => {}}
+      : <KanbanBoard boardId={BOARD} columns={columns} onMoveTask={async () => {}} onOpenTask={() => {}}
           projectNameById={{}} showProject={false} tasks={tasks} ticketWork={ticketWork} />
   }
   if (scenario === 'card') {
