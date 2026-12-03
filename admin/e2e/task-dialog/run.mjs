@@ -308,6 +308,8 @@ const assertInactiveAssignmentRules = async (context) => {
     await ticket.locator('#task-assignee').getByText('Perf agent', { exact: true }).waitFor()
     await card.getByText('Perf agent', { exact: true }).waitFor()
     await row.getByText('Perf agent', { exact: true }).waitFor()
+    await listPage.setViewportSize({ width: 390, height: 844 })
+    await row.getByText(label, { exact: true }).waitFor()
     assert.equal(await ticket.getByTestId('ticket-work-chip').count(), 0)
     assert.equal(await boardPage.getByTestId('ticket-work-card-dot').count(), 0)
     await ticketPage.close()
