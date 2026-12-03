@@ -12,12 +12,18 @@ export const MailAutomationTeamSettingsSchema = MailAutomationSettingsInputSchem
   // Older stored root inheritance has no parent. Read it as the canonical no-action value.
   defaultAction: MailAutomationActionSchema.transform((action) => action === 'inherit' ? 'none' as const : action),
   routingTriggerIds: z.record(z.string().uuid(), z.string().uuid()).default({}),
+  inboxFolderId: z.string().min(1).optional(),
 })
 export const MailAutomationStoredSettingsSchema = z.object({
   version: z.literal(1), teams: z.record(z.string().uuid(), MailAutomationTeamSettingsSchema),
 }).strict()
 export const MailAutomationSettingsSchema = MailAutomationSettingsInputSchema.extend({
   canManage: z.boolean(),
+  inboxFolderId: z.string().min(1).optional(),
+  readerStates: z.record(z.string().uuid(), z.object({
+    name: z.string(), triggerId: z.string().uuid().optional(),
+    status: z.enum(['active', 'paused', 'error', 'needs_reauthorization', 'removed']),
+  })).optional(),
   clientsResponder: z.object({ agentId: z.string().uuid(), name: z.string().min(1),
     mode: z.enum(['draft', 'auto']), settingsUrl: z.string().min(1) }).optional(),
   folders: z.array(z.object({

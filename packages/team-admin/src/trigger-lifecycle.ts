@@ -68,12 +68,15 @@ export const OPEN_EVENT_STAYS_OPEN =
   'this trigger listens to open events; create another trigger for a catalogue event'
 /** Every trigger is tenant-scoped through its agent (including bound global
  * agents) or its workflow installation; never look up a caller id bare. */
-export const agentTriggerScopeWhere = (scope: AgentTriggerScope): Prisma.AgentTriggerWhereInput => ({
+export const agentTriggerScopeWhere = (
+  scope: AgentTriggerScope, includeRetiredMailbox = false,
+): Prisma.AgentTriggerWhereInput => ({
   id: scope.triggerId,
   crmWatchId: null,
   personalSmsAccessId: null,
   guestBookingAllocationId: null,
-  retiredAt: null,
+  ...(includeRetiredMailbox ? { AND: [{ OR: [{ retiredAt: null },
+    { config: { path: ['mailboxRouting', 'accountId'], not: Prisma.AnyNull } }] }] } : { retiredAt: null }),
   admittedMailboxId: null,
   OR: [
     {
@@ -170,7 +173,8 @@ export const getAgentTrigger = async (
   scope: AgentTriggerScope,
 ): Promise<AgentTriggerRecord | null> => {
   const trigger = await prisma.agentTrigger.findFirst({
-    where: { AND: [agentTriggerScopeWhere(scope), { deliveries: { none: { source: EXPLICIT_START_DELIVERY } } }] },
+    where: { AND: [agentTriggerScopeWhere(scope, true),
+      { deliveries: { none: { source: EXPLICIT_START_DELIVERY } } }] },
   })
   return trigger ? mapTriggerRecord(trigger) : null
 }
@@ -492,9 +496,17 @@ export const deleteAgentTrigger = async (
 ): Promise<boolean> => {
   return prisma.$transaction(async (tx) => {
     const trigger = await tx.agentTrigger.findFirst({
-      where: agentTriggerScopeWhere(scope), select: { id: true, type: true, agentId: true, managedSourceKey: true },
+      where: agentTriggerScopeWhere(scope),
+      select: { id: true, type: true, agentId: true, managedSourceKey: true, config: true },
     })
     if (!trigger || trigger.managedSourceKey) return false
+    if (isJsonRecord(trigger.config) && isJsonRecord(trigger.config.mailboxRouting)) {
+      const retired = await tx.agentTrigger.updateMany({ where: agentTriggerScopeWhere(scope),
+        data: { retiredAt: new Date(), enabled: false, status: 'paused' } })
+      if (!retired.count) return false
+      await tx.agentTriggerDelivery.updateMany({ where: { triggerId: trigger.id }, data: { nextRetryAt: null } })
+      return true
+    }
     if (trigger.type === 'ticket_changed' && trigger.agentId) {
       await lockBoardResearchAgent(tx, trigger.agentId)
       const retired = await tx.agentTrigger.updateMany({
