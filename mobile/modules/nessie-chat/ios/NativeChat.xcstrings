@@ -2961,6 +2961,59 @@
         }
       }
     },
+    "Approval received. Publication is pending.": {
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schválení bylo přijato. Čeká se na zveřejnění."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Freigabe ist eingegangen. Die Veröffentlichung steht noch aus."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Approval received. Publication is pending."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Approval received. Publication is pending."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Approval received. Publication is pending."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se ha recibido la aprobación. La publicación está pendiente."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Approbation reçue. La publication est en attente."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Approvazione ricevuta. La pubblicazione è in attesa."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "Approve": {
       "extractionState": "manual",
       "localizations": {
@@ -5075,6 +5128,59 @@
           "stringUnit": {
             "state": "translated",
             "value": "ChatGPT pronto"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Check the document and request a fresh review.": {
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zkontrolujte dokument a požádejte o nové schválení."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prüfen Sie das Dokument und bitten Sie um eine neue Freigabe."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check the document and request a fresh review."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check the document and request a fresh review."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check the document and request a fresh review."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comprueba el documento y solicita una nueva revisión."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vérifiez le document et demandez une nouvelle validation."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Controlla il documento e richiedi una nuova revisione."
           }
         }
       },
@@ -20418,6 +20524,59 @@
       },
       "extractionState": "manual"
     },
+    "Publishing access changed. This approval published nothing. Any earlier published version was kept.": {
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oprávnění ke zveřejnění se změnilo. Tímto schválením se nic nezveřejnilo. Případná dříve zveřejněná verze zůstala zachována."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Berechtigung zum Veröffentlichen hat sich geändert. Diese Freigabe hat nichts veröffentlicht. Eine zuvor veröffentlichte Version bleibt erhalten."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Publishing access changed. This approval published nothing. Any earlier published version was kept."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Publishing access changed. This approval published nothing. Any earlier published version was kept."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Publishing access changed. This approval published nothing. Any earlier published version was kept."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Han cambiado los permisos de publicación. Esta aprobación no ha publicado nada. Se ha conservado cualquier versión publicada anteriormente."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les droits de publication ont changé. Cette approbation n’a rien publié. Toute version publiée auparavant a été conservée."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I permessi di pubblicazione sono cambiati. Questa approvazione non ha pubblicato nulla. È stata mantenuta l’eventuale versione pubblicata in precedenza."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "Queued": {
       "localizations": {
         "cs": {
@@ -27619,6 +27778,112 @@
         }
       }
     },
+    "The document changed or moved. This approval published nothing. Any earlier published version was kept.": {
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dokument se změnil nebo byl přesunut. Tímto schválením se nic nezveřejnilo. Případná dříve zveřejněná verze zůstala zachována."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Dokument wurde geändert oder verschoben. Diese Freigabe hat nichts veröffentlicht. Eine zuvor veröffentlichte Version bleibt erhalten."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The document changed or moved. This approval published nothing. Any earlier published version was kept."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The document changed or moved. This approval published nothing. Any earlier published version was kept."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The document changed or moved. This approval published nothing. Any earlier published version was kept."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El documento ha cambiado o se ha trasladado. Esta aprobación no ha publicado nada. Se ha conservado cualquier versión publicada anteriormente."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le document a été modifié ou déplacé. Cette approbation n’a rien publié. Toute version publiée auparavant a été conservée."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il documento è stato modificato o spostato. Questa approvazione non ha pubblicato nulla. È stata mantenuta l’eventuale versione pubblicata in precedenza."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "The document could not be found. This approval published nothing.": {
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dokument se nepodařilo najít. Tímto schválením se nic nezveřejnilo."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Dokument wurde nicht gefunden. Diese Freigabe hat nichts veröffentlicht."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The document could not be found. This approval published nothing."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The document could not be found. This approval published nothing."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The document could not be found. This approval published nothing."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se ha encontrado el documento. Esta aprobación no ha publicado nada."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le document est introuvable. Cette approbation n’a rien publié."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossibile trovare il documento. Questa approvazione non ha pubblicato nulla."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "The file could not be removed. Try again.": {
       "localizations": {
         "cs": {
@@ -27936,6 +28201,59 @@
           }
         }
       }
+    },
+    "The reviewed version was published.": {
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zkontrolovaná verze byla zveřejněna."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die geprüfte Version wurde veröffentlicht."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The reviewed version was published."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The reviewed version was published."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The reviewed version was published."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se ha publicado la versión revisada."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La version vérifiée a été publiée."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La versione verificata è stata pubblicata."
+          }
+        }
+      },
+      "extractionState": "manual"
     },
     "The run could not be started. Try again.": {
       "localizations": {

@@ -1,6 +1,6 @@
 import type { HumanAuthorityAdmission } from '@nessie/runtime'
 import { approvalVisibilityWhere } from './approval-visibility.js'
-import { prepareApprovalEffectActor } from './approval-effect-authority.js'
+import { ApprovalEffectAuthorityDenied, prepareApprovalEffectActor } from './approval-effect-authority.js'
 import { Prisma, type DocumentPublicationOutcome, type PrismaClient } from '@prisma/client'
 import { APPROVAL_ACTIONS, AuthorizedActionContextSchema, isAdminRole } from '@nessie/schemas'
 import { settleCommsRecordApprovalDeclined, settleCommsServiceApprovalDeclined } from '@nessie/team-admin'
@@ -48,16 +48,16 @@ export const deliverApprovalEffect = async (
     if (approval.requiredApproverRole && !(isAdminRole(approval.requiredApproverRole)
       ? actorContext.actor.roles?.some(isAdminRole)
       : actorContext.actor.roles?.includes(approval.requiredApproverRole))) {
-      throw new Error('Original approval resolver no longer holds the required role')
+      throw new ApprovalEffectAuthorityDenied('Original approval resolver no longer holds the required role')
     }
     const visible = await prisma.approvalRequest.count({ where: { id: approval.id,
       organizationId: actorContext.tenant.organizationId, AND: [approvalVisibilityWhere(actorContext)] } })
-    if (visible !== 1) throw new Error('Original approval resolver can no longer access this decision')
+    if (visible !== 1) throw new ApprovalEffectAuthorityDenied('Original approval resolver can no longer access this decision')
     let documentPublicationOutcome: DocumentPublicationOutcome | undefined
     let note: string | undefined
     let retry = false
     if (approval.status === 'approved') {
-      const effect = await runApprovalEffect(prisma, { id: approval.id, action: approval.action,
+      const effect = await runApprovalEffect(prisma, { id: approval.id, claimedAt: now, action: approval.action,
         context: approval.context as Record<string, unknown> | null }, actorContext, humanAuthority, services)
       documentPublicationOutcome = effect.documentPublicationOutcome
       note = effect.note
@@ -85,11 +85,21 @@ export const deliverApprovalEffect = async (
       throw new Error(note)
     }
     await prisma.approvalRequest.updateMany({
-      where: { id: approval.id, effectClaimedAt: now, effectCompletedAt: null },
+      where: { id: approval.id, effectClaimedAt: now, effectCompletedAt: null,
+        ...(documentPublicationOutcome && documentPublicationOutcome !== 'published' ? { documentPublicationOutcome: null } : {}) },
       data: { documentPublicationOutcome, effectCompletedAt: new Date(), effectClaimedAt: null, effectRetryAt: null,
         ...(note ? { resolutionNote: `${approval.resolutionNote ? `${approval.resolutionNote} · ` : ''}effect: ${note}` } : {}) },
     })
   } catch (error) {
+    if (approval.status === 'approved' && approval.action === APPROVAL_ACTIONS.knowledgePagePublishV2
+      && error instanceof ApprovalEffectAuthorityDenied) {
+      await prisma.approvalRequest.updateMany({
+        where: { id: approvalId, effectClaimedAt: now, effectCompletedAt: null, documentPublicationOutcome: null },
+        data: { documentPublicationOutcome: 'denied', effectCompletedAt: now, effectClaimedAt: null, effectRetryAt: null,
+          resolutionNote: `${approval.resolutionNote ? `${approval.resolutionNote} · ` : ''}effect: resolver no longer has permission to publish this draft` },
+      })
+      return
+    }
     // Keep the decision and original note; failures remain visible while a
     // delayed retry moves poison rows behind other actionable effects.
     const message = error instanceof Error ? error.message : String(error)

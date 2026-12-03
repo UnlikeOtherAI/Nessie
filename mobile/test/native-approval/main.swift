@@ -65,6 +65,11 @@ check(!NativeApprovalModel.isLive(gate: gate("a"), approval: json(#"{"status":"r
 check(!NativeApprovalModel.isLive(gate: gate("a"), approval: json(#"{"status":"pending","expiresAt":"\#(past)"}"#),
   settled: nil), "ran out")
 
+check(NativeApprovalModel.publicationMessage(json(#"{"status":"approved","documentPublicationOutcome":"changed"}"#))?.contains("changed or moved") == true, "changed draft")
+check(NativeApprovalModel.publicationMessage(json(#"{"status":"approved","documentPublicationOutcome":"denied"}"#))?.contains("access changed") == true, "lost rights")
+check(NativeApprovalModel.publicationMessage(json(#"{"status":"expired","documentPublicationOutcome":"review_required"}"#))?.contains("fresh review") == true, "legacy review")
+check(NativeApprovalModel.publicationMessage(json(#"{"status":"approved","resolutionNote":"effect: published"}"#)) == nil, "ordinary approval has no publication receipt")
+
 // MARK: DeepCRM
 
 func deepCrm(kind: String, role: String? = "admin", requester: String = user) -> ChatValue {

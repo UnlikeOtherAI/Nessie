@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { lazyDoorway } from '../../../hooks/lazy-doorway'
 
+import { ApiClientError } from '@nessie/client-core'
 import { APPROVAL_ACTIONS, ApprovalGateMetadataSchema } from '@nessie/schemas'
 
 import {
@@ -174,12 +175,15 @@ export const ApprovalGate = ({
     </div>
   ) : null
   const status = approval.data?.status ?? gate.status
+  const publication = approval.data?.documentPublicationOutcome
+  const publicationResult = publication ? t(`child.approvalGate.document.${publication}`) : null
   const statusLabel = t(`child.approvalGate.status${status.replace(/^./, (char) => char.toUpperCase())}`)
   if (projectedReceipt) {
     // A read here can authorize the subject link. Answering the request belongs to its original conversation.
     return <div className="mt-2 text-sm" data-testid="approval-receipt">
       {approval.data && clients.kind !== 'unknown' && <p>{readString(context, 'headline') ?? approval.data.reason}</p>}
       <span>{approval.isError || clients.kind === 'unknown' ? t('child.approvalGate.approvalUnavailable') : statusLabel}</span>
+      {publicationResult && <p>{publicationResult}</p>}
       {openSubject}
     </div>
   }
@@ -249,12 +253,17 @@ export const ApprovalGate = ({
       { id: gate.approvalId, resolution },
       {
         onError: (error) => {
+          if (error instanceof ApiClientError && error.code === 'DOCUMENT_REVIEW_REQUIRED') {
+            pushToast({ title: t('child.approvalGate.statusExpired'), body: t('child.approvalGate.document.review_required') })
+            return
+          }
           pushToast({ body: formErrorMessage(error, t('child.approvalGate.resolveError')), title: t('child.approvalGate.resolveError') })
         },
-        onSuccess: () => {
+        onSuccess: (row) => {
           pushToast({
-            body: resolution === 'approved' ? t('child.approvalGate.agentContinue') : t('child.approvalGate.actionRejected'),
-            title: resolution === 'approved' ? t('child.approvalGate.actionApproved') : t('child.approvalGate.actionRejectedTitle'),
+            body: resolution === 'approved' ? '' : t('child.approvalGate.actionRejected'),
+            title: row?.documentPublicationOutcome ? t(`child.approvalGate.document.${row.documentPublicationOutcome}`)
+              : resolution === 'approved' ? t('child.approvalGate.actionApproved') : t('child.approvalGate.actionRejectedTitle'),
           })
         },
       },
@@ -283,13 +292,13 @@ export const ApprovalGate = ({
       data-testid="approval-gate"
     >
       <p className="text-[11px] font-semibold uppercase text-[color:var(--tx3)]">
-        {t(isTicketPublication && approval.data?.status === 'approved'
-          ? 'child.approvalGate.actionApproved' : 'child.approvalGate.needsApproval')}
+        {status === 'approved' ? t('child.approvalGate.actionApproved')
+          : status === 'pending' ? t('child.approvalGate.needsApproval') : statusLabel}
         {asker ? <span className="ml-1 normal-case font-normal">· <ActorName actor={asker} /></span> : null}
       </p>
       <p className="mt-1 text-sm font-semibold text-[color:var(--tx)]">
         {clients.kind === 'unknown' ? t('child.approvalGate.approvalUnavailable')
-          : headline ?? reason ?? fallbackHeadline(gate, t)}
+          : publicationResult ?? headline ?? reason ?? (status === 'pending' ? fallbackHeadline(gate, t) : null)}
       </p>
       {audience ? (
         <p className="mt-1 text-sm font-semibold leading-5 text-[color:var(--tx2)]">
@@ -397,11 +406,11 @@ export const ApprovalGate = ({
             {t('child.approvalGate.cancel')}
           </button>
         </div>
-      ) : (
+      ) : status === 'pending' || isTicketPublication ? (
         <p className="mt-2 text-xs font-semibold text-[color:var(--tx3)]">
           {statusLabel}
         </p>
-      )}
+      ) : null}
       {/* Stopping the asking belongs here, not on a separate settings trip:
           somebody who wants their assistant running their diary should not
           confirm every entry. It never applies to a schedule or an automation. */}

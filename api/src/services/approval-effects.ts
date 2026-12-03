@@ -38,6 +38,7 @@ export type ApprovalEffectServices = {
 // the return of approvals.ts's mapApproval structurally, so callers can pass
 // either the mapped DTO or a raw Prisma row without an explicit cast.
 export type ApprovalForEffect = {
+  claimedAt?: Date
   id: string
   action: string
   context: Record<string, unknown> | null

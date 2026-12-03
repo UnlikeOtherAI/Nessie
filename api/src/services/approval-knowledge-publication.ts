@@ -33,7 +33,11 @@ export const runKnowledgePagePublishEffect = async (
 
   const provider = createNativeKnowledgeProvider(prisma, {
     onPagePublished: async (tx, event) => {
-      await tx.approvalRequest.update({ where: { id: approval.id }, data: { documentPublicationOutcome: 'published' } })
+      const receipt = await tx.approvalRequest.updateMany({
+        where: { id: approval.id, status: 'approved', effectClaimedAt: approval.claimedAt, effectCompletedAt: null },
+        data: { documentPublicationOutcome: 'published' },
+      })
+      if (receipt.count !== 1) throw new Error('Document publication delivery claim changed')
       await createKnowledgePublicationAttention(tx, event)
       await documentTriggerOnPagePublished(tx, event)
       await emitAuditEvent(tx, {
