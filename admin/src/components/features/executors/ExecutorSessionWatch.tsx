@@ -1,10 +1,12 @@
 import { useRef, useState } from 'react'
+import { EXECUTOR_TRANSCRIPT_VERSION, type ExecutorSessionConversation } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
 import { Link, useSearchParams } from 'react-router-dom'
 
 import { Notice } from '../../primitives/Notice'
 import { Pill } from '../../primitives/Pill'
 import { QueryState } from '../../shared/QueryState'
+import { formatRelativeTime } from '../../../i18n/formatters'
 import { ScreenHeader } from '../../shared/ScreenHeader'
 import {
   useCloseExecutorCodingSession, useExecutorCodingSessions, useExecutorSessionView,
@@ -18,6 +20,10 @@ import { ExecutorTerminalScreen } from './ExecutorTerminalScreen'
 import { useSessionSiteAgent } from '../../../facades/executors/useSessionSiteAgent'
 import { useSessionDetail } from '../../../facades/executors/t3-session/use-detail'
 import { T3SessionDetail } from './session/T3SessionDetail'
+
+const unavailableComposer: ExecutorSessionConversation = {
+  messages: [], sendMode: null, canInterrupt: false, truncated: false, capturedAt: new Date(0).toISOString(),
+}
 
 /**
  * One piece of coding work, watched. This is the whole screen, and both
@@ -44,13 +50,14 @@ const NativeExecutorSessionWatch = ({
   backLabel, executorId, onBack, onClosed, sessionId,
 }: ExecutorSessionWatchProps) => {
   const { t } = useTranslation('executors')
-  const { t: dev } = useTranslation('dev')
+  const { t: dev, i18n } = useTranslation('dev')
   const [sharing, setSharing] = useState(false)
   const [closeFailed, setCloseFailed] = useState(false)
   const view = useExecutorSessionView(executorId, sessionId)
   const toolRoot = useRef<HTMLDivElement>(null)
   useSessionSiteAgent(toolRoot, executorId, sessionId, view.isError ? undefined : view.data)
   const session = view.data?.session
+  const streaming = view.data?.transcriptVersion === EXECUTOR_TRANSCRIPT_VERSION
   const computerLabel = view.data?.executorLabel ?? dev('chat.remoteComputer')
   // Who may close is the computer's own answer, and only its administrators
   // are given it. Asking as anybody else would be a refusal, so nobody else
@@ -143,9 +150,24 @@ const NativeExecutorSessionWatch = ({
                   </Link>
                 </p>
               ) : null}
-              {view.data.conversation && session?.agent !== 'terminal' ? <ExecutorConversation
+              {streaming && (session?.pullRequest || session?.branch || session?.model || session?.workingSince) ? (
+                <p className="flex flex-wrap gap-x-3 text-sm text-[color:var(--tx2)]">
+                  {session?.pullRequest ? <a className="text-[color:var(--lnk)] hover:underline"
+                    href={session.pullRequest}
+                    target="_blank" rel="noreferrer">{dev('chat.transcript.pullRequest', {
+                      number: session.pullRequest.split('/').at(-1),
+                    })}</a> : session?.branch ? <span>{session.branch}</span> : null}
+                  {session?.model ? <span>{session.model}</span> : null}
+                  {session?.workingSince ? <span>{dev('chat.transcript.startedAt', {
+                    when: formatRelativeTime(session.workingSince, i18n.resolvedLanguage ?? i18n.language),
+                  })}</span> : null}
+                </p>
+              ) : null}
+              {(streaming || view.data.conversation) && session?.agent !== 'terminal' ? <ExecutorConversation
                 key={JSON.stringify([executorId, sessionId, view.data.canInteract === true])}
-                conversation={view.data.conversation} canInteract={view.data.canInteract === true}
+                conversation={view.data.conversation ?? unavailableComposer}
+                canInteract={view.data.canInteract === true}
+                streaming={streaming}
                 online={view.data.online} executorId={executorId} sessionId={sessionId}
                 computerLabel={computerLabel} program={EXECUTOR_CODING_AGENT_LABELS[view.data.session.agent]}
               /> : view.data.screen ? <>

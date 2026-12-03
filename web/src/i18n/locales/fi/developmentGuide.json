@@ -58,7 +58,8 @@
     "intro": "Avaa <strong>Järjestelmänvalvoja → Tietokoneet</strong> -kohdassa <strong>Tietokoneistunnot</strong>, jos haluat tarkastella tietokoneita, tai valitse tietokone ja avaa sen <strong>Istunnot</strong>-välilehti. Avaa oma tai kanssasi jaettu istunto lukeaksesi sen viestit ja raportoidut työkalutulokset tai nähdäksesi pääteistunnon live-näytön.",
     "first": "Jos sinulla on pääsy <strong>Kehittäjä</strong>-esikatseluun, voit etsiä siellä myös istuntoja. Jos haluat rajata luettelon yhteen koneeseen, valitse se kohdasta <strong>Tietokonet</strong> ja avaa <strong>Tietokoneistunnot</strong>.",
     "sections": "Valitse <strong>Kaikki</strong> nähdäksesi raportoidut istunnot lähteen mukaan tai valitse <strong>Codex</strong> tai <strong>Claude</strong> rajataksesi luetteloa. Käytä <strong>Lataa lisää istuntoja</strong>, jos se tulee näkyviin. Vanhemmat keskustelut saattavat puuttua, jos tietokone ei ole vielä ilmoittanut niistä.",
-    "rollout": "Jos <strong>T3</strong> sanoo, että historia ei ole käytettävissä, Nessiellä ei ole valtuutettua T3-historiaa näyttämään sinulle siellä. Vaihda kohtaan <strong>Kaikki</strong> nähdäksesi muut raportoidut istunnot."
+    "rollout": "Jos <strong>T3</strong> sanoo, että historia ei ole käytettävissä, Nessiellä ei ole valtuutettua T3-historiaa näyttämään sinulle siellä. Vaihda kohtaan <strong>Kaikki</strong> nähdäksesi muut raportoidut istunnot.",
+    "transcript": "Avaa istunto verkossa tai iPhonen <strong>Dev</strong>-osiossa. Päivitetyt tietokoneet näyttävät viestit, työkalujen toiminnan ja tiedostomuutokset reaaliajassa. Nessie säilyttää ilmoitetut tapahtumat 30 päivää. Tietokoneen yhdistänyt henkilö voi lähettää jatkoviestin tai keskeyttää vuoron. Ne, joille istunto on jaettu, voivat seurata sitä."
   },
   "start": {
     "title": "Aloita Codex-sessio itse",

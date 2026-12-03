@@ -58,7 +58,8 @@
     "intro": "V razdelku <strong>Skrbništvo → Računalniki</strong> odprite <strong>Seje računalnikov</strong>, da pregledate računalnike, ali izberite računalnik in odprite njegov zavihek <strong>Seje</strong>. Odprite svojo sejo ali sejo, ki je v skupni rabi z vami, da preberete njena sporočila in prijavljene rezultate orodij ali si ogledate zaslon v živo za terminalsko sejo.",
     "first": "Če imate dostop do predogleda <strong>Dev</strong>, lahko seje poiščete tudi tam. Če želite seznam omejiti na en računalnik, ga izberite pod <strong>Računalniki</strong> in odprite <strong>Seje računalnikov</strong>.",
     "sections": "Uporabite <strong>Vse</strong>, da vidite prijavljene seje po viru, ali izberite <strong>Codex</strong> oziroma <strong>Claude</strong>, da seznam zožite. Če se prikaže, uporabite <strong>Naloži več sej</strong>. Starejši pogovori lahko manjkajo, če jih računalnik še ni prijavil.",
-    "rollout": "Če <strong>T3</strong> pravi, da zgodovina ni na voljo, vam Nessie tam nima pooblaščene zgodovine T3, ki bi jo lahko prikazala. Preklopite na <strong>Vse</strong>, da vidite druge prijavljene seje."
+    "rollout": "Če <strong>T3</strong> pravi, da zgodovina ni na voljo, vam Nessie tam nima pooblaščene zgodovine T3, ki bi jo lahko prikazala. Preklopite na <strong>Vse</strong>, da vidite druge prijavljene seje.",
+    "transcript": "Odprite sejo v razdelku <strong>Dev</strong> v spletu ali na iPhonu. Posodobljeni računalniki prikazujejo sporočila, dejavnost orodij in spremembe datotek v realnem času. Nessie hrani sporočene dogodke 30 dni. Oseba, ki je povezala računalnik, lahko pošlje dodatno sporočilo ali prekine trenutni krog. Osebe z dovoljenjem za ogled lahko berejo sejo."
   },
   "start": {
     "title": "Sami začnite sejo s Codexom",
