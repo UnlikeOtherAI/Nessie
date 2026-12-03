@@ -1,3 +1,4 @@
+import { reconcileReportedTicketStarts } from './local-ticket-start-report.js'
 import { lockExecutorConnection, requireDaemonExecutor, verifyExecutorDaemonSignature,
   verifyExecutorDescriptorSignature, type ExecutorDaemonControlType } from './executor-daemon-proof.js'
 export { verifyExecutorDaemonSignature, verifyExecutorDescriptorSignature } from './executor-daemon-proof.js'
@@ -243,6 +244,9 @@ export const reportExecutorHeartbeat = async (
     // ride this very answer; then its sessions' turns, interruptions and
     // closes wake their tickets, and a machine back online resumes the work
     // waiting for it (T5).
+    if (monitorEncryption && input.localMcp) {
+      await reconcileReportedTicketStarts(tx, monitorEncryption, executor.id, input.localMcp)
+    }
     const charged = await recordTicketWorkHeartbeatCostsInTransaction(tx, {
       executorId: executor.id, localMcp: input.localMcp, now,
     })

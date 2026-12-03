@@ -13,9 +13,9 @@ const record = (value: unknown): value is Record<string, unknown> =>
 export const reconcileLocalTicketStartReceipt = async (tx: Prisma.TransactionClient, input: {
   executorId: string; workId: string; ownerKey: string | null; server: string | null
   payload: Record<string, unknown>; result: Record<string, unknown>
-  reviewKey: string | null; reviewGeneration: string | null
+  reportedClosed?: boolean; reviewKey: string | null; reviewGeneration: string | null
   bindingId: string; runId: string; actor: Prisma.JsonValue; cancelled: boolean; role: 'implementer' | 'reviewer' | null
-}): Promise<void> => {
+}) => {
   const { args, owner } = input.payload
   if (!record(args) || !input.server || args.server !== input.server || args.tool !== 'session_start'
     || !record(owner) || typeof owner.agentId !== 'string' || typeof owner.actorUserId !== 'string'
@@ -46,7 +46,7 @@ export const reconcileLocalTicketStartReceipt = async (tx: Prisma.TransactionCli
     ...namespace, ...(input.role === 'reviewer' ? { role: input.role } : {}),
     executorId: input.executorId, sessionId: body.sessionId, workId: input.workId,
     ...(typeof body.totalCostUsd === 'number' ? { totalCostUsd: body.totalCostUsd } : {}),
-  }, source)
+  }, source === 'dispatch' && input.reportedClosed ? 'closed' : source)
   if (live && source === 'dispatch' && input.role === 'reviewer' && input.reviewKey && input.reviewGeneration) {
     await tx.$executeRaw`UPDATE agent_ticket_work SET delivery_receipt =
       jsonb_set(delivery_receipt, '{reviewSessionId}', to_jsonb(${body.sessionId}::text))
@@ -55,4 +55,5 @@ export const reconcileLocalTicketStartReceipt = async (tx: Prisma.TransactionCli
         AND delivery_receipt->>'generation' = ${input.reviewGeneration}
         AND delivery_receipt->>'reviewSessionId' IS NULL`
   }
+  return namespace
 }

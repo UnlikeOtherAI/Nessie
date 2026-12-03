@@ -7,6 +7,8 @@ import {
   type ExecutorCommandReceipt,
 } from '@nessie/schemas'
 
+import { ambiguousStartDigests } from './local-ticket-start-outcome.js'
+import { reconcileReportedTicketStarts } from './local-ticket-start-report.js'
 import { assertExecutorResultImagesKept } from './executor-command-attachments.js'
 import {
   decryptExecutorCommandJson,
@@ -107,7 +109,8 @@ export const recordExecutorCommandReceiptInTransaction = async (
     }
     return
   }
-  if (!validTransition(command.state, receipt.state)) {
+  const unstarted = command.ticketStartRole && command.state === 'unknown_outcome' && !command.startedAt
+  if (!validTransition(command.state, receipt.state) || (unstarted && result?.success === true)) {
     throw new ExecutorError(
       EXECUTOR_ERROR_CODES.COMMAND_REPLAY,
       'Executor command receipt is stale or out of order.',
@@ -120,8 +123,13 @@ export const recordExecutorCommandReceiptInTransaction = async (
       preparedAdmission) : result
   if (receipt.state === 'result_acknowledged') await assertExecutorResultImagesKept(tx, command.id, safeResult)
   const occurredAt = new Date(receipt.occurredAt)
-  await tx.executorCommand.update({
-    where: { id: command.id },
+  const ambiguousStart = command.ticketStartRole && command.startedAt && receipt.state === 'result_acknowledged'
+    && resultDigest && ambiguousStartDigests.includes(resultDigest)
+  if (ambiguousStart) await lockExecutorMutation(tx, executorId)
+  // The expiry fence may have committed after this receipt was read. A stale started
+  // transition must never authorize the daemon to launch after the role became available.
+  const advanced = await tx.executorCommand.updateMany({
+    where: { id: command.id, state: command.state },
     data: {
       ...(receipt.state === 'accepted' ? { acceptedAt: occurredAt } : {}),
       ...(receipt.state === 'started' ? { startedAt: occurredAt } : {}),
@@ -135,6 +143,13 @@ export const recordExecutorCommandReceiptInTransaction = async (
       state: receipt.state,
     },
   })
+  if (!advanced.count) throw new ExecutorError(EXECUTOR_ERROR_CODES.COMMAND_REPLAY,
+    'Executor command receipt was fenced before its transition committed.')
+  if (ambiguousStart) {
+    // A signed report can reach the server before the interrupted journal acknowledges its unknown result.
+    const machine = await tx.executor.findUnique({ where: { id: executorId }, select: { localMcp: true } })
+    await reconcileReportedTicketStarts(tx, encryptionSecret, executorId, machine?.localMcp, command.id)
+  }
   if (receipt.state === 'result_acknowledged' && safeResult) {
     await admitExecutorSessionStart(tx, encryptionSecret, executorId, command.id, safeResult, preparedAdmission)
   }

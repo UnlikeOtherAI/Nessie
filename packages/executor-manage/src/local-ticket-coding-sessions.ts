@@ -1,6 +1,7 @@
 import type { Prisma } from '@prisma/client'
 import { agentClosedTicketWorkSessions } from './ticket-work-session-observations.js'
 import { ticketWorkSessionOriginsOf, ticketWorkSessionOwner, ticketWorkStartReceiptsOf } from './ticket-work-session-origins.js'
+import { unresolvedLocalStartWhere } from './local-ticket-start-outcome.js'
 import { ExecutorError, EXECUTOR_ERROR_CODES } from './executor-errors.js'
 import { EXECUTOR_CODING_SESSION_REPORT_MAXIMUM, ExecutorLocalMcpReportSchema, ticketWorkCodingSessionContext, type TicketWorkSessionOrigin } from '@nessie/schemas'
 type TicketScope = {
@@ -63,13 +64,17 @@ export const localTicketSessionsInTransaction = async (tx: Prisma.TransactionCli
   const live: TicketSession[] = []
   const uncertain = new Set<Role>()
   // A stamped start holds only its own role. A pre-stamp command can account for either.
-  const inFlight = await tx.executorCommand.findMany({ where: {
+  const originalStarts = {
     binding: { ticketWorkId: scope.workId, executorId: scope.executorId, codingSessionOwnerKey: scope.ownerKey,
       standingPolicyId: null, originalOwnerGeneration: null }, toolCall: { toolName: 'coding_session_start' },
-    ...(exceptCommandId ? { id: { not: exceptCommandId } } : {}), state: { not: 'result_acknowledged' },
-    OR: [{ ticketStartDelivered: true }, { ticketStartDelivered: null },
-      { state: 'leased', payloadExpiresAt: { gt: new Date() }, cancelRequestedAt: null }],
-  }, select: { ticketStartRole: true } })
+    ...(exceptCommandId ? { id: { not: exceptCommandId } } : {}),
+  }
+  // The host must obtain a successful started receipt before executing. Fence any late receipt
+  // under the command row lock before freeing the expired role, including a lost poll response.
+  await tx.executorCommand.updateMany({ where: { ...originalStarts, payloadExpiresAt: { lte: new Date() },
+    startedAt: null, state: { in: ['leased', 'accepted'] } }, data: { state: 'unknown_outcome' } })
+  const inFlight = await tx.executorCommand.findMany({ where: { ...originalStarts, ...unresolvedLocalStartWhere },
+    select: { ticketStartRole: true } })
   for (const { ticketStartRole } of inFlight) {
     if (ticketStartRole !== 'implementer') uncertain.add('reviewer')
     if (ticketStartRole !== 'reviewer') uncertain.add('implementer')

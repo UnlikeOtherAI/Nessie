@@ -178,7 +178,8 @@ export const pollExecutorCommandInTransaction = async (
         }, select: { id: true } })) throw new ExecutorError(EXECUTOR_ERROR_CODES.BINDING_FENCED,
           'The pull request or review request changed before this review started.')
         const offered = await tx.executorCommand.updateMany({ where: { id: command.id, state: 'leased',
-          cancelRequestedAt: null, ticketStartDelivered: false }, data: { ticketStartDelivered: true } })
+          cancelRequestedAt: null, payloadExpiresAt: { gt: new Date() }, ticketStartDelivered: false },
+          data: { ticketStartDelivered: true } })
         if (!offered.count) return null
       }
       const scope = await verifyExecutorSessionCommandAuthority(tx, command.bindingId, command.id,

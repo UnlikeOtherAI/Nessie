@@ -16,7 +16,7 @@ const terminal = new Set<string>(TICKET_WORK_TERMINAL_STATUSES)
 /** A receipt may arrive after its worker has stopped. Both it and the worker serialize with teardown. */
 export const recordTicketWorkSessionStart = async (
   tx: Prisma.TransactionClient, start: SessionStart,
-  source: 'worker' | 'receipt' | 'report' | 'dispatch' | 'withdrawn' = 'worker',
+  source: 'worker' | 'receipt' | 'report' | 'dispatch' | 'withdrawn' | 'closed' = 'worker',
 ): Promise<boolean> => {
   const { sessionId, workId } = start
   await tx.$queryRaw`SELECT id FROM agent_ticket_work WHERE id = ${workId}::uuid FOR NO KEY UPDATE`
@@ -37,7 +37,7 @@ export const recordTicketWorkSessionStart = async (
   const ended = terminal.has(work.status) || work.stateReason === 'trigger_disabled'
   const withdrawn = source === 'withdrawn' || (source === 'dispatch' && work.status !== 'active')
   const recorded = work.sessionIds.includes(sessionId)
-  const released = ended || withdrawn || receipt?.released === true || (observed !== undefined && !recorded)
+  const released = ended || withdrawn || source === 'closed' || receipt?.released === true || (observed !== undefined && !recorded)
   const live = !released && (source !== 'receipt' || recorded)
   const first = ticketWorkSessionOriginEntry(sessionId, {
     executorId: start.executorId, startedAt: start.now ?? new Date(),
