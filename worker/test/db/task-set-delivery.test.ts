@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
-import { readTaskSetAttemptAdmission } from '@nessie/db'
+import { readTaskSetAttemptAdmission, readTaskSetAttemptOrigin, recordRunAdmission } from '@nessie/db'
+import { AuthorizedActionContextSchema } from '@nessie/schemas'
 import { controlTaskSetForActor, updateTaskSetForActor, type TaskSetModelDeps } from '@nessie/team-admin'
 import { finalizeTaskSet } from '../../src/task-sets/finalize.js'
+import { claimTaskSetItem } from '../../src/task-sets/admission.js'
 import { dispatchNextMailboxMessage } from '../../src/control/mailbox.js'
 import { seedCompletedTaskSetStart, taskSetFinalizationFixture } from '../../src/task-sets/finalization-fixture.js'
 import { assertGlobalQueuesQuiet, runDatabaseTest } from './support.js'
@@ -42,7 +44,45 @@ runDatabaseTest('resuming after a processor change records the new processor and
   assert.equal((saved.launchOrigin as { actionContext: { requestId: string } }).actionContext.requestId,
     actor.actionContext.requestId)
   const audit = await f.prisma.auditLog.findFirstOrThrow({ where: { action: 'task_set.resume', resourceId: saved.id } })
-  assert.deepEqual(audit.metadata, { triggerDeliveryId: receipt.id })
+  assert.deepEqual(audit.metadata, { triggerDeliveryId: receipt.id, launchRevision: saved.revision })
+
+  const agentActor = AuthorizedActionContextSchema.parse({
+    actor: { actorType: 'agent', actorId: f.agent.id },
+    tenant: actor.tenant,
+    actionContext: { requestId: randomUUID(), agentId: f.agent.id, effectiveUserId: f.user.id },
+  })
+  const paused = await f.prisma.taskSet.update({ where: { id: saved.id }, data: { status: 'paused' } })
+  const parentTrigger = await f.prisma.agentTrigger.create({ data: { agentId: f.agent.id, type: 'interval' } })
+  const parentDelivery = await f.prisma.agentTriggerDelivery.create({ data: {
+    triggerId: parentTrigger.id, status: 'delivered', source: 'scheduler',
+  } })
+  const parent = await f.prisma.run.create({ data: {
+    agentId: f.agent.id, threadId: f.thread.id, status: 'running',
+    triggerId: parentTrigger.id, triggerDeliveryId: parentDelivery.id,
+  } })
+  const invocation = { runId: parent.id, agentId: f.agent.id, toolCallId: randomUUID() }
+  const agentResume = () => controlTaskSetForActor(deps, agentActor, saved.id, { action: 'resume' },
+    undefined, invocation)
+  await assert.rejects(agentResume(), { code: 'TASK_SET_PARENT_REQUIRED' })
+  assert.equal((await f.prisma.taskSet.findUniqueOrThrow({ where: { id: saved.id } })).revision, paused.revision)
+
+  await recordRunAdmission(f.prisma, parent.id, true)
+  await agentResume()
+  assert.deepEqual(await readTaskSetAttemptOrigin(f.prisma, saved.id), {
+    verified: true, parentRunId: parent.id,
+  })
+  assert.equal(await claimTaskSetItem(f.prisma, saved.id, paused.revision), 'stale')
+  const parentAudit = await f.prisma.auditLog.findFirstOrThrow({
+    where: { action: 'task_set.resume', resourceId: saved.id, actorType: 'agent' },
+  })
+  assert.equal(parentAudit.actorId, f.agent.id)
+  assert.deepEqual(parentAudit.metadata, {
+    parentRunId: parent.id, parentAgentId: f.agent.id, toolCallId: invocation.toolCallId,
+    executionAgentId: f.receiver.id, ownerUserId: f.user.id, teamId: f.origin.tenant.teamId,
+    processor, processorPin: saved.processorPin, launchRevision: paused.revision + 1,
+  })
+  await f.prisma.agentTrigger.update({ where: { id: parentTrigger.id }, data: { enabled: false } })
+  assert.equal(await readTaskSetAttemptOrigin(f.prisma, saved.id), null)
 })
 
 runDatabaseTest('task-set mailbox delivery stamps full basis, private authors and original actor without peer depth', async (t) => {

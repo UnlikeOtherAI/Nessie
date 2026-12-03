@@ -60,12 +60,13 @@ export const assertRunAdmission = async (
 ): Promise<void> => {
   const actor = input.actorContext?.actor
   const actorId = actor?.actorType === 'user' ? actor.actorId : null
-  const [result] = await db.$queryRaw<{ allowed: boolean }[]>(Prisma.sql`
+  const [result] = await db.$queryRaw<{ allowed: boolean; taskSetParentCurrent: boolean }[]>(Prisma.sql`
     SELECT (
       ${launchOrigin}
       OR (launch_run_has_evidence(r.id, fence.cutoff))
       OR (p.seq IS NOT NULL AND p.created_at < fence.cutoff)
-    ) AND (launch_run_contributors_current(r.id)) AS allowed
+    ) AND (launch_run_contributors_current(r.id)) AS allowed,
+    launch_task_set_mail_parent_current(origin.message_id, t.id, r.agent_id, c.team_id) AS "taskSetParentCurrent"
     FROM runs r
     JOIN threads t ON t.id = r.thread_id JOIN channels c ON c.id = t.channel_id
     CROSS JOIN independent_run_admission_fence fence
@@ -84,7 +85,9 @@ export const assertRunAdmission = async (
     WHERE r.id = ${input.runId}::uuid AND r.agent_id = ${input.agentId}::uuid
       AND r.thread_id = ${input.threadId}::uuid
   `)
-  if (!admit(result?.allowed === true, input.runId)) throw new IndependentRunAdmissionError()
+  if (result?.taskSetParentCurrent === false || !admit(result?.allowed === true, input.runId)) {
+    throw new IndependentRunAdmissionError()
+  }
   await recordRunAdmission(db, input.runId, result?.allowed === true)
 }
 
@@ -106,6 +109,7 @@ const pendingContributorIsCurrent = Prisma.sql`
     launch_delivery_is_current(p.trigger_delivery_id, p.trigger_id))
   AND NOT EXISTS (SELECT 1 FROM runs parent WHERE parent.id = p.launch_parent_run_id
     AND NOT (launch_run_contributors_current(parent.id)))
+  AND launch_task_set_mail_parent_current(p.message_id, p.thread_id, p.agent_id, c.team_id)
 `
 export const pendingRunSweepAdmission = () => process.env.NESSIE_INDEPENDENT_RUN_ADMISSION_MODE === 'compare'
   ? pendingContributorIsCurrent
@@ -126,17 +130,19 @@ export const readPendingRunAdmissions = async (
 export const recordRunAdmission = async (
   db: Reader, runId: string, verified: boolean, writeTarget: 'queue' | 'task_set_attempt' = 'queue',
 ): Promise<void> => {
-  await db.$queryRaw(Prisma.sql`
+  const recorded = await db.$queryRaw<{ run_id: string }[]>(Prisma.sql`
     INSERT INTO independent_run_admission_receipts (run_id, verified, write_permit, trigger_delivery_ids)
     SELECT r.id, ${verified}, ${writeTarget},
       array_remove(r.drained_trigger_delivery_ids || ARRAY[r.trigger_delivery_id, controller.trigger_delivery_id,
         parent.trigger_delivery_id] || COALESCE(parent.drained_trigger_delivery_ids, ARRAY[]::uuid[])
         || COALESCE(parent_receipt.trigger_delivery_ids, ARRAY[]::uuid[]), NULL)
     FROM runs r
+    JOIN threads run_thread ON run_thread.id = r.thread_id
+    JOIN channels run_channel ON run_channel.id = run_thread.channel_id
     LEFT JOIN messages kickoff ON kickoff.id = r.trigger_message_id AND kickoff.thread_id = r.thread_id
       AND kickoff.role = 'system'
     LEFT JOIN agent_mailbox_messages mail ON kickoff.client_message_id = 'mailbox:' || mail.id::text
-      AND mail.to_agent_id = r.agent_id
+      AND mail.to_agent_id = r.agent_id AND mail.organization_id = run_channel.organization_id
     LEFT JOIN workflow_step_runs step ON step.id = mail.workflow_step_run_id
       AND step.workflow_run_id = mail.workflow_run_id AND mail.trigger_delivery_id IS NULL
     LEFT JOIN workflow_runs controller ON controller.id = step.workflow_run_id
@@ -146,10 +152,12 @@ export const recordRunAdmission = async (
     LEFT JOIN plan_steps plan_step ON plan_step.id = controller.plan_step_id AND plan_step.plan_id = plan.id
     LEFT JOIN runs parent ON parent.id = COALESCE(r.launch_parent_run_id, r.restart_of_run_id,
       r.continuation_of_run_id, delegation.parent_run_id, controller.parent_run_id,
-      CASE WHEN plan_step.id IS NOT NULL THEN plan.run_id END)
+      CASE WHEN plan_step.id IS NOT NULL THEN plan.run_id END,
+      launch_task_set_parent_run(mail.task_set_id, run_channel.team_id))
     LEFT JOIN independent_run_admission_receipts parent_receipt ON parent_receipt.run_id = parent.id
       AND parent_receipt.verified
     WHERE r.id = ${runId}::uuid
+      AND launch_task_set_parent_binding_current(mail.task_set_id, run_channel.team_id)
     ON CONFLICT (run_id) DO UPDATE SET
       verified = independent_run_admission_receipts.verified OR EXCLUDED.verified,
       write_permit = EXCLUDED.write_permit,
@@ -157,18 +165,28 @@ export const recordRunAdmission = async (
         independent_run_admission_receipts.trigger_delivery_ids || EXCLUDED.trigger_delivery_ids))
     RETURNING run_id
   `)
+  if (!recorded.length) throw new IndependentRunAdmissionError()
 }
 
-export const readTaskSetAttemptAdmission = async (db: Reader, id: string): Promise<boolean | null> => {
-  const [result] = await db.$queryRaw<{ allowed: boolean }[]>(Prisma.sql`
+export const readTaskSetAttemptOrigin = async (
+  db: Reader, id: string,
+): Promise<{ verified: boolean; parentRunId: string | null } | null> => {
+  const [result] = await db.$queryRaw<{
+    allowed: boolean; parentRunId: string | null; parentCurrent: boolean
+  }[]>(Prisma.sql`
     SELECT (
       launch_task_set_is_authorized(s.id, c.team_id, fence.cutoff)
-    ) AS allowed
+    ) AS allowed, launch_task_set_parent_run(s.id, c.team_id) AS "parentRunId",
+    launch_task_set_parent_binding_current(s.id, c.team_id) AS "parentCurrent"
     FROM task_sets s
     JOIN threads t ON t.id = s.execution_thread_id JOIN channels c ON c.id = t.channel_id
     CROSS JOIN independent_run_admission_fence fence
     WHERE s.id = ${id}::uuid
   `)
+  if (result?.parentCurrent === false) return null
   const verified = result?.allowed === true
-  return admit(verified, id) ? verified : null
+  return admit(verified, id) ? { verified, parentRunId: result?.parentRunId ?? null } : null
 }
+
+export const readTaskSetAttemptAdmission = async (db: Reader, id: string): Promise<boolean | null> =>
+  (await readTaskSetAttemptOrigin(db, id))?.verified ?? null
