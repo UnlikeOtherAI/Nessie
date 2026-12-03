@@ -71,7 +71,7 @@
       "Dialóg zobrazí <strong>Spúšťa sa Codex na …</strong> a potom otvorí reláciu. Posielajte ďalšie správy, stlačte <strong>Prerušiť</strong> na zastavenie kroku a <strong>Zavrieť</strong> na ukončenie, ako pri každej relácii."
     ],
     "assistant": "Vyberte model Osobného asistenta v jeho časti <strong>Nastavenia → Model</strong>. Ak model beží na miestnom hostiteľovi, skontrolujte, či je hostiteľ online. Dialóg spustenia používa Codex na vybranom počítači. Ak spustenie vyžaduje schválenie alebo Nessie nedokáže zistiť, či sa Codex spustil, vyberte <strong>Otvoriť konverzáciu</strong> a pred ďalším spustením skontrolujte odpoveď asistenta.",
-    "before": "Povoľte svojho Osobného asistenta na počítači v časti <strong>Agenti</strong>. Ak <strong>Nové sedenie</strong> nie je dostupné, postupujte podľa správy na stránke počítača. Offline počítač znova pripojte, obnovte pozastavený počítač v Nessie Computer alebo pridajte chýbajúci povolený priečinok. Ak sa požiadavka na spustenie nedostala do Nessie a dialóg ponúka <strong>Skúsiť znova</strong>, použite to na opakovanie rovnakej požiadavky."
+    "before": "Povoľte svojho Osobného asistenta na počítači v časti <strong>Agenti</strong>. Ak <strong>Nové sedenie</strong> nie je dostupné, postupujte podľa správy na stránke počítača. Offline počítač znova pripojte, obnovte pozastavený počítač v Nessie Computer alebo pridajte chýbajúci povolený priečinok. Ak sa požiadavka na spustenie nedostala do Nessie a dialóg ponúka <strong>Skúsiť znova</strong>, použite to na opakovanie rovnakej požiadavky. Ak počítač nemôže otvoriť priečinok, opravte podpriečinok alebo vyberte iný priečinok a spustite reláciu znova."
   },
   "answer": {
     "title": "Odpovedajte na to, čo relácia pýta",

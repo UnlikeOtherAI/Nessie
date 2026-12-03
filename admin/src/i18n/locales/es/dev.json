@@ -451,6 +451,7 @@
     },
     "refused": {
       "coding_session_root_unknown": "Este ordenador ya no ofrece {{folder}}. Elige otra carpeta.",
+      "coding_session_folder_unreachable": "Este ordenador no pudo abrir {{folder}}. Corrige la subcarpeta o elige otra carpeta y vuelve a iniciar la sesión.",
       "coding_session_root_unavailable": "{{folder}} no está disponible en este ordenador ahora mismo.",
       "coding_session_path_invalid": "Esa subcarpeta no existe dentro de {{folder}}.",
       "coding_session_quota_exceeded": "Este ordenador ya ejecuta tantas sesiones como permite. Cierra una y vuelve a intentarlo.",

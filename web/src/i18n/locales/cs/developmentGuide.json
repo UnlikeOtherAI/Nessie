@@ -71,7 +71,7 @@
       "Dialog ukáže <strong>Spouštím Codex v …</strong> a pak otevře relaci. Posílejte navazující zprávy, stiskem <strong>Přerušit</strong> zastavíte jedno kolo a stiskem <strong>Zavřít</strong> relaci ukončíte, jako u kterékoli jiné relace."
     ],
     "assistant": "V části <strong>Nastavení → Model</strong> Osobního asistenta vyberte jeho model. Pokud model běží na místním hostiteli, ověřte, že je hostitel online. Dialog spuštění používá Codex na vybraném počítači. Pokud spuštění vyžaduje schválení nebo Nessie nedokáže určit, zda Codex začal, zvolte <strong>Otevřít konverzaci</strong> a před novým spuštěním zkontrolujte odpověď asistenta.",
-    "before": "V počítači povolte svého Osobního asistenta v části <strong>Agenti</strong>. Pokud <strong>Nová relace</strong> není dostupná, postupujte podle zprávy na stránce počítače. Offline počítač znovu připojte, pozastavený počítač obnovte v Nessie Computer nebo přidejte chybějící povolenou složku. Pokud se požadavek na spuštění do Nessie nedostal a dialog nabízí <strong>Zkusit znovu</strong>, použijte ho k opakování stejného požadavku."
+    "before": "V počítači povolte svého Osobního asistenta v části <strong>Agenti</strong>. Pokud <strong>Nová relace</strong> není dostupná, postupujte podle zprávy na stránce počítače. Offline počítač znovu připojte, pozastavený počítač obnovte v Nessie Computer nebo přidejte chybějící povolenou složku. Pokud se požadavek na spuštění do Nessie nedostal a dialog nabízí <strong>Zkusit znovu</strong>, použijte ho k opakování stejného požadavku. Pokud počítač složku nemůže otevřít, opravte podsložku nebo vyberte jinou složku a spusťte relaci znovu."
   },
   "answer": {
     "title": "Odpovězte na to, na co se relace ptá",

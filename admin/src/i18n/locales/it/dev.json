@@ -451,6 +451,7 @@
     },
     "refused": {
       "coding_session_root_unknown": "Questo computer non offre più {{folder}}. Scegli un’altra cartella.",
+      "coding_session_folder_unreachable": "Questo computer non ha potuto aprire {{folder}}. Correggi la sottocartella o scegli un’altra cartella, poi avvia di nuovo la sessione.",
       "coding_session_root_unavailable": "{{folder}} non è disponibile su questo computer in questo momento.",
       "coding_session_path_invalid": "Quella sottocartella non esiste dentro {{folder}}.",
       "coding_session_quota_exceeded": "Questo computer esegue già tutte le sessioni che consente. Chiudine una e riprova.",

@@ -71,7 +71,7 @@
       "Glugginn sýnir <strong>Ræsir Codex á …</strong>, og opnar síðan setuna. Sendu eftirfylgni, ýttu á <strong>Trufla</strong> til að stöðva umferð, og <strong>Loka</strong> til að ljúka henni, eins og á hvaða setu sem er."
     ],
     "assistant": "Veldu líkan Persónulega aðstoðarmannsins undir <strong>Settings → Model</strong>. Ef líkanið keyrir á staðbundnum hýsil skaltu athuga að hýsilinn sé á netinu. Ræsingarglugginn notar Codex á völdu tölvunni. Ef ræsingin þarfnast samþykkis eða Nessie getur ekki sagt hvort Codex hafi ræst skaltu velja <strong>Open the conversation</strong> og athuga svar aðstoðarmannsins áður en þú ræsir aftur.",
-    "before": "Leyfðu Persónulega aðstoðarmanninum þínum á tölvunni undir <strong>Agents</strong>. Ef <strong>New session</strong> er ekki tiltækt skaltu fylgja skilaboðunum á síðu tölvunnar. Tengdu ótengda tölvu aftur, haltu áfram með tölvu í bið í Nessie Computer eða bættu við leyfðri möppu ef hennar vantar. Ef ræsingarbeiðnin náði ekki til Nessie og glugginn býður upp á <strong>Try again</strong> skaltu nota það til að reyna sömu beiðni aftur."
+    "before": "Leyfðu Persónulega aðstoðarmanninum þínum á tölvunni undir <strong>Agents</strong>. Ef <strong>New session</strong> er ekki tiltækt skaltu fylgja skilaboðunum á síðu tölvunnar. Tengdu ótengda tölvu aftur, haltu áfram með tölvu í bið í Nessie Computer eða bættu við leyfðri möppu ef hennar vantar. Ef ræsingarbeiðnin náði ekki til Nessie og glugginn býður upp á <strong>Try again</strong> skaltu nota það til að reyna sömu beiðni aftur. Ef tölvan getur ekki opnað möppuna skaltu leiðrétta undirmöppuna eða velja aðra möppu og hefja lotuna aftur."
   },
   "answer": {
     "title": "Svaraðu því sem seta spyr um",
