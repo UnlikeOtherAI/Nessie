@@ -295,6 +295,8 @@ on the same connection, remembers matching nonclosed sessions from every page,
 and waits for a complete snapshot below the bridge's 5,000-row limit. The
 preceding snapshot bounds when collection began. An incomplete provider scan,
 an unpaged legacy view, or a capped inventory cannot establish absence.
+During an API upgrade, an older replica interrupts the scan. The next full
+sequence of signed observations through upgraded replicas can confirm it.
 
 Commands already dispatched under the withdrawn owner must finish or lose
 their chance to start. After observing closure, the server stops offering the

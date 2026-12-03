@@ -101,7 +101,8 @@ export const lockExecutorConnection = async (
   executorId: string,
 ): Promise<void> => {
   await tx.$executeRaw(Prisma.sql`
-    SELECT pg_advisory_xact_lock(hashtextextended(${`executor:${executorId}`}, 0))
+    SELECT pg_advisory_xact_lock(hashtextextended(${`executor:${executorId}`}, 0)),
+      set_config('nessie.coding_close_writer', ${executorId}::uuid::text, true)
   `)
 }
 

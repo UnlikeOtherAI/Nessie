@@ -460,6 +460,18 @@ dbTest('saturated heartbeats rotate durable closes and a confirmed managed inven
     await page(226_000, closed, true, [{ ...live, status: 'closed' }])
     await beat(227_000)
     await assert.rejects(use(), /confirm the withdrawn coding sessions/u, 'a dispatched close may still be queued locally')
+    // Exercise the migration at its SQL boundary: an old API replica uses the same connection
+    // lock, but its heartbeat can offer another close or settle without the quiet interval.
+    const older = new Date(base + 228_000)
+    await world.prisma.$transaction(async tx => {
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`executor:${world.executorId}`}, 0))`
+      await tx.executor.update({ where: { id: world.executorId }, data: { lastSeenAt: older } })
+      const write = await tx.executorCodingSessionCloseRequest.updateMany({
+        where: { executorId: world.executorId, ownerKey: target, resolvedAt: null }, data: { resolvedAt: older },
+      })
+      assert.equal(write.count, 0)
+    })
+    assert.equal(await world.prisma.executorCodingCloseInventory.count({ where: { executorId: world.executorId } }), 0)
     await beat(280_000)
     await page(281_000, randomUUID(), false, sessions)
     await beat(330_000)
@@ -468,6 +480,11 @@ dbTest('saturated heartbeats rotate durable closes and a confirmed managed inven
     await page(332_000, final, false, sessions)
     await page(332_000, final, true, [{ ...live, status: 'closed' }])
     await beat(333_000)
+    await assert.rejects(use(), /confirm the withdrawn coding sessions/u)
+    await beat(380_000)
+    await page(410_000, randomUUID(), false, sessions)
+    await page(411_000, randomUUID(), true, [{ ...live, status: 'closed' }])
+    await beat(412_000)
     await use()
     assert.ok((await openRows(world)).some(row => row.ownerKey === filler[0]), 'unrelated open work remains fenced')
   })
