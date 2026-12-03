@@ -262,14 +262,14 @@ for (const [scenario, title] of Object.entries(cases)) runDatabaseTest(title, as
   if (earlyMerge) {
     await prisma.executor.update({ where: { id: executorId }, data: { status: 'offline' } })
     const hold = await createTaskComment(prisma, { ...requester, origin: { kind: 'session' } },
-      { taskId: task.id, body: 'Hold merge' })
+      { taskId: task.id, body: 'Hold merge' }, { requesterContext: s.actorContext })
     assert.ok('comment' in hold)
     const saved = (await receipt()).hold
     assert.ok(saved && 'commentId' in saved)
     assert.deepEqual([saved.userId, saved.commentId], [s.editorId, hold.comment.id])
     const [manual, cto, repeatedHold] = await Promise.all([
       move(prisma, s, task.id, s.columns.done), decide('authorize_merge'),
-      createTaskComment(prisma, { ...requester, origin: { kind: 'session' } }, { taskId: task.id, body: 'Hold merge' }),
+      createTaskComment(prisma, { ...requester, origin: { kind: 'session' } }, { taskId: task.id, body: 'Hold merge' }, { requesterContext: s.actorContext }),
     ])
     assert.ok('comment' in repeatedHold)
     assert.ok('error' in manual)
