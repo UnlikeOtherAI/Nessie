@@ -83,71 +83,82 @@ const preparedAnswer = (f: QuestionFixture, runId: string,
   return prepared
 })
 
-databaseTest('a server-bound answer recovery prepares fresh context and preserves ordinary restart refusal', async () => {
-  await withQuestion(async f => {
-    const { originalId, firstRecovery } = await retainedAnswer(f)
-    const job = await f.prisma.queueJob.findFirstOrThrow({ where: { topic: 'run.execute',
-      payload: { path: ['runId'], equals: firstRecovery } } })
-    const unattended = RunExecuteJobPayloadSchema.parse(job.payload)
-    const pending = await loadRunContext(f.prisma, unattended)
-    assert.ok(pending)
-    await assert.rejects(inheritProtectedRunContext({ prisma: f.prisma } as ExecutionDependencies,
-      { ...unattended, interactive: true }, pending), /Required parent assignment manifest is unavailable/)
-    const { payload, context, deps } = await preparedAnswer(f, firstRecovery)
-    const copied = await f.prisma.run.create({ data: { agentId: f.agentId, threadId: context.run.threadId,
-      triggerMessageId: payload.messageId, restartOfRunId: originalId } })
-    const copiedTask = await f.prisma.task.create({ data: { agentId: f.agentId, runId: copied.id,
-      organizationId: f.organizationId, purpose: 'An ordinary copied restart' } })
-    const copiedPayload = RunExecuteJobPayloadSchema.parse({ ...payload, runId: copied.id, taskId: copiedTask.id,
-      actorContext: { ...payload.actorContext,
-        actionContext: { ...payload.actorContext.actionContext, taskId: copiedTask.id } } })
-    const copiedContext = await loadRunContext(f.prisma, copiedPayload)
-    assert.ok(copiedContext)
-    await assert.rejects(inheritProtectedRunContext(deps, copiedPayload, copiedContext),
-      /Required parent assignment manifest is unavailable/)
-    assert.equal((await f.prisma.run.findUniqueOrThrow({ where: { id: originalId } })).contextView, null)
-  })
-})
+const assertFreshRecoveryContext = async (f: QuestionFixture, originalId: string, recoveryId: string) => {
+  const job = await f.prisma.queueJob.findFirstOrThrow({ where: { topic: 'run.execute',
+    payload: { path: ['runId'], equals: recoveryId } } })
+  const unattended = RunExecuteJobPayloadSchema.parse(job.payload)
+  const pending = await loadRunContext(f.prisma, unattended)
+  assert.ok(pending)
+  await assert.rejects(inheritProtectedRunContext({ prisma: f.prisma } as ExecutionDependencies,
+    { ...unattended, interactive: true }, pending), /Required parent assignment manifest is unavailable/)
+  const { payload, context, deps } = await preparedAnswer(f, recoveryId)
+  const copied = await f.prisma.run.create({ data: { agentId: f.agentId, threadId: context.run.threadId,
+    triggerMessageId: payload.messageId, restartOfRunId: originalId } })
+  const copiedTask = await f.prisma.task.create({ data: { agentId: f.agentId, runId: copied.id,
+    organizationId: f.organizationId, purpose: 'An ordinary copied restart' } })
+  const copiedPayload = RunExecuteJobPayloadSchema.parse({ ...payload, runId: copied.id, taskId: copiedTask.id,
+    actorContext: { ...payload.actorContext,
+      actionContext: { ...payload.actorContext.actionContext, taskId: copiedTask.id } } })
+  const copiedContext = await loadRunContext(f.prisma, copiedPayload)
+  assert.ok(copiedContext)
+  await assert.rejects(inheritProtectedRunContext(deps, copiedPayload, copiedContext),
+    /Required parent assignment manifest is unavailable/)
+  const impostor = f.contextFor(copied.id)
+  assert.equal((await evaluateClientsSendGate(f.prisma, impostor.runContext!, {
+    purpose: CLIENTS_REPLY_PURPOSE, args: { replyToken: await receipt(impostor) } })).required, true,
+  'a generic copied-kickoff restart never borrows the server-owned recovery binding')
+  await f.prisma.run.update({ where: { id: copied.id }, data: { status: 'completed' } })
+  assert.equal((await f.prisma.run.findUniqueOrThrow({ where: { id: originalId } })).contextView, null)
+}
 
-databaseTest('maintenance replaces one exact empty failed recovery and the prepared answer sends SMTP once', async () => {
+databaseTest('a failed customer answer is recovered and delivered', async t => {
   await withQuestion(async f => {
-    const { question, originalId, firstRecovery } = await retainedAnswer(f)
-    await failBeforeContext(f, firstRecovery, QUESTION_RECOVERY_MANIFEST_FAILURE)
-    const retainedRuns = await f.prisma.run.findMany({ where: { id: { in: [originalId, firstRecovery] } },
-      orderBy: { id: 'asc' } })
-    const note = await f.prisma.commsMessage.findUniqueOrThrow({ where: { id: question.answerNoteId! } })
     const claimed: string[] = []
     const remember = async (id: string) => { claimed.push(id) }
-    await Promise.all([recoverClientsQuestionAnswers(f.prisma, null, remember),
-      recoverClientsQuestionAnswers(f.prisma, null, remember)])
-    assert.equal(claimed.length, 1, 'the real maintenance sweep claims exactly one replacement under contention')
-    const current = await f.prisma.commsQuestion.findUniqueOrThrow({ where: { id: question.id } })
-    assert.equal(current.answerRecoveryRunId, claimed[0])
-    assert.notEqual(current.answerRecoveryRunId, firstRecovery)
-    assert.deepEqual(await f.prisma.run.findMany({ where: { id: { in: [originalId, firstRecovery] } },
-      orderBy: { id: 'asc' } }), retainedRuns, 'both failures remain immutable history')
-    assert.deepEqual(await f.prisma.commsMessage.findUniqueOrThrow({ where: { id: note.id } }), note)
-    await preparedAnswer(f, claimed[0]!, async prepared => {
-      const sending = f.contextFor(claimed[0]!)
-      Object.assign(sending, { actorContext: prepared.payload.actorContext, channel: prepared.context.channel,
-        run: prepared.context.run, runContext: prepared.context, consumedSources: prepared.context.consumedSources })
-      const read = await runClientsReadTool(sending, {})
-      assert.ok(read.outputPreview.includes('PK0426'),
-        'the actual prepared run reads the intentionally shared answer through the canonical tool')
-      const token = replyTokenFrom(read)
-      await withSmtp(async (send, received) => {
-        sending.commsMailboxSend = send
-        const args = { replyToken: token, text: 'Kód pro váš původní dotaz je PK0426.' }
-        assert.equal((await runClientsReplyTool(sending, args)).outputPreview, 'Sent to the customer.')
-        await runClientsReplyTool(sending, args)
-        assert.equal(received.length, 1)
-        assert.ok(received[0]!.includes('In-Reply-To: <' + f.incoming.messageId + '>'))
-        assert.ok(received[0]!.includes('book-customer@example.test'))
-      })
+    await t.test('concurrent maintenance sweeps replace one empty failed recovery and preserve both failures', async () => {
+      const { question, originalId, firstRecovery } = await retainedAnswer(f)
+      await failBeforeContext(f, firstRecovery, QUESTION_RECOVERY_MANIFEST_FAILURE)
+      const retainedRuns = await f.prisma.run.findMany({ where: { id: { in: [originalId, firstRecovery] } },
+        orderBy: { id: 'asc' } })
+      const note = await f.prisma.commsMessage.findUniqueOrThrow({ where: { id: question.answerNoteId! } })
+      await Promise.all([recoverClientsQuestionAnswers(f.prisma, null, remember),
+        recoverClientsQuestionAnswers(f.prisma, null, remember)])
+      assert.equal(claimed.length, 1, 'the real maintenance sweep claims exactly one replacement under contention')
+      const current = await f.prisma.commsQuestion.findUniqueOrThrow({ where: { id: question.id } })
+      assert.equal(current.answerRecoveryRunId, claimed[0])
+      assert.notEqual(current.answerRecoveryRunId, firstRecovery)
+      assert.deepEqual(await f.prisma.run.findMany({ where: { id: { in: [originalId, firstRecovery] } },
+        orderBy: { id: 'asc' } }), retainedRuns, 'both failures remain immutable history')
+      assert.deepEqual(await f.prisma.commsMessage.findUniqueOrThrow({ where: { id: note.id } }), note)
     })
-    await recoverClientsQuestionAnswers(f.prisma, null, remember)
-    assert.equal(claimed.length, 1)
-    assert.equal(await clientsQuestionDelivery(f.prisma, question.cardId), 'sent')
+    const [runId] = claimed
+    assert.ok(runId)
+    await t.test('the maintenance replacement prepares the shared answer and sends it once over SMTP', async () => {
+      await preparedAnswer(f, runId, async prepared => {
+        const sending = f.contextFor(runId)
+        Object.assign(sending, { actorContext: prepared.payload.actorContext, channel: prepared.context.channel,
+          run: prepared.context.run, runContext: prepared.context, consumedSources: prepared.context.consumedSources })
+        const read = await runClientsReadTool(sending, {})
+        assert.ok(read.outputPreview.includes('PK0426'),
+          'the actual prepared run reads the intentionally shared answer through the canonical tool')
+        const token = replyTokenFrom(read)
+        await withSmtp(async (send, received) => {
+          sending.commsMailboxSend = send
+          const args = { replyToken: token, text: 'Kód pro váš původní dotaz je PK0426.' }
+          assert.equal((await runClientsReplyTool(sending, args)).outputPreview, 'Sent to the customer.')
+          await runClientsReplyTool(sending, args)
+          assert.equal(received.length, 1)
+          assert.ok(received[0]!.includes('In-Reply-To: <' + f.incoming.messageId + '>'))
+          assert.ok(received[0]!.includes('book-customer@example.test'))
+        })
+      })
+      await recoverClientsQuestionAnswers(f.prisma, null, remember)
+      assert.equal(claimed.length, 1)
+      const question = await f.prisma.commsQuestion.findFirstOrThrow({
+        where: { agentId: f.agentId, answerRecoveryRunId: runId }, select: { cardId: true },
+      })
+      assert.equal(await clientsQuestionDelivery(f.prisma, question.cardId), 'sent')
+    })
   })
 })
 
@@ -186,7 +197,7 @@ for (const refusal of ['context', 'invocation', 'tool_effect', 'checkpoint', 'ot
 }
 
 for (const refusal of ['none', 'manager_revoked', 'target_revoked', 'new_customer', 'checkpoint', 'provider_failure'] as const) {
-  databaseTest('released answer recovers only its exact pre-inference issuer failure: ' + refusal, async () => {
+  databaseTest('released answer recovers only its exact pre-inference issuer failure: ' + refusal, async t => {
     await withQuestion(async f => {
       const { cardId } = await f.ask()
       assert.equal((await f.share(cardId, 'Jo, PK0426 je správně, np 🙂')).statusCode, 200)
@@ -241,35 +252,32 @@ for (const refusal of ['none', 'manager_revoked', 'target_revoked', 'new_custome
       assert.equal(recovered.triggerMessageId, failed.triggerMessageId)
       assert.equal((await f.prisma.run.findUniqueOrThrow({ where: { id: failed.id } })).status, 'failed')
       assert.deepEqual(await f.prisma.commsMessage.findUniqueOrThrow({ where: { id: retained.id } }), retained)
-      const kickoff = await f.prisma.message.findUniqueOrThrow({ where: { id: recovered.triggerMessageId! } })
-      assert.match((await rerenderClientsReplyKickoff(f.prisma, { messageId: kickoff.id, metadata: kickoff.metadata,
-        agentId: f.agentId, threadId: recovered.threadId! }))!, /without another Send/)
-      const answering = f.contextFor(recoveredId)
-      const token = await receipt(answering)
-      assert.equal((await evaluateClientsSendGate(f.prisma, answering.runContext!, {
-        purpose: CLIENTS_REPLY_PURPOSE, args: { replyToken: token } })).required, false)
-      const copied = await f.prisma.run.create({ data: { id: randomUUID(), agentId: f.agentId,
-        threadId: recovered.threadId, triggerMessageId: kickoff.id, restartOfRunId: failed.id, status: 'pending' } })
-      const impostor = f.contextFor(copied.id)
-      assert.equal((await evaluateClientsSendGate(f.prisma, impostor.runContext!, {
-        purpose: CLIENTS_REPLY_PURPOSE, args: { replyToken: await receipt(impostor) } })).required, true,
-      'a generic copied-kickoff restart never borrows the server-owned recovery binding')
-      await f.prisma.run.update({ where: { id: copied.id }, data: { status: 'completed' } })
-      assert.equal(await clientsQuestionDelivery(f.prisma, cardId), 'resuming')
-      await withSmtp(async (send, received) => {
-        answering.commsMailboxSend = send
-        const args = { replyToken: token, text: 'Ano, kód PK0426 platí pro váš požadavek.' }
-        assert.equal((await runClientsReplyTool(answering, args)).outputPreview, 'Sent to the customer.')
-        await runClientsReplyTool(answering, args)
-        assert.equal(received.length, 1)
-        assert.ok(received[0]!.includes('book-customer@example.test'))
-        assert.ok(received[0]!.includes('In-Reply-To: <' + f.incoming.messageId + '>'))
+      await t.test('the first recovery admits fresh context and a copied restart cannot inherit context or send', () =>
+        assertFreshRecoveryContext(f, failed.id, recoveredId))
+      await t.test('only the bound recovery can send the answer and mark the customer card delivered', async () => {
+        const kickoff = await f.prisma.message.findUniqueOrThrow({ where: { id: recovered.triggerMessageId! } })
+        assert.match((await rerenderClientsReplyKickoff(f.prisma, { messageId: kickoff.id, metadata: kickoff.metadata,
+          agentId: f.agentId, threadId: recovered.threadId! }))!, /without another Send/)
+        const answering = f.contextFor(recoveredId)
+        const token = await receipt(answering)
+        assert.equal((await evaluateClientsSendGate(f.prisma, answering.runContext!, {
+          purpose: CLIENTS_REPLY_PURPOSE, args: { replyToken: token } })).required, false)
+        assert.equal(await clientsQuestionDelivery(f.prisma, cardId), 'resuming')
+        await withSmtp(async (send, received) => {
+          answering.commsMailboxSend = send
+          const args = { replyToken: token, text: 'Ano, kód PK0426 platí pro váš požadavek.' }
+          assert.equal((await runClientsReplyTool(answering, args)).outputPreview, 'Sent to the customer.')
+          await runClientsReplyTool(answering, args)
+          assert.equal(received.length, 1)
+          assert.ok(received[0]!.includes('book-customer@example.test'))
+          assert.ok(received[0]!.includes('In-Reply-To: <' + f.incoming.messageId + '>'))
+        })
+        assert.equal(await clientsQuestionDelivery(f.prisma, cardId), 'sent', 'only actual SMTP settlement claims delivery')
+        const readback = await f.app.inject({ method: 'GET', url: '/api/agent-cards/' + cardId })
+        assert.equal(readback.statusCode, 200, readback.body)
+        assert.equal(JSON.parse(readback.body).data.clientsQuestionDelivery, 'sent')
+        assert.equal(await recoverClientsQuestionAnswer(f.prisma, question.id), null)
       })
-      assert.equal(await clientsQuestionDelivery(f.prisma, cardId), 'sent', 'only actual SMTP settlement claims delivery')
-      const readback = await f.app.inject({ method: 'GET', url: '/api/agent-cards/' + cardId })
-      assert.equal(readback.statusCode, 200, readback.body)
-      assert.equal(JSON.parse(readback.body).data.clientsQuestionDelivery, 'sent')
-      assert.equal(await recoverClientsQuestionAnswer(f.prisma, question.id), null)
     })
   })
 }
