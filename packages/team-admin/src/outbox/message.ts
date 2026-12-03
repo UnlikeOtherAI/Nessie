@@ -16,7 +16,7 @@ export const outboxMessageFor = (
   if (body.length > max) {
     throw new OutboxError('OUTBOX_BODY_TOO_LONG', `The message is longer than ${max} characters`, { max })
   }
-  if (channel === 'sms') return { body, subject: null }
+  if (channel !== 'email') return { body, subject: null }
   const subject = (message.subject ?? '').replace(/[\r\n]+/gu, ' ').trim()
   if (subject === '') throw new OutboxError('OUTBOX_SUBJECT_REQUIRED', 'An email needs a subject')
   if (subject.length > OUTBOX_LIMITS.subjectCharacters) {

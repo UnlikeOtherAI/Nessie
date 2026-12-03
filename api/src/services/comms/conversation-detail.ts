@@ -65,7 +65,7 @@ export const loadCommsConversationDetail = async ({
     }),
     Promise.all(permissions.canReply ? conversation.streams.map(async ({ stream }) => {
       const channel = stream.endpoint.provider
-      const anchor = channel === 'email' || channel === 'sms'
+      const anchor = channel === 'email' || channel === 'sms' || channel === 'apple_business'
         ? await latestOutboxReplyAnchor(prisma, conversation.id, stream.id, channel) : null
       return [stream.id, anchor?.replyClaimId ? null : anchor?.id ?? null] as const
     }) : []),

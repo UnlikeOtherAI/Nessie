@@ -1,3 +1,5 @@
+import { OutboxChannelSchema } from '@nessie/schemas'
+import { appleCustomerId } from '../apple-business-provider.js'
 import { createHash, randomUUID } from 'node:crypto'
 import { Prisma } from '@prisma/client'
 import {
@@ -51,6 +53,7 @@ export type OutboxPrepareResult = {
 
 /** The address as it is sent to and compared: E.164 for a text, lowercased for an email. */
 export const outboxAddress = (channel: OutboxChannel, raw: string): string | null => {
+  if (channel === 'apple_business') return appleCustomerId.safeParse(raw).success ? raw : null
   if (channel === 'sms') return smsStartAddress(raw)
   const parsed = EmailRecipientSchema.safeParse(raw.trim().toLowerCase())
   return parsed.success ? parsed.data : null
@@ -210,7 +213,7 @@ export const prepareOutboxItems = async (tx: Tx, input: OutboxPrepareInput): Pro
     }
     const binding = message.inReplyToMessageId
       ? await prepareOutboxReplyBinding(tx, input, address, message.inReplyToMessageId) : null
-    if (message.inReplyToMessageId && !binding) {
+    if ((message.inReplyToMessageId || input.channel === 'apple_business') && !binding) {
       refused.push({ address, reason: 'Read the latest message on this recipient’s channel before preparing a follow-up.' })
       continue
     }
@@ -312,7 +315,7 @@ export const reviseOutboxItems = async (
     }
     let words
     try {
-      words = outboxMessageFor(row.channel === 'sms' ? 'sms' : 'email', revision)
+      words = outboxMessageFor(OutboxChannelSchema.parse(row.channel), revision)
     } catch (error) {
       if (!(error instanceof OutboxError)) throw error
       refused.push({ itemId: revision.itemId, reason: error.message })

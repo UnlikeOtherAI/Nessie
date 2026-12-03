@@ -103,7 +103,7 @@ export const readOutboxItem = async (
   const row = await loadOutboxItem(deps.prisma, scope, id)
   const view = (await outboxItemViews(deps, actor, scope, [row]))[0]!
   const { followupConversationId, followupStreamId, channel } = row
-  if (!followupConversationId || !followupStreamId || (channel !== 'email' && channel !== 'sms')
+  if (!followupConversationId || !followupStreamId || (channel !== 'email' && channel !== 'sms' && channel !== 'apple_business')
     || (row.status !== 'to_review' && row.status !== 'scheduled')) return view
   const access = await loadCommsConversationAccess(deps.prisma, actor, followupConversationId)
   if (!access) return view

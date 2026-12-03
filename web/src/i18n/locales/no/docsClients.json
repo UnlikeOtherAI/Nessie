@@ -219,7 +219,8 @@
       "Hvis du tar en ikke-tildelt teamsamtale, åpner du menyen for ansvarlig og velger <strong>Tilordne til meg</strong>.",
       "Skriv i boksen under <strong>Svar</strong> og trykk på <strong>Send</strong>. Skriv / for å sette inn et lagret svar. På e-post skriver <strong>Lag utkast med KI</strong> en første versjon for deg å redigere.",
       "Bytt til <strong>Notat</strong> for å legge igjen noe bare teamet ditt ser, og trykk på <strong>Legg til notat</strong>.",
-      "Når det er gjort, trykk på <strong>Løs</strong>. Hvis du venter på kunden, velg <strong>Venter på kunden</strong> fra pilen ved siden av."
+      "Når det er gjort, trykk på <strong>Løs</strong>. Hvis du venter på kunden, velg <strong>Venter på kunden</strong> fra pilen ved siden av.",
+      "Åpne kundens samtale i Apple Messages for Business og skriv et svar. Legg svaret i utboksen hvis en kollega skal se gjennom det før sending."
     ],
     "after": [
       "En melding som ikke krever svar, for eksempel et takk, kan merkes <strong>Ingen svar nødvendig</strong> fra menyen sin, slik at samtalen slutter å telles som ventende."

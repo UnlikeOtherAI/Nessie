@@ -109,7 +109,7 @@ export type AgentClientChannel = {
   endpointId: string
   organizationId: string
   teamId: string
-  provider: 'facebook' | 'instagram' | 'whatsapp' | 'sms' | 'email' | 'web'
+  provider: 'facebook' | 'instagram' | 'whatsapp' | 'sms' | 'email' | 'web' | 'apple_business'
   label: string
   status: 'active' | 'read_only'
   mode: CommsAgentMode
@@ -122,7 +122,7 @@ const connectedChannel = (organizationId: string, teamId: string,
   audience: Prisma.CommsEndpointWhereInput = { grantRequired: false }): Prisma.CommsEndpointWhereInput => ({
   organizationId,
   teamId,
-  OR: [{ provider: { in: ['facebook', 'instagram', 'sms', 'email', 'web'] } },
+  OR: [{ provider: { in: ['facebook', 'instagram', 'sms', 'email', 'web', 'apple_business'] } },
     { provider: 'whatsapp', audience: 'team', status: 'active', whatsAppConnection: { subscribedAt: { not: null } } }],
   status: { not: 'disconnected' as const },
   AND: [audience, { personalOwnerUserId: null }, { smsAllocations: { none: { personalOwnerSub: { not: null },
@@ -154,7 +154,7 @@ export const listAgentClientChannels = async (
   })
   return rows.flatMap(({ endpoint, mode, grantedByUserId }) => {
     if ((endpoint.provider !== 'facebook' && endpoint.provider !== 'instagram' && endpoint.provider !== 'sms'
-      && endpoint.provider !== 'email' && endpoint.provider !== 'web' && endpoint.provider !== 'whatsapp')
+      && endpoint.provider !== 'email' && endpoint.provider !== 'web' && endpoint.provider !== 'apple_business' && endpoint.provider !== 'whatsapp')
       || endpoint.status === 'disconnected') return []
     return [{
       endpointId: endpoint.id,

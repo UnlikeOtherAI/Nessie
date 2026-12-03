@@ -219,7 +219,8 @@
       "Si vas a hacerte cargo de una conversación de equipo sin asignar, abre el menú de asignación y elige <strong>Asignarme a mí</strong>.",
       "Escribe en el cuadro bajo <strong>Responder</strong> y pulsa <strong>Enviar</strong>. Escribe / para insertar una respuesta guardada. En el correo, <strong>Redactar con IA</strong> escribe una primera versión para que la edites.",
       "Cambia a <strong>Nota</strong> para dejar algo que solo vea tu equipo, y pulsa <strong>Añadir nota</strong>.",
-      "Cuando esté hecho, pulsa <strong>Resolver</strong>. Si estás esperando al cliente, elige <strong>Esperando al cliente</strong> en la flecha que hay a su lado."
+      "Cuando esté hecho, pulsa <strong>Resolver</strong>. Si estás esperando al cliente, elige <strong>Esperando al cliente</strong> en la flecha que hay a su lado.",
+      "En Apple Messages for Business, abre la conversación del cliente y escribe una respuesta. Prepárala en la bandeja de salida para que un compañero la revise antes de enviarla."
     ],
     "after": [
       "Un mensaje que no necesita respuesta, como un agradecimiento, puede marcarse como <strong>No requiere respuesta</strong> desde su menú, de modo que la conversación deje de contar como pendiente."

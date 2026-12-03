@@ -219,7 +219,8 @@
       "Si vous prenez une conversation d’équipe non assignée, ouvrez le menu d’assignation et choisissez <strong>Assigner à moi</strong>.",
       "Écrivez dans la zone sous <strong>Répondre</strong> et appuyez sur <strong>Envoyer</strong>. Tapez / pour insérer une réponse enregistrée. Pour l’e-mail, <strong>Rédiger avec l’IA</strong> écrit une première version que vous modifiez.",
       "Passez sur <strong>Note</strong> pour laisser quelque chose que seule votre équipe voit, puis appuyez sur <strong>Ajouter une note</strong>.",
-      "Une fois le travail terminé, appuyez sur <strong>Résoudre</strong>. Si vous attendez le client, choisissez <strong>En attente du client</strong> dans la flèche à côté."
+      "Une fois le travail terminé, appuyez sur <strong>Résoudre</strong>. Si vous attendez le client, choisissez <strong>En attente du client</strong> dans la flèche à côté.",
+      "Pour Apple Messages for Business, ouvrez la conversation du client et rédigez une réponse. Préparez-la dans la boîte d’envoi pour qu’un collègue puisse la relire avant l’envoi."
     ],
     "after": [
       "Un message qui n’appelle aucune réponse, comme un remerciement, peut être marqué <strong>Aucune réponse nécessaire</strong> depuis son menu : la conversation ne compte alors plus comme en attente."

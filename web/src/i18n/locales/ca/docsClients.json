@@ -219,7 +219,8 @@
       "Si t'estàs fent càrrec d'una conversa d'equip sense assignar, obre el menú d'assignació i tria <strong>Assigna-m'ho</strong>.",
       "Escriu a la caixa sota <strong>Respon</strong> i prem <strong>Envia</strong>. Escriu / per inserir una resposta desada. Al correu, <strong>Redacta amb IA</strong> escriu una primera versió perquè la editis.",
       "Canvia a <strong>Nota</strong> per deixar alguna cosa que només veu el teu equip, i prem <strong>Afegeix una nota</strong>.",
-      "Quan hagis acabat, prem <strong>Resol</strong>. Si estàs esperant el client, tria <strong>Esperant el client</strong> des de la fletxa del costat."
+      "Quan hagis acabat, prem <strong>Resol</strong>. Si estàs esperant el client, tria <strong>Esperant el client</strong> des de la fletxa del costat.",
+      "A Apple Messages for Business, obre la conversa del client i escriu una resposta. Prepara-la a la safata de sortida perquè un company la revisi abans d’enviar-la."
     ],
     "after": [
       "Un missatge que no necessita resposta, com un agraïment, es pot marcar com a <strong>No cal respondre</strong> des del seu menú, de manera que la conversa deixa de comptar com a pendent."

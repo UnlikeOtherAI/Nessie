@@ -14954,6 +14954,7 @@ enum ClientsChannelAudience {
 }
 
 enum CommsEndpointProvider {
+  apple_business
   sms
   email
   whatsapp
@@ -15644,6 +15645,8 @@ model CommsEndpointGrant {
 }
 
 model CommsStream {
+  appleClosedAt DateTime? @map("apple_closed_at")
+  appleEventAt DateTime? @map("apple_event_at")
   salesSourceId String? @map("sales_source_id") @db.Uuid
   salesSource SalesRelationshipSource? @relation(fields: [salesSourceId, salesRelationshipId], references: [id, relationshipId], onDelete: SetNull, onUpdate: Cascade)
   @@index([salesSourceId])
@@ -18073,6 +18076,7 @@ model OutboxRequest {
 /// schedule, send back or skip. Sent through the channel's own first-message
 /// sender under `sendKey`, which becomes the `CommsMessage.clientRequestId`.
 model OutboxItem {
+  appleReplyClaimKey String? @map("apple_reply_claim_key") @db.Uuid
   followupConversationId       String? @map("followup_conversation_id") @db.Uuid
   followupStreamId             String? @map("followup_stream_id") @db.Uuid
   followupAnchorMessageId      String? @map("followup_anchor_message_id") @db.Uuid
