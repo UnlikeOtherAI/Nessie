@@ -94,6 +94,20 @@ runDatabaseTest(`a ${name} pended between people's messages drains as a run of i
   // `messages.created_at` is `timestamp(3)`; state the arrival order rather
   // than race the clock for it.
   const base = Date.now()
+  const rejectedMessages = await prisma.message.createManyAndReturn({ data: Array.from({ length: 65 }, () => ({
+    content: 'Unadmitted wake',
+    createdAt: new Date(base - 1000),
+    role: 'system',
+    threadId: thread.id,
+  })) })
+  const rejectedIds = rejectedMessages.map(message => message.id)
+  await prisma.runThreadPendingMessage.createMany({ data: rejectedIds.map(messageId => ({
+    agentId: agent.id,
+    channelId: channel.id,
+    threadId: thread.id,
+    messageId,
+    actorContext: wakeContext() as Prisma.InputJsonValue,
+  })) })
   const arrivals = [
     { role: 'user' as const, content: 'Is the redirect fixed on staging?', context: personContext(), interactive: true },
     { role: 'user' as const, content: 'Include the staging URL.', context: personContext(), interactive: true },
@@ -150,6 +164,7 @@ runDatabaseTest(`a ${name} pended between people's messages drains as a run of i
     await prisma.run.update({ where: { id: predecessorId }, data: { finishedAt: new Date(), status: 'completed' } })
     const runId = await drainPendingThreadMessages(prisma, { agentId: agent.id, threadId: thread.id })
     assert.ok(runId, 'each terminal drain starts exactly one follow-up')
+    assert.equal(await prisma.runThreadPendingMessage.count({ where: { messageId: { in: rejectedIds } } }), 0)
 
     const run = await prisma.run.findUniqueOrThrow({ where: { id: runId }, select: {
       replyPlacement: true, triggerMessageId: true, ticketWorkId: true, triggerId: true,

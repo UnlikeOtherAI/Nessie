@@ -212,7 +212,7 @@ export const fireTicketWorkReminder = async (
     })
     if (options.retry?.reuseDeliveryId) {
       await prisma.agentTriggerDelivery.updateMany({
-        where: { id: options.retry.reuseDeliveryId, status: 'failed' },
+        where: { id: options.retry.reuseDeliveryId, status: 'failed', nextRetryAt: options.retry.retryLeaseUntil },
         data: { status: 'skipped', errorMessage: 'no_longer_applies', nextRetryAt: null },
       })
     }

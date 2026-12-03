@@ -100,7 +100,10 @@ export const settleTicketDelivery = async (
       if (input.claim && !(await input.claim(tx))) {
         if (!input.retry?.reuseDeliveryId) throw new ClaimLost()
         const stale = deliveryPayload(input.base, { kind: 'skip', source: decision.source, reason: 'no_longer_applies' })
-        await markSkipped(tx, input.retry.reuseDeliveryId, stale, 'no_longer_applies')
+        await tx.agentTriggerDelivery.updateMany({
+          where: { id: input.retry.reuseDeliveryId, status: 'failed', nextRetryAt: input.retry.retryLeaseUntil },
+          data: { status: 'skipped', payload: stale, errorMessage: 'no_longer_applies', nextRetryAt: null },
+        })
         return
       }
       const pending = { payload, source: decision.source, status: 'pending' as const }
