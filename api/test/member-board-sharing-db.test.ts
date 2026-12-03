@@ -9,9 +9,11 @@ import {
   type HumanAuthorityScope,
 } from '@nessie/runtime'
 import { AuthorizedActionContextSchema, type AuthorizedActionContext } from '@nessie/schemas'
+import { revokeResourceShare } from '@nessie/team-admin'
 import {
   cleanupResourceShare,
   loadResourceShareActors,
+  resourceShareDependencies,
   seedResourceShare,
 } from '../../packages/team-admin/test/resource-shares-db-fixture.js'
 import { registerBoardSharingRoutes } from '../src/routes/board-sharing.js'
@@ -109,6 +111,14 @@ dbTest(
     actor = recipient
     const list = () => app.inject({ url: '/api/shared-boards' })
     const [board] = (await list()).json().data
+    await assert.rejects(
+      revokeResourceShare(
+        prisma,
+        { shareId: board.id, expectedRevision: 1, actor },
+        resourceShareDependencies(),
+      ),
+      { code: 'not_found' },
+    )
     const url = `/api/shared-boards/${board.id}`
     const ticket = {
       title: 'Launch checklist',
