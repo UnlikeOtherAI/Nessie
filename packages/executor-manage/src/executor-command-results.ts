@@ -128,7 +128,7 @@ export const recordExecutorCommandReceiptInTransaction = async (
   if (ambiguousStart) await lockExecutorMutation(tx, executorId)
   // The expiry fence may have committed after this receipt was read. A stale started
   // transition must never authorize the daemon to launch after the role became available.
-  const advanced = await tx.executorCommand.updateMany({
+  await tx.executorCommand.update({
     where: { id: command.id, state: command.state },
     data: {
       ...(receipt.state === 'accepted' ? { acceptedAt: occurredAt } : {}),
@@ -142,9 +142,12 @@ export const recordExecutorCommandReceiptInTransaction = async (
         : {}),
       state: receipt.state,
     },
+  }).catch((error: unknown) => {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025') {
+      throw new ExecutorError(EXECUTOR_ERROR_CODES.COMMAND_REPLAY, 'Executor command receipt was fenced before it committed.')
+    }
+    throw error
   })
-  if (!advanced.count) throw new ExecutorError(EXECUTOR_ERROR_CODES.COMMAND_REPLAY,
-    'Executor command receipt was fenced before its transition committed.')
   if (ambiguousStart) {
     // A signed report can reach the server before the interrupted journal acknowledges its unknown result.
     const machine = await tx.executor.findUnique({ where: { id: executorId }, select: { localMcp: true } })
