@@ -100,6 +100,7 @@ test('permission and tool facts reach the sentence', () => {
 test('external provider USD turn budget stays private while live-session quota remains visible', () => {
   const stated = { ...facts, maxBudgetUsd: { claude: 5 }, maxLiveSessionsPerOwner: 3 }
   const shown = text(renderReview(revision(stated)))
+  assert.doesNotMatch(text(renderReview(revision({ ...stated, maxLiveSessionsPerOwner: null }))), /up to null sessions/)
   assert.match(shown, /Claude Code \(accept edits, 3 pre-allowed commands\) in nessie/)
   assert.doesNotMatch(shown, /\$5|USD|spending limit/)
   assert.match(shown, /Each agent may keep up to 3 sessions open at once for the person it works for\./)
