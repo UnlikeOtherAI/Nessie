@@ -267,6 +267,7 @@ databaseTest('a private trigger is its owner\'s and runs as them; a team-wide on
       assert.equal((await stored(pausedTeam.id))['createdByUserId'], undefined)
       const pause = await app.inject({ method: 'POST', url: `/api/triggers/${pausedTeam.id}/pause` })
       assert.equal(pause.statusCode, 200, pause.body)
+      assert.equal(pause.json().data.status, 'paused')
       await prisma.teamMember.deleteMany({ where: { teamId: team.id, userId: owner!.id } })
       const refusedResume = await resume()
       assert.equal(refusedResume.statusCode, 409, refusedResume.body)
