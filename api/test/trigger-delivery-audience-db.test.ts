@@ -32,8 +32,10 @@ databaseTest('a private trigger hides other recipients’ alerts and keeps its h
   const agent = await prisma.agent.create({ data: {
     name: 'Shared agent', organizationId: organization.id, projectId: project.id, teamId: team.id,
   } })
-  const channel = await prisma.channel.create({ data: { organizationId: organization.id, projectId: project.id, teamId: team.id,
-    label: 'History', slug: `history-${randomUUID()}` } })
+  const channel = await prisma.channel.create({ data: {
+    organizationId: organization.id, projectId: project.id, teamId: team.id,
+    label: 'History', slug: `history-${randomUUID()}`,
+  } })
   const thread = await prisma.thread.create({ data: { channelId: channel.id } })
   const trigger = await prisma.agentTrigger.create({ data: { agentId: agent.id, type: 'event',
     enabled: false, status: 'error', config: { createdByUserId: owner.id } } })

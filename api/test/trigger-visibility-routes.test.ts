@@ -33,9 +33,11 @@ databaseTest('a private trigger is its owner\'s and runs as them; a team-wide on
       prisma.user.create({ data: { uoaSub: null, displayName: `${displayName} ${suffix.slice(0, 6)}` } })))
     const organization = await prisma.organization.create({ data: { name: `Trigger visibility ${suffix}` } })
     try {
-      const project = await prisma.project.create({ data: { organizationId: organization.id, name: 'Project' } })
-      const team = await prisma.team.create({ data: { projectId: project.id, name: 'Team' } })
-      await prisma.project.update({ where: { id: project.id }, data: { teamId: team.id } })
+      const anchor = await prisma.project.create({ data: { organizationId: organization.id, name: 'Team home' } })
+      const team = await prisma.team.create({ data: { projectId: anchor.id, name: 'Team' } })
+      const project = await prisma.project.create({ data: {
+        organizationId: organization.id, teamId: team.id, name: 'Project',
+      } })
       for (const [user, role] of [[owner!, 'owner'], [colleague!, 'admin']] as const) {
         await prisma.organizationMember.create({ data: { organizationId: organization.id, userId: user.id, role } })
         await prisma.teamMember.create({ data: { userId: user.id, teamId: team.id, role: 'admin' } })
@@ -370,7 +372,8 @@ databaseTest('a private trigger is its owner\'s and runs as them; a team-wide on
       const signedResponse = await updateSigned(replacement)
       assert.equal(signedResponse.statusCode, 200, signedResponse.body)
       assert.equal(signedResponse.json().data.hasWebhookSigningSecret, true)
-      assert.equal((await prisma.agentTrigger.findUniqueOrThrow({ where: { id: signed.id } })).signingSecret, replacement)
+      const saved = await prisma.agentTrigger.findUniqueOrThrow({ where: { id: signed.id } })
+      assert.equal(saved.signingSecret, replacement)
     } finally {
       await app.close()
       await prisma.queueJob.deleteMany({ where: {

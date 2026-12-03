@@ -367,7 +367,7 @@ export const runAgentTriggerCreateTool = async (
     ...(member.actorContext.actionContext.uoaIdentity
       ? { authorUoaIdentity: member.actorContext.actionContext.uoaIdentity }
       : {}),
-    launchOrigin: captureChatTriggerOrigin(member),
+    launchOrigin: captureChatTriggerOrigin(context, member),
   })
   if (!trigger) {
     throw new Error(

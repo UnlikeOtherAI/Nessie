@@ -86,7 +86,9 @@ const seedDatabase = async (t: TestContext) => {
   const visible = await context.prisma.auditLog.create({ data: common })
   const legacy = await context.prisma.auditLog.create({ data: { ...common,
     metadata: { nested: [{ password: 'old fixture value' }] } } })
-  const foreign = await context.prisma.auditLog.create({ data: { ...common, organizationId: context.otherOrganizationId } })
+  const foreign = await context.prisma.auditLog.create({
+    data: { ...common, organizationId: context.otherOrganizationId },
+  })
   await context.prisma.auditLog.create({ data: { ...common, action: 'channel.deleted', outcome: 'denied',
     reason: '=HYPERLINK("https://evil.test","click")' } })
   return { ...context, visible, legacy, foreign }

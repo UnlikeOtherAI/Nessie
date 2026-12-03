@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { PrismaClient } from '@prisma/client'
+import { parseProjectId, ScheduledTriggerLaunchOriginSchema } from '@nessie/schemas'
 import { admitLocalActor, runDatabaseTest } from './support.js'
 import { seed, cleanup, buildContext, idFrom, idFromLink } from './designer-team-fixture.js'
 import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
@@ -185,9 +186,27 @@ runDatabaseTest('project_create, agent_list and agent_trigger_create hand back l
   context.runContext = {
     agent: { systemSlug: 'agent-designer' }, soleReaderUserId: team.ownerId,
   } as NonNullable<BuiltinToolRuntimeContext['runContext']>
+  const home = await prisma.channel.findUniqueOrThrow({ where: { id: team.homeChannelId } })
+  assert.ok(home.projectId)
+  assert.notEqual(home.projectId, team.projectId)
+  context.actorContext = await admitLocalActor(prisma, {
+    ...context.actorContext, tenant: { ...context.actorContext.tenant, projectId: parseProjectId(home.projectId) },
+  })
   context.consumedSources = createConsumedSourceSink()
+  const created = await runAgentTriggerCreateTool(context, {
+    agentId: agent.id, name: 'Private webhook', targetChannelId: channelId, type: 'webhook', visibility: 'private',
+  })
+  assert.match(created.outputPreview, /visibility=private/)
   const privateReceipt = await runAgentTriggerUpdateTool(context, { triggerId: trigger.id, visibility: 'private' })
   assert.match(privateReceipt.outputPreview, /visibility=private/)
+  for (const id of [idFromLink(created.outputPreview, 'admin/automations/triggers'), trigger.id]) {
+    const saved = await prisma.agentTrigger.findUniqueOrThrow({ where: { id } })
+    const config = saved.config as { launchOrigin: unknown }
+    const origin = ScheduledTriggerLaunchOriginSchema.parse(config.launchOrigin)
+    assert.equal(origin.teamId, team.teamId)
+    assert.equal(origin.userId, team.ownerId)
+    assert.equal(origin.projectId, undefined)
+  }
   assert.ok(context.consumedSources.retainsOwnerScope(team.ownerId))
   assert.match((await runAgentTriggerListTool(context, { agentId: agent.id })).outputPreview, /Night sweep/)
   const edited = await runAgentTriggerUpdateTool(context, { triggerId: trigger.id, name: 'Private sweep' })

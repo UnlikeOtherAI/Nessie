@@ -364,7 +364,9 @@ for (const type of ['scheduled', 'interval', 'webhook', 'event'] as const) {
       const source = type === 'webhook' ? 'webhook' : type === 'event' ? 'event:local-test' : 'scheduler'
       await queueTriggerRun(prisma, { trigger: await fireTarget(prisma, seed), source, payload: {} })
       const run = await prisma.run.findFirstOrThrow({ where: { triggerId: seed.triggerId } })
-      const context = { agent: { id: seed.agentId }, channel: { id: seed.channelId, organizationId: seed.organizationId }, run }
+      const context = {
+        agent: { id: seed.agentId }, channel: { id: seed.channelId, organizationId: seed.organizationId }, run,
+      }
       const delivery = await prisma.agentTriggerDelivery.findFirstOrThrow({ where: { triggerId: seed.triggerId } })
       assert.equal(delivery.visibilityRevision, visibilityRevision)
       const job = await prisma.queueJob.findUniqueOrThrow({ where: { idempotencyKey: `run:${run.id}` } })
@@ -419,7 +421,9 @@ for (const directMessage of [false, true]) {
       const authority = createUoaHumanAdmission(prisma)
       const nextRunAt = new Date(Date.now() + 3_600_000)
       let admissions = 0
-      const changeDuringAdmission: HumanAuthorityAdmission = Object.assign(async (scope: Parameters<HumanAuthorityAdmission>[0]) => {
+      const changeDuringAdmission: HumanAuthorityAdmission = Object.assign(async (
+        scope: Parameters<HumanAuthorityAdmission>[0],
+      ) => {
         const decision = await authority(scope)
         assert.equal(decision.status, 'allowed')
         if (++admissions === 2) await prisma.agentTrigger.update({ where: { id: seed.triggerId },
