@@ -337,7 +337,9 @@ export const ticketWorkCodingObserver = (prisma: PrismaClient, scope: TicketWork
       : []
     const byUrl = body.pullRequest && typeof body.pullRequest === 'object' ? [body.pullRequest as ObservedPullRequest] : []
     if (sessionId !== args.sessionId || !sessionId) return
-    const own = await prisma.agentTicketWork.findUnique({ where: { id: scope.workId }, select: { sessionOrigins: true } })
+    const own = await prisma.agentTicketWork.findUnique({
+      where: { id: scope.workId }, select: { sessionOrigins: true },
+    })
     const origin = ticketWorkSessionOriginsOf(own?.sessionOrigins)[sessionId]
     if (origin && origin.role !== 'reviewer' && origin.executorId === scope.executorId) {
       await recordTicketWorkPullRequest(prisma, { pullRequests: [...byUrl, ...byBranch], workId: scope.workId })

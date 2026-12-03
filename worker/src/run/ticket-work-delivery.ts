@@ -17,7 +17,9 @@ export const deliveryReceipt = z.object({
   polledAt: z.string().optional(),
   reviews: z.record(z.string(), z.object({ turn: z.number().int(), head: sha.nullable(), runId: z.string(),
     provider: z.string().optional(), model: z.string().optional() })).optional(),
-  repository: target.pick({ sourceId: true, connectionId: true, epochId: true, repositoryId: true, pullNumber: true }).optional(),
+  repository: target.pick({
+    sourceId: true, connectionId: true, epochId: true, repositoryId: true, pullNumber: true,
+  }).optional(),
   hold: decision.optional(),
   approval: target.merge(decision).extend({ reviewerSessionId: z.string(), turn: z.number().int(),
     reviewEventId: z.string(), releaseCommentId: z.string().optional() }).optional(),
@@ -46,7 +48,8 @@ export const reviewVerdict = (body: Record<string, unknown>, url: string) => {
   const prefix = `APPROVED ${url} `
   const text = lastResult.text.trim()
   const head = !lastResult.isError && !lastResult.permissionDenials.length && !pendingNotice
-    && !queuedMessages && !backgroundTasks && text.startsWith(prefix) ? sha.safeParse(text.slice(prefix.length)).data : null
+    && !queuedMessages && !backgroundTasks && text.startsWith(prefix)
+    ? sha.safeParse(text.slice(prefix.length)).data : null
   return { turn, head: head ?? null, ...(result.data.agent ? { provider: result.data.agent } : {}),
     ...(result.data.model ? { model: result.data.model } : {}) }
 }
@@ -76,7 +79,8 @@ export const ctoReviewEvent = async (tx: Prisma.TransactionClient, taskId: strin
     origin: z.object({ kind: z.literal('agent'), agentId: z.literal(agentId), runId: z.string().uuid() }),
   }).safeParse(latest?.payload)
   if (!latest || !author.success) return null
-  return await tx.run.count({ where: { id: author.data.origin.runId, agentId, ticketWorkId: workId } }) ? latest.id : null
+  const actorRun = await tx.run.count({ where: { id: author.data.origin.runId, agentId, ticketWorkId: workId } })
+  return actorRun ? latest.id : null
 }
 
 /** A merge wakes this ticket once, through its ordinary durable reminder dispatcher. */
@@ -85,5 +89,7 @@ export const wakeOnMerge = async (tx: Prisma.TransactionClient, work: { id: stri
   const note = 'GitHub confirmed the merge. Check the reviewed head, your authorization and any hold before deciding Done.'
   const data = { dueAt: new Date(), note, createdByRunId: runId }
   const pending = await tx.agentReminder.updateMany({ where: { workId: work.id, status: 'pending' }, data })
-  if (!pending.count) await tx.agentReminder.create({ data: { ...data, workId: work.id, threadId: work.threadId, agentId } })
+  if (!pending.count) {
+    await tx.agentReminder.create({ data: { ...data, workId: work.id, threadId: work.threadId, agentId } })
+  }
 }

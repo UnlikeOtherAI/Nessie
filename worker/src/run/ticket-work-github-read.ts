@@ -52,7 +52,8 @@ export const readTicketPullRequest = async (
     || (pr.merged_at && Date.parse(pr.merged_at) < openedAt)
     || !linksTicket(pr.body, work.taskId, work.projectId, publicUrl)) return
 
-  const target = { sourceId: source.id, connectionId: source.connectionId, repositoryId: repo.data.id, epochId: connection.authorityEpochId,
+  const target = { sourceId: source.id, connectionId: source.connectionId, repositoryId: repo.data.id,
+    epochId: connection.authorityEpochId,
     pullNumber: pr.number, target: pr.base.ref, head: pr.head.sha }
   const merge = pr.merged && pr.state === 'closed' && pr.merge_commit_sha && pr.merged_at && pr.merged_by
     ? { ...target, mergeCommit: pr.merge_commit_sha, mergedAt: pr.merged_at, mergedByGitHubId: pr.merged_by.id } : null
