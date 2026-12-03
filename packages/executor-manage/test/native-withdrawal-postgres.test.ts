@@ -7,6 +7,9 @@ import { AuthorizedActionContextSchema, type RunExecuteJobPayload } from '@nessi
 import { assertExecutorCommandBindingCurrent } from '../src/executor-command-fence.js'
 import { assertExecutorMcpCallPayload, executorCodingSessionOwnerKey } from '../src/executor-coding-session-owner.js'
 import { reportExecutorHeartbeat } from '../src/executor-daemon.js'
+import { recordAuthorizedExecutorCommandReceipt } from '../src/executor-daemon-control.js'
+import { executorCommandDigest } from '../src/executor-command-codec.js'
+import { setExecutorAgentAccessInTransaction } from '../src/executor-agent-access.js'
 import { renewExecutorOwnerInTransaction } from '../src/executor-owner-renewal.js'
 import { revokeCapturedUoaCredentials } from '../../runtime/src/uoa-revocation-credentials.js'
 import { bindTicketExecutors } from '../src/executor-ticket-binding.js'
@@ -15,6 +18,50 @@ import { mintPrivateAssignmentGrant, mintPrivateAssignmentProof } from './privat
 import { prepareActorHumanAuthority } from '@nessie/runtime'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
+
+dbTest('a dispatched start must finish before fresh machine observations release its withdrawn namespace', async () => {
+  const f = await originalCodingFixture()
+  try {
+    const binding = await f.bind()
+    const commandId = await f.command(binding)
+    assert.equal((await f.poll())?.commandId, commandId)
+    const receipt = async (state: 'accepted' | 'started' | 'result_acknowledged', at = new Date()) => {
+      const result = state === 'result_acknowledged'
+        ? { success: false, code: 'EXECUTOR_COMMAND_CANCELLED' } : undefined
+      const payload = { executorId: f.executorId, connectionEpoch: f.currentEpoch(), receipt: {
+        state, commandId, occurredAt: at.toISOString(),
+        ...(result ? { resultDigest: executorCommandDigest(result) } : {}),
+      } }
+      await recordAuthorizedExecutorCommandReceipt(f.prisma, f.encryption, {
+        ...payload, signature: f.signControl('receipt', payload), result,
+      }, at, { humanAuthority: f.admission })
+    }
+    await receipt('accepted')
+    await receipt('started')
+    for (const state of ['denied', 'allowed'] as const) {
+      await f.prisma.$transaction(tx => setExecutorAgentAccessInTransaction(tx, f.owner,
+        { executorId: f.executorId, agentId: f.agentId, state }))
+    }
+    await f.connect()
+    const successor = await f.bind()
+    const use = () => f.command(successor, f.owner, 'session_list')
+    const base = Date.now()
+    const beat = (elapsed: number) => {
+      const now = new Date(base + elapsed)
+      const payload = { executorId: f.executorId, connectionEpoch: f.currentEpoch(), observedAt: now.toISOString(),
+        localMcp: [{ server: 'coding-sessions', available: true, observedAt: now.toISOString(), codingSessions: [] }] }
+      return reportExecutorHeartbeat(f.prisma, { ...payload, signature: f.signControl('heartbeat', payload) }, now)
+    }
+    assert.ok((await beat(90_000)).codingSessionClose?.some(row => row.ownerKey === f.ownerKey))
+    assert.ok((await beat(180_000)).codingSessionClose?.some(row => row.ownerKey === f.ownerKey))
+    await assert.rejects(use(), /confirm the withdrawn coding sessions/u)
+    await receipt('result_acknowledged', new Date(base + 181_000))
+    await beat(250_000)
+    await assert.rejects(use(), /confirm the withdrawn coding sessions/u)
+    await beat(320_000)
+    assert.ok(await use())
+  } finally { await f.cleanup() }
+})
 
 dbTest('original private/ticket sources survive run retention and system withdrawal reaches signed machine control after membership loss', async () => {
   const f = await originalCodingFixture()
