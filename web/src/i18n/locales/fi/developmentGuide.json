@@ -80,6 +80,7 @@
   "answer": {
     "title": "Vastaa siihen, mitä sessio kysyy",
     "intro": "Koodausavustajat pysähtyvät kysymään ennen kuin ne ajavat komennon, muuttavat tiedostoja, käyttävät työkalua, tarvitsevat vastauksen tai avaimen. Jokainen kysymys on kortti session keskustelun lopussa. Kun tietokoneen omistaja ottaa ticketQuestions-asetuksen käyttöön, tiketin agentti voi vastata teknisiin kysymyksiin omassa ohjelmointi-istunnossaan. Käyttöoikeuksia ja salaisia tietoja koskevat pyynnöt ohjataan edelleen omistajalle.",
+    "ticketQuestions": "Tikettiagentit vastaavat vain, kun tietokoneen ohjelmointi-istuntojen asetuksissa on <code>ticketQuestions: true</code>. Nessie Computerissa ei ole tälle kytkintä: tietokoneen omistaja tallentaa sen komennolla <code>nessie-computer configure --configuration-input-stdin</code> ja hyväksyy sitten uuden version kohdassa <strong>Järjestelmänvalvoja → Tietokoneet</strong>. Ennen hyväksymistä version ohjelmointiagenttien yhteenveto kertoo, saavatko tikettiagentit vastata kysymyksiin omassa istunnossaan vai odottaako jokainen kysymys sinua. Vanhempi versio tai tietokone, jossa on vain pääteistuntoja, ei koskaan anna agenttien vastata.",
     "steps": [
       "Avaa istunto, jossa on merkintä <strong>Vaatii hyväksynnän</strong>, <strong>On kysymys</strong> tai <strong>Pyytää salaisuutta</strong>.",
       "Lue kortti: tarkka komento ja kansio, tiedostot kohdalla <strong>Näytä muutokset</strong> tai kysymys.",

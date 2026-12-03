@@ -86,6 +86,7 @@ export const DevelopmentGuidePage = () => {
 
       <h3 id="answer-requests">{answer.title}</h3>
       <p>{answer.intro}</p>
+      <Para text={answer.ticketQuestions} />
       <DocFigure
         alt={figures.session.alt}
         caption={figures.session.caption}

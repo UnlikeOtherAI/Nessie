@@ -80,6 +80,7 @@
   "answer": {
     "title": "回答会话提出的问题",
     "intro": "编程助手在运行命令、更改文件、使用工具、需要回答或需要密钥之前，都会停下来询问。每个问题都是会话对话末尾的一张卡片。 电脑所有者启用 ticketQuestions 后，工单代理可以在自己的编程会话中回答技术问题。权限和机密信息请求仍由所有者处理。",
+    "ticketQuestions": "只有当计算机的编码会话设置包含 <code>ticketQuestions: true</code> 时，工单代理才会回答。Nessie Computer 中没有对应的开关：计算机所有者使用 <code>nessie-computer configure --configuration-input-stdin</code> 保存该设置，然后在 <strong>Admin → Computers</strong> 中批准新修订版。批准之前，修订版的编码代理摘要会说明工单代理能否在自己的会话中回答问题，还是每个问题都等待你处理。较旧的修订版，或只有终端会话的计算机，永远不会让代理回答。",
     "steps": [
       "打开标记为 <strong>Needs approval</strong>、<strong>Has a question</strong> 或 <strong>Asks for a secret</strong> 的会话。",
       "阅读卡片：具体的命令和文件夹、通过<strong>查看更改</strong>查看的文件，或该问题本身。",

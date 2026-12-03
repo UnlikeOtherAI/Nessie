@@ -80,6 +80,7 @@
   "answer": {
     "title": "Svar på det en økt spør om",
     "intro": "Kodeassistenter stopper og spør før de kjører en kommando, endrer filer, bruker et verktøy, trenger et svar eller trenger en nøkkel. Hvert spørsmål er et kort nederst i samtalen til økten. Når eieren av datamaskinen aktiverer ticketQuestions, kan saksagenten svare på tekniske spørsmål i sin egen programmeringsøkt. Forespørsler om tillatelser og hemmelige opplysninger går fortsatt til eieren.",
+    "ticketQuestions": "Saksagenter svarer bare når maskinens innstillinger for kodeøkter inneholder <code>ticketQuestions: true</code>. Nessie Computer har ingen bryter for dette: eieren av maskinen lagrer det med <code>nessie-computer configure --configuration-input-stdin</code> og godkjenner deretter den nye revisjonen under <strong>Admin → Maskiner</strong>. Før du godkjenner, viser revisjonens oversikt over kodeagenter om saksagenter kan svare på spørsmål i sin egen økt, eller om hvert spørsmål venter på deg. En eldre revisjon, eller en maskin med bare terminaløkter, lar aldri agenter svare.",
     "steps": [
       "Åpne økten merket <strong>Trenger godkjenning</strong>, <strong>Har et spørsmål</strong> eller <strong>Ber om en hemmelighet</strong>.",
       "Les kortet: den nøyaktige kommandoen og mappen, filene med <strong>Vis endringene</strong>, eller spørsmålet.",

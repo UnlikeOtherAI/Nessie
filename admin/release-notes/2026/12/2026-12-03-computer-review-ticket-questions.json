@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "See whether ticket agents may answer coding-session questions before approving a computer revision",
+  "changes": [
+    "A computer revision's coding-agents summary now says whether a ticket agent may answer ordinary engineering questions in its own Claude Code or Codex session, or whether every question waits for the owner. Approvals, secrets and sign-ins always stay with the owner.",
+    "An older revision that never sends Claude Code or Codex prompts to Nessie, and a computer that offers only terminal sessions, say so instead of implying that agents can answer.",
+    "The same summary lists the models the revision names for agents to pick, per coding agent, and says when an older revision names none."
+  ]
+}

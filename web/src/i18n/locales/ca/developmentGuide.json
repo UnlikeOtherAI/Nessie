@@ -80,6 +80,7 @@
   "answer": {
     "title": "Respon el que demana una sessió",
     "intro": "Els assistents de programació s'aturen a demanar permís abans d'executar una comanda, canviar fitxers, fer servir una eina, necessitar una resposta o una clau. Cada pregunta és una targeta al final de la conversa de la sessió. Si el propietari de l’ordinador activa ticketQuestions, l’agent del tiquet pot respondre preguntes tècniques a la seva sessió de programació. Les peticions de permisos i secrets continuen arribant al propietari.",
+    "ticketQuestions": "Els agents de tiquets només responen quan la configuració de sessions de programació de l’ordinador inclou <code>ticketQuestions: true</code>. El Nessie Computer no té cap interruptor per a això: el propietari de l’ordinador ho desa amb <code>nessie-computer configure --configuration-input-stdin</code> i després aprova la revisió nova a <strong>Admin → Ordinadors</strong>. Abans d’aprovar-la, el resum d’agents de programació de la revisió indica si els agents de tiquets poden respondre preguntes a la seva pròpia sessió o si cada pregunta t’espera a tu. Una revisió més antiga, o un ordinador només amb sessions de terminal, mai no permet que els agents responguin.",
     "steps": [
       "Obre la sessió marcada com a <strong>Necessita aprovació</strong>, <strong>Té una pregunta</strong> o <strong>Demana un secret</strong>.",
       "Llegeix la targeta: la comanda exacta i la carpeta, els fitxers amb <strong>Mostra els canvis</strong>, o la pregunta.",

@@ -80,6 +80,7 @@
   "answer": {
     "title": "Odpowiadaj na to, o co pyta sesja",
     "intro": "Asystenci kodowania zatrzymują się i pytają, zanim uruchomią polecenie, zmienią pliki, użyją narzędzia, potrzebują odpowiedzi albo klucza. Każde pytanie to karta na końcu rozmowy sesji. Gdy właściciel komputera włączy ticketQuestions, agent zgłoszenia może odpowiadać na pytania techniczne we własnej sesji programowania. Prośby o uprawnienia i poufne dane nadal trafiają do właściciela.",
+    "ticketQuestions": "Agenci zgłoszeń odpowiadają tylko wtedy, gdy ustawienia sesji programistycznych komputera zawierają <code>ticketQuestions: true</code>. Nessie Computer nie ma do tego przełącznika: właściciel komputera zapisuje to poleceniem <code>nessie-computer configure --configuration-input-stdin</code>, a następnie zatwierdza nową wersję w <strong>Admin → Computers</strong>. Przed zatwierdzeniem podsumowanie agentów programistycznych w wersji pokazuje, czy agenci zgłoszeń mogą odpowiadać na pytania we własnej sesji, czy każde pytanie czeka na Ciebie. Starsza wersja lub komputer tylko z sesjami terminala nigdy nie pozwala agentom odpowiadać.",
     "steps": [
       "Otwórz sesję oznaczoną <strong>Needs approval</strong>, <strong>Has a question</strong> lub <strong>Asks for a secret</strong>.",
       "Przeczytaj kartę: dokładne polecenie i folder, pliki z <strong>Pokaż zmiany</strong> albo pytanie.",

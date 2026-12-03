@@ -80,6 +80,7 @@
   "answer": {
     "title": "Beantworten, was eine Sitzung fragt",
     "intro": "Coding-Assistenten halten an und fragen, bevor sie einen Befehl ausführen, Dateien ändern, ein Werkzeug nutzen, eine Antwort brauchen oder einen Schlüssel benötigen. Jede Frage ist eine Karte am Ende der Unterhaltung der Sitzung. Wenn der Eigentümer des Computers ticketQuestions aktiviert, kann der Ticket-Agent technische Fragen in seiner eigenen Programmiersitzung beantworten. Anfragen zu Berechtigungen und geheimen Zugangsdaten gehen weiterhin an den Eigentümer.",
+    "ticketQuestions": "Ticket-Agenten antworten nur, wenn die Einstellungen für Programmiersitzungen des Computers <code>ticketQuestions: true</code> enthalten. Nessie Computer hat dafür keinen Schalter: Der Eigentümer des Computers speichert es mit <code>nessie-computer configure --configuration-input-stdin</code> und genehmigt dann die neue Revision unter <strong>Admin → Computer</strong>. Vor der Genehmigung zeigt die Übersicht der Coding-Agenten in der Revision, ob Ticket-Agenten Fragen in ihrer eigenen Sitzung beantworten dürfen oder ob jede Frage auf Sie wartet. Eine ältere Revision oder ein Computer nur mit Terminalsitzungen lässt Agenten nie antworten.",
     "steps": [
       "Öffnen Sie die Sitzung mit dem Hinweis <strong>Genehmigung erforderlich</strong>, <strong>Frage vorhanden</strong> oder <strong>Geheimnis angefordert</strong>.",
       "Lesen Sie die Karte: den genauen Befehl und Ordner, die Dateien mit <strong>Änderungen anzeigen</strong> oder die Frage.",

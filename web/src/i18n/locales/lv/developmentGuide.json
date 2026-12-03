@@ -80,6 +80,7 @@
   "answer": {
     "title": "Atbildiet uz to, ko sesija jautā",
     "intro": "Kodēšanas palīgi apstājas un jautā, pirms izpilda komandu, maina failus, izmanto rīku, vajag atbildi vai atslēgu. Katrs jautājums ir kartīte sesijas sarunas beigās. Ja datora īpašnieks ieslēdz ticketQuestions, uzdevuma aģents savā programmēšanas sesijā var atbildēt uz tehniskiem jautājumiem. Atļauju un slepenu datu pieprasījumi joprojām tiek nosūtīti īpašniekam.",
+    "ticketQuestions": "Uzdevumu aģenti atbild tikai tad, ja datora programmēšanas sesiju iestatījumos ir <code>ticketQuestions: true</code>. Nessie Computer tam nav slēdža: datora īpašnieks to saglabā ar <code>nessie-computer configure --configuration-input-stdin</code> un pēc tam apstiprina jauno versiju sadaļā <strong>Admin → Computers</strong>. Pirms apstiprināšanas versijas programmēšanas aģentu kopsavilkums parāda, vai uzdevumu aģenti drīkst atbildēt uz jautājumiem savā sesijā vai katrs jautājums gaida jūs. Vecāka versija vai dators tikai ar termināļa sesijām nekad neļauj aģentiem atbildēt.",
     "steps": [
       "Atveriet sesiju ar atzīmi <strong>Needs approval</strong>, <strong>Has a question</strong> vai <strong>Asks for a secret</strong>.",
       "Izlasiet kartīti: precīzo komandu un mapi, failus ar <strong>Rādīt izmaiņas</strong> vai jautājumu.",

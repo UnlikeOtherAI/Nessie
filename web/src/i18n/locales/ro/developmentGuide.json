@@ -80,6 +80,7 @@
   "answer": {
     "title": "Răspundeți la ce cere o sesiune",
     "intro": "Asistenții de programare se opresc să întrebe înainte să ruleze o comandă, să modifice fișiere, să folosească un instrument, să aștepte un răspuns sau o cheie. Fiecare întrebare este un card la capătul conversației sesiunii. Dacă proprietarul computerului activează ticketQuestions, agentul tichetului poate răspunde la întrebări tehnice în propria sesiune de programare. Cererile de permisiuni și de date secrete ajung în continuare la proprietar.",
+    "ticketQuestions": "Agenții de tichete răspund numai când setările sesiunilor de programare ale computerului includ <code>ticketQuestions: true</code>. Nessie Computer nu are un comutator pentru asta: proprietarul computerului îl salvează cu <code>nessie-computer configure --configuration-input-stdin</code> și apoi aprobă noua revizie în <strong>Admin → Computers</strong>. Înainte de aprobare, rezumatul agenților de programare din revizie arată dacă agenții de tichete pot răspunde la întrebări în propria sesiune sau dacă fiecare întrebare vă așteaptă pe dumneavoastră. O revizie mai veche sau un computer doar cu sesiuni de terminal nu le permite niciodată agenților să răspundă.",
     "steps": [
       "Deschideți sesiunea marcată <strong>Necesită aprobare</strong>, <strong>Are o întrebare</strong> sau <strong>Solicită un secret</strong>.",
       "Citiți cardul: comanda exactă și dosarul, fișierele cu <strong>Afișați modificările</strong> sau întrebarea.",

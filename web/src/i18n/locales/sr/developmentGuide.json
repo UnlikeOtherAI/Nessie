@@ -80,6 +80,7 @@
   "answer": {
     "title": "Odgovorite na ono što sesija traži",
     "intro": "Asistenti za kodiranje staju da pitaju pre nego što izvrše komandu, promene fajlove, koriste alat, trebaju odgovor ili ključ. Svako pitanje je kartica na kraju razgovora sesije. Ако власник рачунара укључи ticketQuestions, агент задатка може да одговори на техничка питања у својој програмерској сесији. Захтеви за дозволе и тајне податке и даље се шаљу власнику.",
+    "ticketQuestions": "Agenti zadataka odgovaraju samo kada podešavanja programerskih sesija računara sadrže <code>ticketQuestions: true</code>. Nessie Computer za to nema prekidač: vlasnik računara to čuva komandom <code>nessie-computer configure --configuration-input-stdin</code>, a zatim odobrava novu reviziju u <strong>Admin → Računala</strong>. Pre odobravanja, rezime programerskih agenata u reviziji pokazuje da li agenti zadataka smeju da odgovaraju na pitanja u sopstvenoj sesiji ili svako pitanje čeka vas. Starija revizija ili računar samo sa terminalskim sesijama nikada ne dozvoljava agentima da odgovaraju.",
     "steps": [
       "Otvorite sesiju označenu s <strong>Potrebno odobrenje</strong>, <strong>Ima pitanje</strong> ili <strong>Traži tajnu</strong>.",
       "Pročitajte karticu: tačnu komandu i fasciklu, fajlove uz <strong>Prikaži izmene</strong>, ili pitanje.",

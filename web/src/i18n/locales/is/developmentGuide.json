@@ -80,6 +80,7 @@
   "answer": {
     "title": "Svaraðu því sem seta spyr um",
     "intro": "Forritunaraðstoðarmenn stöðva til að spyrja áður en þeir keyra skipun, breyta skrám, nota verkfæri, þurfa svar eða þurfa lykil. Hver spurning er spjald í lok samtals setunnar. Ef eigandi tölvunnar virkjar ticketQuestions getur fulltrúi verksins svarað tæknilegum spurningum í sinni eigin forritunarlotu. Beiðnir um heimildir og leynilegar upplýsingar fara áfram til eigandans.",
+    "ticketQuestions": "Verkmiðaumboðsmenn svara aðeins þegar stillingar forritunarlota tölvunnar innihalda <code>ticketQuestions: true</code>. Nessie Computer hefur engan rofa fyrir þetta: eigandi tölvunnar vistar það með <code>nessie-computer configure --configuration-input-stdin</code> og samþykkir síðan nýju útgáfuna undir <strong>Admin → Computers</strong>. Áður en þú samþykkir sýnir samantekt forritunarumboðsmanna í útgáfunni hvort verkmiðaumboðsmenn mega svara spurningum í eigin lotu eða hvort hver spurning bíður eftir þér. Eldri útgáfa, eða tölva með aðeins útstöðvarlotur, leyfir umboðsmönnum aldrei að svara.",
     "steps": [
       "Opnaðu lotuna sem er merkt <strong>Needs approval</strong>, <strong>Has a question</strong> eða <strong>Asks for a secret</strong>.",
       "Lestu spjaldið: nákvæmu skipunina og möppuna, skrárnar með <strong>Sýna breytingarnar</strong>, eða spurninguna.",

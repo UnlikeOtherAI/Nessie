@@ -134,3 +134,53 @@ test('whether work reaches a merge reads in plain words, and nothing when the ma
 test('a revision that does not offer the bridge says nothing about coding agents', () => {
   assert.doesNotMatch(text(renderReview(revision())), /Coding agents/)
 })
+
+test('the review says whether a ticket agent may answer its own session’s questions', () => {
+  const both: ExecutorCodingSessionsFacts = {
+    ...facts, agents: ['claude', 'codex'], permissionMode: { claude: 'acceptEdits', codex: 'fullAuto' },
+  }
+  const enabled = text(renderReview(revision({ ...both, ownerAnswers: true, ticketQuestions: true })))
+  assert.match(enabled,
+    /Ticket agents may answer ordinary engineering questions in their own Claude Code or Codex session\./)
+  assert.match(enabled, /Approvals, secrets and sign-ins still wait for the owner\./)
+
+  // The reviewed revision 11 shape: owner answers on, no ticketQuestions fact.
+  const ownerOnly = text(renderReview(revision({ ...both, ownerAnswers: true })))
+  assert.match(ownerOnly, /Ticket agents may not answer questions in their Claude Code or Codex sessions\./)
+  assert.match(ownerOnly, /Every question, approval and secret waits for the owner\./)
+  assert.match(ownerOnly, /Turning on ticketQuestions .* creates a new revision to approve\./)
+  assert.doesNotMatch(ownerOnly, /may answer ordinary/)
+
+  // An older descriptor states neither fact: the computer declines every prompt itself.
+  const older = text(renderReview(revision(both)))
+  assert.match(older, /This revision doesn’t send Claude Code or Codex prompts to Nessie\./)
+  assert.match(older, /ticket agents can’t answer them either\./)
+  assert.doesNotMatch(older, /may answer ordinary|waits for the owner/)
+
+  const terminalOnly = text(renderReview(revision({
+    ...facts, agents: ['terminal'], permissionMode: { terminal: 'hostUser' }, rootNames: [], existingSessions: true,
+    terminalCommands: 'commandRules',
+  })))
+  assert.match(terminalOnly, /Only terminal sessions run here, so ticket agents have no Claude Code or Codex questions/)
+  assert.doesNotMatch(terminalOnly, /may answer ordinary|Models this revision/)
+})
+
+test('the review names the signed model choices, and an older revision that names none', () => {
+  const both: ExecutorCodingSessionsFacts = {
+    ...facts, agents: ['claude', 'codex', 'terminal'],
+    permissionMode: { claude: 'acceptEdits', codex: 'fullAuto', terminal: 'hostUser' }, ownerAnswers: true,
+  }
+  const models = { claude: ['opus', 'sonnet'], codex: ['gpt-6.2-sol'] }
+  const named = text(renderReview(revision({ ...both, models })))
+  assert.match(named,
+    /Models this revision names for agents to pick — Claude Code: opus and sonnet; Codex: gpt-6\.2-sol\./)
+
+  // A listed empty array names no model; it is neither a whole live catalogue nor "default only".
+  const empty = text(renderReview(revision({ ...both, models: { claude: [], codex: [] } })))
+  assert.match(empty, /Models this revision names for agents to pick — Claude Code: none; Codex: none\./)
+  assert.doesNotMatch(empty, /default model|any model/)
+
+  const legacy = text(renderReview(revision(both)))
+  assert.match(legacy, /This revision names no models, so sessions always start with the computer’s default model\./)
+  assert.doesNotMatch(legacy, /agents to pick/)
+})

@@ -80,6 +80,7 @@
   "answer": {
     "title": "Përgjigjuni asaj që pyet një seancë",
     "intro": "Asistentët e kodimit ndalen dhe pyesin përpara se të ekzekutojnë një komandë, të ndryshojnë skedarë, të përdorin një mjet, të kenë nevojë për një përgjigje ose për një çelës. Çdo pyetje është një kartelë në fund të bisedës së seancës. Nëse pronari i kompjuterit aktivizon ticketQuestions, agjenti i çështjes mund t’u përgjigjet pyetjeve teknike në seancën e vet të programimit. Kërkesat për leje dhe të dhëna sekrete vazhdojnë t’i dërgohen pronarit.",
+    "ticketQuestions": "Agjentët e biletave përgjigjen vetëm kur cilësimet e seancave të programimit të kompjuterit përfshijnë <code>ticketQuestions: true</code>. Nessie Computer nuk ka çelës për këtë: pronari i kompjuterit e ruan me <code>nessie-computer configure --configuration-input-stdin</code> dhe më pas miraton rishikimin e ri te <strong>Administrimi → Kompjuterët</strong>. Para se ta miratoni, përmbledhja e agjentëve të programimit në rishikim tregon nëse agjentët e biletave mund t’u përgjigjen pyetjeve në seancën e tyre apo çdo pyetje ju pret juve. Një rishikim më i vjetër, ose një kompjuter vetëm me seanca terminali, nuk i lejon kurrë agjentët të përgjigjen.",
     "steps": [
       "Hapni seancën e shënuar <strong>Kërkon miratim</strong>, <strong>Ka një pyetje</strong> ose <strong>Kërkon një sekret</strong>.",
       "Lexoni kartelën: komandën e saktë dhe dosjen, skedarët me <strong>Shfaq ndryshimet</strong>, ose pyetjen.",

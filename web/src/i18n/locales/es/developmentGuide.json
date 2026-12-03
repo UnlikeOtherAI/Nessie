@@ -80,6 +80,7 @@
   "answer": {
     "title": "Responde a lo que pregunta una sesión",
     "intro": "Los asistentes de programación se detienen para preguntar antes de ejecutar un comando, cambiar archivos, usar una herramienta, necesitar una respuesta o una clave. Cada pregunta es una tarjeta al final de la conversación de la sesión. Si el propietario del equipo activa ticketQuestions, el agente del ticket puede responder preguntas técnicas en su propia sesión de programación. Las solicitudes de permisos y secretos siguen llegando al propietario.",
+    "ticketQuestions": "Los agentes de tickets solo responden cuando la configuración de sesiones de programación del ordenador incluye <code>ticketQuestions: true</code>. Nessie Computer no tiene un interruptor para ello: el propietario del ordenador lo guarda con <code>nessie-computer configure --configuration-input-stdin</code> y después aprueba la nueva revisión en <strong>Administración → Ordenadores</strong>. Antes de aprobarla, el resumen de agentes de programación de la revisión indica si los agentes de tickets pueden responder preguntas en su propia sesión o si cada pregunta te espera a ti. Una revisión anterior, o un ordenador solo con sesiones de terminal, nunca permite que los agentes respondan.",
     "steps": [
       "Abre la sesión marcada como <strong>Necesita aprobación</strong>, <strong>Tiene una pregunta</strong> o <strong>Solicita un secreto</strong>.",
       "Lee la tarjeta: el comando exacto y la carpeta, los archivos con <strong>Mostrar los cambios</strong>, o la pregunta.",

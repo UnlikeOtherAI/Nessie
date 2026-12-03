@@ -80,6 +80,7 @@
   "answer": {
     "title": "Bir oturumun sorduğuna yanıt verin",
     "intro": "Kodlama asistanları bir komut çalıştırmadan, dosyaları değiştirmeden, bir araç kullanmadan, bir yanıta ihtiyaç duyduklarında ya da bir anahtara ihtiyaç duyduklarında önce durup sorar. Her soru, oturum sohbetinin sonunda bir karttır. Bilgisayar sahibi ticketQuestions ayarını açarsa kayıtla ilgilenen ajan kendi kodlama oturumundaki teknik soruları yanıtlayabilir. İzin ve gizli bilgi istekleri yine bilgisayar sahibine iletilir.",
+    "ticketQuestions": "Görev ajanları yalnızca bilgisayarın kodlama oturumu ayarları <code>ticketQuestions: true</code> içerdiğinde yanıt verir. Nessie Computer’da bunun için bir anahtar yoktur: bilgisayarın sahibi bunu <code>nessie-computer configure --configuration-input-stdin</code> ile kaydeder ve ardından yeni revizyonu <strong>yönetici → Computers</strong> altında onaylar. Onaylamadan önce revizyonun kodlama ajanları özeti, görev ajanlarının kendi oturumlarındaki soruları yanıtlayıp yanıtlayamayacağını ya da her sorunun sizi bekleyip beklemediğini gösterir. Daha eski bir revizyon veya yalnızca terminal oturumları olan bir bilgisayar, ajanların yanıt vermesine asla izin vermez.",
     "steps": [
       "Açın session marked <strong>Needs approval</strong>, <strong>Has bir question</strong> veya <strong>Asks for bir secret</strong>.",
       "Kartı okuyun: tam komutu ve klasörü, <strong>Değişiklikleri göster</strong> ile dosyaları ya da soruyu.",

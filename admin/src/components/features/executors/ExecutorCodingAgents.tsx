@@ -6,8 +6,9 @@ import { EXECUTOR_CODING_AGENT_LABELS } from './executor-presentation'
  * What the machine's built-in coding bridge may do, read from the power facts
  * the signed descriptor carries: which coding agents, in which standing
  * permission mode, with how many pre-allowed commands, in which named folders,
- * how many sessions each may keep open, given
- * which environment variables, under which configuration.
+ * how many sessions each may keep open, whether a ticket agent may answer its
+ * own session's questions, which models a session may pick, given which
+ * environment variables, under which configuration.
  *
  * It sits beside {@link ExecutorMcpServers} because a coding agent acts as the
  * machine's own user — their files, their git and SSH credentials, their
@@ -94,10 +95,59 @@ export const describeExecutorCodingMerge = (facts: ExecutorCodingSessionsFacts):
     : `Claude Code must ask before ${listed(missing)}, so work here stops at an open pull request.`
 }
 
+/** The offered agents that take a task and raise prompts: Claude Code and Codex, never a terminal. */
+const promptingAgents = (facts: ExecutorCodingSessionsFacts): ('claude' | 'codex')[] => (
+  facts.agents.filter((agent): agent is 'claude' | 'codex' => agent !== 'terminal')
+)
+
+/**
+ * Whether a ticket agent may answer its own session's ordinary questions, from
+ * the signed `ticketQuestions` and `ownerAnswers` facts. Approvals, secrets and
+ * sign-ins never pass to the agent. Without `ownerAnswers` (an older revision,
+ * or settings not applied since) the computer turns every prompt down itself.
+ */
+export const describeExecutorTicketQuestions = (facts: ExecutorCodingSessionsFacts): string => {
+  if (promptingAgents(facts).length === 0) {
+    return 'Only terminal sessions run here, so ticket agents have no Claude Code or Codex questions to answer.'
+  }
+  if (facts.ticketQuestions) {
+    return 'Ticket agents may answer ordinary engineering questions in their own Claude Code or Codex session. '
+      + 'Approvals, secrets and sign-ins still wait for the owner.'
+  }
+  if (facts.ownerAnswers) {
+    return 'Ticket agents may not answer questions in their Claude Code or Codex sessions. Every question, '
+      + 'approval and secret waits for the owner. Turning on ticketQuestions in the computer’s coding-session '
+      + 'settings creates a new revision to approve.'
+  }
+  return 'This revision doesn’t send Claude Code or Codex prompts to Nessie. The computer turns down each '
+    + 'question, approval and secret request, so ticket agents can’t answer them either.'
+}
+
+/**
+ * Which models a session may be started with, as the signed `models` fact names
+ * them. An empty list names none; the computer may still offer a live list at
+ * start, so it is not read as "default only". Absent is an older revision whose
+ * bridge takes no model at all.
+ */
+export const describeExecutorCodingModels = (facts: ExecutorCodingSessionsFacts): string | undefined => {
+  const agents = promptingAgents(facts)
+  if (agents.length === 0) return undefined
+  const models = facts.models
+  if (models === undefined) {
+    return 'This revision names no models, so sessions always start with the computer’s default model.'
+  }
+  const named = agents.map((agent) => {
+    const names = models[agent] ?? []
+    return `${EXECUTOR_CODING_AGENT_LABELS[agent]}: ${names.length ? listed(names) : 'none'}`
+  })
+  return `Models this revision names for agents to pick — ${named.join('; ')}.`
+}
+
 export const ExecutorCodingAgents = ({ codingSessions }: ExecutorCodingAgentsProps) => {
   if (!codingSessions) return null
   const quota = describeExecutorCodingSessionQuota(codingSessions)
   const merge = describeExecutorCodingMerge(codingSessions)
+  const models = describeExecutorCodingModels(codingSessions)
   return (
     <div className="mt-1 grid gap-0.5 text-[color:var(--tx2)]">
       <p>
@@ -106,6 +156,8 @@ export const ExecutorCodingAgents = ({ codingSessions }: ExecutorCodingAgentsPro
       </p>
       {quota ? <p>{quota}</p> : null}
       {merge ? <p>{merge}</p> : null}
+      <p>{describeExecutorTicketQuestions(codingSessions)}</p>
+      {models ? <p>{models}</p> : null}
       {codingSessions.environmentNames.length > 0 ? (
         <p>Given the variables {listed(codingSessions.environmentNames)}.</p>
       ) : null}

@@ -80,6 +80,7 @@
   "answer": {
     "title": "Jawab apa yang diminta sebuah sesi",
     "intro": "Asisten pengodean berhenti untuk bertanya sebelum menjalankan perintah, mengubah berkas, menggunakan alat, memerlukan jawaban, atau memerlukan kunci. Setiap pertanyaan berupa kartu di akhir percakapan sesi. Jika pemilik komputer mengaktifkan ticketQuestions, agen tiket dapat menjawab pertanyaan teknis dalam sesi pemrogramannya sendiri. Permintaan izin dan informasi rahasia tetap ditujukan kepada pemilik.",
+    "ticketQuestions": "Agen tiket hanya menjawab jika pengaturan sesi coding komputer menyertakan <code>ticketQuestions: true</code>. Nessie Computer tidak memiliki tombol untuk ini: pemilik komputer menyimpannya dengan <code>nessie-computer configure --configuration-input-stdin</code>, lalu menyetujui revisi baru di <strong>Admin → Komputer</strong>. Sebelum Anda menyetujui, ringkasan agen coding pada revisi menunjukkan apakah agen tiket boleh menjawab pertanyaan di sesinya sendiri atau setiap pertanyaan menunggu Anda. Revisi yang lebih lama, atau komputer yang hanya memiliki sesi terminal, tidak pernah mengizinkan agen menjawab.",
     "steps": [
       "Buka sesi bertanda <strong>Memerlukan persetujuan</strong>, <strong>Memiliki pertanyaan</strong>, atau <strong>Meminta rahasia</strong>.",
       "Baca kartunya: perintah dan folder yang tepat, berkas dengan <strong>Tampilkan perubahan</strong>, atau pertanyaannya.",

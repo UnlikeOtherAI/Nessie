@@ -80,6 +80,7 @@
   "answer": {
     "title": "Vasta sellele, mida seanss küsib",
     "intro": "Kodeerimise assistendid peatuvad enne, kui käivitavad käsu, muudavad faile, kasutavad tööriista, vajavad vastust või võtit. Iga küsimus on kaart seansi vestluse lõpus. Kui arvuti omanik lubab valiku ticketQuestions, saab ülesande agent oma programmeerimisseansil tehnilistele küsimustele vastata. Lubade ja salajaste andmete taotlused saadetakse endiselt omanikule.",
+    "ticketQuestions": "Pileti agendid vastavad ainult siis, kui arvuti programmeerimisseansside seaded sisaldavad <code>ticketQuestions: true</code>. Nessie Computeris pole selle jaoks lülitit: arvuti omanik salvestab selle käsuga <code>nessie-computer configure --configuration-input-stdin</code> ja kinnitab seejärel uue redaktsiooni jaotises <strong>Admin → Computers</strong>. Enne kinnitamist näitab redaktsiooni programmeerimisagentide kokkuvõte, kas pileti agendid tohivad oma seansis küsimustele vastata või ootab iga küsimus sind. Vanem redaktsioon või ainult terminaliseanssidega arvuti ei lase agentidel kunagi vastata.",
     "steps": [
       "Ava seanss, millel on märge <strong>Needs approval</strong>, <strong>Has a question</strong> või <strong>Asks for a secret</strong>.",
       "Loe kaarti: täpne käsk ja kaust, failid nupuga <strong>Näita muudatusi</strong> või küsimus.",

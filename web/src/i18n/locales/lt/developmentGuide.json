@@ -80,6 +80,7 @@
   "answer": {
     "title": "Atsakykite į tai, ko klausia sesija",
     "intro": "Kodavimo asistentai sustoja ir klausia prieš vykdydami komandą, keisdami failus, naudodami įrankį, laukdami atsakymo ar reikalaudami rakto. Kiekvienas klausimas yra kortelė sesijos pokalbio pabaigoje. Jei kompiuterio savininkas įjungia ticketQuestions, užduoties agentas gali atsakyti į techninius klausimus savo programavimo seanse. Prašymai suteikti leidimus ar slaptus duomenis ir toliau siunčiami savininkui.",
+    "ticketQuestions": "Užduočių agentai atsako tik tada, kai kompiuterio programavimo seansų nustatymuose yra <code>ticketQuestions: true</code>. Nessie Computer tam neturi jungiklio: kompiuterio savininkas tai išsaugo komanda <code>nessie-computer configure --configuration-input-stdin</code> ir tada patvirtina naują versiją skiltyje <strong>Administravimas → Kompiuteriai</strong>. Prieš patvirtinant versijos programavimo agentų santrauka parodo, ar užduočių agentai gali atsakyti į klausimus savo seanse, ar kiekvienas klausimas laukia jūsų. Senesnė versija arba kompiuteris, kuriame yra tik terminalo seansai, niekada neleidžia agentams atsakyti.",
     "steps": [
       "Atidarykite seansą, pažymėtą <strong>Reikia patvirtinimo</strong>, <strong>Yra klausimas</strong> arba <strong>Prašo paslapties</strong>.",
       "Perskaitykite kortelę: tikslią komandą ir aplanką, failus su <strong>Rodyti pakeitimus</strong>, ar klausimą.",

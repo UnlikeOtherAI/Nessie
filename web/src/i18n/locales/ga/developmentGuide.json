@@ -80,6 +80,7 @@
   "answer": {
     "title": "Freagair an méid a iarrann seisiún",
     "intro": "Stopann cúntóirí códaithe chun iarraidh sula rithfidh siad ordú, sula n-athróidh siad comhaid, sula n-úsáidfidh siad uirlis, sula dteastaíonn freagra nó eochair uathu. Is cárta é gach ceist ag deireadh chomhrá an tseisiúin. Má chumasaíonn úinéir an ríomhaire ticketQuestions, is féidir le gníomhaire an ticéid ceisteanna teicniúla a fhreagairt ina sheisiún ríomhchláraithe féin. Téann iarratais ar cheadanna agus ar fhaisnéis rúnda chuig an úinéir fós.",
+    "ticketQuestions": "Ní fhreagraíonn gníomhairí ticéad ach amháin nuair a bhíonn <code>ticketQuestions: true</code> i socruithe seisiún códaithe an ríomhaire. Níl lasc ann dó seo in Nessie Computer: sábhálann úinéir an ríomhaire é le <code>nessie-computer configure --configuration-input-stdin</code> agus ceadaíonn sé an t-athbhreithniú nua faoi <strong>Admin → Computers</strong> ansin. Sula gceadaíonn tú é, insíonn achoimre na ngníomhairí códaithe san athbhreithniú an féidir le gníomhairí ticéad ceisteanna a fhreagairt ina seisiún féin nó an bhfanann gach ceist ort. Ní ligeann athbhreithniú níos sine, ná ríomhaire nach bhfuil ach seisiúin teirminéil air, do ghníomhairí freagra a thabhairt riamh.",
     "steps": [
       "Oscail an seisiún marcáilte <strong>Needs approval</strong>, <strong>Has a question</strong> nó <strong>Asks for a secret</strong>.",
       "Léigh an cárta: an t-ordú beacht agus an fillteán, na comhaid le <strong>Taispeáin na hathruithe</strong>, nó an cheist.",

@@ -80,6 +80,7 @@
   "answer": {
     "title": "Odgovorite na to, kar seja sprašuje",
     "intro": "Pomočniki za kodiranje se ustavijo in vprašajo, preden zaženejo ukaz, spremenijo datoteke, uporabijo orodje, potrebujejo odgovor ali ključ. Vsako vprašanje je kartica na koncu pogovora seje. Če lastnik računalnika vklopi ticketQuestions, lahko agent naloge odgovarja na tehnična vprašanja v svoji programerski seji. Zahteve za dovoljenja in tajne podatke še vedno prejme lastnik.",
+    "ticketQuestions": "Agenti nalog odgovarjajo samo, ko nastavitve programerskih sej računalnika vsebujejo <code>ticketQuestions: true</code>. Nessie Computer za to nima stikala: lastnik računalnika to shrani z ukazom <code>nessie-computer configure --configuration-input-stdin</code> in nato odobri novo revizijo v razdelku <strong>Skrbništvo → Računalniki</strong>. Pred odobritvijo povzetek programerskih agentov v reviziji pove, ali smejo agenti nalog odgovarjati na vprašanja v lastni seji ali vsako vprašanje čaka vas. Starejša revizija ali računalnik samo s terminalskimi sejami agentom nikoli ne dovoli odgovarjati.",
     "steps": [
       "Odprite sejo z oznako <strong>Potrebna odobritev</strong>, <strong>Ima vprašanje</strong> ali <strong>Prosi za skrivnost</strong>.",
       "Preberite kartico: točen ukaz in mapo, datoteke z <strong>Pokaži spremembe</strong> ali vprašanje.",

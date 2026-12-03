@@ -80,6 +80,7 @@
   "answer": {
     "title": "Beantwoord wat een sessie vraagt",
     "intro": "Codeerassistenten stoppen om toestemming te vragen voordat ze een opdracht uitvoeren, bestanden wijzigen, een tool gebruiken, een antwoord nodig hebben of een sleutel nodig hebben. Elke vraag is een kaart aan het eind van het gesprek van de sessie. Als de eigenaar van de computer ticketQuestions inschakelt, kan de ticketagent technische vragen in zijn eigen programmeersessie beantwoorden. Verzoeken om toestemming en geheime gegevens gaan nog steeds naar de eigenaar.",
+    "ticketQuestions": "Ticketagents antwoorden alleen als de instellingen voor programmeersessies van de computer <code>ticketQuestions: true</code> bevatten. Nessie Computer heeft hier geen schakelaar voor: de eigenaar van de computer slaat het op met <code>nessie-computer configure --configuration-input-stdin</code> en keurt daarna de nieuwe revisie goed onder <strong>Admin → Computers</strong>. Voordat je goedkeurt, laat het overzicht van de programmeeragents in de revisie zien of ticketagents vragen in hun eigen sessie mogen beantwoorden of dat elke vraag op jou wacht. Een oudere revisie, of een computer met alleen terminalsessies, laat agents nooit antwoorden.",
     "steps": [
       "Open de sessie met de markering <strong>Goedkeuring nodig</strong>, <strong>Heeft een vraag</strong> of <strong>Vraagt om een geheim</strong>.",
       "Lees de kaart: de exacte opdracht en map, de bestanden met <strong>Wijzigingen tonen</strong>, of de vraag.",

@@ -80,6 +80,7 @@
   "answer": {
     "title": "Odpovedajte na to, čo relácia pýta",
     "intro": "Programátorskí asistenti sa zastavia a pred spustením príkazu, zmenou súborov, použitím nástroja, potrebou odpovede alebo kľúča sa opýtajú. Každá otázka je karta na konci konverzácie reláciu. Ak vlastník počítača povolí ticketQuestions, agent úlohy môže odpovedať na technické otázky vo svojej programovacej relácii. Žiadosti o povolenia a tajné údaje naďalej dostáva vlastník.",
+    "ticketQuestions": "Agenti tiketov odpovedajú iba vtedy, keď nastavenia programovacích relácií počítača obsahujú <code>ticketQuestions: true</code>. Nessie Computer na to nemá prepínač: vlastník počítača to uloží príkazom <code>nessie-computer configure --configuration-input-stdin</code> a potom schváli novú revíziu v časti <strong>Správa → Počítače</strong>. Pred schválením súhrn programovacích agentov v revízii ukáže, či agenti tiketov môžu odpovedať na otázky vo vlastnej relácii, alebo či každá otázka čaká na vás. Staršia revízia alebo počítač iba s terminálovými reláciami nikdy nedovolí agentom odpovedať.",
     "steps": [
       "Otvorte sedenie označené <strong>Vyžaduje schválenie</strong>, <strong>Má otázku</strong> alebo <strong>Žiada tajomstvo</strong>.",
       "Prečítajte kartu: presný príkaz a priečinok, súbory s <strong>Zobraziť zmeny</strong>, alebo otázku.",

@@ -80,6 +80,7 @@
   "answer": {
     "title": "Svar på det, en session spørger om",
     "intro": "Kodeassistenter stopper for at spørge, før de kører en kommando, ændrer filer, bruger et værktøj, har brug for et svar eller har brug for en nøgle. Hvert spørgsmål er et kort nederst i sessionens samtale. Når computerens ejer aktiverer ticketQuestions, kan sagens agent besvare tekniske spørgsmål i sin egen programmeringssession. Anmodninger om tilladelser og hemmeligheder går stadig til ejeren.",
+    "ticketQuestions": "Ticket-agenter svarer kun, når computerens indstillinger for kodesessioner indeholder <code>ticketQuestions: true</code>. Nessie Computer har ingen kontakt til det: computerens ejer gemmer det med <code>nessie-computer configure --configuration-input-stdin</code> og godkender derefter den nye revision under <strong>Admin → Computere</strong>. Før du godkender, viser revisionens oversigt over kodeagenter, om ticket-agenter må besvare spørgsmål i deres egen session, eller om hvert spørgsmål venter på dig. En ældre revision eller en computer med kun terminalsessioner lader aldrig agenter svare.",
     "steps": [
       "Åbn den session, der er markeret <strong>Kræver godkendelse</strong>, <strong>Har et spørgsmål</strong> eller <strong>Beder om en hemmelighed</strong>.",
       "Læs kortet: den præcise kommando og mappe, filerne med <strong>Vis ændringerne</strong>, eller spørgsmålet.",
