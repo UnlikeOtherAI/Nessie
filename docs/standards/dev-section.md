@@ -125,6 +125,23 @@ clients themselves do.
 
 ### Live, not polled
 
+Updated computers publish an encrypted transcript independently of open
+viewers. The activity socket tells entitled viewers when a new sequence is
+ready. The open detail reads only the missing events, and uses the same
+cursor after a reconnect. Desktop web and the iPhone's Dev page use the same
+renderer and composer. A queued message becomes delivered when the provider
+reports its input ID. The person who connected the computer can send and
+interrupt. A shared viewer can follow the transcript.
+The page's `coding_session_read` tool uses the same authorized transcript
+route to read one event by sequence.
+
+The active turn's start time and provider-confirmed model come from the
+computer. After a turn Nessie Computer reads the branch in the session's
+working folder and includes a pull request if GitHub associates it with that
+branch. Older computers keep their existing view and omit these fields.
+See [coding session transcripts](disclosure-boundaries/coding-session-transcripts.md)
+for retention and access.
+
 Every change a computer reports about a session — its status, or what it waits
 on its owner for — arrives as `executor.session.changed` on the tab's activity
 socket, addressed to everyone who may watch the session and carrying no

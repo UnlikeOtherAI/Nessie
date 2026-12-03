@@ -1,4 +1,6 @@
-import { ExecutorSessionActionBodySchema, type ExecutorSessionActionBody } from '@nessie/schemas'
+import {
+  EXECUTOR_TRANSCRIPT_VERSION, ExecutorSessionActionBodySchema, type ExecutorSessionActionBody,
+} from '@nessie/schemas'
 import { ApiClientError } from '@nessie/client-core'
 import { validateSiteAgentCapabilityInput, type SiteAgentCapabilityDefinition } from '@nessie/site-agent-browser'
 import type { ExecutorSessionToolView, ExecutorSessionTransport } from './session-transport'
@@ -18,7 +20,8 @@ type Observation = { id: string; version: string }
 class Refusal extends Error { constructor(readonly reason: string) { super(reason) } }
 const refuse = (reason: string): never => { throw new Refusal(reason) }
 const version = (view: ExecutorSessionToolView) => JSON.stringify([
-  sessionToolSummary(view), view.conversation?.messages, view.conversation?.requests,
+  view.transcriptVersion, view.session.model, sessionToolSummary(view),
+  view.conversation?.messages, view.conversation?.requests,
 ])
 const chunk = (value: string, offset = 0) => ({
   text: value.slice(offset, offset + 4_000), offset,
@@ -120,17 +123,43 @@ export const createSessionSiteAgentCapabilities = (owner: SessionPageToolOwner) 
   })
   const definitions = (current = owner.current()) => {
     const tools = [
-      definition('inspect', 'Inspect this session and its current operation availability. Source identity is withheld '
-        + 'when the server does not report it. Recent snapshots are not full retained history.', false, async (_input, signal) => {
+      definition('inspect', 'Inspect this session and its available operations. Sequenced history starts at firstSequence. '
+        + 'Older computers may offer a recent snapshot.', false, async (_input, signal) => {
         const view = await read(signal)
+        const summary = sessionToolSummary(view)
+        if (view.transcriptVersion === EXECUTOR_TRANSCRIPT_VERSION) {
+          const page = await owner.transport.transcript(0)
+          assertActive(signal)
+          const unavailable = Object.fromEntries(Object.entries(summary.unavailable)
+            .filter(([operation]) => operation !== 'full_history'))
+          observed = { id: crypto.randomUUID(), version: version(view) }
+          return { ...summary, unavailable, observation: observed.id,
+            identity: sessionToolIdentity(view, owner.executorId, owner.sessionId), model: view.session.model ?? null,
+            history: { kind: 'sequenced_transcript', firstSequence: page.events[0]?.seq ?? null } }
+        }
         observed = { id: crypto.randomUUID(), version: version(view) }
         return { observation: observed.id, identity: sessionToolIdentity(view, owner.executorId, owner.sessionId),
-          ...sessionToolSummary(view) }
+          ...summary }
       }),
-      definition('read', 'Read one original message part from the inspected recent snapshot, in original order. '
-        + 'Follow nextOffset for bounded text; inspect again after the snapshot changes.', false, async (input, signal) => {
+      definition('read', 'Read one transcript event by sequence, or one recent snapshot part by messageIndex and partIndex. '
+        + 'Follow nextOffset to finish a text field, then nextSequence to continue a transcript.', false, async (input, signal) => {
         const view = await read(signal)
         lease(input, view)
+        if (view.transcriptVersion === EXECUTOR_TRANSCRIPT_VERSION) {
+          if (typeof input.sequence !== 'number') return refuse('sequence_required')
+          const page = await owner.transport.transcript(input.sequence - 1)
+          assertActive(signal)
+          const event = page.events[0]
+          if (!event || event.seq !== input.sequence) {
+            return { status: 'unavailable', reason: 'sequence_unavailable', nextSequence: event?.seq ?? null }
+          }
+          const { entry, seq, at } = event
+          const details = 'text' in entry
+            ? { ...entry, ...chunk(entry.text, Number(input.offset ?? 0)) } : entry
+          return { ...details, sequence: seq, at, nextSequence: page.events[1]?.seq ?? null,
+            history: 'sequenced_transcript' }
+        }
+        if (typeof input.messageIndex !== 'number' || typeof input.partIndex !== 'number') return refuse('indices_required')
         const message = view.conversation?.messages[Number(input.messageIndex)]
         const part = message?.parts[Number(input.partIndex)]
         if (!message || !part) return { status: 'unavailable', reason: 'part_not_in_snapshot' }

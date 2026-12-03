@@ -8283,6 +8283,10 @@ model ExecutorHostSession {
   capturedAt       DateTime? @map("captured_at")
   screenCiphertext String?  @map("screen_ciphertext")
   conversationCiphertext String? @map("conversation_ciphertext")
+  transcriptCursor Int @default(0) @map("transcript_cursor")
+  transcriptPublishedAt DateTime? @map("transcript_published_at")
+  transcriptSummary Json? @map("transcript_summary")
+  transcriptEvents ExecutorHostSessionEvent[]
   turn Int?
   totalCostUsd Float? @map("total_cost_usd")
   lastTurnEndedAt DateTime? @map("last_turn_ended_at")
@@ -8304,6 +8308,19 @@ model ExecutorHostSession {
   @@id([executorId, sessionId])
   @@index([requestedUntil])
   @@map("executor_host_sessions")
+}
+
+model ExecutorHostSessionEvent {
+  executorId String @map("executor_id") @db.Uuid
+  sessionId String @map("session_id") @db.Uuid
+  seq Int
+  ciphertext String
+  expiresAt DateTime @map("expires_at")
+  session ExecutorHostSession @relation(fields: [executorId, sessionId], references: [executorId, sessionId], onDelete: Cascade)
+
+  @@id([executorId, sessionId, seq])
+  @@index([expiresAt])
+  @@map("executor_host_session_events")
 }
 
 model ExecutorHostSessionShare {

@@ -75,6 +75,7 @@ export const DevelopmentGuidePage = () => {
       <Para text={copy.dev.first} />
       <Para text={copy.dev.sections} />
       <Para text={copy.dev.rollout} />
+      <Para text={copy.dev.transcript} />
 
       <h3 id="start-a-session">{copy.start.title}</h3>
       <p>{copy.start.intro}</p>

@@ -10,7 +10,7 @@ file is the rule**.
 
 Task-set processors and receiver handoffs retain the same source chain. See
 [task-set artifacts](task-set-artifacts.md) for pinned file reads, completion
-claims, machine permissions and the explicit mailbox provenance discriminator.
+claims, machine permissions and the explicit mailbox provenance discriminator. See [coding session transcripts](disclosure-boundaries/coding-session-transcripts.md) for computer output.
 
 ## Memory and sharing — the rules
 

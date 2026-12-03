@@ -58,7 +58,8 @@
     "intro": "In <strong>Admin → Computers</strong>, oscail <strong>Computer sessions</strong> chun breathnú trasna ríomhairí, nó roghnaigh ríomhaire agus oscail a chluaisín <strong>Sessions</strong>. Oscail do sheisiún féin nó ceann atá comhroinnte leat chun a theachtaireachtaí agus torthaí uirlisí tuairiscithe a léamh, nó féach ar an scáileán beo le haghaidh seisiún teirminéil.",
     "first": "Má tá rochtain agat ar réamhamharc <strong>Dev</strong>, is féidir leat seisiúin a aimsiú ansin freisin. Chun an liosta a chúngú go meaisín amháin, roghnaigh é faoi <strong>Computers</strong> agus oscail <strong>Computer sessions</strong>.",
     "sections": "Úsáid <strong>All</strong> chun seisiúin tuairiscithe a fheiceáil de réir foinse, nó roghnaigh <strong>Codex</strong> nó <strong>Claude</strong> chun an liosta a chúngú. Úsáid <strong>Load more sessions</strong> má thaispeántar é. D’fhéadfadh comhráite níos sine a bheith ar iarraidh mura bhfuil an ríomhaire tar éis iad a thuairisciú fós.",
-    "rollout": "Má deir <strong>T3</strong> nach bhfuil an stair ar fáil, níl aon stair T3 údaraithe ag Nessie le taispeáint duit ansin. Athraigh go <strong>All</strong> chun seisiúin thuairiscithe eile a fheiceáil."
+    "rollout": "Má deir <strong>T3</strong> nach bhfuil an stair ar fáil, níl aon stair T3 údaraithe ag Nessie le taispeáint duit ansin. Athraigh go <strong>All</strong> chun seisiúin thuairiscithe eile a fheiceáil.",
+    "transcript": "Oscail seisiún in <strong>Dev</strong> ar an ngréasán nó ar iPhone. Taispeánann ríomhairí nuashonraithe teachtaireachtaí, gníomhaíocht uirlisí agus athruithe ar chomhaid de réir mar a tharlaíonn siad. Coinníonn Nessie na himeachtaí tuairiscithe ar feadh 30 lá. Is féidir leis an duine a cheangail an ríomhaire teachtaireacht eile a sheoladh nó an babhta a stopadh. Is féidir le daoine a bhfuil rochtain chomhroinnte acu an seisiún a léamh."
   },
   "start": {
     "title": "Tosaigh seisiún Codex thú féin",

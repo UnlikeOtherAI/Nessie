@@ -143,7 +143,8 @@
     "part": {
       "thinking": "Razonamiento",
       "tool_call": "Llamada a herramienta",
-      "tool_result": "Resultado de herramienta"
+      "tool_result": "Resultado de herramienta",
+      "file_change": "Cambio de archivo"
     },
     "send": {
       "managed": "Enviar",
@@ -162,7 +163,9 @@
       "accepted": "{{computer}} aceptó la solicitud. Esto no confirma que el agente la haya leído.",
       "failed": "{{computer}} rechazó la solicitud. No se entregó.",
       "outcome_unknown": "Nessie no pudo confirmar la entrega y no volverá a enviar esta solicitud. Comprueba la sesión en {{computer}} antes de enviarla otra vez.",
-      "expired": "La solicitud caducó antes de confirmarse la entrega. Comprueba la sesión en {{computer}} antes de enviarla otra vez."
+      "expired": "La solicitud caducó antes de confirmarse la entrega. Comprueba la sesión en {{computer}} antes de enviarla otra vez.",
+      "queued": "{{computer}} ha puesto el mensaje en cola.",
+      "delivered": "Entregado a {{program}}."
     },
     "share": "Compartir",
     "tool": "Herramienta: {{name}}",
@@ -173,7 +176,16 @@
     "disconnected": "{{computer}} no responde. Podrás enviar cuando vuelva a conectarse.",
     "interruptRequested": "Interrupción solicitada en {{computer}}.",
     "declinePlaceholder": "Dile a {{program}} qué hacer en su lugar",
-    "declineSend": "Rechazar y enviar"
+    "declineSend": "Rechazar y enviar",
+    "transcript": {
+      "loading": "Cargando la transcripción",
+      "error": "No se pudo cargar la transcripción.",
+      "expired": "Los eventos más antiguos han caducado.",
+      "turn_started": "Turno {{turn}} iniciado",
+      "turn_ended": "Turno {{turn}} finalizado",
+      "pullRequest": "Solicitud de cambios n.º {{number}}",
+      "startedAt": "Turno iniciado {{when}}"
+    }
   },
   "request": {
     "pill": {

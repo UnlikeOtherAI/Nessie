@@ -20,6 +20,8 @@ export const executorKeys = {
   /** The coding sessions open on one machine, for its administrators. */
   codingSessions: (executorId: string) => ['executors', executorId, 'coding-sessions'] as const,
   sessionView: (executorId: string, sessionId: string) => ['executors', executorId, 'session-view', sessionId] as const,
+  sessionTranscript: (executorId: string, sessionId: string) =>
+    ['executors', executorId, 'session-view', sessionId, 'transcript'] as const,
   sessionAction: (executorId: string, sessionId: string, id?: string) =>
     ['executors', executorId, 'session-view', sessionId, 'action', id] as const,
   /** What Dev's New session may offer on one computer, for its pairing owner. */

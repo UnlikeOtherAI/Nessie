@@ -58,7 +58,8 @@
     "intro": "Skiltyje <strong>Administravimas → Kompiuteriai</strong> atidarykite <strong>Kompiuterių seansai</strong>, kad peržiūrėtumėte kelis kompiuterius, arba pasirinkite kompiuterį ir atidarykite jo skirtuką <strong>Seansai</strong>. Atidarykite savo seansą arba su jumis bendrinamą seansą, kad perskaitytumėte jo žinutes ir praneštus įrankių rezultatus, arba pamatytumėte terminalo seanso tiesioginį ekraną.",
     "first": "Jei turite prieigą prie <strong>Dev</strong> peržiūros, seansus galite rasti ir ten. Norėdami susiaurinti sąrašą iki vienos mašinos, pasirinkite ją skiltyje <strong>Kompiuteriai</strong> ir atidarykite <strong>Kompiuterių seansai</strong>.",
     "sections": "Naudokite <strong>Visi</strong>, kad matytumėte praneštus seansus pagal šaltinį, arba pasirinkite <strong>Codex</strong> ar <strong>Claude</strong>, kad susiaurintumėte sąrašą. Jei rodoma, naudokite <strong>Įkelti daugiau seansų</strong>. Senesnių pokalbių gali trūkti, jei kompiuteris dar nepranešė apie juos.",
-    "rollout": "Jei <strong>T3</strong> sako, kad istorija nepasiekiama, Nessie neturi jums rodyti leidžiamos T3 istorijos. Perjunkite į <strong>Visi</strong>, kad pamatytumėte kitus praneštus seansus."
+    "rollout": "Jei <strong>T3</strong> sako, kad istorija nepasiekiama, Nessie neturi jums rodyti leidžiamos T3 istorijos. Perjunkite į <strong>Visi</strong>, kad pamatytumėte kitus praneštus seansus.",
+    "transcript": "Atidarykite seansą skiltyje <strong>Dev</strong> žiniatinklyje arba „iPhone“. Atnaujinti kompiuteriai realiuoju laiku rodo pranešimus, įrankių veiklą ir failų pakeitimus. „Nessie“ saugo praneštus įvykius 30 dienų. Kompiuterį prijungęs asmuo gali išsiųsti papildomą žinutę arba nutraukti vykdomą veiksmą. Žmonės, kuriems suteikta prieiga, gali skaityti seansą."
   },
   "start": {
     "title": "Pradėkite Codex sesiją patys",
