@@ -3,14 +3,13 @@ import type { EncryptionKeyRingInput } from '@nessie/runtime'
 import { decryptExecutorCommandJson } from './executor-command-codec.js'
 import { reviewedCodingSessionsServer } from './executor-coding-session-owner.js'
 import { ambiguousStartDigests } from './local-ticket-start-outcome.js'
-import { reportedExecutorCodingSessions } from '@nessie/db'
+import type { ExecutorCodingSessionSummary } from '@nessie/schemas'
 import { ticketWorkSessionOriginsOf } from './ticket-work-session-origins.js'
 import { reconcileLocalTicketStartReceipt } from './ticket-work-session-start-receipt.js'
 
 /** A signed positive report can settle an ambiguous journal receipt. Neither omission nor a title proves the launch. */
 export const reconcileReportedTicketStarts = async (tx: Prisma.TransactionClient, encryption: EncryptionKeyRingInput,
-  executorId: string, report: unknown, onlyCommand?: string) => {
-  const evidence = reportedExecutorCodingSessions(report)
+  executorId: string, evidence: readonly ExecutorCodingSessionSummary[], onlyCommand?: string) => {
   const rows = evidence.filter(row => row.localStartCommandId && (!onlyCommand || row.localStartCommandId === onlyCommand)
     && row.origin !== 'external' && row.agent !== 'terminal')
   if (!rows.length) return

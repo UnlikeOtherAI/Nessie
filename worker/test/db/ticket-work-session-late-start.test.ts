@@ -447,3 +447,15 @@ for (const ordering of ['report first', 'receipt first'] as const) {
       assert.equal(original.ticketStartSessionId, body.sessionId)
     }, 'reviewer'))
 }
+
+runDatabaseTest('signed inventory can settle an interrupted ticket start that already closed before a heartbeat', () =>
+  withDispatchedStart(async ({ body, commandId, computer, prisma, scope, statusAccess, successorStart }) => {
+    await computer.receipt(commandId, 'result_acknowledged', { code: 'EXECUTOR_COMMAND_UNKNOWN_OUTCOME', success: false })
+    await computer.inventory([{ sessionId: body.sessionId, ownerKey: scope.ownerKey, localStartCommandId: commandId,
+      updatedAt: new Date().toISOString(), root: 'nessie', agent: 'claude', status: 'closed', title: 'Closed' }])
+    const work = await prisma.agentTicketWork.findUniqueOrThrow({ where: { id: scope.workId } })
+    assert.deepEqual(work.sessionIds, [])
+    assert.equal(ticketWorkSessionOriginsOf(work.sessionOrigins)[body.sessionId]?.role, 'reviewer')
+    await assert.rejects(statusAccess())
+    await assert.rejects(successorStart('reviewer'), /fixture worker stopped after dispatch/u)
+  }, 'reviewer'))

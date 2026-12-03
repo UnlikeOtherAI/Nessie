@@ -1,7 +1,7 @@
 import { createHash, sign } from 'node:crypto'
 import type { PrismaClient } from '@prisma/client'
-import { pollAuthorizedExecutorCommand, recordAuthorizedExecutorCommandReceipt, reportExecutorHeartbeat } from '@nessie/executor-manage'
-import { canonicalExecutorJson, canonicalExecutorPayload, type ExecutorLocalMcpReport } from '@nessie/schemas'
+import { exchangeExecutorSessionViews, pollAuthorizedExecutorCommand, recordAuthorizedExecutorCommandReceipt, reportExecutorHeartbeat } from '@nessie/executor-manage'
+import { canonicalExecutorJson, canonicalExecutorPayload, type ExecutorCodingSessionSummary, type ExecutorLocalMcpReport } from '@nessie/schemas'
 import { pairKey } from '../../../packages/team-admin/test/standing-policy-binding-fixture.js'
 import { LANE_SECRET } from './executor-lane-fixture.js'
 
@@ -21,6 +21,10 @@ export const signedTicketComputer = async (prisma: PrismaClient, executorId: str
         ...(result ? { resultDigest: `sha256:${createHash('sha256').update(canonicalExecutorJson(result)).digest('hex')}` } : {}) }
       const data = { ...identity, receipt }
       return recordAuthorizedExecutorCommandReceipt(prisma, LANE_SECRET, { ...data, result, signature: signature('receipt', data) })
+    },
+    inventory: (sessions: ExecutorCodingSessionSummary[]) => {
+      const data = { ...identity, observedAt: new Date().toISOString(), frames: [], sessions }
+      return exchangeExecutorSessionViews(prisma, LANE_SECRET, { ...data, signature: signature('session_view', data) })
     },
     report: (localMcp: ExecutorLocalMcpReport) => {
       const now = new Date()

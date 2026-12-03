@@ -8,6 +8,7 @@ import {
 } from '@nessie/schemas'
 
 import { ambiguousStartDigests } from './local-ticket-start-outcome.js'
+import { reportedExecutorCodingSessions } from '@nessie/db'
 import { reconcileReportedTicketStarts } from './local-ticket-start-report.js'
 import { assertExecutorResultImagesKept } from './executor-command-attachments.js'
 import {
@@ -151,7 +152,7 @@ export const recordExecutorCommandReceiptInTransaction = async (
   if (ambiguousStart) {
     // A signed report can reach the server before the interrupted journal acknowledges its unknown result.
     const machine = await tx.executor.findUnique({ where: { id: executorId }, select: { localMcp: true } })
-    await reconcileReportedTicketStarts(tx, encryptionSecret, executorId, machine?.localMcp, command.id)
+    await reconcileReportedTicketStarts(tx, encryptionSecret, executorId, reportedExecutorCodingSessions(machine?.localMcp), command.id)
   }
   if (receipt.state === 'result_acknowledged' && safeResult) {
     await admitExecutorSessionStart(tx, encryptionSecret, executorId, command.id, safeResult, preparedAdmission)
