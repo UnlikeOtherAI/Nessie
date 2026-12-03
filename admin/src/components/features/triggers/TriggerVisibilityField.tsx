@@ -1,5 +1,6 @@
 import { faLock } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { Pill } from '../../primitives/Pill'
@@ -18,10 +19,12 @@ export const TriggerVisibilityField = ({ onChange, value }: {
   value: TriggerVisibility
 }) => {
   const { t } = useTranslation('triggers')
+  const helpId = useId()
   return (
     <div className="grid gap-1.5 md:col-span-2" data-testid="trigger-visibility">
       <div className={fieldLabelClass}>{t('visibility.label')}</div>
       <TabBar
+        ariaDescribedBy={helpId}
         ariaLabel={t('visibility.label')}
         collapse="never"
         fullWidth
@@ -33,7 +36,7 @@ export const TriggerVisibilityField = ({ onChange, value }: {
         role="radiogroup"
         value={value}
       />
-      <p className="text-xs leading-5 text-[color:var(--tx3)]" data-testid="trigger-visibility-help">
+      <p aria-live="polite" className="text-xs leading-5 text-[color:var(--tx3)]" id={helpId}>
         {t(value === 'private' ? 'visibility.privateHelp' : 'visibility.teamHelp')}
       </p>
     </div>

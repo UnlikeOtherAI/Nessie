@@ -1,4 +1,5 @@
 import type { AgentTriggerRecord } from '../../src/lib/api-client'
+import { ApiClientError } from '@nessie/client-core'
 
 /**
  * A shared agent's Triggers panel holding one team-wide trigger and one that
@@ -11,19 +12,69 @@ const STAMP = '2026-12-01T09:00:00.000Z'
 
 export const TEAM_TRIGGER = '60000000-0000-4000-8000-000000000801'
 export const PRIVATE_TRIGGER = '60000000-0000-4000-8000-000000000802'
+export const SIGNED_TRIGGER = '60000000-0000-4000-8000-000000000803'
+const DONE_TRIGGER = '60000000-0000-4000-8000-000000000804'
+const TEAM_DONE_TRIGGER = '60000000-0000-4000-8000-000000000805'
 
 const saved = { agentId: AGENT, createdAt: STAMP, enabled: true, status: 'active' as const,
   targetChannelId: CHANNEL, updatedAt: STAMP }
 const triggers: AgentTriggerRecord[] = [
   { ...saved, id: TEAM_TRIGGER, type: 'webhook', name: 'Deploy finished', visibility: 'team',
-    description: 'Post the release notes when a deploy lands.', config: { prompt: 'Post the release notes.' } },
+    description: 'Post the release notes when a deploy lands.', config: { prompt: 'Post the release notes.' },
+    webhookApiKey: 'fixture-team-key' },
   { ...saved, id: PRIVATE_TRIGGER, type: 'scheduled', name: 'My morning brief', visibility: 'private',
     description: 'Summarise my unread mail and my notes.', nextRunAt: '2099-01-04T08:00:00.000Z',
     config: { cron: '0 8 * * 1-5', timezone: 'Europe/London' } },
+  { ...saved, id: SIGNED_TRIGGER, type: 'webhook', name: 'Signed delivery', visibility: 'team', config: {},
+    hasWebhookSigningSecret: true, enabled: false, status: 'needs_reauthorization' },
+  { ...saved, id: DONE_TRIGGER, type: 'scheduled', name: 'Finished private reminder', visibility: 'private',
+    config: {}, done: true, enabled: false, status: 'paused', lastFiredAt: STAMP },
+  { ...saved, id: TEAM_DONE_TRIGGER, type: 'scheduled', name: 'Finished team reminder', visibility: 'team',
+    config: {}, done: true, enabled: false, status: 'paused', lastFiredAt: STAMP },
 ]
 
-export const visibilityGet = (path: string): unknown => {
-  if (new URLSearchParams(location.search).get('scenario') !== 'visibility') return undefined
-  if (path === '/api/triggers' || path === `/api/agents/${AGENT}/triggers`) return triggers
-  return undefined
+const enabledScenario = () => new URLSearchParams(location.search).get('scenario') === 'visibility'
+const pathOf = (id: string) => `/api/triggers/${id}`
+
+export const visibilityGet = (url: URL): unknown => {
+  if (!enabledScenario()) return undefined
+  if (url.pathname === '/api/triggers') return triggers.slice()
+  if (url.pathname === `/api/agents/${AGENT}/triggers`) {
+    return triggers.filter(trigger => url.searchParams.get('state') !== 'live' || !trigger.done)
+  }
+  if (url.pathname === `/api/agents/${AGENT}/triggers/done`) {
+    return triggers.filter(trigger => trigger.done).map(trigger => ({ trigger, lastOutcome: 'completed' }))
+  }
+  return triggers.find(trigger => pathOf(trigger.id) === url.pathname)
+}
+
+export const visibilityPut = (path: string, patch: unknown): AgentTriggerRecord | undefined => {
+  if (!enabledScenario()) return undefined
+  const position = triggers.findIndex(trigger => pathOf(trigger.id) === path)
+  const trigger = triggers[position]
+  if (!trigger) return undefined
+  const { enabled, visibility, nextRunAt, webhookSigningSecret } = patch as Pick<AgentTriggerRecord,
+    'enabled' | 'visibility' | 'nextRunAt'> & { webhookSigningSecret?: string }
+  const conversion = trigger.visibility === 'team' && visibility === 'private' && trigger.type === 'webhook'
+  if (conversion && trigger.hasWebhookSigningSecret
+    && (!webhookSigningSecret || webhookSigningSecret === 'fixture-original-signature')) {
+    throw new ApiClientError('Choose a replacement signing secret.', 'TRIGGER_CONFIG_REFUSED', 400,
+      { refusals: [{ path: 'webhookSigningSecret', reason: 'Choose a replacement signing secret.' }] })
+  }
+  const updated: AgentTriggerRecord = {
+    ...trigger,
+    ...(visibility ? { visibility } : {}),
+    ...(enabled === undefined ? {} : { enabled, status: enabled ? 'active' : 'paused' }),
+    ...(nextRunAt ? { nextRunAt, done: false } : {}),
+    ...(conversion && !trigger.hasWebhookSigningSecret ? { webhookApiKey: 'fixture-private-key' } : {}),
+    updatedAt: new Date().toISOString(),
+  }
+  triggers[position] = updated
+  return updated
+}
+
+export const visibilityDelete = (path: string): void => {
+  if (!enabledScenario()) return
+  const position = triggers.findIndex(trigger => pathOf(trigger.id) === path)
+  if (position !== -1) triggers.splice(position, 1)
 }
