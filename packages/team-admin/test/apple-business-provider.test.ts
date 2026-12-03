@@ -16,7 +16,7 @@ test('only the provisioned brand and an opaque customer ID form a reply address'
 test('an Infobip acceptance must match the exact reply; an ambiguous outcome is never retried', async () => {
   const key = randomUUID()
   let calls = 0
-  const request: typeof fetch = async (url, input) => {
+  const request: typeof import('@nessie/runtime').safeFetch = async (url, input) => {
     calls++
     assert.equal(url, 'https://demo.api.infobip.com/apple-mfb/1/messages')
     assert.deepEqual(JSON.parse(String(input?.body)).messages, [{ sender: account.businessId,

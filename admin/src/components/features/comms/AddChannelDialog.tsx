@@ -105,7 +105,8 @@ export const AddChannelDialog = ({
   }
 
   const openChannel = (id: string) => { close(); void navigate(`/comms/accounts/${encodeURIComponent(id)}`) }
-  const apple = useAppleBusinessChannel({ teamId: team?.id, enabled: open && canManageNumbers, onConnected: openChannel })
+  const apple = useAppleBusinessChannel({ teamId: team?.id, enabled: open && canManageNumbers,
+    onConnected: openChannel })
   if (open && (emailStep === 'personal' || emailStep === 'team')) {
     return <MailboxConnectionForm scope="user" startOpen onClose={close}
       googleReturnTo={emailStep === 'team' ? new URL(appDocumentPath('/settings/google?reviewChannel=team'), window.location.origin).href : undefined}

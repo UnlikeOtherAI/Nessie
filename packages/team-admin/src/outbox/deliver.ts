@@ -93,7 +93,7 @@ export const claimOutboxItemForSend = async (
     contentAuthorId: scope.userId, contentAuthorKind: 'person', contentSession: null,
     ...(recipients ? { emailAddressingClaimKey: sendKey, emailTo: recipients.to.join(', '),
       emailCc: recipients.cc.join(', ') } : {}),
-    appleReplyClaimKey: row.channel === 'apple_business' ? sendKey : null,
+    ...(row.channel === 'apple_business' ? { appleReplyClaimKey: sendKey, deliveryReport: null } : {}),
     emailMediaRequired, emailMediaClaimKey: row.channel === 'email' ? sendKey : null,
     trackOpens: input.message.trackOpens ?? row.trackOpens, body: words.body, claimedAt: new Date(),
     failedAt: null, failureCode: null, revision: { increment: 1 }, sendKey, sendingByUserId: scope.userId,
@@ -112,7 +112,7 @@ export const claimScheduledOutboxSend = async (
     || !row.scheduledFor || row.scheduledFor.getTime() > input.now.getTime()) return null
   const sendKey = randomUUID()
   await tx.outboxItem.update({ where: { id: row.id }, data: { claimedAt: input.now, sendKey,
-    appleReplyClaimKey: row.channel === 'apple_business' ? sendKey : null,
+    ...(row.channel === 'apple_business' ? { appleReplyClaimKey: sendKey, deliveryReport: null } : {}),
     emailMediaClaimKey: row.channel === 'email' ? sendKey : undefined,
     emailAddressingClaimKey: row.channel === 'email' ? sendKey : undefined,
     sendingByUserId: row.scheduledByUserId, status: 'sending' } })

@@ -294,7 +294,8 @@ export const sendHumanCommsReply = async (
     const target = await findReplyTarget(prisma, conversationId, input)
     await requireLatestInbound(prisma, conversationId, input, target.id)
     try {
-      const result = await sendAppleBusinessReply(prisma, { ...input, conversationId, organizationId: actor.tenant.organizationId,
+      const result = await sendAppleBusinessReply(prisma, { ...input, conversationId,
+        organizationId: actor.tenant.organizationId,
         author: { kind: 'person', userId: actor.actor.actorId },
         authorize: authorizeReplier(prisma, actor, conversationId, endpoint.teamId, deps.uoaIdentityDirectory) })
       return rememberTranslationSource(prisma, conversationId, input, result)

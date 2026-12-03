@@ -167,7 +167,9 @@ export const loadCommsConversationAccess = async (
         : endpoint.provider === 'sms'
           ? SmsE164.safeParse(customerAddress).success && endpoint.smsAllocations[0]?.number.status === 'active'
             && endpoint.smsAllocations[0].number.routingReady && endpoint.smsAllocations[0].number.registrationReady
-          : endpoint.provider === 'web' || (endpoint.provider === 'apple_business' && !stream.appleClosedAt) || (endpoint.provider === 'whatsapp' && !!endpoint.whatsAppConnection?.subscribedAt)
+          : endpoint.provider === 'web' || (endpoint.provider === 'apple_business' && !stream.appleClosedAt
+            && endpoint.grants.some(grant => grant.role === 'responder' || grant.role === 'manager'))
+            || (endpoint.provider === 'whatsapp' && !!endpoint.whatsAppConnection?.subscribedAt)
             // A website chat has no provider credential: an active one sends.
             || ((endpoint.provider === 'facebook' || endpoint.provider === 'instagram')
               && endpoint.metaPageConnection?.status === 'active'))
