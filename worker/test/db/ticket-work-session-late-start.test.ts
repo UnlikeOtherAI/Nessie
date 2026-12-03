@@ -501,36 +501,41 @@ runDatabaseTest('a dropped bridge reply reserves the role until the signed host 
     })
   }, 'implementer', 'bridge-drop'))
 
-runDatabaseTest('a reviewer turn reported before the ambiguous receipt wakes once and keeps its first verdict', () =>
-  withDispatchedStart(async ({ body, commandId, computer, prisma, resumeFromWake, scope, waitForReview }) => {
-    const command = await prisma.executorCommand.findUniqueOrThrow({ where: { id: commandId } })
-    assert.ok(command.ticketReviewKey)
-    const observedAt = new Date().toISOString()
-    const report = () => computer.report([{ available: true, observedAt, server: 'coding-sessions', codingSessions: [{
-      agent: 'claude', localStartCommandId: commandId, ownerKey: scope.ownerKey, root: 'nessie', sessionId: body.sessionId,
-      status: 'waiting_for_input', title: 'Review complete', turn: 1, updatedAt: observedAt,
-    }] }])
-    const receipt = () => computer.receipt(commandId, 'result_acknowledged', { code: 'EXECUTOR_COMMAND_UNKNOWN_OUTCOME',
-      success: false })
-    await report()
-    assert.equal((await sessionJobs(prisma, scope.workId)).length, 0)
-    await receipt()
-    const expected = [`session:${body.sessionId}:1:waiting_for_input`]
-    const wakeKeys = async () => (await sessionJobs(prisma, scope.workId)).map(job => job.idempotencyKey)
-    assert.deepEqual(await wakeKeys(), expected)
-    await report()
-    await receipt()
-    assert.deepEqual(await wakeKeys(), expected)
-    await resumeFromWake()
-    await waitForReview(command.ticketReviewKey)
-    const work = await prisma.agentTicketWork.findUniqueOrThrow({ where: { id: scope.workId } })
-    const delivery = deliveryReceipt.parse(work.deliveryReceipt)
-    assert.equal(delivery.reviewSessionId, body.sessionId)
-    assert.equal(delivery.reviews?.[body.sessionId]?.head, reviewedHead)
-    assert.equal(delivery.reviews?.[body.sessionId]?.key, command.ticketReviewKey)
-    assert.ok(delivery.hold)
-    assert.equal(delivery.approval, undefined)
-  }, 'reviewer', 'review'))
+for (const outcome of ['successful', 'ambiguous'] as const) {
+  runDatabaseTest(`a reviewer turn reported before the ${outcome} receipt wakes once and keeps its first verdict`, () =>
+    withDispatchedStart(async ({ body, commandId, computer, prisma, resumeFromWake, scope, waitForReview }) => {
+      const command = await prisma.executorCommand.findUniqueOrThrow({ where: { id: commandId } })
+      assert.ok(command.ticketReviewKey)
+      const observedAt = new Date().toISOString()
+      const report = () => computer.report([{ available: true, observedAt, server: 'coding-sessions', codingSessions: [{
+        agent: 'claude', localStartCommandId: commandId, ownerKey: scope.ownerKey,
+        root: 'nessie', sessionId: body.sessionId,
+        status: 'waiting_for_input', title: 'Review complete', turn: 1, updatedAt: observedAt,
+      }] }])
+      const result = outcome === 'successful'
+        ? { success: true, content: [{ type: 'text', text: JSON.stringify(body) }] }
+        : { success: false, code: 'EXECUTOR_COMMAND_UNKNOWN_OUTCOME' }
+      const receipt = () => computer.receipt(commandId, 'result_acknowledged', result)
+      await report()
+      assert.equal((await sessionJobs(prisma, scope.workId)).length, 0)
+      await receipt()
+      const expected = [`session:${body.sessionId}:1:waiting_for_input`]
+      const wakeKeys = async () => (await sessionJobs(prisma, scope.workId)).map(job => job.idempotencyKey)
+      assert.deepEqual(await wakeKeys(), expected)
+      await report()
+      await receipt()
+      assert.deepEqual(await wakeKeys(), expected)
+      await resumeFromWake()
+      await waitForReview(command.ticketReviewKey)
+      const work = await prisma.agentTicketWork.findUniqueOrThrow({ where: { id: scope.workId } })
+      const delivery = deliveryReceipt.parse(work.deliveryReceipt)
+      assert.equal(delivery.reviewSessionId, body.sessionId)
+      assert.equal(delivery.reviews?.[body.sessionId]?.head, reviewedHead)
+      assert.equal(delivery.reviews?.[body.sessionId]?.key, command.ticketReviewKey)
+      assert.ok(delivery.hold)
+      assert.equal(delivery.approval, undefined)
+    }, 'reviewer', 'review'))
+}
 
 for (const ordering of ['report first', 'receipt first'] as const) {
   runDatabaseTest(`an interrupted launch recovers only from its original signed command proof (${ordering})`, () =>

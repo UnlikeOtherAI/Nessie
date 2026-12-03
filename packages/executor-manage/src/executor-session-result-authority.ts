@@ -33,7 +33,8 @@ export const validateExecutorSessionResult = async (
     if (command.binding.ticketWorkId && !command.binding.standingPolicyId && !command.binding.originalOwnerGeneration
       && command.deliveryPayloadCiphertext && result.success === true && result.isError !== true) {
       await reconcileLocalTicketStartReceipt(tx, {
-        executorId, workId: command.binding.ticketWorkId, ownerKey: command.binding.codingSessionOwnerKey,
+        executorId, acknowledgedCommandId: command.id, workId: command.binding.ticketWorkId,
+        ownerKey: command.binding.codingSessionOwnerKey,
         bindingId: command.bindingId, runId: command.binding.runId, role: command.ticketStartRole,
         reviewKey: command.ticketReviewKey, reviewGeneration: command.ticketReviewGeneration,
         actor: command.humanAuthority, cancelled: command.cancelRequestedAt !== null,

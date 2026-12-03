@@ -1,10 +1,11 @@
 import type { Prisma } from '@prisma/client'
-import { executorCodingSessionOwnerKey } from '@nessie/db'
+import { executorCodingSessionOwnerKey, reportedExecutorCodingSessions } from '@nessie/db'
 import { AuthorizedActionContextSchema } from '@nessie/schemas'
 import { parseCodingBridgeDocument } from './executor-coding-bridge-answer.js'
 import { ExecutorError } from './executor-errors.js'
 import { isLocalTicketAgent, localTicketCodingOwner } from './executor-local-ticket-coding.js'
 import { recordTicketWorkSessionStart } from './ticket-work-session-start.js'
+import { wakeAdoptedTicketSession } from './ticket-work-session-intake.js'
 
 const record = (value: unknown): value is Record<string, unknown> =>
   Boolean(value && typeof value === 'object' && !Array.isArray(value))
@@ -13,6 +14,7 @@ const record = (value: unknown): value is Record<string, unknown> =>
 export const reconcileLocalTicketStartReceipt = async (tx: Prisma.TransactionClient, input: {
   executorId: string; workId: string; ownerKey: string | null; server: string | null
   payload: Record<string, unknown>; result: Record<string, unknown>
+  acknowledgedCommandId?: string
   reportedClosed?: boolean; reviewKey: string | null; reviewGeneration: string | null
   bindingId: string; runId: string; actor: Prisma.JsonValue; cancelled: boolean; role: 'implementer' | 'reviewer' | null
 }) => {
@@ -48,12 +50,27 @@ export const reconcileLocalTicketStartReceipt = async (tx: Prisma.TransactionCli
     ...(typeof body.totalCostUsd === 'number' ? { totalCostUsd: body.totalCostUsd } : {}),
   }, source === 'dispatch' && input.reportedClosed ? 'closed' : source)
   if (live && source === 'dispatch' && input.role === 'reviewer' && input.reviewKey && input.reviewGeneration) {
-    await tx.$executeRaw`UPDATE agent_ticket_work SET delivery_receipt =
+    const linked = await tx.$executeRaw`UPDATE agent_ticket_work SET delivery_receipt =
       jsonb_set(delivery_receipt, '{reviewSessionId}', to_jsonb(${body.sessionId}::text))
       WHERE id = ${input.workId}::uuid AND status = 'active'
         AND delivery_receipt->>'reviewKey' = ${input.reviewKey}
         AND delivery_receipt->>'generation' = ${input.reviewGeneration}
         AND delivery_receipt->>'reviewSessionId' IS NULL`
+    if (linked && input.acknowledgedCommandId) {
+      // The signed heartbeat may already contain the turn that this receipt first links to the review.
+      const machine = await tx.executor.findUniqueOrThrow({
+        where: { id: input.executorId }, select: { localMcp: true },
+      })
+      const matches = reportedExecutorCodingSessions(machine.localMcp).filter(row => row.sessionId === body.sessionId)
+      const [session] = matches
+      if (matches.length === 1 && session && session.ownerKey === input.ownerKey && session.origin !== 'external'
+        && session.agent !== 'terminal'
+        && (!session.localStartCommandId || session.localStartCommandId === input.acknowledgedCommandId)) {
+        const work = await tx.agentTicketWork.findUniqueOrThrow({ where: { id: input.workId },
+          select: { id: true, organizationId: true, lastObservedTurn: true } })
+        await wakeAdoptedTicketSession(tx, work, session)
+      }
+    }
   }
   return namespace
 }
