@@ -33,6 +33,7 @@ export const syncTicketMerges = async (
           AND starts_with(lower(pull_request_url), lower(${'https://github.com/' + name + '/pull/'}))
           AND (delivery_receipt->'merge' IS NULL
             OR delivery_receipt->'repository'->>'epochId' IS DISTINCT FROM ${connection.authorityEpochId}
+            OR delivery_receipt->'repository'->>'sourceId' IS DISTINCT FROM ${source.id}
             OR delivery_receipt->'repository'->>'connectionId' IS DISTINCT FROM ${connection.connectionId})
         ORDER BY delivery_receipt->>'polledAt' NULLS FIRST, id LIMIT 8 FOR UPDATE SKIP LOCKED
       )

@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
+import { mkdtemp, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { PrismaClient } from '@prisma/client'
 import type { SourceFetchInput } from '@nessie/board-sources'
 import { executorCodingSessionOwnerKey } from '@nessie/executor-manage'
@@ -14,6 +17,7 @@ import {
   ticketWorkCodingDescriptors, ticketWorkCodingObserver, ticketWorkCodingSessions, type TicketWorkCodingScope,
 } from '../../src/run/ticket-work-coding-sessions.js'
 import { runTicketMoveTool, runTicketTransitionTool } from '../../src/run/pa-tools/tickets.js'
+import { admitRunAgentCore } from '../../src/run/execute/agent-core-admission.js'
 import { publishedReviewerPolicy, deliveryReceipt } from '../../src/run/ticket-work-delivery.js'
 import { preparePrivateTicketHome } from './private-ticket-home-fixture.js'
 import { checkTicketDelivery } from '../../src/run/ticket-work-merged-pr.js'
@@ -64,11 +68,31 @@ for (const [scenario, title] of Object.entries(cases)) runDatabaseTest(title, as
     runId: run.id, operationKey: 'mcp.call', authorizationRevision: 1, fence: 1n,
     executorId, capabilityRevisionId: revision.id, candidateHandleDigest: 'test', ticketWorkId: work.id,
   } })
+  const kickoff = await prisma.queueJob.findFirstOrThrow({ where: { topic: 'run.execute',
+    payload: { path: ['runId'], equals: run.id } } })
+  const payload = RunExecuteJobPayloadSchema.parse(kickoff.payload)
+  const actor = payload.actorContext
   const contextId = ticketWorkCodingSessionContext(work.policyId ?? work.id, task.id)
   const model = 'gpt-6.2-sol'
   const facts = { ...CODING_FACTS, agents: ['claude', 'codex'], models: { claude: ['opus'], codex: [model] } } as const
-  const reviewer = publishedReviewerPolicy([{ role: 'identity', versionId: randomUUID(),
-    markdown: 'Delivery reviewer: codex gpt-6.2-sol' }])
+  const published = 'Delivery reviewer: codex gpt-6.2-sol'
+  let core: readonly { role: string; markdown: string; versionId: string }[] = [
+    { role: 'identity', markdown: published, versionId: randomUUID() },
+  ]
+  if (scenario === 'normal') {
+    const storage = await mkdtemp(join(tmpdir(), 'ticket-delivery-core-'))
+    const prior = process.env.NESSIE_STORAGE_LOCAL_PATH
+    process.env.NESSIE_STORAGE_LOCAL_PATH = storage
+    t.after(async () => {
+      if (prior === undefined) delete process.env.NESSIE_STORAGE_LOCAL_PATH
+      else process.env.NESSIE_STORAGE_LOCAL_PATH = prior
+      await rm(storage, { recursive: true, force: true })
+    })
+    const agent = await prisma.agent.update({ where: { id: s.agentId }, data: { systemPrompt: published } })
+    const admitted = await admitRunAgentCore({ prisma, organizationId: s.organizationId, run: { ...run, agent }, payload })
+    core = admitted.coreDocuments ?? []
+  }
+  const reviewer = publishedReviewerPolicy(core)
   assert.ok(reviewer)
   const scope: TicketWorkCodingScope = {
     agentId: s.agentId, allowedRootNames: ['nessie'], codingAgents: facts.agents, codingChoices: { models: facts.models }, reviewer,
@@ -90,9 +114,6 @@ for (const [scenario, title] of Object.entries(cases)) runDatabaseTest(title, as
     provider: 'github', name: 'acme/engineering', containerKey: 'repo:acme/engineering', createdByUserId: s.editorId,
     container: { kind: 'repository', owner: 'acme', repo: 'engineering' }, writeMode: 'read_only',
   } })
-  const kickoff = await prisma.queueJob.findFirstOrThrow({ where: { topic: 'run.execute',
-    payload: { path: ['runId'], equals: run.id } } })
-  const actor = RunExecuteJobPayloadSchema.parse(kickoff.payload).actorContext
   const head = 'b'.repeat(40)
   const mergedAt = new Date().toISOString()
   const exact = { html_url: url, number: 42, merged: true, state: 'closed', created_at: work.startedAt.toISOString(),
@@ -107,7 +128,7 @@ for (const [scenario, title] of Object.entries(cases)) runDatabaseTest(title, as
   let appId = 15368
   let required = true
   let ruleset = false
-  let mergeState = 'CLEAN'
+  let behindBy = 0
   let runPresent = true
   let forcePushId = 'initial'
   let afterChecks: (() => Promise<void>) | undefined
@@ -123,9 +144,11 @@ for (const [scenario, title] of Object.entries(cases)) runDatabaseTest(title, as
       const current = githubAnswer as typeof exact
       assert.equal(request.method, 'POST')
       const answer = { data: { repository: { databaseId: 123, pullRequest: { headRefOid: current.head.sha,
-        baseRefName: current.base.ref, state: current.merged ? 'MERGED' : 'OPEN', mergeStateStatus: mergeState,
+        baseRefName: current.base.ref, state: current.merged ? 'MERGED' : 'OPEN',
         timelineItems: { nodes: [{ id: forcePushId }] } },
-        ref: { branchProtectionRule: { requiresStatusChecks: required, requiresStrictStatusChecks: false,
+        ref: { target: { oid: head }, compare: { behindBy, headTarget: { oid: current.head.sha },
+            baseTarget: { oid: head } },
+          branchProtectionRule: { requiresStatusChecks: required, requiresStrictStatusChecks: false,
           requiredStatusChecks: [
           { context: 'Test', app: { databaseId: 15368 } },
         ] } },
@@ -330,9 +353,9 @@ for (const [scenario, title] of Object.entries(cases)) runDatabaseTest(title, as
     required = false
     await noChecks()
     ruleset = true
-    mergeState = 'BEHIND'
+    behindBy = 1
     await noChecks()
-    mergeState = 'CLEAN'
+    behindBy = 0
     assert.match((await decide('authorize_merge')).output, /authorized merge/)
     ruleset = false
     required = true
