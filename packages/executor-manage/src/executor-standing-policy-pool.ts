@@ -19,7 +19,7 @@ import {
   renumberTicketWorkQueueInTransaction,
 } from './executor-standing-policy-queue.js'
 import { syncTicketWorkClock } from './ticket-work-clock.js'
-import { homeMachineOf, ticketWorkSessionOriginsOf } from './ticket-work-session-origins.js'
+import { homeMachineOf } from './ticket-work-session-origins.js'
 import { releaseTicketWorkSessionsInTransaction } from './ticket-work-session-release.js'
 
 /**
@@ -359,12 +359,7 @@ const releaseMachineSessions = async (
       agentId: true, executorId: true, id: true, policyId: true, sessionIds: true, sessionOrigins: true, taskId: true,
     },
   })
-  const origins = ticketWorkSessionOriginsOf(record.sessionOrigins)
-  const leaving = record.sessionIds.filter((sessionId) => (
-    (origins[sessionId]?.executorId ?? record.executorId) !== input.executorId))
-  if (leaving.length === 0) return
-  await releaseTicketWorkSessionsInTransaction(tx, [{ ...record, sessionIds: leaving }],
-    input.reason ?? 'machine_reassigned', null)
+  await releaseTicketWorkSessionsInTransaction(tx, [record], input.reason ?? 'machine_reassigned', null, input.executorId)
 }
 
 /** Pin the record to the machine, `active`, its hours clock running, and its policy's queue renumbered. */
