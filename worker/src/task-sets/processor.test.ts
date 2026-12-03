@@ -41,7 +41,9 @@ dbTest('processor effort targets permit ordered results, dependencies and one ar
   const fixture = async (context: Parameters<typeof taskSetFinalizationFixture>[0], count = 1) => {
     const f = await taskSetFinalizationFixture(context, 0)
     const configured = await f.prisma.taskSet.update({ where: { id: f.set.id }, data: {
-      processor: { provider: 'openai', model: 'mock-model' }, totalItems: count, nextSequence: 1,
+      processor: { provider: 'openai', model: 'mock-model' },
+      processorPin: { kind: 'ledger', provider: 'openai', model: 'mock-model' },
+      totalItems: count, nextSequence: 1,
     } })
     await seedCompletedTaskSetStart(f.prisma, configured, f.origin.tenant.teamId)
     const first = await f.prisma.taskSetItem.create({ data: {
@@ -68,6 +70,8 @@ dbTest('processor effort targets permit ordered results, dependencies and one ar
   assert.equal(afterFirst.completedItems, 1)
   assert.equal((await f.prisma.taskSetItem.findUniqueOrThrow({ where: { id: second.id } })).status, 'pending')
   await executeTaskSet(f.deps, f.set.id)
+  const afterSecond = await f.prisma.taskSet.findUniqueOrThrow({ where: { id: f.set.id } })
+  assert.equal(afterSecond.nextSequence, 3, afterSecond.reason ?? 'second item must complete')
   assert.equal(server.stats().requests, 2)
   for (const request of requests) {
     assert.ok(request.messages.some(message => message.content.includes('Nessie basics:')))

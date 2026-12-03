@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
+import { Prisma } from '@prisma/client'
 import {
   readTaskSetAttemptAdmission, readTaskSetAttemptOrigin, readTaskSetRunManualDelivery, recordRunAdmission,
 } from '@nessie/db'
@@ -34,12 +35,17 @@ runDatabaseTest('resuming after a processor change records the new processor and
   const deps = { prisma: f.prisma, ledgerIdentity: null, modelConfig: {} as TaskSetModelDeps['modelConfig'] }
   const processor = { provider: 'local/ollama', model: binding.modelName, localInferenceBindingId: binding.id }
   await updateTaskSetForActor(deps, actor, f.set.id, { processor })
+  await f.prisma.taskSet.update({ where: { id: f.set.id }, data: { processorPin: Prisma.DbNull } })
   const resumed = await controlTaskSetForActor(deps, actor, f.set.id, { action: 'resume' }, randomUUID())
   const saved = await f.prisma.taskSet.findUniqueOrThrow({ where: { id: f.set.id } })
   const receipt = await f.prisma.agentTriggerDelivery.findFirstOrThrow({
     where: { source: 'explicit_human_start', trigger: { agentId: f.receiver.id } },
   })
   assert.equal(resumed.status, 'running')
+  assert.deepEqual(saved.processorPin, {
+    kind: 'local', bindingId: binding.id, hostId: host.id, revision: binding.revision,
+    manifestDigest: binding.manifestDigest, numCtx: binding.numCtx,
+  })
   assert.equal(await readTaskSetAttemptAdmission(f.prisma, saved.id), true)
   assert.deepEqual(receipt.payload, {
     kind: 'task_set_resume', subjectId: saved.id, actorId: f.user.id, organizationId: f.org.id,
