@@ -31,6 +31,7 @@ import {
 } from './coding-session-tools.js'
 import type { CodingWaitTiming } from './coding-session-wait.js'
 import type { CodingSessionHooks, ExecutorCodingSessions } from './executor-coding-sessions.js'
+import type { DeliveryObservation } from './ticket-work-delivery.js'
 import { writeTicketWorkCodingAudit } from './ticket-work-coding-audit.js'
 import { withdrawSeenSessionWakes } from '../control/ticket-work-session-withdraw.js'
 import { summarizeToolInput } from './tool-util.js'
@@ -135,11 +136,13 @@ const TICKET_DESCRIPTIONS: Partial<Record<CodingSessionToolName, string>> = {
   coding_session_list: 'List what this ticket may use on this computer — its coding agents, the models and efforts '
     + 'each takes, and its folders — and this ticket\'s own coding sessions with their roles.',
   coding_session_review: 'Read what one of this ticket\'s sessions changed and its pull request, from git on the '
-    + 'machine. Run it before moving the ticket to Done, so the merged pull request is recorded. ' + LEAVE_ID_OUT,
+    + 'machine. Read the connected GitHub PR. Set delivery to hold when a person asks you to wait. ' + LEAVE_ID_OUT,
   coding_session_send: 'Give a coding session new information or a correction, then end your turn. Send the review '
     + 'session\'s real findings to the implementing session. ' + LEAVE_ID_OUT,
   coding_session_wait: 'Read what a session said at the end of its last turn. It returns within a minute. Do not use '
-    + 'it to watch work in progress. ' + LEAVE_ID_OUT,
+    + 'it to watch work in progress. For a native GitHub ticket, move it to Review yourself with ticket_move. '
+    + 'Read the ticket instructions, findings and any holds. With role reviewer, use delivery authorize_merge only '
+    + 'when you decide the reviewed head may merge. After GitHub confirms the merge, use delivery done when ready. ' + LEAVE_ID_OUT,
 }
 
 const ROLE_PROPERTY = {
@@ -155,6 +158,7 @@ const startDescription = (
   codingAgentGuidance(agents),
   codingChoiceGuidance(facts, agents),
   'Put the goal, the ticket id and link, the acceptance criteria and the pull-request and merge rule in the task. '
+    + 'Ask the implementing agent to include the exact ticket link in the pull request description. '
     + 'Then post one short ticket comment and end your turn. Nessie wakes you here when its turn ends. It works in '
     + `one of these folders: ${roots.join(', ')}.`,
   'Once its pull request is open, start one independent review session with role "reviewer", preferably with the '
@@ -205,7 +209,11 @@ export const ticketWorkCodingDescriptors = (
       description: TICKET_DESCRIPTIONS[descriptor.toolName as CodingSessionToolName] ?? descriptor.description,
       inputSchema: {
         ...schema,
-        properties: { ...properties, role: ROLE_PROPERTY },
+        properties: { ...properties, role: ROLE_PROPERTY,
+          ...(descriptor.toolName === CODING_SESSION_TOOL_NAMES.wait ? { delivery: { type: 'string',
+            enum: ['authorize_merge', 'done'] } } : descriptor.toolName === CODING_SESSION_TOOL_NAMES.review
+            ? { delivery: { type: 'string', enum: ['hold'] } } : {}),
+        },
         required: (schema.required ?? []).filter((key) => key !== 'sessionId' && key !== 'pullRequest'),
       },
     }
@@ -291,9 +299,10 @@ const ticketListAnswer = (
 })
 
 /** What the record learns from one answer, in the same step. */
-export const ticketWorkCodingObserver = (prisma: PrismaClient, scope: TicketWorkCodingScope) => async (
+export const ticketWorkCodingObserver = (prisma: PrismaClient, scope: TicketWorkCodingScope,
+  onDelivery?: DeliveryObservation) => async (
   toolName: CodingSessionToolName, args: Record<string, unknown>, body: Record<string, unknown>,
-): Promise<void> => {
+): Promise<string | void> => {
   const sessionId = typeof body.sessionId === 'string' ? body.sessionId
     : typeof args.sessionId === 'string' ? args.sessionId : null
   if (toolName === CODING_SESSION_TOOL_NAMES.start && sessionId && body.replayed !== true) {
@@ -326,7 +335,17 @@ export const ticketWorkCodingObserver = (prisma: PrismaClient, scope: TicketWork
       ? Object.values(body.pullRequests as Record<string, ObservedPullRequest>)
       : []
     const byUrl = body.pullRequest && typeof body.pullRequest === 'object' ? [body.pullRequest as ObservedPullRequest] : []
-    await recordTicketWorkPullRequest(prisma, { pullRequests: [...byUrl, ...byBranch], workId: scope.workId })
+    if (sessionId !== args.sessionId || !sessionId) return
+    const own = await prisma.agentTicketWork.findUnique({ where: { id: scope.workId }, select: { sessionOrigins: true } })
+    const origin = ticketWorkSessionOriginsOf(own?.sessionOrigins)[sessionId]
+    if (origin && origin.role !== 'reviewer' && origin.executorId === scope.executorId) {
+      await recordTicketWorkPullRequest(prisma, { pullRequests: [...byUrl, ...byBranch], workId: scope.workId })
+      return onDelivery?.(sessionId, args.delivery === 'hold' ? 'hold' : 'observe', body)
+    }
+  }
+  if (toolName === CODING_SESSION_TOOL_NAMES.wait && sessionId && sessionId === args.sessionId
+    && (args.delivery === 'authorize_merge' || args.delivery === 'done')) {
+    return onDelivery?.(sessionId, args.delivery, body) ?? 'Delivery checks are unavailable.'
   }
 }
 
@@ -391,7 +410,9 @@ export const ticketWorkCodingSessions = (
         where: { id: scope.workId }, select: { pullRequestUrl: true },
       })
       const task = work?.pullRequestUrl && typeof args.task === 'string'
-        ? `${args.task}\n\nPull request to review: ${work.pullRequestUrl}` : args.task
+        ? `${args.task}\n\nPull request to review: ${work.pullRequestUrl}. Inspect the exact head independently. `
+          + 'Report every unresolved finding. Only when the head passes with all findings resolved, reply with '
+          + `exactly: APPROVED ${work.pullRequestUrl} <full reviewed head SHA>. Substitute the SHA and omit the period.` : args.task
       return base.execute(toolName, { ...args, agent, role, task, title: ticketWorkReviewTitle(scope.title) },
         providerToolCallId, hooks)
     }
@@ -423,6 +444,7 @@ export const ticketWorkCodingSessions = (
       })
       if (work?.pullRequestUrl) args.pullRequest = work.pullRequestUrl
     }
+    if (toolName === CODING_SESSION_TOOL_NAMES.wait && args.delivery !== undefined) args.wait = false
     return base.execute(toolName, args, providerToolCallId, hooks)
   },
 })

@@ -1,4 +1,5 @@
-import type { TaskStatus } from '@prisma/client'
+import type { Prisma, TaskStatus } from '@prisma/client'
+import type { TaskEventOrigin } from '@nessie/schemas'
 
 const VALID_TRANSITIONS: Record<TaskStatus, TaskStatus[]> = {
   inbox: ['assigned', 'in_progress', 'review', 'done', 'cancelled'],
@@ -16,3 +17,9 @@ export const isProjectTaskTransitionValid = (from: TaskStatus, to: TaskStatus): 
 
 export const isArchivedProjectTaskStatus = (status: TaskStatus): boolean =>
   status === 'failed' || status === 'cancelled'
+
+/** Native coding work uses its verified delivery decision for the agent's Done move. */
+export const requiresTicketDelivery = async (tx: Prisma.TransactionClient, taskId: string,
+  origin: TaskEventOrigin | undefined): Promise<boolean> =>
+  origin?.kind === 'agent' && await tx.run.count({ where: { id: origin.runId, agentId: origin.agentId,
+    ticketWork: { taskId, OR: [{ pullRequestUrl: { not: null } }, { sessionIds: { isEmpty: false } }] } } }) > 0

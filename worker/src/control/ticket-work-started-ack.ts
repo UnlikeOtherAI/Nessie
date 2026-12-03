@@ -55,7 +55,7 @@ export const ticketWorkStartedText = (input: {
  * so its DM with the person is opened if it is not there yet. A private
  * agent's one conversation is its owner's home: only the owner hears from it.
  */
-const conversationFor = async (
+export const ticketWorkRequesterConversation = async (
   tx: Prisma.TransactionClient,
   work: { agentId: string; organizationId: string; projectId: string; startedByUserId: string },
 ): Promise<{ channelId: string; threadId: string; privateAgent: boolean } | null> => {
@@ -93,7 +93,7 @@ export const acknowledgeTicketWorkStarted = (
   })
   // Work that already ended before this ran has nothing to acknowledge.
   if (!work?.startedByUserId || !LIVE.has(work.status)) return 'skipped'
-  const target = await conversationFor(tx, {
+  const target = await ticketWorkRequesterConversation(tx, {
     agentId: work.agentId,
     organizationId: payload.organizationId,
     projectId: work.projectId,

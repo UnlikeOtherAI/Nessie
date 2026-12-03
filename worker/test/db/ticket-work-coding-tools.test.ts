@@ -274,7 +274,9 @@ runDatabaseTest('ticket-mode coding tools keep to the ticket\'s own session, tit
     assert.deepEqual(calls.at(-1), {
       args: {
         agent: 'claude', effort: 'max', model: 'opus', root: 'nessie', title: 'Review: Fix login redirect',
-        prompt: `Review the pull request adversarially and report concrete findings.\n\nPull request to review: ${PR}`,
+        prompt: `Review the pull request adversarially and report concrete findings.\n\nPull request to review: ${PR}. Inspect the exact head independently. `
+          + 'Report every unresolved finding. Only when the head passes with all findings resolved, reply with '
+          + `exactly: APPROVED ${PR} <full reviewed head SHA>. Substitute the SHA and omit the period.`,
       },
       tool: 'session_start',
     })
