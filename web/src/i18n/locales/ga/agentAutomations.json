@@ -70,7 +70,8 @@
     "steps": [
       "Oscail an spreagadh de réir ainm. Maidir le sceideal nó eatramh, seiceáil <strong>Next run</strong>. Is féidir le spreagadh a bheith <strong>On</strong> fiú má theip ar a rith deireanach, mar sin seiceáil an toradh is déanaí freisin.",
       "Faoi <strong>Recent deliveries</strong>, aimsigh am agus foinse na hiarrachta. Ciallaíonn <strong>Delivered</strong> gur thosaigh rith. Seiceáil stádas a rithe agus an comhrá ceann scríbe don toradh. Ciallaíonn <strong>Failed</strong> ar sheachadadh nach raibh an rith in ann tosú. D’fhéadfadh <strong>Skipped</strong> a chiallaíonn nach raibh aon rud le déanamh nó go raibh an rith roimhe fós ar siúl. Léigh an chúis in aice leis an toradh nuair a thaispeántar í.",
-      "Le haghaidh iarracht níos sine, úsáid <strong>Next page</strong> nó athraigh <strong>Items per page</strong>. Má theastaíonn aird ón spreagadh, lean na treoracha ar a leathanach sula mbaineann tú triail eile as."
+      "Le haghaidh iarracht níos sine, úsáid <strong>Next page</strong> nó athraigh <strong>Items per page</strong>. Má theastaíonn aird ón spreagadh, lean na treoracha ar a leathanach sula mbaineann tú triail eile as.",
+      "Oscail loga an phróisis smaointeoireachta sa chomhrá chun a fheiceáil cén truicear a chuir tús leis an rith, má tá rochtain agat air."
     ]
   },
   "subscriptions": {

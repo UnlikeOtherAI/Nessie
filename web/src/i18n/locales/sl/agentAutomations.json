@@ -70,7 +70,8 @@
     "steps": [
       "Odprite sprožilec po imenu. Pri urniku ali intervalu preverite <strong>Naslednji zagon</strong>. Sprožilec je lahko <strong>Vklopljen</strong>, tudi ko je njegov zadnji zagon spodletel, zato preverite tudi najnovejši rezultat.",
       "Pod <strong>Nedavne dostave</strong> poiščite čas in vir poskusa. <strong>Dostavljeno</strong> pomeni, da se je zagon začel. Preverite stanje zagona in ciljni pogovor za rezultat. <strong>Neuspešno</strong> pri dostavi pomeni, da se zagon ni mogel začeti. <strong>Preskočeno</strong> lahko pomeni, da ni bilo ničesar za opraviti ali da je prejšnji zagon še potekal. Ko se razlog prikaže, ga preberite ob rezultatu.",
-      "Pri starejšem poskusu uporabite <strong>Naslednja stran</strong> ali spremenite <strong>Elementov na stran</strong>. Če sprožilec potrebuje pozornost, pred ponovnim poskusom upoštevajte navodila na njegovi strani."
+      "Pri starejšem poskusu uporabite <strong>Naslednja stran</strong> ali spremenite <strong>Elementov na stran</strong>. Če sprožilec potrebuje pozornost, pred ponovnim poskusom upoštevajte navodila na njegovi strani.",
+      "Odprite dnevnik razmišljanja v pogovoru in preverite, kateri sprožilec je začel izvajanje, če imate dostop do njega."
     ]
   },
   "subscriptions": {

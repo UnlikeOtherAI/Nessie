@@ -70,7 +70,8 @@
     "steps": [
       "Open the trigger by name. For a schedule or interval, check <strong>Next run</strong>. A trigger can be <strong>On</strong> even when its last run failed, so check the latest outcome too.",
       "Under <strong>Recent deliveries</strong>, find the time and source of the attempt. <strong>Delivered</strong> means a run started. Check its run status and the destination conversation for the result. <strong>Failed</strong> on a delivery means the run could not start. <strong>Skipped</strong> can mean there was nothing to do or the earlier run was still going. Read the reason beside the result when one appears.",
-      "For an older attempt, use <strong>Next page</strong> or change <strong>Items per page</strong>. If the trigger needs attention, follow the instructions on its page before trying it again."
+      "For an older attempt, use <strong>Next page</strong> or change <strong>Items per page</strong>. If the trigger needs attention, follow the instructions on its page before trying it again.",
+      "Open the thought log in the conversation to see which trigger started the run, if you can access it."
     ]
   },
   "subscriptions": {

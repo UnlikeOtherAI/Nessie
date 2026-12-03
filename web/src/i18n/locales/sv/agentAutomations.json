@@ -70,7 +70,8 @@
     "steps": [
       "Öppna utlösaren med namn. För ett schema eller intervall kontrollerar du <strong>Nästa körning</strong>. En utlösare kan vara <strong>På</strong> även när den senaste körningen misslyckades, så kontrollera även det senaste resultatet.",
       "Under <strong>Senaste leveranser</strong> hittar du tiden och källan för försöket. <strong>Levererad</strong> betyder att en körning startade. Kontrollera körningens status och destinationskonversationen för resultatet. <strong>Misslyckad</strong> på en leverans betyder att körningen inte kunde starta. <strong>Överhoppad</strong> kan betyda att det inte fanns något att göra eller att den tidigare körningen fortfarande pågick. Läs orsaken bredvid resultatet när den visas.",
-      "För ett äldre försök använder du <strong>Nästa sida</strong> eller ändrar <strong>Objekt per sida</strong>. Om utlösaren behöver åtgärdas följer du instruktionerna på dess sida innan du försöker igen."
+      "För ett äldre försök använder du <strong>Nästa sida</strong> eller ändrar <strong>Objekt per sida</strong>. Om utlösaren behöver åtgärdas följer du instruktionerna på dess sida innan du försöker igen.",
+      "Öppna tankeloggen i konversationen för att se vilken utlösare som startade körningen, om du har åtkomst till den."
     ]
   },
   "subscriptions": {

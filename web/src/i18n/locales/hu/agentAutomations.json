@@ -70,7 +70,8 @@
     "steps": [
       "Nyisd meg a triggert a neve alapján. Ütemezés vagy időköz esetén ellenőrizd a <strong>Következő futás</strong> értékét. Egy trigger akkor is lehet <strong>Bekapcsolva</strong>, ha az utolsó futása sikertelen volt, ezért nézd meg a legutóbbi eredményt is.",
       "A <strong>Legutóbbi kézbesítések</strong> alatt keresd meg a kísérlet időpontját és forrását. A <strong>Kézbesítve</strong> azt jelenti, hogy a futás elindult. Az eredményért ellenőrizd a futás állapotát és a célbeszélgetést. A kézbesítésnél jelzett <strong>Sikertelen</strong> azt jelenti, hogy a futás nem indulhatott el. A <strong>Kihagyva</strong> jelentheti azt, hogy nem volt teendő, vagy hogy az előző futás még folyamatban volt. Ha megjelenik, olvasd el az eredmény melletti indoklást.",
-      "Régebbi kísérlethez használd a <strong>Következő oldal</strong> lehetőséget, vagy módosítsd az <strong>Oldalankénti elemek</strong> értékét. Ha a trigger figyelmet igényel, kövesd az oldalán látható utasításokat, mielőtt újra megpróbálnád."
+      "Régebbi kísérlethez használd a <strong>Következő oldal</strong> lehetőséget, vagy módosítsd az <strong>Oldalankénti elemek</strong> értékét. Ha a trigger figyelmet igényel, kövesd az oldalán látható utasításokat, mielőtt újra megpróbálnád.",
+      "Nyisd meg a beszélgetés gondolatnaplóját, és ha hozzáférsz az indítóhoz, láthatod, melyik indította el a futást."
     ]
   },
   "subscriptions": {

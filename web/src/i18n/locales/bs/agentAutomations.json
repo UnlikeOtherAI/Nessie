@@ -70,7 +70,8 @@
     "steps": [
       "Otvorite okidač po imenu. Za raspored ili interval provjerite <strong>Sljedeće pokretanje</strong>. Okidač može biti <strong>Uključen</strong> čak i kada njegovo posljednje pokretanje nije uspjelo, zato provjerite i najnoviji ishod.",
       "Pod <strong>Nedavne isporuke</strong> pronađite vrijeme i izvor pokušaja. <strong>Isporučeno</strong> znači da je pokretanje započelo. Provjerite status pokretanja i odredišni razgovor za rezultat. <strong>Neuspjelo</strong> na isporuci znači da pokretanje nije moglo početi. <strong>Preskočeno</strong> može značiti da nije bilo šta uraditi ili da je ranije pokretanje još trajalo. Pročitajte razlog pored rezultata kada se pojavi.",
-      "Za stariji pokušaj upotrijebite <strong>Sljedeća stranica</strong> ili promijenite <strong>Stavki po stranici</strong>. Ako okidač treba pažnju, slijedite uputstva na njegovoj stranici prije nego što ga ponovo pokušate pokrenuti."
+      "Za stariji pokušaj upotrijebite <strong>Sljedeća stranica</strong> ili promijenite <strong>Stavki po stranici</strong>. Ako okidač treba pažnju, slijedite uputstva na njegovoj stranici prije nego što ga ponovo pokušate pokrenuti.",
+      "Otvorite zapis toka razmišljanja u razgovoru da vidite koji je okidač pokrenuo izvršavanje, ako mu imate pristup."
     ]
   },
   "subscriptions": {

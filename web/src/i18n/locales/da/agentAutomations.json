@@ -70,7 +70,8 @@
     "steps": [
       "Åbn triggeren efter navn. For en plan eller et interval skal du tjekke <strong>Næste kørsel</strong>. En trigger kan stå som <strong>Til</strong>, selv når den seneste kørsel mislykkedes, så tjek også det seneste resultat.",
       "Under <strong>Seneste leveringer</strong> finder du tidspunktet og kilden til forsøget. <strong>Leveret</strong> betyder, at en kørsel er startet. Tjek dens kørselsstatus og destinationssamtalen for resultatet. <strong>Mislykkedes</strong> på en levering betyder, at kørslen ikke kunne starte. <strong>Sprunget over</strong> kan betyde, at der ikke var noget at gøre, eller at den tidligere kørsel stadig var i gang. Læs begrundelsen ved siden af resultatet, når der vises en.",
-      "For et ældre forsøg skal du bruge <strong>Næste side</strong> eller ændre <strong>Elementer pr. side</strong>. Hvis triggeren kræver opmærksomhed, skal du følge vejledningen på dens side, før du prøver igen."
+      "For et ældre forsøg skal du bruge <strong>Næste side</strong> eller ændre <strong>Elementer pr. side</strong>. Hvis triggeren kræver opmærksomhed, skal du følge vejledningen på dens side, før du prøver igen.",
+      "Åbn tankeloggen i samtalen for at se, hvilken udløser der startede kørslen, hvis du har adgang til den."
     ]
   },
   "subscriptions": {

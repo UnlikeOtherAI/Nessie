@@ -180,7 +180,8 @@ export const drainPendingThreadMessages = async (
       const purpose = AuthorizedActionContextSchema.parse(pending.actorContext).actionContext.purpose
       // A customer's cap belongs to their own immutable run origin. Folding
       // another sender into that run would require authority over their cap.
-      return Boolean(pending.promptOverride || pending.creditBudgetIntent)
+      // Preserve the exact parent of a child and the receipt of a one-time start.
+      return Boolean(pending.promptOverride || pending.creditBudgetIntent || pending.launchParentRunId)
         || Boolean(pending.triggerDeliveryId && !pending.triggerId)
         || purposeDrainsAlone(purpose)
     })
@@ -268,6 +269,10 @@ export const drainPendingThreadMessages = async (
         triggerMessageId: scheduledKickoff?.id ?? latest.messageId,
         triggerId: latest.triggerId ?? null,
         triggerDeliveryId: latest.triggerDeliveryId ?? null,
+        launchParentRunId: latest.launchParentRunId ?? null,
+        drainedMessageIds: pendingBatch.map(({ messageId }) => messageId),
+        drainedTriggerDeliveryIds: [...new Set(pendingBatch.flatMap(({ triggerDeliveryId }) =>
+          triggerDeliveryId ? [triggerDeliveryId] : []))],
       },
       select: { id: true },
     })

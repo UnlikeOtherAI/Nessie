@@ -70,7 +70,8 @@
     "steps": [
       "Öffnen Sie den Auslöser anhand seines Namens. Prüfen Sie bei einem Zeitplan oder Intervall <strong>Nächste Ausführung</strong>. Ein Auslöser kann <strong>Aktiv</strong> sein, obwohl seine letzte Ausführung fehlgeschlagen ist. Prüfen Sie deshalb auch das jüngste Ergebnis.",
       "Unter <strong>Letzte Zustellungen</strong> finden Sie Uhrzeit und Quelle des Versuchs. <strong>Zugestellt</strong> bedeutet, dass eine Ausführung gestartet wurde. Prüfen Sie den Ausführungsstatus und die Zielunterhaltung, um das Ergebnis zu sehen. <strong>Fehlgeschlagen</strong> bedeutet, dass die Ausführung nicht starten konnte. <strong>Übersprungen</strong> kann bedeuten, dass nichts zu tun war oder die vorherige Ausführung noch lief. Lesen Sie den Grund neben dem Ergebnis, falls einer angezeigt wird.",
-      "Für einen älteren Versuch wählen Sie <strong>Nächste Seite</strong> oder ändern Sie <strong>Einträge pro Seite</strong>. Wenn der Auslöser Aufmerksamkeit erfordert, folgen Sie den Anweisungen auf seiner Seite, bevor Sie es erneut versuchen."
+      "Für einen älteren Versuch wählen Sie <strong>Nächste Seite</strong> oder ändern Sie <strong>Einträge pro Seite</strong>. Wenn der Auslöser Aufmerksamkeit erfordert, folgen Sie den Anweisungen auf seiner Seite, bevor Sie es erneut versuchen.",
+      "Öffne das Denkprotokoll im Gespräch. Dort siehst du, welcher Auslöser den Lauf gestartet hat, sofern du darauf zugreifen kannst."
     ]
   },
   "subscriptions": {

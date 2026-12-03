@@ -70,7 +70,8 @@
     "steps": [
       "Tetikleyiciyi adına göre açın. Bir program veya aralık için <strong>Next run</strong> seçeneğini kontrol edin. Son çalıştırması başarısız olsa bile bir tetikleyici <strong>On</strong> durumunda olabilir; bu nedenle en son sonucu da kontrol edin.",
       "<strong>Recent deliveries</strong> altında denemenin saatini ve kaynağını bulun. <strong>Delivered</strong>, bir çalıştırmanın başladığı anlamına gelir. Çalıştırma durumunu ve sonuç için hedef konuşmayı kontrol edin. Bir teslimatta <strong>Failed</strong>, çalıştırmanın başlayamadığı anlamına gelir. <strong>Skipped</strong>, yapılacak bir şey olmadığı veya önceki çalıştırmanın hâlâ devam ettiği anlamına gelebilir. Bir sonuç görüntülendiğinde yanındaki nedeni okuyun.",
-      "Daha eski bir deneme için <strong>Next page</strong> seçeneğini kullanın veya <strong>Items per page</strong> değerini değiştirin. Tetikleyicinin ilgilenilmesi gerekiyorsa yeniden denemeden önce sayfasındaki talimatları izleyin."
+      "Daha eski bir deneme için <strong>Next page</strong> seçeneğini kullanın veya <strong>Items per page</strong> değerini değiştirin. Tetikleyicinin ilgilenilmesi gerekiyorsa yeniden denemeden önce sayfasındaki talimatları izleyin.",
+      "Çalışmayı hangi tetikleyicinin başlattığını görmek için konuşmadaki düşünce kaydını açın. Tetikleyiciye erişiminiz varsa bilgiyi görebilirsiniz."
     ]
   },
   "subscriptions": {
