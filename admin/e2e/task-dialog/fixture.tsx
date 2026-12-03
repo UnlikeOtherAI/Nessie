@@ -24,7 +24,8 @@ import { BoardSettingsPage } from '../../src/pages/project/BoardSettingsPage'
 import { AgentIdentityProvider } from '../../src/providers/AgentIdentityProvider'
 import { AuthSessionProvider } from '../../src/providers/AuthSessionProvider'
 import '../../src/styles.css'
-import { ColumnStartsWorkBadge } from '../../src/components/features/ticket-work/ColumnStartsWork'
+import { BoardListView } from '../../src/components/features/projects/kanban/BoardListView'
+import { KanbanBoard } from '../../src/components/features/projects/kanban/KanbanBoard'
 import { inactiveAssignmentRule, ticketWorkFor as ticketWorkForState, WORK_REMINDER } from './ticket-work'
 import { taskTypeFixture } from './task-types'
 
@@ -428,6 +429,21 @@ const Scenario = () => {
       </Routes>
     )
   }
+  if (inactiveRule && (scenario === 'card' || scenario === 'list')) {
+    const placed = { ...task, columnId: COLUMN_DOING, position: 0 }
+    const sibling = { ...placed, id: '20000000-0000-4000-8000-000000000099' as typeof TASK,
+      title: 'Sibling without an assignment rule', position: 1 }
+    const tasks = [placed, sibling]
+    const ticketWork = {
+      pickups: [], cards: [], viewerCanCreateTriggers: true,
+      inactiveAssignments: [{ taskId: TASK, rules: [inactiveRule] }],
+    }
+    return scenario === 'list'
+      ? <BoardListView board={board} epics={[]} filterKey={null} onOpenTask={() => {}}
+          showArchived={false} tasks={tasks} ticketWork={ticketWork} />
+      : <KanbanBoard boardId={BOARD} columns={board.columns} onMoveTask={async () => {}} onOpenTask={() => {}}
+          projectNameById={{}} showProject={false} tasks={tasks} ticketWork={ticketWork} />
+  }
   if (scenario === 'card') {
     // Three stored files, one removed: the server's count is of live files.
     const cardTask = {
@@ -438,10 +454,6 @@ const Scenario = () => {
     } as TaskRecord
     return (
       <div className="p-6" style={{ width: 320 }}>
-        {inactiveRule ? <ColumnStartsWorkBadge pickups={[{
-          agentId: AGENT, agentName: 'Perf agent', columnId: COLUMN_DOING, inactive: true,
-          removed: inactiveRule.removed, triggerId: inactiveRule.id, triggerName: inactiveRule.name,
-        }]} /> : null}
         <DndContext>
           <SortableContext items={[TASK]}>
             <KanbanCard

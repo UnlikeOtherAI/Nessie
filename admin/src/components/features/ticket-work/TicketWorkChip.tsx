@@ -1,6 +1,5 @@
+import { InactiveAssignmentRules } from './InactiveAssignmentRules'
 import { TicketGoalControls } from './TicketGoalControls'
-import { faXmark } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
@@ -206,12 +205,7 @@ export const TicketWorkChip = ({ taskId }: { taskId: string }) => {
       {start.isError ? <p role="alert">{formErrorMessage(start.error, t('detail.fireFailed'))}</p> : null}
       {start.isSuccess && startableTriggers.length > 0 ? <p role="status">{t('detail.ticketStartQueued')}</p> : null}
       {data?.noAssignmentTrigger ? <p className="text-xs">{t('detail.noAssignmentTrigger')}</p> : null}
-      {inactiveTriggers.map((trigger) => (
-        <div className="flex items-center gap-1.5 text-sm" key={trigger.id}>
-          <FontAwesomeIcon aria-hidden icon={faXmark} className="text-[color:var(--danger-text)]" />
-          <span>{trigger.name} · {t(trigger.removed ? 'detail.ticketTriggerRemoved' : 'status.paused')}</span>
-        </div>
-      ))}
+      <InactiveAssignmentRules rules={inactiveTriggers} />
       {delegated.map((record, index) => (
         <div className="flex min-w-0 items-center gap-2.5 rounded-lg border border-[color:var(--sep)] px-3 py-2"
           data-testid="delegated-ticket-work" key={`${record.owner.userId}:${index}`}>

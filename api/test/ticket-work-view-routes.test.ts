@@ -302,8 +302,13 @@ dbTest('an assignment retains its named rule after removal even before work star
     })
     const assigned = await createAssigned()
     const workUrl = (id: string) => `/api/tasks/${id}/work`
+    const boardUrl = `/api/projects/${s.project.id}/boards/${s.board.id}/ticket-work`
+    const readBoard = async () => (await read<BoardTicketWorkRecord>(app, boardUrl)).data
     const result = await read<TaskTicketWorkRecord>(app, workUrl(assigned))
     assert.equal(result.data.inactiveAssignmentTriggers?.[0]?.id, s.paused.id)
+    assert.deepEqual((await readBoard()).inactiveAssignments, [
+      { taskId: assigned, rules: [{ id: s.paused.id, name: 'Original rule', removed: false }] },
+    ])
     assert.equal(await deleteAgentTrigger(prisma, { organizationId: s.organization.id, triggerId: s.paused.id }), true)
     const noRule = await createAssigned()
     await prisma.agentTrigger.create({ data: { agentId: s.reviewer.id, type: 'ticket_changed',
@@ -315,7 +320,10 @@ dbTest('an assignment retains its named rule after removal even before work star
     const none = (await read<TaskTicketWorkRecord>(app, workUrl(noRule))).data
     assert.equal(none.noAssignmentTrigger, true)
     assert.equal(none.startableAssignmentTriggers, undefined)
-    const board = (await read<BoardTicketWorkRecord>(app, `/api/projects/${s.project.id}/boards/${s.board.id}/ticket-work`)).data
+    const board = await readBoard()
+    assert.deepEqual(board.inactiveAssignments, [
+      { taskId: assigned, rules: [{ id: s.paused.id, name: 'Original rule', removed: true }] },
+    ])
     assert.ok(board.pickups.some((rule) => rule.triggerId === s.paused.id && rule.removed && rule.triggerName === 'Original rule'))
     const persisted = await prisma.task.findUniqueOrThrow({ where: { id: assigned } })
     assert.equal(persisted.assigneeAgentId, s.reviewer.id)
@@ -530,6 +538,15 @@ dbTest('members and org admins see delegation without private work or actor meta
     await prisma.agent.update({ where: { id: s.cto.id }, data: {
       visibility: 'private', ownerUserId: s.editor.id, name: 'PRIVATE-CTO-SENTINEL',
     } })
+    const privateRule = await prisma.agentTrigger.create({ data: {
+      agentId: s.cto.id, type: 'ticket_changed', scopeBoardId: s.board.id, scopeProjectId: s.project.id,
+      targetChannelId: s.room.id, config: { boardId: s.board.id, onAssignment: true },
+      name: 'PRIVATE-ASSIGNMENT-SENTINEL', enabled: false, status: 'paused',
+    } })
+    await prisma.task.update({ where: { id: s.working.id }, data: {
+      assigneeAgentId: s.cto.id, assignmentTriggerIds: [privateRule.id],
+    } })
+    const boardUrl = `/api/projects/${s.project.id}/boards/${s.board.id}/ticket-work`
     await prisma.taskEvent.create({ data: { taskId: s.working.id, eventType: 'work_started', payload: {
       workId: s.workingRecord.id, agentId: s.cto.id, triggerId: s.trigger.id,
       status: 'active', reason: null, origin: { kind: 'system' }, by: `agent:${s.cto.id}`,
@@ -542,14 +559,16 @@ dbTest('members and org admins see delegation without private work or actor meta
       assert.deepEqual(response.data.delegated, [{ owner: { userId: s.editor.id, name: 'Ondrej' }, status: 'active' }])
       assert.deepEqual(response.data.history[0]?.delegatedOwner, { userId: s.editor.id, name: 'Ondrej' })
       assert.deepEqual(response.data.history[0]?.byDelegatedOwner, { userId: s.editor.id, name: 'Ondrej' })
-      const board = await read<BoardTicketWorkRecord>(app, `/api/projects/${s.project.id}/boards/${s.board.id}/ticket-work`)
+      const board = await read<BoardTicketWorkRecord>(app, boardUrl)
       assert.equal(board.status, 200)
       assert.deepEqual(board.data.pickups, [])
       assert.deepEqual(board.data.cards, [])
       assert.equal(board.data.delegatedCards?.[0]?.owner.userId, s.editor.id)
       const json = JSON.stringify([response.data, board.data])
       for (const privateValue of [s.cto.id, s.trigger.id, s.workingRecord.id, s.workingRecord.threadId,
-        'PRIVATE-CTO-SENTINEL', 'Triage it.']) assert.ok(!json.includes(privateValue), privateValue)
+        privateRule.id, 'PRIVATE-ASSIGNMENT-SENTINEL', 'PRIVATE-CTO-SENTINEL', 'Triage it.']) {
+        assert.ok(!json.includes(privateValue), privateValue)
+      }
     }
     as(s.editor.id)
     const owner = await read<TaskTicketWorkRecord>(app, `/api/tasks/${s.working.id}/work`)
@@ -557,5 +576,8 @@ dbTest('members and org admins see delegation without private work or actor meta
     assert.equal(owner.data.records[0]?.id, s.workingRecord.id)
     assert.deepEqual(owner.data.delegated, [])
     assert.equal(owner.data.history[0]?.agentName, 'PRIVATE-CTO-SENTINEL')
+    assert.deepEqual((await read<BoardTicketWorkRecord>(app, boardUrl)).data.inactiveAssignments, [{
+      taskId: s.working.id, rules: [{ id: privateRule.id, name: 'PRIVATE-ASSIGNMENT-SENTINEL', removed: false }],
+    }])
   })
 })
