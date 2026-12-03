@@ -24,6 +24,7 @@ import { EXECUTOR_HEARTBEAT_FRESHNESS_MS } from './executor-liveness.js'
 import { getExecutorForManagement } from './executor-records.js'
 import { prepareExecutorPrivateSessionOwner, consumeExecutorPrivateSessionOwner } from './executor-private-session-owner.js'
 import { requireHostSession } from './executor-session-access.js'
+import { localTicketSessionKeysForWithdrawal } from './local-ticket-session-withdrawal.js'
 
 /**
  * The control plane's half of coding-session teardown
@@ -194,7 +195,8 @@ export const closeExecutorCodingSessionsInTransaction = async (
 ): Promise<void> => {
   const executor = await tx.executor.findUnique({
     where: { id: input.executorId },
-    select: { localMcp: true, pairingOwnerUserId: true, scopeKind: true },
+    select: { localMcp: true, pairingOwnerUserId: true, scopeKind: true, organizationId: true,
+      organization: { select: { externalOrgId: true } } },
   })
   if (!executor || executor.scopeKind !== 'private') return
   const actorUserId = executor.pairingOwnerUserId
@@ -206,8 +208,15 @@ export const closeExecutorCodingSessionsInTransaction = async (
   const ownerKeys = new Set(agentIds.map((agentId) => (
     executorCodingSessionOwnerKey(input.executorId, { actorUserId, agentId })
   )))
+  const reported = reportedExecutorCodingSessions(executor.localMcp)
   if (!input.only || 'actorUserId' in input.only) {
-    for (const session of reportedExecutorCodingSessions(executor.localMcp)) ownerKeys.add(session.ownerKey)
+    for (const session of reported) ownerKeys.add(session.ownerKey)
+  } else if (executor.organization.externalOrgId === null) {
+    const runningKeys = new Set(reported.filter(session => session.status !== 'closed')
+      .map(session => session.ownerKey))
+    const ticketKeys = await localTicketSessionKeysForWithdrawal(tx, { executorId: input.executorId,
+      organizationId: executor.organizationId, actorUserId, agentId: input.only.agentId }, runningKeys)
+    for (const key of ticketKeys) ownerKeys.add(key)
   }
   await writeCloseRequests(tx, input.executorId, [...ownerKeys].map((ownerKey) => ({
     ownerKey, reason: input.reason, requestedByUserId: input.requestedByUserId,

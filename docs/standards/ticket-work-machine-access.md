@@ -26,6 +26,10 @@ the run's original authorization and the pairing owner captured on its
 `mcp.call` binding. The command retains the ticket agent as its actor. Session
 lists stay within the ticket namespace, and commands targeting an existing
 session require its recorded computer, owner and ticket context.
+Removing the agent from a local computer also queues closure of its ticket
+sessions there. An unreported session is covered by its original binding.
+After run retention, the work record identifies the session's owner. Restoring
+access leaves the close pending until the computer confirms it.
 
 Each bound machine has its own toolset and ticket coding scope. Capabilities and
 coding roots come from that computer's reviewed descriptor. The agent can select
