@@ -214,7 +214,8 @@ const requireCommsDispatchClaim = async (
     }
     const [endpoint, stream, conversation, grant] = await Promise.all([
       tx.commsEndpoint.findUnique({
-        where: { id: enrolled.id }, select: { id: true, externalAccountId: true, personalOwnerUserId: true, address: true,
+        where: { id: enrolled.id },
+          select: { id: true, externalAccountId: true, personalOwnerUserId: true, address: true,
           status: true, teamId: true, organizationId: true, audience: true,
           mailboxConnection: { select: { status: true, teamId: true } } },
       }),
@@ -251,7 +252,8 @@ const requireCommsDispatchClaim = async (
       if (claim.author?.kind !== 'person' || claim.author.userId !== input.ownerUserId) return false
       const source = await privateOutboxSource(tx, endpoint, input.ownerUserId)
       if (source?.source !== 'mailbox' || source.accountId !== input.connection.id
-        || !await holdsPrivateOutboxClaim(tx, claim.privateOutboxItemId, privateId, input.clientRequestId, input.ownerUserId)) return false
+        || !await holdsPrivateOutboxClaim(tx, claim.privateOutboxItemId, privateId,
+          input.clientRequestId, input.ownerUserId)) return false
     } else if (endpoint.mailboxConnection?.status !== 'active'
       || endpoint.mailboxConnection.teamId !== endpoint.teamId) return false
     if (claim.author?.kind !== 'agent' && !await humanMayDispatchReply(tx, enrolled.id,

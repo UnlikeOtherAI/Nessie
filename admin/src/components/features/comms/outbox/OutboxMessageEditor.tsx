@@ -149,9 +149,11 @@ const OutboxEmail = ({ disabled, editable, item, media, mediaReview, onChange, s
                 disabled={disabled} value={senderId}
                 onChange={(event) => onChange({ ...item.message, senderEndpointId: event.target.value })}>
                 {!sender ? <option disabled value={senderId}>{item.from}</option> : null}
-                {senders.filter(s => !s.privateMailbox).map(({ id, address }) => <option key={id} value={id}>{address}</option>)}
+                {senders.filter(s => !s.privateMailbox).map(({ id, address }) =>
+                  <option key={id} value={id}>{address}</option>)}
                 {senders.some(s => s.privateMailbox) && <optgroup label={comms('audience.onlyYou')}>
-                  {senders.filter(s => s.privateMailbox).map(({ id, address }) => <option key={id} value={id}>{address}</option>)}
+                  {senders.filter(s => s.privateMailbox).map(({ id, address }) =>
+                    <option key={id} value={id}>{address}</option>)}
                 </optgroup>}
               </Select>
               {fromAudience ? <OutboxFromAudiencePill audience={item.fromAudience} label={fromAudience} /> : null}

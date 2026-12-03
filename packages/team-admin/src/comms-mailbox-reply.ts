@@ -185,7 +185,8 @@ const sendCommsMailboxMessage = async (
   if (google?.providerAccountId && (personal || (endpoint.monitorUserId && endpoint.audience === 'team'))) {
     try {
       const outcome = await sendSharedGmailReply(prisma, input, { endpointId: endpoint.id, teamId: endpoint.teamId,
-        privateOutboxItemId: personal ? input.outboxItemId : undefined, connectionId: google.id, ownerId: google.ownerUserId, subjectId: google.providerAccountId,
+        privateOutboxItemId: personal ? input.outboxItemId : undefined,
+          connectionId: google.id, ownerId: google.ownerUserId, subjectId: google.providerAccountId,
           address: endpoint.address,
         revision: google.authorizationRevision, scopes: google.grantedScopes, blocked: google.disabledCapabilities,
         recipient: stream.customerAddress, title: input.reviewedSubject ?? (stream.subject || stream.conversations[0]?.conversation.topic || ''),
@@ -210,7 +211,8 @@ const sendCommsMailboxMessage = async (
         body: signed.text, ...(replyingTo?.rfcMessageId ? { inReplyTo: replyingTo.rfcMessageId } : {}) },
       html: input.openPixelUrl ? withOpenPixel(signed, input.openPixelUrl) : signed.html,
       inlineImages: signed.inlineImages,
-      commsDispatch: { ...(personal ? { privateEndpointId: endpoint.id, privateOutboxItemId: input.outboxItemId } : {}), conversationId: input.conversationId, streamId: input.streamId,
+      commsDispatch: { ...(personal ? { privateEndpointId: endpoint.id, privateOutboxItemId: input.outboxItemId } : {}),
+        conversationId: input.conversationId, streamId: input.streamId,
         ...(input.replyCoverage ? { replyCoverage: input.replyCoverage } : {}),
         sendFenceRevision: input.expectedSendFenceRevision, author: input.author,
         authorizeDraftSend: input.authorizeDraftSend,

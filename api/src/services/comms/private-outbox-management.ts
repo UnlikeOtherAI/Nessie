@@ -1,19 +1,23 @@
 import type { PrismaClient } from '@prisma/client'
-import { personalAssistantHomeKey, type AuthorizedActionContext, type ClientsManagementOperation } from '@nessie/schemas'
+import { personalAssistantHomeKey,
+  type AuthorizedActionContext, type ClientsManagementOperation } from '@nessie/schemas'
 import { listOutboxEmailSenders, OutboxError, outboxAnswerableWhere, updateOutboxItemMessage } from '@nessie/team-admin'
 
 type Outreach = Extract<ClientsManagementOperation['management'], { tool: 'clients_outreach_manage' }>['input']
 type Action = Extract<Outreach, { action: 'outbox_senders' | 'outbox_drafts' | 'outbox_set_sender' }>
 
 /** The management transport has admitted a live requesting person. Private results belong in their own assistant DM. */
-export const privateOutboxManagement = async (db: PrismaClient, actor: AuthorizedActionContext, agentId: string, input: Action) => {
+export const privateOutboxManagement = async (db: PrismaClient, actor: AuthorizedActionContext,
+  agentId: string, input: Action) => {
   const { organizationId, teamId } = actor.tenant
   const userId = actor.actor.actorId
   const channelId = actor.actionContext.channelId
-  if (!teamId || !channelId || actor.actor.actorType !== 'user') throw new OutboxError('OUTBOX_NOT_AUTHORIZED', 'Open your Personal Assistant in the selected team')
+  if (!teamId || !channelId || actor.actor.actorType !== 'user')
+    throw new OutboxError('OUTBOX_NOT_AUTHORIZED', 'Open your Personal Assistant in the selected team')
   const scope = { organizationId, teamId, userId, privateSenders: { kind: 'agent' as const, agentId } }
   const home = await db.channel.findFirst({ where: { id: channelId, organizationId,
-    dmKey: personalAssistantHomeKey(scope), type: 'dm', systemChannelType: 'personal_assistant', deletedAt: null, archivedAt: null,
+    dmKey: personalAssistantHomeKey(scope), type: 'dm', systemChannelType: 'personal_assistant',
+      deletedAt: null, archivedAt: null,
     members: { some: { userId }, every: { userId } }, agentBindings: { some: { agentId, agent: {
       agentKind: 'personal_assistant', systemManaged: true, deletedAt: null } } } }, select: { id: true } })
   if (!home) throw new OutboxError('OUTBOX_NOT_AUTHORIZED', 'Open your Personal Assistant in the selected team')
@@ -31,7 +35,8 @@ export const privateOutboxManagement = async (db: PrismaClient, actor: Authorize
     const senders = await listOutboxEmailSenders(db, scope)
     return { senders: senders.filter(s => s.privateMailbox).map(({ id, address, label }) => ({ id, address, label })) }
   }
-  if (input.previousSignature && !input.signature) throw new OutboxError('OUTBOX_BODY_REQUIRED', 'Supply the replacement signature')
+  if (input.previousSignature && !input.signature)
+    throw new OutboxError('OUTBOX_BODY_REQUIRED', 'Supply the replacement signature')
   return db.$transaction(async tx => {
     const senders = await listOutboxEmailSenders(tx, scope)
     if (!senders.some(s => s.privateMailbox && s.id === input.senderEndpointId))

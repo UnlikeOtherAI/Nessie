@@ -31,7 +31,8 @@ export const startCommsMailboxConversation = async (
       organizationId: input.organizationId, teamId: input.teamId, provider: 'email', status: 'active' },
       include: { mailboxConnection: true, gmailConnection: { select: { ownerUserId: true, teamId: true,
         status: true, providerAccountId: true } } } })
-    if (!endpoint || (!sharedMailboxIsActive(endpoint) && (!input.outboxItemId || !await privateOutboxSource(tx, endpoint, input.author.userId)))
+    if (!endpoint || (!sharedMailboxIsActive(endpoint) &&
+      (!input.outboxItemId || !await privateOutboxSource(tx, endpoint, input.author.userId)))
       || !await input.authorize()) {
       throw new CommsMailboxReplyError(409, 'REPLY_UNAVAILABLE', 'Sending is unavailable')
     }

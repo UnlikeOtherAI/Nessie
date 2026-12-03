@@ -15,6 +15,7 @@ import {
   type OutboxView,
 } from '@nessie/schemas'
 
+import type { OutboxEmailSender } from './outbox-model'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useMutation } from '../../providers/useContentMutation'
 import { customerCommsKeys } from './keys'
@@ -29,7 +30,7 @@ const ROOT = '/api/comms/outbox'
 export const useOutboxEmailSenders = (enabled: boolean) => {
   const api = useApiClient()
   return useQuery({ enabled, queryKey: [...customerCommsKeys.outbox, 'email-senders'],
-    queryFn: () => api.get<{ senders: { id: string; address: string; label: string; signatureAccountId: string; privateMailbox: boolean }[] }>(ROOT + '/email-senders') })
+    queryFn: () => api.get<{ senders: OutboxEmailSender[] }>(ROOT + '/email-senders') })
 }
 
 export const useConversationSalesStage = (conversationId: string, streamId: string) => {
