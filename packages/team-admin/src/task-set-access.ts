@@ -39,11 +39,13 @@ export const getTaskSetForActor = async (
 export const auditTaskSetMutation = (
   tx: Prisma.TransactionClient, actor: AuthorizedActionContext, id: string, action: string,
   triggerDeliveryId?: string,
+  admission?: Prisma.InputJsonObject,
 ) => writeAuditEntryInTransaction(tx, {
   action: `task_set.${action}`, actorId: actor.actor.actorId, actorType: actor.actor.actorType,
   metadata: {
     ...(actor.actionContext.agentCredentialId ? { agentCredentialId: actor.actionContext.agentCredentialId } : {}),
     ...(triggerDeliveryId ? { triggerDeliveryId } : {}),
+    ...admission,
   },
   organizationId: actor.tenant.organizationId, outcome: 'success',
   requestId: actor.actionContext.requestId, resourceId: id, resourceType: 'task_set',
