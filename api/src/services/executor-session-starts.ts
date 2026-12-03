@@ -108,7 +108,8 @@ export const startExecutorSession = async (
     const provider = facts.modelCatalog?.providers[agent]
     const choice = provider?.status === 'listed' && provider.models.find(row =>
       body.model === undefined ? row.isDefault : row.selectable && row.id === body.model)
-    if (!choice || (body.effort && !choice.efforts?.some(entry => entry.level === body.effort && entry.selectable !== false))) {
+    if (!choice || (body.effort && !choice.efforts?.some(entry =>
+      entry.level === body.effort && entry.selectable !== false))) {
       return { launched: null, status: unavailable(body.id, 'model_unavailable') }
     }
   }

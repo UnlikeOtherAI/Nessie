@@ -402,15 +402,20 @@ export const ticketWorkCodingSessions = (
       let catalog: ExecutorCodingModelCatalog | undefined
       const observed: unknown[] = []
       const digest = scope.modelCatalog.configDigest
-      const result = await base.execute(toolName, { managedOnly: true }, providerToolCallId, { ...hooks, onList: (body) => {
-        catalog = freshExecutorCodingModelCatalog(body.modelCatalog, digest)
-        if (!Array.isArray(body.sessions)) return
-        for (const row of body.sessions) {
-          if (!row || typeof row !== 'object' || !recorded.includes(row.sessionId)) continue
-          const { sessionId, agent, model, effort, resolvedModel, lastTurnModel, lastTurnDurationMs, lastTurnCostUsd } = row
-          observed.push({ sessionId, agent, model, effort, resolvedModel, lastTurnModel, lastTurnDurationMs, lastTurnCostUsd })
-        }
-      } })
+      const result = await base.execute(toolName, { managedOnly: true }, providerToolCallId, {
+        ...hooks,
+        onList: (body) => {
+          catalog = freshExecutorCodingModelCatalog(body.modelCatalog, digest)
+          if (!Array.isArray(body.sessions)) return
+          for (const row of body.sessions) {
+            if (!row || typeof row !== 'object' || !recorded.includes(row.sessionId)) continue
+            const { sessionId, agent, model, effort, resolvedModel, lastTurnModel,
+              lastTurnDurationMs, lastTurnCostUsd } = row
+            observed.push({ sessionId, agent, model, effort, resolvedModel, lastTurnModel,
+              lastTurnDurationMs, lastTurnCostUsd })
+          }
+        },
+      })
       refreshed = catalog
       const answer = ticketListAnswer(args, scope, live, catalog, observed)
       return { ...answer, success: result.success,

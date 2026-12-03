@@ -383,7 +383,8 @@ export const loadExecutorReachFacts = async (
             .map((agent) => CODING_AGENT_LABELS[agent]),
           roots: facts.rootNames.filter((root) => !scope || scope.allowedRootNames.includes(root)),
           sessions: reportedOwnSessions(binding, input.agentId, ownDm, scope?.contextId),
-          ...(scope && catalog && structured ? { modelOptions: ticketModelCatalogText(catalog, scope.codingAgents) } : {}),
+          ...(scope && catalog && structured
+            ? { modelOptions: ticketModelCatalogText(catalog, scope.codingAgents) } : {}),
           ...(terminal && facts.terminalCommands === 'commandRules' ? { terminal: true as const } : {}),
         }
       : undefined

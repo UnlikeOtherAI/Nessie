@@ -17,7 +17,9 @@ export type SessionCatalogSidebarHost = {
 
 type CatalogTask = DevTask & { source: NativeSessionSource }
 
-const taskRow = (task: CatalogTask, now: number, currentPath: string, selectedSource: string | null): SidebarMenuItem => {
+const taskRow = (
+  task: CatalogTask, now: number, currentPath: string, selectedSource: string | null,
+): SidebarMenuItem => {
   const identity = { executorId: task.computerId, sessionId: task.id, source: task.source }
   const to = sessionCatalogPath(identity)
   const pending = task.stage === 'attention' ? task.pending : null
