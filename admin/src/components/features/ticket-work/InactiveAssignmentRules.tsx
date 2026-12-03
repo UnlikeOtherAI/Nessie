@@ -8,7 +8,9 @@ export const InactiveAssignmentRules = ({ rules }: { rules?: readonly InactiveAs
   return rules?.map((rule) => (
     <span className="inline-flex min-w-0 items-center gap-1.5 text-xs" data-testid="inactive-assignment-rule" key={rule.id}>
       <FontAwesomeIcon aria-hidden icon={faXmark} className="shrink-0 text-[color:var(--danger-text)]" />
-      <span>{rule.name} · {t(rule.removed ? 'detail.ticketTriggerRemoved' : 'status.paused')}</span>
+      <span className="min-w-0 break-words">
+        {rule.name} · {t(rule.removed ? 'detail.ticketTriggerRemoved' : 'status.paused')}
+      </span>
     </span>
   ))
 }
