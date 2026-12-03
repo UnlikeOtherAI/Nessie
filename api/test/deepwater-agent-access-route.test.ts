@@ -203,6 +203,7 @@ const makeOwnerBootstrapApp = () => {
           agentKind: 'personal_assistant',
           id: personalAssistantId,
           name: 'Personal Assistant',
+          ownerUserId: null,
           role: 'assistant',
           toolPolicy: personalAssistantPolicy,
         }
@@ -252,6 +253,11 @@ const makeOwnerBootstrapApp = () => {
       // The root has held its default channels, so nothing is seeded here.
       count: async () => 1,
     },
+    // The organisation has no connected mail to grant during assistant bootstrap.
+    mailboxConnection: { findMany: async () => [] },
+    mailboxConnectionAgentAccess: { createMany: async () => ({ count: 0 }) },
+    commsConnection: { findMany: async () => [] },
+    gmailMailboxAgentAccess: { createMany: async () => ({ count: 0 }) },
     mcpServerInstance: {
       findFirst: async () => ({ id: connectorId }),
       findMany: async () => [],
