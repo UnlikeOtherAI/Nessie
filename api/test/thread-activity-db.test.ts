@@ -63,9 +63,6 @@ dbTest('thread activity lists entitled followed conversations, pages them in SQL
       role: input.role ?? 'user', content: `message at ${input.minute}`, createdAt: at(input.minute),
       ...(input.withheld ? { basisScopes: { create: { organizationId, scopeType: 'user', scopeId: other } } } : {}),
     } })
-    const follow = (rootMessageId: string) =>
-      prisma.messageThreadFollow.create({ data: { rootMessageId, userId: viewer } })
-
     // A: the latest reply is withheld and the newest is the viewer's own, so the
     // row's activity is the earlier readable reply; the count excludes the withheld one.
     const a = await post(general.thread.id, { minute: 0, userId: viewer })
@@ -83,11 +80,14 @@ dbTest('thread activity lists entitled followed conversations, pages them in SQL
       rootMessageId: c.id, userId: viewer, lastReadAt: at(15), lastReadMessageId: cReply.id,
     } })
     // D..H: plain unread rows to page through.
-    const plain = []
-    for (let index = 0; index < 5; index += 1) {
-      const root = await post(general.thread.id, { minute: 3 + index })
-      plain.push({ root, reply: await post(general.thread.id, { minute: 40 + index, rootMessageId: root.id }) })
-    }
+    const plain = Array.from({ length: 5 }, () => randomUUID())
+    const plainMessage = { threadId: general.thread.id, userId: other, role: 'user' as const }
+    await prisma.message.createMany({ data: plain.map((id, i) => ({
+      ...plainMessage, id, createdAt: at(3 + i), content: `message at ${3 + i}`,
+    })) })
+    await prisma.message.createMany({ data: plain.map((rootMessageId, i) => ({
+      ...plainMessage, rootMessageId, createdAt: at(40 + i), content: `message at ${40 + i}`,
+    })) })
     // Never listed: another team's room, a private room the viewer is not in,
     // only the viewer's own replies, a withheld root, a deleted root.
     const foreign = await post(elsewhere.thread.id, { minute: 4 })
@@ -101,15 +101,15 @@ dbTest('thread activity lists entitled followed conversations, pages them in SQL
     const deletedRoot = await post(general.thread.id, { minute: 8 })
     await post(general.thread.id, { minute: 54, rootMessageId: deletedRoot.id })
     await prisma.message.update({ where: { id: deletedRoot.id }, data: { deletedAt: at(55) } })
-    const followed = [a, b, c, ...plain.map((row) => row.root), foreign, hidden, ownOnly, withheldRoot, deletedRoot]
-    for (const root of followed) await follow(root.id)
+    const followed = [a.id, b.id, c.id, ...plain, foreign.id, hidden.id, ownOnly.id, withheldRoot.id, deletedRoot.id]
+    await prisma.messageThreadFollow.createMany({ data: followed.map(rootMessageId => ({ rootMessageId, userId: viewer })) })
 
     const personDisplays = { resolve: async () => [] } as unknown as LivePersonDisplayResolver
     const list = (input: { cursor?: string; limit?: number; unreadOnly?: boolean } = {}) => listThreadActivity(prisma, {
       organizationId, teamId: team.id, userId: viewer, personDisplays, ...input,
     })
 
-    const expectedOrder = [...plain.map((row) => row.root.id).reverse(), b.id, c.id, a.id]
+    const expectedOrder = [...plain.toReversed(), b.id, c.id, a.id]
     const seen: string[] = []
     let cursor: string | undefined
     let pages = 0
