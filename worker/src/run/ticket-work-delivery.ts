@@ -20,13 +20,15 @@ export const deliveryReceipt = z.object({
   appliedSerial: z.number().int().optional(),
   generation: z.string().optional(),
   reviewKey: z.string().uuid().optional(),
+  reviewSessionId: z.string().optional(),
   reviews: z.record(z.string(), z.object({ turn: z.number().int(), head: sha.nullable(), runId: z.string(),
     key: z.string().optional(), terminal: z.boolean().optional(), policy: z.string().optional(),
     provider: z.string().optional(), model: z.string().optional() })).optional(),
   repository: target.pick({
     sourceId: true, connectionId: true, epochId: true, repositoryId: true, pullNumber: true,
   }).optional(),
-  hold: z.union([decision, z.object({ userId: z.string().uuid(), commentId: z.string().uuid(), at: z.string().datetime() })]).optional(),
+  hold: z.union([decision, z.object({
+    userId: z.string().uuid(), commentId: z.string().uuid(), at: z.string().datetime() })]).optional(),
   approval: target.merge(decision).extend({ reviewerSessionId: z.string(), turn: z.number().int(),
     key: z.string().optional(), policy: z.string().optional(), checks: z.string().optional(),
     reviewEventId: z.string(), releaseCommentId: z.string().optional() }).optional(),
@@ -38,13 +40,15 @@ export type ReviewerPolicy = { provider: 'codex' | 'claude'; model: string; vers
 export const publishedReviewerPolicy = (docs: readonly { role: string; markdown: string; versionId: string }[]) => {
   const identity = docs.find(doc => doc.role === 'identity')
   const declarations = identity?.markdown.split(/\r?\n/).filter(line => line.startsWith('Delivery reviewer:'))
-  const match = declarations?.length === 1 && /^Delivery reviewer: (codex|claude) ([a-zA-Z0-9._-]{1,96})$/.exec(declarations[0]!)
+  const match = declarations?.length === 1
+    && /^Delivery reviewer: (codex|claude) ([a-zA-Z0-9._-]{1,96})$/.exec(declarations[0]!)
   return match && identity ? { provider: match[1] as ReviewerPolicy['provider'], model: match[2]!,
     versionId: identity.versionId } : undefined
 }
 
 export const invalidateReview = (receipt: DeliveryReceipt) => {
   delete receipt.approval
+  delete receipt.reviewSessionId
   receipt.reviewKey = randomUUID()
 }
 
@@ -83,7 +87,8 @@ export const reviewVerdict = (body: Record<string, unknown>, url: string, policy
 }
 
 export const reviewBlocksDelivery = (receipt: DeliveryReceipt, reviewerId: string, head: string, turn: number) =>
-  receipt.reviews?.[reviewerId]?.head !== head || receipt.reviews[reviewerId]?.turn !== turn
+  receipt.reviewSessionId !== reviewerId || receipt.reviews?.[reviewerId]?.head !== head
+  || receipt.reviews[reviewerId]?.turn !== turn
   || !receipt.reviewKey || receipt.reviews[reviewerId]?.key !== receipt.reviewKey
 
 /** A release must still be the requester's original session-authored comment at commit. */

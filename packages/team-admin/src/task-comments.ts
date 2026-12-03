@@ -280,7 +280,8 @@ export const createTaskComment = async (
     if (requesterHold) {
       await lockTicketForWork(tx, task.id)
       if (!actor.userId || !task.projectId
-        || !await canMemberEditProjectBoards(tx, { ...actor, userId: actor.userId, projectId: task.projectId })) return null
+        || !await canMemberEditProjectBoards(tx, { ...actor, userId: actor.userId,
+            projectId: task.projectId })) return null
       const work = await tx.agentTicketWork.findFirst({
         where: { taskId: task.id, startedByUserId: actor.userId, endedAt: null,
           boardResearchAuthorization: { equals: Prisma.DbNull } }, select: { id: true },

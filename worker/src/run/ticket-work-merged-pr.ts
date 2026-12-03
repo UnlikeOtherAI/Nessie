@@ -16,7 +16,7 @@ import {
   loadBoardSourceConnectionContext, lockTicketForWork, moveProjectTaskToColumn, ticketInWorkFlow,
 } from '@nessie/team-admin'
 
-import { reconcileDeliveryRead, reserveDeliveryRead } from './ticket-work-delivery-observation.js'
+import { invalidateDeliveryRead, reconcileDeliveryRead, reserveDeliveryRead } from './ticket-work-delivery-observation.js'
 import { auditDeliveryDecision, invalidateReview, holdRelease, reviewBlocksDelivery, reviewVerdict, ctoReviewEvent, deliveryReceipt, wakeOnMerge, type DeliveryDecision, type DeliveryResult } from './ticket-work-delivery.js'
 import { persistScheduledAgentMessage } from '../control/scheduled-message.js'
 import { resolveTicketAuthorizerPerson } from '../control/ticket-authorizer-people.js'
@@ -130,14 +130,22 @@ export const checkTicketDelivery = async (
     return { success: true, output: 'Delivery is on hold. Keep the ticket in Review until its requester releases the hold.' }
   })
   if (!work.pullRequestUrl) return { success: false, output: 'No GitHub pull request is recorded for the ticket.' }
-  const verdict = deciding && body.sessionId === sessionId ? reviewVerdict(body, work.pullRequestUrl, scope.reviewer) : null
-  if (verdict) await prisma.$transaction(async tx => {
+  const verdict = deciding && body.sessionId === sessionId
+    ? reviewVerdict(body, work.pullRequestUrl, scope.reviewer) : null
+  if (deciding) await prisma.$transaction(async tx => {
     const current = await lockedWork(tx)
     if (!current) return
     const receipt = deliveryReceipt.parse(current.deliveryReceipt ?? {})
+    if (receipt.reviewSessionId !== sessionId) return
+    if (!verdict) {
+      invalidateReview(receipt)
+      await tx.agentTicketWork.update({ where: { id: work.id }, data: { deliveryReceipt: receipt } })
+      return
+    }
     const previous = receipt.reviews?.[sessionId]
     if (previous && (previous.turn > verdict.turn || (previous.turn === verdict.turn && previous.terminal
-      && (!verdict.terminal || previous.head === null || (previous.head === verdict.head && previous.key === verdict.key))))) return
+      && (!verdict.terminal || previous.head === null
+        || (previous.head === verdict.head && previous.key === verdict.key))))) return
     // A terminal finding cannot be contradicted within the same turn. A new request supplies a fresh review key.
     const conflict = previous?.terminal && previous.turn === verdict.turn
     const observation = { ...verdict, runId: scope.runId, head: conflict ? null : verdict.head }
@@ -163,10 +171,7 @@ export const checkTicketDelivery = async (
   const serial = await reserveDeliveryRead(prisma, work.id)
   if (!serial) return
   const readback = await readTicketPullRequest(connection, source, { ...work, pullRequestUrl: work.pullRequestUrl },
-    deps.publicUrl, deps.readGitHub)
-  if (!readback) return { success: false, output: 'GitHub did not confirm this ticket, repository, or PR targeting main.' }
-  const { pr, target, merge } = readback
-  const turn = verdict?.head === target.head ? verdict.turn : null
+    deps.publicUrl, deps.readGitHub).catch(() => undefined)
   const currentReceipt = async (tx: Prisma.TransactionClient) => {
     const current = await lockedWork(tx)
     if (!current || await doneColumnFor(tx, current) !== columnId) return null
@@ -176,11 +181,25 @@ export const checkTicketDelivery = async (
     const receipt = deliveryReceipt.parse(current.deliveryReceipt ?? {})
     return { current, receipt }
   }
+  if (!readback) {
+    await prisma.$transaction(async tx => {
+      const state = await currentReceipt(tx)
+      if (state && invalidateDeliveryRead(state.receipt, serial)) await tx.agentTicketWork.update({
+        where: { id: work.id }, data: { deliveryReceipt: state.receipt },
+      })
+    })
+    return { success: false, output: 'GitHub did not confirm this ticket, repository, or PR targeting main.' }
+  }
+  const { pr, target, merge } = readback
+  const turn = verdict?.head === target.head ? verdict.turn : null
   const checked = await prisma.$transaction(async tx => {
     const state = await currentReceipt(tx)
     if (!state) return { success: false, message: 'Ticket or GitHub authority changed. Read the ticket again.' }
     const { current, receipt } = state
     if (!reconcileDeliveryRead(receipt, readback, serial)) {
+      if (invalidateDeliveryRead(receipt, serial)) await tx.agentTicketWork.update({
+        where: { id: work.id }, data: { deliveryReceipt: receipt },
+      })
       return { success: false, message: 'A newer GitHub read or a different repository superseded this check.' }
     }
     if (merge) {
@@ -219,7 +238,8 @@ export const checkTicketDelivery = async (
         delete receipt.hold
       }
       receipt.approval = { ...attribution, at: new Date().toISOString(), ...target, reviewEventId,
-        reviewerSessionId: sessionId, turn, key: receipt.reviewKey, policy: scope.reviewer.versionId, checks: readback.checks.proof,
+        reviewerSessionId: sessionId, turn, key: receipt.reviewKey, policy: scope.reviewer.versionId,
+        checks: readback.checks.proof,
         ...(releaseCommentId ? { releaseCommentId } : {}) }
       await auditDeliveryDecision(tx, scope, 'authorize_merge', { ...receipt.approval,
         ...(releaseCommentId ? { releasedByUserId: current.startedByUserId } : {}) })
@@ -228,7 +248,8 @@ export const checkTicketDelivery = async (
     }
     const approval = receipt.approval
     if (!merge || receipt.hold || !approval || Date.parse(merge.mergedAt) < Date.parse(approval.at)
-      || approval.key !== receipt.reviewKey || approval.policy !== scope.reviewer.versionId || approval.checks !== readback.checks.proof
+      || approval.key !== receipt.reviewKey || approval.policy !== scope.reviewer.versionId
+      || approval.checks !== readback.checks.proof
       || approval.head !== target.head || approval.reviewEventId !== reviewEventId
       || approval.reviewerSessionId !== sessionId || approval.turn !== turn) return { success: false, message: 'Delivery remains in Review. The merge needs your prior authorization for this exact reviewed head and no outstanding hold.' }
     return { approval }
@@ -241,10 +262,12 @@ export const checkTicketDelivery = async (
   }, undefined, {
     workId: work.id, evidence: { ...merge, reviewedHead: target.head, reviewerSessionId: sessionId,
       reviewTurn: approval.turn, reviewerPolicyVersion: approval.policy!, checks: approval.checks!,
-      reviewerProvider: scope.reviewer!.provider, reviewerModel: scope.reviewer!.model, authorizedByRunId: approval.runId, completedByRunId: scope.runId },
+      reviewerProvider: scope.reviewer!.provider, reviewerModel: scope.reviewer!.model,
+      authorizedByRunId: approval.runId, completedByRunId: scope.runId },
     beforeMove: async tx => {
       const state = await currentReceipt(tx)
-      if (!state || state.receipt.reviewKey !== approval.key || state.receipt.approval?.checks !== approval.checks
+      if (!state || state.receipt.appliedSerial !== state.receipt.readSerial
+        || state.receipt.reviewKey !== approval.key || state.receipt.approval?.checks !== approval.checks
         || reviewBlocksDelivery(state.receipt, sessionId, target.head, approval.turn)
         || state.current.task.status !== 'review' || state.current.awaitingAnswerAt || state.receipt.hold
         || state.receipt.approval?.at !== approval.at || state.receipt.approval.runId !== approval.runId

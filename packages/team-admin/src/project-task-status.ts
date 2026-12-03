@@ -23,7 +23,8 @@ export const isArchivedProjectTaskStatus = (status: TaskStatus): boolean =>
 export const requiresTicketDelivery = async (tx: Prisma.TransactionClient, taskId: string,
   origin: TaskEventOrigin | undefined): Promise<boolean> => {
   await lockTicketForWork(tx, taskId)
-  const work = { taskId, status: { in: [...TICKET_WORK_LIVE_STATUSES] }, boardResearchAuthorization: { equals: Prisma.DbNull } }
+  const work = { taskId, status: { in: [...TICKET_WORK_LIVE_STATUSES] },
+    boardResearchAuthorization: { equals: Prisma.DbNull } }
   if (origin?.kind === 'agent') {
     return await tx.agentTicketWork.count({ where: { ...work,
       OR: [{ pullRequestUrl: { startsWith: 'https://github.com/', mode: 'insensitive' } },
