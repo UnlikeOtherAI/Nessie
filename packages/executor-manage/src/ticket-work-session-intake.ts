@@ -1,8 +1,9 @@
-import type { Prisma } from '@prisma/client'
+import { Prisma } from '@prisma/client'
 import { enqueueQueueJob, executorLocalMcpObservationIsFresh, TICKET_QUESTION_AWAITING_REPORT } from '@nessie/db'
 import {
   codingSessionReportIsComplete,
   EXECUTOR_CODING_SESSIONS_MCP_SERVER_NAME,
+  ExecutorLocalMcpReportSchema,
   TICKET_WORK_LIVE_STATUSES,
   TICKET_WORK_SESSION_TOPIC,
   type ExecutorCodingSessionSummary,
@@ -39,10 +40,9 @@ import { forgetTicketWorkSessionsInTransaction } from './ticket-work-session-rel
  *   that began and ended between two reports (`waiting_for_input` turn 3, then turn 4) wakes
  *   exactly once, and a slow one (`working` turn 4, then `waiting_for_input` turn 4) too;
  * - it entered `interrupted` or `failed`, or reports itself `closed`;
- * - it is missing from a report that has the field, having been in the last report that had
- *   it: closed. A report at its row cap may have left it out, so there a missing session is
- *   unknown, not closed; and a report without the field infers nothing at all — nor does it
- *   erase what the last one said (`withLastKnownCodingSessions`).
+ * - a previously listed session is missing from a complete report: closed. A partial scan may
+ *   leave it out, so retain closure evidence on the work record until the machine can settle it.
+ *   A report without the field infers nothing (`withLastKnownCodingSessions`).
  *
  * A closed session leaves the record's live set (`sessionIds`) at once, so the next kickoff's
  * state block and the ticket's coding tools never name it, and the pool dispatcher is enqueued:
@@ -80,6 +80,7 @@ export const ticketWorkSessionWakes = (input: {
   nextComplete: boolean
   observed: ReadonlyMap<string, number>
   previous: readonly ExecutorCodingSessionSummary[]
+  previouslySeenOpen?: ReadonlyMap<string, number | null>
 }): { closed: string[]; wakes: TicketWorkSessionWake[] } => {
   const closed: string[] = []
   const wakes: TicketWorkSessionWake[] = []
@@ -90,20 +91,21 @@ export const ticketWorkSessionWakes = (input: {
   for (const sessionId of input.named) {
     const was = before.get(sessionId)
     const now = after.get(sessionId)
+    const remembered = input.previouslySeenOpen?.get(sessionId)
     const lastKnownTurn = now?.turn ?? was?.turn ?? input.observed.get(sessionId) ?? 0
     if (!now) {
       // Only a session this machine listed can go missing from it, and only from a list
       // that could have held it.
-      if (was && was.status !== 'closed' && complete) {
+      if (complete && (was ? was.status !== 'closed' : remembered !== undefined)) {
         closed.push(sessionId)
-        wakes.push({ sessionId, status: 'closed', turn: lastKnownTurn })
+        wakes.push({ sessionId, status: 'closed', turn: was?.turn ?? remembered ?? lastKnownTurn })
       }
       continue
     }
     if (now.status === 'closed') {
       if (was?.status !== 'closed') {
         closed.push(sessionId)
-        wakes.push({ sessionId, status: 'closed', turn: lastKnownTurn })
+        wakes.push({ sessionId, status: 'closed', turn: now.turn ?? was?.turn ?? remembered ?? lastKnownTurn })
       }
       continue
     }
@@ -135,6 +137,37 @@ const numberMap = (value: Prisma.JsonValue | null | undefined): Map<string, numb
 const reportedSessionsOrNull = (report: ExecutorLocalMcpReport): readonly ExecutorCodingSessionSummary[] | null =>
   report.find((status) => status.server === EXECUTOR_CODING_SESSIONS_MCP_SERVER_NAME)?.codingSessions ?? null
 
+// A server-owned entry beside the origins. It carries no question or status and never enters localMcp.
+const OMITTED_SESSIONS = 'heartbeatOmittedSessions'
+type OmittedSession = { ownerKey: string; observedAt: string; turn: number | null }
+
+const omittedSessionsOf = (origins: Prisma.JsonValue): Record<string, OmittedSession> => {
+  const entries = origins && typeof origins === 'object' && !Array.isArray(origins) ? origins[OMITTED_SESSIONS] : null
+  if (!entries || typeof entries !== 'object' || Array.isArray(entries)) return {}
+  return Object.fromEntries(Object.entries(entries).filter((entry): entry is [string, OmittedSession] => {
+    const [, row] = entry
+    return row !== null && typeof row === 'object' && !Array.isArray(row) && typeof row.ownerKey === 'string'
+      && typeof row.observedAt === 'string' && (row.turn === null || typeof row.turn === 'number')
+  }))
+}
+
+/** Merge this machine's changes, retaining evidence only for IDs still on the ticket. */
+const saveOmittedSessions = async (
+  tx: Prisma.TransactionClient, workId: string, added: Record<string, OmittedSession>, removed: string[],
+): Promise<void> => {
+  if (!removed.length && !Object.keys(added).length) return
+  await tx.$executeRaw`
+    UPDATE agent_ticket_work
+    SET session_origins = (session_origins - ${OMITTED_SESSIONS}::text) || COALESCE((
+      SELECT jsonb_build_object(${OMITTED_SESSIONS}::text, jsonb_object_agg(entry.key, entry.value))
+      FROM jsonb_each((COALESCE(session_origins->${OMITTED_SESSIONS}::text, '{}'::jsonb) - ${removed}::text[])
+        || ${JSON.stringify(added)}::jsonb) AS entry
+      WHERE entry.key = ANY(session_ids)
+      HAVING count(*) > 0
+    ), '{}'::jsonb)
+    WHERE id = ${workId}::uuid`
+}
+
 /**
  * The report to store: this one, except that a bridge entry which did not carry its sessions —
  * its probe failed this time — keeps the sessions the last report that had them listed, with that
@@ -165,15 +198,25 @@ const intakeSessionReport = async (
 ): Promise<void> => {
   const next = reportedSessionsOrNull(input.localMcp)
   if (next === null) return
-  const previous = reportedExecutorCodingSessions(input.previousLocalMcp)
+  const bridge = input.localMcp.find(entry => entry.server === EXECUTOR_CODING_SESSIONS_MCP_SERVER_NAME)
+  const observedAt = bridge && Date.parse(bridge.observedAt)
+  const freshQuestions = bridge?.available && executorLocalMcpObservationIsFresh(observedAt, input.now)
+  const nextComplete = codingSessionReportIsComplete(bridge)
+  const previousBridge = ExecutorLocalMcpReportSchema.safeParse(input.previousLocalMcp).data
+    ?.find(entry => entry.server === EXECUTOR_CODING_SESSIONS_MCP_SERVER_NAME)
+  const previous = previousBridge?.codingSessions ?? []
   const seen = new Set([...previous, ...next].map((session) => session.sessionId))
-  if (seen.size === 0) return
+  if (seen.size === 0 && !nextComplete) return
+  const listed = new Set(next.map(session => session.sessionId))
   const executor = await tx.executor.findUnique({ where: { id: input.executorId }, select: { organizationId: true } })
   if (!executor) return
   const records = await tx.agentTicketWork.findMany({
     where: {
       organizationId: executor.organizationId,
-      sessionIds: { hasSome: [...seen] },
+      OR: [
+        ...(seen.size ? [{ sessionIds: { hasSome: [...seen] } }] : []),
+        ...(nextComplete ? [{ sessionOrigins: { path: [OMITTED_SESSIONS], not: Prisma.AnyNull } }] : []),
+      ],
       status: { in: [...TICKET_WORK_LIVE_STATUSES] },
     },
     select: {
@@ -182,39 +225,49 @@ const intakeSessionReport = async (
       sessionOrigins: true, taskId: true, triggerId: true,
     },
   })
-  const bridge = input.localMcp.find(entry => entry.server === EXECUTOR_CODING_SESSIONS_MCP_SERVER_NAME)
-  const observedAt = bridge && Date.parse(bridge.observedAt)
-  const freshQuestions = bridge?.available && executorLocalMcpObservationIsFresh(observedAt, input.now)
-  const nextComplete = codingSessionReportIsComplete(bridge)
   let closedAny = false
   for (const record of records) {
     const origins = ticketWorkSessionOriginsOf(record.sessionOrigins)
+    const omitted = omittedSessionsOf(record.sessionOrigins)
     // Each session's own owner key on this machine — its machine and policy as recorded when it
     // started (`session_origins`), else the record's: one started on another machine, or listed
     // under any other owner, is not this report's to speak for.
     const expected = new Map<string, string>()
     for (const sessionId of record.sessionIds) {
       const origin = origins[sessionId]
-      const owner = await ticketWorkSessionOwner(tx, origin, record)
       const elsewhere = (origin?.executorId ?? record.executorId) !== input.executorId
-      if (!seen.has(sessionId) || elsewhere || !owner) continue
+      if (elsewhere || (!seen.has(sessionId) && !omitted[sessionId])) continue
+      const owner = await ticketWorkSessionOwner(tx, origin, record)
+      if (!owner) continue
       expected.set(sessionId, executorCodingSessionOwnerKey(input.executorId, owner))
     }
     if (expected.size === 0) continue
     const own = (sessions: readonly ExecutorCodingSessionSummary[]) =>
       sessions.filter((session) => expected.get(session.sessionId) === session.ownerKey)
+    const ownNext = own(next)
+    const ownPrevious = own(previous)
+    const listedByOwner = new Set(ownNext.map(row => row.sessionId))
+    const remembered = new Map<string, number | null>()
+    for (const [sessionId, ownerKey] of expected) {
+      const row = omitted[sessionId]
+      if (row?.ownerKey === ownerKey && observedAt !== undefined && observedAt > Date.parse(row.observedAt)) {
+        remembered.set(sessionId, row.turn)
+      }
+    }
     const { closed, wakes } = ticketWorkSessionWakes({
-      named: new Set(expected.keys()),
-      next: own(next),
+      // A foreign listing for the same ID is inconclusive, even on a complete scan.
+      named: new Set([...expected.keys()].filter(id => !listed.has(id) || listedByOwner.has(id))),
+      next: ownNext,
       nextComplete,
       observed: numberMap(record.lastObservedTurn),
-      previous: own(previous),
+      previous: ownPrevious,
+      previouslySeenOpen: remembered,
     })
     // A retained report may still show the same request after the old dispatch,
     // pending kickoff or unstarted run was withdrawn. A fresh probe is the retry
     // signal even when the original queue job has already completed or died.
     if (freshQuestions && record.triggerId) {
-      for (const row of own(next)) {
+      for (const row of ownNext) {
         if (row.status !== 'working' || !row.ticketQuestionId || row.turn === undefined
           || wakes.some(wake => wake.sessionId === row.sessionId && wake.questionId === row.ticketQuestionId)) continue
         const key = `session:${row.sessionId}:${row.turn}:${row.ticketQuestionId}`
@@ -237,6 +290,18 @@ const intakeSessionReport = async (
       })
     }
     await forgetTicketWorkSessionsInTransaction(tx, { sessionIds: closed, workId: record.id })
+    const removed = [...closed, ...ownNext.map(row => row.sessionId)].filter(id => omitted[id])
+    const added: Record<string, OmittedSession> = {}
+    if (previousBridge) {
+      for (const row of ownPrevious) {
+        if (row.status === 'closed' || listedByOwner.has(row.sessionId) || closed.includes(row.sessionId)) continue
+        const saved = omitted[row.sessionId]
+        if (saved?.ownerKey === row.ownerKey
+          && Date.parse(saved.observedAt) >= Date.parse(previousBridge.observedAt)) continue
+        added[row.sessionId] = { ownerKey: row.ownerKey, observedAt: previousBridge.observedAt, turn: row.turn ?? null }
+      }
+    }
+    await saveOmittedSessions(tx, record.id, added, removed)
     closedAny ||= closed.length > 0
   }
   if (closedAny) await enqueueTicketWorkSweep(tx, input.now)
