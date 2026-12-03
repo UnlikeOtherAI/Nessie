@@ -9701,7 +9701,16 @@ model PolicyBinding {
   @@map("policy_bindings")
 }
 
+enum DocumentPublicationOutcome {
+  published
+  changed
+  denied
+  missing
+  review_required
+}
+
 model ApprovalRequest {
+  documentPublicationOutcome DocumentPublicationOutcome? @map("document_publication_outcome")
   /// Durable effect intent committed with the decision; never exposed by presenters.
   effectActorContext      Json?                  @map("effect_actor_context")
   effectCompletedAt       DateTime?              @map("effect_completed_at")

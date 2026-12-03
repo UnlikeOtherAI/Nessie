@@ -1,10 +1,10 @@
 import { randomUUID } from 'node:crypto'
 
-import type { ApprovalRequest, Prisma, PrismaClient } from '@prisma/client'
+import type { ApprovalRequest, DocumentPublicationOutcome, Prisma, PrismaClient } from '@prisma/client'
 
 import { writeAuditEntry } from '@nessie/db'
 import { createApprovalUserAlerts, isJsonRecord } from '@nessie/runtime'
-import { approvalDisplayAction, type ApprovalAction, type AuthorizedActionContext } from '@nessie/schemas'
+import { APPROVAL_ACTIONS, approvalDisplayAction, type ApprovalAction, type AuthorizedActionContext } from '@nessie/schemas'
 
 /**
  * How long an approval stands before it expires, by who is waiting on the
@@ -253,6 +253,8 @@ export const mapApprovalRequest = (approval: {
   resolvedAt: Date | null
   resolution: string | null
   resolutionNote: string | null
+  effectCompletedAt?: Date | null
+  documentPublicationOutcome?: DocumentPublicationOutcome | null
   requiredApproverRole: string | null
   toolName: string | null
   continuationToken: string
@@ -278,6 +280,9 @@ export const mapApprovalRequest = (approval: {
   resolvedAt: approval.resolvedAt?.toISOString() ?? null,
   resolution: approval.resolution,
   resolutionNote: approval.resolutionNote,
+  ...(approval.documentPublicationOutcome ? { documentPublicationOutcome: approval.documentPublicationOutcome }
+    : approval.action === APPROVAL_ACTIONS.knowledgePagePublishV2 && approval.status === 'approved' && approval.effectCompletedAt === null
+      ? { documentPublicationOutcome: 'processing' as const } : {}),
   requiredApproverRole: approval.requiredApproverRole,
   toolName: approval.toolName,
   expiresAt: approval.expiresAt.toISOString(),
