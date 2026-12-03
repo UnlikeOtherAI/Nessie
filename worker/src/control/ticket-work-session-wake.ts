@@ -143,7 +143,7 @@ export const dispatchTicketWorkSession = async (
   if (refusal || !config.success) {
     await settleTicketDelivery(prisma, {
       base, decision: { kind: 'skip', reason: refusal ?? 'config_invalid', source: 'session' }, dedupeKey,
-      triggerId: trigger.id, ...retry,
+      triggerId: trigger.id, resumeQuestion: Boolean(wake.questionId), ...retry,
     })
     return
   }

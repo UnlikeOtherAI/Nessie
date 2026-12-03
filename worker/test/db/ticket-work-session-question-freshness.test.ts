@@ -3,6 +3,8 @@ import { randomUUID } from 'node:crypto'
 import { drainPendingThreadMessages, TICKET_QUESTION_AWAITING_REPORT } from '@nessie/db'
 import { bridgeReport, enableTicketQuestionWakeGrant } from '../../../packages/team-admin/test/standing-policy-binding-fixture.js'
 import { revalidateClaimedTicketQuestions } from '../../src/run/execute/ticket-question-kickoff.js'
+import { dispatchTicketWorkSession } from '../../src/control/ticket-work-session-wake.js'
+import { localFixtureAdmission } from '../../test-harness/local-human-authority.js'
 import { runDatabaseTest } from './support.js'
 import { drainSessionJobs, finishRuns, reportFrom, sessionJobs, withMachinesWorld, workingTicket } from './ticket-work-machines-fixture.js'
 
@@ -64,6 +66,11 @@ for (const stage of ['dispatch', 'pending', 'claimed', 'pending folded', 'claime
       await dispatch()
       const after = await delivery()
       if (previousDelivery) assert.equal(after.id, previousDelivery)
+      if (stage !== 'cleared') {
+        await dispatchTicketWorkSession(prisma, {
+          workId, sessionId, organizationId: world.organizationId, questionId, turn: 3, status: 'working',
+        }, { retry: { reuseDeliveryId: after.id, retryCount: 1 }, humanAuthorityAdmission: localFixtureAdmission(prisma) })
+      }
       assert.equal(after.status, stage === 'cleared' ? 'skipped' : 'delivered')
       assert.equal(await wakes(), initial + Number(folded) + Number(stage !== 'cleared'))
       assert.equal(await prisma.message.count({ where: { threadId, metadata: {
