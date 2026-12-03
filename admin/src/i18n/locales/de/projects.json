@@ -1,4 +1,18 @@
 {
+  "boardSharing": {
+    "title": "Freigabe",
+    "intro": "Gib dieses Board für ein anderes Team frei, dem du angehörst. Nur das ursprüngliche Team kann die Freigabe ändern.",
+    "team": "Team",
+    "choose": "Team auswählen",
+    "access": "Zugriff",
+    "none": "Kein Zugriff",
+    "read": "Darf ansehen",
+    "write": "Darf bearbeiten",
+    "empty": "Du gehörst keinem weiteren Team an.",
+    "received": "Für dieses Team freigegebene Boards",
+    "unavailable": "Dieses freigegebene Board ist nicht verfügbar.",
+    "conflict": "Das Ticket konnte nicht gespeichert werden. Öffne es erneut, um die aktuelle Version zu sehen."
+  },
   "createDialog": {
     "title": "Projekt erstellen",
     "name": "Name",

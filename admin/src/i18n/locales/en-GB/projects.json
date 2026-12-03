@@ -1,4 +1,18 @@
 {
+  "boardSharing": {
+    "title": "Sharing",
+    "intro": "Share this live board with another team you belong to. Only the original team can change sharing.",
+    "team": "Team",
+    "choose": "Choose a team",
+    "access": "Access",
+    "none": "No access",
+    "read": "Can view",
+    "write": "Can edit",
+    "empty": "You have no other teams to share with.",
+    "received": "Boards shared with this team",
+    "unavailable": "This shared board is unavailable.",
+    "conflict": "Could not save this ticket. Reopen it to see its current version."
+  },
   "createDialog": {
     "title": "Create a project",
     "name": "Name",

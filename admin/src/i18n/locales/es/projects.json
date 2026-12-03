@@ -1,4 +1,18 @@
 {
+  "boardSharing": {
+    "title": "Compartir",
+    "intro": "Comparte este tablero con otro equipo al que pertenezcas. Solo el equipo original puede cambiar el acceso.",
+    "team": "Equipo",
+    "choose": "Elige un equipo",
+    "access": "Acceso",
+    "none": "Sin acceso",
+    "read": "Puede ver",
+    "write": "Puede editar",
+    "empty": "No perteneces a ningún otro equipo.",
+    "received": "Tableros compartidos con este equipo",
+    "unavailable": "Este tablero compartido no está disponible.",
+    "conflict": "No se pudo guardar el ticket. Vuelve a abrirlo para ver la versión actual."
+  },
   "createDialog": {
     "title": "Crear un proyecto",
     "name": "Nombre",

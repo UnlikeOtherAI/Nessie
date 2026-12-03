@@ -38,7 +38,8 @@
   "boardSettings": {
     "title": "Bordinstellingen",
     "text": [
-      "Open een bord en kies <strong>Configureren</strong> → <strong>Bordinstellingen…</strong>. De tabbladen zijn <strong>Algemeen</strong>, <strong>Kolommen</strong>, <strong>Volgers</strong>, <strong>Labels</strong>, <strong>Typen</strong> en <strong>Gekoppelde bronnen</strong>. Op <strong>Algemeen</strong> hernoem je het bord, wijzig je het pictogram en kies je <strong>Als standaard instellen</strong> om het het bord te maken waarop het project opent."
+      "Open een bord en kies <strong>Configureren</strong> → <strong>Bordinstellingen…</strong>. De tabbladen zijn <strong>Algemeen</strong>, <strong>Kolommen</strong>, <strong>Volgers</strong>, <strong>Labels</strong>, <strong>Typen</strong> en <strong>Gekoppelde bronnen</strong>. Op <strong>Algemeen</strong> hernoem je het bord, wijzig je het pictogram en kies je <strong>Als standaard instellen</strong> om het het bord te maken waarop het project opent.",
+      "Kies in de deelinstellingen van het bord een ander team waarvan je lid bent en sla de lees- of bewerkrechten op. Het team vindt het bord in de projectlijst. Alleen het oorspronkelijke team kan de toegang wijzigen of intrekken."
     ]
   },
   "columns": {

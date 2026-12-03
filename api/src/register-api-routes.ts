@@ -53,6 +53,8 @@ import { registerAuditLogRoutes } from './routes/audit-log.js'
 import { registerAuthRoutes } from './routes/auth.js'
 import { registerUoaRevocationRoutes } from './routes/uoa-revocations.js'
 import { registerBillingRoutes } from './routes/billing.js'
+import { registerBoardSharingRoutes } from './routes/board-sharing.js'
+import { registerSharedBoardRoutes } from './routes/shared-boards.js'
 import { registerBoardRoutes } from './routes/boards.js'
 import { registerBoardWatcherRoutes } from './routes/board-watchers.js'
 import { registerTaskFieldRoutes } from './routes/task-fields.js'
@@ -448,6 +450,8 @@ export const registerApiRoutes = (
   registerExternalAgentRoutes(app, deps)
   registerProjectRoutes(app, deps)
   registerBoardRoutes(app, deps)
+  registerBoardSharingRoutes(app, deps)
+  registerSharedBoardRoutes(app, deps)
   registerBoardWatcherRoutes(app, deps)
   registerTaskFieldRoutes(app, deps)
   registerTaskLabelRoutes(app, deps)

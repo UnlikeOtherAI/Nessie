@@ -38,7 +38,8 @@
   "boardSettings": {
     "title": "Tábla beállításai",
     "text": [
-      "Nyisson meg egy táblát, és válassza a <strong>Konfigurálás</strong> → <strong>Tábla beállításai…</strong> menüpontot. A lapjai: <strong>Általános</strong>, <strong>Oszlopok</strong>, <strong>Figyelők</strong>, <strong>Címkék</strong>, <strong>Típusok</strong> és <strong>Csatlakoztatott források</strong>. Az <strong>Általános</strong> lapon átnevezheti a táblát, megváltoztathatja az ikonját, és az <strong>Alapértelmezetté tétel</strong> gombbal azt állíthatja be, amelyen a projekt megnyílik."
+      "Nyisson meg egy táblát, és válassza a <strong>Konfigurálás</strong> → <strong>Tábla beállításai…</strong> menüpontot. A lapjai: <strong>Általános</strong>, <strong>Oszlopok</strong>, <strong>Figyelők</strong>, <strong>Címkék</strong>, <strong>Típusok</strong> és <strong>Csatlakoztatott források</strong>. Az <strong>Általános</strong> lapon átnevezheti a táblát, megváltoztathatja az ikonját, és az <strong>Alapértelmezetté tétel</strong> gombbal azt állíthatja be, amelyen a projekt megnyílik.",
+      "A tábla megosztási beállításaiban válassz egy másik csapatot, amelynek tagja vagy, és mentsd a megtekintési vagy szerkesztési jogosultságot. A csapat a projektjegyzékben találja meg a táblát. Csak az eredeti csapat módosíthatja vagy vonhatja vissza a hozzáférést."
     ]
   },
   "columns": {

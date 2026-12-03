@@ -5,7 +5,9 @@ import type { ProjectDirectoryDisplayEntry } from '@nessie/schemas'
 
 import { DataTable } from '../../components/shared/DataTable'
 import { EmptyState } from '../../components/shared/EmptyState'
-import { PageBody, PageFooter } from '../../components/shared/PageBody'
+import { useReceivedBoards } from '../../facades/boards/sharing'
+import { projectBoardName } from '../../facades/boards/board-name-presentation'
+import { PageBody, PageFooter, Section } from '../../components/shared/PageBody'
 import { PaginationFooter } from '../../components/shared/PaginationFooter'
 import { QueryState } from '../../components/shared/QueryState'
 import { ProjectLockMarker } from '../../components/shared/RoomVisibilityGlyph'
@@ -19,7 +21,7 @@ import { useAuthSession } from '../../providers/AuthSessionProvider'
  * ("Browse all projects").
  *
  * A project the viewer is not in shows its name, description and members only
- * — the server sends nothing else for it (`ProjectDirectoryEntrySchema`) — so a
+ * â€” the server sends nothing else for it (`ProjectDirectoryEntrySchema`) â€” so a
  * person can see it exists and whom to ask to be added. There are no modify
  * controls on this page at all; a project the viewer may open links to itself.
  */
@@ -31,6 +33,7 @@ export const ProjectDirectoryPage = () => {
   const navigate = useOpenRoute()
   const { t: commonT } = useTranslation('common')
   const directoryQuery = useProjectDirectory()
+  const received = useReceivedBoards()
 
   return (
     <div className="flex h-full min-h-0 flex-col">
@@ -48,6 +51,13 @@ export const ProjectDirectoryPage = () => {
         </div>
       ) : null}
       <PageBody>
+        {received.isError ? <p role="alert">{t('boardSharing.unavailable')}</p> : null}
+        {received.data?.length && !received.isError ? <Section title={t('boardSharing.received')}>
+          <DataTable expandable={false} rowActionLabel={board => projectBoardName(board, t)} columns={[{ key: 'board', header: t('taskDialog.board'), render: board => projectBoardName(board, t) },
+            { key: 'access', header: t('boardSharing.access'), render: board => t(board.access === 'write' ? 'boardSharing.write' : 'boardSharing.read') }]}
+            label={t('boardSharing.received')} rows={received.data} rowKey={board => board.id}
+            onRowClick={board => void navigate(`/projects/shared-boards/${board.id}`)} />
+        </Section> : null}
         <QueryState
           errorLabel={t('directory.error')}
           loadingLabel={t('directory.loading')}

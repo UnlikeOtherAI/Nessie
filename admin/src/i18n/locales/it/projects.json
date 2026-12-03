@@ -1,4 +1,18 @@
 {
+  "boardSharing": {
+    "title": "Condivisione",
+    "intro": "Condividi questa bacheca con un altro team di cui fai parte. Solo il team di origine può modificare la condivisione.",
+    "team": "Team",
+    "choose": "Scegli un team",
+    "access": "Accesso",
+    "none": "Nessun accesso",
+    "read": "Può visualizzare",
+    "write": "Può modificare",
+    "empty": "Non fai parte di altri team.",
+    "received": "Bacheche condivise con questo team",
+    "unavailable": "Questa bacheca condivisa non è disponibile.",
+    "conflict": "Impossibile salvare il ticket. Riaprilo per vedere la versione attuale."
+  },
   "createDialog": {
     "title": "Crea un progetto",
     "name": "Nome",

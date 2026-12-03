@@ -1,0 +1,38 @@
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import type { BoardColumnRecord, BoardRecord, BoardTaskRecord, ResourceShareAccess, TaskPriority } from '@nessie/schemas'
+import { useApiClient } from '../../providers/ApiClientProvider'
+import { useMutation } from '../../providers/useContentMutation'
+
+export type TeamChoice = { organizationId: string; teamId: string; orgName?: string; label: string; access: ResourceShareAccess | null }
+type BoardLabel = Pick<BoardRecord, 'name' | 'systemNameKey'>
+export type ReceivedBoard = BoardLabel & { id: string; columns: BoardColumnRecord[]; tasks: BoardTaskRecord[];
+  truncated: boolean; access: ResourceShareAccess; canCreate: boolean }
+export type SharedTicketInput = { ticket?: { id: string; updatedAt: string }; title: string; detail: string;
+  priority: TaskPriority; columnId: string }
+
+export const useBoardSharing = (projectId: string, boardId: string) => {
+  const client = useApiClient()
+  const cache = useQueryClient()
+  const path = `/api/projects/${projectId}/boards/${boardId}/sharing`
+  const queryKey = ['board-sharing', projectId, boardId]
+  const query = useQuery({ queryKey, queryFn: () => client.get<{ teams: TeamChoice[]; canEdit: boolean }>(path), placeholderData: undefined })
+  const save = useMutation({ mutationFn: (input: Pick<TeamChoice, 'organizationId' | 'teamId' | 'access'> & { previousAccess: ResourceShareAccess | null }) => client.put(path, input),
+    onSuccess: () => cache.invalidateQueries({ queryKey }) })
+  return { query, save }
+}
+export const useReceivedBoards = () => {
+  const client = useApiClient()
+  return useQuery({ queryKey: ['shared-boards'], placeholderData: undefined,
+    queryFn: () => client.get<(BoardLabel & { id: string; access: ResourceShareAccess })[]>('/api/shared-boards') })
+}
+export const useReceivedBoard = (id: string) => {
+  const client = useApiClient()
+  const cache = useQueryClient()
+  const queryKey = ['shared-boards', id]
+  const path = `/api/shared-boards/${id}`
+  const query = useQuery({ queryKey, queryFn: () => client.get<ReceivedBoard>(path), enabled: Boolean(id),
+    placeholderData: undefined, refetchInterval: 15_000, retry: false })
+  const save = useMutation({ mutationFn: (input: SharedTicketInput) => client.post(path, input),
+    onSettled: () => cache.invalidateQueries({ queryKey }) })
+  return { query, save }
+}

@@ -38,7 +38,8 @@
   "boardSettings": {
     "title": "Nastavenia nástenky",
     "text": [
-      "Otvorte nástenku a vyberte <strong>Nastaviť</strong> → <strong>Nastavenia nástenky…</strong>. Jej karty sú <strong>Všeobecné</strong>, <strong>Stĺpce</strong>, <strong>Sledovatelia</strong>, <strong>Štítky</strong>, <strong>Typy</strong> a <strong>Prepojené zdroje</strong>. Na karte <strong>Všeobecné</strong> premenujete nástenku, zmeníte jej ikonu a vyberiete <strong>Nastaviť ako predvolenú</strong>, aby sa projekt otváral na nej."
+      "Otvorte nástenku a vyberte <strong>Nastaviť</strong> → <strong>Nastavenia nástenky…</strong>. Jej karty sú <strong>Všeobecné</strong>, <strong>Stĺpce</strong>, <strong>Sledovatelia</strong>, <strong>Štítky</strong>, <strong>Typy</strong> a <strong>Prepojené zdroje</strong>. Na karte <strong>Všeobecné</strong> premenujete nástenku, zmeníte jej ikonu a vyberiete <strong>Nastaviť ako predvolenú</strong>, aby sa projekt otváral na nej.",
+      "V nastaveniach zdieľania nástenky vyberte iný tím, ktorého ste členom, a uložte oprávnenie na zobrazenie alebo úpravy. Tím nástenku nájde v adresári projektov. Prístup môže zmeniť alebo odobrať iba pôvodný tím."
     ]
   },
   "columns": {

@@ -38,7 +38,8 @@
   "boardSettings": {
     "title": "ボードの設定",
     "text": [
-      "ボードを開き、<strong>設定</strong> → <strong>ボードの設定…</strong>を選びます。タブは、<strong>一般</strong>、<strong>列</strong>、<strong>ウォッチャー</strong>、<strong>ラベル</strong>、<strong>種類</strong>、<strong>接続済みソース</strong>です。<strong>一般</strong>では、ボードの名前を変更したり、アイコンを変更したりできます。また、<strong>既定に設定</strong>を選ぶと、プロジェクトを開いたときに表示されるボードにできます。"
+      "ボードを開き、<strong>設定</strong> → <strong>ボードの設定…</strong>を選びます。タブは、<strong>一般</strong>、<strong>列</strong>、<strong>ウォッチャー</strong>、<strong>ラベル</strong>、<strong>種類</strong>、<strong>接続済みソース</strong>です。<strong>一般</strong>では、ボードの名前を変更したり、アイコンを変更したりできます。また、<strong>既定に設定</strong>を選ぶと、プロジェクトを開いたときに表示されるボードにできます。",
+      "ボード設定の共有で、自分が所属する別のチームを選び、閲覧または編集の権限を保存します。共有先のチームはプロジェクト一覧からボードを開けます。権限を変更または解除できるのは元のチームだけです。"
     ]
   },
   "columns": {

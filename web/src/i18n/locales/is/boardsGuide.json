@@ -38,7 +38,8 @@
   "boardSettings": {
     "title": "Stillingar borðs",
     "text": [
-      "Opnaðu borð og veldu <strong>Stilla</strong> → <strong>Stillingar borðs…</strong>. Flipar þess eru <strong>Almennt</strong>, <strong>Dálkar</strong>, <strong>Fylgjendur</strong>, <strong>Merkimiðar</strong>, <strong>Gerðir</strong> og <strong>Tengdar uppsprettur</strong>. Á <strong>Almennt</strong> endurnefnir þú borðið, breytir táknmynd þess og velur <strong>Gera að sjálfgefnu</strong> til að gera það að borðinu sem verkefnið opnast á."
+      "Opnaðu borð og veldu <strong>Stilla</strong> → <strong>Stillingar borðs…</strong>. Flipar þess eru <strong>Almennt</strong>, <strong>Dálkar</strong>, <strong>Fylgjendur</strong>, <strong>Merkimiðar</strong>, <strong>Gerðir</strong> og <strong>Tengdar uppsprettur</strong>. Á <strong>Almennt</strong> endurnefnir þú borðið, breytir táknmynd þess og velur <strong>Gera að sjálfgefnu</strong> til að gera það að borðinu sem verkefnið opnast á.",
+      "Í deilistillingum töflunnar skaltu velja annað teymi sem þú tilheyrir og vista les- eða skrifaðgang. Teymið finnur töfluna í verkefnaskránni. Aðeins upprunalega teymið getur breytt eða afturkallað aðganginn."
     ]
   },
   "columns": {

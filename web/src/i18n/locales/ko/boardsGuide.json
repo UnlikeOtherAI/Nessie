@@ -38,7 +38,8 @@
   "boardSettings": {
     "title": "보드 설정",
     "text": [
-      "보드를 열고 <strong>구성</strong> → <strong>보드 설정…</strong>을 선택하세요. 탭은 <strong>일반</strong>, <strong>열</strong>, <strong>감시자</strong>, <strong>레이블</strong>, <strong>유형</strong>, <strong>연결된 소스</strong>입니다. <strong>일반</strong>에서 보드 이름을 바꾸고 아이콘을 바꿀 수 있으며, <strong>기본으로 설정</strong>을 선택하면 프로젝트가 열릴 때 이 보드가 열리도록 할 수 있습니다."
+      "보드를 열고 <strong>구성</strong> → <strong>보드 설정…</strong>을 선택하세요. 탭은 <strong>일반</strong>, <strong>열</strong>, <strong>감시자</strong>, <strong>레이블</strong>, <strong>유형</strong>, <strong>연결된 소스</strong>입니다. <strong>일반</strong>에서 보드 이름을 바꾸고 아이콘을 바꿀 수 있으며, <strong>기본으로 설정</strong>을 선택하면 프로젝트가 열릴 때 이 보드가 열리도록 할 수 있습니다.",
+      "보드의 공유 설정에서 자신이 속한 다른 팀을 선택하고 보기 또는 편집 권한을 저장하세요. 해당 팀은 프로젝트 디렉터리에서 보드를 열 수 있습니다. 원래 팀만 권한을 변경하거나 해제할 수 있습니다."
     ]
   },
   "columns": {

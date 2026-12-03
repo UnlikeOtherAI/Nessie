@@ -38,7 +38,8 @@
   "boardSettings": {
     "title": "Setările panoului",
     "text": [
-      "Deschideți un panou și alegeți <strong>Configurați</strong> → <strong>Setările tabloului…</strong>. Filele sale sunt <strong>General</strong>, <strong>Coloane</strong>, <strong>Urmăritori</strong>, <strong>Etichete</strong>, <strong>Tipuri</strong> și <strong>Surse conectate</strong>. La <strong>General</strong> redenumiți panoul, schimbați pictograma și alegeți <strong>Setați ca implicit</strong> ca să fie panoul pe care se deschide proiectul."
+      "Deschideți un panou și alegeți <strong>Configurați</strong> → <strong>Setările tabloului…</strong>. Filele sale sunt <strong>General</strong>, <strong>Coloane</strong>, <strong>Urmăritori</strong>, <strong>Etichete</strong>, <strong>Tipuri</strong> și <strong>Surse conectate</strong>. La <strong>General</strong> redenumiți panoul, schimbați pictograma și alegeți <strong>Setați ca implicit</strong> ca să fie panoul pe care se deschide proiectul.",
+      "În setările de partajare ale panoului, alegeți o altă echipă din care faceți parte și salvați permisiunea de vizualizare sau editare. Echipa va găsi panoul în directorul de proiecte. Numai echipa de origine poate schimba sau retrage accesul."
     ]
   },
   "columns": {
