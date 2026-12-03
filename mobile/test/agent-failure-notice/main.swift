@@ -56,6 +56,16 @@ expect(text(obj([
   "role": str("assistant"), "content": str(""), "metadata": obj(["agentFailureNotice": .null]),
 ])) == ChatAgentFailureNotice.copy["unknown"], "malformed notice reads as unknown")
 
+let malformedFields: [(String, ChatValue)] = [
+  ("provider", .number(42)), ("model", .null), ("minutes", .number(1.5)), ("minutes", .number(0)),
+]
+for (field, value) in malformedFields {
+  expect(text(obj([
+    "role": str("assistant"), "content": str("provider_rejected"),
+    "metadata": obj(["agentFailureNotice": obj(["key": str("provider_rejected"), field: value])]),
+  ])) == ChatAgentFailureNotice.copy["unknown"], "invalid optional \(field) uses the unexpected-error copy")
+}
+
 // Arguments land in their positions.
 expect(text(obj([
   "role": str("assistant"), "content": str("local_cli_unsupported"),
