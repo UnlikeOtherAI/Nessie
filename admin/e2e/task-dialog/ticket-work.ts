@@ -71,11 +71,11 @@ const skip = (reentry: boolean) =>
 /** Its `check_back_in`, due in 20 minutes; gone once a board editor cancels it. */
 const reminder = { dueAt: new Date(Date.now() + 20 * 60_000).toISOString(), id: WORK_REMINDER, note: 'waiting for CI' }
 
-export const inactiveAssignmentRule = (state: string | null) => {
+export const inactiveAssignmentRule = (state: string | null): import('@nessie/schemas').InactiveAssignmentRule | null => {
   const rule = { id: WORK_TRIGGER, name: 'Review checkout on assignment' }
   if (state === 'rule-paused' || state === 'rule-removed') return { ...rule, removed: state === 'rule-removed' }
-  if (state === 'rule-error') return { ...rule, status: 'error' as const }
-  if (state === 'rule-reauthorize') return { ...rule, status: 'needs_reauthorization' as const }
+  if (state === 'rule-error') return { ...rule, status: 'error' }
+  if (state === 'rule-reauthorize') return { ...rule, status: 'needs_reauthorization' }
   return null
 }
 
