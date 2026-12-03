@@ -75,4 +75,7 @@ test('the builder projects secondary readers and honors an explicit Graph Inbox 
   const overridden = { ...settings, folderActions: { 'graph-folder': 'none' } }
   assert.deepEqual(emailTriggerIncomingActions({ version: 1, teams: { [teamId]: overridden } }, teamId)
     .inboxReaderAgentIds, [])
+  const legacy = { ...overridden, inboxFolderId: undefined }
+  assert.deepEqual(emailTriggerIncomingActions({ version: 1, teams: { [teamId]: legacy } }, teamId, 'graph-folder')
+    .inboxReaderAgentIds, [])
 })
