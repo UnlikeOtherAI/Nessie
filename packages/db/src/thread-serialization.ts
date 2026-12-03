@@ -185,7 +185,10 @@ export const drainPendingThreadMessages = async (
       },
       take: 64,
       orderBy: [{ message: { createdAt: 'asc' } }, { seq: 'asc' }],
-      include: { message: { select: { content: true, role: true, metadata: true, clientMessageId: true } } },
+      include: {
+        message: { select: { content: true, role: true, metadata: true, clientMessageId: true } },
+        mailboxMessage: { select: { taskSetControllerDeliveryId: true } },
+      },
     })
     let pendings: Awaited<ReturnType<typeof readCandidates>>
     do {
@@ -296,6 +299,7 @@ export const drainPendingThreadMessages = async (
         triggerId: latest.triggerId ?? null,
         triggerDeliveryId: latest.triggerDeliveryId ?? null,
         launchParentRunId: latest.launchParentRunId ?? null,
+        taskSetControllerDeliveryId: latest.mailboxMessage?.taskSetControllerDeliveryId ?? null,
         drainedMessageIds: pendingBatch.map(({ messageId }) => messageId),
         drainedTriggerDeliveryIds: [...new Set(pendingBatch.flatMap(({ triggerDeliveryId }) =>
           triggerDeliveryId ? [triggerDeliveryId] : []))],

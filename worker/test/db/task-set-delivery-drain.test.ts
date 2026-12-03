@@ -86,7 +86,8 @@ runDatabaseTest('a busy receiver runs two task-set deliveries and a message betw
     const mail = await prisma.agentMailboxMessage.findFirstOrThrow({ where: { taskSetId: setId } })
     await prisma.agentMailboxMessage.update({ where: { id: mail.id }, data: { visibleAt: new Date(0) } })
     await dispatchSeededMail(prisma, mail)
-    return lastPending()
+    assert.ok(mail.taskSetControllerDeliveryId)
+    return { ...await lastPending(), receiptId: mail.taskSetControllerDeliveryId }
   }
 
   const alicePending = await deliver(f.set.id)
@@ -116,6 +117,10 @@ runDatabaseTest('a busy receiver runs two task-set deliveries and a message betw
   // `messages.created_at` is `timestamp(3)`; state the arrival order rather
   // than race the clock for it.
   const arrival = [alicePending.messageId, bobMessage.id, carolPending.messageId]
+  const controllerReceipts = new Map([
+    [alicePending.messageId, alicePending.receiptId],
+    [carolPending.messageId, carolPending.receiptId],
+  ])
   const base = Date.now()
   for (const [index, id] of arrival.entries()) {
     await prisma.message.update({ where: { id }, data: { createdAt: new Date(base + index * 1_000) } })
@@ -139,10 +144,11 @@ runDatabaseTest('a busy receiver runs two task-set deliveries and a message betw
     assert.ok(runId, 'each terminal drain starts exactly one follow-up')
 
     const run = await prisma.run.findUniqueOrThrow({ where: { id: runId }, select: {
-      principalUserId: true, replyPlacement: true, triggerMessageId: true,
+      principalUserId: true, replyPlacement: true, triggerMessageId: true, taskSetControllerDeliveryId: true,
     } })
     assert.equal(run.triggerMessageId, turn.messageId)
     assert.equal(run.principalUserId, null)
+    assert.equal(run.taskSetControllerDeliveryId, controllerReceipts.get(turn.messageId) ?? null)
     const trigger = await prisma.message.findUniqueOrThrow({ where: { id: turn.messageId }, select: {
       content: true, id: true, rootMessageId: true,
     } })

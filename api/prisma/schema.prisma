@@ -5379,6 +5379,7 @@ model Run {
   /// Canonical ticket-work lineage, written only by server admission and retained on continuation.
   ticketWorkId                        String?                         @map("ticket_work_id") @db.Uuid
   triggerDeliveryId                   String?                         @unique @map("trigger_delivery_id") @db.Uuid
+  taskSetControllerDeliveryId          String?                         @map("task_set_controller_delivery_id") @db.Uuid
   /// Immediate causal parent for launches that open a separate run.
   launchParentRunId                   String?                         @map("launch_parent_run_id") @db.Uuid
   /// Original queued messages consumed by the drain, even when it synthesizes a kickoff.
@@ -5495,6 +5496,7 @@ model Run {
   trigger                             AgentTrigger?                   @relation(fields: [triggerId], references: [id], onDelete: SetNull)
   ticketWork                          AgentTicketWork?                @relation(fields: [ticketWorkId], references: [id], onDelete: SetNull)
   triggerDelivery                     AgentTriggerDelivery?           @relation("RunTriggerDelivery", fields: [triggerDeliveryId], references: [id], onDelete: SetNull)
+  taskSetControllerDelivery           AgentTriggerDelivery?           @relation("TaskSetControllerRunDelivery", fields: [taskSetControllerDeliveryId], references: [id], onDelete: SetNull)
   cancelRequestedBy                   User?                           @relation("RunCancelledBy", fields: [cancelRequestedByUserId], references: [id], onDelete: SetNull)
   pauseRequestedBy                    User?                           @relation("RunPausedBy", fields: [pauseRequestedByUserId], references: [id], onDelete: SetNull)
   steeringRequester                   User?                           @relation("RunSteeringRequester", fields: [steeringRequesterUserId], references: [id], onDelete: SetNull)
@@ -5559,6 +5561,7 @@ model Run {
   @@index([agentId, threadId], map: "runs_agent_id_thread_id_history_idx")
   @@index([threadId, createdAt])
   @@index([triggerId, createdAt])
+  @@index([taskSetControllerDeliveryId])
   @@index([ticketWorkId])
   @@index([restartOfRunId])
   @@index([continuationOfRunId])
@@ -6308,6 +6311,8 @@ model AgentTriggerDelivery {
   trigger                  AgentTrigger               @relation(fields: [triggerId], references: [id], onDelete: Cascade)
   run                      Run?                       @relation("RunTriggerDelivery")
   manualMailboxMessage     AgentMailboxMessage?       @relation("MailboxDispatchDelivery")
+  taskSetControllerRuns    Run[]                      @relation("TaskSetControllerRunDelivery")
+  taskSetControllerMail    AgentMailboxMessage[]      @relation("TaskSetControllerMailDelivery")
   workflowRuns             WorkflowRun[]
   runThreadPendingMessages RunThreadPendingMessage[]
 
@@ -6690,6 +6695,8 @@ model AgentMailboxMessage {
   actorType           String?              @map("actor_type")
   triggerDeliveryId   String?              @unique @map("trigger_delivery_id") @db.Uuid
   triggerDelivery     AgentTriggerDelivery? @relation("MailboxDispatchDelivery", fields: [triggerDeliveryId], references: [id], onDelete: SetNull)
+  taskSetControllerDeliveryId String?       @map("task_set_controller_delivery_id") @db.Uuid
+  taskSetControllerDelivery AgentTriggerDelivery? @relation("TaskSetControllerMailDelivery", fields: [taskSetControllerDeliveryId], references: [id], onDelete: SetNull)
   fromAgentId         String?              @map("from_agent_id") @db.Uuid
   toAgentId           String?              @map("to_agent_id") @db.Uuid
   channelId           String?              @map("channel_id") @db.Uuid
@@ -6728,6 +6735,7 @@ model AgentMailboxMessage {
 
   @@unique([toAgentId, correlationId])
   @@index([taskSetId])
+  @@index([taskSetControllerDeliveryId])
   @@index([organizationId, status, visibleAt])
   @@index([toAgentId, status, visibleAt])
   @@index([planId, createdAt])
