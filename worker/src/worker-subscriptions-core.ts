@@ -62,6 +62,7 @@ import { executeRunMemoryConsolidationJob } from './run/memory-consolidation.js'
 import { loadLearnedMemoryService } from './run/learned-memory.js'
 import { executeOrchestrateDecideJob } from './run/orchestrate.js'
 import { executeExecutorCommandJob, subscribeExecutorCommandLanes } from './control/executor-commands.js'
+import { retryTicketReviewStatus, TICKET_REVIEW_STATUS_RETRY_TOPIC } from './run/ticket-review-status-retry.js'
 import { handleCallRingDispatch, handleCallRingCancel } from './control/call-ring-dispatch.js'
 import { handleCallRingTimeout } from './control/call-lifecycle.js'
 import type { WorkerCoreSubscriptionDeps } from './worker-runtime-types.js'
@@ -219,6 +220,14 @@ subscribeExecutorCommandLanes(
   subscribe,
   async (job) => {
     await executeExecutorCommandJob(prisma, encryptionKeyRing, job.payload)
+  },
+  { signal: abortSignal },
+)
+subscribe(
+  TICKET_REVIEW_STATUS_RETRY_TOPIC,
+  async (job, { signal }) => {
+    await retryTicketReviewStatus(prisma, { jobId: job.id, payload: job.payload, encryption: encryptionKeyRing,
+      humanAuthority: deps.humanAuthorityAdmission, signal })
   },
   { signal: abortSignal },
 )

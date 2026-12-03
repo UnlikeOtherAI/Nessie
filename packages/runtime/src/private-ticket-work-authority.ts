@@ -88,14 +88,16 @@ export type PrivateTicketWorkAuthority = PrivateTicketBoardAuthority & {
 export const resolvePrivateTicketWorkAuthority = async (
   prisma: Client,
   input: { organizationId: string; agentId: string; runId: string; threadId: string;
-    ticketWorkId: string; taskId: string; mode: 'read' | 'mutate' | 'resume' },
+    ticketWorkId: string; taskId: string; mode: 'read' | 'mutate' | 'resume' | 'review-result' },
   deps: PrivateTicketAuthorityDeps = {},
 ): Promise<PrivateTicketWorkAuthority | null> => {
+  const liveStatuses = ['pending', 'running', 'waiting_approval', 'waiting_input'] as const
   const run = await prisma.run.findFirst({
     where: { id: input.runId, agentId: input.agentId, threadId: input.threadId,
       ticketWorkId: input.ticketWorkId, principalUserId: null, cancelRequestedAt: null,
-      status: { in: ['pending', 'running', 'waiting_approval', 'waiting_input',
-        ...(input.mode === 'resume' ? ['completed' as const] : [])] } },
+      ...(input.mode === 'review-result' ? { pauseRequestedAt: null } : {}),
+      status: { in: input.mode === 'review-result' ? ['running', 'completed', 'failed']
+        : input.mode === 'resume' ? [...liveStatuses, 'completed'] : [...liveStatuses] } },
     select: { triggerId: true },
   })
   const work = run ? await prisma.agentTicketWork.findFirst({

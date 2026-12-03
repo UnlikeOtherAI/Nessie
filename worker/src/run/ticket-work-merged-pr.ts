@@ -3,7 +3,7 @@ import { Prisma, type PrismaClient } from '@prisma/client'
 import { channelRoomTeamId } from '@nessie/db'
 import type { sourceFetchJson } from '@nessie/board-sources'
 import { PR_URL, readTicketPullRequest, repositorySource } from './ticket-work-github-read.js'
-import { ticketWorkSessionOriginsOf } from '@nessie/executor-manage'
+import { assertExecutorCommandBindingCurrent, ExecutorError, ticketWorkSessionOriginsOf } from '@nessie/executor-manage'
 import {
   carryPrivateTicketOwnerGrant, isJsonRecord, resolvePrivateTicketWorkAuthority, runCarriesDisclosureBasis,
   type EncryptionKeyRingInput, type HumanAuthorityAdmission, type PrivateTicketOwnerGrant,
@@ -49,6 +49,8 @@ type MergeDependencies = {
   publicUrl?: string
   /** Replace only the GitHub transport in database tests. */
   readGitHub?: typeof sourceFetchJson
+  /** The sealed first-review challenge recovered by a read on the original binding. */
+  recoveredRead?: { bindingId: string; key: string; generation: string; turn: number }
 }
 
 const workFor = async (db: Prisma.TransactionClient, scope: TicketWorkCodingScope, sessionId: string) => {
@@ -103,6 +105,7 @@ export const checkTicketDelivery = async (
   prisma: PrismaClient, scope: TicketWorkCodingScope, sessionId: string, decision: DeliveryDecision,
   body: Record<string, unknown>, deps: MergeDependencies,
 ): Promise<DeliveryResult | undefined> => {
+  const recoveredRead = decision === 'review_result' ? deps.recoveredRead : undefined
   const work = await workFor(prisma, scope, sessionId)
   if (!work) return decision === 'observe' ? undefined : { success: false, output: 'This work is no longer available.' }
   const gate = deliveryReceipt.parse(work.deliveryReceipt ?? {})
@@ -115,13 +118,22 @@ export const checkTicketDelivery = async (
   if (deciding !== (work.origin.role === 'reviewer')) return { success: false, output: 'Use the independent review session for this decision.' }
   const trigger = await prepareTicketWorkOwner(prisma, { trigger: work.trigger, workId: work.id }, deps.humanAuthority)
   const lockedWork = async (tx: Prisma.TransactionClient) => {
+    if (recoveredRead) {
+      try {
+        await assertExecutorCommandBindingCurrent(tx, recoveredRead.bindingId, { actorContext: deps.actor })
+      } catch (error) {
+        if (error instanceof ExecutorError) return null
+        throw error
+      }
+    }
     await lockTicketForWork(tx, scope.taskId)
     await tx.$queryRaw`SELECT id FROM agent_ticket_work WHERE id = ${work.id}::uuid FOR NO KEY UPDATE`
     const current = await workFor(tx, scope, sessionId)
     if (!current || current.pullRequestUrl !== work.pullRequestUrl || current.origin.role !== work.origin.role
       || current.projectId !== work.projectId || current.trigger.id !== trigger.id) return null
     await consumeTicketWorkOwner(tx, trigger, current.projectId, current.id)
-    return await stillHasTicketAccess(tx, deps.actor, scope, current, trigger.ownerGrant) ? current : null
+    const hasAccess = await stillHasTicketAccess(tx, deps.actor, scope, current, trigger.ownerGrant, Boolean(recoveredRead))
+    return hasAccess ? current : null
   }
   const attribution = { agentId: scope.agentId, runId: scope.runId, at: new Date().toISOString() }
   if (decision === 'hold') return prisma.$transaction(async tx => {
@@ -145,6 +157,9 @@ export const checkTicketDelivery = async (
     if (!current) return
     const receipt = deliveryReceipt.parse(current.deliveryReceipt ?? {})
     if (receipt.reviewSessionId !== sessionId) return
+    if (recoveredRead && (receipt.reviewKey !== recoveredRead.key || receipt.generation !== recoveredRead.generation
+      || verdict?.turn !== recoveredRead.turn || (!verdict.head && !verdict.finding)
+      || receipt.reviews?.[sessionId]?.terminal)) return
     if (!verdict) {
       invalidateReview(receipt)
       await tx.agentTicketWork.update({ where: { id: work.id }, data: { deliveryReceipt: receipt } })
@@ -348,9 +363,11 @@ export const checkTicketDelivery = async (
 
 const stillHasTicketAccess = async (tx: Prisma.TransactionClient, actor: AuthorizedActionContext,
   scope: TicketWorkCodingScope, work: NonNullable<Awaited<ReturnType<typeof workFor>>>,
-  ownerGrant: PrivateTicketOwnerGrant | undefined): Promise<boolean> => {
+  ownerGrant: PrivateTicketOwnerGrant | undefined, recoveringReview: boolean): Promise<boolean> => {
   const run = await tx.run.findFirst({ where: { id: scope.runId, ticketWorkId: work.id, agentId: scope.agentId,
-    triggerId: work.trigger.id, threadId: work.threadId, status: 'running', cancelRequestedAt: null,
+    triggerId: work.trigger.id, threadId: work.threadId, cancelRequestedAt: null,
+    ...(recoveringReview ? { status: { in: ['running', 'completed', 'failed'] }, pauseRequestedAt: null }
+      : { status: 'running' }),
     principalUserId: null,
     executorBindings: { some: { ticketWorkId: work.id, executorId: scope.executorId, operationKey: 'mcp.call' } } },
     select: { threadId: true, thread: { select: { channelId: true, channel: { select: {
@@ -368,7 +385,7 @@ const stillHasTicketAccess = async (tx: Prisma.TransactionClient, actor: Authori
   if (work.agent.visibility === 'private') {
     const authority = await resolvePrivateTicketWorkAuthority(tx, { organizationId: scope.organizationId,
       agentId: scope.agentId, runId: scope.runId, threadId: run.threadId, ticketWorkId: work.id,
-      taskId: work.taskId, mode: 'mutate' }, { ownerGrant })
+      taskId: work.taskId, mode: recoveringReview ? 'review-result' : 'mutate' }, { ownerGrant })
     return authority?.teamId === teamId && authority?.projectId === work.projectId
   }
   return !await runCarriesDisclosureBasis(tx, work.task.runId)

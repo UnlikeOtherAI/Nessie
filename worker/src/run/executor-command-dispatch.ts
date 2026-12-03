@@ -4,6 +4,7 @@ import { randomUUID } from 'node:crypto'
 import {
   assertExecutorCommandBindingCurrent,
   createExecutorCommand,
+  executorCodingSessionOwnerKey,
   EXECUTOR_ERROR_CODES,
   ExecutorError,
   requestExecutorCommandCancellation,
@@ -18,6 +19,7 @@ import { executorCommandTtlMs } from './executor-command-timing.js'
 import { isCorrectableExecutorFailure } from './executor-correctable-failures.js'
 import { HOST_OUTPUT_OPERATION_KEYS } from './executor-host-output.js'
 import { deliveryReceipt, invalidateReview } from './ticket-work-delivery.js'
+import { queueTicketReviewStatusRetry } from './ticket-review-status-retry.js'
 import { summarizeToolInput } from './tool-util.js'
 import type { AgenticToolResult } from './tools.js'
 import { RunInterruption, runInterruptionOf } from './execute/run-control.js'
@@ -249,6 +251,11 @@ export const createExecutorCommandDispatch = (input: {
         queueJobId: queueJob.id,
         toolCallId: toolCall.id,
       })
+      if (toolName === 'coding_session_wait' && target.operationKey === 'mcp.call') {
+        await queueTicketReviewStatusRetry(tx, { actor: actorContext, executorId: binding.executorId,
+          ownerKey: executorCodingSessionOwnerKey(binding.executorId, binding.owner),
+          runId: input.runId, commandId, args })
+      }
       // Only the winning reviewer may replace the challenge in the prompt handed to the Computer.
       if (options.ticketReview && actorContext?.actionContext.ticketWorkId) {
         const workId = actorContext.actionContext.ticketWorkId
