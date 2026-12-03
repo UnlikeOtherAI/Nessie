@@ -37,7 +37,7 @@ import {
   AGENT_THINKING,
   AGENT_TOOL_POLICY_BATCH_LIMIT,
   AGENT_TRIGGER_INPUT_TYPES,
-  TRIGGER_VISIBILITY_RULE,
+  TRIGGER_CREATE_VISIBILITY_DESCRIPTION,
 } from '@nessie/schemas'
 
 /** The organisation's models are chosen by level; a person's own model by its exact pair. */
@@ -401,10 +401,13 @@ export const AGENT_ADMIN_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     label: 'Create Agent Trigger',
     personalAssistantOnly: true,
     projectOperator: true,
+    requiresLiveRequester: true,
     description:
       'Give an agent a trigger, one of the types in config below, acting as the person asking you '
       + 'with exactly their rights. Organisation owners and admins only, and '
-      + 'the agent must already be bound to the target channel. An agent working in a project channel '
+      + 'the agent must already be bound to the target channel. '
+      + 'Create private triggers in the person’s own conversation. '
+      + 'An agent working in a project channel '
       + 'may set up triggers only in that project: for itself, or for an agent in one of its channels. '
       + 'In a direct conversation a project operator may manage only its own triggers, while the person is asking. '
       + 'A ticket_changed or document_changed trigger is checked '
@@ -430,7 +433,7 @@ export const AGENT_ADMIN_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
           type: 'boolean',
           description: 'Create it paused with false (default true).',
         },
-        visibility: { type: 'string', enum: ['private', 'team'], description: TRIGGER_VISIBILITY_RULE },
+        visibility: { type: 'string', enum: ['private', 'team'], description: TRIGGER_CREATE_VISIBILITY_DESCRIPTION },
         config: { type: 'object', description: AGENT_TRIGGER_CONFIG_PROSE },
         nextRunAt: {
           type: 'string',

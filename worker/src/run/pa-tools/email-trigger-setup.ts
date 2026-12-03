@@ -7,6 +7,7 @@ import { resolveDelegatedRequesterUserId, resolveIdentityDelegatedToolIds,
   runDelegatesToRequestingPerson } from '../delegated-identity.js'
 import { resolveLiveActingMember } from './access.js'
 import { resolveWorkerAtRestKeyRing } from '../../at-rest-key-ring.js'
+import { recordPrivateTriggerReceipt } from './own-trigger-scope.js'
 
 /** The same requester admission on reads and writes; an unattended trigger cannot configure itself. */
 export const runEmailTriggerSetupTool = async (
@@ -50,5 +51,8 @@ export const runEmailTriggerSetupTool = async (
         teamId: member.teamId, viewerUserId: member.userId,
       }))
         .filter(trigger => Array.isArray(trigger.config?.events) && trigger.config.events.includes('comms.email.received')) }
+  if (setup || ('watches' in output && output.watches.some(trigger => trigger.visibility === 'private'))) {
+    recordPrivateTriggerReceipt(context, member)
+  }
   return { toolName, inputSummary: `agentId=${agentId}`, outputPreview: JSON.stringify(output) }
 }

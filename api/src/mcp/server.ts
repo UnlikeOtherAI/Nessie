@@ -73,7 +73,10 @@ const runTool = async (connection: McpConnection, tool: McpToolDefinition, input
       const result = toolResult(payload.metadata)
       return { ...result, content: [...result.content, payload.image] }
     }
-    return toolResult(payload)
+    const result = toolResult(payload)
+    if (!tool.outputSchema || result.isError) return result
+    const structuredContent = z.object(tool.outputSchema).parse(payload)
+    return { ...result, structuredContent }
   } catch (error) {
     if (error instanceof McpScopeError) {
       return toolResult({ error: error.message, scope: error.required }, true)
@@ -101,6 +104,7 @@ const registerTool = (
   annotations: { ...toolAnnotations(tool.effect), ...(tool.openWorld ? { openWorldHint: true } : {}) },
   description: tool.description,
   inputSchema: tool.inputSchema,
+  ...(tool.outputSchema ? { outputSchema: tool.outputSchema } : {}),
   title: tool.title,
 }, run)
 
@@ -185,7 +189,7 @@ export const buildNessieMcpServer = (
   }))
   listTool({
     name: 'nessie_tool_section_get', title: 'Read tool schemas', effect: 'read',
-    description: 'Read the descriptions, effects and input schemas for one section or a list of named tools.',
+    description: 'Read the descriptions, effects and available schemas for one section or a list of named tools.',
     inputSchema: {
       section: z.string().min(1).optional().describe('A section id from nessie_tool_section_list. Omit tools when passing section.'),
       tools: z.array(z.string().min(1)).min(1).optional().describe('Tool names from nessie_tool_section_list. Omit section when passing tools.'),
@@ -204,8 +208,9 @@ export const buildNessieMcpServer = (
     for (const name of new Set(selected)) {
       const entry = sectionTools.get(name)
       if (!entry) return unknownTool(name)
-      const { tool: { title, effect, description }, registered } = entry
-      tools.push({ name, title, effect, description, inputSchema: inputJsonSchema(registered) })
+      const { tool: { title, effect, description, outputSchema }, registered } = entry
+      tools.push({ name, title, effect, description, inputSchema: inputJsonSchema(registered),
+        ...(outputSchema ? { outputSchema: toJsonSchemaCompat(z.object(outputSchema), { strictUnions: true }) } : {}) })
     }
     return toolResult({ tools })
   })
