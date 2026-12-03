@@ -27,7 +27,9 @@ export const sendDownloadCode = async (db: PrismaClient, config: AgentMailConfig
       `Enter this code on the Nessie download page within ten minutes:\n\n${code}`)
     return 'sent'
   } catch {
-    await db.documentPublicLink.updateMany({ where: { id, codeHash: hash }, data: { codeHash: null, codeExpiresAt: null } })
+    await db.documentPublicLink.updateMany({
+      where: { id, codeHash: hash }, data: { codeHash: null, codeExpiresAt: null },
+    })
     return 'failed'
   }
 }

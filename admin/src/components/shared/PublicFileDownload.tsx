@@ -3,7 +3,9 @@ import { useTranslation } from 'react-i18next'
 import { downloadSharedFile, requestDownloadCode, sharedDocumentIsMissing } from '../../facades/knowledge/shared-document'
 import { saveBrowserDownloadBlob } from '../../lib/uploads'
 
-export const PublicFileDownload = ({ token, verifyEmail, title }: { token: string; verifyEmail: boolean; title: string }) => {
+export const PublicFileDownload = ({ token, verifyEmail, title }: {
+  token: string; verifyEmail: boolean; title: string
+}) => {
   const { t } = useTranslation('knowledgeContent')
   const [code, setCode] = useState('')
   const [pending, setPending] = useState(false)

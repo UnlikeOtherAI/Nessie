@@ -84,7 +84,9 @@ export const registerKnowledgePublicLinkRoutes = (app: FastifyInstance, deps: Kn
     const person = personFor(request, reply, true)
     if (!person) return reply
     const id = pageIdSchema.safeParse(request.params.pageId)
-    const body = z.object({ email: z.string().trim().email().max(254), createdAt: z.string().datetime() }).strict().safeParse(request.body)
+    const body = z.object({
+      email: z.string().trim().email().max(254), createdAt: z.string().datetime(),
+    }).strict().safeParse(request.body)
     if (!id.success || !body.success) return sendApiError(reply, 400, 'INVALID_INPUT', 'Check the recipient address.')
     const read = await readDocumentSharing(prisma, person, id.data)
     if ('code' in read) return refuse(reply, read)
@@ -93,7 +95,8 @@ export const registerKnowledgePublicLinkRoutes = (app: FastifyInstance, deps: Kn
       || (link.download.mode === 'email' && body.data.email !== link.download.email)) {
       return fail(reply, { code: 'DOCUMENT_PUBLIC_LINK_FORBIDDEN' })
     }
-    if (!await guardAuthRequest(deps.rateLimiter, { bucket: 'document.share.email.sender', rule: { max: 20, windowMs: 3600000 } },
+    const senderLimit = { bucket: 'document.share.email.sender', rule: { max: 20, windowMs: 3600000 } }
+    if (!await guardAuthRequest(deps.rateLimiter, senderLimit,
       request, reply, { accountOnly: true, accountIdentity: person.userId })) return reply
     const mail = resolveAgentMailReadiness(deps.config.email)
     if (mail.ready) {

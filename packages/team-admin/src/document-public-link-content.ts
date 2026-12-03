@@ -34,7 +34,7 @@ type SharedContent = {
 
 /** Follow the same current-version projection as the document reader, with no source scopes. */
 export const readPublicDocumentContent = async (
-  db: Prisma.TransactionClient, row: PublicLinkPage,
+  db: Prisma.TransactionClient, row: PublicLinkPage, download = false,
 ): Promise<SharedContent | null> => {
   const page = publicDocumentProjection(row)
   const version = page?.latestVersion
@@ -46,7 +46,7 @@ export const readPublicDocumentContent = async (
   if (page.kind === 'file' && !attachment) return null
   const { title, updatedAt } = page
   const sizeBytes = attachment?.sizeBytes.toString() ?? null
-  if (!attachment || isMarkdownAttachment(attachment)) {
+  if (!attachment || (!download && isMarkdownAttachment(attachment))) {
     if (version.body === null && (version.bodyRef || attachment)) return null
     return { view: { title, updatedAt, viewer: 'markdown', mime: null, sizeBytes },
       markdown: version.body ?? '', attachment: null }

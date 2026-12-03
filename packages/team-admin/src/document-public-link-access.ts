@@ -32,7 +32,9 @@ export const publicLinkPageWhere = ({ organizationId, teamId }: PublicLinkTeam):
 })
 
 export const publicLinkPageBlock = (page: PublicLinkPage): DocumentPublicLinkRead['blockedBy'] => {
-  if (page.coreDocumentFor) return 'sensitivity'
+  if (page.coreDocumentFor || (page.space.ownerAgentId && ['identity', 'working_rules'].includes(page.documentRole))) {
+    return 'sensitivity'
+  }
   if (page.kind !== 'document' && page.kind !== 'file') return 'kind'
   if (page.sensitivityTier !== 'normal' || page.space.sensitivityTier !== 'normal'
     || page.privateToAgentId || page.space.privateToAgentId || page.deletedAt || page.status === 'archived') {
