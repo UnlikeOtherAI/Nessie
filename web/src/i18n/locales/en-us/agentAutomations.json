@@ -61,8 +61,7 @@
       "<strong>Pause</strong> stops it until you press <strong>Resume</strong>. <strong>Edit</strong> changes it. Pausing a document trigger stops queued reviews from starting. When a schedule ends at its set time, its last scheduled run can still go ahead.",
       "A schedule set to run once moves under <strong>Done</strong> when its time has passed: one line with when it ran and how it ended. Press the line to open it. To run it again, press <strong>Edit</strong> on its page and give it a new time; it goes back among the live schedules.",
       "On an agent’s <strong>Triggers</strong> tab the live triggers are always all shown, above the done ones. The done list is paged; change pages at the bottom. In <strong>Automations</strong>, the <strong>Done</strong> filter shows them for the whole team.",
-      "Deleting a ticket trigger stops the automation and keeps the ticket’s work history. Other triggers with deliveries can be paused.",
-      "After resuming a ticket trigger, open an already assigned ticket and select <strong>Run now</strong> next to that trigger to start work. Assignments made while it was paused do not start work on their own.",
+      "Deleting a ticket trigger stops the automation and keeps the ticket’s work history. Other triggers with deliveries can be paused. After resuming a ticket trigger, open an already assigned ticket and select <strong>Run now</strong> next to that trigger to start work. Assignments made while it was paused do not start work on their own.",
       "When a schedule stops by itself, its page says why and what to do. <strong>Reauthorize</strong> starts it again as you once you have fixed the cause."
     ]
   },
