@@ -369,7 +369,7 @@ export const buildExecutorToolset = async (
       ...(ticketWork
         ? {
             descriptors: ticketWorkCodingDescriptors(isLocalTicketAgent(input.actorContext)
-              ? { ...codingOffer.facts, existingSessions: false } : codingOffer.facts, ticketWork),
+              ? { ...codingOffer.facts, existingSessions: undefined } : codingOffer.facts, ticketWork),
             observe: ticketWorkCodingObserver(prisma, ticketWork, completeTicketWork
               ? (...observation) => completeTicketWork(ticketWork, ...observation) : undefined),
             ticket: true,
