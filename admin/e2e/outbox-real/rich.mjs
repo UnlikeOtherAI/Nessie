@@ -28,7 +28,8 @@ export const exerciseRichOutbox = async ({
     organizationId, ownerUserId: userId, createdByUserId: userId, label: 'Robin', status: 'active',
     address: privateAddress, username: privateAddress, imapHost: 'mail.example.test', imapPort: 993,
     smtpHost: 'mail.example.test', smtpPort: 465,
-    credential: { create: { secretCiphertext: sealSecret(ring, 'private-outbox-fixture', AT_REST_SECRET_PURPOSE.mailboxCredential) } },
+    credential: { create: { secretCiphertext: sealSecret(ring, 'private-outbox-fixture',
+      AT_REST_SECRET_PURPOSE.mailboxCredential) } },
   } })
   const endpoint = await prisma.commsEndpoint.create({ data: { organizationId, teamId,
     mailboxConnectionId: mailbox.id, externalAccountId: mailbox.id, status: 'active', senderActivatedAt: new Date(),

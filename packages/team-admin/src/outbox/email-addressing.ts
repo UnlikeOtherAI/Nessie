@@ -11,7 +11,8 @@ type EmailAddressing = Pick<OutboxItemRow, 'emailSenderEndpointId' | 'emailSende
 
 const emailSenderWhere = (scope: OutboxScope): Prisma.CommsEndpointWhereInput => ({
   organizationId: scope.organizationId, teamId: scope.teamId, provider: 'email',
-  OR: [{ grantRequired: false }, { audience: null, grants: { some: { userId: scope.userId, role: { in: ['responder', 'manager'] } } } }],
+  OR: [{ grantRequired: false }, { audience: null,
+    grants: { some: { userId: scope.userId, role: { in: ['responder', 'manager'] } } } }],
   status: 'active', AND: [commsHumanResponderWhere(scope.userId), { OR: [
     { mailboxConnection: { status: 'active', teamId: scope.teamId } },
     { audience: 'team', gmailConnection: { status: 'active', teamId: scope.teamId } }] }],
@@ -26,10 +27,12 @@ const sharedSenders = (db: OutboxDb, scope: OutboxScope) => db.commsEndpoint.fin
 export const listOutboxEmailSenders = async (db: OutboxDb, scope: OutboxScope) => {
   const [shared, personal] = await Promise.all([sharedSenders(db, scope), privateOutboxEmailSenders(db, scope)])
   const channels = shared.map(({ id, address, label, mailboxConnectionId, gmailConnectionId }) => ({
-    id, address, label, privateMailbox: false, signatureAccountId: mailboxConnectionId ? 'mailbox:' + mailboxConnectionId : 'comms:' + gmailConnectionId,
+    id, address, label, privateMailbox: false,
+      signatureAccountId: mailboxConnectionId ? 'mailbox:' + mailboxConnectionId : 'comms:' + gmailConnectionId,
   }))
   return [...channels, ...personal.map(({ id, address, label, source, accountId }) => ({
-    id, address, label, privateMailbox: true, signatureAccountId: (source === 'gmail' ? 'comms:' : 'mailbox:') + accountId,
+    id, address, label, privateMailbox: true,
+      signatureAccountId: (source === 'gmail' ? 'comms:' : 'mailbox:') + accountId,
   }))].sort((a, b) =>
     a.address.localeCompare(b.address) || a.id.localeCompare(b.id))
 }

@@ -173,7 +173,8 @@ export const clientsOutboxTools = (): McpToolDefinition[] => [
       const scope = await outboxMcpScope(context)
       if (!scope) return NOT_IN_CLIENTS
       const senders = await listOutboxEmailSenders(context.prisma, scope)
-      return { senders: senders.map(({ id, address, label, privateMailbox }) => ({ id, address, label, privateMailbox })) }
+      return { senders: senders.map(({ id, address, label, privateMailbox }) =>
+        ({ id, address, label, privateMailbox })) }
     },
   },
   {

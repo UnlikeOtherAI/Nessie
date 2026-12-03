@@ -218,7 +218,8 @@ export const sendOutboxClaim = async (
         cc: claim.recipients?.cc }, senders.email)
       return { kind: 'sent' }
     }
-    await startCommsEmailConversation(prisma, { author, outboxItemId: claim.itemId, authorize: senders.authorize, body: claim.body, openPixelUrl,
+    await startCommsEmailConversation(prisma, { author, outboxItemId: claim.itemId,
+      authorize: senders.authorize, body: claim.body, openPixelUrl,
       endpointId: claim.endpointId, idempotencyKey: claim.sendKey, organizationId: claim.organizationId,
       subject: claim.subject ?? '', teamId: claim.teamId, to: claim.recipients?.to[0] ?? claim.to,
       additionalTo: claim.recipients?.to.slice(1), cc: claim.recipients?.cc }, senders.email)
