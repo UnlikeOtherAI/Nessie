@@ -1,7 +1,10 @@
 import type { Prisma } from '@prisma/client'
-import { ExecutorCapabilityDescriptorSchema } from '@nessie/schemas'
+import { EXECUTOR_CODING_SESSIONS_MCP_SERVER_NAME, ExecutorCapabilityDescriptorSchema, ExecutorLocalMcpReportSchema } from '@nessie/schemas'
 
+import { executorHeartbeatCutoff } from './executor-heartbeat.js'
 import { projectOwningTeamId } from './team-scope.js'
+
+export const TICKET_QUESTION_REPORT_STALE = Symbol('ticket question report needs a fresh observation')
 
 const questionOperations = ['mcp.tools', 'mcp.call'] as const
 
@@ -25,21 +28,33 @@ export const readGrantedTicketQuestionReport = async (
     where: {
       id: input.machineId, organizationId: input.organizationId, scopeKind: 'private',
       pairingOwnerUserId: input.ownerUserId, pairingTeamId: { in: team.externalTeamId ? [teamId, team.externalTeamId] : [teamId] },
-      status: 'online', ownerPausedAt: null, removedAt: null,
+      status: { in: ['online', 'offline'] }, ownerPausedAt: null, removedAt: null,
       privateAssignments: { some: { agentId: input.agentId, principalKind: 'agent', role: 'use', invalidatedAt: null } },
       AND: questionOperations.map(operationKey => ({
         operationGrants: { some: { agentId: input.agentId, operationKey, state: 'allowed' } },
       })),
     },
     select: {
-      localMcp: true,
+      lastSeenAt: true, localMcp: true, localMcpObservedAt: true, status: true,
       capabilityRevisions: { orderBy: { revision: 'desc' }, take: 1, select: { descriptor: true, reviewStatus: true } },
     },
   })
   const latest = machine?.capabilityRevisions[0]
-  if (latest?.reviewStatus !== 'active') return null
+  if (!machine || latest?.reviewStatus !== 'active') return null
   const descriptor = ExecutorCapabilityDescriptorSchema.safeParse(latest.descriptor)
-  return descriptor.success && descriptor.data.codingSessions?.ticketQuestions
-    && questionOperations.every(key => descriptor.data.operationKeys.includes(key))
-    ? machine?.localMcp : null
+  if (!descriptor.success || !descriptor.data.codingSessions?.ticketQuestions
+    || !questionOperations.every(key => descriptor.data.operationKeys.includes(key))) return null
+
+  const now = new Date()
+  const cutoff = executorHeartbeatCutoff(now).getTime()
+  const fresh = (time: number | undefined) => time !== undefined && time >= cutoff && time <= now.getTime()
+  if (machine.status !== 'online' || !fresh(machine.lastSeenAt?.getTime())
+    || !fresh(machine.localMcpObservedAt?.getTime())) return TICKET_QUESTION_REPORT_STALE
+  const report = ExecutorLocalMcpReportSchema.safeParse(machine.localMcp)
+  const bridge = report.success && report.data.find(entry => entry.server === EXECUTOR_CODING_SESSIONS_MCP_SERVER_NAME)
+  // Failed probes can retain sessions and their original observation time through a new heartbeat.
+  if (!bridge || !bridge.available || !bridge.codingSessions || !fresh(Date.parse(bridge.observedAt))) {
+    return TICKET_QUESTION_REPORT_STALE
+  }
+  return machine.localMcp
 }

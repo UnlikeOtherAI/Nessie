@@ -1,19 +1,13 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 
-/**
- * Daemons heartbeat every twenty seconds. Three missed heartbeats are the one
- * server-side boundary between an online executor and an unavailable one.
- */
-export const EXECUTOR_HEARTBEAT_FRESHNESS_MS = 60_000
+import { executorHeartbeatCutoff } from '@nessie/db'
+export { EXECUTOR_HEARTBEAT_FRESHNESS_MS, executorHeartbeatCutoff } from '@nessie/db'
 
 type ExecutorLivenessStore = Pick<PrismaClient, 'executor'>
 
 type ExecutorLivenessScope =
   | { executorId: string; organizationId?: never }
   | { executorId?: never; organizationId: string }
-
-export const executorHeartbeatCutoff = (now: Date): Date =>
-  new Date(now.getTime() - EXECUTOR_HEARTBEAT_FRESHNESS_MS)
 
 /**
  * Whether work may be placed on a machine now: online, heard from inside the
