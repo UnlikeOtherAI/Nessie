@@ -12,7 +12,7 @@ import {
 } from '@nessie/schemas'
 
 import { executorCodingSessionOwnerKey } from './executor-coding-session-owner.js'
-import { executorHeartbeatCutoff } from './executor-liveness.js'
+import { EXECUTOR_HEARTBEAT_FRESHNESS_MS, executorHeartbeatCutoff } from './executor-liveness.js'
 import { enqueueTicketWorkSweep } from './executor-standing-policy-pool.js'
 import { ticketWorkSessionOriginsOf, ticketWorkSessionOwner } from './ticket-work-session-origins.js'
 import { forgetTicketWorkSessionsInTransaction } from './ticket-work-session-release.js'
@@ -138,6 +138,7 @@ const reportedSessionsOrNull = (report: ExecutorLocalMcpReport): readonly Execut
 
 // A server-owned entry beside the origins. It carries no question or status and never enters localMcp.
 const OMITTED_SESSIONS = 'heartbeatOmittedSessions'
+const SESSION_UUID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/iu
 type OmittedSession = { ownerKey: string; observedAt: string; turn: number | null }
 
 const omittedSessionsOf = (origins: Prisma.JsonValue): Record<string, OmittedSession> => {
@@ -202,6 +203,11 @@ const intakeSessionReport = async (
   const previousBridge = ExecutorLocalMcpReportSchema.safeParse(input.previousLocalMcp).data
     ?.find(entry => entry.server === EXECUTOR_CODING_SESSIONS_MCP_SERVER_NAME)
   const previous = previousBridge?.codingSessions ?? []
+  // Relay first sightings and ticket starts use the server clock. Leave the signed heartbeat's
+  // full clock-skew allowance between those timestamps and the machine's scan.
+  const previousScanAt = previousBridge?.codingSessions === undefined ? -Infinity : Date.parse(previousBridge.observedAt)
+  const historicalCutoff = nextComplete && observedAt !== undefined && observedAt > previousScanAt
+    ? new Date(observedAt - EXECUTOR_HEARTBEAT_FRESHNESS_MS) : null
   const seen = new Set([...previous, ...next].map((session) => session.sessionId))
   if (seen.size === 0 && !nextComplete) return
   const listed = new Set(next.map(session => session.sessionId))
@@ -213,6 +219,7 @@ const intakeSessionReport = async (
       OR: [
         ...(seen.size ? [{ sessionIds: { hasSome: [...seen] } }] : []),
         ...(nextComplete ? [{ sessionOrigins: { path: [OMITTED_SESSIONS], not: Prisma.AnyNull } }] : []),
+        ...(historicalCutoff ? [{ executorId: input.executorId, NOT: { sessionIds: { isEmpty: true } } }] : []),
       ],
       status: { in: [...TICKET_WORK_LIVE_STATUSES] },
     },
@@ -222,10 +229,28 @@ const intakeSessionReport = async (
       sessionOrigins: true, taskId: true, triggerId: true,
     },
   })
-  let closedAny = false
-  for (const record of records) {
+  const retained = records.map(record => {
     const origins = ticketWorkSessionOriginsOf(record.sessionOrigins)
     const omitted = omittedSessionsOf(record.sessionOrigins)
+    const historical = new Set(historicalCutoff && record.executorId === input.executorId
+      ? record.sessionIds.filter(id => {
+        const origin = origins[id]
+        return !seen.has(id) && !omitted[id] && SESSION_UUID.test(id) && origin?.executorId === input.executorId
+          && origin.actorUserId && origin.contextId && Date.parse(origin.startedAt) < +historicalCutoff
+      }) : [])
+    return { historical, omitted, origins, record }
+  })
+  const historicalIds = [...new Set(retained.flatMap(row => [...row.historical]))]
+  // The pre-upgrade scan could have lost its row before heartbeat evidence was retained. The
+  // signed relay's immutable owner and first sighting establish prior presence only.
+  const historicalSightings = new Map(historicalCutoff && historicalIds.length
+    ? (await tx.executorHostSession.findMany({
+      where: { executorId: input.executorId, sessionId: { in: historicalIds },
+        importGrantId: null, firstObservedAt: { lt: historicalCutoff } },
+      select: { ownerKey: true, sessionId: true },
+    })).map(row => [row.sessionId, row.ownerKey]) : [])
+  let closedAny = false
+  for (const { historical, omitted, origins, record } of retained) {
     // Each session's own owner key on this machine — its machine and policy as recorded when it
     // started (`session_origins`), else the record's: one started on another machine, or listed
     // under any other owner, is not this report's to speak for.
@@ -233,7 +258,8 @@ const intakeSessionReport = async (
     for (const sessionId of record.sessionIds) {
       const origin = origins[sessionId]
       const elsewhere = (origin?.executorId ?? record.executorId) !== input.executorId
-      if (elsewhere || (!seen.has(sessionId) && !omitted[sessionId])) continue
+      const hasSighting = historical.has(sessionId) && historicalSightings.has(sessionId)
+      if (elsewhere || (!seen.has(sessionId) && !omitted[sessionId] && !hasSighting)) continue
       const owner = await ticketWorkSessionOwner(tx, origin, record)
       if (!owner) continue
       expected.set(sessionId, executorCodingSessionOwnerKey(input.executorId, owner))
@@ -249,6 +275,8 @@ const intakeSessionReport = async (
       const row = omitted[sessionId]
       if (row?.ownerKey === ownerKey && observedAt !== undefined && observedAt > Date.parse(row.observedAt)) {
         remembered.set(sessionId, row.turn)
+      } else if (historical.has(sessionId) && historicalSightings.get(sessionId) === ownerKey) {
+        remembered.set(sessionId, null)
       }
     }
     const { closed, wakes } = ticketWorkSessionWakes({

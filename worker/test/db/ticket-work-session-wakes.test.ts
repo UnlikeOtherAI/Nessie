@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict'
-import { randomUUID } from 'node:crypto'
+import { randomUUID, sign } from 'node:crypto'
 
 import type { PrismaClient } from '@prisma/client'
 import { localFixtureAdmission } from '../../test-harness/local-human-authority.js'
-import { localTicketSessionsInTransaction } from '@nessie/executor-manage'
+import {
+  canonicalExecutorPayload, exchangeExecutorSessionViews, EXECUTOR_HEARTBEAT_FRESHNESS_MS, localTicketSessionsInTransaction,
+} from '@nessie/executor-manage'
 import { ticketWorkCodingSessionContext, TICKET_WORK_SWEEP_TOPIC, type ExecutorLocalMcpReport } from '@nessie/schemas'
 
 import { bridgeReport, heartbeat, pairKey } from '../../../packages/team-admin/test/standing-policy-binding-fixture.js'
@@ -283,6 +285,98 @@ runDatabaseTest('a report without the field, or no report at all, infers nothing
     assert.deepEqual(await keysOf(client, ticket.workId), [])
     assert.deepEqual((await client.agentTicketWork.findUniqueOrThrow({ where: { id: ticket.workId } })).sessionIds,
       [ticket.sessionId])
+  })
+})
+
+runDatabaseTest('a verified scan recovers a pre-upgrade omission from the original signed relay sighting', async () => {
+  await withMachinesWorld(['Minis', 'Studio'], async (world, client) => {
+    const ticket = await working(client, world)
+    const [executorId, other] = world.machines as [string, string]
+    const foreignOwner = `sha256:${'c'.repeat(64)}`
+    const retained = Array.from({ length: 5 }, () => randomUUID()) as [string, string, string, string, string]
+    const [conflict, wrongOwner, unstamped, imported, otherMachine] = retained
+    const row = (sessionId: string, ownerKey = ticket.ownerKey) => ({
+      sessionId, ownerKey, agent: 'codex' as const, root: 'work', title: 'Fix login redirect',
+      status: 'working' as const, updatedAt: new Date().toISOString(), turn: 88,
+    })
+    const executor = await client.executor.findUniqueOrThrow({ where: { id: executorId } })
+    const observedAt = new Date()
+    const payload = { executorId, connectionEpoch: executor.activeConnectionEpoch.toString(),
+      observedAt: observedAt.toISOString(), frames: [],
+      sessions: [row(ticket.sessionId), row(conflict), row(wrongOwner, foreignOwner)] }
+    const signed = canonicalExecutorPayload('nessie.executor.daemon.session_view.v1', payload)
+    const signature = sign(null, Buffer.from(signed), ticket.key).toString('base64url')
+    await exchangeExecutorSessionViews(client, 'test-history-only', { ...payload, signature }, observedAt)
+    const hostKey = { executorId_sessionId: { executorId, sessionId: ticket.sessionId } }
+    const firstSeen = (await client.executorHostSession.findUniqueOrThrow({ where: hostKey })).firstObservedAt
+    assert.ok(firstSeen)
+    const at = (offset: number) => new Date(+firstSeen + offset)
+    // The old paged relay could mark a still-retained session closed. Only the first sighting survives as evidence.
+    await client.executorHostSession.update({ where: hostKey, data: { status: 'closed' } })
+    const source = { executorId, environmentId: randomUUID(), physicalRootKey: randomUUID(),
+      admittedRootKey: 'history-fixture', databaseIdentity: 'history-database',
+      environmentIdentity: 'history-environment' }
+    const identity = { organizationId: world.organizationId, teamId: world.teamId, userId: world.authorId,
+      subject: 'history-fixture', externalOrgId: 'history-org', externalTeamId: 'history-team' }
+    await client.executorT3Environment.create({ data: { executorId, environmentId: source.environmentId } })
+    await client.executorT3SourceRoot.create({ data: { executorId, environmentId: source.environmentId,
+      physicalRootKey: source.physicalRootKey, availability: 'available', captureGeneration: 'history:first' } })
+    const issuer = await client.executorT3ImportIssuer.create({ data: { ...source, ...identity,
+      id: randomUUID(), requestId: randomUUID(), executorRevision: 1, keyId: 'a'.repeat(64), publicKey: 'test-only',
+      challenge: {}, challengeDigest: 'b'.repeat(64), expiresAt: at(180_000),
+    } })
+    const grant = await client.executorT3ImportGrant.create({ data: { ...source, ...identity,
+      id: randomUUID(), requestId: randomUUID(), issuerEnrollmentId: issuer.id, generation: randomUUID(),
+      captureGeneration: 'history:first', executorRevision: 1, connectionEpoch: executor.activeConnectionEpoch,
+      selection: { kind: 'whole_source' }, challenge: {}, challengeDigest: 'c'.repeat(64), humanAuthority: {},
+      challengeExpiresAt: at(120_000), expiresAt: at(180_000),
+    } })
+    const indexed = (id: string) => ({ executorId, sessionId: id, ownerKey: ticket.ownerKey,
+      agent: 'codex', root: 'work', title: 'Fix login redirect', status: 'working',
+      reportedAt: firstSeen, requestedUntil: new Date(0) })
+    await client.executorHostSession.createMany({ data: [
+      indexed(unstamped),
+      { ...indexed(imported), importGrantId: grant.id, firstObservedAt: firstSeen },
+      { ...indexed(otherMachine), executorId: other, firstObservedAt: firstSeen },
+    ] })
+    const sessionIds = [ticket.sessionId, ...retained]
+    const origin = { executorId, actorUserId: world.authorId, startedAt: at(187).toISOString(),
+      contextId: ticketWorkCodingSessionContext(world.policyId, ticket.taskId) }
+    const work = () => client.agentTicketWork.findUniqueOrThrow({ where: { id: ticket.workId } })
+    await client.agentTicketWork.update({ where: { id: ticket.workId }, data: {
+      sessionIds, sessionOrigins: Object.fromEntries(sessionIds.map(id => [id, origin])),
+    } })
+
+    const scan = (offset: number, verified: boolean, rows: Parameters<typeof bridgeReport>[0] = []) => {
+      const atScan = at(offset)
+      const mcp = bridgeReport(rows, atScan)
+      mcp[0]!.codingSessionsVerifiedComplete = verified
+      return report(client, world, ticket, mcp, atScan)
+    }
+    // Model a deployed legacy removal of the live row from localMcp before the omitted-evidence map existed.
+    await scan(10_000, false)
+    await scan(EXECUTOR_HEARTBEAT_FRESHNESS_MS / 2, true)
+    assert.deepEqual((await work()).sessionIds, sessionIds, 'a scan inside the clock allowance cannot close the work')
+    await scan(EXECUTOR_HEARTBEAT_FRESHNESS_MS + 100, true)
+    assert.deepEqual((await work()).sessionIds, sessionIds, 'the sighting can predate the recorded start')
+    await scan(EXECUTOR_HEARTBEAT_FRESHNESS_MS + 5_000, false)
+    assert.deepEqual(await keysOf(client, ticket.workId), [])
+    await reportFrom(client, other, bridgeReport([]))
+    assert.deepEqual(await keysOf(client, ticket.workId), [], 'only the original Computer can settle the retained IDs')
+    const conflictRow = { sessionId: conflict, ownerKey: foreignOwner, status: 'closed' }
+    await scan(EXECUTOR_HEARTBEAT_FRESHNESS_MS + 20_000, true, [conflictRow, row(conflict)])
+    assert.deepEqual((await work()).sessionIds, sessionIds, 'one mixed-owner scan settles no retained IDs')
+    const closureAt = EXECUTOR_HEARTBEAT_FRESHNESS_MS + 30_000
+    await scan(closureAt, true, [conflictRow])
+    await scan(closureAt, true, [conflictRow])
+    assert.deepEqual((await work()).sessionIds, retained)
+    assert.deepEqual(await keysOf(client, ticket.workId), [`session:${ticket.sessionId}:0:closed`])
+    const before = await work()
+    await drainSessionJobs(client, ticket.workId, new Set())
+    await drainSessionJobs(client, ticket.workId, new Set())
+    const after = await work()
+    assert.equal(after.wakeCount, before.wakeCount + 1)
+    assert.equal(after.lastWakeReason, 'session_closed')
   })
 })
 
