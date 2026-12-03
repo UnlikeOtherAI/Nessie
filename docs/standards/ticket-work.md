@@ -176,7 +176,8 @@ delivery `hold`. This withdraws earlier authorization. The requester can
 release a hold on an open PR by posting the exact comment the tool gives
 them on the ticket. A merge before authorization stays in Review.
 
-The first confirmed merge schedules a durable wake on the existing work.
+The connected repository's regular sync checks bound PRs after the originating
+run stops. Its first confirmed merge schedules a durable wake on the existing work.
 The agent decides when to call `coding_session_wait` with delivery `done`.
 Nessie rechecks the independent verdict, merge, hold and board access. The
 board move records the responsible agent and run. Its audit records the

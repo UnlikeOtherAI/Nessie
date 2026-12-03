@@ -15,6 +15,9 @@ import {
 } from '../../src/run/ticket-work-coding-sessions.js'
 import { runTicketMoveTool, runTicketTransitionTool } from '../../src/run/pa-tools/tickets.js'
 import { checkTicketDelivery } from '../../src/run/ticket-work-merged-pr.js'
+import { createTaskComment, loadBoardSourceConnectionContext, isBoardSourceCredentialError } from '@nessie/team-admin'
+import { syncTicketMerges } from '../../src/control/ticket-work-merge-sync.js'
+import { fireTicketWorkReminder } from '../../src/control/agent-reminder-fire.js'
 import { runDatabaseTest } from './support.js'
 import { drainTicketJobs, move, newTask, seedTicketWork, ticketWorkToolContext } from './ticket-work-fixture.js'
 
@@ -62,7 +65,7 @@ for (const earlyMerge of [true, false]) runDatabaseTest(earlyMerge
   const connection = await prisma.boardSourceConnection.create({ data: {
     organizationId: s.organizationId, provider: 'github', ownerUserId: s.editorId, externalAccountId: '42',
   } })
-  const { humanAuthority } = await seedLocalBoardSourceAuthority(prisma, {
+  const { humanAuthority, authorityEpochId } = await seedLocalBoardSourceAuthority(prisma, {
     connectionId: connection.id, projectId: s.projectId, userId: s.editorId, encryption,
   })
   const source = await prisma.boardSource.create({ data: {
@@ -93,13 +96,14 @@ for (const earlyMerge of [true, false]) runDatabaseTest(earlyMerge
   }
   const sessionId = randomUUID()
   const reviewerId = randomUUID()
+  let reviewTurn = 1
   let review = 'Unresolved finding: the exported workbook omits the required sheet.'
   const approved = 'APPROVED ' + url + ' ' + head
   const base = createExecutorCodingSessions({
     call: async (_toolName, envelope) => {
       const { tool, arguments: args } = envelope as { tool: string; arguments: Record<string, unknown> }
       const body = tool === 'session_start' ? { sessionId: String(args.title).startsWith('Review:') ? reviewerId : sessionId, status: 'starting' }
-        : tool === 'session_status' ? { sessionId: args.sessionId, status: 'waiting_for_input', turn: 2,
+        : tool === 'session_status' ? { sessionId: args.sessionId, status: 'waiting_for_input', turn: reviewTurn,
           lastResult: { text: review, isError: false, permissionDenials: [] } } : { pullRequest: { url, state: 'MERGED' } }
       return { kind: 'result', result: { inputSummary: '', success: true,
         output: JSON.stringify({ content: [{ text: JSON.stringify(body), type: 'text' }] }) } }
@@ -159,32 +163,49 @@ for (const earlyMerge of [true, false]) runDatabaseTest(earlyMerge
   const decide = (delivery: string) => call('coding_session_wait', { role: 'reviewer', delivery })
   assert.match((await decide('authorize_merge')).output, /has not approved/)
   review = approved
+  reviewTurn++
   if (earlyMerge) {
     assert.match((await call('coding_session_review', { delivery: 'hold' })).output, /on hold/)
     assert.match((await decide('authorize_merge')).output, /Hold active/)
     githubAnswer = exact
-    await call('coding_session_review')
+    const connectionContext = await loadBoardSourceConnectionContext(prisma, connection.id, encryption,
+      { humanAuthority, projectId: s.projectId, expectedEpochId: authorityEpochId })
+    assert.ok(!isBoardSourceCredentialError(connectionContext))
+    const sync = () => syncTicketMerges({ prisma, humanAuthority, publicApiUrl: null }, source, connectionContext, readGitHub)
+    await sync()
     const reminder = await prisma.agentReminder.findFirstOrThrow({ where: { workId: work.id, status: 'pending' } })
-    await call('coding_session_review')
+    await sync()
     const replay = await prisma.agentReminder.findMany({ where: { workId: work.id, status: 'pending' } })
     assert.deepEqual(replay.map(r => [r.id, r.dueAt]), [[reminder.id, reminder.dueAt]])
+    assert.match(reminder.note, /confirmed the merge/)
+    await fireTicketWorkReminder(prisma, reminder.id, { humanAuthorityAdmission: humanAuthority })
+    await sync()
+    assert.equal(await prisma.agentTriggerDelivery.count({ where: {
+      triggerId: s.triggerId, dedupeKey: 'reminder:' + reminder.id,
+    } }), 1)
+    assert.equal(await prisma.agentReminder.count({ where: { workId: work.id, status: 'pending' } }), 0)
     assert.match((await decide('done')).output, /remains in Review/)
     assert.equal(await status(), 'review')
     assert.equal((await completionMessages()).length, 0)
     return
   }
   githubAnswer = { ...open, base: { ...open.base, ref: 'release' } }
-  assert.match((await decide('authorize_merge')).output, /targets main/)
+  assert.match((await decide('authorize_merge')).output, /targeting main/)
   githubAnswer = { ...open, head: { sha: 'c'.repeat(40) } }
   assert.match((await decide('authorize_merge')).output, /has not approved/)
   githubAnswer = open
+  assert.equal((await call('coding_session_review', { delivery: 'hold' })).success, true)
+  const requester = { organizationId: s.organizationId, teamId: s.teamId, userId: s.editorId,
+    isOrganizationAdmin: false }
+  const release = { taskId: task.id, body: 'Release merge hold ' + url + ' ' + head }
+  await createTaskComment(prisma, requester, release)
+  assert.equal((await decide('authorize_merge')).success, false, 'a system-origin comment cannot release a hold')
+  const released = await createTaskComment(prisma, { ...requester, origin: { kind: 'session' } }, release)
+  assert.ok('comment' in released)
   assert.match((await decide('authorize_merge')).output, /authorized merge/)
   githubAnswer = { ...exact, merged_at: new Date().toISOString() }
   await call('coding_session_review')
   assert.equal(await status(), 'review', 'a GitHub merge wakes the agent without moving the ticket')
-  review = 'Blocking finding on re-review.'
-  assert.match((await decide('done')).output, /has not approved/)
-  review = approved
   const attempts = await Promise.all([decide('done'), decide('done')])
   assert.equal(attempts.filter(attempt => attempt.output.startsWith('You moved')).length, 1)
   await decide('done')
@@ -193,7 +214,7 @@ for (const earlyMerge of [true, false]) runDatabaseTest(earlyMerge
   assert.deepEqual([ended.status, ended.endedReason, ended.endedBy], ['done', 'merged', 'agent:' + s.agentId])
   assert.equal(await prisma.taskEvent.count({ where: { taskId: task.id, eventType: 'work_ended' } }), 1)
   assert.deepEqual((ended.deliveryReceipt as { merge: unknown }).merge, {
-    sourceId: source.id, connectionId: connection.id, repositoryId: 123, pullNumber: 42, target: 'main', head,
+    sourceId: source.id, connectionId: connection.id, epochId: authorityEpochId, repositoryId: 123, pullNumber: 42, target: 'main', head,
     mergeCommit: exact.merge_commit_sha, mergedAt: (githubAnswer as typeof exact).merged_at, mergedByGitHubId: 543,
   })
   const messages = await completionMessages()

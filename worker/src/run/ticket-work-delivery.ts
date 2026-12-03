@@ -1,18 +1,21 @@
 import type { Prisma } from '@prisma/client'
 import { z } from 'zod'
 
-export type DeliveryDecision = 'observe' | 'hold' | 'authorize_merge' | 'done'
+export type DeliveryDecision = 'observe' | 'hold' | 'review_result' | 'authorize_merge' | 'done'
+export type DeliveryResult = { success: boolean; output: string }
 export type DeliveryObservation = (sessionId: string, decision: DeliveryDecision,
-  body: Record<string, unknown>) => Promise<string | undefined>
+  body: Record<string, unknown>) => Promise<DeliveryResult | undefined>
 
 export const sha = z.string().regex(/^[a-f0-9]{40}$/)
 const target = z.object({
-  sourceId: z.string(), connectionId: z.string(), repositoryId: z.number().int().positive(),
+  sourceId: z.string(), connectionId: z.string(), epochId: z.string(), repositoryId: z.number().int().positive(),
   pullNumber: z.number().int().positive(), target: z.literal('main'), head: sha,
 })
 const decision = z.object({ agentId: z.string(), runId: z.string(), at: z.string().datetime() })
 export const deliveryReceipt = z.object({
-  repository: target.pick({ sourceId: true, connectionId: true, repositoryId: true, pullNumber: true }).optional(),
+  polledAt: z.string().optional(),
+  reviews: z.record(z.string(), z.object({ turn: z.number().int(), head: sha.nullable(), runId: z.string() })).optional(),
+  repository: target.pick({ sourceId: true, connectionId: true, epochId: true, repositoryId: true, pullNumber: true }).optional(),
   hold: decision.optional(),
   approval: target.merge(decision).extend({ reviewerSessionId: z.string(), turn: z.number().int(),
     reviewEventId: z.string(), releaseCommentId: z.string().optional() }).optional(),
@@ -20,13 +23,36 @@ export const deliveryReceipt = z.object({
 })
 export type DeliveryReceipt = z.infer<typeof deliveryReceipt>
 
-export const approvedTurn = (body: Record<string, unknown>, url: string, head: string): number | null => {
+export const reviewVerdict = (body: Record<string, unknown>, url: string) => {
   const result = z.object({ sessionId: z.string(), status: z.literal('waiting_for_input'), turn: z.number().int().positive(),
-    queuedMessages: z.literal(0).optional(), backgroundTasks: z.literal(0).optional(),
-    pendingNotice: z.literal('').optional(),
-    lastResult: z.object({ text: z.string(), isError: z.literal(false), permissionDenials: z.array(z.unknown()).max(0) }),
+    queuedMessages: z.number().optional(), backgroundTasks: z.number().optional(), pendingNotice: z.string().optional(),
+    lastResult: z.object({ text: z.string(), isError: z.boolean(), permissionDenials: z.array(z.unknown()) }),
   }).safeParse(body)
-  return result.success && result.data.lastResult.text.trim() === `APPROVED ${url} ${head}` ? result.data.turn : null
+  if (!result.success) return null
+  const { turn, lastResult, pendingNotice, queuedMessages, backgroundTasks } = result.data
+  const prefix = `APPROVED ${url} `
+  const text = lastResult.text.trim()
+  const head = !lastResult.isError && !lastResult.permissionDenials.length && !pendingNotice
+    && !queuedMessages && !backgroundTasks && text.startsWith(prefix) ? sha.safeParse(text.slice(prefix.length)).data : null
+  return { turn, head: head ?? null }
+}
+
+export const reviewBlocksDelivery = (receipt: DeliveryReceipt, reviewerId: string, head: string, turn: number) =>
+  receipt.reviews?.[reviewerId]?.head !== head || receipt.reviews[reviewerId]?.turn !== turn
+  || Object.values(receipt.reviews).some(review => review.head === null)
+
+/** A release must still be the requester's original session-authored comment at commit. */
+export const holdRelease = async (tx: Prisma.TransactionClient,
+  input: { taskId: string; requesterId: string; after: string; command: string }) => {
+  const [comment] = await tx.$queryRaw<{ id: string }[]>`
+    SELECT c.id FROM task_comments c JOIN task_events e
+      ON e.task_id = c.task_id AND e.event_type = 'comment_added' AND e.payload->>'commentId' = c.id::text
+    WHERE c.task_id = ${input.taskId}::uuid AND c.author_user_id = ${input.requesterId}::uuid
+      AND c.author_agent_id IS NULL AND c.source_id IS NULL AND c.edited_at IS NULL AND c.deleted_at IS NULL
+      AND c.body = ${input.command} AND c.created_at > ${new Date(input.after)}
+      AND e.payload->>'by' = c.author_user_id::text AND e.payload->'origin'->>'kind' = 'session'
+    ORDER BY c.created_at DESC, c.id LIMIT 1 FOR SHARE OF c`
+  return comment?.id
 }
 
 export const ctoReviewEvent = async (tx: Prisma.TransactionClient, taskId: string, workId: string, agentId: string) => {
@@ -41,7 +67,7 @@ export const ctoReviewEvent = async (tx: Prisma.TransactionClient, taskId: strin
 
 /** A merge wakes this ticket once, through its ordinary durable reminder dispatcher. */
 export const wakeOnMerge = async (tx: Prisma.TransactionClient, work: { id: string; threadId: string },
-  agentId: string, runId: string) => {
+  agentId: string, runId: string | null) => {
   const note = 'GitHub confirmed the merge. Check the reviewed head, your authorization and any hold before deciding Done.'
   const data = { dueAt: new Date(), note, createdByRunId: runId }
   const pending = await tx.agentReminder.updateMany({ where: { workId: work.id, status: 'pending' }, data })

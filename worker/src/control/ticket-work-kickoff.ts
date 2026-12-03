@@ -169,7 +169,7 @@ const stateBlock = (facts: TicketWorkKickoffFacts): string[] => {
       : 'The ticket is on no board.',
     workLine(facts),
     `Pull request: ${facts.work.pullRequestUrl ?? 'none on record'}.`,
-    ...(!ended && facts.work.pullRequestUrl ? [facts.work.deliveryHold
+    ...(!ended && (facts.work.pullRequestUrl || facts.work.deliveryHold) ? [facts.work.deliveryHold
       ? 'Delivery is on hold. Keep the ticket in Review even if another person merges the PR.'
       : 'For a native coding ticket, decide when to move it to Review. Read the PR with coding_session_review. '
         + 'Carry explicit holds with delivery hold. Only authorize the exact independently reviewed head for merge '

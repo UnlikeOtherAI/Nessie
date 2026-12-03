@@ -97,7 +97,7 @@ export const prepareRunExecutorToolset = async (
             humanAuthority: humanAuthorityAdmission, ...(publicUrl ? { publicUrl } : {}),
           }).catch(() => {
             console.warn('[worker] Could not confirm ticket work completion', scope.workId)
-            return 'GitHub delivery could not be verified. Keep the ticket in Review and check back.'
+            return { success: false, output: 'GitHub delivery could not be verified. Keep the ticket in Review and check back.' }
           }) }
       : {}),
   })

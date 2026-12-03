@@ -31,7 +31,7 @@ import {
 } from './coding-session-tools.js'
 import type { CodingWaitTiming } from './coding-session-wait.js'
 import type { CodingSessionHooks, ExecutorCodingSessions } from './executor-coding-sessions.js'
-import type { DeliveryObservation } from './ticket-work-delivery.js'
+import type { DeliveryObservation, DeliveryResult } from './ticket-work-delivery.js'
 import { writeTicketWorkCodingAudit } from './ticket-work-coding-audit.js'
 import { withdrawSeenSessionWakes } from '../control/ticket-work-session-withdraw.js'
 import { summarizeToolInput } from './tool-util.js'
@@ -302,7 +302,7 @@ const ticketListAnswer = (
 export const ticketWorkCodingObserver = (prisma: PrismaClient, scope: TicketWorkCodingScope,
   onDelivery?: DeliveryObservation) => async (
   toolName: CodingSessionToolName, args: Record<string, unknown>, body: Record<string, unknown>,
-): Promise<string | void> => {
+): Promise<DeliveryResult | void> => {
   const sessionId = typeof body.sessionId === 'string' ? body.sessionId
     : typeof args.sessionId === 'string' ? args.sessionId : null
   if (toolName === CODING_SESSION_TOOL_NAMES.start && sessionId && body.replayed !== true) {
@@ -340,12 +340,16 @@ export const ticketWorkCodingObserver = (prisma: PrismaClient, scope: TicketWork
     const origin = ticketWorkSessionOriginsOf(own?.sessionOrigins)[sessionId]
     if (origin && origin.role !== 'reviewer' && origin.executorId === scope.executorId) {
       await recordTicketWorkPullRequest(prisma, { pullRequests: [...byUrl, ...byBranch], workId: scope.workId })
+      if (!onDelivery && args.delivery === 'hold') return { success: false, output: 'Could not record the hold.' }
       return onDelivery?.(sessionId, args.delivery === 'hold' ? 'hold' : 'observe', body)
     }
+    if (args.delivery === 'hold') return { success: false, output: 'Use the implementing session to record the hold.' }
   }
-  if (toolName === CODING_SESSION_TOOL_NAMES.wait && sessionId && sessionId === args.sessionId
-    && (args.delivery === 'authorize_merge' || args.delivery === 'done')) {
-    return onDelivery?.(sessionId, args.delivery, body) ?? 'Delivery checks are unavailable.'
+  if (toolName === CODING_SESSION_TOOL_NAMES.wait && sessionId && sessionId === args.sessionId) {
+    if (args.delivery === 'authorize_merge' || args.delivery === 'done') {
+      return await onDelivery?.(sessionId, args.delivery, body) ?? { success: false, output: 'Delivery checks are unavailable.' }
+    }
+    if (body.lastResult) await onDelivery?.(sessionId, 'review_result', body)
   }
 }
 
