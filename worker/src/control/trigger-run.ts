@@ -42,7 +42,7 @@ import type { EmailArrivalReadDeps } from './email-trigger-arrival-matching.js'
 // sp-webhook: a retry attempt (driven by the delivery-retry poller) reuses an
 // existing `failed` delivery row instead of creating a new one, so the
 // (trigger_id, dedupe_key) uniqueness holds and backoff state accumulates.
-export type RetryContext = { reuseDeliveryId?: string; retryCount?: number; settledSchedulerRetry?: boolean }
+export type RetryContext = { reuseDeliveryId?: string; retryLeaseUntil?: Date; retryCount?: number; settledSchedulerRetry?: boolean }
 
 /**
  * Told when this fire is refused by the gate below rather than executed.
@@ -142,6 +142,7 @@ export const recordTriggerRunFailure = async (
     dedupeKey: input.dedupeKey,
     error: input.error,
     existingDeliveryId: input.retry?.reuseDeliveryId,
+    retryLeaseUntil: input.retry?.retryLeaseUntil,
     launchRevision: input.launchRevision,
     payload: input.payload,
     retryCount: input.retry?.retryCount ?? 0,
@@ -260,7 +261,8 @@ export const queueTriggerRun = async (
     if (!mailOwner) {
       if (input.retry?.reuseDeliveryId) await recordDeliveryFailure(prisma, {
         error: authorityError ?? new Error('Mail arrival owner or private destination no longer authorized'),
-        existingDeliveryId: input.retry.reuseDeliveryId, payload: normalizePayload(input.payload),
+        existingDeliveryId: input.retry.reuseDeliveryId, retryLeaseUntil: input.retry.retryLeaseUntil,
+        launchRevision: input.trigger.launchRevision, payload: normalizePayload(input.payload),
         retryCount: input.retry.retryCount ?? 0, retryable: authorityError !== undefined,
         source: input.source, triggerId: input.trigger.id,
       })

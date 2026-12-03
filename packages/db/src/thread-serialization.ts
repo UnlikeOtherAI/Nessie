@@ -177,21 +177,32 @@ export const drainPendingThreadMessages = async (
     // Batch order is thread arrival order (the message's createdAt), not the
     // order concurrent decide jobs happened to record their pending markers;
     // seq is the deterministic tiebreaker.
-    const candidates = await tx.runThreadPendingMessage.findMany({
+    const readCandidates = () => tx.runThreadPendingMessage.findMany({
       where: {
         agentId: input.agentId,
         threadId: input.threadId,
         ...(input.onlyMessageId ? { messageId: input.onlyMessageId } : {}),
         ...runPrincipalWhere(input.principalUserId),
       },
+      take: 64,
       orderBy: [{ message: { createdAt: 'asc' } }, { seq: 'asc' }],
       include: { message: { select: { content: true, role: true, metadata: true, clientMessageId: true } } },
     })
-    if (candidates.length === 0) {
-      return null
-    }
-    const admissions = await readPendingRunAdmissions(tx, candidates.map(row => row.seq))
-    const pendings = candidates.filter(row => admissions.has(row.seq))
+    let pendings: Awaited<ReturnType<typeof readCandidates>>
+    do {
+      const candidates = await readCandidates()
+      if (candidates.length === 0) return null
+
+      const admissions = await readPendingRunAdmissions(tx, candidates.map(row => row.seq))
+      const rejected = candidates.filter(row => !admissions.has(row.seq)).map(row => row.seq)
+      if (rejected.length > 0) {
+        // Keep the conversation history. Remove only its denied launch markers
+        // so they cannot hold up a later eligible contributor.
+        await tx.runThreadPendingMessage.deleteMany({ where: { seq: { in: rejected } } })
+      }
+      pendings = candidates.filter(row => admissions.has(row.seq))
+    } while (pendings.length === 0)
+
     const firstAloneIndex = pendings.findIndex((pending) => {
       const purpose = AuthorizedActionContextSchema.parse(pending.actorContext).actionContext.purpose
       // A customer's cap belongs to their own immutable run origin. Folding

@@ -80,12 +80,13 @@ export const wakesInLastDay = (prisma: PrismaClient, triggerId: string, pageId: 
     },
   })
 
-export const settleStaleRetry = async (prisma: PrismaClient, retry: RetryContext | undefined): Promise<void> => {
-  if (!retry?.reuseDeliveryId) return
-  await prisma.agentTriggerDelivery.updateMany({
-    where: { id: retry.reuseDeliveryId, status: 'failed' },
+export const settleStaleRetry = async (prisma: PrismaClient, retry: RetryContext | undefined): Promise<boolean> => {
+  if (!retry?.reuseDeliveryId) return false
+  const result = await prisma.agentTriggerDelivery.updateMany({
+    where: { id: retry.reuseDeliveryId, status: 'failed', nextRetryAt: retry.retryLeaseUntil },
     data: { status: 'skipped', errorMessage: 'no_longer_applies', nextRetryAt: null },
   })
+  return result.count > 0
 }
 
 const isUniqueViolation = (error: unknown): boolean =>

@@ -20,12 +20,13 @@ export const reattemptTicketWorkDelivery = async (
     payload: unknown
     retryCount: number
     reuseDeliveryId: string
+    retryLeaseUntil?: Date
     triggerId: string
   },
   humanAuthorityAdmission?: HumanAuthorityAdmission,
 ): Promise<void> => {
   const parsed = TicketTriggerDeliveryPayloadSchema.safeParse(input.payload)
-  const retry = { reuseDeliveryId: input.reuseDeliveryId, retryCount: input.retryCount }
+  const retry = { reuseDeliveryId: input.reuseDeliveryId, retryCount: input.retryCount, retryLeaseUntil: input.retryLeaseUntil }
   if (parsed.success && parsed.data.reminderId) {
     await fireTicketWorkReminder(prisma, parsed.data.reminderId, { retry, humanAuthorityAdmission })
     return
@@ -39,7 +40,7 @@ export const reattemptTicketWorkDelivery = async (
   if (parsed.success && parsed.data.eventType === 'quiet' && parsed.data.workId) {
     // The old automatic quiet timer has been replaced by agent reminders.
     await prisma.agentTriggerDelivery.updateMany({
-      where: { id: input.reuseDeliveryId, status: 'failed' },
+      where: { id: input.reuseDeliveryId, status: 'failed', nextRetryAt: input.retryLeaseUntil },
       data: { status: 'skipped', errorMessage: 'no_longer_applies', nextRetryAt: null },
     })
     return
