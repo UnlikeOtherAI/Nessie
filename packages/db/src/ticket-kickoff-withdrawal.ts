@@ -20,12 +20,14 @@ export const withdrawTicketKickoffEvents = async (
   const remaining = kickoff.events.filter(event => !event.session || !ids.includes(event.session.deliveryId))
   for (const event of withdrawn) {
     const session = event.session!
-    const delivery = await tx.agentTriggerDelivery.findUnique({ where: { id: session.deliveryId }, select: { payload: true } })
+    const delivery = await tx.agentTriggerDelivery.findUnique({
+      where: { id: session.deliveryId }, select: { payload: true },
+    })
     if (delivery?.payload && typeof delivery.payload === 'object' && !Array.isArray(delivery.payload)) {
-      const deferred = input.awaitingReport?.has(session.deliveryId)
+      const skipReason = input.awaitingReport?.has(session.deliveryId) ? TICKET_QUESTION_AWAITING_REPORT : 'no_longer_applies'
       await tx.agentTriggerDelivery.update({ where: { id: session.deliveryId }, data: {
-        status: 'skipped', errorMessage: deferred ? TICKET_QUESTION_AWAITING_REPORT : 'no_longer_applies', nextRetryAt: null,
-        payload: { ...delivery.payload, outcome: 'skipped', skipReason: deferred ? TICKET_QUESTION_AWAITING_REPORT : 'no_longer_applies' },
+        status: 'skipped', errorMessage: skipReason, nextRetryAt: null,
+        payload: { ...delivery.payload, outcome: 'skipped', skipReason },
       } })
     }
     const equal = (key: string[], value: string | number) => ({ metadata: { path: ['ticketWorkEvent', ...key], equals: value } })
@@ -112,5 +114,7 @@ export const filterPendingTicketQuestions = async (
   if (!work) throw new Error('TICKET_WORK_INVALID_RUN_LINEAGE')
   const { withdrawn, awaitingReport } = await classifyTicketQuestionWithdrawals(tx, work, questions)
   if (!withdrawn.length) return
-  return withdrawTicketKickoffEvents(tx, { content: message.content, kickoff, threadId, workId: work.id, messageId, withdrawn, awaitingReport })
+  return withdrawTicketKickoffEvents(tx, {
+    content: message.content, kickoff, threadId, workId: work.id, messageId, withdrawn, awaitingReport,
+  })
 }
