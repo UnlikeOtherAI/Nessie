@@ -6,7 +6,7 @@ const id = z.number().int().positive()
 const name = z.string().min(1).max(255)
 const app = z.object({ databaseId: id })
 const check = z.object({
-  __typename: z.literal('CheckRun'), databaseId: id, name, status: z.string(), conclusion: z.string().nullable(),
+  __typename: z.literal('CheckRun'), id: z.string().min(1).max(255), name, status: z.string(), conclusion: z.string().nullable(),
   checkSuite: z.object({ app: app.nullable(), commit: z.object({ oid: z.string() }),
     repository: z.object({ databaseId: id }) }),
 })
@@ -42,7 +42,7 @@ const query = `query($owner:String!,$repo:String!,$number:Int!,$head:String!,$af
         requiresStatusChecks requiresStrictStatusChecks requiredStatusChecks { context app { databaseId } } } }
     object(expression:$head) { ... on Commit { oid statusCheckRollup { contexts(first:100,after:$after) {
       pageInfo { hasNextPage endCursor } nodes { __typename ... on StatusContext { context state }
-        ... on CheckRun { databaseId name status conclusion checkSuite { app { databaseId } commit { oid }
+        ... on CheckRun { id name status conclusion checkSuite { app { databaseId } commit { oid }
           repository { databaseId } } } } } } } }
   }
 }`
@@ -122,7 +122,7 @@ export const readDeliveryChecks = async (
         || run.checkSuite.commit.oid !== head || run.checkSuite.repository.databaseId !== repoId)) {
       return { generation, proof: null }
     }
-    for (const run of matches) results.push(JSON.stringify([c.context, c.app, run.databaseId]))
+    for (const run of matches) results.push(JSON.stringify([c.context, c.app, run.id]))
   }
   const proof = results.length ? createHash('sha256').update(JSON.stringify([strict, ...[...new Set(results)].sort()])).digest('hex') : null
   return { generation, proof }
