@@ -58,7 +58,8 @@ export const DocumentPublicLinkControls = ({
         {!link.download.available && <p>{t('publicLinks.unavailable')}</p>}
         {canManage && <button className="admin-button admin-button-secondary min-h-11 justify-self-start" type="button"
           disabled={pending} onClick={() => onChange(false)}>{t('publicLinks.stop')}</button>}
-      </div> : onlyDownloadOptions ? null : showSwitch ? <SwitchRow checked={Boolean(link)} clickableRow description={description} disabled={pending}
+      </div> : onlyDownloadOptions ? null : showSwitch ? <SwitchRow checked={Boolean(link)} clickableRow
+      description={description} disabled={pending}
       label={t(blockedBy ? 'publicLinks.keepLink' : 'publicLinks.anyone')} onChange={onChange} />
       : <div>
         <p className="text-sm font-medium">{t(opens ? 'publicLinks.anyone' : 'publicLinks.off')}</p>

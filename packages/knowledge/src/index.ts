@@ -41,6 +41,7 @@ export {
 export {
   DocumentStructureError, assertBundlePath, assertDocumentFilename, assertFolderHasNoContent, sliceDocumentRevision,
 } from './document-primitives.js'
+export { documentImageArchive } from './document-image-archive.js'
 export { editDocumentPackage } from './package-edits.js'
 export {
   CORE_DOCUMENT_ROLES,

@@ -9,6 +9,7 @@ import {
 } from '@nessie/team-admin/document-public-links'
 import { z } from 'zod'
 import { resolveAgentMailReadiness } from '@nessie/agent-mail'
+import { openDocumentDownload } from '../services/document-download-body.js'
 import { claimDocumentDownload, sendDownloadCode } from '../services/document-download.js'
 import { createApiResponse } from '../lib/api.js'
 import { organisationHasTenantHost } from '../services/team-app-address.js'
@@ -187,23 +188,20 @@ export const registerSharedDocumentRoutes = (
     if (!link.download) return gone(reply)
     const input = z.object({ code: z.string().max(32).optional() }).strict().safeParse(request.body ?? {})
     if (!input.success) return reply.code(400).send()
-    const opened = link.attachment ? await fileService.openStream(link.attachment.id, link.organization.id) : null
-    if (!opened && link.markdown === null) return gone(reply)
+    const body = await openDocumentDownload({ prisma, fileService }, link, request.params.token)
+    if (!body) return gone(reply)
     let claimed = false
     try {
       claimed = await claimDocumentDownload(prisma, link.download.id, input.data.code ?? '')
     } finally {
-      if (!claimed) opened?.stream.destroy()
+      if (!claimed) body.stream.destroy()
     }
     if (!claimed) return reply.code(link.download.email ? 403 : 404).send()
-    const body = opened ? null : Buffer.from(projectSharedMarkdown(link.markdown ?? '', request.params.token).markdown)
-    const filename = link.attachment?.filename
-      ?? (link.view.title.endsWith('.md') ? link.view.title : link.view.title + '.md')
+    if (body.length) reply.header('content-length', body.length)
     reply.type('application/octet-stream').header('content-security-policy', "default-src 'none'; sandbox")
-      .header('content-length', body?.byteLength ?? link.attachment!.sizeBytes.toString())
       .header('access-control-expose-headers', 'Content-Disposition')
-      .header('content-disposition', fileContentDisposition('attachment', filename))
-    return sendMetered(reply, opened?.stream ?? Readable.from([body]), link, startedAt, { pageId: link.pageId })
+      .header('content-disposition', fileContentDisposition('attachment', body.filename))
+    return sendMetered(reply, body.stream, link, startedAt, { pageId: link.pageId })
   }))
 
   app.get<PublicParams>(paths.logo(':token'), publicRoute, serve(async (link, request, reply, startedAt) => {
