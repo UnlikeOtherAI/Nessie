@@ -151,6 +151,9 @@ export const checkTicketDelivery = async (
     const observation = { ...verdict, runId: scope.runId, head: conflict ? null : verdict.head }
     if (observation.head && observation.key !== receipt.reviewKey) return
     if (!observation.head && (observation.terminal || receipt.approval)) invalidateReview(receipt)
+    if (verdict.finding) {
+      receipt.openFindings = { ...receipt.openFindings, [sessionId + ':' + verdict.turn]: verdict.finding }
+    }
     receipt.reviews = { ...receipt.reviews, [sessionId]: observation }
     await tx.agentTicketWork.update({ where: { id: work.id }, data: { deliveryReceipt: receipt } })
   })
@@ -240,7 +243,9 @@ export const checkTicketDelivery = async (
       receipt.approval = { ...attribution, at: new Date().toISOString(), ...target, reviewEventId,
         reviewerSessionId: sessionId, turn, key: receipt.reviewKey, policy: scope.reviewer.versionId,
         checks: readback.checks.proof,
+        ...(receipt.openFindings ? { resolvedFindings: receipt.openFindings } : {}),
         ...(releaseCommentId ? { releaseCommentId } : {}) }
+      delete receipt.openFindings
       await auditDeliveryDecision(tx, scope, 'authorize_merge', { ...receipt.approval,
         ...(releaseCommentId ? { releasedByUserId: current.startedByUserId } : {}) })
       await save()

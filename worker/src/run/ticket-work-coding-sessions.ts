@@ -385,7 +385,12 @@ const newReviewPrompt = (
   invalidateReview(receipt)
   if (sessionId) receipt.reviewSessionId = sessionId
   await tx.agentTicketWork.update({ where: { id: scope.workId }, data: { deliveryReceipt: receipt } })
-  const prompt = `Review ${work.pullRequestUrl} and all outstanding findings from prior reviews. `
+  const prior = Object.keys(receipt.openFindings ?? {})
+  const findings = prior.length
+    ? ' Recheck the findings from these session:turn references: ' + prior.join(', ')
+      + '. Ask the CTO for the findings if their details are missing. Approving confirms you verified each fix. '
+    : ' '
+  const prompt = `Review ${work.pullRequestUrl} and all outstanding findings from prior reviews.` + findings
     + 'Inspect the current head and the fixes yourself. Report all remaining findings. If all are resolved, reply exactly '
     + `APPROVED ${work.pullRequestUrl} <full reviewed head SHA> ${receipt.reviewKey}`
   return { key: receipt.reviewKey, prompt }

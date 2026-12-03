@@ -1,5 +1,5 @@
 import type { Prisma } from '@prisma/client'
-import { randomUUID } from 'node:crypto'
+import { createHash, randomUUID } from 'node:crypto'
 import { writeAuditEntryInTransaction } from '@nessie/db'
 import { z } from 'zod'
 
@@ -21,6 +21,7 @@ export const deliveryReceipt = z.object({
   generation: z.string().optional(),
   reviewKey: z.string().uuid().optional(),
   reviewSessionId: z.string().optional(),
+  openFindings: z.record(z.string(), z.string()).optional(),
   reviews: z.record(z.string(), z.object({ turn: z.number().int(), head: sha.nullable(), runId: z.string(),
     key: z.string().optional(), terminal: z.boolean().optional(), policy: z.string().optional(),
     provider: z.string().optional(), model: z.string().optional() })).optional(),
@@ -31,6 +32,7 @@ export const deliveryReceipt = z.object({
     userId: z.string().uuid(), commentId: z.string().uuid(), at: z.string().datetime() })]).optional(),
   approval: target.merge(decision).extend({ reviewerSessionId: z.string(), turn: z.number().int(),
     key: z.string().optional(), policy: z.string().optional(), checks: z.string().optional(),
+    resolvedFindings: z.record(z.string(), z.string()).optional(),
     reviewEventId: z.string(), releaseCommentId: z.string().optional() }).optional(),
   merge: target.extend({ mergeCommit: sha, mergedAt: z.string(), mergedByGitHubId: z.number().int() }).optional(),
 })
@@ -75,13 +77,15 @@ export const reviewVerdict = (body: Record<string, unknown>, url: string, policy
   const text = lastResult?.text.trim() ?? ''
   const terminal = !['starting', 'working'].includes(result.data.status) && !queuedMessages && !backgroundTasks
   const parts = text.startsWith(prefix) ? text.slice(prefix.length).split(' ') : []
-  const ok = policy && result.data.agent === policy.provider && lastResult?.providerModel === policy.model
+  const completed = policy && result.data.agent === policy.provider && lastResult?.providerModel === policy.model
     && lastResult.subtype === 'success' && !lastResult.isError && !lastResult.permissionDenials.length
-    && result.data.status === 'waiting_for_input' && terminal && !pendingNotice && parts.length === 2
-  const head = ok ? sha.safeParse(parts[0]).data : null
+    && result.data.status === 'waiting_for_input' && terminal && !pendingNotice
+  const finding = completed && text && !text.startsWith(prefix)
+    ? createHash('sha256').update(text).digest('hex') : undefined
+  const head = completed && parts.length === 2 ? sha.safeParse(parts[0]).data : null
   const key = head ? z.string().uuid().safeParse(parts[1]).data : undefined
   return { turn, head: key && head ? head : null, terminal: Boolean(terminal),
-    ...(key ? { key } : {}), ...(policy ? { policy: policy.versionId } : {}),
+    ...(finding ? { finding } : {}), ...(key ? { key } : {}), ...(policy ? { policy: policy.versionId } : {}),
     ...(result.data.agent ? { provider: result.data.agent } : {}),
     ...(lastResult?.providerModel ? { model: lastResult.providerModel } : {}) }
 }
