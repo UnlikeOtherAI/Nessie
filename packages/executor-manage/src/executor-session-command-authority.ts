@@ -53,7 +53,7 @@ export const stampExecutorSessionCommandAuthority = async (
   let filter: z.infer<typeof filterSchema> = {}
   if (operation.data === 'session_list') {
     const parsed = z.object({ provider: filterSchema.shape.provider, search: filterSchema.shape.search,
-      cursor: z.string().min(1).max(512).optional() }).strict().safeParse(args.arguments)
+      cursor: z.string().min(1).max(512).optional(), managedOnly: z.literal(true).optional() }).strict().safeParse(args.arguments)
     if (!parsed.success) throw denied()
     filter = filterSchema.parse({ ...(parsed.data.provider ? { provider: parsed.data.provider } : {}),
       ...(parsed.data.search ? { search: parsed.data.search } : {}) })

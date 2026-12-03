@@ -38,6 +38,7 @@ const CORRECTABLE_BRIDGE_CODES: ReadonlySet<string> = new Set([
   'coding_session_failed',
   'coding_session_folder_unreachable',
   'coding_session_invalid_arguments',
+  'coding_session_model_unavailable',
   'coding_session_not_found',
   'coding_session_path_invalid',
   'coding_session_quota_exceeded',

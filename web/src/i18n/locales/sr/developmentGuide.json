@@ -66,6 +66,7 @@
     "steps": [
       "Otvorite <strong>Dev</strong> i izaberite stroj s klonom u odeljku <strong>Računala</strong>.",
       "Pritisnite <strong>Nova sesija</strong> na vrhu stranice.",
+      "Ако рачунар приказује моделе, изаберите модел и ниво резоновања у прозору нове сесије. Избор зависи од пријављеног налога и подешавања приступа.",
       "Izaberite <strong>Fasciklu</strong> — fascikle koje ste dodali u <strong>Pristup</strong> Nessie Computer-a — i, ako je posao dublje unutra, <strong>Podfasciklu</strong> kao što je <code>apps/web</code>.",
       "Opišite zadatak pod <strong>Šta Codex treba da uradi?</strong> i pritisnite <strong>Pokreni</strong>.",
       "Dijalog prikazuje <strong>Pokretanje Codex-a na …</strong>, pa otvara sesiju. Šaljite dodatne poruke, pritisnite <strong>Prekini</strong> da zaustavite krug, i <strong>Zatvori</strong> da je završite, kao i kod svake sesije."

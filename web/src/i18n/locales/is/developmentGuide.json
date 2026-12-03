@@ -66,6 +66,7 @@
     "steps": [
       "Opnaðu <strong>Dev</strong> og veldu vélina með úttektinni undir <strong>Computers</strong>.",
       "Ýttu á <strong>Ný seta</strong> efst á síðunni.",
+      "Ef tölvan sýnir líkön skaltu velja líkan og rökhugsunarstig í glugganum fyrir nýja lotu. Valið fer eftir innskráðum reikningi og aðgangsstillingum.",
       "Veldu <strong>Möppu</strong> — möppurnar sem þú bættir við í <strong>Aðgangi</strong> Nessie Computer — og, ef verkið er dýpra inni í henni, <strong>Undirmöppu</strong> eins og <code>apps/web</code>.",
       "Lýstu verkefninu undir <strong>Hvað á Codex að gera?</strong> og ýttu á <strong>Ræsa</strong>.",
       "Glugginn sýnir <strong>Ræsir Codex á …</strong>, og opnar síðan setuna. Sendu eftirfylgni, ýttu á <strong>Trufla</strong> til að stöðva umferð, og <strong>Loka</strong> til að ljúka henni, eins og á hvaða setu sem er."

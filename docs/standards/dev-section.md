@@ -171,11 +171,15 @@ person's devices, never the bell row.
 
 ## Starting a session
 
-The person who paired a private computer starts a Codex session from that
+The person who paired a private computer starts a coding session from that
 computer's Dev page (`/dev/computers/:executorId`): **New session** in its
 header opens a dialog with the computer's reviewed folders (names only, from
 the signed descriptor's `codingSessions.rootNames`), an optional subfolder and
-the first prompt. Nobody else is offered it, and the routes tell anybody else
+the first prompt. The dialog reads the coding agents, model options and
+per-model efforts advertised by the installed CLIs. The catalog is tied to the
+reviewed configuration digest, expires after five minutes and marks the
+owner’s model and effort restrictions. Older computers retain the previous
+Codex form. Nobody else is offered it, and the routes tell anybody else
 the computer does not exist. A computer that cannot take one — offline, paused
 by its owner, coding sessions off, no Codex, no folders — says which in a line
 on the page instead of offering the button.
@@ -193,7 +197,7 @@ launch the composer's Run on executor makes (`launchExecutorRun`):
   under the id the page chose, binds the assistant's one availability choice
   on exactly this computer with the local-apps pair, and queues the
   conversation's ordinary run with `preparedToolCalls: [coding_session_start
-  {agent: 'codex', root, path?, task}]`. The worker runs that call before the
+  {agent, model?, effort?, root, path?, task}]`. The worker runs that call before the
   model is asked anything, through its own toolset, authorization, approval
   gates and tool-effect ledger; then the assistant reads the answer and
   replies as it would to the same request in chat.
@@ -203,7 +207,7 @@ launch the composer's Run on executor makes (`launchExecutorRun`):
   every managed session has.
 - The id is the message's primary key: the same request again reads the start
   it made, a concurrent duplicate collides and reads it too, and the same id
-  with a different folder or prompt is refused. Nothing is granted: an
+  with a different folder, prompt or selection is refused. Nothing is granted: an
   assistant the owner has not given this computer has no availability choice,
   and the dialog says so with a way to the computer's **Agents** tab.
 - `GET …/coding-sessions/starts/:id` says where it stands, read from the run
@@ -217,7 +221,9 @@ launch the composer's Run on executor makes (`launchExecutorRun`):
   explains. `GET …/coding-sessions/start-options` feeds the form.
 - A start may be refused before anything is written: the computer went
   offline or was paused, the assistant cannot use it, or the assistant is
-  already working in its conversation (`assistant_busy`).
+  already working in its conversation (`assistant_busy`). The bridge refreshes
+  the choices before sending a prompt. If it rejects a disappeared selection
+  at preflight, Dev keeps the task and lets the person choose again.
 
 ## Four sections: Computers, Active, Idle, Finished
 

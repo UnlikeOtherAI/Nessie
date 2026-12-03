@@ -66,6 +66,7 @@
     "steps": [
       "Ouvrez <strong>Dev</strong> et choisissez la machine avec le checkout sous <strong>Computers</strong>.",
       "Appuyez sur <strong>Nouvelle session</strong> en haut de la page.",
+      "Si l’ordinateur présente des modèles, choisissez le Modèle et l’Effort de raisonnement dans la fenêtre. Les choix dépendent du compte connecté et des réglages d’accès.",
       "Choisissez un <strong>Dossier</strong> — l’un des dossiers ajoutés dans <strong>Accès</strong> de Nessie Computer — et, si le travail se trouve plus profondément, un <strong>Sous-dossier</strong> tel que <code>apps/web</code>.",
       "Décrivez la tâche sous <strong>Que doit faire Codex ?</strong> et appuyez sur <strong>Démarrer</strong>.",
       "La fenêtre affiche <strong>Démarrage de Codex sur …</strong>, puis ouvre la session. Envoyez des messages de suivi, appuyez sur <strong>Interrompre</strong> pour arrêter un tour, et sur <strong>Fermer</strong> pour terminer la session, comme pour toute autre session."

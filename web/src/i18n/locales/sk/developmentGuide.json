@@ -66,6 +66,7 @@
     "steps": [
       "Otvorte <strong>Vývoj</strong> a v časti <strong>Počítače</strong> vyberte počítač s checkoutom.",
       "Stlačte <strong>Nová relácia</strong> v hornej časti stránky.",
+      "Ak počítač zobrazí modely, vyberte v okne novej relácie model a úroveň uvažovania. Ponuka závisí od prihláseného účtu a nastavení prístupu.",
       "Vyberte <strong>Priečinok</strong> — priečinky, ktoré ste pridali v <strong>Prístupe</strong> Nessie Computer — a ak je práca hlbšie v ňom, <strong>Podpriečinok</strong>, napríklad <code>apps/web</code>.",
       "Opíšte úlohu pod <strong>Čo má Codex urobiť?</strong> a stlačte <strong>Spustiť</strong>.",
       "Dialóg zobrazí <strong>Spúšťa sa Codex na …</strong> a potom otvorí reláciu. Posielajte ďalšie správy, stlačte <strong>Prerušiť</strong> na zastavenie kroku a <strong>Zavrieť</strong> na ukončenie, ako pri každej relácii."

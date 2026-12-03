@@ -69,11 +69,14 @@ export const localMcpFor = (
   admitted: ReadonlyMap<string, string>,
 ): { localMcp?: ExecutorLocalMcpReport; localMcpObservedAt?: string } => {
   return {
-    localMcp: report.map((entry) => ({ ...entry,
-      ...(entry.codingSessions ? { codingSessions: entry.codingSessions.filter((session) => (
+    localMcp: report.map((entry) => {
+      const projected = { ...entry }
+      // Dev’s owner-only start route and the bound worker read models directly.
+      delete projected.codingModelCatalog
+      return { ...projected, ...(entry.codingSessions ? { codingSessions: entry.codingSessions.filter((session) => (
         admitted.get(session.sessionId) === session.ownerKey
-      )) } : {}),
-    })),
+      )) } : {}) }
+    }),
     ...(observedAt === null ? {} : { localMcpObservedAt: observedAt.toISOString() }),
   }
 }
