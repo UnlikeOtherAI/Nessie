@@ -15,7 +15,8 @@ import {
 import { requireScope } from '../scopes.js'
 import type { McpToolContext, McpToolDefinition } from '../tool-context.js'
 import { documentPublicationPolicy } from '../../routes/knowledge-base-access.js'
-import { coreDocumentEditRefusal, documentViewer } from './document-access.js'
+import { LocalCorePublicationRefused, lockLocalCorePublicationEditor } from '../../services/local-core-publication.js'
+import { admitCoreDocumentEditor, documentViewer } from './document-access.js'
 import { NOT_AVAILABLE, PAGE_UNREACHABLE } from './documents.js'
 
 /**
@@ -96,10 +97,8 @@ export const requestMcpDocumentPublication = async (
   const decision = await documentPublicationPolicy(context.prisma, actor, existing, space)
   if (!decision.allowed) return { error: `Knowledge base access denied: ${decision.reasonCode}` }
   const core = await isAgentCoreDocumentPage(context.prisma, existing.id)
-  if (core) {
-    const refusal = await coreDocumentEditRefusal(context, core)
-    if (refusal) return refusal
-  }
+  const editor = core && await admitCoreDocumentEditor(context, core)
+  if (editor && 'code' in editor) return editor
 
   if ((expectedVersionId && versionId !== expectedVersionId)
     || (expectedRevision !== undefined && existing.revision !== expectedRevision)
@@ -126,6 +125,8 @@ export const requestMcpDocumentPublication = async (
       actorContext: actor,
       projectId: existing.projectId,
       ...reviewedKnowledgePublication(existing, versionId),
+      prepare: core && editor && !editor.actor.actionContext.uoaIdentity
+        ? tx => lockLocalCorePublicationEditor(tx, editor.actor, core) : undefined,
       lockKey: `mcp-doc-publish:${credentialId}`,
       reason:
         reason?.trim()
@@ -136,6 +137,7 @@ export const requestMcpDocumentPublication = async (
       },
     })
   } catch (error) {
+    if (error instanceof LocalCorePublicationRefused) return { code: error.code, error: error.message }
     // A refusal the agent can act on — it names the actual problem and what
     // would clear it — rather than a stack trace it will retry into a loop.
     if (error instanceof TooManyPendingApprovalsError) {

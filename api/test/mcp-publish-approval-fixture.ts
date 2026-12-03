@@ -1,8 +1,13 @@
+import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
-import type { PrismaClient } from '@prisma/client'
+import type { TestContext } from 'node:test'
+import { PrismaClient } from '@prisma/client'
 import { createNativeKnowledgeProvider } from '@nessie/knowledge'
+import type { HumanAuthorityAdmission } from '@nessie/runtime'
 import { AuthorizedActionContextSchema, type UoaSessionIdentity } from '@nessie/schemas'
 import type { McpToolContext } from '../src/mcp/tool-context.js'
+import { requestMcpDocumentPublication } from '../src/mcp/tools/document-publish.js'
+import { resolveApprovalRequest } from '../src/services/approvals.js'
 import { seedDefaultPolicies } from '../src/services/policy-seed.js'
 
 export type Seed = {
@@ -101,4 +106,30 @@ export const publicationResolver = async (prisma: PrismaClient, s: Seed, identit
     tenant: { organizationId: s.organizationId, projectId: s.projectId, teamId: team.id },
     actionContext: { requestId: randomUUID(), uoaIdentity: identity },
   })
+}
+
+export const publicationDeliveryFixture = async (t: TestContext, identity?: UoaSessionIdentity, title = 'Draft') => {
+  const prisma = new PrismaClient()
+  const s = await seed(prisma, identity)
+  t.after(() => cleanup(prisma, s))
+  const resolver = await publicationResolver(prisma, s, identity)
+  const requester = contextFor(prisma, s)
+  requester.actorContext.tenant = resolver.tenant
+  const provider = createNativeKnowledgeProvider(prisma)
+  const author = { organizationId: s.organizationId, authorId: s.userId, authorType: 'user' as const }
+  const page = await provider.createPage({ ...author, createdBy: s.userId, spaceId: s.spaceId, title, body: 'One' })
+  const ask = async () => {
+    const result = await requestMcpDocumentPublication(requester, page.id)
+    assert.ok('approvalId' in result && result.approvalId, JSON.stringify(result))
+    return result.approvalId
+  }
+  const resolve = async (id: string, authority?: HumanAuthorityAdmission, db = prisma) => {
+    const result = await resolveApprovalRequest(db, id, resolver, 'approved', undefined, authority)
+    assert.ok(result && !('error' in result), JSON.stringify(result))
+    const approval = await prisma.approvalRequest.findUniqueOrThrow({ where: { id } })
+    assert.ok(approval.effectCompletedAt, approval.resolutionNote ?? 'effect did not settle')
+    return approval.resolutionNote
+  }
+  const read = async () => (await provider.getPage(s.organizationId, page.id))!
+  return { prisma, s, provider, author, page, ask, resolve, read, resolver, requester }
 }

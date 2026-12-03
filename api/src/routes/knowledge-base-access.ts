@@ -1,3 +1,4 @@
+import type { Prisma } from '@prisma/client'
 import { agentInTeamWhere, selectedTeamIdOf } from '@nessie/db'
 import { isAdminRole, parseAgentId, parseProjectId } from '@nessie/schemas'
 import type { FastifyReply, FastifyRequest } from 'fastify'
@@ -490,7 +491,7 @@ export const requireAgentCoreDocumentEditAuthority = async (
 }
 
 export const agentCoreDocumentEditRefusal = async (
-  prisma: RouteDeps['prisma'],
+  prisma: Prisma.TransactionClient,
   actorContext: AuthorizedActionContext,
   core: NonNullable<Awaited<ReturnType<typeof isAgentCoreDocumentPage>>>,
 ) => {
@@ -512,9 +513,6 @@ export const agentCoreDocumentEditRefusal = async (
     return { status: 404, code: 'AGENT_NOT_FOUND', error: 'Agent not found' }
   }
   try {
-    // `assertAgentFieldAuthority` resolves the live entitlement before the
-    // provider begins its write transaction. The mutable page writer then uses
-    // a revision CAS, preventing a stale editor from racing a newer human edit.
     // The request's own admitted authority, as the agent's other edits use:
     // asked cold, a UOA-bound owner was refused as "access not active".
     await assertAgentFieldAuthority(prisma, {
