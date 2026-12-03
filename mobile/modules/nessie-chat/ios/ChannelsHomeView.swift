@@ -342,11 +342,6 @@ struct RecentChannel: Hashable {
   let title: String
 }
 
-/// A screen the home pushes: a conversation path the chat page understands.
-struct ChannelsRoute: Hashable {
-  let path: String
-}
-
 /// What the Channels home asks of the navigation stack that hosts it. The stack owns
 /// every screen above the home, so the home only says which conversation to open.
 final class ChannelsHomeNavigation: ObservableObject {
