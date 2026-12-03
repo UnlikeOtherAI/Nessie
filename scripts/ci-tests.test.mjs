@@ -1,9 +1,12 @@
 import assert from 'node:assert/strict'
+import { spawnSync } from 'node:child_process'
 import { mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
+import { fileURLToPath } from 'node:url'
 import { parse } from 'yaml'
+import { installedWorkspace } from '../.github/actions/install-dependencies/workspace-cache.mjs'
 import { EXECUTOR_PACKAGES, TEST_LEGS, legPackages, legPassKey, packageScript, runLeg, runTests, shardedScript, testPlan, validateDatabases } from './ci-tests.mjs'
 
 const env = {
@@ -259,7 +262,17 @@ test('test passes are replayed in CI alone, and the nightly run replays none', a
 // `Test` check standing for all of them — including a cancelled or failed leg.
 test('the workflow runs every leg once, every shard once, behind the Test check', async () => {
   const ci = parse(await readFile(new URL('../.github/workflows/ci.yml', import.meta.url), 'utf8'))
-  const byGroup = new Map()
+  const api = ci.jobs['api-shards']
+  assert.deepEqual(api.strategy.matrix.shard, Array.from({ length: 20 }, (_, i) => i + 1))
+  assert.equal(api.needs, 'prepare-api-tests')
+  assert.ok(api.steps.some(step => step.run?.includes('--prepared-api-shard')))
+  assert.ok(!api.steps.some(step => step.uses?.includes('checkout') || step.name === 'Install dependencies'))
+  const prep = ci.jobs['prepare-api-tests'].steps
+  assert.equal(prep.find(step => step.uses?.includes('checkout')).with['persist-credentials'], false)
+  assert.equal(api.steps.find(step => step.uses?.includes('setup-node')).with['node-version'],
+    '${{ needs.prepare-api-tests.outputs.node_version }}')
+  assert.match(prep.find(step => step.id === 'passed').if, /github\.event_name != 'schedule'/)
+  const byGroup = new Map([['api', api.strategy.matrix.shard.map(index => `${index}/20`)]])
   for (const entry of ci.jobs['test-legs'].strategy.matrix.include) {
     assert.ok(TEST_LEGS[entry.group], `unknown test leg ${entry.group}`)
     byGroup.set(entry.group, [...(byGroup.get(entry.group) ?? []), entry.shard ?? ''])
@@ -271,9 +284,52 @@ test('the workflow runs every leg once, every shard once, behind the Test check'
       continue
     }
     const total = Number(shards[0].split('/')[1])
-    assert.deepEqual(shards.slice().sort(), Array.from({ length: total }, (_, i) => `${i + 1}/${total}`), `${group} shards`)
+    assert.deepEqual(shards.slice().sort((a, b) => parseInt(a, 10) - parseInt(b, 10)), Array.from({ length: total }, (_, i) => `${i + 1}/${total}`), `${group} shards`)
   }
   assert.equal(ci.jobs.test.name, 'Test')
-  assert.equal(ci.jobs.test.needs, 'test-legs')
+  assert.deepEqual(ci.jobs.test.needs, ['prepare-api-tests', 'api-shards', 'test-legs'])
+  assert.match(ci.jobs.test.steps[0].run, /test "\$PREPARED" = success/)
+  assert.match(ci.jobs.test.steps[0].run, /test "\$API_SHARDS" = success/)
   assert.equal(ci.jobs.test.if, 'always()')
+})
+
+test('a prepared shard requires a database before it can report a pass', () => {
+  const script = fileURLToPath(new URL('./ci-tests.mjs', import.meta.url))
+  const child = spawnSync(process.execPath, [script, '--prepared-api-shard'], {
+    env: { ...process.env, CI_TEST_SHARD: '1/20', DATABASE_URL: '' }, encoding: 'utf8',
+  })
+  assert.equal(child.status, 1)
+  assert.match(child.stderr, /DATABASE_URL is required/)
+})
+
+test('workspace installs survive a test script change and recheck dependency inputs and lifecycle hooks', async t => {
+  const root = await mkdtemp(join(tmpdir(), 'workspace-install-'))
+  t.after(() => rm(root, { recursive: true, force: true }))
+  const manifest = { packageManager: 'pnpm@10.22.0', scripts: { test: 'node --test' } }
+  async function inspect(value) {
+    await writeFile(join(root, 'package.json'), JSON.stringify(value))
+    return installedWorkspace(root, [{ path: root }])
+  }
+  const first = await inspect(manifest)
+  assert.equal(first.cacheable, true)
+  assert.deepEqual(first.paths, ['node_modules'])
+  assert.deepEqual(await inspect({ ...manifest, scripts: { test: 'node --test other' } }), first)
+  assert.notEqual((await inspect({ ...manifest, dependencies: { yaml: '2' } })).hash, first.hash)
+  assert.equal((await inspect({ ...manifest, scripts: { prepare: 'node setup.mjs' } })).cacheable, false)
+})
+
+test('CI restores the same locked workspace that a successful cold install saves', async () => {
+  const { runs } = parse(await readFile(new URL('../.github/actions/install-dependencies/action.yml', import.meta.url), 'utf8'))
+  const restore = runs.steps.find(step => step.id === 'installed')
+  const install = runs.steps.find(step => step.name === 'Install locked packages')
+  const save = runs.steps.find(step => step.uses === 'actions/cache/save@v4')
+  assert.equal(restore.with.path, save.with.path)
+  assert.match(restore.with.key, /pnpm-lock\.yaml/)
+  assert.match(restore.with.key, /steps\.platform\.outputs\.node/)
+  assert.match(restore.if, /github\.event_name != 'schedule'/)
+  assert.equal(restore.with['restore-keys'], undefined)
+  assert.equal(install.if, "steps.installed.outputs.cache-hit != 'true'")
+  assert.equal(save.with.key, '${{ steps.installed.outputs.cache-primary-key }}')
+  assert.ok(runs.steps.indexOf(restore) < runs.steps.indexOf(install))
+  assert.ok(runs.steps.indexOf(install) < runs.steps.indexOf(save))
 })
