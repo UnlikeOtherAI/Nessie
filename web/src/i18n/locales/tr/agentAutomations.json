@@ -39,7 +39,9 @@
     "title": "Gelen kutusu okuyucuları",
     "items": [
       "Bağlı e-posta hesabını açın. <strong>Klasör işlemleri</strong> altında <strong>Gelen kutusu okuyucuları</strong> listesinden bir veya daha fazla aracı seçin.",
-      "Gelen kutusu işlemi devralıyorsa seçilen her aracı erişebildiği yeni e-postaları okur. Gelen kutusu için özel olarak ayarlanmış işlem önceliklidir. Posta kutusunun varsayılan işlemini geri yüklemek için listeyi temizleyin."
+      "Gelen kutusu işlemi devralıyorsa seçilen her aracı erişebildiği yeni e-postaları okur. Gelen kutusu için özel olarak ayarlanmış işlem önceliklidir. Posta kutusunun varsayılan işlemini geri yüklemek için listeyi temizleyin.",
+      "Özel posta kutusunun sahibi, kutuyu kimlerin okuyacağını seçer. Paylaşılan posta kutusunun okuyucularını ekip yöneticileri seçer.",
+      "Otomatik yanıtlar ayrı izin gerektirir. Özel postayı yanıtlayan aracıyı değiştirmek için mevcut tetikleyicinin otomatik yanıtlarını durdurun ve yeni tetikleyiciye izin verin. Clients’ta kendiniz yanıtlamak için konuşmayı devralın. Aracıya geri vermek için yanıtları sürdürün."
     ]
   },
   "schedule": {

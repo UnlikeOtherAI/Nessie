@@ -39,7 +39,9 @@
     "title": "Lectors de la safata d’entrada",
     "items": [
       "Obre el compte de correu connectat. A <strong>Accions de carpeta</strong>, tria un o més agents a <strong>Lectors de la safata d’entrada</strong>.",
-      "Si la safata hereta l’acció, cada agent seleccionat llegeix els missatges nous als quals té accés. Una acció específica de la safata té prioritat. Buida la llista per restaurar l’acció predeterminada de la bústia."
+      "Si la safata hereta l’acció, cada agent seleccionat llegeix els missatges nous als quals té accés. Una acció específica de la safata té prioritat. Buida la llista per restaurar l’acció predeterminada de la bústia.",
+      "El propietari de la bústia privada en tria els lectors. Els administradors de l’equip gestionen els lectors de la bústia compartida.",
+      "Les respostes automàtiques requereixen un permís propi. Per canviar l’agent que respon al correu privat, atura les respostes automàtiques del disparador actual i autoritza el seu substitut. A Clients, pren el control de la conversa per respondre i reprèn les respostes per tornar-la a l’agent."
     ]
   },
   "schedule": {

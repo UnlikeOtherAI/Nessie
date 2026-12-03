@@ -39,7 +39,9 @@
     "title": "Agentes para la bandeja de entrada",
     "items": [
       "Abre la cuenta de correo conectada. En <strong>Acciones de carpetas</strong>, elige uno o varios agentes en <strong>Agentes para la bandeja de entrada</strong>.",
-      "Si la bandeja hereda la acción, cada agente seleccionado lee los mensajes nuevos a los que tiene acceso. Una acción configurada explícitamente para la bandeja tiene prioridad. Vacía la lista para restaurar la acción predeterminada del buzón."
+      "Si la bandeja hereda la acción, cada agente seleccionado lee los mensajes nuevos a los que tiene acceso. Una acción configurada explícitamente para la bandeja tiene prioridad. Vacía la lista para restaurar la acción predeterminada del buzón.",
+      "El propietario de un buzón privado elige quién lo lee. Los administradores del equipo eligen los lectores de los buzones compartidos.",
+      "Las respuestas automáticas requieren un permiso aparte. Para cambiar el agente que responde al correo privado, detén las respuestas automáticas del disparador actual y concede permiso a su sustituto. En Clientes, toma el control de la conversación para responder y reanuda las respuestas para devolvérsela al agente."
     ]
   },
   "schedule": {

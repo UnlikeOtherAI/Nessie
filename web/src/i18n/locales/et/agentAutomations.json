@@ -39,7 +39,9 @@
     "title": "Postkasti lugejad",
     "items": [
       "Avage ühendatud e-posti konto. Valige jaotises <strong>Kaustatoimingud</strong> üks või mitu agenti loendis <strong>Postkasti lugejad</strong>.",
-      "Kui sisendkaust pärib toimingu, loeb iga valitud agent uusi kirju, millele tal on juurdepääs. Sisendkausta jaoks eraldi määratud toiming on ülimuslik. Postkasti vaiketoimingu taastamiseks tühjendage loend."
+      "Kui sisendkaust pärib toimingu, loeb iga valitud agent uusi kirju, millele tal on juurdepääs. Sisendkausta jaoks eraldi määratud toiming on ülimuslik. Postkasti vaiketoimingu taastamiseks tühjendage loend.",
+      "Isikliku postkasti lugejad valib selle omanik. Ühise postkasti lugejad valivad tiimi administraatorid.",
+      "Automaatvastused vajavad eraldi luba. Erakirjadele vastava agendi vahetamiseks peatage praeguse päästiku automaatvastused ja andke selle asendajale luba. Võtke Clientsis vestlus üle, et ise vastata. Andke vestlus agendile tagasi, jätkates automaatvastuseid."
     ]
   },
   "schedule": {

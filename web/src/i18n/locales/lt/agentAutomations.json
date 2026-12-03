@@ -39,7 +39,9 @@
     "title": "Gautųjų laiškų skaitytojai",
     "items": [
       "Atidarykite prijungtą el. pašto paskyrą. Skiltyje <strong>Aplankų veiksmai</strong> pasirinkite vieną ar kelis agentus dalyje <strong>Gautųjų laiškų skaitytojai</strong>.",
-      "Jei gautųjų aplankas perima veiksmą, kiekvienas pasirinktas agentas skaito naujus laiškus, kuriuos gali pasiekti. Pirmenybė teikiama aplankui tiesiogiai nustatytam veiksmui. Išvalykite sąrašą, kad atkurtumėte numatytąjį pašto dėžutės veiksmą."
+      "Jei gautųjų aplankas perima veiksmą, kiekvienas pasirinktas agentas skaito naujus laiškus, kuriuos gali pasiekti. Pirmenybė teikiama aplankui tiesiogiai nustatytam veiksmui. Išvalykite sąrašą, kad atkurtumėte numatytąjį pašto dėžutės veiksmą.",
+      "Privačios pašto dėžutės skaitytojus parenka jos savininkas. Bendrinamos pašto dėžutės skaitytojus parenka komandos administratoriai.",
+      "Automatiniams atsakymams reikia atskiro leidimo. Norėdami pakeisti į privačius laiškus atsakantį agentą, sustabdykite dabartinio paleidiklio automatinius atsakymus ir suteikite leidimą jo pakaitalui. Clients perimkite pokalbį, kad atsakytumėte patys. Tęskite atsakymus, kad grąžintumėte pokalbį agentui."
     ]
   },
   "schedule": {
