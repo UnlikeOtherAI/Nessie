@@ -303,6 +303,7 @@ export const NessieConfigSchema = z.object({
     host: z.string().min(1).default('0.0.0.0'),
     port: z.number().int().positive().default(5454),
     trustedProxyHops: z.number().int().nonnegative().default(0),
+    trustedProxyPeers: z.string().optional(),
     // Brute-force limits for auth-sensitive endpoints (api/src/services/rate-limit.ts).
     // Fixed-window counters stored in Postgres (`rate_limit_buckets`); every rule is
     // `{max, windowMs}` and independently env-tunable. Defaults below mirror

@@ -71,6 +71,7 @@ export const fixture = async () => {
     cleanup: async () => {
       await prisma.dashboardDataSource.updateMany({ where: { organizationId: organization.id },
         data: { currentAuthorityEpochId: null } })
+      await prisma.dashboardDataset.deleteMany({ where: { organizationId: organization.id } })
       await prisma.attachment.deleteMany({ where: { organizationId: organization.id } })
       await prisma.organization.delete({ where: { id: organization.id } })
       await prisma.uoaAssuranceCredential.deleteMany({ where: { id: { in: proofIds } } })

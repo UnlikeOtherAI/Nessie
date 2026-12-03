@@ -17,17 +17,17 @@ export const mediaStarterKit = ({ pictureControls, documentCards }: {
 }) => StarterKit.extend({
   addExtensions() {
     return (this.parent?.() ?? []).map((extension) => {
-      const parse = extension.config.parseMarkdown
-      if (!parse) return extension
+      if (!extension.config.parseMarkdown) return extension
       if (pictureControls && extension.name === 'link') {
         return extension.extend({
-          parseMarkdown: (token, helpers) =>
-            linkedPicture(token, helpers) ?? parse({ ...token, title: undefined }, helpers),
+          parseMarkdown(token, helpers) {
+            return linkedPicture(token, helpers) ?? this.parent!({ ...token, title: undefined }, helpers)
+          },
         })
       }
       if (extension.name !== 'paragraph') return extension
       return extension.extend({
-        parseMarkdown: (token, helpers) => {
+        parseMarkdown(token, helpers) {
           const only = token.tokens?.length === 1 ? token.tokens[0] : undefined
           if (only?.type === 'link' && documentCards && parseEmailDocumentAddress(only.href ?? '')
             && only.tokens?.every((part) => part.type === 'text' || part.type === 'escape')) {
@@ -37,7 +37,7 @@ export const mediaStarterKit = ({ pictureControls, documentCards }: {
           if (only?.type === 'image' && pictureControls) {
             return helpers.createNode('paragraph', undefined, helpers.parseInline([only]))
           }
-          return parse(token, helpers)
+          return this.parent!(token, helpers)
         },
       })
     })

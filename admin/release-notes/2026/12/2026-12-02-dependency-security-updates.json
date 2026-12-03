@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Security updates for ZIP files, PDFs and JSON imports",
+  "changes": [
+    "Updated the libraries that open ZIP archives, preview PDF documents and read JSON imports. The desktop updater also uses a patched ZIP reader.",
+    "The API accepts forwarded client addresses only from configured reverse proxies. Self-hosted installations can list their proxy addresses or service names in NESSIE_API_TRUSTED_PROXY_PEERS."
+  ]
+}
