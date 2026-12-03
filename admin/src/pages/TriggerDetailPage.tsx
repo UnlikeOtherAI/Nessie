@@ -46,7 +46,7 @@ export const TriggerDetailPage = () => {
   const history = useTriggerDeliveries(triggerId)
   const triggerQuery = useTrigger(triggerId)
   const trigger = triggerQuery.data?.id === triggerId ? triggerQuery.data : undefined
-  const manualStart = history.items.find((delivery) => delivery.source === 'explicit_human_start')
+  const manualStart = trigger?.privateManualStart === true
   const { agents, channels, registry, workflowInstallations, workflowTemplates } =
     useTriggerRegistry()
 
@@ -214,18 +214,18 @@ export const TriggerDetailPage = () => {
         actions={actions}
         backLabel={t('detail.backToAutomations')}
         onBack={backToList}
-        title={managedName ? t(managedName) : trigger.name ?? trigger.type}
+        title={manualStart ? t('detail.privateManualStart') : managedName ? t(managedName) : trigger.name ?? (trigger.type === 'manual' ? t('typeLabels.manual') : trigger.type)}
       />
 
       <PageBody>
         <div className="grid gap-4">
           <div className="flex flex-wrap items-center gap-2">
-            <Pill height="control" tone={manualStart ? deliveryStatusSentence(manualStart.status).tone : getTriggerTone(trigger)} uppercase={false}>
-              {manualStart ? deliveryStatusSentence(manualStart.status).label : triggerStateSentence(trigger).label}
+            <Pill height="control" tone={manualStart ? deliveryStatusSentence('delivered').tone : getTriggerTone(trigger)} uppercase={false}>
+              {manualStart ? deliveryStatusSentence('delivered').label : triggerStateSentence(trigger).label}
             </Pill>
-            <p className="text-sm text-[color:var(--tx3)]">{getTriggerTypeLabel(trigger)}</p>
+            <p className="text-sm text-[color:var(--tx3)]">{manualStart ? t('detail.privateManualStartDescription') : trigger.type === 'manual' ? t('typeLabels.manual') : getTriggerTypeLabel(trigger)}</p>
           </div>
-          {!isOrganizationAdmin ? (
+          {!isOrganizationAdmin && !manualStart ? (
             <p className="max-w-3xl text-sm text-[color:var(--tx3)]" data-testid="trigger-read-only">
               {t('detail.readOnly')}
             </p>

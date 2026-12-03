@@ -8,6 +8,7 @@ const StartedBy = z.array(z.object({
   deliveryId: z.string().uuid(),
   triggerId: z.string().uuid(),
   name: z.string().nullable(),
+  privateManualStart: z.boolean().optional(),
 }))
 
 export const useRunStartedBy = (runId: string) => {

@@ -16,6 +16,7 @@ export const AgentTriggerStatusSchema = z.enum([
 export type AgentTriggerStatus = z.infer<typeof AgentTriggerStatusSchema>
 
 export const AgentTriggerRecordSchema = z.object({
+  privateManualStart: z.boolean().optional(),
   scopeProjectId: z.string().uuid().optional(),
   id: z.string().uuid(),
   agentId: AgentIdSchema.optional(),

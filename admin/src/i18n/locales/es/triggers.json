@@ -40,6 +40,8 @@
     "done": "Finalizados"
   },
   "detail": {
+    "privateManualStart": "Inicio manual privado",
+    "privateManualStartDescription": "Solo tú puedes ver este registro de inicio en este equipo.",
     "takeOverOwner": "Esta programación pertenece a otra persona. Toma el control explícitamente para ejecutarla en tu nombre.",
     "takeOverTeam": "Tu equipo activo no es el mismo en el que se creó esta programación. Vuelve a ese equipo para reautorizarla o toma el control aquí.",
     "back": "Volver a activadores",
