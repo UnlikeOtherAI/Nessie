@@ -246,11 +246,9 @@ const WORK_STATE = params.get('work')
 let reminderCancelled = false
 const ticketWorkFor = (state: string | null) => delegatedFixture?.work
   ?? ticketWorkForState(state, AGENT, { reminderCancelled })
-const cardWork = delegatedFixture?.card ?? (WORK_STATE && WORK_STATE !== 'skipped'
-  ? (() => {
-      const record = ticketWorkFor(WORK_STATE).records[0]!
-      return { agentId: AGENT, agentName: 'Perf agent', stateReason: record.stateReason, status: record.status, taskId: TASK }
-    })()
+const cardRecord = WORK_STATE ? ticketWorkFor(WORK_STATE).records[0] : undefined
+const cardWork = delegatedFixture?.card ?? (cardRecord
+  ? { agentId: AGENT, agentName: 'Perf agent', stateReason: cardRecord.stateReason, status: cardRecord.status, taskId: TASK }
   : null)
 
 const calls: { body?: unknown; method: string; path: string }[] = []
