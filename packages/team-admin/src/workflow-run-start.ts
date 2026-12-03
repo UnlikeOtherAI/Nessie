@@ -10,6 +10,7 @@ import {
   withWorkflowOverlapLock,
 } from './workflow-concurrency.js'
 import { resolveInstallationPinnedGraph } from './workflow-graph-pin.js'
+import { recordManualStartDelivery } from './manual-trigger-delivery.js'
 import {
   validateWorkflowRunReferences,
   type WorkflowRunReferenceInput,
@@ -40,6 +41,7 @@ export const startWorkflowRunForActor = async (
   actorContext: AuthorizedActionContext,
   installationId: string,
   input: WorkflowRunStartInput,
+  manualActionKey?: string,
 ) => {
   return withWorkflowOverlapLock(prisma, installationId, async (tx) => {
     const installation = await tx.workflowInstallation.findFirst({
@@ -55,6 +57,17 @@ export const startWorkflowRunForActor = async (
     if (!installation) return null
 
     await validateWorkflowRunReferences(tx, installation.organizationId, selectedTeamIdOf(actorContext.tenant), input)
+    const receipt = manualActionKey && actorContext.actor.actorType === 'user'
+      && !input.parentRunId && !input.planId && !input.planStepId && !input.triggerId && !input.triggerDeliveryId
+      ? await recordManualStartDelivery(tx, actorContext, { workflowInstallationId: installation.id }, {
+        kind: 'workflow_start', subjectId: installation.id, actionKey: manualActionKey,
+      })
+      : undefined
+    if (receipt?.replay) {
+      return tx.workflowRun.findFirstOrThrow({
+        where: { installationId: installation.id, triggerDeliveryId: receipt.triggerDeliveryId, retriedFromWorkflowRunId: null },
+      })
+    }
     const admission = await admitWorkflowRunUnderOverlap(tx, {
       concurrency: parseWorkflowConcurrency(installation.concurrency),
       installationId: installation.id,
@@ -66,8 +79,8 @@ export const startWorkflowRunForActor = async (
         installationId: installation.id,
         organizationId: installation.organizationId,
         graphSnapshot: await resolveInstallationPinnedGraph(tx, installation.id),
-        triggerId: input.triggerId,
-        triggerDeliveryId: input.triggerDeliveryId,
+        triggerId: receipt?.triggerId ?? input.triggerId,
+        triggerDeliveryId: receipt?.triggerDeliveryId ?? input.triggerDeliveryId,
         parentRunId: input.parentRunId,
         planId: input.planId,
         planStepId: input.planStepId,

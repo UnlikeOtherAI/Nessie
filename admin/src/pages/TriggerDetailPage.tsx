@@ -20,7 +20,7 @@ import { Notice } from '../components/primitives/Notice'
 import { Pill } from '../components/primitives/Pill'
 import { useIsOrganizationAdmin } from '../facades/auth/hooks'
 import { formErrorMessage } from '../facades/forms/form-errors'
-import { triggerStateSentence } from '../lib/status-sentences'
+import { deliveryStatusSentence, triggerStateSentence } from '../lib/status-sentences'
 import { useDeleteTrigger, useFireTrigger, usePauseTrigger, useReauthorizeTrigger, useResumeTrigger, useTrigger } from '../facades/triggers/hooks'
 
 /**
@@ -46,6 +46,7 @@ export const TriggerDetailPage = () => {
   const history = useTriggerDeliveries(triggerId)
   const triggerQuery = useTrigger(triggerId)
   const trigger = triggerQuery.data?.id === triggerId ? triggerQuery.data : undefined
+  const manualStart = history.items.find((delivery) => delivery.source === 'explicit_human_start')
   const { agents, channels, registry, workflowInstallations, workflowTemplates } =
     useTriggerRegistry()
 
@@ -158,7 +159,7 @@ export const TriggerDetailPage = () => {
   }
 
   // Read-only for anyone but an owner: the server refuses each of these to them.
-  const actions: PageHeaderAction[] = !isOrganizationAdmin ? [] : [
+  const actions: PageHeaderAction[] = !isOrganizationAdmin || manualStart ? [] : [
     {
       icon: 'trash',
       id: 'delete-trigger',
@@ -218,8 +219,8 @@ export const TriggerDetailPage = () => {
       <PageBody>
         <div className="grid gap-4">
           <div className="flex flex-wrap items-center gap-2">
-            <Pill height="control" tone={getTriggerTone(trigger)} uppercase={false}>
-              {triggerStateSentence(trigger).label}
+            <Pill height="control" tone={manualStart ? deliveryStatusSentence(manualStart.status).tone : getTriggerTone(trigger)} uppercase={false}>
+              {manualStart ? deliveryStatusSentence(manualStart.status).label : triggerStateSentence(trigger).label}
             </Pill>
             <p className="text-sm text-[color:var(--tx3)]">{getTriggerTypeLabel(trigger)}</p>
           </div>
@@ -266,7 +267,7 @@ export const TriggerDetailPage = () => {
       </PageBody>
       <PageFooter><PaginationFooter {...history} /></PageFooter>
 
-      {isOrganizationAdmin ? (
+      {isOrganizationAdmin && !manualStart ? (
         <>
           <TriggerEditorDialog
             agents={agents}
