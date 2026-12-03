@@ -208,9 +208,10 @@ const withDispatchedStart = async (
           const envelope = await pollExecutorCommand(prisma, LANE_SECRET, executorId, new Date(),
             { humanAuthority: deps.humanAuthorityAdmission })
           assert.equal(envelope?.commandId, cmd.id)
-          const { args } = ExecutorMcpCallPayloadSchema.parse(envelope?.payload)
-          assert.equal(args.tool, 'session_status')
-          assert.equal(args.arguments?.sessionId, sessionId)
+          const { args: bridgeCall } = ExecutorMcpCallPayloadSchema.parse(envelope?.payload)
+          assert.equal(bridgeCall.tool, 'session_question_status')
+          assert.equal(bridgeCall.arguments?.role, 'reviewer')
+          assert.equal(bridgeCall.arguments?.sessionId, sessionId)
           for (const state of ['accepted', 'started'] as const) await recordExecutorCommandReceipt(prisma, LANE_SECRET,
             executorId, { commandId: cmd.id, occurredAt: new Date().toISOString(), state }, undefined)
           const verdict = { sessionId, agent: reviewer.provider, status: 'waiting_for_input', turn: 1, lastResult: {
