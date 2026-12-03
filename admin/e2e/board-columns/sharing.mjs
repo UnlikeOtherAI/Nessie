@@ -26,8 +26,12 @@ export const exerciseBoardSharing = async (page) => {
   await page.reload()
   await row('Design').getByText('Can view').waitFor()
   await row('Delivery').getByText('Can edit').waitFor()
+  const edit = row('Delivery').getByRole('button')
+  const bounds = await edit.boundingBox()
+  assert.ok(bounds && bounds.x >= 0 && bounds.x + bounds.width <= page.viewportSize().width,
+    'Edit access is visible without horizontal scrolling')
 
-  await row('Delivery').getByRole('button').click()
+  await edit.click()
   await access.selectOption('read')
   await dialog.getByRole('button', { name: 'Cancel' }).click()
   await row('Delivery').getByText('Can edit').waitFor()
