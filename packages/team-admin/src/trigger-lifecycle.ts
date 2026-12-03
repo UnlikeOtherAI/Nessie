@@ -1,3 +1,5 @@
+import { EXPLICIT_START_DELIVERY } from './manual-trigger-delivery.js'
+import { withoutMailRoutingTriggers } from './mail-routing-trigger-access.js'
 import { withMailRoutingDestination } from './mail-automation-destination.js'
 import { validateSentryWebhookSettings } from './sentry-webhook-settings.js'
 import { captureBoardResearchAuthorization, boardResearchRuleDigest, BoardResearchAuthorityError, lockBoardResearchAgent } from './board-research-authority.js'
@@ -67,8 +69,16 @@ export const OPEN_EVENT_STAYS_OPEN =
   'this trigger listens to open events; create another trigger for a catalogue event'
 /** Every trigger is tenant-scoped through its agent (including bound global
  * agents) or its workflow installation; never look up a caller id bare. */
-export const agentTriggerScopeWhere = (scope: AgentTriggerScope): Prisma.AgentTriggerWhereInput => ({
+export const agentTriggerScopeWhere = (
+  scope: AgentTriggerScope, includeRetiredMailbox = false,
+): Prisma.AgentTriggerWhereInput => ({
   id: scope.triggerId,
+  crmWatchId: null,
+  personalSmsAccessId: null,
+  guestBookingAllocationId: null,
+  ...(includeRetiredMailbox ? { AND: [{ OR: [{ retiredAt: null },
+    { config: { path: ['mailboxRouting', 'accountId'], not: Prisma.AnyNull } }] }] } : { retiredAt: null }),
+  admittedMailboxId: null,
   OR: [
     {
       agent: {
@@ -86,10 +96,18 @@ export const agentTriggerScopeWhere = (scope: AgentTriggerScope): Prisma.AgentTr
 export const agentTriggerHolderWhere = (
   agentId: string,
   holder: AgentTriggerHolder,
-): Prisma.AgentTriggerWhereInput =>
-  holder.authorUserId === null
-    ? { agentId }
-    : { AND: [{ agentId }, personalAssistantTriggerAuthorWhere(holder.authorUserId, holder.teamId)] }
+  restrictMailbox = true,
+): Prisma.AgentTriggerWhereInput => ({
+  deliveries: { none: { source: EXPLICIT_START_DELIVERY } },
+  agentId,
+  admittedMailboxId: null,
+  retiredAt: null,
+  crmWatchId: null,
+  personalSmsAccessId: null,
+  guestBookingAllocationId: null,
+  AND: [...(restrictMailbox ? [holder.mailboxRules ?? withoutMailRoutingTriggers] : []),
+    ...(holder.authorUserId === null ? [] : [personalAssistantTriggerAuthorWhere(holder.authorUserId, holder.teamId)])],
+})
 
 /**
  * An agent's triggers; on the Personal Assistant, only the ones `holder` set up
@@ -155,7 +173,10 @@ export const getAgentTrigger = async (
   prisma: PrismaClient,
   scope: AgentTriggerScope,
 ): Promise<AgentTriggerRecord | null> => {
-  const trigger = await prisma.agentTrigger.findFirst({ where: agentTriggerScopeWhere(scope) })
+  const trigger = await prisma.agentTrigger.findFirst({
+    where: { AND: [agentTriggerScopeWhere(scope, true),
+      { deliveries: { none: { source: EXPLICIT_START_DELIVERY } } }] },
+  })
   return trigger ? mapTriggerRecord(trigger) : null
 }
 
@@ -218,7 +239,11 @@ const updateTicketChangedTrigger = async (
   const prepared = original.success ? await preparePrivateTicketOwnerGrantFromActor(options.actorContext,
     { origin: original.data, ownerUserId: original.data.userId, triggerId: existing.id }) : null
   const trigger = await prisma.$transaction(async (tx) => {
-    if (configRecord.boardResearch || input.config?.boardResearch) await lockBoardResearchAgent(tx, agentId)
+    await lockBoardResearchAgent(tx, agentId)
+    const current = await tx.agentTrigger.findFirst({
+      where: { id: existing.id, retiredAt: null }, select: { enabled: true, status: true },
+    })
+    if (!current) return null
     const agent = await tx.agent.findUnique({
       where: { id: agentId },
       select: { id: true, name: true, organizationId: true },
@@ -271,7 +296,9 @@ const updateTicketChangedTrigger = async (
     }
     const updated = await tx.agentTrigger.update({
       where: { id: existing.id },
-      data: { description: input.description, enabled, name: input.name, status, ...resolvedData },
+      data: { description: input.description, enabled, name: input.name, status, ...resolvedData,
+        ...(enabled === true && (!current.enabled || current.status !== 'active') ? { ticketEventsAfter: new Date() } : {}),
+      },
     })
     // Switching it off ends the work it holds and its machine access, in this
     // same write; an edit of a pinned field suspends that access.
@@ -361,14 +388,19 @@ export const updateAgentTrigger = async (
   options: AgentTriggerWriteOptions = {},
 ): Promise<AgentTriggerUpdateResult | null> => {
   const existing = await prisma.agentTrigger.findFirst({
-    where: agentTriggerScopeWhere(scope),
+    where: { AND: [agentTriggerScopeWhere(scope), { deliveries: { none: { source: EXPLICIT_START_DELIVERY } } }] },
     select: {
       agent: { select: { agentKind: true } },
-      agentId: true, config: true, enabled: true, eventName: true, id: true, scopeRef: true, targetChannelId: true,
+      agentId: true, config: true, enabled: true, eventName: true, id: true,
+      managedSourceKey: true, scopeRef: true, targetChannelId: true,
       targetThreadId: true, type: true, signingSecret: true, status: true,
     },
   })
   if (!existing) return null
+  if (existing.managedSourceKey) {
+    throw new TriggerConfigRefusalError([{ path: 'config',
+      reason: 'Change this trigger through the mailbox or Clients channel that owns it.' }])
+  }
   if (existing.type === 'webhook' && isJsonRecord(existing.config) && existing.config.sentry
     && (existing.status === 'needs_reauthorization' && (input.enabled !== undefined || input.status !== undefined)
       || existing.status === 'error' && (input.enabled === true || input.status === 'active'))) {
@@ -463,13 +495,31 @@ export const deleteAgentTrigger = async (
   scope: AgentTriggerScope,
   options: AgentTriggerWriteOptions = {},
 ): Promise<boolean> => {
-  if (await prisma.agentTriggerDelivery.count({ where: { triggerId: scope.triggerId } })) return false
   return prisma.$transaction(async (tx) => {
-    const trigger = await tx.agentTrigger.findFirst({ where: agentTriggerScopeWhere(scope), select: { id: true } })
-    if (!trigger) return false
-    // A ticket trigger's work records and machine access outlive it
-    // (`triggerId` is SetNull), so they end first, while they still know which
-    // trigger held them.
+    const trigger = await tx.agentTrigger.findFirst({
+      where: agentTriggerScopeWhere(scope),
+      select: { id: true, type: true, agentId: true, managedSourceKey: true, config: true },
+    })
+    if (!trigger || trigger.managedSourceKey) return false
+    if (isJsonRecord(trigger.config) && isJsonRecord(trigger.config.mailboxRouting)) {
+      const retired = await tx.agentTrigger.updateMany({ where: agentTriggerScopeWhere(scope),
+        data: { retiredAt: new Date(), enabled: false, status: 'paused' } })
+      if (!retired.count) return false
+      await tx.agentTriggerDelivery.updateMany({ where: { triggerId: trigger.id }, data: { nextRetryAt: null } })
+      return true
+    }
+    if (trigger.type === 'ticket_changed' && trigger.agentId) {
+      await lockBoardResearchAgent(tx, trigger.agentId)
+      const retired = await tx.agentTrigger.updateMany({
+        where: agentTriggerScopeWhere(scope),
+        data: { retiredAt: new Date(), enabled: false, status: 'paused' },
+      })
+      if (!retired.count) return false
+      await endTicketWorkForTrigger(tx, { actor: options.actor, reason: 'trigger_deleted', triggerId: trigger.id })
+      await tx.agentTriggerDelivery.updateMany({ where: { triggerId: trigger.id }, data: { nextRetryAt: null } })
+      return true
+    }
+    if (await tx.agentTriggerDelivery.count({ where: { triggerId: trigger.id } })) return false
     await endTicketWorkForTrigger(tx, { actor: options.actor, reason: 'trigger_deleted', triggerId: trigger.id })
     return (await tx.agentTrigger.deleteMany({ where: { id: trigger.id } })).count > 0
   })

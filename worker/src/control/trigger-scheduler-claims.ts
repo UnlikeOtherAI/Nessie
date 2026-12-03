@@ -9,6 +9,7 @@ type ClaimedScheduledTrigger = {
   agentId: string | null
   config: unknown
   id: string
+  launchRevision: string
   nextRunAt: Date
   schedulerClaimId: string
   targetChannelId: string | null
@@ -57,6 +58,7 @@ export const claimDueScheduledTriggers = async (
         at."agent_id" AS "agentId",
         at."config",
         at."id",
+        at."launch_revision" AS "launchRevision",
         at."next_run_at" AS "nextRunAt",
         at."scheduler_claim_id" AS "schedulerClaimId",
         at."target_channel_id" AS "targetChannelId",

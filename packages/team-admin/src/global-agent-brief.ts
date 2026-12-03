@@ -56,6 +56,8 @@ export type GlobalAgentBriefInput = {
   destinationChannelId: string
   /** Distinguishes a redelivery of the same request from a fresh one. */
   idempotencyKey: string
+  handoff?: Pick<Prisma.AgentHandoffRequestUncheckedCreateInput,
+    'originRunId' | 'fromAgentId' | 'targetSlug' | 'requestedByUserId' | 'cooldownUntil' | 'expiresAt'>
   metadata: Prisma.InputJsonValue
   organizationId: string
   /** Already scoped to the destination DM by the caller. */
@@ -77,7 +79,9 @@ export type GlobalAgentBriefQueue = {
         actorContext: AuthorizedActionContext
         channelId: string
         interactive: boolean
+        launchParentRunId?: string
         messageId: string
+        triggerDeliveryId?: string
       }
     },
   ) => Promise<'claimed' | 'pended' | 'duplicate'>
@@ -98,6 +102,8 @@ export const deliverGlobalAgentBrief = async (
   tx: Prisma.TransactionClient,
   queue: GlobalAgentBriefQueue,
   input: GlobalAgentBriefInput,
+  triggerDeliveryId?: string,
+  messageId?: string,
 ): Promise<GlobalAgentBriefResult> => {
   // A brief is always delivered into a global agent's own home DM, so the run
   // it starts owes that DM's delegated identity. Both callers stamp it before
@@ -117,6 +123,7 @@ export const deliverGlobalAgentBrief = async (
 
   const brief = await tx.message.create({
     data: {
+      id: messageId,
       content: input.content,
       metadata: input.metadata,
       role: 'system',
@@ -125,13 +132,22 @@ export const deliverGlobalAgentBrief = async (
     select: { id: true },
   })
 
+  if (input.handoff) {
+    await tx.agentHandoffRequest.create({ data: {
+      ...input.handoff, briefMessageId: brief.id, destinationChannelId: input.destinationChannelId,
+      destinationThreadId: input.threadId, organizationId: input.organizationId, targetAgentId: input.agentId,
+    } })
+  }
+
   const claim = await queue.claimThreadRunOrPend(tx, {
     agentId: input.agentId,
     pending: {
       actorContext: requesterActorContext,
       channelId: input.destinationChannelId,
       interactive: true,
+      launchParentRunId: input.handoff?.originRunId,
       messageId: brief.id,
+      triggerDeliveryId,
     },
     threadId: input.threadId,
   })
@@ -142,10 +158,12 @@ export const deliverGlobalAgentBrief = async (
   const run = await tx.run.create({
     data: {
       agentId: input.agentId,
+      launchParentRunId: input.handoff?.originRunId,
       replyPlacement: 'channel',
       status: 'pending',
       threadId: input.threadId,
       triggerMessageId: brief.id,
+      triggerDeliveryId,
     },
     select: { id: true },
   })

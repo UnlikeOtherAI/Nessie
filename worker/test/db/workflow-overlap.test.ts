@@ -62,6 +62,7 @@ runDatabaseTest('W26: overlapping fires produce one run; the second delivery rec
       payload: { sweep: true },
       source: 'scheduler',
       trigger: {
+        launchRevision: trigger.launchRevision,
         id: trigger.id,
         type: 'manual',
         workflowInstallation: {

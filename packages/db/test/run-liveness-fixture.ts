@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto'
 
 import { Prisma, PrismaClient } from '@prisma/client'
 import type { RunStatus } from '@nessie/schemas'
+import { recordRunAdmission } from '../src/independent-run-admission.js'
 
 // One organization, room, agent and thread per suite, and runs placed in
 // whatever liveness state a case needs. Seed-scoped throughout — other suites
@@ -109,19 +110,22 @@ export const createJob = async (
   runId: string,
   state: JobState,
 ): Promise<string> => {
-  const lock = state.lockInSeconds ?? null
-  const rows = await prisma.$queryRaw<{ id: string }[]>(Prisma.sql`
-    INSERT INTO queue_jobs (topic, payload, status, attempt, max_attempts, enqueued_at, locked_until, idempotency_key)
-    VALUES (
-      ${state.topic ?? 'run.execute'},
-      ${JSON.stringify({ runId: state.payloadRunId ?? runId, threadId: seed.threadId })}::jsonb,
-      ${state.status}, ${state.attempt ?? 0}, ${state.maxAttempts ?? 3}, now(),
-      CASE WHEN ${lock}::int IS NULL THEN NULL ELSE now() + make_interval(secs => ${lock}::int) END,
-      ${state.idempotencyKey ?? null}
-    )
-    RETURNING id::text
-  `)
-  return rows[0]!.id
+  return prisma.$transaction(async tx => {
+    const lock = state.lockInSeconds ?? null
+    if ((state.topic ?? 'run.execute') === 'run.execute') await recordRunAdmission(tx, runId, true)
+    const rows = await tx.$queryRaw<{ id: string }[]>(Prisma.sql`
+      INSERT INTO queue_jobs (topic, payload, status, attempt, max_attempts, enqueued_at, locked_until, idempotency_key)
+      VALUES (
+        ${state.topic ?? 'run.execute'},
+        ${JSON.stringify({ runId: state.payloadRunId ?? runId, threadId: seed.threadId, agentId: seed.agentId })}::jsonb,
+        ${state.status}, ${state.attempt ?? 0}, ${state.maxAttempts ?? 3}, now(),
+        CASE WHEN ${lock}::int IS NULL THEN NULL ELSE now() + make_interval(secs => ${lock}::int) END,
+        ${state.idempotencyKey ?? null}
+      )
+      RETURNING id::text
+    `)
+    return rows[0]!.id
+  })
 }
 
 /** Wait until a backend is blocked behind `holderPid`, so a race is proven to overlap. */

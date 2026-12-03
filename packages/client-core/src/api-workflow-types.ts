@@ -1,4 +1,5 @@
 export type AgentTriggerRecord = {
+  privateManualStart?: boolean | undefined
   scopeProjectId?: string
   id: string
   agentId?: string
@@ -24,6 +25,7 @@ export type AgentTriggerRecord = {
    * state is shown or acted on.
    */
   done?: boolean
+  retiredAt?: string
   createdAt: string
   updatedAt: string
 }
@@ -119,6 +121,7 @@ export type WorkflowInstallationRecord = {
 }
 
 export type WorkflowRunRecord = {
+  privateManualStart?: boolean | undefined
   id: string
   installationId: string
   organizationId: string

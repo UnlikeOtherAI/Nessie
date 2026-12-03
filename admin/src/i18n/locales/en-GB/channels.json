@@ -949,6 +949,8 @@
     },
     "thoughtProcess": {
       "thoughtTitle": "Thought process",
+      "startedBy": "Started by",
+      "trigger": "Trigger",
       "closeThought": "Close thought process",
       "truncated": "Earlier thinking was trimmed from this log.",
       "stillThinking": "Still thinking — this updates live.",

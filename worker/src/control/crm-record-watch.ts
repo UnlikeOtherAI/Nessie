@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto'
+import { syncCrmWatchTrigger } from '@nessie/team-admin'
 import { withSweepLock, type SweepLockPool } from '@nessie/db'
 import { prepareSavedActorAuthority, type HumanAuthorityAdmission, type LedgerIdentityService,
   type PreparedSavedActorAuthority } from '@nessie/runtime'
@@ -85,6 +86,11 @@ const persistGroup = async (deps: CrmRecordWatchDeps, watch: CrmWatchWithAuthori
   if (!current || (await authority.consume(tx, current.authorizerOrigin)).status !== 'allowed') return false
   if (input.match && input.events.length) {
     const eventKey = `${watch.revision}:${groupKey(input.events[0]!)}`
+    const trigger = current.target === 'agent'
+      ? await tx.agentTrigger.findUnique({ where: { crmWatchId: current.id },
+        select: { id: true, enabled: true, status: true } }) ?? await syncCrmWatchTrigger(tx, current)
+      : null
+    if (current.target === 'agent' && (!trigger?.enabled || trigger.status !== 'active')) return false
     const existing = await tx.commsCrmWatchDelivery.findUnique({
       where: { watchId_eventKey: { watchId: watch.id, eventKey } }, select: { id: true } })
     if (!existing) {
@@ -93,7 +99,14 @@ const persistGroup = async (deps: CrmRecordWatchDeps, watch: CrmWatchWithAuthori
       const label = input.events.find(event => event.record?.id === watch.recordId)?.record?.display_name
         || input.recordLabel
       const summary = input.summary || (label ? label.slice(0, 500).replace(/([\\`*_{}[\]()<>])/gu, '\\$1') : '')
-      await deliverCrmRecordWatch(tx, { watch: current, actor, deliveryId, summary,
+      if (trigger) {
+        await tx.agentTriggerDelivery.create({ data: {
+          id: deliveryId, triggerId: trigger.id, dedupeKey: eventKey, source: 'crm_record_watch',
+          status: 'delivered', deliveredAt: input.now,
+        } })
+        await tx.agentTrigger.update({ where: { id: trigger.id }, data: { lastFiredAt: input.now } })
+      }
+      await deliverCrmRecordWatch(tx, { watch: current, actor, deliveryId, triggerId: trigger?.id, summary,
         eventIds: input.events.map(event => event.id), structure: watch.level === 'structure' })
     }
   }

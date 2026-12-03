@@ -16,13 +16,16 @@ export type ClaimedMailboxMessage = {
   fromAgentId: string | null
   id: string
   organizationId: string
+  originatingRunId: string | null
   planId: string | null
   planStepId: string | null
   peerDelegationDepth: number | null
   taskSetId: string | null
+  taskSetControllerDeliveryId: string | null
   subject: string | null
   threadId: string | null
   toAgentId: string
+  triggerDeliveryId: string | null
   uoaIdentity: unknown
   workflowRunId: string | null
   workflowStepRunId: string | null
@@ -66,13 +69,16 @@ export const claimNextMailboxMessage = async (
         amm."from_agent_id" AS "fromAgentId",
         amm."id" AS "id",
         amm."organization_id" AS "organizationId",
+        amm."originating_run_id" AS "originatingRunId",
         amm."plan_id" AS "planId",
         amm."plan_step_id" AS "planStepId",
         amm."peer_delegation_depth" AS "peerDelegationDepth",
         amm."task_set_id" AS "taskSetId",
+        amm."task_set_controller_delivery_id" AS "taskSetControllerDeliveryId",
         amm."subject" AS "subject",
         amm."thread_id" AS "threadId",
         amm."to_agent_id" AS "toAgentId",
+        amm."trigger_delivery_id" AS "triggerDeliveryId",
         amm."uoa_identity" AS "uoaIdentity",
         amm."workflow_run_id" AS "workflowRunId",
         amm."workflow_step_run_id" AS "workflowStepRunId"
@@ -83,7 +89,7 @@ export const claimNextMailboxMessage = async (
 }
 
 export const deadLetterMailboxMessage = async (
-  prisma: PrismaClient,
+  prisma: Pick<PrismaClient, 'agentMailboxMessage'>,
   message: Pick<ClaimedMailboxMessage, 'attempts' | 'id'>,
 ): Promise<boolean> => {
   const result = await prisma.agentMailboxMessage.updateMany({

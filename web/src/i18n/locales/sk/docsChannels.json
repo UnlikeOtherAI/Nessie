@@ -85,6 +85,7 @@
       "Pri tímovom kanáli sa nastavenia adresy potom otvoria na <strong>Zdieľať s</strong> a názve vášho tímu. Dokončite to tam, ako je popísané v <share>Zdieľanie kanála s tímom</share>."
     ],
     "after": [
+      "V nastaveniach schránky otvorte akcie prichádzajúcej pošty a vyberte agentov, ktorí majú dostávať nové správy. Ak chcete odpovedať osobne, otvorte konverzáciu v časti Klienti a prevezmite ju.",
       "Pri e-maile agent pripravuje odpovede a osoba vždy stlačí Odoslať.",
       "Ak sú k dispozícii tímové schránky, ktoré môžete pridať, výber <strong>Tímový</strong> ich zobrazí v časti <strong>Poštová schránka</strong>. Vyberte jednu a stlačte <strong>Pridať schránku</strong>, alebo stlačte <strong>Pridať e-mailovú adresu</strong> a pripojte novú.",
       "Tímová schránka pridaná takto začína ako <strong>Iba na čítanie</strong>. Keď z tejto adresy už nič iné neodpovedá, vyplňte <strong>Začať odosielať z Nessie</strong> a stlačte <strong>Aktivovať odosielanie</strong>. V časti <strong>Čítať prichádzajúcu poštu ako</strong> vyberte niekoho, kto zostane v tíme; Nessie číta schránku s jeho prístupom.",

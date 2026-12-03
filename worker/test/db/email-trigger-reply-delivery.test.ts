@@ -7,9 +7,9 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { configureEmailTrigger, emailTriggerReplyConsent, prepareEmailTriggerReplyDispatch } from '@nessie/team-admin'
 import { parseInboundEmail } from '@nessie/agent-mail'
-import { EMAIL_TRIGGER_REPLY_PURPOSE, RunExecuteJobPayloadSchema,
+import { EMAIL_TRIGGER_REPLY_PURPOSE, parseChannelId, parseThreadId, RunExecuteJobPayloadSchema,
   TriggerEventDispatchJobPayloadSchema } from '@nessie/schemas'
-import { claimThreadRunOrPend, drainPendingThreadMessages } from '@nessie/db'
+import { claimThreadRunOrPend, drainPendingThreadMessages, enqueueOrchestrateDecide } from '@nessie/db'
 import { emailReplyFixture, EMAIL_REPLY_TEST_KEY } from '../../../packages/team-admin/test/email-trigger-reply-fixture.js'
 import { dispatchMailboxArrival } from '../../src/control/mailbox-arrivals.js'
 import { dispatchEventTriggers } from '../../src/control/trigger-events.js'
@@ -85,8 +85,16 @@ dbTest('canonical setup and trusted IMAP delivery drain each approved arrival al
     await dispatchEventTriggers(f.prisma, TriggerEventDispatchJobPayloadSchema.parse(event.payload),
       { encryptionSecret: EMAIL_REPLY_TEST_KEY, readHeaders: imap.readHeaders })
     assert.equal(await f.prisma.runThreadPendingMessage.count({ where: { threadId: f.thread.id } }), 2)
-    const chat = await f.prisma.message.create({ data: { threadId: f.thread.id, role: 'user', userId: f.owner.id,
-      content: 'Keep this ordinary private conversation separate.' } })
+    const chat = await f.prisma.$transaction(async tx => {
+      const message = await tx.message.create({ data: { threadId: f.thread.id, role: 'user', userId: f.owner.id,
+        content: 'Keep this ordinary private conversation separate.' } })
+      await enqueueOrchestrateDecide(tx, {
+        actorContext: f.actor, messageId: message.id, content: message.content, role: message.role,
+        threadId: parseThreadId(f.thread.id), channelId: parseChannelId(f.channel.id),
+        channelAgents: [{ id: f.agent.id, name: f.agent.name, role: 'assistant', systemPrompt: null }],
+      }, `orchestrate:${message.id}`)
+      return message
+    })
     assert.equal(await f.prisma.$transaction(tx => claimThreadRunOrPend(tx, { agentId: f.agent.id,
       threadId: f.thread.id, pending: { actorContext: f.actor, channelId: f.channel.id,
         interactive: true, messageId: chat.id } })), 'pended')

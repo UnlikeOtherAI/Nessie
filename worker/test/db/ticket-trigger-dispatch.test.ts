@@ -15,7 +15,10 @@ import {
   captureScheduledLaunchOrigin,
   createProjectTask,
   createTaskComment,
+  deleteAgentTrigger,
+  recordTaskEvent,
   moveProjectTaskToColumn,
+  transitionProjectTask,
 } from '@nessie/team-admin'
 
 import { reattemptTriggerDelivery } from '../../src/control/trigger-retry-dispatch.js'
@@ -300,6 +303,94 @@ runDatabaseTest('a board editor\'s own move starts work once, however often the 
       outcome: 'pickup', wakeReason: 'pickup', workId: undefined,
     },
   )
+})
+
+runDatabaseTest('resume ignores queued moves, and a one-shot start targets one retained trigger', async (t) => {
+  const prisma = new PrismaClient()
+  const s = await seed(prisma)
+  t.after(async () => { await s.cleanup(); await prisma.$disconnect() })
+  const { calls, seam } = recordingSeam()
+  const task = await newTask(prisma, s)
+  await move(prisma, s, task.id, s.columns.inProgress, SESSION)
+  const queued = await latestEvent(prisma, task.id, 'column_entered')
+  const { config } = await prisma.agentTrigger.findUniqueOrThrow({ where: { id: s.triggerId } })
+  const assignmentConfig = { ...(config as Record<string, string>), onAssignment: true }
+  await prisma.agentTrigger.update({ where: { id: s.triggerId },
+    data: { ticketEventsAfter: queued.createdAt, config: assignmentConfig } })
+  const seen = new Set<string>()
+  await drain(prisma, task.id, seam, seen)
+  assert.equal(calls.length, 0)
+
+  const other = await prisma.agentTrigger.create({ data: { agentId: s.agentId, type: 'ticket_changed',
+    scopeBoardId: s.boardId, scopeProjectId: s.projectId, targetChannelId: s.channelId, config: assignmentConfig } })
+  await prisma.task.update({ where: { id: task.id }, data: { assigneeAgentId: s.agentId } })
+  const event = await prisma.$transaction((tx) => recordTaskEvent(tx, { taskId: task.id,
+    eventType: 'work_start_requested', payload: { by: s.editorId, origin: SESSION,
+      triggerId: s.triggerId, assigneeAgentId: s.agentId, assignmentRevision: 0 } }))
+  await drain(prisma, task.id, seam, seen)
+  assert.equal(calls.length, 1)
+  assert.equal(await deliveryFor(prisma, other.id, event.id), null)
+
+  assert.equal(await deleteAgentTrigger(prisma, { organizationId: s.organizationId, triggerId: s.triggerId },
+    { actor: { userId: s.editorId } }), true)
+  const retired = await prisma.agentTrigger.findUniqueOrThrow({ where: { id: s.triggerId } })
+  assert.ok(retired.retiredAt)
+  assert.equal(retired.enabled, false)
+  assert.equal((await deliveryFor(prisma, s.triggerId, event.id))?.status, 'delivered')
+})
+
+runDatabaseTest('dispatch re-evaluates an event when its prepared rule is edited before admission', async (t) => {
+  const prisma = new PrismaClient()
+  const s = await seed(prisma)
+  t.after(async () => { await s.cleanup(); await prisma.$disconnect() })
+  const task = await newTask(prisma, s)
+  await move(prisma, s, task.id, s.columns.inProgress, SESSION)
+  const entered = await latestEvent(prisma, task.id, 'column_entered')
+  const { calls, seam } = recordingSeam()
+  const job = { organizationId: s.organizationId, taskEventId: entered.id }
+  const options = { humanAuthorityAdmission: localFixtureAdmission(prisma), seam }
+  await assert.rejects(dispatchTicketEvent(prisma, job, {
+    ...options,
+    seam: { ...seam, prepare: async ({ trigger }) => {
+      await prisma.agentTrigger.update({ where: { id: s.triggerId },
+        data: { config: { ...trigger.config, instructions: { general: 'Use the updated instructions.' } } } })
+      return trigger
+    } },
+  }), { name: 'QueueRetryAfterError' })
+  assert.equal(calls.length, 0)
+  assert.equal(await deliveryFor(prisma, s.triggerId, entered.id), null)
+  await dispatchTicketEvent(prisma, job, options)
+  assert.equal(calls.length, 1)
+  assert.match(JSON.stringify(calls[0]?.input.trigger), /Use the updated instructions/)
+})
+
+runDatabaseTest('a concurrent assignee survives automatic pickup by drag or status change', async (t) => {
+  const prisma = new PrismaClient()
+  const s = await seed(prisma)
+  t.after(async () => { await s.cleanup(); await prisma.$disconnect() })
+  await prisma.agentTrigger.update({ where: { id: s.triggerId },
+    data: { config: { boardId: s.boardId, pickup: { columnIds: [s.columns.inProgress], assignOnPickup: true } } } })
+  for (const path of ['drag', 'status']) {
+    const task = await newTask(prisma, s)
+    await prisma.task.update({ where: { id: task.id }, data: { status: 'assigned' } })
+    const racer = new Proxy(prisma, {
+      get(target, property, receiver) {
+        if (property !== '$transaction') return Reflect.get(target, property, receiver)
+        return async (...args: unknown[]) => {
+          await prisma.task.update({ where: { id: task.id }, data: { assigneeUserId: s.outsiderId } })
+          return Reflect.apply(prisma.$transaction, prisma, args)
+        }
+      },
+    })
+    const result = path === 'drag' ? await move(racer, s, task.id, s.columns.inProgress, SESSION)
+      : await transitionProjectTask(racer, { taskId: task.id, organizationId: s.organizationId,
+          status: 'in_progress', actorId: s.editorId, origin: SESSION })
+    assert.ok(result && !('error' in result), path)
+    const current = await prisma.task.findUniqueOrThrow({ where: { id: task.id } })
+    assert.equal(current.assigneeUserId, s.outsiderId, path)
+    assert.equal(current.assigneeAgentId, null, path)
+    assert.equal(await prisma.taskEvent.count({ where: { taskId: task.id, eventType: 'assigned' } }), 0, path)
+  }
 })
 
 runDatabaseTest('an agent\'s move, a token\'s move, and agent\'s, token\'s and a source\'s create each start nothing', async (t) => {

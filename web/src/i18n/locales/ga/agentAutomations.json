@@ -31,6 +31,19 @@
       "<strong>De láimh</strong> — ach amháin nuair a bhrúnn duine <strong>Rith anois</strong>."
     ]
   },
+  "ticketTriggerStatus": {
+    "title": "Stádas thruicear an ticéid",
+    "text": "Má tá X dearg in aice leis an truicear ar thicéad sannta, tá an riail ar sos nó scortha."
+  },
+  "inboxReaders": {
+    "title": "Léitheoirí an bhosca isteach",
+    "items": [
+      "Oscail an cuntas ríomhphoist nasctha. Faoi <strong>Gníomhartha fillteáin</strong>, roghnaigh gníomhaire amháin nó níos mó in <strong>Léitheoirí an bhosca isteach</strong>.",
+      "Má fhaigheann an bosca isteach an gníomh le hoidhreacht, léann gach gníomhaire roghnaithe na teachtaireachtaí nua a bhfuil rochtain aige orthu. Bíonn tosaíocht ag gníomh ar leith don bhosca isteach. Glan an liosta chun réamhshocrú an bhosca poist a athbhunú.",
+      "Roghnaíonn úinéir bosca poist phríobháidigh a léitheoirí. Roghnaíonn riarthóirí na foirne léitheoirí bosca poist chomhroinnte.",
+      "Teastaíonn cead ar leith le haghaidh freagraí uathoibríocha. Chun an gníomhaire a fhreagraíonn ríomhphost príobháideach a athrú, stop freagraí uathoibríocha an truicir reatha agus ceadaigh an truicear nua. In Clients, glac an comhrá chun freagra a thabhairt. Atosaigh na freagraí chun é a thabhairt ar ais don ghníomhaire."
+    ]
+  },
   "schedule": {
     "title": "Cuir gníomhaire ar sceideal",
     "steps": [
@@ -61,7 +74,7 @@
       "<strong>Cuir ar sos</strong> stopann sé go dtí go brúnn tú <strong>Atosaigh</strong>. Athraíonn <strong>Cuir in eagar</strong> é. Má chuireann tú truicear doiciméid ar sos, ní thosóidh na hathbhreithnithe atá sa scuaine. Nuair a shroicheann sceideal an t-am deiridh a socraíodh dó, féadfar an rith deireanach a bhí sceidealaithe a dhéanamh fós.",
       "Nuair a bhíonn sceideal socraithe le rith uair amháin, bogann sé faoi <strong>Críochnaithe</strong> nuair a bhíonn a am imithe: líne amháin leis an am a rith sé agus conas a chríochnaigh sé. Brúigh an líne chun é a oscailt. Chun é a rith arís, brúigh <strong>Cuir in eagar</strong> ar a leathanach agus tabhair am nua dó; téann sé ar ais i measc na sceideal beo.",
       "Ar chluaisín <strong>Spreagthaí</strong> an ghníomhaire taispeántar na spreagthaí beo i gcónaí, os cionn na gcríochnaithe. Tá liosta na gcríochnaithe leathanaithe; athraigh leathanaigh ag bun an liosta. In <strong>Uathoibriúcháin</strong>, taispeánann an scagaire <strong>Críochnaithe</strong> iad don fhoireann ar fad.",
-      "<strong>Scrios spreagadh</strong> baintear go buan é. Ní féidir spreagadh a bhfuil rith déanta aige a scriosadh; cuir ar sos é ina ionad.",
+      "Coinnítear stair na hoibre nuair a scriostar truicear ticéid. Tar éis an truicear a atosú, oscail an ticéad atá sannta cheana agus roghnaigh Rith anois. Ní thosaíonn sannacháin a rinneadh le linn an tsosa go huathoibríoch.",
       "Nuair a stopann sceideal leis féin, insíonn a leathanach cén fáth agus cad is féidir a dhéanamh. Tosaíonn <strong>Athúdaraigh</strong> arís é mar thusa, tar éis duit an chúis a dheisiú."
     ]
   },
@@ -70,8 +83,14 @@
     "steps": [
       "Oscail an spreagadh de réir ainm. Maidir le sceideal nó eatramh, seiceáil <strong>Next run</strong>. Is féidir le spreagadh a bheith <strong>On</strong> fiú má theip ar a rith deireanach, mar sin seiceáil an toradh is déanaí freisin.",
       "Faoi <strong>Recent deliveries</strong>, aimsigh am agus foinse na hiarrachta. Ciallaíonn <strong>Delivered</strong> gur thosaigh rith. Seiceáil stádas a rithe agus an comhrá ceann scríbe don toradh. Ciallaíonn <strong>Failed</strong> ar sheachadadh nach raibh an rith in ann tosú. D’fhéadfadh <strong>Skipped</strong> a chiallaíonn nach raibh aon rud le déanamh nó go raibh an rith roimhe fós ar siúl. Léigh an chúis in aice leis an toradh nuair a thaispeántar í.",
-      "Le haghaidh iarracht níos sine, úsáid <strong>Next page</strong> nó athraigh <strong>Items per page</strong>. Má theastaíonn aird ón spreagadh, lean na treoracha ar a leathanach sula mbaineann tú triail eile as."
+      "Le haghaidh iarracht níos sine, úsáid <strong>Next page</strong> nó athraigh <strong>Items per page</strong>. Má theastaíonn aird ón spreagadh, lean na treoracha ar a leathanach sula mbaineann tú triail eile as.",
+      "Oscail loga an phróisis smaointeoireachta sa chomhrá chun a fheiceáil cén truicear a chuir tús leis an rith, má tá rochtain agat air."
     ]
+  },
+  "connectedSourceDoorways": "Má tá rochtain agat ar an bhfoinse, oscail í ó chluaisín Truicear an ghníomhaire nó ó Started by sa rith.",
+  "oneTimeStarts": {
+    "title": "Tosuithe aonuaire",
+    "text": "Nuair a thosaíonn tú tasc nó sreabhadh oibre suiteáilte, taifeadtar seachadadh aonuaire faoi Riarachán → Uathoibrithe. Oscail an truicear láimhe chun é a fheiceáil. Seiceáil an rith bunaidh chun an toradh agus an obair a thosaigh sé a fheiceáil. Ní gá truicear do ghnáth-theachtaireacht chomhrá."
   },
   "subscriptions": {
     "title": "Faigh nuashonruithe gníomhaire trí ríomhphost",

@@ -31,6 +31,19 @@
       "<strong>Manuálne</strong> — iba keď niekto stlačí <strong>Spustiť teraz</strong>."
     ]
   },
+  "ticketTriggerStatus": {
+    "title": "Stav spúšťača tiketu",
+    "text": "Červený krížik vedľa spúšťača na priradenom tikete znamená, že pravidlo je pozastavené alebo vyradené."
+  },
+  "inboxReaders": {
+    "title": "Čitatelia doručenej pošty",
+    "items": [
+      "Otvorte pripojený e-mailový účet. V časti <strong>Akcie priečinkov</strong> vyberte jedného alebo viacerých agentov v položke <strong>Čitatelia doručenej pošty</strong>.",
+      "Ak priečinok doručenej pošty preberá akciu, každý vybratý agent číta nové správy, ku ktorým má prístup. Prednosť má akcia nastavená priamo pre priečinok. Vyprázdnením zoznamu obnovíte predvolenú akciu schránky.",
+      "V súkromnej schránke vyberá agentov jej vlastník. V zdieľanej schránke ich vyberajú správcovia tímu.",
+      "Automatické odpovede vyžadujú samostatné povolenie. Ak chcete zmeniť agenta pre súkromnú poštu, vypnite automatické odpovede súčasného spúšťača a povoľte ich náhradnému. V časti Klienti prevezmite konverzáciu a odpovedzte sami. Obnovením odpovedí ju vrátite agentovi."
+    ]
+  },
   "schedule": {
     "title": "Nastavte agentovi plán",
     "steps": [
@@ -61,7 +74,7 @@
       "<strong>Pozastaviť</strong> ho zastaví, kým nestlačíte <strong>Obnoviť</strong>. <strong>Upraviť</strong> ho zmení. Po pozastavení spúšťača dokumentov sa čakajúce kontroly nespustia. Keď plán dosiahne nastavený koniec, posledné naplánované spustenie ešte môže prebehnúť.",
       "Plán nastavený na jednorazové spustenie sa po uplynutí svojho času presunie pod <strong>Hotovo</strong>: jeden riadok s tým, kedy bežal a ako skončil. Stlačením riadku ho otvoríte. Ak ho chcete spustiť znova, na jeho stránke stlačte <strong>Upraviť</strong> a zadajte nový čas; vráti sa medzi živé plány.",
       "Na karte <strong>Spúšťače</strong> agenta sa živé spúšťače vždy zobrazia všetky, nad tými hotovými. Zoznam hotových je stránkovaný; prepínajte strany dole. V <strong>Automatizáciách</strong> filter <strong>Hotovo</strong> ich zobrazí pre celý tím.",
-      "<strong>Vymazať spúšťač</strong> ho natrvalo odstráni. Spúšťač, ktorý už niekedy bežal, nie je možné vymazať; pozastavte ho.",
+      "Odstránením spúšťača úloh sa zachová história práce. Po obnovení otvorte už priradenú úlohu a vedľa spúšťača vyberte „Spustiť teraz“. Priradenia počas pozastavenia nespúšťajú prácu automaticky.",
       "Keď sa plán zastaví sám, jeho stránka hovorí prečo a čo máte urobiť. <strong>Znovu autorizovať</strong> ho spustí znova ako vás, keď odstránite príčinu."
     ]
   },
@@ -70,8 +83,14 @@
     "steps": [
       "Otvorte spúšťač podľa názvu. Pri plánovaní alebo intervale skontrolujte <strong>Ďalšie spustenie</strong>. Spúšťač môže byť <strong>Zapnutý</strong>, aj keď jeho posledné spustenie zlyhalo, preto skontrolujte aj najnovší výsledok.",
       "V časti <strong>Posledné doručenia</strong> nájdite čas a zdroj pokusu. <strong>Doručené</strong> znamená, že sa spustenie začalo. Skontrolujte stav jeho spustenia a cieľovú konverzáciu, či sa v nej nachádza výsledok. <strong>Zlyhané</strong> pri doručení znamená, že spustenie sa nemohlo začať. <strong>Preskočené</strong> môže znamenať, že nebolo čo urobiť alebo že predchádzajúce spustenie ešte prebiehalo. Keď sa zobrazí, prečítajte si dôvod vedľa výsledku.",
-      "Pri staršom pokuse použite <strong>Ďalšia strana</strong> alebo zmeňte <strong>Počet položiek na stránku</strong>. Ak spúšťač potrebuje pozornosť, pred ďalším pokusom postupujte podľa pokynov na jeho stránke."
+      "Pri staršom pokuse použite <strong>Ďalšia strana</strong> alebo zmeňte <strong>Počet položiek na stránku</strong>. Ak spúšťač potrebuje pozornosť, pred ďalším pokusom postupujte podľa pokynov na jeho stránke.",
+      "Otvorte záznam myšlienkového procesu v konverzácii. Ak máte prístup k spúšťaču, uvidíte, ktorý z nich spustil beh."
     ]
+  },
+  "connectedSourceDoorways": "Ak máte prístup k zdroju, otvorte ho na karte Spúšťače agenta alebo v časti Spustil pri behu.",
+  "oneTimeStarts": {
+    "title": "Jednorazové spustenia",
+    "text": "Spustenie úlohy alebo nainštalovaného pracovného postupu zaznamená jednorazové doručenie v časti Správa → Automatizácie. Zobrazíte ho otvorením ručného spúšťača. Výsledok a začatú prácu nájdete v pôvodnom behu. Bežná správa v chate spúšťač nepotrebuje."
   },
   "subscriptions": {
     "title": "Dostávajte aktualizácie agenta e-mailom",

@@ -31,6 +31,19 @@
       "<strong>Manual</strong> — doar atunci când cineva apasă <strong>Rulează acum</strong>."
     ]
   },
+  "ticketTriggerStatus": {
+    "title": "Starea declanșatorului tichetului",
+    "text": "Un X roșu lângă declanșator într-un tichet atribuit arată că regula este întreruptă temporar sau retrasă."
+  },
+  "inboxReaders": {
+    "title": "Cititori ai mesajelor primite",
+    "items": [
+      "Deschideți contul de e-mail conectat. În <strong>Acțiuni pentru dosare</strong>, alegeți unul sau mai mulți agenți în <strong>Cititori ai mesajelor primite</strong>.",
+      "Dacă dosarul de mesaje primite moștenește acțiunea, fiecare agent selectat citește mesajele noi la care are acces. O acțiune stabilită direct pentru dosar are prioritate. Goliți lista pentru a restabili acțiunea implicită a căsuței poștale.",
+      "Proprietarul unei căsuțe poștale private îi alege cititorii. Administratorii echipei aleg cititorii unei căsuțe partajate.",
+      "Răspunsurile automate necesită o permisiune separată. Pentru a schimba agentul care răspunde la e-mailurile private, opriți răspunsurile automate ale declanșatorului actual și autorizați-l pe cel nou. În Clients, preluați conversația ca să răspundeți personal. Reluați răspunsurile pentru a o reda agentului."
+    ]
+  },
   "schedule": {
     "title": "Puneți un agent pe un program",
     "steps": [
@@ -61,7 +74,7 @@
       "<strong>Pune pe pauză</strong> îl oprește până apăsați <strong>Reia</strong>. <strong>Editați</strong> îl modifică. Dacă puneți pe pauză un declanșator pentru documente, verificările aflate în așteptare nu pornesc. Când o planificare ajunge la termenul stabilit, ultima execuție programată poate avea loc în continuare.",
       "Un program setat să ruleze o singură dată trece sub <strong>Gata</strong> după ce ora lui a trecut: un rând cu momentul rulării și cu modul în care s-a încheiat. Apăsați rândul ca să îl deschideți. Ca să îl rulați din nou, apăsați <strong>Editează</strong> pe pagina lui și dați-i o oră nouă; revine printre programele active.",
       "Pe fila <strong>Declanșatoare</strong> a unui agent, declanșatoarele active sunt mereu afișate integral, deasupra celor încheiate. Lista celor încheiate este împărțită în pagini; schimbați paginile în partea de jos. În <strong>Automatizări</strong>, filtrul <strong>Gata</strong> le arată pe toate pentru întreaga echipă.",
-      "<strong>Șterge declanșatorul</strong> îl șterge definitiv. Un declanșator care a rulat deja nu poate fi șters; puneți-l pe pauză.",
+      "Ștergerea unui declanșator de tichete păstrează istoricul lucrului. După reluare, deschideți tichetul deja atribuit și alegeți „Rulează acum” lângă declanșator. Atribuirile făcute în timpul pauzei nu pornesc lucrul automat.",
       "Când un program se oprește singur, pagina lui arată de ce și ce trebuie făcut. <strong>Reautorizează</strong> îl repornește în numele dumneavoastră, după ce ați remediat cauza."
     ]
   },
@@ -70,8 +83,14 @@
     "steps": [
       "Deschideți declanșatorul după nume. Pentru o programare sau un interval, verificați <strong>Următoarea rulare</strong>. Un declanșator poate fi <strong>Activat</strong> chiar dacă ultima rulare a eșuat, așa că verificați și cel mai recent rezultat.",
       "În <strong>Livrări recente</strong>, găsiți ora și sursa încercării. <strong>Livrat</strong> înseamnă că a început o rulare. Verificați starea rulării și conversația de destinație pentru rezultat. <strong>Eșuat</strong> la o livrare înseamnă că rularea nu a putut începe. <strong>Omise</strong> poate însemna că nu era nimic de făcut sau că rularea anterioară era încă în desfășurare. Citiți motivul de lângă rezultat, atunci când apare.",
-      "Pentru o încercare mai veche, folosiți <strong>Pagina următoare</strong> sau schimbați <strong>Elemente pe pagină</strong>. Dacă declanșatorul necesită atenție, urmați instrucțiunile de pe pagina lui înainte de a încerca din nou."
+      "Pentru o încercare mai veche, folosiți <strong>Pagina următoare</strong> sau schimbați <strong>Elemente pe pagină</strong>. Dacă declanșatorul necesită atenție, urmați instrucțiunile de pe pagina lui înainte de a încerca din nou.",
+      "Deschide jurnalul de raționament din conversație pentru a vedea ce declanșator a pornit execuția, dacă ai acces la el."
     ]
+  },
+  "connectedSourceDoorways": "Dacă ai acces la sursă, deschide-o din fila Declanșatoare a agentului sau din secțiunea Pornit de a rulării.",
+  "oneTimeStarts": {
+    "title": "Porniri unice",
+    "text": "Pornirea unei sarcini sau a unui flux de lucru instalat înregistrează o livrare unică în Administrare → Automatizări. Deschideți declanșatorul manual pentru a o vedea. În rularea inițială găsiți rezultatul și activitățile pornite de aceasta. Un mesaj obișnuit în chat nu are nevoie de declanșator."
   },
   "subscriptions": {
     "title": "Primiți prin e-mail actualizările unui agent",

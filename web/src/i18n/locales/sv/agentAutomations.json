@@ -31,6 +31,19 @@
       "<strong>Manuell</strong> — bara när någon trycker på <strong>Kör nu</strong>."
     ]
   },
+  "ticketTriggerStatus": {
+    "title": "Status för ärendets utlösare",
+    "text": "Ett rött kryss bredvid utlösaren på ett tilldelat ärende betyder att regeln har pausats eller tagits ur bruk."
+  },
+  "inboxReaders": {
+    "title": "Agenter som läser inkorgen",
+    "items": [
+      "Öppna det anslutna e-postkontot. Under <strong>Mappåtgärder</strong> väljer du en eller flera agenter i <strong>Agenter som läser inkorgen</strong>.",
+      "Om inkorgen ärver åtgärden läser varje vald agent ny e-post som den har tillgång till. En särskild åtgärd för inkorgen har företräde. Töm listan för att återställa brevlådans standardåtgärd.",
+      "Ägaren till en privat brevlåda väljer vem som läser den. Teamets administratörer väljer läsare för en delad brevlåda.",
+      "Automatiska svar kräver ett separat tillstånd. För att byta agent som svarar på privat e-post stoppar du automatiska svar för den nuvarande utlösaren och godkänner ersättaren. Ta över samtalet i Clients för att svara själv. Återuppta svaren för att lämna tillbaka samtalet till agenten."
+    ]
+  },
   "schedule": {
     "title": "Lägg en agent på ett schema",
     "steps": [
@@ -61,7 +74,7 @@
       "<strong>Pausa</strong> stoppar den tills du trycker på <strong>Återuppta</strong>. <strong>Redigera</strong> ändrar den. Om du pausar en dokumentutlösare startar inga köade granskningar. När ett schema når sin sluttid kan den sista schemalagda körningen fortfarande genomföras.",
       "Ett schema som är inställt att köras en gång flyttas under <strong>Klara</strong> när dess tid passerat: en rad med när det kördes och hur det slutade. Tryck på raden för att öppna den. För att köra det igen, tryck på <strong>Redigera</strong> på dess sida och ange en ny tid; det går tillbaka bland de aktiva scheman.",
       "På en agents flik <strong>Utlösare</strong> visas de aktiva utlösarna alltid, ovanför de klara. Listan över klara är sidnumrerad; byt sida längst ned. Under <strong>Automatiseringar</strong> visar filtret <strong>Klara</strong> dem för hela teamet.",
-      "<strong>Ta bort utlösare</strong> tar bort den för gott. En utlösare som redan har körts kan inte tas bort; pausa den i stället.",
+      "När en ärendeutlösare tas bort finns arbetshistoriken kvar. När du har återupptagit utlösaren öppnar du det redan tilldelade ärendet och väljer Kör nu. Tilldelningar under pausen startar inte arbetet automatiskt.",
       "När ett schema slutar av sig självt visar dess sida varför och vad du ska göra. <strong>Auktorisera om</strong> startar den igen som du, när du har åtgärdat orsaken."
     ]
   },
@@ -70,8 +83,14 @@
     "steps": [
       "Öppna utlösaren med namn. För ett schema eller intervall kontrollerar du <strong>Nästa körning</strong>. En utlösare kan vara <strong>På</strong> även när den senaste körningen misslyckades, så kontrollera även det senaste resultatet.",
       "Under <strong>Senaste leveranser</strong> hittar du tiden och källan för försöket. <strong>Levererad</strong> betyder att en körning startade. Kontrollera körningens status och destinationskonversationen för resultatet. <strong>Misslyckad</strong> på en leverans betyder att körningen inte kunde starta. <strong>Överhoppad</strong> kan betyda att det inte fanns något att göra eller att den tidigare körningen fortfarande pågick. Läs orsaken bredvid resultatet när den visas.",
-      "För ett äldre försök använder du <strong>Nästa sida</strong> eller ändrar <strong>Objekt per sida</strong>. Om utlösaren behöver åtgärdas följer du instruktionerna på dess sida innan du försöker igen."
+      "För ett äldre försök använder du <strong>Nästa sida</strong> eller ändrar <strong>Objekt per sida</strong>. Om utlösaren behöver åtgärdas följer du instruktionerna på dess sida innan du försöker igen.",
+      "Öppna tankeloggen i konversationen för att se vilken utlösare som startade körningen, om du har åtkomst till den."
     ]
+  },
+  "connectedSourceDoorways": "Om du har åtkomst till källan kan du öppna den på agentens flik Utlösare eller under Startad av i körningen.",
+  "oneTimeStarts": {
+    "title": "Engångsstarter",
+    "text": "När du startar en uppgift eller ett installerat arbetsflöde registreras en engångsleverans under Administration → Automatiseringar. Öppna den manuella utlösaren för att se leveransen. Resultatet och arbetet som startades finns i den ursprungliga körningen. Ett vanligt chattmeddelande kräver ingen utlösare."
   },
   "subscriptions": {
     "title": "Få en agents uppdateringar via e-post",

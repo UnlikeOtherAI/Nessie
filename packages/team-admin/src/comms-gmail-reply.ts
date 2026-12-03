@@ -28,7 +28,7 @@ export const sendSharedGmailReply = async (
   prisma: PrismaClient, input: Input, binding: Binding, deps: ConnectedMailDeps,
 ) => {
   const refuse = () => new ConnectedMailError('CAPABILITY_UNSUPPORTED')
-  const messageId = '<' + input.idempotencyKey + '@' + binding.address.split('@').at(-1) + '>'
+  const messageId = `${input.idempotencyKey}@${binding.address.split('@').at(-1)}`.toLowerCase()
   const settle = (deliveryState: 'sent' | 'failed' | 'delivery_unknown', providerMessageId?: string) =>
     prisma.$transaction(tx => settleCommsReply(tx, {
       clientRequestId: input.idempotencyKey, deliveryState, providerMessageId, rfcMessageId: messageId,

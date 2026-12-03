@@ -40,6 +40,8 @@
     "done": "Completati"
   },
   "detail": {
+    "privateManualStart": "Avvio manuale privato",
+    "privateManualStartDescription": "Solo tu puoi vedere questa ricevuta di avvio in questo team.",
     "takeOverOwner": "Questa programmazione appartiene a un’altra persona. Prendine esplicitamente il controllo per eseguirla a tuo nome.",
     "takeOverTeam": "Il team attivo è diverso da quello in cui è stata creata questa programmazione. Torna a quel team per autorizzarla di nuovo, oppure prendine il controllo qui.",
     "back": "Torna ai trigger",
@@ -66,6 +68,10 @@
     "stopped": "Questa programmazione si è interrotta",
     "takeOver": "Prendi il controllo e autorizza di nuovo",
     "fired": "Trigger attivato: l’esecuzione appare nelle consegne recenti qui sotto.",
+    "ticketTriggerRemoved": "Trigger rimosso",
+    "noAssignmentTrigger": "Non era configurato alcun trigger per questa assegnazione.",
+    "ticketStartQueued": "L’avvio del ticket è in coda.",
+    "deleteTicketWarning": "L’automazione dei ticket si arresta e la cronologia del lavoro viene conservata.",
     "deleteWarning": "L’eliminazione è definitiva. Un trigger con cronologia delle consegne non può essere eliminato; mettilo in pausa.",
     "deleteTitle": "Eliminare questo trigger?",
     "backToAutomations": "Torna alle automazioni"
@@ -996,6 +1002,13 @@
         }
       }
     }
+  },
+  "managedSource": {
+    "title": "Fonti collegate",
+    "guestBooking": "Prenotazioni degli ospiti",
+    "responder": "Agente di risposta in Clienti",
+    "service": "Richiesta di servizio in Clienti",
+    "inbound": "Email in arrivo per l’agente"
   },
   "emailReceived": {
     "readAccessRequired": "Questo agente necessita dell’accesso in lettura alla casella e degli strumenti email attivi per esaminare i nuovi messaggi.",

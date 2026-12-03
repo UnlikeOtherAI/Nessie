@@ -40,6 +40,8 @@
     "done": "Terminés"
   },
   "detail": {
+    "privateManualStart": "Démarrage manuel privé",
+    "privateManualStartDescription": "Vous seul pouvez voir cette confirmation de démarrage dans cette équipe.",
     "takeOverOwner": "Cette planification appartient à une autre personne. Reprenez-la explicitement pour l’exécuter en votre nom.",
     "takeOverTeam": "Votre équipe active n’est pas celle dans laquelle cette planification a été créée. Revenez à cette équipe pour la réautoriser, ou reprenez-la ici.",
     "back": "Retour aux déclencheurs",
@@ -66,6 +68,10 @@
     "stopped": "Cette planification s’est arrêtée",
     "takeOver": "Reprendre et réautoriser",
     "fired": "Déclencheur activé : l’exécution apparaît ci-dessous dans les livraisons récentes.",
+    "ticketTriggerRemoved": "Déclencheur supprimé",
+    "noAssignmentTrigger": "Aucun déclencheur n’était configuré pour cette attribution.",
+    "ticketStartQueued": "Le démarrage du ticket est en attente.",
+    "deleteTicketWarning": "L’automatisation des tickets s’arrête et l’historique du travail est conservé.",
     "deleteWarning": "La suppression est définitive. Un déclencheur avec un historique de livraisons ne peut pas être supprimé ; mettez-le en pause.",
     "deleteTitle": "Supprimer ce déclencheur ?",
     "backToAutomations": "Retour aux automatisations"
@@ -996,6 +1002,13 @@
         }
       }
     }
+  },
+  "managedSource": {
+    "title": "Sources connectées",
+    "guestBooking": "Réservation des invités",
+    "responder": "Agent de réponse dans Clients",
+    "service": "Demande de service dans Clients",
+    "inbound": "E-mail entrant de l’agent"
   },
   "emailReceived": {
     "readAccessRequired": "Cet agent a besoin d’un accès en lecture à la boîte et des outils de messagerie activés pour examiner les nouveaux e-mails.",

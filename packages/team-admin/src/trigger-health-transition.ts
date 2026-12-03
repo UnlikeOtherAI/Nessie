@@ -34,7 +34,7 @@ export type TriggerHealthTransition = {
 
 export const recordTriggerHealthFailureInTransaction = async (
   tx: Prisma.TransactionClient,
-  input: { error: ClassifiedTriggerHealthError; triggerId: string; onlyActive?: boolean },
+  input: { error: ClassifiedTriggerHealthError; triggerId: string; onlyActive?: boolean; launchRevision?: string },
 ): Promise<TriggerHealthTransition | null> => {
   const status: TriggerHealthStatus = input.error.isReauthorizable ? 'needs_reauthorization' : 'error'
   // One conditional statement, not a read followed by a write: the revision
@@ -52,6 +52,7 @@ export const recordTriggerHealthFailureInTransaction = async (
         "health_revision" = "health_revision" + 1,
         "status" = ${status}::"AgentTriggerStatus"
       WHERE "id" = ${input.triggerId}::uuid
+        ${input.launchRevision ? Prisma.sql`AND "launch_revision" = ${input.launchRevision}` : Prisma.empty}
         AND (${input.onlyActive !== true} OR ("enabled" = true AND "status" = 'active'::"AgentTriggerStatus"))
         AND (
           "status" <> ${status}::"AgentTriggerStatus"
@@ -62,10 +63,9 @@ export const recordTriggerHealthFailureInTransaction = async (
   )
   // The trigger is off now, so its ticket work ends with it, in this same
   // write — the rule a person's pause follows.
-  await endTicketWorkForTrigger(tx, { triggerId: input.triggerId })
-
   const healthRevision = rows[0]?.healthRevision
   if (healthRevision === undefined) return null
+  await endTicketWorkForTrigger(tx, { triggerId: input.triggerId })
 
   await enqueueQueueJob(tx, {
     // One job per transition; the consumer's `UserAlert` rows are unique on

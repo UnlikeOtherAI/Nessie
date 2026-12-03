@@ -40,6 +40,8 @@
     "done": "Finalizados"
   },
   "detail": {
+    "privateManualStart": "Inicio manual privado",
+    "privateManualStartDescription": "Solo tú puedes ver este registro de inicio en este equipo.",
     "takeOverOwner": "Esta programación pertenece a otra persona. Toma el control explícitamente para ejecutarla en tu nombre.",
     "takeOverTeam": "Tu equipo activo no es el mismo en el que se creó esta programación. Vuelve a ese equipo para reautorizarla o toma el control aquí.",
     "back": "Volver a activadores",
@@ -66,6 +68,10 @@
     "stopped": "Esta programación se ha detenido",
     "takeOver": "Tomar el control y reautorizar",
     "fired": "Activador ejecutado: la ejecución aparece entre las entregas recientes.",
+    "ticketTriggerRemoved": "Disparador eliminado",
+    "noAssignmentTrigger": "No se configuró ningún disparador para esta asignación.",
+    "ticketStartQueued": "El inicio de la tarea está en cola.",
+    "deleteTicketWarning": "La automatización de tareas se detiene y se conserva el historial de trabajo.",
     "deleteWarning": "Eliminar un activador es definitivo. Si tiene historial de entregas, no se puede eliminar; páusalo.",
     "deleteTitle": "¿Eliminar este activador?",
     "backToAutomations": "Volver a Automatizaciones"
@@ -996,6 +1002,13 @@
         }
       }
     }
+  },
+  "managedSource": {
+    "title": "Fuentes conectadas",
+    "guestBooking": "Reservas de invitados",
+    "responder": "Agente de respuesta en Clientes",
+    "service": "Solicitud de servicio en Clientes",
+    "inbound": "Correo entrante del agente"
   },
   "emailReceived": {
     "readAccessRequired": "Este agente necesita acceso de lectura al buzón y herramientas de correo activadas antes de revisar los mensajes nuevos.",

@@ -31,6 +31,19 @@
       "<strong>Ručno</strong> — samo kad neko pritisne <strong>Pokreni sada</strong>."
     ]
   },
+  "ticketTriggerStatus": {
+    "title": "Status okidača za zadatak",
+    "text": "Crveni X pored okidača na dodijeljenom zadatku znači da je pravilo pauzirano ili trajno ugašeno."
+  },
+  "inboxReaders": {
+    "title": "Čitači pristigle pošte",
+    "items": [
+      "Otvorite povezani račun e-pošte. Pod <strong>Radnje za mape</strong> odaberite jednog ili više agenata u odjeljku <strong>Čitači pristigle pošte</strong>.",
+      "Ako ulazna mapa nasljeđuje radnju, svaki odabrani agent čita nove poruke kojima ima pristup. Izričita radnja za ulaznu mapu ima prednost. Ispraznite listu za povratak na zadanu radnju sandučića.",
+      "Vlasnik privatnog sandučića bira ko ga čita. Administratori tima upravljaju čitačima zajedničkog sandučića.",
+      "Za automatske odgovore potrebna je posebna dozvola. Za promjenu agenta koji odgovara na privatnu poštu zaustavite automatske odgovore trenutnog okidača i odobrite zamjenski. U Clients preuzmite razgovor da odgovorite sami, a zatim nastavite odgovore da ga vratite agentu."
+    ]
+  },
   "schedule": {
     "title": "Postavite agenta na raspored",
     "steps": [
@@ -61,7 +74,7 @@
       "<strong>Pauziraj</strong> ga zaustavlja dok ne pritisnete <strong>Nastavi</strong>. <strong>Uredi</strong> mijenja okidač. Kada pauzirate okidač za dokumente, pregledi koji čekaju u redu neće početi. Kada raspored dođe do zadanog vremena završetka, posljednji zakazani zadatak još se može izvršiti.",
       "Raspored postavljen za jednokratno izvršavanje prelazi pod <strong>Završeno</strong> kada prođe njegovo vrijeme: jedan red sa tim kada je izvršen i kako je završio. Pritisnite red da ga otvorite. Da ga ponovo pokrenete, pritisnite <strong>Uredi</strong> na njegovoj stranici i zadajte novo vrijeme; vraća se među aktivne rasporede.",
       "Na kartici <strong>Okidači</strong> agenta aktivni okidači uvijek se prikazuju svi, iznad završenih. Lista završenih je podijeljena na stranice; mijenjajte stranice pri dnu. U <strong>Automatizacijama</strong>, filter <strong>Završeno</strong> ih prikazuje za cijeli tim.",
-      "<strong>Obriši okidač</strong> ga trajno uklanja. Okidač koji se već pokrenuo ne može se obrisati; umjesto toga ga pauzirajte.",
+      "Brisanje okidača za zadatke čuva historiju rada. Nakon nastavka otvorite već dodijeljeni zadatak i izaberite „Pokreni sada“ uz okidač. Dodjele tokom pauze ne pokreću rad automatski.",
       "Kad se raspored sam zaustavi, njegova stranica kaže zašto i šta treba uraditi. <strong>Ponovo autorizuj</strong> ga ponovo pokreće kao vi kad otklonite uzrok."
     ]
   },
@@ -70,8 +83,14 @@
     "steps": [
       "Otvorite okidač po imenu. Za raspored ili interval provjerite <strong>Sljedeće pokretanje</strong>. Okidač može biti <strong>Uključen</strong> čak i kada njegovo posljednje pokretanje nije uspjelo, zato provjerite i najnoviji ishod.",
       "Pod <strong>Nedavne isporuke</strong> pronađite vrijeme i izvor pokušaja. <strong>Isporučeno</strong> znači da je pokretanje započelo. Provjerite status pokretanja i odredišni razgovor za rezultat. <strong>Neuspjelo</strong> na isporuci znači da pokretanje nije moglo početi. <strong>Preskočeno</strong> može značiti da nije bilo šta uraditi ili da je ranije pokretanje još trajalo. Pročitajte razlog pored rezultata kada se pojavi.",
-      "Za stariji pokušaj upotrijebite <strong>Sljedeća stranica</strong> ili promijenite <strong>Stavki po stranici</strong>. Ako okidač treba pažnju, slijedite uputstva na njegovoj stranici prije nego što ga ponovo pokušate pokrenuti."
+      "Za stariji pokušaj upotrijebite <strong>Sljedeća stranica</strong> ili promijenite <strong>Stavki po stranici</strong>. Ako okidač treba pažnju, slijedite uputstva na njegovoj stranici prije nego što ga ponovo pokušate pokrenuti.",
+      "Otvorite zapis toka razmišljanja u razgovoru da vidite koji je okidač pokrenuo izvršavanje, ako mu imate pristup."
     ]
+  },
+  "connectedSourceDoorways": "Ako imate pristup izvoru, otvorite ga na kartici Okidači agenta ili pod Pokrenuo u prikazu izvršavanja.",
+  "oneTimeStarts": {
+    "title": "Jednokratno pokretanje",
+    "text": "Pokretanje obaveze ili instaliranog toka rada bilježi jednokratnu isporuku u Administracija → Automatizacije. Otvorite ručni okidač da je vidite. Pratite izvorno izvršenje za rezultat i poslove koje je pokrenulo. Obična poruka u razgovoru ne zahtijeva okidač."
   },
   "subscriptions": {
     "title": "Primajte ažuriranja agenta e-poštom",

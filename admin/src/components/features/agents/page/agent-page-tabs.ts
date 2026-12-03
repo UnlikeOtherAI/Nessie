@@ -66,12 +66,13 @@ type TabAgent = Pick<AgentRecord, 'systemManaged'> & Partial<Pick<AgentRecord,
   'parentAgentId' | 'systemSlug' | 'agentKind' | 'todosEnabled'>>
 
 /** The strip this agent's page draws, in the strip's own order. */
-export const agentPageTabs = (agent: TabAgent): readonly AgentPageTab[] => {
+export const agentPageTabs = (agent: TabAgent, hasManagedSources = false): readonly AgentPageTab[] => {
   if (!isBuiltInAgent(agent)) return agent.parentAgentId
     ? AGENT_PAGE_TABS.filter((tab) => tab !== 'sub-agents')
     : AGENT_PAGE_TABS
   const supported = new Set<AgentPageTab>(['about', 'skills', 'advanced'])
   if (hasPersonalAgentTodoScope(agent)) supported.add('todos')
+  if (hasManagedSources) supported.add('schedule')
   if (agent.systemSlug === 'delivery-manager') supported.add('sub-agents')
   return AGENT_PAGE_TABS.filter((tab) => supported.has(tab))
 }
@@ -81,8 +82,8 @@ export const agentAdvancedSurfaces = (agent: TabAgent): readonly AgentAdvancedSu
   isBuiltInAgent(agent) ? BUILT_IN_SURFACES : AGENT_ADVANCED_SURFACES
 
 /** Every value `?tab=` resolves to on this agent's page; anything else reads as About. */
-export const agentPageViews = (agent: TabAgent): readonly AgentPageView[] =>
-  [...agentPageTabs(agent), ...agentAdvancedSurfaces(agent)]
+export const agentPageViews = (agent: TabAgent, hasManagedSources = false): readonly AgentPageView[] =>
+  [...agentPageTabs(agent, hasManagedSources), ...agentAdvancedSurfaces(agent)]
 
 export const isAdvancedSurface = (view: AgentPageView): view is AgentAdvancedSurface =>
   AGENT_ADVANCED_SURFACES.some((surface) => surface === view)

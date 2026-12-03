@@ -11,11 +11,8 @@ import {
 import { TICKET_WORK_LIVE_STATUSES } from '@nessie/schemas'
 
 /**
- * Disabling or deleting a trigger ends every live record it holds, with
- * `trigger_disabled`, in the transaction that disables or deletes it — the
- * delete ends them first, because `triggerId` is `SetNull` and a record that
- * lost its trigger could otherwise never end. Nothing wakes: the trigger that
- * would wake the agent is the thing being switched off.
+ * Disabling or retiring a trigger ends its live work in the same transaction.
+ * Nothing wakes: the trigger that would wake the agent is being switched off.
  *
  * The same transaction closes the sessions those records started
  * (`trigger_changed`) and ends the trigger's standing machine access, card
@@ -54,7 +51,7 @@ export const endTicketWorkForTrigger = async (
         reason: 'trigger_disabled', by: actor.userId })
       continue
     }
-    if (await endTicketWork(tx, { work, status: 'cancelled', reason: 'trigger_disabled', by: 'system' })) ended += 1
+    if (await endTicketWork(tx, { work, status: 'cancelled', reason: 'trigger_disabled', by: actor.userId ?? 'system' })) ended += 1
   }
   await endStandingPoliciesForTriggerInTransaction(tx, {
     actor, reason: input.reason ?? 'trigger_disabled', triggerId: input.triggerId,

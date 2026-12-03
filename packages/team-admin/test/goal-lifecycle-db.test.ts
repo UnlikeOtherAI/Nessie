@@ -3,7 +3,10 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
-import { AuthorizedActionContextSchema, GoalMetadataSchema, TICKET_WORK_PURPOSE } from '@nessie/schemas'
+import { assertRunAdmission, enqueueRunExecution } from '@nessie/db'
+import { AuthorizedActionContextSchema, GoalMetadataSchema, RunExecuteJobPayloadSchema,
+  TICKET_WORK_PURPOSE } from '@nessie/schemas'
+import { seedConsumedChatIngress } from '../../db/test/chat-launch-fixture.js'
 import { createAgentRecord } from '../src/agent-create.js'
 import { createConversationGoal, getGoal, updateGoal } from '../src/goal-service.js'
 import { loadArchivedGoalRevision, loadGoalAssignment, loadInheritedArchivedGoalRevision,
@@ -42,9 +45,13 @@ databaseTest('goal revisions retain original bytes, reject stale evidence and ke
       triggerMessageId: message.id, status: 'running', goalBudgetState: initialGoalBudget() } })
     const rootTask = await prisma.task.create({ data: { organizationId: organization.id,
       agentId: agent.id, runId: root.id, purpose: 'Explain eclipses', status: 'inbox' } })
-    await prisma.queueJob.create({ data: { topic: 'run.execute', idempotencyKey: `goal-fixture:${root.id}`,
-      payload: { actorContext: context, agentId: agent.id, runId: root.id, taskId: rootTask.id,
-        threadId: thread.id, messageId: message.id, interactive: true } } })
+    await prisma.$transaction(async tx => {
+      const source = { actorContext: context, agentId: agent.id, threadId: thread.id, messageId: message.id }
+      await seedConsumedChatIngress(tx, { ...source, channelId: agent.homeChannelId! })
+      await enqueueRunExecution(tx, RunExecuteJobPayloadSchema.parse({
+        ...source, runId: root.id, taskId: rootTask.id, interactive: true,
+      }), `goal-fixture:${root.id}`)
+    })
     const spec = { schemaVersion: 1 as const, objective: 'Explain eclipses',
       criteria: [{ id: 'answer', requirement: 'Explain lunar and solar eclipses', required: true }] }
     const goal = await createConversationGoal(prisma, context, { spec, sourceRunId: root.id })
@@ -84,6 +91,9 @@ databaseTest('goal revisions retain original bytes, reject stale evidence and ke
       tenant: { ...context.tenant, teamId: randomUUID() } }, child.id, 2), { code: 'GOAL_NOT_FOUND' })
     await prisma.run.update({ where: { id: child.id }, data: { delegationRootRunId: root.id,
       delegationInvocationId: helper.id, delegationDepth: 1 } })
+    // The helper has already run before it parks, using its admitted delegation parent.
+    await assertRunAdmission(prisma, { runId: child.id, agentId: agent.id,
+      threadId: childThread.id, actorContext: context })
     await updateGoal(prisma, context, goal.owner, { revision: 2, action: 'pause' })
     await assert.rejects(updateGoal(prisma, context, goal.owner, { revision: 2, action: 'complete' },
       'model', root.id), { code: 'GOAL_USER_PAUSED' })
@@ -187,16 +197,22 @@ databaseTest('goal revisions retain original bytes, reject stale evidence and ke
     const work = await prisma.agentTicketWork.create({ data: { organizationId: organization.id,
       agentId: agent.id, taskId: ticketTask.id, projectId: project.id, triggerId: ticketTrigger.id,
       threadId: ticketThread.id, status: 'active', ownerOrigin: ticketOrigin } })
+    const ticketDelivery = await prisma.agentTriggerDelivery.create({ data: {
+      triggerId: ticketTrigger.id, launchRevision: ticketTrigger.launchRevision, source: 'task_event',
+      status: 'delivered', deliveredAt: new Date(),
+    } })
     const ticketRoot = await prisma.run.create({ data: { agentId: agent.id, threadId: ticketThread.id,
-      ticketWorkId: work.id, triggerId: ticketTrigger.id, triggerMessageId: ticketSource.id,
+      ticketWorkId: work.id, triggerId: ticketTrigger.id, triggerDeliveryId: ticketDelivery.id,
+      triggerMessageId: ticketSource.id,
       status: 'running', goalBudgetState: initialGoalBudget() } })
     const ticketActor = AuthorizedActionContextSchema.parse({ actor: { actorType: 'agent', actorId: agent.id },
       tenant: { organizationId: organization.id, teamId: team.id }, actionContext: { requestId: randomUUID(),
         purpose: TICKET_WORK_PURPOSE, ticketWorkId: work.id, authorizerOrigin: ticketOrigin,
         threadId: ticketThread.id, correlationId: ticketRoot.id } })
-    await prisma.queueJob.create({ data: { topic: 'run.execute', idempotencyKey: `goal-fixture:${ticketRoot.id}`,
-      payload: { actorContext: ticketActor, agentId: agent.id, runId: ticketRoot.id, taskId: ticketTask.id,
-        threadId: ticketThread.id, messageId: ticketSource.id, interactive: false } } })
+    await prisma.$transaction(tx => enqueueRunExecution(tx, RunExecuteJobPayloadSchema.parse({
+      actorContext: ticketActor, agentId: agent.id, runId: ticketRoot.id, taskId: ticketTask.id,
+      threadId: ticketThread.id, messageId: ticketSource.id, interactive: false,
+    }), `goal-fixture:${ticketRoot.id}`))
     await activateTicketGoal(prisma, context, work.id)
     const ticketChild = await prisma.run.create({ data: { agentId: agent.id, threadId: childThread.id,
       goalBudgetRootRunId: ticketRoot.id, status: 'running' } })

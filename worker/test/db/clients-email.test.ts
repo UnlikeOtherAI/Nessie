@@ -12,9 +12,10 @@ import {
 } from '@nessie/schemas'
 import {
   authorizeCommsMailboxAgent, listCommsEndpointAgentCandidates, sendCommsMailboxReply, setCommsEndpointAgentAccess,
-  mailAutomationSettings, findChannelResponder,
+  mailAutomationSettings, findChannelResponder, claimCommsReply, lockClientsEmailTakeover,
 } from '@nessie/team-admin'
 
+import { claimInboundEmailTurns, watchMaySendInboundEmailTurn } from '../../../packages/team-admin/src/inbound-email-send-claim.js'
 import { withSmtp } from './clients-email-smtp-fixture.js'
 import { dispatchMailTool } from '../../src/run/mail-tool-dispatch.js'
 import { dispatchMailboxArrival } from '../../src/control/mailbox-arrivals.js'
@@ -30,6 +31,72 @@ import { approveEmailReply, withEmail, message, conversationOf, replyToken } fro
 import { META_WORKER_ENCRYPTION } from './comms-meta-fixture.js'
 
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
+
+databaseTest('the same native email turn can be claimed once across a Clients copy and a saved watch', async () => {
+  await withEmail(async fixture => {
+    await fixture.activate()
+    const copy = message()
+    await fixture.sync([copy])
+    const { prisma, organizationId, teamId, address } = fixture
+    const conversation = await conversationOf(fixture)
+    const incoming = await prisma.commsMessage.findFirstOrThrow({ where: {
+      conversationId: conversation.id, kind: 'inbound',
+    } })
+    const turn = { organizationId, teamId, mailbox: address.toUpperCase(),
+      sender: copy.from!, messageId: `<${copy.messageId!.toUpperCase()}>` }
+    const [clients, watch] = await Promise.all([
+      claimCommsReply(prisma, { organizationId, conversationId: conversation.id, streamId: incoming.streamId!,
+        endpointId: fixture.endpointId, inReplyToMessageId: incoming.id, idempotencyKey: randomUUID(),
+        body: 'Reviewed reply', expectedRevision: conversation.revision,
+        expectedSendFenceRevision: conversation.sendFenceRevision, conversationWide: true,
+        emailAccount: { teamId, address }, author: { kind: 'person', userId: fixture.memberId } }),
+      prisma.$transaction(async tx => await watchMaySendInboundEmailTurn(tx, turn, turn.messageId, fixture.agentId)
+        && await claimInboundEmailTurns(tx, [turn], { source: 'mailbox', requestId: randomUUID(),
+          connectionId: fixture.mailboxId })),
+    ])
+    assert.equal(Number(clients === 'claimed') + Number(watch), 1)
+    assert.equal(await prisma.inboundEmailSendClaim.count({ where: { organizationId } }), 1)
+  })
+})
+
+databaseTest('Clients takeover fences a reserved watch and keeps an uncertain send until its receipt settles', async () => {
+  await withEmail(async fixture => {
+    await fixture.activate()
+    const copy = message()
+    await fixture.sync([copy])
+    const { prisma, organizationId, teamId, address } = fixture
+    const conversation = await conversationOf(fixture)
+    const incoming = await prisma.commsMessage.findFirstOrThrow({ where: {
+      conversationId: conversation.id, kind: 'inbound',
+    } })
+    const turn = { organizationId, teamId, mailbox: address, sender: copy.from!, messageId: copy.messageId! }
+    const watch = { source: 'mailbox' as const, requestId: randomUUID(), connectionId: fixture.mailboxId }
+    await prisma.$transaction(async tx => {
+      assert.equal(await claimInboundEmailTurns(tx, [turn], watch), true)
+      assert.equal(await watchMaySendInboundEmailTurn(tx, turn, turn.messageId, fixture.agentId, watch), true)
+    })
+    await prisma.mailboxSendAction.create({ data: { id: randomUUID(), connectionId: fixture.mailboxId,
+      ownerUserId: fixture.memberId, organizationId, clientRequestId: watch.requestId,
+      contentFingerprint: 'fixture', messageId: `${randomUUID()}@example.test`, state: 'delivery_unknown' } })
+    const taken = await prisma.$transaction(async tx => {
+      await lockClientsEmailTakeover(tx, conversation.id)
+      return tx.commsConversation.update({ where: { id: conversation.id }, data: { assignedUserId: fixture.memberId,
+        revision: { increment: 1 }, sendFenceRevision: { increment: 1 } } })
+    })
+    await prisma.$transaction(async tx => {
+      assert.equal(await watchMaySendInboundEmailTurn(tx, turn, turn.messageId, fixture.agentId, watch), false)
+    })
+    assert.equal(await claimCommsReply(prisma, { organizationId, conversationId: taken.id, streamId: incoming.streamId!,
+      endpointId: fixture.endpointId, inReplyToMessageId: incoming.id, idempotencyKey: randomUUID(),
+      body: 'Operator reply', expectedRevision: taken.revision, expectedSendFenceRevision: taken.sendFenceRevision,
+      conversationWide: true, emailAccount: { teamId, address }, author: { kind: 'person', userId: fixture.memberId } }),
+    'changed')
+    await prisma.mailboxSendAction.updateMany({ where: { connectionId: fixture.mailboxId,
+      clientRequestId: watch.requestId }, data: { state: 'sent', sentAt: new Date() } })
+    await fixture.sync([copy])
+    assert.ok((await prisma.commsMessage.findUniqueOrThrow({ where: { id: incoming.id } })).repliedAt)
+  })
+})
 
 databaseTest('shared folder arrivals reuse the granted responder and current folder policy gates body reads and queued work',
   async () => {

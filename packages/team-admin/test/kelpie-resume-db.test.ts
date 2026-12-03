@@ -3,7 +3,6 @@ import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import type { Prisma } from '@prisma/client'
 import { RunExecuteJobPayloadSchema } from '@nessie/schemas'
-import { enqueueRunExecution } from '@nessie/db'
 import { kelpieResumeFixture as fixture } from './kelpie-resume.fixture.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
@@ -102,19 +101,19 @@ dbTest('a later waiter cannot replace the job creating run proof with a healthy 
   await f.prisma.run.update({ where: { id: f.run.id }, data: { status: 'completed' } })
   const actor = structuredClone(f.input.resumeState.actorContext)
   actor.actionContext.uoaIdentity!.assuranceCredentialId = successorId
+  const message = await f.prisma.message.create({ data: { threadId: f.thread.id, userId: f.user.id,
+    role: 'user', content: 'Wait for the browser request I already sent.' } })
   const run = await f.prisma.run.create({ data: { agentId: f.agent.id, threadId: f.thread.id,
-    principalUserId: f.user.id, status: 'waiting_input', triggerMessageId: f.input.resumeState.messageId } })
+    principalUserId: f.user.id, status: 'waiting_input', triggerMessageId: message.id } })
   const task = await f.prisma.task.create({ data: { organizationId: f.org.id, projectId: f.team.projectId,
     agentId: f.agent.id, runId: run.id, purpose: 'Wait explicitly for a personal browser request.', status: 'in_progress' } })
-  await enqueueRunExecution(f.prisma, RunExecuteJobPayloadSchema.parse({ actorContext: actor, taskId: task.id,
-    agentId: f.agent.id, runId: run.id, threadId: f.thread.id,
-    messageId: f.input.resumeState.messageId, interactive: true }), `kelpie-fixture:${run.id}`)
+  await f.enqueueWaiter(run.id, task.id, message.id, actor)
   await f.prisma.runCheckpoint.create({ data: {
     sources: { version: 1, links: [], investigationReceipts: [] },
     organizationId: f.org.id, agentId: f.agent.id,
     runId: run.id, threadId: f.thread.id, reason: 'kelpie_result', note: 'A later explicit waiter.' } })
   await f.prisma.kelpieJob.update({ where: { id: f.job.id }, data: { waitRunId: run.id,
-    resumeState: { ...f.input.resumeState, actorContext: actor } as Prisma.InputJsonValue } })
+    resumeState: { ...f.input.resumeState, messageId: message.id, actorContext: actor } as Prisma.InputJsonValue } })
   await f.complete(); await f.wake()
   const row = await f.prisma.kelpieJob.findUniqueOrThrow({ where: { id: f.job.id } })
   assert.equal(row.status, 'completed'); assert.equal(row.resumedRunId, null)

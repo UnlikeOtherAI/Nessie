@@ -1,8 +1,10 @@
+import { manualStartDeliveryWhere, ownManualStartDeliveryWhere, withoutManualStarts } from './manual-start-visibility.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { agentInTeamWhere, workflowInstallationInTeamWhere } from '@nessie/db'
-import { buildPage, decodeKeysetCursor, resolvePageLimit, type PaginationParams } from '@nessie/schemas'
+import { buildPage, decodeKeysetCursor, resolvePageLimit,
+  type AuthorizedActionContext, type PaginationParams } from '@nessie/schemas'
 import { buildAgentVisibilityWhere, doneOneOffScheduleWhere, liveTriggerWhere,
-  personalAssistantTriggerAuthorWhere } from '@nessie/team-admin'
+  mailRoutingTriggerVisibility, personalAssistantTriggerAuthorWhere } from '@nessie/team-admin'
 import { mapTriggerRecord, TRIGGER_ADMIN_AUDIENCE } from './trigger-shared.js'
 
 /** The caller's own Personal Assistant triggers (`personal-assistant-triggers.ts` in @nessie/team-admin). */
@@ -24,41 +26,61 @@ export type TriggerIndexQuery = PaginationParams & {
 export const triggerIndexWhere = (
   { organizationId, userId, teamId }: TriggerViewer,
 ): Prisma.AgentTriggerWhereInput => ({
+  crmWatchId: null,
+  personalSmsAccessId: null,
+  guestBookingAllocationId: null,
+  retiredAt: null,
+  admittedMailboxId: null,
   OR: [
-    {
-      agent: {
-        AND: [agentInTeamWhere(teamId), buildAgentVisibilityWhere({ organizationId, userId })],
-        agentKind: 'shared',
-        OR: [
-          { organizationId },
-          {
-            bindings: {
-              some: {
-                channel: { organizationId },
+    { type: 'manual', deliveries: { some: ownManualStartDeliveryWhere({ organizationId, teamId, userId }) } },
+    { ...withoutManualStarts, OR: [
+        {
+          agent: {
+            AND: [agentInTeamWhere(teamId), buildAgentVisibilityWhere({ organizationId, userId })],
+            agentKind: 'shared',
+            OR: [
+              { organizationId },
+              {
+                bindings: {
+                  some: {
+                    channel: { organizationId },
+                  },
+                },
               },
-            },
+            ],
           },
-        ],
-      },
-    },
-    // One Personal Assistant row serves everybody, and each of its
-    // triggers acts as the person who set it up: theirs alone to see.
-    personalAssistantTriggersOf({ organizationId, teamId, userId }),
-    // A workflow's triggers are its installation's team's.
-    {
-      workflowInstallation: {
-        organizationId,
-        ...workflowInstallationInTeamWhere(teamId),
-      },
-    },
+        },
+        // One Personal Assistant row serves everybody, and each of its
+        // triggers acts as the person who set it up: theirs alone to see.
+        personalAssistantTriggersOf({ organizationId, teamId, userId }),
+        // A workflow's triggers are its installation's team's.
+        {
+          workflowInstallation: {
+            organizationId,
+            ...workflowInstallationInTeamWhere(teamId),
+          },
+        },
+    ] },
   ],
 })
 
+const receiptSelect = { deliveries: { where: manualStartDeliveryWhere, take: 1, select: { id: true } } }
+
+const mapIndexTrigger = (row: Parameters<typeof mapTriggerRecord>[0] & { deliveries: { id: string }[] }) => ({
+  ...mapTriggerRecord(row, TRIGGER_ADMIN_AUDIENCE),
+  ...(row.deliveries.length ? { privateManualStart: true } : {}),
+})
+
 export const listOrganizationTriggers = async (
-  prisma: PrismaClient, organizationId: string, userId: string, teamId: string,
-) => (await prisma.agentTrigger.findMany({
-  where: triggerIndexWhere({ organizationId, userId, teamId }), orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
-})).map((row) => mapTriggerRecord(row, TRIGGER_ADMIN_AUDIENCE))
+  prisma: PrismaClient, organizationId: string, userId: string, teamId: string, actor?: AuthorizedActionContext,
+) => {
+  const viewer = { organizationId, userId, teamId }
+  const base = triggerIndexWhere(viewer)
+  return (await prisma.agentTrigger.findMany({
+    where: { AND: [base, await mailRoutingTriggerVisibility(prisma, viewer, base, actor)] },
+    include: receiptSelect, orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+  })).map(mapIndexTrigger)
+}
 
 /**
  * The status segment a list is narrowed to. A done one-off schedule is none of
@@ -68,14 +90,17 @@ export const listOrganizationTriggers = async (
 const statusWhere = (status: string | undefined): Prisma.AgentTriggerWhereInput[] => {
   if (!status || status === 'all') return []
   if (status === 'done') return [doneOneOffScheduleWhere]
-  return [{ status: status as Prisma.EnumAgentTriggerStatusFilter['equals'] }, liveTriggerWhere]
+  // A delivered receipt uses a disabled trigger internally and has no automation status.
+  return [withoutManualStarts, { status: status as Prisma.EnumAgentTriggerStatusFilter['equals'] }, liveTriggerWhere]
 }
 
 export const listTriggerIndex = async (
-  prisma: PrismaClient, viewer: TriggerViewer, query: TriggerIndexQuery,
+  prisma: PrismaClient, viewer: TriggerViewer, query: TriggerIndexQuery, actor?: AuthorizedActionContext,
 ) => {
   const search = query.search?.trim()
-  const where: Prisma.AgentTriggerWhereInput = { AND: [triggerIndexWhere(viewer),
+  const base = triggerIndexWhere(viewer)
+  const where: Prisma.AgentTriggerWhereInput = { AND: [base,
+    await mailRoutingTriggerVisibility(prisma, viewer, base, actor),
     ...statusWhere(query.status),
     ...(query.type && query.type !== 'all' ? [{ type: query.type as Prisma.EnumAgentTriggerTypeFilter['equals'] }] : []),
     ...(query.agent ? [{ agentId: query.agent }] : []),
@@ -97,9 +122,9 @@ export const listTriggerIndex = async (
   const limit = resolvePageLimit(query.limit)
   const [total, rows] = await prisma.$transaction([
     prisma.agentTrigger.count({ where }),
-    prisma.agentTrigger.findMany({ where: { AND: [where, boundary] }, take: limit + 1,
+    prisma.agentTrigger.findMany({ where: { AND: [where, boundary] }, take: limit + 1, include: receiptSelect,
       orderBy: [{ createdAt: backward ? 'asc' : 'desc' }, { id: backward ? 'asc' : 'desc' }] }),
   ], { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead })
   const page = buildPage({ rows, total, limit, direction: query.direction, hasCursor: Boolean(cursor) })
-  return { meta: page.meta, data: page.data.map((row) => mapTriggerRecord(row, TRIGGER_ADMIN_AUDIENCE)) }
+  return { meta: page.meta, data: page.data.map(mapIndexTrigger) }
 }

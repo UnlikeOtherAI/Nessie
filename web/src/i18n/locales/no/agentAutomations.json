@@ -31,6 +31,19 @@
       "<strong>Manuell</strong> — bare når noen trykker på <strong>Kjør nå</strong>."
     ]
   },
+  "ticketTriggerStatus": {
+    "title": "Status for saksutløseren",
+    "text": "Et rødt kryss ved utløseren på en tildelt sak betyr at regelen er satt på pause eller tatt ut av bruk."
+  },
+  "inboxReaders": {
+    "title": "Innbokslesere",
+    "items": [
+      "Åpne den tilkoblede e-postkontoen. Under <strong>Mappehandlinger</strong> velger du én eller flere agenter i <strong>Innbokslesere</strong>.",
+      "Hvis innboksen arver handlingen, leser hver valgt agent nye e-poster den har tilgang til. En egen handling for innboksen har forrang. Tøm listen for å gjenopprette postkassens standardhandling.",
+      "Eieren av en privat postkasse velger hvem som leser den. Teamadministratorene velger lesere for en delt postkasse.",
+      "Automatiske svar krever egen tillatelse. For å bytte agenten som svarer på privat e-post, stopper du automatiske svar på gjeldende utløser og gir erstatningen tillatelse. Overta samtalen i Clients for å svare selv. Gjenoppta svarene for å gi samtalen tilbake til agenten."
+    ]
+  },
   "schedule": {
     "title": "Sett en agent på en tidsplan",
     "steps": [
@@ -61,7 +74,7 @@
       "<strong>Pause</strong> stopper den til du trykker på <strong>Fortsett</strong>. <strong>Rediger</strong> endrer den. Når du setter en dokumentutløser på pause, starter ingen gjennomganger som ligger i kø. Når en tidsplan når den fastsatte sluttiden, kan den siste planlagte kjøringen fortsatt gjennomføres.",
       "En plan som er satt til å kjøre én gang, flyttes under <strong>Ferdig</strong> når tidspunktet er passert: én linje med når den kjørte og hvordan den endte. Trykk på linjen for å åpne den. For å kjøre den igjen, trykk på <strong>Rediger</strong> på siden og gi den et nytt tidspunkt; den havner da blant de aktive planene igjen.",
       "På en agents fane <strong>Utløsere</strong> vises alltid alle aktive utløsere, over de ferdige. Listen over ferdige er delt i sider; bytt side nederst. Under <strong>Automatisering</strong> viser filteret <strong>Ferdig</strong> dem for hele teamet.",
-      "<strong>Slett utløser</strong> fjerner den for godt. En utløser som allerede har kjørt, kan ikke slettes; sett den på pause i stedet.",
+      "Når en saksutløser slettes, beholdes arbeidshistorikken. Etter at du har gjenopptatt utløseren, åpner du den allerede tildelte saken og velger Kjør nå. Tildelinger mens utløseren var satt på pause starter ikke arbeidet automatisk.",
       "Når en plan stopper av seg selv, forklarer siden hvorfor og hva du bør gjøre. <strong>Autoriser på nytt</strong> starter den igjen som deg når du har rettet årsaken."
     ]
   },
@@ -70,8 +83,14 @@
     "steps": [
       "Åpne utløseren etter navn. For en tidsplan eller et intervall sjekker du <strong>Neste kjøring</strong>. En utløser kan være <strong>På</strong> selv om siste kjøring mislyktes, så sjekk også siste resultat.",
       "Under <strong>Nylige leveranser</strong> finner du tidspunktet og kilden til forsøket. <strong>Levert</strong> betyr at en kjøring startet. Sjekk kjøringsstatusen og målkonversasjonen for resultatet. <strong>Mislyktes</strong> for en levering betyr at kjøringen ikke kunne starte. <strong>Hoppet over</strong> kan bety at det ikke var noe å gjøre, eller at den forrige kjøringen fortsatt pågikk. Les årsaken ved siden av resultatet når en vises.",
-      "For et eldre forsøk bruker du <strong>Neste side</strong> eller endrer <strong>Elementer per side</strong>. Hvis utløseren trenger oppmerksomhet, følger du instruksjonene på siden før du prøver igjen."
+      "For et eldre forsøk bruker du <strong>Neste side</strong> eller endrer <strong>Elementer per side</strong>. Hvis utløseren trenger oppmerksomhet, følger du instruksjonene på siden før du prøver igjen.",
+      "Åpne tankeloggen i samtalen for å se hvilken utløser som startet kjøringen, hvis du har tilgang til den."
     ]
+  },
+  "connectedSourceDoorways": "Hvis du har tilgang til kilden, åpner du den fra agentens Utløsere-fane eller fra Startet av i kjøringen.",
+  "oneTimeStarts": {
+    "title": "Engangsstart",
+    "text": "Når du starter en oppgave eller en installert arbeidsflyt, registreres en engangslevering under Administrasjon → Automatiseringer. Åpne den manuelle utløseren for å se leveringen. Resultatet og arbeid den startet, finner du i den opprinnelige kjøringen. En vanlig chatmelding krever ingen utløser."
   },
   "subscriptions": {
     "title": "Få en agents oppdateringer på e-post",

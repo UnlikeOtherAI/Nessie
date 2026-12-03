@@ -1002,6 +1002,8 @@
     "everyMinutes": "Vérification toutes les {{minutes}} minutes."
   },
   "mailAutomation": {
+    "inboxOverride": "L’action du dossier de réception est prioritaire. Pour utiliser ces agents, appliquez ci-dessous la même action que pour toute la boîte mail.",
+    "inboxReaders": "Agents pour la boîte de réception",
     "title": "Actions des dossiers",
     "description": "Choisissez l’agent qui lit les nouveaux e-mails. Les dossiers Indésirables, Envoyés et Corbeille sont ignorés, sauf si vous réglez un dossier autrement.",
     "default": "Toute la boîte",

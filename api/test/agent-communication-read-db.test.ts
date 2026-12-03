@@ -392,6 +392,10 @@ databaseTest('every legacy mailbox brief in a pending batch retains its exact re
     }))
     assert.equal(claim, 'pended')
   }
+  // This exercises the legacy batch shape, which predates causal receipts.
+  await prisma.$executeRaw`UPDATE run_thread_pending_messages pending
+    SET created_at = fence.cutoff - INTERVAL '1 second'
+    FROM independent_run_admission_fence fence WHERE pending.thread_id = ${fixture.threadId}::uuid`
   await prisma.run.update({ where: { id: blocker.id }, data: { status: 'completed' } })
   receivingRunId = await drainPendingThreadMessages(prisma, { agentId: fixture.agentId, threadId: fixture.threadId })
   assert.ok(receivingRunId)

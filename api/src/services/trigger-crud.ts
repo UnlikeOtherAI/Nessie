@@ -1,8 +1,10 @@
+import { withoutManualStarts } from './manual-start-visibility.js'
+import { prepareTriggerResume, TriggerResumeError } from './trigger-resume-authority.js'
+export { TriggerResumeError } from './trigger-resume-authority.js'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { agentInTeamWhere, workflowInstallationInTeamWhere } from '@nessie/db'
 import {
-  extractTriggerEffectiveUserId,
-  extractTriggerLaunchOrigin,
+  type HumanAuthorityAdmission,
   isJsonRecord,
 } from '@nessie/runtime'
 import { InternalEventScopeKindSchema, readSentryWebhookSettings, type AuthorizedActionContext } from '@nessie/schemas'
@@ -16,6 +18,7 @@ import {
   deleteAgentTrigger,
   documentTriggerResumeRefusal,
   endTicketWorkForTrigger,
+  EXPLICIT_START_DELIVERY,
   getAgentTrigger,
   internalEventOneLiveRefusal,
   internalEventScopePath,
@@ -59,7 +62,7 @@ export const listWorkflowInstallationTriggers = async (
   workflowInstallationId: string,
 ): Promise<AgentTriggerRecord[]> => {
   const triggers = await prisma.agentTrigger.findMany({
-    where: { workflowInstallationId },
+    where: { workflowInstallationId, ...withoutManualStarts },
     orderBy: [{ createdAt: 'asc' }],
   })
 
@@ -82,6 +85,7 @@ export const listScheduledTriggers = async (
 ): Promise<AgentTriggerRecord[]> => {
   const triggers = await prisma.agentTrigger.findMany({
     where: {
+      admittedMailboxId: null,
       OR: [
         {
           agent: {
@@ -136,8 +140,8 @@ export const pauseAgentTrigger = async (
 ): Promise<AgentTriggerRecord | null> => {
   const paused = await prisma.$transaction(async (tx) => {
     const source = await tx.agentTrigger.findFirst({ where: agentTriggerScopeWhere(scope),
-      select: { agentId: true, config: true } })
-    if (source?.agentId && isJsonRecord(source.config) && source.config.boardResearch) {
+      select: { agentId: true, type: true } })
+    if (source?.agentId && source.type === 'ticket_changed') {
       await lockBoardResearchAgent(tx, source.agentId)
     }
     // Keep a health diagnosis if it races this click. A read followed by the
@@ -172,123 +176,6 @@ export const pauseAgentTrigger = async (
   return paused ? mapTriggerRecord(paused, TRIGGER_ADMIN_AUDIENCE) : null
 }
 
-export class TriggerResumeError extends Error {
-  readonly code = 'TRIGGER_RESUME_BLOCKED'
-
-  constructor(message: string) {
-    super(message)
-    this.name = 'TriggerResumeError'
-  }
-}
-
-const assertTriggerCanResume = async (
-  prisma: PrismaClient,
-  input: {
-    agent: {
-      agentKind: 'personal_assistant' | 'shared'
-      id: string
-      organizationId: string | null
-    } | null
-    config: unknown
-    healthReason: string | null
-    organizationId: string
-    targetChannelId: string | null
-    targetThreadId: string | null
-    type: AgentTriggerType
-  },
-): Promise<void> => {
-  if (!input.agent || !input.targetChannelId || !input.targetThreadId) {
-    throw new TriggerResumeError('Restore this schedule\'s agent and target before resuming it.')
-  }
-  const thread = await prisma.thread.findFirst({
-    where: {
-      id: input.targetThreadId,
-      channelId: input.targetChannelId,
-      channel: { deletedAt: null, organizationId: input.organizationId },
-    },
-    select: { id: true },
-  })
-  if (!thread) {
-    throw new TriggerResumeError('Restore this schedule\'s target channel before resuming it.')
-  }
-  if (input.agent.agentKind !== 'personal_assistant') {
-    const binding = await prisma.agentBinding.findFirst({
-      where: { agentId: input.agent.id, channelId: input.targetChannelId },
-      select: { id: true },
-    })
-    if (!binding) {
-      throw new TriggerResumeError('Add the agent back to the target channel before resuming.')
-    }
-  }
-
-  const config = isJsonRecord(input.config) ? input.config : null
-  const hasSavedUser = config !== null && Object.hasOwn(config, 'createdByUserId')
-  const hasLaunchOrigin = config !== null && Object.hasOwn(config, 'launchOrigin')
-  const userId = extractTriggerEffectiveUserId(config)
-  const origin = extractTriggerLaunchOrigin(config)
-  if (!userId || !origin) {
-    const schedulerRequiresOrigin =
-      SCHEDULER_TRIGGER_TYPES.includes(input.type)
-      && config?.['createdViaTool'] !== true
-    if (
-      hasSavedUser
-      || hasLaunchOrigin
-      || schedulerRequiresOrigin
-      || input.healthReason === 'channel_access_lost'
-    ) {
-      throw new TriggerResumeError(
-        'Repair this schedule\'s saved launch identity before resuming it.',
-      )
-    }
-    return
-  }
-  if (
-    origin.userId !== userId
-    || origin.organizationId !== input.organizationId
-    || (
-      input.agent.organizationId !== null
-      && origin.organizationId !== input.agent.organizationId
-    )
-  ) {
-    throw new TriggerResumeError('Repair this schedule\'s saved launch identity before resuming it.')
-  }
-
-  const [channelMember, organizationMember, team] = await Promise.all([
-    prisma.channelMember.findFirst({
-      where: { channelId: input.targetChannelId, userId },
-      select: { id: true },
-    }),
-    prisma.organizationMember.findFirst({
-      where: {
-        deactivatedAt: null,
-        organizationId: input.organizationId,
-        userId,
-      },
-      select: { id: true },
-    }),
-    origin.teamId
-      ? prisma.team.findFirst({
-          where: {
-            id: origin.teamId,
-            ...(origin.projectId ? { projectId: origin.projectId } : {}),
-            members: { some: { userId } },
-            project: { organizationId: input.organizationId },
-          },
-          select: { id: true },
-        })
-      : Promise.resolve({ id: 'no-team-required' }),
-  ])
-  if (!organizationMember) {
-    throw new TriggerResumeError('Restore the person\'s organization access before resuming.')
-  }
-  if (!team) {
-    throw new TriggerResumeError('Restore the person\'s team access before resuming.')
-  }
-  if (!channelMember) {
-    throw new TriggerResumeError('Add the person back to the target channel before resuming.')
-  }
-}
-
 /**
  * Resume a paused or repaired trigger from a fresh cadence.
  *
@@ -303,6 +190,7 @@ export const resumeAgentTrigger = async (
   /** The person resuming it; a document trigger asks whether they can read what it watches. */
   resumer: AgentTriggerEditor | null = null,
   actorContext?: AuthorizedActionContext,
+  admission?: HumanAuthorityAdmission,
 ): Promise<AgentTriggerRecord | null> => {
   const existing = await prisma.agentTrigger.findFirst({
     select: {
@@ -321,8 +209,9 @@ export const resumeAgentTrigger = async (
       targetChannelId: true,
       targetThreadId: true,
       type: true,
+      updatedAt: true,
     },
-    where: agentTriggerScopeWhere(scope),
+    where: { AND: [agentTriggerScopeWhere(scope), { deliveries: { none: { source: EXPLICIT_START_DELIVERY } } }] },
   })
   if (!existing) return null
   const triggerId = existing.id
@@ -342,8 +231,9 @@ export const resumeAgentTrigger = async (
   // that stopped on a health failure can be resumed once it is repaired.
   const resolvedOnResume = existing.type === 'ticket_changed' || existing.type === 'document_changed'
     || existing.eventName !== null || sentry
+  let verifyGrant: Awaited<ReturnType<typeof prepareTriggerResume>>
   if ((existing.status === 'error' || needsRearm) && !resolvedOnResume) {
-    await assertTriggerCanResume(prisma, {
+    verifyGrant = await prepareTriggerResume(prisma, {
       agent: existing.agent,
       config: existing.config,
       healthReason: existing.healthReason,
@@ -351,7 +241,7 @@ export const resumeAgentTrigger = async (
       targetChannelId: existing.targetChannelId,
       targetThreadId: existing.targetThreadId,
       type: existing.type as AgentTriggerType,
-    })
+    }, admission)
   }
 
   // Every scheduler resume starts from now. Keeping a stale occurrence makes a
@@ -373,7 +263,7 @@ export const resumeAgentTrigger = async (
   }
 
   const updated = await prisma.$transaction(async (tx) => {
-    if (configRecord.boardResearch && existing.agent) await lockBoardResearchAgent(tx, existing.agent.id)
+    if (existing.type === 'ticket_changed' && existing.agent) await lockBoardResearchAgent(tx, existing.agent.id)
     // An internal event's trigger resolves as a create would, the resumer in
     // the author's place, under its scope's lock: the scope still there, the
     // person still admitted, and no other trigger live on an exclusive scope
@@ -408,9 +298,12 @@ export const resumeAgentTrigger = async (
         )
       }
     }
+    await verifyGrant?.(tx)
     const claimed = await tx.agentTrigger.updateMany({
       data: {
         enabled: true,
+        ...(existing.type === 'ticket_changed' && (!existing.enabled || existing.status !== 'active')
+          ? { ticketEventsAfter: new Date() } : {}),
         healthDetail: null,
         healthReason: null,
         ...(existing.eventName && resumer
@@ -423,13 +316,15 @@ export const resumeAgentTrigger = async (
       },
       where: {
         id: triggerId,
+        retiredAt: null,
+        updatedAt: existing.updatedAt,
         enabled: existing.enabled,
         healthRevision: existing.healthRevision,
         status: existing.status,
       },
     })
     if (claimed.count === 0) return null
-    if (sentry) {
+    if (sentry && existing.status === 'error' && existing.healthReason) {
       await rearmSentryWebhookDeliveries(tx, triggerId)
       return tx.agentTrigger.findUniqueOrThrow({ where: { id: triggerId } })
     }
@@ -475,7 +370,7 @@ export const listAgentTriggerDeliveries = async (
   limit: number,
 ): Promise<AgentTriggerDeliveryRecord[]> => {
   const deliveries = await prisma.agentTriggerDelivery.findMany({
-    where: { trigger: agentTriggerScopeWhere(scope) },
+    where: { trigger: agentTriggerScopeWhere(scope, true) },
     include: {
       run: {
         select: { id: true, status: true },

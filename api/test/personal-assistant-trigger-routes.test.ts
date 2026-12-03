@@ -9,6 +9,7 @@ import Fastify from 'fastify'
 import { sendApiError } from '../src/lib/api.js'
 import { createRequestHelpers } from '../src/lib/request-helpers.js'
 import { registerTriggerRoutes } from '../src/routes/triggers.js'
+import { registerRunStartedByRoute } from '../src/routes/run-started-by.js'
 import type { RouteDeps } from '../src/routes/types.js'
 import { ensurePersonalAssistantBootstrap } from '../src/services/personal-assistant.js'
 
@@ -34,6 +35,136 @@ import { ensurePersonalAssistantBootstrap } from '../src/services/personal-assis
 const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
 
 type Reply = { data: unknown; error?: { code: string; field?: string } }
+
+runDatabaseTest('mail readers expose live and removed history only to their current mailbox audience', async t => {
+  const prisma = new PrismaClient()
+  const organization = await prisma.organization.create({ data: { name: `mail-triggers-${randomUUID()}` } })
+  const organizationId = organization.id
+  const owner = await prisma.user.create({ data: { email: `${randomUUID()}@example.test` } })
+  const admin = await prisma.user.create({ data: { email: `${randomUUID()}@example.test` } })
+  const userIds = [owner.id, admin.id]
+  t.after(async () => {
+    await prisma.project.updateMany({ where: { organizationId }, data: { teamId: null } })
+    await prisma.organization.delete({ where: { id: organizationId } })
+    await prisma.user.deleteMany({ where: { id: { in: userIds } } })
+    await prisma.$disconnect()
+  })
+  await prisma.organizationMember.createMany({
+    data: [{ organizationId, userId: owner.id, role: 'owner' }, { organizationId, userId: admin.id, role: 'admin' }],
+  })
+  const project = await prisma.project.create({ data: { organizationId, name: 'Mail' } })
+  const team = await prisma.team.create({ data: { projectId: project.id, name: 'Mail' } })
+  await prisma.teamMember.createMany({ data: userIds.map(userId => ({ teamId: team.id, userId })) })
+  const agent = await prisma.agent.create({ data: { organizationId, teamId: team.id, name: 'Shared reader',
+    ownerUserId: owner.id, agentKind: 'shared', visibility: 'team', toolPolicy: { mailbox_read: true } } })
+  const channel = await prisma.channel.create({ data: { organizationId, projectId: project.id,
+    teamId: team.id, label: 'Shared room', slug: 'shared-room', visibility: 'public',
+    members: { create: userIds.map(userId => ({ userId })) }, agentBindings: { create: { agentId: agent.id } } } })
+  const thread = await prisma.thread.create({ data: { channelId: channel.id } })
+  const mailbox = (ownerUserId: string | null) => prisma.mailboxConnection.create({ data: {
+    organizationId, ownerUserId, teamId: ownerUserId ? null : team.id,
+    address: `${randomUUID()}@example.test`, username: 'owner', imapHost: 'imap.example.test', imapPort: 993,
+    smtpHost: 'smtp.example.test', smtpPort: 465, status: 'active', label: 'Mailbox',
+    agentAccess: { create: { agentId: agent.id, organizationId, grantedByUserId: owner.id } },
+  } })
+  const personal = await mailbox(owner.id)
+  const shared = await mailbox(null)
+  const routing = async (accountId: string, name: string) => {
+    const rule = await prisma.agentTrigger.create({ data: { name, agentId: agent.id, type: 'event',
+      targetChannelId: channel.id, targetThreadId: thread.id, config: {
+        createdByUserId: owner.id, events: ['comms.email.received'],
+        mailboxRouting: { source: 'mailbox', accountId, teamId: team.id },
+      } } })
+    const delivery = await prisma.agentTriggerDelivery.create({ data: { triggerId: rule.id, status: 'delivered' } })
+    const run = await prisma.run.create({ data: { agentId: agent.id, threadId: thread.id,
+      triggerId: rule.id, triggerDeliveryId: delivery.id, status: 'completed' } })
+    return { id: rule.id, deliveryId: delivery.id, runId: run.id }
+  }
+  const privateRule = await routing(personal.id, 'Private rule')
+  const sharedRule = await routing(shared.id, 'Team rule')
+  const pa = await ensurePersonalAssistantBootstrap(prisma, { organizationId, teamId: team.id, userId: owner.id })
+  await prisma.agent.update({ where: { id: pa.agentId }, data: { toolPolicy: { gmail_search: true } } })
+  const provider = await prisma.commsConnection.create({ data: {
+    organizationId, teamId: team.id, ownerUserId: owner.id, provider: 'google',
+    externalTenantId: 'google', externalUserId: `${randomUUID()}@example.test`, status: 'active',
+    grantedScopes: ['https://www.googleapis.com/auth/gmail.readonly'],
+    mailboxAgentAccess: { create: { agentId: pa.agentId, ownerUserId: owner.id } },
+  } })
+  const providerRule = await prisma.agentTrigger.create({ data: {
+    agentId: pa.agentId, type: 'event', name: 'Private provider rule', targetChannelId: pa.channelId,
+    config: { createdByUserId: owner.id, events: ['comms.email.received'],
+      mailboxRouting: { source: 'provider', accountId: provider.id, teamId: team.id } },
+  } })
+  const providerDelivery = await prisma.agentTriggerDelivery.create({ data: {
+    triggerId: providerRule.id, status: 'delivered',
+  } })
+  let userId = owner.id
+  const helpers = createRequestHelpers(prisma)
+  const deps = {
+    ...helpers, prisma, config: { api: { rateLimit: {} } },
+    rateLimiter: { guard: async () => ({ allowed: true }) },
+    requireActorContext: () => AuthorizedActionContextSchema.parse({
+      actionContext: { requestId: randomUUID() },
+      actor: { actorId: userId, actorType: 'user', roles: [userId === owner.id ? 'owner' : 'admin'] },
+      tenant: { organizationId, projectId: project.id, teamId: team.id },
+    }),
+    requireOrgAdmin: () => true, requireUserActor: () => true,
+  } as unknown as RouteDeps
+  const app = Fastify()
+  registerTriggerRoutes(app, deps)
+  registerRunStartedByRoute(app, deps)
+  t.after(() => app.close())
+  const detail = (id: string) => `/api/triggers/${id}`
+  const list = async (url: string) => {
+    const response = await app.inject({ url })
+    assert.equal(response.statusCode, 200, response.body)
+    return (response.json() as { data: { id: string }[] }).data.map(row => row.id)
+  }
+  const index = '/api/triggers?index=1'
+  const panel = `/api/agents/${agent.id}/triggers`
+  const startedBy = `/api/runs/${privateRule.runId}/started-by`
+  assert.deepEqual(new Set(await list(index)), new Set([privateRule.id, sharedRule.id, providerRule.id]))
+  assert.deepEqual(new Set(await list(panel)), new Set([privateRule.id, sharedRule.id]))
+  assert.deepEqual(await list(`${detail(privateRule.id)}/history`), [privateRule.deliveryId])
+  assert.deepEqual(await list(`${detail(providerRule.id)}/history`), [providerDelivery.id])
+  assert.equal((await app.inject({ url: startedBy })).json().data[0]?.triggerId, privateRule.id)
+
+  userId = admin.id
+  assert.deepEqual(await list(index), [sharedRule.id])
+  assert.deepEqual(await list('/api/triggers'), [sharedRule.id])
+  assert.deepEqual(await list(panel), [sharedRule.id])
+  const activity = await app.inject({ url: `${panel}/activity` })
+  assert.equal(activity.statusCode, 200, activity.body)
+  assert.ok(!activity.body.includes(privateRule.id))
+  assert.ok(!activity.body.includes(privateRule.deliveryId))
+  assert.deepEqual(await list(`${detail(sharedRule.id)}/history`), [sharedRule.deliveryId])
+  for (const rule of [privateRule, providerRule]) {
+    assert.equal((await app.inject({ url: detail(rule.id) })).statusCode, 404)
+    assert.equal((await app.inject({ url: `${detail(rule.id)}/history` })).statusCode, 404)
+    assert.equal((await app.inject({ method: 'PUT', url: detail(rule.id), payload: { name: 'Denied' } })).statusCode, 404)
+    assert.equal((await app.inject({ method: 'DELETE', url: detail(rule.id) })).statusCode, 404)
+  }
+  assert.deepEqual((await app.inject({ url: startedBy })).json().data, [])
+
+  userId = owner.id
+  assert.equal((await app.inject({ method: 'DELETE', url: detail(privateRule.id) })).statusCode, 204)
+  const removed = await app.inject({ url: detail(privateRule.id) })
+  assert.equal(removed.statusCode, 200, removed.body)
+  assert.ok(removed.json().data.retiredAt)
+  assert.deepEqual(await list(`${detail(privateRule.id)}/history`), [privateRule.deliveryId])
+  assert.deepEqual(new Set(await list(index)), new Set([sharedRule.id, providerRule.id]))
+  await prisma.commsConnection.update({ where: { id: provider.id }, data: { disabledCapabilities: ['gmail.read'] } })
+  assert.equal((await app.inject({ url: detail(providerRule.id) })).statusCode, 404)
+  await prisma.mailboxConnectionAgentAccess.deleteMany({ where: { connectionId: personal.id, agentId: agent.id } })
+  assert.equal((await app.inject({ url: detail(privateRule.id) })).statusCode, 404)
+  await prisma.mailboxConnection.update({ where: { id: personal.id }, data: { ownerUserId: admin.id } })
+  await prisma.mailboxConnectionAgentAccess.create({ data: {
+    connectionId: personal.id, agentId: agent.id, organizationId, grantedByUserId: admin.id,
+  } })
+  userId = admin.id
+  assert.equal((await app.inject({ url: detail(privateRule.id) })).statusCode, 404)
+  assert.deepEqual((await app.inject({ url: startedBy })).json().data, [])
+})
 
 runDatabaseTest('the Personal Assistant holds triggers, each its author\'s own', async (t) => {
   const prisma = new PrismaClient()

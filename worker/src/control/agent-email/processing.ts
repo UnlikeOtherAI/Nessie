@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { EMAIL_EXTRACTION_VERSION, emailSourceHash, extractNewEmailText, isOversizeEmailStub, type ParsedEmail } from '@nessie/agent-mail'
+import { EMAIL_EXTRACTION_VERSION, emailSourceHash, extractNewEmailText, isOversizeEmailStub } from '@nessie/agent-mail'
 import { chunkPlainText } from '@nessie/knowledge'
 import { QueueRetryAfterError, type DecisionModelClient, type ModelClient } from '@nessie/runtime'
 import { EMBEDDING_DIMENSIONS, redactDetectedSecrets } from '@nessie/schemas'
@@ -128,11 +128,15 @@ export const processEmailClaim = async (deps: EmailProcessingDeps, claim: Claim)
       const current = await tx.agentMailbox.findFirst({
         where: { id: mailbox.id, enabled: true, status: 'active', retiredAt: null,
           deletedAt: null, agent: { deletedAt: null } },
-        select: { id: true },
+        select: { admittedTrigger: { select: { id: true, enabled: true, status: true,
+          agentId: true, targetChannelId: true } } },
       })
+      const standing = current?.admittedTrigger
       // A delivery report never wakes an agent: answering one is how mail loops start.
       const skip = !current ? 'capability_disabled' : source.classification === 'dsn' ? 'delivery_report'
-        : !instructions.trim() ? 'no_instructions' : null
+        : !instructions.trim() ? 'no_instructions'
+        : !standing?.enabled || standing.status !== 'active' || standing.agentId !== mailbox.agentId
+          || standing.targetChannelId !== mailbox.channelId ? 'standing_trigger_unavailable' : null
       if (skip) {
         await tx.emailMessageProcessing.update({ where: { messageId: source.id },
           data: { admissionState: 'skipped', admissionDecision: { wake: false, reason: skip } } })
@@ -173,25 +177,32 @@ export const processEmailClaim = async (deps: EmailProcessingDeps, claim: Claim)
         if (!answer || !['act', 'ignore'].includes(answer.choice)) throw new Error('Invalid Jev decision')
         await authority()
         await withLiveEmailClaim(deps.prisma, claim, async (tx) => {
+          // Agent removal locks the agent before its mailboxes.
+          await tx.$queryRaw`SELECT id FROM agents WHERE id = ${mailbox.agentId}::uuid FOR KEY SHARE`
+          await tx.$queryRaw`SELECT id FROM agent_mailboxes WHERE id = ${mailbox.id}::uuid FOR UPDATE`
           const current = await tx.agentMailbox.findFirst({ where: { id: mailbox.id, enabled: true,
             status: 'active', retiredAt: null, deletedAt: null, incomingInstructions: mailbox.incomingInstructions,
-            agent: { deletedAt: null, systemPrompt: mailbox.agent.systemPrompt } } })
-          if (!current) throw new Error('Mail instruction or capability changed during admission')
+            agent: { deletedAt: null, systemPrompt: mailbox.agent.systemPrompt } },
+            include: { admittedTrigger: { select: { id: true, enabled: true, status: true,
+              agentId: true, targetChannelId: true } } } })
+          if (!current
+            || emailAuthorizationHash(current.inferenceOrigin) !== emailAuthorizationHash(mailbox.inferenceOrigin)) {
+            throw new Error('Mail instruction or capability changed during admission')
+          }
           const executionAvailable = mailbox.agent.executionMode === 'inference'
             || mailbox.agent.executionMode === 'external_mcp'
-          const wake = answer.choice === 'act' && executionAvailable
+          const trigger = current.admittedTrigger
+          const triggerAvailable = trigger?.enabled && trigger.status === 'active'
+            && trigger.agentId === mailbox.agentId && trigger.targetChannelId === mailbox.channelId
+          const wake = answer.choice === 'act' && executionAvailable && triggerAvailable
           await tx.emailMessageProcessing.update({ where: { messageId: source.id }, data: {
-            admissionState: wake ? 'admitted' : executionAvailable ? 'declined' : 'unavailable',
+            admissionState: wake ? 'admitted' : executionAvailable && triggerAvailable ? 'declined' : 'unavailable',
             admissionDecision: { wake, instruction: instructions, choice: answer.choice,
               probabilities: answer.probabilities, reason: !executionAvailable ? 'external_execution_unavailable'
+                : !triggerAvailable ? 'standing_trigger_unavailable'
                 : wake ? 'authorized_instructions_call_for_action' : 'instructions_do_not_call_for_action' },
           } })
-          if (wake) await postReferenceAndWake(tx, deps, mailbox, source.conversation, {
-            ...source, references: Array.isArray(source.referencesIds) ? source.referencesIds as string[] : [],
-            toAddresses: [], ccAddresses: [], attachments: [], blockedRemoteContent: false, date: source.occurredAt,
-            // This stored reference does not retain original header multiplicity; it is never reply authority.
-            fromAddressCount: 0,
-          } as ParsedEmail)
+          if (wake && trigger) await postReferenceAndWake(tx, mailbox, source.conversation, source, trigger.id)
         })
       } catch (error) {
         if (error instanceof QueueRetryAfterError) {

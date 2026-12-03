@@ -26,6 +26,7 @@ import { checkPolicy } from '../services/policy.js'
 import { dispatchAgentTrigger, getAgentTrigger } from '../services/triggers.js'
 import { registerTriggerIntakeRoutes } from './trigger-intake.js'
 import { registerTriggerLifecycleRoutes } from './trigger-lifecycle.js'
+import { publishTicketTriggerChange } from '../services/ticket-trigger-realtime.js'
 import type { RouteDeps } from './types.js'
 
 /**
@@ -106,6 +107,8 @@ export const registerTriggerRoutes = (app: FastifyInstance, deps: RouteDeps): vo
         return reply
       }
       const updated = await updateAgentTriggerAsPerson(deps, actorContext, scope, body)
+      await publishTicketTriggerChange(deps, scope.organizationId, updated)
+        .catch((err) => request.log.warn({ err }, 'Could not refresh ticket rule views'))
       // What the save did to a ticket trigger's standing machine access, beside
       // the trigger, so the editor can say it paused access rather than let it
       // happen silently. Absent when it did nothing.
@@ -129,8 +132,10 @@ export const registerTriggerRoutes = (app: FastifyInstance, deps: RouteDeps): vo
 
     const { triggerId } = request.params as { triggerId: string }
     try {
-      const { scope } = await admitAgentTriggerChange(deps, actorContext, triggerId)
+      const { scope, trigger } = await admitAgentTriggerChange(deps, actorContext, triggerId)
       await deleteAgentTriggerAsPerson(deps, actorContext, scope)
+      await publishTicketTriggerChange(deps, scope.organizationId, trigger)
+        .catch((err) => request.log.warn({ err }, 'Could not refresh ticket rule views'))
       return reply.code(204).send()
     } catch (error) {
       if (sendWriteRefusal(reply, error)) return reply
@@ -169,6 +174,10 @@ export const registerTriggerRoutes = (app: FastifyInstance, deps: RouteDeps): vo
       return reply
     }
 
+    if (trigger.config.managedMailSource) {
+      sendApiError(reply, 409, 'TRIGGER_UNAVAILABLE', 'This trigger fires on its mailbox or Clients channel.')
+      return reply
+    }
     if (trigger.type === 'webhook' && trigger.config.sentry) {
       sendApiError(reply, 400, 'SENTRY_WEBHOOK_NOT_FIREABLE', 'Send a test webhook from the Sentry internal integration.')
       return reply

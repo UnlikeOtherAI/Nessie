@@ -1002,6 +1002,8 @@
     "everyMinutes": "Check every {{minutes}} minutes."
   },
   "mailAutomation": {
+    "inboxOverride": "The Inbox folder action takes precedence. To use these readers, set the folder to Same as whole mailbox below.",
+    "inboxReaders": "Inbox readers",
     "title": "Folder actions",
     "description": "Choose which agent reads new email. Junk, Sent and Trash are skipped unless you set a folder differently.",
     "default": "Whole mailbox",

@@ -225,7 +225,7 @@ test('a ticket question in a DM gets its threaded reply without interpreting the
   await executeOrchestrateDecideJob(fixture.deps, { ...job, agentMentions: [{ type: 'agent', agentId: parseAgentId(AGENT_ID) }] })
   assert.deepEqual(judge.calls, [])
   assert.deepEqual(fixture.modelCalls, [])
-  assert.deepEqual(fixture.runs, [{ replyPlacement: 'thread' }])
+  assert.deepEqual(fixture.runs.map(run => run.replyPlacement), ['thread'])
 })
 
 test('an ordinary wake queued for a ticket-work reference cannot start a sender-authorized run', async () => {
@@ -253,7 +253,7 @@ test('a card press wakes the card’s agent without asking Jev or the model', as
     await executeOrchestrateDecideJob(fixture.deps, payload('Allow · Env: prod'))
 
     assert.deepEqual(fixture.modelCalls, [])
-    assert.deepEqual(fixture.runs, [{ replyPlacement: 'thread' }])
+    assert.deepEqual(fixture.runs.map(run => run.replyPlacement), ['thread'])
   }
   assert.deepEqual(judge.calls, [])
 })
@@ -280,7 +280,7 @@ test('a one-on-one turn Jev judged never reaches the engagement model', async ()
   await executeOrchestrateDecideJob(fixture.deps, payload('co mám dnes na práci?'))
 
   assert.deepEqual(fixture.modelCalls, [])
-  assert.deepEqual(fixture.runs, [{ replyPlacement: 'channel' }])
+  assert.deepEqual(fixture.runs.map(run => run.replyPlacement), ['channel'])
 })
 
 test('without Jev an agent DM still answers every message, in the main chat', async () => {
@@ -289,7 +289,7 @@ test('without Jev an agent DM still answers every message, in the main chat', as
   await executeOrchestrateDecideJob(fixture.deps, payload('co mám dnes na práci?'))
 
   assert.deepEqual(fixture.modelCalls, [])
-  assert.deepEqual(fixture.runs, [{ replyPlacement: 'channel' }])
+  assert.deepEqual(fixture.runs.map(run => run.replyPlacement), ['channel'])
 })
 
 test('a failing Jev still leaves the one-on-one message answered', async () => {
@@ -301,7 +301,7 @@ test('a failing Jev still leaves the one-on-one message answered', async () => {
   await executeOrchestrateDecideJob(fixture.deps, payload('stihneš to do pátku?'))
 
   assert.deepEqual(fixture.modelCalls, [])
-  assert.deepEqual(fixture.runs, [{ replyPlacement: 'channel' }])
+  assert.deepEqual(fixture.runs.map(run => run.replyPlacement), ['channel'])
 })
 
 /** What a shared room asks Jev: whether an agent engages — never the one-on-one turn. */
@@ -323,7 +323,7 @@ test('a shared room is never judged as a one-on-one turn and keeps its reply thr
 
   askedRoomEngagementOnly(judge.calls)
   assert.deepEqual(fixture.modelCalls, ['chat'])
-  assert.deepEqual(fixture.runs, [{ replyPlacement: 'thread' }])
+  assert.deepEqual(fixture.runs.map(run => run.replyPlacement), ['thread'])
 })
 
 test('a DM between two people is a shared room too', async () => {
@@ -336,7 +336,7 @@ test('a DM between two people is a shared room too', async () => {
   await executeOrchestrateDecideJob(fixture.deps, payload('can u check the invoice'))
 
   askedRoomEngagementOnly(judge.calls)
-  assert.deepEqual(fixture.runs, [{ replyPlacement: 'thread' }])
+  assert.deepEqual(fixture.runs.map(run => run.replyPlacement), ['thread'])
 })
 
 test('a shared room Jev is sure about never reaches the engagement model', async () => {
@@ -350,7 +350,7 @@ test('a shared room Jev is sure about never reaches the engagement model', async
 
   askedRoomEngagementOnly(judge.calls)
   assert.deepEqual(fixture.modelCalls, [])
-  assert.deepEqual(fixture.runs, [{ replyPlacement: 'thread' }])
+  assert.deepEqual(fixture.runs.map(run => run.replyPlacement), ['thread'])
 })
 
 const OFFER_CARD_ID = '00000000-0000-4000-8000-0000000000c2'
@@ -457,7 +457,7 @@ test('a typed answer claimed while it was judged still gets its card\u2019s run'
   await executeOrchestrateDecideJob(fixture.deps, payload('pátek se hodí'))
 
   assert.equal(judge.calls.length, 1)
-  assert.deepEqual(fixture.runs, [{ replyPlacement: 'channel' }])
+  assert.deepEqual(fixture.runs.map(run => run.replyPlacement), ['channel'])
 })
 
 

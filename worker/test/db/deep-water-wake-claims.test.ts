@@ -100,7 +100,10 @@ withFixture('a Personal Assistant\'s wake waits behind its own person\'s run, ne
     })
     const brief = await attachedAgentBrief(fixture)
     // The brief the assistant opened for the requester, in their presence here.
-    const asAssistant: DeepWaterBriefRun = { ...brief, originAgentId: assistant.id, principalUserId: ids.requester }
+    const origin = await fixture.seedOriginRun(assistant.id, ids.requester)
+    const asAssistant: DeepWaterBriefRun = {
+      ...brief, originAgentId: assistant.id, originRunId: origin.id, principalUserId: ids.requester,
+    }
     const authority = (await prepareDeepWaterSource(fixture.deps, asAssistant))!.sourceAuthority!.prepared
     const wake = (turnId: string) => prisma.$transaction((tx) =>
       wakeDeepWaterAgent(tx, asAssistant, { agentId: assistant.id, kind: 'turn', turnId, content: 'Answered.' }, authority))

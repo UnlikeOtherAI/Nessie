@@ -164,7 +164,7 @@ const loadTriggers = async (
   const rows = await prisma.agentTrigger.findMany({
     orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
     select: { config: true, description: true, name: true, type: true },
-    where: { agentId, type: { not: 'manual' }, workflowInstallationId: null },
+    where: { agentId, retiredAt: null, type: { not: 'manual' }, workflowInstallationId: null },
   })
   return rows.flatMap((row): ExportedTrigger[] => {
     const config = recordOf(row.config)
