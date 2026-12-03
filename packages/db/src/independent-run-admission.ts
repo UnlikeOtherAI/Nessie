@@ -42,9 +42,13 @@ export const lockRunTriggerContributors = async (tx: Prisma.TransactionClient, r
 }
 
 const launchOrigin = Prisma.sql`
-  launch_origin_is_admitted(origin.run_id, origin.agent_id, origin.principal_id, origin.actor_id,
-    origin.message_id, origin.trigger_id, origin.delivery_id, origin.parent_id,
-    t.id, c.id, c.organization_id, c.team_id, fence.cutoff)
+  COALESCE(
+    launch_mailbox_dispatch_admission(origin.agent_id, origin.actor_id, origin.message_id,
+      origin.trigger_id, origin.delivery_id, t.id, c.id, c.organization_id, c.team_id),
+    launch_origin_is_admitted(origin.run_id, origin.agent_id, origin.principal_id, origin.actor_id,
+      origin.message_id, origin.trigger_id, origin.delivery_id, origin.parent_id,
+      t.id, c.id, c.organization_id, c.team_id, fence.cutoff)
+  )
 `
 
 export const assertRunAdmission = async (
@@ -134,7 +138,7 @@ export const recordRunAdmission = async (
     LEFT JOIN agent_mailbox_messages mail ON kickoff.client_message_id = 'mailbox:' || mail.id::text
       AND mail.to_agent_id = r.agent_id
     LEFT JOIN workflow_step_runs step ON step.id = mail.workflow_step_run_id
-      AND step.workflow_run_id = mail.workflow_run_id
+      AND step.workflow_run_id = mail.workflow_run_id AND mail.trigger_delivery_id IS NULL
     LEFT JOIN workflow_runs controller ON controller.id = step.workflow_run_id
     LEFT JOIN agent_delegations delegation ON delegation.id = r.delegation_invocation_id
       AND (delegation.target_run_id = r.id OR delegation.continuation_run_id = r.id)
