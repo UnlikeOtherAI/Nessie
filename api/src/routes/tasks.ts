@@ -550,6 +550,7 @@ export const registerTaskRoutes = (
       organizationId: actorContext.tenant.organizationId,
       status: body.status,
       actorId: actorContext.actor.actorId,
+      actorContext,
       origin: taskEventOriginFor(request),
     }, deps.encryptionKeyRing, deps.humanAuthority)
 

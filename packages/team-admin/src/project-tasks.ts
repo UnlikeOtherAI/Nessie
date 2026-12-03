@@ -249,18 +249,6 @@ export const createProjectTask = async (
     : null
   if (hierarchy && 'error' in hierarchy) return hierarchy
   const unassigned = !input.assigneeUserId && !input.assigneeAgentId
-  // A person creating an unassigned ticket straight into a start-work column
-  // starts work there, and hands the ticket to its agent (`assignOnPickup`).
-  const pickup = unassigned && input.projectId
-    ? await resolvePickupAssignmentForStatus(prisma, {
-        organizationId: input.organizationId,
-        task: { id: null, projectId: input.projectId, boardId: input.boardId ?? null, status: 'inbox', typeId: input.typeId ?? null },
-        fromColumnId: async () => null,
-        actorId: input.createdByUserId,
-        ...(input.origin ? { origin: input.origin } : {}),
-      })
-    : null
-  const status: TaskStatus = unassigned && !pickup ? 'inbox' : 'assigned'
   const authorship = taskEventAuthorship({ ...input, userId: input.createdByUserId })
   const task = await catchTaskHierarchyRefusal(() =>
     catchTaskTypeOffBoard(input.typeId, () => prisma.$transaction(async (tx) => {
@@ -272,6 +260,12 @@ export const createProjectTask = async (
       if (home && (await tx.board.findUnique({ where: { id: home.id },
         select: { managedSourceId: true } }))?.managedSourceId) return { error: 'BOARD_MANAGED' as const }
     }
+    const pickup = unassigned && input.projectId ? await resolvePickupAssignmentForStatus(tx, {
+      organizationId: input.organizationId,
+      task: { id: null, projectId: input.projectId, boardId: input.boardId ?? null, status: 'inbox', typeId: input.typeId },
+      fromColumnId: null, actorId: input.createdByUserId, actorContext: input.actorContext, origin: input.origin,
+    }) : null
+    const status: TaskStatus = unassigned && !pickup ? 'inbox' : 'assigned'
     const created = await tx.task.create({
       data: {
         ...(input.id ? { id: input.id } : {}),
@@ -363,6 +357,7 @@ export const transitionProjectTask = async (
     /** Null for an agent with no person behind it; see `moveProjectTaskToColumn`. */
     reason?: string
     actorId: string | null
+    actorContext?: AuthorizedActionContext
     /** Set when an agent changes the status; see `TaskActor`. */
     agentId?: string | null
     unattended?: boolean
@@ -375,7 +370,6 @@ export const transitionProjectTask = async (
     where: { id: input.taskId, organizationId: input.organizationId },
     select: {
       id: true, status: true, projectId: true, boardId: true, archivedAt: true,
-      assigneeUserId: true, assigneeAgentId: true,
       externalLink: { select: { source: { select: { linearBoardConfig: true } } } },
     },
   })
@@ -401,27 +395,26 @@ export const transitionProjectTask = async (
   }
   const authorship = taskEventAuthorship({ ...input, userId: input.actorId })
   const scope = { organizationId: input.organizationId, projectId: existing.projectId }
-  // A transition into a start-work column is a pickup like a drag there, so
-  // it hands an unassigned ticket to the trigger's agent the same way.
-  const pickup = existing.projectId && !existing.assigneeUserId && !existing.assigneeAgentId
-    ? await resolvePickupAssignmentForStatus(prisma, {
-        organizationId: input.organizationId,
-        task: { ...existing, projectId: existing.projectId, status: input.status },
-        fromColumnId: () => resolveHomeColumnId(prisma, existing),
-        actorId: input.actorId,
-        ...(input.origin ? { origin: input.origin } : {}),
-      })
-    : null
   const task = await prisma.$transaction(async (tx) => {
+    await lockTicketForWork(tx, input.taskId)
     if (existing.externalLink) {
-      await lockTicketForWork(tx, input.taskId)
       const source = await tx.taskExternalLink.findUnique({ where: { taskId: input.taskId },
         select: { source: { select: { linearBoardConfig: true } } } })
       if (parseLinearBoardConfig(source?.source.linearBoardConfig)) {
         return { error: 'SOURCE_MANAGED_COLUMN_REQUIRED' as const }
       }
     }
-    const fromColumnId = await resolveHomeColumnId(tx, existing)
+    const current = await tx.task.findUnique({ where: { id: input.taskId },
+      select: { id: true, projectId: true, boardId: true, status: true, archivedAt: true,
+        assigneeUserId: true, assigneeAgentId: true } })
+    if (!current) return null
+    const fromColumnId = await resolveHomeColumnId(tx, current)
+    const pickup = current.projectId && !current.assigneeUserId && !current.assigneeAgentId
+      ? await resolvePickupAssignmentForStatus(tx, {
+          organizationId: input.organizationId, task: { ...current, projectId: current.projectId, status: input.status },
+          fromColumnId, actorId: input.actorId, actorContext: input.actorContext, origin: input.origin,
+        })
+      : null
     const { count } = await tx.task.updateMany({
       where: { id: input.taskId, organizationId: input.organizationId,
         status: confirmation ? input.status : existing.status, externalLink: confirmation },
@@ -447,7 +440,7 @@ export const transitionProjectTask = async (
       taskId: input.taskId,
       scope,
       fromColumnId,
-      toColumnId: await resolveHomeColumnId(tx, { ...existing, status: input.status }),
+      toColumnId: await resolveHomeColumnId(tx, { ...current, status: input.status }),
       authorship,
     })
     return tx.task.findFirst({ where: { id: input.taskId }, include: projectTaskInclude })

@@ -139,8 +139,6 @@ export const moveProjectTaskToColumn = async (
     where: { id: input.taskId, organizationId: input.organizationId },
     select: {
       id: true,
-      assigneeAgentId: true,
-      assigneeUserId: true,
       boardId: true,
       status: true,
       projectId: true,
@@ -239,30 +237,9 @@ export const moveProjectTaskToColumn = async (
     reconcileAcceptedWrite = outcome?.ok === true
   }
 
-  const unassigned = !existing.assigneeUserId && !existing.assigneeAgentId
-  // A person starting an agent's work on an unassigned ticket hands it to that
-  // agent (`assignOnPickup`, `ticket-work-pickup.ts`); otherwise whoever moves
-  // an unassigned ticket into in-progress takes it — the person, or the agent
-  // itself when no person is behind the move.
-  const pickupAssignment = unassigned
-    ? await resolvePickupAssignment(prisma, {
-        organizationId: input.organizationId,
-        projectId: existing.projectId,
-        taskId: existing.id,
-        boardId: column.board.id,
-        toColumnId: column.id,
-        fromColumnId: () => resolveHomeColumnId(prisma, existing),
-        actorId: input.actorId,
-        ...(input.origin ? { origin: input.origin } : {}),
-      })
-    : null
   const mover = input.actorId
     ? { assigneeUserId: input.actorId, assigneeAgentId: null }
     : input.agentId ? { assigneeUserId: null, assigneeAgentId: input.agentId } : null
-  const autoAssignee = pickupAssignment
-    ? { assigneeUserId: null, assigneeAgentId: pickupAssignment.agentId }
-    : !existing.externalLink && unassigned && target === 'in_progress' ? mover : null
-  const assignmentData = autoAssignee ?? {}
 
   const authorship = taskEventAuthorship({ ...input, userId: input.actorId })
   const scope = { organizationId: input.organizationId, projectId: existing.projectId }
@@ -284,6 +261,9 @@ export const moveProjectTaskToColumn = async (
       select: { managedSourceId: true } })
     if (!destination || destination.managedSourceId) return { error: 'COLUMN_NOT_FOUND' as const }
     const leaving = await lockTaskHomeBoard(tx, existing.id)
+    const current = await tx.task.findUnique({ where: { id: existing.id },
+      select: { assigneeUserId: true, assigneeAgentId: true, status: true, archivedAt: true } })
+    if (!current || current.status !== (confirmedStatus ?? existing.status)) return null
     const changesBoard = leaving.home?.id !== column.board.id
     const materializesBoard = leaving.boardId !== column.board.id
     // Nothing of the tree leaves with it: an epic holding tickets is refused,
@@ -293,10 +273,18 @@ export const moveProjectTaskToColumn = async (
           taskId: existing.id, projectId: existing.projectId as string, scope, authorship,
         })
       : { leftEpicId: null }
-    const taskData = { ...assignmentData, ...(materializesBoard ? { boardId: column.board.id } : {}) }
     // Where the ticket rendered before the move — on its home board, which is
     // the board it leaves when the drop is onto another board's column.
-    const fromColumnId = await resolveHomeColumnId(tx, { ...existing, boardId: leaving.boardId })
+    const fromColumnId = await resolveHomeColumnId(tx, { ...existing, ...current, boardId: leaving.boardId })
+    const unassigned = !current.assigneeUserId && !current.assigneeAgentId
+    const pickupAssignment = unassigned ? await resolvePickupAssignment(tx, {
+      ...scope, taskId: existing.id, boardId: column.board.id, toColumnId: column.id,
+      fromColumnId, actorId: input.actorId, actorContext: input.actorContext, origin: input.origin,
+    }) : null
+    const autoAssignee = pickupAssignment
+      ? { assigneeUserId: null, assigneeAgentId: pickupAssignment.agentId }
+      : !existing.externalLink && unassigned && target === 'in_progress' ? mover : null
+    const taskData = { ...autoAssignee, ...(materializesBoard ? { boardId: column.board.id } : {}) }
     if (needsTransition) {
       const { count } = await tx.task.updateMany({
         where: { id: existing.id, organizationId: input.organizationId,
