@@ -98,6 +98,7 @@ export const TriggerMetaFields = ({
   const { t } = useTranslation('triggers')
   const emptyChannel = channelEmptyLabel ?? t('meta.bindAgentChannel')
   const creating = mode === 'create'
+  const displayedVisibility = creating ? formTriggerVisibility(form) : form.visibility ?? trigger?.visibility ?? 'team'
   // An edit keeps the target it was saved with; only its channel may move.
   const agentTarget = creating ? form.targetKind === 'agent' : Boolean(trigger?.agentId)
   // The agent-only types are offered only to an agent that may hold them.
@@ -262,10 +263,12 @@ export const TriggerMetaFields = ({
       </div>
     ) : null}
 
-    {triggerVisibilityIsChosen(form, selectedAgent) ? (
+    {triggerVisibilityIsChosen(form, selectedAgent, trigger) ? (
       <TriggerVisibilityField
-        onChange={(visibility) => setForm((current) => ({ ...current, visibility }))}
-        value={creating ? formTriggerVisibility(form) : form.visibility ?? trigger?.visibility ?? 'team'}
+        onChange={(visibility) => {
+          if (visibility !== displayedVisibility) setForm((current) => ({ ...current, visibility }))
+        }}
+        value={displayedVisibility}
       />
     ) : null}
   </div>

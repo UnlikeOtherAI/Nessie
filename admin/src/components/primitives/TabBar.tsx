@@ -39,6 +39,7 @@ export type TabBarItem<T extends string> = {
 
 type TabBarProps<T extends string> = {
   ariaLabel: string
+  ariaDescribedBy?: string
   /**
    * What the strip does when its items no longer fit the width it is given.
    * `auto` (the default) swaps the whole strip for a dropdown showing the
@@ -99,6 +100,7 @@ export const TabBar = <T extends string>(props: TabBarProps<T>) => {
 }
 
 const TabBarContents = <T extends string>({
+  ariaDescribedBy,
   ariaLabel,
   collapse = 'auto',
   fullWidth = false,
@@ -265,6 +267,7 @@ const TabBarContents = <T extends string>({
         <>
           <button
             aria-controls={menuOpen ? menuId : undefined}
+            aria-describedby={ariaDescribedBy}
             aria-expanded={menuOpen}
             aria-haspopup="listbox"
             aria-label={ariaLabel}
@@ -323,6 +326,7 @@ const TabBarContents = <T extends string>({
         </>
       ) : (
         <div
+          aria-describedby={ariaDescribedBy}
           aria-label={ariaLabel}
           className={`tabbar tabbar-${size} tabbar-segmented${fullWidth ? ' tabbar-full' : ''}${touchTarget ? ' tabbar-touch' : ''}`}
           onKeyDown={onKeyDown}
