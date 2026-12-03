@@ -2,8 +2,9 @@ import { Prisma, type PrismaClient } from '@prisma/client'
 import type { ConnectionContext, sourceFetchJson } from '@nessie/board-sources'
 import { TicketChangedStoredConfigSchema } from '@nessie/schemas'
 import { boardSourceResultAuthorityFor, consumeBoardSourceResultAuthority, lockTicketForWork, ticketInWorkFlow } from '@nessie/team-admin'
+import { reconcileDeliveryRead, reserveDeliveryRead } from '../run/ticket-work-delivery-observation.js'
 import { deliveryReceipt, wakeOnMerge } from '../run/ticket-work-delivery.js'
-import { PR_URL, readTicketPullRequest } from '../run/ticket-work-github-read.js'
+import { PR_URL, readTicketPullRequest, repositorySource } from '../run/ticket-work-github-read.js'
 import { consumeTicketWorkOwner, prepareTicketWorkOwner } from './ticket-work-owner.js'
 import type { BoardSourceSyncDeps } from './board-source-sync.js'
 
@@ -20,17 +21,22 @@ export const syncTicketMerges = async (
   const { prisma } = deps
   const sourceAuthority = boardSourceResultAuthorityFor(connection)
   if (!sourceAuthority || !connection.authorityEpochId || connection.provider !== 'github') return
+  const name = source.containerKey.replace(/^repo:/i, '')
   const candidates = await prisma.$transaction(async tx => {
     await consumeBoardSourceResultAuthority(tx, { id: source.id, sourceAuthority })
+    const linked = await repositorySource(tx, source, source.organizationId, name)
+    if (linked?.id !== source.id || linked.connectionId !== connection.connectionId) return []
     return tx.$queryRaw<{ id: string }[]>(Prisma.sql`
       WITH batch AS (
         SELECT id FROM agent_ticket_work WHERE status = 'active' AND project_id = ${source.projectId}::uuid
-          AND organization_id = ${source.organizationId}::uuid AND NOT (delivery_receipt ? 'merge')
-          AND delivery_receipt->'repository'->>'sourceId' = ${source.id}
-          AND delivery_receipt->'repository'->>'epochId' = ${connection.authorityEpochId}
+          AND organization_id = ${source.organizationId}::uuid
+          AND starts_with(lower(pull_request_url), lower(${'https://github.com/' + name + '/pull/'}))
+          AND (delivery_receipt->'merge' IS NULL
+            OR delivery_receipt->'repository'->>'epochId' IS DISTINCT FROM ${connection.authorityEpochId}
+            OR delivery_receipt->'repository'->>'connectionId' IS DISTINCT FROM ${connection.connectionId})
         ORDER BY delivery_receipt->>'polledAt' NULLS FIRST, id LIMIT 8 FOR UPDATE SKIP LOCKED
       )
-      UPDATE agent_ticket_work w SET delivery_receipt = delivery_receipt || jsonb_build_object('polledAt', now())
+      UPDATE agent_ticket_work w SET delivery_receipt = coalesce(delivery_receipt, '{}'::jsonb) || jsonb_build_object('polledAt', now())
       FROM batch WHERE w.id = batch.id RETURNING w.id`)
   })
   for (const { id } of candidates) {
@@ -59,10 +65,12 @@ export const syncTicketMerges = async (
     if (!config.success || config.data.boardResearch || config.data.boardId !== trigger.scopeBoardId) return
     const owner = await prepareTicketWorkOwner(prisma, { workId: work.id, trigger: { ...trigger, config: config.data,
       organizationId: source.organizationId, agentId: work.agentId } }, deps.humanAuthority)
+    const serial = await reserveDeliveryRead(prisma, work.id)
+    if (!serial) return
     const result = await readTicketPullRequest(connection, source, { ...work, pullRequestUrl: work.pullRequestUrl },
       deps.publicApiUrl ?? undefined, readGitHub)
-    const merge = result?.merge
-    if (!merge) return
+    if (!result) return
+    const { merge } = result
     await prisma.$transaction(async tx => {
       await lockTicketForWork(tx, work.taskId)
       await tx.$queryRaw`SELECT id FROM agent_ticket_work WHERE id = ${id}::uuid FOR NO KEY UPDATE`
@@ -76,16 +84,18 @@ export const syncTicketMerges = async (
         || !await ticketInWorkFlow(tx, { taskId: work.taskId, boardId: config.data.boardId, config: config.data })) {
         return
       }
-      const receipt = deliveryReceipt.parse(current.deliveryReceipt)
-      const pin = receipt.repository
-      if (receipt.merge || !pin || pin.repositoryId !== merge.repositoryId || pin.sourceId !== source.id
-        || pin.connectionId !== connection.connectionId || pin.epochId !== connection.authorityEpochId
-        || pin.pullNumber !== merge.pullNumber) return
+      const linked = await repositorySource(tx, source, source.organizationId, name)
+      if (linked?.id !== source.id || linked.connectionId !== connection.connectionId) return
+      const receipt = deliveryReceipt.parse(current.deliveryReceipt ?? {})
+      if (!reconcileDeliveryRead(receipt, result, serial)) return
       await consumeTicketWorkOwner(tx, owner, work.projectId, work.id)
+      if (merge) {
+        if (!receipt.merge) await wakeOnMerge(tx, work, work.agentId, null)
+        receipt.merge = merge
+      }
       await tx.agentTicketWork.update({ where: { id }, data: {
-        deliveryReceipt: { ...receipt, merge }, lastPrState: 'MERGED', prSeenAt: new Date(),
+        deliveryReceipt: receipt, lastPrState: merge ? 'MERGED' : 'OPEN', prSeenAt: new Date(),
       } })
-      await wakeOnMerge(tx, work, work.agentId, null)
     })
   }
 }

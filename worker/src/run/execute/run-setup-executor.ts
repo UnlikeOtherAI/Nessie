@@ -8,6 +8,7 @@ import type { RunExecuteJobPayload } from '@nessie/schemas'
 
 import { buildExecutorToolset, type ExecutorToolset } from '../executor-toolset.js'
 import { checkTicketDelivery } from '../ticket-work-merged-pr.js'
+import { publishedReviewerPolicy } from '../ticket-work-delivery.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
 import { attachRunT3Tools } from './run-t3-tools.js'
 
@@ -89,7 +90,9 @@ export const prepareRunExecutorToolset = async (
     organizationId: context.channel.organizationId,
     runId: context.run.id,
     ...(input.steeringWaiting ? { steeringWaiting: input.steeringWaiting } : {}),
-    ticketWork: context.ticketWorkMachine?.coding ?? null,
+    ticketWork: context.ticketWorkMachine?.coding?.map(scope => ({
+      ...scope, reviewer: publishedReviewerPolicy(context.coreDocuments ?? []),
+    })) ?? null,
     ...(input.ticketWork && input.toolPolicy?.ticket_move === true && atRestEncryptionKeyRing && humanAuthorityAdmission
       ? { completeTicketWork: (scope, sessionId, decision, body) =>
           checkTicketDelivery(deps.prisma, scope, sessionId, decision, body, {

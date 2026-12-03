@@ -1,4 +1,5 @@
 import type { Prisma } from '@prisma/client'
+import { randomUUID } from 'node:crypto'
 import { writeAuditEntryInTransaction } from '@nessie/db'
 import { z } from 'zod'
 
@@ -15,17 +16,37 @@ const target = z.object({
 const decision = z.object({ agentId: z.string(), runId: z.string(), at: z.string().datetime() })
 export const deliveryReceipt = z.object({
   polledAt: z.string().optional(),
+  readSerial: z.number().int().optional(),
+  appliedSerial: z.number().int().optional(),
+  generation: z.string().optional(),
+  reviewKey: z.string().uuid().optional(),
   reviews: z.record(z.string(), z.object({ turn: z.number().int(), head: sha.nullable(), runId: z.string(),
+    key: z.string().optional(), terminal: z.boolean().optional(), policy: z.string().optional(),
     provider: z.string().optional(), model: z.string().optional() })).optional(),
   repository: target.pick({
     sourceId: true, connectionId: true, epochId: true, repositoryId: true, pullNumber: true,
   }).optional(),
   hold: z.union([decision, z.object({ userId: z.string().uuid(), commentId: z.string().uuid(), at: z.string().datetime() })]).optional(),
   approval: target.merge(decision).extend({ reviewerSessionId: z.string(), turn: z.number().int(),
+    key: z.string().optional(), policy: z.string().optional(), checks: z.string().optional(),
     reviewEventId: z.string(), releaseCommentId: z.string().optional() }).optional(),
   merge: target.extend({ mergeCommit: sha, mergedAt: z.string(), mergedByGitHubId: z.number().int() }).optional(),
 })
 export type DeliveryReceipt = z.infer<typeof deliveryReceipt>
+export type ReviewerPolicy = { provider: 'codex' | 'claude'; model: string; versionId: string }
+
+export const publishedReviewerPolicy = (docs: readonly { role: string; markdown: string; versionId: string }[]) => {
+  const identity = docs.find(doc => doc.role === 'identity')
+  const declarations = identity?.markdown.split(/\r?\n/).filter(line => line.startsWith('Delivery reviewer:'))
+  const match = declarations?.length === 1 && /^Delivery reviewer: (codex|claude) ([a-zA-Z0-9._-]{1,96})$/.exec(declarations[0]!)
+  return match && identity ? { provider: match[1] as ReviewerPolicy['provider'], model: match[2]!,
+    versionId: identity.versionId } : undefined
+}
+
+export const invalidateReview = (receipt: DeliveryReceipt) => {
+  delete receipt.approval
+  receipt.reviewKey = randomUUID()
+}
 
 export const auditDeliveryDecision = (tx: Prisma.TransactionClient, scope: {
   workId: string; taskId: string; organizationId: string; agentId: string; runId: string
@@ -37,26 +58,33 @@ export const auditDeliveryDecision = (tx: Prisma.TransactionClient, scope: {
     metadata: { ...metadata, taskId: scope.taskId, runId: scope.runId },
   })
 
-export const reviewVerdict = (body: Record<string, unknown>, url: string) => {
-  const result = z.object({ sessionId: z.string(), status: z.literal('waiting_for_input'), turn: z.number().int().positive(),
+export const reviewVerdict = (body: Record<string, unknown>, url: string, policy?: ReviewerPolicy) => {
+  const result = z.object({ sessionId: z.string(), status: z.string(), turn: z.number().int().nonnegative(),
     agent: z.string().max(64).optional(), model: z.string().max(200).optional(),
     queuedMessages: z.number().optional(), backgroundTasks: z.number().optional(), pendingNotice: z.string().optional(),
-    lastResult: z.object({ text: z.string(), isError: z.boolean(), permissionDenials: z.array(z.unknown()) }),
+    lastResult: z.object({ text: z.string(), isError: z.boolean(), subtype: z.string().optional(),
+      providerModel: z.string().optional(), permissionDenials: z.array(z.unknown()) }).optional(),
   }).safeParse(body)
   if (!result.success) return null
   const { turn, lastResult, pendingNotice, queuedMessages, backgroundTasks } = result.data
   const prefix = `APPROVED ${url} `
-  const text = lastResult.text.trim()
-  const head = !lastResult.isError && !lastResult.permissionDenials.length && !pendingNotice
-    && !queuedMessages && !backgroundTasks && text.startsWith(prefix)
-    ? sha.safeParse(text.slice(prefix.length)).data : null
-  return { turn, head: head ?? null, ...(result.data.agent ? { provider: result.data.agent } : {}),
-    ...(result.data.model ? { model: result.data.model } : {}) }
+  const text = lastResult?.text.trim() ?? ''
+  const terminal = !['starting', 'working'].includes(result.data.status) && !queuedMessages && !backgroundTasks
+  const parts = text.startsWith(prefix) ? text.slice(prefix.length).split(' ') : []
+  const ok = policy && result.data.agent === policy.provider && lastResult?.providerModel === policy.model
+    && lastResult.subtype === 'success' && !lastResult.isError && !lastResult.permissionDenials.length
+    && result.data.status === 'waiting_for_input' && terminal && !pendingNotice && parts.length === 2
+  const head = ok ? sha.safeParse(parts[0]).data : null
+  const key = head ? z.string().uuid().safeParse(parts[1]).data : undefined
+  return { turn, head: key && head ? head : null, terminal: Boolean(terminal),
+    ...(key ? { key } : {}), ...(policy ? { policy: policy.versionId } : {}),
+    ...(result.data.agent ? { provider: result.data.agent } : {}),
+    ...(lastResult?.providerModel ? { model: lastResult.providerModel } : {}) }
 }
 
 export const reviewBlocksDelivery = (receipt: DeliveryReceipt, reviewerId: string, head: string, turn: number) =>
   receipt.reviews?.[reviewerId]?.head !== head || receipt.reviews[reviewerId]?.turn !== turn
-  || Object.values(receipt.reviews).some(review => review.head === null)
+  || !receipt.reviewKey || receipt.reviews[reviewerId]?.key !== receipt.reviewKey
 
 /** A release must still be the requester's original session-authored comment at commit. */
 export const holdRelease = async (tx: Prisma.TransactionClient,
