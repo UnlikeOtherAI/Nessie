@@ -75,8 +75,10 @@ export const agentClosedTicketWorkSessions = (value: Prisma.JsonValue | null | u
   return Array.isArray(closed) ? closed.filter((id): id is string => typeof id === 'string') : []
 }
 
-/** A turn end the agent's own read saw, and whether it was the agent's own close of the session. */
-export type ObservedSessionTurn = { closed?: boolean; sessionId: string; turn: number }
+/** A question seen by the ticket's own wait is already known to its running agent. */
+export const observedQuestionKey = (sessionId: string, questionId: string) => `question:${sessionId}:${questionId}`
+
+export type ObservedSessionTurn = { closed?: boolean; questionIds?: readonly string[]; sessionId: string; turn: number }
 
 export const recordTicketWorkSessionObservation = async (
   prisma: Client,
@@ -84,6 +86,7 @@ export const recordTicketWorkSessionObservation = async (
     /** The agent's own `coding_session_close` answered: the session leaves the live set. */
     closedByAgent?: boolean
     now?: Date
+    questions?: readonly { requestId: string; turn: number }[]
     sessionId: string
     status?: string
     totalCostUsd?: number
@@ -127,8 +130,25 @@ export const recordTicketWorkSessionObservation = async (
       data.sessionCosts = { ...costs, [input.sessionId]: input.totalCostUsd }
     }
     const turnEnded = typeof input.turn === 'number' && input.status !== undefined && TURN_ENDED.has(input.status)
-    const seen = Math.max(turnEnded ? input.turn! : 0, turns[input.sessionId] ?? 0)
-    if (seen > (turns[input.sessionId] ?? 0) || (input.closedByAgent && !closed.includes(input.sessionId))) {
+    const seen = Math.max(turnEnded ? input.turn! : -1, turns[input.sessionId] ?? -1)
+    let questionsChanged = false
+    for (const question of input.questions ?? []) {
+      const key = observedQuestionKey(input.sessionId, question.requestId)
+      if (question.turn > seen && turns[key] !== question.turn) {
+        turns[key] = question.turn
+        questionsChanged = true
+      }
+    }
+    if (turnEnded || ownClose) {
+      const prefix = `question:${input.sessionId}:`
+      for (const key of Object.keys(turns)) {
+        if (key.startsWith(prefix) && (ownClose || turns[key]! <= seen)) {
+          delete turns[key]
+          questionsChanged = true
+        }
+      }
+    }
+    if (questionsChanged || seen > (turns[input.sessionId] ?? -1) || (input.closedByAgent && !closed.includes(input.sessionId))) {
       const closedNow = input.closedByAgent ? [...new Set([...closed, input.sessionId])] : closed
       data.lastObservedTurn = {
         ...turns,
@@ -141,10 +161,11 @@ export const recordTicketWorkSessionObservation = async (
     if (input.closedByAgent) {
       await forgetTicketWorkSessionsInTransaction(tx, { sessionIds: [input.sessionId], workId: input.workId })
     }
-    if ((turnEnded || input.closedByAgent) && input.withdrawWakes) {
+    if ((turnEnded || input.closedByAgent || input.questions?.length) && input.withdrawWakes) {
       await input.withdrawWakes(tx, {
         ...thread,
-        seen: { sessionId: input.sessionId, turn: seen, ...(input.closedByAgent ? { closed: true } : {}) },
+        seen: { sessionId: input.sessionId, turn: seen, questionIds: input.questions?.map(q => q.requestId),
+          ...(input.closedByAgent ? { closed: true } : {}) },
       })
     }
   })

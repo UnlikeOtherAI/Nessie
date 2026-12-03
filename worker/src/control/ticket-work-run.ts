@@ -184,7 +184,8 @@ export const queueTicketWorkRun = async (
     event: {
       kind: 'woken', workId: work.id, reason: input.event.reason, summary: input.event.summary,
       ...(input.event.session
-        ? { session: { sessionId: input.event.session.sessionId, turn: input.event.session.turn } }
+        ? { session: { sessionId: input.event.session.sessionId, turn: input.event.session.turn,
+          ...(input.event.session.questionId ? { questionId: input.event.session.questionId } : {}) } }
         : {}),
     },
   })

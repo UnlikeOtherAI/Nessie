@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-import { TicketWorkStateReasonSchema, TicketWorkWakeReasonSchema } from './ticket-work.js'
+import { TicketSessionQuestionIdSchema, TicketWorkStateReasonSchema, TicketWorkWakeReasonSchema } from './ticket-work.js'
 
 /**
  * What a ticket's work thread carries beside ordinary messages
@@ -27,7 +27,9 @@ export const TICKET_WORK_STEER_METADATA_KEY = 'ticketWorkSteer'
  * because the channel can be wider than the project the ticket belongs to.
  */
 /** Which coding session's turn a wake told of (T5): what withdraws the wake once the agent read that turn itself. */
-const SessionTurnSchema = z.object({ sessionId: uuid, turn: z.number().int().nonnegative() }).strict()
+const SessionTurnSchema = z.object({
+  sessionId: uuid, turn: z.number().int().nonnegative(), questionId: TicketSessionQuestionIdSchema.optional(),
+}).strict()
 
 export const TicketWorkThreadEventSchema = z.discriminatedUnion('kind', [
   z.object({

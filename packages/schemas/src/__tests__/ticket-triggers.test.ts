@@ -144,10 +144,12 @@ test('a coding session\'s wake names its session, and a machine back online name
   assert.equal(TicketTriggerDeliveryPayloadSchema.safeParse({
     ...woken, eventType: 'session', session, taskEventId: EVENT,
   }).success, false)
-  // Only a status that wakes: a session still working never does.
+  // A working session wakes for its specific pending question.
   assert.equal(TicketTriggerDeliveryPayloadSchema.safeParse({
     ...woken, eventType: 'session', session: { ...session, status: 'working' },
   }).success, false)
+  const question = { sessionId: SESSION, status: 'working', turn: 4, questionId: `req-${SESSION}` }
+  assert.deepEqual(TicketTriggerDeliveryPayloadSchema.parse({ ...woken, eventType: 'session', session: question }).session, question)
   assert.equal(TicketTriggerDeliveryPayloadSchema.safeParse({
     ...woken, eventType: 'machine_back_online', wakeReason: 'machine_back_online',
   }).success, true)

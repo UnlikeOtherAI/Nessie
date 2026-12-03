@@ -125,6 +125,7 @@ export const bridgeReport = (
     reason?: string
     sessionId: string
     status?: string
+    ticketQuestionId?: string
     title?: string
     totalCostUsd?: number
     turn?: number
@@ -136,6 +137,7 @@ export const bridgeReport = (
     agent: 'claude', ownerKey: session.ownerKey, root: 'nessie', sessionId: session.sessionId,
     status: session.status ?? 'working', title: session.title ?? 'Fix login redirect', updatedAt: observedAt.toISOString(),
     ...(session.reason ? { reason: session.reason } : {}),
+    ...(session.ticketQuestionId ? { ticketQuestionId: session.ticketQuestionId } : {}),
     ...(session.turn === undefined ? {} : { lastTurnEndedAt: null, turn: session.turn }),
     ...(session.totalCostUsd === undefined ? {} : { totalCostUsd: session.totalCostUsd }),
   })),
