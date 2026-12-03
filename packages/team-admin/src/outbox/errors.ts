@@ -42,6 +42,6 @@ export const outboxItemNotFound = (): OutboxError => new OutboxError('OUTBOX_ITE
 export type OutboxTeamScope = { organizationId: string; teamId: string }
 
 /** The team an Outbox function acts in, and the person reading or answering. */
-export type OutboxScope = OutboxTeamScope & { userId: string }
+export type OutboxScope = OutboxTeamScope & { userId: string; privateSenders?: import('./private-email-senders.js').PrivateSenderAccess }
 
 export type OutboxDb = PrismaClient | Prisma.TransactionClient

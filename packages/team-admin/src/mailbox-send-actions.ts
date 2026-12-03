@@ -1,3 +1,4 @@
+import { holdsPrivateOutboxClaim, privateOutboxSource } from './outbox/private-email-senders.js'
 import { humanMayDispatchReply } from './comms-human-reply.js'
 import { hasEmailBodyMedia } from './email-body-media.js'
 import { createHash, randomUUID } from 'node:crypto'
@@ -156,6 +157,8 @@ export type MailboxSendActionInput = {
   listUnsubscribe?: { url: string }
   /** Required when a shared mailbox has been enrolled as a Comms endpoint. */
   commsDispatch?: {
+    privateEndpointId?: string
+    privateOutboxItemId?: string
     conversationId: string
     streamId: string
     sendFenceRevision: number
@@ -181,7 +184,8 @@ const requireCommsDispatchClaim = async (
   input: MailboxSendActionInput,
   dispatchMessageId?: string,
 ): Promise<void> => {
-  const enrolled = await prisma.commsEndpoint.findUnique({
+  const privateId = input.commsDispatch?.privateEndpointId
+  const enrolled = privateId ? { id: privateId } : await prisma.commsEndpoint.findUnique({
     where: { mailboxConnectionId: input.connection.id },
     select: { id: true },
   })
@@ -210,7 +214,8 @@ const requireCommsDispatchClaim = async (
     }
     const [endpoint, stream, conversation, grant] = await Promise.all([
       tx.commsEndpoint.findUnique({
-        where: { id: enrolled.id }, select: { status: true, teamId: true, organizationId: true, audience: true,
+        where: { id: enrolled.id }, select: { id: true, externalAccountId: true, personalOwnerUserId: true, address: true,
+          status: true, teamId: true, organizationId: true, audience: true,
           mailboxConnection: { select: { status: true, teamId: true } } },
       }),
       tx.commsStream.findFirst({
@@ -241,8 +246,13 @@ const requireCommsDispatchClaim = async (
       }),
     ])
     if (claim.admitOutboxClaim && !await claim.admitOutboxClaim(tx, true)) return false
-    if (endpoint?.status !== 'active' || !stream || !conversation
-      || endpoint.mailboxConnection?.status !== 'active'
+    if (endpoint?.status !== 'active' || !stream || !conversation) return false
+    if (privateId) {
+      if (claim.author?.kind !== 'person' || claim.author.userId !== input.ownerUserId) return false
+      const source = await privateOutboxSource(tx, endpoint, input.ownerUserId)
+      if (source?.source !== 'mailbox' || source.accountId !== input.connection.id
+        || !await holdsPrivateOutboxClaim(tx, claim.privateOutboxItemId, privateId, input.clientRequestId, input.ownerUserId)) return false
+    } else if (endpoint.mailboxConnection?.status !== 'active'
       || endpoint.mailboxConnection.teamId !== endpoint.teamId) return false
     if (claim.author?.kind !== 'agent' && !await humanMayDispatchReply(tx, enrolled.id,
       input.ownerUserId, conversation.assignedUserId)) return false
