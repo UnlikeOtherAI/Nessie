@@ -1,4 +1,4 @@
-import type { PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
 import { z } from 'zod'
 import {
   allKnowledgePageVersionsReadable, canWriteSpace, createNativeKnowledgeProvider,
@@ -13,6 +13,7 @@ import { documentTriggerOnPagePublished } from '@nessie/team-admin'
 import { agentCoreDocumentEditRefusal, documentPublicationPolicy } from '../routes/knowledge-base-access.js'
 import type { ApprovalEffectResult, ApprovalForEffect } from './approval-effects.js'
 import { emitAuditEvent } from './audit.js'
+import { LocalCorePublicationRefused, lockLocalCorePublicationEditor } from './local-core-publication.js'
 import { createKnowledgePublicationAttention } from './push-attention.js'
 
 const reviewSchema = z.object({
@@ -35,8 +36,10 @@ export const runKnowledgePagePublishEffect = async (
   if (!teamId || actor.actorType !== 'user' || actorContext.actionContext.agentCredentialId
     || actorContext.actionContext.machinePurpose) return denied
 
+  let lockLocalEditor: ((tx: Prisma.TransactionClient) => Promise<void>) | undefined
   const provider = createNativeKnowledgeProvider(prisma, {
     onPagePublished: async (tx, event) => {
+      await lockLocalEditor?.(tx)
       const receipt = await tx.approvalRequest.updateMany({
         where: { id: approval.id, status: 'approved', effectClaimedAt: approval.claimedAt, effectCompletedAt: null },
         data: { documentPublicationOutcome: 'published' },
@@ -86,6 +89,7 @@ export const runKnowledgePagePublishEffect = async (
       if (prepared.decision.status !== 'allowed' || prepared.decision.entitlements.kind !== 'local'
         || !prepared.actorContext) return denied
       editor = prepared.actorContext
+      lockLocalEditor = tx => lockLocalCorePublicationEditor(tx, editor, core)
     }
     const refusal = await agentCoreDocumentEditRefusal(prisma, editor, core)
     if (refusal) return { documentPublicationOutcome: 'denied', note: refusal.error }
@@ -100,6 +104,7 @@ export const runKnowledgePagePublishEffect = async (
     })
     return published ? { documentPublicationOutcome: 'published', note: 'published' } : { documentPublicationOutcome: 'missing', note: 'page no longer exists' }
   } catch (error) {
+    if (error instanceof LocalCorePublicationRefused) return denied
     if (error instanceof KnowledgePageRevisionConflictError || error instanceof KnowledgeConflictError) return changed
     throw error
   }

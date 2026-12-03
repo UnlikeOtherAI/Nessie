@@ -66,9 +66,9 @@ export const admitMcpDocument = async (
  * An agent's AGENTS.md or personality.md takes the agent page's edit authority, never the notebook's write access
  * alone: the page PATCH's own check, asked as the person with this call's proof of their place in the team.
  */
-export const coreDocumentEditRefusal = async (
+export const admitCoreDocumentEditor = async (
   context: McpToolContext, core: NonNullable<Awaited<ReturnType<typeof isAgentCoreDocumentPage>>>,
-): Promise<{ code: string; error: string } | null> => {
+): ReturnType<typeof admitMcpAgentActor> => {
   const admitted = await admitMcpAgentActor(context)
   if ('code' in admitted) return admitted
   const { actor } = admitted
@@ -82,5 +82,12 @@ export const coreDocumentEditRefusal = async (
     }
   }
   const refusal = await agentCoreDocumentEditRefusal(context.prisma, actor, core)
-  return refusal ? { code: refusal.code, error: refusal.error } : null
+  return refusal ? { code: refusal.code, error: refusal.error } : admitted
+}
+
+export const coreDocumentEditRefusal = async (
+  context: McpToolContext, core: NonNullable<Awaited<ReturnType<typeof isAgentCoreDocumentPage>>>,
+): Promise<{ code: string; error: string } | null> => {
+  const editor = await admitCoreDocumentEditor(context, core)
+  return 'code' in editor ? editor : null
 }
