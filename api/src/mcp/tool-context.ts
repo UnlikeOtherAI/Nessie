@@ -214,6 +214,8 @@ export type McpToolDefinition = {
   title: string
   /** Raw Zod shape, which is what the MCP SDK turns into a JSON schema. */
   inputSchema: Record<string, ZodTypeAny>
+  /** Shape of a successful structured result, also returned by section discovery. */
+  outputSchema?: Record<string, ZodTypeAny>
   name: string
   run: (context: McpToolContext, input: Record<string, unknown>) => Promise<unknown>
 }

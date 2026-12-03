@@ -140,11 +140,14 @@ private.
   `isAgentTriggerAccessibleToActor` and `triggerIndexWhere` compose
   `visibleTriggerWhere` with the viewer. A caller that names no viewer reads
   the team's alone, so a forgotten argument fails closed.
-- **Agent tools:** `agent_trigger_create` and `agent_trigger_update` take
-  `visibility`; `agent_trigger_list` shows it and lists only the team's and
-  the asking person's own; update and delete answer somebody else's private
-  trigger as not found. `schedule_task` is unchanged: what it creates carries
-  the person who asked, so it is theirs.
+- **Agent tools:** In a shared conversation, list and change team-wide triggers.
+  Open your private conversation with Agent Designer to manage your private
+  triggers or to change who an eligible trigger belongs to. Creation and changes
+  of scope need your own live turn. Create, list and update show the saved scope
+  and a link to the trigger. `schedule_task` still creates a task for the person
+  who asked.
+- **MCP:** Trigger records carry their saved `visibility` and a link to their
+  page. Open that page in Nessie to change the visibility of an existing trigger.
 - **Agent packages and the Agent Store** carry the team's schedules and the
   downloader's or publisher's own, never another person's
   ([agent templates](agent-templates.md), [Agent Store](agent-store.md)).
@@ -185,6 +188,10 @@ a migrated `DATABASE_URL` exported:
   open-event runs read a shared document and check a private stored file
   against the queued identity and current grant. The busy-thread case checks
   FIFO delivery and ordinary conversation batching.
+- `worker/test/db/designer-agent-placement.test.ts`: live visibility changes
+  in Agent Designer and private trigger filtering in a shared project room.
+- `api/test/mcp-agent-edit-tools.test.ts`: MCP visibility refusal, schema
+  discovery and structured trigger receipts.
 - `admin/test/trigger-visibility.test.ts`: when the editor asks and what it
   posts.
 

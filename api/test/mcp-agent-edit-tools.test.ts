@@ -2,11 +2,13 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 
+import { Client } from '@modelcontextprotocol/sdk/client/index.js'
+import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
 import type { AgentRecord, AuthorizedActionContext } from '@nessie/schemas'
 
 import type { McpAgentsRuntime } from '../src/mcp/agents-runtime.js'
 import { McpScopeError } from '../src/mcp/scopes.js'
-import { nessieMcpTools } from '../src/mcp/server.js'
+import { buildNessieMcpServer, nessieMcpTools } from '../src/mcp/server.js'
 import { nessieMcpToolSections } from '../src/mcp/tool-sections.js'
 import type { McpToolContext } from '../src/mcp/tool-context.js'
 
@@ -133,6 +135,60 @@ test('a schedule fires as its creator, so only a person may create one', async (
     agents: { triggers } as unknown as McpAgentsRuntime,
   }), { agentId, type: 'webhook', webhookSigningSecret: 'x'.repeat(32) }) as { code: string }
   assert.equal(refused.code, 'VALIDATION_ERROR')
+})
+
+test('paired MCP refuses both trigger visibility changes and links to the editor', async () => {
+  const actor = actorOf('user')
+  const triggerId = randomUUID()
+  let reads = 0
+  let config: Record<string, string> = {}
+  const prisma = { agentTrigger: { findFirst: async () => {
+    reads += 1
+    return { id: triggerId, agentId, type: 'webhook', config, createdAt: new Date(), updatedAt: new Date() }
+  } } }
+  const triggers = { prisma, isTriggerAccessibleToActor: async () => true }
+  const context = contextFor(actor, { agents: { triggers } as unknown as McpAgentsRuntime })
+  const update = tool('nessie_agent_trigger_update')
+  const expected = { code: 'TRIGGER_VISIBILITY_SESSION_REQUIRED',
+    error: 'Open this trigger in Nessie to change who it belongs to.',
+    details: { page: `/admin/automations/triggers/${triggerId}` } }
+  assert.deepEqual(await update.run(context, { triggerId, visibility: 'private' }), expected)
+  config = { createdByUserId: actor.actor.actorId }
+  assert.deepEqual(await update.run(context, { triggerId, visibility: 'team' }), expected)
+  assert.equal(reads, 2, 'only admission reads the trigger; the write service is never entered')
+})
+
+test('trigger discovery describes visibility and the MCP runner returns structured trigger records', async (t) => {
+  const id = randomUUID()
+  const date = new Date('2026-01-01T00:00:00Z')
+  const prisma = { agentTrigger: { findMany: async () => [{
+    id, agentId, type: 'interval', status: 'active', enabled: true, config: { interval_minutes: 15 },
+    createdAt: date, updatedAt: date,
+  }] } } as unknown as McpToolContext['prisma']
+  const triggers = { resolveAgentTriggerHolder: async () => ({ authorUserId: null }) }
+  const context = contextFor(actorOf('user'), { prisma, agents: { triggers } as unknown as McpAgentsRuntime })
+  const server = buildNessieMcpServer({ teams: [], contextIn: async () => ({ context }) })
+  const client = new Client({ name: 'trigger-visibility-test', version: '1' })
+  const [caller, service] = InMemoryTransport.createLinkedPair()
+  t.after(async () => { await client.close(); await server.close() })
+  await server.connect(service)
+  await client.connect(caller)
+  const discovery = await client.callTool({ name: 'nessie_tool_section_get', arguments: {
+    tools: ['nessie_agent_trigger_create', 'nessie_agent_trigger_update', 'nessie_agent_triggers_list'],
+  } })
+  const discoveryText = (discovery.content as Array<{ text: string }>)[0]!.text
+  assert.match(discoveryText, /interval triggers default to private/)
+  assert.match(discoveryText, /open the trigger in Nessie/)
+  assert.match(discoveryText, /"outputSchema"/)
+
+  const result = await client.callTool({ name: 'nessie_tool_run_read', arguments: {
+    name: 'nessie_agent_triggers_list', arguments: { agentId },
+  } })
+  assert.ok(!result.isError)
+  const text = (result.content as Array<{ text: string }>)[0]!.text
+  assert.deepEqual(result.structuredContent, JSON.parse(text))
+  assert.match(text, /"visibility": "team"/)
+  assert.ok(text.includes(`/admin/automations/triggers/${id}`))
 })
 
 test('the agent settings a page changes reach the agent page\'s own update', async () => {

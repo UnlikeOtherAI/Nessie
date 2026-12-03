@@ -181,9 +181,15 @@ export const updateAgentTriggerAsPerson = async (
   actor: AuthorizedActionContext,
   { scope, trigger }: Awaited<ReturnType<typeof admitAgentTriggerChange>>,
   body: UpdateAgentTriggerBody,
+  source: 'session' | 'paired_mcp',
 ) => {
   let launchOrigin: ScheduledTriggerLaunchOrigin | undefined
   if (body.visibility !== undefined && body.visibility !== trigger.visibility) {
+    if (source !== 'session') {
+      throw new AgentTriggerWriteError(403, 'TRIGGER_VISIBILITY_SESSION_REQUIRED',
+        'Open this trigger in Nessie to change who it belongs to.', 'visibility',
+        { page: `/admin/automations/triggers/${scope.triggerId}` })
+    }
     if (actor.actor.actorType !== 'user') {
       throw new AgentTriggerWriteError(403, 'FORBIDDEN', 'User actor required', 'visibility')
     }

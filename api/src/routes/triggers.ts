@@ -107,7 +107,7 @@ export const registerTriggerRoutes = (app: FastifyInstance, deps: RouteDeps): vo
       if (!body) {
         return reply
       }
-      const updated = await updateAgentTriggerAsPerson(deps, actorContext, admitted, body)
+      const updated = await updateAgentTriggerAsPerson(deps, actorContext, admitted, body, 'session')
       // What the save did to a ticket trigger's standing machine access, beside
       // the trigger, so the editor can say it paused access rather than let it
       // happen silently. Absent when it did nothing.

@@ -81,7 +81,8 @@ const makeContext = (
     channel: { id: CHANNEL_ID, organizationId: ORGANIZATION_ID, owningTeamId: TEAM_ID },
     prisma: prisma as unknown as BuiltinToolRuntimeContext['prisma'],
     realtimeTransport: {},
-    run: { id: 'run-1', messageId: 'message-1', threadId: THREAD_ID },
+    run: { id: 'run-1', interactive: true, messageId: 'message-1', threadId: THREAD_ID },
+    runContext: { soleReaderUserId: USER_ID },
     toolCallId: 'tool-call-1',
   } as unknown as BuiltinToolRuntimeContext
 }

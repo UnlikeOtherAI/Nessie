@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import { channelInTeamWhere } from '@nessie/db'
+import { parseUserId } from '@nessie/schemas'
 import { assertDirectoryScope } from '../channel-scope.test-support.js'
 import { createConsumedSourceSink } from '../execute/disclosure-basis.js'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
@@ -32,6 +33,41 @@ test('agent_trigger_create refuses a non-manager before touching the agent', asy
 
   assert.match(message, /Only an organisation owner or admin can create a trigger on an agent/)
   assert.equal(agentReads, 0)
+})
+
+test('the Personal Assistant needs the requesting owner’s live turn to arm triggers', async () => {
+  const context = buildContext('owner', {
+    agent: { count: async () => assert.fail('the agent should not be queried') },
+  })
+  const request = { agentId: AGENT_ID, type: 'webhook', visibility: 'private', targetChannelId: TARGET_CHANNEL_ID }
+  const unattended = { ...context, run: { ...context.run, interactive: false } }
+  await assert.rejects(() => runAgentTriggerCreateTool(unattended, request), /only on their own turn/)
+
+  context.actorContext = {
+    ...context.actorContext,
+    actor: { ...context.actorContext.actor, actorId: parseUserId('4f7d1c00-0e64-4d10-a517-0d0b69c1d119') },
+    actionContext: { ...context.actorContext.actionContext, effectiveUserId: parseUserId(USER_ID) },
+  }
+  await assert.rejects(() => runAgentTriggerCreateTool(context, request), /requesting person’s own turn/)
+})
+
+test('a shared conversation refuses explicit and default-private trigger creation before saving', async () => {
+  const agent = {
+    id: AGENT_ID, agentKind: 'shared', organizationId: ORG_ID, systemSlug: null, visibility: 'team',
+  }
+  const context = buildContext('owner', {
+    agent: { count: async () => 1, findUnique: async () => agent },
+    agentTrigger: { create: async () => assert.fail('a private trigger should not be created here') },
+  })
+  delete context.runContext
+  for (const body of [
+    { type: 'webhook', visibility: 'private' },
+    { type: 'interval', config: { interval_minutes: 30 } },
+  ]) {
+    await assert.rejects(() => runAgentTriggerCreateTool(context, {
+      agentId: AGENT_ID, targetChannelId: TARGET_CHANNEL_ID, ...body,
+    }), /Open your private conversation with Agent Designer/)
+  }
 })
 
 test('agent_trigger_create preserves a local admin creator and selected team in launchOrigin', async () => {
@@ -112,7 +148,7 @@ test('agent_trigger_create preserves a local admin creator and selected team in 
   )
   assert.match(
     detail ?? '',
-    new RegExp(`^status=active \\| next run .+ \\| posts into \\[#ops\\]\\(/channels/${TARGET_CHANNEL_ID}\\)$`),
+    new RegExp(`^status=active \\| visibility=private \\| next run .+ \\| posts into \\[#ops\\]\\(/channels/${TARGET_CHANNEL_ID}\\)$`),
   )
   assert.doesNotMatch(result.outputPreview, /triggerId=|channelId=|agentId=/)
 })
@@ -165,7 +201,7 @@ test('agent_trigger_create links a trigger without a name by its type', async ()
     result.outputPreview,
     'Created [manual trigger](/admin/automations/triggers/4f7d1c00-0e64-4d10-a517-0d0b69c1d013)'
     + ` for [Hardware Watch](/admin/agents/${AGENT_ID})\n`
-    + `status=active | posts into [#ops](/channels/${TARGET_CHANNEL_ID})`,
+    + `status=active | visibility=team | posts into [#ops](/channels/${TARGET_CHANNEL_ID})`,
   )
 })
 
@@ -235,7 +271,7 @@ test('agent_trigger_create names, and stamps, only a room the caller can see', a
   }
 
   const unseen = await run(null)
-  assert.equal(unseen.detail, `status=active | posts into [#channel](/channels/${TARGET_CHANNEL_ID})`)
+  assert.equal(unseen.detail, `status=active | visibility=team | posts into [#channel](/channels/${TARGET_CHANNEL_ID})`)
   assert.deepEqual(unseen.scopes, [], 'a room the caller cannot see stamps nothing')
   assert.deepEqual(unseen.lookups, [{
     AND: [
@@ -256,7 +292,7 @@ test('agent_trigger_create names, and stamps, only a room the caller can see', a
   assertDirectoryScope(lookup.AND[0], { organizationId: ORG_ID, teamId: TEAM_ID, userId: USER_ID })
 
   const seen = await run({ id: TARGET_CHANNEL_ID, label: 'leadership', type: 'standard', visibility: 'protected' })
-  assert.equal(seen.detail, `status=active | posts into [#leadership](/channels/${TARGET_CHANNEL_ID})`)
+  assert.equal(seen.detail, `status=active | visibility=team | posts into [#leadership](/channels/${TARGET_CHANNEL_ID})`)
   assert.deepEqual(seen.scopes, [{ scopeId: TARGET_CHANNEL_ID, scopeType: 'channel' }])
 })
 

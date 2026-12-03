@@ -122,7 +122,7 @@ export const resolveOperatorAwareMember = async (
   // here for the verbs that must never run as somebody who is not there.
   if (
     face !== 'project_operator' && toolId !== undefined && LIVE_REQUESTER_TOOL_IDS.has(toolId)
-    && (context.run.interactive !== true || context.actorContext.actor.actorType !== 'user')
+    && (context.run?.interactive !== true || context.actorContext.actor.actorType !== 'user')
   ) {
     throw new Error(PROJECT_OPERATOR_LIVE_TURN_REFUSAL)
   }
