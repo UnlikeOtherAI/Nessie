@@ -71,7 +71,8 @@ const withDispatchedStart = async (check: (start: LocalStart) => Promise<void>) 
       const call = await tx.toolCall.create({ data: { runId: run.id, agentId: s.agentId, executorBindingId: binding.id,
         toolName: 'coding_session_start', inputSummary: 'Start review', startedAt: new Date() } })
       await createExecutorCommand(tx, { bindingId: binding.id, commandId, toolCallId: call.id, queueJobId: queue.id,
-        actorContext: payload.actorContext, encryptionSecret: LANE_SECRET, expiresAt: new Date(Date.now() + 60_000), payload: request })
+        actorContext: payload.actorContext, encryptionSecret: LANE_SECRET,
+        expiresAt: new Date(Date.now() + 60_000), payload: request })
     })
     assert.deepEqual((await pollExecutorCommand(prisma, LANE_SECRET, executorId, new Date(),
       { humanAuthority: deps.humanAuthorityAdmission }))?.payload, request)
@@ -140,7 +141,9 @@ runDatabaseTest('a local Computer completes a dispatched ticket start after reas
   }))
 
 runDatabaseTest('a local start receipt survives worker loss before ticket reassignment', () =>
-  withDispatchedStart(async ({ acknowledge, assign, body, closes, editorId, executorId, expectAccessRefused, prisma, scope }) => {
+  withDispatchedStart(async ({
+    acknowledge, assign, body, closes, editorId, executorId, expectAccessRefused, prisma, scope,
+  }) => {
     const { sessionId } = body
     const work = () => prisma.agentTicketWork.findUniqueOrThrow({ where: { id: scope.workId } })
     await acknowledge()
