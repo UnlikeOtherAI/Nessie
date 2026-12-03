@@ -5,7 +5,6 @@ import { PrismaClient } from '@prisma/client'
 import { AuthorizedActionContextSchema } from '@nessie/schemas'
 import { cashDate } from '@nessie/schemas/finance-cash'
 import type { GeneralLedgerCommand, GeneralLedgerLine } from '@nessie/schemas/finance-general-ledger'
-import { saveFinanceCash } from '../src/services/finance-cash/service.js'
 import { readGeneralLedgerCloseReview, readGeneralLedgerHistory, readGeneralLedgerJournal }
   from '../src/services/finance-general-ledger/read.js'
 import { readGeneralLedgerProposalReview } from '../src/services/finance-general-ledger/proposal-review.js'
@@ -60,26 +59,29 @@ async function ledgerWorld(t: test.TestContext) {
   return { db, user, teamActor, scope, actor, write, report, bank, receivable, payable, equity, income, expense }
 }
 
+async function unpostedCash(db: PrismaClient, scope: { organizationId: string; teamId: string }) {
+  const book = await db.financeCashBook.create({ data: scope })
+  const account = await db.financeCashAccount.create({ data: { bookId: book.id, name: 'US bank', currency: 'USD',
+    openedOn: cashDate('2026-01-01'), opening: '0' } })
+  const entry = (date: string, description: string, amount: string) => db.financeCashEntry.create({ data: {
+    bookId: book.id, accountId: account.id, bookedOn: cashDate(date), description, amount,
+  } })
+  const lateCash = await entry('2026-01-30', 'January paper invoice arrived later', '-25')
+  return { book, entry, lateCash }
+}
+
 dbTest('journal cutoffs, reversals and source payments reconcile to the statements', async t => {
-  const { db, user, teamActor, scope, actor, write, report, bank, receivable, payable, equity, income, expense } = await ledgerWorld(t)
+  const { db, user, teamActor, scope, write, report, bank, receivable, payable, equity, income, expense } = await ledgerWorld(t)
   const other = await teamActor()
   await saveGeneralLedger(db, other.actor, { key: randomUUID(), command: { action: 'setup', opensOn: '2026-01-01', currency: 'GBP' } })
   await write({ action: 'post', kind: 'opening', date: '2026-01-01', memo: 'Opening equity',
     lines: balanced(bank, equity, '1000.00') })
   const accrualCommand = { action: 'post', kind: 'accrual', date: '2026-01-31', memo: 'January services',
     lines: balanced(expense, payable, '60.00') } as const
-  const key = randomUUID()
-  const [accrual, replay] = await Promise.all([write(accrualCommand, key), write(accrualCommand, key)])
-  assert.deepEqual(accrual, replay)
-  await assert.rejects(write({ ...accrualCommand, memo: 'Conflicting retry' }, key), { reason: 'conflict' })
-  await assert.rejects(write({ ...accrualCommand, lines: [accrualCommand.lines[0]!,
-    { accountId: payable, side: 'credit', amount: '59.99' }] }), { reason: 'unbalanced' })
+  const accrual = await write(accrualCommand)
   const closeReview = () => db.$transaction(tx => readGeneralLedgerCloseReview(tx, scope, '2026-01-31'))
   const priorReview = await closeReview()
-  const cashAccount = await saveFinanceCash(db, actor, randomUUID(), { action: 'account', name: 'US bank', date: '2026-01-01',
-    opening: { amount: '0', currency: 'USD' } })
-  const lateCash = await saveFinanceCash(db, actor, randomUUID(), { action: 'entry', accountId: cashAccount.resultId,
-    date: '2026-01-30', description: 'January paper invoice arrived later', amount: '-25', supplierId: null, receiptId: null })
+  const { book: selectedCashBook, entry } = await unpostedCash(db, scope)
   const close = { action: 'close', date: '2026-01-31', memo: 'Review complete', expectedThroughSequence: accrual.sequence,
     expectedSourceCoverage: priorReview.hash } as const
   await assert.rejects(write(close), { reason: 'conflict' })
@@ -101,12 +103,10 @@ dbTest('journal cutoffs, reversals and source payments reconcile to the statemen
   await assert.rejects(write({ action: 'reverse', journalId: accrual.id, date: '2026-02-03', memo: 'Duplicate' }), { reason: 'conflict' })
   await write({ action: 'post', kind: 'manual', date: '2026-02-01', memo: 'February sale',
     lines: balanced(receivable, income, '200.00') })
-  const cash = await saveFinanceCash(db, actor, randomUUID(), { action: 'entry', accountId: cashAccount.resultId,
-    date: '2026-02-02', description: 'Foreign services', amount: '-24.65', supplierId: null, receiptId: null })
-  const selectedCashBook = await db.financeCashBook.findUniqueOrThrow({ where: { organizationId_teamId: scope } })
+  const cash = await entry('2026-02-02', 'Foreign services', '-24.65')
   const rate = await db.financeExchangeRate.create({ data: { bookId: selectedCashBook.id, fromCurrency: 'USD',
     toCurrency: 'GBP', effectiveOn: cashDate('2026-02-02'), rate: '0.8', source: 'Bank rate', revision: 1 } })
-  const source = { kind: 'cash_entry', id: cash.resultId } as const
+  const source = { kind: 'cash_entry', id: cash.id } as const
   const external = { action: 'post', kind: 'manual', date: '2026-02-02', memo: 'Foreign services',
     lines: balanced(expense, bank, '19.72'), source: { primary: source, rateId: rate.id } } as const
   await assert.rejects(write({ ...external, source: { primary: source } }), { reason: 'unmapped' })
@@ -123,15 +123,16 @@ dbTest('journal cutoffs, reversals and source payments reconcile to the statemen
   assert.equal((await db.$transaction(tx => readGeneralLedgerSources(tx, scope, 'cash_entry', undefined, {
     from: '2026-01-01', until: '2026-01-31',
   }))).rows.length, 1)
-  const supplier = await saveFinanceCash(db, actor, randomUUID(), { action: 'supplier', name: 'Supplier',
-    reference: 'Original supplier observation' })
+  const supplier = await db.financeCashSupplier.create({ data: {
+    bookId: selectedCashBook.id, name: 'Supplier', reference: 'Original supplier observation',
+  } })
   const bill = await db.financePayableBill.create({ data: {
-    bookId: selectedCashBook.id, supplierId: supplier.resultId, reference: 'BILL-1', currency: 'USD',
+    bookId: selectedCashBook.id, supplierId: supplier.id, reference: 'BILL-1', currency: 'USD',
     amount: '24.65', issuedOn: cashDate('2026-02-01'), dueOn: cashDate('2026-02-28'),
   } })
   const payment = await db.financePayableAdjustment.create({ data: { bookId: selectedCashBook.id, billId: bill.id,
     revision: 2, kind: 'payment', reference: 'PAY-1', amount: '24.65', recordedOn: cashDate('2026-02-02'),
-    entryId: cash.resultId,
+    entryId: cash.id,
   } })
   assert.equal((await db.$transaction(tx => readGeneralLedgerSources(tx, scope, 'payable_adjustment')))
     .rows.find(row => row.ref.id === payment.id)?.journalId, sourceJournal.id)
@@ -192,24 +193,20 @@ dbTest('an approval failure rolls back the journal and concurrent approvals comp
 })
 
 dbTest('late adjustments use the original exchange rate and leave the closed period intact', async t => {
-  const { db, scope, actor, write, report, bank, expense, payable } = await ledgerWorld(t)
+  const { db, scope, write, report, bank, expense, payable } = await ledgerWorld(t)
   await write({ action: 'post', kind: 'accrual', date: '2026-01-31', memo: 'January services',
     lines: balanced(expense, payable, '60.00') })
-  const cashAccount = await saveFinanceCash(db, actor, randomUUID(), { action: 'account', name: 'US bank', date: '2026-01-01',
-    opening: { amount: '0', currency: 'USD' } })
-  const lateCash = await saveFinanceCash(db, actor, randomUUID(), { action: 'entry', accountId: cashAccount.resultId,
-    date: '2026-01-30', description: 'January paper invoice arrived later', amount: '-25', supplierId: null, receiptId: null })
+  const { book: selectedCashBook, lateCash } = await unpostedCash(db, scope)
   const review = await db.$transaction(tx => readGeneralLedgerCloseReview(tx, scope, '2026-01-31'))
   const current = await report('2026-01-01', '2026-01-31')
   await write({ action: 'close', date: '2026-01-31', memo: 'Review complete',
     expectedThroughSequence: current!.throughSequence, expectedSourceCoverage: review.hash })
-  const selectedCashBook = await db.financeCashBook.findUniqueOrThrow({ where: { organizationId_teamId: scope } })
   const rate = await db.financeExchangeRate.create({ data: { bookId: selectedCashBook.id, fromCurrency: 'USD',
     toCurrency: 'GBP', effectiveOn: cashDate('2026-02-02'), rate: '0.8', source: 'Bank rate', revision: 1 } })
   const januaryRate = await db.financeExchangeRate.create({ data: { bookId: selectedCashBook.id, fromCurrency: 'USD',
     toCurrency: 'GBP', effectiveOn: cashDate('2026-01-30'), rate: '0.8', source: 'January bank rate', revision: 1 } })
   const adjustment = { action: 'post', kind: 'adjustment', date: '2026-02-05', memo: 'Late January source',
-    lines: balanced(expense, bank, '20.00'), source: { primary: { kind: 'cash_entry', id: lateCash.resultId },
+    lines: balanced(expense, bank, '20.00'), source: { primary: { kind: 'cash_entry', id: lateCash.id },
       rateId: januaryRate.id, priorPeriod: { sourceDate: '2026-01-30', reason: 'Document received after close' } } } as const
   await assert.rejects(write({ ...adjustment, source: { ...adjustment.source, priorPeriod: undefined } }), { reason: 'invalid' })
   await assert.rejects(write({ ...adjustment, source: { ...adjustment.source, rateId: rate.id } }), { reason: 'unmapped' })
@@ -223,8 +220,20 @@ dbTest('late adjustments use the original exchange rate and leave the closed per
   assert.deepEqual(adjustedJournal.journal.priorPeriodSource, adjustment.source.priorPeriod)
   const january = { from: '2026-01-01', until: '2026-01-31', throughSequence: adjusted.sequence }
   const afterAdjustment = await db.$transaction(tx => readGeneralLedgerSources(tx, scope, 'cash_entry', undefined, january))
-  const carried = afterAdjustment.rows.find(row => row.ref.id === lateCash.resultId)
+  const carried = afterAdjustment.rows.find(row => row.ref.id === lateCash.id)
   assert.equal(carried?.journalId, adjusted.id)
   assert.equal(carried?.postedBySequence, false)
   assert.deepEqual((await report(january.from, january.until))?.profitAndLoss, { income: '0.00', expense: '60.00', net: '-60.00' })
+})
+
+dbTest('concurrent journal retries preserve one posting and reject conflicting or unbalanced input', async t => {
+  const { write, expense, payable } = await ledgerWorld(t)
+  const accrualCommand = { action: 'post', kind: 'accrual', date: '2026-01-31', memo: 'January services',
+    lines: balanced(expense, payable, '60.00') } as const
+  const key = randomUUID()
+  const [accrual, replay] = await Promise.all([write(accrualCommand, key), write(accrualCommand, key)])
+  assert.deepEqual(accrual, replay)
+  await assert.rejects(write({ ...accrualCommand, memo: 'Conflicting retry' }, key), { reason: 'conflict' })
+  await assert.rejects(write({ ...accrualCommand, lines: [accrualCommand.lines[0]!,
+    { accountId: payable, side: 'credit', amount: '59.99' }] }), { reason: 'unbalanced' })
 })
