@@ -69,6 +69,7 @@ export const OPEN_EVENT_STAYS_OPEN =
  * agents) or its workflow installation; never look up a caller id bare. */
 export const agentTriggerScopeWhere = (scope: AgentTriggerScope): Prisma.AgentTriggerWhereInput => ({
   id: scope.triggerId,
+  admittedMailboxId: null,
   OR: [
     {
       agent: {
@@ -88,8 +89,8 @@ export const agentTriggerHolderWhere = (
   holder: AgentTriggerHolder,
 ): Prisma.AgentTriggerWhereInput =>
   holder.authorUserId === null
-    ? { agentId }
-    : { AND: [{ agentId }, personalAssistantTriggerAuthorWhere(holder.authorUserId, holder.teamId)] }
+    ? { agentId, admittedMailboxId: null }
+    : { AND: [{ agentId, admittedMailboxId: null }, personalAssistantTriggerAuthorWhere(holder.authorUserId, holder.teamId)] }
 
 /**
  * An agent's triggers; on the Personal Assistant, only the ones `holder` set up

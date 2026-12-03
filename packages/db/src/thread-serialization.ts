@@ -109,6 +109,7 @@ export type { ThreadRunClaimOutcome } from './thread-run-claim.js'
 // instructions, not a kickoff with its own requester.
 const DRAINS_ALONE_PURPOSES: ReadonlySet<string> = new Set([
   'agent.peer_delegation',
+  'agent-email.inbound',
   'sentry:issue',
   'document_changed', // Each review re-admits its own trigger and page receipt.
   TASK_SET_DELIVERY_PURPOSE,
@@ -158,6 +159,17 @@ export const drainPendingThreadMessages = async (
     if (active) {
       return null
     }
+
+    // A mailbox disable takes an update lock on this standing trigger before
+    // discarding its pending wakes. Share the lock until the follow-up commits.
+    await tx.$queryRaw`
+      SELECT t.id FROM agent_triggers t
+      WHERE t.admitted_mailbox_id IS NOT NULL AND EXISTS (
+        SELECT 1 FROM run_thread_pending_messages p
+        WHERE p.trigger_id = t.id AND p.agent_id = ${input.agentId}::uuid
+          AND p.thread_id = ${input.threadId}::uuid
+      ) ORDER BY t.id FOR SHARE OF t
+    `
 
     // Batch order is thread arrival order (the message's createdAt), not the
     // order concurrent decide jobs happened to record their pending markers;
@@ -331,6 +343,13 @@ export const drainPendingThreadMessages = async (
     // Keyed by the fresh run id so the follow-up enqueue never collides with
     // the per-message `run:<messageId>:<agentId>` keys of prior turns.
     await enqueueRunExecution(tx, payload, `run:batch:${run.id}`)
+    if (latest.triggerDeliveryId
+      && actorContext.actionContext.purpose === 'agent-email.inbound') {
+      await tx.agentTriggerDelivery.updateMany({
+        where: { id: latest.triggerDeliveryId, status: 'pending', source: 'agent-mail' },
+        data: { status: 'delivered', deliveredAt: new Date() },
+      })
+    }
     if (deliveryStep && latest.mailboxMessageId) {
       await recordMailboxDeliveryRun(tx, {
         agentId: input.agentId,

@@ -24,6 +24,7 @@ export type TriggerIndexQuery = PaginationParams & {
 export const triggerIndexWhere = (
   { organizationId, userId, teamId }: TriggerViewer,
 ): Prisma.AgentTriggerWhereInput => ({
+  admittedMailboxId: null,
   OR: [
     {
       agent: {

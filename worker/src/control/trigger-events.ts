@@ -67,6 +67,7 @@ export const dispatchEventTriggers = async (
       enabled: true,
       status: 'active',
       type: 'event',
+      admittedMailboxId: null,
       OR: [
         {
           targetChannel: {
