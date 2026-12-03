@@ -143,7 +143,8 @@
     "part": {
       "thinking": "Ragionamento",
       "tool_call": "Chiamata allo strumento",
-      "tool_result": "Risultato dello strumento"
+      "tool_result": "Risultato dello strumento",
+      "file_change": "Modifica al file"
     },
     "send": {
       "managed": "Invia",
@@ -162,7 +163,9 @@
       "accepted": "{{computer}} ha accettato la richiesta. Ciò non conferma che l’agente l’abbia letta.",
       "failed": "{{computer}} ha rifiutato la richiesta. Non è stata consegnata.",
       "outcome_unknown": "Nessie non ha potuto confermare la consegna e non invierà nuovamente questa richiesta. Controlla la sessione su {{computer}} prima di inviare di nuovo.",
-      "expired": "La richiesta è scaduta prima della conferma di consegna. Controlla la sessione su {{computer}} prima di inviare di nuovo."
+      "expired": "La richiesta è scaduta prima della conferma di consegna. Controlla la sessione su {{computer}} prima di inviare di nuovo.",
+      "queued": "{{computer}} ha messo il messaggio in coda.",
+      "delivered": "Consegnato a {{program}}."
     },
     "share": "Condividi",
     "tool": "Strumento: {{name}}",
@@ -173,7 +176,16 @@
     "disconnected": "{{computer}} non risponde. Potrai inviare quando si riconnetterà.",
     "interruptRequested": "Interruzione richiesta su {{computer}}.",
     "declinePlaceholder": "Di’ a {{program}} cosa fare invece",
-    "declineSend": "Rifiuta e invia"
+    "declineSend": "Rifiuta e invia",
+    "transcript": {
+      "loading": "Caricamento della trascrizione",
+      "error": "Impossibile caricare la trascrizione.",
+      "expired": "Gli eventi meno recenti sono scaduti.",
+      "turn_started": "Turno {{turn}} iniziato",
+      "turn_ended": "Turno {{turn}} terminato",
+      "pullRequest": "Pull request n. {{number}}",
+      "startedAt": "Turno iniziato {{when}}"
+    }
   },
   "request": {
     "pill": {

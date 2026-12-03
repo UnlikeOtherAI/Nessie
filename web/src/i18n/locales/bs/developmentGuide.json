@@ -58,7 +58,8 @@
     "intro": "U <strong>Admin → Računari</strong> otvorite <strong>Sesije računara</strong> da pregledate računare ili izaberite računar i otvorite njegovu karticu <strong>Sesije</strong>. Otvorite vlastitu sesiju ili onu podijeljenu s vama da pročitate poruke i prijavljene rezultate alata ili da vidite uživo ekran terminalske sesije.",
     "first": "Ako imate pristup pregledu <strong>Razvoj</strong>, sesije možete pronaći i tamo. Da suzite spisak na jednu mašinu, izaberite je pod <strong>Računari</strong> i otvorite <strong>Sesije računara</strong>.",
     "sections": "Upotrijebite <strong>Sve</strong> da vidite prijavljene sesije po izvoru ili izaberite <strong>Codex</strong> ili <strong>Claude</strong> da suzite spisak. Upotrijebite <strong>Učitaj još sesija</strong> ako se pojavi. Stariji razgovori mogu nedostajati ako ih računar još nije prijavio.",
-    "rollout": "Ako <strong>T3</strong> kaže da historija nije dostupna, Nessie nema autorizovanu T3 historiju koju bi vam tamo prikazao. Prebacite se na <strong>Sve</strong> da vidite druge prijavljene sesije."
+    "rollout": "Ako <strong>T3</strong> kaže da historija nije dostupna, Nessie nema autorizovanu T3 historiju koju bi vam tamo prikazao. Prebacite se na <strong>Sve</strong> da vidite druge prijavljene sesije.",
+    "transcript": "Otvorite sesiju u odjeljku <strong>Dev</strong> na webu ili iPhoneu. Ažurirani računari prikazuju poruke, aktivnost alata i promjene datoteka čim nastanu. Nessie čuva prijavljene događaje 30 dana. Osoba koja je povezala računar može poslati dodatnu poruku ili prekinuti trenutni korak. Osobe s kojima je sesija podijeljena mogu je pratiti."
   },
   "start": {
     "title": "Sami pokrenite Codex sesiju",

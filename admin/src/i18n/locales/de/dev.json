@@ -143,7 +143,8 @@
     "part": {
       "thinking": "Überlegungen",
       "tool_call": "Werkzeugaufruf",
-      "tool_result": "Werkzeugergebnis"
+      "tool_result": "Werkzeugergebnis",
+      "file_change": "Dateiänderung"
     },
     "send": {
       "managed": "Senden",
@@ -162,7 +163,9 @@
       "accepted": "{{computer}} hat die Anfrage angenommen. Das bestätigt nicht, dass der Agent sie gelesen hat.",
       "failed": "{{computer}} hat die Anfrage abgelehnt. Sie wurde nicht zugestellt.",
       "outcome_unknown": "Nessie konnte die Zustellung nicht bestätigen und sendet diese Anfrage nicht erneut. Prüfen Sie die Sitzung auf {{computer}}, bevor Sie erneut senden.",
-      "expired": "Die Anfrage ist vor Bestätigung der Zustellung abgelaufen. Prüfen Sie die Sitzung auf {{computer}}, bevor Sie erneut senden."
+      "expired": "Die Anfrage ist vor Bestätigung der Zustellung abgelaufen. Prüfen Sie die Sitzung auf {{computer}}, bevor Sie erneut senden.",
+      "queued": "{{computer}} hat die Nachricht in die Warteschlange gestellt.",
+      "delivered": "An {{program}} zugestellt."
     },
     "share": "Teilen",
     "tool": "Werkzeug: {{name}}",
@@ -173,7 +176,16 @@
     "disconnected": "{{computer}} antwortet nicht. Sie können senden, wenn die Verbindung wiederhergestellt ist.",
     "interruptRequested": "Unterbrechung auf {{computer}} angefordert.",
     "declinePlaceholder": "Sagen Sie {{program}}, was es stattdessen tun soll",
-    "declineSend": "Ablehnen und senden"
+    "declineSend": "Ablehnen und senden",
+    "transcript": {
+      "loading": "Transkript wird geladen",
+      "error": "Das Transkript konnte nicht geladen werden.",
+      "expired": "Ältere Ereignisse sind abgelaufen.",
+      "turn_started": "Runde {{turn}} gestartet",
+      "turn_ended": "Runde {{turn}} beendet",
+      "pullRequest": "Pull Request Nr. {{number}}",
+      "startedAt": "Runde gestartet {{when}}"
+    }
   },
   "request": {
     "pill": {

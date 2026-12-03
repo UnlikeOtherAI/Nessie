@@ -143,7 +143,8 @@
     "part": {
       "thinking": "Réflexion",
       "tool_call": "Appel d’outil",
-      "tool_result": "Résultat de l’outil"
+      "tool_result": "Résultat de l’outil",
+      "file_change": "Modification de fichier"
     },
     "send": {
       "managed": "Envoyer",
@@ -162,7 +163,9 @@
       "accepted": "{{computer}} a accepté la demande. Cela ne confirme pas que l’agent l’a lue.",
       "failed": "{{computer}} a refusé la demande. Elle n’a pas été livrée.",
       "outcome_unknown": "Nessie n’a pas pu confirmer la livraison et ne renverra pas cette demande. Vérifiez la session sur {{computer}} avant de renvoyer.",
-      "expired": "La demande a expiré avant la confirmation de livraison. Vérifiez la session sur {{computer}} avant de renvoyer."
+      "expired": "La demande a expiré avant la confirmation de livraison. Vérifiez la session sur {{computer}} avant de renvoyer.",
+      "queued": "{{computer}} a mis le message en file d’attente.",
+      "delivered": "Remis à {{program}}."
     },
     "share": "Partager",
     "tool": "Outil : {{name}}",
@@ -173,7 +176,16 @@
     "disconnected": "{{computer}} ne répond pas. Vous pourrez envoyer après sa reconnexion.",
     "interruptRequested": "Interruption demandée sur {{computer}}.",
     "declinePlaceholder": "Dites à {{program}} quoi faire à la place",
-    "declineSend": "Refuser et envoyer"
+    "declineSend": "Refuser et envoyer",
+    "transcript": {
+      "loading": "Chargement de la transcription",
+      "error": "Impossible de charger la transcription.",
+      "expired": "Les événements les plus anciens ont expiré.",
+      "turn_started": "Tour {{turn}} commencé",
+      "turn_ended": "Tour {{turn}} terminé",
+      "pullRequest": "Demande de fusion nº {{number}}",
+      "startedAt": "Tour commencé {{when}}"
+    }
   },
   "request": {
     "pill": {

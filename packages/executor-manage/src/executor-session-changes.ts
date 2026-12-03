@@ -34,6 +34,8 @@ export type ExecutorSessionTransition = {
   turn: number | null
   lastTurnEndedAt: Date | null
   updatedAt: string
+  transcriptCursor?: number
+  transcriptOnly?: true
 }
 
 /**
@@ -171,6 +173,8 @@ export const publishExecutorSessionChanges = async (
     const data = ExecutorSessionChangedSchema.parse({
       executorId: change.executorId, sessionId: change.sessionId, status: change.status,
       pending: change.pending, updatedAt: change.updatedAt,
+      ...(change.transcriptCursor === undefined ? {} : { transcriptCursor: change.transcriptCursor }),
+      ...(change.transcriptOnly ? { transcriptOnly: true } : {}),
     })
     const scopes: WsScope[] = audience.watchers.map((watcher) => ({
       kind: 'executor_session', organizationId: parseOrganizationId(audience.organizationId),
