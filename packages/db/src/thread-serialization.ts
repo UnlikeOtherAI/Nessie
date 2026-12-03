@@ -39,7 +39,7 @@ export type { ThreadRunClaimOutcome } from './thread-run-claim.js'
 // `RunThreadPendingMessage` row instead of spawning a concurrent run; when the
 // in-flight run reaches a terminal state (completed, cancelled, failed —
 // including the budget-gate block), the terminal path batches ordinary pending
-// rows in arrival order. Rows whose purpose is in `DRAINS_ALONE_PURPOSES` —
+// rows in arrival order. Trigger deliveries and rows in `DRAINS_ALONE_PURPOSES` —
 // mailbox deliveries (peer-delegated briefs, task-set deliveries, plan and
 // workflow step mail), global-agent briefs, ticket-work and reminder wakes, DeepWater
 // delivery wakes, customer reply wakes and customer service runs — drain one
@@ -67,12 +67,10 @@ export type { ThreadRunClaimOutcome } from './thread-run-claim.js'
 // way, and the only thing the tie can reorder is which of two same-millisecond
 // messages is treated as "latest" for the prompt and `triggerMessageId`.
 //
-// Batch visibility caveat: an ordinary batched follow-up loads pended `user`/
-// `assistant` messages as thread history, but `loadConversation` excludes
-// `system`-role messages. Ordinary scheduled kickoffs therefore coalesce to
-// the latest self-contained "check for work" directive. A hidden kickoff that
-// carries its own payload and requester is different, because folding it into
-// a batch would drop the payload and run it under the latest row's identity:
+// An ordinary batched follow-up loads pended `user`/`assistant` messages as
+// thread history. Hidden kickoffs are excluded from that history. Each trigger
+// delivery keeps its prompt, actor context and delivery link in its own run.
+// Other hidden kickoffs also need that separation:
 // - a peer-delegation brief keeps its original human authority and disclosure
 //   lineage, so it never inherits another brief's;
 // - a task-set delivery keeps its owner's identity and its `task-set:<id>`
@@ -132,15 +130,11 @@ const DRAINS_ALONE_PURPOSES: ReadonlySet<string> = new Set([
 export const purposeDrainsAlone = (purpose: string | undefined): boolean =>
   purpose !== undefined && (DRAINS_ALONE_PURPOSES.has(purpose) || isInternalEventPurpose(purpose))
 
-// Drain ordinary pending messages for (agent, thread) into ONE batched
-// follow-up. A row whose purpose is in `DRAINS_ALONE_PURPOSES` drains
-// individually so its hidden message, disclosure basis, and requesting human
-// remain inseparable. The latest message of an ordinary batch drives the run's
-// prompt, triggerMessageId (restart replay), interactivity (budget exemption),
-// actor context, and — when it came from a trigger fire — the
-// triggerId/triggerDeliveryId linkage. Returns the follow-up run id, or null
-// when there is nothing to drain (no pendings, or a run is already in flight
-// again). A drain-alone row is deliberately the one-row exception above.
+// Drain the oldest consecutive ordinary pending messages into one follow-up,
+// or drain the oldest row alone when it has its own delivery or authority.
+// The latest row of an ordinary batch drives the prompt, interactivity and
+// actor context. Returns the follow-up run id, or null if the slot is busy
+// or there are no pending messages.
 export const drainPendingThreadMessages = async (
   prisma: PrismaClient | Prisma.TransactionClient,
   input: { agentId: string; principalUserId?: string; threadId: string; onlyMessageId?: string },
@@ -179,7 +173,7 @@ export const drainPendingThreadMessages = async (
       const purpose = AuthorizedActionContextSchema.parse(pending.actorContext).actionContext.purpose
       // A customer's cap belongs to their own immutable run origin. Folding
       // another sender into that run would require authority over their cap.
-      return Boolean(pending.promptOverride || pending.creditBudgetIntent)
+      return Boolean(pending.triggerDeliveryId || pending.promptOverride || pending.creditBudgetIntent)
         || purposeDrainsAlone(purpose)
     })
     // Preserve arrival order. Drain ordinary work before the first row that
