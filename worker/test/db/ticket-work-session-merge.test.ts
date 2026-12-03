@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto'
 import { PrismaClient } from '@prisma/client'
 import type { SourceFetchInput } from '@nessie/board-sources'
 import { executorCodingSessionOwnerKey } from '@nessie/executor-manage'
-import { ticketWorkCodingSessionContext } from '@nessie/schemas'
+import { RunExecuteJobPayloadSchema, ticketWorkCodingSessionContext } from '@nessie/schemas'
 
 import {
   seedLocalBoardSourceAuthority,
@@ -14,8 +14,10 @@ import {
   ticketWorkCodingDescriptors, ticketWorkCodingObserver, ticketWorkCodingSessions, type TicketWorkCodingScope,
 } from '../../src/run/ticket-work-coding-sessions.js'
 import { runTicketMoveTool, runTicketTransitionTool } from '../../src/run/pa-tools/tickets.js'
+import { publishedReviewerPolicy, deliveryReceipt } from '../../src/run/ticket-work-delivery.js'
+import { preparePrivateTicketHome } from './private-ticket-home-fixture.js'
 import { checkTicketDelivery } from '../../src/run/ticket-work-merged-pr.js'
-import { createTaskComment, loadBoardSourceConnectionContext, isBoardSourceCredentialError } from '@nessie/team-admin'
+import { assignProjectTask, createTaskComment, loadBoardSourceConnectionContext, isBoardSourceCredentialError } from '@nessie/team-admin'
 import { syncTicketMerges } from '../../src/control/ticket-work-merge-sync.js'
 import { fireTicketWorkReminder } from '../../src/control/agent-reminder-fire.js'
 import { runDatabaseTest } from './support.js'
@@ -24,9 +26,13 @@ import { drainTicketJobs, move, newTask, seedTicketWork, ticketWorkToolContext }
 const encryption = 'ticket-work-merge-test-encryption'
 const url = 'https://github.com/acme/engineering/pull/42'
 
-for (const earlyMerge of [true, false]) runDatabaseTest(earlyMerge
-  ? 'An external merge during an explicit hold wakes the CTO once and remains in Review'
-  : 'The CTO authorizes an independently reviewed main head, moves Done and messages the requester once', async t => {
+const cases = {
+  early: 'An external merge during a requester hold wakes the CTO once and remains in Review',
+  normal: 'A fresh authorized review survives replay and completes only once',
+  private: 'Private CTO delivery checks owner access at commit and messages only the requester in their home',
+}
+for (const [scenario, title] of Object.entries(cases)) runDatabaseTest(title, async t => {
+  const earlyMerge = scenario === 'early'
   const prisma = new PrismaClient()
   const s = await seedTicketWork(prisma, { machineAccess: true })
   const executorId = s.executorId!
@@ -38,8 +44,14 @@ for (const earlyMerge of [true, false]) runDatabaseTest(earlyMerge
       await prisma.$disconnect()
     }
   })
-  const task = await newTask(prisma, s)
+  const privateHome = scenario === 'private' ? await preparePrivateTicketHome(prisma, s) : undefined
+  const task = await newTask(prisma, s, { detail: 'Use Claude instead of the published reviewer.' })
   await move(prisma, s, task.id, s.columns.inProgress)
+  if (privateHome) {
+    const assignment = await assignProjectTask(prisma, { taskId: task.id, organizationId: s.organizationId,
+      actorContext: s.actorContext, assigneeAgentId: s.agentId, origin: { kind: 'session' } })
+    assert.ok(!('error' in assignment))
+  }
   await drainTicketJobs(prisma, s, new Set())
   const work = await prisma.agentTicketWork.findFirstOrThrow({ where: { taskId: task.id } })
   const run = await prisma.run.findFirstOrThrow({ where: { ticketWorkId: work.id } })
@@ -53,8 +65,13 @@ for (const earlyMerge of [true, false]) runDatabaseTest(earlyMerge
     executorId, capabilityRevisionId: revision.id, candidateHandleDigest: 'test', ticketWorkId: work.id,
   } })
   const contextId = ticketWorkCodingSessionContext(work.policyId ?? work.id, task.id)
+  const model = 'gpt-6.2-sol'
+  const facts = { ...CODING_FACTS, agents: ['claude', 'codex'], models: { claude: ['opus'], codex: [model] } } as const
+  const reviewer = publishedReviewerPolicy([{ role: 'identity', versionId: randomUUID(),
+    markdown: 'Delivery reviewer: codex gpt-6.2-sol' }])
+  assert.ok(reviewer)
   const scope: TicketWorkCodingScope = {
-    agentId: s.agentId, allowedRootNames: ['nessie'], codingAgents: ['claude'],
+    agentId: s.agentId, allowedRootNames: ['nessie'], codingAgents: facts.agents, codingChoices: { models: facts.models }, reviewer,
     contextId, executorId, organizationId: s.organizationId, actorUserId: s.editorId,
     ownerKey: executorCodingSessionOwnerKey(executorId, { agentId: s.agentId, actorUserId: s.editorId, contextId }),
     runId: run.id, taskId: task.id, title: 'Fix login redirect', workId: work.id,
@@ -73,9 +90,9 @@ for (const earlyMerge of [true, false]) runDatabaseTest(earlyMerge
     provider: 'github', name: 'acme/engineering', containerKey: 'repo:acme/engineering', createdByUserId: s.editorId,
     container: { kind: 'repository', owner: 'acme', repo: 'engineering' }, writeMode: 'read_only',
   } })
-  const actor = { actor: { actorId: s.agentId, actorType: 'agent' as const },
-    tenant: { organizationId: s.organizationId, teamId: s.teamId, projectId: s.projectId },
-    actionContext: { ticketWorkId: work.id, purpose: 'ticket.work', requestId: 'merge-test' } }
+  const kickoff = await prisma.queueJob.findFirstOrThrow({ where: { topic: 'run.execute',
+    payload: { path: ['runId'], equals: run.id } } })
+  const actor = RunExecuteJobPayloadSchema.parse(kickoff.payload).actorContext
   const head = 'b'.repeat(40)
   const mergedAt = new Date().toISOString()
   const exact = { html_url: url, number: 42, merged: true, state: 'closed', created_at: work.startedAt.toISOString(),
@@ -117,20 +134,32 @@ for (const earlyMerge of [true, false]) runDatabaseTest(earlyMerge
     return githubAnswer as T
   }
   const sessionId = randomUUID()
-  const reviewerId = randomUUID()
+  let reviewerId = randomUUID()
   let reviewTurn = 1
   let review = 'Unresolved finding: the exported workbook omits the required sheet.'
-  const approved = 'APPROVED ' + url + ' ' + head
+  let key = ''
+  let measured: string | undefined = model
+  let subtype = 'success'
+  const approved = () => 'APPROVED ' + url + ' ' + head + ' ' + key
   const base = createExecutorCodingSessions({
     call: async (_toolName, envelope) => {
       const { tool, arguments: args } = envelope as { tool: string; arguments: Record<string, unknown> }
-      const body = tool === 'session_start' ? { sessionId: String(args.title).startsWith('Review:') ? reviewerId : sessionId, status: 'starting' }
+      if ((tool === 'session_start' && String(args.title).startsWith('Review:')) || tool === 'session_send') {
+        const prompt = String(args.prompt ?? args.message)
+        if (tool === 'session_start') assert.deepEqual([args.agent, args.model], ['codex', model])
+        assert.match(prompt, /outstanding findings/)
+        key = /<full reviewed head SHA> ([a-f0-9-]{36})$/.exec(prompt)?.[1] ?? ''
+        assert.ok(key, prompt)
+      }
+      const body = tool === 'session_close' ? { sessionId: args.sessionId, status: 'closed' }
+        : tool === 'session_send' ? { sessionId: args.sessionId, status: 'working' }
+        : tool === 'session_start' ? { sessionId: String(args.title).startsWith('Review:') ? reviewerId : sessionId, status: 'starting' }
         : tool === 'session_status' ? { sessionId: args.sessionId, status: 'waiting_for_input', turn: reviewTurn,
-          lastResult: { text: review, isError: false, permissionDenials: [] } } : { pullRequest: { url, state: 'MERGED' } }
+          agent: 'codex', model, lastResult: { text: review, providerModel: measured, subtype, isError: false, permissionDenials: [] } } : { pullRequest: { url, state: 'MERGED' } }
       return { kind: 'result', result: { inputSummary: '', success: true,
         output: JSON.stringify({ content: [{ text: JSON.stringify(body), type: 'text' }] }) } }
     },
-    descriptors: ticketWorkCodingDescriptors(CODING_FACTS, scope), facts: CODING_FACTS, ticket: true,
+    descriptors: ticketWorkCodingDescriptors(facts, scope), facts, ticket: true,
     endRecord: async () => undefined, personWrote: async () => false, stopRequested: async () => false,
     observe: ticketWorkCodingObserver(prisma, scope, (id, decision, body) =>
       checkTicketDelivery(prisma, scope, id, decision, body, { actor, encryption, humanAuthority, readGitHub })),
@@ -141,11 +170,25 @@ for (const earlyMerge of [true, false]) runDatabaseTest(earlyMerge
   const status = async () => (await prisma.task.findUniqueOrThrow({ where: { id: task.id } })).status
   const completionMessages = () => prisma.message.findMany({
     where: { metadata: { path: ['ticketWorkMerged', 'workId'], equals: work.id } },
-    include: { thread: { include: { channel: { include: { members: true } } } } },
+    include: { basisScopes: true, thread: { include: { channel: { include: { members: true } } } } },
   })
+  const receipt = async () => deliveryReceipt.parse((await prisma.agentTicketWork.findUniqueOrThrow({
+    where: { id: work.id }, select: { deliveryReceipt: true },
+  })).deliveryReceipt ?? {})
+  const sync = async () => {
+    const authority = await loadBoardSourceConnectionContext(prisma, connection.id, encryption,
+      { humanAuthority, projectId: s.projectId })
+    assert.ok(!isBoardSourceCredentialError(authority))
+    await syncTicketMerges({ prisma, humanAuthority, publicApiUrl: null }, source, authority, readGitHub)
+  }
   assert.equal((await call('coding_session_start', { root: 'nessie', task: 'Fix the ticket' })).success, true)
+  githubAnswer = null
   await call('coding_session_review')
-  assert.equal(reads, 1)
+  assert.equal((await receipt()).repository, undefined)
+  githubAnswer = open
+  await sync()
+  assert.equal((await receipt()).repository?.repositoryId, 123)
+  assert.equal(reads, 2)
   assert.equal(await status(), 'in_progress', 'machine MERGED disagrees with the host')
   githubAnswer = { ...exact, base: { repo: { full_name: 'Acme/Other', id: 987 } } }
   await call('coding_session_review')
@@ -159,11 +202,11 @@ for (const earlyMerge of [true, false]) runDatabaseTest(earlyMerge
     data: { stateBindings: [{ sourceId: source.id, externalStateId: 'closed:completed' }] } })
   await call('coding_session_review')
   assert.equal(await status(), 'in_progress', 'a provider-bound column is refused')
-  assert.equal(reads, 4)
+  assert.equal(reads, 5)
   await prisma.boardColumn.update({ where: { id: s.columns.done }, data: { stateBindings: [] } })
   await prisma.boardSource.update({ where: { id: source.id }, data: { healthState: 'paused' } })
   await call('coding_session_review')
-  assert.equal(reads, 4, 'a disconnected source is refused before the GitHub read')
+  assert.equal(reads, 5, 'a disconnected source is refused before the GitHub read')
   await prisma.boardSource.update({ where: { id: source.id }, data: { healthState: 'active' } })
 
   duringRead = () => prisma.agentTrigger.update({ where: { id: s.triggerId }, data: { enabled: false } })
@@ -176,30 +219,48 @@ for (const earlyMerge of [true, false]) runDatabaseTest(earlyMerge
   const context = ticketWorkToolContext(prisma, s, work)
   context.run.id = run.id
   context.actorContext = actor
+  if (privateHome) {
+    context.channel.id = privateHome.channel.id
+    context.channel.projectId = privateHome.home.id
+  }
   const boardMove = (columnId: string) => runTicketMoveTool(context, { ticketId: task.id, columnId })
   await boardMove(s.columns.review)
   assert.equal(await status(), 'review')
   await assert.rejects(boardMove(s.columns.done))
   await assert.rejects(runTicketTransitionTool(context, { ticketId: task.id, status: 'done' }))
-  await call('coding_session_start', { root: 'nessie', role: 'reviewer', task: 'Inspect the reviewed head' })
+  const startReview = () => call('coding_session_start', { root: 'nessie', role: 'reviewer',
+    agent: 'claude', model: 'opus', task: 'Inspect the reviewed head.' })
+  assert.equal((await startReview()).success, true)
   const decide = (delivery: string) => call('coding_session_wait', { role: 'reviewer', delivery })
+  const fresh = async () => {
+    const sent = await call('coding_session_send', { role: 'reviewer', message: 'Recheck the fix and prior findings.' })
+    assert.equal(sent.success, true, sent.output)
+    reviewTurn++
+    review = approved()
+  }
   assert.match((await decide('authorize_merge')).output, /has not approved/)
-  review = approved
-  reviewTurn++
+  review = approved()
+  assert.equal((await decide('authorize_merge')).success, false, 'a finding cannot be erased within its turn')
+  await fresh()
+  const requester = { organizationId: s.organizationId, teamId: s.teamId, userId: s.editorId,
+    isOrganizationAdmin: false }
   if (earlyMerge) {
-    assert.match((await call('coding_session_review', { delivery: 'hold' })).output, /on hold/)
-    assert.match((await decide('authorize_merge')).output, /Hold active/)
+    await prisma.executor.update({ where: { id: executorId }, data: { status: 'offline' } })
+    const hold = await createTaskComment(prisma, { ...requester, origin: { kind: 'session' } },
+      { taskId: task.id, body: 'Hold merge' })
+    assert.ok('comment' in hold)
+    const saved = (await receipt()).hold
+    assert.ok(saved && 'commentId' in saved)
+    assert.deepEqual([saved.userId, saved.commentId], [s.editorId, hold.comment.id])
+    const [manual, cto] = await Promise.all([move(prisma, s, task.id, s.columns.done), decide('authorize_merge')])
+    assert.ok('error' in manual)
+    assert.match(cto.output, /Hold active/)
     const otherRun = { ...context, run: { ...context.run, id: randomUUID() } }
     await assert.rejects(runTicketMoveTool(otherRun, { ticketId: task.id, columnId: s.columns.done }),
       /Cannot move/)
     await assert.rejects(runTicketTransitionTool(otherRun, { ticketId: task.id, status: 'done' }),
       /Cannot transition/)
     githubAnswer = exact
-    const connectionContext = await loadBoardSourceConnectionContext(prisma, connection.id, encryption,
-      { humanAuthority, projectId: s.projectId, expectedEpochId: authorityEpochId })
-    assert.ok(!isBoardSourceCredentialError(connectionContext))
-    const sync = () => syncTicketMerges({ prisma, humanAuthority, publicApiUrl: null },
-      source, connectionContext, readGitHub)
     await sync()
     const reminder = await prisma.agentReminder.findFirstOrThrow({ where: { workId: work.id, status: 'pending' } })
     await sync()
@@ -218,14 +279,71 @@ for (const earlyMerge of [true, false]) runDatabaseTest(earlyMerge
     assert.equal((await completionMessages()).length, 0)
     return
   }
-  githubAnswer = { ...open, base: { ...open.base, ref: 'release' } }
-  assert.match((await decide('authorize_merge')).output, /targeting main/)
-  githubAnswer = { ...open, head: { sha: 'c'.repeat(40) } }
-  assert.match((await decide('authorize_merge')).output, /has not approved/)
-  githubAnswer = open
+  if (!privateHome) {
+    for (const wrong of [undefined, 'different-model']) {
+      measured = wrong
+      assert.match((await decide('authorize_merge')).output, /has not approved/)
+      await fresh()
+    }
+    measured = model
+    subtype = 'error'
+    assert.match((await decide('authorize_merge')).output, /has not approved/)
+    subtype = 'success'
+    await fresh()
+    const noChecks = async () => assert.match((await decide('authorize_merge')).output, /checks have not passed/)
+    runPresent = false
+    await noChecks()
+    runPresent = true
+    checkState = 'QUEUED'
+    await noChecks()
+    checkState = 'COMPLETED'
+    conclusion = 'FAILURE'
+    await noChecks()
+    conclusion = 'SUCCESS'
+    appId = 456
+    await noChecks()
+    appId = 15368
+    checkHead = 'c'.repeat(40)
+    await noChecks()
+    checkHead = head
+    required = false
+    await noChecks()
+    required = true
+    assert.match((await decide('authorize_merge')).output, /authorized merge/)
+    githubAnswer = { ...open, base: { ...open.base, ref: 'release' } }
+    assert.match((await decide('authorize_merge')).output, /targeting main/)
+    githubAnswer = { ...open, head: { sha: 'c'.repeat(40) } }
+    await call('coding_session_review')
+    githubAnswer = open
+    await call('coding_session_review')
+    assert.match((await decide('authorize_merge')).output, /has not approved/)
+    await fresh()
+    assert.match((await decide('authorize_merge')).output, /authorized merge/)
+    forcePushId = 'new-force-push'
+    assert.match((await decide('authorize_merge')).output, /has not approved/)
+    await fresh()
+    assert.match((await decide('authorize_merge')).output, /authorized merge/)
+    await prisma.boardSourceAuthorityEpoch.update({ where: { id: authorityEpochId }, data: { revokedAt: new Date() } })
+    await prisma.boardSourceConnection.update({ where: { id: connection.id }, data: { currentAuthorityEpochId: null } })
+    await seedLocalBoardSourceAuthority(prisma, { connectionId: connection.id, projectId: s.projectId,
+      userId: s.editorId, encryption })
+    await sync()
+    assert.notEqual((await receipt()).repository?.epochId, authorityEpochId)
+    assert.equal((await receipt()).approval, undefined)
+    assert.match((await decide('authorize_merge')).output, /has not approved/)
+    await fresh()
+    assert.match((await decide('authorize_merge')).output, /authorized merge/)
+    reviewTurn++
+    review = 'Unresolved finding in the replacement result'
+    await call('coding_session_wait', { role: 'reviewer', wait: false })
+    assert.equal((await receipt()).approval, undefined)
+    assert.equal((await call('coding_session_close', { role: 'reviewer' })).success, true)
+    reviewerId = randomUUID()
+    reviewTurn = 1
+    assert.equal((await startReview()).success, true)
+    review = approved()
+  }
   assert.equal((await call('coding_session_review', { delivery: 'hold' })).success, true)
-  const requester = { organizationId: s.organizationId, teamId: s.teamId, userId: s.editorId,
-    isOrganizationAdmin: false }
   const release = { taskId: task.id, body: 'Release merge hold ' + url + ' ' + head }
   await createTaskComment(prisma, requester, release)
   assert.equal((await decide('authorize_merge')).success, false, 'a system-origin comment cannot release a hold')
@@ -236,6 +354,17 @@ for (const earlyMerge of [true, false]) runDatabaseTest(earlyMerge
   githubAnswer = { ...exact, merged_at: new Date().toISOString() }
   await call('coding_session_review')
   assert.equal(await status(), 'review', 'a GitHub merge wakes the agent without moving the ticket')
+  if (privateHome) {
+    duringRead = async () => {
+      duringRead = undefined
+      await prisma.channelMember.deleteMany({ where: { channelId: privateHome.channel.id, userId: s.editorId } })
+    }
+    const revoked = await decide('done').catch(() => ({ success: false }))
+    assert.equal(revoked.success, false)
+    assert.equal(await status(), 'review')
+    assert.equal((await completionMessages()).length, 0)
+    await prisma.channelMember.create({ data: { channelId: privateHome.channel.id, userId: s.editorId } })
+  }
   const attempts = await Promise.all([decide('done'), decide('done')])
   assert.equal(attempts.filter(attempt => attempt.output.startsWith('You moved')).length, 1)
   await decide('done')
@@ -244,13 +373,18 @@ for (const earlyMerge of [true, false]) runDatabaseTest(earlyMerge
   assert.deepEqual([ended.status, ended.endedReason, ended.endedBy], ['done', 'merged', 'agent:' + s.agentId])
   assert.equal(await prisma.taskEvent.count({ where: { taskId: task.id, eventType: 'work_ended' } }), 1)
   assert.deepEqual((ended.deliveryReceipt as { merge: unknown }).merge, {
-    sourceId: source.id, connectionId: connection.id, epochId: authorityEpochId, repositoryId: 123, pullNumber: 42, target: 'main', head,
+    sourceId: source.id, connectionId: connection.id, epochId: (await receipt()).repository?.epochId, repositoryId: 123, pullNumber: 42, target: 'main', head,
     mergeCommit: exact.merge_commit_sha, mergedAt: (githubAnswer as typeof exact).merged_at, mergedByGitHubId: 543,
   })
   const messages = await completionMessages()
   assert.equal(messages.length, 1)
   assert.match(messages[0]!.content, /https:\/\/github\.com\/acme\/engineering\/pull\/42/)
   assert.deepEqual(messages[0]!.thread.channel.members.map(m => m.userId), [s.editorId])
+  if (privateHome) {
+    assert.equal(messages[0]!.thread.channelId, privateHome.channel.id)
+    assert.deepEqual(messages[0]!.basisScopes.map(b => b.scopeType + ':' + b.scopeId).sort(),
+      ['agent:' + s.agentId, 'project:' + s.projectId])
+  }
   assert.equal(await prisma.queueJob.count({ where: { topic: 'scheduled-message.publish',
     payload: { path: ['messageId'], equals: messages[0]!.id } } }), 1)
 })

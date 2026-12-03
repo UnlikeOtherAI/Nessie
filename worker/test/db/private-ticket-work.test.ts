@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { PrismaClient } from '@prisma/client'
-import { privateAgentHomeKey, RunExecuteJobPayloadSchema } from '@nessie/schemas'
+import { RunExecuteJobPayloadSchema } from '@nessie/schemas'
 import { assignProjectTask, resolveTicketChangedTrigger, updateProjectTask, resumeSuspendedRun,
   cancelTicketWorkReminder, moveProjectTaskToColumn } from '@nessie/team-admin'
 import { resolveDisclosureViewer, viewerSatisfiesBasis, resolvePrivateTicketWorkAuthority,
@@ -18,6 +18,7 @@ import { startAutoContinuation } from '../../src/run/execute/continuation.js'
 import { persistRunCheckpoint } from '../../src/run/execute/checkpoint.js'
 import { assertPrivateAgentExecutionPlacement } from '../../src/run/execute/private-agent-placement.js'
 import type { RunContext } from '../../src/run/execute/types.js'
+import { preparePrivateTicketHome } from './private-ticket-home-fixture.js'
 import { runDatabaseTest } from './support.js'
 import { drainTicketJobs, newTask, seedTicketWork, ticketWorkToolContext } from './ticket-work-fixture.js'
 
@@ -33,21 +34,7 @@ runDatabaseTest('explicit private assignment runs in owner home with exact board
     if (uoa.domain !== undefined) process.env.UOA_DOMAIN = uoa.domain
     if (uoa.config !== undefined) process.env.UOA_CONFIG_URL = uoa.config
   })
-  await prisma.agentBinding.deleteMany({ where: { agentId: s.agentId } })
-  await prisma.agent.update({ where: { id: s.agentId }, data: { visibility: 'private', ownerUserId: s.editorId } })
-  await prisma.project.update({ where: { id: s.projectId }, data: { teamId: s.teamId } })
-  const home = await prisma.project.create({ data: { organizationId: s.organizationId, teamId: s.teamId, name: 'Home' } })
-  await prisma.team.update({ where: { id: s.teamId }, data: { projectId: home.id } })
-  const channel = await prisma.channel.create({ data: { organizationId: s.organizationId, teamId: s.teamId,
-    projectId: home.id, type: 'dm', visibility: 'private', label: 'Private CTO home', slug: randomUUID(),
-    dmKey: privateAgentHomeKey({ organizationId: s.organizationId, agentId: s.agentId, ownerUserId: s.editorId }) } })
-  await prisma.channelMember.create({ data: { channelId: channel.id, userId: s.editorId } })
-  await prisma.agentBinding.create({ data: { channelId: channel.id, agentId: s.agentId } })
-  const input = { agent: { id: s.agentId, name: s.agentName, organizationId: s.organizationId },
-    config: { boardId: s.boardId, onAssignment: true, endOn: [{ category: 'done' }],
-      instructions: { general: 'Keep the internal process private.' } },
-    enabled: true, excludeTriggerId: s.triggerId, targetChannelId: channel.id }
-  const resolved = await prisma.$transaction(tx => resolveTicketChangedTrigger(tx, input))
+  const { home, channel, input, resolved } = await preparePrivateTicketHome(prisma, s)
   assert.equal(resolved.scopeProjectId, s.projectId)
   assert.notEqual(resolved.scopeProjectId, home.id)
   await assert.rejects(prisma.$transaction(tx => resolveTicketChangedTrigger(tx, {
@@ -56,10 +43,6 @@ runDatabaseTest('explicit private assignment runs in owner home with exact board
   await assert.rejects(prisma.$transaction(tx => resolveTicketChangedTrigger(tx, {
     ...input, config: { ...input.config, pickup: { columnIds: [s.columns.inProgress] } },
   })))
-  const original = await prisma.agentTrigger.findUniqueOrThrow({ where: { id: s.triggerId } })
-  const authorizerOrigin = (original.config as Record<string, unknown>)['authorizerOrigin']
-  await prisma.agentTrigger.update({ where: { id: s.triggerId }, data: { ...resolved,
-    config: { ...(resolved.config as Record<string, unknown>), authorizerOrigin } } })
   const task = await newTask(prisma, s, { detail: 'Project-owned ticket details.' })
   const unrelated = await newTask(prisma, s, { title: 'Unrelated ticket' })
   const assignment = await assignProjectTask(prisma, { taskId: task.id, organizationId: s.organizationId,
