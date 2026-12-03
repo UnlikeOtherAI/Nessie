@@ -19,8 +19,10 @@ struct NativeToolApproval: View {
   }
 
   private var headline: String {
+    if let result = NativeApprovalModel.publicationMessage(env.approval) { return L(result) }
     if !context["headline"].text.isEmpty { return context["headline"].text }
     if !env.approval["reason"].text.isEmpty { return env.approval["reason"].text }
+    guard env.active else { return "" }
     switch gate["action"].text {
     case "knowledge.page.publish": return L("A page is waiting to be published.")
     case "agent.todo_template.publish": return L("A to-do template is waiting for approval.")
@@ -62,7 +64,7 @@ struct NativeToolApproval: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 10) {
-      if headline != env.messageText { Text(headline).font(.headline) }
+      if !headline.isEmpty && headline != env.messageText { Text(headline).font(.headline) }
       if !context["audience"].text.isEmpty { Text(context["audience"].text).font(.subheadline.weight(.semibold)) }
       if !context["boundaryReason"].text.isEmpty {
         let reason = context["boundaryReason"].text

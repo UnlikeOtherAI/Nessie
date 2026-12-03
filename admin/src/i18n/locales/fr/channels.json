@@ -800,6 +800,14 @@
     "saving": "Enregistrement…",
     "saveSecretError": "Impossible d’enregistrer ce secret.",
     "approvalGate": {
+      "document": {
+        "published": "La version vérifiée a été publiée.",
+        "changed": "Le document a été modifié ou déplacé. Cette approbation n’a rien publié. Toute version publiée auparavant a été conservée.",
+        "denied": "Les droits de publication ont changé. Cette approbation n’a rien publié. Toute version publiée auparavant a été conservée.",
+        "missing": "Le document est introuvable. Cette approbation n’a rien publié.",
+        "review_required": "Vérifiez le document et demandez une nouvelle validation.",
+        "processing": "Approbation reçue. La publication est en attente."
+      },
       "pageWaiting": "Une page attend d’être publiée.",
       "todoWaiting": "Un modèle de tâches attend une approbation.",
       "agentWaiting": "L’agent attend avant de lancer {{tool}}.",

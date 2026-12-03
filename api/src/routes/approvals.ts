@@ -143,40 +143,43 @@ export const registerApprovalRoutes = (app: FastifyInstance, deps: RouteDeps): v
       return reply
     }
 
+    const announce = (approval: NonNullable<typeof result.approval>, outcome: 'approved' | 'rejected' | 'expired') =>
+      realtimeHub.publishWs(
+        [
+          teamOrOrganizationScope({
+            organizationId: actorContext.tenant.organizationId, teamId: selectedTeamIdOf(actorContext.tenant),
+          }),
+          ...(approval.channelId
+            ? [{ kind: 'channel' as const, channelId: parseChannelId(approval.channelId) }]
+            : []),
+        ],
+        {
+          data: {
+            approvalId,
+            taskId: parseTaskId(approval.taskId ?? '00000000-0000-4000-8000-000000000000'),
+            ...(approval.agentId
+              ? { agentId: parseAgentId(approval.agentId) }
+              : {}),
+            outcome,
+            resolverId: actorContext.actor.actorId,
+            resolvedAt: new Date().toISOString(),
+          },
+          event: 'approval.resolved',
+        },
+      )
+
     if ('error' in result && result.error) {
       const err = APPROVAL_RESOLVE_ERROR_MAP[result.error]
       const terminal = result.approval && result.approval.status !== 'pending'
         ? { status: result.approval.status, documentPublicationOutcome: result.approval.documentPublicationOutcome } : undefined
+      if (result.approval && (result.error === 'EXPIRED' || result.error === 'DOCUMENT_REVIEW_REQUIRED')) {
+        await announce(result.approval, 'expired')
+      }
       sendApiError(reply, err.code, result.error, err.message, undefined, terminal)
       return reply
     }
 
-    // Publish WS event for approval resolution, to the team it was resolved in
-    // (the approval was read inside it) and its channel.
-    await realtimeHub.publishWs(
-      [
-        teamOrOrganizationScope({
-          organizationId: actorContext.tenant.organizationId, teamId: selectedTeamIdOf(actorContext.tenant),
-        }),
-        ...(result.approval.channelId
-          ? [{ kind: 'channel' as const, channelId: parseChannelId(result.approval.channelId) }]
-          : []),
-      ],
-      {
-        data: {
-          approvalId,
-          taskId: parseTaskId(result.approval.taskId ?? '00000000-0000-4000-8000-000000000000'),
-          ...(result.approval.agentId
-            ? { agentId: parseAgentId(result.approval.agentId) }
-            : {}),
-          outcome: body.resolution,
-          resolverId: actorContext.actor.actorId,
-          resolvedAt: new Date().toISOString(),
-        },
-        event: 'approval.resolved',
-      },
-    )
-
+    await announce(result.approval, body.resolution)
     const resolved = ApprovalRequestRecordSchema.parse(result.approval)
     return createApiResponse(applyPreparedDeepCrmDisplay(resolved, display))
   })
