@@ -50,6 +50,7 @@ export const recordTriggerHealthFailure = async (
   input: {
     error: ClassifiedTriggerHealthError
     triggerId: string
+    expectedConfig?: unknown
   },
 ): Promise<TriggerHealthTransition | null> => {
   try {
