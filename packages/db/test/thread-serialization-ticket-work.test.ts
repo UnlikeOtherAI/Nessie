@@ -14,7 +14,9 @@ import {
   type RunExecuteJobPayload,
 } from '@nessie/schemas'
 
+import { assertRunAdmission } from '../src/independent-run-admission.js'
 import { claimThreadRunOrPend, drainPendingThreadMessages } from '../src/thread-serialization.js'
+import { seedConsumedChatIngress } from './chat-launch-fixture.js'
 
 // A ticket-work wake is a hidden `system` kickoff rebuilt from its work record,
 // and its run acts as the agent with no effective user. Folded into an ordinary
@@ -90,12 +92,48 @@ runDatabaseTest(`a ${name} pended between people's messages drains as a run of i
   })
 
   // The agent is mid-run, so everything below pends.
-  const busy = await prisma.run.create({ data: { agentId: agent.id, threadId: thread.id, status: 'running' } })
+  const schedule = await prisma.agentTrigger.create({ data: {
+    agentId: agent.id, type: 'scheduled', scopeProjectId: project.id, config: {},
+  } })
+  const busyReceipt = await prisma.agentTriggerDelivery.create({
+    data: { triggerId: schedule.id, status: 'delivered', source: 'scheduler' },
+  })
+  const busy = await prisma.run.create({ data: {
+    agentId: agent.id, threadId: thread.id, status: 'running',
+    triggerId: schedule.id, triggerDeliveryId: busyReceipt.id,
+  } })
+  await assertRunAdmission(prisma, { runId: busy.id, agentId: agent.id, threadId: thread.id })
   // `messages.created_at` is `timestamp(3)`; state the arrival order rather
   // than race the clock for it.
   const base = Date.now()
+  const rejectedMessages = await prisma.message.createManyAndReturn({ data: Array.from({ length: 65 }, () => ({
+    content: 'Unadmitted wake',
+    createdAt: new Date(base - 1000),
+    role: 'system',
+    threadId: thread.id,
+  })) })
+  const rejectedIds = rejectedMessages.map(message => message.id)
+  await prisma.runThreadPendingMessage.createMany({ data: rejectedIds.map(messageId => ({
+    agentId: agent.id,
+    channelId: channel.id,
+    threadId: thread.id,
+    messageId,
+    actorContext: wakeContext() as Prisma.InputJsonValue,
+  })) })
+  const staleTrigger = await prisma.agentTrigger.create({ data: { agentId: agent.id, type: 'scheduled' } })
+  const staleDelivery = await prisma.agentTriggerDelivery.create({ data: {
+    triggerId: staleTrigger.id, status: 'delivered', source: 'scheduler',
+  } })
+  await prisma.runThreadPendingMessage.updateMany({
+    where: { messageId: rejectedIds[0]! },
+    data: {
+      triggerId: staleTrigger.id, triggerDeliveryId: staleDelivery.id, createdAt: new Date('2000-01-01T00:00:00Z'),
+    },
+  })
+  await prisma.agentTrigger.update({ where: { id: staleTrigger.id }, data: { enabled: false } })
   const arrivals = [
     { role: 'user' as const, content: 'Is the redirect fixed on staging?', context: personContext(), interactive: true },
+    { role: 'user' as const, content: 'Include the staging URL.', context: personContext(), interactive: true },
     { role: 'user' as const, content: 'The login page is the one in the spec.',
       context: personContext(), interactive: true, creditBudgetIntent: { limitCredits: '2.125' } },
     { role: 'system' as const, content: 'Ticket work wake: ticket_commented.', context: wakeContext(), interactive: false },
@@ -110,6 +148,12 @@ runDatabaseTest(`a ${name} pended between people's messages drains as a run of i
       threadId: thread.id,
       ...(arrival.role === 'user' ? { userId: person.id } : {}),
     } })
+    if (arrival.role === 'user') {
+      await seedConsumedChatIngress(prisma, {
+        actorContext: arrival.context, agentId: agent.id, channelId: channel.id,
+        messageId: message.id, threadId: thread.id,
+      })
+    }
     messageIds.push(message.id)
     assert.equal(await prisma.$transaction((tx) => claimThreadRunOrPend(tx, {
       agentId: agent.id,
@@ -119,16 +163,17 @@ runDatabaseTest(`a ${name} pended between people's messages drains as a run of i
         channelId: channel.id,
         interactive: arrival.interactive,
         messageId: message.id,
+        ...(arrival.role === 'system' ? { launchParentRunId: busy.id } : {}),
         ...(arrival.context.actionContext.ticketWorkId ? { triggerId: ticketTrigger!.id } : {}),
         ...('creditBudgetIntent' in arrival
           ? { creditBudgetIntent: arrival.creditBudgetIntent } : {}),
       },
     })), 'pended')
   }
-  const [firstAsk, secondAsk, wake, laterAsk] = messageIds as [string, string, string, string]
+  const [firstAsk, extraAsk, secondAsk, wake, laterAsk] = messageIds as [string, string, string, string, string]
 
   const expected = [
-    { batch: [firstAsk], actorType: 'user', purpose: undefined, interactive: true, replyPlacement: null },
+    { batch: [firstAsk, extraAsk], actorType: 'user', purpose: undefined, interactive: true, replyPlacement: null },
     { batch: [secondAsk], actorType: 'user', purpose: undefined, interactive: true,
       replyPlacement: null, creditCap: '2.125' },
     // The hidden kickoff cannot own a reply thread, so the wake answers in the
@@ -141,12 +186,27 @@ runDatabaseTest(`a ${name} pended between people's messages drains as a run of i
     await prisma.run.update({ where: { id: predecessorId }, data: { finishedAt: new Date(), status: 'completed' } })
     const runId = await drainPendingThreadMessages(prisma, { agentId: agent.id, threadId: thread.id })
     assert.ok(runId, 'each terminal drain starts exactly one follow-up')
+    assert.equal(await prisma.runThreadPendingMessage.count({ where: { messageId: { in: rejectedIds } } }), 0)
 
     const run = await prisma.run.findUniqueOrThrow({ where: { id: runId }, select: {
       replyPlacement: true, triggerMessageId: true, ticketWorkId: true, triggerId: true,
+      drainedMessageIds: true, drainedTriggerDeliveryIds: true, launchParentRunId: true,
+      triggerDeliveryId: true,
     } })
     assert.equal(run.triggerMessageId, turn.batch[turn.batch.length - 1])
     assert.equal(run.replyPlacement, turn.replyPlacement)
+    assert.deepEqual(run.drainedMessageIds, turn.batch)
+    assert.equal(run.launchParentRunId, turn.actorType === 'agent' ? busy.id : null)
+    assert.deepEqual(run.drainedTriggerDeliveryIds, [])
+    assert.equal(run.triggerDeliveryId, null)
+    if (turn.batch.includes(firstAsk)) {
+      assert.equal(await prisma.$transaction((tx) => claimThreadRunOrPend(tx, {
+        agentId: agent.id, threadId: thread.id,
+        pending: {
+          actorContext: personContext(), channelId: channel.id, interactive: true, messageId: firstAsk,
+        },
+      })), 'duplicate', 'the earlier message in a batch cannot be queued again')
+    }
     const ticketWake = turn.purpose === TICKET_WORK_PURPOSE
     assert.equal(run.ticketWorkId, ticketWake ? ticketWork!.id : null)
     assert.equal(run.triggerId, ticketWake ? ticketTrigger!.id : null)

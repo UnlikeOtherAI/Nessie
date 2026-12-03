@@ -123,6 +123,7 @@ export const claimThreadRunOrPend = async (
       messageId: string
       promptOverride?: string
       replyPlacement?: 'thread' | 'channel'
+      launchParentRunId?: string
       // Trigger provenance, kept on the delivery's own follow-up run.
       triggerId?: string
       triggerDeliveryId?: string
@@ -137,7 +138,10 @@ export const claimThreadRunOrPend = async (
       agentId: input.agentId,
       ...runPrincipalWhere(input.principalUserId),
       threadId: input.threadId,
-      triggerMessageId: input.pending.messageId,
+      OR: [
+        { triggerMessageId: input.pending.messageId },
+        { drainedMessageIds: { has: input.pending.messageId } },
+      ],
     },
     select: { id: true },
   })
@@ -191,6 +195,7 @@ export const claimThreadRunOrPend = async (
           input.pending.creditBudgetAuthorizerContext ?? input.pending.actorContext,
         )) as Prisma.InputJsonValue,
       } : {}),
+      launchParentRunId: input.pending.launchParentRunId ?? null,
       triggerId: input.pending.triggerId ?? null,
       triggerDeliveryId: input.pending.triggerDeliveryId ?? null,
       todoTemplateId: input.pending.todoTemplateId ?? null,
