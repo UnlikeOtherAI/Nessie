@@ -426,11 +426,12 @@ Consequences worth knowing:
   the last old writer stops, `20261203100000_document_publication_outcome`
   expires pending `knowledge.page.publish` cards and closes undelivered legacy
   effects. Request a fresh review from the document for an expired card.
-  The following receipt migration preserves decisions and notes. It recovers a
-  publication from the approval-linked audit for that page and version, or the
-  result recorded by the old delivery. If the old writer stopped between the
-  page commit and recording either receipt, the card shows that the result is
-  unknown. A failed migration or boot requires a compatible roll-forward.
+  Historical cards show a publication recorded by the old delivery or by an
+  approval-linked audit for that page and version. A durable retry could find a
+  changed or missing page after a previous attempt had already published it.
+  Without a successful publication record the card shows that the result is
+  unknown. The readout preserves the decision and its original note. A failed
+  migration or boot requires a compatible roll-forward.
 
   When you genuinely need an incompatible migration, you have two options, and
   the lint failure message names both: split the change into
