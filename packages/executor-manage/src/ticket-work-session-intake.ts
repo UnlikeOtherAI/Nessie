@@ -335,7 +335,8 @@ const intakeSessionReport = async (
       for (const row of ownNext) {
         if (row.turn === undefined) continue
         const question = row.status === 'working' ? row.ticketQuestionId : undefined
-        const firstReview = origins[row.sessionId]?.role === 'reviewer' && isFirstTicketReviewTurn(record.deliveryReceipt, row)
+        const firstReview = origins[row.sessionId]?.role === 'reviewer'
+          && isFirstTicketReviewTurn(record.deliveryReceipt, row)
         if ((!question && !firstReview) || (question && wakes.some(wake => wake.sessionId === row.sessionId
           && wake.questionId === question))) continue
         const key = `session:${row.sessionId}:${row.turn}:${question ?? row.status}`

@@ -3,7 +3,8 @@ import { randomUUID } from 'node:crypto'
 
 import { executorCodingSessionOwnerKey, ticketWorkSessionOriginsOf, wakeAdoptedTicketSession } from '@nessie/executor-manage'
 import {
-  ExecutorMcpCallPayloadSchema, RunExecuteJobPayloadSchema, ticketWorkCodingSessionContext, TicketWorkSessionJobPayloadSchema,
+  ExecutorMcpCallPayloadSchema, RunExecuteJobPayloadSchema,
+  ticketWorkCodingSessionContext, TicketWorkSessionJobPayloadSchema,
 } from '@nessie/schemas'
 import { PrismaClient } from '@prisma/client'
 
@@ -31,7 +32,7 @@ runDatabaseTest('a reviewer wake spent while the Computer is unavailable deliver
     await prisma.agent.update({ where: { id: seed.agentId }, data: { toolPolicy } })
     await seedLocalAppsExecutor(prisma, seed.actorContext, {
       executorId, agentId: seed.agentId, organizationId: seed.organizationId, userId: seed.editorId,
-      mcpServers: ['coding-sessions'], codingSessions: { ...CODING_FACTS, models: { claude: ['sonnet'] }, ticketQuestions: false },
+      mcpServers: ['coding-sessions'], codingSessions: { ...CODING_FACTS, models: { claude: ['sonnet'] } },
     })
     const task = await newTask(prisma, seed)
     await move(prisma, seed, task.id, seed.columns.inProgress)
@@ -74,7 +75,9 @@ runDatabaseTest('a reviewer wake spent while the Computer is unavailable deliver
 
     const key = `session:${sessionId}:1:waiting_for_input`
     const jobs = () => sessionJobs(prisma, work.id)
-    const delivery = () => prisma.agentTriggerDelivery.findFirstOrThrow({ where: { triggerId: work.triggerId!, dedupeKey: key } })
+    const delivery = () => prisma.agentTriggerDelivery.findFirstOrThrow({
+      where: { triggerId: work.triggerId!, dedupeKey: key },
+    })
     const wakeRows = () => prisma.message.count({ where: { threadId: work.threadId,
       metadata: { path: ['ticketWorkEvent', 'reason'], equals: 'session_turn_ended' } } })
     const runCount = () => prisma.run.count({ where: { ticketWorkId: work.id } })
@@ -132,17 +135,20 @@ runDatabaseTest('a reviewer wake spent while the Computer is unavailable deliver
         await computer.receipt(command.id, 'accepted')
         await computer.receipt(command.id, 'started')
         await computer.receipt(command.id, 'result_acknowledged', { success: true, content: [{ type: 'text',
-          text: JSON.stringify({ sessionId, agent: reviewer.provider, status: session.status, turn: session.turn, lastResult: {
-            text: `APPROVED ${pullUrl} ${receipt.generation} ${receipt.reviewKey}`, providerModel: reviewer.model,
-            subtype: 'success', isError: false, permissionDenials: [],
-          } }),
+          text: JSON.stringify({
+            sessionId, agent: reviewer.provider, status: session.status, turn: session.turn,
+            lastResult: { text: `APPROVED ${pullUrl} ${receipt.generation} ${receipt.reviewKey}`,
+              providerModel: reviewer.model, subtype: 'success', isError: false, permissionDenials: [] },
+          }),
         }] })
       }
       return query(args)
     } } } })
     const deps = { prisma: answering, humanAuthorityAdmission: localFixtureAdmission(prisma),
       atRestEncryptionKeyRing: LANE_SECRET, executorCommandEncryptionSecret: LANE_SECRET } as ExecutionDependencies
-    const toolset = await prepareRunExecutorToolset(deps, { context, hostOutput: null, payload, ticketWork, toolPolicy })
+    const toolset = await prepareRunExecutorToolset(deps, {
+      context, hostOutput: null, payload, ticketWork, toolPolicy,
+    })
     const result = await toolset.dispatch('coding_session_wait', { role: 'reviewer' }, randomUUID())
     assert.equal(result.success, true, result.output)
     const linked = await prisma.agentTicketWork.findUniqueOrThrow({ where: { id: work.id } })

@@ -93,7 +93,8 @@ export const settleTicketDelivery = async (
       select: { id: true, status: true, errorMessage: true },
     })
     if (existing) {
-      if (!input.resumeWhenSkipped || existing.status !== 'skipped' || existing.errorMessage !== input.resumeWhenSkipped) return
+      if (!input.resumeWhenSkipped || existing.status !== 'skipped'
+        || existing.errorMessage !== input.resumeWhenSkipped) return
       deferredId = existing.id
     }
   }
