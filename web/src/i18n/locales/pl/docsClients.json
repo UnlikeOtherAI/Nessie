@@ -219,7 +219,8 @@
       "Jeśli przejmujesz nieprzypisaną rozmowę zespołu, otwórz menu osoby przypisanej i wybierz <strong>Przypisz mnie</strong>.",
       "Napisz w polu pod <strong>Odpowiedz</strong> i naciśnij <strong>Wyślij</strong>. Wpisz / , aby wstawić zapisaną odpowiedź. W e-mailu <strong>Napisz szkic z AI</strong> przygotowuje pierwszą wersję do edycji.",
       "Przełącz na <strong>Notatkę</strong>, by zostawić coś, co widzi tylko twój zespół, i naciśnij <strong>Dodaj notatkę</strong>.",
-      "Gdy sprawa jest załatwiona, naciśnij <strong>Rozwiąż</strong>. Jeśli czekasz na klienta, wybierz <strong>Czeka na klienta</strong> ze strzałki obok."
+      "Gdy sprawa jest załatwiona, naciśnij <strong>Rozwiąż</strong>. Jeśli czekasz na klienta, wybierz <strong>Czeka na klienta</strong> ze strzałki obok.",
+      "W Apple Messages for Business otwórz rozmowę z klientem i napisz odpowiedź. Przygotuj ją w skrzynce nadawczej, aby inna osoba z zespołu mogła ją sprawdzić przed wysłaniem."
     ],
     "after": [
       "Wiadomość, która nie wymaga odpowiedzi, na przykład podziękowanie, można oznaczyć z jej menu jako <strong>Nie wymaga odpowiedzi</strong>, dzięki czemu rozmowa przestaje liczyć się jako oczekująca."

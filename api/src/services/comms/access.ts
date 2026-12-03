@@ -159,16 +159,19 @@ export const loadCommsConversationAccess = async (
     || (endpoint.audience === 'team' && isAdminActor(actor)))
   const canReply = canHandle && (endpoints.every(endpoint => endpoint.audience !== null)
     || conversation.assignedUserId === actor.actor.actorId)
-    && conversation.streams.some(({ stream: { endpoint, customerAddress } }) => endpoint.status === 'active'
+    && conversation.streams.some(({ stream }) => {
+      const { endpoint, customerAddress } = stream
+      return endpoint.status === 'active'
       && (endpoint.provider === 'email'
         ? sharedMailboxIsActive(endpoint)
         : endpoint.provider === 'sms'
           ? SmsE164.safeParse(customerAddress).success && endpoint.smsAllocations[0]?.number.status === 'active'
             && endpoint.smsAllocations[0].number.routingReady && endpoint.smsAllocations[0].number.registrationReady
-          : endpoint.provider === 'web' || (endpoint.provider === 'whatsapp' && !!endpoint.whatsAppConnection?.subscribedAt)
+          : endpoint.provider === 'web' || (endpoint.provider === 'apple_business' && !stream.appleClosedAt) || (endpoint.provider === 'whatsapp' && !!endpoint.whatsAppConnection?.subscribedAt)
             // A website chat has no provider credential: an active one sends.
             || ((endpoint.provider === 'facebook' || endpoint.provider === 'instagram')
-              && endpoint.metaPageConnection?.status === 'active')))
+              && endpoint.metaPageConnection?.status === 'active'))
+    })
   const permissions = {
     canRead: true,
     canNote: canHandle,

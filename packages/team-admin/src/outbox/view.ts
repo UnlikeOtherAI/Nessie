@@ -1,3 +1,4 @@
+import { OutboxChannelSchema } from '@nessie/schemas'
 import {
   DEFAULT_SALES_STAGES, SalesStageListSchema,
   OutboxEvidenceSchema,
@@ -51,7 +52,7 @@ export const outboxItemView = (
     audiences?: OutboxSenderAudiences },
 ): OutboxItem => {
   const fromAudience = input.audiences?.get(row.emailSenderEndpointId ?? row.endpointId)
-  const channel = row.channel === 'sms' ? 'sms' : 'email'
+  const channel = OutboxChannelSchema.parse(row.channel)
   const trackingDisabledBy = outboxTrackingDisabledBy(row.endpoint.team.outboxTrackingEnabled)
   const sentBack = mark(row.sentBackAt, row.sentBackByUserId, input.names)
   const relationship = row.salesRelationship

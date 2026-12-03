@@ -70,13 +70,14 @@ export const commsEndpointRecord = (
   const role = endpoint.grants[0]?.role ?? null
   const meta = endpoint.provider === 'facebook' || endpoint.provider === 'instagram'
   const web = endpoint.provider === 'web'
+  const apple = endpoint.provider === 'apple_business'
   // An SMS endpoint's sender is its current number, ready to send exactly when a conversation's reply is.
   const number = endpoint.smsAllocations[0]?.number
   const senderActive = meta
     ? endpoint.metaPageConnection?.status === 'active'
     : endpoint.provider === 'sms'
       ? number?.status === 'active' && number.routingReady && number.registrationReady
-      : web || (endpoint.provider === 'whatsapp' && !!endpoint.whatsAppConnection?.subscribedAt) || (endpoint.provider === 'email' && sharedMailboxIsActive(endpoint))
+      : apple || web || (endpoint.provider === 'whatsapp' && !!endpoint.whatsAppConnection?.subscribedAt) || (endpoint.provider === 'email' && sharedMailboxIsActive(endpoint))
   const manages = (endpoint.audience === 'team' && viewer.isAdmin) || role === 'manager' && (viewer.isAdmin || endpoint.audience !== null || web || (endpoint.provider === 'email' && endpoint.grantRequired))
   const source = sourceConnection(endpoint, senderActive)
   return {
@@ -94,7 +95,7 @@ export const commsEndpointRecord = (
       && senderActive
       && (endpoint.audience === 'team' || role === 'responder' || role === 'manager'),
     // A website chat has nothing to fetch: its visitors write to the store.
-    canSync: !web && endpoint.provider !== 'whatsapp' && senderActive && manages,
+    canSync: !web && !apple && endpoint.provider !== 'whatsapp' && senderActive && manages,
     canManage: manages,
     historyComplete: endpoint.historyCompleteAt !== null,
     historyTruncated: endpoint.historyTruncated,
@@ -108,9 +109,9 @@ export const commsEndpointRecord = (
     lastSyncedAt: endpoint.lastSyncedAt?.toISOString() ?? null,
     repliesEnabled: endpoint.status === 'active',
     // A shared personal number's channel handed its connection to the Team channel, so it has none to disconnect.
-    canDisconnect: (meta || (endpoint.provider === 'email' && (endpoint.grantRequired || sharedGmail(endpoint)))
+    canDisconnect: (apple || meta || (endpoint.provider === 'email' && (endpoint.grantRequired || sharedGmail(endpoint)))
       || (endpoint.provider === 'whatsapp' && endpoint.whatsAppConnection !== null)) && manages,
-    canManageAgents: (meta || web || endpoint.provider === 'email' || (endpoint.provider === 'whatsapp' && endpoint.audience === 'team' && senderActive)) && manages && endpoint.status !== 'disconnected',
+    canManageAgents: (apple || meta || web || endpoint.provider === 'email' || (endpoint.provider === 'whatsapp' && endpoint.audience === 'team' && senderActive)) && manages && endpoint.status !== 'disconnected',
     connection: source,
     roomChannelId: endpoint.roomChannelId,
     commentsAllowed: (endpoint.provider === 'facebook' || endpoint.provider === 'instagram')

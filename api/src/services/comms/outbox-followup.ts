@@ -41,7 +41,7 @@ export const prepareHumanOutboxFollowup = async (
     if (!stream || stream.endpointId !== link.stream.endpointId) throw changed()
     const { endpoint } = stream
     const channel = endpoint.provider
-    if (endpoint.teamId !== teamId || endpoint.status !== 'active' || (channel !== 'sms' && channel !== 'email')) {
+    if (endpoint.teamId !== teamId || endpoint.status !== 'active' || (channel !== 'sms' && channel !== 'email' && channel !== 'apple_business')) {
       throw unavailable()
     }
     if (channel === 'email' && (endpoint.mailboxConnection?.status !== 'active'

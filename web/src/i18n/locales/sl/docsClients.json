@@ -219,7 +219,8 @@
       "Če prevzemate nedodeljen pogovor ekipe, odprite meni dodeljevalca in izberite <strong>Dodeli meni</strong>.",
       "Napišite v polje pod <strong>Odgovor</strong> in pritisnite <strong>Pošlji</strong>. Vnesite / za vstavljanje shranjenega odgovora. Pri e-pošti <strong>Osnutek z UI</strong> napiše prvo različico, ki jo lahko uredite.",
       "Preklopite na <strong>Opombo</strong>, če želite pustiti nekaj, kar vidi samo vaša ekipa, in pritisnite <strong>Dodaj opombo</strong>.",
-      "Ko je opravljeno, pritisnite <strong>Razreši</strong>. Če čakate na stranko, izberite <strong>Čakam na stranko</strong> s puščice ob njem."
+      "Ko je opravljeno, pritisnite <strong>Razreši</strong>. Če čakate na stranko, izberite <strong>Čakam na stranko</strong> s puščice ob njem.",
+      "V storitvi Apple Messages for Business odprite pogovor s stranko in napišite odgovor. Pripravite ga v odhodni pošti, da ga lahko sodelavec pred pošiljanjem pregleda."
     ],
     "after": [
       "Sporočilo, ki ne potrebuje odgovora, na primer zahvalo, lahko v svojem meniju označite z <strong>Odgovor ni potreben</strong>, zato pogovor preneha šteti kot čakajoč."

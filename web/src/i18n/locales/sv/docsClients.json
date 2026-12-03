@@ -219,7 +219,8 @@
       "Om du tar över en otilldelad teamkonversation öppnar du menyn för ansvarig och väljer <strong>Tilldela till mig</strong>.",
       "Skriv i rutan under <strong>Svar</strong> och tryck på <strong>Skicka</strong>. Skriv / för att infoga ett sparat svar. På e-post skriver <strong>Skriv utkast med AI</strong> en första version åt dig att redigera.",
       "Byt till <strong>Anteckning</strong> för att lämna något som bara ditt team ser, och tryck på <strong>Lägg till anteckning</strong>.",
-      "När det är klart trycker du på <strong>Lös</strong>. Om du väntar på kunden väljer du <strong>Väntar på kunden</strong> från pilen bredvid."
+      "När det är klart trycker du på <strong>Lös</strong>. Om du väntar på kunden väljer du <strong>Väntar på kunden</strong> från pilen bredvid.",
+      "Öppna kundens konversation i Apple Messages for Business och skriv ett svar. Lägg svaret i utkorgen om en kollega ska granska det innan det skickas."
     ],
     "after": [
       "Ett meddelande som inte behöver något svar, till exempel ett tack, kan markeras <strong>Inget svar behövs</strong> från dess meny, så att konversationen slutar räknas som väntande."

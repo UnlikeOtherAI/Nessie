@@ -191,7 +191,7 @@ const OutboxText = ({ editable, item, onChange, who }: PartProps) => {
             />
           </FormField>
           <span className="text-right text-xs tabular-nums text-[color:var(--tx3)]">
-            {t('message.smsLength', { count: characters, parts: Math.max(1, Math.ceil(characters / SMS_SEGMENT)) })}
+            {item.channel === 'sms' ? t('message.smsLength', { count: characters, parts: Math.max(1, Math.ceil(characters / SMS_SEGMENT)) }) : characters + ' / 3000'}
           </span>
         </div>
       ) : (
