@@ -225,9 +225,9 @@ const ticketSessions = async (
     // agent, released when the work left, or closed in the heartbeat intake (T5) â€” and stays out.
     if (!recorded.includes(session.sessionId) && !origins[session.sessionId] && role && session.status !== 'closed') {
       const live = await appendTicketWorkSession(prisma, {
-        executorId: scope.executorId, actorUserId: scope.actorUserId, contextId: scope.contextId,
+        executorId: scope.executorId, agentId: scope.agentId, actorUserId: scope.actorUserId, contextId: scope.contextId,
         ...(role === 'reviewer' ? { role } : {}), sessionId: session.sessionId, workId: scope.workId,
-      })
+      }, 'report')
       if (!live) continue
       recorded.push(session.sessionId)
       roles.set(session.sessionId, role)
@@ -283,11 +283,11 @@ export const ticketWorkCodingObserver = (prisma: PrismaClient, scope: TicketWork
   toolName: CodingSessionToolName, args: Record<string, unknown>, body: Record<string, unknown>,
 ): Promise<DeliveryResult | void> => {
   const sessionId = typeof body.sessionId === 'string' ? body.sessionId
-    : typeof args.sessionId === 'string' ? args.sessionId : null
+    : toolName !== CODING_SESSION_TOOL_NAMES.start && typeof args.sessionId === 'string' ? args.sessionId : null
   if (toolName === CODING_SESSION_TOOL_NAMES.start && sessionId) {
     const role = args.role === 'reviewer' ? { role: 'reviewer' as const } : {}
     const live = await appendTicketWorkSession(prisma, {
-      executorId: scope.executorId, actorUserId: scope.actorUserId, contextId: scope.contextId,
+      executorId: scope.executorId, agentId: scope.agentId, actorUserId: scope.actorUserId, contextId: scope.contextId,
       ...role, sessionId, workId: scope.workId,
       ...(typeof body.totalCostUsd === 'number' ? { totalCostUsd: body.totalCostUsd } : {}),
     })

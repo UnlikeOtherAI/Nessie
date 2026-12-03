@@ -2,8 +2,8 @@ import assert from 'node:assert/strict'
 import { createHash, randomUUID } from 'node:crypto'
 import { PrismaClient } from '@prisma/client'
 import {
-  closeTicketWorkSessionsInTransaction, createExecutorCommand,
-  pollExecutorCommand, recordExecutorCommandReceipt, ticketWorkSessionOriginsOf,
+  assertExecutorMcpCallPayload, closeTicketWorkSessionsInTransaction, createExecutorCommand,
+  pollExecutorCommand, recordExecutorCommandReceipt, ticketWorkSessionOriginsOf, ticketWorkStartReceiptsOf,
 } from '@nessie/executor-manage'
 import { canonicalExecutorJson, RunExecuteJobPayloadSchema } from '@nessie/schemas'
 import { assignProjectTask } from '@nessie/team-admin'
@@ -18,7 +18,20 @@ import { deleteLocalAppsLane, LANE_SECRET, localAppsToolPolicy, seedLocalAppsExe
 import { drainTicketJobs, move, newTask, seedTicketWork } from './ticket-work-fixture.js'
 import { runDatabaseTest } from './support.js'
 
-runDatabaseTest('a local Computer completes a dispatched ticket start across reassignment', async () => {
+type LocalStart = {
+  acknowledge: () => Promise<void>
+  assign: () => Promise<void>
+  body: { sessionId: string; status: string; totalCostUsd: number }
+  closes: (id: string) => Promise<{ ownerKey: string; reason: string }[]>
+  editorId: string
+  executorId: string
+  expectAccessRefused: () => Promise<void>
+  observe: ReturnType<typeof ticketWorkCodingObserver>
+  prisma: PrismaClient
+  scope: Parameters<typeof ticketWorkCodingObserver>[1]
+}
+
+const withDispatchedStart = async (check: (start: LocalStart) => Promise<void>) => {
   const prisma = new PrismaClient()
   const s = await seedTicketWork(prisma)
   const executorId = randomUUID()
@@ -67,6 +80,36 @@ runDatabaseTest('a local Computer completes a dispatched ticket start across rea
     await receipt('accepted')
     await receipt('started')
 
+    const closes = (id: string) => prisma.executorCodingSessionCloseRequest.findMany({
+      where: { executorId, sessionId: id }, select: { ownerKey: true, reason: true },
+    })
+    const assign = async () => {
+      const assigned = await assignProjectTask(prisma, { taskId: task.id, organizationId: s.organizationId,
+        assigneeUserId: s.editorId, actorContext: s.actorContext })
+      assert.ok(assigned && !('error' in assigned))
+    }
+    const body = { sessionId, status: 'working', totalCostUsd: 0.25 }
+    const result = { success: true, content: [{ type: 'text', text: JSON.stringify(body) }] }
+    const digest = createHash('sha256').update(canonicalExecutorJson(result)).digest('hex')
+    const ack = { commandId, occurredAt: new Date().toISOString(), resultDigest: `sha256:${digest}`,
+      state: 'result_acknowledged' }
+    const acknowledge = () => recordExecutorCommandReceipt(prisma, LANE_SECRET, executorId, ack, result)
+    const expectAccessRefused = () => assert.rejects(assertExecutorMcpCallPayload(prisma, binding.id, {
+      ...request, args: { server: 'coding-sessions', tool: 'session_status', arguments: { sessionId } },
+    }, payload.actorContext))
+    await check({ acknowledge, assign, body, closes, editorId: s.editorId, executorId,
+      expectAccessRefused, observe, prisma, scope })
+  } finally {
+    try {
+      await deleteLocalAppsLane(prisma, { executorId, organizationId: s.organizationId, runIds })
+      await s.cleanup()
+    } finally { await prisma.$disconnect() }
+  }
+}
+
+runDatabaseTest('a local Computer completes a dispatched ticket start after reassignment', () =>
+  withDispatchedStart(async ({ acknowledge, assign, body, closes, editorId, executorId, observe, prisma, scope }) => {
+    const { sessionId } = body
     // The other ordering: a start lands after the teardown caller read an empty list, before it takes the work lock.
     const earlier = randomUUID()
     const work = () => prisma.agentTicketWork.findUniqueOrThrow({ where: { id: scope.workId } })
@@ -74,24 +117,12 @@ runDatabaseTest('a local Computer completes a dispatched ticket start across rea
       const snapshot = await tx.agentTicketWork.findUniqueOrThrow({ where: { id: scope.workId } })
       assert.deepEqual(snapshot.sessionIds, [])
       await observe('coding_session_start', {}, { sessionId: earlier })
-      await closeTicketWorkSessionsInTransaction(tx, [snapshot], 'ticket_left_flow', s.editorId)
-    })
-    const closes = (id: string) => prisma.executorCodingSessionCloseRequest.findMany({
-      where: { executorId, sessionId: id }, select: { ownerKey: true, reason: true },
+      await closeTicketWorkSessionsInTransaction(tx, [snapshot], 'ticket_left_flow', editorId)
     })
     const expectedClose = [{ ownerKey: scope.ownerKey, reason: 'ticket_left_flow' }]
     assert.deepEqual(await closes(earlier), expectedClose)
-
-    const assigned = await assignProjectTask(prisma, { taskId: task.id, organizationId: s.organizationId,
-      assigneeUserId: s.editorId, actorContext: s.actorContext })
-    assert.ok(assigned && !('error' in assigned))
+    await assign()
     assert.equal((await work()).status, 'cancelled')
-
-    const body = { sessionId, status: 'working', totalCostUsd: 0.25 }
-    const result = { success: true, content: [{ type: 'text', text: JSON.stringify(body) }] }
-    const ack = { commandId, occurredAt: new Date().toISOString(), resultDigest: `sha256:${createHash('sha256').update(canonicalExecutorJson(result)).digest('hex')}`,
-      state: 'result_acknowledged' }
-    const acknowledge = () => recordExecutorCommandReceipt(prisma, LANE_SECRET, executorId, ack, result)
     await acknowledge()
     // The receipt alone must close the session, even if nobody is still waiting on this command.
     assert.deepEqual(await closes(sessionId), expectedClose)
@@ -103,13 +134,49 @@ runDatabaseTest('a local Computer completes a dispatched ticket start across rea
     assert.equal(Number(ended.costUsd), 0.25)
     const origin = ticketWorkSessionOriginsOf(ended.sessionOrigins)[sessionId]
     assert.deepEqual([origin?.executorId, origin?.actorUserId, origin?.contextId, origin?.role],
-      [executorId, s.editorId, scope.contextId, 'reviewer'])
+      [executorId, editorId, scope.contextId, 'reviewer'])
     assert.deepEqual(await closes(sessionId), expectedClose)
     assert.equal(await prisma.executorCodingSessionCloseRequest.count({ where: { executorId, sessionId: null } }), 0)
-  } finally {
-    try {
-      await deleteLocalAppsLane(prisma, { executorId, organizationId: s.organizationId, runIds })
-      await s.cleanup()
-    } finally { await prisma.$disconnect() }
-  }
-})
+  }))
+
+runDatabaseTest('a local start receipt survives worker loss before ticket reassignment', () =>
+  withDispatchedStart(async ({ acknowledge, assign, body, closes, editorId, executorId, expectAccessRefused, prisma, scope }) => {
+    const { sessionId } = body
+    const work = () => prisma.agentTicketWork.findUniqueOrThrow({ where: { id: scope.workId } })
+    await acknowledge()
+    await acknowledge()
+    const active = await work()
+    assert.equal(active.status, 'active')
+    assert.deepEqual(active.sessionIds, [])
+    assert.equal(ticketWorkSessionOriginsOf(active.sessionOrigins)[sessionId], undefined)
+    const receipt = ticketWorkStartReceiptsOf(active.sessionOrigins)[sessionId]
+    assert.ok(receipt && !receipt.released)
+    assert.deepEqual([receipt.origin.executorId, receipt.origin.actorUserId, receipt.origin.contextId],
+      [executorId, editorId, scope.contextId])
+    await expectAccessRefused()
+    assert.deepEqual(await closes(sessionId), [])
+
+    await assign()
+    const expectedClose = [{ ownerKey: scope.ownerKey, reason: 'ticket_left_flow' }]
+    assert.deepEqual(await closes(sessionId), expectedClose)
+    await acknowledge()
+    const ended = await work()
+    assert.equal(ended.status, 'cancelled')
+    assert.deepEqual(ended.sessionIds, [])
+    assert.equal(ticketWorkSessionOriginsOf(ended.sessionOrigins)[sessionId], undefined)
+    assert.deepEqual(ticketWorkStartReceiptsOf(ended.sessionOrigins)[sessionId], { ...receipt, released: true })
+    assert.deepEqual(await closes(sessionId), expectedClose)
+    assert.equal(Number(ended.costUsd), body.totalCostUsd)
+  }))
+
+runDatabaseTest('the original worker observes a pending start with its reviewer role exactly once', () =>
+  withDispatchedStart(async ({ acknowledge, body, observe, prisma, scope }) => {
+    await acknowledge()
+    await observe('coding_session_start', { role: 'reviewer' }, body)
+    await Promise.all([acknowledge(), observe('coding_session_start', { role: 'reviewer' }, { ...body, replayed: true })])
+    const work = await prisma.agentTicketWork.findUniqueOrThrow({ where: { id: scope.workId } })
+    assert.deepEqual(work.sessionIds, [body.sessionId])
+    assert.equal(ticketWorkStartReceiptsOf(work.sessionOrigins)[body.sessionId], undefined)
+    assert.equal(ticketWorkSessionOriginsOf(work.sessionOrigins)[body.sessionId]?.role, 'reviewer')
+    assert.equal(Number(work.costUsd), body.totalCostUsd)
+  }))
