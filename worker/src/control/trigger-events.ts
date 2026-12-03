@@ -1,10 +1,10 @@
-import type { HumanAuthorityAdmission } from '@nessie/runtime'
 import { channelInTeamWhere, selectedTeamIdOf, workflowInstallationInTeamWhere } from '@nessie/db'
 import type { PrismaClient } from '@prisma/client'
-import { isJsonRecord } from '@nessie/runtime'
+import { isJsonRecord, QueueRetryAfterError, type HumanAuthorityAdmission } from '@nessie/runtime'
 import { EmailTriggerSourceSchema, type TriggerEventDispatchJobPayload } from '@nessie/schemas'
 import { readMailArrivalRouting, mailArrivalRoutingAllowsTrigger } from './mail-automation-routing.js'
 import { queueTriggerRun } from './trigger-run.js'
+import { TriggerLaunchOriginError } from './trigger-origin.js'
 import { queueWorkflowTriggerRun } from './workflow-trigger-run.js'
 import { EMAIL_RECEIVED_EVENT_TYPE } from './comms-arrival-triggers.js'
 import { canReceiveEmailArrival, loadEmailArrivalOwner } from './comms-arrival-access.js'
@@ -40,6 +40,7 @@ export const dispatchEventTriggers = async (
   input: TriggerEventDispatchJobPayload,
   emailArrivalReadDeps: EmailArrivalReadDeps = {},
   humanAuthorityAdmission?: HumanAuthorityAdmission,
+  queueJobId?: string,
 ): Promise<void> => {
   const isMailArrival = input.eventType === EMAIL_RECEIVED_EVENT_TYPE
   const mail = isMailArrival && input.actorContext.actor.actorType === 'user'
@@ -67,6 +68,13 @@ export const dispatchEventTriggers = async (
       enabled: true,
       status: 'active',
       type: 'event',
+      eventName: null,
+      // An old event cannot exercise authority granted by a later edit. Old
+      // queue rows lack an immutable acceptance time and can use only unchanged triggers.
+      ...(input.acceptedAt ? { AND: [{ OR: [
+        { visibilityChangedAt: null },
+        { visibilityChangedAt: { lt: new Date(input.acceptedAt) } },
+      ] }] } : { visibilityChangedAt: null }),
       OR: [
         {
           targetChannel: {
@@ -129,6 +137,19 @@ export const dispatchEventTriggers = async (
     organizationId: input.actorContext.tenant.organizationId, teamId: mail.teamId,
     userId: mail.ownerUserId }, emailArrivalReadDeps) : null
   const approvedAddresses = new Set([...scoped.values()].filter(watch => watch?.approved).map(watch => watch!.address))
+  let failure: { error: unknown } | undefined
+  const dispatchMatch = async (dispatch: () => Promise<void>): Promise<void> => {
+    try {
+      await dispatch()
+    } catch (error) {
+      // The agent dispatcher has already settled this match as a terminal
+      // delivery and written trigger health. Other matches still own the event.
+      if (error instanceof TriggerLaunchOriginError) return
+      if (!failure || error instanceof QueueRetryAfterError && !(failure.error instanceof QueueRetryAfterError)) {
+        failure = { error }
+      }
+    }
+  }
   for (const trigger of triggers) {
     if (routing && !mailArrivalRoutingAllowsTrigger(routing, trigger)) continue
     if (mail && !(await canReceiveEmailArrival(prisma, {
@@ -155,55 +176,44 @@ export const dispatchEventTriggers = async (
       ? fact.normal && fact.from === watch.address
       : !fact.normal || !fact.from || !approvedAddresses.has(fact.from)) : [input.payload]
     for (const receiptPayload of receiptPayloads) {
-    const suffix = receiptPayload['source'] === 'mailbox' && facts ? `:uid:${String(receiptPayload['uidFrom'])}` : ''
-    const dedupeKey = input.dedupeKey ? `event:${trigger.id}:${input.dedupeKey}${suffix}` : undefined
-    const payload = {
-      eventType: input.eventType,
-      ...receiptPayload,
-      ...(watch?.approved ? { emailReplyScopeHash: watch.scopeHash } : {}),
-    }
+      const suffix = receiptPayload['source'] === 'mailbox' && facts ? `:uid:${String(receiptPayload['uidFrom'])}` : ''
+      const dedupeKey = input.dedupeKey ? `event:${trigger.id}:${input.dedupeKey}${suffix}`
+        : queueJobId ? `event-job:${trigger.id}:${queueJobId}${suffix}` : undefined
+      const payload = {
+        ...receiptPayload,
+        eventType: input.eventType,
+        ...(watch?.approved ? { emailReplyScopeHash: watch.scopeHash } : {}),
+      }
 
-    if (trigger.workflowInstallation) {
-      await queueWorkflowTriggerRun(prisma, {
+      const { agent, agentId, targetChannelId, targetThreadId, workflowInstallation } = trigger
+      if (workflowInstallation) {
+        await dispatchMatch(() => queueWorkflowTriggerRun(prisma, {
+          dedupeKey,
+          payload,
+          source: input.source,
+          trigger: { id: trigger.id, type: trigger.type, workflowInstallation },
+        }))
+        continue
+      }
+      if (!agentId || !agent || !targetChannelId || !targetThreadId) continue
+
+      await dispatchMatch(() => queueTriggerRun(prisma, {
+        humanAuthorityAdmission,
+        emailArrivalReadDeps,
         dedupeKey,
         payload,
         source: input.source,
         trigger: {
+          agent,
+          agentId,
+          config: trigger.config,
           id: trigger.id,
+          targetChannelId,
+          targetThreadId,
           type: trigger.type,
-          workflowInstallation: trigger.workflowInstallation,
         },
-      })
-      continue
-    }
-
-    if (!trigger.agentId || !trigger.agent || !trigger.targetChannelId || !trigger.targetThreadId) {
-      continue
-    }
-
-    const targetChannelId = trigger.targetChannelId
-    const targetThreadId = trigger.targetThreadId
-    const agentId = trigger.agentId
-    const agent = trigger.agent
-
-    await queueTriggerRun(prisma, {
-    humanAuthorityAdmission,
-      emailArrivalReadDeps,
-      dedupeKey,
-      payload,
-      source: input.source,
-      trigger: {
-        agent,
-        agentId,
-        // Its prompt and launch origin, as every other fire path passes them;
-        // dropping it ran every event trigger on the generic kickoff.
-        config: trigger.config,
-        id: trigger.id,
-        targetChannelId,
-        targetThreadId,
-        type: trigger.type,
-      },
-    })
+      }))
     }
   }
+  if (failure) throw failure.error
 }

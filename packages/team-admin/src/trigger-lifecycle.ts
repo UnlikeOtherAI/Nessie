@@ -121,7 +121,7 @@ export const listAgentTriggers = async (
  * scope in one snapshot, as the delivery history does.
  */
 export const listDoneAgentTriggers = async (
-  prisma: PrismaClient,
+  prisma: PrismaClient | Prisma.TransactionClient,
   agentId: string,
   holder: AgentTriggerHolder,
   query: AgentDoneTriggerListQuery,
@@ -140,14 +140,17 @@ export const listDoneAgentTriggers = async (
     { createdAt: cursor.createdAt, id: backward ? { gt: cursor.id } : { lt: cursor.id } },
   ] } : {}
   const limit = resolvePageLimit(query.limit)
-  const [total, rows] = await prisma.$transaction([
-    prisma.agentTrigger.count({ where }),
-    prisma.agentTrigger.findMany({
+  const readPage = (tx: Prisma.TransactionClient) => Promise.all([
+    tx.agentTrigger.count({ where }),
+    tx.agentTrigger.findMany({
       where: { AND: [where, boundary] },
       take: limit + 1,
       orderBy: [{ createdAt: backward ? 'asc' : 'desc' }, { id: backward ? 'asc' : 'desc' }],
     }),
-  ], { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead })
+  ])
+  const [total, rows] = '$transaction' in prisma
+    ? await prisma.$transaction(readPage, { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead })
+    : await readPage(prisma)
   const page = buildPage({ rows, total, limit, direction: query.direction, hasCursor: Boolean(cursor) })
   return {
     data: page.data.map((trigger) => mapTriggerRecord(trigger, TRIGGER_ADMIN_AUDIENCE)),

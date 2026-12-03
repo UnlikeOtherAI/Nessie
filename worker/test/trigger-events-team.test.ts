@@ -4,7 +4,7 @@ import test from 'node:test'
 
 import type { PrismaClient } from '@prisma/client'
 import { channelInTeamWhere, workflowInstallationInTeamWhere } from '@nessie/db'
-import type { TriggerEventDispatchJobPayload } from '@nessie/schemas'
+import { TriggerEventDispatchJobPayloadSchema, type TriggerEventDispatchJobPayload } from '@nessie/schemas'
 
 import { dispatchEventTriggers } from '../src/control/trigger-events.js'
 
@@ -60,4 +60,62 @@ test('ordinary events still enter workflow-only trigger admission without a mail
     tenant: { organizationId, teamId },
   }, dedupeKey: null, eventType: 'deal.won', payload: {}, source: 'test' } as TriggerEventDispatchJobPayload)
   assert.equal(workflowAdmissions, 1, 'ordinary workflow triggers retain their normal installation admission')
+})
+
+test('a terminal match leaves later matches eligible and an unkeyed queue job keeps its receipt key', async () => {
+  const organizationId = randomUUID()
+  const teamId = randomUUID()
+  const channelId = randomUUID()
+  const threadId = randomUUID()
+  const brokenId = randomUUID()
+  const workflowId = randomUUID()
+  const jobId = randomUUID()
+  const acceptedAt = '2026-12-03T10:30:00.000Z'
+  const failures: Array<{ triggerId: string; dedupeKey: string; status: string }> = []
+  const workflowReads: string[] = []
+  let where: unknown
+  const prisma = {
+    agentTrigger: { findMany: async (args: { where: unknown }) => {
+      where = args.where
+      return [{
+        id: brokenId, type: 'event', agentId: randomUUID(), targetChannelId: channelId, targetThreadId: threadId,
+        agent: { agentKind: 'shared', organizationId, projectId: null, teamId },
+        config: { events: ['deal.won'], createdByUserId: randomUUID() }, workflowInstallation: null,
+      }, {
+        id: workflowId, type: 'event', agentId: null, targetChannelId: null, targetThreadId: null, agent: null,
+        config: { events: ['deal.won'] }, workflowInstallation: {
+          id: randomUUID(), organizationId, teamId, projectId: null, channelId: null, status: 'active', active: true,
+        },
+      }]
+    } },
+    thread: { findUnique: async () => ({ channelId, channel: { organizationId, deletedAt: null } }) },
+    agentBinding: { findFirst: async () => ({ id: randomUUID() }) },
+    agentTriggerDelivery: {
+      findFirst: async ({ where: filter }: { where: { triggerId: string; dedupeKey: string } }) => {
+        if (filter.triggerId === brokenId) return failures[0] ?? null
+        workflowReads.push(filter.dedupeKey)
+        return { workflowRuns: [{ id: randomUUID() }] }
+      },
+      create: async ({ data }: { data: (typeof failures)[number] }) => { failures.push(data) },
+    },
+    $transaction: async () => null,
+  } as unknown as PrismaClient
+  const input = TriggerEventDispatchJobPayloadSchema.parse({
+    acceptedAt, actorContext: {
+      actionContext: { requestId: randomUUID() }, actor: { actorId: randomUUID(), actorType: 'user' },
+      tenant: { organizationId, teamId },
+    }, eventType: 'deal.won', payload: {}, source: 'test',
+  })
+
+  await dispatchEventTriggers(prisma, input, {}, undefined, jobId)
+  await dispatchEventTriggers(prisma, input, {}, undefined, jobId)
+
+  assert.equal(failures.length, 1)
+  assert.equal(failures[0]?.status, 'failed')
+  assert.equal(failures[0]?.dedupeKey, `event-job:${brokenId}:${jobId}`)
+  assert.deepEqual(workflowReads, Array(2).fill(`event-job:${workflowId}:${jobId}`))
+  assert.deepEqual((where as { AND: unknown }).AND, [{ OR: [
+    { visibilityChangedAt: null },
+    { visibilityChangedAt: { lt: new Date(acceptedAt) } },
+  ] }])
 })

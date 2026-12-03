@@ -429,7 +429,7 @@ subscribe(
   'trigger.event.dispatch',
   async (job) => {
     const payload = TriggerEventDispatchJobPayloadSchema.parse(job.payload)
-    await dispatchEventTriggers(prisma, payload, {}, deps.humanAuthorityAdmission)
+    await dispatchEventTriggers(prisma, payload, {}, deps.humanAuthorityAdmission, job.id)
   },
   {
     signal: abortSignal,

@@ -26,10 +26,10 @@ by a client (`trigger-config-identity.ts`). There is no `visibility` column.
 - A second stored fact could disagree with the identity a fire really uses. A
   trigger that reads as team-wide while running as somebody is the failure this
   standard exists to prevent, so the two cannot be told apart by construction.
-- Nothing is migrated. A schedule saved before this existed already carries its
-  creator, so it reads as theirs at once.
+- Existing trigger visibility is derived from the saved identity. A schedule
+  that already carries its creator reads as theirs at once.
 
-The rule is written twice in `packages/team-admin/src/trigger-visibility.ts`,
+The rule is written twice in `packages/db/src/trigger-visibility.ts`,
 once for a row in hand (`triggerVisibilityOf`, `privateTriggerOwnerOf`,
 `isTriggerVisibleTo`) and once for the database (`teamTriggerWhere`,
 `visibleTriggerWhere`), because a list filters on the server. The database arm
@@ -94,6 +94,17 @@ for a team-wide one. `POST /api/agents/:agentId/triggers` takes
 - The change needs a person: a token or an unattended agent is refused. It is
   audited as `trigger.updated` with the new `visibility`.
 
+Each delivery keeps the audience it had when it was recorded. Sharing a trigger
+keeps its earlier private payloads and run links visible only to their original
+owner, while that owner can still open the trigger. History, its counts, run
+activity and a replayed Run request all check that audience. Legacy receipts
+with a provable audience keep it. Receipts whose audience cannot be recovered
+stay hidden.
+
+Health alerts for a private trigger go only to its owner, including on a shared
+agent. Delivery and the bell recheck who may read the trigger. A queued alert
+from before an ownership change expires with that authorization.
+
 ## Firing
 
 Every unattended fire builds its identity in one place,
@@ -113,6 +124,10 @@ Every unattended fire builds its identity in one place,
 - **Team-wide webhook and event:** hosted dispatch checks the payer's standing
   before queueing. Run startup verifies that standing again through
   `prepareConfiguredMachineAuthority`.
+- An open event uses its original acceptance time. A visibility change
+  disqualifies events already queued for that trigger. Each matching trigger
+  gets the event's own receipt key, including events published without a caller
+  key, and a terminal failure in one match leaves the other matches eligible.
 - **A press of Run** (`POST /api/triggers/:triggerId/fire`) is a person's own
   live act and runs as the person who pressed it. Only the owner can press a
   private trigger's.
