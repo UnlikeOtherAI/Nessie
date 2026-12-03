@@ -285,8 +285,10 @@ const assertInactiveAssignmentRules = async (context) => {
     const ticketPage = await open(context, `scenario=details&work=${state}`)
     const ticket = ticketPage.getByRole('dialog', { name: 'Task details' })
     const boardPage = await open(context, `scenario=card&work=${state}`)
-    const column = boardPage.getByTestId('column-starts-work')
-    for (const [surfaceName, surface] of [['ticket', ticket], ['board column', column]]) {
+    const listPage = await open(context, `scenario=list&work=${state}`)
+    const card = boardPage.locator('[data-kanban-card]').filter({ hasText: 'Speed up checkout for large carts' })
+    const row = listPage.locator('[data-board-list-item]').filter({ hasText: 'Speed up checkout for large carts' })
+    for (const [surfaceName, surface] of [['ticket', ticket], ['board card', card], ['list row', row]]) {
       const rule = surface.getByText(label, { exact: true })
       await rule.waitFor({ timeout: 10_000 }).catch((error) => {
         throw new Error(`${state}: ${surfaceName} must show ${label}`, { cause: error })
@@ -296,13 +298,21 @@ const assertInactiveAssignmentRules = async (context) => {
       assert.equal(await icon.getAttribute('aria-hidden'), 'true')
       assert.match(await icon.getAttribute('class'), /--danger-text/)
     }
-    await column.getByLabel(label, { exact: true }).waitFor()
+    for (const siblings of [
+      boardPage.locator('[data-kanban-card]').filter({ hasText: 'Sibling without an assignment rule' }),
+      listPage.locator('[data-board-list-item]').filter({ hasText: 'Sibling without an assignment rule' }),
+    ]) {
+      await siblings.waitFor()
+      assert.equal(await siblings.getByTestId('inactive-assignment-rule').count(), 0)
+    }
     await ticket.locator('#task-assignee').getByText('Perf agent', { exact: true }).waitFor()
-    await boardPage.locator('[data-kanban-card]').getByText('Perf agent', { exact: true }).waitFor()
+    await card.getByText('Perf agent', { exact: true }).waitFor()
+    await row.getByText('Perf agent', { exact: true }).waitFor()
     assert.equal(await ticket.getByTestId('ticket-work-chip').count(), 0)
     assert.equal(await boardPage.getByTestId('ticket-work-card-dot').count(), 0)
     await ticketPage.close()
     await boardPage.close()
+    await listPage.close()
   }
 }
 
