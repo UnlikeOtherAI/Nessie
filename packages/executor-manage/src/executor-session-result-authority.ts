@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto'
 import type { Prisma } from '@prisma/client'
-import { canonicalExecutorJson, CODING_MODEL_UNAVAILABLE, CODING_MODEL_UNAVAILABLE_MESSAGE, ExecutorManagedSessionEvidenceSchema,
+import { canonicalExecutorJson, CODING_MODEL_UNAVAILABLE, CODING_MODEL_UNAVAILABLE_MESSAGE,
+  ExecutorManagedSessionEvidenceSchema,
   executorCodingSessionResultScope, executorManagedSessionEvidenceInput } from '@nessie/schemas'
 import type { EncryptionKeyRingInput } from '@nessie/runtime'
 import { decryptExecutorCommandJson } from './executor-command-codec.js'

@@ -169,7 +169,8 @@ export const NewSessionDialog = (
             </p> : null}
           </FormField>
           {efforts.length || effort ? <FormField id="dev-new-session-effort" label={t('newSession.effort')}>
-            <Select disabled={!editable} value={effort} onChange={(event) => setEffort(event.target.value as typeof effort)}>
+            <Select disabled={!editable} value={effort}
+              onChange={(event) => setEffort(event.target.value as typeof effort)}>
               <option value="">{t('newSession.providerDefault')}</option>
               {effort && !efforts.some(row => row.level === effort)
                 ? <option disabled value={effort}>{t(`newSession.efforts.${effort}`)}</option> : null}

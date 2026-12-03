@@ -16,7 +16,9 @@ const elapsed = (startedAt: string | null | undefined, locale: string, now: numb
   return new Intl.NumberFormat(locale, { style: 'unit', unit, unitDisplay: 'short' }).format(value)
 }
 
-export const DevSessionLabel = ({ task, now, showIcon = false }: { task: DevTask; now: number; showIcon?: boolean }) => {
+export const DevSessionLabel = ({ task, now, showIcon = false }: {
+  task: DevTask; now: number; showIcon?: boolean
+}) => {
   const { t, i18n } = useTranslation('dev')
   const { t: executor } = useTranslation('executors')
   const locale = i18n.resolvedLanguage ?? i18n.language
