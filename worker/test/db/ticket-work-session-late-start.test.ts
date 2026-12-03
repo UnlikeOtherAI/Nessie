@@ -3,11 +3,11 @@ import { createHash, randomUUID } from 'node:crypto'
 import { PrismaClient } from '@prisma/client'
 import {
   assertExecutorMcpCallPayload, closeTicketWorkSessionsInTransaction, createExecutorCommand,
-  localTicketCodingBindingAvailable, pollExecutorCommand, recordExecutorCommandReceipt,
+  localTicketCodingBindingAvailable, pollExecutorCommand, recordExecutorCommandReceipt, requestExecutorCommandCancellation,
   ticketWorkSessionOriginsOf, ticketWorkStartReceiptsOf,
 } from '@nessie/executor-manage'
 import { canonicalExecutorJson, RunExecuteJobPayloadSchema } from '@nessie/schemas'
-import { assignProjectTask } from '@nessie/team-admin'
+import { assignProjectTask, updateProjectTask } from '@nessie/team-admin'
 import { localFixtureAdmission } from '../../test-harness/local-human-authority.js'
 import { prepareRunExecutorToolset } from '../../src/run/execute/run-setup-executor.js'
 import { prepareTicketWorkRun } from '../../src/run/execute/ticket-work-standing-gate.js'
@@ -18,7 +18,7 @@ import { deliveryReceipt } from '../../src/run/ticket-work-delivery.js'
 import { ticketWorkCodingObserver } from '../../src/run/ticket-work-coding-sessions.js'
 import { CODING_FACTS } from '../../../packages/team-admin/test/standing-policy-fixture.js'
 import { deleteLocalAppsLane, LANE_SECRET, localAppsToolPolicy, seedLocalAppsExecutor } from './executor-lane-fixture.js'
-import { drainTicketJobs, move, newTask, seedTicketWork } from './ticket-work-fixture.js'
+import { drainTicketJobs, finishRuns, move, newTask, seedTicketWork, SESSION } from './ticket-work-fixture.js'
 import { runDatabaseTest } from './support.js'
 
 const pullUrl = 'https://github.com/example/project/pull/19'
@@ -45,7 +45,7 @@ type LocalStart = {
 }
 
 const withDispatchedStart = async (
-  check: (start: LocalStart) => Promise<void>, workerRole?: Role, scenario?: 'race' | 'review',
+  check: (start: LocalStart) => Promise<void>, workerRole?: Role, scenario?: 'race' | 'review' | 'cancel-offered',
 ) => {
   const prisma = new PrismaClient()
   const s = await seedTicketWork(prisma)
@@ -59,7 +59,8 @@ const withDispatchedStart = async (
       codingSessions: { ...CODING_FACTS, models: { claude: ['sonnet'] }, existingSessions: true, ticketQuestions: true } })
     const task = await newTask(prisma, s)
     await move(prisma, s, task.id, s.columns.inProgress)
-    await drainTicketJobs(prisma, s, new Set())
+    const seen = new Set<string>()
+    await drainTicketJobs(prisma, s, seen)
     const run = await prisma.run.findFirstOrThrow({ where: { agentId: s.agentId, ticketWork: { taskId: task.id } } })
     const job = await prisma.queueJob.findFirstOrThrow({ where: { topic: 'run.execute', runId: run.id } })
     const payload = RunExecuteJobPayloadSchema.parse(job.payload)
@@ -97,8 +98,9 @@ const withDispatchedStart = async (
     const start = (toolset: typeof tools, role: Role) => toolset.dispatch('coding_session_start', {
       role, agent: 'claude', root: 'nessie', task: 'Review the change',
     }, randomUUID())
+    let next = { context, payload, ticketWork }
     const successorStart = async (role: Role) => start(await prepareRunExecutorToolset(deps,
-      { context, hostOutput: null, payload, ticketWork, toolPolicy }), role)
+      { ...next, hostOutput: null, toolPolicy }), role)
     if (workerRole) {
       if (scenario === 'race') {
         const competing = await Promise.allSettled([start(tools, workerRole), successorStart(workerRole)])
@@ -126,10 +128,32 @@ const withDispatchedStart = async (
       { humanAuthority: deps.humanAuthorityAdmission })
     assert.equal(polled?.commandId, commandId)
     if (!workerRole) assert.deepEqual(polled?.payload, request)
+    if (scenario === 'cancel-offered') {
+      await requestExecutorCommandCancellation(prisma, commandId)
+      assert.equal(await pollExecutorCommand(prisma, LANE_SECRET, executorId), null)
+      assert.equal((await successorStart('reviewer')).success, false)
+    }
     const receipt = (state: 'accepted' | 'started') => recordExecutorCommandReceipt(prisma, LANE_SECRET, executorId,
       { commandId, occurredAt: new Date().toISOString(), state }, undefined)
     await receipt('accepted')
     await receipt('started')
+    if (scenario === 'race') {
+      // The next ticket event creates a different run and binding while the first start still has no result.
+      await finishRuns(prisma, run.threadId)
+      await updateProjectTask(prisma, { taskId: task.id, organizationId: s.organizationId, actorId: s.editorId,
+        fields: { detail: 'Also verify the redirect target.' }, origin: SESSION })
+      await drainTicketJobs(prisma, s, seen)
+      const successor = await prisma.run.findFirstOrThrow({ where: { threadId: run.threadId,
+        ticketWorkId: scope.workId, id: { not: run.id } } })
+      runIds.push(successor.id)
+      const queued = await prisma.queueJob.findFirstOrThrow({ where: { topic: 'run.execute', runId: successor.id } })
+      const nextPayload = RunExecuteJobPayloadSchema.parse(queued.payload)
+      const nextContext = await loadRunContext(prisma, nextPayload)
+      assert.ok(nextContext)
+      const nextWork = await prepareTicketWorkRun(prisma, { context: nextContext, payload: nextPayload })
+      assert.ok(nextWork)
+      next = { context: nextContext, payload: nextPayload, ticketWork: nextWork }
+    }
 
     const closes = (id: string) => prisma.executorCodingSessionCloseRequest.findMany({
       where: { executorId, sessionId: id }, select: { ownerKey: true, reason: true },
@@ -363,3 +387,9 @@ runDatabaseTest('an outstanding review whose head changes before first delivery 
     assert.equal(refused.ticketStartDelivered, false)
     await assert.rejects(successorStart('reviewer'), /fixture worker stopped after dispatch/u)
   }, 'reviewer', 'review'))
+
+runDatabaseTest('a cancellation after delivery keeps the role reserved until the machine acknowledges the start', () =>
+  withDispatchedStart(async ({ acknowledge, body, closes, scope }) => {
+    await acknowledge()
+    assert.deepEqual(await closes(body.sessionId), [{ ownerKey: scope.ownerKey, reason: 'access_revoked' }])
+  }, 'reviewer', 'cancel-offered'))
