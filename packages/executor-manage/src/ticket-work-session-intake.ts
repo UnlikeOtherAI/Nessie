@@ -133,7 +133,9 @@ const numberMap = (value: Prisma.JsonValue | null | undefined): Map<string, numb
 
 type WakeTarget = { id: string; organizationId: string }
 
-const enqueueSessionWakes = async (tx: Prisma.TransactionClient, record: WakeTarget, wakes: TicketWorkSessionWake[]) => {
+const enqueueSessionWakes = async (
+  tx: Prisma.TransactionClient, record: WakeTarget, wakes: TicketWorkSessionWake[],
+) => {
   for (const wake of wakes) {
     const payload: TicketWorkSessionJobPayload = { organizationId: record.organizationId, workId: record.id, ...wake }
     await enqueueQueueJob(tx, {

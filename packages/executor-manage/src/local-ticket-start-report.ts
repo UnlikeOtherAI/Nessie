@@ -43,7 +43,8 @@ export const reconcileReportedTicketStarts = async (tx: Prisma.TransactionClient
     })
     const work = await tx.agentTicketWork.findUnique({
       where: { id: binding.ticketWorkId },
-      select: { id: true, lastObservedTurn: true, organizationId: true, sessionIds: true, sessionOrigins: true, status: true },
+      select: { id: true, lastObservedTurn: true, organizationId: true,
+        sessionIds: true, sessionOrigins: true, status: true },
     })
     const origin = ticketWorkSessionOriginsOf(work?.sessionOrigins)[row.sessionId]
     if (owner && origin?.executorId === executorId && origin.actorUserId === owner.actorUserId
