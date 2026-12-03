@@ -116,6 +116,19 @@ export const loadClientsWriteTarget = async (call: CrmWriteDisclosureCall, execu
   }
   if (management.tool === 'clients_outreach_manage') {
     const input = management.input
+    if (input.action === 'outbox_set_sender') {
+      const senders = z.object({ senders: z.array(z.object({ id: z.string(), address: z.string() })) })
+        .parse(await read({ tool: management.tool, input: { action: 'outbox_senders' } }))
+      const sender = senders.senders.find(row => row.id === input.senderEndpointId)
+      if (!sender) throw new Error('The selected private mailbox is unavailable.')
+      const current = z.object({ drafts: z.array(z.object({ itemId: z.string(), revision: z.number(),
+        subject: z.string().nullable(), recipient: z.string(), from: z.string() })) }).parse(await read({
+        tool: management.tool, input: { action: 'outbox_drafts', ids: input.drafts.map(draft => draft.itemId) } }))
+      const revisions = new Map(current.drafts.map(row => [row.itemId, row.revision]))
+      if (input.drafts.some(row => revisions.get(row.itemId) !== row.expectedRevision))
+        throw new Error('A draft changed. Read the waiting drafts again.')
+      return { authorityId: null, teamId: call.teamId, sender, drafts: current.drafts }
+    }
     if (input.action === 'settings_update') return { authorityId: null, teamId: call.teamId,
       settings: OutreachSettingsSchema.parse(await read({ tool: management.tool, input: { action: 'settings_get' } })) }
     if (input.action === 'batch_create') return { authorityId: null, teamId: call.teamId,

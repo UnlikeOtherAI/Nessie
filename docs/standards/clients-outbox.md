@@ -69,9 +69,16 @@ same functions.
 
 - **Send and Schedule** need the reader's own responder or manager grant on
   the channel, live, through the Inbox's first-message check
-  (`maySendFromCommsEndpoint`). For email, From lists the selected team's
-  connected mailboxes the reviewer can send from. If the current mailbox
+  (`maySendFromCommsEndpoint`). For email, From lists the selected team's eligible channels and the reviewer's active private
+  SMTP and Gmail senders. Choosing a private sender keeps the draft in review. Its owner can send or
+  schedule it. Other team members gain no mailbox access. The original draft retains its audience.
+  The private conversation belongs to the owner in the selected team. Source ownership and revision
+  are checked again at dispatch. A program or agent may prepare a private From only within its mailbox grants. If the current mailbox
   is unavailable, a reviewer can select another one they can use.
+- In the owner's Personal Assistant conversation, `clients_outreach_manage` lists granted private
+  senders and editable first-message email drafts in the selected team. `outbox_set_sender` saves
+  the From address and an optional Markdown signature on up to 50 reviewed drafts. A stale revision
+  rolls back the whole selection. Each message stays in To review until the owner sends it.
 - **Edit, Skip, Review again, Cancel schedule and Send back** need a responder
   or manager grant on the channel the item was prepared on, or being the person whose request it
   answers (`outboxAnswerableWhere`, checked under the item's lock by

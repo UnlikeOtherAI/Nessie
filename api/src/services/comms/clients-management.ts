@@ -21,6 +21,7 @@ import { submitWhatsAppVariant } from './whatsapp-templates/submit.js'
 import { OutreachError } from '@nessie/team-admin'
 import { CrmRecordError } from './crm-records/provider.js'
 import { clientsRecordCreateArgumentsHash } from '@nessie/runtime'
+import { privateOutboxManagement } from './private-outbox-management.js'
 import { listClientsChannels } from './channels.js'
 import { listContactLists } from './contact-lists/service.js'
 import { resolveCommsConversationScope } from './conversation-query.js'
@@ -147,6 +148,9 @@ export const createClientsManagementOperation = (deps: Parameters<typeof createO
     }
     const input = management.input
     switch (input.action) {
+      case 'outbox_senders':
+      case 'outbox_drafts':
+      case 'outbox_set_sender': return privateOutboxManagement(deps.prisma, actor, request.agentId, input)
       case 'channels_list': return listClientsChannels(deps.prisma, actor)
       case 'contact_lists': {
         const selected = await resolveCommsConversationScope(deps.prisma, actor, teamId)

@@ -1,4 +1,5 @@
 import { COMMS_CONTACT_AGENT_INTERNAL_PATH, CommsContactAgentRequestSchema } from '@nessie/schemas'
+import { OutboxError } from '@nessie/team-admin'
 import type { FastifyInstance } from 'fastify'
 
 import { createApiResponse, parseInput, sendApiError } from '../../lib/api.js'
@@ -32,6 +33,7 @@ export const registerCommsContactAgentRoute = (app: FastifyInstance, deps: Route
       return createApiResponse(await execute(input))
     } catch (error) {
       if (sendContactActionError(reply, error)) return reply
+      if (error instanceof OutboxError) return sendApiError(reply, error.status, error.code, error.message)
       if (error instanceof CrmRecordError) return sendApiError(reply, error.status, error.code, error.code,
         undefined, error.createAttemptState ? { createAttemptState: error.createAttemptState } : undefined)
       if (sendCustomerProviderError(reply, error)) return reply
