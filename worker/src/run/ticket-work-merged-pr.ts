@@ -282,6 +282,7 @@ export const checkTicketDelivery = async (
   const actor = work.agent.visibility === 'private' && trigger.ownerGrant
     ? carryPrivateTicketOwnerGrant(deps.actor, trigger.ownerGrant) : deps.actor
   if (!actor) return { success: false, output: 'Private ticket authority changed. Read the ticket again.' }
+  let requesterMessageQueued = false
   const resultMove = await moveProjectTaskToColumn(prisma, {
     taskId: work.taskId, organizationId: scope.organizationId, columnId, actorId: null, agentId: scope.agentId,
     unattended: true, origin: { kind: 'agent', agentId: scope.agentId, runId: scope.runId }, actorContext: actor,
@@ -337,10 +338,12 @@ export const checkTicketDelivery = async (
           privateSources: [] },
         metadata: { ticketWorkMerged: { workId: work.id, taskId: work.taskId } },
       })
+      requesterMessageQueued = true
     },
   })
-  return 'error' in resultMove ? { success: false, output: 'Ticket delivery changed. Read the ticket again.' }
-    : { success: true, output: 'You moved the reviewed ticket to Done. End your turn.' }
+  if ('error' in resultMove) return { success: false, output: 'Ticket delivery changed. Read the ticket again.' }
+  const notice = requesterMessageQueued ? 'One requester message was queued.' : 'No requester message was queued.'
+  return { success: true, output: 'You moved the reviewed ticket to Done. ' + notice + ' End your turn.' }
 }
 
 const stillHasTicketAccess = async (tx: Prisma.TransactionClient, actor: AuthorizedActionContext,

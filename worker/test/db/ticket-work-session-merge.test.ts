@@ -36,6 +36,7 @@ const cases = {
   early: 'An external merge during a requester hold wakes the CTO once and remains in Review',
   unwitnessed: 'A same-second merge without an open read after consent stays in Review',
   normal: 'A fresh authorized review survives replay and completes only once',
+  unnotified: 'Done reports zero requester messages after the original requester loses board access',
   private: 'Private CTO delivery checks owner access at commit and messages only the requester in their home',
 }
 for (const [scenario, title] of Object.entries(cases)) runDatabaseTest(title, async t => {
@@ -52,8 +53,14 @@ for (const [scenario, title] of Object.entries(cases)) runDatabaseTest(title, as
     }
   })
   const privateHome = scenario === 'private' ? await preparePrivateTicketHome(prisma, s) : undefined
+  const requesterLosesAccess = scenario === 'unnotified'
+  const requesterId = requesterLosesAccess ? s.outsiderId : s.editorId
+  if (requesterLosesAccess) {
+    await prisma.teamMember.create({ data: { teamId: s.teamId, userId: requesterId } })
+    await prisma.projectMember.create({ data: { projectId: s.projectId, userId: requesterId } })
+  }
   const task = await newTask(prisma, s, { detail: 'Use Claude instead of the published reviewer.' })
-  await move(prisma, s, task.id, s.columns.inProgress)
+  await move(prisma, { ...s, editorId: requesterId }, task.id, s.columns.inProgress)
   if (privateHome) {
     const assignment = await assignProjectTask(prisma, { taskId: task.id, organizationId: s.organizationId,
       actorContext: s.actorContext, assigneeAgentId: s.agentId, origin: { kind: 'session' } })
@@ -61,6 +68,7 @@ for (const [scenario, title] of Object.entries(cases)) runDatabaseTest(title, as
   }
   await drainTicketJobs(prisma, s, new Set())
   const work = await prisma.agentTicketWork.findFirstOrThrow({ where: { taskId: task.id } })
+  assert.equal(work.startedByUserId, requesterId)
   const run = await prisma.run.findFirstOrThrow({ where: { ticketWorkId: work.id } })
   await prisma.run.update({ where: { id: run.id }, data: { status: 'running' } })
   const revision = await prisma.executorCapabilityRevision.create({ data: {
@@ -309,7 +317,7 @@ for (const [scenario, title] of Object.entries(cases)) runDatabaseTest(title, as
   review = approved()
   assert.equal((await decide('authorize_merge')).success, false, 'a finding cannot be erased within its turn')
   await fresh()
-  const requester = { organizationId: s.organizationId, teamId: s.teamId, userId: s.editorId,
+  const requester = { organizationId: s.organizationId, teamId: s.teamId, userId: requesterId,
     isOrganizationAdmin: false }
   if (earlyMerge) {
     await prisma.executor.update({ where: { id: executorId }, data: { status: 'offline' } })
@@ -480,7 +488,7 @@ for (const [scenario, title] of Object.entries(cases)) runDatabaseTest(title, as
   assert.equal((await decide('done')).success, false, 'a changed grant needs a fresh independent verdict')
   await fresh()
   assert.match((await decide('authorize_merge')).output, /already merged/)
-  if (!privateHome) {
+  if (scenario === 'normal') {
     const valid = githubAnswer
     githubAnswer = { ...exact, head: { sha: 'e'.repeat(40) } }
     assert.equal((await decide('done')).success, false)
@@ -506,10 +514,15 @@ for (const [scenario, title] of Object.entries(cases)) runDatabaseTest(title, as
     assert.equal((await completionMessages()).length, 0)
     await prisma.projectMember.create({ data: boardMembership })
   }
+  if (requesterLosesAccess) {
+    await prisma.projectMember.delete({ where: { projectId_userId: { projectId: s.projectId, userId: requesterId } } })
+  }
   const attempts = await Promise.all([decide('done'), decide('done')])
-  assert.equal(attempts.filter(attempt => attempt.output.startsWith('You moved')).length, 1,
-    attempts.map(attempt => attempt.output.split('\n', 1)[0]).join(' / '))
-  await decide('done')
+  const winners = attempts.filter(attempt => attempt.output.startsWith('You moved'))
+  assert.equal(winners.length, 1, attempts.map(attempt => attempt.output.split('\n', 1)[0]).join(' / '))
+  const expectedNotice = requesterLosesAccess ? 'No requester message was queued.' : 'One requester message was queued.'
+  assert.ok(winners[0]!.output.includes(expectedNotice))
+  assert.doesNotMatch((await decide('done')).output, /One requester message was queued/)
   assert.equal(await status(), 'done')
   const ended = await prisma.agentTicketWork.findUniqueOrThrow({ where: { id: work.id } })
   assert.deepEqual([ended.status, ended.endedReason, ended.endedBy], ['done', 'merged', 'agent:' + s.agentId])
@@ -532,7 +545,8 @@ for (const [scenario, title] of Object.entries(cases)) runDatabaseTest(title, as
     [head, exact.merge_commit_sha, model])
   assert.equal((await receipt()).openFindings, undefined)
   const messages = await completionMessages()
-  assert.equal(messages.length, 1)
+  assert.equal(messages.length, requesterLosesAccess ? 0 : 1)
+  if (requesterLosesAccess) return
   assert.match(messages[0]!.content, /https:\/\/github\.com\/acme\/engineering\/pull\/42/)
   assert.deepEqual(messages[0]!.thread.channel.members.map(m => m.userId), [s.editorId])
   if (privateHome) {
