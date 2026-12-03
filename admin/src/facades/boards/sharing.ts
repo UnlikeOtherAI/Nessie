@@ -9,6 +9,7 @@ import type {
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { useMutation } from '../../providers/useContentMutation'
+import { boardSharingKeys, sharedBoardKeys } from './keys'
 
 export type TeamChoice = {
   organizationId: string
@@ -40,7 +41,7 @@ export const useBoardSharing = (projectId: string, boardId: string) => {
   const cache = useQueryClient()
   const path = `/api/projects/${projectId}/boards/${boardId}/sharing`
   const { me } = useAuthSession()
-  const queryKey = ['board-sharing', me?.context.teamId, me?.user.id, projectId, boardId]
+  const queryKey = boardSharingKeys.board(me?.context.teamId, me?.user.id, projectId, boardId)
   const query = useQuery({
     queryKey,
     queryFn: () => client.get<{ teams: TeamChoice[]; canEdit: boolean }>(path),
@@ -60,7 +61,7 @@ export const useReceivedBoards = () => {
   const client = useApiClient()
   const { me } = useAuthSession()
   return useQuery({
-    queryKey: ['shared-boards', me?.context.teamId, me?.user.id],
+    queryKey: sharedBoardKeys.list(me?.context.teamId, me?.user.id),
     placeholderData: undefined,
     queryFn: () =>
       client.get<(BoardLabel & { id: string; access: ResourceShareAccess })[]>('/api/shared-boards'),
@@ -70,7 +71,7 @@ export const useReceivedBoard = (id: string) => {
   const client = useApiClient()
   const cache = useQueryClient()
   const { me } = useAuthSession()
-  const queryKey = ['shared-boards', me?.context.teamId, me?.user.id, id]
+  const queryKey = sharedBoardKeys.detail(me?.context.teamId, me?.user.id, id)
   const path = `/api/shared-boards/${id}`
   const query = useQuery({
     queryKey,

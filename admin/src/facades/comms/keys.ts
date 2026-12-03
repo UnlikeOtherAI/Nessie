@@ -68,6 +68,8 @@ export const customerCommsKeys = {
   outboxVersion: (id: string, version: number) =>
     ['customer-comms', 'outbox', 'item', id, 'version', version] as const,
   outboxRequest: (id: string) => ['customer-comms', 'outbox', 'request', id] as const,
+  outboxEmailSenders: ['customer-comms', 'outbox', 'email-senders'] as const,
+  appleBusiness: (teamId: string | undefined) => ['customer-comms', 'apple-business', teamId] as const,
 
   // Everything the Dashboard draws sits under one root, so Refresh refetches
   // exactly the cards on screen and nothing else.

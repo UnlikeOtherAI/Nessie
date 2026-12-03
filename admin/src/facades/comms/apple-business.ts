@@ -8,7 +8,7 @@ export function useAppleBusinessChannel({ teamId, enabled, onConnected }: {
 }) {
   const api = useApiClient()
   const cache = useQueryClient()
-  const status = useQuery({ enabled: enabled && !!teamId, queryKey: [...customerCommsKeys.all, 'apple-business', teamId],
+  const status = useQuery({ enabled: enabled && !!teamId, queryKey: customerCommsKeys.appleBusiness(teamId),
     queryFn: () => api.get('/api/comms/apple-business/status', z.object({ label: z.string().nullable() })) })
   const connect = useMutation({ mutationFn: () => api.post('/api/comms/apple-business/connect', {}, undefined,
     z.object({ id: z.string().uuid() })), onSuccess: async ({ id }) => {

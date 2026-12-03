@@ -29,7 +29,7 @@ import { customerCommsKeys } from './keys'
 const ROOT = '/api/comms/outbox'
 export const useOutboxEmailSenders = (enabled: boolean) => {
   const api = useApiClient()
-  return useQuery({ enabled, queryKey: [...customerCommsKeys.outbox, 'email-senders'],
+  return useQuery({ enabled, queryKey: customerCommsKeys.outboxEmailSenders,
     queryFn: () => api.get<{ senders: OutboxEmailSender[] }>(ROOT + '/email-senders') })
 }
 

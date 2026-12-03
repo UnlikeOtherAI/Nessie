@@ -22,6 +22,7 @@ export const SITE_AGENT_ROUTE_TEMPLATES = [
   "/channels/:channelId",
   "/projects",
   "/projects/directory",
+  "/projects/shared-boards/:shareId",
   "/projects/:projectId",
   "/projects/:projectId/board",
   "/projects/:projectId/boards/:boardId/settings",
