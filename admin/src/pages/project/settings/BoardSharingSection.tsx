@@ -208,7 +208,7 @@ const SharingDialog = ({
         <FormError>{failed ? t('boardSettings.saveError') : undefined}</FormError>
         <FormActions>
           <button type="button" className="admin-button" disabled={pending} onClick={onClose}>
-            {t('cancel', { ns: 'common' })}
+            {t('common.cancel')}
           </button>
           <button type="submit" className="admin-button admin-button-primary" disabled={!canSave}>
             {t(existing ? 'comments.save' : 'boardSharing.share')}
