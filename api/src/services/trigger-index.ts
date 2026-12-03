@@ -1,9 +1,10 @@
 import { manualStartDeliveryWhere, ownManualStartDeliveryWhere, withoutManualStarts } from './manual-start-visibility.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { agentInTeamWhere, workflowInstallationInTeamWhere } from '@nessie/db'
-import { buildPage, decodeKeysetCursor, resolvePageLimit, type PaginationParams } from '@nessie/schemas'
+import { buildPage, decodeKeysetCursor, resolvePageLimit,
+  type AuthorizedActionContext, type PaginationParams } from '@nessie/schemas'
 import { buildAgentVisibilityWhere, doneOneOffScheduleWhere, liveTriggerWhere,
-  personalAssistantTriggerAuthorWhere } from '@nessie/team-admin'
+  mailRoutingTriggerVisibility, personalAssistantTriggerAuthorWhere } from '@nessie/team-admin'
 import { mapTriggerRecord, TRIGGER_ADMIN_AUDIENCE } from './trigger-shared.js'
 
 /** The caller's own Personal Assistant triggers (`personal-assistant-triggers.ts` in @nessie/team-admin). */
@@ -71,10 +72,15 @@ const mapIndexTrigger = (row: Parameters<typeof mapTriggerRecord>[0] & { deliver
 })
 
 export const listOrganizationTriggers = async (
-  prisma: PrismaClient, organizationId: string, userId: string, teamId: string,
-) => (await prisma.agentTrigger.findMany({
-  where: triggerIndexWhere({ organizationId, userId, teamId }), include: receiptSelect, orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
-})).map(mapIndexTrigger)
+  prisma: PrismaClient, organizationId: string, userId: string, teamId: string, actor?: AuthorizedActionContext,
+) => {
+  const viewer = { organizationId, userId, teamId }
+  const base = triggerIndexWhere(viewer)
+  return (await prisma.agentTrigger.findMany({
+    where: { AND: [base, await mailRoutingTriggerVisibility(prisma, viewer, base, actor)] },
+    include: receiptSelect, orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+  })).map(mapIndexTrigger)
+}
 
 /**
  * The status segment a list is narrowed to. A done one-off schedule is none of
@@ -89,10 +95,12 @@ const statusWhere = (status: string | undefined): Prisma.AgentTriggerWhereInput[
 }
 
 export const listTriggerIndex = async (
-  prisma: PrismaClient, viewer: TriggerViewer, query: TriggerIndexQuery,
+  prisma: PrismaClient, viewer: TriggerViewer, query: TriggerIndexQuery, actor?: AuthorizedActionContext,
 ) => {
   const search = query.search?.trim()
-  const where: Prisma.AgentTriggerWhereInput = { AND: [triggerIndexWhere(viewer),
+  const base = triggerIndexWhere(viewer)
+  const where: Prisma.AgentTriggerWhereInput = { AND: [base,
+    await mailRoutingTriggerVisibility(prisma, viewer, base, actor),
     ...statusWhere(query.status),
     ...(query.type && query.type !== 'all' ? [{ type: query.type as Prisma.EnumAgentTriggerTypeFilter['equals'] }] : []),
     ...(query.agent ? [{ agentId: query.agent }] : []),

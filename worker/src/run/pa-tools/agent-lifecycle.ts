@@ -4,8 +4,12 @@ import {
   deleteAgent,
   deleteAgentTrigger,
   checkPolicy,
+  canReadMailRoutingTrigger,
+  hasMailRoutingTrigger,
   isAgentAccessibleToActor,
   listAgentTriggers,
+  mailRoutingTriggerVisibility,
+  agentTriggerHolderWhere,
   loadChannelForAgentManagement,
   standingPolicyTriggerEditSentence,
   unbindAgentFromChannel,
@@ -49,7 +53,10 @@ export const runAgentTriggerListTool = async (
   await requireAccessibleAgent(context, agentId)
   await assertOwnTriggerScope(context, member, agentId)
   if (operatorProjectId) await assertAgentOfProject(context, agentId, operatorProjectId)
-  const records = await listAgentTriggers(context.prisma, agentId)
+  const holder = { authorUserId: null } as const
+  const mailboxRules = await mailRoutingTriggerVisibility(context.prisma, member,
+    agentTriggerHolderWhere(agentId, holder, false))
+  const records = await listAgentTriggers(context.prisma, agentId, { ...holder, mailboxRules })
   const scoped = face === 'project_operator' ? new Set((await context.prisma.agentTrigger.findMany({
     where: { agentId, targetChannel: { AND: [channelInTeamWhere(member.teamId),
       ...(operatorProjectId ? [{ projectId: operatorProjectId }] : [])] } }, select: { id: true },
@@ -96,7 +103,7 @@ export const runAgentTriggerUpdateTool = async (
     context.prisma,
     member.actorContext,
     trigger.agentId,
-  )) {
+  ) || (hasMailRoutingTrigger(trigger.config) && !await canReadMailRoutingTrigger(context.prisma, member, trigger))) {
     throw new Error('Trigger not found.')
   }
   await assertOwnTriggerScope(context, member, trigger.agentId, trigger, false)
@@ -164,13 +171,13 @@ export const runAgentTriggerDeleteTool = async (
       id: triggerId,
       agent: { organizationId: member.organizationId },
     },
-    select: { agentId: true, id: true, scopeProjectId: true, targetChannelId: true, targetThreadId: true },
+    select: { agentId: true, id: true, config: true, scopeProjectId: true, targetChannelId: true, targetThreadId: true },
   })
   if (!trigger?.agentId || !await isAgentAccessibleToActor(
     context.prisma,
     member.actorContext,
     trigger.agentId,
-  )) {
+  ) || (hasMailRoutingTrigger(trigger.config) && !await canReadMailRoutingTrigger(context.prisma, member, trigger))) {
     throw new Error('Trigger not found.')
   }
   await assertOwnTriggerScope(context, member, trigger.agentId, trigger, false)

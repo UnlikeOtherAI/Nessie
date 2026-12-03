@@ -33,7 +33,7 @@ export const registerTriggerIndexRoutes = (app: FastifyInstance, deps: RouteDeps
       const page = await listTriggerIndex(prisma, {
         organizationId: actorContext.tenant.organizationId, userId: actorContext.actor.actorId,
         teamId: selectedTeamIdOf(actorContext.tenant),
-      }, query)
+      }, query, actorContext)
       return createApiResponse(AgentTriggerRecordSchema.array().parse(page.data), page.meta)
     }
     const triggers = await listOrganizationTriggers(
@@ -41,6 +41,7 @@ export const registerTriggerIndexRoutes = (app: FastifyInstance, deps: RouteDeps
       actorContext.tenant.organizationId,
       actorContext.actor.actorId,
       selectedTeamIdOf(actorContext.tenant),
+      actorContext,
     )
     return createApiResponse(AgentTriggerRecordSchema.array().parse(triggers))
   })
