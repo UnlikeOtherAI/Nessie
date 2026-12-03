@@ -57,3 +57,18 @@ repeated lookups with PostgreSQL JIT. The measurements include the queue write
 and the admission receipt. To measure time to first reply, also include source
 matching, queue wait and inference. For a multi-reader inbox, count model usage
 per admitted reader and customer sends per inbound turn.
+
+## Board read with paused assignment rules
+
+On a 500-ticket board, time the board’s task list and ticket-work requests
+together. Include tickets with saved rule IDs and older assignments whose
+assignment time comes from their event history. Check the returned ticket IDs
+and rule marks as well as the SQL query count.
+
+On Maxis, 30 paired measurements compared the board before assignment marks
+(`27c3e4211e`) with the implementation in `7179616418`. With the measured
+rule paused, 400 tickets showed a mark. Median time was 54.7 ms, compared
+with 48.3 ms on the base. The p95 was 75.1 ms, compared with 71.3 ms. The
+two requests used 22 SQL queries, up from 20. A board whose tickets all had
+saved rule IDs needed no assignment-event query. With the measured rule
+active, p95 was 75.3 ms, compared with 77.0 ms on the base.
