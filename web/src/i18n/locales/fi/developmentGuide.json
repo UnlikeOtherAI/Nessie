@@ -19,7 +19,8 @@
       "Asenna <strong>Nessie Computer</strong> sille Macille, PC:lle tai Linux-koneelle, jolla työn pitää käydä, ja yhdistä se tiimiisi. <setup>Asennusopas</setup> kulkee sen läpi.",
       "Asenna ja kirjaudu sisään koodausavustajiin, joita haluat agenttien käyttävän — Claude Code, Codex tai mikä tahansa muu komentorivityökalu — tällä koneella, samalla tilillä, jolla Nessie Computer toimii. macOS:ssä ja Linuxissa pääteistunnot vaativat myös tmuxin.",
       "Avaa Nessie Computerissa tällä koneella kohta <strong>Käyttöoikeudet</strong> ja lisää projektin kansio kohtaan <strong>Kansiot</strong>. Claude Code, Codex ja T3 Code saavat käynnistyä heti; mikä tahansa muu ohjelma kysyy sinulta ensin koneella.",
-      "Sinulla on oltava projekti, jossa on taulu työtä varten. Kuka tahansa projektin jäsen voi muuttaa sen taulun asetuksia."
+      "Sinulla on oltava projekti, jossa on taulu työtä varten. Kuka tahansa projektin jäsen voi muuttaa sen taulun asetuksia.",
+      "Kun määrität ohjelmointi-istuntoja, voit jättää istuntojen määrän tai vuoron keston määrittämättä, jos et halua rajoittaa sitä. Aiemmin hyväksytyt rajat pysyvät voimassa, kunnes otat asetukset uudelleen käyttöön."
     ]
   },
   "repositories": {

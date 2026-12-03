@@ -19,7 +19,8 @@
       "Instalējiet <strong>Nessie Computer</strong> Mac, PC vai Linux mašīnā, kurā darbam jānotiek, un savienojiet to ar savu komandu. <setup>Iestatīšanas rokasgrāmata</setup> izskaidro, kā to izdarīt.",
       "Instalējiet un pieteicieties kodēšanas palīgos, ko vēlaties, lai aģenti izmanto — Claude Code, Codex vai jebkuru citu komandrindas rīku —, tajā datorā, zem tā paša konta, kā darbojas Nessie Computer. macOS un Linux termināla sesijām nepieciešams arī tmux.",
       "Nessie Computer tajā datorā atveriet <strong>Piekļuve</strong> un pievienojiet projekta mapi sadaļā <strong>Mapes</strong>. Claude Code, Codex un T3 Code var darboties uzreiz; jebkura cita programma datorā vispirms jautā jums.",
-      "Jums jābūt projektam ar dēli darbam. Ikviens projekta dalībnieks var mainīt tā dēļa iestatījumus."
+      "Jums jābūt projektam ar dēli darbam. Ikviens projekta dalībnieks var mainīt tā dēļa iestatījumus.",
+      "Iestatot programmēšanas sesijas, nenorādiet sesiju skaitu vai gājiena ilgumu, ja nevēlaties to ierobežot. Iepriekš apstiprinātie ierobežojumi paliek spēkā, līdz vēlreiz lietojat attiecīgos iestatījumus."
     ]
   },
   "repositories": {

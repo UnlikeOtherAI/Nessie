@@ -19,7 +19,8 @@
       "Installa <strong>Nessie Computer</strong> fuq il-Mac, PC jew magna Linux li fuqha għandu jaħdem ix-xogħol, u ikkonnettjaha mat-tim tiegħek. Il-<setup>gwida tal-installazzjoni</setup> timxi magħha.",
       "Installa u idħol fl-assistenti tal-kodifikazzjoni li tixtieq li l-aġenti jużaw — Claude Code, Codex jew kwalunkwe għodda oħra tal-linja tal-kmandi — fuq dak il-kompjuter, taħt l-istess kont li Nessie Computer jaħdem bih. Fuq macOS u Linux, is-sessjonijiet tat-terminal jeħtieġu wkoll tmux.",
       "F’Nessie Computer fuq dak il-kompjuter, iftaħ <strong>Aċċess</strong> u żid il-folder tal-proġett taħt <strong>Folders</strong>. Claude Code, Codex u T3 Code jistgħu jaħdmu minnufih; kwalunkwe programm ieħor jistaqsik fuq il-kompjuter qabel.",
-      "Għandek proġett b’bord għax-xogħol. Kwalunkwe membru tal-proġett jista’ jibdel issettjar tal-bord."
+      "Għandek proġett b’bord għax-xogħol. Kwalunkwe membru tal-proġett jista’ jibdel issettjar tal-bord.",
+      "Meta tikkonfigura sessjonijiet tal-ipprogrammar, ħalli barra l-għadd ta’ sessjonijiet jew it-tul ta’ kull dawra jekk ma tridx limiti fuqhom. Il-konfigurazzjonijiet preċedenti jżommu l-limiti approvati sakemm terġa’ tapplikahom."
     ]
   },
   "repositories": {

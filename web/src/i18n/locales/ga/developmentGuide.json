@@ -19,7 +19,8 @@
       "Suiteáil <strong>Nessie Computer</strong> ar an Mac, PC nó meaisín Linux ar cheart an obair a rith air, agus nasc go dtí d’fhoireann é. Siúlann an <setup>treoir socraithe</setup> tríd.",
       "Suiteáil agus logáil isteach sna cúntóirí códaithe ar mian leat go n-úsáidfeadh gníomhairí iad — Claude Code, Codex nó aon uirlis líne ordaithe eile — ar an ríomhaire sin, faoin gcuntas céanna a ritheann Nessie Computer faoi. Ar macOS agus Linux, teastaíonn tmux le seisiúin teirminéil freisin.",
       "In Nessie Computer ar an ríomhaire sin, oscail <strong>Rochtain</strong> agus cuir fillteán an tionscadail leis faoi <strong>Fillteáin</strong>. Ritheann Claude Code, Codex agus T3 Code láithreach; fiafraíonn aon chlár eile díot ar an ríomhaire ar dtús.",
-      "Bí i dtionscadal a bhfuil clár aige don obair. Is féidir le haon bhall den tionscadal socruithe a chláir a athrú."
+      "Bí i dtionscadal a bhfuil clár aige don obair. Is féidir le haon bhall den tionscadal socruithe a chláir a athrú.",
+      "Agus seisiúin ríomhchláraithe á gcumrú agat, fág líon na seisiún nó fad an bhabhta gan sonrú mura dteastaíonn teorainn leis. Fanann na teorainneacha a cheadaigh tú i bhfeidhm ar na cumraíochtaí roimhe seo go dtí go gcuireann tú i bhfeidhm arís iad."
     ]
   },
   "repositories": {

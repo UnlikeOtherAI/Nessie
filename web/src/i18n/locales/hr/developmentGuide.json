@@ -19,7 +19,8 @@
       "Instalirajte <strong>Nessie Computer</strong> na Mac, PC ili Linux računalo na kojem treba raditi posao i povežite ga s vašim timom. <setup>Vodič za postavljanje</setup> vodi kroz to.",
       "Na tom računalu instalirajte i prijavite se u pomoćnike za programiranje koje želite da agenti koriste — Claude Code, Codex ili bilo koji drugi alat naredbenog retka — pod istim računom pod kojim radi Nessie Computer. Na macOS-u i Linuxu sesije u terminalu također trebaju tmux.",
       "U Nessie Computeru na tom računalu otvorite <strong>Pristup</strong> i pod <strong>Mape</strong> dodajte mapu projekta. Claude Code, Codex i T3 Code mogu raditi odmah; svaki drugi program prvo pita vas na računalu.",
-      "Imajte projekt s pločom za posao. Svaki član projekta može mijenjati postavke njegove ploče."
+      "Imajte projekt s pločom za posao. Svaki član projekta može mijenjati postavke njegove ploče.",
+      "Pri postavljanju sesija za programiranje izostavite broj sesija ili trajanje poteza ako ne želite to ograničenje. Ranije postavke zadržavaju odobrena ograničenja dok ih ponovno ne primijenite."
     ]
   },
   "repositories": {
