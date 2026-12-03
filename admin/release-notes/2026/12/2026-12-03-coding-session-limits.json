@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Choose limits for coding sessions on your computer",
+  "changes": [
+    "When you configure coding sessions, you can leave the session count and turn duration open. Earlier reviews keep their limits until you apply a new configuration."
+  ]
+}

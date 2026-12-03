@@ -71,6 +71,8 @@ test('the turn budget per agent and the live-session quota are signed facts; an 
   const stated = { ...facts, maxBudgetUsd: { claude: 2.5, codex: null }, maxLiveSessionsPerOwner: 3 }
   const parsed = ExecutorCapabilityDescriptorSchema.parse({ ...descriptor, codingSessions: stated })
   assert.deepEqual(parsed.codingSessions, stated)
+  const uncapped = ExecutorCodingSessionsFactsSchema.parse({ ...stated, maxLiveSessionsPerOwner: null })
+  assert.equal(uncapped.maxLiveSessionsPerOwner, null)
   const older = ExecutorCodingSessionsFactsSchema.parse(facts)
   assert.equal(older.maxBudgetUsd, undefined, 'not stated, which is not the same as no budget')
   assert.equal(older.maxLiveSessionsPerOwner, undefined)

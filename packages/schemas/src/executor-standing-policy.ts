@@ -117,7 +117,7 @@ export const StandingPolicyHostMachineSchema = z
     permissionMode: z.string().min(1).max(64),
     /** Claude Code's signed per-turn budget there: required, and at most `ticketUsd`. */
     maxBudgetUsd: z.number().positive(),
-    maxLiveSessionsPerOwner: z.number().int().min(1),
+    maxLiveSessionsPerOwner: z.number().int().min(1).nullable(),
     /** Which pull-request commands it may run unasked; fewer than four stops a ticket at an open pull request. */
     mergeCommands: z.array(ExecutorCodingMergeCommandSchema),
     /**
