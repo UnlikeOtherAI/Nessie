@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import { Prisma, PrismaClient } from '@prisma/client'
-import { assertRunAdmission, IndependentRunAdmissionError, recordRunAdmission } from '../src/independent-run-admission.js'
+import { assertRunAdmission, IndependentRunAdmissionError, recordRunAdmission, runTriggerContributorsAreCurrent } from '../src/independent-run-admission.js'
 import { seedLiveness } from './run-liveness-fixture.js'
 
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
@@ -75,4 +75,47 @@ databaseTest('run admission needs causal evidence and preserves a proven legacy 
     SELECT count(*)::int AS count FROM independent_run_admission_receipts WHERE run_id = ${bare.id}::uuid
   `)
   assert.equal(count, 0)
+})
+
+databaseTest('every retained contributor must still have the admitted trigger generation', async (t) => {
+  const db = new PrismaClient()
+  const seed = await seedLiveness(db)
+  t.after(async () => {
+    try { await seed.cleanup() } finally { await db.$disconnect() }
+  })
+  const { agentId, threadId } = seed
+  const trigger = await db.agentTrigger.create({ data: {
+    agentId, type: 'scheduled', nextRunAt: new Date(), schedulerClaimId: randomUUID(),
+  } })
+  const latestTrigger = await db.agentTrigger.create({ data: { agentId, type: 'interval' } })
+  const first = await db.agentTriggerDelivery.create({ data: {
+    triggerId: trigger.id, source: 'scheduler', status: 'delivered',
+  } })
+  const latest = await db.agentTriggerDelivery.create({ data: {
+    triggerId: latestTrigger.id, source: 'scheduler', status: 'delivered',
+  } })
+  const run = await db.run.create({ data: {
+    agentId, threadId, triggerId: latestTrigger.id, triggerDeliveryId: latest.id,
+    drainedTriggerDeliveryIds: [first.id, latest.id],
+  } })
+  const candidate = { runId: run.id, agentId, threadId }
+  await assertRunAdmission(db, candidate)
+
+  await db.agentTrigger.update({ where: { id: trigger.id }, data: {
+    status: 'paused', schedulerClaimId: null, nextRunAt: null,
+  } })
+  assert.equal(await runTriggerContributorsAreCurrent(db, run.id), true)
+  await db.agentTrigger.update({ where: { id: trigger.id }, data: { enabled: false } })
+  assert.equal(await runTriggerContributorsAreCurrent(db, run.id), false)
+  await assert.rejects(assertRunAdmission(db, candidate), IndependentRunAdmissionError)
+
+  const direct = await db.run.create({ data: { agentId, threadId } })
+  const directTrigger = await db.agentTrigger.create({ data: { agentId, type: 'interval' } })
+  const delivery = await db.agentTriggerDelivery.create({ data: {
+    triggerId: directTrigger.id, source: 'scheduler', status: 'delivered',
+  } })
+  await db.run.update({ where: { id: direct.id }, data: { triggerId: directTrigger.id, triggerDeliveryId: delivery.id } })
+  await assertRunAdmission(db, { ...candidate, runId: direct.id })
+  await db.agentTrigger.delete({ where: { id: directTrigger.id } })
+  assert.equal(await runTriggerContributorsAreCurrent(db, direct.id), false)
 })
