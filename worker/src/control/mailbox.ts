@@ -263,6 +263,7 @@ export const dispatchNextMailboxMessage = async (
         interactive: false,
         mailboxMessageId: message.id,
         messageId: promptMessage.id,
+        ...(message.triggerDeliveryId ? { triggerDeliveryId: message.triggerDeliveryId } : {}),
         ...(launchParentRunId ? { launchParentRunId } : {}),
       },
     })
@@ -274,6 +275,7 @@ export const dispatchNextMailboxMessage = async (
         data: {
           agentId: message.toAgentId,
           triggerMessageId: promptMessage.id,
+          triggerDeliveryId: message.triggerDeliveryId,
           launchParentRunId,
           // The hidden peer brief has no visible root message. Its terminal
           // lifecycle result belongs in the channel, matching serialized mail.

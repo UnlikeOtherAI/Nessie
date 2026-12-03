@@ -6254,6 +6254,7 @@ model AgentTrigger {
   deliveries               AgentTriggerDelivery[]
   runs                     Run[]
   workflowRuns             WorkflowRun[]
+  mailboxMessages          AgentMailboxMessage[]
   runThreadPendingMessages RunThreadPendingMessage[]
   healthAlerts             UserAlert[]               @relation("TriggerHealthAlert")
   agentTodos               AgentTodo[]
@@ -6687,6 +6688,8 @@ model AgentMailboxMessage {
   workflowStepRunId   String?              @map("workflow_step_run_id") @db.Uuid
   actorId             String?              @map("actor_id") @db.Uuid
   actorType           String?              @map("actor_type")
+  triggerDeliveryId   String?              @unique @map("trigger_delivery_id") @db.Uuid
+  triggerDelivery     AgentTriggerDelivery? @relation(fields: [triggerDeliveryId], references: [id], onDelete: SetNull)
   fromAgentId         String?              @map("from_agent_id") @db.Uuid
   toAgentId           String?              @map("to_agent_id") @db.Uuid
   channelId           String?              @map("channel_id") @db.Uuid

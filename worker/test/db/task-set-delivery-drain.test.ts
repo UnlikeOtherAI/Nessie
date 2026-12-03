@@ -6,7 +6,7 @@ import { AuthorizedActionContextSchema, TASK_SET_DELIVERY_PURPOSE } from '@nessi
 import { resolveReplyRootMessageId } from '../../src/run/execute/reply-placement.js'
 import { claimThreadRunOrPend, drainPendingThreadMessages } from '../../src/run/thread-serialization.js'
 import { finalizeTaskSet } from '../../src/task-sets/finalize.js'
-import { taskSetFinalizationFixture } from '../../src/task-sets/finalization-fixture.js'
+import { seedCompletedTaskSetStart, taskSetFinalizationFixture } from '../../src/task-sets/finalization-fixture.js'
 import { dispatchSeededMail } from './mailbox-serialization-fixture.js'
 import { assertGlobalQueuesQuiet, runDatabaseTest } from './support.js'
 
@@ -73,6 +73,8 @@ runDatabaseTest('a busy receiver runs two task-set deliveries and a message betw
     items: { create: { sequence: 1, clientKey: '1', prompt: '', input: { id: 1 }, disclosure,
       resultDisclosure: disclosure, result: 'Carol result', status: 'completed' } },
   } })
+  await seedCompletedTaskSetStart(prisma, f.set, f.origin.tenant.teamId)
+  await seedCompletedTaskSetStart(prisma, carolSet, f.origin.tenant.teamId)
 
   // The receiver is mid-run, so everything below pends.
   const busy = await prisma.run.create({ data: { agentId: f.receiver.id, threadId: f.thread.id, status: 'running' } })
@@ -97,6 +99,13 @@ runDatabaseTest('a busy receiver runs two task-set deliveries and a message betw
     tenant: f.origin.tenant,
     actionContext: { requestId: randomUUID() },
   })
+  await prisma.queueJob.create({ data: {
+    topic: 'orchestrate.decide', status: 'done', idempotencyKey: `orchestrate:${bobMessage.id}`,
+    payload: {
+      actorContext: bobContext, messageId: bobMessage.id, threadId: f.thread.id,
+      channelId: f.channel.id, channelAgents: [{ id: f.receiver.id }],
+    },
+  } })
   assert.equal(await prisma.$transaction((tx) => claimThreadRunOrPend(tx, {
     agentId: f.receiver.id, threadId: f.thread.id,
     pending: { actorContext: bobContext, channelId: f.channel.id, interactive: true, messageId: bobMessage.id },
