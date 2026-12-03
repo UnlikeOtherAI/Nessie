@@ -32,10 +32,16 @@ export type TicketWorkMergeEvidence = {
   repositoryId: number
   pullNumber: number
   sourceId: string
+  connectionId: string
+  epochId: string
   target: string
   reviewedHead: string
   reviewerSessionId: string
   reviewTurn: number
+  reviewerPolicyVersion: string
+  reviewerProvider: string
+  reviewerModel: string
+  checks: string
   authorizedByRunId: string
   completedByRunId: string
   mergedByGitHubId: number
