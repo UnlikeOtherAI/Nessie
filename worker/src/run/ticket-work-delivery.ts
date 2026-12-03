@@ -1,4 +1,5 @@
 import type { Prisma } from '@prisma/client'
+import { writeAuditEntryInTransaction } from '@nessie/db'
 import { z } from 'zod'
 
 export type DeliveryDecision = 'observe' | 'hold' | 'review_result' | 'authorize_merge' | 'done'
@@ -23,6 +24,16 @@ export const deliveryReceipt = z.object({
   merge: target.extend({ mergeCommit: sha, mergedAt: z.string(), mergedByGitHubId: z.number().int() }).optional(),
 })
 export type DeliveryReceipt = z.infer<typeof deliveryReceipt>
+
+export const auditDeliveryDecision = (tx: Prisma.TransactionClient, scope: {
+  workId: string; taskId: string; organizationId: string; agentId: string; runId: string
+}, action: 'hold' | 'authorize_merge', metadata: Prisma.InputJsonObject) =>
+  writeAuditEntryInTransaction(tx, {
+    action: `ticket_work.${action}`, actorId: scope.agentId, actorType: 'agent', organizationId: scope.organizationId,
+    resourceType: 'ticket_work', resourceId: scope.workId, outcome: 'success',
+    requestId: `ticket-work:${scope.workId}:${scope.runId}:${action}`,
+    metadata: { ...metadata, taskId: scope.taskId, runId: scope.runId },
+  })
 
 export const reviewVerdict = (body: Record<string, unknown>, url: string) => {
   const result = z.object({ sessionId: z.string(), status: z.literal('waiting_for_input'), turn: z.number().int().positive(),
