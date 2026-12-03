@@ -1,12 +1,16 @@
 import { usePagedList } from '../pagination/usePagedList'
-import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
 import { useMutation } from '../../providers/useContentMutation'
-import { AgentDoneTriggerRecordSchema, type AgentDoneTriggerRecord, type AgentTriggerMachineAccessEffect } from '@nessie/schemas'
+import {
+  AgentDoneTriggerRecordSchema, type AgentDoneTriggerRecord, type AgentTriggerMachineAccessEffect,
+  type MailAutomationSettings,
+} from '@nessie/schemas'
 import type {
   AgentTriggerActivityRecord,
   AgentTriggerDeliveryRecord,
   AgentTriggerRecord,
 } from '../../lib/api-client'
+import { accountKeys } from '../accounts/keys'
 import { agentKeys } from '../agents/keys'
 import { dashboardKeys } from '../dashboards/keys'
 import { runKeys } from '../runs/keys'
@@ -26,6 +30,25 @@ export type SavedAgentTrigger = AgentTriggerRecord & { machineAccess?: AgentTrig
 // without this, a trigger saved from a dashboard did not appear until reload.
 const isDashboardTriggerList = (query: { queryKey: readonly unknown[] }): boolean =>
   query.queryKey[0] === dashboardKeys.all[0] && query.queryKey[2] === 'triggers'
+
+const invalidateTriggerViews = (client: QueryClient, changedTriggerId?: string) => {
+  void client.invalidateQueries({ queryKey: triggerKeys.all })
+  void client.invalidateQueries({ queryKey: agentKeys.all })
+  void client.invalidateQueries({ queryKey: taskKeys.boardWorkAll })
+  void client.invalidateQueries({ queryKey: taskKeys.workAll })
+  void client.invalidateQueries({ predicate: isDashboardTriggerList })
+  if (changedTriggerId) {
+    void client.invalidateQueries({
+      queryKey: accountKeys.mailAutomationAll,
+      predicate: (query) => {
+        const settings = query.state.data as MailAutomationSettings | undefined
+        return !settings || Object.values(settings.readerStates ?? {}).some(
+          reader => reader.triggerId === changedTriggerId,
+        )
+      },
+    })
+  }
+}
 
 export const useTriggers = (enabled = true) => {
   const apiClient = useApiClient()
@@ -163,11 +186,7 @@ export const useCreateAgentTrigger = () => {
         targetThreadId: input.targetThreadId,
       }),
     onSuccess: (_data, variables) => {
-      void queryClient.invalidateQueries({ queryKey: triggerKeys.all })
-      void queryClient.invalidateQueries({ queryKey: agentKeys.all })
-      void queryClient.invalidateQueries({ queryKey: taskKeys.boardWorkAll })
-      void queryClient.invalidateQueries({ queryKey: taskKeys.workAll })
-      void queryClient.invalidateQueries({ predicate: isDashboardTriggerList })
+      invalidateTriggerViews(queryClient)
       void queryClient.invalidateQueries({
         queryKey: agentKeys.triggers(variables.agentId),
       })
@@ -181,12 +200,8 @@ export const usePauseTrigger = () => {
 
   return useMutation({
     mutationFn: (triggerId: string) => apiClient.post(`/api/triggers/${triggerId}/pause`),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: triggerKeys.all })
-      void queryClient.invalidateQueries({ queryKey: agentKeys.all })
-      void queryClient.invalidateQueries({ queryKey: taskKeys.boardWorkAll })
-      void queryClient.invalidateQueries({ queryKey: taskKeys.workAll })
-      void queryClient.invalidateQueries({ predicate: isDashboardTriggerList })
+    onSuccess: (_saved, triggerId) => {
+      invalidateTriggerViews(queryClient, triggerId)
     },
   })
 }
@@ -197,12 +212,8 @@ export const useResumeTrigger = () => {
 
   return useMutation({
     mutationFn: (triggerId: string) => apiClient.post(`/api/triggers/${triggerId}/resume`),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: triggerKeys.all })
-      void queryClient.invalidateQueries({ queryKey: agentKeys.all })
-      void queryClient.invalidateQueries({ queryKey: taskKeys.boardWorkAll })
-      void queryClient.invalidateQueries({ queryKey: taskKeys.workAll })
-      void queryClient.invalidateQueries({ predicate: isDashboardTriggerList })
+    onSuccess: (_saved, triggerId) => {
+      invalidateTriggerViews(queryClient, triggerId)
     },
   })
 }
@@ -223,12 +234,8 @@ export const useReauthorizeTrigger = () => {
       apiClient.post(`/api/triggers/${input.triggerId}/reauthorize`, {
         ...(input.takeOver === undefined ? {} : { takeOver: input.takeOver }),
       }),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: triggerKeys.all })
-      void queryClient.invalidateQueries({ queryKey: agentKeys.all })
-      void queryClient.invalidateQueries({ queryKey: taskKeys.boardWorkAll })
-      void queryClient.invalidateQueries({ queryKey: taskKeys.workAll })
-      void queryClient.invalidateQueries({ predicate: isDashboardTriggerList })
+    onSuccess: (_saved, input) => {
+      invalidateTriggerViews(queryClient, input.triggerId)
     },
   })
 }
@@ -254,11 +261,7 @@ export const useUpdateTrigger = () => {
       return apiClient.put<SavedAgentTrigger>(`/api/triggers/${triggerId}`, body)
     },
     onSuccess: (saved) => {
-      void queryClient.invalidateQueries({ queryKey: triggerKeys.all })
-      void queryClient.invalidateQueries({ queryKey: agentKeys.all })
-      void queryClient.invalidateQueries({ queryKey: taskKeys.boardWorkAll })
-      void queryClient.invalidateQueries({ queryKey: taskKeys.workAll })
-      void queryClient.invalidateQueries({ predicate: isDashboardTriggerList })
+      invalidateTriggerViews(queryClient, saved.id)
       void queryClient.invalidateQueries({ queryKey: workflowKeys.installations })
       // A save that paused or lowered machine access moves the section that shows it.
       if (saved.machineAccess) void queryClient.invalidateQueries({ queryKey: standingPolicyKeys.all })
@@ -272,12 +275,8 @@ export const useDeleteTrigger = () => {
 
   return useMutation({
     mutationFn: (triggerId: string) => apiClient.delete(`/api/triggers/${triggerId}`),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: triggerKeys.all })
-      void queryClient.invalidateQueries({ queryKey: agentKeys.all })
-      void queryClient.invalidateQueries({ queryKey: taskKeys.boardWorkAll })
-      void queryClient.invalidateQueries({ queryKey: taskKeys.workAll })
-      void queryClient.invalidateQueries({ predicate: isDashboardTriggerList })
+    onSuccess: (_deleted, triggerId) => {
+      invalidateTriggerViews(queryClient, triggerId)
     },
   })
 }
@@ -328,11 +327,7 @@ export const useFireTrigger = () => {
         prompt: input.prompt,
       }),
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: triggerKeys.all })
-      void queryClient.invalidateQueries({ queryKey: agentKeys.all })
-      void queryClient.invalidateQueries({ queryKey: taskKeys.boardWorkAll })
-      void queryClient.invalidateQueries({ queryKey: taskKeys.workAll })
-      void queryClient.invalidateQueries({ predicate: isDashboardTriggerList })
+      invalidateTriggerViews(queryClient)
       void queryClient.invalidateQueries({ queryKey: runKeys.all })
     },
   })
