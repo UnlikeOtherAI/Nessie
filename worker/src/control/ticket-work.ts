@@ -374,7 +374,8 @@ const wakeTicketWork = async (
       by: event.by, eventType: 'work_resumed', reason: null, status: 'active', work,
     })
   }
-  await queueTicketWorkRun(tx, { work, trigger, event: described, deliveryId: input.deliveryId })
+  await queueTicketWorkRun(tx, { work, trigger, event: described, deliveryId: input.deliveryId,
+    deliveryTriggerId: input.deliveryTriggerId })
   return { outcome: 'woken', workId: work.id }
 }
 

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 
+import { assertRunAdmission } from '@nessie/db'
 import { PrismaClient } from '@prisma/client'
 import {
   AGENT_REMINDER_CAPS,
@@ -203,6 +204,18 @@ runDatabaseTest('outside ticket work a reminder wakes the agent as itself, never
   t.after(async () => { await s.cleanup(); await prisma.$disconnect() })
   const thread = await prisma.thread.create({ data: { channelId: s.channelId, agentId: s.agentId, title: 'Release' } })
   const context = await agentRunContext(prisma, s, thread.id, { id: s.channelId })
+  const trigger = await prisma.agentTrigger.create({ data: {
+    agentId: s.agentId, type: 'scheduled', enabled: true, status: 'active',
+    targetChannelId: s.channelId, targetThreadId: thread.id,
+  } })
+  const delivery = await prisma.agentTriggerDelivery.create({ data: {
+    triggerId: trigger.id, status: 'delivered', source: 'scheduler',
+    launchRevision: trigger.launchRevision, deliveredAt: new Date(),
+  } })
+  await prisma.run.update({ where: { id: context.run.id }, data: {
+    triggerId: trigger.id, triggerDeliveryId: delivery.id,
+  } })
+  await assertRunAdmission(prisma, { runId: context.run.id, agentId: s.agentId, threadId: thread.id })
 
   const set = await executeBuiltinTool('check_back_in', { minutes: 20, note: 'see if the release went out' }, context)
   assert.equal(set.success, true, set.output)
