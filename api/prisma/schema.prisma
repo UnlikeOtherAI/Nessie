@@ -6397,6 +6397,8 @@ model AgentTicketWork {
   /// policy and its start time (`"<sessionId>": {executorId, policyId, startedAt}`).
   sessionOrigins   Json                    @default("{}") @map("session_origins")
   pullRequestUrl   String?                 @map("pull_request_url")
+  /// Verified GitHub merge, independent review authorization and any outstanding delivery hold.
+  deliveryReceipt  Json?                   @map("delivery_receipt")
   /// As `gh pr view` reports it: OPEN, CLOSED or MERGED
   /// (`TicketWorkPullRequestStateSchema`).
   lastPrState      String?                 @map("last_pr_state")

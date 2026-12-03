@@ -40,7 +40,7 @@ import {
   type ParentReadable,
   type TaskHierarchyError,
 } from './task-hierarchy.js'
-import { isProjectTaskTransitionValid } from './project-task-status.js'
+import { isProjectTaskTransitionValid, requiresTicketDelivery } from './project-task-status.js'
 import type { BoardSourceWriteBack, BoardSourceWriteBackError } from './board-source-writeback.js'
 import { dropStalePlacements } from './project-task-move.js'
 import { lockTicketForWork } from './ticket-work-lock.js'
@@ -413,6 +413,7 @@ export const transitionProjectTask = async (
       })
     : null
   const task = await prisma.$transaction(async (tx) => {
+    if (!existing.externalLink && input.status === 'done' && await requiresTicketDelivery(tx, input.taskId, input.origin)) return null
     if (existing.externalLink) {
       await lockTicketForWork(tx, input.taskId)
       const source = await tx.taskExternalLink.findUnique({ where: { taskId: input.taskId },

@@ -162,6 +162,32 @@ ticket. Reports without session information do not imply that sessions closed.
 Reminders remain one per work record and can be cancelled by a board editor.
 Ordinary thread serialization, access revocation and execution budgets remain.
 
+## Completion after a GitHub merge
+
+The assigned agent moves the native ticket to Review with `ticket_move`. It
+asks the independent review session to inspect the exact PR head and resolve
+all findings. The reviewer returns its verdict through its own session.
+The agent calls `coding_session_wait` with role `reviewer` and delivery
+`authorize_merge` while the PR is open. Nessie checks the repository ID,
+main target, head and ticket link using the project's authorized GitHub source.
+
+The agent records a requested hold using `coding_session_review` with
+delivery `hold`. This withdraws earlier authorization. The requester can
+release a hold on an open PR by posting the exact comment the tool gives
+them on the ticket. A merge before authorization stays in Review.
+
+The first confirmed merge schedules a durable wake on the existing work.
+The agent decides when to call `coding_session_wait` with delivery `done`.
+Nessie rechecks the independent verdict, merge, hold and board access. The
+board move records the responsible agent and run. Its audit records the
+repository ID, pull request, target, reviewed head, reviewer session and
+turn, authorizing run, actual GitHub merger and merge commit. The move
+and eligible requester's conversation message commit together.
+
+Reassigning or archiving the ticket, disabling the trigger, losing access or
+disconnecting the repository takes effect before completion. Provider-managed
+tickets and columns keep their provider's workflow.
+
 ## Upgrade and retained records
 
 The migration combines saved instruction sections into `instructions.general`,

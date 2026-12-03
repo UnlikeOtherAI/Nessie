@@ -7,6 +7,7 @@ import { HumanAuthorityDeferredError } from '../human-authority.js'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
 
 import { buildExecutorToolset, type ExecutorToolset } from '../executor-toolset.js'
+import { checkTicketDelivery } from '../ticket-work-merged-pr.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
 import { attachRunT3Tools } from './run-t3-tools.js'
 
@@ -77,6 +78,8 @@ export const prepareRunExecutorToolset = async (
   const computerAuthority = await prepareRunExecutorBindingAuthority(deps.prisma,
     { runId: context.run.id, actorContext: payload.actorContext }, deps.humanAuthorityAdmission)
   if (computerAuthority.status !== 'allowed') throw new HumanAuthorityDeferredError(computerAuthority.status)
+  const { atRestEncryptionKeyRing, humanAuthorityAdmission, personalInferenceConfig } = deps
+  const publicUrl = personalInferenceConfig?.api.publicUrl
   const toolset = await buildExecutorToolset(deps.prisma, {
     actorContext: computerAuthority.actorContext,
     agentId: context.agent.id,
@@ -87,6 +90,16 @@ export const prepareRunExecutorToolset = async (
     runId: context.run.id,
     ...(input.steeringWaiting ? { steeringWaiting: input.steeringWaiting } : {}),
     ticketWork: context.ticketWorkMachine?.coding ?? null,
+    ...(input.ticketWork && input.toolPolicy?.ticket_move === true && atRestEncryptionKeyRing && humanAuthorityAdmission
+      ? { completeTicketWork: (scope, sessionId, decision, body) =>
+          checkTicketDelivery(deps.prisma, scope, sessionId, decision, body, {
+            actor: payload.actorContext, encryption: atRestEncryptionKeyRing,
+            humanAuthority: humanAuthorityAdmission, ...(publicUrl ? { publicUrl } : {}),
+          }).catch(() => {
+            console.warn('[worker] Could not confirm ticket work completion', scope.workId)
+            return 'GitHub delivery could not be verified. Keep the ticket in Review and check back.'
+          }) }
+      : {}),
   })
   // Standing ticket work keeps its existing exact session allowlist.
   return input.ticketWork ? toolset : attachRunT3Tools(deps, context, payload.actorContext, toolset)
