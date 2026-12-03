@@ -76,7 +76,8 @@ export const changeTriggerVisibility = async (
   resolveTriggerVisibility({ agent: existing.agent, config, requested, type: existing.type })
 
   const origin = input.origin
-  if (!origin || !await verifyTriggerLaunchOrigin(prisma, origin, input.actorContext)) {
+  if (!origin || input.actorContext?.actionContext.agentCredentialId
+    || !await verifyTriggerLaunchOrigin(prisma, origin, input.actorContext)) {
     return refuse(TRIGGER_VISIBILITY_REFUSALS.needsPerson)
   }
 
