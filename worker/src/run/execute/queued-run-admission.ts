@@ -6,7 +6,7 @@ import { revalidateDocumentReview } from './document-trigger-admission.js'
 import { revalidateEmailRunAdmission } from './email-run-admission.js'
 import { revalidateClientsReplyRunAdmission } from './clients-reply-admission.js'
 import { revalidateInternalEventRunAdmission } from './internal-event-run-setup.js'
-import { revalidateScheduledTriggerRunAdmission } from './scheduled-trigger-admission.js'
+import { revalidateUnattendedTriggerRunAdmission } from './scheduled-trigger-admission.js'
 import type { RunContext } from './types.js'
 import { revalidateMailArrivalRun } from './mail-arrival-admission.js'
 
@@ -29,7 +29,8 @@ export const revalidateQueuedRunAdmission = async (
     channelId: context.channel.id, organizationId: context.channel.organizationId,
   }, payload.actorContext) === 'cancelled') return 'cancelled'
   if (await revalidateEmailRunAdmission(prisma, context, payload) === 'cancelled') return 'cancelled'
-  if (await revalidateScheduledTriggerRunAdmission(prisma, context, humanAuthorityAdmission) === 'cancelled') return 'cancelled'
+  if (await revalidateUnattendedTriggerRunAdmission(prisma, context, payload.actorContext,
+    humanAuthorityAdmission) === 'cancelled') return 'cancelled'
   if (await revalidateClientsReplyRunAdmission(prisma, context, payload, humanAuthorityAdmission) === 'cancelled') return 'cancelled'
   if (await revalidateMailArrivalRun(prisma, { ...context.run,
     agentId: context.agent.id, organizationId: context.channel.organizationId }, humanAuthorityAdmission) === 'cancelled') return 'cancelled'

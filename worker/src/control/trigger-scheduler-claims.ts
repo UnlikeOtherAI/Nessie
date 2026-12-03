@@ -93,30 +93,38 @@ export const settleRecurringClaim = (input: {
 
 export const finalizeScheduledTriggerClaim = async (
   prisma: PrismaClient,
-  input: {
-    claimId: string
+  claimed: ClaimedScheduledTrigger,
+  input?: {
     nextRunAt: Date | null
-    preserveNonActiveStatus?: boolean
+    settleUnhealthy?: boolean
     status?: 'active' | 'error' | 'paused'
-    triggerId: string
   },
 ): Promise<void> => {
-  const preserveNonActiveStatus = input.preserveNonActiveStatus ?? false
+  // An edit can win after the fire commits. Release only our claim and preserve the edited cadence.
+  const canSettle = input ? Prisma.sql`
+    config = ${JSON.stringify(claimed.config)}::jsonb AND next_run_at = ${claimed.nextRunAt}
+    AND type = ${claimed.type}::"AgentTriggerType"
+    AND agent_id IS NOT DISTINCT FROM ${claimed.agentId}::uuid
+    AND target_channel_id IS NOT DISTINCT FROM ${claimed.targetChannelId}::uuid
+    AND target_thread_id IS NOT DISTINCT FROM ${claimed.targetThreadId}::uuid
+    AND workflow_installation_id IS NOT DISTINCT FROM ${claimed.workflowInstallationId}::uuid
+    AND ((enabled AND status = 'active') OR (${input.settleUnhealthy === true}
+      AND status IN ('error', 'needs_reauthorization')))` : Prisma.sql`false`
   await prisma.$executeRaw(
     Prisma.sql`
       UPDATE "agent_triggers"
       SET
-        "next_run_at" = ${input.nextRunAt},
+        "next_run_at" = CASE WHEN ${canSettle} THEN ${input?.nextRunAt ?? null}
+          ELSE "next_run_at" END,
         "scheduler_claim_id" = NULL,
         "scheduler_claimed_at" = NULL,
         "status" = CASE
-          WHEN ${input.status}::"AgentTriggerStatus" IS NULL THEN "status"
-          WHEN ${preserveNonActiveStatus} AND "status" <> 'active'::"AgentTriggerStatus"
-            THEN "status"
-          ELSE ${input.status}::"AgentTriggerStatus"
+          WHEN (${canSettle}) AND "status" = 'active'
+            THEN COALESCE(${input?.status ?? null}::"AgentTriggerStatus", "status")
+          ELSE "status"
         END
-      WHERE "id" = ${input.triggerId}::uuid
-        AND "scheduler_claim_id" = ${input.claimId}::uuid
+      WHERE "id" = ${claimed.id}::uuid
+        AND "scheduler_claim_id" = ${claimed.schedulerClaimId}::uuid
     `,
   )
 }
@@ -165,25 +173,9 @@ export const deliveryOwnsScheduledOccurrence = async (
 
 export const settleDeliveryOwnedScheduledClaim = async (
   prisma: PrismaClient,
-  input: {
-    claimId: string
-    config: unknown
-    from: Date
-    now: Date
-    triggerId: string
-    type: Parameters<typeof buildNextScheduledRunAt>[0]['type']
-  },
+  claimed: ClaimedScheduledTrigger,
+  now: Date,
 ): Promise<void> => {
-  const settled = settleRecurringClaim(input)
-  await finalizeScheduledTriggerClaim(prisma, {
-    claimId: input.claimId,
-    nextRunAt: settled.nextRunAt,
-    // A terminal recurring schedule must stop producing future occurrences,
-    // but an earlier dispatch may already have put the trigger in `error`.
-    // Never revive that classified state just to settle its cadence.
-    ...(settled.status === 'paused'
-      ? { preserveNonActiveStatus: true, status: 'paused' as const }
-      : {}),
-    triggerId: input.triggerId,
-  })
+  const settled = settleRecurringClaim({ config: claimed.config, from: claimed.nextRunAt, now, type: claimed.type })
+  await finalizeScheduledTriggerClaim(prisma, claimed, { ...settled, settleUnhealthy: true })
 }

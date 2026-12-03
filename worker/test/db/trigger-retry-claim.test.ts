@@ -4,14 +4,14 @@ import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
 import { buildNextScheduledRunAt, MAX_DELIVERY_RETRIES } from '@nessie/runtime'
+import { RunExecuteJobPayloadSchema } from '@nessie/schemas'
 
 import {
   recordDeliveryFailure,
   retryFailedTriggerDeliveries,
 } from '../../src/control/trigger-delivery-retry.js'
 import { reattemptTriggerDelivery } from '../../src/control/trigger-retry-dispatch.js'
-import { revalidateScheduledTriggerRunAdmission } from '../../src/run/execute/scheduled-trigger-admission.js'
-import type { RunContext } from '../../src/run/execute/types.js'
+import { revalidateUnattendedTriggerRunAdmission } from '../../src/run/execute/scheduled-trigger-admission.js'
 import { sweepDueScheduledTriggers } from '../../src/control/trigger-scheduler.js'
 import { assertGlobalQueuesQuiet } from './support.js'
 
@@ -372,15 +372,18 @@ runDatabaseTest('a scheduled delivery retry owns its occurrence and preserves ca
 
         if (schedule.name === 'final interval') {
           const run = await prisma.run.findFirstOrThrow({ where: { triggerId: seed.triggerId } })
+          const job = await prisma.queueJob.findUniqueOrThrow({ where: { idempotencyKey: `run:${run.id}` } })
+          const { actorContext } = RunExecuteJobPayloadSchema.parse(job.payload)
           const context = {
-            agent: { id: run.agentId }, channel: { organizationId: seed.organizationId }, run,
-          } as RunContext
-          assert.equal(await revalidateScheduledTriggerRunAdmission(prisma, context), 'admitted')
+            agent: { id: run.agentId }, channel: { id: seed.channelId, organizationId: seed.organizationId }, run,
+          }
+          const admit = () => revalidateUnattendedTriggerRunAdmission(prisma, context, actorContext)
+          assert.equal(await admit(), 'admitted')
           await prisma.agentTrigger.update({ where: { id: seed.triggerId }, data: { enabled: false } })
-          assert.equal(await revalidateScheduledTriggerRunAdmission(prisma, context), 'cancelled')
+          assert.equal(await admit(), 'cancelled')
           await prisma.agentTrigger.update({ where: { id: seed.triggerId }, data: { enabled: true } })
           await prisma.agentBinding.deleteMany({ where: { channelId: seed.channelId, agentId: run.agentId } })
-          assert.equal(await revalidateScheduledTriggerRunAdmission(prisma, context), 'cancelled')
+          assert.equal(await admit(), 'cancelled')
         }
 
         // A later scheduler sweep must see the settled cadence, never a

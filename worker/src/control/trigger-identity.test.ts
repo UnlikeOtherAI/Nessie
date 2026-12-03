@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import type { PrismaClient } from '@prisma/client'
-import type { HumanAuthorityAdmission, HumanAuthorityScope } from '@nessie/runtime'
+import type { HumanAuthorityAdmission, HumanAuthorityReceipt, HumanAuthorityScope } from '@nessie/runtime'
 
 import { resolveTriggerExecutionOrigin } from './trigger-origin.js'
 import { assertTriggerRunAdmission } from './trigger-run-admission.js'
@@ -217,4 +217,24 @@ test('hosted team-wide automation uses the payer for admission and runs as the a
       { prepare: admit.prepare, consume: admit.consume })
     await assert.rejects(() => assertTriggerRunAdmission(prisma, input, deny), /can no longer authorize it/)
   }
+
+  const receipt = Object.freeze({}) as HumanAuthorityReceipt
+  const prepared: HumanAuthorityAdmission = Object.assign(async () => assert.fail('Unexpected unprepared admission'), {
+    prepare: async (scope: HumanAuthorityScope, options?: { fresh?: boolean }) => {
+      assert.equal(options?.fresh, true)
+      return { decision: await admit(scope), receipt }
+    },
+    consume: async (tx: unknown, scope: HumanAuthorityScope, held: HumanAuthorityReceipt) => {
+      assert.equal(tx, prisma)
+      assert.deepEqual(scope, payer)
+      assert.equal(held, receipt)
+      return { status: 'denied' as const, interactionRequired: true }
+    },
+  })
+  const commit = await assertTriggerRunAdmission(prisma, { agent: { ...agent, agentKind: 'shared' }, agentId: 'agent',
+    config: { authorizerOrigin: payer }, targetChannelId: 'channel', targetThreadId: 'thread', triggerType: 'scheduled',
+  }, prepared, { prepareForCommit: true })
+  assert.equal(commit.executionOrigin.userId, null)
+  assert.ok(commit.consumeHostedAuthority)
+  assert.equal(await commit.consumeHostedAuthority(prisma), false, 'revoked custody must stop commit')
 })
