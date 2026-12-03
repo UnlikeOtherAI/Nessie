@@ -22,6 +22,7 @@ type NewSessionDialogProps = {
 
 /** The refusals said in their own words; anything else is "Codex didn't start". */
 const KNOWN_REFUSALS = new Set([
+  'coding_session_folder_unreachable',
   'coding_session_path_invalid', 'coding_session_quota_exceeded', 'coding_session_root_unavailable',
   'coding_session_root_unknown', 'not_started', 'outcome_unknown',
 ])
@@ -101,6 +102,7 @@ export const NewSessionDialog = ({ computerLabel, executorId, onClose, open, roo
   // A request the server refused outright stored nothing, and the same id would be refused again:
   // the person corrects the form and starts afresh. Only a lost answer repeats its attempt.
   const refusedOutright = start.isError && actionRefusal(start.error) !== null
+  const refusedFolder = attempt?.path ? `${attempt.root}/${attempt.path}` : attempt?.root ?? root
 
   return (
     <Dialog dismissDisabled={start.isPending} initialFocusRef={promptRef} onClose={handleClose} open={open}
@@ -135,7 +137,9 @@ export const NewSessionDialog = ({ computerLabel, executorId, onClose, open, roo
         ) : null}
         {current?.state === 'refused' ? (
           <Notice data-testid="dev-new-session-refused" role="alert" tone="danger">{KNOWN_REFUSALS.has(current.code)
-            ? t(`newSession.refused.${current.code}`, { folder: root }) : t('newSession.refused.other')}</Notice>
+            ? t(`newSession.refused.${current.code}`, {
+              folder: current.code === 'coding_session_folder_unreachable' ? refusedFolder : root,
+            }) : t('newSession.refused.other')}</Notice>
         ) : null}
         {start.isError ? <Notice role="alert" tone="danger">
           {t(refusedOutright ? 'newSession.sendRefused' : 'newSession.sendFailed')}</Notice> : null}

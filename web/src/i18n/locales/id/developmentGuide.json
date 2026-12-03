@@ -71,7 +71,7 @@
       "Dialog menampilkan <strong>Memulai Codex di …</strong>, lalu membuka sesi. Kirim tindak lanjut, tekan <strong>Interupsi</strong> untuk menghentikan satu giliran, dan <strong>Tutup</strong> untuk mengakhiri sesi, seperti sesi lainnya."
     ],
     "assistant": "Pilih model Asisten Pribadi di <strong>Pengaturan → Model</strong> miliknya. Jika model tersebut berjalan di host lokal, pastikan host online. Dialog mulai menggunakan Codex di komputer yang dipilih. Jika mulai memerlukan persetujuan atau Nessie tidak dapat memastikan Codex dimulai, pilih <strong>Buka percakapan</strong> dan periksa balasan asisten sebelum memulai lagi.",
-    "before": "Izinkan Asisten Pribadi Anda di komputer melalui <strong>Agen</strong>. Jika <strong>Sesi baru</strong> tidak tersedia, ikuti pesan di halaman komputer. Sambungkan kembali komputer offline, lanjutkan komputer yang dijeda di Nessie Computer, atau tambahkan folder yang diizinkan jika belum ada. Jika permintaan mulai gagal mencapai Nessie dan dialog menawarkan <strong>Coba lagi</strong>, gunakan itu untuk mencoba kembali permintaan yang sama."
+    "before": "Izinkan Asisten Pribadi Anda di komputer melalui <strong>Agen</strong>. Jika <strong>Sesi baru</strong> tidak tersedia, ikuti pesan di halaman komputer. Sambungkan kembali komputer offline, lanjutkan komputer yang dijeda di Nessie Computer, atau tambahkan folder yang diizinkan jika belum ada. Jika permintaan mulai gagal mencapai Nessie dan dialog menawarkan <strong>Coba lagi</strong>, gunakan itu untuk mencoba kembali permintaan yang sama. Jika komputer tidak dapat membuka folder, perbaiki subfolder atau pilih folder lain, lalu mulai sesi lagi."
   },
   "answer": {
     "title": "Jawab apa yang diminta sebuah sesi",

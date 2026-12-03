@@ -456,6 +456,7 @@
     },
     "refused": {
       "coding_session_root_unknown": "Tento počítač už složku {{folder}} nenabízí. Vyberte jinou složku.",
+      "coding_session_folder_unreachable": "Tento počítač nemohl otevřít složku {{folder}}. Opravte podsložku nebo vyberte jinou složku a spusťte relaci znovu.",
       "coding_session_root_unavailable": "Složka {{folder}} teď na tomto počítači není dostupná.",
       "coding_session_path_invalid": "Tato podsložka uvnitř {{folder}} neexistuje.",
       "coding_session_quota_exceeded": "Tento počítač už má spuštěno tolik relací, kolik povoluje. Jednu zavřete a zkuste to znovu.",

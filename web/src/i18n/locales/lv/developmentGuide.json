@@ -71,7 +71,7 @@
       "Dialoglodziņš rāda <strong>Codex sāk darbu uz …</strong>, pēc tam atver sesiju. Sūtiet papildjautājumus, nospiediet <strong>Pārtraukt</strong>, lai apturētu soli, un <strong>Aizvērt</strong>, lai to beigtu, kā jebkurā sesijā."
     ],
     "assistant": "Sadaļā <strong>Settings → Model</strong> izvēlieties Personal Assistant modeli. Ja modelis darbojas vietējā resursdatorā, pārbaudiet, vai resursdators ir tiešsaistē. Sākšanas dialogā atlasītajā datorā tiek izmantots Codex. Ja sākšanai nepieciešams apstiprinājums vai Nessie nevar noteikt, vai Codex tika sākts, izvēlieties <strong>Open the conversation</strong> un pirms atkārtotas sākšanas pārbaudiet asistenta atbildi.",
-    "before": "Atļaujiet savam Personal Assistant datorā piekļūt sadaļā <strong>Agents</strong>. Ja <strong>New session</strong> nav pieejama, izpildiet datora lapā redzamo ziņu. Atgrieziet bezsaistes datoru tiešsaistē, atsāciet apturētu datoru Nessie Computer vai pievienojiet atļauto mapi, ja tās trūkst. Ja sākšanas pieprasījums nesasniedza Nessie un dialogā ir <strong>Try again</strong>, izmantojiet to paša pieprasījuma atkārtošanai."
+    "before": "Atļaujiet savam Personal Assistant datorā piekļūt sadaļā <strong>Agents</strong>. Ja <strong>New session</strong> nav pieejama, izpildiet datora lapā redzamo ziņu. Atgrieziet bezsaistes datoru tiešsaistē, atsāciet apturētu datoru Nessie Computer vai pievienojiet atļauto mapi, ja tās trūkst. Ja sākšanas pieprasījums nesasniedza Nessie un dialogā ir <strong>Try again</strong>, izmantojiet to paša pieprasījuma atkārtošanai. Ja dators nevar atvērt mapi, izlabojiet apakšmapi vai izvēlieties citu mapi un sāciet sesiju no jauna."
   },
   "answer": {
     "title": "Atbildiet uz to, ko sesija jautā",

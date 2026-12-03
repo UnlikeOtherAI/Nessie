@@ -71,7 +71,7 @@
       "Dialoog näitab <strong>Codexi käivitamine kohas …</strong> ja avab seejärel seansi. Saada järelpäringuid, vajuta <strong>Katkesta</strong>, et peatada käik, ja <strong>Sulge</strong>, et seanss lõpetada, nagu iga teise seansi puhul."
     ],
     "assistant": "Vali Personal Assistanti mudel selle <strong>Settings → Model</strong> alt. Kui mudel töötab kohalikus hostis, kontrolli, et host oleks võrgus. Käivitusdialoog kasutab valitud arvutis Codexit. Kui käivitamine vajab heakskiitu või Nessie ei tea, kas Codex käivitus, vali <strong>Open the conversation</strong> ja kontrolli enne uut katset assistendi vastust.",
-    "before": "Luba oma Personal Assistant arvutis jaotises <strong>Agents</strong>. Kui <strong>New session</strong> pole saadaval, järgi arvuti lehel kuvatud teadet. Too võrguühenduseta arvuti tagasi võrku, jätka Nessie Computeris pausil arvutiga või lisa puuduv lubatud kaust. Kui käivituspäring ei jõudnud Nessieni ja dialoog pakub valikut <strong>Try again</strong>, kasuta seda sama päringu kordamiseks."
+    "before": "Luba oma Personal Assistant arvutis jaotises <strong>Agents</strong>. Kui <strong>New session</strong> pole saadaval, järgi arvuti lehel kuvatud teadet. Too võrguühenduseta arvuti tagasi võrku, jätka Nessie Computeris pausil arvutiga või lisa puuduv lubatud kaust. Kui käivituspäring ei jõudnud Nessieni ja dialoog pakub valikut <strong>Try again</strong>, kasuta seda sama päringu kordamiseks. Kui arvuti ei saa kausta avada, paranda alamkausta nimi või vali teine kaust ja käivita seanss uuesti."
   },
   "answer": {
     "title": "Vasta sellele, mida seanss küsib",
