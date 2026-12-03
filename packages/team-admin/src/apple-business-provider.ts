@@ -1,3 +1,4 @@
+import { safeFetch } from '@nessie/runtime'
 import { z } from 'zod'
 
 /** Operator-provisioned pilot brand. The public account ID alone cannot claim a brand. */
@@ -38,7 +39,7 @@ export function applePeer(businessId: string, sender: string, to: string): strin
 }
 
 export async function sendAppleBusinessText(account: AppleBusinessAccount, customer: string, body: string,
-  messageId: string, request: typeof fetch = fetch): Promise<'sent' | 'failed' | 'delivery_unknown'> {
+  messageId: string, request: typeof safeFetch = safeFetch): Promise<'sent' | 'failed' | 'delivery_unknown'> {
   if (!appleCustomerId.safeParse(customer).success || !body.trim() || body.length > 3000) return 'failed'
   try {
     const response = await request('https://' + account.host + '/apple-mfb/1/messages', {
@@ -46,7 +47,7 @@ export async function sendAppleBusinessText(account: AppleBusinessAccount, custo
       headers: { Authorization: 'App ' + account.apiKey, 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify({ messages: [{ sender: account.businessId, destinations: [{ to: customer, messageId }],
         content: { type: 'TEXT', text: body } }] }),
-    })
+    }, { maxRedirects: 0 })
     if ([400, 401, 403, 404, 422].includes(response.status)) return 'failed'
     if (!response.ok) return 'delivery_unknown'
     const parsed = z.object({ messages: z.array(z.object({ messageId: Identifier, destination: z.string(),

@@ -59,6 +59,11 @@ export const outboxAddress = (channel: OutboxChannel, raw: string): string | nul
   return parsed.success ? parsed.data : null
 }
 
+function primaryRecipient(channel: string, row: { emailTo: string | null; recipientAddress: string }) {
+  if (channel === 'apple_business') return row.recipientAddress
+  return (row.emailTo ?? row.recipientAddress).split(/[,;]/)[0]?.trim().toLowerCase()
+}
+
 const requestFor = async (tx: Tx, input: OutboxPrepareInput) => {
   const select = { id: true, title: true, threadId: true, cardMessageId: true } as const
   if ('id' in input.request) {
@@ -142,8 +147,7 @@ export const prepareOutboxItems = async (tx: Tx, input: OutboxPrepareInput): Pro
     if (!message.replacesItemId) continue
     const row = held.find(item => item.id === message.replacesItemId)
     if (!row || (row.emailSenderEndpointId ?? row.endpointId) !== input.endpointId
-        || (row.emailTo ?? row.recipientAddress).split(/[,;]/)[0]?.trim().toLowerCase()
-          !== outboxAddress(input.channel, message.to.address)) {
+        || primaryRecipient(input.channel, row) !== outboxAddress(input.channel, message.to.address)) {
       throw new OutboxError('OUTBOX_NOT_AUTHORIZED', 'Replacement requires the original request, current sender and primary recipient')
     }
   }
@@ -163,8 +167,9 @@ export const prepareOutboxItems = async (tx: Tx, input: OutboxPrepareInput): Pro
   for (const message of input.messages) {
     const address = outboxAddress(input.channel, message.to.address)
     if (!address) {
-      refused.push({ address: message.to.address, reason: input.channel === 'sms'
-        ? 'not a mobile number in international form, like +447700900123' : 'not an email address' })
+      const reason = input.channel === 'apple_business' ? 'Use the customer identifier from the Apple conversation'
+        : input.channel === 'sms' ? 'not a mobile number in international form, like +447700900123' : 'not an email address'
+      refused.push({ address: message.to.address, reason })
       continue
     }
     if (message.replacesItemId) {
@@ -287,8 +292,7 @@ export const reviseOutboxItems = async (
       refused.push({ itemId: revision.itemId, reason: 'you only read the channel it leaves from' })
       continue
     }
-    if (options.address && (row.emailTo ?? row.recipientAddress).split(/[,;]/)[0]?.trim().toLowerCase()
-      !== options.address) {
+    if (options.address && primaryRecipient(row.channel, row) !== options.address) {
       refused.push({ itemId: revision.itemId, reason: 'the primary recipient changed' })
       continue
     }

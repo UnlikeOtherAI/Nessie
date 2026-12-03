@@ -26,7 +26,8 @@ export async function sendAppleBusinessReply(db: PrismaClient, input: Input) {
   const key = input.idempotencyKey
   const previous = await db.commsMessage.findUnique({ where: { clientRequestId: key } })
   if (previous) {
-    if (previous.streamId !== stream.id || previous.conversationId !== input.conversationId || previous.body !== input.body)
+    if (previous.streamId !== stream.id || previous.conversationId !== input.conversationId
+      || previous.body !== input.body)
       throw new AppleReplyError('SEND_KEY_REUSED')
     return { messageId: previous.id, deliveryState: await recoverCommsReply(db, key) }
   }
@@ -46,9 +47,12 @@ export async function sendAppleBusinessReply(db: PrismaClient, input: Input) {
     const current = await tx.commsConversation.findFirst({ where: { id: input.conversationId,
       sendFenceRevision: input.expectedSendFenceRevision, streams: { some: { stream: { id: stream.id,
         appleClosedAt: null, sendClaimId: key, endpoint: { status: 'active' } } } } } })
-    const mayDispatch = authorized && current && await humanMayDispatchReply(tx, stream.endpointId, input.author.userId, current.assignedUserId)
+    const mayDispatch = authorized && current
+      && await humanMayDispatchReply(tx, stream.endpointId, input.author.userId, current.assignedUserId)
       && (!input.admitOutboxClaim || await input.admitOutboxClaim(tx, true))
-    if (!mayDispatch) {
+    const grant = mayDispatch && await tx.commsEndpointGrant.findUnique({ where: {
+      endpointId_userId: { endpointId: stream.endpointId, userId: input.author.userId } }, select: { role: true } })
+    if (!grant || (grant.role !== 'responder' && grant.role !== 'manager')) {
       await settleCommsReply(tx, { clientRequestId: key, deliveryState: 'failed' })
       return false
     }

@@ -119,7 +119,8 @@ export const loadCommsConversationDetail = async ({
         identityId: stream.identityId,
         provider: stream.endpoint.provider,
         customerDisplayName: stream.customerDisplayName,
-        replyWindow: commsReplyWindow({
+        replyWindow: stream.endpoint.provider === 'apple_business' && stream.appleClosedAt
+          ? { state: 'closed' as const, closesAt: null, extended: false } : commsReplyWindow({
           provider: stream.endpoint.provider,
           lastInboundAt: lastInboundAt.get(stream.id) ?? null,
           author: 'person',

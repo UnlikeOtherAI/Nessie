@@ -1,12 +1,14 @@
 import type { PrismaClient } from '@prisma/client'
-import { applePeer, type AppleBusinessAccount, AppleInbound, AppleReports, settleCommsReply } from '@nessie/team-admin'
+import { applePeer, type AppleBusinessAccount, AppleInbound, AppleReports } from './apple-business-provider.js'
+import { settleCommsReply } from './comms-reply-settlement.js'
 import { z } from 'zod'
 
 type Arrival = z.infer<typeof AppleInbound>['results'][number]
 type Receipt = z.infer<typeof AppleReports>['results'][number]
 
 const endpointWhere = (account: AppleBusinessAccount) => ({ provider: 'apple_business' as const,
-  organizationId: account.organizationId, teamId: account.teamId, externalAccountId: account.businessId, status: 'active' as const })
+  organizationId: account.organizationId, teamId: account.teamId, externalAccountId: account.businessId,
+  status: 'active' as const })
 
 export async function receiveAppleMessage(db: PrismaClient, account: AppleBusinessAccount, event: Arrival) {
   const peer = applePeer(account.businessId, event.sender, event.to)
@@ -18,7 +20,11 @@ export async function receiveAppleMessage(db: PrismaClient, account: AppleBusine
     const endpoint = await tx.commsEndpoint.findFirst({ where: endpointWhere(account), select: { id: true } })
     if (!endpoint) return
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${endpoint.id}))`
-    if (!await tx.commsEndpoint.count({ where: { ...endpointWhere(account), id: endpoint.id } })) return
+    const active = await tx.commsEndpoint.updateMany({ where: { ...endpointWhere(account), id: endpoint.id },
+      data: { syncHealthCode: 'healthy', lastSyncedAt: new Date() } })
+    if (!active.count) return
+    await tx.commsEndpoint.updateMany({ where: { id: endpoint.id, senderActivatedAt: null },
+      data: { senderActivatedAt: new Date() } })
     const key = { endpointId: endpoint.id, externalStreamId: peer }
     const stream = await tx.commsStream.upsert({ where: { endpointId_externalStreamId: key }, update: {},
       create: { ...key, customerAddress: peer, conversations: { create: { conversation: { create: {
@@ -37,15 +43,19 @@ export async function receiveAppleMessage(db: PrismaClient, account: AppleBusine
       return
     }
     const inserted = await tx.commsMessage.createMany({ skipDuplicates: true, data: [{ streamId: stream.id,
-      conversationId, kind: 'inbound', providerMessageId: event.messageId, occurredAt: at, body: text,
+      conversationId, kind: 'inbound', salesInboundKind: 'customer',
+      providerMessageId: event.messageId, occurredAt: at, body: text,
       ...(!text ? { attachmentSummary: [{ kind: 'unsupported' }] } : {}) }] })
     if (!inserted.count || (!newer && stream.appleClosedAt)) return
-    if (newer) await tx.commsStream.update({ where: { id: stream.id }, data: { appleClosedAt: null, appleEventAt: at } })
+    if (newer) await tx.commsStream.update({ where: { id: stream.id },
+      data: { appleClosedAt: null, appleEventAt: at } })
     const conversation = await tx.commsConversation.findUniqueOrThrow({ where: { id: conversationId } })
     await tx.commsConversation.update({ where: { id: conversationId }, data: {
       state: 'needs_reply', resolutionOutcome: null, snoozedUntil: null,
-      oldestNeedsReplyAt: conversation.oldestNeedsReplyAt && conversation.oldestNeedsReplyAt < at ? conversation.oldestNeedsReplyAt : at,
-      latestMessageAt: conversation.latestMessageAt && conversation.latestMessageAt > at ? conversation.latestMessageAt : at,
+      oldestNeedsReplyAt: conversation.oldestNeedsReplyAt && conversation.oldestNeedsReplyAt < at
+        ? conversation.oldestNeedsReplyAt : at,
+      latestMessageAt: conversation.latestMessageAt && conversation.latestMessageAt > at
+        ? conversation.latestMessageAt : at,
       revision: { increment: 1 }, sendFenceRevision: { increment: 1 },
     } })
   })
@@ -69,5 +79,9 @@ export async function receiveAppleReceipt(db: PrismaClient, account: AppleBusine
     await settleCommsReply(tx, { clientRequestId: key.data, deliveryState: failed ? 'failed' : 'sent',
       ...(failed ? { deliveryErrorCode: 'PROVIDER_FAILED', confirmedDeliveryFailure: true } : {}) })
     if (delivered) await tx.commsMessage.update({ where: { id: message.id }, data: { deliveredAt: receipt.doneAt } })
+    await tx.outboxItem.updateMany({ where: { sendKey: key.data, teamId: account.teamId,
+      organizationId: account.organizationId, endpointId: message.stream.endpointId, channel: 'apple_business',
+      recipientAddress: peer, status: { in: ['sending', 'sent'] } },
+    data: { deliveryReport: delivered ? 'delivered' : 'failed' } })
   })
 }

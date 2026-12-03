@@ -96,6 +96,8 @@ export const outboxItemView = (
       trackingDisabledBy,
       pixelIssued: Boolean(row.pixelToken),
       ...(row.firstOpenedAt ? { firstOpenedAt: iso(row.firstOpenedAt) } : {}),
+    } : {}),
+    ...(channel === 'email' || channel === 'apple_business' ? {
       deliveryReport: OutboxItemSchema.shape.deliveryReport.parse(row.deliveryReport ?? undefined),
     } : {}),
     agentMessage: row.agentBody === null ? null : { ...(channel === 'email' ? { subject: row.agentSubject ?? '' } : {}), body: row.agentBody },

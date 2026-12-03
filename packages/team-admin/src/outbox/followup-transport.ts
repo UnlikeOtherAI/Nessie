@@ -32,8 +32,10 @@ export async function prepareOutboxReplyBinding(tx: Prisma.TransactionClient, sc
     },
   }, select: { conversation: { select: { id: true, revision: true, sendFenceRevision: true } },
     stream: { select: { id: true, customerAddress: true } } } })
-  if (!target?.stream || (scope.channel === 'apple_business' ? target.stream.customerAddress : target.stream.customerAddress.trim().toLowerCase()) !== recipient) return null
+  if (!target?.stream) return null
   const { conversation, stream } = target
+  const address = scope.channel === 'apple_business' ? stream.customerAddress : stream.customerAddress.trim().toLowerCase()
+  if (address !== recipient) return null
   const anchor = await resolveOutboxFollowupAnchor(tx, { conversationId: conversation.id, streamId: stream.id,
     channel: scope.channel })
   if (anchor?.id !== messageId) return null
@@ -77,11 +79,13 @@ export async function checkOutboxReply(tx: Prisma.TransactionClient, input: {
 }) {
   const { binding, channelClaimed } = input
   const scope = { conversationId: binding.conversationId, streamId: binding.streamId }
-  const stream = await tx.commsStream.findFirst({ where: { id: scope.streamId, ...(input.channel === 'apple_business' ? { appleClosedAt: null } : {}), endpointId: input.endpointId,
+  const stream = await tx.commsStream.findFirst({ where: { id: scope.streamId, endpointId: input.endpointId,
+    ...(input.channel === 'apple_business' ? { appleClosedAt: null } : {}),
     endpoint: { teamId: input.teamId, organizationId: input.organizationId, status: 'active',
       ...(input.channel === 'email' ? { provider: 'email', OR: [
         { mailboxConnection: { status: 'active', teamId: input.teamId } },
-        { audience: 'team', gmailConnection: { status: 'active', teamId: input.teamId } }] } : { provider: input.channel === 'apple_business' ? 'apple_business' : 'sms' }) },
+        { audience: 'team', gmailConnection: { status: 'active', teamId: input.teamId } }] }
+        : { provider: input.channel === 'apple_business' ? 'apple_business' : 'sms' }) },
     conversations: { some: { conversationId: scope.conversationId, conversation: {
       organizationId: input.organizationId,
       revision: binding.expectedRevision + (channelClaimed ? 1 : 0),
@@ -92,7 +96,8 @@ export async function checkOutboxReply(tx: Prisma.TransactionClient, input: {
       select: { conversation: { select: { assignedUserId: true } } } } } })
   if (!stream || !await humanMayDispatchReply(tx, input.endpointId, input.userId,
     stream.conversations[0]?.conversation.assignedUserId ?? null)
-    || (input.channel === 'apple_business' ? stream.customerAddress !== input.primary : stream.customerAddress.toLowerCase() !== input.primary.toLowerCase())) throw changed()
+    || (input.channel === 'apple_business' ? stream.customerAddress !== input.primary
+      : stream.customerAddress.toLowerCase() !== input.primary.toLowerCase())) throw changed()
   const anchor = await resolveOutboxFollowupAnchor(tx, { ...scope, channel: input.channel })
   if (anchor?.id !== binding.inReplyToMessageId) throw changed()
   if (input.channel === 'email' && (await newsletterSkippedEmails(tx, { emails: input.recipients,

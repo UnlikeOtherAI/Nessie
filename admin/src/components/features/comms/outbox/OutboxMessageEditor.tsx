@@ -73,6 +73,9 @@ export const OutboxMessageEditor = ({
               : t(item.pixelIssued ? 'tracking.pending' : 'tracking.off')}
           </span>
         ) : null}
+        {item.channel === 'apple_business' && item.status === 'sent' ? (
+          <span className="text-xs text-[color:var(--tx2)]">{t(`tracking.${item.deliveryReport ?? 'sent'}`)}</span>
+        ) : null}
       </div>
       {email && item.status === 'to_review' && item.trackingDisabledBy ? (
         <p className="text-right text-xs text-[color:var(--tx3)]">

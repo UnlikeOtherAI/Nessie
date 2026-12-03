@@ -93,7 +93,7 @@ export const commsEndpointRecord = (
     canRead: true,
     canReply: endpoint.status === 'active'
       && senderActive
-      && (endpoint.audience === 'team' || role === 'responder' || role === 'manager'),
+      && ((!apple && endpoint.audience === 'team') || role === 'responder' || role === 'manager'),
     // A website chat has nothing to fetch: its visitors write to the store.
     canSync: !web && !apple && endpoint.provider !== 'whatsapp' && senderActive && manages,
     canManage: manages,
