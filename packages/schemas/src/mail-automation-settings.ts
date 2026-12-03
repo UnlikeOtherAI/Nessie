@@ -20,7 +20,9 @@ export const MailAutomationSettingsSchema = MailAutomationSettingsInputSchema.ex
   canManage: z.boolean(),
   clientsResponder: z.object({ agentId: z.string().uuid(), name: z.string().min(1),
     mode: z.enum(['draft', 'auto']), settingsUrl: z.string().min(1) }).optional(),
-  folders: z.array(z.object({ id: z.string().min(1), name: z.string().min(1), excluded: z.boolean(), inbox: z.boolean().optional() })),
+  folders: z.array(z.object({
+    id: z.string().min(1), name: z.string().min(1), excluded: z.boolean(), inbox: z.boolean().optional(),
+  })),
   agents: z.array(z.object({ id: z.string().uuid(), name: z.string().min(1) })),
 })
 export type MailAutomationSettings = z.infer<typeof MailAutomationSettingsSchema>
@@ -59,8 +61,9 @@ export const resolveMailAutomationAction = (
   // Different Gmail labels cannot race to choose a destination.
   if (agents.length > 1) return 'none'
   if (agents[0]) return agents[0]
-  if (!placement.automationExcluded && containsInbox(folderIds, placement.inboxFolderId) && settings?.inboxAgentIds?.[0]) {
-    return settings.inboxAgentIds[0]
+  const inboxReader = settings?.inboxAgentIds?.[0]
+  if (!placement.automationExcluded && containsInbox(folderIds, placement.inboxFolderId) && inboxReader) {
+    return inboxReader
   }
   return settings?.defaultAction ?? 'none'
 }
@@ -77,8 +80,13 @@ export const resolveMailAutomationRecipients = (
     const choice = settings?.folderActions[id]
     return choice !== undefined && choice !== 'inherit'
   })
-  return !explicit && !placement.automationExcluded && containsInbox(folderIds, placement.inboxFolderId) && settings?.inboxAgentIds?.length
-    ? [...new Set(settings.inboxAgentIds)] : [action]
+  const inboxReaders = settings?.inboxAgentIds
+  const useInboxReaders = !explicit && !placement.automationExcluded
+    && containsInbox(folderIds, placement.inboxFolderId)
+  if (useInboxReaders && inboxReaders?.length) {
+    return [...new Set(inboxReaders)]
+  }
+  return [action]
 }
 
 /** Clients has its own explicit responder choice. Generic readers take precedence, never duplicate it. */
