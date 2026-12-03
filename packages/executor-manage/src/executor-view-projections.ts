@@ -74,6 +74,7 @@ export const localMcpFor = (
       // Dev’s owner-only start route and the bound worker read models directly.
       delete projected.codingModelCatalog
       delete projected.codingSessionsComplete
+      delete projected.codingSessionsVerifiedComplete
       return { ...projected, ...(entry.codingSessions ? { codingSessions: entry.codingSessions.filter((session) => (
         admitted.get(session.sessionId) === session.ownerKey
       )) } : {}) }

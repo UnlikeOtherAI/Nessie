@@ -72,7 +72,7 @@ export const observeCodingCloseInventory = async (tx: Prisma.TransactionClient, 
   // The bridge timestamps a snapshot after collecting it. Its preceding snapshot bounds when
   // collection began. The first batch we see in an epoch might already be in progress.
   const previousAt = same ? currentEpoch.previousAt : currentEpoch?.observedAt ?? null
-  const complete = inventory.complete && inventory.scanComplete === true && receivedRows < INVENTORY_LIMIT
+  const complete = inventory.complete && inventory.verifiedScanComplete === true && receivedRows < INVENTORY_LIMIT
   const scanConfirmedAfter = complete && previousAt
     ? new Date(previousAt.getTime() - EXECUTOR_HEARTBEAT_FRESHNESS_MS) : currentEpoch?.scanConfirmedAfter ?? null
   const data = { connectionEpoch, inventoryId: inventory.id, observedAt, previousAt, receivedRows, scanConfirmedAfter }

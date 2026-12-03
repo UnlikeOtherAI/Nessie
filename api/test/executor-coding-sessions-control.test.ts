@@ -139,11 +139,11 @@ dbTest('the heartbeat route answers with the machine’s open close requests', a
         existingSessionsAllowed: true,
         status: 'online',
       })
-      for (const scanVersion of ['1', '2']) {
+      for (const scanVersion of ['1', '2', '3']) {
         const negotiated = await app.inject({ method: 'POST', url: '/api/executor-daemon/heartbeat',
           headers: { 'x-nessie-coding-scan': scanVersion }, payload: { ...signed, signature } })
         assert.equal(negotiated.statusCode, 200, negotiated.body)
-        assert.equal(negotiated.json().data.codingScanProof, true)
+        assert.equal(negotiated.json().data.codingScanProof, scanVersion === '3' ? true : undefined)
       }
       await prisma.executor.update({ where: { id: executorId }, data: { scopeKind: 'organization' } })
       const shared = await app.inject({

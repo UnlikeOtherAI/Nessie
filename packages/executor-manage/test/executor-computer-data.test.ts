@@ -105,12 +105,16 @@ dbTest('paged inventories reconcile only complete batches and conversation-only 
       { executorId: world.executorId, sessionId }, now)
     await exchange({ sessions: [], inventory: { id: randomUUID(), observedAt: now.toISOString(), complete: true } })
     assert.equal((await read()).session.status, 'working', 'a legacy final page cannot prove the session closed')
+    const oldScan = { id: randomUUID(), observedAt: now.toISOString(), complete: true, scanComplete: true }
+    await exchange({ sessions: [], inventory: oldScan })
+    await exchange({ sessions: [{ ...row(sessionId), status: 'closed' }], inventory: oldScan })
+    assert.equal((await read()).session.status, 'working', 'an older scan checked neither the state nor its journal')
     const batch = { id: randomUUID(), observedAt: now.toISOString(), complete: false }
     await exchange({ sessions: ids.slice(0, 32).map(row), inventory: batch })
     assert.equal((await read()).session.status, 'working', 'a partial batch must not close absent work')
     assert.equal((await read()).session.turn, 6)
     assert.equal((await read()).session.totalCostUsd, 1.42)
-    await exchange({ sessions: ids.slice(32).map(row), inventory: { ...batch, complete: true, scanComplete: true } })
+    await exchange({ sessions: ids.slice(32).map(row), inventory: { ...batch, complete: true, verifiedScanComplete: true } })
     assert.equal((await read()).session.status, 'closed')
     assert.equal(await prisma.executorHostSession.count({
       where: { executorId: world.executorId, status: 'working' },

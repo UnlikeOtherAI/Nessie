@@ -122,9 +122,15 @@ for (const history of ['originless', 'policy-only'] as const) runDatabaseTest(
       const scan = await codingBridge.report()
       assert.ok(scan)
       assert.deepEqual(scan, { sessions: [], complete: false })
-      await heartbeat(prisma, { executorId, key: await pairKey(prisma, executorId), localMcp: [{
+      const key = await pairKey(prisma, executorId)
+      await heartbeat(prisma, { executorId, key, localMcp: [{
         available: true, server: 'coding-sessions', observedAt: new Date().toISOString(),
-        codingSessions: scan.sessions, codingSessionsComplete: scan.complete,
+        codingSessions: [], codingSessionsComplete: true,
+      }] })
+      assert.equal((await start()).success, false, 'an older scanner cannot release the retained role')
+      await heartbeat(prisma, { executorId, key, localMcp: [{
+        available: true, server: 'coding-sessions', observedAt: new Date().toISOString(),
+        codingSessions: scan.sessions, codingSessionsVerifiedComplete: scan.complete,
       }] })
       assert.equal((await start()).success, false, 'an unreadable retained session still occupies its ticket role')
       const startPayload = body('session_start', { agent: 'claude', root: 'work', task: 'Read the ticket.' })

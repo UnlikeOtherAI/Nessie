@@ -134,7 +134,7 @@ export const bridgeReport = (
   observedAt = new Date(),
 ): ExecutorLocalMcpReport => [{
   available: true,
-  codingSessionsComplete: true,
+  codingSessionsVerifiedComplete: true,
   codingSessions: sessions.map((session) => ({
     agent: 'claude', ownerKey: session.ownerKey, root: 'nessie', sessionId: session.sessionId,
     status: session.status ?? 'working', title: session.title ?? 'Fix login redirect', updatedAt: observedAt.toISOString(),

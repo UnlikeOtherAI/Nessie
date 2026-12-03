@@ -27,7 +27,7 @@ const at = (minutesAgo: number): Date => new Date(Date.parse('2026-09-24T12:00:0
 
 const report = (sessions: Array<{ sessionId: string; status: string }>, observedAt: Date): ExecutorLocalMcpReport => [{
   available: true,
-  codingSessionsComplete: true,
+  codingSessionsVerifiedComplete: true,
   codingSessions: sessions.map((session) => ({
     agent: 'claude', ownerKey: OWNER, root: 'nessie', sessionId: session.sessionId, status: session.status,
     title: 'Fix login redirect', updatedAt: observedAt.toISOString(),

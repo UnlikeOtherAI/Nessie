@@ -388,7 +388,7 @@ runDatabaseTest('a partial scan cannot release a retained session at first deliv
     const now = new Date(Math.max(Date.now(), work.updatedAt.getTime() + 1))
     await heartbeat(prisma, { executorId, key: await pairKey(prisma, executorId), now,
       localMcp: [{ server: 'coding-sessions', available: true, observedAt: now.toISOString(),
-        codingSessions: [], codingSessionsComplete: false }] })
+        codingSessions: [], codingSessionsVerifiedComplete: false }] })
     await prisma.queueJob.update({ where: { id: pending.queueJobId }, data: { status: 'processing' } })
     assert.equal(await pollExecutorCommand(prisma, LANE_SECRET, executorId, now), null)
     const refused = await prisma.executorCommand.findUniqueOrThrow({ where: { id: pending.id } })

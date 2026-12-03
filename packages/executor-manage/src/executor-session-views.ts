@@ -77,11 +77,15 @@ export const exchangeExecutorSessionViews = async (
     // Compare first indexing with command creation on one authority's clock, never the daemon's clock.
     const [clock] = await tx.$queryRaw<{ at: Date }[]>`SELECT clock_timestamp() AT TIME ZONE 'UTC' AS at`
     if (!clock) throw new Error('Executor session observation clock unavailable')
-    const reportedIds = (input.sessions ?? []).map((session) => session.sessionId)
-    if (input.sessions) await reconcileReportedTicketStarts(tx, encryptionSecret, input.executorId, input.sessions)
+    // Older paged scanners inferred a managed close from an incomplete state file.
+    // A current scanner validates each row even when another directory makes the page partial.
+    const sessions = input.sessions?.filter(row => !input.inventory || input.inventory.verifiedScanComplete !== undefined
+      || row.origin === 'external' || row.status !== 'closed')
+    const reportedIds = (sessions ?? []).map((session) => session.sessionId)
+    if (sessions) await reconcileReportedTicketStarts(tx, encryptionSecret, input.executorId, sessions)
     await observeCodingCloseInventory(tx, input)
     const before = await snapshotExecutorSessions(tx, input.executorId, reportedIds)
-    for (const session of input.sessions ?? []) {
+    for (const session of sessions ?? []) {
       const { sessionId, ownerKey, title, root, agent, status } = session
       const inventory = input.inventory ? { inventoryId: input.inventory.id,
         inventoryObservedAt: new Date(input.inventory.observedAt) } : {}
@@ -117,7 +121,7 @@ export const exchangeExecutorSessionViews = async (
       })
     }
     // Only the final page of a successfully enumerated snapshot can retire rows by omission.
-    if (input.sessions && input.inventory?.complete && input.inventory.scanComplete === true) {
+    if (input.sessions && input.inventory?.complete && input.inventory.verifiedScanComplete === true) {
       await tx.executorHostSession.updateMany({
         where: {
           executorId: input.executorId, status: { in: [...EXECUTOR_CODING_SESSION_OPEN_STATUSES] },
