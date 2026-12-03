@@ -128,3 +128,42 @@ databaseTest('every retained contributor must still have the admitted trigger ge
   await db.agentTrigger.delete({ where: { id: directTrigger.id } })
   assert.equal(await runTriggerContributorsAreCurrent(db, direct.id), false)
 })
+
+databaseTest('manual mailbox work requires its exact receipt, sender and hidden kickoff', async (t) => {
+  const db = new PrismaClient()
+  const seed = await seedLiveness(db)
+  t.after(async () => {
+    try { await seed.cleanup() } finally { await db.$disconnect() }
+  })
+  const { agentId, organizationId, threadId } = seed
+  const { channel } = await db.thread.findUniqueOrThrow({ where: { id: threadId }, include: { channel: true } })
+  const actorId = randomUUID()
+  const mailId = randomUUID()
+  const trigger = await db.agentTrigger.create({ data: { agentId, type: 'manual', enabled: false, status: 'paused' } })
+  const delivery = await db.agentTriggerDelivery.create({ data: {
+    triggerId: trigger.id, source: 'explicit_human_start', status: 'delivered',
+    payload: { kind: 'mailbox_dispatch', subjectId: mailId, actorId, organizationId,
+      teamId: channel.teamId, channelId: channel.id, threadId },
+  } })
+  await db.agentMailboxMessage.create({ data: {
+    id: mailId, actorId, actorType: 'user', body: 'Check the plan', toAgentId: agentId, organizationId,
+    creationTeamId: channel.teamId, channelId: channel.id, threadId, triggerDeliveryId: delivery.id,
+  } })
+  const message = await db.message.create({ data: {
+    threadId, role: 'system', content: 'Mailbox dispatch', clientMessageId: `mailbox:${mailId}`,
+  } })
+  const run = await db.run.create({ data: { agentId, threadId, triggerMessageId: message.id } })
+  const candidate = { agentId, threadId, runId: run.id, actorContext: { actor: { actorType: 'user', actorId } } }
+  await assert.rejects(assertRunAdmission(db, candidate), IndependentRunAdmissionError)
+
+  const unrelated = await db.message.create({ data: { threadId, role: 'system', content: 'Other work' } })
+  await db.run.update({ where: { id: run.id }, data: {
+    triggerDeliveryId: delivery.id, triggerMessageId: unrelated.id,
+  } })
+  await assert.rejects(assertRunAdmission(db, candidate), IndependentRunAdmissionError)
+  await db.run.update({ where: { id: run.id }, data: { triggerMessageId: message.id } })
+  await assert.rejects(assertRunAdmission(db, {
+    ...candidate, actorContext: { actor: { actorType: 'user', actorId: randomUUID() } },
+  }), IndependentRunAdmissionError)
+  await assertRunAdmission(db, candidate)
+})
