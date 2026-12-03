@@ -66,6 +66,7 @@ export {
   pollExecutorCommand,
   type ExecutorCommandCreateInput,
 } from './executor-commands.js'
+export { localTicketCodingBindingAvailable, isLocalTicketAgent } from './executor-local-ticket-coding.js'
 export { assertExecutorCommandBindingCurrent, type ExecutorCommandBindingFacts } from './executor-command-fence.js'
 export {
   assertExecutorMcpCallPayload,

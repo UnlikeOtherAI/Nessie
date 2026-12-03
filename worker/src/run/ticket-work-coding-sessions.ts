@@ -402,11 +402,13 @@ export const ticketWorkCodingSessions = (
   prisma: PrismaClient,
   base: ExecutorCodingSessions,
   scope: TicketWorkCodingScope,
+  localBindingAvailable?: () => Promise<boolean>,
 ): ExecutorCodingSessions => {
   let refreshed: ExecutorCodingModelCatalog | undefined
   const refusedChoices = new Map<TicketWorkSessionRole, Set<string>>()
   const execute: ExecutorCodingSessions['execute'] = async (toolName, rawArgs, providerToolCallId, hooks) => {
     const args = { ...rawArgs }
+    if (localBindingAvailable && !await localBindingAvailable()) return refusal(args, 'Ticket coding access is no longer available.')
     delete args.deliveryReviewKey
     if (TERMINAL_SESSION_TOOL_NAMES.has(toolName)) {
       return refusal(args, 'This ticket interface offers coding sessions; terminal sessions are unavailable.')
