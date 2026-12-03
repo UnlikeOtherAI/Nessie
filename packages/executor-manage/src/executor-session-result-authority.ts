@@ -27,6 +27,9 @@ export const validateExecutorSessionResult = async (
     } } } } })
   if (!command || command.binding.operationKey !== 'mcp.call') return result
   if (command.binding.executor.organization.externalOrgId === null) {
+    // The original acknowledgement and its stamped ticket start settled in one transaction.
+    // A delivery retry must not treat a later grant revision as a new start decision.
+    if (command.ticketStartRole && command.state === 'result_acknowledged') return result
     if (command.binding.ticketWorkId && !command.binding.standingPolicyId && !command.binding.originalOwnerGeneration
       && command.deliveryPayloadCiphertext && result.success === true && result.isError !== true) {
       await reconcileLocalTicketStartReceipt(tx, {
