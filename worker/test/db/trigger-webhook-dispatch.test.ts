@@ -5,8 +5,8 @@ import { PrismaClient } from '@prisma/client'
 import { RunExecuteJobPayloadSchema } from '@nessie/schemas'
 
 import { dispatchWebhookTrigger } from '../../src/control/trigger-webhook.js'
-import { drainPendingThreadMessages } from '../../src/run/thread-serialization.js'
-import { deleteThreadQueueJobs, runDatabaseTest } from './support.js'
+import { drainPendingThreadMessages, sweepPendingThreadMessages } from '@nessie/db'
+import { assertGlobalQueuesQuiet, deleteThreadQueueJobs, runDatabaseTest } from './support.js'
 
 /**
  * `trigger.webhook.dispatch` is safe to replay, and it is where the delivery
@@ -305,6 +305,44 @@ runDatabaseTest('drain folds only the webhook deliveries from the current genera
     const payload = RunExecuteJobPayloadSchema.parse(job.payload)
     assert.deepEqual(payload.batchMessageIds, current.map(row => row.messageId))
     assert.equal(await prisma.runThreadPendingMessage.count({ where: { agentId, threadId } }), 0)
+    const dispositions = await Promise.all(pending.map(row => prisma.agentTriggerDelivery.findUniqueOrThrow({
+      where: { id: row.triggerDeliveryId! },
+      select: { status: true, errorMessage: true },
+    })))
+    assert.deepEqual(dispositions, [
+      { status: 'skipped', errorMessage: 'trigger_paused' },
+      { status: 'delivered', errorMessage: null },
+      { status: 'delivered', errorMessage: null },
+    ])
+  } finally {
+    await deleteThreadQueueJobs(prisma, context.threadId)
+    await prisma.organization.delete({ where: { id: context.organizationId } })
+    await prisma.$disconnect()
+  }
+})
+
+runDatabaseTest('the recovery sweep settles a stale webhook with no eligible sibling', async () => {
+  const prisma = new PrismaClient()
+  await assertGlobalQueuesQuiet(prisma)
+  const context = await seed(prisma)
+  try {
+    const { agentId, threadId, triggerId } = context
+    const busy = await prisma.run.create({ data: { agentId, threadId, status: 'running' } })
+    const where = { id: triggerId }
+    const original = await prisma.agentTrigger.findUniqueOrThrow({ where })
+    await dispatchWebhookTrigger(prisma, {
+      triggerId, launchRevision: original.launchRevision, dedupeKey: randomUUID(), payload: { event: 'stale' },
+    })
+    const pending = await prisma.runThreadPendingMessage.findFirstOrThrow({ where: { agentId, threadId } })
+    await prisma.agentTrigger.update({ where, data: { enabled: false, status: 'paused' } })
+    await prisma.run.update({ where: { id: busy.id }, data: { status: 'completed', finishedAt: new Date() } })
+
+    assert.equal(await sweepPendingThreadMessages(prisma, { limit: 1 }), 0)
+    assert.equal(await prisma.runThreadPendingMessage.count({ where: { agentId, threadId } }), 0)
+    const receipt = await prisma.agentTriggerDelivery.findUniqueOrThrow({ where: { id: pending.triggerDeliveryId! } })
+    assert.equal(receipt.status, 'skipped')
+    assert.equal(receipt.errorMessage, 'trigger_paused')
+    assert.equal(await prisma.run.count({ where: { agentId, threadId } }), 1)
   } finally {
     await deleteThreadQueueJobs(prisma, context.threadId)
     await prisma.organization.delete({ where: { id: context.organizationId } })

@@ -25,7 +25,12 @@ import {
   mailboxDeliveryRunSource,
   recordMailboxDeliveryRun,
 } from './mailbox-delivery-run.js'
-import { pendingRunAdmissionJoins, pendingRunSweepAdmission, readPendingRunAdmissions } from './independent-run-admission.js'
+import {
+  pendingRunAdmissionJoins,
+  pendingRunSweepAdmission,
+  readPendingRunAdmissions,
+  settleStalePendingTriggerDeliveries,
+} from './independent-run-admission.js'
 import { enqueueRunExecution } from './queue.js'
 import { acquireThreadRunLock, findActiveThreadRun, runPrincipalWhere } from './thread-run-claim.js'
 
@@ -196,11 +201,13 @@ export const drainPendingThreadMessages = async (
       if (candidates.length === 0) return null
 
       const admissions = await readPendingRunAdmissions(tx, candidates.map(row => row.seq))
-      const rejected = candidates.filter(row => !admissions.has(row.seq)).map(row => row.seq)
+      const rejected = candidates.filter(row => !admissions.has(row.seq))
       if (rejected.length > 0) {
         // Keep the conversation history. Remove only its denied launch markers
         // so they cannot hold up a later eligible contributor.
-        await tx.runThreadPendingMessage.deleteMany({ where: { seq: { in: rejected } } })
+        const standing = rejected.filter(row => row.triggerId && row.triggerDeliveryId).map(row => row.seq)
+        if (standing.length > 0) await settleStalePendingTriggerDeliveries(tx, standing)
+        await tx.runThreadPendingMessage.deleteMany({ where: { seq: { in: rejected.map(row => row.seq) } } })
       }
       pendings = candidates.filter(row => admissions.has(row.seq))
     } while (pendings.length === 0)
