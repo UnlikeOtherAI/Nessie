@@ -4,9 +4,12 @@ import test, { type TestContext } from 'node:test'
 import { PrismaClient } from '@prisma/client'
 import { applyTransferMove, createNativeKnowledgeProvider } from '@nessie/knowledge'
 import type { HumanAuthorityAdmission, HumanAuthorityReceipt } from '@nessie/runtime'
-import type { UoaSessionIdentity } from '@nessie/schemas'
+import { APPROVAL_ACTIONS, parseProjectId, type UoaSessionIdentity } from '@nessie/schemas'
 import { requestMcpDocumentPublication } from '../src/mcp/tools/document-publish.js'
-import { resolveApprovalRequest } from '../src/services/approvals.js'
+import { getApprovalRequest, listApprovalRequests, resolveApprovalRequest } from '../src/services/approvals.js'
+import { createKnowledgeAccess, type KnowledgeRouteDeps } from '../src/routes/knowledge-base-access.js'
+import { checkPolicy } from '../src/services/policy.js'
+import { deliverApprovalEffect } from '../src/services/approval-effect-delivery.js'
 import { cleanup, contextFor, publicationResolver, seed } from './mcp-publish-approval-fixture.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
@@ -34,7 +37,7 @@ const fixture = async (t: TestContext, identity?: UoaSessionIdentity) => {
     return approval.resolutionNote
   }
   const read = async () => (await provider.getPage(s.organizationId, page.id))!
-  return { prisma, s, provider, author, page, ask, resolve, read, resolver }
+  return { prisma, s, provider, author, page, ask, resolve, read, resolver, requester }
 }
 
 dbTest('metadata edits keep the version but require a fresh approval for the new revision', async t => {
@@ -50,15 +53,55 @@ dbTest('metadata edits keep the version but require a fresh approval for the new
   assert.equal(await f.resolve(next), 'effect: published')
 })
 
-dbTest('a legacy request cannot absorb a new review or publish the current page', async t => {
+for (const pinned of [false, true]) {
+  dbTest(`old producer, new resolver: legacy request expires and requires a new review (revision present: ${pinned})`, async t => {
+    const f = await fixture(t)
+    const legacy = await f.ask()
+    await f.prisma.approvalRequest.update({ where: { id: legacy }, data: { action: 'knowledge.page.publish', context: {
+      pageId: f.page.id, spaceId: f.page.spaceId, versionId: f.page.latestVersion!.id, ...(pinned ? { revision: f.page.revision } : {}),
+    } } })
+    const fresh = await f.ask()
+    assert.notEqual(fresh, legacy)
+    const result = await resolveApprovalRequest(f.prisma, legacy, f.resolver, 'approved')
+    assert.equal(result && 'error' in result && result.error, 'DOCUMENT_REVIEW_REQUIRED')
+    const retired = await f.prisma.approvalRequest.findUniqueOrThrow({ where: { id: legacy } })
+    assert.equal(retired.status, 'expired')
+    assert.equal(retired.effectRetryAt, null)
+    await deliverApprovalEffect(f.prisma, legacy)
+    assert.equal((await f.read()).publishedVersionId, null)
+    assert.equal(await f.resolve(fresh), 'effect: published')
+  })
+}
+
+dbTest('an older dispatcher defers the new action; a current consumer publishes once on retry', async t => {
   const f = await fixture(t)
-  const legacy = await f.ask()
-  await f.prisma.approvalRequest.update({ where: { id: legacy }, data: { context: {
-    pageId: f.page.id, spaceId: f.page.spaceId, versionId: f.page.latestVersion!.id, title: f.page.title,
-  } } })
-  assert.notEqual(await f.ask(), legacy)
-  assert.match(String(await f.resolve(legacy)), /incomplete draft reference/)
+  const id = await f.ask()
+  assert.equal((await getApprovalRequest(f.prisma, id, f.resolver))?.action, 'knowledge.page.publish')
+  const list = await listApprovalRequests(f.prisma, f.resolver, { action: 'knowledge.page.publish' })
+  assert.equal(list.data.find(row => row.id === id)?.action, 'knowledge.page.publish')
+
+  // This test file runs in its own process. Give the consumer the pre-v2 switch vocabulary
+  // for its first delivery, leaving the actual row, queue, authority and fallback untouched.
+  const descriptor = Object.getOwnPropertyDescriptor(APPROVAL_ACTIONS, 'knowledgePagePublishV2')!
+  assert.ok(Reflect.deleteProperty(APPROVAL_ACTIONS, 'knowledgePagePublishV2'))
+  try {
+    await resolveApprovalRequest(f.prisma, id, f.resolver, 'approved')
+  } finally {
+    Object.defineProperty(APPROVAL_ACTIONS, 'knowledgePagePublishV2', descriptor)
+  }
+  const pending = await f.prisma.approvalRequest.findUniqueOrThrow({ where: { id } })
+  assert.equal(pending.status, 'approved')
+  assert.equal(pending.action, 'knowledge.page.publish.v2')
+  assert.equal(pending.effectCompletedAt, null)
+  assert.ok(pending.effectRetryAt)
+  assert.match(pending.resolutionNote ?? '', /'knowledge\.page\.publish\.v2' is not recognised/)
   assert.equal((await f.read()).publishedVersionId, null)
+
+  await f.prisma.approvalRequest.update({ where: { id }, data: { effectRetryAt: new Date(0) } })
+  await deliverApprovalEffect(f.prisma, id)
+  await deliverApprovalEffect(f.prisma, id)
+  assert.equal((await f.read()).publishedVersionId, f.page.latestVersion!.id)
+  assert.equal(await f.prisma.knowledgeChangeJournal.count({ where: { pageId: f.page.id, kind: 'page_published' } }), 1)
 })
 
 dbTest('autosave can reuse the reviewed version number but never its publication approval', async t => {
@@ -128,6 +171,25 @@ for (const revoked of ['policy', 'owner-space write', 'draft disclosure', 'team 
   })
 }
 
+const teamAuthority = (identity: UoaSessionIdentity, organizationId: string, userId: string,
+  teamId: string, includesTeam: boolean, role: string): HumanAuthorityAdmission => {
+  const receipt = {} as HumanAuthorityReceipt
+  const current = { status: 'allowed' as const, recheckBy: new Date(Date.now() + 60_000), entitlements: {
+    kind: 'uoa' as const, organizationId, userId, organizationRole: role,
+    teamIds: [includesTeam ? teamId : randomUUID()], teamRoles: { [identity.teamId]: role },
+  } }
+  const authority: HumanAuthorityAdmission = Object.assign(async () => current, {
+    prepare: async () => ({ decision: current, receipt }),
+    consume: async (_db: unknown, scope: { teamId: string; uoaIdentity?: UoaSessionIdentity }, presented: HumanAuthorityReceipt) => {
+      assert.equal(presented, receipt)
+      assert.equal(scope.teamId, teamId)
+      assert.deepEqual(scope.uoaIdentity, identity)
+      return current
+    },
+  })
+  return authority
+}
+
 for (const includesTeam of [true, false]) {
   dbTest(`delivery uses the prepared resolver entitlement (selected team included: ${includesTeam})`, async t => {
     const identity = { organizationId: randomUUID(), teamId: randomUUID(), subject: randomUUID(),
@@ -135,22 +197,54 @@ for (const includesTeam of [true, false]) {
     const f = await fixture(t, identity)
     const approval = await f.ask()
     const teamId = f.resolver.tenant.teamId!
-    const receipt = {} as HumanAuthorityReceipt
-    const current = { status: 'allowed' as const, recheckBy: new Date(Date.now() + 60_000), entitlements: {
-      kind: 'uoa' as const, organizationId: f.s.organizationId, userId: f.s.userId, organizationRole: 'owner',
-      teamIds: [includesTeam ? teamId : randomUUID()], teamRoles: { [identity.teamId]: 'owner' },
-    } }
-    const authority: HumanAuthorityAdmission = Object.assign(async () => current, {
-      prepare: async () => ({ decision: current, receipt }),
-      consume: async (_db: unknown, scope: { teamId: string; uoaIdentity?: UoaSessionIdentity }, presented: HumanAuthorityReceipt) => {
-        assert.equal(presented, receipt)
-        assert.equal(scope.teamId, teamId)
-        assert.deepEqual(scope.uoaIdentity, identity)
-        return current
-      },
-    })
+    const authority = teamAuthority(identity, f.s.organizationId, f.s.userId, teamId, includesTeam, 'owner')
     const note = await f.resolve(approval, authority)
     assert.equal(note, includesTeam ? 'effect: published' : 'effect: resolver no longer has permission to publish this draft')
     assert.equal((await f.read()).publishedVersionId, includesTeam ? f.page.latestVersion!.id : null)
   })
 }
+
+dbTest('the selected-team MCP requester and resolver use the destination notebook policy', async t => {
+  const identity = { organizationId: randomUUID(), teamId: randomUUID(), subject: randomUUID(),
+    tokenVersion: 1, assuranceCredentialId: randomUUID() }
+  const f = await fixture(t, identity)
+  const { prisma, s, requester } = f
+  const teamId = f.resolver.tenant.teamId!
+  const ambient = await prisma.project.create({ data: { organizationId: s.organizationId, teamId, name: 'Pairing project' } })
+  const owner = await prisma.agent.create({ data: { organizationId: s.organizationId, teamId, name: 'Notebook owner',
+    ownerUserId: s.userId } })
+  requester.actorContext = { ...requester.actorContext,
+    tenant: { ...f.resolver.tenant, projectId: parseProjectId(ambient.id) },
+    actionContext: { ...requester.actorContext.actionContext, uoaIdentity: identity } }
+  requester.humanAuthority = teamAuthority(identity, s.organizationId, s.userId, teamId, true, 'member')
+  requester.knowledge = createKnowledgeAccess({ prisma, knowledgeProvider: f.provider } as KnowledgeRouteDeps)
+  requester.checkPolicy = checkPolicy
+
+  const rule = (scope: 'project' | 'agent', scopeId: string, effect: 'allow' | 'deny') => prisma.policyRule.create({ data: {
+    organizationId: s.organizationId, scope, scopeId, resourceType: 'knowledge_page', action: 'approve', effect,
+    createdBy: s.userId, bindings: { create: { actorType: 'user', actorId: s.userId } },
+  } })
+  const ambientAllow = await rule('project', ambient.id, 'allow')
+  // The credential still says owner and its pairing project allows this action. Neither entitles a current member here.
+  const request = () => requestMcpDocumentPublication(requester, f.page.id)
+  assert.deepEqual(await request(), { error: 'Knowledge base access denied: NO_MATCHING_ALLOW' })
+
+  await prisma.knowledgeSpace.update({ where: { id: s.spaceId }, data: { ownerAgentId: owner.id } })
+  const projectDeny = await rule('project', s.projectId, 'deny')
+  assert.deepEqual(await request(), { error: 'Knowledge base access denied: EXPLICIT_DENY' })
+  await prisma.policyRule.delete({ where: { id: projectDeny.id } })
+  const agentDeny = await rule('agent', owner.id, 'deny')
+  assert.deepEqual(await request(), { error: 'Knowledge base access denied: EXPLICIT_DENY' })
+  await prisma.policyRule.delete({ where: { id: agentDeny.id } })
+  assert.equal(await prisma.approvalRequest.count({ where: { organizationId: s.organizationId } }), 0)
+
+  // The pairing project now denies. The entitled owner can request publication in the ordinary notebook.
+  await prisma.policyRule.update({ where: { id: ambientAllow.id }, data: { effect: 'deny' } })
+  const id = await f.ask()
+  const stored = await prisma.approvalRequest.findUniqueOrThrow({ where: { id } })
+  assert.equal(stored.projectId, f.page.projectId)
+  assert.equal(stored.teamId, teamId)
+  assert.equal(stored.action, 'knowledge.page.publish.v2')
+  assert.equal(await f.resolve(id, requester.humanAuthority), 'effect: published')
+  assert.equal((await f.read()).publishedVersionId, f.page.latestVersion!.id)
+})

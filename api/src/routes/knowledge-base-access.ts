@@ -1,5 +1,5 @@
 import { agentInTeamWhere, selectedTeamIdOf } from '@nessie/db'
-import { isAdminRole, parseProjectId } from '@nessie/schemas'
+import { isAdminRole, parseAgentId, parseProjectId } from '@nessie/schemas'
 import type { FastifyReply, FastifyRequest } from 'fastify'
 import {
   allKnowledgePageVersionsReadable,
@@ -24,7 +24,7 @@ import {
   type SpaceViewerPrincipal,
 } from '@nessie/knowledge'
 import { AgentEditAuthorityError, assertAgentFieldAuthority } from '@nessie/runtime'
-import { resolveDisclosureViewer, resolveLiveEntitlements, type DisclosureViewer } from '@nessie/runtime'
+import { resolveDisclosureViewer, resolveLiveEntitlements, type LiveEntitlements, type DisclosureViewer } from '@nessie/runtime'
 import { KnowledgeSpaceResponseSchema } from '@nessie/schemas'
 import type {
   AuthorizedActionContext,
@@ -149,41 +149,23 @@ export const requireKnowledgePolicy = async (
   return decision
 }
 
-/** A person who owns a team agent can publish its ordinary notebook pages by default. */
-export const agentDocumentPublicationPolicy = async (
-  deps: Pick<KnowledgeRouteDeps, 'prisma'>,
-  actorContext: AuthorizedActionContext,
-  provider: KnowledgeProvider,
-  page: KnowledgePageRecord,
-): Promise<PolicyDecision | null> => {
-  if (actorContext.actor.actorType !== 'user') return null
-  const { prisma } = deps
-  const { organizationId } = actorContext.tenant
-  const space = await provider.getSpace(organizationId, page.spaceId)
-  if (!space?.ownerAgentId) return null
-  const ownerAgent = await prisma.agent.findFirst({
+/** Publication policy follows the reviewed page and its notebook, including agent-scoped denies. */
+export const documentPublicationPolicy = async (
+  prisma: KnowledgeRouteDeps['prisma'], actor: AuthorizedActionContext, page: KnowledgePageRecord, space: KnowledgeSpaceRecord,
+): Promise<PolicyDecision> => {
+  const target = { ...actor, tenant: { ...actor.tenant, projectId: parseProjectId(page.projectId) },
+    actionContext: { ...actor.actionContext, agentId: space.ownerAgentId ? parseAgentId(space.ownerAgentId) : undefined } }
+  const decision = await checkPolicy(prisma, target, 'knowledge_page', 'approve')
+  if (decision.reasonCode !== 'NO_MATCHING_ALLOW' || !space.ownerAgentId || actor.actor.actorType !== 'user') return decision
+  const owner = await prisma.agent.findFirst({
     where: {
-      id: space.ownerAgentId,
-      organizationId,
-      ...agentInTeamWhere(selectedTeamIdOf(actorContext.tenant)),
-      ownerUserId: actorContext.actor.actorId,
-      parentAgentId: null,
-      systemManaged: false,
-      deletedAt: null,
+      id: space.ownerAgentId, organizationId: actor.tenant.organizationId, ...agentInTeamWhere(selectedTeamIdOf(actor.tenant)),
+      ownerUserId: actor.actor.actorId, parentAgentId: null, systemManaged: false, deletedAt: null,
     },
     select: { id: true },
   })
-  if (!ownerAgent || await isAgentCoreDocumentPage(prisma, page.id)) return null
-
-  // Include policies on the destination notebook's agent and storage project.
-  // A missing allow is the only outcome for which ownership supplies a default.
-  const decision = await checkPolicy(prisma, {
-    ...actorContext,
-    tenant: { ...actorContext.tenant, projectId: parseProjectId(page.projectId) },
-  }, 'knowledge_page', 'approve', { agentId: ownerAgent.id })
-  return decision.reasonCode === 'NO_MATCHING_ALLOW'
-    ? { allowed: true, policySource: 'agent_document_owner', reasonCode: 'ALLOWED' }
-    : decision
+  if (!owner || await isAgentCoreDocumentPage(prisma, page.id)) return decision
+  return { allowed: true, policySource: 'agent_document_owner', reasonCode: 'ALLOWED' }
 }
 
 export const requireProjectId = (
@@ -234,7 +216,7 @@ export const createKnowledgeAccess = (deps: KnowledgeRouteDeps) => {
 
   // Build the live organization proof once, then reuse it for the document
   // basis and ordinary space entitlement. UOA remains the authority for both.
-  const buildViewer = async (actorContext: AuthorizedActionContext): Promise<SpaceViewer> => {
+  const buildViewer = async (actorContext: AuthorizedActionContext, prepared?: LiveEntitlements): Promise<SpaceViewer> => {
     enterKnowledgeInferenceActorContext(actorContext)
     const { actorType, actorId } = actorContext.actor
     const principal: SpaceViewerPrincipal =
@@ -249,7 +231,7 @@ export const createKnowledgeAccess = (deps: KnowledgeRouteDeps) => {
     const userId = actorContext.actionContext.effectiveUserId
       ?? (actorType === 'user' ? actorId : null)
     const liveEntitlements = userId
-      ? await resolveLive(prisma, {
+      ? prepared ?? await resolveLive(prisma, {
           organizationId: actorContext.tenant.organizationId,
           userId,
           uoaIdentity: actorContext.actionContext.uoaIdentity,
@@ -399,9 +381,10 @@ export const createKnowledgeAccess = (deps: KnowledgeRouteDeps) => {
     page: KnowledgePageRecord,
     viewer: SpaceViewer,
     reply: FastifyReply,
-  ): Promise<boolean> => {
-    if ((await accessSpace(actorContext, page.spaceId, viewer, 'write', reply)) === null) return false
-    if (await canReadPageVersion(viewer, page)) return true
+  ): Promise<KnowledgeSpaceRecord | false> => {
+    const space = await accessSpace(actorContext, page.spaceId, viewer, 'write', reply)
+    if (!space) return false
+    if (await canReadPageVersion(viewer, page)) return space
     denyAccess(reply, 'VERSION_SOURCE_RESTRICTED')
     return false
   }

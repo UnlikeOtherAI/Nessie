@@ -1,6 +1,6 @@
 import { canReadSpace, canWriteSpace, viewerHoldsPageShare, type isAgentCoreDocumentPage, type KnowledgePageRecord,
   type KnowledgeSpaceRecord } from '@nessie/knowledge'
-import { prepareActorHumanAuthority } from '@nessie/runtime'
+import { consumeActorHumanAuthority, liveEntitlementsMatchReader, prepareActorHumanAuthority } from '@nessie/runtime'
 import type { KnowledgeAccess, McpToolContext } from '../tool-context.js'
 import { agentCoreDocumentEditRefusal } from '../../routes/knowledge-base-access.js'
 import { requireScope } from '../scopes.js'
@@ -9,10 +9,19 @@ import { admitMcpAgentActor } from './agents.js'
 /** The MCP actor is reconstructed for the selected team, so its proof must be prepared there. */
 export const documentViewer = async (context: McpToolContext, access: KnowledgeAccess) => {
   const actor = context.actorContext
-  if (!actor.actionContext.uoaIdentity) return { viewer: await access.buildViewer(actor) }
+  if (!actor.actionContext.uoaIdentity) return { actor, viewer: await access.buildViewer(actor) }
   const prepared = context.humanAuthority && await prepareActorHumanAuthority(context.humanAuthority, actor)
-  if (prepared?.actorContext) return { viewer: await access.buildViewer(prepared.actorContext) }
-  return { error: prepared?.decision.status === 'denied'
+  const current = prepared?.actorContext
+  const decision = current ? await consumeActorHumanAuthority(context.prisma, current) : prepared?.decision
+  if (current && decision?.status === 'allowed') {
+    const live = decision.entitlements
+    if (live.kind !== 'uoa' || !liveEntitlementsMatchReader(live, current.tenant.organizationId,
+      current.actor.actorId, current.tenant.teamId)) return { error: 'Your access to this team is not active.' }
+    const admitted = { ...current, actor: { ...current.actor, roles: [live.organizationRole] },
+      actionContext: { ...current.actionContext, uoaTeamRoles: { ...live.teamRoles } } }
+    return { actor: admitted, viewer: await access.buildViewer(admitted, live) }
+  }
+  return { error: decision?.status === 'denied'
     ? 'Your access to this team is not active.' : 'Team access could not be verified. Retry the call.' }
 }
 

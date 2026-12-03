@@ -5,12 +5,11 @@ import {
   isAgentCoreDocumentPage, KnowledgeConflictError, KnowledgePageRevisionConflictError, loadSpaceViewer,
 } from '@nessie/knowledge'
 import { captureSavedActorAuthority, liveEntitlementsMatchReader, resolveDisclosureViewer } from '@nessie/runtime'
-import { parseProjectId, type AuthorizedActionContext } from '@nessie/schemas'
+import type { AuthorizedActionContext } from '@nessie/schemas'
 import { documentTriggerOnPagePublished } from '@nessie/team-admin'
-import { agentCoreDocumentEditRefusal, agentDocumentPublicationPolicy } from '../routes/knowledge-base-access.js'
+import { agentCoreDocumentEditRefusal, documentPublicationPolicy } from '../routes/knowledge-base-access.js'
 import type { ApprovalEffectResult, ApprovalForEffect } from './approval-effects.js'
 import { emitAuditEvent } from './audit.js'
-import { checkPolicy } from './policy.js'
 import { createKnowledgePublicationAttention } from './push-attention.js'
 
 const reviewSchema = z.object({
@@ -60,13 +59,6 @@ export const runKnowledgePagePublishEffect = async (
   }
   const space = await provider.getSpace(organizationId, spaceId)
   if (!space) return denied
-  const target = { ...actorContext, tenant: { ...tenant, projectId: parseProjectId(page.projectId) } }
-  const policy = await checkPolicy(prisma, target, 'knowledge_page', 'approve',
-    space.ownerAgentId ? { agentId: space.ownerAgentId } : undefined)
-  const publication = policy.reasonCode === 'NO_MATCHING_ALLOW'
-    ? await agentDocumentPublicationPolicy({ prisma }, target, provider, page) ?? policy : policy
-  if (!publication.allowed) return denied
-
   const liveEntitlements = decision.entitlements
   const viewer = await loadSpaceViewer(prisma, organizationId, { actorType: 'user', actorId: userId }, { liveEntitlements, teamId })
   if (!canWriteSpace(space, viewer)) return denied
@@ -74,6 +66,7 @@ export const runKnowledgePagePublishEffect = async (
     liveEntitlements, teamId, sourceActor: actorContext,
   })
   if (!await allKnowledgePageVersionsReadable(provider, page, disclosure)) return denied
+  if (!(await documentPublicationPolicy(prisma, actorContext, page, space)).allowed) return denied
   const core = await isAgentCoreDocumentPage(prisma, pageId)
   if (core) {
     const refusal = await agentCoreDocumentEditRefusal(prisma, actorContext, core)

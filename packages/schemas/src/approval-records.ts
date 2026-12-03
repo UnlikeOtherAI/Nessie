@@ -26,6 +26,7 @@ export const APPROVAL_ACTIONS = {
   agentTodoTemplatePublish: 'agent.todo_template.publish',
   /** An agent-authored knowledge draft wants publishing. */
   knowledgePagePublish: 'knowledge.page.publish',
+  knowledgePagePublishV2: 'knowledge.page.publish.v2',
   /** A run is suspended on a tool call a human must approve before it runs. */
   toolInvoke: 'tool.invoke',
   /**
@@ -125,6 +126,10 @@ export type FinanceProposalApprovalAction = (typeof FINANCE_PROPOSAL_APPROVAL_AC
 export const isFinanceProposalApprovalAction = (action: string): action is FinanceProposalApprovalAction =>
   FINANCE_PROPOSAL_APPROVAL_ACTIONS.some(candidate => candidate === action)
 
+/** Cards and approval reads keep the document action understood by installed clients. */
+export const approvalDisplayAction = (action: string): string => action === APPROVAL_ACTIONS.knowledgePagePublishV2
+  ? APPROVAL_ACTIONS.knowledgePagePublish : action
+
 /** The same vocabulary as a zod schema, for the card metadata below. */
 export const APPROVAL_ACTION_VALUES = Object.values(APPROVAL_ACTIONS) as [
   ApprovalAction,
@@ -144,6 +149,7 @@ export const ApprovalActionSchema = z.enum(APPROVAL_ACTION_VALUES)
 export const APPROVAL_EFFECT_ACTIONS: readonly ApprovalAction[] = [
   APPROVAL_ACTIONS.agentTodoTemplatePublish,
   APPROVAL_ACTIONS.knowledgePagePublish,
+  APPROVAL_ACTIONS.knowledgePagePublishV2,
   APPROVAL_ACTIONS.toolInvoke,
   APPROVAL_ACTIONS.deepCrmToolContinue,
   APPROVAL_ACTIONS.clientsServiceRun,
