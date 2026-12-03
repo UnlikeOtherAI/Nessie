@@ -63,7 +63,8 @@ export const createExecutorCommand = async (
       ...(input.ticketStartRole && isLocalTicketAgent(input.actorContext)
         ? { ticketStartRole: input.ticketStartRole, ticketStartDelivered: false,
           ...(input.ticketStartRole === 'reviewer' && input.ticketReview
-            ? { ticketReviewKey: input.ticketReview.key, ticketReviewGeneration: input.ticketReview.generation } : {}) } : {}),
+            ? { ticketReviewKey: input.ticketReview.key, ticketReviewGeneration: input.ticketReview.generation }
+            : {}) } : {}),
       deliveryPayloadCiphertext: encryptExecutorCommandJson(input.encryptionSecret, payload),
       id: input.commandId,
       payloadExpiresAt: input.expiresAt,

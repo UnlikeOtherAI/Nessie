@@ -143,7 +143,8 @@ export const assertLocalTicketStartAvailable = async (tx: Prisma.TransactionClie
     where: { handleDigest: binding.candidateHandleDigest }, select: { actorUserId: true } })
   const sessions = await localTicketSessionsInTransaction(tx, { agentId, workId, taskId: work.taskId,
     organizationId: work.organizationId, executorId: binding.executorId, actorUserId: candidate.actorUserId,
-    ownerKey: binding.codingSessionOwnerKey, contextId: ticketWorkCodingSessionContext(work.policyId ?? workId, work.taskId),
+    ownerKey: binding.codingSessionOwnerKey,
+    contextId: ticketWorkCodingSessionContext(work.policyId ?? workId, work.taskId),
   }, exceptCommandId)
   if (sessions.uncertain.has(role) || sessions.live.some(session => session.role === role)) {
     throw new ExecutorError(EXECUTOR_ERROR_CODES.BINDING_FENCED, unconfirmedSession(role))

@@ -85,7 +85,8 @@ runDatabaseTest('revoking local ticket access closes unreported and retained ses
       where: { executorId, reason: 'access_revoked', resolvedAt: null }, select: { ownerKey: true, sessionId: true },
     })
     await change('denied')
-    assert.ok((await prisma.executorCodingSessionCloseRequest.findUniqueOrThrow({ where: { id: pause.id } })).resolvedAt)
+    const priorPause = await prisma.executorCodingSessionCloseRequest.findUniqueOrThrow({ where: { id: pause.id } })
+    assert.ok(priorPause.resolvedAt)
     const expected = new Set([unreported.ownerKey, retained.ownerKey, receiptOnly.ownerKey,
       executorCodingSessionOwnerKey(executorId, { actorUserId: s.editorId, agentId: s.agentId })])
     const checkPending = async () => {

@@ -352,7 +352,9 @@ const newReviewPrompt = (
   const previousKey = receipt.reviewKey
   invalidateReview(receipt)
   if (sessionId) receipt.reviewSessionId = sessionId
-  if (!deferUntilDispatch) await tx.agentTicketWork.update({ where: { id: scope.workId }, data: { deliveryReceipt: receipt } })
+  if (!deferUntilDispatch) await tx.agentTicketWork.update({
+    where: { id: scope.workId }, data: { deliveryReceipt: receipt },
+  })
   const prior = Object.keys(receipt.openFindings ?? {})
   const findings = prior.length
     ? ' Recheck the findings from these session:turn references: ' + prior.join(', ')
@@ -483,10 +485,12 @@ export const ticketWorkCodingSessions = (
       if (scope.reviewer) {
         const prompt = await newReviewPrompt(prisma, scope, undefined, Boolean(local))
         if (!prompt) return refusal(args, 'First read the ticket PR from its connected GitHub repository.')
-        return base.execute(toolName, { ...args, agent, role, deliveryReviewKey: prompt.key, deliveryReviewGeneration: prompt.generation,
+        const { key, previousKey, generation } = prompt
+        return base.execute(toolName, { ...args, agent, role,
+          deliveryReviewKey: key, deliveryReviewGeneration: generation,
           task: `${args.task}\n\n${prompt.prompt}`,
           title: ticketWorkReviewTitle(scope.title) }, providerToolCallId, { ...hooks, onModelRefused,
-            ...(local ? { ticketReview: { key: prompt.key, previousKey: prompt.previousKey, generation: prompt.generation } } : {}) })
+            ...(local ? { ticketReview: { key, previousKey, generation } } : {}) })
       }
       // The reviewer is told which pull request: only the record names it, never the model.
       const work = await prisma.agentTicketWork.findUnique({

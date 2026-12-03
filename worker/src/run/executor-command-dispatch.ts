@@ -252,9 +252,12 @@ export const createExecutorCommandDispatch = (input: {
       // Only the winning reviewer may replace the challenge in the prompt handed to the Computer.
       if (options.ticketReview && actorContext?.actionContext.ticketWorkId) {
         const workId = actorContext.actionContext.ticketWorkId
-        const work = await tx.agentTicketWork.findUniqueOrThrow({ where: { id: workId }, select: { deliveryReceipt: true } })
+        const work = await tx.agentTicketWork.findUniqueOrThrow({
+          where: { id: workId }, select: { deliveryReceipt: true },
+        })
         const receipt = deliveryReceipt.parse(work.deliveryReceipt ?? {})
-        if (receipt.generation !== options.ticketReview.generation || receipt.reviewKey !== options.ticketReview.previousKey) {
+        if (receipt.generation !== options.ticketReview.generation
+          || receipt.reviewKey !== options.ticketReview.previousKey) {
           throw new ExecutorError(EXECUTOR_ERROR_CODES.BINDING_FENCED, 'The pull request or review request changed before dispatch.')
         }
         invalidateReview(receipt, options.ticketReview.key)

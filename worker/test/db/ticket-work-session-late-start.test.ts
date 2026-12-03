@@ -2,7 +2,8 @@ import assert from 'node:assert/strict'
 import { createHash, randomUUID } from 'node:crypto'
 import { PrismaClient } from '@prisma/client'
 import {
-  assertExecutorMcpCallPayload, closeTicketWorkSessionsInTransaction, confirmExecutorAccessChange, createExecutorCommand,
+  assertExecutorMcpCallPayload, closeTicketWorkSessionsInTransaction, confirmExecutorAccessChange,
+  createExecutorCommand,
   localTicketCodingBindingAvailable, pollExecutorCommand, prepareExecutorAccessChange, recordExecutorCommandReceipt,
   requestExecutorCommandCancellation,
   ticketWorkSessionOriginsOf, ticketWorkStartReceiptsOf,
@@ -404,8 +405,10 @@ runDatabaseTest('replaying an admitted local start after granting another agent 
     const change = await prepareExecutorAccessChange(prisma, seed.actorContext, {
       executorId, change: { kind: 'agent_executor_access', agentId: other.id, state: 'allowed' },
     })
-    const confirmed = await confirmExecutorAccessChange(prisma, seed.actorContext, { accessChangeId: change.accessChangeId,
-      confirmationToken: change.confirmationToken, freshVerificationSatisfied: true })
+    const confirmed = await confirmExecutorAccessChange(prisma, seed.actorContext, {
+      accessChangeId: change.accessChangeId, confirmationToken: change.confirmationToken,
+      freshVerificationSatisfied: true,
+    })
     assert.ok(confirmed.authorizationRevision > before.authorizationRevision)
     await acknowledge()
     assert.deepEqual(await work(), admitted)
