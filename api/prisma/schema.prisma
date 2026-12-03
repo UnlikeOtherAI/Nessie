@@ -20258,6 +20258,7 @@ model IndependentRunAdmissionReceipt {
   runId       String  @id @map("run_id") @db.Uuid
   verified    Boolean @default(true)
   writePermit String? @map("write_permit")
+  triggerDeliveryIds String[] @default([]) @map("trigger_delivery_ids") @db.Uuid
   run         Run     @relation(fields: [runId], references: [id], onDelete: Cascade)
 
   @@map("independent_run_admission_receipts")

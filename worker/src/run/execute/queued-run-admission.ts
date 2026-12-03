@@ -1,3 +1,4 @@
+import { runTriggerContributorsAreCurrent } from '@nessie/db'
 import type { HumanAuthorityAdmission } from '@nessie/runtime'
 import type { PrismaClient } from '@prisma/client'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
@@ -24,6 +25,7 @@ export const revalidateQueuedRunAdmission = async (
   payload: Pick<RunExecuteJobPayload, 'actorContext' | 'messageId'>,
   humanAuthorityAdmission?: HumanAuthorityAdmission,
 ): Promise<'admitted' | 'cancelled'> => {
+  if (!await runTriggerContributorsAreCurrent(prisma, context.run.id)) return 'cancelled'
   if (await revalidateDocumentReview(prisma, {
     runId: context.run.id, threadId: context.run.threadId, agentId: context.agent.id,
     channelId: context.channel.id, organizationId: context.channel.organizationId,
