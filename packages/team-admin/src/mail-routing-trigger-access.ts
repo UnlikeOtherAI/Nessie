@@ -1,0 +1,70 @@
+import { Prisma, type PrismaClient } from '@prisma/client'
+import { isJsonRecord } from '@nessie/runtime'
+import { isAdminActor, type AuthorizedActionContext } from '@nessie/schemas'
+import { z } from 'zod'
+import { mailAutomationAgentAuthorized } from './mail-automation-authority.js'
+import { prepareEmailTriggerAuthority } from './email-trigger-authority.js'
+import { EmailTriggerSetupError } from './email-trigger-conflicts.js'
+
+type Viewer = { organizationId: string; teamId: string; userId: string; uoaMembershipVerified?: boolean }
+type Rule = { id: string; agentId: string | null; config: unknown }
+const routingSchema = z.object({ accountId: z.string().uuid(), teamId: z.string().uuid(),
+  source: z.enum(['mailbox', 'provider']) })
+
+export const mailRoutingTriggerWhere: Prisma.AgentTriggerWhereInput = {
+  config: { path: ['mailboxRouting'], not: Prisma.AnyNull },
+}
+const nonMailboxTriggerWhere: Prisma.AgentTriggerWhereInput = {
+  config: { path: ['mailboxRouting'], equals: Prisma.AnyNull },
+}
+
+export const hasMailRoutingTrigger = (config: unknown): boolean =>
+  isJsonRecord(config) && config.mailboxRouting != null
+
+export const readMailRoutingViewer = async (
+  prisma: PrismaClient, viewer: Viewer, actor: AuthorizedActionContext,
+): Promise<Viewer | null> => {
+  try {
+    const source = await prepareEmailTriggerAuthority(prisma, { ...viewer, isManager: isAdminActor(actor) }, actor)
+    return await source.viewer(prisma)
+  } catch (error) {
+    if (error instanceof EmailTriggerSetupError && error.status === 404) return null
+    throw error
+  }
+}
+
+/** The selected team and current connection grant are part of the trigger's audience. */
+export const canReadMailRoutingTrigger = async (prisma: PrismaClient, viewer: Viewer, rule: Rule): Promise<boolean> => {
+  if (!rule.agentId || !isJsonRecord(rule.config)) return false
+  const parsed = routingSchema.safeParse(rule.config.mailboxRouting)
+  if (!parsed.success || parsed.data.teamId !== viewer.teamId) return false
+  const { accountId, source } = parsed.data
+  const scope = { id: accountId, organizationId: viewer.organizationId, status: 'active' as const }
+  const account = source === 'mailbox'
+    ? await prisma.mailboxConnection.findFirst({ where: { ...scope, clientsOnly: false,
+      OR: [{ ownerUserId: viewer.userId, teamId: null }, { ownerUserId: null, teamId: viewer.teamId }] },
+    select: { ownerUserId: true } })
+    : await prisma.commsConnection.findFirst({ where: { ...scope, ownerUserId: viewer.userId, teamId: viewer.teamId,
+      provider: { in: ['google', 'microsoft'] } }, select: { ownerUserId: true } })
+  if (!account || (account.ownerUserId !== null && rule.config.createdByUserId !== viewer.userId)) return false
+  return mailAutomationAgentAuthorized(prisma, { accountId, source, organizationId: viewer.organizationId,
+    teamId: viewer.teamId, ownerUserId: viewer.userId, agentId: rule.agentId,
+    uoaMembershipVerified: viewer.uoaMembershipVerified })
+}
+
+/** Exclude inaccessible rows before search, counts, activity previews and pagination. */
+export const mailRoutingTriggerVisibility = async (
+  prisma: PrismaClient, viewer: Viewer, base: Prisma.AgentTriggerWhereInput, actor?: AuthorizedActionContext,
+): Promise<Prisma.AgentTriggerWhereInput> => {
+  const candidates = await prisma.agentTrigger.findMany({ where: { AND: [base, mailRoutingTriggerWhere,
+    { config: { path: ['mailboxRouting', 'teamId'], equals: viewer.teamId } }] },
+  select: { id: true, agentId: true, config: true } })
+  if (!candidates.length) return nonMailboxTriggerWhere
+  const current = actor ? await readMailRoutingViewer(prisma, viewer, actor) : viewer
+  if (!current) return nonMailboxTriggerWhere
+  const allowed: string[] = []
+  for (const row of candidates) if (await canReadMailRoutingTrigger(prisma, current, row)) allowed.push(row.id)
+  return { OR: [nonMailboxTriggerWhere, { id: { in: allowed } }] }
+}
+
+export const withoutMailRoutingTriggers = nonMailboxTriggerWhere
