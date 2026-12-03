@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import AdmZip from 'adm-zip'
 import { createHash, randomUUID } from 'node:crypto'
 import { Readable } from 'node:stream'
 import test, { type TestContext } from 'node:test'
@@ -574,4 +575,26 @@ dbTest('an editable file in the selected agent home downloads its original bytes
   assert.equal((await f.app.inject({ method: 'POST', url: publicPaths.download(token) })).body, bytes)
   await f.prisma.knowledgePage.update({ where: { id: page.id }, data: { privateToAgentId: agent.id } })
   assert.equal((await f.app.inject({ method: 'POST', url: publicPaths.download(token) })).statusCode, 404)
+})
+
+dbTest('an offline document includes its admitted images and no bearer URLs', async t => {
+  const f = await makeFixture(t)
+  const page = await f.makePage()
+  const picture = await f.makeFile('image/png', 'picture-bytes', page.id)
+  const other = await f.makeFile('image/png', 'other-bytes', randomUUID())
+  await f.makeVersion(page.id, `![Photo](/api/attachments/${picture.id})\n\n![Other](/api/attachments/${other.id})`)
+  const created = await createDocumentPublicLink(f.prisma, f.owner, page.id, undefined, { mode: 'count', limit: 1 })
+  assert.ok('url' in created)
+  const token = new URL(created.url).pathname.split('/').at(-1)!
+  const response = await f.app.inject({ method: 'POST', url: publicPaths.download(token), payload: {} })
+  assert.equal(response.statusCode, 200)
+  const zip = new AdmZip(response.rawPayload)
+  const markdown = zip.readAsText('document.md')
+  const name = 'images/' + picture.id + '.png'
+  assert.ok(markdown.includes(name))
+  assert.ok(!markdown.includes(token) && !markdown.includes(other.id))
+  assert.equal(zip.readAsText(name), 'picture-bytes')
+  assert.deepEqual(zip.getEntries().filter(entry => !entry.isDirectory).map(entry => entry.entryName).sort(),
+    ['document.md', name])
+  assert.equal((await f.app.inject(publicPaths.attachment(token, picture.id))).statusCode, 404)
 })

@@ -69,7 +69,10 @@ const attachmentSource = /^\/api\/(?:attachments\/([^/]+)|knowledge-base\/attach
 const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i
 
 /** Use the same parsed images for the public Markdown and for byte admission. */
-export const projectSharedMarkdown = (body: string, token: string): {
+export const projectSharedMarkdown = (
+  body: string, token: string,
+  imagePath = (id: string): string | null => DOCUMENT_PUBLIC_LINK_PATHS.attachment(token, id),
+): {
   markdown: string; attachmentIds: Set<string>
 } => {
   const normalized = htmlBlock.test(body) ? htmlToMarkdown(body) : body
@@ -84,7 +87,9 @@ export const projectSharedMarkdown = (body: string, token: string): {
         const id = (match?.[1] ?? match?.[2])?.toLowerCase()
         if (id && uuid.test(id)) {
           attachmentIds.add(id)
-          inline.attrSet('src', DOCUMENT_PUBLIC_LINK_PATHS.attachment(token, id))
+          const path = imagePath(id)
+          if (path) inline.attrSet('src', path)
+          else inline.type = 'text'
         } else {
           inline.type = 'text'
         }

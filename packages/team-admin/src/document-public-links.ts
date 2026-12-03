@@ -116,7 +116,9 @@ export const createDocumentPublicLink = async (
     const blockedBy = publicLinkPageBlock(page)
     if (blockedBy) return { code: blockedCodes[blockedBy] }
     if (!await documentPublicLinksAllowed(tx, person)) return { code: blockedCodes.policy }
-    if (!origin || !await readPublicDocumentContent(tx, page, Boolean(download))) return { code: blockedCodes.sensitivity }
+    if (!origin || !await readPublicDocumentContent(tx, page, Boolean(download))) {
+      return { code: blockedCodes.sensitivity }
+    }
 
     // ON CONFLICT waits for a competing insert. Only the writer that inserted
     // a row appends an audit entry, and both facts commit together.
