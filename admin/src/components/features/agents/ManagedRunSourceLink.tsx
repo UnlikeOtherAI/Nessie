@@ -19,12 +19,15 @@ export const ManagedRunSourceLink = ({ source, onOpen }: {
   source: ManagedRunSource
   onOpen?: (() => void) | undefined
 }) => {
-  const { t } = useTranslation(['triggers', 'commsCrm', 'sms', 'agents'])
+  const { t: triggerText } = useTranslation('triggers')
+  const { t: crmText } = useTranslation('commsCrm')
+  const { t: smsText } = useTranslation('sms')
+  const { t: agentText } = useTranslation('agents')
   const labels = {
-    crmWatch: t('commsCrm:watch.open'),
-    ownerSms: t('sms:numberMyPersonal'),
-    guestBooking: t('triggers:managedSource.guestBooking'),
-    agentEmail: t('agents:email.openMailbox'),
+    crmWatch: crmText('watch.open'),
+    ownerSms: smsText('numberMyPersonal'),
+    guestBooking: triggerText('managedSource.guestBooking'),
+    agentEmail: agentText('email.openMailbox'),
   }
   return <RunSourceLink href={source.href} label={labels[source.kind]} onOpen={onOpen} />
 }
