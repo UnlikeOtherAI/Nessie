@@ -119,7 +119,8 @@ export const reattemptTriggerDelivery = async (
   if (trigger.type === 'webhook' && input.source === 'webhook' && readSentryWebhookSettings(trigger.config)) {
     const dedupeKey = input.dedupeKey?.replace(/^webhook:/, '')
     if (!dedupeKey) throw new Error('SENTRY_DELIVERY_KEY_REQUIRED')
-    await dispatchWebhookTrigger(prisma, { triggerId: input.triggerId, dedupeKey, payload: input.payload, launchRevision: delivery.launchRevision },
+    await dispatchWebhookTrigger(prisma, { triggerId: input.triggerId, dedupeKey,
+      payload: input.payload, launchRevision: delivery.launchRevision },
       humanAuthorityAdmission, retry)
     return
   }

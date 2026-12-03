@@ -5,7 +5,7 @@ import type { prepareEmailTriggerReplyDispatch } from './email-trigger-reply-dis
 
 type Permission = Awaited<ReturnType<typeof prepareEmailTriggerReplyDispatch>>
 
-/** Existing consent is the takeover control: stop the old trigger before another approved trigger can own the thread. */
+/** Stop the old trigger before another approved trigger can own the thread. */
 export const claimEmailTriggerReplyOwner = async (
   prisma: PrismaClient, permission: Permission, conversationId: string,
 ) => {

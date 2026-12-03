@@ -226,7 +226,8 @@ export const claimCommsReply = async (
   if (updated.count !== 1) return 'changed'
   const otherConversations = [...new Set(sources.map((source) => source.c))].filter((id) => id !== input.conversationId)
   if (otherConversations.length) await tx.commsConversation.updateMany({ where: { id: { in: otherConversations } },
-    data: { revision: { increment: 1 }, ...(input.conversationWide && agentId ? { replyOwnerAgentId: agentId } : {}) } })
+    data: { revision: { increment: 1 }, ...(input.conversationWide && agentId ? { replyOwnerAgentId: agentId } : {}) },
+    })
   await tx.commsStream.update({
     where: { id: input.streamId },
     data: {

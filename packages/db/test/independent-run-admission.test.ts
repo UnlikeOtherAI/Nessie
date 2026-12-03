@@ -114,7 +114,8 @@ databaseTest('every retained contributor must still have the admitted trigger ge
   const delivery = await db.agentTriggerDelivery.create({ data: {
     triggerId: directTrigger.id, source: 'scheduler', status: 'delivered',
   } })
-  await db.run.update({ where: { id: direct.id }, data: { triggerId: directTrigger.id, triggerDeliveryId: delivery.id } })
+  await db.run.update({ where: { id: direct.id },
+    data: { triggerId: directTrigger.id, triggerDeliveryId: delivery.id } })
   await assertRunAdmission(db, { ...candidate, runId: direct.id })
   await db.agentTrigger.delete({ where: { id: directTrigger.id } })
   assert.equal(await runTriggerContributorsAreCurrent(db, direct.id), false)

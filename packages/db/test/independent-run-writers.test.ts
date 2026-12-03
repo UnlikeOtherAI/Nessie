@@ -39,7 +39,8 @@ test('production Run writers go through a reviewed admission path', () => {
     if (site === direct) {
       assert.match(source.slice(0, write.index), /await readTaskSetAttemptAdmission\(/, site)
     } else {
-      assert.match(source.slice(write.index), /await (?:queue\.)?enqueueRunExecution\(|await \(deps\.enqueue \?\? enqueueRunExecution\)\(/, site)
+      assert.match(source.slice(write.index),
+        /await (?:queue\.)?enqueueRunExecution\(|await \(deps\.enqueue \?\? enqueueRunExecution\)\(/, site)
     }
   }
 

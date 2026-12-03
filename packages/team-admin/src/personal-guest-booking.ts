@@ -87,12 +87,14 @@ export const requestPersonalGuestBooking = async (prisma: PrismaClient, input: {
       const call = await tx.phoneCall.findFirst({ where: { id: origin.callId, allocationId: allocation.id,
         organizationId: input.organizationId, teamId: input.teamId,
         direction: 'inbound', callerAccessScope: 'personal_guest', callerSubject: origin.callerSubject,
-        callerTokenVersion: origin.callerTokenVersion, agentId: input.responderId, bindingRevision: origin.bindingRevision,
+        callerTokenVersion: origin.callerTokenVersion, agentId: input.responderId,
+        bindingRevision: origin.bindingRevision,
         endedAt: null, billingState: 'reserved', callerProofExpiresAt: { gt: new Date() } },
       select: { id: true } })
       const binding = allocation.voiceBinding
       if (!call || !allocation.number.voiceAllowed || (binding
-        ? !binding.inboundEnabled || binding.agentId !== input.responderId || binding.revision !== origin.bindingRevision
+        ? !binding.inboundEnabled || binding.agentId !== input.responderId
+          || binding.revision !== origin.bindingRevision
         : input.agentId !== input.responderId)) {
         throw new SmsDomainError('GUEST_BOOKING_BINDING_CHANGED')
       }

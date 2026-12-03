@@ -65,7 +65,8 @@ export const startWorkflowRunForActor = async (
       : undefined
     if (receipt?.replay) {
       return tx.workflowRun.findFirstOrThrow({
-        where: { installationId: installation.id, triggerDeliveryId: receipt.triggerDeliveryId, retriedFromWorkflowRunId: null },
+        where: { installationId: installation.id, triggerDeliveryId: receipt.triggerDeliveryId,
+          retriedFromWorkflowRunId: null },
       })
     }
     const admission = await admitWorkflowRunUnderOverlap(tx, {

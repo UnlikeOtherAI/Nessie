@@ -27,7 +27,9 @@ export const readMailArrivalRouting = async (
     automationExcluded: input.payload['automationExcluded'] === true }
     : await readNativeMailArrivalPlacement(prisma, input.payload)
   if (!placement) return { action: 'none' }
-  const selected = resolveMailAutomationRecipients(row.mailAutomationSettings, input.teamId, placement.folderIds, placement)
+  const selected = resolveMailAutomationRecipients(
+    row.mailAutomationSettings, input.teamId, placement.folderIds, placement,
+  )
   // Standalone notifications are already explicit saved author-owned work,
   // independent of the generic reader default. Only the owner's currently
   // authorized PA may use this existing exact-account event path.

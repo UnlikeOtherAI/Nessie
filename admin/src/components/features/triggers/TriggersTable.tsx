@@ -33,7 +33,9 @@ export const TriggersTable = ({ emptyMessage, isLoading, onOpen, registry, trigg
         {titleOf(row)}
       </span>
       <span className="block text-xs text-[color:var(--tx3)]">
-        {row.privateManualStart ? formatTriggerTarget(row, registry) : <>{getScheduleSummary(row)} · {formatTriggerTarget(row, registry)}</>}
+        {row.privateManualStart
+          ? formatTriggerTarget(row, registry)
+          : <>{getScheduleSummary(row)} · {formatTriggerTarget(row, registry)}</>}
       </span>
       {row.status === 'error' || row.status === 'needs_reauthorization' ?
         <span className="block text-xs text-[color:var(--danger-text)]">{getTriggerHealthMessage(row)}</span> : null}

@@ -53,5 +53,6 @@ test('local membership cannot reactivate a UOA trigger with a denied grant', asy
   const mirrors = { findFirst: async () => ({ id: origin.userId }) }
   const stale = { ...db, organizationMember: mirrors, team: mirrors } as unknown as PrismaClient
   const denied = { prepare: async () => ({ decision: { status: 'denied', interactionRequired: true } }) }
-  await assert.rejects(prepareTriggerResume(stale, input, denied as unknown as HumanAuthorityAdmission), /original trigger grant/)
+  await assert.rejects(prepareTriggerResume(stale, input, denied as unknown as HumanAuthorityAdmission),
+    /original trigger grant/)
 })

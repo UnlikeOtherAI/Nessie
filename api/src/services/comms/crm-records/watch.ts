@@ -72,7 +72,9 @@ export const createCrmRecordWatchService = (deps: CrmProfileDeps) => {
           health: 'ok', nextCheckAt: new Date(), ...(baseline === undefined ? {} : { cursor: baseline }) }
         const saved = previous ? await tx.commsCrmRecordWatch.update({ where: { id: previous.id },
           data: { ...data, revision: { increment: 1 } } })
-          : await tx.commsCrmRecordWatch.create({ data: { ...where, objectId: scope.objectId, ...data, cursor: baseline! } })
+          : await tx.commsCrmRecordWatch.create({
+              data: { ...where, objectId: scope.objectId, ...data, cursor: baseline! },
+            })
         await syncCrmWatchTrigger(tx, saved)
         return saved
       })

@@ -57,7 +57,9 @@ export const claimInboundEmailTurns = async (tx: Tx, turns: readonly InboundEmai
   for (const turn of new Map(turns.map(turn => [turnKey(turn), turn])).values()) {
     const key = turnKey(turn)
     const data = { ...ledger, connectionId: ledger.connectionId ?? null }
-    await tx.inboundEmailSendClaim.upsert({ where: { key }, create: { key, organizationId: turn.organizationId, ...data }, update: data })
+    await tx.inboundEmailSendClaim.upsert({
+      where: { key }, create: { key, organizationId: turn.organizationId, ...data }, update: data,
+    })
   }
   return true
 }

@@ -56,7 +56,12 @@ export type MailboxMessage = MailboxSummary & {
   text: string
   attachments: { filename: string; contentType: string; bytes: number }[]
   truncated: boolean
-  replySafety?: { fromAddressCount: number; replyToAddress: string | null; classification: string; conversationId?: string }
+  replySafety?: {
+    fromAddressCount: number
+    replyToAddress: string | null
+    classification: string
+    conversationId?: string
+  }
 }
 
 export type MailboxMailThreadPage = {

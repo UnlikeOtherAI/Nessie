@@ -186,7 +186,8 @@ runDatabaseTest('peer delivery keeps a restricted research basis through the coo
 
   const run = await prisma.run.findFirstOrThrow({
     where: { agentId: seed.toAgentId, threadId: seed.threadId },
-    select: { basisScopes: { select: { scopeId: true, scopeType: true } }, replyPlacement: true, launchParentRunId: true },
+    select: { basisScopes: { select: { scopeId: true, scopeType: true } },
+      replyPlacement: true, launchParentRunId: true },
   })
   assert.deepEqual(run.basisScopes, sourceBasis)
   assert.equal(run.replyPlacement, 'channel')

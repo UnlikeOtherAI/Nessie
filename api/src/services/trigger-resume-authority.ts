@@ -106,7 +106,8 @@ export const prepareTriggerResume = async (
         throw new TriggerResumeError('The original trigger grant is no longer active.')
       }
       if (origin.projectId && !await tx.project.count({ where: {
-        id: origin.projectId, organizationId: origin.organizationId, deletedAt: null, ...projectInTeamWhere(origin.teamId),
+        id: origin.projectId, organizationId: origin.organizationId, deletedAt: null,
+        ...projectInTeamWhere(origin.teamId),
       } })) throw new TriggerResumeError('Restore the saved project before resuming.')
       if (!await tx.channelMember.count({ where: { channelId, userId } })) {
         throw new TriggerResumeError('Add the person back to the target channel before resuming.')
