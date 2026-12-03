@@ -126,7 +126,11 @@ export const TaskTicketWorkRecordSchema = z.object({
   /** The newest record of each trigger, live ones first. */
   records: z.array(TicketWorkChipRecordSchema),
   startableAssignmentTriggers: z.array(z.object({ id: uuid, name: z.string() })).optional(),
-  inactiveAssignmentTriggers: z.array(z.object({ id: uuid, name: z.string(), removed: z.boolean().optional() })).optional(),
+  inactiveAssignmentTriggers: z.array(z.object({
+    id: uuid,
+    name: z.string(),
+    removed: z.boolean().optional(),
+  })).optional(),
   noAssignmentTrigger: z.boolean().optional(),
   /** Private workers have only public owner attribution and a finite work status. */
   delegated: z.array(DelegatedTicketWorkSchema).optional(),
