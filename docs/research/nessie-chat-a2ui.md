@@ -20,6 +20,12 @@ Resolve `/source` against the enclosing projected message. The paginated thread 
 
 The nested catalog defines the product components and the shape of bound field values and action events under `$defs.PresenterDataModel` and `$defs.PresenterActionEvent`. Basic controls use the Basic catalog. The client checks every action against the current enabled control, and the server checks permission when applying the response.
 
+### Read an unsupported card as a message
+
+When the iPhone preview or web chat encounters an unsupported card, it can request a text version from `POST /api/threads/{threadId}/messages/{messageId}/card-text` with `{"locale":"en-GB"}`. The client sends the message reference and its language. The server reads the message with the viewer’s current access and selects the permitted model with the lowest estimated cost for the request. Clients display the returned prose beside any supported parts of the same message. When the response contains `{"data":{"text":null}}`, the original message and its available controls stay visible.
+
+New card producers can supply `metadata.cardTextPresentation` with a title, visible lines, and labelled field values. For example, a delivery card can supply the previous date, new date and whether the recipient needs to act. Only include information everyone entitled to read that message may see. An approval or sign-in still goes through its own presenter when the person chooses it.
+
 ## Source inventory before migration
 
 The tables below describe the transcript at `1ad8c689ea9df5f71f3ccc36a8c3c6d234363ad9` and propose where each part belongs in A2UI v1.0. Source links point to that revision, including readers removed during migration. The mapping targets the authenticated channel feed, DMs, conversations and replies. The last sections cover other transcript surfaces and the surrounding chat UI.

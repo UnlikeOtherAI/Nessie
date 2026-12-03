@@ -8,18 +8,72 @@ struct ChatMentions {
   }
   private let names: [String]
   private let targets: [String: Set<Target>]
+  let identities: [String: ChatValue]
+  private let peopleSource: [ChatValue]
+  private let agentsSource: [ChatValue]
+  /// Who the composer's `@` list offers: the team's active people, then its agents, then the assistants that
+  /// answer for someone in the room.
+  let candidates: [Candidate]
 
-  init(people: [ChatValue] = [], agents: [ChatValue] = []) {
+  struct Candidate: Hashable, Identifiable {
+    let id: String
+    let label: String
+    let isAgent: Bool
+    /// Set for a Personal Assistant presence, which is addressed by the agent and the person it answers for
+    /// together; its `id` is that pair. Ordinary people and agents are addressed by `id` alone.
+    var agentID: String?
+    var principalUserID: String?
+    /// The words written after the `@` when they are not the label: the viewer's own assistant is listed as
+    /// "Personal Assistant" and written with its owner's name, as on the web.
+    var insertion: String?
+    var inserted: String { insertion ?? label }
+  }
+
+  /// `presences` are a room's `personalAssistantPresences`; they exist only for the room that holds them, so a
+  /// directory-wide `ChatMentions` has none and a conversation asks for its own (`scoped`). A Personal
+  /// Assistant never appears as an ordinary agent: the same name would address nobody in a room.
+  init(
+    people: [ChatValue] = [], agents: [ChatValue] = [], presences: [ChatValue] = [], viewerID: String = "",
+    ownAssistant: String = "Personal Assistant", policy: ChatComposerPolicy = .work
+  ) {
     var targets: [String: Set<Target>] = [:]
-    for (kind, entries) in [("user", people.filter { $0["deactivatedAt"] == .null }), ("agent", agents)] {
+    var identities: [String: ChatValue] = [:]
+    let active = people.filter { $0["deactivatedAt"] == .null }
+    let ordinary = agents.filter { $0["agentKind"].text != "personal_assistant" && policy.offers(agent: $0) }
+    peopleSource = people
+    agentsSource = agents
+    var listed = (active.map { ($0, false) } + ordinary.map { ($0, true) }).compactMap { entry, isAgent -> Candidate? in
+      let label = entry[isAgent ? "name" : "displayName"].text.trimmingCharacters(in: .whitespacesAndNewlines)
+      guard !label.isEmpty, UUID(uuidString: entry.id) != nil else { return nil }
+      return Candidate(id: entry.id, label: label, isAgent: isAgent)
+    }
+    for presence in presences {
+      let agent = presence["agentId"].text
+      let principal = presence["principalUserId"].text
+      let written = presence["mentionName"].text.trimmingCharacters(in: .whitespacesAndNewlines)
+      let key = agent + ":" + principal
+      guard UUID(uuidString: agent) != nil, UUID(uuidString: principal) != nil, !written.isEmpty,
+        !listed.contains(where: { $0.id == key })
+      else { continue }
+      let own = principal.caseInsensitiveCompare(viewerID) == .orderedSame
+      let shown = presence["displayName"].text.trimmingCharacters(in: .whitespacesAndNewlines)
+      listed.append(
+        Candidate(
+          id: key, label: own ? ownAssistant : (shown.isEmpty ? written : shown), isAgent: true, agentID: agent,
+          principalUserID: principal, insertion: written))
+    }
+    candidates = listed
+    for (kind, entries) in [("user", active), ("agent", ordinary)] {
       for entry in entries {
         let label = entry[kind == "user" ? "displayName" : "name"].text
           .trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         guard !label.isEmpty, UUID(uuidString: entry.id) != nil else { continue }
+        identities[entry.id] = entry
         targets[label, default: []].insert(Target(id: entry.id, kind: kind))
       }
     }
     self.targets = targets
+    self.identities = identities
     names = targets.keys.sorted { $0.utf16.count > $1.utf16.count }
   }
 
@@ -108,5 +162,118 @@ struct ChatMentions {
       content[start..<end].link = link
     }
     return content
+  }
+
+  /// People and agents whose name starts what was typed after an `@`, people first.
+  func suggestions(for prefix: String) -> [Candidate] {
+    candidates.filter {
+      prefix.isEmpty || $0.label.localizedCaseInsensitiveContains(prefix)
+        || $0.inserted.localizedCaseInsensitiveContains(prefix)
+    }
+  }
+
+  /// The same directory for one room: its assistants are added, and the policy of the surface that shows it
+  /// decides which agents `@` offers.
+  func scoped(
+    to channel: ChatValue, viewerID: String, ownAssistant: String, policy: ChatComposerPolicy
+  ) -> ChatMentions {
+    ChatMentions(
+      people: peopleSource, agents: agentsSource, presences: channel["personalAssistantPresences"].items,
+      viewerID: viewerID, ownAssistant: ownAssistant, policy: policy)
+  }
+
+  struct AddressedAgents: Equatable {
+    var plain: [String] = []
+    var presences: [ChatSendAttempt.Presence] = []
+    /// Two picks wrote the same words and fewer of them are in the text, so which one stayed is unknown.
+    var ambiguous = false
+    /// A picked assistant is not in this room any more.
+    var missing = false
+  }
+
+  /// The agents a draft addresses, from what was picked in the `@` list and is still written in the text. A
+  /// name is never an address: an assistant is sent as the agent and the person it answers for, and a name
+  /// that two picks share addresses nobody until the text says which of them stayed.
+  func addressedAgents(in text: String, picked: [String: String]) -> AddressedAgents {
+    var result = AddressedAgents()
+    var byWords: [String: [String]] = [:]
+    for (key, words) in picked { byWords[words.lowercased(), default: []].append(key) }
+    var remaining = text
+    // Longest first, and each one used up, so a short name cannot be found inside a longer pick's words.
+    for words in byWords.keys.sorted(by: { ($0.count, $0) > ($1.count, $1) }) {
+      let keys = (byWords[words] ?? []).sorted()
+      let found = Self.claim("@" + words, in: &remaining)
+      guard found > 0 else { continue }
+      if keys.count > found {
+        result.ambiguous = true
+        continue
+      }
+      for key in keys {
+        let parts = key.split(separator: ":", maxSplits: 1).map(String.init)
+        guard parts.count == 2 else {
+          result.plain.append(key)
+          continue
+        }
+        if candidates.contains(where: { $0.id == key && $0.principalUserID == parts[1] }) {
+          result.presences.append(ChatSendAttempt.Presence(agentId: parts[0], principalUserId: parts[1]))
+        } else {
+          result.missing = true
+        }
+      }
+    }
+    result.plain.sort()
+    result.presences.sort { ($0.agentId, $0.principalUserId) < ($1.agentId, $1.principalUserId) }
+    return result
+  }
+
+  /// Counts the places `marker` is written as its own word, and blanks them so nothing else matches there.
+  private static func claim(_ marker: String, in text: inout String) -> Int {
+    func word(_ character: Character) -> Bool { character.isLetter || character.isNumber || character == "_" }
+    var count = 0
+    var offset = 0
+    while let start = text.index(text.startIndex, offsetBy: offset, limitedBy: text.endIndex),
+      let found = text.range(of: marker, options: .caseInsensitive, range: start..<text.endIndex)
+    {
+      let length = text.distance(from: found.lowerBound, to: found.upperBound)
+      let here = text.distance(from: text.startIndex, to: found.lowerBound)
+      let before = found.lowerBound == text.startIndex ? nil : text[text.index(before: found.lowerBound)]
+      let after = found.upperBound == text.endIndex ? nil : text[found.upperBound]
+      guard length > 0 else { break }
+      if before.map({ !word($0) }) ?? true, after.map({ !word($0) }) ?? true {
+        count += 1
+        text.replaceSubrange(found, with: String(repeating: " ", count: length))
+      }
+      offset = here + length
+    }
+    return count
+  }
+
+  /// The people a draft addresses, as the web composer reads them. A picked person keeps their identity while
+  /// their name is still in the text; the rest of the text is resolved by name, longest name first. A name two
+  /// people share addresses nobody until one of them is picked.
+  func addressedPeople(in text: String, picked: [String: String]) -> (ids: [String], ambiguous: Bool) {
+    var plain = text
+    var selected: [String] = []
+    for (id, label) in picked.sorted(by: { $0.value.count > $1.value.count }) {
+      guard let found = plain.range(of: "@" + label) else { continue }
+      plain.replaceSubrange(found, with: String(repeating: " ", count: label.count + 1))
+      if !selected.contains(id) { selected.append(id) }
+    }
+    var byName: [String: [String]] = [:]
+    for person in candidates where !person.isAgent { byName[person.label.lowercased(), default: []].append(person.id) }
+    let longestFirst = byName.keys.sorted { $0.count > $1.count }
+    var cursor = plain.startIndex
+    while let marker = plain[cursor...].firstIndex(of: "@") {
+      cursor = plain.index(after: marker)
+      let tail = plain[cursor...].lowercased()
+      guard let name = longestFirst.first(where: { name in
+        guard tail.hasPrefix(name) else { return false }
+        guard let next = tail.dropFirst(name.count).first else { return true }
+        return !(next.isASCII && (next.isLetter || next.isNumber || next == "_"))
+      }), let ids = byName[name] else { continue }
+      if ids.count > 1 { return ([], true) }
+      if let id = ids.first, !selected.contains(id) { selected.append(id) }
+    }
+    return (selected, false)
   }
 }

@@ -7,8 +7,9 @@
   "where": {
     "title": "Gdzie to znaleźć",
     "items": [
-      "W wersji testowej na iPhone’a (iOS 17 lub nowszy) otwórz rozmowę z karty z prośbą o zatwierdzenie lub uprawnienia, aby odpowiedzieć.",
-      "Na iPhonie otwórz rozmowę i stuknij Wiadomości, aby zobaczyć inne sekcje, takie jak pliki. Aby wrócić, stuknij przycisk Wstecz lub przesuń palcem od lewej krawędzi ekranu w prawo.",
+      "Na iPhonie (wersja przedpremierowa, iOS 17 lub nowszy) zacznij od karty <strong>Kanały</strong> i otwórz rozmowę. Karty zatwierdzeń i uprawnień pojawiają się w rozmowie, więc odpowiadasz na nie tam. Nie musisz otwierać rozmowy w przeglądarce.",
+      "Na iPhonie sekcje rozmowy, takie jak <strong>Pliki</strong>, są widoczne w samej rozmowie. Wybierz jedną, aby ją otworzyć. Aby wrócić, stuknij przycisk wstecz lub przesuń palcem od lewej krawędzi ekranu.",
+      "Na iPhonie używaj narzędzi pola wiadomości do takich zadań jak dołączanie plików, ustawianie celu czy rozpoczynanie pogłębionego researchu. To, które narzędzia się pojawią, zależy od agenta, Twojego zespołu i Twoich uprawnień.",
       "W menu wiadomości skopiuj link, aby otworzyć ją w rozmowie odpowiedniego zespołu, lub oznacz ją u siebie jako nieprzeczytaną.",
       "Otwórz <strong>Nieprzeczytane wiadomości</strong> w widoku <strong>Kanały</strong>, aby zobaczyć wiadomości uwzględnione w liczniku na karcie. Stuknij wiadomość, aby otworzyć ją w rozmowie. Liczą się tylko nieprzeczytane wiadomości z kanałów, do których należysz. Za każdym razem, gdy dołączasz do kanału, licznik nieprzeczytanych wiadomości zaczyna od zera.",
       "W widoku <strong>Kanały</strong> każda zwinięta sekcja wyświetla łączną liczbę znajdujących się w niej nieprzeczytanych pozycji.",
@@ -148,7 +149,8 @@
       "Niektóre karty oferują więcej niż jedną odpowiedź. Propozycja Projektanta agentów ma na przykład <strong>Przyjmij</strong>, <strong>Edytuj</strong> i <strong>Odrzuć</strong>.",
       "Jeśli to ty musisz zatwierdzić, ale nie widzisz tej rozmowy, karta trafia też do twojej rozmowy z Osobistym asystentem.",
       "W przypadku e-maili z twojego Gmaila <strong>Zatwierdź i nie pytaj ponownie</strong> albo <strong>Przestań pytać przed wysłaniem e-maila</strong> (<strong>na dziś</strong>, <strong>na 30 dni</strong> lub <strong>dopóki nie wyłączę</strong>) zapisuje regułę. Możesz ją cofnąć w <strong>Połączonych kontach</strong>. Nigdy nie dotyczy harmonogramu ani automatyzacji.",
-      "Nie ma osobnej listy zatwierdzeń. Zawsze znajdują się w rozmowie, z której pochodzą."
+      "Nie ma osobnej listy zatwierdzeń. Zawsze znajdują się w rozmowie, z której pochodzą.",
+      "Na kartę zatwierdzenia lub uprawnienia odpowiadasz elementami sterującymi na samej karcie, na iPhonie tak samo jak w sieci. Jeśli karta prosi o zalogowanie się u dostawcy, zrób to z poziomu karty."
     ],
     "figureAlt": "Karta od Projektanta agentów proponująca agenta sprzedaży, z przyciskami Przyjmij, Edytuj i Odrzuć",
     "figureCaption": "Karta to pytanie i odpowiedź w jednym miejscu."
@@ -172,6 +174,7 @@
     "title": "Karty i bezpieczne wprowadzanie danych",
     "items": [
       "Agenci używają kart do wszystkiego, co powinieneś rozstrzygnąć lub uzupełnić: szkicu e-maila do wysłania, wyboru między opcjami, planu do zatwierdzenia.",
+      "Jeśli Nessie nie może wyświetlić karty, zobaczysz w rozmowie jej podsumowanie w formie tekstu, o ile będzie dostępne.",
       "Wybierz opcję na białej karcie w rozmowie. Niektóre karty pozwalają wybrać kilka opcji. Po wysłaniu odpowiedzi w rozmowie widać, kto odpowiedział.",
       "W zależności od wyboru może pojawić się dodatkowe pole, na przykład na nazwę sali przy spotkaniu stacjonarnym. Jeśli zmienisz wybór i pole zniknie, wpisana w nim odpowiedź zostanie pominięta.",
       "Rozwiń szczegóły, aby obejrzeć dane na karcie bez proszenia agenta o kolejną wiadomość.",
@@ -235,7 +238,8 @@
       "Jeśli rozmowy nie da się rozpocząć, twoja wiadomość zostaje w polu, a powód pojawia się nad nim, więc nic z tego, co napisałeś, nie przepada.",
       "Gdy masz już rozmowę z agentem, jego strona otwarcia pokazuje w dolnym rogu <strong>Zacznij od najnowszej rozmowy</strong>. Gdy jest włączone, wybór agenta w menu otwiera twoją najnowszą rozmowę zamiast strony otwarcia. Wybierz agenta ponownie z wnętrza tej rozmowy, aby wrócić do strony otwarcia, gdzie możesz to wyłączyć.",
       "Agent może zaplanować pracę na później, gdy go o to poprosisz; zobacz <automations>wyzwalacze i automatyzacje</automations>.",
-      "Aby przeczytać lub zmienić instrukcje, narzędzia i model agenta, naciśnij <strong>Otwórz stronę agenta</strong> na pasku tytułu swojej rozmowy z nim; zob. <agents>agenci</agents>."
+      "Aby przeczytać lub zmienić instrukcje, narzędzia i model agenta, naciśnij <strong>Otwórz stronę agenta</strong> na pasku tytułu swojej rozmowy z nim; zob. <agents>agenci</agents>.",
+      "Rozmowa działająca na lokalnej sztucznej inteligencji może odpowiadać tylko wtedy, gdy model lokalny jest dostępny. Jeśli nie odpowiada, sprawdź, czy model działa, lub spróbuj później; zobacz <localModels>modele lokalne</localModels>."
     ]
   }
 }

@@ -7,8 +7,9 @@
   "where": {
     "title": "So finden Sie es",
     "items": [
-      "In der Vorschau für das iPhone (ab iOS 17) können Sie eine Genehmigungs- oder Berechtigungsanfrage beantworten, indem Sie die Unterhaltung über die Karte öffnen.",
-      "Öffne auf dem iPhone eine Unterhaltung und tippe auf Nachrichten, um die verfügbaren Bereiche zu sehen, etwa die Dateien. Tippe auf die Zurück-Taste oder streiche vom linken Bildschirmrand nach rechts, um zurückzugehen.",
+      "Auf dem iPhone (Vorschau, iOS 17 oder neuer) beginnen Sie auf dem Tab <strong>Kanäle</strong> und öffnen die Unterhaltung. Genehmigungs- und Berechtigungskarten erscheinen in der Unterhaltung, Sie beantworten sie also dort. Sie müssen die Unterhaltung nicht im Browser öffnen.",
+      "Auf dem iPhone sind die Bereiche einer Unterhaltung, etwa <strong>Dateien</strong>, in der Unterhaltung selbst zu sehen. Wählen Sie einen aus, um ihn zu öffnen. Zurück gelangen Sie mit der Zurück-Taste oder mit einer Wischgeste vom linken Bildschirmrand.",
+      "Auf dem iPhone nutzen Sie die Werkzeuge des Nachrichtenfelds, zum Beispiel um Dateien anzuhängen, ein Ziel zu setzen oder eine Tiefenrecherche zu starten. Welche Werkzeuge erscheinen, hängt vom Agenten, Ihrem Team und Ihren Berechtigungen ab.",
       "Im Menü einer Nachricht kannst du ihren Link kopieren, um sie im richtigen Team und Gespräch zu öffnen, oder sie für dich als ungelesen markieren.",
       "Öffnen Sie unter <strong>Kanäle</strong> den Eintrag <strong>Ungelesene Nachrichten</strong>, um die Nachrichten hinter der Zahl auf dem Tab zu sehen. Tippen Sie auf eine Nachricht, um sie im Gespräch zu öffnen. Es zählen nur ungelesene Nachrichten aus Kanälen, in denen du Mitglied bist. Wenn du einem Kanal beitrittst, beginnt der Zähler für ungelesene Nachrichten bei null.",
       "Unter <strong>Kanäle</strong> zeigt jeder eingeklappte Bereich die Gesamtzahl seiner ungelesenen Einträge.",
@@ -148,7 +149,8 @@
       "Manche Karten bieten mehr als eine Antwort. Der Vorschlag des Agent Designers etwa hat <strong>Annehmen</strong>, <strong>Bearbeiten</strong> und <strong>Ablehnen</strong>.",
       "Sind Sie die Person, die genehmigen muss, kann aber diese Unterhaltung nicht sehen, erscheint die Karte zusätzlich in Ihrer Unterhaltung mit dem Personal Assistant.",
       "Bei E-Mails aus Ihrem eigenen Gmail speichert <strong>Genehmigen und nicht mehr fragen</strong> oder <strong>Vor dem Senden von E-Mails nicht mehr fragen</strong> (<strong>für heute</strong>, <strong>für 30 Tage</strong> oder <strong>bis ich es ausschalte</strong>) eine Regel. Sie nehmen sie unter <strong>Verbundene Konten</strong> wieder zurück. Sie gilt nie für einen Zeitplan oder eine Automatisierung.",
-      "Eine gesonderte Liste der Freigaben gibt es nicht. Sie befinden sich immer in der Unterhaltung, aus der sie stammen."
+      "Eine gesonderte Liste der Freigaben gibt es nicht. Sie befinden sich immer in der Unterhaltung, aus der sie stammen.",
+      "Beantworten Sie eine Genehmigungs- oder Berechtigungskarte mit den Bedienelementen auf der Karte selbst, auf dem iPhone wie im Web. Verlangt eine Karte die Anmeldung bei einem Anbieter, melden Sie sich über die Karte an."
     ],
     "figureAlt": "Eine Karte des Agent Designers, die einen Vertriebsagenten vorschlägt, mit Annehmen, Bearbeiten und Ablehnen",
     "figureCaption": "Eine Karte ist Frage und Antwort zugleich, an einem Ort."
@@ -172,6 +174,7 @@
     "title": "Karten und sichere Eingabe",
     "items": [
       "Agenten verwenden Karten für alles, worüber Sie entscheiden oder das Sie ausfüllen sollen: einen E-Mail-Entwurf zum Senden, eine Auswahl zwischen Optionen, einen Plan zur Genehmigung.",
+      "Wenn Nessie eine Karte nicht anzeigen kann, erscheint in der Unterhaltung eine Zusammenfassung als Text, sofern eine verfügbar ist.",
       "Wählen Sie auf der weißen Karte im Gespräch eine Option. Manche Karten erlauben eine Mehrfachauswahl. Nach dem Absenden ist im Gespräch zu sehen, wer geantwortet hat.",
       "Je nach Auswahl erscheint ein weiteres Feld, etwa für den Raum bei einem Treffen vor Ort. Wenn Sie Ihre Auswahl ändern und das Feld verschwindet, wird Ihre Eingabe in diesem Feld ignoriert.",
       "Klappen Sie die Details auf, um die Daten auf der Karte anzusehen, ohne eine weitere Nachricht vom Agenten anzufordern.",
@@ -235,7 +238,8 @@
       "Wenn eine Unterhaltung nicht gestartet werden kann, bleibt Ihre Nachricht im Feld und der Grund erscheint darüber, damit nichts verloren geht, was Sie geschrieben haben.",
       "Sobald Sie eine Unterhaltung mit einem Agenten haben, zeigt seine Startseite unten in der Ecke <strong>Mit der neuesten Unterhaltung beginnen</strong>. Ist das aktiv, öffnet die Auswahl des Agenten im Menü Ihre neueste Unterhaltung statt der Startseite. Wählen Sie den Agenten in der Unterhaltung erneut, um zur Startseite zu gelangen; dort können Sie es ausschalten.",
       "Ein Agent kann Arbeit für später planen, wenn Sie ihn darum bitten; siehe <automations>Trigger und Automatisierungen</automations>.",
-      "Um die Anweisungen, Werkzeuge und das Modell eines Agenten zu lesen oder zu ändern, drücken Sie <strong>Agentenseite öffnen</strong> in der Titelleiste Ihrer Unterhaltung mit ihm; siehe <agents>Agenten</agents>."
+      "Um die Anweisungen, Werkzeuge und das Modell eines Agenten zu lesen oder zu ändern, drücken Sie <strong>Agentenseite öffnen</strong> in der Titelleiste Ihrer Unterhaltung mit ihm; siehe <agents>Agenten</agents>.",
+      "Eine Unterhaltung, die mit lokaler KI läuft, kann nur antworten, solange das lokale Modell verfügbar ist. Antwortet sie nicht, prüfen Sie, ob das Modell läuft, oder versuchen Sie es später erneut; siehe <localModels>lokale Modelle</localModels>."
     ]
   }
 }

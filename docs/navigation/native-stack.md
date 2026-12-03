@@ -84,8 +84,8 @@ Menus are system menus. A press calls `__nessieScreenBarAction(layerKey, id,
 itemId?)`; the page keeps every handler.
 
 The stack reports back `{ kind, depth, bar }` for the screen on top. The shell
-uses it to tint the tab bar for a list or for a page, and to offer the floating
-creation control on the Channels list only.
+uses it to offer the floating creation control on the Channels list only. iOS
+chooses the tab bar icon and label colors.
 
 ## Back
 
@@ -102,9 +102,10 @@ creation control on the Channels list only.
 
 ## Opening a conversation
 
-From Channels, tapping an unread message or a search result opens its full
-address in the web conversation so it can jump to the message. Plain room
-and reply paths open in the native stack.
+From Channels, tapping an unread message or a search result opens the
+conversation at the selected message. The native conversation reads the message
+target separately from the room, thread and reply address. Links outside the
+native conversation’s supported routes open in the web presenter.
 
 A screen opens with what the previous one already knew. The Channels home
 remembers its reads for the team (`ChatSeeds`): a conversation's name, star and
@@ -121,7 +122,9 @@ cleared with it.
   the person is on returns the home's own conversations to the list; the page
   returns its own screens.
 - A dialog or menu the page opens while a native screen is on top shows over
-  that screen, and the bar stops taking presses until it closes.
+  that screen, and the bar stops taking presses until it closes. Centred
+  dialogs use the tab bar clearance published by the shell to keep their
+  actions above the bar. A docked keyboard clears that reservation.
 - A change decided while UIKit is still moving waits for that motion. A push or
   a pop ends in `didShow`; a sheet closing over the stack (More, the team
   picker, the account) ends without it, so the stack waits on the transition
@@ -192,9 +195,9 @@ Signed out, the page has the whole window, as on an iPhone.
 - `pnpm --filter @nessie/mobile test`: `native-stack.test.ts` covers the bar
   translation, every icon's symbol, the message parsers and the iPad's sections;
   `native-shell.test.ts` covers what an iPad with its own columns advertises.
-- Compile `mobile/modules/nessie-chat/ios/ChatDestination.swift` with
+- Compile `mobile/modules/nessie-chat/ios/ChatPath.swift` with
   `mobile/test/chat-destination/main.swift` using `swiftc` and run the binary
-  to check which message links the native stack hands to the web conversation.
+  to check that message links preserve their conversation address and target.
 - Build the preview app and follow
   [the interface demo](../../interface/README.md#run-the-demo) on a simulator.
   The stack logs what it was told and what it showed at debug level, kinds and

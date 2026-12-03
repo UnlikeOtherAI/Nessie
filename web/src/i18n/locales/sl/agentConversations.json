@@ -7,8 +7,9 @@
   "where": {
     "title": "Kje ga najdete",
     "items": [
-      "V preizkusni različici za iPhone (iOS 17 ali novejši) odprite pogovor s kartice z zahtevo za odobritev ali dovoljenje in odgovorite.",
-      "V iPhonu odprite pogovor in tapnite Sporočila, da si ogledate še druge razdelke, na primer datoteke. Za vrnitev tapnite gumb za nazaj ali podrsajte od levega roba zaslona proti desni.",
+      "Na iPhonu (predogled, iOS 17 ali novejši) začnite na zavihku <strong>Kanali</strong> in odprite pogovor. Kartice za odobritev in dovoljenja se prikažejo v pogovoru, zato nanje odgovorite tam. Pogovora vam ni treba odpirati v brskalniku.",
+      "Na iPhonu so razdelki pogovora, na primer <strong>Datoteke</strong>, vidni v samem pogovoru. Izberite enega, da ga odprete. Za vrnitev tapnite gumb za nazaj ali podrsajte z levega roba zaslona.",
+      "Na iPhonu uporabite orodja polja za sporočilo za opravila, kot so pripenjanje datotek, nastavitev cilja ali začetek poglobljene raziskave. Katera orodja so prikazana, je odvisno od agenta, vaše ekipe in vaših dovoljenj.",
       "V meniju sporočila kopirajte povezavo, ki ga odpre v pogovoru prave ekipe, ali ga zase označite kot neprebranega.",
       "V pogledu <strong>Kanali</strong> odprite <strong>Neprebrana sporočila</strong>, da si ogledate sporočila, zajeta v številki na zavihku. Tapnite sporočilo, da ga odprete v pogovoru. Štejejo se samo neprebrana sporočila v kanalih, katerih član ste. Ko se pridružite kanalu, se štetje neprebranih sporočil začne pri nič.",
       "V pogledu <strong>Kanali</strong> vsak strnjeni razdelek prikazuje skupno število neprebranih elementov v njem.",
@@ -148,7 +149,8 @@
       "Nekatere kartice ponujajo več odgovorov. Na primer predlog Oblikovalca agentov ima <strong>Sprejmi</strong>, <strong>Uredi</strong> in <strong>Zavrni</strong>.",
       "Če ste oseba, ki mora odobriti, a ne vidi tega pogovora, kartica pride tudi v vaš pogovor z Osebnim pomočnikom.",
       "Za e-pošto iz vašega Gmaila <strong>Odobri in ne sprašuj več</strong> ali <strong>Preneha spraševati pred pošiljanjem e-pošte</strong> (<strong>za danes</strong>, <strong>za 30 dni</strong> ali <strong>dokler ne izklopim</strong>) shrani pravilo. Lahko ga prekličete v <strong>Povezanih računih</strong>. Nikoli ne velja za urnik ali avtomatizacijo.",
-      "Ločenega seznama odobritev ni. Vedno so v pogovoru, iz katerega so prišle."
+      "Ločenega seznama odobritev ni. Vedno so v pogovoru, iz katerega so prišle.",
+      "Na kartico za odobritev ali dovoljenje odgovorite s kontrolniki na sami kartici, na iPhonu enako kot v spletu. Če vas kartica prosi za prijavo pri ponudniku, to storite s kartice."
     ],
     "figureAlt": "Kartica Oblikovalca agentov, ki predlaga prodajnega agenta, z gumbi Sprejmi, Uredi in Zavrni",
     "figureCaption": "Kartica združuje vprašanje in odgovor na enem mestu."
@@ -172,6 +174,7 @@
     "title": "Kartice in varen vnos",
     "items": [
       "Agenti uporabljajo kartice za vse, kar morate odločiti ali izpolniti: osnutek e-pošte za pošiljanje, izbiro med možnostmi, načrt za odobritev.",
+      "Če Nessie ne more prikazati kartice, boste v pogovoru videli besedilni povzetek, če je na voljo.",
       "Na beli kartici v pogovoru izberite možnost. Nekatere kartice omogočajo več izbir. Ko odgovor pošljete, je v pogovoru vidno, kdo je odgovoril.",
       "Glede na izbiro se lahko prikaže dodatno polje, na primer za prostor pri srečanju v živo. Če izbiro spremenite in polje izgine, se vnos v tem polju ne upošteva.",
       "Razširite podrobnosti in si oglejte podatke na kartici, ne da bi od agenta zahtevali novo sporočilo.",
@@ -235,7 +238,8 @@
       "Če pogovora ni mogoče začeti, vaše sporočilo ostane v polju, razlog pa se prikaže nad njim, tako da se nič, kar ste napisali, ne izgubi.",
       "Ko imate pogovor z agentom, njegova začetna stran v spodnjem kotu prikazuje <strong>Začni z zadnjim pogovorom</strong>. Ko je to vklopljeno, izbira agenta v meniju odpre vaš zadnji pogovor namesto začetne strani. Če se želite vrniti na začetno stran, znova izberite agenta iz tega pogovora, kjer lahko to izklopite.",
       "Agent lahko na vašo prošnjo načrtuje delo za pozneje; glejte <automations>sprožilce in avtomatizacije</automations>.",
-      "Če želite prebrati ali spremeniti navodila, orodja in model agenta, pritisnite <strong>Odpri stran agenta</strong> v naslovni vrstici vašega pogovora z njim; glejte <agents>agente</agents>."
+      "Če želite prebrati ali spremeniti navodila, orodja in model agenta, pritisnite <strong>Odpri stran agenta</strong> v naslovni vrstici vašega pogovora z njim; glejte <agents>agente</agents>.",
+      "Pogovor, ki teče na lokalni umetni inteligenci, lahko odgovarja le, dokler je lokalni model na voljo. Če ne odgovori, preverite, ali model teče, ali poskusite pozneje; glejte <localModels>lokalne modele</localModels>."
     ]
   }
 }

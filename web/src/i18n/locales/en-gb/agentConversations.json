@@ -7,8 +7,9 @@
   "where": {
     "title": "Where to find it",
     "items": [
-      "In the iPhone preview (iOS 17 or later), open the conversation from an approval or permissions card to respond.",
-      "On iPhone, open a conversation and tap Messages to see its other sections, such as Files. To go back, tap the back button or swipe in from the left edge of the screen.",
+      "On iPhone (the iPhone preview, iOS 17 or later), start from the <strong>Channels</strong> tab and open the conversation. Approval and permission cards appear in the conversation, so you answer them there. You do not need to open the conversation in a browser.",
+      "On iPhone, a conversation’s sections, such as <strong>Files</strong>, are visible in the conversation. Choose one to open it. To go back, tap the back button or swipe in from the left edge of the screen.",
+      "On iPhone, use the message box’s tools for jobs such as attaching files, setting a goal or starting deep research. Which tools appear depends on the agent, your team and your permissions.",
       "In a message’s menu, copy its link to open it in the right team and conversation, or mark it as unread for yourself.",
       "Open <strong>Unread messages</strong> in <strong>Channels</strong> to see the messages counted on the Channels tab. Tap a message to open it in the conversation. Only channels you belong to count towards your unread total. Each time you join a channel, its unread count starts at zero.",
       "In <strong>Channels</strong>, each collapsed section shows its total unread count.",
@@ -164,7 +165,8 @@
       "Some cards offer more than one answer. The Agent Designer’s proposal, for example, has <strong>Accept</strong>, <strong>Edit</strong> and <strong>Decline</strong>.",
       "If you are the person who must approve but cannot see that conversation, the card also comes to your Personal Assistant conversation.",
       "For email from your own Gmail, <strong>Approve, and don’t ask again</strong> or <strong>Stop asking before sending email</strong> (<strong>for today</strong>, <strong>for 30 days</strong> or <strong>until I turn it off</strong>) saves a rule. You can take it back in <strong>Connected accounts</strong>. It never applies to a schedule or an automation.",
-      "There is no separate list of approvals. They are always in the conversation they came from."
+      "There is no separate list of approvals. They are always in the conversation they came from.",
+      "Answer an approval or permission card with the controls on the card itself, on iPhone as on the web. If a card asks you to sign in to a provider, do that from the card."
     ],
     "figureAlt": "A card from the Agent Designer proposing a sales agent, with Accept, Edit and Decline",
     "figureCaption": "A card is the question and the answer in one place."
@@ -188,6 +190,7 @@
     "title": "Cards and secure entry",
     "items": [
       "Agents use cards for anything you should decide or fill in: an email draft to send, a choice between options, a plan to approve.",
+      "If Nessie can’t display a card, you’ll see a text summary in the conversation when one is available.",
       "On a white card in the conversation, choose an option. Some cards let you choose several. When you submit your answer, the conversation shows who answered.",
       "Your choice can reveal another field, such as a room for an in-person meeting. If you change your choice and the field disappears, your answer to that field is ignored.",
       "Expand the details to inspect the data on a card without requesting another message from the agent.",
@@ -251,7 +254,8 @@
       "If a conversation cannot be started, your message stays in the box and the reason appears above it, so nothing you wrote is lost.",
       "Once you have a conversation with an agent, its opening page shows <strong>Start with the latest conversation</strong> in the bottom corner. With it on, choosing the agent in the menu opens your latest conversation instead of the opening page. Choose the agent again from inside that conversation to get back to the opening page, where you can turn it off.",
       "An agent can schedule work for later when you ask it to; see <automations>triggers and automations</automations>.",
-      "To read or change an agent’s instructions, tools and model, press <strong>Open agent page</strong> in the title bar of your conversation with it; see <agents>agents</agents>."
+      "To read or change an agent’s instructions, tools and model, press <strong>Open agent page</strong> in the title bar of your conversation with it; see <agents>agents</agents>.",
+      "A conversation that runs on local AI can answer only while that local model is available. If it does not answer, check that the model is running, or try again later; see <localModels>local models</localModels>."
     ]
   }
 }

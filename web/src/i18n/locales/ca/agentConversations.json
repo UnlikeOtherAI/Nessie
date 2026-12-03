@@ -7,8 +7,9 @@
   "where": {
     "title": "On trobar-ho",
     "items": [
-      "A la versió preliminar per a iPhone (iOS 17 o posterior), obriu la conversa des de la targeta d’aprovació o de permisos per respondre.",
-      "A l’iPhone, obriu una conversa i toqueu Missatges per veure els apartats disponibles, com ara els fitxers. Per tornar enrere, toqueu el botó de retorn o feu lliscar el dit des de la vora esquerra de la pantalla.",
+      "A l’iPhone (la previsualització, iOS 17 o posterior), comenceu des de la pestanya <strong>Canals</strong> i obriu la conversa. Les targetes d’aprovació i de permisos apareixen a la conversa, de manera que hi respongueu allà. No cal obrir la conversa en un navegador.",
+      "A l’iPhone, les seccions d’una conversa, com ara <strong>Fitxers</strong>, es veuen a la mateixa conversa. Trieu-ne una per obrir-la. Per tornar enrere, toqueu el botó d’enrere o llisqueu des de la vora esquerra de la pantalla.",
+      "A l’iPhone, useu les eines del quadre de missatge per a tasques com adjuntar fitxers, definir un objectiu o iniciar una recerca en profunditat. Les eines que apareixen depenen de l’agent, del vostre equip i dels vostres permisos.",
       "Al menú del missatge, copia’n l’enllaç per obrir-lo a l’equip i la conversa corresponents, o marca’l com a no llegit per a tu.",
       "Obriu <strong>Missatges sense llegir</strong> a <strong>Canals</strong> per veure els missatges que compta la pestanya. Toqueu un missatge per obrir-lo a la conversa. Només es compten els missatges no llegits dels canals dels quals formes part. Quan t’uneixes a un canal, el comptador de missatges no llegits comença de zero.",
       "A <strong>Canals</strong>, cada secció plegada mostra el nombre total d’elements pendents de llegir que conté.",
@@ -148,7 +149,8 @@
       "Algunes targetes ofereixen més d'una resposta. La proposta de l'Agent Dissenyador, per exemple, té <strong>Accepta</strong>, <strong>Edita</strong> i <strong>Refusa</strong>.",
       "Si ets la persona que ha d'aprovar però no pot veure aquella conversa, la targeta també arriba a la conversa del teu Assistent personal.",
       "Per al correu del teu propi Gmail, <strong>Aprova i no tornis a preguntar</strong> o <strong>Deixa de preguntar abans d'enviar correus</strong> (<strong>per avui</strong>, <strong>per 30 dies</strong> o <strong>fins que ho desactivi</strong>) desa una regla. Pots desfer-la a <strong>Comptes connectats</strong>. Mai no s'aplica a una programació ni a una automatització.",
-      "No hi ha cap llista separada d'aprovacions. Sempre són a la conversa d'on venen."
+      "No hi ha cap llista separada d'aprovacions. Sempre són a la conversa d'on venen.",
+      "Responeu a una targeta d’aprovació o de permís amb els controls de la mateixa targeta, a l’iPhone igual que al web. Si una targeta us demana iniciar la sessió amb un proveïdor, feu-ho des de la targeta."
     ],
     "figureAlt": "Una targeta de l'Agent Dissenyador que proposa un agent de vendes, amb Accepta, Edita i Refusa",
     "figureCaption": "Una targeta és la pregunta i la resposta en un sol lloc."
@@ -172,6 +174,7 @@
     "title": "Targetes i entrada segura",
     "items": [
       "Els agents fan servir targetes per a tot el que hauries de decidir o omplir: un esborrany de correu per enviar, una elecció entre opcions, un pla per aprovar.",
+      "Si Nessie no pot mostrar una targeta, en veuràs un resum en text a la conversa quan estigui disponible.",
       "Tria una opció a la targeta blanca de la conversa. Algunes targetes permeten triar-ne més d’una. Quan enviïs la resposta, a la conversa es veurà qui ha respost.",
       "Segons què triïs, pot aparèixer un altre camp, com ara la sala d’una reunió presencial. Si canvies d’opció i el camp desapareix, la resposta d’aquell camp es descarta.",
       "Desplega els detalls per consultar les dades de la targeta sense demanar cap altre missatge a l’agent.",
@@ -235,7 +238,8 @@
       "Si no es pot iniciar una conversa, el teu missatge es queda al quadre i el motiu apareix a sobre, de manera que no es perd res del que has escrit.",
       "Quan ja tens una conversa amb un agent, la seva pàgina d’inici mostra <strong>Comença amb la conversa més recent</strong> a la cantonada inferior. Amb aquesta opció activada, en triar l’agent al menú s’obre la teva conversa més recent en lloc de la pàgina d’inici. Torna a triar l’agent des de dins de la conversa per tornar a la pàgina d’inici, on la pots desactivar.",
       "Un agent pot programar feina per més endavant quan li ho demanes; consulta <automations>disparadors i automatitzacions</automations>.",
-      "Per llegir o canviar les instruccions, les eines i el model d’un agent, prem <strong>Obre la pàgina de l’agent</strong> a la barra de títol de la teva conversa amb ell; consulta <agents>agents</agents>."
+      "Per llegir o canviar les instruccions, les eines i el model d’un agent, prem <strong>Obre la pàgina de l’agent</strong> a la barra de títol de la teva conversa amb ell; consulta <agents>agents</agents>.",
+      "Una conversa que s’executa amb IA local només pot respondre mentre el model local està disponible. Si no respon, comproveu que el model s’estigui executant o torneu-ho a provar més tard; vegeu <localModels>els models locals</localModels>."
     ]
   }
 }

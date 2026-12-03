@@ -7,8 +7,9 @@
   "where": {
     "title": "Slik finner du den",
     "items": [
-      "I forhåndsversjonen for iPhone (iOS 17 eller nyere) kan du svare ved å åpne samtalen fra kortet som ber om godkjenning eller tillatelse.",
-      "Åpne en samtale på iPhone og trykk på Meldinger for å se de andre delene, for eksempel filer. Gå tilbake ved å trykke på tilbakeknappen eller sveipe inn fra venstre kant av skjermen.",
+      "På iPhone (forhåndsvisningen, iOS 17 eller nyere) starter du fra fanen <strong>Kanaler</strong> og åpner samtalen. Godkjennings- og tillatelseskort vises i samtalen, så du svarer på dem der. Du trenger ikke åpne samtalen i en nettleser.",
+      "På iPhone er seksjonene i en samtale, for eksempel <strong>Filer</strong>, synlige i selve samtalen. Velg en for å åpne den. Du går tilbake med tilbakeknappen eller ved å sveipe inn fra venstre kant av skjermen.",
+      "På iPhone bruker du verktøyene i meldingsfeltet til oppgaver som å legge ved filer, sette et mål eller starte dyp research. Hvilke verktøy som vises, avhenger av agenten, teamet ditt og tillatelsene dine.",
       "Kopier lenken fra meldingsmenyen for å åpne meldingen i riktig team og samtale, eller merk den som ulest for deg selv.",
       "Åpne <strong>Uleste meldinger</strong> under <strong>Kanaler</strong> for å se meldingene tallet på fanen viser til. Trykk på en melding for å åpne den i samtalen. Bare uleste meldinger i kanaler du er medlem av, telles med. Hver gang du blir med i en kanal, starter antallet uleste meldinger på null.",
       "Under <strong>Kanaler</strong> viser hver sammenfoldede seksjon det totale antallet uleste elementer i seksjonen.",
@@ -148,7 +149,8 @@
       "Noen kort tilbyr mer enn ett svar. Agent Designers forslag har for eksempel <strong>Godta</strong>, <strong>Rediger</strong> og <strong>Avslå</strong>.",
       "Hvis du er personen som må godkjenne, men ikke kan se samtalen, kommer kortet også til samtalen med din Personlige assistent.",
       "For e-post fra din egen Gmail lagrer <strong>Godkjenn, og ikke spør igjen</strong> eller <strong>Slutt å spørre før e-post sendes</strong> (<strong>for i dag</strong>, <strong>for 30 dager</strong> eller <strong>til jeg slår det av</strong>) en regel. Du kan trekke den tilbake under <strong>Tilkoblede kontoer</strong>. Den gjelder aldri en tidsplan eller en automatisering.",
-      "Det finnes ingen egen liste over godkjenninger. De ligger alltid i samtalen de kom fra."
+      "Det finnes ingen egen liste over godkjenninger. De ligger alltid i samtalen de kom fra.",
+      "Svar på et godkjennings- eller tillatelseskort med kontrollene på selve kortet, på iPhone som på nettet. Hvis et kort ber deg logge inn hos en leverandør, gjør du det fra kortet."
     ],
     "figureAlt": "Et kort fra Agent Designer som foreslår en salgsagent, med Godta, Rediger og Avslå",
     "figureCaption": "Et kort er spørsmålet og svaret på ett sted."
@@ -172,6 +174,7 @@
     "title": "Kort og sikker inntasting",
     "items": [
       "Agenter bruker kort til alt du bør bestemme eller fylle ut: et e-postutkast som skal sendes, et valg mellom alternativer, en plan som skal godkjennes.",
+      "Hvis Nessie ikke kan vise et kort, ser du et sammendrag som tekst i samtalen hvis det er tilgjengelig.",
       "Velg et alternativ på det hvite kortet i samtalen. Noen kort lar deg velge flere. Når du sender svaret, viser samtalen hvem som svarte.",
       "Valget ditt kan få frem et nytt felt, for eksempel for rommet hvis møtet skal holdes fysisk. Hvis du endrer valget og feltet forsvinner, blir svaret i det feltet ignorert.",
       "Åpne detaljene for å se nærmere på dataene på kortet uten å be agenten om en ny melding.",
@@ -235,7 +238,8 @@
       "Hvis en samtale ikke kan startes, blir meldingen din stående i boksen, og årsaken vises over den, så ingenting du skrev går tapt.",
       "Når du har en samtale med en agent, viser dens åpningsside <strong>Start med den siste samtalen</strong> i hjørnet nederst. Når det er på, åpner valg av agenten i menyen den siste samtalen din i stedet for åpningssiden. Velg agenten igjen fra inne i samtalen for å komme tilbake til åpningssiden, der du kan slå det av.",
       "En agent kan planlegge arbeid til senere når du ber om det; se <automations>utløsere og automatisering</automations>.",
-      "For å lese eller endre en agents instruksjoner, verktøy og modell, trykk på <strong>Åpne agentside</strong> i tittellinjen i samtalen din med den; se <agents>agenter</agents>."
+      "For å lese eller endre en agents instruksjoner, verktøy og modell, trykk på <strong>Åpne agentside</strong> i tittellinjen i samtalen din med den; se <agents>agenter</agents>.",
+      "En samtale som kjører på lokal KI, kan bare svare mens den lokale modellen er tilgjengelig. Svarer den ikke, sjekk at modellen kjører, eller prøv igjen senere; se <localModels>lokale modeller</localModels>."
     ]
   }
 }
