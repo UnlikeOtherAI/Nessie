@@ -4,12 +4,15 @@ import { nativeSessionCatalogKey, type NativeSessionCatalogRow } from '@nessie/s
 import { useDevTasks } from '../../../facades/executors/dev-tasks'
 import { useTabParam } from '../../../navigation/useTabParam'
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
+import { useNow } from '../../../hooks/useNow'
 import { sessionCatalogPath } from '../../../lib/session-catalog'
+import { groupDevTasks } from '../../../lib/dev-work'
 import { sessionStatusSentence } from '../../../lib/status-sentences'
 import { TabBar } from '../../primitives/TabBar'
 import { DataTable } from '../../shared/DataTable'
 import { QueryState } from '../../shared/QueryState'
 import { Section } from '../../shared/PageBody'
+import { DevSessionLabel } from '../dev/DevSessionLabel'
 import { SessionCatalogSidebar, type SessionCatalogSidebarHost } from './SessionCatalogSidebar'
 import { RetainedImportDoorway } from './RetainedImportDoorway'
 import { useRetainedImportSiteAgent } from '../../../facades/executors/useRetainedImportSiteAgent'
@@ -32,6 +35,7 @@ export const ExecutorSessionCatalog = ({ executorId, home = 'admin', rowActions,
   const { t: dev } = useTranslation('dev')
   const navigate = useOpenRoute()
   const [source, setSource] = useSessionSourceFilter()
+  const now = useNow(15_000)
   const toolsRoot = useRef<HTMLDivElement>(null)
   useRetainedImportSiteAgent(toolsRoot, sidebar ? undefined : executorId, source)
   const list = useDevTasks(source, executorId)
@@ -40,12 +44,14 @@ export const ExecutorSessionCatalog = ({ executorId, home = 'admin', rowActions,
       onChange={setSource} value={source} />
   if (sidebar) return <div className="flex min-h-0 flex-1 flex-col" data-session-catalog="sidebar">
     <div className="p-3">{filter}</div>
-    <SessionCatalogSidebar host={sidebar} sections={list.sections} query={list.query}
+    <SessionCatalogSidebar host={sidebar} sections={list.sections} tasks={list.tasks} query={list.query} now={now}
       renderT3={section => <Suspense fallback={<p>{t('sessions.loading')}</p>}>
         <T3CatalogDirectory section={section} home="dev" compact />
       </Suspense>}
       more={list.hasMore ? { busy: list.loadingMore, onPress: list.loadMore } : undefined} />
   </div>
+  const devGroups = home === 'dev' ? groupDevTasks(list.tasks) : null
+  const sections = devGroups ? list.sections.filter(section => section.source === 't3') : list.sections
   return <div ref={toolsRoot} className="grid min-w-0 gap-6" data-session-catalog={executorId ?? 'all'}>
     {filter}
     {executorId && (source === 'all' || source === 't3') ? <Suspense fallback={<p>{t('sessions.loading')}</p>}>
@@ -54,7 +60,24 @@ export const ExecutorSessionCatalog = ({ executorId, home = 'admin', rowActions,
     {source === 'all' || source === 't3'
       ? <RetainedImportDoorway executorId={executorId} onOpen={() => setSource('t3')} /> : null}
     <QueryState query={list.query} loadingLabel={t('sessions.loading')} errorLabel={t('sessions.error')}>
-      {() => <>{list.sections.map(section => <Section key={section.source} title={t(`catalog.sources.${section.source}`)}>
+      {() => <>{devGroups && list.sections.some(section => section.availability === 'reported') &&
+        (['working', 'settled'] as const).map(group => {
+          const rows = devGroups[group]
+          if (group === 'settled' && !rows.length) return null
+          const title = dev(`sections.${group}`)
+          const identity = (task: (typeof rows)[number]) => ({
+            executorId: task.computerId, sessionId: task.id, source: task.source,
+          })
+          return <Section key={group} title={title}>
+            <DataTable columns={[{ key: 'title', header: t('sessions.title'), render: task =>
+              <DevSessionLabel now={now} showIcon task={task} /> }]}
+              empty={<p>{dev('home.nothing')}</p>} expandable={false} label={title} layout="fixed"
+              onRowClick={task => void navigate(sessionCatalogPath(identity(task), home))}
+              rowActionLabel={task => t('sessions.open', { title: task.title })}
+              rowKey={task => nativeSessionCatalogKey(identity(task))} rows={rows} />
+          </Section>
+        })}
+        {sections.map(section => <Section key={section.source} title={t(`catalog.sources.${section.source}`)}>
         {section.availability === 'unavailable' ? <p role="status" className="text-sm text-[color:var(--tx2)]">
           {t('catalog.t3Unavailable')}
         </p> : section.availability === 'directory' ? <Suspense fallback={<p>{t('sessions.loading')}</p>}>

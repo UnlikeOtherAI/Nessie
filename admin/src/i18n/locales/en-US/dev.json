@@ -17,6 +17,10 @@
       "question": "Has a question",
       "secret": "Asks for a secret"
     },
+    "waitingIn": "Input needed in {{program}}",
+    "elapsed": "Running for {{duration}}",
+    "updated": "Updated {{time}}",
+    "pullRequest": "Pull request #{{number}}",
     "pendingElsewhere": "Waiting for approval in {{program}}"
   },
   "filter": {
@@ -54,6 +58,8 @@
     "closeFailed": "That did not reach the computer. It may be offline — try again in a moment."
   },
   "sections": {
+    "working": "Working",
+    "settled": "Settled",
     "computers": "Computers",
     "active": "Active sessions",
     "idle": "Idle sessions",

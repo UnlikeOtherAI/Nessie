@@ -242,9 +242,9 @@ launch the composer's Run on executor makes (`launchExecutorRun`):
   the choices before sending a prompt. If it rejects a disappeared selection
   at preflight, Dev keeps the task and lets the person choose again.
 
-## Four sections: Computers, Active, Idle, Finished
+## Computers, Working and Settled
 
-The column is four sections at one level, drawn as Channels draws Projects,
+The column uses the same menu as Channels uses for Projects,
 Shared channels and Direct messages — one small header each, the rows under
 it, and no title above them (`buildDevMenuModel`).
 
@@ -254,14 +254,10 @@ that is not answering says so in place of a load, because a reading from
 before it went quiet is a number a person would act on. A computer's row opens
 its monitor at `/dev/computers/:id`.
 
-**Active sessions** is the work that is alive — what needs the reader first,
-then what is running. It starts open and says so in a sentence when nothing
-is running.
-
-**Idle sessions** and **Finished sessions** start folded, with their counts on
-the header, so a hundred saved conversations cannot bury the two tasks that
-are running. An empty one is left out. Older work behind the page that was
-read is loaded from Finished, the section the oldest work belongs to.
+**Working** starts open. Sessions waiting for an answer appear before ones
+still running. **Settled** starts folded and appears when earlier work is
+available. **Load more sessions** fetches the next page and puts each session
+in its group.
 
 ## Before a computer is connected
 
@@ -326,27 +322,19 @@ for the owner key a Close needs and for the ticket a task belongs to.
 
 ## How a status is sorted
 
-The wire has seven statuses; a person sorts the work into four stages
-(`admin/src/lib/dev-work.ts`). Needs you and Running are listed together under
-Active sessions, Needs you first:
+Dev lists native sessions under **Working** or **Settled** using the same
+grouping in its sidebar and session tables. Working lists starting and running
+sessions and open sessions with a reported request. Requests the reader can
+answer come first, with the longest wait first. Settled lists sessions between
+turns, saved sessions whose current state is unknown, and interrupted, failed
+or closed sessions. Settled starts folded in the sidebar.
 
-| Group | Statuses | Why it is its own group |
-| --- | --- | --- |
-| Needs you | `waiting_for_input`, or any open status with `pending` | The only group that is a request |
-| Running | `starting`, `working` | Live work, no action needed |
-| Idle | `unknown` | A saved conversation whose live state the computer cannot see |
-| Finished | `interrupted`, `failed`, `closed` | History |
-
-A session with `pending` needs its reader whatever its status says: Codex
-waiting on an approval is still `working`, and a session found open on the
-computer stays `unknown` until it is answered there. Inside the group, what the
-reader can answer here comes first, then any other wait, then work that only
-waits for its next message.
-
-`unknown` is idle and never running. Counting it as running once filled a
-computer's "running" list with days-old Codex history, which is also why Idle
-and Finished are folded sections below Active rather than rows mixed in among
-them.
+Each row reads the title, folder, computer and provider from the viewer's
+authenticated catalog. The row shows elapsed running time when an active turn
+has a reported start time, or the last update otherwise. A reported pull
+request or branch appears only when the catalog includes one. The source filter
+still controls which catalog is read, and authorised T3 history keeps its own
+entry point.
 
 ## One screen, two addresses
 
@@ -361,7 +349,7 @@ list is where that question is asked.
 ## Verification
 
 `pnpm --filter @nessie/admin test:e2e:dev` draws every state over mock data at
-1280 and 390 px into `e2e/screenshots/dev`, and pins the decisions the section
+1280 and 390 px into `~/.nessie/testing/dev`, and pins the decisions the section
 is built on: live work is listed while parked work waits behind its own fold; a
 raw terminal's only text field is the terminal library's own accessibility
 helper; only the owner gets request buttons, and none appear for a request held

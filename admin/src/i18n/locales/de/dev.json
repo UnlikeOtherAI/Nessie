@@ -17,6 +17,10 @@
       "question": "Hat eine Frage",
       "secret": "Bittet um ein Geheimnis"
     },
+    "waitingIn": "Eingabe in {{program}} nötig",
+    "elapsed": "Läuft seit {{duration}}",
+    "updated": "Aktualisiert {{time}}",
+    "pullRequest": "Pull-Request Nr. {{number}}",
     "pendingElsewhere": "Wartet auf Freigabe in {{program}}"
   },
   "filter": {
@@ -54,6 +58,8 @@
     "closeFailed": "Das hat den Computer nicht erreicht. Er ist vielleicht offline — versuchen Sie es gleich noch einmal."
   },
   "sections": {
+    "working": "In Arbeit",
+    "settled": "Ruhend",
     "computers": "Computer",
     "active": "Aktive Sitzungen",
     "idle": "Ruhende Sitzungen",

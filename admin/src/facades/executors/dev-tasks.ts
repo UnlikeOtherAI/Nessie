@@ -66,8 +66,8 @@ export const useDevTasks = (source: ExecutorSessionSourceFilter = 'all', executo
     refetchInterval: live ? DEV_TASKS_FALLBACK_MS : DEV_TASKS_RECHECK_MS,
   })
   const sections = useMemo(() => mergeSessionCatalogPages(query.data?.pages ?? []), [query.data])
-  const tasks = useMemo<DevTask[]>(() => sections.flatMap(section => section.availability === 'reported'
-    ? section.rows.map(toDevTask) : []), [sections])
+  const tasks = useMemo(() => sections.flatMap(section => section.availability === 'reported'
+    ? section.rows.map(row => ({ ...toDevTask(row), source: row.source })) : []), [sections])
   return { hasMore: query.hasNextPage, loadingMore: query.isFetchingNextPage,
     loadMore: () => { void query.fetchNextPage() }, query, sections, tasks }
 }
