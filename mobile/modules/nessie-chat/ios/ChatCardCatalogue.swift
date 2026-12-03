@@ -37,6 +37,7 @@ enum ChatCardCatalogue {
     ("researchRunRef", "Research"), ("deepWaterNotice", "ResearchNotice"),
     ("outboxRequestRef", "Outbox"), ("tableRef", "Table"), ("workflowRun", "WorkflowRun"),
     ("workflowPreview", "WorkflowPreview"), ("ticketWorkEvent", "TicketWorkEvent"),
+    ("ticketWorkStarted", "TicketWorkStarted"),
   ]
   /// `metadata.card.kind` entries that are components of their own.
   static let cardKinds: [String: String] = [
@@ -45,10 +46,13 @@ enum ChatCardCatalogue {
     "allowed_by_rule": "RuleReceipt",
   ]
   static let known: Set<String> = Set(messageParts.map(\.component)).union(cardKinds.values)
+  /// Components whose authored acknowledgement stays in chat with a link to its web card.
+  static let webHandoff: Set<String> = ["TicketWorkStarted"]
+
   /// Components whose drawing replaces the message's own text, because the text is their twin.
   /// The web renderer replaces the text of exactly these (ChatMessageSurface `replacesText`).
   static let replacing: Set<String> = [
-    "AgentCard", "SearchResults", "Research", "Outbox", "Tickets", "Specialists", "Outcome",
+    "AgentCard", "SearchResults", "Research", "Outbox", "Tickets", "Specialists", "Outcome", "TicketWorkStarted",
     "RecordList", "Table", "VoiceCall",
   ]
 
@@ -57,6 +61,8 @@ enum ChatCardCatalogue {
     var components: [String] = []
     var unknown = 0
     var unsupportedIntegration = false
+
+    var hasWebHandoff: Bool { components.contains { ChatCardCatalogue.webHandoff.contains($0) } }
   }
 
   static func plan(for message: ChatValue, integrationCount: Int, unsupportedIntegration: Bool = false) -> Plan {
@@ -192,6 +198,11 @@ enum ChatCardCatalogue {
       return run["installationId"].isUUID && run["workflowRunId"].isUUID && !run["status"].text.isEmpty
     case "WorkflowPreview": return metadata["workflowPreview"]["workflowTemplateId"].isUUID
     case "TicketWorkEvent": return role == "system" && metadata["ticketWorkEvent"].isObject
+    case "TicketWorkStarted":
+      guard role == "assistant", case .object(let started) = metadata["ticketWorkStarted"],
+        Set(started.keys) == ["schemaVersion", "workId", "taskId"] else { return false }
+      let reference = metadata["ticketWorkStarted"]
+      return reference["schemaVersion"] == .number(1) && reference["workId"].isUUID && reference["taskId"].isUUID
     default: return false
     }
   }
