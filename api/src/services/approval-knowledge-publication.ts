@@ -16,15 +16,15 @@ const reviewSchema = z.object({
   pageId: z.string().uuid(), spaceId: z.string().uuid(), versionId: z.string().uuid(),
   revision: z.number().int().nonnegative(),
 })
-const changed = { note: 'draft or location changed — request publication again' }
-const denied = { note: 'resolver no longer has permission to publish this draft' }
+const changed: ApprovalEffectResult = { documentPublicationOutcome: 'changed', note: 'draft or location changed — request publication again' }
+const denied: ApprovalEffectResult = { documentPublicationOutcome: 'denied', note: 'resolver no longer has permission to publish this draft' }
 
 export const runKnowledgePagePublishEffect = async (
   prisma: PrismaClient, approval: ApprovalForEffect, actorContext: AuthorizedActionContext,
 ): Promise<ApprovalEffectResult> => {
   const review = reviewSchema.safeParse(approval.context)
   // A pending request from before revision pinning cannot establish what the person saw.
-  if (!review.success) return { note: 'incomplete draft reference — request publication again' }
+  if (!review.success) return { documentPublicationOutcome: 'review_required', note: 'incomplete draft reference — request publication again' }
   const { pageId, revision, spaceId, versionId } = review.data
   const { actor, tenant } = actorContext
   const { organizationId, teamId } = tenant
@@ -33,6 +33,7 @@ export const runKnowledgePagePublishEffect = async (
 
   const provider = createNativeKnowledgeProvider(prisma, {
     onPagePublished: async (tx, event) => {
+      await tx.approvalRequest.update({ where: { id: approval.id }, data: { documentPublicationOutcome: 'published' } })
       await createKnowledgePublicationAttention(tx, event)
       await documentTriggerOnPagePublished(tx, event)
       await emitAuditEvent(tx, {
@@ -42,7 +43,7 @@ export const runKnowledgePagePublishEffect = async (
     },
   })
   const page = await provider.getPage(organizationId, pageId)
-  if (!page) return { note: 'page no longer exists' }
+  if (!page) return { documentPublicationOutcome: 'missing', note: 'page no longer exists' }
   if (page.spaceId !== spaceId || page.latestVersion?.id !== versionId || page.status === 'archived') return changed
   const alreadyPublished = page.status === 'published' && page.publishedVersionId === versionId
   if (page.revision !== revision && !(alreadyPublished && page.revision === revision + 1)) return changed
@@ -70,17 +71,17 @@ export const runKnowledgePagePublishEffect = async (
   const core = await isAgentCoreDocumentPage(prisma, pageId)
   if (core) {
     const refusal = await agentCoreDocumentEditRefusal(prisma, actorContext, core)
-    if (refusal) return { note: refusal.error }
+    if (refusal) return { documentPublicationOutcome: 'denied', note: refusal.error }
   }
 
   // Publication advances the revision once. Redelivery after commit must leave
   // its journal, attention, trigger and audit alone.
-  if (alreadyPublished) return { note: 'already published' }
+  if (alreadyPublished) return { documentPublicationOutcome: 'published', note: 'already published' }
   try {
     const published = await provider.publishPage({
       organizationId, pageId, expectedRevision: revision, expectedVersionId: versionId, actorUserId: actor.actorId,
     })
-    return published ? { note: 'published' } : { note: 'page no longer exists' }
+    return published ? { documentPublicationOutcome: 'published', note: 'published' } : { documentPublicationOutcome: 'missing', note: 'page no longer exists' }
   } catch (error) {
     if (error instanceof KnowledgePageRevisionConflictError || error instanceof KnowledgeConflictError) return changed
     throw error

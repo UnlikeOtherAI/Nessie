@@ -421,6 +421,14 @@ Consequences worth knowing:
   down. Migrating after that final write preserves the pending answer and the
   source information its continuation needs.
 
+  The document publication cutover uses this same drain once. A previous API
+  could publish a version-only approval while a newer API was starting. After
+  the last old writer stops, `20261203100000_document_publication_outcome`
+  expires pending `knowledge.page.publish` cards and closes undelivered legacy
+  effects. It preserves the person's recorded decision, completed publications
+  and unrelated approvals. Request a fresh review from the document for an
+  expired card. A failed migration or boot requires a compatible roll-forward.
+
   When you genuinely need an incompatible migration, you have two options, and
   the lint failure message names both: split the change into
   **expand/backfill/contract across two releases** (see

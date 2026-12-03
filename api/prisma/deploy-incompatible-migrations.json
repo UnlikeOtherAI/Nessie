@@ -182,5 +182,9 @@
   {
     "migration": "20261127161001_finance_receipt_original_custody",
     "reason": "Consolidates receipt originals on original_attachment_id and drops attachment_id. Drain API and worker replicas whose generated clients still read the earlier column before the consolidation."
+  },
+  {
+    "migration": "20261203100000_document_publication_outcome",
+    "reason": "Drain legacy document publication producers and consumers before closing outstanding version-only approvals. Old consumers can publish without rechecking the reviewed revision or the resolver's current access."
   }
 ]

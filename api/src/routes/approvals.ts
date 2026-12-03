@@ -145,7 +145,9 @@ export const registerApprovalRoutes = (app: FastifyInstance, deps: RouteDeps): v
 
     if ('error' in result && result.error) {
       const err = APPROVAL_RESOLVE_ERROR_MAP[result.error]
-      sendApiError(reply, err.code, result.error, err.message)
+      const terminal = result.approval && result.approval.status !== 'pending'
+        ? { status: result.approval.status, documentPublicationOutcome: result.approval.documentPublicationOutcome } : undefined
+      sendApiError(reply, err.code, result.error, err.message, undefined, terminal)
       return reply
     }
 

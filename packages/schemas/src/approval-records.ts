@@ -166,6 +166,10 @@ export const APPROVAL_EFFECT_ACTIONS: readonly ApprovalAction[] = [
  */
 export const EFFECT_FREE_APPROVAL_ACTIONS: readonly ApprovalAction[] = []
 
+/** Recorded by delivery independently of the human decision and free-text resolution note. */
+export const DocumentPublicationOutcomeSchema = z.enum(['published', 'changed', 'denied', 'missing', 'review_required', 'processing'])
+export type DocumentPublicationOutcome = z.infer<typeof DocumentPublicationOutcomeSchema>
+
 /**
  * An approval-gate request as the client sees it. Lives here — not
  * `api/src/contracts/approvals.ts` — because the admin (which renders the
@@ -202,6 +206,7 @@ export const ApprovalRequestRecordSchema = z.object({
   resolvedAt: TimestampSchema.nullable(),
   resolution: z.string().nullable(),
   resolutionNote: z.string().nullable(),
+  documentPublicationOutcome: DocumentPublicationOutcomeSchema.optional(),
   requiredApproverRole: z.string().nullable(),
   toolName: z.string().nullable(),
   expiresAt: TimestampSchema,

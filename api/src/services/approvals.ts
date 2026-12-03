@@ -231,13 +231,17 @@ export const resolveApprovalRequest = async (
       where: { id: approvalId, status: 'pending' },
       data: { status: 'expired' },
     })
-    if (expired.count === 1 && PARKED_RUN_APPROVAL_ACTIONS.includes(approval.action)) {
+    if (expired.count === 0) {
+      const current = await prisma.approvalRequest.findUniqueOrThrow({ where: { id: approvalId } })
+      return { error: 'ALREADY_RESOLVED' as const, approval: mapApprovalRequest(current) }
+    }
+    if (PARKED_RUN_APPROVAL_ACTIONS.includes(approval.action)) {
       await terminalizeExpiredToolApproval(prisma, approval.id)
     }
-    if (expired.count === 1 && approval.action === APPROVAL_ACTIONS.clientsServiceRun) {
+    if (approval.action === APPROVAL_ACTIONS.clientsServiceRun) {
       await prisma.$transaction((tx) => expireClientsServiceApproval(tx, approval))
     }
-    if (expired.count === 1 && approval.action === APPROVAL_ACTIONS.clientsRecordApply) {
+    if (approval.action === APPROVAL_ACTIONS.clientsRecordApply) {
       await prisma.$transaction((tx) => settleCommsRecordApprovalDeclined(tx, { approvalRequestId: approval.id,
         reason: 'expired' }))
     }
@@ -288,7 +292,7 @@ export const resolveApprovalRequest = async (
   const { count } = await prisma.approvalRequest.updateMany({
     where: resolutionWhere,
     data: legacyPublication ? {
-      status: 'expired', resolvedAt: new Date(), resolverId: actorContext.actor.actorId,
+      status: 'expired', documentPublicationOutcome: 'review_required', resolvedAt: new Date(), resolverId: actorContext.actor.actorId,
       resolutionNote: 'Request publication again to review the current draft.',
     } : {
       status: resolution,

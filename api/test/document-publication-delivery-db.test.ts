@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { randomUUID } from 'node:crypto'
 import test, { type TestContext } from 'node:test'
 import { PrismaClient } from '@prisma/client'
@@ -50,7 +51,9 @@ dbTest('metadata edits keep the version but require a fresh approval for the new
   assert.equal(await f.ask(), next)
   assert.match(String(await f.resolve(first)), /draft or location changed/)
   assert.equal((await f.read()).publishedVersionId, null)
+  assert.equal((await getApprovalRequest(f.prisma, first, f.resolver))?.documentPublicationOutcome, 'changed')
   assert.equal(await f.resolve(next), 'effect: published')
+  assert.equal((await getApprovalRequest(f.prisma, next, f.resolver))?.documentPublicationOutcome, 'published')
 })
 
 for (const pinned of [false, true]) {
@@ -65,6 +68,7 @@ for (const pinned of [false, true]) {
     const result = await resolveApprovalRequest(f.prisma, legacy, f.resolver, 'approved')
     assert.equal(result && 'error' in result && result.error, 'DOCUMENT_REVIEW_REQUIRED')
     const retired = await f.prisma.approvalRequest.findUniqueOrThrow({ where: { id: legacy } })
+    assert.equal(retired.documentPublicationOutcome, 'review_required')
     assert.equal(retired.status, 'expired')
     assert.equal(retired.effectRetryAt, null)
     await deliverApprovalEffect(f.prisma, legacy)
@@ -93,6 +97,7 @@ dbTest('an older dispatcher defers the new action; a current consumer publishes 
   assert.equal(pending.status, 'approved')
   assert.equal(pending.action, 'knowledge.page.publish.v2')
   assert.equal(pending.effectCompletedAt, null)
+  assert.equal((await getApprovalRequest(f.prisma, id, f.resolver))?.documentPublicationOutcome, 'processing')
   assert.ok(pending.effectRetryAt)
   assert.match(pending.resolutionNote ?? '', /'knowledge\.page\.publish\.v2' is not recognised/)
   assert.equal((await f.read()).publishedVersionId, null)
@@ -167,6 +172,7 @@ for (const revoked of ['policy', 'owner-space write', 'draft disclosure', 'team 
         break
     }
     assert.match(String(await f.resolve(approval)), /no longer has permission/)
+    assert.equal((await getApprovalRequest(prisma, approval, f.resolver))?.documentPublicationOutcome, 'denied')
     assert.equal((await f.read()).publishedVersionId, null)
   })
 }
@@ -247,4 +253,60 @@ dbTest('the selected-team MCP requester and resolver use the destination noteboo
   assert.equal(stored.action, 'knowledge.page.publish.v2')
   assert.equal(await f.resolve(id, requester.humanAuthority), 'effect: published')
   assert.equal((await f.read()).publishedVersionId, f.page.latestVersion!.id)
+})
+
+dbTest('refusing a newer draft keeps the previous publication and its original receipt', async t => {
+  const f = await fixture(t)
+  const first = await f.ask()
+  assert.equal(await f.resolve(first), 'effect: published')
+  const published = (await f.read()).publishedVersionId
+  await f.provider.updatePage(f.page.id, { ...f.author, body: 'Second edition' })
+  const next = await f.ask()
+  await f.provider.updatePage(f.page.id, { ...f.author, body: 'Third edition' })
+  await f.resolve(next)
+  assert.equal((await f.read()).publishedVersionId, published)
+  assert.equal((await getApprovalRequest(f.prisma, next, f.resolver))?.documentPublicationOutcome, 'changed')
+
+  await f.prisma.approvalRequest.update({ where: { id: first }, data: { effectCompletedAt: null } })
+  await deliverApprovalEffect(f.prisma, first)
+  assert.equal((await getApprovalRequest(f.prisma, first, f.resolver))?.documentPublicationOutcome, 'published')
+  assert.equal(await f.prisma.knowledgeChangeJournal.count({ where: { pageId: f.page.id, kind: 'page_published' } }), 1)
+})
+
+dbTest('the drained cutover expires only outstanding legacy document requests and closes their queued effects', async t => {
+  const prisma = new PrismaClient()
+  t.after(() => prisma.$disconnect())
+  const directory = new URL('../prisma/migrations/20261203100000_document_publication_outcome/', import.meta.url)
+  const updates = readFileSync(new URL('migration.sql', directory), 'utf8').match(/^UPDATE approval_requests[^;]*;/gm) ?? []
+  assert.equal(updates.length, 2)
+  const manifest = JSON.parse(readFileSync(new URL('../../deploy-incompatible-migrations.json', directory), 'utf8'))
+  assert.ok(manifest.some((entry: { migration: string }) => entry.migration === '20261203100000_document_publication_outcome'))
+  await prisma.$transaction(async tx => {
+    // Shadow the actual table in this connection; the migration SQL cannot touch another test's approvals.
+    await tx.$executeRaw`CREATE TEMP TABLE approval_requests ON COMMIT DROP AS
+      SELECT id::text AS specimen, status, action, effect_completed_at, effect_claimed_at, effect_retry_at,
+        effect_actor_context, resolved_at, updated_at, resolution_note, document_publication_outcome
+      FROM public.approval_requests WITH NO DATA`
+    await tx.$executeRaw`INSERT INTO pg_temp.approval_requests (specimen, status, action, effect_actor_context, effect_completed_at, resolution_note) VALUES
+      ('pending','pending','knowledge.page.publish',NULL,NULL,NULL),
+      ('queued','approved','knowledge.page.publish','{}',NULL,'Original decision'),
+      ('completed','approved','knowledge.page.publish','{}',now(),'Original result'),
+      ('historical','approved','knowledge.page.publish',NULL,NULL,'Original result'),
+      ('rejected','rejected','knowledge.page.publish',NULL,NULL,NULL),
+      ('current','pending','knowledge.page.publish.v2',NULL,NULL,NULL),
+      ('ordinary','pending','tool.invoke',NULL,NULL,NULL)`
+    await tx.$executeRaw`SET LOCAL search_path TO pg_temp`
+    for (const update of updates) await tx.$executeRawUnsafe(update)
+    const rows = await tx.$queryRaw<{ specimen: string; status: string; done: boolean; outcome: string | null; note: string | null }[]>`
+      SELECT specimen, status, effect_completed_at IS NOT NULL AS done, document_publication_outcome AS outcome,
+        resolution_note AS note FROM pg_temp.approval_requests ORDER BY specimen`
+    assert.deepEqual(rows.filter(r => r.outcome).map(r => [r.specimen, r.status, r.done, r.outcome, r.note]), [
+      ['pending', 'expired', false, 'review_required', null],
+      ['queued', 'approved', true, 'review_required', 'Original decision'],
+    ])
+    assert.deepEqual(rows.filter(r => !r.outcome).map(r => [r.specimen, r.status, r.done]), [
+      ['completed', 'approved', true], ['current', 'pending', false], ['historical', 'approved', false],
+      ['ordinary', 'pending', false], ['rejected', 'rejected', false],
+    ])
+  })
 })
