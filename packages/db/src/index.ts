@@ -300,3 +300,5 @@ export { lockAttachmentOwnershipInTransaction, type AttachmentOwnershipRow } fro
 
 export { captureRunAuthorityOrigin, readRunAuthorityOrigin, validateRunExecutionOrigin,
   RunAuthorityOriginError } from './run-authority.js'
+
+export { INITIAL_TRIGGER_LAUNCH_REVISION, lockTriggerLaunchRevision, StaleTriggerLaunchError } from './trigger-launch-revision.js'

@@ -35,6 +35,11 @@ export const reattemptTriggerDelivery = async (
     await prisma.agentTriggerDelivery.update({ where: { id: input.reuseDeliveryId }, data: { nextRetryAt: null } })
     return
   }
+  const delivery = await prisma.agentTriggerDelivery.findFirst({
+    where: { id: input.reuseDeliveryId, triggerId: input.triggerId, status: 'failed' },
+    select: { launchRevision: true },
+  })
+  if (!delivery) return
   const trigger = await prisma.agentTrigger.findUnique({
     where: { id: input.triggerId },
     include: {
@@ -67,6 +72,7 @@ export const reattemptTriggerDelivery = async (
   // retries as before, including an operator pause that retains nextRunAt.
   if (
     !trigger
+    || trigger.launchRevision !== delivery.launchRevision
     || !trigger.enabled
     || (trigger.status !== 'active' && !isSettledScheduledOccurrence(trigger, input))
   ) {
@@ -102,12 +108,13 @@ export const reattemptTriggerDelivery = async (
     return
   }
 
-  const retry = { retryCount: input.retryCount, reuseDeliveryId: input.reuseDeliveryId }
+  const retry = { retryCount: input.retryCount, reuseDeliveryId: input.reuseDeliveryId,
+    settledSchedulerRetry: isSettledScheduledOccurrence(trigger, input) }
 
   if (trigger.type === 'webhook' && input.source === 'webhook' && readSentryWebhookSettings(trigger.config)) {
     const dedupeKey = input.dedupeKey?.replace(/^webhook:/, '')
     if (!dedupeKey) throw new Error('SENTRY_DELIVERY_KEY_REQUIRED')
-    await dispatchWebhookTrigger(prisma, { triggerId: input.triggerId, dedupeKey, payload: input.payload },
+    await dispatchWebhookTrigger(prisma, { triggerId: input.triggerId, dedupeKey, payload: input.payload, launchRevision: delivery.launchRevision },
       humanAuthorityAdmission, retry)
     return
   }
@@ -120,6 +127,7 @@ export const reattemptTriggerDelivery = async (
       source: input.source,
       trigger: {
         id: trigger.id,
+        launchRevision: trigger.launchRevision,
         type: trigger.type,
         workflowInstallation: trigger.workflowInstallation,
       },
@@ -159,6 +167,7 @@ export const reattemptTriggerDelivery = async (
       id: trigger.id,
       targetChannelId: trigger.targetChannelId,
       targetThreadId: trigger.targetThreadId,
+      launchRevision: trigger.launchRevision,
       type: trigger.type,
     },
   })

@@ -85,6 +85,7 @@ export const sweepDueScheduledTriggers = async (
           source: 'scheduler',
           trigger: {
             id: trigger.id,
+            launchRevision: trigger.launchRevision,
             type: trigger.type,
             workflowInstallation,
           },
@@ -197,6 +198,7 @@ export const sweepDueScheduledTriggers = async (
           id: trigger.id,
           targetChannelId,
           targetThreadId,
+          launchRevision: trigger.launchRevision,
           type: trigger.type,
         },
       })
@@ -268,6 +270,7 @@ export const sweepDueScheduledTriggers = async (
           id: trigger.id,
           targetChannelId,
           targetThreadId,
+          launchRevision: trigger.launchRevision,
           type: trigger.type,
         },
       })

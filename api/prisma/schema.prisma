@@ -6167,6 +6167,8 @@ model RunThreadPendingMessage {
 model AgentTrigger {
   retiredAt DateTime? @map("retired_at")
   ticketEventsAfter DateTime? @map("ticket_events_after")
+  /// Ordered generation of the rule that admitted work. Health telemetry and schedule leases leave it unchanged.
+  launchRevision String @default(dbgenerated("next_trigger_launch_revision()")) @map("launch_revision")
   personalInferenceAuthorization Json? @map("personal_inference_authorization")
   personalInferenceAuthorizationRevision Int @default(0) @map("personal_inference_authorization_revision")
   guestBookingAllocationId String?                   @map("guest_booking_allocation_id") @db.Uuid
@@ -6266,6 +6268,8 @@ model AgentTrigger {
 }
 
 model AgentTriggerDelivery {
+  /// Captured on first admission; retries always use the original rule generation.
+  launchRevision String @default("") @map("launch_revision")
   id                       String                     @id @default(uuid()) @db.Uuid
   triggerId                String                     @map("trigger_id") @db.Uuid
   dedupeKey                String?                    @map("dedupe_key")

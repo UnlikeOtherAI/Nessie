@@ -31,6 +31,7 @@ export const recordDeliveryFailure = async (
   input: {
     dedupeKey?: string | null
     error: unknown
+    launchRevision?: string
     existingDeliveryId?: string
     payload: Prisma.InputJsonValue
     retryCount: number
@@ -80,6 +81,7 @@ export const recordDeliveryFailure = async (
     try {
       await prisma.agentTriggerDelivery.create({
         data: {
+          launchRevision: input.launchRevision,
           triggerId: input.triggerId,
           dedupeKey: input.dedupeKey,
           payload: input.payload,
@@ -115,6 +117,7 @@ export const recordDeliveryFailure = async (
 
   await prisma.agentTriggerDelivery.create({
     data: {
+      launchRevision: input.launchRevision,
       triggerId: input.triggerId,
       payload: input.payload,
       source: input.source,
