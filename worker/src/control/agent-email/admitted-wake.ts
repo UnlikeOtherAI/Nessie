@@ -88,6 +88,7 @@ export const postReferenceAndWake = async (
     data: {
       agentId: mailbox.agentId,
       status: 'pending',
+      replyPlacement: 'thread',
       principalUserId: mailbox.principalUserId,
       threadId: conversation.threadId,
       triggerMessageId: promptMessage.id,
