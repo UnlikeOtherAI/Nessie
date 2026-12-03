@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { randomUUID } from 'node:crypto'
 import test, { type TestContext } from 'node:test'
+import Fastify from 'fastify'
 import { PrismaClient } from '@prisma/client'
 import { applyTransferMove, createNativeKnowledgeProvider } from '@nessie/knowledge'
 import type { HumanAuthorityAdmission, HumanAuthorityReceipt } from '@nessie/runtime'
@@ -12,6 +13,9 @@ import { createKnowledgeAccess, type KnowledgeRouteDeps } from '../src/routes/kn
 import { checkPolicy } from '../src/services/policy.js'
 import { deliverApprovalEffect } from '../src/services/approval-effect-delivery.js'
 import { cleanup, contextFor, publicationResolver, seed } from './mcp-publish-approval-fixture.js'
+
+import { registerApprovalRoutes } from '../src/routes/approvals.js'
+import type { RouteDeps } from '../src/routes/types.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
@@ -150,7 +154,7 @@ dbTest('publication compares the reviewed revision under the page write lock', a
   assert.equal((await f.read()).publishedVersionId, null)
 })
 
-for (const revoked of ['policy', 'owner-space write', 'draft disclosure', 'team membership'] as const) {
+for (const revoked of ['policy', 'owner-space write', 'draft disclosure', 'team membership', 'organization membership'] as const) {
   dbTest(`losing ${revoked} between request and decision prevents publication`, async t => {
     const f = await fixture(t)
     const { prisma, s } = f
@@ -166,6 +170,9 @@ for (const revoked of ['policy', 'owner-space write', 'draft disclosure', 'team 
       case 'draft disclosure':
         await prisma.knowledgePageVersionBasisScope.create({ data: { organizationId: s.organizationId,
           versionId: f.page.latestVersion!.id, scopeType: 'user', scopeId: randomUUID() } })
+        break
+      case 'organization membership':
+        await prisma.organizationMember.updateMany({ where: { organizationId: s.organizationId, userId: s.userId }, data: { deactivatedAt: new Date() } })
         break
       case 'team membership':
         await prisma.teamMember.deleteMany({ where: { userId: s.userId, teamId: f.resolver.tenant.teamId } })
@@ -309,4 +316,24 @@ dbTest('the drained cutover expires only outstanding legacy document requests an
       ['ordinary', 'pending', false], ['rejected', 'rejected', false],
     ])
   })
+})
+
+dbTest('pressing a legacy card returns its terminal status and invalidates the other open cards', async t => {
+  const f = await fixture(t)
+  const id = await f.ask()
+  await f.prisma.approvalRequest.update({ where: { id }, data: { action: 'knowledge.page.publish' } })
+  const app = Fastify()
+  t.after(() => app.close())
+  const outcomes: string[] = []
+  registerApprovalRoutes(app, { prisma: f.prisma, requireActorContext: () => f.resolver,
+    realtimeHub: { publishWs: async (_scopes: unknown, event: { data: { outcome: string } }) => { outcomes.push(event.data.outcome) } },
+  } as unknown as RouteDeps)
+  const resolve = () => app.inject({ method: 'POST', url: `/api/approvals/${id}/resolve`, payload: { resolution: 'approved' } })
+  const first = await resolve()
+  assert.equal(first.statusCode, 409, first.body)
+  assert.deepEqual(first.json().error.details, { status: 'expired', documentPublicationOutcome: 'review_required' })
+  const raced = await resolve()
+  assert.equal(raced.json().error.code, 'ALREADY_RESOLVED')
+  assert.deepEqual(raced.json().error.details, first.json().error.details)
+  assert.deepEqual(outcomes, ['expired'])
 })

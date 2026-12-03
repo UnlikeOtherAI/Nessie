@@ -61,7 +61,8 @@ struct NativeApprovalCard: View {
   }
 
   private var title: String {
-    if kind == .ticketPublication, status == "approved" { return L("Action approved") }
+    if status == "approved" { return L("Action approved") }
+    if status != "pending" { return statusLabel }
     guard kind == .deepCrm, let deep = NativeDeepCrmContext(approval["context"]["deepCrm"]) else {
       return L("Needs your approval")
     }
@@ -109,10 +110,16 @@ struct NativeApprovalCard: View {
     Task {
       defer { busy = false }
       do {
-        try await api.get("/api/approvals/" + approvalID + "/resolve", "POST", body)
-        settled = resolution
+        let answer = try await api.get("/api/approvals/" + approvalID + "/resolve", "POST", body)
+        if NativeApprovalModel.bound(gate: gate, approval: answer) {
+          approval = answer
+          settled = answer["status"].text
+        }
         await load()
       } catch {
+        if let refusal = error as? ChatFailure, ["expired", "approved", "rejected", "cancelled"].contains(refusal.details["status"].text) {
+          settled = refusal.details["status"].text
+        }
         problem = L("Could not resolve approval") + ": " + error.localizedDescription
         refusals += 1
         await load(clearProblem: false)
@@ -130,7 +137,7 @@ struct NativeApprovalCard: View {
         HStack {
           Text(title).font(.caption.weight(.semibold)).foregroundStyle(palette.warning)
           Spacer()
-          if !active { NativeCardStatus(text: statusLabel) }
+          if !active && statusLabel != title { NativeCardStatus(text: statusLabel) }
         }
         decision
       }
@@ -139,6 +146,12 @@ struct NativeApprovalCard: View {
       }
     }
     .task(id: approvalID + "/" + revisions.revision(approvalID)) { await load() }
+    .task(id: approvalID + "/" + approval["documentPublicationOutcome"].text) {
+      while approval["documentPublicationOutcome"].text == "processing" {
+        do { try await Task.sleep(nanoseconds: 10_000_000_000) } catch { return }
+        await load()
+      }
+    }
   }
 
   @ViewBuilder private var decision: some View {

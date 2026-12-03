@@ -800,6 +800,14 @@
     "saving": "Guardando…",
     "saveSecretError": "No se pudo guardar este secreto.",
     "approvalGate": {
+      "document": {
+        "published": "Se ha publicado la versión revisada.",
+        "changed": "El documento ha cambiado o se ha trasladado. Esta aprobación no ha publicado nada. Se ha conservado cualquier versión publicada anteriormente.",
+        "denied": "Han cambiado los permisos de publicación. Esta aprobación no ha publicado nada. Se ha conservado cualquier versión publicada anteriormente.",
+        "missing": "No se ha encontrado el documento. Esta aprobación no ha publicado nada.",
+        "review_required": "Comprueba el documento y solicita una nueva revisión.",
+        "processing": "Se ha recibido la aprobación. La publicación está pendiente."
+      },
       "pageWaiting": "Hay una página pendiente de publicación.",
       "todoWaiting": "Hay una plantilla de tareas pendiente de aprobación.",
       "agentWaiting": "El agente está esperando para ejecutar {{tool}}.",
