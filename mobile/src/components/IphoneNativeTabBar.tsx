@@ -12,9 +12,7 @@ import { TABS, type TabDef } from '../lib/tabs'
 
 type IphoneNativeTabBarProps = {
   tabs?: TabDef[]
-  activeTintColor: string
   bottomInset: number
-  inactiveTintColor: string
   navigationState: NativeTabNavigationState
   onIndexChange: (index: number) => void
   onMore: () => void
@@ -23,12 +21,10 @@ type IphoneNativeTabBarProps = {
 /**
  * Keep iOS navigation in the native tab controller. Its transparent
  * scroll-edge appearance lets the page-matched native root supply the backdrop
- * without the controller adding a separate tinted slab behind the glass bar.
+ * without a second tinted slab. UIKit supplies the icon and label colors for its glass.
  */
 export const IphoneNativeTabBar = ({
-  activeTintColor,
   bottomInset,
-  inactiveTintColor,
   navigationState,
   onIndexChange,
   onMore,
@@ -57,8 +53,6 @@ export const IphoneNativeTabBar = ({
       onIndexChange={handleIndexChange}
       renderScene={() => <View style={styles.scene} />}
       scrollEdgeAppearance="transparent"
-      tabBarActiveTintColor={activeTintColor}
-      tabBarInactiveTintColor={inactiveTintColor}
       translucent
     />
   </View>
