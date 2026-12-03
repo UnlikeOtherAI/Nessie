@@ -144,15 +144,19 @@ choose another authorized computer, or use `check_back_in` with a note and delay
 on an unreachable machine is not assumed finished; the workflow must account for
 uncertain outcomes before repeating its changes elsewhere.
 
-The agent chooses the coding agent itself, from the Claude Code and Codex the
-computer's reviewed coding sessions offer (never its terminal), and the model and
-thinking effort from the lists those facts state per agent; when one agent is
-missing, signed out, failing or stuck it starts the other without asking. A
-computer too old to state the lists runs its own defaults. A ticket holds at
-most one implementing session and, once its pull request is open, one
-independent review session (`role: "reviewer"`, preferably the other agent or a
-different model) per computer. The reviewer is told the pull request from the
-work record, never by the model, and its real findings go back to the
+The ticket agent follows the published owner and agent instructions for each
+role. It chooses among the computer's permitted coding agents, models and
+efforts. If a required option is unavailable, it uses an authorized fallback
+or reports what is blocked. An older computer may offer only its defaults.
+The selected coding agent uses its configured provider connection on that
+computer. Ticket work has no account picker or permission to read the pairing
+owner's subscription balances. Remaining allowance is unknown even if several
+providers report models or a completed turn reports cost and duration.
+
+A ticket holds at most one implementing session and, once its pull request is
+open, one independent review session (`role: "reviewer"`) per computer. Both
+sessions may use the same provider and model. The reviewer gets the pull request
+from the work record and sends its findings back to the
 implementing session. Session tools without a `sessionId` act on the
 implementing session unless they name the reviewer, so a call never guesses
 between the two (`worker/src/run/ticket-work-coding-sessions.ts`).
