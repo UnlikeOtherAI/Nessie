@@ -116,14 +116,7 @@ one body of product data. Nothing that belongs to another team is listed,
 opened, searched, counted, suggested, recalled by an agent or written to from
 it — not for a person who is in both teams, and not for an organisation owner
 or admin. Seeing another team's content takes a team switch, and after the
-switch the first team's content is gone from view in turn.
-
-A person in the original team can explicitly share one board with another UOA
-team they belong to, including one in another organisation. The receiving
-team opens it from the project directory. Its selected team, current membership
-and live board grant qualify each read and ticket edit. The grant gives no
-access to the project or its other boards. Sharing preferences belong to the
-original team. A person with view-only source access can grant view access.
+switch the first team's content is gone from view in turn. [Board sharing](board-lifecycle.md#board-sharing) grants explicit access to an individual board.
 
 Exactly three things live above a team, at the organisation:
 

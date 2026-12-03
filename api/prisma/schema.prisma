@@ -215,7 +215,7 @@ model AgentTemplate {
 /// A picture of one agent of a template: in a house style (`AgentAvatarPreset`),
 /// or `own` for the picture it came with in no house style. `origin` says
 /// whether it came in a package or Nessie drew it. A hire copies the picture
-/// in its team's style (docs/standards/agent-templates.md â†’ "Pictures").
+/// in its team's style (docs/standards/agent-templates.md → "Pictures").
 model AgentTemplatePortrait {
   id              String   @id @default(uuid()) @db.Uuid
   templateId      String   @map("template_id") @db.Uuid
@@ -366,7 +366,7 @@ enum RunStatus {
   waiting_approval
   /// The run posted an interactive card with `wait: true` and is suspended
   /// until a person presses one of its buttons. Non-terminal and holds the
-  /// (agent, thread) run slot, exactly like `waiting_approval` â€” deliberately
+  /// (agent, thread) run slot, exactly like `waiting_approval` — deliberately
   /// a distinct value because "waiting for approval" is the wrong words for a
   /// form, and that label is user-visible in four admin surfaces.
   waiting_input
@@ -378,7 +378,7 @@ enum RunStatus {
 // Where a run's agent-authored reply belongs. Judged before the run starts by
 // the engagement orchestrator (model-made, never string-matched): `thread` when
 // the answer belongs to the triggering exchange, `channel` when it is a
-// standalone contribution to the room. Null â‰¡ the historical default (thread).
+// standalone contribution to the room. Null ≡ the historical default (thread).
 enum RunReplyPlacement {
   thread
   channel
@@ -436,7 +436,7 @@ enum AgentTriggerStatus {
   // was created under, so it must not run. Split from `error` because the two
   // need different remedies: `error` means "fix the configuration", this means
   // "an authorized person re-authorizes it", and the surface offers that button
-  // only for this state. Both are non-runnable â€” the scheduler claims `active`.
+  // only for this state. Both are non-runnable — the scheduler claims `active`.
   needs_reauthorization
 }
 
@@ -590,8 +590,8 @@ enum BoardColumnSystemNameKey {
   done
 }
 
-/// What a ticket type does. Only `epic` means anything to the platform â€” an
-/// epic-role ticket may hold other tickets â€” and a type's role never changes
+/// What a ticket type does. Only `epic` means anything to the platform — an
+/// epic-role ticket may hold other tickets — and a type's role never changes
 /// after it is created (docs/standards/ticket-types-and-epics.md).
 enum TaskTypeRole {
   standard
@@ -599,7 +599,7 @@ enum TaskTypeRole {
 }
 
 /// A built-in type's stable identity, so an unrenamed seed row is translated
-/// for each viewer rather than stored in one language â€” the
+/// for each viewer rather than stored in one language — the
 /// `Board.systemNameKey` / `BoardColumn.systemNameKey` precedent.
 enum TaskTypeSystemKey {
   bug
@@ -659,7 +659,7 @@ enum BoardSourceWriteMode {
   read_write
 }
 
-/// Every state a source can be in names its own remedy â€” see
+/// Every state a source can be in names its own remedy — see
 /// docs/standards/capability-health-alerts.md.
 enum BoardSourceHealth {
   active
@@ -683,7 +683,7 @@ enum TaskFieldType {
 }
 
 // The lifecycle categories a board column maps onto. These are the only
-// buckets the agent/worker lifecycle drives (inboxâ†’todo, in_progress, review,
+// buckets the agent/worker lifecycle drives (inbox→todo, in_progress, review,
 // done); failed/cancelled stay Archive-only and never get a column.
 enum ColumnCategory {
   todo
@@ -707,12 +707,12 @@ enum ChannelSystemType {
   personal_assistant
   external_agent
   // The per-user private home DM of a global agent (the Agent Designer is the
-  // first). One member, one binding, key `gagent:{slug}:{orgId}:{userId}` â€”
+  // first). One member, one binding, key `gagent:{slug}:{orgId}:{userId}` —
   // both enforced in the database. See docs/plans/2026-09-02-agent-designer-global-agent.md.
   system_agent
   // Backing "operations room" for a hosted agent mailbox: one channel per
   // AgentMailbox, one Thread per EmailConversation. The mail itself lives in
-  // email_messages â€” this channel carries run reports, approval gates, and the
+  // email_messages — this channel carries run reports, approval gates, and the
   // human conversation about the correspondence.
   agent_email
   // A Clients channel's agent activity room: one per CommsEndpoint with an
@@ -748,7 +748,7 @@ enum MemberRole {
   viewer
 }
 
-// â”€â”€â”€ Phase 2 Enums â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ─── Phase 2 Enums ──────────────────────────────────────────────────────────
 
 enum PolicyScope {
   organization
@@ -901,7 +901,7 @@ enum InferenceStreamPolicy {
   buffered_judge @map("buffered-judge")
 }
 
-// â”€â”€â”€ Memory Enums â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ─── Memory Enums ───────────────────────────────────────────────────────────
 
 enum ThoughtOwnerType {
   user
@@ -938,11 +938,11 @@ enum KnowledgePageStatus {
 }
 
 // A page is either an editable rich-text document (the default), a stored file
-// node whose content lives in object storage (each version â†’ one Attachment),
+// node whose content lives in object storage (each version → one Attachment),
 // or a folder. A folder is a page of kind `folder`: no versions, never
 // published, never indexed; its children are the pages whose `parentPageId` is
-// it. The older convention â€” a `document` page rendered as a folder because it
-// carried `metadata.folder` or had children â€” is retired: it turned any
+// it. The older convention — a `document` page rendered as a folder because it
+// carried `metadata.folder` or had children — is retired: it turned any
 // document that gained a sub-page into a folder on screen, and no server-side
 // listing could exclude folders without loading a whole space first.
 enum KnowledgePageKind {
@@ -955,8 +955,8 @@ enum KnowledgePageKind {
 
 // What a person-to-person share lets the recipient do. `view`: read, download,
 // follow links. `edit`: also write new versions, upload file versions, add
-// attachments, rename. Never: publish, move, delete, re-share â€” those stay the
-// owner's (docs/plans/2026-09-16-documents-finder-ui/data-and-api.md Â§2).
+// attachments, rename. Never: publish, move, delete, re-share — those stay the
+// owner's (docs/plans/2026-09-16-documents-finder-ui/data-and-api.md §2).
 enum KnowledgePageShareAccess {
   view
   edit
@@ -1054,7 +1054,7 @@ enum ThoughtLinkRelation {
   relates_to
 }
 
-// â”€â”€â”€ MCP Universal Connector Enums â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ─── MCP Universal Connector Enums ──────────────────────────────────────────
 
 enum McpCatalogProtocol {
   stdio
@@ -1135,7 +1135,7 @@ enum McpCredentialPrincipalType {
   organization
 }
 
-// â”€â”€â”€ External-vault secret metadata â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ─── External-vault secret metadata ────────────────────────────────────────
 // Secret bytes are intentionally absent from this schema. `vaultReference`
 // identifies the record in Infisical; Nessie owns only its placement, policy,
 // and audit metadata.
@@ -1167,7 +1167,7 @@ enum SecretPrincipalType {
   organization
 }
 
-// â”€â”€â”€ App Store (store dimension over the same catalogue) â”€â”€â”€
+// ─── App Store (store dimension over the same catalogue) ───
 //
 // The App Store is a second face on `McpCatalogEntry`, never a second
 // catalogue: one row is one app, and these columns carry the presentation and
@@ -1680,7 +1680,7 @@ model AuthSession {
   /// proves only a team the person is a member of, so a refresh rebuilds the
   /// session there; this lets it land back in the organisation-wide team
   /// instead, while the person may still enter it
-  /// (docs/standards/team-model.md â†’ organisation-wide teams).
+  /// (docs/standards/team-model.md → organisation-wide teams).
   organizationWideTeamId String? @map("organization_wide_team_id") @db.Uuid
   organizationWideTeam   Team?   @relation("AuthSessionOrganizationWideTeam", fields: [organizationWideTeamId], references: [id], onDelete: SetNull)
 
@@ -1697,7 +1697,7 @@ model UoaSessionCredential {
   userId                 String               @map("user_id") @db.Uuid
   providerId             String               @map("provider_id")
   subject                String               @map("subject")
-  // UOA's OWN organization/team identifiers, not local Organization/Team ids â€”
+  // UOA's OWN organization/team identifiers, not local Organization/Team ids —
   // they are opaque provider strings, so no foreign key belongs here.
   organizationId         String               @map("organization_id")
   teamId                 String               @map("team_id")
@@ -1894,7 +1894,7 @@ model Organization {
   stripImageMetadata                    Boolean                                @default(true) @map("strip_image_metadata")
   // The organisation's own colour scheme: the four authored seeds
   // (appearance, accent, surface, sidebar) validated by
-  // `OrganizationThemeSchema`, never the forty-eight derived tokens â€” those are
+  // `OrganizationThemeSchema`, never the forty-eight derived tokens — those are
   // recomputed from these by `@nessie/schemas` `evaluateOrganizationTheme` on
   // both ends. Null = no palette, and everyone who has not chosen a theme sees
   // Sandstone. Colours only: the schema is `.strict()`, so type, radii and
@@ -2175,7 +2175,7 @@ model ProductIntegrationRun {
   /// The origin Run's principal, captured at claim so a wake never depends on
   /// `origin_run_id`, which is SET NULL when that run is deleted.
   principalUserId       String?   @map("principal_user_id") @db.Uuid
-  /// `{subject, organizationId, teamId, tokenVersion}` only â€” stable UOA ids, never profile fields.
+  /// `{subject, organizationId, teamId, tokenVersion}` only — stable UOA ids, never profile fields.
   uoaIdentity           Json?     @map("uoa_identity")
   /// Immutable actual authorizer reference; absent legacy sources remain held.
   authorityActorContext Json?     @map("authority_actor_context")
@@ -2183,7 +2183,7 @@ model ProductIntegrationRun {
   sourceScopes          Json      @default("[]") @map("source_scopes")
   /// Private-conversation lineage (PrivateConversationSource[]).
   disclosureSources     Json      @default("[]") @map("disclosure_sources")
-  /// `{brief, turn, turnAuthors, pendingAction}` â€” two monotone registers plus Nessie's own bookkeeping.
+  /// `{brief, turn, turnAuthors, pendingAction}` — two monotone registers plus Nessie's own bookkeeping.
   scopeJson             Json?     @map("scope_json")
   failureCode           String?   @map("failure_code")
   reportKind            String?   @map("report_kind")
@@ -2206,7 +2206,7 @@ model ProductIntegrationRun {
   /// When the agreed brief was launched; `requestedAt` is when it was opened.
   launchedAt            DateTime? @map("launched_at")
   reportTruncated       Boolean   @default(false) @map("report_truncated")
-  /// Only ever `https://research.deepwater.live/â€¦`, for a person's public launch.
+  /// Only ever `https://research.deepwater.live/…`, for a person's public launch.
   publicUrl             String?   @map("public_url")
 
   organization    Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
@@ -2249,7 +2249,7 @@ model OrganizationMember {
   role                        MemberRole?                  @default(member)
   // When set, the membership is deactivated: the user is denied access to this
   // organisation (enforced in authenticateRequest) but the row + audit history
-  // are kept so an owner can reactivate. Reversible â€” no hard delete.
+  // are kept so an owner can reactivate. Reversible — no hard delete.
   deactivatedAt               DateTime?                    @map("deactivated_at")
   createdAt                   DateTime                     @default(now()) @map("created_at")
   organization                Organization                 @relation(fields: [organizationId], references: [id], onDelete: Cascade)
@@ -2372,7 +2372,7 @@ model Board {
   /// Stable identity for the built-in label, cleared when a person renames it.
   systemNameKey  BoardSystemNameKey? @map("system_name_key")
   /// The board's glyph in the Projects sidebar: one emoji, or NULL for the
-  /// shared board icon. Emoji only â€” no attachment, so a board decorates
+  /// shared board icon. Emoji only — no attachment, so a board decorates
   /// itself without promising a picture to upload and crop.
   iconEmoji      String?    @map("icon_emoji")
   /// The board `/projects/:id/board` opens on with no `?board=`, and the one
@@ -2382,7 +2382,7 @@ model Board {
   isDefault      Boolean    @default(false) @map("is_default")
   archivedAt     DateTime? @map("archived_at")
   position       Int
-  /// BoardFilter (packages/schemas/src/boards.ts) â€” strict and closed:
+  /// BoardFilter (packages/schemas/src/boards.ts) — strict and closed:
   /// { sources: 'all' | 'native' | uuid[]; field?: { fieldId, optionIds[] } }.
   filter         Json       @default("{}")
   /// Provider-owned columns, with canonical homes or an explicitly authorized aggregate view.
@@ -2407,7 +2407,7 @@ model Board {
   scopedTriggers   AgentTrigger[]         @relation("AgentTriggerScopeBoard")
 
   @@unique([id, projectId, organizationId])
-  // The composite target of TaskLabel.board and TaskType.board â€” Prisma needs
+  // The composite target of TaskLabel.board and TaskType.board — Prisma needs
   // the exact tuple.
   @@unique([id, projectId])
   @@index([projectId, position])
@@ -2571,13 +2571,13 @@ model BoardWatcher {
   /// Agent rows only: the conversation the wake lands in, resolved once when
   /// the watcher was added and never guessed at afterwards. The DM key includes
   /// a team, and only the session that added the watcher knows which team that
-  /// is â€” the worker recomputing it would open a second DM nobody is reading.
+  /// is — the worker recomputing it would open a second DM nobody is reading.
   channelId      String?  @map("channel_id") @db.Uuid
   threadId       String?  @map("thread_id") @db.Uuid
   /// Agent rows only: the adder's identity, replayed at every wake exactly as a
   /// trigger replays its `launchOrigin`. A wake has no session, so without this
   /// the Ledger signer has nothing to verify and the run dies at its first
-  /// inference â€” unattended, so it would post nothing to say why.
+  /// inference — unattended, so it would post nothing to say why.
   launchOrigin   Json?    @map("launch_origin")
   createdAt      DateTime @default(now()) @map("created_at")
 
@@ -2593,8 +2593,8 @@ model BoardWatcher {
 
 /// One telling of one change, claimed so it happens once.
 ///
-/// A sync sweep and a webhook can both apply the same item â€” the notify runs
-/// after the apply transaction commits, so nothing else keys on it â€” and both
+/// A sync sweep and a webhook can both apply the same item — the notify runs
+/// after the apply transaction commits, so nothing else keys on it — and both
 /// would then tell the same people the same news. The fingerprint is the one
 /// `applyInboundItem` already computes, so this claims exactly what changed
 /// rather than "something about this task".
@@ -2622,7 +2622,7 @@ model BoardColumn {
   systemNameKey  BoardColumnSystemNameKey? @map("system_name_key")
   category       ColumnCategory
   position       Int
-  /// BoardColumnStateBinding[] â€” [{ sourceId, externalStateId }]. The external
+  /// BoardColumnStateBinding[] — [{ sourceId, externalStateId }]. The external
   /// states this column shows and writes back to; empty when unbound.
   stateBindings  Json           @default("[]") @map("state_bindings")
   sourceStateRetired Boolean    @default(false) @map("source_state_retired")
@@ -2642,7 +2642,7 @@ model BoardColumn {
 }
 
 /// One row per (task, board) a person or the personal assistant has explicitly
-/// placed. Absent means "wherever the status says" â€” see
+/// placed. Absent means "wherever the status says" — see
 /// `resolveBoardPlacement` in @nessie/team-admin. Written only by a move.
 model TaskBoardPlacement {
   taskId    String   @map("task_id") @db.Uuid
@@ -2659,7 +2659,7 @@ model TaskBoardPlacement {
   // COMPOSITE, on (columnId, boardId): the storage layer, not the one writer,
   // is what guarantees a placement's column belongs to the placement's board.
   // Cascade rather than the SetNull default for the reason spelled out on
-  // Agent.ownerMembership â€” these columns are NOT NULL and are half the primary
+  // Agent.ownerMembership — these columns are NOT NULL and are half the primary
   // key, so blanking them is not an option; the row goes with the column.
   column BoardColumn @relation(fields: [columnId, boardId], references: [id, boardId], onDelete: Cascade)
 
@@ -2669,14 +2669,14 @@ model TaskBoardPlacement {
   @@map("task_board_placements")
 }
 
-// â”€â”€â”€ External board sources â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ─── External board sources ────────────────────────────────────────────────
 //
 // An external system (Jira, Linear, Trello, GitHub) feeding a project's boards.
 // Items are mirrored into ordinary `Task` rows plus a `TaskExternalLink`, so
 // agents, assignments, approvals, search and the personal assistant's ticket
 // tools all work on them unchanged.
 //
-// See docs/plans/2026-09-05-project-boards-external-sources-and-custom-fields/overview.md Â§5.
+// See docs/plans/2026-09-05-project-boards-external-sources-and-custom-fields/overview.md §5.
 
 /// One person's delegated authority at one provider, reusable across projects.
 model BoardSourceConnection {
@@ -2687,7 +2687,7 @@ model BoardSourceConnection {
   organizationId    String                      @map("organization_id") @db.Uuid
   ownerUserId       String                      @map("owner_user_id") @db.Uuid
   provider          BoardSourceProvider
-  /// The provider's own stable account id â€” Atlassian accountId, Linear user
+  /// The provider's own stable account id — Atlassian accountId, Linear user
   /// id, Trello member id, GitHub user id. Never a display name or an email.
   externalAccountId String                      @map("external_account_id")
   /// Linear organisation id, GitHub installation id. Empty for Jira (a 3LO
@@ -2756,7 +2756,7 @@ model BoardSourceConnectionCredential {
 
 /// Single-use OAuth state bound to (user, provider, organisation). Carries the
 /// PKCE verifier, the connection being re-authorized, and the account id a
-/// re-authorization must come back as â€” so a re-auth cannot silently re-point
+/// re-authorization must come back as — so a re-auth cannot silently re-point
 /// a connection at a different account.
 model BoardSourceOAuthState {
   token          String              @id
@@ -2771,8 +2771,8 @@ model BoardSourceOAuthState {
   @@map("board_source_oauth_states")
 }
 
-/// One external container â€” a Jira project, a Linear team, a Trello board, a
-/// GitHub repository or Projects v2 board â€” feeding one Nessie project.
+/// One external container — a Jira project, a Linear team, a Trello board, a
+/// GitHub repository or Projects v2 board — feeding one Nessie project.
 model BoardSource {
   id             String               @id @default(uuid()) @db.Uuid
   boardId        String?              @map("board_id") @db.Uuid
@@ -2786,19 +2786,19 @@ model BoardSource {
   /// The adapter's canonical string form of `container`, for the unique key.
   containerKey   String               @map("container_key")
   writeMode      BoardSourceWriteMode @default(read_only) @map("write_mode")
-  /// BoardSourceStateMapping[] â€” the container's states, each with the
+  /// BoardSourceStateMapping[] — the container's states, each with the
   /// lifecycle category it lands in and whether it is that category's default.
   stateMapping   Json                 @default("[]") @map("state_mapping")
-  /// BoardSourceFieldMapping[] â€” external field â†’ a native task field or a
+  /// BoardSourceFieldMapping[] — external field → a native task field or a
   /// `field:<taskFieldDefinitionId>`.
   fieldMappings  Json                 @default("[]") @map("field_mappings")
-  /// LinearBoardConfig â€” canonical destinations plus an authorized aggregate view.
+  /// LinearBoardConfig — canonical destinations plus an authorized aggregate view.
   linearBoardConfig Json?             @map("linear_board_config")
   /// Done and archived items older than this are not imported on a first sync.
   syncWindowDays Int                  @default(30) @map("sync_window_days")
 
   healthState         BoardSourceHealth @default(active) @map("health_state")
-  /// A stable code this codebase owns, never an upstream message â€” the surface
+  /// A stable code this codebase owns, never an upstream message — the surface
   /// turns it into a sentence and a remedy.
   healthReason        String?           @map("health_reason")
   healthDetail        String?           @map("health_detail")
@@ -2811,7 +2811,7 @@ model BoardSource {
   consecutiveFailures Int               @default(0) @map("consecutive_failures")
   nextRunAt           DateTime?         @map("next_run_at")
   claimedAt           DateTime?         @map("claimed_at")
-  /// SyncCheckpoint â€” { cursor?, since?, phase: 'initial' | 'incremental' }.
+  /// SyncCheckpoint — { cursor?, since?, phase: 'initial' | 'incremental' }.
   checkpoint          Json              @default("{}")
 
   webhookExternalId       String?   @map("webhook_external_id")
@@ -2866,7 +2866,7 @@ model TaskExternalLink {
   remoteProjectId          String? @map("remote_project_id")
   /// Older mirrors learn their provider project during the safe backfill.
   remoteProjectKnown       Boolean @default(false) @map("remote_project_known")
-  /// What the card shows for an assignee no identity link resolves â€” the
+  /// What the card shows for an assignee no identity link resolves — the
   /// provider's own data about the provider's own user, never a Nessie person.
   remoteAssigneeExternalId String? @map("remote_assignee_external_id")
   remoteAssigneeDisplay    String? @map("remote_assignee_display")
@@ -2908,7 +2908,7 @@ enum TaskExternalAssetStatus {
 }
 
 /// A board's label. `sourceId`/`externalId` are set when a board source owns
-/// it (Linear team label, GitHub label, â€¦) â€” per board, so a mirrored ticket
+/// it (Linear team label, GitHub label, …) — per board, so a mirrored ticket
 /// on any board finds its source labels on its own board. A label a person
 /// made in Nessie has both null and is "Nessie-only" on a mirrored ticket.
 /// A ticket's labels are its home board's (`Task.boardId ?? default board`)
@@ -2934,7 +2934,7 @@ model TaskLabel {
   project      Project         @relation(fields: [projectId], references: [id], onDelete: Cascade)
   // COMPOSITE on (boardId, projectId): a label's project is its board's project
   // by construction, not by the one writer remembering to check. The cascade
-  // is a backstop â€” removeBoard re-homes labels onto the explicitly chosen
+  // is a backstop — removeBoard re-homes labels onto the explicitly chosen
   // board before the row goes.
   board        Board           @relation(fields: [boardId, projectId], references: [id, projectId], onDelete: Cascade)
   source       BoardSource?    @relation(fields: [sourceId], references: [id], onDelete: SetNull)
@@ -2951,7 +2951,7 @@ model TaskLabel {
 /// calls its own. It belongs to one board, exactly as a `TaskLabel` does:
 /// unique on that board by normalised name, pinned to the board's project by a
 /// composite foreign key, cascaded with its board. `role` is the only part the
-/// platform acts on â€” an `epic` ticket may hold other tickets â€” and it is fixed
+/// platform acts on — an `epic` ticket may hold other tickets — and it is fixed
 /// at creation. Name, colour and icon are the board's own words and change
 /// freely. A ticket's type is its home board's (`Task.boardId ?? default`),
 /// kept by the writer (`task-types.ts`), and follows a moved ticket by name
@@ -2969,7 +2969,7 @@ model TaskType {
   systemNameKey   TaskTypeSystemKey? @map("system_name_key")
   /// Immutable after create (the TaskFieldDefinition.type precedent).
   role            TaskTypeRole       @default(standard)
-  /// `#rrggbb`, lower-case â€” data, not a theme token (the label carve-out).
+  /// `#rrggbb`, lower-case — data, not a theme token (the label carve-out).
   color           String             @default("#6b7280")
   /// One of TASK_TYPE_ICONS (@nessie/schemas); checked by the one writer.
   icon            String
@@ -2981,7 +2981,7 @@ model TaskType {
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   project      Project      @relation(fields: [projectId], references: [id], onDelete: Cascade)
   // COMPOSITE on (boardId, projectId), the TaskLabel shape: a type's project is
-  // its board's project by construction. The cascade is a backstop â€”
+  // its board's project by construction. The cascade is a backstop —
   // removeBoard re-homes types onto the chosen board before the row goes.
   board        Board        @relation(fields: [boardId, projectId], references: [id, projectId], onDelete: Cascade)
   tasks        Task[]
@@ -3217,7 +3217,7 @@ model Team {
   callProvider             String                    @default("google_meet") @map("call_provider")
   // Slack-style team binding. When this Nessie team represents a UOA
   // team, `externalTeamId` is that team's UOA team id
-  // (`active.teamId`) â€” unique, so one Nessie team per UOA team â€” and
+  // (`active.teamId`) — unique, so one Nessie team per UOA team — and
   // `externalOrgId` is the owning UOA org id, kept for traceability. Null on
   // teams that were not provisioned from a UOA team (e.g. the bootstrap
   // default team, local-mode teams). See
@@ -3227,7 +3227,7 @@ model Team {
   // Set only when the team is created, by an organisation owner or admin.
   // Its members are everyone in the organisation: each active organisation
   // member is projected into it, and its owners and admins are the
-  // organisation's (docs/standards/team-model.md â†’ organisation-wide teams).
+  // organisation's (docs/standards/team-model.md → organisation-wide teams).
   organizationWide         Boolean                   @default(false) @map("organization_wide")
   createdAt                DateTime                  @default(now()) @map("created_at")
   updatedAt                DateTime                  @updatedAt @map("updated_at")
@@ -3634,7 +3634,7 @@ enum UserAlertKind {
 // @mentioned user in the message-create transaction (self-mentions skipped;
 // broadcast mentions intentionally create no rows). The model is deliberately
 // generic so future kinds (approval nudges, needs-action items) write into the
-// same alerts substrate. A muted channel still gets the row â€” mute suppresses
+// same alerts substrate. A muted channel still gets the row — mute suppresses
 // the push, never the durable alert.
 model UserAlert {
   id                        String                   @id @default(uuid()) @db.Uuid
@@ -3982,11 +3982,11 @@ model RealtimeEvent {
 /// One row (`id = 'realtime_events'`, kept for its existing value rather than
 /// renamed), deliberately tenant-free: the sweep deletes across every
 /// organisation, so its cadence is a property of the cluster and not of
-/// anybody's data. One row covers both replay logs â€” `realtime_events` and
-/// `thread_stream_events` â€” because they are the same thing on two lanes and a
+/// anybody's data. One row covers both replay logs — `realtime_events` and
+/// `thread_stream_events` — because they are the same thing on two lanes and a
 /// cadence row each would let one lane's retention run while the other's did
 /// not. It exists because the cadence used to be an in-process `lastPruneAt`
-/// (horizontal-scaling audit 2.3), which every replica kept separately â€” and
+/// (horizontal-scaling audit 2.3), which every replica kept separately — and
 /// `realtime_events` carries no index on `created_at` alone, so its retention
 /// DELETE is a sequential scan that must not run once per publish per instance.
 /// `withSweepLock` decides *who* prunes; this row decides *whether it is due*.
@@ -3997,7 +3997,7 @@ model RealtimePruneState {
   @@map("realtime_prune_state")
 }
 
-// â”€â”€â”€ User presence registry (foreground SSE streams) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ─── User presence registry (foreground SSE streams) ────────────────────────
 // One row per user, shared through Postgres so out-of-process workers can
 // decide whether a user is present. Liveness is the `last_seen_at` heartbeat
 // and nothing else: the connection counter this table still carries was
@@ -4027,7 +4027,7 @@ model UserPresence {
   lastSeenAt     DateTime                 @map("last_seen_at")
   lastActiveAt   DateTime?                @map("last_active_at")
   manualState    UserPresenceManualState? @map("manual_state")
-  // When the state a write moved the person into began â€” coming online after
+  // When the state a write moved the person into began — coming online after
   // a lapse, activity after idling, or a status they set. Idling into away and
   // dropping offline are not writes; services/presence.ts derives their times
   // from lastActiveAt and lastSeenAt. Null until the row's next such change.
@@ -4180,7 +4180,7 @@ model Message {
   metadata                    Json?                          @default("{}")
   // Message-level reply threads: null = top-level post in the container
   // thread; set = reply belonging to that root's reply thread (one level
-  // deep â€” replies to replies attach to the same root).
+  // deep — replies to replies attach to the same root).
   rootMessageId               String?                        @map("root_message_id") @db.Uuid
   // Materialized per-root reply metadata, maintained transactionally on
   // reply create. replyParticipantIds holds distinct author ids (user or
@@ -4398,7 +4398,7 @@ model DisclosureGrant {
 
 /// "Allow always": a standing permission for ONE source scope into ONE
 /// destination channel for ONE agent. Non-widening is structural rather than a
-/// rule â€” evaluation is a single exact-key lookup with no wildcard, inheritance,
+/// rule — evaluation is a single exact-key lookup with no wildcard, inheritance,
 /// or fallback, so a grant for P into C implies nothing about Q into C or P
 /// into D. `expiresAt` is chosen by the granter from a tier-capped duration
 /// menu; null means "until revoked", which the most private tiers cannot select.
@@ -4428,8 +4428,8 @@ model ScopeDisclosureGrant {
 
 /// The primary disclosure-provenance record: scoped sources a run consumed that
 /// the destination's own scope chain does NOT imply. Everything a run
-/// materialises â€” messages, thinking chunks, tool calls, checkpoints, plan
-/// artifacts, workflow output â€” is governed by this one ledger.
+/// materialises — messages, thinking chunks, tool calls, checkpoints, plan
+/// artifacts, workflow output — is governed by this one ledger.
 /// `RunCheckpoint.runId` is unique, so checkpoints inherit it without a table of
 /// their own.
 model RunBasisScope {
@@ -4516,8 +4516,8 @@ model Agent {
   /// One row per organisation per slug, and a database CHECK requires
   /// `systemManaged` + a non-null `organizationId` alongside it, so a cross-org
   /// or user-authored row carrying a slug cannot exist. This is the
-  /// discriminator `ensureGlobalAgent` keys on â€” never the display name, which
-  /// is what made the Librarian's bootstrap fragile â€” and the structural way
+  /// discriminator `ensureGlobalAgent` keys on — never the display name, which
+  /// is what made the Librarian's bootstrap fragile — and the structural way
   /// the worker knows which blueprint a run belongs to.
   systemSlug                     String?                         @map("system_slug")
   /// The Nessie recruit this agent was hired as ('sales-director', ...), set
@@ -4528,7 +4528,7 @@ model Agent {
   recruitKey                     String?                         @map("recruit_key")
   /// The ready-made sub-agent this agent was made from ('researcher', ...), set
   /// once when it is added to another agent (docs/standards/specialist-teams.md
-  /// â†’ "Ready-made sub-agents"). NULL for every other agent. Adding the same
+  /// → "Ready-made sub-agents"). NULL for every other agent. Adding the same
   /// template to the same agent again finds this row through its relationship
   /// instead of making a second one.
   subAgentTemplate               String?                         @map("sub_agent_template")
@@ -4541,7 +4541,7 @@ model Agent {
   toolPolicy                     Json?                           @map("tool_policy")
   // Optional advisory effort targets ({ maxTokens?, maxToolCalls?, maxIterations?,
   // maxWallclockMs?, maxCostCents? }). Stored and deployment values never refuse
-  // chat/tool dispatch. `effort` controls reasoning independently â€”
+  // chat/tool dispatch. `effort` controls reasoning independently —
   // see docs/standards/tech-and-run-budgets.md.
   runLimits                      Json?                           @map("run_limits")
   contextLearningEnabled Boolean @default(false) @map("context_learning_enabled")
@@ -4555,7 +4555,7 @@ model Agent {
   todosEnabled                   Boolean                         @default(false) @map("todos_enabled")
   /// Whether this agent keeps what it learns in the memory service
   /// (remember.ninja). Off by default; the agent page's Save authority
-  /// changes it from Documents â€º Memories. Read by the capture and learned
+  /// changes it from Documents › Memories. Read by the capture and learned
   /// recall steps of docs/plans/2026-10-02-memory-gating-and-learning.md;
   /// the Memories view itself shows and forgets regardless, so switching it
   /// off never strands what was already kept (docs/standards/agent-memories.md).
@@ -4567,13 +4567,13 @@ model Agent {
   /// publishes a voice, and a migration per voice would be the wrong ceremony.
   voiceName                      String?                         @map("voice_name")
   /// How this agent talks to people, in the person's own words. Prompt text,
-  /// never a preset id â€” the Agent Designer's dropdown only seeds the field.
+  /// never a preset id — the Agent Designer's dropdown only seeds the field.
   /// Reaches both the typed system prompt and the voice system instruction.
   speakingStyle                  String?                         @map("speaking_style")
   provider                       String?                         @map("provider")
   model                          String?                         @map("model")
   /// The tier an agent on the organisation's models runs on. It decides only
-  /// while `provider` and `model` are NULL â€” the organisation lane
+  /// while `provider` and `model` are NULL — the organisation lane
   /// (`isOrganisationModelLane`); a person's own model keeps its pair and
   /// ignores this. Resolved through the installation's model tier plan under
   /// the agent's team's residency (`resolveOrganisationModel`).
@@ -4606,7 +4606,7 @@ model Agent {
   /// restyle redraws only what does not already match.
   avatarStyle                    Json?                           @map("avatar_style")
   parentAgentId                  String?                         @map("parent_agent_id") @db.Uuid
-  /// Stewardship â€” the person this agent belongs to, their "virtual employee".
+  /// Stewardship — the person this agent belongs to, their "virtual employee".
   /// NOT the same concept as `Task.ownerUserId`, which is work assignment.
   /// NULL means unowned (org-level), which is a rendered category, not an error.
   ///
@@ -4706,7 +4706,7 @@ model Agent {
   phoneCalls                  PhoneCall[]
   boardSourceIdentityLinks    BoardSourceIdentityLink[]      @relation("BoardSourceIdentityLinkAgent")
   conversationThreads         Thread[]                       @relation("AgentConversationThreads")
-  // "which agents does this person steward" â€” the first non-channel-derived
+  // "which agents does this person steward" — the first non-channel-derived
   // agent read, and the tree's level-3 query.
   boardWatchers               BoardWatcher[]                 @relation("BoardWatcherAgent")
 
@@ -5456,12 +5456,12 @@ model Run {
   delegationInvocationId              String?                         @map("delegation_invocation_id") @db.Uuid
   delegationDepth                     Int                             @default(0) @map("delegation_depth")
   // Pre-run reply-placement judgement (the orchestrator's model decision, or a
-  // structural 'thread' for @mentions and PA DMs). Null â‰¡ historical default.
+  // structural 'thread' for @mentions and PA DMs). Null ≡ historical default.
   // This is the *input* to placement resolution, not its outcome.
   replyPlacement                      RunReplyPlacement?              @map("reply_placement")
   // The *resolved* reply anchor, persisted by the worker right after
-  // `resolveReplyRootMessageId` runs (so the structural carve-outs â€” DeepWater
-  // handoff, external agents â€” are already applied). Plain uuid with no
+  // `resolveReplyRootMessageId` runs (so the structural carve-outs — DeepWater
+  // handoff, external agents — are already applied). Plain uuid with no
   // relation, mirroring `Message.replyParticipantIds`: readers (the thinking
   // bootstrap endpoint) never re-derive placement.
   replyRootMessageId                  String?                         @map("reply_root_message_id") @db.Uuid
@@ -5482,7 +5482,7 @@ model Run {
   localInferenceHostId                 String?                         @map("local_inference_host_id") @db.Uuid
   localInferenceModelDigest            String?                         @map("local_inference_model_digest")
   localInferenceHostEpoch              Int?                            @map("local_inference_host_epoch")
-  // Run-level executor fencing. The run row â€” not the queue lock â€” is the
+  // Run-level executor fencing. The run row — not the queue lock — is the
   // authority for who is executing it: `claimRunForExecution` mints a token in
   // one conditional UPDATE, the winning executor refreshes
   // `executorHeartbeatAt` every 30s while it works, and every terminal or
@@ -5602,7 +5602,7 @@ model Run {
 /// opaque id; it never becomes mutable connection authority.
 /// Terminal states of an agent-posted chat card. Every transition is claimed by
 /// one conditional UPDATE whose WHERE carries `status = 'open'`, so two presses
-/// â€” or a press racing the expiry sweep â€” have exactly one winner.
+/// — or a press racing the expiry sweep — have exactly one winner.
 enum AgentCardStatus {
   open
   resolved
@@ -5612,7 +5612,7 @@ enum AgentCardStatus {
 
 /// An interactive card an agent posted into a conversation: a ticket summary,
 /// an email overview, an image with a caption, a small form. This row is the
-/// authority â€” the assistant message carries only this id, and never becomes
+/// authority — the assistant message carries only this id, and never becomes
 /// mutable card state (the same discipline `AgentAppConnectionRequest` follows).
 ///
 /// Design: docs/plans/2026-09-01-agent-chat-cards.md
@@ -5630,7 +5630,7 @@ model AgentCard {
   /// Enqueue-time actor context for the continuation, exactly as
   /// `ApprovalRequest.resumeState`. Server-only; never presented to a client.
   resumeState       Json?           @map("resume_state")
-  /// The validated `AgentCardSpec`. Immutable after insert â€” a changed ticket
+  /// The validated `AgentCardSpec`. Immutable after insert — a changed ticket
   /// is a new card, never an edit, so what a person pressed cannot be rewritten
   /// underneath their decision.
   spec              Json
@@ -5643,17 +5643,17 @@ model AgentCard {
   resolvedByUserId  String?         @map("resolved_by_user_id") @db.Uuid
   resolvedActionKey String?         @map("resolved_action_key")
   /// Submitted input values only. A secret's value is never here, and never
-  /// anywhere else â€” see `secretOutcomes`.
+  /// anywhere else — see `secretOutcomes`.
   resolutionValues  Json?           @map("resolution_values")
-  /// `{ [choiceKey]: text }` â€” a person's own words for a choice that allows
+  /// `{ [choiceKey]: text }` — a person's own words for a choice that allows
   /// them, kept apart from `resolutionValues` so they are never taken for an
   /// option's value.
   resolutionOwnAnswers Json?        @map("resolution_own_answers")
-  /// The person's message that answered the card: the press's response, or â€”
-  /// with no `resolvedActionKey` â€” their own chat message, which answered or
+  /// The person's message that answered the card: the press's response, or —
+  /// with no `resolvedActionKey` — their own chat message, which answered or
   /// closed a waiting card in a one-on-one room.
   responseMessageId String?         @unique @map("response_message_id") @db.Uuid
-  /// `{ [fieldKey]: { kind, instanceId, placement } }` â€” the fact that a secret
+  /// `{ [fieldKey]: { kind, instanceId, placement } }` — the fact that a secret
   /// was stored and where it landed. Never a reference, never a value.
   secretOutcomes    Json?           @map("secret_outcomes")
   /// `{ agentBrowserId, service, sessionId? }` for a browser sign-in handoff.
@@ -5674,16 +5674,16 @@ model AgentCard {
   /// card is pressed and never stored, so neither the model nor the message
   /// ever holds one.
   executorAccessChangeId String?      @map("executor_access_change_id") @db.Uuid
-  /// The prepared workspace promotion a system-authored review card opens â€”
+  /// The prepared workspace promotion a system-authored review card opens —
   /// the same rule: only the id, and the token is minted at the press.
   executorWorkspacePromotionId String? @map("executor_workspace_promotion_id") @db.Uuid
   resumedByRunId    String?         @unique @map("resumed_by_run_id") @db.Uuid
-  /// `{ [actionKey]: { tool, arguments } }` â€” the exact tool call a button
+  /// `{ [actionKey]: { tool, arguments } }` — the exact tool call a button
   /// stands for, prepared by the posting agent (`card_post` `prepared`).
   /// Server-only, like `resumeState`: never presented, because the spec is
   /// what viewers see and the arguments may carry more than the card shows.
   preparedActions   Json?           @map("prepared_actions")
-  /// `{ runId, outcome? }` â€” the one run that executed the pressed button's
+  /// `{ runId, outcome? }` — the one run that executed the pressed button's
   /// prepared call, claimed by a conditional update so a restarted or
   /// redelivered run never repeats it, and whether the call finished on its own
   /// (`succeeded`) or was handed to the model (`handed_to_model`).
@@ -5779,8 +5779,8 @@ model AgentAppConnectionRequest {
 /// (`handoff:{originRunId}:{slug}`) sits underneath it as the crash guard.
 ///
 /// The convergence lookup is serialized by a `pg_advisory_xact_lock` on
-/// `(requestedByUserId, targetSlug)` â€” the `AgentAppConnectionRequest`
-/// precedent â€” so no unique constraint is needed and history is retained.
+/// `(requestedByUserId, targetSlug)` — the `AgentAppConnectionRequest`
+/// precedent — so no unique constraint is needed and history is retained.
 model AgentHandoffRequest {
   id                   String    @id @default(uuid()) @db.Uuid
   organizationId       String    @map("organization_id") @db.Uuid
@@ -5833,12 +5833,12 @@ model RunBillingOrigin {
 
 // Durable work-state saved when a run stops at a policy ceiling (explicit run
 // limit, backstop, org-budget block). `note` is model-written UNTRUSTED
-// narrative â€” injected into follow-up runs as clearly-labeled notes, never as
+// narrative — injected into follow-up runs as clearly-labeled notes, never as
 // instructions, and never carrying approval/side-effect state. `sources` is
 // the typed verbatim source list. A follow-up run in the same (thread, root)
 // claims the checkpoint via the race-safe conditional update on
 // `consumedByRunId` (set-once); see
-// docs/plans/2026-08-05-run-budgets-context-and-research-routing.md Â§5.
+// docs/plans/2026-08-05-run-budgets-context-and-research-routing.md §5.
 /// Run-owned evidence is machine-readable retained output, never implicit model context.
 model RunContextEvidence {
   id          String   @id @default(uuid()) @db.Uuid
@@ -5879,14 +5879,14 @@ model RunCheckpoint {
   // Machine-readable crash-resume state (horizontal scaling, phase 3.1), quite
   // separate from `note`/`sources` above: those are the model-written resume
   // affordance a budget stop or an approval suspension leaves for a person,
-  // this is the agentic loop's own working state â€” transcript, iteration count,
+  // this is the agentic loop's own working state — transcript, iteration count,
   // invocation accumulator, and the results of tool calls that already ran.
   // Written at every loop-iteration boundary and immediately before each tool
   // batch, so a run whose worker dies is resumed IN PLACE instead of replayed
   // from the prompt. Nothing renders it and no person ever reads it.
   //
   // It lives on this row rather than in a table of its own because there is at
-  // most one of each per run and `runId` is already unique here â€” one row per
+  // most one of each per run and `runId` is already unique here — one row per
   // run, whichever kind of checkpoint wrote it first. `reason` is 'crash' while
   // the row carries only crash state; a later budget stop or suspension
   // overwrites `reason`/`note` in place and the row becomes continuable.
@@ -5916,7 +5916,7 @@ model RunCheckpoint {
 /// The crash checkpoint records a tool's result *after* it returns, which
 /// leaves one window it cannot close: a worker that dies between a side effect
 /// committing at the provider and its record committing here left no trace of a
-/// call that really happened, and the resumed run did it again â€” a second mail,
+/// call that really happened, and the resumed run did it again — a second mail,
 /// a second ticket. This row is written and committed on its own before
 /// dispatch, so the resumed run can tell "this may already have happened" from
 /// "this never started".
@@ -5926,7 +5926,7 @@ model RunCheckpoint {
 /// recorded result; one that finds `dispatched` tells the model the outcome is
 /// unknown and does NOT re-run the tool. No row means it never started.
 ///
-/// Scope is deliberately narrow â€” see `EFFECTFUL_TOOL_CATEGORY_IDS` in
+/// Scope is deliberately narrow — see `EFFECTFUL_TOOL_CATEGORY_IDS` in
 /// `@nessie/schemas` and `EFFECTFUL_BUILTIN_TOOL_IDS` in `@nessie/runtime`:
 /// read-only tools are never claimed, because a row for one buys nothing.
 ///
@@ -5936,7 +5936,7 @@ model RunCheckpoint {
 model RunToolEffect {
   id           String    @id @default(uuid()) @db.Uuid
   runId        String    @map("run_id") @db.Uuid
-  /// The provider's tool-call id, unique within the run â€” the same key the
+  /// The provider's tool-call id, unique within the run — the same key the
   /// crash checkpoint's `toolResults` map is keyed by, so the two agree about
   /// what "this call" means.
   toolCallId   String    @map("tool_call_id")
@@ -5945,11 +5945,11 @@ model RunToolEffect {
   argumentsHash String? @map("arguments_hash")
   /// `dispatched` | `completed` | `failed` | `interrupted`. A string rather than
   /// an enum so the worker can add a state without a migration, exactly as
-  /// `RunCheckpoint` treats its `reason` â€” `interrupted` was added that way.
+  /// `RunCheckpoint` treats its `reason` — `interrupted` was added that way.
   /// Two of the four say the outcome is unknown and the call must NOT be
   /// repeated: `dispatched` (claimed, never settled) and `interrupted` (the
-  /// dispatch threw, so the tool reported nothing at all). Only `failed` â€” a
-  /// result the tool RETURNED saying it failed â€” is repeatable.
+  /// dispatch threw, so the tool reported nothing at all). Only `failed` — a
+  /// result the tool RETURNED saying it failed — is repeatable.
   state        String
   /// The settled `ExecutedToolResult` fields a resume replays: inputSummary,
   /// output, success, toolName. Null while `dispatched`.
@@ -6002,14 +6002,14 @@ model RunInvocation {
   @@map("run_invocations")
 }
 
-// Durable thought log for a run â€” the retrievable record behind the live
+// Durable thought log for a run — the retrievable record behind the live
 // "thinking" bubble. The SSE stream is lossy (live-only, never replayed from
 // backlog), so the recorder writes one row per coalesced flush and publishes
 // the same chunk with its id, letting a client merge fetched history with live
 // events without duplication. Per-run order is `id` order: exactly one worker
 // writes a run at a time (the queue renews its lock for the job's lifetime).
 /// One live document composition (`kb_document_compose`). Identity is the
-/// provider tool-call id plus the inference invocation that produced it â€” the
+/// provider tool-call id plus the inference invocation that produced it — the
 /// tool-call *index* restarts at 0 for every HTTP attempt and cannot correlate
 /// a retried or re-issued call with the handler that later executes it.
 model RunDocumentSession {
@@ -6064,14 +6064,14 @@ model RunDocumentSession {
   /// WHERE status IN ('streaming','saving') exists in the DB (created in
   /// 20260908110000_open_document_session_index) for the document-session
   /// reaper's read. Prisma cannot express partial indexes, so it is managed
-  /// purely in raw SQL and may be reported as drift â€” a known limitation, not a
+  /// purely in raw SQL and may be reported as drift — a known limitation, not a
   /// missing index.
   @@map("run_document_sessions")
 }
 
 /// Durable lane for a composing document: coalesced markdown appended as it
 /// streams, so a reconnecting or late-joining client can bootstrap. Working
-/// data â€” pruned once the session has been terminal for a week.
+/// data — pruned once the session has been terminal for a week.
 model RunDocumentChunk {
   id        BigInt   @id @default(autoincrement())
   sessionId String   @map("session_id") @db.Uuid
@@ -6093,7 +6093,7 @@ model RunThinkingChunk {
   content    String
   /// App-enforced pointer, like `Attachment.messageId`: the `ToolCall` a
   /// `tool` line became, set once that call ends. The thought log reads a
-  /// call's screenshots through it (ToolCall â†’ ExecutorCommand â†’ Attachment).
+  /// call's screenshots through it (ToolCall → ExecutorCommand → Attachment).
   toolCallId String?              @map("tool_call_id") @db.Uuid
   /// App-enforced pointer, like `toolCallId`: the chat `Message` a `message`
   /// chunk is a copy of, as the run read it. Null for every other kind and for
@@ -6108,7 +6108,7 @@ model RunThinkingChunk {
 
 /// A thought steer: what a person typed into one working run's thought
 /// process, addressed to that run alone and never a chat message. Durable from
-/// the first byte and never deleted: the outcome is the record â€” `takenAt` with
+/// the first byte and never deleted: the outcome is the record — `takenAt` with
 /// `chunkId` when the run read it, or `droppedAt` with `dropReason` when the
 /// run ended first. Never both (a CHECK in the migration).
 model RunSteeringInput {
@@ -6142,7 +6142,7 @@ model RunSteeringInput {
 // draining, the pending-batch sweep re-discovers it and enqueues the follow-up.
 // Note the batched follow-up sees pended `user`/`assistant` messages as ordinary
 // thread history, but `system`-role kickoffs (PA scheduled triggers) are
-// excluded from model context â€” repeated system kickoffs coalesce to the
+// excluded from model context — repeated system kickoffs coalesce to the
 // latest, which is intended (each is a self-contained "check for work" nudge).
 model RunThreadPendingMessage {
   // BIGSERIAL primary key doubles as the strict arrival ordering for batching.
@@ -6278,7 +6278,7 @@ model AgentTrigger {
   @@index([scopeBoardId])
   @@index([scopeProjectId])
   // The 4-col (type, enabled, status, nextRunAt) index was dropped in
-  // 20260530170400_trigger_index_prune â€” it is a strict prefix of the 5-col
+  // 20260530170400_trigger_index_prune — it is a strict prefix of the 5-col
   // index below, which already serves every query the shorter one could.
   @@index([type, enabled, status, nextRunAt, schedulerClaimedAt])
   @@map("agent_triggers")
@@ -6298,7 +6298,7 @@ model AgentTriggerDelivery {
   retryCount               Int                        @default(0) @map("retry_count")
   nextRetryAt              DateTime?                  @map("next_retry_at")
   /// The typed result an `event_result_submit` wrote, once
-  /// (docs/standards/internal-events.md â†’ "Results").
+  /// (docs/standards/internal-events.md → "Results").
   result                   Json?                      @db.JsonB
   resultAt                 DateTime?                  @map("result_at")
   /// An internal event's subject, set by its fire: what a wake limit counts
@@ -6321,7 +6321,7 @@ model AgentTriggerDelivery {
 }
 
 /// One thread per (trigger, subject) for a `per_subject` internal event whose
-/// source keeps no mapping of its own (docs/standards/internal-events.md â†’
+/// source keeps no mapping of its own (docs/standards/internal-events.md →
 /// "Threads"). Both keys cascade: the mapping means nothing without either.
 model AgentTriggerSubjectThread {
   triggerId  String       @map("trigger_id") @db.Uuid
@@ -6645,7 +6645,7 @@ model AgentTodoStep {
   instructions       String
   status             AgentTodoStepStatus @default(pending)
   note               String?
-  /// `AgentTodoStepProgress` â€” `{ done, total?, failed?, unit? }`, written by
+  /// `AgentTodoStepProgress` — `{ done, total?, failed?, unit? }`, written by
   /// `todo_step_update`; null until a run counts the step's work.
   progress           Json?
   updatedByActorType AgentTodoActorType? @map("updated_by_actor_type")
@@ -6779,7 +6779,7 @@ model WorkflowInstallation {
   samplesCapturedAt       DateTime?                  @map("samples_captured_at")
   resolvedBindings        Json                       @default("{}") @map("resolved_bindings")
   config                  Json                       @default("{}")
-  // W26: overlap policy â€” { limit, onOverlap: skip|queue|parallel }.
+  // W26: overlap policy — { limit, onOverlap: skip|queue|parallel }.
   concurrency             Json                       @default("{}")
   createdByActorType      String                     @map("created_by_actor_type")
   createdByActorId        String                     @map("created_by_actor_id")
@@ -6841,7 +6841,7 @@ model WorkflowRun {
   parentRunId                   String?                        @map("parent_run_id") @db.Uuid
   retriedFromWorkflowRunId      String?                        @map("retried_from_workflow_run_id") @db.Uuid
   retriedByActorType            String?                        @map("retried_by_actor_type")
-  // W25: run origin â€” where the run was asked for. `originMessageId` is the
+  // W25: run origin — where the run was asked for. `originMessageId` is the
   // message that triggered the run (when invoked from a conversation) and
   // `replyRootMessageId` the reply-thread root a result should attach to.
   originChannelId               String?                        @map("origin_channel_id") @db.Uuid
@@ -7102,8 +7102,8 @@ model ToolRegistryEntry {
   toolId           String                  @map("tool_id")
   label            String
   description      String
-  // Spec Â§3.1: `overview` is a required human-readable summary. No DB
-  // default â€” every new row must supply a non-empty value. Pre-reconcile
+  // Spec §3.1: `overview` is a required human-readable summary. No DB
+  // default — every new row must supply a non-empty value. Pre-reconcile
   // rows backfilled with `''` remain legal (NOT NULL is preserved).
   overview         String
   instructions     String                  @default("")
@@ -7123,7 +7123,7 @@ model ToolRegistryEntry {
   baseSearchTerms  String[]                @default([]) @map("base_search_terms")
   allowSearchTerms String[]                @default([]) @map("allow_search_terms")
   // The `{content:'',mergeMode:'append'}` default is implementation-chosen,
-  // not spec-mandated. Spec Â§3.1 only requires that every row carries a
+  // not spec-mandated. Spec §3.1 only requires that every row carries a
   // `basePrompt` object; the empty/append seed keeps backfills cheap.
   basePrompt       Json                    @default("{\"content\": \"\", \"mergeMode\": \"append\"}") @map("base_prompt")
   commonPrompt     Json?                   @map("common_prompt")
@@ -7180,7 +7180,7 @@ model McpCatalogEntry {
   visibility             McpCatalogVisibility @default(private)
   // Admin lock: members cannot install (or re-register the same endpoint as)
   // a locked connector; owners/admins are exempt. Purely an install-time
-  // gate â€” already-installed instances keep working until removed. The flag
+  // gate — already-installed instances keep working until removed. The flag
   // reaches everyone the entry reaches, so on an instance-wide entry
   // (`organizationId: null`) it is the instance administrator's; one
   // organisation locks a shared entry for itself alone with a row in
@@ -7202,14 +7202,14 @@ model McpCatalogEntry {
   createdAt              DateTime             @default(now()) @map("created_at")
   updatedAt              DateTime             @updatedAt @map("updated_at")
 
-  // â”€â”€â”€ App Store presentation + curation â”€â”€â”€
+  // ─── App Store presentation + curation ───
   //
   // `name` is mutable and only unique among *public* entries, so it cannot
   // address an app in a URL. `slug` is the immutable public identity behind
   // `/admin/apps/:slug`: set once at creation, never rewritten by registry sync, and
   // globally unique when present so a deep link survives every rename.
   slug              String?                  @unique
-  /// Curated overrides. Registry sync writes `upstream`, never these â€” that
+  /// Curated overrides. Registry sync writes `upstream`, never these — that
   /// separation is what lets a sync run at any time without clobbering copy a
   /// human wrote. Readers fall back: displayName ?? label.
   displayName       String?                  @map("display_name")
@@ -7227,7 +7227,7 @@ model McpCatalogEntry {
   primaryCategory   McpAppCategory           @default(other) @map("primary_category")
   categories        McpAppCategory[]         @default([])
   tags              String[]                 @default([])
-  /// Curated synonyms â€” how "email" finds Gmail and "issues" finds Linear.
+  /// Curated synonyms — how "email" finds Gmail and "issues" finds Linear.
   aliases           String[]                 @default([])
   trustLevel        McpAppTrustLevel         @default(unknown) @map("trust_level")
   moderationState   McpAppModerationState    @default(discovered) @map("moderation_state")
@@ -7304,7 +7304,7 @@ model McpCatalogEntry {
   @@index([nessieAppKind])
   @@index([endpointKey])
   // registry_name uniqueness is a PARTIAL index (WHERE registry_name IS NOT
-  // NULL) â€” hand-authored connectors leave it null and must stay unconstrained,
+  // NULL) — hand-authored connectors leave it null and must stay unconstrained,
   // which `@@unique` cannot express. Declared in the migration.
   @@map("mcp_catalog_entries")
 }
@@ -7318,7 +7318,7 @@ model McpCatalogEntry {
 /// entries keep using the flag, which already reaches only them. Like the
 /// flag it is an install-time gate: accounts already connected keep working.
 ///
-/// `lockedBy` is the acting person's user id and nothing else â€” a bare
+/// `lockedBy` is the acting person's user id and nothing else — a bare
 /// provenance reference like the entry's own `lockedBy`, resolved to a name
 /// through the people read when shown, never a copied name or email.
 model McpCatalogOrganizationLock {
@@ -7386,9 +7386,9 @@ model McpServerHealth {
   @@map("mcp_server_health")
 }
 
-// â”€â”€â”€ The Agent Store â”€â”€â”€
+// ─── The Agent Store ───
 //
-// docs/plans/2026-10-05-agent-store/03-architecture.md â†’ "Tables".
+// docs/plans/2026-10-05-agent-store/03-architecture.md → "Tables".
 //
 // A listing is a publication: a prepared, checked copy of an agent, stored
 // apart from it, so no read through these rows touches the source agent, its
@@ -7396,7 +7396,7 @@ model McpServerHealth {
 // either: an organisation, a team and a person are referenced by id, and
 // every name is resolved when it is read.
 //
-// Every user id below (`createdByUserId`, `withdrawnByUserId`, â€¦) is a bare
+// Every user id below (`createdByUserId`, `withdrawnByUserId`, …) is a bare
 // provenance reference, like `McpCatalogEntry.createdBy`: the NOT NULL ones
 // cannot SET NULL and RESTRICT would block a legitimate user deletion, and the
 // nullable ones follow suit so one table never mixes the two rules. The source
@@ -7420,7 +7420,7 @@ enum AgentListingStatus {
   removed
 }
 
-/// docs/plans/2026-10-05-agent-store/01-product.md â†’ P3. The first five are
+/// docs/plans/2026-10-05-agent-store/01-product.md → P3. The first five are
 /// open: a listing holds at most one open version (a partial unique index in
 /// the migration), so there is one draft to return to and one thing in review.
 enum AgentListingVersionStatus {
@@ -7466,8 +7466,8 @@ model AgentListing {
   organizationId        String                   @map("organization_id") @db.Uuid
   /// The team the source agent is in.
   teamId                String                   @map("team_id") @db.Uuid
-  /// One listing per agent. Deleting the agent does not withdraw the listing â€”
-  /// the copy does not depend on it â€” but no further version can be made.
+  /// One listing per agent. Deleting the agent does not withdraw the listing —
+  /// the copy does not depend on it — but no further version can be made.
   sourceAgentId         String?                  @unique @map("source_agent_id") @db.Uuid
   createdByUserId       String                   @map("created_by_user_id") @db.Uuid
   status                AgentListingStatus       @default(draft)
@@ -7491,8 +7491,8 @@ model AgentListing {
   /// Set by a super-admin's Remove: every later version waits for review,
   /// whatever its audience.
   requiresReview        Boolean                  @default(false) @map("requires_review")
-  /// Weighted full-text document â€” name A, role and summary B, category C,
-  /// description D â€” maintained by a BEFORE INSERT/UPDATE trigger exactly like
+  /// Weighted full-text document — name A, role and summary B, category C,
+  /// description D — maintained by a BEFORE INSERT/UPDATE trigger exactly like
   /// `McpCatalogEntry.searchVector` (see the migration), never by application
   /// code.
   searchVector          Unsupported("tsvector")? @map("search_vector")
@@ -7542,7 +7542,7 @@ model AgentListingPortrait {
 /// One immutable prepared copy of the agent once published: its configuration
 /// (`AgentSnapshotConfig`) and its items. Numbers are assigned on creation and
 /// never reused. At most one version of a listing is open and at most one is
-/// `published` â€” two partial unique indexes in the migrations, which `@@unique`
+/// `published` — two partial unique indexes in the migrations, which `@@unique`
 /// cannot express; publishing supersedes the old version before it marks the
 /// new one.
 model AgentListingVersion {
@@ -7859,12 +7859,12 @@ model Task {
   teamId                  String?                  @map("team_id") @db.Uuid
   /// The board this task lives on. A board owns its tasks: a project's boards
   /// no longer share one pool, so work created on "Dev" is not also on "Board".
-  /// `null` means the project's default board â€” that is what the
+  /// `null` means the project's default board — that is what the
   /// board-unaware task writers (agent runs, triggers, mailbox)
   /// produce. External sources pin their board; removal explicitly disposes of tickets.
   boardId                 String?                  @map("board_id") @db.Uuid
   iterationId             String?                  @map("iteration_id") @db.Uuid
-  /// `{ "<taskFieldDefinitionId>": <value> }` â€” an absent key is no value.
+  /// `{ "<taskFieldDefinitionId>": <value> }` — an absent key is no value.
   /// One JSONB column rather than an EAV table: the board already reads whole
   /// tasks, and the only server-side filter (a board's select-option clause) is
   /// served by the `tasks_field_values_gin` index.
@@ -7873,7 +7873,7 @@ model Task {
   parentTaskId            String?                  @map("parent_task_id") @db.Uuid
   parentPosition          Int?                     @map("parent_position")
   /// What the ticket is on its home board (`TaskType`); null reads as "No
-  /// type". A type is always its home board's â€” the writer's rule
+  /// type". A type is always its home board's — the writer's rule
   /// (`task-types.ts`), not a foreign key, because a default-board ticket has
   /// no `boardId` to compose one with. `SetNull` is a backstop: deleting a
   /// type re-points its tickets to the chosen replacement first.
@@ -8069,7 +8069,7 @@ model ToolCall {
   kelpiePresentation KelpiePresentation?
 
   // The only reader (agents.ts buildToolCallTimeline) always filters by runId
-  // (plus agentId) and orders by startedAt â€” served by [runId, startedAt]. The
+  // (plus agentId) and orders by startedAt — served by [runId, startedAt]. The
   // standalone [agentId, startedAt] index was unused and dropped in
   // 20260530170400_trigger_index_prune.
   @@index([runId, startedAt])
@@ -8110,7 +8110,7 @@ model QueueJob {
   /// WHERE status IN ('pending','processing') exists in the DB (created in
   /// 20260408000223_phase1_step1_init). Prisma cannot express partial indexes,
   /// so it is managed purely in raw SQL; 20260530170500_recreate_queue_poll_index
-  /// recreates it idempotently. Prisma may still report it as drift â€” this is a
+  /// recreates it idempotently. Prisma may still report it as drift — this is a
   /// known limitation, not a missing index.
   @@map("queue_jobs")
 }
@@ -8133,7 +8133,7 @@ model Executor {
   profiles               ExecutorProfile[]               @default([])
   platformFacts          Json                            @default("{}") @map("platform_facts")
   /// What the daemon last observed about each MCP server its policy names,
-  /// and â€” for Kelpie â€” the browsers it found on that network. A last-observed
+  /// and — for Kelpie — the browsers it found on that network. A last-observed
   /// snapshot, never a current truth: the daemon may be offline and instances
   /// come and go, so each status carries its own observedAt.
   ///
@@ -9092,8 +9092,8 @@ model ExecutorFolderSync {
 }
 
 /// One conflict, quarantine, info or error row a sync daemon reported
-/// (`ConflictReport`), upserted by `(executorId, clientConflictId)`. `open` â†’
-/// `resolving` (a Nessie choice waiting for the daemon) â†’ `resolved`.
+/// (`ConflictReport`), upserted by `(executorId, clientConflictId)`. `open` →
+/// `resolving` (a Nessie choice waiting for the daemon) → `resolved`.
 model ExecutorFolderSyncConflict {
   id               String    @id @default(uuid()) @db.Uuid
   executorId       String    @map("executor_id") @db.Uuid
@@ -9652,7 +9652,7 @@ model ExecutorDaemonChallenge {
   @@map("executor_daemon_challenges")
 }
 
-// â”€â”€â”€ Phase 2 Models â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ─── Phase 2 Models ─────────────────────────────────────────────────────────
 
 model PolicyRule {
   id             String             @id @default(uuid()) @db.Uuid
@@ -9667,7 +9667,7 @@ model PolicyRule {
   /// Stable identity of a rule the default-policy seeder wrote, e.g.
   /// `default:channel:view:allow:*`. NULL for every rule a person authored, so
   /// two hand-written rules may still differ only in `conditions` or
-  /// `priority` â€” which is why uniqueness is over this key and never over the
+  /// `priority` — which is why uniqueness is over this key and never over the
   /// semantic columns. Enforced by the partial unique index
   /// `policy_rules_organization_id_seed_key_key` on
   /// (organization_id, seed_key) WHERE seed_key IS NOT NULL, created in
@@ -9726,7 +9726,7 @@ model ApprovalRequest {
   retiredCredentialId       String?                @map("retired_credential_id") @db.Uuid
   /// Who asked, for the self-approval check. An agent request carries the agent
   /// id; a credential request carries the credential id, never the human it
-  /// acts as â€” otherwise the one person allowed to answer would be refused as
+  /// acts as — otherwise the one person allowed to answer would be refused as
   /// the requester.
   requesterId             String                 @map("requester_id")
   action                  String
@@ -9742,7 +9742,7 @@ model ApprovalRequest {
   /// gate: approval visibility otherwise reaches any member who can read a
   /// public channel, which would let a colleague authorise an email sent in
   /// somebody else's name. Falls back to `requiredApproverRole` when no such
-  /// person resolves â€” an inbound-email run has no requesting user â€” so a
+  /// person resolves — an inbound-email run has no requesting user — so a
   /// request never becomes unanswerable.
   requiredApproverUserId  String?                @map("required_approver_user_id") @db.Uuid
   continuationToken       String                 @map("continuation_token")
@@ -9801,7 +9801,7 @@ model AuditLog {
   // Tamper-evident per-organization SHA-256 hash chain. Nullable: rows written
   // before the chain existed are a pre-chain epoch (both null); the chain starts
   // at the first new row per org (genesis: prevHash = null). See
-  // @nessie/db audit-chain.ts and docs/functionality.md Â§Audit trail.
+  // @nessie/db audit-chain.ts and docs/functionality.md §Audit trail.
   prevHash       String?        @map("prev_hash")
   entryHash      String?        @map("entry_hash")
   organization   Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
@@ -9864,7 +9864,7 @@ model TokenLedgerEvent {
   estimatedCostCurrency String?                @map("estimated_cost_currency")
   /// Which purse paid. `personal_subscription` events are excluded from
   /// pricing resolution and from every organization budget sum by THIS field,
-  /// never by the absence of a pricing profile â€” an owner-authored wildcard
+  /// never by the absence of a pricing profile — an owner-authored wildcard
   /// profile would otherwise price spend the organization never incurred.
   billingSource         InferenceBillingSource @default(ledger) @map("billing_source")
   /// Which link paid, and therefore whose plan. Attribution for these rows is
@@ -9948,7 +9948,7 @@ model Budget {
 // constraint makes "notify at most once per budget per period per kind" atomic
 // and crash-safe: the worker inserts with skipDuplicates and only the first
 // inserter delivers the notification. organizationId carries a real FK that
-// cascades on organization delete â€” unlike token_ledger_events, which is
+// cascades on organization delete — unlike token_ledger_events, which is
 // deliberately FK-free so billing rows outlive the tenant. This is ops
 // telemetry about a budget that is itself org-scoped, so it goes with the org.
 model BudgetAlert {
@@ -9976,7 +9976,7 @@ model BudgetAlert {
 ///
 /// The spend gate reads `token_ledger_events`, which a run only writes when it
 /// records usage. With one instance that made the cap soft; with N instances it
-/// made it meaningless â€” every replica admitting at the same moment saw the
+/// made it meaningless — every replica admitting at the same moment saw the
 /// same pre-run total. Admission in `enforce`/`degrade` mode now takes
 /// `pg_advisory_xact_lock` on the governing budget scope and inserts a row here
 /// inside the same transaction, so the next admitter counts this run's ceiling
@@ -10046,7 +10046,7 @@ enum ConnectorType {
   github
   oauth
   // Hosted agent mailboxes: one event per outbound send and per processed
-  // inbound message â€” never one per protocol command. No cost fields; UOA
+  // inbound message — never one per protocol command. No cost fields; UOA
   // remains the sole commercial authority.
   email
   other
@@ -10097,7 +10097,7 @@ model ConnectorUsageEvent {
   @@map("connector_usage_events")
 }
 
-// Append-only signed-delta ledger of bytes STORED (not transferred â€” that is
+// Append-only signed-delta ledger of bytes STORED (not transferred — that is
 // ConnectorUsageEvent). Each stored file emits a positive delta; each deletion
 // emits a negative one. Current usage for any scope = SUM(delta_bytes) filtered
 // by that scope, which is race-free and self-healing. Written exclusively by
@@ -10128,7 +10128,7 @@ model StorageUsageEvent {
   @@map("storage_usage_events")
 }
 
-// â”€â”€â”€ Memory Models â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ─── Memory Models ──────────────────────────────────────────────────────────
 
 model Thought {
   id             String                       @id @default(uuid()) @db.Uuid
@@ -10148,7 +10148,7 @@ model Thought {
   audienceId   String?              @map("audience_id") @db.Uuid
 
   // Per-agent privacy: when set, only this agent may recall the memory.
-  // Orthogonal to the audience (access) axis â€” the audience still governs
+  // Orthogonal to the audience (access) axis — the audience still governs
   // which users/scopes can access it, so user-access filtering is unchanged.
   privateToAgentId String? @map("private_to_agent_id") @db.Uuid
 
@@ -10228,7 +10228,7 @@ model KnowledgeSpace {
 
   visibility      ThoughtVisibility @default(project)
   // When true, reading follows `visibility` but writing is limited to members +
-  // creator â€” i.e. the "public read-only, private write" mode.
+  // creator — i.e. the "public read-only, private write" mode.
   writeRestricted Boolean           @default(false) @map("write_restricted")
   sensitivityTier SensitivityTier   @default(normal) @map("sensitivity_tier")
   createdBy       String            @map("created_by")
@@ -10253,7 +10253,7 @@ model KnowledgeSpace {
 // Explicit per-space access grants. Used by `private` visibility (who can read)
 // and by `writeRestricted` spaces (who can write). The space creator always has
 // full access regardless of membership.
-// A member row grants one principal â€” a user XOR an agent â€” access to a
+// A member row grants one principal — a user XOR an agent — access to a
 // space. Exactly one of userId/agentId is set (enforced in the service layer;
 // both columns are nullable so either principal kind can be granted).
 model KnowledgeSpaceMember {
@@ -10314,7 +10314,7 @@ model KnowledgePage {
   // The version a person's autosaving editor is still writing into. Later
   // saves of theirs replace it while it stays the newest, unreferenced and
   // inside the quiet window; Publish, leaving the editor or "Name this
-  // versionâ€¦" seal it by clearing this. No foreign key: a replaced version is
+  // version…" seal it by clearing this. No foreign key: a replaced version is
   // deleted and this moves to its successor in the same transaction
   // (`packages/knowledge/src/version-collapse.ts`).
   openVersionId String? @map("open_version_id") @db.Uuid
@@ -10322,7 +10322,7 @@ model KnowledgePage {
   visibility      ThoughtVisibility @default(project)
   sensitivityTier SensitivityTier   @default(normal) @map("sensitivity_tier")
   // Ticket binding: a page carrying taskId is a ticket document. Loose scoping
-  // column like the rest of the envelope (no FK) â€” task deletion archives
+  // column like the rest of the envelope (no FK) — task deletion archives
   // pages at the app layer, it does not cascade here.
   taskId          String?           @map("task_id") @db.Uuid
   createdBy       String            @map("created_by")
@@ -10415,7 +10415,7 @@ model KnowledgePageCreationReceipt {
 }
 
 /// Per spreadsheet page: the live head and the hot snapshot. The canonical
-/// state is the IronCalc workbook itself â€” `hotSnapshot` plus every journal
+/// state is the IronCalc workbook itself — `hotSnapshot` plus every journal
 /// batch after `hotSnapshotSeq` rebuilds it on any replica.
 model SpreadsheetHead {
   pageId               String    @id @map("page_id") @db.Uuid
@@ -10426,7 +10426,7 @@ model SpreadsheetHead {
   /// its xlsx version, because the bitcode format is version-coupled.
   engineVersion        String    @map("engine_version")
   /// `UserModel.toBytes()` at `hotSnapshotSeq`: the fast load path. Never an
-  /// identity â€” serialisation is not byte-stable (see decisions.md).
+  /// identity — serialisation is not byte-stable (see decisions.md).
   hotSnapshot          Bytes     @map("hot_snapshot")
   hotSnapshotSeq       BigInt    @default(0) @map("hot_snapshot_seq")
   /// Latest durable version (xlsx attachment + text projection).
@@ -10451,7 +10451,7 @@ model SpreadsheetHead {
 
 /// The journal, and the total order. `diffs` is the exact `flushSendQueue()`
 /// payload; `summary` is caller-supplied metadata because the bytes cannot be
-/// decoded outside the engine, and is advisory only â€” never an input to an
+/// decoded outside the engine, and is advisory only — never an input to an
 /// authorization decision.
 model SpreadsheetOpBatch {
   id                String              @id @default(uuid()) @db.Uuid
@@ -10485,7 +10485,7 @@ model SpreadsheetOpBatch {
 
 /// One person granted access to one page at one level. For a folder the grant
 /// covers every descendant at read (and write) time through a recursive
-/// ancestor walk, never by copying rows â€” a move inside the owner's space must
+/// ancestor walk, never by copying rows — a move inside the owner's space must
 /// not have to rewrite a grant list. Only pages in the sharer's own personal
 /// space may carry a share; the route enforces that, the schema does not.
 ///
@@ -10957,7 +10957,7 @@ model ThoughtRecall {
   wasReferenced      Boolean                      @default(false) @map("was_referenced")
   /// Superseded by `outcome`; kept as it was and written by nothing in the run pipeline.
   userSignal         String?                      @map("user_signal")
-  /// The run this recall was made for (docs/standards/agent-memories.md â†’ "Use").
+  /// The run this recall was made for (docs/standards/agent-memories.md → "Use").
   runId              String?                      @map("run_id") @db.Uuid
   /// The run used the memory: read it whole or cited it. Once per (run, thought).
   appliedAt          DateTime?                    @map("applied_at") @db.Timestamptz(6)
@@ -11055,7 +11055,7 @@ model Secret {
   name           String
   description    String?
   provider       String?
-  /// Login details a person keeps beside the value (docs/secret-management-spec.md â†’
+  /// Login details a person keeps beside the value (docs/secret-management-spec.md →
   /// "Login details"). Plain metadata, listed with the secret, never sent to the vault.
   userName       String?         @map("user_name")
   webAddress     String?         @map("web_address")
@@ -11066,7 +11066,7 @@ model Secret {
   ownerUoaSubject String? @map("owner_uoa_subject")
   /// Stops every narrower scope overriding this name, the same way a locked
   /// `ScopedSetting` row does (docs/standards/scoped-settings.md). Resolution
-  /// walks organisation â†’ team â†’ project â†’ personal and halts here; a lower
+  /// walks organisation → team → project → personal and halts here; a lower
   /// level still sees the secret, greyed out. Always false at `personal`,
   /// which has nothing below it.
   locked         Boolean         @default(false)
@@ -11088,7 +11088,7 @@ model Secret {
   @@map("secrets")
 }
 
-/// A person's proof of presence for showing secrets (docs/secret-management-spec.md â†’
+/// A person's proof of presence for showing secrets (docs/secret-management-spec.md →
 /// "Showing a secret"). One row per proof, bound to the exact session, person,
 /// organisation and team that gave it; it allows showing values until
 /// `expiresAt`, five minutes after `verifiedAt`. A sign-in-service code waits as
@@ -11195,7 +11195,7 @@ model McpOAuthClient {
   @@map("mcp_oauth_clients")
 }
 
-// â”€â”€â”€ File uploads / attachments (Slack-parity files slice) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ─── File uploads / attachments (Slack-parity files slice) ──────────────────
 // Standalone, relation-free model so the files slice can land additively
 // without editing the User / Message / Organization models. The link to a
 // message is a nullable scalar `messageId` set after upload when the message
@@ -11222,7 +11222,7 @@ model Attachment {
   knowledgePageId    String?  @map("knowledge_page_id") @db.Uuid
   // App-enforced link to a hosted-mailbox email (mirroring messageId). Inbound
   // MIME parts hang off the EmailMessage, never off the compact chat reference
-  // message â€” chat visibility must not become an email attachment's authority.
+  // message — chat visibility must not become an email attachment's authority.
   emailMessageId     String?  @map("email_message_id") @db.Uuid
   /// App-enforced pointer, exactly like `emailMessageId`: a file a Clients
   /// customer sent or a person replied with. Readable by whoever may read the
@@ -11236,7 +11236,7 @@ model Attachment {
   /// Soft removal from a ticket (ticket files only). The bytes stay and the
   /// `taskId` ACL arm keeps serving them; the row is rendered as removed.
   removedAt          DateTime? @map("removed_at")
-  /// The person who removed it â€” the actor's person, or null for an
+  /// The person who removed it — the actor's person, or null for an
   /// unattended agent run (then `removedByAgentId` is set alone).
   removedByUserId    String?   @map("removed_by_user_id") @db.Uuid
   /// Set when an agent removed it as itself (a shared agent in a project
@@ -11258,7 +11258,7 @@ model Attachment {
   /// `sha256:<hex>` of the bytes exactly as stored under `storageKey`, which
   /// never change. Written by a folder-sync upload, which hashed them while
   /// storing, and otherwise the first time folder sync describes the file
-  /// (docs/standards/folder-sync.md â†’ "Kind mapping"); null until then.
+  /// (docs/standards/folder-sync.md → "Kind mapping"); null until then.
   storedSha256       String?   @map("stored_sha256")
   kind               String
   mime               String
@@ -11423,7 +11423,7 @@ model Feedback {
   @@map("feedback")
 }
 
-// â”€â”€â”€ Device-token registry (native push targeting) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ─── Device-token registry (native push targeting) ──────────────────────────
 // One row per native device token. Mobile apps register the *native* APNs/FCM
 // token on every launch. Registering transfers the installation to the current
 // user and organization, so a shared device cannot retain a former person's
@@ -11457,7 +11457,7 @@ model DeviceToken {
   @@map("device_tokens")
 }
 
-// â”€â”€â”€ Web Push subscription registry (browser push targeting) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ─── Web Push subscription registry (browser push targeting) ────────────────
 // One row per tenant/user enrollment of a browser PushSubscription. The admin
 // SPA subscribes via the Push API and POSTs the resulting endpoint + keys here;
 // the worker fans a tenant's enrollment out exactly like device tokens. A
@@ -11483,7 +11483,7 @@ model WebPushSubscription {
   @@map("web_push_subscriptions")
 }
 
-// â”€â”€â”€ Push credentials (platform-global, super-admin only) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ─── Push credentials (platform-global, super-admin only) ───────────────────
 // Non-secret metadata for the Apple APNs / Google FCM credentials that the
 // central push gateway uses. The secret bytes themselves (the `.p8` key, the
 // FCM service-account JSON) live encrypted in `mcp_oauth_secret` via the
@@ -11510,7 +11510,7 @@ enum PushApnsEnvironment {
 // provider call and is provisional: it blocks a concurrent claimant, but a
 // later claimant takes it over once it is stale, because a process killed
 // between the claim and the send must not silence the notification forever.
-// `sent` is written only after a provider accepted, and is permanent â€” that is
+// `sent` is written only after a provider accepted, and is permanent — that is
 // the state that makes a duplicate impossible. A send that definitively failed
 // has no state at all: its row is deleted, so the next redelivery genuinely
 // retries. See `worker/src/control/push-send-claim.ts`.
@@ -11556,19 +11556,19 @@ model PushDelivery {
   @@map("push_deliveries")
 }
 
-// â”€â”€â”€ Exactly-once push claims (the duplicate-send guard) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ─── Exactly-once push claims (the duplicate-send guard) ────────────────────
 // `push_deliveries` above is an outcome LOG: it is written after a provider
 // answers, it has no unique key, and it is pruned on ops' own horizon. It
 // therefore cannot decide whether a send already happened, so a redelivered
-// dispatch job â€” a dropped ack during a drain, a lock expiry, a nack-and-retry
-// â€” used to notify the same device twice (horizontal-scaling audit 5.13).
+// dispatch job — a dropped ack during a drain, a lock expiry, a nack-and-retry
+// — used to notify the same device twice (horizontal-scaling audit 5.13).
 //
 // One row here is inserted BEFORE any provider call. The unique
 // `(organization_id, notification_key, endpoint_key)` makes exactly one caller
 // the sender; every later claimant loses the insert and skips the send while
 // the job still succeeds. `notification_key` is the notification's own durable
-// identity (`push:message:<id>`, `push:attention:<alertId>`) â€” never a clock
-// reading â€” and matches the enqueue idempotency key one-for-one, so the two
+// identity (`push:message:<id>`, `push:attention:<alertId>`) — never a clock
+// reading — and matches the enqueue idempotency key one-for-one, so the two
 // layers together give at-most-once per (notification, endpoint).
 // `endpoint_key` is a SHA-256 over the transport + device token / subscription
 // endpoint, so the credential itself is never copied into this table and the
@@ -11581,7 +11581,7 @@ model PushSendClaim {
   provider        PushProvider
   state           PushSendClaimState @default(sending)
   // Set on every claim and on every stale take-over, so it is the age of the
-  // CURRENT attempt â€” both the stale horizon and the reaper read it.
+  // CURRENT attempt — both the stale horizon and the reaper read it.
   claimedAt       DateTime           @default(now()) @map("claimed_at")
   organization    Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
@@ -11592,10 +11592,10 @@ model PushSendClaim {
   @@map("push_send_claims")
 }
 
-// â”€â”€â”€ Individual Communications Connectors â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ─── Individual Communications Connectors ───────────────────────────────────
 // Per-user connections to Slack / Google (Gmail) / Microsoft (Teams+Outlook).
 // The connector layer only authenticates, retrieves, syncs, and normalizes into
-// one shared event model â€” it holds no business intelligence. Tokens live in a
+// one shared event model — it holds no business intelligence. Tokens live in a
 // separate credential table (never shipped to the browser); ingestion is
 // idempotent on the deterministic canonical key
 // `provider:tenantId:conversationId:messageId` with explicit edit-versioning;
@@ -11635,7 +11635,7 @@ enum CommsSubscriptionStatus {
 }
 
 /// A single user's authenticated connection to one external communications
-/// provider tenant. Scoped to the organization AND the owning user â€” a
+/// provider tenant. Scoped to the organization AND the owning user — a
 /// connection is never shared across a team. The unique key makes
 /// re-connecting the same provider account idempotent.
 model CommsConnection {
@@ -11660,7 +11660,7 @@ model CommsConnection {
   /// (docs/standards/capability-health-alerts.md).
   healthReason           String?               @map("health_reason")
   healthRevision         Int                   @default(0) @map("health_revision")
-  /// What the provider ACTUALLY granted, read from the token response â€” never
+  /// What the provider ACTUALLY granted, read from the token response — never
   /// what was requested. Google's consent screen lets a person un-tick
   /// individual scopes, so this is the only truthful account of the grant and
   /// every capability check reads it.
@@ -11669,8 +11669,8 @@ model CommsConnection {
   /// "asked for, declined" instead of an indistinguishable "not granted";
   /// it is never an authority for what the connection may do.
   requestedCapabilities  Json                  @default("[]") @map("requested_capabilities")
-  /// Capability ids blocked locally. Google cannot partially revoke a grant â€”
-  /// /revoke kills all of it â€” so this is how a person removes one capability
+  /// Capability ids blocked locally. Google cannot partially revoke a grant —
+  /// /revoke kills all of it — so this is how a person removes one capability
   /// without disconnecting. Enforced at the credential chokepoint, not in the
   /// UI, because the underlying Google scope is still live.
   disabledCapabilities   Json                  @default("[]") @map("disabled_capabilities")
@@ -11772,8 +11772,8 @@ model GmailMailboxAgentAccess {
 /// a Gmail draft stays mutable through the chat card's Edit button, through
 /// Gmail itself, and through another run, so hashing `{draftId}` would let an
 /// approved send deliver something nobody approved. `contentFingerprint` is
-/// re-read and compared on every send path â€” the agent tool and the human Send
-/// button alike â€” and it is also where the conditional `draft â†’ sending â†’ sent`
+/// re-read and compared on every send path — the agent tool and the human Send
+/// button alike — and it is also where the conditional `draft → sending → sent`
 /// claim lives, so a double click or a retried job cannot send twice.
 model GmailDraftAction {
   id                 String                @id @default(uuid()) @db.Uuid
@@ -11800,7 +11800,7 @@ model GmailDraftAction {
   sendAfter          DateTime?             @map("send_after")
   /// Exact content confirmed by a direct human Send before publishing an undo hold.
   heldHumanSendFingerprint String? @map("held_human_send_fingerprint")
-  /// Set when a dispatcher claims the row (`sending â†’ dispatching`). Cleared
+  /// Set when a dispatcher claims the row (`sending → dispatching`). Cleared
   /// on every terminal transition. A stale dispatch becomes
   /// `delivery_unknown`, never a second provider call.
   claimedAt          DateTime?             @map("claimed_at")
@@ -11834,7 +11834,7 @@ enum GmailDraftActionState {
   sending
   /// Atomically claimed by a dispatcher (the API's immediate send or the
   /// worker's send sweep) ahead of the provider call. The flip
-  /// `sending â†’ dispatching` is the cross-worker ownership claim, so two
+  /// `sending → dispatching` is the cross-worker ownership claim, so two
   /// worker replicas can never both pass it and send the same email twice.
   dispatching
   /// Gmail may have accepted a create or send whose response was lost. It is
@@ -11854,7 +11854,7 @@ enum GmailDraftActionState {
 /// account owner. Gmail always requires its own exact human Send decision.
 /// How a grant behaves. `always` sends whenever the owner asks; `judged` has
 /// the assistant weigh each action against the owner's own written boundary
-/// and ask when it is unsure. There is deliberately no "deny" outcome â€” the
+/// and ask when it is unsure. There is deliberately no "deny" outcome — the
 /// assistant never silently refuses on somebody's behalf, so anything outside
 /// the boundary becomes a question rather than a rejection.
 enum SendAuthorizationMode {
@@ -11887,10 +11887,10 @@ model SendAuthorizationGrant {
   mode            SendAuthorizationMode @default(always)
   /// The owner's boundary, in their own words. Judged by a model on every
   /// action, never parsed: a rule builder with keyword fields could not honour
-  /// a boundary written in Czech about mail written in Slovak. Owner-private â€”
+  /// a boundary written in Czech about mail written in Slovak. Owner-private —
   /// it is read through an owner-gated route and never leaves in metadata.
   boundary        String?
-  /// Running shape, so the settings row can say "12 sent Â· 3 asked you".
+  /// Running shape, so the settings row can say "12 sent · 3 asked you".
   decidedCount    Int                   @default(0) @map("decided_count")
   askedCount      Int                   @default(0) @map("asked_count")
   lastDecidedAt   DateTime?             @map("last_decided_at")
@@ -12079,18 +12079,18 @@ model CommsSubscription {
 /// atomic upsert-increment makes multi-replica counting safe. Rows are
 /// deleted once their window has passed (probabilistic cleanup per hit), so
 /// the table stays bounded by active keys per window. `keyHash` is a SHA-256
-/// of the caller identity (IP or user id) â€” raw IPs are never persisted.
+/// of the caller identity (IP or user id) — raw IPs are never persisted.
 /// The install's owner-bootstrap token, shared by every API replica.
 ///
 /// Single row by construction: `id` is always `singleton`, so the primary key
-/// is what stops a second token from existing â€” the
+/// is what stops a second token from existing — the
 /// `nessie:bootstrap-initialization` advisory lock every writer takes only
 /// decides which replica performs the write. Minted when the install has no
 /// users, replaced when it expires unconsumed, and burned by a conditional
 /// UPDATE inside the same transaction that creates the owner.
 ///
 /// The token is stored RAW rather than hashed, deliberately. Every replica
-/// prints the whole setup URL â€” token included â€” to its own log at boot, so a
+/// prints the whole setup URL — token included — to its own log at boot, so a
 /// hash would protect nothing an operator's logs do not already hold; the
 /// install has zero users for as long as the row is usable, so there is no
 /// account to escalate into; and the row lives fifteen minutes and is consumed
@@ -12123,7 +12123,7 @@ model RateLimitBucket {
 // Live Data Dashboards (docs/plans/2026-08-13-live-data-dashboards/overview.md)
 //
 // Tenancy note: `organizationId` carries a real FK on the two roots (Dashboard,
-// DashboardDataSource) and is a denormalized plain column on their children â€”
+// DashboardDataSource) and is a denormalized plain column on their children —
 // the same shape the Thought/KnowledgePage envelope uses for its loose scope
 // columns. Children cascade through their parent, and every by-id read still
 // filters on organizationId (never a bare findUnique on a caller-supplied id).
@@ -12153,7 +12153,7 @@ enum DashboardGrantLevel {
 }
 
 /// `delegated`: fetched under the source authority's credential and visible to
-/// the dashboard's audience â€” the confirmed model for external APIs, because a
+/// the dashboard's audience — the confirmed model for external APIs, because a
 /// third-party service cannot evaluate a Nessie viewer. `viewer` is reserved
 /// for future in-process adapters where per-viewer entitlement IS expressible.
 enum DashboardAccessMode {
@@ -12161,8 +12161,8 @@ enum DashboardAccessMode {
   viewer
 }
 
-/// A dashboard lives in a project. It had five possible homes â€” organization,
-/// project, team, channel, personal â€” each with its own nullable scope column
+/// A dashboard lives in a project. It had five possible homes — organization,
+/// project, team, channel, personal — each with its own nullable scope column
 /// and a CHECK constraint pairing the two, because a row claiming one home
 /// while carrying another's id would read as one audience in the UI and
 /// another in an entitlement query. One home removes the pairing problem
@@ -12175,9 +12175,9 @@ model Dashboard {
 
   title        String
   description  String?
-  /// DashboardLayout â€” per-breakpoint rects (lg/md/sm), validated on write.
+  /// DashboardLayout — per-breakpoint rects (lg/md/sm), validated on write.
   layout       Json    @default("{\"lg\":[],\"md\":[],\"sm\":[]}")
-  /// DashboardPresentation â€” bounded filters, insights and source-note display.
+  /// DashboardPresentation — bounded filters, insights and source-note display.
   presentation Json    @default("{\"filters\":[],\"insights\":[],\"attributions\":[],\"style\":\"standard\"}")
   /// Optimistic concurrency: a stale editor loses rather than silently
   /// overwriting an agent that moved a widget a second ago.
@@ -12227,7 +12227,7 @@ model DashboardDataSource {
   queryParams Json?   @map("query_params")
 
   /// Server-minted `secret_dashboard_*` reference. Never returned by any read
-  /// API and never accepted from a client â€” write-only, including for agents.
+  /// API and never accepted from a client — write-only, including for agents.
   credentialRef    String? @map("credential_ref")
   credentialMode   String? @map("credential_mode")
   credentialHeader String? @map("credential_header")
@@ -12238,7 +12238,7 @@ model DashboardDataSource {
 
   /// JMESPath, compiled at write through the shared sandboxed evaluator.
   transform     String?
-  /// Declared [{ key, label, type, nullable }] â€” rows carrying anything else
+  /// Declared [{ key, label, type, nullable }] — rows carrying anything else
   /// fail the refresh rather than being persisted "just in case".
   outputColumns Json    @map("output_columns")
 
@@ -12338,7 +12338,7 @@ model DashboardWidget {
   /// untrusted, and one no current reader accepts renders inert.
   spec          Json
 
-  /// "Agents can't change this widget" â€” enforced server-side, not by asking.
+  /// "Agents can't change this widget" — enforced server-side, not by asking.
   lockedAt DateTime? @map("locked_at")
 
   createdAt DateTime @default(now()) @map("created_at")
@@ -12353,7 +12353,7 @@ model DashboardWidget {
 }
 
 /// A frozen moment: spec, binding and the exact dataset pinned together.
-/// `widgetId` is a loose column deliberately â€” a snapshot outlives the widget
+/// `widgetId` is a loose column deliberately — a snapshot outlives the widget
 /// it came from, because it has already been quoted into a message or a page.
 model DashboardWidgetSnapshot {
   id             String @id @default(uuid()) @db.Uuid
@@ -12368,7 +12368,7 @@ model DashboardWidgetSnapshot {
 
   takenByType    DashboardAuthorType @map("taken_by_type")
   takenById      String              @map("taken_by_id")
-  /// "Captured under Alice's API access" â€” delegation stays visible on the
+  /// "Captured under Alice's API access" — delegation stays visible on the
   /// frozen copy, because that is where it travels furthest from its origin.
   authorityLabel String?             @map("authority_label")
   createdAt      DateTime            @default(now()) @map("created_at")
@@ -12379,7 +12379,7 @@ model DashboardWidgetSnapshot {
   @@map("dashboard_widget_snapshots")
 }
 
-/// Append-only. A version captures STRUCTURE, never data â€” data has its own
+/// Append-only. A version captures STRUCTURE, never data — data has its own
 /// immutable lineage in datasets and snapshots. Restore appends a new version.
 model DashboardVersion {
   id             String @id @default(uuid()) @db.Uuid
@@ -12470,13 +12470,13 @@ model DashboardEmbedPlacement {
   @@map("dashboard_embed_placements")
 }
 
-// â”€â”€ Hosted agent mailboxes (docs/plans/2026-09-02-agent-email.md, Model B) â”€â”€â”€
+// ── Hosted agent mailboxes (docs/plans/2026-09-02-agent-email.md, Model B) ───
 //
 // Amazon SES is integrated directly, so the deployment's own account sends and
 // receives and an address is unique per deployment. Emails are their own store,
 // NOT Message rows: delivery state, MIME identity and external participants are
 // not a chat thread's semantics. Each mailbox keeps one backing channel
-// (ChannelSystemType.agent_email) with one Thread per EmailConversation â€” that
+// (ChannelSystemType.agent_email) with one Thread per EmailConversation — that
 // thread is the operations room where runs, approval gates and human discussion
 // live, while the mail itself stays here.
 
@@ -12484,7 +12484,7 @@ enum MailboxTransportSecurity {
   /// Encrypted from the first byte (IMAPS 993 / SMTPS 465).
   tls
   /// Plaintext then upgraded. The client refuses to continue if the server
-  /// does not offer the upgrade â€” a missing STARTTLS is a downgrade, not a
+  /// does not offer the upgrade — a missing STARTTLS is a downgrade, not a
   /// fallback, and the password would otherwise go out in the clear.
   starttls
 }
@@ -12503,7 +12503,7 @@ enum AgentMailboxStatus {
 
 /// What an agent may do with its mailbox without a human in the loop.
 /// P1 ships the column, the PATCH route and the control; P2 unlocks the two
-/// non-default values behind the structural floors in the plan's Â§3.6.
+/// non-default values behind the structural floors in the plan's §3.6.
 enum AgentMailboxSendPolicy {
   approval
   auto_reply
@@ -12525,7 +12525,7 @@ enum EmailMessageClassification {
 
 /// Outbound lifecycle. `sending` is a claim, not a state anyone rests in:
 /// a worker death between SES accept and the local write resolves to
-/// `delivery_unknown`, which is surfaced and NEVER auto-retried â€” a retry is a
+/// `delivery_unknown`, which is surfaced and NEVER auto-retried — a retry is a
 /// duplicate email.
 enum EmailDeliveryState {
   queued
@@ -12555,7 +12555,7 @@ model AgentMailbox {
   /// Authorized enabling principal and existing UOA assertion references;
   /// revalidated before provider work, never derived from a correspondent.
   inferenceOrigin Json?                  @map("inference_origin")
-  // Full, lowercased address. Unique per deployment â€” deleting a mailbox
+  // Full, lowercased address. Unique per deployment — deleting a mailbox
   // retires the address permanently (retiredAt set, row kept read-only) so a
   // recycled local part can never inherit an old correspondent's trust.
   address         String                 @unique
@@ -12581,7 +12581,7 @@ model AgentMailbox {
   agent         Agent               @relation(fields: [agentId], references: [id], onDelete: Cascade)
   domain        EmailDomain?        @relation(fields: [domainId], references: [id], onDelete: SetNull)
   // Restrict, not Cascade: the backing channel is created with the mailbox and
-  // is not independently disposable â€” deleting it would take the whole
+  // is not independently disposable — deleting it would take the whole
   // correspondence with it. Mailbox deletion removes the pair in order.
   channel       Channel             @relation(fields: [channelId], references: [id], onDelete: Restrict)
   conversations EmailConversation[]
@@ -12705,10 +12705,10 @@ model EmailMessage {
   receiptId          String?                    @unique @map("receipt_id")
   // Outbound idempotency key: `{runId}:{toolCallId}`, the same identity the
   // approval machinery uses. A replayed run re-issues the same tool call, and
-  // without this each replay inserted another queued row â€” two rows claim
+  // without this each replay inserted another queued row — two rows claim
   // independently and the recipient gets two copies, which cannot be undone.
   sendKey            String?                    @unique @map("send_key")
-  // Raw MIME staging reference in the inbound bucket (transport staging only â€”
+  // Raw MIME staging reference in the inbound bucket (transport staging only —
   // every durable byte goes through FileService).
   s3ObjectKey        String?                    @map("s3_object_key")
   rfcMessageId       String                     @map("rfc_message_id")
@@ -12758,7 +12758,7 @@ model EmailMessage {
 
   @@index([folder, spamExpiresAt])
   @@index([conversationId, occurredAt])
-  // Threading lookup (In-Reply-To / References resolution) â€” an index, never a
+  // Threading lookup (In-Reply-To / References resolution) — an index, never a
   // uniqueness claim: a forged or duplicated Message-ID must degrade to a new
   // conversation, not drop or mis-merge a message.
   @@index([mailboxId, rfcMessageId])
@@ -12782,7 +12782,7 @@ model EmailSuppression {
   @@map("email_suppressions")
 }
 
-// â”€â”€â”€ Calling the Personal Assistant with live voice â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ─── Calling the Personal Assistant with live voice ─────────────────────────
 // The API brokers a one-use Gemini Live credential from Ledger; audio then
 // flows directly between the client and Google. These rows are the durable
 // state that survives the socket: what was minted, for whom, under which UOA
@@ -12831,7 +12831,7 @@ model VoiceInstallation {
 ///
 /// The Expo shell's rule is that the native app never sees an authenticated
 /// Nessie session. A CallKit call outlives the WebView, so the native side
-/// needs its own â€” narrowed to the voice routes, and backed by server state so
+/// needs its own — narrowed to the voice routes, and backed by server state so
 /// every request can recheck revocation exactly as an ordinary session does.
 /// Only the token's digest is stored; `sessionId` binds it to the sign-in it
 /// came from, so it cannot outlive that.
@@ -12842,7 +12842,7 @@ model VoiceDeviceCredential {
   installationId String    @map("installation_id") @db.Uuid
   tokenHash      String    @unique @map("token_hash")
   sessionId      String    @map("session_id")
-  /// The tenant scope the WebView held when it provisioned this device â€” cost
+  /// The tenant scope the WebView held when it provisioned this device — cost
   /// attribution is scoped by project/team, so the phone must carry the same.
   projectId      String    @map("project_id") @db.Uuid
   teamId         String    @map("team_id") @db.Uuid
@@ -12867,7 +12867,7 @@ model VoiceDeviceCredential {
 /// `id` is call-scoped and survives credential rotation: a 30-minute Gemini
 /// credential is replaced in place (`ledgerSessionId` moves, `rotationCount`
 /// increments) so one call keeps one usage stream and one transcript slot.
-/// The UOA tuple is captured at mint and re-used to sign every later relay â€”
+/// The UOA tuple is captured at mint and re-used to sign every later relay —
 /// never re-read from ambient request context, which could have drifted to
 /// another team mid-call.
 model VoiceSession {
@@ -12901,7 +12901,7 @@ model VoiceSession {
   /// Highest usage sequence accepted by Ledger. Reports arrive in order and a
   /// replayed or stale sequence is refused rather than double-counted.
   lastUsageSequence Int     @default(0) @map("last_usage_sequence")
-  /// False once the call ends without its final usage report landing â€” spend
+  /// False once the call ends without its final usage report landing — spend
   /// nobody can attribute, which must be visible rather than silently final.
   usageComplete     Boolean @default(false) @map("usage_complete")
 
@@ -12922,7 +12922,7 @@ model VoiceSession {
   @@map("voice_sessions")
 }
 
-// â”€â”€â”€ Personal model subscriptions â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ─── Personal model subscriptions ─────────────────────────────────────────
 // A person links their own consumer AI subscription (Kimi, GLM, and later
 // OpenAI Codex / xAI Grok) and the agents THEY own run on it. Token values
 // never live here: they are held by the deployment's vault under a dedicated,
@@ -12947,7 +12947,7 @@ enum ModelSubscriptionStatus {
 
 /// Why a subscription is not healthy. Typed because the remedy differs:
 /// `needs_reauthorization` is a button (relink), everything else is an edit or
-/// a wait. Mirrors the trigger-health discipline â€” the transition owns the
+/// a wait. Mirrors the trigger-health discipline — the transition owns the
 /// alert, and the reason is persisted so a surface can explain without parsing
 /// a message string.
 enum ModelSubscriptionHealthReason {
@@ -12971,7 +12971,7 @@ enum InferenceBillingSource {
 }
 
 /// One person's link to one account at one subscription provider. Scoped to
-/// the organization AND the user â€” never shared across a team. Several
+/// the organization AND the user — never shared across a team. Several
 /// accounts per provider are allowed (work + personal), which is why
 /// `providerAccountId` is part of the natural key and why an agent points at a
 /// subscription by id rather than by provider string.
@@ -12986,7 +12986,7 @@ model ModelSubscription {
   /// of an API key for key-based adapters). Proves the same account came back
   /// on relink; an account mismatch is refused rather than silently re-pointed.
   providerAccountId String                        @map("provider_account_id")
-  /// Human label for the account picker â€” an email or masked key suffix. Never
+  /// Human label for the account picker — an email or masked key suffix. Never
   /// a credential.
   accountLabel      String?                       @map("account_label")
   /// Monotonic credential generation. Every rotation bumps it; a failure
@@ -13013,7 +13013,7 @@ model ModelSubscription {
   organization Organization                 @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   /// Tenancy at the storage boundary, exactly as `Agent.ownerUserId` does it:
   /// the owner must be a member of THIS organization. It does not prove the
-  /// membership is live â€” every read re-derives `deactivatedAt: null`.
+  /// membership is live — every read re-derives `deactivatedAt: null`.
   owner User? @relation("ModelSubscriptionOwner", fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "model_subscriptions_user_id_fkey")
 
   @@unique([organizationId, id, userId])
@@ -13042,7 +13042,7 @@ model ModelSubscriptionModelRestriction {
 /// `docs/secret-management-spec.md` bars new secret-capture flows from putting
 /// values in PostgreSQL, so the token bundle lives in the vault and this row
 /// records where. `expiresAt` is an advisory copy for cheap "refresh soon"
-/// queries â€” the vault bundle is the truth.
+/// queries — the vault bundle is the truth.
 model ModelSubscriptionCredential {
   id              String    @id @default(uuid()) @db.Uuid
   subscriptionId  String    @unique @map("subscription_id") @db.Uuid
@@ -13077,7 +13077,7 @@ model ModelSubscriptionVaultTombstone {
 }
 
 /// One-shot OAuth / device-code flow state. Flow state is not a durable secret
-/// value â€” it is single-use and expires in minutes â€” so it follows the standing
+/// value — it is single-use and expires in minutes — so it follows the standing
 /// `comms_oauth_states` / `mcp_oauth_states` pattern. `pollLeaseUntil` is what
 /// stops several tabs or replicas from each polling the provider.
 model ModelSubscriptionAuthState {
@@ -13100,23 +13100,23 @@ model ModelSubscriptionAuthState {
 /// Which account pays for, and can replay, the browsers opened through this
 /// connection. Decided by the surface that accepted the key (owner-only org
 /// settings vs a member's own connections page), never inferred from the key
-/// itself â€” Browserbase authenticates by API key only and its keys carry no
+/// itself — Browserbase authenticates by API key only and its keys carry no
 /// personal-vs-company signal.
 /// A setting resolved across three scopes: organisation, team, person.
 ///
-/// Cascading resolution was already bespoke four times over here â€” budgets
+/// Cascading resolution was already bespoke four times over here — budgets
 /// resolve most-specific-first, policy rules run a seven-level chain
 /// deny-first, `Team.callProvider` is a bare column with no organisation
 /// default, and the cloud browser resolved organisation-first with the
 /// ordering hardcoded. This is the one store behind all of it.
 ///
-/// Resolution walks organisation â†’ team â†’ user and takes the most specific
+/// Resolution walks organisation → team → user and takes the most specific
 /// value, stopping at the first level marked `locked`: a lock is how an
 /// ancestor says "this is the answer for everyone below". The level that
 /// locked it is carried out to the surface, so a control a person cannot
 /// change is greyed with the reason rather than silently ignoring their edit.
 ///
-/// Structurally the hierarchy is Organisation â†’ Project â†’ Team, and budgets
+/// Structurally the hierarchy is Organisation → Project → Team, and budgets
 /// cascade through all three. Settings deliberately expose only the three
 /// scopes people work in; adding a project tier later is a scope value and a
 /// resolver step, not a redesign.
@@ -13133,7 +13133,7 @@ model ScopedSetting {
   /// Dotted, e.g. `calls.provider`, `browser.connection`.
   key            String
   /// The value chosen at this level. NULL means the row expresses only a lock
-  /// â€” "whatever resolves above here is what everyone below uses" â€” which is
+  /// — "whatever resolves above here is what everyone below uses" — which is
   /// how a setting whose value lives in its own table (the cloud browser's
   /// credential rows) is still governed by one cascade.
   value          Json?
@@ -13151,11 +13151,11 @@ model ScopedSetting {
   team         Team?               @relation("ScopedSettingTeam", fields: [teamId], references: [id], onDelete: Cascade)
   /// Tenancy at the storage boundary, the `Agent.ownerMembership` precedent: a
   /// user-scoped row's owner must be a member of THIS organization. It does
-  /// not prove the membership is live â€” readers re-derive that.
+  /// not prove the membership is live — readers re-derive that.
   owner User? @relation("ScopedSettingOwner", fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "scoped_settings_user_id_fkey")
 
   @@index([organizationId, key])
-  /// ONE ROW PER LEVEL PER KEY, and it is already enforced â€” by three PARTIAL
+  /// ONE ROW PER LEVEL PER KEY, and it is already enforced — by three PARTIAL
   /// unique indexes created in 20260903130000_scoped_settings, one per scope:
   /// `scoped_settings_org_scope_key` (organization_id, key) WHERE
   /// scope='organization', `scoped_settings_team_scope_key` (team_id, key)
@@ -13168,11 +13168,11 @@ model ScopedSetting {
   /// not use them and Postgres treats NULLs as distinct, which a plain
   /// `@@unique` across the five columns would not survive. Prisma cannot
   /// express a partial unique index, so they are raw SQL and this comment is
-  /// where they are visible from the schema â€” read it before concluding, as an
+  /// where they are visible from the schema — read it before concluding, as an
   /// audit once did, that nothing constrains this table.
   ///
   /// The indexes make a duplicate impossible; they do NOT make a concurrent
-  /// write correct on their own â€” the loser of a find-then-create race gets a
+  /// write correct on their own — the loser of a find-then-create race gets a
   /// unique violation instead of updating the winner's row. That is what the
   /// per-target advisory lock in `writeScopedSetting` is for.
   @@map("scoped_settings")
@@ -13183,7 +13183,7 @@ model ScopedSetting {
 ///
 /// It sits above the `ScopedSetting` cascade rather than in it, because every
 /// `ScopedSetting` row carries an organisation and the installation has none.
-/// The one key today is `inference.modelTiers` â€” the default model levels every
+/// The one key today is `inference.modelTiers` — the default model levels every
 /// organisation starts from (docs/plans/2026-10-05-agent-setup-modes.md); a
 /// `locked` row ends the walk there, as a lock does at any level.
 model InstallationSetting {
@@ -13480,7 +13480,7 @@ enum CloudBrowserConnectionStatus {
 }
 
 /// A remote resource's lifecycle, not a boolean. A create that times out may
-/// still have produced a paid session at Browserbase (`allocating` â€” the
+/// still have produced a paid session at Browserbase (`allocating` — the
 /// reconciler's problem), and `active` may only clear once Browserbase has
 /// confirmed termination, because two sessions on one context make websites
 /// force logouts.
@@ -13538,7 +13538,7 @@ model CloudBrowserConnection {
   organization Organization?       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   /// Tenancy at the storage boundary, the `Agent.ownerMembership` precedent:
   /// a user-scoped connection's owner must be a member of THIS organization.
-  /// It does not prove the membership is live â€” readers re-derive that.
+  /// It does not prove the membership is live — readers re-derive that.
   owner User? @relation("CloudBrowserConnectionOwner", fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "cloud_browser_connections_user_id_fkey")
   /// Teams carry no organization_id of their own (tenancy runs through their
   /// project), so this FK proves the team exists and the service re-checks
@@ -13667,7 +13667,7 @@ model CloudBrowserSession {
   status CloudBrowserSessionStatus @default(allocating)
 
   /// The owner's cross-origin write gate as the worker's `OriginGateState`,
-  /// serialised â€” which origins hold cookies, whether this owner has visited
+  /// serialised — which origins hold cookies, whether this owner has visited
   /// one (its "has visited a signed-in site" flag), and the page it is on.
   originGate       Json?   @map("origin_gate")
   /// The owner's tabs: the opaque handle of each, by CDP target id. A target
@@ -13692,7 +13692,7 @@ model CloudBrowserSession {
   expiresAt  DateTime  @map("expires_at")
   startedAt  DateTime  @default(now()) @map("started_at")
   endedAt    DateTime? @map("ended_at")
-  /// `run_terminal` | `tool` | `reaper` | `viewer_done` | â€¦ â€” which writer
+  /// `run_terminal` | `tool` | `reaper` | `viewer_done` | … — which writer
   /// ended this owner's use, for diagnosing leaks.
   releasedBy String?   @map("released_by")
   lastError  String?   @map("last_error")
@@ -13720,7 +13720,7 @@ enum AgentBrowserStatus {
   active
   tombstoned
   /// Claimed by a reconciler that is deleting the Browserbase context behind
-  /// the row. A conditional `tombstoned â†’ deleting` update is what makes the
+  /// the row. A conditional `tombstoned → deleting` update is what makes the
   /// delete single-writer across replicas (horizontal-scaling audit 5.10);
   /// the reconciler puts the row back to `tombstoned` if the provider call
   /// fails, so a transient error is retried on the next sweep rather than
@@ -13756,7 +13756,7 @@ model BrowserCookieImport {
   /// a system-managed agent's per-user jar being seeded from a shared channel.
   threadId       String                   @map("thread_id") @db.Uuid
   /// The team whose personal store receives the cookies, resolved from the
-  /// thread and the person's selected team when the import is offered â€” the
+  /// thread and the person's selected team when the import is offered — the
   /// executor's upload carries no selected team. NULL only on an offer made
   /// before stores belonged to teams, which the upload refuses.
   teamId         String?                  @map("team_id") @db.Uuid
@@ -13814,7 +13814,7 @@ model AgentBrowser {
   /// Load-bearing: a Browserbase context belongs to the account that created
   /// it, so a browser is only usable through its own connection. When an
   /// organisation subscribes after personal connections were in use, the
-  /// agent starts a fresh browser rather than migrating â€” one login per
+  /// agent starts a fresh browser rather than migrating — one login per
   /// service again, which the UI says out loud.
   connectionId         String  @map("connection_id") @db.Uuid
   /// Whose personal session this is. The person, not an agent, owns the jar:
@@ -13860,8 +13860,8 @@ model AgentBrowser {
   @@map("agent_browsers")
 }
 
-/// The tabs an agent left in a session â€” what it is on, and what that looked
-/// like â€” kept after the live browser that opened them is gone.
+/// The tabs an agent left in a session — what it is on, and what that looked
+/// like — kept after the live browser that opened them is gone.
 ///
 /// Keyed by owner and session: in a team session every agent has its own set,
 /// and no agent ever reads another's. Rewritten as a set on every capture
@@ -13870,7 +13870,7 @@ model AgentBrowser {
 /// screenshot lives in the row rather than as an attachment on purpose: it is
 /// the product's own snapshot for its own screen, overwritten a few times a
 /// session and bounded by the tab count, not a person's file that needs a
-/// quota, a thumbnail and a message to hang off. It is small by construction â€”
+/// quota, a thumbnail and a message to hang off. It is small by construction —
 /// a JPEG scaled to fit a thumbnail column (`agent-browser-tabs.ts`).
 model AgentBrowserTab {
   id             String @id @default(uuid()) @db.Uuid
@@ -13918,12 +13918,12 @@ model AgentBrowserLogin {
   organizationId String   @map("organization_id") @db.Uuid
   agentBrowserId String   @map("agent_browser_id") @db.Uuid
   userId         String   @map("user_id") @db.Uuid
-  /// Display metadata the person confirmed at handoff ("Google â€” a@b.c"),
+  /// Display metadata the person confirmed at handoff ("Google — a@b.c"),
   /// never parsed out of page content.
   serviceHint    String   @map("service_hint")
   /// When the signer (`userId`) confirmed that this login is usable by every
-  /// agent in the team. Required for a login in a team session â€” team
-  /// membership alone is not that consent â€” and NULL in a personal store.
+  /// agent in the team. Required for a login in a team session — team
+  /// membership alone is not that consent — and NULL in a personal store.
   teamShareConfirmedAt DateTime? @map("team_share_confirmed_at")
   createdAt      DateTime @default(now()) @map("created_at")
   /// When this person last entered sign-ins here: the latest time they took
@@ -13944,7 +13944,7 @@ model AgentBrowserLogin {
 /// A password a person typed on a secure-entry card, sealed until the worker
 /// enters it into a password field on `origin` (`browser_secret_fill`). No
 /// model ever holds it: the card press writes it, and exactly two code paths
-/// open it â€” the fill and the scrub (`@nessie/browser-cloud` `secure-entry.ts`).
+/// open it — the fill and the scrub (`@nessie/browser-cloud` `secure-entry.ts`).
 /// Design: docs/plans/2026-10-05-finance-agent/handoff-and-secure-entry.md.
 model BrowserSecretFill {
   id                String    @id @default(uuid()) @db.Uuid
@@ -13979,9 +13979,9 @@ model BrowserSecretFill {
   @@map("browser_secret_fills")
 }
 
-/// SMTP/IMAP mailbox connections â€” agent email Model A, where the provider
+/// SMTP/IMAP mailbox connections — agent email Model A, where the provider
 /// holds the mail and Nessie holds only the credential and the audit trail.
-/// Design: docs/plans/2026-09-02-agent-email.md Â§2.2.
+/// Design: docs/plans/2026-09-02-agent-email.md §2.2.
 ///
 /// Scope is "which of the two owner columns is set", enforced by a CHECK rather
 /// than mirrored in an enum: a `scope` column beside the ids would be a second
@@ -13989,8 +13989,8 @@ model BrowserSecretFill {
 /// person's own mailbox; a team-scope one is a shared mailbox an owner or admin
 /// connected for a team.
 ///
-/// IMAP is all-or-nothing â€” whoever holds the password reads everything and
-/// sends as the mailbox â€” so there is deliberately no capability catalog here.
+/// IMAP is all-or-nothing — whoever holds the password reads everything and
+/// sends as the mailbox — so there is deliberately no capability catalog here.
 /// One connection is one honest `mailbox.full` grant, and which agents may use
 /// it is decided per pair in `mailbox_connection_agent_access`.
 model MailboxConnection {
@@ -14146,7 +14146,7 @@ model MailboxConnectionAgentAccess {
 /// One tool call inside a voice conversation.
 ///
 /// Gemini retries a tool call it did not see answered, and a retry must not
-/// run the work twice â€” so the provider's own call id is the claim, with the
+/// run the work twice — so the provider's own call id is the claim, with the
 /// argument hash beside it: a replay carrying different arguments is a
 /// different action wearing the same id and is refused rather than served
 /// from cache.
@@ -14174,7 +14174,7 @@ model VoiceToolCall {
 //
 // Nessie holds the POLICY (which domain, which teams, DNS proof, audit); UOA
 // still holds the MEMBERSHIP and authorizes every write. Nothing here stores a
-// person's email, name or avatar â€” `uoaSub` is the only identifier persisted,
+// person's email, name or avatar — `uoaSub` is the only identifier persisted,
 // per docs/standards/team-model.md.
 // ---------------------------------------------------------------------------
 
@@ -14191,7 +14191,7 @@ model AutomaticMembershipDomain {
   organizationId       String                          @map("organization_id") @db.Uuid
   // Normalised at claim time: lowercase, punycode/ASCII, no trailing dot.
   // Every DNS lookup and every match is built from THIS value and never from
-  // raw admin input â€” UTS-46 folds confusable forms into ASCII, so checking
+  // raw admin input — UTS-46 folds confusable forms into ASCII, so checking
   // one string and using another is a check-vs-use mismatch.
   domain               String
   status               AutomaticMembershipDomainStatus @default(pending)
@@ -14231,7 +14231,7 @@ model AutomaticMembershipRule {
   id           String  @id @default(uuid()) @db.Uuid
   domainId     String  @map("domain_id") @db.Uuid
   teamId       String  @map("team_id") @db.Uuid
-  // Which surface authored it â€” presentation and audit only. The permission
+  // Which surface authored it — presentation and audit only. The permission
   // check is always re-derived from the caller, never read from this column.
   createdScope String  @map("created_scope")
   enabled      Boolean @default(true)
@@ -14239,7 +14239,7 @@ model AutomaticMembershipRule {
   // The principal every grant from this rule acts as. A fresh 60-second
   // org-scoped subject assertion is minted for this subject on every call, so
   // UOA re-resolves their live organisation membership and role each time.
-  // That is the authorization â€” Nessie never writes membership itself and
+  // That is the authorization — Nessie never writes membership itself and
   // never falls back to backend mode.
   authorizedByUoaSub     String   @map("authorized_by_uoa_sub")
   authorizedAssuranceCredentialId String? @map("authorized_assurance_credential_id") @db.Uuid
@@ -14251,7 +14251,7 @@ model AutomaticMembershipRule {
   authorizedAt           DateTime @map("authorized_at")
   // docs/standards/capability-health-alerts.md: an assertion that stops
   // verifying becomes a state that names its remedy, alerted once per
-  // revision, recovered explicitly â€” never auto-healed at login.
+  // revision, recovered explicitly — never auto-healed at login.
   healthState            String   @default("ok") @map("health_state")
   healthReason           String?  @map("health_reason")
   healthRevision         Int      @default(0) @map("health_revision")
@@ -14270,7 +14270,7 @@ model AutomaticMembershipRule {
   @@map("automatic_membership_rules")
 }
 
-// The idempotency ledger: one row per (rule, person). This â€” not the queue â€”
+// The idempotency ledger: one row per (rule, person). This — not the queue —
 // is what makes retries, duplicate sign-ins, overlapping rules and concurrent
 // logins free. The row is COMMITTED before the upstream call, so a second
 // worker sees it and skips instead of blocking on an open transaction that is
@@ -14316,7 +14316,7 @@ model AutomaticMembershipReconciliation {
   // Monotonic per-run counter, the sole source of this run's queue idempotency
   // keys. Never reset: `attempts` is, and reusing a key silently enqueues
   // nothing because the queue's unique index on `idempotency_key` is permanent
-  // and its insert is ON CONFLICT DO NOTHING â€” which stalls the run for good.
+  // and its insert is ON CONFLICT DO NOTHING — which stalls the run for good.
   step                   Int       @default(0)
   // The principal each batch mints its assertion for, so authorization is
   // re-resolved upstream on every batch rather than assumed from the start.
@@ -14343,7 +14343,7 @@ model AutomaticMembershipReconciliation {
 /// may publish" is a rule this codebase enforces for its own agents by refusing
 /// an agent actor outright. A pairing-time checkbox was the wrong shape for it:
 /// it decided, once and for ninety days, a question the product asks per
-/// document everywhere else â€” and it decided it before the document existed.
+/// document everywhere else — and it decided it before the document existed.
 /// `nessie_doc_publish` now opens the same `knowledge.page.publish` approval
 /// `kb_publish_request` does, pinned to the person who approved the pairing.
 /// One rule, one vocabulary, one Approvals page.
@@ -14449,7 +14449,7 @@ model AgentOAuthClient {
 /// prints the short `userCode`, and polls. Through the authorization-code grant
 /// the program's browser lands on the consent screen with the request's id.
 /// Either way a signed-in human sees which program is asking and for what, and
-/// approves â€” which is the only way a credential is ever minted. Nothing here
+/// approves — which is the only way a credential is ever minted. Nothing here
 /// creates access from nothing: the credential inherits the approving person's
 /// entitlements, so a person has to choose to lend them.
 model AgentAuthorizationRequest {
@@ -14483,11 +14483,11 @@ model AgentAuthorizationRequest {
   authorizationCodeHash      String?   @unique @map("authorization_code_hash")
   authorizationCodeExpiresAt DateTime? @map("authorization_code_expires_at")
   /// The credential the code was exchanged for. A code presented a second time
-  /// revokes it (OAuth 2.1 Â§4.1.3): somebody else holds a copy of that code.
+  /// revokes it (OAuth 2.1 §4.1.3): somebody else holds a copy of that code.
   credentialId               String?   @map("credential_id") @db.Uuid
 
   /// What the agent calls itself, for the approval screen. Untrusted display
-  /// text â€” it is whatever the client sent.
+  /// text — it is whatever the client sent.
   clientName      String             @map("client_name")
   requestedScopes AgentAccessScope[] @map("requested_scopes")
 
@@ -14521,7 +14521,7 @@ model AgentAuthorizationRequest {
   mailboxes      AgentAuthorizationMailbox[]
 
   /// Further teams the approver chose and the approval has not recorded yet,
-  /// as `[{ organizationRef, teamRef }]` â€” `teamRef` is the id the team picker showed
+  /// as `[{ organizationRef, teamRef }]` — `teamRef` is the id the team picker showed
   /// (a UOA team id for an UnlikeOtherAI team). Each is recorded only from a
   /// real session in that team; see `AgentAuthorizationTeam`.
   pendingTeams Json? @map("pending_teams")
@@ -14552,7 +14552,7 @@ model AgentAuthorizationTeam {
 }
 
 /// A refresh token an agent credential has rotated away from. Kept until the credential ends so a
-/// copied token is recognised however late it is replayed (RFC 9700 Â§4.14.2): within 120 seconds it
+/// copied token is recognised however late it is replayed (RFC 9700 §4.14.2): within 120 seconds it
 /// gets the same successor back (a client whose response was lost); after that it revokes the
 /// connection. The successor pair is sealed under the at-rest key ring and is only kept for the
 /// leeway window.
@@ -14572,7 +14572,7 @@ model AgentRefreshTokenRetirement {
 
 /// A scoped, revocable credential an agent presents to the MCP endpoint.
 ///
-/// Mirrors `VoiceDeviceCredential` deliberately â€” that is this codebase's
+/// Mirrors `VoiceDeviceCredential` deliberately — that is this codebase's
 /// answer to "a non-browser client needs a scoped, revocable credential", and a
 /// second shape would be a second thing to reason about. The differences are
 /// that this one carries MCP scopes and is minted by a human approval rather
@@ -14612,7 +14612,7 @@ model AgentAccessCredential {
   tokenVersion Int @map("token_version")
 
   /// The approving human's UOA workspace, captured while a real session
-  /// existed â€” a `UoaSessionIdentity`.
+  /// existed — a `UoaSessionIdentity`.
   ///
   /// A credential has no session, and work an agent starts can outlive the
   /// call: creating a document enqueues an embedding job, and on a signing
@@ -14659,7 +14659,7 @@ model AgentAccessCredential {
 /// A further team a credential works in, beyond `AgentAccessCredential.teamId`.
 ///
 /// Each call names one team and runs entirely inside it, with that team's own
-/// project and UOA identity â€” the team stays the data boundary per call, and a
+/// project and UOA identity — the team stays the data boundary per call, and a
 /// connection is simply allowed into more than one.
 model AgentAccessCredentialTeam {
   credentialId String   @map("credential_id") @db.Uuid
@@ -15097,8 +15097,8 @@ enum CommsServiceRequestStatus {
 /// (`20260929130100_comms_meta_channels`), because Prisma cannot express them:
 /// the partial unique index `comms_endpoints_meta_single_owner` on
 /// (provider, external_account_id) for a `facebook` or `instagram` endpoint
-/// that is not `disconnected` â€” one owner per Page or Instagram account per
-/// deployment â€” and the CHECK `comms_endpoints_one_credential_link_chk`, which
+/// that is not `disconnected` — one owner per Page or Instagram account per
+/// deployment — and the CHECK `comms_endpoints_one_credential_link_chk`, which
 /// allows `mailboxConnectionId` or `metaPageConnectionId`, never both.
 model CommsEndpoint {
   salesEvidence SalesRelationshipEvidenceEndpoint[]
@@ -15745,7 +15745,7 @@ model CommsConversation {
 /// One person's read marker on a Clients conversation: the arrival time of
 /// the newest message their last open of it could see. An inbound message
 /// that arrived after it is unread for them; with no marker every inbound
-/// message is (docs/plans/2026-09-28-comms/inbox.md Â§2, Â§6). Written only by a
+/// message is (docs/plans/2026-09-28-comms/inbox.md §2, §6). Written only by a
 /// person opening the conversation, never by an agent run.
 model CommsConversationRead {
   conversationId String   @map("conversation_id") @db.Uuid
@@ -15844,8 +15844,8 @@ model CommsMessage {
   deliveredAt        DateTime?         @map("delivered_at")
   readAt             DateTime?         @map("read_at")
   /// What arrived beside the text, in order: `CommsStoredAttachmentSchema`
-  /// entries â€” a kind, and once its bytes are kept the `Attachment` linked by
-  /// `commsMessageId` (`[{ "kind": "image", "attachmentId": "â€¦" }]`).
+  /// entries — a kind, and once its bytes are kept the `Attachment` linked by
+  /// `commsMessageId` (`[{ "kind": "image", "attachmentId": "…" }]`).
   attachmentSummary  Json?             @map("attachment_summary") @db.JsonB
   /// MIME Cc headers on shared email; source transport evidence for review.
   ccAddresses        Json?             @map("cc_addresses") @db.JsonB
@@ -15974,7 +15974,7 @@ model CommsMetaPageCredential {
 ///
 /// The CHECK `comms_meta_comments_send_chk` lives only in the migration
 /// (`20260929141000_comms_meta_comments`): a Nessie-sent reply (`sendKey`) is
-/// the account's own and names who wrote it â€” its agent, or its person.
+/// the account's own and names who wrote it — its agent, or its person.
 model CommsMetaComment {
   id                String    @id @default(uuid()) @db.Uuid
   organizationId    String    @map("organization_id") @db.Uuid
@@ -16044,8 +16044,8 @@ model CommsMetaConnectSession {
 /// Which agent may work on which channel, and how far it may go alone.
 ///
 /// The partial unique index `comms_endpoint_agent_access_one_responder` on
-/// (endpoint_id) WHERE mode IN ('draft', 'auto') â€” at most one responder per
-/// channel â€” lives only in the migration (`20260929130100_comms_meta_channels`),
+/// (endpoint_id) WHERE mode IN ('draft', 'auto') — at most one responder per
+/// channel — lives only in the migration (`20260929130100_comms_meta_channels`),
 /// because Prisma cannot express a partial index.
 model CommsEndpointAgentAccess {
   /// Original authorizer reference for this saved decision; legacy null is never reconstructed.
@@ -16105,7 +16105,7 @@ model CommsQuestion {
   @@map("comms_questions")
 }
 
-/// One thing a customer may ask a channel to do â€” "Book a table" â€” defined by
+/// One thing a customer may ask a channel to do — "Book a table" — defined by
 /// a channel manager: the steps, the typed fields a customer supplies and the
 /// one capability its run may use (docs/standards/clients-services.md). The
 /// JSON columns are `CommsServiceFieldsSchema`, `CommsServiceCapabilitySchema`
@@ -16241,7 +16241,7 @@ model CommsRecordEntry {
   wakeKickoffMessageId String?           @unique @map("wake_kickoff_message_id") @db.Uuid
   /// The person whose Approve applied a `stage` or `follow_up` entry.
   appliedByUserId      String?           @map("applied_by_user_id") @db.Uuid
-  /// A structural code (`cancelled`, `expired`, `unknown_stage`, `no_record`, â€¦), never customer text.
+  /// A structural code (`cancelled`, `expired`, `unknown_stage`, `no_record`, …), never customer text.
   failureReason        String?           @map("failure_reason")
   /// A `stage` or `follow_up` entry's client record (`ClientTaskReference`), frozen when it was proposed.
   clientRecordRef      Json?             @map("client_record_ref") @db.JsonB
@@ -16262,7 +16262,7 @@ model CommsRecordEntry {
 }
 
 /// What one inbound customer message's screening found
-/// (docs/standards/clients-records.md â†’ "Screening"). It only ever tightens:
+/// (docs/standards/clients-records.md → "Screening"). It only ever tightens:
 /// a finished verdict other than a confident `ordinary` turns an automatic
 /// reply into a draft and refuses that message's `stage` and `follow_up`.
 enum CommsScreeningVerdict {
@@ -16285,7 +16285,7 @@ model CommsMessageScreening {
   verdict        CommsScreeningVerdict?
   /// The decision model's probability for `verdict`; null for a structural finding.
   probability    Float?
-  /// The structural detectors that fired (`enc.zero-width`, â€¦).
+  /// The structural detectors that fired (`enc.zero-width`, …).
   findings       String[]               @default([])
   rubricVersion  Int                    @map("rubric_version")
   attempts       Int                    @default(0)
@@ -16437,7 +16437,7 @@ enum CommsContactAssignmentKind {
 // Deletes that reach a contact through a cascade (its organisation or team)
 // take its identities with them, so the self-reference and the identity
 // reference are NO ACTION, declared DEFERRABLE INITIALLY DEFERRED in the
-// migration â€” checked at commit, once the delete's cascades have run â€” rather
+// migration — checked at commit, once the delete's cascades have run — rather
 // than RESTRICT, which would refuse the organisation's own delete.
 model CommsContact {
   salesRelationships SalesRelationship[]
@@ -16597,11 +16597,11 @@ model CommsContactIdentity {
   providerScope  String                @default("") @map("provider_scope")
   senderKey      String                @map("sender_key")
   senderLabel    String?               @map("sender_label")
-  nameKey        String?               @map("name_key") // folded senderLabel, suggestions.md Â§1.1
+  nameKey        String?               @map("name_key") // folded senderLabel, suggestions.md §1.1
   handle         String? // instagram username, lower-cased
   firstSeenAt    DateTime              @map("first_seen_at")
   lastSeenAt     DateTime              @map("last_seen_at")
-  judgedAt       DateTime?             @map("judged_at") // shortlist walked, suggestions.md Â§6.4
+  judgedAt       DateTime?             @map("judged_at") // shortlist walked, suggestions.md §6.4
   createdAt      DateTime              @default(now()) @map("created_at")
 
   organization  Organization               @relation(fields: [organizationId], references: [id], onDelete: Cascade)
@@ -16918,7 +16918,7 @@ model CommsCustomerImportRow {
 // a copy of the person.
 /// One rule lives only in the migration, because Prisma cannot express it:
 /// the unique index `comms_contact_lists_team_name_key` on
-/// (team_id, lower(name)) â€” one list of a name per team, letter case aside.
+/// (team_id, lower(name)) — one list of a name per team, letter case aside.
 model CommsContactList {
   id              String   @id @default(uuid()) @db.Uuid
   organizationId  String   @map("organization_id") @db.Uuid
@@ -17630,7 +17630,7 @@ model NewsletterAsset {
 
 /// A signup form a team puts on its website or shares as a link: whoever
 /// fills it joins one contact list, after confirming their address
-/// (docs/standards/newsletter.md â†’ "Signup forms").
+/// (docs/standards/newsletter.md → "Signup forms").
 model NewsletterSignupForm {
   id                 String   @id @default(uuid()) @db.Uuid
   organizationId     String   @map("organization_id") @db.Uuid
@@ -17656,7 +17656,7 @@ model NewsletterSignupForm {
   redirectUrl        String?  @map("redirect_url")
   /// Whether the team's managed challenge stands before the button.
   challenge          Boolean  @default(false)
-  /// Whether the installed form is listed under Clients â€º Channels; off by default.
+  /// Whether the installed form is listed under Clients › Channels; off by default.
   channel            Boolean  @default(false)
   /// Where the snippet has run on a real page: first and last seen, and up to twenty origins newest first.
   installedFirstSeenAt DateTime? @map("installed_first_seen_at")
@@ -17807,7 +17807,7 @@ model NewsletterSubscriberAlertDelivery {
 }
 
 /// A team's reusable short message: named merge fields and one variant per
-/// channel and language (docs/standards/outreach.md â†’ "Templates").
+/// channel and language (docs/standards/outreach.md → "Templates").
 model MessageTemplate {
   id              String    @id @default(uuid()) @db.Uuid
   organizationId  String    @map("organization_id") @db.Uuid
@@ -17847,7 +17847,7 @@ model MessageTemplateVariant {
   language           String
   /// Email only.
   subject            String?
-  /// "{{first_name}}, â€¦"; an SMS body is at most 1,600 characters.
+  /// "{{first_name}}, …"; an SMS body is at most 1,600 characters.
   body               String
   revision           Int       @default(1)
   /// not_required | draft | submitted | approved | rejected | paused | disabled
@@ -18029,7 +18029,7 @@ model OutreachSendAuthorityEpoch {
 model OutreachSettings {
   teamId                String   @id @map("team_id") @db.Uuid
   organizationId        String   @map("organization_id") @db.Uuid
-  /// Language tag â†’ the opt-out line a marketing text ends with.
+  /// Language tag → the opt-out line a marketing text ends with.
   smsOptOutLine         Json     @default("{}") @map("sms_opt_out_line") @db.JsonB
   maxRecipientsPerBatch Int      @default(500) @map("max_recipients_per_batch")
   createdAt             DateTime @default(now()) @map("created_at")
@@ -18328,7 +18328,7 @@ model ContactForm {
   redirectUrl          String?   @map("redirect_url")
   /// Whether the team's managed challenge stands before the button.
   challenge            Boolean   @default(false)
-  /// Whether the installed form is listed under Clients â€º Channels; on by default.
+  /// Whether the installed form is listed under Clients › Channels; on by default.
   channel              Boolean   @default(true)
   /// Where the snippet has run on a real page: first and last seen, and up to twenty origins in the order first seen.
   installedFirstSeenAt DateTime? @map("installed_first_seen_at")
@@ -18632,7 +18632,7 @@ model MailboxSignatureSetting {
   mailboxId      String   @map("mailbox_id") @db.Uuid
   /// Null follows the organisation's default.
   enabled        Boolean?
-  /// person | agent â€” whose details an autonomous agent reply carries.
+  /// person | agent — whose details an autonomous agent reply carries.
   agentIdentity  String   @default("agent") @map("agent_identity")
   contactUserId  String?  @map("contact_user_id") @db.Uuid
   agentSubtitle  String?  @map("agent_subtitle")
@@ -18795,7 +18795,7 @@ model ExecutorSessionAction {
   state String @default("pending")
   code String?
   /// An `answer`'s request; one open (`pending` or `accepted`) answer per
-  /// request â€” a partial unique index, last rebuilt in
+  /// request — a partial unique index, last rebuilt in
   /// `20261107000300_executor_session_answer_uncertain_release`.
   requestId String? @map("request_id")
   /// A secret answer's value and a masked question's answers, sealed apart

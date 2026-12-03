@@ -53,10 +53,19 @@ export const ProjectDirectoryPage = () => {
       <PageBody>
         {received.isError ? <p role="alert">{t('boardSharing.unavailable')}</p> : null}
         {received.data?.length && !received.isError ? <Section title={t('boardSharing.received')}>
-          <DataTable expandable={false} rowActionLabel={board => projectBoardName(board, t)} columns={[{ key: 'board', header: t('taskDialog.board'), render: board => projectBoardName(board, t) },
-            { key: 'access', header: t('boardSharing.access'), render: board => t(board.access === 'write' ? 'boardSharing.write' : 'boardSharing.read') }]}
-            label={t('boardSharing.received')} rows={received.data} rowKey={board => board.id}
-            onRowClick={board => void navigate(`/projects/shared-boards/${board.id}`)} />
+          <DataTable
+            expandable={false}
+            rowActionLabel={board => projectBoardName(board, t)}
+            columns={[
+              { key: 'board', header: t('taskDialog.board'), render: board => projectBoardName(board, t) },
+              { key: 'access', header: t('boardSharing.access'),
+                render: board => t(board.access === 'write' ? 'boardSharing.write' : 'boardSharing.read') },
+            ]}
+            label={t('boardSharing.received')}
+            rows={received.data}
+            rowKey={board => board.id}
+            onRowClick={board => void navigate(`/projects/shared-boards/${board.id}`)}
+          />
         </Section> : null}
         <QueryState
           errorLabel={t('directory.error')}

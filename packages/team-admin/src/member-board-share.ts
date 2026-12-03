@@ -7,14 +7,26 @@ import { canActorEditProjectBoards } from './resource-authority.js'
 type Destination = { externalOrgId: string; externalTeamId: string; organizationId: string; teamId: string }
 
 /** The caller has just qualified the destination through the person's current UOA directory. */
-export const saveMemberBoardShare = async (db: PrismaClient, actor: AuthorizedActionContext,
-  projectId: string, boardId: string, target: Destination, access: ResourceShareAccess | null, previousAccess: ResourceShareAccess | null) => {
+export const saveMemberBoardShare = async (
+  db: PrismaClient,
+  actor: AuthorizedActionContext,
+  projectId: string,
+  boardId: string,
+  target: Destination,
+  access: ResourceShareAccess | null,
+  previousAccess: ResourceShareAccess | null,
+) => {
   const identity = actor.actionContext.uoaIdentity
   if (!identity || actor.actor.actorType !== 'user' || target.teamId === actor.tenant.teamId) return false
-  return db.$transaction(async tx => {
+  return db.$transaction(async (tx) => {
     const member = await consumeActorHumanAuthority(tx, actor)
-    if (!actor.tenant.teamId || member.status !== 'allowed' || member.entitlements.kind !== 'uoa'
-      || !member.entitlements.teamIds.includes(actor.tenant.teamId)) return false
+    if (
+      !actor.tenant.teamId ||
+      member.status !== 'allowed' ||
+      member.entitlements.kind !== 'uoa' ||
+      !member.entitlements.teamIds.includes(actor.tenant.teamId)
+    )
+      return false
     const canEdit = await canActorEditProjectBoards(tx, actor, projectId)
     // Serialise changes of mode, revocation and new grants with board removal.
     const [source] = await tx.$queryRaw<{ id: string }[]>(Prisma.sql`
@@ -31,34 +43,89 @@ export const saveMemberBoardShare = async (db: PrismaClient, actor: AuthorizedAc
     `)
     if (!source || !actor.tenant.teamId) return false
     if (access === 'write' && !canEdit) return false
-    const prior = await tx.resourceShare.findFirst({ where: { scope: 'board', boardId,
-      recipientTeamId: target.teamId, status: { in: ['pending', 'active'] } } })
-    if (prior && (!prior.memberManaged || prior.health !== 'healthy' || prior.status !== 'active')) return false
+    const prior = await tx.resourceShare.findFirst({
+      where: {
+        scope: 'board',
+        boardId,
+        recipientTeamId: target.teamId,
+        status: { in: ['pending', 'active'] },
+      },
+    })
+    if (prior && (!prior.memberManaged || prior.health !== 'healthy' || prior.status !== 'active'))
+      return false
     if ((prior?.effectiveAccess ?? null) === access) return true
     if ((prior?.effectiveAccess ?? null) !== previousAccess) return false
-    await tx.boardSharePublication.upsert({ where: { boardId }, update: {},
-      create: { boardId, projectId, sourceOrganizationId: actor.tenant.organizationId } })
+    await tx.boardSharePublication.upsert({
+      where: { boardId },
+      update: {},
+      create: { boardId, projectId, sourceOrganizationId: actor.tenant.organizationId },
+    })
     const revision = (prior?.revision ?? 0) + 1
     const now = new Date()
     const row = prior
-      ? await tx.resourceShare.update({ where: { id: prior.id, revision: prior.revision },
-        data: access ? { revision, effectiveRevision: revision, proposedRevision: revision, proposedAccess: access, effectiveAccess: access }
-          : { revision, status: 'revoked', revokedAt: now, revokedByActingOrgRef: identity.organizationId, revokedBySubject: identity.subject },
-        select: RESOURCE_SHARE_AUDIT_SELECT })
-      : await tx.resourceShare.create({ data: { memberManaged: true, scope: 'board', boardId, targetBoardId: boardId, projectId,
-        sourceOrganizationId: actor.tenant.organizationId, sourceTeamId: actor.tenant.teamId,
-        sourceExternalOrgId: identity.organizationId, sourceExternalTeamId: identity.teamId,
-        recipientOrganizationId: target.organizationId, recipientTeamId: target.teamId,
-        recipientExternalOrgId: target.externalOrgId, recipientExternalTeamId: target.externalTeamId,
-        proposedAccess: access!, effectiveAccess: access!, effectiveRevision: revision, status: 'active',
-        createdBySubject: identity.subject, createdByActingOrgRef: identity.organizationId,
-        acceptedBySubject: identity.subject, acceptedByActingOrgRef: target.externalOrgId, acceptedAt: now,
-      }, select: RESOURCE_SHARE_AUDIT_SELECT })
-    await writeResourceShareLifecycleAudit(tx, row, 'board.sharing.updated', {
-      actorId: actor.actor.actorId, actorOrganizationRef: identity.organizationId, actorSubject: identity.subject,
-      requestId: actor.actionContext.requestId,
-    }, actor.actionContext.requestId, { previousAccess: prior?.effectiveAccess ?? null,
-      previousStatus: prior?.status ?? null, reasonCode: access ? 'member_shared_board' : 'member_revoked_board' })
+      ? await tx.resourceShare.update({
+          where: { id: prior.id, revision: prior.revision },
+          data: access
+            ? {
+                revision,
+                effectiveRevision: revision,
+                proposedRevision: revision,
+                proposedAccess: access,
+                effectiveAccess: access,
+              }
+            : {
+                revision,
+                status: 'revoked',
+                revokedAt: now,
+                revokedByActingOrgRef: identity.organizationId,
+                revokedBySubject: identity.subject,
+              },
+          select: RESOURCE_SHARE_AUDIT_SELECT,
+        })
+      : await tx.resourceShare.create({
+          data: {
+            memberManaged: true,
+            scope: 'board',
+            boardId,
+            targetBoardId: boardId,
+            projectId,
+            sourceOrganizationId: actor.tenant.organizationId,
+            sourceTeamId: actor.tenant.teamId,
+            sourceExternalOrgId: identity.organizationId,
+            sourceExternalTeamId: identity.teamId,
+            recipientOrganizationId: target.organizationId,
+            recipientTeamId: target.teamId,
+            recipientExternalOrgId: target.externalOrgId,
+            recipientExternalTeamId: target.externalTeamId,
+            proposedAccess: access!,
+            effectiveAccess: access!,
+            effectiveRevision: revision,
+            status: 'active',
+            createdBySubject: identity.subject,
+            createdByActingOrgRef: identity.organizationId,
+            acceptedBySubject: identity.subject,
+            acceptedByActingOrgRef: target.externalOrgId,
+            acceptedAt: now,
+          },
+          select: RESOURCE_SHARE_AUDIT_SELECT,
+        })
+    await writeResourceShareLifecycleAudit(
+      tx,
+      row,
+      'board.sharing.updated',
+      {
+        actorId: actor.actor.actorId,
+        actorOrganizationRef: identity.organizationId,
+        actorSubject: identity.subject,
+        requestId: actor.actionContext.requestId,
+      },
+      actor.actionContext.requestId,
+      {
+        previousAccess: prior?.effectiveAccess ?? null,
+        previousStatus: prior?.status ?? null,
+        reasonCode: access ? 'member_shared_board' : 'member_revoked_board',
+      },
+    )
     return true
   })
 }
