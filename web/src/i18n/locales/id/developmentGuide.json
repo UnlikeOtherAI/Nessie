@@ -19,7 +19,8 @@
       "Pasang <strong>Nessie Computer</strong> di Mac, PC, atau mesin Linux tempat pekerjaan seharusnya berjalan, dan hubungkan ke tim Anda. <setup>Panduan penyiapan</setup> menjelaskan langkah-langkahnya.",
       "Pasang dan masuk ke asisten pengodean yang ingin Anda gunakan oleh agen — Claude Code, Codex, atau alat baris perintah lain — di komputer itu, dengan akun yang sama dengan tempat Nessie Computer berjalan. Di macOS dan Linux, sesi terminal juga memerlukan tmux.",
       "Di Nessie Computer pada komputer itu, buka <strong>Akses</strong> dan tambahkan folder proyek di bawah <strong>Folder</strong>. Claude Code, Codex, dan T3 Code boleh langsung berjalan; program lain akan bertanya kepada Anda terlebih dahulu di komputer.",
-      "Miliki proyek dengan papan untuk pekerjaan tersebut. Anggota mana pun dari proyek dapat mengubah pengaturan papannya."
+      "Miliki proyek dengan papan untuk pekerjaan tersebut. Anggota mana pun dari proyek dapat mengubah pengaturan papannya.",
+      "Saat mengonfigurasi sesi pemrograman, jangan tentukan jumlah sesi atau durasi giliran jika Anda tidak ingin membatasinya. Konfigurasi lama tetap menggunakan batas yang telah disetujui hingga Anda menerapkan ulang konfigurasi tersebut."
     ]
   },
   "repositories": {

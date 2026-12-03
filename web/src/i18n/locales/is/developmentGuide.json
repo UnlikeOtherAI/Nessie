@@ -19,7 +19,8 @@
       "Settu upp <strong>Nessie Computer</strong> á Mac-, PC- eða Linux-tölvunni sem vinnan á að keyra á, og tengdu hana við teymið þitt. <setup>Uppsetningarleiðbeiningarnar</setup> fara yfir það.",
       "Settu upp og skráðu þig inn í forritunaraðstoðarmennina sem þú vilt að umboðsmenn noti — Claude Code, Codex eða annað skipanalínuverkfæri — á þeirri tölvu, undir sama reikningi og Nessie Computer keyrir sem. Á macOS og Linux þurfa skautsetur einnig tmux.",
       "Í Nessie Computer á þeirri tölvu skaltu opna <strong>Aðgang</strong> og bæta möppu verkefnisins við undir <strong>Möppur</strong>. Claude Code, Codex og T3 Code mega keyra strax; önnur forrit spyrja þig fyrst á tölvunni.",
-      "Vertu með verkefni með borði fyrir vinnuna. Hver meðlimur verkefnisins getur breytt stillingum borðsins."
+      "Vertu með verkefni með borði fyrir vinnuna. Hver meðlimur verkefnisins getur breytt stillingum borðsins.",
+      "Þegar þú stillir forritunarlotur geturðu sleppt fjölda lota eða lengd umferðar ef þú vilt ekki setja viðkomandi mörk. Samþykkt mörk í eldri stillingum gilda þar til þú virkjar stillingarnar aftur."
     ]
   },
   "repositories": {

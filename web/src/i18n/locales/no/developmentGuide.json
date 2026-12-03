@@ -19,7 +19,8 @@
       "Installer <strong>Nessie Computer</strong> på Mac-, PC- eller Linux-maskinen arbeidet skal kjøre på, og koble den til teamet ditt. <setup>Veiledningen for oppsett</setup> gjennomgår det.",
       "Installer og logg inn i kodeassistentene du vil at agenter skal bruke – Claude Code, Codex eller et annet kommandolinjeverktøy – på den maskinen, under samme konto som Nessie Computer kjører som. På macOS og Linux trenger terminaløkter også tmux.",
       "I Nessie Computer på den maskinen åpner du <strong>Tilgang</strong> og legger til prosjektets mappe under <strong>Mapper</strong>. Claude Code, Codex og T3 Code kan kjøre med én gang; alle andre programmer spør deg på maskinen først.",
-      "Ha et prosjekt med en tavle for arbeidet. Alle medlemmer av prosjektet kan endre tavleinnstillingene."
+      "Ha et prosjekt med en tavle for arbeidet. Alle medlemmer av prosjektet kan endre tavleinnstillingene.",
+      "Når du konfigurerer kodeøkter, kan du utelate antall økter eller varigheten av en tur hvis du ikke vil sette en slik grense. Tidligere konfigurasjoner beholder de godkjente grensene til du bruker konfigurasjonen på nytt."
     ]
   },
   "repositories": {

@@ -19,7 +19,8 @@
       "Installez <strong>Nessie Computer</strong> sur le Mac, le PC ou la machine Linux où le travail doit s’exécuter, et reliez-le à votre équipe. Le <setup>guide d’installation</setup> vous accompagne pas à pas.",
       "Installez et connectez les assistants de code que vous voulez que les agents utilisent — Claude Code, Codex ou tout autre outil en ligne de commande — sur cet ordinateur, avec le même compte que celui sous lequel Nessie Computer s’exécute. Sous macOS et Linux, les sessions de terminal nécessitent aussi tmux.",
       "Dans Nessie Computer, sur cet ordinateur, ouvrez <strong>Accès</strong> et ajoutez le dossier du projet sous <strong>Dossiers</strong>. Claude Code, Codex et T3 Code peuvent s’exécuter aussitôt ; tout autre programme vous demande d’abord son accord sur l’ordinateur.",
-      "Disposez d’un projet avec un tableau pour ce travail. Tout membre du projet peut modifier les réglages de son tableau."
+      "Disposez d’un projet avec un tableau pour ce travail. Tout membre du projet peut modifier les réglages de son tableau.",
+      "Lorsque vous configurez les sessions de programmation, omettez le nombre de sessions ou la durée d’un tour si vous ne souhaitez pas fixer cette limite. Les configurations précédentes conservent les limites approuvées jusqu’à ce que vous les appliquiez de nouveau."
     ]
   },
   "repositories": {
