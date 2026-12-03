@@ -3,7 +3,7 @@ import test from 'node:test'
 import type { PrismaClient } from '@prisma/client'
 import { AuthorizedActionContextSchema } from '@nessie/schemas'
 import type { HumanAuthorityAdmission, HumanAuthorityReceipt } from '@nessie/runtime'
-import { prepareApprovalEffectActor } from '../src/services/approval-effect-authority.js'
+import { ApprovalEffectAuthorityDenied, prepareApprovalEffectActor } from '../src/services/approval-effect-authority.js'
 
 const id = '00000000-0000-4000-8000-000000000001'
 const actor = () => AuthorizedActionContextSchema.parse({ actor: { actorType: 'user', actorId: id, roles: ['owner'] },
@@ -42,7 +42,12 @@ test('revoked or unavailable original approval authority cannot be replaced duri
     const admission = Object.assign(async () => decision, {
       prepare: async () => ({ decision }), consume: async () => { throw new Error('no receipt') },
     }) as HumanAuthorityAdmission
-    await assert.rejects(prepareApprovalEffectActor(db(), actor(), admission), /unavailable/)
+    await assert.rejects(prepareApprovalEffectActor(db(), actor(), admission), (error: unknown) => {
+      assert.ok(error instanceof Error)
+      assert.equal(error instanceof ApprovalEffectAuthorityDenied, status === 'denied')
+      assert.match(error.message, status === 'denied' ? /no longer entitled/ : /unavailable/)
+      return true
+    })
   }
 })
 
