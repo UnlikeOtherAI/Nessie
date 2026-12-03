@@ -4,6 +4,7 @@ import test from 'node:test'
 import { Prisma, PrismaClient } from '@prisma/client'
 import { AuthorizedActionContextSchema, type RunExecuteJobPayload, parseProjectId, parseTeamId } from '@nessie/schemas'
 import { captureRunAuthorityOrigin, readRunAuthorityOrigin, validateRunExecutionOrigin } from '../src/run-authority.js'
+import { recordRunAdmission } from '../src/independent-run-admission.js'
 import { enqueueRunExecution } from '../src/queue.js'
 import { resolveChannelOwningTeamId } from '../src/team-scope.js'
 import { seedLiveness } from './run-liveness-fixture.js'
@@ -27,6 +28,7 @@ databaseTest('the first queue admission freezes authority and survives queue ret
   const { prisma, seed, actor } = await setup(t)
   const run = await prisma.run.create({ data: { agentId: seed.agentId, threadId: seed.threadId, status: 'pending' } })
   const payload = { actorContext: actor, agentId: seed.agentId, runId: run.id, threadId: seed.threadId }
+  await recordRunAdmission(prisma, run.id, true)
   const key = `run-origin-test:${run.id}`
   assert.equal(await enqueueRunExecution(prisma, payload, key), true)
   assert.equal(await enqueueRunExecution(prisma, payload, key), false)
@@ -115,6 +117,7 @@ databaseTest('execution and billing follow the conversation project while origin
     const failed = await prisma.run.create({ data: {
       agentId: seed.agentId, threadId: seed.threadId, status: 'failed',
     } })
+    await recordRunAdmission(prisma, failed.id, true)
     await enqueueRunExecution(prisma, { actorContext: source, agentId: seed.agentId,
       runId: failed.id, threadId: seed.threadId }, `run-project-scope:${failed.id}`)
     const root = await prisma.runBillingOrigin.findUniqueOrThrow({ where: { runId: failed.id } })
@@ -162,12 +165,14 @@ databaseTest('a first admission cannot capture another team, agent or thread as 
     if (mismatch === 'organization') source.tenant.organizationId = randomUUID()
     if (mismatch === 'team') source.tenant.teamId = randomUUID()
     if (mismatch === 'conflicting-team') source.actionContext.teamId = randomUUID()
+    await recordRunAdmission(prisma, run.id, true)
     const key = `refused-run-scope:${run.id}`
     await assert.rejects(enqueueRunExecution(prisma, {
       actorContext: source, runId: run.id,
       agentId: mismatch === 'agent' ? randomUUID() : seed.agentId,
       threadId: mismatch === 'thread' ? randomUUID() : seed.threadId,
-    }, key), /RUN_(ORIGINAL_AUTHORITY_MISSING|EXECUTION_SCOPE_MISMATCH)/)
+    }, key), mismatch === 'agent' || mismatch === 'thread'
+      ? /INDEPENDENT_RUN_ADMISSION_REQUIRED/ : /RUN_(ORIGINAL_AUTHORITY_MISSING|EXECUTION_SCOPE_MISMATCH)/)
     const retained = await prisma.run.findUniqueOrThrow({ where: { id: run.id } })
     assert.equal(retained.authorizationOrigin, null, mismatch)
     assert.equal(retained.authorityCapturePending, true, mismatch)
@@ -212,6 +217,7 @@ for (const shape of ['explicit owner', 'legacy anchor', 'legacy anchor tie'] as 
       const run = await prisma.run.create({ data: {
         agentId: seed.agentId, threadId: seed.threadId, status: 'pending',
       } })
+      await recordRunAdmission(prisma, run.id, true)
       const key = `home-team-scope:${run.id}`
       for (const refusedTeam of [hidden.id, owningTeamId === teamId ? sibling.id : teamId]) {
         await assert.rejects(enqueueRunExecution(prisma, {
