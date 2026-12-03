@@ -46,10 +46,27 @@
     "items": [
       "<strong>Tiketi:</strong> pronaći projekte i table, kreirati, uređivati i pomjerati tikete, komentarisati, prilagati datoteke i upravljati oznakama, tipovima tiketa i spiskovima zadataka.",
       "<strong>Dokumenti:</strong> čitati vaše prostore znanja, pisati i uređivati dokumente i spreadsheets, i tražiti od vas da objavite jedan.",
-      "<strong>Klijenti:</strong> čitajte dozvoljene razgovore i kontakte korisnika, upravljajte razgovorima i listama te pripremajte biltene ili obraćanja. Odgovori korisnika i slanje obraćanja zahtijevaju <strong>Pošalji poruku korisnicima</strong>. Slanje biltena ostaje osobi."
+      "<strong>Klijenti:</strong> čitajte dozvoljene razgovore i kontakte korisnika, upravljajte razgovorima i listama te pripremajte biltene ili obraćanja. Odgovori korisnika i slanje obraćanja zahtijevaju <strong>Pošalji poruku korisnicima</strong>. Slanje biltena ostaje osobi.",
+      "<strong>Agenti:</strong> čitajte agente koje vidite i kako su postavljeni. Sa <strong>Kreiranje i izmjena agenata</strong> možete i kreirati agente i mijenjati one koje smijete uređivati."
     ],
     "phoneVerification": "Da potvrdite svoj broj telefona, otvorite link koji vam aplikacija da i unesite SMS kod u Nessie.",
     "start": "Započnite razgovor nečim poput „spisak mojih Nessie projekata“."
+  },
+  "agents": {
+    "title": "Izmjena agenta iz povezane aplikacije",
+    "text": [
+      "Ako pri povezivanju označite <strong>Kreiranje i izmjena agenata</strong>, aplikacija može promijeniti bilo kojeg agenta kojeg smijete uređivati, kao što to može stranica agenta u Nessieju. Zatražite običnim riječima, na primjer „dodijelite Copywriteru našu vještinu prodaje i svakog radnog dana u 9:00 ga probudite“."
+    ],
+    "items": [
+      "<strong>Postavke:</strong> ime, posao, uputstva, ličnost, nivo modela i razmišljanja, napor, radni kontekst, glas kojim govori u pozivu, to-do stavke i zadana granica kredita za svako pokretanje.",
+      "<strong>AGENTS.md i personality.md:</strong> aplikacija čita i sprema te datoteke svojim alatima za dokumente. Zadržavaju svoja imena, a spremiti ih može samo onaj ko smije uređivati agenta.",
+      "<strong>Vještine, podagenti, memorije, timske sobe i okidači:</strong> koje vještine koristi, kome prosljeđuje posao, pamti li memorije, u kojim je timskim sobama i šta ga budi.",
+      "<strong>Alati, pretraživač u oblaku i računari:</strong> šta agent smije koristiti, kako to prikazuje njegov <strong>Pristup</strong> i na kojim računarima smije raditi."
+    ],
+    "after": [
+      "Svaka izmjena zahtijeva isti nivo ovlaštenja kao na stranici agenta. Zaštićeni alati, pretraživač u oblaku, timske sobe i prekidač to-do stavki zahtijevaju vlasnika ili administratora organizacije. Dozvola agentu da koristi računar zahtijeva nekoga ko upravlja tim računarom.",
+      "Agentov portret, tajni ključ za potpisivanje webhooka, prenos agenta i njegovo brisanje ostaju u Nessieju."
+    ]
   },
   "mail": {
     "heading": "Pitanja o vašoj pošti",
@@ -95,7 +112,7 @@
     "steps": [
       "Prebacite se na tim koji želite dodati.",
       "Otvorite <strong>Vaše postavke › Sigurnost › Nessie MCP</strong>, otvorite program i izaberite dugme <strong>Dodaj</strong> za taj tim.",
-      "Ako program može čitati poštu, izaberite sandučiće za ovaj tim i odaberite <strong>Dodaj tim s ovim sandučićima</strong> ili <strong>Dodaj tim bez pošte</strong>."
+      "Pristup za sve svoje timove odobravate jednom. Za dijeljenje poštanskih sandučića u drugom timu otvorite program u tom timu i odaberite sandučiće prije potvrde."
     ],
     "after": [
       "Da uključite svaki tim koji možete koristiti, otvorite program u timu u kojem ste ga povezali i izaberite <strong>Dozvoli sve timove</strong> kada je dostupno."

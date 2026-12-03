@@ -25,7 +25,7 @@
       "<strong>Interwał</strong> — co określoną liczbę minut, od pierwszego uruchomienia, które wybierzesz, opcjonalnie do czasu <strong>Zatrzymaj po</strong>.",
       "<strong>Zdarzenie</strong> — gdy w Nessie coś się wydarzy, na przykład zmieni się stan zadania, zakończy się przepływ pracy, pojawi się nowy komentarz na stronie Facebook lub koncie Instagram zespołu albo odbiorcy otworzą newsletter.",
       "<strong>Webhook</strong> — gdy inna usługa wywoła Nessie kluczem tego wyzwalacza.",
-      "<strong>Zmiana zgłoszenia</strong> — gdy osoba przeniesie zgłoszenie do kolumny rozpoczęcia pracy. Każde zgłoszenie ma własny wątek pracy.",
+      "<strong>Zmiana zgłoszenia</strong> — gdy osoba przypisze zgłoszenie agentowi albo przeniesie je do kolumny rozpoczęcia pracy. Każde zgłoszenie dostaje własny wątek pracy, a agent wysyła tej osobie w ich rozmowie kartę <strong>Rozpoczęta praca</strong>.",
       "<strong>Zmiana dokumentu</strong> — po zapisaniu przez osobę dokumentu projektu, który agent obserwuje. Agent sprawdza zmianę w wątku.",
       "<strong>Otrzymanie e-maila</strong> — gdy wiadomość przychodzi do skrzynki: <strong>Sprawdź e-mail</strong>, <strong>Przygotuj odpowiedź</strong> lub <strong>Odpowiedz automatycznie</strong>.",
       "<strong>Ręczny</strong> — tylko wtedy, gdy ktoś naciśnie <strong>Uruchom teraz</strong>."

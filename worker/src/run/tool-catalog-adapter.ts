@@ -21,6 +21,32 @@ import type { CodingSessionToolGateway } from '@nessie/executor-manage/coding-se
 
 const categories = new Map(TOOL_CATEGORIES.map((category) => [category.id, category]))
 
+const catalogInputSchema = (tool: BuiltinToolDefinition): Record<string, unknown> => {
+  if (!tool.deriveParametersFromInputSchema || !tool.inputSchema) return tool.parameters
+  const derived = zodToJsonSchema(tool.inputSchema, { $refStrategy: 'none' })
+  // Claude rejects a root anyOf. In draft-07 a schema dependency on a
+  // required field checks the same whole input, including each branch's
+  // required and additionalProperties rules.
+  if ('anyOf' in derived && derived.anyOf && tool.parameters.required?.includes('action')) {
+    const { anyOf, ...root } = derived
+    // Tool clients use the root property types to encode arguments. In
+    // particular, a CRM object scope must arrive as an object, not JSON text.
+    const fieldTypes = new Map<string, string | undefined>()
+    for (const variant of anyOf) {
+      if (!('properties' in variant)) continue
+      for (const [name, field] of Object.entries(variant.properties)) {
+        const type = field && typeof field === 'object' && 'type' in field && typeof field.type === 'string'
+          ? field.type : undefined
+        fieldTypes.set(name, !fieldTypes.has(name) || fieldTypes.get(name) === type ? type : undefined)
+      }
+    }
+    const properties = { ...Object.fromEntries(Array.from(fieldTypes, ([name, type]) =>
+      [name, type === 'array' ? { type, items: {} } : type ? { type } : {}])), ...tool.parameters.properties }
+    return { ...tool.parameters, ...root, properties, dependencies: { action: { anyOf } }, type: 'object' }
+  }
+  return { ...tool.parameters, ...derived, type: 'object' }
+}
+
 /** Derive catalog membership from the same definitions used by dispatch. */
 export const builtinCatalogOperations = (
   definitions: readonly BuiltinToolDefinition[],
@@ -36,9 +62,7 @@ export const builtinCatalogOperations = (
     capabilityBrief: category.id === 'web' ? WEB_GATHERING_BRIEF : category.discoveryBrief,
     ...(category.id === 'web' ? webOperationGroup(tool.id) : {}),
     descriptor: { toolName: tool.id, description: tool.description,
-      inputSchema: tool.deriveParametersFromInputSchema && tool.inputSchema
-        ? { ...tool.parameters, ...zodToJsonSchema(tool.inputSchema, { $refStrategy: 'none' }), type: 'object' }
-        : tool.parameters },
+      inputSchema: catalogInputSchema(tool) },
     summary: tool.summary,
   }
 })

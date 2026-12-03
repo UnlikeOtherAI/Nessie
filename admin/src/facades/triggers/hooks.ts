@@ -8,6 +8,7 @@ import type {
   AgentTriggerRecord,
 } from '../../lib/api-client'
 import { agentKeys } from '../agents/keys'
+import { dashboardKeys } from '../dashboards/keys'
 import { runKeys } from '../runs/keys'
 import { standingPolicyKeys } from '../standing-policies/keys'
 import { taskKeys } from '../tasks/keys'
@@ -16,10 +17,15 @@ import { triggerKeys } from './keys'
 import { useApiClient } from '../../providers/ApiClientProvider'
 
 /**
- * A saved trigger, and — for a ticket trigger holding standing machine access
- * — what the save did to that access (`PUT /api/triggers/:triggerId`).
+ * A saved trigger, and â€” for a ticket trigger holding standing machine access
+ * â€” what the save did to that access (`PUT /api/triggers/:triggerId`).
  */
 export type SavedAgentTrigger = AgentTriggerRecord & { machineAccess?: AgentTriggerMachineAccessEffect }
+
+// A dashboard lists its own triggers under its own key, outside `triggerKeys`:
+// without this, a trigger saved from a dashboard did not appear until reload.
+const isDashboardTriggerList = (query: { queryKey: readonly unknown[] }): boolean =>
+  query.queryKey[0] === dashboardKeys.all[0] && query.queryKey[2] === 'triggers'
 
 export const useTriggers = (enabled = true) => {
   const apiClient = useApiClient()
@@ -85,8 +91,8 @@ export const useAgentDoneTriggers = (
  * How often the live read repeats. Idle triggers change on a human timescale,
  * so the list is quiet until something is actually executing; once it is, the
  * spinner has to stop by itself when the run ends, which is what the fast
- * cadence buys. There is no run-status realtime event to subscribe to today —
- * `runScopes` publishes on cancel only — so this polls, deliberately and only
+ * cadence buys. There is no run-status realtime event to subscribe to today â€”
+ * `runScopes` publishes on cancel only â€” so this polls, deliberately and only
  * while the tab is open and something is running.
  */
 export const TRIGGER_ACTIVITY_IDLE_POLL_MS = 30_000
@@ -161,6 +167,7 @@ export const useCreateAgentTrigger = () => {
       void queryClient.invalidateQueries({ queryKey: agentKeys.all })
       void queryClient.invalidateQueries({ queryKey: taskKeys.boardWorkAll })
       void queryClient.invalidateQueries({ queryKey: taskKeys.workAll })
+      void queryClient.invalidateQueries({ predicate: isDashboardTriggerList })
       void queryClient.invalidateQueries({
         queryKey: agentKeys.triggers(variables.agentId),
       })
@@ -179,6 +186,7 @@ export const usePauseTrigger = () => {
       void queryClient.invalidateQueries({ queryKey: agentKeys.all })
       void queryClient.invalidateQueries({ queryKey: taskKeys.boardWorkAll })
       void queryClient.invalidateQueries({ queryKey: taskKeys.workAll })
+      void queryClient.invalidateQueries({ predicate: isDashboardTriggerList })
     },
   })
 }
@@ -194,6 +202,7 @@ export const useResumeTrigger = () => {
       void queryClient.invalidateQueries({ queryKey: agentKeys.all })
       void queryClient.invalidateQueries({ queryKey: taskKeys.boardWorkAll })
       void queryClient.invalidateQueries({ queryKey: taskKeys.workAll })
+      void queryClient.invalidateQueries({ predicate: isDashboardTriggerList })
     },
   })
 }
@@ -219,6 +228,7 @@ export const useReauthorizeTrigger = () => {
       void queryClient.invalidateQueries({ queryKey: agentKeys.all })
       void queryClient.invalidateQueries({ queryKey: taskKeys.boardWorkAll })
       void queryClient.invalidateQueries({ queryKey: taskKeys.workAll })
+      void queryClient.invalidateQueries({ predicate: isDashboardTriggerList })
     },
   })
 }
@@ -248,6 +258,7 @@ export const useUpdateTrigger = () => {
       void queryClient.invalidateQueries({ queryKey: agentKeys.all })
       void queryClient.invalidateQueries({ queryKey: taskKeys.boardWorkAll })
       void queryClient.invalidateQueries({ queryKey: taskKeys.workAll })
+      void queryClient.invalidateQueries({ predicate: isDashboardTriggerList })
       void queryClient.invalidateQueries({ queryKey: workflowKeys.installations })
       // A save that paused or lowered machine access moves the section that shows it.
       if (saved.machineAccess) void queryClient.invalidateQueries({ queryKey: standingPolicyKeys.all })
@@ -266,6 +277,7 @@ export const useDeleteTrigger = () => {
       void queryClient.invalidateQueries({ queryKey: agentKeys.all })
       void queryClient.invalidateQueries({ queryKey: taskKeys.boardWorkAll })
       void queryClient.invalidateQueries({ queryKey: taskKeys.workAll })
+      void queryClient.invalidateQueries({ predicate: isDashboardTriggerList })
     },
   })
 }
@@ -320,6 +332,7 @@ export const useFireTrigger = () => {
       void queryClient.invalidateQueries({ queryKey: agentKeys.all })
       void queryClient.invalidateQueries({ queryKey: taskKeys.boardWorkAll })
       void queryClient.invalidateQueries({ queryKey: taskKeys.workAll })
+      void queryClient.invalidateQueries({ predicate: isDashboardTriggerList })
       void queryClient.invalidateQueries({ queryKey: runKeys.all })
     },
   })

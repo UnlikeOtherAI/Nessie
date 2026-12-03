@@ -58,6 +58,7 @@ export const BoardsGuidePage = () => {
       <GuideSection copy={copy.projectManager} id="set-up-a-workflow-with-the-project-manager" level={3} tags={tags}>
         <GuideFigure copy={figures.projectManager} picture={{ height: 776, src: `${media}/board-general.webp`, width: 1600 }} />
       </GuideSection>
+      <GuideSection copy={copy.startedWork} id="when-an-agent-starts-work" level={3} tags={tags} />
       <GuideSection copy={copy.words} id="what-the-words-mean" tags={tags} />
       <GuideSection copy={copy.good} id="good-to-know" tags={tags} />
     </>

@@ -6,7 +6,9 @@ struct ChatPageIdentity {
   let path: String
   let directory: ChatDirectory?
 
-  var parts: [String] { path.split(separator: "/").map(String.init) }
+  var parts: [String] { ChatPath.parts(path) }
+  /// The message a link asks the conversation to open at.
+  var targetMessage: String? { ChatPath.message(path) }
   var channel: ChatValue? { parts.count >= 2 ? directory?.channels.first { $0.id == parts[1] } : nil }
   var roomAgent: ChatValue? { channel.flatMap { directory?.agent(for: $0) } }
   var thread: String { parts.count > 3 ? parts[3] : channel?["defaultThreadId"].text ?? "" }
@@ -51,20 +53,12 @@ struct ChatPageIdentity {
     let room = "/channels/" + channel.id
     return room + (parts.count >= 4 && parts[2] == "threads" ? "/threads/" + thread : "") + "/info"
   }
-
-  func bar(me: ChatValue, favorites: [ChatValue]) -> ChatPageBarState {
-    ChatPageBarState(
-      title: title, starred: starTarget.map { isStarred($0, me: me, favorites: favorites) },
-      searchPath: searchPath, infoPath: infoPath)
-  }
 }
 
 struct ChatPageBarState: Equatable {
   var title: String
-  /// Nil when this page has nothing to star.
-  var starred: Bool?
-  var searchPath: String?
-  var infoPath: String?
+  /// What the bar offers, in the web header's order of priority; `ConversationBarLayout` fits it.
+  var items: [ConversationBarItem] = []
 }
 
 /// A page hosted by the phone's navigation stack tells that stack's bar what to show,
@@ -72,9 +66,7 @@ struct ChatPageBarState: Equatable {
 /// so nothing in it arrives late.
 final class ChatPageBar: ObservableObject {
   @Published var state: ChatPageBarState
-  var toggleStar: () -> Void = {}
-  var open: (String) -> Void = { _ in }
-  var openInWeb: () -> Void = {}
+  var perform: (ConversationCommand) -> Void = { _ in }
   init(_ state: ChatPageBarState) { self.state = state }
 }
 
@@ -96,8 +88,10 @@ struct NativeChatPage: View {
   @State private var problem: String?
   @State private var loadedOwner: String?
   @State private var favorites: [ChatValue]
+  @StateObject private var conversation: ConversationController
   init(api: ChatAPI, path: String, action: @escaping ChatAction, bar: ChatPageBar? = nil) {
     self.api = api
+    _conversation = StateObject(wrappedValue: ConversationController(api: api))
     self.path = path
     self.action = action
     self.bar = bar
@@ -142,7 +136,30 @@ struct NativeChatPage: View {
     } catch {}
   }
   private var starred: [ChatValue] { me["user"]["preferences"]["starred"].items }
-  private var barState: ChatPageBarState { identity.bar(me: me, favorites: favorites) }
+  private var barState: ChatPageBarState {
+    identity.bar(me: me, favorites: favorites, extras: conversation.extras)
+  }
+  /// What the header's controls need from the page: its identity, where to go and what a change means.
+  private func wireConversation() {
+    conversation.identity = { identity }
+    conversation.navigate = go
+    conversation.openWeb = openInWeb
+    conversation.toggleStar = toggleStar
+    conversation.channelChanged = { fresh in
+      guard let current = directory else { return }
+      let updated = current.replacing(channel: fresh)
+      directory = updated
+      ChatSeeds.shared.remember(updated, generation: api.generation)
+    }
+  }
+  private var hasConversation: Bool { (roomAgent != nil && parts.count == 2) || !thread.isEmpty }
+  @ViewBuilder private func transcript(_ channel: ChatValue, _ directory: ChatDirectory) -> some View {
+    ChatConversation(
+      api: api, channel: channel, thread: thread, root: root, agents: agents,
+      mentions: directory.mentions, navigate: go, targetMessage: identity.targetMessage
+    )
+    .id(thread + "/" + (root ?? ""))
+  }
   /// Favourites, as the web stars them; an older preference entry for the same item is cleared on unstar.
   private func toggleStar() {
     guard let target = identity.starTarget else { return }
@@ -174,13 +191,17 @@ struct NativeChatPage: View {
         unreadMessages: path == "/unread-messages", navigate: go)
     } else if let channel, parts.count == 3 {
       ChannelDetails(api: api, channel: channel, section: parts[2], navigate: go)
-    } else if let channel, let agent = roomAgent, parts.count == 2 {
-      AgentChatHome(api: api, channel: channel, agent: agent, navigate: go)
+    } else if let directory, let context = identity.conversationContext, hasConversation {
+      // The section strip and the panels it opens stand around the conversation itself.
+      ConversationChrome(api: api, context: context, navigate: go) {
+        if let agent = roomAgent, parts.count == 2 {
+          AgentChatHome(api: api, channel: context.channel, agent: agent, navigate: go)
+        } else {
+          transcript(context.channel, directory)
+        }
+      }
     } else if let directory, let channel, !thread.isEmpty {
-      ChatConversation(
-        api: api, channel: channel, thread: thread, root: root, agents: agents,
-        mentions: directory.mentions, navigate: go
-      )
+      transcript(channel, directory)
     } else if directory == nil {
       ProgressView()
     } else {
@@ -197,16 +218,19 @@ struct NativeChatPage: View {
           .foregroundStyle(palette.text)
           .tint(palette.link)
           .background(palette.surface)
-          .modifier(ChatPageChrome(
-            enabled: bar == nil, state: barState, toggleStar: toggleStar, open: go, openInWeb: openInWeb))
+          .modifier(ConversationBarToolbar(
+            enabled: bar == nil, state: barState, perform: { conversation.perform($0) }))
+          .modifier(ConversationPresentations(controller: conversation, api: api, identity: identity))
           .environment(\.colorScheme, palette.contentScheme)
           .accessibilityIdentifier("nessie.native.chat")
           .task(id: api.owner) { if loadedOwner != api.owner { await load() } }
+          .onAppear { wireConversation() }
+          .task(id: (channel?.id ?? "") + "/" + thread + "/" + String(directory == nil)) {
+            await conversation.load()
+          }
           .onChange(of: barState, initial: true) { _, state in
             guard let bar else { return }
-            bar.toggleStar = toggleStar
-            bar.open = go
-            bar.openInWeb = openInWeb
+            bar.perform = { conversation.perform($0) }
             if bar.state != state { bar.state = state }
           }
       }
@@ -244,49 +268,5 @@ struct NativeChatPage: View {
         .background(NativeChatStatusInkObserver())
     }
     .tint(palette.link)
-  }
-}
-
-/// The bar a page draws for itself where no navigation stack draws one for it.
-private struct ChatPageChrome: ViewModifier {
-  @EnvironmentObject private var palette: ChatPalette
-  let enabled: Bool
-  let state: ChatPageBarState
-  let toggleStar: () -> Void
-  let open: (String) -> Void
-  let openInWeb: () -> Void
-
-  func body(content: Content) -> some View {
-    if enabled {
-      content
-        .navigationTitle(state.title).navigationBarTitleDisplayMode(.inline)
-        .toolbarBackground(palette.rail, for: .navigationBar)
-        .toolbarBackground(.visible, for: .navigationBar)
-        .toolbarColorScheme(palette.railScheme, for: .navigationBar)
-        .toolbar {
-          if let on = state.starred {
-            ToolbarItem(placement: .navigationBarTrailing) {
-              Button(action: toggleStar) {
-                Image(systemName: on ? "star.fill" : "star").foregroundStyle(palette.railInk)
-              }
-              .accessibilityLabel(L(on ? "Remove from Starred" : "Add to Starred"))
-              .accessibilityIdentifier("nessie.native.chat.star")
-            }
-          }
-          ToolbarItem(placement: .navigationBarTrailing) {
-            Menu {
-              if let search = state.searchPath { Button(L("Search messages")) { open(search) } }
-              if let info = state.infoPath { Button(L("Channel information")) { open(info) } }
-              Button(L("Open in web"), action: openInWeb)
-            } label: {
-              Image(systemName: "ellipsis.circle").foregroundStyle(palette.railInk)
-                .accessibilityLabel(L("More actions"))
-            }
-          }
-        }
-        .tint(palette.railInk)
-    } else {
-      content
-    }
   }
 }

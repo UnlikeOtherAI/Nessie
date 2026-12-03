@@ -25,6 +25,7 @@ import { createApiResponse, sendApiError } from '../lib/api.js'
 import { organizationPersonNames } from '../services/organization-person-names.js'
 import { emitAuditEvent } from '../services/audit.js'
 import { getTask } from '../services/tasks.js'
+import { ticketWorkViewerEntitlements } from '../services/ticket-work-viewer.js'
 import type { RouteDeps } from './types.js'
 
 /**
@@ -225,6 +226,7 @@ export const registerTicketWorkRoutes = (app: FastifyInstance, deps: RouteDeps):
       uoaIdentity: actorContext.actionContext.uoaIdentity,
       // The message route's own gate reads this request's verified role too.
       isOrganizationAdmin: isAdminActor(actorContext),
+      liveEntitlements: await ticketWorkViewerEntitlements(prisma, actorContext),
     })
     if (gate === undefined) {
       sendApiError(reply, 404, 'THREAD_NOT_FOUND', 'Thread not found')

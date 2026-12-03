@@ -256,11 +256,24 @@ its own name. See [Tool sections](standards/paired-agents.md#tool-sections).
   can see, and `nessie_agent_team_get` reads which sub-agents an agent hands
   work to. With **Create and change agents**, which starts unticked,
   `nessie_agent_create` and `nessie_agent_update` shape an agent (name, job,
-  instructions, personality, model level), `nessie_agent_sub_agent_hire` gives
-  one a ready-made sub-agent such as the low-cost web Researcher, and
-  `nessie_agent_sub_agent_set` / `nessie_agent_sub_agent_remove` connect and
-  disconnect agents you may edit. An agent it creates is yours. Tools, grants,
-  channels, triggers and deletion stay in Nessie. A platform super user's
+  instructions, personality, model level and thinking, reasoning effort,
+  working context, call voice, to-dos, default run credit cap),
+  `nessie_agent_sub_agent_hire` gives one a ready-made sub-agent such as the
+  low-cost web Researcher, and `nessie_agent_sub_agent_set` /
+  `nessie_agent_sub_agent_remove` connect and disconnect agents you may edit.
+  `nessie_agent_get` names the agent's `AGENTS.md` and `personality.md`
+  pages, which `nessie_doc_source_read` and `nessie_doc_source_update` read
+  and save. The same connection changes an agent's skills
+  (`nessie_agent_skills_get` / `_set`), memory switch
+  (`nessie_agent_memory_get` / `_set`), team conversations
+  (`nessie_agent_channels_list`, `nessie_agent_channel_add` / `_remove`),
+  triggers (`nessie_agent_triggers_list`, `nessie_agent_trigger_create` /
+  `_update` / `_delete`), tools and cloud browser
+  (`nessie_agent_access_get` / `_set`) and computers
+  (`nessie_agent_computers_list`, `nessie_agent_computer_access_set`), each
+  with the same standing the agent's page asks for. An agent it creates is
+  yours. Its portrait, transferring it, deleting it, mailbox and app grants and
+  a webhook's signing secret stay in Nessie. A platform super user's
   connection can also read the agents Nessie offers every team
   (`nessie_agent_template_list`, `nessie_agent_template_get`) and save a
   working copy of one (`nessie_agent_template_save`), whose safety check then

@@ -25,7 +25,7 @@
       "<strong>Interval</strong> – vsakih toliko minut, od prvega zagona, ki ga izberete, po želji do časa <strong>Ustavi po</strong>.",
       "<strong>Dogodek</strong> – ko se v Nessie nekaj zgodi, na primer ko se stanje naloge spremeni, delovni tok konča, na strani Facebook ali računu Instagram ekipe se pojavi nov komentar ali prejemniki odprejo e-novico.",
       "<strong>Webhook</strong> – ko drugi servis pokliče Nessie s ključem tega sprožilca.",
-      "<strong>Sprememba naloge</strong> – ko oseba premakne nalogo v stolpec za začetek dela. Vsaka naloga dobi svojo nit za delo.",
+      "<strong>Sprememba naloge</strong> — ko oseba nalogo dodeli agentu ali jo premakne v stolpec za začetek dela. Vsaka naloga dobi svojo nit za delo, agent pa tej osebi v njunem pogovoru pošlje kartico <strong>Delo se je začelo</strong>.",
       "<strong>Sprememba dokumenta</strong> – potem ko oseba shrani projektni dokument, ki ga agent spremlja. Spremembo pregleda v niti.",
       "<strong>Prejeta e-pošta</strong> – ko v poštni predal prispe sporočilo: <strong>Pregledaj e-pošto</strong>, <strong>Pripravi odgovor</strong> ali <strong>Samodejno odgovori</strong>.",
       "<strong>Ročno</strong> – samo takrat, ko nekdo pritisne <strong>Zaženi zdaj</strong>."

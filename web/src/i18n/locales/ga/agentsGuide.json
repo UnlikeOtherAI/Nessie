@@ -400,7 +400,8 @@
       "Baineann gníomhaire le foireann amháin. Ní fheiceann foirne eile san eagraíocht an gníomhaire, a chomhráite nó a dhoiciméid riamh.",
       "Ní fheiceann aon duine eile do ghníomhairí príobháideacha, úinéirí agus riarthóirí na heagraíochta san áireamh.",
       "Fanann gach ríomhphost a scríobhann gníomhaire go dtí go mbrúnn duine <strong>Seol</strong>.",
-      "Chun labhairt le gníomhairí, a gcuid oibre a threorú agus freagra a thabhairt ar a bhfiafraíonn siad, féach <conversations>obair le gníomhaire</conversations>."
+      "Chun labhairt le gníomhairí, a gcuid oibre a threorú agus freagra a thabhairt ar a bhfiafraíonn siad, féach <conversations>obair le gníomhaire</conversations>.",
+      "Is féidir le haip nasctha, mar ChatGPT nó Claude, gníomhaire a athrú duit a luaithe a cheadaíonn tú <strong>Gníomhairí a chruthú agus a athrú</strong>; féach <connectAgents>Gníomhaire a athrú ó aip nasctha</connectAgents>."
     ]
   }
 }

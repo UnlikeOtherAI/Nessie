@@ -117,6 +117,9 @@ export const MobileAdminWebView = ({
   const webView = (
     <WebView
       allowsBackForwardNavigationGestures={NATIVE_BACK_FORWARD_GESTURES}
+      // With a native stack the shell owns the ink above the navigation bar. The WebView's
+      // fullscreen-video workaround also restores its launch-time ink when a keyboard window appears.
+      autoManageStatusBarEnabled={!nativeStackEnabled}
       domStorageEnabled
       cacheEnabled
       // WebKit sizes the up/down/done bar over the keyboard for form pages; a

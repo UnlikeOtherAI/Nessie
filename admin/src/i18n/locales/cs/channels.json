@@ -385,6 +385,13 @@
     "hidden_other": "{{count}} tiketů se nezobrazuje — nemáte k nim přístup.",
     "loadFailed": "Tikety se nepodařilo načíst."
   },
+  "ticketWorkStarted": {
+    "title": "Práce zahájena",
+    "status": "Stav: {{status}}",
+    "openThread": "Otevřít pracovní vlákno",
+    "unavailable": "Tento tiket pro vás není dostupný.",
+    "loadFailed": "Tiket se nepodařilo načíst."
+  },
   "files": {
     "caption": "Soubory poslané v této konverzaci, od nejnovějších.",
     "captionWithAgent": "Všechny soubory, které jste si s agentem {{name}} poslali, od nejnovějších.",

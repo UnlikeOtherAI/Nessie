@@ -38,7 +38,7 @@ enum ChatValue: Hashable, Decodable {
     return []
   }
   var count: Int {
-    if case .number(let n) = self { return Int(n) }
+    if case .number(let n) = self { return Int(exactly: n.rounded(.towardZero)) ?? 0 }
     return 0
   }
   var yes: Bool { self == .flag(true) }
@@ -77,5 +77,14 @@ final class ChatRedirects: NSObject, URLSessionTaskDelegate, @unchecked Sendable
 
 struct ChatFailure: LocalizedError {
   let message: String
+  /// What the server answered, when it did: a refusal carries its status and its machine code.
+  var status: Int?
+  var code = ""
+  var details: ChatValue = .null
   var errorDescription: String? { message }
+  /// A 4xx answer is known not to have accepted a request. Transport failures and 5xx leave the outcome unknown.
+  var refusedDefinitively: Bool {
+    guard let status else { return false }
+    return (400..<500).contains(status) && ![408, 429].contains(status)
+  }
 }

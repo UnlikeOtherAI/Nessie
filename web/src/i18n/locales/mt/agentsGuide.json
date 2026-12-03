@@ -400,7 +400,8 @@
       "Aġent jappartjeni lil tim wieħed. Timijiet oħra fl-organizzazzjoni tiegħek qatt ma jaraw lilu, il-konversazzjonijiet tiegħu jew id-dokumenti tiegħu.",
       "Ħadd ieħor ma jara l-aġenti privati tiegħek, anke sidien tal-organizzazzjoni u amministraturi.",
       "Kull email li jikteb aġent jistenna li persuna tagħfas <strong>Ibgħat</strong>.",
-      "Biex titkellem mal-aġenti, tmexxi x-xogħol tagħhom u twieġeb dak li jistaqsu, ara <conversations>taħdem ma’ aġent</conversations>."
+      "Biex titkellem mal-aġenti, tmexxi x-xogħol tagħhom u twieġeb dak li jistaqsu, ara <conversations>taħdem ma’ aġent</conversations>.",
+      "Applikazzjoni konnessa bħal ChatGPT jew Claude tista’ tbiddel aġent għalik ladarba tagħti permess għal <strong>Oħloq u tibdel aġenti</strong>; ara <connectAgents>Ibdel aġent minn applikazzjoni konnessa</connectAgents>."
     ]
   }
 }

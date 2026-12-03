@@ -801,12 +801,12 @@ The development build enables the [interface catalogue](../../interface/README.m
 New messages appear while you have a conversation open. Opening a reply thread marks its visible replies as read as they arrive.
 Use **More actions → Open in web** on an iPhone chat screen for the full
 admin view. The iPhone account menu also offers **Open in web** for language
-and status settings. Native composer drafts return when you reopen the same
-channel, conversation or reply in the iPhone preview. They stay in the app's
-memory for the current account and team and clear when the web session reloads.
+and status settings. Tap **+** beside the message field to attach files, mention someone, set a goal or start research. The research brief opens in the conversation’s web view.
+
+When you reopen a conversation or reply thread on the same iPhone, the composer restores your text and uploaded files. Drafts stay on that device and are scoped to the server, account, organisation and team. Drafts containing a detected credential are excluded from disk storage.
 
 Xcode asks for approval of the A2UI schema generator on first build. Review the generator at the revision in `mobile/modules/nessie-chat/a2ui-package.json` and trust that plug-in. The EAS iOS worker installs the same revision-specific approval. A package update requires reviewing the generator again.
 
-In a conversation, tap **Messages** to choose another section. A shared room can offer Files, Automations and Agents. Agent conversations offer the sections enabled for that agent. Open **Members** to reach Details, then use its picker to change notifications or manage the room. Webhook changes and membership removal use the room's existing permissions and confirmation steps.
+Choose a tab above the transcript to see its files, automations or agents. Agent conversations can also show to-dos and triggers. Use **More actions** for People and Channel information when the room offers them. Choosing **Messages** returns to the transcript and its draft.
 
 For a direct iPhone preview that runs without Metro, build the admin distribution from the matching revision. Set `NESSIE_DEVICE_ADMIN_DIST` to its absolute distribution directory, `EXPO_PUBLIC_RELEASE_CHANNEL=direct`, and `EXPO_PUBLIC_NATIVE_CHAT_PREVIEW=1` before Expo prebuild. Use the deployment's HTTPS admin and API origins when bundling the Release app. Prebuild verifies every referenced object and embeds the admin in the signed app. The preview uses the normal sign-in flow. Use the [identity-checked device installer](../testing/ios-device-updates.md). If the phone has the legacy app, it asks which bundle identity the owner wants to install.

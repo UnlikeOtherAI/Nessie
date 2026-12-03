@@ -26,6 +26,7 @@ import {
   type TicketWorkThreadGate,
   type UoaSessionIdentity,
 } from '@nessie/schemas'
+import type { LiveEntitlements } from '@nessie/runtime'
 
 import { canReadPrivateTicketWorkThread } from './ticket-work-thread-read.js'
 import { readTicketActorDisplay, type TicketPersonNames } from './ticket-actor-display.js'
@@ -476,6 +477,8 @@ export const loadTicketWorkThreadGate = async (
   input: {
     threadId: string; organizationId: string; teamId: string; userId: string
     isOrganizationAdmin?: boolean; uoaIdentity?: UoaSessionIdentity
+    /** The request's live entitlements, which a UOA-bound organisation's board check needs. */
+    liveEntitlements?: LiveEntitlements
   },
 ): Promise<TicketWorkThreadGate | null | undefined> => {
   const visible = await prisma.thread.findFirst({
@@ -510,6 +513,7 @@ export const loadTicketWorkThreadGate = async (
       thread: work,
       userId: input.userId,
       ...(input.isOrganizationAdmin === undefined ? {} : { isOrganizationAdmin: input.isOrganizationAdmin }),
+      ...(input.liveEntitlements ? { liveEntitlements: input.liveEntitlements } : {}),
     }),
     // A deleted trigger wakes nobody, the way a disabled one does not.
     messageOutcome: record?.trigger

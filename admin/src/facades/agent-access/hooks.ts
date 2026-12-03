@@ -188,7 +188,6 @@ export const useDecideAgentOAuthAuthorization = () => {
   return useMutation({
     mutationFn: (input: {
       allTeams?: boolean
-      additionalTeams?: AuthorizationPendingTeam[]
       approve: boolean
       mailboxSelections: string[]
       requestId: string

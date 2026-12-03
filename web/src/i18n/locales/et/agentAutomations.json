@@ -25,7 +25,7 @@
       "<strong>Intervall</strong> — iga mitme minuti järel, alates valitud esimesest käivitusest, valikuliselt kuni ajani <strong>Peata pärast</strong>.",
       "<strong>Sündmus</strong> — kui Nessies midagi juhtub, näiteks pileti oleku muutus, töövoo lõppemine, uus kommentaar meeskonna Facebooki lehel või Instagrami kontol või saajate uudiskirja avamine.",
       "<strong>Veebikonks</strong> — kui mõni teine teenus kutsub Nessiet selle päästiku enda võtmega.",
-      "<strong>Pileti muutus</strong> — kui inimene viib pileti töö alustamise veergu. Igal piletil on oma töölõim.",
+      "<strong>Pileti muutus</strong> — kui inimene määrab pileti agendile või viib selle töö alustamise veergu. Igal piletil on oma töölõim ja agent saadab sellele inimesele tema vestluses agendiga kaardi <strong>Töö on alanud</strong>.",
       "<strong>Dokumendi muutus</strong> — pärast seda, kui inimene salvestab projektidokumendi, mida agent jälgib. Agent vaatab muudatuse üle lõimes.",
       "<strong>E-kiri saabunud</strong> — kui postkasti jõuab kiri: <strong>Vaata e-kiri üle</strong>, <strong>Valmista vastus ette</strong> või <strong>Vasta automaatselt</strong>.",
       "<strong>Käsitsi</strong> — ainult siis, kui keegi vajutab nuppu <strong>Käivita kohe</strong>."

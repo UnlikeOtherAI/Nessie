@@ -10,9 +10,68 @@ import {
   mapMessageRecordWithAttachments,
   messageInclude,
 } from '../src/services/message-read-model.js'
+import { ThreadMessageRecordSchema } from '../src/contracts/messaging.js'
 import { seed } from './disclosure-read-fixtures.js'
 
 const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
+
+runDatabaseTest('the thread feed echoes retry keys only on readable posts by the viewer', async (t) => {
+  const prisma = new PrismaClient()
+  const suffix = randomUUID()
+  t.after(async () => {
+    await prisma.organization.deleteMany({ where: { name: `disclosure-org-${suffix}` } })
+    await prisma.user.deleteMany({ where: { email: { contains: suffix } } })
+    await prisma.$disconnect()
+  })
+
+  const s = await seed(prisma, suffix)
+  const oldSend = randomUUID()
+  const newSend = randomUUID()
+  const deleted = randomUUID()
+  const withheld = randomUUID()
+  const post = { content: 'Same words', role: 'user' as const, threadId: s.threadId, userId: s.insiderId }
+  await prisma.message.createMany({
+    data: [
+      { ...post, id: oldSend, clientMessageId: 'old-key' },
+      { ...post, id: newSend, clientMessageId: 'new-key' },
+      { ...post, id: deleted, clientMessageId: 'deleted-key', deletedAt: new Date() },
+      { ...post, id: withheld, clientMessageId: 'withheld-key' },
+    ],
+  })
+  await prisma.messageBasisScope.create({
+    data: {
+      messageId: withheld,
+      organizationId: s.organizationId,
+      scopeId: s.outsiderId,
+      scopeType: 'user',
+    },
+  })
+
+  const read = async (viewerUserId: string, includeAuthorSendKeys = true) => {
+    const page = await listThreadMessages(prisma, s.threadId, {
+      organizationId: s.organizationId, teamId: s.teamId, viewerUserId, includeAuthorSendKeys,
+      personDisplays: { resolve: async () => [], invalidateOrganization() {} },
+    })
+    return new Map(ThreadMessageRecordSchema.array().parse(page.data).map(row => [row.id, row]))
+  }
+  const author = await read(s.insiderId)
+  assert.equal(author.size, 4)
+  assert.equal(author.get(oldSend)?.clientMessageId, 'old-key')
+  assert.equal(author.get(newSend)?.clientMessageId, 'new-key')
+  assert.equal(author.get(deleted)?.clientMessageId, undefined)
+  assert.equal(author.get(withheld)?.restricted, true)
+  assert.equal(author.get(withheld)?.clientMessageId, undefined)
+
+  const otherViewer = await read(s.outsiderId)
+  assert.equal(otherViewer.size, 4)
+  assert.equal(otherViewer.get(newSend)?.content, post.content)
+  assert.equal(otherViewer.get(withheld)?.content, post.content)
+  assert.ok([...otherViewer.values()].every(row => !('clientMessageId' in row)))
+
+  const internalRead = await read(s.insiderId, false)
+  assert.equal(internalRead.size, 4)
+  assert.ok([...internalRead.values()].every(row => !('clientMessageId' in row)))
+})
 
 runDatabaseTest('a withheld row carries no metadata, reactions, or reply participants', async (t) => {
   const prisma = new PrismaClient()

@@ -38,6 +38,20 @@
       "lastAdmin": "Compartir con un proyecto o con todo el equipo también permite que los administradores del equipo gestionen el ordenador. Ser propietario de la organización no da por sí solo acceso al ordenador personal de nadie, y un ordenador conectado a un equipo nunca aparece en otro. Usar un ordenador no abre en él las conversaciones de nadie más."
     }
   },
+  "ownerControl": {
+    "title": "Mantén el control de tu ordenador",
+    "text": [
+      "Un ordenador que conectaste sigue bajo tu control mientras cualquiera de tus inicios de sesión en Nessie esté vigente. No depende del inicio de sesión que usaste para conectarlo, y mientras esté en línea renueva su propia conexión.",
+      "Estas acciones siguen poniendo fin a tu control: cerrar sesión en todas partes, cambiar tu contraseña o tu inicio de sesión en dos pasos, salir del equipo y eliminar el ordenador."
+    ],
+    "steps": [
+      "Abre el ordenador en <strong>Admin</strong> › <strong>Ordenadores</strong>.",
+      "Si su página indica que Nessie no puede confirmar que sigues siendo su propietario, selecciona <strong>Confirmar que es mío</strong>."
+    ],
+    "after": [
+      "Un ordenador conectado antes de diciembre de 2026 necesita este paso una vez. También cualquier ordenador tras cerrar sesión en todas partes o cambiar tu contraseña o tu inicio de sesión en dos pasos. Solo tú, como propietario, ves el botón."
+    ]
+  },
   "operations": {
     "heading": "Lo que un agente puede hacer realmente con uno",
     "intro": "El vocabulario de operaciones está fijado en el código, no se configura por despliegue. Se divide en dos, y la división decide lo que necesitas instalar: algunas operaciones Nessie Computer las sirve desde su propio directorio temporal sin ninguna máquina virtual, y el resto necesita una VM invitada por sesión en el host.",

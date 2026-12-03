@@ -950,7 +950,7 @@
       },
       "agents_write": {
         "label": "Crear y cambiar agentes",
-        "detail": "Crear agentes que serán tuyos, cambiar las instrucciones y el nivel de modelo de los agentes que puedes editar y darles subagentes. Desactivado hasta que lo actives."
+        "detail": "Crear agentes que serán tuyos. En los agentes que puedes editar, cambiar su configuración, AGENTS.md y personality.md, habilidades, subagentes, recuerdos, canales, disparadores, herramientas, navegador en la nube y ordenadores, dentro de tus propios permisos. Desactivado hasta que lo actives."
       },
       "calendar_read": {
         "label": "Leer el calendario del equipo",

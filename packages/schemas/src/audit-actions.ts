@@ -190,6 +190,7 @@ export const AuditActionSchema = z.enum([
   'trigger.reauthorized',
   'trigger.paused',
   'trigger.resumed',
+  'ticket.work.start_requested',
   // A person cancelled an agent's pending `check_back_in` on a ticket.
   'trigger.reminder_cancelled',
   'agent.private.paused_owner_deactivated',

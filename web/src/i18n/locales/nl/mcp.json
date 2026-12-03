@@ -386,7 +386,7 @@
         "clientsSend": "Alles wat een klant ontvangt: een antwoord, een eerste e-mail of een sms. Nooit aangevinkt tenzij de persoon het aanvinkt",
         "websiteTools": "De paginatools van de geregistreerde website van je team, bediend in een gehoste browser die je mag beheren. Nooit aangevinkt tenzij de persoon het aanvinkt",
         "agentsRead": "De agents die je kunt zien, hoe elk is ingesteld en aan welke subagents het werk doorgeeft",
-        "agentsWrite": "Agents aanmaken, hun instructies en modelniveau wijzigen, en ze subagents geven. Nooit aangevinkt tenzij de persoon het aanvinkt",
+        "agentsWrite": "Agents maken en de agents wijzigen die je mag bewerken: hun instellingen, instructies, skills, sub-agents, geheugen, teamruimtes, triggers, tools, cloudbrowser en computers. Nooit aangevinkt tenzij de persoon dat aanvinkt",
         "calendarRead": "De agenda van je team, voor zover elke persoon die toont, wanneer mensen samen vrij zijn, en je eigen werktijden en verlof",
         "calendarWrite": "Je eigen werktijden, verlof en wat je team van je agenda ziet, en een vergadering inplannen in je agenda, die de gasten uitnodigt. Nooit aangevinkt tenzij de persoon het aanvinkt"
       },

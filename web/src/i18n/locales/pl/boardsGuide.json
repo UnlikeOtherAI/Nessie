@@ -196,6 +196,22 @@
       "Kolumna, z której agenci podejmują zgłoszenia, pokazuje <strong>Przepływ pracy agenta</strong> i imię agenta. Karta, nad którą agent pracuje, to pokazuje, a zgłoszenie pokazuje postęp agenta. Przeniesienie zgłoszenia do Gotowe albo zmiana osoby przypisanej kończy pracę agenta nad nim. Nową pracę uruchamia wyłącznie działanie osoby na tablicy; agent nigdy nie zaczyna sam z siebie."
     ]
   },
+  "startedWork": {
+    "title": "Gdy agent zaczyna pracę nad twoim zgłoszeniem",
+    "text": [
+      "Gdy przypiszesz zgłoszenie agentowi albo przeniesiesz je do kolumny, która uruchamia pracę agenta, agent wyśle ci w waszej rozmowie kartę <strong>Rozpoczęta praca</strong>."
+    ],
+    "items": [
+      "Karta pokazuje zgłoszenie, status pracy i <strong>Otwórz wątek pracy</strong>, gdzie agent publikuje postępy. Zgłoszenie otworzysz, wybierając je.",
+      "Zapytaj agenta o pracę w tej samej rozmowie. Pamięta, że wysłał kartę.",
+      "Prywatny agent informuje tylko swojego właściciela.",
+      "Agent jest właścicielem zgłoszenia, dopóki nie zostanie zakończone. Gdy praca trwa, sprawdza ją co najmniej raz na godzinę.",
+      "Jeśli praca wymaga komputera, a żaden nie jest dla agenta dostępny, agent komentuje zgłoszenie, opisując, czego brakuje, i próbuje ponownie w ciągu godziny."
+    ],
+    "after": [
+      "Praca programistyczna na twoich komputerach, w tym wybór agenta kodującego, jest opisana w <development>Tworzenie oprogramowania</development>."
+    ]
+  },
   "words": {
     "title": "Znaczenie słów",
     "items": [

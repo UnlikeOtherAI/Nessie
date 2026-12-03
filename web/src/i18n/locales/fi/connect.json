@@ -46,10 +46,27 @@
     "items": [
       "<strong>Tiketit:</strong> löytää projektit ja taulut, luoda, muokata ja siirtää tikettejä, kommentoida, liittää tiedostoja sekä hallita tunnisteita, tikettityyppejä ja tarkistuslistoja.",
       "<strong>Dokumentit:</strong> lukea tietämystilojasi, laatia ja muokata dokumentteja ja spreadsheetejä sekä pyytää sinua julkaisemaan yksi.",
-      "<strong>Asiakkaat:</strong> lue sallittuja asiakaskeskusteluja ja yhteystietoja, hallitse keskusteluja ja luetteloita sekä valmistele uutiskirjeitä tai yhteydenottoa. Asiakkaiden vastaukset ja yhteydenottolähetykset tarvitsevat <strong>viestiasiakkaille</strong>. Uutiskirjeen lähettäminen jää henkilöön."
+      "<strong>Asiakkaat:</strong> lue sallittuja asiakaskeskusteluja ja yhteystietoja, hallitse keskusteluja ja luetteloita sekä valmistele uutiskirjeitä tai yhteydenottoa. Asiakkaiden vastaukset ja yhteydenottolähetykset tarvitsevat <strong>viestiasiakkaille</strong>. Uutiskirjeen lähettäminen jää henkilöön.",
+      "<strong>Agentit:</strong> lue agentit, jotka näet, ja miten kukin on määritetty. Valinnalla <strong>Luo ja muokkaa agentteja</strong> voit myös luoda agentteja ja muokata niitä, joita saat muokata."
     ],
     "phoneVerification": "Vahvista puhelinnumerosi avaamalla sovelluksen antama linkki ja syöttämällä tekstiviestikoodi Nessiessä.",
     "start": "Aloita keskustelu esimerkiksi kysymällä ”listaa Nessien projektini”."
+  },
+  "agents": {
+    "title": "Muokkaa agenttia yhdistetystä sovelluksesta",
+    "text": [
+      "Valitse <strong>Luo ja muokkaa agentteja</strong> yhdistäessäsi, niin sovellus voi muokata mitä tahansa agenttia, jonka saat muokata, samalla tavalla kuin agentin sivu Nessiessä. Pyydä tavallisin sanoin, esimerkiksi ”Anna Copywriterille myyntitaitomme ja herätä se arkisin kello 9.00”."
+    ],
+    "items": [
+      "<strong>Asetukset:</strong> nimi, tehtävä, ohjeet, persoonallisuus, mallitaso ja ajattelu, panostus, työkonteksti, ääni jolla se puhuu puhelussa, tehtävät ja oletusluottoraja kullekin ajolle.",
+      "<strong>AGENTS.md ja personality.md:</strong> sovellus lukee ja tallentaa nämä tiedostot dokumenttityökaluillaan. Ne säilyttävät nimensä, ja vain agentin muokkausoikeuden omaava voi tallentaa ne.",
+      "<strong>Skills, aliagentit, muistit, tiimihuoneet ja käynnistimet:</strong> mitä skillejä se käyttää, kenelle se antaa työtä, säilyttääkö se muisteja, missä tiimihuoneissa se on ja mikä herättää sen.",
+      "<strong>Työkalut, pilvi-selain ja tietokoneet:</strong> mitä agentti saa käyttää, kuten sen <strong>Käyttöoikeus</strong> näyttää, ja millä tietokoneilla se saa työskennellä."
+    ],
+    "after": [
+      "Jokainen muutos vaatii saman oikeuden kuin agentin sivulla. Suojatut työkalut, pilvi-selain, tiimihuoneet ja tehtävät-kytkin vaativat organisaation omistajan tai ylläpitäjän. Agentin antaminen käyttää tietokonetta vaatii jonkun, joka hallinnoi sitä tietokonetta.",
+      "Agentin muotokuva, webhookin allekirjoitussalaisuus, agentin siirto ja poisto pysyvät Nessiessä."
+    ]
   },
   "mail": {
     "heading": "Kysy sähköpostistasi",
@@ -95,7 +112,7 @@
     "steps": [
       "Vaihda joukkueeseen, jonka haluat lisätä.",
       "Avaa <strong>Asetuksesi › Suojaus › Nessie MCP</strong>, avaa ohjelma ja valitse kyseisen tiimin <strong>Lisää</strong>-painike.",
-      "Jos ohjelma osaa lukea viestejä, valitse tämän tiimin postilaatikot ja valitse <strong>Lisää tiimi näiden postilaatikoiden kanssa</strong> tai <strong>Lisää tiimi ilman postia</strong>."
+      "Hyväksyt käyttöoikeuden kerralla kaikille tiimeillesi. Jos haluat jakaa toisen tiimin postilaatikoita, avaa ohjelma kyseisessä tiimissä ja valitse postilaatikot ennen vahvistamista."
     ],
     "after": [
       "Jos haluat sisällyttää kaikki käytettävät tiimit, avaa ohjelma tiimissä, johon liitit sen, ja valitse <strong>Salli kaikki tiimit</strong>, kun se on saatavilla."

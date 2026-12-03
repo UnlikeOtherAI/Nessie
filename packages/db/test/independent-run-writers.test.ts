@@ -37,7 +37,12 @@ test('production Run writers go through a reviewed admission path', () => {
     const write = /\.run\s*\.\s*(?:create|upsert)\s*\(/.exec(source)
     assert.ok(write, site)
     if (site === direct) {
-      assert.match(source.slice(0, write.index), /await readTaskSetAttemptAdmission\(/, site)
+      const beforeRun = source.slice(0, write.index)
+      assert.match(beforeRun, /await readTaskSetAttemptOrigin\(tx, set\.id\)\s+if \(!origin\) throw/, site)
+      const attempt = source.indexOf('await tx.taskSetAttempt.create(', write.index)
+      assert.ok(attempt > write.index, site)
+      const permit = /await recordRunAdmission\(tx, runId, origin\.verified, 'task_set_attempt'\)/
+      assert.match(source.slice(write.index, attempt), permit, site)
     } else {
       assert.match(source.slice(write.index),
         /await (?:queue\.)?enqueueRunExecution\(|await \(deps\.enqueue \?\? enqueueRunExecution\)\(/, site)

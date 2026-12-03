@@ -326,9 +326,12 @@ registration when an authorization server does not advertise them.
 Removing pre-consent credentials expires their outstanding action requests and retains
 the credential ID on both expired and completed approvals. People reconnect from their program.
 
-The team is the data boundary, and a credential is approved in the team its
-person is standing in. The OAuth consent screen may also let the program into
-this account's other teams of the same organisation. Each further team is
+Choosing **All my teams** completes OAuth consent in the current team. UOA-backed
+connections check live team access when the program makes a call. Mail access
+covers only the mailboxes selected. To add mailboxes in another team, open
+the program under **Your settings › Security › Nessie MCP** in that team.
+
+For an explicitly selected set of teams, each further team is
 recorded **only from a session in that team**: a team's UOA identity is proof
 captured at a UOA sign-in to it, which bills that team and signs its model
 calls, and one derived from another team's would be a locally minted identity.
@@ -519,9 +522,10 @@ conversation note, claim and update routes and tools share
 ## Agents
 
 Two scopes reach the team's agents. `agents_read` lists the agents the person
-can see, reads one with its instructions, and reads the team around it: which
-sub-agents it hands work to and which agents hand work to it. `agents_write`
-creates an agent, changes one the person may edit, and gives agents sub-agents.
+can see, reads one with its instructions and settings, and reads the team
+around it, its skills, memory switch, conversations, triggers, tools and
+computers. `agents_write` creates an agent, changes everything its pages
+change for an agent the person may edit, and gives agents sub-agents.
 
 - **`agents_write` is never ticked for the person** (`UNTICKED_SCOPES`). An
   agent a program creates spends the team's credits when it runs and acts on
@@ -552,11 +556,54 @@ creates an agent, changes one the person may edit, and gives agents sub-agents.
   `agents_read` to read the catalogue and the agent’s choice and `agents_write`
   to change it. The Personal Assistant follows the same organisation admin
   check as its Settings page.
-- **What stays with a person in the browser:** an agent's tools and every
-  explicit grant (a browser, research, a mailbox, a computer), its channels and
-  triggers, its portrait, transferring it and deleting it. The ordinary agent
-  list and editor are for team and personal agents. Hiring a [recruit](nessie-recruits.md) from
-  the Agent Store stays a person's act too.
+- **The rest of the agent's pages** (`api/src/mcp/tools/agent-access.ts`,
+  `agent-settings.ts`, `agent-triggers.ts`), each over the function its
+  route calls:
+  - `nessie_agent_update` also takes the About tab's reasoning effort, working
+    context, call voice, to-dos switch (an organisation owner's or admin's) and
+    default run credit cap. `nessie_agent_get` returns them with the fixed
+    delegation mode and surface policy, the conversations the agent is in, and
+    `coreDocuments`: the `AGENTS.md` and `personality.md` page ids.
+  - **Instruction files go through the docs tools.** `nessie_doc_get` marks
+    one with `agentInstructions`; `nessie_doc_source_update` saves a new
+    version and `nessie_doc_update` changes its summary. Both ask
+    `agentCoreDocumentEditRefusal`, the page PATCH's own check (a person with
+    the agent page's edit authority), with the call's prepared proof of the
+    person's place in the team, and keep the fixed Markdown filename
+    (`AGENT_CORE_FILENAME_REQUIRED`, `AGENT_CORE_FILE_REQUIRED`). Notebook
+    write access alone is never enough.
+  - Skills (`nessie_agent_skills_get` / `_set`, saved against the policy's
+    revision) and the memory switch (`nessie_agent_memory_get` / `_set`).
+  - Team conversations: `nessie_agent_channels_list`,
+    `nessie_agent_channel_add` and `nessie_agent_channel_remove` call
+    `bindAgentToChannelAsPerson` / `unbindAgentFromChannelAsPerson`
+    (`api/src/services/agent-channel-bindings.ts`), the bindings routes'
+    functions: an organisation owner's or admin's, never a DM or a system
+    conversation, and placing an agent does not make the person a member.
+  - Triggers: `nessie_agent_triggers_list`, `nessie_agent_trigger_create`,
+    `_update` and `_delete` call `api/src/services/agent-trigger-writes.ts`,
+    which `POST /api/agents/:agentId/triggers` and `PUT` / `DELETE
+    /api/triggers/:triggerId` call. A schedule captures the person as its
+    launch origin, as it does from the page. A webhook's signing secret is
+    typed by a person in Nessie and is never a tool input.
+  - Reach: `nessie_agent_access_get` / `_set` switch ordinary tools through
+    the agent PUT (whoever may edit the agent), and explicit grants and the
+    cloud browser through `setAgentExplicitToolGrantsAsPerson`
+    (`api/src/services/agent-tool-grants.ts`, the Access tab's batch PATCH:
+    organisation owner or admin, all or nothing, a computer's own tools
+    refused). `nessie_agent_computers_list` and
+    `nessie_agent_computer_access_set` read and change a computer's agents
+    through `applyExecutorAgentAccessChange`, the computer page's sequence.
+  - **Granting reach is a person's act.** `nessie_agent_access_set` and
+    `nessie_agent_computer_access_set` refuse an actor that is not a person
+    (`PERSON_REQUIRED`) before anything is read. A paired program acts as
+    the person who lent it `agents_write`, under that person's own standing.
+- **What stays with a person in the browser:** an agent's portrait,
+  transferring it and deleting it, its mailbox and app connection grants, the
+  research service's grant, a ticket trigger's standing machine access, and a
+  webhook's signing secret. The ordinary agent list and editor are for team and
+  personal agents. Hiring a [recruit](nessie-recruits.md) from the Agent Store
+  stays a person's act too.
 - A refusal comes back as a tool result with the service's own code and words
   (`agentsCall`), so a program can read why and say so.
 - **A platform superuser's connection also reaches agent templates**
@@ -578,6 +625,10 @@ creates an agent, changes one the person may edit, and gives agents sub-agents.
 `api/test/mcp-agent-tools-db.test.ts` drives the eight tools through an MCP
 client against Postgres; the focused gate is `test:sub-agent-templates`
 ([focused gates](../testing/focused-gates.md)).
+`api/test/mcp-agent-edit-tools.test.ts` holds the editing tools to their
+section, scopes, person-only grants and shared refusals, and
+`api/test/mcp-agent-edit-tools-db.test.ts` edits settings and instruction
+files against Postgres; the focused gate is `test:agent-mcp-edit`.
 
 ## Mail
 

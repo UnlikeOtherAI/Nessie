@@ -383,6 +383,13 @@
     "hidden_other": "{{count}} tickets no se muestran aquí: no tienes acceso a ellos.",
     "loadFailed": "No se pudieron cargar estos tickets."
   },
+  "ticketWorkStarted": {
+    "title": "Trabajo iniciado",
+    "status": "Estado: {{status}}",
+    "openThread": "Abrir el hilo de trabajo",
+    "unavailable": "No tienes acceso a este ticket.",
+    "loadFailed": "No se pudo cargar este ticket."
+  },
   "files": {
     "caption": "Archivos enviados en esta conversación, del más reciente al más antiguo.",
     "captionWithAgent": "Todos los archivos intercambiados entre {{name}} y tú, del más reciente al más antiguo.",

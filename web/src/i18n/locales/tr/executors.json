@@ -38,6 +38,20 @@
       "lastAdmin": "Bir proje ya da tüm ekiple paylaşmak, ekibin yöneticilerinin de bilgisayarı yönetmesine izin verir. Bir kuruluşun sahibi olmak tek başına birinin kişisel bilgisayarına erişim vermez ve bir ekibe bağlı bir bilgisayar asla başka bir ekipte görünmez. Bir bilgisayarı kullanmak, orada başkalarının sohbetlerini açmaz."
     }
   },
+  "ownerControl": {
+    "title": "Bilgisayarınızın kontrolünü elinizde tutun",
+    "text": [
+      "Bağladığınız bilgisayar, Nessie’ye yaptığınız oturum açmalardan herhangi biri geçerli olduğu sürece sizin kontrolünüzde kalır. Bağlanırken kullandığınız oturum açmaya bağlı değildir ve çevrimiçiyken kendi bağlantısını yeniler.",
+      "Şunlar yine de kontrolünüzü sonlandırır: her yerden oturumu kapatma, parolanızı veya iki adımlı doğrulamayı değiştirme, ekipten ayrılma ve bilgisayarı kaldırma."
+    ],
+    "steps": [
+      "Bilgisayarı <strong>yönetici</strong> › <strong>Computers</strong> bölümünde açın.",
+      "Sayfasında Nessie’nin hâlâ size ait olduğunu doğrulayamadığı yazıyorsa, <strong>Benim olduğunu onayla</strong> seçeneğini seçin."
+    ],
+    "after": [
+      "Aralık 2026’dan önce bağlanmış bir bilgisayar bunu bir kez gerektirir. Her yerden oturumu kapattıktan ya da parolanızı veya iki adımlı doğrulamanızı değiştirdikten sonra herhangi bir bilgisayar da bunu gerektirir. Düğmeyi yalnızca sahibi olarak siz görürsünüz."
+    ]
+  },
   "operations": {
     "heading": "Bir ajan onunla gerçekte ne yapabilir",
     "intro": "İşlem sözcük dağarcığı yapılandırmayla değil, kodda sabittir. İki bölüme ayrılır ve bu bölünme, neyi kurmanız gerektiğini belirler: bazı işlemleri Nessie Computer hiçbir sanal makine olmadan kendi geçici dizininden sunar; geri kalanlar ana makinede oturum başına bir konuk sanal makine ister.",

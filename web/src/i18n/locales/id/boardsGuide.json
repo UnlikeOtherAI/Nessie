@@ -196,6 +196,22 @@
       "Kolom yang tiketnya diambil agen menampilkan <strong>Alur kerja agen</strong> dan nama agen. Kartu yang sedang dikerjakan agen menampilkannya, dan tiketnya menampilkan kemajuan agen. Memindahkan tiket ke Selesai, atau menugaskannya ulang, mengakhiri pekerjaan agen padanya. Hanya tindakan seseorang di papan yang memulai pekerjaan baru; agen tidak pernah memulai sendiri."
     ]
   },
+  "startedWork": {
+    "title": "Saat agen mulai mengerjakan tiket Anda",
+    "text": [
+      "Saat Anda menugaskan tiket kepada agen, atau memindahkannya ke kolom yang memulai pekerjaan agen, agen mengirimkan kartu <strong>Mulai kerja</strong> di percakapan Anda dengannya."
+    ],
+    "items": [
+      "Kartu menampilkan tiket, status pekerjaan, dan <strong>Buka thread kerja</strong>, tempat agen memposting kemajuannya. Pilih tiket untuk membukanya.",
+      "Tanyakan tentang pekerjaan kepada agen dalam percakapan yang sama. Agen ingat telah mengirim kartu tersebut.",
+      "Agen privat hanya memberi tahu pemiliknya.",
+      "Agen memegang tiket sampai selesai. Selama pekerjaan berjalan, agen memeriksanya setidaknya sekali per jam.",
+      "Jika pekerjaan memerlukan komputer dan tidak ada yang tersedia untuk agen, agen memberi komentar pada tiket tentang apa yang kurang dan mencoba lagi dalam satu jam."
+    ],
+    "after": [
+      "Pekerjaan pengkodean di komputer Anda, termasuk agen pengkodean yang digunakan, dibahas di <development>Development</development>."
+    ]
+  },
   "words": {
     "title": "Arti kata-katanya",
     "items": [

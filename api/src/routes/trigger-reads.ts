@@ -3,7 +3,8 @@ import { AgentDoneTriggerListQuerySchema, AgentDoneTriggerRecordSchema, AgentTri
   AgentTriggerListQuerySchema, AgentTriggerRecordSchema, PaginationParamsSchema,
   type AuthorizedActionContext } from '@nessie/schemas'
 import { z } from 'zod'
-import { EmailTriggerSetupError, listAgentTriggers, readOwnPersonalAssistantTriggerHolder } from '@nessie/team-admin'
+import { EmailTriggerSetupError, listAgentTriggers } from '@nessie/team-admin'
+import { admitAgentTriggerRead, AgentTriggerWriteError } from '../services/agent-trigger-writes.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { listAgentTriggerActivity, listDoneAgentTriggerRows } from '../services/triggers.js'
 import { listTriggerDeliveryHistory } from '../services/trigger-history.js'
@@ -29,16 +30,12 @@ export const registerTriggerReadRoutes = (app: FastifyInstance, deps: RouteDeps)
       return null
     }
   }
+  // The same admission the MCP `nessie_agent_triggers_list` tool reads through.
   const holderForRead = async (actor: AuthorizedActionContext, agentId: string, reply: FastifyReply) => {
-    const holder = await deps.resolveAgentTriggerHolder(actor, agentId)
-    if (!holder) { sendApiError(reply, 404, 'AGENT_NOT_FOUND', 'Agent not found'); return null }
-    if (holder.authorUserId === null) return deps.requireOrgAdmin(actor, reply) ? holder : null
     try {
-      const own = await readOwnPersonalAssistantTriggerHolder(deps.prisma, actor, agentId)
-      if (!own) sendApiError(reply, 404, 'AGENT_NOT_FOUND', 'Agent not found')
-      return own
+      return await admitAgentTriggerRead(deps, actor, agentId)
     } catch (error) {
-      if (!(error instanceof EmailTriggerSetupError)) throw error
+      if (!(error instanceof AgentTriggerWriteError)) throw error
       sendApiError(reply, error.status, error.code, error.message)
       return null
     }

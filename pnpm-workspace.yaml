@@ -26,6 +26,7 @@ nodeLinker: hoisted
 childConcurrency: 1
 
 patchedDependencies:
+  geoip-country@5.0.202611280456: api/patches/geoip-country@5.0.202611280456.patch
   react-native-screens@4.23.0: mobile/patches/react-native-screens@4.23.0.patch
   react-native-webview@13.16.0: mobile/patches/react-native-webview@13.16.0.patch
   exceljs@4.4.0: packages/knowledge/patches/exceljs@4.4.0.patch

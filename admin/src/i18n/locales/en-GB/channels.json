@@ -383,6 +383,13 @@
     "hidden_other": "{{count}} tickets here aren't shown — you don't have access to them.",
     "loadFailed": "Couldn't load these tickets."
   },
+  "ticketWorkStarted": {
+    "title": "Started work",
+    "status": "Status: {{status}}",
+    "openThread": "Open the work thread",
+    "unavailable": "This ticket isn’t available to you.",
+    "loadFailed": "Couldn’t load this ticket."
+  },
   "files": {
     "caption": "Files sent in this conversation, newest first.",
     "captionWithAgent": "Every file you and {{name}} have sent each other, newest first.",

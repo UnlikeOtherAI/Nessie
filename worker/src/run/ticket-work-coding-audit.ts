@@ -39,7 +39,7 @@ const forwardedEvents = async (prisma: Pick<PrismaClient, 'run'>, runId: string)
 export const writeTicketWorkCodingAudit = async (
   prisma: PrismaClient,
   scope: TicketWorkCodingScope,
-  input: { action: Action; sessionId: string },
+  input: { action: Action; role?: 'reviewer'; sessionId: string },
 ): Promise<void> => {
   try {
     const forwarded = input.action === 'executor.coding_session.sent' ? await forwardedEvents(prisma, scope.runId) : null
@@ -55,6 +55,7 @@ export const writeTicketWorkCodingAudit = async (
           taskId: scope.taskId,
           workId: scope.workId,
           ...(input.action === 'executor.coding_session.started' ? { title: scope.title } : {}),
+          ...(input.role ? { role: input.role } : {}),
           ...(forwarded ? { forwarded: forwarded.events, kickoffMessageId: forwarded.kickoffMessageId } : {}),
         } as Prisma.InputJsonValue,
         organizationId: scope.organizationId,

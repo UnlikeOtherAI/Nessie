@@ -112,7 +112,7 @@ const buildLoginApp = async (input: {
 }) => {
   const app = Fastify({
     logger: false,
-    trustProxy: createFastifyTrustProxyConfig(input.trustedProxyHops),
+    trustProxy: createFastifyTrustProxyConfig(input.trustedProxyHops).trustProxy,
   })
   const rateLimiter = new RateLimiter(input.store.prisma as never, noopLogger)
   const config = {

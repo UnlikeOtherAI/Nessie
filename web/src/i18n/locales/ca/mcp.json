@@ -386,7 +386,7 @@
         "clientsSend": "Qualsevol cosa que rep un client: una resposta, un primer correu o un SMS. Mai no es marca tret que la persona el marqui",
         "websiteTools": "Les eines de pàgina del lloc web registrat de l'equip, operades en un navegador allotjat que pots controlar. Mai no es marca tret que la persona el marqui",
         "agentsRead": "Els agents que pots veure, com està configurat cadascun i a quins subagents delega feina",
-        "agentsWrite": "Crear agents, canviar-ne les instruccions i el nivell de model, i donar-los subagents. Mai no es marca tret que la persona ho marqui.",
+        "agentsWrite": "Crear agents i canviar els que pots editar: les seves configuracions, instruccions, habilitats, subagents, memòries, sales d’equip, disparadors, eines, navegador al núvol i ordinadors. Mai no s’activa tret que la persona ho activi",
         "calendarRead": "El calendari de l’equip tal com el mostra cadascú, quan les persones estan lliures alhora, i el teu propi horari laboral i les teves absències",
         "calendarWrite": "El teu propi horari laboral, les teves absències i què veu l’equip del teu calendari, i programar una reunió al teu calendari, que n’envia la invitació als convidats. Mai no es marca tret que la persona ho marqui."
       },

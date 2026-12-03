@@ -196,6 +196,22 @@
       "Eine Spalte, deren Tickets ein Agent übernimmt, zeigt <strong>Agenten-Workflow</strong> und den Namen des Agenten. Eine Karte, an der ein Agent arbeitet, zeigt ihn an, und das Ticket zeigt den Fortschritt des Agenten. Verschieben Sie das Ticket nach Erledigt oder weisen Sie es neu zu, endet die Arbeit des Agenten daran. Nur eine Aktion einer Person auf dem Board startet neue Arbeit; ein Agent startet sich nie selbst."
     ]
   },
+  "startedWork": {
+    "title": "Wenn ein Agent an Ihrem Ticket zu arbeiten beginnt",
+    "text": [
+      "Wenn Sie einem Agenten ein Ticket zuweisen oder es in eine Spalte verschieben, die die Arbeit des Agenten startet, sendet der Agent Ihnen eine Karte <strong>Arbeit begonnen</strong> in Ihrer Unterhaltung mit ihm."
+    ],
+    "items": [
+      "Die Karte zeigt das Ticket, den Status der Arbeit und <strong>Arbeits-Thread öffnen</strong>, wo der Agent seinen Fortschritt meldet. Wählen Sie das Ticket aus, um es zu öffnen.",
+      "Fragen Sie den Agenten in derselben Unterhaltung nach der Arbeit. Er weiß, dass er die Karte gesendet hat.",
+      "Ein privater Agent informiert nur seinen Besitzer.",
+      "Der Agent ist für das Ticket verantwortlich, bis es erledigt ist. Solange die Arbeit läuft, prüft er sie mindestens einmal pro Stunde.",
+      "Braucht die Arbeit einen Computer, und steht dem Agenten keiner zur Verfügung, hinterlässt er einen Kommentar am Ticket mit dem, was fehlt, und versucht es innerhalb der Stunde erneut."
+    ],
+    "after": [
+      "Programmierarbeit auf Ihren Computern, einschließlich des verwendeten Coding-Agenten, wird unter <development>Entwicklung</development> beschrieben."
+    ]
+  },
   "words": {
     "title": "Was die Begriffe bedeuten",
     "items": [
