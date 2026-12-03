@@ -3,7 +3,8 @@ import { agentClosedTicketWorkSessions } from './ticket-work-session-observation
 import { ticketWorkSessionOriginsOf, ticketWorkSessionOwner, ticketWorkStartReceiptsOf } from './ticket-work-session-origins.js'
 import { ExecutorError, EXECUTOR_ERROR_CODES } from './executor-errors.js'
 import {
-  codingSessionReportIsComplete, ExecutorLocalMcpReportSchema, ticketWorkCodingSessionContext, type TicketWorkSessionOrigin,
+  codingSessionReportIsComplete, ExecutorLocalMcpReportSchema,
+  ticketWorkCodingSessionContext, type TicketWorkSessionOrigin,
 } from '@nessie/schemas'
 type TicketScope = {
   organizationId: string; agentId: string; actorUserId: string; executorId: string
