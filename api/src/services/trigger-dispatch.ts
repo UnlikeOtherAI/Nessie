@@ -15,11 +15,13 @@ import {
   parseTaskId,
   parseTeamId,
   parseThreadId,
+  triggerVisibilityRevision,
   type AuthorizedActionContext,
 } from '@nessie/schemas'
-import { claimThreadRunOrPend, enqueueRunExecution } from '@nessie/db'
+import { claimThreadRunOrPend, enqueueRunExecution, lockTriggerLaunchRevision, StaleTriggerLaunchError } from '@nessie/db'
 import { dispatchWorkflowTrigger } from './trigger-dispatch-workflow.js'
 import { commitTriggerFire, recordManualTriggerDispatchFailure } from './trigger-fire-commit.js'
+import { manualStartViewer, withoutManualStarts } from './manual-start-visibility.js'
 import { TriggerOperationChanged, triggerOperationWhere, triggerRevisionWhere,
   type AdmittedTriggerOperation } from './trigger-operation-scope.js'
 import {
@@ -56,15 +58,15 @@ export const dispatchAgentTrigger = async (
   // and the sweep's existing-delivery short-circuit would then skip that run —
   // silently cancelling a schedule from a member-level endpoint. Callers only
   // ever name a key *within* their own route's namespace.
-  const dedupeKey = input.dedupeKey
-    ? `${input.source}:${input.dedupeKey}`
-    : undefined
+  const viewer = input.source === 'manual' && input.actorContext ? manualStartViewer(input.actorContext) : null
+  const dedupeNamespace = viewer ? `manual:${viewer.organizationId}:${viewer.teamId}:${viewer.userId}` : input.source
+  const dedupeKey = input.dedupeKey ? `${dedupeNamespace}:${input.dedupeKey}` : undefined
   const admittedWhere = input.operation
-    ? triggerOperationWhere(input.operation.scope, triggerRevisionWhere(input.operation.revision)) : undefined
+    ? triggerOperationWhere(input.operation.scope, triggerRevisionWhere(input.operation.revision), withoutManualStarts) : undefined
 
   const loadTrigger = () =>
     prisma.agentTrigger.findFirst({
-      where: admittedWhere ?? { id: input.triggerId },
+      where: admittedWhere ?? { id: input.triggerId, retiredAt: null, ...withoutManualStarts },
       include: {
         agent: {
           select: {
@@ -93,6 +95,7 @@ export const dispatchAgentTrigger = async (
   if (!trigger) {
     return { kind: 'rejected', reason: 'trigger_not_found' }
   }
+  const provenance = { launchRevision: trigger.launchRevision, visibilityRevision: triggerVisibilityRevision(trigger.config) ?? null }
 
   if (!trigger.enabled || trigger.status !== 'active') {
     return { kind: 'rejected', reason: 'trigger_paused' }
@@ -119,6 +122,17 @@ export const dispatchAgentTrigger = async (
     return { kind: 'rejected', reason: 'internal_event_trigger_not_fireable' }
   }
 
+  if (input.source === 'manual' && dedupeKey) {
+    // A legacy key has no selected-team or actor proof. Keep it from starting a
+    // second run after the upgrade, without returning its delivery to this caller.
+    const refusedReplay = await prisma.agentTriggerDelivery.findFirst({ where: {
+      triggerId: trigger.id,
+      ...(admittedWhere ? { trigger: admittedWhere } : {}),
+      OR: [{ dedupeKey, status: 'failed' }, ...(viewer ? [{ dedupeKey: `manual:${input.dedupeKey}` }] : [])],
+    }, select: { id: true } })
+    if (refusedReplay) return { kind: 'rejected', reason: 'manual_dispatch_failed' }
+  }
+
   if (trigger.workflowInstallationId) {
     return dispatchWorkflowTrigger(prisma, {
       actorContext: input.actorContext,
@@ -128,6 +142,7 @@ export const dispatchAgentTrigger = async (
       payload: input.payload,
       prompt: input.prompt,
       source: input.source,
+      inCallerTransaction: Boolean(input.transaction),
       trigger,
     })
   }
@@ -240,8 +255,10 @@ export const dispatchAgentTrigger = async (
 
   try {
     const result = await dispatchTransaction(async (tx) => {
+      await lockTriggerLaunchRevision(tx, trigger.id, trigger.launchRevision)
       const delivery = await tx.agentTriggerDelivery.create({
         data: {
+          ...provenance,
           payload: normalizedPayload,
           dedupeKey,
           source: input.source,
@@ -369,6 +386,9 @@ export const dispatchAgentTrigger = async (
   } catch (error) {
     if (input.transaction) throw error
     if (error instanceof TriggerOperationChanged) return { kind: 'rejected', reason: 'trigger_not_found' }
+    if (error instanceof StaleTriggerLaunchError) {
+      return { kind: 'rejected', reason: admittedWhere ? 'trigger_not_found' : 'trigger_paused' }
+    }
     if (
       dedupeKey &&
       error instanceof Prisma.PrismaClientKnownRequestError &&
@@ -405,12 +425,13 @@ export const dispatchAgentTrigger = async (
     if (input.source === 'manual') {
       if (admittedWhere && !await loadTrigger()) return { kind: 'rejected', reason: 'trigger_not_found' }
       return recordManualTriggerDispatchFailure(prisma, {
-        admittedWhere, dedupeKey, error, payload: normalizedPayload, triggerId: trigger.id,
+        ...provenance, admittedWhere, dedupeKey, error, payload: normalizedPayload, triggerId: trigger.id,
       })
     }
     // sp-webhook: persist a retryable failed delivery so the worker retry poller
     // can re-attempt with backoff, then surface the error to the caller.
     await recordTriggerDeliveryFailure(prisma, {
+      ...provenance,
       dedupeKey,
       error,
       payload: normalizedPayload,

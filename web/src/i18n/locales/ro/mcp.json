@@ -346,6 +346,11 @@
     }
   },
   "inbound": {
+    "teamAvatar": {
+      "heading": "Înlocuiește avatarul echipei",
+      "consent": "Deschide echipa și conectează sau reconectează programul. Pe ecranul de aprobare Nessie, alege echipa curentă și permite înlocuirea avatarului. Pentru a retrage permisiunea, revocă legătura programului din setările de securitate.",
+      "upload": "Cere programului să înlocuiască avatarul. Instrumentul <code>nessie_team_avatar_upload</code> acceptă PNG, JPEG sau WebP de până la 1 MiB, codificat Base64 în <code>contentBase64</code>."
+    },
     "heading": "Conectarea unui agent din exterior la Nessie",
     "intro": "Cealaltă direcție. Nessie rulează propriul server MCP la <code>POST /mcp</code>, prin streamable HTTP, și este fără stare: fiecare apel își poartă propria credențială și își rezolvă propriul actor, deci nu există o sesiune de legat un client de o anumită replică. ChatGPT, Claude, Claude Code, Codex sau un agent de pe laptopul cuiva pot lucra pe panourile, documentele și clienții dvs. din interiorul oricărui instrument pe care îl folosește deja persoana respectivă. Pasul cu pas pentru fiecare aplicație este la <connect>Conectați ChatGPT, Claude și alte aplicații AI</connect>.",
     "credential": {

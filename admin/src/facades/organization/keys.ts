@@ -6,6 +6,8 @@
 const organizationMembersKey = ['organization', 'members'] as const
 
 export const organizationKeys = {
+  customDomain: (teamId?: string | null, sessionId?: string) =>
+    ['organization', 'custom-domain', teamId, sessionId] as const,
   current: ['organization', 'current'] as const,
   sso: (organizationId?: string, userId?: string, sessionId?: string) =>
     ['organization', 'current', 'sso', organizationId, userId, sessionId] as const,

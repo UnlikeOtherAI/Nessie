@@ -110,6 +110,8 @@ export const recordTriggerDeliveryFailure = async (
     error: unknown
     payload: Prisma.InputJsonValue
     source: string
+    launchRevision: string
+    visibilityRevision: string | null
     triggerId: string
   },
 ): Promise<void> => {
@@ -118,35 +120,21 @@ export const recordTriggerDeliveryFailure = async (
   const retryCount = Math.min(1, MAX_DELIVERY_RETRIES)
 
   if (input.dedupeKey) {
-    await prisma.agentTriggerDelivery.upsert({
-      where: {
-        triggerId_dedupeKey: {
-          triggerId: input.triggerId,
-          dedupeKey: input.dedupeKey,
-        },
-      },
-      create: {
-        triggerId: input.triggerId,
-        dedupeKey: input.dedupeKey,
-        payload: input.payload,
-        source: input.source,
-        status: 'failed',
-        errorMessage,
-        retryCount,
-        nextRetryAt,
-      },
-      update: {
-        status: 'failed',
-        errorMessage,
-        retryCount,
-        nextRetryAt,
-      },
+    const where = { triggerId: input.triggerId, dedupeKey: input.dedupeKey }
+    const failure = { errorMessage, retryCount, nextRetryAt }
+    await prisma.agentTriggerDelivery.createMany({
+      data: { ...where, ...failure, launchRevision: input.launchRevision,
+        visibilityRevision: input.visibilityRevision,
+        payload: input.payload, source: input.source, status: 'failed' },
+      skipDuplicates: true,
     })
     return
   }
 
   await prisma.agentTriggerDelivery.create({
     data: {
+      launchRevision: input.launchRevision,
+      visibilityRevision: input.visibilityRevision,
       triggerId: input.triggerId,
       payload: input.payload,
       source: input.source,

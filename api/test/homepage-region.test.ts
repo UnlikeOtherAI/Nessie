@@ -37,7 +37,7 @@ test('homepage region: anonymous response cannot be cached or spoofed with count
 })
 
 test('homepage region: uses only the configured trusted proxy hop', async () => {
-  const app = Fastify({ trustProxy: 1 })
+  const app = Fastify({ trustProxy: 'loopback' })
   registerHomepageRegionRoutes(app, new Set())
   try {
     const eu = await app.inject({ url: '/api/homepage-region', headers: { 'x-forwarded-for': '217.31.205.50' } })

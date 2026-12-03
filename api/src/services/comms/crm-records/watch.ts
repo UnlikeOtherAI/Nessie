@@ -1,4 +1,4 @@
-import { crmRecordWatchAgentWhere } from '@nessie/team-admin'
+import { crmRecordWatchAgentWhere, syncCrmWatchTrigger } from '@nessie/team-admin'
 import { captureSavedActorAuthority } from '@nessie/runtime'
 import { CrmRecordWatchSchema, type AuthorizedActionContext, type CrmWatchWriteSchema } from '@nessie/schemas'
 import type { CommsCrmRecordWatch } from '@prisma/client'
@@ -70,9 +70,13 @@ export const createCrmRecordWatchService = (deps: CrmProfileDeps) => {
         const data = { enabled: input.enabled, level: input.level, criteria: input.criteria,
           target: input.target, agentId: input.agentId, authorizerOrigin: capture.origin,
           health: 'ok', nextCheckAt: new Date(), ...(baseline === undefined ? {} : { cursor: baseline }) }
-        return previous ? tx.commsCrmRecordWatch.update({ where: { id: previous.id },
+        const saved = previous ? await tx.commsCrmRecordWatch.update({ where: { id: previous.id },
           data: { ...data, revision: { increment: 1 } } })
-          : tx.commsCrmRecordWatch.create({ data: { ...where, objectId: scope.objectId, ...data, cursor: baseline! } })
+          : await tx.commsCrmRecordWatch.create({
+              data: { ...where, objectId: scope.objectId, ...data, cursor: baseline! },
+            })
+        await syncCrmWatchTrigger(tx, saved)
+        return saved
       })
       return view(watch)
     },

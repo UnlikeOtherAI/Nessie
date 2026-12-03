@@ -313,6 +313,12 @@
         "Mbikëqyrja i përket një ekipi. Një anëtar nën mbikëqyrje në ekipin tuaj nuk është nën mbikëqyrje në ekipet e tjera të organizatës.",
         "Nëse një anëtar nën mbikëqyrje bëhet pronar ose administrator, askush nuk mund t’i lexojë më bisedat e tij."
       ]
+    },
+    "enterprise": {
+      "title": "Përdorni adresën tuaj për ekipin",
+      "steps": [
+        "Te Admin → Enterprise, ruani domenin, shtoni regjistrimet DNS të shfaqura dhe testoni DNS-në. Adresa fillestare e ekipit vazhdon të funksionojë."
+      ]
     }
   }
 }

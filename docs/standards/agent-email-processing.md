@@ -53,6 +53,15 @@ useful draft; every outgoing agent email still requires the human’s exact Send
 approval, including legacy automatic-policy mailboxes. External-MCP replies use the existing
 personal external home and authorized connector; the returned draft is frozen for
 human approval before sending. No Nessie inference substitutes for that executor.
+The agent's **Advanced → Access → Email** settings manage the standing
+wake for that address. The trigger inherits the mailbox's agent, team and
+authorized principal. It is reserved for the agent mailbox and omitted from
+general automation listings. A positive decision records one delivery per
+stored email. The delivery contains the message identifier alone, and both
+direct runs and busy-thread follow-ups use that delivery. Turning receiving
+off or retiring the mailbox discards queued follow-ups. Existing runs
+still recheck the source and mailbox authority at execution.
+
 Previously unavailable admissions re-enter bounded Jev judging when this bridge
 is available, rather than requiring manual item changes.
 

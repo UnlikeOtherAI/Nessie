@@ -85,6 +85,7 @@
       "Ekip kanalı için adresin ayarları <strong>Şununla paylaş</strong> ve ekibinizin adında açılır. <share>Bir kanalı ekibinizle paylaşın</share> bölümünde anlatıldığı gibi işlemi orada tamamlayın."
     ],
     "after": [
+      "Posta kutusu ayarlarında gelen posta işlemlerini açın ve yeni iletileri alacak ajanları seçin. Kendiniz yanıtlamak için Müşteriler bölümünde konuşmayı açıp devralın.",
       "E-postada bir ajan yanıtları hazırlar ve bir kişi her zaman Gönder’e basar.",
       "Ekleyebileceğiniz ekip posta kutuları varsa <strong>Ekip</strong> seçildiğinde bunlar <strong>Posta kutusu</strong> altında listelenir. Birini seçip <strong>Posta kutusu ekle</strong>’ye basın ya da yeni bir adres bağlamak için <strong>E-posta adresi ekle</strong>’ye basın.",
       "Bu yolla eklenen bir ekip posta kutusu <strong>Yalnızca okuma</strong> olarak başlar. Bu adresten artık başka hiçbir şey yanıt vermediğinde <strong>Nessie’den göndermeye başla</strong> alanını doldurun ve <strong>Göndermeyi etkinleştir</strong>’e basın. <strong>Gelen postaları şu kişi olarak okur</strong> altında ekipte kalacak birini seçin; Nessie posta kutusunu onun erişimiyle okur.",
@@ -238,7 +239,9 @@
       "WhatsApp replies olur kullanılabilir for 24 hours after customer’s last mesaj. On Facebook ve Instagram, check <strong>Replies</strong> üzerinde kanal sayfa. It shows when kişiler üzerinde sizin ekip ebilir reply for up içiçinde seven days.",
       "Bir web sitesi sohbet ajanı, başka yerlerde ne görebilirse görsün, yalnızca sizin seçtiğiniz klasörleri okur.",
       "Bir ajan, tek bir sohbete saatte en fazla 8 ve günde 30 otomatik yanıt gönderir.",
-      "<strong>Kişisel</strong> olarak bağladığınız bir e-posta adresi kendi postanız olarak kalır ve <strong>Yalnızca siz</strong> olarak işaretlenir. Yalnızca paylaşırsanız bir ekip kanalı olur."
+      "<strong>Kişisel</strong> olarak bağladığınız bir e-posta adresi kendi postanız olarak kalır ve <strong>Yalnızca siz</strong> olarak işaretlenir. Yalnızca paylaşırsanız bir ekip kanalı olur.",
+      "Bir e-posta adresini yeniden adlandırmak veya ona yeni bir parola vermek için <strong>Posta kutusu ayarlarını aç</strong> seçeneğini belirleyin ya da kanalını açın, ardından <strong>Düzenle</strong>'ye basın. Hiçbir bağlantı kesilmez ve adres için ayarlanmış her şey olduğu gibi kalır.",
+      "Yalnızca Clients için bağladığınız bir adres, özel posta kutunuz da olabilir. Adresi <strong>E-posta bağla</strong> penceresine girin ve <strong>Özel posta kutum olarak kullan</strong> seçeneğini belirleyin. Nessie zaten sahip olduğu parolayı kullanır ve Clients kanalı olduğu gibi kalır."
     ]
   },
   "recovery": {

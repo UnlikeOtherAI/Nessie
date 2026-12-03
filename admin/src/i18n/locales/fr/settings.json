@@ -819,6 +819,10 @@
     }
   },
   "pairedAgents": {
+    "teamAvatar": {
+      "label": "Remplacer l’avatar de l’équipe",
+      "detail": "Autorisez {{program}} à remplacer l’avatar de {{team}} dans {{organization}} tant que cette connexion est active."
+    },
     "lifecycle": {
       "active": "Actif",
       "expired": "Expiré",
@@ -1644,5 +1648,23 @@
       "not_in_team": "{{name}} ne fait pas partie de cette équipe."
     },
     "notice": "Les administrateurs de cette équipe ont écrit des consignes que les agents d’ici suivent lorsqu’ils travaillent pour vous."
+  },
+  "enterprise": {
+    "title": "Entreprise",
+    "domain": "Domaine personnalisé pour cette équipe",
+    "save": "Enregistrer le domaine",
+    "records": "Ajoutez ces enregistrements chez votre fournisseur DNS en mode DNS uniquement. Pour le domaine racine, utilisez un CNAME aplati ou un ALIAS.",
+    "propagation": "La propagation des modifications DNS peut prendre du temps.",
+    "test": "Tester le DNS",
+    "testing": "Vérification du DNS…",
+    "remove": "Déconnecter le domaine",
+    "ok": "Les deux enregistrements DNS sont corrects.",
+    "fixRoute": "Faites pointer le domaine vers la cible CNAME indiquée ci-dessus.",
+    "fixProof": "Ajoutez un enregistrement TXT avec le nom et la valeur exacts indiqués ci-dessus.",
+    "connected": "Adresse connectée : {{hostname}}",
+    "original": "La connexion et votre équipe restent accessibles directement à cette adresse : {{url}}.",
+    "invalid": "Saisissez un nom de domaine public sans protocole, port ni chemin.",
+    "inUse": "Ce domaine est déjà connecté à une équipe.",
+    "retry": "La demande a échoué. Veuillez réessayer."
   }
 }

@@ -1,3 +1,4 @@
+import { seedConsumedChatIngress } from '../../../packages/db/test/chat-launch-fixture.js'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import type { MockScenario } from '@nessie/mock-llm'
@@ -59,12 +60,17 @@ runDatabaseTest('designer creates then edits and schedules in its public dashboa
           tenant: { organizationId: scope.organizationId, projectId: scope.projectId, teamId: scope.teamId },
           actionContext: { requestId: randomUUID() },
         })
+        const ingress = await seedConsumedChatIngress(prisma, {
+          actorContext, agentId: designerId, channelId: scope.channelId,
+          threadId: conversationThreadId, messageId: message.id,
+        })
         await executeOrchestrateDecideJob(pipeline.deps, OrchestrateDecideJobPayloadSchema.parse({
           actorContext, channelId: scope.channelId, threadId: conversationThreadId, messageId: message.id,
           content: instructions, role: 'user', channelAgents: [{
             id: designerId, name: 'Dashboard Designer', role: 'assistant', systemPrompt: null,
           }],
         }))
+        await prisma.queueJob.delete({ where: { id: ingress.id } })
         const run = await prisma.run.findFirstOrThrow({ where: { triggerMessageId: message.id, agentId: designerId } })
         const queued = await prisma.queueJob.findFirstOrThrow({
           where: { topic: 'run.execute', payload: { path: ['runId'], equals: run.id } },

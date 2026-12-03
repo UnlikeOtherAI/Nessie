@@ -1,4 +1,7 @@
 import { CLIENTS_CRM_WATCH_TOOL_ID, CLIENTS_OUTREACH_MANAGE_TOOL_ID, CLIENTS_TEMPLATE_MANAGE_TOOL_ID,
+  CLIENTS_EMAIL_ACCOUNT_MANAGE_TOOL_ID, ClientsEmailAccountManageInputSchema,
+  CLIENTS_WORKSPACE_CHANGE_TOOL_ID, CLIENTS_WORKSPACE_READ_TOOL_ID,
+  ClientsWorkspaceChangeInputSchema, ClientsWorkspaceReadInputSchema,
   CLIENTS_CRM_PROFILE_READ_TOOL_ID, CLIENTS_CRM_PROFILE_WRITE_TOOL_ID,
   CLIENTS_CRM_READ_TOOL_ID, CLIENTS_CRM_RECORD_WRITE_TOOL_ID, CLIENTS_CRM_SCHEMA_WRITE_TOOL_ID,
   ClientsCrmReadInputSchema, ClientsCrmRecordWriteInputSchema, ClientsCrmSchemaWriteInputSchema,
@@ -49,8 +52,12 @@ export const CLIENTS_MANAGEMENT_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   },
   {
     ...management, id: CLIENTS_OUTREACH_MANAGE_TOOL_ID, label: 'Manage Outreach Drafts',
-    summary: 'Prepare outreach batches and read delivery reports; never sends.',
+    summary: 'Prepare outreach batches or update the From address and signature on Outbox drafts.',
     description: 'Work in Clients → Outreach as the live requesting person, inside their selected team. '
+      + 'In your Personal Assistant chat, use outbox_senders and outbox_drafts to find private mailboxes and '
+      + 'editable To review emails. Use outbox_set_sender with up to 50 exact IDs and revisions, an optional '
+      + 'Markdown signature (including inline images), and previousSignature when replacing an existing footer. '
+      + 'These drafts stay in review until the owner sends them. '
       + 'Use batch_list to resolve IDs and batch_get before changing an existing batch. '
       + 'Use channels_list/contact_lists to resolve sender and audience names. '
       + 'Actions: batch_list/get/create/update/review/cancel, recipients_list and settings_get/update. '
@@ -68,6 +75,43 @@ export const CLIENTS_MANAGEMENT_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
       + 'requests provider approval and sends no customer message. Current person, team and manager '
       + 'authority match Clients → Outreach → Templates. No customer wake or schedule may act.',
     inputSchema: ClientsTemplateManageInputSchema,
+  },
+  {
+    ...management, id: CLIENTS_EMAIL_ACCOUNT_MANAGE_TOOL_ID, label: 'Manage Email Accounts',
+    summary: 'List, read and edit connected email accounts; never a password or mail server.',
+    description: 'Work on the email accounts connected in Clients as the live requesting person, inside their '
+      + 'selected team. account_list returns the team’s shared IMAP/SMTP accounts they can see and their own '
+      + 'accounts this agent is allowed to use. account_get returns one account they may edit, with '
+      + 'canChangeServers and canChangeUsername. account_update renames it (changes.label) or changes its '
+      + 'username, ports or transport security in place: Nessie signs in with the stored password to check a '
+      + 'new sign-in before saving it, and nothing is disconnected. A new password, or another mail server, is '
+      + 'typed by the person in Edit on the account’s page and is never an argument. Sharing, transferring, '
+      + 'agent access and disconnecting stay with the person. Google and Microsoft accounts have no stored '
+      + 'sign-in to edit. Inspect the canonical action schema from tool_catalog.',
+    inputSchema: ClientsEmailAccountManageInputSchema,
+  },
+  {
+    ...management, id: CLIENTS_WORKSPACE_READ_TOOL_ID, label: 'Read Across Clients',
+    summary: 'Find and run any Clients read: inbox, people, lists, campaigns, channels, phone.',
+    description: 'Everything a person can look at in Clients, as the live requesting person in their selected '
+      + 'team. tools_list returns the Clients sections, or one section’s tools with their effects when section '
+      + 'is given. tools_describe returns the descriptions and exact input schemas of up to 8 named tools. '
+      + 'tool_read runs one tool whose effect is read, with arguments matching its schema. These are the same '
+      + 'tools a program connected over MCP uses, each over the function the page calls, so what the person '
+      + 'may not see is not returned. Use a narrower Clients tool when one fits. Results are the requester’s '
+      + 'private source evidence.',
+    inputSchema: ClientsWorkspaceReadInputSchema,
+  },
+  {
+    ...management, id: CLIENTS_WORKSPACE_CHANGE_TOOL_ID, label: 'Change Across Clients',
+    summary: 'Run any other Clients change by name, once the person approves that exact call.',
+    description: 'Everything a person can change in Clients except sending, as the live requesting person in '
+      + 'their selected team. Find the tool and its schema with clients_workspace_read first. tool_write runs '
+      + 'one tool whose effect is write, tool_delete one whose effect is delete, with arguments matching its '
+      + 'schema. Each call is shown to the person with its exact name and arguments and runs only when they '
+      + 'approve it. It cannot send or schedule a message to a customer, place a call, buy a number, grant '
+      + 'itself access or act on a customer wake: those stay with the person or their own approval cards.',
+    requiresApproval: true, inputSchema: ClientsWorkspaceChangeInputSchema,
   },
   {
     ...management, id: CLIENTS_CRM_WATCH_TOOL_ID, label: 'Manage Personal CRM Watches',

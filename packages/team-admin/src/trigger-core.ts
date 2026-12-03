@@ -110,6 +110,7 @@ export const mapTriggerRecord = (
     lastFiredAt: Date | null
     name: string | null
     nextRunAt: Date | null
+    retiredAt?: Date | null
     healthDetail?: string | null
     healthReason?: string | null
     signingSecret?: string | null
@@ -131,6 +132,7 @@ export const mapTriggerRecord = (
   // Whose it is, said once for every surface (`trigger-visibility.ts`).
   visibility: triggerVisibilityOf(trigger),
   enabled: trigger.enabled,
+  ...(trigger.retiredAt ? { retiredAt: trigger.retiredAt.toISOString() } : {}),
   name: trigger.name ?? undefined,
   description: trigger.description ?? undefined,
   config: redactTriggerConfig(trigger.config),

@@ -228,6 +228,7 @@ export * from './workflow-access.js'
 export * from './workflow-graph-pin.js'
 export * from './workflow-run-references.js'
 export * from './workflow-run-start.js'
+export * from './trigger-sources.js'
 export * from './workflow-execution-context.js'
 export * from './workflow-overlap-recovery.js'
 export * from './workflow-secrets.js'
@@ -241,6 +242,7 @@ export * from "./workflow-concurrency.js"
 export * from './mail.js'
 
 export * from './resource-shares.js'
+export * from './member-board-share.js'
 export * from './board-source-apply-activity.js'
 export * from './task-access.js'
 export * from './task-event-dispatch.js'
@@ -497,10 +499,6 @@ export * from './email-trigger-reply-consent.js'
 export * from './email-trigger-reply-authority.js'
 export * from './email-trigger-reply-dispatch-authority.js'
 export * from './email-trigger-reply.js'
-export { readClientsEmailTriggerSources, readEmailTriggerSetupOptions,
-  readOwnPersonalAssistantTriggerHolder } from './email-trigger-sources.js'
-export { configureEmailTrigger } from './email-trigger-setup.js'
-export { EmailTriggerSetupError } from './email-trigger-conflicts.js'
 export * from './public-form-challenges.js'
 export * from './public-form-installation.js'
 export * from './public-form-lists.js'
@@ -534,6 +532,7 @@ export { WIREFRAME_DESIGNER_BLUEPRINT, WIREFRAME_DESIGNER_SLUG } from './wirefra
 export { ensureWireframeConversation, isWireframeConversation } from './wireframe-conversation.js'
 
 export * from './task-document-links.js'
+export { lockClientsEmailTakeover } from './inbound-email-send-claim.js'
 
 export { providerInputSourceReceiptsAreAuthorized } from './provider-input-source-authority.js'
 
@@ -543,3 +542,7 @@ export * from './supervisor-concern-delivery.js'
 export * from './safeguarding-review.js'
 
 export { findInvestigationSource } from './message-investigation.js'
+
+export * from './apple-business-provider.js'
+export * from './apple-business-reply.js'
+export * from './apple-business-events.js'

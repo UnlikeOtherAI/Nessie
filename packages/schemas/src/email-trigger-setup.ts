@@ -33,13 +33,15 @@ export const ClientsEmailTriggerSourceSchema = z.object({
   source: z.literal('clients_email'), endpointId: z.string().uuid(), agentId: z.string().uuid(),
   accountId: z.string().uuid(), label: z.string(), mode: z.enum(['draft', 'auto']),
   status: z.enum(['active', 'read_only']), settingsUrl: z.string(),
-  receivesInbox: z.boolean(),
+  receivesInbox: z.boolean(), triggerId: z.string().uuid().optional(),
 })
 export type ClientsEmailTriggerSource = z.infer<typeof ClientsEmailTriggerSourceSchema>
 
 export const EmailTriggerIncomingActionsSchema = z.object({
   defaultAction: MailAutomationDefaultActionSchema, inboxFolderAction: MailAutomationActionSchema,
   inboxEffectiveAction: MailAutomationActionSchema, inboxReaderHasTrigger: z.boolean(),
+  inboxFolderId: z.string().optional(),
+  inboxReaderAgentIds: z.array(z.string().uuid()).optional(),
 })
 export const EmailTriggerSetupResultSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('trigger'), trigger: AgentTriggerRecordSchema,

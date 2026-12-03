@@ -313,6 +313,12 @@
         "Nadzór należy do jednego zespołu. Członek pod nadzorem w twoim zespole nie jest pod nadzorem w pozostałych zespołach organizacji.",
         "Jeśli osoba pod nadzorem zostanie właścicielem lub administratorem, nikt nie może już czytać jej rozmów."
       ]
+    },
+    "enterprise": {
+      "title": "Własny adres zespołu",
+      "steps": [
+        "W sekcji Admin → Enterprise zapisz domenę, dodaj wskazane rekordy DNS i sprawdź DNS. Dotychczasowy adres zespołu nadal działa."
+      ]
     }
   }
 }

@@ -242,11 +242,11 @@
     "@nessie/t3-session-source": "workspace:*",
     "@unlikeotherai/kelpie-shared": "0.1.7",
     "currency-codes": "^2.2.0",
-    "markdown-it": "14.2.0",
+    "markdown-it": "14.3.3",
     "zod": "^3.25.76",
     "@nessie/executor-protocol": "workspace:*"
   },
   "devDependencies": {
-    "@types/markdown-it": "14.1.2"
+    "@types/markdown-it": "14.2.0"
   }
 }

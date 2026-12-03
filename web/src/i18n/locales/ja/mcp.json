@@ -346,6 +346,11 @@
     }
   },
   "inbound": {
+    "teamAvatar": {
+      "heading": "チームのアバターを置き換える",
+      "consent": "チームを開き、プログラムを接続または再接続します。Nessie の承認画面で現在のチームを選び、アバターの置き換えを許可します。許可を取り消すには、セキュリティ設定でプログラムの接続を解除します。",
+      "upload": "プログラムにアバターの置き換えを依頼します。<code>nessie_team_avatar_upload</code> ツールには、1 MiB 以下の PNG、JPEG、WebP を Base64 に変換して <code>contentBase64</code> に渡します。"
+    },
     "heading": "外部のエージェントをNessieに接続する",
     "intro": "逆方向です。Nessieは、<code>POST /mcp</code>で独自のMCPサーバーを動かします。ストリーミングHTTPを使い、ステートレスです。すべての呼び出しが、それぞれ独自の認証情報を持ち、独自の実行主体を解決します。そのため、クライアントを1つのレプリカに固定するセッションは存在しません。ChatGPT、Claude、Claude Code、Codex、または誰かのノートパソコン上のエージェントは、その人がすでに使っているツールの内部から、ボード、ドキュメント、顧客を操作できます。各アプリの手順は、<connect>ChatGPT、Claude、そのほかのAIアプリを接続する</connect>をご覧ください。",
     "credential": {

@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto'
 import { selectedTeamIdOf, workflowInstallationInTeamWhere } from '@nessie/db'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import {
@@ -7,7 +8,10 @@ import {
   parseThreadId,
   type AuthorizedActionContext,
 } from '@nessie/schemas'
-import { buildAccessibleChannelWhere, buildDisclosureReadableThreadWhere, canReadCommunicationAgent, validateWorkflowRunReferences, WorkflowReferenceError } from '@nessie/team-admin'
+import {
+  buildAccessibleChannelWhere, buildDisclosureReadableThreadWhere, canReadCommunicationAgent,
+  recordManualStartDelivery, validateWorkflowRunReferences, WorkflowReferenceError,
+} from '@nessie/team-admin'
 import type { MailboxMessageRecord } from '../contracts/plans-mailbox.js'
 import { parseOptional } from './contract-helpers.js'
 import { canReadMailboxMessage } from './mailbox-read-access.js'
@@ -17,6 +21,8 @@ export const MAILBOX_ERROR_CODES = {
   THREAD_NOT_FOUND: 'MAILBOX_THREAD_NOT_FOUND',
   THREAD_CHANNEL_MISMATCH: 'MAILBOX_THREAD_CHANNEL_MISMATCH',
   CORRELATION_CONFLICT: 'MAILBOX_CORRELATION_CONFLICT',
+  HUMAN_REQUIRED: 'MAILBOX_HUMAN_REQUIRED',
+  DESTINATION_REQUIRED: 'MAILBOX_DESTINATION_REQUIRED',
 } as const
 
 export class MailboxError extends Error {
@@ -142,6 +148,12 @@ export const createMailboxMessage = async (
     toAgentId?: string
   },
 ): Promise<MailboxMessageRecord> => {
+  if (input.toAgentId && actor.actor.actorType !== 'user') {
+    throw new MailboxError(MAILBOX_ERROR_CODES.HUMAN_REQUIRED, 'An addressed mailbox message needs a human sender')
+  }
+  if (input.toAgentId && !input.channelId && !input.threadId) {
+    throw new MailboxError(MAILBOX_ERROR_CODES.DESTINATION_REQUIRED, 'A dispatch needs a channel or thread')
+  }
   const organizationId = actor.tenant.organizationId
   const teamId = selectedTeamIdOf(actor.tenant)
   const viewer = { organizationId, teamId, userId: actor.actor.actorId }
@@ -188,8 +200,16 @@ export const createMailboxMessage = async (
 
   let message
   try {
-    message = await prisma.agentMailboxMessage.create({
-      data: {
+    message = await prisma.$transaction(async tx => {
+      const id = randomUUID()
+      const receipt = input.toAgentId
+        ? await recordManualStartDelivery(tx, actor, { agentId: input.toAgentId }, {
+          kind: 'mailbox_dispatch', subjectId: id, actionKey: input.correlationId ?? id,
+          binding: { channelId: resolvedChannelId ?? null, threadId: input.threadId ?? null },
+        })
+        : undefined
+      return tx.agentMailboxMessage.create({ data: {
+        id,
         organizationId,
         planId: input.planId,
         planStepId: input.planStepId,
@@ -198,6 +218,8 @@ export const createMailboxMessage = async (
         creationTeamId: teamId,
         actorId: actor.actor.actorId,
         actorType: actor.actor.actorType,
+        triggerDeliveryId: receipt?.triggerDeliveryId,
+        ...(receipt && actor.actionContext.uoaIdentity ? { uoaIdentity: actor.actionContext.uoaIdentity } : {}),
         fromAgentId: input.fromAgentId,
         toAgentId: input.toAgentId,
         channelId: resolvedChannelId,
@@ -205,7 +227,7 @@ export const createMailboxMessage = async (
         subject: input.subject,
         body: input.body,
         correlationId: input.correlationId,
-      },
+      } })
     })
   }
   catch (error) {

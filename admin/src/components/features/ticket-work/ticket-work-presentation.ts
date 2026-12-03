@@ -245,3 +245,12 @@ export const ticketWorkReminderLine = (record: TicketWorkChipRecord): string | n
 /** A question pauses quiet wakes until a person answers. */
 export const ticketWorkQuestionLine = (record: TicketWorkChipRecord): string | null =>
   record.awaitingAnswerAt ? ui('waitingAnswer', { time: day(record.awaitingAnswerAt) }) : null
+export const inactiveTicketRuleLabel = (rule: {
+  removed?: boolean | undefined
+  status?: 'error' | 'needs_reauthorization' | undefined
+}) => {
+  if (rule.removed) return 'detail.ticketTriggerRemoved'
+  if (rule.status === 'error') return 'status.error'
+  if (rule.status === 'needs_reauthorization') return 'status.needsReauthorization'
+  return 'status.paused'
+}

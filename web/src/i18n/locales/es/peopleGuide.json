@@ -313,6 +313,12 @@
         "La supervisión pertenece a un equipo. Un miembro supervisado en tu equipo no está supervisado en los demás equipos de la organización.",
         "Si un miembro supervisado pasa a ser propietario o administrador, nadie puede leer ya sus conversaciones."
       ]
+    },
+    "enterprise": {
+      "title": "Usar tu propia dirección de equipo",
+      "steps": [
+        "En Administración → Empresa, guarda tu dominio, añade los registros DNS indicados y pulsa Probar DNS. La dirección original del equipo sigue funcionando."
+      ]
     }
   }
 }

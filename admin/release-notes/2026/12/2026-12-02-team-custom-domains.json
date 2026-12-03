@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Set up a custom address for a team",
+  "changes": [
+    "Organisation administrators can open Admin → Enterprise to configure a domain for the selected team and test its DNS records."
+  ]
+}

@@ -4,22 +4,35 @@ import { fixtureSql } from './execute/run-invocation.fixture.js'
 
 type Scope = { agentId: string; threadId: string; channelId: string;
   principalUserId: string | null; replyPlacement: string | null }
+type Launch = { triggerMessageId?: string; continuationOfRunId?: string }
+type Ingress = Pick<Scope, 'agentId' | 'threadId' | 'channelId' | 'principalUserId'>
+  & { messageId: string; userId: string }
 
 /** Stateful immutable source capture for isolated run-creation tests. */
 export const createRunAuthorityFixture = (organizationId: string, externalOrgId: string | null = null,
   tenant: { teamId: string | null; projectId: string | null } = { teamId: null, projectId: null }) => {
-  const runs = new Map<string, { pending: boolean; origin: unknown; scope?: Scope }>()
+  const runs = new Map<string, { pending: boolean; origin: unknown; scope?: Scope; launch?: Launch }>()
   const checkpoints = new Map<string, string>()
+  const ingress = new Map<string, Ingress>()
+  const verifiedRuns = new Set<string>()
   return {
     checkpoint: (runId: string, checkpointId: string) => {
       assert(runs.has(runId)); assert(!checkpoints.has(checkpointId)); checkpoints.set(checkpointId, runId)
     },
-    register: (runId: string, scope?: Scope) => {
-      assert(!runs.has(runId)); runs.set(runId, { pending: true, origin: null, scope })
+    register: (runId: string, scope?: Scope, launch?: Launch) => {
+      assert(!runs.has(runId)); runs.set(runId, { pending: true, origin: null, scope, launch })
     },
     registerExisting: (runId: string, scope: Scope, actor: AuthorizedActionContext) => {
       assert(!runs.has(runId))
       runs.set(runId, { pending: false, origin: captureActorAuthorityReference(actor), scope })
+    },
+    seedVerifiedAdmission: (runId: string) => {
+      assert.equal(runs.get(runId)?.pending, false, 'only an existing captured run can have prior admission')
+      verifiedRuns.add(runId)
+    },
+    seedIngress: (source: Ingress) => {
+      assert(!ingress.has(source.messageId))
+      ingress.set(source.messageId, source)
     },
     execute: (...args: unknown[]): number | undefined => {
       const sql = fixtureSql(args)
@@ -36,6 +49,25 @@ export const createRunAuthorityFixture = (organizationId: string, externalOrgId:
     },
     query: (...args: unknown[]) => {
       const sql = fixtureSql(args)
+      if (sql.text.includes('AS "taskSetParentCurrent"')) {
+        const [, , runId, agentId, threadId] = sql.values
+        const row = runs.get(String(runId))
+        const scope = row?.scope
+        if (!scope || scope.agentId !== agentId || scope.threadId !== threadId) return []
+        const parent = row.launch?.continuationOfRunId
+        const source = row.launch?.triggerMessageId ? ingress.get(row.launch.triggerMessageId) : undefined
+        const allowed = verifiedRuns.has(String(runId))
+          || Boolean(parent && parent !== runId && verifiedRuns.has(parent))
+          || Boolean(source && source.agentId === agentId && source.threadId === threadId
+            && source.channelId === scope.channelId && source.principalUserId === scope.principalUserId)
+        return [{ allowed, taskSetParentCurrent: true }]
+      }
+      if (sql.text.includes('INSERT INTO independent_run_admission_receipts')) {
+        const [verified, target, runId] = sql.values
+        if (!runs.has(String(runId)) || target !== 'queue') return []
+        if (verified === true) verifiedRuns.add(String(runId))
+        return [{ run_id: runId }]
+      }
       const continuation = sql.text.includes('SELECT r.agent_id')
       if (!continuation && !sql.text.includes('SELECT r.authorization_origin')) return undefined
       const [runId, orgFilter] = sql.values

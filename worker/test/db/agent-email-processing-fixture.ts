@@ -66,9 +66,10 @@ export const receipt = (seed: ProcessingSeed, id = randomUUID()): SesInboundRece
   verdicts: { dkim: 'PASS', dmarc: 'PASS', spam: 'PASS', spf: 'PASS', virus: 'PASS' },
 })
 export const processingDeps = (prisma: PrismaClient, seed: ProcessingSeed,
-  body = 'Prosím, podívej se na návrh. Thx m8, cn u reply?'): EmailProcessingDeps => {
+  body = 'Prosím, podívej se na návrh. Thx m8, cn u reply?', replyTo?: string): EmailProcessingDeps => {
   const raw = `From: Sender <${seed.sender}>\r\nTo: ${seed.mailbox.address}\r\n`
     + `Subject: New proposal\r\nMessage-ID: <${randomUUID()}@example.com>\r\n`
+    + (replyTo ? `In-Reply-To: <${replyTo.replace(/^<|>$/g, '')}>\r\n` : '')
     + `Content-Type: text/plain; charset=utf-8\r\n\r\n${body}`
   return { prisma, config,
     files: { store: async () => ({ attachment: {}, bytesWritten: 0 }),

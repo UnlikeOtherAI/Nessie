@@ -3,16 +3,10 @@ import { consumeActorHumanAuthority } from '@nessie/runtime'
 import { captureCommsSourceAuthority } from './comms-source-authority.js'
 import { isLiveCommsTeamMember } from './comms-team-membership.js'
 import {
-  ImapError,
-  MailDialError,
-  MailWireError,
   normalizeAddress,
   resolveMailboxEndpoints,
   parseMailboxDiscoveryAddress,
   providerForDomain,
-  SmtpError,
-  type MailboxLegResolution,
-  type MailboxResolution,
   type MailSecurity,
 } from '@nessie/agent-mail'
 // The record and scope shapes are the wire contract, so they live in
@@ -20,10 +14,8 @@ import {
 // response and this presenter are one type by construction.
 import type {
   AuthorizedActionContext,
-  MailboxConnectionDiagnosis,
   MailboxConnectionRecord,
   MailboxConnectionScope,
-  MailboxLegDiagnosis,
 } from '@nessie/schemas'
 import {
   AT_REST_SECRET_PURPOSE,
@@ -35,6 +27,21 @@ import {
   mailboxDialOptions,
   type MailboxConnectionRow,
 } from './mailbox-connection-endpoints.js'
+import { grantOwnerAssistantMailboxAccess } from './mailbox-agent-access.js'
+import {
+  MailboxConnectionError,
+  mailboxConnectionFailureMessage,
+  mailboxResolutionRefusal,
+} from './mailbox-connection-refusals.js'
+
+export {
+  MailboxConnectionError,
+  mailboxConnectionFailureMessage,
+  mailboxConnectionTestFailure,
+  mailboxResolutionRefusal,
+  type MailboxConnectionRefusal,
+  type MailboxConnectionTestFailure,
+} from './mailbox-connection-refusals.js'
 
 /**
  * SMTP/IMAP mailbox connection lifecycle — agent email Model A.
@@ -49,98 +56,8 @@ import {
  * resource whose reach is decided per agent.
  */
 
-export type MailboxConnectionRefusal =
-  | 'not_permitted'
-  | 'team_not_found'
-  | 'connection_not_found'
-  | 'invalid_address'
-  | 'address_taken'
-  | 'credential_rejected'
-  | 'invalid_certificate'
-  | 'server_unavailable'
-  | 'test_failed'
-  | 'agent_not_found'
-
-export class MailboxConnectionError extends Error {
-  constructor(
-    readonly refusal: MailboxConnectionRefusal,
-    message: string,
-    /**
-     * Present when the refusal came from resolving endpoints. It is what lets
-     * the form ask for the one setting that is still missing instead of
-     * offering the whole advanced screen to somebody whose inbox already
-     * worked.
-     */
-    readonly diagnosis?: MailboxConnectionDiagnosis,
-  ) {
-    super(message)
-    this.name = 'MailboxConnectionError'
-  }
-}
-
 type ConnectionWithAccess = MailboxConnectionRow & {
   agentAccess?: { agentId: string }[]
-}
-
-export type MailboxConnectionTestFailure = Extract<
-  MailboxConnectionRefusal,
-  'credential_rejected' | 'invalid_certificate' | 'server_unavailable' | 'test_failed'
->
-
-const NETWORK_ERROR_CODES = new Set([
-  'EAI_AGAIN',
-  'ECONNREFUSED',
-  'ECONNRESET',
-  'EHOSTUNREACH',
-  'ENETUNREACH',
-  'ETIMEDOUT',
-])
-
-/**
- * Protocol layers carry structural failure classes. Keep them through the
- * connection boundary rather than deriving a diagnosis from an error message.
- */
-export const mailboxConnectionTestFailure = (
-  error: unknown,
-): MailboxConnectionTestFailure => {
-  if (
-    (error instanceof ImapError || error instanceof SmtpError)
-    && error.kind === 'auth'
-  ) return 'credential_rejected'
-  if (error instanceof MailDialError && error.kind === 'certificate') {
-    return 'invalid_certificate'
-  }
-  if (
-    error instanceof MailDialError
-    || error instanceof MailWireError
-    || (typeof error === 'object' && error !== null
-      && NETWORK_ERROR_CODES.has((error as NodeJS.ErrnoException).code ?? ''))
-    || (error instanceof SmtpError && error.kind === 'transient')
-  ) return 'server_unavailable'
-  return 'test_failed'
-}
-
-/**
- * The only diagnostics we persist or show for a mailbox connection.
- *
- * Protocol error text is untrusted provider input: a remote server chooses it,
- * so it can carry credentials, host details, or instructions aimed at whoever
- * reads them — a person on the connector card, or a model that receives the
- * tool failure. Keep the failure classification, never the provider's wording.
- */
-export const mailboxConnectionFailureMessage = (
-  failure: MailboxConnectionTestFailure,
-): string => {
-  switch (failure) {
-    case 'credential_rejected':
-      return 'The email address or password was not accepted.'
-    case 'invalid_certificate':
-      return 'We cannot connect securely to this mail server.'
-    case 'server_unavailable':
-      return 'The mail server is temporarily unavailable.'
-    default:
-      return 'The mailbox connection test could not be completed.'
-  }
 }
 
 /**
@@ -183,88 +100,6 @@ export const presentMailboxConnection = (
   teamId: connection.teamId,
   username: connection.username,
 })
-
-/**
- * One leg's outcome, in the shape a browser receives. The endpoint it names is
- * either a hostname the person typed or one derived from their own address
- * domain — the resolver has no other source — so naming it tells them which
- * server we mean without disclosing anything they did not already supply.
- */
-const legDiagnosis = (leg: MailboxLegResolution): MailboxLegDiagnosis => {
-  if (leg.ok) {
-    return { host: leg.endpoint.host, ok: true, port: leg.endpoint.port }
-  }
-  const last = leg.tried.at(-1)
-  return {
-    failure: leg.failure,
-    ok: false,
-    ...(last ? { host: last.host, port: last.port } : {}),
-  }
-}
-
-const INCOMING = 'incoming mail (IMAP) server'
-const OUTGOING = 'outgoing mail (SMTP) server'
-
-/**
- * What to say when endpoints could not be resolved.
- *
- * Deliberately per leg. "Could not connect this mailbox" is true of every
- * failure and therefore useless: a person whose inbox was reached and whose
- * sending was not needs to be told that, because the only thing left to fix is
- * one server. The refusal code still collapses to the four the API already
- * maps, so nothing downstream has to learn a new vocabulary — the detail rides
- * on `diagnosis` instead.
- */
-export const mailboxResolutionRefusal = (
-  resolution: MailboxResolution,
-): MailboxConnectionError => {
-  const diagnosis: MailboxConnectionDiagnosis = {
-    imap: legDiagnosis(resolution.imap),
-    smtp: legDiagnosis(resolution.smtp),
-  }
-  const failures = [resolution.imap, resolution.smtp]
-    .filter((leg): leg is Extract<MailboxLegResolution, { ok: false }> => !leg.ok)
-
-  if (failures.some((leg) => leg.failure === 'credential_rejected')) {
-    return new MailboxConnectionError(
-      'credential_rejected',
-      'The email address or password was not accepted.',
-      diagnosis,
-    )
-  }
-  if (failures.some((leg) => leg.failure === 'insecure')) {
-    const host = failures.find((leg) => leg.failure === 'insecure')?.tried.at(-1)?.host
-    return new MailboxConnectionError(
-      'invalid_certificate',
-      host
-        ? `We reached ${host} but could not open a secure connection to it.`
-        : 'We cannot connect securely to this mail server.',
-      diagnosis,
-    )
-  }
-
-  // A hostname that produced no candidate at all was refused before any dial —
-  // it is not a public mail hostname. Reporting that as "nothing answered"
-  // would send somebody hunting for a network fault they do not have.
-  if (failures.every((leg) => leg.failure === 'no_candidate')) {
-    return new MailboxConnectionError(
-      'invalid_address',
-      'That mail server name cannot be used. Enter a public host name, such as '
-        + 'mail.company.com.',
-      diagnosis,
-    )
-  }
-
-  // Naming the leg that *did* work is the useful half: it tells the person the
-  // password is right and the only thing left to fix is one host or port.
-  const reached = resolution.imap.ok ? INCOMING : resolution.smtp.ok ? OUTGOING : null
-  const missing = resolution.imap.ok ? OUTGOING : INCOMING
-  const message = reached === null
-    ? 'We could not find a mail server for this address. Enter its settings to continue.'
-    : `We connected to your ${reached}, but could not reach an ${missing}. `
-      + 'Enter its settings to continue.'
-  return new MailboxConnectionError('server_unavailable', message, diagnosis)
-}
 
 const MANAGER_ROLES = new Set(['owner', 'admin'])
 
@@ -321,6 +156,62 @@ export type CreateMailboxConnectionInput = {
   smtpSecurity?: MailSecurity | null
 }
 
+type MailboxLegInput = { host?: string | null; port?: number | null; security?: MailSecurity | null }
+
+/**
+ * Resolve and prove a mailbox's sign-in: the one path a connect and an edit
+ * share, so an edited mailbox is held to exactly what a new one is.
+ *
+ * A Clients-only mailbox (`restricted`) signs in as its own address, on its
+ * provider's registered servers or its own domain's, because a member connects
+ * it without an administrator: it must not become a way to aim a team
+ * credential at an arbitrary host.
+ */
+export const resolveMailboxSignIn = async (input: {
+  address: string
+  restricted: boolean
+  username?: string | null
+  password: string
+  server?: string | null
+  imapHost?: string | null
+  imapPort?: number | null
+  imapSecurity?: MailSecurity | null
+  smtpHost?: string | null
+  smtpPort?: number | null
+  smtpSecurity?: MailSecurity | null
+}) => {
+  const { address } = input
+  const username = input.username?.trim() || address
+  if (input.restricted && username.toLowerCase() !== address) {
+    throw new MailboxConnectionError('invalid_address', 'Sign in with the address you want to connect.')
+  }
+  const domain = input.restricted ? parseMailboxDiscoveryAddress(address).domain : null
+  const provider = domain ? providerForDomain(domain) : undefined
+  const registered = provider?.passwordConfig
+  if (domain && !registered && [input.server, input.imapHost, input.smtpHost].some((host) => {
+    const hostname = host?.trim().toLowerCase().replace(/\.$/, '')
+    return hostname && hostname !== domain && !hostname.endsWith('.' + domain)
+  })) {
+    throw new MailboxConnectionError('not_permitted', 'Use a mail server on your email address’s domain.')
+  }
+  const password = provider?.family === 'google' ? input.password.replaceAll(' ', '') : input.password
+  const leg = (host?: string | null, port?: number | null, security?: MailSecurity | null): MailboxLegInput =>
+    ({ host: host ?? null, port: port ?? null, security: security ?? null })
+  const resolution = await resolveMailboxEndpoints(
+    {
+      address,
+      password,
+      username,
+      ...(input.server ? { server: input.server } : {}),
+      imap: registered?.imap ?? leg(input.imapHost, input.imapPort, input.imapSecurity),
+      smtp: registered?.smtp ?? leg(input.smtpHost, input.smtpPort, input.smtpSecurity),
+    },
+    mailboxDialOptions(),
+  )
+  if (!resolution.imap.ok || !resolution.smtp.ok) throw mailboxResolutionRefusal(resolution)
+  return { imap: resolution.imap.endpoint, password, smtp: resolution.smtp.endpoint, username }
+}
+
 /**
  * Connect a mailbox.
  *
@@ -364,42 +255,8 @@ export const createMailboxConnection = async (
     }
   }
 
-  const username = input.username?.trim() || address
-  if (restrictedSetup && username.toLowerCase() !== address) {
-    throw new MailboxConnectionError('invalid_address', 'Sign in with the address you want to connect.')
-  }
-  const domain = restrictedSetup ? parseMailboxDiscoveryAddress(address).domain : null
-  const provider = domain ? providerForDomain(domain) : undefined
-  const registered = provider?.passwordConfig
-  if (domain && !registered && [input.server, input.imapHost, input.smtpHost].some((host) => {
-    const hostname = host?.trim().toLowerCase().replace(/\.$/, '')
-    return hostname && hostname !== domain && !hostname.endsWith('.' + domain)
-  })) {
-    throw new MailboxConnectionError('not_permitted', 'Use a mail server on your email address’s domain.')
-  }
-  const password = provider?.family === 'google' ? input.password.replaceAll(' ', '') : input.password
-  const resolution = await resolveMailboxEndpoints(
-    {
-      address,
-      password,
-      username,
-      ...(input.server ? { server: input.server } : {}),
-      imap: registered?.imap ?? {
-        host: input.imapHost ?? null,
-        port: input.imapPort ?? null,
-        security: input.imapSecurity ?? null,
-      },
-      smtp: registered?.smtp ?? {
-        host: input.smtpHost ?? null,
-        port: input.smtpPort ?? null,
-        security: input.smtpSecurity ?? null,
-      },
-    },
-    mailboxDialOptions(),
-  )
-  if (!resolution.imap.ok || !resolution.smtp.ok) throw mailboxResolutionRefusal(resolution)
-  const imap = resolution.imap.endpoint
-  const smtp = resolution.smtp.endpoint
+  const { imap, password, smtp, username } = await resolveMailboxSignIn({ ...input, address,
+    restricted: restrictedSetup })
 
   try {
     const created = await prisma.$transaction(async (tx) => {
@@ -438,9 +295,14 @@ export const createMailboxConnection = async (
           keyVersion: toEncryptionKeyRing(options.encryptionSecret).activeVersion,
         },
       })
-      return connection
+      // A private mailbox is its owner's assistant's to work in from the start.
+      const agentIds = connection.ownerUserId ? await grantOwnerAssistantMailboxAccess(tx, {
+        connectionId: connection.id, organizationId: input.organizationId,
+        ownerUserId: connection.ownerUserId, source: 'mailbox',
+      }) : []
+      return { ...connection, agentAccess: agentIds.map((agentId) => ({ agentId })) }
     })
-    return presentMailboxConnection({ ...created, agentAccess: [] })
+    return presentMailboxConnection(created)
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
       throw new MailboxConnectionError(

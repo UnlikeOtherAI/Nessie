@@ -6,6 +6,7 @@ import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { resolvePublicOrigin } from '../lib/public-origin.js'
 import { resolveAgentApprovalTenant } from './mcp-agent-approval.js'
 import { MailboxSelectionsSchema, resolveMailboxSelections } from './mcp-agent-mailboxes.js'
+import { offerTeamAvatarConsent, TeamAvatarConsentSchema, verifyTeamAvatarConsent } from './mcp-team-avatar-consent.js'
 import { AGENT_CREDENTIAL_TTL_MS } from '../services/mcp-agent/agent-credential.js'
 import { decideAgentAuthorization } from '../services/mcp-agent/authorization-decision.js'
 import { decisionRedirect, loadPendingOAuthAuthorization } from '../services/mcp-agent/authorization-code.js'
@@ -43,6 +44,7 @@ const DecideBodySchema = z.object({
   mailboxSelections: MailboxSelectionsSchema,
   requestId: z.string().uuid(),
   scopes: z.array(z.nativeEnum(AgentAccessScope)).default([]),
+  teamAvatarConsent: TeamAvatarConsentSchema,
 })
 
 const RequestBodySchema = z.object({ requestId: z.string().uuid() })
@@ -81,6 +83,9 @@ export const registerMcpAgentConsentRoutes = (app: FastifyInstance, deps: RouteD
       )
       return reply
     }
+    reply.header('Cache-Control', 'private, no-store')
+    const selectedResource = !pending.resourceTeamId || pending.resourceTeamId === actorContext.tenant.teamId
+      || pending.resourceTeamId === actorContext.actionContext.uoaIdentity?.teamId
     return createApiResponse({
       resourceTeamId: pending.resourceTeamId, allTeams: pending.allTeams,
       clientName: pending.clientName,
@@ -94,6 +99,8 @@ export const registerMcpAgentConsentRoutes = (app: FastifyInstance, deps: RouteD
       // screen the program could not simply claim, so it is what they check.
       redirectHost: new URL(pending.redirectUri).host,
       requestedScopes: pending.requestedScopes,
+      teamAvatarConsent: !progress && selectedResource
+        ? offerTeamAvatarConsent(deps, actorContext, pending.id) : undefined,
     })
   })
 
@@ -123,6 +130,9 @@ export const registerMcpAgentConsentRoutes = (app: FastifyInstance, deps: RouteD
       && pending.resourceTeamId !== actorContext.actionContext.uoaIdentity?.teamId) {
       return sendApiError(reply, 409, 'OAUTH_TEAM_REQUIRED', 'Switch to the team named by the program and approve again.')
     }
+    if (!verifyTeamAvatarConsent(deps, actorContext, { approve: body.approve, refreshable: true,
+      singleTeam: !body.allTeams && body.additionalTeams.length === 0, requestId: pending.id,
+      proof: body.teamAvatarConsent }, reply)) return reply
     const mailboxes = await resolveMailboxSelections(deps, actorContext, {
       approve: body.approve, approvedScopes: body.scopes, requestedScopes: pending.requestedScopes,
       tokens: body.mailboxSelections,
@@ -140,6 +150,7 @@ export const registerMcpAgentConsentRoutes = (app: FastifyInstance, deps: RouteD
       projectId: tenant.projectId,
       requestId: pending.id,
       teamId: tenant.teamId,
+      teamAvatarUpload: body.teamAvatarConsent !== undefined,
       ...(actorContext.actionContext.uoaIdentity
         ? { uoaIdentity: actorContext.actionContext.uoaIdentity }
         : {}),

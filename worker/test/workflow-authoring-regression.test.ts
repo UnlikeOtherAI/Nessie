@@ -27,14 +27,18 @@ const createDelegatedContext = (input: {
   active?: boolean
   activeRuns?: number
   installationVisible?: boolean
+  parentVisible?: boolean
   /** A schedule the assistant fires for its owner: the agent is the actor and nobody is there. */
   scheduled?: boolean
 } = {}) => {
   const active = input.active ?? true
   const activeRuns = input.activeRuns ?? 0
   const installationVisible = input.installationVisible ?? true
-  const writes: { auditActorId?: string; runActorId?: string } = {}
+  const parentRunId = randomUUID()
+  const writes: { auditActorId?: string; runActorId?: string; parentRunId?: string } = {}
   const prisma = {
+    run: { findFirst: async ({ where }: { where: { id: string } }) =>
+      where.id === parentRunId && input.parentVisible !== false ? { id: parentRunId } : null },
     organization: { findUnique: async () => ({ externalOrgId: null }) },
     organizationMember: {
       findUnique: async () => ({ deactivatedAt: null, role: 'member' }),
@@ -44,7 +48,7 @@ const createDelegatedContext = (input: {
         if (!installationVisible || (where.active && !active)) return null
         return {
           channelId,
-          concurrency: {},
+          concurrency: { limit: 1, onOverlap: 'skip' },
           id: workflowInstallationId,
           organizationId,
         }
@@ -57,8 +61,9 @@ const createDelegatedContext = (input: {
     },
     workflowRun: {
       count: async () => activeRuns,
-      create: async ({ data }: { data: { startedByActorId: string } }) => {
+      create: async ({ data }: { data: { startedByActorId: string; parentRunId?: string } }) => {
         writes.runActorId = data.startedByActorId
+        writes.parentRunId = data.parentRunId
         return { id: workflowRunId, status: 'pending' }
       },
       findFirst: async () => ({
@@ -107,7 +112,7 @@ const createDelegatedContext = (input: {
       agentKind: 'personal_assistant',
       channel: { id: channelId, organizationId, owningTeamId: teamId },
       prisma,
-      run: { id: randomUUID(), interactive: !input.scheduled, messageId, threadId },
+      run: { id: parentRunId, interactive: !input.scheduled, messageId, threadId },
     } as unknown as BuiltinToolRuntimeContext,
     writes,
   }
@@ -120,6 +125,7 @@ test('a delegated member starts and reads a workflow as the effective user witho
   const status = await runWorkflowRunStatusTool(context, { workflowRunId })
 
   assert.equal(writes.runActorId, delegatedUserId)
+  assert.equal(writes.parentRunId, context.run.id)
   assert.equal(writes.auditActorId, delegatedUserId)
   assert.match(status.outputPreview, /Read state: running/)
   assert.doesNotMatch(status.outputPreview, /secret-value/)
@@ -147,6 +153,12 @@ test('workflow run tool rejects inactive, inaccessible, and overlap-skipped inst
     () => runWorkflowRunTool(createDelegatedContext({ activeRuns: 1 }).context, { workflowInstallationId }),
     /overlap policy is at capacity/,
   )
+})
+
+test('a missing parent refuses the workflow before run creation or audit', async () => {
+  const { context, writes } = createDelegatedContext({ parentVisible: false })
+  await assert.rejects(() => runWorkflowRunTool(context, { workflowInstallationId }), /Parent run not found/)
+  assert.deepEqual(writes, {})
 })
 
 test('template updates use the expected version in their atomic mutation', async () => {

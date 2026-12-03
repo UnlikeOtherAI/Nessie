@@ -262,7 +262,6 @@ export const moveProjectTaskToColumn = async (
   const autoAssignee = pickupAssignment
     ? { assigneeUserId: null, assigneeAgentId: pickupAssignment.agentId }
     : !existing.externalLink && unassigned && target === 'in_progress' ? mover : null
-  const assignmentData = autoAssignee ?? {}
 
   const authorship = taskEventAuthorship({ ...input, userId: input.actorId })
   const scope = { organizationId: input.organizationId, projectId: existing.projectId }
@@ -293,7 +292,12 @@ export const moveProjectTaskToColumn = async (
           taskId: existing.id, projectId: existing.projectId as string, scope, authorship,
         })
       : { leftEpicId: null }
-    const taskData = { ...assignmentData, ...(materializesBoard ? { boardId: column.board.id } : {}) }
+    const currentAssignee = autoAssignee ? await tx.task.findUnique({
+      where: { id: existing.id }, select: { assigneeUserId: true, assigneeAgentId: true },
+    }) : null
+    const appliedAssignee = currentAssignee && !currentAssignee.assigneeUserId && !currentAssignee.assigneeAgentId
+      ? autoAssignee : null
+    const taskData = { ...appliedAssignee, ...(materializesBoard ? { boardId: column.board.id } : {}) }
     // Where the ticket rendered before the move — on its home board, which is
     // the board it leaves when the drop is onto another board's column.
     const fromColumnId = await resolveHomeColumnId(tx, { ...existing, boardId: leaving.boardId })
@@ -319,13 +323,13 @@ export const moveProjectTaskToColumn = async (
     } else if (Object.keys(taskData).length > 0) {
       await tx.task.update({ where: { id: existing.id }, data: taskData })
     }
-    if (pickupAssignment) {
+    if (pickupAssignment && appliedAssignee) {
       await recordPickupAssignment(tx, { taskId: existing.id, scope, pickup: pickupAssignment })
-    } else if (autoAssignee) {
+    } else if (appliedAssignee) {
       await recordTaskEvent(tx, {
         taskId: existing.id,
         eventType: 'assigned',
-        payload: { ...authorship, ...autoAssignee, reason: 'moved_to_in_progress' },
+        payload: { ...authorship, ...appliedAssignee, reason: 'moved_to_in_progress' },
         scope,
       })
     }

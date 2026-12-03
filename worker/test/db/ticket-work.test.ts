@@ -423,8 +423,7 @@ runDatabaseTest('disabling the trigger ends its live work; deleting one ends it 
   const ended = TicketWorkActivityPayloadSchema.parse((await latestEvent(prisma, task.id, 'work_ended')).payload)
   assert.equal(ended.reason, 'trigger_disabled')
 
-  // A trigger with no delivery history may be deleted; its live record ends
-  // first and outlives it, unlinked.
+  // Retirement ends live work and preserves the rule identity for history.
   const other = await prisma.agentTrigger.create({
     data: { agentId: s.agentId, type: 'ticket_changed', enabled: false, config: { boardId: s.boardId } },
   })
@@ -437,5 +436,8 @@ runDatabaseTest('disabling the trigger ends its live work; deleting one ends it 
   })
   assert.equal(await deleteAgentTrigger(prisma, { organizationId: s.organizationId, triggerId: other.id }), true)
   const orphan = await prisma.agentTicketWork.findUniqueOrThrow({ where: { id: held.id } })
-  assert.deepEqual([orphan.status, orphan.endedReason, orphan.triggerId], ['cancelled', 'trigger_disabled', null])
+  assert.deepEqual([orphan.status, orphan.endedReason, orphan.triggerId], ['cancelled', 'trigger_disabled', other.id])
+  const retired = await prisma.agentTrigger.findUniqueOrThrow({ where: { id: other.id } })
+  assert.ok(retired.retiredAt)
+  assert.deepEqual([retired.enabled, retired.status], [false, 'paused'])
 })

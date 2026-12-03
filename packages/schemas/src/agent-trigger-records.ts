@@ -26,6 +26,7 @@ export const AgentTriggerVisibilitySchema = z.enum(['team', 'private'])
 export type AgentTriggerVisibility = z.infer<typeof AgentTriggerVisibilitySchema>
 
 export const AgentTriggerRecordSchema = z.object({
+  privateManualStart: z.boolean().optional(),
   scopeProjectId: z.string().uuid().optional(),
   id: z.string().uuid(),
   agentId: AgentIdSchema.optional(),
@@ -56,6 +57,7 @@ export const AgentTriggerRecordSchema = z.object({
   // that had already run kept reading as Active. Present only when true, and
   // it outranks `status` on every surface.
   done: z.boolean().optional(),
+  retiredAt: z.string().datetime().optional(),
   createdAt: TimestampSchema,
   updatedAt: TimestampSchema,
 })

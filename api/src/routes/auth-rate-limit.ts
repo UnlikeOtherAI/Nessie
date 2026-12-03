@@ -281,6 +281,8 @@ const POST_ROUTE_BUCKETS: ReadonlyMap<string, RateLimitBucketName> = new Map([
   ['/api/triggers/:triggerId/webhook', 'triggerWebhookIp'],
   ['/api/comms/webhooks/slack', 'commsWebhookIp'],
   ['/api/comms/webhooks/google', 'commsWebhookIp'],
+  ['/api/comms/apple-business/events/inbound', 'commsWebhookIp'],
+  ['/api/comms/apple-business/events/delivery', 'commsWebhookIp'],
   ['/api/comms/webhooks/meta', 'commsWebhookIp'],
   ['/api/comms/webhooks/sms/inbound', 'commsWebhookIp'],
   ['/api/comms/webhooks/sms/status', 'commsWebhookIp'],

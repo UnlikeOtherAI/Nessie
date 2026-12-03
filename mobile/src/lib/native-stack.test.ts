@@ -3,7 +3,7 @@ import test from 'node:test'
 import { SCREEN_BAR_ICONS, type ScreenBar, type ScreenBarItem } from '@nessie/screen-bar'
 import type { NativeCopy } from '../i18n/native'
 import {
-  isNativeCreationAction, nativeStackBar, nativeStackSections, nativeStackTopIsList, PAD_LIST_BAR_SLOTS,
+  isNativeCreationAction, nativeStackBar, nativeStackSections, PAD_LIST_BAR_SLOTS,
   parseNativeStackMessage, parseNativeStackTop,
 } from './native-stack'
 import { TABS } from './tabs'
@@ -111,15 +111,11 @@ test('the page\'s layer messages are translated, and anything else is refused', 
   ]) assert.equal(parseNativeStackMessage(refused), null)
 })
 
-test('the stack says what is on top, and a list is told apart from a page', () => {
+test('the stack reports the screen on top', () => {
   assert.deepEqual(parseNativeStackTop('{"kind":"chat","depth":1,"bar":true}'), { kind: 'chat', depth: 1, bar: true })
   assert.equal(parseNativeStackTop('{"kind":"sheet","depth":1,"bar":true}'), null)
   assert.equal(parseNativeStackTop('{"kind":"web","depth":-1,"bar":true}'), null)
   assert.equal(parseNativeStackTop('not json'), null)
-  assert.equal(nativeStackTopIsList({ kind: 'home', depth: 0, bar: true }), true)
-  assert.equal(nativeStackTopIsList({ kind: 'menu', depth: 0, bar: true }), true)
-  assert.equal(nativeStackTopIsList({ kind: 'chat', depth: 1, bar: true }), false)
-  assert.equal(nativeStackTopIsList({ kind: 'web', depth: 1, bar: true }), false)
 })
 
 test('an iPad column names its own number of controls instead of a width', () => {

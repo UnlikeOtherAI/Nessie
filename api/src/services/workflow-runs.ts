@@ -5,8 +5,10 @@ import {
   WORKFLOW_OVERLAP_SKIP_REASON,
   admitWorkflowRunUnderOverlap,
   collectWorkflowTaintedRefs,
+  isManualWorkflowActor,
   parseWorkflowConcurrency,
   redactWorkflowSecretValues,
+  recordManualStartDelivery,
   resolveInstallationPinnedGraph,
   startWorkflowRunForActor,
   withWorkflowOverlapLock,
@@ -45,8 +47,9 @@ export const createWorkflowRun = async (
     triggerDeliveryId?: string
     triggerId?: string
   },
+  manualActionKey?: string,
 ): Promise<WorkflowRunRecord | null> => {
-  const result = await startWorkflowRunForActor(prisma, actorContext, installationId, input)
+  const result = await startWorkflowRunForActor(prisma, actorContext, installationId, input, manualActionKey)
   return result ? mapWorkflowRun(result) : null
 }
 
@@ -171,8 +174,15 @@ export const retryWorkflowRun = async (
   prisma: PrismaClient,
   actorContext: AuthorizedActionContext,
   workflowRunId: string,
-  input: { reason?: string; recovery?: boolean; executionActorContext?: AuthorizedActionContext } = {},
+  input: {
+    reason?: string
+    recovery?: boolean
+    executionActorContext?: AuthorizedActionContext
+    manualActionKey?: string
+  } = {},
 ): Promise<WorkflowRunRecord | null> => {
+  const manualActionKey = input.recovery ? undefined : input.manualActionKey
+  if (manualActionKey !== undefined && !isManualWorkflowActor(actorContext)) return null
   // The overlap lock keys on the installation, so resolve it first (the
   // authoritative re-read happens inside the transaction below).
   const runInstallation = await prisma.workflowRun.findFirst({
@@ -201,6 +211,9 @@ export const retryWorkflowRun = async (
         installationId: true,
         originChannelId: true,
         graphSnapshot: true,
+        parentRunId: true,
+        planId: true,
+        planStepId: true,
         originMessageId: true,
         originThreadId: true,
         replyRootMessageId: true,
@@ -250,6 +263,18 @@ export const retryWorkflowRun = async (
       )
     }
 
+    const receipt = manualActionKey !== undefined
+      ? await recordManualStartDelivery(tx, actorContext, { workflowInstallationId: installation.id }, {
+        kind: 'workflow_retry', subjectId: existing.id, actionKey: manualActionKey,
+      })
+      : undefined
+    if (receipt?.replay) {
+      return tx.workflowRun.findFirstOrThrow({
+        where: { installationId: installation.id, triggerDeliveryId: receipt.triggerDeliveryId,
+          retriedFromWorkflowRunId: existing.id },
+      })
+    }
+
     // W26: a retry is a new run and takes the same overlap admission as any
     // other entrypoint.
     const admission = await admitWorkflowRunUnderOverlap(tx, {
@@ -276,9 +301,12 @@ export const retryWorkflowRun = async (
       data: {
         installationId: installation.id,
         organizationId: installation.organizationId,
-        triggerId: existing.triggerId,
-        triggerDeliveryId: existing.triggerDeliveryId,
+        triggerId: receipt?.triggerId ?? existing.triggerId,
+        triggerDeliveryId: receipt?.triggerDeliveryId ?? existing.triggerDeliveryId,
         retriedFromWorkflowRunId: existing.id,
+        parentRunId: receipt ? null : existing.parentRunId,
+        planId: receipt ? null : existing.planId,
+        planStepId: receipt ? null : existing.planStepId,
         // W25: a retry answers the same origin as the run it replaces.
         originChannelId: existing.originChannelId,
         originThreadId: existing.originThreadId,

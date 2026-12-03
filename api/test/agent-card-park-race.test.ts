@@ -14,7 +14,9 @@ import type { ExecutionDependencies, RunContext } from '../../worker/src/run/exe
 import { reconcileParkedCard, reconcileParkedCards } from '@nessie/worker/parked-card'
 import { cancelAgentCardsForRun, settleLapsedAgentCard } from '../src/services/agent-card-sweep.js'
 import { createRequestHelpers } from '../src/lib/request-helpers.js'
-import { appFor, CHOICE_SPEC, cleanupWaitingCard, seedWaitingCard } from './agent-card-waiting-fixture.js'
+import {
+  appFor, CHOICE_SPEC, cleanupWaitingCard, recordParkedChatAdmission, seedWaitingCard,
+} from './agent-card-waiting-fixture.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 const setup = async (t: test.TestContext, legacy = false, audience?: 'another respondent' | 'member joins') => {
@@ -43,9 +45,9 @@ const setup = async (t: test.TestContext, legacy = false, audience?: 'another re
   const payload = RunExecuteJobPayloadSchema.parse({ actorContext: seed.actorContext, agentId: seed.agent.id,
     threadId: thread.id, channelId: seed.channel.id, runId: run.id, taskId: task.id, messageId: trigger.id,
     interactive: true })
-  if (legacy) await prisma.queueJob.create({ data: {
-    topic: 'run.execute', payload, idempotencyKey: 'run:' + run.id, status: 'done',
-  } })
+  await recordParkedChatAdmission(
+    prisma, run, seed.channel.id, trigger.id, seed.actorContext, legacy ? payload : undefined,
+  )
   const app = appFor(prisma, seed, [])
   t.after(async () => {
     await app.close()

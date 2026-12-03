@@ -5,33 +5,38 @@ import { ensurePersonalAssistantHomeInTransaction } from './personal-assistant-h
 import { resolveAgentConversation } from './agent-conversation.js'
 import { isJsonRecord } from '@nessie/runtime'
 import type { AuthorizedActionContext, ScheduledTriggerLaunchOrigin } from '@nessie/schemas'
+import { EmailTriggerSetupError } from './email-trigger-conflicts.js'
 
 /** Create only the canonical author-owned wake; no mailbox/tool grant is changed. */
 export const ensureMailRoutingTrigger = async (
   tx: Prisma.TransactionClient,
   input: { accountId: string; source: 'mailbox' | 'provider'; agentId: string;
-    launchOrigin: ScheduledTriggerLaunchOrigin; actorContext: AuthorizedActionContext; existingId?: string;
+    launchOrigin: ScheduledTriggerLaunchOrigin; actorContext: AuthorizedActionContext; explicitExistingId?: string;
     destination?: { targetChannelId?: string; targetThreadId?: string } },
 ): Promise<string> => {
   const origin = input.launchOrigin
   const destination = input.destination ? await resolveMailRoutingDestination(tx, {
     agentId: input.agentId, organizationId: origin.organizationId, teamId: origin.teamId,
     userId: origin.userId, destination: input.destination }) : null
-  if (input.existingId) {
-    const existing = await tx.agentTrigger.findFirst({ where: { id: input.existingId, agentId: input.agentId,
+  if (input.explicitExistingId) {
+    await tx.$queryRaw`SELECT id FROM agent_triggers WHERE id = ${input.explicitExistingId}::uuid FOR UPDATE`
+    const rule = await tx.agentTrigger.findFirst({ where: { id: input.explicitExistingId, agentId: input.agentId,
       AND: [{ config: { path: ['mailboxRouting', 'accountId'], equals: input.accountId } },
-        { config: { path: ['createdByUserId'], equals: origin.userId } },
         { config: { path: ['mailboxRouting', 'teamId'], equals: origin.teamId } }] },
-    select: { id: true, config: true, targetChannelId: true } })
-    if (existing) {
-      if (!destination && existing.targetChannelId) {
-        await assertMailRoutingLaunchMember(tx, existing.targetChannelId, origin.userId)
+    select: { id: true, config: true, enabled: true, status: true, retiredAt: true, targetChannelId: true } })
+    if (rule && !rule.retiredAt) {
+      if (!rule.enabled || rule.status !== 'active' || !isJsonRecord(rule.config)
+        || rule.config['createdByUserId'] !== origin.userId) throw new EmailTriggerSetupError(
+        'EMAIL_TRIGGER_READER_CONFLICT',
+        'This inbox already has a saved reader. Manage it in Triggers or Incoming mail actions.',
+      )
+      if (destination) {
+        await tx.agentTrigger.update({ where: { id: rule.id },
+          data: { targetChannelId: destination.channelId, targetThreadId: destination.threadId } })
+      } else if (rule.targetChannelId) {
+        await assertMailRoutingLaunchMember(tx, rule.targetChannelId, origin.userId)
       }
-      await tx.agentTrigger.update({ where: { id: existing.id }, data: { enabled: true, status: 'active',
-        ...(destination ? { targetChannelId: destination.channelId, targetThreadId: destination.threadId } : {}),
-        config: { ...(isJsonRecord(existing.config) ? existing.config : {}),
-          launchOrigin: origin as unknown as Prisma.InputJsonValue } } })
-      return existing.id
+      return rule.id
     }
   }
   const agent = await tx.agent.findUniqueOrThrow({ where: { id: input.agentId }, select: { agentKind: true } })

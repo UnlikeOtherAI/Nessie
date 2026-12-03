@@ -13,7 +13,7 @@ import { AuthorizationTeamsProgress } from './AuthorizationTeamsProgress'
 import { AuthorizeProgramTeams } from './AuthorizeProgramTeams'
 import { pendingTeamLabel } from './authorization-team-steps'
 import { MailboxChoices, useMailboxSelection } from './MailboxChoices'
-import { PairingDecision, useGrantedScopes, usePairingTenantReady } from './PairingDecision'
+import { PairingDecision, useGrantedScopes, usePairingTenantReady, useTeamAvatarConsent } from './PairingDecision'
 import { useAuthorizationTeamSteps } from './useAuthorizationTeamSteps'
 
 /**
@@ -56,6 +56,11 @@ export const AuthorizeProgramDialog = ({
   )
   const [granted, setGranted] = useGrantedScopes(requested)
   const [allTeams, setAllTeams] = useState(false)
+  const teamAvatar = useTeamAvatarConsent(pending.data?.teamAvatarConsent, !allTeams)
+  const chooseAllTeams = (all: boolean) => {
+    teamAvatar.clear()
+    setAllTeams(all)
+  }
   // Each team the approval reaches gets its own choice, including this one.
   const [mailboxes, setMailboxes] = useMailboxSelection(requestId)
 
@@ -72,6 +77,7 @@ export const AuthorizeProgramDialog = ({
         mailboxSelections: approve && granted.includes('mail_read') ? mailboxes : [],
         requestId,
         scopes: approve ? granted : [],
+        teamAvatarConsent: approve ? teamAvatar.proof : undefined,
       },
       {
         // The server's own words when it has them: "connecting programs is
@@ -158,8 +164,9 @@ export const AuthorizeProgramDialog = ({
             note={t('pairedAgents.verifyRedirect', { host: pending.data.redirectHost })}
             onGrantedChange={setGranted}
             requested={requested}
+            teamAvatar={teamAvatar.choice}
           >
-            {pending.data.resourceTeamId ? <p>{t('pairedAgents.singleTeam', { team: pending.data.resourceTeamId })}</p> : <AuthorizeProgramTeams all={allTeams} currentTeam={currentTeam ?? me?.context.teamId ?? ''} onChange={setAllTeams} />}
+            {pending.data.resourceTeamId ? <p>{t('pairedAgents.singleTeam', { team: pending.data.resourceTeamId })}</p> : <AuthorizeProgramTeams all={allTeams} currentTeam={currentTeam ?? me?.context.teamId ?? ''} onChange={chooseAllTeams} />}
           </PairingDecision>
         ) : null}
 

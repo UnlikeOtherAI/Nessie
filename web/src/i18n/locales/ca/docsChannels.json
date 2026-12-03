@@ -85,6 +85,7 @@
       "Per a un canal d'equip, la configuració de l'adreça s'obre després a <strong>Comparteix amb</strong> i el nom del teu equip. Acaba-ho allà, tal com es descriu a <share>Comparteix un canal amb el teu equip</share>."
     ],
     "after": [
+      "A la configuració de la bústia, obriu les accions del correu entrant i trieu els agents que rebran els missatges nous. Per respondre-hi personalment, obriu la conversa a Clients i feu-vos-en càrrec.",
       "Al correu, un agent prepara les respostes i una persona sempre prem Envia.",
       "Si hi ha bústies d'equip que pots afegir, triar <strong>Equip</strong> les llista a <strong>Bústia</strong>. Tria'n una i prem <strong>Afegeix la bústia</strong>, o prem <strong>Afegeix una adreça de correu</strong> per connectar-ne una de nova.",
       "Una bústia d'equip afegida d'aquesta manera comença com a <strong>Només lectura</strong>. Quan ja no respongui res més des d'aquesta adreça, omple <strong>Comença a enviar des de Nessie</strong> i prem <strong>Activa l'enviament</strong>. Sota <strong>Llegeix el correu entrant com a</strong>, tria algú que es mantingui a l'equip; Nessie llegeix la bústia amb el seu accés.",
@@ -238,7 +239,9 @@
       "Les respostes de WhatsApp estan disponibles durant 24 hores després de l'últim missatge del client. A Facebook i Instagram, comprova <strong>Respostes</strong> a la pàgina del canal. Hi mostra quan les persones del teu equip poden respondre durant un màxim de set dies.",
       "L'agent d'un xat web només llegeix les carpetes que has triat, encara que pugui veure altres coses en un altre lloc.",
       "Un agent envia com a màxim 8 respostes automàtiques per hora i 30 al dia a una mateixa conversa.",
-      "Una adreça de correu que connectes com a <strong>Personal</strong> continua sent el teu correu propi, marcat amb <strong>Només tu</strong>. Només es converteix en un canal d'equip si la comparteixes."
+      "Una adreça de correu que connectes com a <strong>Personal</strong> continua sent el teu correu propi, marcat amb <strong>Només tu</strong>. Només es converteix en un canal d'equip si la comparteixes.",
+      "Per canviar el nom d'una adreça de correu o posar-hi una contrasenya nova, tria <strong>Obre la configuració de la bústia</strong> o obre el seu canal i prem <strong>Edita</strong>. No es desconnecta res, i tot el que hi havia configurat per a l'adreça es manté igual.",
+      "Una adreça que has connectat només per a Clients també pot ser la teva bústia privada. Introdueix-la a <strong>Connecta el correu</strong> i tria <strong>Fes-la servir com a bústia privada</strong>. Nessie fa servir la contrasenya que ja té, i el canal de Clients es queda com està."
     ]
   },
   "recovery": {

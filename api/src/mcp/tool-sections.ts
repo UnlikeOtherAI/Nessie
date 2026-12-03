@@ -27,6 +27,7 @@ import { clientsFollowupTools } from './tools/clients-followups.js'
 import { clientsImportTools } from './tools/clients-imports.js'
 import { clientsLifecycleTools } from './tools/clients-lifecycle.js'
 import { clientsMailboxConnectTools } from './tools/clients-mailbox-connect.js'
+import { clientsMailAccountTools } from './tools/clients-mail-accounts.js'
 import { clientsMetaConnectTools } from './tools/clients-meta-connect.js'
 import { clientsNewsletterTools } from './tools/clients-newsletter.js'
 import { clientsOutboxReviewTools } from './tools/clients-outbox-review.js'
@@ -68,6 +69,7 @@ import { taskActivityTools } from './tools/task-activity.js'
 import { taskAssignmentTools } from './tools/task-assignment.js'
 import { taskChecklistTools } from './tools/task-checklists.js'
 import { taskTypeTools } from './tools/task-types.js'
+import { teamAvatarUploadTool } from './tools/team-avatar.js'
 
 type ToolSection = {
   id: string
@@ -233,6 +235,7 @@ export const nessieMcpToolSections = (
       ...clientsChannelAgentTools(),
       ...clientsMetaConnectTools(),
       ...clientsMailboxConnectTools(),
+      ...clientsMailAccountTools(),
       ...clientsWebsiteChatTools(),
       ...clientsServiceTools(),
     ],
@@ -250,6 +253,12 @@ export const nessieMcpToolSections = (
       ...phoneCallTools(),
       ...telephoneProfileTools(),
     ],
+  },
+  {
+    id: 'team',
+    title: 'Team',
+    summary: 'Replace the selected team’s avatar with permission from the person who connected the program.',
+    tools: [teamAvatarUploadTool],
   },
 ]
 

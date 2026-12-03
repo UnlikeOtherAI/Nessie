@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto'
 import { setTimeout as delay } from 'node:timers/promises'
 import test, { type TestContext } from 'node:test'
 import { PrismaClient, type RunStatus } from '@prisma/client'
+import { recordRunAdmission } from '@nessie/db'
 import { initialGoalBudget, lockRootInferenceReservationInTransaction } from '@nessie/team-admin'
 import { sweepExpiredLocalInferenceTransport } from '../src/services/local-inference-transport-sweep.js'
 
@@ -85,10 +86,14 @@ for (const evidence of ['legacy_budget', 'invocation', 'pending_job', 'processin
         runId: f.run.id, rootRunId: f.run.id, kind: 'inference', state: 'closed_unknown',
         closedReason: 'owner_lease_expired', executorToken: randomUUID(), settledAt: old, reservedCalls: 1 } })
     } else {
-      await f.prisma.queueJob.create({ data: { topic: 'run.execute', payload: { runId: f.run.id },
-        status: evidence === 'pending_job' ? 'pending' : 'processing', enqueuedAt: old,
-        startedAt: evidence === 'processing_job' ? old : null,
-        lockedUntil: new Date(now.getTime() + 60 * 60_000) } })
+      await f.prisma.$transaction(async tx => {
+        await recordRunAdmission(tx, f.run.id, false)
+        await tx.queueJob.create({ data: {
+          topic: 'run.execute', payload: { runId: f.run.id, agentId: f.run.agentId, threadId: f.run.threadId },
+          status: evidence === 'pending_job' ? 'pending' : 'processing', enqueuedAt: old,
+          startedAt: evidence === 'processing_job' ? old : null, lockedUntil: new Date(now.getTime() + 60 * 60_000),
+        } })
+      })
     }
     await f.sweep()
     assert.ok(await f.prisma.localInferenceAttempt.findUnique({ where: { id: receipt.id } }))

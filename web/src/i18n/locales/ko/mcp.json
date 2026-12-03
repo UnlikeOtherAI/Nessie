@@ -346,6 +346,11 @@
     }
   },
   "inbound": {
+    "teamAvatar": {
+      "heading": "팀 아바타 바꾸기",
+      "consent": "팀을 열고 프로그램을 연결하거나 다시 연결합니다. Nessie 승인 화면에서 현재 팀을 선택하고 아바타 교체를 허용합니다. 권한을 철회하려면 보안 설정에서 프로그램 연결을 해제합니다.",
+      "upload": "프로그램에 아바타 교체를 요청합니다. <code>nessie_team_avatar_upload</code> 도구는 <code>contentBase64</code>에 Base64로 인코딩한 최대 1 MiB의 PNG, JPEG 또는 WebP를 받습니다."
+    },
     "heading": "외부 에이전트를 Nessie에 연결하기",
     "intro": "반대 방향입니다. Nessie는 <code>POST /mcp</code>에서 스트리머블 HTTP를 통해 자체 MCP 서버를 실행하며, 이 서버는 상태가 없습니다. 모든 호출이 자신의 자격 증명을 가지고 자신의 행위자를 결정하므로, 클라이언트를 하나의 복제본에 고정할 세션이 없습니다. ChatGPT, Claude, Claude Code, Codex, 또는 누군가의 노트북에 있는 에이전트가 그 사람이 이미 쓰는 도구 안에서 여러분의 보드, 문서, 고객에 대해 작업할 수 있습니다. 앱별 단계는 <connect>ChatGPT, Claude 및 기타 AI 앱 연결하기</connect>를 참고하세요.",
     "credential": {

@@ -78,7 +78,8 @@ locals {
   api_plain_env = merge(local.shared_plain_env, {
     NESSIE_API_HOST               = "0.0.0.0"
     NESSIE_CORS_ORIGINS           = join(",", var.cors_origins)
-    NESSIE_API_TRUSTED_PROXY_HOPS = tostring(var.trusted_proxy_hops)
+    NESSIE_API_TRUSTED_PROXY_HOPS  = tostring(var.trusted_proxy_hops)
+    NESSIE_API_TRUSTED_PROXY_PEERS = var.trusted_proxy_peers
   })
 
   # The worker takes no ingress, so it needs no CORS allowlist and no proxy

@@ -41,6 +41,13 @@ test('the agent page strip is six tabs, and built-ins and temporary workers show
   assert.match(page, /value=\{agentPageTabOf\(view\)\}/)
 })
 
+test('built-in Triggers is reachable when this viewer can read a managed source', () => {
+  const agent = { systemManaged: true, systemSlug: 'personal-assistant' }
+  assert.equal(agentPageViews(agent).includes('schedule'), false)
+  assert.deepEqual(agentPageTabs(agent, true), ['about', 'skills', 'todos', 'schedule', 'advanced'])
+  assert.equal(agentPageViews(agent, true).includes('schedule'), true)
+})
+
 test('Advanced opens surfaces that keep an address of their own, and retired tabs land on About', () => {
   assert.deepEqual([...AGENT_ADVANCED_SURFACES], ['documents', 'memories', 'access', 'activity'])
   assert.deepEqual([...agentAdvancedSurfaces({ systemManaged: false })], [...AGENT_ADVANCED_SURFACES])

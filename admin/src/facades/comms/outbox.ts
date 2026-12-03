@@ -15,6 +15,7 @@ import {
   type OutboxView,
 } from '@nessie/schemas'
 
+import type { OutboxEmailSender } from './outbox-model'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useMutation } from '../../providers/useContentMutation'
 import { customerCommsKeys } from './keys'
@@ -26,6 +27,12 @@ import { customerCommsKeys } from './keys'
  * and every answer is one of these mutations.
  */
 const ROOT = '/api/comms/outbox'
+export const useOutboxEmailSenders = (enabled: boolean) => {
+  const api = useApiClient()
+  return useQuery({ enabled, queryKey: [...customerCommsKeys.outbox, 'email-senders'],
+    queryFn: () => api.get<{ senders: OutboxEmailSender[] }>(ROOT + '/email-senders') })
+}
+
 export const useConversationSalesStage = (conversationId: string, streamId: string) => {
   const api = useApiClient()
   const client = useQueryClient()

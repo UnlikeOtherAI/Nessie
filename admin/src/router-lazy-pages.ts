@@ -55,6 +55,9 @@ export const DocumentWindowPage = lazy(() =>
   import('./pages/DocumentWindowPage').then((m) => ({ default: m.DocumentWindowPage })),
 )
 export const SearchPage = lazy(() => import('./pages/SearchPage').then((m) => ({ default: m.SearchPage })))
+export const SharedBoardPage = lazy(() =>
+  import('./pages/project/SharedBoardPage').then((m) => ({ default: m.SharedBoardPage })),
+)
 export const ProjectDirectoryPage = lazy(() =>
   import('./pages/project/ProjectDirectoryPage').then((m) => ({ default: m.ProjectDirectoryPage })),
 )
@@ -299,6 +302,9 @@ export const TeamsPage = lazy(() =>
 )
 export const TeamPage = lazy(() =>
   import('./pages/admin/TeamPage').then((m) => ({ default: m.TeamPage })),
+)
+export const EnterprisePage = lazy(() =>
+  import('./pages/admin/EnterprisePage').then((m) => ({ default: m.EnterprisePage })),
 )
 export const OrganizationPage = lazy(() =>
   import('./pages/admin/OrganizationPage').then((m) => ({ default: m.OrganizationPage })),

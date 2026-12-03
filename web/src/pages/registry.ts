@@ -260,7 +260,7 @@ export const pages: Page[] = [
     copy: pageMetaCopy('agentAutomations'),
     docsCategory: 'agents',
     group: 'resources',
-    namespaces: ['agentAutomations'],
+    namespaces: ['agentAutomations', 'docsClients'],
     path: '/docs/agent-automations',
   },
   {

@@ -26,7 +26,6 @@ import {
   lockBoardResearchAgent,
   type AgentTriggerEditor,
   type AgentTriggerScope,
-  agentTriggerScopeWhere,
 } from '@nessie/team-admin'
 import type { StandingPolicyActor } from '@nessie/executor-manage'
 import type {
@@ -41,10 +40,12 @@ import {
   SCHEDULER_TRIGGER_TYPES,
   TRIGGER_ADMIN_AUDIENCE,
 } from './trigger-shared.js'
-import { assertTriggerCanResume, TriggerResumeError } from './trigger-resume-admission.js'
+import { withoutManualStarts } from './manual-start-visibility.js'
+import { prepareTriggerResume, TriggerResumeError } from './trigger-resume-authority.js'
 import { triggerDefinitionWhere, triggerOperationWhere, triggerRevisionWhere,
-  type TriggerDefinition, type TriggerOperationScope, type TriggerRevision } from './trigger-operation-scope.js'
-export { TriggerResumeError } from './trigger-resume-admission.js'
+  type TriggerDefinition, type TriggerOperationScope, type TriggerRevision,
+  type TriggerWriteOperationScope } from './trigger-operation-scope.js'
+export { TriggerResumeError } from './trigger-resume-authority.js'
 
 // Trigger creation is shared with the worker (the assistant's
 // `agent_trigger_create` tool); the route keeps importing it from here.
@@ -61,7 +62,7 @@ export const listWorkflowInstallationTriggers = async (
   workflowInstallationId: string,
 ): Promise<AgentTriggerRecord[]> => {
   const triggers = await prisma.agentTrigger.findMany({
-    where: { workflowInstallationId },
+    where: { workflowInstallationId, ...withoutManualStarts },
     orderBy: [{ createdAt: 'asc' }],
   })
 
@@ -84,6 +85,7 @@ export const listScheduledTriggers = async (
 ): Promise<AgentTriggerRecord[]> => {
   const triggers = await prisma.agentTrigger.findMany({
     where: {
+      admittedMailboxId: null,
       AND: [visibleTriggerWhere(input.userId)],
       OR: [
         {
@@ -134,16 +136,16 @@ export { createWorkflowTrigger }
  */
 export const pauseAgentTrigger = async (
   prisma: PrismaClient,
-  scope: TriggerOperationScope,
+  scope: TriggerWriteOperationScope,
   actor?: StandingPolicyActor,
   definition?: TriggerDefinition,
 ): Promise<AgentTriggerRecord | null> => {
   const paused = await prisma.$transaction(async (tx) => {
-    const where = definition ? triggerOperationWhere(scope, triggerDefinitionWhere(definition)) : triggerOperationWhere(scope)
+    const where = triggerOperationWhere(scope, withoutManualStarts, ...(definition ? [triggerDefinitionWhere(definition)] : []))
     const source = await tx.agentTrigger.findFirst({ where,
-      select: { agentId: true, config: true } })
+      select: { agentId: true, type: true } })
     if (!source) return null
-    if (source?.agentId && isJsonRecord(source.config) && source.config.boardResearch) {
+    if (source.agentId && source.type === 'ticket_changed') {
       await lockBoardResearchAgent(tx, source.agentId)
     }
     // Keep a health diagnosis if it races this click. A read followed by the
@@ -189,7 +191,7 @@ export const pauseAgentTrigger = async (
  */
 export const resumeAgentTrigger = async (
   prisma: PrismaClient,
-  scope: TriggerOperationScope,
+  scope: TriggerWriteOperationScope,
   /** The person resuming it; a document trigger asks whether they can read what it watches. */
   resumer: AgentTriggerEditor | null = null,
   actorContext?: AuthorizedActionContext,
@@ -199,7 +201,8 @@ export const resumeAgentTrigger = async (
     include: {
       agent: { select: { agentKind: true, id: true, name: true, organizationId: true, teamId: true } },
     },
-    where: options.revision ? triggerOperationWhere(scope, triggerRevisionWhere(options.revision)) : triggerOperationWhere(scope),
+    where: triggerOperationWhere(scope, withoutManualStarts,
+      ...(options.revision ? [triggerRevisionWhere(options.revision)] : [])),
   })
   if (!existing) return null
   const triggerId = existing.id
@@ -219,8 +222,9 @@ export const resumeAgentTrigger = async (
   // that stopped on a health failure can be resumed once it is repaired.
   const resolvedOnResume = existing.type === 'ticket_changed' || existing.type === 'document_changed'
     || existing.eventName !== null || sentry
+  let verifyGrant: Awaited<ReturnType<typeof prepareTriggerResume>>
   if ((existing.status === 'error' || needsRearm) && !resolvedOnResume) {
-    await assertTriggerCanResume(prisma, {
+    verifyGrant = await prepareTriggerResume(prisma, {
       agent: existing.agent,
       config: existing.config,
       healthReason: existing.healthReason,
@@ -242,14 +246,15 @@ export const resumeAgentTrigger = async (
       })
     : undefined
 
-  const expected = triggerOperationWhere(scope, triggerRevisionWhere(existing), { updatedAt: existing.updatedAt })
+  const expected = triggerOperationWhere(scope, withoutManualStarts,
+    triggerRevisionWhere(existing), { updatedAt: existing.updatedAt })
   if (needsRearm && !rearmed) {
     const current = await prisma.agentTrigger.findFirst({ where: expected })
     return current ? mapTriggerRecord(current, TRIGGER_ADMIN_AUDIENCE) : null
   }
 
   const updated = await prisma.$transaction(async (tx) => {
-    if (configRecord.boardResearch && existing.agent) await lockBoardResearchAgent(tx, existing.agent.id)
+    if (existing.type === 'ticket_changed' && existing.agent) await lockBoardResearchAgent(tx, existing.agent.id)
     // An internal event's trigger resolves as a create would, the resumer in
     // the author's place, under its scope's lock: the scope still there, the
     // person still admitted, and no other trigger live on an exclusive scope
@@ -284,9 +289,12 @@ export const resumeAgentTrigger = async (
         )
       }
     }
+    await verifyGrant?.(tx)
     const claimed = await tx.agentTrigger.updateMany({
       data: {
         enabled: true,
+        ...(existing.type === 'ticket_changed' && (!existing.enabled || existing.status !== 'active')
+          ? { ticketEventsAfter: new Date() } : {}),
         healthDetail: null,
         healthReason: null,
         ...(existing.eventName && resumer
@@ -300,9 +308,9 @@ export const resumeAgentTrigger = async (
       where: expected,
     })
     if (claimed.count === 0) return null
-    if (sentry) {
+    if (sentry && existing.status === 'error' && existing.healthReason) {
       await rearmSentryWebhookDeliveries(tx, triggerId)
-      return tx.agentTrigger.findFirst({ where: triggerOperationWhere(scope) })
+      return tx.agentTrigger.findFirst({ where: triggerOperationWhere(scope, withoutManualStarts) })
     }
 
     // The repair starts a new cadence. Old retries and trigger kickoffs must
@@ -324,7 +332,7 @@ export const resumeAgentTrigger = async (
       organizationId: scope.organizationId, triggerId, causeId: `resume:${existing.healthRevision}:${Date.now()}`,
     })
 
-    return tx.agentTrigger.findFirst({ where: triggerOperationWhere(scope) })
+    return tx.agentTrigger.findFirst({ where: triggerOperationWhere(scope, withoutManualStarts) })
   }).catch(async (error: unknown) => {
     // The one-live index refused the switch-on: a race the check above lost,
     // answered in its words, naming the trigger that holds the scope.
@@ -342,7 +350,7 @@ export const resumeAgentTrigger = async (
 
 export const listAgentTriggerDeliveries = async (
   prisma: PrismaClient,
-  scope: AgentTriggerScope,
+  scope: TriggerOperationScope,
   limit: number,
 ): Promise<AgentTriggerDeliveryRecord[]> => {
   const deliveries = await prisma.agentTriggerDelivery.findMany({

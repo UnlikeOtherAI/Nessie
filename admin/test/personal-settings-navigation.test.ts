@@ -52,7 +52,7 @@ test('all existing Admin destinations appear once in the new content groups', ()
   const existingAdminPaths = [
     '/admin/agents', '/admin/agent-store', '/admin/site-agents', '/admin/apps', '/admin/computers', '/admin/automations',
     '/admin/overview', '/admin/people', '/admin/teams', '/admin/phone-numbers', '/admin/email-addresses',
-    '/admin/organisation', '/admin/finance',
+    '/admin/organisation', '/admin/enterprise', '/admin/finance',
     '/admin/models', '/admin/connections', '/admin/usage', '/admin/billing',
     '/admin/security', '/admin/advanced/tools', '/admin/advanced/super-users',
     '/admin/advanced/access-rules', '/admin/advanced/skills',
@@ -66,6 +66,15 @@ test('all existing Admin destinations appear once in the new content groups', ()
   const paths = ADMIN_NAV.flatMap((group) => group.items.map((item) => item.path))
   assert.equal(new Set(paths).size, paths.length, 'every destination has one menu doorway')
   assert.deepEqual(paths.slice().sort(), [...personalPaths, ...existingAdminPaths].sort())
+})
+
+test('Enterprise is visible only to UOA organisation administrators', () => {
+  const enterprise = ADMIN_NAV.flatMap(group => group.items).find(item => item.path === '/admin/enterprise')
+  assert.ok(enterprise)
+  assert.equal(isAdminNavItemVisible(enterprise, { ...member, canManageOrganization: true, isUoaSession: true }), true)
+  assert.equal(isAdminNavItemVisible(enterprise, { ...member, isUoaSession: true, isOwner: true }), false)
+  assert.equal(isAdminNavItemVisible(enterprise, { ...member, isUoaSession: true, isAdmin: true }), false)
+  assert.equal(isAdminNavItemVisible(enterprise, { ...member, canManageOrganization: true }), false)
 })
 
 test('nested personal pages preserve their sidebar through links, cold starts and Back', () => {

@@ -310,7 +310,7 @@ export const exchangeAuthorizationCode = async (
       if (claimed.count !== 1) return invalid('The authorization code was already used.')
 
       const credential = await mintAgentAccessCredential(tx, {
-        allTeams: request.allTeams, resourceOrigin, resourceTeamId,
+        allTeams: request.allTeams, teamAvatarUpload: request.teamAvatarUpload, resourceOrigin, resourceTeamId,
         label: request.clientName,
         oauthClientId: input.client.id,
         organizationId: grant.organizationId,
@@ -342,7 +342,9 @@ export const exchangeAuthorizationCode = async (
     if (error instanceof DelegatedCredentialAuthorityError) {
       return error.code === 'UOA_AUTHORIZATION_UNAVAILABLE'
         ? { kind: 'temporarily_unavailable', description: 'UnlikeOtherAI could not verify access. Retry the token exchange.' }
-        : invalid('The approved access is no longer valid. Connect Nessie again.')
+        : invalid(request.teamAvatarUpload
+          ? 'UnlikeOtherAI could not grant permission to replace the team avatar. Check your team access and reconnect.'
+          : 'The approved access is no longer valid. Connect Nessie again.')
     }
     throw error
   }

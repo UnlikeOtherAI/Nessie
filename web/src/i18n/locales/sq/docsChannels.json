@@ -85,6 +85,7 @@
       "Për një kanal ekipi, cilësimet e adresës hapen më pas te <strong>Ndaj me</strong> dhe emri i ekipit tuaj. Përfundoni aty, siç përshkruhet në <share>Ndaj një kanal me ekipin tuaj</share>."
     ],
     "after": [
+      "Te cilësimet e kutisë postare, hap veprimet për postën hyrëse dhe zgjidh agjentët që do të marrin mesazhet e reja. Për t’u përgjigjur vetë, hap bisedën te Klientët dhe merre përsipër.",
       "Te emaili, një agjent përgatit përgjigjet dhe një person shtyp gjithmonë Dërgo.",
       "Nëse ka kutitë postare të ekipit që mund të shtoni, zgjedhja e <strong>Ekipi</strong> i liston ato te <strong>Kutia postare</strong>. Zgjidhni një nga to dhe shtypni <strong>Shto kutinë postare</strong>, ose shtypni <strong>Shto adresën e emailit</strong> për të lidhur një të re.",
       "Një kutì postare e ekipit e shtuar kështu fillon si <strong>Vetëm lexim</strong>. Kur asgjë tjetër nuk përgjigjet më nga ajo adresë, plotësoni <strong>Fillo dërgimin nga Nessie</strong> dhe shtypni <strong>Aktivizo dërgimin</strong>. Te <strong>Lexon postën hyrëse si</strong>, zgjidhni dikë që mbetet në ekip; Nessie e lexon kutinë postare me qasjen e tij.",
@@ -238,7 +239,9 @@
       "Përgjigjet në WhatsApp janë të disponueshme për 24 orë pas mesazhit të fundit të klientit. Në Facebook dhe Instagram, kontrolloni <strong>Përgjigjet</strong> në faqen e kanalit. Ajo tregon kur personat e ekipit tuaj mund të përgjigjen deri në shtatë ditë.",
       "Një agjent i bisedës në faqe lexon vetëm dosjet që keni zgjedhur, pavarësisht nga çfarë mund të shohë gjetkë.",
       "Një agjent dërgon më së shumti 8 përgjigje automatike në orë dhe 30 në ditë për një bisedë.",
-      "Një adresë emaili që lidhni si <strong>Personal</strong> mbetet posta juaj personale, e shënuar me <strong>Vetëm ju</strong>. Bëhet kanal ekipi vetëm nëse e ndani."
+      "Një adresë emaili që lidhni si <strong>Personal</strong> mbetet posta juaj personale, e shënuar me <strong>Vetëm ju</strong>. Bëhet kanal ekipi vetëm nëse e ndani.",
+      "Për të riemërtuar një adresë email-i ose për t'i vendosur një fjalëkalim të ri, zgjidhni <strong>Hap cilësimet e kutisë postare</strong> ose hapni kanalin e saj, pastaj shtypni <strong>Ndrysho</strong>. Asgjë nuk shkëputet dhe gjithçka e konfiguruar për adresën mbetet siç është.",
+      "Një adresë që e keni lidhur vetëm për Klientët mund të bëhet edhe kutia juaj postare private. Shkruajeni te <strong>Lidh email-in</strong> dhe zgjidhni <strong>Përdor si kutinë time postare private</strong>. Nessie përdor fjalëkalimin që e ka tashmë, dhe kanali te Klientët mbetet siç është."
     ]
   },
   "recovery": {

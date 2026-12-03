@@ -88,6 +88,7 @@ export const decideAgentAuthorization = async (
     projectId: string
     requestId: string
     teamId: string | null
+    teamAvatarUpload?: boolean
     /** The approving human's UOA workspace, replayed by the credential later. */
     uoaIdentity?: unknown
     userId: string
@@ -119,6 +120,7 @@ export const decideAgentAuthorization = async (
       data: input.approve
         ? {
             allTeams: input.allTeams === true,
+            ...(input.teamAvatarUpload ? { teamAvatarUpload: true } : {}),
             approvedAt: new Date(),
             approvedByUserId: input.userId,
             approvedOrganizationId: input.organizationId,

@@ -8,6 +8,7 @@ import { admitAgentTriggerRead, AgentTriggerWriteError } from '../services/agent
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { listAgentTriggerActivity, listDoneAgentTriggerRows } from '../services/triggers.js'
 import { listTriggerDeliveryHistory } from '../services/trigger-history.js'
+import { createManagedRunSourceReader } from '../services/managed-run-source.js'
 import { createTriggerReader } from './trigger-readable.js'
 import type { RouteDeps } from './types.js'
 
@@ -41,6 +42,14 @@ export const registerTriggerReadRoutes = (app: FastifyInstance, deps: RouteDeps)
     }
   }
   const AgentParams = z.object({ agentId: z.string().uuid() })
+  app.get('/api/agents/:agentId/managed-run-sources', async (request, reply) => {
+    const actor = deps.requireActorContext(request, reply)
+    if (!actor || !deps.requireUserActor(actor, reply)) return reply
+    const params = parseInput(AgentParams, request.params, reply, 'params')
+    if (!params) return reply
+    reply.header('Cache-Control', 'private, no-store')
+    return createApiResponse(await createManagedRunSourceReader(deps, actor).forAgent(params.agentId))
+  })
   app.get('/api/agents/:agentId/triggers', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor) return reply
@@ -90,6 +99,7 @@ export const registerTriggerReadRoutes = (app: FastifyInstance, deps: RouteDeps)
       sendApiError(reply, 404, 'TRIGGER_NOT_FOUND', 'Trigger not found')
       return reply
     }
+    if (readable.record.privateManualStart) reply.header('Cache-Control', 'private, no-store')
     return createApiResponse(AgentTriggerRecordSchema.parse(readable.record))
   })
 
@@ -105,6 +115,7 @@ export const registerTriggerReadRoutes = (app: FastifyInstance, deps: RouteDeps)
     }
     const query = parseInput(PaginationParamsSchema, request.query, reply, 'query')
     if (!query) return reply
+    if (readable.record.privateManualStart) reply.header('Cache-Control', 'private, no-store')
     const page = await listTriggerDeliveryHistory(deps.prisma, readable.scope, query)
     if (!page) {
       sendApiError(reply, 404, 'TRIGGER_NOT_FOUND', 'Trigger not found')

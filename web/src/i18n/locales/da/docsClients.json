@@ -219,7 +219,8 @@
       "Hvis du overtager en team­samtale uden en ansvarlig, skal du åbne menuen for ansvarlig og vælge <strong>Tildel til mig</strong>.",
       "Skriv i feltet under <strong>Svar</strong>, og tryk på <strong>Send</strong>. Skriv / for at indsætte et gemt svar. På mail skriver <strong>Udkast med AI</strong> en første version, som du kan redigere.",
       "Skift til <strong>Note</strong> for at efterlade noget, kun dit team ser, og tryk på <strong>Tilføj note</strong>.",
-      "Når den er færdig, trykker du på <strong>Afslut</strong>. Venter du på kunden, vælger du <strong>Venter på kunde</strong> fra pilen ved siden af."
+      "Når den er færdig, trykker du på <strong>Afslut</strong>. Venter du på kunden, vælger du <strong>Venter på kunde</strong> fra pilen ved siden af.",
+      "Åbn kundens samtale i Apple Messages for Business, og skriv et svar. Læg svaret i udbakken, hvis en kollega skal gennemgå det før afsendelse."
     ],
     "after": [
       "En besked, der ikke kræver et svar, fx et tak, kan markeres <strong>Intet svar nødvendigt</strong> fra dens menu, så samtalen holder op med at tælle som ventende."

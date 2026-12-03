@@ -78,7 +78,20 @@ export {
   verifyMailboxConnection,
 } from './mailbox-connection-management.js'
 
-export { hasGmailMailboxScopes, mailboxPersonalAssistantWhere, setMailboxAgentAccess } from './mailbox-agent-access.js'
+export {
+  gmailInboxUsable, grantNewAssistantPrivateMailboxAccess, grantOwnerAssistantMailboxAccess, hasGmailMailboxScopes,
+  mailboxPersonalAssistantWhere, setMailboxAgentAccess,
+} from './mailbox-agent-access.js'
+
+export { adoptableClientsMailbox, adoptClientsMailboxAsPrivate } from './mailbox-adopt.js'
+
+export {
+  loadEditableMailboxConnection,
+  mailboxEditAuthority,
+  readEditableMailboxConnection,
+  updateMailboxConnection,
+  type UpdateMailboxConnectionInput,
+} from './mailbox-connection-update.js'
 
 export {
   MailboxCredentialMissingError,

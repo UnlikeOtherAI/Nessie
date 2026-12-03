@@ -22,6 +22,7 @@ test('email account lifecycle tools are PA-only and separately named from messag
       'email_account_check',
       'email_account_disconnect',
       'email_account_agent_access',
+      'email_account_update',
     ],
   )
   assert.ok(EMAIL_ACCOUNT_TOOL_DEFINITIONS.every((tool) => tool.personalAssistantOnly))
@@ -117,6 +118,7 @@ test('every lifecycle tool is recognised, and nothing else is', () => {
     'email_account_check',
     'email_account_disconnect',
     'email_account_agent_access',
+    'email_account_update',
   ]) assert.equal(isEmailAccountTool(id), true, id)
   assert.equal(isEmailAccountTool('gmail_draft_send'), false)
   assert.equal(isEmailAccountTool('mailbox_search'), false)
@@ -172,4 +174,23 @@ test('recovery cadence shares strict API bounds and keeps read/set/reset distinc
   for (const id of ['email_account_sync_settings', 'email_account_actions_set', 'email_account_clients_access']) {
     assert.equal(EMAIL_ACCOUNT_TOOL_DEFINITIONS.find((tool) => tool.id === id)?.requiresLiveRequester, true)
   }
+})
+
+test('an edit names what to change and can never carry a password, an address or a mail server', () => {
+  const accountId = '00000000-0000-4000-8000-000000000001'
+  const update = EMAIL_ACCOUNT_TOOL_DEFINITIONS.find((tool) => tool.id === 'email_account_update')
+  assert.equal(update?.requiresLiveRequester, true)
+  assert.equal(update?.safe, false)
+  // A host is refused with the password: moving a mailbox sends its stored password to the new server.
+  for (const forbidden of ['password', 'address', 'server', 'imapHost', 'smtpHost']) {
+    assert.equal(update?.parameters.properties[forbidden], undefined)
+    assert.throws(() => parseEmailAccountToolArgs('email_account_update', { accountId, [forbidden]: 'x@example.com' }))
+  }
+  assert.match(update?.description ?? '', /Never ask for or accept a password/)
+  const rename = { accountId, label: 'Front desk' }
+  assert.deepEqual(parseEmailAccountToolArgs('email_account_update', rename), rename)
+  const servers = { accountId, imapPort: 993, smtpPort: 587, smtpSecurity: 'starttls' }
+  assert.deepEqual(parseEmailAccountToolArgs('email_account_update', servers), servers)
+  assert.throws(() => parseEmailAccountToolArgs('email_account_update', { accountId }), /at least one field/)
+  assert.throws(() => parseEmailAccountToolArgs('email_account_update', { accountId, smtpPort: 70000 }))
 })

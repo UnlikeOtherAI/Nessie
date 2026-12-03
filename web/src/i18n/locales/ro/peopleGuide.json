@@ -313,6 +313,12 @@
         "Supravegherea aparține unei echipe. Un membru supravegheat în echipa dvs. nu este supravegheat în celelalte echipe ale organizației.",
         "Dacă un membru supravegheat devine proprietar sau administrator, nimeni nu îi mai poate citi conversațiile."
       ]
+    },
+    "enterprise": {
+      "title": "Folosește o adresă proprie pentru echipă",
+      "steps": [
+        "În Admin → Enterprise, salvează domeniul, adaugă înregistrările DNS afișate și testează DNS. Adresa inițială a echipei funcționează în continuare."
+      ]
     }
   }
 }

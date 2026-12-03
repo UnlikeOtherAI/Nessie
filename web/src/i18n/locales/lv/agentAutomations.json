@@ -31,6 +31,19 @@
       "<strong>Manuāls</strong> — tikai tad, kad kāds nospiež <strong>Palaist tagad</strong>."
     ]
   },
+  "ticketTriggerStatus": {
+    "title": "Pieteikuma palaidēja statuss",
+    "text": "Sarkans × pie piešķirta uzdevuma trigera nozīmē, ka kārtula nav aktīva. Iemeslu norāda blakus redzamais statuss."
+  },
+  "inboxReaders": {
+    "title": "Iesūtnes lasītāji",
+    "items": [
+      "Atveriet pievienoto e-pasta kontu. Sadaļā <strong>Mapju darbības</strong> izvēlieties vienu vai vairākus aģentus sadaļā <strong>Iesūtnes lasītāji</strong>.",
+      "Ja iesūtne pārmanto darbību, katrs izvēlētais aģents lasa jaunos e-pastus, kam var piekļūt. Iesūtnei atsevišķi iestatītai darbībai ir prioritāte. Notīriet sarakstu, lai atjaunotu pastkastes noklusējuma darbību.",
+      "Privātās pastkastes lasītājus izvēlas tās īpašnieks. Koplietotas pastkastes lasītājus izvēlas komandas administratori.",
+      "Automātiskām atbildēm nepieciešama atsevišķa atļauja. Lai mainītu aģentu, kas atbild uz privāto pastu, apturiet pašreizējā palaidēja automātiskās atbildes un piešķiriet atļauju tā aizstājējam. Clients pārņemiet sarunu, lai atbildētu pats. Atsāciet atbildes, lai atdotu sarunu aģentam."
+    ]
+  },
   "schedule": {
     "title": "Ieplānojiet aģentam grafiku",
     "steps": [
@@ -72,7 +85,7 @@
       "<strong>Pauzēt</strong> aptur to līdz brīdim, kad nospiedīsiet <strong>Atsākt</strong>. <strong>Rediģēt</strong> maina to. Apturot dokumentu izmaiņu trigeri, rindā gaidošās pārbaudes nesākas. Kad pienāk grafika beigu laiks, pēdējā plānotā izpilde joprojām var notikt.",
       "Grafiks, kas iestatīts izpildīties vienreiz, pārvietojas uz <strong>Pabeigts</strong>, kad tā laiks ir pagājis: viena rindiņa ar to, kad tas tika izpildīts un kā beidzās. Nospiediet rindiņu, lai to atvērtu. Lai to palaistu vēlreiz, savā lapā nospiediet <strong>Rediģēt</strong> un iestatiet jaunu laiku; tad tas atgriežas starp aktīvajiem grafikiem.",
       "Aģenta cilnē <strong>Trigeri</strong> aktīvie trigeri vienmēr ir redzami visi, virs pabeigtajiem. Pabeigto sarakstu sadala lappusēs; lappuses mainiet apakšā. Sadaļā <strong>Automatizācija</strong> filtrs <strong>Pabeigts</strong> rāda pabeigtos trigerus, kuriem varat piekļūt.",
-      "<strong>Dzēst trigeri</strong> to neatgriezeniski noņem. Trigeri, kas jau ir izpildījušies, nevar dzēst; tā vietā pauzējiet to.",
+      "Dzēšot uzdevuma aktivizētāju, darba vēsture tiek saglabāta. Pauzējiet citus trigerus, kuriem ir piegāžu vēsture. Pēc aktivizētāja darbības atsākšanas atveriet jau piešķirto uzdevumu un blakus tam izvēlieties „Palaist tagad“. Pauzes laikā piešķirtie uzdevumi netiek sākti automātiski.",
       "Kad grafiks apstājas pats, tā lapā ir norādīts iemesls un tas, ko darīt. <strong>Atkārtoti autorizēt</strong> to palaiž atkal, kad esat novērsis cēloni."
     ]
   },
@@ -81,8 +94,14 @@
     "steps": [
       "Atveriet aktivizētāju pēc nosaukuma. Grafikam vai intervālam pārbaudiet <strong>Next run</strong>. Aktivizētājs var būt <strong>On</strong> arī tad, ja pēdējā darbība neizdevās, tāpēc pārbaudiet arī jaunāko rezultātu.",
       "Sadaļā <strong>Recent deliveries</strong> atrodiet mēģinājuma laiku un avotu. <strong>Delivered</strong> nozīmē, ka darbība tika sākta. Pārbaudiet tās izpildes statusu un mērķa sarunu, lai redzētu rezultātu. Piegādes statuss <strong>Failed</strong> nozīmē, ka darbību nevarēja sākt. <strong>Skipped</strong> var nozīmēt, ka nebija ko darīt vai iepriekšējā darbība vēl turpinājās. Ja blakus rezultātam parādās iemesls, izlasiet to.",
-      "Vecākam mēģinājumam izmantojiet <strong>Next page</strong> vai mainiet <strong>Items per page</strong>. Ja aktivizētājam nepieciešama uzmanība, pirms mēģināt vēlreiz izpildiet tā lapā sniegtos norādījumus."
+      "Vecākam mēģinājumam izmantojiet <strong>Next page</strong> vai mainiet <strong>Items per page</strong>. Ja aktivizētājam nepieciešama uzmanība, pirms mēģināt vēlreiz izpildiet tā lapā sniegtos norādījumus.",
+      "Atveriet sarunas domāšanas gaitas žurnālu, lai redzētu, kurš palaidējs sāka izpildi, ja jums tam ir piekļuve."
     ]
+  },
+  "connectedSourceDoorways": "Ja jums ir piekļuve avotam, atveriet to aģenta cilnē Trigeri vai izpildes sadaļā Sāka.",
+  "oneTimeStarts": {
+    "title": "Vienreizēja palaišana",
+    "text": "Palaižot uzdevumu vai instalētu darbplūsmu, sadaļā Administrēšana → Automatizācija tiek reģistrēta vienreizēja piegāde. Palaišanas ierakstu šajā komandā redz tikai persona, kura sāka izpildi. Atveriet manuālo palaidēju, lai to redzētu. Sākotnējā izpildē redzams rezultāts un tās sāktie darbi. Parastai tērzēšanas ziņai palaidējs nav vajadzīgs."
   },
   "subscriptions": {
     "title": "Saņemiet aģenta jaunumus e-pastā",

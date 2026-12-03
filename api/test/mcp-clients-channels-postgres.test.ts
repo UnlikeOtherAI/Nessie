@@ -278,8 +278,9 @@ databaseTest('paired MCP channel tools share authorization and stored state with
       assert.equal((await call('channel_disconnect', { ...facebook, confirm: true })).data.disconnected, true)
       assert.equal((await browserGet(facebookPath) as { status: string }).status,
         'disconnected')
+      // A password mailbox is connected where a person connects one: Clients › Channels › Add channel.
       assert.equal((await call('mailbox_connect_start', { provider: 'imap_smtp' })).data.formUrl,
-        `${ADMIN_ORIGIN}/admin/email-addresses/new?clients=1`)
+        `${ADMIN_ORIGIN}/comms/accounts`)
       assert.equal((await readOnly('mailbox_connect_start', { provider: 'microsoft' })).data.scope, 'clients_write')
       const browserStart = await fetch(new URL('/api/comms/connections/microsoft/start', base), {
         method: 'POST',

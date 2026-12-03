@@ -55,6 +55,33 @@ test('renew reports the live role and deadline, and a refusal is a rejection', a
       { status: 403 }) }), (error: unknown) => error instanceof UoaOrgRequestRejectedError && error.statusCode === 403)
 })
 
+test('avatar consent requires an exact-team grant and positive acknowledgement on a retried issue', async () => {
+  const input = { requestId: randomUUID(), connectionId: randomUUID(), teamAvatarUpload: true,
+    resource: 'https://api.nessie.works/mcp' }
+  const bodies: Record<string, unknown>[] = []
+  let confirmed = false
+  const deps = { resolveHost, fetchImpl: async (_url: URL, init: RequestInit) => {
+    bodies.push(JSON.parse(String(init.body)))
+    return new Response(JSON.stringify({ grant_handle: 'same-handle', team_avatar_upload: confirmed,
+      idle_expires_at: '2027-02-20T00:00:00.000Z', expires_at: '2027-02-20T00:00:00.000Z' }), { status: 201 })
+  } }
+  await assert.rejects(issueUoaAgentGrant(settings, identity, { ...input, allTeams: true }, deps),
+    (e: unknown) => e instanceof UoaOrgRequestRejectedError && e.statusCode === 400)
+  assert.equal(bodies.length, 0)
+  await assert.rejects(issueUoaAgentGrant(settings, identity, input, deps),
+    (e: unknown) => e instanceof UoaOrgRequestRejectedError && e.statusCode === 403)
+  confirmed = true
+  assert.equal((await issueUoaAgentGrant(settings, identity, input, deps)).handle, 'same-handle')
+  const [first, retry] = bodies
+  assert.ok(first && retry)
+  assert.deepEqual({ ...first, subject_token: undefined }, { ...retry, subject_token: undefined })
+  assert.equal(first.request_id, input.requestId)
+  assert.equal(first.connection_id, input.connectionId)
+  assert.equal(first.team_avatar_upload, true)
+  assert.equal(first.all_teams, false)
+  assert.notEqual(first.subject_token, retry.subject_token)
+})
+
 test('revoke names the grant and its request', async () => {
   let path = ''
   await revokeUoaAgentGrant(settings, { handle: 'handle-1', requestId: 'request-1' }, { resolveHost,

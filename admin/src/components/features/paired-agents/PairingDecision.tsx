@@ -1,7 +1,7 @@
 import { userDisplayLabel } from '../../../lib/user-display-label'
 import { useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { AgentAccessScope } from '../../../facades/agent-access/hooks'
+import type { AgentAccessScope, PendingAgentAuthorization } from '../../../facades/agent-access/hooks'
 import { activeTeam } from '../../../lib/teams'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { useIsSuperAdmin } from '../../shared/SuperAdminGate'
@@ -41,6 +41,27 @@ export const usePairingTenantReady = (): boolean => {
   return Boolean(me?.context.projectId && me?.context.teamId)
 }
 
+/** Keep a checked choice bound to the offer actually shown to the person. */
+export const useTeamAvatarConsent = (offer: PendingAgentAuthorization['teamAvatarConsent'], enabled: boolean) => {
+  const { me } = useAuthSession()
+  const [selection, setSelection] = useState<string>()
+  const team = activeTeam(me)
+  const displayedTeamMatches = team && offer && (team.uoaTeam
+    ? team.teamId === offer.uoaTeamId && (!team.avatarTeamId || team.avatarTeamId === offer.teamId)
+    : team.teamId === offer.teamId)
+  const validOffer = enabled && me && offer?.teamId === me.context.teamId
+    && offer?.organizationId === me.context.organizationId && displayedTeamMatches ? offer : undefined
+  const proof = validOffer?.proof === selection && team?.label && team.orgName ? selection : undefined
+  return {
+    proof,
+    clear: () => setSelection(undefined),
+    choice: validOffer && team?.label && team.orgName ? {
+      checked: Boolean(proof), onChange: (checked: boolean) => setSelection(checked ? validOffer.proof : undefined),
+      organization: team.orgName, team: team.label,
+    } : undefined,
+  }
+}
+
 /**
  * What a person decides when a program asks to work as them: who is asking,
  * until when, and which of the asked-for permissions to grant.
@@ -60,6 +81,7 @@ export const PairingDecision = ({
   note,
   onGrantedChange,
   requested,
+  teamAvatar,
 }: {
   /** What else the decision covers — the OAuth screen's teams. */
   children?: ReactNode
@@ -73,6 +95,7 @@ export const PairingDecision = ({
   note: ReactNode
   onGrantedChange: (next: AgentAccessScope[]) => void
   requested: AgentAccessScope[]
+  teamAvatar?: { checked: boolean; onChange: (checked: boolean) => void; organization: string; team: string }
 }) => {
   const { i18n, t } = useTranslation('settings')
   const { me } = useAuthSession()
@@ -128,6 +151,16 @@ export const PairingDecision = ({
         />
       ) : null}
       {children}
+      {teamAvatar ? (
+        <Checkbox
+          checked={teamAvatar.checked}
+          description={t('pairedAgents.teamAvatar.detail', {
+            program: clientName, organization: teamAvatar.organization, team: teamAvatar.team,
+          })}
+          label={t('pairedAgents.teamAvatar.label')}
+          onChange={teamAvatar.onChange}
+        />
+      ) : null}
     </div>
   )
 }

@@ -346,6 +346,11 @@
     }
   },
   "inbound": {
+    "teamAvatar": {
+      "heading": "Skipta um mynd teymis",
+      "consent": "Opnaðu teymið og tengdu forritið eða tengdu það aftur. Veldu núverandi teymi á samþykkisskjá Nessie og leyfðu að skipt sé um mynd. Afturkallaðu tengingu forritsins í öryggisstillingum til að draga leyfið til baka.",
+      "upload": "Biddu forritið um að skipta um mynd. Verkfærið <code>nessie_team_avatar_upload</code> tekur við PNG, JPEG eða WebP allt að 1 MiB, Base64-kóðað í <code>contentBase64</code>."
+    },
     "heading": "Tenging utanaðkomandi umboðsmanns við Nessie",
     "intro": "Hin áttin. Nessie keyrir eigin MCP-þjón á <code>POST /mcp</code>, yfir streamable HTTP, og hann er án stöðu: hvert kall ber eigin skilríki og leysir eigin notanda, þannig að engin seta er til að festa biðlara við eina eftirmynd. ChatGPT, Claude, Claude Code, Codex eða umboðsmaður á fartölvu einhvers getur unnið með borðin þín, skjöl og viðskiptavini innan þess verkfæris sem viðkomandi notar þegar. Skrefin fyrir hvert forrit eru í <connect>Tengdu ChatGPT, Claude og önnur gervigreindarforrit</connect>.",
     "credential": {

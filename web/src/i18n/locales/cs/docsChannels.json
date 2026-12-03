@@ -85,6 +85,7 @@
       "U týmového kanálu se pak nastavení adresy otevřou na <strong>Sdílet s týmem</strong> a názvu vašeho týmu. Dokončete to tam, jak je popsáno v <share>Sdílení kanálu s týmem</share>."
     ],
     "after": [
+      "V nastavení schránky otevřete akce příchozí pošty a vyberte agenty, kteří mají dostávat nové zprávy. Chcete-li odpovědět sami, otevřete konverzaci v Klientech a převezměte ji.",
       "U e-mailu agent připravuje odpovědi a člověk vždy stiskne Odeslat.",
       "Pokud můžete přidat týmové schránky, výběr <strong>Týmový</strong> je vypíše pod <strong>Schránka</strong>. Vyberte jednu a stiskněte <strong>Přidat schránku</strong>, nebo stiskněte <strong>Přidat e-mailovou adresu</strong> a připojte novou.",
       "Týmová schránka přidaná tímto způsobem začíná jako <strong>Pouze pro čtení</strong>. Až z té adresy nic jiného neodpovídá, vyplňte <strong>Začít odesílat z Nessie</strong> a stiskněte <strong>Aktivovat odesílání</strong>. V části <strong>Příchozí poštu čte jako</strong> vyberte někoho, kdo v týmu zůstane; Nessie schránku čte s jeho přístupem.",
@@ -238,7 +239,9 @@
       "Odpovědi WhatsAppu jsou dostupné 24 hodin po poslední zprávě zákazníka. Na Facebooku a Instagramu zkontrolujte na stránce kanálu <strong>Odpovědi</strong>. Uvidíte, kdy mohou lidé z vašeho týmu odpovídat, a to až sedm dní.",
       "Agent chatu na webu čte jen složky, které jste zvolili, ať by mohl vidět cokoli jiného.",
       "Agent odešle nejvýše 8 automatických odpovědí za hodinu a 30 za den jedné konverzaci.",
-      "E-mailová adresa, kterou připojíte jako <strong>Osobní</strong>, zůstane vaší vlastní poštou označenou <strong>Jen vy</strong>. Stane se týmovým kanálem, jen když ji sdílíte."
+      "E-mailová adresa, kterou připojíte jako <strong>Osobní</strong>, zůstane vaší vlastní poštou označenou <strong>Jen vy</strong>. Stane se týmovým kanálem, jen když ji sdílíte.",
+      "Chcete-li e-mailovou adresu přejmenovat nebo jí nastavit nové heslo, zvolte <strong>Otevřít nastavení schránky</strong> nebo otevřete její kanál a stiskněte <strong>Upravit</strong>. Nic se neodpojí a vše, co je pro adresu nastaveno, zůstane beze změny.",
+      "Adresa, kterou jste připojili jen pro Klienty, může být i vaší soukromou schránkou. Zadejte ji v okně <strong>Připojit e-mail</strong> a zvolte <strong>Použít jako mou soukromou schránku</strong>. Nessie použije heslo, které už má, a kanál v Klientech zůstane beze změny."
     ]
   },
   "recovery": {

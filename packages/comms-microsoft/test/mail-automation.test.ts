@@ -7,27 +7,28 @@ test('Graph current folder IDs exclude localized Junk, Deleted and Sent mail and
   let parent = 'inbox-id'
   let status = 200
   const client = new MicrosoftGraphClient({ clientId: 'fixture', fetch: async (url) => {
+    const inbox = url.includes('/mailFolders/inbox?')
     const junk = url.includes('/mailFolders/junkemail?')
     const deleted = url.includes('/mailFolders/deleteditems?')
     const sent = url.includes('/mailFolders/sentitems?')
-    assert.ok(junk || deleted || sent || new URL(url).searchParams.get('$select') === 'id,parentFolderId')
-    const current = junk || deleted || sent ? 200 : status
+    assert.ok(inbox || junk || deleted || sent || new URL(url).searchParams.get('$select') === 'id,parentFolderId')
+    const current = inbox || junk || deleted || sent ? 200 : status
     return { ok: current === 200, status: current,
-      json: async () => junk ? { id: 'localized-junk-id' } : deleted
+      json: async () => inbox ? { id: 'inbox-id' } : junk ? { id: 'localized-junk-id' } : deleted
         ? { id: 'localized-deleted-id' } : sent ? { id: 'localized-sent-id' } : { id: 'message', parentFolderId: parent },
       text: async () => '' }
   } })
   assert.deepEqual(await client.readMailAutomationPlacement('synthetic-token', 'message'),
-    { folderIds: ['inbox-id'], automationExcluded: false, excludedFolderIds: [] })
+    { folderIds: ['inbox-id'], inboxFolderId: 'inbox-id', automationExcluded: false, excludedFolderIds: [] })
   parent = 'localized-junk-id'
   assert.deepEqual(await client.readMailAutomationPlacement('synthetic-token', 'message'),
-    { folderIds: ['localized-junk-id'], automationExcluded: true, excludedFolderIds: ['localized-junk-id'] })
+    { folderIds: ['localized-junk-id'], inboxFolderId: 'inbox-id', automationExcluded: true, excludedFolderIds: ['localized-junk-id'] })
   parent = 'localized-deleted-id'
   assert.deepEqual(await client.readMailAutomationPlacement('synthetic-token', 'message'),
-    { folderIds: [parent], automationExcluded: true, excludedFolderIds: [parent] })
+    { folderIds: [parent], inboxFolderId: 'inbox-id', automationExcluded: true, excludedFolderIds: [parent] })
   parent = 'localized-sent-id'
   assert.deepEqual(await client.readMailAutomationPlacement('synthetic-token', 'message'),
-    { folderIds: [parent], automationExcluded: true, excludedFolderIds: [parent] })
+    { folderIds: [parent], inboxFolderId: 'inbox-id', automationExcluded: true, excludedFolderIds: [parent] })
   status = 404
   assert.equal(await client.readMailAutomationPlacement('synthetic-token', 'message'), null)
 })

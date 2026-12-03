@@ -53,6 +53,8 @@ export type McpToolContext = {
   personDisplays?: LivePersonDisplayResolver
   adminOrigin?: string | null
   actorContext: AuthorizedActionContext
+  replaceTeamAvatar?: (image: import('../services/uoa-avatar.js').UoaAvatarUpload) =>
+    ReturnType<typeof import('../services/mcp-agent/team-avatar.js').replaceAgentTeamAvatar>
   requestMetadata?: { ip: string; userAgent?: string }
   /**
    * The deployment at-rest key ring. Task mutations build their board-source

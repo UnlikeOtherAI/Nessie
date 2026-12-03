@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import type { PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
 import { RunExecuteJobPayloadSchema } from '@nessie/schemas'
 
 import { queueTriggerRun } from '../src/control/trigger-run.js'
@@ -21,6 +21,7 @@ const DELIVERY_ID = '10000000-0000-4000-8000-000000000009'
 const MESSAGE_ID = '10000000-0000-4000-8000-00000000000a'
 const RUN_ID = '10000000-0000-4000-8000-00000000000b'
 const TASK_ID = '10000000-0000-4000-8000-00000000000c'
+const LAUNCH_REVISION = '00000000000000000000'
 
 const createSchedule = async (): Promise<Record<string, unknown>> => {
   let savedConfig: Record<string, unknown> | null = null
@@ -93,6 +94,9 @@ const createTriggerHarness = (
   let transactionCount = 0
   let authorizationOrigin: unknown = null
   let savedConfig: Record<string, unknown> | undefined
+  let deliveredTriggerId: string | undefined
+  let createdRun: Prisma.RunUncheckedCreateInput | undefined
+  let admittedRunId: string | undefined
 
   const tx = {
     channel: { findFirst: async () => ({ projectId: PROJECT_ID, teamId: TEAM_ID, systemChannelType: null }) },
@@ -100,14 +104,20 @@ const createTriggerHarness = (
     agentTicketWork: { findMany: async () => [] },
     executorStandingPolicy: { findMany: async () => [] },
     agentTriggerDelivery: {
-      create: async () => ({ id: DELIVERY_ID }),
+      create: async ({ data }: { data: { triggerId: string } }) => {
+        deliveredTriggerId = data.triggerId
+        return { id: DELIVERY_ID }
+      },
       update: async () => ({}),
     },
     message: {
       create: async () => ({ id: MESSAGE_ID }),
     },
     run: {
-      create: async () => ({ id: RUN_ID }),
+      create: async ({ data }: { data: Prisma.RunUncheckedCreateInput }) => {
+        createdRun = data
+        return { id: RUN_ID }
+      },
       // The per-(agent, thread) slot claim: no active run, so the fire claims.
       findFirst: async () => null,
     },
@@ -129,6 +139,9 @@ const createTriggerHarness = (
     $queryRaw: async (query: { strings?: string[]; values?: unknown[] }) => {
       const sql = query.strings?.join('') ?? ''
       const values = query.values ?? []
+      if (sql.includes('FROM agent_triggers') && sql.includes('launch_revision')) {
+        return values[0] === TRIGGER_ID && values[1] === LAUNCH_REVISION ? [{ id: TRIGGER_ID }] : []
+      }
       if (sql.includes('SELECT id FROM agent_triggers')) {
         const [id, type, agentId, channelId, threadId, config] = values
         return id === TRIGGER_ID && type === 'interval' && agentId === PA_AGENT_ID
@@ -149,6 +162,17 @@ const createTriggerHarness = (
       if (sql.includes('FROM organization_members')) {
         return organizationMemberActive && teamScopeValid && values[0] === ORGANIZATION_ID
           && values[1] === USER_ID && values[2] === TEAM_ID ? [{ id: 'organization-member' }] : []
+      }
+      if (sql.includes('AS "taskSetParentCurrent"')) {
+        const [runId, agentId, threadId] = values.slice(-3)
+        const allowed = runId === RUN_ID && createdRun?.agentId === agentId && createdRun?.threadId === threadId
+          && deliveredTriggerId === TRIGGER_ID && createdRun?.triggerId === deliveredTriggerId
+          && createdRun?.triggerDeliveryId === DELIVERY_ID
+        admittedRunId = allowed ? RUN_ID : undefined
+        return [{ allowed, taskSetParentCurrent: true }]
+      }
+      if (sql.includes('INSERT INTO independent_run_admission_receipts')) {
+        return admittedRunId && values.includes(admittedRunId) ? [{ run_id: admittedRunId }] : []
       }
       if (sql.includes('SELECT r.authorization_origin')) {
         return [{ authorization_origin: authorizationOrigin, external_org_id: null,
@@ -176,7 +200,11 @@ const createTriggerHarness = (
         (value): value is string =>
           typeof value === 'string' && value.includes('"actorContext"'),
       )
-      if (encoded) queuePayloads.push(JSON.parse(encoded))
+      if (encoded) {
+        const payload = JSON.parse(encoded)
+        assert.equal(payload.runId, admittedRunId)
+        queuePayloads.push(payload)
+      }
       return 1
     },
   }
@@ -277,6 +305,7 @@ const fireSchedule = async (
       agentId: PA_AGENT_ID,
       config,
       id: TRIGGER_ID,
+      launchRevision: LAUNCH_REVISION,
       targetChannelId: CHANNEL_ID,
       targetThreadId: THREAD_ID,
       type: 'interval',

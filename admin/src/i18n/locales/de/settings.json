@@ -819,6 +819,10 @@
     }
   },
   "pairedAgents": {
+    "teamAvatar": {
+      "label": "Team-Avatar ersetzen",
+      "detail": "Erlauben Sie {{program}}, den Avatar von {{team}} in {{organization}} zu ersetzen, solange diese Verbindung aktiv ist."
+    },
     "lifecycle": {
       "active": "Aktiv",
       "expired": "Abgelaufen",
@@ -1643,5 +1647,23 @@
       "not_in_team": "{{name}} ist nicht in diesem Team."
     },
     "notice": "Die Admins dieses Teams haben Vorgaben geschrieben, denen die Agenten hier folgen, wenn sie für Sie arbeiten."
+  },
+  "enterprise": {
+    "title": "Enterprise",
+    "domain": "Eigene Domain für dieses Team",
+    "save": "Domain speichern",
+    "records": "Lege diese DNS-Einträge bei deinem Domainanbieter an. Verwende den Modus „Nur DNS“. Nutze für die Stammdomain CNAME-Flattening oder ALIAS.",
+    "propagation": "Es kann dauern, bis alle DNS-Resolver die Änderungen sehen.",
+    "test": "DNS testen",
+    "testing": "DNS wird geprüft…",
+    "remove": "Domain trennen",
+    "ok": "Beide DNS-Einträge sind korrekt.",
+    "fixRoute": "Verweise mit der Domain auf das oben angegebene CNAME-Ziel.",
+    "fixProof": "Lege den TXT-Eintrag mit genau dem angegebenen Namen und Wert an.",
+    "connected": "Verbundene Adresse: {{hostname}}",
+    "original": "Anmeldung und Team öffnen sich unter {{url}}. Diese Adresse funktioniert auch direkt.",
+    "invalid": "Gib einen öffentlichen Domainnamen ohne Protokoll, Port oder Pfad ein.",
+    "inUse": "Diese Domain ist bereits mit einem Team verbunden.",
+    "retry": "Die Anfrage ist fehlgeschlagen. Bitte erneut versuchen."
   }
 }

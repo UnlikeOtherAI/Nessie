@@ -85,6 +85,7 @@
       "For a team channel, the address's settings then open on <strong>Share with</strong> and your team's name. Finish there, as described in <share>Share a channel with your team</share>."
     ],
     "after": [
+      "In the mailbox settings, open Incoming mail actions and choose the agents under Inbox readers. To answer a Clients email yourself, open the conversation and press Take over.",
       "On email, an agent prepares replies and a person always presses Send.",
       "If there are team mailboxes you can add, choosing <strong>Team</strong> lists them under <strong>Mailbox</strong>. Pick one and press <strong>Add mailbox</strong>, or press <strong>Add email address</strong> to connect a new one.",
       "A team mailbox added that way starts as <strong>Read only</strong>. When nothing else answers from that address any more, fill in <strong>Start sending from Nessie</strong> and press <strong>Activate sending</strong>. Under <strong>Reads incoming mail as</strong>, choose someone who stays on the team; Nessie reads the mailbox with their access.",
@@ -238,7 +239,9 @@
       "WhatsApp replies are available for 24 hours after the customer’s last message. On Facebook and Instagram, check <strong>Replies</strong> on the channel page. It shows when people on your team can reply for up to seven days.",
       "A website chat agent reads only the folders you chose, whatever else it may see elsewhere.",
       "An agent sends at most 8 automatic replies an hour and 30 a day to one conversation.",
-      "An email address you connect as <strong>Personal</strong> stays your own mail, marked <strong>Only you</strong>. It becomes a team channel only if you share it."
+      "An email address you connect as <strong>Personal</strong> stays your own mail, marked <strong>Only you</strong>. It becomes a team channel only if you share it.",
+      "To rename an email address or give it a new password, choose <strong>Open mailbox settings</strong> or open its channel, then press <strong>Edit</strong>. Nothing is disconnected, and everything set up for the address stays as it is.",
+      "An address you connected only for Clients can become your private mailbox too. Enter it in <strong>Connect email</strong> and choose <strong>Use as my private mailbox</strong>. Nessie uses the password it already has, and the Clients channel stays as it is."
     ]
   },
   "recovery": {

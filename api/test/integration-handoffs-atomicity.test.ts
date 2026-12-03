@@ -16,6 +16,7 @@ const threadId = '00000000-0000-4000-8000-000000000007'
 const messageId = '00000000-0000-4000-8000-000000000008'
 const runId = '00000000-0000-4000-8000-000000000009'
 const taskId = '00000000-0000-4000-8000-000000000010'
+const deliveryId = '00000000-0000-4000-8000-000000000011'
 
 const actorContext = {
   actionContext: { requestId: 'handoff-atomicity' },
@@ -33,6 +34,7 @@ const createHarness = (options: HarnessOptions = {}) => {
   const attempts: string[] = []
   const attachments: string[] = []
   const messages: string[] = []
+  const deliveries: string[] = []
   const queue: Array<{ key: string | undefined; payload: RunExecuteJobPayload }> = []
   const runs: string[] = []
   const tasks: string[] = []
@@ -58,6 +60,17 @@ const createHarness = (options: HarnessOptions = {}) => {
     userId,
   }
   const tx = {
+    $queryRaw: async () => [{ locked: 1 }],
+    agentTrigger: {
+      create: async ({ data }: { data: { id: string } }) => ({ id: data.id }),
+    },
+    agentTriggerDelivery: {
+      findUnique: async () => null,
+      create: async () => {
+        deliveries.push(deliveryId)
+        return { id: deliveryId }
+      },
+    },
     message: {
       create: async () => {
         attempts.push('message')
@@ -88,6 +101,7 @@ const createHarness = (options: HarnessOptions = {}) => {
   const prisma = {
     $transaction: async <T>(action: (client: typeof tx) => Promise<T>) => {
       const snapshot = {
+        deliveries: deliveries.length,
         attachments: attachments.length,
         messages: messages.length,
         queue: queue.length,
@@ -97,6 +111,7 @@ const createHarness = (options: HarnessOptions = {}) => {
       try {
         return await action(tx)
       } catch (error) {
+        deliveries.splice(snapshot.deliveries)
         attachments.splice(snapshot.attachments)
         messages.splice(snapshot.messages)
         queue.splice(snapshot.queue)
@@ -191,6 +206,7 @@ const createHarness = (options: HarnessOptions = {}) => {
     )
 
   return {
+    deliveries,
     attachments,
     attempts,
     handoff,
@@ -218,6 +234,7 @@ test('attachment failure rolls back the message before run dispatch', async () =
   assert.deepEqual(harness.runs, [])
   assert.deepEqual(harness.tasks, [])
   assert.deepEqual(harness.queue, [])
+  assert.deepEqual(harness.deliveries, [])
 })
 
 test('enqueue failure rolls back attachment, message, run, and task', async () => {
@@ -240,6 +257,7 @@ test('enqueue failure rolls back attachment, message, run, and task', async () =
   assert.deepEqual(harness.runs, [])
   assert.deepEqual(harness.tasks, [])
   assert.deepEqual(harness.queue, [])
+  assert.deepEqual(harness.deliveries, [])
 })
 
 test('a duplicate enqueue cannot commit an orphaned PA run', async () => {

@@ -867,7 +867,7 @@ button, so there is no alert to raise and nothing to retry.
 | CFG-05 | Actual API without the provider (`createSmsApiFixture({ configured: false })`) | Status says `configured: false` to any member; every SMS read and write answers `503 SMS_NOT_CONFIGURED` for owner and member alike, before admission; no provider request |
 
 NAV-01a, NAV-07 and CFG-01 to CFG-04 run first in `test:e2e:clients-sms` (the
-mock's `unconfigured` scenario). CFG-05 is `api/test/sms-unconfigured-api.test.ts`.
+mock's `unconfigured` scenario). CFG-05 is `api/test/sms-unconfigured-api.cases.ts`.
 `test:e2e:clients-sms-unconfigured` repeats CFG-01, CFG-02 and CFG-04 in the
 ordinary Vite Admin against the actual API fixture started with
 `SMS_API_FIXTURE_UNCONFIGURED=1`; it intercepts nothing.

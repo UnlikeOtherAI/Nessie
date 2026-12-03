@@ -251,7 +251,7 @@ export const loadSourceSchedules = async (
   const rows = await prisma.agentTrigger.findMany({
     orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
     select: { config: true, id: true, name: true, type: true },
-    where: { AND: [{ agentId: agent.id, type: { in: ['scheduled', 'interval', ...BOUND_TRIGGER_TYPES] } },
+    where: { AND: [{ agentId: agent.id, retiredAt: null, type: { in: ['scheduled', 'interval', ...BOUND_TRIGGER_TYPES] } },
       visibleTriggerWhere(viewerUserId)] },
   })
   return rows.map((row) => {

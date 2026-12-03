@@ -3,10 +3,13 @@ import { agentInTeamWhere, channelInTeamWhere, selectedTeamIdOf, workflowInstall
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { agentTriggerScopeWhere, type AgentTriggerScope } from '@nessie/team-admin'
 
-export type TriggerOperationScope = AgentTriggerScope & (
+export type TriggerWriteOperationScope = AgentTriggerScope & { includeRetiredMailbox?: never } & (
   | { teamId?: never }
   | { teamId: string; viewerUserId: string | null }
 )
+export type TriggerOperationScope = TriggerWriteOperationScope | AgentTriggerScope & {
+  teamId: string; viewerUserId: string | null; includeRetiredMailbox: true
+}
 
 export const triggerOperationScope = (actor: AuthorizedActionContext, triggerId: string) => ({
   organizationId: actor.tenant.organizationId,
@@ -16,7 +19,7 @@ export const triggerOperationScope = (actor: AuthorizedActionContext, triggerId:
 })
 
 export type TriggerDefinition = Pick<AgentTrigger, 'agentId' | 'workflowInstallationId' | 'config' |
-  'targetChannelId' | 'targetThreadId' | 'signingSecret' | 'eventName' | 'scopeRef' | 'type'>
+  'targetChannelId' | 'targetThreadId' | 'signingSecret' | 'eventName' | 'scopeRef' | 'type' | 'launchRevision'>
 export type TriggerRevision = TriggerDefinition & Pick<AgentTrigger, 'enabled' | 'status' | 'healthRevision'>
 
 export type AdmittedTriggerOperation = {
@@ -33,6 +36,7 @@ export const triggerDefinitionWhere = (definition: TriggerDefinition): Prisma.Ag
   eventName: definition.eventName,
   scopeRef: definition.scopeRef,
   type: definition.type,
+  launchRevision: definition.launchRevision,
   config: { equals: definition.config === null ? Prisma.JsonNull : definition.config as Prisma.InputJsonValue },
 })
 
@@ -55,13 +59,23 @@ const triggerInTeamWhere = (teamId: string): Prisma.AgentTriggerWhereInput => ({
   ],
 })
 
+const triggerViewerWhere = (scope: TriggerOperationScope): Prisma.AgentTriggerWhereInput => {
+  const ordinary = agentTriggerScopeWhere(scope)
+  if (!scope.teamId || !scope.includeRetiredMailbox) return ordinary
+  // The caller must verify the live mailbox grant before using this read-only scope.
+  return { OR: [ordinary, { AND: [
+    agentTriggerScopeWhere({ triggerId: scope.triggerId, organizationId: scope.organizationId }, true),
+    { config: { path: ['mailboxRouting', 'teamId'], equals: scope.teamId } },
+  ] }] }
+}
+
 /** The caller's team and visibility are part of the statement that reads or changes the row. */
 export const triggerOperationWhere = (
   scope: TriggerOperationScope,
   ...predicates: Prisma.AgentTriggerWhereInput[]
 ): Prisma.AgentTriggerWhereInput => ({
   id: scope.triggerId,
-  AND: [agentTriggerScopeWhere(scope), ...(scope.teamId ? [triggerInTeamWhere(scope.teamId)] : []), ...predicates],
+  AND: [triggerViewerWhere(scope), ...(scope.teamId ? [triggerInTeamWhere(scope.teamId)] : []), ...predicates],
 })
 
 /** Abort the transaction when the admitted definition changed before the write. */

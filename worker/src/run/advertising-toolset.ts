@@ -4,7 +4,7 @@ import { loadUoaDelegatedIdentitySettings, resolveDeepCrmPerson, resolveLiveEnti
   type UoaDelegatedIdentitySettings, type UoaOrgRequestDeps, type safeFetch } from '@nessie/runtime'
 import { advertisingOperation, advertisingOperationAllowed, matchesActorAuthorityReference, type RunExecuteJobPayload } from '@nessie/schemas'
 import { normalizeAdvertisingArguments } from './advertising-arguments.js'
-import { campaignReviewAgain, reviewedCampaign } from './advertising-campaign.js'
+import { campaignContentEdit, campaignReviewAgain, campaignRevisionEdit, reviewedCampaign } from './advertising-campaign.js'
 import { containsPrivateAssetTransfer, isAdvertisingAssetTool, publicAdvertisingAssetResult, publicAdvertisingCreative } from './advertising-assets.js'
 import { verifiedDeploymentObservation } from './advertising-observation.js'
 import { advertisingDeploymentReservation, reviewedAdvertisingAccount } from './advertising-schedule.js'
@@ -113,10 +113,11 @@ export async function advertisingToolset(deps: ExecutionDependencies, context: R
       signal?.throwIfAborted()
       const frozen = normalizeAdvertisingArguments(args, name)
       let priorCampaign: Record<string, unknown> | undefined
-      if (name === 'adgoes_campaign_update' && (frozen.budget !== undefined || frozen.estimation_snapshot !== undefined)) {
+      if (campaignContentEdit(name) || name === 'adgoes_campaign_update' &&
+          (frozen.budget !== undefined || frozen.estimation_snapshot !== undefined)) {
         const { projectId, campaignId } = frozen
         const prior = await dispatch('adgoes_campaign_get', { projectId, campaignId }, toolCallId + '/before', signal)
-        const row = prior.success && reviewedCampaign(frozen, advertisingReceipt(prior.output))
+        const row = prior.success && reviewedCampaign(frozen, advertisingReceipt(prior.output), name)
         if (!row || frozen.estimation_snapshot !== undefined && !Object.hasOwn(row, 'latest_estimation_snapshot')) {
           return failure(campaignReviewAgain)
         }
@@ -133,7 +134,7 @@ export async function advertisingToolset(deps: ExecutionDependencies, context: R
         { tool: name, args: frozen, approved: write && approved === true },
         () => {
           if (needsAverageBudgetTerms(name, frozen)) conflict = advertisingBudgetReviewAgain
-          if (name === 'adgoes_campaign_update') conflict = campaignReviewAgain
+          if (campaignRevisionEdit(name)) conflict = campaignReviewAgain
         })
       const startedAt = Date.now()
       const result = await manager.callTool(id, name, frozen, { abort: signal, timeoutMs: 20000 })
@@ -217,15 +218,21 @@ export async function advertisingToolset(deps: ExecutionDependencies, context: R
     connectorLabel: 'AdGoes.live', scopeType: userId ? 'user' : 'organization', scopeId: userId ?? context.channel.organizationId,
     personalCredentialOwnerUserId: userId ?? null,
     title: tool.title ?? tool.name, description: tool.description ?? tool.name, inputSchema: tool.inputSchema,
-    ...(needsAdvertisingCreative(tool.name) || ['adgoes_ad_create', 'adgoes_creative_update', 'adgoes_asset_upload_begin',
+    ...(campaignRevisionEdit(tool.name) || needsAdvertisingCreative(tool.name) || ['adgoes_ad_create', 'adgoes_creative_update', 'adgoes_asset_upload_begin',
       'adgoes_targeting_approve', 'adgoes_replacement_targeting_approve', 'adgoes_platform_account_connect',
-      'adgoes_team_alert_acknowledge', 'adgoes_campaign_update',
+      'adgoes_team_alert_acknowledge',
       'adgoes_deployment_set_status', 'adgoes_deployment_update_budget'].includes(tool.name) ? {
       readAdvertisingReview: async (args: Record<string, unknown>, toolCallId: string) => {
         const { projectId, campaignId, adId } = args
-        if (tool.name === 'adgoes_campaign_update') {
+        if (campaignRevisionEdit(tool.name)) {
           const current = await dispatch('adgoes_campaign_get', { projectId, campaignId }, toolCallId + '/campaign')
-          const campaign = current.success && reviewedCampaign(args, advertisingReceipt(current.output))
+          const campaign = current.success && reviewedCampaign(args, advertisingReceipt(current.output), tool.name)
+          if (campaign && tool.name === 'adgoes_campaign_details_update' && args.imageAssetId != null) {
+            const asset = await dispatch('adgoes_asset_get', { projectId, assetId: args.imageAssetId }, toolCallId + '/asset')
+            const image = asset.success && advertisingReceipt(asset.output)
+            if (!image || image.id !== args.imageAssetId || image.kind !== 'image') return null
+            return { advertisingCampaignRevision: campaign.updated_at, advertisingAsset: image }
+          }
           return campaign ? { advertisingCampaignRevision: campaign.updated_at } : null
         }
         if (tool.name === 'adgoes_team_alert_acknowledge') {

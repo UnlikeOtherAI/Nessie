@@ -83,6 +83,7 @@ export const sweepDueScheduledTriggers = async (
           source: 'scheduler',
           trigger: {
             id: trigger.id,
+            launchRevision: trigger.launchRevision,
             type: trigger.type,
             workflowInstallation,
           },
@@ -126,6 +127,7 @@ export const sweepDueScheduledTriggers = async (
     try {
       if (!trigger.targetChannelId || !trigger.targetThreadId || !trigger.agentId) {
         await recordScheduledTriggerAdmissionFailure(prisma, {
+          launchRevision: trigger.launchRevision,
           dedupeKey,
           detail: 'its saved agent or target channel is missing',
           config: trigger.config,
@@ -139,6 +141,7 @@ export const sweepDueScheduledTriggers = async (
 
       if (!relation?.agent) {
         await recordScheduledTriggerAdmissionFailure(prisma, {
+          launchRevision: trigger.launchRevision,
           dedupeKey,
           detail: 'its saved agent no longer exists',
           config: trigger.config,
@@ -172,6 +175,7 @@ export const sweepDueScheduledTriggers = async (
           id: trigger.id,
           targetChannelId,
           targetThreadId,
+          launchRevision: trigger.launchRevision,
           type: trigger.type,
         },
       })
@@ -233,6 +237,7 @@ export const sweepDueScheduledTriggers = async (
           schedulerClaim: { id: trigger.schedulerClaimId, nextRunAt: trigger.nextRunAt },
           targetChannelId,
           targetThreadId,
+          launchRevision: trigger.launchRevision,
           type: trigger.type,
         },
       })

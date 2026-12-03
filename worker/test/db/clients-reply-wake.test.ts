@@ -77,6 +77,12 @@ databaseTest('an auto channel\'s customer message wakes its agent, as the agent,
 
     const run = await prisma.run.findFirstOrThrow({ where: { threadId: conversation.agentThreadId } })
     assert.deepEqual([run.agentId, run.triggerMessageId, run.status], [fixture.agentId, kickoff!.id, 'pending'])
+    assert.ok(run.triggerId && run.triggerDeliveryId)
+    const delivery = await prisma.agentTriggerDelivery.findUniqueOrThrow({ where: { id: run.triggerDeliveryId } })
+    assert.equal(delivery.triggerId, run.triggerId)
+    assert.equal(delivery.source, CLIENTS_REPLY_PURPOSE)
+    assert.equal(delivery.status, 'delivered')
+    assert.equal((delivery.payload as { conversationId: string }).conversationId, conversationId)
     const job = await prisma.queueJob.findFirstOrThrow({ where: { topic: 'run.execute', idempotencyKey: `run:${run.id}` } })
     const actor = AuthorizedActionContextSchema.parse((job.payload as { actorContext: unknown }).actorContext)
     assert.equal(actor.actor.actorType, 'agent')
@@ -231,6 +237,10 @@ databaseTest('a second message while the run works pends one kickoff, and a thir
     assert.equal(await prisma.run.count({ where: { threadId: agentThreadId! } }), 1, 'one run at a time')
     const pending = await prisma.runThreadPendingMessage.findMany({ where: { threadId: agentThreadId! } })
     assert.equal(pending.length, 1, 'one pending kickoff for the next run')
+    const first = await prisma.run.findFirstOrThrow({ where: { threadId: agentThreadId! } })
+    assert.equal(first.triggerId, pending[0]!.triggerId)
+    assert.ok(pending[0]!.triggerDeliveryId)
+    assert.notEqual(pending[0]!.triggerDeliveryId, first.triggerDeliveryId)
     assert.equal(AuthorizedActionContextSchema.parse(pending[0]!.actorContext).actionContext.purpose,
       CLIENTS_REPLY_PURPOSE)
     assert.equal((await kickoffsIn(prisma, agentThreadId!)).length, 2, 'the third wake added nothing')

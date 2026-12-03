@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
+import { deleteAgentTrigger, recordTaskEvent } from '@nessie/team-admin'
 import type {
   BoardTicketWorkRecord,
   TaskTicketWorkRecord,
@@ -72,7 +73,7 @@ const seed = async (prisma: PrismaClient) => {
       config: ticketConfig([doing!.id], 12), scopeBoardId: board.id, scopeProjectId: project.id,
     },
   })
-  // Disabled: its column starts nothing, so no badge.
+  // The board keeps the disabled trigger visible on its own column.
   const paused = await prisma.agentTrigger.create({
     data: {
       agentId: reviewer!.id, type: 'ticket_changed', targetChannelId: room.id, enabled: false, status: 'paused',
@@ -105,7 +106,7 @@ const seed = async (prisma: PrismaClient) => {
     teamId: team.id,
     board, closed, closedRecord, cto: cto!, doing: doing!, editor: editor!, finished, member: member!,
     ordinaryThread, organization, outsider: outsider!, paused, project, room, stopped, todo: todo!, trigger,
-    working, workingRecord,
+    working, workingRecord, done: done!, reviewer: reviewer!,
     cleanup: async () => {
       await prisma.organization.deleteMany({ where: { id: organization.id } })
       await prisma.user.deleteMany({ where: { id: { in: [editor!.id, member!.id, outsider!.id] } } })
@@ -122,19 +123,30 @@ const withRoutes = async (
     s: Seeded
     prisma: PrismaClient
   }) => Promise<void>,
+  beforeStartTransaction?: (prisma: PrismaClient) => Promise<void>,
 ) => {
   const prisma = new PrismaClient()
   const s = await seed(prisma)
   let viewer = { id: s.editor.id, roles: ['member'] }
   const accessible = () => (viewer.id === s.outsider.id ? [] : [s.project.id])
   const app = Fastify({ logger: false })
+  if (beforeStartTransaction) app.addHook('onRequest', async (request) => { request.authenticatedWith = 'session' })
+  const routePrisma = beforeStartTransaction ? new Proxy(prisma, {
+    get(target, property, receiver) {
+      if (property !== '$transaction') return Reflect.get(target, property, receiver)
+      return async (...args: unknown[]) => {
+        await beforeStartTransaction(prisma)
+        return Reflect.apply(prisma.$transaction, prisma, args)
+      }
+    },
+  }) : prisma
   const authority = createLocalHumanAuthorityFixture(prisma)
   registerTicketWorkRoutes(app, {
     ...authority,
     isProjectAccessibleToActor: async (_actor: unknown, projectId: string) => accessible().includes(projectId),
     listAccessibleProjectIds: async () => accessible(),
     taskVisibilityFor: async () => ({ accessibleProjectIds: accessible(), actorUserId: viewer.id, teamId: s.teamId }),
-    prisma,
+    prisma: routePrisma,
     requireActorContext: () => ({
       actor: { actorType: 'user', actorId: viewer.id, roles: viewer.roles },
       actionContext: { requestId: randomUUID() },
@@ -247,6 +259,117 @@ dbTest('a move that started nothing is said on the ticket until work starts afte
   })
 })
 
+dbTest('a Start request cannot adopt a newer assignment to the same agent', async () => {
+  let ticketId: string | undefined
+  let originalAgentId: string | undefined
+  let otherAgentId: string | undefined
+  let raced = false
+  await withRoutes(async ({ app, as, prisma, s }) => {
+    as(s.editor.id, ['owner'])
+    originalAgentId = s.cto.id
+    otherAgentId = s.reviewer.id
+    const task = await prisma.task.create({ data: { organizationId: s.organization.id, projectId: s.project.id,
+      assigneeAgentId: originalAgentId, assignmentRevision: 7, assignmentTriggerIds: [s.trigger.id], title: 'Start race' } })
+    ticketId = task.id
+    await prisma.agentTrigger.update({ where: { id: s.trigger.id },
+      data: { config: { boardId: s.board.id, onAssignment: true } } })
+    const response = await app.inject({ method: 'POST', url: `/api/tasks/${ticketId}/work/start/${s.trigger.id}` })
+    assert.equal(raced, true)
+    assert.equal(response.statusCode, 409)
+    assert.equal(response.json().error.code, 'TICKET_START_CHANGED')
+    assert.equal(await prisma.taskEvent.count({ where: { taskId: ticketId, eventType: 'work_start_requested' } }), 0)
+  }, async (prisma) => {
+    if (raced || !ticketId || !originalAgentId || !otherAgentId) return
+    raced = true
+    await prisma.task.update({ where: { id: ticketId },
+      data: { assigneeAgentId: otherAgentId, assignmentRevision: 8 } })
+    await prisma.task.update({ where: { id: ticketId },
+      data: { assigneeAgentId: originalAgentId, assignmentRevision: 9 } })
+  })
+})
+
+dbTest('an assignment retains its named rule after removal even before work starts', async () => {
+  await withRoutes(async ({ app, prisma, s }) => {
+    const config = { boardId: s.board.id, onAssignment: true, pickup: { columnIds: [s.done.id] } }
+    await prisma.agentTrigger.update({ where: { id: s.paused.id }, data: { name: 'Original rule', config } })
+    const createAssigned = () => prisma.$transaction(async (tx) => {
+      const task = await tx.task.create({ data: { organizationId: s.organization.id, projectId: s.project.id,
+        assigneeAgentId: s.reviewer.id, title: 'Assigned ticket' } })
+      const event = await recordTaskEvent(tx, { taskId: task.id, eventType: 'assigned',
+        payload: { origin: { kind: 'session' }, by: s.editor.id, assigneeAgentId: s.reviewer.id } })
+      await tx.queueJob.deleteMany({ where: { idempotencyKey: `trigger.ticket.dispatch:${event.id}` } })
+      return task.id
+    })
+    const assigned = await createAssigned()
+    const workUrl = (id: string) => `/api/tasks/${id}/work`
+    const boardUrl = `/api/projects/${s.project.id}/boards/${s.board.id}/ticket-work`
+    const readBoard = async () => (await read<BoardTicketWorkRecord>(app, boardUrl)).data
+    const result = await read<TaskTicketWorkRecord>(app, workUrl(assigned))
+    assert.equal(result.data.inactiveAssignmentTriggers?.[0]?.id, s.paused.id)
+    assert.deepEqual((await readBoard()).inactiveAssignments, [
+      { taskId: assigned, rules: [{ id: s.paused.id, name: 'Original rule', removed: false }] },
+    ])
+    for (const status of ['error', 'needs_reauthorization'] as const) {
+      await prisma.agentTrigger.update({ where: { id: s.paused.id }, data: { status } })
+      const rule = { id: s.paused.id, name: 'Original rule', removed: false, status }
+      const work = await read<TaskTicketWorkRecord>(app, workUrl(assigned))
+      assert.deepEqual(work.data.inactiveAssignmentTriggers, [rule])
+      const board = await readBoard()
+      assert.deepEqual(board.inactiveAssignments, [{ taskId: assigned, rules: [rule] }])
+      assert.equal(board.pickups.find((pickup) => pickup.triggerId === s.paused.id)?.status, status)
+    }
+    assert.equal(await deleteAgentTrigger(prisma, { organizationId: s.organization.id, triggerId: s.paused.id }), true)
+    const noRule = await createAssigned()
+    await prisma.agentTrigger.create({ data: { agentId: s.reviewer.id, type: 'ticket_changed',
+      scopeBoardId: s.board.id, scopeProjectId: s.project.id, targetChannelId: s.room.id, name: 'Replacement rule', config } })
+
+    const original = (await read<TaskTicketWorkRecord>(app, workUrl(assigned))).data
+    assert.deepEqual(original.inactiveAssignmentTriggers, [{ id: s.paused.id, name: 'Original rule', removed: true }])
+    assert.equal(original.startableAssignmentTriggers, undefined)
+    const none = (await read<TaskTicketWorkRecord>(app, workUrl(noRule))).data
+    assert.equal(none.noAssignmentTrigger, true)
+    assert.equal(none.startableAssignmentTriggers, undefined)
+    const board = await readBoard()
+    assert.deepEqual(board.inactiveAssignments, [
+      { taskId: assigned, rules: [{ id: s.paused.id, name: 'Original rule', removed: true }] },
+    ])
+    assert.ok(board.pickups.some((rule) => rule.triggerId === s.paused.id && rule.removed && rule.triggerName === 'Original rule'))
+    const persisted = await prisma.task.findUniqueOrThrow({ where: { id: assigned } })
+    assert.equal(persisted.assigneeAgentId, s.reviewer.id)
+    assert.deepEqual(persisted.assignmentTriggerIds, [s.paused.id])
+  })
+})
+
+dbTest('the board uses assignment history only for tickets without stored rule bindings', async () => {
+  await withRoutes(async ({ app, prisma, s }) => {
+    const day = (value: number) => new Date(Date.UTC(2026, 0, value))
+    await prisma.agentTrigger.update({ where: { id: s.paused.id }, data: {
+      createdAt: day(3), config: { boardId: s.board.id, onAssignment: true },
+    } })
+    const create = (createdAt: Date, binding?: string[]) => prisma.task.create({ data: {
+      organizationId: s.organization.id, projectId: s.project.id, title: 'Assigned ticket',
+      assigneeAgentId: s.reviewer.id, createdAt,
+      ...(binding === undefined ? {} : { assignmentTriggerIds: binding }),
+    } })
+    const [bound, empty, legacy, tooEarly, fallback] = await Promise.all([
+      create(day(1), [s.paused.id]), create(day(5), []), create(day(1)),
+      create(day(1)), create(day(5)),
+    ])
+    await prisma.taskEvent.createMany({ data: [
+      { taskId: legacy.id, eventType: 'assigned', createdAt: day(2) },
+      { taskId: legacy.id, eventType: 'unassigned', createdAt: day(4) },
+      { taskId: tooEarly.id, eventType: 'assigned', createdAt: day(2) },
+      { taskId: tooEarly.id, eventType: 'commented', createdAt: day(5) },
+    ] })
+    const board = await read<BoardTicketWorkRecord>(app, `/api/projects/${s.project.id}/boards/${s.board.id}/ticket-work`)
+    assert.equal(board.status, 200)
+    assert.deepEqual(board.data.inactiveAssignments?.map(mark => mark.taskId).sort(),
+      [bound.id, legacy.id, fallback.id].sort())
+    assert.ok(board.data.inactiveAssignments?.every(mark => mark.rules[0]?.id === s.paused.id))
+    assert.ok(!board.data.inactiveAssignments?.some(mark => mark.taskId === empty.id))
+  })
+})
+
 dbTest('the board says which columns start work, which cards work is on, and who may add a doorway', async () => {
   await withRoutes(async ({ app, as, s }) => {
     const { status, data } = await read<BoardTicketWorkRecord>(
@@ -254,8 +377,9 @@ dbTest('the board says which columns start work, which cards work is on, and who
     )
     assert.equal(status, 200)
     assert.deepEqual(data.pickups, [
-      { agentId: s.cto.id, agentName: 'CTO', columnId: s.doing.id, triggerId: s.trigger.id },
-    ], 'the disabled trigger\'s column starts nothing')
+      { agentId: s.cto.id, agentName: 'CTO', columnId: s.doing.id, triggerId: s.trigger.id, triggerName: 'Pick up' },
+      { agentId: s.reviewer.id, agentName: 'Reviewer', columnId: s.done.id, triggerId: s.paused.id, inactive: true },
+    ])
     assert.deepEqual(
       data.cards.map((card) => [card.taskId, card.status, card.stateReason]).sort(),
       [
@@ -453,6 +577,15 @@ dbTest('members and org admins see delegation without private work or actor meta
     await prisma.agent.update({ where: { id: s.cto.id }, data: {
       visibility: 'private', ownerUserId: s.editor.id, name: 'PRIVATE-CTO-SENTINEL',
     } })
+    const privateRule = await prisma.agentTrigger.create({ data: {
+      agentId: s.cto.id, type: 'ticket_changed', scopeBoardId: s.board.id, scopeProjectId: s.project.id,
+      targetChannelId: s.room.id, config: { boardId: s.board.id, onAssignment: true },
+      name: 'PRIVATE-ASSIGNMENT-SENTINEL', enabled: false, status: 'paused',
+    } })
+    await prisma.task.update({ where: { id: s.working.id }, data: {
+      assigneeAgentId: s.cto.id, assignmentTriggerIds: [privateRule.id],
+    } })
+    const boardUrl = `/api/projects/${s.project.id}/boards/${s.board.id}/ticket-work`
     await prisma.taskEvent.create({ data: { taskId: s.working.id, eventType: 'work_started', payload: {
       workId: s.workingRecord.id, agentId: s.cto.id, triggerId: s.trigger.id,
       status: 'active', reason: null, origin: { kind: 'system' }, by: `agent:${s.cto.id}`,
@@ -465,14 +598,19 @@ dbTest('members and org admins see delegation without private work or actor meta
       assert.deepEqual(response.data.delegated, [{ owner: { userId: s.editor.id, name: 'Ondrej' }, status: 'active' }])
       assert.deepEqual(response.data.history[0]?.delegatedOwner, { userId: s.editor.id, name: 'Ondrej' })
       assert.deepEqual(response.data.history[0]?.byDelegatedOwner, { userId: s.editor.id, name: 'Ondrej' })
-      const board = await read<BoardTicketWorkRecord>(app, `/api/projects/${s.project.id}/boards/${s.board.id}/ticket-work`)
+      const board = await read<BoardTicketWorkRecord>(app, boardUrl)
       assert.equal(board.status, 200)
-      assert.deepEqual(board.data.pickups, [])
+      assert.deepEqual(board.data.pickups, [
+        { agentId: s.reviewer.id, agentName: 'Reviewer', columnId: s.done.id, triggerId: s.paused.id, inactive: true },
+      ])
+      assert.equal(board.data.inactiveAssignments, undefined)
       assert.deepEqual(board.data.cards, [])
       assert.equal(board.data.delegatedCards?.[0]?.owner.userId, s.editor.id)
       const json = JSON.stringify([response.data, board.data])
       for (const privateValue of [s.cto.id, s.trigger.id, s.workingRecord.id, s.workingRecord.threadId,
-        'PRIVATE-CTO-SENTINEL', 'Triage it.']) assert.ok(!json.includes(privateValue), privateValue)
+        privateRule.id, 'PRIVATE-ASSIGNMENT-SENTINEL', 'PRIVATE-CTO-SENTINEL', 'Triage it.']) {
+        assert.ok(!json.includes(privateValue), privateValue)
+      }
     }
     as(s.editor.id)
     const owner = await read<TaskTicketWorkRecord>(app, `/api/tasks/${s.working.id}/work`)
@@ -480,5 +618,9 @@ dbTest('members and org admins see delegation without private work or actor meta
     assert.equal(owner.data.records[0]?.id, s.workingRecord.id)
     assert.deepEqual(owner.data.delegated, [])
     assert.equal(owner.data.history[0]?.agentName, 'PRIVATE-CTO-SENTINEL')
+    assert.deepEqual((await read<BoardTicketWorkRecord>(app, boardUrl)).data.inactiveAssignments, [{
+      taskId: s.working.id,
+      rules: [{ id: privateRule.id, name: 'PRIVATE-ASSIGNMENT-SENTINEL', removed: false }],
+    }])
   })
 })

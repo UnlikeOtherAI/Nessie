@@ -85,6 +85,7 @@
       "Pour un canal d’équipe, les réglages de l’adresse s’ouvrent ensuite sur <strong>Partager avec</strong> et le nom de votre équipe. Terminez à cet endroit, comme décrit dans <share>Partager un canal avec votre équipe</share>."
     ],
     "after": [
+      "Dans les paramètres de la boîte mail, ouvrez les actions du courrier entrant et choisissez les agents qui recevront les nouveaux messages. Pour répondre vous-même, ouvrez la conversation dans Clients et prenez-la en charge.",
       "Pour l’e-mail, un agent prépare les réponses et une personne appuie toujours sur Envoyer.",
       "Si vous pouvez ajouter des boîtes mail d’équipe, choisir <strong>Équipe</strong> les affiche sous <strong>Boîte mail</strong>. Sélectionnez-en une et appuyez sur <strong>Ajouter la boîte mail</strong>, ou sur <strong>Ajouter une adresse e-mail</strong> pour en connecter une nouvelle.",
       "Une boîte mail d’équipe ajoutée ainsi démarre en <strong>Lecture seule</strong>. Lorsque plus rien d’autre ne répond depuis cette adresse, renseignez <strong>Commencer à envoyer depuis Nessie</strong> et appuyez sur <strong>Activer l’envoi</strong>. Sous <strong>Lit le courrier entrant en tant que</strong>, choisissez une personne qui reste dans l’équipe ; Nessie lit la boîte avec ses accès.",
@@ -238,7 +239,9 @@
       "Les réponses WhatsApp sont disponibles pendant 24 heures après le dernier message du client. Sur Facebook et Instagram, vérifiez <strong>Réponses</strong> sur la page du canal. Cela indique quand les personnes de votre équipe peuvent répondre pendant jusqu’à sept jours.",
       "Un agent de chat de site web ne lit que les dossiers que vous avez choisis, quoi qu’il puisse voir ailleurs.",
       "Un agent envoie au plus 8 réponses automatiques par heure et 30 par jour à une même conversation.",
-      "Une adresse e-mail que vous connectez en tant que <strong>Personnel</strong> reste votre propre courrier, marqué <strong>Vous uniquement</strong>. Elle ne devient un canal d’équipe que si vous la partagez."
+      "Une adresse e-mail que vous connectez en tant que <strong>Personnel</strong> reste votre propre courrier, marqué <strong>Vous uniquement</strong>. Elle ne devient un canal d’équipe que si vous la partagez.",
+      "Pour renommer une adresse e-mail ou lui donner un nouveau mot de passe, choisissez <strong>Ouvrir les réglages de la boîte</strong> ou ouvrez son canal, puis appuyez sur <strong>Modifier</strong>. Rien n'est déconnecté, et tout ce qui était configuré pour l'adresse reste en place.",
+      "Une adresse que vous avez connectée uniquement pour Clients peut aussi devenir votre boîte privée. Saisissez-la dans <strong>Connecter un e-mail</strong> et choisissez <strong>Utiliser comme ma boîte privée</strong>. Nessie utilise le mot de passe qu'il possède déjà, et le canal Clients reste tel quel."
     ]
   },
   "recovery": {
