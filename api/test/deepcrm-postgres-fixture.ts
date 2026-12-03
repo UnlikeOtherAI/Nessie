@@ -1,3 +1,4 @@
+import { recordParkedChatAdmission } from './agent-card-waiting-fixture.js'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 
@@ -312,6 +313,7 @@ export const seedParkedDeepCrmApproval = async (
     data: { agentId: s.sharedAgentId, status: 'waiting_approval', threadId: thread.id, triggerMessageId: message.id },
   })
   await captureRunAuthorityOrigin(prisma, run.id, original)
+  await recordParkedChatAdmission(prisma, run, s.channelId, message.id, original)
   const task = await prisma.task.create({
     data: {
       agentId: s.sharedAgentId, organizationId: s.organizationId, purpose: message.content,
