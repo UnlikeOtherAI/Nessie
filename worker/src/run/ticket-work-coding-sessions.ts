@@ -417,7 +417,8 @@ export const ticketWorkCodingSessions = (
               lastTurnDurationMs, lastTurnCostUsd } = row
             observed.push({ sessionId, agent, model, effort, resolvedModel, lastTurnModel,
               lastTurnDurationMs, lastTurnCostUsd,
-              ...(['only_eligible', 'highest_comparable', 'unknown'].includes(connectionSelection) ? { connectionSelection } : {}) })
+              ...(['only_eligible', 'highest_comparable', 'unknown'].includes(connectionSelection)
+                ? { connectionSelection } : {}) })
           }
         },
       })
