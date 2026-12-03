@@ -25,6 +25,7 @@ import {
   mailboxDeliveryRunSource,
   recordMailboxDeliveryRun,
 } from './mailbox-delivery-run.js'
+import { pendingRunAdmissionJoins, pendingRunSweepAdmission, readPendingRunAdmissions } from './independent-run-admission.js'
 import { enqueueRunExecution } from './queue.js'
 import { acquireThreadRunLock, findActiveThreadRun, runPrincipalWhere } from './thread-run-claim.js'
 
@@ -176,7 +177,7 @@ export const drainPendingThreadMessages = async (
     // Batch order is thread arrival order (the message's createdAt), not the
     // order concurrent decide jobs happened to record their pending markers;
     // seq is the deterministic tiebreaker.
-    const pendings = await tx.runThreadPendingMessage.findMany({
+    const candidates = await tx.runThreadPendingMessage.findMany({
       where: {
         agentId: input.agentId,
         threadId: input.threadId,
@@ -186,9 +187,11 @@ export const drainPendingThreadMessages = async (
       orderBy: [{ message: { createdAt: 'asc' } }, { seq: 'asc' }],
       include: { message: { select: { content: true, role: true, metadata: true, clientMessageId: true } } },
     })
-    if (pendings.length === 0) {
+    if (candidates.length === 0) {
       return null
     }
+    const admissions = await readPendingRunAdmissions(tx, candidates.map(row => row.seq))
+    const pendings = candidates.filter(row => admissions.has(row.seq))
     const firstAloneIndex = pendings.findIndex((pending) => {
       const purpose = AuthorizedActionContextSchema.parse(pending.actorContext).actionContext.purpose
       // A customer's cap belongs to their own immutable run origin. Folding
@@ -350,7 +353,7 @@ export const drainPendingThreadMessages = async (
     })
     // Keyed by the fresh run id so the follow-up enqueue never collides with
     // the per-message `run:<messageId>:<agentId>` keys of prior turns.
-    await enqueueRunExecution(tx, payload, `run:batch:${run.id}`)
+    await enqueueRunExecution(tx, payload, `run:batch:${run.id}`, latest.seq)
     if (latest.triggerDeliveryId
       && actorContext.actionContext.purpose === 'agent-email.inbound') {
       await tx.agentTriggerDelivery.updateMany({
@@ -421,7 +424,8 @@ export const sweepPendingThreadMessages = async (
              p.principal_user_id AS "principalUserId",
              p.thread_id AS "threadId"
       FROM run_thread_pending_messages p
-      WHERE NOT EXISTS (
+      ${pendingRunAdmissionJoins}
+      WHERE ${pendingRunSweepAdmission()} AND NOT EXISTS (
         SELECT 1 FROM runs r
         WHERE r.agent_id = p.agent_id
           AND r.thread_id = p.thread_id

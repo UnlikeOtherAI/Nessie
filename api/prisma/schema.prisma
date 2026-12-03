@@ -5334,6 +5334,7 @@ model AgentBinding {
 }
 
 model Run {
+  independentAdmissionReceipt IndependentRunAdmissionReceipt?
   /// Immutable stable original authority, captured once on first enqueue of a new run.
   authorizationOrigin Json? @map("authorization_origin")
   /// Legacy rows stay false/null; no later login may supply their missing source.
@@ -20242,4 +20243,20 @@ model FinancePayableAllocation {
   @@id([bookId, entryId])
   @@unique([bookId, billId, adjustmentId, entryId], map: "finance_payable_allocations_adjustment_key")
   @@map("finance_payable_allocations")
+}
+
+/// Database-owned upgrade boundary for proven work already in flight.
+model IndependentRunAdmissionFence {
+  singleton Boolean  @id @default(true)
+  cutoff    DateTime @default(dbgenerated("transaction_timestamp()")) @db.Timestamptz(6)
+
+  @@map("independent_run_admission_fence")
+}
+
+/// Records a server-validated admission so recovery does not depend on source retention.
+model IndependentRunAdmissionReceipt {
+  runId String @id @map("run_id") @db.Uuid
+  run   Run    @relation(fields: [runId], references: [id], onDelete: Cascade)
+
+  @@map("independent_run_admission_receipts")
 }
