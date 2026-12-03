@@ -56,7 +56,9 @@ export const rememberPendingReviewerReport = async (tx: Prisma.TransactionClient
     const next = { sessionId: session.sessionId, status: valid || matches.length ? session.status : 'closed',
       turn: session.turn, conflicted: !valid && matches.length > 0 }
     await tx.$executeRaw`UPDATE agent_ticket_work SET session_origins = session_origins || ${JSON.stringify({
-      [PENDING_REVIEWER]: { ...next, executorId, ownerKey, localStartCommandId: command.id, observedAt: bridge.observedAt },
+      [PENDING_REVIEWER]: {
+        ...next, executorId, ownerKey, localStartCommandId: command.id, observedAt: bridge.observedAt,
+      },
     })}::jsonb WHERE id = ${work.id}::uuid AND status = 'active'
       AND delivery_receipt->>'reviewKey' = ${command.ticketReviewKey}
       AND delivery_receipt->>'generation' = ${command.ticketReviewGeneration}
