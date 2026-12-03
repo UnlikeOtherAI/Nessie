@@ -22,8 +22,15 @@ dbTest('host history isolates people and installations; acceptance retries prese
   const f = await hostFixture()
   const second = await hostFixture()
   try {
-    const count = await f.prisma.user.count()
-    const a = await actorFor(f), b = await actorFor(f, { sub: 'person_opaque_00000002' })
+    const firstSubject = randomUUID(), secondSubject = randomUUID()
+    const fixtureUsers = { OR: [
+      { uoaSub: { in: [firstSubject, secondSubject] } },
+      { organizationMembers: { some: { organizationId: { in: [
+        f.sponsor.tenant.organizationId, second.sponsor.tenant.organizationId,
+      ] } } } },
+    ] }
+    const count = await f.prisma.user.count({ where: fixtureUsers })
+    const a = await actorFor(f, { sub: firstSubject }), b = await actorFor(f, { sub: secondSubject })
     const instanceId = randomUUID()
     const request = { clientTurnId: randomUUID(), instanceId, text: 'Create an empty staging menu.' }
     const accepted = await Promise.all([startHostTurn(f.deps,a,request),startHostTurn(f.deps,a,request)])
@@ -33,14 +40,14 @@ dbTest('host history isolates people and installations; acceptance retries prese
     await assert.rejects(startHostTurn(f.deps,a,{ ...request,text:'A different request.' }))
     assert.equal((await listHostConversations(f.deps,b)).conversations.length,0)
     await assert.rejects(readHostConversation(f.deps,b,{ conversationId:accepted[0]!.conversationId,instanceId }))
-    const otherInstallation = await actorFor(second)
+    const otherInstallation = await actorFor(second, { sub: firstSubject })
     await assert.rejects(readHostConversation(second.deps,otherInstallation,{
       conversationId:accepted[0]!.conversationId,instanceId }))
-    const fresh = await actorFor(f,{ sid:'session_opaque_0000002' })
+    const fresh = await actorFor(f,{ sub: firstSubject, sid:'session_opaque_0000002' })
     const page = await readHostConversation(f.deps,fresh,{
       conversationId:accepted[0]!.conversationId,instanceId:randomUUID() })
     assert.equal(page.messages[0]?.content,request.text)
-    assert.equal(await f.prisma.user.count(),count)
+    assert.equal(await f.prisma.user.count({ where: fixtureUsers }),count)
     f.revoke()
     await assert.rejects(listHostConversations(f.deps,a))
   } finally { await second.close(); await f.close() }

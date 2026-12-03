@@ -128,7 +128,7 @@ export const DashboardGrid = ({
 
   return (
     <div ref={containerRef}>
-    <Responsive<DashboardBreakpoint>
+    <Responsive
       breakpoints={BREAKPOINT_PX}
       className="dashboard-canvas"
       cols={DASHBOARD_GRID_COLUMNS}

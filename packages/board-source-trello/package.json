@@ -20,6 +20,6 @@
     "@nessie/runtime": "workspace:*"
   },
   "devDependencies": {
-    "@types/node": "^20.19.24"
+    "@types/node": "^20.19.43"
   }
 }

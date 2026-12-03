@@ -72,6 +72,47 @@ export function readBasicChatSurface(raw: unknown): BasicChatSurface | undefined
   return seen.size === nodes.size ? parsed.data : undefined
 }
 
+/** Retain only proven Basic display nodes when a newer widget prevents a
+ * renderer from accepting the complete graph. Opaque leaves contribute no
+ * display fields or data bindings. The ordinary renderer stays strict. */
+const readBasicChatTextFallback = (raw: unknown): BasicChatSurface | undefined => {
+  if (!isRecord(raw) || !isRecord(raw.createSurface)) return
+  const { components, dataModel } = raw.createSurface
+  if (raw.createSurface.catalogId !== BASIC_CATALOG_ID || !Array.isArray(components)
+    || components.length > BASIC_CHAT_CAPABILITIES.maxComponents) return
+  const bound: Record<string, string> = Object.create(null) as Record<string, string>
+  let unsupported = false
+  const nodes = components.map((node: unknown) => {
+    if (!isRecord(node)) return node
+    const component = id.safeParse(node.component).data
+    if (component && !BASIC_CHAT_CAPABILITIES.components.some(name => name === component)) {
+      unsupported = true
+      return { id: node.id, component: 'Divider' }
+    }
+    if (node.component === 'Text' && isRecord(dataModel)) {
+      const key = binding.safeParse(node.text).data?.['@path'].slice(1)
+      if (key && Object.hasOwn(dataModel, key) && typeof dataModel[key] === 'string') bound[key] = dataModel[key]
+    }
+    return node
+  })
+  if (!unsupported) return
+  return readBasicChatSurface({
+    ...raw,
+    createSurface: { ...raw.createSurface, components: nodes, dataModel: bound },
+  })
+}
+
+export function readBasicChatTextFallbacks(metadata: unknown): BasicChatSurface[] {
+  if (!isRecord(metadata) || !Array.isArray(metadata.uiCards)) return []
+  const valid = new Map<string, BasicChatSurface>()
+  for (const raw of metadata.uiCards.slice(0, 32)) {
+    const surface = readBasicChatTextFallback(raw)
+    if (surface && !valid.has(surface.createSurface.surfaceId)) valid.set(surface.createSurface.surfaceId, surface)
+    if (valid.size >= BASIC_CHAT_CAPABILITIES.maxSurfaces) break
+  }
+  return [...valid.values()]
+}
+
 export type IntegrationChatResult = IntegrationUiCard | BasicChatSurface
 
 /** Only explicit HTTPS URLs may leave a result. The two built-in handoffs
@@ -88,8 +129,13 @@ export function integrationActionHref(href: unknown, kind: IntegrationUiCard['ki
 }
 
 export function readIntegrationUiCards(metadata: unknown): IntegrationChatResult[] {
-  if (!isRecord(metadata) || !Array.isArray(metadata.uiCards)) return []
+  return inspectIntegrationUiCards(metadata).results
+}
+
+export function inspectIntegrationUiCards(metadata: unknown) {
   const results: IntegrationChatResult[] = []
+  let unsupported = false
+  if (!isRecord(metadata) || !Array.isArray(metadata.uiCards)) return { results, unsupported }
   const seen = new Set<string>()
   let examinedSurfaces = 0
   for (const raw of metadata.uiCards) {
@@ -97,7 +143,8 @@ export function readIntegrationUiCards(metadata: unknown): IntegrationChatResult
     if ('version' in raw || 'createSurface' in raw) {
       if (++examinedSurfaces > 32 || seen.size >= BASIC_CHAT_CAPABILITIES.maxSurfaces) continue
       const surface = readBasicChatSurface(raw)
-      if (!surface || seen.has(surface.createSurface.surfaceId)) continue
+      if (!surface) { unsupported = true; continue }
+      if (seen.has(surface.createSurface.surfaceId)) continue
       seen.add(surface.createSurface.surfaceId)
       results.push(surface)
       continue
@@ -117,5 +164,5 @@ export function readIntegrationUiCards(metadata: unknown): IntegrationChatResult
     }
     results.push(card)
   }
-  return results
+  return { results, unsupported }
 }

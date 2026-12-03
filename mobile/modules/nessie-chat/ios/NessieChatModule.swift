@@ -78,7 +78,18 @@ public final class NessieChatModule: Module {
         ChatCreationPresenter.dismissIfRetired()
       }
     }
-    Events("onMore", "onCreation", "onStatusInk")
+    Events("onMore", "onCreation", "onStatusInk", "onDictation")
+    // The message box's dictation asks the app's own dictation engine through these (ChatDictationBridge.swift).
+    Constant("dictationVersion") { 1 }
+    Function("dictationConnected") { (connected: Bool) in
+      DispatchQueue.main.async { MainActor.assumeIsolated { ChatDictationBridge.connect(connected) } }
+    }
+    Function("dictationReply") { (id: String, json: String) in
+      DispatchQueue.main.async { MainActor.assumeIsolated { ChatDictationBridge.reply(id, json) } }
+    }
+    Function("dictationEvent") { (json: String) in
+      DispatchQueue.main.async { MainActor.assumeIsolated { ChatDictationBridge.event(json) } }
+    }
     Function("presentCreation") { (owner: String, palette: [String: String]) in
       DispatchQueue.main.async { [weak self] in
         guard let self, let api = ChatSessions.shared.sessions[owner], let kind = ChatNewItem(path: api.path) else { return }
@@ -92,6 +103,7 @@ public final class NessieChatModule: Module {
       let module = self
       Task { @MainActor in
         NativeChatStatusInk.refresh = { [weak module] in module?.sendEvent("onStatusInk", [:]) }
+        ChatDictationBridge.send = { [weak module] command in module?.sendEvent("onDictation", command) }
         MoreSheetPresenter.send = { [weak module] event in
           module?.sendEvent("onMore", event)
           if event["type"] as? String == "order", let ids = event["ids"] as? [String],
@@ -163,11 +175,14 @@ private struct NativeDestination: View {
   }
 }
 struct LocalizedChatRoot<Content: View>: View {
+  @State private var phase: ScenePhase = .inactive
   @ObservedObject var palette: ChatPalette
   let content: Content
 
   var body: some View {
     content.environmentObject(palette)
+      .environment(\.scenePhase, phase)
+      .background { ChatWindowPhase(phase: $phase).frame(width: 0, height: 0).accessibilityHidden(true) }
       .environment(\.colorScheme, palette.contentScheme)
       .environment(\.locale, Locale(identifier: palette.values["language"] ?? "en-GB"))
   }
@@ -190,6 +205,26 @@ struct NativeChatStatusInkObserver: UIViewControllerRepresentable {
   func updateUIViewController(_ controller: UIViewController, context: Context) {}
 
   private final class Observer: UIViewController {
+    private var lastSize = CGSize.zero
+    private var restore: Task<Void, Never>?
+
+    override func viewDidLayoutSubviews() {
+      super.viewDidLayoutSubviews()
+      guard view.window != nil, view.bounds.size != lastSize else { return }
+      lastSize = view.bounds.size
+      // UIKit updates its ink again as a sheet expands from medium to large.
+      restore?.cancel()
+      restore = Task {
+        do { try await Task.sleep(for: .milliseconds(150)) } catch { return }
+        NativeChatStatusInk.refresh?()
+      }
+    }
+
+    override func viewDidDisappear(_ animated: Bool) {
+      super.viewDidDisappear(animated)
+      restore?.cancel()
+    }
+
     override func viewDidAppear(_ animated: Bool) {
       super.viewDidAppear(animated)
       NativeChatStatusInk.refresh?()
@@ -396,6 +431,10 @@ func L(_ key: String) -> String {
 
 func repliesLabel(_ count: Int) -> String {
   localizedChat.withLock { $0.replies(count) }
+}
+
+func chatLocale() -> Locale {
+  localizedChat.withLock { $0.locale }
 }
 
 func chatLanguageName() -> String {

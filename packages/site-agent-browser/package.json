@@ -21,11 +21,11 @@
     "test:e2e:capabilities": "node e2e/capabilities/run.mjs"
   },
   "devDependencies": {
-    "tsx": "^4.20.6",
+    "tsx": "^4.23.15",
     "typescript": "^5.9.3",
-    "vite": "^7.1.10"
+    "vite": "^7.3.8"
   },
   "dependencies": {
-    "@cfworker/json-schema": "4.1.1"
+    "@cfworker/json-schema": "4.1.7"
   }
 }

@@ -21,12 +21,17 @@ final class ChannelsHomeStore: ObservableObject {
   private var pages: [String: ChatAPI] = [:]
   private var events: Task<Void, Never>?
   private var readiness: Task<Void, Never>?
+  private var peoplePresence: Task<Void, Never>?
+  private var availabilityExpiry: Task<Void, Never>?
+  private var availabilityRequest = UUID()
+  private var candidateIDs: Set<String> = []
   private var lastEventID = ""
   private var retryDelay: Duration = .seconds(1)
   private var pending: Task<Void, Never>?
   init(api: ChatAPI) {
     self.api = api
     data = api.cachedHome
+    candidateIDs = Set(data?.availabilityCandidates.map(\.id) ?? [])
     collapsed = Set(UserDefaults.standard.stringArray(forKey: "nessie.channels.collapsed." + scope) ?? [])
     recents = readRecents()
     compose()
@@ -59,8 +64,9 @@ final class ChannelsHomeStore: ObservableObject {
     }
   }
 
-  /// Whether each local agent's computer answers: read beside the menu, and again every half
-  /// minute, which is how long the web waits too. The answers expire by their own time.
+  /// What changes without a message: who is online, read again every 20 seconds as the web polls
+  /// it, and whether each local agent's computer answers, every half minute, which is how long
+  /// an answer stays valid. Both are also read when the person pulls the list down.
   private func watchReadiness() {
     guard readiness == nil else { return }
     readiness = Task { [weak self] in
@@ -70,18 +76,84 @@ final class ChannelsHomeStore: ObservableObject {
         try? await Task.sleep(for: .seconds(30))
       }
     }
+    peoplePresence = Task { [weak self] in
+      while !Task.isCancelled {
+        do { try await Task.sleep(for: .seconds(20)) } catch { return }
+        guard let self, self.api.isActive else { return }
+        await self.readPresence()
+      }
+    }
+  }
+
+  func readLive() async {
+    async let people: Void = readPresence()
+    await readReadiness()
+    await people
+  }
+
+  private func readPresence() async {
+    guard api.isActive, !Task.isCancelled, data != nil,
+      let list = try? await api.get("/api/presence") else { return }
+    let next = ChannelsHomeData.presenceByUser(list)
+    guard api.isActive, !Task.isCancelled, data != nil, data?.presence != next else { return }
+    data?.presence = next
+    compose()
   }
 
   private func readReadiness() async {
-    guard let agents = data?.availabilityCandidates.prefix(32), !agents.isEmpty else { return }
-    var read: [String: ChannelsHomeData.Availability] = [:]
-    for agent in agents {
-      guard api.isActive, !Task.isCancelled else { return }
-      if let known = await ChannelsHomeData.readAvailability(of: agent, api) { read[agent.id] = known }
+    let request = UUID()
+    availabilityRequest = request
+    guard let agents = data?.availabilityCandidates else { return }
+    // Publish each small batch as it arrives, including the rows past the first screen.
+    let batchSize = 6
+    for start in stride(from: 0, to: agents.count, by: batchSize) {
+      guard api.isActive, !Task.isCancelled, request == availabilityRequest else { return }
+      let batch = agents[start..<min(start + batchSize, agents.count)]
+      let answers = await withTaskGroup(of: (String, ChannelsHomeData.Availability?).self) { group in
+        for agent in batch {
+          group.addTask { [api] in (agent.id, await ChannelsHomeData.readAvailability(of: agent, api)) }
+        }
+        var answers: [(String, ChannelsHomeData.Availability?)] = []
+        for await answer in group { answers.append(answer) }
+        return answers
+      }
+      guard api.isActive, !Task.isCancelled, request == availabilityRequest, var current = data else { return }
+      for (id, answer) in answers where candidateIDs.contains(id) { current.availability[id] = answer }
+      if current.availability != data?.availability {
+        data = current
+        api.cachedHome = current
+        compose()
+      }
     }
-    guard api.isActive, !Task.isCancelled, data != nil, data?.availability != read else { return }
-    data?.availability = read
-    compose()
+  }
+
+  /// Mark what is waiting read, then read the home again so every count follows.
+  func markRead(_ scope: HomeReadScope) async {
+    guard api.isActive else { return }
+    switch scope {
+    case .threads:
+      _ = try? await api.page("/api/threads/activity/read", "POST", [:])
+    case .messages(let channels, let projects):
+      var body: [String: Any] = [:]
+      if !channels.isEmpty { body["channelIds"] = channels }
+      if !projects.isEmpty { body["projectIds"] = projects }
+      _ = try? await api.page("/api/channels/unread/read", "POST", body)
+    }
+    await reload()
+  }
+
+  /// Star or unstar as the conversation's own bar does: a favourite, with an older preference
+  /// entry for the same item cleared on unstar.
+  func setStar(type: String, id: String, room: String?, on: Bool) async {
+    guard api.isActive, let data else { return }
+    let starred = data.me["user"]["preferences"]["starred"].items
+    let same: (ChatValue) -> Bool = { ($0["type"].text == type && $0.id == id) || (room != nil && $0.id == room) }
+    if !on, starred.contains(where: same) {
+      let kept = starred.filter { !same($0) }.map { ["type": $0["type"].text, "id": $0.id] }
+      _ = try? await api.get("/api/auth/me/preferences", "PATCH", ["starred": kept])
+    }
+    _ = try? await api.page("/api/favorites/" + type + "/" + id, on ? "PUT" : "DELETE")
+    await reload()
   }
 
   func stop() {
@@ -89,6 +161,12 @@ final class ChannelsHomeStore: ObservableObject {
     events = nil
     readiness?.cancel()
     readiness = nil
+    peoplePresence?.cancel()
+    peoplePresence = nil
+    availabilityExpiry?.cancel()
+    availabilityExpiry = nil
+    availabilityRequest = UUID()
+    candidateIDs = []
     pending?.cancel()
     for page in pages.values { page.retire() }
     pages = [:]
@@ -106,11 +184,18 @@ final class ChannelsHomeStore: ObservableObject {
       var fresh = try await ChannelsHomeData.read(api)
       guard api.isActive, !Task.isCancelled else { return }
       // What is known about the agents' computers outlives a re-read of the menu.
-      fresh.availability = data?.availability ?? [:]
+      let candidates = Set(fresh.availabilityCandidates.map(\.id))
+      fresh.availability = data?.availability.filter { candidates.contains($0.key) } ?? [:]
       api.cachedHome = fresh
       data = fresh
       problem = nil
       compose()
+      // An agent that has just appeared is asked about at once, not at the next round.
+      if candidates != candidateIDs {
+        availabilityRequest = UUID()
+        candidateIDs = candidates
+        if readiness != nil { Task { [weak self] in await self?.readReadiness() } }
+      }
       // A conversation opened from this list starts from what the list already read.
       ChatSeeds.shared.remember(ChatDirectory(home: fresh), generation: api.generation)
       ChatSeeds.shared.remember(favorites: fresh.favorites, generation: api.generation)
@@ -127,7 +212,20 @@ final class ChannelsHomeStore: ObservableObject {
 
   private func compose() {
     guard let data else { return }
-    var next = data.menu(collapsed: collapsed)
+    let now = Date()
+    // A published answer stops being current at validUntil even if its next network read stalls.
+    availabilityExpiry?.cancel()
+    let expiry = data.availability.values.lazy.filter {
+      ($0.state == "online" || $0.state == "offline") && $0.until > now
+    }.map(\.until).min()
+    if let expiry {
+      availabilityExpiry = Task { [weak self] in
+        do { try await Task.sleep(for: .seconds(min(expiry.timeIntervalSince(now), 86_400))) } catch { return }
+        guard let self, self.api.isActive else { return }
+        self.compose()
+      }
+    }
+    var next = data.menu(collapsed: collapsed, now: now)
     if focused {
       // Focus mode mutes attention cues, as the web menu does.
       next.column = MenuColumn(id: next.column.id, label: next.column.label, entries: next.column.entries.map {
@@ -194,7 +292,7 @@ final class ChannelsHomeStore: ObservableObject {
 
   // History: the eight channels opened most recently on this device, newest first.
   func visited(_ path: String) {
-    let parts = path.split(separator: "/").map(String.init)
+    let parts = ChatPath.parts(path)
     guard parts.count >= 2, parts[0] == "channels", let data else { return }
     let room = data.channels.first { $0.id == parts[1] }
     guard let room, room["type"].text != "dm" else { return }
@@ -331,6 +429,7 @@ struct ChannelsHomeView: View {
       }
       .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
         store.scheduleReload(after: .zero)
+        Task { await store.readLive() }
       }
   }
 
@@ -346,11 +445,15 @@ struct ChannelsHomeView: View {
   @ViewBuilder private var sessionContent: some View {
       if let menu = store.menu {
         let creationClearance = CGFloat(Double(palette.values["creationClearance"] ?? "") ?? 0)
-        MenuColumnView(state: store.column, additionalBottomClearance: creationClearance) { _, id, _ in press(id, in: menu) }
+        MenuColumnView(state: store.column, additionalBottomClearance: creationClearance,
+          context: menu.context) { _, id, _ in press(id, in: menu) }
           .environment(\.menuDisclosureInline, true)
           .tint(palette.accent)
           .frame(maxWidth: .infinity, maxHeight: .infinity).background(palette.list)
-          .refreshable { await store.reload() }
+          .refreshable {
+            await store.reload()
+            await store.readLive()
+          }
       } else if let problem = store.problem {
         ContentUnavailableView {
           Label(L("Channels could not load"), systemImage: "wifi.exclamationmark")
@@ -461,6 +564,9 @@ struct ChannelsHomeView: View {
     case .open(let destination): open(destination)
     case .toggle(let target): store.toggle(target)
     case .create(let kind): action("create", kind)
+    case .markRead(let scope): Task { await store.markRead(scope) }
+    case .star(let type, let id, let room, let on): Task { await store.setStar(type: type, id: id, room: room, on: on) }
+    case .web(let path): action("present-web", path)
     case nil: break
     }
   }
@@ -514,15 +620,5 @@ struct ChannelsTeamButton: View {
     }
     .fixedSize()
     .foregroundStyle(palette.railInk)
-  }
-}
-
-extension ChannelsRoute {
-  /// The paths the native chat page draws (`ChatWorkspace.swift`).
-  static func isNative(_ path: String) -> Bool {
-    if ["/threads", "/unread-messages"].contains(path) { return true }
-    let parts = path.split(separator: "/")
-    guard parts.count >= 2, parts[0] == "channels", UUID(uuidString: String(parts[1])) != nil else { return false }
-    return parts.count == 2 || (parts.count >= 4 && parts[2] == "threads") || (parts.count == 3 && parts[2] == "info")
   }
 }
