@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { randomUUID } from 'node:crypto'
 import test, { type TestContext } from 'node:test'
 import Fastify from 'fastify'
-import { PrismaClient } from '@prisma/client'
+import { PrismaClient, type Prisma } from '@prisma/client'
 import { applyTransferMove, createNativeKnowledgeProvider } from '@nessie/knowledge'
 import type { HumanAuthorityAdmission, HumanAuthorityReceipt } from '@nessie/runtime'
 import { APPROVAL_ACTIONS, parseProjectId, type UoaSessionIdentity } from '@nessie/schemas'
@@ -18,6 +18,9 @@ import { registerApprovalRoutes } from '../src/routes/approvals.js'
 import type { RouteDeps } from '../src/routes/types.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
+const migrationSql = (name: string) => readFileSync(new URL(`../prisma/migrations/${name}/migration.sql`, import.meta.url), 'utf8')
+const historicalReceipts = migrationSql('20261203110000_historical_document_publication_receipts')
+const ambiguousRetries = migrationSql('20261203120000_ambiguous_document_publication_retries')
 
 const fixture = async (t: TestContext, identity?: UoaSessionIdentity) => {
   const prisma = new PrismaClient()
@@ -321,7 +324,6 @@ dbTest('the drained cutover expires only outstanding legacy document requests an
 dbTest('historical publication receipts use the old delivery acknowledgement or the exact successful publication audit', async t => {
   const prisma = new PrismaClient()
   t.after(() => prisma.$disconnect())
-  const repair = readFileSync(new URL('../prisma/migrations/20261203110000_historical_document_publication_receipts/migration.sql', import.meta.url), 'utf8')
   await prisma.$transaction(async tx => {
     await tx.$executeRaw`CREATE TEMP TABLE approval_requests ON COMMIT DROP AS
       SELECT id, organization_id, context, action, status, effect_actor_context, effect_completed_at, resolution_note,
@@ -344,6 +346,7 @@ dbTest('historical publication receipts use the old delivery acknowledgement or 
         ('inline-no-ack', true, 'effect: published', NULL),
         ('audited', false, 'Original decision', 'review_required'),
         ('audited-before-refusal', false, 'effect: draft superseded by a newer version — re-request publication', NULL),
+        ('previously-classified-with-audit', false, 'effect: page no longer exists', 'missing'),
         ('claimed-before-ack', false, 'Human note · effect: published', 'review_required'),
         ('retry-before-ack', false, ' · effect failed: response lost', 'review_required'),
         ('retry-refused', false, ' · effect failed: response lost · effect: page no longer exists', NULL),
@@ -361,7 +364,7 @@ dbTest('historical publication receipts use the old delivery acknowledgement or 
       'success', jsonb_build_object('action', action) FROM pg_temp.approval_requests WHERE specimen = 'inline'`
     await tx.$executeRaw`INSERT INTO pg_temp.audit_logs SELECT organization_id, 'knowledge_page', 'page', 'kb.page.published',
       'success', jsonb_build_object('approvalId', id, 'publishedVersionId', 'version')
-      FROM pg_temp.approval_requests WHERE specimen IN ('audited', 'audited-before-refusal')`
+      FROM pg_temp.approval_requests WHERE specimen IN ('audited', 'audited-before-refusal', 'previously-classified-with-audit')`
     await tx.$executeRaw`INSERT INTO pg_temp.audit_logs
       SELECT CASE WHEN mismatch = 'org' THEN gen_random_uuid() ELSE a.organization_id END, 'knowledge_page',
         CASE WHEN mismatch = 'page' THEN 'another page' ELSE 'page' END, 'kb.page.published', 'success',
@@ -372,17 +375,67 @@ dbTest('historical publication receipts use the old delivery acknowledgement or 
     const history = () => tx.$queryRaw`SELECT specimen, status::text, resolution_note, effect_completed_at
       FROM pg_temp.approval_requests ORDER BY specimen`
     const before = await history()
-    await tx.$executeRawUnsafe(repair)
+    await tx.$executeRawUnsafe(historicalReceipts)
+    await tx.$executeRawUnsafe(ambiguousRetries)
+    assert.equal(await tx.$executeRawUnsafe(ambiguousRetries), 0)
     assert.deepEqual(await history(), before)
     const rows = await tx.$queryRaw<{ specimen: string; outcome: string | null }[]>`
       SELECT specimen, document_publication_outcome::text AS outcome FROM pg_temp.approval_requests`
     assert.deepEqual(Object.fromEntries(rows.map(row => [row.specimen, row.outcome])), {
-      delivered: 'published', superseded: 'changed', missing: 'missing', malformed: 'review_required',
+      delivered: 'published', superseded: null, missing: null, malformed: null,
       inline: 'missing', 'inline-no-ack': null, audited: 'published', 'audited-before-refusal': 'published',
+      'previously-classified-with-audit': 'published',
       'claimed-before-ack': null, 'retry-before-ack': null, 'retry-refused': null, unrecognised: null,
       'pending-at-drain': 'review_required', ordinary: null, rejected: null, v2: null,
     })
   })
+})
+
+dbTest('a legacy publish that committed before a silent crash and retried after an edit has an unknown receipt', async t => {
+  const f = await fixture(t)
+  const id = await f.ask()
+  const versionId = f.page.latestVersion!.id
+  await f.prisma.approvalRequest.update({ where: { id }, data: {
+    action: 'knowledge.page.publish', status: 'approved', resolution: 'approved', resolverId: f.s.userId,
+    context: { pageId: f.page.id, versionId, spaceId: f.page.spaceId, title: f.page.title },
+    resolvedAt: new Date(), effectActorContext: f.resolver as Prisma.InputJsonValue, effectClaimedAt: new Date(),
+  } })
+  // The old provider's page transaction returned before the separate audit and acknowledgement writes.
+  await f.provider.publishPage({ pageId: f.page.id, organizationId: f.s.organizationId,
+    actorUserId: f.s.userId, expectedVersionId: versionId })
+  assert.equal(await f.prisma.auditLog.count({ where: { organizationId: f.s.organizationId,
+    action: 'kb.page.published', resourceId: f.page.id } }), 0)
+  const edited = await f.provider.updatePage(f.page.id, { ...f.author, body: 'Later draft' })
+  assert.notEqual(edited?.latestVersion?.id, versionId)
+  const retryNote = 'effect: draft superseded by a newer version — re-request publication'
+  await f.prisma.approvalRequest.update({ where: { id }, data: {
+    effectCompletedAt: new Date(), effectClaimedAt: null, resolutionNote: retryNote,
+  } })
+
+  await f.prisma.$transaction(async tx => {
+    // Limit both actual migration statements to this one fixture in the shared test database.
+    await tx.$queryRaw`SELECT set_config('nessie.test_approval', ${id}, true)`
+    await tx.$executeRaw`CREATE TEMP VIEW approval_requests AS SELECT * FROM public.approval_requests
+      WHERE id = current_setting('nessie.test_approval')::uuid WITH LOCAL CHECK OPTION`
+    await tx.$executeRaw`SET LOCAL search_path TO pg_temp, public`
+    await tx.$executeRawUnsafe(historicalReceipts)
+    const prior = await tx.approvalRequest.findUniqueOrThrow({ where: { id } })
+    assert.equal(prior.documentPublicationOutcome, 'changed')
+    await tx.$executeRawUnsafe(ambiguousRetries)
+    await tx.$executeRaw`DROP VIEW pg_temp.approval_requests`
+  })
+  await deliverApprovalEffect(f.prisma, id)
+  const stored = await f.prisma.approvalRequest.findUniqueOrThrow({ where: { id } })
+  assert.equal(stored.documentPublicationOutcome, null)
+  assert.equal(stored.resolutionNote, retryNote)
+  assert.equal(stored.status, 'approved')
+  assert.ok(stored.effectCompletedAt)
+  const read = await getApprovalRequest(f.prisma, id, f.resolver)
+  assert.equal(read?.documentPublicationOutcome, 'unknown')
+  const list = await listApprovalRequests(f.prisma, f.resolver, { action: 'knowledge.page.publish' })
+  assert.equal(list.data.find(row => row.id === id)?.documentPublicationOutcome, 'unknown')
+  assert.equal((await f.read()).publishedVersionId, versionId)
+  assert.equal(await f.prisma.knowledgeChangeJournal.count({ where: { pageId: f.page.id, kind: 'page_published' } }), 1)
 })
 
 dbTest('an approved legacy intent without a receipt stays unknown in reads and cannot replay', async t => {
