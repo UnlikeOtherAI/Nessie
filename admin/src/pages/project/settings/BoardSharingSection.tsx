@@ -50,6 +50,7 @@ export const BoardSharingSection = ({ boardId, projectId }: { boardId: string; p
           shared.length ? (
             <DataTable<TeamChoice>
               expandable={false}
+              stackBelowSm
               label={t('boardSharing.sharedTeams')}
               rows={shared}
               rowKey={(team) => team.teamId}
