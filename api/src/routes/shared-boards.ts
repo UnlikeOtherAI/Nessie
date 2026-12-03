@@ -15,6 +15,7 @@ import {
   boardFilterWhere,
   boardTaskPoolWhere,
   readLinearBoardProjection,
+  repaintProjectBoards,
   isProjectTaskTransitionValid,
   resolveBoardPlacement,
 } from '@nessie/team-admin'
@@ -91,6 +92,7 @@ export const registerSharedBoardRoutes = (app: FastifyInstance, deps: RouteDeps)
   }
 
   app.get('/api/shared-boards', async (request, reply) => {
+    reply.header('Cache-Control', 'private, no-store')
     const viewer = await recipient(request, reply)
     if (!viewer) return reply.sent ? reply : createApiResponse([])
     const rows = await prisma.resourceShare.findMany({
@@ -142,9 +144,8 @@ export const registerSharedBoardRoutes = (app: FastifyInstance, deps: RouteDeps)
             runId: null,
             agentId: null,
             AND: [
-              boardTaskPoolWhere(board),
+              managed?.where ?? boardTaskPoolWhere(board),
               boardFilterWhere(filter.success ? filter.data : DEFAULT_BOARD_FILTER),
-              ...(managed ? [managed.where] : []),
             ],
           }
           if (!edit) {
@@ -274,7 +275,11 @@ export const registerSharedBoardRoutes = (app: FastifyInstance, deps: RouteDeps)
               payload: { shareId: params.shareId, actorUserId: viewer.actor.actor.actorId },
             },
           })
-          return { status: 200, data: { id } } as const
+          return {
+            status: 200,
+            data: { id },
+            changedProject: { id: board.projectId, organizationId: board.organizationId },
+          } as const
         })
         if (result.status !== 200)
           return sendApiError(
@@ -284,6 +289,8 @@ export const registerSharedBoardRoutes = (app: FastifyInstance, deps: RouteDeps)
             'Board or ticket access has changed',
           )
         reply.header('Cache-Control', 'private, no-store')
+        if (result.changedProject)
+          await repaintProjectBoards(prisma, deps.realtimeHub, result.changedProject)
         return createApiResponse(result.data)
       },
     })
