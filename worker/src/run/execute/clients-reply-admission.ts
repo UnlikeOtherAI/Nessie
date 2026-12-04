@@ -2,8 +2,8 @@ import { prepareClientsAnswerSource } from '../../control/clients-answer-source.
 import { readClientsRunAuthoritySource } from '../../control/clients-run-authority-binding.js'
 import type { PrismaClient } from '@prisma/client'
 import { clientsResponderOwnsMailArrival, type RunExecuteJobPayload } from '@nessie/schemas'
-import { QueueRetryAfterError, type HumanAuthorityAdmission } from '@nessie/runtime'
-import { prepareCommsAgentEndpointAuthority, CommsSourceAuthorityError, findChannelResponder } from '@nessie/team-admin'
+import { isJsonRecord, QueueRetryAfterError, type HumanAuthorityAdmission } from '@nessie/runtime'
+import { prepareCommsAgentEndpointAuthority, CommsSourceAuthorityError, findChannelResponder, resolveRunTriggerDelivery } from '@nessie/team-admin'
 
 import { isClientsReplyRun } from './clients-reply-setup.js'
 import type { RunContext } from './types.js'
@@ -23,6 +23,16 @@ export const revalidateClientsReplyRunAdmission = async (
   humanAuthorityAdmission?: HumanAuthorityAdmission,
 ): Promise<'admitted' | 'cancelled'> => {
   if (!isClientsReplyRun(payload.actorContext)) return 'admitted'
+  const lineage = await resolveRunTriggerDelivery(prisma, { runId: context.run.id, agentId: context.agent.id,
+    organizationId: context.channel.organizationId, threadId: context.run.threadId })
+  const delivery = lineage ? await prisma.agentTriggerDelivery.findFirst({ where: {
+    id: lineage.triggerDeliveryId, triggerId: lineage.triggerId, source: 'clients.reply', status: 'delivered',
+    trigger: { enabled: true, status: 'active' },
+  }, select: { payload: true } }) : null
+  if (lineage && (!delivery || !isJsonRecord(delivery.payload)
+    || delivery.payload['conversationId'] !== context.commsConversationId
+    || typeof delivery.payload['endpointId'] !== 'string')) return 'cancelled'
+  const boundEndpoint = delivery && isJsonRecord(delivery.payload) ? delivery.payload['endpointId'] : null
   const source = await readClientsRunAuthoritySource(prisma, { runId: context.run.id, agentId: context.agent.id,
     organizationId: context.channel.organizationId, threadId: context.run.threadId })
   const binding = source?.binding ?? null
@@ -42,30 +52,33 @@ export const revalidateClientsReplyRunAdmission = async (
     prisma.commsConversation.findUnique({
       where: { id: conversationId },
       select: {
-        assignedUserId: true, automationPausedAt: true,
+        assignedUserId: true, automationPausedAt: true, replyOwnerAgentId: true,
         organizationId: true,
         streams: { select: { stream: { select: {
           providerFolderId: true, mailAutomationExcluded: true,
           messages: { where: owedWhere, select: { id: true }, take: 1 }, endpoint: { select: {
           id: true, organizationId: true, teamId: true, provider: true,
           mailboxConnection: { select: { mailAutomationSettings: true } },
+          gmailConnection: { select: { mailAutomationSettings: true } },
         } } } } } },
       },
     }),
     prisma.commsMessage.count({ where: { conversationId, ...owedWhere } }),
   ])
-  if (!conversation || conversation.assignedUserId || conversation.automationPausedAt || owed === 0) {
+  if (!conversation || conversation.assignedUserId || conversation.automationPausedAt || owed === 0
+    || conversation.replyOwnerAgentId && conversation.replyOwnerAgentId !== context.agent.id) {
     return 'cancelled'
   }
   for (const { stream } of conversation.streams) {
     const endpoint = stream.endpoint
-    if (stream.messages.length === 0) continue
+    if (stream.messages.length === 0 || boundEndpoint && endpoint.id !== boundEndpoint) continue
     if (endpoint.organizationId !== actor.tenant.organizationId
       || endpoint.teamId !== actor.tenant.teamId) continue
     const responder = await findChannelResponder(prisma, endpoint.id)
     if (responder?.agentId !== context.agent.id || responder.grantorUserId !== payer) continue
     if (endpoint.provider === 'email') {
-      if (!clientsResponderOwnsMailArrival(endpoint.mailboxConnection?.mailAutomationSettings, endpoint.teamId,
+      if (!clientsResponderOwnsMailArrival(endpoint.mailboxConnection?.mailAutomationSettings
+        ?? endpoint.gmailConnection?.mailAutomationSettings, endpoint.teamId,
         stream.providerFolderId ?? 'INBOX', context.agent.id, stream.mailAutomationExcluded)) continue
     }
     try {

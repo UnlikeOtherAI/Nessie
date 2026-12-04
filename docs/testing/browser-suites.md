@@ -36,6 +36,38 @@ They run locally on request, never in GitHub Actions; the rules are in
   `PROJECT_DOCS_SCREENSHOT_DIRECTORY` outside the worktree to preserve evidence.
   This checks the UI contract; existing API knowledge tests own server access
   and canonical provisioning.
+- **Mailbox edit browser coverage:** run
+  `pnpm --filter @nessie/admin test:e2e:mailbox-edit` manually. At 1280 and
+  390 px, against a mocked API in the real admin, it opens **Edit** on a
+  mailbox's account page and asserts the posted payload as well as the screen:
+  a rename posts the name alone, an unchanged form posts nothing, moving a mail
+  server asks for the password before any request, and a refused sign-in keeps
+  the dialog open with the reason. It also walks Connect email with an address
+  that is already connected and checks **Open existing** lands on that account.
+  The mail servers are the fixture's verdict; proving a sign-in is the
+  database-backed `test:private-mailboxes` gate in `@nessie/team-admin`.
+  Screenshots go to `NESSIE_MAILBOX_EDIT_ARTIFACTS_DIR`, or
+  `~/.cache/nessie-test-evidence/mailbox-edit` outside the checkout.
+- **A Clients address taken as a private mailbox, in a live conversation:**
+  `node admin/e2e/mailbox-edit/live-conversation.mjs` from the repo root is
+  opt-in and never runs in CI, because a running model answers. It starts the
+  real API with its embedded worker and the admin on a freshly migrated
+  loopback database named `mail_conversation_*` (`DATABASE_URL`), with an
+  OpenAI-compatible model on this machine (`MAIL_CONVERSATION_MODEL_URL`,
+  default `http://127.0.0.1:18080/v1`; `MAIL_CONVERSATION_MODEL` names it).
+  In the browser a person asks their Personal Assistant which email accounts
+  it can work with, asks to have an address they connected for Clients as
+  their private email, presses **Use as my private mailbox** on the Connect
+  email dialog the assistant offers, and asks again. They then ask it to rename
+  a Clients channel that has no mailbox, which only **Read Across Clients** and
+  **Change Across Clients** can do, and press **Approve** on the card the
+  change waits on. It checks the tool calls
+  and rows the conversation leaves, not the model's wording, and writes
+  `transcript.json` and screenshots to `MAIL_CONVERSATION_ARTIFACTS`. The
+  mailbox is a fixture row under `example.test`: its password is never opened
+  and no mail server is dialled, which taking a Clients-only address does not
+  need. It requires the installed workspace, the generated Prisma client, the
+  built worker and a Chromium (`CHROMIUM_PATH`).
 - **Mailbox onboarding browser coverage:** run
   `pnpm --filter @nessie/admin test:e2e:mailbox-onboarding` manually. It covers
   Google OAuth from personal and team entry points at 1280 and 390 px: an empty

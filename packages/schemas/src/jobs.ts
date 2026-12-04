@@ -279,6 +279,7 @@ export type ExecutionEnvironmentTerminateJobPayload = z.infer<
 >
 
 export const TriggerEventDispatchJobPayloadSchema = z.object({
+  eventPosition: z.string().regex(/^\d{20}$/).optional(),
   actorContext: AuthorizedActionContextSchema,
   dedupeKey: NonEmptyStringSchema.optional(),
   eventType: NonEmptyStringSchema,
@@ -312,6 +313,8 @@ export type TriggerEventDispatchJobPayload = z.infer<typeof TriggerEventDispatch
 export const TRIGGER_WEBHOOK_DISPATCH_TOPIC = 'trigger.webhook.dispatch'
 
 export const TriggerWebhookDispatchJobPayloadSchema = z.object({
+  launchRevision: z.string().regex(/^\d{20}$/).optional(),
+  eventPosition: z.string().regex(/^\d{20}$/).optional(),
   dedupeKey: NonEmptyStringSchema,
   payload: z.unknown(),
   triggerId: z.string().uuid(),
@@ -385,6 +388,7 @@ export type TicketWorkStartedAckJobPayload =
 export const TRIGGER_DOCUMENT_DISPATCH_TOPIC = 'trigger.document.dispatch'
 
 export const TriggerDocumentDispatchJobPayloadSchema = z.object({
+  launchRevision: z.string().regex(/^\d{20}$/).optional(),
   organizationId: z.string().uuid(),
   pageId: z.string().uuid(),
   triggerId: z.string().uuid(),

@@ -85,6 +85,7 @@
       "Csapatcsatorna esetén az adott cím beállításai ezután a <strong>Megosztás ezzel</strong> lehetőségnél és csapata nevénél nyílnak meg. Itt fejezze be, ahogy a <share>Csatorna megosztása a csapatával</share> részben leírjuk."
     ],
     "after": [
+      "A postaláda beállításaiban nyissa meg a bejövő levelek műveleteit, és válassza ki az új üzeneteket fogadó ügynököket. Ha személyesen szeretne válaszolni, nyissa meg a beszélgetést az Ügyfelek részen, és vegye át.",
       "E-mailnél az ügynök előkészíti a válaszokat, és egy személy mindig megnyomja a Küldés gombot.",
       "Ha vannak hozzáadható csapat-postafiókok, a <strong>Csapat</strong> választása ezeket a <strong>Postafiók</strong> alatt listázza. Válasszon egyet, és nyomja meg a <strong>Postafiók hozzáadása</strong> gombot, vagy nyomja meg az <strong>E-mail-cím hozzáadása</strong> gombot új cím csatlakoztatásához.",
       "Így hozzáadott csapat-postafiók <strong>Csak olvasható</strong> állapotban indul. Amikor onnan már semmi más nem válaszol, töltse ki a <strong>Küldés indítása a Nessie-ből</strong> részt, és nyomja meg a <strong>Küldés aktiválása</strong> gombot. A <strong>Bejövő leveleket így olvassa</strong> alatt válasszon olyan személyt, aki a csapatban marad; a Nessie az ő hozzáférésével olvassa a postafiókot.",
@@ -238,7 +239,9 @@
       "A WhatsApp-válaszok az ügyfél utolsó üzenete után 24 órán át érhetők el. Facebookon és Instagramon ellenőrizd a csatorna oldalán a <strong>Válaszok</strong> részt. Megmutatja, mikor válaszolhatnak a csapatod tagjai legfeljebb hét napig.",
       "A weboldali csevegés ügynöke csak az Ön által kiválasztott mappákat olvassa, bármi mást lásson is máshol.",
       "Egy ügynök óránként legfeljebb 8, naponta legfeljebb 30 automatikus választ küld egy beszélgetésbe, majd szünetel, és ezt megmondja.",
-      "A <strong>Személyes</strong> csatornaként csatlakoztatott e-mail-cím az Ön saját levele marad, <strong>Csak Ön</strong> jelzéssel. Csak akkor válik csapatcsatornává, ha megosztja."
+      "A <strong>Személyes</strong> csatornaként csatlakoztatott e-mail-cím az Ön saját levele marad, <strong>Csak Ön</strong> jelzéssel. Csak akkor válik csapatcsatornává, ha megosztja.",
+      "Egy e-mail-cím átnevezéséhez vagy új jelszó megadásához válassza a <strong>Postafiók beállításainak megnyitása</strong> lehetőséget, vagy nyissa meg a csatornáját, majd nyomja meg a <strong>Szerkesztés</strong> gombot. Semmi sem szakad meg, és minden, ami a címhez be van állítva, változatlan marad.",
+      "Az a cím, amelyet csak a Clients számára csatlakoztatott, a privát postafiókja is lehet. Írja be az <strong>E-mail csatlakoztatása</strong> ablakban, és válassza a <strong>Használat privát postafiókomként</strong> lehetőséget. A Nessie a már meglévő jelszót használja, a Clients-csatorna pedig változatlan marad."
     ]
   },
   "recovery": {

@@ -1,4 +1,5 @@
 import { ChannelActionButton } from '../../shared/interface/ChannelActionButton'
+import { faXmark } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
@@ -8,6 +9,7 @@ import { triggerStateSentence } from '../../../lib/status-sentences'
 import { Pill } from '../../primitives/Pill'
 import { EmailTriggerSourceSummary } from '../triggers/EmailTriggerPresentation'
 import { TriggerRunState } from '../triggers/TriggerRunState'
+import { TriggerVisibilityPill } from '../triggers/TriggerVisibilityField'
 import { isEmailReceivedTrigger } from '../triggers/email-trigger-form'
 import {
   TRIGGER_TYPE_ICONS,
@@ -15,6 +17,7 @@ import {
   formatTimestamp,
   getScheduleSummary,
   getTriggerHealthMessage,
+  managedTriggerNameKey,
 } from '../triggers/trigger-presentation'
 
 export type AgentTriggerRowActions = {
@@ -41,17 +44,27 @@ export const AgentTriggerRow = ({
   agentName,
   trigger,
   readOnly = false,
+  marksPrivate = false,
 }: {
   activity: AgentTriggerActivityRecord | undefined
   actions: AgentTriggerRowActions
   agentName: string
   trigger: AgentTriggerRecord
   readOnly?: boolean
+  /**
+   * On a shared agent a private trigger sits among the team's, and says so.
+   * On the Personal Assistant or a private agent every trigger is private, and
+   * a chip on each row would say nothing.
+   */
+  marksPrivate?: boolean
 }) => {
   const { t } = useTranslation('agents')
+  const { t: triggerText } = useTranslation('triggers')
   const state = triggerStateSentence(trigger)
   const summary = getScheduleSummary(trigger)
-  const title = trigger.name ?? summary
+  const managedName = managedTriggerNameKey(trigger)
+  const title = managedName ? triggerText(managedName) : trigger.name ?? summary
+  const stoppedTicketTrigger = trigger.type === 'ticket_changed' && (!trigger.enabled || trigger.status !== 'active')
   const healthMessage =
     trigger.status === 'error' || trigger.status === 'needs_reauthorization'
       ? getTriggerHealthMessage(trigger)
@@ -74,8 +87,8 @@ export const AgentTriggerRow = ({
     <li className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3 py-4" data-testid="agent-trigger-row">
       <div className="flex min-w-0 flex-1 basis-64 items-start gap-3">
         <FontAwesomeIcon
-          className="mt-1 h-3.5 w-3.5 flex-shrink-0 text-[color:var(--tx3)]"
-          icon={TRIGGER_TYPE_ICONS[trigger.type]}
+          className={`mt-1 h-3.5 w-3.5 shrink-0 ${stoppedTicketTrigger ? 'text-[color:var(--danger-text)]' : 'text-[color:var(--tx3)]'}`}
+          icon={stoppedTicketTrigger ? faXmark : TRIGGER_TYPE_ICONS[trigger.type]}
         />
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
@@ -90,12 +103,13 @@ export const AgentTriggerRow = ({
               </Link>
             )}
             <Pill title={state.sentence} tone={state.tone} uppercase={false}>{state.label}</Pill>
+            {marksPrivate ? <TriggerVisibilityPill visibility={trigger.visibility} /> : null}
             {/* Configuration state and run state are two different answers —
                 a trigger turned off can still have a run finishing — so they
                 are two chips, never one merged word. */}
             <TriggerRunState activity={activity} />
           </div>
-          {summary !== title ? <p className="mt-1 text-sm text-[color:var(--tx2)]">{summary}</p> : null}
+          {!managedName && summary !== title ? <p className="mt-1 text-sm text-[color:var(--tx2)]">{summary}</p> : null}
           {detail ? <p className="mt-1 break-words text-sm text-[color:var(--tx2)]">{detail}</p> : null}
           <EmailTriggerSourceSummary agentName={agentName} trigger={trigger} />
           {healthMessage ? (
@@ -104,7 +118,7 @@ export const AgentTriggerRow = ({
           <p className="mt-1 text-xs text-[color:var(--tx3)]">{times}</p>
         </div>
       </div>
-      {!readOnly ? (
+      {!readOnly && !trigger.config?.managedMailSource ? (
         <div className="flex shrink-0 flex-wrap gap-2">
           {canRunTriggerNow(trigger) ? (
             <ChannelActionButton className={buttonClass} onClick={() => actions.onFire(trigger)} type="button">

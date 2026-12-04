@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Campaign copy and cover images in the Advertising Agent",
+  "changes": [
+    "Ask the Advertising Agent to find a draft country or language, update campaign details and cover images, or edit saved copy for a language and platform.",
+    "Review the proposed change before the agent saves it. The agent checks the saved version before confirming."
+  ]
+}

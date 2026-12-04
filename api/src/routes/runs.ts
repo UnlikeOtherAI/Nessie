@@ -16,6 +16,7 @@ import {
   requestRunPause,
   restartRun,
 } from '../services/runs.js'
+import { registerRunStartedByRoute } from './run-started-by.js'
 import type { RouteDeps } from './types.js'
 
 // Realtime scopes for a run-status change, mirroring the worker's
@@ -44,6 +45,7 @@ const NOT_CONTINUABLE_MESSAGE: Record<NotContinuableDetail, string> = {
 
 export const registerRunRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
   const { prisma, realtimeHub, requireActorContext } = deps
+  registerRunStartedByRoute(app, deps)
 
   // Org-scoped read of active runs — the "what is running right now / who can I
   // stop" surface (buzz #2453, #1593).

@@ -37,6 +37,7 @@ import {
   AGENT_THINKING,
   AGENT_TOOL_POLICY_BATCH_LIMIT,
   AGENT_TRIGGER_INPUT_TYPES,
+  TRIGGER_VISIBILITY_RULE,
 } from '@nessie/schemas'
 
 /** The organisation's models are chosen by level; a person's own model by its exact pair. */
@@ -429,6 +430,7 @@ export const AGENT_ADMIN_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
           type: 'boolean',
           description: 'Create it paused with false (default true).',
         },
+        visibility: { type: 'string', enum: ['private', 'team'], description: TRIGGER_VISIBILITY_RULE },
         config: { type: 'object', description: AGENT_TRIGGER_CONFIG_PROSE },
         nextRunAt: {
           type: 'string',

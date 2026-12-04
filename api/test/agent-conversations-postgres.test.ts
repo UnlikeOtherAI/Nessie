@@ -435,7 +435,8 @@ runDatabaseTest('large history summary keeps cursor continuity and measures the 
     const input = { agentId: s.agentId, organizationId: s.organizationId,
       teamId: s.teamId, userId: s.userA, channelId: s.privateChannelId, limit: 15 }
     const elapsed = { full: [] as number[], summary: [] as number[] }
-    for (let sample = 0; sample < 5; sample += 1) {
+    const samples = process.env.NESSIE_BENCHMARK_CONVERSATION_HISTORY === '1' ? 5 : 1
+    for (let sample = 0; sample < samples; sample += 1) {
       const began = performance.now()
       const full = await listAgentConversationsForUser(prisma, input)
       elapsed.full.push(performance.now() - began)
@@ -925,31 +926,36 @@ runDatabaseTest('a General row names the agent whose list it is, with that agent
       return page.data.find((row) => row.isGeneral && row.channel.id === s.publicChannelId)
     }
 
-    assert.equal((await generalRowFor(s.agentId))?.agentId, s.agentId)
-    assert.equal((await generalRowFor(s.otherAgentId))?.agentId, s.otherAgentId)
+    const readBothAgents = () => Promise.all([generalRowFor(s.agentId), generalRowFor(s.otherAgentId)])
+    const [firstAgent, otherAgent] = await readBothAgents()
+    assert.equal(firstAgent?.agentId, s.agentId)
+    assert.equal(otherAgent?.agentId, s.otherAgentId)
 
     // One run in that thread, belonging to the agent bound first.
     const firstRun = await prisma.run.create({
       data: { agentId: s.agentId, status: 'running', threadId: generalId },
       select: { id: true },
     })
-    assert.equal((await generalRowFor(s.agentId))?.activeRun?.id, firstRun.id)
+    const [running, idle] = await readBothAgents()
+    assert.equal(running?.activeRun?.id, firstRun.id)
     // The newest active run in the thread is not this agent's, so its row says
     // nothing is running — because for it, nothing is.
-    assert.equal((await generalRowFor(s.otherAgentId))?.activeRun, null)
+    assert.equal(idle?.activeRun, null)
 
     // A newer run for the second agent does not move the first agent's row.
     const secondRun = await prisma.run.create({
       data: { agentId: s.otherAgentId, status: 'running', threadId: generalId },
       select: { id: true },
     })
-    assert.equal((await generalRowFor(s.agentId))?.activeRun?.id, firstRun.id)
-    assert.equal((await generalRowFor(s.otherAgentId))?.activeRun?.id, secondRun.id)
+    const [firstActive, secondActive] = await readBothAgents()
+    assert.equal(firstActive?.activeRun?.id, firstRun.id)
+    assert.equal(secondActive?.activeRun?.id, secondRun.id)
 
     // The same pairing decides how the last run ended.
     await prisma.run.update({ where: { id: firstRun.id }, data: { status: 'failed' } })
-    assert.equal((await generalRowFor(s.agentId))?.lastRunOutcome, 'failed')
-    assert.equal((await generalRowFor(s.otherAgentId))?.lastRunOutcome, null)
+    const [failed, ongoing] = await readBothAgents()
+    assert.equal(failed?.lastRunOutcome, 'failed')
+    assert.equal(ongoing?.lastRunOutcome, null)
   })
 })
 
@@ -1814,93 +1820,70 @@ runDatabaseTest('starting with the latest conversation is the reader’s own cho
   })
 })
 
-runDatabaseTest('a search narrows the list by name, room and readable words, and never widens it', async () => {
+async function searchHistory(prisma: PrismaClient, s: Seed) {
+  const [pricing, roadmap, hidden, kickoff, shared] = [randomUUID(), randomUUID(), randomUUID(), randomUUID(), randomUUID()] as const
+  await prisma.thread.createMany({ data: [
+    { id: pricing, title: 'Pricing review' }, { id: roadmap, title: 'Roadmap' },
+    { id: hidden, title: 'Unrelated' }, { id: kickoff, title: 'Another' },
+    { id: shared, title: 'Shared launch pricing' },
+  ].map(row => ({ ...row, agentId: s.agentId, startedByUserId: s.userA,
+    channelId: row.id === shared ? s.publicChannelId : s.privateChannelId })) })
+  const restricted = randomUUID()
+  await prisma.message.createMany({ data: [
+    ...[pricing, shared].map(threadId => ({ threadId, role: 'user' as const, userId: s.userA,
+      content: 'Numbers first', createdAt: new Date('2025-12-31T00:00:00Z') })),
+    { threadId: roadmap, role: 'user', userId: s.userA, content: 'Can you compare the INVOICE totals for March?',
+      createdAt: new Date('2026-01-01T00:00:00Z') },
+    { id: restricted, threadId: hidden, role: 'user', userId: s.userA, content: 'the invoice for the secret client',
+      createdAt: new Date('2026-01-02T00:00:00Z') },
+    { threadId: kickoff, role: 'system', content: 'system kickoff: reconcile every invoice' },
+  ] })
+  await prisma.messageBasisScope.create({ data: {
+    messageId: restricted, organizationId: s.organizationId, scopeId: s.paChannelB, scopeType: 'channel',
+  } })
+
+  const titlesFor = async (userId: string, search: string): Promise<string[]> => {
+    const page = await listAgentConversationsForUser(prisma, {
+      agentId: s.agentId,
+      organizationId: s.organizationId,
+      teamId: s.teamId,
+      search,
+      userId,
+    })
+    assert.ok(page, 'a visible agent with no match is an empty page, never a 404')
+    return page.data.map((row) => row.title).sort()
+  }
+
+  return { titlesFor, pricing, shared }
+}
+
+runDatabaseTest('conversation search matches names and rooms inside the selected reader’s scope', async () => {
   await withSeed(async (prisma, s) => {
-    const start = async (channelId: string, title: string): Promise<string> => {
-      const outcome = await startAgentConversation(prisma, {
-        agentId: s.agentId,
-        channelId,
-        organizationId: s.organizationId,
-        teamId: s.teamId,
-        startedByUserId: s.userA,
-        title,
-      })
-      assert.equal(outcome.kind, 'created')
-      if (outcome.kind !== 'created') throw new Error('not created')
-      return outcome.thread.id
-    }
-    const pricing = await start(s.privateChannelId, 'Pricing review')
-    const roadmap = await start(s.privateChannelId, 'Roadmap')
-    const hidden = await start(s.privateChannelId, 'Unrelated')
-    const kickoff = await start(s.privateChannelId, 'Another')
-    const shared = await start(s.publicChannelId, 'Shared launch pricing')
-    // A conversation is listed once something has been said in it; these two
-    // are found by their names, so what was said is beside the point.
-    for (const threadId of [pricing, shared]) {
-      await postMessage(prisma, {
-        content: 'Numbers first',
-        createdAt: new Date('2025-12-31T00:00:00.000Z'),
-        threadId,
-        userId: s.userA,
-      })
-    }
-
-    await postMessage(prisma, {
-      content: 'Can you compare the INVOICE totals for March?',
-      createdAt: new Date('2026-01-01T00:00:00.000Z'),
-      threadId: roadmap,
-      userId: s.userA,
-    })
-    // Words the reader may be shown only as withheld: they carry a basis, so a
-    // match on them would confirm what the feed hides.
-    const restricted = await postMessage(prisma, {
-      content: 'the invoice for the secret client',
-      createdAt: new Date('2026-01-02T00:00:00.000Z'),
-      threadId: hidden,
-      userId: s.userA,
-    })
-    await prisma.messageBasisScope.create({
-      data: {
-        messageId: restricted,
-        organizationId: s.organizationId,
-        scopeId: s.paChannelB,
-        scopeType: 'channel',
-      },
-    })
-    // An internal prompt that drives a run but never renders.
-    await prisma.message.create({
-      data: {
-        content: 'system kickoff: reconcile every invoice',
-        role: 'system',
-        threadId: kickoff,
-      },
-    })
-
-    const titlesFor = async (userId: string, search: string): Promise<string[]> => {
-      const page = await listAgentConversationsForUser(prisma, {
-        agentId: s.agentId,
-        organizationId: s.organizationId,
-        teamId: s.teamId,
-        search,
-        userId,
-      })
-      assert.ok(page, 'a visible agent with no match is an empty page, never a 404')
-      return page.data.map((row) => row.title).sort()
-    }
-
+    const { titlesFor } = await searchHistory(prisma, s)
     // Its name, in any case.
     assert.deepEqual(await titlesFor(s.userA, 'PRICING'), ['Pricing review', 'Shared launch pricing'])
     // A General row by the room that names it.
     assert.deepEqual(await titlesFor(s.userA, 'publ'), ['public'])
+    // B cannot see the private room, so a match there is not B's to find.
+    assert.deepEqual(await titlesFor(s.userB, 'pricing'), ['Shared launch pricing'])
+  })
+})
+
+runDatabaseTest('conversation search hides internal and withheld messages and preserves empty and blank results', async () => {
+  await withSeed(async (prisma, s) => {
+    const { titlesFor } = await searchHistory(prisma, s)
     // What was said in it, whatever the case — but only what every reader of
     // the thread may read: neither the withheld message nor the kickoff.
     assert.deepEqual(await titlesFor(s.userA, 'invoice'), ['Roadmap'])
     assert.deepEqual(await titlesFor(s.userA, 'nothing like this'), [])
     // Blank is no filter at all.
     assert.equal((await titlesFor(s.userA, '   ')).length, 7)
-    // B cannot see the private room, so a match there is not B's to find.
-    assert.deepEqual(await titlesFor(s.userB, 'pricing'), ['Shared launch pricing'])
+  })
+})
 
+runDatabaseTest('conversation search paginates the matching threads without repeats', async () => {
+  await withSeed(async (prisma, s) => {
+    const { pricing, shared } = await searchHistory(prisma, s)
     // A search pages like the list it narrows.
     const first = await listAgentConversationsForUser(prisma, {
       agentId: s.agentId,

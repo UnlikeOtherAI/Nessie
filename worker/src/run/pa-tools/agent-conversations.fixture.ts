@@ -12,6 +12,7 @@ export const ACTOR_ID = '00000000-0000-4000-8000-000000000008'
 const PA_AGENT_ID = '00000000-0000-4000-8000-000000000009'
 export const TARGET_AGENT_ID = '00000000-0000-4000-8000-00000000000a'
 export const RUN_ID = '00000000-0000-4000-8000-00000000000b'
+const TARGET_RUN_ID = '00000000-0000-4000-8000-00000000000f'
 export const OPENER_ID = '00000000-0000-4000-8000-00000000000c'
 const DOORWAY_ID = '00000000-0000-4000-8000-00000000000d'
 export const PRIVATE_SOURCE_CHANNEL_ID = '00000000-0000-4000-8000-00000000000e'
@@ -24,6 +25,8 @@ type Written = {
 }
 
 type FixtureOptions = {
+  busy?: boolean
+  parentVerified?: boolean
   /** Make the target's claim blow up, to prove the doorway rolls back with it. */
   claimThrows?: boolean
   /** Scopes the run has already consumed, which decide the opener's basis. */
@@ -79,7 +82,8 @@ export const makeFixture = (options: FixtureOptions = {}) => {
   const committed: Written[] = []
   const committedThreads: string[] = []
   const enqueuedKeys: string[] = []
-  const runsCreated: Array<{ triggerMessageId: string; replyPlacement: string }> = []
+  const runsCreated: Array<{ launchParentRunId: string; triggerMessageId: string; replyPlacement: string }> = []
+  const pendingParents: string[] = []
   const published: Array<{ event: string }> = []
   const basisRows: Array<{ messageId: string; scopeId: string; scopeType: string }> = []
   let authorizationOrigin: unknown = null
@@ -88,6 +92,7 @@ export const makeFixture = (options: FixtureOptions = {}) => {
   consumedSources.addAll(options.consumed ?? [])
 
   const makeTx = (staged: Written[], stagedThreads: string[]) => {
+    let targetParent: string | undefined
     const tx: Record<string, unknown> = {
       // `enqueueQueueJob` passes the idempotency key as a bound parameter, so
       // the key this tool chose is readable off the statement's values.
@@ -102,14 +107,26 @@ export const makeFixture = (options: FixtureOptions = {}) => {
         }
         return 1
       },
-      // `loadLastMessageAtByChannel`, when the default-room path is taken.
-      $queryRaw: async (query: { sql: string }) => query.sql.includes('default_run_credit_cap')
-        ? [{ default_run_credit_cap: null }]
-        : query.sql.includes('SELECT r.authorization_origin')
-          ? [{ authorization_origin: authorizationOrigin, external_org_id: null,
+      $queryRaw: async (query: { sql: string; values: readonly unknown[] }) => {
+        if (query.sql.includes('launch_run_has_evidence')) {
+          const matchesTarget = [TARGET_RUN_ID, TARGET_AGENT_ID, NEW_THREAD_ID]
+            .every(value => query.values.includes(value))
+          return matchesTarget ? [{
+            allowed: targetParent === RUN_ID && options.parentVerified !== false,
+            taskSetParentCurrent: true,
+          }] : []
+        }
+        if (query.sql.includes('INSERT INTO independent_run_admission_receipts')) {
+          return query.values.includes(TARGET_RUN_ID) ? [{ run_id: TARGET_RUN_ID }] : []
+        }
+        if (query.sql.includes('default_run_credit_cap')) return [{ default_run_credit_cap: null }]
+        if (query.sql.includes('SELECT r.authorization_origin')) {
+          return [{ authorization_origin: authorizationOrigin, external_org_id: null,
             organization_id: ORGANIZATION_ID, project_id: destination.projectId, team_id: destination.teamId,
             agent_id: TARGET_AGENT_ID, thread_id: NEW_THREAD_ID }]
-          : [],
+        }
+        return []
+      },
       agent: {
         // `startAgentConversation` now runs inside the transaction, so its
         // tenant lookup and its "can this person see this agent at all" count
@@ -179,22 +196,29 @@ export const makeFixture = (options: FixtureOptions = {}) => {
       run: {
         // Serves both of `claimThreadRunOrPend`'s reads: no run already
         // delivered for this message, and no run in flight on the thread.
-        findFirst: async () => {
+        findFirst: async ({ where }: { where: { status?: unknown } }) => {
           if (options.claimThrows) throw new Error('claim exploded')
-          return null
+          return options.busy && where.status ? { id: 'busy-target-run' } : null
         },
-        // The sending run's boundary, which the woken run inherits.
-        create: async ({ data }: { data: { replyPlacement: string; triggerMessageId: string } }) => {
+        create: async ({ data }: {
+          data: { launchParentRunId: string; replyPlacement: string; triggerMessageId: string }
+        }) => {
           runsCreated.push({
+            launchParentRunId: data.launchParentRunId,
             replyPlacement: data.replyPlacement,
             triggerMessageId: data.triggerMessageId,
           })
-          return { id: RUN_ID }
+          targetParent = data.launchParentRunId
+          return { id: TARGET_RUN_ID }
         },
       },
+      taskEvent: { findFirst: async () => null },
       runThreadPendingMessage: {
         findFirst: async () => null,
-        create: async () => ({}),
+        create: async ({ data }: { data: { launchParentRunId: string } }) => {
+          pendingParents.push(data.launchParentRunId)
+          return {}
+        },
       },
       task: { create: async () => ({ id: '00000000-0000-4000-8000-0000000000aa' }) },
     }
@@ -310,5 +334,5 @@ export const makeFixture = (options: FixtureOptions = {}) => {
     ;(context.actorContext.actionContext as { effectiveUserId?: string }).effectiveUserId = ACTOR_ID
   }
 
-  return { basisRows, committed, committedThreads, context, enqueuedKeys, published, runsCreated }
+  return { basisRows, committed, committedThreads, context, enqueuedKeys, pendingParents, published, runsCreated }
 }

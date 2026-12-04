@@ -2,6 +2,21 @@ import type { Prisma, PrismaClient } from '@prisma/client'
 import { prepareUoaEntitlementRead, resolveLiveEntitlementDecision } from '@nessie/runtime'
 import { isAdminRole, type AccountKind, type AuthorizedActionContext } from '@nessie/schemas'
 
+/**
+ * A team's mailbox as one of its members may see its settings. An address a
+ * member connected for Clients only is invisible to everybody but that member
+ * and its channel's managers, an owner or admin included, so its settings,
+ * folder names and incoming actions are theirs alone too.
+ */
+export const teamMailboxVisibleTo = (teamId: string, userId: string): Prisma.MailboxConnectionWhereInput => ({
+  ownerUserId: null, teamId,
+  OR: [
+    { clientsOnly: false },
+    { commsEndpoint: null, createdByUserId: userId },
+    { commsEndpoint: { grants: { some: { role: 'manager', userId } } } },
+  ],
+})
+
 export type MailConnectionSettingsViewer = {
   organizationId: string; teamId: string; userId: string; isManager: boolean
 }
@@ -59,7 +74,7 @@ export const withMailConnectionSettingsAccess = async <T>(
     const mailboxWhere: Prisma.MailboxConnectionWhereInput = {
       id: target.id, organizationId: viewer.organizationId, OR: [
       { ownerUserId: viewer.userId, teamId: null },
-      ...(canReadTeam ? [{ ownerUserId: null, teamId: viewer.teamId }] : []),
+      ...(canReadTeam ? [teamMailboxVisibleTo(viewer.teamId, viewer.userId)] : []),
     ] }
     const select = { pollIntervalMinutes: true, ownerUserId: true }
     const row = kind === 'comms'

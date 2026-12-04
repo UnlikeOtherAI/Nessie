@@ -147,13 +147,14 @@ export function registerForecastStatisticsCases() {
   })
   test('an 80% synthetic interval can pass the full conservative coverage computation with sufficient time support', () => {
     // Authored for the parent Turbo gate; 24 million weighted terms, below the method's fixed budget.
-    const f = fixture(400, 30), c = cell(f)
+    const f = fixture(400, 30, 6), c = cell(f)
     Object.assign(f.protocol.dependence, { methodId: method.id, methodHash, blockHours: 168,
       minimumIndependentTimeBlocks: 8 })
     f.protocol.partitions.holdout.end = at(4000)
     f.artifact.evaluatedAt = at(4000); f.boundary.checkedAt = at(4001)
+    const originIndices = new Map(f.protocol.cells[0]!.origins.map((origin, index) => [origin, index]))
     for (const forecast of c.forecasts) for (const row of forecast.rows) {
-      const index = f.protocol.cells[0]!.origins.indexOf(row.origin)
+      const index = originIndices.get(row.origin)!
       row.interval80 = { lower: money(index % 5 === 0 ? '1' : '-1'), upper: money('2') }
     }
     refresh(f)

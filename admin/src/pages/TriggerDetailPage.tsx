@@ -11,7 +11,7 @@ import { ApiClientError } from '@nessie/client-core'
 import { TriggerDetail } from '../components/features/triggers/TriggerDetail'
 import { TriggerEditorDialog } from '../components/features/triggers/TriggerEditorDialog'
 import { useTriggerRegistry } from '../components/features/triggers/useTriggersPageState'
-import { canRunTriggerNow, getTriggerHealthMessage, getTriggerTone, getTriggerTypeLabel } from '../components/features/triggers/trigger-presentation'
+import { canRunTriggerNow, getTriggerHealthMessage, getTriggerTone, getTriggerTypeLabel, managedTriggerNameKey } from '../components/features/triggers/trigger-presentation'
 import { ConfirmDialog } from '../components/shared/ConfirmDialog'
 import { QueryState } from '../components/shared/QueryState'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
@@ -20,7 +20,7 @@ import { Notice } from '../components/primitives/Notice'
 import { Pill } from '../components/primitives/Pill'
 import { useIsOrganizationAdmin } from '../facades/auth/hooks'
 import { formErrorMessage } from '../facades/forms/form-errors'
-import { triggerStateSentence } from '../lib/status-sentences'
+import { deliveryStatusSentence, triggerStateSentence } from '../lib/status-sentences'
 import { useDeleteTrigger, useFireTrigger, usePauseTrigger, useReauthorizeTrigger, useResumeTrigger, useTrigger } from '../facades/triggers/hooks'
 
 /**
@@ -46,6 +46,7 @@ export const TriggerDetailPage = () => {
   const history = useTriggerDeliveries(triggerId)
   const triggerQuery = useTrigger(triggerId)
   const trigger = triggerQuery.data?.id === triggerId ? triggerQuery.data : undefined
+  const manualStart = trigger?.privateManualStart === true
   const { agents, channels, registry, workflowInstallations, workflowTemplates } =
     useTriggerRegistry()
 
@@ -158,7 +159,10 @@ export const TriggerDetailPage = () => {
   }
 
   // Read-only for anyone but an owner: the server refuses each of these to them.
-  const actions: PageHeaderAction[] = !isOrganizationAdmin ? [] : [
+  const managedName = managedTriggerNameKey(trigger)
+  const readOnly = !isOrganizationAdmin || manualStart
+    || Boolean(trigger.config?.managedMailSource) || !!trigger.retiredAt
+  const actions: PageHeaderAction[] = readOnly ? [] : [
     {
       icon: 'trash',
       id: 'delete-trigger',
@@ -212,18 +216,19 @@ export const TriggerDetailPage = () => {
         actions={actions}
         backLabel={t('detail.backToAutomations')}
         onBack={backToList}
-        title={trigger.name ?? trigger.type}
+        title={manualStart ? t('detail.privateManualStart') : managedName ? t(managedName) : trigger.name ?? (trigger.type === 'manual' ? t('typeLabels.manual') : trigger.type)}
       />
 
       <PageBody>
         <div className="grid gap-4">
           <div className="flex flex-wrap items-center gap-2">
-            <Pill height="control" tone={getTriggerTone(trigger)} uppercase={false}>
-              {triggerStateSentence(trigger).label}
+            <Pill height="control" tone={manualStart ? deliveryStatusSentence('delivered').tone : getTriggerTone(trigger)} uppercase={false}>
+              {trigger.retiredAt ? t('detail.ticketTriggerRemoved')
+                : manualStart ? deliveryStatusSentence('delivered').label : triggerStateSentence(trigger).label}
             </Pill>
-            <p className="text-sm text-[color:var(--tx3)]">{getTriggerTypeLabel(trigger)}</p>
+            <p className="text-sm text-[color:var(--tx3)]">{manualStart ? t('detail.privateManualStartDescription') : trigger.type === 'manual' ? t('typeLabels.manual') : getTriggerTypeLabel(trigger)}</p>
           </div>
-          {!isOrganizationAdmin ? (
+          {!isOrganizationAdmin && !manualStart ? (
             <p className="max-w-3xl text-sm text-[color:var(--tx3)]" data-testid="trigger-read-only">
               {t('detail.readOnly')}
             </p>
@@ -266,7 +271,7 @@ export const TriggerDetailPage = () => {
       </PageBody>
       <PageFooter><PaginationFooter {...history} /></PageFooter>
 
-      {isOrganizationAdmin ? (
+      {isOrganizationAdmin && !manualStart && !trigger.config?.managedMailSource ? (
         <>
           <TriggerEditorDialog
             agents={agents}
@@ -282,7 +287,7 @@ export const TriggerDetailPage = () => {
           />
 
           <ConfirmDialog
-            body={t('detail.deleteWarning')}
+            body={trigger.type === 'ticket_changed' ? t('detail.deleteTicketWarning') : t('detail.deleteWarning')}
             confirmLabel={t('detail.delete')}
             destructive
             onCancel={() => setConfirmDeleteOpen(false)}

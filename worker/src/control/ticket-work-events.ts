@@ -249,6 +249,8 @@ const describeTaskEvent = async (
       const names = labels.map((link) => link.label.name).join(', ') || 'none'
       return { text: `${author.name} changed the labels; they are now: ${names}.`, summary: `${author.name} changed the labels` }
     }
+    case 'work_start_requested':
+      return { text: `${author.name} asked you to start work on this ticket.`, summary: `${author.name} requested a ticket start` }
     case 'assigned':
     case 'unassigned': {
       const task = await loader.prisma.task.findUnique({

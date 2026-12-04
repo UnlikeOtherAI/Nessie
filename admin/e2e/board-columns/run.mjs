@@ -3,6 +3,7 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { resolve } from 'node:path'
 import { createBoardSettingsFixtures, ids, uuid } from './fixtures.mjs'
+import { exerciseBoardSharing } from './sharing.mjs'
 import { launchBrowser, openViewportContext } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, adminMode } from '../navigation/lib/config.mjs'
 import { assertFreshServersAvailable, startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
@@ -196,6 +197,10 @@ try {
             await assertTypeOrder(page, ['Defect', 'Feature', 'Epic'])
             assert.equal(types.find(item => item.id === uuid(10)).role, 'standard')
           }
+        }
+        if (!connected && phase === 'after') {
+          await selectTab(page, 'Sharing')
+          await exerciseBoardSharing(page)
         }
         assert.deepEqual(errors, [])
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false)

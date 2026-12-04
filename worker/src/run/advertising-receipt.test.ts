@@ -400,3 +400,36 @@ test('a refresh requires a fresh independent provider observation for this resou
   assert.equal(verifiedAdvertisingReport(reportArgs, snapshot, { ...empty, state: 'UNAVAILABLE' }, since), null)
   assert.equal(verifiedAdvertisingReport(reportArgs, snapshot, { ...empty, state: 'OBSERVED' }, since), null)
 })
+
+test('localized copy requires the approved block, its revision and preservation of sibling copy', async () => {
+  const name = 'adgoes_campaign_copy_update'
+  const before = { id: 'c', project_id: 'p', status: 'ACTIVE', updated_at: '2026-12-03T01:00:00Z',
+    ad_copy: { 'fr-CA': { reddit: { title: 'Lire' } }, en: { google: { headlines: ['Read'] } } } }
+  const args = { projectId: 'p', campaignId: 'c', language: 'fr-ca', expectedUpdatedAt: before.updated_at,
+    platforms: { google: { headlines: ['Lire'], displayPath: ' livres ' } } }
+  const savedCopy = { ...before.ad_copy, 'fr-CA': { ...before.ad_copy['fr-CA'], google: { headlines: ['Lire'], displayPath: 'livres' } } }
+  const receipt = { updated_at: '2026-12-03T01:00:01Z', ad_copy: savedCopy }
+  const verify = (copy: object, project = 'p') => confirmedAdvertisingEdit(name, args,
+    { ...receipt, ad_copy: copy }, async () => ({ ...before, ...receipt, ad_copy: copy, project_id: project }), before)
+  assert.equal(await verify(savedCopy), true)
+  assert.equal(await verify(before.ad_copy), false)
+  assert.equal(await verify({ 'fr-CA': savedCopy['fr-CA'] }), false)
+  assert.equal(await verify(savedCopy, 'other'), false)
+  assert.throws(() => normalizeAdvertisingArguments({ ...args, expectedUpdatedAt: null }, name))
+})
+
+test('campaign details confirm a cover removal and preserve the independent brief', async () => {
+  const name = 'adgoes_campaign_details_update'
+  const before = { id: 'c', project_id: 'p', status: 'ACTIVE', updated_at: '2026-12-03T01:00:00Z',
+    product_category: 'Books', value_proposition: 'A separate brief', imageAssetId: 'previous' }
+  const args = { projectId: 'p', campaignId: 'c', expectedUpdatedAt: before.updated_at, imageAssetId: null,
+    name: ' Winter ', intent_tags: ['#books', 'books'] }
+  const saved = { ...before, updated_at: '2026-12-03T01:00:01Z', imageAssetId: null, product_category: 'Winter', intent_tags: ['books'] }
+  const verify = (row: typeof saved) => confirmedAdvertisingEdit(name, args, row, async () => row, before)
+  assert.equal(await verify(saved), true)
+  assert.equal(await verify({ ...saved, value_proposition: 'Winter' }), false)
+  assert.equal(await verify({ ...saved, updated_at: before.updated_at }), false)
+  const handoff = { projectId: 'p', mode: 'human_upload' }
+  assert.deepEqual(normalizeAdvertisingArguments(handoff, 'adgoes_asset_upload_begin'), handoff)
+  assert.throws(() => normalizeAdvertisingArguments({ ...handoff, name: 'file' }, 'adgoes_asset_upload_begin'))
+})

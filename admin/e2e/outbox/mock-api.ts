@@ -70,6 +70,10 @@ const json = (data: unknown, status = 200): Response => new Response(JSON.string
  * switch and the reviewer's own details (docs/standards/email-signatures.md).
  */
 const signatureRead = (path: string): unknown => {
+  if (path === ROOT + '/email-senders') return { senders: [
+    { id: ENDPOINT_ID, address: 'sales@rush.example', label: 'Sales', signatureAccountId: 'mailbox:' + MAILBOX_ID },
+    { id: OTHER_SENDER_ID, address: OTHER_SENDER, label: 'Orders', signatureAccountId: 'mailbox:' + MAILBOX_ID },
+  ] }
   if (path === '/api/comms/endpoints') {
     const sales = {
       activatedAt: '2026-11-01T09:00:00.000Z', address: 'sales@rush.example', canDisconnect: false, canManage: true,

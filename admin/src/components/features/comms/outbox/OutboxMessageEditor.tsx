@@ -73,6 +73,9 @@ export const OutboxMessageEditor = ({
               : t(item.pixelIssued ? 'tracking.pending' : 'tracking.off')}
           </span>
         ) : null}
+        {item.channel === 'apple_business' && item.status === 'sent' ? (
+          <span className="text-xs text-[color:var(--tx2)]">{t(`tracking.${item.deliveryReport ?? 'sent'}`)}</span>
+        ) : null}
       </div>
       {email && item.status === 'to_review' && item.trackingDisabledBy ? (
         <p className="text-right text-xs text-[color:var(--tx3)]">
@@ -109,6 +112,7 @@ const OutboxEmail = ({ disabled, editable, item, media, mediaReview, onChange, s
   const { t } = useTranslation('commsOutbox')
   const { to, cc, invalidTo, invalidCc } = outboxAddressFields(item)
   const senderId = item.message.senderEndpointId ?? item.endpointId
+  const { t: comms } = useTranslation('comms')
   const sender = outboxSelectedSender(item, senders)
   const fromAudience = useOutboxFromAudience(item, senderId)
   const editAddress = (field: 'to' | 'cc') => (value: string) => onChange({ ...item.message, [field]: value })
@@ -148,7 +152,12 @@ const OutboxEmail = ({ disabled, editable, item, media, mediaReview, onChange, s
                 disabled={disabled} value={senderId}
                 onChange={(event) => onChange({ ...item.message, senderEndpointId: event.target.value })}>
                 {!sender ? <option disabled value={senderId}>{item.from}</option> : null}
-                {senders.map(({ id, address }) => <option key={id} value={id}>{address}</option>)}
+                {senders.filter(s => !s.privateMailbox).map(({ id, address }) =>
+                  <option key={id} value={id}>{address}</option>)}
+                {senders.some(s => s.privateMailbox) && <optgroup label={comms('audience.onlyYou')}>
+                  {senders.filter(s => s.privateMailbox).map(({ id, address }) =>
+                    <option key={id} value={id}>{address}</option>)}
+                </optgroup>}
               </Select>
               {fromAudience ? <OutboxFromAudiencePill audience={item.fromAudience} label={fromAudience} /> : null}
             </div>
@@ -191,7 +200,7 @@ const OutboxText = ({ editable, item, onChange, who }: PartProps) => {
             />
           </FormField>
           <span className="text-right text-xs tabular-nums text-[color:var(--tx3)]">
-            {t('message.smsLength', { count: characters, parts: Math.max(1, Math.ceil(characters / SMS_SEGMENT)) })}
+            {item.channel === 'sms' ? t('message.smsLength', { count: characters, parts: Math.max(1, Math.ceil(characters / SMS_SEGMENT)) }) : characters + ' / 3000'}
           </span>
         </div>
       ) : (

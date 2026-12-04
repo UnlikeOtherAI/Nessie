@@ -1,5 +1,5 @@
 import { Prisma, type PrismaClient, type Run } from '@prisma/client'
-import { enqueueQueueJob, isThreadRunSlotBusy, RunAuthorityOriginError, validateRunExecutionOrigin } from '@nessie/db'
+import { assertRunAdmission, enqueueQueueJob, IndependentRunAdmissionError, isThreadRunSlotBusy, RunAuthorityOriginError, validateRunExecutionOrigin } from '@nessie/db'
 import { RunExecuteJobPayloadSchema } from '@nessie/schemas'
 import { lockRootInferenceReservationInTransaction } from '@nessie/team-admin'
 import type { EncryptionKeyRingInput } from '@nessie/runtime'
@@ -83,6 +83,12 @@ export const recoverClosedLocalRuns = async (prisma: PrismaClient, keyRing: Encr
       let actorContext
       try { actorContext = await validateRunExecutionOrigin(tx, run.id, parsed.data.actorContext, parsed.data) }
       catch (error) { if (error instanceof RunAuthorityOriginError) return false; throw error }
+      try {
+        await assertRunAdmission(tx, { ...parsed.data, actorContext })
+      } catch (error) {
+        if (error instanceof IndependentRunAdmissionError) return false
+        throw error
+      }
       const evidenceKey = await reconcileClosedExecution(tx, run, keyRing)
       if (!evidenceKey) return false
       if (!await enqueueQueueJob(tx, { topic: 'run.execute', payload: { ...parsed.data, actorContext },

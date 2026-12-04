@@ -12,7 +12,7 @@ export const at = (days: number) => new Date(Date.UTC(2025, 0, 1) + days * 86400
 export const money = (amount: string) => ({ currency: 'GBP' as const, amount })
 export const calendar = { tzdbVersion: 'synthetic-utc-v1', businessDateAt: (instant: string) => instant.slice(0, 10),
   localClockAt: (instant: string) => Date.parse(instant) % 86400000 }
-export function fixture(originCount = 26, invoiceCount = 200) {
+export function fixture(originCount = 26, invoiceCount = 200, invoicesPerOrigin = invoiceCount) {
   const scope = { organizationId: '10000000-0000-4000-8000-000000000001',
     teamId: '10000000-0000-4000-8000-000000000002' }
   const origins = Array.from({ length: originCount }, (_, i) => at(365 + i * 7))
@@ -42,14 +42,17 @@ export function fixture(originCount = 26, invoiceCount = 200) {
       minimumIndependentTimeBlocks: 10 },
     thresholds: { ...FINANCE_FORECAST_THRESHOLDS }, expressions: { ...FINANCE_FORECAST_EXPRESSIONS },
   }
-  const exposure = origins.flatMap((origin, n) => Array.from({ length: invoiceCount }, (_, i) => ({
-    origin, invoiceId: 'i' + i, debtorRef: 'd' + (i % 30), sourceId: source.sourceId, sourceGeneration: source.generation,
-    currency: 'GBP' as const, openingOutstanding: money('100'), settlement: 'unpaid' as const,
-    hasCredits: i % 2 === 0, hasReversals: i % 3 === 0, disputed: i % 4 === 0,
-    issuedEffectiveAt: at(0), issuedKnownAt: at(1), featureEffectiveThrough: origin, featureKnownThrough: origin,
-    historyStart: at(n * 7), trainingKnownThrough: at(364 + n * 7), featureDigest: hash([origin, i]),
-    cohorts: [] as string[], openingSequence: '1',
-  })))
+  const exposure = origins.flatMap((origin, n) => Array.from({ length: invoicesPerOrigin }, (_, slot) => {
+    const i = (n * invoicesPerOrigin + slot) % invoiceCount
+    return {
+      origin, invoiceId: 'i' + i, debtorRef: 'd' + (i % 30), sourceId: source.sourceId, sourceGeneration: source.generation,
+      currency: 'GBP' as const, openingOutstanding: money('100'), settlement: 'unpaid' as const,
+      hasCredits: i % 2 === 0, hasReversals: i % 3 === 0, disputed: i % 4 === 0,
+      issuedEffectiveAt: at(0), issuedKnownAt: at(1), featureEffectiveThrough: origin, featureKnownThrough: origin,
+      historyStart: at(n * 7), trainingKnownThrough: at(364 + n * 7), featureDigest: hash([origin, i]),
+      cohorts: [] as string[], openingSequence: '1',
+    }
+  }))
   const artifact: FinanceForecastArtifact = { schemaVersion: 1, protocolHash: hash(protocol),
     campaignId: protocol.campaignId, holdoutId: protocol.holdoutId, evaluationId: 'evaluation-1', evaluatedAt: at(1000),
     labelVersion: 1, supersedes: null,

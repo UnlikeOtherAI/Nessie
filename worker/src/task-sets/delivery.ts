@@ -6,7 +6,7 @@ import {
 } from '@nessie/schemas'
 import { resolveSoleReaderScopes, subtractImpliedScopes, consumeActorHumanAuthority, type HumanAuthorityAdmission } from '@nessie/runtime'
 import { assertTaskSetDisclosure, authorizeTaskSetSource, lockTaskSet, validateTaskSetReceiver } from '@nessie/team-admin'
-import { resolveChannelOwningTeamId } from '@nessie/db'
+import { readTaskSetManualDelivery, resolveChannelOwningTeamId } from '@nessie/db'
 import { computeReplyBasis } from '../run/execute/disclosure-basis.js'
 import { TaskSetBlocked, TaskSetWait } from './state.js'
 
@@ -95,6 +95,7 @@ export const queueTaskSetDelivery = async (
     }
     await tx.agentMailboxMessage.create({ data: {
       organizationId: set.organizationId, taskSetId: set.id, actorId: set.ownerUserId, actorType: 'user',
+      taskSetControllerDeliveryId: await readTaskSetManualDelivery(tx, set.id),
       fromAgentId: set.executionAgentId, toAgentId: receiver.agentId, channelId: receiver.channelId,
       correlationId, subject: `Task set complete: ${set.name}`,
       body: [

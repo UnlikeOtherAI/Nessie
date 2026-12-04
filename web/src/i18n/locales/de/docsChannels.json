@@ -85,6 +85,7 @@
       "Bei einem Team-Kanal öffnen sich die Einstellungen der Adresse danach bei <strong>Teilen mit</strong> und dem Namen Ihres Teams. Schließen Sie dort ab, wie unter <share>Einen Kanal mit Ihrem Team teilen</share> beschrieben."
     ],
     "after": [
+      "Öffnen Sie in den Postfacheinstellungen die Aktionen für eingehende E-Mails und wählen Sie die Agenten aus, die neue Nachrichten erhalten sollen. Wenn Sie selbst antworten möchten, öffnen Sie die Unterhaltung unter Kunden und übernehmen Sie sie.",
       "Bei E-Mail bereitet ein Agent Antworten vor, und eine Person drückt immer auf Senden.",
       "Wenn es Team-Postfächer gibt, die Sie hinzufügen können, listet die Auswahl <strong>Team</strong> sie unter <strong>Postfach</strong> auf. Wählen Sie eines und drücken Sie <strong>Postfach hinzufügen</strong>, oder drücken Sie <strong>E-Mail-Adresse hinzufügen</strong>, um ein neues zu verbinden.",
       "Ein so hinzugefügtes Team-Postfach beginnt als <strong>Schreibgeschützt</strong>. Wenn von dieser Adresse nichts anderes mehr antwortet, füllen Sie <strong>Senden über Nessie starten</strong> aus und drücken Sie <strong>Senden aktivieren</strong>. Wählen Sie unter <strong>Eingehende Mail lesen als</strong> jemanden, der im Team bleibt; Nessie liest das Postfach mit dessen Zugriff.",
@@ -238,7 +239,9 @@
       "Auf WhatsApp können Sie innerhalb von 24 Stunden nach der letzten Nachricht des Kunden antworten. Prüfen Sie bei Facebook und Instagram auf der Kanalseite den Bereich <strong>Antworten</strong>. Dort sehen Sie bis zu sieben Tage im Voraus, wann Personen Ihres Teams antworten können.",
       "Ein Agent des Website-Chats liest nur die Ordner, die Sie gewählt haben, was er anderswo auch sehen dürfte.",
       "Ein Agent sendet höchstens 8 automatische Antworten pro Stunde und 30 pro Tag an eine Unterhaltung.",
-      "Eine E-Mail-Adresse, die Sie als <strong>Persönlich</strong> verbinden, bleibt Ihre eigene Post und ist mit <strong>Nur Sie</strong> markiert. Sie wird nur dann zu einem Team-Kanal, wenn Sie sie teilen."
+      "Eine E-Mail-Adresse, die Sie als <strong>Persönlich</strong> verbinden, bleibt Ihre eigene Post und ist mit <strong>Nur Sie</strong> markiert. Sie wird nur dann zu einem Team-Kanal, wenn Sie sie teilen.",
+      "Um eine E-Mail-Adresse umzubenennen oder ihr ein neues Passwort zu geben, wählen Sie <strong>Postfacheinstellungen öffnen</strong> oder öffnen Sie ihren Kanal und drücken Sie dann <strong>Bearbeiten</strong>. Nichts wird getrennt, und alles, was für die Adresse eingerichtet ist, bleibt unverändert.",
+      "Eine Adresse, die Sie nur für Clients verbunden haben, kann auch Ihr privates Postfach werden. Geben Sie sie unter <strong>E-Mail verbinden</strong> ein und wählen Sie <strong>Als mein privates Postfach nutzen</strong>. Nessie verwendet das bereits gespeicherte Passwort, und der Kanal in Clients bleibt, wie er ist."
     ]
   },
   "recovery": {

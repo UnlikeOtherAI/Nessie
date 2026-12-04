@@ -34,6 +34,7 @@ export {
   runEmailAccountCheckTool,
   runEmailAccountDisconnectTool,
   runEmailAccountListTool,
+  runEmailAccountUpdateTool,
 } from './pa-tools/email-accounts.js'
 export {
   runChannelArchiveTool,

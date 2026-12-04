@@ -224,7 +224,7 @@ const run = async () => {
   await snap('clients-menu')
 
   if (!prepareOnly) {
-    await exerciseRichOutbox({ prisma, model, scope, userId: me.user.id, token, agent, room, page, change,
+    await exerciseRichOutbox({ prisma, model, scope, userId: me.user.id, token, agent, room, page, change, snap,
       capture: smtpCapture })
     step('prepared a Documents picture and card, reviewed sharing, and sent both in the SMTP message')
   }

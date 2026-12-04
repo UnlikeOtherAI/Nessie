@@ -8,8 +8,9 @@ import { forecastCoverageGuard } from '../src/services/finance-forecast-admissio
 import { forecastCoverageFeasibility, forecastWilsonFeasible } from '../src/services/finance-forecast-admission/feasibility.js'
 import { at, fixture, refresh, cell, resultCell, assess, money, refusal } from './finance-forecast-admission.fixture.js'
 
-export function supportedFixture(origins = 26, invoices = 30, horizon: '7d' | '30d' | '90d' = '7d', block = 1) {
-  const f = fixture(origins, invoices), c = cell(f)
+export function supportedFixture(origins = 26, invoices = 30, horizon: '7d' | '30d' | '90d' = '7d', block = 1,
+  invoicesPerOrigin = invoices) {
+  const f = fixture(origins, invoices, invoicesPerOrigin), c = cell(f)
   Object.assign(f.protocol.dependence, { methodId: method.id, methodHash, blockHours: block * 168,
     minimumIndependentTimeBlocks: 8 })
   f.protocol.partitions.holdout.end = at(5000)
@@ -33,15 +34,15 @@ function emptyOrigin(f: ReturnType<typeof fixture>, origin: string) {
 }
 export function registerForecastFeasibilityCases() {
   test('a complete empty opening week contributes zero on the frozen grid without invented support', () => {
-    const f = supportedFixture(26, 200), origin = f.protocol.cells[0]!.origins[5]!
+    const f = supportedFixture(26, 200, '7d', 1, 16), origin = f.protocol.cells[0]!.origins[5]!
     emptyOrigin(f, origin); const output = resultCell(f)
     assert.deepEqual(output.point.reasons, [])
     assert.equal(output.metrics!.originCount, 26); assert.equal(output.metrics!.maeDenominator, 26)
     assert.equal(output.metrics!.invoiceCount, 200); assert.equal(output.metrics!.debtorCount, 30)
-    assert.equal(output.metrics!.absoluteErrorSums.contractual, '500000')
+    assert.equal(output.metrics!.absoluteErrorSums.contractual, '40000')
     assert.equal(output.metrics!.actualMinor, '0'); assert.equal(output.metrics!.supportPassed, true)
     assert.equal(output.intervalMetrics!.origins, 26); assert.equal(output.intervalMetrics!.coveredOrigins, 26)
-    assert.equal(output.intervalMetrics!.candidateScoreSumMinor, '1000000')
+    assert.equal(output.intervalMetrics!.candidateScoreSumMinor, '80000')
     assert.equal(output.statistics!.effectiveTimeBlocks, 26)
     const before = output.statistics!
     cell(f).population.exposure.reverse(); cell(f).labels.reverse(); cell(f).coverage.reverse()
@@ -140,27 +141,28 @@ export function registerForecastFeasibilityCases() {
   test('all horizons retain exact eight-block and stronger declared support floors and whole-week blocks', () => {
     for (const [horizon, block] of [['7d', 1], ['30d', 5], ['90d', 13]] as const) {
       for (const count of [8 * block - 1, 8 * block]) {
-        const f = supportedFixture(count, 30, horizon, block), stats = resultCell(f).statistics!
+        const f = supportedFixture(count, 30, horizon, block, 5), stats = resultCell(f).statistics!
         assert.equal(stats.status, count < 8 * block ? 'unavailable' : 'computed')
         assert.equal(stats.effectiveTimeBlocks, Math.floor(count / block))
         assert.equal(stats.paired === null, count < 8 * block)
         if (horizon !== '7d') assert.equal(stats.coverageFeasibility!.withinV1Limits, 'impossible')
       }
-      const stronger = supportedFixture(8 * block, 30, horizon, block)
+      const stronger = supportedFixture(8 * block, 30, horizon, block, 5)
       stronger.protocol.dependence.minimumIndependentTimeBlocks = 9; refresh(stronger)
       assert.ok(resultCell(stronger).statistics!.reasons.includes('insufficient_support'))
       for (const hours of [block * 168 - 1, (block - 1) * 168 || 1]) {
-        const f = supportedFixture(8 * block, 30, horizon, block)
+        const f = supportedFixture(8 * block, 30, horizon, block, 5)
         f.protocol.dependence.blockHours = hours; refresh(f)
-        assert.ok(resultCell(f).statistics!.reasons.includes('dependence_block_too_short'))
-        assert.equal(resultCell(f).statistics!.coverageFeasibility, null)
+        const stats = resultCell(f).statistics!
+        assert.ok(stats.reasons.includes('dependence_block_too_short'))
+        assert.equal(stats.coverageFeasibility, null)
       }
     }
   })
   test('exact 40-million-term budget is inclusive and one extra debtor is refused without fewer repetitions', () => {
     // Authored Maxis case: equality performs the full frozen 2,000 draws; overflow never resamples.
     for (const debtors of [50, 51]) {
-      const f = supportedFixture(400, debtors)
+      const f = supportedFixture(400, debtors, '7d', 1, 1)
       cell(f).population.exposure.forEach(x => { x.debtorRef = 'd' + x.invoiceId.slice(1) }); refresh(f)
       const stats = resultCell(f).statistics!
       assert.equal(stats.debtorCount, debtors)

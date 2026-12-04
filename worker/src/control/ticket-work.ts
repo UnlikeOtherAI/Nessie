@@ -10,8 +10,10 @@ import {
   recordTicketWorkActivity,
 } from '@nessie/executor-manage'
 import { TICKET_WORK_LIVE_STATUSES, TICKET_WORK_STARTED_ACK_TOPIC } from '@nessie/schemas'
-import { ensureTicketWorkThread, lockBoardResearchAgent, lockTicketColumn, lockTicketForWork,
-  ticketWorkThreadTitle } from '@nessie/team-admin'
+import {
+  ensureTicketWorkThread, lockBoardResearchAgent, lockTicketColumn, lockTicketForWork,
+  resolveTaskHomeBoard, ticketWorkThreadTitle,
+} from '@nessie/team-admin'
 
 import { endColumnIds } from './ticket-trigger-decision.js'
 import { describeWakeEvent, type WakeEventSource } from './ticket-work-events.js'
@@ -48,9 +50,9 @@ import { privateTicketWorkTarget } from './private-ticket-work-admission.js'
 
 /**
  * The target channel has to be where the agent still is: live and bound, and
- * still readable by the whole project audience — public, ordinary. A trigger
+ * still readable by the whole project audience â€” public, ordinary. A trigger
  * that lost it cannot work any ticket, so this is the trigger's health, not a
- * skip — the same classified failure a scheduled trigger records.
+ * skip â€” the same classified failure a scheduled trigger records.
  */
 export const assertTargetChannel = async (
   tx: Pick<Prisma.TransactionClient, 'channel'>,
@@ -90,6 +92,13 @@ const startTicketWork = async (
 ): Promise<TicketWorkSeamOutcome> => {
   const { trigger, task, event } = input
   await lockBoardResearchAgent(tx, trigger.agentId)
+  const active = await tx.agentTrigger.findFirst({
+    where: { id: trigger.id, retiredAt: null, enabled: true, status: 'active' },
+    select: { ticketEventsAfter: true, createdAt: true },
+  })
+  if (!active || (active.ticketEventsAfter && event.createdAt <= active.ticketEventsAfter)) {
+    return { outcome: 'refused', reason: 'no_longer_applies' }
+  }
   const unknownEffects = await tx.agentTicketWorkEffect.count({ where: { agentId: trigger.agentId,
     organizationId: trigger.organizationId, state: { in: ['dispatched', 'unknown'] } } })
   const rules = await tx.agentTrigger.findMany({ where: { agentId: trigger.agentId, type: 'ticket_changed',
@@ -115,24 +124,36 @@ const startTicketWork = async (
   const columnId = await lockTicketColumn(tx, task.id)
   const current = await tx.task.findUnique({
     where: { id: task.id }, select: {
-      assigneeAgentId: true, typeId: true,
+      assigneeAgentId: true, assignmentTriggerIds: true, typeId: true, assignmentRevision: true,
+      projectId: true, boardId: true,
       externalLink: { select: { localAgentAssignment: true, remoteAssigneeExternalId: true } },
     },
   })
-  if (event.eventType === 'assigned') {
+  const assignmentStart = event.eventType === 'assigned' || event.eventType === 'work_start_requested'
+  if (assignmentStart) {
     const row = await tx.taskEvent.findUnique({ where: { id: event.id }, select: { payload: true } })
-    const payload = row?.payload as { sourceLocalAssignment?: boolean; sourceAssigneeExternalId?: string | null } | null
+    const payload = row?.payload as {
+      assignmentRevision?: number
+      sourceLocalAssignment?: boolean
+      sourceAssigneeExternalId?: string | null
+    } | null
+    if ((payload?.assignmentRevision ?? 0) !== current?.assignmentRevision
+      || !current || (await resolveTaskHomeBoard(tx, current))?.id !== trigger.config.boardId) {
+      return { outcome: 'refused', reason: 'no_longer_applies' }
+    }
     if (payload?.sourceLocalAssignment === true
       && (!current?.externalLink?.localAgentAssignment
         || current.externalLink.remoteAssigneeExternalId !== payload.sourceAssigneeExternalId)) {
       return { outcome: 'refused', reason: 'no_longer_applies' }
     }
   }
-  const assigned = trigger.config.onAssignment && current?.assigneeAgentId === trigger.agentId
-    && (event.eventType === 'assigned' || event.eventType === 'created')
+  const binding = current?.assignmentTriggerIds
+  const matchesBinding = Array.isArray(binding) ? binding.includes(trigger.id) : active.createdAt <= event.createdAt
+  const assigned = matchesBinding && trigger.config.onAssignment && current?.assigneeAgentId === trigger.agentId
+    && (assignmentStart || (event.eventType === 'created' && current.assignmentRevision === 0))
   // A delayed assignment must never start the former assignee, even when
   // the ticket also happens to be in that trigger's pickup column.
-  if ((event.eventType === 'assigned' && !assigned)
+  if ((assignmentStart && !assigned)
     || (current?.assigneeAgentId && current.assigneeAgentId !== trigger.agentId)) {
     return { outcome: 'refused', reason: 'no_longer_applies' }
   }
@@ -304,8 +325,8 @@ const wakeTicketWork = async (
   if (!work || (!live && !input.machineLess)) return { outcome: 'refused', reason: 'no_longer_applies' }
   // Every lock before any write, in the one order ticket work takes them:
   // the ticket, then the thread's run slot,
-  // then the policy rows the wake reads, shared — so a suspension or an end
-  // waits for a resume that read its policy live (T5) — then the record: the
+  // then the policy rows the wake reads, shared â€” so a suspension or an end
+  // waits for a resume that read its policy live (T5) â€” then the record: the
   // order a pickup, a reminder's claim and a quiet wake's claim take them too,
   // so no two of them can wait on each other.
   await lockTicketForWork(tx, input.task.id)
@@ -353,7 +374,8 @@ const wakeTicketWork = async (
       by: event.by, eventType: 'work_resumed', reason: null, status: 'active', work,
     })
   }
-  await queueTicketWorkRun(tx, { work, trigger, event: described, deliveryId: input.deliveryId })
+  await queueTicketWorkRun(tx, { work, trigger, event: described, deliveryId: input.deliveryId,
+    deliveryTriggerId: input.deliveryTriggerId })
   return { outcome: 'woken', workId: work.id }
 }
 

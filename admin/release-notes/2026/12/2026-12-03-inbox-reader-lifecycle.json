@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Inbox settings show stopped readers",
+  "changes": [
+    "See why an Inbox reader stopped and open its trigger. Editing another reader or folder keeps the stopped trigger in place."
+  ]
+}

@@ -82,7 +82,7 @@
       "L’agent publie une carte indiquant combien de messages il a préparés. Appuyez sur <strong>Vérifier dans la Boîte d’envoi</strong>, ou ouvrez <strong>Clients</strong> › <strong>Boîte d’envoi</strong> › <strong>À vérifier</strong>.",
       "Ouvrez un message. Le message vient en premier, avec son destinataire et son expéditeur. En dessous, <strong>Pourquoi ce message</strong> indique pourquoi l’agent l’a choisi, ce qu’il a trouvé et les éléments de preuve.",
       "Vous avez fini avec une partie du raisonnement ? Appuyez sur son titre pour la replier. Elle reste repliée pour chaque message que vous ouvrez sur cet appareil ; appuyez de nouveau pour la déplier.",
-      "Dans un e-mail, choisissez sous <strong>De</strong> une boîte connectée que vous êtes autorisé à utiliser pour envoyer des messages. Modifiez ou ajoutez des adresses dans <strong>À</strong> et cliquez sur <strong>Cc</strong> pour envoyer une copie à d’autres personnes. Séparez les adresses par des virgules.",
+      "Dans un e-mail, choisissez sous <strong>De</strong> une boîte connectée que vous êtes autorisé à utiliser pour envoyer des messages. Modifiez ou ajoutez des adresses dans <strong>À</strong> et cliquez sur <strong>Cc</strong> pour envoyer une copie à d’autres personnes. Séparez les adresses par des virgules. Vous pouvez choisir votre boîte mail privée ici. Vous seul pouvez envoyer des messages depuis cette adresse.",
       "Modifiez l’objet ou le texte si vous le souhaitez. <strong>Annuler mes modifications</strong> rétablit la version de l’agent.",
       "Appuyez sur <strong>Envoyer l’e-mail</strong> ou <strong>Envoyer le SMS</strong>, ou sur <strong>Planifier…</strong> pour l’envoyer plus tard. Le message suivant s’ouvre."
     ],

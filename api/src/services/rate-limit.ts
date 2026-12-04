@@ -99,6 +99,8 @@ export class RateLimiter {
     private readonly logger: RateLimitLogger = consoleLogger,
     /** Fraction of hits that sweep expired rows; 1.0 makes cleanup deterministic in tests. */
     private readonly cleanupProbability: number = CLEANUP_PROBABILITY,
+    /** Unset in the server so all replicas use the PostgreSQL clock. */
+    private readonly clock?: () => number,
   ) {}
 
   /** This process's counters. See the note on `stats` for what they are not. */
@@ -124,7 +126,7 @@ export class RateLimiter {
     rules: Array<{ bucket: string; rule: RateLimitRule }>,
   ): Promise<RateLimitWindowSummary[] | null> {
     try {
-      return await summarizeRateLimitWindows(this.prisma, { rules })
+      return await summarizeRateLimitWindows(this.prisma, { rules, nowMs: this.clock?.() })
     } catch (error) {
       this.logger.error(
         `[rate-limit] window summary unavailable (ops health): ${String(error)}`,
@@ -148,12 +150,11 @@ export class RateLimiter {
   ): Promise<RateLimitDecision> {
     this.stats.checks += 1
     try {
-      // No `nowMs`: the window is floored from `NOW()` inside the statement, so
-      // every replica counts against the same row whatever its own clock says.
       const hit = await countRateLimitHit(this.prisma, {
         bucket,
         keyHash: rateLimitKeyHash(bucket, identity),
         rule,
+        nowMs: this.clock?.(),
       })
       // Housekeeping owns its own failure, outside the fail-open catch below.
       // A sweep that throws after the limiter already answered has allowed
@@ -202,7 +203,7 @@ export class RateLimiter {
   private async sweepExpired(bucket: string, rule: RateLimitRule): Promise<void> {
     if (Math.random() >= this.cleanupProbability) return
     try {
-      await pruneRateLimitWindows(this.prisma, { bucket, olderThanMs: rule.windowMs })
+      await pruneRateLimitWindows(this.prisma, { bucket, olderThanMs: rule.windowMs, nowMs: this.clock?.() })
     } catch (error) {
       this.logger.error(
         `[rate-limit] expired-window sweep failed (bucket=${bucket}); the limiter `

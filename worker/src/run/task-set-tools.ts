@@ -154,7 +154,9 @@ export const TASK_SET_TOOL_RUNNERS: Record<string, TaskSetRunner> = {
   },
   task_set_control: async (context, input) => {
     const { taskSetId, ...action } = SetId.merge(TaskSetActionSchema).parse(input)
-    await controlTaskSetForActor(modelDeps(context), context.actorContext, taskSetId, action)
+    await controlTaskSetForActor(modelDeps(context), context.actorContext, taskSetId, action, undefined, {
+      runId: context.run.id, agentId: context.agentId, toolCallId: context.toolCallId,
+    })
     return readSet(context, taskSetId)
   },
 }

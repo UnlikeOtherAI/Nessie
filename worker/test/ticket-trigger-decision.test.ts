@@ -74,6 +74,16 @@ const event = (eventType: TicketEventFacts['eventType'], over: Partial<TicketEve
 const work = (status: TicketWorkFacts['status'] = 'active', live = true): TicketWorkFacts =>
   ({ id: WORK, status, live })
 
+test('a one-shot ticket start requires the matching assignment and a board editor', () => {
+  const rule = trigger({ onAssignment: true })
+  const requested = event('work_start_requested', { assignedAgentId: AGENT })
+  assert.equal(decideTicketTrigger(requested, rule, null).kind, 'pickup')
+  assert.deepEqual(decideTicketTrigger({ ...requested, authorCanEditBoard: false }, rule, null),
+    { kind: 'skip', source: 'pickup', reason: 'not_board_editor' })
+  assert.equal(decideTicketTrigger({ ...requested, assignedAgentId: OTHER_AGENT }, rule, null).kind, 'ignore')
+  assert.equal(decideTicketTrigger(requested, rule, work()).kind, 'ignore')
+})
+
 test('a board editor\'s own move into a start-work column picks the ticket up', () => {
   assert.deepEqual(decideTicketTrigger(move(columns.inProgress), trigger(), null), {
     kind: 'pickup', source: 'pickup', wakeReason: 'pickup',

@@ -71,7 +71,7 @@ test('the target\'s run is claimed against the opener, unattended and threaded',
   })
 
   assert.deepEqual(fixture.runsCreated, [
-    { replyPlacement: 'thread', triggerMessageId: OPENER_ID },
+    { launchParentRunId: RUN_ID, replyPlacement: 'thread', triggerMessageId: OPENER_ID },
   ])
   // Two publications: the doorway on the run's own thread, and the opener on
   // the destination channel's lane.
@@ -89,8 +89,18 @@ test('in the requester’s own DM the target answers in the main chat', async ()
   })
 
   assert.deepEqual(fixture.runsCreated, [
-    { replyPlacement: 'channel', triggerMessageId: OPENER_ID },
+    { launchParentRunId: RUN_ID, replyPlacement: 'channel', triggerMessageId: OPENER_ID },
   ])
+})
+
+test('a busy target retains the calling run in its pending marker', async () => {
+  const fixture = makeFixture({ busy: true })
+  await runAgentConversationStartTool(fixture.context, {
+    agent: 'Researcher', channel: DESTINATION_CHANNEL_ID, message: 'Check the pricing page.',
+  })
+  assert.deepEqual(fixture.pendingParents, [RUN_ID])
+  assert.deepEqual(fixture.runsCreated, [])
+  assert.deepEqual(fixture.enqueuedKeys, [])
 })
 
 test('an unattended run may start a conversation', async () => {
@@ -125,6 +135,16 @@ test('a failing claim leaves no doorway and no conversation', async () => {
   // survived every failure below it as an empty unnamed conversation sitting in
   // the target agent's list with nothing in it and nobody working on it.
   assert.deepEqual(fixture.committedThreads, [])
+})
+
+test('an unverified parent leaves no conversation, doorway, or execution job', async () => {
+  const fixture = makeFixture({ parentVerified: false })
+  await assert.rejects(runAgentConversationStartTool(fixture.context, {
+    agent: 'Researcher', channel: DESTINATION_CHANNEL_ID, message: 'Check the pricing page.',
+  }), /INDEPENDENT_RUN_ADMISSION_REQUIRED/)
+  assert.deepEqual(fixture.committed, [])
+  assert.deepEqual(fixture.committedThreads, [])
+  assert.deepEqual(fixture.enqueuedKeys, [])
 })
 
 test('the target run is enqueued under a key the tool call owns', async () => {

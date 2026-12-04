@@ -219,7 +219,8 @@
       "Ha egy nem hozzárendelt csapatbeszélgetést veszel át, nyisd meg a hozzárendelt menüt, és válaszd a <strong>Hozzám rendelés</strong> lehetőséget.",
       "Írjon a <strong>Válasz</strong> alatti mezőbe, és nyomja meg a <strong>Küldés</strong> gombot. Mentett válasz beszúrásához írjon /-t. E-mailnél a <strong>Piszkozat MI-vel</strong> gomb egy első változatot ír, amelyet Ön szerkeszthet.",
       "Váltson a <strong>Jegyzet</strong> lapra, ha valamit csak a csapatának szeretne hagyni, és nyomja meg a <strong>Jegyzet hozzáadása</strong> gombot.",
-      "Amikor kész, nyomja meg a <strong>Lezárás</strong> gombot. Ha az ügyfélre vár, válassza a mellette lévő nyílból az <strong>Ügyfélre várunk</strong> lehetőséget."
+      "Amikor kész, nyomja meg a <strong>Lezárás</strong> gombot. Ha az ügyfélre vár, válassza a mellette lévő nyílból az <strong>Ügyfélre várunk</strong> lehetőséget.",
+      "Az Apple Messages for Business használatakor nyissa meg az ügyfél beszélgetését, és írja meg a válaszát. Ha egy kollégának küldés előtt ellenőriznie kell, készítse elő a kimenő üzenetek között."
     ],
     "after": [
       "Olyan üzenet, amely nem igényel választ, például egy köszönet, a menüjéből megjelölhető a <strong>Nincs szükség válaszra</strong> jelöléssel, így a beszélgetés nem számít többé várakozónak."

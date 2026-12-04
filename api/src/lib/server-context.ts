@@ -86,6 +86,19 @@ type MembershipRole = (typeof MEMBERSHIP_ROLES)[number]
  */
 export const createServerContext = () => {
   const config = loadConfig()
+  const authSecret = (() => {
+    if (config.auth.secret) return config.auth.secret
+    if (config.mode === 'local') {
+      // Local dev: generate a stable per-process secret with a warning
+      console.warn('[auth] NESSIE_AUTH_SECRET not set — using ephemeral secret (tokens will not survive restarts)')
+      return randomUUID()
+    }
+    throw new ServerConfigurationError(
+      'NESSIE_AUTH_SECRET is required for hosted/selfHosted modes.'
+        + ' Multi-instance deployments WILL fail without a shared persistent secret.',
+    )
+  })()
+
   if (!process.env.DATABASE_URL) {
     process.env.DATABASE_URL = config.database.url
   }
@@ -141,18 +154,6 @@ export const createServerContext = () => {
     process.env.WEB_ORIGIN,
   )
 
-  const authSecret = (() => {
-    if (config.auth.secret) return config.auth.secret
-    if (config.mode === 'local') {
-      // Local dev: generate a stable per-process secret with a warning
-      console.warn('[auth] NESSIE_AUTH_SECRET not set — using ephemeral secret (tokens will not survive restarts)')
-      return randomUUID()
-    }
-    throw new ServerConfigurationError(
-      'NESSIE_AUTH_SECRET is required for hosted/selfHosted modes.'
-        + ' Multi-instance deployments WILL fail without a shared persistent secret.',
-    )
-  })()
   const encryptionKeyRing = resolveEncryptionKeyRing(config, authSecret)
   const uoaAssuranceResolver = createUoaAssuranceResolver(prisma, encryptionKeyRing)
   const uoaReadDeps = { assuranceResolver: uoaAssuranceResolver }

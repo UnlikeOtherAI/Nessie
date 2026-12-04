@@ -3,6 +3,7 @@ import { generateKeyPairSync, randomUUID, verify } from 'node:crypto'
 import test from 'node:test'
 
 import { Prisma, PrismaClient } from '@prisma/client'
+import { recordRunAdmission } from '@nessie/db'
 
 import type { LedgerAttribution } from '../src/ledger.js'
 import { createLedgerIdentityService } from '../src/ledger-identity.js'
@@ -37,18 +38,20 @@ databaseTest('run billing origin survives replay and binds each child to its adm
       agentId: agent.id, threadId: thread.id, status: 'completed', createdAt,
     } })
     const enqueue = async (runId: string, subject = owner, agentOrigin = false, runThreadId = thread.id) => {
-      const job = await prisma.queueJob.create({ data: {
-        topic: 'run.execute', status: 'done', payload: {
-          runId, agentId: agent.id, threadId: runThreadId,
-          actorContext: { tenant: { organizationId: org.id, teamId: team.id },
-            actor: { actorType: 'agent', actorId: agent.id },
-            actionContext: agentOrigin ? { billingOrigin: { userId: randomUUID(), uoaIdentity: {
-              subject, organizationId: uoaOrgId, teamId: uoaTeamId, tokenVersion: 7,
-            } } } : { uoaIdentity: {
-              subject, organizationId: uoaOrgId, teamId: uoaTeamId, tokenVersion: 7,
-            } } },
-        },
-      } })
+      const payload = {
+        runId, agentId: agent.id, threadId: runThreadId,
+        actorContext: { tenant: { organizationId: org.id, teamId: team.id },
+          actor: { actorType: 'agent', actorId: agent.id },
+          actionContext: agentOrigin ? { billingOrigin: { userId: randomUUID(), uoaIdentity: {
+            subject, organizationId: uoaOrgId, teamId: uoaTeamId, tokenVersion: 7,
+          } } } : { uoaIdentity: {
+            subject, organizationId: uoaOrgId, teamId: uoaTeamId, tokenVersion: 7,
+          } } },
+      }
+      const job = await prisma.$transaction(async tx => {
+        await recordRunAdmission(tx, runId, false)
+        return tx.queueJob.create({ data: { topic: 'run.execute', status: 'done', payload } })
+      })
       jobIds.push(job.id)
     }
     await enqueue(root.id)
@@ -176,6 +179,7 @@ databaseTest('run billing origin survives replay and binds each child to its adm
       await tx.run.create({ data: {
         id: rolledBackRunId, agentId: agent.id, threadId: thread.id, status: 'completed',
       } })
+      await recordRunAdmission(tx, rolledBackRunId, false)
       await tx.queueJob.create({ data: { topic: 'run.execute', status: 'done', payload: {
         runId: rolledBackRunId, agentId: agent.id, threadId: thread.id,
         actorContext: { tenant: { organizationId: org.id, teamId: team.id },

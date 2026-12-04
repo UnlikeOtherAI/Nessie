@@ -6,12 +6,13 @@ import type {
   MailboxConnectionRecord,
   MailboxConnectionScope,
   MailboxDiscoveryResult,
-  MailboxTransportSecurity,
 } from '../../../lib/api-client'
-import { connectionAnchorId } from '../../../lib/connection-anchor'
 import { useCommsProviders } from '../../../facades/connections/hooks'
 import { useAuthorizeCommsConnection } from '../../../facades/connections/authorization'
-import { useConnectMailbox, useDiscoverMailbox } from '../../../facades/mailbox-connections/hooks'
+import {
+  useAdoptClientsMailbox, useConnectMailbox, useDiscoverMailbox,
+} from '../../../facades/mailbox-connections/hooks'
+import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import {
   commsOAuthProvider,
   failingLeg,
@@ -22,6 +23,7 @@ import {
   mailboxConnectionDiagnosis,
   mailboxErrorCode,
   mailboxErrorMessage,
+  existingMailboxPath,
   mailboxTechnicalDetails,
   nextMailboxOnboardingStep,
   nextStepAfterConnectFailure,
@@ -29,6 +31,10 @@ import {
   type MailboxLeg,
   type MailboxOnboardingStep,
 } from './mailbox-onboarding'
+import {
+  createFormValues, discoveryKey, portFields, securityFields,
+  type DiscoveryCacheEntry, type DiscoveryInFlight, type FormValues,
+} from './mailbox-connection-form-values'
 
 export type MailboxConnectionFormProps = {
   scope: MailboxConnectionScope
@@ -41,6 +47,8 @@ export type MailboxConnectionFormProps = {
    * is a success, not a cancel.
    */
   onConnected?: (connection: MailboxConnectionRecord) => void
+  /** What the doorway was on its way to do, as a query for the existing account's page (Team: the share review). */
+  existingQuery?: string | undefined
   /** Opens straight onto the address step, for a flow chosen in another dialog. */
   googleReturnTo?: string | undefined
   initialProvider?: 'icloud'
@@ -50,96 +58,20 @@ export type MailboxConnectionFormProps = {
 }
 
 /**
- * Ports and transports are strings, and they start empty.
- *
- * Empty has to be expressible, because the route treats a present field as an
- * instruction: a port input defaulted to 993 posts 993, the server cannot tell
- * that from a chosen value, and the sweep it would otherwise have run never
- * happens. That is not hypothetical — the browser suite caught exactly this,
- * with the leg step posting a 587 nobody had typed.
- *
- * So blank means "work it out" on every screen, the advanced form included.
- * That also makes the advanced form a genuine superset rather than an
- * alternative: somebody who knows only their hostname can give just that.
- */
-type FormValues = {
-  address: string
-  imapHost: string
-  imapPort: string
-  imapSecurity: MailboxTransportSecurity | ''
-  label: string
-  password: string
-  server: string
-  smtpHost: string
-  smtpPort: string
-  smtpSecurity: MailboxTransportSecurity | ''
-  teamId: string
-  username: string
-}
-
-type DiscoveryCacheEntry = {
-  key: string
-  result: MailboxDiscoveryResult
-}
-
-type DiscoveryInFlight = {
-  key: string
-  promise: Promise<MailboxDiscoveryResult | null>
-}
-
-const createFormValues = (teamId = ''): FormValues => ({
-  address: '',
-  imapHost: '',
-  imapPort: '',
-  imapSecurity: '',
-  label: '',
-  password: '',
-  server: '',
-  smtpHost: '',
-  smtpPort: '',
-  smtpSecurity: '',
-  teamId,
-  username: '',
-})
-
-/** A port the server should honour, or nothing at all — never a placeholder. */
-const statedPort = (value: string): number | undefined => {
-  const port = Number(value.trim())
-  return Number.isInteger(port) && port > 0 && port <= 65_535 ? port : undefined
-}
-
-/** Present only when the person typed a usable port, so blank stays blank. */
-const portFields = (leg: MailboxLeg, value: string) => {
-  const port = statedPort(value)
-  if (port === undefined) return {}
-  return leg === 'imap' ? { imapPort: port } : { smtpPort: port }
-}
-
-/** Same rule for the transport: "Automatic" is the absence of an instruction. */
-const securityFields = (leg: MailboxLeg, value: MailboxTransportSecurity | '') => {
-  if (!value) return {}
-  return leg === 'imap' ? { imapSecurity: value } : { smtpSecurity: value }
-}
-
-const discoveryKey = (input: {
-  address: string
-  scope: MailboxConnectionScope
-  teamId?: string
-}): string => [input.address, input.scope, input.teamId ?? ''].join('|')
-
-/**
  * One address-first entry point, parameterised by connection scope. Discovery
  * decides where credentials may go; this component never promotes an inferred
  * host to a password form on its own.
  */
 export const useMailboxConnection = ({
   scope, clientsOnly = false, teamId: namedTeamId, onConnected, onClose, initialProvider, googleReturnTo,
-  startOpen = false,
+  existingQuery, startOpen = false,
 }: MailboxConnectionFormProps) => {
   const { t } = useTranslation('mailConnections')
   const connect = useConnectMailbox()
+  const adopt = useAdoptClientsMailbox()
   const { mutateAsync: discoverMailbox } = useDiscoverMailbox()
   const authorization = useAuthorizeCommsConnection()
+  const openRoute = useOpenRoute()
   const commsProviders = useCommsProviders()
   const [open, setOpenState] = useState(startOpen)
   const setOpen = useCallback((next: boolean) => {
@@ -468,14 +400,29 @@ export const useMailboxConnection = ({
     })
   }
 
-  const revealExisting = () => {
-    const id = discovery?.existingConnection?.id
+  /**
+   * "Open existing" opens the account. It used to scroll to an anchor that only
+   * the account's own page carries, so from chat, Clients and settings alike it
+   * closed the dialog and showed nothing.
+   */
+  const openExisting = () => {
+    const existing = discovery?.existingConnection
     close()
-    if (id) {
-      window.requestAnimationFrame(() => {
-        document.getElementById(connectionAnchorId(id))?.scrollIntoView({ block: 'center' })
-      })
-    }
+    if (existing) void openRoute(existingMailboxPath(existing) + (existingQuery ?? ''))
+  }
+
+  /** Their own Clients-only address becomes their private mailbox too, and the flow goes on as a connect does. */
+  const adoptExisting = () => {
+    const existing = discovery?.existingConnection
+    if (!existing?.adoptable) return
+    clearFeedback()
+    adopt.mutate(existing.id, {
+      onError: (cause) => failWith(cause, t('setup.adoptFailed')),
+      onSuccess: (connection) => {
+        onConnected?.(connection)
+        close()
+      },
+    })
   }
 
   const showManual = () => {
@@ -511,8 +458,8 @@ export const useMailboxConnection = ({
     beginOAuth, clearError, close, connect, connectMailbox, continueFromAddress,
     continueWithDiscovery, diagnosis, discovery, emailInput, error, form, helpOpen,
     isDiscovering, isSubmittingDiscovery: isSubmittingDiscovery || authorization.isPending,
-    legToFix, notice, open, providerAvailability,
-    returnToAddress, revealExisting, screen, set, setHelpOpen, setNotice, setOpen,
+    legToFix, notice, open, providerAvailability, adoptExisting, isAdopting: adopt.isPending,
+    openExisting, returnToAddress, screen, set, setHelpOpen, setNotice, setOpen,
     showManual, t, technicalDetails
   }
 }

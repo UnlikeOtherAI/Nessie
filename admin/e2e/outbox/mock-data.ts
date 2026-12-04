@@ -47,7 +47,9 @@ type Draft = Omit<OutboxItem, 'agent' | 'agentMessage' | 'canChange' | 'canSend'
   | 'requestId' | 'requestTitle' | 'revision' | 'rewritten' | 'status'>
   & Partial<Pick<OutboxItem, 'rewritten' | 'status'>> & { id: keyof typeof ID; requestId: keyof typeof ID }
 
-const FROM = { email: 'sales@rush.example', sms: '+44 7700 900100 · Rush Brewery' }
+const FROM: Record<OutboxItem['channel'], string> = {
+  apple_business: 'Rush Brewery', email: 'sales@rush.example', sms: '+44 7700 900100 · Rush Brewery',
+}
 
 const item = ({ id, requestId, ...draft }: Draft): OutboxItem => ({
   rewritten: false, status: 'to_review', ...draft, agent: AGENT, agentMessage: draft.message, canChange: true,

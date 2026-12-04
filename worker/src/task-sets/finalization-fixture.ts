@@ -1,9 +1,28 @@
 import { randomUUID } from 'node:crypto'
 import { Readable } from 'node:stream'
 import type { TestContext } from 'node:test'
-import { Prisma, PrismaClient } from '@prisma/client'
+import { Prisma, PrismaClient, type TaskSet } from '@prisma/client'
+import { AuthorizedActionContextSchema } from '@nessie/schemas'
+import { auditTaskSetMutation, recordManualStartDelivery } from '@nessie/team-admin'
 import type { FileService } from '@nessie/runtime'
 import type { ExecutionDependencies } from '../run/execute/types.js'
+
+/** Record the same owner and processor snapshot as a human start. */
+export const seedCompletedTaskSetStart = async (prisma: PrismaClient, set: TaskSet, teamId: string) => {
+  const actor = AuthorizedActionContextSchema.parse({
+    actor: { actorType: 'user', actorId: set.ownerUserId, roles: ['owner'] },
+    tenant: { organizationId: set.organizationId, teamId },
+    actionContext: { requestId: randomUUID() },
+  })
+  await prisma.$transaction(async tx => {
+    const delivery = await recordManualStartDelivery(tx, actor, { agentId: set.executionAgentId }, {
+      kind: 'task_set_start', subjectId: set.id, actionKey: actor.actionContext.requestId,
+      binding: { processor: set.processor, processorPin: set.processorPin },
+    })
+    await auditTaskSetMutation(tx, actor, set.id, 'start', delivery.triggerDeliveryId,
+      { launchRevision: set.revision })
+  })
+}
 
 export const taskSetFinalizationFixture = async (t: TestContext, count = 1) => {
   const prisma = new PrismaClient()
@@ -14,6 +33,9 @@ export const taskSetFinalizationFixture = async (t: TestContext, count = 1) => {
     await prisma.$executeRaw(Prisma.sql`DELETE FROM queue_jobs WHERE payload->>'taskSetId' IN
       (SELECT id::text FROM task_sets WHERE organization_id = ${org.id}::uuid)`)
     await prisma.taskSet.deleteMany({ where: { organizationId: org.id } })
+    await prisma.agent.updateMany({ where: { organizationId: org.id, localInferenceBindingId: { not: null } },
+      data: { localInferenceBindingId: null } })
+    await prisma.agentLocalInferenceBinding.deleteMany({ where: { organizationId: org.id } })
     await prisma.organization.delete({ where: { id: org.id } })
     await prisma.user.delete({ where: { id: user.id } })
     await prisma.$disconnect()

@@ -30,6 +30,7 @@ jobs:
   linux-desktop:
     name: Linux Desktop Bundle
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -109,7 +110,9 @@ jobs:
   windows-native:
     name: Windows Native
     runs-on: windows-latest
+    timeout-minutes: 180
     env:
+      CARGO_INCREMENTAL: "0"
       WIX_VERSION: "5.0.2"
     steps:
       - name: Checkout
@@ -164,22 +167,19 @@ jobs:
         if: steps.scope.outputs.windows_native == '1'
         uses: actions/cache@v4
         with:
+          # Cache crate sources only (~250 MB). Five Rust target/ trees reached
+          # 5.3 GB per branch and evicted shared Turbo caches from the 10 GB pool.
           path: |
             ~/.cargo/registry
             ~/.cargo/git
-            desktop/src-tauri/target
-            executor/native/target
-            executor/service-windows/target
-            executor/tray-windows/src-tauri/target
-            executor/hyperv-bridge/target
           key: >-
-            windows-native-cargo-${{ hashFiles(
+            windows-native-cargo-deps-v1-${{ hashFiles(
               'desktop/src-tauri/Cargo.lock',
               'executor/native/Cargo.lock',
               'executor/service-windows/Cargo.lock',
               'executor/hyperv-bridge/Cargo.lock',
               'executor/tray-windows/src-tauri/Cargo.lock') }}
-          restore-keys: windows-native-cargo-
+          restore-keys: windows-native-cargo-deps-v1-
 
       - name: Install dependencies
         if: steps.scope.outputs.windows_native == '1'
@@ -214,6 +214,8 @@ jobs:
       - name: Test desktop Rust crate
         if: steps.scope.outputs.windows_native == '1'
         shell: pwsh
+        env:
+          CARGO_TARGET_DIR: ${{ runner.temp }}\cargo-test-target
         run: |
           cargo test --manifest-path desktop/src-tauri/Cargo.toml
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -221,6 +223,8 @@ jobs:
       - name: Test executor native helper crate
         if: steps.scope.outputs.windows_native == '1'
         shell: pwsh
+        env:
+          CARGO_TARGET_DIR: ${{ runner.temp }}\cargo-test-target
         run: |
           cargo test --manifest-path executor/native/Cargo.toml
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -228,6 +232,8 @@ jobs:
       - name: Test Windows provenance crate
         if: steps.scope.outputs.windows_native == '1'
         shell: pwsh
+        env:
+          CARGO_TARGET_DIR: ${{ runner.temp }}\cargo-test-target
         run: |
           cargo test --manifest-path executor/windows-provenance/Cargo.toml
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -235,6 +241,8 @@ jobs:
       - name: Test shared Windows executor runtime
         if: steps.scope.outputs.windows_native == '1'
         shell: pwsh
+        env:
+          CARGO_TARGET_DIR: ${{ runner.temp }}\cargo-test-target
         run: |
           cargo test --manifest-path executor/windows-common/Cargo.toml
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -242,6 +250,8 @@ jobs:
       - name: Test executor service crate
         if: steps.scope.outputs.windows_native == '1'
         shell: pwsh
+        env:
+          CARGO_TARGET_DIR: ${{ runner.temp }}\cargo-test-target
         run: |
           # Custody tests hold and watch the shared parent of their temporary directories.
           # Other tests changing an ACL there can invalidate those held proofs.
@@ -251,6 +261,8 @@ jobs:
       - name: Test Hyper-V bridge crate
         if: steps.scope.outputs.windows_native == '1'
         shell: pwsh
+        env:
+          CARGO_TARGET_DIR: ${{ runner.temp }}\cargo-test-target
         run: |
           cargo test --manifest-path executor/hyperv-bridge/Cargo.toml
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -258,6 +270,8 @@ jobs:
       - name: Test executor tray crate
         if: steps.scope.outputs.windows_native == '1'
         shell: pwsh
+        env:
+          CARGO_TARGET_DIR: ${{ runner.temp }}\cargo-test-target
         run: |
           cargo test --manifest-path executor/tray-windows/src-tauri/Cargo.toml
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

@@ -30,6 +30,9 @@ type MailboxDiscoveryResolutionProps = {
   onClose: () => void
   onConfirmProvider: () => void
   onConnect: (event: FormEvent<HTMLFormElement>) => void
+  /** A Clients-only address of the person's own is being taken as their private mailbox. */
+  adopting: boolean
+  onAdopt: () => void
   onExisting: () => void
   onLabelChange: (value: string) => void
   onManual: () => void
@@ -86,12 +89,14 @@ const AppPasswordGuidance = ({ result }: { result: MailboxDiscoveryResult }) => 
 
 export const MailboxDiscoveryResolution = ({
   address,
+  adopting,
   error,
   googleAppPassword = false,
   label,
   onBack,
   onClose,
   onConfirmProvider,
+  onAdopt,
   onConnect,
   onExisting,
   onLabelChange,
@@ -109,16 +114,31 @@ export const MailboxDiscoveryResolution = ({
   const { t: commonT } = useTranslation('common')
   const [passwordError, setPasswordError] = useState('')
   if (screen === 'existing') {
+    // Their own address, connected for Clients only: it becomes their private mailbox here, with
+    // nothing to type. Any other existing account is opened.
+    const adoptable = result?.existingConnection?.adoptable === true
     return (
       <div className="grid gap-5 text-center">
-        <p className="text-[color:var(--tx)]">{t('setup.existing')}</p>
+        <p className="text-[color:var(--tx)]">{t(adoptable ? 'setup.adoptLead' : 'setup.existing')}</p>
+        {/* A private account is already its owner's assistant's to work in; nothing more needs connecting. */}
+        {adoptable ? <p className="text-sm text-[color:var(--tx2)]">{t('setup.adoptHelp')}</p>
+          : scope === 'user'
+            ? <p className="text-sm text-[color:var(--tx2)]">{t('setup.existingAssistant')}</p> : null}
+        {adoptable ? <FormError>{error}</FormError> : null}
         <div className="flex justify-center gap-2">
           <button className="admin-button admin-button-secondary" onClick={onClose} type="button">
             {t('setup.cancel')}
           </button>
-          <button className="admin-button admin-button-primary" onClick={onExisting} type="button">
-            {t('setup.openExisting')}
-          </button>
+          {adoptable ? (
+            <button className="admin-button admin-button-primary" data-testid="mailbox-adopt" disabled={adopting}
+              onClick={onAdopt} type="button">
+              {t('setup.adoptAction')}
+            </button>
+          ) : (
+            <button className="admin-button admin-button-primary" onClick={onExisting} type="button">
+              {t('setup.openExisting')}
+            </button>
+          )}
         </div>
       </div>
     )

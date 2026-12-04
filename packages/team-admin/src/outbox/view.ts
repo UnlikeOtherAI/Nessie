@@ -1,3 +1,4 @@
+import { OutboxChannelSchema } from '@nessie/schemas'
 import {
   DEFAULT_SALES_STAGES, SalesStageListSchema,
   OutboxEvidenceSchema,
@@ -51,7 +52,7 @@ export const outboxItemView = (
     audiences?: OutboxSenderAudiences },
 ): OutboxItem => {
   const fromAudience = input.audiences?.get(row.emailSenderEndpointId ?? row.endpointId)
-  const channel = row.channel === 'sms' ? 'sms' : 'email'
+  const channel = OutboxChannelSchema.parse(row.channel)
   const trackingDisabledBy = outboxTrackingDisabledBy(row.endpoint.team.outboxTrackingEnabled)
   const sentBack = mark(row.sentBackAt, row.sentBackByUserId, input.names)
   const relationship = row.salesRelationship
@@ -95,6 +96,8 @@ export const outboxItemView = (
       trackingDisabledBy,
       pixelIssued: Boolean(row.pixelToken),
       ...(row.firstOpenedAt ? { firstOpenedAt: iso(row.firstOpenedAt) } : {}),
+    } : {}),
+    ...(channel === 'email' || channel === 'apple_business' ? {
       deliveryReport: OutboxItemSchema.shape.deliveryReport.parse(row.deliveryReport ?? undefined),
     } : {}),
     agentMessage: row.agentBody === null ? null : { ...(channel === 'email' ? { subject: row.agentSubject ?? '' } : {}), body: row.agentBody },

@@ -36,6 +36,12 @@ dbTest('Board Settings opens a private Project Manager brief without editing rul
   assert.match(messages[0]!.content, /Opening this conversation does not request a configuration change/)
   const runs = await prisma.run.findMany({ where: { threadId: home.threadId } })
   assert.equal(runs.length, 1)
+  assert.ok(runs[0]?.triggerDeliveryId)
+  const receipt = await prisma.agentTriggerDelivery.findUniqueOrThrow({
+    where: { id: runs[0].triggerDeliveryId }, include: { trigger: true },
+  })
+  assert.equal(receipt.source, 'explicit_human_start')
+  assert.equal(receipt.trigger.enabled, false)
   const job = await prisma.queueJob.findFirstOrThrow({
     where: { payload: { path: ['runId'], equals: runs[0]!.id } },
   })
