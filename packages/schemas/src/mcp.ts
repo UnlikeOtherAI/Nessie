@@ -253,6 +253,7 @@ export type McpFirstPartyProvider = z.infer<typeof McpFirstPartyProviderSchema>
  * Nessie's app manifest (`@nessie/nessie-apps`), which a test holds equal.
  */
 export const DEEPCRM_CATALOG_ID = 'b0c7e6d2-7e2a-4f1a-9c3e-000000000003'
+export const SHOPIFY_ADMIN_TOKEN_URL = 'https://{store}.myshopify.com/admin/oauth/access_token'
 export const SHOPIFY_ADMIN_CATALOG_ID = '15c8ce94-3c9b-42a0-9edc-258acbf35197'
 export const XERO_CATALOG_ID = 'b0c7e6d2-7e2a-4f1a-9c3e-000000000004'
 export const ODOO_CATALOG_ID = 'b0c7e6d2-7e2a-4f1a-9c3e-000000000005'

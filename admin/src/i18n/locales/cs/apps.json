@@ -675,6 +675,7 @@
     "saving": "Ukládá se…"
   },
   "shopifyAdmin": {
+    "credentials": "Zadejte ID klienta a tajný klíč klienta z nastavení vaší aplikace v Shopify Dev Dashboard.",
     "setup": "V Shopify Dev Dashboard vydejte aplikaci své organizace s potřebnými oprávněními a nainstalujte ji do obchodu."
   },
   "stripeApi": {

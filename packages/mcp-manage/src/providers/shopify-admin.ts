@@ -1,4 +1,4 @@
-import { Kind, parse, type DocumentNode } from 'graphql'
+import { Kind, parse, type DocumentNode, type FieldNode, type SelectionSetNode } from 'graphql'
 import { z } from 'zod/v4'
 import { connectionFieldSetOf, openSealedConnection } from '../connection-fields.js'
 import type { FirstPartyCall } from '../first-party-providers.js'
@@ -26,6 +26,37 @@ async function request(connection: FirstPartyCall, document: string, variables?:
   })
 }
 
+// Match the fields the caller selected to the response keys, including aliases and named fragments.
+function mutationHasErrors(document: DocumentNode, selection: SelectionSetNode, data: Record<string, unknown>) {
+  const fragments = new Map(document.definitions.flatMap(d => d.kind === Kind.FRAGMENT_DEFINITION
+    ? [[d.name.value, d.selectionSet] as const] : []))
+  const fieldsOf = (root: SelectionSetNode): FieldNode[] => {
+    const fields: FieldNode[] = []
+    const seen = new Set<SelectionSetNode>()
+    const pending = [root]
+    while (pending.length) {
+      const set = pending.pop()!
+      if (seen.has(set)) continue
+      seen.add(set)
+      for (const node of set.selections) {
+        if (node.kind === Kind.FIELD) fields.push(node)
+        else {
+          const nested = node.kind === Kind.INLINE_FRAGMENT ? node.selectionSet : fragments.get(node.name.value)
+          if (nested) pending.push(nested)
+        }
+      }
+    }
+    return fields
+  }
+  return fieldsOf(selection).some(root => {
+    const payload = data[root.alias?.value ?? root.name.value]
+    return record(payload) && !!root.selectionSet && fieldsOf(root.selectionSet).some(field => {
+      const errors = payload[field.alias?.value ?? field.name.value]
+      return field.name.value === 'userErrors' && Array.isArray(errors) && errors.length > 0
+    })
+  })
+}
+
 async function execute(kind: 'query' | 'mutation', document: string,
   variables: Record<string, unknown> | undefined, connection: FirstPartyCall) {
   let parsed: DocumentNode
@@ -44,8 +75,7 @@ async function execute(kind: 'query' | 'mutation', document: string,
   // Keep partial data and Shopify's field-level diagnostics together. A mutation may have partially succeeded.
   if (Array.isArray(response.errors) && response.errors.length > 0) return { ...result, success: false }
   if (!record(response.data)) return invalid('Shopify returned no operation data.')
-  if (kind === 'mutation' && Object.values(response.data).some(payload =>
-    record(payload) && Array.isArray(payload.userErrors) && payload.userErrors.length > 0)) {
+  if (kind === 'mutation' && mutationHasErrors(parsed, op.selectionSet, response.data)) {
     return { ...result, success: false }
   }
   return result
@@ -59,6 +89,6 @@ export const shopifyAdminOperations = [
     'Run one Shopify Admin GraphQL query. Use introspection to discover types and fields. Page through connections with cursors.',
     'read', input, (a, c) => execute('query', a.document, a.variables, c)),
   operation('admin_mutation', 'Change the Shopify store',
-    'Run one Shopify Admin GraphQL mutation after approval. Select userErrors { field message } without an alias where available. Read the returned record to verify a change before retrying.',
+    'Run one Shopify Admin GraphQL mutation after approval. Select userErrors { field message } where available. Read the returned record to verify a change before retrying.',
     'write', input, (a, c) => execute('mutation', a.document, a.variables, c)),
 ]

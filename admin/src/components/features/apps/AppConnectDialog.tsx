@@ -9,7 +9,7 @@ import { KeyValueList } from '../../shared/KeyValueList'
 import {
   connectAuthExpectation,
   connectAuthType,
-  connectPublisherLine,
+  connectPublisherLine, ownClientInstructions,
 } from './app-connect-copy'
 import {
   canShareAppConnectionKey,
@@ -221,8 +221,7 @@ export const AppConnectDialog = ({
                 : phase === 'needs_secret'
                   ? appText('connect.keyRequired', { name: app.displayName })
                   : phase === 'needs_client'
-                    ? appText(connect.state.serviceAccount ? 'ownClient.serviceAccountDetail' : 'ownClient.detail',
-                      { app: app.displayName })
+                    ? ownClientInstructions(app.id, connect.state.serviceAccount, app.displayName)
                     : authExpectation}
             </p>
             {phase === 'needs_client' ? (

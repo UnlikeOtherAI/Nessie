@@ -47,7 +47,7 @@ export const connectAuthExpectation = (app: AppSummaryRecord): string => {
   if (!catalogueStatesAuth(app)) {
     return appText('connect.askSignIn', { publisher: app.vendor ?? app.displayName })
   }
-  if (app.id === SHOPIFY_ADMIN_CATALOG_ID) return appText('ownClient.serviceAccountDetail', { app: app.displayName })
+  if (app.id === SHOPIFY_ADMIN_CATALOG_ID) return appText('shopifyAdmin.credentials')
   if (app.authMethod === 'oauth2') return appText('connect.oauthSignIn', { name: app.displayName })
   if (app.authMethod === 'none') return appText('connect.noSignInNeeded')
   return appText('connect.needsApiKey', { name: app.displayName })
@@ -60,3 +60,7 @@ export const connectAuthType = (app: AppSummaryRecord): string => {
   if (app.authMethod === 'none') return appText('connect.noAuth')
   return appText('connect.keyNeeded')
 }
+
+export const ownClientInstructions = (appId: string | undefined | null, serviceAccount: boolean | undefined,
+  app: string): string => appId === SHOPIFY_ADMIN_CATALOG_ID ? appText('shopifyAdmin.credentials')
+    : appText(serviceAccount ? 'ownClient.serviceAccountDetail' : 'ownClient.detail', { app })
