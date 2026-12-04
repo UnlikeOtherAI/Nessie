@@ -188,10 +188,9 @@
         "Jaga dokumenti või faili inimesega, kellel pole Nessie kontot. Saad jagada meeskonna või projekti dokumenti, mida saad avada ja muuta, või enda dokumenti jaotisest <strong>Minu dokumendid</strong>, kui sinu meeskond lubab lingiga jagamist. Tundlikke dokumente ja agendile privaatseid dokumente ei saa nii jagada."
       ],
       "steps": [
-        "Ava dokumendi menüü jaotises <strong>Dokumendid</strong> ja vali <strong>Jagamine…</strong>.",
-        "Lülita sisse <strong>Igaüks, kellel on link, saab vaadata</strong>.",
-        "Vajuta <strong>Kopeeri</strong> ja saada link. Adressaat näeb olenevalt failitüübist eelvaadet või allalaadimist.",
-        "Et link lakkaks toimimast, mine tagasi jaotisse <strong>Jagamine…</strong> ja lülita välja <strong>Igaüks, kellel on link, saab vaadata</strong>. Kes linki juba omab, ei saa seda enam avada."
+        "Tehke dokumentides või agendi failide hulgas failil paremklõps ja valige Jaga.",
+        "Piirake allalaadimiste arvu (vaikimisi kolm), määrake tähtaeg või lubage juurdepääs kõigile lingi omanikele või ühele saajale. Üks saaja peab sisestama e-postiga saadetud koodi. Link aegub tund pärast esimest allalaadimist.",
+        "Looge link ja kopeerige see või saatke e-postiga. Saaja avab lehe ja valib Laadi alla. Jagamise saate lõpetada samas aknas."
       ],
       "after": [
         "Link võib näidata dokumendi hilisemaid versioone. See lakkab avanemast, kui dokument arhiveeritakse, kustutatakse või tundlikuks märgitakse. Dokumendi teise meeskonda liigutamine tühistab lingi.",

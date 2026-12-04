@@ -7,6 +7,7 @@ import MarkdownIt from 'markdown-it'
 
 export const publicLinkPageInclude = {
   ...pageInclude,
+  coreDocumentFor: { select: { pageId: true } },
   space: { include: { members: { select: { userId: true, agentId: true } } } },
   _count: { select: { versions: { where: { OR: [
     { basisScopes: { some: {} } }, { disclosureSources: { some: {} } },
@@ -33,7 +34,7 @@ type SharedContent = {
 
 /** Follow the same current-version projection as the document reader, with no source scopes. */
 export const readPublicDocumentContent = async (
-  db: Prisma.TransactionClient, row: PublicLinkPage,
+  db: Prisma.TransactionClient, row: PublicLinkPage, download = false,
 ): Promise<SharedContent | null> => {
   const page = publicDocumentProjection(row)
   const version = page?.latestVersion
@@ -45,7 +46,7 @@ export const readPublicDocumentContent = async (
   if (page.kind === 'file' && !attachment) return null
   const { title, updatedAt } = page
   const sizeBytes = attachment?.sizeBytes.toString() ?? null
-  if (!attachment || isMarkdownAttachment(attachment)) {
+  if (!attachment || (!download && isMarkdownAttachment(attachment))) {
     if (version.body === null && (version.bodyRef || attachment)) return null
     return { view: { title, updatedAt, viewer: 'markdown', mime: null, sizeBytes },
       markdown: version.body ?? '', attachment: null }
@@ -68,7 +69,10 @@ const attachmentSource = /^\/api\/(?:attachments\/([^/]+)|knowledge-base\/attach
 const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i
 
 /** Use the same parsed images for the public Markdown and for byte admission. */
-export const projectSharedMarkdown = (body: string, token: string): {
+export const projectSharedMarkdown = (
+  body: string, token: string,
+  imagePath = (id: string): string | null => DOCUMENT_PUBLIC_LINK_PATHS.attachment(token, id),
+): {
   markdown: string; attachmentIds: Set<string>
 } => {
   const normalized = htmlBlock.test(body) ? htmlToMarkdown(body) : body
@@ -83,7 +87,9 @@ export const projectSharedMarkdown = (body: string, token: string): {
         const id = (match?.[1] ?? match?.[2])?.toLowerCase()
         if (id && uuid.test(id)) {
           attachmentIds.add(id)
-          inline.attrSet('src', DOCUMENT_PUBLIC_LINK_PATHS.attachment(token, id))
+          const path = imagePath(id)
+          if (path) inline.attrSet('src', path)
+          else inline.type = 'text'
         } else {
           inline.type = 'text'
         }

@@ -188,10 +188,9 @@
         "Ndani një dokument ose skedar me dikë që nuk ka llogari Nessie. Mund të ndani një dokument ekipi ose projekti që mund ta hapni dhe ta redaktoni, ose një dokument që zotëroni te <strong>Dokumentet e mia</strong>, nëse ekipi juaj lejon ndarjen me lidhje. Dokumentet e ndjeshme dhe dokumentet private për një agjent nuk mund të ndahen në këtë mënyrë."
       ],
       "steps": [
-        "Hapni menunë e dokumentit te <strong>Dokumentet</strong> dhe zgjidhni <strong>Ndarja…</strong>.",
-        "Aktivizoni <strong>Kushdo me lidhjen mund të shikojë</strong>.",
-        "Shtypni <strong>Kopjo</strong> dhe dërgoni lidhjen. Marrësi sheh një pamje paraprake ose një shkarkim, në varësi të llojit të skedarit.",
-        "Për ta bërë të njëjtën lidhje të mos hapet më, kthehuni te <strong>Ndarja…</strong> dhe çaktivizoni <strong>Kushdo me lidhjen mund të shikojë</strong>. Kushdo që e ka tashmë lidhjen nuk mund ta hapë më."
+        "Te Dokumentet ose te skedarët e një agjenti, kliko me të djathtën mbi skedarin dhe zgjidh Ndaj.",
+        "Kufizo numrin e shkarkimeve (tre si parazgjedhje), cakto afatin ose lejo qasje për këdo me lidhjen ose për një marrës të vetëm. Marrësit i duhet kodi i dërguar me email. Lidhja skadon një orë pas shkarkimit të parë.",
+        "Krijo lidhjen dhe kopjoje ose dërgoje me email. Marrësi hap faqen dhe zgjedh Shkarko. Ndarjen mund ta ndalosh nga e njëjta dritare."
       ],
       "after": [
         "Një lidhje mund të shfaqë versione të mëvonshme të dokumentit. Ajo ndalon së hapuri nëse dokumenti arkivohet, fshihet ose bëhet sensitiv. Zhvendosja e dokumentit në një ekip tjetër e revokon lidhjen.",

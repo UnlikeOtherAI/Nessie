@@ -251,7 +251,7 @@ export const ShareDialog = ({
               />
             ))}
           </ul>
-          {shares.length === 0 ? (
+          {shares.length === 0 && publicLink.data?.link?.download?.mode !== 'email' ? (
             <p className="text-sm text-[color:var(--tx3)]">
               {publicLinkOpens(publicLink.data) ? documentsT('publicLinks.youAndLink') : t('onlyYouSoFar')}
             </p>

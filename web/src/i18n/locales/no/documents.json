@@ -188,10 +188,9 @@
         "Del et dokument eller en fil med noen som ikke har en Nessie-konto. Du kan dele et team- eller prosjektdokument du kan åpne og redigere, eller et dokument du eier under <strong>Mine dokumenter</strong>, hvis teamet ditt tillater deling med lenke. Sensitive dokumenter og dokumenter som er private for en agent, kan ikke deles på denne måten."
       ],
       "steps": [
-        "Åpne dokumentets meny under <strong>Dokumenter</strong> og velg <strong>Deling…</strong>.",
-        "Slå på <strong>Alle med lenken kan se</strong>.",
-        "Trykk på <strong>Kopier</strong> og send lenken. Mottakeren ser en forhåndsvisning eller en nedlasting, avhengig av filtypen.",
-        "For å få samme lenke til å slutte å åpne seg, går du tilbake til <strong>Deling…</strong> og slår av <strong>Alle med lenken kan se</strong>. Alle som allerede har lenken, kan ikke åpne den lenger."
+        "Høyreklikk på filen i Dokumenter eller i en agents filer, og velg Del.",
+        "Begrens antall nedlastinger (tre som standard), angi et utløpstidspunkt eller gi tilgang til alle med lenken eller én mottaker. Den valgte mottakeren må oppgi en kode fra e-posten sin. Lenken utløper én time etter første nedlasting.",
+        "Opprett lenken og kopier den eller send den på e-post. Mottakeren åpner siden og velger Last ned. Du kan avslutte delingen i samme vindu."
       ],
       "after": [
         "En lenke kan vise senere versjoner av dokumentet. Den slutter å åpne hvis dokumentet arkiveres, slettes eller gjøres sensitivt. Hvis du flytter dokumentet til et annet team, tilbakekalles lenken.",

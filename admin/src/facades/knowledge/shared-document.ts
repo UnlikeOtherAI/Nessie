@@ -28,6 +28,23 @@ export const readSharedDocumentResponse = async (
   return response
 }
 
+export const requestDownloadCode = async (token: string) => {
+  const response = await fetch(sharedDocumentAddress(DOCUMENT_PUBLIC_LINK_PATHS.code(token)), {
+    method: 'POST', credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store',
+  })
+  if (!response.ok) throw new SharedDocumentHttpError(response.status)
+}
+
+export const downloadSharedFile = async (token: string, code: string) => {
+  const response = await fetch(sharedDocumentAddress(DOCUMENT_PUBLIC_LINK_PATHS.download(token)), {
+    method: 'POST', credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store',
+    headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code }),
+  })
+  if (!response.ok) throw new SharedDocumentHttpError(response.status)
+  const encoded = /filename\*=UTF-8''([^;]+)/i.exec(response.headers.get('content-disposition') ?? '')?.[1]
+  return { blob: await response.blob(), filename: encoded ? decodeURIComponent(encoded) : null }
+}
+
 export const useSharedDocumentView = (token: string) => useQuery({
   queryKey: sharedDocumentKeys.view(token),
   gcTime: 0,

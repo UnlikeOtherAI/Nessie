@@ -188,10 +188,9 @@
         "Dokumentumot vagy fájlt oszthat meg olyan személlyel, akinek nincs Nessie-fiókja. Megoszthat csapat- vagy projektdokumentumot, amelyet megnyithat és szerkeszthet, vagy saját dokumentumot a <strong>Saját dokumentumok</strong>ban, ha a csapata engedélyezi a hivatkozással történő megosztást. Érzékeny dokumentumokat és ügynökhöz tartozó privát dokumentumokat így nem lehet megosztani."
       ],
       "steps": [
-        "Nyissa meg a dokumentum menüjét a <strong>Dokumentumok</strong>ban, és válassza a <strong>Megosztás…</strong> lehetőséget.",
-        "Kapcsolja be a <strong>Bárki, akinek megvan a hivatkozás, megtekintheti</strong> lehetőséget.",
-        "Nyomja meg a <strong>Másolás</strong> gombot, és küldje el a hivatkozást. A címzett a fájltípustól függően előnézetet lát, vagy letöltést indít.",
-        "Hogy ugyanez a hivatkozás ne működjön tovább, térjen vissza a <strong>Megosztás…</strong> menühöz, és kapcsolja ki a <strong>Bárki, akinek megvan a hivatkozás, megtekintheti</strong> lehetőséget. Aki már megkapta a hivatkozást, az sem nyithatja meg."
+        "A Dokumentumokban vagy egy ügynök fájljai között kattintson a jobb gombbal a fájlra, majd válassza a Megosztás lehetőséget.",
+        "Korlátozza a letöltések számát (alapértelmezésben három), állítson be lejárati időt, vagy tegye elérhetővé a hivatkozást bárki, illetve egyetlen címzett számára. A kijelölt címzettnek az e-mailben kapott kódot kell megadnia. A hivatkozás az első letöltés után egy órával lejár.",
+        "Hozza létre a hivatkozást, majd másolja ki vagy küldje el e-mailben. A címzett megnyitja az oldalt, és a Letöltés gombra kattint. A megosztást ugyanitt megszüntetheti."
       ],
       "after": [
         "Egy hivatkozás a dokumentum későbbi verzióit is megmutathatja. Nem nyílik meg többé, ha a dokumentumot archiválják, törlik vagy érzékennyé teszik. A dokumentum másik csapatba mozgatása visszavonja a hivatkozást.",

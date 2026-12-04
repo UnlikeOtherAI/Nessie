@@ -281,7 +281,7 @@ const pageItems = (
     ...(folder && page.taskId
       ? [item('open-ticket', finderText('openTicket', 'Open ticket'), on.openTicket, { icon: KNOWLEDGE_ICONS.arrowUpRight })]
       : []),
-    item('sharing', finderText('sharingMenu', 'Sharing…'), on.sharing, { icon: KNOWLEDGE_ICONS.users }),
+    item('sharing', finderText('sharingMenu', 'Share'), on.sharing, { icon: KNOWLEDGE_ICONS.users }),
     ...(folder ? [] : [item('history', finderText('versionHistory', 'Version history'), on.versionHistory, {
       icon: KNOWLEDGE_ICONS.history,
     })]),
@@ -386,7 +386,7 @@ const rootRowItems = (
         : []),
       SEPARATOR,
       info,
-      item('sharing', finderText('sharingMenu', 'Sharing…'), on.sharing, { icon: KNOWLEDGE_ICONS.users }),
+      item('sharing', finderText('sharingMenu', 'Share'), on.sharing, { icon: KNOWLEDGE_ICONS.users }),
     ])
   }
   if (row.role === 'agent') {
@@ -395,7 +395,7 @@ const rootRowItems = (
       item('open-agent', finderText('openAgent', 'Open agent'), on.openAgent, { icon: KNOWLEDGE_ICONS.arrowUpRight }),
       SEPARATOR,
       info,
-      item('sharing', finderText('sharingMenu', 'Sharing…'), on.sharing, { icon: KNOWLEDGE_ICONS.users }),
+      item('sharing', finderText('sharingMenu', 'Share'), on.sharing, { icon: KNOWLEDGE_ICONS.users }),
     ])
   }
   return tidy([
@@ -404,7 +404,7 @@ const rootRowItems = (
     info,
     ...(row.canManageAccess || row.canWrite
       ? [item('space-settings', finderText('sharingSettings', 'Sharing & settings…'), on.spaceSettings, { icon: KNOWLEDGE_ICONS.users })]
-      : [item('sharing', finderText('sharingMenu', 'Sharing…'), on.sharing, { icon: KNOWLEDGE_ICONS.users })]),
+      : [item('sharing', finderText('sharingMenu', 'Share'), on.sharing, { icon: KNOWLEDGE_ICONS.users })]),
     ...(row.canWrite ? [item('rename', finderText('rename', 'Rename'), on.rename, {
       icon: KNOWLEDGE_ICONS.pencilLine,
       shortcut: 'F2',
@@ -470,7 +470,7 @@ const backgroundItems = (
       ]
       : []),
     item('get-info', finderText('getInfo', 'Get Info'), on.getInfo, { icon: KNOWLEDGE_ICONS.circleInfo, shortcut: 'Mod+I' }),
-    item('sharing', finderText('sharingMenu', 'Sharing…'), on.sharing, { icon: KNOWLEDGE_ICONS.users }),
+    item('sharing', finderText('sharingMenu', 'Share'), on.sharing, { icon: KNOWLEDGE_ICONS.users }),
   ])
 }
 

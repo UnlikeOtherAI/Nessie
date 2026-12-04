@@ -25,7 +25,7 @@ await initializeTestLocalization()
  *
  * `buildFinderMenu` is pure, so every row of the design's tables is a case
  * here rather than a screenshot. The one that carries the most weight is the
- * last group: whether "Sharing…" opens a surface that grants or one that
+ * last group: whether "Share" opens a surface that grants or one that
  * reads out is the whole of what the owner asked for, and getting it wrong in
  * either direction is a privacy defect — a grant control on a project's
  * documents would offer an edit the server refuses, and a read-out on his own
@@ -115,8 +115,8 @@ test('the label is the same word whichever surface it opens', () => {
     { kind: 'page', page: page(), virtual: false },
     caps({ accessMode: 'project', canShare: false }),
   )
-  assert.ok(personal.includes('Sharing…'))
-  assert.ok(project.includes('Sharing…'))
+  assert.ok(personal.includes('Share'))
+  assert.ok(project.includes('Share'))
 })
 
 // ── §2.1 a folder row ───────────────────────────────────────────────────────
@@ -164,7 +164,7 @@ test('Retry indexing appears only on a row whose pipeline actually failed', () =
 test('a file’s menu is the order the browser suite pins (F-MENU-01)', () => {
   assert.deepEqual(labels({ kind: 'page', page: page({ kind: 'file', title: 'lease.pdf' }), virtual: false }), [
     'Open', 'Download',
-    'Get Info', 'Sharing…', 'Version history', 'Upload new version…',
+    'Get Info', 'Share', 'Version history', 'Upload new version…',
     'Rename', 'Move to…',
     'Copy link',
     'Delete',
@@ -177,7 +177,7 @@ test('a read-only column offers what can be read and nothing that would 403', ()
   for (const absent of ['Rename', 'Move to…', 'Delete…', 'Upload new version…']) {
     assert.ok(!list.includes(absent), `${absent} must not be offered without write`)
   }
-  assert.deepEqual(list, ['Open', 'Download', 'Get Info', 'Sharing…', 'Version history', 'Copy link'])
+  assert.deepEqual(list, ['Open', 'Download', 'Get Info', 'Share', 'Version history', 'Copy link'])
 })
 
 // ── §2.4 a virtual row, and the two grantee levels ──────────────────────────
@@ -194,7 +194,7 @@ test('a virtual row swaps the editor doorway for the way back to where it lives'
 test('a view grantee may read and leave, and change nothing', () => {
   const list = labels({ kind: 'page', page: page({ access: 'view' }), virtual: true })
   assert.deepEqual(list, [
-    'Open', 'Show in folder', 'Get Info', 'Sharing…', 'Version history', 'Copy link',
+    'Open', 'Show in folder', 'Get Info', 'Share', 'Version history', 'Copy link',
     'Remove from Shared with me',
   ])
 })
@@ -228,14 +228,14 @@ test('an edit grantee of a shared file may upload a new version', () => {
 
 test('a writable folder’s background is the three ways to make something', () => {
   assert.deepEqual(labels({ column: 'folder', kind: 'background' }), [
-    'New folder', 'New document', 'Upload files…', 'Get Info', 'Sharing…',
+    'New folder', 'New document', 'Upload files…', 'Get Info', 'Share',
   ])
 })
 
 test('a read-only folder’s background reads out and offers nothing to create', () => {
   assert.deepEqual(
     labels({ column: 'folder', kind: 'background' }, caps({ canWrite: false })),
-    ['Get Info', 'Sharing…'],
+    ['Get Info', 'Share'],
   )
 })
 
@@ -248,13 +248,13 @@ test('the root creates a whole root folder; a virtual column can only be asked a
 
 test('a project row opens the project as well as its folder', () => {
   assert.deepEqual(labels({ kind: 'root-row', row: { projectId: 'proj', role: 'project' } }), [
-    'Open', 'Open project', 'Get Info', 'Sharing…',
+    'Open', 'Open project', 'Get Info', 'Share',
   ])
 })
 
 test('My Documents has no second doorway to open', () => {
   assert.deepEqual(labels({ kind: 'root-row', row: { role: 'personal' } }), [
-    'Open', 'Get Info', 'Sharing…',
+    'Open', 'Get Info', 'Share',
   ])
 })
 
@@ -266,7 +266,7 @@ test('a shared folder a person may administer opens its settings, not a read-out
   // A reader gets the read-out and nothing that would 403.
   assert.deepEqual(
     labels({ kind: 'root-row', row: { canManageAccess: false, canWrite: false, role: 'shared' } }),
-    ['Open', 'Get Info', 'Sharing…'],
+    ['Open', 'Get Info', 'Share'],
   )
 })
 
@@ -393,7 +393,7 @@ test('the folder background reads the same registry as the toolbar', () => {
     withRegistry.flatMap((item) => (item.kind === 'item' ? [item.label] : [])),
     [
       'New folder', 'New document', 'New spreadsheet', 'New table', 'New wireframe', 'From an .xlsx, .csv or .tsv',
-      'Upload…', 'Get Info', 'Sharing…',
+      'Upload…', 'Get Info', 'Share',
     ],
   )
   const sheet = withRegistry.find((item) => item.kind === 'item' && item.id === 'new-spreadsheet')

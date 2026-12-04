@@ -188,10 +188,9 @@
         "Roinn doiciméad nó comhad le duine nach bhfuil cuntas Nessie aige. Is féidir leat doiciméad foirne nó tionscadail ar féidir leat é a oscailt agus a chur in eagar a roinnt, nó doiciméad a bhfuil úinéireacht agat air i <strong>Mo Dhoiciméid</strong>, má cheadaíonn do fhoireann roinnt le nasc. Ní féidir doiciméid íogaira agus doiciméid atá príobháideach do ghníomhaire a roinnt ar an mbealach seo."
       ],
       "steps": [
-        "Oscail roghchlár an doiciméid i <strong>Doiciméid</strong> agus roghnaigh <strong>Roinnt…</strong>.",
-        "Cas ar <strong>Is féidir le gach duine a bhfuil an nasc acu féachaint</strong>.",
-        "Brúigh <strong>Cóipeáil</strong> agus seol an nasc. Feiceann an faighteoir réamhamharc nó íoslódáil, ag brath ar chineál an chomhaid.",
-        "Chun an nasc a chur as feidhm, téigh ar ais go <strong>Roinnt…</strong> agus cas as <strong>Is féidir le gach duine a bhfuil an nasc acu féachaint</strong>. Ní féidir le duine ar bith a bhfuil an nasc acu é a oscailt a thuilleadh."
+        "I nDoiciméid nó i gcomhaid gníomhaire, deaschliceáil ar an gcomhad agus roghnaigh Comhroinn.",
+        "Socraigh teorainn íoslódála (trí cinn de réir réamhshocraithe), dáta éaga, nó ceadaigh rochtain do gach duine a bhfuil an nasc acu nó d’fhaighteoir amháin. Teastaíonn cód a sheoltar chuig ríomhphost an fhaighteora sin. Téann an nasc in éag uair an chloig tar éis na chéad íoslódála.",
+        "Cruthaigh an nasc agus cóipeáil é nó seol le ríomhphost é. Osclaíonn an faighteoir an leathanach agus roghnaíonn Íoslódáil. Is féidir deireadh a chur leis an gcomhroinnt san fhuinneog chéanna."
       ],
       "after": [
         "Is féidir le nasc leaganacha níos déanaí den doiciméad a thaispeáint. Stopann sé ag oscailt má chartlannaítear, má scriostar nó má dhéantar íogair den doiciméad. Cúlghairtear an nasc má bhogtar an doiciméad go foireann eile.",
