@@ -1808,6 +1808,7 @@ model UoaTeamSwitchIntent {
 }
 
 model Organization {
+  inboundEmailSendClaims InboundEmailSendClaim[]
   financeCashBooks FinanceCashBook[]
   financeGeneralLedgerBooks FinanceGeneralLedgerBook[]
   mandatoryActions MandatoryActionRequirement[]
@@ -2421,6 +2422,8 @@ model Board {
 /// for compare-and-swap transitions.
 model ResourceShare {
   id                      String               @id @default(uuid()) @db.Uuid
+  /// Direct board grants made by a member of both teams.
+  memberManaged           Boolean              @default(false) @map("member_managed")
   scope                   ResourceShareScope
   sourceOrganizationId    String               @map("source_organization_id") @db.Uuid
   sourceExternalOrgId     String               @map("source_external_org_id")
@@ -5362,6 +5365,7 @@ model AgentBinding {
 }
 
 model Run {
+  independentAdmissionReceipt IndependentRunAdmissionReceipt?
   /// Immutable stable original authority, captured once on first enqueue of a new run.
   authorizationOrigin Json? @map("authorization_origin")
   /// Legacy rows stay false/null; no later login may supply their missing source.
@@ -5405,6 +5409,13 @@ model Run {
   /// Canonical ticket-work lineage, written only by server admission and retained on continuation.
   ticketWorkId                        String?                         @map("ticket_work_id") @db.Uuid
   triggerDeliveryId                   String?                         @unique @map("trigger_delivery_id") @db.Uuid
+  taskSetControllerDeliveryId          String?                         @map("task_set_controller_delivery_id") @db.Uuid
+  /// Immediate causal parent for launches that open a separate run.
+  launchParentRunId                   String?                         @map("launch_parent_run_id") @db.Uuid
+  /// Original queued messages consumed by the drain, even when it synthesizes a kickoff.
+  drainedMessageIds                   String[]                        @default([]) @map("drained_message_ids") @db.Uuid
+  /// Receipts folded into this run, in arrival order. The primary receipt remains the admission authority.
+  drainedTriggerDeliveryIds           String[]                        @default([]) @map("drained_trigger_delivery_ids") @db.Uuid
   status                              RunStatus                       @default(pending)
   startedAt                           DateTime?                       @map("started_at")
   finishedAt                          DateTime?                       @map("finished_at")
@@ -5515,6 +5526,7 @@ model Run {
   trigger                             AgentTrigger?                   @relation(fields: [triggerId], references: [id], onDelete: SetNull)
   ticketWork                          AgentTicketWork?                @relation(fields: [ticketWorkId], references: [id], onDelete: SetNull)
   triggerDelivery                     AgentTriggerDelivery?           @relation("RunTriggerDelivery", fields: [triggerDeliveryId], references: [id], onDelete: SetNull)
+  taskSetControllerDelivery           AgentTriggerDelivery?           @relation("TaskSetControllerRunDelivery", fields: [taskSetControllerDeliveryId], references: [id], onDelete: SetNull)
   cancelRequestedBy                   User?                           @relation("RunCancelledBy", fields: [cancelRequestedByUserId], references: [id], onDelete: SetNull)
   pauseRequestedBy                    User?                           @relation("RunPausedBy", fields: [pauseRequestedByUserId], references: [id], onDelete: SetNull)
   steeringRequester                   User?                           @relation("RunSteeringRequester", fields: [steeringRequesterUserId], references: [id], onDelete: SetNull)
@@ -5579,6 +5591,8 @@ model Run {
   @@index([agentId, threadId], map: "runs_agent_id_thread_id_history_idx")
   @@index([threadId, createdAt])
   @@index([triggerId, createdAt])
+  @@index([taskSetControllerDeliveryId])
+  @@index([drainedTriggerDeliveryIds], type: Gin, map: "runs_drained_trigger_delivery_ids_idx")
   @@index([ticketWorkId])
   @@index([restartOfRunId])
   @@index([continuationOfRunId])
@@ -6163,6 +6177,7 @@ model RunThreadPendingMessage {
   actorContext      Json                  @map("actor_context") @db.JsonB
   creditBudgetIntent Json?                 @map("credit_budget_intent") @db.JsonB
   creditBudgetAuthorizerContext Json?         @map("credit_budget_authorizer_context") @db.JsonB
+  launchParentRunId String?               @map("launch_parent_run_id") @db.Uuid
   // Trigger provenance of a pended trigger fire (null for chat/mailbox
   // pends). When the LATEST pending row carries it, the drain copies it onto
   // the batched follow-up run so trigger delivery dedupe and audit keep their
@@ -6187,14 +6202,29 @@ model RunThreadPendingMessage {
   mailboxMessage    AgentMailboxMessage?  @relation(fields: [mailboxMessageId], references: [id], onDelete: SetNull)
 
   @@index([agentId, messageId, principalUserId])
+  @@index([triggerDeliveryId])
   @@index([todoTemplateId])
   @@index([threadId, seq])
   @@map("run_thread_pending_messages")
 }
 
 model AgentTrigger {
+  retiredAt DateTime? @map("retired_at")
+  ticketEventsAfter DateTime? @map("ticket_events_after")
+  /// Ordered generation of the rule that admitted work. Health telemetry and schedule leases leave it unchanged.
+  launchRevision String @default(dbgenerated("next_trigger_launch_revision()")) @map("launch_revision")
+  admittedMailboxId String? @unique @map("admitted_mailbox_id") @db.Uuid
+  admittedMailbox AgentMailbox? @relation(fields: [admittedMailboxId], references: [id], onDelete: Cascade)
+  managedSourceKey String? @unique @map("managed_source_key")
   personalInferenceAuthorization Json? @map("personal_inference_authorization")
   personalInferenceAuthorizationRevision Int @default(0) @map("personal_inference_authorization_revision")
+  guestBookingAllocationId String?                   @map("guest_booking_allocation_id") @db.Uuid
+  guestBookingKind         String?                   @map("guest_booking_kind")
+  guestBookingAllocation   SmsAllocation?            @relation(fields: [guestBookingAllocationId], references: [id], onDelete: Cascade)
+  personalSmsAccessId      String?                   @unique @map("personal_sms_access_id") @db.Uuid
+  personalSmsAccess        CommsEndpointAgentAccess? @relation(fields: [personalSmsAccessId], references: [id], onDelete: Cascade)
+  crmWatchId               String?                   @unique @map("crm_watch_id") @db.Uuid
+  crmWatch                 CommsCrmRecordWatch?       @relation(fields: [crmWatchId], references: [id], onDelete: Cascade)
   id                       String                    @id @default(uuid()) @db.Uuid
   agentId                  String?                   @map("agent_id") @db.Uuid
   workflowInstallationId   String?                   @map("workflow_installation_id") @db.Uuid
@@ -6267,6 +6297,7 @@ model AgentTrigger {
   mcpDependencies          AgentTriggerMcpDependency[]
   subjectThreads           AgentTriggerSubjectThread[]
   emailReplyConsents       EmailTriggerReplyConsent[]
+  emailReplyOwners         EmailTriggerReplyOwner[]
 
   @@index([agentId, createdAt])
   @@index([agentId, enabled, status])
@@ -6280,10 +6311,13 @@ model AgentTrigger {
   // 20260530170400_trigger_index_prune — it is a strict prefix of the 5-col
   // index below, which already serves every query the shorter one could.
   @@index([type, enabled, status, nextRunAt, schedulerClaimedAt])
+  @@unique([guestBookingAllocationId, guestBookingKind], map: "agent_triggers_guest_booking_source_key")
   @@map("agent_triggers")
 }
 
 model AgentTriggerDelivery {
+  /// Captured on first admission; retries always use the original rule generation.
+  launchRevision String @default("") @map("launch_revision")
   id                       String                     @id @default(uuid()) @db.Uuid
   triggerId                String                     @map("trigger_id") @db.Uuid
   dedupeKey                String?                    @map("dedupe_key")
@@ -6308,6 +6342,9 @@ model AgentTriggerDelivery {
   createdAt                DateTime                   @default(now()) @map("created_at")
   trigger                  AgentTrigger               @relation(fields: [triggerId], references: [id], onDelete: Cascade)
   run                      Run?                       @relation("RunTriggerDelivery")
+  manualMailboxMessage     AgentMailboxMessage?       @relation("MailboxDispatchDelivery")
+  taskSetControllerRuns    Run[]                      @relation("TaskSetControllerRunDelivery")
+  taskSetControllerMail    AgentMailboxMessage[]      @relation("TaskSetControllerMailDelivery")
   workflowRuns             WorkflowRun[]
   runThreadPendingMessages RunThreadPendingMessage[]
 
@@ -6688,6 +6725,10 @@ model AgentMailboxMessage {
   workflowStepRunId   String?              @map("workflow_step_run_id") @db.Uuid
   actorId             String?              @map("actor_id") @db.Uuid
   actorType           String?              @map("actor_type")
+  triggerDeliveryId   String?              @unique @map("trigger_delivery_id") @db.Uuid
+  triggerDelivery     AgentTriggerDelivery? @relation("MailboxDispatchDelivery", fields: [triggerDeliveryId], references: [id], onDelete: SetNull)
+  taskSetControllerDeliveryId String?       @map("task_set_controller_delivery_id") @db.Uuid
+  taskSetControllerDelivery AgentTriggerDelivery? @relation("TaskSetControllerMailDelivery", fields: [taskSetControllerDeliveryId], references: [id], onDelete: SetNull)
   fromAgentId         String?              @map("from_agent_id") @db.Uuid
   toAgentId           String?              @map("to_agent_id") @db.Uuid
   channelId           String?              @map("channel_id") @db.Uuid
@@ -6701,6 +6742,8 @@ model AgentMailboxMessage {
   /// Set only by the bounded peer-delegation tool; ordinary mailbox traffic
   /// never receives a requester capability or delegation depth.
   peerDelegationDepth Int?                 @map("peer_delegation_depth")
+  /// The peer tool's physical run, captured by the server at mail creation.
+  originatingRunId    String?              @map("originating_run_id") @db.Uuid
   /// Immutable UOA login proof captured by peer delegation or a task-set handoff. This is
   /// run provenance, not a local identity or credential record: Ledger still
   /// verifies its subject and epoch against the originating person's live link.
@@ -6724,6 +6767,7 @@ model AgentMailboxMessage {
 
   @@unique([toAgentId, correlationId])
   @@index([taskSetId])
+  @@index([taskSetControllerDeliveryId])
   @@index([organizationId, status, visibleAt])
   @@index([toAgentId, status, visibleAt])
   @@index([planId, createdAt])
@@ -6888,6 +6932,7 @@ model WorkflowRun {
   @@index([installationId, createdAt(sort: Desc)])
   @@index([organizationId, status, createdAt(sort: Desc)])
   @@index([triggerId, createdAt(sort: Desc)])
+  @@index([triggerDeliveryId])
   @@index([parentRunId, createdAt(sort: Desc)])
   @@index([retriedFromWorkflowRunId, createdAt(sort: Desc)])
   @@index([originChannelId, createdAt(sort: Desc)])
@@ -7848,6 +7893,8 @@ model TemporaryContextSession {
 }
 
 model Task {
+  assignmentTriggerIds Json? @map("assignment_trigger_ids")
+  assignmentRevision Int @default(0) @map("assignment_revision")
   id                      String                   @id @default(uuid()) @db.Uuid
   runId                   String?                  @map("run_id") @db.Uuid
   agentId                 String?                  @map("agent_id") @db.Uuid
@@ -11861,6 +11908,30 @@ enum SendAuthorizationMode {
   judged
 }
 
+/// Points to the existing transport receipt for one inbound email turn.
+model InboundEmailSendClaim {
+  organizationId String @map("organization_id") @db.Uuid
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  key          String   @id
+  source       String
+  requestId    String   @map("request_id") @db.Uuid
+  connectionId String?  @map("connection_id") @db.Uuid
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  @@index([organizationId])
+  @@map("inbound_email_send_claims")
+}
+
+/// The automatic reply trigger that holds one provider conversation.
+model EmailTriggerReplyOwner {
+  key       String @id
+  triggerId String @map("trigger_id") @db.Uuid
+  trigger AgentTrigger @relation(fields: [triggerId], references: [id], onDelete: Cascade)
+
+  @@index([triggerId])
+  @@map("email_trigger_reply_owners")
+}
+
 /// Owner-reviewed, exact email-trigger reply permission. This never grants general sending.
 model EmailTriggerReplyConsent {
   id             String       @id @default(uuid()) @db.Uuid
@@ -12544,6 +12615,7 @@ enum EmailDomainStatus {
 }
 
 model AgentMailbox {
+  admittedTrigger AgentTrigger?
   id              String                 @id @default(uuid()) @db.Uuid
   organizationId  String                 @map("organization_id") @db.Uuid
   agentId         String                 @map("agent_id") @db.Uuid
@@ -14956,6 +15028,7 @@ enum ClientsChannelAudience {
 }
 
 enum CommsEndpointProvider {
+  apple_business
   sms
   email
   whatsapp
@@ -15464,6 +15537,7 @@ model SmsAllocation {
   receipts SmsReceipt[]
   voiceBinding PhoneVoiceBinding?
   phoneCalls PhoneCall[]
+  guestBookingTriggers AgentTrigger[]
   @@index([numberId, endedAt])
   @@map("sms_allocations")
 }
@@ -15646,6 +15720,8 @@ model CommsEndpointGrant {
 }
 
 model CommsStream {
+  appleClosedAt DateTime? @map("apple_closed_at")
+  appleEventAt DateTime? @map("apple_event_at")
   salesSourceId String? @map("sales_source_id") @db.Uuid
   salesSource SalesRelationshipSource? @relation(fields: [salesSourceId, salesRelationshipId], references: [id, relationshipId], onDelete: SetNull, onUpdate: Cascade)
   @@index([salesSourceId])
@@ -15698,6 +15774,8 @@ model CommsStream {
 }
 
 model CommsConversation {
+  /// Agent holding the reply turn across all streams of this conversation.
+  replyOwnerAgentId String? @map("reply_owner_agent_id") @db.Uuid
   awaitingFirstReply Boolean @default(false) @map("awaiting_first_reply")
   questions CommsQuestion[]
   crmSuggestions CommsCrmMessageSuggestion[]
@@ -16069,6 +16147,8 @@ model CommsEndpointAgentAccess {
   endpoint     CommsEndpoint @relation(fields: [endpointId], references: [id], onDelete: Cascade)
   /// Composite so a row cannot name an agent from another tenant.
   agent        Agent         @relation(fields: [organizationId, agentId], references: [organizationId, id], onDelete: Cascade)
+
+  personalSmsTrigger AgentTrigger?
 
   @@unique([endpointId, agentId])
   @@index([organizationId, agentId])
@@ -18075,6 +18155,7 @@ model OutboxRequest {
 /// schedule, send back or skip. Sent through the channel's own first-message
 /// sender under `sendKey`, which becomes the `CommsMessage.clientRequestId`.
 model OutboxItem {
+  appleReplyClaimKey String? @map("apple_reply_claim_key") @db.Uuid
   followupConversationId       String? @map("followup_conversation_id") @db.Uuid
   followupStreamId             String? @map("followup_stream_id") @db.Uuid
   followupAnchorMessageId      String? @map("followup_anchor_message_id") @db.Uuid
@@ -18761,6 +18842,7 @@ model CommsCrmRecordWatch {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade, map: "crm_record_watch_user_fk")
   authority CommsCrmAuthority @relation(fields: [authorityId], references: [id], onDelete: Cascade, map: "crm_record_watch_authority_fk")
   agent Agent? @relation(fields: [agentId], references: [id], onDelete: SetNull, map: "crm_record_watch_agent_fk")
+  trigger AgentTrigger?
   deliveries CommsCrmWatchDelivery[]
   @@unique([userId, authorityId, objectId, recordId], map: "crm_record_watch_owner_record_key")
   @@index([enabled, nextCheckAt], map: "crm_record_watch_due_idx")
@@ -20227,4 +20309,24 @@ model FinancePayableAllocation {
   @@id([bookId, entryId])
   @@unique([bookId, billId, adjustmentId, entryId], map: "finance_payable_allocations_adjustment_key")
   @@map("finance_payable_allocations")
+}
+
+/// Database-owned upgrade boundary for proven work already in flight.
+model IndependentRunAdmissionFence {
+  singleton Boolean  @id @default(true)
+  cutoff    DateTime @default(dbgenerated("transaction_timestamp()")) @db.Timestamptz(6)
+
+  @@map("independent_run_admission_fence")
+}
+
+/// Records a server-validated admission so recovery does not depend on source retention.
+model IndependentRunAdmissionReceipt {
+  runId       String  @id @map("run_id") @db.Uuid
+  verified    Boolean @default(true)
+  writePermit String? @map("write_permit")
+  triggerDeliveryIds String[] @default([]) @map("trigger_delivery_ids") @db.Uuid
+  run         Run     @relation(fields: [runId], references: [id], onDelete: Cascade)
+
+  @@index([triggerDeliveryIds], type: Gin, map: "independent_run_admission_receipts_trigger_delivery_ids_idx")
+  @@map("independent_run_admission_receipts")
 }

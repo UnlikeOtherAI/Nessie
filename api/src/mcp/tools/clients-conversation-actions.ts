@@ -1,4 +1,7 @@
-import { CommsConversationTicketsSchema, CommsSenderRequestSchema } from '@nessie/schemas'
+import {
+  CommsConversationTicketsSchema, CommsSenderRequestSchema, CommsTicketDraftInputSchema,
+  CreateCommsConversationTicketSchema,
+} from '@nessie/schemas'
 import { z } from 'zod'
 
 import { resumeCommsConversationAutomation } from '../../services/comms/conversation-resume.js'
@@ -9,6 +12,7 @@ import { CommsSenderQuerySchema, CommsSenderReadError, readCommsSender } from '.
 import { CLIENTS_UNAVAILABLE, clientsCall } from '../clients-runtime.js'
 import { requireScope } from '../scopes.js'
 import type { McpToolDefinition } from '../tool-context.js'
+import { withClientsPerson } from './clients-person.js'
 import { ConversationIdSchema, RevisionSchema } from './clients-conversations.js'
 
 const MessageIdSchema = z.string().uuid().describe('A message id from nessie_clients_conversation_get.')
@@ -108,7 +112,8 @@ export const clientsConversationActionTools = (): McpToolDefinition[] => [
     name: 'nessie_clients_conversation_tickets_list',
     title: 'List tickets linked to a conversation',
     description: 'List the tickets you can open from a Clients conversation and the number hidden by access rules. '
-      + 'To create a linked ticket, open the conversation in Nessie.',
+      + 'Draft one with nessie_clients_conversation_ticket_draft and create it with '
+      + 'nessie_clients_conversation_ticket_create.',
     effect: 'read',
     inputSchema: { conversationId: ConversationIdSchema },
     run: async (context, input) => {
@@ -116,6 +121,46 @@ export const clientsConversationActionTools = (): McpToolDefinition[] => [
       return clientsCall(async () => CommsConversationTicketsSchema.parse(
         await listConversationTickets(context.prisma, context.actorContext, input.conversationId as string),
       ))
+    },
+  },
+  {
+    name: 'nessie_clients_conversation_ticket_draft',
+    title: 'Draft a ticket from a conversation',
+    description: 'Have Nessie’s model draft a ticket from a Clients conversation for a project you can reach: a '
+      + 'title, purpose and detail, a suggested type and priority, the span of messages it is about and the '
+      + 'files it could carry. Nothing is written. Show the draft to the person, then create it with '
+      + 'nessie_clients_conversation_ticket_create.',
+    effect: 'write',
+    openWorld: true,
+    inputSchema: { conversationId: ConversationIdSchema, ...CommsTicketDraftInputSchema.shape },
+    run: async (context, input) => {
+      requireScope(context.scopes, 'clients_write')
+      const tickets = context.clients?.tickets
+      if (!tickets) return CLIENTS_UNAVAILABLE
+      const { conversationId, ...body } = input
+      return clientsCall(() => withClientsPerson(context, actor => tickets.draft(actor,
+        ConversationIdSchema.parse(conversationId), CommsTicketDraftInputSchema.parse(body))))
+    },
+  },
+  {
+    name: 'nessie_clients_conversation_ticket_create',
+    title: 'Create a ticket from a conversation',
+    description: 'Create a ticket in a project you can reach and link it to a Clients conversation, as Create '
+      + 'ticket on the conversation does. requestId is the new ticket’s id: retry with the same one to finish '
+      + 'the same ticket. Pass the fields of a draft the person agreed, the message span it is about, and any '
+      + 'of the conversation’s files to copy in by id. The ticket starts no agent work by itself.',
+    effect: 'write',
+    inputSchema: { conversationId: ConversationIdSchema, ...CreateCommsConversationTicketSchema.shape },
+    run: async (context, input) => {
+      requireScope(context.scopes, 'clients_write')
+      const tickets = context.clients?.tickets
+      if (!tickets) return CLIENTS_UNAVAILABLE
+      const { conversationId, ...body } = input
+      return clientsCall(() => withClientsPerson(context, async actor => {
+        const ticket = await tickets.create(actor, ConversationIdSchema.parse(conversationId),
+          CreateCommsConversationTicketSchema.parse(body), context.taskEventOrigin ?? { kind: 'system' })
+        return ticket ?? { code: 'NOT_FOUND', error: 'The ticket was created, but you can no longer read it.' }
+      }))
     },
   },
   {

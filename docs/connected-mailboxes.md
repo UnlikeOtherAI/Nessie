@@ -108,6 +108,15 @@ disconnect it and reconnect from the other home. Choose agents separately in
 **Agents with access**: making a mailbox team-wide does not grant any agent
 access, and reconnecting does not carry over the old connection's grants.
 
+Your own Personal Assistant can use a mailbox you connect as yours straight
+away, wherever you connected it; switch that off under **Agents with access**.
+Every other agent starts without access.
+
+To rename a mailbox, or give it a new password or mail server, open it and
+press **Edit**. Nothing is disconnected: its agents, incoming mail actions and
+Clients channel stay. Nessie checks new sign-in settings before saving them,
+and moving the mailbox to another mail server asks for its password.
+
 Start with the mailbox address. A personal Google or Microsoft account goes
 straight to its provider's sign-in page when that connector is available; a
 shared mailbox never uses that personal OAuth route. Everything else asks for

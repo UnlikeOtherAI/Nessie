@@ -85,6 +85,7 @@
       "Le haghaidh cainéal foirne, osclaíonn socruithe an tseolta ansin ar <strong>Roinn le</strong> agus ainm d’fhoirne. Críochnaigh ansin, mar atá sa <share>Roinn cainéal leis an bhfoireann</share>."
     ],
     "after": [
+      "I socruithe an bhosca poist, oscail na gníomhartha do phost isteach agus roghnaigh na gníomhairí a gheobhaidh teachtaireachtaí nua. Chun freagra a thabhairt tú féin, oscail an comhrá in Cliaint agus glac cúram de.",
       "Ar ríomhphost, ullmhaíonn gníomhaire freagraí agus brúann duine Seol i gcónaí.",
       "Má tá boscaí poist foirne ann ar féidir leat iad a chur leis, liostálann <strong>Foireann</strong> iad faoi <strong>Bosca poist</strong>. Roghnaigh ceann agus brúigh <strong>Cuir bosca poist leis</strong>, nó brúigh <strong>Cuir seoladh ríomhphoist leis</strong> chun ceann nua a nascadh.",
       "Tosaíonn bosca poist foirne a cuireadh leis ar an mbealach sin mar <strong>Léamh amháin</strong>. Nuair nach bhfreagraíonn rud ar bith eile ón seoladh sin a thuilleadh, líon isteach <strong>Tosaigh ag seoladh ó Nessie</strong> agus brúigh <strong>Gníomhachtaigh seoladh</strong>. Faoi <strong>Léann ríomhphost isteach mar</strong>, roghnaigh duine a fhanann san fhoireann; léann Nessie an bosca poist lena rochtain.",
@@ -238,7 +239,9 @@
       "Tá freagraí WhatsApp ar fáil ar feadh 24 uair tar éis na teachtaireachta deireanaí ón gcustaiméir. Ar Facebook agus Instagram, seiceáil <strong>Replies</strong> ar leathanach an chainéil. Taispeánann sé cathain is féidir le daoine ar d’fhoireann freagra a thabhairt ar feadh suas le seacht lá.",
       "Ní léann gníomhaire comhrá suímh ghréasáin ach na fillteáin a roghnaigh tú, ge bith cad eile a fheiceann sé in áiteanna eile.",
       "Seolann gníomhaire 8 bhfreagra uathoibríocha ar a mhéad in aghaidh na huaire agus 30 sa lá do chomhrá amháin.",
-      "Is do do phost féin an seoladh ríomhphoist a nascann tú mar <strong>Pearsanta</strong>, marcáilte <strong>Tusa amháin</strong>. Ní bhíonn sé ina chainéal foirne ach má roinneann tú é."
+      "Is do do phost féin an seoladh ríomhphoist a nascann tú mar <strong>Pearsanta</strong>, marcáilte <strong>Tusa amháin</strong>. Ní bhíonn sé ina chainéal foirne ach má roinneann tú é.",
+      "Chun seoladh ríomhphoist a athainmniú nó pasfhocal nua a thabhairt dó, roghnaigh <strong>Oscail socruithe an bhosca phoist</strong> nó oscail a chainéal, agus ansin brúigh <strong>Cuir in eagar</strong>. Ní dhícheanglaítear aon rud, agus fanann gach rud atá socraithe don seoladh mar atá.",
+      "Is féidir le seoladh a cheangail tú do Clients amháin a bheith ina bhosca poist príobháideach agat freisin. Cuir isteach é in <strong>Ceangail ríomhphost</strong> agus roghnaigh <strong>Úsáid mar mo bhosca poist príobháideach</strong>. Úsáideann Nessie an pasfhocal atá aige cheana, agus fanann an cainéal in Clients mar atá."
     ]
   },
   "recovery": {

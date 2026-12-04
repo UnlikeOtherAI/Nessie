@@ -31,7 +31,9 @@ export const recordDeliveryFailure = async (
   input: {
     dedupeKey?: string | null
     error: unknown
+    launchRevision?: string
     existingDeliveryId?: string
+    retryLeaseUntil?: Date
     payload: Prisma.InputJsonValue
     retryCount: number
     preserveRetryBudget?: boolean
@@ -48,17 +50,23 @@ export const recordDeliveryFailure = async (
   // picked up for — a delivery that reads as "retry pending" forever while
   // nothing retries it. Exhaustion is now the same boundary on both sides.
   const exhausted = nextRetryCount >= MAX_DELIVERY_RETRIES
-  const nextRetryAt = exhausted || input.retryable === false
+  const retryAt = exhausted || input.retryable === false
     ? null
     : input.deferralMs === undefined ? computeNextRetryAt(input.retryCount)
     : new Date(Date.now() + input.deferralMs)
+  // The same column holds the lease and the next due time. Settlement must
+  // consume the lease even when the new delay lands on that exact timestamp.
+  const nextRetryAt = retryAt && retryAt.getTime() === input.retryLeaseUntil?.getTime()
+    ? new Date(retryAt.getTime() + 1)
+    : retryAt
   const errorMessage = errorMessageOf(input.error)
 
   if (input.existingDeliveryId) {
     await prisma.agentTriggerDelivery.updateMany({
       // A retry can lose its lease race to a successful delivery. Never turn
       // that already-settled occurrence back into a failure.
-      where: { id: input.existingDeliveryId, status: 'failed' },
+      where: { id: input.existingDeliveryId, status: 'failed', nextRetryAt: input.retryLeaseUntil,
+        launchRevision: input.launchRevision },
       data: {
         status: 'failed',
         errorMessage,
@@ -69,61 +77,25 @@ export const recordDeliveryFailure = async (
     return
   }
 
-  // First failure for this (trigger, dedupeKey). Create by the unique key when a
-  // dedupeKey is present, then resolve a concurrent conflict without touching a
-  // settled occurrence; otherwise create a standalone failed row. This
-  // create-plus-conditional-update
-  // is deliberate here: Prisma's upsert update arm cannot say "only while the
-  // existing row is failed", and used to overwrite delivered/skipped rows when
-  // an old scheduled occurrence was reclaimed after its authority changed.
-  if (input.dedupeKey) {
-    try {
-      await prisma.agentTriggerDelivery.create({
-        data: {
-          triggerId: input.triggerId,
-          dedupeKey: input.dedupeKey,
-          payload: input.payload,
-          source: input.source,
-          status: 'failed',
-          errorMessage,
-          retryCount: nextRetryCount,
-          nextRetryAt,
-        },
-      })
-    } catch (error) {
-      if (
-        !(error instanceof Prisma.PrismaClientKnownRequestError)
-        || error.code !== 'P2002'
-      ) {
-        throw error
-      }
-      await prisma.agentTriggerDelivery.updateMany({
-        where: {
-          dedupeKey: input.dedupeKey,
-          status: 'failed',
-          triggerId: input.triggerId,
-        },
-        data: {
-          errorMessage,
-          retryCount: nextRetryCount,
-          nextRetryAt,
-        },
-      })
-    }
-    return
+  try {
+    await prisma.agentTriggerDelivery.create({
+      data: {
+        launchRevision: input.launchRevision,
+        triggerId: input.triggerId,
+        dedupeKey: input.dedupeKey,
+        payload: input.payload,
+        source: input.source,
+        status: 'failed',
+        errorMessage,
+        retryCount: nextRetryCount,
+        nextRetryAt,
+      },
+    })
+  } catch (error) {
+    // A concurrent dispatch already owns this deduplicated occurrence.
+    if (!input.dedupeKey || !(error instanceof Prisma.PrismaClientKnownRequestError)
+      || error.code !== 'P2002') throw error
   }
-
-  await prisma.agentTriggerDelivery.create({
-    data: {
-      triggerId: input.triggerId,
-      payload: input.payload,
-      source: input.source,
-      status: 'failed',
-      errorMessage,
-      retryCount: nextRetryCount,
-      nextRetryAt,
-    },
-  })
 }
 
 type RetryReattempt = (
@@ -132,6 +104,7 @@ type RetryReattempt = (
     dedupeKey?: string
     payload: unknown
     reuseDeliveryId: string
+    retryLeaseUntil: Date
     retryCount: number
     source: string
     triggerId: string
@@ -148,8 +121,6 @@ export const retryFailedTriggerDeliveries = async (
   options: { limit?: number } = {},
 ): Promise<void> => {
   const limit = options.limit ?? 10
-  const now = new Date()
-  const leaseUntil = new Date(now.getTime() + RETRY_CLAIM_LEASE_MS)
 
   // Claim, don't just read. A plain `findMany` let every worker replica select
   // the same due rows and re-attempt them concurrently: the per-(agent, thread)
@@ -173,6 +144,7 @@ export const retryFailedTriggerDeliveries = async (
     id: string
     payload: unknown
     retryCount: number
+    retryLeaseUntil: Date
     source: string | null
     triggerId: string
     type: AgentTriggerType
@@ -183,14 +155,15 @@ export const retryFailedTriggerDeliveries = async (
         FROM "agent_trigger_deliveries" AS d
         WHERE d."status" = 'failed'::"AgentTriggerDeliveryStatus"
           AND d."next_retry_at" IS NOT NULL
-          AND d."next_retry_at" <= ${now}
+          AND d."next_retry_at" <= statement_timestamp() AT TIME ZONE 'UTC'
           AND d."retry_count" < ${MAX_DELIVERY_RETRIES}
         ORDER BY d."next_retry_at" ASC
         FOR UPDATE SKIP LOCKED
         LIMIT ${limit}
       )
       UPDATE "agent_trigger_deliveries" AS d
-      SET "next_retry_at" = ${leaseUntil}
+      SET "next_retry_at" = (statement_timestamp() AT TIME ZONE 'UTC')
+        + ${RETRY_CLAIM_LEASE_MS} * INTERVAL '1 millisecond'
       FROM due, "agent_triggers" AS t
       WHERE d."id" = due."id" AND t."id" = d."trigger_id"
       RETURNING
@@ -198,6 +171,7 @@ export const retryFailedTriggerDeliveries = async (
         d."id",
         d."payload",
         d."retry_count" AS "retryCount",
+        d."next_retry_at" AS "retryLeaseUntil",
         d."source",
         d."trigger_id" AS "triggerId",
         t."type"
@@ -210,6 +184,7 @@ export const retryFailedTriggerDeliveries = async (
         dedupeKey: delivery.dedupeKey ?? undefined,
         payload: delivery.payload,
         reuseDeliveryId: delivery.id,
+        retryLeaseUntil: delivery.retryLeaseUntil,
         retryCount: delivery.retryCount,
         source: delivery.source ?? 'webhook',
         triggerId: delivery.triggerId,

@@ -21,7 +21,7 @@ import {
 } from '@nessie/schemas'
 
 import { mapMessageRecord } from './message-read-model.js'
-import { createSystemAuthoredMessage } from '@nessie/team-admin'
+import { createSystemAuthoredMessage, recordManualStartDelivery } from '@nessie/team-admin'
 
 export type ExecutorRunLaunchResult =
   | { kind: 'agent_unavailable' }
@@ -109,12 +109,18 @@ export const launchExecutorRun = async (
       threadId: thread.id,
       userId: actorContext.actor.actorId,
     })
+    const receipt = actorContext.actor.actorType === 'user'
+      ? await recordManualStartDelivery(tx, actorContext, { agentId: agent.id }, {
+        kind: 'computer_launch', subjectId: thread.id, actionKey: message.id,
+      })
+      : undefined
     const run = await tx.run.create({
       data: {
         agentId: agent.id,
         status: 'pending',
         threadId: thread.id,
         triggerMessageId: message.id,
+        triggerDeliveryId: receipt?.triggerDeliveryId,
       },
       select: { id: true },
     })

@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
+import { isJsonRecord } from '@nessie/runtime'
 import Fastify, { type FastifyRequest } from 'fastify'
 
 import { registerTriggerIntakeRoutes } from '../src/routes/trigger-intake.js'
@@ -33,6 +34,7 @@ const WEBHOOK_TOPIC = 'trigger.webhook.dispatch'
 
 type Seed = {
   channelId: string
+  launchRevision: string
   organizationId: string
   triggerId: string
   webhookKey: string
@@ -75,6 +77,7 @@ const seedWebhookTrigger = async (
 
   return {
     channelId: channel.id,
+    launchRevision: trigger.launchRevision,
     organizationId: org.id,
     triggerId: trigger.id,
     webhookKey,
@@ -163,10 +166,15 @@ runDatabaseTest('a webhook delivery is one queued job, and a redelivery is still
     const jobs = await prisma.queueJob.findMany({ where: jobsForTrigger(seed.triggerId) })
     assert.equal(jobs.length, 1, 'one delivery is one job')
     assert.equal(jobs[0]?.topic, WEBHOOK_TOPIC)
+    const queued = jobs[0]?.payload
+    assert.ok(isJsonRecord(queued) && typeof queued.eventPosition === 'string')
+    const { eventPosition, ...occurrence } = queued
+    assert.match(eventPosition, /^\d{20}$/)
+    assert.ok(eventPosition > seed.launchRevision, 'the occurrence follows its rule in database order')
     assert.deepEqual(
-      jobs[0]?.payload,
-      { dedupeKey: deliveryId, payload: body, triggerId: seed.triggerId },
-      'the job carries the exact bytes the sender posted',
+      occurrence,
+      { dedupeKey: deliveryId, launchRevision: seed.launchRevision, payload: body, triggerId: seed.triggerId },
+      'the job retains the posted payload and the rule revision that accepted it',
     )
 
     // The fire is the worker's: nothing about the run exists yet.
@@ -199,6 +207,8 @@ runDatabaseTest('a webhook delivery is one queued job, and a redelivery is still
       1,
       'a redelivery collapses into the job already queued',
     )
+    const replayed = await prisma.queueJob.findUniqueOrThrow({ where: { id: jobs[0]!.id } })
+    assert.deepEqual(replayed.payload, queued, 'a replay retains the original occurrence position')
     assert.equal(
       (second.json() as { data: { existing: boolean } }).data.existing,
       true,

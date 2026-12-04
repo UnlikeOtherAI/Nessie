@@ -1,21 +1,24 @@
 import type { Prisma } from '@prisma/client'
-import { enqueueQueueJob } from '@nessie/db'
+import { enqueueQueueJob, lockRunTriggerContributors, selectedTeamIdOf, IndependentRunAdmissionError } from '@nessie/db'
 import {
   TaskSetActionSchema, TaskSetProcessorSchema, type AuthorizedActionContext, type TaskSetAction,
 } from '@nessie/schemas'
-import { auditTaskSetMutation, getTaskSetForActor, TaskSetError } from './task-set-access.js'
+import { auditTaskSetMutation, getTaskSetForActor, TaskSetError, taskSetJson } from './task-set-access.js'
 import { lockTaskSet } from './task-set-items.js'
 import { resolveTaskSetProcessor, type TaskSetModelDeps } from './task-set-processors.js'
 import { taskSetRecord } from './task-set-read.js'
+import { recordManualStartDelivery } from './manual-trigger-delivery.js'
 
 export const enqueueTaskSet = async (tx: Prisma.TransactionClient, id: string, revision: number, delayMs = 0) =>
   enqueueQueueJob(tx, {
-    topic: 'task_set.execute', payload: { taskSetId: id },
+    topic: 'task_set.execute', payload: { taskSetId: id, revision },
     idempotencyKey: `task-set:${id}:${revision}`, maxAttempts: 10, delayMs,
   })
 
 export const controlTaskSetForActor = async (
   deps: TaskSetModelDeps, actor: AuthorizedActionContext, id: string, raw: TaskSetAction,
+  manualActionKey?: string,
+  invocation?: { runId: string; agentId: string; toolCallId: string | null },
 ) => {
   const action = TaskSetActionSchema.parse(raw)
   const previous = await getTaskSetForActor(deps.prisma, actor, id)
@@ -24,6 +27,49 @@ export const controlTaskSetForActor = async (
   return deps.prisma.$transaction(async (tx) => {
     await lockTaskSet(tx, id)
     const set = await tx.taskSet.findUniqueOrThrow({ where: { id } })
+    const processorPin = set.processorPin ?? (processor ? taskSetJson(processor.pin) : null)
+    const receipt = !invocation && (processor || (action.action === 'start' && manualActionKey))
+      && actor.actor.actorType === 'user' && actor.actor.actorId === set.ownerUserId
+      ? await recordManualStartDelivery(tx, actor, { agentId: set.executionAgentId }, {
+        kind: `task_set_${action.action}`, subjectId: id,
+        actionKey: manualActionKey ?? `${actor.actionContext.requestId}:${set.revision}`,
+        binding: { processor: set.processor, processorPin },
+      })
+      : undefined
+    if (receipt?.replay) return taskSetRecord(set)
+    if (processor && set.revision !== previous.revision) {
+      throw new TaskSetError('TASK_SET_BUSY', 'The set changed before it could start. Try again.')
+    }
+    let parent: Prisma.InputJsonObject | undefined
+    if (processor && !receipt) {
+      const denied = () => new TaskSetError('TASK_SET_PARENT_REQUIRED',
+        'Starting this set requires an authorized agent run or its owner.', 403)
+      if (!invocation || invocation.agentId !== actor.actionContext.agentId
+        || (actor.actor.actorType !== 'user' && actor.actor.actorType !== 'agent')
+        || (actor.actor.actorType === 'user' && actor.actor.actorId !== set.ownerUserId)
+        || (actor.actor.actorType === 'agent' && invocation.agentId !== actor.actor.actorId)) throw denied()
+      const teamId = selectedTeamIdOf(actor.tenant)
+      const [proof] = await tx.$queryRaw<{ allowed: boolean }[]>`
+        SELECT launch_task_set_parent_is_authorized(
+          ${set.id}::uuid, run.id, ${invocation.agentId}::uuid, ${teamId}::uuid
+        ) AS allowed
+        FROM runs run WHERE run.id = ${invocation.runId}::uuid AND run.status = 'running'
+          AND run.cancel_requested_at IS NULL
+        FOR NO KEY UPDATE
+      `
+      if (!proof?.allowed) throw denied()
+      try {
+        await lockRunTriggerContributors(tx, invocation.runId)
+      } catch (error) {
+        if (error instanceof IndependentRunAdmissionError) throw denied()
+        throw error
+      }
+      parent = {
+        parentRunId: invocation.runId, parentAgentId: invocation.agentId, toolCallId: invocation.toolCallId,
+        executionAgentId: set.executionAgentId, ownerUserId: set.ownerUserId, teamId,
+        processor: set.processor, processorPin,
+      }
+    }
     const now = new Date()
     if (set.status === 'completed' && action.action === 'retry' && set.deliveryStatus === 'blocked') {
       const updated = await tx.taskSet.update({ where: { id }, data: {
@@ -84,11 +130,18 @@ export const controlTaskSetForActor = async (
     const updated = await tx.taskSet.update({ where: { id }, data: {
       status, statusChangedAt: now, reason: null, offlineSince: null,
       ...(processor ? { capacityKey: processor.capacityKey } : {}),
+      ...(processorPin && set.processorPin === null ? { processorPin } : {}),
+      ...(receipt ? { launchOrigin: taskSetJson({
+        actor: { actorType: 'user', actorId: actor.actor.actorId }, tenant: actor.tenant,
+        actionContext: { requestId: actor.actionContext.requestId, effectiveUserId: actor.actor.actorId,
+          ...(actor.actionContext.uoaIdentity ? { uoaIdentity: actor.actionContext.uoaIdentity } : {}) },
+      }) } : {}),
       revision: { increment: 1 }, nextAttemptAt: now,
       ...(status === 'running' && !set.inputClosedAt ? { inputClosedAt: now } : {}),
     } })
     if (['running', 'importing'].includes(status)) await enqueueTaskSet(tx, id, updated.revision)
-    await auditTaskSetMutation(tx, actor, id, action.action)
+    await auditTaskSetMutation(tx, actor, id, action.action, receipt?.triggerDeliveryId,
+      receipt || parent ? { ...parent, launchRevision: updated.revision } : undefined)
     return taskSetRecord(updated)
   })
 }

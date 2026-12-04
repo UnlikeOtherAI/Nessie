@@ -2,9 +2,51 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { PrismaClient } from '@prisma/client'
 import type { HumanAuthorityAdmission } from '@nessie/runtime'
+import { recordManualStartDelivery } from '@nessie/team-admin'
+import { AuthorizedActionContextSchema } from '@nessie/schemas'
 import { dispatchNextMailboxMessage } from '../../src/control/mailbox.js'
+import { drainPendingThreadMessages } from '../../src/run/thread-serialization.js'
 import { runDatabaseTest } from './support.js'
 import { seedTeam, cleanup, queueMail, peerIdentity, realtime } from './mailbox-serialization-fixture.js'
+
+runDatabaseTest('human mailbox receipt survives immediate dispatch and deferred drain', async t => {
+  const prisma = new PrismaClient()
+  const seed = await seedTeam(prisma)
+  t.after(async () => { await cleanup(prisma, seed); await prisma.$disconnect() })
+  const identity = peerIdentity(seed, 'requester-one')
+  const actor = AuthorizedActionContextSchema.parse({
+    actor: { actorId: seed.requesterId, actorType: 'user' },
+    tenant: { organizationId: seed.organizationId, teamId: seed.teamId },
+    actionContext: { requestId: randomUUID(), uoaIdentity: identity },
+  })
+  const dispatch = async () => {
+    const id = randomUUID()
+    const receipt = await prisma.$transaction(async tx => {
+      const proof = await recordManualStartDelivery(tx, actor, { agentId: seed.toAgentId }, {
+        kind: 'mailbox_dispatch', subjectId: id, actionKey: id,
+        binding: { channelId: seed.channelId, threadId: seed.threadId },
+      })
+      await tx.agentMailboxMessage.create({ data: {
+        id, organizationId: seed.organizationId, creationTeamId: seed.teamId,
+        actorType: 'user', actorId: seed.requesterId, uoaIdentity: identity, toAgentId: seed.toAgentId,
+        channelId: seed.channelId, threadId: seed.threadId, triggerDeliveryId: proof.triggerDeliveryId,
+        body: 'Start work', visibleAt: new Date(0),
+      } })
+      return proof
+    })
+    assert.equal(await dispatchNextMailboxMessage(prisma, realtime, seed.authority.admission, id), true)
+    return receipt.triggerDeliveryId
+  }
+
+  const first = await dispatch()
+  const run = await prisma.run.findUniqueOrThrow({ where: { triggerDeliveryId: first } })
+  const second = await dispatch()
+  await prisma.runThreadPendingMessage.findFirstOrThrow({ where: { triggerDeliveryId: second } })
+  await prisma.run.update({ where: { id: run.id }, data: { status: 'completed', finishedAt: new Date() } })
+  const drained = await drainPendingThreadMessages(prisma, { agentId: seed.toAgentId, threadId: seed.threadId })
+  assert.ok(drained)
+  assert.equal((await prisma.run.findUniqueOrThrow({ where: { id: drained } })).triggerDeliveryId, second)
+})
 
 runDatabaseTest('a scoped mailbox retry retains original proof, payload and retry budget on refusal or outage', async t => {
   const prisma = new PrismaClient()

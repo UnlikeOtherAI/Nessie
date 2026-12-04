@@ -144,7 +144,8 @@ export const wakeDeepWaterAgent = async (
     agentId: input.agentId,
     ...(principalUserId ? { principalUserId } : {}),
     threadId: run.threadId,
-    pending: { actorContext, channelId: run.channelId, interactive: false, messageId: kickoffId },
+    pending: { actorContext, channelId: run.channelId, interactive: false, messageId: kickoffId,
+      ...(run.originRunId ? { launchParentRunId: run.originRunId } : {}) },
   })
   if (claim === 'claimed') {
     await startAgentRun(tx, {
@@ -155,6 +156,7 @@ export const wakeDeepWaterAgent = async (
       organizationId: run.organizationId,
       ...(principalUserId ? { principalUserId } : {}),
       purpose: input.content,
+      ...(run.originRunId ? { launchParentRunId: run.originRunId } : {}),
       threadId: run.threadId,
     })
   }

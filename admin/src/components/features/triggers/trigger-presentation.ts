@@ -131,6 +131,15 @@ const getCronExpression = (config: Record<string, unknown>): string | undefined 
     ? config.cron
     : undefined
 
+export const managedTriggerNameKey = (trigger: AgentTriggerRecord) => {
+  switch (trigger.config?.managedMailSource) {
+    case 'clients.reply': return 'managedSource.responder'
+    case 'clients.service': return 'managedSource.service'
+    case 'agent-email.inbound': return 'managedSource.inbound'
+    default: return null
+  }
+}
+
 export const getTriggerTypeLabel = (trigger: AgentTriggerRecord): string => {
   if (trigger.type === 'manual') return 'Manual start'
   if (trigger.type === 'interval') return 'Repeating interval'

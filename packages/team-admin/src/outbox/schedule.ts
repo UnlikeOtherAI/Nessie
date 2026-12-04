@@ -1,3 +1,4 @@
+import { OutboxChannelSchema } from '@nessie/schemas'
 import { hasEmailBodyMedia } from '../email-body-media.js'
 import { randomUUID } from 'node:crypto'
 
@@ -56,7 +57,7 @@ export const scheduleOutboxItem = async (
   if (input.sendAt.getTime() - input.now.getTime() > OUTBOX_LIMITS.scheduleAheadMs) {
     throw new OutboxError('OUTBOX_SCHEDULE_TOO_FAR', 'A message can be scheduled at most 90 days ahead')
   }
-  const words = outboxMessageFor(row.channel === 'sms' ? 'sms' : 'email', input.message)
+  const words = outboxMessageFor(OutboxChannelSchema.parse(row.channel), input.message)
   const addressing = await outboxEmailAddressingFor(tx, scope, row, input.message)
   const recipients = addressing && outboxEmailRecipients(addressing, row.recipientAddress)
   const endpointId = addressing?.emailSenderEndpointId ?? row.endpointId

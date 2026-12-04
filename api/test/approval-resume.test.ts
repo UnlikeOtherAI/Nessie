@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
+import { assertRunAdmission } from '@nessie/db'
 import {
   parseOrganizationId,
   parseProjectId,
@@ -95,6 +96,21 @@ const seedSuspendedApproval = async (prisma: PrismaClient, seed: Seed) => {
       triggerMessageId: message.id,
     },
   })
+  // The real run has already been admitted before it parks on a checkpoint.
+  // Use the normal chat ingress proof, then simulate queue retention.
+  const ingress = await prisma.queueJob.create({ data: {
+    topic: 'orchestrate.decide',
+    status: 'done',
+    idempotencyKey: `orchestrate:${message.id}`,
+    payload: {
+      actorContext: actorFor(seed), messageId: message.id, threadId: seed.threadId,
+      channelId: seed.channelId, channelAgents: [{ id: seed.agentId }],
+    },
+  } })
+  await assertRunAdmission(prisma, {
+    runId: run.id, agentId: seed.agentId, threadId: seed.threadId, actorContext: actorFor(seed),
+  })
+  await prisma.queueJob.delete({ where: { id: ingress.id } })
   const task = await prisma.task.create({
     data: {
       agentId: seed.agentId,

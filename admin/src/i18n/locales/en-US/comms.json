@@ -244,6 +244,12 @@
       "title": "Websites",
       "seen": "Signup form · seen {{when}}",
       "seenContact": "Contact form · seen {{when}}"
+    },
+    "rename": {
+      "title": "Rename channel",
+      "name": "Name",
+      "help": "This is the name your team sees for {{address}} in Clients. The address stays the same, and its password and sign-in stay with Google.",
+      "failed": "The channel couldn’t be renamed. Try again."
     }
   },
   "sync": {
@@ -577,6 +583,7 @@
     }
   },
   "providers": {
+    "apple_business": "Apple Messages for Business",
     "email": "Email",
     "whatsapp": "WhatsApp",
     "instagram": "Instagram",

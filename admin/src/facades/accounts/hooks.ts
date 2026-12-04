@@ -18,6 +18,7 @@ import { useApiClient } from '../../providers/ApiClientProvider'
 import { agentKeys } from '../agents/keys'
 import { executorKeys } from '../executors/keys'
 import { mailboxConnectionKeys } from '../mailbox-connections/keys'
+import { triggerKeys } from '../triggers/keys'
 import { accountKeys } from './keys'
 
 /**
@@ -170,9 +171,15 @@ export const useSetMailAutomationSettings = (accountId: string) => {
   const client = useApiClient()
   const teamId = useAuthSession().me?.context.teamId ?? null
   const cache = useQueryClient()
-  return useMutation({ mutationFn: (input: import('@nessie/schemas').MailAutomationSettings) => client.put(
-    `${path(accountId)}/mail-automation`, MailAutomationSettingsInputSchema.parse({
-      defaultAction: input.defaultAction, folderActions: input.folderActions,
-    }), undefined, MailAutomationSettingsSchema),
-  onSuccess: (settings) => cache.setQueryData(accountKeys.mailAutomation(accountId, teamId), settings) })
+  return useMutation({
+    mutationFn: (input: import('@nessie/schemas').MailAutomationSettings) => client.put(
+      `${path(accountId)}/mail-automation`, MailAutomationSettingsInputSchema.parse({
+        defaultAction: input.defaultAction, folderActions: input.folderActions, inboxAgentIds: input.inboxAgentIds,
+      }), undefined, MailAutomationSettingsSchema),
+    onSuccess: (settings) => {
+      cache.setQueryData(accountKeys.mailAutomation(accountId, teamId), settings)
+      void cache.invalidateQueries({ queryKey: triggerKeys.all })
+      void cache.invalidateQueries({ queryKey: agentKeys.all })
+    },
+  })
 }

@@ -146,7 +146,7 @@ export const decideTicketTrigger = (
   if (!liveWork && !matchesType) return IGNORE
 
   if (!liveWork && trigger.config.onAssignment
-    && (event.eventType === 'assigned' || event.eventType === 'created')
+    && (event.eventType === 'assigned' || event.eventType === 'created' || event.eventType === 'work_start_requested')
     && event.assignedAgentId === trigger.agentId) {
     const refusal = originRuleRefusal(event, { admitSource: false })
     return refusal ? skip('pickup', refusal) : { kind: 'pickup', source: 'pickup', wakeReason: 'pickup' }

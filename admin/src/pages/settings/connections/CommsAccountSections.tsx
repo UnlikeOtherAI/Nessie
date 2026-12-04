@@ -4,7 +4,6 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import type { CommsConnectionSummary } from '../../../lib/api-client'
-import { connectionAnchorId } from '../../../lib/connection-anchor'
 import { Switch } from '../../../components/primitives/Switch'
 import { ConfirmDialog } from '../../../components/shared/ConfirmDialog'
 import { FormError } from '../../../components/shared/FormActions'
@@ -112,8 +111,14 @@ export const CommsAccountSections = ({ connection }: { connection: CommsConnecti
   ]
 
   return (
-    <div className="grid gap-8" id={connectionAnchorId(connection.id)}>
+    <div className="grid gap-8">
       <Section title={t('card.statusData')}>
+        {/* Why this account has no Edit: its name, address and sign-in are its provider's. */}
+        {connection.provider === 'google' || connection.provider === 'microsoft' ? (
+          <p className="pb-3 text-sm text-[color:var(--tx2)]" data-testid="provider-managed">
+            {t('card.providerManaged', { provider: providerLabel })}
+          </p>
+        ) : null}
         <div className="flex flex-wrap gap-2">
           {isGoogle && connection.status === 'active' && gmailReadAvailable ? (
             <button

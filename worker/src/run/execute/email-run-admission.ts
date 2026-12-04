@@ -18,6 +18,19 @@ export const revalidateEmailRunAdmission = async (
   const reference = metadata.emailInbound
   if (trigger.deletedAt || !reference || typeof reference !== 'object' || Array.isArray(reference)
     || typeof reference.messageId !== 'string' || typeof reference.mailboxId !== 'string') return 'cancelled'
+  if ('deliveryId' in reference) {
+    if (typeof reference.deliveryId !== 'string' || reference.deliveryId !== context.run.triggerDeliveryId) {
+      return 'cancelled'
+    }
+    const delivery = await prisma.agentTriggerDelivery.findFirst({ where: {
+      id: reference.deliveryId, triggerId: context.run.triggerId ?? undefined,
+      source: 'agent-mail', status: 'delivered', dedupeKey: reference.messageId,
+      run: { id: context.run.id },
+      trigger: { admittedMailboxId: reference.mailboxId, agentId: context.agent.id,
+        targetChannelId: context.channel.id, enabled: true, status: 'active' },
+    }, select: { id: true } })
+    if (!delivery) return 'cancelled'
+  }
   const source = await prisma.emailMessage.findFirst({ where: {
     id: reference.messageId, mailboxId: reference.mailboxId, folder: 'inbox', deletedAt: null,
     mailbox: { agentId: context.agent.id, organizationId: context.channel.organizationId,

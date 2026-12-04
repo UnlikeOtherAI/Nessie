@@ -85,6 +85,7 @@
       "Pri ekipnem kanalu se nastavitve naslova nato odprejo pri <strong>Deli s</strong> in imenu vaše ekipe. Dokončajte tam, kot je opisano v <share>Deljenje kanala z ekipo</share>."
     ],
     "after": [
+      "V nastavitvah nabiralnika odprite dejanja za dohodno pošto in izberite agente, ki bodo prejeli nova sporočila. Če želite odgovoriti sami, odprite pogovor v razdelku Stranke in ga prevzemite.",
       "Pri e-pošti agent pripravi odgovore, oseba pa vedno pritisne Pošlji.",
       "Če so na voljo ekipni poštni predali, ki jih lahko dodate, izbira <strong>Ekipni</strong> jih našteje pod <strong>Poštni predal</strong>. Izberite enega in pritisnite <strong>Dodaj poštni predal</strong> ali pritisnite <strong>Dodaj e-poštni naslov</strong>, da povežete novega.",
       "Ekipni poštni predal, dodan tako, se začne kot <strong>Samo branje</strong>. Ko z tega naslova nič drugega več ne odgovarja, izpolnite <strong>Začni pošiljati iz Nessie</strong> in pritisnite <strong>Aktiviraj pošiljanje</strong>. Pod <strong>Dohodno pošto bere kot</strong> izberite nekoga, ki ostaja v ekipi; Nessie bere poštni predal z njegovim dostopom.",
@@ -238,7 +239,9 @@
       "Odgovori v WhatsAppu so na voljo 24 ur po zadnjem sporočilu stranke. Na Facebooku in Instagramu na strani kanala preverite <strong>Odgovore</strong>. Prikazuje, kdaj lahko ljudje v vaši ekipi odgovarjajo do sedem dni.",
       "Agent klepeta na spletnem mestu bere samo mape, ki ste jih izbrali, ne glede na to, kaj lahko vidi drugje.",
       "Agent pošlje največ 8 samodejnih odgovorov na uro in 30 na dan enemu pogovoru.",
-      "E-poštni naslov, ki ga povežete kot <strong>Osebni</strong>, ostane vaša lastna pošta, označena z <strong>Samo vi</strong>. Postane ekipni kanal, le če ga delite."
+      "E-poštni naslov, ki ga povežete kot <strong>Osebni</strong>, ostane vaša lastna pošta, označena z <strong>Samo vi</strong>. Postane ekipni kanal, le če ga delite.",
+      "Če želite e-poštni naslov preimenovati ali mu nastaviti novo geslo, izberite <strong>Odpri nastavitve poštnega predala</strong> ali odprite njegov kanal in pritisnite <strong>Uredi</strong>. Nič se ne prekine in vse, kar je nastavljeno za naslov, ostane nespremenjeno.",
+      "Naslov, ki ste ga povezali samo za Clients, lahko postane tudi vaš zasebni poštni predal. Vnesite ga v <strong>Poveži e-pošto</strong> in izberite <strong>Uporabi kot moj zasebni poštni predal</strong>. Nessie uporabi geslo, ki ga že ima, kanal v Clients pa ostane, kakršen je."
     ]
   },
   "recovery": {

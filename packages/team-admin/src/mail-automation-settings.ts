@@ -14,6 +14,7 @@ import { mergeMailboxFolderBaselines } from './mailbox-folder-baselines.js'
 
 
 import { readMailAutomationFolders } from './mail-automation-folders.js'
+import { teamMailboxVisibleTo } from './mail-connection-settings-access.js'
 import { ensureMailRoutingTrigger } from './mail-automation-triggers.js'
 import { capturedMailAutomationMailboxWhere, prepareMailAutomationFolderBaselines } from './mail-automation-baselines.js'
 
@@ -26,7 +27,11 @@ export type MailAutomationViewer = {
 export const mailAutomationSettings = async (
   deps: MailAutomationDependencies, viewer: MailAutomationViewer, actor: AuthorizedActionContext,
   target: { id: string; kind: string },
-  write?: { defaultAction: MailAutomationAction; folderActions: Record<string, MailAutomationAction> },
+  write?: {
+    defaultAction: MailAutomationAction
+    folderActions: Record<string, MailAutomationAction>
+    inboxAgentIds?: string[]
+  },
   readFolders: typeof readMailAutomationFolders = readMailAutomationFolders,
   prepareBaselines: typeof prepareMailAutomationFolderBaselines = prepareMailAutomationFolderBaselines,
   readerSetup?: { agentId: string; name: string; prompt: string; source: EmailTriggerSource;
@@ -35,7 +40,7 @@ export const mailAutomationSettings = async (
   if (target.kind !== 'mailbox' && target.kind !== 'comms') return null
   const connection = target.kind === 'mailbox'
     ? await deps.prisma.mailboxConnection.findFirst({ where: { id: target.id, organizationId: viewer.organizationId,
-      OR: [{ ownerUserId: viewer.userId, teamId: null }, { ownerUserId: null, teamId: viewer.teamId }] },
+      OR: [{ ownerUserId: viewer.userId, teamId: null }, teamMailboxVisibleTo(viewer.teamId, viewer.userId)] },
       select: { ownerUserId: true } })
     : await deps.prisma.commsConnection.findFirst({ where: { id: target.id, organizationId: viewer.organizationId,
       ownerUserId: viewer.userId, teamId: viewer.teamId, provider: { in: ['google', 'microsoft'] } },
@@ -68,9 +73,7 @@ export const mailAutomationSettings = async (
   })) agents.push(agent)
   const allowed = new Set(agents.map((agent) => agent.id))
   const folderSet = new Set(folders.map((folder) => folder.id))
-  const selections = write ? [write.defaultAction, ...Object.values(write.folderActions)] : []
   if (write && (write.defaultAction === 'inherit' || Object.keys(write.folderActions).some((id) => !folderSet.has(id))
-    || selections.some((action) => action !== 'inherit' && action !== 'none' && !allowed.has(action))
     || (target.kind === 'comms' && new Set(Object.values(write.folderActions)
       .filter((action) => action !== 'inherit' && action !== 'none')).size > 1))) return 'invalid'
   const capture = write ? captureScheduledLaunchOrigin({ actorContext: actor,
@@ -105,25 +108,46 @@ export const mailAutomationSettings = async (
       throw new EmailTriggerSetupError('EMAIL_TRIGGER_READER_CONFLICT',
         'This mailbox already has another incoming reader. Change that decision in its mailbox settings first.')
     }
-    const inboxOverride = current?.folderActions['INBOX']
+    const inboxId = folders.find(folder => folder.inbox ?? folder.id.toUpperCase() === 'INBOX')?.id
+      ?? current?.inboxFolderId ?? 'INBOX'
+    const inboxOverride = current?.folderActions[inboxId]
     if (readerSetup && inboxOverride && inboxOverride !== 'inherit' && inboxOverride !== readerSetup.agentId) {
       throw new EmailTriggerSetupError('EMAIL_TRIGGER_INBOX_OVERRIDE',
         'Inbox has an explicit action. Change Incoming mail actions before choosing this email trigger reader.')
     }
+    if (readerSetup && current?.inboxAgentIds?.length) {
+      throw new EmailTriggerSetupError('EMAIL_TRIGGER_READER_CONFLICT',
+        'This inbox already has standing readers. Change Incoming mail actions first.')
+    }
     const effectiveWrite = write && readerSetup
       ? { ...write, folderActions: current?.folderActions ?? {} } : write
-    const settings = effectiveWrite ?? current ?? { defaultAction: 'none' as const, folderActions: {} }
+    const settings = effectiveWrite
+      ? { ...effectiveWrite, inboxAgentIds: [...new Set(effectiveWrite.inboxAgentIds ?? current?.inboxAgentIds ?? [])] }
+      : current ?? { defaultAction: 'none' as const, folderActions: {}, inboxAgentIds: [] }
+    const savedSelections = new Set([settings.defaultAction, ...Object.values(settings.folderActions),
+      ...(settings.inboxAgentIds ?? [])])
+    const routingTriggerIds: Record<string, string> = {}
     if (write) {
-      const routingTriggerIds: Record<string, string> = readerSetup ? { ...current?.routingTriggerIds } : {}
-      const savedSelections = [settings.defaultAction, ...Object.values(settings.folderActions)]
-      for (const agentId of new Set(savedSelections.filter((action) => action !== 'inherit' && action !== 'none'))) {
-        if (readerSetup && agentId !== readerSetup.agentId && routingTriggerIds[agentId]) continue
-        if (!await mailAutomationAgentAuthorized(tx as unknown as PrismaClient, { accountId: target.id, source,
+      const previousSelections = new Set([current?.defaultAction, ...Object.values(current?.folderActions ?? {}),
+        ...(current?.inboxAgentIds ?? [])])
+      const newAgentIds = []
+      for (const agentId of savedSelections) {
+        if (agentId === 'inherit' || agentId === 'none') continue
+        const previousId = current?.routingTriggerIds[agentId]
+        if (previousSelections.has(agentId) && readerSetup?.agentId !== agentId) {
+          if (previousId) routingTriggerIds[agentId] = previousId
+          continue
+        }
+        if (!allowed.has(agentId) || !await mailAutomationAgentAuthorized(tx as unknown as PrismaClient, {
+          accountId: target.id, source,
           organizationId: viewer.organizationId, teamId: viewer.teamId, ownerUserId: viewer.userId, agentId,
           uoaMembershipVerified: viewer.uoaMembershipVerified })) return 'invalid'
+        newAgentIds.push(agentId)
+      }
+      for (const agentId of newAgentIds) {
         if (capture?.kind === 'captured') routingTriggerIds[agentId] = await ensureMailRoutingTrigger(tx, {
           accountId: target.id, source, agentId, launchOrigin: capture.launchOrigin,
-          existingId: current?.routingTriggerIds[agentId],
+          ...(readerSetup?.agentId === agentId ? { explicitExistingId: current?.routingTriggerIds[agentId] } : {}),
           ...(readerSetup && agentId === readerSetup.agentId
             && (readerSetup.targetChannelId || readerSetup.targetThreadId)
             ? { destination: { targetChannelId: readerSetup.targetChannelId,
@@ -141,7 +165,7 @@ export const mailAutomationSettings = async (
       }
       const parsed = MailAutomationStoredSettingsSchema.safeParse(row.mailAutomationSettings)
       const stored = { version: 1, teams: { ...(parsed.success ? parsed.data.teams : {}),
-        [viewer.teamId]: { ...settings, routingTriggerIds } } }
+        [viewer.teamId]: { ...settings, inboxFolderId: inboxId, routingTriggerIds } } }
       const data = { mailAutomationSettings: stored as unknown as Prisma.InputJsonValue }
       if (target.kind === 'comms') await tx.commsConnection.update({ where: { id: target.id }, data })
       else {
@@ -161,6 +185,24 @@ export const mailAutomationSettings = async (
         resourceType: `${target.kind}_connection`, resourceId: target.id, outcome: 'success',
         requestId: actor.actionContext.requestId,
         metadata: { folderCount: Object.keys(settings.folderActions).length } })
+    } else Object.assign(routingTriggerIds, current?.routingTriggerIds)
+    const readerStates: NonNullable<MailAutomationSettings['readerStates']> = {}
+    const visibleReaders = candidates.filter(candidate => savedSelections.has(candidate.id))
+    if (visibleReaders.length) {
+      const ruleIds = visibleReaders.flatMap(({ id }) => routingTriggerIds[id] ? [routingTriggerIds[id]] : [])
+      const rules = ruleIds.length ? await tx.agentTrigger.findMany({ where: {
+        id: { in: ruleIds },
+        AND: [{ config: { path: ['mailboxRouting', 'accountId'], equals: target.id } },
+          { config: { path: ['mailboxRouting', 'teamId'], equals: viewer.teamId } }],
+      }, select: { id: true, agentId: true, enabled: true, status: true, retiredAt: true } }) : []
+      for (const { id, name } of visibleReaders) {
+        const triggerId = routingTriggerIds[id]
+        const rule = rules.find(rule => rule.id === triggerId && rule.agentId === id)
+        const status = !triggerId ? 'needs_reauthorization' : !rule || rule.retiredAt ? 'removed'
+          : !allowed.has(id) ? 'needs_reauthorization'
+          : rule.status !== 'active' ? rule.status : rule.enabled ? 'active' : 'paused'
+        readerStates[id] = { name, status, ...(rule ? { triggerId: rule.id } : {}) }
+      }
     }
     const endpoint = shared ? await tx.commsEndpoint.findFirst({ where: { mailboxConnectionId: target.id,
       organizationId: viewer.organizationId, teamId: viewer.teamId, provider: 'email', status: { not: 'disconnected' } },
@@ -171,7 +213,8 @@ export const mailAutomationSettings = async (
     const clientsResponder = endpoint && responder && responderAgent
       ? { agentId: responder.agentId, name: responderAgent.name, mode: responder.mode as 'draft' | 'auto',
         settingsUrl: `/comms/accounts/${endpoint.id}` } : undefined
-    return { defaultAction: settings.defaultAction, folderActions: settings.folderActions, folders, agents, canManage,
+    return { defaultAction: settings.defaultAction, folderActions: settings.folderActions,
+      inboxAgentIds: settings.inboxAgentIds, inboxFolderId: inboxId, readerStates, folders, agents, canManage,
       ...(clientsResponder ? { clientsResponder } : {}) }
   })
 }

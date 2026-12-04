@@ -258,6 +258,13 @@ natural follow-up and manual configuration evidence.
 - [ ] A live PA or Designer can inspect, set and reset recovery cadence through
   `email_account_sync_settings`; saved and effective intervals agree with the
   same account UI, without changing credentials, cursors or incoming policy.
+- [ ] A live PA can rename a connected mailbox and change its username, ports
+  or security with `email_account_update`, and the account page shows the same
+  values. Asked to change the password or move it to another mail server, it
+  sends the person to **Edit** on the returned page and passes neither.
+- [ ] A private mailbox a person has just connected, from Clients or from
+  their settings, is usable by their own PA on the next request with no
+  **Agents with access** step; no other agent can use it.
 - [ ] New mail controls use fresh selected-team UOA authority; revoked roles
   fail closed, and unattended PA/Designer turns cannot change actions, helper
   access or recovery cadence.

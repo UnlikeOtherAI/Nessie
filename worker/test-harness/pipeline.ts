@@ -6,7 +6,7 @@
 // in place before the worker code is first imported.
 import { randomUUID } from 'node:crypto'
 import { loadConfig, resolveEncryptionKeyRing } from '@nessie/config'
-import { captureRunAuthorityOrigin, disconnectPrismaClient, enqueueQueueJob, getPrismaClient } from '@nessie/db'
+import { captureRunAuthorityOrigin, disconnectPrismaClient, enqueueRunExecution, getPrismaClient } from '@nessie/db'
 import {
   createLocalInferenceFrameRelay,
   createModelClient,
@@ -24,6 +24,7 @@ import {
 } from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
 import type { SubscriptionSecretStore } from '@nessie/model-subscriptions'
+import { recordHandledChatIngress } from './handled-chat-ingress.js'
 import { localFixtureAdmission, prepareLocalFixtureActor } from './local-human-authority.js'
 import { fixtureAtRestKeyRing } from '../src/run/at-rest-key-ring.fixture.js'
 import { executeRunJob } from '../src/run/execute.js'
@@ -114,8 +115,16 @@ export const seedRun = async (
   messageContent: string,
 ): Promise<SeededRun> => {
   const thread = await prisma.thread.create({ data: { channelId: scope.channelId } })
+  const message = await prisma.message.create({
+    data: {
+      content: messageContent,
+      role: 'user',
+      threadId: thread.id,
+      userId: scope.userId,
+    },
+  })
   const run = await prisma.run.create({
-    data: { agentId: scope.agentId, threadId: thread.id },
+    data: { agentId: scope.agentId, threadId: thread.id, triggerMessageId: message.id },
   })
   const task = await prisma.task.create({
     data: {
@@ -126,15 +135,6 @@ export const seedRun = async (
       title: `mock-llm run ${run.id.slice(0, 8)}`,
     },
   })
-  const message = await prisma.message.create({
-    data: {
-      content: messageContent,
-      role: 'user',
-      threadId: thread.id,
-      userId: scope.userId,
-    },
-  })
-
   const payload = RunExecuteJobPayloadSchema.parse({
     actorContext: {
       actor: { actorId: scope.userId, actorType: 'user', roles: ['owner'] },
@@ -164,7 +164,10 @@ export const seedRun = async (
   })
 
   payload.actorContext = await prepareLocalFixtureActor(prisma, payload.actorContext)
-  await captureRunAuthorityOrigin(prisma, run.id, payload.actorContext)
+  await prisma.$transaction(async tx => {
+    await recordHandledChatIngress(tx, payload, scope.channelId, messageContent)
+    await captureRunAuthorityOrigin(tx, run.id, payload.actorContext)
+  })
 
   return {
     messageId: message.id,
@@ -266,7 +269,7 @@ export const startMockPipeline = async (
   return {
     deps,
     enqueueRun: async (payload) => {
-      await enqueueQueueJob(prisma, { payload, topic: 'run.execute' })
+      await prisma.$transaction(tx => enqueueRunExecution(tx, payload, `run:${payload.runId}`))
     },
     pool,
     prisma,
@@ -317,6 +320,9 @@ export const cleanupScope = async (
   if (runIds.length > 0) {
     await pool.query(`DELETE FROM queue_jobs WHERE payload->>'runId' = ANY($1::text[])`, [runIds])
   }
+  await prisma.queueJob.deleteMany({
+    where: { topic: 'orchestrate.decide', payload: { path: ['channelId'], equals: scope.channelId } },
+  })
   await prisma.tokenLedgerEvent.deleteMany({
     where: { organizationId: scope.organizationId },
   })

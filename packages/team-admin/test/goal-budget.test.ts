@@ -450,3 +450,27 @@ test('settlement does not retry a non-transaction failure', async () => {
     inputTokens: 10, outputTokens: 5, activeMs: 100 }), error => error === failure)
   assert.equal(attempts, 1)
 })
+
+test('tool and inference reservations recover from transient transaction expiry with bounded timeout', async () => {
+  const f = fixture(), runId = randomUUID(), toolCallId = randomUUID(), invocationId = randomUUID()
+  const expired = new Prisma.PrismaClientKnownRequestError('Transaction already closed', {
+    code: 'P2028', clientVersion: 'test',
+  })
+  const seenOptions: Array<{ maxWait?: number; timeout?: number } | undefined> = []
+  const baseTx = f.prisma.$transaction.bind(f.prisma)
+  let remainingFailures = 1
+  f.prisma.$transaction = (async <T>(fn: (client: unknown) => Promise<T>,
+    options?: { maxWait?: number; timeout?: number }) => {
+    seenOptions.push(options)
+    if (remainingFailures > 0) { remainingFailures -= 1; throw expired }
+    return baseTx(fn as never)
+  }) as PrismaClient['$transaction']
+  const tool = await reserveRootToolCall(f.prisma, { rootRunId: f.rootId, runId, toolCallId, activeMs: 1000 })
+  assert.equal(tool.replay, false)
+  remainingFailures = 1
+  const inference = await reserveRootInference(f.prisma, {
+    rootRunId: f.rootId, invocationId, inputTokens: 10, maxOutputTokens: 20,
+  })
+  assert.equal(inference.reservationId, invocationId)
+  assert.ok(seenOptions.every(opt => opt?.maxWait === 10_000 && opt?.timeout === 15_000))
+})

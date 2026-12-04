@@ -6,15 +6,18 @@ import { createUoaAssuranceResolver, createUoaHumanAdmission, prepareActorHumanA
   type PinnedFetch } from '@nessie/runtime'
 import { persistUoaAssurance } from '../src/services/uoa-assurance.js'
 
-const settings = { authBaseUrl: 'https://uoa.test', sourceDomain: 'nessie.test',
+const signingSettings = () => ({ authBaseUrl: 'https://uoa.test', sourceDomain: 'nessie.test',
   configUrl: 'https://nessie.test/config', kid: 'finance-authority-test', clientSecret: 'fixture',
   privateKeyPem: generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey.export({
-    type: 'pkcs8', format: 'pem' }).toString() }
+    type: 'pkcs8', format: 'pem' }).toString() })
+let sharedSettings: ReturnType<typeof signingSettings> | undefined
+
 /** Same app-owned factory and encrypted original custody as production; only signed UOA HTTP answers vary.
  * Uses the caller's isolated DB connection, with no global environment changes or second identity reader.
  */
 export const createFinanceHumanAuthority = async (prisma: PrismaClient, original: AuthorizedActionContext,
   externalTeamIds: string[], lifetimeSeconds = 600) => {
+  const settings = sharedSettings ??= signingSettings()
   const identity = { ...original.actionContext.uoaIdentity!, assuranceCredentialId: randomUUID() }
   const encryption = 'finance-custody-' + randomUUID(), reference = 'finance-original-' + randomUUID()
   const proof = { id: identity.assuranceCredentialId, assuranceId: randomUUID(),

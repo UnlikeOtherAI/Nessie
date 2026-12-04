@@ -8,6 +8,7 @@ import type { FileService, UoaAssuranceResolver } from '@nessie/runtime'
 import { CommsReplyInputSchema } from '@nessie/schemas'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import {
+  AppleReplyError, sendAppleBusinessReply,
   commsReplySentFiles,
   isStoredBodyOf,
   CommsMetaReplyError,
@@ -286,8 +287,22 @@ export const sendHumanCommsReply = async (
   const endpoint = link?.stream.endpoint
   // An SMS goes out as words: MMS sending needs a public link to the file, which Nessie does not mint.
   // A website visitor's widget shows words only.
-  if ((endpoint?.provider === 'sms' || endpoint?.provider === 'web' || endpoint?.provider === 'whatsapp') && input.attachmentIds.length > 0) {
+  if ((endpoint?.provider === 'sms' || endpoint?.provider === 'web' || endpoint?.provider === 'apple_business' || endpoint?.provider === 'whatsapp') && input.attachmentIds.length > 0) {
     throw new CommsReplyFailure(422, 'ATTACHMENTS_UNSUPPORTED', 'This channel sends words only')
+  }
+  if (link && endpoint?.provider === 'apple_business') {
+    const target = await findReplyTarget(prisma, conversationId, input)
+    await requireLatestInbound(prisma, conversationId, input, target.id)
+    try {
+      const result = await sendAppleBusinessReply(prisma, { ...input, conversationId,
+        organizationId: actor.tenant.organizationId,
+        author: { kind: 'person', userId: actor.actor.actorId },
+        authorize: authorizeReplier(prisma, actor, conversationId, endpoint.teamId, deps.uoaIdentityDirectory) })
+      return rememberTranslationSource(prisma, conversationId, input, result)
+    } catch (error) {
+      if (error instanceof AppleReplyError) throw new CommsReplyFailure(409, error.code, error.message)
+      throw error
+    }
   }
   if (link && endpoint?.provider === 'web') {
     const result = await sendWebReply(deps, actor, { conversationId, endpointTeamId: endpoint.teamId, input })

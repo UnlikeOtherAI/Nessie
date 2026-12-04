@@ -1,6 +1,6 @@
 import { resolveTicketAuthorizerPerson } from './ticket-authorizer-people.js'
 import { dispatchBoardResearch } from './board-research-dispatch.js'
-import type { HumanAuthorityAdmission } from '@nessie/runtime'
+import { QueueRetryAfterError, type HumanAuthorityAdmission } from '@nessie/runtime'
 import type { PrismaClient } from '@prisma/client'
 import {
   ColumnEnteredTaskEventPayloadSchema,
@@ -17,7 +17,8 @@ import {
   type TicketTriggerEventType,
   type TriggerTicketDispatchJobPayload,
 } from '@nessie/schemas'
-import { resolveTaskHomeBoard } from '@nessie/team-admin'
+import { lockTriggerLaunchRevision } from '@nessie/db'
+import { lockBoardResearchAgent, resolveTaskHomeBoard } from '@nessie/team-admin'
 
 import {
   decideTicketTrigger,
@@ -30,6 +31,7 @@ import {
   settleTicketDelivery,
   type DeliveryBase,
   type SeamAct,
+  type SettleClaim,
   type SettledDecision,
 } from './ticket-trigger-settle.js'
 import { dispatchTicketThreadMessage } from './ticket-thread-message-dispatch.js'
@@ -63,6 +65,7 @@ type LoadedEvent = {
   /** The author a `session` or `token` origin names: the member. */
   by: string | null
   boardId: string | null
+  requestedTriggerId: string | null
   task: { id: string; projectId: string }
 }
 
@@ -120,14 +123,19 @@ const readEvent = async (
   } else {
     boardId = (await resolveTaskHomeBoard(prisma, row.task))?.id ?? null
   }
+  const request = row.payload as { triggerId?: unknown; assigneeAgentId?: string } | null
+  const requestedTriggerId = row.eventType === 'work_start_requested' && typeof request?.triggerId === 'string'
+    ? request.triggerId : null
+  if (row.eventType === 'work_start_requested' && !requestedTriggerId) return null
   return {
+    requestedTriggerId,
     id: row.id,
     eventType: row.eventType,
     createdAt: row.createdAt,
     facts: {
       eventType: row.eventType, origin, toColumnId, fromColumnId, answeredWorkIds: answeredWorkIdsOf(row.payload),
       ticketTypeId: row.task.typeId,
-      assignedAgentId: row.eventType === 'assigned'
+      assignedAgentId: row.eventType === 'assigned' || row.eventType === 'work_start_requested'
         ? ((row.payload as { assigneeAgentId?: string } | null)?.assigneeAgentId ?? null)
         : row.task.assigneeAgentId,
     },
@@ -192,6 +200,8 @@ const settle = (
     event: LoadedEvent
     decision: SettledDecision
     act?: SeamAct
+    claim?: SettleClaim
+    launchRevision?: string
     preparationError?: unknown
     retry?: RetryContext
   },
@@ -201,6 +211,8 @@ const settle = (
   base: deliveryBase(input.event),
   decision: input.decision,
   preparationError: input.preparationError,
+  launchRevision: input.launchRevision,
+  ...(input.claim ? { claim: input.claim } : {}),
   ...(input.act ? { act: input.act } : {}),
   ...(input.retry ? { retry: input.retry } : {}),
 })
@@ -242,7 +254,7 @@ const settleStaleRetry = async (
 ): Promise<void> => {
   if (!retry?.reuseDeliveryId) return
   await prisma.agentTriggerDelivery.updateMany({
-    where: { id: retry.reuseDeliveryId, status: 'failed' },
+    where: { id: retry.reuseDeliveryId, status: 'failed', nextRetryAt: retry.retryLeaseUntil },
     data: { status: 'skipped', errorMessage: 'no_longer_applies', nextRetryAt: null },
   })
 }
@@ -257,6 +269,11 @@ export const dispatchTicketEvent = async (
     ? await prisma.agentTrigger.findMany({
         where: {
           type: 'ticket_changed',
+          retiredAt: null,
+          AND: [
+            { OR: [{ ticketEventsAfter: null }, { ticketEventsAfter: { lt: event.createdAt } }] },
+            ...(event.requestedTriggerId ? [{ id: event.requestedTriggerId }] : []),
+          ],
           enabled: true,
           status: 'active',
           agent: { organizationId: job.organizationId },
@@ -266,7 +283,9 @@ export const dispatchTicketEvent = async (
             { ticketWork: { some: { taskId: event.task.id, status: { in: [...TICKET_WORK_LIVE_STATUSES] } } } },
           ],
         },
-        select: { id: true, agentId: true, config: true, targetChannelId: true, scopeBoardId: true },
+        select: {
+          id: true, agentId: true, config: true, targetChannelId: true, scopeBoardId: true, launchRevision: true,
+        },
         orderBy: { createdAt: 'asc' },
       })
     : []
@@ -301,7 +320,7 @@ export const dispatchTicketEvent = async (
       columnsByBoard.set(boardId, columns)
     }
     const work = await readWork(prisma, row.id, event)
-    if (config.data.boardResearch && !work) {
+    if (config.data.boardResearch && !work && !event.requestedTriggerId) {
       await dispatchBoardResearch(prisma, { organizationId: job.organizationId, triggerId: row.id },
         options.humanAuthorityAdmission)
       continue
@@ -320,13 +339,27 @@ export const dispatchTicketEvent = async (
     const facts: TicketEventFacts = { ...event.facts, authorCanEditBoard }
     const evaluated = decideTicketTrigger(facts, { agentId: row.agentId, config: config.data, columns }, work)
     if (evaluated.kind === 'ignore' && !trigger.ownerPreparationError) {
+      const unchanged = await prisma.agentTrigger.findFirst({
+        where: { id: row.id, launchRevision: row.launchRevision }, select: { id: true },
+      })
+      if (!unchanged) throw new QueueRetryAfterError('The ticket rule changed during dispatch.', 1_000)
       await settleStaleRetry(prisma, options.retry)
       continue
     }
     const decision: SettledDecision = evaluated.kind === 'ignore'
       ? { kind: 'skip', source: 'follow', reason: 'no_longer_applies' } : evaluated
     const act = seamCall(seam, decision, trigger, event)
-    await settle(prisma, { triggerId: row.id, event, decision, preparationError: trigger.ownerPreparationError,
+    await settle(prisma, { triggerId: row.id, event, decision, launchRevision: row.launchRevision,
+      preparationError: trigger.ownerPreparationError,
+      claim: async (tx) => {
+        await lockBoardResearchAgent(tx, trigger.agentId)
+        await lockTriggerLaunchRevision(tx, row.id, row.launchRevision)
+        if (!options.retry?.reuseDeliveryId) return true
+        return Boolean(await tx.agentTriggerDelivery.findFirst({
+          where: { id: options.retry.reuseDeliveryId, launchRevision: row.launchRevision, status: 'failed' },
+          select: { id: true },
+        }))
+      },
       ...(act ? { act } : {}), ...retry })
   }
 }
@@ -343,20 +376,22 @@ export const reattemptTicketTriggerDelivery = async (
     payload: unknown
     retryCount: number
     reuseDeliveryId: string
+    retryLeaseUntil?: Date
     triggerId: string
   },
   options: Pick<TicketDispatchOptions, 'seam' | 'humanAuthorityAdmission'> = {},
 ): Promise<void> => {
   const parsed = TicketTriggerDeliveryPayloadSchema.safeParse(input.payload)
   if (!parsed.success || !input.organizationId) {
-    await prisma.agentTriggerDelivery.update({
-      where: { id: input.reuseDeliveryId },
+    await prisma.agentTriggerDelivery.updateMany({
+      where: { id: input.reuseDeliveryId, status: 'failed', nextRetryAt: input.retryLeaseUntil },
       data: { nextRetryAt: null },
     })
     return
   }
   const retry = {
     reuseDeliveryId: input.reuseDeliveryId,
+    retryLeaseUntil: input.retryLeaseUntil,
     retryCount: input.retryCount,
     triggerId: input.triggerId,
   }

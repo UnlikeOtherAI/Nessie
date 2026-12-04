@@ -74,9 +74,14 @@ the rest. See [disclosure boundaries](disclosure-boundaries.md).
 ## MCP
 
 `nessie_clients_conversation_tickets_list` (`clients_read`) returns the same
-links and hidden count as the conversation’s Tickets chip. To create a linked
-ticket, open the conversation in **Clients → Inbox** and review the draft and
-its audience.
+links and hidden count as the conversation’s Tickets chip.
+`nessie_clients_conversation_ticket_draft` and
+`nessie_clients_conversation_ticket_create` (`clients_write`) are the
+conversation's **Create ticket**: the draft writes nothing and is shown to the
+person, and the create links the ticket with the fields they agreed. Both call
+`createConversationTicketActions`, the service the browser routes call, so a
+program's ticket is narrowed by the same projects, parent and roster. A ticket
+created this way carries the credential as its origin and starts no agent work.
 
 ## Verification
 

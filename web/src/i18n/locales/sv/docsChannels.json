@@ -85,6 +85,7 @@
       "För en teamkanal öppnas adressens inställningar sedan på <strong>Dela med</strong> och teamets namn. Slutför där, enligt beskrivningen i <share>Dela en kanal med ditt team</share>."
     ],
     "after": [
+      "Öppna åtgärderna för inkommande e-post i brevlådans inställningar och välj vilka agenter som ska få nya meddelanden. Om du vill svara själv öppnar du konversationen i Kunder och tar över den.",
       "På e-post förbereder en agent svar, och en person trycker alltid på Skicka.",
       "Om det finns teampostlådor du kan lägga till visas de under <strong>Postlåda</strong> när du väljer <strong>Team</strong>. Välj en och tryck på <strong>Lägg till postlåda</strong>, eller tryck på <strong>Lägg till e-postadress</strong> för att ansluta en ny.",
       "En teampostlåda som läggs till på det sättet startar som <strong>Endast läsning</strong>. När inget annat längre svarar från den adressen fyller du i <strong>Börja skicka från Nessie</strong> och trycker på <strong>Aktivera sändning</strong>. Under <strong>Läser inkommande post som</strong> väljer du någon som stannar kvar i teamet; Nessie läser postlådan med deras åtkomst.",
@@ -238,7 +239,9 @@
       "WhatsApp-svar är tillgängliga i 24 timmar efter kundens senaste meddelande. På Facebook och Instagram kontrollerar du <strong>Svar</strong> på kanalsidan. Där visas när personer i ditt team kan svara i upp till sju dagar.",
       "En agent i webbplatschatten läser bara de mappar du valt, oavsett vad den annars kan se på andra ställen.",
       "En agent skickar högst 8 automatiska svar per timme och 30 per dygn till en och samma konversation.",
-      "En e-postadress som du ansluter som <strong>Personlig</strong> förblir din egen post, markerad med <strong>Endast du</strong>. Den blir en teamkanal först om du delar den."
+      "En e-postadress som du ansluter som <strong>Personlig</strong> förblir din egen post, markerad med <strong>Endast du</strong>. Den blir en teamkanal först om du delar den.",
+      "Om du vill byta namn på en e-postadress eller ge den ett nytt lösenord väljer du <strong>Öppna postlådans inställningar</strong> eller öppnar dess kanal och trycker på <strong>Redigera</strong>. Inget kopplas från, och allt som är inställt för adressen förblir som det är.",
+      "En adress som du bara har anslutit för Clients kan också bli din privata brevlåda. Ange den i <strong>Anslut e-post</strong> och välj <strong>Använd som min privata brevlåda</strong>. Nessie använder lösenordet det redan har, och kanalen i Clients förblir som den är."
     ]
   },
   "recovery": {

@@ -1,3 +1,4 @@
+import { IndependentRunAdmissionError, runTriggerContributorsAreCurrent } from '@nessie/db'
 import { admitNarrativeInvestigations, readNarrativeAncestry } from './narrative-investigation.js'
 import { revalidateInvestigation } from './investigation-receipts.js'
 import { createWorkerHumanAuthority } from '../human-authority.js'
@@ -33,7 +34,7 @@ import { loadCrashCheckpoint } from './crash-checkpoint.js'
 import { admitTriggerMessageLineage } from './private-conversation-lineage.js'
 import { revalidateChannelPolicyRun } from './channel-policy-admission.js'
 import { persistCurrentRunBasis } from './agent-message.js'
-import { admitRunJob, resolveRunJobPlacement } from './run-job-admission.js'
+import { admitRunJob, cancelRunBeforeExecution, resolveRunJobPlacement } from './run-job-admission.js'
 import { claimAndStartRunJob } from './run-job-claim.js'
 import { answerOutsideAgentHours } from './agent-hours-answer.js'
 import { createRunJobState, finishRunJob, settleRunJobError } from './run-job-dispositions.js'
@@ -157,6 +158,11 @@ const runJobUnderFence = async (
     const { subscriptionBinding } = funding
     const claim = await claimAndStartRunJob(deps, payload, context, state, { handoffLocator, message })
     if (!claim) return
+    if (!await runTriggerContributorsAreCurrent(deps.prisma, context.run.id)) {
+      await cancelRunBeforeExecution(deps, context)
+      state.terminalOutcome = 'cancelled'
+      return
+    }
     await admitRunSkills(deps.prisma, context)
 
     if (await completeModelReplacementProbe(executionDeps, payload, context, {
@@ -229,6 +235,11 @@ const runJobUnderFence = async (
       onLoopResult: (result) => { state.loopResult = result }, onSetupDone: stageClock.markSetupDone,
     })
   } catch (caughtError) {
+    if (caughtError instanceof IndependentRunAdmissionError) {
+      await cancelRunBeforeExecution(deps, context)
+      state.terminalOutcome = 'cancelled'
+      return
+    }
     await settleRunJobError(deps, payload, context, state, {
       caughtError, documentStream, handoffLocator, invocations, presence, queueAttempt, thinkingRecorder,
     })

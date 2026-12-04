@@ -18,24 +18,32 @@ import { evaluateClientsSendGate } from '../../worker/src/run/execute/clients-se
 import { runKbPageReadTool } from '../../worker/src/run/pa-tools/knowledge.js'
 import { runCardPostTool } from '../../worker/src/run/pa-tools/cards.js'
 import { consumeQuestionAnswerWake } from './clients-question-wake-fixture.js'
-import { origin, receipt, withQuestion } from './clients-question-fixture.js'
+import { origin, receipt, replyTokenFrom, withQuestion } from './clients-question-fixture.js'
 
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
 
-databaseTest('unknown customer answer preserves document provenance, shares only intentional staff words and sends once', async () => {
+type QuestionFixture = Parameters<Parameters<typeof withQuestion>[0]>[0]
+
+async function askAboutDocument(f: QuestionFixture) {
+  const { prisma, context } = f
+  const space = await prisma.knowledgeSpace.create({ data: { organizationId: f.organizationId,
+    teamId: f.teamId, projectId: f.project.id, createdBy: f.memberId, name: 'Book catalogue', visibility: 'project' } })
+  const document = await prisma.knowledgePage.create({ data: { organizationId: f.organizationId,
+    projectId: f.project.id, spaceId: space.id, createdBy: f.memberId, title: 'Signed books', status: 'published',
+    versions: { create: { versionNumber: 1, authorType: 'user', authorId: f.memberId,
+      body: '<p>Signed-copy stock is not tracked here. Ask the books team.</p>' } } }, include: { versions: true } })
+  await prisma.knowledgePage.update({ where: { id: document.id },
+    data: { publishedVersionId: document.versions[0]!.id } })
+  const lookup = await runKbPageReadTool(context, { pageId: document.id })
+  assert.ok(lookup.outputPreview.includes('Signed-copy stock is not tracked here'), lookup.outputPreview)
+  const { cardId } = await f.ask()
+  return { document, cardId }
+}
+
+databaseTest('a customer question retains the document source and refuses an untrusted staff response', async () => {
   await withQuestion(async f => {
-    const { prisma, context, conversation, agentId } = f
-    const space = await prisma.knowledgeSpace.create({ data: { organizationId: f.organizationId,
-      teamId: f.teamId, projectId: f.project.id, createdBy: f.memberId, name: 'Book catalogue', visibility: 'project' } })
-    const document = await prisma.knowledgePage.create({ data: { organizationId: f.organizationId,
-      projectId: f.project.id, spaceId: space.id, createdBy: f.memberId, title: 'Signed books', status: 'published',
-      versions: { create: { versionNumber: 1, authorType: 'user', authorId: f.memberId,
-        body: '<p>Signed-copy stock is not tracked here. Ask the books team.</p>' } } }, include: { versions: true } })
-    await prisma.knowledgePage.update({ where: { id: document.id },
-      data: { publishedVersionId: document.versions[0]!.id } })
-    const lookup = await runKbPageReadTool(context, { pageId: document.id })
-    assert.ok(lookup.outputPreview.includes('Signed-copy stock is not tracked here'), lookup.outputPreview)
-    const { cardId } = await f.ask()
+    const { prisma, context, conversation } = f
+    const { cardId } = await askAboutDocument(f)
     assert.equal((await f.ask()).cardId, cardId, 'a repeated question reuses its exact card')
     assert.equal(await prisma.commsQuestion.count({ where: { conversationId: conversation.id } }), 1)
     assert.ok(await prisma.runBasisScope.findFirst({ where: { runId: f.initialRun.id,
@@ -46,7 +54,6 @@ databaseTest('unknown customer answer preserves document provenance, shares only
     assert.ok(gate.externalSources.some(scope => scope.scopeType === 'project' && scope.scopeId === f.project.id))
     await assert.rejects(runClientsReplyTool(context, { replyToken: await receipt(context), text: 'Unverified answer' }),
       /Wait for the colleague/)
-    const card = await prisma.agentCard.findUniqueOrThrow({ where: { id: cardId } })
     const presented = await f.app.inject({ method: 'GET', url: `/api/agent-cards/${cardId}` })
     assert.equal(presented.statusCode, 200, presented.body)
     assert.equal(JSON.parse(presented.body).data.clientsQuestion, true)
@@ -55,6 +62,14 @@ databaseTest('unknown customer answer preserves document provenance, shares only
     const noOrigin = await f.app.inject({ method: 'POST', url: `/api/agent-cards/${cardId}/respond`,
       payload: { actionKey: 'share_answer', values: { answer: 'Untrusted submission' } } })
     assert.equal(noOrigin.statusCode, 403)
+  })
+})
+
+databaseTest('sharing a staff answer excludes chat and queues one fresh wake with its own provenance', async () => {
+  await withQuestion(async f => {
+    const { prisma, conversation, agentId } = f
+    const { cardId } = await askAboutDocument(f)
+    const card = await prisma.agentCard.findUniqueOrThrow({ where: { id: cardId } })
     await prisma.message.create({ data: { threadId: card.threadId, role: 'user', userId: f.staff.id,
       content: 'btw ten soukromej dodavatel zase zmenil cenu lol', rootMessageId: card.messageId } })
     assert.equal(await prisma.commsMessage.count({ where: { conversationId: conversation.id, kind: 'note' } }), 0)
@@ -62,12 +77,11 @@ databaseTest('unknown customer answer preserves document provenance, shares only
     const results = await Promise.all([f.share(cardId), f.share(cardId)])
     assert.deepEqual(results.map(result => result.statusCode).sort(), [200, 409])
     assert.equal(await prisma.commsMessage.count({ where: { conversationId: conversation.id, kind: 'note' } }), 1)
-    assert.equal(await prisma.queueJob.count({ where: { idempotencyKey: `clients-question-answer:${
-      (await prisma.commsQuestion.findUniqueOrThrow({ where: { cardId } })).id}` } }), 1)
     const note = await prisma.commsMessage.findFirstOrThrow({ where: { conversationId: conversation.id, kind: 'note' } })
     assert.ok(note.body.includes('Jo, jeden podepsaný výtisk máme.'))
     assert.ok(!note.body.includes('soukromej dodavatel'), 'incidental staff chatter is never released')
     const question = await prisma.commsQuestion.findUniqueOrThrow({ where: { cardId } })
+    assert.equal(await prisma.queueJob.count({ where: { idempotencyKey: `clients-question-answer:${question.id}` } }), 1)
     const answerWake = await prisma.queueJob.findUniqueOrThrow({ where: {
       idempotencyKey: `clients-question-answer:${question.id}`,
     } })
@@ -89,29 +103,43 @@ databaseTest('unknown customer answer preserves document provenance, shares only
     const job = await prisma.queueJob.findUniqueOrThrow({ where: { idempotencyKey: `run:batch:${resumedId}` } })
     assert.equal(AuthorizedActionContextSchema.parse((job.payload as { actorContext: unknown }).actorContext)
       .actionContext.purpose, CLIENTS_REPLY_PURPOSE)
-    const answering = f.contextFor(resumedId)
     const kickoff = await prisma.message.findUniqueOrThrow({ where: { id: resumed.triggerMessageId! } })
     const prompt = await rerenderClientsReplyKickoff(prisma, { messageId: kickoff.id, metadata: kickoff.metadata,
       agentId, threadId: resumed.threadId! })
     assert.match(prompt!, /fresh question-answer wake.*without another Send/,
       'the actual rerendered Draft kickoff must tell the model about its narrow Share-answer authority')
     assert.ok(!prompt!.includes('A person approves your proposed reply'), 'ordinary Draft advice cannot contradict this scope')
+  })
+})
+
+async function releasedAnswer(f: QuestionFixture, cardId: string) {
+  const { prisma, agentId } = f
+  assert.equal((await f.share(cardId)).statusCode, 200)
+  const question = await prisma.commsQuestion.findUniqueOrThrow({ where: { cardId } })
+  const answerWake = await prisma.queueJob.findUniqueOrThrow({ where: {
+    idempotencyKey: `clients-question-answer:${question.id}`,
+  } })
+  await prisma.run.update({ where: { id: f.initialRun.id }, data: { status: 'completed' } })
+  const payload = CommsAgentWakeJobPayloadSchema.parse(answerWake.payload)
+  assert.deepEqual(await wakeClientsConversation(prisma, payload), { kind: 'started' })
+  const bound = await prisma.commsQuestion.findUniqueOrThrow({ where: { id: question.id } })
+  assert.ok(bound.answerKickoffMessageId)
+  const resumed = await prisma.run.findFirstOrThrow({ where: { agentId, triggerMessageId: bound.answerKickoffMessageId } })
+  return f.contextFor(resumed.id)
+}
+
+databaseTest('a released staff answer sends exactly once through SMTP', async () => {
+  await withQuestion(async f => {
+    const { prisma } = f
+    const { cardId } = await askAboutDocument(f)
+    const answering = await releasedAnswer(f, cardId)
     const read = await runClientsReadTool(answering, {})
     assert.ok(read.outputPreview.includes('Jo, jeden podepsaný výtisk máme.'))
     assert.deepEqual(answering.consumedSources!.list(), [{ scopeType: 'team', scopeId: f.teamId }])
-    const token = await receipt(answering)
+    const token = replyTokenFrom(read)
     assert.equal((await evaluateClientsSendGate(prisma, answering.runContext!, {
       purpose: CLIENTS_REPLY_PURPOSE, args: { replyToken: token },
     })).required, false)
-    const protectedAnswering = f.contextFor(resumedId)
-    const protectedRead = await runKbPageReadTool(protectedAnswering, { pageId: document.id })
-    assert.ok(protectedRead.outputPreview.includes('Signed-copy stock is not tracked here'))
-    assert.equal((await evaluateClientsSendGate(prisma, protectedAnswering.runContext!, {
-      purpose: CLIENTS_REPLY_PURPOSE, args: { replyToken: token },
-    })).reason, 'external_disclosure', 'Share answer never releases new arbitrary project material')
-    await assert.rejects(runClientsReplyTool(protectedAnswering, {
-      replyToken: token, text: 'Unreviewed project material',
-    }), /could not be sent/)
     await withSmtp(async (send, received) => {
       answering.commsMailboxSend = send
       const args = { replyToken: token, text: 'Ano, podepsaný výtisk je skladem a rezervujeme jej pro vás.' }
@@ -123,6 +151,22 @@ databaseTest('unknown customer answer preserves document provenance, shares only
       assert.ok(received[0]!.includes(`From: ${f.address}`))
       assert.ok(received[0]!.includes(`In-Reply-To: <${f.incoming.messageId}>`))
     })
+  })
+})
+
+databaseTest('a released staff answer still needs approval after reading new project material', async () => {
+  await withQuestion(async f => {
+    const { cardId, document } = await askAboutDocument(f)
+    const protectedAnswering = await releasedAnswer(f, cardId)
+    const token = await receipt(protectedAnswering)
+    const protectedRead = await runKbPageReadTool(protectedAnswering, { pageId: document.id })
+    assert.ok(protectedRead.outputPreview.includes('Signed-copy stock is not tracked here'))
+    assert.equal((await evaluateClientsSendGate(f.prisma, protectedAnswering.runContext!, {
+      purpose: CLIENTS_REPLY_PURPOSE, args: { replyToken: token },
+    })).reason, 'external_disclosure', 'Share answer never releases new arbitrary project material')
+    await assert.rejects(runClientsReplyTool(protectedAnswering, {
+      replyToken: token, text: 'Unreviewed project material',
+    }), /could not be sent/)
   })
 })
 

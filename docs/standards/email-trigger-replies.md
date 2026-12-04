@@ -45,7 +45,14 @@ The request tool delivers this single card; the assistant does not repeat the
 same instructions as another prose message.
 Every state names From, To and the saved instructions; an active or requested
 permission also names its project information, and an allow names its duration.
-Agent credentials cannot activate it. The permission is product data:
+Agent credentials cannot activate it. A private automatic reply trigger owns the provider conversation while its
+consent remains active. To move replies to another trigger, stop the first
+trigger's automatic replies and grant the replacement. Takeover does not
+release a previous send. The receiving account's send ledger keeps one key
+per inbound message across triggers, and retains uncertain deliveries for
+reconciliation.
+
+The permission is product data:
 it stores stable UOA references and authorization terms, never human profile
 copies or credentials.
 

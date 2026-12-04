@@ -85,6 +85,7 @@
       "Za timski kanal, podešavanja adrese se zatim otvaraju na <strong>Podeli sa</strong> i imenu vašeg tima. Završite tamo, kako je opisano u <share>Deljenje kanala sa timom</share>."
     ],
     "after": [
+      "U podešavanjima poštanskog sandučeta otvorite radnje za dolaznu poštu i izaberite agente koji će primati nove poruke. Ako želite lično da odgovorite, otvorite razgovor u Klijentima i preuzmite ga.",
       "Za imejl, agent priprema odgovore, a osoba uvek pritiska Pošalji.",
       "Ako postoje timska sandučad koja možete da dodate, izbor <strong>Timski</strong> ih navodi pod <strong>Sanduče</strong>. Izaberite jedno i pritisnite <strong>Dodaj sanduče</strong>, ili pritisnite <strong>Dodaj imejl adresu</strong> da povežete novu.",
       "Timsko sanduče dodato na taj način počinje kao <strong>Samo čitanje</strong>. Kada više ništa drugo ne odgovara sa te adrese, popunite <strong>Počni slanje iz Nessie-ja</strong> i pritisnite <strong>Aktiviraj slanje</strong>. Pod <strong>Čita dolaznu poštu kao</strong>, izaberite nekoga ko ostaje u timu; Nessie čita sanduče njegovim pristupom.",
@@ -238,7 +239,9 @@
       "Odgovori na WhatsAppu dostupni su 24 sata nakon posljednje poruke klijenta. Na Facebooku i Instagramu proverite <strong>Odgovori</strong> na stranici kanala. Ondje se vidi kada ljudi iz vašeg tima mogu odgovarati, do najviše sedam dana.",
       "Agent za razgovor na sajtu čita samo fascikle koje ste izabrali, bez obzira na to šta drugde može da vidi.",
       "Agent šalje najviše 8 automatskih odgovora na sat i 30 dnevno jednom razgovoru.",
-      "Imejl adresa koju povežete kao <strong>Lični</strong> ostaje vaša lična pošta, označena sa <strong>Samo vi</strong>. Postaje timski kanal samo ako je podelite."
+      "Imejl adresa koju povežete kao <strong>Lični</strong> ostaje vaša lična pošta, označena sa <strong>Samo vi</strong>. Postaje timski kanal samo ako je podelite.",
+      "Da biste preimenovali imejl adresu ili joj postavili novu lozinku, izaberite <strong>Otvori podešavanja sandučeta</strong> ili otvorite njen kanal, a zatim pritisnite <strong>Izmeni</strong>. Ništa se ne prekida i sve što je podešeno za tu adresu ostaje kako jeste.",
+      "Adresa koju ste povezali samo za Klijente može postati i vaše privatno sanduče. Unesite je u <strong>Poveži e-poštu</strong> i izaberite <strong>Koristi kao moje privatno sanduče</strong>. Nessie koristi lozinku koju već ima, a kanal u Klijentima ostaje kakav jeste."
     ]
   },
   "recovery": {

@@ -33,6 +33,8 @@ import { resolveCommsConversationScope } from '../../services/comms/conversation
 import { readOutboxItem, readOutboxItems, scheduleOutboxItemSend, sendOutboxItemNow } from '../../services/comms/outbox.js'
 import { emailMediaPersonForRequest } from '../../services/email-media.js'
 import { sendOutboxItemBack } from '../../services/comms/outbox-send-back.js'
+import { listOutboxEmailSenders } from '@nessie/team-admin'
+import { outboxPrivateSenders } from '../../services/comms/outbox-sender-access.js'
 import { outboxRouteAccess } from './outbox-access.js'
 import type { RouteDeps } from '../types.js'
 
@@ -59,11 +61,19 @@ export const registerCommsOutboxRoutes = (app: FastifyInstance, deps: RouteDeps,
       sendApiError(reply, 404, 'NOT_FOUND', 'Team not found')
       return null
     }
-    return { organizationId: scope.organizationId, teamId, userId: scope.actorUserId }
+    return { organizationId: scope.organizationId, teamId, userId: scope.actorUserId,
+      privateSenders: await outboxPrivateSenders(deps.prisma, actor, true) }
   }
   registerSalesLifecycleRoutes(app, deps, access)
 
   registerOutboxHistory(app, deps, actorFor, scopeFor, fail)
+
+  app.get(`${ROOT}/email-senders`, async (request, reply) => {
+    const actor = actorFor(request, reply)
+    const scope = actor && await scopeFor(actor, reply)
+    if (!scope) return reply
+    return createApiResponse({ senders: await listOutboxEmailSenders(deps.prisma, scope) })
+  })
 
   app.get(`${ROOT}/tracking`, async (request, reply) => {
     const actor = actorFor(request, reply)

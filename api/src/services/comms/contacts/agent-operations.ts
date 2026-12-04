@@ -1,6 +1,6 @@
 import { clientTaskAgentProject, clientTaskReadProject } from '../client-task-agent-authority.js'
 import { carriedClientsReader } from '../clients-carried-reader.js'
-import { createClientsManagementOperation } from '../clients-management.js'
+import { createClientsManagementOperation, type ClientsWorkspace } from '../clients-management.js'
 import { createClientTaskService } from '../client-tasks.js'
 import { createMcpSecretResolver } from '@nessie/mcp-manage'
 import { CLIENTS_CARRIED_PERSON_REFUSED, parseProjectId, ClientRecordReferenceSchema,
@@ -186,8 +186,8 @@ const authorizedAgentConversation = async (deps: RouteDeps,
 
 /** One API-owned execution path for both the internal route and embedded worker. */
 export const createCommsContactAgentOperation = (deps: RouteDeps,
-  services?: { crm?: ReturnType<typeof createCrmRecordService> }) => {
-  const management = createClientsManagementOperation(deps)
+  services?: { crm?: ReturnType<typeof createCrmRecordService>; workspace?: ClientsWorkspace }) => {
+  const management = createClientsManagementOperation(deps, services?.workspace)
   const deepCrm = { mcpUrl: deps.config.integrations.deepCrmMcpUrl,
     identity: deps.deepCrmMcpIdentity ?? null }
   const contacts = createContactServiceDeps({ personDisplays:deps.personDisplays,prisma: deps.prisma,

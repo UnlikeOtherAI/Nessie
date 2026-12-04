@@ -50,7 +50,10 @@ the original creator in the selected team.
 
 Message me writes through the existing private Personal Assistant message and
 push pipeline. Tell an agent uses the existing private agent conversation and
-serialized run queue. The agent receives stable references, at most 20 event ids
+serialized run queue. The record's eye manages the private standing trigger, including
+pause and resume. Each matched mutation records one trigger delivery with the run.
+The migration carries forward the saved agent choice and pause state while keeping
+the existing cursor. The agent receives stable references, at most 20 event ids
 and a brief instruction to reread under its own permissions, never the human's
 private changed values. It gains no additional tool authority. Both paths remain
 reachable from their ordinary conversation homes.

@@ -31,7 +31,10 @@ const createContext = (): {
   const now = new Date('2026-09-04T09:00:00.000Z')
   const auditActions: string[] = []
   const storedGraphs: unknown[] = []
+  const parentRunId = randomUUID()
   const prisma = {
+    run: { findFirst: async ({ where }: { where: { id: string } }) =>
+      where.id === parentRunId ? { id: parentRunId } : null },
     organization: { findUnique: async () => ({ externalOrgId: null }) },
     organizationMember: {
       findUnique: async () => ({ deactivatedAt: null, role: 'owner' }),
@@ -149,7 +152,7 @@ const createContext = (): {
       channel: { id: channelId, organizationId },
       prisma,
       // The owner's own live turn: the workflow writes run on no other.
-      run: { id: randomUUID(), interactive: true, messageId, threadId },
+      run: { id: parentRunId, interactive: true, messageId, threadId },
     } as unknown as BuiltinToolRuntimeContext,
   }
 }

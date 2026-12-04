@@ -5,6 +5,7 @@ import type { FastifyInstance } from 'fastify'
 import { AgentTriggerRecordSchema, ReauthorizeAgentTriggerBodySchema } from '../contracts/triggers.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { emitAuditEvent } from '../services/audit.js'
+import { publishTicketTriggerChange } from '../services/ticket-trigger-realtime.js'
 import {
   getAgentTrigger,
   pauseAgentTrigger,
@@ -94,6 +95,8 @@ export const registerTriggerLifecycleRoutes = (
       ...(body.takeOver === undefined ? {} : { metadata: { takeOver: body.takeOver } }),
     })
 
+    await publishTicketTriggerChange(deps, scope.organizationId, result.trigger)
+      .catch((err) => request.log.warn({ err }, 'Could not refresh ticket rule views'))
     return createApiResponse(AgentTriggerRecordSchema.parse(result.trigger))
   })
 
@@ -139,6 +142,8 @@ export const registerTriggerLifecycleRoutes = (
       outcome: 'success',
     })
 
+    await publishTicketTriggerChange(deps, scope.organizationId, updated)
+      .catch((err) => request.log.warn({ err }, 'Could not refresh ticket rule views'))
     return createApiResponse(AgentTriggerRecordSchema.parse(updated))
   })
 
@@ -173,10 +178,10 @@ export const registerTriggerLifecycleRoutes = (
       const uoaIdentity = actorContext.actionContext.uoaIdentity
       updated = await resumeAgentTrigger(prisma, scope, actorContext.actor.actorType === 'user'
         ? { userId: actorContext.actor.actorId, ...(uoaIdentity ? { uoaIdentity } : {}) }
-        : null, actorContext)
+        : null, actorContext, deps.humanAuthority)
     } catch (error) {
       if (error instanceof TriggerResumeError) {
-        sendApiError(reply, 409, error.code, error.message)
+        sendApiError(reply, error.statusCode, error.code, error.message)
         return reply
       }
       throw error
@@ -197,6 +202,8 @@ export const registerTriggerLifecycleRoutes = (
       metadata: { status: updated.status },
     })
 
+    await publishTicketTriggerChange(deps, scope.organizationId, updated)
+      .catch((err) => request.log.warn({ err }, 'Could not refresh ticket rule views'))
     return createApiResponse(AgentTriggerRecordSchema.parse(updated))
   })
 }

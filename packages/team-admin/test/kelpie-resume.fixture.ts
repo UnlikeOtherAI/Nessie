@@ -6,6 +6,7 @@ import { RunExecuteJobPayloadSchema } from '@nessie/schemas'
 import { createUoaHumanAdmission, createUoaAssuranceResolver, encryptWithKeyRing,
   prepareActorHumanAuthority, toEncryptionKeyRing } from '@nessie/runtime'
 import { enqueueRunExecution } from '@nessie/db'
+import { seedConsumedChatIngress } from '../../db/test/chat-launch-fixture.js'
 import { createKelpieJob, readKelpieJobRecord, recordKelpieEvent } from '@nessie/runtime/kelpie'
 import { kelpieFixture } from '../../runtime/test/kelpie-fixture.js'
 import { createKelpieResumeHook } from '../src/kelpie.js'
@@ -39,9 +40,16 @@ export const kelpieResumeFixture = async (t: TestContext, makeHook = createKelpi
   f.input.resumeState.actorContext.actionContext.uoaIdentity = identity
   const settings = { authBaseUrl: f.owner.issuer, clientSecret: 'test-only',
     configUrl: 'https://api.example.test/config', sourceDomain: 'api.example.test', kid: 'test', privateKeyPem }
-  await enqueueRunExecution(f.prisma, RunExecuteJobPayloadSchema.parse({
-    actorContext: f.input.resumeState.actorContext, taskId: task.id, agentId: f.agent.id, runId: f.run.id,
-    threadId: f.thread.id, messageId: message.id, interactive: true }), `kelpie-fixture:${f.run.id}`)
+  const enqueueWaiter = async (runId: string, taskId: string, messageId: string,
+    actorContext: typeof f.input.resumeState.actorContext) => f.prisma.$transaction(async tx => {
+    const source = { actorContext, agentId: f.agent.id, channelId: f.thread.channelId,
+      threadId: f.thread.id, messageId, principalUserId: f.user.id }
+    await seedConsumedChatIngress(tx, source)
+    await enqueueRunExecution(tx, RunExecuteJobPayloadSchema.parse({
+      ...source, runId, taskId, interactive: true,
+    }), `kelpie-fixture:${runId}`)
+  })
+  await enqueueWaiter(f.run.id, task.id, message.id, f.input.resumeState.actorContext)
   let available = true, locked = false, activeMember = true
   const admission = createUoaHumanAdmission(f.prisma, { settings,
     assuranceResolver: createUoaAssuranceResolver(f.prisma, f.ring), resolveHost: async () => ['8.8.8.8'],
@@ -94,6 +102,6 @@ export const kelpieResumeFixture = async (t: TestContext, makeHook = createKelpi
       'the successor proof is independently live and healthy')
     return successorId
   }
-  return { ...f, task, proofId, job, scope, complete, park, wake, createSuccessorProof,
+  return { ...f, task, proofId, job, scope, complete, park, wake, createSuccessorProof, enqueueWaiter,
     withdraw: () => { activeMember = false }, setAvailable: (value: boolean) => { available = value } }
 }
