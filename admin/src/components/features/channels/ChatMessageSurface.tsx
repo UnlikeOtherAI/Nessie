@@ -123,8 +123,15 @@ export function ChatMessageSurface({
       case 'MessageReference': return <MessageRefChip metadata={metadata} onOpenThread={onOpenThread} />
       case 'Approval': return <ApprovalGate projectedReceipt={projectedReceipt} metadata={metadata} messageContent={prose} />
       case 'VoiceCall': {
-        return voiceCall && <VoiceCallMessage compacted={voiceCall.compacted} content={displayText}
-          transcriptAttachmentId={voiceCall.transcriptAttachmentId} transcriptAttachment={transcriptAttachment} />
+        return voiceCall && (
+          <VoiceCallMessage
+            compacted={voiceCall.compacted}
+            content={displayText}
+            partial={voiceCall.partial}
+            transcriptAttachment={transcriptAttachment}
+            transcriptAttachmentId={voiceCall.transcriptAttachmentId}
+          />
+        )
       }
       case 'IntegrationResults': return <MessageUiCards metadata={metadata} isExternalAgent={isExternalAgent} />
       case 'DashboardWidgets': return readMessageEmbedIds(metadata).map(embedId => (

@@ -105,6 +105,8 @@ const SpokenTurns = ({ body }: { body: string[] }) => {
 export type VoiceCallMessageProps = {
   /** True when the body is a generated compaction rather than raw turns. */
   compacted: boolean
+  /** True when the call ended before all streamed transcript batches arrived. */
+  partial?: boolean
   /** The message content: the summary line, then the body. */
   content: string
   /** Null for a call too short to store one; then there is nothing to open. */
@@ -113,7 +115,13 @@ export type VoiceCallMessageProps = {
   transcriptAttachment?: AttachmentRecord
 }
 
-const TranscriptDownload = ({ attachment }: { attachment: AttachmentRecord }) => {
+const TranscriptDownload = ({
+  attachment,
+  partial = false,
+}: {
+  attachment: AttachmentRecord
+  partial?: boolean
+}) => {
   const { t } = useTranslation('channels')
   const { token } = useAuthSession()
   const source = useMessageAttachmentSource()
@@ -131,7 +139,7 @@ const TranscriptDownload = ({ attachment }: { attachment: AttachmentRecord }) =>
     <HoverHint
       className="h-6 w-6 rounded text-xs text-[color:var(--accent)] hover:bg-[color:var(--accent-soft)]"
       description={size}
-      label={t('child.voice.downloadTranscript')}
+      label={t(partial ? 'child.voice.downloadPartialTranscript' : 'child.voice.downloadTranscript')}
       onClick={download}
     >
       <FontAwesomeIcon icon={faDownload} spin={downloading} />
@@ -141,6 +149,7 @@ const TranscriptDownload = ({ attachment }: { attachment: AttachmentRecord }) =>
 
 export const VoiceCallMessage = ({
   compacted,
+  partial = false,
   content,
   transcriptAttachmentId,
   transcriptAttachment,
@@ -188,9 +197,11 @@ export const VoiceCallMessage = ({
               style={{ color: 'var(--accent)' }}
               type="button"
             >
-              {t('child.voice.fullTranscript')}
+              {t(partial ? 'child.voice.fullTranscriptPartial' : 'child.voice.fullTranscript')}
             </button>
-            {transcriptAttachment ? <TranscriptDownload attachment={transcriptAttachment} /> : null}
+            {transcriptAttachment ? (
+              <TranscriptDownload attachment={transcriptAttachment} partial={partial} />
+            ) : null}
           </div>
           {transcriptMounted ? (
             <Suspense fallback={null}>

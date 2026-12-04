@@ -9,6 +9,7 @@ import {
 import type { AuthorizedActionContext, MessageRole, VoiceTranscriptLine } from '@nessie/schemas'
 
 import { compactCallTranscript } from './voice-compaction.js'
+import { isOpenAiVoiceModel } from './ledger-openai-live.js'
 import { VoiceSessionError } from './voice-session.js'
 
 /**
@@ -71,6 +72,7 @@ export const renderTranscriptMarkdown = (input: {
   lines: VoiceTranscriptLine[]
   startedAt: Date
   userDisplayName: string
+  partial?: boolean
 }): string => {
   const header = [
     `# Voice call with ${input.agentName}`,
@@ -78,8 +80,9 @@ export const renderTranscriptMarkdown = (input: {
     `- Started: ${input.startedAt.toISOString()}`,
     `- Duration: ${formatDuration(input.durationMs)}`,
     `- Turns: ${input.lines.length}`,
+    ...(input.partial ? ['- Status: Partial transcript (connection dropped before the final batch was saved).'] : []),
     '',
-    '_Transcribed on the caller’s device during the call._',
+    '_Transcribed on the caller’s device during the call; no raw audio is stored by Nessie._',
     '',
     '---',
     '',
@@ -101,8 +104,8 @@ export const renderTranscriptMarkdown = (input: {
  * The admin's call card reads it as the card's title, so both shapes of record
  * — compacted and fallback — have to open with it.
  */
-const renderCallHeader = (durationMs: number, turns: number): string =>
-  `Voice call · ${formatDuration(durationMs)} · ${turns} ${turns === 1 ? 'turn' : 'turns'}`
+export const renderCallHeader = (durationMs: number, turns: number, partial = false): string =>
+  `Voice call · ${formatDuration(durationMs)} · ${turns} ${turns === 1 ? 'turn' : 'turns'}${partial ? ' · Partial' : ''}`
 
 /**
  * The message body when compaction succeeded: the header, then prose.
@@ -115,8 +118,9 @@ export const renderCompactedCallSummary = (input: {
   compaction: string
   durationMs: number
   turnCount: number
+  partial?: boolean
 }): string =>
-  [renderCallHeader(input.durationMs, input.turnCount), '', input.compaction].join('\n')
+  [renderCallHeader(input.durationMs, input.turnCount, input.partial), '', input.compaction].join('\n')
 
 /**
  * The message body when compaction is unavailable: the spoken turns, verbatim,
@@ -129,9 +133,10 @@ export const renderCompactedCallSummary = (input: {
 export const renderCallSummary = (input: {
   durationMs: number
   lines: VoiceTranscriptLine[]
+  partial?: boolean
 }): string => {
   const turns = input.lines.length
-  const opening = [renderCallHeader(input.durationMs, turns)]
+  const opening = [renderCallHeader(input.durationMs, turns, input.partial)]
   if (turns === 0) {
     opening.push('', 'Nothing was said before the call ended.')
     return opening.join('\n')
@@ -189,9 +194,10 @@ export type WriteCallRecordInput = {
  * assistant's voice versus a list of spoken turns, and the card renders each
  * as what it is.
  */
-const callMetadata = (input: {
+export const callMetadata = (input: {
   compacted: boolean
   durationMs: number
+  partial?: boolean
   session: VoiceSession
   transcriptAttachmentId: string | null
   turnCount: number
@@ -202,6 +208,7 @@ const callMetadata = (input: {
     turnCount: input.turnCount,
     transcriptAttachmentId: input.transcriptAttachmentId,
     compacted: input.compacted,
+    ...(input.partial ? { partial: true } : {}),
   },
 })
 
@@ -332,6 +339,7 @@ export const writeVoiceCallRecord = async (
         where: { id: input.session.id, transcriptMessageId: null },
         data: {
           transcriptMessageId: created.id,
+          transcriptComplete: true,
           status: 'ended',
           endedAt: input.session.endedAt ?? new Date(),
         },
@@ -381,9 +389,13 @@ export const writeVoiceCallRecord = async (
  * bug or a fabrication, and neither belongs in the conversation.
  */
 export const assertTranscriptPlausible = (
-  session: VoiceSession,
+  session: Pick<VoiceSession, 'model' | 'lastUsageSequence'> & { lastTranscriptBatch?: number },
   lines: VoiceTranscriptLine[],
 ): void => {
+  // OpenAI GPT-Live sessions and incremental streamed batch sessions may finalize
+  // short calls before a telemetry usage frame lands, so streamed batches or OpenAI
+  // provider calls establish authenticity alongside client usage sequence.
+  if (isOpenAiVoiceModel(session.model) || (session.lastTranscriptBatch ?? 0) > 0) return
   if (lines.length > 0 && session.lastUsageSequence === 0) {
     throw new VoiceSessionError(
       'VOICE_TRANSCRIPT_UNSUPPORTED',

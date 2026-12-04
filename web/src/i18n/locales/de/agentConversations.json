@@ -241,5 +241,19 @@
       "Um die Anweisungen, Werkzeuge und das Modell eines Agenten zu lesen oder zu ändern, drücken Sie <strong>Agentenseite öffnen</strong> in der Titelleiste Ihrer Unterhaltung mit ihm; siehe <agents>Agenten</agents>.",
       "Eine Unterhaltung, die mit lokaler KI läuft, kann nur antworten, solange das lokale Modell verfügbar ist. Antwortet sie nicht, prüfen Sie, ob das Modell läuft, oder versuchen Sie es später erneut; siehe <localModels>lokale Modelle</localModels>."
     ]
+  },
+  "voiceCalls": {
+    "title": "Sprachanrufe mit einem Agenten",
+    "intro": "Starten Sie ein Live-Sprachgespräch mit einem Agenten direkt über die Kopfzeile der Unterhaltung. Audio fließt direkt zwischen Ihrem Gerät und OpenAI oder Google, während das Texttranskript in den Chat gestreamt wird.",
+    "steps": [
+      "Öffnen Sie eine Unterhaltung mit dem gewünschten Agenten und drücken Sie auf die Anrufschaltfläche in der Kopfzeile.",
+      "Wählen Sie in den Agenteneinstellungen unter Stimme und Stil eine OpenAI- (gpt-live-1.1) oder Google-Stimme (gemini-4-live), um den Anbieter festzulegen.",
+      "Verwenden Sie während des Anrufs Zurück zum Chat, um Genehmigungen, Karten oder Antworten im Hauptchat zu prüfen, ohne die Leitung zu trennen."
+    ],
+    "notes": [
+      "Unbearbeitetes Mikrofon- und Lautsprecher-Audio geht direkt an OpenAI oder Google und wird von Nessie niemals als Audiodatei gespeichert oder weitergeleitet.",
+      "Transkript-Fragmente werden in nummerierten Paketen in der Unterhaltung abgelegt und unterliegen deren Berechtigungen und Aufbewahrungsregeln.",
+      "Bricht die Verbindung vor Bestätigung des letzten Pakets ab, speichert Nessie den empfangenen Text und kennzeichnet den Anrufdatensatz samt Download-Datei als Teiltranskript."
+    ]
   }
 }

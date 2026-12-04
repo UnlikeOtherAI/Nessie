@@ -241,5 +241,19 @@
       "Per llegir o canviar les instruccions, les eines i el model d’un agent, prem <strong>Obre la pàgina de l’agent</strong> a la barra de títol de la teva conversa amb ell; consulta <agents>agents</agents>.",
       "Una conversa que s’executa amb IA local només pot respondre mentre el model local està disponible. Si no respon, comproveu que el model s’estigui executant o torneu-ho a provar més tard; vegeu <localModels>els models locals</localModels>."
     ]
+  },
+  "voiceCalls": {
+    "title": "Trucades de veu amb un agent",
+    "intro": "Inicia una conversa de veu en directe amb un agent des de la capçalera de la conversa. L’àudio circula directament entre el teu dispositiu i OpenAI o Google, mentre que la transcripció s’envia a la conversa.",
+    "steps": [
+      "Obre una conversa amb l’agent a qui vols trucar i prem el botó de trucada a la capçalera.",
+      "Tria una veu d’OpenAI (gpt-live-1.1) o de Google (gemini-4-live) a la configuració de l’agent per canviar de proveïdor.",
+      "Fes servir Torna al xat durant la trucada per veure aprovacions, targetes o respostes sense tallar l’àudio."
+    ],
+    "notes": [
+      "L’àudio en brut del micròfon i de l’altaveu s’envia directament a OpenAI o Google i Nessie no el desa ni el retransmet mai com a àudio.",
+      "Els fragments de transcripció arriben a la conversa en lots numerats i segueixen els permisos de descàrrega i la retenció de la conversa.",
+      "Si la connexió cau abans de confirmar l’últim lot, Nessie conserva el text rebut i marca el registre i el fitxer descarregable com a parcials."
+    ]
   }
 }
