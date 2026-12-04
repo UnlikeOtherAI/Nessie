@@ -529,11 +529,13 @@ jobs:
           path: .turbo/api-pass
           key: api-suite-v1-20-${{ steps.suite.outputs.key }}
           lookup-only: true
+      # One compiler at a time: a cold Prisma-loading tsc peaks at 5.3 GB on this
+      # 7.9 GB runner, and two together are killed (docs/standards/testing.md).
       - name: Build API test prerequisites
         if: steps.suite.outputs.key != '' && steps.passed.outputs.cache-hit != 'true'
         run: |
           pnpm --filter @nessie/api prisma:generate
-          pnpm exec turbo run build --filter='@nessie/api^...' --concurrency=2
+          pnpm exec turbo run build --filter='@nessie/api^...' --concurrency=1
       - name: Pack this revision for the API shards
         id: archive
         if: steps.suite.outputs.key != '' && steps.passed.outputs.cache-hit != 'true'
@@ -763,7 +765,8 @@ jobs:
           node scripts/ci-tests.mjs
         env:
           TURBO_SCOPE: ${{ steps.scope.outputs.turbo_scope }}
-          TURBO_CONCURRENCY: 2
+          # Prerequisite builds one compiler at a time; see Build API test prerequisites.
+          TURBO_CONCURRENCY: 1
           CI_TEST_GROUP: ${{ matrix.group }}
           CI_TEST_SHARD: ${{ matrix.shard }}
 
@@ -993,9 +996,8 @@ jobs:
         if: steps.scope.outputs.smoke == '1'
         run: pnpm exec turbo run build --filter=@nessie/worker...
         env:
-          # See the Type Check step: an uncached Prisma-loading tsc wave is
-          # OOM-killed at Turbo's default concurrency.
-          TURBO_CONCURRENCY: 2
+          # One compiler at a time; see Build API test prerequisites.
+          TURBO_CONCURRENCY: 1
 
       - name: Apply database migrations
         if: steps.scope.outputs.smoke == '1'
@@ -1084,9 +1086,8 @@ jobs:
         if: steps.scope.outputs.smoke == '1'
         run: pnpm exec turbo run build --filter=@nessie/api... --filter=@nessie/worker...
         env:
-          # See the Type Check step: an uncached Prisma-loading tsc wave is
-          # OOM-killed at Turbo's default concurrency.
-          TURBO_CONCURRENCY: 2
+          # One compiler at a time; see Build API test prerequisites.
+          TURBO_CONCURRENCY: 1
 
       - name: Apply database migrations
         if: steps.scope.outputs.smoke == '1'
