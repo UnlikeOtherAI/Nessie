@@ -241,5 +241,19 @@
       "Om de instructies, tools en het model van een agent te lezen of te wijzigen, klik je op <strong>Agentpagina openen</strong> in de titelbalk van je gesprek met die agent; zie <agents>agents</agents>.",
       "Een gesprek dat op lokale AI draait, kan alleen antwoorden zolang het lokale model beschikbaar is. Antwoordt het niet, controleer dan of het model draait of probeer het later opnieuw; zie <localModels>lokale modellen</localModels>."
     ]
+  },
+  "voiceCalls": {
+    "title": "Spraakgesprekken met een agent",
+    "intro": "Start een live spraakgesprek met een agent vanuit de koptekst van het gesprek. Audio loopt rechtstreeks tussen je apparaat en OpenAI of Google, terwijl de teksttranscriptie in het gesprek verschijnt.",
+    "steps": [
+      "Open een gesprek met de agent die je wilt bellen en druk op de belknop in de koptekst.",
+      "Kies een OpenAI- (gpt-live-1.1) of Google-stem (gemini-4-live) bij de agentinstellingen om van aanbieder te wisselen.",
+      "Gebruik Terug naar chat tijdens het gesprek om goedkeuringen, kaarten of antwoorden te bekijken zonder de audio te verbreken."
+    ],
+    "notes": [
+      "Ruwe microfoon- en luidsprekeraudio gaat rechtstreeks naar OpenAI of Google en wordt nooit als audio opgeslagen of doorgestuurd door Nessie.",
+      "Transcriptfragmenten worden in genummerde batches verzonden en volgen de downloadrechten en het bewaarbeleid van het gesprek.",
+      "Als de verbinding wegvalt vóór de laatste batch is bevestigd, bewaart Nessie de ontvangen tekst en markeert het gespreksverslag en het downloadbestand als gedeeltelijk."
+    ]
   }
 }

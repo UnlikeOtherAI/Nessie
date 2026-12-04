@@ -241,5 +241,19 @@
       "Til að lesa eða breyta fyrirmælum, verkfærum og líkani umboðsmanns, ýttu á <strong>Opna síðu umboðsmanns</strong> í titilstikunni á samtali þínu við hann; sjá <agents>umboðsmenn</agents>.",
       "Samtal sem keyrir á staðbundinni gervigreind getur aðeins svarað á meðan staðbundna líkanið er tiltækt. Ef það svarar ekki skaltu athuga hvort líkanið er í gangi eða reyna aftur síðar; sjá <localModels>staðbundin líkön</localModels>."
     ]
+  },
+  "voiceCalls": {
+    "title": "Raddsímtöl við fulltrúa",
+    "intro": "Hafðu raddsamtal í beinni við fulltrúa úr haus samtalsins. Hljóð fer beint á milli tækis þíns og OpenAI eða Google á meðan textauppskrift streymir inn í samtalið.",
+    "steps": [
+      "Opnaðu samtal við fulltrúann sem þú vilt hringja í og ýttu á símtalshnappinn í hausnum.",
+      "Veldu OpenAI (gpt-live-1.1) eða Google (gemini-4-live) rödd í stillingum fulltrúa til að skipta um þjónustuaðila.",
+      "Notaðu Til baka í spjall á meðan símtali stendur til að skoða samþykktir, kort eða svör án þess að slíta sambandinu."
+    ],
+    "notes": [
+      "Hrátt hljóð frá hljóðnema og hátalara fer beint til OpenAI eða Google og er aldrei vistað né áframsent sem hljóð af Nessie.",
+      "Bútar úr uppskrift berast í númeruðum skömmtum samkvæmt niðurhalsheimildum og varðveislureglum samtalsins.",
+      "Ef samband rofnar áður en síðasti skammtur er staðfestur geymir Nessie móttekinn texta og merkir skráningu og niðurhalsskrá sem ófullbúna."
+    ]
   }
 }

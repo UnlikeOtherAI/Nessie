@@ -3,21 +3,16 @@ import type { FastifyInstance, RouteShorthandOptions } from 'fastify'
 import { selectedTeamIdOf } from '@nessie/db'
 
 import {
-  detectSecrets,
   VoiceAssistantRepliesQuerySchema,
   VoiceAssistantRepliesResponseSchema,
   VoiceSendToAssistantRequestSchema,
-  VoiceSendToAssistantResponseSchema,
   type AuthorizedActionContext,
   type UoaSessionIdentity,
 } from '@nessie/schemas'
 
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
-import { createThreadMessage, messageEmbeddingForSender } from '../services/message-create.js'
-import { ChannelPostForbiddenError } from '../services/channel-posting-policy.js'
-import { deliverCreatedMessage } from '../services/message-delivery.js'
 import { listThreadMessages } from '../services/message-read-model.js'
-import { requireVoiceThreadWriteAccess } from '../services/voice/voice-record-access.js'
+import { postVoiceConversationMessage } from '../services/voice/voice-handoff-service.js'
 import { requireActiveSession } from '../services/voice/voice-session.js'
 import { sendVoiceError } from './voice-route-errors.js'
 
@@ -49,13 +44,9 @@ export const registerVoiceConversationRoutes = (
   duringACall: RouteShorthandOptions,
 ): void => {
   const {
-    buildChannelRealtimeScopes,
-    messageMemoryCaptureConfig,
     prisma,
-    realtimeHub,
     requireActorContext,
     requireUserActor,
-    sharedModelClient,
   } = deps
 
   /**
@@ -80,78 +71,24 @@ export const registerVoiceConversationRoutes = (
         userId: actorContext.actor.actorId,
       })
 
-      // The call's own thread, never a thread the client named — and read
-      // through the ordinary visibility check, so a person who lost access to
-      // the channel mid-call cannot still post into it.
-      const thread = await requireVoiceThreadWriteAccess(prisma, actorContext, session, 'user')
-
-      // The same containment boundary a typed message crosses. A credential
-      // read aloud is unlikely and this is cheap; the point is that the voice
-      // path is not a way around a gate the composer cannot get around.
-      if (detectSecrets(body.text).length > 0) {
-        return sendApiError(
-          reply,
-          422,
-          'SECRET_INTERCEPTED',
-          'Nessie did not send this because it contains a credential.',
-        )
-      }
-
-      // Gemini retries a tool call it did not see answered, so the provider's
-      // own call id arrives as the transport spelling of an idempotency key —
-      // exactly as it does on the generic route.
       const headerKey = request.headers['idempotency-key']
-      const clientMessageId =
+      const idempotencyKey =
         typeof headerKey === 'string' && headerKey.trim().length > 0
           ? headerKey.trim().slice(0, 200)
           : undefined
 
-      let result
-      try {
-        result = await createThreadMessage(prisma, {
-        identityDirectory:deps.uoaIdentityDirectory,
-        content: body.text,
-        threadId: thread.id,
-        userId: actorContext.actor.actorId,
+      const posted = await postVoiceConversationMessage(deps, {
         actorContext,
-        ...(clientMessageId ? { clientMessageId } : {}),
-        embedding: messageEmbeddingForSender(sharedModelClient, actorContext),
-        })
-      } catch (error) {
-        if (error instanceof ChannelPostForbiddenError) {
-          return sendApiError(reply, 403, 'CHANNEL_READ_ONLY', error.message)
-        }
-        throw error
-      }
-
-      if (result.kind === 'replayed') {
-        // The retry gets the message the first attempt made. Delivering it a
-        // second time would double the run, the push and the announcement.
-        return reply.code(200).send(createApiResponse(handoffResponse(result.message)))
-      }
-      if (result.kind !== 'created') {
-        // The thread went away between the visibility check and the write. The
-        // other refusals cannot occur here: this posts a plain top-level
-        // message with no root and no mentions to validate.
-        return sendApiError(reply, 404, 'THREAD_NOT_FOUND', 'Thread not found')
-      }
-
-      await prisma.voiceSession.update({
-        where: { id: session.id },
-        data: { toolCallCount: { increment: 1 } },
+        session,
+        text: body.text,
+        ...(idempotencyKey ? { idempotencyKey } : {}),
+        log: request.log,
       })
 
-      await deliverCreatedMessage(
-        { buildChannelRealtimeScopes, messageMemoryCaptureConfig, prisma, realtimeHub },
-        {
-          actorContext,
-          log: request.log,
-          result,
-          thread,
-        },
-      )
-
-      return reply.code(201).send(createApiResponse(handoffResponse(result.message)))
+      return reply.code(posted.replayed ? 200 : 201).send(createApiResponse({
+        messageId: posted.messageId,
+        rootMessageId: posted.rootMessageId,
+      }))
     } catch (error) {
       return sendVoiceError(reply, error) ?? Promise.reject(error)
     }
@@ -210,17 +147,6 @@ export const registerVoiceConversationRoutes = (
 
 /** How many messages back one poll looks. A call speaks the first answer. */
 const REPLY_PAGE_SIZE = 20
-
-const handoffResponse = (
-  message: { id: string; rootMessageId: string | null },
-): { messageId: string; rootMessageId: string } =>
-  VoiceSendToAssistantResponseSchema.parse({
-    messageId: message.id,
-    // A top-level message is the root of the reply thread the run will answer
-    // in, so for a hand-off these are the same id. Stated rather than assumed,
-    // because it is what the client polls against.
-    rootMessageId: message.rootMessageId ?? message.id,
-  })
 
 /**
  * Assistant messages that landed after the hand-off, in both lanes.

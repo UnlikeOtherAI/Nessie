@@ -241,5 +241,19 @@
       "Chun treoracha, uirlisí agus samhail gníomhaire a léamh nó a athrú, brúigh <strong>Oscail leathanach an ghníomhaire</strong> sa bharra teidil de do chomhrá leis; féach <agents>gníomhairí</agents>.",
       "Ní fhéadfaidh comhrá a ritheann ar AI áitiúil freagairt ach amháin nuair a bhíonn an tsamhail áitiúil ar fáil. Mura bhfreagraíonn sé, seiceáil go bhfuil an tsamhail ag rith nó bain triail eile as níos déanaí; féach <localModels>samhlacha áitiúla</localModels>."
     ]
+  },
+  "voiceCalls": {
+    "title": "Glaonna gutha le gníomhaire",
+    "intro": "Tosaigh comhrá gutha beo le gníomhaire ó cheanntásc an chomhrá. Téann an fhuaim díreach idir do ghléas agus OpenAI nó Google, agus sruthaítear an tras-scríbhinn téacs isteach sa chomhrá.",
+    "steps": [
+      "Oscail comhrá leis an ngníomhaire is mian leat glaoch air agus brúigh an cnaipe glaonna sa cheanntásc.",
+      "Roghnaigh guth OpenAI (gpt-live-1.1) nó Google (gemini-4-live) i socruithe an ghníomhaire chun soláthraí a athrú.",
+      "Úsáid Ar ais go dtí an comhrá le linn glaonna chun ceaduithe, cártaí nó freagraí a fheiceáil gan an glao a bhriseadh."
+    ],
+    "notes": [
+      "Seoltar amhfhuaim an mhicreafóin agus an challaire go díreach chuig OpenAI nó Google agus ní shábhálann Nessie riamh í mar fhuaim.",
+      "Seoltar míreanna den tras-scríbhinn i mbaisceanna uimhrithe faoi rialacha rochtana agus coinneála an chomhrá.",
+      "Má thiteann an nasc roimh dhearbhú na baisce deiridh, coinníonn Nessie an téacs a fuarthas agus marcálann sé an taifead agus an comhad mar pháirteach."
+    ]
   }
 }

@@ -114,14 +114,32 @@ const parseCredential = (payload: unknown, fallbackWebsocketUrl: string): Ledger
 export const DEFAULT_GEMINI_LIVE_WEBSOCKET_URL =
   'wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContentConstrained'
 
-/** Mints one credential. Also used for rotation — Ledger supersedes the slot. */
+export type MintGeminiLiveInput = LedgerCallInput & {
+  deviceId: string
+  model?: string
+  voiceName?: string
+  systemInstruction?: string
+  functionDeclarations?: Array<Record<string, unknown>>
+  sessionDurationSeconds?: number
+}
+
+/** Mints one single-use (`uses: 1`) Gemini Live token locked to model, voice, instructions, and tools. */
 export const mintVoiceCredential = async (
-  input: LedgerCallInput & { deviceId: string },
+  input: MintGeminiLiveInput,
 ): Promise<LedgerVoiceCredential> => {
   const payload = await postLedgerJson({
     ...input,
     path: '/v1/gemini/live-token',
-    body: { deviceId: input.deviceId },
+    body: {
+      deviceId: input.deviceId,
+      ...(input.model ? { model: input.model } : {}),
+      ...(input.voiceName ? { voiceName: input.voiceName } : {}),
+      ...(input.systemInstruction ? { systemInstruction: input.systemInstruction.slice(0, 32_000) } : {}),
+      ...(input.functionDeclarations ? { functionDeclarations: input.functionDeclarations } : {}),
+      ...(input.sessionDurationSeconds !== undefined
+        ? { sessionDurationSeconds: Math.min(1_800, Math.max(60, Math.round(input.sessionDurationSeconds))) }
+        : {}),
+    },
     systemComponent: 'voice-call',
     acceptedStatuses: [402, 403, 429],
   })

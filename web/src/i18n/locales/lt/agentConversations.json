@@ -241,5 +241,19 @@
       "Norėdami perskaityti ar pakeisti agento instrukcijas, įrankius ir modelį, pokalbio su juo antraštės juostoje paspauskite <strong>Atidaryti agento puslapį</strong>; žr. <agents>agentai</agents>.",
       "Pokalbis, veikiantis su vietiniu DI, gali atsakyti tik tol, kol vietinis modelis pasiekiamas. Jei neatsako, patikrinkite, ar modelis veikia, arba pabandykite vėliau; žr. <localModels>vietinius modelius</localModels>."
     ]
+  },
+  "voiceCalls": {
+    "title": "Balso skambučiai su agentu",
+    "intro": "Pradėkite tiesioginį balso pokalbį su agentu iš pokalbio antraštės. Garsas siunčiamas tiesiogiai tarp jūsų įrenginio ir OpenAI arba Google, o teksto transkripcija įrašoma pokalbyje.",
+    "steps": [
+      "Atidarykite pokalbį su norimu agentu ir paspauskite skambučio mygtuką antraštėje.",
+      "Agento nustatymuose pasirinkite OpenAI (gpt-live-1.1) arba Google (gemini-4-live) balsą, jei norite pakeisti tiekėją.",
+      "Skambučio metu naudokite Grįžti į pokalbį, kad matytumėte patvirtinimus, korteles ar atsakymus nenutraukdami garso."
+    ],
+    "notes": [
+      "Neapdorotas mikrofono ir garsiakalbio garsas siunčiamas tiesiai OpenAI arba Google ir niekada nėra saugomas ar perduodamas kaip garsas Nessie sistemoje.",
+      "Transkripcijos dalys pateikiamos numeruotais paketais ir laikosi pokalbio atsisiuntimo bei saugojimo taisyklių.",
+      "Jei ryšys nutrūksta prieš patvirtinant paskutinį paketą, Nessie išsaugo gautą tekstą ir pažymi įrašą bei failą kaip dalinius."
+    ]
   }
 }
