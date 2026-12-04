@@ -3,7 +3,7 @@ import type { Prisma } from '@prisma/client'
 /** Apply before ordering by occurredAt DESC, id DESC. A disposition such as
  * noReplyNeededAt describes work on the message and is not transport evidence. */
 export const outboxFollowupInboundWhere = (input: {
-  channel: 'email' | 'sms'
+  channel: import('@nessie/schemas').OutboxChannel
   conversationId: string
   streamId: string
 }): Prisma.CommsMessageWhereInput => ({

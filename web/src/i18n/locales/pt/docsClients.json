@@ -219,7 +219,8 @@
       "Se você estiver assumindo uma conversa de equipe sem atribuição, abra o menu de responsável e escolha <strong>Atribuir a mim</strong>.",
       "Escreva na caixa em <strong>Responder</strong> e carregue em <strong>Enviar</strong>. Escreva / para inserir uma resposta guardada. No email, <strong>Redigir com IA</strong> escreve uma primeira versão para editar.",
       "Mude para <strong>Nota</strong> para deixar algo que só a sua equipa vê, e carregue em <strong>Adicionar nota</strong>.",
-      "Quando terminar, carregue em <strong>Resolver</strong>. Se estiver a aguardar o cliente, escolha <strong>À espera do cliente</strong> na seta ao lado."
+      "Quando terminar, carregue em <strong>Resolver</strong>. Se estiver a aguardar o cliente, escolha <strong>À espera do cliente</strong> na seta ao lado.",
+      "No Apple Messages for Business, abra a conversa com o cliente e escreva uma resposta. Prepare-a na caixa de saída para que um colega a possa rever antes do envio."
     ],
     "after": [
       "Uma mensagem que não precisa de resposta, como um agradecimento, pode ser marcada como <strong>Não é necessária resposta</strong> no seu menu, para que a conversa deixe de contar como pendente."

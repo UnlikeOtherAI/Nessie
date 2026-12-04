@@ -116,7 +116,7 @@ test('peer continuations retain channel placement and the original requester', a
         const id = nextRunIds.shift()
         assert.ok(id)
         createdRunIds.push(id)
-        authority.register(id, runScope)
+        authority.register(id, runScope, { continuationOfRunId: String(data.continuationOfRunId) })
         return { id }
       },
       findFirst: async () => null,
@@ -163,6 +163,7 @@ test('peer continuations retain channel placement and the original requester', a
   } as unknown as RunExecuteJobPayload
 
   authority.registerExisting(ids.run, runScope, peerPayload.actorContext)
+  authority.seedVerifiedAdmission(ids.run)
   authority.checkpoint(ids.run, '00000000-0000-4000-8000-0000000000f1')
   await enqueueAutoContinuation(deps, peerPayload, context, { checkpointId: '00000000-0000-4000-8000-0000000000f1' })
   authority.checkpoint('00000000-0000-4000-8000-000000000008', '00000000-0000-4000-8000-0000000000f2')
@@ -289,13 +290,16 @@ const continuationOf = (attempt: number): RunAutoContinuationJobPayload => ({
   },
 })
 
-const slotWith = (input: { busy: boolean; consumedByRunId: string | null; goalOwned?: boolean }) => {
+const slotWith = (input: {
+  busy: boolean; consumedByRunId: string | null; goalOwned?: boolean; sourceAdmitted?: boolean
+}) => {
   const organizationId = continuationOf(1).stoppedRun.organizationId
   const source = continuationOf(1)
   const authority = createRunAuthorityFixture(organizationId, null,
     { teamId: source.source.actorContext.tenant.teamId!, projectId: '00000000-0000-4000-8000-0000000000aa' })
   const runScope = { ...source.stoppedRun }
   authority.registerExisting(source.stoppedRun.id, runScope, source.source.actorContext)
+  if (input.sourceAdmitted !== false) authority.seedVerifiedAdmission(source.stoppedRun.id)
   authority.checkpoint(source.stoppedRun.id, source.checkpointId)
   const local = { organization: { findUnique: async () => ({ externalOrgId: null }) },
     user: { findUnique: async () => ({ uoaSub: null }) },
@@ -316,9 +320,10 @@ const slotWith = (input: { busy: boolean; consumedByRunId: string | null; goalOw
       return 1
     },
     run: {
-      create: async ({ data }: { data: unknown }) => {
+      create: async ({ data }: { data: { continuationOfRunId: string } }) => {
         created.push(data)
-        authority.register('00000000-0000-4000-8000-0000000000b1', runScope)
+        authority.register('00000000-0000-4000-8000-0000000000b1', runScope,
+          { continuationOfRunId: data.continuationOfRunId })
         return { id: '00000000-0000-4000-8000-0000000000b1' }
       },
       findFirst: async () => (input.busy ? { id: '00000000-0000-4000-8000-0000000000b2' } : null),
@@ -372,6 +377,13 @@ test('a waiting continuation starts once its thread is free', async () => {
     '00000000-0000-4000-8000-0000000000b1',
   )
   assert.equal(slot.created.length, 1)
+  assert.deepEqual(slot.waits(), [])
+})
+
+test('captured authority alone cannot admit a continuation without a verified parent', async () => {
+  const slot = slotWith({ busy: false, consumedByRunId: null, sourceAdmitted: false })
+  await assert.rejects(startAutoContinuation(slot.prisma as never, continuationOf(4), slot.admission),
+    /INDEPENDENT_RUN_ADMISSION_REQUIRED/u)
   assert.deepEqual(slot.waits(), [])
 })
 

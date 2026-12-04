@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import type { AgentTriggerRecord } from '../../../lib/api-client'
 import { getBaseUrl } from '../../../lib/api-client'
@@ -54,7 +55,8 @@ export const TriggerDetail = ({ registry, trigger }: TriggerDetailProps) => {
   const privateReplies = !email?.legacy && email?.replyBehavior === 'automatic'
     && agent?.agentKind === 'personal_assistant'
   // A ticket, document or internal event trigger's facts say when it acts; it has no schedule.
-  const acts = trigger.type === 'ticket_changed' || trigger.type === 'document_changed'
+  const managedEndpoint = trigger.config?.managedClientsEndpointId
+  const acts = trigger.privateManualStart || Boolean(trigger.config?.managedMailSource) || trigger.type === 'ticket_changed' || trigger.type === 'document_changed'
     || internalEventFacts.length > 0 || emailFacts.length > 0
 
   return (
@@ -75,6 +77,11 @@ export const TriggerDetail = ({ registry, trigger }: TriggerDetailProps) => {
       <KeyValueList
         items={[
           { label: t('facts.target'), value: formatTriggerTarget(trigger, registry) },
+          // Whose access its runs have: why it can, or cannot, read something.
+          ...(trigger.agentId && trigger.visibility
+            ? [{ label: t('visibility.label'),
+                value: t(trigger.visibility === 'private' ? 'visibility.privateFact' : 'visibility.teamFact') }]
+            : []),
           ...(acts ? [] : [{ label: t('facts.schedule'), value: getScheduleSummary(trigger) }]),
           ...(!trigger.done && trigger.status === 'active'
             && (trigger.nextRunAt || trigger.type === 'scheduled' || trigger.type === 'interval')
@@ -87,7 +94,7 @@ export const TriggerDetail = ({ registry, trigger }: TriggerDetailProps) => {
                 },
               ]
             : []),
-          { label: t('facts.lastFired'), value: formatTimestamp(trigger.lastFiredAt) },
+          ...(trigger.privateManualStart ? [] : [{ label: t('facts.lastFired'), value: formatTimestamp(trigger.lastFiredAt) }]),
           ...(eventNames.length > 0 && emailFacts.length === 0
             ? [{ label: t('facts.events'), value: eventNames.join(', ') }]
             : []),
@@ -102,6 +109,11 @@ export const TriggerDetail = ({ registry, trigger }: TriggerDetailProps) => {
       />
 
 
+      {typeof managedEndpoint === 'string' ? (
+        <Link className="w-fit text-sm underline" to={`/comms/accounts/${encodeURIComponent(managedEndpoint)}`}>
+          {t('emailReceived.managedInClients')}
+        </Link>
+      ) : null}
       <EmailTriggerSourceSummary agentName={agentName} trigger={trigger} />
       {privateReplies ? <EmailTriggerReplyConsentSection agentName={agentName} trigger={trigger} /> : null}
       {trigger.type === 'webhook' ? (

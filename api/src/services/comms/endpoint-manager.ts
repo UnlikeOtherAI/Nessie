@@ -1,7 +1,7 @@
 import type { PrismaClient } from '@prisma/client'
 import { isAdminActor, type AuthorizedActionContext } from '@nessie/schemas'
 
-import { sharedClientsEndpointWhere } from '@nessie/team-admin'
+import { PRIVATE_OUTBOX_PREFIX, sharedClientsEndpointWhere } from '@nessie/team-admin'
 import { visibleCommsEndpointWhere } from './access.js'
 
 /**
@@ -16,6 +16,7 @@ export const findManagedCommsEndpoint = async (
   return prisma.commsEndpoint.findFirst({
     where: {
       ...sharedClientsEndpointWhere,
+      externalAccountId: { not: { startsWith: PRIVATE_OUTBOX_PREFIX } },
       id,
       AND: [visible],
       OR: [

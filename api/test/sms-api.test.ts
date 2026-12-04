@@ -4,6 +4,10 @@ import test from 'node:test'
 import { SmsCountryChoicesSchema, SmsDirectorySchema, SmsInventorySchema, SmsRegisterLookupSchema, SmsStatusSchema } from '@nessie/schemas'
 import { createSmsApiFixture } from './sms-api-fixture.js'
 import { lockSmsNumber } from '@nessie/team-admin'
+// These real HTTP suites share one server module graph. Each case creates its own app, sessions and data.
+import './sms-inbox-api.cases.js'
+import './sms-payment-cancellation-api.cases.js'
+import './sms-unconfigured-api.cases.js'
 
 test('real auth and SMS routes expose provider management while UOA quotes are unavailable', { timeout: 60000 }, async () => {
   const fixture = await createSmsApiFixture()

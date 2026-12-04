@@ -69,6 +69,7 @@ test('peer delegation preserves known and unknown private-source authors for the
   ]
   let storedBasis: unknown = null
   let storedSources: unknown = null
+  let originatingRunId: unknown
   const restricted = context({
     actorContext: {
       actor: { actorId: parseUserId(ID), actorType: 'user' },
@@ -106,9 +107,11 @@ test('peer delegation preserves known and unknown private-source authors for the
         create: async ({ data }: { data: {
           basis: unknown
           disclosureSources: unknown
+          originatingRunId: string
         } }) => {
           storedBasis = data.basis
           storedSources = data.disclosureSources
+          originatingRunId = data.originatingRunId
           return { id: ID }
         },
       },
@@ -120,6 +123,7 @@ test('peer delegation preserves known and unknown private-source authors for the
   await runAgentPeerDelegateTool(restricted, { agentId: PEER, brief: 'review' })
   assert.deepEqual(storedBasis, basis)
   assert.deepEqual(storedSources, disclosureSources)
+  assert.equal(originatingRunId, restricted.run.id)
 })
 
 test('peer delegation refuses an agent after its source binding is removed', async () => {

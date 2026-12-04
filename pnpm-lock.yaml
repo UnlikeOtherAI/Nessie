@@ -2889,6 +2889,12 @@ packages:
       react: '*'
       react-native: '*'
 
+  '@dr.pogodin/react-native-fs@2.41.0':
+    resolution: {integrity: sha512-85eU5N7bk9dWwm1DF14iPSbzdZvhidxOKoAzzE7kHsCVpQ2+f1JWGuJMPTc6z7SV2cZJzTbAyGzBvEJmXHvkIw==}
+    peerDependencies:
+      react: '*'
+      react-native: '*'
+
   '@effect/platform-node-shared@4.1.2':
     resolution: {integrity: sha512-wSwl9A/G1hcVvF8nLI+YfB3EyOIDvWS6+lsTZBkmgDnPBL7m8YWZF+1HD+mdEsb52SUGfukip46Q3gRwSdk3QA==}
     engines: {node: '>=22.19.0'}

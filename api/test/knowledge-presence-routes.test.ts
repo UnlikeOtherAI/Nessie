@@ -64,7 +64,7 @@ const answerRequests = (
   answer: () => Promise<void>,
 ): (() => void) => {
   const listener = (entry: { event: string; pageId: string }) => {
-    if (entry.event === 'collab.presence.request' && entry.pageId === pageId) void answer()
+    if (entry.event === 'collab.presence.request' && entry.pageId === pageId) return answer()
   }
   fixture.publishListeners.add(listener)
   return () => { fixture.publishListeners.delete(listener) }

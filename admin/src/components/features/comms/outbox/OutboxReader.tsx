@@ -21,7 +21,7 @@ import {
 } from '../../../../facades/comms/outbox-model'
 
 /** Send names its channel, so nobody presses it thinking a text is an email. */
-const SEND_LABEL = { email: 'actions.sendEmail', sms: 'actions.sendSms' } as const
+const SEND_LABEL = { email: 'actions.sendEmail', sms: 'actions.sendSms', apple_business: 'actions.sendNow' } as const
 
 export type OutboxReaderActions = {
   conflict?: { message: OutboxMessage; reapply?: () => void; discard: () => void }

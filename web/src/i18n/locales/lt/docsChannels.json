@@ -85,6 +85,7 @@
       "Komandos kanalo to adreso nustatymai tada atsidaro su <strong>Bendrinti su</strong> ir komandos pavadinimu. Užbaikite ten, kaip aprašyta skiltyje <share>Kanalo bendrinimas su komanda</share>."
     ],
     "after": [
+      "Pašto dėžutės nustatymuose atidarykite gaunamo pašto veiksmus ir pasirinkite agentus, kurie gaus naujus laiškus. Norėdami atsakyti patys, atverkite pokalbį skiltyje „Klientai“ ir jį perimkite.",
       "El. paštu agentas parengia atsakymus, o žmogus visada paspaudžia Siųsti.",
       "Jei yra komandos pašto dėžučių, kurias galite pridėti, pasirinkus <strong>Komanda</strong> jos išvardijamos skiltyje <strong>Pašto dėžutė</strong>. Pasirinkite vieną ir spauskite <strong>Pridėti pašto dėžutę</strong> arba spauskite <strong>Pridėti el. pašto adresą</strong>, kad prijungtumėte naują.",
       "Taip pridėta komandos pašto dėžutė pradeda kaip <strong>Tik skaitymui</strong>. Kai iš to adreso nebeatsako nieko kito, užpildykite <strong>Pradėti siųsti iš Nessie</strong> ir spauskite <strong>Aktyvuoti siuntimą</strong>. Skiltyje <strong>Gautus laiškus skaito kaip</strong> pasirinkite žmogų, kuris lieka komandoje; Nessie skaito pašto dėžutę su jo prieiga.",
@@ -238,7 +239,9 @@
       "WhatsApp atsakymai galimi 24 valandas po paskutinės kliento žinutės. Facebook ir Instagram kanalo puslapyje patikrinkite <strong>Atsakymai</strong>. Ten rodoma, kada jūsų komandos žmonės gali atsakyti iki septynių dienų.",
       "Svetainės pokalbio agentas skaito tik aplankus, kuriuos pasirinkote, kad ir ką galėtų matyti kitur.",
       "Agentas siunčia ne daugiau nei 8 automatinius atsakymus per valandą ir 30 per dieną vienam pokalbiui.",
-      "El. pašto adresas, prijungtas kaip <strong>Asmeninis</strong>, lieka jūsų pašto dėžute, pažymėta <strong>Tik jums</strong>. Jis tampa komandos kanalu tik tada, kai jį bendrinate."
+      "El. pašto adresas, prijungtas kaip <strong>Asmeninis</strong>, lieka jūsų pašto dėžute, pažymėta <strong>Tik jums</strong>. Jis tampa komandos kanalu tik tada, kai jį bendrinate.",
+      "Norėdami pervadinti el. pašto adresą arba nustatyti jam naują slaptažodį, pasirinkite <strong>Atidaryti pašto dėžutės nustatymus</strong> arba atidarykite jo kanalą ir paspauskite <strong>Redaguoti</strong>. Niekas neatjungiama, o viskas, kas nustatyta šiam adresui, lieka kaip buvę.",
+      "Adresas, kurį prijungėte tik Klientams, gali tapti ir jūsų asmenine pašto dėžute. Įveskite jį lange <strong>Prijungti el. paštą</strong> ir pasirinkite <strong>Naudoti kaip mano asmeninę pašto dėžutę</strong>. Nessie naudoja jau turimą slaptažodį, o Klientų kanalas lieka toks, koks yra."
     ]
   },
   "recovery": {

@@ -244,6 +244,12 @@
       "title": "Websites",
       "seen": "Anmeldeformular · zuletzt gesehen {{when}}",
       "seenContact": "Kontaktformular · zuletzt gesehen {{when}}"
+    },
+    "rename": {
+      "title": "Kanal umbenennen",
+      "name": "Name",
+      "help": "Unter diesem Namen sieht Ihr Team {{address}} in Kunden. Die Adresse bleibt gleich; Passwort und Anmeldung bleiben bei Google.",
+      "failed": "Der Kanal konnte nicht umbenannt werden. Versuchen Sie es erneut."
     }
   },
   "sync": {
@@ -577,6 +583,7 @@
     }
   },
   "providers": {
+    "apple_business": "Apple Messages for Business",
     "email": "E-Mail",
     "whatsapp": "WhatsApp",
     "instagram": "Instagram",

@@ -31,6 +31,19 @@
       "<strong>Manual</strong> — només quan algú prem <strong>Executa ara</strong>."
     ]
   },
+  "ticketTriggerStatus": {
+    "title": "Estat del disparador del tiquet",
+    "text": "En un tiquet assignat, una X vermella al costat del disparador indica que la regla està en pausa o retirada."
+  },
+  "inboxReaders": {
+    "title": "Lectors de la safata d’entrada",
+    "items": [
+      "Obre el compte de correu connectat. A <strong>Accions de carpeta</strong>, tria un o més agents a <strong>Lectors de la safata d’entrada</strong>.",
+      "Si la safata hereta l’acció, cada agent seleccionat llegeix els missatges nous als quals té accés. Una acció específica de la safata té prioritat. Buida la llista per restaurar l’acció predeterminada de la bústia.",
+      "El propietari de la bústia privada en tria els lectors. Els administradors de l’equip gestionen els lectors de la bústia compartida.",
+      "Les respostes automàtiques requereixen un permís propi. Per canviar l’agent que respon al correu privat, atura les respostes automàtiques del disparador actual i autoritza el seu substitut. A Clients, pren el control de la conversa per respondre i reprèn les respostes per tornar-la a l’agent."
+    ]
+  },
   "schedule": {
     "title": "Posa un agent en una programació",
     "steps": [
@@ -45,6 +58,16 @@
     "instructions": "Cada vegada que es desperta, l'agent treballa segons les seves pròpies instruccions. Explica-hi què ha de fer una execució programada, o demana-ho a l'agent en una conversa, que desa la tasca juntament amb la programació.",
     "figureAlt": "Creació d'un disparador: una programació Cron que es repeteix els dies laborables a les 9:00 a la zona horària Europe/London",
     "figureCaption": "Una programació: quan es repeteix, en quina zona horària i si les execucions sense novetats es mantenen en silenci."
+  },
+  "visibility": {
+    "title": "Privat o per a tot l'equip",
+    "items": [
+      "Quan afegeixes un disparador a un agent compartit, <strong>Per a qui és</strong> et demana que triïs <strong>Privat</strong> o <strong>Per a tot l'equip</strong>. Una programació nova comença com a privada; un webhook, un esdeveniment o un disparador manual comença per a tot l'equip. Pots canviar la tria més endavant a l'editor del disparador.",
+      "<strong>Privat</strong> — només tu veus el disparador i només tu el pots canviar. S'executa en nom teu, de manera que l'agent pot fer servir els fitxers i els comptes connectats als quals tu tens accés.",
+      "<strong>Per a tot l'equip</strong> — veu el disparador tothom qui pot fer servir l'agent. S'executa amb l'accés propi de l'agent a l'equip, mai amb els teus fitxers personals. Això s’aplica a les execucions automàtiques. Quan prems Executa, es fan servir els teus permisos.",
+      "Cada llista de disparadors mostra els de tot l'equip i els teus privats. Ningú més veu un disparador privat, ni tan sols un propietari o administrador de l'organització.",
+      "Els disparadors de l'Assistent personal sempre són privats. Els disparadors de <strong>Canvi de tasca</strong> i de <strong>Canvi de document</strong> sempre són per a tot l'equip."
+    ]
   },
   "chat": {
     "title": "Programa des d'una conversa",
@@ -61,8 +84,8 @@
       "<strong>Pausa</strong> l'atura fins que premis <strong>Reprèn</strong>. <strong>Edita</strong> el canvia. Si poses en pausa un activador de documents, les revisions en cua no començaran. Quan una programació arriba a la data de fi prevista, l’última execució programada encara es pot dur a terme.",
       "Una programació configurada per executar-se una sola vegada passa a <strong>Fet</strong> quan ha passat l’hora: una línia amb quan s’ha executat i com ha acabat. Prem la línia per obrir-la. Per tornar-la a executar, prem <strong>Edita</strong> a la seva pàgina i posa-li una hora nova; tornarà a estar entre les programacions actives.",
       "A la pestanya <strong>Disparadors</strong> d’un agent sempre es mostren tots els disparadors actius, per sobre dels fets. La llista de fets es pagina; canvia de pàgina a la part inferior. A <strong>Automatitzacions</strong>, el filtre <strong>Fet</strong> els mostra per a tot l’equip.",
-      "<strong>Elimina el disparador</strong> el suprimeix per sempre. Un disparador que ja s’ha executat no es pot suprimir; pausa’l en lloc seu.",
-      "Quan una programació s’atura sola, la seva pàgina explica per què i què cal fer. <strong>Torna a autoritzar</strong> la reinicia com a tu un cop has resolt la causa."
+      "Eliminar un activador de tiquets conserva l’historial de feina. Després de reprendre’l, obre el tiquet ja assignat i selecciona «Executa ara» al costat de l’activador. Les assignacions fetes durant la pausa no inicien la feina automàticament.",
+      "Quan una programació s’atura sola, la seva pàgina explica per què i què cal fer. <strong>Torna a autoritzar</strong> la reinicia un cop has resolt la causa."
     ]
   },
   "history": {
@@ -70,8 +93,14 @@
     "steps": [
       "Obre el disparador pel nom. Per a una programació o un interval, comprova <strong>Propera execució</strong>. Un disparador pot estar <strong>Activat</strong> encara que l’última execució hagi fallat, així que comprova també el resultat més recent.",
       "A <strong>Entregues recents</strong>, troba l’hora i l’origen de l’intent. <strong>Entregat</strong> vol dir que s’ha iniciat una execució. Comprova l’estat de l’execució i la conversa de destinació per veure’n el resultat. <strong>Ha fallat</strong> en una entrega vol dir que l’execució no s’ha pogut iniciar. <strong>Omesa</strong> pot voler dir que no hi havia res a fer o que l’execució anterior encara continuava. Llegeix el motiu que hi ha al costat del resultat quan n’aparegui un.",
-      "Per a un intent més antic, fes servir <strong>Pàgina següent</strong> o canvia <strong>Elements per pàgina</strong>. Si el disparador necessita atenció, segueix les instruccions de la seva pàgina abans de tornar-ho a provar."
+      "Per a un intent més antic, fes servir <strong>Pàgina següent</strong> o canvia <strong>Elements per pàgina</strong>. Si el disparador necessita atenció, segueix les instruccions de la seva pàgina abans de tornar-ho a provar.",
+      "Obre el registre del procés de pensament de la conversa per veure quin activador ha iniciat l’execució, si hi tens accés."
     ]
+  },
+  "connectedSourceDoorways": "Si tens accés a la font, obre-la des de la pestanya Activadors de l’agent o des d’Iniciat per a l’execució.",
+  "oneTimeStarts": {
+    "title": "Execucions puntuals",
+    "text": "Quan inicies una tasca pendent o un flux de treball instal·lat, se’n registra un lliurament únic a Administració → Automatitzacions. Obre el disparador manual per veure’l. Consulta l’execució original per veure’n el resultat i el treball que ha iniciat. Enviar un missatge normal al xat no requereix cap disparador."
   },
   "subscriptions": {
     "title": "Rep les actualitzacions d’un agent per correu electrònic",
@@ -95,7 +124,6 @@
   "good": {
     "title": "Per saber-ho",
     "items": [
-      "Una programació s'executa com la persona que l'ha configurat, amb els seus accessos. Si aquesta persona deixa l'organització, l'equip o el canal, la programació s'atura i ho indica.",
       "Una execució programada informa només quan hi ha alguna excepció. Quan no hi ha res de nou, l'agent pot acabar sense publicar res.",
       "Els disparadors del teu Assistent personal són només teus i publiquen només a la teva conversa amb ell.",
       "Els agents integrats no tenen disparadors propis; demana-los-ho al teu Assistent personal o a un dels teus agents.",

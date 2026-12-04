@@ -10,9 +10,10 @@ import { OutboxVersionNumberSchema, readOutboxVersion, readOutboxVersions } from
 import {
   readOutboxItem, readOutboxItems, scheduleOutboxItemSend, sendOutboxItemNow,
 } from '../../services/comms/outbox.js'
-import { CLIENTS_UNAVAILABLE, NOT_IN_CLIENTS, clientsCall, newsletterScope } from '../clients-runtime.js'
+import { CLIENTS_UNAVAILABLE, NOT_IN_CLIENTS, clientsCall } from '../clients-runtime.js'
 import { withOutreach } from './clients-outreach-runtime.js'
 import { admitClientsPerson } from './clients-person.js'
+import { outboxMcpScope } from './clients-outbox-review.js'
 import { requireScope } from '../scopes.js'
 import type { McpToolContext, McpToolDefinition } from '../tool-context.js'
 
@@ -39,7 +40,7 @@ const sendEmail = z.object({
 })
 
 const withItem = async <T>(
-  context: McpToolContext, itemId: string, channel: 'email' | 'sms',
+  context: McpToolContext, itemId: string, channel: import('@nessie/schemas').OutboxChannel,
   run: (input: {
     scope: OutboxScope
     item: Awaited<ReturnType<typeof readOutboxItem>>
@@ -49,7 +50,7 @@ const withItem = async <T>(
   const { actorContext, personDisplays, prisma } = context
   if (!personDisplays) return CLIENTS_UNAVAILABLE
   return clientsCall(async () => {
-    const scope = await newsletterScope(prisma, actorContext)
+    const scope = await outboxMcpScope(context)
     if (!scope) return NOT_IN_CLIENTS
     const item = await readOutboxItem({ personDisplays, prisma }, actorContext, scope, itemId)
     if (item.channel !== channel) throw new OutboxError('OUTBOX_CHANNEL_UNSUPPORTED',
@@ -59,7 +60,7 @@ const withItem = async <T>(
 }
 
 const sendReviewedOutboxItem = async (context: McpToolContext, input: Record<string, unknown>,
-  channel: 'email' | 'sms') => {
+  channel: import('@nessie/schemas').OutboxChannel) => {
   requireScope(context.scopes, 'clients_send')
   const clients = context.clients
   if (!clients?.outbox) return CLIENTS_UNAVAILABLE
@@ -137,7 +138,7 @@ export const clientsOutboxTools = (): McpToolDefinition[] => [
       const personDisplays = context.personDisplays
       if (!personDisplays) return CLIENTS_UNAVAILABLE
       return clientsCall(async () => {
-        const scope = await newsletterScope(context.prisma, context.actorContext)
+        const scope = await outboxMcpScope(context)
         if (!scope) return NOT_IN_CLIENTS
         const { itemId, history, beforeVersion, version, ...filters } = input
         const deps = { personDisplays, prisma: context.prisma }
@@ -164,13 +165,16 @@ export const clientsOutboxTools = (): McpToolDefinition[] => [
   },
   {
     name: 'nessie_clients_outbox_email_senders_list', title: 'List Outbox email senders', effect: 'read',
-    description: 'List connected email mailboxes you can send from in the selected team. '
+    description: 'List the selected team’s senders and the owner’s private mailboxes granted to you for drafting. '
       + 'Pass a mailbox id to nessie_clients_outbox_email_update to change the From address.',
     inputSchema: {},
     run: async (context) => {
       requireScope(context.scopes, 'clients_read')
-      const scope = await newsletterScope(context.prisma, context.actorContext)
-      return scope ? { senders: await listOutboxEmailSenders(context.prisma, scope) } : NOT_IN_CLIENTS
+      const scope = await outboxMcpScope(context)
+      if (!scope) return NOT_IN_CLIENTS
+      const senders = await listOutboxEmailSenders(context.prisma, scope)
+      return { senders: senders.map(({ id, address, label, privateMailbox }) =>
+        ({ id, address, label, privateMailbox })) }
     },
   },
   {

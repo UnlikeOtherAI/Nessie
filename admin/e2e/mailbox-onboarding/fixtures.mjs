@@ -82,6 +82,10 @@ export const createOnboardingFixtures = ({ google = false, failGoogleStart = fal
     // News is an object, and an empty list in its place stops the whole shell.
     if (pathname === '/api/announcements/banner') return null
     if (pathname === '/api/news') return { articles: [], notificationsMuted: false, unreadCount: 0 }
+    // Scoped settings answer an object too. The mail pages read the person's
+    // calendar choice from it, and a list in its place stops the whole screen:
+    // every journey that opens Connected accounts or a mailbox's own page.
+    if (pathname === '/api/settings/scoped') return { settings: [] }
     // The Connections page renders several panels beside the mailbox one. They
     // are outside this suite's assertion boundary but not outside the page, and
     // a panel that crashes on a null list takes the dialog down with it — so

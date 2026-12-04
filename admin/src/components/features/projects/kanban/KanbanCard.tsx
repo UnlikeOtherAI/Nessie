@@ -1,3 +1,5 @@
+import type { InactiveAssignmentRule } from '@nessie/schemas'
+import { InactiveAssignmentRules } from '../../ticket-work/InactiveAssignmentRules'
 import { useMemo, useRef, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSortable } from '@dnd-kit/sortable'
@@ -35,6 +37,7 @@ type KanbanCardProps = {
   onPulseEnd?: () => void
   view?: BoardView
   /** An agent's live (or limit-stopped) work on this ticket, as the board read says it. */
+  inactiveAssignmentRules?: readonly InactiveAssignmentRule[] | undefined
   work?: TicketWorkCardRecord | DelegatedTicketCard | null
 }
 
@@ -55,7 +58,9 @@ export const KanbanCardContent = ({
   projectName,
   archived,
   work,
-}: Pick<KanbanCardProps, 'task' | 'showProject' | 'projectName' | 'work'> & { archived?: boolean }) => {
+  inactiveAssignmentRules,
+}: Pick<KanbanCardProps, 'task' | 'showProject' | 'projectName' | 'work' | 'inactiveAssignmentRules'>
+  & { archived?: boolean }) => {
   const { t } = useTranslation('projects')
   const excerpt = buildCardExcerpt(task.title ? task.purpose : null)
     ?? buildCardExcerpt(task.detail)
@@ -134,6 +139,7 @@ export const KanbanCardContent = ({
         ) : null}
         {ownEpic ? <EpicProgressCount progress={ownEpic.progress} /> : null}
         {work ? <TicketWorkCardDot work={work} /> : null}
+        <InactiveAssignmentRules rules={inactiveAssignmentRules} />
         {task.dueDate || archived ? (
           <span className="ml-auto flex items-center gap-1.5">
             {task.dueDate ? <TicketDuePill dueDate={task.dueDate} /> : null}
@@ -148,7 +154,8 @@ export const KanbanCardContent = ({
 // The `lines` view: the priority signal, the type's mark and the title,
 // nothing else — the mark is one glyph that says what the ticket is. The full
 // title stays reachable as a tooltip because one line truncates it.
-export const KanbanLineContent = ({ task, work }: Pick<KanbanCardProps, 'task' | 'work'>) => {
+export const KanbanLineContent = ({ task, work, inactiveAssignmentRules }: Pick<KanbanCardProps,
+  'task' | 'work' | 'inactiveAssignmentRules'>) => {
   const { t } = useTranslation('projects')
   const title = task.title ?? task.purpose ?? t('task.untitled')
   return (
@@ -162,6 +169,7 @@ export const KanbanLineContent = ({ task, work }: Pick<KanbanCardProps, 'task' |
         {title}
       </span>
       {work ? <TicketWorkCardDot work={work} /> : null}
+      <InactiveAssignmentRules rules={inactiveAssignmentRules} />
     </>
   )
 }
@@ -174,16 +182,21 @@ const cardClass = (view: BoardView, nested: boolean) => nested
 
 /** The same ticket drawing, without registering another sortable with its id. */
 export const KanbanCardPreview = ({
-  task, showProject, projectName, work, view = 'cards', nested = false, floating = true,
-}: Pick<KanbanCardProps, 'task' | 'showProject' | 'projectName' | 'work' | 'view' | 'nested'> & { floating?: boolean }) => (
+  task, showProject, projectName, work, inactiveAssignmentRules, view = 'cards', nested = false, floating = true,
+}: Pick<KanbanCardProps,
+  'task' | 'showProject' | 'projectName' | 'work' | 'inactiveAssignmentRules' | 'view' | 'nested'>
+  & { floating?: boolean }) => (
   <div
     aria-hidden inert
     className={`${cardClass(view, nested)} pr-12 ${floating ? 'admin-card shadow-lg' : ''}`}
     data-kanban-drag-preview={floating ? task.id : undefined}
   >
     <KanbanDragGrip centered={view === 'lines' || nested} />
-    {view === 'lines' || nested ? <KanbanLineContent task={task} work={work} /> : (
-      <KanbanCardContent projectName={projectName} showProject={showProject} task={task} work={work} />
+    {view === 'lines' || nested ? (
+      <KanbanLineContent task={task} work={work} inactiveAssignmentRules={inactiveAssignmentRules} />
+    ) : (
+      <KanbanCardContent projectName={projectName} showProject={showProject}
+        task={task} work={work} inactiveAssignmentRules={inactiveAssignmentRules} />
     )}
   </div>
 )
@@ -200,6 +213,7 @@ export const KanbanCard = ({
   onPulseEnd,
   view = 'cards',
   work,
+  inactiveAssignmentRules,
   nested = false,
   groupReady = false,
   dropEdge,
@@ -278,8 +292,11 @@ export const KanbanCard = ({
         centered={view === 'lines' || nested}
         title={t('board.dragTask')}
       /> : null}
-        {view === 'lines' || nested ? <KanbanLineContent task={task} work={work} /> : (
-          <KanbanCardContent projectName={projectName} showProject={showProject} task={task} work={work} />
+        {view === 'lines' || nested ? (
+          <KanbanLineContent task={task} work={work} inactiveAssignmentRules={inactiveAssignmentRules} />
+        ) : (
+          <KanbanCardContent projectName={projectName} showProject={showProject}
+            task={task} work={work} inactiveAssignmentRules={inactiveAssignmentRules} />
         )}
     </div>
   )

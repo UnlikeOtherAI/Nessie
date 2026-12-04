@@ -1,3 +1,4 @@
+import { campaignRevisionEdit } from './advertising-campaign.js'
 import { z } from 'zod'
 import { needsAverageBudgetTerms, verifiedAverageBudgetTerms } from './advertising-budget.js'
 
@@ -16,13 +17,15 @@ const normalizeValue = (value: unknown): unknown => {
 
 export const normalizeAdvertisingArguments = (args: Record<string, unknown>, tool?: string) => {
   const frozen = normalizeObject(args)
-  if (tool === 'adgoes_campaign_update' && !campaignRevision.safeParse(frozen.expectedUpdatedAt).success) {
+  if (campaignRevisionEdit(tool) && !campaignRevision.safeParse(frozen.expectedUpdatedAt).success) {
     throw new Error('Read the campaign and include its updated_at revision as expectedUpdatedAt.')
   }
   if (tool === 'adgoes_team_alert_acknowledge' && !teamAlertAcknowledgment.safeParse(frozen).success) {
     throw new Error('Select one team alert by its ID.')
   }
-  if (tool === 'adgoes_asset_upload_begin' && (
+  const humanUpload = frozen.mode === 'human_upload' && typeof frozen.projectId === 'string' &&
+    frozen.projectId.length > 0 && Object.keys(frozen).length === 2
+  if (tool === 'adgoes_asset_upload_begin' && !humanUpload && (
       !Object.keys(frozen).every(key => ['projectId', 'name', 'mimeType', 'size', 'sha256'].includes(key)) ||
       typeof frozen.projectId !== 'string' || typeof frozen.name !== 'string' || !frozen.name.trim() ||
       frozen.name.length > 255 || /[/\\\p{Cc}]/u.test(frozen.name) ||

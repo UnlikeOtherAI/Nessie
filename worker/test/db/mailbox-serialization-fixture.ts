@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto'
 
 import { PrismaClient } from '@prisma/client'
 import type { PgRealtimeTransport } from '@nessie/runtime'
+import { assertRunAdmission } from '@nessie/db'
 
 import { dispatchNextMailboxMessage } from '../../src/control/mailbox.js'
 import { deleteThreadQueueJobs } from './support.js'
@@ -106,6 +107,23 @@ export const realtime = {
   publishSse: async () => undefined,
   publishWs: async () => undefined,
 } as unknown as PgRealtimeTransport
+
+/** A completed sender run with the same consumed chat ingress as a real peer producer. */
+export const seedMailboxParent = (prisma: PrismaClient, seed: Seed) => prisma.$transaction(async tx => {
+  const message = await tx.message.create({ data: {
+    threadId: seed.threadId, role: 'user', userId: seed.requesterId, content: 'Send the peer briefing.',
+  } })
+  const run = await tx.run.create({ data: { agentId: seed.fromAgentId, threadId: seed.threadId,
+    triggerMessageId: message.id, status: 'completed' } })
+  const actor = { actorType: 'user' as const, actorId: seed.requesterId }
+  await tx.queueJob.create({ data: { topic: 'orchestrate.decide', idempotencyKey: `orchestrate:${message.id}`,
+    status: 'done', completedAt: new Date(), payload: { messageId: message.id, channelId: seed.channelId,
+      threadId: seed.threadId, actorContext: { actor }, channelAgents: [{ id: seed.fromAgentId }] } } })
+  await assertRunAdmission(tx, {
+    runId: run.id, agentId: seed.fromAgentId, threadId: seed.threadId, actorContext: { actor },
+  })
+  return run
+})
 
 // `visibleAt` is set explicitly in the past instead of defaulting to
 // `CURRENT_TIMESTAMP`. The column is `timestamp(3)`, and Postgres ROUNDS to

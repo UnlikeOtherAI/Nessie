@@ -43,6 +43,9 @@ import { ClientsDraftPreviewError, readClientsDraftPreview, readConversationClie
 import { prepareCommsSenderRequest, type CommsSenderPrepare } from '../services/comms/sender-prepare.js'
 import { CommsSenderRequestError } from '../services/comms/sender-request.js'
 import { CommsTicketError } from '../services/comms/conversation-ticket-context.js'
+import {
+  createConversationTicketActions, type ConversationTicketActions,
+} from '../services/comms/conversation-ticket-actions.js'
 import { CommsConversationChangeError } from '../services/comms/conversation-changes.js'
 import { resolveCommsConversationScope } from '../services/comms/conversation-query.js'
 import { createContactServiceDeps, type ContactServiceDeps } from '../services/comms/contacts/deps.js'
@@ -103,6 +106,8 @@ export type McpClientsRuntime = {
     secretResolver: ReturnType<typeof createMcpSecretResolver>
   }
   records?: ReturnType<typeof createConversationRecordsReader>
+  /** Draft and create a linked ticket, as the conversation's own page does. */
+  tickets?: ConversationTicketActions
   readDraft?: (actor: AuthorizedActionContext, conversationId: string, approvalId?: string) =>
     ReturnType<typeof readConversationClientsDraftPreview>
   prepareSender?: CommsSenderPrepare
@@ -167,6 +172,7 @@ export const createMcpClientsRuntime = (
     secretResolver: createMcpSecretResolver(deps.prisma, deps.encryptionKeyRing),
   },
   records: createConversationRecordsReader(deps),
+  tickets: createConversationTicketActions(deps, input.logger ?? console),
   readDraft: (actor, conversationId, approvalId) => {
     const authority = { humanAuthority: deps.humanAuthority, assuranceResolver: deps.uoaAssuranceResolver }
     return approvalId

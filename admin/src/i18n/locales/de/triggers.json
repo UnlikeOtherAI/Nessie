@@ -40,6 +40,8 @@
     "done": "Erledigt"
   },
   "detail": {
+    "privateManualStart": "Privater manueller Start",
+    "privateManualStartDescription": "Diesen Startbeleg können in diesem Team nur Sie sehen.",
     "takeOverOwner": "Dieser Zeitplan gehört einer anderen Person. Übernehmen Sie ihn ausdrücklich, um ihn als Sie selbst auszuführen.",
     "takeOverTeam": "Ihr aktives Team unterscheidet sich von dem Team, in dem dieser Zeitplan erstellt wurde. Wechseln Sie zurück, um ihn erneut zu autorisieren, oder übernehmen Sie ihn hier.",
     "back": "Zurück zu Auslösern",
@@ -66,6 +68,10 @@
     "stopped": "Dieser Zeitplan wurde angehalten",
     "takeOver": "Übernehmen und erneut autorisieren",
     "fired": "Auslöser gestartet — der Lauf erscheint unten unter den letzten Zustellungen.",
+    "ticketTriggerRemoved": "Trigger entfernt",
+    "noAssignmentTrigger": "Für diese Zuweisung war kein Trigger eingerichtet.",
+    "ticketStartQueued": "Der Ticketstart wurde vorgemerkt.",
+    "deleteTicketWarning": "Die Ticketautomatisierung wird beendet und der Arbeitsverlauf bleibt erhalten.",
     "deleteWarning": "Das Löschen eines Auslösers kann nicht rückgängig gemacht werden. Ein Auslöser mit Zustellhistorie kann nicht gelöscht werden; pausieren Sie ihn stattdessen.",
     "deleteTitle": "Diesen Auslöser löschen?",
     "backToAutomations": "Zurück zu Automatisierungen"
@@ -998,6 +1004,13 @@
       }
     }
   },
+  "managedSource": {
+    "title": "Verbundene Quellen",
+    "guestBooking": "Gastbuchung",
+    "responder": "Antwort-Agent für Kunden",
+    "service": "Serviceanfrage in Kunden",
+    "inbound": "Eingehende E-Mail an Agenten"
+  },
   "emailReceived": {
     "readAccessRequired": "Dieser Agent braucht Lesezugriff auf das Postfach und aktivierte E-Mail-Werkzeuge, bevor er neue E-Mails prüfen kann.",
     "openAccountAccess": "Kontozugriff öffnen",
@@ -1085,5 +1098,15 @@
     "setup": "In Sentry eine interne Integration erstellen und Issue-Webhooks abonnieren. Für jedes Fehlerereignis zusätzlich Error-Webhooks abonnieren. Diese URL in die Integration einfügen.",
     "invalid": "Organisation, Projekt, Board, Tickettyp und ein Epic für jedes Sentry-Projekt auswählen.",
     "secretRequired": "Sentry-Client-Secret eingeben."
+  },
+  "visibility": {
+    "label": "Für wen er ist",
+    "private": "Privat",
+    "team": "Teamweit",
+    "privateHelp": "Nur Sie sehen diesen Auslöser. Er läuft in Ihrem Namen, sodass der Agent die Dateien und verbundenen Konten nutzen kann, auf die Sie Zugriff haben.",
+    "teamHelp": "Alle, die diesen Agenten nutzen können, sehen diesen Trigger. Automatische Ausführungen verwenden die Zugriffsrechte des Agenten in diesem Team. Wenn du auf Ausführen klickst, gelten deine eigenen Rechte.",
+    "privateTitle": "Nur Sie sehen diesen Auslöser, und er läuft mit Ihrem Zugriff",
+    "privateFact": "Privat. Nur Sie sehen ihn, und er läuft mit Ihrem Zugriff auf Dateien und verbundene Konten.",
+    "teamFact": "Teamweit. Alle, die den Agenten nutzen können, sehen den Trigger. Automatische Ausführungen verwenden die Rechte des Agenten."
   }
 }

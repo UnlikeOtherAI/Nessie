@@ -17,7 +17,7 @@ type Input = { endpointId: string; organizationId: string; userId: string }
 const endChannel = async (
   tx: Prisma.TransactionClient,
   input: Input,
-  endpoint: { roomChannelId: string | null; provider: 'whatsapp' | 'email' },
+  endpoint: { roomChannelId: string | null; provider: 'whatsapp' | 'email' | 'apple_business' },
 ) => {
   await removeCommsEndpointAgents(tx, { endpointId: input.endpointId, roomChannelId: endpoint.roomChannelId })
   await advanceCommsEndpointFences(tx, input.endpointId)
@@ -74,5 +74,18 @@ export const disconnectSharedGmail = async (prisma: PrismaClient, input: Input):
       status: 'disconnected', gmailConnectionId: null, syncClaimId: null, syncLeaseUntil: null,
     } })
     await endChannel(tx, input, { roomChannelId: endpoint.roomChannelId, provider: 'email' })
+    return true
+  })
+
+export const disconnectAppleBusiness = async (prisma: PrismaClient, input: Input) =>
+  prisma.$transaction(async tx => {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${input.endpointId}))`
+    const endpoint = await tx.commsEndpoint.findFirst({ where: { id: input.endpointId,
+      organizationId: input.organizationId, provider: 'apple_business' } })
+    if (!endpoint) return false
+    if (endpoint.status !== 'disconnected') {
+      await tx.commsEndpoint.update({ where: { id: endpoint.id }, data: { status: 'disconnected' } })
+      await endChannel(tx, input, { roomChannelId: endpoint.roomChannelId, provider: 'apple_business' })
+    }
     return true
   })

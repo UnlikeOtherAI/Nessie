@@ -31,6 +31,19 @@
       "<strong>Ručno</strong> — samo kad netko pritisne <strong>Pokreni sada</strong>."
     ]
   },
+  "ticketTriggerStatus": {
+    "title": "Status okidača zadatka",
+    "text": "Crveni X pokraj okidača na dodijeljenom zadatku znači da je pravilo pauzirano ili trajno povučeno."
+  },
+  "inboxReaders": {
+    "title": "Čitači dolazne pošte",
+    "items": [
+      "Otvorite povezani račun e-pošte. U odjeljku <strong>Radnje za mape</strong> odaberite jednog ili više agenata pod <strong>Čitači dolazne pošte</strong>.",
+      "Ako ulazna mapa nasljeđuje radnju, svaki odabrani agent čita nove poruke kojima ima pristup. Posebno zadana radnja ulazne mape ima prednost. Ispraznite popis za vraćanje zadane radnje sandučića.",
+      "Vlasnik privatnog sandučića bira njegove čitače. Administratori tima biraju čitače zajedničkog sandučića.",
+      "Za automatske odgovore potrebno je posebno dopuštenje. Za promjenu agenta koji odgovara na privatnu poštu zaustavite automatske odgovore trenutačnog okidača i dopustite ih njegovoj zamjeni. U Clients preuzmite razgovor da odgovorite sami te nastavite odgovore kad ga želite vratiti agentu."
+    ]
+  },
   "schedule": {
     "title": "Postavite agenta na raspored",
     "steps": [
@@ -45,6 +58,16 @@
     "instructions": "Pri svakom buđenju agent radi prema vlastitim uputama. U njima recite što pokrenuto prema rasporedu treba učiniti ili zamolite agenta u razgovoru, što sprema zadatak zajedno s rasporedom.",
     "figureAlt": "Stvaranje okidača: Cron raspored koji se ponavlja radnim danima u 9:00 u vremenskoj zoni Europe/London",
     "figureCaption": "Raspored: kada se ponavlja, u kojoj vremenskoj zoni i ostaju li tiha pokretanja tiha."
+  },
+  "visibility": {
+    "title": "Privatno ili za cijeli tim",
+    "items": [
+      "Kada dodajete okidač zajedničkom agentu, polje <strong>Za koga je</strong> traži da odaberete <strong>Privatno</strong> ili <strong>Za cijeli tim</strong>. Novi raspored počinje kao privatan, a webhook, događaj ili ručni okidač kao timski. Odabir možete kasnije promijeniti u uređivaču okidača.",
+      "<strong>Privatno</strong> — okidač vidite samo vi i samo ga vi možete mijenjati. Radi u vaše ime, pa agent može koristiti datoteke i povezane račune kojima vi imate pristup.",
+      "<strong>Za cijeli tim</strong> — okidač vidi svatko tko može koristiti agenta. Radi s vlastitim pristupom agenta u timu, nikada s vašim osobnim datotekama. To vrijedi za automatska pokretanja. Kada pritisnete Pokreni, koriste se vaše dozvole.",
+      "Svaki popis okidača prikazuje timske okidače i vaše privatne. Privatni okidač ne vidi nitko drugi, čak ni vlasnik ili administrator organizacije.",
+      "Okidači Personal Assistanta uvijek su privatni. Okidači <strong>Promjena zadatka</strong> i <strong>Promjena dokumenta</strong> uvijek su za cijeli tim."
+    ]
   },
   "chat": {
     "title": "Zakazivanje iz razgovora",
@@ -61,8 +84,8 @@
       "<strong>Pauziraj</strong> ga zaustavlja dok ne pritisnete <strong>Nastavi</strong>. <strong>Uredi</strong> ga mijenja. Kad pauzirate okidač za dokumente, pregledi na čekanju ne mogu započeti. Kad raspored dosegne zadano vrijeme završetka, posljednji zakazani zadatak i dalje se može izvršiti.",
       "Raspored postavljen na jedno pokretanje prelazi pod <strong>Gotovo</strong> kad mu prođe vrijeme: jedan redak s vremenom izvršenja i načinom završetka. Pritisnite redak da ga otvorite. Za novo pokretanje na njegovoj stranici pritisnite <strong>Uredi</strong> i unesite novo vrijeme; vraća se među aktivne rasporede.",
       "Na kartici <strong>Okidači</strong> agenta uvijek se prikazuju svi aktivni okidači, iznad gotovih. Popis gotovih je straničen; promijenite stranicu pri dnu. U <strong>Automatizacijama</strong> filtar <strong>Gotovo</strong> prikazuje ih za cijeli tim.",
-      "<strong>Obriši okidač</strong> ga trajno uklanja. Okidač koji se već pokrenuo ne može se obrisati; umjesto toga ga pauzirajte.",
-      "Kad se raspored sam zaustavi, njegova stranica kaže zašto i što učiniti. Nakon što otklonite uzrok, <strong>Ponovno autoriziraj</strong> ga ponovno pokreće kao vi."
+      "Brisanje okidača zadataka zadržava povijest rada. Nakon nastavka otvorite već dodijeljeni zadatak i odaberite „Pokreni sada“ uz okidač. Dodjele tijekom pauze ne pokreću rad automatski.",
+      "Kad se raspored sam zaustavi, njegova stranica kaže zašto i što učiniti. Nakon što otklonite uzrok, <strong>Ponovno autoriziraj</strong> ga ponovno pokreće."
     ]
   },
   "history": {
@@ -70,8 +93,14 @@
     "steps": [
       "Otvorite okidač prema nazivu. Za raspored ili interval provjerite <strong>Sljedeće pokretanje</strong>. Okidač može biti <strong>Uključen</strong> i kada njegovo posljednje pokretanje nije uspjelo, zato provjerite i najnoviji ishod.",
       "U odjeljku <strong>Nedavne isporuke</strong> pronađite vrijeme i izvor pokušaja. <strong>Isporučeno</strong> znači da je pokretanje započelo. Provjerite njegov status i odredišni razgovor za rezultat. <strong>Neuspjelo</strong> znači da se pokretanje nije moglo započeti. <strong>Preskočeno</strong> može značiti da nije bilo ničega za učiniti ili da je prethodno pokretanje još trajalo. Pročitajte razlog uz rezultat ako je prikazan.",
-      "Za stariji pokušaj upotrijebite <strong>Sljedeću stranicu</strong> ili promijenite <strong>Stavke po stranici</strong>. Ako okidač zahtijeva pažnju, slijedite upute na njegovoj stranici prije ponovnog pokušaja."
+      "Za stariji pokušaj upotrijebite <strong>Sljedeću stranicu</strong> ili promijenite <strong>Stavke po stranici</strong>. Ako okidač zahtijeva pažnju, slijedite upute na njegovoj stranici prije ponovnog pokušaja.",
+      "Otvorite zapis tijeka razmišljanja u razgovoru da vidite koji je okidač pokrenuo izvršavanje, ako mu imate pristup."
     ]
+  },
+  "connectedSourceDoorways": "Ako imate pristup izvoru, otvorite ga na kartici Okidači agenta ili u odjeljku Pokrenuo u prikazu izvršavanja.",
+  "oneTimeStarts": {
+    "title": "Jednokratna pokretanja",
+    "text": "Pokretanje obveze ili instaliranog tijeka rada bilježi jednokratnu isporuku u Administracija → Automatizacije. Otvorite ručni okidač da je vidite. Rezultat i poslove koje je pokrenulo pogledajte u izvornom izvršenju. Obična poruka u razgovoru ne zahtijeva okidač."
   },
   "subscriptions": {
     "title": "Primajte agentove novosti e-poštom",
@@ -95,7 +124,6 @@
   "good": {
     "title": "Dobro je znati",
     "items": [
-      "Raspored radi u ime osobe koja ga je postavila, s njezinim pristupom. Ako ona napusti organizaciju, tim ili kanal, raspored se zaustavlja i to javlja.",
       "Pokretanje prema rasporedu izvještava samo o iznimkama. Kad nema ničega novog, agent može završiti bez objave.",
       "Okidači na vašem Personal Assistantu isključivo su vaši i objavljuju samo u vašem razgovoru s njim.",
       "Ugrađeni agenti nemaju vlastite okidače; umjesto toga pitajte svog Personal Assistanta ili jednog od svojih agenata.",

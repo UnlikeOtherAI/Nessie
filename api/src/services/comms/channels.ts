@@ -3,7 +3,7 @@ import { enqueueQueueJob } from '@nessie/db'
 import { COMMS_META_HISTORY_TOPIC, CommsEndpointListResponseSchema, CommsEndpointSchema, isAdminActor,
   type CommsEndpointEnrollInputSchema } from '@nessie/schemas'
 import {
-  authorizeCommsEndpointReader, claimCommsEndpointHealth, CommsMailboxReadAuthorizationError,
+  PRIVATE_OUTBOX_PREFIX, authorizeCommsEndpointReader, claimCommsEndpointHealth, CommsMailboxReadAuthorizationError,
   CommsMailboxReadUnavailableError, CommsMailboxSyncClaimLostError, CommsMailboxSyncInProgressError,
   syncCommsMailboxEndpoint,
 } from '@nessie/team-admin'
@@ -40,13 +40,16 @@ export const listAvailableChannelMailboxes = async (prisma: PrismaClient, actor:
 }
 
 const endpointDirectoryRow = (actor: AuthorizedActionContext, endpoint: Parameters<typeof commsEndpointRecord>[0]) => ({
-  ...CommsEndpointSchema.parse(commsEndpointRecord(endpoint, { isAdmin: isAdminActor(actor) })),
+  ...CommsEndpointSchema.parse(commsEndpointRecord(endpoint, {
+    isAdmin: isAdminActor(actor), userId: actor.actor.actorId,
+  })),
   role: endpoint.grants[0]?.role ?? null,
 })
 
 /** A personal channel shared with the team is listed once, as the Team channel it became. */
 const listedChannelWhere = async (prisma: PrismaClient, actor: AuthorizedActionContext) => ({
   ...await visibleCommsEndpointWhere(prisma, actor), promotedToEndpointId: null,
+  externalAccountId: { not: { startsWith: PRIVATE_OUTBOX_PREFIX } },
 })
 
 export const listClientsChannelDetails = async (prisma: PrismaClient, actor: AuthorizedActionContext) => {

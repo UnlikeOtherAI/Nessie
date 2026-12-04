@@ -4,6 +4,7 @@ import test from 'node:test'
 
 import { Prisma, type PrismaClient } from '@prisma/client'
 
+import { recordRunAdmission } from '../src/independent-run-admission.js'
 import { enqueueQueueJob } from '../src/queue.js'
 import {
   executorLiveSql,
@@ -93,7 +94,8 @@ runDatabaseTest('pending and running runs have a path while a job, an executor o
   // Another topic's job, or one naming another run, is not this run's path.
   const foreign = await createRun(prisma, seed, { status: 'pending' })
   await createJob(prisma, seed, foreign, { status: 'pending', topic: 'run.completion.followup' })
-  await createJob(prisma, seed, foreign, { status: 'pending', payloadRunId: randomUUID() })
+  await assert.rejects(createJob(prisma, seed, foreign, { status: 'pending', payloadRunId: randomUUID() }),
+    /INDEPENDENT_RUN_ADMISSION_REQUIRED/)
   assert.deepEqual(await pathOf(prisma, foreign), { hasPath: false, orphaned: true })
 
   const live = await createRun(prisma, seed, { status: 'running', heartbeatAgoSeconds: 10, executorToken: randomUUID() })
@@ -164,26 +166,27 @@ runDatabaseTest('every run.execute insert is linked to its run, whichever writer
     `))[0]!.run_id
 
   const key = `liveness-link:${randomUUID()}`
-  await enqueueQueueJob(prisma, { idempotencyKey: key, topic: 'run.execute',
-    payload: { runId, threadId: seed.threadId } })
+  const payload = { runId, threadId: seed.threadId, agentId: seed.agentId }
+  await prisma.$transaction(async tx => {
+    await recordRunAdmission(tx, runId, true)
+    await enqueueQueueJob(tx, { idempotencyKey: key, topic: 'run.execute', payload })
+  })
   assert.equal(await linkOf(key), runId)
 
   const other = `liveness-link:${randomUUID()}`
-  await enqueueQueueJob(prisma, { idempotencyKey: other, topic: 'run.completion.followup',
-    payload: { runId, threadId: seed.threadId } })
+  await enqueueQueueJob(prisma, { idempotencyKey: other, topic: 'run.completion.followup', payload })
   assert.equal(await linkOf(other), null)
 
-  // A payload naming no run links to none, and the insert still lands. (One
-  // whose runId is not a uuid is refused earlier, by the context-policy
-  // admission trigger, so it never reaches the link at all.)
-  const runless = `liveness-link:${randomUUID()}`
-  await enqueueQueueJob(prisma, { idempotencyKey: runless, topic: 'run.execute',
-    payload: { threadId: seed.threadId } })
-  assert.equal(await linkOf(runless), null)
+  // An unlinked execution or a second write using the consumed permit fails.
+  await assert.rejects(prisma.queueJob.create({ data: { topic: 'run.execute',
+    payload: { threadId: seed.threadId } } }), /INDEPENDENT_RUN_ADMISSION_REQUIRED/)
+  await assert.rejects(prisma.queueJob.create({ data: { topic: 'run.execute', payload } }),
+    /INDEPENDENT_RUN_ADMISSION_REQUIRED/)
 
-  // A Prisma create (a writer that never names the column) is linked too.
-  const created = await prisma.queueJob.create({ data: { topic: 'run.execute',
-    payload: { runId, threadId: seed.threadId } } })
+  const created = await prisma.$transaction(async tx => {
+    await recordRunAdmission(tx, runId, true)
+    return tx.queueJob.create({ data: { topic: 'run.execute', payload } })
+  })
   assert.equal(created.runId, runId)
 })
 
@@ -227,8 +230,11 @@ const seedTaskSetAttempt = async (prisma: PrismaClient, seed: LivenessSeed, runI
   const item = await prisma.taskSetItem.create({ data: {
     taskSetId: set.id, sequence: 1, clientKey: 'one', prompt: 'p', input: {}, disclosure: {},
   } })
-  const attempt = await prisma.taskSetAttempt.create({ data: {
-    itemId: item.id, number: 1, runId, taskId: randomUUID(),
-  } })
+  const attempt = await prisma.$transaction(async tx => {
+    await recordRunAdmission(tx, runId, true, 'task_set_attempt')
+    return tx.taskSetAttempt.create({ data: {
+      itemId: item.id, number: 1, runId, taskId: randomUUID(),
+    } })
+  })
   return attempt.id
 }

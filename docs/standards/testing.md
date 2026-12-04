@@ -156,10 +156,10 @@ a missing Prisma delegate is not a revoked user scenario.
 
 ## CI with isolated databases
 
-CI runs the package suites as eight legs of the `test-legs` job, each on its
+CI runs the package suites across the API shard and package test jobs, each on its
 own runner with its own freshly migrated Postgres, and the required `Test`
 check passes only when every leg did. `CI_TEST_GROUP` selects a leg and
-`CI_TEST_SHARD` (`i/n`) splits it: the API suite in three shards, the worker's
+`CI_TEST_SHARD` (`i/n`) splits it: the API suite in twenty shards, the worker's
 unit suite, its database suite in two shards, the executor packages
 (`@nessie/executor`, `@nessie/executor-manage`, `@nessie/mcp-manage`, the last
 eight minutes of the leg they used to share), and every other package. A leg
@@ -175,6 +175,10 @@ suites on a two-vCPU runner a session host took half a minute just to load.
 The split replaced one runner that held every suite
 and took 25-31 minutes. No build runs while tests import its output. What a
 leg skips because it already passed is in [Turbo's cache in CI](#turbos-cache-in-ci).
+
+The CI install action shares installed workspace packages through GitHub Actions storage. An exact hit skips the frozen install and its private-package preparation. The key covers the runner platform, Node version, dependency declarations, lockfiles, patches and install configuration. Editing test scripts keeps the cache warm. Workspace install hooks force a fresh install because they can read source or generate files outside the cached directories. On a miss, pnpm can reuse its package store and pinned tool download. Once main saves an install, branches with the same inputs can restore it. A new lockfile used only on one branch warms that branch until it lands on main.
+
+API preparation checks out the tested revision and its pinned submodules once. A weekly Git bundle from main seeds common history across branches. Preparation generates Prisma, builds the prerequisites and uploads the source and outputs as a single Actions artifact. Twenty runners unpack that revision and each migrates its own database. Each runs `VACUUM ANALYZE` after migration so PostgreSQL plans permission and pagination queries with statistics for the fixture schema. The small fixture databases disable PostgreSQL JIT so repeated entitlement queries spend their time executing against the fixtures instead of compiling query plans.
 
 Linux test legs install tmux before running the executor's interactive tests,
 from the package lists the runner image already has. The lists are refreshed
@@ -262,6 +266,13 @@ active version from the `test-legs.env` block in `.github/workflows/ci.yml`.
 Export those two fixture values for the run alongside the database URLs;
 without them the dedicated-key startup check fails before those assertions.
 
+Each API shard keeps PostgreSQL data on a disposable memory-backed volume and
+shares Node's compile cache among its test processes in the runner's temporary directory.
+
+The 990-thread conversation history test checks both readers and cursor continuity
+on every run. Set `NESSIE_BENCHMARK_CONVERSATION_HISTORY=1` for five timing samples
+per reader on the same database.
+
 ## Browser usability evaluations
 
 **UI tests must never run in CI**, whether they render React components,
@@ -305,17 +316,22 @@ resources and timed out while unrelated suites were starting.
 
 - `node --test` forks **one child process per test file** (~77 MB each), and Turbo runs up to 10 package tasks at once, so a whole-repo `pnpm test` over 295 test files can hold ~100 concurrent node processes — several GB, enough to push a developer machine into swap. Pure unit suites should therefore set `--experimental-test-isolation=none` (Node 22.8+, so it is safe on CI's Node 22) to run every file in a single process, as `@nessie/admin` does. Only use it where files share no process-level state — suites that touch Postgres or mutate module state need the default `process` isolation; cap those with `--test-concurrency` instead. `@nessie/worker`'s unit suite is the example: its 92 files mutate module state, so `test:unit` runs with `--test-concurrency=4` — unbounded it forks all of them at once (~110 MB of tsx-loaded import graph per child, several GB at peak) and under machine load the OS kills a child, which surfaces as a bare `'test failed'` with no assertion output.
 - A test file reported as failed with only `'test failed'` and no assertion output is node's message for a **child process that exited non-zero or was killed by a signal** — commonly the OS reclaiming memory, not a real test failure. Re-run with `--test-reporter=tap`, which prints that child's `exitCode`/`signal`.
-- **CI Build and Type Check run at `TURBO_CONCURRENCY=1`.**
-  The full graphs keep their largest compiler and Vite tasks separate while
-  retaining the lint-gated root command and full affected package scope. Both log
+- **Every CI job that compiles the workspace runs Turbo builds at concurrency 1.**
+  That covers Build, Type Check, the `app` production image, the API test preparation,
+  the test legs and both smoke suites. The full graphs keep their largest compiler and Vite tasks separate while
+  retaining the lint-gated root command and full affected package scope. Build and Type Check log
   available memory and GNU time's peak resident usage. A runner shutdown alone
   does not establish memory exhaustion; retain the resource evidence when
   diagnosing an interruption.
   Every compiler keeps the bounded 5 GiB allowance in
   [build and release](build-and-release.md#lint-gates-and-generation-ordering).
-  Each Prisma-loading `tsc` can hold about 2.2 GB at peak; Turbo's default of ten
-  concurrent tasks previously caused kernel kills on cold runners. Shared-package
-  preparation, test prerequisites and smoke-suite builds remain capped at two. The API build
+  On 3 December 2026 a cold Type Check and Build each peaked at 5.3 GB
+  resident on a runner with 7.9 GB of memory and 3 GB of swap, so two such
+  compilers cannot run side by side. Test prerequisites and smoke builds capped
+  at two were killed by the kernel ("Killed", exit 143, "The runner has received a
+  shutdown signal") on every cold run from 2 to 4 December 2026, on `main` and
+  on branches alike. A warm cache hides this, so never
+  raise the cap because a cached run passed. The API build
   reads dependency declarations, while its source-based typecheck is the
   repository's largest compiler.
 
@@ -337,10 +353,10 @@ mechanisms, all in `.github/workflows/ci.yml`:
   (`turbo.json`). CI migrates a new database on every run, so that is
   everything a suite reads, and an unchanged package's pass is replayed. This
   also avoids re-testing unchanged inputs when root changes require full scope.
-- **The API and worker legs** run a package script Turbo does not, so they are
+- **The worker legs** run a package script Turbo does not, so they are
   skipped by the same hash with the script and shard added
   (`scripts/ci-tests.mjs`: `legPassKey`), recorded as a `test-pass-<key>` cache
-  entry when the leg passes.
+  entry when the leg passes. The API records one pass for the complete suite after all twenty shards succeed. The nightly run bypasses both pass lookups.
 
 - **The app image's build** (`infrastructure/docker/Dockerfile.app`) reads the
   same cache through the runner's network: its 36 lint and build tasks hash to

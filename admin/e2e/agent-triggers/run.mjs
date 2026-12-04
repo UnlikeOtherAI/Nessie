@@ -12,6 +12,7 @@ import { internalEventDetail, internalEventForm } from './internal-events-run.mj
 import { issueTriageForm } from './issue-triage-run.mjs'
 import { socialCommentForm } from './social-comments-run.mjs'
 import { personalAssistantPanel, savedScheduleEdit } from './personal-assistant-run.mjs'
+import { manualReceiptJourneys } from './manual-receipts-run.mjs'
 import { triggerPage } from './trigger-page-run.mjs'
 import {
   SHOTS,
@@ -475,6 +476,7 @@ try {
 
     // 9. The ticket trigger page: editing one workflow without a machine-access section.
     await triggerPage(browser, { name, options })
+    await manualReceiptJourneys(browser, options)
 
     // 10. An internal event: "What happens" with the finance example, its form and refusal, and its page.
     await internalEventForm(browser, { name, options })

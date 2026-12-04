@@ -13,6 +13,8 @@ export const assignmentSettings = { authBaseUrl: 'https://uoa.test', sourceDomai
   privateKeyPem: generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey.export({
     type: 'pkcs8', format: 'pem' }).toString() }
 
+const assignmentPublicKey = createPublicKey(assignmentSettings.privateKeyPem)
+
 /** Real empty-mirror tenant and real generic admission/custody, with a signed synthetic UOA transport. */
 export const privateAssignmentFixture = async () => {
   if (!process.env.DATABASE_URL) throw new Error('PRIVATE_ASSIGNMENT_REQUIRES_ISOLATED_DATABASE')
@@ -57,7 +59,7 @@ export const privateAssignmentFixture = async () => {
   const grantCalls: Array<{ path: string; body: Record<string, unknown> }> = []
   const claimsOf = (token: string) => {
     const [header, payload, signature] = token.split('.')
-    assert.equal(verify('RSA-SHA256', Buffer.from(`${header}.${payload}`), createPublicKey(assignmentSettings.privateKeyPem),
+    assert.equal(verify('RSA-SHA256', Buffer.from(`${header}.${payload}`), assignmentPublicKey,
       Buffer.from(signature!, 'base64url')), true)
     return JSON.parse(Buffer.from(payload!, 'base64url').toString()) as { sub: string; tv?: number }
   }

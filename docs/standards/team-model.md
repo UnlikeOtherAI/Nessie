@@ -116,7 +116,7 @@ one body of product data. Nothing that belongs to another team is listed,
 opened, searched, counted, suggested, recalled by an agent or written to from
 it — not for a person who is in both teams, and not for an organisation owner
 or admin. Seeing another team's content takes a team switch, and after the
-switch the first team's content is gone from view in turn.
+switch the first team's content is gone from view in turn. [Board sharing](board-lifecycle.md#board-sharing) grants explicit access to an individual board.
 
 Exactly three things live above a team, at the organisation:
 

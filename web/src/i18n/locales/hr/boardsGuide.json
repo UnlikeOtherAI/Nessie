@@ -38,7 +38,8 @@
   "boardSettings": {
     "title": "Postavke ploče",
     "text": [
-      "Otvorite ploču i odaberite <strong>Konfiguriraj</strong> → <strong>Postavke ploče…</strong>. Kartice su <strong>Općenito</strong>, <strong>Stupci</strong>, <strong>Pratitelji</strong>, <strong>Oznake</strong>, <strong>Vrste</strong> i <strong>Povezani izvori</strong>. Na <strong>Općenito</strong> preimenujete ploču, mijenjate njezinu ikonu i odaberete <strong>Postavi kao zadanu</strong> da bude ploča koju projekt otvara."
+      "Otvorite ploču i odaberite <strong>Konfiguriraj</strong> → <strong>Postavke ploče…</strong>. Kartice su <strong>Općenito</strong>, <strong>Stupci</strong>, <strong>Pratitelji</strong>, <strong>Oznake</strong>, <strong>Vrste</strong> i <strong>Povezani izvori</strong>. Na <strong>Općenito</strong> preimenujete ploču, mijenjate njezinu ikonu i odaberete <strong>Postavi kao zadanu</strong> da bude ploča koju projekt otvara.",
+      "U postavkama ploče otvorite Dijeljenje i pritisnite gumb za dijeljenje. U dijaloškom okviru odaberite tim kojem pripadate i dopustite pregled ili uređivanje. Ponovite za svaki tim. Tablica prikazuje sve timove s pristupom. Samo izvorni tim može promijeniti ili ukloniti pristup u odgovarajućem retku. Timovi otvaraju ploču putem Projekti → Pregled svih projekata."
     ]
   },
   "columns": {

@@ -31,6 +31,19 @@
       "<strong>Manuel</strong> — uniquement lorsque quelqu’un appuie sur <strong>Lancer maintenant</strong>."
     ]
   },
+  "ticketTriggerStatus": {
+    "title": "État du déclencheur du ticket",
+    "text": "Une croix rouge à côté du déclencheur d’un ticket attribué indique que la règle est en pause ou retirée."
+  },
+  "inboxReaders": {
+    "title": "Agents pour la boîte de réception",
+    "items": [
+      "Ouvrez le compte de messagerie connecté. Dans <strong>Actions des dossiers</strong>, sélectionnez un ou plusieurs agents sous <strong>Agents pour la boîte de réception</strong>.",
+      "Si la boîte de réception hérite de l’action, chaque agent sélectionné lit les nouveaux messages auxquels il a accès. Une action propre à la boîte de réception est prioritaire. Videz la liste pour rétablir l’action par défaut de la boîte aux lettres.",
+      "Le propriétaire d’une boîte privée choisit ses lecteurs. Les administrateurs de l’équipe choisissent ceux d’une boîte partagée.",
+      "Les réponses automatiques nécessitent une autorisation distincte. Pour changer l’agent qui répond aux messages privés, arrêtez les réponses automatiques du déclencheur actuel et autorisez son remplaçant. Dans Clients, prenez en charge la conversation pour répondre, puis reprenez les réponses pour la rendre à l’agent."
+    ]
+  },
   "schedule": {
     "title": "Placer un agent sur une planification",
     "steps": [
@@ -45,6 +58,16 @@
     "instructions": "À chaque réveil, l’agent travaille à partir de ses propres instructions. Indiquez-y ce que doit faire une exécution planifiée, ou demandez-le à l’agent dans la conversation, ce qui enregistre la tâche avec sa planification.",
     "figureAlt": "Création d’un déclencheur : une planification Cron qui se répète les jours ouvrés à 9 h 00, dans le fuseau horaire Europe/London",
     "figureCaption": "Une planification : sa répétition, son fuseau horaire et le fait que les exécutions silencieuses restent silencieuses."
+  },
+  "visibility": {
+    "title": "Privé ou pour toute l’équipe",
+    "items": [
+      "Lorsque vous ajoutez un déclencheur à un agent partagé, <strong>À qui il est destiné</strong> vous demande de choisir <strong>Privé</strong> ou <strong>Pour toute l’équipe</strong>. Une nouvelle planification commence en privé ; un webhook, un événement ou un déclencheur manuel commence pour toute l’équipe. Vous pouvez modifier ce choix plus tard dans l’éditeur du déclencheur.",
+      "<strong>Privé</strong> — vous seul voyez le déclencheur et vous seul pouvez le modifier. Il s’exécute en votre nom : l’agent peut donc utiliser les fichiers et les comptes connectés auxquels vous avez accès.",
+      "<strong>Pour toute l’équipe</strong> — toutes les personnes qui peuvent utiliser l’agent voient le déclencheur. Il s’exécute avec l’accès propre de l’agent dans l’équipe, jamais avec vos fichiers personnels. Cela vaut pour les exécutions automatiques. Lorsque vous cliquez sur Exécuter, vos droits s’appliquent.",
+      "Chaque liste de déclencheurs affiche ceux de toute l’équipe et vos déclencheurs privés. Personne d’autre ne voit un déclencheur privé, pas même un propriétaire ou un administrateur de l’organisation.",
+      "Les déclencheurs de l’Assistant personnel sont toujours privés. Les déclencheurs <strong>Changement de ticket</strong> et <strong>Changement de document</strong> sont toujours pour toute l’équipe."
+    ]
   },
   "chat": {
     "title": "Planifier depuis une conversation",
@@ -61,8 +84,8 @@
       "<strong>Suspendre</strong> l’arrête jusqu’à ce que vous appuyiez sur <strong>Reprendre</strong>. <strong>Modifier</strong> permet de le changer. Si vous mettez en pause un déclencheur de document, les vérifications en attente ne démarrent pas. Lorsqu’une planification arrive à son terme, sa dernière exécution prévue peut encore avoir lieu.",
       "Une planification à exécution unique passe sous <strong>Terminés</strong> lorsque son heure est passée : une ligne indiquant quand elle s’est exécutée et comment elle s’est terminée. Appuyez sur la ligne pour l’ouvrir. Pour la relancer, appuyez sur <strong>Modifier</strong> sur sa page et donnez-lui une nouvelle heure ; elle reprend sa place parmi les planifications actives.",
       "Dans l’onglet <strong>Déclencheurs</strong> d’un agent, les déclencheurs actifs sont toujours tous affichés, au-dessus des terminés. La liste des terminés est paginée ; changez de page en bas. Dans <strong>Automatisations</strong>, le filtre <strong>Terminés</strong> les affiche pour toute l’équipe.",
-      "<strong>Supprimer le déclencheur</strong> le retire définitivement. Un déclencheur déjà exécuté ne peut pas être supprimé ; suspendez-le plutôt.",
-      "Lorsqu’une planification s’arrête d’elle-même, sa page indique pourquoi et quoi faire. <strong>Réautoriser</strong> la relance en votre nom une fois la cause corrigée."
+      "Supprimer un déclencheur de tickets arrête l’automatisation et conserve l’historique du travail. Les autres déclencheurs avec des livraisons peuvent être mis en pause. Après la reprise, ouvrez un ticket déjà attribué et choisissez Exécuter maintenant à côté du déclencheur. Les attributions faites pendant la pause ne lancent pas le travail automatiquement.",
+      "Lorsqu’une planification s’arrête d’elle-même, sa page indique pourquoi et quoi faire. <strong>Réautoriser</strong> la relance une fois la cause corrigée."
     ]
   },
   "history": {
@@ -70,8 +93,14 @@
     "steps": [
       "Ouvrez le déclencheur par son nom. Pour une planification ou un intervalle, vérifiez <strong>Prochaine exécution</strong>. Un déclencheur peut être <strong>Activé</strong> même si sa dernière exécution a échoué, alors vérifiez aussi le résultat le plus récent.",
       "Sous <strong>Livraisons récentes</strong>, trouvez l’heure et la source de la tentative. <strong>Livrée</strong> signifie qu’une exécution a commencé. Vérifiez son statut d’exécution et la conversation de destination pour le résultat. <strong>Échouée</strong> sur une livraison signifie que l’exécution n’a pas pu démarrer. <strong>Ignorée</strong> peut signifier qu’il n’y avait rien à faire ou que l’exécution précédente était encore en cours. Lisez la raison à côté du résultat lorsqu’elle apparaît.",
-      "Pour une tentative plus ancienne, utilisez <strong>Page suivante</strong> ou changez <strong>Éléments par page</strong>. Si le déclencheur nécessite une attention, suivez les instructions sur sa page avant de le réessayer."
+      "Pour une tentative plus ancienne, utilisez <strong>Page suivante</strong> ou changez <strong>Éléments par page</strong>. Si le déclencheur nécessite une attention, suivez les instructions sur sa page avant de le réessayer.",
+      "Ouvre le journal de réflexion dans la conversation pour voir quel déclencheur a lancé l’exécution, si tu y as accès."
     ]
+  },
+  "connectedSourceDoorways": "Si vous avez accès à la source, ouvrez-la depuis l’onglet Déclencheurs de l’agent ou depuis la rubrique Lancé par dans l’exécution.",
+  "oneTimeStarts": {
+    "title": "Lancements ponctuels",
+    "text": "Le lancement d’une tâche ou d’un flux de travail installé enregistre une livraison unique dans Administration → Automatisations. Ouvrez le déclencheur manuel pour la consulter. Retrouvez le résultat et les travaux lancés dans l’exécution d’origine. Un message ordinaire dans le chat ne nécessite aucun déclencheur."
   },
   "subscriptions": {
     "title": "Recevez les mises à jour d’un agent par e-mail",
@@ -95,7 +124,6 @@
   "good": {
     "title": "Bon à savoir",
     "items": [
-      "Une planification s’exécute au nom de la personne qui l’a créée, avec ses droits d’accès. Si cette personne quitte l’organisation, l’équipe ou le canal, elle s’arrête et l’indique.",
       "Une exécution planifiée rend compte par exception. Lorsqu’il n’y a rien de nouveau, l’agent peut terminer sans rien publier.",
       "Les déclencheurs de votre Assistant personnel ne sont qu’à vous et ne publient que dans votre propre conversation avec lui.",
       "Les agents intégrés ne possèdent aucun déclencheur ; demandez plutôt à votre Assistant personnel ou à l’un de vos agents.",

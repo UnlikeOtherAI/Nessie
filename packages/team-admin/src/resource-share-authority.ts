@@ -283,7 +283,7 @@ export const resolveResourceAccess = async (
   deps: ResourceShareAuthorityDependencies = {},
 ): Promise<ResourceAccessDecision> => {
   const isNativeTenant = input.actor.organizationId === input.target.sourceOrganizationId
-  if (!isNativeTenant) {
+  if (!isNativeTenant || input.shareId) {
     if (!(deps.isSharingEnabled?.() ?? false)) return denied('sharing_disabled')
     if (!input.shareId) return denied('share_context_required')
   }
@@ -315,7 +315,7 @@ export const resolveResourceAccess = async (
     if (!board) return denied('target_not_found')
   }
 
-  if (isNativeTenant) return resolveNativeAccess(prisma, input, deps)
+  if (isNativeTenant && !input.shareId) return resolveNativeAccess(prisma, input, deps)
   if (project.channelRoot || !project.teamId || input.action === 'manage') {
     return denied('grant_denied')
   }
@@ -363,6 +363,7 @@ export const resolveResourceAccess = async (
     share.projectId !== input.target.projectId ||
     share.sourceTeamId !== project.teamId ||
     share.recipientOrganizationId !== input.actor.organizationId ||
+    input.actor.teamId !== share.recipientTeamId ||
     !entitlements.teamIds.includes(share.recipientTeamId) ||
     !actionAllowed(input.action, share.effectiveAccess)
   ) return denied('grant_denied')
@@ -440,7 +441,7 @@ export const resolveResourceAccess = async (
       revision: qualified.revision,
     },
     kind: 'shared',
-    operations: share.effectiveAccess === 'write' ? ['read', 'write'] : ['read'],
+    operations: qualified.effectiveAccess === 'write' ? ['read', 'write'] : ['read'],
     publication,
     source: {
       boardId: input.target.kind === 'board' ? input.target.boardId : null,

@@ -85,6 +85,7 @@
       "Per un canale del team, le impostazioni dell’indirizzo si aprono poi su <strong>Condividi con</strong> e sul nome del tuo team. Completa lì, come descritto in <share>Condividi un canale con il tuo team</share>."
     ],
     "after": [
+      "Nelle impostazioni della casella, apri le azioni per la posta in arrivo e scegli gli agenti che riceveranno i nuovi messaggi. Per rispondere di persona, apri la conversazione in Clienti e prendila in carico.",
       "Per l’email, un agente prepara le risposte e una persona preme sempre Invia.",
       "Se ci sono caselle del team che puoi aggiungere, scegliendo <strong>Team</strong> le elenca sotto <strong>Casella</strong>. Sceglila e premi <strong>Aggiungi casella</strong>, oppure premi <strong>Aggiungi indirizzo email</strong> per collegarne una nuova.",
       "Una casella del team aggiunta in questo modo inizia come <strong>Sola lettura</strong>. Quando nient’altro risponde più da quell’indirizzo, compila <strong>Inizia a inviare da Nessie</strong> e premi <strong>Attiva invio</strong>. In <strong>Legge la posta in arrivo come</strong>, scegli qualcuno che resta nel team; Nessie legge la casella con il suo accesso.",
@@ -238,7 +239,9 @@
       "Le risposte WhatsApp sono disponibili per 24 ore dopo l’ultimo messaggio del cliente. Su Facebook e Instagram, controlla <strong>Risposte</strong> nella pagina del canale. Mostra quando le persone del tuo team possono rispondere per un massimo di sette giorni.",
       "Un agente della chat del sito legge solo le cartelle che hai scelto, qualunque cosa possa vedere altrove.",
       "Un agente invia al massimo 8 risposte automatiche all’ora e 30 al giorno a una stessa conversazione.",
-      "Un indirizzo email che colleghi come <strong>Personale</strong> resta la tua posta, contrassegnata con <strong>Solo tu</strong>. Diventa un canale del team solo se lo condividi."
+      "Un indirizzo email che colleghi come <strong>Personale</strong> resta la tua posta, contrassegnata con <strong>Solo tu</strong>. Diventa un canale del team solo se lo condividi.",
+      "Per rinominare un indirizzo email o dargli una nuova password, scegli <strong>Apri impostazioni della casella</strong> oppure apri il suo canale, poi premi <strong>Modifica</strong>. Non viene disconnesso nulla e tutto ciò che era configurato per l'indirizzo resta com'è.",
+      "Un indirizzo che hai collegato solo per Clienti può diventare anche la tua casella privata. Inseriscilo in <strong>Connetti email</strong> e scegli <strong>Usa come mia casella privata</strong>. Nessie usa la password che ha già, e il canale in Clienti resta com'è."
     ]
   },
   "recovery": {

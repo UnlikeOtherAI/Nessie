@@ -162,7 +162,7 @@ runDatabaseTest('a status transition or a create into a start-work column hands 
   assert.equal((await prisma.task.findUniqueOrThrow({ where: { id: transitioned.id } })).assigneeAgentId, s.agentId)
   assert.deepEqual(await assignedBy(transitioned.id), {
     origin: { kind: 'system' }, assigneeUserId: null, assigneeAgentId: s.agentId,
-    reason: 'assign_on_pickup', triggerId: s.triggerId,
+    reason: 'assign_on_pickup', triggerId: s.triggerId, assignmentRevision: 1, assignmentTriggerIds: [],
   })
 
   // A board whose first to-do column starts work: a ticket created there.

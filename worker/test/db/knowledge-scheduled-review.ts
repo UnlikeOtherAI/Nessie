@@ -73,7 +73,7 @@ export const prepareScheduledKnowledgeReview = async (
     uidFrom: 41, uidUntil: 42, uidValidity: 9, folder: 'INBOX',
   }))
   const arrival = await prisma.queueJob.findFirstOrThrow({ where: {
-    idempotencyKey: `private-mail-arrival:${mailbox.id}:${receiptId}:${scope.teamId}`,
+    idempotencyKey: `private-mail-arrival:${mailbox.id}:${receiptId}:${scope.teamId}:${scope.userId}`,
   } })
   const event = TriggerEventDispatchJobPayloadSchema.parse(arrival.payload)
   await dispatchEventTriggers(prisma, event)

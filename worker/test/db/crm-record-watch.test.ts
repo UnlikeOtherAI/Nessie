@@ -191,6 +191,17 @@ runDatabaseTest('record watches deliver once, retry intact, fence edits and repo
   assert.equal(kickoff.content.includes('untrusted.invalid'), false)
   assert.equal(labelReads, beforeAgentLabelReads, 'agent notifications receive references without a human label read')
   assert.match(kickoff.content, new RegExp(watch.recordId))
+  const trigger = await prisma.agentTrigger.findUniqueOrThrow({ where: { crmWatchId: watch.id } })
+  assert.equal(trigger.agentId, target.id)
+  assert.equal(trigger.status, 'active')
+  const delivery = await prisma.agentTriggerDelivery.findUniqueOrThrow({ where: { id: agentReceipt.id },
+    include: { run: true } })
+  assert.equal(delivery.triggerId, trigger.id)
+  assert.equal(delivery.status, 'delivered')
+  assert.deepEqual(delivery.payload, {})
+  assert.equal(delivery.run?.agentId, target.id)
+  assert.equal(delivery.run?.threadId, kickoff.threadId)
+  assert.equal(delivery.run?.triggerId, trigger.id)
   assert.equal(await prisma.run.count({ where: { agentId: target.id, threadId: kickoff.threadId } }), 1)
   assert.equal(await count(), beforeVisibilityChange + 1)
 

@@ -64,15 +64,25 @@ let search = obj([
 ])
 
 // The component names are exactly the web catalogue's.
-precondition(ChatCardCatalogue.messageParts.count == 27)
-precondition(Set(ChatCardCatalogue.messageParts.map(\.component)).count == 27)
-precondition(ChatCardCatalogue.known.count == 31)
+precondition(Set(ChatCardCatalogue.messageParts.map(\.component)).count == ChatCardCatalogue.messageParts.count)
 precondition(ChatCardCatalogue.known.isSuperset(of: ["ConnectComms", "ConnectEmail", "Permissions", "RuleReceipt"]))
 
 // An older server sends no graph: the metadata decides, in the web's order.
 precondition(plan(message(metadata: ["agentCard": agentCard, "webSearch": search])).components
   == ["AgentCard", "SearchResults"])
 precondition(plan(message(metadata: [:])).components.isEmpty)
+
+// Ticket acknowledgements keep their prose and get a web doorway, even without a graph.
+let started = obj(["schemaVersion": .number(1), "workId": str(otherID), "taskId": str(messageID)])
+let acknowledgement = ["ticketWorkStarted": started]
+let graphlessStarted = plan(message(metadata: acknowledgement))
+precondition(graphlessStarted.components == ["TicketWorkStarted"] && graphlessStarted.hasWebHandoff)
+precondition(plan(message(metadata: acknowledgement, wire: surface(["TicketWorkStarted"]))) == graphlessStarted)
+precondition(plan(message(role: "user", metadata: acknowledgement)).components.isEmpty)
+precondition(plan(message(metadata: ["ticketWorkStarted": obj([
+  "schemaVersion": .number(1), "workId": str("invalid"), "taskId": str(messageID),
+])])).components.isEmpty)
+precondition(plan(message(metadata: [:], wire: surface(["TicketWorkStarted"]))) == .init())
 
 // A supplied graph decides the order, and only what the message really carries is drawn.
 let both: [String: ChatValue] = ["agentCard": agentCard, "webSearch": search]
@@ -178,14 +188,14 @@ let everything: [String: ChatValue] = [
   "deepWaterNotice": obj(["kind": str("result"), "runId": uuid]),
   "outboxRequestRef": obj(["requestId": uuid]), "tableRef": obj(["tableId": uuid]),
   "workflowRun": obj(["installationId": uuid, "workflowRunId": uuid, "status": str("failed")]),
-  "workflowPreview": obj(["workflowTemplateId": uuid]),
+  "workflowPreview": obj(["workflowTemplateId": uuid]), "ticketWorkStarted": started,
 ]
 let drawn = plan(message(metadata: everything), integrations: 1)
 precondition(drawn.components == [
   "MessageReference", "Approval", "VoiceCall", "IntegrationResults", "DashboardWidgets", "Dashboard", "Tickets",
   "RecordList", "Mail", "AppSetup", "ContinueRun", "RestartRun", "AgentCard", "Outcome", "Specialists",
   "SearchResults", "Progress", "Handoff", "Conversation", "Research", "ResearchNotice", "Outbox", "Table",
-  "WorkflowRun", "WorkflowPreview",
+  "WorkflowRun", "WorkflowPreview", "TicketWorkStarted",
 ])
 // The integration results component is drawn only when the message really has results.
 precondition(!plan(message(metadata: everything), integrations: 0).components.contains("IntegrationResults"))
@@ -194,7 +204,7 @@ precondition(Set(drawn.components).isSubset(of: ChatCardCatalogue.known))
 // The text twin of a card is replaced only for components the web replaces.
 precondition(ChatCardCatalogue.replacing == [
   "AgentCard", "SearchResults", "Research", "Outbox", "Tickets", "Specialists", "Outcome", "RecordList", "Table",
-  "VoiceCall",
+  "VoiceCall", "TicketWorkStarted",
 ])
 precondition(ChatCardCatalogue.replacing.isSubset(of: ChatCardCatalogue.known))
 

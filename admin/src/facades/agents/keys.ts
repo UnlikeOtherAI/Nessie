@@ -74,6 +74,8 @@ export const agentKeys = {
   // invalidation of the list already reaches it, so firing or pausing a
   // trigger refreshes what the row says it is doing.
   emailTriggerOptions: (agentId?: string) => ['agents', agentId, 'email-trigger-options'] as const,
+  managedRunSources: (generation: string, agentId: string) =>
+    ['agents', 'managed-run-sources', generation, agentId] as const,
   triggerSources: (agentId?: string) => ['agents', agentId, 'trigger-sources'] as const,
   triggerActivity: (agentId?: string) => ['agents', agentId, 'triggers', 'activity'] as const,
 }

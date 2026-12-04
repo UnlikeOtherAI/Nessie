@@ -1,3 +1,4 @@
+import { assertRunAdmission } from './independent-run-admission.js'
 import { captureRunAuthorityOrigin } from './run-authority.js'
 import { Prisma } from '@prisma/client'
 import type { PrismaClient } from '@prisma/client'
@@ -150,7 +151,9 @@ export const enqueueRunExecution = async (
   prisma: Pick<PrismaClient, '$executeRaw' | '$queryRaw'>,
   payload: RunExecuteJobPayload,
   idempotencyKey?: string,
+  pendingSeq?: bigint,
 ): Promise<boolean> => {
+  await assertRunAdmission(prisma, payload, pendingSeq)
   payload = { ...payload,
     actorContext: await captureRunAuthorityOrigin(prisma, payload.runId, payload.actorContext, payload) }
   // Read the agent's customer ceiling at the same admission point used by

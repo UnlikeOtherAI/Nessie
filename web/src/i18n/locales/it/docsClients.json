@@ -219,7 +219,8 @@
       "Se stai rispondendo a una conversazione di un team non assegnata, apri il menu del assegnatario e scegli <strong>Assegna a me</strong>.",
       "Scrivi nella casella sotto <strong>Rispondi</strong> e premi <strong>Invia</strong>. Digita / per inserire una risposta salvata. Per l’email, <strong>Redigi con l’IA</strong> scrive una prima versione che puoi modificare.",
       "Passa a <strong>Nota</strong> per lasciare qualcosa che vede solo il tuo team, e premi <strong>Aggiungi nota</strong>.",
-      "Quando hai finito, premi <strong>Risolvi</strong>. Se stai aspettando il cliente, scegli <strong>In attesa del cliente</strong> dalla freccia accanto."
+      "Quando hai finito, premi <strong>Risolvi</strong>. Se stai aspettando il cliente, scegli <strong>In attesa del cliente</strong> dalla freccia accanto.",
+      "Per Apple Messages for Business, apri la conversazione del cliente e scrivi una risposta. Preparala nella posta in uscita per farla controllare da un collega prima dell’invio."
     ],
     "after": [
       "Un messaggio che non richiede risposta, come un ringraziamento, può essere contrassegnato come <strong>Nessuna risposta necessaria</strong> dal suo menu, così la conversazione smette di contare come in attesa."

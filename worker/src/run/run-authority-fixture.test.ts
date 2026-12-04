@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import type { PrismaClient } from '@prisma/client'
-import { captureRunAuthorityOrigin } from '@nessie/db'
+import { assertRunAdmission, captureRunAuthorityOrigin } from '@nessie/db'
 import { AuthorizedActionContextSchema } from '@nessie/schemas'
 import { createRunAuthorityFixture } from './run-authority.fixture.js'
 
@@ -28,4 +28,24 @@ test('run fixture captures only registered new work and refuses source or tenant
     tenant: { ...actor.tenant, organizationId: '00000000-0000-4000-8000-000000000006' as never } }),
   /RUN_ORIGINAL_AUTHORITY_MISSING/u)
   await captureRunAuthorityOrigin(prisma, runId, actor)
+})
+
+test('run fixture requires matching persisted ingress or a verified parent before writing admission', async () => {
+  const authority = createRunAuthorityFixture(organizationId)
+  const prisma = { $queryRaw: async (...args: unknown[]) => authority.query(...args) } as unknown as PrismaClient
+  const scope = {
+    agentId: '00000000-0000-4000-8000-0000000000a1', threadId: '00000000-0000-4000-8000-0000000000a2',
+    channelId: '00000000-0000-4000-8000-0000000000a3', principalUserId: null, replyPlacement: null,
+  }
+  const messageId = '00000000-0000-4000-8000-0000000000a4'
+  const child = '00000000-0000-4000-8000-0000000000a5'
+  authority.register(runId, scope, { triggerMessageId: messageId })
+  authority.register(child, scope, { continuationOfRunId: runId })
+  await assert.rejects(assertRunAdmission(prisma, { runId: child, ...scope }), /INDEPENDENT_RUN_ADMISSION_REQUIRED/u)
+
+  authority.seedIngress({ ...scope, messageId, userId: actor.actor.actorId })
+  await assert.rejects(assertRunAdmission(prisma, { runId, ...scope, threadId: child }),
+    /INDEPENDENT_RUN_ADMISSION_REQUIRED/u)
+  await assertRunAdmission(prisma, { runId, ...scope })
+  await assertRunAdmission(prisma, { runId: child, ...scope })
 })

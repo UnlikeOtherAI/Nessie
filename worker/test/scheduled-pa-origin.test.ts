@@ -123,7 +123,11 @@ const createTriggerHarness = (
     // Prisma model API. Capture its bound values in the order the SQL binds
     // them: detail, reason, status.
     $queryRaw: async (query: { strings?: string[]; values?: unknown[] }) => {
-      if (query.strings?.join('').includes('SELECT r.authorization_origin')) {
+      const statement = query.strings?.join('') ?? ''
+      if (statement.includes('FOR NO KEY UPDATE') && statement.includes('launch_revision')) return [{ id: TRIGGER_ID }]
+      if (statement.includes('AS allowed') && statement.includes('independent_run_admission_fence')) return [{ allowed: true }]
+      if (statement.includes('INSERT INTO independent_run_admission_receipts')) return [{ run_id: RUN_ID }]
+      if (statement.includes('SELECT r.authorization_origin')) {
         return [{ authorization_origin: authorizationOrigin, external_org_id: null,
           organization_id: ORGANIZATION_ID, team_id: TEAM_ID, project_id: PROJECT_ID,
           agent_id: PA_AGENT_ID, thread_id: THREAD_ID }]
@@ -242,6 +246,7 @@ const fireSchedule = async (
   payload: { scheduledFor: '2026-07-19T10:00:00.000Z' },
   source: 'scheduler',
   trigger: {
+    launchRevision: '00000000000000000000',
     agent,
     agentId: PA_AGENT_ID,
     config,

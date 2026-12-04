@@ -1,5 +1,6 @@
 import { createWorkerHumanAuthority, HumanAuthorityDeferredError } from '../run/human-authority.js'
 import { releaseLocalInferenceResource, type FileService } from '@nessie/runtime'
+import { runTriggerContributorsAreCurrent } from '@nessie/db'
 import { AuthorizedActionContextSchema, TaskSetSourceSchema, TaskSetDisclosureSchema } from '@nessie/schemas'
 import { z } from 'zod'
 import { TaskSetSourceError } from '@nessie/knowledge'
@@ -106,11 +107,16 @@ const classify = (error: unknown): Exclude<Outcome, { result: string }> => {
   return { reason: 'processor_failed', waiting: false }
 }
 
-export const executeTaskSet = async (deps: Deps, id: string, signal?: AbortSignal): Promise<void> => {
+export const executeTaskSet = async (
+  deps: Deps, id: string, signal?: AbortSignal, revision?: number,
+): Promise<void> => {
   let claim: TaskSetClaim | null = null
+  let expectedRevision = revision
   try {
     const set = await deps.prisma.taskSet.findUnique({ where: { id } })
     if (!set) return
+    if (revision !== undefined && set.revision !== revision) return
+    expectedRevision = set.revision
     if (set.status === 'completed') {
       if (set.deliveryStatus === 'pending') await finalizeTaskSet(deps, id)
       return
@@ -128,8 +134,12 @@ export const executeTaskSet = async (deps: Deps, id: string, signal?: AbortSigna
       if (source.attachmentId !== set.sourceAttachmentId) throw new TaskSetBlocked('source_revision_changed')
     }
     if (!set.currentItemId) await authorize()
-    if (set.status === 'importing') { await importTaskSetSource(deps.prisma, deps.fileService, id, signal); return }
-    const admitted = await claimTaskSetItem(deps.prisma, id)
+    if (set.status === 'importing') {
+      await importTaskSetSource(deps.prisma, deps.fileService, id, signal, set.revision)
+      return
+    }
+    const admitted = await claimTaskSetItem(deps.prisma, id, set.revision)
+    if (admitted === 'stale') return
     if (!admitted) { await finalizeTaskSet(deps, id); return }
     if ('blocked' in admitted) throw new TaskSetBlocked(admitted.blocked)
     claim = admitted
@@ -147,6 +157,9 @@ export const executeTaskSet = async (deps: Deps, id: string, signal?: AbortSigna
         } else {
           try {
             if (['paused', 'cancelled'].includes(admitted.set.status)) throw new TaskSetWait('paused')
+            if (!await runTriggerContributorsAreCurrent(deps.prisma, admitted.attempt.runId)) {
+              throw new TaskSetBlocked('independent_run_admission_required')
+            }
             await authorize()
             outcome = await processTaskSetItem({
               ...deps,
@@ -163,6 +176,6 @@ export const executeTaskSet = async (deps: Deps, id: string, signal?: AbortSigna
   } catch (error) {
     if (error instanceof RunFencedError || signal?.aborted) return
     if (claim) throw error // failed database commits must replay; never advance on an uncertain commit
-    await changeTaskSetHealth(deps.prisma, id, classify(error))
+    await changeTaskSetHealth(deps.prisma, id, { ...classify(error), expectedRevision })
   }
 }

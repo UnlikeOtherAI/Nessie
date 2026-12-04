@@ -219,7 +219,12 @@ extension PhoneStackHost {
   var home: HomeScreenController? { screens.first as? HomeScreenController }
 
   func openFromHome(_ path: String) {
-    guard let home, let api = home.store.page(path) else { return }
+    guard let home, path.hasPrefix("/") else { return }
+    guard ChatPath.canOpenFromChannels(path) else {
+      send(home.api.owner, "present-web", path, nil)
+      return
+    }
+    guard let api = home.store.page(path) else { return }
     if (screens.last as? ChatScreenController)?.path == path { return }
     let chat = ChatScreenController(
       api: api, path: path, ledgerKey: nil, titleHint: nil, palette: palette
@@ -238,8 +243,7 @@ extension PhoneStackHost {
     guard let home else { return }
     switch id {
     case "navigate":
-      guard value.hasPrefix("/") else { return }
-      if ChatPath.canOpenFromChannels(value) { openFromHome(value) } else { send(home.api.owner, "present-web", value, nil) }
+      openFromHome(value)
     case "back", "close":
       if let screen, screens.last === screen { show(Array(screens.dropLast()), animated: true) }
     case "present-web":

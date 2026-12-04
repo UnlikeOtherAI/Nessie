@@ -45,16 +45,22 @@ export function bootstrapForecastGrid(grid: ForecastBootstrapObservation[][], bl
   const random = forecastRandom(seed), debtorCount = grid[0]!.length
   const contractual: bigint[] = [], historical: bigint[] = [], coverage: number[] = []
   const digest = createHash('sha256')
+  // A debtor with no cash, predictions or interval endpoints at an origin
+  // contributes zero at any weight. A missing interval must still participate.
+  const rows = grid.map(row => row.flatMap((value, debtor) =>
+    value.actual === 0n && value.candidate === 0n && value.contractual === 0n
+      && value.historical === 0n && value.lower === 0n && value.upper === 0n
+      ? [] : [{ debtor, value }]))
   for (let repetition = 0; repetition < repetitions; repetition++) {
     const debtors = forecastDebtorWeights(debtorCount, random)
     const times = forecastTimeWeights(grid.length, blockOrigins, random)
     let contractImprovement = 0n, historyImprovement = 0n, covered = 0
-    for (const [i, row] of grid.entries()) {
+    for (const [i, row] of rows.entries()) {
       if (!times[i]) continue
       let actual = 0n, candidate = 0n, contract = 0n, history = 0n, lower = 0n, upper = 0n
       let interval = true
-      for (const [j, value] of row.entries()) {
-        const weight = debtors[j]!
+      for (const { debtor, value } of row) {
+        const weight = debtors[debtor]!
         if (weight === 0n) continue
         actual += weight * value.actual; candidate += weight * value.candidate
         contract += weight * value.contractual; history += weight * value.historical

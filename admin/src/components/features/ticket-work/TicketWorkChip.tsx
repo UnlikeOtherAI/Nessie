@@ -1,10 +1,11 @@
+import { InactiveAssignmentRules } from './InactiveAssignmentRules'
 import { TicketGoalControls } from './TicketGoalControls'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import type { TicketWorkChipRecord, TicketWorkHistoryEntry, TicketWorkSkipNotice } from '@nessie/schemas'
 
-import { useCancelTicketWorkReminder, useTaskTicketWork } from '../../../facades/ticket-work/hooks'
+import { useCancelTicketWorkReminder, useStartTicketWork, useTaskTicketWork } from '../../../facades/ticket-work/hooks'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { DelegatedTicketIdentity } from '../../shared/DelegatedTicketIdentity'
@@ -181,7 +182,10 @@ export const TicketWorkChip = ({ taskId, assignmentAction }: {
 }) => {
   const { t } = useTranslation('triggers')
   const { data } = useTaskTicketWork(taskId)
+  const start = useStartTicketWork(taskId)
+  const startableTriggers = data?.startableAssignmentTriggers ?? []
   const records = data?.records ?? []
+  const inactiveTriggers = data?.inactiveAssignmentTriggers ?? []
   const delegated = data?.delegated ?? []
   const lastSkip = data?.lastSkip ?? null
   const history = data?.history ?? []
@@ -190,9 +194,23 @@ export const TicketWorkChip = ({ taskId, assignmentAction }: {
     ? assignmentAction?.(lastSkip.assignmentAgentId) : undefined
   // A refused move back is said on the parked work's own row, not twice.
   const skipOnRow = records.some((record) => refusedReentryOf(record, lastSkip) !== null)
-  if (records.length === 0 && delegated.length === 0 && !lastSkip && history.length === 0) return null
+  if (records.length === 0 && delegated.length === 0 && !lastSkip && history.length === 0
+    && inactiveTriggers.length === 0 && startableTriggers.length === 0 && !data?.noAssignmentTrigger) return null
   return (
     <section aria-label={t('ticket.workUi.ariaLabel')} className="grid gap-2">
+      {startableTriggers.map((trigger) => (
+        <div className="flex items-center gap-2 text-sm" key={trigger.id}>
+          <span>{trigger.name}</span>
+          <button type="button" className="admin-button admin-button-secondary"
+            disabled={start.isPending} onClick={() => start.mutate(trigger.id)}>
+            {t('detail.runNow')}
+          </button>
+        </div>
+      ))}
+      {start.isError ? <p role="alert">{formErrorMessage(start.error, t('detail.fireFailed'))}</p> : null}
+      {start.isSuccess && startableTriggers.length > 0 ? <p role="status">{t('detail.ticketStartQueued')}</p> : null}
+      {data?.noAssignmentTrigger ? <p className="text-xs">{t('detail.noAssignmentTrigger')}</p> : null}
+      <InactiveAssignmentRules rules={inactiveTriggers} />
       {delegated.map((record, index) => (
         <div className="flex min-w-0 items-center gap-2.5 rounded-lg border border-[color:var(--sep)] px-3 py-2"
           data-testid="delegated-ticket-work" key={`${record.owner.userId}:${index}`}>

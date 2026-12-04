@@ -415,7 +415,7 @@ export const transitionProjectTask = async (
     const pickup = current.projectId && !current.assigneeUserId && !current.assigneeAgentId
       ? await resolvePickupAssignmentForStatus(tx, {
           organizationId: input.organizationId,
-            task: { ...current, projectId: current.projectId, status: input.status },
+          task: { ...current, projectId: current.projectId, status: input.status },
           fromColumnId, actorId: input.actorId, actorContext: input.actorContext, origin: input.origin,
         })
       : null

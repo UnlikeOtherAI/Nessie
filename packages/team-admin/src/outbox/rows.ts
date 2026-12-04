@@ -135,6 +135,8 @@ export const outboxSendableEndpoints = async (
   if (endpointIds.length === 0) return new Set()
   const endpoints = await db.commsEndpoint.findMany({
     where: { id: { in: [...new Set(endpointIds)] }, organizationId: scope.organizationId, teamId: scope.teamId,
+      AND: [{ OR: [{ provider: { not: 'apple_business' } }, { grants: { some: {
+        userId: scope.userId, role: { in: ['responder', 'manager'] } } } }] }],
       status: 'active', ...sharedClientsEndpointWhere, ...commsHumanResponderWhere(scope.userId) },
     select: { id: true },
   })

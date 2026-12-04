@@ -125,6 +125,7 @@ export const claimThreadRunOrPend = async (
       replyPlacement?: 'thread' | 'channel'
       // Trigger provenance, set only by trigger-fire paths. Copied onto the
       // batched follow-up run when the LATEST pending row carries it.
+      launchParentRunId?: string
       triggerId?: string
       triggerDeliveryId?: string
       todoTemplateId?: string
@@ -138,7 +139,10 @@ export const claimThreadRunOrPend = async (
       agentId: input.agentId,
       ...runPrincipalWhere(input.principalUserId),
       threadId: input.threadId,
-      triggerMessageId: input.pending.messageId,
+      OR: [
+        { triggerMessageId: input.pending.messageId },
+        { drainedMessageIds: { has: input.pending.messageId } },
+      ],
     },
     select: { id: true },
   })
@@ -192,6 +196,7 @@ export const claimThreadRunOrPend = async (
           input.pending.creditBudgetAuthorizerContext ?? input.pending.actorContext,
         )) as Prisma.InputJsonValue,
       } : {}),
+      launchParentRunId: input.pending.launchParentRunId ?? null,
       triggerId: input.pending.triggerId ?? null,
       triggerDeliveryId: input.pending.triggerDeliveryId ?? null,
       todoTemplateId: input.pending.todoTemplateId ?? null,

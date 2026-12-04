@@ -1,3 +1,5 @@
+import { MANUAL_RECEIPT_ID, manualReceiptGet, ManualReceiptSource } from './manual-receipts'
+import { TriggersPage } from '../../src/pages/TriggersPage'
 import { sentryGet, SentryEditScenario } from './sentry-fixture'
 import { researchGet, researchPost } from './board-research'
 import { EmailReceivedScenario, EmailDoorwayFixture, emailTriggerGet, emailTriggerPost, emailTriggerPut } from './email-received'
@@ -5,6 +7,7 @@ import { LogHistoryScenario, logHistoryGet, logHistoryPage } from './log-histori
 import { PA_DM, personalAssistant, personalAssistantConversation, SavedScheduleEditScenario } from './personal-assistant-fixture'
 import { addPrivateHomeScenario } from './private-home'
 import { PERSONAL_TRIGGER, personalPermissionGet, personalPermissionPost } from './personal-permission'
+import { visibilityGet } from './visibility'
 import { usePagedList } from '../../src/facades/pagination/usePagedList'
 import type { WorkflowRunRecord } from '../../src/lib/api-client'
 import { ApiClientError, ApiClientProvider, type ApiClient } from '@nessie/client-core'
@@ -46,6 +49,7 @@ import '../../src/styles.css'
 
 const params = new URLSearchParams(location.search)
 const scenario = params.get('scenario') ?? 'create'
+const manualReceipts = scenario.startsWith('receipt-')
 const ORG = '60000000-0000-4000-8000-000000000010'
 const AGENT_ID = '60000000-0000-4000-8000-000000000001'
 const REVIEWER_ID = '60000000-0000-4000-8000-000000000004'
@@ -71,7 +75,8 @@ try {
   // A draft left by a previous run would change what the dialog shows.
 }
 if (scenario === 'research' || scenario === 'personal-permission' || scenario === 'page' || scenario === 'agent' || scenario.startsWith('pa')
-  || scenario.startsWith('email-') || scenario.startsWith('log-')) {
+  || scenario === 'visibility'
+  || scenario.startsWith('email-') || scenario.startsWith('log-') || manualReceipts) {
   installTriggerPageSession(params.get('viewer') ?? 'owner')
 }
 
@@ -247,10 +252,16 @@ const PICKUP_REFUSAL = 'column "Review" is already a start-work column of the en
 const get = async (path: string) => {
   const url = new URL(path, location.origin)
   const route = url.pathname
+  if (manualReceipts) {
+    const receipt = manualReceiptGet(url, params.get('receipt-viewer') ?? 'initiator')
+    if (receipt !== undefined) return receipt
+  }
   const research = scenario === 'research' ? researchGet(url, ticketTrigger) : undefined
   if (research !== undefined) return research
   const personal = personalPermissionGet(route)
   if (personal !== undefined) return personal
+  const visibility = visibilityGet(route)
+  if (visibility !== undefined) return visibility
   const email = emailTriggerGet(url, params, AGENT_ID)
   if (email !== undefined) return email
   if (scenario.startsWith('log-')) {
@@ -419,7 +430,7 @@ const Scenario = () => {
   if (scenario === 'project-manager') return <div className="p-6">
     <BoardProjectManager projectId={PROJECT} boardId={BOARD} />
   </div>
-  if (scenario === 'agent' || scenario === 'research') {
+  if (scenario === 'agent' || scenario === 'research' || scenario === 'visibility') {
     return (
       <div className="p-6">
         <AgentTriggerPanel agent={agents[0]!} channelId={params.get('channel') ?? undefined} />
@@ -480,16 +491,24 @@ const framed = (body: ReactNode) => (
 // A data router, because the docs tab's upload guard blocks navigation (`useBlocker`).
 const router = createMemoryRouter([
   // The trigger's own page reads its id from the route, as the admin's router gives it.
-  ...(['page', 'personal-permission'].includes(scenario)
+  ...(manualReceipts || ['page', 'personal-permission'].includes(scenario)
     ? [{ element: framed(<TriggerPageScenario />), path: '/admin/automations/triggers/:triggerId' }] : []),
-  { element: framed(<p>Project Manager conversation</p>), path: '/channels/:channelId' },
+  { element: framed(manualReceipts ? <ManualReceiptSource kind="project-manager" />
+    : <p>Project Manager conversation</p>), path: '/channels/:channelId' },
+  ...(manualReceipts ? [
+    { element: framed(<TriggersPage />), path: '/admin/automations' },
+    { element: framed(<ManualReceiptSource kind="workflow" />), path: '/receipt-workflow' },
+  ] : []),
   ...(scenario.startsWith('email-') ? ['/admin/agents/:agentId', '/comms/accounts/:endpointId',
     '/admin/automations/triggers/:triggerId', '/admin/email-addresses/:accountId'].map(path => ({
     element: framed(<EmailDoorwayFixture />), path })) : []),
   { element: framed(<Scenario />), path: '*' },
 ], {
   // `&view=list` opens the docs tab in the Finder's list view.
-  initialEntries: [scenario === 'docs'
+  initialEntries: [scenario === 'receipt-detail' ? `/admin/automations/triggers/${MANUAL_RECEIPT_ID}`
+    : scenario === 'receipt-project-manager' ? `/channels/${CHANNEL_ID}`
+    : scenario === 'receipt-workflow' ? '/receipt-workflow'
+    : scenario === 'docs'
     ? `/projects/${PROJECT}/docs${params.get('view') ? `?view=${params.get('view')}` : ''}`
     : scenario === 'page' ? `/admin/automations/triggers/${TICKET_TRIGGER}`
       : scenario === 'personal-permission' ? `/admin/automations/triggers/${PERSONAL_TRIGGER}`

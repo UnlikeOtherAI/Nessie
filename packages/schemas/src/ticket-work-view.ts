@@ -123,10 +123,23 @@ export type TicketWorkHistoryEntry = z.infer<typeof TicketWorkHistoryEntrySchema
 export const TICKET_WORK_REMINDER_READ_ONLY_SENTENCE =
   'Only people who can edit this board can cancel the agent\'s reminder. Comment on the ticket instead.'
 
+const InactiveTicketRuleStatusSchema = z.enum(['error', 'needs_reauthorization'])
+
+const InactiveAssignmentRuleSchema = z.object({
+  id: uuid,
+  name: z.string(),
+  removed: z.boolean().optional(),
+  status: InactiveTicketRuleStatusSchema.optional(),
+})
+export type InactiveAssignmentRule = z.infer<typeof InactiveAssignmentRuleSchema>
+
 /** `GET /api/tasks/:taskId/work`. */
 export const TaskTicketWorkRecordSchema = z.object({
   /** The newest record of each trigger, live ones first. */
   records: z.array(TicketWorkChipRecordSchema),
+  startableAssignmentTriggers: z.array(z.object({ id: uuid, name: z.string() })).optional(),
+  inactiveAssignmentTriggers: z.array(InactiveAssignmentRuleSchema).optional(),
+  noAssignmentTrigger: z.boolean().optional(),
   /** Private workers have only public owner attribution and a finite work status. */
   delegated: z.array(DelegatedTicketWorkSchema).optional(),
   lastSkip: TicketWorkSkipNoticeSchema.nullable(),
@@ -174,6 +187,10 @@ export const TicketWorkPickupColumnSchema = z.object({
   triggerId: uuid,
   agentId: AgentIdSchema,
   agentName: z.string(),
+  inactive: z.boolean().optional(),
+  removed: z.boolean().optional(),
+  status: InactiveTicketRuleStatusSchema.optional(),
+  triggerName: z.string().optional(),
 })
 export type TicketWorkPickupColumn = z.infer<typeof TicketWorkPickupColumnSchema>
 
@@ -184,6 +201,10 @@ export const BoardTicketWorkRecordSchema = z.object({
   /** The board's cards whose newest work is live, or stopped at a limit. */
   cards: z.array(TicketWorkCardRecordSchema),
   delegatedCards: z.array(DelegatedTicketCardSchema).optional(),
+  inactiveAssignments: z.array(z.object({
+    taskId: uuid,
+    rules: z.array(InactiveAssignmentRuleSchema),
+  })).optional(),
   /**
    * Whether the viewer may create a trigger — the Triggers routes' own gate,
    * decided on the server — so the column menu offers "Start work with an

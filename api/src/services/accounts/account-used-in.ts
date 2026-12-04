@@ -1,7 +1,7 @@
 import type { PrismaClient } from '@prisma/client'
-import { buildVisibleAgentWhere } from '@nessie/db'
+import { agentInTeamWhere, buildVisibleAgentWhere } from '@nessie/db'
 import type { AccountKind, AccountUsedIn } from '@nessie/schemas'
-import { mailboxPersonalAssistantWhere } from '@nessie/team-admin'
+import { mailboxPersonalAssistantWhere, visibleTriggerWhere } from '@nessie/team-admin'
 
 import type { AccountViewer } from './account-sources.js'
 
@@ -98,6 +98,11 @@ const commsUsedIn = async (
       select: { id: true, name: true },
       where: {
         agent: { organizationId: viewer.organizationId },
+        AND: [visibleTriggerWhere(viewer.userId)],
+        OR: [
+          { agent: agentInTeamWhere(viewer.teamId) },
+          { agent: { agentKind: 'personal_assistant' }, targetChannel: { teamId: viewer.teamId } },
+        ],
         config: { equals: connectionId, path: ['filter', 'connectionId'] },
         type: 'event',
       },

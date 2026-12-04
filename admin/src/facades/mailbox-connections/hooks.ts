@@ -1,4 +1,6 @@
-import { MailboxTransferRecipientsSchema, MailboxTransferResultSchema } from '@nessie/schemas'
+import {
+  MailboxTransferRecipientsSchema, MailboxTransferResultSchema, type EditableMailboxConnection,
+} from '@nessie/schemas'
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
 import { z } from 'zod'
 import { useMutation } from '../../providers/useContentMutation'
@@ -13,6 +15,7 @@ import type {
 import { mailboxConnectionKeys } from './keys'
 import { accountKeys } from '../accounts/keys'
 import { connectedMailKeys } from '../mail/keys'
+import { customerCommsKeys } from '../comms/keys'
 import { useApiClient } from '../../providers/ApiClientProvider'
 
 export type MailboxConnectionList = { connections: MailboxConnectionRecord[] }
@@ -74,6 +77,7 @@ export const useConnectMailbox = () => {
      * this a generic toast lands on top of the sentence that says which of the
      * two servers we could not reach.
      */
+    onError: () => undefined,
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: mailboxConnectionKeys.list })
       void queryClient.invalidateQueries({ queryKey: accountKeys.all })
@@ -128,6 +132,72 @@ export const useTestMailboxConnection = () => {
       void queryClient.invalidateQueries({ queryKey: mailboxConnectionKeys.list })
       void queryClient.invalidateQueries({ queryKey: accountKeys.all })
       void queryClient.invalidateQueries({ queryKey: connectedMailKeys.accounts() })
+    },
+  })
+}
+
+/** Take an address connected for Clients only as the person's private mailbox, from what is stored. */
+export const useAdoptClientsMailbox = () => {
+  const apiClient = useApiClient()
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (connectionId: string) =>
+      apiClient.post<MailboxConnectionRecord>(`/api/mailbox-connections/${connectionId}/adopt`, {}),
+    // The connect dialog shows the refusal.
+    onError: () => undefined,
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: mailboxConnectionKeys.list })
+      void queryClient.invalidateQueries({ queryKey: accountKeys.all })
+      void queryClient.invalidateQueries({ queryKey: connectedMailKeys.accounts() })
+    },
+  })
+}
+
+/** The connection an edit form starts from; the server answers only for people who may save it. */
+export const useEditableMailbox = (connectionId: string) => {
+  const apiClient = useApiClient()
+  return useQuery({
+    queryFn: () => apiClient.get<EditableMailboxConnection>(`/api/mailbox-connections/${connectionId}`),
+    queryKey: mailboxConnectionKeys.editable(connectionId),
+    // A form must open on what is stored now: every opening reads again, and
+    // the dialog waits for that read rather than showing a remembered copy.
+    staleTime: 0,
+  })
+}
+
+/**
+ * What an edit sends: only what the person changed. A field left out keeps its
+ * stored value, and an absent password keeps the stored one.
+ */
+export type UpdateMailboxInput = {
+  connectionId: string
+  label?: string
+  username?: string
+  password?: string
+  imapHost?: string
+  imapPort?: number
+  imapSecurity?: MailboxTransportSecurity
+  smtpHost?: string
+  smtpPort?: number
+  smtpSecurity?: MailboxTransportSecurity
+}
+
+export const useUpdateMailbox = () => {
+  const apiClient = useApiClient()
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ connectionId, ...changes }: UpdateMailboxInput) =>
+      apiClient.patch<MailboxConnectionRecord>(`/api/mailbox-connections/${connectionId}`, changes),
+    // The edit form is this mutation's failure surface: it says what refused
+    // and why, so the app-wide toast must not land on top of it.
+    onError: () => undefined,
+    onSuccess: (connection) => {
+      void queryClient.invalidateQueries({ queryKey: mailboxConnectionKeys.editable(connection.id) })
+      void queryClient.invalidateQueries({ queryKey: mailboxConnectionKeys.list })
+      void queryClient.invalidateQueries({ queryKey: accountKeys.all })
+      void queryClient.invalidateQueries({ queryKey: connectedMailKeys.accounts() })
+      // In Clients the mailbox is listed by its channel, which carries the same name.
+      void queryClient.invalidateQueries({ queryKey: customerCommsKeys.endpoints() })
     },
   })
 }

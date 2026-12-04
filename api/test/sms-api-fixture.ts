@@ -4,7 +4,7 @@ import { homedir } from 'node:os'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { createInterface } from 'node:readline'
 import { createServerContext } from '../src/lib/server-context.js'
-import { buildApp } from '../src/index.js'
+import { buildApp } from '../src/server.js'
 import { issueRefreshToken } from '../src/services/refresh-token-issuance.js'
 import { smsProviderFixture } from './sms-provider-fixture.js'
 import { createFileService, getStorage } from '@nessie/runtime'
@@ -19,17 +19,18 @@ export const createSmsApiFixture = async ({ configured = true }: { configured?: 
   if (!process.env.DATABASE_URL) throw new Error('SMS API fixture requires its dedicated migrated DATABASE_URL')
   const context = createServerContext(), prisma = context.prisma
   const suffix = randomUUID()
-  const organization = await prisma.organization.create({ data: { name: `SMS API fixture ${suffix}` } })
+  const [organization, owner, member] = await Promise.all([
+    prisma.organization.create({ data: { name: `SMS API fixture ${suffix}` } }),
+    prisma.user.create({ data: { email: `sms-api-owner-${suffix}@example.test`, displayName: 'SMS owner' } }),
+    prisma.user.create({ data: { email: `sms-api-member-${suffix}@example.test`, displayName: 'SMS member' } }),
+  ])
   const project = await prisma.project.create({ data: { organizationId: organization.id, name: 'Customer support' } })
-  const team = await prisma.team.create({ data: { projectId: project.id, name: 'Support' } })
-  const owner = await prisma.user.create({ data: { email: `sms-api-owner-${suffix}@example.test`, displayName: 'SMS owner' } })
-  const member = await prisma.user.create({ data: { email: `sms-api-member-${suffix}@example.test`, displayName: 'SMS member' } })
+  const team = await prisma.team.create({ data: { projectId: project.id, name: 'Support', members: { createMany: {
+    data: [{ userId: owner.id, role: 'admin' }, { userId: member.id, role: 'member' }],
+  } } } })
   await prisma.organizationMember.createMany({ data: [
     { organizationId: organization.id, userId: owner.id, role: 'owner' },
     { organizationId: organization.id, userId: member.id, role: 'member' },
-  ] })
-  await prisma.teamMember.createMany({ data: [
-    { teamId: team.id, userId: owner.id, role: 'admin' }, { teamId: team.id, userId: member.id, role: 'member' },
   ] })
   const transport = smsProviderFixture()
   const agents = await Promise.all(['Customer assistant', 'Backup assistant'].map((name) => prisma.agent.create({
@@ -60,7 +61,7 @@ export const createSmsApiFixture = async ({ configured = true }: { configured?: 
       providerId: 'local', providerType: 'local-bootstrap', ttlSeconds: 3600 })
     return issued
   }
-  const ownerSession = await session(owner.id, 'owner'), memberSession = await session(member.id, 'member')
+  const [ownerSession, memberSession] = await Promise.all([session(owner.id, 'owner'), session(member.id, 'member')])
   context.config.storage.localPath = join(homedir(), '.nessie', 'testing', 'sms-production-sol', 'files')
   const config = transport.provider.config
   const smsRuntime = resolveCommsSmsRuntime({ prisma, provider: transport.provider, warn: () => {}, env: {

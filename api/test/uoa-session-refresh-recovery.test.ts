@@ -1,5 +1,4 @@
 import assert from 'node:assert/strict'
-import { setTimeout as delay } from 'node:timers/promises'
 import test from 'node:test'
 
 import { requestUoaRefreshTokens } from '../src/services/uoa-session-refresh-request.js'
@@ -12,14 +11,22 @@ const init = {
 const successor = { refresh_token: 'fixture-successor', access_token: 'fixture-access' }
 const success = (): Response => new Response(JSON.stringify(successor), { status: 200 })
 
-test('UOA cold-start renewal survives the observed 28-second delay', async () => {
+test('UOA cold-start renewal survives the observed 28-second delay', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  // AbortSignal.timeout uses Node internals. Put its deadline on the same
+  // virtual clock as the upstream response, preserving the production budget.
+  t.mock.method(AbortSignal, 'timeout', (ms: number) => {
+    const deadline = new AbortController()
+    setTimeout(() => deadline.abort(), ms)
+    return deadline.signal
+  })
   let calls = 0
   const result = await requestUoaRefreshTokens(url, init, {
     fetchImpl: async (_target, request) => {
       calls += 1
-      // Honor the real transport abort signal. The former ten-second budget
-      // abandons this response even though UOA can commit the rotation later.
-      await delay(28_000, undefined, { signal: request.signal ?? undefined })
+      assert.ok(request.signal)
+      t.mock.timers.tick(28_000)
+      request.signal.throwIfAborted()
       return success()
     },
   })

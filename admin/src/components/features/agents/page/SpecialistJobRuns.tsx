@@ -8,6 +8,7 @@ import { runStatusSentence } from '../../../../lib/status-sentences'
 import { Dialog } from '../../../shared/Dialog'
 import { QueryState } from '../../../shared/QueryState'
 import { RunTimingSection } from '../../usage/RunTimingSection'
+import { RunStartedBy } from '../RunStartedBy'
 import { ToolExecutionLog } from '../ToolExecutionLog'
 
 type SelectedRun = { agentId: string; runId: string; name: string }
@@ -19,6 +20,7 @@ const RunDetails = ({ run }: { run: SelectedRun }) => {
     <QueryState query={query} loadingLabel={t('loadingRun')} errorLabel={t('runUnavailable')}>
       {() => <ToolExecutionLog entries={query.data ?? []} />}
     </QueryState>
+    <RunStartedBy runId={run.runId} />
     <RunTimingSection runId={run.runId} />
   </div>
 }
