@@ -33,6 +33,18 @@ export type SignedOutReason =
   | 'device-signed-out'
   | 'membership-ended'
 
+/**
+ * Only an account or organisation block needs an explanation on the sign-in
+ * screen and an account chooser. Routine session expiry (`access-unverified`)
+ * and a signed-out device (`device-signed-out`) land cleanly on sign-in.
+ */
+export type AccountBlockedReason = 'access-deactivated' | 'membership-ended'
+
+export const isAccountBlockedReason = (
+  reason: SignedOutReason | null,
+): reason is AccountBlockedReason =>
+  reason === 'access-deactivated' || reason === 'membership-ended'
+
 const REFUSAL_REASONS: Record<AdmissionRefusalCode, SignedOutReason> = {
   ACCOUNT_DEACTIVATED: 'access-deactivated',
   ORGANIZATION_MEMBERSHIP_REQUIRED: 'membership-ended',

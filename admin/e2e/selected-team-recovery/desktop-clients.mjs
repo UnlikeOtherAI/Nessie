@@ -122,7 +122,7 @@ export const verifyDesktopClients = async (context, startup) => {
     await resumeAfterStartupRead(page)
     assert.deepEqual(linkHosts, ['source.nessie.works'])
     assert.equal(await dialog.isVisible(), true)
-    assert.equal(await page.getByText('The external sign-in could not be completed.').count(), 0)
+    assert.equal(await page.getByText('Sign-in couldn’t be completed. Try again.').count(), 0)
     assert.equal(await page.evaluate(() => window.desktopLaunchReads), 1)
     return
   }

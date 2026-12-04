@@ -79,14 +79,19 @@ export const ExternalAuthProvider = ({ children }: PropsWithChildren) => {
   }, [sessionState])
 
   const hub = useMemo(() => {
-    const publishTerminalResult = (messageKey: NoticeKey, returnPath: string, cancelled = false): void => {
+    const publishTerminalResult = (messageKey: NoticeKey, returnPath: string, silent = false): void => {
       forgetTenantReturn()
-      setNotice(messageKey)
       const message = i18n.t(`externalAuth.${messageKey}`, { ns: 'auth' })
+      // In a native shell already showing /login, LoginPage renders the inline
+      // alert from NATIVE_EXTERNAL_AUTH_EVENT; omit the floating notice so a
+      // real failure is never drawn twice.
+      const inlineOnNativeLogin = !silent && isReactNativeWebView()
+        && returnPath === '/login' && window.location.pathname.endsWith('/login')
+      if (!silent && !inlineOnNativeLogin) setNotice(messageKey)
       // Settle any screen that started this sign-in and is still showing a
       // spinner (the login screen subscribes while unauthenticated).
       window.dispatchEvent(new CustomEvent(NATIVE_EXTERNAL_AUTH_EVENT, {
-        detail: cancelled ? { type: 'cancelled' } : { message, type: 'failed' },
+        detail: silent ? { type: 'cancelled' } : { message, type: 'failed' },
       }))
       navigateWhenReady(returnPath)
     }
@@ -110,10 +115,10 @@ export const ExternalAuthProvider = ({ children }: PropsWithChildren) => {
       })
       // An old callback does not own the current return, notices, or route.
       if (!result.claimed) {
-        // An orphan link still needs a terminal screen. Do not mistake a
-        // newer launch (including its pre-PKCE return) for an expired flow.
+        // An orphan link still lands cleanly on /login without showing a stale
+        // error banner. Do not mistake a newer launch for an orphan flow.
         if (result.outcome === 'ignored' && !readPendingExternalAuth() && !readTenantReturn()) {
-          publishTerminalResult(result.messageKey, result.returnPath)
+          publishTerminalResult(result.messageKey, result.returnPath, true)
         }
         return false
       }
@@ -136,7 +141,7 @@ export const ExternalAuthProvider = ({ children }: PropsWithChildren) => {
       return result.claimed
     }, completedExternalAuthCallbackCache, async () => {
       if (readPendingExternalAuth() || readTenantReturn()) return
-      publishTerminalResult('expired', '/login')
+      publishTerminalResult('expired', '/login', true)
     })
   }, [depart, navigateWhenReady])
 

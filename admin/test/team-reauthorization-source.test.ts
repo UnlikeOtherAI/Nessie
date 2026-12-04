@@ -190,7 +190,7 @@ test('an unclaimed stale callback cannot clear the newer return, publish failure
     assert.equal(failures, 0)
     assert.equal(exchanges, 0)
     assert.equal(dom.window.document.querySelector('[role="alert"]'), null)
-    // Matching cancellation still owns terminal cleanup and never exchanges.
+    // Matching cancellation still owns terminal cleanup and never exchanges or alerts.
     await act(async () => {
       navigation.current?.handleWebLocation(`https://nessie.works/login?error=access_denied&state=${pending.state}`, 'https://nessie.works')
       await new Promise(resolve => setTimeout(resolve, 0))
@@ -200,6 +200,7 @@ test('an unclaimed stale callback cannot clear the newer return, publish failure
     assert.deepEqual(navigated, ['/channels'])
     assert.equal(failures, 1)
     assert.equal(exchanges, 0)
+    assert.equal(dom.window.document.querySelector('[role="alert"]'), null)
     // A newer entry can own its return before it has reserved PKCE state.
     rememberTenantReturn(tenantReturn)
     await act(async () => {
@@ -209,7 +210,7 @@ test('an unclaimed stale callback cannot clear the newer return, publish failure
     assert.equal(readTenantReturn(), tenantReturn)
     assert.deepEqual(navigated, ['/channels'])
     assert.equal(failures, 1)
-    // With no current launch or return, an expired link must stop waiting.
+    // With no current launch or return, an expired link stops waiting cleanly with no alert.
     forgetTenantReturn()
     await act(async () => {
       navigation.current?.handleWebLocation('https://nessie.works/login?code=orphan&state=expired', 'https://nessie.works')
@@ -218,6 +219,7 @@ test('an unclaimed stale callback cannot clear the newer return, publish failure
     assert.deepEqual(navigated, ['/channels', '/login'])
     assert.equal(failures, 2)
     assert.equal(exchanges, 0)
+    assert.equal(dom.window.document.querySelector('[role="alert"]'), null)
   } finally {
     await act(async () => root.unmount())
     clearPendingExternalAuth()
