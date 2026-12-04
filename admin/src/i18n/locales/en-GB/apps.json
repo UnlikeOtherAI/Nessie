@@ -671,6 +671,10 @@
     "save": "Save and connect",
     "saving": "Saving…"
   },
+  "shopifyAdmin": {
+    "credentials": "Enter the client ID and client secret from your app’s Settings in the Shopify Dev Dashboard.",
+    "setup": "In the Shopify Dev Dashboard, release your organisation’s app with the permissions you need and install it on your store."
+  },
   "stripeApi": {
     "setup": "In Stripe, choose Create secret key, then Sharing with a third-party service. Live keys are read-only. Use a sandbox key for writes."
   },

@@ -213,6 +213,7 @@
       ],
       "goodToKnow": "Enne märkme lisamist küsib agent sinult vestluses ja midagi ei lisata enne, kui oled selle heaks kiitnud. Kliendile mõeldud märkme saadab WooCommerce talle e-postiga. Parool on isiklik: projekti või kanali ühenduse puhul lisab igaüks oma parooli."
     },
+    "shopifyAdmin": "Ava rakenduste all Shopify Admin ja vali isiklik ühendus. Avalda oma organisatsiooni rakendus vajalike õigustega Shopify Dev Dashboardis ja paigalda see poodi. Sisesta Nessies poe alamdomeen, kliendi ID ja kliendi salavõti. Palu agendil kontrollida õigusi või lugeda poe andmeid. Kinnita iga muudatus vestluses.",
     "shopify": {
       "heading": "Shopify",
       "purpose": "Ühenda Shopify pood, et agent saaks lugeda tellimusi, tooteid ja kliente ning asendada tellimuse märkme.",

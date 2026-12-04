@@ -213,6 +213,7 @@
       ],
       "goodToKnow": "Voordat een agent een notitie toevoegt, vraagt hij het je in het gesprek, en er wordt niets toegevoegd voordat je het goedkeurt. Een klantnotitie mailt WooCommerce naar de klant. Het wachtwoord is persoonlijk: bij een project- of kanaalverbinding voegt ieder zijn eigen wachtwoord toe."
     },
+    "shopifyAdmin": "Open Shopify Admin onder Apps en maak een persoonlijke verbinding. Publiceer de app van je organisatie met de benodigde rechten in het Shopify Dev Dashboard en installeer deze in je winkel. Vul in Nessie het subdomein van de winkel, de client-ID en het clientgeheim in. Vraag je agent om zijn rechten te controleren of winkelgegevens te lezen. Keur elke wijziging goed in het gesprek.",
     "shopify": {
       "heading": "Shopify",
       "purpose": "Verbind een Shopify-winkel zodat een agent bestellingen, producten en klanten kan lezen en de notitie van een bestelling kan vervangen.",

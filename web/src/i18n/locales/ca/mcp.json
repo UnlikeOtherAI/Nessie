@@ -213,6 +213,7 @@
       ],
       "goodToKnow": "Abans d’afegir una nota, l’agent t’ho pregunta a la conversa, i no s’afegeix res fins que ho aprovis. WooCommerce envia per correu al client la nota adreçada a ell. La contrasenya és personal: en una connexió de projecte o canal, cada persona hi afegeix la seva."
     },
+    "shopifyAdmin": "A Apps, obre Shopify Admin i tria la connexió personal. A Shopify Dev Dashboard, publica l’aplicació de la teva organització amb els permisos necessaris i instal·la-la a la botiga. Introdueix a Nessie el subdomini de la botiga, l’ID de client i el secret de client. Demana a l’agent que comprovi els permisos o llegeixi les dades. Aprova cada canvi a la conversa.",
     "shopify": {
       "heading": "Shopify",
       "purpose": "Connecta una botiga Shopify perquè un agent pugui llegir comandes, productes i clients, i substituir la nota d’una comanda.",

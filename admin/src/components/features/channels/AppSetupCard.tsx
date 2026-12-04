@@ -17,6 +17,7 @@ import {
   useSubmitAppConnectionClient,
 } from '../../../facades/app-connection-requests/hooks'
 import { createAppConnectAuthorizationLauncher } from '../../../facades/apps/connect-hooks'
+import { ownClientInstructions } from '../apps/app-connect-copy'
 import { AppConnectionGuide } from '../apps/AppConnectionGuide'
 import { connectionFieldErrorsFrom } from '../apps/connection-field-copy'
 import { AppIcon } from '../apps/AppIcon'
@@ -26,7 +27,6 @@ import { Pill, type PillTone } from '../../primitives/Pill'
 import { AppSetupKeyForm, AppSetupSignInFields } from './AppSetupConnectionForms'
 import { AppSetupFailureNote, AppSetupResources } from './AppSetupOwnApp'
 import { AppOwnClientForm, AppRedirectUri } from '../apps/AppOwnClientForm'
-import { appText } from '../../../i18n/apps'
 
 const statusKey: Record<AppSetupCardPresenter['status'], string> = {
   awaiting_grant: 'needsPermission', awaiting_scope_upgrade: 'widerScope', cancelled: 'cancelled',
@@ -212,7 +212,7 @@ export const AppSetupCardView = ({
       : card.status === 'needs_secret' ? t(selectedApp?.connectionFields?.length
         ? 'child.appSetup.needsKeyAndAddressDetail' : 'child.appSetup.needsKeyDetail', { app })
       : card.status === 'needs_client'
-        ? appText(card.serviceAccount ? 'ownClient.serviceAccountDetail' : 'ownClient.detail', { app })
+        ? ownClientInstructions(selectedApp?.catalogEntryId, card.serviceAccount, app)
         : card.status === 'failed' && failure === 'oauth_probe_failed' ? null
           : card.status === 'failed' && failure ? t('child.appSetup.failedFixableDetail')
             : card.status === 'failed' ? t('child.appSetup.failedDetail')

@@ -213,6 +213,7 @@
       ],
       "goodToKnow": "Qabel ma jżid nota, l-aġent jistaqsik fil-konversazzjoni u ma jiżdied xejn sakemm tapprova. Nota għall-klijent, WooCommerce tibgħathielu bl-email. Il-password hija personali: f’konnessjoni ta’ proġett jew kanal, kull persuna żżid tagħha."
     },
+    "shopifyAdmin": "Fl-Apps, iftaħ Shopify Admin u agħżel konnessjoni personali. Fis-Shopify Dev Dashboard, ippubblika l-app tal-organizzazzjoni tiegħek bil-permessi meħtieġa u installaha fil-ħanut. F’Nessie daħħal is-sottodominju tal-ħanut, l-ID tal-klijent u s-sigriet tal-klijent. Itlob lill-aġent jiċċekkja l-permessi tiegħu jew jaqra d-data tal-ħanut. Approva kull bidla fil-konversazzjoni.",
     "shopify": {
       "heading": "Shopify",
       "purpose": "Qabbad ħanut Shopify biex aġent ikun jista’ jaqra ordnijiet, prodotti u klijenti u jissostitwixxi n-nota ta’ ordni.",

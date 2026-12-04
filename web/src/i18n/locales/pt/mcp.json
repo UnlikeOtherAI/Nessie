@@ -213,6 +213,7 @@
       ],
       "goodToKnow": "Antes de acrescentar uma nota, o agente pergunta-lhe na conversa, e nada é acrescentado até aprovar. O WooCommerce envia por email ao cliente uma nota destinada a ele. A palavra-passe é pessoal: numa ligação de projeto ou canal, cada pessoa adiciona a sua."
     },
+    "shopifyAdmin": "Em Apps, abra Shopify Admin e escolha a ligação pessoal. No Shopify Dev Dashboard, publique a aplicação da sua organização com as permissões necessárias e instale-a na loja. Introduza no Nessie o subdomínio da loja, o ID de cliente e o segredo do cliente. Peça ao agente que verifique as permissões ou consulte os dados. Aprove cada alteração na conversa.",
     "shopify": {
       "heading": "Shopify",
       "purpose": "Ligue uma loja Shopify para que um agente possa ler encomendas, produtos e clientes, e substituir a nota de uma encomenda.",
