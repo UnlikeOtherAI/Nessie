@@ -71,6 +71,8 @@ export const readContextView = async (prisma: PrismaClient, runId: string,
   return view
 }
 
+const CONTEXT_TX_OPTIONS = { maxWait: 10_000, timeout: 15_000 } as const
+
 /** Retry rolled-back database writes only; never replay the tool or inference.
  * Each callback rechecks the executor fence and its existing revision/hash.
  */
@@ -78,7 +80,7 @@ const withContextTransaction = async <T>(
   prisma: PrismaClient, work: (tx: Prisma.TransactionClient) => Promise<T>,
 ): Promise<T> => {
   for (let attempt = 0; ; attempt += 1) {
-    try { return await prisma.$transaction(work) }
+    try { return await prisma.$transaction(work, CONTEXT_TX_OPTIONS) }
     catch (error) {
       const retryable = error instanceof Prisma.PrismaClientKnownRequestError
         && (error.code === 'P2028' || error.code === 'P2034')

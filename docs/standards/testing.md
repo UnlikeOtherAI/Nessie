@@ -316,17 +316,22 @@ resources and timed out while unrelated suites were starting.
 
 - `node --test` forks **one child process per test file** (~77 MB each), and Turbo runs up to 10 package tasks at once, so a whole-repo `pnpm test` over 295 test files can hold ~100 concurrent node processes — several GB, enough to push a developer machine into swap. Pure unit suites should therefore set `--experimental-test-isolation=none` (Node 22.8+, so it is safe on CI's Node 22) to run every file in a single process, as `@nessie/admin` does. Only use it where files share no process-level state — suites that touch Postgres or mutate module state need the default `process` isolation; cap those with `--test-concurrency` instead. `@nessie/worker`'s unit suite is the example: its 92 files mutate module state, so `test:unit` runs with `--test-concurrency=4` — unbounded it forks all of them at once (~110 MB of tsx-loaded import graph per child, several GB at peak) and under machine load the OS kills a child, which surfaces as a bare `'test failed'` with no assertion output.
 - A test file reported as failed with only `'test failed'` and no assertion output is node's message for a **child process that exited non-zero or was killed by a signal** — commonly the OS reclaiming memory, not a real test failure. Re-run with `--test-reporter=tap`, which prints that child's `exitCode`/`signal`.
-- **CI Build and Type Check run at `TURBO_CONCURRENCY=1`.**
-  The full graphs keep their largest compiler and Vite tasks separate while
-  retaining the lint-gated root command and full affected package scope. Both log
+- **Every CI job that compiles the workspace runs Turbo builds at concurrency 1.**
+  That covers Build, Type Check, the `app` production image, the API test preparation,
+  the test legs and both smoke suites. The full graphs keep their largest compiler and Vite tasks separate while
+  retaining the lint-gated root command and full affected package scope. Build and Type Check log
   available memory and GNU time's peak resident usage. A runner shutdown alone
   does not establish memory exhaustion; retain the resource evidence when
   diagnosing an interruption.
   Every compiler keeps the bounded 5 GiB allowance in
   [build and release](build-and-release.md#lint-gates-and-generation-ordering).
-  Each Prisma-loading `tsc` can hold about 2.2 GB at peak; Turbo's default of ten
-  concurrent tasks previously caused kernel kills on cold runners. Shared-package
-  preparation, test prerequisites and smoke-suite builds remain capped at two. The API build
+  On 3 December 2026 a cold Type Check and Build each peaked at 5.3 GB
+  resident on a runner with 7.9 GB of memory and 3 GB of swap, so two such
+  compilers cannot run side by side. Test prerequisites and smoke builds capped
+  at two were killed by the kernel ("Killed", exit 143, "The runner has received a
+  shutdown signal") on every cold run from 2 to 4 December 2026, on `main` and
+  on branches alike. A warm cache hides this, so never
+  raise the cap because a cached run passed. The API build
   reads dependency declarations, while its source-based typecheck is the
   repository's largest compiler.
 
