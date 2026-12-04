@@ -40,7 +40,10 @@ export const postVoiceConversationMessage = async (
     session: VoiceSession
     text: string
     idempotencyKey?: string
-    log: { error: (details: Record<string, unknown>, message: string) => void; warn: (details: Record<string, unknown>, message: string) => void }
+    log: {
+      error: (details: Record<string, unknown>, message: string) => void
+      warn: (details: Record<string, unknown>, message: string) => void
+    }
   },
 ): Promise<VoiceHandoffPostResult> => {
   const { prisma, sharedModelClient } = deps

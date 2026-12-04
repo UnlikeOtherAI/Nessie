@@ -88,17 +88,40 @@ test('recordVoiceTranscriptBatch persists numbered partial updates and finalizes
   let session = { ...sessionRow }
 
   const prisma = {
+    thread: {
+      findFirst: async () => ({
+        id: session.threadId,
+        channelId: session.channelId,
+        channel: {
+          id: session.channelId,
+          organizationId: session.organizationId,
+          projectId: null,
+          type: 'dm',
+          visibility: 'private',
+          systemChannelType: null,
+          dashboardId: null,
+          agentMailbox: null,
+        },
+        emailConversation: null,
+      }),
+    },
     channel: {
       findFirst: async () => ({
         id: session.channelId,
         organizationId: session.organizationId,
+        teamId: actorContext.tenant.teamId,
         type: 'dm',
         visibility: 'private',
+        adminOnlyPosting: false,
         systemChannelType: null,
         archivedAt: null,
+        deletedAt: null,
         uoaTeamId: session.uoaTeamId,
+        team: { externalTeamId: 'uoa-team' },
+        organization: { externalOrgId: 'uoa-org' },
       }),
     },
+    agentTicketWork: { findFirst: async () => null },
     channelMember: { findFirst: async () => ({ id: 'mem-1' }) },
     agent: { findUnique: async () => ({ id: session.agentId, name: 'Ada', agentKind: 'shared' }) },
     message: {
@@ -121,6 +144,10 @@ test('recordVoiceTranscriptBatch persists numbered partial updates and finalizes
         session = { ...session, ...args.data }
         return session
       },
+      updateMany: async (args: { data: Partial<typeof session> }) => {
+        session = { ...session, ...args.data }
+        return { count: 1 }
+      },
     },
     voiceTranscriptBatch: {
       upsert: async (args: { create: { batchNumber: number; lines: unknown } }) => {
@@ -135,6 +162,7 @@ test('recordVoiceTranscriptBatch persists numbered partial updates and finalizes
     $transaction: async <T>(fn: (tx: unknown) => Promise<T>) =>
       fn({
         $queryRaw: async () => [{ id: session.id }],
+        message: prisma.message,
         voiceSession: {
           findUniqueOrThrow: async () => session,
           update: async (args: { data: Partial<typeof session> }) => {
@@ -154,20 +182,22 @@ test('recordVoiceTranscriptBatch persists numbered partial updates and finalizes
         },
         attachment: {
           create: async () => ({ id: '00000000-0000-4000-8000-000000000888' }),
+          update: async () => ({ id: '00000000-0000-4000-8000-000000000777' }),
         },
       }),
   }
 
   const fileService = {
-    uploadStream: async (input: { filename: string; stream: AsyncIterable<Buffer> }) => {
+    store: async (input: { filename: string; body: AsyncIterable<Buffer> }) => {
       const chunks: Buffer[] = []
-      for await (const chunk of input.stream) chunks.push(chunk)
+      for await (const chunk of input.body) chunks.push(chunk)
       uploads.push({ filename: input.filename, content: Buffer.concat(chunks).toString('utf8') })
       return {
-        attachmentId: '00000000-0000-4000-8000-000000000777',
+        attachment: { id: '00000000-0000-4000-8000-000000000777' },
         storageKey: 'transcript-key',
       }
     },
+    delete: async () => undefined,
   }
 
   const log = { warn: () => undefined, error: () => undefined }
@@ -175,7 +205,9 @@ test('recordVoiceTranscriptBatch persists numbered partial updates and finalizes
     {
       prisma: prisma as never,
       fileService: fileService as never,
-      personDisplays: { get: async () => new Map([[actorContext.actor.actorId, 'Ondrej']]) } as never,
+      personDisplays: {
+        resolve: async () => [{ userId: actorContext.actor.actorId, displayName: 'Ondrej' }],
+      } as never,
       sharedModelClient: null,
       realtimeHub: null,
       buildChannelRealtimeScopes: () => [],
@@ -201,7 +233,9 @@ test('recordVoiceTranscriptBatch persists numbered partial updates and finalizes
     {
       prisma: prisma as never,
       fileService: fileService as never,
-      personDisplays: { get: async () => new Map([[actorContext.actor.actorId, 'Ondrej']]) } as never,
+      personDisplays: {
+        resolve: async () => [{ userId: actorContext.actor.actorId, displayName: 'Ondrej' }],
+      } as never,
       sharedModelClient: null,
       realtimeHub: null,
       buildChannelRealtimeScopes: () => [],

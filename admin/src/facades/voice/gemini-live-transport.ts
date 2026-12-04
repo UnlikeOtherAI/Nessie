@@ -47,6 +47,7 @@ export type GeminiCallTransport = {
   flushFinal: (durationMs: number) => Promise<boolean>
   recordFinalUsageIfNeeded: (voiceSessionId: string, ledgerSessionId: string, model: string) => boolean
   canRotateForCatalog: () => boolean
+  clearPendingCatalogReload: () => void
   hasToolCallsInFlight: () => boolean
   close: () => void
 }
@@ -312,9 +313,9 @@ export const createGeminiCallTransport = (hooks: GeminiTransportHooks): GeminiCa
     })
 
   return {
-    open: (accessToken, websocketUrl) => {
+    open: (accessToken, websocketUrl) => openSocket(accessToken, websocketUrl),
+    clearPendingCatalogReload: () => {
       pendingCatalogReload = false
-      return openSocket(accessToken, websocketUrl)
     },
     sendRaw: sendFrame,
     speak: (text) => sendFrame(buildTextPayload(text)),
