@@ -38,7 +38,8 @@
   "boardSettings": {
     "title": "Nastavení nástěnky",
     "text": [
-      "Otevřete nástěnku a zvolte <strong>Konfigurovat</strong> → <strong>Nastavení nástěnky…</strong>. Její záložky jsou <strong>Obecné</strong>, <strong>Sloupce</strong>, <strong>Sledující</strong>, <strong>Štítky</strong>, <strong>Typy</strong> a <strong>Připojené zdroje</strong>. Na záložce <strong>Obecné</strong> nástěnku přejmenujete, změníte její ikonu a zvolíte <strong>Nastavit jako výchozí</strong>, aby se projekt otvíral na ní."
+      "Otevřete nástěnku a zvolte <strong>Konfigurovat</strong> → <strong>Nastavení nástěnky…</strong>. Její záložky jsou <strong>Obecné</strong>, <strong>Sloupce</strong>, <strong>Sledující</strong>, <strong>Štítky</strong>, <strong>Typy</strong> a <strong>Připojené zdroje</strong>. Na záložce <strong>Obecné</strong> nástěnku přejmenujete, změníte její ikonu a zvolíte <strong>Nastavit jako výchozí</strong>, aby se projekt otvíral na ní.",
+      "V nastavení nástěnky otevřete Sdílení. Zvolte Sdílet s prvním týmem nebo přidejte další tým tlačítkem Sdílet nástěnku. V dialogu vyberte tým, jehož jste členem, a povolte prohlížení nebo úpravy. Každý tým má v tabulce vlastní řádek. Jen původní tým může přes Upravit přístup oprávnění změnit nebo odebrat. Sdílenou nástěnku najdete v Projekty → Procházet všechny projekty."
     ]
   },
   "columns": {

@@ -1,3 +1,4 @@
+import { admitFixtureChatRun } from '../../packages/db/test/admitted-chat-run.js'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
@@ -124,6 +125,7 @@ const createStoppedRun = async (
   const run = await prisma.run.create({
     data: { agentId: seed.agentId, threadId: seed.threadId, status, triggerMessageId },
   })
+  if (triggerMessageId) await admitFixtureChatRun(prisma, run.id)
   await prisma.task.create({
     data: {
       agentId: seed.agentId,

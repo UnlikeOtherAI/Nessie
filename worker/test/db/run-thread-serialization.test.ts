@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 
+import { seedConsumedChatIngress } from '../../../packages/db/test/chat-launch-fixture.js'
 import { PrismaClient } from '@prisma/client'
 import {
   parseAgentId,
@@ -123,7 +124,7 @@ const postMessage = async (
   content: string,
   arrivedAt?: Date,
 ): Promise<{ id: string; content: string }> => {
-  return prisma.message.create({
+  const message = await prisma.message.create({
     data: {
       threadId: seed.threadId,
       role: 'user',
@@ -133,6 +134,11 @@ const postMessage = async (
     },
     select: { id: true, content: true },
   })
+  await seedConsumedChatIngress(prisma, {
+    actorContext: actorFor(seed), agentId: seed.agentId, channelId: seed.channelId,
+    messageId: message.id, threadId: seed.threadId,
+  })
+  return message
 }
 
 // Mirrors the orchestrate.decide reply path: claim the (agent, thread) slot

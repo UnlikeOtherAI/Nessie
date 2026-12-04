@@ -4,7 +4,7 @@ import {
   parseAgentId, parseChannelId, parseThreadId, parseUserId, withActionContext,
   type AuthorizedActionContext,
 } from '@nessie/schemas'
-import { deliverGlobalAgentBrief } from '@nessie/team-admin'
+import { deliverGlobalAgentBrief, recordManualStartDelivery } from '@nessie/team-admin'
 
 import { openGlobalAgentHome } from './global-agent-home.js'
 
@@ -33,6 +33,12 @@ export const openBoardProjectManager = async (
       select: { id: true },
     })
     if (existing) return
+    const receipt = actor.actor.actorType === 'user'
+      ? await recordManualStartDelivery(tx, actor, { agentId: home.agentId }, {
+        kind: 'board_project_manager', subjectId: input.boardId, actionKey: actor.actionContext.requestId,
+      })
+      : undefined
+    if (receipt?.replay) return
     await deliverGlobalAgentBrief(tx, { claimThreadRunOrPend, enqueueRunExecution }, {
       agentId: home.agentId,
       content: 'The person opened Project Manager from Configure Board Settings. '
@@ -47,7 +53,7 @@ export const openBoardProjectManager = async (
       organizationId: actor.tenant.organizationId,
       requesterActorContext: requester,
       threadId: home.threadId,
-    })
+    }, receipt?.triggerDeliveryId)
   })
   return home
 }

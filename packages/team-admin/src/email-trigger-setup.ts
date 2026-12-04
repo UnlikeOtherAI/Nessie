@@ -32,7 +32,7 @@ export const configureEmailTrigger = async (
   if (!freshViewer) throw unavailable()
   viewer = freshViewer
   const agent = await emailTriggerAgent(deps.prisma, viewer, agentId)
-  const choices = await readEmailTriggerSetupOptions(deps.prisma, viewer, agentId, actor, readAuthority)
+  const choices = await readEmailTriggerSetupOptions(deps.prisma, viewer, agentId, actor, readAuthority, deps)
   const account = choices?.accounts.find(row => row.account.kind === input.account.kind
     && row.account.id === input.account.id)
   if (!agent || !choices || !account) throw unavailable()
@@ -78,7 +78,7 @@ export const configureEmailTrigger = async (
     const source = (await readClientsEmailTriggerSources(deps.prisma, viewer, agentId, actor))
       .find(row => row.endpointId === account.clientsEndpointId)
     if (!source) throw unavailable()
-    const refreshed = await readEmailTriggerSetupOptions(deps.prisma, viewer, agentId, actor)
+    const refreshed = await readEmailTriggerSetupOptions(deps.prisma, viewer, agentId, actor, undefined, deps)
     const refreshedAccount = refreshed?.accounts.find(row => row.account.id === input.account.id)
     const incomingMailActions = refreshedAccount?.incomingMailActions
     if (!incomingMailActions) throw unavailable()
@@ -102,10 +102,11 @@ export const configureEmailTrigger = async (
       { config: { path: ['mailboxRouting', 'teamId'], equals: viewer.teamId } },
     ] }, orderBy: { createdAt: 'desc' } })
     if (!trigger) throw unavailable()
-    return { kind: 'trigger', trigger: mapTriggerRecord(trigger), incomingMailActions: {
-      defaultAction: saved.defaultAction, inboxFolderAction: saved.folderActions['INBOX'] ?? 'inherit',
-      inboxEffectiveAction: saved.folderActions['INBOX'] && saved.folderActions['INBOX'] !== 'inherit'
-        ? saved.folderActions['INBOX'] : saved.defaultAction, inboxReaderHasTrigger: true } }
+    return { kind: 'trigger', trigger: mapTriggerRecord(trigger), incomingMailActions: emailTriggerIncomingActions({
+      version: 1, teams: { [viewer.teamId]: { defaultAction: saved.defaultAction, folderActions: saved.folderActions,
+        inboxFolderId: saved.inboxFolderId, inboxAgentIds: saved.inboxAgentIds,
+        routingTriggerIds: { [agentId]: trigger.id } } },
+    }, viewer.teamId) }
   }
   // The PA watch is independent of the root reader. It never rewrites legacy
   // notifications, folder choices or Clients roles. Dispatch owns precedence.
@@ -131,7 +132,8 @@ export const configureEmailTrigger = async (
       teamId: viewer.teamId, ownerUserId: viewer.userId, agentId,
       uoaMembershipVerified: viewer.uoaMembershipVerified,
     })) throw unavailable()
-    const incoming = emailTriggerIncomingActions(locked.mailAutomationSettings, viewer.teamId)
+    const incoming = emailTriggerIncomingActions(locked.mailAutomationSettings, viewer.teamId,
+      account.incomingMailActions.inboxFolderId)
     if (incoming.inboxEffectiveAction !== 'none') {
       throw new EmailTriggerSetupError('EMAIL_TRIGGER_INBOX_OVERRIDE',
         'Inbox has a generic reader. Choose No action in Incoming mail actions before setting up this independent private watch.')
@@ -177,6 +179,6 @@ export const configureEmailTrigger = async (
         launchOrigin: capture.launchOrigin as unknown as Prisma.InputJsonValue,
       } as Prisma.InputJsonValue } })
     return { kind: 'trigger' as const, trigger: mapTriggerRecord(stamped),
-      incomingMailActions: emailTriggerIncomingActions(locked.mailAutomationSettings, viewer.teamId) }
+      incomingMailActions: incoming }
   })
 }

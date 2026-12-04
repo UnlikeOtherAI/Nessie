@@ -106,6 +106,9 @@ export const dispatchNextMailboxMessage = async (
     where: {
       agentId: message.toAgentId,
       channelId: thread.channelId,
+      ...(message.originatingRunId ? {
+        agent: { organizationId: message.organizationId, agentKind: 'shared', systemManaged: false },
+      } : {}),
     },
     select: { id: true },
   })
@@ -164,6 +167,29 @@ export const dispatchNextMailboxMessage = async (
   }
 
   const publishPayload = await prisma.$transaction(async (tx) => {
+    // A stamped peer brief can only descend from the sender's run in this
+    // exact conversation. Older mail has no stamp and retains its delivery semantics.
+    const launchParentRunId = message.originatingRunId
+    if (launchParentRunId && (
+      message.peerDelegationDepth == null || message.actorType !== 'user' || !message.actorId
+      || !message.fromAgentId || message.fromAgentId === message.toAgentId
+      || message.channelId !== thread.channelId || message.threadId !== targetThreadId
+      || !await tx.run.findFirst({
+        where: {
+          id: launchParentRunId,
+          agent: {
+            id: message.fromAgentId, organizationId: message.organizationId,
+            agentKind: 'shared', systemManaged: false,
+          },
+          thread: { id: targetThreadId, channelId: thread.channelId,
+            channel: { organizationId: message.organizationId } },
+        },
+        select: { id: true },
+      })
+    )) {
+      await deadLetterMailboxMessage(tx, message)
+      return null
+    }
     if (baseActorContext.actor.actorType === 'user' || baseActorContext.actionContext.effectiveUserId) {
       const authority = await consumeActorHumanAuthority(tx as PrismaClient, baseActorContext)
       if (authority.status !== 'allowed') throw new HumanAuthorityDeferredError(
@@ -237,6 +263,8 @@ export const dispatchNextMailboxMessage = async (
         interactive: false,
         mailboxMessageId: message.id,
         messageId: promptMessage.id,
+        ...(message.triggerDeliveryId ? { triggerDeliveryId: message.triggerDeliveryId } : {}),
+        ...(launchParentRunId ? { launchParentRunId } : {}),
       },
     })
 
@@ -247,6 +275,9 @@ export const dispatchNextMailboxMessage = async (
         data: {
           agentId: message.toAgentId,
           triggerMessageId: promptMessage.id,
+          triggerDeliveryId: message.triggerDeliveryId,
+          taskSetControllerDeliveryId: message.taskSetControllerDeliveryId,
+          launchParentRunId,
           // The hidden peer brief has no visible root message. Its terminal
           // lifecycle result belongs in the channel, matching serialized mail.
           replyPlacement: 'channel',

@@ -1,4 +1,24 @@
 {
+  "boardSharing": {
+    "share": "Sdílet nástěnku",
+    "first": "Sdílet s prvním týmem",
+    "sharedTeams": "Týmy s přístupem",
+    "edit": "Upravit přístup",
+    "editTeam": "Upravit přístup pro tým {{team}}",
+    "notShared": "Tuto nástěnku zatím nesdílíte s žádným týmem.",
+    "title": "Sdílení",
+    "intro": "Sdílejte tuto nástěnku s dalším týmem, jehož jste členem. Sdílení může změnit pouze původní tým.",
+    "team": "Tým",
+    "choose": "Vyberte tým",
+    "access": "Přístup",
+    "none": "Bez přístupu",
+    "read": "Může zobrazit",
+    "write": "Může upravovat",
+    "empty": "Nejste členem žádného dalšího týmu.",
+    "received": "Nástěnky sdílené s tímto týmem",
+    "unavailable": "Tato sdílená nástěnka není dostupná.",
+    "conflict": "Tiket se nepodařilo uložit. Znovu ho otevřete, abyste viděli aktuální verzi."
+  },
   "createDialog": {
     "title": "Vytvořit projekt",
     "name": "Název",

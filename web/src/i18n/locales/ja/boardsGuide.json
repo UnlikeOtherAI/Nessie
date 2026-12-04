@@ -38,7 +38,8 @@
   "boardSettings": {
     "title": "ボードの設定",
     "text": [
-      "ボードを開き、<strong>設定</strong> → <strong>ボードの設定…</strong>を選びます。タブは、<strong>一般</strong>、<strong>列</strong>、<strong>ウォッチャー</strong>、<strong>ラベル</strong>、<strong>種類</strong>、<strong>接続済みソース</strong>です。<strong>一般</strong>では、ボードの名前を変更したり、アイコンを変更したりできます。また、<strong>既定に設定</strong>を選ぶと、プロジェクトを開いたときに表示されるボードにできます。"
+      "ボードを開き、<strong>設定</strong> → <strong>ボードの設定…</strong>を選びます。タブは、<strong>一般</strong>、<strong>列</strong>、<strong>ウォッチャー</strong>、<strong>ラベル</strong>、<strong>種類</strong>、<strong>接続済みソース</strong>です。<strong>一般</strong>では、ボードの名前を変更したり、アイコンを変更したりできます。また、<strong>既定に設定</strong>を選ぶと、プロジェクトを開いたときに表示されるボードにできます。",
+      "ボード設定で「共有」を開き、共有ボタンを押します。ダイアログで自分が所属するチームを選び、閲覧または編集を許可します。チームを追加するたびにこの操作を繰り返します。一覧には共有先のチームと権限が表示されます。各行から権限を変更または取り消せるのは元のチームだけです。共有先では「プロジェクト」→「すべてのプロジェクトを参照」から同じボードを開けます。"
     ]
   },
   "columns": {

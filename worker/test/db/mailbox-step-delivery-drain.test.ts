@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto'
 
 import { Prisma, PrismaClient } from '@prisma/client'
 import { AuthorizedActionContextSchema, type RunExecuteJobPayload } from '@nessie/schemas'
+import { recordManualStartDelivery } from '@nessie/team-admin'
 
 import { maybeContinueParentWorkflow } from '../../src/run/execute/parent-workflow.js'
 import { claimThreadRunOrPend, drainPendingThreadMessages } from '../../src/run/thread-serialization.js'
@@ -27,10 +28,17 @@ const seedWorkflowStep = async (prisma: PrismaClient, seed: Seed) => {
   } })
   const installation = await prisma.workflowInstallation.create({ data: {
     createdByActorId: seed.requesterId, createdByActorType: 'user', organizationId: seed.organizationId,
-    workflowTemplateId: template.id, workflowTemplateVersion: 1,
+    teamId: seed.teamId, workflowTemplateId: template.id, workflowTemplateVersion: 1,
   } })
+  const trigger = await prisma.agentTrigger.create({
+    data: { type: 'event', workflowInstallationId: installation.id },
+  })
+  const delivery = await prisma.agentTriggerDelivery.create({
+    data: { source: 'event', status: 'delivered', triggerId: trigger.id },
+  })
   const run = await prisma.workflowRun.create({ data: {
-    installationId: installation.id, organizationId: seed.organizationId, startedAt: new Date(),
+    executionAdmittedAt: new Date(), installationId: installation.id, organizationId: seed.organizationId,
+    startedAt: new Date(), triggerDeliveryId: delivery.id, triggerId: trigger.id,
     startedByActorId: seed.requesterId, startedByActorType: 'user', status: 'running',
   } })
   const step = await prisma.workflowStepRun.create({ data: {
@@ -54,12 +62,24 @@ const seedPlanStep = async (prisma: PrismaClient, seed: Seed) => {
 // step (`worker/src/control/workflows.ts`) and `POST /api/mailbox` with plan ids.
 const queueStepMail = (prisma: PrismaClient, seed: Seed, body: string, link: {
   planId?: string; planStepId?: string; workflowRunId?: string; workflowStepRunId?: string
-}) => prisma.agentMailboxMessage.create({ data: {
-  actorId: seed.requesterId, actorType: 'user', body, channelId: seed.channelId, correlationId: randomUUID(),
-  uoaIdentity: peerIdentity(seed, 'requester-one'),
-  organizationId: seed.organizationId, subject: body, threadId: seed.threadId, toAgentId: seed.toAgentId,
-  visibleAt: new Date(Date.now() - 60_000), ...link,
-} })
+}) => prisma.$transaction(async tx => {
+  const id = randomUUID()
+  const receipt = link.planStepId ? await recordManualStartDelivery(tx, AuthorizedActionContextSchema.parse({
+    actor: { actorId: seed.requesterId, actorType: 'user', roles: ['owner'] },
+    tenant: { organizationId: seed.organizationId, projectId: seed.projectId, teamId: seed.teamId },
+    actionContext: { requestId: randomUUID() },
+  }), { agentId: seed.toAgentId }, {
+    kind: 'mailbox_dispatch', subjectId: id, actionKey: id,
+    binding: { channelId: seed.channelId, threadId: seed.threadId },
+  }) : undefined
+  return tx.agentMailboxMessage.create({ data: {
+    id, actorId: seed.requesterId, actorType: 'user', body, channelId: seed.channelId, correlationId: randomUUID(),
+    creationTeamId: seed.teamId, triggerDeliveryId: receipt?.triggerDeliveryId,
+    uoaIdentity: peerIdentity(seed, 'requester-one'),
+    organizationId: seed.organizationId, subject: body, threadId: seed.threadId, toAgentId: seed.toAgentId,
+    visibleAt: new Date(Date.now() - 60_000), ...link,
+  } })
+})
 
 const cleanupSteps = async (prisma: PrismaClient, seed: Seed, workflowRunIds: string[], planStepIds: string[]) => {
   await prisma.$executeRaw(Prisma.sql`DELETE FROM queue_jobs WHERE payload->>'workflowRunId' IN (${Prisma.join(workflowRunIds)})
@@ -141,6 +161,14 @@ runDatabaseTest('pended workflow and plan step deliveries each run alone, linked
 
   const chat = await prisma.message.create({ data: {
     content: 'kannst du das kurz zusammenfassen?', role: 'user', threadId: seed.threadId, userId: seed.secondRequesterId,
+  } })
+  await prisma.queueJob.create({ data: {
+    topic: 'orchestrate.decide', idempotencyKey: `orchestrate:${chat.id}`,
+    payload: {
+      messageId: chat.id, threadId: seed.threadId, channelId: seed.channelId,
+      actorContext: { actor: { actorId: seed.secondRequesterId, actorType: 'user' } },
+      channelAgents: [{ id: seed.toAgentId }],
+    },
   } })
   assert.equal(await prisma.$transaction((tx) => claimThreadRunOrPend(tx, {
     agentId: seed.toAgentId, threadId: seed.threadId,

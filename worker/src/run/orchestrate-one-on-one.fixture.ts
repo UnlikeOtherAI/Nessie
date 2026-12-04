@@ -1,3 +1,4 @@
+import assert from 'node:assert/strict'
 import type { DecisionAnswer, DecisionModelClient, DecisionQuestion } from '@nessie/runtime'
 import { createRunAuthorityFixture } from './run-authority.fixture.js'
 import type { OrchestrateDecideDeps } from './orchestrate.js'
@@ -147,18 +148,39 @@ export const roomFixture = (options: {
 }) => {
   let cardReads = 0
   const modelCalls: string[] = []
-  const runs: Array<{ replyPlacement: string | null }> = []
+  type ChatRun = {
+    agentId: string
+    threadId: string
+    triggerMessageId: string
+    principalUserId: string | null
+    replyPlacement: string | null
+    decideClaimedAt: Date
+    decidedAt: Date
+  }
+  const runs: ChatRun[] = []
   const authority = createRunAuthorityFixture(ORGANIZATION_ID)
+  authority.seedIngress({
+    messageId: TRIGGER_ID, threadId: THREAD_ID, channelId: DM_ID,
+    userId: PERSON_ID, agentId: AGENT_ID, principalUserId: null,
+  })
   const tx = {
+    message: {
+      findUniqueOrThrow: async ({ where }: { where: unknown }) => {
+        assert.deepEqual(where, { id: TRIGGER_ID, threadId: THREAD_ID, thread: { channelId: DM_ID } })
+        return { role: 'user', agentId: null, metadata: options.ticketReply?.metadata ?? null }
+      },
+    },
     $queryRaw: async (...args: unknown[]) => authority.query(...args) ?? [{ default_run_credit_cap: null }],
     $executeRaw: async (...args: unknown[]) => authority.execute(...args) ?? 1,
     run: {
       findFirst: async () => null,
-      create: async ({ data }: { data: { replyPlacement: string | null } }) => {
-        runs.push({ replyPlacement: data.replyPlacement })
-        authority.register('00000000-0000-4000-8000-0000000000d1', { agentId: AGENT_ID, threadId: THREAD_ID, channelId: DM_ID,
-          principalUserId: null, replyPlacement: null })
-        return { agentId: AGENT_ID, id: '00000000-0000-4000-8000-0000000000d1', status: 'pending', threadId: THREAD_ID }
+      create: async ({ data }: { data: ChatRun }) => {
+        runs.push(data)
+        const id = '00000000-0000-4000-8000-0000000000d1'
+        const { agentId, threadId, principalUserId, replyPlacement, triggerMessageId } = data
+        authority.register(id, { agentId, threadId, channelId: DM_ID, principalUserId, replyPlacement },
+          { triggerMessageId })
+        return { agentId, id, status: 'pending', threadId }
       },
     },
     runThreadPendingMessage: { findFirst: async () => null, create: async () => ({}) },
@@ -193,12 +215,15 @@ export const roomFixture = (options: {
       },
       message: {
         ...(room.prisma as { message: object }).message,
+        // No earlier message in this room offers a prepared action.
+        findFirst: async () => null,
         findUnique: async () => ({
           basisScopes: [],
           channelDecision: null,
           createdAt: at(5),
           id: TRIGGER_ID,
           role: 'user',
+          userId: PERSON_ID,
           rootMessageId: options.pressedCardOf ? CARD_MESSAGE_ID : null,
           ...options.ticketReply,
           thread: { agentId: null, startedByUserId: null },

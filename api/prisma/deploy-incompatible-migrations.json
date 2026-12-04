@@ -186,5 +186,9 @@
   {
     "migration": "20261203100000_document_publication_outcome",
     "reason": "Drain legacy document publication producers and consumers before closing outstanding version-only approvals. Old consumers can publish without rechecking the reviewed revision or the resolver's current access."
+  },
+  {
+    "migration": "20261203101500_enforce_run_admission_at_write",
+    "reason": "Requires a one-use permit when inserting execution jobs and task-set attempts. Drain older API and worker writers before PostgreSQL begins enforcing the permit."
   }
 ]

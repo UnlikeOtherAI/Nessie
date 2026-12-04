@@ -7,7 +7,6 @@ import { extractTriggerLaunchOrigin, isJsonRecord, resolveLiveEntitlementDecisio
 import {
   EmailTriggerReplyScopeSchema,
   isAdminRole,
-  resolveMailAutomationAction,
   type AuthorizedActionContext,
   type EmailTriggerAccountReference,
   type EmailTriggerReplyScope,
@@ -101,12 +100,8 @@ export const readEmailReplyAccount = async (
       OR: [{ ownerUserId: owner.userId, teamId: null },
         ...(receiving || !owner.isOrganizationAdmin ? [] : [{ ownerUserId: null, teamId: owner.teamId }])],
     }, select: { address: true, label: true, ownershipRevision: true, username: true,
-      imapHost: true, imapPort: true, imapSecurity: true, smtpHost: true, smtpPort: true, smtpSecurity: true,
-      mailAutomationSettings: true } })
+      imapHost: true, imapPort: true, imapSecurity: true, smtpHost: true, smtpPort: true, smtpSecurity: true } })
     if (!row || receiving && await prisma.commsEndpoint.count({ where: { mailboxConnectionId: reference.id } })) {
-      throw new EmailTriggerReplyError()
-    }
-    if (receiving && resolveMailAutomationAction(row.mailAutomationSettings, owner.teamId, ['INBOX']) !== 'none') {
       throw new EmailTriggerReplyError()
     }
     const route = { address: row.address, ownershipRevision: row.ownershipRevision, username: row.username,
@@ -119,11 +114,9 @@ export const readEmailReplyAccount = async (
     id: reference.id, organizationId: owner.organizationId, teamId: owner.teamId,
     ownerUserId: owner.userId, provider: receiving ? 'google' : { in: ['google', 'microsoft'] }, status: 'active',
   }, select: { externalUserId: true, externalTenantId: true, provider: true,
-    grantedScopes: true, disabledCapabilities: true, mailAutomationSettings: true } })
-  if (!row) throw new EmailTriggerReplyError()
-  if (receiving && resolveMailAutomationAction(row.mailAutomationSettings, owner.teamId, ['INBOX']) !== 'none') {
-    throw new EmailTriggerReplyError()
-  }
+    grantedScopes: true, disabledCapabilities: true,
+    sharedClientsEndpoint: { select: { id: true } } } })
+  if (!row || receiving && row.sharedClientsEndpoint) throw new EmailTriggerReplyError()
   const scopes = Array.isArray(row.grantedScopes)
     ? row.grantedScopes.filter((value): value is string => typeof value === 'string') : []
   if (receiving && (['gmail.read', 'gmail.compose'] as const).some(capability =>

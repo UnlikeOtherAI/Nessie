@@ -38,7 +38,8 @@
   "boardSettings": {
     "title": "Definições do quadro",
     "text": [
-      "Abra um quadro e escolha <strong>Configurar</strong> → <strong>Definições do quadro…</strong>. Os separadores são <strong>Geral</strong>, <strong>Colunas</strong>, <strong>Observadores</strong>, <strong>Etiquetas</strong>, <strong>Tipos</strong> e <strong>Fontes ligadas</strong>. Em <strong>Geral</strong> pode mudar o nome do quadro e o seu ícone, e escolher <strong>Tornar predefinido</strong> para que seja o quadro em que o projeto abre."
+      "Abra um quadro e escolha <strong>Configurar</strong> → <strong>Definições do quadro…</strong>. Os separadores são <strong>Geral</strong>, <strong>Colunas</strong>, <strong>Observadores</strong>, <strong>Etiquetas</strong>, <strong>Tipos</strong> e <strong>Fontes ligadas</strong>. Em <strong>Geral</strong> pode mudar o nome do quadro e o seu ícone, e escolher <strong>Tornar predefinido</strong> para que seja o quadro em que o projeto abre.",
+      "Nas definições do quadro, abra a partilha e prima o botão de partilha. Na janela, escolha uma equipa a que pertença e conceda acesso de leitura ou edição. Repita para cada equipa. A tabela mostra todas as equipas com acesso. Só a equipa original pode alterar ou retirar o acesso na linha correspondente. As equipas destinatárias abrem o quadro em Projetos → Explorar todos os projetos."
     ]
   },
   "columns": {

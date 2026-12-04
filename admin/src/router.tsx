@@ -103,6 +103,7 @@ import {
   PolicyPage,
   ProjectDashboardPage,
   ProjectDirectoryPage,
+  SharedBoardPage,
   ProjectView,
   ProjectsIndexPage,
   PushCredentialsPage,
@@ -323,6 +324,7 @@ export const createAppRouter = (basename = '/') => createBrowserRouter([
       { path: '/projects/:projectId/docs/tables/import', element: lazyElement(TablesImportPage, 'detail') },
       { path: '/projects/:projectId/docs/tables/:tableId', element: lazyElement(TablePage, 'detail') },
       { path: '/projects/:projectId/docs/tables/:tableId/rows/:rowId', element: lazyElement(TableRowPage, 'detail') },
+      { path: '/projects/shared-boards/:shareId', element: lazyElement(SharedBoardPage, 'detail') },
       { path: '/projects/directory', element: lazyElement(ProjectDirectoryPage, 'list') },
       {
         path: '/projects/:projectId',

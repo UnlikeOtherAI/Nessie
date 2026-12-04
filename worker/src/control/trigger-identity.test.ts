@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import type { PrismaClient } from '@prisma/client'
+import type { HumanAuthorityAdmission, HumanAuthorityScope } from '@nessie/runtime'
 
 import { resolveTriggerExecutionOrigin } from './trigger-origin.js'
+import { assertTriggerRunAdmission } from './trigger-run-admission.js'
 
 /**
  * A fire has no session, so the creator's UOA identity has to travel with the
@@ -125,4 +128,93 @@ test('an internal event trigger\'s installer grants its fires nothing', () => {
   })
   assert.equal(origin.userId, null)
   assert.equal(origin.uoaIdentity, undefined)
+})
+
+// Private or team-wide (docs/standards/trigger-visibility.md). A private
+// trigger carries its owner on every type, so its fire acts as them whatever
+// woke it; a team-wide one carries nobody, and the person who armed it is its
+// payer only.
+test('a private trigger of any type fires as its owner', () => {
+  for (const triggerType of ['manual', 'webhook', 'event', 'scheduled', 'interval'] as const) {
+    const origin = resolveTriggerExecutionOrigin({
+      agent,
+      channelOrganizationId: ORG,
+      config: {
+        authorUserId: USER,
+        createdByUserId: USER,
+        launchOrigin: { organizationId: ORG, teamId: TEAM, userId: USER },
+      },
+      triggerType,
+    })
+    assert.equal(origin.userId, USER, triggerType)
+    assert.equal(origin.authorizer, undefined, triggerType)
+  }
+})
+
+test('a team-wide schedule fires as the agent, with its payer beside it and nobody to act as', () => {
+  const payer = { organizationId: ORG, teamId: TEAM, userId: USER }
+  for (const triggerType of ['scheduled', 'interval'] as const) {
+    const origin = resolveTriggerExecutionOrigin({
+      agent,
+      channelOrganizationId: ORG,
+      config: { authorUserId: USER, authorizerOrigin: payer, cron: '0 9 * * *' },
+      triggerType,
+    })
+    assert.equal(origin.userId, null, triggerType)
+    assert.equal(origin.uoaIdentity, undefined, triggerType)
+    assert.deepEqual(origin.authorizer, payer, triggerType)
+    assert.equal(origin.teamId, TEAM, triggerType)
+  }
+})
+
+test('a schedule that carries nobody and names no payer still does not run', () => {
+  assert.throws(() => resolveTriggerExecutionOrigin({
+    agent, channelOrganizationId: ORG, config: { authorUserId: USER, cron: '0 9 * * *' }, triggerType: 'scheduled',
+  }), /no authenticated launch origin/)
+  // A malformed payer is no payer.
+  assert.throws(() => resolveTriggerExecutionOrigin({
+    agent, channelOrganizationId: ORG, config: { authorizerOrigin: { userId: USER } }, triggerType: 'interval',
+  }), /no authenticated launch origin/)
+})
+
+test('a team-wide schedule whose payer armed it in another team does not run there', () => {
+  const elsewhere = '00000000-0000-4000-8000-0000000000b2'
+  assert.throws(() => resolveTriggerExecutionOrigin({
+    agent,
+    channelOrganizationId: ORG,
+    config: { authorizerOrigin: { organizationId: ORG, teamId: elsewhere, userId: USER } },
+    triggerType: 'scheduled',
+  }), /no longer matches its agent/)
+})
+
+test('hosted team-wide automation uses the payer for admission and runs as the agent', async () => {
+  const payer = { organizationId: ORG, teamId: TEAM, userId: USER, uoaIdentity: identity }
+  const prisma = {
+    thread: { findUnique: async () => ({ channelId: 'channel', channel: {
+      deletedAt: null, dashboardId: null, organizationId: ORG,
+    } }) },
+    agentBinding: { findFirst: async () => ({ id: 'binding' }) },
+    organization: { findUnique: async () => ({ externalOrgId: identity.organizationId }) },
+    team: { findFirst: async () => ({ id: TEAM }) },
+  } as unknown as PrismaClient
+  const admit: HumanAuthorityAdmission = Object.assign(async (scope: HumanAuthorityScope) => {
+    assert.deepEqual(scope, payer)
+    return { status: 'allowed' as const, recheckBy: null, entitlements: {
+      kind: 'uoa' as const, organizationId: ORG, organizationRole: 'admin',
+      teamIds: [TEAM], teamRoles: { [TEAM]: 'member' }, userId: USER,
+    } }
+  }, { prepare: async () => assert.fail('Unexpected prepared admission'),
+    consume: async () => assert.fail('Unexpected receipt consumption') })
+
+  for (const triggerType of ['scheduled', 'interval', 'webhook', 'event'] as const) {
+    const input = { agent: { ...agent, agentKind: 'shared' as const }, agentId: 'agent',
+      config: { authorizerOrigin: payer }, targetChannelId: 'channel', targetThreadId: 'thread', triggerType }
+    const { executionOrigin } = await assertTriggerRunAdmission(prisma, input, admit)
+    assert.equal(executionOrigin.userId, null, triggerType)
+    assert.equal(executionOrigin.uoaIdentity, undefined, triggerType)
+    assert.deepEqual(executionOrigin.authorizer, payer)
+    const deny = Object.assign(async () => ({ status: 'denied' as const, interactionRequired: true }),
+      { prepare: admit.prepare, consume: admit.consume })
+    await assert.rejects(() => assertTriggerRunAdmission(prisma, input, deny), /can no longer authorize it/)
+  }
 })

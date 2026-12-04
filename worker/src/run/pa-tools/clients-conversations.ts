@@ -51,7 +51,8 @@ const AttachmentsSchema = z.array(CommsMessageAttachmentSchema)
 
 const PROVIDER_NAMES = {
   facebook: 'Facebook', instagram: 'Instagram', whatsapp: 'WhatsApp', sms: 'SMS', email: 'Email', web: 'Website chat',
-} as const
+  apple_business: 'Apple Messages for Business',
+} as const satisfies Record<AgentClientChannel['provider'], string>
 
 const STATE_WORDS: Readonly<Record<CommsConversationState, string>> = {
   needs_reply: 'needs a reply',

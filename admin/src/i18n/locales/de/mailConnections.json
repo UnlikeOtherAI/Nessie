@@ -96,7 +96,12 @@
     "evidenceLine": "Nachweise: {{evidence}}",
     "evidenceEntry": "{{source}} {{score}}{{trusted}}",
     "trusted": "vertrauenswürdig",
-    "noEvidence": "keine"
+    "noEvidence": "keine",
+    "existingAssistant": "Dein persönlicher Assistent kann es bereits nutzen, sofern du das unter „Agents mit Zugriff“ nicht abgeschaltet hast.",
+    "adoptLead": "Du hast diese Adresse für Kunden verbunden.",
+    "adoptHelp": "Nutze sie auch als dein privates Postfach, mit dem Passwort, das Nessie bereits hat. Dein persönlicher Assistent kann dann darin arbeiten, und ihr Kanal in Kunden bleibt, wie er ist.",
+    "adoptAction": "Als mein privates Postfach nutzen",
+    "adoptFailed": "Diese Adresse konnte nicht als dein privates Postfach hinzugefügt werden. Versuche es erneut."
   },
   "panel": {
     "teamTitle": "Gemeinsame Postfächer",
@@ -271,5 +276,27 @@
     "draftUnavailable": "Dieser Entwurf des Anbieters kann nicht aktualisiert werden.",
     "chooseSendAction": "Wählen Sie eine Sendeaktion für das Postfach aus.",
     "undoUnavailable": "Dieser Versand kann nicht rückgängig gemacht werden."
+  },
+  "edit": {
+    "button": "Bearbeiten",
+    "title": "E-Mail-Konto bearbeiten",
+    "help": "Ändere den Namen, das Passwort oder die Mailserver. Nessie prüft neue Anmeldedaten, bevor sie gespeichert werden.",
+    "passwordKeep": "Leer lassen, um das aktuelle Passwort zu behalten",
+    "failed": "Diese Einstellungen konnten nicht gespeichert werden.",
+    "loadFailed": "Dieses E-Mail-Konto konnte nicht geladen werden.",
+    "passwordForServer": "Gib das Passwort ein, um dieses Postfach auf einen anderen Mailserver umzustellen.",
+    "passwordRequired": "Gib das Passwort des Postfachs ein, um diese Einstellungen zu speichern.",
+    "credentialsRejected": "Der Mailserver hat diesen Benutzernamen und dieses Passwort nicht akzeptiert.",
+    "incomingFailed": "Nessie konnte keine Verbindung zum Posteingangsserver herstellen. Prüfe Adresse, Port und Sicherheit.",
+    "outgoingFailed": "Nessie konnte keine Verbindung zum Postausgangsserver herstellen. Prüfe Adresse, Port und Sicherheit.",
+    "serversFailed": "Nessie konnte keine Verbindung zu diesen Mailservern herstellen. Prüfe Adressen, Ports und Sicherheit.",
+    "invalidPort": "Gib einen Port zwischen 1 und 65535 ein.",
+    "serverRequired": "Gib die Adresse beider Mailserver ein.",
+    "changedMeanwhile": "Dieses E-Mail-Konto wurde während der Bearbeitung geändert. Schließe das Fenster und öffne „Bearbeiten“ erneut.",
+    "serversLocked": "Nur ein Inhaber oder Administrator kann die Mailserver oder den Benutzernamen dieses gemeinsamen Postfachs ändern.",
+    "usernameFixed": "Dieses Postfach meldet sich mit seiner eigenen Adresse an, auf Mailservern seiner eigenen Domain.",
+    "encryptedOnly": "Es werden nur verschlüsselte TLS- oder STARTTLS-Verbindungen unterstützt. Bei einem geänderten Mailserver probiert Nessie die üblichen Ports, sofern du keinen anderen eingibst.",
+    "providerServers": "Dieses Postfach meldet sich mit seiner eigenen Adresse an, auf den Mailservern seines Anbieters.",
+    "tooManyChecks": "Nessie hat die Anmeldung dieses Postfachs zu oft geprüft. Versuche es in ein paar Minuten erneut."
   }
 }

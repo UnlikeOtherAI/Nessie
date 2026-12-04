@@ -199,6 +199,7 @@ export const loadRunContext = async (
         : false,
       triggerId: run.triggerId,
       triggerDeliveryId: run.triggerDeliveryId,
+      ticketWorkId: run.ticketWorkId,
       principalUserId: run.principalUserId,
       threadId: run.thread.id,
       createdAt: run.createdAt,

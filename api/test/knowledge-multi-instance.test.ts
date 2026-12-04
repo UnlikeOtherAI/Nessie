@@ -1,3 +1,4 @@
+import { once } from 'node:events'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
@@ -344,20 +345,30 @@ dbTest('two replicas share one page: ops cross, presence re-announces, the cache
 
     // ── 2b: B's collector asks, A's pane answers, B's snapshot holds it ──
     // A's pane answers every request it hears, as a browser does.
-    const collectOnB = (pageId: string, then?: () => Promise<void>) => collectCollabPresence({
-      resourceId: pageId,
-      requestFrom: `snapshot:${randomUUID()}`,
-      windowMs: 1_500,
-      publishRequest: async () => {
-        await requestCollabPresence(instanceB!.presence, { organizationId, resourceId: pageId, fromClientId: 'b-collector' })
-        await then?.()
-      },
-      subscribe: (onEvent) => instanceB!.lane.subscribeDocumentEvents(pageId, (document) => {
-        onEvent({ event: document.event, data: document.data })
-      }),
-    })
+    const collectOnB = async (pageId: string, lastEvent: string, then: () => Promise<void>) => {
+      let received!: () => void
+      const delivery = new Promise<void>(resolve => { received = resolve })
+      return collectCollabPresence({
+        resourceId: pageId,
+        requestFrom: `snapshot:${randomUUID()}`,
+        sleep: async () => {
+          const timeout = AbortSignal.timeout(5_000)
+          await Promise.race([delivery, once(timeout, 'abort').then(() => {
+            throw new Error(`No ${lastEvent} delivered to replica B`)
+          })])
+        },
+        publishRequest: async () => {
+          await requestCollabPresence(instanceB!.presence, { organizationId, resourceId: pageId, fromClientId: 'b-collector' })
+          await then()
+        },
+        subscribe: onEvent => instanceB!.lane.subscribeDocumentEvents(pageId, document => {
+          onEvent({ event: document.event, data: document.data })
+          if (document.event === lastEvent) received()
+        }),
+      })
+    }
     instanceA.written.length = 0
-    const answered = await collectOnB(page.id, async () => {
+    const answered = await collectOnB(page.id, 'collab.presence', async () => {
       await waitForFrame(instanceA!.written, 'collab.presence.request')
       await publishOnA('a-pane')
     })
@@ -366,7 +377,7 @@ dbTest('two replicas share one page: ops cross, presence re-announces, the cache
 
     // ── 2c: a leave published on A removes the client from B's collector ─
     instanceA.written.length = 0
-    const left = await collectOnB(page.id, async () => {
+    const left = await collectOnB(page.id, 'collab.presence.leave', async () => {
       await waitForFrame(instanceA!.written, 'collab.presence.request')
       await publishOnA('a-pane')
       await publishCollabPresenceLeave(instanceA!.presence, {
@@ -380,7 +391,7 @@ dbTest('two replicas share one page: ops cross, presence re-announces, the cache
       organizationId, spaceId: space.id, projectId: project.id, title: 'Shared prose',
       body: '<h1>Pricing</h1><p>Four.</p>', authorId: userId, authorType: 'user', createdBy: userId,
     })
-    const prose = await collectOnB(documentPage.id, async () => {
+    const prose = await collectOnB(documentPage.id, 'collab.presence', async () => {
       await publishCollabPresence(instanceA!.presence, {
         organizationId, resourceId: documentPage.id, surface: 'document', participant, canWrite: true,
         frame: {

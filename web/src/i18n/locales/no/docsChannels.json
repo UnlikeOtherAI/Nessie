@@ -85,6 +85,7 @@
       "For en teamkanal åpnes adressens innstillinger deretter på <strong>Del med</strong> og teamets navn. Fullfør der, som beskrevet i <share>Del en kanal med teamet ditt</share>."
     ],
     "after": [
+      "Åpne handlinger for innkommende e-post i postboksinnstillingene, og velg agentene som skal få nye meldinger. Åpne samtalen i Kunder og ta den over hvis du vil svare selv.",
       "På e-post utarbeider en agent svar, og en person trykker alltid på Send.",
       "Hvis det finnes teampostbokser du kan legge til, vises de under <strong>Postboks</strong> når du velger <strong>Team</strong>. Velg en og trykk <strong>Legg til postboks</strong>, eller trykk <strong>Legg til e-postadresse</strong> for å koble til en ny.",
       "En teampostboks lagt til på den måten starter som <strong>Kun lesing</strong>. Når ingenting annet svarer fra den adressen lenger, fyller du inn <strong>Start å sende fra Nessie</strong> og trykker på <strong>Aktiver sending</strong>. Under <strong>Leser innkommende post som</strong> velger du noen som blir på teamet; Nessie leser postboksen med vedkommendes tilgang.",
@@ -238,7 +239,9 @@
       "WhatsApp-svar er tilgjengelige i 24 timer etter kundens siste melding. På Facebook og Instagram sjekker du <strong>Svar</strong> på kanalsiden. Der ser du når personer i teamet ditt kan svare, i opptil sju dager.",
       "En agent for chat på nettsiden leser bare mappene du valgte, uansett hva den ellers kan se andre steder.",
       "En agent sender høyst 8 automatiske svar i timen og 30 per dag til én samtale.",
-      "En e-postadresse du kobler til som <strong>Personlig</strong>, forblir din egen post, merket med <strong>Bare deg</strong>. Den blir en teamkanal bare hvis du deler den."
+      "En e-postadresse du kobler til som <strong>Personlig</strong>, forblir din egen post, merket med <strong>Bare deg</strong>. Den blir en teamkanal bare hvis du deler den.",
+      "For å gi en e-postadresse nytt navn eller nytt passord velger du <strong>Åpne postboksinnstillinger</strong> eller åpner kanalen dens og trykker på <strong>Rediger</strong>. Ingenting kobles fra, og alt som er satt opp for adressen, blir som det er.",
+      "En adresse du bare har koblet til for Clients, kan også bli din private postkasse. Skriv den inn i <strong>Koble til e-post</strong> og velg <strong>Bruk som min private postkasse</strong>. Nessie bruker passordet det allerede har, og kanalen i Clients forblir som den er."
     ]
   },
   "recovery": {

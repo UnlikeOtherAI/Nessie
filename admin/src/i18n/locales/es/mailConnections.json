@@ -96,7 +96,12 @@
     "evidenceLine": "Evidencias: {{evidence}}",
     "evidenceEntry": "{{source}} {{score}}{{trusted}}",
     "trusted": "de confianza",
-    "noEvidence": "ninguna"
+    "noEvidence": "ninguna",
+    "existingAssistant": "Tu asistente personal ya puede usarla, salvo que lo hayas desactivado en Agentes con acceso.",
+    "adoptLead": "Conectaste esta dirección para Clientes.",
+    "adoptHelp": "Úsala también como tu buzón privado, con la contraseña que Nessie ya tiene. Tu asistente personal podrá trabajar en él, y su canal en Clientes se queda como está.",
+    "adoptAction": "Usar como mi buzón privado",
+    "adoptFailed": "No se pudo añadir esta dirección como tu buzón privado. Inténtalo de nuevo."
   },
   "panel": {
     "teamTitle": "Buzones compartidos",
@@ -271,5 +276,27 @@
     "draftUnavailable": "Este borrador del proveedor no se puede actualizar.",
     "chooseSendAction": "Selecciona una acción de envío del buzón.",
     "undoUnavailable": "Este envío no se puede deshacer."
+  },
+  "edit": {
+    "button": "Editar",
+    "title": "Editar cuenta de correo",
+    "help": "Cambia el nombre, la contraseña o los servidores de correo. Nessie comprueba los nuevos datos de acceso antes de guardarlos.",
+    "passwordKeep": "Déjalo vacío para conservar la contraseña actual",
+    "failed": "No se pudieron guardar estos ajustes.",
+    "loadFailed": "No se pudo cargar esta cuenta de correo.",
+    "passwordForServer": "Introduce la contraseña para mover este buzón a otro servidor de correo.",
+    "passwordRequired": "Introduce la contraseña del buzón para guardar estos ajustes.",
+    "credentialsRejected": "El servidor de correo no aceptó este nombre de usuario y contraseña.",
+    "incomingFailed": "Nessie no pudo conectar con el servidor de correo entrante. Comprueba su dirección, puerto y seguridad.",
+    "outgoingFailed": "Nessie no pudo conectar con el servidor de correo saliente. Comprueba su dirección, puerto y seguridad.",
+    "serversFailed": "Nessie no pudo conectar con estos servidores de correo. Comprueba sus direcciones, puertos y seguridad.",
+    "invalidPort": "Introduce un puerto entre 1 y 65535.",
+    "serverRequired": "Introduce la dirección de cada servidor de correo.",
+    "changedMeanwhile": "Esta cuenta de correo ha cambiado mientras la editabas. Cierra esta ventana y vuelve a abrir Editar.",
+    "serversLocked": "Solo un propietario o administrador puede cambiar los servidores de correo o el nombre de usuario de este buzón compartido.",
+    "usernameFixed": "Este buzón inicia sesión con su propia dirección, en servidores de correo de su propio dominio.",
+    "encryptedOnly": "Solo se admiten conexiones TLS o STARTTLS cifradas. En un servidor de correo que cambies, Nessie prueba los puertos estándar salvo que escribas otro.",
+    "providerServers": "Este buzón inicia sesión con su propia dirección, en los servidores de correo de su proveedor.",
+    "tooManyChecks": "Nessie ha comprobado demasiadas veces el inicio de sesión de este buzón. Vuelve a intentarlo en unos minutos."
   }
 }

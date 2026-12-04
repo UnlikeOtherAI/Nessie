@@ -20,19 +20,25 @@ export const reattemptTicketWorkDelivery = async (
     payload: unknown
     retryCount: number
     reuseDeliveryId: string
+    retryLeaseUntil?: Date
     triggerId: string
   },
   humanAuthorityAdmission?: HumanAuthorityAdmission,
 ): Promise<void> => {
   const parsed = TicketTriggerDeliveryPayloadSchema.safeParse(input.payload)
-  const retry = { reuseDeliveryId: input.reuseDeliveryId, retryCount: input.retryCount }
+  const retry = {
+    reuseDeliveryId: input.reuseDeliveryId, retryCount: input.retryCount, retryLeaseUntil: input.retryLeaseUntil,
+  }
   // Before question IDs were retained, a failed question delivery could not identify what to wake for.
   if (!parsed.success && input.payload && typeof input.payload === 'object' && 'eventType' in input.payload
     && input.payload.eventType === 'session' && 'session' in input.payload && input.payload.session
     && typeof input.payload.session === 'object' && 'status' in input.payload.session
     && input.payload.session.status === 'working' && !('questionId' in input.payload.session)) {
     await prisma.agentTriggerDelivery.updateMany({
-      where: { id: input.reuseDeliveryId, triggerId: input.triggerId, status: 'failed' },
+      where: {
+        id: input.reuseDeliveryId, triggerId: input.triggerId, status: 'failed',
+        ...(input.retryLeaseUntil ? { nextRetryAt: input.retryLeaseUntil } : {}),
+      },
       data: { status: 'skipped', errorMessage: 'no_longer_applies', nextRetryAt: null },
     })
     return
@@ -50,7 +56,7 @@ export const reattemptTicketWorkDelivery = async (
   if (parsed.success && parsed.data.eventType === 'quiet' && parsed.data.workId) {
     // The old automatic quiet timer has been replaced by agent reminders.
     await prisma.agentTriggerDelivery.updateMany({
-      where: { id: input.reuseDeliveryId, status: 'failed' },
+      where: { id: input.reuseDeliveryId, status: 'failed', nextRetryAt: input.retryLeaseUntil },
       data: { status: 'skipped', errorMessage: 'no_longer_applies', nextRetryAt: null },
     })
     return

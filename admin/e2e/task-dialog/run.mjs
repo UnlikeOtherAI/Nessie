@@ -34,6 +34,7 @@ const SHOTS = process.env.NESSIE_TASK_DIALOG_ARTIFACTS_DIR ?? resolve(REPO_ROOT,
 const captureBaseline = process.argv.includes('--before')
 const validationOnly = process.argv.includes('--validation-only')
 const pickupOnly = process.argv.includes('--pickup-only')
+const inactiveRulesOnly = process.argv.includes('--inactive-rules-only')
 const shot = (name) => resolve(SHOTS, name)
 
 // A 320×180 gradient PNG, so a resolved description image is visibly an image.
@@ -292,11 +293,66 @@ const assertDetails = async (page) => {
   return dialog
 }
 
+const assertInactiveAssignmentRules = async (context) => {
+  for (const [state, reason, pickup] of [
+    ['rule-paused', 'Paused', false], ['rule-removed', 'Trigger removed', false],
+    ['rule-error', 'Error', true], ['rule-reauthorize', 'Needs reauthorisation', true],
+  ]) {
+    const label = `Review checkout on assignment · ${reason}`
+    const ticketPage = await open(context, `scenario=details&work=${state}`)
+    const ticket = ticketPage.getByRole('dialog', { name: 'Task details' })
+    const boardPage = await open(context, `scenario=card&work=${state}`)
+    const listPage = await open(context, `scenario=list&work=${state}`)
+    const card = boardPage.locator('[data-kanban-card]').filter({ hasText: 'Speed up checkout for large carts' })
+    const row = listPage.locator('[data-board-list-item]').filter({ hasText: 'Speed up checkout for large carts' })
+    for (const [surfaceName, surface] of [['ticket', ticket], ['board card', card], ['list row', row]]) {
+      const rule = surface.getByText(label, { exact: true })
+      await rule.waitFor({ timeout: 10_000 }).catch((error) => {
+        throw new Error(`${state}: ${surfaceName} must show ${label}`, { cause: error })
+      })
+      const icon = rule.locator('xpath=preceding-sibling::*[1]')
+      assert.equal(await icon.getAttribute('data-icon'), 'xmark')
+      assert.equal(await icon.getAttribute('aria-hidden'), 'true')
+      assert.match(await icon.getAttribute('class'), /--danger-text/)
+    }
+    for (const siblings of [
+      boardPage.locator('[data-kanban-card]').filter({ hasText: 'Sibling without an assignment rule' }),
+      listPage.locator('[data-board-list-item]').filter({ hasText: 'Sibling without an assignment rule' }),
+    ]) {
+      await siblings.waitFor()
+      assert.equal(await siblings.getByTestId('inactive-assignment-rule').count(), 0)
+    }
+    if (pickup) {
+      await boardPage.getByTestId('column-starts-work').getByLabel(
+        `Review checkout in To do · ${reason}`, { exact: true },
+      ).waitFor()
+    }
+    await ticket.locator('#task-assignee').getByText('Perf agent', { exact: true }).waitFor()
+    await card.getByText('Perf agent', { exact: true }).waitFor()
+    await row.getByText('Perf agent', { exact: true }).waitFor()
+    await listPage.setViewportSize({ width: 390, height: 844 })
+    await row.getByText(label, { exact: true }).waitFor()
+    assert.equal(await ticket.getByTestId('ticket-work-chip').count(), 0)
+    assert.equal(await boardPage.getByTestId('ticket-work-card-dot').count(), 0)
+    await ticketPage.close()
+    await boardPage.close()
+    await listPage.close()
+  }
+}
+
 const admin = captureBaseline ? null : await startAdmin()
 const browser = await launchBrowser()
 const run = async () => {
+  if (inactiveRulesOnly) {
+    const context = await browser.newContext({ viewport: { height: 1100, width: 1440 } })
+    await routeBytes(context)
+    await assertInactiveAssignmentRules(context)
+    console.log('Inactive assignment and pickup rule proofs passed on the ticket and board')
+    return
+  }
   if (!captureBaseline && !validationOnly) await runPickupProofs({ browser, calls, open, routeBytes })
   if (pickupOnly) return
+  await mkdir(SHOTS, { recursive: true })
   if (!validationOnly) await runDetailsProofs({ browser, calls, open, routeBytes, settled, shot,
     failNextDocument: () => { uploads.documentFail = true } })
   const desktop = await browser.newContext({ viewport: { height: 1100, width: 1440 } })
@@ -807,6 +863,8 @@ const run = async () => {
     await skip.screenshot({ path: shot('16-work-skipped.png') })
     await page.close()
 
+    await assertInactiveAssignmentRules(desktop)
+
     for (const [state, status, label] of [
       ['active', 'active', 'Perf agent · working'],
       ['stopped', 'failed', 'Perf agent · stopped — its wakes are used up'],
@@ -1096,9 +1154,8 @@ const run = async () => {
 }
 try {
   if (pickupOnly && (captureBaseline || validationOnly)) throw new Error('--pickup-only requires the recovery fixture')
-  await mkdir(SHOTS, { recursive: true })
   await run()
-  console.log(`Task dialog proofs passed: ${SHOTS}`)
+  if (!inactiveRulesOnly) console.log(`Task dialog proofs passed: ${SHOTS}`)
 } finally {
   await browser.close()
   await stopProcess(admin)

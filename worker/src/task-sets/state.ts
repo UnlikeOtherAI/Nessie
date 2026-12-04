@@ -13,7 +13,9 @@ export const changeTaskSetHealth = async (
   input: TaskSetHealthChange,
 ): Promise<void> => prisma.$transaction((tx) => changeTaskSetHealthInTransaction(tx, id, input))
 
-type TaskSetHealthChange = { reason: string; waiting?: boolean; offline?: boolean; now?: Date; delayMs?: number }
+type TaskSetHealthChange = {
+  reason: string; waiting?: boolean; offline?: boolean; now?: Date; delayMs?: number; expectedRevision?: number
+}
 
 export const changeTaskSetHealthInTransaction = async (
   tx: Prisma.TransactionClient, id: string, input: TaskSetHealthChange,
@@ -22,6 +24,7 @@ export const changeTaskSetHealthInTransaction = async (
   const delayMs = input.delayMs ?? 30_000
     await lockTaskSet(tx, id)
     const set = await tx.taskSet.findUniqueOrThrow({ where: { id } })
+    if (input.expectedRevision !== undefined && input.expectedRevision !== set.revision) return
     if (['paused', 'cancelled', 'completed'].includes(set.status)) return
     const offlineSince = input.offline ? set.offlineSince ?? now : null
     const prolonged = offlineSince !== null && now.getTime() - offlineSince.getTime() >= 30 * 60_000

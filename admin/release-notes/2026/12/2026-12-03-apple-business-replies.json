@@ -1,0 +1,5 @@
+{
+  "schema": 1,
+  "title": "Review replies to Apple business conversations",
+  "changes": ["Teams with a configured Apple Messages for Business account can answer customers in Clients or prepare a reply for review in the Outbox."]
+}

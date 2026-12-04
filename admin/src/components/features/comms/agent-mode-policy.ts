@@ -5,7 +5,7 @@ const EMAIL_MODES = EmailCommsAgentModeSchema.options
 
 /** Ordinary email prepares drafts; Share answer authorizes only its exact customer reply. */
 export const commsAgentModeOptions = (provider: Provider): readonly CommsAgentMode[] =>
-  provider === 'email' ? EMAIL_MODES : CommsAgentModeSchema.options
+  provider === 'apple_business' ? ['read', 'on_request'] : provider === 'email' ? EMAIL_MODES : CommsAgentModeSchema.options
 
 /** A legacy value is presented honestly without changing its stored row. */
 export const presentedCommsAgentMode = (provider: Provider, mode: CommsAgentMode): CommsAgentMode =>

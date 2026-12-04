@@ -40,6 +40,8 @@
     "done": "Terminés"
   },
   "detail": {
+    "privateManualStart": "Démarrage manuel privé",
+    "privateManualStartDescription": "Vous seul pouvez voir cette confirmation de démarrage dans cette équipe.",
     "takeOverOwner": "Cette planification appartient à une autre personne. Reprenez-la explicitement pour l’exécuter en votre nom.",
     "takeOverTeam": "Votre équipe active n’est pas celle dans laquelle cette planification a été créée. Revenez à cette équipe pour la réautoriser, ou reprenez-la ici.",
     "back": "Retour aux déclencheurs",
@@ -66,6 +68,10 @@
     "stopped": "Cette planification s’est arrêtée",
     "takeOver": "Reprendre et réautoriser",
     "fired": "Déclencheur activé : l’exécution apparaît ci-dessous dans les livraisons récentes.",
+    "ticketTriggerRemoved": "Déclencheur supprimé",
+    "noAssignmentTrigger": "Aucun déclencheur n’était configuré pour cette attribution.",
+    "ticketStartQueued": "Le démarrage du ticket est en attente.",
+    "deleteTicketWarning": "L’automatisation des tickets s’arrête et l’historique du travail est conservé.",
     "deleteWarning": "La suppression est définitive. Un déclencheur avec un historique de livraisons ne peut pas être supprimé ; mettez-le en pause.",
     "deleteTitle": "Supprimer ce déclencheur ?",
     "backToAutomations": "Retour aux automatisations"
@@ -998,6 +1004,13 @@
       }
     }
   },
+  "managedSource": {
+    "title": "Sources connectées",
+    "guestBooking": "Réservation des invités",
+    "responder": "Agent de réponse dans Clients",
+    "service": "Demande de service dans Clients",
+    "inbound": "E-mail entrant de l’agent"
+  },
   "emailReceived": {
     "readAccessRequired": "Cet agent a besoin d’un accès en lecture à la boîte et des outils de messagerie activés pour examiner les nouveaux e-mails.",
     "openAccountAccess": "Ouvrir l’accès au compte",
@@ -1085,5 +1098,15 @@
     "setup": "Dans Sentry, créez une intégration interne et abonnez-vous aux webhooks de problèmes (issue). Pour chaque événement, ajoutez les webhooks d’erreurs (error). Collez cette URL dans l’intégration.",
     "invalid": "Choisissez une organisation, un projet, un tableau, un type de ticket et une épopée pour chaque projet Sentry.",
     "secretRequired": "Saisissez le secret client Sentry."
+  },
+  "visibility": {
+    "label": "À qui il est destiné",
+    "private": "Privé",
+    "team": "Pour toute l’équipe",
+    "privateHelp": "Vous seul voyez ce déclencheur. Il s’exécute en votre nom : l’agent peut donc utiliser les fichiers et les comptes connectés auxquels vous avez accès.",
+    "teamHelp": "Toutes les personnes qui peuvent utiliser cet agent voient ce déclencheur. Les exécutions automatiques utilisent les droits de l’agent dans cette équipe. Si vous cliquez sur Exécuter, vos droits s’appliquent.",
+    "privateTitle": "Vous seul voyez ce déclencheur, et il s’exécute avec votre accès",
+    "privateFact": "Privé. Vous seul le voyez, et il s’exécute avec votre accès aux fichiers et aux comptes connectés.",
+    "teamFact": "Pour toute l’équipe. Toutes les personnes qui peuvent utiliser cet agent voient le déclencheur. Les exécutions automatiques utilisent les droits de l’agent."
   }
 }

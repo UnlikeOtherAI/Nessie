@@ -1,8 +1,10 @@
+import { lockTriggerLaunchRevision, StaleTriggerLaunchError } from '@nessie/db'
 import { randomUUID } from 'node:crypto'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { buildTriggerPrompt } from '@nessie/runtime'
 import {
   createSystemAuthoredMessage,
+  EXPLICIT_START_DELIVERY,
   prepareScheduledAgentTodoTrigger,
 } from '@nessie/team-admin'
 import {
@@ -58,7 +60,7 @@ export const dispatchAgentTrigger = async (
 
   const loadTrigger = () =>
     prisma.agentTrigger.findUnique({
-      where: { id: input.triggerId },
+      where: { id: input.triggerId, deliveries: { none: { source: EXPLICIT_START_DELIVERY } } },
       include: {
         agent: {
           select: {
@@ -229,6 +231,7 @@ export const dispatchAgentTrigger = async (
 
   try {
     const result = await dispatchTransaction(async (tx) => {
+      await lockTriggerLaunchRevision(tx, trigger.id, trigger.launchRevision)
       const delivery = await tx.agentTriggerDelivery.create({
         data: {
           payload: normalizedPayload,
@@ -363,6 +366,7 @@ export const dispatchAgentTrigger = async (
       trigger: mapTriggerRecord(trigger),
     }
   } catch (error) {
+    if (error instanceof StaleTriggerLaunchError) return { kind: 'rejected', reason: 'trigger_paused' }
     if (input.transaction) throw error
     if (
       dedupeKey &&
@@ -396,6 +400,7 @@ export const dispatchAgentTrigger = async (
     // sp-webhook: persist a retryable failed delivery so the worker retry poller
     // can re-attempt with backoff, then surface the error to the caller.
     await recordTriggerDeliveryFailure(prisma, {
+      launchRevision: trigger.launchRevision,
       dedupeKey,
       error,
       payload: normalizedPayload,

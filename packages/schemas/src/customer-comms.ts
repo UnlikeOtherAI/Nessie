@@ -102,6 +102,12 @@ export const CommsEndpointSchema = z.object({
   canReply: z.boolean(),
   canSync: z.boolean(),
   canManage: z.boolean(),
+  /**
+   * The viewer may open **Edit** on this channel's IMAP/SMTP mailbox: the
+   * mailbox's own rule, which is not `canManage`. False for a Google or
+   * Microsoft channel, which has no stored sign-in to edit.
+   */
+  canEditMailbox: z.boolean().default(false),
   historyComplete: z.boolean(),
   historyTruncated: z.boolean(),
   activatedAt: z.string().datetime().nullable(),

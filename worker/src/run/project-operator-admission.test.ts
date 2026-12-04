@@ -264,11 +264,13 @@ test('standing work and account discovery run only on a live person\'s turn, on 
   const live = ['workflow_create', 'workflow_update', 'workflow_install', 'workflow_trigger_create', 'workflow_run',
     'ticket_board_column_create', 'ticket_board_column_update', 'kb_space_create', 'account_connections_list',
     'kelpie_browsers', 'kelpie_browser', 'kelpie_collect', 'kelpie_job',
-      'email_account_actions_set', 'email_account_clients_access', 'email_account_sync_settings', 'project_delete',
+      'email_account_actions_set', 'email_account_clients_access', 'email_account_sync_settings',
+      'email_account_update', 'project_delete',
       'member_guidance_add',
       'clients_service_configure', 'clients_crm_record_write', 'clients_crm_schema_write',
       'clients_crm_watch', 'clients_crm_profile_read', 'clients_crm_profile_write',
-      'clients_outreach_manage', 'clients_template_manage',
+      'clients_outreach_manage', 'clients_template_manage', 'clients_email_account_manage',
+      'clients_workspace_read', 'clients_workspace_change',
       'email_trigger_setup_read', 'email_trigger_setup',
       'email_trigger_reply_permission_read', 'email_trigger_reply_permission_request', 'email_trigger_reply_permission_revoke']
   assert.deepEqual(

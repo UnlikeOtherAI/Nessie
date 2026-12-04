@@ -38,7 +38,8 @@
   "boardSettings": {
     "title": "Tábla beállításai",
     "text": [
-      "Nyisson meg egy táblát, és válassza a <strong>Konfigurálás</strong> → <strong>Tábla beállításai…</strong> menüpontot. A lapjai: <strong>Általános</strong>, <strong>Oszlopok</strong>, <strong>Figyelők</strong>, <strong>Címkék</strong>, <strong>Típusok</strong> és <strong>Csatlakoztatott források</strong>. Az <strong>Általános</strong> lapon átnevezheti a táblát, megváltoztathatja az ikonját, és az <strong>Alapértelmezetté tétel</strong> gombbal azt állíthatja be, amelyen a projekt megnyílik."
+      "Nyisson meg egy táblát, és válassza a <strong>Konfigurálás</strong> → <strong>Tábla beállításai…</strong> menüpontot. A lapjai: <strong>Általános</strong>, <strong>Oszlopok</strong>, <strong>Figyelők</strong>, <strong>Címkék</strong>, <strong>Típusok</strong> és <strong>Csatlakoztatott források</strong>. Az <strong>Általános</strong> lapon átnevezheti a táblát, megváltoztathatja az ikonját, és az <strong>Alapértelmezetté tétel</strong> gombbal azt állíthatja be, amelyen a projekt megnyílik.",
+      "A tábla beállításaiban nyissa meg a Megosztás lapot, és kattintson a megosztás gombjára. Az ablakban válasszon egy csapatot, amelynek tagja, és adjon megtekintési vagy szerkesztési jogot. Ismételje meg minden csapatnál. A táblázatban minden hozzáféréssel rendelkező csapat külön sorban szerepel. Csak az eredeti csapat módosíthatja vagy vonhatja vissza a hozzáférést az adott sorban. A fogadó csapatok a Projektek → Összes projekt böngészése alatt nyithatják meg a táblát."
     ]
   },
   "columns": {

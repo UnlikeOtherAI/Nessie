@@ -3,6 +3,7 @@ import test from 'node:test'
 import { randomUUID } from 'node:crypto'
 import { Prisma, PrismaClient } from '@prisma/client'
 import { AGENT_DESIGNER_BLUEPRINT, AGENT_DESIGNER_SLUG, mailAutomationSettings, mailSyncSettings } from '@nessie/team-admin'
+import { deleteAgentTrigger, getAgentTrigger } from '@nessie/team-admin'
 import { AuthorizedActionContextSchema, globalAgentHomeKey, TriggerEventDispatchJobPayloadSchema } from '@nessie/schemas'
 import { dispatchMailboxArrival } from '../../src/control/mailbox-arrivals.js'
 import { dispatchEventTriggers } from '../../src/control/trigger-events.js'
@@ -18,28 +19,40 @@ import { prepareLocalFixtureActor } from '../../test-harness/local-human-authori
 
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
 
-databaseTest('shared incoming actions wake their granted agent once and recheck revoked grants and manager authority', async (t) => {
+databaseTest('shared incoming actions wake each granted agent once and recheck revoked grants and manager authority', async (t) => {
   const prisma = new PrismaClient()
   const org = await prisma.organization.create({ data: { name: `mail-routing-${randomUUID()}` } })
   const user = await prisma.user.create({ data: { email: `${randomUUID()}@example.test`, displayName: 'Mail manager' } })
+  const manager = await prisma.user.create({ data: { email: `${randomUUID()}@example.test`, displayName: 'Other manager' } })
   t.after(async () => {
     await prisma.$executeRaw(Prisma.sql`DELETE FROM queue_jobs
       WHERE payload->'actorContext'->'tenant'->>'organizationId' = ${org.id}
         OR payload->>'organizationId' = ${org.id}`)
     await prisma.organization.delete({ where: { id: org.id } })
-    await prisma.user.delete({ where: { id: user.id } })
+    await prisma.user.deleteMany({ where: { id: { in: [user.id, manager.id] } } })
     await prisma.$disconnect()
   })
   await prisma.organizationMember.create({ data: { organizationId: org.id, userId: user.id, role: 'admin' } })
+  await prisma.organizationMember.create({ data: { organizationId: org.id, userId: manager.id, role: 'admin' } })
   const project = await prisma.project.create({ data: { organizationId: org.id, name: 'Mail' } })
   const team = await prisma.team.create({ data: { projectId: project.id, name: 'Mail' } })
   await prisma.teamMember.create({ data: { teamId: team.id, userId: user.id } })
+  await prisma.teamMember.create({ data: { teamId: team.id, userId: manager.id } })
   const agent = await prisma.agent.create({ data: { name: 'Incoming reader', organizationId: org.id,
     teamId: team.id, ownerUserId: user.id, visibility: 'team', toolPolicy: { mailbox_read: true } } })
+  const second = await prisma.agent.create({ data: { name: 'Second reader', organizationId: org.id,
+    teamId: team.id, ownerUserId: user.id, visibility: 'team', toolPolicy: { mailbox_read: true } } })
+  // The second manager can see the team readers through their public team binding.
+  // Organization management alone does not grant access to somebody else's agent.
+  await prisma.channel.create({ data: { organizationId: org.id, teamId: team.id, projectId: project.id,
+    label: 'Team readers', slug: 'team-readers', visibility: 'public',
+    agentBindings: { create: [{ agentId: agent.id }, { agentId: second.id }] } } })
   const mailbox = await prisma.mailboxConnection.create({ data: { organizationId: org.id, teamId: team.id,
     createdByUserId: user.id, label: 'Support', address: 'support@example.test', username: 'support@example.test',
     imapHost: 'imap.example.test', imapPort: 993, smtpHost: 'smtp.example.test', smtpPort: 465, status: 'active' } })
   await prisma.mailboxConnectionAgentAccess.create({ data: { connectionId: mailbox.id, agentId: agent.id,
+    organizationId: org.id, grantedByUserId: user.id } })
+  await prisma.mailboxConnectionAgentAccess.create({ data: { connectionId: mailbox.id, agentId: second.id,
     organizationId: org.id, grantedByUserId: user.id } })
   const actor = await prepareLocalFixtureActor(prisma, AuthorizedActionContextSchema.parse({
     actor: { actorId: user.id, actorType: 'user', roles: ['admin'] },
@@ -47,9 +60,10 @@ databaseTest('shared incoming actions wake their granted agent once and recheck 
     actionContext: { requestId: randomUUID(), effectiveUserId: user.id } }))
   const saved = await mailAutomationSettings({ prisma, encryptionKeyRing: 'synthetic-mail-settings-test-key-32' },
     { organizationId: org.id, teamId: team.id, userId: user.id, isManager: true }, actor,
-    { id: mailbox.id, kind: 'mailbox' }, { defaultAction: agent.id, folderActions: {} },
+    { id: mailbox.id, kind: 'mailbox' }, { defaultAction: 'none', folderActions: {}, inboxAgentIds: [agent.id, second.id, agent.id] },
     async () => [{ id: 'INBOX', name: 'Inbox', excluded: false }], async () => ({}))
   assert.ok(saved && typeof saved === 'object', JSON.stringify(saved))
+  assert.deepEqual(saved.inboxAgentIds, [agent.id, second.id])
   const receiptId = randomUUID()
   const arrival = { organizationId: org.id, accountId: mailbox.id, source: 'mailbox' as const,
     userId: user.id, teamId: team.id, receiptId, uidFrom: 1, uidUntil: 2, uidValidity: 1 }
@@ -62,11 +76,51 @@ databaseTest('shared incoming actions wake their granted agent once and recheck 
   assert.equal(job.actorContext.actor.actorId, user.id)
   await dispatchEventTriggers(prisma, job)
   await dispatchEventTriggers(prisma, job)
-  const deliveries = await prisma.agentTriggerDelivery.findMany({ where: { trigger: { agentId: agent.id } } })
-  assert.equal(deliveries.length, 1)
+  for (const agentId of [agent.id, second.id]) {
+    assert.equal(await prisma.agentTriggerDelivery.count({ where: { trigger: { agentId } } }), 1)
+  }
   const routeInput = { organizationId: org.id, teamId: team.id, ownerUserId: user.id, payload: job.payload }
   assert.equal((await readMailArrivalRouting(prisma, routeInput)).action, agent.id)
+  const primaryId = saved.readerStates?.[agent.id]?.triggerId
+  assert.ok(primaryId)
+  const original = await prisma.agentTrigger.findUniqueOrThrow({ where: { id: primaryId } })
+  const managerActor = await prepareLocalFixtureActor(prisma, AuthorizedActionContextSchema.parse({
+    actor: { actorId: manager.id, actorType: 'user', roles: ['admin'] },
+    tenant: { organizationId: org.id, teamId: team.id },
+    actionContext: { requestId: randomUUID(), effectiveUserId: manager.id } }))
+  const saveSibling = (folderActions: Record<string, string>) => mailAutomationSettings(
+    { prisma, encryptionKeyRing: 'synthetic-mail-settings-test-key-32' },
+    { organizationId: org.id, teamId: team.id, userId: manager.id, isManager: true }, managerActor,
+    { id: mailbox.id, kind: 'mailbox' }, { defaultAction: 'none', folderActions, inboxAgentIds: [agent.id, second.id] },
+    async () => [{ id: 'INBOX', name: 'Inbox', excluded: false }, { id: 'Other', name: 'Other', excluded: false }],
+    async () => ({}),
+  )
+  const dispatchNew = async () => {
+    const receiptId = randomUUID()
+    await prisma.$transaction(tx => dispatchMailboxArrival(tx, { ...arrival, receiptId }))
+    const queued = await prisma.$queryRaw<Array<{ payload: unknown }>>(Prisma.sql`SELECT payload FROM queue_jobs
+      WHERE topic = 'trigger.event.dispatch' AND payload->'payload'->>'receiptId' = ${receiptId}`)
+    assert.equal(queued.length, 1)
+    await dispatchEventTriggers(prisma, TriggerEventDispatchJobPayloadSchema.parse(queued[0]!.payload))
+  }
+  await prisma.agentTrigger.update({ where: { id: primaryId }, data: { enabled: false, status: 'paused' } })
+  const paused = await saveSibling({ Other: second.id })
+  assert.ok(paused && typeof paused === 'object')
+  assert.deepEqual(paused.readerStates?.[agent.id], { name: agent.name, status: 'paused', triggerId: primaryId })
+  await dispatchNew()
+  assert.equal(await deleteAgentTrigger(prisma, { organizationId: org.id, triggerId: primaryId }), true)
+  const removed = await saveSibling({})
+  assert.ok(removed && typeof removed === 'object')
+  assert.deepEqual(removed.readerStates?.[agent.id], { name: agent.name, status: 'removed', triggerId: primaryId })
+  assert.ok((await getAgentTrigger(prisma, { organizationId: org.id, triggerId: primaryId }))?.retiredAt)
+  assert.deepEqual((await prisma.agentTrigger.findUniqueOrThrow({ where: { id: primaryId } })).config, original.config)
+  await dispatchNew()
+  assert.equal(await prisma.agentTrigger.count({ where: { agentId: agent.id } }), 1)
+  assert.equal(await prisma.agentTriggerDelivery.count({ where: { triggerId: primaryId } }), 1)
+  assert.equal(await prisma.agentTriggerDelivery.count({ where: { trigger: { agentId: second.id } } }), 3)
   await prisma.mailboxConnectionAgentAccess.deleteMany({ where: { connectionId: mailbox.id, agentId: agent.id } })
+  assert.equal((await readMailArrivalRouting(prisma, routeInput)).action, second.id)
+  await prisma.mailboxConnectionAgentAccess.deleteMany({ where: { connectionId: mailbox.id, agentId: second.id } })
   assert.equal((await readMailArrivalRouting(prisma, routeInput)).action, 'none')
   await prisma.organizationMember.update({ where: { organizationId_userId: {
     organizationId: org.id, userId: user.id } },

@@ -22,6 +22,7 @@ import { useOverlay } from '../../overlays/useOverlay'
 import { AgentAvatar } from '../../shared/AgentAvatar'
 import { useAttachmentViewer } from '../../shared/AttachmentViewer'
 import { QueryState } from '../../shared/QueryState'
+import { RunStartedBy } from '../agents/RunStartedBy'
 import { RunTimingSection } from '../usage/RunTimingSection'
 import type { ThoughtSteerHandlers } from './feed-steering'
 import { toThoughtTimeline } from './thought-timeline'
@@ -201,6 +202,7 @@ export const ThoughtProcessDialog = ({
                       {t('child.thoughtProcess.truncated')}
                     </p>
                   ) : null}
+                  <RunStartedBy runId={entry.runId} onOpen={close} />
                   <ThoughtProcessTimeline
                     agentName={agentName}
                     emptyLabel={t(streaming ? 'child.thoughtProcess.noThought' : 'child.thoughtProcess.noThoughtEnded')}

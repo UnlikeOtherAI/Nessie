@@ -21,6 +21,7 @@ import {
   peerIdentity,
   queueMail,
   realtime,
+  seedMailboxParent,
   seedTeam,
 } from './mailbox-serialization-fixture.js'
 
@@ -108,6 +109,8 @@ runDatabaseTest('peer delivery keeps a restricted research basis through the coo
     undefined,
     peerIdentity(seed, 'requester-one'),
   )
+  const parent = await seedMailboxParent(prisma, seed)
+  await prisma.agentMailboxMessage.update({ where: { id: mail.id }, data: { originatingRunId: parent.id } })
   await dispatchSeededMail(prisma, mail, seed)
 
   const rows = await prisma.$queryRaw<{ payload: { actorContext: { actionContext: { correlationId?: string; effectiveUserId?: string; purpose?: string; uoaIdentity?: unknown }; tenant: { projectId?: string; teamId?: string } }; runId: string } }[]>`
@@ -182,10 +185,12 @@ runDatabaseTest('peer delivery keeps a restricted research basis through the coo
 
   const run = await prisma.run.findFirstOrThrow({
     where: { agentId: seed.toAgentId, threadId: seed.threadId },
-    select: { basisScopes: { select: { scopeId: true, scopeType: true } }, replyPlacement: true },
+    select: { basisScopes: { select: { scopeId: true, scopeType: true } },
+      replyPlacement: true, launchParentRunId: true },
   })
   assert.deepEqual(run.basisScopes, sourceBasis)
   assert.equal(run.replyPlacement, 'channel')
+  assert.equal(run.launchParentRunId, parent.id)
 
   // run-job admits the stamped prompt basis into this sink before the model
   // starts. The ordinary project channel does not imply a person-only source,

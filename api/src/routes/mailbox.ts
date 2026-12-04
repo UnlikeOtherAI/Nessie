@@ -50,6 +50,10 @@ export const registerMailboxRoutes = (app: FastifyInstance, deps: RouteDeps): vo
     try {
       message = await createMailboxMessage(prisma, actorContext, body)
     } catch (error) {
+      if (error instanceof MailboxError && error.code === MAILBOX_ERROR_CODES.HUMAN_REQUIRED) {
+        sendApiError(reply, 403, error.code, error.message)
+        return reply
+      }
       if (error instanceof MailboxError && (
         error.code === MAILBOX_ERROR_CODES.THREAD_NOT_FOUND || error.code === MAILBOX_ERROR_CODES.REFERENCE_NOT_FOUND
       )) {
@@ -58,7 +62,8 @@ export const registerMailboxRoutes = (app: FastifyInstance, deps: RouteDeps): vo
       }
       if (
         error instanceof MailboxError
-        && error.code === MAILBOX_ERROR_CODES.THREAD_CHANNEL_MISMATCH
+        && (error.code === MAILBOX_ERROR_CODES.THREAD_CHANNEL_MISMATCH
+          || error.code === MAILBOX_ERROR_CODES.DESTINATION_REQUIRED)
       ) {
         sendApiError(reply, 400, error.code, error.message)
         return reply

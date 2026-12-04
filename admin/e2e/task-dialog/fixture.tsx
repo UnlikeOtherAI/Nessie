@@ -14,7 +14,7 @@ import { SortableContext } from '@dnd-kit/sortable'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createRoot } from 'react-dom/client'
 import { Route, Routes } from 'react-router-dom'
-import type { TaskAttachmentRecord, TaskLabelRecord, TaskRecord } from '@nessie/schemas'
+import { BoardColumnRecordSchema, type TaskAttachmentRecord, type TaskLabelRecord, type TaskRecord } from '@nessie/schemas'
 
 import { KanbanCard } from '../../src/components/features/projects/kanban/KanbanCard'
 import { TaskDialog } from '../../src/components/features/projects/kanban/TaskDialog'
@@ -24,7 +24,9 @@ import { BoardSettingsPage } from '../../src/pages/project/BoardSettingsPage'
 import { AgentIdentityProvider } from '../../src/providers/AgentIdentityProvider'
 import { AuthSessionProvider } from '../../src/providers/AuthSessionProvider'
 import '../../src/styles.css'
-import { ticketWorkFor as ticketWorkForState, WORK_REMINDER } from './ticket-work'
+import { BoardListView } from '../../src/components/features/projects/kanban/BoardListView'
+import { KanbanBoard } from '../../src/components/features/projects/kanban/KanbanBoard'
+import { inactiveAssignmentRule, ticketWorkFor as ticketWorkForState, WORK_REMINDER } from './ticket-work'
 import { taskTypeFixture } from './task-types'
 
 /**
@@ -242,11 +244,19 @@ let comments = createFixtureComments({ taskId: TASK, sourceId: SOURCE, agentId: 
 // An agent's work on the ticket in the state `&work=` names (`ticket-work.ts`).
 const delegatedFixture = params.get('delegated') === '1' ? applyDelegatedFixture(task, comments, PERSON) : null
 const WORK_STATE = params.get('work')
+const inactiveRule = inactiveAssignmentRule(WORK_STATE)
+if (inactiveRule) {
+  task.assigneeAgentId = AGENT
+  task.assigneeName = 'Perf agent'
+  task.assigneeUserId = null
+}
 // A board editor's Cancel takes the reminder away, as the route does.
 let reminderCancelled = false
 const ticketWorkFor = (state: string | null) => delegatedFixture?.work
   ?? ticketWorkForState(state, AGENT, { reminderCancelled })
-const cardRecord = WORK_STATE ? ticketWorkFor(WORK_STATE).records[0] : undefined
+const cardRecord = WORK_STATE && WORK_STATE !== 'skipped' && !inactiveRule
+  ? ticketWorkFor(WORK_STATE).records[0]
+  : undefined
 const cardWork = delegatedFixture?.card ?? (cardRecord
   ? { agentId: AGENT, agentName: 'Perf agent', stateReason: cardRecord.stateReason, status: cardRecord.status, taskId: TASK }
   : null)
@@ -422,6 +432,26 @@ const Scenario = () => {
         <Route element={<BoardSettingsPage />} path="/projects/:projectId/boards/:boardId/settings" />
       </Routes>
     )
+  }
+  if (inactiveRule && (scenario === 'card' || scenario === 'list')) {
+    const columns = board.columns.map((column) => BoardColumnRecordSchema.parse(column))
+    const placed = { ...task, columnId: COLUMN_DOING, position: 0 }
+    const sibling = { ...placed, id: '20000000-0000-4000-8000-000000000099' as typeof TASK,
+      title: 'Sibling without an assignment rule', position: 1 }
+    const tasks = [placed, sibling]
+    const ticketWork = {
+      pickups: inactiveRule.status ? [{
+        agentId: AGENT, agentName: 'Perf agent', columnId: COLUMN_TODO, inactive: true,
+        status: inactiveRule.status, triggerId: inactiveRule.id, triggerName: 'Review checkout in To do',
+      }] : [],
+      cards: [], viewerCanCreateTriggers: true,
+      inactiveAssignments: [{ taskId: TASK, rules: [inactiveRule] }],
+    }
+    return scenario === 'list'
+      ? <BoardListView board={{ id: BOARD, columns }} epics={[]} filterKey={null} onOpenTask={() => {}}
+          showArchived={false} tasks={tasks} ticketWork={ticketWork} />
+      : <KanbanBoard boardId={BOARD} columns={columns} onMoveTask={async () => {}} onOpenTask={() => {}}
+          projectNameById={{}} showProject={false} tasks={tasks} ticketWork={ticketWork} />
   }
   if (scenario === 'card') {
     // Three stored files, one removed: the server's count is of live files.

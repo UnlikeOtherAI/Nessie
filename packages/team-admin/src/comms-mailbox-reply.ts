@@ -1,3 +1,4 @@
+import { privateOutboxSource } from './outbox/private-email-senders.js'
 import { sendSharedGmailReply } from './comms-gmail-reply.js'
 import { sharedMailboxIsActive } from './comms-endpoint-monitor.js'
 import type { ResolvedEmailBodyMedia } from './email-media-resolve.js'
@@ -49,6 +50,7 @@ export type CommsMailboxReplyInput = {
   authorizeDraftSend?: (tx?: Prisma.TransactionClient) => Promise<boolean>
   files?: readonly CommsReplyFile[]
   /** A marketing email's one-click unsubscribe address; the body already carries its footer. */
+  outboxItemId?: string
   openPixelUrl?: string
   /** Outreach has its own authoring and keeps its existing Markdown. */
   bodyMedia?: false
@@ -105,9 +107,14 @@ const sendCommsMailboxMessage = async (
   const endpoint = stream?.endpoint
   if (input.admitOutboxClaim
     && stream?.customerAddress.toLowerCase() !== input.reviewedPrimary?.toLowerCase()) throw changed()
-  const connection = endpoint?.mailboxConnection
-  const google = endpoint?.gmailConnection
-  if (!stream || !endpoint || endpoint.status !== 'active' || !sharedMailboxIsActive(endpoint)
+  const personal = endpoint && input.author.kind === 'person'
+    ? await privateOutboxSource(prisma, endpoint, input.author.userId) : null
+  if (personal && !input.outboxItemId) throw unavailable()
+  const connection = personal?.source === 'mailbox'
+    ? await prisma.mailboxConnection.findUnique({ where: { id: personal.accountId } }) : endpoint?.mailboxConnection
+  const google = personal?.source === 'gmail'
+    ? await prisma.commsConnection.findUnique({ where: { id: personal.accountId } }) : endpoint?.gmailConnection
+  if (!stream || !endpoint || endpoint.status !== 'active' || (!personal && !sharedMailboxIsActive(endpoint))
     || (!connection && !google) || !await input.authorize()) throw unavailable()
   const standing = await prepareCommsReplyAgentAuthority(prisma, input)
   let ownerUserId: string
@@ -165,6 +172,7 @@ const sendCommsMailboxMessage = async (
     author: input.author.kind === 'agent' ? { kind: 'agent', agentId: input.author.agentId }
       : { kind: 'person', userId: input.author.userId } })
   const claim = await claimCommsReply(prisma, { ...input, body: signed.text, emailBodyMediaKey, endpointId: endpoint.id,
+    conversationWide: true, emailAccount: { teamId: endpoint.teamId, address: endpoint.address },
     ...(input.author.kind === 'agent' ? { limits: { perHour: CLIENTS_AGENT_REPLY_CAPS.perConversationPerHour,
       perDay: CLIENTS_AGENT_REPLY_CAPS.perConversationPerDay } } : {}),
     attachments: files.map((file) => ({ id: file.id, mime: file.mime })),
@@ -175,10 +183,11 @@ const sendCommsMailboxMessage = async (
   })
   if (claim === 'limit') throw new CommsMailboxReplyError(409, 'REPLY_LIMIT_REACHED', 'The agent reached its reply limit')
   if (claim !== 'claimed') throw changed()
-  if (google?.providerAccountId && endpoint.monitorUserId && endpoint.audience === 'team') {
+  if (google?.providerAccountId && (personal || (endpoint.monitorUserId && endpoint.audience === 'team'))) {
     try {
       const outcome = await sendSharedGmailReply(prisma, input, { endpointId: endpoint.id, teamId: endpoint.teamId,
-        connectionId: google.id, ownerId: google.ownerUserId, subjectId: google.providerAccountId,
+        privateOutboxItemId: personal ? input.outboxItemId : undefined,
+          connectionId: google.id, ownerId: google.ownerUserId, subjectId: google.providerAccountId,
           address: endpoint.address,
         revision: google.authorizationRevision, scopes: google.grantedScopes, blocked: google.disabledCapabilities,
         recipient: stream.customerAddress, title: input.reviewedSubject ?? (stream.subject || stream.conversations[0]?.conversation.topic || ''),
@@ -203,7 +212,8 @@ const sendCommsMailboxMessage = async (
         body: signed.text, ...(replyingTo?.rfcMessageId ? { inReplyTo: replyingTo.rfcMessageId } : {}) },
       html: input.openPixelUrl ? withOpenPixel(signed, input.openPixelUrl) : signed.html,
       inlineImages: signed.inlineImages,
-      commsDispatch: { conversationId: input.conversationId, streamId: input.streamId,
+      commsDispatch: { ...(personal ? { privateEndpointId: endpoint.id, privateOutboxItemId: input.outboxItemId } : {}),
+        conversationId: input.conversationId, streamId: input.streamId,
         ...(input.replyCoverage ? { replyCoverage: input.replyCoverage } : {}),
         sendFenceRevision: input.expectedSendFenceRevision, author: input.author,
         authorizeDraftSend: input.authorizeDraftSend,

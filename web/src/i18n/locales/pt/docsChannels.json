@@ -85,6 +85,7 @@
       "Num canal de equipa, as definições do endereço abrem depois em <strong>Partilhar com</strong> e no nome da sua equipa. Conclua aí, como descrito em <share>Partilhar um canal com a sua equipa</share>."
     ],
     "after": [
+      "Nas definições da caixa de correio, abra as ações de correio recebido e escolha os agentes que vão receber novas mensagens. Para responder pessoalmente, abra a conversa em Clientes e assuma-a.",
       "No email, um agente prepara as respostas e uma pessoa carrega sempre em Enviar.",
       "Se houver caixas de correio de equipa que pode adicionar, escolher <strong>Equipa</strong> lista-as em <strong>Caixa de correio</strong>. Escolha uma e carregue em <strong>Adicionar caixa de correio</strong>, ou carregue em <strong>Adicionar endereço de email</strong> para ligar uma nova.",
       "Uma caixa de correio de equipa adicionada assim começa como <strong>Só de leitura</strong>. Quando mais nada responder a partir desse endereço, preencha <strong>Começar a enviar a partir do Nessie</strong> e carregue em <strong>Ativar envio</strong>. Em <strong>Lê o correio recebido como</strong>, escolha alguém que continue na equipa; o Nessie lê a caixa de correio com o acesso dessa pessoa.",
@@ -238,7 +239,9 @@
       "As respostas do WhatsApp ficam disponíveis por 24 horas após a última mensagem do cliente. No Facebook e no Instagram, confira <strong>Respostas</strong> na página do canal. Ela mostra quando as pessoas da sua equipe podem responder por até sete dias.",
       "Um agente do chat do site lê apenas as pastas que escolheu, seja o que for que possa ver noutro lado.",
       "Um agente envia no máximo 8 respostas automáticas por hora e 30 por dia para uma mesma conversa.",
-      "Um endereço de email que liga como <strong>Pessoal</strong> continua a ser o seu correio, marcado com <strong>Só você</strong>. Só passa a ser um canal da equipa se o partilhar."
+      "Um endereço de email que liga como <strong>Pessoal</strong> continua a ser o seu correio, marcado com <strong>Só você</strong>. Só passa a ser um canal da equipa se o partilhar.",
+      "Para mudar o nome de um endereço de email ou dar-lhe uma nova palavra-passe, escolha <strong>Abrir definições da caixa de correio</strong> ou abra o canal dele e prima <strong>Editar</strong>. Nada é desligado, e tudo o que estava configurado para o endereço fica como está.",
+      "Um endereço que você conectou apenas para Clientes também pode ser a sua caixa de correio privada. Introduza-o em <strong>Conectar e-mail</strong> e escolha <strong>Usar como a minha caixa de correio privada</strong>. O Nessie usa a senha que já tem, e o canal em Clientes fica como está."
     ]
   },
   "recovery": {

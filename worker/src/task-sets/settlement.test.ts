@@ -46,7 +46,7 @@ const pinResource = async (prisma: PrismaClient, claim: TaskSetClaim, running = 
 
 for (const stopped of ['paused', 'cancelled'] as const) {
   databaseTest(`a ${stopped} set retains an already completed result without starting the next item`, async (t) => {
-    const { prisma, create } = await seedTaskSetRecoveryFixture(t)
+    const { prisma, createAdmitted: create } = await seedTaskSetRecoveryFixture(t)
     const set = await create()
     const { claim, fence } = await claimExecution(prisma, set.id)
     const admission = await pinResource(prisma, claim)
@@ -75,7 +75,7 @@ for (const stopped of ['paused', 'cancelled'] as const) {
 }
 
 databaseTest('a stale worker cannot release the resource or commit a result after another worker takes over', async (t) => {
-  const { prisma, second, create } = await seedTaskSetRecoveryFixture(t)
+  const { prisma, second, createAdmitted: create } = await seedTaskSetRecoveryFixture(t)
   const set = await create()
   const { claim, fence } = await claimExecution(prisma, set.id)
   const admission = await pinResource(prisma, claim)
@@ -99,7 +99,7 @@ databaseTest('a stale worker cannot release the resource or commit a result afte
 })
 
 databaseTest('offline and interrupted attempts do not consume the allowance for actual processor failures', async (t) => {
-  const { prisma, create } = await seedTaskSetRecoveryFixture(t)
+  const { prisma, createAdmitted: create } = await seedTaskSetRecoveryFixture(t)
   const set = await create({ maxAttempts: 2 })
   const attempt = async (outcome: Parameters<typeof settleTaskSetItem>[3], pause = false) => {
     await prisma.taskSet.update({ where: { id: set.id }, data: {
@@ -131,7 +131,7 @@ databaseTest('offline and interrupted attempts do not consume the allowance for 
 })
 
 databaseTest('a persisted pending outcome settles after restart and the confirmed-resource sweep remains eligible', async (t) => {
-  const { prisma, second, create } = await seedTaskSetRecoveryFixture(t)
+  const { prisma, second, createAdmitted: create } = await seedTaskSetRecoveryFixture(t)
   const set = await create()
   const { claim, fence } = await claimExecution(prisma, set.id)
   const admission = await pinResource(prisma, claim, true)

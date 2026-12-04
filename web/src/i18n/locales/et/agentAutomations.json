@@ -31,6 +31,19 @@
       "<strong>Käsitsi</strong> — ainult siis, kui keegi vajutab nuppu <strong>Käivita kohe</strong>."
     ]
   },
+  "ticketTriggerStatus": {
+    "title": "Pileti päästiku olek",
+    "text": "Punane X määratud pileti päästiku kõrval tähendab, et reegel on peatatud või kasutuselt kõrvaldatud."
+  },
+  "inboxReaders": {
+    "title": "Postkasti lugejad",
+    "items": [
+      "Avage ühendatud e-posti konto. Valige jaotises <strong>Kaustatoimingud</strong> üks või mitu agenti loendis <strong>Postkasti lugejad</strong>.",
+      "Kui sisendkaust pärib toimingu, loeb iga valitud agent uusi kirju, millele tal on juurdepääs. Sisendkausta jaoks eraldi määratud toiming on ülimuslik. Postkasti vaiketoimingu taastamiseks tühjendage loend.",
+      "Isikliku postkasti lugejad valib selle omanik. Ühise postkasti lugejad valivad tiimi administraatorid.",
+      "Automaatvastused vajavad eraldi luba. Erakirjadele vastava agendi vahetamiseks peatage praeguse päästiku automaatvastused ja andke selle asendajale luba. Võtke Clientsis vestlus üle, et ise vastata. Andke vestlus agendile tagasi, jätkates automaatvastuseid."
+    ]
+  },
   "schedule": {
     "title": "Pane agent ajastusele",
     "steps": [
@@ -45,6 +58,16 @@
     "instructions": "Iga kord, kui ta ärkab, töötab agent oma juhiste järgi. Kirjuta need juhised sisse, mida ajastatud käivitus peab tegema, või palu agendil seda vestluses, mis salvestab ülesande koos ajastusega.",
     "figureAlt": "Päästiku loomine: Cron-ajastus, mis kordub tööpäevadel kell 9:00 ajavööndis Europe/London",
     "figureCaption": "Ajastus: millal see kordub, mis ajavööndis ja kas vaikne käivitus jääb vaikseks."
+  },
+  "visibility": {
+    "title": "Privaatne või kogu meeskonnale",
+    "items": [
+      "Kui lisad jagatud agendile päästiku, küsib väli <strong>Kellele see on</strong>, kas see on <strong>Privaatne</strong> või <strong>Kogu meeskonnale</strong>. Uus ajastus algab privaatsena; veebikonks, sündmus või käsitsi päästik algab meeskonna omana. Valikut saad hiljem päästiku redaktoris muuta.",
+      "<strong>Privaatne</strong> — päästikut näed ainult sina ja ainult sina saad seda muuta. See töötab sinu nimel, seega saab agent kasutada faile ja ühendatud kontosid, millele sinul on ligipääs.",
+      "<strong>Kogu meeskonnale</strong> — päästikut näevad kõik, kes saavad agenti kasutada. See töötab agendi enda ligipääsuga meeskonnas, mitte kunagi sinu isiklike failidega. See kehtib automaatsete käivituste kohta. Kui vajutad Käivita, kasutatakse sinu juurdepääsuõigusi.",
+      "Iga päästikute loend näitab meeskonna päästikuid ja sinu enda privaatseid. Privaatset päästikut ei näe keegi teine, ka mitte organisatsiooni omanik ega administraator.",
+      "Isikliku assistendi päästikud on alati privaatsed. Päästikud <strong>Pileti muutus</strong> ja <strong>Dokumendi muutus</strong> on alati kogu meeskonnale."
+    ]
   },
   "chat": {
     "title": "Ajasta vestlusest",
@@ -61,8 +84,8 @@
       "<strong>Peata</strong> seiskab päästiku, kuni vajutad <strong>Jätka</strong>. <strong>Muuda</strong> võimaldab seda muuta. Dokumendipäästiku peatamisel ei käivitu järjekorras olevad ülevaatused. Kui ajakava jõuab määratud lõpuajani, võib viimane kavandatud käivitus siiski toimuda.",
       "Ühekordne ajastus liigub pärast oma aja möödumist jaotisse <strong>Lõpetatud</strong>: üks rida, millal see käivitus ja kuidas lõppes. Vajuta reale, et seda avada. Et see uuesti käivitada, vajuta tema lehel <strong>Muuda</strong> ja anna uus aeg; siis läheb see tagasi aktiivsete ajastuste hulka.",
       "Agendi vahekaardil <strong>Päästikud</strong> kuvatakse aktiivsed päästikud alati kõik, lõpetatutest eespool. Lõpetatute loend on lehekülgedel; lehtede vahetamine on all. Jaotises <strong>Automaatika</strong> näitab filter <strong>Lõpetatud</strong> neid kogu meeskonna kohta.",
-      "<strong>Kustuta päästik</strong> eemaldab selle jäädavalt. Päästikut, mis on juba käivitunud, ei saa kustutada; selle asemel peata see.",
-      "Kui ajastus peatub iseenesest, ütleb selle leht, miks ja mida teha. <strong>Anna uuesti luba</strong> käivitab selle uuesti sinu nimel, kui oled põhjuse kõrvaldanud."
+      "Pileti päästiku kustutamisel jääb tööajalugu alles. Pärast jätkamist ava juba määratud pilet ja vali päästiku juures „Käivita kohe“. Pausi ajal määratud piletid ei käivitu automaatselt.",
+      "Kui ajastus peatub iseenesest, ütleb selle leht, miks ja mida teha. <strong>Anna uuesti luba</strong> käivitab selle uuesti, kui oled põhjuse kõrvaldanud."
     ]
   },
   "history": {
@@ -70,8 +93,14 @@
     "steps": [
       "Ava trigger nime järgi. Kellenduse või intervalli puhul kontrolli <strong>Next run</strong>. Trigger võib olla <strong>On</strong>, isegi kui selle viimane käivitus ebaõnnestus, nii et kontrolli ka viimast tulemust.",
       "<strong>Recent deliveries</strong> all, leia katse aeg ja allikas. <strong>Delivered</strong> tähendab, et käivitus algas. Kontrolli selle run status ja sihtkoht conversation tulemust. <strong>Failed</strong> ülekannel tähendab, et käivitus ei saanud alata. <strong>Skipped</strong> võib tähendada, et ei olnud midagi teha või varasem käivitus oli veel käimas. Leia põhjus tulemuste kõrval, kui üks ilmub.",
-      "Vanemale katsele kasuta <strong>Next page</strong> või muuda <strong>Items per page</strong>. Kui trigger vajab tähelepanu, järgi selle lehe juhiseid enne taas proovimist."
+      "Vanemale katsele kasuta <strong>Next page</strong> või muuda <strong>Items per page</strong>. Kui trigger vajab tähelepanu, järgi selle lehe juhiseid enne taas proovimist.",
+      "Ava vestluses mõttekäigu logi, et näha, milline päästik käivituse algatas, kui sul on sellele juurdepääs."
     ]
+  },
+  "connectedSourceDoorways": "Kui sul on allikale juurdepääs, ava see agendi vahekaardilt Päästikud või käivituse jaotisest Käivitas.",
+  "oneTimeStarts": {
+    "title": "Ühekordsed käivitused",
+    "text": "Ülesande või paigaldatud töövoo käivitamine salvestab ühekordse edastuse jaotises Haldus → Automatiseerimised. Selle nägemiseks avage käsitsi käivitatav päästik. Tulemust ja alanud töid näete algse käituse juures. Tavaline vestlussõnum ei vaja päästikut."
   },
   "subscriptions": {
     "title": "Saada agenti uuendused e-posti teel",
@@ -95,7 +124,6 @@
   "good": {
     "title": "Hea teada",
     "items": [
-      "Ajastus töötab selle inimese nimel, kes ta seadistas, ja tema õigustega. Kui ta lahkub organisatsioonist, meeskonnast või kanalist, seiskub ajastus ja teatab sellest.",
       "Ajastatud käivitus annab aru erandi korral. Kui uut pole, võib agent lõpetada ilma sõnumit postitamata.",
       "Sinu isikliku assistendi päästikud on ainult sinu omad ja postitavad ainult sinu enda vestlusse assistendiga.",
       "Sisseehitatud agentidel ei ole omi päästikuid; selle asemel küsi oma isiklikult assistendilt või mõnelt oma agendilt.",

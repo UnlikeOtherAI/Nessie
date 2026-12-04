@@ -85,6 +85,7 @@
       "Untuk saluran tim, pengaturan alamat tersebut kemudian terbuka di <strong>Bagikan dengan</strong> dan nama tim Anda. Selesaikan di sana, seperti dijelaskan di <share>Bagikan saluran dengan tim Anda</share>."
     ],
     "after": [
+      "Di pengaturan kotak surat, buka tindakan untuk email masuk dan pilih agen yang akan menerima pesan baru. Untuk membalas sendiri, buka percakapan di Klien dan ambil alih.",
       "Pada email, agen menyiapkan balasan dan seseorang selalu menekan Kirim.",
       "Jika ada kotak surat tim yang dapat Anda tambahkan, memilih <strong>Tim</strong> akan mencantumkannya di bawah <strong>Kotak surat</strong>. Pilih salah satu dan tekan <strong>Tambah kotak surat</strong>, atau tekan <strong>Tambah alamat email</strong> untuk menghubungkan yang baru.",
       "Kotak surat tim yang ditambahkan dengan cara ini dimulai sebagai <strong>Hanya baca</strong>. Saat tidak ada lagi yang menjawab dari alamat itu, isi <strong>Mulai kirim dari Nessie</strong> dan tekan <strong>Aktifkan pengiriman</strong>. Di <strong>Membaca surat masuk sebagai</strong>, pilih seseorang yang tetap berada di tim; Nessie membaca kotak surat dengan aksesnya.",
@@ -238,7 +239,9 @@
       "Balasan WhatsApp tersedia selama 24 jam setelah pesan terakhir pelanggan. Di Facebook dan Instagram, periksa <strong>Balasan</strong> pada halaman kanal. Bagian ini menunjukkan kapan orang di tim Anda dapat membalas hingga tujuh hari.",
       "Agen obrolan situs web hanya membaca folder yang Anda pilih, apa pun lainnya yang mungkin dilihatnya di tempat lain.",
       "Agen mengirim paling banyak 8 balasan otomatis per jam dan 30 per hari ke satu percakapan.",
-      "Alamat email yang Anda hubungkan sebagai <strong>Pribadi</strong> tetap menjadi email Anda sendiri, ditandai <strong>Hanya Anda</strong>. Alamat ini menjadi saluran tim hanya jika Anda membagikannya."
+      "Alamat email yang Anda hubungkan sebagai <strong>Pribadi</strong> tetap menjadi email Anda sendiri, ditandai <strong>Hanya Anda</strong>. Alamat ini menjadi saluran tim hanya jika Anda membagikannya.",
+      "Untuk mengganti nama alamat email atau memberinya kata sandi baru, pilih <strong>Buka pengaturan kotak surat</strong> atau buka salurannya, lalu tekan <strong>Edit</strong>. Tidak ada yang terputus, dan semua yang sudah diatur untuk alamat itu tetap seperti semula.",
+      "Alamat yang Anda hubungkan hanya untuk Klien juga bisa menjadi kotak surat pribadi Anda. Masukkan di <strong>Hubungkan email</strong> lalu pilih <strong>Gunakan sebagai kotak surat pribadi saya</strong>. Nessie memakai kata sandi yang sudah dimilikinya, dan kanal di Klien tetap seperti semula."
     ]
   },
   "recovery": {

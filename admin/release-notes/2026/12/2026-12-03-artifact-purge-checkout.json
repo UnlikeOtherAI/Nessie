@@ -1,0 +1,6 @@
+{
+  "schema": 1,
+  "title": "Restore hourly cleanup of unused CI artifacts",
+  "changes": ["The scheduled storage cleanup fetches its policy from main without initializing application submodules."],
+  "pullRequest": 1969
+}

@@ -9,6 +9,7 @@ export const accountKeys = {
   /** `me`, `organisation` or `team:<id>` — the accounts read's own names. */
   list: (scope: string) => ['accounts', 'list', scope] as const,
   detail: (accountId: string) => ['accounts', 'detail', accountId] as const,
+  mailAutomationAll: ['accounts', 'mail-automation'] as const,
   mailAutomation: (accountId: string, teamId: string | null) => ['accounts', 'mail-automation', teamId, accountId] as const,
   mailSync: (accountId: string) => ['accounts', 'mail-sync', accountId] as const,
   grants: (accountId: string) => ['accounts', 'grants', accountId] as const,

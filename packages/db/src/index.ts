@@ -1,3 +1,7 @@
+export { readTaskSetAttemptAdmission, recordRunAdmission, runTriggerContributorsAreCurrent, lockRunTriggerContributors, IndependentRunAdmissionError, assertRunAdmission } from './independent-run-admission.js'
+export { findTicketWorkRunLineage } from './ticket-work-run-lineage.js'
+export { readTaskSetAttemptOrigin } from './independent-run-admission.js'
+export { readTaskSetManualDelivery, readTaskSetRunManualDelivery } from './independent-run-admission.js'
 import { type Prisma, PrismaClient } from '@prisma/client'
 export * from './agent-mailbox-scope.js'
 
@@ -306,3 +310,4 @@ export { captureRunAuthorityOrigin, readRunAuthorityOrigin, validateRunExecution
 
 export { EXECUTOR_HEARTBEAT_FRESHNESS_MS, executorHeartbeatCutoff, executorLocalMcpObservationIsFresh } from './executor-heartbeat.js'
 export { readGrantedTicketQuestionReport, TICKET_QUESTION_REPORT_STALE } from './ticket-question-machine-report.js'
+export { INITIAL_TRIGGER_LAUNCH_REVISION, lockTriggerLaunchRevision, StaleTriggerLaunchError } from './trigger-launch-revision.js'

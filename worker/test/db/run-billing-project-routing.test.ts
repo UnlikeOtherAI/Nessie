@@ -4,6 +4,8 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { parseProjectId } from '@nessie/schemas'
+import { assertRunAdmission } from '@nessie/db'
+import { seedConsumedChatIngress } from '../../../packages/db/test/chat-launch-fixture.js'
 import { runDatabaseTest } from './support.js'
 
 // A chat/completions service: the mock provider speaks chat, and Ledger's
@@ -79,7 +81,14 @@ runDatabaseTest('physical channel projects reach paid headers and usage without 
         projectId: expectedProject, uoaOrgId: uoaIdentity.organizationId,
         uoaTeamId: uoaIdentity.teamId, ownerSubject: subject } })
       const origin = await prisma.runBillingOrigin.findUniqueOrThrow({ where: { runId: seeded.runId } })
-      const job = await prisma.queueJob.create({ data: { topic: 'run.execute', payload: seeded.payload } })
+      // Preserve the stale ambient project in the retained job to exercise worker-side routing.
+      const job = await prisma.$transaction(async tx => {
+        await tx.run.update({ where: { id: seeded.runId }, data: { triggerMessageId: seeded.messageId } })
+        const ingress = await seedConsumedChatIngress(tx, { ...seeded.payload, channelId: scope.channelId })
+        await assertRunAdmission(tx, seeded.payload)
+        await tx.queueJob.delete({ where: { id: ingress.id } })
+        return tx.queueJob.create({ data: { topic: 'run.execute', payload: seeded.payload } })
+      })
       const authorityOrigin = run.authorizationOrigin
       await assert.rejects(loadRunBillingOrigin(prisma,
         { ...attributionFromActorContext(actor, { runId: seeded.runId }), uoaIdentity }, subject),

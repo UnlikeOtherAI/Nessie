@@ -130,7 +130,8 @@
     "resourcesSomeIncluded": "Zahrnuto {{included}} z {{total}}",
     "disconnectPreservesImported": "Importovaná data zůstanou, dokud je nesmažete.",
     "statusData": "Stav a data",
-    "signInAgain": "Znovu se přihlásit ke službě {{provider}}"
+    "signInAgain": "Znovu se přihlásit ke službě {{provider}}",
+    "providerManaged": "Název, adresu a heslo tohoto účtu spravuje {{provider}}, takže se mění u něj. Pokud je potřeba se znovu přihlásit, použijte tlačítko níže."
   },
   "table": {
     "label": "Tabulka připojených účtů",
@@ -1001,6 +1002,8 @@
     "everyMinutes": "Kontrola každých {{minutes}} minut."
   },
   "mailAutomation": {
+    "inboxOverride": "Akce složky Doručená pošta má přednost. Chcete-li tyto agenty použít, nastavte níže akci složky na Stejně jako celá schránka.",
+    "inboxReaders": "Agenti pro doručenou poštu",
     "title": "Akce složek",
     "description": "Vyberte agenta, který čte nové e-maily. Nevyžádaná pošta, Odeslaná pošta a Koš se přeskakují, pokud pro složku nenastavíte jinak.",
     "default": "Celá schránka",

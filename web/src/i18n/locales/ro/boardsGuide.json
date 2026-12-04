@@ -38,7 +38,8 @@
   "boardSettings": {
     "title": "Setările panoului",
     "text": [
-      "Deschideți un panou și alegeți <strong>Configurați</strong> → <strong>Setările tabloului…</strong>. Filele sale sunt <strong>General</strong>, <strong>Coloane</strong>, <strong>Urmăritori</strong>, <strong>Etichete</strong>, <strong>Tipuri</strong> și <strong>Surse conectate</strong>. La <strong>General</strong> redenumiți panoul, schimbați pictograma și alegeți <strong>Setați ca implicit</strong> ca să fie panoul pe care se deschide proiectul."
+      "Deschideți un panou și alegeți <strong>Configurați</strong> → <strong>Setările tabloului…</strong>. Filele sale sunt <strong>General</strong>, <strong>Coloane</strong>, <strong>Urmăritori</strong>, <strong>Etichete</strong>, <strong>Tipuri</strong> și <strong>Surse conectate</strong>. La <strong>General</strong> redenumiți panoul, schimbați pictograma și alegeți <strong>Setați ca implicit</strong> ca să fie panoul pe care se deschide proiectul.",
+      "În setările panoului, deschideți partajarea și apăsați butonul de partajare. În fereastra de dialog alegeți o echipă din care faceți parte și acordați acces pentru vizualizare sau editare. Repetați pentru fiecare echipă. Tabelul afișează câte un rând pentru fiecare echipă cu acces. Doar echipa inițială poate modifica sau retrage accesul din acel rând. Echipele deschid panoul din Proiecte → Răsfoiți toate proiectele."
     ]
   },
   "columns": {

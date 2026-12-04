@@ -1,4 +1,5 @@
 import type { Prisma } from '@prisma/client'
+import { channelInTeamWhere } from '@nessie/db'
 import { personalAssistantHomeKey } from '@nessie/schemas'
 
 /** A personal SMS allocation has its own private assistant reader, including after retirement. */
@@ -24,7 +25,7 @@ export const personalSmsOwnerHome = async (tx: Pick<Prisma.TransactionClient, 'u
   if (!owner) return null
   const home = await tx.channel.findFirst({ where: {
     dmKey: personalAssistantHomeKey({ ...input, userId: owner.id }), organizationId: input.organizationId,
-    teamId: input.teamId, systemChannelType: 'personal_assistant', visibility: 'private',
+    ...channelInTeamWhere(input.teamId), systemChannelType: 'personal_assistant', visibility: 'private',
     archivedAt: null, deletedAt: null, members: { some: { userId: owner.id }, every: { userId: owner.id } },
   }, select: { id: true, projectId: true, agentBindings: { where: {
     agent: { organizationId: input.organizationId, agentKind: 'personal_assistant',

@@ -1,7 +1,7 @@
 export const createFixtureBoard = (BOARD: string, PROJECT: string, COLUMN_TODO: string, COLUMN_DOING: string) => ({
   columns: [
-    { boardId: BOARD, category: 'todo', iconEmoji: null as string | null, id: COLUMN_TODO, name: 'To do', position: 0, stateBindings: [], systemNameKey: null },
-    { boardId: BOARD, category: 'in_progress', iconEmoji: null as string | null, id: COLUMN_DOING, name: 'In progress', position: 1, stateBindings: [], systemNameKey: null },
+    { boardId: BOARD, category: 'todo' as const, iconEmoji: null as string | null, id: COLUMN_TODO, name: 'To do', position: 0, stateBindings: [], systemNameKey: null },
+    { boardId: BOARD, category: 'in_progress' as const, iconEmoji: null as string | null, id: COLUMN_DOING, name: 'In progress', position: 1, stateBindings: [], systemNameKey: null },
   ],
   filter: {}, iconEmoji: null, id: BOARD, isDefault: true, name: 'Engineering', position: 0,
   projectId: PROJECT, systemNameKey: null,

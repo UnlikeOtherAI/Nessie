@@ -958,6 +958,8 @@
     },
     "thoughtProcess": {
       "thoughtTitle": "Denkverlauf",
+      "startedBy": "Gestartet durch",
+      "trigger": "Auslöser",
       "closeThought": "Denkverlauf schließen",
       "truncated": "Frühere Überlegungen wurden aus diesem Protokoll gekürzt.",
       "stillThinking": "Denkt noch nach — dieser Eintrag wird live aktualisiert.",

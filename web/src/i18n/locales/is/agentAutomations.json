@@ -31,6 +31,19 @@
       "<strong>Handvirk</strong> — aðeins þegar einhver ýtir á <strong>Keyra núna</strong>."
     ]
   },
+  "ticketTriggerStatus": {
+    "title": "Staða kveikju á verki",
+    "text": "Rautt X við kveikju á úthlutuðu verki þýðir að gert hefur verið hlé á reglunni eða hún tekin úr notkun."
+  },
+  "inboxReaders": {
+    "title": "Lesendur innhólfs",
+    "items": [
+      "Opnaðu tengda tölvupóstreikninginn. Undir <strong>Möppuaðgerðir</strong> skaltu velja einn eða fleiri aðstoðarmenn í <strong>Lesendur innhólfs</strong>.",
+      "Ef innhólfið erfir aðgerðina les hver valinn aðstoðarmaður nýjan póst sem hann hefur aðgang að. Sérstök aðgerð fyrir innhólfið hefur forgang. Tæmdu listann til að endurheimta sjálfgefna aðgerð pósthólfsins.",
+      "Eigandi einkapósthólfs velur lesendur þess. Stjórnendur teymisins velja lesendur sameiginlegs pósthólfs.",
+      "Sjálfvirk svör þurfa sérstakt leyfi. Til að skipta um aðstoðarmann sem svarar einkapósti skaltu stöðva sjálfvirk svör núverandi kveikju og veita nýju kveikjunni leyfi. Taktu yfir samtalið í Clients til að svara sjálf. Haltu svörunum áfram til að afhenda aðstoðarmanninum samtalið aftur."
+    ]
+  },
   "schedule": {
     "title": "Settu umboðsmann á tímaáætlun",
     "steps": [
@@ -45,6 +58,16 @@
     "instructions": "Í hvert skipti sem hann vaknar vinnur umboðsmaðurinn samkvæmt eigin fyrirmælum. Segðu í þeim hvað áætluð keyrsla á að gera, eða biddu umboðsmanninn í samtali, sem vistar verkefnið ásamt tímaáætluninni.",
     "figureAlt": "Verið að búa til kveikju: Cron-áætlun sem endurtekur sig virka daga klukkan 9:00 í tímabeltinu Europe/London",
     "figureCaption": "Tímaáætlun: hvenær hún endurtekur sig, í hvaða tímabelti og hvort rólegar keyrslur haldist rólegar."
+  },
+  "visibility": {
+    "title": "Einka eða fyrir allt teymið",
+    "items": [
+      "Þegar þú bætir kveikju við sameiginlegan umboðsmann biður <strong>Fyrir hvern hún er</strong> þig að velja <strong>Einka</strong> eða <strong>Allt teymið</strong>. Ný tímaáætlun byrjar sem einkakveikja; vefkrókur, atburður eða handvirk kveikja byrjar sem kveikja teymisins. Þú getur breytt valinu síðar í ritli kveikjunnar.",
+      "<strong>Einka</strong> — aðeins þú sérð kveikjuna og aðeins þú getur breytt henni. Hún keyrir í þínu nafni, svo umboðsmaðurinn getur notað þær skrár og tengdu reikninga sem þú hefur aðgang að.",
+      "<strong>Allt teymið</strong> — allir sem geta notað umboðsmanninn sjá kveikjuna. Hún keyrir með eigin aðgangi umboðsmannsins í teyminu, aldrei með persónulegu skránum þínum. Þetta á við um sjálfvirkar keyrslur. Þegar þú ýtir á Keyra er þinn aðgangur notaður.",
+      "Hver listi yfir kveikjur sýnir kveikjur teymisins og þínar eigin einkakveikjur. Enginn annar sér einkakveikju, ekki einu sinni eigandi eða stjórnandi fyrirtækisins.",
+      "Kveikjur Persónulega aðstoðarmannsins eru alltaf einkakveikjur. Kveikjurnar <strong>Breyting á verkmiða</strong> og <strong>Breyting á skjali</strong> eru alltaf fyrir allt teymið."
+    ]
   },
   "chat": {
     "title": "Skipuleggðu úr samtali",
@@ -61,7 +84,7 @@
       "<strong>Gera hlé</strong> stöðvar hana þar til þú ýtir á <strong>Halda áfram</strong>. <strong>Breyta</strong> breytir henni. Ef þú gerir skjalakveikju óvirka tímabundið hefst engin yfirferð sem bíður í röð. Þegar áætlun lýkur á tilsettum tíma getur síðasta áætlaða keyrslan samt farið fram.",
       "Áætlun sem er stillt á að keyra einu sinni færist undir <strong>Lokið</strong> þegar tíminn hennar er liðinn: ein lína með því hvenær hún keyrði og hvernig henni lauk. Ýttu á línuna til að opna hana. Til að keyra hana aftur skaltu ýta á <strong>Breyta</strong> á síðunni hennar og gefa henni nýjan tíma; hún fer þá aftur í hóp virkra áætlana.",
       "Á flipanum <strong>Kveikjur</strong> hjá umboðsmanni birtast virkar kveikjur alltaf allar, fyrir ofan þær sem eru lokið. Listinn yfir lokið er í síðum; skiptu um síður neðst. Í <strong>Sjálfvirkni</strong> sýnir síukosturinn <strong>Lokið</strong> þær fyrir allt teymið.",
-      "<strong>Eyða kveikju</strong> fjarlægir hana endanlega. Ekki er hægt að eyða kveikju sem þegar hefur keyrt; gerðu hlé á henni í staðinn.",
+      "Þegar verkbeiðnikveikju er eytt varðveitist vinnusagan. Þegar kveikjan er virk aftur skaltu opna verkbeiðnina sem þegar hefur verið úthlutað og velja Keyra núna. Úthlutanir í hléi hefja ekki vinnu sjálfkrafa.",
       "Þegar áætlun stöðvast af sjálfu sér segir síðan hennar hvers vegna og hvað þú átt að gera. <strong>Veita heimild að nýju</strong> ræsir hana aftur þegar þú hefur lagað orsökina."
     ]
   },
@@ -70,8 +93,14 @@
     "steps": [
       "Opnaðu kveikjuna eftir heiti. Fyrir tímaáætlun eða bil skaltu athuga <strong>Next run</strong>. Kveikja getur verið <strong>On</strong> þótt síðasta keyrsla hafi mistekist, svo skoðaðu einnig nýjustu niðurstöðuna.",
       "Undir <strong>Recent deliveries</strong> skaltu finna tíma og uppruna tilraunarinnar. <strong>Delivered</strong> þýðir að keyrsla hófst. Athugaðu stöðu hennar og áfangastaðssamtalið til að sjá niðurstöðuna. <strong>Failed</strong> á afhendingu þýðir að keyrslan gat ekki hafist. <strong>Skipped</strong> getur þýtt að ekkert hafi verið að gera eða að fyrri keyrsla hafi enn verið í gangi. Lestu ástæðuna við hlið niðurstöðunnar þegar hún birtist.",
-      "Fyrir eldri tilraun skaltu nota <strong>Next page</strong> eða breyta <strong>Items per page</strong>. Ef kveikjan þarfnast athygli skaltu fylgja leiðbeiningunum á síðu hennar áður en þú reynir aftur."
+      "Fyrir eldri tilraun skaltu nota <strong>Next page</strong> eða breyta <strong>Items per page</strong>. Ef kveikjan þarfnast athygli skaltu fylgja leiðbeiningunum á síðu hennar áður en þú reynir aftur.",
+      "Opnaðu hugsanaferilinn í samtalinu til að sjá hvaða kveikja ræsti keyrsluna, ef þú hefur aðgang að henni."
     ]
+  },
+  "connectedSourceDoorways": "Ef þú hefur aðgang að upprunanum geturðu opnað hann á flipanum Kveikjur hjá fulltrúanum eða undir Ræst af í keyrslunni.",
+  "oneTimeStarts": {
+    "title": "Einskiptisræsingar",
+    "text": "Þegar þú ræsir verkefni eða uppsett verkflæði skráist einskiptisafhending undir Stjórnun → Sjálfvirkni. Opnaðu handvirku kveikjuna til að sjá færsluna. Skoðaðu upphaflegu keyrsluna til að sjá niðurstöðuna og verkin sem hún ræsti. Venjuleg spjallskilaboð þurfa enga kveikju."
   },
   "subscriptions": {
     "title": "Fáðu uppfærslur umboðsmanns í tölvupósti",
@@ -95,7 +124,6 @@
   "good": {
     "title": "Gott að vita",
     "items": [
-      "Áætlun keyrir fyrir þann sem setti hana upp, með hans aðgangi. Hætti viðkomandi í fyrirtækinu, teyminu eða rásinni stöðvast hún og það kemur fram.",
       "Áætluð keyrsla skilar aðeins frávikum. Þegar ekkert nýtt er að finna getur umboðsmaðurinn lokið án þess að birta neitt.",
       "Kveikjur á Persónulega aðstoðarmanninum þínum eru einungis þínar og birtast aðeins í þínu eigin samtali við hann.",
       "Innbyggðir umboðsmenn eiga engar kveikjur sjálfir; biddu Persónulega aðstoðarmanninn þinn eða einn af þínum umboðsmönnum um þær.",

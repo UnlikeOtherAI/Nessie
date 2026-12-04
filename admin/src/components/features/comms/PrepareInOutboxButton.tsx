@@ -26,7 +26,7 @@ export function PrepareInOutboxButton({ conversation, stream, replyDraft, prepar
   const openRoute = useOpenRoute()
   const attempt = replyDraft.draft.outboxAttempt
   const anchorId = stream?.outboxReplyAnchorId
-  if (!stream || (stream.provider !== 'email' && stream.provider !== 'sms')
+  if (!stream || (stream.provider !== 'email' && stream.provider !== 'sms' && stream.provider !== 'apple_business')
     || (attempt ? attempt.streamId !== stream.id : !anchorId)) return null
   const written = email?.body ?? replyDraft.draft.body
   const disabled = busy || prepare.isPending || (!attempt && (!written.trim() || hasFiles

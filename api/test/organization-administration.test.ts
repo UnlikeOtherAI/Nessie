@@ -2,7 +2,17 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import type { FastifyReply } from 'fastify'
 import type { AuthorizedActionContext } from '@nessie/schemas'
-import { createServerContext } from '../src/lib/server-context.js'
+import { createServerContext, ServerConfigurationError } from '../src/lib/server-context.js'
+
+test('a missing auth secret in a hosted mode throws instead of exiting the process', t => {
+  const prior = process.env
+  process.env = { ...prior, NESSIE_MODE: 'selfHosted', NESSIE_STORAGE_PROVIDER: 's3',
+    NESSIE_STORAGE_BUCKET: 'nessie', DATABASE_URL: 'postgresql://unused:unused@127.0.0.1:1/unused' }
+  delete process.env.NESSIE_AUTH_SECRET
+  t.after(() => { process.env = prior })
+  assert.throws(() => createServerContext(), (error: unknown) =>
+    error instanceof ServerConfigurationError && /NESSIE_AUTH_SECRET/.test(error.message))
+})
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 

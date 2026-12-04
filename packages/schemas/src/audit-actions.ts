@@ -190,6 +190,7 @@ export const AuditActionSchema = z.enum([
   'trigger.reauthorized',
   'trigger.paused',
   'trigger.resumed',
+  'ticket.work.start_requested',
   // A person cancelled an agent's pending `check_back_in` on a ticket.
   'trigger.reminder_cancelled',
   'agent.private.paused_owner_deactivated',
@@ -411,6 +412,8 @@ export const AuditActionSchema = z.enum([
   // Connected SMTP/IMAP mailboxes (agent email Model A). The address and the
   // scope are recorded; the username and password never are.
   'mailbox.connection.created',
+  // Which fields an edit changed; never their values.
+  'mailbox.connection.updated',
   'mailbox.connection.deleted',
   'mailbox.access.granted',
   'mailbox.access.revoked',
