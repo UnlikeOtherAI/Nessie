@@ -86,8 +86,8 @@ export const registerVoiceStreamRoute = (
   const { ledgerIdentity, prisma } = deps
 
   app.get('/api/voice/sessions/:sessionId/stream', {
-    websocket: true,
     ...duringACall,
+    websocket: true,
   }, async (socket, request) => {
     const actorContext = request.actorContext
     if (!actorContext || actorContext.actor.actorType !== 'user') {
@@ -125,8 +125,8 @@ export const registerVoiceStreamRoute = (
       lastTranscriptBatch: session.lastTranscriptBatch,
     })
 
-    socket.on('message', async (rawMessage: Buffer, isBinary?: boolean) => {
-      if (isBinary || !(rawMessage instanceof Buffer || typeof rawMessage === 'string')) {
+    socket.on('message', async (rawMessage, isBinary) => {
+      if (isBinary) {
         sendFrame({
           type: 'error',
           code: 'RAW_AUDIO_FORBIDDEN',
@@ -135,9 +135,15 @@ export const registerVoiceStreamRoute = (
         return
       }
 
+      const rawText = Buffer.isBuffer(rawMessage)
+        ? rawMessage.toString('utf8')
+        : Array.isArray(rawMessage)
+          ? Buffer.concat(rawMessage).toString('utf8')
+          : Buffer.from(rawMessage).toString('utf8')
+
       let decoded: unknown
       try {
-        decoded = JSON.parse(rawMessage.toString('utf8'))
+        decoded = JSON.parse(rawText)
       } catch {
         sendFrame({ type: 'error', code: 'INVALID_JSON', message: 'Invalid JSON payload.' })
         return

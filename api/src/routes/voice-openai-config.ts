@@ -29,7 +29,7 @@ import { createKnowledgeAccess } from './knowledge-base-access.js'
 import type { RouteDeps } from './types.js'
 
 export const formatParticipantSeedTurns = (
-  participantDisplayName: string | undefined,
+  participantDisplayName: string | null | undefined,
   seedTurns: VoiceSeedTurn[],
 ): VoiceSeedTurn[] => (
   participantDisplayName
