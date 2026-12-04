@@ -45,7 +45,8 @@
     "reasons": {
       "policy": "sdílení pomocí odkazu je vypnuté",
       "sensitivity": "dokument byl označen jako citlivý",
-      "owner": "vlastník už dokument nemá"
+      "owner": "vlastník už dokument nemá",
+      "expired": "vypršela platnost odkazu nebo byl vyčerpán počet stažení"
     },
     "temporaryFailure": "Teď se to nepodařilo načíst.",
     "tryAgain": "Zkusit znovu",
@@ -427,5 +428,29 @@
     "formatting": "Formátování se může lišit od originálu.",
     "downloadOriginal": "Stáhnout originál",
     "downloadFailed": "Originál se nepodařilo stáhnout. Zkuste to znovu."
+  },
+  "downloads": {
+    "access": "Přístup ke stažení",
+    "count": "Omezený počet stažení",
+    "until": "Do určitého data a času",
+    "email": "Jeden příjemce podle e-mailu",
+    "everyone": "Kdokoli s odkazem",
+    "address": "E-mail příjemce",
+    "limit": "Maximální počet stažení",
+    "deadline": "Konec platnosti (místní čas)",
+    "hour": "Příjemce potřebuje kód z e-mailu. Odkaz vyprší hodinu po prvním stažení.",
+    "create": "Vytvořit odkaz ke stažení",
+    "remaining": "Zbývající počet stažení: {{total}}",
+    "ends": "Platí do {{date}}",
+    "send": "Poslat odkaz e-mailem",
+    "sent": "Odkaz byl odeslán.",
+    "mailFailed": "E-mail se nepodařilo odeslat. Zkuste to později.",
+    "verify": "Vyžádejte si kód ke stažení. Přijde na adresu, kterou vybral odesílatel.",
+    "sendCode": "Poslat kód e-mailem",
+    "code": "Kód ke stažení",
+    "checkInbox": "Zkontrolujte e-mail. Kód platí deset minut.",
+    "started": "Stahování bylo zahájeno.",
+    "codeFailed": "Zkontrolujte kód nebo si vyžádejte nový. Platnost odkazu možná vypršela.",
+    "privateFile": "Soukromé stažení"
   }
 }

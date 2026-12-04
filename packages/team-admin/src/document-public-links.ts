@@ -4,7 +4,7 @@ import { canShareKnowledgePageWithPerson, isPersonalKnowledgeSpace } from '@ness
 import type { DocumentPublicLink as LinkRow, Prisma, PrismaClient } from '@prisma/client'
 import {
   DOCUMENT_PUBLIC_LINK_PATHS,
-  type DocumentPublicLink, type DocumentPublicLinkErrorCode, type DocumentPublicLinkListItem,
+  type DownloadPolicy, type DocumentPublicLink, type DocumentPublicLinkErrorCode, type DocumentPublicLinkListItem,
   type DocumentPublicLinkRead, type SharedDocumentView,
 } from '@nessie/schemas'
 import {
@@ -21,7 +21,7 @@ import type { EmailDocumentLinks, EmailDocumentTarget } from './email-document-l
 
 export { documentPublicAdminOrigin, isPublicDocumentImage, projectSharedMarkdown, sharedDocumentBrand }
 
-const tokenPattern = /^[A-Za-z0-9_-]{43}$/
+const tokenPattern = /^(?:d_)?[A-Za-z0-9_-]{43}$/
 const rowWhere = ({ organizationId, teamId }: PublicLinkTeam): Prisma.DocumentPublicLinkWhereInput => ({
   organizationId, teamId, revokedAt: null, page: publicLinkPageWhere({ organizationId, teamId }),
 })
@@ -36,7 +36,16 @@ const readOrigin = async (db: Prisma.TransactionClient, organizationId: string):
   return organization ? resolveDocumentPublicOrigin(db, organization.externalOrgId) : null
 }
 
-const mapLink = (row: LinkRow, origin: string): DocumentPublicLink => ({
+const downloadExpiry = (row: LinkRow) => row.downloadMode === 'email' && row.firstDownloadAt
+  ? new Date(row.firstDownloadAt.getTime() + 3600000) : row.expiresAt
+const available = (row: LinkRow) =>
+  row.remainingDownloads !== 0 && (downloadExpiry(row)?.getTime() ?? Infinity) > Date.now()
+const mapLink = (row: LinkRow, origin: string, includeRecipient = false): DocumentPublicLink => ({
+  ...(row.downloadMode ? { download: {
+    mode: row.downloadMode as DownloadPolicy['mode'], remaining: row.remainingDownloads,
+    expiresAt: downloadExpiry(row)?.toISOString() ?? null, available: available(row),
+    ...(includeRecipient && row.recipientEmail ? { email: row.recipientEmail } : {}),
+  } } : {}),
   pageId: row.pageId,
   url: new URL(DOCUMENT_PUBLIC_LINK_PATHS.page(row.token), origin).href,
   createdAt: row.createdAt.toISOString(),
@@ -60,12 +69,13 @@ export const readDocumentPublicLink = async (
   const reader = await publicLinkPersonViewer(db, person, 'read-or-revoke')
   if (!reader || !await readPersonDocument(db, page, reader)) return forbidden
   const policy = await documentPublicLinksAllowed(db, person)
-  const blockedBy = publicLinkPageBlock(page) ?? (!policy ? 'policy'
-    : await readPublicDocumentContent(db, page) ? null : 'sensitivity')
   const row = await readLink(db, person, pageId)
+  const blockedBy = publicLinkPageBlock(page) ?? (!policy ? 'policy'
+    : await readPublicDocumentContent(db, page, row ? Boolean(row.downloadMode) : true) ? null : 'sensitivity')
   const origin = row ? await readOrigin(db, person.organizationId) : null
-  return { link: row && origin ? mapLink(row, origin) : null,
-    canManage: await personCanCreatePublicLink(db, page, person, reader), blockedBy }
+  const canManage = await personCanCreatePublicLink(db, page, person, reader)
+  return { link: row && origin ? mapLink(row, origin, canManage) : null, canManage, blockedBy,
+    ...(page.space.ownerAgentId ? { downloadOnly: true as const } : {}) }
 }
 
 type LinkAuditRequest = { ipAddress?: string | undefined; userAgent?: string | undefined }
@@ -88,10 +98,11 @@ const auditLink = (
 }
 
 export const createDocumentPublicLink = async (
-  db: PrismaClient, person: PublicLinkPerson, pageId: string, request?: LinkAuditRequest,
+  db: PrismaClient, person: PublicLinkPerson, pageId: string, request?: LinkAuditRequest, download?: DownloadPolicy,
 ): Promise<DocumentPublicLink | PublicLinkError> => {
   const target = await readPublicLinkPage(db, person, pageId)
   if (!target) return missing
+  if (target.space.ownerAgentId && !download) return forbidden
   const reader = await publicLinkPersonViewer(db, person)
   if (!reader || !await personCanCreatePublicLink(db, target, person, reader)) return forbidden
   const origin = await readOrigin(db, person.organizationId)
@@ -105,18 +116,27 @@ export const createDocumentPublicLink = async (
     const blockedBy = publicLinkPageBlock(page)
     if (blockedBy) return { code: blockedCodes[blockedBy] }
     if (!await documentPublicLinksAllowed(tx, person)) return { code: blockedCodes.policy }
-    if (!origin || !await readPublicDocumentContent(tx, page)) return { code: blockedCodes.sensitivity }
+    if (!origin || !await readPublicDocumentContent(tx, page, Boolean(download))) {
+      return { code: blockedCodes.sensitivity }
+    }
 
     // ON CONFLICT waits for a competing insert. Only the writer that inserted
     // a row appends an audit entry, and both facts commit together.
-    const token = randomBytes(32).toString('base64url')
+    if (page.space.ownerAgentId && !download) return forbidden
+    const token = (download ? 'd_' : '') + randomBytes(32).toString('base64url')
     const inserted = await tx.documentPublicLink.createMany({ skipDuplicates: true, data: [{
+      downloadMode: download?.mode ?? null, sourceAgentId: page.space.ownerAgentId,
+      remainingDownloads: download && 'limit' in download ? download.limit : null,
+      expiresAt: download?.mode === 'until' ? new Date(download.expiresAt) : null,
+      recipientEmail: download?.mode === 'email' ? download.email : null,
       token, organizationId: person.organizationId, teamId: person.teamId, pageId, createdById: person.userId,
     }] })
     const link = await readLink(tx, person, pageId)
-    if (!link || !linkFollowsPage(page, link.createdById)) return missing
+    if (!inserted.count && download) return { code: 'DOCUMENT_PUBLIC_LINK_EXISTS' }
+    if (!download && link?.downloadMode) return { code: 'DOCUMENT_PUBLIC_LINK_EXISTS' }
+    if (!link || !linkFollowsPage(page, link)) return missing
     if (inserted.count) await auditLink(tx, person, page, 'kb.page.public_link_created', request)
-    return mapLink(link, origin)
+    return mapLink(link, origin, true)
   })
 }
 
@@ -147,11 +167,13 @@ export const listDocumentPublicLinks = async (
     include: { page: { include: publicLinkPageInclude } },
   })
   const allowed = await documentPublicLinksAllowed(db, scope)
-  return Promise.all(links.map(async ({ pageId, createdAt, createdById, page }) => {
+  return Promise.all(links.map(async row => {
+    const { pageId, createdAt, createdById, page } = row
     const notOpening: DocumentPublicLinkListItem['notOpening'] = !allowed ? 'policy'
       : publicLinkPageBlock(page) ? 'sensitivity'
-      : !linkFollowsPage(page, createdById) ? isPersonalKnowledgeSpace(page.space) ? 'owner' : 'sensitivity'
-      : await readPublicDocumentContent(db, page) ? null : 'sensitivity'
+      : !linkFollowsPage(page, row) ? isPersonalKnowledgeSpace(page.space) ? 'owner' : 'sensitivity'
+      : !available(row) ? 'expired'
+      : await readPublicDocumentContent(db, page, Boolean(row.downloadMode)) ? null : 'sensitivity'
     return { pageId, spaceId: page.spaceId, createdAt: createdAt.toISOString(), createdByUserId: createdById,
       title: publicDocumentProjection(page)?.title ?? '', opens: notOpening === null, notOpening }
   }))
@@ -163,17 +185,17 @@ const publicLinkInclude = {
 } as const satisfies Prisma.DocumentPublicLinkInclude
 type ActiveLink = Prisma.DocumentPublicLinkGetPayload<{ include: typeof publicLinkInclude }>
 
-const linkFollowsPage = (page: PublicLinkPage, creatorId: string): boolean =>
+const linkFollowsPage = (page: PublicLinkPage, row: LinkRow): boolean =>
   isPersonalKnowledgeSpace(page.space)
-    ? canShareKnowledgePageWithPerson(page.space, { actorType: 'user', actorId: creatorId })
-    : page.space.ownerAgentId === null
+    ? canShareKnowledgePageWithPerson(page.space, { actorType: 'user', actorId: row.createdById })
+    : (page.space.ownerAgentId ?? null) === (row.sourceAgentId ?? null)
 
 const resolveActiveLink = async (db: Prisma.TransactionClient, row: ActiveLink) => {
   const { organizationId, teamId, page } = row
   if (!teamId || page.organizationId !== organizationId || publicLinkPageBlock(page)
-    || !linkFollowsPage(page, row.createdById)
+    || !available(row) || !linkFollowsPage(page, row)
     || !await documentPublicLinksAllowed(db, { organizationId, teamId })) return null
-  const content = await readPublicDocumentContent(db, page)
+  const content = await readPublicDocumentContent(db, page, Boolean(row.downloadMode))
   if (!content) return null
   const kind = page.kind === 'file' ? 'file' : 'document'
   return { ...content, view: { ...content.view, kind } satisfies Omit<SharedDocumentView, 'organizationName'> }
@@ -187,7 +209,9 @@ export const resolveDocumentPublicLink = async (db: Prisma.TransactionClient, to
     select: { id: true },
   })) return null
   const content = await resolveActiveLink(db, row)
-  return content ? { ...content, organization: row.organization, teamId: row.teamId, pageId: row.pageId } : null
+  if (!content) return null
+  const download = row.downloadMode ? { email: row.recipientEmail, id: row.id } : null
+  return { ...content, download, organization: row.organization, teamId: row.teamId, pageId: row.pageId }
 }
 
 const emailTarget = (
@@ -214,7 +238,7 @@ export const emailDocumentLinks: EmailDocumentLinks = {
         select: { id: true },
       })) continue
       const content = await resolveActiveLink(db, row)
-      if (content) targets.set(row.pageId, emailTarget(row, origin, content.view))
+      if (content && !row.downloadMode) targets.set(row.pageId, emailTarget(row, origin, content.view))
     }
     return targets
   },
@@ -236,8 +260,9 @@ export const emailDocumentLinks: EmailDocumentLinks = {
       if (!visible) continue
       const content = !publicLinkPageBlock(page) && await readPublicDocumentContent(db, page)
       const link = content && origin && await readLink(db, scope, id)
-      const shared = link && linkFollowsPage(page, link.createdById)
-      const mayCreate = !link && content && origin && await personCanCreatePublicLink(db, page, scope, reader)
+      const shared = link && !link.downloadMode && linkFollowsPage(page, link)
+      const mayCreate = !page.space.ownerAgentId && !link && content && origin
+        && await personCanCreatePublicLink(db, page, scope, reader)
       descriptions.set(id, { title: content ? content.view.title : visible.title,
         state: shared ? 'shared' : mayCreate ? 'willShare' : 'cannotShare' })
     }

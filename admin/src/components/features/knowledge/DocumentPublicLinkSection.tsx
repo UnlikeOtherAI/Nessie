@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { DocumentPublicLinkRead } from '@nessie/schemas'
+import { DownloadLinkOptions, EmailDownloadLink } from './DownloadLinkOptions'
+import type { DocumentPublicLinkRead, DownloadPolicy } from '@nessie/schemas'
 import {
   useCreateDocumentPublicLink, useDocumentPublicLink, useRevokeDocumentPublicLink,
 } from '../../../facades/knowledge/public-links'
@@ -16,20 +17,25 @@ import { QueryState } from '../../shared/QueryState'
 import { SwitchRow } from '../../shared/SwitchRow'
 import type { ShareSubjectKind } from './finder/sharing-copy'
 
-export const publicLinkOpens = (read?: DocumentPublicLinkRead): boolean => Boolean(read?.link && !read.blockedBy)
+export const publicLinkOpens = (read?: DocumentPublicLinkRead): boolean =>
+  Boolean(read?.link && !read.blockedBy && read.link.download?.available !== false && read.link.download?.mode !== 'email')
 
-export const DocumentPublicLinkControls = ({ read, contacts, sharer, pending, error, onChange, organization, kind }: {
+export const DocumentPublicLinkControls = ({
+  read, contacts, sharer, pending, error, onChange, organization, kind, onCreate,
+}: {
   read: DocumentPublicLinkRead; contacts: readonly string[]; sharer: string | null
   pending: boolean; error: boolean; onChange: (checked: boolean) => void
+  onCreate?: (policy: DownloadPolicy) => void
   organization?: string; kind?: ShareSubjectKind
 }) => {
   const { t, i18n } = useTranslation('knowledgeContent')
   const [copy, setCopy] = useState<{ url: string; failed: boolean } | null>(null)
   const { link, blockedBy, canManage } = read
-  const opens = publicLinkOpens(read)
+  const opens = Boolean(link && !blockedBy && link.download?.available !== false)
   const organizationName = organization ?? t('publicLinks.yourOrganization')
   const description = t('publicLinks.anyoneDescription', { organization: organizationName })
   const headline = t('publicLinks.blockedHeadline')
+  const onlyDownloadOptions = !link && onCreate && (read.downloadOnly || kind === 'file') && !blockedBy && canManage
   const showSwitch = canManage && (!blockedBy || link)
   const blockedKind = kind === 'spreadsheet' ? 'publicLinks.blockedSpreadsheet'
     : kind === 'folder' ? 'publicLinks.blockedFolder' : kind === 'package' ? 'publicLinks.blockedPackage'
@@ -43,7 +49,17 @@ export const DocumentPublicLinkControls = ({ read, contacts, sharer, pending, er
     }
   }
   return <div className="grid gap-3">
-    {showSwitch ? <SwitchRow checked={Boolean(link)} clickableRow description={description} disabled={pending}
+    {!link && !blockedBy && canManage && onCreate && <DownloadLinkOptions pending={pending} create={onCreate} />}
+    {link?.download ? <div className="grid gap-1 text-sm">
+        <strong>{t(`downloads.${link.download.mode}`)}</strong>
+        {link.download.remaining !== null && <p>{t('downloads.remaining', { total: link.download.remaining })}</p>}
+        {link.download.expiresAt && <p>{t('downloads.ends', { date: formatDateTime(link.download.expiresAt, i18n.language) })}</p>}
+        {link.download.mode === 'email' && !link.download.expiresAt && <p>{t('downloads.hour')}</p>}
+        {!link.download.available && <p>{t('publicLinks.unavailable')}</p>}
+        {canManage && <button className="admin-button admin-button-secondary min-h-11 justify-self-start" type="button"
+          disabled={pending} onClick={() => onChange(false)}>{t('publicLinks.stop')}</button>}
+      </div> : onlyDownloadOptions ? null : showSwitch ? <SwitchRow checked={Boolean(link)} clickableRow
+      description={description} disabled={pending}
       label={t(blockedBy ? 'publicLinks.keepLink' : 'publicLinks.anyone')} onChange={onChange} />
       : <div>
         <p className="text-sm font-medium">{t(opens ? 'publicLinks.anyone' : 'publicLinks.off')}</p>
@@ -68,7 +84,8 @@ export const DocumentPublicLinkControls = ({ read, contacts, sharer, pending, er
           <button className="admin-button admin-button-secondary min-h-11" disabled={pending}
             onClick={() => void copyLink(link.url)} type="button">{t('publicLinks.copy')}</button>
         </div>
-        <p className="text-xs text-[color:var(--tx3)]">{t('publicLinks.revocationDescription')}</p>
+        {link.download ? canManage && <EmailDownloadLink key={link.url} link={link} />
+          : <p className="text-xs text-[color:var(--tx3)]">{t('publicLinks.revocationDescription')}</p>}
       </> : null}
       <p className="text-xs text-[color:var(--tx2)]">{t('publicLinks.sharedByOn', {
         name: sharer ?? t('publicLinks.unknownSharer'),
@@ -93,14 +110,16 @@ export const DocumentPublicLinkSection = ({ pageId, kind, read }: {
   const { data: people } = useUsers(Boolean(read.data?.link))
   const contacts = useAdministratorContacts(read.data?.blockedBy === 'policy')
   const [error, setError] = useState(false)
+  const onError = (cause: unknown) => { claimError(cause); setError(true) }
   const onChange = (checked: boolean) => {
     setError(false)
-    const mutation = checked ? create : revoke
-    mutation.mutate(pageId, { onError: cause => { claimError(cause); setError(true) } })
+    if (checked) create.mutate({ pageId }, { onError })
+    else revoke.mutate(pageId, { onError })
   }
   return <div className="border-t border-[color:var(--sep)] pt-3">
     <QueryState errorLabel={t('publicLinks.loadFailed')} loadingLabel={t('publicLinks.loadingSharing')} query={read}>
       {() => read.data ? <DocumentPublicLinkControls contacts={contacts} error={error} kind={kind} onChange={onChange}
+        onCreate={policy => { setError(false); create.mutate({ pageId, policy }, { onError }) }}
         organization={organization.data?.name} pending={create.isPending || revoke.isPending} read={read.data}
         sharer={people?.find(person => person.id === read.data?.link?.createdByUserId)?.displayName ?? null} /> : null}
     </QueryState>

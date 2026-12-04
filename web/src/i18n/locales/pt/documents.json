@@ -188,10 +188,9 @@
         "Partilhe um documento ou ficheiro com alguém que não tem uma conta Nessie. Pode partilhar um documento de equipa ou de projeto que possa abrir e editar, ou um documento seu em <strong>Os meus documentos</strong>, se a sua equipa permitir a partilha por ligação. Os documentos sensíveis e os documentos privados de um agente não podem ser partilhados desta forma."
       ],
       "steps": [
-        "Abra o menu do documento em <strong>Documentos</strong> e escolha <strong>Partilha…</strong>.",
-        "Ative <strong>Qualquer pessoa com a ligação pode ver</strong>.",
-        "Carregue em <strong>Copiar</strong> e envie a ligação. O destinatário vê uma pré-visualização ou um download, consoante o tipo de ficheiro.",
-        "Para que a mesma ligação deixe de abrir, volte a <strong>Partilha…</strong> e desative <strong>Qualquer pessoa com a ligação pode ver</strong>. Quem já tiver a ligação já não a consegue abrir."
+        "Em Documentos ou nos ficheiros de um agente, clique com o botão direito no ficheiro e escolha Partilhar.",
+        "Limite o número de transferências (três por predefinição), defina uma data de validade ou permita o acesso a todos com a ligação ou a um único destinatário. Esse destinatário precisa de um código enviado por e-mail. A ligação expira uma hora após a primeira transferência.",
+        "Crie a ligação e copie-a ou envie-a por e-mail. O destinatário abre a página e escolhe Transferir. Pode terminar a partilha na mesma janela."
       ],
       "after": [
         "Um link pode mostrar versões posteriores do documento. Ele deixa de abrir se o documento for arquivado, excluído ou tornado confidencial. Mover o documento para outra equipe revoga o link.",

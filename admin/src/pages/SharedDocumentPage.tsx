@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import {
   DOCUMENT_PUBLIC_LINK_PATHS, evaluateOrganizationTheme, organizationThemeCss, type SharedDocumentView,
 } from '@nessie/schemas'
+import { PublicFileDownload } from '../components/shared/PublicFileDownload'
 import { IdentityTile } from '../components/primitives/IdentityTile'
 import { ImagePdfPreview } from '../components/shared/ImagePdfPreview'
 import { MessageMarkdown } from '../components/shared/MessageMarkdown'
@@ -144,7 +145,7 @@ const SharedDocument = ({ token }: { token: string }) => {
     root.dataset.appearance = 'ready'
   }, [palette])
   const title = missing ? t('publicLinks.unavailable') : error ? t('publicLinks.temporaryFailure')
-    : view?.title ?? t('publicLinks.loading')
+    : view?.downloadAccess === 'email' ? t('downloads.privateFile') : view?.title ?? t('publicLinks.loading')
   useEffect(() => { document.title = title }, [title])
   const wide = !error && (viewer === 'pdf' || viewer === 'image' || viewer === 'video')
   const path = sharedDocumentContentPath(token)
@@ -161,9 +162,10 @@ const SharedDocument = ({ token }: { token: string }) => {
               <span className="text-base font-semibold">{name}</span>
             </header> : null}
             <h1 className="mb-6 break-words border-b border-[color:var(--sep)] pb-4 text-2xl font-semibold sm:text-4xl">
-              {view.title}
+              {title}
             </h1>
-            {viewer === 'download' ? <SharedDownload path={path} view={view} />
+            {view.downloadAccess ? <PublicFileDownload token={token} title={title} verifyEmail={view.downloadAccess === 'email'} />
+              : viewer === 'download' ? <SharedDownload path={path} view={view} />
               : viewer === 'audio' || viewer === 'video'
                 ? <SharedMedia kind={viewer} path={path} title={view.title}
                     fail={error => setMediaFailure({ error })} />
