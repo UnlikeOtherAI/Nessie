@@ -213,6 +213,7 @@
       ],
       "goodToKnow": "Pirms piezīmes pievienošanas aģents jums pajautā sarunā, un nekas netiek pievienots, kamēr neapstiprināt. Klientam paredzētu piezīmi WooCommerce viņam nosūta e-pastā. Parole ir personīga: projekta vai kanāla savienojumā katrs pievieno savu."
     },
+    "shopifyAdmin": "Lietotņu sadaļā atveriet Shopify Admin un izvēlieties personīgo savienojumu. Shopify Dev Dashboard publicējiet savas organizācijas lietotni ar vajadzīgajām atļaujām un instalējiet to veikalā. Ievadiet Nessie veikala apakšdomēnu, klienta ID un klienta slepeno atslēgu. Lūdziet aģentam pārbaudīt atļaujas vai nolasīt veikala datus. Katru izmaiņu apstipriniet sarunā.",
     "shopify": {
       "heading": "Shopify",
       "purpose": "Savienojiet Shopify veikalu, lai aģents varētu lasīt pasūtījumus, produktus un klientus un aizstāt pasūtījuma piezīmi.",

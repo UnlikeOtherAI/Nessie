@@ -213,6 +213,7 @@
       ],
       "goodToKnow": "Prima di aggiungere una nota, un agente ti chiede conferma nella conversazione e non viene aggiunto nulla finché non approvi. WooCommerce invia per email al cliente la nota destinata a lui. La password è personale: in una connessione di progetto o canale, ognuno aggiunge la propria."
     },
+    "shopifyAdmin": "In App, apri Shopify Admin e scegli la connessione personale. In Shopify Dev Dashboard, pubblica l’app della tua organizzazione con i permessi necessari e installala nel negozio. Inserisci in Nessie il sottodominio del negozio, l’ID client e il segreto client. Chiedi all’agente di verificare i permessi o leggere i dati. Approva ogni modifica nella conversazione.",
     "shopify": {
       "heading": "Shopify",
       "purpose": "Connetti un negozio Shopify perché un agente possa leggere ordini, prodotti e clienti, e sostituire la nota di un ordine.",

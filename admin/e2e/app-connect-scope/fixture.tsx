@@ -3,7 +3,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createRoot } from 'react-dom/client'
 import { useState } from 'react'
 import {
-  GOOGLE_ANALYTICS_CATALOG_ID, ODOO_CATALOG_ID, ODOO_CONNECTION_FIELDS,
+  GOOGLE_ANALYTICS_CATALOG_ID, ODOO_CATALOG_ID, ODOO_CONNECTION_FIELDS, SHOPIFY_ADMIN_CATALOG_ID,
   type AppConnectionSummaryRecord, type AppDetailRecord, type AppSetupCardPresenter,
   type AppSummaryRecord, type ConnectionField,
 } from '@nessie/schemas'
@@ -11,7 +11,7 @@ import { ApiClientError, ApiClientProvider } from '@nessie/client-core'
 import type { ApiClient } from '@nessie/client-core'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { requestUrl } from '../support/request-url'
-import { nessieAppsPage } from './nessie-apps-fixture'
+import { NESSIE_APPS, nessieAppsPage, newAppTools, type FixtureConnector } from './nessie-apps-fixture'
 import { mandatoryFixture } from './mandatory-fixture'
 import { MandatoryActionsDialog } from '../../src/components/features/apps/MandatoryActionsDialog'
 
@@ -93,10 +93,8 @@ const recoveryApp: AppDetailRecord = {
 }
 
 const params = new URLSearchParams(window.location.search)
-type FixtureConnector = 'asana' | 'stripe' | 'odoo' | 'google-analytics' | 'freshdesk' | 'zendesk' | 'woocommerce' | 'quickbooks-online'
-  | 'servicenow' | 'n8n' | 'mongodb-atlas' | 'twilio' | 'whatsapp-business' | 'google-ads'
 const connector: FixtureConnector = (['asana', 'stripe', 'google-analytics', 'freshdesk', 'zendesk', 'woocommerce', 'quickbooks-online',
-  'servicenow', 'n8n', 'mongodb-atlas', 'twilio', 'whatsapp-business', 'google-ads'] as const)
+  'shopify-admin', 'servicenow', 'n8n', 'mongodb-atlas', 'twilio', 'whatsapp-business', 'google-ads'] as const)
   .find((slug) => slug === params.get('connector')) ?? 'odoo'
 // Remote MCP servers at the person's own address, as the owned catalogue declares them.
 const remoteAddress = connector === 'servicenow' || connector === 'n8n' || connector === 'mongodb-atlas'
@@ -137,6 +135,8 @@ const fixtureConnectors: Record<FixtureConnector, Pick<AppDetailRecord, 'authMet
       { key: 'serverName', kind: 'server_name', pattern: '^[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}$',
         example: 'now-assist-mcp', required: true },
     ] },
+  'shopify-admin': { authMethod: 'oauth2', displayName: 'Shopify Admin', id: SHOPIFY_ADMIN_CATALOG_ID,
+    primaryCategory: 'commerce', connectionFields: [{ ...subdomainField, key: 'store', example: 'your-store' }] },
   'mongodb-atlas': { authMethod: 'oauth2', displayName: 'MongoDB Atlas', id: 'b0c7e6d2-7e2a-4f1a-9c3e-0000000000a3',
     primaryCategory: 'development', connectionFields: [] },
   n8n: { authMethod: 'api_key', displayName: 'n8n', id: 'b0c7e6d2-7e2a-4f1a-9c3e-0000000000a2',
@@ -162,26 +162,6 @@ const fixtureConnectors: Record<FixtureConnector, Pick<AppDetailRecord, 'authMet
     ] },
 }
 const connectorView = params.get('view')
-// Representative tools from each provider's manifest.
-const newAppTools: Partial<Record<FixtureConnector, Array<{ name: string; description: string }>>> = {
-  asana: [],
-  'stripe': [
-    { name: 'customers_list', description: 'List Stripe customers.' },
-    { name: 'refunds_create', description: 'Issue a sandbox refund.' },
-  ],
-  twilio: [
-    { name: 'messages_list', description: 'List the SMS and MMS messages on the account.' },
-    { name: 'message_send', description: 'Send an SMS from one of the account\'s numbers.' },
-  ],
-  'whatsapp-business': [
-    { name: 'templates_list', description: 'List the WhatsApp Business account\'s message templates.' },
-    { name: 'template_send', description: 'Send an approved message template to a WhatsApp number.' },
-  ],
-  'google-ads': [
-    { name: 'customers_list', description: 'List the Google Ads accounts the signed-in user can reach.' },
-    { name: 'search', description: 'Run a Google Ads Query Language query against one account.' },
-  ],
-}
 const connectorTools = remoteAddress ? [] : newAppTools[connector]
   ?? (connector === 'freshdesk' || connector === 'zendesk' ? [
   { name: 'tickets_list', description: 'List tickets.' },
@@ -203,6 +183,7 @@ const connectorTools = remoteAddress ? [] : newAppTools[connector]
 ])
 const connectorApp: AppDetailRecord = {
   ...mixedAccessApp,
+  ...(connector === 'shopify-admin' ? NESSIE_APPS.find(entry => entry.slug === connector) : {}),
   agentsWithAccess: [], connections: [], connectionCount: 0,
   capabilities: { tools: connectorTools }, toolCount: connectorTools.length,
   ...fixtureConnectors[connector], connectionFields: [...fixtureConnectors[connector].connectionFields],
@@ -412,7 +393,7 @@ const apiClient = {
       status: 'authorize', authorizationUrl: 'https://acme.zendesk.com/oauth/authorizations/new?fixture=1',
     }
     // A service account: connect asks for its id and secret, then Nessie signs in by itself.
-    if (connectorView && connector === 'mongodb-atlas') return path.endsWith('/client')
+    if (connectorView && (connector === 'mongodb-atlas' || connector === 'shopify-admin')) return path.endsWith('/client')
       ? { connectionId: '33333333-3333-3333-3333-333333333333', status: 'connected' }
       : { connectionId: '33333333-3333-3333-3333-333333333333', status: 'needs_client', serviceAccount: true }
     // A vendor that registers no client: connect asks for the person's own, which then signs in.
