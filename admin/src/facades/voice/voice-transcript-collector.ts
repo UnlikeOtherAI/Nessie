@@ -10,8 +10,12 @@ import type { VoiceTranscriptLine } from '@nessie/schemas'
  */
 
 export type TranscriptCollector = {
+  markUserSpeechStart: (nowMs?: number) => void
   appendUser: (fragment: string) => void
+  replaceUser: (fullText: string) => void
+  finaliseUser: () => void
   appendAssistant: (fragment: string) => void
+  replaceAssistant: (fullText: string) => void
   /** Closes whatever is open, stamping it at `atMs` since the call began. */
   finalise: (nowMs: number) => void
   liveUserText: () => string
@@ -42,13 +46,29 @@ export const collectTranscript = (startedAtMs = Date.now()): TranscriptCollector
   }
 
   return {
+    markUserSpeechStart: (nowMs = Date.now()) => {
+      if (userStartedAt === null) userStartedAt = nowMs
+    },
     appendUser: (fragment) => {
       if (userStartedAt === null) userStartedAt = Date.now()
       userBuffer += fragment
     },
+    replaceUser: (fullText) => {
+      if (userStartedAt === null) userStartedAt = Date.now()
+      userBuffer = fullText
+    },
+    finaliseUser: () => {
+      push('user', userBuffer, userStartedAt)
+      userBuffer = ''
+      userStartedAt = null
+    },
     appendAssistant: (fragment) => {
       if (assistantStartedAt === null) assistantStartedAt = Date.now()
       assistantBuffer += fragment
+    },
+    replaceAssistant: (fullText) => {
+      if (assistantStartedAt === null) assistantStartedAt = Date.now()
+      assistantBuffer = fullText
     },
     finalise: () => {
       // The person's line lands first: within one turn they spoke before the

@@ -100,6 +100,11 @@ export const AgentConversationsPage = () => {
       <RichSteps items={copy.files.steps} />
       <RichItems items={copy.files.notes} />
 
+      <h2 id="voice-calls">{copy.voiceCalls.title}</h2>
+      <p>{copy.voiceCalls.intro}</p>
+      <RichSteps items={copy.voiceCalls.steps} />
+      <RichItems items={copy.voiceCalls.notes} />
+
       <h2 id="failures">{copy.failures.title}</h2>
       <RichItems items={copy.failures.items} />
 

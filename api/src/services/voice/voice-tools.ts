@@ -14,6 +14,7 @@ import {
 import { AuthorizedActionContextSchema, type AuthorizedActionContext } from '@nessie/schemas'
 
 import { listThreadMessages } from '../message-read-model.js'
+import { isOpenAiVoiceModel, type OpenAiToolDeclaration } from './ledger-openai-live.js'
 import { voiceSessionBillingContext, VoiceSessionError } from './voice-session.js'
 
 /**
@@ -257,6 +258,26 @@ const geminiSchema = (value: unknown): unknown => {
       key === 'type' && typeof nested === 'string' ? nested.toUpperCase() : geminiSchema(nested)]))
 }
 
+const openAiSchema = (value: unknown): Record<string, unknown> => {
+  if (!value || typeof value !== 'object') return {}
+  const convert = (node: unknown): unknown => {
+    if (Array.isArray(node)) return node.map(convert)
+    if (!node || typeof node !== 'object') return node
+    return Object.fromEntries(Object.entries(node).map(([key, nested]) => [
+      key,
+      key === 'type' && typeof nested === 'string' ? nested.toLowerCase() : convert(nested),
+    ]))
+  }
+  return convert(value) as Record<string, unknown>
+}
+
+export const OPEN_AI_PRELOADED_TOOL_IDS = [
+  'conversation_history',
+  'pa_send',
+  'system_tool_feedback',
+  'web_search',
+] as const
+
 export const createVoiceToolCatalog = (): ToolCatalog => new ToolCatalog(
   Object.entries(TOOLS).map(([name, tool]) => ({
     capabilityId: name === 'pa_send' ? 'longer-work'
@@ -274,7 +295,7 @@ export const createVoiceToolCatalog = (): ToolCatalog => new ToolCatalog(
 )
 
 const voiceCatalogStateForSession = async (
-  prisma: PrismaClient | Prisma.TransactionClient, sessionId: string,
+  prisma: PrismaClient | Prisma.TransactionClient, sessionId: string, preloadAll = false,
 ): Promise<{ catalog: ToolCatalog; sequence: number }> => {
   const catalog = createVoiceToolCatalog()
   const [last] = await prisma.$queryRaw<Array<{ result: Prisma.JsonValue }>>`
@@ -291,14 +312,17 @@ const voiceCatalogStateForSession = async (
     && result['catalogRevision'].split(':')[0] === catalog.snapshot().revision.split(':')[0]) {
     catalog.restore(ids)
   }
-  catalog.execute({ action: 'load', operationIds: ['system_tool_feedback'] })
+  catalog.execute({
+    action: 'load',
+    operationIds: preloadAll ? [...OPEN_AI_PRELOADED_TOOL_IDS] : ['system_tool_feedback'],
+  })
   return { catalog, sequence: typeof result?.['catalogSequence'] === 'number'
     ? result['catalogSequence'] : 0 }
 }
 
 const voiceCatalogForSession = async (
-  prisma: PrismaClient | Prisma.TransactionClient, sessionId: string,
-): Promise<ToolCatalog> => (await voiceCatalogStateForSession(prisma, sessionId)).catalog
+  prisma: PrismaClient | Prisma.TransactionClient, sessionId: string, preloadAll = false,
+): Promise<ToolCatalog> => (await voiceCatalogStateForSession(prisma, sessionId, preloadAll)).catalog
 
 /** Declarations for Gemini's `setup`, in a fixed order. */
 export const voiceToolDeclarations = (activeIds: readonly string[] = []): Array<Record<string, unknown>> => {
@@ -311,20 +335,46 @@ export const voiceToolDeclarations = (activeIds: readonly string[] = []): Array<
   }))
 }
 
+/** Declarations for OpenAI Realtime, using lowercase JSON Schema and preloaded tools. */
+export const openAiVoiceToolDeclarations = (
+  activeIds: readonly string[] = OPEN_AI_PRELOADED_TOOL_IDS,
+): OpenAiToolDeclaration[] => {
+  const catalog = createVoiceToolCatalog()
+  catalog.restore(activeIds)
+  catalog.execute({ action: 'load', operationIds: [...OPEN_AI_PRELOADED_TOOL_IDS] })
+  return catalog.snapshot().descriptors.map((descriptor) => ({
+    type: 'function' as const,
+    name: descriptor.toolName,
+    description: descriptor.description,
+    parameters: openAiSchema(descriptor.inputSchema),
+  }))
+}
+
 export const voiceSessionCatalog = async (
-  prisma: PrismaClient | Prisma.TransactionClient, sessionId: string,
+  prisma: PrismaClient | Prisma.TransactionClient, sessionId: string, model?: string,
 ): Promise<{
   functionDeclarations: Array<Record<string, unknown>>
   revision: string
   sequence: number
 }> => {
-  const { catalog, sequence } = await voiceCatalogStateForSession(prisma, sessionId)
-  return { functionDeclarations: voiceToolDeclarations(catalog.snapshot().activeIds),
-    revision: catalog.snapshot().revision, sequence }
+  const openAi = isOpenAiVoiceModel(model)
+  const { catalog, sequence } = await voiceCatalogStateForSession(prisma, sessionId, openAi)
+  return {
+    functionDeclarations: openAi
+      ? openAiVoiceToolDeclarations(catalog.snapshot().activeIds)
+      : voiceToolDeclarations(catalog.snapshot().activeIds),
+    revision: catalog.snapshot().revision,
+    sequence,
+  }
 }
 
 /** The names the model has, for the system instruction — so it stops guessing. */
 export const voiceToolNames = (): string[] => ['system_tool_feedback', TOOL_CATALOG_NAME]
+
+/** All voice tools are loaded from the start on OpenAI Realtime calls. */
+export const openAiVoiceToolNames = (): string[] => [
+  'conversation_history', 'pa_send', 'system_tool_feedback', TOOL_CATALOG_NAME, 'web_search',
+]
 
 export const isVoiceTool = (name: string): boolean => name === TOOL_CATALOG_NAME || name in TOOLS
 
@@ -398,13 +448,14 @@ export const runVoiceToolCall = async (
         if (prior.toolName !== input.name || prior.argumentsHash !== argumentsHash) throw new VoiceSessionError(
           'VOICE_TOOL_CALL_MISMATCH', 'That call id was already used with different arguments.', 409)
         return { result: (prior.result ?? {}) as Record<string, unknown>, replayed: true,
-          catalog: await voiceSessionCatalog(tx, input.session.id) }
+          catalog: await voiceSessionCatalog(tx, input.session.id, input.session.model) }
       }
       const session = await tx.voiceSession.findUniqueOrThrow({ where: { id: input.session.id },
-        select: { toolCallCount: true, maxToolCalls: true, status: true } })
+        select: { model: true, toolCallCount: true, maxToolCalls: true, status: true } })
       if (session.status !== 'active') throw new VoiceSessionError(
         'VOICE_SESSION_ENDED', 'This call has ended.', 409)
-      const catalog = await voiceCatalogForSession(tx, input.session.id)
+      const openAi = isOpenAiVoiceModel(session.model)
+      const catalog = await voiceCatalogForSession(tx, input.session.id, openAi)
       const answer = catalog.execute(input.args)
       const state = catalog.snapshot()
       const result = { ok: answer.success, output: answer.output,
@@ -416,7 +467,10 @@ export const runVoiceToolCall = async (
       await tx.voiceSession.update({ where: { id: input.session.id },
         data: { toolCallCount: { increment: 1 } } })
       return { result, replayed: false, catalog: {
-        functionDeclarations: voiceToolDeclarations(state.activeIds), revision: state.revision,
+        functionDeclarations: openAi
+          ? openAiVoiceToolDeclarations(state.activeIds)
+          : voiceToolDeclarations(state.activeIds),
+        revision: state.revision,
         sequence: session.toolCallCount + 1 } }
     })
   }
@@ -437,10 +491,10 @@ export const runVoiceToolCall = async (
       return { replayed: true as const, result: prior.result as Record<string, unknown> }
     }
     const session = await tx.voiceSession.findUniqueOrThrow({ where: { id: input.session.id },
-      select: { status: true } })
+      select: { model: true, status: true } })
     if (session.status !== 'active') throw new VoiceSessionError(
       'VOICE_SESSION_ENDED', 'This call has ended.', 409)
-    const catalog = await voiceCatalogForSession(tx, input.session.id)
+    const catalog = await voiceCatalogForSession(tx, input.session.id, isOpenAiVoiceModel(session.model))
     if (!catalog.isActive(input.name)) throw new VoiceSessionError(
       'VOICE_TOOL_NOT_LOADED', 'Open and load this operation first.', 409)
     await tx.voiceToolCall.create({ data: {

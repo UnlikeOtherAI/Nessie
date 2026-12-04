@@ -241,5 +241,19 @@
       "Za čitanje ili promjenu uputa, alata i modela agenta pritisnite <strong>Otvori stranicu agenta</strong> u naslovnoj traci svog razgovora s njim; pogledajte <agents>agente</agents>.",
       "Razgovor koji radi na lokalnoj umjetnoj inteligenciji može odgovarati samo dok je lokalni model dostupan. Ako ne odgovara, provjerite radi li model ili pokušajte kasnije; pogledajte <localModels>lokalne modele</localModels>."
     ]
+  },
+  "voiceCalls": {
+    "title": "Glasovni pozivi s agentom",
+    "intro": "Pokrenite glasovni razgovor uživo s agentom iz zaglavlja razgovora. Zvuk ide izravno između vašeg uređaja i OpenAI-ja ili Googlea, dok se tekstualni prijepis pohranjuje u razgovor.",
+    "steps": [
+      "Otvorite razgovor s agentom kojeg želite nazvati i pritisnite gumb za poziv u zaglavlju.",
+      "Odaberite glas za OpenAI (gpt-live-1.1) ili Google (gemini-4-live) u postavkama agenta kako biste promijenili pružatelja.",
+      "Upotrijebite Natrag na razgovor tijekom poziva kako biste vidjeli odobrenja, kartice ili odgovore bez prekidanja zvuka."
+    ],
+    "notes": [
+      "Sirovi zvuk mikrofona i zvučnika šalje se izravno OpenAI-ju ili Googleu i Nessie ga nikada ne pohranjuje niti prosljeđuje kao audio.",
+      "Dijelovi prijepisa šalju se u numeriranim serijama te slijede dopuštenja preuzimanja i pravila čuvanja razgovora.",
+      "Ako se veza prekine prije potvrde posljednje serije, Nessie čuva primljeni tekst te označava zapis i datoteku kao djelomične."
+    ]
   }
 }

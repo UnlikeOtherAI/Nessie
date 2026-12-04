@@ -419,7 +419,9 @@
         "formal": "Formální a přesný",
         "playful": "Hravý",
         "patient": "Trpělivý a vysvětlující"
-      }
+      },
+      "providerOpenAi": "Hlas OpenAI (gpt-live-1.1)",
+      "providerGemini": "Hlas Google (gemini-4-live)"
     },
     "chat": {
       "name": "Návrhář agentů",

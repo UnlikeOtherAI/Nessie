@@ -241,5 +241,19 @@
       "To read or change an agent’s instructions, tools and model, press <strong>Open agent page</strong> in the title bar of your conversation with it; see <agents>agents</agents>.",
       "A conversation that runs on local AI can answer only while that local model is available. If it does not answer, check that the model is running, or try again later; see <localModels>local models</localModels>."
     ]
+  },
+  "voiceCalls": {
+    "title": "Voice calls with an agent",
+    "intro": "Start a live voice conversation with an agent directly from its conversation header. Audio flows straight between your device and OpenAI or Google, while text transcripts stream into the conversation.",
+    "steps": [
+      "Open a conversation with the agent you want to call and press the call button in the header.",
+      "Choose an OpenAI (gpt-live-1.1) or Google (gemini-4-live) voice in the agent settings under Voice and manner if you want to switch providers.",
+      "Use Back to chat during the call to view approvals, cards, or replies in the main conversation without ending audio."
+    ],
+    "notes": [
+      "Raw microphone and speaker audio is sent directly to OpenAI or Google and is never saved or relayed as audio by Nessie. That privacy guarantee covers Nessie storage, not the provider’s own processing.",
+      "Transcript fragments stream into the conversation in numbered batches and follow the conversation’s normal download permissions and retention policy.",
+      "If a connection drops before the final transcript batch is confirmed, Nessie keeps the received text and marks the saved call record and downloadable transcript file as partial."
+    ]
   }
 }

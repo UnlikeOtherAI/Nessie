@@ -12977,15 +12977,18 @@ model VoiceSession {
   usageComplete     Boolean @default(false) @map("usage_complete")
 
   /// Set once, so a retried submission cannot write a second call record.
-  transcriptMessageId String? @unique @map("transcript_message_id") @db.Uuid
+  transcriptMessageId  String? @unique @map("transcript_message_id") @db.Uuid
+  lastTranscriptBatch  Int     @default(0) @map("last_transcript_batch")
+  transcriptComplete   Boolean @default(false) @map("transcript_complete")
 
   startedAt DateTime  @default(now()) @map("started_at")
   endedAt   DateTime? @map("ended_at")
   updatedAt DateTime  @updatedAt @map("updated_at")
 
-  organization Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  installation VoiceInstallation @relation(fields: [installationId], references: [id], onDelete: Cascade)
-  toolCalls    VoiceToolCall[]
+  organization      Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  installation      VoiceInstallation      @relation(fields: [installationId], references: [id], onDelete: Cascade)
+  toolCalls         VoiceToolCall[]
+  transcriptBatches VoiceTranscriptBatch[]
 
   @@index([organizationId, status])
   @@index([userId, startedAt])
@@ -14237,6 +14240,20 @@ model VoiceToolCall {
   @@unique([voiceSessionId, providerCallId])
   @@index([voiceSessionId])
   @@map("voice_tool_calls")
+}
+
+model VoiceTranscriptBatch {
+  id             String   @id @default(uuid()) @db.Uuid
+  voiceSessionId String   @map("voice_session_id") @db.Uuid
+  batchNumber    Int      @map("batch_number")
+  lines          Json
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  session VoiceSession @relation(fields: [voiceSessionId], references: [id], onDelete: Cascade)
+
+  @@unique([voiceSessionId, batchNumber])
+  @@index([voiceSessionId, batchNumber])
+  @@map("voice_transcript_batches")
 }
 
 // ---------------------------------------------------------------------------

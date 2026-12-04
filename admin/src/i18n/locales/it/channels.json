@@ -978,6 +978,7 @@
       "tryAgain": "Riprova",
       "unmute": "Attiva audio",
       "mute": "Disattiva audio",
+      "backToChat": "Torna alla chat",
       "endCall": "Termina chiamata",
       "close": "Chiudi",
       "truncatedTranscript": "…troncato — la chiamata era lunga e il resto è nel file allegato.",
@@ -1045,7 +1046,10 @@
         "newKeyDescription": "Le app che usano la chiave attuale smettono di funzionare finché non leggono quella nuova.",
         "newKeyDone": "Nuova chiave creata.",
         "appName": "Nessie Dictation"
-      }
+      },
+      "fullTranscriptPartial": "Trascrizione parziale",
+      "downloadPartialTranscript": "Scarica trascrizione parziale",
+      "privacyNotice": "L’audio viene trasmesso direttamente al fornitore vocale e non viene salvato da Nessie. Una trascrizione testuale viene salvata in questa conversazione."
     },
     "shareThisReply": "Condividi questa risposta",
     "alwaysAllowHere": "Consenti sempre qui",
