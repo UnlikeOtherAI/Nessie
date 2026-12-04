@@ -14,7 +14,7 @@
   "listing": {
     "name": "nessie-shopify-admin",
     "displayName": "Shopify Admin",
-    "vendor": "Shopify",
+    "vendor": "Nessie",
     "shortDescription": "Let a Nessie agent read and change your store through Shopify’s GraphQL Admin API.",
     "longDescription": "Create an app in your organisation’s Shopify Dev Dashboard, select its Admin API access scopes, release the version and install it on your store. Choose Connect for you and enter the store subdomain, client ID and client secret. Your agent can check its permissions, query the store and request changes. Each mutation needs your approval.",
     "websiteUrl": "https://shopify.dev",
