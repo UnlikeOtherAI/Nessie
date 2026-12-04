@@ -52,7 +52,7 @@ export const CLIENTS_MANAGEMENT_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   },
   {
     ...management, id: CLIENTS_OUTREACH_MANAGE_TOOL_ID, label: 'Manage Outreach Drafts',
-    summary: 'Prepare outreach batches or update the From address and signature on Outbox drafts.',
+    summary: 'Prepare outreach batches or set the sender and signature on Outbox drafts.',
     description: 'Work in Clients → Outreach as the live requesting person, inside their selected team. '
       + 'In your Personal Assistant chat, use outbox_senders and outbox_drafts to find private mailboxes and '
       + 'editable To review emails. Use outbox_set_sender with up to 50 exact IDs and revisions, an optional '

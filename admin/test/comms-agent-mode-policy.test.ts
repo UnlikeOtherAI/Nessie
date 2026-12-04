@@ -15,8 +15,13 @@ test('email offers reading, explicit assistance or drafting, including legacy au
   assert.equal(presentedCommsAgentMode('email', 'draft'), 'draft')
 })
 
+test('Apple Messages for Business offers only reading and explicit assistance', () => {
+  assert.deepEqual(commsAgentModeOptions('apple_business'), ['read', 'on_request'])
+})
+
 test('Meta, SMS and other non-email providers retain all their mode choices and values', () => {
-  for (const provider of CommsEndpointProviderSchema.options.filter((value) => value !== 'email')) {
+  const others = CommsEndpointProviderSchema.options.filter((value) => value !== 'email' && value !== 'apple_business')
+  for (const provider of others) {
     assert.deepEqual(commsAgentModeOptions(provider), ['read', 'on_request', 'draft', 'auto'], provider)
     for (const mode of CommsAgentModeSchema.options) {
       assert.equal(presentedCommsAgentMode(provider, mode), mode, `${provider}: ${mode}`)

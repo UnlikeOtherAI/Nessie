@@ -57,6 +57,7 @@ jobs:
   lint:
     name: Lint
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -100,6 +101,7 @@ jobs:
   typecheck:
     name: Type Check
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -144,7 +146,7 @@ jobs:
       # prerequisites through its ^build edge before checking the API.
       - name: Build shared packages
         if: steps.scope.outputs.code == '1'
-        run: pnpm exec turbo run build --concurrency=2 --filter=@nessie/schemas --filter=@nessie/config --filter=@nessie/runtime
+        run: pnpm exec turbo run build --concurrency=1 --filter=@nessie/schemas --filter=@nessie/config --filter=@nessie/runtime
 
       # `typecheck` keeps its `dependsOn: ["^typecheck"]` edge in turbo.json.
       # Dropping it would let 32 tsc runs go parallel, but it also removes the
@@ -170,6 +172,7 @@ jobs:
   build:
     name: Build
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     outputs:
       # `over` or `under` when this run saved a measurement of the admin's
       # first download (main only); empty otherwise.
@@ -450,6 +453,7 @@ jobs:
   prepare-api-tests:
     name: Prepare API tests
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     outputs:
       run: ${{ steps.archive.outcome == 'success' }}
       artifact: ${{ steps.upload.outputs.artifact-id }}
@@ -529,11 +533,13 @@ jobs:
           path: .turbo/api-pass
           key: api-suite-v1-20-${{ steps.suite.outputs.key }}
           lookup-only: true
+      # One compiler at a time: a cold Prisma-loading tsc peaks at 5.3 GB on this
+      # 7.9 GB runner, and two together are killed (docs/standards/testing.md).
       - name: Build API test prerequisites
         if: steps.suite.outputs.key != '' && steps.passed.outputs.cache-hit != 'true'
         run: |
           pnpm --filter @nessie/api prisma:generate
-          pnpm exec turbo run build --filter='@nessie/api^...' --concurrency=2
+          pnpm exec turbo run build --filter='@nessie/api^...' --concurrency=1
       - name: Pack this revision for the API shards
         id: archive
         if: steps.suite.outputs.key != '' && steps.passed.outputs.cache-hit != 'true'
@@ -557,6 +563,7 @@ jobs:
     needs: prepare-api-tests
     if: needs.prepare-api-tests.outputs.run == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
@@ -613,13 +620,19 @@ jobs:
   test-legs:
     name: Test ${{ matrix.leg }}
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { leg: worker unit, group: worker-unit, shard: '' }
-          - { leg: worker db 1/2, group: worker-db, shard: 1/2 }
-          - { leg: worker db 2/2, group: worker-db, shard: 2/2 }
+          - { leg: worker unit 1/4, group: worker-unit, shard: 1/4 }
+          - { leg: worker unit 2/4, group: worker-unit, shard: 2/4 }
+          - { leg: worker unit 3/4, group: worker-unit, shard: 3/4 }
+          - { leg: worker unit 4/4, group: worker-unit, shard: 4/4 }
+          - { leg: worker db 1/4, group: worker-db, shard: 1/4 }
+          - { leg: worker db 2/4, group: worker-db, shard: 2/4 }
+          - { leg: worker db 3/4, group: worker-db, shard: 3/4 }
+          - { leg: worker db 4/4, group: worker-db, shard: 4/4 }
           - { leg: executors, group: executors, shard: '' }
           - { leg: other packages, group: other, shard: '' }
     services:
@@ -632,6 +645,7 @@ jobs:
           POSTGRES_USER: nessie
           POSTGRES_PASSWORD: nessie
         options: >-
+          --tmpfs /var/lib/postgresql/data:rw,size=2g
           --health-cmd pg_isready
           --health-interval 10s
           --health-timeout 5s
@@ -736,36 +750,40 @@ jobs:
         # Interactive executor tests launch real, isolated tmux sessions.
         # The runner image is not our dependency declaration.
         run: |
-          apt_network=(-o Acquire::Retries=2 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30)
-          install_tmux() {
-            sudo timeout -k 10s 180s apt-get "${apt_network[@]}" -o DPkg::Lock::Timeout=30 install -y tmux
-          }
-          # tmux is installed from the package lists the image already has. A
-          # refresh reads every source the image lists, and when Launchpad's PPA
-          # host stopped answering (11 November 2026) it used its whole deadline
-          # three times and failed every leg after nine minutes. A refresh is
-          # tried only when the install fails, and one that fails or runs out of
-          # time does not end the attempt: Ubuntu's own lists are refreshed
-          # within seconds, and the install that follows decides.
-          for attempt in 1 2 3; do
-            if command -v tmux >/dev/null; then break; fi
-            echo "Installing tmux (attempt ${attempt}/3)"
-            if install_tmux; then break; fi
-            sudo timeout -k 10s 180s apt-get "${apt_network[@]}" update -qq \
-              || echo "The package lists were not fully refreshed; installing from what is there."
-            if install_tmux; then break; fi
-            if [ "$attempt" -eq 3 ]; then
-              echo "tmux installation failed after three bounded attempts." >&2
-              exit 1
-            fi
-            sleep 5
-          done
+          if [ "${CI_TEST_GROUP:-}" = "executors" ]; then
+            apt_network=(-o Acquire::Retries=2 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30)
+            install_tmux() {
+              sudo timeout -k 10s 180s apt-get "${apt_network[@]}" -o DPkg::Lock::Timeout=30 install -y tmux
+            }
+            # tmux is installed from the package lists the image already has. A
+            # refresh reads every source the image lists, and when Launchpad's PPA
+            # host stopped answering (11 November 2026) it used its whole deadline
+            # three times and failed every leg after nine minutes. A refresh is
+            # tried only when the install fails, and one that fails or runs out of
+            # time does not end the attempt: Ubuntu's own lists are refreshed
+            # within seconds, and the install that follows decides.
+            for attempt in 1 2 3; do
+              if command -v tmux >/dev/null; then break; fi
+              echo "Installing tmux (attempt ${attempt}/3)"
+              if install_tmux; then break; fi
+              sudo timeout -k 10s 180s apt-get "${apt_network[@]}" update -qq \
+                || echo "The package lists were not fully refreshed; installing from what is there."
+              if install_tmux; then break; fi
+              if [ "$attempt" -eq 3 ]; then
+                echo "tmux installation failed after three bounded attempts." >&2
+                exit 1
+              fi
+              sleep 5
+            done
+          fi
           node scripts/ci-tests.mjs
         env:
           TURBO_SCOPE: ${{ steps.scope.outputs.turbo_scope }}
-          TURBO_CONCURRENCY: 2
+          # Prerequisite builds one compiler at a time; see Build API test prerequisites.
+          TURBO_CONCURRENCY: 1
           CI_TEST_GROUP: ${{ matrix.group }}
           CI_TEST_SHARD: ${{ matrix.shard }}
+          NODE_COMPILE_CACHE: ${{ runner.temp }}/node-compile-cache
 
       - name: Note the pass
         if: steps.suite.outputs.key != '' && steps.passed.outputs.cache-hit != 'true'
@@ -793,6 +811,7 @@ jobs:
     needs: [prepare-api-tests, api-shards, test-legs]
     if: always()
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Require every test leg
         env:
@@ -817,6 +836,7 @@ jobs:
   upgrade-path:
     name: Upgrade Path
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     services:
       postgres:
         # Same pgvector image as the test job: the fixture replay includes the
@@ -827,6 +847,7 @@ jobs:
           POSTGRES_USER: nessie
           POSTGRES_PASSWORD: nessie
         options: >-
+          --tmpfs /var/lib/postgresql/data:rw,size=2g
           --health-cmd pg_isready
           --health-interval 10s
           --health-timeout 5s
@@ -929,6 +950,7 @@ jobs:
   smoke:
     name: Mock-LLM Smoke
     runs-on: ubuntu-latest
+    timeout-minutes: 40
     services:
       postgres:
         image: pgvector/pgvector:pg16
@@ -937,6 +959,7 @@ jobs:
           POSTGRES_USER: nessie
           POSTGRES_PASSWORD: nessie
         options: >-
+          --tmpfs /var/lib/postgresql/data:rw,size=2g
           --health-cmd pg_isready
           --health-interval 10s
           --health-timeout 5s
@@ -993,9 +1016,8 @@ jobs:
         if: steps.scope.outputs.smoke == '1'
         run: pnpm exec turbo run build --filter=@nessie/worker...
         env:
-          # See the Type Check step: an uncached Prisma-loading tsc wave is
-          # OOM-killed at Turbo's default concurrency.
-          TURBO_CONCURRENCY: 2
+          # One compiler at a time; see Build API test prerequisites.
+          TURBO_CONCURRENCY: 1
 
       - name: Apply database migrations
         if: steps.scope.outputs.smoke == '1'
@@ -1021,6 +1043,7 @@ jobs:
   multi-instance-smoke:
     name: Multi-Instance Smoke
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     services:
       postgres:
         image: pgvector/pgvector:pg16
@@ -1029,6 +1052,7 @@ jobs:
           POSTGRES_USER: nessie
           POSTGRES_PASSWORD: nessie
         options: >-
+          --tmpfs /var/lib/postgresql/data:rw,size=2g
           --health-cmd pg_isready
           --health-interval 10s
           --health-timeout 5s
@@ -1084,9 +1108,8 @@ jobs:
         if: steps.scope.outputs.smoke == '1'
         run: pnpm exec turbo run build --filter=@nessie/api... --filter=@nessie/worker...
         env:
-          # See the Type Check step: an uncached Prisma-loading tsc wave is
-          # OOM-killed at Turbo's default concurrency.
-          TURBO_CONCURRENCY: 2
+          # One compiler at a time; see Build API test prerequisites.
+          TURBO_CONCURRENCY: 1
 
       - name: Apply database migrations
         if: steps.scope.outputs.smoke == '1'
