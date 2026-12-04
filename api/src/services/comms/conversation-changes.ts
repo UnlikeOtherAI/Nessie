@@ -1,6 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext, CommsConversationPatchInputSchema } from '@nessie/schemas'
-import { appendCommsConversationNote } from '@nessie/team-admin'
+import { appendCommsConversationNote, lockClientsEmailTakeover } from '@nessie/team-admin'
 import type { z } from 'zod'
 import type { UoaIdentityDirectory } from '../uoa-identity-directory.js'
 
@@ -67,6 +67,7 @@ export const claimCommsConversation = async (
       'This client requires an operator who speaks one of their languages.')
   }
   const claimed = await prisma.$transaction(async (tx) => {
+    await lockClientsEmailTakeover(tx, conversationId)
     const updated = await tx.commsConversation.updateMany({
       where: {
         id: conversationId,
@@ -76,6 +77,7 @@ export const claimCommsConversation = async (
       },
       data: {
         assignedUserId: actor.actor.actorId,
+        replyOwnerAgentId: null,
         // Taking over is a person's pause: the channel's agent stops, and
         // any words it left when it asked for help are answered by this.
         automationPausedAt: new Date(),
@@ -138,6 +140,7 @@ export const updateCommsConversation = async (
     }
   }
   const updated = await prisma.$transaction(async (tx) => {
+    if (input.assignedUserId !== undefined) await lockClientsEmailTakeover(tx, conversationId)
     const result = await tx.commsConversation.updateMany({
       where: {
         id: conversationId,
@@ -149,6 +152,7 @@ export const updateCommsConversation = async (
         ...(input.state !== undefined ? { state: input.state } : {}),
         ...(input.assignedUserId !== undefined ? {
           assignedUserId: input.assignedUserId,
+          replyOwnerAgentId: null,
           previousAssignedUserId: access.conversation.assignedUserId,
           automationPausedAt: new Date(),
           automationPausedReason: 'person',

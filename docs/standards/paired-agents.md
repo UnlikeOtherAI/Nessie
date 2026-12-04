@@ -538,8 +538,14 @@ conversation note, claim and update routes and tools share
   LinkedIn); typing a password or secret, which never passes through a tool
   argument; paying for an SMS number and the carrier’s identity check;
   creating a public document link; answering an approval card that is
-  human-only; publishing a Knowledge page, saved replies included; and hiring
-  a Nessie recruit. A program’s read never sends a read receipt or a typing
+  human-only; publishing a Knowledge page, saved replies included; hiring
+  a Nessie recruit; and deciding who else may use a mailbox or number of
+  yours (agents with access, sharing it with the team, transferring it), with
+  disconnecting a personal or shared mailbox; taking a Clients-only address as
+  a private mailbox; and setting up a WhatsApp number, which happens in Meta's
+  own sign-up window. A personal WhatsApp or mobile
+  number's conversations are its owner's alone and are not shown to a
+  program. A program’s read never sends a read receipt or a typing
   indicator.
 - Email signatures use `nessie_clients_signature_get`, `nessie_clients_signature_values_get`
   and `nessie_clients_signature_address_get` with `clients_read`. With

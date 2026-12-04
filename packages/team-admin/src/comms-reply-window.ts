@@ -51,6 +51,7 @@ export const commsReplyWindow = (input: {
 
 /** The provider's text limit, read from the Meta package; null for email. */
 export const commsReplyLimit = (provider: CommsEndpointProvider): CommsReplyLimit | null => {
+  if (provider === 'apple_business') return { unit: 'characters', max: 3000 }
   if (provider === 'whatsapp') return { unit: 'characters', max: 4096 }
   const meta = metaProviderOf(provider)
   return meta ? META_REPLY_LIMITS[meta] : null

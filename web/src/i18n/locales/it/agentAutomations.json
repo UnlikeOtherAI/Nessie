@@ -31,6 +31,19 @@
       "<strong>Manuale</strong> — solo quando qualcuno preme <strong>Esegui ora</strong>."
     ]
   },
+  "ticketTriggerStatus": {
+    "title": "Stato del trigger del ticket",
+    "text": "Una X rossa accanto al trigger di un ticket assegnato indica che la regola è in pausa o ritirata."
+  },
+  "inboxReaders": {
+    "title": "Agenti per la posta in arrivo",
+    "items": [
+      "Apri l’account email collegato. In <strong>Azioni delle cartelle</strong>, scegli uno o più agenti in <strong>Agenti per la posta in arrivo</strong>.",
+      "Se la cartella eredita l’azione, ogni agente selezionato legge le nuove email a cui ha accesso. Un’azione impostata appositamente per la cartella ha la precedenza. Svuota l’elenco per ripristinare l’azione predefinita della casella.",
+      "Il proprietario di una casella privata ne sceglie i lettori. Gli amministratori del team scelgono i lettori di una casella condivisa.",
+      "Le risposte automatiche richiedono un’autorizzazione separata. Per cambiare l’agente che risponde alla posta privata, interrompi le risposte automatiche del trigger attuale e autorizza quello sostitutivo. In Clients, prendi in carico la conversazione per rispondere e riattiva le risposte per riaffidarla all’agente."
+    ]
+  },
   "schedule": {
     "title": "Mettere un agente in pianificazione",
     "steps": [
@@ -45,6 +58,16 @@
     "instructions": "Ogni volta che si risveglia, l’agente lavora secondo le proprie istruzioni. Scrivi in esse cosa deve fare un’esecuzione pianificata, oppure chiedilo all’agente in conversazione, che salva il compito insieme alla pianificazione.",
     "figureAlt": "Creazione di un trigger: una pianificazione Cron che si ripete nei giorni feriali alle 9:00, nel fuso orario Europe/London",
     "figureCaption": "Una pianificazione: quando si ripete, in quale fuso orario e se le esecuzioni silenziose restano silenziose."
+  },
+  "visibility": {
+    "title": "Privato o per tutto il team",
+    "items": [
+      "Quando aggiungi un trigger a un agente condiviso, <strong>Per chi è</strong> ti chiede di scegliere <strong>Privato</strong> o <strong>Per tutto il team</strong>. Una nuova pianificazione nasce privata; un webhook, un evento o un trigger manuale nasce per tutto il team. Puoi cambiare la scelta più tardi nell’editor del trigger.",
+      "<strong>Privato</strong> — solo tu vedi il trigger e solo tu puoi modificarlo. Viene eseguito a tuo nome, quindi l’agente può usare i file e gli account collegati a cui hai accesso tu.",
+      "<strong>Per tutto il team</strong> — vede il trigger chiunque possa usare l’agente. Viene eseguito con l’accesso proprio dell’agente nel team, mai con i tuoi file personali. Questo vale per le esecuzioni automatiche. Quando premi Esegui, si applicano i tuoi permessi.",
+      "Ogni elenco di trigger mostra quelli di tutto il team e i tuoi privati. Nessun altro vede un trigger privato, nemmeno un proprietario o amministratore dell’organizzazione.",
+      "I trigger dell’Assistente personale sono sempre privati. I trigger <strong>Modifica del ticket</strong> e <strong>Modifica del documento</strong> sono sempre per tutto il team."
+    ]
   },
   "chat": {
     "title": "Pianificare da una conversazione",
@@ -61,8 +84,8 @@
       "<strong>Pausa</strong> lo ferma finché non premi <strong>Riprendi</strong>. <strong>Modifica</strong> ne cambia i dati. Se metti in pausa un trigger dei documenti, le revisioni in coda non partono. Quando una pianificazione raggiunge la scadenza prevista, l’ultima esecuzione programmata può ancora avere luogo.",
       "Una pianificazione impostata per una sola esecuzione passa in <strong>Completate</strong> quando il suo orario è trascorso: una riga con quando è stata eseguita e come si è conclusa. Premi la riga per aprirla. Per eseguirla di nuovo, premi <strong>Modifica</strong> nella sua pagina e assegnale un nuovo orario; tornerà tra le pianificazioni attive.",
       "Nella scheda <strong>Trigger</strong> di un agente vengono sempre mostrati tutti i trigger attivi, sopra quelli completati. L’elenco delle completate è suddiviso in pagine; cambia pagina in fondo. In <strong>Automazioni</strong>, il filtro <strong>Completate</strong> le mostra per l’intero team.",
-      "<strong>Elimina trigger</strong> lo rimuove in modo definitivo. Un trigger già eseguito non può essere eliminato; mettilo invece in pausa.",
-      "Quando una pianificazione si ferma da sola, la sua pagina spiega il motivo e cosa fare. <strong>Riautorizza</strong> la riavvia come te, una volta risolta la causa."
+      "Eliminare un trigger per i ticket interrompe l’automazione e conserva la cronologia del lavoro. Gli altri trigger con consegne possono essere messi in pausa. Dopo aver riattivato il trigger, apri un ticket già assegnato e seleziona Esegui ora accanto al trigger. Le assegnazioni durante la pausa non avviano il lavoro automaticamente.",
+      "Quando una pianificazione si ferma da sola, la sua pagina spiega il motivo e cosa fare. <strong>Riautorizza</strong> la riavvia, una volta risolta la causa."
     ]
   },
   "history": {
@@ -70,8 +93,14 @@
     "steps": [
       "Apri il trigger per nome. Per una pianificazione o un intervallo, controlla <strong>Next run</strong>. Un trigger può essere <strong>On</strong> anche quando la sua ultima esecuzione è fallita, quindi controlla anche l'esito più recente.",
       "Sotto <strong>Recent deliveries</strong>, trova l'ora e la fonte del tentativo. <strong>Delivered</strong> significa che un'esecuzione è iniziata. Controlla il suo stato di esecuzione e la conversazione di destinazione per il risultato. <strong>Failed</strong> su una consegna significa che l'esecuzione non è riuscita a partire. <strong>Skipped</strong> può significare che non c'era nulla da fare o che la precedente esecuzione era ancora in corso. Leggi il motivo accanto al risultato quando ne compare uno.",
-      "Per un tentativo più vecchio, usa <strong>Next page</strong> o cambia <strong>Items per page</strong>. Se il trigger richiede attenzione, segui le istruzioni sulla sua pagina prima di riprovarlo."
+      "Per un tentativo più vecchio, usa <strong>Next page</strong> o cambia <strong>Items per page</strong>. Se il trigger richiede attenzione, segui le istruzioni sulla sua pagina prima di riprovarlo.",
+      "Apri il registro del ragionamento nella conversazione per vedere quale attivatore ha avviato l’esecuzione, se puoi accedervi."
     ]
+  },
+  "connectedSourceDoorways": "Se hai accesso alla fonte, aprila dalla scheda Trigger dell’agente o dalla sezione Avviato da dell’esecuzione.",
+  "oneTimeStarts": {
+    "title": "Avvii una tantum",
+    "text": "L’avvio di un’attività o di un flusso di lavoro installato registra un invio una tantum in Amministrazione → Automazioni. Apri il trigger manuale per visualizzarlo. Nell’esecuzione originale trovi il risultato e le attività avviate. Un normale messaggio in chat non richiede un trigger."
   },
   "subscriptions": {
     "title": "Ricevi gli aggiornamenti di un agente per email",
@@ -95,7 +124,6 @@
   "good": {
     "title": "Da sapere",
     "items": [
-      "Una pianificazione viene eseguita come la persona che l’ha impostata, con i suoi accessi. Se questa persona lascia l’organizzazione, il team o il canale, la pianificazione si ferma e lo segnala.",
       "Un’esecuzione pianificata riferisce solo le eccezioni. Quando non c’è nulla di nuovo, l’agente può concludere senza pubblicare nulla.",
       "I trigger del tuo Assistente personale sono solo tuoi e pubblicano soltanto nella tua conversazione con lui.",
       "Gli agenti integrati non hanno trigger propri; chiedi al tuo Assistente personale o a uno dei tuoi agenti.",

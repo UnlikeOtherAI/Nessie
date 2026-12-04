@@ -35,7 +35,7 @@ import { NativeCreationMenu } from './NativeCreationMenu'
 import { NativeLaunchArtwork } from './NativeLaunchArtwork'
 import { IphoneNativeTabBar } from './IphoneNativeTabBar'
 import { withProjectShortcutPictures } from '../lib/project-shortcuts'
-import { nativeStackTopIsList, type NativeStackTop } from '../lib/native-stack'
+import type { NativeStackTop } from '../lib/native-stack'
 import { NativeScreenBar } from './NativeScreenBar'
 import type { TabDef } from '../lib/tabs'
 
@@ -149,11 +149,6 @@ export const NativeShellFrame = ({
     duoLayout.right, insets.right, showDuoRail ? DUO_TAB_RAIL_WIDTH + 2 * DUO_TAB_RAIL_GAP : 0,
   ) : 0
   const isTabRoot = lastKnownScreen.type === 'root'
-  // The tab bar is tinted for what is under it: a section's list, or the work surface of a page.
-  const dockOverList = nativeStack ? nativeStackTopIsList(nativeStack.top) : nativeHome || isTabRoot
-  const dockSurface = (dockOverList ? focusedPresentation.listSurface : focusedPresentation.chatColors?.surface) || bg
-  const dockText = (dockOverList ? focusedPresentation.listText : focusedPresentation.chatColors?.text)
-    || phoneHeaderText
   const showNativeScreenBar = !nativeStack && !nativeChatActive && !nativeHome
     && shouldShowNativeScreenBar({ isIpad: IS_IPAD, pastAuthGate })
   // The web owns layout: its shell descriptor is the authoritative split row.
@@ -324,9 +319,7 @@ export const NativeShellFrame = ({
       {showBar && !IS_IPAD && !IS_ANDROID && !tabsOnSide ? (
         <IphoneNativeTabBar
           tabs={navigationTabs}
-          activeTintColor={nativeReadableForeground(dockSurface, accent, dockText)}
           bottomInset={insets.bottom}
-          inactiveTintColor={nativeReadableForeground(dockSurface, inactive, dockText)}
           navigationState={navigationState}
           onIndexChange={onIndexChange}
           onMore={onMore ?? nativeActions.toggleTabMenu}

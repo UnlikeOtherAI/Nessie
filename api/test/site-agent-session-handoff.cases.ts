@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import Fastify from 'fastify'
+import { registerAuthDebugLoginRoutes } from '../src/routes/auth-debug-login.js'
 import { issueSiteAgentSessionHandoff,
   readSiteAgentSessionHandoff } from '../src/services/site-agent-session-handoff.js'
 
@@ -22,8 +24,6 @@ test('site handoffs are confidential, exact-scope, purpose-bound and expire afte
 
 for (const firstParty of [false, true]) test(
   `the ${firstParty ? 'Nessie tenant' : 'external'} exchange rejects forged targets before using the UOA grant`, async () => {
-  const { default: Fastify } = await import('fastify')
-  const { registerAuthDebugLoginRoutes } = await import('../src/routes/auth-debug-login.js')
   const app = Fastify()
   let consumed = false
   let calls = 0

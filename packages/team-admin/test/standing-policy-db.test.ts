@@ -373,7 +373,7 @@ dbTest('disabling the trigger ends machine access and its work; deleting one end
     assert.equal(await deleteAgentTrigger(prisma, { organizationId: world.organizationId, triggerId: world.triggerId },
       { actor: { userId: world.authorId } }), true)
     const deleted = await policyOf(prisma, again)
-    assert.deepEqual([deleted.status, deleted.endedReason, deleted.triggerId], ['ended', 'trigger_deleted', null])
+    assert.deepEqual([deleted.status, deleted.endedReason, deleted.triggerId], ['ended', 'trigger_deleted', world.triggerId])
   })
 })
 

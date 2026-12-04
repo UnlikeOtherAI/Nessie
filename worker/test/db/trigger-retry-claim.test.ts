@@ -225,6 +225,88 @@ runDatabaseTest('concurrent pollers never claim the same delivery twice', async 
   }
 })
 
+runDatabaseTest('an expired retry cannot overwrite the replacement claim or its failure', async () => {
+  const prisma = new PrismaClient()
+  await assertGlobalQueuesQuiet(prisma)
+  const seed = await seedFailedDeliveries(prisma, 1)
+  let verified = false
+  try {
+    await retryFailedTriggerDeliveries(prisma, async (_db, oldAttempt) => {
+      assert.ok(oldAttempt.retryLeaseUntil)
+      const delivery = await prisma.agentTriggerDelivery.update({
+        where: { id: oldAttempt.reuseDeliveryId },
+        data: { nextRetryAt: new Date(0) },
+      })
+      const failure = {
+        existingDeliveryId: delivery.id,
+        launchRevision: delivery.launchRevision,
+        payload: {},
+        retryCount: delivery.retryCount,
+        source: 'webhook',
+        triggerId: seed.triggerId,
+      }
+      const recordOldFailure = () => recordDeliveryFailure(prisma, {
+        ...failure, retryLeaseUntil: oldAttempt.retryLeaseUntil, error: new Error('old failure'),
+      })
+
+      await retryFailedTriggerDeliveries(prisma, async (_replacementDb, replacement) => {
+        assert.ok(replacement.retryLeaseUntil)
+        assert.notEqual(replacement.retryLeaseUntil.getTime(), oldAttempt.retryLeaseUntil?.getTime())
+        await recordOldFailure()
+        const leased = await prisma.agentTriggerDelivery.findUniqueOrThrow({ where: { id: delivery.id } })
+        assert.equal(leased.nextRetryAt?.getTime(), replacement.retryLeaseUntil.getTime())
+        await recordDeliveryFailure(prisma, {
+          ...failure, retryLeaseUntil: replacement.retryLeaseUntil, error: new Error('replacement failure'),
+        })
+      })
+      await recordOldFailure()
+      const settled = await prisma.agentTriggerDelivery.findUniqueOrThrow({ where: { id: delivery.id } })
+      assert.equal(settled.errorMessage, 'replacement failure')
+      assert.equal(settled.retryCount, delivery.retryCount + 1)
+      verified = true
+    })
+    assert.ok(verified, 'the poller completed both retry attempts and the settlement checks')
+  } finally {
+    await cleanup(prisma, seed)
+    await prisma.$disconnect()
+  }
+})
+
+runDatabaseTest('a deferral that lands on the lease timestamp still consumes the lease', async (t) => {
+  const prisma = new PrismaClient()
+  const seed = await seedFailedDeliveries(prisma, 1)
+  try {
+    const lease = new Date('2035-01-01T00:00:00Z')
+    const delivery = await prisma.agentTriggerDelivery.findFirstOrThrow({ where: { triggerId: seed.triggerId } })
+    await prisma.agentTriggerDelivery.update({ where: { id: delivery.id }, data: { nextRetryAt: lease } })
+    const time = t.mock.method(Date, 'now', () => lease.getTime())
+    try {
+      const failure = {
+        existingDeliveryId: delivery.id,
+        launchRevision: delivery.launchRevision,
+        payload: {},
+        retryCount: delivery.retryCount,
+        retryLeaseUntil: lease,
+        preserveRetryBudget: true,
+        deferralMs: 0,
+        source: 'webhook',
+        triggerId: seed.triggerId,
+      }
+      await recordDeliveryFailure(prisma, { ...failure, error: new Error('first deferral') })
+      await recordDeliveryFailure(prisma, { ...failure, error: new Error('obsolete deferral') })
+    } finally {
+      time.mock.restore()
+    }
+    const settled = await prisma.agentTriggerDelivery.findUniqueOrThrow({ where: { id: delivery.id } })
+    assert.equal(settled.errorMessage, 'first deferral')
+    assert.equal(settled.nextRetryAt?.getTime(), lease.getTime() + 1)
+    assert.equal(settled.retryCount, delivery.retryCount)
+  } finally {
+    await cleanup(prisma, seed)
+    await prisma.$disconnect()
+  }
+})
+
 runDatabaseTest('an exhausted delivery keeps no due retry timestamp', async () => {
   const prisma = new PrismaClient()
   const seed = await seedFailedDeliveries(prisma, 1)

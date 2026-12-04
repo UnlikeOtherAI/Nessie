@@ -85,6 +85,7 @@
       "Fyrir teymisrás opnast stillingar netfangsins síðan á <strong>Deila með</strong> og nafni teymisins þíns. Ljúktu við þar, eins og lýst er í <share>Deila rás með teyminu þínu</share>."
     ],
     "after": [
+      "Opnaðu aðgerðir fyrir innkominn póst í stillingum pósthólfsins og veldu aðstoðarmennina sem eiga að fá ný skilaboð. Opnaðu samtalið í Viðskiptavinum og taktu það yfir til að svara sjálf eða sjálfur.",
       "Á tölvupósti semur umboðsmaðurinn svör og manneskja ýtir alltaf á Senda.",
       "Ef það eru teymispósthólf sem þú getur bætt við listar valið á <strong>Teymi</strong> þau undir <strong>Pósthólf</strong>. Veldu eitt og ýttu á <strong>Bæta við pósthólfi</strong>, eða ýttu á <strong>Bæta við netfangi</strong> til að tengja nýtt.",
       "Teymispósthólf sem bætt er við á þennan hátt byrjar sem <strong>Aðeins lestur</strong>. Þegar ekkert annað svarar úr því netfangi lengur skaltu fylla út <strong>Byrja að senda frá Nessie</strong> og ýta á <strong>Virkja sendingu</strong>. Undir <strong>Les innkomin skilaboð sem</strong> velurðu einhvern sem er áfram í teyminu; Nessie les pósthólfið með hans aðgangi.",
@@ -238,7 +239,9 @@
       "Svör á WhatsApp eru tiltæk í 24 klukkustundir eftir síðustu skilaboð viðskiptavinarins. Á Facebook og Instagram skaltu athuga <strong>Replies</strong> á síðu rásarinnar. Þar sést hvenær fólk í teyminu þínu getur svarað í allt að sjö daga.",
       "Umboðsmaður spjalls á vefsíðu les aðeins möppurnar sem þú valdir, hvað sem annað hann kann að sjá annars staðar.",
       "Umboðsmaður sendir í mesta lagi 8 sjálfvirk svör á klukkustund og 30 á dag í eitt samtal.",
-      "Netfang sem þú tengir sem <strong>Persónulegt</strong> helst þinn eigin póstur, merkt <strong>Aðeins þú</strong>. Það verður teymisrás aðeins ef þú deilir því."
+      "Netfang sem þú tengir sem <strong>Persónulegt</strong> helst þinn eigin póstur, merkt <strong>Aðeins þú</strong>. Það verður teymisrás aðeins ef þú deilir því.",
+      "Til að endurnefna netfang eða gefa því nýtt lykilorð velurðu <strong>Opna stillingar pósthólfs</strong> eða opnar rás þess og ýtir síðan á <strong>Breyta</strong>. Ekkert er aftengt og allt sem sett hefur verið upp fyrir netfangið helst óbreytt.",
+      "Netfang sem þú tengdir aðeins fyrir Viðskiptavini getur líka orðið einkapósthólfið þitt. Sláðu það inn í <strong>Tengja tölvupóst</strong> og veldu <strong>Nota sem einkapósthólfið mitt</strong>. Nessie notar lykilorðið sem það hefur þegar og rásin í Viðskiptavinum helst óbreytt."
     ]
   },
   "recovery": {

@@ -1,3 +1,5 @@
+import { StaleTriggerLaunchError } from '@nessie/db'
+import { upsertDelivery } from './trigger-launch-delivery.js'
 import { randomUUID } from 'node:crypto'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { isJsonRecord } from '@nessie/runtime'
@@ -21,7 +23,6 @@ import { enqueueQueueJob } from '../queue.js'
 import { recordDeliveryFailure } from './trigger-delivery-retry.js'
 import {
   normalizePayload,
-  upsertDelivery,
   type RetryContext,
   type TriggerFireSkipRecorder,
 } from './trigger-run.js'
@@ -42,6 +43,7 @@ export const queueWorkflowTriggerRun = async (
     source: string
     trigger: {
       id: string
+      launchRevision: string
       type: AgentTriggerType
       workflowInstallation: {
         active: boolean
@@ -112,6 +114,7 @@ export const queueWorkflowTriggerRun = async (
     // lock, so two fires landing together serialize on the active-run count.
     await withWorkflowOverlapLock(prisma, installation.id, async (tx) => {
       const delivery = await upsertDelivery(tx, {
+        launchRevision: input.trigger.launchRevision,
         dedupeKey: input.dedupeKey,
         payload: normalizedPayload,
         retry: input.retry,
@@ -203,6 +206,10 @@ export const queueWorkflowTriggerRun = async (
       })
     })
   } catch (error) {
+    if (error instanceof StaleTriggerLaunchError) {
+      await input.onSkipped?.('trigger_paused')
+      return
+    }
     if (
       input.dedupeKey &&
       error instanceof Prisma.PrismaClientKnownRequestError &&
@@ -213,9 +220,11 @@ export const queueWorkflowTriggerRun = async (
     // sp-webhook: persist a retryable failed delivery (outside the rolled-back
     // tx) so the retry poller can re-attempt with backoff.
     await recordDeliveryFailure(prisma, {
+      launchRevision: input.trigger.launchRevision,
       dedupeKey: input.dedupeKey,
       error,
       existingDeliveryId: input.retry?.reuseDeliveryId,
+      retryLeaseUntil: input.retry?.retryLeaseUntil,
       payload: normalizedPayload,
       retryCount: input.retry?.retryCount ?? 0,
       source: input.source,

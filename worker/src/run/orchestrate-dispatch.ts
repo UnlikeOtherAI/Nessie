@@ -5,6 +5,7 @@ import {
   parseTaskId, parseThreadId, withActionContext,
 } from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
+import { z } from 'zod'
 import { ChannelDecisionPolicyError, resolveChannelPolicyAuthorizer } from '@nessie/team-admin'
 import { enqueueRunExecution } from '../queue.js'
 import { isDelegatedSystemDmChannelType } from './delegated-identity.js'
@@ -15,6 +16,12 @@ import { postOrchestrationNotice } from './orchestration-notice.js'
 import { ensureChannelPolicyKickoff } from './orchestrate-kickoff.js'
 
 const isSingleAgentSystemDm = isDelegatedSystemDmChannelType
+
+const channelLaunchSource = z.object({
+  delegatedByAgentId: z.string().uuid(),
+  delegatedFromRunId: z.string().uuid(),
+})
+const assistantLaunchSource = z.object({ postedByRunId: z.string().uuid() })
 
 /**
  * Applies decisions through the existing reaction and serialized run write paths.
@@ -109,6 +116,21 @@ export const dispatchOrchestratorDecisions = async (
         > => {
         const triggerMessageId = isPolicyWork
           ? await ensureChannelPolicyKickoff(tx, payload, decision) : messageId
+        const source = await tx.message.findUniqueOrThrow({
+          where: { id: messageId, threadId, thread: { channelId } },
+          select: { agentId: true, metadata: true, role: true },
+        })
+        const delegated = channelLaunchSource.safeParse(source.metadata)
+        const posted = assistantLaunchSource.safeParse(source.metadata)
+        const sourceRun = delegated.success
+          ? { id: delegated.data.delegatedFromRunId, agentId: delegated.data.delegatedByAgentId }
+          : posted.success && source.role === 'assistant' && source.agentId
+            ? { id: posted.data.postedByRunId, agentId: source.agentId }
+            : null
+        const launchParentRunId = sourceRun
+          ? (await tx.run.findUnique({ where: sourceRun, select: { id: true } }))?.id
+          : undefined
+        const interactive = !isPolicyWork && !sourceRun && actorContext.actor.actorType === 'user'
         const claim = await claimThreadRunOrPend(tx, {
           agentId: decision.agentId,
           ...(candidate.principalUserId
@@ -122,8 +144,9 @@ export const dispatchOrchestratorDecisions = async (
             channelId,
             // Same rule as the run payload below: a live human chat turn is
             // interactive, an agent-authored trigger is automation.
-            interactive: !isPolicyWork && actorContext.actor.actorType === 'user',
+            interactive,
             messageId: triggerMessageId,
+            ...(launchParentRunId ? { launchParentRunId } : {}),
             ...(decision.promptOverride ? { promptOverride: decision.promptOverride } : {}),
             ...(decision.replyPlacement ? { replyPlacement: decision.replyPlacement } : {}),
           },
@@ -146,6 +169,7 @@ export const dispatchOrchestratorDecisions = async (
             // Backlink to the user message that started this run. Enables the
             // cancel handoff-guard and restart replay (see api/src/services/runs.ts).
             triggerMessageId,
+            launchParentRunId: launchParentRunId ?? null,
             // Pre-run reply-placement judgement (model-made, or structural for
             // @mentions/PA DMs). Null keeps the historical threaded default.
             replyPlacement: decision.replyPlacement ?? null,
@@ -186,7 +210,7 @@ export const dispatchOrchestratorDecisions = async (
               : {}),
             // A reply to a human chat message is a live interactive turn; an agent
             // posting in a channel is automation. Drives budget human-exemption.
-            interactive: !isPolicyWork && actorContext.actor.actorType === 'user',
+            interactive,
             ...(decision.promptOverride ? { promptOverride: decision.promptOverride } : {}),
             messageId: triggerMessageId,
             runId: parseRunId(createdRun.id),

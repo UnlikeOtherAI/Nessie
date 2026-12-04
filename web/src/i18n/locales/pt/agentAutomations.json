@@ -31,6 +31,19 @@
       "<strong>Manual</strong> — apenas quando alguém carrega em <strong>Executar agora</strong>."
     ]
   },
+  "ticketTriggerStatus": {
+    "title": "Estado do acionador do pedido",
+    "text": "Um X vermelho junto ao acionador de um pedido atribuído indica que a regra foi pausada ou desativada em definitivo."
+  },
+  "inboxReaders": {
+    "title": "Leitores da caixa de entrada",
+    "items": [
+      "Abra a conta de email ligada. Em <strong>Ações de pasta</strong>, escolha um ou mais agentes em <strong>Leitores da caixa de entrada</strong>.",
+      "Se a caixa de entrada herdar a ação, cada agente selecionado lê os novos emails a que tem acesso. Uma ação específica da caixa de entrada tem prioridade. Limpe a lista para repor a ação predefinida da caixa de correio.",
+      "O proprietário de uma caixa de correio privada escolhe os seus leitores. Os administradores da equipa escolhem os leitores de uma caixa partilhada.",
+      "As respostas automáticas exigem uma autorização própria. Para mudar o agente que responde a correio privado, interrompa as respostas automáticas do acionador atual e autorize o novo. Em Clientes, assuma a conversa para responder. Retome as respostas para a devolver ao agente."
+    ]
+  },
   "schedule": {
     "title": "Colocar um agente num agendamento",
     "steps": [
@@ -45,6 +58,16 @@
     "instructions": "Sempre que acorda, o agente trabalha a partir das suas próprias instruções. Indique nelas o que deve fazer uma execução agendada, ou peça ao agente numa conversa, o que guarda a tarefa juntamente com o agendamento.",
     "figureAlt": "A criar um gatilho: um agendamento Cron que se repete em dias úteis às 9:00, no fuso horário Europe/London",
     "figureCaption": "Um agendamento: quando se repete, em que fuso horário e se as execuções silenciosas continuam silenciosas."
+  },
+  "visibility": {
+    "title": "Privado ou para toda a equipa",
+    "items": [
+      "Quando adiciona um gatilho a um agente partilhado, <strong>Para quem é</strong> pede-lhe que escolha <strong>Privado</strong> ou <strong>Para toda a equipa</strong>. Um novo agendamento começa como privado; um webhook, um evento ou um gatilho manual começa para toda a equipa. Pode alterar a escolha mais tarde no editor do gatilho.",
+      "<strong>Privado</strong> — só você vê o gatilho e só você o pode alterar. É executado em seu nome, pelo que o agente pode usar os ficheiros e as contas ligadas a que você tem acesso.",
+      "<strong>Para toda a equipa</strong> — todas as pessoas que podem usar o agente veem o gatilho. É executado com o acesso próprio do agente na equipa, nunca com os seus ficheiros pessoais. Isto aplica-se a execuções automáticas. Quando clica em Executar, são usadas as suas permissões.",
+      "Cada lista de gatilhos mostra os de toda a equipa e os seus privados. Mais ninguém vê um gatilho privado, nem mesmo um proprietário ou administrador da organização.",
+      "Os gatilhos do Assistente Pessoal são sempre privados. Os gatilhos de <strong>Alteração de ticket</strong> e de <strong>Alteração de documento</strong> são sempre para toda a equipa."
+    ]
   },
   "chat": {
     "title": "Agendar a partir de uma conversa",
@@ -61,8 +84,8 @@
       "<strong>Pausar</strong> para-o até carregar em <strong>Retomar</strong>. <strong>Editar</strong> altera-o. Ao colocar em pausa um acionador de documentos, as revisões em espera deixam de poder começar. Quando um agendamento chega ao fim previsto, a última execução agendada ainda pode ocorrer.",
       "Um agendamento definido para executar uma vez passa para <strong>Concluídos</strong> quando a hora tiver passado: uma linha com a hora em que correu e como terminou. Carregue na linha para a abrir. Para a executar de novo, carregue em <strong>Editar</strong> na página e indique uma nova hora; volta então a ficar entre os agendamentos ativos.",
       "No separador <strong>Gatilhos</strong> de um agente, os gatilhos ativos são sempre todos mostrados, acima dos concluídos. A lista de concluídos é paginada; mude de página na parte inferior. Em <strong>Automatizações</strong>, o filtro <strong>Concluídos</strong> mostra-os para toda a equipa.",
-      "<strong>Eliminar gatilho</strong> remove-o de forma definitiva. Um gatilho que já executou não pode ser eliminado; pause-o em vez disso.",
-      "Quando um agendamento para por si próprio, a página indica porquê e o que fazer. <strong>Reautorizar</strong> volta a iniciá-lo em seu nome, depois de corrigir a causa."
+      "Eliminar um acionador de tarefas preserva o histórico de trabalho. Depois de retomar o acionador, abra a tarefa já atribuída e escolha Executar agora junto ao acionador. As atribuições feitas durante a pausa não iniciam o trabalho automaticamente.",
+      "Quando um agendamento para por si próprio, a página indica porquê e o que fazer. <strong>Reautorizar</strong> volta a iniciá-lo, depois de corrigir a causa."
     ]
   },
   "history": {
@@ -70,8 +93,14 @@
     "steps": [
       "Abra o gatilho pelo nome. Para um agendamento ou intervalo, verifique <strong>Próxima execução</strong>. Um gatilho pode estar <strong>Ativado</strong> mesmo quando a última execução falhou, então confira também o resultado mais recente.",
       "Em <strong>Entregas recentes</strong>, encontre o horário e a origem da tentativa. <strong>Entregue</strong> significa que uma execução foi iniciada. Confira o status da execução e a conversa de destino para ver o resultado. <strong>Falhou</strong> em uma entrega significa que a execução não pôde ser iniciada. <strong>Ignorada</strong> pode significar que não havia nada a fazer ou que a execução anterior ainda estava em andamento. Leia o motivo ao lado do resultado quando ele aparecer.",
-      "Para uma tentativa mais antiga, use <strong>Próxima página</strong> ou altere <strong>Itens por página</strong>. Se o gatilho precisar de atenção, siga as instruções na página dele antes de tentar novamente."
+      "Para uma tentativa mais antiga, use <strong>Próxima página</strong> ou altere <strong>Itens por página</strong>. Se o gatilho precisar de atenção, siga as instruções na página dele antes de tentar novamente.",
+      "Abra o registo de raciocínio na conversa para ver qual acionador iniciou a execução, se tiver acesso ao mesmo."
     ]
+  },
+  "connectedSourceDoorways": "Se tiver acesso à origem, abra-a no separador Acionadores do agente ou na secção Iniciado por da execução.",
+  "oneTimeStarts": {
+    "title": "Execuções pontuais",
+    "text": "Iniciar uma tarefa ou um fluxo de trabalho instalado regista uma entrega única em Administração → Automatizações. Abra o acionador manual para a consultar. Veja o resultado e o trabalho iniciado na execução original. Uma mensagem normal na conversa dispensa um acionador."
   },
   "subscriptions": {
     "title": "Receba as atualizações de um agente por e-mail",
@@ -95,7 +124,6 @@
   "good": {
     "title": "Bom saber",
     "items": [
-      "Um agendamento executa-se em nome da pessoa que o configurou, com o acesso dessa pessoa. Se ela sair da organização, da equipa ou do canal, para e indica-o.",
       "Uma execução agendada informa apenas quando há exceções. Quando não há nada de novo, o agente pode terminar sem publicar.",
       "Os gatilhos do seu Assistente Pessoal são só seus e publicam apenas na sua conversa com ele.",
       "Os agentes integrados não têm gatilhos próprios; pergunte ao seu Assistente Pessoal ou a um dos seus agentes.",

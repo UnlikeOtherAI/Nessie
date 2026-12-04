@@ -40,6 +40,8 @@
     "done": "Done"
   },
   "detail": {
+    "privateManualStart": "Private manual start",
+    "privateManualStartDescription": "Only you can see this start receipt in this team.",
     "takeOverOwner": "This schedule belongs to somebody else. Take it over explicitly to run it as yourself.",
     "takeOverTeam": "Your active team differs from the one that created this schedule. Switch back to reauthorise it, or take it over here.",
     "back": "Back to Triggers",
@@ -66,6 +68,10 @@
     "stopped": "This schedule has stopped",
     "takeOver": "Take over and reauthorise",
     "fired": "Trigger fired — the run appears under recent deliveries below.",
+    "ticketTriggerRemoved": "Trigger removed",
+    "noAssignmentTrigger": "No trigger was configured for this assignment.",
+    "ticketStartQueued": "Ticket start queued.",
+    "deleteTicketWarning": "This stops the ticket automation and keeps its work history.",
     "deleteWarning": "Deleting a trigger cannot be undone. A trigger with delivery history cannot be deleted; pause it instead.",
     "deleteTitle": "Delete this trigger?",
     "backToAutomations": "Back to Automations"
@@ -997,6 +1003,13 @@
       }
     }
   },
+  "managedSource": {
+    "title": "Connected sources",
+    "guestBooking": "Guest booking",
+    "responder": "Clients channel responder",
+    "service": "Clients service request",
+    "inbound": "Incoming agent email"
+  },
   "emailReceived": {
     "readAccessRequired": "This agent needs mailbox read access and enabled mail tools before it can review arrivals.",
     "openAccountAccess": "Open account Access",
@@ -1084,5 +1097,15 @@
     "setup": "In Sentry, create an internal integration and subscribe to issue webhooks. For every-event mode, also subscribe to error webhooks. Paste this URL into the integration.",
     "invalid": "Choose an organisation, project, board, ticket type and an epic for each Sentry project.",
     "secretRequired": "Enter the Sentry client secret."
+  },
+  "visibility": {
+    "label": "Who it is for",
+    "private": "Private",
+    "team": "Team-wide",
+    "privateHelp": "Only you see this trigger. It runs as you, so the agent can use the files and connected accounts you can.",
+    "teamHelp": "Everyone who can use this agent sees this trigger. Automatic runs use the agent’s access in this team. When you press Run, it uses your access.",
+    "privateTitle": "Only you see this trigger, and it runs with your access",
+    "privateFact": "Private. Only you see it, and it runs with your access to files and connected accounts.",
+    "teamFact": "Team-wide. Everyone who can use this agent sees it. Automatic runs use the agent’s access."
   }
 }

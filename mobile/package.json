@@ -36,7 +36,7 @@
     }
   },
   "dependencies": {
-    "@dr.pogodin/react-native-fs": "2.41.0",
+    "@dr.pogodin/react-native-fs": "2.37.0",
     "@nessie/schemas": "workspace:*",
     "@nessie/screen-bar": "workspace:*",
     "@noble/hashes": "2.0.1",

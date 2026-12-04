@@ -84,8 +84,8 @@ Menus are system menus. A press calls `__nessieScreenBarAction(layerKey, id,
 itemId?)`; the page keeps every handler.
 
 The stack reports back `{ kind, depth, bar }` for the screen on top. The shell
-uses it to tint the tab bar for a list or for a page, and to offer the floating
-creation control on the Channels list only.
+uses it to offer the floating creation control on the Channels list only. iOS
+chooses the tab bar icon and label colors.
 
 ## Back
 
@@ -101,6 +101,11 @@ creation control on the Channels list only.
   edge does.
 
 ## Opening a conversation
+
+From Channels, tapping an unread message or a search result opens the
+conversation at the selected message. The native conversation reads the message
+target separately from the room, thread and reply address. Links outside the
+native conversation’s supported routes open in the web presenter.
 
 A screen opens with what the previous one already knew. The Channels home
 remembers its reads for the team (`ChatSeeds`): a conversation's name, star and
@@ -190,7 +195,10 @@ Signed out, the page has the whole window, as on an iPhone.
 - `pnpm --filter @nessie/mobile test`: `native-stack.test.ts` covers the bar
   translation, every icon's symbol, the message parsers and the iPad's sections;
   `native-shell.test.ts` covers what an iPad with its own columns advertises.
-- The Swift side has no unit suite. Build the preview app and follow
+- Compile `mobile/modules/nessie-chat/ios/ChatPath.swift` with
+  `mobile/test/chat-destination/main.swift` using `swiftc` and run the binary
+  to check that message links preserve their conversation address and target.
+- Build the preview app and follow
   [the interface demo](../../interface/README.md#run-the-demo) on a simulator.
   The stack logs what it was told and what it showed at debug level, kinds and
   counts only: `xcrun simctl spawn <udid> log stream --level debug --predicate

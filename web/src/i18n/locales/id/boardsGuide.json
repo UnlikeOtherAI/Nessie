@@ -38,7 +38,8 @@
   "boardSettings": {
     "title": "Pengaturan papan",
     "text": [
-      "Buka sebuah papan dan pilih <strong>Konfigurasi</strong> → <strong>Pengaturan papan…</strong>. Tab-tabnya adalah <strong>Umum</strong>, <strong>Kolom</strong>, <strong>Pemantau</strong>, <strong>Label</strong>, <strong>Jenis</strong>, dan <strong>Sumber terhubung</strong>. Pada <strong>Umum</strong>, Anda mengganti nama papan, mengubah ikonnya, dan memilih <strong>Jadikan default</strong> agar papan itu menjadi papan tempat proyek terbuka."
+      "Buka sebuah papan dan pilih <strong>Konfigurasi</strong> → <strong>Pengaturan papan…</strong>. Tab-tabnya adalah <strong>Umum</strong>, <strong>Kolom</strong>, <strong>Pemantau</strong>, <strong>Label</strong>, <strong>Jenis</strong>, dan <strong>Sumber terhubung</strong>. Pada <strong>Umum</strong>, Anda mengganti nama papan, mengubah ikonnya, dan memilih <strong>Jadikan default</strong> agar papan itu menjadi papan tempat proyek terbuka.",
+      "Di pengaturan papan, buka Berbagi dan tekan tombol untuk membagikan papan. Dalam dialog, pilih tim yang Anda ikuti dan berikan izin melihat atau mengedit. Ulangi untuk setiap tim. Tabel menampilkan semua tim yang memiliki akses. Hanya tim asal yang dapat mengubah atau mencabut akses dari baris tim tersebut. Tim penerima membuka papan melalui Proyek → Jelajahi semua proyek."
     ]
   },
   "columns": {

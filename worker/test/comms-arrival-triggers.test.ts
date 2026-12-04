@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import type { PrismaClient } from '@prisma/client'
 import { normalizeGmailDeletion, normalizeGmailMessage } from '@nessie/comms-google'
+import { normalizeMicrosoftMessage } from '@nessie/comms-microsoft'
 import { TriggerEventDispatchJobPayloadSchema } from '@nessie/schemas'
 import { dispatchEmailArrivals } from '../src/control/comms-arrival-triggers.js'
 import { loadEmailArrivalOwner } from '../src/control/comms-arrival-access.js'
@@ -71,6 +72,22 @@ test('real Gmail arrivals enqueue only structural owner-attributed references wi
     assert.equal(JSON.stringify(job).includes(content), false, 'durable jobs contain no sender or message content')
   }
   assert.equal(job.dedupeKey, `email-arrival:${connection.id}:${event.canonicalMessageId}`)
+})
+
+test('repeated Graph arrivals preserve the provider folder and use one delivery dedupe key', async () => {
+  const { prisma, payloads } = queueRecorder()
+  const inboxId = 'AAMkOpaqueInbox='
+  const microsoft = { ...connection, provider: 'microsoft' }
+  const normalized = normalizeMicrosoftMessage('graph-tenant', { id: 'graph-message', conversationId: 'graph-thread',
+    parentFolderId: inboxId, receivedDateTime: '2026-10-13T07:00:00Z' })
+  const event = { ...normalized, mailFolderIds: [inboxId] }
+  await dispatchEmailArrivals(prisma, microsoft, [event])
+  await dispatchEmailArrivals(prisma, microsoft, [event])
+  const jobs = payloads.map(payload => TriggerEventDispatchJobPayloadSchema.parse(payload))
+  assert.equal(jobs.length, 2)
+  assert.deepEqual(jobs.map(job => job.payload.folderIds), [[inboxId], [inboxId]])
+  assert.deepEqual(new Set(jobs.map(job => job.dedupeKey)),
+    new Set([`email-arrival:${connection.id}:${event.canonicalMessageId}`]))
 })
 
 test('native mail receipts retain replay identifiers and exclude all sender, subject and body data', () => {
@@ -144,6 +161,7 @@ test('a workflow delivery retry cannot bypass the personal-mail boundary', async
     payload: { eventType: 'comms.email.received', connectionId: connection.id },
     source: 'comms.sync',
     trigger: {
+      launchRevision: '00000000000000000000',
       id: '44444444-4444-4444-8444-444444444444',
       type: 'event',
       workflowInstallation: {
@@ -213,6 +231,8 @@ test('saved exact-account PA notification triggers remain independent of the gen
   assert.equal(mailArrivalRoutingAllowsTrigger(route, { id, agentId, config }), true)
   assert.equal(mailArrivalRoutingAllowsTrigger({ ...route, action: agentId, triggerId: id },
     { id, agentId, config }), false, 'a selected dedicated reader excludes the standalone notification wake')
+  assert.equal(mailArrivalRoutingAllowsTrigger({ ...route, action: id, recipients: { [id]: id } },
+    { id, agentId, config }), true, 'a different reader leaves the standalone notification eligible')
   assert.equal(mailArrivalRoutingAllowsTrigger(route,
     { id, agentId, config: { events: config.events } }), false)
   assert.equal(mailArrivalRoutingAllowsTrigger(route,
@@ -220,4 +240,17 @@ test('saved exact-account PA notification triggers remain independent of the gen
   assert.equal(mailArrivalRoutingAllowsTrigger(route, { id, agentId: id, config }), false)
   assert.equal(mailArrivalRoutingAllowsTrigger(route, { id, agentId, config: {
     ...config, filter: { connectionId: accountId, folder: 'other' } } }), false)
+})
+
+
+test('an exact sender watch remains eligible alongside a selected reader with live account access', () => {
+  const accountId = connection.id
+  const agentId = '8c5dab69-f6fa-4ac2-85c6-4bc1d73d603e'
+  const id = 'd9208435-f53a-49a1-93ce-fe0a5720aebf'
+  const config = { emailSource: { version: 1, account: { kind: 'provider', id: accountId },
+    senderAccount: { kind: 'provider', id: agentId } } }
+  const route = { action: agentId, recipients: { [agentId]: id },
+    ownerWatchers: { accountId, agentIds: [agentId], payload: { connectionId: accountId } } }
+  assert.equal(mailArrivalRoutingAllowsTrigger(route, { id, agentId, config }), true)
+  assert.equal(mailArrivalRoutingAllowsTrigger({ ...route, ownerWatchers: undefined }, { id, agentId, config }), false)
 })

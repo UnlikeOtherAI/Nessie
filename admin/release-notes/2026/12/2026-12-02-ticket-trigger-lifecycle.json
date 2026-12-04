@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Pause and restart ticket work",
+  "changes": [
+    "Paused ticket triggers show a red × on boards, on the agent’s trigger list and on matching assigned tickets.",
+    "Resuming starts listening for new events. To start an already assigned ticket, open it and select Run now next to its trigger.",
+    "Deleting a ticket trigger keeps the ticket’s work history."
+  ]
+}

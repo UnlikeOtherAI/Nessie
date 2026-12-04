@@ -110,16 +110,20 @@ const withDb = async (run: (prisma: PrismaClient) => Promise<void>) => {
 
 dbTest('the draft lands as a hidden system brief that starts one run', async () => {
   await withDb(async (prisma) => {
-    const result = await continueDesignInChat(prisma, {
+    const input: Parameters<typeof continueDesignInChat>[1] = {
       actorContext: actorContext(),
       body: {
         formState,
         messages: [{ role: 'user', content: 'Help me forecast profit from project spreadsheets.' }],
       },
       slug: AGENT_DESIGNER_SLUG,
-    })
+    }
+    const [result, replay] = await Promise.all([
+      continueDesignInChat(prisma, input), continueDesignInChat(prisma, input),
+    ])
 
     assert.equal(result.started, true)
+    assert.deepEqual(replay, result)
 
     const channel = await prisma.channel.findUniqueOrThrow({
       where: { id: result.channelId },
@@ -131,7 +135,7 @@ dbTest('the draft lands as a hidden system brief that starts one run', async () 
 
     const messages = await prisma.message.findMany({
       where: { threadId: result.threadId },
-      select: { content: true, metadata: true, role: true },
+      select: { id: true, content: true, metadata: true, role: true },
     })
     assert.equal(messages.length, 1)
     const brief = messages[0]!
@@ -152,6 +156,15 @@ dbTest('the draft lands as a hidden system brief that starts one run', async () 
     assert.equal(runs.length, 1)
     assert.equal(runs[0]!.replyPlacement, 'channel')
     assert.equal(runs[0]!.agentId, result.agentId)
+    assert.ok(runs[0]?.triggerDeliveryId)
+    const receipt = await prisma.agentTriggerDelivery.findUniqueOrThrow({
+      where: { id: runs[0].triggerDeliveryId }, include: { trigger: true },
+    })
+    assert.equal(receipt.trigger.agentId, result.agentId)
+    assert.deepEqual(receipt.payload, {
+      kind: 'designer_draft', subjectId: result.threadId, messageId: brief.id,
+      channelId: result.channelId, actorId: userId, organizationId: orgId, teamId,
+    })
   })
 })
 
@@ -171,7 +184,8 @@ dbTest('the same draft sent twice converges on one queued run', async () => {
     })
 
     assert.equal(second.channelId, first.channelId)
-    assert.equal(second.started, false)
+    assert.equal(first.started, true)
+    assert.equal(second.started, true)
     const runs = await prisma.run.findMany({ where: { threadId: first.threadId } })
     assert.equal(runs.length, 1)
   })

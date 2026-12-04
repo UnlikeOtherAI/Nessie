@@ -289,6 +289,8 @@ export const ProjectView = () => {
               },
             ]
           : []),
+        ...(board && !canAdminister ? [{ id: 'share-board', icon: 'settings' as const,
+          label: t('boardSharing.title'), onSelect: () => void navigate(`/projects/${projectId}/boards/${board.id}/settings?tab=sharing`) }] : []),
         // The doorways to board administration, from the screen a person is
         // standing on when they want them — not only from Settings › Boards,
         // which is where New board opens its dialog.

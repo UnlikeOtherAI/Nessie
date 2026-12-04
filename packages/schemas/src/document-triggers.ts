@@ -139,8 +139,8 @@ export const documentTriggerWatchesPage = (
  * the window hits this key and adds nothing. The handler releases the key
  * before it reads the page, so a save after that opens the next window.
  */
-export const documentTriggerPendingKey = (triggerId: string, pageId: string): string =>
-  `doc:${triggerId}:${pageId}:pending`
+export const documentTriggerPendingKey = (triggerId: string, pageId: string, revision?: string): string =>
+  `doc:${triggerId}:${pageId}:pending${revision ? `:${revision}` : ''}`
 
 /** Every delivery of this trigger for this page starts with this; the newest one is the marker. */
 export const documentTriggerDeliveryKeyPrefix = (triggerId: string, pageId: string): string =>

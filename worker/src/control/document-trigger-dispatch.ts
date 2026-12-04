@@ -1,3 +1,4 @@
+import { INITIAL_TRIGGER_LAUNCH_REVISION } from '@nessie/db'
 import { prepareTicketWorkOwner } from './ticket-work-owner.js'
 import { HumanAuthorityDeferredError } from '../run/human-authority.js'
 import { TriggerLaunchOriginError } from './trigger-origin.js'
@@ -90,9 +91,14 @@ const decideWindow = async (
   const trigger = await prisma.agentTrigger.findFirst({
     where: { id: job.triggerId, type: 'document_changed', agent: { organizationId: job.organizationId } },
     select: {
-      id: true, agentId: true, enabled: true, status: true, config: true, targetChannelId: true, createdAt: true,
+      id: true, agentId: true, enabled: true, status: true, config: true, targetChannelId: true,
+      createdAt: true, launchRevision: true,
     },
   })
+  if (trigger?.launchRevision !== (job.launchRevision ?? INITIAL_TRIGGER_LAUNCH_REVISION)) {
+    await settleStaleRetry(prisma, options.retry)
+    return null
+  }
   const page = trigger ? await loadWatchedPage(prisma, job.organizationId, job.pageId) : null
   if (!trigger?.agentId || !trigger.enabled || trigger.status !== 'active' || !page) {
     await settleStaleRetry(prisma, options.retry)
@@ -119,14 +125,14 @@ const decideWindow = async (
       select: { dedupeKey: true },
     })
     if (row?.dedupeKey !== dedupeKey) {
-      await settleStaleRetry(prisma, retry)
+      if (!await settleStaleRetry(prisma, retry)) return null
       retry = undefined
     }
   }
   const authorizer = await prepareTicketWorkOwner(prisma, { trigger: { ...trigger, agentId,
     organizationId: job.organizationId } }, options.humanAuthorityAdmission).catch(async error => {
     if (error instanceof TriggerLaunchOriginError) {
-      await recordTriggerHealthFailure(prisma, { triggerId: trigger.id, error })
+      await recordTriggerHealthFailure(prisma, { triggerId: trigger.id, error, launchRevision: trigger.launchRevision })
       throw new HumanAuthorityDeferredError('denied')
     }
     throw error
@@ -145,7 +151,7 @@ const decideWindow = async (
     ...deliveryBaseOf({ page, fireOn, from, to, versionsCoalesced: counts.versions.length }),
     authorKinds: [],
   }
-  const common = { triggerId: trigger.id, dedupeKey, ...(retry ? { retry } : {}) }
+  const common = { triggerId: trigger.id, launchRevision: trigger.launchRevision, dedupeKey, retry }
   const skip = (reason: Parameters<typeof skipped>[1]) =>
     settleDocumentDelivery(prisma, { ...common, payload: skipped(base, reason) })
 
@@ -159,6 +165,7 @@ const decideWindow = async (
           + 'Edit it on the Triggers page and choose its space again.',
       },
       triggerId: trigger.id,
+      launchRevision: trigger.launchRevision,
     })
     return null
   }
@@ -191,6 +198,7 @@ const decideWindow = async (
             + 'Give the agent access again, then resume the trigger.',
       },
       triggerId: trigger.id,
+      launchRevision: trigger.launchRevision,
     })
     return null
   }
@@ -247,18 +255,22 @@ export const reattemptDocumentTriggerDelivery = async (
     payload: unknown
     retryCount: number
     reuseDeliveryId: string
+    retryLeaseUntil?: Date
+    launchRevision: string
     triggerId: string
   },
   options: Pick<DocumentDispatchOptions, 'seam' | 'humanAuthorityAdmission'> = {},
 ): Promise<void> => {
   const parsed = DocumentTriggerDeliveryPayloadSchema.safeParse(input.payload)
   if (!parsed.success || !input.organizationId) {
-    await prisma.agentTriggerDelivery.update({ where: { id: input.reuseDeliveryId }, data: { nextRetryAt: null } })
+    await prisma.agentTriggerDelivery.updateMany({ where: { id: input.reuseDeliveryId, status: 'failed', nextRetryAt: input.retryLeaseUntil }, data: { nextRetryAt: null } })
     return
   }
   await dispatchDocumentChange(
     prisma,
-    { organizationId: input.organizationId, pageId: parsed.data.pageId, triggerId: input.triggerId },
-    { ...options, retry: { reuseDeliveryId: input.reuseDeliveryId, retryCount: input.retryCount } },
+    { organizationId: input.organizationId, pageId: parsed.data.pageId, triggerId: input.triggerId,
+      launchRevision: input.launchRevision },
+    { ...options, retry: { reuseDeliveryId: input.reuseDeliveryId, retryCount: input.retryCount,
+      retryLeaseUntil: input.retryLeaseUntil } },
   )
 }

@@ -1,0 +1,5 @@
+{
+  "schema": 1,
+  "title": "Choose agents to read incoming inbox mail",
+  "changes": ["In a connected account's incoming mail settings, choose one or more agents to receive new inbox messages."]
+}

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
+import { seedConsumedChatIngress } from '../../../packages/db/test/chat-launch-fixture.js'
 import { Prisma, PrismaClient } from '@prisma/client'
 import type { PgRealtimeTransport } from '@nessie/runtime'
 import {
@@ -81,6 +82,7 @@ runDatabaseTest('a reply and policy kickoff preserve separate human authority th
     messageId: source.id, content: source.content, role: 'user',
     channelAgents: [{ id: agentId, name: 'Recorder', role: 'assistant', systemPrompt: null }],
   })
+  await seedConsumedChatIngress(prisma, { ...payload, agentId })
   const publications: unknown[] = []
   const realtimeTransport = {
     publishWs: async (...args: unknown[]) => { publications.push(args) },

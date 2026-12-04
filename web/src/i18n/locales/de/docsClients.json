@@ -219,7 +219,8 @@
       "Wenn Sie eine nicht zugewiesene Teamunterhaltung übernehmen, öffnen Sie das Menü für die zuständige Person und wählen Sie <strong>Mir zuweisen</strong>.",
       "Schreiben Sie in das Feld unter <strong>Antworten</strong> und drücken Sie <strong>Senden</strong>. Tippen Sie / ein, um eine gespeicherte Antwort einzufügen. Bei E-Mail schreibt <strong>Mit KI entwerfen</strong> eine erste Fassung, die Sie bearbeiten können.",
       "Wechseln Sie zu <strong>Notiz</strong>, um etwas zu hinterlassen, das nur Ihr Team sieht, und drücken Sie <strong>Notiz hinzufügen</strong>.",
-      "Ist alles erledigt, drücken Sie <strong>Lösen</strong>. Warten Sie auf den Kunden, wählen Sie daneben im Pfeil <strong>Wartet auf Kunden</strong>."
+      "Ist alles erledigt, drücken Sie <strong>Lösen</strong>. Warten Sie auf den Kunden, wählen Sie daneben im Pfeil <strong>Wartet auf Kunden</strong>.",
+      "Öffne bei Apple Messages for Business die Unterhaltung mit dem Kunden und schreibe eine Antwort. Bereite sie im Postausgang vor, wenn ein Teammitglied sie vor dem Senden prüfen soll."
     ],
     "after": [
       "Eine Nachricht, die keine Antwort braucht, etwa ein Dankeschön, lässt sich über ihr Menü als <strong>Keine Antwort nötig</strong> markieren; die Unterhaltung zählt dann nicht mehr als wartend."

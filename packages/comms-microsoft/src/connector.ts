@@ -127,8 +127,12 @@ export const createMicrosoftConnector = (
   const discoverResources = async (
     connection: ConnectorConnectionContext,
   ): Promise<Resource[]> => {
-    const folders = await client.listAllMailFolders(connection.credential.accessToken)
-    const excludedIds = new Set(await client.excludedMailFolderIds(connection.credential.accessToken))
+    const token = connection.credential.accessToken
+    const folders = await client.listAllMailFolders(token)
+    const [excluded, inboxFolderId] = await Promise.all([
+      client.excludedMailFolderIds(token), client.wellKnownFolderId(token, 'inbox'),
+    ])
+    const excludedIds = new Set(excluded)
     return folders.flatMap((folder) => {
       if (typeof folder.id !== 'string' || folder.id.length === 0) return []
       const known = folder.wellKnownName?.toLowerCase()
@@ -138,6 +142,7 @@ export const createMicrosoftConnector = (
         name: folder.displayName,
         visibility: MICROSOFT_MAIL_VISIBILITY,
         userHasAccess: true,
+        inbox: folder.id === inboxFolderId,
         syncEnabled: !excludedIds.has(folder.id) && !DEFAULT_OFF_FOLDERS.has(known ?? ''),
       }]
     })

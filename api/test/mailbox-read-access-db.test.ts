@@ -61,6 +61,29 @@ databaseTest('queue history preserves source, team and agent privacy for organis
     body: 'Retained note', threadId: fixture.threadId,
   })
   assert.equal(created.channelId, fixture.channelId)
+
+  const input = { body: 'Start work', toAgentId: fixture.agentId, threadId: fixture.threadId,
+    correlationId: randomUUID() }
+  const [dispatch, replay] = await Promise.all([
+    createMailboxMessage(prisma, actor, input), createMailboxMessage(prisma, actor, input),
+  ])
+  assert.equal(replay.id, dispatch.id)
+  const mail = await prisma.agentMailboxMessage.findUniqueOrThrow({
+    where: { id: dispatch.id }, include: { triggerDelivery: { include: { trigger: true } } },
+  })
+  assert.equal(mail.triggerDelivery?.trigger.agentId, fixture.agentId)
+  assert.deepEqual(mail.triggerDelivery?.payload, {
+    kind: 'mailbox_dispatch', subjectId: dispatch.id, actorId: fixture.outsiderId,
+    organizationId: fixture.organizationId, teamId: fixture.teamId,
+    channelId: fixture.channelId, threadId: fixture.threadId,
+  })
+  assert.equal(await prisma.agentTriggerDelivery.count({
+    where: { source: 'explicit_human_start', trigger: { agentId: fixture.agentId } },
+  }), 1)
+  await assert.rejects(createMailboxMessage(prisma, {
+    ...actor, actor: { actorId: fixture.agentId, actorType: 'agent' },
+  }, input), { code: 'MAILBOX_HUMAN_REQUIRED' })
+
   await prisma.agent.update({
     where: { id: fixture.agentId }, data: { visibility: 'private', ownerUserId: fixture.insiderId },
   })

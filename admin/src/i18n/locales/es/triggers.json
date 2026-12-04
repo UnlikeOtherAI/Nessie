@@ -40,6 +40,8 @@
     "done": "Finalizados"
   },
   "detail": {
+    "privateManualStart": "Inicio manual privado",
+    "privateManualStartDescription": "Solo tú puedes ver este registro de inicio en este equipo.",
     "takeOverOwner": "Esta programación pertenece a otra persona. Toma el control explícitamente para ejecutarla en tu nombre.",
     "takeOverTeam": "Tu equipo activo no es el mismo en el que se creó esta programación. Vuelve a ese equipo para reautorizarla o toma el control aquí.",
     "back": "Volver a activadores",
@@ -66,6 +68,10 @@
     "stopped": "Esta programación se ha detenido",
     "takeOver": "Tomar el control y reautorizar",
     "fired": "Activador ejecutado: la ejecución aparece entre las entregas recientes.",
+    "ticketTriggerRemoved": "Disparador eliminado",
+    "noAssignmentTrigger": "No se configuró ningún disparador para esta asignación.",
+    "ticketStartQueued": "El inicio de la tarea está en cola.",
+    "deleteTicketWarning": "La automatización de tareas se detiene y se conserva el historial de trabajo.",
     "deleteWarning": "Eliminar un activador es definitivo. Si tiene historial de entregas, no se puede eliminar; páusalo.",
     "deleteTitle": "¿Eliminar este activador?",
     "backToAutomations": "Volver a Automatizaciones"
@@ -997,6 +1003,13 @@
       }
     }
   },
+  "managedSource": {
+    "title": "Fuentes conectadas",
+    "guestBooking": "Reservas de invitados",
+    "responder": "Agente de respuesta en Clientes",
+    "service": "Solicitud de servicio en Clientes",
+    "inbound": "Correo entrante del agente"
+  },
   "emailReceived": {
     "readAccessRequired": "Este agente necesita acceso de lectura al buzón y herramientas de correo activadas antes de revisar los mensajes nuevos.",
     "openAccountAccess": "Abrir acceso a la cuenta",
@@ -1084,5 +1097,15 @@
     "setup": "En Sentry, crea una integración interna y suscríbete a los webhooks de incidencias (issue). Para cada evento, suscríbete también a los de errores (error). Pega esta URL en la integración.",
     "invalid": "Elige una organización, un proyecto, un tablero, un tipo de ticket y una épica para cada proyecto de Sentry.",
     "secretRequired": "Introduce el secreto de cliente de Sentry."
+  },
+  "visibility": {
+    "label": "Para quién es",
+    "private": "Privado",
+    "team": "Para todo el equipo",
+    "privateHelp": "Solo tú ves este activador. Se ejecuta en tu nombre, así que el agente puede usar los archivos y las cuentas conectadas a los que tú tienes acceso.",
+    "teamHelp": "Todas las personas que pueden usar este agente ven el activador. Las ejecuciones automáticas usan los permisos del agente en este equipo. Si pulsas Ejecutar, se usan tus permisos.",
+    "privateTitle": "Solo tú ves este activador, y se ejecuta con tu acceso",
+    "privateFact": "Privado. Solo tú lo ves, y se ejecuta con tu acceso a archivos y cuentas conectadas.",
+    "teamFact": "Para todo el equipo. Todas las personas que pueden usar el agente lo ven. Las ejecuciones automáticas usan los permisos del agente."
   }
 }

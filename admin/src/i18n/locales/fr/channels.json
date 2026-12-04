@@ -949,6 +949,8 @@
     },
     "thoughtProcess": {
       "thoughtTitle": "Processus de réflexion",
+      "startedBy": "Déclenché par",
+      "trigger": "Déclencheur",
       "closeThought": "Fermer le processus de réflexion",
       "truncated": "Les réflexions précédentes ont été retirées de ce journal.",
       "stillThinking": "Réflexion en cours — mise à jour en direct.",

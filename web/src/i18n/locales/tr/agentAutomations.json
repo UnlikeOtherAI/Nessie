@@ -31,6 +31,19 @@
       "<strong>Elle</strong> — yalnızca biri <strong>Şimdi çalıştır</strong> düğmesine bastığında."
     ]
   },
+  "ticketTriggerStatus": {
+    "title": "Talep tetikleyicisinin durumu",
+    "text": "Atanmış bir talepte tetikleyicinin yanındaki kırmızı X, kuralın duraklatıldığı veya kullanımdan kaldırıldığı anlamına gelir."
+  },
+  "inboxReaders": {
+    "title": "Gelen kutusu okuyucuları",
+    "items": [
+      "Bağlı e-posta hesabını açın. <strong>Klasör işlemleri</strong> altında <strong>Gelen kutusu okuyucuları</strong> listesinden bir veya daha fazla aracı seçin.",
+      "Gelen kutusu işlemi devralıyorsa seçilen her aracı erişebildiği yeni e-postaları okur. Gelen kutusu için özel olarak ayarlanmış işlem önceliklidir. Posta kutusunun varsayılan işlemini geri yüklemek için listeyi temizleyin.",
+      "Özel posta kutusunun sahibi, kutuyu kimlerin okuyacağını seçer. Paylaşılan posta kutusunun okuyucularını ekip yöneticileri seçer.",
+      "Otomatik yanıtlar ayrı izin gerektirir. Özel postayı yanıtlayan aracıyı değiştirmek için mevcut tetikleyicinin otomatik yanıtlarını durdurun ve yeni tetikleyiciye izin verin. Clients’ta kendiniz yanıtlamak için konuşmayı devralın. Aracıya geri vermek için yanıtları sürdürün."
+    ]
+  },
   "schedule": {
     "title": "Bir ajanı zamanlayın",
     "steps": [
@@ -45,6 +58,16 @@
     "instructions": "Ajan her uyandığında kendi talimatlarına göre çalışır. Zamanlanmış bir çalıştırmanın ne yapması gerektiğini talimatlarda belirtin ya da ajana sohbette sorun; bu, görevi zamanlamayla birlikte kaydeder.",
     "figureAlt": "Tetikleyici oluşturma: Europe/London saat diliminde hafta içi her gün saat 9:00’da tekrarlanan bir Cron zamanlaması",
     "figureCaption": "Bir zamanlama: ne zaman tekrarlandığı, hangi saat diliminde çalıştığı ve sessiz çalışmaların sessiz kalıp kalmayacağı."
+  },
+  "visibility": {
+    "title": "Özel mi, tüm ekip için mi",
+    "items": [
+      "Paylaşılan bir ajana tetikleyici eklerken <strong>Kimin için</strong> alanı <strong>Özel</strong> veya <strong>Tüm ekip</strong> seçmenizi ister. Yeni bir zamanlama özel olarak başlar; webhook, olay veya elle çalıştırılan tetikleyici tüm ekip için başlar. Seçimi daha sonra tetikleyicinin düzenleyicisinde değiştirebilirsiniz.",
+      "<strong>Özel</strong> — tetikleyiciyi yalnızca siz görürsünüz ve yalnızca siz değiştirebilirsiniz. Sizin adınıza çalışır; bu yüzden ajan, sizin erişebildiğiniz dosyaları ve bağlı hesapları kullanabilir.",
+      "<strong>Tüm ekip</strong> — tetikleyiciyi ajanı kullanabilen herkes görür. Ajanın ekipteki kendi erişimiyle çalışır, kişisel dosyalarınızla asla çalışmaz. Bu, otomatik çalıştırmalar için geçerlidir. Çalıştır’a bastığınızda sizin erişim izinleriniz kullanılır.",
+      "Her tetikleyici listesi ekibin tetikleyicilerini ve sizin özel tetikleyicilerinizi gösterir. Özel bir tetikleyiciyi başka hiç kimse göremez; kuruluş sahibi veya yöneticisi bile.",
+      "Kişisel Asistan’ın tetikleyicileri her zaman özeldir. <strong>Görev değişikliği</strong> ve <strong>Belge değişikliği</strong> tetikleyicileri her zaman tüm ekip içindir."
+    ]
   },
   "chat": {
     "title": "Bir sohbetten zamanlayın",
@@ -61,8 +84,8 @@
       "<strong>Duraklat</strong>, siz <strong>Sürdür</strong>’e basana kadar durdurur. <strong>Düzenle</strong> tetikleyiciyi değiştirir. Belge tetikleyicisini duraklattığınızda sıradaki incelemeler başlamaz. Bir zamanlama belirlenen bitiş saatine ulaştığında planlanan son görev yine de çalışabilir.",
       "Bir kez çalışacak şekilde ayarlanan bir zamanlama, zamanı geçince <strong>Tamamlananlar</strong> altına taşınır: ne zaman çalıştığını ve nasıl sonuçlandığını gösteren tek bir satır. Açmak için satıra basın. Yeniden çalıştırmak için sayfasında <strong>Düzenle</strong>’ye basıp yeni bir zaman verin; etkin zamanlamalar arasına geri döner.",
       "Bir ajanın <strong>Tetikleyiciler</strong> sekmesinde etkin tetikleyiciler her zaman tamamlananların üstünde hepsi gösterilir. Tamamlananlar listesi sayfalara bölünür; sayfa değiştirmek için en altı kullanın. <strong>Otomasyonlar</strong> bölümünde <strong>Tamamlananlar</strong> filtresi bunları tüm ekip için gösterir.",
-      "<strong>Tetikleyiciyi sil</strong> onu kalıcı olarak kaldırır. Daha önce çalışmış bir tetikleyici silinemez; onun yerine duraklatın.",
-      "Bir zamanlama kendiliğinden durduğunda, sayfası nedenini ve ne yapılması gerektiğini gösterir. Nedeni düzelttikten sonra <strong>Yeniden yetkilendir</strong>, zamanlamayı sizin adınıza yeniden başlatır."
+      "Bir görev tetikleyicisini silmek çalışma geçmişini korur. Tetikleyiciyi sürdürdükten sonra daha önce atanmış görevi açın ve tetikleyicinin yanındaki Şimdi çalıştır seçeneğini seçin. Duraklatma sırasında yapılan atamalar çalışmayı otomatik başlatmaz.",
+      "Bir zamanlama kendiliğinden durduğunda, sayfası nedenini ve ne yapılması gerektiğini gösterir. Nedeni düzelttikten sonra <strong>Yeniden yetkilendir</strong>, zamanlamayı yeniden başlatır."
     ]
   },
   "history": {
@@ -70,8 +93,14 @@
     "steps": [
       "Tetikleyiciyi adına göre açın. Bir program veya aralık için <strong>Next run</strong> seçeneğini kontrol edin. Son çalıştırması başarısız olsa bile bir tetikleyici <strong>On</strong> durumunda olabilir; bu nedenle en son sonucu da kontrol edin.",
       "<strong>Recent deliveries</strong> altında denemenin saatini ve kaynağını bulun. <strong>Delivered</strong>, bir çalıştırmanın başladığı anlamına gelir. Çalıştırma durumunu ve sonuç için hedef konuşmayı kontrol edin. Bir teslimatta <strong>Failed</strong>, çalıştırmanın başlayamadığı anlamına gelir. <strong>Skipped</strong>, yapılacak bir şey olmadığı veya önceki çalıştırmanın hâlâ devam ettiği anlamına gelebilir. Bir sonuç görüntülendiğinde yanındaki nedeni okuyun.",
-      "Daha eski bir deneme için <strong>Next page</strong> seçeneğini kullanın veya <strong>Items per page</strong> değerini değiştirin. Tetikleyicinin ilgilenilmesi gerekiyorsa yeniden denemeden önce sayfasındaki talimatları izleyin."
+      "Daha eski bir deneme için <strong>Next page</strong> seçeneğini kullanın veya <strong>Items per page</strong> değerini değiştirin. Tetikleyicinin ilgilenilmesi gerekiyorsa yeniden denemeden önce sayfasındaki talimatları izleyin.",
+      "Çalışmayı hangi tetikleyicinin başlattığını görmek için konuşmadaki düşünce kaydını açın. Tetikleyiciye erişiminiz varsa bilgiyi görebilirsiniz."
     ]
+  },
+  "connectedSourceDoorways": "Kaynağa erişiminiz varsa aracının Tetikleyiciler sekmesinden veya çalıştırmanın Başlatan bölümünden açın.",
+  "oneTimeStarts": {
+    "title": "Tek seferlik başlatmalar",
+    "text": "Bir yapılacak işi veya kurulu iş akışını başlatmak, Yönetim → Otomasyonlar bölümünde tek seferlik bir teslim kaydeder. Teslimi görmek için manuel tetikleyiciyi açın. Sonucu ve başlatılan işleri ilk çalıştırmada görebilirsiniz. Sıradan bir sohbet mesajı tetikleyici gerektirmez."
   },
   "subscriptions": {
     "title": "Bir ajanın güncellemelerini e-postayla alın",
@@ -95,7 +124,6 @@
   "good": {
     "title": "Bilmeniz iyi olur",
     "items": [
-      "Bir zamanlama, onu kuran kişinin erişimiyle, o kişinin adına çalışır. Kişi kuruluştan, ekipten ya da kanaldan ayrılırsa zamanlama durur ve bunu bildirir.",
       "Zamanlanmış bir çalıştırma yalnızca istisnaları bildirir. Yeni bir şey yoksa ajan mesaj göndermeden tamamlanabilir.",
       "Kişisel Asistan’ınızdaki tetikleyiciler yalnızca size aittir ve yalnızca onunla olan kendi sohbetinizde mesaj gönderir.",
       "Yerleşik ajanların kendilerine ait tetikleyicileri yoktur; bunun yerine Kişisel Asistan’ınıza ya da ajanlarınızdan birine sorun.",

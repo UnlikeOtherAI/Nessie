@@ -160,13 +160,17 @@ runDatabaseTest('project_create, agent_list and agent_trigger_create hand back l
   const triggers = await runAgentTriggerListTool(context, { agentId: idFromLink(row, 'admin/agents') })
   assert.equal(
     triggers.outputPreview,
-    `- [Night sweep](/admin/automations/triggers/${trigger.id}) | type=manual | status=active | enabled=true`,
+    `- [Night sweep](/admin/automations/triggers/${trigger.id}) | type=manual | status=active | enabled=true`
+    + ' | visibility=team',
   )
   const paused = await runAgentTriggerUpdateTool(context, {
     enabled: false,
     triggerId: idFromLink(triggers.outputPreview, 'admin/automations/triggers'),
   })
-  assert.equal(paused.outputPreview, `Updated [Night sweep](/admin/automations/triggers/${trigger.id}) | status=paused | enabled=false`)
+  assert.equal(
+    paused.outputPreview,
+    `Updated [Night sweep](/admin/automations/triggers/${trigger.id}) | status=paused | enabled=false | visibility=team`,
+  )
   assert.equal(
     (await prisma.agentTrigger.findUniqueOrThrow({ where: { id: trigger.id }, select: { enabled: true } })).enabled,
     false,

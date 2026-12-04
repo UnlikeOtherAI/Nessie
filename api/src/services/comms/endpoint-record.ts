@@ -1,12 +1,14 @@
 import type { Prisma } from '@prisma/client'
 import type { CommsEndpoint } from '@nessie/schemas'
-import { connectionAllowsComments, sharedMailboxIsActive } from '@nessie/team-admin'
+import { connectionAllowsComments, mailboxEditAuthority, sharedMailboxIsActive } from '@nessie/team-admin'
 
 /** What the endpoint list reads beside each endpoint: its credential stores and the viewer's grant. */
 export const commsEndpointRecordInclude = (viewerUserId: string) => ({
   gmailConnection: { select: { status: true, ownerUserId: true, teamId: true, providerAccountId: true } },
   whatsAppConnection: { select: { subscribedAt: true } },
-  mailboxConnection: { select: { status: true, teamId: true } },
+  mailboxConnection: { select: {
+    status: true, teamId: true, ownerUserId: true, clientsOnly: true, createdByUserId: true,
+  } },
   metaPageConnection: { select: { status: true, lastVerifiedAt: true, grantedScopes: true } },
   smsAllocations: { where: { endedAt: null }, select: { number: {
     select: { status: true, routingReady: true, registrationReady: true },
@@ -19,7 +21,9 @@ export type CommsEndpointRecordRow = Prisma.CommsEndpointGetPayload<{
   include: {
     gmailConnection: { select: { status: true; ownerUserId: true; teamId: true; providerAccountId: true } }
     whatsAppConnection: { select: { subscribedAt: true } }
-    mailboxConnection: { select: { status: true; teamId: true } }
+    mailboxConnection: { select: {
+      status: true; teamId: true; ownerUserId: true; clientsOnly: true; createdByUserId: true
+    } }
     metaPageConnection: { select: { status: true; lastVerifiedAt: true; grantedScopes: true } }
     smsAllocations: { select: { number: { select: { status: true; routingReady: true; registrationReady: true } } } }
     grants: true
@@ -65,18 +69,20 @@ const sourceConnection = (endpoint: CommsEndpointRecordRow, senderActive: boolea
  */
 export const commsEndpointRecord = (
   endpoint: CommsEndpointRecordRow,
-  viewer: { isAdmin: boolean },
+  viewer: { isAdmin: boolean; userId: string },
 ): CommsEndpoint => {
   const role = endpoint.grants[0]?.role ?? null
+  const mailbox = endpoint.mailboxConnection
   const meta = endpoint.provider === 'facebook' || endpoint.provider === 'instagram'
   const web = endpoint.provider === 'web'
+  const apple = endpoint.provider === 'apple_business'
   // An SMS endpoint's sender is its current number, ready to send exactly when a conversation's reply is.
   const number = endpoint.smsAllocations[0]?.number
   const senderActive = meta
     ? endpoint.metaPageConnection?.status === 'active'
     : endpoint.provider === 'sms'
       ? number?.status === 'active' && number.routingReady && number.registrationReady
-      : web || (endpoint.provider === 'whatsapp' && !!endpoint.whatsAppConnection?.subscribedAt) || (endpoint.provider === 'email' && sharedMailboxIsActive(endpoint))
+      : apple || web || (endpoint.provider === 'whatsapp' && !!endpoint.whatsAppConnection?.subscribedAt) || (endpoint.provider === 'email' && sharedMailboxIsActive(endpoint))
   const manages = (endpoint.audience === 'team' && viewer.isAdmin) || role === 'manager' && (viewer.isAdmin || endpoint.audience !== null || web || (endpoint.provider === 'email' && endpoint.grantRequired))
   const source = sourceConnection(endpoint, senderActive)
   return {
@@ -92,10 +98,15 @@ export const commsEndpointRecord = (
     canRead: true,
     canReply: endpoint.status === 'active'
       && senderActive
-      && (endpoint.audience === 'team' || role === 'responder' || role === 'manager'),
+      && ((!apple && endpoint.audience === 'team') || role === 'responder' || role === 'manager'),
     // A website chat has nothing to fetch: its visitors write to the store.
-    canSync: !web && endpoint.provider !== 'whatsapp' && senderActive && manages,
+    canSync: !web && !apple && endpoint.provider !== 'whatsapp' && senderActive && manages,
     canManage: manages,
+    // The route's own rule (`mailboxEditAuthority`), so Edit is offered exactly where it will be accepted.
+    canEditMailbox: mailbox !== null && mailbox.status !== 'disabled' && endpoint.status !== 'disconnected'
+      && mailboxEditAuthority(mailbox, {
+        admin: viewer.isAdmin, managesChannel: role === 'manager', userId: viewer.userId,
+      }) !== null,
     historyComplete: endpoint.historyCompleteAt !== null,
     historyTruncated: endpoint.historyTruncated,
     activatedAt: endpoint.senderActivatedAt?.toISOString() ?? null,
@@ -108,9 +119,9 @@ export const commsEndpointRecord = (
     lastSyncedAt: endpoint.lastSyncedAt?.toISOString() ?? null,
     repliesEnabled: endpoint.status === 'active',
     // A shared personal number's channel handed its connection to the Team channel, so it has none to disconnect.
-    canDisconnect: (meta || (endpoint.provider === 'email' && (endpoint.grantRequired || sharedGmail(endpoint)))
+    canDisconnect: (apple || meta || (endpoint.provider === 'email' && (endpoint.grantRequired || sharedGmail(endpoint)))
       || (endpoint.provider === 'whatsapp' && endpoint.whatsAppConnection !== null)) && manages,
-    canManageAgents: (meta || web || endpoint.provider === 'email' || (endpoint.provider === 'whatsapp' && endpoint.audience === 'team' && senderActive)) && manages && endpoint.status !== 'disconnected',
+    canManageAgents: (apple || meta || web || endpoint.provider === 'email' || (endpoint.provider === 'whatsapp' && endpoint.audience === 'team' && senderActive)) && manages && endpoint.status !== 'disconnected',
     connection: source,
     roomChannelId: endpoint.roomChannelId,
     commentsAllowed: (endpoint.provider === 'facebook' || endpoint.provider === 'instagram')

@@ -161,8 +161,8 @@ export function registerForecastPortfolioCases() {
     assert.equal(corrected.inference, 'unavailable'); assert.equal(corrected.promotion, 'unavailable')
   })
   test('a complete 200-invoice portfolio can satisfy all numerical interval gates while serving stays withheld', () => {
-    // Authored for Maxis: 80,000 exposure rows and 24 million weighted terms; no mature native history claim.
-    const f = supportedFixture(400, 200), c = cell(f)
+    // Rotate open invoices across weeks. All 200 identities and all 400 weekly observations enter the assessment.
+    const f = supportedFixture(400, 200, '7d', 1, 10), c = cell(f)
     for (const forecast of c.forecasts) for (const row of forecast.rows) {
       const index = f.protocol.cells[0]!.origins.indexOf(row.origin)
       row.interval80 = { lower: money(index % 5 === 0 ? '1' : '-1'), upper: money('2') }

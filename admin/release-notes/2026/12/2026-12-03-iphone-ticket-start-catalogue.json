@@ -1,0 +1,5 @@
+{
+  "schema": 1,
+  "title": "Keep ticket-start receipts available on iPhone",
+  "changes": ["iPhone conversations keep the text and the option to open a ticket-start receipt in the web conversation."]
+}

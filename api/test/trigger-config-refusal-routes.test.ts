@@ -49,6 +49,12 @@ const agent = { agentKind: 'shared', id: AGENT_ID, name: 'CTO', organizationId: 
 // Just enough of Prisma for the refusal: the agent exists, and the channel
 // the trigger names does not. Nothing is ever written.
 const tx = {
+  $executeRaw: async (sql: TemplateStringsArray, key: string) => {
+    assert.match(sql.join('?'), /pg_advisory_xact_lock/)
+    assert.equal(key, `board-research-agent:${AGENT_ID}`)
+    return 0
+  },
+  agentTrigger: { findFirst: async () => triggerRow },
   team: { findFirst: async () => ({ externalOrgId: null, externalTeamId: null,
     project: { organization: { externalOrgId: null } } }) },
   teamMember: { count: async () => 1 },

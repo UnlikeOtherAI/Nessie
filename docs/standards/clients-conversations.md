@@ -26,6 +26,8 @@ Reading over MCP leaves the person’s unread count alone and sends no read rece
 | `nessie_clients_sender_get` | `clients_read` | Read sender activity and message ids across accessible conversations. Optionally filter by channel and pass `nextCursor` as `before`. |
 | `nessie_clients_sender_request` | `clients_write` | Ask the channel agent to prepare a reviewed reply for a sender’s emails. Reuse `clientMessageId` on retry. |
 | `nessie_clients_conversation_tickets_list` | `clients_read` | Read linked tickets you can open and the count hidden by access rules. |
+| `nessie_clients_conversation_ticket_draft` | `clients_write` | Have the model draft a ticket from the conversation for a project you can reach. Nothing is written. |
+| `nessie_clients_conversation_ticket_create` | `clients_write` | Create the ticket and link it to the conversation. Reuse `requestId` on retry. |
 | `nessie_clients_conversation_records_list` | `clients_read` | Read the channel agent’s records and pending stage or next-step proposals. |
 | `nessie_clients_conversation_draft_approval_get` | `clients_read` | Read the frozen email awaiting the granting person’s approval. |
 

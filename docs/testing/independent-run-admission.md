@@ -1,0 +1,74 @@
+# Independent run admission
+
+Apply the admission migrations as part of the server upgrade. The database
+sets the cutoff when the queue and task-attempt write fences are installed.
+Already committed work keeps its persisted launch evidence. The standard
+deployment drains the old API and worker replicas before applying the write
+fence. For a manual upgrade, stop both services before running migrations,
+then start the upgraded pair. A writer on the previous release cannot mint a
+new execution job or task-set attempt after the fence.
+
+The current writers use a one-use permit tied to the physical run and its
+write path. The permit is consumed in the same transaction as the execution
+job or direct attempt. Recovery requires fresh permission to insert a job
+for the same run. Compare mode records denials and grants permits for
+observation on the current release. Compare admissions cannot authorize
+descendants. Set `NESSIE_INDEPENDENT_RUN_ADMISSION_MODE=compare` only during
+an explicit comparison. Restart all writers to return to enforcement.
+
+Run the `@nessie/db` suite through Builderella with a migrated isolated
+Postgres database. The focused admission regressions cover direct writes,
+ordinary chat ingress, old queue evidence, same-team causal lineage and
+generation changes to earlier contributors in a drained batch. A child inherits the
+delivery IDs of its admitted parent. Pausing that rule also stops unstarted
+descendants of a specialist, handoff or workflow, including later retries.
+
+## Where to trace a start
+
+| Action | Evidence to follow | Where to look |
+| --- | --- | --- |
+| A person assigns a project ticket to an agent | The assignment event identifies the editor and assignment revision. A matching standing rule records the delivery that starts work. | Open the ticket to see the assignee, the bound rule and work history. Pause or remove that rule in Triggers, reopen the ticket, and check the name and reason alongside the red ×. |
+| Mail arrives in a connected private or team inbox | Each eligible reader has a delivery. The right to send a customer reply is checked for the inbound turn across Clients and saved watches. | Open the account’s **Incoming mail actions** for readers and folder overrides. Open the customer conversation for the reply and human takeover. Check both an owner and a team member who cannot read that mailbox. |
+| A schedule, webhook, document change or other configured event fires | The source occurrence, rule and delivery identify the work. Resuming a paused rule applies to future occurrences. | Open the rule’s delivery history. Follow **Started by** from the run where the reader has access. |
+| A person starts a to-do, workflow, task set, Computer job, specialist design draft, Project Manager brief, mailbox dispatch or integration handoff | A private one-time trigger records the actor, team and subject. A separate, intentional start has its own receipt. | Use the original button or API. A workflow run has a **Private manual start** link. A conversation run exposes its evidence under **Thought process → Started by**. See [manual start deliveries](manual-start-deliveries.md). |
+| An agent delegates, hands work to a peer, runs a workflow step or resumes interrupted work | Follow the immediate parent or controller back to its originating delivery or chat. A batch retains every admitted input. | Inspect the run or specialist’s job detail. Compare the receipt IDs before and after retrying or draining a busy thread. |
+| A person sends an ordinary message in a chat or channel | The authenticated message and its orchestration record authorize the turn. | Send a follow-up in the same conversation after a one-shot fires. The one-shot still has a single delivery. |
+
+## Queue admission latency
+
+Time the full `enqueueRunExecution` call after the message, run and applicable
+delivery exist. Use one isolated PostgreSQL database per revision, apply its
+migrations, and alternate measurements across the two databases. Warm both
+connections before collecting samples. Use a fresh run for each observation.
+For chat, supply a human message and its recorded orchestration decision. For
+a schedule, supply a current delivered occurrence.
+
+On Maxis with PostgreSQL 16, four warm-up pairs and 30 measured runs per
+source gave these times in milliseconds. The base was `c93455b79a` and the
+trigger implementation was `ed4c2f70cb`.
+
+| Source | Base median | Base p95 | With launch evidence, median | With launch evidence, p95 |
+| --- | ---: | ---: | ---: | ---: |
+| Human chat | 5.3 | 6.3 | 13.2 | 17.8 |
+| Interval trigger | 5.7 | 7.2 | 15.6 | 21.1 |
+
+The admission query resolves the room’s owning team once. This avoids compiling
+repeated lookups with PostgreSQL JIT. The measurements include the queue write
+and the admission receipt. To measure time to first reply, also include source
+matching, queue wait and inference. For a multi-reader inbox, count model usage
+per admitted reader and customer sends per inbound turn.
+
+## Board read with paused assignment rules
+
+On a 500-ticket board, time the board’s task list and ticket-work requests
+together. Include tickets with saved rule IDs and older assignments whose
+assignment time comes from their event history. Check the returned ticket IDs
+and rule marks as well as the SQL query count.
+
+On Maxis, 30 paired measurements compared the board before assignment marks
+(`27c3e4211e`) with the implementation in `7179616418`. With the measured
+rule paused, 400 tickets showed a mark. Median time was 54.7 ms, compared
+with 48.3 ms on the base. The p95 was 75.1 ms, compared with 71.3 ms. The
+two requests used 22 SQL queries, up from 20. A board whose tickets all had
+saved rule IDs needed no assignment-event query. With the measured rule
+active, p95 was 75.3 ms, compared with 77.0 ms on the base.

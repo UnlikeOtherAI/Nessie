@@ -55,6 +55,9 @@ export const DocumentWindowPage = lazy(() =>
   import('./pages/DocumentWindowPage').then((m) => ({ default: m.DocumentWindowPage })),
 )
 export const SearchPage = lazy(() => import('./pages/SearchPage').then((m) => ({ default: m.SearchPage })))
+export const SharedBoardPage = lazy(() =>
+  import('./pages/project/SharedBoardPage').then((m) => ({ default: m.SharedBoardPage })),
+)
 export const ProjectDirectoryPage = lazy(() =>
   import('./pages/project/ProjectDirectoryPage').then((m) => ({ default: m.ProjectDirectoryPage })),
 )

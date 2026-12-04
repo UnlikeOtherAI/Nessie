@@ -292,6 +292,9 @@ export const runClientsReplyTool = async (
   const channels = await agentClientChannels(context)
   const target = await agentConversation(context, channels, token.c, { streamId: token.s })
   if (!target.conversation.streams.some(({ stream }) => stream.id === token.s)) throw new Error(CLIENTS_NOT_FOUND)
+  if (target.channel.provider === 'apple_business') {
+    throw new Error('Prepare the Apple reply with clients_message_prepare using the current customer message ID. A team member sends it from the Outbox.')
+  }
   if (!context.toolCallId) throw new Error(CLIENTS_NOT_SENT)
   const idempotencyKey = clientsReplySendKey(context.run.id, context.toolCallId)
   // A replayed call finds its own row and reports it; only a first attempt is

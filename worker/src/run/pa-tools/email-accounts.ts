@@ -1,5 +1,6 @@
 import { Prisma } from '@prisma/client'
 import { writeAuditEntry } from '@nessie/db'
+import { UpdateMailboxConnectionProgramInputSchema } from '@nessie/schemas'
 import {
   deleteMailboxConnection,
   disconnectOwnedCommsConnection,
@@ -9,11 +10,13 @@ import {
   loadManageableMailboxConnection,
   queueOwnedCommsConnectionSync,
   setMailboxAgentAccess,
+  updateMailboxConnection,
   verifyMailboxConnection,
 } from '@nessie/team-admin'
 
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
-import { resolveActingMember, type ActingMember } from './access.js'
+import { resolveActingMember, resolveLiveActingMember, type ActingMember } from './access.js'
+import { recordPrivateMailRead } from './mail-presentation-access.js'
 import { formatSection } from './tool-output.js'
 import { resolveWorkerAtRestKeyRing } from '../../at-rest-key-ring.js'
 
@@ -267,5 +270,53 @@ export const runEmailAccountAgentAccessTool = async (
       + `${args.allowed ? 'access to' : 'access from'} ${connection.address}. `
       + 'Mailbox tool grants remain a separate setting.',
     toolName: 'email_account_agent_access',
+  }
+}
+
+/**
+ * The mailbox's Edit, by conversation: the same function the account page and
+ * the Clients channel call. Arguments were parsed strictly before this runs, so
+ * no password, address or mail server can arrive; a new password, or a move to
+ * another server, is the person's own step in the form the result points to.
+ */
+export const runEmailAccountUpdateTool = async (
+  context: BuiltinToolRuntimeContext,
+  args: Record<string, unknown>,
+): Promise<ToolExecutionResult> => {
+  const member = await resolveLiveActingMember(context)
+  const { accountId, ...fields } = args
+  const changes = UpdateMailboxConnectionProgramInputSchema.parse(fields)
+  const changed = Object.keys(changes).sort()
+  const connection = await updateMailboxConnection(context.prisma, {
+    ...changes,
+    actor: { role: member.role, sourceActor: member.actorContext, teamId: member.teamId, userId: member.userId },
+    connectionId: requireUuid(accountId, 'accountId'),
+    organizationId: member.organizationId,
+  }, { encryptionSecret: encryptionSecret() })
+  await audit(context, member, {
+    action: 'mailbox.connection.updated',
+    metadata: { address: connection.address, changed },
+    resourceId: connection.id,
+    resourceType: 'mailbox_connection',
+  })
+  const channel = connection.scope === 'team' ? await context.prisma.commsEndpoint.findUnique({
+    select: { id: true }, where: { mailboxConnectionId: connection.id },
+  }) : null
+  // A private mailbox's settings stay its owner's: what the run learned here is not the room's.
+  if (connection.scope === 'user') recordPrivateMailRead(context, member.userId)
+  // Where the person opens Edit to type a new password or move the mailbox to another server:
+  // its Clients channel, its own account page, or the Clients accounts list when it has neither.
+  const settingsUrl = channel ? `/comms/accounts/${channel.id}`
+    : connection.scope === 'user' ? `/settings/accounts/mailbox:${connection.id}`
+      : member.role === 'owner' || member.role === 'admin' ? `/admin/email-addresses/mailbox:${connection.id}`
+        : '/comms/accounts'
+  return {
+    inputSummary: `accountId=${connection.id} changed=${changed.join(',')}`,
+    // What was asked for and what it became; the rest of the account's settings are on its page.
+    outputPreview: JSON.stringify({
+      accountId: connection.id, address: connection.address, changed, label: connection.label,
+      settingsUrl, status: connection.status,
+    }),
+    toolName: 'email_account_update',
   }
 }

@@ -1,0 +1,44 @@
+import type { Prisma } from '@prisma/client'
+import { lockTriggerLaunchRevision, StaleTriggerLaunchError } from '@nessie/db'
+import type { RetryContext } from './trigger-run.js'
+
+// Create the delivery for a fresh fire, or reuse+reset the row when retrying.
+export const upsertDelivery = async (
+  tx: Prisma.TransactionClient,
+  input: {
+    dedupeKey?: string
+    launchRevision: string
+    payload: Prisma.InputJsonValue
+    retry?: RetryContext
+    source: string
+    triggerId: string
+  },
+): Promise<{ id: string }> => {
+  await lockTriggerLaunchRevision(tx, input.triggerId, input.launchRevision, input.retry?.settledSchedulerRetry)
+  if (input.retry?.reuseDeliveryId) {
+    const updated = await tx.agentTriggerDelivery.updateMany({
+      where: { id: input.retry.reuseDeliveryId, triggerId: input.triggerId, launchRevision: input.launchRevision,
+        status: 'failed', nextRetryAt: input.retry.retryLeaseUntil },
+      data: {
+        payload: input.payload,
+        source: input.source,
+        status: 'pending',
+        errorMessage: null,
+        nextRetryAt: null,
+      },
+    })
+    if (!updated.count) throw new StaleTriggerLaunchError('This delivery is already settled.')
+    return { id: input.retry.reuseDeliveryId }
+  }
+
+  return tx.agentTriggerDelivery.create({
+    data: {
+      dedupeKey: input.dedupeKey,
+      payload: input.payload,
+      source: input.source,
+      status: 'pending',
+      triggerId: input.triggerId,
+    },
+    select: { id: true },
+  })
+}
