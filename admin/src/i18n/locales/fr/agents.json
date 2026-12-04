@@ -418,7 +418,9 @@
         "formal": "Formel et précis",
         "playful": "Enjoué",
         "patient": "Patient et pédagogue"
-      }
+      },
+      "providerOpenAi": "Voix OpenAI (gpt-live-1.1)",
+      "providerGemini": "Voix Google (gemini-4-live)"
     },
     "chat": {
       "name": "Concepteur d’agents",

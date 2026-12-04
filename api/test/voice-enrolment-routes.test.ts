@@ -72,9 +72,11 @@ test('the voice subsystem still registers every route in its authorization matri
     '/api/voice/sessions/:sessionId/pa-send',
     '/api/voice/sessions/:sessionId/replies',
     '/api/voice/sessions/:sessionId/rotate',
+    '/api/voice/sessions/:sessionId/stream',
     '/api/voice/sessions/:sessionId/tool-call',
     '/api/voice/sessions/:sessionId/transcript',
     '/api/voice/sessions/:sessionId/usage',
+    '/api/voice/sessions/:sessionId/webrtc',
     '/api/voice/transcriptions',
   ])
 
@@ -84,8 +86,10 @@ test('the voice subsystem still registers every route in its authorization matri
   // sign-out that should have ended it.
   assert.deepEqual(duringACall, [
     'GET /api/voice/sessions/:sessionId/replies',
+    'GET /api/voice/sessions/:sessionId/stream',
     // Fastify registers HEAD alongside every GET; the scope must cover it too.
     'HEAD /api/voice/sessions/:sessionId/replies',
+    'HEAD /api/voice/sessions/:sessionId/stream',
     'POST /api/voice/device-token/refresh',
     'POST /api/voice/sessions',
     'POST /api/voice/sessions/:sessionId/end',
@@ -94,6 +98,7 @@ test('the voice subsystem still registers every route in its authorization matri
     'POST /api/voice/sessions/:sessionId/tool-call',
     'POST /api/voice/sessions/:sessionId/transcript',
     'POST /api/voice/sessions/:sessionId/usage',
+    'POST /api/voice/sessions/:sessionId/webrtc',
   ])
 })
 

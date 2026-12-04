@@ -27,16 +27,66 @@ export const VoiceCapabilitySchema = z.object({
 })
 export type VoiceCapability = z.infer<typeof VoiceCapabilitySchema>
 
+export const VOICE_PROVIDERS = ['openai', 'gemini'] as const
+export const VoiceProviderSchema = z.enum(VOICE_PROVIDERS)
+export type VoiceProvider = z.infer<typeof VoiceProviderSchema>
+
+export const OPENAI_DEFAULT_MODEL = 'gpt-live-1.1'
+export const GEMINI_DEFAULT_MODEL = 'gemini-4-live'
+
 /**
- * The voices an agent can be given.
+ * OpenAI GPT-Live / Realtime voices offered when configuring an agent.
  *
- * A curated constant rather than a lookup, because Google publishes no API
- * that enumerates Gemini Live's prebuilt voices — the Live documentation
- * lists them as fixed names, and `models.get` does not return them. Routing
- * the question through Ledger would only put the same hardcoded list one hop
- * further away. Which voices to *offer* is a product choice regardless.
- *
- * `description` is what a person choosing one needs: what it sounds like.
+ * `marin` is OpenAI's default across Live and Realtime sessions.
+ */
+export const GPT_LIVE_VOICES = [
+  { name: 'marin', description: 'Natural and conversational. The default.' },
+  { name: 'cedar', description: 'Calm, grounded, and steady.' },
+  { name: 'pearl', description: 'Warm and natural.' },
+  { name: 'quartz', description: 'Clear and natural.' },
+  { name: 'ripple', description: 'Light and brisk.' },
+  { name: 'halo', description: 'Measured and polite.' },
+  { name: 'vesper', description: 'Calm and assured.' },
+  { name: 'willow', description: 'Warm and fluent.' },
+  { name: 'stone', description: 'Steady and concise.' },
+  { name: 'gleam', description: 'Bright and friendly.' },
+  { name: 'meridian', description: 'Balanced and articulate.' },
+  { name: 'sage', description: 'Clear, measured, and thoughtful.' },
+  { name: 'coral', description: 'Warm, expressive, and approachable.' },
+  { name: 'ash', description: 'Direct, crisp, and focused.' },
+  { name: 'verse', description: 'Bright, lively, and articulate.' },
+  { name: 'ballad', description: 'Soft, gentle, and unhurried.' },
+  { name: 'alloy', description: 'Neutral and even across topics.' },
+  { name: 'echo', description: 'Deep, calm, and resonant.' },
+  { name: 'shimmer', description: 'Light, clear, and upbeat.' },
+] as const
+
+export const OPENAI_REALTIME_VOICES = GPT_LIVE_VOICES
+export const DEFAULT_OPENAI_VOICE_NAME = 'marin'
+
+export const OpenAiVoiceNameSchema = z.enum([
+  'marin', 'cedar', 'pearl', 'quartz', 'ripple', 'halo', 'vesper', 'willow',
+  'stone', 'gleam', 'meridian', 'sage', 'coral', 'ash', 'verse', 'ballad',
+  'alloy', 'echo', 'shimmer',
+])
+export type OpenAiVoiceName = z.infer<typeof OpenAiVoiceNameSchema>
+
+export const LEGACY_GEMINI_TO_OPENAI_VOICE: Record<
+  'Charon' | 'Puck' | 'Kore' | 'Fenrir' | 'Aoede' | 'Leda' | 'Orus' | 'Zephyr',
+  OpenAiVoiceName
+> = {
+  Charon: 'cedar',
+  Puck: 'ash',
+  Kore: 'marin',
+  Fenrir: 'echo',
+  Aoede: 'coral',
+  Leda: 'ballad',
+  Orus: 'sage',
+  Zephyr: 'verse',
+}
+
+/**
+ * Gemini Live voices (`gemini-4-live` and earlier Gemini Live models).
  */
 export const GEMINI_LIVE_VOICES = [
   { name: 'Charon', description: 'Low and even. The default.' },
@@ -49,11 +99,17 @@ export const GEMINI_LIVE_VOICES = [
   { name: 'Zephyr', description: 'Crisp and energetic.' },
 ] as const
 
-export const VOICE_NAMES = GEMINI_LIVE_VOICES.map((voice) => voice.name)
+export const VOICE_NAMES = [
+  ...GPT_LIVE_VOICES.map((voice) => voice.name),
+  ...GEMINI_LIVE_VOICES.map((voice) => voice.name),
+] as const
 export const DEFAULT_VOICE_NAME = 'Charon'
 
-/** A voice an agent may be assigned. Validated against the curated set. */
+/** A voice an agent may be assigned across OpenAI GPT-Live and Google Gemini Live. */
 export const VoiceNameSchema = z.enum([
+  'marin', 'cedar', 'pearl', 'quartz', 'ripple', 'halo', 'vesper', 'willow',
+  'stone', 'gleam', 'meridian', 'sage', 'coral', 'ash', 'verse', 'ballad',
+  'alloy', 'echo', 'shimmer',
   'Charon', 'Puck', 'Kore', 'Fenrir', 'Aoede', 'Leda', 'Orus', 'Zephyr',
 ])
 export type VoiceName = z.infer<typeof VoiceNameSchema>
@@ -127,6 +183,8 @@ export const StartVoiceSessionRequestSchema = z
     installationId: z.string().uuid(),
     agentId: z.string().uuid().optional(),
     threadId: z.string().uuid().optional(),
+    provider: VoiceProviderSchema.optional(),
+    sdp: z.string().min(1).max(65_536).optional(),
   })
   .strict()
   .refine((value) => Boolean(value.agentId) === Boolean(value.threadId), {
@@ -172,21 +230,37 @@ export const VoiceSessionLimitsSchema = z.object({
 export type VoiceSessionLimits = z.infer<typeof VoiceSessionLimitsSchema>
 
 /**
+ * Which live transport runs this voice session.
+ *
+ * `openai-webrtc` uses a Ledger-minted single-use intermediary token (`ovt1_...`)
+ * redeemed for a WebRTC SDP answer while Ledger's sideband meters provider usage;
+ * `gemini-websocket` preserves the legacy Gemini BidiGenerateContent path.
+ */
+export const VoiceSessionTransportSchema = z.enum(['openai-webrtc', 'gemini-websocket'])
+export type VoiceSessionTransport = z.infer<typeof VoiceSessionTransportSchema>
+
+/**
  * Everything a client needs to open and run one call.
  *
- * `accessToken` is Google's one-use ephemeral credential (an `auth_tokens/…`
- * name), valid for a single new session started within seconds and expiring
- * within the half hour. It is the only credential a client ever holds.
+ * For OpenAI GPT-Live WebRTC (`openai-webrtc`), Nessie/Ledger exchanges the
+ * browser's SDP offer via `POST /v1/live/sessions` and returns `sdpAnswer`
+ * with NO OpenAI credential (`accessToken: ''`).
+ * For Gemini Live WebSocket (`gemini-websocket`), `accessToken` is Google's
+ * ephemeral `uses: 1` `auth_tokens/...` credential locked to model and config.
  */
 export const VoiceSessionCredentialSchema = z.object({
   voiceSessionId: z.string().uuid(),
   ledgerSessionId: z.string().min(1),
-  accessToken: z.string().min(1),
-  websocketUrl: z.string().url(),
+  provider: VoiceProviderSchema.default('gemini'),
+  transport: VoiceSessionTransportSchema.default('gemini-websocket'),
+  accessToken: z.string(),
+  websocketUrl: z.string(),
+  sdpAnswer: z.string().min(1).optional(),
+  streamPath: z.string().min(1).default(''),
   model: z.string().min(1),
-  /** When the credential dies; the client rotates before this. */
+  /** When the credential/session expires; client rotates before this. */
   expiresAt: z.string().min(1),
-  /** The socket must be opened before this — Ledger allows ~45 seconds. */
+  /** The new-session window — Ledger allows ~45 seconds. */
   newSessionExpiresAt: z.string().min(1),
   voiceName: z.string().min(1),
   systemInstruction: z.string().min(1),
@@ -205,16 +279,25 @@ export type VoiceSessionCredential = z.infer<typeof VoiceSessionCredentialSchema
 /**
  * Credential-only payload for `POST /api/voice/sessions/:id/rotate`.
  *
- * Rotation replaces the Google credential for the *same* call: the voice
- * session id, its seeded context, and its transcript slot all survive. A
- * rotation that minted a new voice session would split the usage relay and
- * double the transcript.
+ * Rotation replaces the provider credential or WebRTC session for the *same* call:
+ * the voice session id, its seeded context, and its transcript slot all survive.
  */
+export const RotateVoiceSessionRequestSchema = z
+  .object({
+    sdp: z.string().min(1).max(65_536).optional(),
+  })
+  .strict()
+export type RotateVoiceSessionRequest = z.infer<typeof RotateVoiceSessionRequestSchema>
+
 export const VoiceSessionRotationSchema = VoiceSessionCredentialSchema.pick({
   accessToken: true,
   expiresAt: true,
   model: true,
   newSessionExpiresAt: true,
+  provider: true,
+  sdpAnswer: true,
+  streamPath: true,
+  transport: true,
   voiceSessionId: true,
   ledgerSessionId: true,
   websocketUrl: true,
@@ -224,6 +307,19 @@ export const VoiceSessionRotationSchema = VoiceSessionCredentialSchema.pick({
   functionDeclarations: z.array(z.record(z.string(), z.unknown())),
 })
 export type VoiceSessionRotation = z.infer<typeof VoiceSessionRotationSchema>
+
+/** Body for `POST /api/voice/sessions/:id/webrtc` — exchanges a browser SDP offer on an active OpenAI session. */
+export const ConnectVoiceWebrtcRequestSchema = z
+  .object({
+    sdp: z.string().min(1).max(65_536),
+  })
+  .strict()
+export type ConnectVoiceWebrtcRequest = z.infer<typeof ConnectVoiceWebrtcRequestSchema>
+
+export const ConnectVoiceWebrtcResponseSchema = z.object({
+  sdp: z.string().min(1),
+})
+export type ConnectVoiceWebrtcResponse = z.infer<typeof ConnectVoiceWebrtcResponseSchema>
 
 /** Per-modality token counts, exactly as Gemini reports them. */
 const ModalityCountsSchema = z.record(z.string(), z.number().int().nonnegative())
@@ -312,15 +408,20 @@ export const VoiceCallMessageMetadataSchema = z.object({
   turnCount: z.number().int().nonnegative(),
   /** Attachment holding the full transcript, when there was one to store. */
   transcriptAttachmentId: z.string().uuid().nullable(),
+  partial: z.boolean().optional(),
 })
 export type VoiceCallMessageMetadata = z.infer<typeof VoiceCallMessageMetadataSchema>
 
-// Older call records predate the optional compaction flag.
-const recordedCall = VoiceCallMessageMetadataSchema.extend({ compacted: z.boolean().optional() })
+// Older call records predate optional compaction and partial flags.
+const recordedCall = VoiceCallMessageMetadataSchema.extend({
+  compacted: z.boolean().optional(),
+  partial: z.boolean().optional(),
+})
 export const readVoiceCallRecord = (metadata: unknown) => {
   const parsed = recordedCall.safeParse((metadata as { voiceCall?: unknown } | null)?.voiceCall)
   return parsed.success ? {
     compacted: parsed.data.compacted === true,
+    partial: parsed.data.partial === true,
     transcriptAttachmentId: parsed.data.transcriptAttachmentId,
   } : null
 }

@@ -1,5 +1,7 @@
+import type { VoiceUsageSnapshot } from '@nessie/schemas'
+
 /** Google's usage metadata, mapped onto the shape Ledger stores. */
-export const normaliseUsage = (metadata: Record<string, unknown>): Record<string, unknown> => {
+export const normaliseUsage = (metadata: Record<string, unknown>): VoiceUsageSnapshot => {
   const count = (key: string): number => {
     const value = metadata[key]
     return typeof value === 'number' && Number.isFinite(value) ? value : 0

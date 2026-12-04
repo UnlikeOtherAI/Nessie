@@ -241,5 +241,19 @@
       "Aby przeczytać lub zmienić instrukcje, narzędzia i model agenta, naciśnij <strong>Otwórz stronę agenta</strong> na pasku tytułu swojej rozmowy z nim; zob. <agents>agenci</agents>.",
       "Rozmowa działająca na lokalnej sztucznej inteligencji może odpowiadać tylko wtedy, gdy model lokalny jest dostępny. Jeśli nie odpowiada, sprawdź, czy model działa, lub spróbuj później; zobacz <localModels>modele lokalne</localModels>."
     ]
+  },
+  "voiceCalls": {
+    "title": "Rozmowy głosowe z agentem",
+    "intro": "Rozpocznij rozmowę głosową na żywo z agentem bezpośrednio z nagłówka konwersacji. Dźwięk trafia bezpośrednio między Twoim urządzeniem a OpenAI lub Google, a transkrypcja tekstowa jest zapisywana w rozmowie.",
+    "steps": [
+      "Otwórz rozmowę z agentem, do którego chcesz zadzwonić, i naciśnij przycisk połączenia w nagłówku.",
+      "Wybierz głos OpenAI (gpt-live-1.1) lub Google (gemini-4-live) w ustawieniach agenta, aby zmienić dostawcę.",
+      "Podczas rozmowy kliknij Powrót do czatu, aby sprawdzić prośby o zgodę, karty lub odpowiedzi bez przerywania połączenia."
+    ],
+    "notes": [
+      "Surowy dźwięk z mikrofonu i głośnika trafia bezpośrednio do OpenAI lub Google i nigdy nie jest zapisywany ani przesyłany jako dźwięk przez Nessie.",
+      "Fragmenty transkrypcji są przesyłane w numerowanych partiach zgodnie z uprawnieniami do pobierania i okresem przechowywania rozmowy.",
+      "Jeśli połączenie zostanie przerwane przed potwierdzeniem ostatniej partii, Nessie zachowuje otrzymany tekst i oznacza zapis oraz plik jako częściowe."
+    ]
   }
 }

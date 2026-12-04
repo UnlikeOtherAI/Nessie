@@ -9,6 +9,7 @@ import { getBaseUrl } from '../../lib/api-client'
 import { threadKeys } from '../threads/keys'
 import { voiceKeys } from './keys'
 import { useApiClient } from '../../providers/ApiClientProvider'
+import { useOptionalAuthSession } from '../../providers/AuthSessionProvider'
 import {
   asVoiceCallState,
   endNativeCall,
@@ -61,6 +62,9 @@ export const useVoiceCapability = ({ enabled = true }: { enabled?: boolean } = {
 
 export const useVoiceCall = () => {
   const apiClient = useApiClient()
+  const authSession = useOptionalAuthSession()
+  const authSessionRef = useRef(authSession)
+  authSessionRef.current = authSession
   const context = useTeamContentContext()
   const [view, setView] = useState<{ context: TeamContentContext; state: VoiceCallState } | null>(null)
   const state = view?.context === context ? view.state : IDLE
@@ -73,9 +77,13 @@ export const useVoiceCall = () => {
     if (callRef.current?.context !== context) {
       callRef.current = { context, call: createVoiceCall({
         api,
+        getStreamToken: () => authSessionRef.current?.readCurrentToken() ?? null,
         onState: state => setView({ context, state }),
         // The record is a message like any other; the feed has to be told.
         onRecordWritten: (threadId) => {
+          void queryClient.invalidateQueries({ queryKey: threadKeys.messages(threadId) })
+        },
+        onChatUpdated: (threadId) => {
           void queryClient.invalidateQueries({ queryKey: threadKeys.messages(threadId) })
         },
       }) }

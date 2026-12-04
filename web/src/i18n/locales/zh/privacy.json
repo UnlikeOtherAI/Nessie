@@ -110,7 +110,7 @@
         "<strong>托管</strong>——Scaleway 和 Hetzner 等欧洲托管服务商，逐项服务选用。见第 6 节。",
         "<strong>身份</strong>——UnlikeOtherAI SSO，它保存你的账户、个人资料和组织成员关系。",
         "<strong>支付</strong>——你的订阅和账单由 UnlikeOtherAI 处理，银行卡付款由 Stripe 处理。Nessie 本身不存储银行卡信息、订阅或发票。",
-        "<strong>功能所需的服务。</strong>托管的智能体邮箱通过 Amazon SES 收发邮件。智能体的电话号码、通话和短信通过 Twilio 运行。Facebook 和 Instagram 的消息与评论通过 Meta 的官方 API 到达。云浏览器会话运行在 Browserbase 上。在应用中与你的助手进行语音通话时，会在你的设备与 Google 之间建立直接的音频连接；听写的消息则由 Google Speech-to-Text 通过我们的网关转写。智能体记忆由 remember.ninja 保存，这是我们自己运营的记忆服务。会议链接由你的组织选定的服务商生成——Google Meet、Jitsi 或 Microsoft Teams。移动端通知经由 Apple 和 Google 的推送服务发送，其中携带的是内部引用而非消息内容。",
+        "<strong>功能所需的服务。</strong>托管的智能体邮箱通过 Amazon SES 收发邮件。智能体的电话号码、通话和短信通过 Twilio 运行。Facebook 和 Instagram 的消息与评论通过 Meta 的官方 API 到达。云浏览器会话运行在 Browserbase 上。在应用中与你的助手进行语音通话时，会在你的设备与 OpenAI 或 Google 之间建立直接的音频连接（原始音频不经过也不保存在 Nessie，仅将文字记录保存在对话中）；听写的消息则由 Google Speech-to-Text 通过我们的网关转写。智能体记忆由 remember.ninja 保存，这是我们自己运营的记忆服务。会议链接由你的组织选定的服务商生成——Google Meet、Jitsi 或 Microsoft Teams。移动端通知经由 Apple 和 Google 的推送服务发送，其中携带的是内部引用而非消息内容。",
         "<strong>故障报告。</strong>经过净化处理的托管应用 JavaScript 错误会发送到 Sentry 的欧盟数据区域。原生 iOS 和 Android 崩溃报告会发送到 Google Firebase Crashlytics。这些服务商可能会处理传送和归类报告所需的网络和设备元数据。我们不会有意将 Nessie 的对话内容附加到这些报告中。",
         "<strong>使用情况统计。</strong>Nessie 应用按天统计打开了哪些区域以及少数几项操作是否成功，不附带任何内容；国家信息从连接中读取后即被丢弃，每日合计数据会发送到 Google Analytics。你可以在 Your settings → Profile → Help improve Nessie 下关闭它。为了在你首次访问时选择语言，应用会向 GeoJS 查询你连接所在的国家。",
         "<strong>你自行连接的任何服务</strong>——你的邮件服务商、你的 MCP 服务器、你自己的 AI 账户，以及 HubSpot、Mailchimp、LinkedIn 或 Xero 等服务。这些是你自己的合作关系，适用其服务商的政策。"
