@@ -34,7 +34,7 @@ Chapter of [deployment.md](../deployment.md). The dedicated pgvector Postgres, o
   `https://api.nessie.works` directly.
 - **Proxy trust is explicit.** The API uses Fastify's configured proxy trust
   rather than parsing `X-Forwarded-For` itself. Production behind Caddy sets
-  `NESSIE_API_TRUSTED_PROXY_HOPS=1` and trusts the address of `dns:caddy`. Local and unproxied deployments default to
+  `NESSIE_API_TRUSTED_PROXY_HOPS=1` and trusts the addresses of `dns:caddy,dns:nessie-web` (so `nessie-web`'s `/mcp` and protected-resource proxy preserves the caller's origin and address). Local and unproxied deployments default to
   `0`, so forwarded client IP headers are ignored.
 
 ### Personal model subscriptions vault
