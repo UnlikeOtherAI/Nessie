@@ -30,6 +30,7 @@ jobs:
   linux-desktop:
     name: Linux Desktop Bundle
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -109,6 +110,7 @@ jobs:
   windows-native:
     name: Windows Native
     runs-on: windows-latest
+    timeout-minutes: 60
     env:
       WIX_VERSION: "5.0.2"
     steps:
@@ -164,22 +166,19 @@ jobs:
         if: steps.scope.outputs.windows_native == '1'
         uses: actions/cache@v4
         with:
+          # Cache crate sources only (~250 MB). Five Rust target/ trees reached
+          # 5.3 GB per branch and evicted shared Turbo caches from the 10 GB pool.
           path: |
             ~/.cargo/registry
             ~/.cargo/git
-            desktop/src-tauri/target
-            executor/native/target
-            executor/service-windows/target
-            executor/tray-windows/src-tauri/target
-            executor/hyperv-bridge/target
           key: >-
-            windows-native-cargo-${{ hashFiles(
+            windows-native-cargo-deps-v1-${{ hashFiles(
               'desktop/src-tauri/Cargo.lock',
               'executor/native/Cargo.lock',
               'executor/service-windows/Cargo.lock',
               'executor/hyperv-bridge/Cargo.lock',
               'executor/tray-windows/src-tauri/Cargo.lock') }}
-          restore-keys: windows-native-cargo-
+          restore-keys: windows-native-cargo-deps-v1-
 
       - name: Install dependencies
         if: steps.scope.outputs.windows_native == '1'
