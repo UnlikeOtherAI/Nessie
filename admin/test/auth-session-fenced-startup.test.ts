@@ -66,7 +66,7 @@ const storeRenewableBearer = (token: string): void => {
   dom.window.localStorage.setItem(TOKEN_KEY, token)
 }
 
-test('a fenced startup beside a usable bearer shows the sign-in screen and says why', async () => {
+test('a fenced startup beside a usable bearer clears the bearer and lands cleanly on sign-in', async () => {
   const restoreDom = installDom()
   const previousFetch = globalThis.fetch
   const sessionRequests: string[] = []
@@ -143,7 +143,7 @@ test('a fenced startup beside a usable bearer shows the sign-in screen and says 
     // what `loading` draws, and nothing was ever going to end it.
     assert.equal(firstStates[0], 'unauthenticated')
     assert.equal(container.querySelector('output')?.textContent, 'unauthenticated')
-    assert.ok((container.textContent ?? '').includes(catalogs['en-GB'].auth.login.deviceSignedOut))
+    assert.equal((container.textContent ?? '').includes(catalogs['en-GB'].auth.login.deviceSignedOut), false)
     assert.ok((container.textContent ?? '').includes(catalogs['en-GB'].auth.login.getIn))
 
     // The fence held: nothing was restored and no refresh cookie was spent.

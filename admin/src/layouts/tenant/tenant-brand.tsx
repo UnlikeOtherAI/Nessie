@@ -15,6 +15,7 @@ import { ADD_ACCOUNT_LOGIN_PATH, signedInAccountsOf } from '../../lib/signed-in-
 import { startTenantEntrySignIn } from '../../lib/tenant-entry-sign-in'
 import { TEAM_CHOOSER_INTENT, TENANT_RETURN_PARAM } from '../../lib/tenant-return'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
+import { isAccountBlockedReason } from '../../providers/session-startup'
 import { useTheme } from '../../providers/ThemeProvider'
 
 /** The tenant keeps its own identity on the shared slogan-style sign-in template. */
@@ -115,7 +116,7 @@ export const TenantEntrySignIn = ({ organisation, signInOrigin }: {
   const { t: authT } = useTranslation('auth')
   const { signInTheme } = useTheme()
   const { sessionState, signedOutReason } = useAuthSession()
-  const refused = signedOutReason !== null && signedOutReason !== 'device-signed-out'
+  const refused = isAccountBlockedReason(signedOutReason)
   const startsHere = sessionState === 'unauthenticated' && !refused
   // Both are asked for while the page is read, so a press does not wait on them.
   const providers = useAuthProviders({ enabled: startsHere })
