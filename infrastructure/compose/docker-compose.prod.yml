@@ -192,7 +192,10 @@ services:
       NESSIE_API_HOST: 0.0.0.0
       NESSIE_API_PORT: "5554"
       NESSIE_API_TRUSTED_PROXY_HOPS: "1"
-      NESSIE_API_TRUSTED_PROXY_PEERS: ${NESSIE_API_TRUSTED_PROXY_PEERS:-dns:caddy}
+      # Both Caddy (direct api.nessie.works traffic) and nessie-web (which
+      # proxies nessie.works/mcp and /.well-known/oauth-protected-resource*
+      # with Caddy's forwarded headers untouched) connect directly to nessie-api.
+      NESSIE_API_TRUSTED_PROXY_PEERS: ${NESSIE_API_TRUSTED_PROXY_PEERS:-dns:caddy,dns:nessie-web}
       # Bearer the worker presents on the internal local-inference channel
       # (/api/internal/local-inference/channel); the same value on both.
       NESSIE_INTERNAL_SERVICE_SECRET: ${NESSIE_INTERNAL_SERVICE_SECRET}
