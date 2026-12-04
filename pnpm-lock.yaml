@@ -1453,6 +1453,9 @@ importers:
       ajv:
         specifier: ^8.20.0
         version: 8.20.0
+      graphql:
+        specifier: 16.15.0
+        version: 16.15.0
       zod:
         specifier: ^3.25.76
         version: 3.25.76
@@ -8206,6 +8209,10 @@ packages:
 
   grapheme-splitter@1.0.4:
     resolution: {integrity: sha512-bzh50DW9kTPM00T8y4o8vQg89Di9oLJVLW/KaOGIXJWP/iqCN6WKYkbNOF04vFLJhwcpYUh9ydh/+5vpOqV4YQ==}
+
+  graphql@16.15.0:
+    resolution: {integrity: sha512-32kz9FecohDiC/tgcViwnRXM7HFBVTPiW7pHO+DikKOI5KjhU/jNULOReXsrFqt2WAYbE9xFXsTffJw6iTO8qw==}
+    engines: {node: ^12.22.0 || ^14.16.0 || ^16.0.0 || >=17.0.0}
 
   hachure-fill@0.5.2:
     resolution: {integrity: sha512-3GKBOn+m2LX9iq+JC1064cSFprJY4jL1jCXTcpnfER5HYE2l/4EfWSGzkPa/ZDBmYI0ZOEj5VHV/eKnPGkHuOg==}
@@ -18890,6 +18897,8 @@ snapshots:
   graceful-fs@4.2.12: {}
 
   grapheme-splitter@1.0.4: {}
+
+  graphql@16.15.0: {}
 
   hachure-fill@0.5.2: {}
 

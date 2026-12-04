@@ -2,7 +2,7 @@ import { McpOAuth2AuthConfigSchema, type McpOAuth2AuthConfig } from '@nessie/sch
 import type { Prisma, PrismaClient } from '@prisma/client'
 
 import { APP_CONNECT_ERROR_CODES, AppConnectError } from './apps/app-connect-errors.js'
-import { connectionFieldSetOfTransport } from './connection-fields.js'
+import { admitConnectionFields, connectionFieldSetOfTransport } from './connection-fields.js'
 import { readOwnOAuthClient } from './fixed-oauth-client.js'
 import { MCP_OAUTH_ERROR_CODES, McpOAuthError, mapOAuthSecurityError } from './mcp-oauth-errors.js'
 import type { SecretStore } from './mcp-oauth.js'
@@ -37,9 +37,8 @@ export type TokenRequest = (url: string, init: RequestInit) => Promise<Response>
 export type ClientCredentialsToken = { accessToken: string; expiresIn?: number; tokenType?: string }
 
 /**
- * One token request: client authentication by HTTP Basic, which every
- * conforming server accepts (RFC 6749 §2.3.1). The socket is pinned to the
- * vetted address and a redirect is refused, because the secret rides in it.
+ * Shopify expects the client credentials as form fields. Other providers use
+ * HTTP Basic. Both send the secret only to the vetted, pinned token endpoint.
  */
 export const requestClientCredentialsToken = async (input: {
   tokenUrl: string
@@ -51,14 +50,21 @@ export const requestClientCredentialsToken = async (input: {
 }): Promise<ClientCredentialsToken> => {
   const body = new URLSearchParams({ grant_type: 'client_credentials' })
   if (input.scope) body.set('scope', input.scope)
-  const basic = Buffer.from(`${encodeURIComponent(input.clientId)}:${encodeURIComponent(input.clientSecret)}`)
-    .toString('base64')
+  // Shopify authenticates the installed app in the form on both initial exchange and renewal.
+  const headers: Record<string, string> = { 'Content-Type': 'application/x-www-form-urlencoded',
+    Accept: 'application/json' }
+  if (/^https:\/\/[a-z0-9-]+\.myshopify\.com\/admin\/oauth\/access_token$/.test(input.tokenUrl)) {
+    body.set('client_id', input.clientId)
+    body.set('client_secret', input.clientSecret)
+  } else {
+    const basic = Buffer.from(`${encodeURIComponent(input.clientId)}:${encodeURIComponent(input.clientSecret)}`)
+    headers.Authorization = `Basic ${basic.toString('base64')}`
+  }
   const init: RequestInit = {
     method: 'POST',
     redirect: 'manual',
     signal: AbortSignal.timeout(10_000),
-    headers: { Authorization: `Basic ${basic}`, 'Content-Type': 'application/x-www-form-urlencoded',
-      Accept: 'application/json' },
+    headers,
     body,
   }
   let response: Response
@@ -118,10 +124,11 @@ export const connectWithClientCredentials = async (input: {
   }
   const stored = await readOwnOAuthClient(input.connection.transportConfig, input.secretResolver)
   const set = connectionFieldSetOfTransport(input.catalogEntry.defaultTransportConfig)
+  const requested = input.connectionFields ?? stored?.connectionFields
   const values = set.remoteAddress
     ? await admitConnectionAddress(set.remoteAddress, input.connection.transportConfig,
-      input.connectionFields ?? stored?.connectionFields, input.urlSafety)
-    : undefined
+      requested, input.urlSafety)
+    : set.fields.length && requested !== undefined ? await admitConnectionFields(set, requested, input.urlSafety) : undefined
   const own = ownClientForSignIn(stored, values)
   if (!own) throw new McpOAuthError('oauth_needs_service_account', 'This app needs your service account.')
   const tokenUrl = fillSignInAddress(config.tokenUrl, set, values)

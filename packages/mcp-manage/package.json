@@ -10,7 +10,7 @@
     }
   },
   "scripts": {
-    "test:official-connectors": "node --test --test-concurrency=1 --import tsx test/official-connectors.test.ts test/app-audience-postgres.test.ts test/instance-secret.test.ts test/first-party.test.ts test/api-app-executor.test.ts test/api-app-registry.test.ts test/app-builtin-transport.test.ts test/app-builtin-postgres.test.ts test/api-app-connections.test.ts test/api-app-services.test.ts test/api-app-engine-extensions.test.ts test/api-app-credential-leak.test.ts test/api-app-oauth.test.ts test/api-app-messaging-ads.test.ts test/connection-fields.test.ts test/mcp-oauth.test.ts test/oauth-client-resolution.test.ts",
+    "test:official-connectors": "node --test --test-concurrency=1 --import tsx test/official-connectors.test.ts test/shopify-admin.test.ts test/app-audience-postgres.test.ts test/instance-secret.test.ts test/first-party.test.ts test/api-app-executor.test.ts test/api-app-registry.test.ts test/app-builtin-transport.test.ts test/app-builtin-postgres.test.ts test/api-app-connections.test.ts test/api-app-services.test.ts test/api-app-engine-extensions.test.ts test/api-app-credential-leak.test.ts test/api-app-oauth.test.ts test/api-app-messaging-ads.test.ts test/connection-fields.test.ts test/mcp-oauth.test.ts test/oauth-client-resolution.test.ts",
     "test:deepwater-research": "node --test --test-concurrency=1 --import tsx \"test/deepwater*.test.ts\" test/deep-water-ledger-contract.test.ts",
     "test:app-recovery-delivery": "node --test --test-concurrency=1 --import tsx test/probe-selected-team.test.ts test/mcp-instances.test.ts",
     "test:registry-descriptor": "node --test --test-concurrency=1 --import tsx test/mcp-registry-descriptor.test.ts test/app-agent-access-explicit-grant.test.ts",
@@ -35,6 +35,7 @@
     "@nessie/schemas": "workspace:*",
     "@prisma/client": "^6.19.3",
     "ajv": "^8.20.0",
+    "graphql": "16.15.0",
     "zod": "^3.25.76",
     "@nessie/board-sources": "workspace:*",
     "@nessie/xero-connect": "workspace:*"

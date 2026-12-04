@@ -69,6 +69,7 @@ for (const [toolName, toolArgs] of [
   ['mcp_post_publish', { site: 'example.wordpress.com', post_id: 7 }],
   ['mcp_order_note_add', { order_id: 723, note: 'Balík odešel dnes.', customer_note: true }],
   ['mcp_order_note_update', { id: 'gid://shopify/Order/1', note: 'pls gift wrap thx' }],
+  ['mcp_admin_mutation', { document: 'mutation { productUpdate(product: {title: "Spring"}) { userErrors { message } } }' }],
   ['mcp_order_create', { idempotency_key: 'k', location_id: 'L1', line_items: [] }],
   ['mcp_invoice_create', { customer_id: '58', lines: [{ item_id: '1', amount: 150 }] }],
   ['mcp_member_add', { list_id: 'a1', email_address: 'jana@example.com', status: 'pending' }],

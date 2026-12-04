@@ -213,6 +213,7 @@
       ],
       "goodToKnow": "Prieš pridėdamas pastabą, agentas paklausia jūsų pokalbyje, ir niekas nepridedama, kol nepatvirtinate. Klientui skirtą pastabą „WooCommerce“ jam išsiunčia el. paštu. Slaptažodis yra asmeninis: projekto ar kanalo ryšyje kiekvienas prideda savo."
     },
+    "shopifyAdmin": "Programų skiltyje atverkite Shopify Admin ir pasirinkite asmeninį ryšį. Per Shopify Dev Dashboard paskelbkite savo organizacijos programą su reikiamais leidimais ir įdiekite ją parduotuvėje. Į Nessie įveskite parduotuvės padomenį, kliento ID ir slaptąjį kliento raktą. Paprašykite agento patikrinti leidimus arba perskaityti parduotuvės duomenis. Kiekvieną pakeitimą patvirtinkite pokalbyje.",
     "shopify": {
       "heading": "Shopify",
       "purpose": "Prijunkite „Shopify“ parduotuvę, kad agentas galėtų skaityti užsakymus, produktus ir klientus bei pakeisti užsakymo pastabą.",

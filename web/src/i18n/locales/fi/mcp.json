@@ -213,6 +213,7 @@
       ],
       "goodToKnow": "Ennen kuin agentti lisää muistiinpanon, se kysyy sinulta keskustelussa, eikä mitään lisätä ennen hyväksyntääsi. Asiakkaalle tarkoitetun muistiinpanon WooCommerce lähettää hänelle sähköpostilla. Salasana on henkilökohtainen: projektin tai kanavan yhteydessä jokainen lisää omansa."
     },
+    "shopifyAdmin": "Avaa sovelluksista Shopify Admin ja valitse henkilökohtainen yhteys. Julkaise organisaatiosi sovellus tarvittavilla käyttöoikeuksilla Shopify Dev Dashboardissa ja asenna se kauppaasi. Anna Nessielle kaupan aliverkkotunnus, asiakastunnus ja asiakkaan salaisuus. Pyydä agenttia tarkistamaan oikeutensa tai lukemaan kaupan tietoja. Hyväksy jokainen muutos keskustelussa.",
     "shopify": {
       "heading": "Shopify",
       "purpose": "Yhdistä Shopify-kauppa, jotta agentti voi lukea tilauksia, tuotteita ja asiakkaita sekä korvata tilauksen muistiinpanon.",
