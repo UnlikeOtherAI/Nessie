@@ -61,7 +61,7 @@ retains its source session.
 
 A known tenant shows progress while it checks a session or admits it to a
 team. A refusal that requires sign-in opens the sign-in screen. If the check
-takes 30 seconds, the recovery screen offers Try again and, where available,
+takes 12 seconds, the recovery screen offers Try again and, where available,
 Sign in. An incoming handoff has its own retry during redemption. Automatic restoration continues, including
 `Retry-After`; displaying the action does not clear a session or start
 authorization. Choosing it uses the same shared sign-in and original-URL return
@@ -823,12 +823,14 @@ records where it sits on the layer scale.
   undecorated
   desktop window's frame wraps the stage, so its drag area, controls and
   resize edges keep working.
-- **Waiting and recovery.** Host, appearance and tenant checks keep the progress
-  bar until they resolve or reach their 30-second deadline. A confirmed sign-out
+- **Waiting and recovery.** Appearance and tenant checks keep the progress
+  bar until they resolve or reach their 12-second deadline (host resolution keeps
+  its 30-second bound). A confirmed sign-out
   opens the sign-in screen immediately. A timeout opens recovery, where a known
   tenant can offer Sign in. Other waits and pending handoffs offer their retry
   after eight seconds. Recovery shows actions without the progress bar or
-  “Opening your team…” announcement. On the ordinary browser origin, Sign in can retire an
+  “Opening your team…” announcement. On the ordinary browser origin and in native
+  shells, Sign in can retire an
   unanswered ambient startup: fence renewal, invalidate the old coordinator, clear
   its local bearer and queries, then expose login with a fresh coordinator. Remote
   accounts remain intact; explicit login creates its own slot and reopens renewal.
