@@ -65,7 +65,10 @@ export const seedDocumentTrigger = async (
     type: 'document_changed',
   }, { actorContext: s.actorContext, launchOrigin: capture.launchOrigin })
   if (!trigger) throw new Error('seedDocumentTrigger: the trigger was not created')
-  return { spaceId: space.id, specsId: specs.id, documentTriggerId: trigger.id, provider, scope }
+  const { launchRevision } = await prisma.agentTrigger.findUniqueOrThrow({
+    where: { id: trigger.id }, select: { launchRevision: true },
+  })
+  return { launchRevision, spaceId: space.id, specsId: specs.id, documentTriggerId: trigger.id, provider, scope }
 }
 export type DocumentTriggerSeed = Awaited<ReturnType<typeof seedDocumentTrigger>>
 

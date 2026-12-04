@@ -15,13 +15,26 @@ export const AgentTriggerStatusSchema = z.enum([
 ])
 export type AgentTriggerStatus = z.infer<typeof AgentTriggerStatusSchema>
 
+/**
+ * Whose a trigger is: `private` is one person's, read and changed by them
+ * alone, and its runs act as that person; `team` is read by everybody who can
+ * use its agent, and its runs act as the agent itself
+ * (docs/standards/trigger-visibility.md). The words are the agent's own
+ * (`AgentVisibilitySchema`), restated because that file re-exports this one.
+ */
+export const AgentTriggerVisibilitySchema = z.enum(['team', 'private'])
+export type AgentTriggerVisibility = z.infer<typeof AgentTriggerVisibilitySchema>
+
 export const AgentTriggerRecordSchema = z.object({
+  privateManualStart: z.boolean().optional(),
   scopeProjectId: z.string().uuid().optional(),
   id: z.string().uuid(),
   agentId: AgentIdSchema.optional(),
   workflowInstallationId: z.string().uuid().optional(),
   type: AgentTriggerTypeSchema,
   status: AgentTriggerStatusSchema,
+  // Derived by the server from the identity the trigger carries, never stored beside it.
+  visibility: AgentTriggerVisibilitySchema,
   enabled: z.boolean(),
   name: z.string().optional(),
   description: z.string().optional(),
@@ -43,6 +56,7 @@ export const AgentTriggerRecordSchema = z.object({
   // that had already run kept reading as Active. Present only when true, and
   // it outranks `status` on every surface.
   done: z.boolean().optional(),
+  retiredAt: z.string().datetime().optional(),
   createdAt: TimestampSchema,
   updatedAt: TimestampSchema,
 })
@@ -53,6 +67,8 @@ export const CreateAgentTriggerBodySchema = z.object({
   name: z.string().min(1).optional(),
   description: z.string().min(1).optional(),
   enabled: z.boolean().optional(),
+  // Left out, a schedule is its creator's and anything else the team's.
+  visibility: AgentTriggerVisibilitySchema.optional(),
   config: z.record(z.unknown()).optional(),
   nextRunAt: TimestampSchema.optional(),
   targetChannelId: ChannelIdSchema.optional(),

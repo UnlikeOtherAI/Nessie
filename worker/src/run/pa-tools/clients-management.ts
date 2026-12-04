@@ -1,4 +1,4 @@
-import { CLIENTS_CRM_READ_TOOL_ID, clientsOutreachActionWrites, CrmDirectorySchema,
+import { CLIENTS_CRM_READ_TOOL_ID, CLIENTS_WORKSPACE_CHANGE_TOOL_ID, clientsOutreachActionWrites, CrmDirectorySchema,
   presentCrmCatalog, presentCrmDirectory,
   presentCrmObject, presentCrmRecordDetail, presentCrmProfileProposal,
   type CommsContactAgentRequest } from '@nessie/schemas'
@@ -28,10 +28,13 @@ export const runClientsManagementTool = async (toolName: string, context: Builti
   }
   if (!context.clientsIdentityOperation) throw new Error('Clients management is unavailable on this server.')
   const management = canonicalClientsManagement(toolName, args)
-  const teamWrite = management.tool === 'clients_crm_profile_write'
+  const workspaceWrite = management.tool === CLIENTS_WORKSPACE_CHANGE_TOOL_ID
+  const teamWrite = workspaceWrite || management.tool === 'clients_crm_profile_write'
     || management.tool === 'clients_crm_schema_write' || management.tool === 'clients_crm_record_write'
     || ((management.tool === 'clients_outreach_manage' || management.tool === 'clients_template_manage')
       && clientsOutreachActionWrites(management.input.action))
+    // A name is words the run chose, saved where a team reads them.
+    || (management.tool === 'clients_email_account_manage' && management.input.action === 'account_update')
   if (context.crmWriteDisclosurePermit) {
     const consumed = context.consumedSources && await consumeCrmWriteDisclosure(context.crmWriteDisclosurePermit, {
       actorContext: context.actorContext, agentId: context.agentId, runId: context.run.id,
@@ -41,6 +44,9 @@ export const runClientsManagementTool = async (toolName: string, context: Builti
     })
     if (!consumed) throw new Error('The exact Clients write authorization expired or changed. Read its target again.')
   } else if (teamWrite) {
+    if (workspaceWrite && context.consumedSources?.privateConversationSources().length) {
+      throw new Error('This Clients change needs authorization from the original author of the private content.')
+    }
     assertTeamWriteDestination(context, { organizationId: context.channel.organizationId, teamId },
       'These changes are shared with the team. Restricted source content cannot be copied here.')
   }

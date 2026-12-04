@@ -65,6 +65,10 @@ const REASON = 'Swallowed before the app-wide MutationCache.onError default (aud
   + 'toFormErrors/formErrorMessage here, then delete this line.'
 
 const MUTATION_FEEDBACK_ALLOWLIST: Record<string, string> = {
+  'pages/project/SharedBoardPage.tsx':
+    'The ticket dialog renders save.isError as a FormError and stays open with the draft for a retry.',
+  'pages/project/settings/BoardSharingSection.tsx':
+    'The sharing dialog renders save.isError as a FormError and stays open with the chosen team and access.',
   'components/features/channels/TicketPriorityControl.tsx':
     'Save renders save.isError beside the priority field. A revision conflict keeps the draft for review and retry.',
   'components/features/channels/WebSearchResultsCard.tsx':

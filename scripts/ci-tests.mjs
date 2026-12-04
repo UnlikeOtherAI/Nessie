@@ -76,7 +76,7 @@ export const EXECUTOR_PACKAGES = ['@nessie/executor', '@nessie/executor-manage',
 
 export const TEST_LEGS = {
   api: { group: 'api', script: 'test', shardable: true },
-  'worker-unit': { group: 'worker', script: 'test:unit', shardable: false },
+  'worker-unit': { group: 'worker', script: 'test:unit', shardable: true },
   'worker-db': { group: 'worker', script: 'test:db', shardable: true },
   // Two legs share the planned "other" group, so the local run's grouping and
   // its shared-database ordering stay as they were. The executor packages run
@@ -206,7 +206,9 @@ async function mainLeg(leg, env, keyOnly = false) {
     manifests.set(task.package, JSON.parse(await readFile(join(task.directory, 'package.json'), 'utf8')).scripts ?? {})
   }
   if (keyOnly) {
-    console.log(`key=${legPassKey({ graph, leg, packages, scripts: (name) => manifests.get(name) ?? {}, shard })}`)
+    const key = legPassKey({ graph, leg, packages, scripts: (name) => manifests.get(name) ?? {}, shard })
+    if (leg === 'api' && !key) throw new Error('Selected API suite has no test input hash')
+    console.log(`key=${key}`)
     return
   }
   await runLeg({
@@ -224,7 +226,12 @@ async function mainLeg(leg, env, keyOnly = false) {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   try {
     const leg = process.env.CI_TEST_GROUP?.trim()
-    if (leg) {
+    if (process.argv.includes('--prepared-api-shard')) {
+      if (!process.env.CI_TEST_SHARD) throw new Error('CI_TEST_SHARD is required')
+      if (!process.env.DATABASE_URL?.trim()) throw new Error('DATABASE_URL is required for an API test shard')
+      const { scripts } = JSON.parse(await readFile('api/package.json', 'utf8'))
+      await packageScript('api', shardedScript(scripts.test, process.env.CI_TEST_SHARD), process.env)
+    } else if (leg) {
       await mainLeg(leg, process.env, process.argv.includes('--pass-key'))
     } else {
       validateDatabases(process.env)

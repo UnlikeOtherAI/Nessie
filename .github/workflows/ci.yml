@@ -24,13 +24,13 @@ concurrency:
   group: ci-${{ github.ref == 'refs/heads/main' && github.sha || github.ref }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
-# Jobs deliberately declare no `needs`. Lint and Type Check used to gate the
+# Lint and Type Check run alongside the other checks. They used to gate the
 # other six, which idled every runner for the 5m40s those two took and made a
 # lint failure hide whether the tests passed at all. Both are still REQUIRED
 # status checks on main, so nothing merges without them — only the ordering is
 # gone, not the gate. Root `pnpm build` also keeps its own internal lint gate.
-# The one `needs` among the checks is `Test`, the required check standing for
-# its legs. `Admin Size Report` also waits, for Build's measurement; it runs on
+# API shards share their preparation job. The required `Test` check waits for
+# all test legs. `Admin Size Report` also waits for Build's measurement and runs on
 # main only, is not a check anything requires, and cannot fail the run.
 #
 # The Linux Desktop Bundle and Windows Native checks live in Desktop CI
@@ -45,7 +45,7 @@ env:
   # archive a job could restore was a run or two old, and one change to a
   # package everything depends on had every job compile the workspace again.
   # See docs/standards/testing.md → "Turbo's cache in CI".
-  # The ref `--affected` compares against. Every job checks out full history so
+  # The ref `--affected` compares against. Jobs computing scope check out full history so
   # this merge-base resolves; main scope overrides it with a verified ancestor.
   # On a shallow checkout Turbo silently treats every package as changed.
   TURBO_SCM_BASE: origin/main
@@ -57,6 +57,7 @@ jobs:
   lint:
     name: Lint
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -73,7 +74,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 24
-          cache: pnpm
 
       - name: Share Turbo's cache
         uses: rharkor/caching-for-turbo@2238fae6eb9a9936f92356f54cb3660200d105e7 # v2.5.1
@@ -101,6 +101,7 @@ jobs:
   typecheck:
     name: Type Check
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -124,7 +125,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 24
-          cache: pnpm
 
       - name: Share Turbo's cache
         if: steps.scope.outputs.code == '1'
@@ -146,7 +146,7 @@ jobs:
       # prerequisites through its ^build edge before checking the API.
       - name: Build shared packages
         if: steps.scope.outputs.code == '1'
-        run: pnpm exec turbo run build --concurrency=2 --filter=@nessie/schemas --filter=@nessie/config --filter=@nessie/runtime
+        run: pnpm exec turbo run build --concurrency=1 --filter=@nessie/schemas --filter=@nessie/config --filter=@nessie/runtime
 
       # `typecheck` keeps its `dependsOn: ["^typecheck"]` edge in turbo.json.
       # Dropping it would let 32 tsc runs go parallel, but it also removes the
@@ -172,6 +172,7 @@ jobs:
   build:
     name: Build
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     outputs:
       # `over` or `under` when this run saved a measurement of the admin's
       # first download (main only); empty otherwise.
@@ -204,7 +205,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 24
-          cache: pnpm
 
       - name: Share Turbo's cache
         if: steps.scope.outputs.code == '1'
@@ -450,26 +450,189 @@ jobs:
         if: github.ref != 'refs/heads/main' && steps.scope.outputs[format('image_{0}', matrix.name)] != '1'
         run: echo "No production image input changed — ${{ matrix.name }} image not rebuilt."
 
-  # The package suites, split across runners by what dominated the one job
-  # they used to share (25-31 minutes): the API suite (18 minutes on its own),
-  # the worker's unit and database suites (9 and 12), the executor packages,
-  # and every other package.
-  # Each leg has its own database, builds only its own closure, and splits a
-  # long suite with Node's --test-shard (scripts/ci-tests.mjs). `Test` below
-  # is the required check that stands for all of them.
+  prepare-api-tests:
+    name: Prepare API tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    outputs:
+      run: ${{ steps.archive.outcome == 'success' }}
+      artifact: ${{ steps.upload.outputs.artifact-id }}
+      node_version: ${{ steps.node.outputs.node-version }}
+      pass_key: ${{ steps.suite.outputs.key }}
+    env:
+      CI_TEST_GROUP: api
+      DATABASE_URL: postgresql://nessie:nessie@localhost:5432/nessie_test
+      NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION: ci-test
+      NESSIE_ENCRYPTION_KEY_RING: '{"ci-test":"ci-test-dedicated-encryption-root-material"}'
+    steps:
+      - name: Choose the main history cache
+        id: history
+        run: echo "key=api-git-main-v1-$(date -u +%G-%V)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache/restore@v4
+        id: history-cache
+        with:
+          path: ${{ runner.temp }}/main.bundle
+          key: ${{ steps.history.outputs.key }}
+          restore-keys: api-git-main-v1-
+      - name: Seed Git with cached main objects
+        if: steps.history-cache.outputs.cache-matched-key != ''
+        run: |
+          git init .
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          git fetch --no-tags "$RUNNER_TEMP/main.bundle" refs/heads/api-cache-base:refs/heads/api-cache-base
+          git update-ref --no-deref HEAD "$(git rev-parse FETCH_HEAD)"
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          submodules: recursive
+          persist-credentials: false
+      - name: Pack main history for later pull requests
+        if: github.ref == 'refs/heads/main' && steps.history-cache.outputs.cache-hit != 'true'
+        run: |
+          git update-ref refs/heads/api-cache-base "$GITHUB_SHA"
+          git bundle create "$RUNNER_TEMP/main-new.bundle" refs/heads/api-cache-base
+          mv "$RUNNER_TEMP/main-new.bundle" "$RUNNER_TEMP/main.bundle"
+      - uses: actions/cache/save@v4
+        if: github.ref == 'refs/heads/main' && steps.history-cache.outputs.cache-hit != 'true'
+        with:
+          path: ${{ runner.temp }}/main.bundle
+          key: ${{ steps.history.outputs.key }}
+      - name: Determine CI scope
+        id: scope
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CI_SCOPE_WORKFLOW: ci.yml
+        run: node scripts/ci-scope.mjs
+      - uses: pnpm/action-setup@v4
+        if: steps.scope.outputs.test_api == '1'
+      - uses: actions/setup-node@v4
+        id: node
+        if: steps.scope.outputs.test_api == '1'
+        with:
+          node-version: 24
+      - name: Install dependencies
+        if: steps.scope.outputs.test_api == '1'
+        uses: ./.github/actions/install-dependencies
+        with:
+          deep-agent-read-token: ${{ secrets.DEEP_AGENT_READ_TOKEN }}
+          remember-read-token: ${{ secrets.REMEMBER_READ_TOKEN }}
+      - name: Share Turbo's cache
+        if: steps.scope.outputs.test_api == '1'
+        uses: rharkor/caching-for-turbo@2238fae6eb9a9936f92356f54cb3660200d105e7 # v2.5.1
+      - name: Resolve API test inputs
+        id: suite
+        if: steps.scope.outputs.test_api == '1'
+        env:
+          TURBO_SCOPE: ${{ steps.scope.outputs.turbo_scope }}
+        run: node scripts/ci-tests.mjs --pass-key >> "$GITHUB_OUTPUT"
+      - name: Look for a complete API suite pass
+        id: passed
+        if: steps.suite.outputs.key != '' && github.event_name != 'schedule'
+        uses: actions/cache/restore@v4
+        with:
+          path: .turbo/api-pass
+          key: api-suite-v1-20-${{ steps.suite.outputs.key }}
+          lookup-only: true
+      # One compiler at a time: a cold Prisma-loading tsc peaks at 5.3 GB on this
+      # 7.9 GB runner, and two together are killed (docs/standards/testing.md).
+      - name: Build API test prerequisites
+        if: steps.suite.outputs.key != '' && steps.passed.outputs.cache-hit != 'true'
+        run: |
+          pnpm --filter @nessie/api prisma:generate
+          pnpm exec turbo run build --filter='@nessie/api^...' --concurrency=1
+      - name: Pack this revision for the API shards
+        id: archive
+        if: steps.suite.outputs.key != '' && steps.passed.outputs.cache-hit != 'true'
+        run: |
+          {
+            git ls-files --recurse-submodules -z
+            find . -name .git -prune -o -type d \( -name node_modules -o -name dist -o -name build \) -print0 -prune
+          } | tar --null --files-from=- --use-compress-program='zstd -T2 -1' -cf "$RUNNER_TEMP/api-tests.tar.zst"
+      - uses: actions/upload-artifact@v4
+        id: upload
+        if: steps.archive.outcome == 'success'
+        with:
+          name: api-tests-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/api-tests.tar.zst
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
+
+  api-shards:
+    name: Test api ${{ matrix.shard }}/20
+    needs: prepare-api-tests
+    if: needs.prepare-api-tests.outputs.run == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
+    services:
+      postgres:
+        # pgvector image (Postgres 16 + the `vector` extension) — the schema's
+        # enable_pgvector migration needs it; the stock postgres:16 image fails.
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_DB: nessie_test
+          POSTGRES_USER: nessie
+          POSTGRES_PASSWORD: nessie
+        # Each shard discards its own migrated database on exit.
+        options: >-
+          --tmpfs /var/lib/postgresql/data:rw,size=2g
+          --health-cmd "pg_isready -h 127.0.0.1 -U nessie -d nessie_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 5432:5432
+
+    env:
+      DATABASE_URL: postgresql://nessie:nessie@localhost:5432/nessie_test
+      # Hosted-mode imports must exercise the same dedicated-ring startup
+      # contract as production. This deterministic test root is not a secret.
+      NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION: ci-test
+      NESSIE_ENCRYPTION_KEY_RING: '{"ci-test":"ci-test-dedicated-encryption-root-material"}'
+
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          artifact-ids: ${{ needs.prepare-api-tests.outputs.artifact }}
+          path: ${{ runner.temp }}/api-workspace
+          merge-multiple: true
+      - name: Restore prepared workspace
+        run: tar --zstd -xf "$RUNNER_TEMP/api-workspace/api-tests.tar.zst"
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ needs.prepare-api-tests.outputs.node_version }}
+      - name: Migrate the shard database
+        run: |
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c 'ALTER DATABASE nessie_test SET jit TO off'
+          pnpm --filter @nessie/api prisma:migrate:deploy
+          vacuumdb --dbname="$DATABASE_URL" --analyze
+      - name: Run API tests
+        env:
+          CI_TEST_SHARD: ${{ matrix.shard }}/20
+          NODE_COMPILE_CACHE: ${{ runner.temp }}/api-node-compile-cache
+        run: node scripts/ci-tests.mjs --prepared-api-shard
+
   test-legs:
     name: Test ${{ matrix.leg }}
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { leg: api 1/3, group: api, shard: 1/3 }
-          - { leg: api 2/3, group: api, shard: 2/3 }
-          - { leg: api 3/3, group: api, shard: 3/3 }
-          - { leg: worker unit, group: worker-unit, shard: '' }
-          - { leg: worker db 1/2, group: worker-db, shard: 1/2 }
-          - { leg: worker db 2/2, group: worker-db, shard: 2/2 }
+          - { leg: worker unit 1/4, group: worker-unit, shard: 1/4 }
+          - { leg: worker unit 2/4, group: worker-unit, shard: 2/4 }
+          - { leg: worker unit 3/4, group: worker-unit, shard: 3/4 }
+          - { leg: worker unit 4/4, group: worker-unit, shard: 4/4 }
+          - { leg: worker db 1/4, group: worker-db, shard: 1/4 }
+          - { leg: worker db 2/4, group: worker-db, shard: 2/4 }
+          - { leg: worker db 3/4, group: worker-db, shard: 3/4 }
+          - { leg: worker db 4/4, group: worker-db, shard: 4/4 }
           - { leg: executors, group: executors, shard: '' }
           - { leg: other packages, group: other, shard: '' }
     services:
@@ -482,6 +645,7 @@ jobs:
           POSTGRES_USER: nessie
           POSTGRES_PASSWORD: nessie
         options: >-
+          --tmpfs /var/lib/postgresql/data:rw,size=2g
           --health-cmd pg_isready
           --health-interval 10s
           --health-timeout 5s
@@ -520,7 +684,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 24
-          cache: pnpm
 
       - name: Share Turbo's cache
         if: steps.scope.outputs.test_leg == '1'
@@ -587,36 +750,40 @@ jobs:
         # Interactive executor tests launch real, isolated tmux sessions.
         # The runner image is not our dependency declaration.
         run: |
-          apt_network=(-o Acquire::Retries=2 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30)
-          install_tmux() {
-            sudo timeout -k 10s 180s apt-get "${apt_network[@]}" -o DPkg::Lock::Timeout=30 install -y tmux
-          }
-          # tmux is installed from the package lists the image already has. A
-          # refresh reads every source the image lists, and when Launchpad's PPA
-          # host stopped answering (11 November 2026) it used its whole deadline
-          # three times and failed every leg after nine minutes. A refresh is
-          # tried only when the install fails, and one that fails or runs out of
-          # time does not end the attempt: Ubuntu's own lists are refreshed
-          # within seconds, and the install that follows decides.
-          for attempt in 1 2 3; do
-            if command -v tmux >/dev/null; then break; fi
-            echo "Installing tmux (attempt ${attempt}/3)"
-            if install_tmux; then break; fi
-            sudo timeout -k 10s 180s apt-get "${apt_network[@]}" update -qq \
-              || echo "The package lists were not fully refreshed; installing from what is there."
-            if install_tmux; then break; fi
-            if [ "$attempt" -eq 3 ]; then
-              echo "tmux installation failed after three bounded attempts." >&2
-              exit 1
-            fi
-            sleep 5
-          done
+          if [ "${CI_TEST_GROUP:-}" = "executors" ]; then
+            apt_network=(-o Acquire::Retries=2 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30)
+            install_tmux() {
+              sudo timeout -k 10s 180s apt-get "${apt_network[@]}" -o DPkg::Lock::Timeout=30 install -y tmux
+            }
+            # tmux is installed from the package lists the image already has. A
+            # refresh reads every source the image lists, and when Launchpad's PPA
+            # host stopped answering (11 November 2026) it used its whole deadline
+            # three times and failed every leg after nine minutes. A refresh is
+            # tried only when the install fails, and one that fails or runs out of
+            # time does not end the attempt: Ubuntu's own lists are refreshed
+            # within seconds, and the install that follows decides.
+            for attempt in 1 2 3; do
+              if command -v tmux >/dev/null; then break; fi
+              echo "Installing tmux (attempt ${attempt}/3)"
+              if install_tmux; then break; fi
+              sudo timeout -k 10s 180s apt-get "${apt_network[@]}" update -qq \
+                || echo "The package lists were not fully refreshed; installing from what is there."
+              if install_tmux; then break; fi
+              if [ "$attempt" -eq 3 ]; then
+                echo "tmux installation failed after three bounded attempts." >&2
+                exit 1
+              fi
+              sleep 5
+            done
+          fi
           node scripts/ci-tests.mjs
         env:
           TURBO_SCOPE: ${{ steps.scope.outputs.turbo_scope }}
-          TURBO_CONCURRENCY: 2
+          # Prerequisite builds one compiler at a time; see Build API test prerequisites.
+          TURBO_CONCURRENCY: 1
           CI_TEST_GROUP: ${{ matrix.group }}
           CI_TEST_SHARD: ${{ matrix.shard }}
+          NODE_COMPILE_CACHE: ${{ runner.temp }}/node-compile-cache
 
       - name: Note the pass
         if: steps.suite.outputs.key != '' && steps.passed.outputs.cache-hit != 'true'
@@ -641,20 +808,35 @@ jobs:
   # is red unless every leg passed — a skipped required check would read green.
   test:
     name: Test
-    needs: test-legs
+    needs: [prepare-api-tests, api-shards, test-legs]
     if: always()
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Require every test leg
         env:
           LEGS: ${{ needs.test-legs.result }}
+          PREPARED: ${{ needs.prepare-api-tests.result }}
+          API_REQUIRED: ${{ needs.prepare-api-tests.outputs.run }}
+          API_SHARDS: ${{ needs.api-shards.result }}
         run: |
           echo "Test legs: $LEGS"
           test "$LEGS" = success
+          test "$PREPARED" = success
+          if [ "$API_REQUIRED" = true ]; then test "$API_SHARDS" = success; else test "$API_SHARDS" = skipped; fi
+      - name: Record the verified API suite
+        if: needs.api-shards.result == 'success'
+        run: mkdir -p .turbo/api-pass && echo "$GITHUB_SHA" > .turbo/api-pass/passed
+      - uses: actions/cache/save@v4
+        if: needs.api-shards.result == 'success'
+        with:
+          path: .turbo/api-pass
+          key: api-suite-v1-20-${{ needs.prepare-api-tests.outputs.pass_key }}
 
   upgrade-path:
     name: Upgrade Path
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     services:
       postgres:
         # Same pgvector image as the test job: the fixture replay includes the
@@ -665,6 +847,7 @@ jobs:
           POSTGRES_USER: nessie
           POSTGRES_PASSWORD: nessie
         options: >-
+          --tmpfs /var/lib/postgresql/data:rw,size=2g
           --health-cmd pg_isready
           --health-interval 10s
           --health-timeout 5s
@@ -699,7 +882,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 24
-          cache: pnpm
 
       - name: Install dependencies
         if: steps.scope.outputs.upgrade == '1'
@@ -768,6 +950,7 @@ jobs:
   smoke:
     name: Mock-LLM Smoke
     runs-on: ubuntu-latest
+    timeout-minutes: 40
     services:
       postgres:
         image: pgvector/pgvector:pg16
@@ -776,6 +959,7 @@ jobs:
           POSTGRES_USER: nessie
           POSTGRES_PASSWORD: nessie
         options: >-
+          --tmpfs /var/lib/postgresql/data:rw,size=2g
           --health-cmd pg_isready
           --health-interval 10s
           --health-timeout 5s
@@ -809,7 +993,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 24
-          cache: pnpm
 
       - name: Share Turbo's cache
         if: steps.scope.outputs.smoke == '1'
@@ -833,9 +1016,8 @@ jobs:
         if: steps.scope.outputs.smoke == '1'
         run: pnpm exec turbo run build --filter=@nessie/worker...
         env:
-          # See the Type Check step: an uncached Prisma-loading tsc wave is
-          # OOM-killed at Turbo's default concurrency.
-          TURBO_CONCURRENCY: 2
+          # One compiler at a time; see Build API test prerequisites.
+          TURBO_CONCURRENCY: 1
 
       - name: Apply database migrations
         if: steps.scope.outputs.smoke == '1'
@@ -861,6 +1043,7 @@ jobs:
   multi-instance-smoke:
     name: Multi-Instance Smoke
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     services:
       postgres:
         image: pgvector/pgvector:pg16
@@ -869,6 +1052,7 @@ jobs:
           POSTGRES_USER: nessie
           POSTGRES_PASSWORD: nessie
         options: >-
+          --tmpfs /var/lib/postgresql/data:rw,size=2g
           --health-cmd pg_isready
           --health-interval 10s
           --health-timeout 5s
@@ -902,7 +1086,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 24
-          cache: pnpm
 
       - name: Share Turbo's cache
         if: steps.scope.outputs.smoke == '1'
@@ -925,9 +1108,8 @@ jobs:
         if: steps.scope.outputs.smoke == '1'
         run: pnpm exec turbo run build --filter=@nessie/api... --filter=@nessie/worker...
         env:
-          # See the Type Check step: an uncached Prisma-loading tsc wave is
-          # OOM-killed at Turbo's default concurrency.
-          TURBO_CONCURRENCY: 2
+          # One compiler at a time; see Build API test prerequisites.
+          TURBO_CONCURRENCY: 1
 
       - name: Apply database migrations
         if: steps.scope.outputs.smoke == '1'

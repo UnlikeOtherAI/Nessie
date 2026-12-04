@@ -16,6 +16,8 @@ import {
 import { formatTriggerChannel, getWorkflowInstallationLabel } from './trigger-presentation'
 import { holdsAgentOnlyTriggerTypes } from './trigger-holders'
 import { TriggerTypePicker } from './TriggerTypePicker'
+import { formTriggerVisibility, triggerVisibilityIsChosen } from './trigger-visibility'
+import { TriggerVisibilityField } from './TriggerVisibilityField'
 import { agentSelectionLabel } from '../../shared/AgentVisibilityPill'
 import { FormField } from '../../shared/FormField'
 import { Input, Select } from '../../shared/FormControls'
@@ -30,6 +32,10 @@ import { Input, Select } from '../../shared/FormControls'
  * where only one kind exists, and the agent or workflow when the editor was
  * opened from that agent or workflow (`targetLocked`). Only the channel an
  * agent's trigger posts to stays, since an agent can be in several.
+ *
+ * Last comes whose the trigger is, private or team-wide, where the person
+ * chooses it (`trigger-visibility.ts`): it is asked after the agent and the
+ * channel because both decide whether there is a choice at all.
  */
 
 type TriggerMetaFieldsProps = {
@@ -254,6 +260,13 @@ export const TriggerMetaFields = ({
           ))}
         </select>
       </div>
+    ) : null}
+
+    {triggerVisibilityIsChosen(form, selectedAgent) ? (
+      <TriggerVisibilityField
+        onChange={(visibility) => setForm((current) => ({ ...current, visibility }))}
+        value={creating ? formTriggerVisibility(form) : form.visibility ?? trigger?.visibility ?? 'team'}
+      />
     ) : null}
   </div>
   )

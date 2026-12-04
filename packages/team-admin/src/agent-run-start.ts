@@ -18,7 +18,7 @@ import {
   type UoaSessionIdentity,
 } from '@nessie/schemas'
 
-import { enqueueRunExecution } from '@nessie/db'
+import { enqueueRunExecution, findTicketWorkRunLineage } from '@nessie/db'
 
 /**
  * Starting one agent run from a kickoff message that already exists.
@@ -109,13 +109,11 @@ export const startAgentRun = async (
     threadId: string
     triggerId?: string
     triggerDeliveryId?: string
+    launchParentRunId?: string
   },
 ): Promise<{ runId: string; taskId: string }> => {
   const goalWork = input.actorContext.actionContext.ticketWorkId
-    ? await tx.agentTicketWork.findFirst({ where: { id: input.actorContext.actionContext.ticketWorkId,
-        agentId: input.agentId, threadId: input.threadId, organizationId: input.organizationId,
-        triggerId: input.triggerId },
-        select: { id: true, goalRevision: true, goalMetadata: true } }) : null
+    ? await findTicketWorkRunLineage(tx, { ...input, workId: input.actorContext.actionContext.ticketWorkId }) : null
   const ticketWorkRun = input.actorContext.actionContext.purpose === TICKET_WORK_PURPOSE
   if (ticketWorkRun && (!goalWork || input.actorContext.actor.actorType !== 'agent'
     || input.actorContext.actor.actorId !== input.agentId || input.actorContext.actionContext.effectiveUserId)) {
@@ -143,6 +141,7 @@ export const startAgentRun = async (
       // The kickoff is this run's trigger, as on the drained path, so a
       // redelivered claim for the same kickoff is recognised as a duplicate.
       triggerMessageId: input.messageId,
+      ...(input.launchParentRunId ? { launchParentRunId: input.launchParentRunId } : {}),
       ...(input.triggerDeliveryId ? { triggerDeliveryId: input.triggerDeliveryId } : {}),
       ...(input.triggerId ? { triggerId: input.triggerId } : {}),
     },

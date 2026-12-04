@@ -185,9 +185,12 @@ dbTest('SCRIPTED campaign refusal and readback preserve all 936 legacy selector 
   })) })
   const readAll = () => f.second.toolGroupEvaluationTrial.findMany({ where: f.scope, orderBy: { trialId: 'asc' } })
   const before = JSON.stringify(await readAll())
-  for (const selector of f.selectors) {
-    const receipt = await runToolGroupEvaluation(f.deps(f.first), f.actor, selector)
-    assert.equal(receipt.selector.trialId, selector.trialId)
+  const deps = f.deps(f.first)
+  for (let offset = 0; offset < f.selectors.length; offset += 8) {
+    await Promise.all(f.selectors.slice(offset, offset + 8).map(async selector => {
+      const receipt = await runToolGroupEvaluation(deps, f.actor, selector)
+      assert.equal(receipt.selector.trialId, selector.trialId)
+    }))
   }
   await getToolGroupEvaluationResult(f.deps(f.second), f.actor, f.selector.trialId)
   f.control.prepareFunding = async () => {

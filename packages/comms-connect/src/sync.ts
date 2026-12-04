@@ -24,6 +24,8 @@ export type Resource = {
   visibility?: string
   userHasAccess: boolean
   syncEnabled?: boolean
+  /** The provider identified this resource as the Inbox. */
+  inbox?: boolean
 }
 
 /**

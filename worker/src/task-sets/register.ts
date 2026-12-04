@@ -5,7 +5,9 @@ import { sweepTaskSets } from './state.js'
 
 export const registerTaskSetWorker = (deps: WorkerCoreSubscriptionDeps): void => {
   deps.subscribe('task_set.execute', async (job, { signal }) => {
-    const { taskSetId } = z.object({ taskSetId: z.string().uuid() }).parse(job.payload)
+    const { taskSetId, revision } = z.object({
+      taskSetId: z.string().uuid(), revision: z.number().int().nonnegative().optional(),
+    }).parse(job.payload)
     await executeTaskSet({
       personalInferenceConfig: deps.config,
       prisma: deps.prisma, fileService: deps.fileService,
@@ -13,7 +15,7 @@ export const registerTaskSetWorker = (deps: WorkerCoreSubscriptionDeps): void =>
       atRestEncryptionKeyRing: deps.encryptionKeyRing, executorCommandEncryptionSecret: deps.encryptionKeyRing,
       queueProvider: deps.queueProvider, realtimeTransport: deps.realtimeTransport,
       subscriptionSecrets: deps.subscriptionSecrets, searchConfig: { modelClient: deps.modelClient, pool: deps.pool },
-    }, taskSetId, signal)
+    }, taskSetId, signal, revision)
   }, { signal: deps.abortSignal })
 }
 

@@ -82,7 +82,7 @@
       "The agent posts a card saying how many it prepared. Press <strong>Review in the Outbox</strong>, or open <strong>Clients</strong> › <strong>Outbox</strong> › <strong>To review</strong>.",
       "Open a message. The message comes first, with who it is to and who it is from. Below it, <strong>Why this message</strong> shows why the agent chose them, what it found and the evidence.",
       "Done with a part of the reasoning? Press its heading to fold it. It stays folded for every message you open on this device; press it again to open it.",
-      "For an email, choose a connected mailbox you can send from in <strong>From</strong>. Edit or add addresses in <strong>To</strong> and press <strong>Cc</strong> to copy someone else. Separate addresses with commas.",
+      "For an email, choose a connected mailbox you can send from in <strong>From</strong>. Edit or add addresses in <strong>To</strong> and press <strong>Cc</strong> to copy someone else. Separate addresses with commas. You can choose your private mailbox here. Only you can send from it.",
       "Edit the subject or text if you like. <strong>Undo my edits</strong> puts the agent's version back.",
       "Press <strong>Send email</strong> or <strong>Send text</strong>, or <strong>Schedule…</strong> to send it later. The next message opens."
     ],

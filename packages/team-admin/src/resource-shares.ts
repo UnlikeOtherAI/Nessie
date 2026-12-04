@@ -189,7 +189,8 @@ export const createResourceShare = async (
     !recipientOrganization?.externalOrgId || !recipientTeam?.externalTeamId ||
     recipientTeam.systemManaged ||
     recipientTeam.externalOrgId !== recipientOrganization.externalOrgId ||
-    project.organizationId === recipientOrganization.id
+    project.team.id === recipientTeam.id ||
+    (input.scope === 'project' && project.organizationId === recipientOrganization.id)
   ) throw new ResourceShareLifecycleError('invalid_target')
 
   const sourceExternalOrgId = project.organization.externalOrgId

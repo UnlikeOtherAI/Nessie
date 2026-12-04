@@ -1,22 +1,28 @@
 import type { PrismaClient } from '@prisma/client'
 import { buildVisibleAgentWhere } from '@nessie/db'
 import { clientsResponderOwnsMailArrival, mailAutomationTeamSettings, resolveMailAutomationAction,
+  resolveMailAutomationRecipients,
   type AuthorizedActionContext, type ClientsEmailTriggerSource,
   type EmailTriggerAccountRef, type EmailTriggerSetupOptions } from '@nessie/schemas'
 import { authorizeCommsEndpointReader } from './comms-endpoint-monitor.js'
 import { mailAutomationAgentAuthorized } from './mail-automation-authority.js'
 import { mailboxPersonalAssistantWhere } from './mailbox-agent-access.js'
-import type { MailAutomationViewer } from './mail-automation-settings.js'
+import type { MailAutomationDependencies, MailAutomationViewer } from './mail-automation-settings.js'
+import { readMailAutomationFolders } from './mail-automation-folders.js'
 import { EmailTriggerSetupError } from './email-trigger-conflicts.js'
 import { prepareEmailTriggerAuthority, type EmailTriggerAuthority } from './email-trigger-authority.js'
 import { isPersonalAssistantAgent } from './personal-assistant-triggers.js'
 
-export const emailTriggerIncomingActions = (stored: unknown, teamId: string) => {
+export const emailTriggerIncomingActions = (stored: unknown, teamId: string, discoveredInboxId?: string) => {
   const current = mailAutomationTeamSettings(stored, teamId)
-  const inboxEffectiveAction = resolveMailAutomationAction(stored, teamId, ['INBOX'])
+  const inboxFolderId = current?.inboxFolderId ?? discoveredInboxId ?? 'INBOX'
+  const placement = { inboxFolderId }
+  const inboxEffectiveAction = resolveMailAutomationAction(stored, teamId, [inboxFolderId], placement)
+  const inboxReaderAgentIds = resolveMailAutomationRecipients(stored, teamId, [inboxFolderId], placement)
   return { defaultAction: current?.defaultAction ?? 'none' as const,
-    inboxFolderAction: current?.folderActions['INBOX'] ?? 'inherit' as const, inboxEffectiveAction,
-    inboxReaderHasTrigger: !!current?.routingTriggerIds[inboxEffectiveAction] }
+    inboxFolderAction: current?.folderActions[inboxFolderId] ?? 'inherit' as const, inboxEffectiveAction,
+    inboxFolderId, inboxReaderAgentIds,
+    inboxReaderHasTrigger: inboxReaderAgentIds.some(id => !!current?.routingTriggerIds[id]) }
 }
 
 /** Minimal account facts behind setup and presentation; no credential or provider content is selected. */
@@ -60,7 +66,7 @@ export const readOwnPersonalAssistantTriggerHolder = async (
     ? { authorUserId: current.userId, teamId: current.teamId } : null
 }
 
-/** Current configured Clients wakes, with their actual owning doorway rather than manufactured triggers. */
+/** Current Clients roles and the persisted trigger once the role has received a wake. */
 export const readClientsEmailTriggerSources = async (
   prisma: PrismaClient, viewer: MailAutomationViewer, agentId: string, actor: AuthorizedActionContext,
   authority?: EmailTriggerAuthority,
@@ -74,25 +80,38 @@ export const readClientsEmailTriggerSources = async (
   const rows = await prisma.commsEndpointAgentAccess.findMany({ where: { agentId,
     organizationId: viewer.organizationId, mode: { in: ['draft', 'auto'] }, endpoint: {
       organizationId: viewer.organizationId, teamId: viewer.teamId, provider: 'email',
-      status: { in: ['active', 'read_only'] }, mailboxConnection: {
-        is: { organizationId: viewer.organizationId, ownerUserId: null, teamId: viewer.teamId, status: 'active' } },
-    } }, select: { mode: true, endpoint: { select: {
-      id: true, label: true, mailboxConnectionId: true, status: true,
+      status: { in: ['active', 'read_only'] }, OR: [
+        { mailboxConnection: { is: { organizationId: viewer.organizationId, ownerUserId: null,
+          teamId: viewer.teamId, status: 'active' } } },
+        { audience: 'team', gmailConnection: { is: { organizationId: viewer.organizationId,
+          teamId: viewer.teamId, provider: 'google', status: 'active' } } },
+      ],
+    } }, select: { id: true, mode: true, endpoint: { select: {
+      id: true, label: true, mailboxConnectionId: true, gmailConnectionId: true, status: true,
       mailboxConnection: { select: { mailAutomationSettings: true } },
+      gmailConnection: { select: { mailAutomationSettings: true } },
     } } }, orderBy: { endpointId: 'asc' } })
+  const triggers = rows.length ? await prisma.agentTrigger.findMany({ where: { agentId,
+    managedSourceKey: { in: rows.map(row => `clients.reply:${row.id}`) } },
+    select: { id: true, managedSourceKey: true } }) : []
+  const triggerByKey = new Map(triggers.map(trigger => [trigger.managedSourceKey, trigger.id]))
   const result: ClientsEmailTriggerSource[] = []
   for (const row of rows) {
-    if (!row.endpoint.mailboxConnectionId) continue
+    const accountId = row.endpoint.mailboxConnectionId ?? row.endpoint.gmailConnectionId
+    if (!accountId) continue
     const reach = await authorize(prisma, row.endpoint.id, viewer.userId, live.decision)
     if (reach === 'unavailable') throw new EmailTriggerSetupError('EMAIL_TRIGGER_AUTHORITY_UNAVAILABLE',
       'Current email access could not be checked. Try again when identity authority is available.', 503)
     if (reach !== 'allowed') continue
+    const triggerId = triggerByKey.get(`clients.reply:${row.id}`)
     result.push({ source: 'clients_email', endpointId: row.endpoint.id, agentId,
-      accountId: row.endpoint.mailboxConnectionId, label: row.endpoint.label,
+      ...(triggerId ? { triggerId } : {}),
+      accountId, label: row.endpoint.label,
       mode: 'draft', status: row.endpoint.status as 'active' | 'read_only',
       settingsUrl: `/comms/accounts/${row.endpoint.id}`,
       receivesInbox: row.endpoint.status === 'active' && clientsResponderOwnsMailArrival(
-        row.endpoint.mailboxConnection?.mailAutomationSettings, viewer.teamId, 'INBOX', agentId) })
+        row.endpoint.mailboxConnection?.mailAutomationSettings ?? row.endpoint.gmailConnection?.mailAutomationSettings,
+        viewer.teamId, 'INBOX', agentId) })
   }
   return result
 }
@@ -101,6 +120,7 @@ export const readClientsEmailTriggerSources = async (
 export const readEmailTriggerSetupOptions = async (
   prisma: PrismaClient, viewer: MailAutomationViewer, agentId: string, actor: AuthorizedActionContext,
   authority?: EmailTriggerAuthority,
+  mailDeps?: MailAutomationDependencies,
 ): Promise<EmailTriggerSetupOptions | null> => {
   const live = authority ?? await prepareEmailTriggerAuthority(prisma, viewer, actor)
   const currentViewer = await live.viewer(prisma)
@@ -112,8 +132,16 @@ export const readEmailTriggerSetupOptions = async (
   const accounts: EmailTriggerSetupOptions['accounts'] = []
   for (const row of records) {
     const current = mailAutomationTeamSettings(row.settings, viewer.teamId)
-    const currentReader = current && current.defaultAction !== 'none' && current.defaultAction !== 'inherit'
-      ? await emailTriggerAgent(prisma, viewer, current.defaultAction) : null
+    let graphInboxId: string | undefined
+    if (mailDeps && row.provider === 'microsoft' && current && !current.inboxFolderId
+      && Object.keys(current.folderActions).length > 0) {
+      const folders = await readMailAutomationFolders(mailDeps, { kind: 'comms', id: row.account.id }).catch(() => [])
+      graphInboxId = folders.find(folder => folder.inbox)?.id
+      if (!graphInboxId) continue
+    }
+    const incoming = emailTriggerIncomingActions(row.settings, viewer.teamId, graphInboxId)
+    const currentReaderId = incoming.inboxReaderAgentIds.includes(agentId) ? agentId : incoming.inboxReaderAgentIds[0]
+    const currentReader = currentReaderId ? await emailTriggerAgent(prisma, viewer, currentReaderId) : null
     const readerName = currentReader ? await prisma.agent.findUnique({
       where: { id: currentReader.id }, select: { name: true } }) : null
     const endpoint = row.personal ? null : await prisma.commsEndpoint.findFirst({ where: {
@@ -137,7 +165,7 @@ export const readEmailTriggerSetupOptions = async (
         organizationId: viewer.organizationId, teamId: viewer.teamId, ownerUserId: viewer.userId, agentId,
         uoaMembershipVerified: viewer.uoaMembershipVerified }),
       explicitFolderCount: Object.keys(current?.folderActions ?? {}).length,
-      incomingMailActions: emailTriggerIncomingActions(row.settings, viewer.teamId),
+      incomingMailActions: incoming,
       ...(readerName && currentReader ? { currentReader: { agentId: currentReader.id, name: readerName.name } } : {}),
       ...(clientsAllowed ? { clientsEndpointId: endpoint.id } : {}),
       ...(primary ? { clientsResponder: { agentId: primary.agentId, name: primary.agent.name,

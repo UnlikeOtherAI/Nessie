@@ -42,7 +42,10 @@ export const loadManageableMailboxConnection = async (
   })
   if (!connection) throw new MailboxConnectionError('connection_not_found', 'That mailbox connection is gone.')
   if (connection.clientsOnly) {
-    throw new MailboxConnectionError('connection_not_found', 'Manage this address from its Clients channel.')
+    // Said with the way out: an assistant that read only "manage it in Clients" told its person there was none.
+    throw new MailboxConnectionError('connection_not_found', 'Manage this address from its Clients channel. '
+      + 'The member who connected it can also take it as their private mailbox with Connect email, '
+      + 'which asks for no password.')
   }
   const isOwnPersonal = connection.ownerUserId === input.actor.userId
   if (!isOwnPersonal && connection.teamId !== null && connection.teamId !== input.actor.teamId) {

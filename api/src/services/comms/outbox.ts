@@ -16,6 +16,7 @@ import {
   requireOutboxRevision,
   requireOutboxStatus,
   outboxSendableEndpoints,
+  admitOutboxEmailSender,
   outboxSenderIdFor,
   readOutboxPage,
   scheduleOutboxItem,
@@ -90,9 +91,10 @@ export const outboxItemViews = async (
     outboxAnswerableItems(deps.prisma, scope, rows.map((row) => row.id)),
     personNames(deps, actor, scope, outboxItemPeople(rows)),
     deps.prisma.commsEndpoint.findMany({ where: { id: { in: senderIds }, organizationId: scope.organizationId },
-      select: { id: true, audience: true } }),
+      select: { id: true, audience: true, personalOwnerUserId: true } }),
   ])
-  const audiences = new Map(senders.flatMap((sender) => sender.audience ? [[sender.id, sender.audience] as const] : []))
+  const audiences = new Map(senders.flatMap(sender => sender.audience && (sender.audience !== 'personal'
+    || sender.personalOwnerUserId === scope.userId) ? [[sender.id, sender.audience] as const] : []))
   return rows.map((row) => outboxItemView(row, { answerable, audiences, names, sendable }))
 }
 
@@ -103,7 +105,7 @@ export const readOutboxItem = async (
   const row = await loadOutboxItem(deps.prisma, scope, id)
   const view = (await outboxItemViews(deps, actor, scope, [row]))[0]!
   const { followupConversationId, followupStreamId, channel } = row
-  if (!followupConversationId || !followupStreamId || (channel !== 'email' && channel !== 'sms')
+  if (!followupConversationId || !followupStreamId || (channel !== 'email' && channel !== 'sms' && channel !== 'apple_business')
     || (row.status !== 'to_review' && row.status !== 'scheduled')) return view
   const access = await loadCommsConversationAccess(deps.prisma, actor, followupConversationId)
   if (!access) return view
@@ -120,6 +122,7 @@ export const readOutboxItem = async (
 const requireSender = async (deps: OutboxDeps, actor: AuthorizedActionContext, scope: OutboxScope,
   row: OutboxItemRow, message: OutboxItemUpdate['message']) => {
   const id = outboxSenderIdFor(row, message)
+  if (row.channel === 'email') await deps.prisma.$transaction(tx => admitOutboxEmailSender(tx, scope, id))
   if (!(await outboxSendableEndpoints(deps.prisma, scope, [id])).has(id)
     || !await maySendFromCommsEndpoint(deps.prisma, actor, { id, teamId: scope.teamId }, deps.uoaIdentityDirectory)) {
     throw new OutboxError('OUTBOX_SENDER_UNAVAILABLE', 'You cannot send from this channel')
@@ -136,11 +139,11 @@ const admitOutboxSend = async (deps: OutboxDeps, actor: AuthorizedActionContext,
   const row = await loadOutboxItem(deps.prisma, scope, id)
   requireOutboxStatus(row, ['to_review', 'scheduled'])
   requireOutboxRevision(row, input.expectedRevision)
-  await requireSender(deps, actor, scope, row, input.message)
-  if (row.channel !== 'email') return
-  if (!(await outboxAnswerableItems(deps.prisma, scope, [id])).has(id)) {
+  if (row.channel === 'email' && !(await outboxAnswerableItems(deps.prisma, scope, [id])).has(id)) {
     throw new OutboxError('OUTBOX_NOT_AUTHORIZED', 'You cannot change this message')
   }
+  await requireSender(deps, actor, scope, row, input.message)
+  if (row.channel !== 'email') return
   await prepareActorEmailMedia(deps, actor, outboxMessageFor('email', input.message).body, person)
     .catch((error: unknown) => {
       if (!(error instanceof EmailMediaError)) throw error

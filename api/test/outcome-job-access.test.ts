@@ -1,3 +1,4 @@
+import { admitFixtureChatRun } from '../../packages/db/test/admitted-chat-run.js'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
@@ -69,6 +70,7 @@ dbTest('MCP access wait requires a current exact grant and resumes its checkpoin
       threadId: thread.id, agentId: agent.id, outcomeJobId: job.id,
       triggerMessageId: trigger.id, status: 'waiting_input',
     } })
+    await admitFixtureChatRun(prisma, run.id)
     await prisma.runCheckpoint.create({ data: {
       sources: { version: 1, links: [], investigationReceipts: [] },
       organizationId: organization.id, runId: run.id, agentId: agent.id,

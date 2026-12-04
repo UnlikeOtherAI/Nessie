@@ -65,7 +65,7 @@ export const loadCommsConversationDetail = async ({
     }),
     Promise.all(permissions.canReply ? conversation.streams.map(async ({ stream }) => {
       const channel = stream.endpoint.provider
-      const anchor = channel === 'email' || channel === 'sms'
+      const anchor = channel === 'email' || channel === 'sms' || channel === 'apple_business'
         ? await latestOutboxReplyAnchor(prisma, conversation.id, stream.id, channel) : null
       return [stream.id, anchor?.replyClaimId ? null : anchor?.id ?? null] as const
     }) : []),
@@ -119,7 +119,8 @@ export const loadCommsConversationDetail = async ({
         identityId: stream.identityId,
         provider: stream.endpoint.provider,
         customerDisplayName: stream.customerDisplayName,
-        replyWindow: commsReplyWindow({
+        replyWindow: stream.endpoint.provider === 'apple_business' && stream.appleClosedAt
+          ? { state: 'closed' as const, closesAt: null, extended: false } : commsReplyWindow({
           provider: stream.endpoint.provider,
           lastInboundAt: lastInboundAt.get(stream.id) ?? null,
           author: 'person',

@@ -1,3 +1,4 @@
+import { lockTriggerLaunchRevision, StaleTriggerLaunchError } from '@nessie/db'
 import { randomUUID } from 'node:crypto'
 import { isWorkflowInstallationRunnable } from './workflow-templates.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
@@ -35,6 +36,7 @@ export const dispatchWorkflowTrigger = async (
     source: string
     trigger: {
       id: string
+      launchRevision: string
       type: AgentTriggerType
       workflowInstallation: {
         active: boolean
@@ -106,6 +108,7 @@ export const dispatchWorkflowTrigger = async (
 
   try {
     const result = await withWorkflowOverlapLock(prisma, installation.id, async (tx) => {
+      await lockTriggerLaunchRevision(tx, input.trigger.id, input.trigger.launchRevision)
       const delivery = await tx.agentTriggerDelivery.create({
         data: {
           payload: normalizedPayload,
@@ -199,6 +202,7 @@ export const dispatchWorkflowTrigger = async (
       workflowRunId: result.workflowRun.id,
     }
   } catch (error) {
+    if (error instanceof StaleTriggerLaunchError) return { kind: 'rejected', reason: 'trigger_paused' }
     if (
       input.dedupeKey &&
       error instanceof Prisma.PrismaClientKnownRequestError &&

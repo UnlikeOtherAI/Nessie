@@ -219,7 +219,8 @@
       "Ja pārņemat nepiešķirtu komandas sarunu, atveriet piešķīrēja izvēlni un izvēlieties <strong>Assign to me</strong>.",
       "Rakstiet lodziņā zem <strong>Atbilde</strong> un nospiediet <strong>Sūtīt</strong>. Ierakstiet /, lai ievietotu saglabātu atbildi. E-pastā <strong>Melnraksts ar MI</strong> uzraksta pirmo versiju, ko jūs rediģējat.",
       "Pārslēdzieties uz <strong>Piezīme</strong>, lai atstātu kaut ko tikai savai komandai, un nospiediet <strong>Pievienot piezīmi</strong>.",
-      "Kad tas ir pabeigts, nospiediet <strong>Atrisināt</strong>. Ja gaidāt klientu, bultiņas blakus izvēlieties <strong>Gaida klientu</strong>."
+      "Kad tas ir pabeigts, nospiediet <strong>Atrisināt</strong>. Ja gaidāt klientu, bultiņas blakus izvēlieties <strong>Gaida klientu</strong>.",
+      "Atveriet klienta sarunu pakalpojumā Apple Messages for Business un uzrakstiet atbildi. Sagatavojiet to izsūtnē, lai kolēģis pirms nosūtīšanas varētu to pārbaudīt."
     ],
     "after": [
       "Ziņu, kas nav jāatbild, piemēram, pateicību, var atzīmēt kā <strong>Atbilde nav vajadzīga</strong> no tās izvēlnes, tāpēc saruna vairs neskaitās kā gaidoša."

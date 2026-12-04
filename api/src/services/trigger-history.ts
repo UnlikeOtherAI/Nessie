@@ -7,7 +7,7 @@ import { mapTriggerDeliveryRecord } from './trigger-shared.js'
 export const listTriggerDeliveryHistory = async (
   prisma: PrismaClient, scope: AgentTriggerScope, query: PaginationParams,
 ) => {
-  const where: Prisma.AgentTriggerDeliveryWhereInput = { trigger: agentTriggerScopeWhere(scope) }
+  const where: Prisma.AgentTriggerDeliveryWhereInput = { trigger: agentTriggerScopeWhere(scope, true) }
   const cursor = decodeKeysetCursor(query.cursor)
   const backward = query.direction === 'backward'
   const boundary: Prisma.AgentTriggerDeliveryWhereInput = cursor ? { OR: [

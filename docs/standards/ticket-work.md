@@ -294,3 +294,22 @@ inside the transaction. Local mode checks its own active selected-team member
 and project editing rights. Missing originals remain held; a current login or
 a configured user id alone cannot supply them. The agent retains its machine
 identity and never receives the editor as its effective user.
+
+### Paused and retired ticket triggers
+
+A resumed rule only admits events after its resume cutoff. An assignment start
+must also match the ticket’s current assignment revision, even when the same
+agent was assigned again. A board editor can open an assigned ticket and use
+**Run now** next to an active assignment trigger to request a single start.
+The worker rechecks the assignment, board, type and rule, and guards against
+duplicate live work. The request does not change the assignment or the rule.
+
+Deleting a ticket trigger retires it and ends its live work and standing machine
+access. Its deliveries and ticket work history retain their original trigger
+reference. Work teardown attributes the action to the person who took it.
+
+Assignment captures its matching rules even when they are paused and no work exists.
+Open the board in Cards or List view to see the paused or removed rule on the
+assigned ticket. The ticket details show the same reason. A configured column
+pickup still has its own column badge. A replacement rule applies to new assignments.
+An assignment made without a configured rule says so on the ticket.

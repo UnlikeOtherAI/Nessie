@@ -78,6 +78,11 @@ test('every incompatible migration in the tree is manifest-listed', () => {
   assert.deepEqual(uncovered, [])
 })
 
+test('deployment drains older writers before installing the run admission write fence', () => {
+  const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'))
+  assert.ok(manifest.some((entry) => entry.migration === '20261203101500_enforce_run_admission_at_write'))
+})
+
 test('every manifest entry names a real migration and gives a reason', () => {
   const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'))
   assert.ok(manifest.length > 0)

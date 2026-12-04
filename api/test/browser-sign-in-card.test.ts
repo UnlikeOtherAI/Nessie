@@ -11,6 +11,7 @@ import { registerBrowserCloudAgentSessionRoutes } from '../src/routes/browser-cl
 import { AgentCardResponseError, respondToAgentCard } from '../src/services/agent-card-response.js'
 import { findSignInCardsForSession } from '../src/services/browser-login-card-selection.js'
 import { findOrCreateDmChannel } from '../src/services/channel-dms.js'
+import { recordParkedChatAdmission } from './agent-card-waiting-fixture.js'
 
 /**
  * An agent's sign-in card (plan step 6), against real rows: its Done resumes
@@ -51,11 +52,14 @@ const seed = async (t: test.TestContext) => {
   }
   const user = await person('asker')
   const colleague = await person('colleague')
+  const question = await prisma.message.create({
+    data: { content: 'Check the signed-in browser', role: 'user', threadId: thread.id, userId: user.id },
+  })
   const message = await prisma.message.create({
     data: { agentId: agent.id, content: 'Sign in to Example', role: 'assistant', threadId: thread.id },
   })
   const run = await prisma.run.create({
-    data: { agentId: agent.id, status: 'waiting_input', threadId: thread.id, triggerMessageId: message.id },
+    data: { agentId: agent.id, status: 'waiting_input', threadId: thread.id, triggerMessageId: question.id },
   })
   await prisma.runCheckpoint.create({
     data: {
@@ -81,6 +85,7 @@ const seed = async (t: test.TestContext) => {
     actor: { actorId: user.id, actorType: 'user', roles: ['member'] },
     tenant: { organizationId: organization.id, teamId: team.id },
   } as const
+  await recordParkedChatAdmission(prisma, run, channel.id, question.id, actorContext)
   // As `browser_login_request` posts it: the team session, the asker alone.
   await prisma.agentCard.create({
     data: {
@@ -94,7 +99,7 @@ const seed = async (t: test.TestContext) => {
       messageId: message.id,
       organizationId: organization.id,
       respondentUserIds: [user.id],
-      resumeState: { actorContext, interactive: true, messageId: message.id },
+      resumeState: { actorContext, interactive: true, messageId: question.id },
       runId: run.id,
       spec: {
         schemaVersion: 1,

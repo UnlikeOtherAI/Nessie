@@ -219,7 +219,8 @@
       "Ako preuzimate nedodeljeni timski razgovor, otvorite izbornik dodijeljenog i izaberite <strong>Dodijeli meni</strong>.",
       "Pišite u polje pod <strong>Odgovor</strong> i pritisnite <strong>Pošalji</strong>. Ukucajte / da umetnete sačuvani odgovor. Na imejlu, <strong>Napiši uz AI</strong> ispisuje prvu verziju koju možete da izmenite.",
       "Prebacite se na <strong>Belešku</strong> da ostavite nešto što vidi samo vaš tim, i pritisnite <strong>Dodaj belešku</strong>.",
-      "Kada završite, pritisnite <strong>Reši</strong>. Ako čekate kupca, izaberite <strong>Čeka kupca</strong> iz strelice pored."
+      "Kada završite, pritisnite <strong>Reši</strong>. Ako čekate kupca, izaberite <strong>Čeka kupca</strong> iz strelice pored.",
+      "У Apple Messages for Business отворите разговор са клијентом и напишите одговор. Припремите га у одлазном сандучету да би колега могао да га прегледа пре слања."
     ],
     "after": [
       "Poruka kojoj nije potreban odgovor, kao što je zahvalnica, može se u svom meniju označiti sa <strong>Nije potreban odgovor</strong>, pa razgovor prestaje da se broji kao čekajući."

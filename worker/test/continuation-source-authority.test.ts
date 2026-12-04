@@ -23,6 +23,13 @@ dbTest('bound continuation publishes only its exact immutable original without m
   assert.equal(checkpoint.consumedByRunId, continued)
 })
 
+dbTest('captured human authority without a verified launch rolls back the continuation', async t => {
+  const f = await createContinuationSourceFixture(t, { omitAdmission: true })
+  await assert.rejects(startAutoContinuation(f.wrap(), f.continuation, f.auth.admission),
+    /INDEPENDENT_RUN_ADMISSION_REQUIRED/u)
+  await f.unchanged()
+})
+
 dbTest('an automatic continuation rolls back a changed receipt and retries the same source once', async t => {
   const f = await createContinuationSourceFixture(t)
   const c = f.continuation

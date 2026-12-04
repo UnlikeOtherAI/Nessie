@@ -244,6 +244,12 @@
       "title": "Sitios web",
       "seen": "Formulario de suscripción · visto {{when}}",
       "seenContact": "Formulario de contacto · visto {{when}}"
+    },
+    "rename": {
+      "title": "Cambiar el nombre del canal",
+      "name": "Nombre",
+      "help": "Con este nombre ve tu equipo {{address}} en Clientes. La dirección no cambia, y la contraseña y el inicio de sesión siguen en Google.",
+      "failed": "No se pudo cambiar el nombre del canal. Inténtalo de nuevo."
     }
   },
   "sync": {
@@ -577,6 +583,7 @@
     }
   },
   "providers": {
+    "apple_business": "Apple Messages for Business",
     "email": "Correo electrónico",
     "whatsapp": "WhatsApp",
     "instagram": "Instagram",

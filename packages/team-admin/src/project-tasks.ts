@@ -403,7 +403,7 @@ export const transitionProjectTask = async (
   const scope = { organizationId: input.organizationId, projectId: existing.projectId }
   // A transition into a start-work column is a pickup like a drag there, so
   // it hands an unassigned ticket to the trigger's agent the same way.
-  const pickup = existing.projectId && !existing.assigneeUserId && !existing.assigneeAgentId
+  const proposedPickup = existing.projectId && !existing.assigneeUserId && !existing.assigneeAgentId
     ? await resolvePickupAssignmentForStatus(prisma, {
         organizationId: input.organizationId,
         task: { ...existing, projectId: existing.projectId, status: input.status },
@@ -413,14 +413,19 @@ export const transitionProjectTask = async (
       })
     : null
   const task = await prisma.$transaction(async (tx) => {
+    if (existing.externalLink || proposedPickup) await lockTicketForWork(tx, input.taskId)
     if (existing.externalLink) {
-      await lockTicketForWork(tx, input.taskId)
       const source = await tx.taskExternalLink.findUnique({ where: { taskId: input.taskId },
         select: { source: { select: { linearBoardConfig: true } } } })
       if (parseLinearBoardConfig(source?.source.linearBoardConfig)) {
         return { error: 'SOURCE_MANAGED_COLUMN_REQUIRED' as const }
       }
     }
+    const currentAssignee = proposedPickup ? await tx.task.findUnique({
+      where: { id: input.taskId }, select: { assigneeUserId: true, assigneeAgentId: true },
+    }) : null
+    const pickup = currentAssignee && !currentAssignee.assigneeUserId && !currentAssignee.assigneeAgentId
+      ? proposedPickup : null
     const fromColumnId = await resolveHomeColumnId(tx, existing)
     const { count } = await tx.task.updateMany({
       where: { id: input.taskId, organizationId: input.organizationId,

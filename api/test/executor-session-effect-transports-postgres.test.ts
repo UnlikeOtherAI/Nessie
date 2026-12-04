@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import { once } from 'node:events'
-import { readFile } from 'node:fs/promises'
+import { readFile, writeFile } from 'node:fs/promises'
+import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
 import { Duplex, PassThrough } from 'node:stream'
 import test from 'node:test'
@@ -9,6 +10,13 @@ import { sessionEffectFixture } from './support/executor-session-effect-fixture.
 import { EffectBroker, EffectPipe, EffectReceiver } from '../../executor/src/coding-session/effect-channel.js'
 import { attachEffectTransport, effectTransport } from '../../executor/src/coding-session/effect-transport.js'
 import { claimHostEffect, recordHostEffectAccepted } from '../../executor/src/coding-session/host-effect-intent.js'
+
+import { createCodexDriver } from '../../executor/src/coding-session/codex-driver.js'
+import { createHostProcessControl } from '../../executor/src/coding-session/agent-guard.js'
+import { createProjector } from '../../executor/src/coding-session/projection.js'
+import { createPathRewriter } from '../../executor/src/coding-session/path-rewrite.js'
+import { initialCodingSessionState } from '../../executor/src/coding-session/types.js'
+import { SessionRequestBook } from '../../executor/src/coding-session/session-request-book.js'
 
 if (!process.env.DATABASE_URL) throw new Error('EFFECT_TRANSPORT_REQUIRES_DEDICATED_DATABASE')
 
@@ -94,16 +102,9 @@ if (process.platform === 'win32') {
 }
 
 test('provider-active Codex turn refuses the expired queued original command without concatenation', async t => {
-  const { createCodexDriver } = await import('../../executor/src/coding-session/codex-driver.js')
-  const { createHostProcessControl } = await import('../../executor/src/coding-session/agent-guard.js')
-  const { createProjector } = await import('../../executor/src/coding-session/projection.js')
-  const { createPathRewriter } = await import('../../executor/src/coding-session/path-rewrite.js')
-  const { initialCodingSessionState } = await import('../../executor/src/coding-session/types.js')
-  const { SessionRequestBook } = await import('../../executor/src/coding-session/session-request-book.js')
-  const { writeFile } = await import('node:fs/promises')
-  const { fileURLToPath } = await import('node:url')
   const f = await sessionEffectFixture({ agent: 'codex', root: 'nessie', prompt: '#hold=first first' })
   const state = initialCodingSessionState(new Date().toISOString())
+  const refused = Promise.withResolvers<void>()
   const driver = createCodexDriver({
     agent: { command: [process.execPath, fileURLToPath(new URL('../../executor/test/fixtures/scripted-coding-agent.mjs',
       import.meta.url))], args: [], allowedTools: [], disallowedTools: [] },
@@ -113,25 +114,30 @@ test('provider-active Codex turn refuses the expired queued original command wit
     folder: f.folder, roots: [f.folder], paths: f.paths,
     projector: createProjector(createPathRewriter([{ name: 'nessie', paths: [f.folder] }])),
     stillOwner: async () => true, emit: () => undefined, log: () => undefined,
-    update: patch => { Object.assign(state, patch) }, state: () => state,
+    update: patch => {
+      Object.assign(state, patch)
+      if (patch.reason === 'session_authority_unavailable') refused.resolve()
+    }, state: () => state,
     requests: new SessionRequestBook(() => undefined),
   })
   try {
-    await driver.send('#hold=first first', f.commandId, f.effect)
-    assert.equal(state.status, 'working')
-    await f.result(f.commandId, f.meta.sessionId)
-    const queued = await f.acceptControl('session_send', { sessionId: f.meta.sessionId, message: 'queued-only' })
-    await driver.send('queued-only', queued.commandId, queued.effect)
-    t.mock.timers.enable({ apis: ['Date'], now: Date.now() })
-    t.mock.timers.tick(6_000)
-    await writeFile(join(f.folder, 'release-first'), '')
-    const deadline = performance.now() + 10_000
-    while (state.reason !== 'session_authority_unavailable' && performance.now() < deadline) {
-      await new Promise(resolve => setTimeout(resolve, 20))
-    }
-    assert.equal(state.reason, 'session_authority_unavailable')
-    const records = (await readFile(join(f.folder, 'agents.jsonl'), 'utf8')).trim().split('\n')
-      .map(line => JSON.parse(line) as { event: string; text?: string })
-    assert.deepEqual(records.filter(row => row.event === 'message').map(row => row.text), ['#hold=first first'])
+    await t.test('the signed start is delivered to the provider and recorded as working', async () => {
+      await driver.send('#hold=first first', f.commandId, f.effect)
+      assert.equal(state.status, 'working')
+      await f.result(f.commandId, f.meta.sessionId)
+    })
+    await t.test('a queued command that expires before the provider is free never reaches it', async () => {
+      assert.equal(state.status, 'working')
+      const queued = await f.acceptControl('session_send', { sessionId: f.meta.sessionId, message: 'queued-only' })
+      await driver.send('queued-only', queued.commandId, queued.effect)
+      t.mock.timers.enable({ apis: ['Date'], now: Date.now() })
+      t.mock.timers.tick(6_000)
+      await writeFile(join(f.folder, 'release-first'), '')
+      await Promise.race([refused.promise, once(AbortSignal.timeout(10_000), 'abort')])
+      assert.equal(state.reason, 'session_authority_unavailable')
+      const records = (await readFile(join(f.folder, 'agents.jsonl'), 'utf8')).trim().split('\n')
+        .map(line => JSON.parse(line) as { event: string; text?: string })
+      assert.deepEqual(records.filter(row => row.event === 'message').map(row => row.text), ['#hold=first first'])
+    })
   } finally { t.mock.timers.reset(); await driver.endIdle(); await f.cleanup() }
 })

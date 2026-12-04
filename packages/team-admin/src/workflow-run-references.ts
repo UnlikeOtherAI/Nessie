@@ -1,5 +1,6 @@
 import { agentInTeamWhere, channelInTeamWhere, workflowInstallationInTeamWhere } from '@nessie/db'
 import type { Prisma } from '@prisma/client'
+import { EXPLICIT_START_DELIVERY } from './manual-trigger-delivery.js'
 
 // The full set of tenancy-boundary reference errors the workflow-authoring
 // and workflow-run-start paths can raise, in one typed class so every route
@@ -117,7 +118,7 @@ export const validateWorkflowRunReferences = async (
 
   if (input.triggerId) {
     const trigger = await prisma.agentTrigger.findFirst({
-      where: { id: input.triggerId, OR: [
+      where: { id: input.triggerId, deliveries: { none: { source: EXPLICIT_START_DELIVERY } }, OR: [
         { agent: { organizationId, ...agentInTeamWhere(teamId) } },
         { workflowInstallation: { organizationId, ...workflowInstallationInTeamWhere(teamId) } },
       ] },
@@ -133,7 +134,7 @@ export const validateWorkflowRunReferences = async (
 
   if (input.triggerDeliveryId) {
     const delivery = await prisma.agentTriggerDelivery.findFirst({
-      where: { id: input.triggerDeliveryId, trigger: { OR: [
+      where: { id: input.triggerDeliveryId, trigger: { deliveries: { none: { source: EXPLICIT_START_DELIVERY } }, OR: [
         { agent: { organizationId, ...agentInTeamWhere(teamId) } },
         { workflowInstallation: { organizationId, ...workflowInstallationInTeamWhere(teamId) } },
       ] } },

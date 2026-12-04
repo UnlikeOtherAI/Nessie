@@ -5,7 +5,7 @@ import { z } from 'zod'
 export const CommsEndpointAuthorityBindingSchema = z.object({
   endpointId: z.string().uuid(), organizationId: z.string().uuid(), teamId: z.string().uuid(),
   agentId: z.string().uuid(), accessId: z.string().uuid(), grantRevision: z.number().int().nonnegative(),
-  provider: z.enum(['email', 'sms', 'facebook', 'instagram', 'web']),
+  provider: z.enum(['email', 'sms', 'facebook', 'instagram', 'web', 'apple_business']),
   monitorRevision: z.number().int().nonnegative().nullable(),
   mailboxId: z.string().uuid().nullable(), mailboxRevision: z.number().int().nonnegative().nullable(),
 }).strict()

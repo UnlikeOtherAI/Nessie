@@ -41,7 +41,7 @@ type Options = {
 const settleStaleRetry = async (prisma: PrismaClient, retry: Options['retry']): Promise<void> => {
   if (!retry?.reuseDeliveryId) return
   await prisma.agentTriggerDelivery.updateMany({
-    where: { id: retry.reuseDeliveryId, status: 'failed' },
+    where: { id: retry.reuseDeliveryId, status: 'failed', nextRetryAt: retry.retryLeaseUntil },
     data: { status: 'skipped', errorMessage: 'no_longer_applies', nextRetryAt: null },
   })
 }

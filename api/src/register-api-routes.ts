@@ -92,14 +92,14 @@ import { registerCommsCustomerAuthorityRoutes } from './routes/comms/customer-au
 import { registerCustomerCommsEndpointRoutes } from './routes/customer-comms-endpoints.js'
 import { registerCustomerCommsEndpointLifecycleRoutes } from './routes/customer-comms-endpoint-lifecycle.js'
 import { registerClientsSmsRoutes } from './routes/comms/clients-sms.js'
+import { registerAppleBusiness } from './routes/comms/apple-business.js'
 import { registerWhatsAppConnectRoutes } from './routes/comms/whatsapp-connect.js'
 import { registerCommsMetaConnectRoutes } from './routes/comms/meta-connect.js'
 import { resolveCommsMetaRuntime } from './routes/comms/meta-runtime.js'
-import { resolveCommsSmsRuntime } from './routes/comms/sms-runtime.js'
+import { resolveCommsSmsRuntime, type CommsSmsRuntime } from './routes/comms/sms-runtime.js'
 import { registerOutreachWhatsAppTemplateRoutes } from './routes/comms/outreach-templates-whatsapp.js'
 import { resolveWhatsAppTemplateRuntime } from './services/comms/whatsapp-templates/aws-client.js'
 import { createUoaSmsRuntime } from '@nessie/team-admin'
-import type { CommsSmsRuntime } from './routes/comms/sms-runtime.js'
 import { registerSmsAdministrationRoutes } from './routes/sms-administration.js'
 import { registerCommsSmsWebhookRoutes } from './routes/comms-sms-webhooks.js'
 import { registerPhoneCallWebhookRoutes } from './routes/phone-call-webhooks.js'
@@ -244,10 +244,7 @@ export const registerApiRoutes = (
   // Dashboard HTTP and dashboard secret-card presses need the same namespaced
   // credential store. Construct it once so both routes preserve the exact same
   // write-only boundary.
-  const dashboardCredentials = createDashboardCredentialStore(
-    deps.prisma,
-    deps.encryptionKeyRing,
-  )
+  const dashboardCredentials = createDashboardCredentialStore(deps.prisma, deps.encryptionKeyRing)
 
   registerHealthRoutes(app, deps)
   registerSiteAgentPilotRoutes(app, deps)
@@ -304,7 +301,6 @@ export const registerApiRoutes = (
   registerTableTransferRoutes(app, deps)
   registerCommsImportSourceRoutes(app, deps, { apps: readImportSourceApps(process.env) })
   registerCommsContactRoutes(app, deps)
-  registerCommsContactAgentRoute(app, deps)
   const translation = createCommsTranslationActions(deps, app.log)
   registerCommsTranslationRoutes(app, deps, translation)
   registerCommsConversationTicketRoutes(app, deps)
@@ -357,13 +353,15 @@ export const registerApiRoutes = (
   const whatsappTemplates = resolveWhatsAppTemplateRuntime(process.env,
     { warn: (message) => app.log.warn(message) })
   // After the Clients runtimes, which its Clients tools share with the routes above.
-  registerMcpEndpointRoutes(app, deps, spreadsheetContext,
-    createMcpClientsRuntime(deps, { meta: commsMeta, sms: commsSms, stages: commsStages,
-      lifecycle: commsLifecycle,
-      logger: app.log, translation, whatsapp: whatsappTemplates, outboxTransport: overrides.outboxTransport,
-      resolveTelephoneModel }), undefined, memories)
+  const mcpClients = createMcpClientsRuntime(deps, { meta: commsMeta, sms: commsSms, stages: commsStages,
+    lifecycle: commsLifecycle, logger: app.log, translation, whatsapp: whatsappTemplates,
+    outboxTransport: overrides.outboxTransport, resolveTelephoneModel })
+  registerMcpEndpointRoutes(app, deps, spreadsheetContext, mcpClients, undefined, memories)
+  // An agent's Clients tools reach the rest of Clients through those same tools and that same runtime.
+  registerCommsContactAgentRoute(app, deps, mcpClients)
   registerCommsMetaConnectRoutes(app, deps, commsMeta)
   registerClientsSmsRoutes(app, deps)
+  registerAppleBusiness(app, deps)
   registerWhatsAppConnectRoutes(app, deps, commsMeta)
   // WhatsApp template approval: the AWS End User Messaging Social client is read once, here.
   registerOutreachWhatsAppTemplateRoutes(app, deps, whatsappTemplates)

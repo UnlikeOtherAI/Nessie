@@ -110,7 +110,7 @@ Run `node scripts/run-tests.mjs ui test/knowledge-rich-text-image.test.ts` from 
 
 Document-trigger configuration and live reader permissions use
 `turbo run test:document-triggers --filter=@nessie/team-admin` with a migrated
-`DATABASE_URL` exported; see [document triggers](../standards/document-triggers.md#tests-that-hold-these-rules).
+`DATABASE_URL` exported; see [document triggers](../standards/document-triggers.md#tests-that-hold-these-rules). Private and team-wide triggers (who reads one, and whose access its run has) use `turbo run test:trigger-visibility` on team-admin, API, worker and admin with a migrated `DATABASE_URL`, and the local headless `pnpm --filter @nessie/admin test:e2e:trigger-visibility` for the editor and list; see [trigger visibility](../standards/trigger-visibility.md#tests-that-hold-these-rules).
 
 Whole-file preparation, research, source access, indexing recovery and bulk document actions use
 `turbo run test:document-workflow` on worker, API, knowledge and admin with

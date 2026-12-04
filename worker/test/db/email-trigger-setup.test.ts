@@ -231,7 +231,7 @@ runDatabaseTest('the live PA setup writer stamps an exact watch and preserves le
     accountId: shared.id, source: 'mailbox', userId: user.id, teamId: team.id,
     receiptId, uidFrom: 41, uidUntil: 42, uidValidity: 9, folder: 'INBOX' }))
   const arrival = await prisma.queueJob.findFirstOrThrow({ where: {
-    idempotencyKey: 'private-mail-arrival:' + shared.id + ':' + receiptId + ':' + team.id } })
+    idempotencyKey: `private-mail-arrival:${shared.id}:${receiptId}:${team.id}:${user.id}` } })
   const event = TriggerEventDispatchJobPayloadSchema.parse(arrival.payload)
   await dispatchEventTriggers(prisma, event)
   await dispatchEventTriggers(prisma, event)

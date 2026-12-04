@@ -201,6 +201,7 @@ export const WorkflowRunListQuerySchema = WorkflowListQuerySchema.extend({
 })
 
 export const WorkflowRunRecordSchema = z.object({
+  privateManualStart: z.boolean().optional(),
   id: z.string().uuid(),
   installationId: z.string().uuid(),
   organizationId: OrganizationIdSchema,

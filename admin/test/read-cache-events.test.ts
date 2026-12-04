@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { QueryClient } from '@tanstack/react-query'
+import { QueryClient, QueryObserver } from '@tanstack/react-query'
 import { agentKeys } from '../src/facades/agents/keys'
 import { projectKeys } from '../src/facades/projects/keys'
 import { taskKeys } from '../src/facades/tasks/keys'
+import { invalidateTicketRuleReads } from '../src/facades/ticket-work/realtime'
+import { triggerKeys } from '../src/facades/triggers/keys'
 import { patchOptimisticTaskStatus, rollbackOptimisticTaskStatus } from '../src/facades/tasks/optimistic-task-status'
 import { deniedReadFamilies, projectCachedRead } from '../src/providers/read-cache-policy'
 import {
@@ -11,6 +13,36 @@ import {
 } from '../src/lib/read-query-cache'
 
 const NOW = 1_800_000_000_000
+
+test('a second session refreshes open ticket-rule reads on the board nudge without polling', async () => {
+  const writer = new QueryClient()
+  const reader = new QueryClient()
+  const keys = [
+    taskKeys.work('ticket'), taskKeys.boardWork('project', 'board'),
+    triggerKeys.detail('trigger'), agentKeys.triggers('agent'),
+  ]
+  const otherBoard = taskKeys.boardWork('another-project', 'other-board')
+  let ruleStatus = 'active'
+  const unsubscribe = [...keys, otherBoard].map(queryKey => {
+    reader.setQueryData(queryKey, 'active')
+    return new QueryObserver(reader, { queryKey, queryFn: async () => ruleStatus, staleTime: Infinity })
+      .subscribe(() => {})
+  })
+  try {
+    for (const status of ['paused', 'removed']) {
+      ruleStatus = status
+      writer.setQueryData(triggerKeys.detail('trigger'), status)
+      assert.notEqual(reader.getQueryData(triggerKeys.detail('trigger')), status)
+      await invalidateTicketRuleReads(reader, { projectId: 'project', ticketRulesChanged: true })
+      for (const key of keys) assert.equal(reader.getQueryData(key), status)
+      assert.equal(reader.getQueryData(otherBoard), 'active')
+    }
+  } finally {
+    unsubscribe.forEach(stop => stop())
+    reader.clear()
+    writer.clear()
+  }
+})
 const product = { id: '11111111-1111-4111-8111-111111111111', name: 'Delivery',
   organizationId: '22222222-2222-4222-8222-222222222222', avatarEmoji: null,
   avatarAttachmentId: null, memberCount: 1, createdAt: '2026-10-16T12:00:00.000Z' }

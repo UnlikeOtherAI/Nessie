@@ -1,3 +1,5 @@
+import { OutboxChannelSchema } from '@nessie/schemas'
+import { AppleReplyError, sendAppleBusinessReply } from '../apple-business-reply.js'
 import { hasEmailBodyMedia } from '../email-body-media.js'
 import { EmailMediaError, resolveEmailBodyMedia } from '../email-media.js'
 import { checkEmailBodyMediaAvailability } from '../email-media-resolve.js'
@@ -60,7 +62,7 @@ export type OutboxSendClaim = {
 const claimOf = (row: { id: string; organizationId: string; teamId: string; endpointId: string; channel: string
   recipientAddress: string }, sendKey: string, words: { subject: string | null; body: string }, byUserId: string,
 scheduledFor: Date | null): OutboxSendClaim => ({
-  body: words.body, byUserId, channel: row.channel === 'sms' ? 'sms' : 'email', endpointId: row.endpointId,
+  body: words.body, byUserId, channel: OutboxChannelSchema.parse(row.channel), endpointId: row.endpointId,
   itemId: row.id, organizationId: row.organizationId, scheduledFor, sendKey, subject: words.subject,
   teamId: row.teamId, to: row.recipientAddress,
 })
@@ -76,7 +78,7 @@ export const claimOutboxItemForSend = async (
   const row = await lockOutboxItem(tx, scope, id)
   requireOutboxStatus(row, ['to_review', 'scheduled'])
   requireOutboxRevision(row, input.expectedRevision)
-  const words = outboxMessageFor(row.channel === 'sms' ? 'sms' : 'email', input.message)
+  const words = outboxMessageFor(OutboxChannelSchema.parse(row.channel), input.message)
   const addressing = await outboxEmailAddressingFor(tx, scope, row, input.message)
   const endpointId = addressing?.emailSenderEndpointId ?? row.endpointId
   if (!(await outboxSendableEndpoints(tx, scope, [endpointId])).has(endpointId)) {
@@ -91,6 +93,7 @@ export const claimOutboxItemForSend = async (
     contentAuthorId: scope.userId, contentAuthorKind: 'person', contentSession: null,
     ...(recipients ? { emailAddressingClaimKey: sendKey, emailTo: recipients.to.join(', '),
       emailCc: recipients.cc.join(', ') } : {}),
+    ...(row.channel === 'apple_business' ? { appleReplyClaimKey: sendKey, deliveryReport: null } : {}),
     emailMediaRequired, emailMediaClaimKey: row.channel === 'email' ? sendKey : null,
     trackOpens: input.message.trackOpens ?? row.trackOpens, body: words.body, claimedAt: new Date(),
     failedAt: null, failureCode: null, revision: { increment: 1 }, sendKey, sendingByUserId: scope.userId,
@@ -109,6 +112,7 @@ export const claimScheduledOutboxSend = async (
     || !row.scheduledFor || row.scheduledFor.getTime() > input.now.getTime()) return null
   const sendKey = randomUUID()
   await tx.outboxItem.update({ where: { id: row.id }, data: { claimedAt: input.now, sendKey,
+    ...(row.channel === 'apple_business' ? { appleReplyClaimKey: sendKey, deliveryReport: null } : {}),
     emailMediaClaimKey: row.channel === 'email' ? sendKey : undefined,
     emailAddressingClaimKey: row.channel === 'email' ? sendKey : undefined,
     sendingByUserId: row.scheduledByUserId, status: 'sending' } })
@@ -137,7 +141,8 @@ export type OutboxSendAnswer =
   | { kind: 'refused'; code: string; refusals?: EmailMediaRefusal[] }
 
 const refusalCode = (error: unknown): string =>
-  error instanceof SmsDomainError || error instanceof CommsMailboxReplyError ? error.code : 'SENDER_FAULT'
+  error instanceof AppleReplyError || error instanceof SmsDomainError
+  || error instanceof CommsMailboxReplyError || error instanceof OutboxError ? error.code : 'SENDER_FAULT'
 
 /** Serialize issuance with the team switch, so disabling also retires every earlier token. */
 const issueOutboxPixel = async (prisma: PrismaClient, claim: OutboxSendClaim): Promise<string | undefined> => {
@@ -190,6 +195,12 @@ export const sendOutboxClaim = async (
       && !await prisma.$transaction((tx) => admitOutboxClaim(tx, false))) {
       return { code: followupRefusal ?? 'CONVERSATION_CHANGED', kind: 'refused' }
     }
+    if (claim.channel === 'apple_business') {
+      if (!binding) return { code: 'REPLY_UNAVAILABLE', kind: 'refused' }
+      await sendAppleBusinessReply(prisma, { ...binding, admitOutboxClaim, author, authorize: senders.authorize,
+        organizationId: claim.organizationId, body: claim.body, idempotencyKey: claim.sendKey })
+      return { kind: 'sent' }
+    }
     if (claim.channel === 'sms') {
       if (!senders.sms) return { code: 'REPLY_UNAVAILABLE', kind: 'refused' }
       const prepaid = await senders.sms.prepaid()
@@ -217,7 +228,8 @@ export const sendOutboxClaim = async (
         cc: claim.recipients?.cc }, senders.email)
       return { kind: 'sent' }
     }
-    await startCommsEmailConversation(prisma, { author, authorize: senders.authorize, body: claim.body, openPixelUrl,
+    await startCommsEmailConversation(prisma, { author, outboxItemId: claim.itemId,
+      authorize: senders.authorize, body: claim.body, openPixelUrl,
       endpointId: claim.endpointId, idempotencyKey: claim.sendKey, organizationId: claim.organizationId,
       subject: claim.subject ?? '', teamId: claim.teamId, to: claim.recipients?.to[0] ?? claim.to,
       additionalTo: claim.recipients?.to.slice(1), cc: claim.recipients?.cc }, senders.email)
@@ -237,6 +249,7 @@ const FAILURES: Readonly<Record<string, OutboxFailure>> = {
   INTERRUPTED: 'interrupted',
   MESSAGE_TOO_LONG: 'rejected',
   NOT_FOUND: 'authorization',
+  OUTBOX_SENDER_UNAVAILABLE: 'authorization',
   PREPAID_AUTHORIZATION_REQUIRED: 'authorization',
   PREPAID_SCOPE_CHANGED: 'authorization',
   PROVIDER_FAILED: 'rejected',

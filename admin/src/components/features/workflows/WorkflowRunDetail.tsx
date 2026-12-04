@@ -7,6 +7,7 @@ import {
   useUnblockWorkflowStepRun,
   useWorkflowRun,
 } from '../../../facades/workflows/hooks'
+import { TriggerSourceLink } from '../agents/RunStartedBy'
 import { EmptyState } from '../../shared/EmptyState'
 import { QueryState } from '../../shared/QueryState'
 import { Row, RowList } from '../../shared/RowList'
@@ -60,6 +61,7 @@ export const WorkflowRunDetail = ({
   workflowRunId,
 }: WorkflowRunDetailProps) => {
   const { t } = useTranslation('workflows')
+  const { t: triggerText } = useTranslation('triggers')
   const runQuery = useWorkflowRun(workflowRunId)
   const cancelRun = useCancelWorkflowRun()
   const retryRun = useRetryWorkflowRun()
@@ -95,6 +97,11 @@ export const WorkflowRunDetail = ({
                     {run.finishedAt ? ` · ${t('finished')} ${formatTimestamp(run.finishedAt)}` : ''}
                     {duration ? ` · ${duration}` : ''}
                   </div>
+                  {run.privateManualStart && run.triggerId ? (
+                    <div className="mt-1 text-xs text-[color:var(--tx2)]">
+                      <TriggerSourceLink triggerId={run.triggerId} label={triggerText('detail.privateManualStart')} />
+                    </div>
+                  ) : null}
                   {run.retriedFromWorkflowRunId ? (
                     <div className="mt-0.5 text-xs text-[color:var(--tx3)]">
                       {t('retryOf')} {run.retriedFromWorkflowRunId.slice(0, 8)}

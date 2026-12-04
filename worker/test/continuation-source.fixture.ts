@@ -2,13 +2,13 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import type { TestContext } from 'node:test'
 import { PrismaClient, type Prisma } from '@prisma/client'
-import { captureRunAuthorityOrigin } from '@nessie/db'
+import { assertRunAdmission, captureRunAuthorityOrigin } from '@nessie/db'
 import { AuthorizedActionContextSchema, MAILBOX_DELIVERY_PURPOSE,
   RunAutoContinuationJobPayloadSchema } from '@nessie/schemas'
 import { createUoaWorkerAuthorityFixture } from './db/uoa-worker-authority-fixture.js'
 
 export const createContinuationSourceFixture = async (t: TestContext, options: {
-  mode?: 'human' | 'configured' | 'machine'; legacy?: boolean; busy?: boolean;
+  mode?: 'human' | 'configured' | 'machine'; legacy?: boolean; busy?: boolean; omitAdmission?: boolean;
 } = {}) => {
   const prisma = new PrismaClient()
   const organizationId = randomUUID(), teamId = randomUUID()
@@ -54,10 +54,33 @@ export const createContinuationSourceFixture = async (t: TestContext, options: {
         : { purpose: MAILBOX_DELIVERY_PURPOSE, machinePurpose: 'agent.mailbox_delivery' }) },
   })
   const principalUserId = mode === 'human' ? user.id : null
+  let delivery: { id: string; triggerId: string } | undefined
+  if (!options.legacy && !options.omitAdmission) {
+    if (mode === 'human') {
+      await prisma.queueJob.create({ data: {
+        topic: 'orchestrate.decide', status: 'done', idempotencyKey: `orchestrate:${message.id}`,
+        payload: { actorContext: actor, messageId: message.id, threadId: thread.id, channelId: channel.id,
+          channelAgents: [{ id: agent.id, principalUserId }] },
+      } })
+    } else {
+      const trigger = await prisma.agentTrigger.create({ data: {
+        agentId: agent.id, type: mode === 'configured' ? 'scheduled' : 'event',
+        enabled: true, status: 'active', targetChannelId: channel.id, targetThreadId: thread.id,
+      } })
+      delivery = await prisma.agentTriggerDelivery.create({ data: {
+        triggerId: trigger.id, status: 'delivered', source: mode === 'configured' ? 'scheduler' : 'mailbox.events',
+      }, select: { id: true, triggerId: true } })
+    }
+  }
   const run = await prisma.run.create({ data: { agentId: agent.id, threadId: thread.id,
     principalUserId, replyPlacement: 'channel', triggerMessageId: message.id, status: 'completed',
+    ...(delivery ? { triggerId: delivery.triggerId, triggerDeliveryId: delivery.id } : {}),
     authorityCapturePending: !options.legacy } })
   if (!options.legacy) await captureRunAuthorityOrigin(prisma, run.id, actor)
+  // The stopped parent has already passed admission, independently of its captured actor.
+  if (!options.legacy && !options.omitAdmission) {
+    await assertRunAdmission(prisma, { runId: run.id, agentId: agent.id, threadId: thread.id, actorContext: actor })
+  }
   const task = await prisma.task.create({ data: { organizationId, agentId: agent.id, runId: run.id,
     status: 'inbox', purpose: 'Original continuation fixture' } })
   const checkpoint = await prisma.runCheckpoint.create({ data: {
@@ -89,7 +112,8 @@ export const createContinuationSourceFixture = async (t: TestContext, options: {
   const unchanged = async (extraRuns = 0, deferredJobs = 0) => {
     assert.equal(await prisma.run.count({ where: { agentId: agent.id } }), baselineRuns + extraRuns)
     assert.equal(await prisma.task.count({ where: { organizationId } }), 1)
-    assert.equal(await prisma.queueJob.count({ where: queuedWhere }), deferredJobs)
+    const jobs = await prisma.queueJob.count({ where: { ...queuedWhere, topic: { not: 'orchestrate.decide' } } })
+    assert.equal(jobs, deferredJobs)
     assert.equal((await prisma.runCheckpoint.findUniqueOrThrow({ where: { id: checkpoint.id } })).consumedByRunId, null)
   }
   assert.equal(await prisma.organizationMember.count({ where: { organizationId } }), 0)
