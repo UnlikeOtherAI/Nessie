@@ -76,7 +76,7 @@ export const EXECUTOR_PACKAGES = ['@nessie/executor', '@nessie/executor-manage',
 
 export const TEST_LEGS = {
   api: { group: 'api', script: 'test', shardable: true },
-  'worker-unit': { group: 'worker', script: 'test:unit', shardable: false },
+  'worker-unit': { group: 'worker', script: 'test:unit', shardable: true },
   'worker-db': { group: 'worker', script: 'test:db', shardable: true },
   // Two legs share the planned "other" group, so the local run's grouping and
   // its shared-database ordering stay as they were. The executor packages run

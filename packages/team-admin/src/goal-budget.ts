@@ -49,6 +49,23 @@ export class GoalBudgetError extends Error {
     public readonly inferenceDenial?: RootInferenceDenial) { super(message) }
 }
 type RootUsage = { tokens: number; calls: number; toolCalls: number; activeMs: number }
+const ROOT_BUDGET_TX_OPTIONS = { maxWait: 10_000, timeout: 15_000 } as const
+
+/** Retry rolled-back database locks or expired interactive transactions (`P2028`, `P2034`). */
+const withRootBudgetTransaction = async <T>(
+  prisma: PrismaClient, work: (tx: Prisma.TransactionClient) => Promise<T>,
+): Promise<T> => {
+  for (let attempt = 0; ; attempt += 1) {
+    try {
+      return await prisma.$transaction(work, ROOT_BUDGET_TX_OPTIONS)
+    } catch (error) {
+      const retryable = error instanceof Prisma.PrismaClientKnownRequestError
+        && (error.code === 'P2028' || error.code === 'P2034')
+      if (!retryable || attempt >= 2) throw error
+    }
+  }
+}
+
 /** The common goal/root lock order; acquiring a lock does not admit usage or work. */
 export const lockRootAccountingScopeInTransaction = async (tx: Prisma.TransactionClient,
   root: Pick<Run, 'id' | 'goalOwnerId' | 'goalOwnerKind'>): Promise<void> => {
@@ -110,7 +127,7 @@ export const rootInferenceInvocationId = (runId: string, invocationId: string): 
 export const assertPhysicalRunResumeSettled = async (prisma: PrismaClient, input: {
   rootRunId: string; runId: string; includeAnonymous: boolean; executorToken: string
 }): Promise<void> => {
-  const blocker = await prisma.$transaction(async tx => {
+  const blocker = await withRootBudgetTransaction(prisma, async tx => {
     const { root, budget } = await lockedRoot(tx, input.rootRunId)
     const owned = budget.reservations.filter(reservation =>
       reservation.invocationId.startsWith(`inference:${input.runId}:`)
@@ -186,7 +203,7 @@ export const assertPhysicalRunResumeSettled = async (prisma: PrismaClient, input
 /** Capture a caller-proven baseline before setup utilities/tools; never manufactures an invocation. */
 export const initializeRootBudget = async (prisma: PrismaClient, input: {
   rootRunId: string; initialLimits: GoalLimits; initialUsage: RootUsage
-}): Promise<void> => prisma.$transaction(async (tx) => {
+}): Promise<void> => withRootBudgetTransaction(prisma, async (tx) => {
   const { root, budget } = await lockedRoot(tx, input.rootRunId, input.initialLimits, input.initialUsage)
   if (!root.goalBudgetState || !root.goalBudgetRootRunId) await tx.run.update({ where: { id: root.id },
     data: { goalBudgetState: budget as Prisma.InputJsonValue, goalBudgetRootRunId: root.id } })
@@ -253,10 +270,11 @@ export const reserveRootInferenceInTransaction = async (
 /** Technical allowance only. UOA remains the customer-credit authority. */
 export const reserveRootInference = async (prisma: PrismaClient, input: RootInferenceReservationInput
 ): Promise<{ maxOutputTokens?: number; maxActiveMs?: number; reservationId: string }> =>
-prisma.$transaction((tx) => reserveRootInferenceInTransaction(tx, input)).catch(async (error: unknown) => {
+withRootBudgetTransaction(prisma, (tx) => reserveRootInferenceInTransaction(tx, input))
+  .catch(async (error: unknown) => {
   if (error instanceof GoalBudgetError && error.inferenceDenial) {
     try {
-      await prisma.$transaction(async tx => {
+      await withRootBudgetTransaction(prisma, async tx => {
         const { root } = await lockedRoot(tx, input.rootRunId)
         await tx.run.update({ where: { id: root.id }, data: {
           inferenceAllowanceDenial: InferenceDenial.parse(error.inferenceDenial) as Prisma.InputJsonValue,
@@ -326,16 +344,7 @@ const settleRootReservation = async (prisma: PrismaClient, input: RootSettlement
   knownToolEffect = false): Promise<void> => {
   // Retry only this idempotent database settlement, with the original receipt
   // and usage. Never repeat admission, inference or a dispatched tool effect.
-  for (let attempt = 0; ; attempt += 1) {
-    try {
-      await prisma.$transaction(tx => settleRootReservationInTransaction(tx, input, knownToolEffect))
-      return
-    } catch (error) {
-      const retryable = error instanceof Prisma.PrismaClientKnownRequestError
-        && (error.code === 'P2028' || error.code === 'P2034')
-      if (!retryable || attempt >= 2) throw error
-    }
-  }
+  await withRootBudgetTransaction(prisma, tx => settleRootReservationInTransaction(tx, input, knownToolEffect))
 }
 
 /** Acquire the ordinary root/goal locks before locking a receipt attempt row. */
@@ -362,7 +371,7 @@ export const reserveRootToolCall = async (prisma: PrismaClient, input: {
   rootRunId: string; runId: string; toolCallId: string; child?: boolean; activeMs?: number; orchestration?: boolean;
   execution?: RunInvocationExecution
 }): Promise<{ maxActiveMs?: number; reservationId: string; replay: boolean; orchestration: boolean }> =>
-prisma.$transaction(async (tx) => {
+withRootBudgetTransaction(prisma, async (tx) => {
   const { root, budget, owner, metadata } = await lockedRoot(tx, input.rootRunId)
   const invocationId = `tool:${input.runId}:${input.toolCallId}`
   if (owner && metadata ? goalView({ kind: root.goalOwnerKind as 'outcome_job' | 'ticket_work',
@@ -416,7 +425,7 @@ const suspendGoalBudget = async (prisma: PrismaClient, rootRunId: string, error:
     'GOAL_WALL_LIMIT', 'GOAL_TOOL_LIMIT'].includes(error.code)) return
   const admission = await prisma.run.findUniqueOrThrow({ where: { id: rootRunId } })
   if (!admission.goalOwnerId || !admission.goalOwnerKind) return
-  await prisma.$transaction(async (tx) => {
+  await withRootBudgetTransaction(prisma, async (tx) => {
     const { root, owner, metadata } = await lockedRoot(tx, rootRunId)
     if (!owner || !metadata) return
     if (metadata.suspension || ['completed', 'stopped', 'done', 'cancelled'].includes(owner.status)) return
