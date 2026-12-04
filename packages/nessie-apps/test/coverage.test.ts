@@ -32,6 +32,6 @@ test('the original service list includes 66 vendor connectors and Stripe’s nat
   assert.deepEqual(kinds('builtin').sort(), ['gmail', 'google-calendar', 'google-docs', 'google-drive', 'google-meet',
     'google-sheets', 'google-slides', 'microsoft-excel', 'microsoft-teams', 'onedrive', 'outlook-calendar',
     'outlook-mail', 'sharepoint', 'slack'])
-  assert.deepEqual(kinds('first_party').sort(), ['google-analytics', 'odoo', 'stripe', 'xero'])
+  assert.deepEqual(kinds('first_party').sort(), ['google-analytics', 'odoo', 'shopify-admin', 'stripe', 'xero'])
   assert.deepEqual(kinds('product').sort(), ['deep-crm', 'deep-water', 'deepsignal', 'deeptest'])
 })

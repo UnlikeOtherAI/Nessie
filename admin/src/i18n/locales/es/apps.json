@@ -671,6 +671,9 @@
     "save": "Guardar y conectar",
     "saving": "Guardando…"
   },
+  "shopifyAdmin": {
+    "setup": "En Shopify Dev Dashboard, publica la aplicación de tu organización con los permisos necesarios e instálala en tu tienda."
+  },
   "stripeApi": {
     "setup": "En Stripe, elige Create secret key y después Sharing with a third-party service. Las claves de producción solo permiten leer. Usa una clave del entorno de pruebas para escribir."
   },

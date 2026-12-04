@@ -213,6 +213,7 @@
       ],
       "goodToKnow": "Skôr než agent pridá poznámku, opýta sa vás v konverzácii a nič sa nepridá, kým to neschválite. Poznámku pre zákazníka mu WooCommerce pošle e-mailom. Heslo je osobné: pri pripojení projektu alebo kanála si každý pridá vlastné."
     },
+    "shopifyAdmin": "V aplikáciách otvorte Shopify Admin a vyberte pripojenie pre seba. V Shopify Dev Dashboard vydajte aplikáciu svojej organizácie s potrebnými oprávneniami a nainštalujte ju do obchodu. Do Nessie zadajte subdoménu obchodu, ID klienta a tajný kľúč klienta. Požiadajte agenta o kontrolu oprávnení alebo načítanie údajov. Každú zmenu schvaľujete v konverzácii.",
     "shopify": {
       "heading": "Shopify",
       "purpose": "Pripojte obchod Shopify, aby agent mohol čítať objednávky, produkty a zákazníkov a nahradiť poznámku objednávky.",

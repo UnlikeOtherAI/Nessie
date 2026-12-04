@@ -671,6 +671,9 @@
     "save": "Speichern und verbinden",
     "saving": "Wird gespeichert…"
   },
+  "shopifyAdmin": {
+    "setup": "Veröffentlichen Sie die App Ihrer Organisation im Shopify Dev Dashboard mit den benötigten Berechtigungen und installieren Sie sie in Ihrem Shop."
+  },
   "stripeApi": {
     "setup": "Wählen Sie in Stripe Create secret key und dann Sharing with a third-party service. Live-Schlüssel haben nur Lesezugriff. Verwenden Sie für Schreibzugriffe einen Sandbox-Schlüssel."
   },

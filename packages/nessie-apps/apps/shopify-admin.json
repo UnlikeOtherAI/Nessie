@@ -1,0 +1,35 @@
+{
+  "catalogId": "15c8ce94-3c9b-42a0-9edc-258acbf35197",
+  "slug": "shopify-admin",
+  "kind": "first_party",
+  "provider": "shopify-admin",
+  "sourceUrl": "https://shopify.dev/docs/api/admin-graphql/2026-10",
+  "auth": {
+    "method": "oauth2",
+    "grant": "client_credentials",
+    "tokenUrl": "https://{store}.myshopify.com/admin/oauth/access_token",
+    "scopes": [],
+    "clientSource": "operator_or_instance"
+  },
+  "listing": {
+    "name": "nessie-shopify-admin",
+    "displayName": "Shopify Admin",
+    "vendor": "Shopify",
+    "shortDescription": "Let a Nessie agent read and change your store through Shopify’s GraphQL Admin API.",
+    "longDescription": "Create an app in your organisation’s Shopify Dev Dashboard, select its Admin API access scopes, release the version and install it on your store. Choose Connect for you and enter the store subdomain, client ID and client secret. Your agent can check its permissions, query the store and request changes. Each mutation needs your approval.",
+    "websiteUrl": "https://shopify.dev",
+    "primaryCategory": "commerce",
+    "secondaryCategories": [],
+    "tags": [
+      "inventory",
+      "orders",
+      "products",
+      "discounts",
+      "fulfilment"
+    ],
+    "aliases": [
+      "Shopify Admin API",
+      "Shopify store management"
+    ]
+  }
+}
