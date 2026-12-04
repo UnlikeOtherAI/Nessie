@@ -672,6 +672,7 @@
     "saving": "Wird gespeichert…"
   },
   "shopifyAdmin": {
+    "credentials": "Geben Sie die Client-ID und das Client-Secret aus den Einstellungen Ihrer App im Shopify Dev Dashboard ein.",
     "setup": "Veröffentlichen Sie die App Ihrer Organisation im Shopify Dev Dashboard mit den benötigten Berechtigungen und installieren Sie sie in Ihrem Shop."
   },
   "stripeApi": {

@@ -11,7 +11,7 @@ import { ApiClientError, ApiClientProvider } from '@nessie/client-core'
 import type { ApiClient } from '@nessie/client-core'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { requestUrl } from '../support/request-url'
-import { nessieAppsPage } from './nessie-apps-fixture'
+import { NESSIE_APPS, nessieAppsPage, newAppTools, type FixtureConnector } from './nessie-apps-fixture'
 import { mandatoryFixture } from './mandatory-fixture'
 import { MandatoryActionsDialog } from '../../src/components/features/apps/MandatoryActionsDialog'
 
@@ -93,8 +93,6 @@ const recoveryApp: AppDetailRecord = {
 }
 
 const params = new URLSearchParams(window.location.search)
-type FixtureConnector = 'asana' | 'stripe' | 'odoo' | 'google-analytics' | 'freshdesk' | 'zendesk' | 'woocommerce' | 'quickbooks-online'
-  | 'shopify-admin' | 'servicenow' | 'n8n' | 'mongodb-atlas' | 'twilio' | 'whatsapp-business' | 'google-ads'
 const connector: FixtureConnector = (['asana', 'stripe', 'google-analytics', 'freshdesk', 'zendesk', 'woocommerce', 'quickbooks-online',
   'shopify-admin', 'servicenow', 'n8n', 'mongodb-atlas', 'twilio', 'whatsapp-business', 'google-ads'] as const)
   .find((slug) => slug === params.get('connector')) ?? 'odoo'
@@ -164,28 +162,6 @@ const fixtureConnectors: Record<FixtureConnector, Pick<AppDetailRecord, 'authMet
     ] },
 }
 const connectorView = params.get('view')
-// Representative tools from each provider's manifest.
-const newAppTools: Partial<Record<FixtureConnector, Array<{ name: string; description: string }>>> = {
-  asana: [],
-  'shopify-admin': [{ name: 'admin_query', description: 'Read store data.' },
-    { name: 'admin_mutation', description: 'Change store data.' }],
-  'stripe': [
-    { name: 'customers_list', description: 'List Stripe customers.' },
-    { name: 'refunds_create', description: 'Issue a sandbox refund.' },
-  ],
-  twilio: [
-    { name: 'messages_list', description: 'List the SMS and MMS messages on the account.' },
-    { name: 'message_send', description: 'Send an SMS from one of the account\'s numbers.' },
-  ],
-  'whatsapp-business': [
-    { name: 'templates_list', description: 'List the WhatsApp Business account\'s message templates.' },
-    { name: 'template_send', description: 'Send an approved message template to a WhatsApp number.' },
-  ],
-  'google-ads': [
-    { name: 'customers_list', description: 'List the Google Ads accounts the signed-in user can reach.' },
-    { name: 'search', description: 'Run a Google Ads Query Language query against one account.' },
-  ],
-}
 const connectorTools = remoteAddress ? [] : newAppTools[connector]
   ?? (connector === 'freshdesk' || connector === 'zendesk' ? [
   { name: 'tickets_list', description: 'List tickets.' },
@@ -207,6 +183,7 @@ const connectorTools = remoteAddress ? [] : newAppTools[connector]
 ])
 const connectorApp: AppDetailRecord = {
   ...mixedAccessApp,
+  ...(connector === 'shopify-admin' ? NESSIE_APPS.find(entry => entry.slug === connector) : {}),
   agentsWithAccess: [], connections: [], connectionCount: 0,
   capabilities: { tools: connectorTools }, toolCount: connectorTools.length,
   ...fixtureConnectors[connector], connectionFields: [...fixtureConnectors[connector].connectionFields],

@@ -60,3 +60,10 @@ test('Shopify errors in HTTP 200 responses retain partial results and report fai
     assert.equal(seen.length, 1)
   }
 })
+
+test('aliased mutation errors in a fragment are reported under the matching payload', async () => {
+  const document = 'mutation { rename: productUpdate(product:{title:"Blue"}) { ...Outcome } } '
+    + 'fragment Outcome on ProductUpdatePayload { problems: userErrors { message } }'
+  reset(json(200, { data: { rename: { problems: [{ message: 'Missing product ID' }] } } }))
+  assert.equal((await call('admin_mutation', { document })).success, false)
+})

@@ -1,5 +1,5 @@
 import { ApiAppDefinitionSchema } from '@nessie/api-apps'
-import { AppCategorySchema, GoogleCapabilityIdSchema, IntegrationSlugSchema } from '@nessie/schemas'
+import { AppCategorySchema, GoogleCapabilityIdSchema, IntegrationSlugSchema, SHOPIFY_ADMIN_TOKEN_URL } from '@nessie/schemas'
 import { OwnedCatalogEntrySchema, OwnedCatalogRemoteSchema } from '@nessie/schemas/owned-catalog-wire'
 import { z } from 'zod'
 
@@ -117,7 +117,7 @@ const FirstPartyEntrySchema = z.object({
     z.object({
       method: z.literal('oauth2'),
       grant: z.literal('client_credentials'),
-      tokenUrl: z.literal('https://{store}.myshopify.com/admin/oauth/access_token'),
+      tokenUrl: z.literal(SHOPIFY_ADMIN_TOKEN_URL),
       scopes: z.tuple([]),
       clientSource: z.literal('operator_or_instance'),
     }).strict(),

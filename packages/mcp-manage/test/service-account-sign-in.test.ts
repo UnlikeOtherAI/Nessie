@@ -163,6 +163,9 @@ test('Shopify Admin exchanges credentials only for the store bound to the client
     urlSafety: input.urlSafety })
   await assert.rejects(connectWithClientCredentials({ ...input, connectionFields: { store: 'other' } }),
     { code: 'oauth_needs_service_account' })
+  await assert.rejects(connectWithClientCredentials({ ...input, catalogEntry: { ...entry, authConfig: {
+    ...entry.authConfig, tokenUrl: 'https://other.myshopify.com/admin/oauth/access_token' } } }),
+    { code: 'MCP_OAUTH_URL_UNSAFE' })
   assert.equal(server.calls.length, 0)
   assert.equal(await connectWithClientCredentials(input), true)
   assert.equal(server.calls.length, 1)

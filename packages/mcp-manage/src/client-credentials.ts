@@ -1,8 +1,9 @@
-import { McpOAuth2AuthConfigSchema, type McpOAuth2AuthConfig } from '@nessie/schemas'
+import { McpOAuth2AuthConfigSchema, SHOPIFY_ADMIN_TOKEN_URL, type McpOAuth2AuthConfig } from '@nessie/schemas'
 import type { Prisma, PrismaClient } from '@prisma/client'
 
 import { APP_CONNECT_ERROR_CODES, AppConnectError } from './apps/app-connect-errors.js'
 import { admitConnectionFields, connectionFieldSetOfTransport } from './connection-fields.js'
+import { firstPartyProviderOf } from './first-party-providers.js'
 import { readOwnOAuthClient } from './fixed-oauth-client.js'
 import { MCP_OAUTH_ERROR_CODES, McpOAuthError, mapOAuthSecurityError } from './mcp-oauth-errors.js'
 import type { SecretStore } from './mcp-oauth.js'
@@ -122,13 +123,18 @@ export const connectWithClientCredentials = async (input: {
   if (!config.tokenUrl || !input.secretStore) {
     throw new McpOAuthError(MCP_OAUTH_ERROR_CODES.REGISTRATION_FAILED, 'This app has no token address to sign in at.')
   }
+  if (firstPartyProviderOf(input.catalogEntry.defaultTransportConfig) === 'shopify-admin'
+    && config.tokenUrl !== SHOPIFY_ADMIN_TOKEN_URL) {
+    throw new McpOAuthError(MCP_OAUTH_ERROR_CODES.URL_UNSAFE, 'Invalid Shopify token endpoint.')
+  }
   const stored = await readOwnOAuthClient(input.connection.transportConfig, input.secretResolver)
   const set = connectionFieldSetOfTransport(input.catalogEntry.defaultTransportConfig)
   const requested = input.connectionFields ?? stored?.connectionFields
   const values = set.remoteAddress
     ? await admitConnectionAddress(set.remoteAddress, input.connection.transportConfig,
       requested, input.urlSafety)
-    : set.fields.length && requested !== undefined ? await admitConnectionFields(set, requested, input.urlSafety) : undefined
+    : set.fields.length && requested !== undefined
+      ? await admitConnectionFields(set, requested, input.urlSafety) : undefined
   const own = ownClientForSignIn(stored, values)
   if (!own) throw new McpOAuthError('oauth_needs_service_account', 'This app needs your service account.')
   const tokenUrl = fillSignInAddress(config.tokenUrl, set, values)
