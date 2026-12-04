@@ -90,7 +90,10 @@ export const handleVoiceDelegation = async (
     session: VoiceSession
     delegationId: string
     signal?: AbortSignal
-    log: { error: (details: Record<string, unknown>, message: string) => void; warn: (details: Record<string, unknown>, message: string) => void }
+    log: {
+      error: (details: Record<string, unknown>, message: string) => void
+      warn: (details: Record<string, unknown>, message: string) => void
+    }
     onStatus: (status: 'working' | 'failed', detail?: string) => void
     onChatUpdated: (threadId: string) => void
     onResult: (content: string) => void

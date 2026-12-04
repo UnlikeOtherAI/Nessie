@@ -118,11 +118,19 @@ export const createVoiceStreamSocket = (deps: VoiceStreamSocketDeps): VoiceStrea
   const batchWaiters = new Map<number, Array<(acked: boolean) => void>>()
   const pendingDelegations = new Map<
     string,
-    { resolve: (value: VoiceStreamDelegationResult) => void; reject: (err: Error) => void; timer: ReturnType<typeof setTimeout> }
+    {
+      resolve: (value: VoiceStreamDelegationResult) => void
+      reject: (err: Error) => void
+      timer: ReturnType<typeof setTimeout>
+    }
   >()
   const pendingTools = new Map<
     string,
-    { resolve: (value: VoiceStreamToolResult) => void; reject: (err: Error) => void; timer: ReturnType<typeof setTimeout> }
+    {
+      resolve: (value: VoiceStreamToolResult) => void
+      reject: (err: Error) => void
+      timer: ReturnType<typeof setTimeout>
+    }
   >()
 
   const transmit = (frame: VoiceStreamClientFrame): boolean => {

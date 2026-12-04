@@ -101,6 +101,7 @@ export const createVoiceCall = (deps: VoiceCallDeps): VoiceCall => {
       if (rotated.catalogSequence >= latestCatalogSequence) {
         latestCatalogSequence = rotated.catalogSequence
         credential = { ...credential, ...rotated }
+        geminiTransport?.clearPendingCatalogReload()
       } else {
         credential = {
           ...credential,

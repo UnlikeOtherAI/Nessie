@@ -122,7 +122,9 @@ const parseCreatedLiveSession = (payload: unknown): OpenAiLiveSessionResult => {
 }
 
 export const resolveOpenAiMaxDurationSeconds = (maxDurationMs: number): number =>
-  maxDurationMs > 0 ? Math.min(1_800, Math.max(60, Math.ceil(maxDurationMs / 1000))) : DEFAULT_OPENAI_MAX_DURATION_SECONDS
+  maxDurationMs > 0
+    ? Math.min(1_800, Math.max(60, Math.ceil(maxDurationMs / 1000)))
+    : DEFAULT_OPENAI_MAX_DURATION_SECONDS
 
 /** Exchanges the browser WebRTC offer with OpenAI `/v1/live/sessions` through Ledger. */
 export const createOpenAiLiveSession = async (

@@ -196,7 +196,7 @@ test('resolveCallProvider and voice resolvers prioritize gpt-live-1.1 first and 
 
   assert.equal(resolveOpenAiVoiceName('cedar'), 'cedar')
   assert.equal(resolveOpenAiVoiceName('Charon'), 'cedar')
-  assert.equal(resolveOpenAiVoiceName('Aoede'), 'marin')
+  assert.equal(resolveOpenAiVoiceName('Aoede'), 'coral')
   assert.equal(resolveVoiceName('Charon'), 'Charon')
   assert.equal(resolveVoiceName('marin'), 'Charon')
 })

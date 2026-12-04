@@ -1,11 +1,7 @@
 import { Readable } from 'node:stream'
 
 import { Prisma, type PrismaClient, type VoiceSession } from '@prisma/client'
-import {
-  attributionFromActorContext,
-  type FileService,
-  type ModelClient,
-} from '@nessie/runtime'
+import { attributionFromActorContext } from '@nessie/runtime'
 import {
   VoiceTranscriptFragmentSchema,
   type AuthorizedActionContext,
@@ -26,6 +22,22 @@ import {
 } from './voice-transcript.js'
 
 import type { RouteDeps } from '../../routes/types.js'
+
+type TranscriptBatchDeps = Pick<
+  RouteDeps,
+  | 'prisma'
+  | 'fileService'
+  | 'personDisplays'
+  | 'sharedModelClient'
+  | 'realtimeHub'
+  | 'buildChannelRealtimeScopes'
+  | 'messageMemoryCaptureConfig'
+>
+
+type TranscriptBatchLog = {
+  warn: (details: Record<string, unknown>, message: string) => void
+  error: (details: Record<string, unknown>, message: string) => void
+}
 
 const joinFragmentText = (left: string, right: string): string => {
   const a = left.trimEnd()
@@ -98,7 +110,7 @@ const announceCallMessage = async (
 }
 
 const persistTranscriptRecord = async (
-  deps: Pick<RouteDeps, 'prisma' | 'fileService' | 'personDisplays' | 'sharedModelClient' | 'realtimeHub' | 'buildChannelRealtimeScopes' | 'messageMemoryCaptureConfig'>,
+  deps: TranscriptBatchDeps,
   input: {
     actorContext: AuthorizedActionContext
     session: VoiceSession
@@ -106,7 +118,7 @@ const persistTranscriptRecord = async (
     durationMs: number
     partial: boolean
     finalize: boolean
-    log: { warn: (details: Record<string, unknown>, message: string) => void; error: (details: Record<string, unknown>, message: string) => void }
+    log: TranscriptBatchLog
   },
 ): Promise<{ messageId: string | null; partial: boolean; complete: boolean }> => {
   const { prisma, fileService, sharedModelClient } = deps
@@ -277,7 +289,7 @@ const persistTranscriptRecord = async (
  * into the bound chat, and finalizes the `.md` attachment when `final: true`.
  */
 export const recordVoiceTranscriptBatch = async (
-  deps: Pick<RouteDeps, 'prisma' | 'fileService' | 'personDisplays' | 'sharedModelClient' | 'realtimeHub' | 'buildChannelRealtimeScopes' | 'messageMemoryCaptureConfig'>,
+  deps: TranscriptBatchDeps,
   input: {
     actorContext: AuthorizedActionContext
     session: VoiceSession
@@ -285,7 +297,7 @@ export const recordVoiceTranscriptBatch = async (
     lines: VoiceTranscriptFragment[]
     final?: boolean
     durationMs?: number
-    log: { warn: (details: Record<string, unknown>, message: string) => void; error: (details: Record<string, unknown>, message: string) => void }
+    log: TranscriptBatchLog
   },
 ): Promise<{ batchNumber: number; complete: boolean; partial: boolean; messageId: string | null }> => {
   const { prisma } = deps
@@ -362,11 +374,11 @@ export const recordVoiceTranscriptBatch = async (
  * disconnects before sending the final batch.
  */
 export const finalizeInterruptedVoiceTranscript = async (
-  deps: Pick<RouteDeps, 'prisma' | 'fileService' | 'personDisplays' | 'sharedModelClient' | 'realtimeHub' | 'buildChannelRealtimeScopes' | 'messageMemoryCaptureConfig'>,
+  deps: TranscriptBatchDeps,
   input: {
     actorContext: AuthorizedActionContext
     sessionId: string
-    log: { warn: (details: Record<string, unknown>, message: string) => void; error: (details: Record<string, unknown>, message: string) => void }
+    log: TranscriptBatchLog
   },
 ): Promise<{ finalized: boolean; messageId: string | null }> => {
   const { prisma } = deps
