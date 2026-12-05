@@ -267,7 +267,10 @@ focused gate, immutable migration and verification limits.
     HTTP `/tool-call` keyed by `providerCallId`.
   - **Single authenticated control WebSocket (`/api/voice/sessions/:sessionId/stream`).**
     Every live browser call keeps one WebSocket open to Nessie carrying only
-    validated JSON control frames (`RAW_AUDIO_FORBIDDEN` rejects binary frames and
+    validated JSON control frames. The socket opens only for a person who can read the call’s thread in the selected team.
+    Actions and reply polling recheck the caller’s credential. Live actions also recheck the call status. Late usage reports use the same stored credential generations
+    as the HTTP usage route, including after rotation.
+    Raw audio stays on the provider connection (`RAW_AUDIO_FORBIDDEN` rejects binary frames and
     audio fields). Spoken turns from both participants stream incrementally in
     numbered, server-acknowledged batches (`transcript.batch` / `transcript.ack`)
     so dropped calls preserve what was heard and mark interrupted call records as

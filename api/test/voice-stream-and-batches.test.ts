@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
+import { once } from 'node:events'
 import test from 'node:test'
 
 import Fastify from 'fastify'
@@ -8,6 +9,7 @@ import websocket from '@fastify/websocket'
 import { readVoiceCallRecord, type AuthorizedActionContext } from '@nessie/schemas'
 
 import { registerVoiceStreamRoute } from '../src/routes/voice-stream.js'
+import { resolveVoiceUsageGeneration } from '../src/services/voice/voice-session.js'
 import { handleVoiceDelegation } from '../src/services/voice/voice-delegation.js'
 import {
   finalizeInterruptedVoiceTranscript,
@@ -36,7 +38,7 @@ const actorContext: AuthorizedActionContext = {
 const sessionRow = {
   id: '00000000-0000-4000-8000-000000000111',
   organizationId: actorContext.tenant.organizationId,
-  uoaTeamId: actorContext.tenant.teamId,
+  uoaTeamId: actorContext.actionContext.uoaIdentity!.teamId,
   userId: actorContext.actor.actorId,
   agentId: '00000000-0000-4000-8000-000000000222',
   channelId: '00000000-0000-4000-8000-000000000333',
@@ -44,7 +46,7 @@ const sessionRow = {
   installationId: '00000000-0000-4000-8000-000000000555',
   model: 'gpt-live-1.1',
   ledgerSessionId: 'ledger-live-1',
-  ledgerSessionGenerations: ['ledger-live-1'],
+  ledgerSessionIds: ['ledger-live-1'],
   credentialExpiresAt: new Date(Date.now() + 600_000),
   status: 'active',
   startedAt: new Date(Date.now() - 10_000),
@@ -250,7 +252,7 @@ test('recordVoiceTranscriptBatch persists numbered partial updates and finalizes
   assert.equal(readVoiceCallRecord(messages.get(first.messageId!)!.metadata)?.partial, true)
 })
 
-test('handleVoiceDelegation replays completed delegation result by delegationId without duplicate runs', async () => {
+test('legacy delegation retries keep the original claim and withhold cached reply text', async () => {
   const args = { delegationId: 'del-1' }
   const argsHash = createHash('sha256').update(JSON.stringify(args)).digest('hex')
   let createdMessages = 0
@@ -263,6 +265,7 @@ test('handleVoiceDelegation replays completed delegation result by delegationId 
         voiceToolCall: {
           findUnique: async () => ({
             argumentsHash: argsHash,
+            toolName: 'gpt_live_delegation',
             result: { status: 'completed', content: 'I found the invoice report in your workspace.' },
           }),
         },
@@ -281,6 +284,7 @@ test('handleVoiceDelegation replays completed delegation result by delegationId 
       actorContext,
       session: sessionRow as never,
       delegationId: 'del-1',
+      currentActor: async () => actorContext,
       signal: new AbortController().signal,
       log: { warn: () => undefined, error: () => undefined },
       onStatus: () => undefined,
@@ -290,57 +294,105 @@ test('handleVoiceDelegation replays completed delegation result by delegationId 
   )
 
   assert.equal(createdMessages, 0)
-  assert.deepEqual(results, ['I found the invoice report in your workspace.'])
+  assert.deepEqual(results, ['Check the conversation for the latest update.'])
 })
 
-test('GET /api/voice/sessions/:id/stream enforces RAW_AUDIO_FORBIDDEN on binary and audio JSON frames', async () => {
+const openStream = async (options: {
+  readSession: () => typeof sessionRow
+  teamId?: string
+  admitted?: () => boolean
+}) => {
   const app = Fastify()
   await app.register(websocket)
   app.addHook('onRequest', async (request) => {
-    request.actorContext = actorContext
+    request.actorContext = { ...actorContext, tenant: {
+      ...actorContext.tenant, teamId: options.teamId ?? actorContext.tenant.teamId!,
+    } }
   })
-  registerVoiceStreamRoute(
-    app,
-    {
-      prisma: {
-        voiceSession: {
-          findFirst: async () => sessionRow,
-        },
-      },
-      ledgerIdentity: null,
-      personDisplays: null,
-      fileService: null,
-      sharedModelClient: null,
-      realtimeHub: null,
-      buildChannelRealtimeScopes: () => [],
-      messageMemoryCaptureConfig: null,
-    } as never,
-    {} as never,
-  )
-
+  registerVoiceStreamRoute(app, {
+    authenticateRequest: async () => options.admitted?.() === false ? null : { actorContext },
+    prisma: {
+      voiceSession: { findFirst: options.readSession, findUnique: async () => null },
+      thread: { findFirst: async () => ({
+        id: sessionRow.threadId, channelId: sessionRow.channelId, channel: { id: sessionRow.channelId },
+      }) },
+      channel: { findFirst: async ({ where }: { where: { teamId: string } }) =>
+        where.teamId === actorContext.tenant.teamId ? { id: sessionRow.channelId } : null },
+    },
+  } as never, {})
   const address = await app.listen({ port: 0, host: '127.0.0.1' })
-  const wsUrl = address.replace(/^http/, 'ws') + `/api/voice/sessions/${sessionRow.id}/stream`
+  const socket = new WebSocket(address.replace(/^http/, 'ws') + `/api/voice/sessions/${sessionRow.id}/stream`)
+  const next = async () => {
+    const [event] = await once(socket, 'message') as [MessageEvent]
+    return JSON.parse(String(event.data)) as Record<string, unknown>
+  }
+  const send = (data: string | Uint8Array<ArrayBuffer>) => {
+    const reply = next()
+    socket.send(data)
+    return reply
+  }
+  return { app, socket, next, send }
+}
 
-  const received: Array<Record<string, unknown>> = []
-  await new Promise<void>((resolve, reject) => {
-    const ws = new WebSocket(wsUrl)
-    ws.binaryType = 'arraybuffer'
-    ws.addEventListener('message', (event) => {
-      received.push(JSON.parse(String(event.data)) as Record<string, unknown>)
-      if (received.length === 1) {
-        ws.send(JSON.stringify({ type: 'transcript.batch', batchNumber: 1, audioBase64: 'AAAA' }))
-        ws.send(new Uint8Array([1, 2, 3, 4]))
-      } else if (received.length >= 3) {
-        ws.close()
-        resolve()
-      }
-    })
-    ws.addEventListener('error', () => reject(new Error('WebSocket error')))
+test('call control rejects binary and raw audio JSON frames', { timeout: 5000 }, async (t) => {
+  const stream = await openStream({ readSession: () => ({ ...sessionRow, model: 'gemini-live' }) })
+  t.after(() => { stream.socket.close(); return stream.app.close() })
+  assert.equal((await stream.next())['type'], 'ready')
+  const json = await stream.send(JSON.stringify({ type: 'transcript.batch', batchNumber: 1, audioBase64: 'AAAA' }))
+  assert.equal(json['code'], 'RAW_AUDIO_FORBIDDEN')
+  assert.equal((await stream.send(new Uint8Array([1, 2, 3, 4])))['code'], 'RAW_AUDIO_FORBIDDEN')
+})
+
+test('opening call control from a different selected team is refused', { timeout: 5000 }, async (t) => {
+  const stream = await openStream({ readSession: () => sessionRow, teamId: actorContext.tenant.projectId! })
+  t.after(() => stream.app.close())
+  const [event] = await once(stream.socket, 'close') as [CloseEvent]
+  assert.equal(event.code, 4004)
+})
+
+test('open call control checks current generations, call status and public errors', { timeout: 5000 }, async (t) => {
+  let current = { ...sessionRow, model: 'gemini-live' }
+  let failRead = false
+  const stream = await openStream({ readSession: () => {
+    if (failRead) throw new Error('private database detail')
+    return current
+  } })
+  t.after(() => { stream.socket.close(); return stream.app.close() })
+  assert.equal((await stream.next())['type'], 'ready')
+  assert.equal((await stream.send(JSON.stringify({ type: 'ping' })))['type'], 'pong')
+  const report = { type: 'usage.report', sequence: 1 }
+  const foreign = await stream.send(JSON.stringify({ ...report, ledgerSessionId: 'other-call' }))
+  assert.equal(foreign['code'], 'VOICE_LEDGER_SESSION_NOT_FOUND')
+  current = { ...current, ledgerSessionId: 'new', ledgerSessionIds: [...current.ledgerSessionIds, 'new'] }
+  assert.equal((await stream.send(JSON.stringify(report)))['code'], 'VOICE_USAGE_GENERATION_REQUIRED')
+  current = { ...current, status: 'ended' }
+  const handoff = JSON.stringify({ type: 'tool.request', name: 'pa_send', providerCallId: 'handoff', args: {} })
+  assert.equal((await stream.send(handoff))['code'], 'VOICE_SESSION_ENDED')
+  failRead = true
+  assert.deepEqual(await stream.send(handoff), {
+    type: 'error', code: 'VOICE_STREAM_ACTION_FAILED', message: 'Call action failed.',
   })
+})
 
-  await app.close()
+test('usage accepts a sole legacy credential and either explicitly named generation after rotation', () => {
+  const legacy = { ledgerSessionIds: [], ledgerSessionId: 'first' }
+  assert.equal(resolveVoiceUsageGeneration(legacy, undefined), 'first')
+  const rotated = { ledgerSessionIds: ['first', 'next'], ledgerSessionId: 'next' }
+  for (const generation of rotated.ledgerSessionIds) {
+    assert.equal(resolveVoiceUsageGeneration(rotated, generation), generation)
+  }
+})
 
-  assert.equal(received[0]?.['type'], 'ready')
-  assert.equal(received[1]?.['code'], 'RAW_AUDIO_FORBIDDEN')
-  assert.equal(received[2]?.['code'], 'RAW_AUDIO_FORBIDDEN')
+test('revoked sessions lose access on an already-open control socket', { timeout: 5000 }, async (t) => {
+  let admitted = true
+  const stream = await openStream({
+    readSession: () => ({ ...sessionRow, model: 'gemini-live' }), admitted: () => admitted,
+  })
+  t.after(() => stream.app.close())
+  assert.equal((await stream.next())['type'], 'ready')
+  admitted = false
+  const closed = once(stream.socket, 'close')
+  stream.socket.send(JSON.stringify({ type: 'delegation.request', delegationId: 'hand-off' }))
+  const [event] = await closed as [CloseEvent]
+  assert.equal(event.code, 4001)
 })

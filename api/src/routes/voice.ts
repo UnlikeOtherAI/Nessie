@@ -37,11 +37,14 @@ import {
 import {
   requireActiveSession,
   requireOwnedInstallation,
+  requireRecordableSession,
+  resolveVoiceUsageGeneration,
   rotateVoiceSession,
   startVoiceSession,
   voiceSessionBillingContext,
 } from '../services/voice/voice-session.js'
 import { runVoiceToolCall, voiceSessionCatalog } from '../services/voice/voice-tools.js'
+import { requireVoiceThreadReadAccess } from '../services/voice/voice-record-access.js'
 import { resolveVoiceAgentTarget } from '../services/voice/voice-agent-target.js'
 import { VoiceSessionError } from '../services/voice/voice-session.js'
 
@@ -407,27 +410,12 @@ export const registerVoiceRoutes = (app: FastifyInstance, deps: RouteDeps): void
       // A usage report is accepted after the call ends: the client's outbox
       // replays what it could not deliver, and refusing those reports would
       // discard exactly the spend nobody else can account for.
-      const session = await prisma.voiceSession.findFirst({
-        where: {
-          id: sessionId,
-          organizationId: actorContext.tenant.organizationId,
-          userId: actorContext.actor.actorId,
-        },
+      const session = await requireRecordableSession(prisma, {
+        sessionId,
+        organizationId: actorContext.tenant.organizationId,
+        userId: actorContext.actor.actorId,
       })
-      if (!session) {
-        return sendApiError(reply, 404, 'VOICE_SESSION_NOT_FOUND', 'Call not found.')
-      }
-      const generations = session.ledgerSessionIds.length > 0
-        ? session.ledgerSessionIds : [session.ledgerSessionId]
-      const reportLedgerSessionId = body.ledgerSessionId
-        ?? (generations.length === 1 ? generations[0] : undefined)
-      if (!reportLedgerSessionId) {
-        return sendApiError(reply, 409, 'VOICE_USAGE_GENERATION_REQUIRED',
-          'This report needs its original call credential to be reconciled.')
-      }
-      if (!generations.includes(reportLedgerSessionId)) {
-        return sendApiError(reply, 404, 'VOICE_LEDGER_SESSION_NOT_FOUND', 'Call credential not found.')
-      }
+      const reportLedgerSessionId = resolveVoiceUsageGeneration(session, body.ledgerSessionId)
 
       const relayed = await relayVoiceUsage({
         actorContext: await voiceSessionBillingContext(prisma, actorContext, session),
@@ -481,6 +469,7 @@ export const registerVoiceRoutes = (app: FastifyInstance, deps: RouteDeps): void
         userId: actorContext.actor.actorId,
       })
 
+      await requireVoiceThreadReadAccess(prisma, actorContext, session)
       const { result, replayed, catalog } = await runVoiceToolCall(prisma, {
         session,
         name: body.name,

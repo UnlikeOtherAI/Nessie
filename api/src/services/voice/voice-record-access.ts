@@ -7,8 +7,8 @@ import { findThreadForUser } from '../message-read-state.js'
 import { ticketWorkViewerEntitlements } from '../ticket-work-viewer.js'
 import { VoiceSessionError } from './voice-session.js'
 
-export const requireVoiceThreadWriteAccess = async (
-  prisma: PrismaClient, actor: AuthorizedActionContext, session: VoiceSession, author: 'assistant' | 'user',
+export const requireVoiceThreadReadAccess = async (
+  prisma: PrismaClient, actor: AuthorizedActionContext, session: VoiceSession,
 ) => {
   const missing = () => new VoiceSessionError('VOICE_SESSION_NOT_FOUND', 'Call not found.', 404)
   const identity = actor.actionContext.uoaIdentity
@@ -20,13 +20,21 @@ export const requireVoiceThreadWriteAccess = async (
   const thread = await findThreadForUser(prisma, session.threadId, session.userId, session.organizationId,
     selectedTeamIdOf(actor.tenant), identity, actor.actionContext.uoaTeamRoles, actor)
   if (!thread || thread.channelId !== session.channelId) throw missing()
+  const teamId = selectedTeamIdOf(actor.tenant)
   const channel = await prisma.channel.findFirst({ where: { id: session.channelId,
-    organizationId: session.organizationId, teamId: actor.tenant.teamId,
-    ...channelInTeamWhere(actor.tenant.teamId), archivedAt: null, deletedAt: null },
+    organizationId: session.organizationId, teamId,
+    ...channelInTeamWhere(teamId), archivedAt: null, deletedAt: null },
   select: { id: true, organizationId: true, teamId: true, type: true, adminOnlyPosting: true,
     systemChannelType: true, team: { select: { externalTeamId: true } },
     organization: { select: { externalOrgId: true } } } })
   if (!channel) throw missing()
+  return { thread, channel }
+}
+
+export const requireVoiceThreadWriteAccess = async (
+  prisma: PrismaClient, actor: AuthorizedActionContext, session: VoiceSession, author: 'assistant' | 'user',
+) => {
+  const { thread, channel } = await requireVoiceThreadReadAccess(prisma, actor, session)
   // Call records are assistant-authored. Admin-only channels accept human composer sends only.
   if (channel.adminOnlyPosting && author === 'assistant') throw new VoiceSessionError('CHANNEL_READ_ONLY', 'Channel is read-only.', 403)
   try {
