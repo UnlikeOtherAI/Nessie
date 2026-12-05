@@ -213,6 +213,7 @@
       ],
       "goodToKnow": "Para se të shtojë një shënim, agjenti ju pyet në bisedë dhe asgjë nuk shtohet derisa ta miratoni. Shënimin për klientin WooCommerce ia dërgon me email. Fjalëkalimi është personal: në një lidhje projekti ose kanali, secili shton të vetin."
     },
+    "shopifyAdmin": "Te aplikacionet, hap Shopify Admin dhe zgjidh lidhjen personale. Në Shopify Dev Dashboard publiko aplikacionin e organizatës me lejet e nevojshme dhe instaloje në dyqan. Në Nessie vendos nëndomenin e dyqanit, ID-në dhe sekretin e klientit. Kërkoji agjentit të kontrollojë lejet ose të lexojë të dhënat e dyqanit. Mirato çdo ndryshim në bisedë.",
     "shopify": {
       "heading": "Shopify",
       "purpose": "Lidhni një dyqan Shopify që një agjent të lexojë porositë, produktet dhe klientët dhe të zëvendësojë shënimin e një porosie.",

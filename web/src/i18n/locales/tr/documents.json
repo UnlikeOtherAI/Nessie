@@ -188,10 +188,9 @@
         "Nessie hesabı olmayan biriyle bir belge ya da dosya paylaşın. Ekibiniz bağlantıyla paylaşıma izin veriyorsa, açabildiğiniz ve düzenleyebildiğiniz bir ekip ya da proje belgesini, ya da <strong>Belgelerim</strong> içindeki kendi belgenizi paylaşabilirsiniz. Hassas belgeler ve bir ajana özel belgeler bu yolla paylaşılamaz."
       ],
       "steps": [
-        "<strong>Belgeler</strong> içinde belgenin menüsünü açın ve <strong>Paylaşım…</strong> seçeneğini seçin.",
-        "<strong>Bağlantıya sahip herkes görüntüleyebilir</strong> seçeneğini açın.",
-        "<strong>Kopyala</strong> düğmesine basın ve bağlantıyı gönderin. Alıcı, dosya türüne göre bir önizleme ya da indirme görür.",
-        "Aynı bağlantının açılmasını durdurmak için <strong>Paylaşım…</strong> bölümüne dönün ve <strong>Bağlantıya sahip herkes görüntüleyebilir</strong> seçeneğini kapatın. Bağlantıya zaten sahip olanlar artık açamaz."
+        "Belgeler veya bir ajanın dosyaları içinde dosyaya sağ tıklayıp Paylaş’ı seçin.",
+        "İndirme sayısını sınırlayın (varsayılan üç), son kullanma tarihini belirleyin ya da bağlantıya sahip herkese veya tek bir alıcıya erişim verin. Belirli alıcının e-postasına gönderilen kodu girmesi gerekir. Bağlantı ilk indirmeden bir saat sonra sona erer.",
+        "Bağlantıyı oluşturup kopyalayın veya e-postayla gönderin. Alıcı sayfayı açıp İndir’i seçer. Paylaşımı aynı pencereden durdurabilirsiniz."
       ],
       "after": [
         "A link ebilir göster later sürümler of belge. It stops opening if belge olur archived, deleted veya made sensitive. Moving belge içiçinde another ekip revokes link.",

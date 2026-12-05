@@ -241,5 +241,19 @@
       "Ca să citiți sau să modificați instrucțiunile, instrumentele și modelul unui agent, apăsați <strong>Deschideți pagina agentului</strong> din bara de titlu a conversației cu el; vedeți <agents>agenții</agents>.",
       "O conversație care rulează pe IA locală poate răspunde doar cât timp modelul local este disponibil. Dacă nu răspunde, verificați dacă modelul rulează sau încercați mai târziu; vedeți <localModels>modelele locale</localModels>."
     ]
+  },
+  "voiceCalls": {
+    "title": "Apeluri vocale cu un agent",
+    "intro": "Începeți o conversație vocală live cu un agent direct din antetul conversației. Sunetul circulă direct între dispozitivul dvs. și OpenAI sau Google, iar transcrierea text intră în conversație.",
+    "steps": [
+      "Deschideți o conversație cu agentul dorit și apăsați butonul de apel din antet.",
+      "Alegeți o voce OpenAI (gpt-live-1.1) sau Google (gemini-4-live) în setările agentului pentru a schimba furnizorul.",
+      "Folosiți Înapoi la chat în timpul apelului pentru a vedea aprobările, cardurile sau răspunsurile fără a întrerupe sunetul."
+    ],
+    "notes": [
+      "Sunetul brut de la microfon și difuzor ajunge direct la OpenAI sau Google și nu este stocat sau retransmis ca audio de către Nessie.",
+      "Fragmentele de transcriere sunt trimise în loturi numerotate conform permisiunilor și politicii de păstrare a conversației.",
+      "Dacă legătura cade înainte de confirmarea ultimului lot, Nessie păstrează textul primit și marchează înregistrarea și fișierul ca parțiale."
+    ]
   }
 }

@@ -16,6 +16,7 @@ const linkFailures: Record<PublicLinkError['code'], [number, string]> = {
   DOCUMENT_PUBLIC_LINK_NOT_FOUND: [404, 'Document not found.'],
   DOCUMENT_PUBLIC_LINK_FORBIDDEN: [403, 'You do not have access to share this document.'],
   DOCUMENT_PUBLIC_LINK_POLICY: [403, 'Sharing documents by link is turned off.'],
+  DOCUMENT_PUBLIC_LINK_EXISTS: [409, 'A download link already exists. Open sharing to manage it.'],
   DOCUMENT_PUBLIC_LINK_KIND: [409, 'This type of document cannot be shared by link.'],
   DOCUMENT_PUBLIC_LINK_SENSITIVITY: [409, 'This document is unavailable for link sharing.'],
 }

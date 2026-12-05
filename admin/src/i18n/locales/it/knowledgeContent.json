@@ -45,7 +45,8 @@
     "reasons": {
       "policy": "la condivisione tramite link è disattivata",
       "sensitivity": "il documento ora è contrassegnato come sensibile",
-      "owner": "il proprietario non ha più il documento"
+      "owner": "il proprietario non ha più il documento",
+      "expired": "è stato raggiunto il limite di download o la data di scadenza"
     },
     "temporaryFailure": "Al momento non è possibile caricare il documento.",
     "tryAgain": "Riprova",
@@ -427,5 +428,29 @@
     "formatting": "La formattazione potrebbe differire dall’originale.",
     "downloadOriginal": "Scarica originale",
     "downloadFailed": "Impossibile scaricare l’originale. Riprova."
+  },
+  "downloads": {
+    "access": "Accesso al download",
+    "count": "Numero limitato di download",
+    "until": "Fino a una data e un’ora",
+    "email": "Un destinatario email",
+    "everyone": "Chiunque abbia il link",
+    "address": "Email del destinatario",
+    "limit": "Numero massimo di download",
+    "deadline": "Scadenza (ora locale)",
+    "hour": "Il destinatario deve inserire un codice ricevuto via email. Il link scade un’ora dopo il primo download.",
+    "create": "Crea link di download",
+    "remaining": "Download rimasti: {{total}}",
+    "ends": "Scade il {{date}}",
+    "send": "Invia link via email",
+    "sent": "Link inviato.",
+    "mailFailed": "Impossibile inviare l’email. Riprova più tardi.",
+    "verify": "Richiedi un codice per scaricare il file. Verrà inviato all’indirizzo scelto dal mittente.",
+    "sendCode": "Inviami un codice",
+    "code": "Codice per il download",
+    "checkInbox": "Controlla la posta. Il codice è valido per dieci minuti.",
+    "started": "Download avviato.",
+    "codeFailed": "Controlla il codice o richiedine uno nuovo. Il link potrebbe essere scaduto.",
+    "privateFile": "Download privato"
   }
 }

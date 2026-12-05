@@ -241,5 +241,19 @@
       "For å lese eller endre en agents instruksjoner, verktøy og modell, trykk på <strong>Åpne agentside</strong> i tittellinjen i samtalen din med den; se <agents>agenter</agents>.",
       "En samtale som kjører på lokal KI, kan bare svare mens den lokale modellen er tilgjengelig. Svarer den ikke, sjekk at modellen kjører, eller prøv igjen senere; se <localModels>lokale modeller</localModels>."
     ]
+  },
+  "voiceCalls": {
+    "title": "Taleanrop med en agent",
+    "intro": "Start en direktesendt talesamtale med en agent fra overskriften i samtalen. Lyden går direkte mellom enheten din og OpenAI eller Google, mens teksttranskripsjonen strømmes inn i chatten.",
+    "steps": [
+      "Åpne en samtale med agenten du vil ringe, og trykk på ringeknappen i overskriften.",
+      "Velg en OpenAI (gpt-live-1.1)- eller Google (gemini-4-live)-stemme under agentinnstillingene for å bytte leverandør.",
+      "Bruk Tilbake til chat under samtalen for å se godkjenninger, kort eller svar uten å avslutte lyden."
+    ],
+    "notes": [
+      "Ubehandlet lyd fra mikrofon og høyttaler sendes direkte til OpenAI eller Google og blir aldri lagret eller videresendt som lyd av Nessie.",
+      "Transkripsjonsdeler sendes i nummererte puljer i tråd med samtalens tilgangs- og lagringsregler.",
+      "Hvis forbindelsen faller ut før siste pulje blir bekreftet, tar Nessie vare på mottatt tekst og merker loggen og filen som delvis."
+    ]
   }
 }

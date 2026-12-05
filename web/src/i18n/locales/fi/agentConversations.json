@@ -241,5 +241,19 @@
       "Agentin ohjeiden, työkalujen ja mallin lukemiseen tai muuttamiseen paina keskustelusi otsikkopalkissa <strong>Avaa agentin sivu</strong>; katso <agents>agentit</agents>.",
       "Paikallisella tekoälyllä toimiva keskustelu voi vastata vain, kun paikallinen malli on käytettävissä. Jos se ei vastaa, tarkista, että malli on käynnissä, tai yritä myöhemmin uudelleen; katso <localModels>paikalliset mallit</localModels>."
     ]
+  },
+  "voiceCalls": {
+    "title": "Äänipuhelut agentin kanssa",
+    "intro": "Aloita reaaliaikainen äänikeskustelu agentin kanssa suoraan keskustelun otsikkopalkista. Ääni kulkee suoraan laitteesi ja OpenAI:n tai Googlen välillä, ja tekstilitterointi tallentuu keskusteluun.",
+    "steps": [
+      "Avaa keskustelu agentin kanssa ja paina otsikon puhelupainiketta.",
+      "Valitse palveluntarjoaja agentin asetuksista valitsemalla OpenAI (gpt-live-1.1) tai Google (gemini-4-live) -ääni.",
+      "Palaa chattiin puhelun aikana nähdäksesi hyväksynnät, kortit ja vastaukset katkaisematta ääntä."
+    ],
+    "notes": [
+      "Mikrofonin ja kaiuttimen raaka ääni kulkee suoraan OpenAI:lle tai Googlelle, eikä Nessie koskaan tallenna tai välitä sitä äänenä.",
+      "Litteroinnin osat siirtyvät keskusteluun numeroiduissa erissä keskustelun lataus- ja säilytyskäytäntöjen mukaisesti.",
+      "Jos yhteys katkeaa ennen viimeisen erän kuittausta, Nessie säilyttää vastaanotetun tekstin ja merkitsee tallenteen sekä ladattavan tiedoston osittaiseksi."
+    ]
   }
 }

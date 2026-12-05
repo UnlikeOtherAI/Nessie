@@ -188,10 +188,9 @@
         "Aqsam dokument jew fajl ma’ xi ħadd li m’għandux kont Nessie. Tista’ taqsam dokument tat-tim jew tal-proġett li tista’ tiftaħ u teditja, jew dokument tiegħek f’<strong>Id-Dokumenti Tiegħi</strong>, jekk it-tim tiegħek jippermetti l-kondiviżjoni permezz ta’ link. Dokumenti sensittivi u dokumenti privati għal aġent ma jistgħux jiġu kondiviżi b’dan il-mod."
       ],
       "steps": [
-        "Iftaħ il-menu tad-dokument f’<strong>Dokumenti</strong> u agħżel <strong>Kondiviżjoni…</strong>.",
-        "Ixgħel <strong>Kull min għandu l-link jista’ jara</strong>.",
-        "Agħfas <strong>Ikkopja</strong> u ibgħat il-link. Min jirċievi jara preview jew tniżżil, skont it-tip ta’ fajl.",
-        "Biex il-link l-istess jieqaf jinfetaħ, erġa’ mur għal <strong>Kondiviżjoni…</strong> u itfi <strong>Kull min għandu l-link jista’ jara</strong>. Dawk li diġà għandhom il-link ma jistgħux jiftħuh aktar."
+        "Fid-Dokumenti jew fil-fajls ta’ aġent, ikklikkja bil-lemin fuq il-fajl u agħżel Aqsam.",
+        "Agħżel limitu ta’ tniżżil (tlieta b’mod awtomatiku), data ta’ skadenza, jew aċċess għal kull min għandu l-link jew għal riċevitur wieħed. Ir-riċevitur irid idaħħal kodiċi mibgħut bl-email. Il-link tiskadi siegħa wara l-ewwel tniżżil.",
+        "Oħloq il-link u kkopjaha jew ibgħatha bl-email. Ir-riċevitur jiftaħ il-paġna u jagħżel Niżżel. Tista’ twaqqaf il-qsim mill-istess tieqa."
       ],
       "after": [
         "Link jista’ juri verżjonijiet aktar tard tad-dokument. Jieqaf jinfetaħ jekk id-dokument jiġi arkivjat, imħassar jew magħmul sensittiv. Iċ-ċaqliq tad-dokument għal tim ieħor jirrevoka l-link.",

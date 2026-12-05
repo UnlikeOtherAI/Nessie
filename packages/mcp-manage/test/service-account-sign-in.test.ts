@@ -144,3 +144,39 @@ test('Dataverse asks Entra for the person\'s own environment, with no resource p
     defaultTransportConfig: dataverseRemote }, connection, { reauthorize: true }),
   (error: unknown) => error instanceof ConnectionFieldsError)
 })
+
+test('Shopify Admin exchanges credentials only for the store bound to the client and seals the token with it', async () => {
+  const transport = { transport: 'first_party', provider: 'shopify-admin' }
+  const entry = { defaultTransportConfig: transport, authConfig: { method: 'oauth2', grant: 'client_credentials',
+    tokenUrl: 'https://{store}.myshopify.com/admin/oauth/access_token', scopes: [], clientSource: 'operator_or_instance' } }
+  const secrets = vault()
+  const connection = { id: 'shop', scopeType: 'user', scopeId: MEMBER, transportConfig: {} }
+  const db = { mcpServerInstance: { update: async ({ data }: { data: { transportConfig?: unknown } }) => {
+    Object.assign(connection, data)
+  } } } as unknown as PrismaClient
+  const server = tokenServer()
+  const input = { prisma: db, connection, catalogEntry: entry, userId: MEMBER, secretStore: secrets.store,
+    secretResolver: secrets.resolver, fetchImpl: server.fetchImpl, urlSafety: { resolveHost: publicDns } }
+  await assert.rejects(connectWithClientCredentials(input), { code: 'oauth_needs_service_account' })
+  await storeOwnOAuthClient(db, secrets.store, { connection: { ...connection, catalogEntry: entry },
+    userId: MEMBER, client: { clientId: 'test-id', clientSecret: 'test-secret', connectionFields: { store: 'demo' } },
+    urlSafety: input.urlSafety })
+  await assert.rejects(connectWithClientCredentials({ ...input, connectionFields: { store: 'other' } }),
+    { code: 'oauth_needs_service_account' })
+  await assert.rejects(connectWithClientCredentials({ ...input, catalogEntry: { ...entry, authConfig: {
+    ...entry.authConfig, tokenUrl: 'https://other.myshopify.com/admin/oauth/access_token' } } }),
+    { code: 'MCP_OAUTH_URL_UNSAFE' })
+  assert.equal(server.calls.length, 0)
+  assert.equal(await connectWithClientCredentials(input), true)
+  assert.equal(server.calls.length, 1)
+  const sent = server.calls[0]!
+  assert.equal(sent.url, 'https://demo.myshopify.com/admin/oauth/access_token')
+  assert.equal(sent.authorization, null)
+  assert.deepEqual(Object.fromEntries(new URLSearchParams(sent.body)), {
+    grant_type: 'client_credentials', client_id: 'test-id', client_secret: 'test-secret',
+  })
+  const bundle = [...secrets.bundles.values()].at(-1)
+  assert.deepEqual(bundle?.connectionFields, { store: 'demo' })
+  assert.equal(bundle?.grant, 'client_credentials')
+  assert.equal(bundle?.tokenEndpoint, sent.url)
+})

@@ -671,6 +671,10 @@
     "save": "Guardar y conectar",
     "saving": "Guardando…"
   },
+  "shopifyAdmin": {
+    "credentials": "Introduce el ID de cliente y el secreto de cliente que encontrarás en la configuración de tu aplicación en Shopify Dev Dashboard.",
+    "setup": "En Shopify Dev Dashboard, publica la aplicación de tu organización con los permisos necesarios e instálala en tu tienda."
+  },
   "stripeApi": {
     "setup": "En Stripe, elige Create secret key y después Sharing with a third-party service. Las claves de producción solo permiten leer. Usa una clave del entorno de pruebas para escribir."
   },

@@ -225,12 +225,18 @@ Those failures block the affected pull request before a release build is
 attempted once repository branch protection lists **Windows Native** from the
 GitHub Actions app (ID `15368`) among required checks; preserve strict branch
 protection as disabled when adding it alongside the existing nine checks. Before
-testing the desktop crate it generates Prisma, then prepares the unsigned
-packaged runtime that Tauri's resource manifest requires. Each Cargo command is
-an isolated fail-fast PowerShell step. Windows then builds the unsigned NSIS
-and MSI desktop installers, runs WiX validation, and uses the same install,
-launch, and uninstall smoke script as the release workflow. The standalone
-executor MSI uses the same release service/tray smoke script. Hosted Windows
+testing or bundling the desktop crate, its jobs reuse the shared Turbo cache and
+the cached Kelpie CEF SDK (`libcef_dll_wrapper`), generate Prisma, and prepare
+the unsigned packaged runtime that Tauri's resource manifest requires. Scope
+resolves once in `windows-scope` and fans out four parallel `windows-latest`
+legs (`windows-desktop-tests`, `windows-executor-tests`,
+`windows-desktop-installer`, and `windows-executor-msi`) behind the required
+`Windows Native` gate check, sharing crate artifacts through `sccache`. Each
+Cargo command is an isolated fail-fast PowerShell step. The desktop installer
+leg builds the unsigned NSIS and MSI desktop installers, runs WiX validation,
+and uses the same install, launch, and uninstall smoke script as the release
+workflow. The standalone executor MSI leg runs the WiX authoring tests and uses
+the same release service/tray smoke script. Hosted Windows
 runners cannot build the production Linux guest kernel, so the PR job writes a
 hash-verified, deliberately non-bootable fixture that carries the required
 command-line marker. That reaches the real MSI staging, WiX validation, and

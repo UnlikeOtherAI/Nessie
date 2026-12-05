@@ -213,6 +213,7 @@
       ],
       "goodToKnow": "Før en agent tilføjer en note, spørger den dig i samtalen, og intet tilføjes, før du godkender det. En kundenote sender WooCommerce til kunden pr. e-mail. Adgangskoden er personlig: på en projekt- eller kanalforbindelse tilføjer hver person sin egen."
     },
+    "shopifyAdmin": "Åbn Shopify Admin under Apps, og vælg en personlig forbindelse. Udgiv din organisations app med de nødvendige tilladelser i Shopify Dev Dashboard, og installer den i butikken. Indtast butikkens underdomæne, klient-id og klienthemmelighed i Nessie. Bed agenten kontrollere sine tilladelser eller læse butiksdata. Godkend hver ændring i samtalen.",
     "shopify": {
       "heading": "Shopify",
       "purpose": "Forbind en Shopify-butik, så en agent kan læse ordrer, produkter og kunder og erstatte en ordres note.",

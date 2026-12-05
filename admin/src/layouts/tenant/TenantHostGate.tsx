@@ -210,7 +210,7 @@ const ActiveTenantHostGate = ({ children }: { children: ReactNode }) => {
   const waiting = render === 'resolving' || render === 'waiting'
   useEffect(() => {
     if (!waiting) { setWaitExpired(false); return }
-    const timer = window.setTimeout(() => setWaitExpired(true), 30_000)
+    const timer = window.setTimeout(() => setWaitExpired(true), 12_000)
     return () => window.clearTimeout(timer)
   }, [waiting])
 

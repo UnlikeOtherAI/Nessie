@@ -260,13 +260,30 @@ test('desktop script changes select only the platform that runs them', () => {
 test('CI comments, diagnostics and scope regression commands never rebuild native artifacts', () => {
   const before = readFileSync(new URL('../.github/workflows/desktop-ci.yml', import.meta.url), 'utf8');
   const diagnostics = before.replace('Linux desktop build inputs unchanged', 'Updated skip diagnostic')
+    .replace('Windows build inputs unchanged', 'Updated Windows skip diagnostic')
     .replace('scripts/ci-scope.test.mjs', 'scripts/ci-scope.test.mjs scripts/native-build-inputs.test.mjs');
   for (const platform of ['linux', 'windows']) {
     assert.equal(nativeConfigurationChanged('.github/workflows/desktop-ci.yml', before, diagnostics, platform), false);
   }
-  const windows = before.replace('WIX_VERSION: "5.0.2"', 'WIX_VERSION: "6.0.0"');
-  assert.equal(nativeConfigurationChanged('.github/workflows/desktop-ci.yml', before, windows, 'windows'), true);
-  assert.equal(nativeConfigurationChanged('.github/workflows/desktop-ci.yml', before, windows, 'linux'), false);
+  for (const [needle, replacement] of [
+    ['WIX_VERSION: "5.0.2"', 'WIX_VERSION: "6.0.0"'],
+    [
+      'cargo test --manifest-path desktop/src-tauri/Cargo.toml',
+      'cargo test --manifest-path desktop/src-tauri/Cargo.toml --bins',
+    ],
+    [
+      'cargo test --manifest-path executor/native/Cargo.toml',
+      'cargo test --manifest-path executor/native/Cargo.toml --bins',
+    ],
+    ['node executor/packaging/windows/build-msi.mjs', 'node executor/packaging/windows/build-msi.mjs --strict'],
+  ]) {
+    const windows = before.replace(needle, replacement);
+    assert.notEqual(windows, before, needle);
+    assert.equal(nativeConfigurationChanged('.github/workflows/desktop-ci.yml', before, windows, 'windows'),
+      true, needle);
+    assert.equal(nativeConfigurationChanged('.github/workflows/desktop-ci.yml', before, windows, 'linux'),
+      false, needle);
+  }
 });
 
 test('edge publication ignores docs, test fixtures and other platforms', () => {

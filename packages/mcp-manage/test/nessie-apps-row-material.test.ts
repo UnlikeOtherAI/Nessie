@@ -8,6 +8,7 @@ import {
   DEEPCRM_CATALOG_ID,
   GOOGLE_ANALYTICS_CATALOG_ID,
   ODOO_CATALOG_ID,
+  SHOPIFY_ADMIN_CATALOG_ID,
   XERO_CATALOG_ID,
 } from '@nessie/schemas'
 import { XERO_OAUTH_AUTHORIZATION_URL, XERO_OAUTH_SCOPES, XERO_OAUTH_TOKEN_URL } from '@nessie/xero-connect'
@@ -100,6 +101,14 @@ test('an API app\'s row carries its definition, which the api provider reads bac
     tokenUrl: 'https://{subdomain}.zendesk.com/oauth/tokens', scopes: ['read', 'tickets:write'], resourceIndicator: false,
     clientSource: 'operator_or_instance',
   })
+})
+
+test('Shopify Admin publishes a personal app sign-in and a Nessie provider', () => {
+  assert.equal(entry('shopify-admin').catalogId, SHOPIFY_ADMIN_CATALOG_ID)
+  const row = rowOf('shopify-admin')
+  assert.deepEqual(row.material?.defaultTransportConfig, { transport: 'first_party', provider: 'shopify-admin' })
+  assert.deepEqual(row.material?.authConfig, { method: 'oauth2', grant: 'client_credentials', scopes: [],
+    tokenUrl: 'https://{store}.myshopify.com/admin/oauth/access_token', clientSource: 'operator_or_instance' })
 })
 
 test('Xero, Odoo and Google Analytics keep their first-party providers and their catalogue ids', () => {

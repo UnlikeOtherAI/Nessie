@@ -227,21 +227,53 @@ focused gate, immutable migration and verification limits.
   `setup.systemInstruction` — folding DM history into the highest-trust tier
   would let anything ever said in the DM read as an instruction. The seed is
   small on purpose: Gemini Live re-bills accumulated context on *every* turn.
-- **The voice and the manner are per-agent.** `Agent.voiceName` is one of the
-  eight curated `GEMINI_LIVE_VOICES`; `Agent.speakingStyle` is the person's own
-  words for how the agent talks. Both are set on the agent's page (the voice
-  under Settings → Model and limits, the manner under Instructions → Manner),
-  and both lists live once in `@nessie/schemas` — Google publishes no
-  API enumerating Live voices, so the picker reads the constant and never an
-  endpoint. `resolveVoiceName(agent.voiceName)` prefers the agent, then
-  `NESSIE_VOICE_GEMINI_VOICE`, then `Charon`, validating each against that list
-  because an unknown name fails Gemini's `setup`. The style reaches the typed
-  system prompt and `setup.systemInstruction` through one
-  `buildSpeakingStyleBlock`, at the same trust tier as the system prompt —
-  it is agent configuration, not conversation. Browser calls use the agent
-  selected by the authorized conversation; the native handoff still calls the
-  Personal Assistant. Provider selection beyond the current Gemini Live
-  broker is tracked in the [telephone voice plan](../plans/2026-10-20-agent-telephone-voice.md).
+- **The voice and the manner are per-agent.** `Agent.voiceName` selects from
+  `GPT_LIVE_VOICES` (`gpt-live-1.1`, default `'marin'`) and `GEMINI_LIVE_VOICES`
+  (`gemini-4-live`, default `'Charon'`); `AgentSpeechFieldset.tsx` groups OpenAI
+  voices first and Google voices second. `Agent.speakingStyle` is the person's
+  own words for how the agent talks. Both sets live once in `@nessie/schemas`.
+  The style reaches the typed system prompt and live voice instruction through
+  one `buildSpeakingStyleBlock`, at the same trust tier as the system prompt.
+  Browser calls use the agent selected by the authorized conversation; the native
+  handoff still calls the Personal Assistant.
+- **Direct device audio & dual providers (`gpt-live-1.1` first, `gemini-4-live` second).**
+  In both providers, device microphone audio streams directly to the provider and
+  generated speech plays directly back to the device; **no raw audio touches
+  Nessie or Ledger**.
+  - **OpenAI `gpt-live-1.1` (`openai-webrtc`, primary).** The browser acquires the
+    microphone and sends its WebRTC SDP offer directly with `POST /api/voice/sessions`
+    (or via `POST /api/voice/sessions/:sessionId/webrtc`). Nessie authorizes the
+    workspace/agent/thread, checks per-user and per-workspace concurrency (`2`/`5`)
+    and 24h session budgets (`60`/`300`), and creates the upstream session through
+    Ledger (`POST /v1/voice/openai/live-sessions` → OpenAI `POST /v1/live/sessions`
+    with `delegation: { type: "client" }` and `store: false`). Nessie returns the
+    WebRTC `sdpAnswer` and exposes **zero OpenAI credentials** to the browser. No
+    OpenAI server sideband is ever connected. GPT-Live emits client delegation IDs
+    (`session.delegation.created`) without the caller's request text; the browser
+    flushes any unacknowledged transcript fragments and sends `delegation.request`
+    over `/api/voice/sessions/:sessionId/stream`, and Nessie resolves the request
+    from recent streamed transcripts, enforces existing permissions and approval
+    cards, records an idempotent outcome keyed by `delegationId` in `VoiceToolCall`,
+    and returns spoken commentary (`session.commentary.append` with `delegation_id`).
+  - **Google `gemini-4-live` (`gemini-websocket`, secondary).** When an agent
+    configures a Gemini voice or requests `provider: 'gemini'`, Nessie asks Ledger
+    for a constrained single-use ephemeral token (`uses: 1`, ~45-second start
+    window, 15-minute session expiry) locked via `bidiGenerateContentSetup` and
+    `fieldMask` to the verified model, audio modality, voice, system instruction,
+    tool declarations, and input/output transcription. The client keeps `accessToken`
+    strictly in closure memory, redacts `access_token`, `token`, and `key` query
+    secrets from logs/errors (`redactRequestLogUrl` and `redactVoiceUrlSecrets`),
+    and forwards Gemini function calls over the control socket (`tool.request`) or
+    HTTP `/tool-call` keyed by `providerCallId`.
+  - **Single authenticated control WebSocket (`/api/voice/sessions/:sessionId/stream`).**
+    Every live browser call keeps one WebSocket open to Nessie carrying only
+    validated JSON control frames (`RAW_AUDIO_FORBIDDEN` rejects binary frames and
+    audio fields). Spoken turns from both participants stream incrementally in
+    numbered, server-acknowledged batches (`transcript.batch` / `transcript.ack`)
+    so dropped calls preserve what was heard and mark interrupted call records as
+    **partial** (`metadata.voiceCall.partial = true`, `-partial.md` attachment).
+    **Back to chat** (`VoiceCallDialog.tsx`) lets the user return to the live thread
+    without disconnecting.
 - **The call record is one message in the assistant's voice.** A `user`-role
   record would structurally wake the PA (`resolvePersonalAssistantDecisions`
   replies to every human turn in a PA DM) and one message role cannot carry two

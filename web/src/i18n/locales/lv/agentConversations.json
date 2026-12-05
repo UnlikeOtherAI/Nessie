@@ -241,5 +241,19 @@
       "Lai izlasītu vai mainītu aģenta norādījumus, rīkus un modeli, nospiediet <strong>Atvērt aģenta lapu</strong> savas sarunas ar to virsrakstu joslā; skatiet <agents>aģenti</agents>.",
       "Saruna, kas darbojas ar lokālo MI, var atbildēt tikai tad, kamēr lokālais modelis ir pieejams. Ja tā neatbild, pārbaudiet, vai modelis darbojas, vai mēģiniet vēlāk; skatiet <localModels>lokālos modeļus</localModels>."
     ]
+  },
+  "voiceCalls": {
+    "title": "Balss zvani ar aģentu",
+    "intro": "Sāciet tiešraides balss sarunu ar aģentu no sarunas galvenes. Skaņa tiek pārraidīta tieši starp jūsu ierīci un OpenAI vai Google, bet teksta transkripcija tiek saglabāta sarunā.",
+    "steps": [
+      "Atveriet sarunu ar vēlamo aģentu un galvenē nospiediet zvana pogu.",
+      "Aģenta iestatījumos izvēlieties OpenAI (gpt-live-1.1) vai Google (gemini-4-live) balsi, lai mainītu pakalpojumu sniedzēju.",
+      "Zvana laikā izmantojiet Atpakaļ uz čatu, lai pārskatītu apstiprinājumus, kartītes un atbildes, nepārtraucot skaņu."
+    ],
+    "notes": [
+      "Neapstrādāts mikrofona un skaļruņa audio tiek sūtīts tieši OpenAI vai Google, un Nessie to nekad neglabā un nepārsūta kā audio.",
+      "Transkripcijas fragmenti tiek saglabāti numurētās partijās saskaņā ar sarunas piekļuves un glabāšanas noteikumiem.",
+      "Ja savienojums pārtrūkst pirms pēdējās partijas apstiprināšanas, Nessie saglabā saņemto tekstu un atzīmē ierakstu un failu kā daļēju."
+    ]
   }
 }

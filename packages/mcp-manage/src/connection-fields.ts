@@ -40,6 +40,11 @@ const NONE: ConnectionFieldSet = Object.freeze({ fields: [], addresses: [] })
 
 /** The fields a first-party source declares; none for a source that declares none. */
 export const connectionFieldSetOf = (source: FirstPartySource | null): ConnectionFieldSet => {
+  if (source?.provider === 'shopify-admin') return {
+    fields: [{ key: 'store', kind: 'subdomain', pattern: '^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$',
+      example: 'your-store', required: true }],
+    addresses: ['https://{store}.myshopify.com'],
+  }
   if (source?.provider === 'odoo') return { fields: ODOO_CONNECTION_FIELDS, addresses: ['{baseUrl}'] }
   if (source?.provider !== 'api') return NONE
   const definition = source.app

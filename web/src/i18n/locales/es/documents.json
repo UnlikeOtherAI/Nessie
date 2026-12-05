@@ -188,10 +188,9 @@
         "Comparte un documento o archivo con alguien que no tenga una cuenta de Nessie. Puedes compartir un documento de equipo o de proyecto que puedas abrir y editar, o un documento tuyo en <strong>Mis documentos</strong>, si tu equipo permite compartir por enlace. Los documentos sensibles y los documentos privados de un agente no se pueden compartir de esta manera."
       ],
       "steps": [
-        "Abre el menú del documento en <strong>Documentos</strong> y elige <strong>Compartir…</strong>.",
-        "Activa <strong>Cualquiera con el enlace puede ver el documento</strong>.",
-        "Pulsa <strong>Copiar</strong> y envía el enlace. La persona destinataria verá una vista previa o una descarga, según el tipo de archivo.",
-        "Para que el enlace deje de funcionar, vuelve a <strong>Compartir…</strong> y desactiva <strong>Cualquiera con el enlace puede ver el documento</strong>. Quien ya tenga el enlace ya no podrá abrirlo."
+        "En Documentos o en los archivos de un agente, haz clic con el botón derecho en el archivo y elige Compartir.",
+        "Limita las descargas (tres de forma predeterminada), fija una fecha de caducidad o permite el acceso a todos con el enlace o a un solo destinatario. Este debe introducir un código recibido por correo. El enlace caduca una hora después de la primera descarga.",
+        "Crea el enlace y cópialo o envíalo por correo. El destinatario abre la página y pulsa Descargar. Puedes dejar de compartir desde el mismo cuadro de diálogo."
       ],
       "after": [
         "Un enlace puede mostrar versiones posteriores del documento. Deja de abrirse si el documento se archiva, se elimina o se marca como sensible. Mover el documento a otro equipo revoca el enlace.",

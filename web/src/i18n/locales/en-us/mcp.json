@@ -213,6 +213,7 @@
       ],
       "goodToKnow": "An agent asks you in the conversation before it adds a note, and nothing is added until you approve it. WooCommerce emails a customer note to the customer. The password is personal: on a project or channel connection, each person adds their own."
     },
+    "shopifyAdmin": "In Apps, open Shopify Admin and choose Connect for you. In the Shopify Dev Dashboard, release your organization’s app with the permissions you need and install it on your store. Enter the store subdomain, client ID and client secret in Nessie. Ask your agent to check its access or read store data. Approve each change in the conversation.",
     "shopify": {
       "heading": "Shopify",
       "purpose": "Connect a Shopify store so an agent can read orders, products and customers, and replace an order's note.",
