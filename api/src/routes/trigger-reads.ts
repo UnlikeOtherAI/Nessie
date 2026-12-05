@@ -117,6 +117,10 @@ export const registerTriggerReadRoutes = (app: FastifyInstance, deps: RouteDeps)
     if (!query) return reply
     if (readable.record.privateManualStart) reply.header('Cache-Control', 'private, no-store')
     const page = await listTriggerDeliveryHistory(deps.prisma, readable.scope, query)
+    if (!page) {
+      sendApiError(reply, 404, 'TRIGGER_NOT_FOUND', 'Trigger not found')
+      return reply
+    }
     return createApiResponse(page.data, page.meta)
   })
 }

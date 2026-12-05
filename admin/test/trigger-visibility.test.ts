@@ -10,6 +10,7 @@ import {
 import {
   defaultTriggerVisibility,
   formTriggerVisibility,
+  isPrivateWebhookConversion,
   triggerVisibilityIsChosen,
 } from '../src/components/features/triggers/trigger-visibility'
 import type { AgentRecord, AgentTriggerRecord, ChannelRecord } from '../src/lib/api-client'
@@ -113,4 +114,25 @@ test('a row cached before the server said whose it is never changes hands by bei
   // The default for a schedule is private; an edit must not post that as a change.
   assert.equal(posted(state, SHARED, 'edit', cached), undefined)
   assert.equal(posted({ ...state, visibility: 'team' }, SHARED, 'edit', cached), 'team', 'unless the person picks')
+})
+
+test('a completed one-off can change visibility without adding another run time', () => {
+  const trigger = saved({ type: 'scheduled', done: true, enabled: false, status: 'paused', visibility: 'private' })
+  const state = getEditState(trigger, channels)
+  const result = buildSubmitPayload({ ...state, visibility: 'team' }, 'edit', trigger, undefined, SHARED)
+  assert.ok('payload' in result)
+  assert.equal(result.payload.visibility, 'team')
+  assert.equal(result.payload.nextRunAt, undefined)
+  assert.equal(result.payload.config, undefined)
+})
+
+test('a saved Sentry webhook remains fixed even when an older draft says generic', () => {
+  const trigger = saved({ type: 'webhook', config: { sentry: {} } })
+  const staleDraft = form({ triggerType: 'webhook', visibility: 'private' })
+  assert.equal(triggerVisibilityIsChosen(staleDraft, SHARED, trigger), false)
+  assert.equal(posted(staleDraft, SHARED, 'edit', trigger), undefined)
+  assert.equal(isPrivateWebhookConversion(trigger, 'private'), false)
+  const generic = saved({ type: 'webhook' })
+  assert.equal(isPrivateWebhookConversion(generic, 'private'), true)
+  assert.equal(isPrivateWebhookConversion(generic, 'team'), false)
 })

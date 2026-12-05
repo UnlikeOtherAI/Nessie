@@ -251,7 +251,7 @@
       "Priprema ništa ne šalje. Izlazno sanduče može čitati svako u timu, ali njegove poruke može slati samo osoba koja može odgovarati na tom kanalu.",
       "Istraživanje agenta radi na njegovom modelu i troši kredite vašeg tima, osim ako se njegov model ne izvršava na vašem računaru: pogledajte <localModels>AI modeli na vašim računarima</localModels>.",
       "Poruke Izlaznog sandučeta su za po jednu osobu. Da pošaljete istu poruku cijelom spisku, koristite seriju kontaktiranja: pogledajte <outreach>Kontaktiranje i Izlazno sanduče</outreach>.",
-      "Agent čita Izlazno sanduče svojih kanala u svim spiskovima, uključujući šta je poslano, je li stiglo i je li kupac odgovorio. Njegov planirani rad može čitati i Klijente, pa sedmični pregled ne treba nikoga uz sebe. Zapisi klijenata u planiranom radu čitaju se kao osoba koja je napravila raspored.",
+      "Agent čita Izlazno sanduče svojih kanala u svim spiskovima, uključujući šta je poslano, je li stiglo i je li kupac odgovorio. Za sedmični pregled evidencije klijenata koristite privatni raspored. Njegov vlasnik mora imati pristup evidenciji i odobriti zadatak i mjesto gdje će agent objaviti rezultat.",
       "Izlazno sanduče sadrži e-poštu i tekstualne poruke. Prva poruka firmi na Facebooku ili Instagramu umjesto toga odlazi iz preglednika tima, dok ste s agentom u razgovoru projekta. Agent vam pokazuje nalog i tačne riječi te šalje tek kad pristanete. Nessie vas prije slanja ne pita ponovo, zato pročitajte riječi prije nego pristanete. Šalje jednu po jednu poruku, nikad skupno niti po rasporedu. Preglednik tima treba dozvolu vlasnika ili administratora: pogledajte <browsers>Agenti s pregledačima</browsers>."
     ]
   }

@@ -13,7 +13,7 @@ try {
   for (const viewport of VIEWPORTS) {
     const { page, dialog, context, errors } = await openDialog(browser, viewport.options, 'sentry')
     await dialog.locator('#trigger-name').fill('Sentry issues')
-    await dialog.getByText('Webhook', { exact: true }).click()
+    await dialog.getByRole('group', { name: 'Trigger type' }).locator('input[type="radio"][value="webhook"]').check()
     await dialog.locator('#webhook-source').selectOption('sentry')
     assert.equal(await dialog.locator('#sentry-webhook-mode').inputValue(), 'new_issues')
     await dialog.locator('#sentry-webhook-mode').selectOption('every_event')
@@ -50,6 +50,8 @@ try {
 
     const edited = await openPage(browser, viewport.options, 'sentry-edit')
     await edited.page.locator('#sentry-webhook-secret').waitFor()
+    assert.ok(await edited.page.locator('#webhook-source').isDisabled())
+    assert.equal(await edited.page.getByTestId('trigger-visibility').count(), 0)
     assert.equal(await edited.page.locator('#sentry-webhook-secret').inputValue(), '')
     assert.ok((await edited.page.locator('#sentry-webhook-endpoint').inputValue()).endsWith('/60000000-0000-4000-8000-000000000050/webhook'))
     await edited.page.locator('#sentry-webhook-secret').fill('replacement-client-secret')

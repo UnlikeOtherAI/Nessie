@@ -8,14 +8,15 @@ things at once, and they never come apart:
 
 | | Private | Team-wide |
 | --- | --- | --- |
-| Who reads, changes, fires and deletes it | Its owner alone. An organisation owner or admin does not see it. | Everybody who could before: whoever reaches its agent, under the role gates the Triggers routes already have. |
-| Who its automatic runs act as | Its owner (`effectiveUserId`) on every type that can run automatically. | The agent itself. Nobody is the effective user. |
-| What the agent can reach in such a run | What the owner can reach: their files, their connected accounts, the rooms they are in. Checked live at every fire. | What the agent can reach in the team: the documents of the channels it is bound to, organisation-wide spaces, its own documents home and explicit grants. Never one person's private files. |
-| Who pays | The owner. | The person who armed it (`authorizerOrigin`), as its payer only. |
+| Who can see it | Its owner, subject to the surface's role and team gates. | Readers admitted by that trigger's existing role and team gates. The Admin inventory and an ordinary agent's trigger list require an organisation owner or admin. |
+| Who its automatic runs act as | Its owner (`effectiveUserId`). | The agent. Sentry webhooks and workflow triggers use the authority described below. |
+| What the agent can reach in such a run | The owner's access is the starting point. Agent tool policy, grants, provider scopes, live authority and destination disclosure rules still apply. | The agent's access in the selected team, including the documents of channels it is bound to, organisation-wide spaces in its scope, its own documents home and explicit grants. |
+| Who pays for an ordinary agent schedule | Its owner. | The person who armed it (`authorizerOrigin`). |
 
-This is what a person means by "inherit permissions": a private trigger lends
-the agent its owner's access on scheduled, webhook and other unattended runs; a
-team-wide one never does.
+A private trigger's owner is the only person eligible to manage or fire it.
+The existing action gates still apply. Team-wide triggers keep their existing
+action gates, including target access and agent invocation policy for a manual
+fire.
 
 ## The answer is derived, not stored
 
@@ -26,10 +27,10 @@ by a client (`trigger-config-identity.ts`). There is no `visibility` column.
 - A second stored fact could disagree with the identity a fire really uses. A
   trigger that reads as team-wide while running as somebody is the failure this
   standard exists to prevent, so the two cannot be told apart by construction.
-- Nothing is migrated. A schedule saved before this existed already carries its
-  creator, so it reads as theirs at once.
+- Existing trigger visibility is derived from the saved identity. A schedule
+  that already carries its creator reads as theirs at once.
 
-The rule is written twice in `packages/team-admin/src/trigger-visibility.ts`,
+The rule is written twice in `packages/db/src/trigger-visibility.ts`,
 once for a row in hand (`triggerVisibilityOf`, `privateTriggerOwnerOf`,
 `isTriggerVisibleTo`) and once for the database (`teamTriggerWhere`,
 `visibleTriggerWhere`), because a list filters on the server. The database arm
@@ -55,18 +56,18 @@ fails closed (`resolveTriggerExecutionOrigin`).
 other one is refused on `visibility` with a sentence, never silently changed.
 
 - **A person chooses** on a shared agent, for `manual`, `scheduled`,
-  `interval`, `webhook` and an open `event`.
-- **Left out**, a schedule or an interval is private and anything woken from
-  outside is team-wide (`defaultTriggerVisibility`). That is what each did
-  before the choice existed, so no caller changes behaviour by saying nothing.
+  `interval`, a generic `webhook` and an open `event`.
+- **Left out**, a schedule or interval starts private. A generic webhook,
+  open event or manual trigger starts team-wide (`defaultTriggerVisibility`).
 - **Always private:** every trigger of the Personal Assistant, which acts for
   its person ([personal assistant tools](personal-assistant-tools.md)), and
   every chosen-type trigger of a private agent, which is its owner's alone
   ([agent ownership](agent-ownership.md)).
 - **Always team-wide:** `ticket_changed`, `document_changed`, a catalogue
-  event and a Sentry webhook. Each does the team's work as the agent, in its
-  own authority model ([ticket work](ticket-work.md),
+  event and a Sentry webhook. Ticket, document and catalogue triggers use
+  their own authority models ([ticket work](ticket-work.md),
   [document triggers](document-triggers.md), [internal events](internal-events.md)).
+  Sentry checks its authoriser's access to the destination project.
   The type decides before the agent does: a private agent's ticket trigger
   still runs as the agent.
 - **An email trigger** stays with the person whose mail it answers
@@ -80,12 +81,17 @@ for a team-wide one. `POST /api/agents/:agentId/triggers` takes
 `visibility`; the record every surface reads carries it.
 
 `PUT /api/triggers/:triggerId` with `visibility` changes whose the trigger is
-(`changeTriggerVisibility`). It moves the identity and nothing else.
+(`changeTriggerVisibility`). A visibility-only change preserves its timing
+and health state, including completed one-off schedules.
 
 - **Made private**, it carries the person who made it so, from their own live
   session. It becomes theirs and stops being read by anybody else. A schedule
   they take themself is stamped with their approval of its instructions and
   destination ([carried reads](clients-crm-records.md#reads)).
+- **A generic webhook made private** gets a new API key. For unsigned requests,
+  configure the new key on the intended sender. For signed requests, supply
+  a different `webhookSigningSecret` when saving and configure it on the
+  sender. The previous credentials stop working.
 - **Made team-wide**, it carries nobody. The person who made it so becomes its
   payer, and the approval of the person it carried goes with them.
 - Only its owner reaches a private trigger, so only its owner can give it to
@@ -93,6 +99,17 @@ for a team-wide one. `POST /api/agents/:agentId/triggers` takes
   which is what deleting it and making a private one would do.
 - The change needs a person: a token or an unattended agent is refused. It is
   audited as `trigger.updated` with the new `visibility`.
+
+Each delivery keeps the audience it had when it was recorded. Sharing a trigger
+keeps its earlier private payloads and run links visible only to their original
+owner, while that owner can still open the trigger. History, its counts, run
+activity and a replayed Run request all check that audience. Legacy receipts
+with a provable audience keep it. Receipts whose audience cannot be recovered
+stay hidden.
+
+Health alerts for a private trigger go only to its owner, including on a shared
+agent. Delivery and the bell recheck who may read the trigger. A queued alert
+from before an ownership change expires with that authorization.
 
 ## Firing
 
@@ -109,18 +126,28 @@ Every unattended fire builds its identity in one place,
   automation; if not, the schedule moves to `needs_reauthorization` rather than
   queueing a run each occurrence that can never start. **Reauthorize**
   refreshes the payer. The person who armed it does that themself; an
-  organisation owner or admin takes it over.
+  organisation owner or admin in the same team uses **Reauthorize** on the
+  trigger's detail page, then **Take over and reauthorize** when prompted.
+  That changes who authorises and pays for the schedule. Its automatic runs
+  continue using the agent's access.
 - **Team-wide webhook and event:** hosted dispatch checks the payer's standing
   before queueing. Run startup verifies that standing again through
   `prepareConfiguredMachineAuthority`.
-- **A press of Run** (`POST /api/triggers/:triggerId/fire`) is a person's own
+- An open event uses its original acceptance time. A visibility change
+  disqualifies events already queued for that trigger. Each matching trigger
+  gets the event's own receipt key, including events published without a caller
+  key, and a terminal failure in one match leaves the other matches eligible.
+- **A press of Run now** (`POST /api/triggers/:triggerId/fire`) is a person's own
   live act and runs as the person who pressed it. Only the owner can press a
   private trigger's.
 
-A team-wide schedule carries nobody, so it does not read client records, which
-are read as the person a run carries
-([Clients reads](clients-crm-records.md#reads)). A schedule that needs them is
-private.
+When the conversation is busy, each trigger delivery waits its turn and runs
+with its own kickoff, delivery and captured authority. Consecutive ordinary
+conversation turns still drain together in arrival order.
+
+Scheduled reads of client records require a private schedule, its owner's
+approval of the current work and destination, and the existing Clients access
+rules ([Clients reads](clients-crm-records.md#reads)).
 
 ## Where it shows
 
@@ -136,11 +163,14 @@ private.
   `isAgentTriggerAccessibleToActor` and `triggerIndexWhere` compose
   `visibleTriggerWhere` with the viewer. A caller that names no viewer reads
   the team's alone, so a forgotten argument fails closed.
-- **Agent tools:** `agent_trigger_create` and `agent_trigger_update` take
-  `visibility`; `agent_trigger_list` shows it and lists only the team's and
-  the asking person's own; update and delete answer somebody else's private
-  trigger as not found. `schedule_task` is unchanged: what it creates carries
-  the person who asked, so it is theirs.
+- **Agent tools:** In a shared conversation, list and change team-wide triggers.
+  Open your private conversation with Agent Designer to manage your private
+  triggers or to change who an eligible trigger belongs to. Creation and changes
+  of scope need your own live turn. Create, list and update show the saved scope
+  and a link to the trigger. `schedule_task` still creates a task for the person
+  who asked.
+- **MCP:** Trigger records carry their saved `visibility` and a link to their
+  page. Open that page in Nessie to change the visibility of an existing trigger.
 - **Agent packages and the Agent Store** carry the team's schedules and the
   downloader's or publisher's own, never another person's
   ([agent templates](agent-templates.md), [Agent Store](agent-store.md)).
@@ -149,14 +179,20 @@ A dashboard's schedules are the exception this standard leaves alone: they are
 shown with their dashboard to whoever may view it
 ([dashboard authoring](../dashboard-designer.md)).
 
+Admin › Security shows the team's trigger activity in the audit list, entry
+pages, totals and CSV. An entry about a private trigger stays out of those
+views, including a change between private and team-wide. An older entry can
+appear when its trigger is known to be team-wide. The integrity check still
+verifies every signed entry in the organisation, including private activity.
+
 ## What changed for triggers that already existed
 
 A schedule or interval created by a person carries them, so it is now private.
-Only its creator sees it on the Schedules and triggers page, on the agent and
-through the agent tools, where every organisation owner or admin who reached
-the agent saw it before. Its runs are unchanged. Its creator makes it team-wide
-in its editor when it is the team's routine. Webhook, event, manual, ticket and
-document triggers are unchanged.
+Its creator can see it through the surfaces they already have permission to
+use, including the agent tools and the Admin lists for owners and admins.
+Its runs continue as that person. An owner who can edit it can make it
+team-wide for a team routine. Webhook, event, manual, ticket and document
+triggers keep their existing classifications.
 
 ## Tests that hold these rules
 
@@ -171,6 +207,14 @@ a migrated `DATABASE_URL` exported:
   identity the queued run carries, and what a change of visibility moves.
 - `worker/src/control/trigger-identity.test.ts`: the execution origin of a
   private trigger of each type and of a team-wide schedule.
+- `worker/test/db/trigger-resource-permissions.test.ts`: scheduler, webhook and
+  open-event runs read a shared document and check a private stored file
+  against the queued identity and current grant. The busy-thread case checks
+  FIFO delivery and ordinary conversation batching.
+- `worker/test/db/designer-agent-placement.test.ts`: live visibility changes
+  in Agent Designer and private trigger filtering in a shared project room.
+- `api/test/mcp-agent-edit-tools.test.ts`: MCP visibility refusal, schema
+  discovery and structured trigger receipts.
 - `admin/test/trigger-visibility.test.ts`: when the editor asks and what it
   posts.
 

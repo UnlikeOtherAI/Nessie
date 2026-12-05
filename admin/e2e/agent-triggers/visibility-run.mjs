@@ -26,10 +26,12 @@ import { SHOTS, VIEWPORTS, assertNoSidewaysScroll, openDialog, openPage, posted,
 
 const AGENT_ID = '60000000-0000-4000-8000-000000000001'
 const TEAM_TRIGGER = '60000000-0000-4000-8000-000000000801'
+const SIGNED_TRIGGER = '60000000-0000-4000-8000-000000000803'
+const DONE_TRIGGER = '60000000-0000-4000-8000-000000000804'
 const PRIVATE_HELP = 'Only you see this trigger. It runs as you, so the agent can use the files and connected '
   + 'accounts you can.'
-const TEAM_HELP = 'Everyone who can use this agent sees this trigger. Automatic runs use the agent’s access in '
-  + 'this team. When you press Run, it uses your access.'
+const TEAM_HELP = 'Organisation owners and admins with access to this agent can see this trigger. '
+  + 'Automatic runs use the agent’s access in this team. If you press Run now, the run uses your access.'
 
 const choice = (dialog) => dialog.getByRole('radiogroup', { name: 'Who it is for' })
 // A type card is one radio laid over its label, so the radio is what takes the press.
@@ -45,6 +47,25 @@ const assertPicked = async (dialog, name, label) => {
 const createTrigger = async (dialog) => {
   await dialog.getByRole('button', { name: 'Create trigger', exact: true }).click()
   await dialog.waitFor({ state: 'detached' })
+}
+
+const closeEditor = async (dialog) => {
+  await dialog.getByRole('button', { name: 'Close', exact: true }).last().click()
+  await dialog.waitFor({ state: 'detached' })
+}
+
+const savedEdits = async (page, id, count) => {
+  const path = `/api/triggers/${id}`
+  await page.waitForFunction(({ path, count }) => window.__agentTriggersFixture.posted
+    .filter(row => row.path === path).length >= count, { path, count })
+  return (await posted(page)).filter(row => row.path === path).map(row => row.body)
+}
+
+const headerAction = async (page, label) => {
+  const action = page.getByRole('button', { name: label, exact: true })
+  if (await action.isVisible()) return action.click()
+  await page.getByRole('button', { name: 'More page actions' }).click()
+  return page.getByRole('menuitem', { name: label, exact: true }).click()
 }
 
 const create = async (browser, { name, options }) => {
@@ -120,24 +141,98 @@ const panel = async (browser, { name, options }) => {
   const dialog = page.getByRole('dialog', { name: 'Edit trigger', exact: true })
   await choice(dialog).waitFor()
   await assertPicked(dialog, 'Team-wide', `${name} saved trigger`)
-  await option(dialog, 'Private').click()
-  await page.waitForFunction((path) => window.__agentTriggersFixture.posted.some((row) => row.path === path),
-    `/api/triggers/${TEAM_TRIGGER}`)
-  const save = (await posted(page)).find((row) => row.path === `/api/triggers/${TEAM_TRIGGER}`)
-  assert.equal(save.body.visibility, 'private', `${name}: the edit posts the change`)
-  assert.equal(save.body.name, 'Deploy finished', `${name}: nothing else about it moved`)
+  const help = dialog.getByText(TEAM_HELP, { exact: true })
+  assert.ok(await help.getAttribute('id'))
+  assert.equal(await choice(dialog).getAttribute('aria-describedby'), await help.getAttribute('id'))
+  assert.equal(await help.getAttribute('aria-live'), 'polite')
+  await option(dialog, 'Team-wide').focus()
+  await page.keyboard.press('ArrowLeft')
+  assert.equal(await option(dialog, 'Private').evaluate(node => node === document.activeElement), true)
+  const [save] = await savedEdits(page, TEAM_TRIGGER, 1)
+  assert.equal(save.visibility, 'private', `${name}: the edit posts the change`)
+  assert.equal(save.enabled, undefined, `${name}: changing visibility leaves trigger health alone`)
   await assertPicked(dialog, 'Private', `${name} saved trigger after the change`)
+  const reconnect = dialog.getByTestId('webhook-private-reconnect')
+  await reconnect.filter({ hasText: /new API key/i }).waitFor()
+  await dialog.getByTestId('trigger-webhook-advanced').locator('summary').click()
+  assert.equal(await dialog.locator('#trigger-webhook-api-key').inputValue(), 'fixture-private-key')
   await settled(page)
   await page.screenshot({ path: resolve(SHOTS, `visibility-edit-${width}.png`) })
   await option(dialog, 'Team-wide').click()
-  await page.waitForFunction(
-    (path) => window.__agentTriggersFixture.posted.filter((row) => row.path === path).length >= 2,
-    `/api/triggers/${TEAM_TRIGGER}`,
-  )
-  const saves = (await posted(page)).filter((row) => row.path === `/api/triggers/${TEAM_TRIGGER}`)
-  assert.equal(saves[1].body.visibility, 'team', `${name}: the same editor can restore team-wide visibility`)
+  const [, restored] = await savedEdits(page, TEAM_TRIGGER, 2)
+  assert.equal(restored.visibility, 'team', `${name}: the same editor can restore team-wide visibility`)
   await assertPicked(dialog, 'Team-wide', `${name} saved trigger after restoring team-wide`)
+  await reconnect.waitFor({ state: 'detached' })
+  await option(dialog, 'Private').click()
+  await reconnect.waitFor()
+  await closeEditor(dialog)
+  await teams.getByText('Private', { exact: true }).waitFor()
+  await teams.getByRole('button', { name: 'Edit', exact: true }).click()
+  await assertPicked(dialog, 'Private', `${name} reopened trigger`)
+  await closeEditor(dialog)
+  await teams.getByRole('link', { name: 'Deploy finished' }).click()
+  await page.getByText('fixture-private-key', { exact: true }).waitFor()
+  await headerAction(page, 'Delete trigger')
+  const confirm = page.getByRole('dialog', { name: 'Delete this trigger?' })
+  await confirm.getByRole('button', { name: 'Delete trigger', exact: true }).click()
+  await mine.waitFor()
+  assert.equal(await teams.count(), 0, `${name}: a deleted private trigger is gone from the list`)
   assert.deepEqual(errors, [], `${name} panel: no page errors`)
+  await context.close()
+}
+
+const signed = async (browser, { name, options }) => {
+  const { context, errors, page } = await openPage(browser, options, 'visibility')
+  const row = page.getByTestId('agent-trigger-row').filter({ hasText: 'Signed delivery' })
+  await row.getByText('Needs attention', { exact: true }).waitFor()
+  await row.getByRole('button', { name: 'Edit', exact: true }).click()
+  const dialog = page.getByRole('dialog', { name: 'Edit trigger', exact: true })
+  await option(dialog, 'Private').click()
+  const secret = dialog.locator('#trigger-private-signing-secret')
+  const submit = dialog.getByRole('button', { name: 'Save', exact: true })
+  assert.equal(await secret.getAttribute('type'), 'password')
+  assert.ok(await submit.isDisabled())
+  await settled(page)
+  assert.equal((await posted(page)).length, 0, `${name}: choosing Private awaits the replacement secret`)
+  await secret.fill('fixture-original-signature')
+  await submit.click()
+  await dialog.getByRole('alert').filter({ hasText: /different signing secret/i }).waitFor()
+  await secret.fill('fixture-replacement-signature')
+  await submit.click()
+  const [, saved] = await savedEdits(page, SIGNED_TRIGGER, 2)
+  assert.equal(saved.visibility, 'private')
+  assert.equal(saved.webhookSigningSecret, 'fixture-replacement-signature')
+  assert.equal(saved.enabled, undefined)
+  await dialog.getByTestId('webhook-private-reconnect').filter({ hasText: /new signing secret/i }).waitFor()
+  assert.equal(await dialog.locator('#trigger-webhook-api-key').count(), 0,
+    `${name}: signed webhooks have no bearer UI`)
+  await closeEditor(dialog)
+  await row.getByText('Needs attention', { exact: true }).waitFor()
+  await row.getByText('Private', { exact: true }).waitFor()
+  assert.deepEqual(errors, [], `${name} signed: no page errors`)
+  await context.close()
+}
+
+const completed = async (browser, { name, options }) => {
+  const { context, errors, page } = await openPage(browser, options, 'visibility')
+  const table = page.getByTestId('agent-done-schedules')
+  const mine = table.getByRole('row').filter({ hasText: 'Finished private reminder' })
+  const team = table.getByRole('row').filter({ hasText: 'Finished team reminder' })
+  await mine.getByText('Private', { exact: true }).waitFor()
+  await team.waitFor()
+  assert.equal(await team.getByText('Private', { exact: true }).count(), 0)
+  await mine.getByRole('button', { name: /Finished private reminder/ }).click()
+  await page.getByRole('heading', { name: 'Finished private reminder' }).waitFor()
+  await headerAction(page, 'Edit')
+  const dialog = page.getByRole('dialog', { name: 'Edit trigger', exact: true })
+  await option(dialog, 'Team-wide').click()
+  const [saved] = await savedEdits(page, DONE_TRIGGER, 1)
+  assert.equal(saved.visibility, 'team')
+  assert.equal(saved.nextRunAt, undefined, `${name}: a converted one-off stays completed`)
+  assert.equal(saved.enabled, undefined)
+  await closeEditor(dialog)
+  await page.getByText('Done', { exact: true }).waitFor()
+  assert.deepEqual(errors, [], `${name} completed: no page errors`)
   await context.close()
 }
 
@@ -151,6 +246,8 @@ try {
     await notAsked(browser, viewport, 'pa', 'the Personal Assistant')
     await notAsked(browser, viewport, 'agent&private=1', 'a private agent')
     await panel(browser, viewport)
+    await signed(browser, viewport)
+    await completed(browser, viewport)
   }
   console.log(`trigger visibility: ${VIEWPORTS.length} widths passed; screenshots in ${SHOTS}`)
 } finally {

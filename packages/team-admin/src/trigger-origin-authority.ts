@@ -8,7 +8,11 @@ export const verifyTriggerLaunchOrigin = async (
   actor: AuthorizedActionContext | undefined,
 ): Promise<boolean> => {
   const team = await prisma.team.findFirst({ where: { id: origin.teamId,
-    ...(origin.projectId ? { projectId: origin.projectId } : {}),
+    ...(origin.projectId ? { OR: [
+      { projects: { some: { id: origin.projectId, organizationId: origin.organizationId, deletedAt: null } } },
+      // Older projects have no teamId and are linked by the team's anchor instead.
+      { project: { id: origin.projectId, teamId: null, deletedAt: null } },
+    ] } : {}),
     project: { organizationId: origin.organizationId } }, select: { externalOrgId: true, externalTeamId: true,
     project: { select: { organization: { select: { externalOrgId: true } } } } } })
   if (!team) return false

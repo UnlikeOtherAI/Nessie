@@ -219,6 +219,7 @@ export const AgentTriggerPanel = ({
   // Paging past the first page means done schedules exist, whatever this page holds.
   const hasDone = doneRows.length > 0 || (!dashboardId && (done.page > 0 || done.query.isError))
   const readOnly = Boolean(dashboardId) || !isOrganizationAdmin
+  const marksPrivate = !dashboardId && agent.agentKind !== 'personal_assistant' && agent.visibility !== 'private'
   const groups = groupTriggers(live)
   if (hasDone && !groups.some(group => group.key === 'time')) {
     groups.unshift({ key: 'time', triggers: [] })
@@ -321,8 +322,7 @@ export const AgentTriggerPanel = ({
                     activity={findTriggerActivity(activity, trigger.id)}
                     agentName={displayName}
                     key={trigger.id}
-                    marksPrivate={!dashboardId && agent.agentKind !== 'personal_assistant'
-                      && agent.visibility !== 'private'}
+                    marksPrivate={marksPrivate}
                     trigger={trigger}
                     readOnly={readOnly}
                   />
@@ -336,7 +336,7 @@ export const AgentTriggerPanel = ({
                     loadingLabel={emailText('emailReceived.loading')}>{() => null}</QueryState>
                 ) : (
                   <AgentDoneSchedules loading={!dashboardId && done.query.isLoading}
-                    openable={!readOnly} rows={doneRows} />
+                    marksPrivate={marksPrivate} openable={!readOnly} rows={doneRows} />
                 )}
                 {!dashboardId && !doneList ? <DoneSchedulesPager list={done} /> : null}
               </div>

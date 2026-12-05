@@ -106,6 +106,8 @@ test('recordEmptyFireSkip persists a skipped delivery', async () => {
 
   await recordEmptyFireSkip(prisma, {
     dedupeKey: 'scheduled:one',
+    launchRevision: LAUNCH_REVISION,
+    visibilityRevision: null,
     payload: { reason: 'empty_work_source' },
     source: 'scheduler',
     triggerId: TRIGGER_ID,
@@ -132,6 +134,8 @@ test('recordEmptyFireSkip swallows a duplicate-fire conflict', async () => {
   await assert.doesNotReject(
     recordEmptyFireSkip(prisma, {
       dedupeKey: 'scheduled:one',
+      launchRevision: LAUNCH_REVISION,
+      visibilityRevision: null,
       payload: {},
       source: 'scheduler',
       triggerId: TRIGGER_ID,
@@ -151,6 +155,8 @@ test('recordEmptyFireSkip rethrows non-conflict errors', async () => {
   await assert.rejects(
     recordEmptyFireSkip(prisma, {
       dedupeKey: 'scheduled:one',
+      launchRevision: LAUNCH_REVISION,
+      visibilityRevision: null,
       payload: {},
       source: 'scheduler',
       triggerId: TRIGGER_ID,
@@ -175,6 +181,7 @@ const makeSweepPrisma = (opts: {
   agentBound?: boolean
   config: Record<string, unknown>
   createdAt?: Date
+  currentLaunchRevision?: string
   lastFiredAt?: Date | null
   messageCount: number
 }): { calls: SweepCalls; prisma: PrismaClient } => {
@@ -194,16 +201,18 @@ const makeSweepPrisma = (opts: {
   let admittedRunId: string | undefined
 
   const tx = {
+    channel: { findFirst: async () => ({ projectId: null, teamId: null, systemChannelType: null }) },
     agentTicketWork: { findMany: async () => [] },
     executorStandingPolicy: { findMany: async () => [] },
     agentTriggerDelivery: {
-      create: async ({ data }: { data: { triggerId: string } }) => {
+      create: async ({ data }: { data: { triggerId: string; status: string } }) => {
+        if (data.status === 'skipped') calls.skippedDeliveries.push(data)
         deliveredTriggerId = data.triggerId
         return { id: DELIVERY_ID }
       },
       update: async () => ({}),
     },
-    agentTrigger: { update: async () => ({}) },
+    agentTrigger: { update: async () => ({}), count: async () => 1 },
     message: { create: async () => ({ id: MESSAGE_ID }) },
     run: {
       create: async ({ data }: { data: Prisma.RunUncheckedCreateInput }) => {
@@ -220,8 +229,23 @@ const makeSweepPrisma = (opts: {
     $queryRaw: async (query: { strings?: string[]; values?: unknown[] }) => {
       const sql = query.strings?.join('') ?? ''
       const values = query.values ?? []
-      if (sql.includes('FROM agent_triggers') && sql.includes('launch_revision')) {
-        return values[0] === TRIGGER_ID && values[1] === LAUNCH_REVISION ? [{ id: TRIGGER_ID }] : []
+      if (sql.includes('FROM agent_triggers') && sql.includes('launch_revision') && !sql.includes('config IS NOT DISTINCT')) {
+        const currentRevision = opts.currentLaunchRevision ?? LAUNCH_REVISION
+        return values[0] === TRIGGER_ID && values[1] === currentRevision ? [{ id: TRIGGER_ID }] : []
+      }
+      if (sql.includes('SELECT id FROM agent_triggers')) {
+        const [id, revision, type, agentId, channelId, threadId, config, , claimId, nextRunAt] = values
+        return id === TRIGGER_ID && revision === (opts.currentLaunchRevision ?? LAUNCH_REVISION)
+          && type === 'scheduled' && agentId === AGENT_ID
+          && channelId === CHANNEL_ID && threadId === THREAD_ID && config === JSON.stringify(opts.config)
+          && claimId === CLAIM_ID && nextRunAt === NEXT_RUN_AT ? [{ id: TRIGGER_ID }] : []
+      }
+      if (sql.includes('FROM threads t')) {
+        return values[0] === AGENT_ID && values[1] === THREAD_ID && values[2] === CHANNEL_ID
+          && values[3] === ORGANIZATION_ID ? [{ hosted: false }] : []
+      }
+      if (sql.includes('FROM agent_bindings')) {
+        return opts.agentBound !== false && values[0] === AGENT_ID && values[1] === CHANNEL_ID ? [{ id: 'binding' }] : []
       }
       if (sql.includes('AS "taskSetParentCurrent"')) {
         const [runId, agentId, threadId] = values.slice(-3)
@@ -234,13 +258,14 @@ const makeSweepPrisma = (opts: {
       if (sql.includes('INSERT INTO independent_run_admission_receipts')) {
         return values.includes(admittedRunId) && admittedRunId ? [{ run_id: admittedRunId }] : []
       }
-      if (query.strings?.join('').includes('SELECT r.authorization_origin')) {
+      if (sql.includes('SELECT r.authorization_origin')) {
         return [{ authorization_origin: authorizationOrigin, external_org_id: null,
           organization_id: ORGANIZATION_ID, team_id: null, project_id: null,
           agent_id: AGENT_ID, thread_id: THREAD_ID }]
       }
-      if (query.strings?.join('').includes('default_run_credit_cap')) return [{ default_run_credit_cap: null }]
-      const healthReason = query.values?.find((value) =>
+      if (sql.includes('default_run_credit_cap')) return [{ default_run_credit_cap: null }]
+      assert.match(sql, /UPDATE "agent_triggers"/)
+      const healthReason = values.find((value) =>
         value === 'agent_channel_access_lost' || value === 'channel_access_lost')
       if (typeof healthReason === 'string') calls.healthReasons.push(healthReason)
       return [{ healthRevision: 1 }]
@@ -348,8 +373,9 @@ const makeSweepPrisma = (opts: {
 }
 
 test('empty opted-in schedule records a skip and never attempts a run', async () => {
+  const visibilityRevision = '56eb9df9-b16a-4469-8198-8fe939dcad5d'
   const { calls, prisma } = makeSweepPrisma({
-    config: { createdViaTool: true, cron: '0 9 * * *', skipWhenEmpty: true },
+    config: { createdViaTool: true, cron: '0 9 * * *', skipWhenEmpty: true, visibilityRevision },
     messageCount: 0,
   })
 
@@ -359,6 +385,8 @@ test('empty opted-in schedule records a skip and never attempts a run', async ()
   assert.equal(calls.skippedDeliveries.length, 1)
   assert.equal(calls.skippedDeliveries[0]?.['status'], 'skipped')
   assert.equal(calls.skippedDeliveries[0]?.['source'], 'scheduler')
+  assert.equal(calls.skippedDeliveries[0]?.['launchRevision'], LAUNCH_REVISION)
+  assert.equal(calls.skippedDeliveries[0]?.['visibilityRevision'], visibilityRevision)
   // Admission is deliberately checked before the empty-work optimisation.
   assert.equal(calls.threadLookups, 1)
   // The schedule still advances so the next fire is scheduled.
@@ -391,6 +419,21 @@ test('schedule without skipWhenEmpty always runs and never counts work', async (
   assert.equal(calls.skippedDeliveries.length, 0)
   assert.equal(calls.threadLookups, 2)
   assert.equal(calls.runEnqueues, 1)
+})
+
+test('a scheduler claim cannot enqueue once its launch generation changes', async () => {
+  const { calls, prisma } = makeSweepPrisma({
+    config: { createdViaTool: true, cron: '0 9 * * *' },
+    currentLaunchRevision: '00000000000000000002',
+    messageCount: 0,
+  })
+
+  await sweepDueScheduledTriggers(prisma, { limit: 10 })
+
+  assert.equal(calls.runEnqueues, 0)
+  assert.equal(calls.failedDeliveries.length, 0)
+  assert.equal(calls.skippedDeliveries.length, 0)
+  assert.equal(calls.finalizeCalls, 1)
 })
 
 test('a quiet schedule still stops when its agent left the channel', async () => {

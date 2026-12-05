@@ -34,7 +34,13 @@ export type TriggerHealthTransition = {
 
 export const recordTriggerHealthFailureInTransaction = async (
   tx: Prisma.TransactionClient,
-  input: { error: ClassifiedTriggerHealthError; triggerId: string; onlyActive?: boolean; launchRevision?: string },
+  input: {
+    error: ClassifiedTriggerHealthError
+    triggerId: string
+    onlyActive?: boolean
+    expectedConfig?: unknown
+    launchRevision?: string
+  },
 ): Promise<TriggerHealthTransition | null> => {
   const status: TriggerHealthStatus = input.error.isReauthorizable ? 'needs_reauthorization' : 'error'
   // One conditional statement, not a read followed by a write: the revision
@@ -42,7 +48,7 @@ export const recordTriggerHealthFailureInTransaction = async (
   // so a trigger that keeps failing the same way alerts once, and two
   // concurrent failures of one trigger produce one transition.
   // `IS DISTINCT FROM` because `health_reason` is nullable.
-  const rows = await tx.$queryRaw<Array<{ healthRevision: number }>>(
+  const rows = await tx.$queryRaw<Array<{ healthRevision: number; visibilityRevision: string | null }>>(
     Prisma.sql`
       UPDATE "agent_triggers"
       SET
@@ -52,19 +58,22 @@ export const recordTriggerHealthFailureInTransaction = async (
         "health_revision" = "health_revision" + 1,
         "status" = ${status}::"AgentTriggerStatus"
       WHERE "id" = ${input.triggerId}::uuid
-        ${input.launchRevision ? Prisma.sql`AND "launch_revision" = ${input.launchRevision}` : Prisma.empty}
+        ${input.expectedConfig === undefined ? Prisma.empty
+          : Prisma.sql`AND "config" = ${JSON.stringify(input.expectedConfig)}::jsonb`}
+        ${input.launchRevision === undefined ? Prisma.empty
+          : Prisma.sql`AND "launch_revision" = ${input.launchRevision}`}
         AND (${input.onlyActive !== true} OR ("enabled" = true AND "status" = 'active'::"AgentTriggerStatus"))
         AND (
           "status" <> ${status}::"AgentTriggerStatus"
           OR "health_reason" IS DISTINCT FROM ${input.error.reason}
         )
-      RETURNING "health_revision" AS "healthRevision"
+      RETURNING "health_revision" AS "healthRevision", "config"->>'visibilityRevision' AS "visibilityRevision"
     `,
   )
-  // The trigger is off now, so its ticket work ends with it, in this same
-  // write — the rule a person's pause follows.
-  const healthRevision = rows[0]?.healthRevision
-  if (healthRevision === undefined) return null
+  const transition = rows[0]
+  if (!transition) return null
+  const { healthRevision, visibilityRevision } = transition
+  // Only the transition that stopped the trigger can end its ticket work.
   await endTicketWorkForTrigger(tx, { triggerId: input.triggerId })
 
   await enqueueQueueJob(tx, {
@@ -74,6 +83,7 @@ export const recordTriggerHealthFailureInTransaction = async (
     idempotencyKey: `trigger-health:${input.triggerId}:${healthRevision}`,
     payload: {
       healthRevision,
+      ...(visibilityRevision == null ? {} : { visibilityRevision }),
       reason: input.error.reason,
       status,
       triggerId: input.triggerId,

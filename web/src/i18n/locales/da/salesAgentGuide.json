@@ -251,7 +251,7 @@
       "Forberedelse sender intet. Alle i teamet kan læse Udbakken, men kun en person, der kan svare på den kanal, kan sende dens beskeder.",
       "Agentens research kører på dens model og bruger dit teams credits, medmindre dens model kører på en af dine computere: se <localModels>AI-modeller på dine egne computere</localModels>.",
       "Udbakkebeskeder er til én person hver. For at sende den samme besked til en hel liste, brug en outreach-batch: se <outreach>Outreach og udbakken</outreach>.",
-      "Agenten læser Udbakken for sine kanaler i hver liste, også hvad der blev sendt, om det nåede frem, og om kunden skrev tilbage. Dens planlagte arbejde kan også læse Clients, så en ugentlig gennemgang kræver, at ingen er til stede. Kundeposter læses i planlagt arbejde som den person, der oprettede tidsplanen.",
+      "Agenten læser Udbakken for sine kanaler i hver liste, også hvad der blev sendt, om det nåede frem, og om kunden skrev tilbage. Brug en privat plan til en ugentlig gennemgang af kundeoplysninger. Ejeren skal have adgang til oplysningerne og godkende opgaven og det sted, hvor agenten sender resultatet.",
       "Udbakken rummer mails og tekstbeskeder. En første besked til en virksomhed på Facebook eller Instagram går i stedet fra teamets browser, mens du er sammen med agenten i projektets samtale. Agenten viser dig kontoen og de præcise ord og sender først, når du siger ja. Nessie spørger ikke igen, før den sender, så læs ordene, før du siger ja. Den sender én besked ad gangen, aldrig i bulk eller efter en tidsplan. Teamets browser kræver en tilladelse fra en ejer eller administrator: se <browsers>Agenter med browsere</browsers>."
     ]
   }

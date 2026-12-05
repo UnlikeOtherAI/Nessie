@@ -42,15 +42,15 @@
   "detail": {
     "privateManualStart": "Avvio manuale privato",
     "privateManualStartDescription": "Solo tu puoi vedere questa ricevuta di avvio in questo team.",
-    "takeOverOwner": "Questa programmazione appartiene a un’altra persona. Prendine esplicitamente il controllo per eseguirla a tuo nome.",
-    "takeOverTeam": "Il team attivo è diverso da quello in cui è stata creata questa programmazione. Torna a quel team per autorizzarla di nuovo, oppure prendine il controllo qui.",
+    "takeOverOwner": "Un’altra persona ha autorizzato questo trigger. Subentra nell’autorizzazione per riattivarlo con i permessi dell’agente.",
+    "takeOverTeam": "Passa al team in cui è stato configurato questo trigger per autorizzarlo di nuovo.",
     "back": "Torna ai trigger",
     "trigger": "Trigger",
     "notFound": "Trigger non trovato. Potrebbe essere stato eliminato.",
     "loadFailed": "Impossibile caricare i trigger.",
-    "accessDenied": "Impossibile aprire questo trigger. Solo i proprietari e gli amministratori e chi lo ha configurato possono aprirlo.",
+    "accessDenied": "Impossibile aprire questo trigger. Potrebbe essere stato eliminato oppure potresti non avere accesso.",
     "loading": "Caricamento trigger…",
-    "reauthorizeFailed": "Impossibile autorizzare di nuovo questa programmazione.",
+    "reauthorizeFailed": "Impossibile autorizzare di nuovo questo trigger.",
     "fireFailed": "Impossibile attivare il trigger.",
     "deleteFailed": "Impossibile eliminare il trigger.",
     "deleteBlocked": "Questo trigger ha una cronologia delle consegne e non può essere eliminato. Mettilo in pausa.",
@@ -65,7 +65,7 @@
     "firing": "Attivazione…",
     "runNow": "Esegui ora",
     "readOnly": "Solo il proprietario o un amministratore dell’organizzazione può modificare questo trigger.",
-    "stopped": "Questa programmazione si è interrotta",
+    "stopped": "Questo trigger si è fermato",
     "takeOver": "Prendi il controllo e autorizza di nuovo",
     "fired": "Trigger attivato: l’esecuzione appare nelle consegne recenti qui sotto.",
     "ticketTriggerRemoved": "Trigger rimosso",
@@ -74,7 +74,8 @@
     "deleteTicketWarning": "L’automazione dei ticket si arresta e la cronologia del lavoro viene conservata.",
     "deleteWarning": "L’eliminazione è definitiva. Un trigger con cronologia delle consegne non può essere eliminato; mettilo in pausa.",
     "deleteTitle": "Eliminare questo trigger?",
-    "backToAutomations": "Torna alle automazioni"
+    "backToAutomations": "Torna alle automazioni",
+    "takeOverSentry": "Un’altra persona ha autorizzato questo webhook di Sentry. Subentra nell’autorizzazione per fargli usare i tuoi permessi nel progetto di destinazione."
   },
   "relative": {
     "soon": "tra meno di 1 min",
@@ -123,8 +124,8 @@
     "unassigned": "non assegnato"
   },
   "health": {
-    "uoaIdentityUnverifiable": "Questa pianificazione non riesce più a verificare l’identità UnlikeOtherAI con cui è stata creata, quindi si è fermata. Autorizzala di nuovo per riprenderla.",
-    "memberInactive": "La persona per cui viene eseguita questa pianificazione non è più un membro attivo dell’organizzazione, quindi la pianificazione si è fermata.",
+    "uoaIdentityUnverifiable": "Nessie non ha potuto verificare chi ha autorizzato questo trigger. Autorizzalo di nuovo per riattivarlo.",
+    "memberInactive": "La persona che ha autorizzato questo trigger non è più un membro attivo dell’organizzazione.",
     "teamUnreachable": "Il team in cui viene eseguita questa pianificazione non è più accessibile a quella persona, quindi la pianificazione si è fermata.",
     "channelAccessLost": "La persona per cui viene eseguita questa pianificazione non è più nel canale di destinazione. Aggiungila di nuovo, poi riprendi la pianificazione.",
     "agentChannelAccessLost": "L’agente non è più nel canale di destinazione. Aggiungilo di nuovo, poi riprendi la pianificazione.",
@@ -1103,9 +1104,15 @@
     "private": "Privato",
     "team": "Per tutto il team",
     "privateHelp": "Solo tu vedi questo trigger. Viene eseguito a tuo nome, quindi l’agente può usare i file e gli account collegati a cui hai accesso tu.",
-    "teamHelp": "Chiunque possa usare questo agente vede l’attivatore. Le esecuzioni automatiche usano i permessi dell’agente in questo team. Se premi Esegui, si applicano i tuoi permessi.",
+    "teamHelp": "I proprietari e gli amministratori dell’organizzazione con accesso all’agente vedono questo trigger. Le esecuzioni automatiche usano i permessi dell’agente in questo team. Se premi Esegui ora, si applicano i tuoi permessi.",
     "privateTitle": "Solo tu vedi questo trigger, che viene eseguito con il tuo accesso",
     "privateFact": "Privato. Lo vedi solo tu e viene eseguito con il tuo accesso ai file e agli account collegati.",
-    "teamFact": "Per tutto il team. Chiunque possa usare l’agente vede l’attivatore. Le esecuzioni automatiche usano i permessi dell’agente."
+    "teamFact": "Per tutto il team. Le esecuzioni automatiche usano i permessi dell’agente in questo team.",
+    "sentryFact": "Per tutto il team. Prima di creare ticket da Sentry, Nessie verifica che chi ha autorizzato il webhook abbia accesso al progetto di destinazione.",
+    "webhookReconnect": "Questo webhook è ora privato. Aggiorna l’integrazione con la nuova chiave API che trovi in Avanzate. La chiave precedente non funziona più.",
+    "webhookSignedReconnect": "Questo webhook è ora privato. Aggiorna l’integrazione con il nuovo segreto di firma. Il segreto precedente non funziona più.",
+    "webhookSigningSecret": "Nuovo segreto di firma",
+    "webhookSigningSecretHelp": "Inserisci un segreto di firma diverso di almeno 16 caratteri. Dopo aver salvato, impostalo nell’integrazione che invia gli eventi.",
+    "webhookSigningSecretReused": "Il nuovo segreto di firma deve essere diverso dal precedente."
   }
 }

@@ -5,7 +5,7 @@
     "items": [
       "<strong>Pídeselo en la conversación.</strong> Dile a un agente qué hacer y cuándo —«cada lunes a las 8:00, resume los tickets de la semana pasada»— y él mismo guarda la programación.",
       "En la página de un agente → <strong>Disparadores</strong>: todo lo que despierta a este agente, con las programaciones de una sola vez que ya se han ejecutado en <strong>Hecho</strong>. <strong>Pide … una nueva programación</strong> abre tu conversación con el agente, que puede configurar una programación por sí mismo; <strong>Añade un disparador tú mismo</strong> abre el formulario para cualquier tipo de disparador.",
-      "<strong>Admin</strong> → <strong>Automatizaciones</strong> → <strong>Programaciones y disparadores</strong>: todos los disparadores del equipo, con filtros por agente, proyecto, tipo y estado.",
+      "<strong>Admin</strong> → <strong>Automatizaciones</strong> → <strong>Programaciones y disparadores</strong> — los disparadores a los que tienes acceso, con filtros por agente, proyecto, tipo y estado.",
       "Tu conversación con <strong>Personal Assistant</strong> → <strong>Disparadores</strong>: los disparadores que configuras para tu propio asistente. Solo tú los ves.",
       "En un canal, abre <strong>Detalles</strong> → <strong>Automatizaciones</strong> para ver qué está configurado para ese canal.",
       "La configuración de columnas del tablero de un proyecto, una carpeta de documentos y los ajustes de correo de un buzón ofrecen los disparadores que les corresponden: cambio de ticket, cambio de documento y correo recibido."
@@ -33,7 +33,7 @@
   },
   "ticketTriggerStatus": {
     "title": "Estado del disparador de la incidencia",
-    "text": "Una X roja junto al disparador de una incidencia asignada indica que la regla está en pausa o se ha retirado."
+    "text": "Una X roja junto al disparador de una tarea asignada indica que la regla está inactiva. Su estado explica el motivo."
   },
   "inboxReaders": {
     "title": "Agentes para la bandeja de entrada",
@@ -62,11 +62,12 @@
   "visibility": {
     "title": "Privado o para todo el equipo",
     "items": [
-      "Cuando añades un disparador a un agente compartido, <strong>Para quién es</strong> te pide que elijas <strong>Privado</strong> o <strong>Para todo el equipo</strong>. Una programación nueva empieza como privada; un webhook, un evento o un disparador manual empieza para todo el equipo. Puedes cambiar la elección más adelante en el editor del disparador.",
+      "Elige la visibilidad si aparece el campo <strong>Para quién es</strong>. Los eventos del catálogo y los webhooks de Sentry tienen una visibilidad fija. Una programación nueva empieza como <strong>privada</strong>; un webhook, un evento o un disparador manual empieza <strong>para todo el equipo</strong>. Puedes cambiar la elección más adelante en el editor del disparador.",
       "<strong>Privado</strong> — solo tú ves el disparador y solo tú puedes cambiarlo. Se ejecuta en tu nombre, así que el agente puede usar los archivos y las cuentas conectadas a los que tú tienes acceso.",
-      "<strong>Para todo el equipo</strong> — ven el disparador todas las personas que pueden usar el agente. Se ejecuta con el acceso propio del agente en el equipo, nunca con tus archivos personales. Esto se aplica a las ejecuciones automáticas. Si pulsas Ejecutar, se usan tus permisos.",
-      "Cada lista de disparadores muestra los de todo el equipo y los tuyos privados. Nadie más ve un disparador privado, ni siquiera el propietario o un administrador de la organización.",
-      "Los disparadores de Personal Assistant siempre son privados. Los disparadores de <strong>Cambio de ticket</strong> y de <strong>Cambio de documento</strong> siempre son para todo el equipo."
+      "<strong>Para todo el equipo</strong> — se ejecuta con el acceso propio del agente en el equipo, nunca con tus archivos personales. Esto se aplica a las ejecuciones automáticas. Si pulsas <strong>Ejecutar ahora</strong>, se usan tus permisos.",
+      "Los propietarios y administradores de la organización ven en las listas los disparadores del equipo a los que tienen acceso y sus propios disparadores privados. Nadie más ve un disparador privado, ni siquiera el propietario o un administrador de la organización.",
+      "Los disparadores de Personal Assistant siempre son privados. Los disparadores de <strong>Cambio de ticket</strong> y de <strong>Cambio de documento</strong> siempre son para todo el equipo.",
+      "Al hacer privado un webhook genérico, se sustituye su clave de API. Para solicitudes sin firmar, configura la clave nueva en la integración que debe enviar las solicitudes. Si las solicitudes se firman, introduce un secreto de firma distinto al guardar y configúralo en el emisor."
     ]
   },
   "chat": {
@@ -83,8 +84,8 @@
       "<strong>Ejecutar ahora</strong> lo inicia de inmediato. Pulsa el nombre del disparador para abrir su página, donde la ejecución aparece en <strong>Entregas recientes</strong>.",
       "<strong>Pausar</strong> lo detiene hasta que pulses <strong>Reanudar</strong>. <strong>Editar</strong> lo modifica. Si pausas un desencadenador de documentos, las revisiones pendientes no se inician. Cuando una programación llega a su fin previsto, la última ejecución programada aún puede realizarse.",
       "Una programación configurada para ejecutarse una vez pasa a <strong>Hecho</strong> cuando su hora ha pasado: una línea con cuándo se ejecutó y cómo terminó. Pulsa la línea para abrirla. Para volver a ejecutarla, pulsa <strong>Editar</strong> en su página y pon una hora nueva; volverá a aparecer entre las programaciones activas.",
-      "En la pestaña <strong>Disparadores</strong> de un agente siempre se muestran todos los disparadores activos, por encima de los terminados. La lista de terminados está paginada; cambia de página en la parte inferior. En <strong>Automatizaciones</strong>, el filtro <strong>Hecho</strong> los muestra para todo el equipo.",
-      "Eliminar un disparador de tareas detiene la automatización y conserva el historial de trabajo. Los demás disparadores con entregas se pueden pausar. Tras reanudar el disparador, abre una tarea ya asignada y selecciona Ejecutar ahora junto al disparador. Las asignaciones hechas durante la pausa no inician el trabajo automáticamente.",
+      "En la pestaña <strong>Disparadores</strong> de un agente siempre se muestran todos los disparadores activos, por encima de los terminados. La lista de terminados está paginada; cambia de página en la parte inferior. En <strong>Automatizaciones</strong>, usa <strong>Hecho</strong> para filtrar los disparadores terminados a los que tienes acceso.",
+      "Eliminar un disparador de tareas detiene la automatización y conserva el historial de trabajo. <strong>Pausa</strong> los demás disparadores que tengan historial de entregas. Tras reanudar el disparador, abre una tarea ya asignada y selecciona <strong>Ejecutar ahora</strong> junto al disparador. Las asignaciones hechas durante la pausa no inician el trabajo automáticamente.",
       "Cuando una programación se detiene por sí sola, su página indica el motivo y qué hacer. <strong>Volver a autorizar</strong> la inicia de nuevo una vez corregida la causa."
     ]
   },
@@ -100,7 +101,7 @@
   "connectedSourceDoorways": "Si tienes acceso a la fuente, ábrela desde la pestaña Activadores del agente o desde Iniciado por en la ejecución.",
   "oneTimeStarts": {
     "title": "Inicios de una sola vez",
-    "text": "Al iniciar una tarea pendiente o un flujo de trabajo instalado, se registra una entrega única en Administración → Automatizaciones. Abre el disparador manual para verla. Consulta la ejecución original para ver su resultado y el trabajo que inició. Un mensaje normal en el chat no requiere un disparador."
+    "text": "Al iniciar una tarea pendiente o un flujo de trabajo instalado, se registra una entrega única en Administración → Automatizaciones. Solo quien inició la ejecución puede ver el registro de inicio en ese equipo. Abre el disparador manual para verla. Consulta la ejecución original para ver su resultado y el trabajo que inició. Un mensaje normal en el chat no requiere un disparador."
   },
   "subscriptions": {
     "title": "Recibe por correo las actualizaciones de un agente",
@@ -117,7 +118,7 @@
       "<strong>Desactivado</strong> — alguien lo ha pausado, o una programación repetida ha superado su hora de <strong>Detener después de</strong>.",
       "<strong>Hecho</strong> — estaba configurado para ejecutarse una vez y esa hora ya ha pasado. No volverá a ejecutarse a menos que le pongas una hora nueva.",
       "<strong>Error</strong> — ha dejado de ejecutarse; su página indica el motivo.",
-      "<strong>Requiere atención</strong> — ya no puede demostrar en nombre de quién se ejecuta, por ejemplo después de que cambiara un inicio de sesión. Vuelve a autorizarlo para reanudarlo.",
+      "<strong>Requiere atención</strong> — No se pudo verificar la autorización del disparador. Ábrelo para volver a autorizarlo.",
       "<strong>En curso</strong>, <strong>Completada</strong>, <strong>Fallida</strong>, <strong>Cancelada</strong> — qué está haciendo su última ejecución o cómo terminó."
     ]
   },

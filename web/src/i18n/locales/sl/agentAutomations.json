@@ -5,7 +5,7 @@
     "items": [
       "<strong>Vprašajte v pogovoru.</strong> Povejte agentu, kaj naj naredi in kdaj – „vsak ponedeljek ob 8:00 povzemi prejšnjetedenske naloge“ – in sam bo shranil urnik.",
       "Stran agenta → <strong>Sprožilci</strong>: vse, kar prebudi tega agenta, enkratni urniki, ki so že tekli, pa so navedeni pod <strong>Opravljeno</strong>. <strong>Vprašajte … za nov urnik</strong> odpre vaš pogovor z agentom, ki si lahko urnik nastavi sam; <strong>Dodajte sprožilec sami</strong> odpre obrazec za poljubno vrsto sprožilca.",
-      "<strong>Admin</strong> → <strong>Avtomatizacije</strong> → <strong>Urniki in sprožilci</strong>: vsi sprožilci v ekipi, s filtri po agentu, projektu, vrsti in stanju.",
+      "<strong>Admin</strong> → <strong>Avtomatizacije</strong> → <strong>Urniki in sprožilci</strong> — sprožilci, do katerih imate dostop, s filtri po agentu, projektu, vrsti in stanju.",
       "Pogovor z vašim <strong>Osebnim pomočnikom</strong> → <strong>Sprožilci</strong>: sprožilci, ki ste jih nastavili za svojega pomočnika. Vidite jih samo vi.",
       "V kanalu odprite <strong>Podrobnosti</strong> → <strong>Avtomatizacije</strong>, da vidite, kaj je nastavljeno za ta kanal.",
       "Nastavitve stolpca na projektni tabli, mapa dokumentov in e-poštne nastavitve poštnega predala ponujajo sprožilce, ki sodijo tja: sprememba naloge, sprememba dokumenta in prejeta e-pošta."
@@ -33,7 +33,7 @@
   },
   "ticketTriggerStatus": {
     "title": "Stanje sprožilca zahtevka",
-    "text": "Rdeči X ob sprožilcu na dodeljenem zahtevku pomeni, da je pravilo začasno ustavljeno ali umaknjeno."
+    "text": "Rdeč × ob sprožilcu na dodeljeni nalogi pomeni, da pravilo ni aktivno. Prikazano stanje pove razlog."
   },
   "inboxReaders": {
     "title": "Bralci prejete pošte",
@@ -62,11 +62,12 @@
   "visibility": {
     "title": "Zasebno ali za vso ekipo",
     "items": [
-      "Ko skupnemu agentu dodate sprožilec, vas polje <strong>Komu je namenjen</strong> vpraša, ali je <strong>Zaseben</strong> ali <strong>Za vso ekipo</strong>. Nov urnik se začne kot zaseben; webhook, dogodek ali ročni sprožilec se začne kot ekipni. Izbiro lahko pozneje spremenite v urejevalniku sprožilca.",
+      "Izberite vidnost, ko se prikaže polje <strong>Komu je namenjen</strong>. Vidnost dogodkov iz kataloga in webhookov Sentry je določena vnaprej. Nov urnik se začne kot <strong>zaseben</strong>; webhook, dogodek ali ročni sprožilec se začne kot <strong>ekipni</strong>. Izbiro lahko pozneje spremenite v urejevalniku sprožilca.",
       "<strong>Zaseben</strong> — sprožilec vidite samo vi in samo vi ga lahko spreminjate. Deluje v vašem imenu, zato lahko agent uporablja datoteke in povezane račune, do katerih imate dostop vi.",
-      "<strong>Za vso ekipo</strong> — sprožilec vidi vsak, ki lahko uporablja agenta. Deluje z agentovim lastnim dostopom v ekipi, nikoli z vašimi osebnimi datotekami. To velja za samodejne zagone. Ko kliknete Zaženi, se uporabijo vaša dovoljenja za dostop.",
-      "Vsak seznam sprožilcev prikazuje ekipne sprožilce in vaše zasebne. Zasebnega sprožilca ne vidi nihče drug, niti lastnik ali skrbnik organizacije.",
-      "Sprožilci Osebnega pomočnika so vedno zasebni. Sprožilci <strong>Sprememba naloge</strong> in <strong>Sprememba dokumenta</strong> so vedno za vso ekipo."
+      "<strong>Za vso ekipo</strong> — deluje z agentovim lastnim dostopom v ekipi, nikoli z vašimi osebnimi datotekami. To velja za samodejne zagone. Ko kliknete <strong>Zaženi</strong>, se uporabijo vaša dovoljenja za dostop.",
+      "Lastniki in skrbniki organizacije na seznamih vidijo ekipne sprožilce, do katerih imajo dostop, in svoje zasebne sprožilce. Zasebnega sprožilca ne vidi nihče drug, niti lastnik ali skrbnik organizacije.",
+      "Sprožilci Osebnega pomočnika so vedno zasebni. Sprožilci <strong>Sprememba naloge</strong> in <strong>Sprememba dokumenta</strong> so vedno za vso ekipo.",
+      "Ko splošni webhook nastavite kot zaseben, se njegov ključ API zamenja. Za nepodpisane zahteve nastavite novi ključ v integraciji, ki bo pošiljala zahteve. Za podpisane zahteve ob shranjevanju vnesite drugo skrivnost za podpisovanje in jo nastavite pri pošiljatelju."
     ]
   },
   "chat": {
@@ -83,8 +84,8 @@
       "<strong>Zaženi zdaj</strong> ga zažene takoj. Pritisnite ime sprožilca, da odprete njegovo stran, kjer se zagon prikaže pod <strong>Nedavne dostave</strong>.",
       "<strong>Začasno ustavi</strong> ga ustavi, dokler ne pritisnete <strong>Nadaljuj</strong>. <strong>Uredi</strong> ga spremeni. Če začasno ustavite sprožilec za dokumente, se pregledi v čakalni vrsti ne začnejo. Ko urnik doseže nastavljeni čas konca, se lahko zadnje načrtovano opravilo še vedno izvede.",
       "Urnik, nastavljen za enkratni zagon, se po poteku časa premakne pod <strong>Opravljeno</strong>: ena vrstica s tem, kdaj je tekel in kako se je končal. Pritisnite vrstico, da jo odprete. Če ga želite znova zagnati, na njegovi strani pritisnite <strong>Uredi</strong> in vnesite nov čas; vrne se med žive urnike.",
-      "Na zavihku <strong>Sprožilci</strong> agenta so živi sprožilci vedno vsi prikazani nad opravljenimi. Seznam opravljenih je razdeljen na strani; strani menjate spodaj. V <strong>Avtomatizacijah</strong> jih filter <strong>Opravljeno</strong> prikaže za celo ekipo.",
-      "Brisanje sprožilca za naloge ohrani zgodovino dela. Po nadaljevanju odprite že dodeljeno nalogo in ob sprožilcu izberite »Zaženi zdaj«. Dodelitve med premorom ne zaženejo dela samodejno.",
+      "Na zavihku <strong>Sprožilci</strong> agenta so živi sprožilci vedno vsi prikazani nad opravljenimi. Seznam opravljenih je razdeljen na strani; strani menjate spodaj. V <strong>Avtomatizacijah</strong> jih filter <strong>Opravljeno</strong> prikaže opravljene sprožilce, do katerih imate dostop.",
+      "Brisanje sprožilca za naloge ohrani zgodovino dela. Druge sprožilce z zgodovino dostav <strong>začasno ustavite</strong>. Po nadaljevanju odprite že dodeljeno nalogo in ob sprožilcu izberite »<strong>Zaženi zdaj</strong>«. Dodelitve med premorom ne zaženejo dela samodejno.",
       "Ko se urnik sam ustavi, njegova stran pove, zakaj in kaj storiti. Ko odpravite vzrok, <strong>Ponovno odobri</strong> ga znova zažene."
     ]
   },
@@ -100,7 +101,7 @@
   "connectedSourceDoorways": "Če imate dostop do vira, ga odprite na agentovem zavihku Sprožilci ali v razdelku Zagnal pri zagonu.",
   "oneTimeStarts": {
     "title": "Enkratni zagoni",
-    "text": "Zagon opravila ali nameščenega delovnega toka zabeleži enkratno dostavo v razdelku Skrbništvo → Avtomatizacije. Odprite ročni sprožilec, da jo vidite. Rezultat in začeta opravila najdete v prvotnem zagonu. Običajno sporočilo v klepetu ne potrebuje sprožilca."
+    "text": "Zagon opravila ali nameščenega delovnega toka zabeleži enkratno dostavo v razdelku Skrbništvo → Avtomatizacije. Potrdilo o zagonu v tej ekipi vidi samo oseba, ki je zagon sprožila. Odprite ročni sprožilec, da jo vidite. Rezultat in začeta opravila najdete v prvotnem zagonu. Običajno sporočilo v klepetu ne potrebuje sprožilca."
   },
   "subscriptions": {
     "title": "Prejemajte posodobitve agenta po e-pošti",
@@ -117,7 +118,7 @@
       "<strong>Izklopljen</strong> – nekdo ga je začasno ustavil ali pa je ponavljajoči se urnik presegel čas <strong>Ustavi po</strong>.",
       "<strong>Opravljeno</strong> – nastavljen je bil za enkraten zagon in ta čas je minil. Ne bo se zagnal znova, dokler mu ne določite novega časa.",
       "<strong>Napaka</strong> – ni več zagnan; njegova stran pove, zakaj.",
-      "<strong>Potrebna je pozornost</strong> – ne more več dokazati, v čigavem imenu teče, na primer po spremembi prijave. Ponovno ga odobrite, da se nadaljuje.",
+      "<strong>Potrebna je pozornost</strong> — Pooblastila sprožilca ni bilo mogoče preveriti. Odprite ga in ga znova pooblastite.",
       "<strong>Teče</strong>, <strong>Končano</strong>, <strong>Neuspešno</strong>, <strong>Preklicano</strong> – kaj počne njegov zadnji zagon ali kako se je končal."
     ]
   },

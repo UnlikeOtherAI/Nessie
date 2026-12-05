@@ -1,9 +1,37 @@
 import { channelInTeamWhere } from '@nessie/db'
-import { TriggerConfigRefusalError } from '@nessie/team-admin'
+import { loadLedgerIdentitySettings } from '@nessie/runtime'
+import { isDelegatedSystemDmChannelType } from '@nessie/schemas'
+import { captureScheduledLaunchOrigin, TriggerConfigRefusalError } from '@nessie/team-admin'
 
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 import type { ActingMember } from './access.js'
 import { actingFaceOf } from './project-operator.js'
+
+export const PRIVATE_TRIGGER_CONVERSATION_REQUIRED =
+  'Open your private conversation with Agent Designer or use Automations to manage private triggers.'
+
+const ledgerSigningConfigured = loadLedgerIdentitySettings() !== null
+
+export const captureChatTriggerOrigin = (context: BuiltinToolRuntimeContext, member: ActingMember) => {
+  const captured = captureScheduledLaunchOrigin({ actorContext: member.actorContext, ledgerSigningConfigured })
+  if (captured.kind === 'no_team') throw new Error('Select an active team before saving the trigger.')
+  if (captured.kind === 'no_uoa_identity') {
+    throw new Error('Sign in through UnlikeOtherAI SSO before saving the trigger.')
+  }
+  // A system DM lives in its own project. The trigger belongs to the person's selected team.
+  if (isDelegatedSystemDmChannelType(context.channel.systemChannelType)) delete captured.launchOrigin.projectId
+  return captured.launchOrigin
+}
+
+/** Use the same live audience calculation as reply disclosure. A DM label alone proves nothing. */
+export const canManagePrivateTriggersInConversation = (
+  context: BuiltinToolRuntimeContext,
+  member: ActingMember,
+): boolean => context.runContext?.soleReaderUserId === member.userId
+
+export const recordPrivateTriggerReceipt = (context: BuiltinToolRuntimeContext, member: ActingMember): void => {
+  context.consumedSources?.assembled().add({ scopeType: 'user', scopeId: member.userId })
+}
 
 /** A direct conversation lends only this agent's triggers, inside the selected team. */
 export const assertOwnTriggerScope = async (

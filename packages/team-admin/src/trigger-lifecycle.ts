@@ -1,5 +1,5 @@
 import { EXPLICIT_START_DELIVERY } from './manual-trigger-delivery.js'
-import { mailRoutingTriggerWhere, withoutMailRoutingTriggers } from './mail-routing-trigger-access.js'
+import { mailRoutingTriggerWhere } from './mail-routing-trigger-access.js'
 import { withMailRoutingDestination } from './mail-automation-destination.js'
 import { validateSentryWebhookSettings } from './sentry-webhook-settings.js'
 import { captureBoardResearchAuthorization, boardResearchRuleDigest, BoardResearchAuthorityError, lockBoardResearchAgent } from './board-research-authority.js'
@@ -46,13 +46,13 @@ import {
 import { endTicketWorkForTrigger } from './ticket-trigger-teardown.js'
 import {
   isOwnPersonalAssistantChannel,
-  personalAssistantTriggerAuthorWhere,
   type AgentTriggerHolder,
 } from './personal-assistant-triggers.js'
 import { visibleTriggerWhere, type TriggerVisibility } from './trigger-visibility.js'
 import { changeTriggerVisibility } from './trigger-visibility-change.js'
+import { agentTriggerHolderWhere, agentTriggerScopeWhere, type AgentTriggerScope } from './trigger-access-scope.js'
 
-export type AgentTriggerScope = { organizationId: string; triggerId: string; viewerUserId?: string | null }
+export { agentTriggerHolderWhere, agentTriggerScopeWhere, type AgentTriggerScope }
 
 /** The team of the PA conversation a Personal Assistant trigger posts into. */
 const personalAssistantTriggerTeamId = async (
@@ -70,53 +70,6 @@ const personalAssistantTriggerTeamId = async (
 /** Why an open event trigger's config may not name a catalogue event. */
 export const OPEN_EVENT_STAYS_OPEN =
   'this trigger listens to open events; create another trigger for a catalogue event'
-/** Every trigger is tenant-scoped through its agent (including bound global
- * agents) or its workflow installation; never look up a caller id bare. */
-export const agentTriggerScopeWhere = (
-  scope: AgentTriggerScope, includeRetiredMailbox = false,
-): Prisma.AgentTriggerWhereInput => ({
-  id: scope.triggerId,
-  crmWatchId: null,
-  personalSmsAccessId: null,
-  guestBookingAllocationId: null,
-  admittedMailboxId: null,
-  ...(includeRetiredMailbox ? {} : { retiredAt: null }),
-  AND: [
-    ...(includeRetiredMailbox ? [{ OR: [{ retiredAt: null },
-      { config: { path: ['mailboxRouting', 'accountId'], not: Prisma.AnyNull } }] }] : []),
-    ...(scope.viewerUserId === undefined ? [] : [visibleTriggerWhere(scope.viewerUserId)]),
-  ],
-  OR: [
-    {
-      agent: {
-        OR: [
-          { organizationId: scope.organizationId },
-          { bindings: { some: { channel: { organizationId: scope.organizationId } } } },
-        ],
-      },
-    },
-    { workflowInstallation: { organizationId: scope.organizationId } },
-  ],
-})
-
-/** An agent's triggers a holder may read (`resolveAgentTriggerHolder`), before any narrowing. */
-export const agentTriggerHolderWhere = (
-  agentId: string,
-  holder: AgentTriggerHolder,
-  restrictMailbox = true,
-): Prisma.AgentTriggerWhereInput => ({
-  deliveries: { none: { source: EXPLICIT_START_DELIVERY } },
-  agentId,
-  admittedMailboxId: null,
-  retiredAt: null,
-  crmWatchId: null,
-  personalSmsAccessId: null,
-  guestBookingAllocationId: null,
-  AND: [...(restrictMailbox ? [holder.mailboxRules ?? withoutMailRoutingTriggers] : []),
-    holder.authorUserId === null
-      ? { OR: [visibleTriggerWhere(holder.viewerUserId ?? null), mailRoutingTriggerWhere] }
-      : personalAssistantTriggerAuthorWhere(holder.authorUserId, holder.teamId)],
-})
 
 /**
  * An agent's triggers; on the Personal Assistant, only the ones `holder` set up
@@ -144,7 +97,7 @@ export const listAgentTriggers = async (
  * scope in one snapshot, as the delivery history does.
  */
 export const listDoneAgentTriggers = async (
-  prisma: PrismaClient,
+  prisma: PrismaClient | Prisma.TransactionClient,
   agentId: string,
   holder: AgentTriggerHolder,
   query: AgentDoneTriggerListQuery,
@@ -163,14 +116,17 @@ export const listDoneAgentTriggers = async (
     { createdAt: cursor.createdAt, id: backward ? { gt: cursor.id } : { lt: cursor.id } },
   ] } : {}
   const limit = resolvePageLimit(query.limit)
-  const [total, rows] = await prisma.$transaction([
-    prisma.agentTrigger.count({ where }),
-    prisma.agentTrigger.findMany({
+  const readPage = (tx: Prisma.TransactionClient) => Promise.all([
+    tx.agentTrigger.count({ where }),
+    tx.agentTrigger.findMany({
       where: { AND: [where, boundary] },
       take: limit + 1,
       orderBy: [{ createdAt: backward ? 'asc' : 'desc' }, { id: backward ? 'asc' : 'desc' }],
     }),
-  ], { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead })
+  ])
+  const [total, rows] = '$transaction' in prisma
+    ? await prisma.$transaction(readPage, { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead })
+    : await readPage(prisma)
   const page = buildPage({ rows, total, limit, direction: query.direction, hasCursor: Boolean(cursor) })
   return {
     data: page.data.map((trigger) => mapTriggerRecord(trigger, TRIGGER_ADMIN_AUDIENCE)),
@@ -400,12 +356,15 @@ export const updateAgentTrigger = async (
   options: AgentTriggerWriteOptions = {},
 ): Promise<AgentTriggerUpdateResult | null> => {
   const targetChanged = input.targetChannelId !== undefined || input.targetThreadId !== undefined
-  const scopeWhere = agentTriggerScopeWhere({ organizationId: scope.organizationId, triggerId: scope.triggerId })
+  const editableWhere: Prisma.AgentTriggerWhereInput = {
+    ...agentTriggerScopeWhere({ organizationId: scope.organizationId, triggerId: scope.triggerId }),
+    deliveries: { none: { source: EXPLICIT_START_DELIVERY } },
+  }
   const visibilityWhere = scope.viewerUserId === undefined ? [] : [targetChanged && options.actorContext
     ? { OR: [visibleTriggerWhere(scope.viewerUserId), mailRoutingTriggerWhere] }
     : visibleTriggerWhere(scope.viewerUserId)]
   const existing = await prisma.agentTrigger.findFirst({
-    where: { AND: [scopeWhere, ...visibilityWhere, { deliveries: { none: { source: EXPLICIT_START_DELIVERY } } }] },
+    where: { AND: [editableWhere, ...visibilityWhere] },
     select: {
       agent: { select: { agentKind: true, visibility: true } },
       agentId: true, config: true, enabled: true, eventName: true, id: true,
@@ -465,7 +424,15 @@ export const updateAgentTrigger = async (
   const config = input.config === undefined
     ? identified
     : mergeTriggerConfigPreservingIdentity(identified, input.config)
-  const normalizedConfig = existing.type === 'webhook' ? ensureWebhookConfig(config) : config
+  const privatizingWebhook = existing.type === 'webhook' && reidentified !== null && input.visibility === 'private'
+  if (privatizingWebhook && existing.signingSecret
+    && (!input.webhookSigningSecret || input.webhookSigningSecret === existing.signingSecret)) {
+    throw new TriggerConfigRefusalError([{ path: 'webhookSigningSecret',
+      reason: 'To make this signed webhook private, supply a new signing secret for its sender.' }])
+  }
+  const normalizedConfig = existing.type === 'webhook'
+    ? ensureWebhookConfig(privatizingWebhook && isJsonRecord(config) ? { ...config, apiKey: undefined } : config)
+    : config
   if (existing.type === 'webhook' && Boolean(isJsonRecord(existing.config) && existing.config.sentry)
     !== Boolean(isJsonRecord(normalizedConfig) && normalizedConfig.sentry)) {
     throw new TriggerConfigRefusalError([{ path: 'sentry', reason: 'Create another trigger to change its webhook source.' }])
@@ -495,12 +462,21 @@ export const updateAgentTrigger = async (
   const write = async (tx: PrismaClient | Prisma.TransactionClient, destination = target) => {
     try {
       return await tx.agentTrigger.update({
-        where: { id: existing.id, ...(scope.viewerUserId === undefined ? {} : {
-          AND: [...(sharedMailDestination ? [] : [visibleTriggerWhere(scope.viewerUserId)]),
+        where: {
+          id: existing.id,
+          ...(privatizingWebhook ? { signingSecret: existing.signingSecret } : {}),
+          AND: [
+            editableWhere,
+            { managedSourceKey: null },
+            // Mailbox destination edits already recheck the live grant under both row locks.
+            ...(sharedMailDestination ? [mailRoutingTriggerWhere] : scope.viewerUserId === undefined
+              ? [] : [visibleTriggerWhere(scope.viewerUserId)]),
             // A stale edit cannot restore a previous owner's launch authority.
-            ...(configToWrite === undefined ? [] : [{ config: { equals: existing.config === null
-              ? Prisma.JsonNull : existing.config as Prisma.InputJsonValue } }])],
-        }) },
+            ...(configToWrite === undefined && !sharedMailDestination ? [] : [{
+              config: { equals: existing.config === null ? Prisma.JsonNull : existing.config as Prisma.InputJsonValue },
+            }]),
+          ],
+        },
         data: { signingSecret: input.webhookSigningSecret, name: input.name, description: input.description,
           enabled: status === 'paused' ? false : input.enabled, status,
           config: configToWrite as Prisma.InputJsonValue | undefined,
@@ -508,7 +484,7 @@ export const updateAgentTrigger = async (
           nextRunAt },
       })
     } catch (error) {
-      if (scope.viewerUserId !== undefined && error instanceof Prisma.PrismaClientKnownRequestError
+      if (error instanceof Prisma.PrismaClientKnownRequestError
         && error.code === 'P2025') return null
       throw error
     }

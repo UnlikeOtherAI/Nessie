@@ -7,7 +7,7 @@ import { LogHistoryScenario, logHistoryGet, logHistoryPage } from './log-histori
 import { PA_DM, personalAssistant, personalAssistantConversation, SavedScheduleEditScenario } from './personal-assistant-fixture'
 import { addPrivateHomeScenario } from './private-home'
 import { PERSONAL_TRIGGER, personalPermissionGet, personalPermissionPost } from './personal-permission'
-import { visibilityGet } from './visibility'
+import { visibilityDelete, visibilityGet, visibilityPut } from './visibility'
 import { usePagedList } from '../../src/facades/pagination/usePagedList'
 import type { WorkflowRunRecord } from '../../src/lib/api-client'
 import { ApiClientError, ApiClientProvider, type ApiClient } from '@nessie/client-core'
@@ -260,7 +260,7 @@ const get = async (path: string) => {
   if (research !== undefined) return research
   const personal = personalPermissionGet(route)
   if (personal !== undefined) return personal
-  const visibility = visibilityGet(route)
+  const visibility = visibilityGet(url)
   if (visibility !== undefined) return visibility
   const email = emailTriggerGet(url, params, AGENT_ID)
   if (email !== undefined) return email
@@ -314,6 +314,8 @@ const get = async (path: string) => {
  */
 const put = async (path: string, body: unknown) => {
   fixture.posted.push({ body, path })
+  const visibility = visibilityPut(path, body)
+  if (visibility !== undefined) return visibility
   const email = emailTriggerPut(path, body)
   if (email !== undefined) return email
   if (path !== `/api/triggers/${TICKET_TRIGGER}`) return { ok: true }
@@ -323,7 +325,10 @@ const put = async (path: string, body: unknown) => {
 }
 
 const client = {
-  delete: async () => ({ ok: true }),
+  delete: async (path: string) => {
+    visibilityDelete(path)
+    return { ok: true }
+  },
   get,
   getPage: async (path: string) => {
     fixture.reads.push(path)
@@ -491,7 +496,7 @@ const framed = (body: ReactNode) => (
 // A data router, because the docs tab's upload guard blocks navigation (`useBlocker`).
 const router = createMemoryRouter([
   // The trigger's own page reads its id from the route, as the admin's router gives it.
-  ...(manualReceipts || ['page', 'personal-permission'].includes(scenario)
+  ...(manualReceipts || ['page', 'personal-permission', 'visibility'].includes(scenario)
     ? [{ element: framed(<TriggerPageScenario />), path: '/admin/automations/triggers/:triggerId' }] : []),
   { element: framed(manualReceipts ? <ManualReceiptSource kind="project-manager" />
     : <p>Project Manager conversation</p>), path: '/channels/:channelId' },

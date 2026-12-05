@@ -122,7 +122,7 @@ export const AgentTriggerRow = ({
         <div className="flex shrink-0 flex-wrap gap-2">
           {canRunTriggerNow(trigger) ? (
             <ChannelActionButton className={buttonClass} onClick={() => actions.onFire(trigger)} type="button">
-              {t('triggers.runNow')}
+              {triggerText('detail.runNow')}
             </ChannelActionButton>
           ) : null}
           {trigger.status === 'needs_reauthorization' ? (

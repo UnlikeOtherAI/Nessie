@@ -11,7 +11,8 @@ import { ApiClientError } from '@nessie/client-core'
 import { TriggerDetail } from '../components/features/triggers/TriggerDetail'
 import { TriggerEditorDialog } from '../components/features/triggers/TriggerEditorDialog'
 import { useTriggerRegistry } from '../components/features/triggers/useTriggersPageState'
-import { canRunTriggerNow, getTriggerHealthMessage, getTriggerTone, getTriggerTypeLabel, managedTriggerNameKey } from '../components/features/triggers/trigger-presentation'
+import { canRunTriggerNow, getTriggerHealthMessage, getTriggerTone, getTriggerTypeLabel,
+  isSentryTrigger, managedTriggerNameKey } from '../components/features/triggers/trigger-presentation'
 import { ConfirmDialog } from '../components/shared/ConfirmDialog'
 import { QueryState } from '../components/shared/QueryState'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
@@ -62,6 +63,7 @@ export const TriggerDetailPage = () => {
 
   // Reset transient state when the screen swaps to another trigger.
   useEffect(() => {
+    setEditorOpen(false)
     setConfirmDeleteOpen(false)
     setActionError(null)
     setNeedsTakeOver(false)
@@ -91,16 +93,23 @@ export const TriggerDetailPage = () => {
     )
   }
 
+  const readOnly = !isOrganizationAdmin || manualStart
+    || Boolean(trigger.config?.managedMailSource) || Boolean(trigger.retiredAt)
+  const canTakeOver = !readOnly && Boolean(trigger.agentId)
+    && trigger.visibility === 'team' && trigger.status === 'needs_reauthorization'
+  const managedName = managedTriggerNameKey(trigger)
+  const typeLabel = trigger.type === 'manual' ? t('typeLabels.manual') : getTriggerTypeLabel(trigger)
+  const title = manualStart ? t('detail.privateManualStart')
+    : managedName ? t(managedName) : trigger.name ?? (trigger.type === 'manual' ? typeLabel : trigger.type)
+  const status = manualStart ? deliveryStatusSentence('delivered') : triggerStateSentence(trigger)
+
   // Only while the schedule is actually stopped: a stale reason left over from
   // a repaired failure would otherwise keep claiming it is broken.
   const healthMessage =
     trigger.status === 'needs_reauthorization' || trigger.status === 'error'
       ? getTriggerHealthMessage(trigger)
       : null
-  // The server refuses a plain repair when the schedule belongs to somebody
-  // else or was created in another team, and names which. Offering takeover
-  // only then keeps the ordinary path one click and the attribution-moving
-  // path deliberate.
+  // Team authorisation can be transferred to an admin in the same team.
   const reauthorize = (takeOver = false) => {
     setActionError(null)
     setNeedsTakeOver(false)
@@ -108,13 +117,16 @@ export const TriggerDetailPage = () => {
       { triggerId: trigger.id, ...(takeOver ? { takeOver: true } : {}) },
       {
         onError: (error) => {
-          if (error instanceof ApiClientError && !takeOver
-            && (error.code === 'TRIGGER_REAUTHORIZE_FORBIDDEN'
-              || error.code === 'TRIGGER_TEAM_CHANGED')) {
-            setNeedsTakeOver(true)
-            setActionError(t(error.code === 'TRIGGER_TEAM_CHANGED'
-              ? 'detail.takeOverTeam' : 'detail.takeOverOwner'))
-            return
+          if (error instanceof ApiClientError) {
+            if (error.code === 'TRIGGER_TEAM_CHANGED') {
+              setActionError(t('detail.takeOverTeam'))
+              return
+            }
+            if (!takeOver && error.code === 'TRIGGER_REAUTHORIZE_FORBIDDEN' && canTakeOver) {
+              setNeedsTakeOver(true)
+              setActionError(t(isSentryTrigger(trigger) ? 'detail.takeOverSentry' : 'detail.takeOverOwner'))
+              return
+            }
           }
           setActionError(formErrorMessage(error, t('detail.reauthorizeFailed')))
         },
@@ -158,10 +170,6 @@ export const TriggerDetailPage = () => {
     })
   }
 
-  // Read-only for anyone but an owner: the server refuses each of these to them.
-  const managedName = managedTriggerNameKey(trigger)
-  const readOnly = !isOrganizationAdmin || manualStart
-    || Boolean(trigger.config?.managedMailSource) || !!trigger.retiredAt
   const actions: PageHeaderAction[] = readOnly ? [] : [
     {
       icon: 'trash',
@@ -216,17 +224,18 @@ export const TriggerDetailPage = () => {
         actions={actions}
         backLabel={t('detail.backToAutomations')}
         onBack={backToList}
-        title={manualStart ? t('detail.privateManualStart') : managedName ? t(managedName) : trigger.name ?? (trigger.type === 'manual' ? t('typeLabels.manual') : trigger.type)}
+        title={title}
       />
 
       <PageBody>
         <div className="grid gap-4">
           <div className="flex flex-wrap items-center gap-2">
-            <Pill height="control" tone={manualStart ? deliveryStatusSentence('delivered').tone : getTriggerTone(trigger)} uppercase={false}>
-              {trigger.retiredAt ? t('detail.ticketTriggerRemoved')
-                : manualStart ? deliveryStatusSentence('delivered').label : triggerStateSentence(trigger).label}
+            <Pill height="control" tone={manualStart ? status.tone : getTriggerTone(trigger)} uppercase={false}>
+              {trigger.retiredAt ? t('detail.ticketTriggerRemoved') : status.label}
             </Pill>
-            <p className="text-sm text-[color:var(--tx3)]">{manualStart ? t('detail.privateManualStartDescription') : trigger.type === 'manual' ? t('typeLabels.manual') : getTriggerTypeLabel(trigger)}</p>
+            <p className="text-sm text-[color:var(--tx3)]">
+              {manualStart ? t('detail.privateManualStartDescription') : typeLabel}
+            </p>
           </div>
           {!isOrganizationAdmin && !manualStart ? (
             <p className="max-w-3xl text-sm text-[color:var(--tx3)]" data-testid="trigger-read-only">
@@ -242,7 +251,7 @@ export const TriggerDetailPage = () => {
                 {t('detail.stopped')}
               </div>
               <p className="mt-1 text-sm text-[color:var(--tx2)]">{healthMessage}</p>
-              {needsTakeOver ? (
+              {needsTakeOver && canTakeOver ? (
                 <button
                   className="admin-button admin-button-secondary mt-2"
                   disabled={reauthorizeTrigger.isPending}
@@ -271,7 +280,7 @@ export const TriggerDetailPage = () => {
       </PageBody>
       <PageFooter><PaginationFooter {...history} /></PageFooter>
 
-      {isOrganizationAdmin && !manualStart && !trigger.config?.managedMailSource ? (
+      {!readOnly ? (
         <>
           <TriggerEditorDialog
             agents={agents}

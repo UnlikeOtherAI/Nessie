@@ -3,14 +3,45 @@ import { useTranslation } from 'react-i18next'
 import { fieldLabelClass } from './trigger-config'
 import { SentryWebhookFields, type SentryWebhookFieldProps } from './SentryWebhookFields'
 import { getDefaultWebhookState } from './webhook-trigger-form'
+import { Notice } from '../../primitives/Notice'
+
+type SigningSecretConversion = {
+  canSubmit: boolean
+  pending: boolean
+  rejected: boolean
+  secret: string
+  setSecret: (secret: string) => void
+}
 
 type WebhookTriggerFieldsProps = SentryWebhookFieldProps & {
+  conversion?: SigningSecretConversion | null
   mode: 'create' | 'edit'
+  reconnect?: 'signed' | 'bearer' | null
   trigger?: AgentTriggerRecord
   webhookUrl: string
 }
 
 const readOnlyInput = 'admin-input admin-input-compact admin-input-mono cursor-default opacity-80'
+
+const ReplacementSigningSecret = ({ canSubmit, pending, rejected, secret, setSecret }: SigningSecretConversion) => {
+  const { t } = useTranslation('triggers')
+  const { t: commonText } = useTranslation('common')
+  const inputId = 'trigger-private-signing-secret'
+  const helpId = `${inputId}-help`
+  const errorId = `${inputId}-error`
+  return <div className="grid gap-1.5">
+    <label className={fieldLabelClass} htmlFor={inputId}>{t('visibility.webhookSigningSecret')}</label>
+    <input aria-describedby={rejected ? `${helpId} ${errorId}` : helpId} aria-invalid={rejected}
+      autoComplete="new-password" className="admin-input" disabled={pending} id={inputId} maxLength={2048}
+      onChange={event => setSecret(event.target.value)} type="password" value={secret} />
+    <p className="text-xs text-[color:var(--tx3)]" id={helpId}>{t('visibility.webhookSigningSecretHelp')}</p>
+    {rejected ? <p className="text-xs text-[color:var(--danger-text)]" id={errorId} role="alert">
+      {t('visibility.webhookSigningSecretReused')}
+    </p> : null}
+    <button className="admin-button admin-button-secondary justify-self-start" disabled={!canSubmit || pending}
+      type="submit">{commonText('save')}</button>
+  </div>
+}
 
 /**
  * A webhook in words first; the address, the headers and the key another
@@ -19,13 +50,19 @@ const readOnlyInput = 'admin-input admin-input-compact admin-input-mono cursor-d
  * developer wiring it up opens the fold to copy what it takes.
  */
 export const WebhookTriggerFields = ({
+  conversion,
   mode,
+  reconnect,
   trigger,
   webhookUrl, form, setForm, secret, setSecret,
 }: WebhookTriggerFieldsProps) => {
   const { t } = useTranslation('triggers')
   const webhook = form.webhook ?? getDefaultWebhookState()
   return (<div className="grid gap-4">
+    {conversion ? <ReplacementSigningSecret {...conversion} /> : null}
+    {reconnect ? <Notice data-testid="webhook-private-reconnect" role="status" tone="info">
+      {t(reconnect === 'signed' ? 'visibility.webhookSignedReconnect' : 'visibility.webhookReconnect')}
+    </Notice> : null}
     {form.targetKind === 'agent' ? <div className="grid gap-1.5">
       <label className={fieldLabelClass} htmlFor="webhook-source">{t('sentry.source')}</label>
       <select className="admin-input" id="webhook-source" value={webhook.source} disabled={mode === 'edit'}
@@ -36,7 +73,13 @@ export const WebhookTriggerFields = ({
       </select>
     </div> : null}
     {webhook.source === 'sentry' ? <SentryWebhookFields form={form} setForm={setForm} secret={secret}
-      setSecret={setSecret} trigger={trigger} webhookUrl={webhookUrl} /> : <section className="grid gap-3 rounded-xl border border-[color:var(--sep)] bg-[var(--scrim-weak)] p-4">
+      setSecret={setSecret} trigger={trigger} webhookUrl={webhookUrl} /> : trigger?.hasWebhookSigningSecret ? (
+      <div className="grid gap-1.5">
+        <label className={fieldLabelClass} htmlFor="trigger-webhook-endpoint">{t('facts.endpoint')}</label>
+        <input className="admin-input admin-input-mono" id="trigger-webhook-endpoint" readOnly
+          value={webhookUrl.replace(/\/webhook$/, `/${trigger.id}/webhook`)} />
+      </div>
+    ) : <section className="grid gap-3 rounded-xl border border-[color:var(--sep)] bg-[var(--scrim-weak)] p-4">
     <p className="text-sm text-[color:var(--tx2)]">
       {t('fields.webhookIntro')}
       {trigger?.webhookApiKey

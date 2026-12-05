@@ -91,6 +91,7 @@ export const updateProjectTask = async (
     parentReadable?: ParentReadable
   },
   writeBack?: BoardSourceWriteBack,
+  transaction?: Prisma.TransactionClient,
 ): Promise<
   | ProjectTaskRecord
   | { error: 'NOT_FOUND' }
@@ -100,7 +101,8 @@ export const updateProjectTask = async (
   | TaskHierarchyError
   | BoardSourceWriteBackError
 > => {
-  const existing = await prisma.task.findFirst({
+  const db = transaction ?? prisma
+  const existing = await db.task.findFirst({
     where: { id: input.taskId, organizationId: input.organizationId },
     select: {
       id: true,
@@ -119,7 +121,7 @@ export const updateProjectTask = async (
   const labelPlan = input.fields.labelIds === undefined
     ? null
     : await planTaskLabels(
-        prisma,
+        db,
         {
           id: existing.id,
           projectId: existing.projectId,
@@ -131,7 +133,7 @@ export const updateProjectTask = async (
   if (labelPlan && 'error' in labelPlan) return labelPlan
   // Before any provider write, like the label plan: a refusal never follows a
   // write that already reached Jira. Checked again under the row lock below.
-  const typeRefusal = await refuseTaskTypeOffBoard(prisma, existing, input.fields.typeId)
+  const typeRefusal = await refuseTaskTypeOffBoard(db, existing, input.fields.typeId)
   if (typeRefusal) return typeRefusal
   // The epic and what a type change does to it (H2–H8), planned before any
   // provider write too, and decided again under the row and project locks.
@@ -140,7 +142,7 @@ export const updateProjectTask = async (
     ...(input.fields.parentTaskId !== undefined ? { parentTaskId: input.fields.parentTaskId } : {}),
   }
   const hierarchy = touchesTaskHierarchy(hierarchyPatch)
-    ? await planTaskHierarchy(prisma, existing, hierarchyPatch, 'clear', { parentReadable: input.parentReadable })
+    ? await planTaskHierarchy(db, existing, hierarchyPatch, 'clear', { parentReadable: input.parentReadable })
     : null
   if (hierarchy && 'error' in hierarchy) return hierarchy
 
@@ -162,7 +164,7 @@ export const updateProjectTask = async (
       .map(([, value]) => value as string)
     const activeMembers = new Set(
       (
-        await prisma.organizationMember.findMany({
+      await db.organizationMember.findMany({
           // Liveness is on the membership, not the user: a deactivated member
           // keeps their row so an owner can reactivate them.
           where: {
@@ -235,8 +237,10 @@ export const updateProjectTask = async (
   if (fields.archivedAt !== undefined) data.archivedAt = fields.archivedAt
   if (fields.storyPoints !== undefined) data.storyPoints = fields.storyPoints
 
+  const write = <T>(work: (tx: Prisma.TransactionClient) => Promise<T>): Promise<T> =>
+    transaction ? work(transaction) : prisma.$transaction(work)
   const task = await catchTaskHierarchyRefusal(() =>
-    catchTaskTypeOffBoard(fields.typeId, () => prisma.$transaction(async (tx) => {
+    catchTaskTypeOffBoard(fields.typeId, () => write(async (tx) => {
     // The rows first, as every task write takes them — the ticket and an epic
     // it newly names, in id order. A move to another board holds the ticket's
     // row too, so the type is checked against the board the write lands on,
@@ -359,5 +363,5 @@ export const updateProjectTask = async (
     return updated
   })))
   if ('error' in task) return task
-  return mapProjectTaskWithCount(prisma, task)
+  return mapProjectTaskWithCount(db, task)
 }

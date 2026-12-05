@@ -119,6 +119,7 @@ export const createAgentTrigger = async (
     /** The author's live UOA identity, for the checks that ask what the author may read. */
     authorUoaIdentity?: UoaSessionIdentity
     launchOrigin?: ScheduledTriggerLaunchOrigin
+    privateVisibilityRefusal?: string
   } = {},
 ): Promise<AgentTriggerRecord | null> => {
   // The surfaces refuse an unreleased type with its own sentence first; this
@@ -159,6 +160,9 @@ export const createAgentTrigger = async (
   const visibility = resolveTriggerVisibility({
     agent, config: clientConfig, requested: input.visibility, type: input.type,
   })
+  if (visibility === 'private' && trusted.privateVisibilityRefusal) {
+    throw new TriggerConfigRefusalError([{ path: 'visibility', reason: trusted.privateVisibilityRefusal }])
+  }
   const carriesLaunchOrigin = visibility === 'private'
     || input.type === 'webhook' && Object.hasOwn(clientConfig, 'sentry')
   const parsedLaunchOrigin = carriesLaunchOrigin

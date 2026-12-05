@@ -3,6 +3,7 @@ import type { PushAuthorityDeps } from './push-recipient-authority.js'
 import type { PrismaClient } from '@prisma/client'
 import type { TriggerHealthAlertJobPayload } from '@nessie/schemas'
 import { installHooksFor } from '@nessie/team-admin'
+import { privateTriggerOwnerOf, triggerVisibilityOf } from '@nessie/db'
 import type { PushPayload, WebPushCredentials } from '@nessie/push'
 import { shouldSuppressPushForPreferences } from './push-preferences.js'
 import { defaultPushRetryDelayMs } from './push-retry.js'
@@ -47,7 +48,11 @@ type TriggerContext = {
   internalEvent: { eventName: string; scopeRef: string } | null
   name: string
   organizationId: string
-  ownerUserId: string | null
+  triggerOwnerUserId: string | null
+  triggerVisibility: 'private' | 'team'
+  healthRevision: number
+  status: string
+  visibilityRevision: string | null
 }
 
 /** Who is told, which Clients channel the alert names, and where it leads. */
@@ -58,8 +63,7 @@ const TRIGGERS_PATH = '/admin/automations?tab=triggers'
 /**
  * The trigger, its organisation, and the person who created it.
  *
- * Ownership comes from the server-owned `config.launchOrigin.userId` — the same
- * immutable tuple the fire path replays — not from whoever last edited the row.
+ * Private ownership follows the same stored identity as the trigger reader.
  */
 const loadTriggerContext = async (
   prisma: TriggerHealthDispatchPrisma,
@@ -75,11 +79,15 @@ const loadTriggerContext = async (
           visibility: true,
         },
       },
+      agentId: true,
       config: true,
       eventName: true,
+      healthRevision: true,
       name: true,
       scopeRef: true,
+      status: true,
       targetChannel: { select: { organizationId: true } },
+      type: true,
       workflowInstallation: { select: { organizationId: true } },
     },
   })
@@ -92,14 +100,8 @@ const loadTriggerContext = async (
   if (!organizationId) return null
 
   const config = trigger.config
-  const launchOrigin =
-    config && typeof config === 'object' && !Array.isArray(config)
-      ? (config as Record<string, unknown>)['launchOrigin']
-      : null
-  const ownerUserId =
-    launchOrigin && typeof launchOrigin === 'object' && !Array.isArray(launchOrigin)
-      ? (launchOrigin as Record<string, unknown>)['userId']
-      : null
+  const revision = config && typeof config === 'object' && !Array.isArray(config)
+    ? config['visibilityRevision'] : null
 
   return {
     agentOwnerUserId: trigger.agent?.ownerUserId ?? null,
@@ -109,7 +111,11 @@ const loadTriggerContext = async (
       : null,
     name: trigger.name ?? 'Scheduled task',
     organizationId,
-    ownerUserId: typeof ownerUserId === 'string' ? ownerUserId : null,
+    triggerOwnerUserId: privateTriggerOwnerOf(trigger),
+    triggerVisibility: triggerVisibilityOf(trigger),
+    healthRevision: trigger.healthRevision,
+    status: trigger.status,
+    visibilityRevision: typeof revision === 'string' || typeof revision === 'number' ? String(revision) : null,
   }
 }
 
@@ -131,12 +137,12 @@ const resolveRecipientUserIds = async (
   const organization = await prisma.organization.findUnique({ where: { id: context.organizationId },
     select: { externalOrgId: true } })
   if (!organization) return []
-  if (organization.externalOrgId) return context.agentVisibility === 'private'
-    ? [context.agentOwnerUserId ?? context.ownerUserId].filter((id): id is string => Boolean(id))
-    : pushEndpointCandidateIds(prisma, context.organizationId)
-  if (context.agentVisibility === 'private') {
-    const ownerUserId = context.agentOwnerUserId ?? context.ownerUserId
+  if (context.triggerVisibility === 'private' || context.agentVisibility === 'private') {
+    const ownerUserId = context.triggerVisibility === 'private'
+      ? context.triggerOwnerUserId : context.agentOwnerUserId
     if (!ownerUserId) return []
+    if (context.agentVisibility === 'private' && ownerUserId !== context.agentOwnerUserId) return []
+    if (organization.externalOrgId) return [ownerUserId]
     const owner = await prisma.organizationMember.findFirst({
       where: {
         deactivatedAt: null,
@@ -147,6 +153,7 @@ const resolveRecipientUserIds = async (
     })
     return owner ? [owner.userId] : []
   }
+  if (organization.externalOrgId) return pushEndpointCandidateIds(prisma, context.organizationId)
 
   const members = await prisma.organizationMember.findMany({
     where: {
@@ -173,7 +180,7 @@ const resolveRecipients = async (
   context: TriggerContext,
 ): Promise<Recipients> => {
   const hook = context.internalEvent ? installHooksFor(context.internalEvent.eventName).healthRecipients : undefined
-  if (hook && context.internalEvent) {
+  if (hook && context.internalEvent && context.triggerVisibility === 'team' && context.agentVisibility !== 'private') {
     // The dispatcher is handed the worker's own client; the narrowed type is
     // what the push delivery needs of it, not all it is.
     return hook(prisma as unknown as PrismaClient, {
@@ -213,7 +220,8 @@ export const handleTriggerHealthAlert = async (
 ): Promise<PushDispatchSummary> => {
   const summary: PushDispatchSummary = { sent: 0, failed: 0, pruned: 0 }
   const context = await loadTriggerContext(deps.prisma, payload.triggerId)
-  if (!context) {
+  if (!context || context.status !== payload.status || context.healthRevision !== payload.healthRevision
+    || context.visibilityRevision !== (payload.visibilityRevision ?? null)) {
     return summary
   }
 
@@ -284,7 +292,8 @@ export const handleTriggerHealthAlert = async (
     // still notifies once and a genuinely new failure still notifies.
     notificationKey: `push:trigger-health:${payload.triggerId}:${payload.healthRevision}`,
     authorityTarget: recipients.commsEndpointId ? { kind: 'comms', endpointId: recipients.commsEndpointId }
-      : { kind: 'trigger', triggerId: payload.triggerId },
+      : { kind: 'trigger', triggerId: payload.triggerId, healthRevision: payload.healthRevision,
+        visibilityRevision: context.visibilityRevision },
     surface: { kind: 'triggers' },
     now: deps.now ?? (() => new Date()),
   })

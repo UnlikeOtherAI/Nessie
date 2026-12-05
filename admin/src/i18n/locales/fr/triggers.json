@@ -42,15 +42,15 @@
   "detail": {
     "privateManualStart": "Démarrage manuel privé",
     "privateManualStartDescription": "Vous seul pouvez voir cette confirmation de démarrage dans cette équipe.",
-    "takeOverOwner": "Cette planification appartient à une autre personne. Reprenez-la explicitement pour l’exécuter en votre nom.",
-    "takeOverTeam": "Votre équipe active n’est pas celle dans laquelle cette planification a été créée. Revenez à cette équipe pour la réautoriser, ou reprenez-la ici.",
+    "takeOverOwner": "Une autre personne a autorisé ce déclencheur. Reprenez son autorisation pour le relancer avec les droits de l’agent.",
+    "takeOverTeam": "Sélectionnez l’équipe dans laquelle ce déclencheur a été configuré pour le réautoriser.",
     "back": "Retour aux déclencheurs",
     "trigger": "Déclencheur",
     "notFound": "Ce déclencheur est introuvable. Il a peut-être été supprimé.",
     "loadFailed": "Impossible de charger les déclencheurs.",
-    "accessDenied": "Impossible d’ouvrir ce déclencheur. Seuls les propriétaires et administrateurs et la personne qui l’a configuré peuvent l’ouvrir.",
+    "accessDenied": "Impossible d’ouvrir ce déclencheur. Il a peut-être été supprimé ou vous n’y avez pas accès.",
     "loading": "Chargement du déclencheur…",
-    "reauthorizeFailed": "Impossible de réautoriser cette planification.",
+    "reauthorizeFailed": "Impossible de réautoriser ce déclencheur.",
     "fireFailed": "Impossible d’activer le déclencheur.",
     "deleteFailed": "Impossible de supprimer le déclencheur.",
     "deleteBlocked": "Ce déclencheur a un historique de livraisons et ne peut pas être supprimé. Mettez-le en pause.",
@@ -65,7 +65,7 @@
     "firing": "Activation…",
     "runNow": "Exécuter",
     "readOnly": "Seul un propriétaire ou un administrateur de l’organisation peut modifier ce déclencheur.",
-    "stopped": "Cette planification s’est arrêtée",
+    "stopped": "Ce déclencheur s’est arrêté",
     "takeOver": "Reprendre et réautoriser",
     "fired": "Déclencheur activé : l’exécution apparaît ci-dessous dans les livraisons récentes.",
     "ticketTriggerRemoved": "Déclencheur supprimé",
@@ -74,7 +74,8 @@
     "deleteTicketWarning": "L’automatisation des tickets s’arrête et l’historique du travail est conservé.",
     "deleteWarning": "La suppression est définitive. Un déclencheur avec un historique de livraisons ne peut pas être supprimé ; mettez-le en pause.",
     "deleteTitle": "Supprimer ce déclencheur ?",
-    "backToAutomations": "Retour aux automatisations"
+    "backToAutomations": "Retour aux automatisations",
+    "takeOverSentry": "Une autre personne a autorisé ce webhook Sentry. Reprenez son autorisation pour lui donner vos droits sur le projet de destination."
   },
   "relative": {
     "soon": "dans moins de 1 min",
@@ -123,8 +124,8 @@
     "unassigned": "non attribué"
   },
   "health": {
-    "uoaIdentityUnverifiable": "Cette planification ne peut plus prouver l’identité UnlikeOtherAI avec laquelle elle a été créée. Elle s’est arrêtée. Autorisez-la à nouveau pour la reprendre.",
-    "memberInactive": "La personne au nom de laquelle cette planification s’exécute n’est plus membre actif de l’organisation. La planification s’est arrêtée.",
+    "uoaIdentityUnverifiable": "Nessie n’a pas pu vérifier qui a autorisé ce déclencheur. Réautorisez-le pour le relancer.",
+    "memberInactive": "La personne qui a autorisé ce déclencheur n’est plus membre actif de l’organisation.",
     "teamUnreachable": "L’équipe dans laquelle cette planification s’exécute n’est plus accessible à cette personne. La planification s’est arrêtée.",
     "channelAccessLost": "La personne au nom de laquelle cette planification s’exécute n’appartient plus au canal cible. Ajoutez-la de nouveau, puis reprenez la planification.",
     "agentChannelAccessLost": "L’agent n’appartient plus au canal cible. Ajoutez-le de nouveau, puis reprenez la planification.",
@@ -1103,9 +1104,15 @@
     "private": "Privé",
     "team": "Pour toute l’équipe",
     "privateHelp": "Vous seul voyez ce déclencheur. Il s’exécute en votre nom : l’agent peut donc utiliser les fichiers et les comptes connectés auxquels vous avez accès.",
-    "teamHelp": "Toutes les personnes qui peuvent utiliser cet agent voient ce déclencheur. Les exécutions automatiques utilisent les droits de l’agent dans cette équipe. Si vous cliquez sur Exécuter, vos droits s’appliquent.",
+    "teamHelp": "Les propriétaires et administrateurs de l’organisation qui ont accès à cet agent voient ce déclencheur. Les exécutions automatiques utilisent les droits de l’agent dans cette équipe. Si vous cliquez sur Exécuter, vos droits s’appliquent.",
     "privateTitle": "Vous seul voyez ce déclencheur, et il s’exécute avec votre accès",
     "privateFact": "Privé. Vous seul le voyez, et il s’exécute avec votre accès aux fichiers et aux comptes connectés.",
-    "teamFact": "Pour toute l’équipe. Toutes les personnes qui peuvent utiliser cet agent voient le déclencheur. Les exécutions automatiques utilisent les droits de l’agent."
+    "teamFact": "Pour toute l’équipe. Les exécutions automatiques utilisent les droits de l’agent dans cette équipe.",
+    "sentryFact": "Pour toute l’équipe. Avant de créer des tickets Sentry, Nessie vérifie que la personne qui a autorisé le webhook a accès au projet de destination.",
+    "webhookReconnect": "Ce webhook est désormais privé. Mettez à jour votre intégration avec la nouvelle clé API affichée dans Avancé. L’ancienne clé ne fonctionne plus.",
+    "webhookSignedReconnect": "Ce webhook est désormais privé. Mettez à jour votre intégration avec le nouveau secret de signature. L’ancien secret ne fonctionne plus.",
+    "webhookSigningSecret": "Nouveau secret de signature",
+    "webhookSigningSecretHelp": "Saisissez un autre secret de signature de 16 caractères minimum. Après avoir enregistré, renseignez-le dans l’intégration qui envoie les événements.",
+    "webhookSigningSecretReused": "Le nouveau secret de signature doit être différent de l’ancien."
   }
 }

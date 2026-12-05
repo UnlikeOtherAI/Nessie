@@ -309,6 +309,7 @@ const buildBaseSubmitPayload = (
   mode: 'create' | 'edit',
   trigger?: AgentTriggerRecord,
   webhookSigningSecret?: string,
+  visibilityChanging = false,
 ): BuildSubmitResult => {
   const name = form.name.trim()
   if (!name) {
@@ -349,7 +350,7 @@ const buildBaseSubmitPayload = (
       }
 
       const editNextRunAt = toIsoString(form.nextRunAt)
-      if (!editNextRunAt) {
+      if (!editNextRunAt && !(trigger.done && visibilityChanging && !form.nextRunAt)) {
         return { error: triggerText('errors.oneOffTimeRequired') }
       }
 
@@ -481,12 +482,13 @@ export const buildSubmitPayload = (
   /** The agent it wakes: whose it is is posted only where the person chooses it. */
   agent?: Pick<AgentRecord, 'agentKind' | 'visibility'>,
 ): BuildSubmitResult => {
-  const result = buildBaseSubmitPayload(form, mode, trigger, webhookSigningSecret)
-  if (!('payload' in result)) return result
   // A create sends its default. An edit sends a choice once the person makes
   // one, even if they return to the visibility the trigger had when opened.
-  const visibility = !triggerVisibilityIsChosen(form, agent) ? undefined
+  const visibility = !triggerVisibilityIsChosen(form, agent, trigger) ? undefined
     : mode === 'create' ? formTriggerVisibility(form) : form.visibility
+  const visibilityChanging = visibility !== undefined && visibility !== trigger?.visibility
+  const result = buildBaseSubmitPayload(form, mode, trigger, webhookSigningSecret, visibilityChanging)
+  if (!('payload' in result)) return result
   const payload: SubmitPayload = { ...result.payload, ...(visibility ? { visibility } : {}) }
   return { payload: mode === 'edit' && trigger ? preserveUneditedTriggerTiming(payload, form, trigger) : payload }
 }

@@ -251,7 +251,7 @@
       "Il-preparazzjoni ma tibgħat xejn. Kulħadd fit-tim jista’ jaqra l-Outbox, imma persuna biss li tista’ twieġeb fuq dak il-kanal tista’ tibgħat il-messaġġi tiegħu.",
       "Ir-riċerka tal-aġent taħdem fuq il-mudell tiegħu u tuża l-krediti tat-tim tiegħek, sakemm il-mudell tiegħu ma jaħdimx fuq kompjuter tiegħek: ara <localModels>mudelli tal-IA fuq il-kompjuters tiegħek</localModels>.",
       "Messaġġi tal-Outbox huma għal persuna waħda kull wieħed. Biex tibgħat l-istess messaġġ lil lista sħiħa, uża batch ta’ outreach: ara <outreach>Outreach u l-Outbox</outreach>.",
-      "L-aġent jaqra l-Outbox tal-kanali tiegħu f’kull lista, inkluż dak li ntbagħat, jekk wasalx u jekk il-klijent weġibx. Ix-xogħol skedat tiegħu jista’ jaqra l-Clients ukoll, u għalhekk reviżjoni ta’ kull ġimgħa ma teħtieġ lil ħadd preżenti. Ir-rekords tal-klijenti fix-xogħol skedat jinqraw bħala l-persuna li ħolqot l-iskeda.",
+      "L-aġent jaqra l-Outbox tal-kanali tiegħu f’kull lista, inkluż dak li ntbagħat, jekk wasalx u jekk il-klijent weġibx. Għal rieżami ta’ kull ġimgħa tar-rekords tal-klijenti, uża skeda privata. Sid l-iskeda jrid ikollu aċċess għar-rekords u japprova l-kompitu u fejn l-aġent jippubblika r-riżultati.",
       "L-Outbox fih emails u messaġġi tat-test. L-ewwel messaġġ lil negozju fuq Facebook jew Instagram minflok jitlaq mill-browser tat-tim, waqt li int mal-aġent fil-konversazzjoni tal-proġett. L-aġent juri lilek il-kont u l-kliem eżatt u jibgħat biss wara li taqbel. Nessie ma jistaqsix għal darb’oħra qabel jibgħat, għalhekk aqra l-kliem qabel taqbel. Jibgħat messaġġ wieħed kull darba, qatt bil-massa jew fuq skeda. Il-browser tat-tim jeħtieġ permess minn sid jew amministratur: ara <browsers>aġenti bil-browsers</browsers>."
     ]
   }

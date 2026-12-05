@@ -620,7 +620,8 @@ jobs:
   test-legs:
     name: Test ${{ matrix.leg }}
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    # The combined package leg can still be running tests at 45 minutes on a cold runner.
+    timeout-minutes: ${{ matrix.group == 'other' && 75 || 45 }}
     strategy:
       fail-fast: false
       matrix:

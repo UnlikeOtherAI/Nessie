@@ -8,6 +8,7 @@ export const upsertDelivery = async (
   input: {
     dedupeKey?: string
     launchRevision: string
+    visibilityRevision?: string | null
     payload: Prisma.InputJsonValue
     retry?: RetryContext
     source: string
@@ -18,7 +19,7 @@ export const upsertDelivery = async (
   if (input.retry?.reuseDeliveryId) {
     const updated = await tx.agentTriggerDelivery.updateMany({
       where: { id: input.retry.reuseDeliveryId, triggerId: input.triggerId, launchRevision: input.launchRevision,
-        status: 'failed', nextRetryAt: input.retry.retryLeaseUntil },
+        visibilityRevision: input.visibilityRevision, status: 'failed', nextRetryAt: input.retry.retryLeaseUntil },
       data: {
         payload: input.payload,
         source: input.source,
@@ -34,6 +35,8 @@ export const upsertDelivery = async (
   return tx.agentTriggerDelivery.create({
     data: {
       dedupeKey: input.dedupeKey,
+      launchRevision: input.launchRevision,
+      visibilityRevision: input.visibilityRevision,
       payload: input.payload,
       source: input.source,
       status: 'pending',

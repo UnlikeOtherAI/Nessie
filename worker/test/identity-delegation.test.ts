@@ -287,7 +287,7 @@ test('the personal assistant keeps the PA-only tools that are not designer-reser
   assert.deepEqual(authorize(NON_IDENTITY_PA_TOOL, 'personal_assistant'), { allowed: true })
   for (const toolId of PA_OPERATIONAL_AGENT_TOOLS) {
     assert.deepEqual(
-      authorize(toolId, 'personal_assistant'),
+      authorize(toolId, 'personal_assistant', undefined, true),
       { allowed: true },
       `${toolId} is an operational verb the PA keeps`,
     )
@@ -313,6 +313,7 @@ test('the personal assistant no longer reaches the designer-reserved tools', () 
     null,
     null,
     'personal_assistant',
+    { liveRequester: true },
   )
   for (const toolId of DESIGNER_RESERVED_TOOLS) {
     assert.equal(

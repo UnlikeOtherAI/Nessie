@@ -7,6 +7,8 @@ import { AgentAccessUnavailableError, createUoaHumanAdmission, createUoaAssuranc
   prepareActorHumanAuthority, toEncryptionKeyRing } from '@nessie/runtime'
 import { listAgentsForUser, findEntitledAgent, listAgentsPage } from '../src/agent-list.js'
 import { createAgentRecord } from '../src/agent-create.js'
+import { ensureMailRoutingTrigger } from '../src/mail-automation-triggers.js'
+import { captureScheduledLaunchOrigin } from '../src/trigger-launch-origin.js'
 
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
 const encryption = 'isolated-agent-owner-proof-test-key'
@@ -114,4 +116,24 @@ databaseTest('a receipt that lapses before the read is prepared again; an outage
   assert.equal((await read(1_000))?.id, agent.id)
   assert.ok(state.requests > before + 2, 'the lapsed decision was read again from UOA')
   await assert.rejects(read(1_000, true), AgentAccessUnavailableError)
+})
+
+databaseTest('a new private mailbox wake uses the original selected-team UOA proof', async t => {
+  const { prisma, organization, team, user, state, actor } = await boundOwner(t)
+  const agent = await createAgentRecord(prisma, { name: 'Private mail reader', role: 'assistant', visibility: 'private',
+    organizationId: organization.id, teamId: team.id, ownerUserId: user.id, sourceActor: actor })
+  const captured = captureScheduledLaunchOrigin({ actorContext: actor, ledgerSigningConfigured: true })
+  assert.ok(captured.kind === 'captured')
+  const before = state.requests
+  const triggerId = await prisma.$transaction(async tx => {
+    state.inTransaction = true
+    try {
+      return await ensureMailRoutingTrigger(tx, { accountId: randomUUID(), agentId: agent.id,
+        source: 'mailbox', launchOrigin: captured.launchOrigin, actorContext: actor })
+    } finally { state.inTransaction = false }
+  })
+  const trigger = await prisma.agentTrigger.findUniqueOrThrow({ where: { id: triggerId } })
+  assert.equal(trigger.targetChannelId, agent.homeChannelId)
+  assert.equal((trigger.config as { createdByUserId: string }).createdByUserId, user.id)
+  assert.equal(state.requests, before)
 })

@@ -5,7 +5,7 @@
     "items": [
       "<strong>Iarr sa chomhrá.</strong> Inis do ghníomhaire cad atá le déanamh agus cathain — “gach Luan ag 8:00, achoimre a dhéanamh ar ticéid na seachtaine seo caite” — agus sábhálfaidh sé an sceideal leis féin.",
       "Leathanach gníomhaire → <strong>Spreagthaí</strong>: gach rud a dhúisíonn an gníomhaire seo, agus sceidil aon-uaire a bhfuil a n-am imithe cheana, liostaithe faoi <strong>Críochnaithe</strong>. <strong>Iarr … le haghaidh sceidil nua</strong> osclaíonn do chomhrá leis an ngníomhaire, ar féidir leis sceideal a shocrú leis féin; <strong>Cuir spreagadh leat féin</strong> osclaíonn an fhoirm le haghaidh aon chineál spreagtha.",
-      "<strong>Admin</strong> → <strong>Uathoibriúcháin</strong> → <strong>Sceidil agus spreagthaí</strong>: gach spreagadh san fhoireann, le scagairí de réir gníomhaire, tionscadail, cineáil agus stádais.",
+      "<strong>Admin</strong> → <strong>Uathoibriúcháin</strong> → <strong>Sceidil agus spreagthaí</strong> — na spreagthaí a bhfuil rochtain agat orthu, le scagairí de réir gníomhaire, tionscadail, cineáil agus stádais.",
       "Do chomhrá <strong>Cúntóir Pearsanta</strong> → <strong>Spreagthaí</strong>: na spreagthaí a shocraíonn tú do do chúntóir féin. Ní fheiceann ach tusa iad.",
       "I gcainéal, oscail <strong>Details</strong> → <strong>Automations</strong> chun a fheiceáil cad atá socraithe don chainéal.",
       "Socruithe colúin de chlár tionscadail, fillteán doiciméad agus socruithe ríomhphoist bosca poist tairiscint na spreagthaí a bhaineann leo: athrú ticéid, athrú doiciméid agus ríomhphost faighte."
@@ -33,7 +33,7 @@
   },
   "ticketTriggerStatus": {
     "title": "Stádas thruicear an ticéid",
-    "text": "Má tá X dearg in aice leis an truicear ar thicéad sannta, tá an riail ar sos nó scortha."
+    "text": "Léiríonn × dearg in aice le truicear ar thicéad sannta go bhfuil an riail neamhghníomhach. Tugann an stádas in aice leis an chúis."
   },
   "inboxReaders": {
     "title": "Léitheoirí an bhosca isteach",
@@ -62,11 +62,12 @@
   "visibility": {
     "title": "Príobháideach nó don fhoireann ar fad",
     "items": [
-      "Nuair a chuireann tú spreagadh le gníomhaire comhroinnte, iarrann <strong>Cé dó é</strong> ort <strong>Príobháideach</strong> nó <strong>Don fhoireann ar fad</strong> a roghnú. Tosaíonn sceideal nua mar spreagadh príobháideach; tosaíonn webhook, imeacht nó spreagadh de láimh mar spreagadh foirne. Is féidir leat an rogha a athrú níos déanaí in eagarthóir an spreagtha.",
+      "Roghnaigh an infheictheacht nuair a thaispeántar <strong>Cé dó é</strong>. Tá infheictheacht sheasta ag imeachtaí catalóige agus crúcaí gréasáin Sentry. Tosaíonn sceideal nua mar spreagadh <strong>príobháideach</strong>; tosaíonn webhook, imeacht nó spreagadh de láimh mar spreagadh <strong>foirne</strong>. Is féidir leat an rogha a athrú níos déanaí in eagarthóir an spreagtha.",
       "<strong>Príobháideach</strong> — ní fheiceann ach tusa an spreagadh agus ní féidir ach leatsa é a athrú. Ritheann sé i d’ainm, mar sin is féidir leis an ngníomhaire na comhaid agus na cuntais nasctha a úsáid a bhfuil rochtain agatsa orthu.",
-      "<strong>Don fhoireann ar fad</strong> — feiceann gach duine ar féidir leo an gníomhaire a úsáid an spreagadh. Ritheann sé le rochtain an ghníomhaire féin san fhoireann, agus ní le do chomhaid phearsanta riamh. Baineann sé sin le ritheanna uathoibríocha. Má bhrúnn tú Rith, úsáidtear do cheadanna rochtana féin.",
-      "Taispeánann gach liosta spreagthaí spreagthaí na foirne agus do chuid spreagthaí príobháideacha féin. Ní fheiceann aon duine eile spreagadh príobháideach, fiú úinéir eagraíochta nó riarthóir.",
-      "Bíonn spreagthaí an Chúntóra Phearsanta príobháideach i gcónaí. Bíonn spreagthaí <strong>Athrú ticéid</strong> agus <strong>Athrú doiciméid</strong> don fhoireann ar fad i gcónaí."
+      "<strong>Don fhoireann ar fad</strong> — ritheann sé le rochtain an ghníomhaire féin san fhoireann, agus ní le do chomhaid phearsanta riamh. Baineann sé sin le ritheanna uathoibríocha. Má bhrúnn tú <strong>Rith</strong>, úsáidtear do cheadanna rochtana féin.",
+      "Sna liostaí feiceann úinéirí agus riarthóirí na heagraíochta na spreagthaí foirne a bhfuil rochtain acu orthu agus a gcuid spreagthaí príobháideacha féin. Ní fheiceann aon duine eile spreagadh príobháideach, fiú úinéir eagraíochta nó riarthóir.",
+      "Bíonn spreagthaí an Chúntóra Phearsanta príobháideach i gcónaí. Bíonn spreagthaí <strong>Athrú ticéid</strong> agus <strong>Athrú doiciméid</strong> don fhoireann ar fad i gcónaí.",
+      "Nuair a dhéanann tú crúca gréasáin ginearálta príobháideach, cuirtear eochair API nua ina áit. I gcás iarratas gan síniú, cuir an eochair nua sa chomhtháthú a sheolann na hiarratais. I gcás iarratas sínithe, cuir rún sínithe eile isteach agus tú ag sábháil agus socraigh é ar thaobh an tseoltóra."
     ]
   },
   "chat": {
@@ -83,8 +84,8 @@
       "<strong>Rith anois</strong> tosaíonn sé láithreach. Brúigh ainm an spreagtha chun a leathanach a oscailt, áit a bhfeicfidh tú an rith faoi <strong>Seachadtaí le déanaí</strong>.",
       "<strong>Cuir ar sos</strong> stopann sé go dtí go brúnn tú <strong>Atosaigh</strong>. Athraíonn <strong>Cuir in eagar</strong> é. Má chuireann tú truicear doiciméid ar sos, ní thosóidh na hathbhreithnithe atá sa scuaine. Nuair a shroicheann sceideal an t-am deiridh a socraíodh dó, féadfar an rith deireanach a bhí sceidealaithe a dhéanamh fós.",
       "Nuair a bhíonn sceideal socraithe le rith uair amháin, bogann sé faoi <strong>Críochnaithe</strong> nuair a bhíonn a am imithe: líne amháin leis an am a rith sé agus conas a chríochnaigh sé. Brúigh an líne chun é a oscailt. Chun é a rith arís, brúigh <strong>Cuir in eagar</strong> ar a leathanach agus tabhair am nua dó; téann sé ar ais i measc na sceideal beo.",
-      "Ar chluaisín <strong>Spreagthaí</strong> an ghníomhaire taispeántar na spreagthaí beo i gcónaí, os cionn na gcríochnaithe. Tá liosta na gcríochnaithe leathanaithe; athraigh leathanaigh ag bun an liosta. In <strong>Uathoibriúcháin</strong>, taispeánann an scagaire <strong>Críochnaithe</strong> iad don fhoireann ar fad.",
-      "Coinnítear stair na hoibre nuair a scriostar truicear ticéid. Tar éis an truicear a atosú, oscail an ticéad atá sannta cheana agus roghnaigh Rith anois. Ní thosaíonn sannacháin a rinneadh le linn an tsosa go huathoibríoch.",
+      "Ar chluaisín <strong>Spreagthaí</strong> an ghníomhaire taispeántar na spreagthaí beo i gcónaí, os cionn na gcríochnaithe. Tá liosta na gcríochnaithe leathanaithe; athraigh leathanaigh ag bun an liosta. In <strong>Uathoibriúcháin</strong>, taispeánann an scagaire <strong>Críochnaithe</strong> na spreagthaí críochnaithe a bhfuil rochtain agat orthu.",
+      "Coinnítear stair na hoibre nuair a scriostar truicear ticéid. <strong>Cuir ar sos</strong> truicear eile a bhfuil stair seachadta acu. Tar éis an truicear a atosú, oscail an ticéad atá sannta cheana agus roghnaigh <strong>Rith anois</strong>. Ní thosaíonn sannacháin a rinneadh le linn an tsosa go huathoibríoch.",
       "Nuair a stopann sceideal leis féin, insíonn a leathanach cén fáth agus cad is féidir a dhéanamh. Tosaíonn <strong>Athúdaraigh</strong> arís é, tar éis duit an chúis a dheisiú."
     ]
   },
@@ -100,7 +101,7 @@
   "connectedSourceDoorways": "Má tá rochtain agat ar an bhfoinse, oscail í ó chluaisín Truicear an ghníomhaire nó ó Started by sa rith.",
   "oneTimeStarts": {
     "title": "Tosuithe aonuaire",
-    "text": "Nuair a thosaíonn tú tasc nó sreabhadh oibre suiteáilte, taifeadtar seachadadh aonuaire faoi Riarachán → Uathoibrithe. Oscail an truicear láimhe chun é a fheiceáil. Seiceáil an rith bunaidh chun an toradh agus an obair a thosaigh sé a fheiceáil. Ní gá truicear do ghnáth-theachtaireacht chomhrá."
+    "text": "Nuair a thosaíonn tú tasc nó sreabhadh oibre suiteáilte, taifeadtar seachadadh aonuaire faoi Riarachán → Uathoibrithe. Is ag an duine a chuir tús leis amháin atá an taifead tosaithe le feiceáil san fhoireann sin. Oscail an truicear láimhe chun é a fheiceáil. Seiceáil an rith bunaidh chun an toradh agus an obair a thosaigh sé a fheiceáil. Ní gá truicear do ghnáth-theachtaireacht chomhrá."
   },
   "subscriptions": {
     "title": "Faigh nuashonruithe gníomhaire trí ríomhphost",
@@ -117,7 +118,7 @@
       "<strong>Múchta</strong> — chuir duine ar sos é, nó chuaigh sceideal athfhillteach thar a am <strong>Stop tar éis</strong>.",
       "<strong>Críochnaithe</strong> — bhí sé socraithe le rith uair amháin agus tá an t-am sin imithe. Ní ritheann sé arís mura dtugann tú am nua dó.",
       "<strong>Earráid</strong> — tá sé ag stopadh a rith; insíonn a leathanach cén fáth.",
-      "<strong>Teastaíonn aird</strong> — ní féidir leis a chruthú a thuilleadh cé as a ritheann sé, mar shampla tar éis athrú ar logáil isteach. Athúdaraigh é chun atosú.",
+      "<strong>Teastaíonn aird</strong> — Níorbh fhéidir údarú an spreagtha a fhíorú. Oscail é chun é a athúdarú.",
       "<strong>Ag rith</strong>, <strong>Éirigh leis</strong>, <strong>Theip</strong>, <strong>Cealaithe</strong> — cad atá á dhéanamh ag a rith is déanaí, nó conas a chríochnaigh sé."
     ]
   },

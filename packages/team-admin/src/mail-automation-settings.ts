@@ -146,7 +146,7 @@ export const mailAutomationSettings = async (
       }
       for (const agentId of newAgentIds) {
         if (capture?.kind === 'captured') routingTriggerIds[agentId] = await ensureMailRoutingTrigger(tx, {
-          accountId: target.id, source, agentId, launchOrigin: capture.launchOrigin,
+          accountId: target.id, source, agentId, launchOrigin: capture.launchOrigin, actorContext: actor,
           ...(readerSetup?.agentId === agentId ? { explicitExistingId: current?.routingTriggerIds[agentId] } : {}),
           ...(readerSetup && agentId === readerSetup.agentId
             && (readerSetup.targetChannelId || readerSetup.targetThreadId)

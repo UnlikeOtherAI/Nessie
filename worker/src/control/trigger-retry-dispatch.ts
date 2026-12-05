@@ -1,12 +1,12 @@
 import type { HumanAuthorityAdmission } from '@nessie/runtime'
 import { type PrismaClient } from '@prisma/client'
-import { INTERNAL_EVENT_DELIVERY_SOURCE, type AgentTriggerType } from '@nessie/schemas'
+import { INTERNAL_EVENT_DELIVERY_SOURCE, readSentryWebhookSettings, triggerVisibilityRevision,
+  type AgentTriggerType } from '@nessie/schemas'
 import { reattemptDocumentTriggerDelivery } from './document-trigger-dispatch.js'
 import { reattemptTicketWorkDelivery } from './ticket-work-retry.js'
 import { isSettledScheduledOccurrence } from './scheduled-occurrence.js'
 import { queueTriggerRun } from './trigger-run.js'
 import { dispatchWebhookTrigger } from './trigger-webhook.js'
-import { readSentryWebhookSettings } from '@nessie/schemas'
 import { queueWorkflowTriggerRun } from './workflow-trigger-run.js'
 
 // sp-webhook: re-attempt a previously-failed trigger delivery. Loads the trigger
@@ -22,25 +22,28 @@ export const reattemptTriggerDelivery = async (
     reuseDeliveryId: string
     retryLeaseUntil?: Date
     retryCount: number
+    visibilityRevision?: string | null
     source: string
     triggerId: string
     type: AgentTriggerType
   },
   humanAuthorityAdmission?: HumanAuthorityAdmission,
 ): Promise<void> => {
-  // An internal event's delivery is written in its source's transaction and
-  // never left failed: a fire that throws rolls back with the fact, and the
-  // source's own retry fires it again (docs/standards/internal-events.md). So
-  // a failed one is never re-attempted here — this is a guard, not a path.
-  if (input.source === INTERNAL_EVENT_DELIVERY_SOURCE) {
-    await prisma.agentTriggerDelivery.updateMany({ where: { id: input.reuseDeliveryId, status: 'failed', nextRetryAt: input.retryLeaseUntil }, data: { nextRetryAt: null } })
+  const lease = { id: input.reuseDeliveryId, triggerId: input.triggerId, status: 'failed' as const,
+    nextRetryAt: input.retryLeaseUntil, visibilityRevision: input.visibilityRevision }
+  // The source retries internal events. A manual fire requires the original requester.
+  if (input.source === INTERNAL_EVENT_DELIVERY_SOURCE || input.source === 'manual') {
+    await prisma.agentTriggerDelivery.updateMany({ where: lease, data: { nextRetryAt: null } })
     return
   }
   const delivery = await prisma.agentTriggerDelivery.findFirst({
-    where: { id: input.reuseDeliveryId, triggerId: input.triggerId, status: 'failed', nextRetryAt: input.retryLeaseUntil },
-    select: { launchRevision: true },
+    where: lease,
+    select: { launchRevision: true, visibilityRevision: true },
   })
   if (!delivery) return
+  const ownedDelivery = {
+    ...lease, launchRevision: delivery.launchRevision, visibilityRevision: delivery.visibilityRevision,
+  }
   const trigger = await prisma.agentTrigger.findUnique({
     where: { id: input.triggerId },
     include: {
@@ -67,6 +70,14 @@ export const reattemptTriggerDelivery = async (
     },
   })
 
+  if (trigger && (triggerVisibilityRevision(trigger.config) ?? null) !== delivery.visibilityRevision) {
+    await prisma.agentTriggerDelivery.updateMany({
+      where: ownedDelivery,
+      data: { status: 'skipped', nextRetryAt: null, errorMessage: 'trigger_authority_changed' },
+    })
+    return
+  }
+
   // A terminal scheduled occurrence has no next run and can be paused while
   // its already-persisted delivery is retrying. That delivery predates the
   // pause, so it remains owed. Other disabled/error/paused triggers stop
@@ -78,7 +89,7 @@ export const reattemptTriggerDelivery = async (
     || (trigger.status !== 'active' && !isSettledScheduledOccurrence(trigger, input))
   ) {
     await prisma.agentTriggerDelivery.updateMany({
-      where: { id: input.reuseDeliveryId, status: 'failed', nextRetryAt: input.retryLeaseUntil },
+      where: ownedDelivery,
       data: { nextRetryAt: null },
     })
     return
@@ -120,7 +131,8 @@ export const reattemptTriggerDelivery = async (
     const dedupeKey = input.dedupeKey?.replace(/^webhook:/, '')
     if (!dedupeKey) throw new Error('SENTRY_DELIVERY_KEY_REQUIRED')
     await dispatchWebhookTrigger(prisma, { triggerId: input.triggerId, dedupeKey,
-      payload: input.payload, launchRevision: delivery.launchRevision },
+      payload: input.payload, launchRevision: delivery.launchRevision,
+      visibilityRevision: delivery.visibilityRevision ?? undefined },
       humanAuthorityAdmission, retry)
     return
   }
@@ -143,7 +155,7 @@ export const reattemptTriggerDelivery = async (
 
   if (!trigger.agent || !trigger.targetChannelId || !trigger.targetThreadId) {
     await prisma.agentTriggerDelivery.updateMany({
-      where: { id: input.reuseDeliveryId, status: 'failed', nextRetryAt: input.retryLeaseUntil },
+      where: ownedDelivery,
       data: { nextRetryAt: null },
     })
     return

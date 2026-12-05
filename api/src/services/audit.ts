@@ -1,8 +1,10 @@
-import type { Prisma, PrismaClient } from '@prisma/client'
-import { NO_SELECTED_TEAM_ID, writeAuditEntry, writeAuditEntryInTransaction } from '@nessie/db'
+import { Prisma, type PrismaClient } from '@prisma/client'
+import { writeAuditEntry, writeAuditEntryInTransaction } from '@nessie/db'
 import { isSecretKey } from '@nessie/mcp-manage'
 import { buildPage, decodeKeysetCursor, resolvePageLimit, type PaginationDirection } from '@nessie/schemas'
 import type { AuthorizedActionContext, AuditAction, AuditOutcome } from '@nessie/schemas'
+import { auditLogProjectionWhere, isAuditUuid, readAuditLogProjection, type AuditLogFilters,
+  type AuditLogRow } from './audit-log-projection.js'
 
 /**
  * Keys the instance's shared "secret-shaped key" predicate does not name, but
@@ -101,65 +103,10 @@ export const emitAuditEvent = async (
   }
 }
 
-export type AuditLogQuery = {
-  action?: string
-  actorId?: string
-  channelId?: string
+export type AuditLogQuery = AuditLogFilters & {
   cursor?: string
   direction?: PaginationDirection
-  from?: Date
   limit?: number
-  organizationId: string
-  outcome?: string
-  projectId?: string
-  resourceId?: string
-  resourceType?: string
-  /**
-   * The team the reader stands in. A row of another team is never read; a row
-   * tied to no team, project or room is the organisation's own control plane
-   * (membership, settings) and stays readable (docs/standards/team-model.md).
-   */
-  selectedTeamId: string
-  teamId?: string
-  to?: Date
-}
-
-/** A row of the selected team, or of the organisation's control plane (no team, project or room). */
-const auditLogInTeamWhere = (teamId: string) => ({
-  // An absent team never reads as "no filter".
-  OR: [{ teamId: teamId || NO_SELECTED_TEAM_ID }, { teamId: null, projectId: null, channelId: null }],
-})
-
-/** The filters alone — what the list and the export both narrow by. */
-export type AuditLogFilters = Omit<AuditLogQuery, 'cursor' | 'direction' | 'limit'>
-
-/**
- * One `where` for a filtered trail. The list and the export both build theirs
- * here, so an export can never hold a row the list with the same filters would
- * not show, nor miss one it would.
- */
-export const buildAuditLogWhere = (query: AuditLogFilters): Record<string, unknown> => {
-  const where: Record<string, unknown> = {
-    organizationId: query.organizationId,
-    AND: [auditLogInTeamWhere(query.selectedTeamId)],
-  }
-
-  if (query.projectId) where['projectId'] = query.projectId
-  if (query.teamId) where['teamId'] = query.teamId
-  if (query.channelId) where['channelId'] = query.channelId
-  if (query.action) where['action'] = query.action
-  if (query.actorId) where['actorId'] = query.actorId
-  if (query.resourceType) where['resourceType'] = query.resourceType
-  if (query.resourceId) where['resourceId'] = query.resourceId
-  if (query.outcome) where['outcome'] = query.outcome
-
-  const dateFilter: Record<string, Date> = {}
-  // `from`/`to` arrive already parsed by the route's query schema — an
-  // unparseable value is a 400 there, never an Invalid Date here.
-  if (query.from) dateFilter['gte'] = query.from
-  if (query.to) dateFilter['lte'] = query.to
-  if (Object.keys(dateFilter).length > 0) where['createdAt'] = dateFilter
-  return where
 }
 
 export const listAuditLogs = async (
@@ -167,42 +114,20 @@ export const listAuditLogs = async (
   query: AuditLogQuery,
 ) => {
   const limit = resolvePageLimit(query.limit)
-  const where = buildAuditLogWhere(query)
-
-  // The total is counted against the same filters but before the cursor is
-  // applied: "26–50 of 134" has to mean 134 matching records, not 134 records
-  // after the one this page starts at.
-  const total = await prisma.auditLog.count({ where: where as Prisma.AuditLogWhereInput })
-
-  const parsed = decodeKeysetCursor(query.cursor)
-  const backwards = query.direction === 'backward'
-  if (parsed) {
-    const existingAnd = where['AND']
-    where['AND'] = [
-      ...(Array.isArray(existingAnd) ? existingAnd : []),
-      {
-        OR: [
-          { createdAt: { [backwards ? 'gt' : 'lt']: parsed.createdAt } },
-          { createdAt: parsed.createdAt, id: { [backwards ? 'gt' : 'lt']: parsed.id } },
-        ],
-      },
-    ]
-  }
-
-  const entries = await prisma.auditLog.findMany({
-    where: where as Prisma.AuditLogWhereInput,
-    orderBy: backwards
-      ? [{ createdAt: 'asc' }, { id: 'asc' }]
-      : [{ createdAt: 'desc' }, { id: 'desc' }],
-    take: limit + 1,
-  })
+  const where = auditLogProjectionWhere(query)
+  const cursor = decodeKeysetCursor(query.cursor)
+  const parsed = cursor && isAuditUuid(cursor.id) ? cursor : null
+  const [counts, entries] = await prisma.$transaction(tx => Promise.all([
+    tx.$queryRaw<Array<{ count: bigint }>>`SELECT COUNT(*) AS count FROM audit_logs a WHERE ${where}`,
+    readAuditLogProjection(tx, where, limit + 1, parsed, query.direction),
+  ]), { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead })
 
   const page = buildPage({
     direction: query.direction,
     hasCursor: Boolean(parsed),
     limit,
     rows: entries,
-    total,
+    total: Number(counts[0]?.count ?? 0),
   })
 
   return {
@@ -210,8 +135,6 @@ export const listAuditLogs = async (
     meta: page.meta,
   }
 }
-
-type AuditLogRow = Awaited<ReturnType<PrismaClient['auditLog']['findFirstOrThrow']>>
 
 /**
  * One entry as every reader serves it — the list, the entry, the export. The
@@ -246,9 +169,9 @@ export const getAuditLogEntry = async (
   organizationId: string,
   selectedTeamId: string,
 ) => {
-  const entry = await prisma.auditLog.findFirst({
-    where: { id: entryId, organizationId, ...auditLogInTeamWhere(selectedTeamId) },
-  })
+  if (!isAuditUuid(entryId)) return null
+  const where = auditLogProjectionWhere({ organizationId, selectedTeamId })
+  const [entry] = await readAuditLogProjection(prisma, Prisma.sql`${where} AND a.id = ${entryId}::uuid`, 1)
   return entry ? toAuditLogRecord(entry) : null
 }
 
@@ -258,43 +181,20 @@ export const getAuditLogSummary = async (
   groupBy: 'action' | 'actorId' | 'resourceType' | 'outcome',
   from: Date | undefined,
   to: Date | undefined,
-  /** The selected team, read by the same rule as the list (`auditLogInTeamWhere`). */
   selectedTeamId: string,
 ) => {
-  const dateFilter: string[] = []
-  const params: unknown[] = [organizationId, selectedTeamId || NO_SELECTED_TEAM_ID]
-
-  if (from) {
-    // Parsed `Date` instances bind exactly as the strings they replace did —
-    // the parameterised positions and the SQL text are unchanged.
-    params.push(from)
-    dateFilter.push(`AND "created_at" >= $${params.length}`)
+  const columns = {
+    action: Prisma.sql`a.action`,
+    actorId: Prisma.sql`a.actor_id`,
+    resourceType: Prisma.sql`a.resource_type`,
+    outcome: Prisma.sql`a.outcome`,
   }
-  if (to) {
-    params.push(to)
-    dateFilter.push(`AND "created_at" <= $${params.length}`)
-  }
-
-  const columnMap: Record<string, string> = {
-    action: 'action',
-    actorId: 'actor_id',
-    resourceType: 'resource_type',
-    outcome: 'outcome',
-  }
-  const column = columnMap[groupBy] ?? 'action'
-
-  // The organisation column is a uuid and a raw parameter binds as text, which
-  // Postgres will not compare with it (`uuid = text`), so the id is cast.
-  const result = await prisma.$queryRawUnsafe<Array<{ key: string; count: bigint }>>(
-    `SELECT "${column}" as key, COUNT(*) as count
-     FROM "audit_logs"
-     WHERE "organization_id" = $1::uuid
-       AND ("team_id" = $2::uuid OR ("team_id" IS NULL AND "project_id" IS NULL AND "channel_id" IS NULL))
-       ${dateFilter.join(' ')}
-     GROUP BY "${column}"
-     ORDER BY count DESC`,
-    ...params,
-  )
+  const column = columns[groupBy] ?? columns.action
+  const where = auditLogProjectionWhere({ organizationId, selectedTeamId, from, to })
+  const result = await prisma.$queryRaw<Array<{ key: string; count: bigint }>>`
+    SELECT (${column})::text AS key, COUNT(*) AS count FROM audit_logs a WHERE ${where}
+    GROUP BY ${column} ORDER BY count DESC
+  `
 
   return {
     groupBy,

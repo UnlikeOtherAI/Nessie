@@ -431,7 +431,7 @@ subscribe(
   async (job) => {
     const parsed = TriggerEventDispatchJobPayloadSchema.parse(job.payload)
     const payload = { ...parsed, eventPosition: parsed.eventPosition ?? INITIAL_TRIGGER_LAUNCH_REVISION }
-    await dispatchEventTriggers(prisma, payload, {}, deps.humanAuthorityAdmission)
+    await dispatchEventTriggers(prisma, payload, {}, deps.humanAuthorityAdmission, job.id)
   },
   {
     signal: abortSignal,

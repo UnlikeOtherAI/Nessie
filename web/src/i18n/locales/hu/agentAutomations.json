@@ -5,7 +5,7 @@
     "items": [
       "<strong>Kérje az ügynököt a beszélgetésben.</strong> Mondja meg neki, mit és mikor csináljon — „minden hétfőn 8:00-kor foglalja össze a múlt heti jegyeket” —, és az ügynök maga menti el az ütemezést.",
       "Egy ügynök oldala → <strong>Triggerek</strong>: minden, ami felébreszti ezt az ügynököt, a már lefutott egyszeri ütemezések pedig a <strong>Kész</strong> alatt láthatók. A <strong>Kérés … új ütemezésért</strong> megnyitja a beszélgetést az ügynökkel, amely maga is be tud állítani ütemezést; a <strong>Trigger hozzáadása saját kézzel</strong> bármilyen típusú trigger űrlapját megnyitja.",
-      "<strong>Admin</strong> → <strong>Automatizálás</strong> → <strong>Ütemezések és triggerek</strong>: a csapat összes triggere, szűrhető ügynök, projekt, típus és állapot szerint.",
+      "<strong>Admin</strong> → <strong>Automatizálás</strong> → <strong>Ütemezések és triggerek</strong> — az Ön számára elérhető triggerek, szűrhető ügynök, projekt, típus és állapot szerint.",
       "A <strong>Személyi asszisztens</strong> beszélgetése → <strong>Triggerek</strong>: az Ön saját asszisztensének beállított triggerei. Csak Ön látja őket.",
       "A csatornán nyisd meg a <strong>Részletek</strong> → <strong>Automatizálások</strong> menüt, hogy lásd, mi van beállítva a csatornához.",
       "A projekttábla oszlopbeállításai, egy dokumentummappa és egy postafiók e-mail-beállításai felajánlják a hozzájuk tartozó triggereket: jegyváltozás, dokumentumváltozás és beérkező e-mail."
@@ -33,7 +33,7 @@
   },
   "ticketTriggerStatus": {
     "title": "A jegyindító állapota",
-    "text": "A kiosztott jegyen az indító melletti piros X azt jelzi, hogy a szabály szünetel vagy végleg megszűnt."
+    "text": "A hozzárendelt feladat triggerje melletti piros × azt jelzi, hogy a szabály inaktív. A mellette látható állapot megadja az okot."
   },
   "inboxReaders": {
     "title": "A beérkező levelek olvasói",
@@ -62,11 +62,12 @@
   "visibility": {
     "title": "Privát vagy az egész csapaté",
     "items": [
-      "Amikor triggert ad egy megosztott ügynökhöz, a <strong>Kinek szól</strong> mező megkérdezi, hogy <strong>Privát</strong> vagy <strong>Az egész csapaté</strong> legyen-e. Az új ütemezés privátként indul; a webhook, az esemény vagy a kézi trigger a csapatéként. A választást később a trigger szerkesztőjében módosíthatja.",
+      "Válassza ki a láthatóságot, ha megjelenik a <strong>Kinek szól</strong> mező. A katalógusesemények és a Sentry-webhookok láthatósága rögzített. Az új ütemezés <strong>privátként</strong> indul; a webhook, az esemény vagy a kézi trigger a <strong>csapatéként</strong>. A választást később a trigger szerkesztőjében módosíthatja.",
       "<strong>Privát</strong> — a triggert csak Ön látja, és csak Ön módosíthatja. Az Ön nevében fut, így az ügynök használhatja azokat a fájlokat és összekapcsolt fiókokat, amelyekhez Önnek van hozzáférése.",
-      "<strong>Az egész csapaté</strong> — a triggert mindenki látja, aki használhatja az ügynököt. Az ügynök saját, csapaton belüli hozzáférésével fut, soha nem az Ön személyes fájljaival. Ez az automatikus futásokra vonatkozik. Ha a Futtatás gombra kattintasz, a saját hozzáférésed érvényes.",
-      "Minden triggerlista a csapat triggereit és az Ön saját privát triggereit mutatja. Privát triggert senki más nem lát, a szervezet tulajdonosa vagy adminisztrátora sem.",
-      "A Személyi asszisztens triggerei mindig privátak. A <strong>Jegyváltozás</strong> és a <strong>Dokumentumváltozás</strong> triggerek mindig az egész csapatéi."
+      "<strong>Az egész csapaté</strong> — az ügynök saját, csapaton belüli hozzáférésével fut, soha nem az Ön személyes fájljaival. Ez az automatikus futásokra vonatkozik. Ha a <strong>Futtatás</strong> gombra kattintasz, a saját hozzáférésed érvényes.",
+      "A szervezet tulajdonosai és adminisztrátorai a listákon az elérhető csapattriggereket és a saját privát triggereiket látják. Privát triggert senki más nem lát, a szervezet tulajdonosa vagy adminisztrátora sem.",
+      "A Személyi asszisztens triggerei mindig privátak. A <strong>Jegyváltozás</strong> és a <strong>Dokumentumváltozás</strong> triggerek mindig az egész csapatéi.",
+      "Ha egy általános webhookot priváttá tesz, az API-kulcsa lecserélődik. Aláírás nélküli kérésekhez állítsa be az új kulcsot a küldő integrációban. Aláírt kérésekhez mentéskor adjon meg egy másik aláírási titkot, és állítsa be a küldőnél is."
     ]
   },
   "chat": {
@@ -83,8 +84,8 @@
       "A <strong>Futtatás most</strong> azonnal elindítja. Nyomja meg a trigger nevét a lapja megnyitásához, ahol a futtatás a <strong>Legutóbbi kézbesítések</strong> alatt jelenik meg.",
       "A <strong>Szüneteltetés</strong> addig állítja le, amíg meg nem nyomja a <strong>Folytatás</strong> gombot. A <strong>Szerkesztés</strong> módosítja. A dokumentumváltozásokhoz beállított eseményindító szüneteltetésekor a sorban álló ellenőrzések nem indulnak el. Ha az ütemezés eléri a beállított záróidőpontot, az utolsó ütemezett futásra még sor kerülhet.",
       "Ha egy egyszer futtatandó ütemezés ideje elmúlt, a <strong>Kész</strong> alá kerül: egy sor azzal, hogy mikor futott és hogyan végződött. A sorra kattintva megnyitható. Az újrafuttatáshoz nyomja meg az oldalán a <strong>Szerkesztés</strong> gombot, és adjon meg új időpontot; visszakerül az élő ütemezések közé.",
-      "Az ügynök <strong>Triggerek</strong> lapján az élő triggerek mindig az összes, a kész triggerek felett láthatók. A kész lista oldalakra van bontva; az oldalak váltása a lista alján történik. Az <strong>Automatizálás</strong> alatt a <strong>Kész</strong> szűrő a teljes csapat ilyen triggereit mutatja.",
-      "A Trigger törlése véglegesen eltávolítja. Egy már lefutott triggert nem lehet törölni; helyette szüneteltesse.",
+      "Az ügynök <strong>Triggerek</strong> lapján az élő triggerek mindig az összes, a kész triggerek felett láthatók. A kész lista oldalakra van bontva; az oldalak váltása a lista alján történik. Az <strong>Automatizálás</strong> alatt a <strong>Kész</strong> szűrő az Ön számára látható befejezett triggereket mutatja.",
+      "A feladathoz tartozó trigger törlése leállítja az automatizálást, és megőrzi az elvégzett munka előzményeit. <strong>Szüneteltesse</strong> a kézbesítési előzményekkel rendelkező többi triggert. Az újbóli bekapcsolás után nyissa meg a már hozzárendelt feladatot, majd a trigger mellett válassza a <strong>Futtatás most</strong> lehetőséget. A szünet alatt hozzárendelt feladatokon nem indul el automatikusan a munka.",
       "Ha egy ütemezés magától leáll, az oldala megmondja, miért, és mit kell tennie. Az <strong>Újra engedélyezés</strong> az ok kijavítása után ismét indítja el."
     ]
   },
@@ -100,7 +101,7 @@
   "connectedSourceDoorways": "Ha hozzáférsz a forráshoz, nyisd meg az ügynök Indítók lapjáról vagy a futás Indította mezőjéből.",
   "oneTimeStarts": {
     "title": "Egyszeri indítások",
-    "text": "Egy teendő vagy telepített munkafolyamat indításakor egyszeri kézbesítés jelenik meg az Adminisztráció → Automatizálások alatt. Nyissa meg a kézi indítót a megtekintéséhez. Az eredményt és az elindított további munkákat az eredeti futásnál találja. A csevegés szokásos üzeneteihez nincs szükség indítóra."
+    "text": "Egy teendő vagy telepített munkafolyamat indításakor egyszeri kézbesítés jelenik meg az Adminisztráció → Automatizálások alatt. Az indítási bejegyzést az adott csapatban csak az indító személy láthatja. Nyissa meg a kézi indítót a megtekintéséhez. Az eredményt és az elindított további munkákat az eredeti futásnál találja. A csevegés szokásos üzeneteihez nincs szükség indítóra."
   },
   "subscriptions": {
     "title": "Kapd meg egy ügynök frissítéseit e-mailben",
@@ -117,7 +118,7 @@
       "<strong>Kikapcsolva</strong> — valaki szüneteltette, vagy egy ismétlődő ütemezés elérte a <strong>Leállítás ezután</strong> időpontot.",
       "<strong>Kész</strong> — egyszer futtatásra volt beállítva, és ez az időpont elmúlt. Nem fut újra, hacsak nem ad meg új időpontot.",
       "<strong>Hiba</strong> — leállt a futása; az oldala megmondja, miért.",
-      "<strong>Figyelmet igényel</strong> — már nem tudja igazolni, kinek a nevében fut, például egy bejelentkezés megváltozása után. Engedélyezze újra a folytatáshoz.",
+      "<strong>Figyelmet igényel</strong> — A trigger engedélyezése nem volt ellenőrizhető. Nyissa meg, és engedélyezze újra.",
       "<strong>Fut</strong>, <strong>Sikeres</strong>, <strong>Sikertelen</strong>, <strong>Megszakítva</strong> — mit csinál a legutóbbi futtatása, vagy hogyan fejeződött be."
     ]
   },

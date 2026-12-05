@@ -1,13 +1,18 @@
 import assert from 'node:assert/strict'
 import { PrismaClient } from '@prisma/client'
+import { parseProjectId, ScheduledTriggerLaunchOriginSchema } from '@nessie/schemas'
 import { admitLocalActor, runDatabaseTest } from './support.js'
 import { seed, cleanup, buildContext, idFrom, idFromLink } from './designer-team-fixture.js'
 import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
 import { runAgentUpdateTool } from '../../src/run/pa-tools/agent-config.js'
-import { runAgentTriggerListTool, runAgentTriggerUpdateTool } from '../../src/run/pa-tools/agent-lifecycle.js'
+import {
+  runAgentTriggerDeleteTool, runAgentTriggerListTool, runAgentTriggerUpdateTool,
+} from '../../src/run/pa-tools/agent-lifecycle.js'
 import { runAgentCreateTool, runAgentTriggerCreateTool, runChannelCreateTool } from '../../src/run/pa-tools/provisioning.js'
 import { runAgentBindChannelTool, runAgentListTool } from '../../src/run/pa-tools/agent-placement.js'
 import { runProjectCreateTool } from '../../src/run/pa-tools/team-structure.js'
+import { createConsumedSourceSink } from '../../src/run/execute/disclosure-basis.js'
+import { operatorContext, seedProjectOperatorWorld } from './project-operator-fixture.js'
 
 // The Designer relays canonical links naming the agents and actual project rooms it wrote.
 runDatabaseTest('agent_create and agent_bind_channel hand back links, not ids', async (t) => {
@@ -154,14 +159,14 @@ runDatabaseTest('project_create, agent_list and agent_trigger_create hand back l
   assert.equal(
     armed.outputPreview,
     `Created manual trigger [Night sweep](/admin/automations/triggers/${trigger.id}) for [Night Watch](/admin/agents/${agent.id})\n`
-    + `status=active | posts into [#${channel.label}](/channels/${channelId})`,
+    + `status=active | visibility=team | posts into [#${channel.label}](/channels/${channelId})`,
   )
   // agent_trigger_list names the same trigger by the same link.
   const triggers = await runAgentTriggerListTool(context, { agentId: idFromLink(row, 'admin/agents') })
   assert.equal(
     triggers.outputPreview,
     `- [Night sweep](/admin/automations/triggers/${trigger.id}) | type=manual | status=active | enabled=true`
-    + ' | visibility=team',
+    + ' | visibility=team\nOpen your private conversation with Agent Designer or use Automations to manage private triggers.',
   )
   const paused = await runAgentTriggerUpdateTool(context, {
     enabled: false,
@@ -175,4 +180,63 @@ runDatabaseTest('project_create, agent_list and agent_trigger_create hand back l
     (await prisma.agentTrigger.findUniqueOrThrow({ where: { id: trigger.id }, select: { enabled: true } })).enabled,
     false,
   )
+
+  // Agent Designer's live, owner-only conversation can change the scope and
+  // still list/edit the private trigger after that change.
+  context.runContext = {
+    agent: { systemSlug: 'agent-designer' }, soleReaderUserId: team.ownerId,
+  } as NonNullable<BuiltinToolRuntimeContext['runContext']>
+  const home = await prisma.channel.findUniqueOrThrow({ where: { id: team.homeChannelId } })
+  assert.ok(home.projectId)
+  assert.notEqual(home.projectId, team.projectId)
+  context.actorContext = await admitLocalActor(prisma, {
+    ...context.actorContext, tenant: { ...context.actorContext.tenant, projectId: parseProjectId(home.projectId) },
+  })
+  context.consumedSources = createConsumedSourceSink()
+  const created = await runAgentTriggerCreateTool(context, {
+    agentId: agent.id, name: 'Private webhook', targetChannelId: channelId, type: 'webhook', visibility: 'private',
+  })
+  assert.match(created.outputPreview, /visibility=private/)
+  const privateReceipt = await runAgentTriggerUpdateTool(context, { triggerId: trigger.id, visibility: 'private' })
+  assert.match(privateReceipt.outputPreview, /visibility=private/)
+  for (const id of [idFromLink(created.outputPreview, 'admin/automations/triggers'), trigger.id]) {
+    const saved = await prisma.agentTrigger.findUniqueOrThrow({ where: { id } })
+    const config = saved.config as { launchOrigin: unknown }
+    const origin = ScheduledTriggerLaunchOriginSchema.parse(config.launchOrigin)
+    assert.equal(origin.teamId, team.teamId)
+    assert.equal(origin.userId, team.ownerId)
+    assert.equal(origin.projectId, undefined)
+  }
+  assert.ok(context.consumedSources.retainsOwnerScope(team.ownerId))
+  assert.match((await runAgentTriggerListTool(context, { agentId: agent.id })).outputPreview, /Night sweep/)
+  const edited = await runAgentTriggerUpdateTool(context, { triggerId: trigger.id, name: 'Private sweep' })
+  assert.match(edited.outputPreview, /Updated \[Private sweep\].+visibility=private/)
+
+  const unattended = { ...context, run: { ...context.run, interactive: false } }
+  await assert.rejects(() => runAgentTriggerUpdateTool(unattended, { triggerId: trigger.id, visibility: 'team' }),
+    /requesting person’s own live turn/)
+  const teamReceipt = await runAgentTriggerUpdateTool(context, { triggerId: trigger.id, visibility: 'team' })
+  assert.match(teamReceipt.outputPreview, /visibility=team/)
+})
+
+runDatabaseTest('a shared project conversation keeps the requester’s own private trigger out of the tool results', async (t) => {
+  const prisma = new PrismaClient()
+  const s = await seedProjectOperatorWorld(prisma)
+  t.after(() => s.cleanup().then(() => prisma.$disconnect()))
+  const context = await operatorContext(prisma, s, s.ownerId)
+  const destination = { agentId: s.ctoId, targetChannelId: s.engId, type: 'manual' as const }
+  const own = await prisma.agentTrigger.create({ data: {
+    ...destination, name: 'Owner-only setup', config: { createdByUserId: s.ownerId },
+  } })
+  await prisma.agentTrigger.create({ data: { ...destination, name: 'Team setup' } })
+
+  const listed = await runAgentTriggerListTool(context, { agentId: s.ctoId })
+  assert.match(listed.outputPreview, /Team setup/)
+  assert.match(listed.outputPreview, /Open your private conversation/)
+  assert.doesNotMatch(listed.outputPreview, /Owner-only setup/)
+  assert.ok(!listed.outputPreview.includes(own.id))
+  await assert.rejects(() => runAgentTriggerUpdateTool(context, { triggerId: own.id, name: 'Changed' }),
+    /Trigger not found/)
+  await assert.rejects(() => runAgentTriggerDeleteTool(context, { triggerId: own.id }), /Trigger not found/)
+  assert.equal((await prisma.agentTrigger.findUniqueOrThrow({ where: { id: own.id } })).name, 'Owner-only setup')
 })

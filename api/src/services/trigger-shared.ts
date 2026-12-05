@@ -111,6 +111,7 @@ export const recordTriggerDeliveryFailure = async (
     payload: Prisma.InputJsonValue
     source: string
     launchRevision: string
+    visibilityRevision: string | null
     triggerId: string
   },
 ): Promise<void> => {
@@ -121,23 +122,19 @@ export const recordTriggerDeliveryFailure = async (
   if (input.dedupeKey) {
     const where = { triggerId: input.triggerId, dedupeKey: input.dedupeKey }
     const failure = { errorMessage, retryCount, nextRetryAt }
-    const inserted = await prisma.agentTriggerDelivery.createMany({
+    await prisma.agentTriggerDelivery.createMany({
       data: { ...where, ...failure, launchRevision: input.launchRevision,
+        visibilityRevision: input.visibilityRevision,
         payload: input.payload, source: input.source, status: 'failed' },
       skipDuplicates: true,
     })
-    if (!inserted.count) {
-      await prisma.agentTriggerDelivery.updateMany({
-        where: { ...where, status: 'failed', launchRevision: input.launchRevision },
-        data: failure,
-      })
-    }
     return
   }
 
   await prisma.agentTriggerDelivery.create({
     data: {
       launchRevision: input.launchRevision,
+      visibilityRevision: input.visibilityRevision,
       triggerId: input.triggerId,
       payload: input.payload,
       source: input.source,
@@ -166,7 +163,7 @@ export const isTriggerDeliveryDedupeConflict = (
 
 export const loadExistingDeliveryRun = async (
   prisma: PrismaClient,
-  input: { dedupeKey: string; triggerId: string },
+  input: { dedupeKey: string; triggerId: string; triggerWhere?: Prisma.AgentTriggerWhereInput | undefined },
 ): Promise<
   | null
   | {
@@ -179,6 +176,7 @@ export const loadExistingDeliveryRun = async (
     where: {
       dedupeKey: input.dedupeKey,
       triggerId: input.triggerId,
+      ...(input.triggerWhere ? { trigger: input.triggerWhere } : {}),
     },
     include: {
       run: {
@@ -225,6 +223,7 @@ export type DispatchTriggerResult =
       // `internal_event_trigger_not_fireable`, which wakes when its event happens.
       reason:
         | TriggerFireSkipReason
+        | 'manual_dispatch_failed'
         | 'skipped_overlap'
         | 'webhook_secret_mismatch'
         | 'sentry_webhook_not_fireable'

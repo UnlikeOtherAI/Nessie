@@ -1,5 +1,4 @@
 import { loadConfig } from '@nessie/config'
-import { loadLedgerIdentitySettings } from '@nessie/runtime'
 import {
   AgentEffortSchema,
   AgentModelTierSchema, AgentThinkingSchema, storedAgentThinkingOf,
@@ -8,7 +7,6 @@ import {
   RunCreditLimitSchema,
   AgentVisibilitySchema,
   CreateAgentTriggerBodySchema,
-  parseUserId,
   type ChannelRecord,
 } from '@nessie/schemas'
 import {
@@ -34,7 +32,10 @@ import { buildVisibleChannelWhere, requireOrganizationAdminMember, resolveActing
 import { resolveOperatorAwareMember, type ActingFace } from './project-operator.js'
 import { assertOperatorTriggerCreateScope, operatorTriggerFollowUp } from './provisioning-operator-trigger.js'
 import { recordChannelDirectoryRead, recordVisibleAgentRead } from './message-search-basis.js'
-import { assertOwnTriggerScope } from './own-trigger-scope.js'
+import {
+  assertOwnTriggerScope, canManagePrivateTriggersInConversation, captureChatTriggerOrigin,
+  PRIVATE_TRIGGER_CONVERSATION_REQUIRED, recordPrivateTriggerReceipt,
+} from './own-trigger-scope.js'
 import { describeResolvedTriggerScope } from './provisioning-document-trigger.js'
 import {
   formatAgentMarkdownLink,
@@ -66,10 +67,6 @@ import {
  * had to come from a read that did stamp: `agent_list` here, or
  * `channel_find`/`channel_list`.
  */
-
-// Whether this deployment signs Ledger calls is read once, exactly as
-// api/src/routes/triggers.ts reads it: never a per-request or per-user decision.
-const ledgerSigningConfigured = loadLedgerIdentitySettings() !== null
 
 /** Where a trigger with no fixed thread wakes its agent, said beside the channel link. */
 const TARGET_CHANNEL_PHRASES: Partial<Record<string, string>> = {
@@ -348,6 +345,9 @@ export const runAgentTriggerCreateTool = async (
   const { member, operatorProjectId } = await resolveOperatorAwareMember(context, 'agent_trigger_create')
 
   requireOrganizationAdminMember(member, 'create a trigger on an agent')
+  if (context.actorContext.actor.actorId !== member.userId) {
+    throw new Error('A trigger can only be created on the requesting person’s own turn.')
+  }
 
   if (!(await isAgentAccessibleToActor(context.prisma, member.actorContext, agentId))) {
     throw new Error('Agent not found.')
@@ -357,59 +357,24 @@ export const runAgentTriggerCreateTool = async (
 
   await assertOwnTriggerScope(context, member, agentId, body)
 
-  const isScheduled = body.type === 'scheduled' || body.type === 'interval'
-  const teamId =
-    context.actorContext.tenant.teamId ?? context.actorContext.actionContext.teamId
-  if (isScheduled && !teamId) {
-    throw new Error(
-      'Scheduled triggers need an active team, so every future run keeps the original team scope.',
-    )
-  }
-  // A signing deployment cannot fire a schedule whose creator left no UOA
-  // identity: it would mint a trigger that fails at every sweep forever. Refuse
-  // now, while there is somebody to tell.
-  if (
-    isScheduled
-    && ledgerSigningConfigured
-    && !context.actorContext.actionContext.uoaIdentity
-  ) {
-    throw new Error(
-      'Scheduled triggers require an UnlikeOtherAI SSO session. Sign in through SSO and ask again.',
-    )
-  }
-
-  const launchOrigin = teamId
-    ? {
-        organizationId: context.actorContext.tenant.organizationId,
-        ...(context.actorContext.tenant.projectId
-          ? { projectId: context.actorContext.tenant.projectId }
-          : {}),
-        teamId: teamId!,
-        // Captured here because this is the only moment a real session exists.
-        // A fire has none, and signing a Ledger call needs the UOA team
-        // the creator was acting in.
-        ...(context.actorContext.actionContext.uoaIdentity
-          ? { uoaIdentity: context.actorContext.actionContext.uoaIdentity }
-          : {}),
-        userId: parseUserId(member.userId),
-      }
-    : undefined
-
   // A ticket trigger's refusal names its fields (`TriggerConfigRefusalError`),
   // and travels to the model as it is; every other type answers null.
   const trigger = await createAgentTrigger(context.prisma, agentId, body, {
     actorContext: member.actorContext,
     authorUserId: member.userId,
-    ...(context.actorContext.actionContext.uoaIdentity
-      ? { authorUoaIdentity: context.actorContext.actionContext.uoaIdentity }
+    ...(!canManagePrivateTriggersInConversation(context, member)
+      ? { privateVisibilityRefusal: PRIVATE_TRIGGER_CONVERSATION_REQUIRED } : {}),
+    ...(member.actorContext.actionContext.uoaIdentity
+      ? { authorUoaIdentity: member.actorContext.actionContext.uoaIdentity }
       : {}),
-    ...(launchOrigin ? { launchOrigin } : {}),
+    launchOrigin: captureChatTriggerOrigin(context, member),
   })
   if (!trigger) {
     throw new Error(
       'Trigger configuration is invalid. Check the schedule, and that the agent is bound to the target channel.',
     )
   }
+  if (trigger.visibility === 'private') recordPrivateTriggerReceipt(context, member)
 
   // The trigger, the agent it fires and the room it posts into, as links the
   // model hands on as they are — a raw `triggerId=`/`channelId=` is copied
@@ -451,7 +416,7 @@ export const runAgentTriggerCreateTool = async (
     outputPreview: [
       `Created ${trigger.name ? `${trigger.type} trigger ${triggerLink}` : triggerLink}`
       + ` for ${formatAgentMarkdownLink({ id: agentId, name: target?.name ?? 'the agent' })}`,
-      `status=${trigger.status}`
+      `status=${trigger.status} | visibility=${trigger.visibility}`
       + (trigger.nextRunAt ? ` | next run ${trigger.nextRunAt}` : '')
       + (trigger.targetChannelId
         ? `${TARGET_CHANNEL_PHRASES[trigger.type] ?? ' | posts into'} `

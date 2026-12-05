@@ -1,20 +1,22 @@
 import { ApiClientError } from '@nessie/client-core'
 import { RunStartedBy } from '../../src/components/features/agents/RunStartedBy'
 import { WorkflowRunDetail } from '../../src/components/features/workflows/WorkflowRunDetail'
+import type { AgentTriggerRecord } from '../../src/lib/api-client'
 
 const RUN_ID = '60000000-0000-4000-8000-000000000601'
 const DELIVERY_ID = '60000000-0000-4000-8000-000000000602'
 const LEGACY_ID = '60000000-0000-4000-8000-000000000603'
 export const MANUAL_RECEIPT_ID = '60000000-0000-4000-8000-000000000604'
 const TIME = '2026-12-03T09:00:00.000Z'
+// The trigger row has team visibility. The receipt has its own viewer gate.
 const receipt = {
   id: MANUAL_RECEIPT_ID, privateManualStart: true, type: 'manual', status: 'paused',
-  enabled: false, config: {}, createdAt: TIME, updatedAt: TIME, lastFiredAt: TIME,
-}
+  enabled: false, visibility: 'team', config: {}, createdAt: TIME, updatedAt: TIME, lastFiredAt: TIME,
+} satisfies AgentTriggerRecord
 const legacy = {
   id: LEGACY_ID, name: 'Legacy manual rule', type: 'manual',
-  status: 'paused', enabled: false, config: {}, createdAt: TIME, updatedAt: TIME,
-}
+  status: 'paused', enabled: false, visibility: 'team', config: {}, createdAt: TIME, updatedAt: TIME,
+} satisfies AgentTriggerRecord
 
 export const manualReceiptGet = (url: URL, viewer: string) => {
   const path = url.pathname

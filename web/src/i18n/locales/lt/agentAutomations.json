@@ -5,7 +5,7 @@
     "items": [
       "<strong>Paklauskite pokalbyje.</strong> Pasakykite agentui, ką daryti ir kada — „kiekvieną pirmadienį 8:00 apibendrink praėjusios savaitės užduotis“ — ir jis pats įrašys tvarkaraštį.",
       "Agento puslapis → <strong>Paleidikliai</strong>: viskas, kas pažadina šį agentą; vienkartiniai tvarkaraščiai, kurie jau įvykdyti, rodomi skiltyje <strong>Atlikta</strong>. <strong>Paprašyti … naujo tvarkaraščio</strong> atveria jūsų pokalbį su agentu, kuris pats gali nustatyti tvarkaraštį; <strong>Pridėti paleidiklį pačiam</strong> atveria formą bet kokiam paleidikliui.",
-      "<strong>Administravimas</strong> → <strong>Automatizavimas</strong> → <strong>Tvarkaraščiai ir paleidikliai</strong>: visi komandos paleidikliai su filtrais pagal agentą, projektą, tipą ir būseną.",
+      "<strong>Administravimas</strong> → <strong>Automatizavimas</strong> → <strong>Tvarkaraščiai ir paleidikliai</strong> — paleidikliai, prie kurių turite prieigą, su filtrais pagal agentą, projektą, tipą ir būseną.",
       "Jūsų <strong>Asmeninio asistento</strong> pokalbis → <strong>Paleidikliai</strong>: paleidikliai, kuriuos nustatėte savo asistentui. Juos mato tik jūs.",
       "Atidarykite kanale <strong>Išsami informacija</strong> → <strong>Automatizavimas</strong>, kad pamatytumėte, kas nustatyta šiam kanalui.",
       "Projekto lentos stulpelių nustatymuose, dokumentų aplanke ir pašto dėžutės el. pašto nustatymuose siūlomi paleidikliai, kurie čia priklauso: užduoties pokytis, dokumento pokytis ir gauto laiško paleidiklis."
@@ -33,7 +33,7 @@
   },
   "ticketTriggerStatus": {
     "title": "Užduoties paleidiklio būsena",
-    "text": "Raudonas X šalia priskirtos užduoties paleidiklio reiškia, kad taisyklė pristabdyta arba galutinai išjungta."
+    "text": "Raudonas × šalia priskirtos užduoties paleidiklio reiškia, kad taisyklė neaktyvi. Priežastį nurodo šalia rodoma būsena."
   },
   "inboxReaders": {
     "title": "Gautųjų laiškų skaitytojai",
@@ -62,11 +62,12 @@
   "visibility": {
     "title": "Privatus arba visai komandai",
     "items": [
-      "Kai pridedate paleidiklį bendrai naudojamam agentui, laukas <strong>Kam jis skirtas</strong> prašo pasirinkti <strong>Privatus</strong> arba <strong>Visai komandai</strong>. Naujas tvarkaraštis pradedamas kaip privatus; webhook, įvykis ar rankinis paleidiklis pradedamas kaip komandos. Pasirinkimą vėliau galite pakeisti paleidiklio redaktoriuje.",
+      "Pasirinkite matomumą, kai rodomas laukas <strong>Kam jis skirtas</strong>. Katalogo įvykių ir „Sentry“ webhookų matomumas yra fiksuotas. Naujas tvarkaraštis pradedamas kaip <strong>privatus</strong>; webhook, įvykis ar rankinis paleidiklis pradedamas kaip <strong>komandos</strong>. Pasirinkimą vėliau galite pakeisti paleidiklio redaktoriuje.",
       "<strong>Privatus</strong> — paleidiklį matote tik jūs ir tik jūs galite jį keisti. Jis veikia jūsų vardu, todėl agentas gali naudoti failus ir susietas paskyras, prie kurių prieigą turite jūs.",
-      "<strong>Visai komandai</strong> — paleidiklį mato visi, kurie gali naudotis agentu. Jis veikia su paties agento prieiga komandoje ir niekada su jūsų asmeniniais failais. Tai taikoma automatiniams paleidimams. Paspaudus Vykdyti, naudojamos jūsų prieigos teisės.",
-      "Kiekviename paleidiklių sąraše rodomi komandos paleidikliai ir jūsų privatūs paleidikliai. Privataus paleidiklio nemato niekas kitas, net organizacijos savininkas ar administratorius.",
-      "Asmeninio asistento paleidikliai visada yra privatūs. Paleidikliai <strong>Užduoties pokytis</strong> ir <strong>Dokumento pokytis</strong> visada skirti visai komandai."
+      "<strong>Visai komandai</strong> — jis veikia su paties agento prieiga komandoje ir niekada su jūsų asmeniniais failais. Tai taikoma automatiniams paleidimams. Paspaudus <strong>Vykdyti</strong>, naudojamos jūsų prieigos teisės.",
+      "Organizacijos savininkai ir administratoriai sąrašuose mato jiems pasiekiamus komandos paleidiklius ir savo privačius paleidiklius. Privataus paleidiklio nemato niekas kitas, net organizacijos savininkas ar administratorius.",
+      "Asmeninio asistento paleidikliai visada yra privatūs. Paleidikliai <strong>Užduoties pokytis</strong> ir <strong>Dokumento pokytis</strong> visada skirti visai komandai.",
+      "Kai įprastą webhooką padarote privatų, jo API raktas pakeičiamas. Nepasirašytoms užklausoms nustatykite naują raktą užklausas siunčiančioje integracijoje. Jei užklausos pasirašomos, išsaugodami įveskite kitą pasirašymo slaptąjį raktą ir nustatykite jį siuntėjo pusėje."
     ]
   },
   "chat": {
@@ -83,8 +84,8 @@
       "<strong>Paleisti dabar</strong> paleidžia iš karto. Paspauskite paleidiklio pavadinimą, kad atidarytumėte jo puslapį; ten paleidimas rodomas skiltyje <strong>Naujausi pristatymai</strong>.",
       "<strong>Pristabdyti</strong> sustabdo jį, kol nepaspausite <strong>Tęsti</strong>. <strong>Redaguoti</strong> keičia jį. Pristabdžius dokumento pakeitimų paleidiklį, eilėje laukiančios peržiūros nepradedamos. Pasibaigus nustatytam tvarkaraščio laikui, paskutinė suplanuota užduotis dar gali būti įvykdyta.",
       "Vienkartinis tvarkaraštis, kai jo laikas praėjo, perkeliamas į <strong>Atlikta</strong>: viena eilutė, kurioje nurodyta, kada jis vykdytas ir kaip baigėsi. Paspauskite eilutę, kad ją atidarytumėte. Norėdami paleisti jį dar kartą, puslapyje paspauskite <strong>Redaguoti</strong> ir nustatykite naują laiką; tada jis grįš tarp aktyvių tvarkaraščių.",
-      "Agento skirtuke <strong>Paleidikliai</strong> aktyvūs paleidikliai visada rodomi visi, virš atliktų. Atliktų sąrašas skirstomas į puslapius, o puslapius keičiate apačioje. Skiltyje <strong>Automatizavimas</strong> filtras <strong>Atlikta</strong> parodo juos visai komandai.",
-      "Ištrynus užduoties paleidiklį, darbo istorija išsaugoma. Atnaujinę paleidiklį atverkite jau priskirtą užduotį ir šalia jo pasirinkite „Vykdyti dabar“. Per pauzę atlikti priskyrimai darbo automatiškai nepradeda.",
+      "Agento skirtuke <strong>Paleidikliai</strong> aktyvūs paleidikliai visada rodomi visi, virš atliktų. Atliktų sąrašas skirstomas į puslapius, o puslapius keičiate apačioje. Skiltyje <strong>Automatizavimas</strong> filtras <strong>Atlikta</strong> rodo baigtus paleidiklius, prie kurių turite prieigą.",
+      "Ištrynus užduoties paleidiklį, darbo istorija išsaugoma. Kitus paleidiklius su pristatymų istorija <strong>pristabdykite</strong>. Atnaujinę paleidiklį atverkite jau priskirtą užduotį ir šalia jo pasirinkite „<strong>Vykdyti dabar</strong>“. Per pauzę atlikti priskyrimai darbo automatiškai nepradeda.",
       "Kai tvarkaraštis sustoja pats, jo puslapyje parašyta, kodėl ir ką daryti. <strong>Iš naujo autorizuoti</strong> paleidžia jį iš naujo, kai ištaisote priežastį."
     ]
   },
@@ -100,7 +101,7 @@
   "connectedSourceDoorways": "Jei turite prieigą prie šaltinio, atidarykite jį agento skirtuke „Aktyvikliai“ arba vykdymo skiltyje „Paleido“.",
   "oneTimeStarts": {
     "title": "Vienkartiniai paleidimai",
-    "text": "Paleidus užduotį ar įdiegtą darbo eigą, Administravimas → Automatizavimas įrašomas vienkartinis pristatymas. Atidarykite rankinį paleidiklį, kad jį pamatytumėte. Pradiniame vykdyme rasite rezultatą ir pradėtus darbus. Įprastai pokalbio žinutei paleidiklio nereikia."
+    "text": "Paleidus užduotį ar įdiegtą darbo eigą, Administravimas → Automatizavimas įrašomas vienkartinis pristatymas. Paleidimo įrašą toje komandoje mato tik vykdymą pradėjęs asmuo. Atidarykite rankinį paleidiklį, kad jį pamatytumėte. Pradiniame vykdyme rasite rezultatą ir pradėtus darbus. Įprastai pokalbio žinutei paleidiklio nereikia."
   },
   "subscriptions": {
     "title": "Gaukite agento naujienas el. paštu",
@@ -117,7 +118,7 @@
       "<strong>Išjungta</strong> — kas nors jį pristabdė arba pasikartojantis tvarkaraštis praėjo laiką <strong>Sustabdyti po</strong>.",
       "<strong>Atlikta</strong> — jis buvo nustatytas paleisti vieną kartą, ir tas laikas praėjo. Jis nebus paleistas dar kartą, nebent suteiksite naują laiką.",
       "<strong>Klaida</strong> — jis nustojo veikti; jo puslapyje parašyta, kodėl.",
-      "<strong>Reikia dėmesio</strong> — jis nebegali įrodyti, kieno vardu veikia, pavyzdžiui po to, kai pasikeitė prisijungimas. Iš naujo autorizuokite jį, kad vėl veiktų.",
+      "<strong>Reikia dėmesio</strong> — Nepavyko patikrinti paleidiklio įgaliojimo. Atidarykite jį ir įgaliokite iš naujo.",
       "<strong>Vykdoma</strong>, <strong>Pavyko</strong>, <strong>Nepavyko</strong>, <strong>Atšaukta</strong> — ką daro paskutinis jo paleidimas arba kaip jis baigėsi."
     ]
   },

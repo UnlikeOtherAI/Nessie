@@ -12,6 +12,7 @@ import {
   getRollingStatusLabel,
   getScheduleSummary,
   getTriggerEventNames,
+  isSentryTrigger,
   type TriggerRegistryMaps,
 } from './trigger-presentation'
 import { useDocumentTriggerFacts } from './document-trigger-facts'
@@ -43,6 +44,8 @@ export const TriggerDetail = ({ registry, trigger }: TriggerDetailProps) => {
   const { t } = useTranslation('triggers')
   const { t: agentText } = useTranslation('agents')
   const webhookBaseUrl = getBaseUrl() || window.location.origin.replace(/\/$/, '')
+  const sentryWebhook = trigger.type === 'webhook' && trigger.config?.sentry != null
+  const signedWebhook = sentryWebhook || trigger.hasWebhookSigningSecret === true
   const eventNames = getTriggerEventNames(trigger)
   const nextRunRelative = formatRelativeTime(trigger.nextRunAt)
   const ticketFacts = useTicketTriggerFacts(trigger, registry)
@@ -50,6 +53,9 @@ export const TriggerDetail = ({ registry, trigger }: TriggerDetailProps) => {
   const emailFacts = useEmailTriggerFacts(trigger)
   const internalEventFacts = useInternalEventFacts(trigger)
   const email = emailStateFromTrigger(trigger)
+  const sentry = isSentryTrigger(trigger)
+  const visibilityFact = sentry ? 'visibility.sentryFact'
+    : trigger.visibility === 'private' ? 'visibility.privateFact' : 'visibility.teamFact'
   const agent = registry.agentsById.get(trigger.agentId ?? '')
   const agentName = agent ? agentDisplayName(agent, agentText) : ''
   const privateReplies = !email?.legacy && email?.replyBehavior === 'automatic'
@@ -79,8 +85,7 @@ export const TriggerDetail = ({ registry, trigger }: TriggerDetailProps) => {
           { label: t('facts.target'), value: formatTriggerTarget(trigger, registry) },
           // Whose access its runs have: why it can, or cannot, read something.
           ...(trigger.agentId && trigger.visibility
-            ? [{ label: t('visibility.label'),
-                value: t(trigger.visibility === 'private' ? 'visibility.privateFact' : 'visibility.teamFact') }]
+            ? [{ label: t('visibility.label'), value: t(visibilityFact) }]
             : []),
           ...(acts ? [] : [{ label: t('facts.schedule'), value: getScheduleSummary(trigger) }]),
           ...(!trigger.done && trigger.status === 'active'
@@ -119,12 +124,13 @@ export const TriggerDetail = ({ registry, trigger }: TriggerDetailProps) => {
       {trigger.type === 'webhook' ? (
         <section>
           <SectionLabel>{t('facts.webhookEndpoint')}</SectionLabel>
-          <p className="mt-1 text-xs text-[color:var(--tx3)]">
-            {t('facts.webhookDescription')}
-          </p>
+          {sentryWebhook || !signedWebhook ? <p className="mt-1 text-xs text-[color:var(--tx3)]">
+            {t(sentryWebhook ? 'sentry.setup' : 'facts.webhookDescription')}
+          </p> : null}
           <div className="mt-3 grid grid-cols-1 gap-3 rounded-xl border border-[color:var(--sep)] bg-[color:var(--panel)] p-3">
-            <CopyField label={t('facts.endpoint')} value={`${webhookBaseUrl}/api/triggers/webhook`} />
-            {trigger.webhookApiKey ? (
+            <CopyField label={t(sentryWebhook ? 'sentry.endpoint' : 'facts.endpoint')}
+              value={`${webhookBaseUrl}/api/triggers/${signedWebhook ? `${trigger.id}/` : ''}webhook`} />
+            {signedWebhook ? null : trigger.webhookApiKey ? (
               <CopyField label={t('facts.apiKey')} value={trigger.webhookApiKey} />
             ) : (
               <div className="text-xs text-[color:var(--tx3)]">

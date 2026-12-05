@@ -29,11 +29,13 @@ const isTypedField = (element: EventTarget | Element | null): boolean =>
 export const useTriggerEditAutosave = ({ enabled, form, save }: {
   enabled: boolean
   form: TriggerFormState
-  save: (form: TriggerFormState) => Promise<void>
+  save: (form: TriggerFormState, signingSecret: string | undefined) => Promise<void | false>
 }) => {
   // Each save carries the form it was made from, so a request queued behind
   // another never picks up a form the dialog has since closed and reset.
-  const autosave = useAutosave<{ form: TriggerFormState }>((patch) => save(patch.form))
+  const autosave = useAutosave<{ form: TriggerFormState; signingSecret: string | undefined }>(
+    (patch) => save(patch.form, patch.signingSecret),
+  )
   const { flush, save: saveNow, saveAfterRest } = autosave
   const seen = useRef<TriggerFormState | null>(null)
   const touched = useRef(false)
@@ -50,11 +52,11 @@ export const useTriggerEditAutosave = ({ enabled, form, save }: {
     if (seen.current === form) return
     seen.current = form
     touched.current = false
-    if (isTypedField(document.activeElement)) saveAfterRest({ form })
+    if (isTypedField(document.activeElement)) saveAfterRest({ form, signingSecret: undefined })
     else {
       // A typed field still waiting goes first; this save carries it too.
       flush()
-      saveNow({ form })
+      saveNow({ form, signingSecret: undefined })
     }
   }, [enabled, flush, form, saveAfterRest, saveNow])
 

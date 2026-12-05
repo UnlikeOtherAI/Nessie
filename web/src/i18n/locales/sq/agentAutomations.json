@@ -5,7 +5,7 @@
     "items": [
       "<strong>Pyeteni në bisedë.</strong> Thuajini një agjenti çfarë të bëjë dhe kur — “çdo të hënë në orën 8:00, përmblidh biletat e javës së kaluar” — dhe ai vetë e ruan orarin.",
       "Faqja e një agjenti → <strong>Aktivizuesit</strong>: gjithçka që zgjon këtë agjent, me orarët një herë që kanë ekzekutuar tashmë të listuar nën <strong>E kryer</strong>. <strong>Pyet … për një orar të ri</strong> hap bisedën tuaj me agjentin, i cili mund të vendosë vetë një orar; <strong>Shto vetë një aktivizues</strong> hap formularin për çdo lloj aktivizuesi.",
-      "<strong>Admin</strong> → <strong>Automatizimet</strong> → <strong>Orarët dhe aktivizuesit</strong>: çdo aktivizues i ekipit, me filtra sipas agjentit, projektit, llojit dhe gjendjes.",
+      "<strong>Admin</strong> → <strong>Automatizimet</strong> → <strong>Orarët dhe aktivizuesit</strong> — aktivizuesit ku keni qasje, me filtra sipas agjentit, projektit, llojit dhe gjendjes.",
       "Biseda juaj me <strong>Asistentin personal</strong> → <strong>Aktivizuesit</strong>: aktivizuesit që keni vendosur për asistentin tuaj. Vetëm ju i shihni.",
       "Në një kanal, hapni <strong>Detajet</strong> → <strong>Automatizimet</strong> për të parë çfarë është konfiguruar për atë kanal.",
       "Cilësimet e kolonave të një tabele projekti, një dosje dokumentesh dhe cilësimet e emailit të një kutie postare ofrojnë aktivizuesit që u përkasin: ndryshim biletë, ndryshim dokumenti dhe email i marrë."
@@ -33,7 +33,7 @@
   },
   "ticketTriggerStatus": {
     "title": "Gjendja e aktivizuesit të kërkesës",
-    "text": "Një X i kuq pranë aktivizuesit në një kërkesë të caktuar do të thotë se rregulli është pezulluar ose tërhequr."
+    "text": "Shenja e kuqe × pranë aktivizuesit të një detyre të caktuar tregon se rregulli është joaktiv. Statusi pranë tij tregon arsyen."
   },
   "inboxReaders": {
     "title": "Lexuesit e postës hyrëse",
@@ -62,11 +62,12 @@
   "visibility": {
     "title": "Privat ose për gjithë ekipin",
     "items": [
-      "Kur shtoni një aktivizues te një agjent i përbashkët, fusha <strong>Për kë është</strong> ju kërkon të zgjidhni <strong>Privat</strong> ose <strong>Për gjithë ekipin</strong>. Një orar i ri fillon si privat; një webhook, një ngjarje ose një aktivizues manual fillon si i ekipit. Zgjedhjen mund ta ndryshoni më vonë te redaktori i aktivizuesit.",
+      "Zgjidhni dukshmërinë kur shfaqet fusha <strong>Për kë është</strong>. Ngjarjet e katalogut dhe webhook-ët e Sentry kanë dukshmëri fikse. Një orar i ri fillon si <strong>privat</strong>; një webhook, një ngjarje ose një aktivizues manual fillon si <strong>i ekipit</strong>. Zgjedhjen mund ta ndryshoni më vonë te redaktori i aktivizuesit.",
       "<strong>Privat</strong> — aktivizuesin e shihni vetëm ju dhe vetëm ju mund ta ndryshoni. Ai punon në emrin tuaj, kështu që agjenti mund të përdorë skedarët dhe llogaritë e lidhura në të cilat keni qasje ju.",
-      "<strong>Për gjithë ekipin</strong> — aktivizuesin e sheh kushdo që mund ta përdorë agjentin. Ai punon me qasjen e vetë agjentit në ekip, asnjëherë me skedarët tuaj personalë. Kjo vlen për ekzekutimet automatike. Kur shtypni Ekzekuto, përdoren lejet tuaja të qasjes.",
-      "Çdo listë aktivizuesish tregon ata të ekipit dhe aktivizuesit tuaj privatë. Askush tjetër nuk e sheh një aktivizues privat, as pronari ose administratori i organizatës.",
-      "Aktivizuesit e Asistentit personal janë gjithmonë privatë. Aktivizuesit <strong>Ndryshim biletë</strong> dhe <strong>Ndryshim dokumenti</strong> janë gjithmonë për gjithë ekipin."
+      "<strong>Për gjithë ekipin</strong> — ai punon me qasjen e vetë agjentit në ekip, asnjëherë me skedarët tuaj personalë. Kjo vlen për ekzekutimet automatike. Kur shtypni <strong>Ekzekuto</strong>, përdoren lejet tuaja të qasjes.",
+      "Pronarët dhe administratorët e organizatës shohin në lista aktivizuesit e ekipit ku kanë qasje dhe aktivizuesit e tyre privatë. Askush tjetër nuk e sheh një aktivizues privat, as pronari ose administratori i organizatës.",
+      "Aktivizuesit e Asistentit personal janë gjithmonë privatë. Aktivizuesit <strong>Ndryshim biletë</strong> dhe <strong>Ndryshim dokumenti</strong> janë gjithmonë për gjithë ekipin.",
+      "Kur e bëni privat një webhook të zakonshëm, çelësi API zëvendësohet. Për kërkesa të panënshkruara, vendoseni çelësin e ri në integrimin që duhet të dërgojë kërkesat. Për kërkesa të nënshkruara, vendosni një sekret tjetër nënshkrimi gjatë ruajtjes dhe caktojeni edhe te dërguesi."
     ]
   },
   "chat": {
@@ -83,8 +84,8 @@
       "<strong>Ekzekuto tani</strong> e nis menjëherë. Shtypni emrin e aktivizuesit për të hapur faqen e tij, ku ekzekutimi shfaqet te <strong>Dërgesat e fundit</strong>.",
       "<strong>Pezullo</strong> e ndalon deri sa të shtypni <strong>Vazhdo</strong>. <strong>Redakto</strong> e ndryshon. Nëse pezulloni një aktivizues për dokumentet, shqyrtimet në radhë nuk fillojnë. Kur orari arrin kohën e caktuar të përfundimit, detyra e fundit e planifikuar mund të kryhet ende.",
       "Një orar i vendosur për të ekzekutuar një herë zhvendoset te <strong>E kryer</strong> kur të ketë kaluar koha e tij: një rresht me kohën kur ekzekutoi dhe si përfundoi. Shtypni rreshtin për ta hapur. Për ta ekzekutuar sërish, shtypni <strong>Redakto</strong> në faqen e tij dhe jepini një kohë të re; kthehet mes orareve aktive.",
-      "Në skedën <strong>Aktivizuesit</strong> të një agjenti, aktivizuesit aktivë shfaqen gjithmonë të gjithë, mbi ata të kryer. Lista e të kryerve ndahet në faqe; ndryshoni faqet në fund. Te <strong>Automatizimet</strong>, filtri <strong>E kryer</strong> i shfaq ato për gjithë ekipin.",
-      "Fshirja e një aktivizuesi për detyrat ruan historikun e punës. Pas rifillimit, hap detyrën e caktuar dhe zgjidh Ekzekuto tani pranë aktivizuesit. Caktimet gjatë pauzës nuk e nisin punën automatikisht.",
+      "Në skedën <strong>Aktivizuesit</strong> të një agjenti, aktivizuesit aktivë shfaqen gjithmonë të gjithë, mbi ata të kryer. Lista e të kryerve ndahet në faqe; ndryshoni faqet në fund. Te <strong>Automatizimet</strong>, filtri <strong>E kryer</strong> shfaq aktivizuesit e kryer ku keni qasje.",
+      "Fshirja e një aktivizuesi për detyrat ruan historikun e punës. <strong>Pezulloni</strong> aktivizuesit e tjerë që kanë historik dërgesash. Pas rifillimit, hap detyrën e caktuar dhe zgjidh <strong>Ekzekuto tani</strong> pranë aktivizuesit. Caktimet gjatë pauzës nuk e nisin punën automatikisht.",
       "Kur një orar ndalet vetë, faqja e tij thotë pse dhe çfarë të bëni. <strong>Ri-autorizo</strong> e nis sërish, pasi të keni rregulluar shkakun."
     ]
   },
@@ -100,7 +101,7 @@
   "connectedSourceDoorways": "Nëse keni qasje te burimi, hapeni nga skeda Aktivizuesit e agjentit ose nga seksioni Nisur nga te ekzekutimi.",
   "oneTimeStarts": {
     "title": "Nisje njëherëshe",
-    "text": "Nisja e një detyre ose e një rrjedhe pune të instaluar regjistron një dorëzim të vetëm te Administrimi → Automatizimet. Hapni aktivizuesin manual për ta parë. Rezultatin dhe punët e nisura i gjeni te ekzekutimi fillestar. Një mesazh i zakonshëm në bisedë nuk kërkon aktivizues."
+    "text": "Nisja e një detyre ose e një rrjedhe pune të instaluar regjistron një dorëzim të vetëm te Administrimi → Automatizimet. Vetëm personi që e nisi ekzekutimin mund ta shohë regjistrin e nisjes në atë ekip. Hapni aktivizuesin manual për ta parë. Rezultatin dhe punët e nisura i gjeni te ekzekutimi fillestar. Një mesazh i zakonshëm në bisedë nuk kërkon aktivizues."
   },
   "subscriptions": {
     "title": "Merrni përditësimet e një agjenti me email",
@@ -117,7 +118,7 @@
       "<strong>Fikur</strong> — dikush e ka pezulluar, ose një orar i përsëritur ka kaluar kohën e <strong>Ndalo pas</strong>.",
       "<strong>E kryer</strong> — ishte vendosur të ekzekutohej një herë dhe ajo kohë ka kaluar. Nuk do të ekzekutohet përsëri përveç nëse i jepni një kohë të re.",
       "<strong>Gabim</strong> — ka ndaluar së ekzekutuari; faqja thotë pse.",
-      "<strong>Kërkon vëmendje</strong> — nuk mund të provojë më kush është për ekzekutimin, për shembull pasi ndryshoi një hyrje. Ri-autorizoje që të vazhdojë.",
+      "<strong>Kërkon vëmendje</strong> — Autorizimi i aktivizuesit nuk mundi të verifikohej. Hapeni për ta autorizuar përsëri.",
       "<strong>Po ekzekutohet</strong>, <strong>Me sukses</strong>, <strong>Dështoi</strong>, <strong>Anuluar</strong> — çfarë bën ekzekutimi i fundit, ose si përfundoi."
     ]
   },

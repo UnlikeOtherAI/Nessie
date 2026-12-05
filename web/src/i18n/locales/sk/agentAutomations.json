@@ -5,7 +5,7 @@
     "items": [
       "<strong>Opýtajte sa v konverzácii.</strong> Povedzte agentovi, čo a kedy má urobiť — „každý pondelok o 8:00 zhrň tikety z minulého týždňa“ — a plán si uloží sám.",
       "Stránka agenta → <strong>Spúšťače</strong>: všetko, čo tohto agenta prebudí, a jednorazové plány, ktoré už bežali, sú uvedené pod <strong>Hotovo</strong>. <strong>Opýtať sa … na nový plán</strong> otvorí vašu konverzáciu s agentom, ktorý si plán vie nastaviť sám; <strong>Pridať spúšťač sami</strong> otvorí formulár pre ľubovoľný druh spúšťača.",
-      "<strong>Admin</strong> → <strong>Automatizácie</strong> → <strong>Plány a spúšťače</strong>: všetky spúšťače v tíme s filtrami podľa agenta, projektu, typu a stavu.",
+      "<strong>Admin</strong> → <strong>Automatizácie</strong> → <strong>Plány a spúšťače</strong> — spúšťače, ku ktorým máte prístup, s filtrami podľa agenta, projektu, typu a stavu.",
       "Konverzácia s vaším <strong>Osobným asistentom</strong> → <strong>Spúšťače</strong>: spúšťače, ktoré ste nastavili pre svojho asistenta. Vidíte ich len vy.",
       "V kanáli otvorte <strong>Podrobnosti</strong> → <strong>Automatizácie</strong>, aby ste videli, čo je pre tento kanál nastavené.",
       "Nastavenia stĺpca projektovej nástenky, priečinok dokumentov a e-mailové nastavenia schránky ponúkajú spúšťače, ktoré k nim patria: zmena tiketu, zmena dokumentu a prijatý e-mail."
@@ -33,7 +33,7 @@
   },
   "ticketTriggerStatus": {
     "title": "Stav spúšťača tiketu",
-    "text": "Červený krížik vedľa spúšťača na priradenom tikete znamená, že pravidlo je pozastavené alebo vyradené."
+    "text": "Červený krížik pri spúšťači na priradenej úlohe znamená, že pravidlo je neaktívne. Zobrazený stav uvádza dôvod."
   },
   "inboxReaders": {
     "title": "Čitatelia doručenej pošty",
@@ -62,11 +62,12 @@
   "visibility": {
     "title": "Súkromný alebo pre celý tím",
     "items": [
-      "Keď pridávate spúšťač zdieľanému agentovi, pole <strong>Pre koho je</strong> sa pýta, či je <strong>Súkromný</strong> alebo <strong>Pre celý tím</strong>. Nový plán začína ako súkromný; webhook, udalosť alebo manuálny spúšťač začína ako tímový. Voľbu môžete neskôr zmeniť v editore spúšťača.",
+      "Viditeľnosť vyberte, keď sa zobrazí pole <strong>Pre koho je</strong>. Udalosti z katalógu a webhooky Sentry majú pevnú viditeľnosť. Nový plán začína ako <strong>súkromný</strong>; webhook, udalosť alebo manuálny spúšťač začína ako <strong>tímový</strong>. Voľbu môžete neskôr zmeniť v editore spúšťača.",
       "<strong>Súkromný</strong> — spúšťač vidíte len vy a len vy ho môžete meniť. Beží vo vašom mene, takže agent môže používať súbory a prepojené účty, ku ktorým máte prístup vy.",
-      "<strong>Pre celý tím</strong> — spúšťač vidí každý, kto môže agenta používať. Beží s vlastným prístupom agenta v tíme, nikdy s vašimi osobnými súbormi. Platí to pre automatické spustenia. Keď kliknete na Spustiť, použijú sa vaše prístupové práva.",
-      "Každý zoznam spúšťačov ukazuje tímové spúšťače a vaše súkromné. Súkromný spúšťač nevidí nikto iný, ani vlastník alebo správca organizácie.",
-      "Spúšťače Osobného asistenta sú vždy súkromné. Spúšťače <strong>Zmena tiketu</strong> a <strong>Zmena dokumentu</strong> sú vždy pre celý tím."
+      "<strong>Pre celý tím</strong> — beží s vlastným prístupom agenta v tíme, nikdy s vašimi osobnými súbormi. Platí to pre automatické spustenia. Keď kliknete na <strong>Spustiť</strong>, použijú sa vaše prístupové práva.",
+      "Vlastníci a správcovia organizácie v zoznamoch vidia tímové spúšťače, ku ktorým majú prístup, a vlastné súkromné spúšťače. Súkromný spúšťač nevidí nikto iný, ani vlastník alebo správca organizácie.",
+      "Spúšťače Osobného asistenta sú vždy súkromné. Spúšťače <strong>Zmena tiketu</strong> a <strong>Zmena dokumentu</strong> sú vždy pre celý tím.",
+      "Keď bežný webhook nastavíte ako súkromný, jeho kľúč API sa vymení. Pri nepodpísaných požiadavkách nastavte nový kľúč v odosielajúcej integrácii. Pri podpísaných požiadavkách zadajte pri uložení iný podpisový kľúč a nastavte ho aj u odosielateľa."
     ]
   },
   "chat": {
@@ -83,8 +84,8 @@
       "<strong>Spustiť teraz</strong> ho spustí hneď. Stlačte názov spúšťača a otvorí sa jeho stránka, kde sa beh zobrazí pod <strong>Posledné doručenia</strong>.",
       "<strong>Pozastaviť</strong> ho zastaví, kým nestlačíte <strong>Obnoviť</strong>. <strong>Upraviť</strong> ho zmení. Po pozastavení spúšťača dokumentov sa čakajúce kontroly nespustia. Keď plán dosiahne nastavený koniec, posledné naplánované spustenie ešte môže prebehnúť.",
       "Plán nastavený na jednorazové spustenie sa po uplynutí svojho času presunie pod <strong>Hotovo</strong>: jeden riadok s tým, kedy bežal a ako skončil. Stlačením riadku ho otvoríte. Ak ho chcete spustiť znova, na jeho stránke stlačte <strong>Upraviť</strong> a zadajte nový čas; vráti sa medzi živé plány.",
-      "Na karte <strong>Spúšťače</strong> agenta sa živé spúšťače vždy zobrazia všetky, nad tými hotovými. Zoznam hotových je stránkovaný; prepínajte strany dole. V <strong>Automatizáciách</strong> filter <strong>Hotovo</strong> ich zobrazí pre celý tím.",
-      "Odstránením spúšťača úloh sa zachová história práce. Po obnovení otvorte už priradenú úlohu a vedľa spúšťača vyberte „Spustiť teraz“. Priradenia počas pozastavenia nespúšťajú prácu automaticky.",
+      "Na karte <strong>Spúšťače</strong> agenta sa živé spúšťače vždy zobrazia všetky, nad tými hotovými. Zoznam hotových je stránkovaný; prepínajte strany dole. V <strong>Automatizáciách</strong> filter <strong>Hotovo</strong> zobrazí dokončené spúšťače, ku ktorým máte prístup.",
+      "Odstránením spúšťača úloh sa zachová história práce. Ostatné spúšťače s históriou doručení <strong>pozastavte</strong>. Po obnovení otvorte už priradenú úlohu a vedľa spúšťača vyberte „<strong>Spustiť teraz</strong>“. Priradenia počas pozastavenia nespúšťajú prácu automaticky.",
       "Keď sa plán zastaví sám, jeho stránka hovorí prečo a čo máte urobiť. <strong>Znovu autorizovať</strong> ho spustí znova, keď odstránite príčinu."
     ]
   },
@@ -100,7 +101,7 @@
   "connectedSourceDoorways": "Ak máte prístup k zdroju, otvorte ho na karte Spúšťače agenta alebo v časti Spustil pri behu.",
   "oneTimeStarts": {
     "title": "Jednorazové spustenia",
-    "text": "Spustenie úlohy alebo nainštalovaného pracovného postupu zaznamená jednorazové doručenie v časti Správa → Automatizácie. Zobrazíte ho otvorením ručného spúšťača. Výsledok a začatú prácu nájdete v pôvodnom behu. Bežná správa v chate spúšťač nepotrebuje."
+    "text": "Spustenie úlohy alebo nainštalovaného pracovného postupu zaznamená jednorazové doručenie v časti Správa → Automatizácie. Záznam o spustení v tomto tíme vidí len osoba, ktorá ho spustila. Zobrazíte ho otvorením ručného spúšťača. Výsledok a začatú prácu nájdete v pôvodnom behu. Bežná správa v chate spúšťač nepotrebuje."
   },
   "subscriptions": {
     "title": "Dostávajte aktualizácie agenta e-mailom",
@@ -117,7 +118,7 @@
       "<strong>Vypnutý</strong> — niekto ho pozastavil, alebo opakovaný plán prekročil čas <strong>Zastaviť po</strong>.",
       "<strong>Hotovo</strong> — bol nastavený na jednorazové spustenie a tento čas uplynul. Nespustí sa znova, pokiaľ mu nedáte nový čas.",
       "<strong>Chyba</strong> — prestal bežať; jeho stránka hovorí prečo.",
-      "<strong>Vyžaduje pozornosť</strong> — už nevie dokázať, za koho beží, napríklad po zmene prihlásenia. Na pokračovanie ho znovu autorizujte.",
+      "<strong>Vyžaduje pozornosť</strong> — Autorizáciu spúšťača sa nepodarilo overiť. Otvorte ho a znova ho autorizujte.",
       "<strong>Beží</strong>, <strong>Úspešné</strong>, <strong>Zlyhalo</strong>, <strong>Zrušené</strong> — čo robí jeho posledný beh, alebo ako skončil."
     ]
   },
