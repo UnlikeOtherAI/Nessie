@@ -1,0 +1,294 @@
+diff --git a/src/v3/types.ts b/src/v3/types.ts
+--- a/src/v3/types.ts
++++ b/src/v3/types.ts
+@@ -2263,6 +2263,7 @@
+           exact: true,
+           message: def.exactLength.message,
+         });
++        if (tooBig) return INVALID;
+         status.dirty();
+       }
+     }
+@@ -2291,7 +2292,7 @@
+           exact: false,
+           message: def.maxLength.message,
+         });
+-        status.dirty();
++        return INVALID;
+       }
+     }
+ 
+@@ -3427,7 +3428,7 @@
+         exact: false,
+         type: "array",
+       });
+-      status.dirty();
++      return INVALID;
+     }
+ 
+     const items = ([...ctx.data] as any[])
+@@ -3723,7 +3724,7 @@
+           exact: false,
+           message: def.maxSize.message,
+         });
+-        status.dirty();
++        return INVALID;
+       }
+     }
+ 
+diff --git a/v3/types.cjs b/v3/types.cjs
+--- a/v3/types.cjs
++++ b/v3/types.cjs
+@@ -1790,6 +1790,7 @@
+                     exact: true,
+                     message: def.exactLength.message,
+                 });
++                if (tooBig) return parseUtil_js_1.INVALID;
+                 status.dirty();
+             }
+         }
+@@ -1816,7 +1817,7 @@
+                     exact: false,
+                     message: def.maxLength.message,
+                 });
+-                status.dirty();
++                return parseUtil_js_1.INVALID;
+             }
+         }
+         if (ctx.common.async) {
+@@ -2644,7 +2645,7 @@
+                 exact: false,
+                 type: "array",
+             });
+-            status.dirty();
++            return parseUtil_js_1.INVALID;
+         }
+         const items = [...ctx.data]
+             .map((item, itemIndex) => {
+@@ -2843,7 +2844,7 @@
+                     exact: false,
+                     message: def.maxSize.message,
+                 });
+-                status.dirty();
++                return parseUtil_js_1.INVALID;
+             }
+         }
+         const valueType = this._def.valueType;
+diff --git a/v3/types.js b/v3/types.js
+--- a/v3/types.js
++++ b/v3/types.js
+@@ -1769,6 +1769,7 @@
+                     exact: true,
+                     message: def.exactLength.message,
+                 });
++                if (tooBig) return INVALID;
+                 status.dirty();
+             }
+         }
+@@ -1795,7 +1796,7 @@
+                     exact: false,
+                     message: def.maxLength.message,
+                 });
+-                status.dirty();
++                return INVALID;
+             }
+         }
+         if (ctx.common.async) {
+@@ -2618,7 +2619,7 @@
+                 exact: false,
+                 type: "array",
+             });
+-            status.dirty();
++            return INVALID;
+         }
+         const items = [...ctx.data]
+             .map((item, itemIndex) => {
+@@ -2814,7 +2815,7 @@
+                     exact: false,
+                     message: def.maxSize.message,
+                 });
+-                status.dirty();
++                return INVALID;
+             }
+         }
+         const valueType = this._def.valueType;
+diff --git a/src/v4/core/schemas.ts b/src/v4/core/schemas.ts
+--- a/src/v4/core/schemas.ts
++++ b/src/v4/core/schemas.ts
+@@ -1507,6 +1507,32 @@
+ 
+ export interface $ZodArray<T extends SomeType = $ZodType> extends $ZodType<any, any, $ZodArrayInternals<T>> {}
+ 
++// Backport of colinhacks/zod@a0ebf97 for the bundled v4 runtime.
++function capSize(inst: $ZodType, size: (input: unknown) => number) {
++  const caps: [number, checks.$ZodCheck<never>][] = [];
++  for (const check of inst._zod.def.checks ?? []) {
++    const def = check._zod.def as checks.$ZodCheckDef & { maximum?: number; length?: number; size?: number };
++    // A preceding refinement or overwrite may change the value.
++    if (!/_(length|size)$|_equals$/.test(def.check)) break;
++    const maximum = def.maximum ?? def.length ?? def.size;
++    if (typeof maximum === "number" && maximum >= 0) caps.push([maximum, check]);
++  }
++  if (!caps.length) return;
++  const run = inst._zod.run;
++  inst._zod.run = (payload, ctx) => {
++    const n = size(payload.value);
++    for (const [maximum, check] of caps) {
++      if (n > maximum && check._zod.def.when!(payload)) {
++        const start = payload.issues.length;
++        check._zod.check(payload as ParsePayload<never>);
++        (payload.issues[start] as { continue?: boolean }).continue = false;
++        return payload;
++      }
++    }
++    return run(payload, ctx);
++  };
++}
++
+ function handleArrayResult(result: ParsePayload<any>, final: ParsePayload<any[]>, index: number) {
+   if (result.issues.length) {
+     final.issues.push(...util.prefixIssues(index, result.issues));
+@@ -1555,6 +1581,7 @@
+ 
+     return payload; //handleArrayResultsAsync(parseResults, final);
+   };
++  capSize(inst, (input) => (Array.isArray(input) ? input.length : -1));
+ });
+ 
+ //////////////////////////////////////////
+@@ -2599,6 +2626,7 @@
+     if (proms.length) return Promise.all(proms).then(() => payload);
+     return payload;
+   };
++  capSize(inst, (input) => (input instanceof Map ? input.size : -1));
+ });
+ 
+ function handleMapResult(
+@@ -2691,6 +2719,7 @@
+     if (proms.length) return Promise.all(proms).then(() => payload);
+     return payload;
+   };
++  capSize(inst, (input) => (input instanceof Set ? input.size : -1));
+ });
+ 
+ function handleSetResult(result: ParsePayload, final: ParsePayload<Set<any>>) {
+diff --git a/v4/core/schemas.js b/v4/core/schemas.js
+--- a/v4/core/schemas.js
++++ b/v4/core/schemas.js
+@@ -613,6 +613,32 @@
+         return payload;
+     };
+ });
++// Backport of colinhacks/zod@a0ebf97 for the bundled v4 runtime.
++function capSize(inst, size) {
++    const caps = [];
++    for (const check of inst._zod.def.checks ?? []) {
++        const def = check._zod.def;
++        // A preceding refinement or overwrite may change the value.
++        if (!/_(length|size)$|_equals$/.test(def.check)) break;
++        const maximum = def.maximum ?? def.length ?? def.size;
++        if (typeof maximum === "number" && maximum >= 0) caps.push([maximum, check]);
++    }
++    if (!caps.length) return;
++    const run = inst._zod.run;
++    inst._zod.run = (payload, ctx) => {
++        const n = size(payload.value);
++        for (const [maximum, check] of caps) {
++            if (n > maximum && check._zod.def.when(payload)) {
++                const start = payload.issues.length;
++                check._zod.check(payload);
++                payload.issues[start].continue = false;
++                return payload;
++            }
++        }
++        return run(payload, ctx);
++    };
++}
++
+ function handleArrayResult(result, final, index) {
+     if (result.issues.length) {
+         final.issues.push(...util.prefixIssues(index, result.issues));
+@@ -652,6 +678,7 @@
+         }
+         return payload; //handleArrayResultsAsync(parseResults, final);
+     };
++    capSize(inst, (input) => (Array.isArray(input) ? input.length : -1));
+ });
+ function handleObjectResult(result, final, key) {
+     // if(isOptional)
+@@ -1273,6 +1300,7 @@
+             return Promise.all(proms).then(() => payload);
+         return payload;
+     };
++    capSize(inst, (input) => (input instanceof Map ? input.size : -1));
+ });
+ function handleMapResult(keyResult, valueResult, final, key, input, inst, ctx) {
+     if (keyResult.issues.length) {
+@@ -1333,6 +1361,7 @@
+             return Promise.all(proms).then(() => payload);
+         return payload;
+     };
++    capSize(inst, (input) => (input instanceof Set ? input.size : -1));
+ });
+ function handleSetResult(result, final) {
+     if (result.issues.length) {
+diff --git a/v4/core/schemas.cjs b/v4/core/schemas.cjs
+--- a/v4/core/schemas.cjs
++++ b/v4/core/schemas.cjs
+@@ -644,6 +644,32 @@
+         return payload;
+     };
+ });
++// Backport of colinhacks/zod@a0ebf97 for the bundled v4 runtime.
++function capSize(inst, size) {
++    const caps = [];
++    for (const check of inst._zod.def.checks ?? []) {
++        const def = check._zod.def;
++        // A preceding refinement or overwrite may change the value.
++        if (!/_(length|size)$|_equals$/.test(def.check)) break;
++        const maximum = def.maximum ?? def.length ?? def.size;
++        if (typeof maximum === "number" && maximum >= 0) caps.push([maximum, check]);
++    }
++    if (!caps.length) return;
++    const run = inst._zod.run;
++    inst._zod.run = (payload, ctx) => {
++        const n = size(payload.value);
++        for (const [maximum, check] of caps) {
++            if (n > maximum && check._zod.def.when(payload)) {
++                const start = payload.issues.length;
++                check._zod.check(payload);
++                payload.issues[start].continue = false;
++                return payload;
++            }
++        }
++        return run(payload, ctx);
++    };
++}
++
+ function handleArrayResult(result, final, index) {
+     if (result.issues.length) {
+         final.issues.push(...util.prefixIssues(index, result.issues));
+@@ -683,6 +709,7 @@
+         }
+         return payload; //handleArrayResultsAsync(parseResults, final);
+     };
++    capSize(inst, (input) => (Array.isArray(input) ? input.length : -1));
+ });
+ function handleObjectResult(result, final, key) {
+     // if(isOptional)
+@@ -1304,6 +1331,7 @@
+             return Promise.all(proms).then(() => payload);
+         return payload;
+     };
++    capSize(inst, (input) => (input instanceof Map ? input.size : -1));
+ });
+ function handleMapResult(keyResult, valueResult, final, key, input, inst, ctx) {
+     if (keyResult.issues.length) {
+@@ -1364,6 +1392,7 @@
+             return Promise.all(proms).then(() => payload);
+         return payload;
+     };
++    capSize(inst, (input) => (input instanceof Set ? input.size : -1));
+ });
+ function handleSetResult(result, final) {
+     if (result.issues.length) {
