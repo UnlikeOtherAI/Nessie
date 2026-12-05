@@ -119,6 +119,7 @@ export const buildNessieMcpServer = (
       websiteUrl: NESSIE_MCP_SERVER.websiteUrl,
     },
     {
+      maxToolInputElements: 10_000,
       instructions: [
         'Nessie is a team workspace for projects and tickets, documents, agents, the team calendar, coding sessions, websites, Finance and customer work. Tables are available where enabled.',
         'Use nessie_tool_section_list to find a tool. Clients has sections for Inbox, Outbox and email, People and CRM, Campaigns, Channels and Phone.',
