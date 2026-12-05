@@ -400,6 +400,20 @@ export const requireRecordableSession = async (
   return session
 }
 
+/** A late report belongs to the generation that issued its credential, even after rotation. */
+export const resolveVoiceUsageGeneration = (
+  session: Pick<VoiceSession, 'ledgerSessionId' | 'ledgerSessionIds'>,
+  requestedId: string | undefined,
+): string => {
+  const generations = session.ledgerSessionIds.length ? session.ledgerSessionIds : [session.ledgerSessionId]
+  const id = requestedId ?? (generations.length === 1 ? generations[0] : undefined)
+  if (!id) throw new VoiceSessionError('VOICE_USAGE_GENERATION_REQUIRED',
+    'This report needs its original call credential to be reconciled.', 409)
+  if (!generations.includes(id)) throw new VoiceSessionError('VOICE_LEDGER_SESSION_NOT_FOUND',
+    'Call credential not found.', 404)
+  return id
+}
+
 export type RotateVoiceSessionInput = {
   actorContext: AuthorizedActionContext
   authSecret: string

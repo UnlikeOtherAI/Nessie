@@ -214,6 +214,16 @@ dbTest('saving a call requires its original selected team and an open conversati
     const authorize = (actor: AuthorizedActionContext) => requireVoiceThreadWriteAccess(prisma, actor, session, 'assistant')
     assert.equal((await authorize(original)).id, seeded.threadId)
     await assert.rejects(authorize(other), { code: 'VOICE_SESSION_NOT_FOUND' })
+    const app = await appFor(seeded, other)
+    try {
+      const response = await app.inject({
+        method: 'GET', url: `/api/voice/sessions/${session.id}/replies?after=${randomUUID()}`,
+      })
+      assert.equal(response.statusCode, 404)
+      assert.equal(response.json().error.code, 'VOICE_SESSION_NOT_FOUND')
+    } finally {
+      await app.close()
+    }
     await prisma.channel.update({ where: { id: seeded.channelId }, data: { archivedAt: new Date() } })
     await assert.rejects(authorize(original), { code: 'VOICE_SESSION_NOT_FOUND' })
   } finally {

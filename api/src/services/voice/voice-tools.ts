@@ -376,7 +376,7 @@ export const openAiVoiceToolNames = (): string[] => [
   'conversation_history', 'pa_send', 'system_tool_feedback', TOOL_CATALOG_NAME, 'web_search',
 ]
 
-export const isVoiceTool = (name: string): boolean => name === TOOL_CATALOG_NAME || name in TOOLS
+export const isVoiceTool = (name: string): boolean => name === TOOL_CATALOG_NAME || Object.hasOwn(TOOLS, name)
 
 /**
  * Runs one tool.
@@ -391,7 +391,7 @@ export const runVoiceTool = async (
   context: VoiceToolContext,
 ): Promise<Record<string, unknown>> => {
   const tool = TOOLS[name]
-  if (!tool) {
+  if (!Object.hasOwn(TOOLS, name) || !tool) {
     throw new VoiceSessionError('VOICE_TOOL_UNKNOWN', `Unknown tool: ${name}`, 400)
   }
   return tool.run(args, context)
@@ -507,7 +507,13 @@ export const runVoiceToolCall = async (
       data: { toolCallCount: { increment: 1 } } })
     return { replayed: false as const }
   })
-  if (claim.replayed) return { result: claim.result, replayed: true }
+  if (claim.replayed) {
+    // A message can be deleted or its disclosure grant revoked between deliveries.
+    const result = input.name === 'conversation_history'
+      ? await conversationHistoryTool.run(input.args, input.context)
+      : claim.result
+    return { result, replayed: true }
+  }
 
   // A known tool error is also a completed result, so a retry sees the same
   // outcome. A process loss or unknown failure leaves the claim unresolved.

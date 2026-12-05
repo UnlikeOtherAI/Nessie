@@ -4,6 +4,7 @@
 packages/billing-statement-protocol/** -text
 # pnpm hashes patch bytes. Unified diffs prefix upstream context (including tabs) with a space.
 api/patches/*.patch text eol=lf whitespace=-space-before-tab,-blank-at-eol
+mobile/patches/query-string@7.1.3.patch text eol=lf
 scripts/with-private-package-tokens.sh text eol=lf
 scripts/with-private-package-tokens.test.sh text eol=lf
 # Ledger's published DeepWater tools/list, copied byte-for-byte and pinned by
