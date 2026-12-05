@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Tighter access checks for voice calls",
+  "changes": [
+    "Live call controls check the selected team and call status. Usage reports are matched to a credential issued for that call, including after reconnection.",
+    "Spoken approval reminders are limited to requests you can see for the delegated task."
+  ]
+}

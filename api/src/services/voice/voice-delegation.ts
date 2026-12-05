@@ -1,8 +1,12 @@
 import { selectedTeamIdOf } from '@nessie/db'
-import type { Prisma, VoiceSession } from '@prisma/client'
+import type { VoiceSession } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 
 import { readAssistantReplies } from '../../routes/voice-conversation.js'
+import { mapMessageRecordWithAttachments, messageInclude } from '../message-read-model.js'
+import { loadReadableCard } from '../agent-cards.js'
+import { approvalVisibilityWhere } from '../approval-visibility.js'
+import { VoiceSessionError } from './voice-session.js'
 import { postVoiceConversationMessage } from './voice-handoff-service.js'
 import { loadRecentDelegationContextText } from './voice-transcript-batches.js'
 import { hashToolArguments } from './voice-tools.js'
@@ -29,34 +33,42 @@ const sleep = (ms: number, signal?: AbortSignal): Promise<void> =>
 
 const checkPendingApproval = async (
   prisma: RouteDeps['prisma'],
-  input: { organizationId: string; channelId: string; threadId: string; since: Date },
+  input: { actorContext: AuthorizedActionContext; threadId: string; messageId: string; channelId: string },
 ): Promise<{ hasApproval: boolean; summary: string }> => {
+  const run = { threadId: input.threadId, OR: [
+    { triggerMessageId: input.messageId }, { drainedMessageIds: { has: input.messageId } },
+  ] }
   const [openCard, pendingApproval] = await Promise.all([
     prisma.agentCard?.findFirst?.({
       where: {
         threadId: input.threadId,
         status: 'open',
-        createdAt: { gte: input.since },
+        run,
       },
       select: { id: true },
     }).catch(() => null),
     prisma.approvalRequest?.findFirst?.({
       where: {
-        organizationId: input.organizationId,
+        organizationId: input.actorContext.tenant.organizationId,
+        AND: [approvalVisibilityWhere(input.actorContext)],
         channelId: input.channelId,
         status: 'pending',
-        createdAt: { gte: input.since },
+        run,
       },
-      select: { id: true, action: true, reason: true },
+      select: { id: true },
     }).catch(() => null),
   ])
   if (pendingApproval) {
     return {
       hasApproval: true,
-      summary: `I have prepared an approval request in the chat for ${pendingApproval.action}. Please review and approve it in the chat before I proceed.`,
+      summary: 'Please review the approval request in the chat before I proceed.',
     }
   }
-  if (openCard) {
+  if (openCard && await loadReadableCard(prisma, {
+    cardId: openCard.id, organizationId: input.actorContext.tenant.organizationId,
+    teamId: selectedTeamIdOf(input.actorContext.tenant), userId: input.actorContext.actor.actorId,
+    uoaIdentity: input.actorContext.actionContext.uoaIdentity, sourceActor: input.actorContext,
+  })) {
     return {
       hasApproval: true,
       summary: 'I posted a card in the chat waiting for your confirmation. Let me know once you review it.',
@@ -87,6 +99,7 @@ export const handleVoiceDelegation = async (
   >,
   input: {
     actorContext: AuthorizedActionContext
+    currentActor: () => Promise<AuthorizedActionContext>
     session: VoiceSession
     delegationId: string
     signal?: AbortSignal
@@ -111,10 +124,14 @@ export const handleVoiceDelegation = async (
       },
     })
     if (prior) {
+      if (prior.toolName !== DELEGATION_TOOL_NAME || prior.argumentsHash !== argumentsHash) {
+        throw new VoiceSessionError('VOICE_TOOL_CALL_MISMATCH',
+          'That call id was already used with different arguments.', 409)
+      }
       const result = (prior.result ?? null) as Record<string, unknown> | null
       return {
         kind: prior.result === null ? 'pending' as const : 'replayed' as const,
-        content: typeof result?.['content'] === 'string' ? result['content'] : null,
+        replyId: typeof result?.['replyId'] === 'string' ? result['replyId'] : null,
       }
     }
     await tx.voiceToolCall.create({
@@ -125,11 +142,20 @@ export const handleVoiceDelegation = async (
         argumentsHash,
       },
     })
-    return { kind: 'claimed' as const, content: null }
+    return { kind: 'claimed' as const }
   })
 
   if (claim.kind === 'replayed') {
-    if (claim.content) input.onResult(claim.content)
+    const reply = claim.replyId && await prisma.message.findFirst({
+      where: { id: claim.replyId, threadId: session.threadId, role: 'assistant', deletedAt: null },
+      include: messageInclude,
+    })
+    const visible = reply && await mapMessageRecordWithAttachments(prisma, reply, {
+      sourceActor: input.actorContext, personDisplays: deps.personDisplays, channelId: session.channelId,
+      organizationId: session.organizationId, teamId: selectedTeamIdOf(input.actorContext.tenant),
+      userId: session.userId, uoaIdentity: input.actorContext.actionContext.uoaIdentity,
+    })
+    input.onResult(visible && visible.content.trim() ? visible.content : 'Check the conversation for the latest update.')
     return
   }
   if (claim.kind === 'pending') {
@@ -155,12 +181,12 @@ export const handleVoiceDelegation = async (
     input.onChatUpdated(session.threadId)
     input.onStatus('working')
   } catch (error) {
-    const detail = error instanceof Error ? error.message : 'Could not run the delegated request.'
+    const detail = error instanceof VoiceSessionError ? error.message : 'Could not run the delegated request.'
     await prisma.voiceToolCall.update({
       where: {
         voiceSessionId_providerCallId: { voiceSessionId: session.id, providerCallId: delegationId },
       },
-      data: { result: { status: 'failed', content: detail } as Prisma.InputJsonValue },
+      data: { result: { status: 'failed' } },
     }).catch(() => undefined)
     input.onStatus('failed', detail)
     input.onResult(detail)
@@ -168,11 +194,12 @@ export const handleVoiceDelegation = async (
   }
 
   const deadline = Date.now() + DELEGATION_TIMEOUT_MS
-  const teamId = selectedTeamIdOf(input.actorContext.tenant)
   while (!input.signal?.aborted && Date.now() < deadline) {
     await sleep(POLL_INTERVAL_MS, input.signal)
     if (input.signal?.aborted) return
     try {
+      const actorContext = await input.currentActor()
+      if (input.signal?.aborted) return
       const [replies, approval] = await Promise.all([
         readAssistantReplies(prisma, {
           anchor: {
@@ -183,27 +210,27 @@ export const handleVoiceDelegation = async (
           organizationId: session.organizationId,
           threadId: session.threadId,
           viewerUserId: session.userId,
-          teamId,
-          uoaIdentity: input.actorContext.actionContext.uoaIdentity,
-          sourceActor: input.actorContext,
+          teamId: selectedTeamIdOf(actorContext.tenant),
+          uoaIdentity: actorContext.actionContext.uoaIdentity,
+          sourceActor: actorContext,
           personDisplays: deps.personDisplays,
         }),
         checkPendingApproval(prisma, {
-          organizationId: session.organizationId,
+          actorContext,
           channelId: session.channelId,
           threadId: session.threadId,
-          since: anchor.createdAt,
+          messageId: anchor.messageId,
         }),
       ])
 
       const reply = replies.find((item) => item.text.trim().length > 0)
       const outcomeText = reply?.text.trim() || (approval.hasApproval ? approval.summary : '')
-      if (outcomeText) {
+      if (outcomeText && !input.signal?.aborted) {
         await prisma.voiceToolCall.update({
           where: {
             voiceSessionId_providerCallId: { voiceSessionId: session.id, providerCallId: delegationId },
           },
-          data: { result: { status: 'completed', content: outcomeText } as Prisma.InputJsonValue },
+          data: { result: { status: 'completed', replyId: reply?.messageId ?? null } },
         }).catch(() => undefined)
         input.onChatUpdated(session.threadId)
         input.onResult(outcomeText)

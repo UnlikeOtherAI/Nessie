@@ -3,6 +3,7 @@ import type { VoiceSession } from '@prisma/client'
 import type { FastifyInstance, RouteShorthandOptions } from 'fastify'
 import {
   VoiceStreamClientFrameSchema,
+  VoiceSendToAssistantRequestSchema,
   type AuthorizedActionContext,
   type VoiceStreamServerFrame,
 } from '@nessie/schemas'
@@ -15,6 +16,9 @@ import {
   closeOpenAiVoiceLedgerSession,
   endVoiceSession,
   requireActiveSession,
+  requireRecordableSession,
+  resolveVoiceUsageGeneration,
+  VoiceSessionError,
   voiceSessionBillingContext,
 } from '../services/voice/voice-session.js'
 import { runVoiceToolCall } from '../services/voice/voice-tools.js'
@@ -22,6 +26,8 @@ import {
   finalizeInterruptedVoiceTranscript,
   recordVoiceTranscriptBatch,
 } from '../services/voice/voice-transcript-batches.js'
+import { requireVoiceThreadReadAccess } from '../services/voice/voice-record-access.js'
+import { readVoiceStreamActor } from './voice-stream-access.js'
 import { readAssistantReplies } from './voice-conversation.js'
 
 import type { RouteDeps } from './types.js'
@@ -37,7 +43,7 @@ const containsRawAudio = (payload: unknown): boolean => {
 const watchToolReplies = async (
   deps: RouteDeps,
   input: {
-    actorContext: AuthorizedActionContext
+    currentActor: () => Promise<AuthorizedActionContext>
     anchor: { createdAt: Date; id: string; rootMessageId: string | null }
     session: VoiceSession
     signal: AbortSignal
@@ -45,23 +51,24 @@ const watchToolReplies = async (
   },
 ): Promise<void> => {
   const deadline = Date.now() + TOOL_REPLY_TIMEOUT_MS
-  const teamId = selectedTeamIdOf(input.actorContext.tenant)
   while (!input.signal.aborted && Date.now() < deadline) {
     await new Promise((resolve) => setTimeout(resolve, 1_500))
     if (input.signal.aborted) return
     try {
+      const actor = await input.currentActor()
+      if (input.signal.aborted) return
       const replies = await readAssistantReplies(deps.prisma, {
         anchor: input.anchor,
         organizationId: input.session.organizationId,
         threadId: input.session.threadId,
         viewerUserId: input.session.userId,
-        teamId,
-        uoaIdentity: input.actorContext.actionContext.uoaIdentity,
-        sourceActor: input.actorContext,
+        teamId: selectedTeamIdOf(actor.tenant),
+        uoaIdentity: actor.actionContext.uoaIdentity,
+        sourceActor: actor,
         personDisplays: deps.personDisplays,
       })
       const reply = replies.find((item) => item.text.trim().length > 0)
-      if (reply) {
+      if (reply && !input.signal.aborted) {
         input.onReply(reply.text)
         return
       }
@@ -89,22 +96,20 @@ export const registerVoiceStreamRoute = (
     ...duringACall,
     websocket: true,
   }, async (socket, request) => {
-    const actorContext = request.actorContext
-    if (!actorContext || actorContext.actor.actorType !== 'user') {
+    const initialActor = request.actorContext
+    if (!initialActor || initialActor.actor.actorType !== 'user') {
       socket.close(4001, 'Authentication required')
       return
     }
     const { sessionId } = request.params as { sessionId: string }
 
-    let session: VoiceSession
+    const owner = { organizationId: initialActor.tenant.organizationId, sessionId, userId: initialActor.actor.actorId }
+    let initialSession: VoiceSession
     let billingContext: AuthorizedActionContext
     try {
-      session = await requireActiveSession(prisma, {
-        organizationId: actorContext.tenant.organizationId,
-        sessionId,
-        userId: actorContext.actor.actorId,
-      })
-      billingContext = await voiceSessionBillingContext(prisma, actorContext, session)
+      initialSession = await requireActiveSession(prisma, owner)
+      await requireVoiceThreadReadAccess(prisma, initialActor, initialSession)
+      billingContext = await voiceSessionBillingContext(prisma, initialActor, initialSession)
     } catch {
       socket.close(4004, 'Voice session unavailable')
       return
@@ -112,6 +117,24 @@ export const registerVoiceStreamRoute = (
 
     const abortController = new AbortController()
     let finalizedCleanly = false
+
+    const currentActor = async (): Promise<AuthorizedActionContext> => {
+      const actor = await readVoiceStreamActor(deps, request)
+      if (!actor || actor.actor.actorType !== 'user' || actor.actor.actorId !== owner.userId
+        || actor.tenant.organizationId !== owner.organizationId || actor.tenant.teamId !== initialActor.tenant.teamId) {
+        abortController.abort()
+        socket.close(4001, 'Authentication required')
+        throw new VoiceSessionError('AUTH_REQUIRED', 'Authentication required.', 401)
+      }
+      return actor
+    }
+
+    const currentConversationActor = async () => {
+      const actor = await currentActor()
+      await requireActiveSession(prisma, owner)
+      await requireVoiceThreadReadAccess(prisma, actor, initialSession)
+      return actor
+    }
 
     const sendFrame = (frame: VoiceStreamServerFrame): void => {
       if (socket.readyState === socket.OPEN) {
@@ -121,8 +144,8 @@ export const registerVoiceStreamRoute = (
 
     sendFrame({
       type: 'ready',
-      voiceSessionId: session.id,
-      lastTranscriptBatch: session.lastTranscriptBatch,
+      voiceSessionId: initialSession.id,
+      lastTranscriptBatch: initialSession.lastTranscriptBatch,
     })
 
     socket.on('message', async (rawMessage, isBinary) => {
@@ -166,14 +189,27 @@ export const registerVoiceStreamRoute = (
 
       const frame = parsed.data
       try {
+        if (frame.type === 'ping') {
+          sendFrame({ type: 'pong' })
+          return
+        }
+        if (frame.type === 'call.end') abortController.abort()
+        const recoveryFrame = frame.type === 'usage.report' || frame.type === 'call.end'
+          || (frame.type === 'transcript.batch' && frame.final === true)
+        const actorContext = await currentActor()
+        const session = recoveryFrame
+          ? await requireRecordableSession(prisma, owner)
+          : await requireActiveSession(prisma, owner)
+        if (!recoveryFrame && abortController.signal.aborted) {
+          throw new VoiceSessionError('VOICE_SESSION_ENDED', 'This call has ended.', 409)
+        }
+        if (frame.type === 'tool.request' || frame.type === 'delegation.request') {
+          await requireVoiceThreadReadAccess(prisma, actorContext, session)
+        }
         switch (frame.type) {
-          case 'ping':
-            sendFrame({ type: 'pong' })
-            break
-
           case 'transcript.batch': {
             const ack = await recordVoiceTranscriptBatch(deps, {
-              actorContext: billingContext,
+              actorContext,
               session,
               batchNumber: frame.batchNumber,
               lines: frame.lines,
@@ -181,7 +217,10 @@ export const registerVoiceStreamRoute = (
               ...(frame.durationMs !== undefined ? { durationMs: frame.durationMs } : {}),
               log: request.log,
             })
-            if (ack.complete) finalizedCleanly = true
+            if (ack.complete) {
+              finalizedCleanly = true
+              abortController.abort()
+            }
             sendFrame({
               type: 'transcript.ack',
               batchNumber: ack.batchNumber,
@@ -201,8 +240,9 @@ export const registerVoiceStreamRoute = (
           }
 
           case 'delegation.request': {
-            void handleVoiceDelegation(deps, {
-              actorContext: billingContext,
+            await handleVoiceDelegation(deps, {
+              actorContext,
+              currentActor: currentConversationActor,
               session,
               delegationId: frame.delegationId,
               signal: abortController.signal,
@@ -229,21 +269,21 @@ export const registerVoiceStreamRoute = (
 
           case 'tool.request': {
             if (frame.name === 'pa_send') {
-              const text = typeof frame.args['text'] === 'string' ? frame.args['text'] : ''
-              if (text.trim().length === 0) {
+              const body = VoiceSendToAssistantRequestSchema.safeParse({ text: frame.args['text'] })
+              if (!body.success || !body.data.text.trim()) {
                 sendFrame({
                   type: 'tool.result',
                   providerCallId: frame.providerCallId,
                   name: frame.name,
                   replayed: false,
-                  result: { ok: false, error: 'No request text was provided.' },
+                  result: { ok: false, error: 'Send a request between 1 and 4,000 characters.' },
                 })
                 break
               }
               const posted = await postVoiceConversationMessage(deps, {
-                actorContext: billingContext,
+                actorContext,
                 session,
-                text,
+                text: body.data.text,
                 idempotencyKey: frame.providerCallId,
                 log: request.log,
               })
@@ -259,7 +299,7 @@ export const registerVoiceStreamRoute = (
                 },
               })
               void watchToolReplies(deps, {
-                actorContext: billingContext,
+                currentActor: currentConversationActor,
                 anchor: {
                   createdAt: posted.createdAt,
                   id: posted.messageId,
@@ -281,7 +321,7 @@ export const registerVoiceStreamRoute = (
               args: frame.args,
               providerCallId: frame.providerCallId,
               context: {
-                actorContext: billingContext,
+                actorContext,
                 ledgerIdentity,
                 prisma,
                 session,
@@ -300,7 +340,7 @@ export const registerVoiceStreamRoute = (
           }
 
           case 'usage.report': {
-            const reportLedgerSessionId = frame.ledgerSessionId ?? session.ledgerSessionId
+            const reportLedgerSessionId = resolveVoiceUsageGeneration(session, frame.ledgerSessionId)
             if (isOpenAiVoiceModel(session.model)) {
               const relayed = await relayOpenAiLiveUsage({
                 actorContext: billingContext,
@@ -357,10 +397,10 @@ export const registerVoiceStreamRoute = (
           }
 
           case 'call.end': {
-            finalizedCleanly = true
             await endVoiceSession(prisma, session.id)
+            finalizedCleanly = true
             await finalizeInterruptedVoiceTranscript(deps, {
-              actorContext: billingContext,
+              actorContext,
               sessionId: session.id,
               log: request.log,
             }).catch(() => undefined)
@@ -375,26 +415,31 @@ export const registerVoiceStreamRoute = (
       } catch (error) {
         sendFrame({
           type: 'error',
-          code: 'VOICE_STREAM_ACTION_FAILED',
-          message: error instanceof Error ? error.message : 'Call action failed.',
+          code: error instanceof VoiceSessionError ? error.code : 'VOICE_STREAM_ACTION_FAILED',
+          message: error instanceof VoiceSessionError ? error.message : 'Call action failed.',
         })
       }
     })
 
     socket.on('close', async () => {
       abortController.abort()
-      if (!finalizedCleanly) {
-        await finalizeInterruptedVoiceTranscript(deps, {
-          actorContext: billingContext,
-          sessionId: session.id,
-          log: request.log,
-        }).catch(() => undefined)
-        await closeOpenAiVoiceLedgerSession(prisma, {
-          actorContext: billingContext,
-          ledgerIdentity,
-          session,
-        })
+      if (finalizedCleanly) return
+      try {
+        const actor = await readVoiceStreamActor(deps, request)
+        if (actor) {
+          await finalizeInterruptedVoiceTranscript(deps, {
+            actorContext: actor, sessionId, log: request.log,
+          })
+        } else {
+          await endVoiceSession(prisma, sessionId)
+        }
+      } catch {
+        request.log.warn({ sessionId }, 'Could not finalize disconnected voice call')
       }
+      const latest = await requireRecordableSession(prisma, owner).catch(() => null)
+      await closeOpenAiVoiceLedgerSession(prisma, {
+        actorContext: billingContext, ledgerIdentity, session: latest ?? initialSession,
+      })
     })
   })
 }
