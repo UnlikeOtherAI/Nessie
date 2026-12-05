@@ -99,10 +99,6 @@ export const toDevTask = (session: HostSession & Pick<DevTask, 'source' | 'branc
   workingSince: session.workingSince,
 })
 
-/** The address Dev watches one task at. */
-export const devTaskPath = (computerId: string, taskId: string): string =>
-  `/dev/${encodeURIComponent(computerId)}/${encodeURIComponent(taskId)}`
-
 /**
  * How soon a task needs this reader: an answer only they can give here, then
  * any other wait — another client's, or somebody else's session — then the

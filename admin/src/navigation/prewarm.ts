@@ -38,7 +38,6 @@ import { fetchApp } from '../facades/apps/hooks'
 import { fetchBoardTasks, fetchProjectBoards } from '../facades/boards/hooks'
 import { taskKeys } from '../facades/tasks/keys'
 import { fetchDashboard } from '../facades/dashboards/hooks'
-import { fetchExecutorAccess } from '../facades/executors/hooks'
 import {
   fetchKnowledgeSpace,
   fetchKnowledgeSpacePages,
@@ -154,8 +153,10 @@ export const PREWARM_REGISTRY: PrewarmEntry[] = [
     // `sessions` is the computers' session list, never a machine id.
     pattern: /^\/admin\/computers\/(?!sessions$)([^/]+)$/,
     run: (executorId, context) => {
-      prefetch(context, executorKeys.access(executorId), () =>
-        fetchExecutorAccess(context.apiClient, executorId))
+      prefetch(context, executorKeys.access(executorId), async () => {
+        const { fetchExecutorAccess } = await import('../facades/executors/hooks')
+        return fetchExecutorAccess(context.apiClient, executorId)
+      })
     },
   },
   {
