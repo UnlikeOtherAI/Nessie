@@ -213,6 +213,7 @@
       ],
       "goodToKnow": "Înainte să adauge o notă, agentul vă întreabă în conversație și nu se adaugă nimic până nu aprobați. WooCommerce trimite clientului prin e-mail nota destinată lui. Parola este personală: la o conexiune de proiect sau canal, fiecare persoană o adaugă pe a sa."
     },
+    "shopifyAdmin": "În Aplicații, deschide Shopify Admin și alege conexiunea personală. În Shopify Dev Dashboard, publică aplicația organizației cu permisiunile necesare și instaleaz-o în magazin. Introdu în Nessie subdomeniul magazinului, ID-ul clientului și secretul clientului. Cere agentului să verifice permisiunile sau să citească datele magazinului. Aprobă fiecare modificare în conversație.",
     "shopify": {
       "heading": "Shopify",
       "purpose": "Conectați un magazin Shopify pentru ca un agent să poată citi comenzi, produse și clienți și să înlocuiască nota unei comenzi.",

@@ -6,8 +6,10 @@ import { useTenantHost } from '../facades/team/tenant-host'
 import { useOptionalAuthSession } from '../providers/AuthSessionProvider'
 import { EntryHold } from '../providers/EntryStageProvider'
 import { TenantSignInButton } from './tenant/tenant-brand'
-import { isNativeShell } from '../lib/tenant-navigation'
 import { openingTeamIdentity } from '../lib/opening-team'
+
+/** Bounded startup wait before offering recovery actions (sign in or retry). */
+export const APPEARANCE_PENDING_TIMEOUT_MS = 12_000
 
 /**
  * What the appearance providers show in place of screens whose theme or
@@ -20,10 +22,10 @@ import { openingTeamIdentity } from '../lib/opening-team'
  * exists, so on a known tenant's address this wait keeps the tenant's sign-in
  * within reach on the timeout screen, as the gate's own waits do, except while
  * an arriving entry is still being redeemed (docs/standards/team-hosts.md).
- * On the ordinary browser origin, explicit sign-in retires the pending ambient
- * restore. Other appearance failures and incoming entries keep their retry.
- * A sign-in finishing on a team's address names the organisation, then the
- * team, on the card while it waits.
+ * On the ordinary browser origin and in native shells, explicit sign-in retires
+ * the pending ambient restore. Other appearance failures and incoming entries
+ * keep their retry. A sign-in finishing on a team's address names the
+ * organisation, then the team, on the card while it waits.
  */
 export const AppearancePending = ({ error = false, onRetry }: { error?: boolean; onRetry?: () => void }) => {
   const { t } = useTranslation(['common', 'shell'])
@@ -31,10 +33,10 @@ export const AppearancePending = ({ error = false, onRetry }: { error?: boolean;
   const session = useOptionalAuthSession()
   const arriving = Boolean(session?.incomingEntry?.isPending())
   const restartSignIn = session?.restartSignIn
-  const canRestart = host?.kind === null && session?.startupSettled === false && !arriving && !isNativeShell()
+  const canRestart = host?.kind === null && session?.startupSettled === false && !arriving
   const [expired, setExpired] = useState(false)
   useEffect(() => {
-    const timer = window.setTimeout(() => setExpired(true), 30_000)
+    const timer = window.setTimeout(() => setExpired(true), APPEARANCE_PENDING_TIMEOUT_MS)
     return () => window.clearTimeout(timer)
   }, [])
   // A sign-in finishing on this team's address is the one wait here that

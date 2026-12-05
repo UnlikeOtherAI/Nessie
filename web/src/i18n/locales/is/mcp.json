@@ -213,6 +213,7 @@
       ],
       "goodToKnow": "Áður en fulltrúi bætir við athugasemd spyr hann þig í samtalinu og engu er bætt við fyrr en þú samþykkir. Athugasemd ætlaða viðskiptavini sendir WooCommerce honum í tölvupósti. Lykilorðið er persónulegt: á tengingu fyrir verkefni eða rás bætir hver og einn við sínu eigin."
     },
+    "shopifyAdmin": "Opnaðu Shopify Admin undir forritum og veldu persónulega tengingu. Gefðu út forrit fyrirtækisins með tilskildum heimildum í Shopify Dev Dashboard og settu það upp í versluninni. Sláðu inn undirlén verslunarinnar, auðkenni biðlara og leynilykil hans í Nessie. Biddu aðstoðarmanninn um að athuga heimildir sínar eða lesa gögn verslunarinnar. Samþykktu hverja breytingu í samtalinu.",
     "shopify": {
       "heading": "Shopify",
       "purpose": "Tengdu Shopify-verslun svo fulltrúi geti lesið pantanir, vörur og viðskiptavini og skipt um athugasemd pöntunar.",

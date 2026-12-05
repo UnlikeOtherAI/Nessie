@@ -188,10 +188,9 @@
         "Deel een document of bestand met iemand die geen Nessie-account heeft. Je kunt een team- of projectdocument delen dat je kunt openen en bewerken, of een document dat je bezit onder <strong>Mijn documenten</strong>, als je team delen via link toestaat. Gevoelige documenten en documenten die privé zijn voor een agent, kunnen zo niet worden gedeeld."
       ],
       "steps": [
-        "Open het menu van het document onder <strong>Documenten</strong> en kies <strong>Delen…</strong>.",
-        "Zet <strong>Iedereen met de link kan bekijken</strong> aan.",
-        "Druk op <strong>Kopiëren</strong> en stuur de link. De ontvanger ziet een voorbeeld of een download, afhankelijk van het bestandstype.",
-        "Om dezelfde link niet meer te laten werken, ga je terug naar <strong>Delen…</strong> en zet je <strong>Iedereen met de link kan bekijken</strong> uit. Wie de link al heeft, kan hem niet meer openen."
+        "Klik in Documenten of de bestanden van een agent met de rechtermuisknop op het bestand en kies Delen.",
+        "Beperk het aantal downloads (standaard drie), stel een eindtijd in of geef iedereen met de link of één ontvanger toegang. Die ontvanger heeft een code uit de eigen mailbox nodig. De link verloopt één uur na de eerste download.",
+        "Maak de link en kopieer of e-mail deze. De ontvanger opent de pagina en kiest Downloaden. In hetzelfde venster kunt u het delen stoppen."
       ],
       "after": [
         "Een link kan latere versies van het document tonen. Hij stopt met openen wanneer het document is gearchiveerd, verwijderd of gevoelig is gemaakt. Verplaatsen naar een ander team trekt de link in.",

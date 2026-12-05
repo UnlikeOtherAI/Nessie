@@ -98,22 +98,6 @@
       "In a private channel or group conversation, someone else’s private words may be in the run. Then the agent keeps them where they were written, and these do not apply."
     ]
   },
-  "direct": {
-    "title": "Talk to a shared agent on your own",
-    "intro": "Your own conversation with a shared agent, opened with <strong>Open conversation</strong> on its page, is private to you. There the agent can use what you could use yourself, as long as everything private it read there came from you.",
-    "items": [
-      "<strong>Research.</strong> It can start research from what you wrote, if it may run research. Only people who may read what the research was based on can read the report.",
-      "<strong>Client records.</strong> If it may use client records, it reads them as you and can save a watch on a record for you. It changes a record only when you asked for exactly that change.",
-      "<strong>Documents, tickets and next steps.</strong> When you ask for exactly that, it can comment on a document, create or update a ticket, add a client next step or prepare messages in the Outbox."
-    ],
-    "notes": [
-      "What the agent writes there is yours until you share it. A draft or report made from your conversation is readable by you, not by the rest of the team.",
-      "It does not send email from there. Send it yourself, or ask the agent in a project’s conversation.",
-      "It does not use the team’s browser from there.",
-      "A schedule it makes there reports back to that conversation.",
-      "In a private channel or group conversation, someone else’s private words may be in the run. Then the agent keeps them where they were written, and these do not apply."
-    ]
-  },
   "handoffs": {
     "title": "Continue with a specialist",
     "text": "When an agent hands a request over, look for the specialist’s name and <strong>Continue there</strong> beneath its reply. Open that link to carry on in your conversation with the specialist. Send any further details the specialist needs there."
@@ -256,6 +240,20 @@
       "An agent can schedule work for later when you ask it to; see <automations>triggers and automations</automations>.",
       "To read or change an agent’s instructions, tools and model, press <strong>Open agent page</strong> in the title bar of your conversation with it; see <agents>agents</agents>.",
       "A conversation that runs on local AI can answer only while that local model is available. If it does not answer, check that the model is running, or try again later; see <localModels>local models</localModels>."
+    ]
+  },
+  "voiceCalls": {
+    "title": "Voice calls with an agent",
+    "intro": "Start a live voice conversation with an agent directly from its conversation header. Audio flows straight between your device and OpenAI or Google, while text transcripts stream into the conversation.",
+    "steps": [
+      "Open a conversation with the agent you want to call and press the call button in the header.",
+      "Choose an OpenAI (gpt-live-1.1) or Google (gemini-4-live) voice in the agent settings under Voice and manner if you want to switch providers.",
+      "Use Back to chat during the call to view approvals, cards, or replies in the main conversation without ending audio."
+    ],
+    "notes": [
+      "Raw microphone and speaker audio is sent directly to OpenAI or Google and is never saved or relayed as audio by Nessie. That privacy guarantee covers Nessie storage, not the provider’s own processing.",
+      "Transcript fragments stream into the conversation in numbered batches and follow the conversation’s normal download permissions and retention policy.",
+      "If a connection drops before the final transcript batch is confirmed, Nessie keeps the received text and marks the saved call record and downloadable transcript file as partial."
     ]
   }
 }

@@ -45,7 +45,8 @@
     "reasons": {
       "policy": "die Freigabe per Link ist deaktiviert",
       "sensitivity": "das Dokument ist jetzt als sensibel markiert",
-      "owner": "die Person, der das Dokument gehört, hat es nicht mehr"
+      "owner": "die Person, der das Dokument gehört, hat es nicht mehr",
+      "expired": "das Downloadlimit oder die Ablaufzeit wurde erreicht"
     },
     "temporaryFailure": "Das konnte gerade nicht geladen werden.",
     "tryAgain": "Erneut versuchen",
@@ -427,5 +428,29 @@
     "formatting": "Die Formatierung kann vom Original abweichen.",
     "downloadOriginal": "Original herunterladen",
     "downloadFailed": "Das Original konnte nicht heruntergeladen werden. Versuchen Sie es erneut."
+  },
+  "downloads": {
+    "access": "Downloadzugriff",
+    "count": "Begrenzte Anzahl von Downloads",
+    "until": "Bis zu einem Zeitpunkt",
+    "email": "Ein E-Mail-Empfänger",
+    "everyone": "Alle mit dem Link",
+    "address": "E-Mail-Adresse des Empfängers",
+    "limit": "Maximale Downloads",
+    "deadline": "Ablaufzeit (Ortszeit)",
+    "hour": "Der Empfänger benötigt einen Code per E-Mail. Der Link läuft eine Stunde nach dem ersten Download ab.",
+    "create": "Downloadlink erstellen",
+    "remaining": "Verbleibende Downloads: {{total}}",
+    "ends": "Läuft am {{date}} ab",
+    "send": "Link per E-Mail senden",
+    "sent": "Link gesendet.",
+    "mailFailed": "E-Mail konnte nicht gesendet werden. Versuchen Sie es später erneut.",
+    "verify": "Fordern Sie einen Code an. Er wird an die vom Absender gewählte E-Mail-Adresse geschickt.",
+    "sendCode": "Code per E-Mail anfordern",
+    "code": "Downloadcode",
+    "checkInbox": "Prüfen Sie Ihr Postfach. Der Code gilt zehn Minuten.",
+    "started": "Download gestartet.",
+    "codeFailed": "Prüfen Sie den Code oder fordern Sie einen neuen an. Der Link ist möglicherweise abgelaufen.",
+    "privateFile": "Privater Download"
   }
 }

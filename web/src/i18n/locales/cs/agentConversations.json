@@ -241,5 +241,19 @@
       "Chcete-li přečíst nebo změnit pokyny, nástroje a model agenta, stiskněte v liště názvu své konverzace s ním <strong>Otevřít stránku agenta</strong>; viz <agents>agenti</agents>.",
       "Konverzace, která běží na lokální AI, může odpovídat jen tehdy, když je lokální model dostupný. Pokud neodpovídá, zkontrolujte, zda model běží, nebo to zkuste později; viz <localModels>lokální modely</localModels>."
     ]
+  },
+  "voiceCalls": {
+    "title": "Hlasové hovory s agentem",
+    "intro": "Spusťte živý hlasový hovor s agentem přímo z hlavičky konverzace. Zvuk proudí přímo mezi vaším zařízením a OpenAI nebo Googlem, zatímco textový přepis se průběžně ukládá do konverzace.",
+    "steps": [
+      "Otevřete konverzaci s agentem, kterému chcete zavolat, a stiskněte tlačítko hovoru v hlavičce.",
+      "V nastavení agenta pod položkou Hlas a styl si vyberte hlas OpenAI (gpt-live-1.1) nebo Google (gemini-4-live), pokud chcete změnit poskytovatele.",
+      "Během hovoru použijte Zpět do chatu pro zobrazení schválení, karet nebo odpovědí v hlavní konverzaci bez ukončení hovoru."
+    ],
+    "notes": [
+      "Hrubý zvuk z mikrofonu a reproduktoru jde přímo k OpenAI nebo Googlu a Nessie jej nikdy neukládá ani nepřenáší jako zvuk.",
+      "Části přepisu se zapisují do konverzace v číslovaných dávkách a řídí se oprávněními ke stažení a dobou uchování dané konverzace.",
+      "Pokud spojení spadne před potvrzením poslední dávky, Nessie uloží přijatý text a označí záznam hovoru i stažený přepis jako částečný."
+    ]
   }
 }

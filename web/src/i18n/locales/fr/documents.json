@@ -188,10 +188,9 @@
         "Partagez un document ou un fichier avec une personne qui n’a pas de compte Nessie. Vous pouvez partager un document d’équipe ou de projet que vous pouvez ouvrir et modifier, ou un document dont vous êtes propriétaire dans <strong>Mes documents</strong>, si votre équipe autorise le partage par lien. Les documents sensibles et les documents privés d’un agent ne peuvent pas être partagés de cette façon."
       ],
       "steps": [
-        "Ouvrez le menu du document dans <strong>Documents</strong> et choisissez <strong>Partage…</strong>.",
-        "Activez <strong>Toute personne disposant du lien peut consulter le document</strong>.",
-        "Appuyez sur <strong>Copier</strong> et envoyez le lien. Le destinataire voit un aperçu ou un téléchargement, selon le type de fichier.",
-        "Pour que le lien ne fonctionne plus, revenez à <strong>Partage…</strong> et désactivez <strong>Toute personne disposant du lien peut consulter le document</strong>. Les personnes qui disposent déjà du lien ne peuvent plus l’ouvrir."
+        "Dans Documents ou dans les fichiers d’un agent, faites un clic droit sur le fichier et choisissez Partager.",
+        "Limitez les téléchargements (trois par défaut), fixez une échéance ou ouvrez le lien à tous ou à un seul destinataire. Ce dernier doit saisir un code reçu par e-mail. Le lien expire une heure après le premier téléchargement.",
+        "Créez le lien, puis copiez-le ou envoyez-le par e-mail. Le destinataire ouvre la page et clique sur Télécharger. Vous pouvez arrêter le partage dans la même fenêtre."
       ],
       "after": [
         "Un lien peut afficher les versions ultérieures du document. Il cesse de s’ouvrir si le document est archivé, supprimé ou rendu sensible. Déplacer le document vers une autre équipe révoque le lien.",

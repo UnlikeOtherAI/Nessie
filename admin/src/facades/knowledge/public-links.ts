@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import {
-  DOCUMENT_PUBLIC_LINK_MANAGEMENT_PATHS, DocumentPublicLinkListItemSchema,
+  type DownloadPolicy, DOCUMENT_PUBLIC_LINK_MANAGEMENT_PATHS, DocumentPublicLinkListItemSchema,
   DocumentPublicLinkReadSchema, DocumentPublicLinkSchema,
 } from '@nessie/schemas'
 import { z } from 'zod'
@@ -44,10 +44,18 @@ export const useCreateDocumentPublicLink = () => {
   const client = useApiClient()
   const invalidate = useInvalidateDocumentPublicLinks()
   return useMutation({
-    mutationFn: (pageId: string) => client.post(
-      DOCUMENT_PUBLIC_LINK_MANAGEMENT_PATHS.page(pageId), undefined, undefined, DocumentPublicLinkSchema,
+    mutationFn: ({ pageId, policy }: { pageId: string; policy?: DownloadPolicy }) => client.post(
+      DOCUMENT_PUBLIC_LINK_MANAGEMENT_PATHS.page(pageId), policy, undefined, DocumentPublicLinkSchema,
     ),
     onSettled: invalidate,
+  })
+}
+
+export const useEmailDownloadLink = () => {
+  const client = useApiClient()
+  return useMutation({
+    mutationFn: ({ pageId, email, createdAt }: { pageId: string; email: string; createdAt: string }) =>
+      client.post<void>(DOCUMENT_PUBLIC_LINK_MANAGEMENT_PATHS.email(pageId), { email, createdAt }),
   })
 }
 

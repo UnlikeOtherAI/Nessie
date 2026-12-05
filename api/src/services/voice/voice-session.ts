@@ -1,11 +1,36 @@
+import { randomUUID } from 'node:crypto'
+
 import type { PrismaClient, VoiceInstallation, VoiceSession } from '@prisma/client'
 import type { LedgerIdentityService } from '@nessie/runtime'
-import type { AuthorizedActionContext, VoiceInstallationPlatform } from '@nessie/schemas'
-import { AuthorizedActionContextSchema, UoaSessionIdentitySchema } from '@nessie/schemas'
+import {
+  AuthorizedActionContextSchema,
+  GEMINI_DEFAULT_MODEL,
+  UoaSessionIdentitySchema,
+  type AuthorizedActionContext,
+  type OpenAiVoiceName,
+  type VoiceInstallationPlatform,
+  type VoiceProvider,
+  type VoiceSessionTransport,
+} from '@nessie/schemas'
 import type { UoaRosterDeps } from '@nessie/team-admin'
 
 import { LedgerVoiceError, ledgerDeviceId, mintVoiceCredential } from './ledger-gemini-live.js'
+import {
+  createOpenAiLiveSession,
+  hangupOpenAiLiveSession,
+  isOpenAiVoiceModel,
+  resolveOpenAiMaxDurationSeconds,
+  resolveOpenAiVoiceModel,
+  type GptLiveInputItem,
+} from './ledger-openai-live.js'
 import { resolveVoiceLimits } from './voice-context.js'
+import {
+  DEFAULT_MAX_INSTALLATIONS_PER_USER,
+  VoiceSessionError,
+  assertActiveConcurrencyCap,
+  assertDailyMintBudget,
+  positiveInt,
+} from './voice-session-caps.js'
 import { readDelegatedCredentialAuthority } from '../uoa-delegated-credential-authority.js'
 import { authorizeUoaRequest } from '../uoa-request-authorization.js'
 
@@ -13,39 +38,10 @@ import { authorizeUoaRequest } from '../uoa-request-authorization.js'
  * Voice-call lifecycle: registering an installation, starting a call, and
  * rotating its credential.
  *
- * Two caps live here and nowhere else, because both protect a shared, real
- * resource: Ledger reserves daily budget per device slot, so unlimited
- * installations or unlimited mints would drain the deployment's whole Gemini
- * budget from one account.
+ * Caps protect shared resources (see `voice-session-caps.ts`).
  */
 
-/**
- * How many live installations one person may hold.
- *
- * Generous enough for a laptop, a desktop, a phone and a spare; small enough
- * that it cannot be used to multiply Ledger's per-device reservations.
- */
-const DEFAULT_MAX_INSTALLATIONS_PER_USER = 6
-
-/** Mints per user per rolling day, covering rotations on long calls. */
-const DEFAULT_MAX_DAILY_MINTS_PER_USER = 60
-
-const positiveInt = (raw: string | undefined, fallback: number): number => {
-  const parsed = Number(raw)
-  return Number.isInteger(parsed) && parsed > 0 ? parsed : fallback
-}
-
-export class VoiceSessionError extends Error {
-  readonly code: string
-  readonly status: number
-
-  constructor(code: string, message: string, status = 400) {
-    super(message)
-    this.name = 'VoiceSessionError'
-    this.code = code
-    this.status = status
-  }
-}
+export { VoiceSessionError } from './voice-session-caps.js'
 
 export type RegisterInstallationInput = {
   organizationId: string
@@ -118,34 +114,29 @@ export const requireOwnedInstallation = async (
   return installation
 }
 
-const assertDailyMintBudget = async (
-  prisma: PrismaClient,
-  input: { userId: string; organizationId: string; env: NodeJS.ProcessEnv },
-): Promise<void> => {
-  const max = positiveInt(
-    input.env['NESSIE_VOICE_MAX_DAILY_MINTS_PER_USER'],
-    DEFAULT_MAX_DAILY_MINTS_PER_USER,
-  )
-  const since = new Date(Date.now() - 24 * 60 * 60_000)
-  // Rotations count: they are real Ledger mints, and a client stuck in a
-  // reconnect loop is exactly the case this bound exists for.
-  const mints = await prisma.voiceSession.aggregate({
-    where: {
-      userId: input.userId,
-      organizationId: input.organizationId,
-      startedAt: { gte: since },
-    },
-    _count: { _all: true },
-    _sum: { rotationCount: true },
-  })
-  const used = mints._count._all + (mints._sum.rotationCount ?? 0)
-  if (used >= max) {
-    throw new VoiceSessionError(
-      'VOICE_DAILY_LIMIT',
-      'You have reached today’s voice-calling limit. Try again later.',
-      429,
-    )
-  }
+export type OpenAiSessionConfig = {
+  voice: OpenAiVoiceName
+  instructions: string
+  inputItems: GptLiveInputItem[]
+}
+
+export type GeminiSessionConfig = {
+  model?: string
+  voiceName?: string
+  systemInstruction?: string
+  functionDeclarations?: Array<Record<string, unknown>>
+  sessionDurationSeconds?: number
+}
+
+export type VoiceCredentialResult = {
+  session: VoiceSession
+  provider: VoiceProvider
+  transport: VoiceSessionTransport
+  accessToken: string
+  websocketUrl: string
+  sdpAnswer?: string
+  streamPath: string
+  newSessionExpiresAt: string
 }
 
 export type StartVoiceSessionInput = {
@@ -156,48 +147,41 @@ export type StartVoiceSessionInput = {
   installation: VoiceInstallation
   ledgerIdentity: LedgerIdentityService | null
   threadId: string
+  provider?: VoiceProvider
+  sdp?: string | undefined
+  openai?: OpenAiSessionConfig | undefined
+  gemini?: GeminiSessionConfig | undefined
   env?: NodeJS.ProcessEnv
 }
 
-/**
- * Mints a credential and records the call.
- *
- * The UOA tuple is captured here, once, and every later relay for this call
- * re-signs against it rather than re-reading the request's ambient team —
- * which can drift to another team mid-call and would silently move the call's
- * billing with it.
- */
-export const startVoiceSession = async (
-  prisma: PrismaClient,
-  input: StartVoiceSessionInput,
-): Promise<{ session: VoiceSession; accessToken: string; websocketUrl: string; newSessionExpiresAt: string }> => {
-  const env = input.env ?? process.env
-  const organizationId = input.actorContext.tenant.organizationId
-  const userId = input.actorContext.actor.actorId
-
-  await assertDailyMintBudget(prisma, { env, organizationId, userId })
-
-  const credential = await mintVoiceCredential({
-    actorContext: input.actorContext,
-    deviceId: ledgerDeviceId(input.installation.id, input.authSecret),
-    ledgerIdentity: input.ledgerIdentity,
-    env,
-  })
-
-  const expiresAt = new Date(credential.expiresAt)
+const parseCredentialExpiry = (raw: string): Date => {
+  const expiresAt = new Date(raw)
   if (Number.isNaN(expiresAt.getTime())) {
     throw new LedgerVoiceError(
       'VOICE_LEDGER_RESPONSE_INVALID',
       'Ledger returned an unparseable credential expiry.',
     )
   }
+  return expiresAt
+}
 
-  const limits = resolveVoiceLimits(env)
+const createVoiceSessionRow = async (
+  prisma: PrismaClient,
+  input: StartVoiceSessionInput & {
+    id?: string
+    ledgerSessionId: string
+    model: string
+    expiresAt: Date
+    maxDurationMs: number
+    maxToolCalls: number
+  },
+): Promise<VoiceSession> => {
   const uoa = input.actorContext.actionContext.uoaIdentity
   const session = await prisma.voiceSession.create({
     data: {
-      organizationId,
-      userId,
+      ...(input.id ? { id: input.id } : {}),
+      organizationId: input.actorContext.tenant.organizationId,
+      userId: input.actorContext.actor.actorId,
       installationId: input.installation.id,
       channelId: input.channelId,
       threadId: input.threadId,
@@ -207,24 +191,109 @@ export const startVoiceSession = async (
       uoaTeamId: uoa?.teamId ?? null,
       uoaTokenVersion: uoa?.tokenVersion ?? null,
       uoaAssuranceCredentialId: uoa?.assuranceCredentialId ?? null,
-      ledgerSessionId: credential.sessionId,
-      ledgerSessionIds: [credential.sessionId],
-      model: credential.model,
-      credentialExpiresAt: expiresAt,
-      maxDurationMs: limits.maxDurationMs,
-      maxToolCalls: limits.maxToolCalls,
+      ledgerSessionId: input.ledgerSessionId,
+      ledgerSessionIds: [input.ledgerSessionId],
+      model: input.model,
+      credentialExpiresAt: input.expiresAt,
+      maxDurationMs: input.maxDurationMs,
+      maxToolCalls: input.maxToolCalls,
     },
   })
-
   await prisma.voiceInstallation.update({
     where: { id: input.installation.id },
     data: { lastSeenAt: new Date() },
   })
+  return session
+}
 
+/**
+ * Starts a direct-audio voice session and enforces workspace concurrency & spend caps.
+ */
+export const startVoiceSession = async (
+  prisma: PrismaClient,
+  input: StartVoiceSessionInput,
+): Promise<VoiceCredentialResult> => {
+  const env = input.env ?? process.env
+  const organizationId = input.actorContext.tenant.organizationId
+  const teamId = input.actorContext.actionContext.uoaIdentity?.teamId ?? input.actorContext.tenant.teamId
+  const userId = input.actorContext.actor.actorId
+
+  await assertActiveConcurrencyCap(prisma, { env, organizationId, teamId, userId })
+  await assertDailyMintBudget(prisma, { env, organizationId, teamId, userId })
+
+  const limits = resolveVoiceLimits(env)
+  const provider: VoiceProvider = input.provider ?? (input.openai ? 'openai' : 'gemini')
+
+  if (provider === 'openai') {
+    if (!input.openai) {
+      throw new VoiceSessionError('VOICE_OPENAI_CONFIG_MISSING', 'OpenAI voice call configuration is missing.', 500)
+    }
+    if (!input.sdp || input.sdp.trim().length === 0) {
+      throw new VoiceSessionError('VOICE_SDP_REQUIRED', 'A WebRTC offer is required to start this voice call.', 400)
+    }
+    const callId = randomUUID()
+    const created = await createOpenAiLiveSession({
+      actorContext: input.actorContext,
+      ledgerIdentity: input.ledgerIdentity,
+      env,
+      callId,
+      deviceId: ledgerDeviceId(input.installation.id, input.authSecret),
+      model: resolveOpenAiVoiceModel(env),
+      voice: input.openai.voice,
+      instructions: input.openai.instructions,
+      inputItems: input.openai.inputItems,
+      sdp: input.sdp,
+      maxDurationSeconds: resolveOpenAiMaxDurationSeconds(limits.maxDurationMs),
+    })
+    const session = await createVoiceSessionRow(prisma, {
+      ...input,
+      id: callId,
+      ledgerSessionId: created.sessionId,
+      model: created.model,
+      expiresAt: parseCredentialExpiry(created.expiresAt),
+      ...limits,
+    })
+    return {
+      session,
+      provider: 'openai',
+      transport: 'openai-webrtc',
+      accessToken: '',
+      websocketUrl: '',
+      sdpAnswer: created.sdpAnswer,
+      streamPath: `/api/voice/sessions/${session.id}/stream`,
+      newSessionExpiresAt: created.newSessionExpiresAt,
+    }
+  }
+
+  const callId = randomUUID()
+  const geminiModel = input.gemini?.model
+    ?? (env['NESSIE_VOICE_GEMINI_MODEL']?.trim() || GEMINI_DEFAULT_MODEL)
+  const credential = await mintVoiceCredential({
+    actorContext: input.actorContext,
+    deviceId: ledgerDeviceId(input.installation.id, input.authSecret),
+    ledgerIdentity: input.ledgerIdentity,
+    env,
+    model: geminiModel,
+    sessionDurationSeconds: input.gemini?.sessionDurationSeconds ?? 900,
+    ...(input.gemini?.voiceName ? { voiceName: input.gemini.voiceName } : {}),
+    ...(input.gemini?.systemInstruction ? { systemInstruction: input.gemini.systemInstruction } : {}),
+    ...(input.gemini?.functionDeclarations ? { functionDeclarations: input.gemini.functionDeclarations } : {}),
+  })
+  const session = await createVoiceSessionRow(prisma, {
+    ...input,
+    id: callId,
+    ledgerSessionId: credential.sessionId,
+    model: credential.model,
+    expiresAt: parseCredentialExpiry(credential.expiresAt),
+    ...limits,
+  })
   return {
     session,
+    provider: 'gemini',
+    transport: 'gemini-websocket',
     accessToken: credential.accessToken,
     websocketUrl: credential.websocketUrl,
+    streamPath: `/api/voice/sessions/${session.id}/stream`,
     newSessionExpiresAt: credential.newSessionExpiresAt,
   }
 }
@@ -336,51 +405,97 @@ export type RotateVoiceSessionInput = {
   authSecret: string
   ledgerIdentity: LedgerIdentityService | null
   session: VoiceSession
+  sdp?: string | undefined
+  openai?: OpenAiSessionConfig | undefined
+  gemini?: GeminiSessionConfig | undefined
+  buildOpenAi?: ((billingContext: AuthorizedActionContext) => Promise<OpenAiSessionConfig>) | undefined
+  buildGemini?: ((billingContext: AuthorizedActionContext) => Promise<GeminiSessionConfig>) | undefined
   env?: NodeJS.ProcessEnv
   rosterDeps?: UoaRosterDeps
 }
 
 /**
- * Replaces the Google credential for a call already in progress.
- *
- * The voice session id, its seeded context and its transcript slot all
- * survive; only `ledgerSessionId` moves. Minting a fresh voice session per
- * rotation would split one call's usage stream across two rows and let it
- * write two call records.
+ * Replaces the provider credential or WebRTC session for a call already in progress.
  */
 export const rotateVoiceSession = async (
   prisma: PrismaClient,
   input: RotateVoiceSessionInput,
-): Promise<{ session: VoiceSession; accessToken: string; websocketUrl: string; newSessionExpiresAt: string }> => {
+): Promise<VoiceCredentialResult> => {
   const env = input.env ?? process.env
   await assertDailyMintBudget(prisma, {
     env,
     organizationId: input.session.organizationId,
+    teamId: input.session.uoaTeamId,
     userId: input.session.userId,
   })
 
-  const credential = await mintVoiceCredential({
-    actorContext: await voiceSessionBillingContext(prisma, input.actorContext, input.session, true, input.rosterDeps),
-    deviceId: ledgerDeviceId(input.session.installationId, input.authSecret),
-    ledgerIdentity: input.ledgerIdentity,
-    env,
-  })
-  const expiresAt = new Date(credential.expiresAt)
-  if (Number.isNaN(expiresAt.getTime())) {
-    throw new LedgerVoiceError(
-      'VOICE_LEDGER_RESPONSE_INVALID',
-      'Ledger returned an unparseable credential expiry.',
-    )
+  const billingContext = await voiceSessionBillingContext(
+    prisma, input.actorContext, input.session, true, input.rosterDeps,
+  )
+  const limits = resolveVoiceLimits(env)
+  const isOpenAi = isOpenAiVoiceModel(input.session.model)
+
+  let nextSessionId: string
+  let nextModel: string
+  let accessToken = ''
+  let websocketUrl = ''
+  let sdpAnswer: string | undefined
+  let newSessionExpiresAt: string
+  let expiresAt: Date
+
+  if (isOpenAi) {
+    if (!input.sdp || input.sdp.trim().length === 0) {
+      throw new VoiceSessionError('VOICE_SDP_REQUIRED', 'A WebRTC offer is required to reconnect.', 400)
+    }
+    const openai = input.openai ?? (input.buildOpenAi ? await input.buildOpenAi(billingContext) : undefined)
+    if (!openai) {
+      throw new VoiceSessionError('VOICE_OPENAI_CONFIG_MISSING', 'OpenAI voice call configuration is missing.', 500)
+    }
+    const created = await createOpenAiLiveSession({
+      actorContext: billingContext,
+      ledgerIdentity: input.ledgerIdentity,
+      env,
+      callId: input.session.id,
+      deviceId: ledgerDeviceId(input.session.installationId, input.authSecret),
+      model: input.session.model,
+      voice: openai.voice,
+      instructions: openai.instructions,
+      inputItems: openai.inputItems,
+      sdp: input.sdp,
+      maxDurationSeconds: resolveOpenAiMaxDurationSeconds(limits.maxDurationMs),
+    })
+    nextSessionId = created.sessionId
+    nextModel = created.model
+    sdpAnswer = created.sdpAnswer
+    newSessionExpiresAt = created.newSessionExpiresAt
+    expiresAt = parseCredentialExpiry(created.expiresAt)
+  } else {
+    const gemini = input.gemini ?? (input.buildGemini ? await input.buildGemini(billingContext) : undefined)
+    const minted = await mintVoiceCredential({
+      actorContext: billingContext,
+      deviceId: ledgerDeviceId(input.session.installationId, input.authSecret),
+      ledgerIdentity: input.ledgerIdentity,
+      env,
+      model: gemini?.model ?? input.session.model,
+      sessionDurationSeconds: gemini?.sessionDurationSeconds ?? 900,
+      ...(gemini?.voiceName ? { voiceName: gemini.voiceName } : {}),
+      ...(gemini?.systemInstruction ? { systemInstruction: gemini.systemInstruction } : {}),
+      ...(gemini?.functionDeclarations ? { functionDeclarations: gemini.functionDeclarations } : {}),
+    })
+    nextSessionId = minted.sessionId
+    nextModel = minted.model
+    accessToken = minted.accessToken
+    websocketUrl = minted.websocketUrl
+    newSessionExpiresAt = minted.newSessionExpiresAt
+    expiresAt = parseCredentialExpiry(minted.expiresAt)
   }
 
-  // Conditional on the session still being active so a rotation racing an end
-  // cannot resurrect a finished call.
   const updated = await prisma.voiceSession.updateMany({
     where: { id: input.session.id, status: 'active' },
     data: {
-      ledgerSessionId: credential.sessionId,
-      ledgerSessionIds: { push: credential.sessionId },
-      model: credential.model,
+      ledgerSessionId: nextSessionId,
+      ledgerSessionIds: { push: nextSessionId },
+      model: nextModel,
       credentialExpiresAt: expiresAt,
       rotationCount: { increment: 1 },
     },
@@ -389,13 +504,50 @@ export const rotateVoiceSession = async (
     throw new VoiceSessionError('VOICE_SESSION_ENDED', 'This call has ended.', 409)
   }
 
+  if (isOpenAi) {
+    await hangupOpenAiLiveSession({
+      actorContext: billingContext,
+      ledgerIdentity: input.ledgerIdentity,
+      ledgerSessionId: input.session.ledgerSessionId,
+      env,
+    }).catch(() => undefined)
+  }
+
   const session = await prisma.voiceSession.findUniqueOrThrow({ where: { id: input.session.id } })
   return {
     session,
-    accessToken: credential.accessToken,
-    websocketUrl: credential.websocketUrl,
-    newSessionExpiresAt: credential.newSessionExpiresAt,
+    provider: isOpenAi ? 'openai' : 'gemini',
+    transport: isOpenAi ? 'openai-webrtc' : 'gemini-websocket',
+    accessToken,
+    websocketUrl,
+    ...(sdpAnswer ? { sdpAnswer } : {}),
+    streamPath: `/api/voice/sessions/${session.id}/stream`,
+    newSessionExpiresAt,
   }
+}
+
+/**
+ * Best-effort server hangup for an active OpenAI GPT-Live session.
+ */
+export const closeOpenAiVoiceLedgerSession = async (
+  prisma: PrismaClient,
+  input: {
+    actorContext: AuthorizedActionContext
+    ledgerIdentity: LedgerIdentityService | null
+    session: VoiceSession
+    env?: NodeJS.ProcessEnv
+  },
+): Promise<void> => {
+  if (!isOpenAiVoiceModel(input.session.model)) return
+  const billingContext = await voiceSessionBillingContext(
+    prisma, input.actorContext, input.session, false,
+  ).catch(() => input.actorContext)
+  await hangupOpenAiLiveSession({
+    actorContext: billingContext,
+    ledgerIdentity: input.ledgerIdentity,
+    ledgerSessionId: input.session.ledgerSessionId,
+    env: input.env,
+  }).catch(() => undefined)
 }
 
 /**

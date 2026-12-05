@@ -1,5 +1,5 @@
 import { ApiAppDefinitionSchema } from '@nessie/api-apps'
-import { AppCategorySchema, GoogleCapabilityIdSchema, IntegrationSlugSchema } from '@nessie/schemas'
+import { AppCategorySchema, GoogleCapabilityIdSchema, IntegrationSlugSchema, SHOPIFY_ADMIN_TOKEN_URL } from '@nessie/schemas'
 import { OwnedCatalogEntrySchema, OwnedCatalogRemoteSchema } from '@nessie/schemas/owned-catalog-wire'
 import { z } from 'zod'
 
@@ -104,16 +104,23 @@ const FirstPartyEntrySchema = z.object({
   slug,
   kind: z.literal('first_party'),
   /** The hand-written provider in `@nessie/mcp-manage` that serves this row's tools. */
-  provider: z.enum(['xero', 'odoo', 'google-analytics', 'stripe']),
+  provider: z.enum(['xero', 'odoo', 'google-analytics', 'stripe', 'shopify-admin']),
   /** The vendor API documentation the provider was written against. */
   sourceUrl: httpsUrl,
-  auth: z.discriminatedUnion('method', [
+  auth: z.union([
     z.object({
       method: z.literal('api_key'),
       headerName: z.string().regex(/^[A-Za-z0-9-]{1,64}$/),
       valuePrefix: z.string().max(20),
     }).strict(),
     StaticOAuthSchema,
+    z.object({
+      method: z.literal('oauth2'),
+      grant: z.literal('client_credentials'),
+      tokenUrl: z.literal(SHOPIFY_ADMIN_TOKEN_URL),
+      scopes: z.tuple([]),
+      clientSource: z.literal('operator_or_instance'),
+    }).strict(),
   ]),
   listing: NessieAppListingSchema,
 }).strict()

@@ -188,10 +188,9 @@
         "Share a document or file with someone who does not have a Nessie account. You can share a team or project document you can open and edit, or a document you own in <strong>My Documents</strong>, if your team allows sharing by link. Sensitive documents and documents private to an agent cannot be shared this way."
       ],
       "steps": [
-        "Open the document’s menu in <strong>Documents</strong> and choose <strong>Sharing…</strong>.",
-        "Turn on <strong>Anyone with the link can view</strong>.",
-        "Press <strong>Copy</strong> and send the link. The recipient sees a preview or a download, depending on the file type.",
-        "To stop the link working, return to <strong>Sharing…</strong> and turn off <strong>Anyone with the link can view</strong>. Anyone who already has the link can no longer open it."
+        "In Documents or an agent’s files, right-click the file and choose Share.",
+        "Choose a download limit (three by default), an expiry date, everyone with the link, or one email recipient. For a single recipient, Nessie checks a code sent to their inbox and the link expires one hour after the first download.",
+        "Create the link, then copy it or email it from the dialog. The recipient opens the page and selects Download. You can stop sharing from the same dialog."
       ],
       "after": [
         "A link can show later versions of the document. It stops opening if the document is archived, deleted or made sensitive. Moving the document to another team revokes the link.",

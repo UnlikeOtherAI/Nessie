@@ -188,10 +188,9 @@
         "Teilen Sie ein Dokument oder eine Datei mit einer Person, die kein Nessie-Konto hat. Sie können ein Team- oder Projektdokument teilen, das Sie öffnen und bearbeiten können, oder ein eigenes Dokument unter <strong>Meine Dokumente</strong>, sofern Ihr Team das Teilen per Link erlaubt. Sensible Dokumente und Dokumente, die nur für einen Agenten bestimmt sind, lassen sich so nicht teilen."
       ],
       "steps": [
-        "Öffnen Sie das Menü des Dokuments unter <strong>Dokumente</strong> und wählen Sie <strong>Teilen…</strong>.",
-        "Schalten Sie <strong>Alle mit dem Link können das Dokument ansehen</strong> ein.",
-        "Drücken Sie auf <strong>Kopieren</strong> und senden Sie den Link. Die empfangende Person sieht je nach Dateityp eine Vorschau oder einen Download.",
-        "Damit der Link nicht mehr funktioniert, kehren Sie zu <strong>Teilen…</strong> zurück und schalten <strong>Alle mit dem Link können das Dokument ansehen</strong> aus. Wer den Link bereits hat, kann ihn nicht mehr öffnen."
+        "Klicken Sie in Dokumente oder in den Dateien eines Agenten mit der rechten Maustaste auf die Datei und wählen Sie Teilen.",
+        "Begrenzen Sie die Downloads (standardmäßig drei), setzen Sie ein Ablaufdatum oder geben Sie den Link für alle oder nur eine E-Mail-Adresse frei. Der einzelne Empfänger benötigt einen Code aus seinem Postfach. Eine Stunde nach dem ersten Download läuft der Link ab.",
+        "Erstellen Sie den Link und kopieren oder verschicken Sie ihn per E-Mail. Der Empfänger öffnet die Seite und klickt auf Download. Im selben Dialog können Sie die Freigabe beenden."
       ],
       "after": [
         "Ein Link kann auch spätere Versionen des Dokuments anzeigen. Er funktioniert nicht mehr, wenn das Dokument archiviert, gelöscht oder als vertraulich markiert wird. Wird das Dokument in ein anderes Team verschoben, wird der Link widerrufen.",

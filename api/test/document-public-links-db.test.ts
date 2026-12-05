@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
-import { randomUUID } from 'node:crypto'
+import AdmZip from 'adm-zip'
+import { createHash, randomUUID } from 'node:crypto'
 import { Readable } from 'node:stream'
 import test, { type TestContext } from 'node:test'
 import { disconnectPrismaClient, getPrismaClient } from '@nessie/db'
@@ -492,4 +493,108 @@ dbTest('published links stop opening on protection changes and a team move revok
   assert.equal(audit?.teamId, f.teamId)
   assert.equal(audit?.actorId, f.ownerId)
   assert.notEqual(tokenOf(await f.call('POST', path)), token)
+})
+
+dbTest('download limits count only admitted transfers and serialize the last attempt', async t => {
+  const f = await makeFixture(t)
+  const page = await f.makePage()
+  await f.makeVersion(page.id, 'Conference programme')
+  const url = management.page(page.id)
+  const create = (payload: Record<string, unknown>) => f.app.inject({ method: 'POST', url, payload,
+    headers: { origin, 'x-fixture-user': f.ownerId } })
+  const token = tokenOf(await create({ mode: 'count' }))
+  const download = (id: string) => f.app.inject({ method: 'POST', url: publicPaths.download(id), payload: {} })
+  const view = await f.app.inject(viewPath(token))
+  assert.equal(view.json().data.viewer, 'download')
+  assert.equal((await f.app.inject(publicPaths.content(token))).statusCode, 404)
+  assert.equal((await create({ mode: 'everyone' })).statusCode, 409)
+  const results = await Promise.all(Array.from({ length: 5 }, () => download(token)))
+  const ok = results.filter(result => result.statusCode === 200)
+  assert.equal(ok.length, 3)
+  assert.match(ok[0]!.headers['content-disposition'] as string, /^attachment;/)
+  assert.match(ok[0]!.body, /Conference programme/)
+  assert.equal((await f.app.inject(viewPath(token))).statusCode, 404)
+
+  await f.call('DELETE', url)
+  assert.equal((await create({ mode: 'until', expiresAt: new Date(0).toISOString() })).statusCode, 400)
+  const until = tokenOf(await create({ mode: 'until', expiresAt: new Date(Date.now() + 60000).toISOString() }))
+  assert.equal((await download(until)).statusCode, 200)
+  await f.prisma.documentPublicLink.update({ where: { token: until }, data: { expiresAt: new Date(0) } })
+  assert.equal((await download(until)).statusCode, 404)
+  await f.call('DELETE', url)
+  const everyone = tokenOf(await create({ mode: 'everyone' }))
+  for (let attempt = 0; attempt < 4; attempt++) assert.equal((await download(everyone)).statusCode, 200)
+})
+
+dbTest('recipient downloads require inbox proof and expire one hour after first use', async t => {
+  const f = await makeFixture(t)
+  const page = await f.makePage()
+  await f.makeVersion(page.id, 'Recipient copy')
+  const link = await createDocumentPublicLink(f.prisma, f.owner, page.id, undefined,
+    { mode: 'email', email: 'recipient@example.test', limit: 3 })
+  assert.ok('url' in link)
+  const token = new URL(link.url).pathname.split('/').at(-1)!
+  const download = (code: string) => f.app.inject({
+    method: 'POST', url: publicPaths.download(token), payload: { code },
+  })
+  const view = (await f.app.inject(viewPath(token))).json().data
+  assert.deepEqual([view.title, view.downloadAccess], ['', 'email'])
+  assert.equal((await download('')).statusCode, 403)
+  assert.equal((await f.app.inject(publicPaths.content(token))).statusCode, 404)
+  const code = 'fixture-code'
+  const row = await f.prisma.documentPublicLink.update({ where: { token }, data: {
+    codeHash: createHash('sha256').update(code).digest('hex'), codeExpiresAt: new Date(Date.now() + 60000),
+  } })
+  assert.deepEqual([row.remainingDownloads, row.firstDownloadAt], [3, null])
+  assert.equal((await download(code)).statusCode, 200)
+  const first = await f.prisma.documentPublicLink.findUniqueOrThrow({ where: { token } })
+  assert.ok(first.firstDownloadAt)
+  assert.equal((await download(code)).statusCode, 200)
+  const next = await f.prisma.documentPublicLink.findUniqueOrThrow({ where: { token } })
+  assert.deepEqual(next.firstDownloadAt, first.firstDownloadAt)
+  await f.prisma.documentPublicLink.update({
+    where: { token }, data: { firstDownloadAt: new Date(Date.now() - 3600001) },
+  })
+  assert.equal((await download(code)).statusCode, 404)
+})
+
+dbTest('an editable file in the selected agent home downloads its original bytes', async t => {
+  const f = await makeFixture(t)
+  const agent = await f.prisma.agent.create({ data: { name: 'Writer', role: 'researcher',
+    ownerUserId: f.ownerId, organizationId: f.organizationId, teamId: f.teamId } })
+  const space = await f.prisma.knowledgeSpace.create({ data: { name: 'Writer files', ownerAgentId: agent.id,
+    organizationId: f.organizationId, projectId: f.otherSpace.projectId, visibility: 'private',
+    createdBy: f.ownerId, members: { create: { userId: f.ownerId, organizationId: f.organizationId } } } })
+  const page = await f.makePage({ spaceId: space.id, kind: 'file' })
+  const bytes = '# Notes\r\n\r\nOriginal bytes.'
+  const file = await f.makeFile('text/markdown', bytes, page.id)
+  await f.makeVersion(page.id, null, 1, file.id)
+  const made = await f.app.inject({ method: 'POST', url: management.page(page.id),
+    headers: { origin, 'x-fixture-user': f.ownerId }, payload: { mode: 'everyone' } })
+  const token = tokenOf(made)
+  assert.equal((await f.app.inject({ method: 'POST', url: publicPaths.download(token) })).body, bytes)
+  await f.prisma.knowledgePage.update({ where: { id: page.id }, data: { privateToAgentId: agent.id } })
+  assert.equal((await f.app.inject({ method: 'POST', url: publicPaths.download(token) })).statusCode, 404)
+})
+
+dbTest('an offline document includes its admitted images and no bearer URLs', async t => {
+  const f = await makeFixture(t)
+  const page = await f.makePage()
+  const picture = await f.makeFile('image/png', 'picture-bytes', page.id)
+  const other = await f.makeFile('image/png', 'other-bytes', randomUUID())
+  await f.makeVersion(page.id, `![Photo](/api/attachments/${picture.id})\n\n![Other](/api/attachments/${other.id})`)
+  const created = await createDocumentPublicLink(f.prisma, f.owner, page.id, undefined, { mode: 'count', limit: 1 })
+  assert.ok('url' in created)
+  const token = new URL(created.url).pathname.split('/').at(-1)!
+  const response = await f.app.inject({ method: 'POST', url: publicPaths.download(token), payload: {} })
+  assert.equal(response.statusCode, 200)
+  const zip = new AdmZip(response.rawPayload)
+  const markdown = zip.readAsText('document.md')
+  const name = 'images/' + picture.id + '.png'
+  assert.ok(markdown.includes(name))
+  assert.ok(!markdown.includes(token) && !markdown.includes(other.id))
+  assert.equal(zip.readAsText(name), 'picture-bytes')
+  assert.deepEqual(zip.getEntries().filter(entry => !entry.isDirectory).map(entry => entry.entryName).sort(),
+    ['document.md', name])
+  assert.equal((await f.app.inject(publicPaths.attachment(token, picture.id))).statusCode, 404)
 })

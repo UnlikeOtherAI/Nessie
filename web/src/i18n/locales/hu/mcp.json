@@ -213,6 +213,7 @@
       ],
       "goodToKnow": "Mielőtt az ügynök megjegyzést ad hozzá, megkérdez a beszélgetésben, és semmi sem kerül be, amíg jóvá nem hagyod. A vásárlónak szóló megjegyzést a WooCommerce e-mailben elküldi neki. A jelszó személyes: projekt- vagy csatornakapcsolatnál mindenki a sajátját adja meg."
     },
+    "shopifyAdmin": "Az alkalmazások között nyisd meg a Shopify Admin felületét, és válaszd a személyes kapcsolódást. A Shopify Dev Dashboard felületén tedd közzé a szervezeted alkalmazását a szükséges engedélyekkel, majd telepítsd az áruházba. Add meg a Nessie-ben az áruház aldomainjét, az ügyfélazonosítót és az ügyfél titkos kulcsát. Kérd meg az ügynököt, hogy ellenőrizze a jogosultságait vagy olvassa ki az áruház adatait. Minden módosítást a beszélgetésben hagyhatsz jóvá.",
     "shopify": {
       "heading": "Shopify",
       "purpose": "Kapcsolj össze egy Shopify-áruházat, hogy egy ügynök olvashassa a rendeléseket, termékeket és vásárlókat, és lecserélhesse egy rendelés megjegyzését.",

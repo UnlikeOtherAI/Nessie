@@ -25,7 +25,7 @@ import { clearPendingExternalAuth } from '../lib/pkce'
 import { subscribeToNativeExternalAuthResults } from '../lib/native-external-auth'
 import { useAuthSession } from '../providers/AuthSessionProvider'
 import { useTheme } from '../providers/ThemeProvider'
-import type { SignedOutReason } from '../providers/session-startup'
+import { isAccountBlockedReason, type AccountBlockedReason } from '../providers/session-startup'
 import { LoginFooterLinks, LoginLanguageControl } from './login/LoginFooter'
 import { useSignedInAside } from './login/SignedInAside'
 import { TEAM_CHOOSER_INTENT } from '../lib/tenant-return'
@@ -97,8 +97,12 @@ export const LoginPage = () => {
   const continuation = signInContinuationOf(location.state)
   const afterSignIn = chat ? chatMessageEntryPath(chat)
     : invitation ? invitationReturnPath(invitation) : continuation ?? '/channels'
-  // The API refused the session that just ended (useAdmissionRecovery.ts).
-  const refused = signedOutReason !== null && signedOutReason !== 'device-signed-out'
+  // Only genuine account/organisation blocks explain why this account cannot
+  // enter and offer the provider's account chooser; routine expired or
+  // signed-out sessions land cleanly on the sign-in screen.
+  const blockedReason: AccountBlockedReason | null = isAccountBlockedReason(signedOutReason)
+    ? signedOutReason : null
+  const refused = blockedReason !== null
   const { signInTheme } = useTheme()
   const {
     data: providers = [],
@@ -288,12 +292,10 @@ export const LoginPage = () => {
     setCancelledEntry(entryIntent.serial)
   }
 
-  // Asked to sign in without having signed out just now: say why, and — for a
-  // refused session — what gets the person back in.
-  const signedOutNotes: Record<SignedOutReason, string> = {
+  // Only real account/organisation blocks need a notice explaining why this
+  // account cannot enter and what to do next.
+  const blockedNotes: Record<AccountBlockedReason, string> = {
     'access-deactivated': t('login.accessDeactivated'),
-    'access-unverified': t('login.accessUnverified'),
-    'device-signed-out': t('login.deviceSignedOut'),
     'membership-ended': t('login.membershipEnded'),
   }
 
@@ -316,8 +318,8 @@ export const LoginPage = () => {
         title={addingAccount ? t('accounts.addTitle') : family ? <FamilySignInHeadline /> : <SignInHeadline />}
         lede={addingAccount && me ? t('accounts.addLede', { email: me.user.email }) : undefined}
       >
-        {signedOutReason ? (
-          <p className="signin-notice mb-4" role="status">{signedOutNotes[signedOutReason]}</p>
+        {blockedReason ? (
+          <p className="signin-notice mb-4" role="status">{blockedNotes[blockedReason]}</p>
         ) : null}
         {enterpriseEntry && <p className="signin-notice mb-4" role={intentInvalid ? 'alert' : 'status'}>
           {t(intentInvalid ? 'sso.invalidLink' : nativeEnterpriseEntry ? 'sso.browserRequired' : 'sso.continue')}

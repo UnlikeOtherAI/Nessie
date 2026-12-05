@@ -88,13 +88,22 @@ test("workflow parsing accepts Windows CRLF checkouts", () => {
 });
 
 test("each Windows-native Cargo test has its own explicit exit-enforcing step", () => {
-  const windowsNative = jobBlock(ciWorkflow, "windows-native");
+  const desktopTests = jobBlock(ciWorkflow, "windows-desktop-tests");
+  const executorTests = jobBlock(ciWorkflow, "windows-executor-tests");
+  for (const job of [desktopTests, executorTests]) {
+    assert.match(job, /\n    needs: windows-scope\n/);
+    assert.match(job, /RUSTC_WRAPPER: sccache/);
+    assert.match(job, /SCCACHE_GHA_ENABLED: "true"/);
+  }
   const cargoCommands =
-    windowsNative.match(/^          cargo test --manifest-path .+$/gm) ?? [];
+    ciWorkflow.match(/^          cargo test --manifest-path .+$/gm) ?? [];
   assert.equal(cargoCommands.length, nativeCargoTests.length);
 
   for (const [stepName, manifestPath] of nativeCargoTests) {
-    const step = stepBlock(windowsNative, stepName);
+    const owningJob = manifestPath.startsWith("desktop/")
+      ? desktopTests
+      : executorTests;
+    const step = stepBlock(owningJob, stepName);
     assert.match(step, /shell: pwsh/);
     assert.match(
       step,
@@ -133,32 +142,49 @@ test(
 );
 
 test("Windows Native builds and smoke-tests unsigned installers without signing", () => {
+  const desktopInstaller = jobBlock(ciWorkflow, "windows-desktop-installer");
+  const executorMsi = jobBlock(ciWorkflow, "windows-executor-msi");
   const windowsNative = jobBlock(ciWorkflow, "windows-native");
   for (const stepName of [
-    "Create verified executor MSI CI kernel fixture",
     "Build unsigned Windows desktop installers",
     "Validate unsigned Windows desktop MSI",
-    "Build unsigned Windows executor MSI",
     "Smoke-test unsigned Windows desktop installer",
-    "Smoke-test unsigned Windows executor MSI",
   ]) {
     assert.notEqual(
-      windowsNative.indexOf(`      - name: ${stepName}\n`),
+      desktopInstaller.indexOf(`      - name: ${stepName}\n`),
       -1,
       stepName,
     );
   }
-  assert.match(windowsNative, /wix msi validate/);
-  assert.match(windowsNative, /desktop\/scripts\/windows-installer-smoke\.ps1/);
+  for (const stepName of [
+    "Run Windows installer-authoring tests",
+    "Create verified executor MSI CI kernel fixture",
+    "Enable VBScript for MSI validation",
+    "Build unsigned Windows executor MSI",
+    "Smoke-test unsigned Windows executor MSI",
+  ]) {
+    assert.notEqual(
+      executorMsi.indexOf(`      - name: ${stepName}\n`),
+      -1,
+      stepName,
+    );
+  }
+  for (const job of [desktopInstaller, executorMsi]) {
+    assert.match(job, /\n    needs: windows-scope\n/);
+    assert.match(job, /CARGO_PROFILE_RELEASE_DEBUG: "0"/);
+    assert.match(job, /RUSTC_WRAPPER: sccache/);
+  }
+  assert.match(desktopInstaller, /wix msi validate/);
+  assert.match(desktopInstaller, /desktop\/scripts\/windows-installer-smoke\.ps1/);
   assert.match(
-    windowsNative,
+    executorMsi,
     /executor\/packaging\/windows\/installer-smoke\.ps1/,
   );
   assert.match(
-    windowsNative,
+    executorMsi,
     /create-ci-guest-kernel\.ps1 -OutputPath \$fixturePath/,
   );
-  assert.match(windowsNative, /node executor\/packaging\/windows\/build-msi\.mjs/);
+  assert.match(executorMsi, /node executor\/packaging\/windows\/build-msi\.mjs/);
   assert.match(executorMsiBuild, /'msi', 'validate'/);
   assert.match(
     executorCiKernelFixture,
@@ -173,8 +199,20 @@ test("Windows Native builds and smoke-tests unsigned installers without signing"
     /Get-FileHash -LiteralPath \$absoluteOutputPath -Algorithm SHA256/,
   );
   assert.match(executorCiKernelFixture, /nessie\\\.args=initrd/);
-  assert.doesNotMatch(windowsNative, /\n    needs:/);
-  assert.doesNotMatch(windowsNative, /WINDOWS_SIGN_|TAURI_SIGNING_/);
+  assert.match(windowsNative, /name: Windows Native/);
+  assert.match(windowsNative, /\n    if: always\(\)\n/);
+  for (const neededJob of [
+    "windows-scope",
+    "windows-desktop-tests",
+    "windows-executor-tests",
+    "windows-desktop-installer",
+    "windows-executor-msi",
+  ]) {
+    assert.match(windowsNative, new RegExp(`- ${neededJob}\\n`));
+  }
+  assert.match(windowsNative, /test "\$SCOPE" = success/);
+  assert.match(windowsNative, /test "\$leg" = "\$expected"/);
+  assert.doesNotMatch(ciWorkflow, /WINDOWS_SIGN_|TAURI_SIGNING_/);
   assert.match(
     releaseWorkflow,
     /desktop\/scripts\/windows-installer-smoke\.ps1/,

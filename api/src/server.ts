@@ -98,8 +98,13 @@ export const buildApp = async (
     logger: createApiLoggerOptions(),
   })
   if (proxies.refresh) {
-    app.addHook('onReady', proxies.refresh)
-    app.addHook('onRequest', proxies.refresh)
+    const { refresh } = proxies
+    app.addHook('onReady', async () => {
+      await refresh()
+    })
+    app.addHook('onRequest', async (request) => {
+      await refresh(request.raw.socket?.remoteAddress)
+    })
   }
   registerApiErrorHandler(app)
   registerApiErrorReporting(app)

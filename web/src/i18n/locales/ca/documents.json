@@ -188,10 +188,9 @@
         "Comparteix un document o fitxer amb algú que no tingui un compte de Nessie. Pots compartir un document d’equip o de projecte que puguis obrir i editar, o un document que sigui teu a <strong>Els meus documents</strong>, si el teu equip permet compartir amb enllaç. Els documents sensibles i els documents privats d’un agent no es poden compartir d’aquesta manera."
       ],
       "steps": [
-        "Obre el menú del document a <strong>Documents</strong> i tria <strong>Compartir…</strong>.",
-        "Activa <strong>Qualsevol persona amb l’enllaç pot veure</strong>.",
-        "Prem <strong>Copia</strong> i envia l’enllaç. El destinatari veu una vista prèvia o una descàrrega, segons el tipus de fitxer.",
-        "Per aturar que l’enllaç funcioni, torna a <strong>Compartir…</strong> i desactiva <strong>Qualsevol persona amb l’enllaç pot veure</strong>. Qui ja tingui l’enllaç ja no el pot obrir."
+        "A Documents o als fitxers d’un agent, feu clic amb el botó dret sobre el fitxer i trieu Comparteix.",
+        "Limiteu les baixades (tres per defecte), fixeu una data de caducitat o doneu accés a tothom amb l’enllaç o a un únic destinatari. Aquest ha d’introduir un codi rebut per correu. L’enllaç caduca una hora després de la primera baixada.",
+        "Creeu l’enllaç i copieu-lo o envieu-lo per correu. El destinatari obre la pàgina i prem Baixa. Podeu deixar de compartir des del mateix diàleg."
       ],
       "after": [
         "Un enllaç pot mostrar versions posteriors del document. Deixa d'obrir-se si el document s'arxiva, s'elimina o es marca com a sensible. Moure el document a un altre equip revoca l'enllaç.",

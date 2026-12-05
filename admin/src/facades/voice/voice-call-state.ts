@@ -46,4 +46,10 @@ export type VoiceCallDeps = {
    * invisible until the conversation was re-entered.
    */
   onRecordWritten?: (threadId: string) => void
+  /** Fired when `pa_send` posts into the main chat or a hand-off reply arrives. */
+  onChatUpdated?: (threadId: string) => void
+  /** Reads the caller's bearer token for authenticating `/api/voice/sessions/:id/stream`. */
+  getStreamToken?: () => string | null
+  /** Optional WebSocket factory override for tests. */
+  createStreamSocket?: (url: string) => WebSocket
 }

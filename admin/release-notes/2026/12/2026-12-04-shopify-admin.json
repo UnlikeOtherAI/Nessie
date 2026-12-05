@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Manage a Shopify store with a Nessie agent",
+  "changes": [
+    "Connect Shopify Admin from Apps to read inventory, orders and other store data your Shopify app can access. Your agent asks for approval before making a change."
+  ]
+}

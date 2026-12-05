@@ -5,7 +5,7 @@ import {
   createApiResponseSchema, DOCUMENT_PUBLIC_LINK_PATHS, DOCUMENT_PUBLIC_LINKS_SETTING_KEY,
   DOCUMENT_PUBLIC_LINK_MANAGEMENT_PATHS as managementPaths,
   DocumentPublicLinkListItemSchema, DocumentPublicLinkReadSchema, DocumentPublicLinkSchema,
-  DocumentPublicLinksSettingSchema, KnowledgeItemInfoSchema, KnowledgePageSummarySchema,
+  DownloadPolicySchema, DocumentPublicLinksSettingSchema, KnowledgeItemInfoSchema, KnowledgePageSummarySchema,
   OrganizationThemeSchema, SharedDocumentViewSchema,
 } from '@nessie/schemas'
 import { pngOf } from '../comms/attachment-fixtures.mjs'
@@ -23,7 +23,7 @@ const writePolicy = z.object({
   value: DocumentPublicLinksSettingSchema, locked: z.boolean(),
 }).strict()
 const pageIdSchema = z.string().uuid()
-const tokenPattern = /^[A-Za-z0-9_-]{43}$/
+const tokenPattern = /^(?:d_)?[A-Za-z0-9_-]{43}$/
 const png = pngOf(672, 384, [45, 92, 119])
 const logo = pngOf(64, 64, [155, 90, 38])
 const publicHeaders = route => ({ 'cache-control': 'no-store', 'referrer-policy': 'no-referrer',
@@ -119,15 +119,33 @@ export const mockSharedDocuments = ({ files, adminOrigin, publicOrigin }) => {
     const url = new URL(request.url())
     const path = url.pathname
     if (method === 'OPTIONS' && url.origin === API_ORIGIN && !authenticated) {
-      return route.fulfill({ status: 204, headers: { ...publicHeaders(route), 'access-control-allow-methods': 'GET, OPTIONS',
+      return route.fulfill({ status: 204, headers: { ...publicHeaders(route), 'access-control-allow-methods': 'GET, POST, OPTIONS',
         'access-control-allow-headers': request.headers()['access-control-request-headers'] ?? 'range' } })
     }
     if (path.startsWith(paths.api(''))) {
-      assert.equal(method, 'GET')
+      assert.ok(method === 'GET' || method === 'POST')
       assert.equal(request.headers().authorization, undefined)
       assert.equal(request.headers().cookie, undefined)
       const [, , , token] = path.split('/')
       if (!tokenPattern.test(token)) return unavailable(route)
+      if (token === currentToken() && link?.download && !block()) {
+        const policy = link.download
+        if (!policy.available) return unavailable(route)
+        if (path === paths.api(token) && url.searchParams.get('host') === new URL(publicOrigin).host) {
+          return reply(route, SharedDocumentViewSchema, { title: policy.mode === 'email' ? '' : TITLE,
+            kind: 'file', viewer: 'download', mime: null, sizeBytes: null, organizationName: ORGANIZATION,
+            updatedAt: NOW, downloadAccess: policy.mode === 'email' ? 'email' : 'public' }, publicHeaders(route))
+        }
+        if (method === 'POST' && path === paths.code(token)) return route.fulfill({ status: 204, headers: publicHeaders(route) })
+        if (method === 'POST' && path === paths.download(token)) {
+          if (policy.mode === 'email' && request.postDataJSON().code !== 'fixture-code') {
+            return route.fulfill({ status: 403, headers: publicHeaders(route) })
+          }
+          if (policy.remaining !== null && --policy.remaining === 0) policy.available = false
+          return route.fulfill({ headers: publicHeaders(route), contentType: 'application/octet-stream', body: 'Workshop notes' })
+        }
+        return unavailable(route)
+      }
       const name = Object.keys(tokens).find(key => tokens[key] === token)
       const viewRequest = path === paths.api(token)
       const onSharedAddress = localTokens.includes(name)
@@ -224,6 +242,10 @@ export const mockSharedDocuments = ({ files, adminOrigin, publicOrigin }) => {
           title: 'Studio plans', opens: false, notOpening: 'owner' }] : [],
       ])
     }
+    if (method === 'POST' && path === managementPaths.email(PAGE)) {
+      assert.equal(request.postDataJSON().createdAt, link.createdAt)
+      return route.fulfill({ status: 204 })
+    }
     const management = /^\/api\/knowledge-base\/pages\/([^/]+)\/public-link$/.exec(path)
     if (management) {
       const pageId = pageIdSchema.safeParse(management[1])
@@ -235,15 +257,17 @@ export const mockSharedDocuments = ({ files, adminOrigin, publicOrigin }) => {
         return reply(route, DocumentPublicLinkReadSchema, { link, canManage: canManage(), blockedBy: block() })
       }
       if (request.headers().origin !== adminOrigin) return reject(route, 403, 'ORIGIN_FORBIDDEN')
-      assert.equal(request.postData(), null)
+      const policy = request.postData() ? DownloadPolicySchema.parse(request.postDataJSON()) : null
       if (method === 'POST') {
         if (id !== PAGE) return missing(route)
         if (!canManage()) return forbidden(route)
         const blockedBy = block()
         if (blockedBy) return reject(route, blockedBy === 'policy' ? 403 : 409,
           `DOCUMENT_PUBLIC_LINK_${blockedBy.toUpperCase()}`)
-        link ??= { pageId: PAGE, url: `${publicOrigin}${paths.page(randomBytes(32).toString('base64url'))}`,
-          createdAt: NOW, createdByUserId: PERSON }
+        link ??= { pageId: PAGE, url: `${publicOrigin}${paths.page((policy ? 'd_' : '') + randomBytes(32).toString('base64url'))}`,
+          ...(policy ? { download: { mode: policy.mode, remaining: policy.limit ?? null,
+            expiresAt: policy.expiresAt ?? null,
+            email: policy.email, available: true } } : {}), createdAt: NOW, createdByUserId: PERSON }
         return reply(route, DocumentPublicLinkSchema, link)
       }
       if (method === 'DELETE') {

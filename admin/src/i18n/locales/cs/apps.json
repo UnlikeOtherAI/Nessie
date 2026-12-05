@@ -674,6 +674,10 @@
     "save": "Uložit a připojit",
     "saving": "Ukládá se…"
   },
+  "shopifyAdmin": {
+    "credentials": "Zadejte ID klienta a tajný klíč klienta z nastavení vaší aplikace v Shopify Dev Dashboard.",
+    "setup": "V Shopify Dev Dashboard vydejte aplikaci své organizace s potřebnými oprávněními a nainstalujte ji do obchodu."
+  },
   "stripeApi": {
     "setup": "Ve Stripe zvolte Create secret key a poté Sharing with a third-party service. Živé klíče slouží pouze ke čtení. Pro zápis použijte klíč testovacího prostředí."
   },

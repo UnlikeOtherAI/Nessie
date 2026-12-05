@@ -213,6 +213,7 @@
       ],
       "goodToKnow": "Prije nego što doda bilješku, agent vas pita u razgovoru i ništa se ne dodaje dok ne odobrite. Bilješku za kupca WooCommerce mu šalje e-poštom. Lozinka je lična: kod veze za projekat ili kanal svako dodaje svoju."
     },
+    "shopifyAdmin": "U aplikacijama otvorite Shopify Admin i odaberite povezivanje za sebe. U Shopify Dev Dashboard objavite aplikaciju svoje organizacije s potrebnim dozvolama i instalirajte je u prodavnicu. U Nessie unesite poddomenu prodavnice, ID klijenta i tajni ključ klijenta. Agent može provjeriti dozvole i čitati podatke prodavnice. Svaku promjenu odobravate u razgovoru.",
     "shopify": {
       "heading": "Shopify",
       "purpose": "Povežite Shopify trgovinu da agent može čitati narudžbe, proizvode i kupce i zamijeniti bilješku narudžbe.",

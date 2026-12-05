@@ -188,10 +188,9 @@
         "Podijelite dokument ili datoteku s osobom koja nema Nessie nalog. Možete podijeliti dokument tima ili projekta koji možete otvoriti i uređivati, ili dokument koji je vaš u <strong>Mojim dokumentima</strong>, ako vaš tim dozvoljava dijeljenje linkom. Osjetljivi dokumenti i dokumenti privatni za agenta ne mogu se dijeliti na ovaj način."
       ],
       "steps": [
-        "Otvorite meni dokumenta u <strong>Dokumentima</strong> i izaberite <strong>Dijeljenje…</strong>.",
-        "Uključite <strong>Svako s linkom može pregledati</strong>.",
-        "Pritisnite <strong>Kopiraj</strong> i pošaljite link. Primalac vidi pregled ili preuzimanje, zavisno od vrste datoteke.",
-        "Da bi link prestao raditi, vratite se na <strong>Dijeljenje…</strong> i isključite <strong>Svako s linkom može pregledati</strong>. Svako ko već ima link više ga ne može otvoriti."
+        "U Dokumentima ili datotekama agenta kliknite desnim dugmetom na datoteku i odaberite Dijeli.",
+        "Ograničite broj preuzimanja (zadano tri), postavite rok ili dozvolite pristup svima s linkom ili jednom primaocu. Taj primalac mora unijeti kod iz e-pošte. Link ističe sat vremena nakon prvog preuzimanja.",
+        "Kreirajte link pa ga kopirajte ili pošaljite e-poštom. Primalac otvara stranicu i bira Preuzmi. Dijeljenje možete zaustaviti u istom prozoru."
       ],
       "after": [
         "Veza može prikazati kasnije verzije dokumenta. Prestaje se otvarati ako je dokument arhiviran, obrisan ili označen kao osjetljiv. Premještanjem dokumenta u drugi tim opoziva se veza.",
