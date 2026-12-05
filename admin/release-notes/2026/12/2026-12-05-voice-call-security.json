@@ -1,8 +1,9 @@
 {
   "schema": 1,
-  "title": "Tighter access checks for voice calls",
+  "title": "Security updates for voice calls and request handling",
   "changes": [
     "Live call controls check the selected team and call status. Usage reports are matched to a credential issued for that call, including after reconnection.",
-    "Spoken approval reminders are limited to requests you can see for the delegated task."
+    "Spoken approval reminders are limited to requests you can see for the delegated task.",
+    "Request logs redact credentials with encoded parameter names. Dependency updates limit the work spent validating oversized collections and tool requests."
   ]
 }
