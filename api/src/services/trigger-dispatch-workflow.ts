@@ -1,4 +1,3 @@
-import { lockTriggerLaunchRevision, StaleTriggerLaunchError } from '@nessie/db'
 import { randomUUID } from 'node:crypto'
 import { isWorkflowInstallationRunnable } from './workflow-templates.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
@@ -7,13 +6,16 @@ import {
   parseOrganizationId,
   parseProjectId,
   parseTeamId,
+  triggerVisibilityRevision,
   type AgentTriggerType,
   type AuthorizedActionContext,
   type WorkflowRunExecuteJobPayload,
 } from '@nessie/schemas'
 import { admitWorkflowRunUnderOverlap, parseWorkflowConcurrency, withWorkflowOverlapLock,
   WORKFLOW_OVERLAP_SKIP_REASON, resolveInstallationPinnedGraph } from '@nessie/team-admin'
-import { enqueueQueueJob } from '@nessie/db'
+import { enqueueQueueJob, lockTriggerLaunchRevision, StaleTriggerLaunchError } from '@nessie/db'
+import { commitTriggerFire, recordManualTriggerDispatchFailure } from './trigger-fire-commit.js'
+import { TriggerOperationChanged } from './trigger-operation-scope.js'
 import {
   type DispatchTriggerResult,
   isTriggerDeliveryDedupeConflict,
@@ -27,7 +29,9 @@ export const dispatchWorkflowTrigger = async (
   prisma: PrismaClient,
   input: {
     actorContext?: AuthorizedActionContext
+    admittedWhere?: Prisma.AgentTriggerWhereInput | undefined
     dedupeKey?: string
+    inCallerTransaction: boolean
     loadTrigger: () => Promise<
       Awaited<ReturnType<PrismaClient['agentTrigger']['findUnique']>>
     >
@@ -62,9 +66,14 @@ export const dispatchWorkflowTrigger = async (
     const existing = await loadExistingDeliveryRun(prisma, {
       dedupeKey: input.dedupeKey,
       triggerId: input.trigger.id,
+      triggerWhere: input.admittedWhere,
     })
+    if (input.source === 'manual' && existing?.delivery.status === 'failed') {
+      return { kind: 'rejected', reason: 'manual_dispatch_failed' }
+    }
     if (!existing && await prisma.agentTriggerDelivery.findFirst({
-      where: { triggerId: input.trigger.id, dedupeKey: input.dedupeKey, status: 'skipped_overlap' },
+      where: { triggerId: input.trigger.id, dedupeKey: input.dedupeKey, status: 'skipped_overlap',
+        ...(input.admittedWhere ? { trigger: input.admittedWhere } : {}) },
       select: { id: true },
     })) return { kind: 'rejected', reason: 'skipped_overlap' }
     if (existing?.workflowRunId) {
@@ -105,12 +114,15 @@ export const dispatchWorkflowTrigger = async (
     })
 
   const normalizedPayload = normalizePayload(input.payload)
+  const provenance = { launchRevision: input.trigger.launchRevision,
+    visibilityRevision: triggerVisibilityRevision(input.trigger.config) ?? null }
 
   try {
     const result = await withWorkflowOverlapLock(prisma, installation.id, async (tx) => {
       await lockTriggerLaunchRevision(tx, input.trigger.id, input.trigger.launchRevision)
       const delivery = await tx.agentTriggerDelivery.create({
         data: {
+          ...provenance,
           payload: normalizedPayload,
           dedupeKey: input.dedupeKey,
           source: input.source,
@@ -133,7 +145,7 @@ export const dispatchWorkflowTrigger = async (
       if (admission.kind === 'skip') {
         await tx.agentTriggerDelivery.update({ where: { id: delivery.id },
           data: { status: 'skipped_overlap', errorMessage: WORKFLOW_OVERLAP_SKIP_REASON } })
-        await tx.agentTrigger.update({ where: { id: input.trigger.id }, data: { lastFiredAt: new Date() } })
+        await commitTriggerFire(tx, input.trigger.id, input.admittedWhere)
         return null
       }
       const pinnedGraph = await resolveInstallationPinnedGraph(tx, installation.id)
@@ -183,12 +195,7 @@ export const dispatchWorkflowTrigger = async (
         },
       })
 
-      await tx.agentTrigger.update({
-        where: { id: input.trigger.id },
-        data: {
-          lastFiredAt: new Date(),
-        },
-      })
+      await commitTriggerFire(tx, input.trigger.id, input.admittedWhere)
 
       return { completedDelivery, workflowRun }
     })
@@ -202,7 +209,11 @@ export const dispatchWorkflowTrigger = async (
       workflowRunId: result.workflowRun.id,
     }
   } catch (error) {
-    if (error instanceof StaleTriggerLaunchError) return { kind: 'rejected', reason: 'trigger_paused' }
+    if (input.inCallerTransaction) throw error
+    if (error instanceof TriggerOperationChanged) return { kind: 'rejected', reason: 'trigger_not_found' }
+    if (error instanceof StaleTriggerLaunchError) {
+      return { kind: 'rejected', reason: input.admittedWhere ? 'trigger_not_found' : 'trigger_paused' }
+    }
     if (
       input.dedupeKey &&
       error instanceof Prisma.PrismaClientKnownRequestError &&
@@ -211,9 +222,14 @@ export const dispatchWorkflowTrigger = async (
       const existing = await loadExistingDeliveryRun(prisma, {
         dedupeKey: input.dedupeKey,
         triggerId: input.trigger.id,
+        triggerWhere: input.admittedWhere,
       })
+      if (input.source === 'manual' && existing?.delivery.status === 'failed') {
+        return { kind: 'rejected', reason: 'manual_dispatch_failed' }
+      }
       if (!existing && await prisma.agentTriggerDelivery.findFirst({
-        where: { triggerId: input.trigger.id, dedupeKey: input.dedupeKey, status: 'skipped_overlap' },
+        where: { triggerId: input.trigger.id, dedupeKey: input.dedupeKey, status: 'skipped_overlap',
+          ...(input.admittedWhere ? { trigger: input.admittedWhere } : {}) },
         select: { id: true },
       })) return { kind: 'rejected', reason: 'skipped_overlap' }
       if (existing?.workflowRunId) {
@@ -234,6 +250,13 @@ export const dispatchWorkflowTrigger = async (
       }
     }
 
+    if (input.source === 'manual') {
+      if (input.admittedWhere && !await input.loadTrigger()) return { kind: 'rejected', reason: 'trigger_not_found' }
+      return recordManualTriggerDispatchFailure(prisma, {
+        ...provenance, admittedWhere: input.admittedWhere, dedupeKey: input.dedupeKey, error,
+        payload: normalizedPayload, triggerId: input.trigger.id,
+      })
+    }
     throw error
   }
 }

@@ -5,7 +5,7 @@
     "items": [
       "<strong>Zeptejte se v konverzaci.</strong> Řekněte agentovi, co má dělat a kdy — „každé pondělí v 8:00 shrň minulotýdenní úkoly“ — a plán si uloží sám.",
       "Stránka agenta → <strong>Spouštěče</strong>: vše, co agenta probouzí, včetně jednorázových plánů, které už proběhly, uvedených pod <strong>Hotovo</strong>. <strong>Požádat … o nový plán</strong> otevře konverzaci s agentem, který si plán může nastavit sám; <strong>Přidat spouštěč sám</strong> otevře formulář pro jakýkoli typ spouštěče.",
-      "<strong>Admin</strong> → <strong>Automatizace</strong> → <strong>Plány a spouštěče</strong>: všechny spouštěče v týmu s filtry podle agenta, projektu, typu a stavu.",
+      "<strong>Admin</strong> → <strong>Automatizace</strong> → <strong>Plány a spouštěče</strong> — spouštěče, ke kterým máte přístup, s filtry podle agenta, projektu, typu a stavu.",
       "Vaše konverzace s <strong>Osobním asistentem</strong> → <strong>Spouštěče</strong>: spouštěče, které jste nastavili pro svého asistenta. Vidíte je jen vy.",
       "V kanálu otevřete <strong>Podrobnosti</strong> → <strong>Automatizace</strong> a uvidíte, co je pro tento kanál nastavené.",
       "Nastavení sloupců nástěnky projektu, složka dokumentů a nastavení e-mailů ve schránce nabízejí spouštěče, které k nim patří: změna úkolu, změna dokumentu a přijatý e-mail."
@@ -33,7 +33,7 @@
   },
   "ticketTriggerStatus": {
     "title": "Stav spouštěče tiketu",
-    "text": "Červený křížek vedle spouštěče na přiřazeném tiketu znamená, že je pravidlo pozastavené nebo vyřazené."
+    "text": "Červený křížek vedle spouštěče na přiřazeném úkolu znamená, že je pravidlo neaktivní. Důvod je uveden u stavu."
   },
   "inboxReaders": {
     "title": "Agenti pro doručenou poštu",
@@ -62,11 +62,12 @@
   "visibility": {
     "title": "Soukromý, nebo pro celý tým",
     "items": [
-      "Když přidáváte spouštěč sdílenému agentovi, pole <strong>Pro koho je</strong> se ptá, zda je <strong>Soukromý</strong>, nebo <strong>Pro celý tým</strong>. Nový plán začíná jako soukromý; webhook, událost nebo ruční spouštěč začíná jako týmový. Volbu můžete později změnit v editoru spouštěče.",
+      "Viditelnost vyberte, pokud se zobrazí pole <strong>Pro koho je</strong>. U událostí z katalogu a webhooků pro Sentry tato volba není. Nový plán začíná jako <strong>soukromý</strong>; webhook, událost nebo ruční spouštěč začíná jako <strong>týmový</strong>. Volbu můžete později změnit v editoru spouštěče.",
       "<strong>Soukromý</strong> — spouštěč vidíte jen vy a jen vy ho můžete měnit. Běží vaším jménem, takže agent může používat soubory a propojené účty, ke kterým máte přístup vy.",
-      "<strong>Pro celý tým</strong> — spouštěč vidí každý, kdo může agenta používat. Běží s vlastním přístupem agenta v týmu, nikdy s vašimi osobními soubory. To platí pro automatická spuštění. Když kliknete na Spustit, použije se váš přístup.",
-      "Každý seznam spouštěčů ukazuje týmové spouštěče a vaše soukromé. Soukromý spouštěč nevidí nikdo jiný, ani vlastník nebo správce organizace.",
-      "Spouštěče Osobního asistenta jsou vždy soukromé. Spouštěče <strong>Změna úkolu</strong> a <strong>Změna dokumentu</strong> jsou vždy pro celý tým."
+      "<strong>Pro celý tým</strong> — běží s vlastním přístupem agenta v týmu, nikdy s vašimi osobními soubory. To platí pro automatická spuštění. Když zvolíte <strong>Spustit nyní</strong>, použije se váš přístup.",
+      "Vlastníci a správci organizace v seznamech vidí týmové spouštěče, ke kterým mají přístup, a své soukromé spouštěče. Soukromý spouštěč nevidí nikdo jiný, ani vlastník nebo správce organizace.",
+      "Spouštěče Osobního asistenta jsou vždy soukromé. Spouštěče <strong>Změna úkolu</strong> a <strong>Změna dokumentu</strong> jsou vždy pro celý tým.",
+      "Když běžný webhook nastavíte jako soukromý, starý klíč API přestane fungovat. U nepodepsaných požadavků nastavte nový klíč v integraci, která má požadavky odesílat. U podepsaných požadavků při ukládání zadejte jiný podpisový klíč a nastavte ho v integraci."
     ]
   },
   "chat": {
@@ -83,8 +84,8 @@
       "<strong>Spustit nyní</strong> ho spustí hned. Stiskněte název spouštěče a otevře se jeho stránka, kde se běh zobrazí pod <strong>Poslední doručení</strong>.",
       "<strong>Pozastavit</strong> ho zastaví, dokud nestisknete <strong>Obnovit</strong>. <strong>Upravit</strong> ho změní. Když pozastavíte spouštěč změn dokumentů, čekající kontroly se nespustí. Když plán dosáhne nastaveného konce, jeho poslední naplánovaný běh může ještě proběhnout.",
       "Plán nastavený na jednorázové spuštění se po uplynutí času přesune pod <strong>Hotovo</strong>: jeden řádek s tím, kdy běžel a jak skončil. Stiskněte řádek a otevřete jej. Chcete-li jej spustit znovu, stiskněte na jeho stránce <strong>Upravit</strong> a nastavte nový čas; vrátí se mezi aktivní plány.",
-      "Na kartě <strong>Spouštěče</strong> agenta jsou vždy zobrazeny všechny aktivní spouštěče, nad těmi hotovými. Seznam hotových je stránkovaný; přepínejte stránky dole. V <strong>Automatizacích</strong> filtr <strong>Hotovo</strong> zobrazí hotové pro celý tým.",
-      "Smazáním spouštěče úkolů zastavíte automatizaci a zachováte historii práce na úkolu. Jiné spouštěče s historií doručení můžete pozastavit. Po obnovení spouštěče otevřete již přiřazený úkol a vedle spouštěče zvolte Spustit nyní. Přiřazení provedená během pozastavení sama práci nespustí.",
+      "Na kartě <strong>Spouštěče</strong> agenta jsou vždy zobrazeny všechny aktivní spouštěče, nad těmi hotovými. Seznam hotových je stránkovaný; přepínejte stránky dole. V <strong>Automatizacích</strong> zobrazíte dostupné dokončené spouštěče filtrem <strong>Hotovo</strong>.",
+      "Smazáním spouštěče úkolů zastavíte automatizaci a zachováte historii práce na úkolu. Ostatní spouštěče s historií doručení <strong>pozastavte</strong>. Po obnovení spouštěče otevřete již přiřazený úkol a vedle spouštěče zvolte <strong>Spustit nyní</strong>. Přiřazení provedená během pozastavení sama práci nespustí.",
       "Když se plán zastaví sám, jeho stránka uvede proč a co dělat. <strong>Znovu autorizovat</strong> jej spustí znovu, až odstraníte příčinu."
     ]
   },
@@ -100,7 +101,7 @@
   "connectedSourceDoorways": "Pokud máte ke zdroji přístup, otevřete ho na kartě Spouštěče agenta nebo v části Spustil u běhu.",
   "oneTimeStarts": {
     "title": "Jednorázové spuštění",
-    "text": "Spuštění úkolu nebo nainstalovaného postupu zaznamená jednorázové doručení v části Administrace → Automatizace. Zobrazíte ho otevřením ručního spouštěče. Výsledek a následnou práci najdete u původního běhu. Běžná zpráva v chatu spouštěč nepotřebuje."
+    "text": "Spuštění úkolu nebo nainstalovaného postupu zaznamená jednorázové doručení v části Administrace → Automatizace. Záznam o spuštění v tomto týmu vidí jen člověk, který ho zahájil. Zobrazíte ho otevřením ručního spouštěče. Výsledek a následnou práci najdete u původního běhu. Běžná zpráva v chatu spouštěč nepotřebuje."
   },
   "subscriptions": {
     "title": "Dostávejte novinky agenta e-mailem",
@@ -117,7 +118,7 @@
       "<strong>Vypnuto</strong> — někdo jej pozastavil, nebo se opakovaný plán přehoupl přes čas <strong>Zastavit po</strong>.",
       "<strong>Hotovo</strong> — bylo nastaveno na jednorázové spuštění a tento čas už uplynul. Znovu se nespustí, dokud mu nedáte nový čas.",
       "<strong>Chyba</strong> — přestal běžet; jeho stránka uvede proč.",
-      "<strong>Vyžaduje pozornost</strong> — už nedokáže prokázat, za koho běží, například po změně přihlášení. Chcete-li jej obnovit, znovu jej autorizujte.",
+      "<strong>Vyžaduje pozornost</strong> — Autorizaci spouštěče se nepodařilo ověřit. Otevřete ho a znovu ho autorizujte.",
       "<strong>Běží</strong>, <strong>Úspěšně</strong>, <strong>Selhalo</strong>, <strong>Zrušeno</strong> — co dělá jeho poslední běh, nebo jak skončil."
     ]
   },

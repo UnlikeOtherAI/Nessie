@@ -5,7 +5,7 @@
     "items": [
       "<strong>Spør i samtalen.</strong> Si til en agent hva den skal gjøre og når – «hver mandag kl. 08:00, oppsummer forrige ukes saker» – så lagrer den tidsplanen selv.",
       "Agentens side → <strong>Utløsere</strong>: alt som vekker denne agenten, med engangsplanlagte kjøringer som allerede har gått, vist under <strong>Ferdig</strong>. <strong>Spør … om en ny plan</strong> åpner samtalen din med agenten, som selv kan sette opp en plan; <strong>Legg til en utløser selv</strong> åpner skjemaet for alle typer utløsere.",
-      "<strong>Admin</strong> → <strong>Automatisering</strong> → <strong>Tidsplaner og utløsere</strong>: alle utløsere i teamet, med filtre for agent, prosjekt, type og status.",
+      "<strong>Admin</strong> → <strong>Automatisering</strong> → <strong>Tidsplaner og utløsere</strong> — utløsere du har tilgang til, med filtre for agent, prosjekt, type og status.",
       "Samtalen med din <strong>Personlige assistent</strong> → <strong>Utløsere</strong>: utløserne du har satt opp for din egen assistent. Bare du ser dem.",
       "I en kanal åpner du <strong>Detaljer</strong> → <strong>Automatisering</strong> for å se hva som er satt opp for kanalen.",
       "Innstillingene for en kolonne på en prosjekttavle, en dokumentmappe og e-postinnstillingene for en postboks tilbyr utløserne som hører til der: endring av sak, endring av dokument og e-post mottatt."
@@ -33,7 +33,7 @@
   },
   "ticketTriggerStatus": {
     "title": "Status for saksutløseren",
-    "text": "Et rødt kryss ved utløseren på en tildelt sak betyr at regelen er satt på pause eller tatt ut av bruk."
+    "text": "Et rødt kryss ved utløseren på en tildelt sak betyr at regelen er inaktiv. Statusen ved siden av viser hvorfor."
   },
   "inboxReaders": {
     "title": "Innbokslesere",
@@ -62,11 +62,12 @@
   "visibility": {
     "title": "Privat eller for hele teamet",
     "items": [
-      "Når du legger til en utløser på en delt agent, ber <strong>Hvem den er for</strong> deg velge <strong>Privat</strong> eller <strong>Hele teamet</strong>. En ny tidsplan starter som privat; en webhook, en hendelse eller en manuell utløser starter som teamets. Du kan endre valget senere i redigeringen av utløseren.",
+      "Velg synlighet når feltet <strong>Hvem den er for</strong> vises. Kataloghendelser og Sentry-webhooker har fast synlighet. En ny tidsplan starter som <strong>privat</strong>; en webhook, en hendelse eller en manuell utløser starter som <strong>teamets</strong>. Du kan endre valget senere i redigeringen av utløseren.",
       "<strong>Privat</strong> — bare du ser utløseren, og bare du kan endre den. Den kjører som deg, så agenten kan bruke filene og de tilkoblede kontoene du har tilgang til.",
-      "<strong>Hele teamet</strong> — alle som kan bruke agenten, ser utløseren. Den kjører med agentens egen tilgang i teamet, aldri med dine personlige filer. Dette gjelder automatiske kjøringer. Når du trykker på Kjør, brukes dine egne tilgangsrettigheter.",
-      "Hver liste over utløsere viser teamets utløsere og dine egne private. Ingen andre ser en privat utløser, ikke engang en eier eller administrator i organisasjonen.",
-      "Utløserne til en Personlig assistent er alltid private. Utløsere av typen <strong>Sakendring</strong> og <strong>Dokumentendring</strong> er alltid for hele teamet."
+      "<strong>Hele teamet</strong> — den kjører med agentens egen tilgang i teamet, aldri med dine personlige filer. Dette gjelder automatiske kjøringer. Når du trykker på <strong>Kjør</strong>, brukes dine egne tilgangsrettigheter.",
+      "Organisasjonseiere og administratorer ser teamutløserne de har tilgang til, og sine egne private utløsere i listene. Ingen andre ser en privat utløser, ikke engang en eier eller administrator i organisasjonen.",
+      "Utløserne til en Personlig assistent er alltid private. Utløsere av typen <strong>Sakendring</strong> og <strong>Dokumentendring</strong> er alltid for hele teamet.",
+      "Når du gjør en vanlig webhook privat, byttes API-nøkkelen ut. For usignerte forespørsler legger du inn den nye nøkkelen i integrasjonen som skal sende forespørslene. Ved signerte forespørsler oppgir du en annen signeringshemmelighet når du lagrer, og legger den inn hos avsenderen."
     ]
   },
   "chat": {
@@ -83,8 +84,8 @@
       "<strong>Kjør nå</strong> starter den med en gang. Trykk på utløserens navn for å åpne siden, der kjøringen vises under <strong>Nylige leveranser</strong>.",
       "<strong>Pause</strong> stopper den til du trykker på <strong>Fortsett</strong>. <strong>Rediger</strong> endrer den. Når du setter en dokumentutløser på pause, starter ingen gjennomganger som ligger i kø. Når en tidsplan når den fastsatte sluttiden, kan den siste planlagte kjøringen fortsatt gjennomføres.",
       "En plan som er satt til å kjøre én gang, flyttes under <strong>Ferdig</strong> når tidspunktet er passert: én linje med når den kjørte og hvordan den endte. Trykk på linjen for å åpne den. For å kjøre den igjen, trykk på <strong>Rediger</strong> på siden og gi den et nytt tidspunkt; den havner da blant de aktive planene igjen.",
-      "På en agents fane <strong>Utløsere</strong> vises alltid alle aktive utløsere, over de ferdige. Listen over ferdige er delt i sider; bytt side nederst. Under <strong>Automatisering</strong> viser filteret <strong>Ferdig</strong> dem for hele teamet.",
-      "Når en saksutløser slettes, beholdes arbeidshistorikken. Etter at du har gjenopptatt utløseren, åpner du den allerede tildelte saken og velger Kjør nå. Tildelinger mens utløseren var satt på pause starter ikke arbeidet automatisk.",
+      "På en agents fane <strong>Utløsere</strong> vises alltid alle aktive utløsere, over de ferdige. Listen over ferdige er delt i sider; bytt side nederst. Under <strong>Automatisering</strong> viser filteret <strong>Ferdig</strong> de ferdige utløserne du har tilgang til.",
+      "Når en saksutløser slettes, beholdes arbeidshistorikken. Sett andre utløsere med leveringshistorikk <strong>på pause</strong>. Etter at du har gjenopptatt utløseren, åpner du den allerede tildelte saken og velger <strong>Kjør nå</strong>. Tildelinger mens utløseren var satt på pause starter ikke arbeidet automatisk.",
       "Når en plan stopper av seg selv, forklarer siden hvorfor og hva du bør gjøre. <strong>Autoriser på nytt</strong> starter den igjen når du har rettet årsaken."
     ]
   },
@@ -100,7 +101,7 @@
   "connectedSourceDoorways": "Hvis du har tilgang til kilden, åpner du den fra agentens Utløsere-fane eller fra Startet av i kjøringen.",
   "oneTimeStarts": {
     "title": "Engangsstart",
-    "text": "Når du starter en oppgave eller en installert arbeidsflyt, registreres en engangslevering under Administrasjon → Automatiseringer. Åpne den manuelle utløseren for å se leveringen. Resultatet og arbeid den startet, finner du i den opprinnelige kjøringen. En vanlig chatmelding krever ingen utløser."
+    "text": "Når du starter en oppgave eller en installert arbeidsflyt, registreres en engangslevering under Administrasjon → Automatiseringer. Bare den som startet kjøringen, kan se startkvitteringen i det teamet. Åpne den manuelle utløseren for å se leveringen. Resultatet og arbeid den startet, finner du i den opprinnelige kjøringen. En vanlig chatmelding krever ingen utløser."
   },
   "subscriptions": {
     "title": "Få en agents oppdateringer på e-post",
@@ -117,7 +118,7 @@
       "<strong>Slått av</strong> — noen satte den på pause, eller en gjentakende plan har passert tidspunktet for <strong>Stopp etter</strong>.",
       "<strong>Ferdig</strong> — den var satt til å kjøre én gang, og det tidspunktet har passert. Den kjører ikke igjen med mindre du gir den et nytt tidspunkt.",
       "<strong>Feil</strong> — den har sluttet å kjøre; siden forklarer hvorfor.",
-      "<strong>Trenger oppmerksomhet</strong> — den kan ikke lenger bevise hvem den kjører som, for eksempel etter at en innlogging er endret. Autoriser den på nytt for å fortsette.",
+      "<strong>Trenger oppmerksomhet</strong> — Kunne ikke bekrefte autorisasjonen for utløseren. Åpne den for å autorisere den på nytt.",
       "<strong>Kjører</strong>, <strong>Vellykket</strong>, <strong>Mislyktes</strong>, <strong>Avbrutt</strong> — hva den siste kjøringen gjør, eller hvordan den endte."
     ]
   },

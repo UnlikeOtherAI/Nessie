@@ -1,4 +1,4 @@
-import { describeAgentTriggerTypes, TRIGGER_VISIBILITY_RULE } from '@nessie/schemas'
+import { describeAgentTriggerTypes, TRIGGER_UPDATE_VISIBILITY_DESCRIPTION } from '@nessie/schemas'
 
 import type { BuiltinToolDefinition } from './builtin-tools-types.js'
 
@@ -14,8 +14,11 @@ export const AGENT_TRIGGER_CONFIG_PROSE = [
 
 const LIFECYCLE_TOOL_INPUTS: Array<[string, string, string, string[]]> = [
   ['agent_unbind_channel', 'Unbind Agent', 'Remove an agent from a channel.', ['agentId', 'channelId']],
-  ['agent_trigger_list', 'List Agent Triggers', 'List an agent’s triggers, each a link whose last segment is its triggerId.', ['agentId']],
-  ['agent_trigger_update', 'Update Agent Trigger', 'Update a trigger’s name, description, config, or running state.', ['triggerId']],
+  ['agent_trigger_list', 'List Agent Triggers',
+    'List team-wide triggers and, in your private conversation, your own private triggers. '
+    + 'Each result includes its visibility and a link whose last segment is its triggerId.', ['agentId']],
+  ['agent_trigger_update', 'Update Agent Trigger',
+    'Update a trigger’s name, description, visibility, config, or running state.', ['triggerId']],
   ['agent_trigger_delete', 'Delete Agent Trigger', 'Delete a trigger that has no delivery history.', ['triggerId']],
   ['agent_delete', 'Delete Agent', 'Delete an agent and its folders; retain history as Retired Agent.', ['agentId']],
 ]
@@ -59,7 +62,6 @@ updateLifecycleTool.parameters.properties = {
   visibility: {
     type: 'string',
     enum: ['private', 'team'],
-    description: 'Change whose the trigger is. Made private it belongs to the person asking; made team it '
-      + `stops using their access. ${TRIGGER_VISIBILITY_RULE}`,
+    description: TRIGGER_UPDATE_VISIBILITY_DESCRIPTION,
   },
 }

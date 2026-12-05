@@ -165,6 +165,10 @@ export const getTicketTriggerSummary = (config: unknown): string => {
   return triggerText(columns === 1 ? 'summary.ticketOne' : 'summary.ticketMany', { count: columns })
 }
 
+export const isSentryTrigger = (
+  trigger: Pick<AgentTriggerRecord, 'type'> & { config?: AgentTriggerRecord['config'] },
+): boolean => trigger.type === 'webhook' && Boolean(trigger.config?.sentry)
+
 /**
  * Whether "Run now" is offered. A ticket or document trigger acts on a
  * person's change — a move, a save — and an internal event's trigger on its
@@ -182,7 +186,7 @@ export const canRunTriggerNow = (
   && trigger.status === 'active' && trigger.type !== 'ticket_changed' && trigger.type !== 'document_changed'
   && !(trigger.type === 'event' && isInternalEventTriggerConfig(trigger.config))
   && !isEmailReceivedTrigger({ type: trigger.type, config: trigger.config })
-  && !(trigger.type === 'webhook' && trigger.config?.sentry)
+  && !isSentryTrigger(trigger)
 
 /**
  * Compact single-line description of when the trigger fires, for list rows.

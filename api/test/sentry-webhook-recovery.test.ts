@@ -144,7 +144,7 @@ runDatabaseTest('Sentry reauthorization preserves its team and replays the retai
   const moved = await reauthorizeAgentTrigger(prisma, { triggerId: s.trigger.id, isOrganizationAdmin: true,
     takeOver: true, actorContext: { ...s.actorContext, tenant: { ...s.actorContext.tenant, teamId: randomUUID() } } })
   assert.equal(moved.kind, 'error')
-  if (moved.kind === 'error') assert.equal(moved.code, 'TRIGGER_TEAM_CHANGED')
+  if (moved.kind === 'error') assert.equal(moved.code, 'TRIGGER_NOT_FOUND')
   const result = await reauthorizeAgentTrigger(prisma, { triggerId: s.trigger.id,
     isOrganizationAdmin: true, actorContext: s.actorContext })
   assert.equal(result.kind, 'ok')

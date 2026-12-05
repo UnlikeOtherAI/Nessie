@@ -1,5 +1,5 @@
 import { HumanAuthorityDeferredError } from '../run/human-authority.js'
-import type { PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
 import {
   prepareActorHumanAuthority,
   activeTeamMatchesAttribution, createUoaHumanAdmission, type HumanAuthorityAdmission,
@@ -37,6 +37,8 @@ export type TriggerRunAdmissionInput = {
 export type TriggerRunAdmission = {
   executionOrigin: TriggerExecutionOrigin
   isPersonalAssistantTrigger: boolean
+  hosted: boolean
+  consumeHostedAuthority?: (tx: Prisma.TransactionClient) => Promise<boolean>
 }
 
 /**
@@ -52,6 +54,7 @@ export const assertTriggerRunAdmission = async (
   prisma: PrismaClient,
   input: TriggerRunAdmissionInput,
   humanAuthorityAdmission?: HumanAuthorityAdmission,
+  options: { prepareForCommit?: boolean } = {},
 ): Promise<TriggerRunAdmission> => {
   const isPersonalAssistantTrigger = input.agent.agentKind === 'personal_assistant'
   const thread = await prisma.thread.findUnique({
@@ -114,22 +117,26 @@ export const assertTriggerRunAdmission = async (
   })
   if (!organization) throw new TriggerLaunchOriginError('launch_origin_invalid',
     'its saved organization no longer exists')
-  if (!organization.externalOrgId) await assertTriggerExecutionOriginTenant(prisma, executionOrigin)
-  // Verify the payer at dispatch for team-wide schedules and hosted triggers.
-  // Their identity stays separate from the effective user used below.
-  const payer = organization.externalOrgId || input.triggerType === 'scheduled' || input.triggerType === 'interval'
-    ? executionOrigin.authorizer : undefined
+  const hosted = Boolean(organization.externalOrgId)
+  if (!hosted) await assertTriggerExecutionOriginTenant(prisma, executionOrigin)
+  // The payer proves standing independently of the effective resource user.
+  const payer = executionOrigin.authorizer
   const authorityUserId = executionOrigin.userId ?? payer?.userId
-  const authority = authorityUserId && executionOrigin.teamId
-    ? await (humanAuthorityAdmission ?? createUoaHumanAdmission(prisma))({
+  const scope = authorityUserId && executionOrigin.teamId
+    ? {
       organizationId: executionOrigin.organizationId, teamId: executionOrigin.teamId,
-      userId: authorityUserId, uoaIdentity: executionOrigin.uoaIdentity ?? payer?.uoaIdentity }) : null
+      userId: authorityUserId, uoaIdentity: executionOrigin.uoaIdentity ?? payer?.uoaIdentity,
+    } : null
+  const admission = scope ? humanAuthorityAdmission ?? createUoaHumanAdmission(prisma) : null
+  const prepared = scope && admission && hosted && options.prepareForCommit
+    ? await admission.prepare(scope, { fresh: true }) : null
+  const authority = prepared?.decision ?? (scope && admission ? await admission(scope) : null)
   if (authority?.status === 'unavailable') throw new HumanAuthorityDeferredError('unavailable')
   if (authorityUserId && authority?.status !== 'allowed') {
     throw new TriggerLaunchOriginError('uoa_identity_unverifiable', payer
       ? 'the person who set it up can no longer authorize it' : 'its original authorization is no longer valid')
   }
-  if (organization.externalOrgId) await assertTriggerExecutionOriginTenant(prisma, executionOrigin,
+  if (hosted) await assertTriggerExecutionOriginTenant(prisma, executionOrigin,
     authority?.status === 'allowed' ? authority.entitlements : undefined)
   if (thread.channel.dashboardId && !await prisma.dashboard.findFirst({
     where: { id: thread.channel.dashboardId, organizationId: executionOrigin.organizationId, archivedAt: null },
@@ -209,7 +216,14 @@ export const assertTriggerRunAdmission = async (
     }
   }
 
-  return { executionOrigin, isPersonalAssistantTrigger }
+  const receipt = prepared?.receipt
+  return { executionOrigin, isPersonalAssistantTrigger, hosted,
+    ...(scope && admission && receipt ? { consumeHostedAuthority: async (tx: Prisma.TransactionClient) => {
+      const current = await admission.consume(tx, scope, receipt)
+      if (current.status === 'unavailable' || current.status === 'expired') throw new HumanAuthorityDeferredError('unavailable')
+      return current.status === 'allowed'
+    } } : {}),
+  }
 }
 
 export const isAgentChannelAdmissionError = (error: unknown): boolean =>

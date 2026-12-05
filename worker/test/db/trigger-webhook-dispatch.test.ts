@@ -75,6 +75,54 @@ const seed = async (prisma: PrismaClient): Promise<Seed> => {
   }
 }
 
+runDatabaseTest('a webhook delivery stays bound to its accepted authority revision', async () => {
+  const prisma = new PrismaClient()
+  const context = await seed(prisma)
+  try {
+    const where = { id: context.triggerId }
+    const { config } = await prisma.agentTrigger.findUniqueOrThrow({ where, select: { config: true } })
+    assert.ok(config && typeof config === 'object' && !Array.isArray(config))
+    const revision = randomUUID()
+    const { launchRevision } = await prisma.agentTrigger.update({
+      where, data: { config: { ...config, visibilityRevision: revision } }, select: { launchRevision: true },
+    })
+    for (const previous of [undefined, randomUUID()]) {
+      const dedupeKey = randomUUID()
+      await dispatchWebhookTrigger(prisma, { triggerId: context.triggerId, dedupeKey, launchRevision,
+        visibilityRevision: previous, payload: { sample: 'original audience only' } })
+      const receipt = await prisma.agentTriggerDelivery.findUniqueOrThrow({
+        where: { triggerId_dedupeKey: { triggerId: context.triggerId, dedupeKey: `webhook:${dedupeKey}` } },
+      })
+      assert.equal(receipt.errorMessage, 'trigger_authority_changed')
+      assert.equal(receipt.status, 'skipped')
+      assert.deepEqual(receipt.payload, {})
+    }
+    assert.equal(await prisma.run.count({ where: { triggerId: context.triggerId } }), 0)
+    const dedupeKey = randomUUID()
+    const payload = { sample: 'current audience' }
+    await dispatchWebhookTrigger(prisma, {
+      triggerId: context.triggerId, dedupeKey, launchRevision, visibilityRevision: revision, payload,
+    })
+    const delivery = await prisma.agentTriggerDelivery.findUniqueOrThrow({
+      where: { triggerId_dedupeKey: { triggerId: context.triggerId, dedupeKey: `webhook:${dedupeKey}` } },
+      include: { run: true },
+    })
+    assert.equal(delivery.status, 'delivered')
+    assert.equal(delivery.launchRevision, launchRevision)
+    assert.deepEqual(delivery.payload, payload)
+    assert.ok(delivery.run)
+    assert.equal(delivery.run.triggerId, context.triggerId)
+    assert.ok(await prisma.queueJob.findFirst({
+      where: { topic: 'run.execute', payload: { path: ['runId'], equals: delivery.run.id } },
+    }))
+    assert.equal(await prisma.run.count({ where: { triggerId: context.triggerId } }), 1)
+  } finally {
+    await deleteThreadQueueJobs(prisma, context.threadId)
+    await prisma.organization.delete({ where: { id: context.organizationId } })
+    await prisma.$disconnect()
+  }
+})
+
 runDatabaseTest('replaying a webhook dispatch fires the trigger once', async () => {
   const prisma = new PrismaClient()
   const context = await seed(prisma)
@@ -274,7 +322,7 @@ runDatabaseTest('a pause and resume cannot revive an acknowledged webhook or its
   }
 })
 
-runDatabaseTest('drain folds only the webhook deliveries from the current generation', async () => {
+runDatabaseTest('drain skips stale webhooks and runs current deliveries individually in order', async () => {
   const prisma = new PrismaClient()
   const context = await seed(prisma)
   try {
@@ -295,15 +343,25 @@ runDatabaseTest('drain folds only the webhook deliveries from the current genera
     })
     assert.equal(pending.length, 3)
 
-    await prisma.run.update({ where: { id: busy.id }, data: { status: 'completed', finishedAt: new Date() } })
-    const followup = await drainPendingThreadMessages(prisma, { agentId, threadId })
-    assert.ok(followup)
-    const run = await prisma.run.findUniqueOrThrow({ where: { id: followup } })
     const current = pending.slice(1)
-    assert.deepEqual(run.drainedTriggerDeliveryIds, current.map(row => row.triggerDeliveryId))
-    const job = await prisma.queueJob.findUniqueOrThrow({ where: { idempotencyKey: `run:batch:${run.id}` } })
-    const payload = RunExecuteJobPayloadSchema.parse(job.payload)
-    assert.deepEqual(payload.batchMessageIds, current.map(row => row.messageId))
+    let predecessorId = busy.id
+    for (const [index, row] of current.entries()) {
+      await prisma.run.update({ where: { id: predecessorId }, data: { status: 'completed', finishedAt: new Date() } })
+      const followup = await drainPendingThreadMessages(prisma, { agentId, threadId })
+      assert.ok(followup)
+      const run = await prisma.run.findUniqueOrThrow({ where: { id: followup } })
+      assert.equal(run.triggerId, triggerId)
+      assert.equal(run.triggerDeliveryId, row.triggerDeliveryId)
+      assert.deepEqual(run.drainedTriggerDeliveryIds, [row.triggerDeliveryId])
+      assert.deepEqual(run.drainedMessageIds, [row.messageId])
+      const job = await prisma.queueJob.findUniqueOrThrow({ where: { idempotencyKey: `run:batch:${run.id}` } })
+      const payload = RunExecuteJobPayloadSchema.parse(job.payload)
+      assert.equal(payload.messageId, row.messageId)
+      assert.deepEqual(payload.batchMessageIds, [row.messageId])
+      assert.equal(await prisma.runThreadPendingMessage.count({ where: { agentId, threadId } }),
+        current.length - index - 1)
+      predecessorId = run.id
+    }
     assert.equal(await prisma.runThreadPendingMessage.count({ where: { agentId, threadId } }), 0)
     const dispositions = await Promise.all(pending.map(row => prisma.agentTriggerDelivery.findUniqueOrThrow({
       where: { id: row.triggerDeliveryId! },

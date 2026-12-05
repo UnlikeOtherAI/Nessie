@@ -5,7 +5,7 @@
     "items": [
       "<strong>Pitajte u razgovoru.</strong> Recite agentu šta treba da uradi i kada — „svakog ponedeljka u 8:00 sažmi zadatke iz prošle nedelje“ — i on sam sačuva raspored.",
       "Stranica agenta → <strong>Okidači</strong>: sve što budi ovog agenta, a jednokratni rasporedi koji su već izvršeni vide se pod <strong>Završeno</strong>. <strong>Zamoli … za novi raspored</strong> otvara vaš razgovor sa agentom, koji sam može da podesi raspored; <strong>Dodaj okidač sam</strong> otvara formu za bilo koju vrstu okidača.",
-      "<strong>Admin</strong> → <strong>Automatizacije</strong> → <strong>Rasporedi i okidači</strong>: svi okidači u timu, sa filterima po agentu, projektu, vrsti i statusu.",
+      "<strong>Admin</strong> → <strong>Automatizacije</strong> → <strong>Rasporedi i okidači</strong> — okidači kojima imate pristup, sa filterima po agentu, projektu, vrsti i statusu.",
       "Razgovor sa vašim <strong>Ličnim asistentom</strong> → <strong>Okidači</strong>: okidači koje ste podesili za svog asistenta. Vidite ih samo vi.",
       "Otvorite <strong>Detalje</strong> → <strong>Automatizacije</strong> u kanalu da biste videli šta je postavljeno za taj kanal.",
       "Podešavanja kolone na tabli projekta, fascikla dokumenata i podešavanja imejla sandučeta nude okidače koji tamo pripadaju: promena zadatka, promena dokumenta i primljen imejl."
@@ -33,7 +33,7 @@
   },
   "ticketTriggerStatus": {
     "title": "Status okidača zadatka",
-    "text": "Crveni X pored okidača na dodeljenom zadatku znači da je pravilo pauzirano ili trajno povučeno."
+    "text": "Crveni znak × pored okidača na dodeljenom zadatku znači da pravilo nije aktivno. Oznaka stanja navodi razlog."
   },
   "inboxReaders": {
     "title": "Čitaoci dolazne pošte",
@@ -62,11 +62,12 @@
   "visibility": {
     "title": "Privatno ili za ceo tim",
     "items": [
-      "Kada dodajete okidač zajedničkom agentu, polje <strong>Za koga je</strong> traži da izaberete <strong>Privatno</strong> ili <strong>Za ceo tim</strong>. Novi raspored počinje kao privatan, a webhook, događaj ili ručni okidač kao timski. Izbor možete kasnije da promenite u uređivaču okidača.",
+      "Odaberite vidljivost kad se pojavi polje <strong>Za koga je</strong>. Događaji iz kataloga i Sentry webhookovi imaju fiksnu vidljivost. Novi raspored počinje kao <strong>privatan</strong>, a webhook, događaj ili ručni okidač kao <strong>timski</strong>. Izbor možete kasnije da promenite u uređivaču okidača.",
       "<strong>Privatno</strong> — okidač vidite samo vi i samo vi možete da ga menjate. Radi u vaše ime, pa agent može da koristi datoteke i povezane naloge kojima vi imate pristup.",
-      "<strong>Za ceo tim</strong> — okidač vidi svako ko može da koristi agenta. Radi sa sopstvenim pristupom agenta u timu, nikada sa vašim ličnim datotekama. To važi za automatska pokretanja. Kada pritisnete Pokreni, koriste se vaše dozvole.",
-      "Svaka lista okidača prikazuje timske okidače i vaše privatne. Privatni okidač ne vidi niko drugi, čak ni vlasnik ili administrator organizacije.",
-      "Okidači Ličnog asistenta uvek su privatni. Okidači <strong>Promena zadatka</strong> i <strong>Promena dokumenta</strong> uvek su za ceo tim."
+      "<strong>Za ceo tim</strong> — radi sa sopstvenim pristupom agenta u timu, nikada sa vašim ličnim datotekama. To važi za automatska pokretanja. Kada pritisnete <strong>Pokreni</strong>, koriste se vaše dozvole.",
+      "Vlasnici i administratori organizacije u listama vide timske okidače kojima imaju pristup i svoje privatne okidače. Privatni okidač ne vidi niko drugi, čak ni vlasnik ili administrator organizacije.",
+      "Okidači Ličnog asistenta uvek su privatni. Okidači <strong>Promena zadatka</strong> i <strong>Promena dokumenta</strong> uvek su za ceo tim.",
+      "Kad običan webhook učinite privatnim, njegov API ključ se menja. Za nepotpisane zahteve podesite novi ključ u integraciji koja šalje zahteve. Za potpisane zahteve unesite drugu tajnu za potpisivanje pri čuvanju i podesite je i kod pošiljaoca."
     ]
   },
   "chat": {
@@ -83,8 +84,8 @@
       "<strong>Pokreni odmah</strong> ga odmah pokreće. Pritisnite naziv okidača da otvorite njegovu stranicu, gde se izvršavanje pojavljuje pod <strong>Nedavne isporuke</strong>.",
       "<strong>Pauziraj</strong> ga zaustavlja dok ne pritisnete <strong>Nastavi</strong>. <strong>Izmeni</strong> menja njegova podešavanja. Kada pauzirate okidač za dokumente, pregledi koji čekaju u redu neće početi. Kada raspored dostigne zadato vreme završetka, poslednji zakazani zadatak i dalje može da se izvrši.",
       "Raspored postavljen da se izvrši jednom prelazi pod <strong>Završeno</strong> kada prođe njegovo vreme: jedan red sa vremenom izvršavanja i ishodom. Pritisnite red da ga otvorite. Da ga ponovo pokrenete, pritisnite <strong>Izmeni</strong> na njegovoj stranici i zadajte novo vreme; vraća se među aktivne rasporede.",
-      "Na kartici <strong>Okidači</strong> agenta, aktivni okidači su uvek svi prikazani, iznad završenih. Lista završenih je podeljena na stranice; menjate ih na dnu. Pod <strong>Automatizacije</strong>, filter <strong>Završeno</strong> ih prikazuje za ceo tim.",
-      "Брисање окидача за задатке чува историју рада. После наставка отворите већ додељени задатак и изаберите „Покрени сада“ поред окидача. Доделе током паузе не покрећу рад аутоматски.",
+      "Na kartici <strong>Okidači</strong> agenta, aktivni okidači su uvek svi prikazani, iznad završenih. Lista završenih je podeljena na stranice; menjate ih na dnu. Pod <strong>Automatizacije</strong>, filter <strong>Završeno</strong> prikazuje završene okidače kojima imate pristup.",
+      "Брисање окидача за задатке чува историју рада. <strong>Pauzirajte</strong> ostale okidače koji imaju istoriju isporuka. После наставка отворите већ додељени задатак и изаберите „<strong>Покрени сада</strong>“ поред окидача. Доделе током паузе не покрећу рад аутоматски.",
       "Kada se raspored sam zaustavi, njegova stranica kaže zašto i šta da uradite. <strong>Ponovo autorizuj</strong> ga pokreće ponovo, kada otklonite uzrok."
     ]
   },
@@ -100,7 +101,7 @@
   "connectedSourceDoorways": "Ако имате приступ извору, отворите га на картици Окидачи агента или у одељку Покренуо у приказу извршавања.",
   "oneTimeStarts": {
     "title": "Jednokratna pokretanja",
-    "text": "Pokretanje obaveze ili instaliranog toka rada beleži jednokratnu isporuku u Administracija → Automatizacije. Otvorite ručni okidač da je vidite. Rezultat i poslove koje je pokrenulo pogledajte u prvobitnom izvršenju. Obična poruka u razgovoru ne zahteva okidač."
+    "text": "Pokretanje obaveze ili instaliranog toka rada beleži jednokratnu isporuku u Administracija → Automatizacije. Potvrdu pokretanja u tom timu vidi samo osoba koja ga je pokrenula. Otvorite ručni okidač da je vidite. Rezultat i poslove koje je pokrenulo pogledajte u prvobitnom izvršenju. Obična poruka u razgovoru ne zahteva okidač."
   },
   "subscriptions": {
     "title": "Primajte agentove novosti e-poštam",
@@ -117,7 +118,7 @@
       "<strong>Isključeno</strong> — neko ga je pauzirao, ili je ponavljajući raspored prošao svoje vreme <strong>Zaustavi posle</strong>.",
       "<strong>Završeno</strong> — bio je podešen da se izvrši jednom i to vreme je prošlo. Neće se ponovo izvršiti dok mu ne dodelite novo vreme.",
       "<strong>Greška</strong> — prestao je da radi; njegova stranica kaže zašto.",
-      "<strong>Potrebna pažnja</strong> — više ne može da dokaže u čije ime radi, na primer posle promene prijave. Ponovo ga autorizujte da nastavi.",
+      "<strong>Potrebna pažnja</strong> — Nije bilo moguće proveriti autorizaciju okidača. Otvorite ga da ga ponovo autorizujete.",
       "<strong>Pokreće se</strong>, <strong>Uspelo</strong>, <strong>Nije uspelo</strong>, <strong>Otkazano</strong> — šta radi njegovo poslednje izvršavanje, ili kako se završilo."
     ]
   },

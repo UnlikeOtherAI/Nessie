@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto'
 import { areTriggerMcpCredentialsRecovered } from '@nessie/mcp-manage'
 import { selectedTeamIdOf } from '@nessie/db'
 import { Prisma, type PrismaClient } from '@prisma/client'
@@ -21,6 +22,8 @@ import {
 import { HumanAuthorizationOriginSchema, readSentryWebhookSettings, type AgentTriggerType,
   type AuthorizedActionContext } from '@nessie/schemas'
 import type { AgentTriggerRecord } from '../contracts/triggers.js'
+import { triggerOperationScope, triggerOperationWhere, triggerRevisionWhere,
+  type AdmittedTriggerOperation } from './trigger-operation-scope.js'
 const ledgerSigningConfigured = loadLedgerIdentitySettings() !== null
 
 /**
@@ -72,6 +75,7 @@ export const reauthorizeAgentTrigger = async (
      * schedule's team silently would move its billing attribution.
      */
     expectedHealthRevision?: number
+    operation?: AdmittedTriggerOperation
     takeOver?: boolean
     triggerId: string
   },
@@ -79,22 +83,9 @@ export const reauthorizeAgentTrigger = async (
   const prisma = (input.transaction ?? client) as PrismaClient
   const reauthorizeTransaction = <T>(work: (tx: Prisma.TransactionClient) => Promise<T>): Promise<T> =>
     input.transaction ? work(input.transaction) : client.$transaction(work)
-  const trigger = await prisma.agentTrigger.findUnique({
-    where: { id: input.triggerId },
-    select: {
-      agentId: true,
-      signingSecret: true,
-      targetThreadId: true,
-      config: true,
-      enabled: true,
-      healthReason: true,
-      healthRevision: true,
-      id: true,
-      status: true,
-      targetChannelId: true,
-      type: true,
-    },
-  })
+  const scope = input.operation?.scope ?? triggerOperationScope(input.actorContext, input.triggerId)
+  const trigger = await prisma.agentTrigger.findFirst({ where: input.operation
+    ? triggerOperationWhere(scope, triggerRevisionWhere(input.operation.revision)) : triggerOperationWhere(scope) })
   if (!trigger) {
     return failure('TRIGGER_NOT_FOUND', 'Trigger not found', 404)
   }
@@ -264,6 +255,13 @@ export const reauthorizeAgentTrigger = async (
       ? captured.launchOrigin
       : { ...storedOrigin, uoaIdentity: captured.launchOrigin.uoaIdentity }),
   }
+  // Same-person repairs keep the revision so accepted deliveries remain recoverable.
+  const authorityReplaced = refreshed.userId !== storedOrigin.userId
+    || refreshed.organizationId !== storedOrigin.organizationId
+    || refreshed.teamId !== storedOrigin.teamId || refreshed.projectId !== storedOrigin.projectId
+  if (authorityReplaced) {
+    config['visibilityRevision'] = randomUUID()
+  }
   // The same key it was read from: a private trigger keeps acting as a
   // person, a team-wide one keeps acting as the agent under a payer.
   const restamped = launchOrigin
@@ -285,7 +283,7 @@ export const reauthorizeAgentTrigger = async (
   // Conditional on the state we read, so a pause landing between the read and
   // this write wins rather than being silently overwritten by a repair that
   // started earlier.
-  const claimed = await reauthorizeTransaction(async tx => {
+  const updated = await reauthorizeTransaction(async tx => {
     const claimed = await tx.agentTrigger.updateMany({
       data: {
         config: nextConfig as Prisma.InputJsonValue,
@@ -297,24 +295,26 @@ export const reauthorizeAgentTrigger = async (
         schedulerClaimId: null,
         status: 'active',
       },
-      where: { id: trigger.id, status: 'needs_reauthorization',
-        healthRevision: input.expectedHealthRevision ?? trigger.healthRevision, healthReason: trigger.healthReason,
-        config: { equals: trigger.config as Prisma.InputJsonValue } },
+      where: triggerOperationWhere(scope, triggerRevisionWhere(trigger), {
+        healthRevision: input.expectedHealthRevision ?? trigger.healthRevision,
+        updatedAt: trigger.updatedAt,
+      }),
     })
-    if (claimed.count && sentry) await rearmSentryWebhookDeliveries(tx, trigger.id)
-    return claimed
+    if (!claimed.count) return null
+    if (sentry && !authorityReplaced) await rearmSentryWebhookDeliveries(tx, trigger.id)
+    // The claimed row stays locked until its response is read, including after a takeover changes its owner.
+    return tx.agentTrigger.findUniqueOrThrow({ where: { id: trigger.id } })
   })
-  if (claimed.count === 0) {
+  if (!updated) {
+    if (!await prisma.agentTrigger.findFirst({ where: triggerOperationWhere(scope), select: { id: true } })) {
+      return failure('TRIGGER_NOT_FOUND', 'Trigger not found', 404)
+    }
     return failure(
       'TRIGGER_NOT_REAUTHORIZABLE',
       'This schedule changed while it was being reauthorized. Reload and try again.',
       409,
     )
   }
-
-  const updated = await prisma.agentTrigger.findUniqueOrThrow({
-    where: { id: trigger.id },
-  })
 
   return { kind: 'ok', trigger: mapTriggerRecord(updated, TRIGGER_ADMIN_AUDIENCE) }
 }

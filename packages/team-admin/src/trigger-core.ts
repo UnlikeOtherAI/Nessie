@@ -70,7 +70,7 @@ const redactTriggerConfig = (value: unknown): Record<string, unknown> => {
   // that has no business in an API response. Callers cannot write these keys
   // (`stripServerOwnedTriggerConfig`); this is the matching read-side rule.
   for (const key of ['authorUserId', 'createdByUserId', 'createdViaTool', 'installedByUserId',
-    'launchOrigin', 'authorizerOrigin', 'boardResearchAuthorization']) {
+    'launchOrigin', 'authorizerOrigin', 'visibilityRevision', 'boardResearchAuthorization']) {
     delete config[key]
   }
 
@@ -113,6 +113,7 @@ export const mapTriggerRecord = (
     retiredAt?: Date | null
     healthDetail?: string | null
     healthReason?: string | null
+    signingSecret?: string | null
     status: 'active' | 'paused' | 'error' | 'needs_reauthorization'
     targetChannelId: string | null
     targetThreadId: string | null
@@ -140,6 +141,7 @@ export const mapTriggerRecord = (
   ...(audience.includeWebhookApiKey
     ? { webhookApiKey: extractWebhookApiKey(trigger.config) }
     : {}),
+  ...(trigger.type === 'webhook' && trigger.signingSecret ? { hasWebhookSigningSecret: true } : {}),
   scopeProjectId: trigger.scopeProjectId ?? undefined,
   targetChannelId: trigger.targetChannelId ? parseChannelId(trigger.targetChannelId) : undefined,
   targetThreadId: trigger.targetThreadId ? parseThreadId(trigger.targetThreadId) : undefined,

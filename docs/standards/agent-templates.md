@@ -152,9 +152,11 @@ then downloads the ZIP (`GET /api/agents/:agentId/package`).
   into one with the notes it has now, and the lead's Documents are where a
   person keeps notes they wrote themselves. When the lead has none, the note
   is written for it (`export-notes.ts`): `INSTALL.md` from the apps and grants
-  each agent had, `IMPORT.md` from its triggers. A lead's own `IMPORT.md` gets
-  the agents' current triggers added unless it already has a `## Schedules`
-  section. A superuser can edit both on the template before publishing.
+  each agent had, `IMPORT.md` from its eligible team-wide triggers and the
+  exporter's eligible private triggers. The same selection applies when
+  appending a `## Schedules` section to the lead's own `IMPORT.md`. An
+  existing section is kept. A superuser can edit both notes on the template
+  before publishing. See [trigger visibility](trigger-visibility.md).
 - **The key.** An agent hired from a template goes back under that template's
   key with its listing, so exporting a hired Sales Director and uploading it
   updates the Sales Director. Any other agent gets a key from its name.

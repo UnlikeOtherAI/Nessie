@@ -5,7 +5,7 @@
     "items": [
       "<strong>Staqsi fil-konversazzjoni.</strong> Għidlu x’għandu jagħmel u meta — “kull Tnejn fit-8:00, iġbor il-biljetti tal-ġimgħa l-oħra” — u hu jsejvja l-iskeda waħdu.",
       "Il-paġna tal-aġent → <strong>Triggers</strong>: kull ħaġa li tqajjem dan l-aġent, b’skedi ta’ darba biss li diġà ħadmu elenkati taħt <strong>Lest</strong>. <strong>Staqsi … għal skeda ġdida</strong> jiftaħ il-konversazzjoni tiegħek mal-aġent, li jista’ jwaqqaf skeda waħdu; <strong>Żid trigger int stess</strong> jiftaħ il-formola għal kull tip ta’ trigger.",
-      "<strong>Amministrazzjoni</strong> → <strong>Awtomazzjonijiet</strong> → <strong>Skedi u triggers</strong>: kull trigger fit-tim, b’filtri skont l-aġent, il-proġett, it-tip u l-istatus.",
+      "<strong>Amministrazzjoni</strong> → <strong>Awtomazzjonijiet</strong> → <strong>Skedi u triggers</strong> — it-triggers li tista’ taċċessa, b’filtri skont l-aġent, il-proġett, it-tip u l-istatus.",
       "Il-konversazzjoni tal-<strong>Assistent Personali</strong> tiegħek → <strong>Triggers</strong>: it-triggers li waqqaft għall-assistent personali tiegħek. Int biss tarahom.",
       "Fil-kanal, iftaħ <strong>Dettalji</strong> → <strong>Awtomazzjonijiet</strong> biex tara x’inhu mwaqqaf għal dak il-kanal.",
       "L-issettjar tal-kolonni ta’ bord tal-proġett, il-kartella tad-dokumenti u l-issettjar tal-email ta’ kaxxa tal-posta joffru t-triggers li jappartjenu hemm: bidla fil-biljett, bidla fid-dokument u email riċevut."
@@ -33,7 +33,7 @@
   },
   "ticketTriggerStatus": {
     "title": "Status tal-iskattatur tal-biljett",
-    "text": "X ħamra ħdejn l-iskattatur fuq biljett assenjat tfisser li r-regola twaqqfet temporanjament jew tneħħiet mill-użu."
+    "text": "Sinjal aħmar × ħdejn trigger ta’ biljett assenjat ifisser li r-regola mhix attiva. L-istatus maġenbu juri għaliex."
   },
   "inboxReaders": {
     "title": "Qarrejja tal-inbox",
@@ -62,11 +62,12 @@
   "visibility": {
     "title": "Privat jew għat-tim kollu",
     "items": [
-      "Meta żżid trigger ma’ aġent kondiviż, <strong>Għal min hu</strong> jitolbok tagħżel <strong>Privat</strong> jew <strong>Għat-tim kollu</strong>. Skeda ġdida tibda bħala privata; webhook, avveniment jew trigger manwali jibda bħala tat-tim. Tista’ tbiddel l-għażla aktar tard fl-editur tat-trigger.",
+      "Agħżel il-viżibbiltà meta jidher il-kamp <strong>Għal min hu</strong>. Il-viżibbiltà tal-avvenimenti tal-katalgu u tal-webhooks ta’ Sentry hija fissa. Skeda ġdida tibda bħala <strong>privata</strong>; webhook, avveniment jew trigger manwali jibda bħala <strong>tat-tim</strong>. Tista’ tbiddel l-għażla aktar tard fl-editur tat-trigger.",
       "<strong>Privat</strong> — int biss tara t-trigger u int biss tista’ tbiddlu. Jaħdem f’ismek, għalhekk l-aġent jista’ juża l-fajls u l-kontijiet konnessi li għandek aċċess għalihom int.",
-      "<strong>Għat-tim kollu</strong> — kull min jista’ juża l-aġent jara t-trigger. Jaħdem bl-aċċess tal-aġent stess fit-tim, qatt bil-fajls personali tiegħek. Dan japplika għat-tħaddim awtomatiku. Meta tagħfas Ħaddem, jintużaw il-permessi ta’ aċċess tiegħek.",
-      "Kull lista ta’ triggers turi dawk tat-tim u dawk privati tiegħek. Ħadd ieħor ma jara trigger privat, lanqas sid tal-organizzazzjoni jew amministratur.",
-      "It-triggers tal-Assistent Personali huma dejjem privati. It-triggers <strong>Bidla fil-biljett</strong> u <strong>Bidla fid-dokument</strong> huma dejjem għat-tim kollu."
+      "<strong>Għat-tim kollu</strong> — jaħdem bl-aċċess tal-aġent stess fit-tim, qatt bil-fajls personali tiegħek. Dan japplika għat-tħaddim awtomatiku. Meta tagħfas <strong>Ħaddem</strong>, jintużaw il-permessi ta’ aċċess tiegħek.",
+      "Is-sidien u l-amministraturi tal-organizzazzjoni jaraw fil-listi t-triggers tat-tim li jistgħu jaċċessaw u t-triggers privati tagħhom stess. Ħadd ieħor ma jara trigger privat, lanqas sid tal-organizzazzjoni jew amministratur.",
+      "It-triggers tal-Assistent Personali huma dejjem privati. It-triggers <strong>Bidla fil-biljett</strong> u <strong>Bidla fid-dokument</strong> huma dejjem għat-tim kollu.",
+      "Meta tagħmel webhook ġeneriku privat, tinbidel iċ-ċavetta API tiegħu. Għal talbiet mhux iffirmati, issettja ċ-ċavetta l-ġdida fl-integrazzjoni li għandha tibgħat it-talbiet. Għal talbiet iffirmati, daħħal sigriet tal-iffirmar differenti meta tissejvja u ssettjah ukoll għand il-mittent."
     ]
   },
   "chat": {
@@ -83,8 +84,8 @@
       "<strong>Mexxi issa</strong> jibdieh minnufih. Agħfas isem it-trigger biex tiftaħ il-paġna tiegħu, fejn it-tmexxija tidher taħt <strong>Kunsinni reċenti</strong>.",
       "<strong>Ipawża</strong> iwaqqfu sakemm tagħfas <strong>Kompli</strong>. <strong>Editja</strong> ibiddlu. Meta twaqqaf temporanjament grillu tad-dokumenti, ir-reviżjonijiet fil-kju ma jibdewx. Meta skeda tasal fi tmiemha fil-ħin stabbilit, l-aħħar xogħol skedat xorta jista’ jsir.",
       "Skeda stabbilita biex tmexxi darba biss tmur taħt <strong>Lest</strong> meta jgħaddi l-ħin tagħha: linja waħda b’meta mexxiet u kif spiċċat. Agħfas il-linja biex tiftaħha. Biex terġa’ tmexxiha, agħfas <strong>Editja</strong> fuq il-paġna tagħha u agħtiha ħin ġdid; terġa’ tmur fost l-iskedi attivi.",
-      "Fit-tab <strong>Triggers</strong> ta’ aġent dejjem jidhru t-triggers li għadhom attivi kollha, fuq dawk lesti. Il-lista tal-lesti hija mqassma f’paġni; ibdel il-paġna fil-qiegħ. F’<strong>Awtomazzjonijiet</strong>, il-filtru <strong>Lest</strong> juri dawn għat-tim kollu.",
-      "Meta tħassar skattatur tal-biljetti, l-istorja tax-xogħol tinżamm. Wara li terġa’ tattiva l-iskattatur, iftaħ il-biljett diġà assenjat u agħżel Ħaddem issa maġenbu. Assenjazzjonijiet waqt il-pawża ma jibdewx ix-xogħol awtomatikament.",
+      "Fit-tab <strong>Triggers</strong> ta’ aġent dejjem jidhru t-triggers li għadhom attivi kollha, fuq dawk lesti. Il-lista tal-lesti hija mqassma f’paġni; ibdel il-paġna fil-qiegħ. F’<strong>Awtomazzjonijiet</strong>, il-filtru <strong>Lest</strong> juri t-triggers lesti li tista’ taċċessa.",
+      "Meta tħassar skattatur tal-biljetti, l-istorja tax-xogħol tinżamm. <strong>Waqqaf temporanjament</strong> it-triggers l-oħra li għandhom storja tal-kunsinni. Wara li terġa’ tattiva l-iskattatur, iftaħ il-biljett diġà assenjat u agħżel <strong>Ħaddem issa</strong> maġenbu. Assenjazzjonijiet waqt il-pawża ma jibdewx ix-xogħol awtomatikament.",
       "Meta skeda tieqaf waħedha, il-paġna tagħha tgħid għaliex u x’għandek tagħmel. <strong>Erġa’ awtorizza</strong> jerġa’ jibdiha wara li tkun issewwiet il-kawża."
     ]
   },
@@ -100,7 +101,7 @@
   "connectedSourceDoorways": "Jekk għandek aċċess għas-sors, iftħu mit-tab Triggers tal-aġent jew minn Started by fl-eżekuzzjoni.",
   "oneTimeStarts": {
     "title": "Bidu ta’ darba waħda",
-    "text": "Meta tibda kompitu jew fluss tax-xogħol installat, titniżżel konsenja ta’ darba waħda f’Amministrazzjoni → Awtomazzjonijiet. Iftaħ l-iskattatur manwali biex taraha. Ara l-eżekuzzjoni oriġinali għar-riżultat u għax-xogħol li bdiet. Messaġġ ordinarju fiċ-chat ma jeħtieġx skattatur."
+    "text": "Meta tibda kompitu jew fluss tax-xogħol installat, titniżżel konsenja ta’ darba waħda f’Amministrazzjoni → Awtomazzjonijiet. F’dak it-tim, ir-rekord tal-bidu jarah biss min beda l-eżekuzzjoni. Iftaħ l-iskattatur manwali biex taraha. Ara l-eżekuzzjoni oriġinali għar-riżultat u għax-xogħol li bdiet. Messaġġ ordinarju fiċ-chat ma jeħtieġx skattatur."
   },
   "subscriptions": {
     "title": "Irċievi l-aġġornamenti ta’ aġent bl-email",
@@ -117,7 +118,7 @@
       "<strong>Mitfi</strong> — xi ħadd ipawżah, jew skeda li tirrepeti għaddiet il-ħin ta’ <strong>Waqqaf wara</strong> tagħha.",
       "<strong>Lest</strong> — kienet stabbilita biex tmexxi darba u dak il-ħin għadda. Ma terġax taħdem sakemm ma tagħtiha ħin ġdid.",
       "<strong>Żball</strong> — waqfet tmexxi; il-paġna tagħha tgħid għaliex.",
-      "<strong>Jeħtieġ attenzjoni</strong> — ma tistax tibqa’ tipprova min tmexxi bħalu, pereżempju wara li nbidel l-idħol. Erġa’ awtorizzaha biex tkompli.",
+      "<strong>Jeħtieġ attenzjoni</strong> — Ma setgħetx tiġi vverifikata l-awtorizzazzjoni tat-trigger. Iftaħ it-trigger biex terġa’ tawtorizzah.",
       "<strong>Qed jaħdem</strong>, <strong>Irnexxa</strong>, <strong>Falla</strong>, <strong>Ikkanċellat</strong> — x’qed tagħmel l-aħħar tmexxija tagħha, jew kif spiċċat."
     ]
   },

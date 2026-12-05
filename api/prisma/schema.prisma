@@ -6278,6 +6278,8 @@ model AgentTrigger {
   scopeKind                String?                   @map("scope_kind")
   scopeRef                 String?                   @map("scope_ref") @db.Uuid
   scopeExclusive           Boolean                   @default(false) @map("scope_exclusive")
+  /// Database time of the last change to who may authorize an open event.
+  visibilityChangedAt      DateTime?                 @map("visibility_changed_at") @db.Timestamptz(6)
   createdAt                DateTime                  @default(now()) @map("created_at")
   updatedAt                DateTime                  @updatedAt @map("updated_at")
   agent                    Agent?                    @relation(fields: [agentId], references: [id], onDelete: Cascade)
@@ -6316,14 +6318,18 @@ model AgentTrigger {
 }
 
 model AgentTriggerDelivery {
+  /// Pins delivery history and retries to the original visibility authorization.
+  visibilityRevision       String?                    @map("visibility_revision") @db.Uuid
   /// Captured on first admission; retries always use the original rule generation.
-  launchRevision String @default("") @map("launch_revision")
+  launchRevision           String                     @default("") @map("launch_revision")
   id                       String                     @id @default(uuid()) @db.Uuid
   triggerId                String                     @map("trigger_id") @db.Uuid
   dedupeKey                String?                    @map("dedupe_key")
   status                   AgentTriggerDeliveryStatus @default(pending)
   source                   String?
   payload                  Json                       @default("{}")
+  /// Insert-time audience stamped by Postgres: team, a person ID, or null when unknown.
+  historyAudience          String?                    @map("history_audience")
   errorMessage             String?                    @map("error_message")
   deliveredAt              DateTime?                  @map("delivered_at")
   // Delivery retry/backoff (sp-webhook). A `failed` delivery with

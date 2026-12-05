@@ -168,7 +168,7 @@ export const configureEmailTrigger = async (
     const created = existing ? mapTriggerRecord(existing)
       : await createAgentTrigger(tx as unknown as typeof deps.prisma,
       agentId, { type: 'event', name: input.name, enabled: true, config, targetChannelId, targetThreadId }, {
-        authorUserId: viewer.userId, authorUoaIdentity: actor.actionContext.uoaIdentity,
+        actorContext: actor, authorUserId: viewer.userId, authorUoaIdentity: actor.actionContext.uoaIdentity,
         launchOrigin: capture.launchOrigin,
       })
     if (!created) throw unavailable()

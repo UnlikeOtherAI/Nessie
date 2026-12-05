@@ -1,6 +1,8 @@
 import { claimDueScheduledTriggers, finalizeScheduledTriggerClaim, deferScheduledTriggerClaim,
   deliveryOwnsScheduledOccurrence, settleDeliveryOwnedScheduledClaim, settleRecurringClaim } from './trigger-scheduler-claims.js'
 import type { HumanAuthorityAdmission } from '@nessie/runtime'
+import { triggerVisibilityRevision } from '@nessie/schemas'
+import { lockTriggerLaunchRevision, StaleTriggerLaunchError } from '@nessie/db'
 import type { PrismaClient } from '@prisma/client'
 import {
   emptySkipReferenceTime,
@@ -66,11 +68,9 @@ export const sweepDueScheduledTriggers = async (
       const workflowInstallation = relation?.workflowInstallation
 
       if (!workflowInstallation) {
-        await finalizeScheduledTriggerClaim(prisma, {
-          claimId: trigger.schedulerClaimId,
+        await finalizeScheduledTriggerClaim(prisma, trigger, {
           nextRunAt: trigger.nextRunAt,
           status: 'error',
-          triggerId: trigger.id,
         })
         continue
       }
@@ -91,16 +91,12 @@ export const sweepDueScheduledTriggers = async (
           },
         })
 
-        await finalizeScheduledTriggerClaim(prisma, {
-          claimId: trigger.schedulerClaimId,
-          ...settleRecurringClaim({
-            config: trigger.config,
-            from: trigger.nextRunAt,
-            now,
-            type: trigger.type,
-          }),
-          triggerId: trigger.id,
-        })
+        await finalizeScheduledTriggerClaim(prisma, trigger, settleRecurringClaim({
+          config: trigger.config,
+          from: trigger.nextRunAt,
+          now,
+          type: trigger.type,
+        }))
       } catch (error) {
         console.error(
           '[worker.trigger-sweep] workflow dispatch failed',
@@ -112,14 +108,7 @@ export const sweepDueScheduledTriggers = async (
         )
         const dedupeKey = `scheduled:${trigger.id}:${trigger.nextRunAt.toISOString()}`
         if (await deliveryOwnsScheduledOccurrence(prisma, { dedupeKey, triggerId: trigger.id })) {
-          await settleDeliveryOwnedScheduledClaim(prisma, {
-            claimId: trigger.schedulerClaimId,
-            config: trigger.config,
-            from: trigger.nextRunAt,
-            now,
-            triggerId: trigger.id,
-            type: trigger.type,
-          })
+          await settleDeliveryOwnedScheduledClaim(prisma, trigger, now)
         } else {
           await deferScheduledTriggerClaim(prisma, {
             claimId: trigger.schedulerClaimId,
@@ -143,18 +132,12 @@ export const sweepDueScheduledTriggers = async (
           launchRevision: trigger.launchRevision,
           dedupeKey,
           detail: 'its saved agent or target channel is missing',
+          config: trigger.config,
           payload,
           source: 'scheduler',
           triggerId: trigger.id,
         })
-        await settleDeliveryOwnedScheduledClaim(prisma, {
-          claimId: trigger.schedulerClaimId,
-          config: trigger.config,
-          from: trigger.nextRunAt,
-          now,
-          triggerId: trigger.id,
-          type: trigger.type,
-        })
+        await settleDeliveryOwnedScheduledClaim(prisma, trigger, now)
         continue
       }
 
@@ -163,18 +146,12 @@ export const sweepDueScheduledTriggers = async (
           launchRevision: trigger.launchRevision,
           dedupeKey,
           detail: 'its saved agent no longer exists',
+          config: trigger.config,
           payload,
           source: 'scheduler',
           triggerId: trigger.id,
         })
-        await settleDeliveryOwnedScheduledClaim(prisma, {
-          claimId: trigger.schedulerClaimId,
-          config: trigger.config,
-          from: trigger.nextRunAt,
-          now,
-          triggerId: trigger.id,
-          type: trigger.type,
-        })
+        await settleDeliveryOwnedScheduledClaim(prisma, trigger, now)
         continue
       }
 
@@ -205,14 +182,7 @@ export const sweepDueScheduledTriggers = async (
         },
       })
       if (preflight === 'handled') {
-        await settleDeliveryOwnedScheduledClaim(prisma, {
-          claimId: trigger.schedulerClaimId,
-          config: trigger.config,
-          from: trigger.nextRunAt,
-          now,
-          triggerId: trigger.id,
-          type: trigger.type,
-        })
+        await settleDeliveryOwnedScheduledClaim(prisma, trigger, now)
         continue
       }
 
@@ -237,29 +207,29 @@ export const sweepDueScheduledTriggers = async (
           threadId: targetThreadId,
         }))
       ) {
-        await recordEmptyFireSkip(prisma, {
-          dedupeKey,
-          payload: {
-            reason: 'empty_work_source',
-            scheduledFor: trigger.nextRunAt.toISOString(),
-          },
-          source: 'scheduler',
-          triggerId: trigger.id,
+        await prisma.$transaction(async tx => {
+          await lockTriggerLaunchRevision(tx, trigger.id, trigger.launchRevision)
+          if (!await tx.agentTrigger.count({ where: { id: trigger.id, schedulerClaimId: trigger.schedulerClaimId,
+            nextRunAt: trigger.nextRunAt } })) throw new StaleTriggerLaunchError()
+          await recordEmptyFireSkip(tx, {
+            dedupeKey,
+            launchRevision: trigger.launchRevision,
+            visibilityRevision: triggerVisibilityRevision(trigger.config) ?? null,
+            payload: { reason: 'empty_work_source', scheduledFor: trigger.nextRunAt.toISOString() },
+            source: 'scheduler',
+            triggerId: trigger.id,
+          })
         })
-        await finalizeScheduledTriggerClaim(prisma, {
-          claimId: trigger.schedulerClaimId,
-          ...settleRecurringClaim({
-            config: trigger.config,
-            from: trigger.nextRunAt,
-            now,
-            type: trigger.type,
-          }),
-          triggerId: trigger.id,
-        })
+        await finalizeScheduledTriggerClaim(prisma, trigger, settleRecurringClaim({
+          config: trigger.config,
+          from: trigger.nextRunAt,
+          now,
+          type: trigger.type,
+        }))
         continue
       }
 
-      await queueTriggerRun(prisma, {
+      const outcome = await queueTriggerRun(prisma, {
         humanAuthorityAdmission: input.humanAuthorityAdmission,
         admissionPolicy: 'scheduled_fail_closed',
         dedupeKey,
@@ -270,6 +240,7 @@ export const sweepDueScheduledTriggers = async (
           agentId,
           config: trigger.config,
           id: trigger.id,
+          schedulerClaim: { id: trigger.schedulerClaimId, nextRunAt: trigger.nextRunAt },
           targetChannelId,
           targetThreadId,
           launchRevision: trigger.launchRevision,
@@ -277,17 +248,13 @@ export const sweepDueScheduledTriggers = async (
         },
       })
 
-      await finalizeScheduledTriggerClaim(prisma, {
-        claimId: trigger.schedulerClaimId,
-        ...settleRecurringClaim({
-          config: trigger.config,
-          from: trigger.nextRunAt,
-          now,
-          type: trigger.type,
-        }),
-        triggerId: trigger.id,
-      })
+      await finalizeScheduledTriggerClaim(prisma, trigger, outcome === 'scope_changed' ? undefined
+        : settleRecurringClaim({ config: trigger.config, from: trigger.nextRunAt, now, type: trigger.type }))
     } catch (error) {
+      if (error instanceof StaleTriggerLaunchError) {
+        await finalizeScheduledTriggerClaim(prisma, trigger)
+        continue
+      }
       // Never silently. A bare `catch {}` here meant a trigger that threw
       // before its delivery row existed retried every 60s forever with no log,
       // no delivery, and no counter — invisible by construction. A classified
@@ -303,14 +270,7 @@ export const sweepDueScheduledTriggers = async (
         error,
       )
       if (await deliveryOwnsScheduledOccurrence(prisma, { dedupeKey, triggerId: trigger.id })) {
-        await settleDeliveryOwnedScheduledClaim(prisma, {
-          claimId: trigger.schedulerClaimId,
-          config: trigger.config,
-          from: trigger.nextRunAt,
-          now,
-          triggerId: trigger.id,
-          type: trigger.type,
-        })
+        await settleDeliveryOwnedScheduledClaim(prisma, trigger, now)
       } else {
         await deferScheduledTriggerClaim(prisma, {
           claimId: trigger.schedulerClaimId,

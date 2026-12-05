@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict'
-import test from 'node:test'
+import { randomUUID } from 'node:crypto'
+import test, { type TestContext } from 'node:test'
+import { PrismaClient } from '@prisma/client'
+import { verifyAuditChain, writeAuditEntry } from '@nessie/db'
 
 import { registerAuditLogRoutes } from '../src/routes/audit-log.js'
 import { csvCell } from '../src/services/audit-export.js'
@@ -57,10 +60,42 @@ const seed = (store: TenantStore) => {
 
 const csvLines = (body: string) => body.split('\r\n').filter((line) => line.length > 0)
 
-test('the export is the caller organisation’s trail as CSV, with a header row', async () => {
-  const store = new TenantStore()
-  seed(store)
-  const app = makeApp(registerAuditLogRoutes, store, localOwner())
+const databaseTest = process.env.DATABASE_URL ? test : test.skip
+const auditDatabase = async (t: TestContext) => {
+  const prisma = new PrismaClient()
+  const organizationId = randomUUID()
+  const otherOrganizationId = randomUUID()
+  const teamId = randomUUID()
+  const app = makeApp((server, deps) => registerAuditLogRoutes(server, { ...deps, prisma }),
+    new TenantStore(), actorContext({ organizationId, projectId: IDS.projectA,
+      roles: ['owner'], teamId, userId: IDS.userA }))
+  t.after(async () => {
+    await app.close()
+    await prisma.organization.deleteMany({ where: { id: { in: [organizationId, otherOrganizationId] } } })
+    await prisma.$disconnect()
+  })
+  await prisma.organization.createMany({ data: [organizationId, otherOrganizationId]
+    .map(id => ({ id, name: `Audit ${id}` })) })
+  return { app, prisma, organizationId, otherOrganizationId, teamId }
+}
+
+const seedDatabase = async (t: TestContext) => {
+  const context = await auditDatabase(t)
+  const common = { actorType: 'user' as const, actorId: IDS.userA, resourceType: 'agent', outcome: 'success' as const,
+    action: 'agent.created', requestId: randomUUID(), organizationId: context.organizationId }
+  const visible = await context.prisma.auditLog.create({ data: common })
+  const legacy = await context.prisma.auditLog.create({ data: { ...common,
+    metadata: { nested: [{ password: 'old fixture value' }] } } })
+  const foreign = await context.prisma.auditLog.create({
+    data: { ...common, organizationId: context.otherOrganizationId },
+  })
+  await context.prisma.auditLog.create({ data: { ...common, action: 'channel.deleted', outcome: 'denied',
+    reason: '=HYPERLINK("https://evil.test","click")' } })
+  return { ...context, visible, legacy, foreign }
+}
+
+databaseTest('the export is the caller organisation’s trail as CSV, with a header row', async (t) => {
+  const { app, visible, legacy, foreign } = await seedDatabase(t)
 
   const res = await app.inject({ method: 'GET', url: '/api/audit-log/export' })
   assert.equal(res.statusCode, 200)
@@ -79,33 +114,87 @@ test('the export is the caller organisation’s trail as CSV, with a header row'
   const ids = rows.map((row) => row.split(',').at(-1))
   // The export's own record is written before the file streams, so it is in
   // the file too — the trail says who took it, including to whoever reads it.
-  assert.ok(ids.includes('10000000-0000-4000-8000-000000000001'))
-  assert.ok(ids.includes('10000000-0000-4000-8000-000000000003'))
-  assert.equal(ids.includes('10000000-0000-4000-8000-000000000004'), false)
-  await app.close()
+  assert.ok(ids.includes(visible.id))
+  assert.ok(ids.includes(legacy.id))
+  assert.equal(ids.includes(foreign.id), false)
 })
 
-test('the export applies the list’s filters', async () => {
-  const store = new TenantStore()
-  seed(store)
-  const app = makeApp(registerAuditLogRoutes, store, localOwner())
+databaseTest('the export applies the list’s filters', async (t) => {
+  const { app } = await seedDatabase(t)
 
   const res = await app.inject({ method: 'GET', url: '/api/audit-log/export?outcome=denied' })
   assert.equal(res.statusCode, 200)
   const [, ...rows] = csvLines(res.body)
   assert.equal(rows.length, 1)
   assert.match(rows[0] ?? '', /,channel\.deleted,denied,/)
-  await app.close()
 })
 
-test('a cell a spreadsheet would run is written as text', async () => {
-  const store = new TenantStore()
-  seed(store)
-  const app = makeApp(registerAuditLogRoutes, store, localOwner())
+databaseTest('a cell a spreadsheet would run is written as text', async (t) => {
+  const { app } = await seedDatabase(t)
 
   const res = await app.inject({ method: 'GET', url: '/api/audit-log/export?outcome=denied' })
   assert.ok(res.body.includes('"\'=HYPERLINK(""https://evil.test"",""click"")"'))
-  await app.close()
+})
+
+databaseTest('team audit list, detail, summary and CSV hide private trigger rows while the full chain verifies', async (t) => {
+  const { app, prisma, organizationId, teamId } = await auditDatabase(t)
+  const agent = await prisma.agent.create({ data: { organizationId, name: `Audit agent ${organizationId}` } })
+  const trigger = async (config: { createdByUserId?: string } = {}) => prisma.agentTrigger.create({
+    data: { agentId: agent.id, type: 'scheduled', config },
+  })
+  const shared = await trigger()
+  const owned = await trigger({ createdByUserId: IDS.userA })
+  const promoted = await trigger()
+  const archived = await trigger()
+  const sentry = await prisma.agentTrigger.create({ data: { agentId: agent.id, type: 'webhook',
+    config: { createdByUserId: IDS.userA, sentry: { organizationSlug: 'audit-fixture' } } } })
+  const record = async (resourceId: string, action: string, metadata?: Record<string, string>) => {
+    const requestId = randomUUID()
+    await writeAuditEntry(prisma, { organizationId, teamId, actorType: 'user', actorId: IDS.userA,
+      resourceType: 'agent_trigger', resourceId, action, outcome: 'success', requestId, metadata })
+    return prisma.auditLog.findFirstOrThrow({ where: { organizationId, requestId } })
+  }
+  const sharedLegacy = await record(shared.id, 'trigger.paused')
+  const ownedLegacy = await record(owned.id, 'trigger.paused')
+  const ownedFormerlyTeam = await record(owned.id, 'trigger.created', { visibility: 'team' })
+  const promotedLegacy = await record(promoted.id, 'trigger.paused')
+  const transition = await record(promoted.id, 'trigger.updated', { visibility: 'team', triggerAuditVisibility: 'private' })
+  const promotedTeam = await record(promoted.id, 'trigger.updated', { triggerAuditVisibility: 'team' })
+  const archivedTeam = await record(archived.id, 'trigger.created', { visibility: 'team' })
+  const archivedDeletion = await record(archived.id, 'trigger.deleted')
+  const archivedUnknown = await record(randomUUID(), 'trigger.deleted')
+  const sentryLegacy = await record(sentry.id, 'trigger.paused')
+  await prisma.agentTrigger.delete({ where: { id: archived.id } })
+
+  const visible = [sharedLegacy, promotedTeam, archivedTeam, archivedDeletion, sentryLegacy]
+  const hidden = [ownedLegacy, ownedFormerlyTeam, promotedLegacy, transition, archivedUnknown]
+  const list = await app.inject('/api/audit-log?resourceType=agent_trigger')
+  assert.equal(list.statusCode, 200)
+  const page = list.json() as { data: Array<{ id: string }>; meta: { total: number } }
+  assert.equal(page.meta.total, visible.length)
+  assert.deepEqual(new Set(page.data.map(row => row.id)), new Set(visible.map(row => row.id)))
+  const firstPage = (await app.inject('/api/audit-log?resourceType=agent_trigger&limit=2')).json()
+  const nextPage = (await app.inject(`/api/audit-log?resourceType=agent_trigger&limit=2&cursor=${
+    encodeURIComponent(firstPage.meta.nextCursor)}`)).json()
+  assert.deepEqual([...firstPage.data, ...nextPage.data].map(row => row.id), page.data.slice(0, 4).map(row => row.id))
+  const summary = await app.inject('/api/audit-log/summary?groupBy=resourceType')
+  assert.deepEqual(summary.json().data.entries, [{ key: 'agent_trigger', count: visible.length }])
+
+  const csv = await app.inject('/api/audit-log/export?resourceType=agent_trigger')
+  assert.equal(csv.statusCode, 200)
+  for (const entry of visible) {
+    assert.equal((await app.inject(`/api/audit-log/${entry.id}`)).statusCode, 200)
+    assert.ok(csv.body.includes(entry.id))
+  }
+  for (const entry of hidden) {
+    assert.equal((await app.inject(`/api/audit-log/${entry.id}`)).statusCode, 404)
+    assert.equal(csv.body.includes(entry.id), false)
+  }
+  const chain = await verifyAuditChain(prisma, organizationId)
+  assert.equal(chain.valid, true)
+  assert.equal(chain.checkedCount, visible.length + hidden.length + 1, 'the CSV export itself is also audited')
+  assert.equal(await prisma.auditLog.count({ where: { organizationId, resourceType: 'agent_trigger' } }),
+    visible.length + hidden.length)
 })
 
 test('taking an export is recorded, with the filters it was taken with', async () => {

@@ -34,6 +34,7 @@ export const recordDeliveryFailure = async (
     launchRevision?: string
     existingDeliveryId?: string
     retryLeaseUntil?: Date
+    visibilityRevision?: string | null
     payload: Prisma.InputJsonValue
     retryCount: number
     preserveRetryBudget?: boolean
@@ -43,7 +44,7 @@ export const recordDeliveryFailure = async (
     source: string
     triggerId: string
   },
-): Promise<void> => {
+): Promise<boolean> => {
   const nextRetryCount = input.retryCount + (input.preserveRetryBudget ? 0 : 1)
   // `>=`, not `>`: the poller selects `retryCount < MAX_DELIVERY_RETRIES`, so a
   // row that lands on exactly MAX kept a due `nextRetryAt` it would never be
@@ -62,11 +63,12 @@ export const recordDeliveryFailure = async (
   const errorMessage = errorMessageOf(input.error)
 
   if (input.existingDeliveryId) {
-    await prisma.agentTriggerDelivery.updateMany({
+    const updated = await prisma.agentTriggerDelivery.updateMany({
       // A retry can lose its lease race to a successful delivery. Never turn
       // that already-settled occurrence back into a failure.
-      where: { id: input.existingDeliveryId, status: 'failed', nextRetryAt: input.retryLeaseUntil,
-        launchRevision: input.launchRevision },
+      where: { id: input.existingDeliveryId, triggerId: input.triggerId, status: 'failed',
+        nextRetryAt: input.retryLeaseUntil, launchRevision: input.launchRevision,
+        visibilityRevision: input.visibilityRevision },
       data: {
         status: 'failed',
         errorMessage,
@@ -74,13 +76,14 @@ export const recordDeliveryFailure = async (
         nextRetryAt,
       },
     })
-    return
+    return updated.count > 0
   }
 
   try {
     await prisma.agentTriggerDelivery.create({
       data: {
         launchRevision: input.launchRevision,
+        visibilityRevision: input.visibilityRevision,
         triggerId: input.triggerId,
         dedupeKey: input.dedupeKey,
         payload: input.payload,
@@ -91,10 +94,12 @@ export const recordDeliveryFailure = async (
         nextRetryAt,
       },
     })
+    return true
   } catch (error) {
     // A concurrent dispatch already owns this deduplicated occurrence.
     if (!input.dedupeKey || !(error instanceof Prisma.PrismaClientKnownRequestError)
       || error.code !== 'P2002') throw error
+    return false
   }
 }
 
@@ -105,6 +110,7 @@ type RetryReattempt = (
     payload: unknown
     reuseDeliveryId: string
     retryLeaseUntil: Date
+    visibilityRevision: string | null
     retryCount: number
     source: string
     triggerId: string
@@ -140,6 +146,7 @@ export const retryFailedTriggerDeliveries = async (
   // failure overwrites the lease with real backoff, and a success takes the row
   // out of `failed`, which the poller filters on anyway.
   const due = await prisma.$queryRaw<Array<{
+    visibilityRevision: string | null
     dedupeKey: string | null
     id: string
     payload: unknown
@@ -167,6 +174,7 @@ export const retryFailedTriggerDeliveries = async (
       FROM due, "agent_triggers" AS t
       WHERE d."id" = due."id" AND t."id" = d."trigger_id"
       RETURNING
+        d."visibility_revision" AS "visibilityRevision",
         d."dedupe_key" AS "dedupeKey",
         d."id",
         d."payload",
@@ -185,6 +193,7 @@ export const retryFailedTriggerDeliveries = async (
         payload: delivery.payload,
         reuseDeliveryId: delivery.id,
         retryLeaseUntil: delivery.retryLeaseUntil,
+        visibilityRevision: delivery.visibilityRevision,
         retryCount: delivery.retryCount,
         source: delivery.source ?? 'webhook',
         triggerId: delivery.triggerId,

@@ -1,6 +1,8 @@
-import { projectInTeamWhere } from '@nessie/db'
+import { projectInTeamWhere, resolveChannelOwningTeamId } from '@nessie/db'
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { extractTriggerEffectiveUserId, extractTriggerLaunchOrigin, isJsonRecord, type HumanAuthorityAdmission } from '@nessie/runtime'
+import { createUoaHumanAdmission, extractTriggerEffectiveUserId, extractTriggerLaunchOrigin, isJsonRecord,
+  type HumanAuthorityAdmission } from '@nessie/runtime'
+import { HumanAuthorizationOriginSchema, type HumanAuthorizationOrigin } from '@nessie/schemas'
 import type { AgentTriggerType } from '../contracts/triggers.js'
 import { SCHEDULER_TRIGGER_TYPES } from './trigger-shared.js'
 
@@ -13,6 +15,42 @@ export class TriggerResumeError extends Error {
   }
 }
 
+const prepareTeamPayer = async (
+  prisma: PrismaClient,
+  payer: HumanAuthorizationOrigin,
+  input: { organizationId: string; channelId: string; agentTeamId: string | null | undefined; hosted: boolean },
+  admission?: HumanAuthorityAdmission,
+): Promise<(tx: Prisma.TransactionClient) => Promise<void>> => {
+  const { organizationId, teamId, userId, uoaIdentity } = payer
+  if (organizationId !== input.organizationId || (input.agentTeamId != null && input.agentTeamId !== teamId)) {
+    throw new TriggerResumeError('Restore this schedule\'s original team and target before resuming.')
+  }
+  if (input.hosted && (!admission || !uoaIdentity)) throw new TriggerResumeError('Reauthorize the saved trigger grant.')
+  if (!input.hosted && uoaIdentity) throw new TriggerResumeError('Repair the saved organization binding.')
+  const authority = admission ?? createUoaHumanAdmission(prisma)
+  const { receipt, decision } = await authority.prepare(payer, { fresh: true })
+  if (decision.status === 'unavailable') throw new TriggerResumeError('Could not reach the identity provider. Try again.', 503)
+  if (!receipt || decision.status !== 'allowed') {
+    throw new TriggerResumeError('Could not verify the person who armed this schedule.')
+  }
+  return async tx => {
+    const live = await authority.consume(tx, payer, receipt)
+    if (live.status === 'unavailable' || live.status === 'expired') {
+      throw new TriggerResumeError('Could not confirm the saved grant. Try again.', 503)
+    }
+    if (live.status !== 'allowed' || live.entitlements.userId !== userId
+      || live.entitlements.organizationId !== organizationId
+      || (input.hosted
+        ? live.entitlements.kind !== 'uoa' || !live.entitlements.teamIds.includes(teamId)
+        : live.entitlements.kind !== 'local' || !await tx.teamMember.count({ where: { teamId, userId } }))) {
+      throw new TriggerResumeError('Restore team access for the person who armed this schedule before resuming.')
+    }
+    if (await resolveChannelOwningTeamId(tx, { organizationId, channelId: input.channelId }) !== teamId) {
+      throw new TriggerResumeError('Restore this schedule\'s original team and target before resuming.')
+    }
+  }
+}
+
 export const prepareTriggerResume = async (
   prisma: PrismaClient,
   input: {
@@ -20,6 +58,7 @@ export const prepareTriggerResume = async (
       agentKind: 'personal_assistant' | 'shared'
       id: string
       organizationId: string | null
+      teamId?: string | null
     } | null
     config: unknown
     healthReason: string | null
@@ -63,9 +102,18 @@ export const prepareTriggerResume = async (
     where: { id: input.organizationId }, select: { externalOrgId: true },
   })
   if (!userId || !origin) {
-    const schedulerRequiresOrigin =
-      SCHEDULER_TRIGGER_TYPES.includes(input.type)
-      && config?.['createdViaTool'] !== true
+    const isSchedule = SCHEDULER_TRIGGER_TYPES.includes(input.type)
+    const payer = HumanAuthorizationOriginSchema.safeParse(config?.['authorizerOrigin'])
+    if (isSchedule && !hasSavedUser && !hasLaunchOrigin && payer.success) {
+      if (input.agent.organizationId !== input.organizationId) {
+        throw new TriggerResumeError('Restore this schedule\'s original team and target before resuming.')
+      }
+      return prepareTeamPayer(prisma, payer.data, {
+        organizationId: input.organizationId, channelId: input.targetChannelId,
+        agentTeamId: input.agent.teamId, hosted: Boolean(organization.externalOrgId),
+      }, admission)
+    }
+    const schedulerRequiresOrigin = isSchedule && config?.['createdViaTool'] !== true
     if (
       organization.externalOrgId || hasSavedUser
       || hasLaunchOrigin
@@ -89,6 +137,12 @@ export const prepareTriggerResume = async (
     throw new TriggerResumeError('Repair this schedule\'s saved launch identity before resuming it.')
   }
 
+  const checkSavedProject = async (tx: Prisma.TransactionClient) => {
+    if (origin.projectId && !await tx.project.count({ where: {
+      id: origin.projectId, organizationId: origin.organizationId, deletedAt: null,
+      ...projectInTeamWhere(origin.teamId),
+    } })) throw new TriggerResumeError('Restore the saved project before resuming.')
+  }
   if (organization.externalOrgId) {
     if (!admission || !origin.uoaIdentity) throw new TriggerResumeError('Reauthorize the saved trigger grant.')
     const { receipt, decision } = await admission.prepare(origin, { fresh: true })
@@ -105,10 +159,7 @@ export const prepareTriggerResume = async (
         || !live.entitlements.teamIds.includes(origin.teamId)) {
         throw new TriggerResumeError('The original trigger grant is no longer active.')
       }
-      if (origin.projectId && !await tx.project.count({ where: {
-        id: origin.projectId, organizationId: origin.organizationId, deletedAt: null,
-        ...projectInTeamWhere(origin.teamId),
-      } })) throw new TriggerResumeError('Restore the saved project before resuming.')
+      await checkSavedProject(tx)
       if (!await tx.channelMember.count({ where: { channelId, userId } })) {
         throw new TriggerResumeError('Add the person back to the target channel before resuming.')
       }
@@ -132,7 +183,6 @@ export const prepareTriggerResume = async (
       ? prisma.team.findFirst({
           where: {
             id: origin.teamId,
-            ...(origin.projectId ? { projectId: origin.projectId } : {}),
             members: { some: { userId } },
             project: { organizationId: input.organizationId },
           },
@@ -149,4 +199,5 @@ export const prepareTriggerResume = async (
   if (!channelMember) {
     throw new TriggerResumeError('Add the person back to the target channel before resuming.')
   }
+  return checkSavedProject
 }

@@ -1,5 +1,5 @@
 import type { HumanAuthorityAdmission } from '@nessie/runtime'
-import { readSentryWebhookSettings } from '@nessie/schemas'
+import { readSentryWebhookSettings, triggerVisibilityRevision } from '@nessie/schemas'
 import { dispatchSentryWebhook } from './sentry-webhook.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
 
@@ -85,13 +85,14 @@ const WEBHOOK_SOURCE = 'webhook'
  */
 const recordWebhookFireSkip = async (
   prisma: PrismaClient,
-  input: { dedupeKey: string; launchRevision?: string; payload: unknown; triggerId: string },
+  input: TriggerWebhookDispatchJobPayload,
   reason: TriggerFireSkipReason,
 ): Promise<void> => {
   try {
     await prisma.agentTriggerDelivery.create({
       data: {
         dedupeKey: input.dedupeKey,
+        visibilityRevision: input.visibilityRevision,
         launchRevision: input.launchRevision,
         // Named on the row an operator reads, so "nothing ran" is diagnosable
         // without correlating a queue job that succeeded.
@@ -158,7 +159,7 @@ export const dispatchWebhookTrigger = async (
   const skipped: TriggerFireSkipRecorder = (reason) =>
     recordWebhookFireSkip(
       prisma,
-      { dedupeKey, launchRevision: input.launchRevision, payload: input.payload, triggerId: input.triggerId },
+      { ...input, dedupeKey, payload: reason === 'trigger_authority_changed' ? {} : input.payload },
       reason,
     )
 
@@ -166,6 +167,12 @@ export const dispatchWebhookTrigger = async (
     // Deleted between the ack and the claim: the cascade took its deliveries, so
     // there is nowhere to write. See the header — the trigger's own 404 is the
     // answer here.
+    return
+  }
+
+  if (input.visibilityRevision !== triggerVisibilityRevision(trigger.config)) {
+    // The new audience can see the delivery ledger. The body was accepted under the old authority.
+    await skipped('trigger_authority_changed')
     return
   }
 
@@ -199,18 +206,21 @@ export const dispatchWebhookTrigger = async (
 
   if (readSentryWebhookSettings(trigger.config)) {
     try {
-      await dispatchSentryWebhook(prisma, input, { ...trigger, id: input.triggerId,
+      const outcome = await dispatchSentryWebhook(prisma, input, { ...trigger, id: input.triggerId,
         agentId: trigger.agentId, agent: trigger.agent, targetChannelId: trigger.targetChannelId,
-        targetThreadId: trigger.targetThreadId }, humanAuthorityAdmission)
+        targetThreadId: trigger.targetThreadId }, humanAuthorityAdmission, retry)
+      if (outcome === 'scope_changed') await skipped('trigger_authority_changed')
     } catch (error) {
-      await recordTriggerRunFailure(prisma, { dedupeKey, error, payload: normalizePayload(input.payload),
-        retry, launchRevision: trigger.launchRevision, source: WEBHOOK_SOURCE, triggerId: input.triggerId })
+      await recordTriggerRunFailure(prisma, {
+        dedupeKey, error, config: trigger.config, payload: normalizePayload(input.payload),
+        retry, launchRevision: trigger.launchRevision, source: WEBHOOK_SOURCE, triggerId: input.triggerId,
+      })
       throw error
     }
     return
   }
 
-  await queueTriggerRun(prisma, {
+  const outcome = await queueTriggerRun(prisma, {
     humanAuthorityAdmission,
     dedupeKey,
     onSkipped: skipped,
@@ -231,4 +241,5 @@ export const dispatchWebhookTrigger = async (
       type: trigger.type,
     },
   })
+  if (outcome === 'scope_changed') await skipped('trigger_authority_changed')
 }
