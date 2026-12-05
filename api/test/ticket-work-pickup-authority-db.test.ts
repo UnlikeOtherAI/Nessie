@@ -155,7 +155,8 @@ databaseTest('bound board entry assigns the pickup agent only for an admitted hu
     const assignments = await prisma.taskEvent.findMany({ where: { taskId, eventType: 'assigned',
       payload: { path: ['reason'], equals: 'assign_on_pickup' } }, select: { payload: true } })
     assert.deepEqual(assignments, assigneeAgentId === agent.id ? [{ payload: { origin: { kind: 'system' }, assigneeUserId: null,
-      assigneeAgentId: agent.id, reason: 'assign_on_pickup', triggerId: trigger.id } }] : [])
+      assigneeAgentId: agent.id, reason: 'assign_on_pickup', triggerId: trigger.id,
+      assignmentRevision: 1, assignmentTriggerIds: [] } }] : [])
   }
 
   await t.test('dragging from Review to In progress', async () => {

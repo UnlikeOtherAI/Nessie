@@ -29,7 +29,7 @@ import {
 import { questionsInTicketStatus, type CodingWaitTiming } from './coding-session-wait.js'
 import type { ExecutorCodingSessions } from './executor-coding-sessions.js'
 import { localTicketSessions, unconfirmedSession, type TicketSession } from './local-ticket-coding-sessions.js'
-import { deliveryReceipt, invalidateReview, type DeliveryObservation, type DeliveryResult } from './ticket-work-delivery.js'
+import { prepareTicketDeliveryReview, type DeliveryObservation, type DeliveryResult } from './ticket-work-delivery.js'
 import { ticketWorkReviewTitle, type TicketWorkCodingScope } from './ticket-work-coding-scope.js'
 export { loadTicketWorkCodingScopes, ticketWorkReviewTitle, type TicketWorkCodingScope } from './ticket-work-coding-scope.js'
 import { writeTicketWorkCodingAudit } from './ticket-work-coding-audit.js'
@@ -46,8 +46,8 @@ import type { AgenticToolResult } from './tools.js'
  * A ticket holds at most two live sessions on a computer: the implementing
  * one, and one independent review session (`role: "reviewer"`) that reviews
  * its pull request, each with its own choice of Claude Code or Codex, model
- * and effort. A tool call without a sessionId names one of them by role â€” the
- * implementer unless it says otherwise â€” so it is never ambiguous. The
+ * and effort. A tool call without a sessionId names one of them by role — the
+ * implementer unless it says otherwise — so it is never ambiguous. The
  * wrapper records starts with their role and observations, and derives review
  * targets from the ticket's recorded pull request. Session results wake the
  * existing work thread; observations withdraw already-seen wakes. Terminal
@@ -71,8 +71,8 @@ const LEAVE_ID_OUT = 'Leave sessionId out for this ticket\'s implementing sessio
   + 'review session.'
 
 const TICKET_DESCRIPTIONS: Partial<Record<CodingSessionToolName, string>> = {
-  coding_session_list: 'List what this ticket may use on this computer â€” its coding agents, the models and efforts '
-    + 'each takes, and its folders â€” and this ticket\'s own coding sessions with their roles.',
+  coding_session_list: 'List what this ticket may use on this computer — its coding agents, the models and efforts '
+    + 'each takes, and its folders — and this ticket\'s own coding sessions with their roles.',
   coding_session_review: 'Read what one of this ticket\'s sessions changed and its pull request, from git on the '
     + 'machine. Run it to record the pull request link on the ticket. ' + LEAVE_ID_OUT,
   coding_session_send: 'Give a coding session new information or a correction, then end your turn. Send the review '
@@ -194,7 +194,7 @@ const refusal = (args: Record<string, unknown>, output: string): AgenticToolResu
 /**
  * The ticket's sessions as the record and the machine's last report hold
  * them, each with its role: a start whose answer was lost is taken back onto
- * the record here, by its forced title under the ticket's own owner key â€”
+ * the record here, by its forced title under the ticket's own owner key —
  * the ticket's title for the implementer, `ticketWorkReviewTitle` for the
  * reviewer. Live is `liveTicketWorkSessions`'s rule.
  */
@@ -220,8 +220,8 @@ const ticketSessions = async (
   for (const session of reported) {
     const role = session.title === scope.title ? 'implementer'
       : session.title === ticketWorkReviewTitle(scope.title) ? 'reviewer' : null
-    // A lost start has no origin. One with an origin was recorded and then let go â€” closed by the
-    // agent, released when the work left, or closed in the heartbeat intake (T5) â€” and stays out.
+    // A lost start has no origin. One with an origin was recorded and then let go — closed by the
+    // agent, released when the work left, or closed in the heartbeat intake (T5) — and stays out.
     if (!recorded.includes(session.sessionId) && !origins[session.sessionId] && role && session.status !== 'closed') {
       const live = await appendTicketWorkSession(prisma, {
         executorId: scope.executorId, agentId: scope.agentId,
@@ -356,30 +356,6 @@ const roleOf = (args: Record<string, unknown>): TicketWorkSessionRole | null => 
 
 const ROLE_REFUSAL = 'role is implementer (the default) or reviewer.'
 
-/** Invalidate the previous decision before dispatching a new review, including a replacement session. */
-const newReviewPrompt = (
-  prisma: PrismaClient, scope: TicketWorkCodingScope, sessionId?: string,
-) => prisma.$transaction(async tx => {
-  await tx.$queryRaw`SELECT id FROM agent_ticket_work WHERE id = ${scope.workId}::uuid FOR UPDATE`
-  const work = await tx.agentTicketWork.findFirst({ where: { id: scope.workId, status: 'active', agentId: scope.agentId,
-    taskId: scope.taskId, organizationId: scope.organizationId },
-    select: { deliveryReceipt: true, pullRequestUrl: true } })
-  const receipt = deliveryReceipt.parse(work?.deliveryReceipt ?? {})
-  if (!work?.pullRequestUrl || !receipt.generation) return null
-  invalidateReview(receipt)
-  if (sessionId) receipt.reviewSessionId = sessionId
-  await tx.agentTicketWork.update({ where: { id: scope.workId }, data: { deliveryReceipt: receipt } })
-  const prior = Object.keys(receipt.openFindings ?? {})
-  const findings = prior.length
-    ? ' Recheck the findings from these session:turn references: ' + prior.join(', ')
-      + '. Ask the CTO for the findings if their details are missing. Approving confirms you verified each fix. '
-    : ' '
-  const prompt = `Review ${work.pullRequestUrl} and all outstanding findings from prior reviews.` + findings
-    + 'Inspect the current head and the fixes yourself. Report all remaining findings. If all are resolved, reply exactly '
-    + `APPROVED ${work.pullRequestUrl} <full reviewed head SHA> ${receipt.reviewKey}`
-  return { key: receipt.reviewKey, prompt }
-})
-
 /** A start's own rules: one live session per role, an offered agent, an allowed root. */
 const startRefusal = (
   args: Record<string, unknown>, scope: TicketWorkCodingScope, role: TicketWorkSessionRole,
@@ -496,7 +472,7 @@ export const ticketWorkCodingSessions = (
           { ...hooks, onModelRefused })
       }
       if (scope.reviewer) {
-        const prompt = await newReviewPrompt(prisma, scope)
+        const prompt = await prepareTicketDeliveryReview(prisma, scope)
         if (!prompt) return refusal(args, 'First read the ticket PR from its connected GitHub repository.')
         return base.execute(toolName, { ...args, agent, role, deliveryReviewKey: prompt.key,
           task: `${args.task}\n\n${prompt.prompt}`,
@@ -545,7 +521,7 @@ export const ticketWorkCodingSessions = (
       const work = await prisma.agentTicketWork.findUnique({ where: { id: scope.workId },
         select: { sessionOrigins: true } })
       if (ticketWorkSessionOriginsOf(work?.sessionOrigins)[String(args.sessionId)]?.role === 'reviewer') {
-        const prompt = await newReviewPrompt(prisma, scope, String(args.sessionId))
+        const prompt = await prepareTicketDeliveryReview(prisma, scope, String(args.sessionId))
         if (!prompt) return refusal(args, 'First read the ticket PR from its connected GitHub repository.')
         args.message = `${args.message}\n\n${prompt.prompt}`
       }
