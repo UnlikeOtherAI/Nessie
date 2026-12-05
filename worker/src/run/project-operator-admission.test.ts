@@ -261,7 +261,8 @@ test('standing work and account discovery run only on a live person\'s turn, on 
     'clients_crm_suggestions', 'clients_crm_suggestion_decide', 'clients_crm_suggestion_confirm', 'clients_tasks',
     // An agent adds to its own team only when the person it is talking to asks.
     'agent_specialist_hire']
-  const live = ['workflow_create', 'workflow_update', 'workflow_install', 'workflow_trigger_create', 'workflow_run',
+  const live = ['agent_trigger_create',
+    'workflow_create', 'workflow_update', 'workflow_install', 'workflow_trigger_create', 'workflow_run',
     'ticket_board_column_create', 'ticket_board_column_update', 'kb_space_create', 'account_connections_list',
     'kelpie_browsers', 'kelpie_browser', 'kelpie_collect', 'kelpie_job',
       'email_account_actions_set', 'email_account_clients_access', 'email_account_sync_settings',
