@@ -11,7 +11,7 @@ import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { useEventStream } from '../realtime/event-stream'
 import { triggerUrl } from './trigger-url'
 import { DEEP_CRM_APP_PATH } from '../integrations/deep-crm-hooks'
-import { devTaskPath } from '../../lib/dev-work'
+import { devTaskPath } from '../../navigation/dev-session-path'
 
 // The server-enforced shape (`UserAlertRecordSchema`, parsed on every
 // response in `api/src/routes/alerts.ts`) rather than a hand-copied type —
