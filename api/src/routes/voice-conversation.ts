@@ -13,6 +13,7 @@ import {
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { listThreadMessages } from '../services/message-read-model.js'
 import { postVoiceConversationMessage } from '../services/voice/voice-handoff-service.js'
+import { requireVoiceThreadReadAccess } from '../services/voice/voice-record-access.js'
 import { requireActiveSession } from '../services/voice/voice-session.js'
 import { sendVoiceError } from './voice-route-errors.js'
 
@@ -117,6 +118,8 @@ export const registerVoiceConversationRoutes = (
         sessionId,
         userId: actorContext.actor.actorId,
       })
+
+      await requireVoiceThreadReadAccess(prisma, actorContext, session)
 
       // Scoped to the call's thread, so `after` cannot be used to read the
       // position of a message in a conversation this call is not part of.
