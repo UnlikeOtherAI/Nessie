@@ -4,6 +4,8 @@ import { writeAuditEntryInTransaction } from '@nessie/db'
 import { z } from 'zod'
 import { lockTicketForWork } from '@nessie/team-admin'
 
+import type { TicketWorkCodingScope } from './ticket-work-coding-scope.js'
+
 export type DeliveryDecision = 'observe' | 'hold' | 'review_result' | 'authorize_merge' | 'done'
 export type DeliveryResult = { success: boolean; output: string }
 export type DeliveryObservation = (sessionId: string, decision: DeliveryDecision,
@@ -89,6 +91,32 @@ export const invalidateReview = (receipt: DeliveryReceipt) => {
   delete receipt.reviewSessionId
   receipt.reviewKey = randomUUID()
 }
+
+/** Invalidate the previous decision before dispatching a new review, including a replacement session. */
+export const prepareTicketDeliveryReview = (
+  prisma: PrismaClient, scope: Pick<TicketWorkCodingScope, 'workId' | 'agentId' | 'taskId' | 'organizationId'>,
+  sessionId?: string,
+) => prisma.$transaction(async tx => {
+  await tx.$queryRaw`SELECT id FROM agent_ticket_work WHERE id = ${scope.workId}::uuid FOR UPDATE`
+  const work = await tx.agentTicketWork.findFirst({ where: { id: scope.workId, status: 'active', agentId: scope.agentId,
+    taskId: scope.taskId, organizationId: scope.organizationId },
+    select: { deliveryReceipt: true, pullRequestUrl: true } })
+  const receipt = deliveryReceipt.parse(work?.deliveryReceipt ?? {})
+  if (!work?.pullRequestUrl || !receipt.generation) return null
+  invalidateReview(receipt)
+  if (sessionId) receipt.reviewSessionId = sessionId
+  await tx.agentTicketWork.update({ where: { id: scope.workId }, data: { deliveryReceipt: receipt } })
+  const prior = Object.keys(receipt.openFindings ?? {})
+  const findings = prior.length
+    ? ' Recheck the findings from these session:turn references: ' + prior.join(', ')
+      + '. Ask the CTO for the findings if their details are missing. Approving confirms you verified each fix. '
+    : ' '
+  const prompt = `Review ${work.pullRequestUrl} and all outstanding findings from prior reviews.` + findings
+    + 'Inspect the current head and the fixes yourself. Report all remaining findings. '
+    + 'If all are resolved, reply exactly '
+    + `APPROVED ${work.pullRequestUrl} <full reviewed head SHA> ${receipt.reviewKey}`
+  return { key: receipt.reviewKey, prompt }
+})
 
 export const auditDeliveryDecision = (tx: Prisma.TransactionClient, scope: {
   workId: string; taskId: string; organizationId: string; agentId: string; runId: string
