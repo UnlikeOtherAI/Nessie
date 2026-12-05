@@ -49,7 +49,7 @@ patchedDependencies:
     hash: 4b9f685578a764ee5ab053fcbf44f5acf618544e927d9c6514210e2faa6d1442
     path: mobile/patches/react-native-webview@13.16.0.patch
   zod@3.25.76:
-    hash: fadf68f0a724514b3fa9e8b98238bfb20f91f526df637c698bfab78e01cf4e98
+    hash: aee9e320424492990eb9b14ad7832dea8692aec36410c4c55f4817e58075f8c6
     path: api/patches/zod@3.25.76.patch
   zod@4.6.7:
     hash: 7a5e72db0560f1b3efc113d927019604f5e5c307620333986740dbae213038a6
@@ -302,10 +302,10 @@ importers:
         version: 4.3.5
       zod:
         specifier: ^3.25.76
-        version: 3.25.76(patch_hash=fadf68f0a724514b3fa9e8b98238bfb20f91f526df637c698bfab78e01cf4e98)
+        version: 3.25.76(patch_hash=aee9e320424492990eb9b14ad7832dea8692aec36410c4c55f4817e58075f8c6)
       zod-to-json-schema:
         specifier: 3.25.2
-        version: 3.25.2(zod@3.25.76(patch_hash=fadf68f0a724514b3fa9e8b98238bfb20f91f526df637c698bfab78e01cf4e98))
+        version: 3.25.2(zod@3.25.76(patch_hash=aee9e320424492990eb9b14ad7832dea8692aec36410c4c55f4817e58075f8c6))
     devDependencies:
       '@nessie/mock-llm':
         specifier: workspace:*
@@ -369,7 +369,7 @@ importers:
         version: 5.3.0
       '@modelcontextprotocol/sdk':
         specifier: ^1.32.2
-        version: 1.32.2(@cfworker/json-schema@4.1.7)(zod@3.25.76(patch_hash=fadf68f0a724514b3fa9e8b98238bfb20f91f526df637c698bfab78e01cf4e98))
+        version: 1.32.2(@cfworker/json-schema@4.1.7)(zod@3.25.76(patch_hash=aee9e320424492990eb9b14ad7832dea8692aec36410c4c55f4817e58075f8c6))
       '@nessie/agent-mail':
         specifier: workspace:*
         version: link:../packages/agent-mail
@@ -537,10 +537,10 @@ importers:
         version: https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz
       zod:
         specifier: ^3.25.76
-        version: 3.25.76(patch_hash=fadf68f0a724514b3fa9e8b98238bfb20f91f526df637c698bfab78e01cf4e98)
+        version: 3.25.76(patch_hash=aee9e320424492990eb9b14ad7832dea8692aec36410c4c55f4817e58075f8c6)
       zod-to-json-schema:
         specifier: 3.25.2
-        version: 3.25.2(zod@3.25.76(patch_hash=fadf68f0a724514b3fa9e8b98238bfb20f91f526df637c698bfab78e01cf4e98))
+        version: 3.25.2(zod@3.25.76(patch_hash=aee9e320424492990eb9b14ad7832dea8692aec36410c4c55f4817e58075f8c6))
     devDependencies:
       '@types/geoip-country':
         specifier: 5.0.0
@@ -602,7 +602,7 @@ importers:
     dependencies:
       '@modelcontextprotocol/sdk':
         specifier: 1.32.2
-        version: 1.32.2(@cfworker/json-schema@4.1.7)(zod@3.25.76(patch_hash=fadf68f0a724514b3fa9e8b98238bfb20f91f526df637c698bfab78e01cf4e98))
+        version: 1.32.2(@cfworker/json-schema@4.1.7)(zod@3.25.76(patch_hash=aee9e320424492990eb9b14ad7832dea8692aec36410c4c55f4817e58075f8c6))
       '@nessie/executor-protocol':
         specifier: workspace:*
         version: link:packages/protocol
@@ -638,7 +638,7 @@ importers:
         version: 8.14.0
       zod:
         specifier: ^3.25.76
-        version: 3.25.76(patch_hash=fadf68f0a724514b3fa9e8b98238bfb20f91f526df637c698bfab78e01cf4e98)
+        version: 3.25.76(patch_hash=aee9e320424492990eb9b14ad7832dea8692aec36410c4c55f4817e58075f8c6)
     devDependencies:
       '@effect/platform-node':
         specifier: 4.1.2
@@ -696,7 +696,7 @@ importers:
         version: 4.1.2
       zod:
         specifier: ^3.25.76
-        version: 3.25.76(patch_hash=fadf68f0a724514b3fa9e8b98238bfb20f91f526df637c698bfab78e01cf4e98)
+        version: 3.25.76(patch_hash=aee9e320424492990eb9b14ad7832dea8692aec36410c4c55f4817e58075f8c6)
 
   executor/packages/support:
     dependencies:
@@ -1033,7 +1033,7 @@ importers:
         version: link:../schemas
       zod:
         specifier: ^3.25.76
-        version: 3.25.76(patch_hash=fadf68f0a724514b3fa9e8b98238bfb20f91f526df637c698bfab78e01cf4e98)
+        version: 3.25.76(patch_hash=aee9e320424492990eb9b14ad7832dea8692aec36410c4c55f4817e58075f8c6)
     devDependencies:
       '@types/node':
         specifier: ^20.19.43
@@ -1157,7 +1157,7 @@ importers:
         version: 6.19.3(prisma@6.19.3(typescript@5.9.3))(typescript@5.9.3)
       zod:
         specifier: ^3.25.76
-        version: 3.25.76(patch_hash=fadf68f0a724514b3fa9e8b98238bfb20f91f526df637c698bfab78e01cf4e98)
+        version: 3.25.76(patch_hash=aee9e320424492990eb9b14ad7832dea8692aec36410c4c55f4817e58075f8c6)
     devDependencies:
       '@types/node':
         specifier: ^20.19.43
@@ -1170,7 +1170,7 @@ importers:
         version: link:../schemas
       zod:
         specifier: ^3.25.76
-        version: 3.25.76(patch_hash=fadf68f0a724514b3fa9e8b98238bfb20f91f526df637c698bfab78e01cf4e98)
+        version: 3.25.76(patch_hash=aee9e320424492990eb9b14ad7832dea8692aec36410c4c55f4817e58075f8c6)
     devDependencies:
       '@tanstack/react-query':
         specifier: ^5.108.4
@@ -1267,7 +1267,7 @@ importers:
     dependencies:
       zod:
         specifier: ^3.25.76
-        version: 3.25.76(patch_hash=fadf68f0a724514b3fa9e8b98238bfb20f91f526df637c698bfab78e01cf4e98)
+        version: 3.25.76(patch_hash=aee9e320424492990eb9b14ad7832dea8692aec36410c4c55f4817e58075f8c6)
 
   packages/connectors:
     dependencies:
@@ -1276,7 +1276,7 @@ importers:
         version: 2.9.1
       zod:
         specifier: ^3.25.76
-        version: 3.25.76(patch_hash=fadf68f0a724514b3fa9e8b98238bfb20f91f526df637c698bfab78e01cf4e98)
+        version: 3.25.76(patch_hash=aee9e320424492990eb9b14ad7832dea8692aec36410c4c55f4817e58075f8c6)
 
   packages/dashboard:
     dependencies:
@@ -1300,7 +1300,7 @@ importers:
         version: 4.4.0(patch_hash=097825c35bc82bbec37b3830d56ed07aa8775c34b415aba86ab2ca4379342e6f)
       zod:
         specifier: ^3.25.76
-        version: 3.25.76(patch_hash=fadf68f0a724514b3fa9e8b98238bfb20f91f526df637c698bfab78e01cf4e98)
+        version: 3.25.76(patch_hash=aee9e320424492990eb9b14ad7832dea8692aec36410c4c55f4817e58075f8c6)
     devDependencies:
       '@types/node':
         specifier: ^20.19.43
@@ -1420,14 +1420,14 @@ importers:
     dependencies:
       '@modelcontextprotocol/sdk':
         specifier: ^1.32.2
-        version: 1.32.2(@cfworker/json-schema@4.1.7)(zod@3.25.76(patch_hash=fadf68f0a724514b3fa9e8b98238bfb20f91f526df637c698bfab78e01cf4e98))
+        version: 1.32.2(@cfworker/json-schema@4.1.7)(zod@3.25.76(patch_hash=aee9e320424492990eb9b14ad7832dea8692aec36410c4c55f4817e58075f8c6))
       '@nessie/runtime':
         specifier: workspace:*
         version: link:../runtime
     devDependencies:
       zod:
         specifier: ^3.25.76
-        version: 3.25.76(patch_hash=fadf68f0a724514b3fa9e8b98238bfb20f91f526df637c698bfab78e01cf4e98)
+        version: 3.25.76(patch_hash=aee9e320424492990eb9b14ad7832dea8692aec36410c4c55f4817e58075f8c6)
 
   packages/mcp-manage:
     dependencies:
@@ -1469,7 +1469,7 @@ importers:
         version: 16.15.0
       zod:
         specifier: ^3.25.76
-        version: 3.25.76(patch_hash=fadf68f0a724514b3fa9e8b98238bfb20f91f526df637c698bfab78e01cf4e98)
+        version: 3.25.76(patch_hash=aee9e320424492990eb9b14ad7832dea8692aec36410c4c55f4817e58075f8c6)
     devDependencies:
       '@types/node':
         specifier: ^20.19.43
@@ -1507,7 +1507,7 @@ importers:
         version: link:../schemas
       zod:
         specifier: ^3.25.76
-        version: 3.25.76(patch_hash=fadf68f0a724514b3fa9e8b98238bfb20f91f526df637c698bfab78e01cf4e98)
+        version: 3.25.76(patch_hash=aee9e320424492990eb9b14ad7832dea8692aec36410c4c55f4817e58075f8c6)
 
   packages/model-subscriptions:
     dependencies:
@@ -1525,7 +1525,7 @@ importers:
         version: 6.19.3(prisma@6.19.3(typescript@5.9.3))(typescript@5.9.3)
       zod:
         specifier: ^3.25.76
-        version: 3.25.76(patch_hash=fadf68f0a724514b3fa9e8b98238bfb20f91f526df637c698bfab78e01cf4e98)
+        version: 3.25.76(patch_hash=aee9e320424492990eb9b14ad7832dea8692aec36410c4c55f4817e58075f8c6)
     devDependencies:
       '@types/node':
         specifier: ^20.19.43
@@ -1541,7 +1541,7 @@ importers:
         version: link:../schemas
       zod:
         specifier: ^3.25.76
-        version: 3.25.76(patch_hash=fadf68f0a724514b3fa9e8b98238bfb20f91f526df637c698bfab78e01cf4e98)
+        version: 3.25.76(patch_hash=aee9e320424492990eb9b14ad7832dea8692aec36410c4c55f4817e58075f8c6)
     devDependencies:
       '@types/node':
         specifier: ^20.19.43
@@ -1554,7 +1554,7 @@ importers:
         version: link:../schemas
       zod:
         specifier: ^3.25.76
-        version: 3.25.76(patch_hash=fadf68f0a724514b3fa9e8b98238bfb20f91f526df637c698bfab78e01cf4e98)
+        version: 3.25.76(patch_hash=aee9e320424492990eb9b14ad7832dea8692aec36410c4c55f4817e58075f8c6)
     devDependencies:
       '@types/node':
         specifier: ^22.20.7
@@ -1634,7 +1634,7 @@ importers:
         version: 8.14.0
       zod:
         specifier: ^3.25.76
-        version: 3.25.76(patch_hash=fadf68f0a724514b3fa9e8b98238bfb20f91f526df637c698bfab78e01cf4e98)
+        version: 3.25.76(patch_hash=aee9e320424492990eb9b14ad7832dea8692aec36410c4c55f4817e58075f8c6)
     devDependencies:
       '@types/markdown-it':
         specifier: ^14.2.0
@@ -1662,7 +1662,7 @@ importers:
         version: 14.3.3
       zod:
         specifier: ^3.25.76
-        version: 3.25.76(patch_hash=fadf68f0a724514b3fa9e8b98238bfb20f91f526df637c698bfab78e01cf4e98)
+        version: 3.25.76(patch_hash=aee9e320424492990eb9b14ad7832dea8692aec36410c4c55f4817e58075f8c6)
     devDependencies:
       '@types/markdown-it':
         specifier: 14.2.0
@@ -1841,7 +1841,7 @@ importers:
         version: 7.6.4
       zod:
         specifier: ^3.25.76
-        version: 3.25.76(patch_hash=fadf68f0a724514b3fa9e8b98238bfb20f91f526df637c698bfab78e01cf4e98)
+        version: 3.25.76(patch_hash=aee9e320424492990eb9b14ad7832dea8692aec36410c4c55f4817e58075f8c6)
     devDependencies:
       '@types/jmespath':
         specifier: ^0.15.2
@@ -1929,7 +1929,7 @@ importers:
         version: link:../schemas
       zod:
         specifier: ^3.25.76
-        version: 3.25.76(patch_hash=fadf68f0a724514b3fa9e8b98238bfb20f91f526df637c698bfab78e01cf4e98)
+        version: 3.25.76(patch_hash=aee9e320424492990eb9b14ad7832dea8692aec36410c4c55f4817e58075f8c6)
     devDependencies:
       '@types/node':
         specifier: ^20.19.43
@@ -2111,10 +2111,10 @@ importers:
         version: https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz
       zod:
         specifier: ^3.25.76
-        version: 3.25.76(patch_hash=fadf68f0a724514b3fa9e8b98238bfb20f91f526df637c698bfab78e01cf4e98)
+        version: 3.25.76(patch_hash=aee9e320424492990eb9b14ad7832dea8692aec36410c4c55f4817e58075f8c6)
       zod-to-json-schema:
         specifier: 3.25.2
-        version: 3.25.2(zod@3.25.76(patch_hash=fadf68f0a724514b3fa9e8b98238bfb20f91f526df637c698bfab78e01cf4e98))
+        version: 3.25.2(zod@3.25.76(patch_hash=aee9e320424492990eb9b14ad7832dea8692aec36410c4c55f4817e58075f8c6))
     devDependencies:
       '@nessie/mock-llm':
         specifier: workspace:*
@@ -12381,15 +12381,15 @@ snapshots:
       '@deep/memory': git+https://git@github.com:UnlikeOtherAI/deep.agent.git#3c4b978331391f5bca25cff5ae7475d70e03124f&path:packages/memory
       html-to-text: 9.0.5
       ipaddr.js: 2.2.0
-      zod: 3.25.76(patch_hash=fadf68f0a724514b3fa9e8b98238bfb20f91f526df637c698bfab78e01cf4e98)
+      zod: 3.25.76(patch_hash=aee9e320424492990eb9b14ad7832dea8692aec36410c4c55f4817e58075f8c6)
 
   '@deep/identity@git+https://git@github.com:UnlikeOtherAI/deep.agent.git#de90582cf450fba20a3c3e2a5d572df7f0512ab8&path:packages/identity':
     dependencies:
-      zod: 3.25.76(patch_hash=fadf68f0a724514b3fa9e8b98238bfb20f91f526df637c698bfab78e01cf4e98)
+      zod: 3.25.76(patch_hash=aee9e320424492990eb9b14ad7832dea8692aec36410c4c55f4817e58075f8c6)
 
   '@deep/memory@git+https://git@github.com:UnlikeOtherAI/deep.agent.git#3c4b978331391f5bca25cff5ae7475d70e03124f&path:packages/memory':
     dependencies:
-      zod: 3.25.76(patch_hash=fadf68f0a724514b3fa9e8b98238bfb20f91f526df637c698bfab78e01cf4e98)
+      zod: 3.25.76(patch_hash=aee9e320424492990eb9b14ad7832dea8692aec36410c4c55f4817e58075f8c6)
 
   '@dnd-kit/abstract@0.4.0':
     dependencies:
@@ -12752,7 +12752,7 @@ snapshots:
       toqr: 0.1.1
       wrap-ansi: 7.0.0
       ws: 8.23.1
-      zod: 3.25.76(patch_hash=fadf68f0a724514b3fa9e8b98238bfb20f91f526df637c698bfab78e01cf4e98)
+      zod: 3.25.76(patch_hash=aee9e320424492990eb9b14ad7832dea8692aec36410c4c55f4817e58075f8c6)
     optionalDependencies:
       expo-router: 6.0.24(@expo/metro-runtime@6.1.2)(@types/react-dom@19.2.7(@types/react@19.2.18))(@types/react@19.2.18)(expo-constants@55.0.17)(expo-linking@8.0.12)(expo@55.0.32)(react-dom@19.2.4(react@19.2.4))(react-native-safe-area-context@5.6.2(react-native@0.83.10(@babel/core@7.29.17)(@types/react@19.2.18)(react@19.2.4))(react@19.2.4))(react-native-screens@4.23.0(patch_hash=1bf42698540471891ceb667e4a9cb3d65beeeaf71bef9664308cc7555f70d4e2)(react-native@0.83.10(@babel/core@7.29.17)(@types/react@19.2.18)(react@19.2.4))(react@19.2.4))(react-native@0.83.10(@babel/core@7.29.17)(@types/react@19.2.18)(react@19.2.4))(react@19.2.4)
       react-native: 0.83.10(@babel/core@7.29.17)(@types/react@19.2.18)(react@19.2.4)
@@ -12829,7 +12829,7 @@ snapshots:
       toqr: 0.1.1
       wrap-ansi: 7.0.0
       ws: 8.23.1
-      zod: 3.25.76(patch_hash=fadf68f0a724514b3fa9e8b98238bfb20f91f526df637c698bfab78e01cf4e98)
+      zod: 3.25.76(patch_hash=aee9e320424492990eb9b14ad7832dea8692aec36410c4c55f4817e58075f8c6)
     optionalDependencies:
       expo-router: 6.0.24(@expo/metro-runtime@6.1.2)(@types/react-dom@19.2.7(@types/react@19.3.3))(@types/react@19.3.3)(expo-constants@55.0.17)(expo-linking@8.0.12)(expo@55.0.32)(react-dom@19.2.4(react@19.2.4))(react-native-safe-area-context@5.6.2(react-native@0.83.10(@babel/core@7.29.17)(@types/react@19.3.3)(react@19.2.4))(react@19.2.4))(react-native-screens@4.23.0(patch_hash=1bf42698540471891ceb667e4a9cb3d65beeeaf71bef9664308cc7555f70d4e2)(react-native@0.83.10(@babel/core@7.29.17)(@types/react@19.3.3)(react@19.2.4))(react@19.2.4))(react-native@0.83.10(@babel/core@7.29.17)(@types/react@19.3.3)(react@19.2.4))(react@19.2.4)
       react-native: 0.83.10(@babel/core@7.29.17)(@types/react@19.3.3)(react@19.2.4)
@@ -14134,7 +14134,7 @@ snapshots:
     dependencies:
       '@chevrotain/types': 13.2.0
 
-  '@modelcontextprotocol/sdk@1.32.2(@cfworker/json-schema@4.1.7)(zod@3.25.76(patch_hash=fadf68f0a724514b3fa9e8b98238bfb20f91f526df637c698bfab78e01cf4e98))':
+  '@modelcontextprotocol/sdk@1.32.2(@cfworker/json-schema@4.1.7)(zod@3.25.76(patch_hash=aee9e320424492990eb9b14ad7832dea8692aec36410c4c55f4817e58075f8c6))':
     dependencies:
       '@hono/node-server': 2.1.11(hono@4.13.23)
       ajv: 8.20.0
@@ -14151,8 +14151,8 @@ snapshots:
       json-schema-typed: 8.0.2
       pkce-challenge: 5.0.2
       raw-body: 3.0.2
-      zod: 3.25.76(patch_hash=fadf68f0a724514b3fa9e8b98238bfb20f91f526df637c698bfab78e01cf4e98)
-      zod-to-json-schema: 3.25.2(zod@3.25.76(patch_hash=fadf68f0a724514b3fa9e8b98238bfb20f91f526df637c698bfab78e01cf4e98))
+      zod: 3.25.76(patch_hash=aee9e320424492990eb9b14ad7832dea8692aec36410c4c55f4817e58075f8c6)
+      zod-to-json-schema: 3.25.2(zod@3.25.76(patch_hash=aee9e320424492990eb9b14ad7832dea8692aec36410c4c55f4817e58075f8c6))
     optionalDependencies:
       '@cfworker/json-schema': 4.1.7
     transitivePeerDependencies:
@@ -22913,9 +22913,9 @@ snapshots:
       compress-commons: 4.1.2
       readable-stream: 3.6.2
 
-  zod-to-json-schema@3.25.2(zod@3.25.76(patch_hash=fadf68f0a724514b3fa9e8b98238bfb20f91f526df637c698bfab78e01cf4e98)):
+  zod-to-json-schema@3.25.2(zod@3.25.76(patch_hash=aee9e320424492990eb9b14ad7832dea8692aec36410c4c55f4817e58075f8c6)):
     dependencies:
-      zod: 3.25.76(patch_hash=fadf68f0a724514b3fa9e8b98238bfb20f91f526df637c698bfab78e01cf4e98)
+      zod: 3.25.76(patch_hash=aee9e320424492990eb9b14ad7832dea8692aec36410c4c55f4817e58075f8c6)
 
   zod-to-json-schema@3.25.2(zod@4.6.7(patch_hash=7a5e72db0560f1b3efc113d927019604f5e5c307620333986740dbae213038a6)):
     dependencies:
@@ -22925,7 +22925,7 @@ snapshots:
     dependencies:
       zod: 4.6.7(patch_hash=7a5e72db0560f1b3efc113d927019604f5e5c307620333986740dbae213038a6)
 
-  zod@3.25.76(patch_hash=fadf68f0a724514b3fa9e8b98238bfb20f91f526df637c698bfab78e01cf4e98): {}
+  zod@3.25.76(patch_hash=aee9e320424492990eb9b14ad7832dea8692aec36410c4c55f4817e58075f8c6): {}
 
   zod@4.6.7(patch_hash=7a5e72db0560f1b3efc113d927019604f5e5c307620333986740dbae213038a6): {}
 

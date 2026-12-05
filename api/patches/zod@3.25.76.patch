@@ -115,7 +115,7 @@ diff --git a/v3/types.js b/v3/types.js
 diff --git a/src/v4/core/schemas.ts b/src/v4/core/schemas.ts
 --- a/src/v4/core/schemas.ts
 +++ b/src/v4/core/schemas.ts
-@@ -1507,6 +1507,32 @@
+@@ -1507,6 +1507,35 @@
  
  export interface $ZodArray<T extends SomeType = $ZodType> extends $ZodType<any, any, $ZodArrayInternals<T>> {}
  
@@ -130,25 +130,28 @@ diff --git a/src/v4/core/schemas.ts b/src/v4/core/schemas.ts
 +    if (typeof maximum === "number" && maximum >= 0) caps.push([maximum, check]);
 +  }
 +  if (!caps.length) return;
-+  const run = inst._zod.run;
-+  inst._zod.run = (payload, ctx) => {
-+    const n = size(payload.value);
-+    for (const [maximum, check] of caps) {
-+      if (n > maximum && check._zod.def.when!(payload)) {
-+        const start = payload.issues.length;
-+        check._zod.check(payload as ParsePayload<never>);
-+        (payload.issues[start] as { continue?: boolean }).continue = false;
-+        return payload;
++  // Classic and Mini initialize the base parser again after the collection constructor.
++  (inst._zod.deferred ??= []).push(() => {
++    const run = inst._zod.run;
++    inst._zod.run = (payload, ctx) => {
++      const n = size(payload.value);
++      for (const [maximum, check] of caps) {
++        if (n > maximum && check._zod.def.when!(payload)) {
++          const start = payload.issues.length;
++          check._zod.check(payload as ParsePayload<never>);
++          (payload.issues[start] as { continue?: boolean }).continue = false;
++          return payload;
++        }
 +      }
-+    }
-+    return run(payload, ctx);
-+  };
++      return run(payload, ctx);
++    };
++  });
 +}
 +
  function handleArrayResult(result: ParsePayload<any>, final: ParsePayload<any[]>, index: number) {
    if (result.issues.length) {
      final.issues.push(...util.prefixIssues(index, result.issues));
-@@ -1555,6 +1581,7 @@
+@@ -1555,6 +1584,7 @@
  
      return payload; //handleArrayResultsAsync(parseResults, final);
    };
@@ -156,7 +159,7 @@ diff --git a/src/v4/core/schemas.ts b/src/v4/core/schemas.ts
  });
  
  //////////////////////////////////////////
-@@ -2599,6 +2626,7 @@
+@@ -2599,6 +2629,7 @@
      if (proms.length) return Promise.all(proms).then(() => payload);
      return payload;
    };
@@ -164,7 +167,7 @@ diff --git a/src/v4/core/schemas.ts b/src/v4/core/schemas.ts
  });
  
  function handleMapResult(
-@@ -2691,6 +2719,7 @@
+@@ -2691,6 +2722,7 @@
      if (proms.length) return Promise.all(proms).then(() => payload);
      return payload;
    };
@@ -175,7 +178,7 @@ diff --git a/src/v4/core/schemas.ts b/src/v4/core/schemas.ts
 diff --git a/v4/core/schemas.js b/v4/core/schemas.js
 --- a/v4/core/schemas.js
 +++ b/v4/core/schemas.js
-@@ -613,6 +613,32 @@
+@@ -613,6 +613,35 @@
          return payload;
      };
  });
@@ -190,25 +193,28 @@ diff --git a/v4/core/schemas.js b/v4/core/schemas.js
 +        if (typeof maximum === "number" && maximum >= 0) caps.push([maximum, check]);
 +    }
 +    if (!caps.length) return;
-+    const run = inst._zod.run;
-+    inst._zod.run = (payload, ctx) => {
-+        const n = size(payload.value);
-+        for (const [maximum, check] of caps) {
-+            if (n > maximum && check._zod.def.when(payload)) {
-+                const start = payload.issues.length;
-+                check._zod.check(payload);
-+                payload.issues[start].continue = false;
-+                return payload;
++    // Classic and Mini initialize the base parser again after the collection constructor.
++    (inst._zod.deferred ??= []).push(() => {
++        const run = inst._zod.run;
++        inst._zod.run = (payload, ctx) => {
++            const n = size(payload.value);
++            for (const [maximum, check] of caps) {
++                if (n > maximum && check._zod.def.when(payload)) {
++                    const start = payload.issues.length;
++                    check._zod.check(payload);
++                    payload.issues[start].continue = false;
++                    return payload;
++                }
 +            }
-+        }
-+        return run(payload, ctx);
-+    };
++            return run(payload, ctx);
++        };
++    });
 +}
 +
  function handleArrayResult(result, final, index) {
      if (result.issues.length) {
          final.issues.push(...util.prefixIssues(index, result.issues));
-@@ -652,6 +678,7 @@
+@@ -652,6 +681,7 @@
          }
          return payload; //handleArrayResultsAsync(parseResults, final);
      };
@@ -216,7 +222,7 @@ diff --git a/v4/core/schemas.js b/v4/core/schemas.js
  });
  function handleObjectResult(result, final, key) {
      // if(isOptional)
-@@ -1273,6 +1300,7 @@
+@@ -1273,6 +1303,7 @@
              return Promise.all(proms).then(() => payload);
          return payload;
      };
@@ -224,7 +230,7 @@ diff --git a/v4/core/schemas.js b/v4/core/schemas.js
  });
  function handleMapResult(keyResult, valueResult, final, key, input, inst, ctx) {
      if (keyResult.issues.length) {
-@@ -1333,6 +1361,7 @@
+@@ -1333,6 +1364,7 @@
              return Promise.all(proms).then(() => payload);
          return payload;
      };
@@ -235,7 +241,7 @@ diff --git a/v4/core/schemas.js b/v4/core/schemas.js
 diff --git a/v4/core/schemas.cjs b/v4/core/schemas.cjs
 --- a/v4/core/schemas.cjs
 +++ b/v4/core/schemas.cjs
-@@ -644,6 +644,32 @@
+@@ -644,6 +644,35 @@
          return payload;
      };
  });
@@ -250,25 +256,28 @@ diff --git a/v4/core/schemas.cjs b/v4/core/schemas.cjs
 +        if (typeof maximum === "number" && maximum >= 0) caps.push([maximum, check]);
 +    }
 +    if (!caps.length) return;
-+    const run = inst._zod.run;
-+    inst._zod.run = (payload, ctx) => {
-+        const n = size(payload.value);
-+        for (const [maximum, check] of caps) {
-+            if (n > maximum && check._zod.def.when(payload)) {
-+                const start = payload.issues.length;
-+                check._zod.check(payload);
-+                payload.issues[start].continue = false;
-+                return payload;
++    // Classic and Mini initialize the base parser again after the collection constructor.
++    (inst._zod.deferred ??= []).push(() => {
++        const run = inst._zod.run;
++        inst._zod.run = (payload, ctx) => {
++            const n = size(payload.value);
++            for (const [maximum, check] of caps) {
++                if (n > maximum && check._zod.def.when(payload)) {
++                    const start = payload.issues.length;
++                    check._zod.check(payload);
++                    payload.issues[start].continue = false;
++                    return payload;
++                }
 +            }
-+        }
-+        return run(payload, ctx);
-+    };
++            return run(payload, ctx);
++        };
++    });
 +}
 +
  function handleArrayResult(result, final, index) {
      if (result.issues.length) {
          final.issues.push(...util.prefixIssues(index, result.issues));
-@@ -683,6 +709,7 @@
+@@ -683,6 +712,7 @@
          }
          return payload; //handleArrayResultsAsync(parseResults, final);
      };
@@ -276,7 +285,7 @@ diff --git a/v4/core/schemas.cjs b/v4/core/schemas.cjs
  });
  function handleObjectResult(result, final, key) {
      // if(isOptional)
-@@ -1304,6 +1331,7 @@
+@@ -1304,6 +1334,7 @@
              return Promise.all(proms).then(() => payload);
          return payload;
      };
@@ -284,7 +293,7 @@ diff --git a/v4/core/schemas.cjs b/v4/core/schemas.cjs
  });
  function handleMapResult(keyResult, valueResult, final, key, input, inst, ctx) {
      if (keyResult.issues.length) {
-@@ -1364,6 +1392,7 @@
+@@ -1364,6 +1395,7 @@
              return Promise.all(proms).then(() => payload);
          return payload;
      };
