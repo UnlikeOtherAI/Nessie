@@ -7,7 +7,7 @@ import { subscribeAgentActivity } from '../../../facades/agents/activity-socket'
 import {
   heardOf, isSessionPage, sessionNotice, type SessionHeard,
 } from '../../../facades/executors/session-notices'
-import { devTaskPath } from '../../../navigation/dev-session-path'
+import { devTaskPath } from '../../../lib/dev-session-path'
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { useApiClient } from '../../../providers/ApiClientProvider'
 import { useToasts } from '../../../providers/ToastProvider'
