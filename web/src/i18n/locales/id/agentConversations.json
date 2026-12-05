@@ -241,5 +241,19 @@
       "Untuk membaca atau mengubah instruksi, alat, dan model agen, tekan <strong>Buka halaman agen</strong> di bilah judul percakapan Anda dengannya; lihat <agents>agen</agents>.",
       "Percakapan yang berjalan dengan AI lokal hanya dapat menjawab selama model lokal tersedia. Jika tidak menjawab, periksa apakah model berjalan atau coba lagi nanti; lihat <localModels>model lokal</localModels>."
     ]
+  },
+  "voiceCalls": {
+    "title": "Panggilan suara dengan agen",
+    "intro": "Mulai percakapan suara langsung dengan agen dari header percakapan. Audio mengalir langsung antara perangkat Anda dan OpenAI atau Google, sementara transkrip teks masuk ke percakapan.",
+    "steps": [
+      "Buka percakapan dengan agen yang ingin dihubungi lalu tekan tombol panggilan di header.",
+      "Pilih suara OpenAI (gpt-live-1.1) atau Google (gemini-4-live) di pengaturan agen jika ingin mengganti penyedia.",
+      "Gunakan Kembali ke chat selama panggilan untuk melihat persetujuan, kartu, atau balasan tanpa memutus audio."
+    ],
+    "notes": [
+      "Audio mentah mikrofon dan speaker dikirim langsung ke OpenAI atau Google dan tidak pernah disimpan atau diteruskan sebagai audio oleh Nessie.",
+      "Potongan transkrip dikirim dalam batch bernomor dan mengikuti izin unduhan serta kebijakan retensi percakapan.",
+      "Jika koneksi terputus sebelum batch terakhir dikonfirmasi, Nessie menyimpan teks yang sudah diterima dan menandai catatan serta berkasnya sebagai parsial."
+    ]
   }
 }

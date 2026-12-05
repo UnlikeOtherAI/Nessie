@@ -188,10 +188,9 @@
         "Jaa dokumentti tai tiedosto henkilölle, jolla ei ole Nessie-tiliä. Voit jakaa tiimin tai projektin dokumentin, jota voit avata ja muokata, tai oman dokumentin kohdasta <strong>Omat dokumentit</strong>, jos tiimisi sallii jakamisen linkillä. Arkaluonteisia dokumentteja ja agentille yksityisiä dokumentteja ei voi jakaa näin."
       ],
       "steps": [
-        "Avaa dokumentin valikko kohdassa <strong>Dokumentit</strong> ja valitse <strong>Jakaminen…</strong>.",
-        "Ota käyttöön <strong>Kuka tahansa linkin kanssa voi katsella</strong>.",
-        "Paina <strong>Kopioi</strong> ja lähetä linkki. Vastaanottaja näkee esikatselun tai latauksen tiedostotyypistä riippuen.",
-        "Jos haluat, että linkki lakkaa toimimasta, palaa kohtaan <strong>Jakaminen…</strong> ja poista käytöstä <strong>Kuka tahansa linkin kanssa voi katsella</strong>. Kuka tahansa, jolla linkki jo on, ei voi enää avata sitä."
+        "Napsauta tiedostoa hiiren kakkospainikkeella Asiakirjoissa tai agentin tiedostoissa ja valitse Jaa.",
+        "Rajoita latausten määrää (oletuksena kolme), aseta päättymisaika tai salli käyttö kaikille linkin saaneille tai yhdelle vastaanottajalle. Yksi vastaanottaja tarvitsee sähköpostitse lähetetyn koodin. Linkki vanhenee tunnin kuluttua ensimmäisestä latauksesta.",
+        "Luo linkki ja kopioi se tai lähetä se sähköpostitse. Vastaanottaja avaa sivun ja valitsee Lataa. Voit lopettaa jakamisen samassa ikkunassa."
       ],
       "after": [
         "Linkki voi näyttää asiakirjan uudemmat versiot. Se pysähtyy, jos asiakirja arkistoidaan, poistetaan tai tehdään arkaluonteiseksi. Asiakirjan siirtäminen toiseen tiimiin peruuttaa linkin.",

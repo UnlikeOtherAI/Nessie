@@ -2,6 +2,7 @@ import {
   AGENT_SPEAKING_STYLE_MAX_CHARS,
   AGENT_SPEAKING_STYLE_PRESETS,
   GEMINI_LIVE_VOICES,
+  GPT_LIVE_VOICES,
 } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
 import { CUSTOM_STYLE_VALUE, presetForText, presetTextById } from './speaking-style'
@@ -22,8 +23,8 @@ import { Select, Textarea } from '../../../shared/FormControls'
  * prop invites, and exactly how this section once stayed live on a built-in
  * agent's page after the read-only mode shipped.
  *
- * Voices are `GEMINI_LIVE_VOICES` and nothing else: Google publishes no API
- * that enumerates them, so the list is curated once in `@nessie/schemas`.
+ * Voices come from `@nessie/schemas`: OpenAI GPT-Live voices (`GPT_LIVE_VOICES`)
+ * and Google Gemini Live voices (`GEMINI_LIVE_VOICES`).
  */
 
 const DEFAULT_VOICE_VALUE = ''
@@ -46,11 +47,20 @@ export const AgentVoiceField = ({ disabled = false, onVoiceNameChange, voiceName
     >
       <Select onChange={(event) => onVoiceNameChange(event.target.value)} value={voiceName}>
         <option value={DEFAULT_VOICE_VALUE}>{t('designer.speech.deploymentDefault')}</option>
-        {GEMINI_LIVE_VOICES.map((voice) => (
-          <option key={voice.name} value={voice.name}>
-            {`${voice.name} — ${voice.description}`}
-          </option>
-        ))}
+        <optgroup label={t('designer.speech.providerOpenAi')}>
+          {GPT_LIVE_VOICES.map((voice) => (
+            <option key={voice.name} value={voice.name}>
+              {`${voice.name} — ${voice.description}`}
+            </option>
+          ))}
+        </optgroup>
+        <optgroup label={t('designer.speech.providerGemini')}>
+          {GEMINI_LIVE_VOICES.map((voice) => (
+            <option key={voice.name} value={voice.name}>
+              {`${voice.name} — ${voice.description}`}
+            </option>
+          ))}
+        </optgroup>
       </Select>
     </FormField>
   </fieldset>

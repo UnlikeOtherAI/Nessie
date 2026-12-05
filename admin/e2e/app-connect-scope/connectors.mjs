@@ -407,6 +407,21 @@ try {
       /^https:\/\/acme\.service-now\.com\/oauth_auth\.do/)
     assert.equal(await page.getByText('synthetic-servicenow-secret', { exact: true }).count(), 0)
 
+    await page.goto(`${fixture}?view=connect&connector=shopify-admin`)
+    await page.getByTestId('app-connect-confirm').click()
+    await page.getByTestId('connection-field-store').fill('demo-shop')
+    await page.getByTestId('app-connect-confirm').click()
+    const shopifyClient = page.getByTestId('app-connect-own-client')
+    assert.equal(await shopifyClient.getByTestId('connection-field-store').inputValue(), 'demo-shop')
+    assert.equal(await page.getByTestId('app-setup-redirect-uri').count(), 0)
+    await capture(page, `shopify-admin-setup-${width}`)
+    await shopifyClient.getByLabel(labelled('Client ID')).fill('shopify-test-id')
+    await shopifyClient.getByLabel(labelled('Client secret')).fill('shopify-test-secret')
+    await shopifyClient.getByRole('button', { name: 'Save and connect', exact: true }).click()
+    await page.getByRole('button', { name: 'Done', exact: true }).waitFor()
+    assert.deepEqual((await fixtureCalls(page)).find((call) => call.path.endsWith('/client')).body,
+      { clientId: 'shopify-test-id', clientSecret: 'shopify-test-secret', connectionFields: { store: 'demo-shop' } })
+
     // MongoDB Atlas signs in with a service account: the same form, no redirect URI, no sign-in window.
     await page.goto(`${fixture}?view=connect&connector=mongodb-atlas`)
     await page.getByTestId('app-connect-confirm').click()

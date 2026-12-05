@@ -188,10 +188,9 @@
         "Delite dokument ali datoteko z nekom, ki nima računa Nessie. Lahko delite dokument ekipe ali projekta, ki ga lahko odprete in urejate, ali dokument, ki ga imate v lasti v <strong>Moji dokumenti</strong>, če ekipa dovoli deljenje s povezavo. Občutljivih dokumentov in dokumentov, zasebnih za agenta, na ta način ni mogoče deliti."
       ],
       "steps": [
-        "Odprite meni dokumenta v <strong>Dokumenti</strong> in izberite <strong>Deljenje…</strong>.",
-        "Vklopite <strong>Kdorkoli s povezavo lahko ogleda</strong>.",
-        "Pritisnite <strong>Kopiraj</strong> in pošljite povezavo. Prejemnik vidi predogled ali prenos, odvisno od vrste datoteke.",
-        "Če želite, da se ista povezava neha odpirati, se vrnite v <strong>Deljenje…</strong> in izklopite <strong>Kdorkoli s povezavo lahko ogleda</strong>. Kdor povezavo že ima, je ne more več odpreti."
+        "V Dokumentih ali med datotekami agenta z desno tipko miške kliknite datoteko in izberite Skupna raba.",
+        "Omejite število prenosov (privzeto trije), nastavite rok ali omogočite dostop vsem s povezavo ali enemu prejemniku. Ta prejemnik mora vnesti kodo iz e-pošte. Povezava poteče eno uro po prvem prenosu.",
+        "Ustvarite povezavo in jo kopirajte ali pošljite po e-pošti. Prejemnik odpre stran in izbere Prenesi. Skupno rabo lahko ustavite v istem oknu."
       ],
       "after": [
         "Povezava lahko prikaže poznejše različice dokumenta. Prenehala se bo odpirati, če je dokument arhiviran, izbrisan ali označen kot občutljiv. Če dokument premaknete v drugo ekipo, se povezava prekliče.",

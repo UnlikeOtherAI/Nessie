@@ -1,4 +1,4 @@
-import { connectorAccountSlug } from '@nessie/schemas'
+import { connectorAccountSlug, SHOPIFY_ADMIN_CATALOG_ID } from '@nessie/schemas'
 import { AppAudienceField, audienceDraft, audienceReady } from './AppAudienceField'
 import { useEffect, useRef, useState } from 'react'
 import type { AppConnectionSummaryRecord, AppSummaryRecord } from '@nessie/schemas'
@@ -9,7 +9,7 @@ import { KeyValueList } from '../../shared/KeyValueList'
 import {
   connectAuthExpectation,
   connectAuthType,
-  connectPublisherLine,
+  connectPublisherLine, ownClientInstructions,
 } from './app-connect-copy'
 import {
   canShareAppConnectionKey,
@@ -49,11 +49,12 @@ type AppConnectDialogProps = {
 export const AppConnectDialog = ({
   app,
   initialScope = 'user',
-  personalOnly = false,
+  personalOnly: personalRequired = false,
   onClose,
   open,
   reconnectConnection = null,
 }: AppConnectDialogProps) => {
+  const personalOnly = personalRequired || app.id === SHOPIFY_ADMIN_CATALOG_ID
   const connect = useAppConnectFlow({ slug: app.slug ?? app.id })
   const confirmRef = useRef<HTMLButtonElement>(null)
   const [secretConnectionId, setSecretConnectionId] = useState<string | null>(null)
@@ -220,8 +221,7 @@ export const AppConnectDialog = ({
                 : phase === 'needs_secret'
                   ? appText('connect.keyRequired', { name: app.displayName })
                   : phase === 'needs_client'
-                    ? appText(connect.state.serviceAccount ? 'ownClient.serviceAccountDetail' : 'ownClient.detail',
-                      { app: app.displayName })
+                    ? ownClientInstructions(app.id, connect.state.serviceAccount, app.displayName)
                     : authExpectation}
             </p>
             {phase === 'needs_client' ? (

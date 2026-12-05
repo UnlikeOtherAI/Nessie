@@ -241,5 +241,19 @@
       "Agendi juhiste, tööriistade ja mudeli lugemiseks või muutmiseks vajuta vestluse pealkirjaribal <strong>Ava agendi leht</strong>; vaata <agents>agente</agents>.",
       "Kohaliku tehisintellektiga töötav vestlus saab vastata ainult siis, kui kohalik mudel on saadaval. Kui see ei vasta, kontrolli, kas mudel töötab, või proovi hiljem uuesti; vt <localModels>kohalikud mudelid</localModels>."
     ]
+  },
+  "voiceCalls": {
+    "title": "Häälkõned agendiga",
+    "intro": "Alusta agendiga reaalajas häälvestlust otse vestluse päisest. Heli liigub otse sinu seadme ja OpenAI või Google’i vahel, samal ajal kui tekstitranskriptsioon salvestub vestlusse.",
+    "steps": [
+      "Ava vestlus agendiga, kellele soovid helistada, ja vajuta päises kõnenuppu.",
+      "Teenusepakkuja vahetamiseks vali agendi sätetes OpenAI (gpt-live-1.1) või Google’i (gemini-4-live) hääl.",
+      "Kasuta kõne ajal nuppu Tagasi vestlusesse, et näha kinnitusi, kaarte või vastuseid ilma kõnet katkestamata."
+    ],
+    "notes": [
+      "Töötlemata mikrofoni- ja kõlariheli liigub otse OpenAI-le või Google’ile ning Nessie ei salvesta ega edasta seda helina kunagi.",
+      "Transkriptsiooni osad saadetakse nummerdatud partiidena ning neile kehtivad vestluse allalaadimisõigused ja säilitusreeglid.",
+      "Kui ühendus katkeb enne viimase partii kinnitamist, jätab Nessie saadud teksti alles ning märgib kõnekirje ja faili osaliseks."
+    ]
   }
 }

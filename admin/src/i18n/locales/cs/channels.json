@@ -989,6 +989,7 @@
       "tryAgain": "Zkusit znovu",
       "unmute": "Zapnout zvuk",
       "mute": "Ztlumit",
+      "backToChat": "Zpět do chatu",
       "endCall": "Ukončit hovor",
       "close": "Zavřít",
       "truncatedTranscript": "…zkráceno — hovor byl dlouhý, zbytek je v přiloženém souboru.",
@@ -1056,7 +1057,10 @@
         "newKeyDescription": "Aplikace se současným klíčem přestanou fungovat, dokud si nenačtou nový.",
         "newKeyDone": "Nový klíč vytvořen.",
         "appName": "Nessie Dictation"
-      }
+      },
+      "fullTranscriptPartial": "Částečný přepis",
+      "downloadPartialTranscript": "Stáhnout částečný přepis",
+      "privacyNotice": "Zvuk proudí přímo k poskytovateli hlasové služby a Nessie ho neukládá. Textový přepis se ukládá do této konverzace."
     },
     "shareThisReply": "Sdílet tuto odpověď",
     "alwaysAllowHere": "Vždy povolit zde",

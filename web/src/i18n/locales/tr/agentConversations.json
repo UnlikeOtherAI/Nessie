@@ -241,5 +241,19 @@
       "Bir ajanın talimatlarını, araçlarını ve modelini okumak ya da değiştirmek için, onunla sohbetinizin başlık çubuğunda <strong>Ajan sayfasını aç</strong>’a basın; bkz. <agents>ajanlar</agents>.",
       "Yerel yapay zekâyla çalışan bir görüşme yalnızca yerel model kullanılabilirken yanıt verebilir. Yanıt vermezse modelin çalıştığını kontrol edin veya daha sonra yeniden deneyin; bkz. <localModels>yerel modeller</localModels>."
     ]
+  },
+  "voiceCalls": {
+    "title": "Bir ajanla sesli aramalar",
+    "intro": "Konuşma başlığından doğrudan bir ajanla canlı sesli görüşme başlatın. Ses doğrudan cihazınız ile OpenAI veya Google arasında iletilir, metin dökümü ise konuşmaya aktarılır.",
+    "steps": [
+      "Aramak istediğiniz ajanla bir konuşma açın ve başlıktaki arama düğmesine basın.",
+      "Sağlayıcı değiştirmek için ajan ayarlarından bir OpenAI (gpt-live-1.1) veya Google (gemini-4-live) sesi seçin.",
+      "Arama sırasında sesi kesmeden onayları, kartları veya yanıtları görmek için Sohbete dön seçeneğini kullanın."
+    ],
+    "notes": [
+      "Ham mikrofon ve hoparlör sesi doğrudan OpenAI veya Google’a gönderilir; Nessie tarafından asla ses olarak saklanmaz veya aktarılmaz.",
+      "Döküm parçaları numaralı paketler hâlinde iletilir ve konuşmanın indirme ile saklama kurallarına uyar.",
+      "Son paket onaylanmadan bağlantı kesilirse Nessie alınan metni korur ve kaydı ile dosyayı kısmi olarak işaretler."
+    ]
   }
 }

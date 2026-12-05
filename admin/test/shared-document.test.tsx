@@ -105,6 +105,7 @@ test('the list distinguishes a suspended link and gives it a revoke action', () 
 
 test('the public entry accepts capability paths and leaves a team called shared alone', () => {
   assert.equal(isSharedDocumentLocation(`/shared/${'A_-'.repeat(14)}0/`), true)
+  assert.equal(isSharedDocumentLocation(`/shared/d_${'A'.repeat(43)}`), true)
   for (const normalPath of ['/shared/login', '/shared/documents', '/shared', '/shared/short', '/shared/with/slash']) {
     assert.equal(isSharedDocumentLocation(normalPath), false)
   }

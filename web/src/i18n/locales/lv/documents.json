@@ -188,10 +188,9 @@
         "Kopīgojiet dokumentu vai failu ar personu, kurai nav Nessie konta. Varat kopīgot komandas vai projekta dokumentu, ko varat atvērt un rediģēt, vai dokumentu, kas jums pieder sadaļā <strong>Mani dokumenti</strong>, ja jūsu komanda atļauj kopīgošanu ar saiti. Konfidenciālus dokumentus un dokumentus, kas aģentam ir privāti, šādi kopīgot nevar."
       ],
       "steps": [
-        "Atveriet dokumenta izvēlni sadaļā <strong>Dokumenti</strong> un izvēlieties <strong>Kopīgošana…</strong>.",
-        "Ieslēdziet <strong>Ikviens ar saiti var skatīt</strong>.",
-        "Nospiediet <strong>Kopēt</strong> un nosūtiet saiti. Saņēmējs redz priekšskatījumu vai lejupielādi atkarībā no faila veida.",
-        "Lai šī pati saite vairs neatvērtos, atgriezieties pie <strong>Kopīgošana…</strong> un izslēdziet <strong>Ikviens ar saiti var skatīt</strong>. Ikviens, kam jau ir saite, to vairs nevarēs atvērt."
+        "Dokumentos vai aģenta failos ar peles labo pogu noklikšķiniet uz faila un izvēlieties Kopīgot.",
+        "Ierobežojiet lejupielāžu skaitu (pēc noklusējuma trīs), iestatiet derīguma termiņu vai atļaujiet piekļuvi ikvienam, kam ir saite, vai vienam saņēmējam. Šim saņēmējam jāievada e-pastā saņemts kods. Saite beidz darboties stundu pēc pirmās lejupielādes.",
+        "Izveidojiet saiti un nokopējiet to vai nosūtiet pa e-pastu. Saņēmējs atver lapu un izvēlas Lejupielādēt. Kopīgošanu var pārtraukt tajā pašā logā."
       ],
       "after": [
         "Saite var rādīt jaunākas dokumenta versijas. Tā vairs neatveras, ja dokuments ir arhivēts, dzēsts vai padarīts sensitīvs. Pārvietojot dokumentu uz citu komandu, saite tiek atsaukta.",

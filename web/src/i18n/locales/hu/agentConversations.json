@@ -241,5 +241,19 @@
       "Egy ügynök utasításainak, eszközeinek és modelljének megtekintéséhez vagy módosításához nyomja meg az <strong>Ügynök oldalának megnyitása</strong> gombot a beszélgetése címsorában; lásd: <agents>ügynökök</agents>.",
       "A helyi MI-vel futó beszélgetés csak akkor tud válaszolni, amíg a helyi modell elérhető. Ha nem válaszol, ellenőrizze, hogy a modell fut-e, vagy próbálja újra később; lásd: <localModels>helyi modellek</localModels>."
     ]
+  },
+  "voiceCalls": {
+    "title": "Hanghívások egy ügynökkel",
+    "intro": "Indíts élő hangbeszélgetést egy ügynökkel közvetlenül a beszélgetés fejlécéből. A hang közvetlenül az eszközöd és az OpenAI vagy a Google között halad, míg a szöveges átirat bekerül a beszélgetésbe.",
+    "steps": [
+      "Nyiss meg egy beszélgetést a hívni kívánt ügynökkel, és nyomd meg a fejlécben a hívás gombot.",
+      "Válassz OpenAI (gpt-live-1.1) vagy Google (gemini-4-live) hangot az ügynök beállításaiban, ha szolgáltatót szeretnél váltani.",
+      "Hívás közben a Vissza a chathez gombbal megtekintheted a jóváhagyásokat, kártyákat vagy válaszokat a hívás bontása nélkül."
+    ],
+    "notes": [
+      "A mikrofon és a hangszóró nyers hangja közvetlenül az OpenAI-hoz vagy a Google-höz jut el, és a Nessie soha nem tárolja hangként.",
+      "Az átirat sorszámozott csomagokban érkezik a beszélgetésbe, annak letöltési és megőrzési szabályai szerint.",
+      "Ha a kapcsolat megszakad az utolsó csomag visszaigazolása előtt, a Nessie megőrzi az addigi szöveget, és részlegesnek jelöli a hívásrekordot és a letölthető fájlt."
+    ]
   }
 }

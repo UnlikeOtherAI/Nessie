@@ -241,5 +241,19 @@
       "Për të lexuar ose ndryshuar udhëzimet, mjetet dhe modelin e agjentit, shtypni <strong>Hap faqen e agjentit</strong> në shiritin e titullit të bisedës tuaj me të; shihni <agents>agjentët</agents>.",
       "Një bisedë që punon me IA lokale mund të përgjigjet vetëm sa kohë modeli lokal është i disponueshëm. Nëse nuk përgjigjet, kontrolloni që modeli po funksionon ose provoni më vonë; shihni <localModels>modelet lokale</localModels>."
     ]
+  },
+  "voiceCalls": {
+    "title": "Thirrjet zanore me një agjent",
+    "intro": "Nisni një bisedë zanore drejtpërdrejt me një agjent nga kreu i bisedës. Audioja kalon direkt mes pajisjes suaj dhe OpenAI ose Google, ndërsa transkripti me tekst ruhet në bisedë.",
+    "steps": [
+      "Hapni një bisedë me agjentin që dëshironi të telefononi dhe shtypni butonin e thirrjes në krye.",
+      "Zgjidhni një zë nga OpenAI (gpt-live-1.1) ose Google (gemini-4-live) te cilësimet e agjentit për të ndërruar ofruesin.",
+      "Përdorni Kthehu te biseda gjatë thirrjes për të parë miratimet, kartat ose përgjigjet pa e ndërprerë audion."
+    ],
+    "notes": [
+      "Audioja e papërpunuar e mikrofonit dhe altoparlantit shkon drejtpërdrejt te OpenAI ose Google dhe nuk ruhet e as ritransmetohet kurrë si audio nga Nessie.",
+      "Pjesët e transkriptit dërgohen në grupe të numëruara duke ndjekur lejet e shkarkimit dhe politikën e mbajtjes së bisedës.",
+      "Nëse lidhja ndërpritet para konfirmimit të grupit të fundit, Nessie ruan tekstin e marrë dhe i shënon regjistrin e skedarin si të pjesshëm."
+    ]
   }
 }

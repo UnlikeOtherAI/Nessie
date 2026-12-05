@@ -107,13 +107,12 @@ jobs:
         if: steps.scope.outputs.desktop != '1'
         run: echo "Linux desktop build inputs unchanged — desktop bundle not rebuilt."
 
-  windows-native:
-    name: Windows Native
+  windows-scope:
+    name: Windows Native Scope
     runs-on: windows-latest
-    timeout-minutes: 180
-    env:
-      CARGO_INCREMENTAL: "0"
-      WIX_VERSION: "5.0.2"
+    timeout-minutes: 15
+    outputs:
+      windows_native: ${{ steps.scope.outputs.windows_native }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -121,9 +120,9 @@ jobs:
           submodules: recursive
           fetch-depth: 0
 
-      # This job always reports. A Windows-native change runs the real Windows
-      # Rust suites and installer-authoring suite; every other change records a
-      # successful, explicit skip so the required check does not disappear.
+      # Windows Native always reports. A Windows-native change fans out the Rust
+      # suites and unsigned installer smoke legs in parallel; every other change
+      # records a successful, explicit skip in the gate job below.
       - name: Determine CI scope
         id: scope
         env:
@@ -140,31 +139,58 @@ jobs:
           node --test scripts/ci-scope.test.mjs scripts/windows-native-ci.test.mjs
           scripts/release-components.test.mjs scripts/turbo-scoped.test.mjs
 
-      # Keep source verification separate from release signing. Pull requests
-      # receive no signing secrets. The installers below are temporary unsigned
-      # validation inputs only: this job neither signs, uploads, nor publishes
-      # them; the signed release workflow remains a separate deployment gate.
+  windows-desktop-tests:
+    name: Windows Desktop Rust Tests
+    needs: windows-scope
+    if: needs.windows-scope.outputs.windows_native == '1'
+    runs-on: windows-latest
+    timeout-minutes: 90
+    env:
+      CARGO_INCREMENTAL: "0"
+      RUSTC_WRAPPER: sccache
+      SCCACHE_GHA_ENABLED: "true"
+    steps:
+      - name: Exclude workspace from Windows Defender
+        shell: pwsh
+        run: |
+          Add-MpPreference -ExclusionPath @(
+            $env:GITHUB_WORKSPACE,
+            $env:RUNNER_TEMP,
+            "$env:USERPROFILE\.cargo",
+            "$env:USERPROFILE\.cache"
+          ) -ErrorAction SilentlyContinue
+
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 0
+
       - name: Setup pnpm
-        if: steps.scope.outputs.windows_native == '1'
         uses: pnpm/action-setup@v4
 
       - name: Setup Node.js
-        if: steps.scope.outputs.windows_native == '1'
         uses: actions/setup-node@v4
         with:
           node-version: 24
           cache: pnpm
 
+      - name: Share Turbo's cache
+        uses: rharkor/caching-for-turbo@2238fae6eb9a9936f92356f54cb3660200d105e7 # v2.5.1
+
       - name: Setup Rust
-        if: steps.scope.outputs.windows_native == '1'
         shell: pwsh
         run: |
           rustup toolchain install stable-x86_64-pc-windows-msvc --profile minimal
           rustup default stable-x86_64-pc-windows-msvc
           rustc --version
 
+      - name: Setup sccache
+        uses: Mozilla-Actions/sccache-action@7d986dd989559c6ecdb630a3fd2557667be217ad # v0.0.9
+        with:
+          version: "v0.20.1"
+
       - name: Cache Cargo
-        if: steps.scope.outputs.windows_native == '1'
         uses: actions/cache@v4
         with:
           # Cache crate sources only (~250 MB). Five Rust target/ trees reached
@@ -181,38 +207,80 @@ jobs:
               'executor/tray-windows/src-tauri/Cargo.lock') }}
           restore-keys: windows-native-cargo-deps-v1-
 
+      - name: Cache Kelpie CEF SDK
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/nessie-kelpie-cef
+          key: >-
+            windows-kelpie-cef-v1-${{ hashFiles(
+              'vendor/kelpie/scripts/download-cef-windows.ps1',
+              'scripts/prepare-kelpie-windows.ps1') }}
+
+      - name: Prepare Kelpie CEF SDK
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Set-StrictMode -Version Latest
+          $cacheRoot = Join-Path $env:USERPROFILE '.cache/nessie-kelpie-cef'
+          $sdkParent = Join-Path $cacheRoot 'sdk'
+          $nameFile = Join-Path $cacheRoot 'cef-sdk-name.txt'
+          $wrapperDir = Join-Path $cacheRoot 'wrapper'
+          $wrapperLib = Join-Path $wrapperDir 'libcef_dll_wrapper/libcef_dll_wrapper.lib'
+          $wrapperCache = Join-Path $wrapperDir 'CMakeCache.txt'
+          $cefRoot = $null
+          if (Test-Path -LiteralPath $nameFile) {
+            $candidate = Join-Path $sdkParent (Get-Content -Raw -LiteralPath $nameFile).Trim()
+            if ((Test-Path -LiteralPath (Join-Path $candidate '.kelpie-cef-proof.json')) -and
+                (Test-Path -LiteralPath $wrapperLib) -and
+                (Test-Path -LiteralPath $wrapperCache)) {
+              $cefRoot = $candidate
+            }
+          }
+          if (-not $cefRoot) {
+            Remove-Item -Recurse -Force -LiteralPath $cacheRoot -ErrorAction SilentlyContinue
+            New-Item -ItemType Directory -Force -Path $sdkParent | Out-Null
+            $download = & vendor/kelpie/scripts/download-cef-windows.ps1 -CacheRoot $sdkParent
+            $cefLine = @($download) | Where-Object { $_ -match '^CEF_ROOT=(.+)$' } | Select-Object -Last 1
+            if ($LASTEXITCODE -ne 0 -or -not $cefLine -or $cefLine -notmatch '^CEF_ROOT=(.+)$') {
+              throw 'Pinned CEF SDK unavailable'
+            }
+            $cefRoot = $matches[1].Trim()
+            Get-ChildItem -LiteralPath $sdkParent -Filter '*.tar.bz2' -ErrorAction SilentlyContinue |
+              Remove-Item -Force
+            $vswhere = Join-Path ([Environment]::GetFolderPath('ProgramFilesX86')) 'Microsoft Visual Studio/Installer/vswhere.exe'
+            $installation = (& $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath).Trim()
+            if (-not $installation) { throw 'Visual Studio x64 C++ tools are required' }
+            $developer = Join-Path $installation 'Common7/Tools/VsDevCmd.bat'
+            $toolchain = & cmd.exe /d /s /c ('call "{0}" -arch=x64 -host_arch=x64 >nul && set' -f $developer)
+            foreach ($line in $toolchain) {
+              if ($line -match '^([^=]+)=(.*)$') { Set-Item -Path ('Env:' + $matches[1]) -Value $matches[2] }
+            }
+            & cmake -S $cefRoot -B $wrapperDir -G Ninja -DCMAKE_BUILD_TYPE=Release -DUSE_SANDBOX=ON -DCEF_RUNTIME_LIBRARY_FLAG=/MT
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            & cmake --build $wrapperDir --target libcef_dll_wrapper --parallel ([Environment]::ProcessorCount)
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            Remove-Item -Recurse -Force -LiteralPath (Join-Path $wrapperDir 'libcef_dll_wrapper/CMakeFiles') -ErrorAction SilentlyContinue
+            Set-Content -LiteralPath $nameFile -Value (Split-Path -Leaf $cefRoot) -NoNewline -Encoding utf8
+          }
+          "NESSIE_KELPIE_CEF_ROOT=$cefRoot" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "NESSIE_KELPIE_CEF_WRAPPER=$wrapperLib" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
       - name: Install dependencies
-        if: steps.scope.outputs.windows_native == '1'
         uses: ./.github/actions/install-dependencies
         with:
           deep-agent-read-token: ${{ secrets.DEEP_AGENT_READ_TOKEN }}
           remember-read-token: ${{ secrets.REMEMBER_READ_TOKEN }}
 
-      # Executor's dependency closure includes @nessie/db. Prisma's generated
-      # client is intentionally absent after a clean install, so generate it
-      # before Turbo asks that package to compile on Windows.
       - name: Generate Prisma client
-        if: steps.scope.outputs.windows_native == '1'
         run: pnpm --filter @nessie/api prisma:generate
 
-      # Tauri's generated resource manifest rejects a missing runtime directory
-      # before compiling the desktop crate. Build the executor's published
-      # dependency closure first, then prepare the exact unsigned runtime the
-      # Rust tests inspect. Release signing is configured later in its own
-      # workflow; this preparation signs nothing when no signing command exists.
       - name: Build executor bundle dependencies
-        if: steps.scope.outputs.windows_native == '1'
         run: pnpm exec turbo run build --filter=@nessie/executor...
 
       - name: Prepare desktop executor runtime
-        if: steps.scope.outputs.windows_native == '1'
         run: pnpm --dir desktop run prepare:executor-runtime
 
-      # GitHub Actions' PowerShell wrapper only propagates the final native
-      # command's exit code. Each crate gets its own step and repeats the exit
-      # check, so a failure can never be hidden by a later passing Cargo test.
       - name: Test desktop Rust crate
-        if: steps.scope.outputs.windows_native == '1'
         shell: pwsh
         env:
           CARGO_TARGET_DIR: ${{ runner.temp }}\cargo-test-target
@@ -220,17 +288,73 @@ jobs:
           cargo test --manifest-path desktop/src-tauri/Cargo.toml
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
+  windows-executor-tests:
+    name: Windows Computer Rust Tests
+    needs: windows-scope
+    if: needs.windows-scope.outputs.windows_native == '1'
+    runs-on: windows-latest
+    timeout-minutes: 45
+    env:
+      CARGO_INCREMENTAL: "0"
+      RUSTC_WRAPPER: sccache
+      SCCACHE_GHA_ENABLED: "true"
+    steps:
+      - name: Exclude workspace from Windows Defender
+        shell: pwsh
+        run: |
+          Add-MpPreference -ExclusionPath @(
+            $env:GITHUB_WORKSPACE,
+            $env:RUNNER_TEMP,
+            "$env:USERPROFILE\.cargo"
+          ) -ErrorAction SilentlyContinue
+
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Setup Rust
+        shell: pwsh
+        run: |
+          rustup toolchain install stable-x86_64-pc-windows-msvc --profile minimal
+          rustup default stable-x86_64-pc-windows-msvc
+          rustc --version
+
+      - name: Setup sccache
+        uses: Mozilla-Actions/sccache-action@7d986dd989559c6ecdb630a3fd2557667be217ad # v0.0.9
+        with:
+          version: "v0.20.1"
+
+      - name: Cache Cargo
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+          key: >-
+            windows-native-cargo-deps-v1-${{ hashFiles(
+              'desktop/src-tauri/Cargo.lock',
+              'executor/native/Cargo.lock',
+              'executor/service-windows/Cargo.lock',
+              'executor/hyperv-bridge/Cargo.lock',
+              'executor/tray-windows/src-tauri/Cargo.lock') }}
+          restore-keys: windows-native-cargo-deps-v1-
+
+      # GitHub Actions' PowerShell wrapper only propagates the final native
+      # command's exit code. Each crate gets its own step and repeats the exit
+      # check, so a failure can never be hidden by a later passing Cargo test.
       - name: Test executor native helper crate
-        if: steps.scope.outputs.windows_native == '1'
         shell: pwsh
         env:
           CARGO_TARGET_DIR: ${{ runner.temp }}\cargo-test-target
         run: |
-          cargo test --manifest-path executor/native/Cargo.toml
+          # Custody tests hold and watch the shared parent of their temporary directories.
+          # Other tests changing an ACL there can invalidate those held proofs.
+          cargo test --manifest-path executor/native/Cargo.toml -- --test-threads=1
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Test Windows provenance crate
-        if: steps.scope.outputs.windows_native == '1'
         shell: pwsh
         env:
           CARGO_TARGET_DIR: ${{ runner.temp }}\cargo-test-target
@@ -239,7 +363,6 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Test shared Windows executor runtime
-        if: steps.scope.outputs.windows_native == '1'
         shell: pwsh
         env:
           CARGO_TARGET_DIR: ${{ runner.temp }}\cargo-test-target
@@ -248,7 +371,6 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Test executor service crate
-        if: steps.scope.outputs.windows_native == '1'
         shell: pwsh
         env:
           CARGO_TARGET_DIR: ${{ runner.temp }}\cargo-test-target
@@ -259,7 +381,6 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Test Hyper-V bridge crate
-        if: steps.scope.outputs.windows_native == '1'
         shell: pwsh
         env:
           CARGO_TARGET_DIR: ${{ runner.temp }}\cargo-test-target
@@ -268,7 +389,6 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Test executor tray crate
-        if: steps.scope.outputs.windows_native == '1'
         shell: pwsh
         env:
           CARGO_TARGET_DIR: ${{ runner.temp }}\cargo-test-target
@@ -276,41 +396,161 @@ jobs:
           cargo test --manifest-path executor/tray-windows/src-tauri/Cargo.toml
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-      - name: Run Windows installer-authoring tests
-        if: steps.scope.outputs.windows_native == '1'
-        run: node --test executor/packaging/windows/msi-plan.test.mjs
-
-      # The release workflow builds and boots the production kernel in Linux.
-      # Hosted Windows runners cannot run Linux containers, so this checked-in,
-      # non-bootable fixture keeps the PR job self-contained while covering the
-      # real MSI's staging, WiX, install, service/tray, and uninstall paths.
-      - name: Create verified executor MSI CI kernel fixture
-        if: steps.scope.outputs.windows_native == '1'
+  windows-desktop-installer:
+    name: Windows Desktop Installer
+    needs: windows-scope
+    if: needs.windows-scope.outputs.windows_native == '1'
+    runs-on: windows-latest
+    timeout-minutes: 90
+    # Keep source verification separate from release signing. Pull requests
+    # receive no signing secrets. The installers below are temporary unsigned
+    # validation inputs only: this job neither signs, uploads, nor publishes
+    # them; the signed release workflow remains a separate deployment gate.
+    env:
+      CARGO_INCREMENTAL: "0"
+      CARGO_PROFILE_RELEASE_DEBUG: "0"
+      RUSTC_WRAPPER: sccache
+      SCCACHE_GHA_ENABLED: "true"
+      WIX_VERSION: "5.0.2"
+    steps:
+      - name: Exclude workspace from Windows Defender
         shell: pwsh
         run: |
-          $fixturePath = Join-Path $env:RUNNER_TEMP 'windows-native-ci-bzImage'
-          & executor/packaging/windows/create-ci-guest-kernel.ps1 -OutputPath $fixturePath
+          Add-MpPreference -ExclusionPath @(
+            $env:GITHUB_WORKSPACE,
+            $env:RUNNER_TEMP,
+            "$env:USERPROFILE\.cargo",
+            "$env:USERPROFILE\.cache"
+          ) -ErrorAction SilentlyContinue
 
-      - name: Setup Go
-        if: steps.scope.outputs.windows_native == '1'
-        uses: actions/setup-go@v5
+      - name: Checkout
+        uses: actions/checkout@v4
         with:
-          go-version: "1.24"
-          cache-dependency-path: executor/guest/go.sum
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Share Turbo's cache
+        uses: rharkor/caching-for-turbo@2238fae6eb9a9936f92356f54cb3660200d105e7 # v2.5.1
+
+      - name: Setup Rust
+        shell: pwsh
+        run: |
+          rustup toolchain install stable-x86_64-pc-windows-msvc --profile minimal
+          rustup default stable-x86_64-pc-windows-msvc
+          rustc --version
+
+      - name: Setup sccache
+        uses: Mozilla-Actions/sccache-action@7d986dd989559c6ecdb630a3fd2557667be217ad # v0.0.9
+        with:
+          version: "v0.20.1"
+
+      - name: Cache Cargo
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+          key: >-
+            windows-native-cargo-deps-v1-${{ hashFiles(
+              'desktop/src-tauri/Cargo.lock',
+              'executor/native/Cargo.lock',
+              'executor/service-windows/Cargo.lock',
+              'executor/hyperv-bridge/Cargo.lock',
+              'executor/tray-windows/src-tauri/Cargo.lock') }}
+          restore-keys: windows-native-cargo-deps-v1-
+
+      - name: Cache Kelpie CEF SDK
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/nessie-kelpie-cef
+          key: >-
+            windows-kelpie-cef-v1-${{ hashFiles(
+              'vendor/kelpie/scripts/download-cef-windows.ps1',
+              'scripts/prepare-kelpie-windows.ps1') }}
+
+      - name: Prepare Kelpie CEF SDK
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Set-StrictMode -Version Latest
+          $cacheRoot = Join-Path $env:USERPROFILE '.cache/nessie-kelpie-cef'
+          $sdkParent = Join-Path $cacheRoot 'sdk'
+          $nameFile = Join-Path $cacheRoot 'cef-sdk-name.txt'
+          $wrapperDir = Join-Path $cacheRoot 'wrapper'
+          $wrapperLib = Join-Path $wrapperDir 'libcef_dll_wrapper/libcef_dll_wrapper.lib'
+          $wrapperCache = Join-Path $wrapperDir 'CMakeCache.txt'
+          $cefRoot = $null
+          if (Test-Path -LiteralPath $nameFile) {
+            $candidate = Join-Path $sdkParent (Get-Content -Raw -LiteralPath $nameFile).Trim()
+            if ((Test-Path -LiteralPath (Join-Path $candidate '.kelpie-cef-proof.json')) -and
+                (Test-Path -LiteralPath $wrapperLib) -and
+                (Test-Path -LiteralPath $wrapperCache)) {
+              $cefRoot = $candidate
+            }
+          }
+          if (-not $cefRoot) {
+            Remove-Item -Recurse -Force -LiteralPath $cacheRoot -ErrorAction SilentlyContinue
+            New-Item -ItemType Directory -Force -Path $sdkParent | Out-Null
+            $download = & vendor/kelpie/scripts/download-cef-windows.ps1 -CacheRoot $sdkParent
+            $cefLine = @($download) | Where-Object { $_ -match '^CEF_ROOT=(.+)$' } | Select-Object -Last 1
+            if ($LASTEXITCODE -ne 0 -or -not $cefLine -or $cefLine -notmatch '^CEF_ROOT=(.+)$') {
+              throw 'Pinned CEF SDK unavailable'
+            }
+            $cefRoot = $matches[1].Trim()
+            Get-ChildItem -LiteralPath $sdkParent -Filter '*.tar.bz2' -ErrorAction SilentlyContinue |
+              Remove-Item -Force
+            $vswhere = Join-Path ([Environment]::GetFolderPath('ProgramFilesX86')) 'Microsoft Visual Studio/Installer/vswhere.exe'
+            $installation = (& $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath).Trim()
+            if (-not $installation) { throw 'Visual Studio x64 C++ tools are required' }
+            $developer = Join-Path $installation 'Common7/Tools/VsDevCmd.bat'
+            $toolchain = & cmd.exe /d /s /c ('call "{0}" -arch=x64 -host_arch=x64 >nul && set' -f $developer)
+            foreach ($line in $toolchain) {
+              if ($line -match '^([^=]+)=(.*)$') { Set-Item -Path ('Env:' + $matches[1]) -Value $matches[2] }
+            }
+            & cmake -S $cefRoot -B $wrapperDir -G Ninja -DCMAKE_BUILD_TYPE=Release -DUSE_SANDBOX=ON -DCEF_RUNTIME_LIBRARY_FLAG=/MT
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            & cmake --build $wrapperDir --target libcef_dll_wrapper --parallel ([Environment]::ProcessorCount)
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            Remove-Item -Recurse -Force -LiteralPath (Join-Path $wrapperDir 'libcef_dll_wrapper/CMakeFiles') -ErrorAction SilentlyContinue
+            Set-Content -LiteralPath $nameFile -Value (Split-Path -Leaf $cefRoot) -NoNewline -Encoding utf8
+          }
+          "NESSIE_KELPIE_CEF_ROOT=$cefRoot" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "NESSIE_KELPIE_CEF_WRAPPER=$wrapperLib" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Install dependencies
+        uses: ./.github/actions/install-dependencies
+        with:
+          deep-agent-read-token: ${{ secrets.DEEP_AGENT_READ_TOKEN }}
+          remember-read-token: ${{ secrets.REMEMBER_READ_TOKEN }}
+
+      - name: Generate Prisma client
+        run: pnpm --filter @nessie/api prisma:generate
+
+      - name: Build executor bundle dependencies
+        run: pnpm exec turbo run build --filter=@nessie/executor...
+
+      - name: Prepare desktop executor runtime
+        run: pnpm --dir desktop run prepare:executor-runtime
 
       - name: Install the WiX toolset
-        if: steps.scope.outputs.windows_native == '1'
         run: dotnet tool install --global wix --version ${{ env.WIX_VERSION }}
 
       # The dialog set the package's UI comes from. It is a separate install
       # from the toolset, and without it `wix build` fails on the `ui:WixUI`
       # element with WIX0144 rather than on anything that names a dialog.
       - name: Install the WiX UI extension
-        if: steps.scope.outputs.windows_native == '1'
         run: wix extension add --global WixToolset.UI.wixext/${{ env.WIX_VERSION }}
 
       - name: Enable VBScript for MSI validation
-        if: steps.scope.outputs.windows_native == '1'
         shell: pwsh
         run: |
           $capability = Get-WindowsCapability -Online -Name 'VBSCRIPT~~~~' -ErrorAction SilentlyContinue
@@ -322,14 +562,12 @@ jobs:
           }
 
       - name: Build unsigned Windows desktop installers
-        if: steps.scope.outputs.windows_native == '1'
         shell: pwsh
         run: |
           pnpm --dir desktop exec tauri build --bundles nsis,msi
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Validate unsigned Windows desktop MSI
-        if: steps.scope.outputs.windows_native == '1'
         shell: pwsh
         run: |
           $cultures = @('en-US', 'cs-CZ', 'de-DE', 'fr-FR', 'it-IT', 'es-ES')
@@ -341,16 +579,7 @@ jobs:
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
 
-      - name: Build unsigned Windows executor MSI
-        if: steps.scope.outputs.windows_native == '1'
-        shell: pwsh
-        run: |
-          $env:NESSIE_GUEST_KERNEL = Join-Path $env:RUNNER_TEMP 'windows-native-ci-bzImage'
-          node executor/packaging/windows/build-msi.mjs
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-
       - name: Smoke-test unsigned Windows desktop installer
-        if: steps.scope.outputs.windows_native == '1'
         shell: pwsh
         run: |
           $installer = Get-ChildItem desktop/src-tauri/target/release/bundle/nsis -Filter '*-setup.exe' |
@@ -358,14 +587,169 @@ jobs:
           if (-not $installer) { throw 'Tauri did not produce a Windows NSIS installer' }
           & desktop/scripts/windows-installer-smoke.ps1 -InstallerPath $installer.FullName
 
+  windows-executor-msi:
+    name: Windows Computer MSI
+    needs: windows-scope
+    if: needs.windows-scope.outputs.windows_native == '1'
+    runs-on: windows-latest
+    timeout-minutes: 45
+    env:
+      CARGO_INCREMENTAL: "0"
+      CARGO_PROFILE_RELEASE_DEBUG: "0"
+      RUSTC_WRAPPER: sccache
+      SCCACHE_GHA_ENABLED: "true"
+      WIX_VERSION: "5.0.2"
+    steps:
+      - name: Exclude workspace from Windows Defender
+        shell: pwsh
+        run: |
+          Add-MpPreference -ExclusionPath @(
+            $env:GITHUB_WORKSPACE,
+            $env:RUNNER_TEMP,
+            "$env:USERPROFILE\.cargo"
+          ) -ErrorAction SilentlyContinue
+
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Share Turbo's cache
+        uses: rharkor/caching-for-turbo@2238fae6eb9a9936f92356f54cb3660200d105e7 # v2.5.1
+
+      - name: Setup Rust
+        shell: pwsh
+        run: |
+          rustup toolchain install stable-x86_64-pc-windows-msvc --profile minimal
+          rustup default stable-x86_64-pc-windows-msvc
+          rustc --version
+
+      - name: Setup sccache
+        uses: Mozilla-Actions/sccache-action@7d986dd989559c6ecdb630a3fd2557667be217ad # v0.0.9
+        with:
+          version: "v0.20.1"
+
+      - name: Cache Cargo
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+          key: >-
+            windows-native-cargo-deps-v1-${{ hashFiles(
+              'desktop/src-tauri/Cargo.lock',
+              'executor/native/Cargo.lock',
+              'executor/service-windows/Cargo.lock',
+              'executor/hyperv-bridge/Cargo.lock',
+              'executor/tray-windows/src-tauri/Cargo.lock') }}
+          restore-keys: windows-native-cargo-deps-v1-
+
+      - name: Install dependencies
+        uses: ./.github/actions/install-dependencies
+        with:
+          deep-agent-read-token: ${{ secrets.DEEP_AGENT_READ_TOKEN }}
+          remember-read-token: ${{ secrets.REMEMBER_READ_TOKEN }}
+
+      - name: Generate Prisma client
+        run: pnpm --filter @nessie/api prisma:generate
+
+      - name: Build executor bundle dependencies
+        run: pnpm exec turbo run build --filter=@nessie/executor...
+
+      - name: Run Windows installer-authoring tests
+        run: node --test executor/packaging/windows/msi-plan.test.mjs
+
+      # The release workflow builds and boots the production kernel in Linux.
+      # Hosted Windows runners cannot run Linux containers, so this checked-in,
+      # non-bootable fixture keeps the PR job self-contained while covering the
+      # real MSI's staging, WiX, install, service/tray, and uninstall paths.
+      - name: Create verified executor MSI CI kernel fixture
+        shell: pwsh
+        run: |
+          $fixturePath = Join-Path $env:RUNNER_TEMP 'windows-native-ci-bzImage'
+          & executor/packaging/windows/create-ci-guest-kernel.ps1 -OutputPath $fixturePath
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.24"
+          cache-dependency-path: executor/guest/go.sum
+
+      - name: Install the WiX toolset
+        run: dotnet tool install --global wix --version ${{ env.WIX_VERSION }}
+
+      - name: Install the WiX UI extension
+        run: wix extension add --global WixToolset.UI.wixext/${{ env.WIX_VERSION }}
+
+      - name: Enable VBScript for MSI validation
+        shell: pwsh
+        run: |
+          $capability = Get-WindowsCapability -Online -Name 'VBSCRIPT~~~~' -ErrorAction SilentlyContinue
+          if ($capability -and $capability.State -ne 'Installed') {
+            Add-WindowsCapability -Online -Name $capability.Name | Out-Null
+          }
+          if (-not (Test-Path "$env:SystemRoot\System32\vbscript.dll")) {
+            throw 'VBScript is unavailable, so WiX cannot validate the MSI on this runner.'
+          }
+
+      - name: Build unsigned Windows executor MSI
+        shell: pwsh
+        run: |
+          $env:NESSIE_GUEST_KERNEL = Join-Path $env:RUNNER_TEMP 'windows-native-ci-bzImage'
+          node executor/packaging/windows/build-msi.mjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
       - name: Smoke-test unsigned Windows executor MSI
-        if: steps.scope.outputs.windows_native == '1'
         shell: pwsh
         run: |
           $package = Get-ChildItem executor/dist -Filter 'NessieExecutor_*_x64.msi' | Select-Object -First 1
           if (-not $package) { throw 'the Windows executor build did not produce an MSI' }
           & executor/packaging/windows/installer-smoke.ps1 -PackagePath $package.FullName
 
-      - name: Report skip
-        if: steps.scope.outputs.windows_native != '1'
-        run: echo "Windows build inputs unchanged — native compilation and installers skipped."
+  # The required check. It runs even when a leg failed or was cancelled, so it
+  # is red unless scope succeeded and every leg matched the scope decision.
+  windows-native:
+    name: Windows Native
+    needs:
+      - windows-scope
+      - windows-desktop-tests
+      - windows-executor-tests
+      - windows-desktop-installer
+      - windows-executor-msi
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require every Windows-native check
+        env:
+          SCOPE: ${{ needs.windows-scope.result }}
+          REQUIRED: ${{ needs.windows-scope.outputs.windows_native }}
+          DESKTOP_TESTS: ${{ needs.windows-desktop-tests.result }}
+          EXECUTOR_TESTS: ${{ needs.windows-executor-tests.result }}
+          DESKTOP_INSTALLER: ${{ needs.windows-desktop-installer.result }}
+          EXECUTOR_MSI: ${{ needs.windows-executor-msi.result }}
+        run: |
+          echo "Scope: $SCOPE (windows_native=$REQUIRED)"
+          echo "Desktop Rust tests: $DESKTOP_TESTS"
+          echo "Computer Rust tests: $EXECUTOR_TESTS"
+          echo "Desktop installer: $DESKTOP_INSTALLER"
+          echo "Computer MSI: $EXECUTOR_MSI"
+          test "$SCOPE" = success
+          expected=skipped
+          if [ "$REQUIRED" = 1 ]; then expected=success; fi
+          for leg in "$DESKTOP_TESTS" "$EXECUTOR_TESTS" "$DESKTOP_INSTALLER" "$EXECUTOR_MSI"; do
+            test "$leg" = "$expected"
+          done
+          if [ "$REQUIRED" != 1 ]; then
+            echo "Windows build inputs unchanged — native compilation and installers skipped."
+          fi

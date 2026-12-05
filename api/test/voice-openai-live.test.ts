@@ -1,0 +1,299 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+
+import Fastify from 'fastify'
+
+import type { LedgerIdentityService } from '@nessie/runtime'
+import { GEMINI_DEFAULT_MODEL, OPENAI_DEFAULT_MODEL, type AuthorizedActionContext } from '@nessie/schemas'
+
+import { redactRequestLogUrl } from '../src/lib/request-log-url.js'
+import { registerVoiceRoutes } from '../src/routes/voice.js'
+import { mintVoiceCredential } from '../src/services/voice/ledger-gemini-live.js'
+import {
+  createOpenAiLiveSession,
+  hangupOpenAiLiveSession,
+  isOpenAiVoiceModel,
+  relayOpenAiLiveUsage,
+  toGptLiveInput,
+} from '../src/services/voice/ledger-openai-live.js'
+import {
+  resolveCallProvider,
+  resolveOpenAiVoiceName,
+  resolveVoiceName,
+} from '../src/services/voice/voice-context.js'
+import { assertTranscriptPlausible } from '../src/services/voice/voice-transcript.js'
+import { VoiceSessionError } from '../src/services/voice/voice-session.js'
+import {
+  assertActiveConcurrencyCap,
+  assertDailyMintBudget,
+} from '../src/services/voice/voice-session-caps.js'
+
+const actorContext: AuthorizedActionContext = {
+  actionContext: {
+    requestId: 'request-openai-voice-1',
+    uoaIdentity: {
+      organizationId: 'uoa-org',
+      subject: 'uoa-sub',
+      teamId: 'uoa-team',
+      tokenVersion: 5,
+    },
+  },
+  actor: { actorId: '00000000-0000-4000-8000-000000000001', actorType: 'user' },
+  tenant: {
+    organizationId: '00000000-0000-4000-8000-000000000002',
+    projectId: '00000000-0000-4000-8000-000000000003',
+    teamId: '00000000-0000-4000-8000-000000000004',
+  },
+}
+
+const env = {
+  LEDGER_PUBLIC_URL: 'https://ledger.example.com/v1/ignored',
+  LEDGER_PROXY_TOKEN: 'proxy-token',
+} as unknown as NodeJS.ProcessEnv
+
+const identity: LedgerIdentityService = {
+  requestHeaders: async () => ({
+    'X-Nessie-Context': 'context-jwt',
+    'X-UOA-Delegation': 'delegation-jwt',
+  }),
+}
+
+const jsonResponse = (body: unknown, status = 200): Response =>
+  new Response(JSON.stringify(body), {
+    status,
+    headers: { 'Content-Type': 'application/json' },
+  })
+
+test('createOpenAiLiveSession exchanges browser SDP via Ledger and exposes zero OpenAI credentials', async () => {
+  let captured: { url: string; headers: Headers; body: Record<string, unknown> } | null = null
+
+  const session = await createOpenAiLiveSession({
+    actorContext,
+    ledgerIdentity: identity,
+    env,
+    callId: 'call-1',
+    deviceId: 'device-1',
+    model: OPENAI_DEFAULT_MODEL,
+    voice: 'marin',
+    instructions: 'Speak concisely.',
+    inputItems: toGptLiveInput([
+      { role: 'user', text: 'Hey Ada' },
+      { role: 'model', text: 'Hi there.' },
+    ]),
+    sdp: 'v=0\r\na=browser-offer\r\n',
+    maxDurationSeconds: 1800,
+    fetchImpl: (async (url, init) => {
+      captured = {
+        url: String(url),
+        headers: new Headers(init?.headers),
+        body: JSON.parse(String(init?.body)) as Record<string, unknown>,
+      }
+      return jsonResponse({
+        sessionId: 'ledger-live-1',
+        providerSessionId: 'oa-live-1',
+        model: 'gpt-live-1.1',
+        voice: 'marin',
+        sdpAnswer: 'v=0\r\na=openai-answer\r\n',
+        expiresAt: '2026-12-04T18:00:00.000Z',
+        newSessionExpiresAt: '2026-12-04T17:31:00.000Z',
+      })
+    }) as never,
+  })
+
+  assert.equal(captured!.url, 'https://ledger.example.com/v1/voice/openai/live-sessions')
+  assert.equal(captured!.headers.get('Authorization'), 'Bearer proxy-token')
+  assert.equal(captured!.body['model'], 'gpt-live-1.1')
+  assert.equal(captured!.body['voice'], 'marin')
+  assert.equal(captured!.body['offerSdp'], 'v=0\r\na=browser-offer\r\n')
+  assert.equal(Array.isArray(captured!.body['input']), true)
+  assert.equal(session.sessionId, 'ledger-live-1')
+  assert.equal(session.sdpAnswer, 'v=0\r\na=openai-answer\r\n')
+  assert.equal('clientSecret' in session, false)
+})
+
+test('relayOpenAiLiveUsage and hangupOpenAiLiveSession target GPT-Live endpoints with encoded session ids', async () => {
+  const calls: Array<{ url: string; body: Record<string, unknown> }> = []
+
+  const usageResult = await relayOpenAiLiveUsage({
+    actorContext,
+    ledgerIdentity: identity,
+    env,
+    ledgerSessionId: 'session/with-slash',
+    sequence: 2,
+    seconds: 45,
+    standbySeconds: 15,
+    complete: true,
+    confirmed: true,
+    fetchImpl: (async (url, init) => {
+      calls.push({ url: String(url), body: JSON.parse(String(init?.body)) as Record<string, unknown> })
+      return jsonResponse({ acceptedSequence: 2, duplicate: false, complete: true, confirmed: true })
+    }) as never,
+  })
+
+  await hangupOpenAiLiveSession({
+    actorContext,
+    ledgerIdentity: identity,
+    env,
+    ledgerSessionId: 'session/with-slash',
+    fetchImpl: (async (url, init) => {
+      calls.push({ url: String(url), body: JSON.parse(String(init?.body)) as Record<string, unknown> })
+      return jsonResponse({ hungUp: true })
+    }) as never,
+  })
+
+  assert.equal(usageResult.acceptedSequence, 2)
+  assert.equal(usageResult.confirmed, true)
+  assert.equal(
+    calls[0]?.url,
+    'https://ledger.example.com/v1/voice/openai/live-sessions/session%2Fwith-slash/usage',
+  )
+  assert.equal(calls[0]?.body['seconds'], 45)
+  assert.equal(calls[0]?.body['standbySeconds'], 15)
+  assert.equal(
+    calls[1]?.url,
+    'https://ledger.example.com/v1/voice/openai/live-sessions/session%2Fwith-slash/hangup',
+  )
+})
+
+test('mintVoiceCredential forwards locked gemini-4-live setup constraints when supplied', async () => {
+  let capturedBody: Record<string, unknown> | null = null
+
+  const credential = await mintVoiceCredential({
+    actorContext,
+    ledgerIdentity: identity,
+    env,
+    deviceId: '00000000-0000-8000-8000-000000000555',
+    model: GEMINI_DEFAULT_MODEL,
+    voiceName: 'Charon',
+    systemInstruction: 'Stay concise.',
+    functionDeclarations: [{ name: 'web_search' }],
+    sessionDurationSeconds: 900,
+    fetchImpl: (async (_url, init) => {
+      capturedBody = JSON.parse(String(init?.body)) as Record<string, unknown>
+      return jsonResponse({
+        sessionId: 'gem-1',
+        accessToken: 'auth_tokens/locked-1',
+        model: GEMINI_DEFAULT_MODEL,
+        expiresAt: '2026-12-04T18:15:00.000Z',
+        newSessionExpiresAt: '2026-12-04T18:00:45.000Z',
+      })
+    }) as never,
+  })
+
+  assert.equal(credential.accessToken, 'auth_tokens/locked-1')
+  assert.equal(capturedBody!['model'], 'gemini-4-live')
+  assert.equal(capturedBody!['voiceName'], 'Charon')
+  assert.equal(capturedBody!['systemInstruction'], 'Stay concise.')
+  assert.equal(capturedBody!['sessionDurationSeconds'], 900)
+})
+
+test('resolveCallProvider and voice resolvers prioritize gpt-live-1.1 first and gemini-4-live second', () => {
+  assert.equal(resolveCallProvider({}), 'openai')
+  assert.equal(resolveCallProvider({ agentVoiceName: 'marin' }), 'openai')
+  assert.equal(resolveCallProvider({ agentVoiceName: 'Charon' }), 'gemini')
+  assert.equal(resolveCallProvider({ requestedProvider: 'gemini', agentVoiceName: 'marin' }), 'gemini')
+  assert.equal(resolveCallProvider({ requestedProvider: 'openai', agentVoiceName: 'Charon' }), 'openai')
+
+  assert.equal(resolveOpenAiVoiceName('cedar'), 'cedar')
+  assert.equal(resolveOpenAiVoiceName('Charon'), 'cedar')
+  assert.equal(resolveOpenAiVoiceName('Aoede'), 'coral')
+  assert.equal(resolveVoiceName('Charon'), 'Charon')
+  assert.equal(resolveVoiceName('marin'), 'Charon')
+})
+
+test('workspace concurrency and spend caps reject excess calls with 429', async () => {
+  await assert.rejects(
+    () =>
+      assertActiveConcurrencyCap(
+        {
+          voiceSession: {
+            count: async () => 5,
+          },
+        } as never,
+        {
+          userId: actorContext.actor.actorId,
+          organizationId: actorContext.tenant.organizationId,
+          teamId: actorContext.tenant.teamId,
+          env: {
+            NESSIE_VOICE_MAX_CONCURRENT_PER_USER: '10',
+            NESSIE_VOICE_MAX_CONCURRENT_PER_WORKSPACE: '5',
+          } as unknown as NodeJS.ProcessEnv,
+        },
+      ),
+    (err: unknown) => err instanceof VoiceSessionError && err.code === 'VOICE_WORKSPACE_CONCURRENCY_LIMIT' && err.status === 429,
+  )
+
+  await assert.rejects(
+    () =>
+      assertDailyMintBudget(
+        {
+          voiceSession: {
+            aggregate: async () => ({ _count: { _all: 300 }, _sum: { rotationCount: 0 } }),
+          },
+        } as never,
+        {
+          userId: actorContext.actor.actorId,
+          organizationId: actorContext.tenant.organizationId,
+          teamId: actorContext.tenant.teamId,
+          env: {
+            NESSIE_VOICE_MAX_DAILY_MINTS_PER_USER: '500',
+            NESSIE_VOICE_MAX_DAILY_WORKSPACE_MINTS: '300',
+          } as unknown as NodeJS.ProcessEnv,
+        },
+      ),
+    (err: unknown) => err instanceof VoiceSessionError && err.code === 'VOICE_WORKSPACE_SPEND_LIMIT' && err.status === 429,
+  )
+})
+
+test('redactRequestLogUrl strips access_token, token, and key parameters', () => {
+  const cleaned = redactRequestLogUrl('/api/voice/sessions/1/stream?token=nvc1_secret&access_token=auth_secret&key=goog_key&safe=1')
+  assert.equal(cleaned, '/api/voice/sessions/1/stream?token=[REDACTED]&access_token=[REDACTED]&key=[REDACTED]&safe=1')
+})
+
+test('assertTranscriptPlausible allows server-metered OpenAI calls and rejects uncalibrated Gemini calls', () => {
+  assert.equal(isOpenAiVoiceModel('gpt-live-1.1'), true)
+  assert.equal(isOpenAiVoiceModel('gpt-realtime-2.1'), true)
+  assert.equal(isOpenAiVoiceModel('gemini-4-live'), false)
+
+  const lines = [{ speaker: 'user' as const, text: 'Hello', atMs: 100 }]
+  assert.doesNotThrow(() =>
+    assertTranscriptPlausible({ model: 'gpt-live-1.1', lastUsageSequence: 0 } as never, lines),
+  )
+  assert.throws(
+    () => assertTranscriptPlausible({ model: 'gemini-4-live', lastUsageSequence: 0 } as never, lines),
+    (err: unknown) => err instanceof VoiceSessionError && err.code === 'VOICE_TRANSCRIPT_UNSUPPORTED',
+  )
+})
+
+test('POST /api/voice/sessions/:sessionId/webrtc rejects non-OpenAI sessions with 409', async () => {
+  const app = Fastify()
+  registerVoiceRoutes(app, {
+    prisma: {
+      voiceSession: {
+        findFirst: async () => ({
+          id: '00000000-0000-4000-8000-000000000099',
+          organizationId: actorContext.tenant.organizationId,
+          userId: actorContext.actor.actorId,
+          status: 'active',
+          model: 'gemini-4-live',
+        }),
+      },
+    },
+    authSecret: 'test',
+    fileService: {},
+    ledgerIdentity: null,
+    loadPersonalAssistantState: async () => null,
+    requireActorContext: () => actorContext,
+    requireUserActor: () => true,
+  } as never)
+
+  const response = await app.inject({
+    method: 'POST',
+    url: '/api/voice/sessions/00000000-0000-4000-8000-000000000099/webrtc',
+    payload: { sdp: 'v=0\r\n' },
+  })
+  await app.close()
+
+  assert.equal(response.statusCode, 409)
+  assert.equal(response.json().error.code, 'VOICE_WEBRTC_UNSUPPORTED')
+})

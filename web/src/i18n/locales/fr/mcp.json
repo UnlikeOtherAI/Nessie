@@ -213,6 +213,7 @@
       ],
       "goodToKnow": "Un agent vous demande dans la conversation avant d’ajouter une note, et rien n’est ajouté tant que vous n’avez pas approuvé. WooCommerce envoie au client, par e-mail, une note qui lui est destinée. Le mot de passe est personnel : sur une connexion de projet ou de canal, chaque personne ajoute le sien."
     },
+    "shopifyAdmin": "Dans Apps, ouvrez Shopify Admin et connectez-le pour vous. Dans le Shopify Dev Dashboard, publiez l’application de votre organisation avec les autorisations nécessaires et installez-la sur votre boutique. Saisissez dans Nessie le sous-domaine de la boutique, l’identifiant client et le secret client. Demandez à votre agent de vérifier ses accès ou de consulter les données. Approuvez chaque modification dans la conversation.",
     "shopify": {
       "heading": "Shopify",
       "purpose": "Connectez une boutique Shopify pour qu’un agent puisse lire les commandes, les produits et les clients, et remplacer la note d’une commande.",

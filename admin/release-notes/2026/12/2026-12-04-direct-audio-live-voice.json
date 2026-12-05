@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Call agents with direct-audio OpenAI GPT-Live and Google Gemini Live",
+  "changes": [
+    "Start live voice calls with OpenAI gpt-live-1.1 over WebRTC or Google gemini-4-live, keeping raw audio directly between your device and the voice provider.",
+    "Stream call transcripts incrementally into the conversation with partial-call recovery, delegation handoffs, and Back to chat navigation."
+  ],
+  "pullRequest": 1977
+}

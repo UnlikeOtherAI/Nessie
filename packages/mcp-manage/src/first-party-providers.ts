@@ -25,6 +25,7 @@ import type { McpProbeResult } from './mcp-instance-probe.js'
 import { ZodError } from 'zod'
 import { callOdooTool, ODOO_TOOL_DESCRIPTORS } from './providers/odoo.js'
 import { callGoogleAnalyticsTool, GOOGLE_ANALYTICS_TOOL_DESCRIPTORS } from './providers/google-analytics.js'
+import { shopifyAdminOperations } from './providers/shopify-admin.js'
 import { stripeOperations } from './providers/stripe.js'
 import { FirstPartyAuthError } from './providers/first-party-http.js'
 import { apiAppToolDescriptors, callApiAppTool } from './providers/api-app.js'
@@ -111,6 +112,13 @@ export type FirstPartyCall = {
 }
 
 const PROVIDERS: Readonly<Record<Exclude<McpFirstPartyProvider, 'api'>, ProviderTools>> = {
+  'shopify-admin': {
+    descriptors: () => shopifyAdminOperations.map(op => op.descriptor),
+    call: async (name, args, connection) =>
+      shopifyAdminOperations.find(op => op.descriptor.name === name)?.call(args, connection)
+      ?? { success: false, output: 'Unknown Shopify Admin tool.' },
+    probe: { tool: 'store_access', args: {} },
+  },
   'stripe': {
     descriptors: () => stripeOperations.map(op => op.descriptor),
     call: async (name, args, connection) =>

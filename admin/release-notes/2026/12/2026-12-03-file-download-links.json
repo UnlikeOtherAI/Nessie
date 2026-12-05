@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Share files outside Nessie",
+  "changes": [
+    "Right-click a file in Documents or an agent’s files and choose Share. Copy or email a download link, set a download count or deadline, or restrict it to a verified email recipient."
+  ]
+}

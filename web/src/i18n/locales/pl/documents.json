@@ -188,10 +188,9 @@
         "Udostępnij dokument lub plik komuś, kto nie ma konta Nessie. Możesz udostępnić dokument zespołu lub projektu, który możesz otwierać i edytować, albo dokument, którego jesteś właścicielem w <strong>Moje dokumenty</strong>, jeśli zespół zezwala na udostępnianie linkiem. Poufnych dokumentów i dokumentów prywatnych agenta w ten sposób udostępnić nie można."
       ],
       "steps": [
-        "Otwórz menu dokumentu w <strong>Dokumenty</strong> i wybierz <strong>Udostępnianie…</strong>.",
-        "Włącz <strong>Każdy z linkiem może wyświetlić</strong>.",
-        "Naciśnij <strong>Kopiuj</strong> i wyślij link. Odbiorca zobaczy podgląd lub pobieranie, zależnie od typu pliku.",
-        "Aby ten sam link przestał działać, wróć do <strong>Udostępnianie…</strong> i wyłącz <strong>Każdy z linkiem może wyświetlić</strong>. Osoby, które już mają link, nie mogą go już otworzyć."
+        "W Dokumentach lub w plikach agenta kliknij plik prawym przyciskiem myszy i wybierz Udostępnij.",
+        "Ogranicz liczbę pobrań (domyślnie trzy), ustaw termin ważności albo udostępnij plik każdemu, kto ma link, lub jednemu odbiorcy. Wybrany odbiorca musi podać kod z wiadomości e-mail. Link wygasa godzinę po pierwszym pobraniu.",
+        "Utwórz link i skopiuj go lub wyślij e-mailem. Odbiorca otwiera stronę i wybiera Pobierz. Udostępnianie możesz zakończyć w tym samym oknie."
       ],
       "after": [
         "Link może pokazywać późniejsze wersje dokumentu. Przestaje się otwierać, jeśli dokument zostanie zarchiwizowany, usunięty lub uczyniony wrażliwym. Przeniesienie dokumentu do innego zespołu unieważnia link.",

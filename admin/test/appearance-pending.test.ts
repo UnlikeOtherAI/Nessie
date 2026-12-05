@@ -43,7 +43,7 @@ const pendingDocument = async (hostname: string, host: unknown) => {
   const { QueryClient, QueryClientProvider } = await import('@tanstack/react-query')
   const { EntryStageProvider } = await import('../src/providers/EntryStageProvider.js')
   const { ENTRY_STAGE_SLOW_MS } = await import('../src/components/overlays/EntryStageSurface.js')
-  const { AppearancePending } = await import('../src/layouts/AppearancePending.js')
+  const { AppearancePending, APPEARANCE_PENDING_TIMEOUT_MS } = await import('../src/layouts/AppearancePending.js')
   const { tenantHostKeys } = await import('../src/facades/team/keys.js')
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } })
   queryClient.setQueryData(tenantHostKeys.resolve(hostname), host)
@@ -51,7 +51,7 @@ const pendingDocument = async (hostname: string, host: unknown) => {
   const { act, createElement: h } = React
   return {
     card: () => dom.window.document.querySelector<HTMLElement>('.entry-stage'),
-    dom, act,
+    dom, act, timeoutMs: APPEARANCE_PENDING_TIMEOUT_MS,
     render: (session: Partial<AuthSessionContextValue>, props: { error?: boolean; onRetry?: () => void } = {}) =>
       act(async () => root.render(h(QueryClientProvider, { client: queryClient },
         h(AuthSessionContext.Provider, { value: session as AuthSessionContextValue },
@@ -89,7 +89,7 @@ test('the tenant offers sign-in only after restoration times out, with no progre
     await page.wait()
     assert.ok(card.querySelector('.team-opening__progress'))
     assert.equal(card.querySelector('button'), null)
-    await page.wait(22_000)
+    await page.wait(page.timeoutMs - 8_000)
     assert.equal(page.dom.window.document.querySelector('button')?.textContent, 'Sign in')
     assert.equal(page.dom.window.document.querySelector('.team-opening__progress'), null)
   } finally { await page.close() }
@@ -105,7 +105,7 @@ test('an arriving entry retries through its owner without abandoning its proof',
     assert.equal(page.card()?.querySelector('button')?.textContent, 'Try again')
     await page.act(async () => page.card()?.querySelector('button')?.click())
     assert.equal(retries, 1, 'the owner retries the same entry rather than reloading')
-    await page.wait(30_000)
+    await page.wait(page.timeoutMs)
     await page.act(async () => page.dom.window.document.querySelector<HTMLButtonElement>('main.team-opening button')?.click())
     assert.equal(retries, 2, 'the timeout refusal uses the same owner')
     // Once it has been refused the door is the way in.
@@ -134,12 +134,12 @@ test('off a tenant address a pending check shows progress and a failed check off
   } finally { await page.close() }
 })
 
-test('an unanswered startup becomes a refusal after thirty seconds without abandoning an arriving entry', async () => {
+test('an unanswered startup becomes a refusal after the deadline without abandoning an arriving entry', async () => {
   for (const arriving of [false, true]) {
     const page = await pendingDocument('acme.nessie.example', ORGANISATION)
     try {
       await page.render({ incomingEntry: { retry: async () => undefined, isPending: () => arriving } })
-      await page.wait(30_000)
+      await page.wait(page.timeoutMs)
       const refusal = page.dom.window.document.querySelector('main.team-opening')
       assert.ok(refusal)
       assert.match(refusal.textContent ?? '', /Your access could not be checked right now/)
@@ -150,24 +150,34 @@ test('an unanswered startup becomes a refusal after thirty seconds without aband
 })
 
 
-test('shared browser startup can explicitly sign in, but never abandon an incoming handoff', async () => {
-  const page = await pendingDocument('nessie.example', { kind: null, signInOrigin: null })
-  let restarted = 0
-  const restartSignIn = async () => { restarted += 1 }
-  try {
-    await page.render({ startupSettled: false, restartSignIn,
-      incomingEntry: { retry: async () => undefined, isPending: () => true } })
-    await page.wait()
-    assert.equal(page.card()?.querySelector('button')?.textContent, 'Try again')
-    await page.render({ startupSettled: false, restartSignIn })
-    await page.wait()
-    assert.equal(page.card()?.querySelector('button'), null)
-    await page.wait(30_000)
-    const signIn = page.dom.window.document.querySelector('button')
-    assert.equal(signIn?.textContent, 'Sign in')
-    signIn?.dispatchEvent(new page.dom.window.MouseEvent('click', { bubbles: true }))
-    assert.equal(restarted, 1)
-    await page.render({ startupSettled: true, restartSignIn })
-    assert.equal(page.dom.window.document.querySelector('button')?.textContent, 'Try again')
-  } finally { await page.close() }
+test('shared browser and native shell startups can explicitly sign in, without abandoning an incoming handoff', async () => {
+  for (const nativeShell of [false, true]) {
+    const page = await pendingDocument('nessie.example', { kind: null, signInOrigin: null })
+    const nativeWindow = page.dom.window as typeof page.dom.window & {
+      ReactNativeWebView?: { postMessage: (data: string) => void }
+    }
+    if (nativeShell) nativeWindow.ReactNativeWebView = { postMessage: () => undefined }
+    let restarted = 0
+    const restartSignIn = async () => { restarted += 1 }
+    try {
+      await page.render({ startupSettled: false, restartSignIn,
+        incomingEntry: { retry: async () => undefined, isPending: () => true } })
+      await page.wait()
+      assert.equal(page.card()?.querySelector('button')?.textContent, 'Try again')
+      await page.render({ startupSettled: false, restartSignIn })
+      await page.wait(1_000)
+      assert.equal(page.card()?.querySelector('button'), null)
+      await page.wait(page.timeoutMs)
+      const buttons = [...page.dom.window.document.querySelectorAll('button')].map(button => button.textContent)
+      assert.deepEqual(buttons, ['Sign in', 'Try again'], `nativeShell=${nativeShell}`)
+      const signIn = page.dom.window.document.querySelector('button')
+      signIn?.dispatchEvent(new page.dom.window.MouseEvent('click', { bubbles: true }))
+      assert.equal(restarted, 1)
+      await page.render({ startupSettled: true, restartSignIn })
+      assert.equal(page.dom.window.document.querySelector('button')?.textContent, 'Try again')
+    } finally {
+      delete nativeWindow.ReactNativeWebView
+      await page.close()
+    }
+  }
 })

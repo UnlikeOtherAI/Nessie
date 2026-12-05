@@ -241,5 +241,19 @@
       "Biex taqra jew tbiddel l-istruzzjonijiet, l-għodod u l-mudell ta’ aġent, agħfas <strong>Iftaħ il-paġna tal-aġent</strong> fl-intestatura tal-konversazzjoni tiegħek magħha; ara <agents>aġenti</agents>.",
       "Konversazzjoni li taħdem b’IA lokali tista’ twieġeb biss sakemm il-mudell lokali jkun disponibbli. Jekk ma twieġibx, iċċekkja li l-mudell qed jaħdem jew erġa’ pprova aktar tard; ara <localModels>mudelli lokali</localModels>."
     ]
+  },
+  "voiceCalls": {
+    "title": "Sejħiet bil-vuċi ma’ aġent",
+    "intro": "Ibda konverżazzjoni bil-vuċi diretta ma’ aġent mill-intestatura tal-konverżazzjoni. L-awdjo jgħaddi direttament bejn it-tagħmir tiegħek u OpenAI jew Google, waqt li t-traskrizzjoni tat-test tidħol fil-konverżazzjoni.",
+    "steps": [
+      "Iftaħ konverżazzjoni mal-aġent li trid iċċempillu u agħfas il-buttuna tas-sejħa fl-intestatura.",
+      "Agħżel vuċi ta’ OpenAI (gpt-live-1.1) jew Google (gemini-4-live) fis-settings tal-aġent biex tibdel il-fornitur.",
+      "Uża Lura lejn iċ-chat waqt is-sejħa biex tara approvazzjonijiet, kards jew tweġibiet mingħajr ma twaqqaf l-awdjo."
+    ],
+    "notes": [
+      "L-awdjo mhux ipproċessat tal-mikrofonu u l-ispiker imur direttament lil OpenAI jew Google u qatt ma jinħażen jew jiġi mgħoddi bħala awdjo minn Nessie.",
+      "Il-frammenti tat-traskrizzjoni jintbagħtu f’lottijiet innumerati skont il-permessi tat-tniżżil u l-politika taż-żamma tal-konverżazzjoni.",
+      "Jekk il-konnessjoni taqa’ qabel ma jiġi kkonfermat l-aħħar lott, Nessie jżomm it-test li wasal u jimmarka r-rekord u l-fajl bħala parzjali."
+    ]
   }
 }

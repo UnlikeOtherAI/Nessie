@@ -241,5 +241,19 @@
       "Para leer o cambiar las instrucciones, herramientas y modelo de un agente, pulsa <strong>Abrir página del agente</strong> en la barra de título de tu conversación con él; consulta <agents>agentes</agents>.",
       "Una conversación que funciona con IA local solo puede responder mientras el modelo local esté disponible. Si no responde, compruebe que el modelo se está ejecutando o inténtelo más tarde; consulte <localModels>los modelos locales</localModels>."
     ]
+  },
+  "voiceCalls": {
+    "title": "Llamadas de voz con un agente",
+    "intro": "Inicia una conversación de voz en directo con un agente desde la cabecera de la conversación. El audio viaja directamente entre tu dispositivo y OpenAI o Google, mientras la transcripción se guarda en la conversación.",
+    "steps": [
+      "Abre una conversación con el agente al que quieras llamar y pulsa el botón de llamada en la cabecera.",
+      "Elige una voz de OpenAI (gpt-live-1.1) o de Google (gemini-4-live) en los ajustes del agente para seleccionar proveedor.",
+      "Usa Volver al chat durante la llamada para revisar aprobaciones, tarjetas o respuestas sin cortar el audio."
+    ],
+    "notes": [
+      "El audio sin procesar del micrófono y del altavoz va directo a OpenAI o Google y Nessie nunca lo almacena ni lo retransmite como audio.",
+      "Los fragmentos de la transcripción se envían en lotes numerados y siguen los permisos de descarga y retención de la conversación.",
+      "Si la conexión se interrumpe antes de confirmar el último lote, Nessie conserva el texto recibido y marca el registro y el archivo descargable como parciales."
+    ]
   }
 }

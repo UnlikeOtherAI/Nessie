@@ -75,3 +75,30 @@ export const nessieAppsPage = (path: string): AppListResponse | null => {
     featured: [], installedCount: 0, totalCount: NESSIE_APPS.length,
   }
 }
+
+export type FixtureConnector = 'asana' | 'stripe' | 'odoo' | 'google-analytics' | 'freshdesk' | 'zendesk' | 'woocommerce' | 'quickbooks-online'
+  | 'shopify-admin' | 'servicenow' | 'n8n' | 'mongodb-atlas' | 'twilio' | 'whatsapp-business' | 'google-ads'
+
+// Representative tools from each provider's manifest.
+export const newAppTools: Partial<Record<FixtureConnector, Array<{ name: string; description: string }>>> = {
+  asana: [],
+  'shopify-admin': [{ name: 'store_access', description: 'Check store permissions.' },
+    { name: 'admin_query', description: 'Read store data.' },
+    { name: 'admin_mutation', description: 'Change store data.' }],
+  'stripe': [
+    { name: 'customers_list', description: 'List Stripe customers.' },
+    { name: 'refunds_create', description: 'Issue a sandbox refund.' },
+  ],
+  twilio: [
+    { name: 'messages_list', description: 'List the SMS and MMS messages on the account.' },
+    { name: 'message_send', description: 'Send an SMS from one of the account\'s numbers.' },
+  ],
+  'whatsapp-business': [
+    { name: 'templates_list', description: 'List the WhatsApp Business account\'s message templates.' },
+    { name: 'template_send', description: 'Send an approved message template to a WhatsApp number.' },
+  ],
+  'google-ads': [
+    { name: 'customers_list', description: 'List the Google Ads accounts the signed-in user can reach.' },
+    { name: 'search', description: 'Run a Google Ads Query Language query against one account.' },
+  ],
+}

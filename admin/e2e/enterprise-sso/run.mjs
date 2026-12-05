@@ -134,7 +134,7 @@ try {
               [`https://app.example/login?sso_intent=${intent}`])
           }
           assert.deepEqual(fixture.browserEntries, [intent])
-          assert.equal(await page.getByText('The external sign-in could not be completed.', { exact: true }).count(), 0)
+          assert.equal(await page.getByText('Sign-in couldn’t be completed. Try again.', { exact: true }).count(), 0)
         }
         await page.screenshot({ path: resolve(output, `${name}-login-${state}.png`) })
       }
