@@ -84,6 +84,10 @@ const VoiceCallDialog = ({
       title={t('child.voice.callWith', { name: agentName })}
     >
       <div className="grid gap-5">
+        <p className="text-xs" style={{ color: 'var(--tx3)' }}>
+          {t('child.voice.privacyNotice')}
+        </p>
+
         {state.error ? (
           <p className="text-sm" style={{ color: 'var(--danger-text)' }}>
             {t('child.voice.callError')}
@@ -154,6 +158,9 @@ const VoiceCallDialog = ({
           ) : null}
           {live ? (
             <>
+              <button className="admin-button admin-button-secondary" onClick={onClose} type="button">
+                {t('child.voice.backToChat')}
+              </button>
               <button
                 aria-pressed={state.muted}
                 className="admin-button admin-button-secondary"

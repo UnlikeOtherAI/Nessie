@@ -213,6 +213,7 @@
       ],
       "goodToKnow": "Bevor ein Agent eine Notiz hinzufügt, fragt er Sie in der Konversation, und nichts wird hinzugefügt, bevor Sie zustimmen. Eine Kundennotiz schickt WooCommerce dem Kunden per E-Mail. Das Passwort ist persönlich: Bei einer Projekt- oder Kanalverbindung fügt jede Person ihr eigenes hinzu."
     },
+    "shopifyAdmin": "Öffnen Sie Shopify Admin unter Apps und verbinden Sie die App für sich selbst. Veröffentlichen Sie die App Ihrer Organisation im Shopify Dev Dashboard mit den benötigten Berechtigungen und installieren Sie sie in Ihrem Shop. Geben Sie in Nessie die Shop-Subdomain, die Client-ID und das Client-Secret ein. Ihr Agent kann seine Berechtigungen prüfen und Shopdaten lesen. Jede Änderung bestätigen Sie im Chat.",
     "shopify": {
       "heading": "Shopify",
       "purpose": "Verbinden Sie einen Shopify-Shop, damit ein Agent Bestellungen, Produkte und Kunden lesen und die Notiz einer Bestellung ersetzen kann.",

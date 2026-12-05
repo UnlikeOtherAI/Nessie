@@ -987,6 +987,7 @@
       "tryAgain": "Réessayer",
       "unmute": "Activer le micro",
       "mute": "Couper le micro",
+      "backToChat": "Retour au chat",
       "endCall": "Terminer l’appel",
       "close": "Fermer",
       "truncatedTranscript": "…tronqué — cet appel était assez long pour que la suite figure dans le fichier joint.",
@@ -1054,7 +1055,10 @@
         "newKeyDescription": "Les apps qui utilisent la clé actuelle cessent de fonctionner jusqu’à ce qu’elles lisent la nouvelle.",
         "newKeyDone": "Nouvelle clé créée.",
         "appName": "Nessie Dictation"
-      }
+      },
+      "fullTranscriptPartial": "Transcription partielle",
+      "downloadPartialTranscript": "Télécharger la transcription partielle",
+      "privacyNotice": "L’audio est diffusé directement vers le fournisseur vocal et n’est pas stocké par Nessie. Une transcription texte est enregistrée dans cette conversation."
     },
     "shareThisReply": "Partager cette réponse",
     "alwaysAllowHere": "Toujours autoriser ici",

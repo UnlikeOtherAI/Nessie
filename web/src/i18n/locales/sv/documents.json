@@ -188,10 +188,9 @@
         "Dela ett dokument eller en fil med någon som inte har ett Nessie-konto. Du kan dela ett team- eller projektdokument som du kan öppna och redigera, eller ett dokument du äger under <strong>Mina dokument</strong>, om ditt team tillåter delning med länk. Känsliga dokument och dokument som är privata för en agent kan inte delas på det här sättet."
       ],
       "steps": [
-        "Öppna dokumentets meny under <strong>Dokument</strong> och välj <strong>Delning…</strong>.",
-        "Slå på <strong>Vem som helst med länken kan visa</strong>.",
-        "Tryck på <strong>Kopiera</strong> och skicka länken. Mottagaren ser en förhandsvisning eller en nedladdning, beroende på filtyp.",
-        "För att samma länk ska sluta fungera går du tillbaka till <strong>Delning…</strong> och stänger av <strong>Vem som helst med länken kan visa</strong>. Den som redan har länken kan inte längre öppna den."
+        "Högerklicka på filen i Dokument eller bland en agents filer och välj Dela.",
+        "Begränsa antalet nedladdningar (tre som standard), välj en sluttid eller ge åtkomst till alla med länken eller en enda mottagare. Mottagaren behöver en kod från sin e-post. Länken upphör att gälla en timme efter den första nedladdningen.",
+        "Skapa länken och kopiera den eller skicka den med e-post. Mottagaren öppnar sidan och väljer Ladda ned. Du kan sluta dela i samma fönster."
       ],
       "after": [
         "En länk kan visa senare versioner av dokumentet. Den slutar öppnas om dokumentet arkiveras, tas bort eller görs känsligt. Om dokumentet flyttas till ett annat team återkallas länken.",

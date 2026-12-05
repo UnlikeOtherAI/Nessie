@@ -213,6 +213,7 @@
       ],
       "goodToKnow": "Zanim agent doda notatkę, zapyta cię w rozmowie i nic nie zostanie dodane, dopóki tego nie zatwierdzisz. Notatkę dla klienta WooCommerce wysyła mu e-mailem. Hasło jest osobiste: przy połączeniu projektu lub kanału każda osoba dodaje własne."
     },
+    "shopifyAdmin": "W aplikacjach otwórz Shopify Admin i wybierz połączenie dla siebie. W Shopify Dev Dashboard opublikuj aplikację swojej organizacji z potrzebnymi uprawnieniami i zainstaluj ją w sklepie. W Nessie podaj subdomenę sklepu, identyfikator klienta i klucz tajny klienta. Poproś agenta o sprawdzenie uprawnień lub odczyt danych sklepu. Każdą zmianę zatwierdzasz w rozmowie.",
     "shopify": {
       "heading": "Shopify",
       "purpose": "Połącz sklep Shopify, aby agent mógł czytać zamówienia, produkty i klientów oraz zastąpić notatkę zamówienia.",

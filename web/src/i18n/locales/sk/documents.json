@@ -188,10 +188,9 @@
         "Zdieľajte dokument alebo súbor s človekom, ktorý nemá účet Nessie. Môžete zdieľať dokument tímu alebo projektu, ktorý môžete otvoriť a upravovať, alebo dokument, ktorý vlastníte v <strong>Moje dokumenty</strong>, ak váš tím zdieľanie odkazom povoľuje. Citlivé dokumenty a dokumenty súkromné pre agenta sa takto zdieľať nedajú."
       ],
       "steps": [
-        "Otvorte ponuku dokumentu v <strong>Dokumenty</strong> a zvoľte <strong>Zdieľanie…</strong>.",
-        "Zapnite <strong>Ktokoľvek s odkazom môže zobraziť</strong>.",
-        "Stlačte <strong>Kopírovať</strong> a odošlite odkaz. Príjemca uvidí náhľad alebo sťahovanie podľa typu súboru.",
-        "Ak chcete, aby sa rovnaký odkaz prestal otvárať, vráťte sa do <strong>Zdieľanie…</strong> a vypnite <strong>Ktokoľvek s odkazom môže zobraziť</strong>. Kto už odkaz má, nemôže ho už otvoriť."
+        "V Dokumentoch alebo v súboroch agenta kliknite pravým tlačidlom na súbor a vyberte Zdieľať.",
+        "Obmedzte počet stiahnutí (predvolene tri), nastavte dátum skončenia platnosti alebo povoľte prístup všetkým s odkazom či jedinému príjemcovi. Tento príjemca potrebuje kód z e-mailu. Odkaz vyprší hodinu po prvom stiahnutí.",
+        "Vytvorte odkaz a skopírujte ho alebo odošlite e-mailom. Príjemca otvorí stránku a vyberie Stiahnuť. Zdieľanie môžete ukončiť v tom istom okne."
       ],
       "after": [
         "Odkaz môže zobrazovať neskoršie verzie dokumentu. Prestane sa otvárať, ak sa dokument archivuje, odstráni alebo označí ako citlivý. Presunutím dokumentu do iného tímu sa odkaz odvolá.",

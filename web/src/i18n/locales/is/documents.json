@@ -188,10 +188,9 @@
         "Deildu skjali eða skrá með einhverjum sem er ekki með Nessie-aðgang. Þú getur deilt skjali teymis eða verkefnis sem þú getur opnað og breytt, eða skjali sem þú átt í <strong>Skjölin mín</strong>, ef teymið þitt leyfir deilingu með tengli. Viðkvæm skjöl og skjöl sem eru einkamál umboðsmanns er ekki hægt að deila þannig."
       ],
       "steps": [
-        "Opnaðu valmynd skjalsins í <strong>Skjöl</strong> og veldu <strong>Deiling…</strong>.",
-        "Kveiktu á <strong>Hver sem er með tengilinn getur skoðað</strong>.",
-        "Ýttu á <strong>Afrita</strong> og sendu tengilinn. Viðtakandinn sér forskoðun eða niðurhal, eftir tegund skráarinnar.",
-        "Til að tengillinn hætti að virka, farðu aftur í <strong>Deiling…</strong> og slökktu á <strong>Hver sem er með tengilinn getur skoðað</strong>. Sá sem þegar hefur tengilinn getur ekki lengur opnað hann."
+        "Hægrismelltu á skrána í Skjölum eða skrám aðstoðarmanns og veldu Deila.",
+        "Takmarkaðu fjölda niðurhala (sjálfgefið þrjú), veldu lokatíma eða veittu öllum með tengilinn eða einum viðtakanda aðgang. Viðtakandinn þarf kóða úr tölvupósti. Tengillinn rennur út einni klukkustund eftir fyrsta niðurhal.",
+        "Búðu til tengilinn og afritaðu hann eða sendu í tölvupósti. Viðtakandinn opnar síðuna og velur Sækja. Þú getur hætt deilingu í sama glugga."
       ],
       "after": [
         "Tengill getur sýnt síðari útgáfur skjalsins. Hann hættir að opnast ef skjalið er sett í geymslu, því eytt eða gert viðkvæmt. Ef skjalið er fært í annað teymi fellur tengillinn úr gildi.",

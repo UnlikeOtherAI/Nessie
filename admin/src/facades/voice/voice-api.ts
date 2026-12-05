@@ -1,5 +1,6 @@
 import { readTeamContentContext, scopedContentStorageKey } from '../../lib/team-content-context'
 import type {
+  ConnectVoiceWebrtcResponse,
   ReportVoiceUsageResponse,
   SubmitVoiceTranscriptResponse,
   VoiceAssistantRepliesResponse,
@@ -7,6 +8,7 @@ import type {
   VoiceDeviceToken,
   VoiceInstallationPlatform,
   VoiceInstallationRecord,
+  VoiceProvider,
   VoiceSendToAssistantResponse,
   VoiceSessionCredential,
   VoiceSessionRotation,
@@ -94,12 +96,24 @@ export const createVoiceApi = (apiClient: ApiClient, context = readTeamContentCo
 
   startSession: (
     installationId: string,
-    target?: { agentId: string; threadId: string },
+    target?: { agentId?: string; threadId?: string; provider?: VoiceProvider; sdp?: string },
   ): Promise<VoiceSessionCredential> =>
     apiClient.post<VoiceSessionCredential>('/api/voice/sessions', { installationId, ...target }),
 
-  rotateSession: (voiceSessionId: string): Promise<VoiceSessionRotation> =>
-    apiClient.post<VoiceSessionRotation>(`/api/voice/sessions/${voiceSessionId}/rotate`),
+  connectWebrtc: (
+    voiceSessionId: string,
+    input: { sdp: string },
+  ): Promise<ConnectVoiceWebrtcResponse> =>
+    apiClient.post<ConnectVoiceWebrtcResponse>(
+      `/api/voice/sessions/${voiceSessionId}/webrtc`,
+      input,
+    ),
+
+  rotateSession: (
+    voiceSessionId: string,
+    input?: { sdp?: string },
+  ): Promise<VoiceSessionRotation> =>
+    apiClient.post<VoiceSessionRotation>(`/api/voice/sessions/${voiceSessionId}/rotate`, input ?? {}),
 
   reportUsage: async (report: UsageReport): Promise<ReportVoiceUsageResponse> =>
     apiClient.post<ReportVoiceUsageResponse>(

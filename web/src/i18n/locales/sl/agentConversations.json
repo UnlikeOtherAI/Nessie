@@ -241,5 +241,19 @@
       "Če želite prebrati ali spremeniti navodila, orodja in model agenta, pritisnite <strong>Odpri stran agenta</strong> v naslovni vrstici vašega pogovora z njim; glejte <agents>agente</agents>.",
       "Pogovor, ki teče na lokalni umetni inteligenci, lahko odgovarja le, dokler je lokalni model na voljo. Če ne odgovori, preverite, ali model teče, ali poskusite pozneje; glejte <localModels>lokalne modele</localModels>."
     ]
+  },
+  "voiceCalls": {
+    "title": "Glasovni klici z agentom",
+    "intro": "Začnite glasovni pogovor v živo z agentom neposredno iz glave pogovora. Zvok potuje neposredno med vašo napravo in OpenAI ali Google, besedilni prepis pa se pretaka v pogovor.",
+    "steps": [
+      "Odprite pogovor z agentom, ki ga želite poklicati, in pritisnite gumb za klic v glavi.",
+      "V nastavitvah agenta izberite glas OpenAI (gpt-live-1.1) ali Google (gemini-4-live), če želite zamenjati ponudnika.",
+      "Med klicem uporabite Nazaj v klepet za ogled odobritev, kartic ali odgovorov brez prekinitve zvoka."
+    ],
+    "notes": [
+      "Surovi zvok mikrofona in zvočnika gre neposredno k OpenAI ali Google ter se v Nessie nikoli ne shranjuje ali posreduje kot zvok.",
+      "Deli prepisa prihajajo v oštevilčenih paketih in sledijo dovoljenjem za prenos ter pravilom hrambe pogovora.",
+      "Če povezava pade pred potrditvijo zadnjega paketa, Nessie ohrani prejeto besedilo in označi zapis ter datoteko kot delna."
+    ]
   }
 }

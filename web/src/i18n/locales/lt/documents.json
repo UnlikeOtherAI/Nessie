@@ -188,10 +188,9 @@
         "Bendrinkite dokumentą ar failą su asmeniu, neturinčiu Nessie paskyros. Galite bendrinti komandos ar projekto dokumentą, kurį galite atidaryti ir redaguoti, arba savo dokumentą skiltyje <strong>Mano dokumentai</strong>, jei jūsų komanda leidžia bendrinti nuoroda. Neskelbtini dokumentai ir agento privatūs dokumentai tokiu būdu bendrinti negali."
       ],
       "steps": [
-        "Atidarykite dokumento meniu skiltyje <strong>Dokumentai</strong> ir pasirinkite <strong>Bendrinimas…</strong>.",
-        "Įjunkite <strong>Kas turi nuorodą, gali peržiūrėti</strong>.",
-        "Paspauskite <strong>Kopijuoti</strong> ir išsiųskite nuorodą. Gavėjas, priklausomai nuo failo tipo, pamatys peržiūrą arba galės atsisiųsti failą.",
-        "Kad ta pati nuoroda nebeatsidarytų, grįžkite į <strong>Bendrinimas…</strong> ir išjunkite <strong>Kas turi nuorodą, gali peržiūrėti</strong>. Kas jau turi nuorodą, nebegali jos atidaryti."
+        "Dokumentuose arba agento failų sąraše spustelėkite failą dešiniuoju pelės mygtuku ir pasirinkite Bendrinti.",
+        "Apribokite atsisiuntimų skaičių (numatyta trys), nustatykite galiojimo laiką arba suteikite prieigą visiems, turintiems nuorodą, ar vienam gavėjui. Tam gavėjui reikia el. paštu atsiųsto kodo. Nuoroda nustoja galioti praėjus valandai po pirmojo atsisiuntimo.",
+        "Sukurkite nuorodą ir nukopijuokite ją arba išsiųskite el. paštu. Gavėjas atidaro puslapį ir pasirenka Atsisiųsti. Bendrinimą galite sustabdyti tame pačiame lange."
       ],
       "after": [
         "Nuoroda gali rodyti vėlesnes dokumento versijas. Ji nebeatsidaro, jei dokumentas suarchyvuotas, ištrintas arba tapo jautrus. Perkėlus dokumentą į kitą komandą nuoroda atšaukiama.",

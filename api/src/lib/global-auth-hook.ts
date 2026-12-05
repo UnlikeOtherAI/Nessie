@@ -41,6 +41,12 @@ const bearerToken = (header: string | undefined): string | null => {
   return token.length > 0 ? token : null
 }
 
+const websocketQueryToken = (request: FastifyRequest): string | null => {
+  if (request.headers.upgrade?.toLowerCase() !== 'websocket') return null
+  const token = (request.query as { token?: unknown } | undefined)?.token
+  return typeof token === 'string' && token.trim().length > 0 ? token.trim() : null
+}
+
 /**
  * Where a client can learn how to authenticate to the MCP endpoint.
  *
@@ -120,7 +126,7 @@ export const registerGlobalAuthHook = (
     // rather than by trying the JWT verifier first and falling through: a
     // credential that fails here must produce a voice-specific 401 the native
     // client can act on (re-provision, or stop) rather than a generic one.
-    const presented = bearerToken(request.headers.authorization)
+    const presented = bearerToken(request.headers.authorization) ?? websocketQueryToken(request)
     if (presented && isVoiceCredentialToken(presented)) {
       if (request.routeOptions.config.voiceCredential !== true) {
         // The scope, enforced. Presenting it anywhere else is not a partial

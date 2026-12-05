@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Restored nessie.works/mcp connector discovery behind trusted proxy peers",
+  "changes": [
+    "Added nessie-web alongside caddy to production's default NESSIE_API_TRUSTED_PROXY_PEERS so proxied https://nessie.works/mcp, /mcp/server-card and /.well-known/oauth-protected-resource requests preserve their HTTPS alias origin and client IP.",
+    "Refreshed DNS-backed trusted proxy peers with a short cooldown when an unknown container address connects, avoiding a 30-second trust gap during blue-green container swaps."
+  ]
+}

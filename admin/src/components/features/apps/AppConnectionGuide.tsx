@@ -2,6 +2,7 @@ import { appText } from '../../../i18n/apps'
 import { GuideLink } from '../../shared/GuideLink'
 
 const setupKeys: Readonly<Record<string, string>> = {
+  'shopify-admin': 'shopifyAdmin.setup',
   odoo: 'odoo.setup', 'google-analytics': 'googleAnalytics.setup', 'stripe': 'stripeApi.setup',
 }
 

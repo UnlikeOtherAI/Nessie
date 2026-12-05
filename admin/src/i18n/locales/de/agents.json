@@ -418,7 +418,9 @@
         "formal": "Formell und präzise",
         "playful": "Verspielt",
         "patient": "Geduldig und erklärend"
-      }
+      },
+      "providerOpenAi": "OpenAI-Stimme (gpt-live-1.1)",
+      "providerGemini": "Google-Stimme (gemini-4-live)"
     },
     "chat": {
       "name": "Agenten-Designer",

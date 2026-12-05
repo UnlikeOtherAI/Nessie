@@ -109,14 +109,17 @@ function canonical(value) {
 
 function workflowBuildRecipe(text, platform) {
   const source = text.replace(/\r\n?/g, '\n');
-  const job = platform === 'linux' ? 'linux-desktop' : 'windows-native';
-  const start = source.indexOf(`\n  ${job}:\n`);
-  if (start < 0) return normalized(source);
-  const remainder = source.slice(start + 1);
-  const end = remainder.slice(1).search(/\n  [a-z][a-z0-9-]*:\n/);
-  const selected = end < 0 ? remainder : remainder.slice(0, end + 1);
-  const withoutGateSteps = selected.split(/(?=^      - name: )/m).filter((block) =>
-    !/^      - name: (Determine CI scope|Test Windows-native scope|Report skip)\n/.test(block)).join('');
+  const jobsSection = source.indexOf('\njobs:\n');
+  if (jobsSection < 0) return normalized(source);
+  const jobBlocks = source.slice(jobsSection + '\njobs:\n'.length).split(/(?=^  [a-z][a-z0-9-]*:\n)/m);
+  const matchesPlatform = (block) => platform === 'linux'
+    ? block.startsWith('  linux-desktop:\n')
+    : /^  windows-[a-z0-9-]*:\n/.test(block);
+  const selected = jobBlocks.filter(matchesPlatform);
+  if (selected.length === 0) return normalized(source);
+  const withoutGateSteps = selected.map((job) => job.split(/(?=^      - name: )/m).filter((block) =>
+    !/^      - name: (Determine CI scope|Test Windows-native scope|Require every Windows-native check|Report skip)\n/
+      .test(block)).join('')).join('\n');
   const sharedEnvironment = /^env:\n(?:[ \t].*\n|\n)*/m.exec(source)?.[0] ?? '';
   return normalized(`${sharedEnvironment}\n${withoutGateSteps}`);
 }

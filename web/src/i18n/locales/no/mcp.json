@@ -213,6 +213,7 @@
       ],
       "goodToKnow": "Før en agent legger til et notat, spør den deg i samtalen, og ingenting legges til før du godkjenner det. Et kundenotat sender WooCommerce til kunden på e-post. Passordet er personlig: på en prosjekt- eller kanaltilkobling legger hver person til sitt eget."
     },
+    "shopifyAdmin": "Åpne Shopify Admin under Apper og velg en personlig tilkobling. Publiser organisasjonens app med de nødvendige tillatelsene i Shopify Dev Dashboard, og installer den i butikken. Skriv inn butikkens underdomene, klient-ID og klienthemmelighet i Nessie. Be agenten sjekke tilgangen sin eller lese butikkdata. Godkjenn hver endring i samtalen.",
     "shopify": {
       "heading": "Shopify",
       "purpose": "Koble til en Shopify-butikk slik at en agent kan lese bestillinger, produkter og kunder og erstatte notatet på en bestilling.",

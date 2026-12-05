@@ -1,9 +1,12 @@
 import { AgentAccessScope } from '@prisma/client'
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import test from 'node:test'
 
 import Fastify from 'fastify'
 
+import { createFastifyTrustProxyConfig } from '../src/lib/rate-limit.js'
 import { registerWellKnownMcpResourceRoutes } from '../src/routes/well-known-mcp-resource.js'
 
 // An MCP client that hits the endpoint without a credential gets a 401 and,
@@ -91,6 +94,50 @@ test('reached through an alias origin, the resource is that address', async () =
   assert.deepEqual(alias.authorization_servers, ['https://api.example.test'], 'signing in stays at the API')
   assert.equal((await read('evil.example')).resource, 'https://api.example.test/mcp',
     'only a configured alias is named back')
+  await app.close()
+})
+
+test('production Compose trusts nessie-web alongside caddy so nessie.works/mcp keeps its alias origin', async () => {
+  const repoRoot = join(import.meta.dirname, '..', '..')
+  const webNginx = readFileSync(join(repoRoot, 'infrastructure', 'docker', 'web-nginx.conf'), 'utf8')
+  const compose = readFileSync(join(repoRoot, 'infrastructure', 'compose', 'docker-compose.prod.yml'), 'utf8')
+
+  assert.match(webNginx, /location = \/mcp \{\s*proxy_pass \$nessie_api;/,
+    'web-nginx proxies /mcp to nessie-api')
+  assert.match(webNginx, /location = \/\.well-known\/oauth-protected-resource \{\s*proxy_pass \$nessie_api;/,
+    'web-nginx proxies protected-resource metadata to nessie-api')
+
+  const peersValue = compose.match(/NESSIE_API_TRUSTED_PROXY_PEERS:\s*\$\{NESSIE_API_TRUSTED_PROXY_PEERS:-([^}]+)\}/)?.[1]
+  assert.ok(peersValue, 'docker-compose.prod.yml sets a default NESSIE_API_TRUSTED_PROXY_PEERS list')
+  const peers = peersValue.split(',').map((entry) => entry.trim())
+  assert.ok(peers.includes('dns:caddy'), 'production trusts Caddy')
+  assert.ok(peers.includes('dns:nessie-web'), 'production trusts nessie-web for the nessie.works/mcp proxy')
+
+  const proxies = createFastifyTrustProxyConfig(1, peersValue, {
+    lookup: async (hostname) => {
+      if (hostname === 'caddy') return ['172.18.0.2']
+      if (hostname === 'nessie-web') return ['127.0.0.1']
+      return []
+    },
+  })
+  const app = Fastify({ trustProxy: proxies.trustProxy })
+  if (proxies.refresh) {
+    const { refresh } = proxies
+    app.addHook('onReady', async () => { await refresh() })
+    app.addHook('onRequest', async (request) => { await refresh(request.raw.socket?.remoteAddress) })
+  }
+  registerWellKnownMcpResourceRoutes(app, {
+    config: { api: { mcpAliasOrigins: ['https://nessie.works'], publicUrl: 'https://api.nessie.works' }, mode: 'selfHosted' },
+  } as never)
+  await app.ready()
+
+  const body = (await app.inject({
+    headers: { 'x-forwarded-host': 'nessie.works', 'x-forwarded-proto': 'https' },
+    method: 'GET',
+    url: '/.well-known/oauth-protected-resource',
+  })).json()
+  assert.equal(body.resource, 'https://nessie.works/mcp')
+  assert.deepEqual(body.authorization_servers, ['https://api.nessie.works'])
   await app.close()
 })
 

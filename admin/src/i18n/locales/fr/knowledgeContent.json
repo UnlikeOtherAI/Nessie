@@ -45,7 +45,8 @@
     "reasons": {
       "policy": "le partage par lien est désactivé",
       "sensitivity": "le document est maintenant marqué comme sensible",
-      "owner": "son propriétaire ne l’a plus"
+      "owner": "son propriétaire ne l’a plus",
+      "expired": "le nombre de téléchargements ou la date limite a été atteint"
     },
     "temporaryFailure": "Impossible de charger le document pour le moment.",
     "tryAgain": "Réessayer",
@@ -427,5 +428,29 @@
     "formatting": "La mise en forme peut différer de celle de l’original.",
     "downloadOriginal": "Télécharger l’original",
     "downloadFailed": "Impossible de télécharger l’original. Réessayez."
+  },
+  "downloads": {
+    "access": "Accès au téléchargement",
+    "count": "Nombre limité de téléchargements",
+    "until": "Jusqu’à une date et une heure",
+    "email": "Un destinataire par e-mail",
+    "everyone": "Toute personne disposant du lien",
+    "address": "Adresse e-mail du destinataire",
+    "limit": "Nombre maximal de téléchargements",
+    "deadline": "Expiration (heure locale)",
+    "hour": "Le destinataire doit saisir un code reçu par e-mail. Le lien expire une heure après le premier téléchargement.",
+    "create": "Créer un lien de téléchargement",
+    "remaining": "Téléchargements restants : {{total}}",
+    "ends": "Expire le {{date}}",
+    "send": "Envoyer le lien par e-mail",
+    "sent": "Lien envoyé.",
+    "mailFailed": "Impossible d’envoyer l’e-mail. Réessayez plus tard.",
+    "verify": "Demandez un code pour télécharger le fichier. Il sera envoyé à l’adresse choisie par l’expéditeur.",
+    "sendCode": "Recevoir un code par e-mail",
+    "code": "Code de téléchargement",
+    "checkInbox": "Consultez votre boîte de réception. Le code est valable dix minutes.",
+    "started": "Téléchargement lancé.",
+    "codeFailed": "Vérifiez le code ou demandez-en un nouveau. Le lien a peut-être expiré.",
+    "privateFile": "Téléchargement privé"
   }
 }
