@@ -20,13 +20,6 @@ export const requireVoiceThreadReadAccess = async (
   const thread = await findThreadForUser(prisma, session.threadId, session.userId, session.organizationId,
     selectedTeamIdOf(actor.tenant), identity, actor.actionContext.uoaTeamRoles, actor)
   if (!thread || thread.channelId !== session.channelId) throw missing()
-  return thread
-}
-
-export const requireVoiceThreadWriteAccess = async (
-  prisma: PrismaClient, actor: AuthorizedActionContext, session: VoiceSession, author: 'assistant' | 'user',
-) => {
-  const thread = await requireVoiceThreadReadAccess(prisma, actor, session)
   const teamId = selectedTeamIdOf(actor.tenant)
   const channel = await prisma.channel.findFirst({ where: { id: session.channelId,
     organizationId: session.organizationId, teamId,
@@ -34,7 +27,14 @@ export const requireVoiceThreadWriteAccess = async (
   select: { id: true, organizationId: true, teamId: true, type: true, adminOnlyPosting: true,
     systemChannelType: true, team: { select: { externalTeamId: true } },
     organization: { select: { externalOrgId: true } } } })
-  if (!channel) throw new VoiceSessionError('VOICE_SESSION_NOT_FOUND', 'Call not found.', 404)
+  if (!channel) throw missing()
+  return { thread, channel }
+}
+
+export const requireVoiceThreadWriteAccess = async (
+  prisma: PrismaClient, actor: AuthorizedActionContext, session: VoiceSession, author: 'assistant' | 'user',
+) => {
+  const { thread, channel } = await requireVoiceThreadReadAccess(prisma, actor, session)
   // Call records are assistant-authored. Admin-only channels accept human composer sends only.
   if (channel.adminOnlyPosting && author === 'assistant') throw new VoiceSessionError('CHANNEL_READ_ONLY', 'Channel is read-only.', 403)
   try {

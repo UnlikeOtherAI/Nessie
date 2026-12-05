@@ -313,8 +313,11 @@ const openStream = async (options: {
     authenticateRequest: async () => options.admitted?.() === false ? null : { actorContext },
     prisma: {
       voiceSession: { findFirst: options.readSession, findUnique: async () => null },
-      thread: { findFirst: async () => options.teamId && options.teamId !== actorContext.tenant.teamId
-        ? null : { id: sessionRow.threadId, channelId: sessionRow.channelId, channel: { id: sessionRow.channelId } } },
+      thread: { findFirst: async () => ({
+        id: sessionRow.threadId, channelId: sessionRow.channelId, channel: { id: sessionRow.channelId },
+      }) },
+      channel: { findFirst: async ({ where }: { where: { teamId: string } }) =>
+        where.teamId === actorContext.tenant.teamId ? { id: sessionRow.channelId } : null },
     },
   } as never, {})
   const address = await app.listen({ port: 0, host: '127.0.0.1' })
