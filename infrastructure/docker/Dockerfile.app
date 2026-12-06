@@ -42,9 +42,12 @@ RUN pnpm --filter @nessie/api exec prisma generate --schema prisma/schema.prisma
 
 # Keep container builds lint-gated for the package graph this image ships, then
 # build the shared packages, worker, and API in dependency order.
-# Capped at one concurrent compiler, as in CI: a cold Prisma-loading tsc peaks
-# around 5.3 GB on the 7.9 GB hosted runner, so two together are killed.
-ENV TURBO_CONCURRENCY=1
+# One concurrent compiler by default, as in CI: a cold Prisma-loading tsc peaks
+# around 5.3 GB on the 7.9 GB hosted runner, so two together are killed. A
+# build host with more memory raises it with --build-arg TURBO_CONCURRENCY=<n>;
+# build-1 (12 cores, 60 GiB) passes 6.
+ARG TURBO_CONCURRENCY=1
+ENV TURBO_CONCURRENCY=$TURBO_CONCURRENCY
 
 # CI points these at the Turbo cache its other jobs share, so a package one of
 # them has already linted or compiled from the same inputs is restored instead

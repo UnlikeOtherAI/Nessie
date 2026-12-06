@@ -41,8 +41,19 @@ RUN --mount=type=secret,id=deep_agent_read_token,required=true \
     REMEMBER_READ_TOKEN="$(cat /run/secrets/remember_read_token)" \
     scripts/with-private-package-tokens.sh pnpm install --frozen-lockfile --filter=@nessie/web...
 
-RUN pnpm exec turbo run lint --filter=@nessie/web \
-  && pnpm exec turbo run build --concurrency=2 --filter=@nessie/web
+# A build host may raise TURBO_CONCURRENCY and point TURBO_API, TURBO_TEAM and
+# the turbo_token secret at a remote Turbo cache, as in Dockerfile.app.
+ARG TURBO_CONCURRENCY=2
+ARG TURBO_API=""
+ARG TURBO_TEAM=""
+RUN --mount=type=secret,id=turbo_token \
+    if [ -n "$TURBO_API" ] && [ -s /run/secrets/turbo_token ]; then \
+      export TURBO_TOKEN="$(cat /run/secrets/turbo_token)"; \
+    else \
+      unset TURBO_API TURBO_TEAM; \
+    fi \
+  && pnpm exec turbo run lint --filter=@nessie/web \
+  && pnpm exec turbo run build --concurrency="$TURBO_CONCURRENCY" --filter=@nessie/web
 
 FROM nginx:alpine
 
