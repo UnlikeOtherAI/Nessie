@@ -83,9 +83,20 @@ RUN pnpm --filter @nessie/api exec prisma generate --schema prisma/schema.prisma
 # Turbo therefore builds the admin's dependencies and not the admin: the two
 # filters together are `@nessie/admin^...`, spelled without the caret that
 # cmd.exe swallows when the command is tried on Windows.
+# A build host may raise TURBO_CONCURRENCY and point TURBO_API, TURBO_TEAM and
+# the turbo_token secret at a remote Turbo cache, as in Dockerfile.app.
+ARG TURBO_CONCURRENCY=2
+ARG TURBO_API=""
+ARG TURBO_TEAM=""
 RUN --mount=type=secret,id=sentry_auth_token \
-    pnpm exec turbo run lint --filter=@nessie/admin \
-  && pnpm exec turbo run build --filter=@nessie/admin... --filter=!@nessie/admin --concurrency=2 \
+    --mount=type=secret,id=turbo_token \
+    if [ -n "$TURBO_API" ] && [ -s /run/secrets/turbo_token ]; then \
+      export TURBO_TOKEN="$(cat /run/secrets/turbo_token)"; \
+    else \
+      unset TURBO_API TURBO_TEAM; \
+    fi \
+  && pnpm exec turbo run lint --filter=@nessie/admin \
+  && pnpm exec turbo run build --filter=@nessie/admin... --filter=!@nessie/admin --concurrency="$TURBO_CONCURRENCY" \
   && SENTRY_AUTH_TOKEN="$(cat /run/secrets/sentry_auth_token 2>/dev/null || true)" \
     pnpm --filter @nessie/admin run build:image
 
