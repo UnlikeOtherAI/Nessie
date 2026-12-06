@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Pull requests move to Forgejo while GitHub Actions is off",
+  "changes": [
+    "Internal work with no visible effect: contributor instructions now open and merge pull requests on Forgejo with the fj command, keep GitHub as a second copy and describe the manual production deploy from build-1."
+  ]
+}
