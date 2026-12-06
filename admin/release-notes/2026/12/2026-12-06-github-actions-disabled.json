@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "GitHub Actions builds are switched off",
+  "changes": [
+    "Internal work with no visible effect: every GitHub Actions workflow is disabled while builds move to a dedicated build server. Agent instructions now say not to wait for GitHub checks."
+  ]
+}
