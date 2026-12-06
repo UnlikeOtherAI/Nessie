@@ -2,6 +2,10 @@
 
 Chapter of [deployment.md](../deployment.md). Images build on GitHub and the host only pulls; the swap is a health-gated blue-green rollout, gated again on the public endpoints.
 
+GitHub Actions is off since 6 December 2026. Until it returns, build-1 builds
+the images and you promote them by hand as [Forgejo](../standards/forgejo.md#deploying-production)
+describes; the host's rollout below is unchanged.
+
 UOA authority cutover requires protected capability floor `2`, the full holder
 stop proof and verified capability-two source/images. Supported manual promotion
 uses `/var/lib/nessie-deployment/promote-compatible-v2.sh`; older protected
