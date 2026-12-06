@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Faster server image builds on larger build hosts",
+  "changes": [
+    "Internal work with no visible effect: the app, admin and web image builds accept a compile concurrency setting and a remote Turbo cache, so a build host with enough memory compiles packages in parallel and reuses unchanged packages. The defaults are unchanged."
+  ]
+}
