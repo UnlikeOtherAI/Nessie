@@ -411,6 +411,8 @@ the test setup when another case changes an ACL there.
   for a day, until the two causes below were measured and removed.
   CI typecheck/build, test prerequisite builds, smoke dependency builds and
   production image dependency builds allow at most two concurrent compilers.
+  The app image compiles one package at a time unless the build passes
+  `--build-arg TURBO_CONCURRENCY=<n>`; build-1, with 60 GiB, passes 6.
   The root Turbo wrapper also defaults compile tasks to two outside CI (one when explicitly requested).
   The checksum-verified vendored billing protocol retains its upstream commands.
   Dependency generation and Turbo cache ordering remain unchanged.
