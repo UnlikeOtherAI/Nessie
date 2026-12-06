@@ -69,7 +69,7 @@ export type TicketWorkEvent = {
    * event and its thread row, so a wait of the agent's own that reads that turn
    * while the wake still pends withdraws it.
    */
-  session?: { sessionId: string; turn: number }
+  session?: { questionId?: string; sessionId: string; turn: number }
   /** The event's `TaskEvent.by`: who a resume or an end it causes names. */
   by?: string | null
 }

@@ -6440,6 +6440,8 @@ model AgentTicketWork {
   /// policy and its start time (`"<sessionId>": {executorId, policyId, startedAt}`).
   sessionOrigins   Json                    @default("{}") @map("session_origins")
   pullRequestUrl   String?                 @map("pull_request_url")
+  /// Verified GitHub merge, independent review authorization and any outstanding delivery hold.
+  deliveryReceipt  Json?                   @map("delivery_receipt")
   /// As `gh pr view` reports it: OPEN, CLOSED or MERGED
   /// (`TicketWorkPullRequestStateSchema`).
   lastPrState      String?                 @map("last_pr_state")
@@ -8237,6 +8239,7 @@ model Executor {
   availabilityCandidates ExecutorAvailabilityCandidate[]
   conversationLeases     ExecutorConversationLease[]
   codingSessionCloses    ExecutorCodingSessionCloseRequest[]
+  closeInventory         ExecutorCodingCloseInventory?
   codingSessionSources   ExecutorCodingSessionSource[]
   sessionViews           ExecutorHostSession[]
   browserCookieImports   BrowserCookieImport[]
@@ -8336,6 +8339,10 @@ model ExecutorHostSession {
   capturedAt       DateTime? @map("captured_at")
   screenCiphertext String?  @map("screen_ciphertext")
   conversationCiphertext String? @map("conversation_ciphertext")
+  transcriptCursor Int @default(0) @map("transcript_cursor")
+  transcriptPublishedAt DateTime? @map("transcript_published_at")
+  transcriptSummary Json? @map("transcript_summary")
+  transcriptEvents ExecutorHostSessionEvent[]
   turn Int?
   totalCostUsd Float? @map("total_cost_usd")
   lastTurnEndedAt DateTime? @map("last_turn_ended_at")
@@ -8357,6 +8364,19 @@ model ExecutorHostSession {
   @@id([executorId, sessionId])
   @@index([requestedUntil])
   @@map("executor_host_sessions")
+}
+
+model ExecutorHostSessionEvent {
+  executorId String @map("executor_id") @db.Uuid
+  sessionId String @map("session_id") @db.Uuid
+  seq Int
+  ciphertext String
+  expiresAt DateTime @map("expires_at")
+  session ExecutorHostSession @relation(fields: [executorId, sessionId], references: [executorId, sessionId], onDelete: Cascade)
+
+  @@id([executorId, sessionId, seq])
+  @@index([expiresAt])
+  @@map("executor_host_session_events")
 }
 
 model ExecutorHostSessionShare {
@@ -9479,12 +9499,29 @@ model ExecutorCodingSessionCloseRequest {
   reason            String
   requestedByUserId String?   @map("requested_by_user_id") @db.Uuid
   createdAt         DateTime  @default(now()) @map("created_at")
+  lastOfferedAt     DateTime? @map("last_offered_at")
+  confirmingAt      DateTime? @map("confirming_at")
+  lastObservedOpenAt DateTime? @map("last_observed_open_at")
   resolvedAt        DateTime? @map("resolved_at")
   executor          Executor  @relation(fields: [executorId], references: [id], onDelete: Cascade)
   requestedBy       User?     @relation("ExecutorCodingSessionCloseRequester", fields: [requestedByUserId], references: [id], onDelete: SetNull)
 
   @@index([executorId, resolvedAt, createdAt])
   @@map("executor_coding_session_close_requests")
+}
+
+/// Progress of the signed daemon's acknowledged, serial inventory pages while withdrawals are pending.
+model ExecutorCodingCloseInventory {
+  executorId      String @id @map("executor_id") @db.Uuid
+  executor        Executor @relation(fields: [executorId], references: [id], onDelete: Cascade)
+  connectionEpoch BigInt @map("connection_epoch")
+  inventoryId     String @map("inventory_id") @db.Uuid
+  observedAt      DateTime @map("observed_at")
+  previousAt      DateTime? @map("previous_at")
+  receivedRows    Int @map("received_rows")
+  confirmedAfter  DateTime? @map("confirmed_after")
+
+  @@map("executor_coding_close_inventories")
 }
 
 /// Original product-specific native grants survive run and binding retention.
@@ -9635,12 +9672,19 @@ model ExecutorStandingPolicyDailySpend {
   @@map("executor_standing_policy_daily_spend")
 }
 
+enum TicketCodingSessionRole {
+  implementer
+  reviewer
+}
+
 model ExecutorCommand {
   id                        String                      @id @default(uuid()) @db.Uuid
   bindingId                 String                      @map("binding_id") @db.Uuid
   queueJobId                String                      @unique @map("queue_job_id") @db.Uuid
   toolCallId                String                      @unique @map("tool_call_id") @db.Uuid
   state                     ExecutorCommandReceiptState @default(leased)
+  /// Selected by the ticket worker before dispatch. Older or non-ticket commands have no role.
+  ticketStartRole           TicketCodingSessionRole?    @map("ticket_start_role")
   argumentDigest            String                      @map("argument_digest")
   humanAuthority            Json?                       @map("human_authority")
   deliveryPayloadCiphertext String?                     @map("delivery_payload_ciphertext")
@@ -9754,7 +9798,16 @@ model PolicyBinding {
   @@map("policy_bindings")
 }
 
+enum DocumentPublicationOutcome {
+  published
+  changed
+  denied
+  missing
+  review_required
+}
+
 model ApprovalRequest {
+  documentPublicationOutcome DocumentPublicationOutcome? @map("document_publication_outcome")
   /// Durable effect intent committed with the decision; never exposed by presenters.
   effectActorContext      Json?                  @map("effect_actor_context")
   effectCompletedAt       DateTime?              @map("effect_completed_at")

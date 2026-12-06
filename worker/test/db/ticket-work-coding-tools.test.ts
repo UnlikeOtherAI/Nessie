@@ -148,10 +148,12 @@ runDatabaseTest('ticket-mode coding tools keep to the ticket\'s own session, tit
 
     // Descriptors say what each is for in ticket work, and the start takes no title.
     const start = base.descriptors.find((descriptor) => descriptor.toolName === 'coding_session_start')!
-    assert.match(start.description, /^Start a coding agent for this ticket\. Choose the agent yourself: Claude Code/)
-    assert.match(start.description, /If one is missing, signed out, failing or stuck, start the other instead without asking\./)
-    assert.match(start.description, /start one independent review session with role "reviewer", preferably with the other agent/)
-    assert.match(start.description, /send its real findings to the implementing session with coding_session_send/)
+    assert.match(start.description, /Follow the published owner and agent instructions for this role/)
+    assert.match(start.description, /use an authorized fallback or report which requirement is blocked/)
+    assert.match(start.description,
+      /independent review session with role "reviewer" using the reviewer in your published instructions/)
+    assert.doesNotMatch(start.description, /start the other instead|preferably with the other agent/)
+    assert.match(start.description, /findings to the implementing session with coding_session_send/)
     const startProperties = (start.inputSchema as { properties: Record<string, { enum?: string[] }> }).properties
     assert.equal(startProperties.title, undefined)
     assert.deepEqual(startProperties.agent?.enum, ['claude', 'codex'])
@@ -181,13 +183,16 @@ runDatabaseTest('ticket-mode coding tools keep to the ticket\'s own session, tit
       /^Codex on this computer takes no model choice: leave model out\./)
     // The list describes this computer's reviewed coding agents, their choices and roots.
     const listed = await call('coding_session_list', {})
-    assert.match(listed.output, /^On this computer the ticket may use Claude Code, Codex, in these folders: nessie, web\./)
-    assert.match(listed.output, /Claude Code takes model opus or sonnet and effort high or max; Codex takes effort low, medium or high\./)
+    assert.match(listed.output,
+      /^On this computer the ticket may use Claude Code, Codex, in these folders: nessie, web\./)
+    assert.ok(listed.output.includes('Claude Code takes model opus or sonnet and effort high or max; '
+      + 'Codex takes effort low, medium or high.'))
     assert.equal(calls.length, 0)
     // The machine last reported a minute ago, naming no session of this ticket's.
     await prisma.executor.update({
       where: { id: minis },
-      data: { localMcp: bridgeReport([], new Date(Date.now() - 60_000)), localMcpObservedAt: new Date(Date.now() - 60_000) },
+      data: { localMcp: bridgeReport([], new Date(Date.now() - 60_000)),
+        localMcpObservedAt: new Date(Date.now() - 60_000) },
     })
     // The agent chose Codex, at high effort, for this ticket.
     const begun = await call('coding_session_start', {

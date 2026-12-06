@@ -19,7 +19,8 @@
       "Install <strong>Nessie Computer</strong> on the Mac, PC or Linux machine the work should run on, and connect it to your team. The <setup>setup guide</setup> walks through it.",
       "Install and sign in to the coding assistants you want agents to use — Claude Code, Codex or any other command-line tool — on that computer, under the same account Nessie Computer runs as. On macOS and Linux, terminal sessions also need tmux.",
       "In Nessie Computer on that computer, open <strong>Access</strong> and add the project’s folder under <strong>Folders</strong>. Claude Code, Codex and T3 Code may run straight away; any other program asks you on the computer first.",
-      "Have a project with a board for the work. Any member of the project can change its board settings."
+      "Have a project with a board for the work. Any member of the project can change its board settings.",
+      "When configuring coding sessions, omit the session count or turn duration to leave it unlimited. Earlier configurations keep their reviewed limits until you apply them again."
     ]
   },
   "repositories": {
@@ -50,32 +51,35 @@
     "rules": "New work starts only when a person assigns a ticket or moves it into a pickup column. Tickets an agent creates or moves itself do not start work, so a plan the CTO writes waits for you. Moving the ticket into Done — or the end column the workflow names — ends the work. You can also set a workflow up from the agent’s page: <strong>Schedule → Add a trigger yourself → Ticket change</strong>.",
     "computers": "For a specific machine or checkout, name both in the ticket or in your conversation with the CTO. Choose a computer that is online, is available to the agent and has the checkout in its allowed folders. If it is offline, wait for it to reconnect or use another computer with access to the same repository.",
     "choice": "The agent picks the coding agent itself: Claude Code or Codex, from those the computer offers, whichever suits the work. If one is signed out, failing or stuck, it switches to the other without asking. It also picks the model and thinking effort from the ones the computer’s owner allows. That choice needs the latest Nessie Computer; older versions use the model set on the computer.",
-    "review": "Once the pull request is open, the agent can start a second session to review it, preferably with the other coding agent or a different model. Real findings go back to the first session.",
+    "review": "Once the pull request is open, the agent can start a second session to review it, preferably with the other coding agent or a different model. Real findings go back to the first session. Connect the GitHub repository to the project and link the ticket in the pull request. The agent moves the ticket to Review and authorises the reviewed revision for merge into main. After GitHub confirms the merge, the agent decides when to move the ticket to Done and notify the requester. A hold or unresolved finding keeps it in Review. Publish the reviewer in AGENTS.md (<strong>Delivery reviewer: codex gpt-6.2-sol</strong>). To pause delivery, comment “Hold merge” on the ticket. Once enabled on a ticket, these checks stay in place if AGENTS.md changes. On other tickets, the requester can lift their hold by commenting “Release merge hold”.",
     "missing": "If none of the computers the agent may use is online and confirmed by its owner, or the ticket’s computer offers it no coding sessions, the agent says on the ticket what is missing and tries again within the hour."
   },
   "dev": {
     "title": "Find a session and see its results",
     "intro": "In <strong>Admin → Computers</strong>, open <strong>Computer sessions</strong> to look across computers, or choose a computer and open its <strong>Sessions</strong> tab. Open your own session or one shared with you to read its messages and reported tool results, or see the live screen for a terminal session.",
     "first": "If you have access to the <strong>Dev</strong> preview, you can also find sessions there. To narrow the list to one machine, select it under <strong>Computers</strong> and open <strong>Computer sessions</strong>.",
+    "grouping": "In <strong>Dev</strong>, <strong>Working</strong> lists sessions that are running or waiting for input. Expand <strong>Settled</strong> to reopen an earlier session.",
     "sections": "Use <strong>All</strong> to see reported sessions by source, or select <strong>Codex</strong> or <strong>Claude</strong> to narrow the list. Use <strong>Load more sessions</strong> if it appears. Older conversations may be missing if the computer has yet to report them.",
-    "rollout": "If <strong>T3</strong> says history is unavailable, Nessie has no authorised T3 history to show you there. Switch to <strong>All</strong> to see other reported sessions."
+    "rollout": "If <strong>T3</strong> says history is unavailable, Nessie has no authorised T3 history to show you there. Switch to <strong>All</strong> to see other reported sessions.",
+    "transcript": "Open a session in <strong>Dev</strong> on the web or iPhone. Updated computers show messages, tool activity and file changes as they happen. Nessie keeps 30 days of reported events. The person who connected the computer can send a follow-up or interrupt the turn. Shared viewers can read along."
   },
   "start": {
-    "title": "Start a Codex session yourself",
-    "intro": "If you have the Dev preview, you can start Codex on a computer you connected. Your Personal Assistant sends the start request to that computer.",
+    "title": "Start a coding session yourself",
+    "intro": "If you have the Dev preview, you can start a coding session on a computer you connected. Your Personal Assistant sends the start request to that computer.",
     "steps": [
       "Open <strong>Dev</strong> and choose the machine with the checkout under <strong>Computers</strong>.",
       "Press <strong>New session</strong> at the top of the page.",
+      "If the computer reports model choices, pick a Model and Thinking effort in the dialog. The choices depend on the signed-in account and the computer’s access settings.",
       "Pick a <strong>Folder</strong> — the folders you added in Nessie Computer’s <strong>Access</strong> — and, if the work is deeper inside it, a <strong>Subfolder</strong> such as <code>apps/web</code>.",
-      "Describe the task under <strong>What should Codex do?</strong> and press <strong>Start</strong>.",
-      "The dialog shows <strong>Starting Codex on …</strong>, then opens the session. Send follow-ups, press <strong>Interrupt</strong> to stop a turn, and <strong>Close</strong> to end it, as with any session."
+      "Describe the task under <strong>What should the coding agent do?</strong> and press <strong>Start</strong>.",
+      "The dialog shows <strong>Starting the session on …</strong>, then opens the session. Send follow-ups, press <strong>Interrupt</strong> to stop a turn, and <strong>Close</strong> to end it."
     ],
-    "assistant": "Choose the Personal Assistant’s model under its <strong>Settings → Model</strong>. If that model runs on a local host, check that the host is online. The start dialog uses Codex on the selected computer. If the start needs approval or Nessie cannot tell whether Codex started, select <strong>Open the conversation</strong> and check the assistant’s reply before starting again.",
-    "before": "Allow your Personal Assistant on the computer under <strong>Agents</strong>. If <strong>New session</strong> is unavailable, follow the message on the computer’s page. Bring an offline computer back online, resume a paused computer in Nessie Computer, or add an allowed folder if it is missing. If the start request failed to reach Nessie and the dialog offers <strong>Try again</strong>, use it to retry the same request."
+    "assistant": "Choose the Personal Assistant’s model under its <strong>Settings → Model</strong>. If that model runs on a local host, check that the host is online. If the coding session needs approval or Nessie cannot tell whether it started, select <strong>Open the conversation</strong> and check the assistant’s reply before starting again.",
+    "before": "Allow your Personal Assistant on the computer under <strong>Agents</strong>. If <strong>New session</strong> is unavailable, follow the message on the computer’s page. Bring an offline computer back online, resume a paused computer in Nessie Computer, or add an allowed folder if it is missing. If the start request failed to reach Nessie and the dialog offers <strong>Try again</strong>, use it to retry the same request. If the computer can’t open the folder, correct the subfolder or choose another folder and start again."
   },
   "answer": {
     "title": "Answer what a session asks",
-    "intro": "Coding assistants stop to ask before they run a command, change files, use a tool, need an answer or need a key. Each question is a card at the end of the session’s conversation.",
+    "intro": "Coding assistants stop to ask before they run a command, change files, use a tool, need an answer or need a key. Each question is a card at the end of the session’s conversation. When the computer owner enables ticketQuestions, the ticket agent can answer engineering questions in its own coding session. Permissions and secrets still go to the owner.",
     "steps": [
       "Open the session marked <strong>Needs approval</strong>, <strong>Has a question</strong> or <strong>Asks for a secret</strong>.",
       "Read the card: the exact command and folder, the files with <strong>Show the changes</strong>, or the question.",

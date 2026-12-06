@@ -22,6 +22,7 @@ import type { ToolSchemaDescriptor } from '@nessie/runtime'
  */
 
 export const CODING_SESSION_TOOL_NAMES = {
+  answer: 'coding_session_answer',
   queue: 'coding_session_queue',
   push: 'coding_session_push',
   steer: 'coding_session_steer',
@@ -58,6 +59,7 @@ export const isCodingSessionToolName = (name: string): name is CodingSessionTool
 
 /** The bridge tool each one calls: `coding_session_wait` polls `session_status`. */
 export const CODING_BRIDGE_TOOL: Record<CodingSessionToolName, string> = {
+  coding_session_answer: 'session_question_answer',
   coding_session_queue: 'session_queue',
   coding_session_push: 'session_push',
   coding_session_steer: 'session_steer',
@@ -152,7 +154,14 @@ export const codingChoiceGuidance = (
 /** The start's `model` and `effort` inputs, offered only when some agent states a list. */
 export const codingChoiceProperties = (
   facts: CodingChoiceFacts, agents: readonly ExecutorCodingAgentName[] = structuredCodingAgents(facts),
+  live = false,
 ): Record<string, unknown> => {
+  if (live) return {
+    model: { description: 'The model ID from the refreshed list for this agent.', maxLength: 100, type: 'string' },
+    effort: { description: 'An effort listed for the chosen model.', maxLength: 16, type: 'string' },
+    selectionReason: { description: 'Why the model and effort fit the work, using the available evidence.',
+      maxLength: 500, type: 'string' },
+  }
   const all = (key: 'models' | 'efforts') => [...new Set(agents.flatMap((agent) => (
     executorCodingSessionChoices(facts, agent)[key] ?? [])))]
   const models = all('models')
@@ -204,7 +213,7 @@ export const offersTerminalCommands = (facts: ExecutorCodingSessionsFacts): bool
   facts.terminalCommands === 'commandRules' && facts.agents.includes('terminal')
 
 /** The seven descriptors, the start tool's folders and agents taken from the reviewed facts. */
-export const codingSessionDescriptors = (facts: ExecutorCodingSessionsFacts): ToolSchemaDescriptor[] => {
+export const codingSessionDescriptors = (facts: ExecutorCodingSessionsFacts, live = false): ToolSchemaDescriptor[] => {
   const roots = facts.rootNames.join(', ')
   const terminalTools: ToolSchemaDescriptor[] = offersTerminalCommands(facts) ? [
     {
@@ -309,7 +318,8 @@ export const codingSessionDescriptors = (facts: ExecutorCodingSessionsFacts): To
     {
       toolName: CODING_SESSION_TOOL_NAMES.start,
       description: `Start a coding agent on this machine with a task in one of these folders: ${roots}. `
-        + `${codingAgentGuidance(facts.agents)} ${codingChoiceGuidance(facts)}`.trimEnd() + ' '
+        + (live ? 'Read coding_session_list for the computer’s model choices. '
+          : `${codingAgentGuidance(facts.agents)} ${codingChoiceGuidance(facts)}`.trimEnd() + ' ')
         + 'The coding agent reads, edits, tests and commits on its own; you never write code yourself. Brief it '
         + 'like a senior engineer: the goal, the ticket, acceptance criteria, whether to open and merge a PR. Then '
         + 'call coding_session_wait. If coding_session_list already shows a session for this work, use '
@@ -318,7 +328,7 @@ export const codingSessionDescriptors = (facts: ExecutorCodingSessionsFacts): To
         additionalProperties: false,
         properties: {
           agent: { enum: structuredCodingAgents(facts), type: 'string' },
-          ...codingChoiceProperties(facts),
+          ...codingChoiceProperties(facts, undefined, live),
           path: { description: 'A folder inside the root; the root itself when absent.', maxLength: PATH_MAX, type: 'string' },
           root: { enum: [...facts.rootNames], type: 'string' },
           task: { maxLength: TEXT_MAX, minLength: 1, type: 'string' },
@@ -363,6 +373,10 @@ export const codingBridgeArguments = (
   facts: ExecutorCodingSessionsFacts,
 ): Record<string, unknown> => {
   switch (toolName) {
+    case CODING_SESSION_TOOL_NAMES.answer:
+      return { sessionId: args.sessionId, role: args.role, requestId: args.requestId,
+        providerRequestId: args.providerRequestId,
+        answers: args.answers }
     case CODING_SESSION_TOOL_NAMES.terminalStart:
       return { agent: 'terminal', command: args.command,
         ...(text(args.cwd) ? { cwd: text(args.cwd) } : {}),
@@ -378,13 +392,15 @@ export const codingBridgeArguments = (
     case CODING_SESSION_TOOL_NAMES.list:
       return { ...(text(args.search) ? { search: text(args.search) } : {}),
         ...(text(args.provider) ? { provider: text(args.provider) } : {}),
-        ...(text(args.cursor) ? { cursor: text(args.cursor) } : {}) }
+        ...(text(args.cursor) ? { cursor: text(args.cursor) } : {}),
+        ...(args.managedOnly === true ? { managedOnly: true } : {}) }
     case CODING_SESSION_TOOL_NAMES.start: {
       const path = text(args.path)
       const title = text(args.title)
       // Only what the machine's facts say its bridge takes (`codingChoiceRefusal` refuses the rest first).
       const model = text(args.model)
       const effort = text(args.effort)
+      const selectionReason = text(args.selectionReason)
       return {
         agent: text(args.agent) ?? defaultCodingAgent(facts),
         prompt: args.task,
@@ -393,6 +409,7 @@ export const codingBridgeArguments = (
         ...(title === undefined ? {} : { title }),
         ...(model === undefined ? {} : { model }),
         ...(effort === undefined ? {} : { effort }),
+        ...(selectionReason === undefined ? {} : { selectionReason }),
       }
     }
     case CODING_SESSION_TOOL_NAMES.wait:

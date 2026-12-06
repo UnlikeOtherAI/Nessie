@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Answer engineering questions in a ticket’s coding session",
+  "changes": [
+    "Computer owners can enable ticket agents to answer ordinary Claude Code and Codex questions in their assigned session. The agent can check which turn received its answer and read the result after reconnecting."
+  ]
+}

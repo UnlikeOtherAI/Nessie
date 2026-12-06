@@ -96,6 +96,7 @@ const executorCommandPayload = (
 }
 
 export type ExecutorCommandDispatchOptions = {
+  ticketStartRole?: 'implementer' | 'reviewer'
   signal?: AbortSignal
   /** A deadline the command must expire by, when the caller's is shorter than its TTL. */
   expiresBy?: Date
@@ -242,6 +243,7 @@ export const createExecutorCommandDispatch = (input: {
         encryptionSecret,
         expiresAt,
         payload: executorCommandPayload(target, args, input.runId, binding),
+        ticketStartRole: options.ticketStartRole,
         queueJobId: queueJob.id,
         toolCallId: toolCall.id,
       })

@@ -23,6 +23,7 @@ const buildPageRow = (overrides: PageFixtureOverrides = {}) => ({
   id: overrides.id ?? 'page-1',
   spaceId: overrides.spaceId ?? 'space-1',
   title: overrides.title ?? 'Runbook',
+  revision: 1,
   summary: null,
   metadata: null,
   kind: overrides.kind ?? 'document',
@@ -125,7 +126,7 @@ const buildApprovalRow = (row: { id: string } & Record<string, unknown>) => ({
   toolCallId: null,
   toolName: null,
   updatedAt: now,
-  action: 'knowledge.page.publish',
+  action: 'knowledge.page.publish.v2',
   reason: 'reason',
   ...row,
 })
@@ -622,7 +623,7 @@ test('kb_publish_request returns the existing pending approval instead of creati
   const { prisma, approvalCreateCalls } = buildFakePrisma({
     page,
     space,
-    pendingApprovals: [{ id: 'approval-existing', context: { pageId: 'page-1', versionId: 'version-1' } }],
+    pendingApprovals: [{ id: 'approval-existing', context: { pageId: 'page-1', versionId: 'version-1', spaceId: page.spaceId, revision: page.revision } }],
   })
   const context = makeContext(prisma)
 

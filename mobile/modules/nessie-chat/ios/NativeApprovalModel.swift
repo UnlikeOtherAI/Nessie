@@ -26,6 +26,20 @@ enum NativeApprovalKind: Equatable {
 
 /// What every specialised card checks before it offers a press.
 enum NativeApprovalModel {
+  /// The publication result belongs to delivery. A human decision on its own cannot supply it.
+  static func publicationMessage(_ approval: ChatValue) -> String? {
+    switch approval["documentPublicationOutcome"].text {
+    case "published": return "The reviewed version was published."
+    case "changed": return "The document changed or moved. This approval published nothing. Any earlier published version was kept."
+    case "denied": return "Publishing access changed. This approval published nothing. Any earlier published version was kept."
+    case "missing": return "The document could not be found. This approval published nothing."
+    case "review_required": return "Check the document and request a fresh review."
+    case "processing": return "Approval received. Publication is pending."
+    case "unknown": return "The record does not show whether this version was published."
+    default: return nil
+    }
+  }
+
   /// The request that was read is the one the card names, for the tool the card names.
   static func bound(gate: ChatValue, approval: ChatValue) -> Bool {
     let id = gate["approvalId"].text.lowercased()

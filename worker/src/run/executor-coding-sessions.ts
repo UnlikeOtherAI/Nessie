@@ -1,9 +1,16 @@
 import type { PrismaClient } from '@prisma/client'
-import { executorCodingSessionsAllowed, prepareExecutorPrivateSessionOwner,
-  consumeExecutorPrivateSessionOwner } from '@nessie/executor-manage'
+import {
+  consumeExecutorPrivateSessionOwner,
+  executorCodingSessionsAllowed,
+  isLocalTicketAgent,
+  localTicketCodingBindingAvailable,
+  prepareExecutorPrivateSessionOwner,
+} from '@nessie/executor-manage'
 import { prepareSavedActorHumanAuthority } from '@nessie/runtime'
 import {
   ExecutorCodingSessionsFactsSchema,
+  TICKET_WORK_PURPOSE,
+  TicketWorkKickoffMetadataSchema,
   type ExecutorCodingAgentName,
   type ExecutorCodingSessionsFacts,
 } from '@nessie/schemas'
@@ -48,6 +55,8 @@ import type { AgenticToolResult } from './tools.js'
  */
 export type CodingSessionHooks = {
   onProgress?: (toolName: string, line: string) => Promise<void>
+  onList?: (body: Record<string, unknown>) => void
+  onModelRefused?: () => void
   runWindDownAt?: number
   signal?: AbortSignal
 }
@@ -86,6 +95,7 @@ export const codingSessionsOffer = async (
   bindings: readonly OfferBinding[],
   mcpCallGranted: boolean,
   actorContext?: import('@nessie/schemas').AuthorizedActionContext,
+  ticket?: { runId: string; workId: string; executorId: string } | null,
 ): Promise<{ bindingId: string; facts: ExecutorCodingSessionsFacts } | null> => {
   const binding = bindings.find((entry) => entry.operationKey === 'mcp.call')
   if (!binding || !mcpCallGranted || !binding.executor || !binding.candidateHandleDigest) return null
@@ -93,6 +103,13 @@ export const codingSessionsOffer = async (
     (binding.capabilityRevision?.descriptor as { codingSessions?: unknown } | null | undefined)?.codingSessions,
   )
   if (!facts.success) return null
+  if (isLocalTicketAgent(actorContext)) {
+    if (!ticket || ticket.workId !== actorContext.actionContext.ticketWorkId
+      || ticket.executorId !== binding.executorId) return null
+    const available = await localTicketCodingBindingAvailable(prisma, actorContext,
+      { ...ticket, bindingId: binding.id })
+    return available ? { bindingId: binding.id, facts: facts.data } : null
+  }
   const candidate = await prisma.executorAvailabilityCandidate.findUnique({
     where: { handleDigest: binding.candidateHandleDigest },
     select: { actorUserId: true },
@@ -143,6 +160,7 @@ export const createExecutorCodingSessions = (input: {
   /** Descriptors in place of the ordinary seven: a `ticket.work` run's (`ticket-work-coding-sessions.ts`). */
   descriptors?: ToolSchemaDescriptor[]
   facts: ExecutorCodingSessionsFacts
+  liveModelCatalog?: boolean
   /**
    * The machine the coding sessions run on: each answer names its session's
    * viewer path. Absent for a `ticket.work` run, whose thread is a project room.
@@ -154,8 +172,8 @@ export const createExecutorCodingSessions = (input: {
    */
   observe?: (
     toolName: CodingSessionToolName, args: Record<string, unknown>, body: Record<string, unknown>,
-  ) => Promise<void>
-  personWrote: () => Promise<boolean>
+  ) => Promise<Pick<AgenticToolResult, 'success' | 'output'> | void>
+  personWrote: (questionSessionId?: string) => Promise<boolean>
   /** Whether a steer this run takes is waiting; absent for a run that takes none (`CodingWaitInput`). */
   steeringWaiting?: () => Promise<boolean>
   stopRequested: () => Promise<boolean>
@@ -171,9 +189,12 @@ export const createExecutorCodingSessions = (input: {
   const owed = new Map<string, number>()
 
   const envelope = (toolName: CodingSessionToolName, args: Record<string, unknown>) => ({
-    arguments: codingBridgeArguments(toolName, args, input.facts),
+    arguments: { ...codingBridgeArguments(toolName, args, input.facts),
+      ...(input.ticket && input.facts.ticketQuestions && toolName === CODING_SESSION_TOOL_NAMES.wait
+        ? { role: args.role ?? 'implementer' } : {}) },
     server,
-    tool: CODING_BRIDGE_TOOL[toolName],
+    tool: input.ticket && input.facts.ticketQuestions && toolName === CODING_SESSION_TOOL_NAMES.wait
+      ? 'session_question_status' : CODING_BRIDGE_TOOL[toolName],
   })
 
   const remember = (toolName: CodingSessionToolName, body: Record<string, unknown>): void => {
@@ -200,11 +221,17 @@ export const createExecutorCodingSessions = (input: {
     toolName: CodingSessionToolName, args: Record<string, unknown>, providerToolCallId: string,
     hooks: CodingSessionHooks,
   ): Promise<AgenticToolResult> => {
+    const options = hooks.signal ? { signal: hooks.signal } : undefined
+    const role = input.ticket && toolName === CODING_SESSION_TOOL_NAMES.start ? args.role : undefined
     const outcome = await input.call(toolName, envelope(toolName, args), providerToolCallId,
-      hooks.signal ? { signal: hooks.signal } : undefined)
+      role === 'reviewer' || role === 'implementer' ? { ...options, ticketStartRole: role } : options)
     if (outcome.kind === 'expired') throw new ExecutorUnknownOutcomeError(outcome.toolCallRecordId)
     const parsed = parseBridgeResult(outcome.result)
+    if (toolName === CODING_SESSION_TOOL_NAMES.start && parsed.kind === 'bridge_error'
+      && parsed.code === 'coding_session_model_unavailable') hooks.onModelRefused?.()
+    let observation: Pick<AgenticToolResult, 'success' | 'output'> | void = undefined
     if (parsed.kind === 'answer') {
+      if (toolName === CODING_SESSION_TOOL_NAMES.list) hooks.onList?.(parsed.body)
       remember(toolName, parsed.body)
       const addLink = (body: Record<string, unknown>): void => {
         if (input.executorId && typeof body.sessionId === 'string'
@@ -218,10 +245,15 @@ export const createExecutorCodingSessions = (input: {
           if (session && typeof session === 'object') addLink(session as Record<string, unknown>)
         }
       }
-      await input.observe?.(toolName, args, parsed.body)
+      observation = await input.observe?.(toolName, args, parsed.body)
     }
+    if (toolName === CODING_SESSION_TOOL_NAMES.start && observation?.success === false) {
+      return { ...observation, inputSummary: summarizeToolInput(args) }
+    }
+    const presented = presentCodingCall(toolName, parsed, outcome.result, { ticket: input.ticket === true })
     return {
-      ...presentCodingCall(toolName, parsed, outcome.result, { ticket: input.ticket === true }),
+      ...presented,
+      ...(observation ? { success: observation.success, output: `${observation.output}\n\n${presented.output}` } : {}),
       inputSummary: summarizeToolInput(args),
     }
   }
@@ -245,7 +277,7 @@ export const createExecutorCodingSessions = (input: {
         ...(hooks.onProgress
           ? { onProgress: (body, activity) => hooks.onProgress!(toolName, codingProgressLine(body, activity)) }
           : {}),
-        personWrote: input.personWrote,
+        personWrote: () => input.personWrote(call.tool === 'session_question_status' ? sessionId : undefined),
         ...(input.steeringWaiting ? { steeringWaiting: input.steeringWaiting } : {}),
         poll: async (index, expiresBy) => {
           const pollStartedAt = Date.now()
@@ -312,18 +344,21 @@ export const createExecutorCodingSessions = (input: {
     }
   }
 
-  const descriptors = input.descriptors ?? codingSessionDescriptors(input.facts)
+  const descriptors = input.descriptors ?? codingSessionDescriptors(input.facts, input.liveModelCatalog)
   const schemaOf = new Map(descriptors.map((descriptor) => [descriptor.toolName, descriptor.inputSchema]))
   return {
     descriptors,
     execute: async (toolName, modelArgs, providerToolCallId, hooks = {}) => {
       // The builtins' rule, against the tool's own schema: `"4096"` for an
       // integer, an object sent as a JSON string.
+      if (toolName === CODING_SESSION_TOOL_NAMES.answer && (!input.ticket || !schemaOf.has(toolName))) {
+        return { success: false, inputSummary: '', output: 'Ticket question access is unavailable.' }
+      }
       const args = coerceToolArgumentsToSchema(schemaOf.get(toolName), modelArgs)
       if (toolName === CODING_SESSION_TOOL_NAMES.start) {
         // A model or effort the chosen agent does not take is the model's to correct, before the machine is asked.
         const { agent } = codingBridgeArguments(toolName, args, input.facts) as { agent: ExecutorCodingAgentName }
-        const refused = codingChoiceRefusal(input.facts, agent, args)
+        const refused = input.liveModelCatalog ? undefined : codingChoiceRefusal(input.facts, agent, args)
         if (refused) {
           return { correctable: true, inputSummary: summarizeToolInput(args), output: refused, success: false }
         }
@@ -359,26 +394,42 @@ export const codingWaitRunChecks = (
 ) => {
   let thread: Promise<{ createdAt: Date; principalUserId: string | null; threadId: string } | null> | undefined
   return {
-    personWrote: async (): Promise<boolean> => {
+    personWrote: async (questionSessionId?: string): Promise<boolean> => {
       thread ??= prisma.run.findUnique({
         where: { id: input.runId }, select: { createdAt: true, principalUserId: true, threadId: true },
       })
       const run = await thread
       if (!run) return false
-      const pending = await prisma.runThreadPendingMessage.findFirst({
-        where: {
-          agentId: input.agentId,
-          createdAt: { gt: run.createdAt },
-          threadId: run.threadId,
-          OR: [
-            { interactive: true, principalUserId: run.principalUserId, triggerId: null },
-            ...(input.ticketWorkId
-              ? [{ actorContext: { path: ['actionContext', 'ticketWorkId'], equals: input.ticketWorkId } }]
-              : []),
-          ],
-        },
-        select: { seq: true },
-      })
+      const where = {
+        agentId: input.agentId,
+        createdAt: { gt: run.createdAt },
+        threadId: run.threadId,
+        OR: [
+          { interactive: true, principalUserId: run.principalUserId, triggerId: null },
+          ...(input.ticketWorkId
+            ? [{ actorContext: { path: ['actionContext', 'ticketWorkId'], equals: input.ticketWorkId } }]
+            : []),
+        ],
+      }
+      if (input.ticketWorkId && questionSessionId) {
+        const pending = await prisma.runThreadPendingMessage.findMany({
+          where,
+          select: { interactive: true, actorContext: true, message: { select: { role: true, metadata: true } } },
+        })
+        return pending.some((row) => {
+          if (row.interactive || row.message.role !== 'system') return true
+          const actor = row.actorContext as { actionContext?: { purpose?: unknown; ticketWorkId?: unknown } } | null
+          const metadata = row.message.metadata as { ticketWorkKickoff?: unknown } | null
+          const kickoff = TicketWorkKickoffMetadataSchema.safeParse(metadata?.ticketWorkKickoff)
+          if (actor?.actionContext?.purpose !== TICKET_WORK_PURPOSE
+            || actor.actionContext.ticketWorkId !== input.ticketWorkId
+            || !kickoff.success || kickoff.data.workId !== input.ticketWorkId) return true
+          // The next read delivers this question. Any other event still interrupts the wait.
+          return kickoff.data.events.some((event) => event.reason !== 'reminder'
+            || !event.session?.questionId || event.session.sessionId !== questionSessionId)
+        })
+      }
+      const pending = await prisma.runThreadPendingMessage.findFirst({ where, select: { seq: true } })
       return pending !== null
     },
     stopRequested: async (): Promise<boolean> => {

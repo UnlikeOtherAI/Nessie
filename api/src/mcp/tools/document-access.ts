@@ -1,18 +1,28 @@
 import { canReadSpace, canWriteSpace, viewerHoldsPageShare, type isAgentCoreDocumentPage, type KnowledgePageRecord,
   type KnowledgeSpaceRecord } from '@nessie/knowledge'
-import { prepareActorHumanAuthority } from '@nessie/runtime'
+import { captureSavedActorAuthority, consumeActorHumanAuthority, liveEntitlementsMatchReader,
+  prepareActorHumanAuthority } from '@nessie/runtime'
 import type { KnowledgeAccess, McpToolContext } from '../tool-context.js'
-import { agentCoreDocumentEditRefusal } from '../../routes/knowledge-base-access.js'
+import { AGENT_CORE_HUMAN_EDIT_REQUIRED, agentCoreDocumentEditRefusal } from '../../routes/knowledge-base-access.js'
 import { requireScope } from '../scopes.js'
 import { admitMcpAgentActor } from './agents.js'
 
 /** The MCP actor is reconstructed for the selected team, so its proof must be prepared there. */
 export const documentViewer = async (context: McpToolContext, access: KnowledgeAccess) => {
   const actor = context.actorContext
-  if (!actor.actionContext.uoaIdentity) return { viewer: await access.buildViewer(actor) }
+  if (!actor.actionContext.uoaIdentity) return { actor, viewer: await access.buildViewer(actor) }
   const prepared = context.humanAuthority && await prepareActorHumanAuthority(context.humanAuthority, actor)
-  if (prepared?.actorContext) return { viewer: await access.buildViewer(prepared.actorContext) }
-  return { error: prepared?.decision.status === 'denied'
+  const current = prepared?.actorContext
+  const decision = current ? await consumeActorHumanAuthority(context.prisma, current) : prepared?.decision
+  if (current && decision?.status === 'allowed') {
+    const live = decision.entitlements
+    if (live.kind !== 'uoa' || !liveEntitlementsMatchReader(live, current.tenant.organizationId,
+      current.actor.actorId, current.tenant.teamId)) return { error: 'Your access to this team is not active.' }
+    const admitted = { ...current, actor: { ...current.actor, roles: [live.organizationRole] },
+      actionContext: { ...current.actionContext, uoaTeamRoles: { ...live.teamRoles } } }
+    return { actor: admitted, viewer: await access.buildViewer(admitted, live) }
+  }
+  return { error: decision?.status === 'denied'
     ? 'Your access to this team is not active.' : 'Team access could not be verified. Retry the call.' }
 }
 
@@ -56,11 +66,29 @@ export const admitMcpDocument = async (
  * An agent's AGENTS.md or personality.md takes the agent page's edit authority, never the notebook's write access
  * alone: the page PATCH's own check, asked as the person with this call's proof of their place in the team.
  */
+export const admitCoreDocumentEditor = async (
+  context: McpToolContext, core: NonNullable<Awaited<ReturnType<typeof isAgentCoreDocumentPage>>>,
+): ReturnType<typeof admitMcpAgentActor> => {
+  if (context.actorContext.actor.actorType !== 'user') return AGENT_CORE_HUMAN_EDIT_REQUIRED
+  const admitted = await admitMcpAgentActor(context)
+  if ('code' in admitted) return admitted
+  const { actor } = admitted
+  if (!actor.actionContext.uoaIdentity) {
+    const teamId = actor.tenant.teamId ?? actor.actionContext.teamId
+    const standing = teamId && await captureSavedActorAuthority(context.prisma, {
+      organizationId: actor.tenant.organizationId, teamId, userId: actor.actor.actorId,
+    }, actor)
+    if (!standing || standing.decision.status !== 'allowed' || standing.decision.entitlements.kind !== 'local') {
+      return { code: 'NOT_A_MEMBER', error: 'Your access to this team is not active.' }
+    }
+  }
+  const refusal = await agentCoreDocumentEditRefusal(context.prisma, actor, core)
+  return refusal ? { code: refusal.code, error: refusal.error } : admitted
+}
+
 export const coreDocumentEditRefusal = async (
   context: McpToolContext, core: NonNullable<Awaited<ReturnType<typeof isAgentCoreDocumentPage>>>,
 ): Promise<{ code: string; error: string } | null> => {
-  const admitted = await admitMcpAgentActor(context)
-  if ('code' in admitted) return admitted
-  const refusal = await agentCoreDocumentEditRefusal(context.prisma, admitted.actor, core)
-  return refusal ? { code: refusal.code, error: refusal.error } : null
+  const editor = await admitCoreDocumentEditor(context, core)
+  return 'code' in editor ? editor : null
 }

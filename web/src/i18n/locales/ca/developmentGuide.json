@@ -19,7 +19,8 @@
       "Instal·la <strong>Nessie Computer</strong> a la màquina Mac, PC o Linux on ha de funcionar la feina, i connecta-la al teu equip. La <setup>guia de configuració</setup> ho explica pas a pas.",
       "Instal·la i inicia sessió als assistents de programació que vulguis que facin servir els agents —Claude Code, Codex o qualsevol altra eina de línia d'ordres— en aquell ordinador, amb el mateix compte amb què s'executa Nessie Computer. A macOS i Linux, les sessions de terminal també necessiten tmux.",
       "A Nessie Computer d'aquell ordinador, obre <strong>Accés</strong> i afegeix la carpeta del projecte a <strong>Carpetes</strong>. Claude Code, Codex i T3 Code poden executar-se de seguida; qualsevol altre programa et demana permís primer a l'ordinador.",
-      "Ten un projecte amb un tauler per a la feina. Qualsevol membre del projecte pot canviar la configuració del seu tauler."
+      "Ten un projecte amb un tauler per a la feina. Qualsevol membre del projecte pot canviar la configuració del seu tauler.",
+      "Quan configureu les sessions de programació, ometeu el nombre de sessions o la durada del torn si no voleu fixar-hi cap límit. Les configuracions anteriors mantenen els límits aprovats fins que les torneu a aplicar."
     ]
   },
   "repositories": {
@@ -50,15 +51,17 @@
     "rules": "La feina nova només comença quan una persona assigna un tiquet o el mou a una columna de recollida. Els tiquets que un agent crea o mou per si mateix no inicien feina, de manera que un pla que escriu el CTO espera a tu. Moure el tiquet a Fet —o a la columna final que indiqui el flux de treball— acaba la feina. També pots configurar un flux de treball des de la pàgina de l'agent: <strong>Programació → Afegeix un disparador tu mateix → Canvi de tasca</strong>.",
     "computers": "Per a una màquina o un checkout concret, indica tots dos al tiquet o a la conversa amb el CTO. Tria un ordinador que estigui en línia, disponible per a l’agent i que tingui el checkout a les carpetes permeses. Si està fora de línia, espera que es torni a connectar o fes servir un altre ordinador amb accés al mateix repositori.",
     "choice": "L’agent tria ell mateix l’agent de programació: Claude Code o Codex, d’entre els que ofereix l’ordinador, el que s’adapti millor a la feina. Si un està desconnectat, falla o s’encalla, canvia a l’altre sense preguntar. També tria el model i l’esforç de raonament d’entre els que permet el propietari de l’ordinador. Aquesta elecció requereix l’última versió de Nessie Computer; les versions anteriors fan servir el model configurat a l’ordinador.",
-    "review": "Quan la pull request estigui oberta, l’agent pot iniciar una segona sessió per revisar-la, preferiblement amb l’altre agent de programació o amb un model diferent. Les troballes reals es tornen a la primera sessió.",
+    "review": "Quan la pull request estigui oberta, l’agent pot iniciar una segona sessió per revisar-la, preferiblement amb l’altre agent de programació o amb un model diferent. Les troballes reals es tornen a la primera sessió. Connecta el repositori de GitHub al projecte i inclou l’enllaç exacte del tiquet a la descripció de la pull request. L’agent autoritza la fusió de la revisió examinada a main. Quan GitHub confirma la fusió, decideix si dona el tiquet per acabat i avisa qui l’ha demanat. Si hi ha una ordre d’espera o observacions pendents, el tiquet continua en revisió. Publica el revisor a AGENTS.md (<strong>Delivery reviewer: codex gpt-6.2-sol</strong>). Per aturar el lliurament, afegeix el comentari «Hold merge» al tiquet. Un cop activades per a un tiquet, les comprovacions continuen vigents encara que canviï AGENTS.md. En altres tiquets, qui ha fet la sol·licitud pot aixecar la pausa amb el comentari «Release merge hold».",
     "missing": "Si cap dels ordinadors que l’agent pot fer servir no està en línia i confirmat pel seu propietari, o si l’ordinador del tiquet no li ofereix cap sessió de programació, l’agent indica al tiquet què falta i ho torna a provar en menys d’una hora."
   },
   "dev": {
     "title": "Troba una sessió i consulta’n els resultats",
     "intro": "A <strong>Admin → Ordinadors</strong>, obre <strong>Sessions d’ordinadors</strong> per consultar tots els ordinadors, o tria un ordinador i obre la pestanya <strong>Sessions</strong>. Obre la teva sessió o una que s’hagi compartit amb tu per llegir-ne els missatges i els resultats d’eines comunicats, o per veure la pantalla en directe d’una sessió de terminal.",
     "first": "Si tens accés a la previsualització <strong>Dev</strong>, també hi pots trobar sessions. Per limitar la llista a una màquina, selecciona-la a <strong>Ordinadors</strong> i obre <strong>Sessions d’ordinadors</strong>.",
+    "grouping": "A <strong>Dev</strong>, <strong>Working</strong> mostra les sessions en curs o pendents de resposta. Obre <strong>Settled</strong> per tornar a una sessió anterior.",
     "sections": "Fes servir <strong>Totes</strong> per veure les sessions comunicades per font, o selecciona <strong>Codex</strong> o <strong>Claude</strong> per limitar la llista. Fes servir <strong>Carrega més sessions</strong> si apareix. És possible que faltin converses antigues si l’ordinador encara no les ha comunicat.",
-    "rollout": "Si <strong>T3</strong> diu que l’historial no està disponible, Nessie no té cap historial T3 autoritzat per mostrar-te. Canvia a <strong>Totes</strong> per veure altres sessions comunicades."
+    "rollout": "Si <strong>T3</strong> diu que l’historial no està disponible, Nessie no té cap historial T3 autoritzat per mostrar-te. Canvia a <strong>Totes</strong> per veure altres sessions comunicades.",
+    "transcript": "Obriu una sessió a <strong>Dev</strong> al web o a l’iPhone. Els ordinadors actualitzats mostren els missatges, l’activitat de les eines i els canvis als fitxers en directe. Nessie conserva els esdeveniments notificats durant 30 dies. Qui ha connectat l’ordinador pot enviar un missatge de seguiment o interrompre el torn. Les persones amb accés compartit poden llegir la sessió."
   },
   "start": {
     "title": "Inicia tu mateix una sessió de Codex",
@@ -66,16 +69,17 @@
     "steps": [
       "Obre <strong>Dev</strong> i tria la màquina amb el checkout a <strong>Ordinadors</strong>.",
       "Prem <strong>Sessió nova</strong> a la part superior de la pàgina.",
+      "Si l’ordinador mostra models, tria un model i el nivell de raonament al diàleg de nova sessió. Les opcions depenen del compte connectat i de la configuració d’accés.",
       "Tria una <strong>Carpeta</strong> —les carpetes que has afegit a <strong>Accés</strong> de Nessie Computer— i, si la feina és més endins, una <strong>Subcarpeta</strong> com <code>apps/web</code>.",
       "Descriu la tasca a <strong>Què ha de fer Codex?</strong> i prem <strong>Inicia</strong>.",
       "El diàleg mostra <strong>S'està iniciant Codex a …</strong>, i després obre la sessió. Envia seguiments, prem <strong>Interromp</strong> per aturar un torn, i <strong>Tanca</strong> per acabar-la, com en qualsevol sessió."
     ],
     "assistant": "Tria el model de l’Assistent personal a <strong>Configuració → Model</strong>. Si el model s’executa en un amfitrió local, comprova que l’amfitrió estigui en línia. El diàleg d’inici fa servir Codex a l’ordinador seleccionat. Si l’inici necessita aprovació o Nessie no pot saber si Codex s’ha iniciat, selecciona <strong>Obre la conversa</strong> i comprova la resposta de l’assistent abans de tornar-ho a iniciar.",
-    "before": "Permet que el teu Assistent personal faci servir l’ordinador a <strong>Agents</strong>. Si <strong>Nova sessió</strong> no està disponible, segueix el missatge de la pàgina de l’ordinador. Torna a posar en línia un ordinador desconnectat, reprèn un ordinador pausat a Nessie Computer o afegeix una carpeta permesa si en falta una. Si la petició d’inici no ha arribat a Nessie i el diàleg ofereix <strong>Ho torna a provar</strong>, fes-la servir per repetir la mateixa petició."
+    "before": "Permet que el teu Assistent personal faci servir l’ordinador a <strong>Agents</strong>. Si <strong>Nova sessió</strong> no està disponible, segueix el missatge de la pàgina de l’ordinador. Torna a posar en línia un ordinador desconnectat, reprèn un ordinador pausat a Nessie Computer o afegeix una carpeta permesa si en falta una. Si la petició d’inici no ha arribat a Nessie i el diàleg ofereix <strong>Ho torna a provar</strong>, fes-la servir per repetir la mateixa petició. Si l’ordinador no pot obrir la carpeta, corregeix la subcarpeta o tria una altra carpeta i torna a iniciar la sessió."
   },
   "answer": {
     "title": "Respon el que demana una sessió",
-    "intro": "Els assistents de programació s'aturen a demanar permís abans d'executar una comanda, canviar fitxers, fer servir una eina, necessitar una resposta o una clau. Cada pregunta és una targeta al final de la conversa de la sessió.",
+    "intro": "Els assistents de programació s'aturen a demanar permís abans d'executar una comanda, canviar fitxers, fer servir una eina, necessitar una resposta o una clau. Cada pregunta és una targeta al final de la conversa de la sessió. Si el propietari de l’ordinador activa ticketQuestions, l’agent del tiquet pot respondre preguntes tècniques a la seva sessió de programació. Les peticions de permisos i secrets continuen arribant al propietari.",
     "steps": [
       "Obre la sessió marcada com a <strong>Necessita aprovació</strong>, <strong>Té una pregunta</strong> o <strong>Demana un secret</strong>.",
       "Llegeix la targeta: la comanda exacta i la carpeta, els fitxers amb <strong>Mostra els canvis</strong>, o la pregunta.",

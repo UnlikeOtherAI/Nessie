@@ -207,7 +207,8 @@
       "Fråga agenten om arbetet i samma samtal. Den minns att den skickade kortet.",
       "En privat agent berättar bara för sin ägare.",
       "Agenten äger ärendet tills det är klart. Medan arbetet pågår kontrollerar den det minst en gång i timmen.",
-      "Om arbetet behöver en dator och ingen finns tillgänglig för agenten, kommenterar den ärendet med vad som saknas och försöker igen inom en timme."
+      "Om arbetet behöver en dator och ingen finns tillgänglig för agenten, kommenterar den ärendet med vad som saknas och försöker igen inom en timme.",
+      "Om arbetet inte har startat och meddelandet visar en tilldelningsknapp kan du använda den för att tilldela agenten ärendet."
     ],
     "after": [
       "Kodningsarbete på dina datorer, inklusive vilket kodningsverktyg som används, beskrivs under <development>Utveckling</development>."

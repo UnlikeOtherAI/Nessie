@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { claimError } from '../lib/claimed-errors'
-import { usePatchQueue } from './usePatchQueue'
+import { usePatchQueue, type SavedFields } from './usePatchQueue'
 
 export type AutosaveState = 'idle' | 'saving' | 'saved' | 'failed'
 
@@ -27,7 +27,7 @@ export const AUTOSAVE_REST_MS = 800
  * its rule), so the line goes back to what it said before.
  */
 export const useAutosave = <Patch extends object>(
-  send: (patch: Patch) => Promise<unknown>,
+  send: (patch: Patch, saved: SavedFields<Patch>) => Promise<unknown>,
   onFailed?: (patch: Patch, error: unknown) => void,
 ) => {
   const [state, setState] = useState<AutosaveState>('idle')
@@ -42,10 +42,10 @@ export const useAutosave = <Patch extends object>(
   const handlers = useRef({ onFailed, send })
   handlers.current = { onFailed, send }
   const { save: queue } = usePatchQueue<Patch>(
-    async (patch) => {
+    async (patch, saved) => {
       const before = shown.current
       show('saving')
-      const sent = await handlers.current.send(patch)
+      const sent = await handlers.current.send(patch, saved)
       show(sent === false ? before : 'saved')
     },
     (patch, cause) => {

@@ -194,6 +194,13 @@ plain authored previews. Unknown notice keys show the localized generic failure;
 model and human content remain unchanged. Failure pushes use the existing generic
 reply notification, keeping keys out of OS notifications. Locale remains client/
 UOA-owned; no locale mirror is introduced by notice persistence.
+The iPhone's native conversation resolves the same record in
+`ChatAgentFailureNotice.swift`, from `agentFailure.*` copy kept verbatim in
+`NativeChat.xcstrings`, for assistant messages that are not person-authored;
+`mobile/src/lib/native-agent-failure-notice.test.ts` keeps its table equal to the
+schema's keys and the web copy in every locale, and the `agent-failure-notice`
+suite of `test:ios-chat` checks the presenter. The phone shows `work_idle`
+without the idle minutes.
 
 Pause, cancel, budget, approval and access message notices use the same typed
 presentation contract. Existing `runStop` and `approvalGate` metadata carries a

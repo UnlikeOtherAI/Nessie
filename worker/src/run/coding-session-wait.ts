@@ -1,4 +1,4 @@
-import { EXECUTOR_TOOL_TIMEOUT_MARGIN_MS } from '@nessie/schemas'
+import { EXECUTOR_TOOL_TIMEOUT_MARGIN_MS, TicketSessionQuestionIdSchema } from '@nessie/schemas'
 
 import type { AgenticToolResult } from './tools.js'
 
@@ -136,6 +136,20 @@ const abortableSleep = (ms: number, signal?: AbortSignal): Promise<void> => new 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   Boolean(value) && typeof value === 'object' && !Array.isArray(value)
 
+/** Identities the scoped status actually reported. A queue acknowledgement supplies no observation. */
+export const questionsInTicketStatus = (body: Record<string, unknown>): { requestId: string; turn: number }[] => {
+  const receipts = Array.isArray(body.inputReceipts) ? body.inputReceipts.filter(receipt =>
+    isRecord(receipt) && receipt.kind === 'question_reply_written') : []
+  const questions = new Map<string, number>()
+  for (const row of [body.providerQuestion, ...receipts]) {
+    if (isRecord(row) && typeof row.requestId === 'string' && TicketSessionQuestionIdSchema.safeParse(row.requestId).success
+      && typeof row.turn === 'number' && Number.isSafeInteger(row.turn) && row.turn >= 0) {
+      questions.set(row.requestId, row.turn)
+    }
+  }
+  return Array.from(questions, ([requestId, turn]) => ({ requestId, turn }))
+}
+
 // The bridge's own words for work already asked for and not yet begun
 // (`pendingNotice` in executor/src/coding-session/status.ts).
 const PENDING_REQUEST_NOTICE =
@@ -148,6 +162,7 @@ export const codingRequestPending = (body: CodingStatusBody): boolean =>
 
 /** Whether this answer is one the model has to act on. */
 export const codingSessionNeedsModel = (body: CodingStatusBody, awaitTurnAbove?: number): boolean => {
+  if (isRecord(body.providerQuestion) && body.providerQuestion.status === 'pending') return true
   switch (body.status) {
     case 'starting':
     case 'working':
@@ -285,6 +300,7 @@ export const codingWaitDigest = (done: CodingWaitDone): Record<string, unknown> 
     return {
       status: typeof last.status === 'string' ? last.status : 'unknown',
       ...(typeof last.reason === 'string' ? { reason: oneLine(last.reason, 64) } : {}),
+      ...(typeof last.providerFailure === 'string' ? { providerFailure: oneLine(last.providerFailure, 350) } : {}),
       turn: typeof last.turn === 'number' ? last.turn : 0,
       ...(title ? { title } : {}),
       waitedSeconds: Math.round(done.waitedMs / 1_000),
@@ -313,6 +329,7 @@ export const codingTurnEnd = (last: CodingStatusBody): Record<string, unknown> |
     : Array.isArray(last.permissionDenials) ? last.permissionDenials : []
   return {
     finalSummary: typeof result.text === 'string' ? result.text : '',
+    ...(typeof result.resolvedModel === 'string' ? { resolvedModel: result.resolvedModel } : {}),
     ...(result.isError === true ? { isError: true } : {}),
     ...(denials.length > 0 ? { permissionDenials: denials } : {}),
   }

@@ -1,7 +1,8 @@
+import { ApiClientError } from '@nessie/client-core'
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMutation } from '../../providers/useContentMutation'
 import type { ApprovalRequestRecord, EmailDraftPreview, ResolveApprovalBody } from '@nessie/schemas'
-import { TicketCommentPublicationPreviewSchema } from '@nessie/schemas'
+import { DocumentPublicationOutcomeSchema, TicketCommentPublicationPreviewSchema } from '@nessie/schemas'
 
 import { approvalKeys } from './keys'
 import { useApiClient } from '../../providers/ApiClientProvider'
@@ -34,6 +35,7 @@ export const useApprovalRequest = (approvalId: string | undefined) => {
     queryKey: approvalKeys.detail(approvalId),
     queryFn: () => apiClient.get(`/api/approvals/${approvalId}`),
     placeholderData: keepPreviousData,
+    refetchInterval: query => query.state.data?.documentPublicationOutcome === 'processing' ? 10_000 : false,
   })
 }
 
@@ -101,9 +103,20 @@ export const useResolveApproval = () => {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: ({ id, ...input }: ResolveApprovalBody & { id: string }) =>
-      apiClient.post(`/api/approvals/${id}/resolve`, input),
-    onSuccess: (_data, input) => {
-      void queryClient.invalidateQueries({ queryKey: approvalKeys.all })
+      apiClient.post<ApprovalRequest>(`/api/approvals/${id}/resolve`, input),
+    onError: (error, input) => {
+      if (!(error instanceof ApiClientError)) return
+      const details = error.details
+      const status = details && typeof details === 'object' && 'status' in details ? details.status : undefined
+      if (status !== 'expired' && status !== 'approved' && status !== 'rejected' && status !== 'cancelled') return
+      const outcome = DocumentPublicationOutcomeSchema.safeParse(details && typeof details === 'object'
+        && 'documentPublicationOutcome' in details ? details.documentPublicationOutcome : undefined)
+      queryClient.setQueryData<ApprovalRequest>(approvalKeys.detail(input.id), row => row?.id === input.id
+        ? { ...row, status, ...(outcome.success ? { documentPublicationOutcome: outcome.data } : {}) } : row)
+    },
+    onSettled: () => { void queryClient.invalidateQueries({ queryKey: approvalKeys.all }) },
+    onSuccess: (row, input) => {
+      if (row?.id === input.id) queryClient.setQueryData(approvalKeys.detail(input.id), row)
       queryClient.removeQueries({ queryKey: approvalKeys.mailSendDraft('mailbox_send', input.id) })
       queryClient.removeQueries({ queryKey: approvalKeys.mailSendDraft('gmail_draft_send', input.id) })
       queryClient.removeQueries({ queryKey: approvalKeys.mailSendDraft('clients_reply', input.id) })

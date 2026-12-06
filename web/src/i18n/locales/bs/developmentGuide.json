@@ -19,7 +19,8 @@
       "Instalirajte <strong>Nessie Computer</strong> na Mac, PC ili Linux mašinu na kojoj treba da se izvodi rad, i povežite je s vašim timom. <setup>Vodič za podešavanje</setup> vodi kroz to.",
       "Instalirajte i prijavite se u asistente za programiranje koje želite da agenti koriste — Claude Code, Codex ili bilo koji drugi alat komandne linije — na tom računaru, pod istim nalogom pod kojim radi Nessie Computer. Na macOS-u i Linuxu, sesije terminala takođe trebaju tmux.",
       "U Nessie Computeru na tom računaru otvorite <strong>Pristup</strong> i dodajte fasciklu projekta pod <strong>Fascikle</strong>. Claude Code, Codex i T3 Code mogu raditi odmah; svaki drugi program prvo pita vas na računaru.",
-      "Imajte projekat s tablom za rad. Svaki član projekta može mijenjati postavke njegove table."
+      "Imajte projekat s tablom za rad. Svaki član projekta može mijenjati postavke njegove table.",
+      "Pri podešavanju sesija za programiranje izostavite broj sesija ili trajanje poteza ako ne želite to ograničenje. Ranije postavke zadržavaju odobrena ograničenja dok ih ponovo ne primijenite."
     ]
   },
   "repositories": {
@@ -50,15 +51,17 @@
     "rules": "Novi rad počinje samo kad osoba dodijeli tiket ili ga pomjeri u kolonu za preuzimanje. Tiketi koje agent sam kreira ili pomjera ne pokreću rad, pa plan koji CTO napiše čeka vas. Pomjeranje tiketa u Završeno — ili u krajnju kolonu koju tok rada navodi — završava rad. Tok rada možete podesiti i sa stranice agenta: <strong>Raspored → Dodaj okidač sam → Promjena tiketa</strong>.",
     "computers": "Za određenu mašinu ili checkout navedite oba u ticketu ili razgovoru s CTO-om. Izaberite računar koji je na mreži, dostupan agentu i ima checkout u dozvoljenim fasciklama. Ako je van mreže, sačekajte da se ponovo poveže ili koristite drugi računar s pristupom istom repozitoriju.",
     "choice": "Agent sam bira programski agent: Claude Code ili Codex, među onima koje računar nudi, zavisno od toga što odgovara poslu. Ako je jedan odjavljen, ne radi ili je zapeo, bez pitanja prelazi na drugi. Takođe bira model i napor razmišljanja među onima koje vlasnik računara dozvoljava. Taj izbor zahtijeva najnoviji Nessie Computer; starije verzije koriste model postavljen na računaru.",
-    "review": "Kad je pull request otvoren, agent može pokrenuti drugu sesiju koja ga pregledava, po mogućnosti s drugim programskim agentom ili drugim modelom. Stvarni nalazi vraćaju se u prvu sesiju.",
+    "review": "Kad je pull request otvoren, agent može pokrenuti drugu sesiju koja ga pregledava, po mogućnosti s drugim programskim agentom ili drugim modelom. Stvarni nalazi vraćaju se u prvu sesiju. Povežite GitHub repozitorij s projektom i u opis pull requesta stavite tačan link na tiket. Agent odobrava spajanje pregledane revizije u main. Kad GitHub potvrdi spajanje, agent odlučuje hoće li završiti zadatak i obavijestiti podnosioca. Ako spajanje treba pričekati ili postoje neriješene primjedbe, zadatak ostaje na pregledu. Navedite recenzenta u AGENTS.md (<strong>Delivery reviewer: codex gpt-6.2-sol</strong>). Da zaustavite isporuku, dodajte komentar „Hold merge“ na zadatak. Kada se provjere uključe za tiket, ostaju na snazi i nakon izmjene datoteke AGENTS.md. Na drugim tiketima podnosilac zahtjeva može ukinuti svoju zabranu spajanja komentarom „Release merge hold”.",
     "missing": "Ako nijedan od računara koje agent smije koristiti nije na mreži i potvrđen od vlasnika, ili računar tiketa ne nudi programske sesije, agent na tiketu napiše šta nedostaje i pokušava ponovo unutar sata."
   },
   "dev": {
     "title": "Pronađite sesiju i pogledajte njene rezultate",
     "intro": "U <strong>Admin → Računari</strong> otvorite <strong>Sesije računara</strong> da pregledate računare ili izaberite računar i otvorite njegovu karticu <strong>Sesije</strong>. Otvorite vlastitu sesiju ili onu podijeljenu s vama da pročitate poruke i prijavljene rezultate alata ili da vidite uživo ekran terminalske sesije.",
     "first": "Ako imate pristup pregledu <strong>Razvoj</strong>, sesije možete pronaći i tamo. Da suzite spisak na jednu mašinu, izaberite je pod <strong>Računari</strong> i otvorite <strong>Sesije računara</strong>.",
+    "grouping": "U odjeljku <strong>Dev</strong>, <strong>Working</strong> prikazuje sesije koje su u toku ili čekaju odgovor. Otvorite <strong>Settled</strong> za povratak na raniju sesiju.",
     "sections": "Upotrijebite <strong>Sve</strong> da vidite prijavljene sesije po izvoru ili izaberite <strong>Codex</strong> ili <strong>Claude</strong> da suzite spisak. Upotrijebite <strong>Učitaj još sesija</strong> ako se pojavi. Stariji razgovori mogu nedostajati ako ih računar još nije prijavio.",
-    "rollout": "Ako <strong>T3</strong> kaže da historija nije dostupna, Nessie nema autorizovanu T3 historiju koju bi vam tamo prikazao. Prebacite se na <strong>Sve</strong> da vidite druge prijavljene sesije."
+    "rollout": "Ako <strong>T3</strong> kaže da historija nije dostupna, Nessie nema autorizovanu T3 historiju koju bi vam tamo prikazao. Prebacite se na <strong>Sve</strong> da vidite druge prijavljene sesije.",
+    "transcript": "Otvorite sesiju u odjeljku <strong>Dev</strong> na webu ili iPhoneu. Ažurirani računari prikazuju poruke, aktivnost alata i promjene datoteka čim nastanu. Nessie čuva prijavljene događaje 30 dana. Osoba koja je povezala računar može poslati dodatnu poruku ili prekinuti trenutni korak. Osobe s kojima je sesija podijeljena mogu je pratiti."
   },
   "start": {
     "title": "Sami pokrenite Codex sesiju",
@@ -66,16 +69,17 @@
     "steps": [
       "Otvorite <strong>Razvoj</strong> i izaberite mašinu s checkoutom pod <strong>Računari</strong>.",
       "Pritisnite <strong>Nova sesija</strong> pri vrhu stranice.",
+      "Ako računar prikaže modele, odaberite model i nivo razmišljanja u prozoru za novu sesiju. Izbor zavisi od prijavljenog računa i postavki pristupa.",
       "Izaberite <strong>Fasciklu</strong> — fascikle koje ste dodali u <strong>Pristup</strong> Nessie Computera — i, ako je rad dublje unutar nje, <strong>Podfasciklu</strong> poput <code>apps/web</code>.",
       "Opišite zadatak pod <strong>Šta Codex treba da uradi?</strong> i pritisnite <strong>Pokreni</strong>.",
       "Dijalog prikazuje <strong>Pokretanje Codexa na …</strong>, zatim otvara sesiju. Šaljite dodatne poruke, pritisnite <strong>Prekini</strong> da zaustavite krug, i <strong>Zatvori</strong> da završite sesiju, kao i kod svake druge sesije."
     ],
     "assistant": "Izaberite model Personalnog asistenta pod njegovim <strong>Postavke → Model</strong>. Ako taj model radi na lokalnom hostu, provjerite da je host na mreži. Dijalog za pokretanje koristi Codex na odabranom računaru. Ako pokretanje treba odobrenje ili Nessie ne može reći je li Codex pokrenut, izaberite <strong>Otvori razgovor</strong> i provjerite odgovor asistenta prije ponovnog pokretanja.",
-    "before": "Dozvolite svom Personalnom asistentu na računaru pod <strong>Agentima</strong>. Ako <strong>Nova sesija</strong> nije dostupna, slijedite poruku na stranici računara. Vratite računar van mreže na mrežu, nastavite pauzirani računar u Nessie Computeru ili dodajte dozvoljenu fasciklu ako nedostaje. Ako zahtjev za pokretanje nije stigao do Nessieja i dijalog nudi <strong>Pokušaj ponovo</strong>, upotrijebite to da ponovite isti zahtjev."
+    "before": "Dozvolite svom Personalnom asistentu na računaru pod <strong>Agentima</strong>. Ako <strong>Nova sesija</strong> nije dostupna, slijedite poruku na stranici računara. Vratite računar van mreže na mrežu, nastavite pauzirani računar u Nessie Computeru ili dodajte dozvoljenu fasciklu ako nedostaje. Ako zahtjev za pokretanje nije stigao do Nessieja i dijalog nudi <strong>Pokušaj ponovo</strong>, upotrijebite to da ponovite isti zahtjev. Ako računar ne može otvoriti mapu, ispravite podmapu ili odaberite drugu mapu pa ponovo pokrenite sesiju."
   },
   "answer": {
     "title": "Odgovorite na ono što sesija traži",
-    "intro": "Asistenti za programiranje se zaustavljaju i pitaju prije nego što pokrenu komandu, promijene datoteke, koriste alat, trebaju odgovor ili trebaju ključ. Svako pitanje je kartica na kraju razgovora sesije.",
+    "intro": "Asistenti za programiranje se zaustavljaju i pitaju prije nego što pokrenu komandu, promijene datoteke, koriste alat, trebaju odgovor ili trebaju ključ. Svako pitanje je kartica na kraju razgovora sesije. Kad vlasnik računara uključi ticketQuestions, agent zadatka može odgovoriti na tehnička pitanja u svojoj sesiji programiranja. Zahtjevi za dozvole i tajne podatke i dalje idu vlasniku.",
     "steps": [
       "Otvorite sesiju označenu s <strong>Potrebno odobrenje</strong>, <strong>Ima pitanje</strong> ili <strong>Traži tajnu</strong>.",
       "Pročitajte karticu: tačnu komandu i fasciklu, datoteke uz <strong>Prikaži izmjene</strong>, ili pitanje.",

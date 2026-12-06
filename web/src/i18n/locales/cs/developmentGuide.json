@@ -19,7 +19,8 @@
       "Nainstalujte <strong>Nessie Computer</strong> na Mac, PC nebo linuxový stroj, na kterém má práce běžet, a připojte ho k vašemu týmu. Postupuje podle <setup>průvodce nastavením</setup>.",
       "Nainstalujte na ten počítač a přihlaste se do programovacích asistentů, které chcete, aby agenti používali — Claude Code, Codex nebo jakýkoli jiný nástroj příkazové řádky — pod stejným účtem, pod kterým běží Nessie Computer. Na macOS a Linuxu relace terminálu potřebují také tmux.",
       "V Nessie Computer na tom počítači otevřete <strong>Přístup</strong> a pod <strong>Složkami</strong> přidejte složku projektu. Claude Code, Codex a T3 Code mohou běžet hned; jakýkoli jiný program se nejdřív zeptá na samotném počítači.",
-      "Mějte projekt s nástěnkou pro tuto práci. Kterýkoli člen projektu může měnit nastavení jeho nástěnky."
+      "Mějte projekt s nástěnkou pro tuto práci. Kterýkoli člen projektu může měnit nastavení jeho nástěnky.",
+      "Při konfiguraci programovacích relací můžete vynechat počet relací nebo délku tahu, pokud je nechcete omezovat. U dřívějších konfigurací platí schválené limity, dokud konfiguraci znovu nepoužijete."
     ]
   },
   "repositories": {
@@ -50,15 +51,17 @@
     "rules": "Nová práce začne jen tehdy, když člověk přiřadí úkol nebo ho přesune do sloupce pro převzetí. Úkoly, které agent vytvoří nebo přesune sám, práci nespouštějí, takže plán, který CTO napíše, počká na vás. Přesunutím úkolu do Hotovo — nebo do koncového sloupce, který workflow určí — práce skončí. Workflow můžete nastavit i ze stránky agenta: <strong>Plán → Přidat spouštěč sám → Změna úkolu</strong>.",
     "computers": "U konkrétního počítače nebo checkoutu uveďte obojí v tiketu nebo v konverzaci s CTO. Vyberte počítač, který je online, agent ho může používat a checkout je v jeho povolených složkách. Pokud je offline, počkejte na opětovné připojení nebo použijte jiný počítač se stejným úložištěm.",
     "choice": "Agent si programovacího agenta vybere sám: Claude Code nebo Codex, z těch, které počítač nabízí, podle toho, co se k práci hodí. Pokud je některý odhlášený, selhává nebo uvízl, bez ptaní přepne na druhý. Vybírá také model a úsilí přemýšlení z těch, které vlastník počítače povoluje. Tato volba vyžaduje nejnovější Nessie Computer; starší verze používají model nastavený na počítači.",
-    "review": "Jakmile je pull request otevřený, agent může spustit druhou relaci, která ho zkontroluje, nejlépe s druhým programovacím agentem nebo jiným modelem. Skutečná zjištění pošle zpět první relaci.",
+    "review": "Jakmile je pull request otevřený, agent může spustit druhou relaci, která ho zkontroluje, nejlépe s druhým programovacím agentem nebo jiným modelem. Skutečná zjištění pošle zpět první relaci. Připojte k projektu repozitář na GitHubu a do popisu pull requestu vložte přesný odkaz na úkol. Agent schválí sloučení zkontrolované revize do main. Až GitHub sloučení potvrdí, agent rozhodne, zda přesune úkol do Hotovo a upozorní zadavatele. Při pozastaveném sloučení nebo nevyřešených připomínkách úkol zůstane v kontrole. Zveřejněte nastavení recenzenta v AGENTS.md (<strong>Delivery reviewer: codex gpt-6.2-sol</strong>). Chcete-li pozastavit dokončení, přidejte k úkolu komentář „Hold merge“. Jakmile jsou kontroly pro úkol zapnuté, platí i po změně AGENTS.md. U ostatních úkolů může žadatel odvolat své pozastavení komentářem „Release merge hold“.",
     "missing": "Pokud žádný z počítačů, které agent smí používat, není online a potvrzený vlastníkem, nebo počítač úkolu nenabízí programovací relace, agent napíše k úkolu, co chybí, a do hodiny to zkusí znovu."
   },
   "dev": {
     "title": "Najděte relaci a prohlédněte její výsledky",
     "intro": "V části <strong>Administrace → Počítače</strong> otevřete <strong>Relace počítačů</strong> a prohledejte počítače, nebo vyberte počítač a otevřete jeho kartu <strong>Relace</strong>. Otevřete vlastní relaci nebo relaci sdílenou s vámi a přečtěte si zprávy a nahlášené výsledky nástrojů, případně si prohlédněte živou obrazovku terminálové relace.",
     "first": "Pokud máte přístup k náhledu <strong>Vývoj</strong>, můžete relace najít i tam. Seznam zúžíte na jeden počítač tak, že ho vyberete v části <strong>Počítače</strong> a otevřete <strong>Relace počítačů</strong>.",
+    "grouping": "V sekci <strong>Dev</strong> najdete spuštěné relace a relace čekající na odpověď pod <strong>Probíhá</strong>. Chcete-li otevřít dřívější relaci, rozbalte <strong>Ustálené</strong>.",
     "sections": "Pomocí <strong>Vše</strong> zobrazíte nahlášené relace podle zdroje, nebo výběrem <strong>Codex</strong> či <strong>Claude</strong> seznam zúžíte. Pokud se zobrazí, použijte <strong>Načíst další relace</strong>. Starší konverzace mohou chybět, pokud je počítač ještě nenahlásil.",
-    "rollout": "Pokud <strong>T3</strong> oznámí, že historie není dostupná, Nessie tam nemá žádnou autorizovanou historii T3, kterou by vám mohla zobrazit. Přepněte na <strong>Vše</strong> a prohlédněte si ostatní nahlášené relace."
+    "rollout": "Pokud <strong>T3</strong> oznámí, že historie není dostupná, Nessie tam nemá žádnou autorizovanou historii T3, kterou by vám mohla zobrazit. Přepněte na <strong>Vše</strong> a prohlédněte si ostatní nahlášené relace.",
+    "transcript": "Otevřete relaci v sekci <strong>Vývoj</strong> na webu nebo iPhonu. Aktualizované počítače zobrazují zprávy, činnost nástrojů a změny souborů v reálném čase. Nessie uchovává nahlášené události 30 dní. Kdo počítač připojil, může poslat další zprávu nebo přerušit kolo. Lidé, s nimiž relaci sdílí, ji mohou číst."
   },
   "start": {
     "title": "Spusťte relaci Codexu sami",
@@ -66,16 +69,17 @@
     "steps": [
       "Otevřete <strong>Vývoj</strong> a v části <strong>Počítače</strong> vyberte zařízení s checkoutem.",
       "Nahoře na stránce stiskněte <strong>Nová relace</strong>.",
+      "Pokud počítač nabízí modely, v okně nové relace vyberte model a úsilí při uvažování. Nabídka závisí na přihlášeném účtu a nastavení přístupu.",
       "Vyberte <strong>Složku</strong> — složky, které jste přidali v <strong>Přístupu</strong> Nessie Computer — a pokud je práce hlouběji uvnitř, <strong>Podsložku</strong>, například <code>apps/web</code>.",
       "Popište úkol pod <strong>Co má Codex udělat?</strong> a stiskněte <strong>Spustit</strong>.",
       "Dialog ukáže <strong>Spouštím Codex v …</strong> a pak otevře relaci. Posílejte navazující zprávy, stiskem <strong>Přerušit</strong> zastavíte jedno kolo a stiskem <strong>Zavřít</strong> relaci ukončíte, jako u kterékoli jiné relace."
     ],
     "assistant": "V části <strong>Nastavení → Model</strong> Osobního asistenta vyberte jeho model. Pokud model běží na místním hostiteli, ověřte, že je hostitel online. Dialog spuštění používá Codex na vybraném počítači. Pokud spuštění vyžaduje schválení nebo Nessie nedokáže určit, zda Codex začal, zvolte <strong>Otevřít konverzaci</strong> a před novým spuštěním zkontrolujte odpověď asistenta.",
-    "before": "V počítači povolte svého Osobního asistenta v části <strong>Agenti</strong>. Pokud <strong>Nová relace</strong> není dostupná, postupujte podle zprávy na stránce počítače. Offline počítač znovu připojte, pozastavený počítač obnovte v Nessie Computer nebo přidejte chybějící povolenou složku. Pokud se požadavek na spuštění do Nessie nedostal a dialog nabízí <strong>Zkusit znovu</strong>, použijte ho k opakování stejného požadavku."
+    "before": "V počítači povolte svého Osobního asistenta v části <strong>Agenti</strong>. Pokud <strong>Nová relace</strong> není dostupná, postupujte podle zprávy na stránce počítače. Offline počítač znovu připojte, pozastavený počítač obnovte v Nessie Computer nebo přidejte chybějící povolenou složku. Pokud se požadavek na spuštění do Nessie nedostal a dialog nabízí <strong>Zkusit znovu</strong>, použijte ho k opakování stejného požadavku. Pokud počítač složku nemůže otevřít, opravte podsložku nebo vyberte jinou složku a spusťte relaci znovu."
   },
   "answer": {
     "title": "Odpovězte na to, na co se relace ptá",
-    "intro": "Programovací asistenti se zastaví a zeptají se, než spustí příkaz, změní soubory, použijí nástroj, potřebují odpověď nebo klíč. Každá otázka je karta na konci konverzace relace.",
+    "intro": "Programovací asistenti se zastaví a zeptají se, než spustí příkaz, změní soubory, použijí nástroj, potřebují odpověď nebo klíč. Každá otázka je karta na konci konverzace relace. Když vlastník počítače povolí ticketQuestions, může agent úkolu odpovídat na technické otázky ve své programovací relaci. O oprávněních a předání tajných údajů dál rozhoduje vlastník.",
     "steps": [
       "Otevřete relaci označenou <strong>Vyžaduje schválení</strong>, <strong>Má otázku</strong> nebo <strong>Žádá tajemství</strong>.",
       "Přečtěte si kartu: přesný příkaz a složku, soubory s <strong>Zobrazit změny</strong>, nebo otázku.",

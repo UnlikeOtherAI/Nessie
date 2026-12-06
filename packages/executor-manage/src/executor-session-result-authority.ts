@@ -1,12 +1,14 @@
 import { createHash } from 'node:crypto'
 import type { Prisma } from '@prisma/client'
-import { canonicalExecutorJson, ExecutorManagedSessionEvidenceSchema,
+import { canonicalExecutorJson, CODING_MODEL_UNAVAILABLE, CODING_MODEL_UNAVAILABLE_MESSAGE,
+  ExecutorManagedSessionEvidenceSchema, ticketQuestionFailure,
   executorCodingSessionResultScope, executorManagedSessionEvidenceInput } from '@nessie/schemas'
 import type { EncryptionKeyRingInput } from '@nessie/runtime'
 import { decryptExecutorCommandJson } from './executor-command-codec.js'
 import { reviewedCodingSessionsServer } from './executor-coding-session-owner.js'
 import { consumeExecutorPrivateSessionOwner } from './executor-private-session-owner.js'
 import type { PreparedExecutorSessionStartAdmission } from './executor-private-session-admission.js'
+import { reconcileLocalTicketStartReceipt } from './ticket-work-session-start-receipt.js'
 import { verifyExecutorSessionCommandAuthority } from './executor-session-command-authority.js'
 
 const record = (value: unknown): value is Record<string, unknown> =>
@@ -24,7 +26,19 @@ export const validateExecutorSessionResult = async (
       select: { organization: { select: { externalOrgId: true } } },
     } } } } })
   if (!command || command.binding.operationKey !== 'mcp.call') return result
-  if (command.binding.executor.organization.externalOrgId === null) return result
+  if (command.binding.executor.organization.externalOrgId === null) {
+    if (command.binding.ticketWorkId && !command.binding.standingPolicyId && !command.binding.originalOwnerGeneration
+      && command.deliveryPayloadCiphertext && result.success === true && result.isError !== true) {
+      await reconcileLocalTicketStartReceipt(tx, {
+        executorId, workId: command.binding.ticketWorkId, ownerKey: command.binding.codingSessionOwnerKey,
+        bindingId: command.bindingId, runId: command.binding.runId, role: command.ticketStartRole,
+        actor: command.humanAuthority, cancelled: command.cancelRequestedAt !== null,
+        server: reviewedCodingSessionsServer(command.binding.capabilityRevision.descriptor),
+        payload: decryptExecutorCommandJson(encryption, command.deliveryPayloadCiphertext), result,
+      })
+    }
+    return result
+  }
   if (!command.deliveryPayloadCiphertext) return WITHHELD_EXECUTOR_SESSION_RESULT
   const payload = decryptExecutorCommandJson(encryption, command.deliveryPayloadCiphertext)
   if (!record(payload.args)
@@ -45,8 +59,16 @@ export const validateExecutorSessionResult = async (
   try { body = JSON.parse(first.text) } catch { return WITHHELD_EXECUTOR_SESSION_RESULT }
   if (!record(body) || canonicalExecutorJson(body.resultScope)
     !== canonicalExecutorJson(executorCodingSessionResultScope(scope))) return WITHHELD_EXECUTOR_SESSION_RESULT
-  if (result.success !== true || result.isError === true) return { success: false,
-    code: 'EXECUTOR_CODING_SESSION_CALL_REFUSED' }
+  if (result.success !== true || result.isError === true) {
+    if (result.isError === true && scope.operation === 'session_start' && body.code === CODING_MODEL_UNAVAILABLE) {
+      return { success: false, isError: true, content: [{ type: 'text', text: JSON.stringify({
+        code: CODING_MODEL_UNAVAILABLE, message: CODING_MODEL_UNAVAILABLE_MESSAGE,
+      }) }] }
+    }
+    const question = result.isError === true ? ticketQuestionFailure(scope.operation, body.code) : undefined
+    if (question) return { success: false, isError: true, content: [{ type: 'text', text: JSON.stringify(question) }] }
+    return { success: false, code: 'EXECUTOR_CODING_SESSION_CALL_REFUSED' }
+  }
   const allowed = new Set(scope.admissions.map(row => row.sessionId))
   if (scope.operation === 'session_start') {
     const proof = ExecutorManagedSessionEvidenceSchema.safeParse(body.startEvidence)

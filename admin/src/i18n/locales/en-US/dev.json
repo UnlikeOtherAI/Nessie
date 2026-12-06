@@ -17,6 +17,10 @@
       "question": "Has a question",
       "secret": "Asks for a secret"
     },
+    "waitingIn": "Input needed in {{program}}",
+    "elapsed": "Running for {{duration}}",
+    "updated": "Updated {{time}}",
+    "pullRequest": "Pull request #{{number}}",
     "pendingElsewhere": "Waiting for approval in {{program}}"
   },
   "filter": {
@@ -54,6 +58,8 @@
     "closeFailed": "That did not reach the computer. It may be offline — try again in a moment."
   },
   "sections": {
+    "working": "Working",
+    "settled": "Settled",
     "computers": "Computers",
     "active": "Active sessions",
     "idle": "Idle sessions",
@@ -143,7 +149,8 @@
     "part": {
       "thinking": "Thinking",
       "tool_call": "Tool call",
-      "tool_result": "Tool result"
+      "tool_result": "Tool result",
+      "file_change": "File change"
     },
     "send": {
       "managed": "Send",
@@ -162,7 +169,9 @@
       "accepted": "{{computer}} accepted the request. This does not confirm the agent has read it.",
       "failed": "{{computer}} refused the request. It was not delivered.",
       "outcome_unknown": "Nessie couldn’t confirm delivery and won’t resend this request. Check the session on {{computer}} before sending it again.",
-      "expired": "This request expired before delivery was confirmed. Check the session on {{computer}} before sending it again."
+      "expired": "This request expired before delivery was confirmed. Check the session on {{computer}} before sending it again.",
+      "queued": "{{computer}} queued the message.",
+      "delivered": "Delivered to {{program}}."
     },
     "share": "Share",
     "tool": "Tool: {{name}}",
@@ -173,7 +182,16 @@
     "disconnected": "{{computer}} is not answering. You can send when it reconnects.",
     "interruptRequested": "Interrupt requested on {{computer}}.",
     "declinePlaceholder": "Tell {{program}} what to do instead",
-    "declineSend": "Decline and send"
+    "declineSend": "Decline and send",
+    "transcript": {
+      "loading": "Loading transcript",
+      "error": "The transcript could not be loaded.",
+      "expired": "Older events have expired.",
+      "turn_started": "Turn {{turn}} started",
+      "turn_ended": "Turn {{turn}} ended",
+      "pullRequest": "Pull request #{{number}}",
+      "startedAt": "Turn started {{when}}"
+    }
   },
   "request": {
     "pill": {
@@ -423,41 +441,59 @@
   },
   "newSession": {
     "action": "New session",
-    "title": "New Codex session",
-    "description": "Codex works on {{computer}} as you, in the folder you pick. Your Personal Assistant starts it, and you follow it here.",
+    "title": "New session",
+    "description": "Your coding agent works as you on {{computer}}, in the folder you pick. Your Personal Assistant starts the session.",
     "folder": "Folder",
     "path": "Subfolder",
     "pathPlaceholder": "Optional, for example apps/web",
     "pathHint": "Inside {{folder}}. Leave it empty to work in {{folder}} itself.",
-    "prompt": "What should Codex do?",
+    "prompt": "What should the coding agent do?",
     "promptPlaceholder": "Describe the task, what done looks like, and whether to open a pull request.",
     "start": "Start",
     "retry": "Try again",
-    "starting": "Starting Codex on {{computer}}…",
-    "waitingApproval": "Your Personal Assistant needs your approval before it starts Codex. Approve it in the conversation.",
+    "starting": "Starting the session on {{computer}}…",
+    "waitingApproval": "Your Personal Assistant needs approval to start the session. Approve it in the conversation.",
     "openConversation": "Open the conversation",
     "openAgents": "Open the computer’s agents",
     "sendRefused": "Nessie didn’t accept that start. Change the details and start again.",
     "sendFailed": "The start didn’t reach Nessie. Try again — it won’t start twice.",
-    "message": "Start a Codex session on {{computer}} in {{folder}} with the task below. I’ll follow it in Dev, so there’s no need to watch it.\n\n{{prompt}}",
+    "message": "Start a {{agent}} session on {{computer}} in {{folder}} with the task below. I’ll follow it in Dev, so there’s no need to watch it.\n\n{{prompt}}",
     "unavailable": {
-      "computer_offline": "New Codex sessions need this computer to be online.",
+      "computer_offline": "New coding sessions need this computer to be online.",
       "computer_paused": "This computer is paused, so it isn’t taking new sessions. Resume it on the computer to start one.",
-      "coding_sessions_off": "Coding sessions aren’t turned on for this computer, so a Codex session can’t start here.",
+      "coding_sessions_off": "Coding sessions are turned off on this computer.",
       "codex_missing": "Codex isn’t set up on this computer, so a Codex session can’t start here.",
-      "roots_missing": "This computer has no folders set up for coding sessions, so a Codex session can’t start here.",
+      "roots_missing": "This computer has no folders set up for coding sessions.",
       "assistant_no_access": "Your Personal Assistant can’t use this computer yet. Add it on the computer’s Agents tab, then try again.",
-      "assistant_busy": "Your Personal Assistant is busy in its conversation. Try again when it has finished."
+      "assistant_busy": "Your Personal Assistant is busy in its conversation. Try again when it has finished.",
+      "model_unavailable": "The selected model is unavailable. Choose another model or check the computer’s sign-in."
     },
     "refused": {
       "coding_session_root_unknown": "This computer no longer offers {{folder}}. Pick another folder.",
+      "coding_session_folder_unreachable": "This computer couldn’t open {{folder}}. Correct the subfolder or choose another folder, then start again.",
       "coding_session_root_unavailable": "{{folder}} isn’t available on this computer right now.",
       "coding_session_path_invalid": "That subfolder doesn’t exist inside {{folder}}.",
       "coding_session_quota_exceeded": "This computer is already running as many sessions as it allows. Close one and try again.",
-      "outcome_unknown": "Nessie couldn’t tell whether Codex started. Check the conversation before trying again.",
-      "not_started": "Codex didn’t start. Your Personal Assistant says why in its conversation.",
-      "other": "Codex didn’t start. Your Personal Assistant says why in its conversation."
-    }
+      "outcome_unknown": "Nessie could not tell whether the session started. Check the conversation before trying again.",
+      "not_started": "The session did not start. Your Personal Assistant explains why in the conversation.",
+      "other": "The session did not start. Your Personal Assistant explains why in the conversation.",
+      "coding_session_model_unavailable": "The selected model is unavailable. Choose another model or check the computer’s sign-in."
+    },
+    "codingAgent": "Coding agent",
+    "model": "Model",
+    "effort": "Thinking effort",
+    "providerDefault": "Default",
+    "chooseModel": "Choose a model from the current list.",
+    "modelsUnknown": "Model choices are unknown. Wait for the computer to report them.",
+    "efforts": {
+      "minimal": "Minimal",
+      "low": "Low",
+      "medium": "Medium",
+      "high": "High",
+      "xhigh": "Extra high",
+      "max": "Maximum"
+    },
+    "modelRestricted": "{{model}} · Restricted on this computer"
   },
   "doorway": {
     "title": "Connect a computer to use Dev",

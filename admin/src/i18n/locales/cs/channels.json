@@ -802,6 +802,15 @@
     "saving": "Ukládání…",
     "saveSecretError": "Tajemství se nepodařilo uložit.",
     "approvalGate": {
+      "document": {
+        "published": "Zkontrolovaná verze byla zveřejněna.",
+        "changed": "Dokument se změnil nebo byl přesunut. Tímto schválením se nic nezveřejnilo. Případná dříve zveřejněná verze zůstala zachována.",
+        "denied": "Oprávnění ke zveřejnění se změnilo. Tímto schválením se nic nezveřejnilo. Případná dříve zveřejněná verze zůstala zachována.",
+        "missing": "Dokument se nepodařilo najít. Tímto schválením se nic nezveřejnilo.",
+        "review_required": "Zkontrolujte dokument a požádejte o nové schválení.",
+        "processing": "Schválení bylo přijato. Čeká se na zveřejnění.",
+        "unknown": "Ze záznamu nelze zjistit, zda byla tato verze zveřejněna."
+      },
       "pageWaiting": "Čeká stránka na zveřejnění.",
       "todoWaiting": "Čeká šablona úkolů na schválení.",
       "agentWaiting": "Agent čeká, než bude moci spustit {{tool}}.",

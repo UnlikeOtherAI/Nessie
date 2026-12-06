@@ -207,7 +207,8 @@
       "Spurðu umboðsmanninn um vinnuna í sama samtali. Hann man að hann sendi spjaldið.",
       "Einkaumboðsmaður segir aðeins eiganda sínum frá.",
       "Umboðsmaðurinn ber ábyrgð á verkmiðanum þar til honum er lokið. Meðan vinnan er virk athugar hann stöðu hennar að minnsta kosti einu sinni á klukkustund.",
-      "Ef vinnan þarf tölvu og engin er tiltæk fyrir umboðsmanninn skrifar hann athugasemd á verkmiðann um hvað vantar og reynir aftur innan klukkustundar."
+      "Ef vinnan þarf tölvu og engin er tiltæk fyrir umboðsmanninn skrifar hann athugasemd á verkmiðann um hvað vantar og reynir aftur innan klukkustundar.",
+      "Ef vinna hófst ekki og hnappur til úthlutunar birtist við tilkynninguna geturðu notað hann til að úthluta erindinu til fulltrúans."
     ],
     "after": [
       "Forritunarvinna á tölvunum þínum, þar á meðal hvaða forritunarumboðsmaður er notaður, er útskýrð undir <development>Þróun</development>."

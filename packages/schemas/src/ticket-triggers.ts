@@ -4,6 +4,7 @@ import { BoardResearchPolicySchema } from './board-research.js'
 import { ExecutorCodingSessionStatusSchema } from '@nessie/executor-protocol/executor-coding-sessions'
 import {
   StandingPolicyBindRefusalReasonSchema,
+  TicketSessionQuestionIdSchema,
   TicketWorkWakeReasonSchema,
   type StandingPolicyBindRefusalReason,
   type TicketWorkWakeReason,
@@ -224,6 +225,7 @@ export const TicketTriggerSkipReasonSchema = z.enum([
   // A failed delivery, retried, whose event no longer starts or wakes
   // anything (the work ended, or the ticket moved on).
   'no_longer_applies',
+  'question_report_unavailable',
   // The platform's limits (`limits` on the trigger). A wake past
   // `wakesPerTicket` stops the work instead of running; a pickup past
   // `startsPerDay` records the work as stopped without running.
@@ -270,6 +272,7 @@ export const TICKET_TRIGGER_SKIP_SENTENCES = {
   already_in_pickup_column: 'The ticket was already in a start-work column, so moving it between them started nothing.',
   priority_while_queued: 'The ticket is queued: its new priority re-sorts the queue and wakes nothing.',
   config_invalid: 'This trigger\'s configuration names no board or no longer parses, so it matches nothing.',
+  question_report_unavailable: 'The computer could not confirm whether the question was still open. A fresh report can wake the agent.',
   no_longer_applies: 'By the time this was retried, it no longer started or woke any work.',
   limit_wakes: 'This ticket\'s work used all the wakes its trigger allows, so it stopped. '
     + 'Move the ticket out of and back into a start-work column to continue.',
@@ -340,10 +343,12 @@ export const TicketTriggerDeliveryPayloadSchema = z
       .object({
         sessionId: uuid,
         turn: z.number().int().nonnegative(),
-        status: ExecutorCodingSessionStatusSchema.extract(['waiting_for_input', 'interrupted', 'failed', 'closed']),
+        questionId: TicketSessionQuestionIdSchema.optional(),
+        status: ExecutorCodingSessionStatusSchema.extract(['working', 'waiting_for_input', 'interrupted', 'failed', 'closed']),
         reason: z.string().regex(/^[a-z][a-z0-9_]{0,63}$/).optional(),
       })
       .strict()
+      .refine(session => (session.status === 'working') === Boolean(session.questionId))
       .optional(),
     taskId: uuid,
     eventType: z.enum([

@@ -207,7 +207,8 @@
       "Zapytaj agenta o pracę w tej samej rozmowie. Pamięta, że wysłał kartę.",
       "Prywatny agent informuje tylko swojego właściciela.",
       "Agent jest właścicielem zgłoszenia, dopóki nie zostanie zakończone. Gdy praca trwa, sprawdza ją co najmniej raz na godzinę.",
-      "Jeśli praca wymaga komputera, a żaden nie jest dla agenta dostępny, agent komentuje zgłoszenie, opisując, czego brakuje, i próbuje ponownie w ciągu godziny."
+      "Jeśli praca wymaga komputera, a żaden nie jest dla agenta dostępny, agent komentuje zgłoszenie, opisując, czego brakuje, i próbuje ponownie w ciągu godziny.",
+      "Jeśli praca się nie rozpoczęła, a obok powiadomienia widoczny jest przycisk przypisania, użyj go, aby przypisać zgłoszenie agentowi."
     ],
     "after": [
       "Praca programistyczna na twoich komputerach, w tym wybór agenta kodującego, jest opisana w <development>Tworzenie oprogramowania</development>."

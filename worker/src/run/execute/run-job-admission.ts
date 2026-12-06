@@ -1,3 +1,6 @@
+import { revalidateClaimedTicketQuestions } from './ticket-question-kickoff.js'
+import { finishWithdrawnQuestionRun } from './ticket-question-claim.js'
+import { kickoffMetadata } from '../../control/ticket-work-run.js'
 import { assertHumanRunScope } from '../human-authority.js'
 import type { DeepWaterHandoffRunLocator } from '@nessie/runtime'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
@@ -86,7 +89,8 @@ export const admitRunJob = async (
   // claim below: only a stale executor heartbeat permits crash recovery.
   const existingRun = await deps.prisma.run.findUnique({
     where: { id: payload.runId },
-    select: { status: true, finishedAt: true, delegationRootRunId: true, continuationOfRunId: true },
+    select: { ticketWorkId: true, triggerMessageId: true, status: true, finishedAt: true,
+      delegationRootRunId: true, continuationOfRunId: true },
   })
   if (
     existingRun
@@ -110,6 +114,20 @@ export const admitRunJob = async (
   })
   if (!context) {
     return null
+  }
+  if (existingRun?.status === 'pending' && existingRun.ticketWorkId && existingRun.triggerMessageId === payload.messageId) {
+    const result = await deps.prisma.$transaction(tx => revalidateClaimedTicketQuestions(tx, { runId: context.run.id,
+      agentId: context.agent.id, threadId: context.run.threadId,
+        workId: existingRun.ticketWorkId!, messageId: payload.messageId }))
+    if (result === 'cancelled') {
+      await finishWithdrawnQuestionRun(deps, context)
+      return null
+    }
+    if (result === 'updated') {
+      const refreshed = await deps.prisma.run.findUniqueOrThrow({ where: { id: context.run.id },
+        select: { triggerDeliveryId: true } })
+      context.run.triggerDeliveryId = refreshed.triggerDeliveryId
+    }
   }
   // Run admission for a soft-deleted agent. `DELETE /api/agents/:agentId`
   // cancels everything queued and asks every running loop to stop, but a job
@@ -152,6 +170,12 @@ export const admitRunJob = async (
   const message = await loadTriggerMessage(deps, payload.messageId)
   if (!message) {
     return null
+  }
+  const kickoff = existingRun?.status === 'pending' && existingRun.ticketWorkId && existingRun.triggerMessageId === payload.messageId
+    ? kickoffMetadata(message.metadata) : null
+  if (kickoff && kickoff.workId === existingRun?.ticketWorkId
+    && kickoff.events.some(event => event.reason === 'reminder' && event.session)) {
+    context.ticketQuestionWorkId = kickoff.workId
   }
   if (await ticketReferenceNeedsWorkKickoff(deps.prisma, message.metadata, context.run.threadId)) {
     await cancelRunBeforeExecution(deps, context)

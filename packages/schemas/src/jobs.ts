@@ -2,6 +2,7 @@ import { z } from 'zod'
 
 import { AuthorizedActionContextSchema } from '@nessie/executor-protocol/access-context'
 import { DeepCrmContinuationSchema } from './deepcrm.js'
+import { TicketSessionQuestionIdSchema } from './ticket-work.js'
 import { ExecutorCodingSessionStatusSchema } from '@nessie/executor-protocol/executor-coding-sessions'
 import {
   AgentIdSchema,
@@ -421,9 +422,10 @@ export const TicketWorkSessionJobPayloadSchema = z.object({
   workId: z.string().uuid(),
   sessionId: z.string().uuid(),
   turn: z.number().int().nonnegative(),
-  status: ExecutorCodingSessionStatusSchema.extract(['waiting_for_input', 'interrupted', 'failed', 'closed']),
+  status: ExecutorCodingSessionStatusSchema.extract(['working', 'waiting_for_input', 'interrupted', 'failed', 'closed']),
+  questionId: TicketSessionQuestionIdSchema.optional(),
   reason: z.string().regex(/^[a-z][a-z0-9_]{0,63}$/).optional(),
-})
+}).refine(wake => (wake.status === 'working') === Boolean(wake.questionId))
 export type TicketWorkSessionJobPayload = z.infer<typeof TicketWorkSessionJobPayloadSchema>
 
 /**

@@ -93,7 +93,7 @@
         "Apăsați <strong>Publică</strong> când este gata pentru ceilalți sau păstrați-l ca ciornă. Apăsați <strong>Gata</strong> ca să opriți editarea."
       ],
       "items": [
-        "Poți publica documente obișnuite din secțiunea Documente a unui agent pe care îl deții, conform regulilor de aprobare ale organizației tale.",
+        "Poți publica documente obișnuite din secțiunea Documente a unui agent pe care îl deții, conform regulilor de aprobare ale organizației tale. În conversație, deschide cardul de aprobare ca să vezi dacă versiunea revizuită a fost publicată. Dacă documentul s-a modificat sau accesul tău s-a încheiat, cardul explică de ce s-a oprit publicarea. Verifică documentul și accesul tău înainte să ceri o nouă revizuire.",
         "<strong>Ciorne.</strong> Un document marcat <strong>Ciornă</strong> nu este încă publicat. Căutarea îl găsește doar după ce este publicat.",
         "<strong>Etichete.</strong> Scrieți etichete sub text; o virgulă sau un spațiu transformă fiecare în marcaj după care puteți găsi documente.",
         "<strong>Legături între documente.</strong> Tastați <strong>[[</strong> și începutul unui titlu ca să legați un alt document. Dacă nu există încă, Nessie vă oferă să-l creați. Un document listează documentele care îl leagă sub <strong>Legat din</strong>.",

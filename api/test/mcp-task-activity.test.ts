@@ -11,8 +11,10 @@ import { createFileService, getStorage } from '@nessie/runtime'
 import { AuthorizedActionContextSchema } from '@nessie/schemas'
 
 import { McpScopeError } from '../src/mcp/scopes.js'
+import { createRequestHelpers } from '../src/lib/request-helpers.js'
 import { nessieMcpTools } from '../src/mcp/server.js'
 import type { McpToolContext } from '../src/mcp/tool-context.js'
+import { mintAgentAccessCredential, verifyAgentAccessCredential } from '../src/services/mcp-agent/agent-credential.js'
 import { getTask } from '../src/services/tasks.js'
 
 // A task's comments and files through the MCP server, against a real
@@ -150,6 +152,61 @@ const createTask = async (context: McpToolContext, projectId: string, title: str
   assert.ok(created.task, 'the task should have been created')
   return created.task.id
 }
+
+runDatabaseTest('paired ticket readers see work only inside their team and private agents only as their owner', async () => {
+  const prisma = new PrismaClient()
+  const s = await seed(prisma)
+  try {
+    const { organizationId, teamId, projectId } = s
+    await prisma.teamMember.createMany({ data: [s.userId, s.otherUserId].map(userId => ({ teamId, userId })) })
+    const project = await prisma.project.create({ data: { organizationId, name: 'Other team project' } })
+    const team = await prisma.team.create({ data: { name: 'Other team', projectId: project.id } })
+    await prisma.project.update({ where: { id: project.id }, data: { teamId: team.id } })
+    const foreign = await prisma.task.create({ data: { organizationId, projectId: project.id,
+      teamId: team.id, ownerUserId: s.userId, assigneeUserId: s.userId, title: 'My ticket in the other team' } })
+    const task = await prisma.task.create({ data: { organizationId, projectId, title: 'Review workbook' } })
+    const agent = await prisma.agent.create({ data: { organizationId, teamId, visibility: 'private',
+      ownerUserId: s.userId, name: 'Private reviewer' } })
+    const channel = await prisma.channel.create({ data: { organizationId, projectId, teamId, label: 'Delivery', slug: 'delivery' } })
+    const thread = await prisma.thread.create({ data: { agentId: agent.id, channelId: channel.id } })
+    const work = await prisma.agentTicketWork.create({ data: { organizationId, projectId, taskId: task.id,
+      agentId: agent.id, threadId: thread.id, status: 'active', sessionIds: [randomUUID()] } })
+
+    const pairedReader = async (userId: string) => {
+      const { token } = await mintAgentAccessCredential(prisma, {
+        label: 'Read ticket work', organizationId, teamId, projectId, userId, scopes: ['boards_read'],
+      })
+      const verified = await verifyAgentAccessCredential(prisma, token)
+      assert.ok(verified.ok)
+      const actor = verified.actorContext
+      const visibility = await createRequestHelpers(prisma).taskVisibilityFor(actor)
+      const displays = createLivePersonDisplayResolver()
+      const context: McpToolContext = { ...contextFor(prisma, s, [], userId),
+        actorContext: actor, scopes: verified.scopes, personDisplays: displays,
+        getTask: async id => getTask(prisma, id, organizationId, visibility, userId,
+          actor.actionContext.uoaIdentity, displays) as ReturnType<McpToolContext['getTask']>,
+      }
+      return async (id: string, includeWork = false) => tool('nessie_task_get').run(context,
+        { taskId: id, ...(includeWork && { includeWork }) }) as Promise<Record<string, unknown>>
+    }
+    const ownerRead = await pairedReader(s.userId)
+    const colleagueRead = await pairedReader(s.otherUserId)
+    assert.equal('work' in await ownerRead(task.id), false)
+    assert.deepEqual((await ownerRead(task.id, true)).work, {
+      records: [{ agent: { id: agent.id, name: agent.name }, status: 'active', stateReason: null,
+        startedAt: work.startedAt.toISOString(), endedAt: null }], delegated: [], lastSkip: null,
+    })
+    assert.deepEqual((await colleagueRead(task.id, true)).work, {
+      records: [], delegated: [{ owner: { userId: s.userId, name: 'Owner' }, status: 'active' }], lastSkip: null,
+    })
+    const denied = await ownerRead(foreign.id, true)
+    assert.deepEqual(Object.keys(denied), ['error'])
+    assert.deepEqual(denied, await ownerRead(randomUUID(), true))
+  } finally {
+    await cleanup(prisma, s)
+    await prisma.$disconnect()
+  }
+})
 
 runDatabaseTest('an agent attaches a file, linked the moment it is stored, and 10 MiB+ is refused', async () => {
   const prisma = new PrismaClient()

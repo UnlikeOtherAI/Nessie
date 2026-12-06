@@ -1,4 +1,5 @@
 import { IndependentRunAdmissionError, runTriggerContributorsAreCurrent } from '@nessie/db'
+import { TicketQuestionClaimBusy } from './ticket-question-claim.js'
 import { admitNarrativeInvestigations, readNarrativeAncestry } from './narrative-investigation.js'
 import { revalidateInvestigation } from './investigation-receipts.js'
 import { createWorkerHumanAuthority } from '../human-authority.js'
@@ -163,6 +164,7 @@ const runJobUnderFence = async (
       state.terminalOutcome = 'cancelled'
       return
     }
+    if (context.ticketQuestionWorkId) prompt = message.content
     await admitRunSkills(deps.prisma, context)
 
     if (await completeModelReplacementProbe(executionDeps, payload, context, {
@@ -235,6 +237,7 @@ const runJobUnderFence = async (
       onLoopResult: (result) => { state.loopResult = result }, onSetupDone: stageClock.markSetupDone,
     })
   } catch (caughtError) {
+    if (caughtError instanceof TicketQuestionClaimBusy) throw caughtError
     if (caughtError instanceof IndependentRunAdmissionError) {
       await cancelRunBeforeExecution(deps, context)
       state.terminalOutcome = 'cancelled'

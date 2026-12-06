@@ -1,6 +1,7 @@
 import { z } from 'zod'
 
-import { CodingRootNameSchema } from '@nessie/executor-protocol/executor-coding-sessions'
+import { CodingRootNameSchema, ExecutorCodingEffortSchema } from '@nessie/executor-protocol/executor-coding-sessions'
+import { CodingModelIdSchema, ExecutorCodingModelCatalogSchema } from '@nessie/executor-protocol/executor-coding-models'
 
 /**
  * A person's own start of a Codex session from Dev (docs/standards/dev-section.md
@@ -18,6 +19,7 @@ export const ExecutorSessionStartUnavailableReasonSchema = z.enum([
   'roots_missing',
   'assistant_no_access',
   'assistant_busy',
+  'model_unavailable',
 ])
 export type ExecutorSessionStartUnavailableReason = z.infer<typeof ExecutorSessionStartUnavailableReasonSchema>
 
@@ -25,6 +27,7 @@ export type ExecutorSessionStartUnavailableReason = z.infer<typeof ExecutorSessi
 export const ExecutorSessionStartOptionsSchema = z.object({
   /** The reviewed folder names, never a path; empty when unavailable. */
   rootNames: z.array(CodingRootNameSchema).max(16),
+  modelCatalog: ExecutorCodingModelCatalogSchema.optional(),
   unavailable: ExecutorSessionStartUnavailableReasonSchema.nullable(),
 }).strict()
 export type ExecutorSessionStartOptions = z.infer<typeof ExecutorSessionStartOptionsSchema>
@@ -36,6 +39,9 @@ export const ExecutorSessionStartBodySchema = z.object({
   /** Chosen by the page: a retry repeats this start and never makes a second. */
   id: z.string().uuid(),
   root: CodingRootNameSchema,
+  agent: z.enum(['claude', 'codex']).optional(),
+  model: CodingModelIdSchema.optional(),
+  effort: ExecutorCodingEffortSchema.optional(),
   path: z.string().trim().max(1_000).optional(),
   prompt: z.string().trim().min(1).max(EXECUTOR_SESSION_START_PROMPT_MAX),
   /** What the person's message in the Personal Assistant conversation says, in their language. */

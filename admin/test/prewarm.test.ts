@@ -22,6 +22,7 @@ import { agentKeys } from '../src/facades/agents/keys.js'
 import { appKeys } from '../src/facades/apps/keys.js'
 import { channelKeys } from '../src/facades/channels/keys.js'
 import { dashboardKeys } from '../src/facades/dashboards/keys.js'
+import { executorKeys } from '../src/facades/executors/keys.js'
 import { knowledgeKeys } from '../src/facades/knowledge/keys.js'
 import { projectKeys } from '../src/facades/projects/keys.js'
 import { threadKeys } from '../src/facades/threads/keys.js'
@@ -160,6 +161,24 @@ test('a channel with no cached record warms nothing rather than guessing', async
   const queryClient = new QueryClient()
   await runFor('/channels/unknown', queryClient, fakeApiClient(calls))
   assert.deepEqual(calls, [])
+})
+
+test('computer intent warms the access view through the screen’s fetcher', async () => {
+  const calls: string[] = []
+  const queryClient = new QueryClient()
+  const matched = matchPrewarm('/admin/computers/computer-1')
+  assert.ok(matched)
+  matched.entry.run(matched.id, { apiClient: fakeApiClient(calls), queryClient })
+
+  const queryKey = executorKeys.access('computer-1')
+  await queryClient.fetchQuery({
+    queryKey,
+    queryFn: () => assert.fail('the prewarm should already be fetching access'),
+    staleTime: PREWARM_TTL_MS,
+  })
+  assert.deepEqual(calls, ['GET /api/executors/computer-1/access'])
+  assert.deepEqual(queryClient.getQueryData(queryKey), [])
+  queryClient.clear()
 })
 
 test('every project route warms the same board, and a screen with no id does not match', () => {

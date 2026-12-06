@@ -61,7 +61,7 @@ export type TicketWorkRunOutcome =
 export { writeTicketWorkThreadRow }
 
 
-type PendingKickoff = { messageId: string; metadata: Prisma.JsonValue }
+type PendingKickoff = { content: string; messageId: string; metadata: Prisma.JsonValue }
 
 /** The kickoff still pending for this record in its thread, if there is one. */
 export const findPendingKickoff = async (
@@ -72,7 +72,7 @@ export const findPendingKickoff = async (
     where: { agentId: input.agentId, threadId: input.threadId, principalUserId: null, triggerId: input.triggerId,
       message: { rootMessageId: input.replyRootMessageId ?? null } },
     orderBy: { seq: 'asc' },
-    select: { messageId: true, actorContext: true, message: { select: { metadata: true } } },
+    select: { messageId: true, actorContext: true, message: { select: { content: true, metadata: true } } },
   })
   for (const pending of pendings) {
     const context = AuthorizedActionContextSchema.safeParse(pending.actorContext)
@@ -81,7 +81,7 @@ export const findPendingKickoff = async (
       && context.data.actionContext.purpose === TICKET_WORK_PURPOSE
       && context.data.actionContext.ticketWorkId === input.workId
     ) {
-      return { messageId: pending.messageId, metadata: pending.message.metadata }
+      return { messageId: pending.messageId, metadata: pending.message.metadata, content: pending.message.content }
     }
   }
   return null
@@ -186,7 +186,8 @@ export const queueTicketWorkRun = async (
     event: {
       kind: 'woken', workId: work.id, reason: input.event.reason, summary: input.event.summary,
       ...(input.event.session
-        ? { session: { sessionId: input.event.session.sessionId, turn: input.event.session.turn } }
+        ? { session: { sessionId: input.event.session.sessionId, turn: input.event.session.turn,
+          ...(input.event.session.questionId ? { questionId: input.event.session.questionId } : {}) } }
         : {}),
     },
   })

@@ -40,7 +40,8 @@ const StartRecordSchema = z.object({
 }).passthrough()
 
 const fingerprintSource = (executorId: string, body: ExecutorSessionStartBody): string =>
-  JSON.stringify([executorId, body.root, body.path ?? '', body.prompt, body.message])
+  JSON.stringify([executorId, body.root, body.path ?? '', body.prompt, body.message,
+    ...(body.agent || body.model || body.effort ? [body.agent ?? '', body.model ?? '', body.effort ?? ''] : [])])
 
 const differentStart = () => new ExecutorError(EXECUTOR_ERROR_CODES.STATE_TRANSITION_INVALID,
   'That start was already made with different details.')
@@ -102,6 +103,16 @@ export const startExecutorSession = async (
   if (prior) return { launched: null, status: prior }
   if (facts.unavailable) return { launched: null, status: unavailable(body.id, facts.unavailable) }
   if (!facts.rootNames.includes(body.root)) throw unknownRoot()
+  const agent = body.agent ?? 'codex'
+  if (body.agent || body.model || body.effort) {
+    const provider = facts.modelCatalog?.providers[agent]
+    const choice = provider?.status === 'listed' && provider.models.find(row =>
+      body.model === undefined ? row.isDefault : row.selectable && row.id === body.model)
+    if (!choice || (body.effort && !choice.efforts?.some(entry =>
+      entry.level === body.effort && entry.selectable !== false))) {
+      return { launched: null, status: unavailable(body.id, 'model_unavailable') }
+    }
+  }
   const home = await ensurePersonalAssistantBootstrap(prisma, {
     organizationId: actor.tenant.organizationId,
     teamId: selectedTeamIdOf(actor.tenant),
@@ -121,7 +132,8 @@ export const startExecutorSession = async (
       } },
       operationKeys: [...EXECUTOR_LOCAL_APPS_OPERATION_KEYS],
       preparedToolCalls: [{
-        arguments: { agent: 'codex', root: body.root, ...(path ? { path } : {}), task: body.prompt },
+        arguments: { agent, root: body.root, ...(path ? { path } : {}), task: body.prompt,
+          ...(body.model ? { model: body.model } : {}), ...(body.effort ? { effort: body.effort } : {}) },
         toolCallId: `dev-start:${body.id}`,
         toolName: CODING_SESSION_START_TOOL_NAME,
       }],

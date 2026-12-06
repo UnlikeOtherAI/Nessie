@@ -1,4 +1,6 @@
-import type { TaskStatus } from '@prisma/client'
+import { Prisma, type TaskStatus } from '@prisma/client'
+import { TICKET_WORK_LIVE_STATUSES, type TaskEventOrigin } from '@nessie/schemas'
+import { lockTicketForWork } from './ticket-work-lock.js'
 
 const VALID_TRANSITIONS: Record<TaskStatus, TaskStatus[]> = {
   inbox: ['assigned', 'in_progress', 'review', 'done', 'cancelled'],
@@ -16,3 +18,18 @@ export const isProjectTaskTransitionValid = (from: TaskStatus, to: TaskStatus): 
 
 export const isArchivedProjectTaskStatus = (status: TaskStatus): boolean =>
   status === 'failed' || status === 'cancelled'
+
+/** All agent entry points honor the active ticket's delivery decision, across conversations. */
+export const requiresTicketDelivery = async (tx: Prisma.TransactionClient, taskId: string,
+  origin: TaskEventOrigin | undefined): Promise<boolean> => {
+  await lockTicketForWork(tx, taskId)
+  const work = { taskId, status: { in: [...TICKET_WORK_LIVE_STATUSES] },
+    boardResearchAuthorization: { equals: Prisma.DbNull } }
+  return await tx.agentTicketWork.count({ where: { ...work, OR: [
+    { deliveryReceipt: { path: ['hold'], not: Prisma.AnyNull } },
+    ...(origin?.kind === 'agent' ? [{
+      deliveryReceipt: { path: ['deliveryPolicy'], not: Prisma.AnyNull },
+      pullRequestUrl: { startsWith: 'https://github.com/', mode: 'insensitive' as const },
+    }] : []),
+  ] } }) > 0
+}

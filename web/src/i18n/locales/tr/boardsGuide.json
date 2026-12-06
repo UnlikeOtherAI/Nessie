@@ -207,7 +207,8 @@
       "Aynı konuşmada ajana iş hakkında soru sorun. Kartı gönderdiğini hatırlar.",
       "Özel bir ajan yalnızca sahibine bilgi verir.",
       "Ajan, iş bitene kadar görevin sahibidir. İş devam ederken en az saatte bir kontrol eder.",
-      "İş bir bilgisayar gerektiriyorsa ve ajan için uygun bir bilgisayar yoksa, görevde neyin eksik olduğunu yazar ve bir saat içinde yeniden dener."
+      "İş bir bilgisayar gerektiriyorsa ve ajan için uygun bir bilgisayar yoksa, görevde neyin eksik olduğunu yazar ve bir saat içinde yeniden dener.",
+      "Çalışma başlamadıysa ve bildirimin yanında bir atama düğmesi görünüyorsa bu düğmeyle kaydı ajana atayabilirsiniz."
     ],
     "after": [
       "Bilgisayarlarınızdaki kodlama işi, hangi kodlama ajanını kullandığı dahil, <development>Geliştirme</development> bölümünde ele alınır."

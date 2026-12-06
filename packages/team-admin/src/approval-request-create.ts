@@ -1,10 +1,10 @@
 import { randomUUID } from 'node:crypto'
 
-import type { ApprovalRequest, Prisma, PrismaClient } from '@prisma/client'
+import type { ApprovalRequest, DocumentPublicationOutcome, Prisma, PrismaClient } from '@prisma/client'
 
 import { writeAuditEntry } from '@nessie/db'
 import { createApprovalUserAlerts, isJsonRecord } from '@nessie/runtime'
-import type { ApprovalAction, AuthorizedActionContext } from '@nessie/schemas'
+import { APPROVAL_ACTIONS, approvalDisplayAction, type ApprovalAction, type AuthorizedActionContext } from '@nessie/schemas'
 
 /**
  * How long an approval stands before it expires, by who is waiting on the
@@ -136,6 +136,15 @@ export type PendingApprovalMatch = {
   argsHash: string | null
 }
 
+/** A metadata or placement edit can change the page revision without creating a version. */
+export const reviewedKnowledgePublication = (
+  page: { id: string; revision: number; spaceId: string; title: string }, versionId: string,
+) => ({
+  context: { pageId: page.id, revision: page.revision, spaceId: page.spaceId, title: page.title, versionId },
+  matches: ({ context }: PendingApprovalMatch) => context?.['pageId'] === page.id
+    && context['spaceId'] === page.spaceId && context['revision'] === page.revision && context['versionId'] === versionId,
+})
+
 /**
  * The row, shaped once.
  *
@@ -222,6 +231,21 @@ const approvalDisplayContext = (approval: {
   return { ...context, inputSummary: `Team: ${args.teamId}\n${context.inputSummary}` }
 }
 
+const publicationResult = (approval: {
+  action: string; status: string; effectCompletedAt?: Date | null;
+    documentPublicationOutcome?: DocumentPublicationOutcome | null
+}) => {
+  if (approval.documentPublicationOutcome) return { documentPublicationOutcome: approval.documentPublicationOutcome }
+  if (approval.action === APPROVAL_ACTIONS.knowledgePagePublish) {
+    if (approval.status === 'approved') return { documentPublicationOutcome: 'unknown' as const }
+    if (approval.status === 'expired') return { documentPublicationOutcome: 'review_required' as const }
+  }
+  if (approval.action === APPROVAL_ACTIONS.knowledgePagePublishV2 && approval.status === 'approved' && approval.effectCompletedAt === null) {
+    return { documentPublicationOutcome: 'processing' as const }
+  }
+  return {}
+}
+
 export const mapApprovalRequest = (approval: {
   id: string
   organizationId: string
@@ -244,6 +268,8 @@ export const mapApprovalRequest = (approval: {
   resolvedAt: Date | null
   resolution: string | null
   resolutionNote: string | null
+  effectCompletedAt?: Date | null
+  documentPublicationOutcome?: DocumentPublicationOutcome | null
   requiredApproverRole: string | null
   toolName: string | null
   continuationToken: string
@@ -261,7 +287,7 @@ export const mapApprovalRequest = (approval: {
   agentId: approval.agentId,
   agentAccessCredentialId: approval.agentAccessCredentialId ?? approval.retiredCredentialId ?? null,
   requesterId: approval.requesterId,
-  action: approval.action,
+  action: approvalDisplayAction(approval.action),
   reason: approval.reason,
   context: approvalDisplayContext(approval, viewingPersonId),
   status: approval.status,
@@ -269,6 +295,7 @@ export const mapApprovalRequest = (approval: {
   resolvedAt: approval.resolvedAt?.toISOString() ?? null,
   resolution: approval.resolution,
   resolutionNote: approval.resolutionNote,
+  ...publicationResult(approval),
   requiredApproverRole: approval.requiredApproverRole,
   toolName: approval.toolName,
   expiresAt: approval.expiresAt.toISOString(),

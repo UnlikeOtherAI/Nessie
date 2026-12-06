@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Coding sessions use model choices from the selected computer",
+  "changes": [
+    "Ticket agents read Claude Code and Codex model descriptions and available thinking efforts from the selected computer before choosing an implementer or reviewer.",
+    "Dev’s New session dialog shows the computer’s reported choices. If a model disappears before launch, choose again from the refreshed list.",
+    "Nessie keeps the requested model and the model reported by the provider, so a follow-up can show when the provider used a different model."
+  ]
+}

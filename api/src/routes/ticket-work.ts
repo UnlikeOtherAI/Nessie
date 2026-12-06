@@ -71,6 +71,7 @@ export const registerTicketWorkRoutes = (app: FastifyInstance, deps: RouteDeps):
       organizationId: actorContext.tenant.organizationId,
       teamId: selectedTeamIdOf(actorContext.tenant),
       viewerUserId: actorContext.actor.actorId,
+      liveEntitlements: await ticketWorkViewerEntitlements(prisma, actorContext),
       personNames: organizationPersonNames(prisma, {
         organizationId: actorContext.tenant.organizationId,
         teamId: selectedTeamIdOf(actorContext.tenant),

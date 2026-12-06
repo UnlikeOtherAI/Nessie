@@ -157,6 +157,8 @@ export const TicketWorkSessionOriginSchema = z.object({
   message: 'A session must name its owner and context, or its historical policy.',
 })
 export type TicketWorkSessionOrigin = z.infer<typeof TicketWorkSessionOriginSchema>
+
+export const TicketSessionQuestionIdSchema = z.string().regex(/^req-[0-9a-f-]{36}$/u)
 export type TicketWorkPullRequestState = z.infer<typeof TicketWorkPullRequestStateSchema>
 
 /**

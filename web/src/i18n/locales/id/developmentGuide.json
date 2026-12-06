@@ -19,7 +19,8 @@
       "Pasang <strong>Nessie Computer</strong> di Mac, PC, atau mesin Linux tempat pekerjaan seharusnya berjalan, dan hubungkan ke tim Anda. <setup>Panduan penyiapan</setup> menjelaskan langkah-langkahnya.",
       "Pasang dan masuk ke asisten pengodean yang ingin Anda gunakan oleh agen — Claude Code, Codex, atau alat baris perintah lain — di komputer itu, dengan akun yang sama dengan tempat Nessie Computer berjalan. Di macOS dan Linux, sesi terminal juga memerlukan tmux.",
       "Di Nessie Computer pada komputer itu, buka <strong>Akses</strong> dan tambahkan folder proyek di bawah <strong>Folder</strong>. Claude Code, Codex, dan T3 Code boleh langsung berjalan; program lain akan bertanya kepada Anda terlebih dahulu di komputer.",
-      "Miliki proyek dengan papan untuk pekerjaan tersebut. Anggota mana pun dari proyek dapat mengubah pengaturan papannya."
+      "Miliki proyek dengan papan untuk pekerjaan tersebut. Anggota mana pun dari proyek dapat mengubah pengaturan papannya.",
+      "Saat mengonfigurasi sesi pemrograman, jangan tentukan jumlah sesi atau durasi giliran jika Anda tidak ingin membatasinya. Konfigurasi lama tetap menggunakan batas yang telah disetujui hingga Anda menerapkan ulang konfigurasi tersebut."
     ]
   },
   "repositories": {
@@ -50,15 +51,17 @@
     "rules": "Pekerjaan baru hanya dimulai ketika seseorang menugaskan tiket atau memindahkannya ke kolom pengambilan. Tiket yang dibuat atau dipindahkan sendiri oleh agen tidak memulai pekerjaan, sehingga rencana yang ditulis CTO menunggu Anda. Memindahkan tiket ke Selesai — atau kolom akhir yang disebutkan alur kerja — mengakhiri pekerjaan. Anda juga dapat menyiapkan alur kerja dari halaman agen: <strong>Jadwal → Tambahkan pemicu sendiri → Perubahan tiket</strong>.",
     "computers": "Untuk mesin atau checkout tertentu, sebutkan keduanya dalam tiket atau percakapan Anda dengan CTO. Pilih komputer yang online, tersedia bagi agen, dan memiliki checkout di folder yang diizinkan. Jika offline, tunggu sampai tersambung kembali atau gunakan komputer lain yang memiliki akses ke repositori yang sama.",
     "choice": "Agen memilih sendiri agen pengkodean: Claude Code atau Codex, dari yang ditawarkan komputer, mana pun yang paling sesuai dengan pekerjaan. Jika salah satu sedang keluar, gagal, atau macet, agen beralih ke yang lain tanpa bertanya. Agen juga memilih model dan effort berpikir dari yang diizinkan pemilik komputer. Pilihan ini memerlukan Nessie Computer terbaru; versi lama menggunakan model yang diatur di komputer.",
-    "review": "Setelah pull request dibuka, agen dapat memulai sesi kedua untuk meninjaunya, sebaiknya dengan agen pengkodean lain atau model yang berbeda. Temuan nyata dikembalikan ke sesi pertama.",
+    "review": "Setelah pull request dibuka, agen dapat memulai sesi kedua untuk meninjaunya, sebaiknya dengan agen pengkodean lain atau model yang berbeda. Temuan nyata dikembalikan ke sesi pertama. Hubungkan repositori GitHub ke proyek dan cantumkan tautan tiket yang tepat dalam deskripsi pull request. Agen menyetujui penggabungan revisi yang telah ditinjau ke main. Setelah GitHub mengonfirmasi penggabungan, agen menentukan kapan tiket selesai dan pemohon diberi tahu. Jika ada instruksi untuk menunggu atau temuan yang belum ditangani, tiket tetap dalam peninjauan. Tentukan peninjau di AGENTS.md (<strong>Delivery reviewer: codex gpt-6.2-sol</strong>). Untuk menunda penyelesaian, tambahkan komentar “Hold merge” pada tiket. Setelah diaktifkan untuk suatu tiket, pemeriksaan ini tetap berlaku meskipun AGENTS.md berubah. Pada tiket lain, pemohon dapat mencabut penundaan yang dimintanya dengan komentar “Release merge hold”.",
     "missing": "Jika tidak ada komputer yang boleh digunakan agen yang daring dan dikonfirmasi pemiliknya, atau komputer tiket tidak menyediakan sesi pengkodean, agen menulis di tiket apa yang kurang dan mencoba lagi dalam satu jam."
   },
   "dev": {
     "title": "Temukan sesi dan lihat hasilnya",
     "intro": "Di <strong>Admin → Komputer</strong>, buka <strong>Sesi komputer</strong> untuk melihat berbagai komputer, atau pilih komputer lalu buka tab <strong>Sesi</strong>. Buka sesi Anda sendiri atau sesi yang dibagikan dengan Anda untuk membaca pesannya dan hasil alat yang dilaporkan, atau melihat layar langsung untuk sesi terminal.",
     "first": "Jika Anda memiliki akses ke pratinjau <strong>Dev</strong>, Anda juga dapat menemukan sesi di sana. Untuk mempersempit daftar ke satu mesin, pilih mesin itu di bawah <strong>Komputer</strong> lalu buka <strong>Sesi komputer</strong>.",
+    "grouping": "Di <strong>Dev</strong>, <strong>Working</strong> menampilkan sesi yang sedang berjalan atau menunggu jawaban. Buka <strong>Settled</strong> untuk kembali ke sesi sebelumnya.",
     "sections": "Gunakan <strong>Semua</strong> untuk melihat sesi yang dilaporkan berdasarkan sumber, atau pilih <strong>Codex</strong> atau <strong>Claude</strong> untuk mempersempit daftar. Gunakan <strong>Muat lebih banyak sesi</strong> jika muncul. Percakapan lama mungkin tidak ada jika komputer belum melaporkannya.",
-    "rollout": "Jika <strong>T3</strong> menyatakan riwayat tidak tersedia, Nessie tidak memiliki riwayat T3 yang diotorisasi untuk ditampilkan di sana. Beralih ke <strong>Semua</strong> untuk melihat sesi lain yang dilaporkan."
+    "rollout": "Jika <strong>T3</strong> menyatakan riwayat tidak tersedia, Nessie tidak memiliki riwayat T3 yang diotorisasi untuk ditampilkan di sana. Beralih ke <strong>Semua</strong> untuk melihat sesi lain yang dilaporkan.",
+    "transcript": "Buka sesi di <strong>Dev</strong> pada web atau iPhone. Komputer yang telah diperbarui menampilkan pesan, aktivitas alat, dan perubahan file secara langsung. Nessie menyimpan peristiwa yang dilaporkan selama 30 hari. Orang yang menghubungkan komputer dapat mengirim pesan lanjutan atau menghentikan giliran. Orang yang mendapat akses bersama dapat membaca sesi."
   },
   "start": {
     "title": "Mulai sesi Codex sendiri",
@@ -66,16 +69,17 @@
     "steps": [
       "Buka <strong>Dev</strong> lalu pilih mesin dengan checkout di bawah <strong>Komputer</strong>.",
       "Tekan <strong>Sesi baru</strong> di bagian atas halaman.",
+      "Jika komputer menampilkan pilihan model, pilih model dan tingkat penalaran di dialog sesi baru. Pilihan bergantung pada akun yang masuk dan pengaturan akses.",
       "Pilih <strong>Folder</strong> — folder yang Anda tambahkan di <strong>Akses</strong> Nessie Computer — dan, jika pekerjaannya ada lebih dalam di dalamnya, sebuah <strong>Subfolder</strong> seperti <code>apps/web</code>.",
       "Jelaskan tugasnya di bawah <strong>Apa yang harus dilakukan Codex?</strong> dan tekan <strong>Mulai</strong>.",
       "Dialog menampilkan <strong>Memulai Codex di …</strong>, lalu membuka sesi. Kirim tindak lanjut, tekan <strong>Interupsi</strong> untuk menghentikan satu giliran, dan <strong>Tutup</strong> untuk mengakhiri sesi, seperti sesi lainnya."
     ],
     "assistant": "Pilih model Asisten Pribadi di <strong>Pengaturan → Model</strong> miliknya. Jika model tersebut berjalan di host lokal, pastikan host online. Dialog mulai menggunakan Codex di komputer yang dipilih. Jika mulai memerlukan persetujuan atau Nessie tidak dapat memastikan Codex dimulai, pilih <strong>Buka percakapan</strong> dan periksa balasan asisten sebelum memulai lagi.",
-    "before": "Izinkan Asisten Pribadi Anda di komputer melalui <strong>Agen</strong>. Jika <strong>Sesi baru</strong> tidak tersedia, ikuti pesan di halaman komputer. Sambungkan kembali komputer offline, lanjutkan komputer yang dijeda di Nessie Computer, atau tambahkan folder yang diizinkan jika belum ada. Jika permintaan mulai gagal mencapai Nessie dan dialog menawarkan <strong>Coba lagi</strong>, gunakan itu untuk mencoba kembali permintaan yang sama."
+    "before": "Izinkan Asisten Pribadi Anda di komputer melalui <strong>Agen</strong>. Jika <strong>Sesi baru</strong> tidak tersedia, ikuti pesan di halaman komputer. Sambungkan kembali komputer offline, lanjutkan komputer yang dijeda di Nessie Computer, atau tambahkan folder yang diizinkan jika belum ada. Jika permintaan mulai gagal mencapai Nessie dan dialog menawarkan <strong>Coba lagi</strong>, gunakan itu untuk mencoba kembali permintaan yang sama. Jika komputer tidak dapat membuka folder, perbaiki subfolder atau pilih folder lain, lalu mulai sesi lagi."
   },
   "answer": {
     "title": "Jawab apa yang diminta sebuah sesi",
-    "intro": "Asisten pengodean berhenti untuk bertanya sebelum menjalankan perintah, mengubah berkas, menggunakan alat, memerlukan jawaban, atau memerlukan kunci. Setiap pertanyaan berupa kartu di akhir percakapan sesi.",
+    "intro": "Asisten pengodean berhenti untuk bertanya sebelum menjalankan perintah, mengubah berkas, menggunakan alat, memerlukan jawaban, atau memerlukan kunci. Setiap pertanyaan berupa kartu di akhir percakapan sesi. Jika pemilik komputer mengaktifkan ticketQuestions, agen tiket dapat menjawab pertanyaan teknis dalam sesi pemrogramannya sendiri. Permintaan izin dan informasi rahasia tetap ditujukan kepada pemilik.",
     "steps": [
       "Buka sesi bertanda <strong>Memerlukan persetujuan</strong>, <strong>Memiliki pertanyaan</strong>, atau <strong>Meminta rahasia</strong>.",
       "Baca kartunya: perintah dan folder yang tepat, berkas dengan <strong>Tampilkan perubahan</strong>, atau pertanyaannya.",

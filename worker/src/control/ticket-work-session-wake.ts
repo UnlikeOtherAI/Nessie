@@ -1,3 +1,4 @@
+import { ticketQuestionState, TICKET_QUESTION_AWAITING_REPORT } from '@nessie/db'
 import type { HumanAuthorityAdmission } from '@nessie/runtime'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import {
@@ -52,6 +53,7 @@ import { lockThreadRunSlot } from '../run/thread-serialization.js'
  */
 
 const REASON_OF: Record<TicketWorkSessionJobPayload['status'], TicketWorkWakeReason> = {
+  working: 'reminder',
   waiting_for_input: 'session_turn_ended',
   interrupted: 'session_interrupted',
   failed: 'session_failed',
@@ -61,6 +63,7 @@ const REASON_OF: Record<TicketWorkSessionJobPayload['status'], TicketWorkWakeRea
 /** "turn 4 ended", "interrupted: max_turn_minutes", "failed", "closed" — the wake row's one line. */
 export const ticketWorkSessionWakeSummary = (wake: Pick<TicketWorkSessionJobPayload, 'reason' | 'status' | 'turn'>): string => {
   switch (wake.status) {
+    case 'working': return 'the coding session has an engineering question'
     case 'waiting_for_input': return `the coding session's turn ${wake.turn} ended`
     case 'interrupted': return `the coding session was interrupted${wake.reason ? `: ${wake.reason}` : ''}`
     case 'failed': return `the coding session failed${wake.reason ? `: ${wake.reason}` : ''}`
@@ -76,6 +79,11 @@ const INTERRUPTED_BECAUSE: Readonly<Record<string, string>> = {
 
 const wakeText = (wake: TicketWorkSessionJobPayload): string => {
   switch (wake.status) {
+    case 'working':
+      return `Coding session ${wake.sessionId} has a provider question in turn ${wake.turn}. Read coding_session_list for its role, `
+        + `then coding_session_wait on that role. Check that request ${wake.questionId} is still pending before answering it. `
+        + 'Answer engineering questions with coding_session_answer. '
+        + 'Leave permissions, secrets, sign-in, board pickup and consent to the person.'
     case 'waiting_for_input':
       return `This ticket's coding session ended turn ${wake.turn} and waits for its next instruction. Read what it `
         + 'said with coding_session_wait, then send it what the work needs next, or check the pull request.'
@@ -116,15 +124,17 @@ export const dispatchTicketWorkSession = async (
   // A record or trigger gone since the report: nothing to deliver against.
   if (!record || !trigger?.agentId) return
   const agentId = trigger.agentId
+  const question = wake.questionId ? { questionId: wake.questionId } : {}
   const base: DeliveryBase = {
     eventType: 'session',
     originKind: 'system',
     session: {
-      sessionId: wake.sessionId, status: wake.status, turn: wake.turn, ...(wake.reason ? { reason: wake.reason } : {}),
+      sessionId: wake.sessionId, status: wake.status, turn: wake.turn, ...question,
+        ...(wake.reason ? { reason: wake.reason } : {}),
     },
     taskId: record.taskId,
   }
-  const dedupeKey = `session:${wake.sessionId}:${wake.turn}:${wake.status}`
+  const dedupeKey = `session:${wake.sessionId}:${wake.turn}:${wake.questionId ?? wake.status}`
   const retry = options.retry ? { retry: options.retry } : {}
   const config = TicketChangedStoredConfigSchema.safeParse(trigger.config)
   // A trigger switched off ends its work; one in error keeps it and wakes none of it.
@@ -134,7 +144,7 @@ export const dispatchTicketWorkSession = async (
   if (refusal || !config.success) {
     await settleTicketDelivery(prisma, {
       base, decision: { kind: 'skip', reason: refusal ?? 'config_invalid', source: 'session' }, dedupeKey,
-      triggerId: trigger.id, ...retry,
+      triggerId: trigger.id, resumeQuestion: Boolean(wake.questionId), ...retry,
     })
     return
   }
@@ -151,13 +161,15 @@ export const dispatchTicketWorkSession = async (
     dedupeKey,
     triggerId: trigger.id,
     ...retry,
+    resumeQuestion: Boolean(wake.questionId),
     act: async (tx, deliveryId) => {
       await lockThreadRunSlot(tx, { agentId, threadId: record.threadId })
       const pinned = await tx.agentTicketWork.findUnique({ where: { id: record.id }, select: { policyId: true } })
       await lockTicketWorkPoliciesInTransaction(tx, { policyId: pinned?.policyId ?? null, triggerId: trigger.id })
       const fresh = await tx.agentTicketWork.findUnique({
         where: { id: record.id },
-        select: { executorId: true, lastObservedTurn: true, sessionIds: true, sessionOrigins: true, status: true },
+        select: { executorId: true, lastObservedTurn: true, policyId: true,
+          sessionIds: true, sessionOrigins: true, status: true },
       })
       if (fresh?.status !== 'active') return { outcome: 'refused', reason: 'no_longer_applies' }
       const seen = observedTurn(fresh.lastObservedTurn, wake.sessionId)
@@ -170,6 +182,12 @@ export const dispatchTicketWorkSession = async (
       if (alreadySeen || closedItself || letGo) {
         return { outcome: 'refused', reason: 'no_longer_applies' }
       }
+      if (wake.status === 'working') {
+        const state = await ticketQuestionState(tx, { ...fresh, agentId,
+          taskId: record.taskId, organizationId: record.organizationId }, wake)
+        if (state === 'unavailable') return { outcome: 'refused', reason: TICKET_QUESTION_AWAITING_REPORT }
+        if (state === 'gone') return { outcome: 'refused', reason: 'no_longer_applies' }
+      }
       return seam.wakeTicketWork(tx, {
         deliveryId,
         event: {
@@ -178,7 +196,7 @@ export const dispatchTicketWorkSession = async (
           eventType: 'session',
           id: wake.sessionId,
           kind: 'session',
-          session: { sessionId: wake.sessionId, turn: wake.turn },
+          session: { sessionId: wake.sessionId, turn: wake.turn, ...question },
         },
         machineLess: false,
         reason,

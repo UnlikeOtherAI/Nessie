@@ -18,6 +18,10 @@
       "question": "Má otázku",
       "secret": "Žádá o tajný údaj"
     },
+    "waitingIn": "Je potřeba odpovědět v aplikaci {{program}}",
+    "elapsed": "Běží už {{duration}}",
+    "updated": "Aktualizováno {{time}}",
+    "pullRequest": "Pull request č. {{number}}",
     "pendingElsewhere": "Čeká na schválení v {{program}}"
   },
   "filter": {
@@ -57,6 +61,8 @@
     "closeFailed": "Požadavek se k počítači nedostal. Možná je offline — zkuste to za chvíli znovu."
   },
   "sections": {
+    "working": "Probíhá",
+    "settled": "Ustálené",
     "computers": "Počítače",
     "active": "Aktivní relace",
     "idle": "Nečinné relace",
@@ -147,7 +153,8 @@
     "part": {
       "thinking": "Přemýšlení",
       "tool_call": "Volání nástroje",
-      "tool_result": "Výsledek nástroje"
+      "tool_result": "Výsledek nástroje",
+      "file_change": "Změna souboru"
     },
     "send": {
       "managed": "Odeslat",
@@ -166,7 +173,9 @@
       "accepted": "Počítač {{computer}} požadavek přijal. To nepotvrzuje, že jej agent přečetl.",
       "failed": "Počítač {{computer}} požadavek odmítl. Nebyl doručen.",
       "outcome_unknown": "Nessie nedokázala potvrdit doručení a požadavek znovu neodešle. Před dalším odesláním zkontrolujte relaci na počítači {{computer}}.",
-      "expired": "Platnost požadavku vypršela před potvrzením doručení. Před dalším odesláním zkontrolujte relaci na počítači {{computer}}."
+      "expired": "Platnost požadavku vypršela před potvrzením doručení. Před dalším odesláním zkontrolujte relaci na počítači {{computer}}.",
+      "queued": "Počítač {{computer}} zařadil zprávu do fronty.",
+      "delivered": "Doručeno do programu {{program}}."
     },
     "share": "Sdílet",
     "tool": "Nástroj: {{name}}",
@@ -177,7 +186,16 @@
     "disconnected": "Počítač {{computer}} neodpovídá. Odesílat můžete, až se znovu připojí.",
     "interruptRequested": "Na počítači {{computer}} bylo vyžádáno přerušení.",
     "declinePlaceholder": "Napište, co má {{program}} udělat místo toho",
-    "declineSend": "Odmítnout a odeslat"
+    "declineSend": "Odmítnout a odeslat",
+    "transcript": {
+      "loading": "Načítá se přepis",
+      "error": "Přepis se nepodařilo načíst.",
+      "expired": "Platnost starších událostí vypršela.",
+      "turn_started": "Kolo {{turn}} začalo",
+      "turn_ended": "Kolo {{turn}} skončilo",
+      "pullRequest": "Pull request č. {{number}}",
+      "startedAt": "Kolo začalo {{when}}"
+    }
   },
   "request": {
     "pill": {
@@ -428,41 +446,59 @@
   },
   "newSession": {
     "action": "Nová relace",
-    "title": "Nová relace Codexu",
-    "description": "Codex pracuje na počítači {{computer}} pod vaším účtem, ve složce, kterou vyberete. Spustí ho váš osobní asistent a vy ho sledujete tady.",
+    "title": "Nová relace",
+    "description": "Programovací agent pracuje vaším jménem na počítači {{computer}} ve vybrané složce. Relaci spouští váš osobní asistent.",
     "folder": "Složka",
     "path": "Podsložka",
     "pathPlaceholder": "Nepovinné, například apps/web",
     "pathHint": "Uvnitř {{folder}}. Nechte prázdné, chcete-li pracovat přímo v {{folder}}.",
-    "prompt": "Co má Codex udělat?",
+    "prompt": "Co má programovací agent udělat?",
     "promptPlaceholder": "Popište úkol, jak vypadá hotová práce a zda má otevřít pull request.",
     "start": "Spustit",
     "retry": "Zkusit znovu",
-    "starting": "Spouštím Codex na počítači {{computer}}…",
-    "waitingApproval": "Váš osobní asistent potřebuje vaše schválení, než Codex spustí. Schvalte to v konverzaci.",
+    "starting": "Spouštím relaci na počítači {{computer}}…",
+    "waitingApproval": "Váš osobní asistent potřebuje schválení ke spuštění relace. Schvalte ji v konverzaci.",
     "openConversation": "Otevřít konverzaci",
     "openAgents": "Otevřít agenty počítače",
     "sendRefused": "Nessie tento požadavek na spuštění nepřijalo. Upravte údaje a spusťte ho znovu.",
     "sendFailed": "Požadavek na spuštění se do Nessie nedostal. Zkuste to znovu — dvakrát se nespustí.",
-    "message": "Spusť relaci Codexu na počítači {{computer}} ve složce {{folder}} s úkolem níže. Budu ji sledovat v sekci Dev, takže ji hlídat nemusíš.\n\n{{prompt}}",
+    "message": "Spusť relaci {{agent}} na počítači {{computer}} ve složce {{folder}} s úkolem níže. Budu ji sledovat v sekci Dev, takže ji hlídat nemusíš.\n\n{{prompt}}",
     "unavailable": {
-      "computer_offline": "Nové relace Codexu vyžadují, aby byl tento počítač online.",
+      "computer_offline": "Pro nové relace musí být počítač online.",
       "computer_paused": "Tento počítač je pozastavený, takže nové relace nepřijímá. Chcete-li nějakou spustit, obnovte ho přímo na počítači.",
-      "coding_sessions_off": "Relace pro programování nejsou na tomto počítači zapnuté, takže zde relaci Codexu spustit nelze.",
+      "coding_sessions_off": "Relace pro programování jsou na tomto počítači vypnuté.",
       "codex_missing": "Codex na tomto počítači není nastavený, takže zde relaci Codexu spustit nelze.",
-      "roots_missing": "Tento počítač nemá pro relace programování nastavené žádné složky, takže zde relaci Codexu spustit nelze.",
+      "roots_missing": "Tento počítač nemá nastavené složky pro programovací relace.",
       "assistant_no_access": "Váš osobní asistent zatím tento počítač používat nemůže. Přidejte ho na kartě Agenti u počítače a zkuste to znovu.",
-      "assistant_busy": "Váš osobní asistent je zaneprázdněný ve své konverzaci. Zkuste to znovu, až skončí."
+      "assistant_busy": "Váš osobní asistent je zaneprázdněný ve své konverzaci. Zkuste to znovu, až skončí.",
+      "model_unavailable": "Vybraný model není dostupný. Vyberte jiný model nebo ověřte přihlášení na počítači."
     },
     "refused": {
       "coding_session_root_unknown": "Tento počítač už složku {{folder}} nenabízí. Vyberte jinou složku.",
+      "coding_session_folder_unreachable": "Tento počítač nemohl otevřít složku {{folder}}. Opravte podsložku nebo vyberte jinou složku a spusťte relaci znovu.",
       "coding_session_root_unavailable": "Složka {{folder}} teď na tomto počítači není dostupná.",
       "coding_session_path_invalid": "Tato podsložka uvnitř {{folder}} neexistuje.",
       "coding_session_quota_exceeded": "Tento počítač už má spuštěno tolik relací, kolik povoluje. Jednu zavřete a zkuste to znovu.",
-      "outcome_unknown": "Nessie nedokázala zjistit, zda se Codex spustil. Než to zkusíte znovu, podívejte se do konverzace.",
-      "not_started": "Codex se nespustil. Váš osobní asistent v konverzaci vysvětlí proč.",
-      "other": "Codex se nespustil. Váš osobní asistent v konverzaci vysvětlí proč."
-    }
+      "outcome_unknown": "Nessie nezjistila, zda se relace spustila. Než to zkusíte znovu, zkontrolujte konverzaci.",
+      "not_started": "Relace se nespustila. Váš osobní asistent vysvětlí proč v konverzaci.",
+      "other": "Relace se nespustila. Váš osobní asistent vysvětlí proč v konverzaci.",
+      "coding_session_model_unavailable": "Vybraný model není dostupný. Vyberte jiný model nebo ověřte přihlášení na počítači."
+    },
+    "codingAgent": "Programovací agent",
+    "model": "Model",
+    "effort": "Úsilí při uvažování",
+    "providerDefault": "Výchozí",
+    "chooseModel": "Vyberte model z aktuálního seznamu.",
+    "modelsUnknown": "Nabídka modelů zatím není známá. Počkejte, až ji počítač nahlásí.",
+    "efforts": {
+      "minimal": "Minimální",
+      "low": "Nízké",
+      "medium": "Střední",
+      "high": "Vysoké",
+      "xhigh": "Velmi vysoké",
+      "max": "Maximální"
+    },
+    "modelRestricted": "{{model}} · Omezeno na tomto počítači"
   },
   "doorway": {
     "title": "Pro Vývoj připojte počítač",

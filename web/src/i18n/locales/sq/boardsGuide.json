@@ -207,7 +207,8 @@
       "Pyesni agjentin për punën në të njëjtën bisedë. Ai kujton se e ka dërguar kartën.",
       "Një agjent privat i tregon vetëm pronarit të vet.",
       "Agjenti e mban biletën deri sa të përfundojë. Ndërsa puna është aktive, ai e kontrollon të paktën një herë në orë.",
-      "Nëse puna kërkon një kompjuter dhe agjenti nuk ka asnjë në dispozicion, ai komenton në biletë se çfarë mungon dhe provon përsëri brenda orës."
+      "Nëse puna kërkon një kompjuter dhe agjenti nuk ka asnjë në dispozicion, ai komenton në biletë se çfarë mungon dhe provon përsëri brenda orës.",
+      "Nëse puna nuk ka filluar dhe njoftimi shfaq një buton për caktimin, përdoreni për t’ia caktuar kërkesën agjentit."
     ],
     "after": [
       "Puna me kod në kompjuterët tuaj, duke përfshirë se cilin agjent kodimi përdor, mbulohet në <development>Zhvillimi</development>."
