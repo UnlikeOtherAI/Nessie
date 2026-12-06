@@ -19,7 +19,8 @@
       "Instalējiet <strong>Nessie Computer</strong> Mac, PC vai Linux mašīnā, kurā darbam jānotiek, un savienojiet to ar savu komandu. <setup>Iestatīšanas rokasgrāmata</setup> izskaidro, kā to izdarīt.",
       "Instalējiet un pieteicieties kodēšanas palīgos, ko vēlaties, lai aģenti izmanto — Claude Code, Codex vai jebkuru citu komandrindas rīku —, tajā datorā, zem tā paša konta, kā darbojas Nessie Computer. macOS un Linux termināla sesijām nepieciešams arī tmux.",
       "Nessie Computer tajā datorā atveriet <strong>Piekļuve</strong> un pievienojiet projekta mapi sadaļā <strong>Mapes</strong>. Claude Code, Codex un T3 Code var darboties uzreiz; jebkura cita programma datorā vispirms jautā jums.",
-      "Jums jābūt projektam ar dēli darbam. Ikviens projekta dalībnieks var mainīt tā dēļa iestatījumus."
+      "Jums jābūt projektam ar dēli darbam. Ikviens projekta dalībnieks var mainīt tā dēļa iestatījumus.",
+      "Iestatot programmēšanas sesijas, nenorādiet sesiju skaitu vai gājiena ilgumu, ja nevēlaties to ierobežot. Iepriekš apstiprinātie ierobežojumi paliek spēkā, līdz vēlreiz lietojat attiecīgos iestatījumus."
     ]
   },
   "repositories": {
@@ -50,15 +51,17 @@
     "rules": "Jaunais darbs sākas tikai tad, kad persona piešķir uzdevumu vai pārvieto to paņemšanas kolonnā. Uzdevumi, ko aģents izveido vai pārvieto pats, darbu nesāk, tāpēc plāns, ko raksta CTO, gaida jūs. Uzdevuma pārvietošana uz Pabeigts — vai beigu kolonnu, ko nosauc darbplūsma — beidz darbu. Darbplūsmu var iestatīt arī no aģenta lapas: <strong>Grafiks → Jauns trigeris → Uzdevuma izmaiņa</strong>.",
     "computers": "Konkrētam datoram vai klonam norādiet abus biļetē vai sarunā ar CTO. Izvēlieties datoru, kas ir tiešsaistē, pieejams aģentam un kuram klons atrodas atļautajās mapēs. Ja tas ir bezsaistē, uzgaidiet, līdz tas atkal izveido savienojumu, vai izmantojiet citu datoru ar piekļuvi tam pašam repozitorijam.",
     "choice": "Aģents pats izvēlas kodēšanas aģentu: Claude Code vai Codex no tiem, ko piedāvā dators, atkarībā no tā, kas labāk atbilst darbam. Ja viens no tiem ir izrakstījies, kļūdains vai iestrēdzis, aģents pārslēdzas uz otru bez jautājuma. Tas izvēlas arī modeli un domāšanas pūles no tām, ko datora īpašnieks atļauj. Šai izvēlei nepieciešams jaunākais Nessie Computer; vecākas versijas izmanto datorā iestatīto modeli.",
-    "review": "Kad pull request ir atvērts, aģents var sākt otru sesiju, lai to pārskatītu, labāk ar otru kodēšanas aģentu vai citu modeli. Patiesie atradumi tiek nodoti atpakaļ pirmajai sesijai.",
+    "review": "Kad pull request ir atvērts, aģents var sākt otru sesiju, lai to pārskatītu, labāk ar otru kodēšanas aģentu vai citu modeli. Patiesie atradumi tiek nodoti atpakaļ pirmajai sesijai. Pievienojiet GitHub repozitoriju projektam un pull request aprakstā ievietojiet precīzu uzdevuma saiti. Aģents atļauj apvienot pārbaudīto versiju ar main. Kad GitHub apstiprina apvienošanu, aģents izlemj, kad pabeigt uzdevumu un paziņot pieprasītājam. Ja jāgaida vai ir neatrisinātas piezīmes, uzdevums paliek pārskatīšanā. Norādiet pārbaudītāju failā AGENTS.md (<strong>Delivery reviewer: codex gpt-6.2-sol</strong>). Lai apturētu piegādi, pievienojiet uzdevumam komentāru “Hold merge”. Kad pārbaudes ir ieslēgtas konkrētam pieteikumam, tās paliek spēkā arī pēc izmaiņām AGENTS.md. Citos pieteikumos pieprasītājs var atcelt paša noteikto aizturi ar komentāru “Release merge hold”.",
     "missing": "Ja neviens no datoriem, ko aģents drīkst izmantot, nav tiešsaistē un apstiprināts ar savu īpašnieku, vai uzdevuma dators tam nepiedāvā kodēšanas sesijas, aģents uzdevumā norāda, kas trūkst, un mēģina vēlreiz stundas laikā."
   },
   "dev": {
     "title": "Atrodiet sesiju un skatiet tās rezultātus",
     "intro": "Sadaļā <strong>Admin → Computers</strong> atveriet <strong>Computer sessions</strong>, lai skatītu visus datorus, vai izvēlieties datoru un atveriet tā cilni <strong>Sessions</strong>. Atveriet savu sesiju vai ar jums koplietotu sesiju, lai lasītu ziņas un ziņotos rīku rezultātus, vai skatītu termināļa sesijas tiešo ekrānu.",
     "first": "Ja jums ir piekļuve <strong>Dev</strong> priekšskatījumam, sesijas varat atrast arī tur. Lai sarakstu sašaurinātu līdz vienai mašīnai, sadaļā <strong>Computers</strong> atlasiet to un atveriet <strong>Computer sessions</strong>.",
+    "grouping": "Sadaļā <strong>Dev</strong> grupa <strong>Working</strong> rāda notiekošās sesijas un sesijas, kas gaida atbildi. Izvērsiet <strong>Settled</strong>, lai atgrieztos pie agrākas sesijas.",
     "sections": "Izmantojiet <strong>All</strong>, lai redzētu ziņotās sesijas pēc avota, vai atlasiet <strong>Codex</strong> vai <strong>Claude</strong>, lai sašaurinātu sarakstu. Ja parādās, izmantojiet <strong>Load more sessions</strong>. Vecākas sarunas var nebūt pieejamas, ja dators tās vēl nav ziņojis.",
-    "rollout": "Ja <strong>T3</strong> norāda, ka vēsture nav pieejama, Nessie nav autorizētas T3 vēstures, ko tur parādīt. Pārslēdzieties uz <strong>All</strong>, lai redzētu citas ziņotās sesijas."
+    "rollout": "Ja <strong>T3</strong> norāda, ka vēsture nav pieejama, Nessie nav autorizētas T3 vēstures, ko tur parādīt. Pārslēdzieties uz <strong>All</strong>, lai redzētu citas ziņotās sesijas.",
+    "transcript": "Atveriet sesiju sadaļā <strong>Dev</strong> tīmeklī vai iPhone ierīcē. Atjaunināti datori rāda ziņojumus, rīku darbības un failu izmaiņas reāllaikā. Nessie glabā ziņotos notikumus 30 dienas. Persona, kas pievienoja datoru, var nosūtīt nākamo ziņojumu vai pārtraukt pašreizējo darba kārtu. Lietotāji ar kopīgotu piekļuvi var lasīt sesiju."
   },
   "start": {
     "title": "Sāciet Codex sesiju pats",
@@ -66,16 +69,17 @@
     "steps": [
       "Atveriet <strong>Dev</strong> un sadaļā <strong>Computers</strong> izvēlieties mašīnu ar klonu.",
       "Nospiediet <strong>Jauna sesija</strong> lapas augšdaļā.",
+      "Ja dators rāda modeļus, jaunās sesijas logā izvēlieties modeli un spriešanas līmeni. Izvēle ir atkarīga no konta, ar kuru esat pierakstījies, un piekļuves iestatījumiem.",
       "Izvēlieties <strong>Mapi</strong> — mapes, ko pievienojāt Nessie Computer sadaļā <strong>Piekļuve</strong> — un, ja darbs atrodas dziļāk tajā, <strong>Apakšmapi</strong>, piemēram, <code>apps/web</code>.",
       "Aprakstiet uzdevumu sadaļā <strong>Ko Codex vajadzētu darīt?</strong> un nospiediet <strong>Sākt</strong>.",
       "Dialoglodziņš rāda <strong>Codex sāk darbu uz …</strong>, pēc tam atver sesiju. Sūtiet papildjautājumus, nospiediet <strong>Pārtraukt</strong>, lai apturētu soli, un <strong>Aizvērt</strong>, lai to beigtu, kā jebkurā sesijā."
     ],
     "assistant": "Sadaļā <strong>Settings → Model</strong> izvēlieties Personal Assistant modeli. Ja modelis darbojas vietējā resursdatorā, pārbaudiet, vai resursdators ir tiešsaistē. Sākšanas dialogā atlasītajā datorā tiek izmantots Codex. Ja sākšanai nepieciešams apstiprinājums vai Nessie nevar noteikt, vai Codex tika sākts, izvēlieties <strong>Open the conversation</strong> un pirms atkārtotas sākšanas pārbaudiet asistenta atbildi.",
-    "before": "Atļaujiet savam Personal Assistant datorā piekļūt sadaļā <strong>Agents</strong>. Ja <strong>New session</strong> nav pieejama, izpildiet datora lapā redzamo ziņu. Atgrieziet bezsaistes datoru tiešsaistē, atsāciet apturētu datoru Nessie Computer vai pievienojiet atļauto mapi, ja tās trūkst. Ja sākšanas pieprasījums nesasniedza Nessie un dialogā ir <strong>Try again</strong>, izmantojiet to paša pieprasījuma atkārtošanai."
+    "before": "Atļaujiet savam Personal Assistant datorā piekļūt sadaļā <strong>Agents</strong>. Ja <strong>New session</strong> nav pieejama, izpildiet datora lapā redzamo ziņu. Atgrieziet bezsaistes datoru tiešsaistē, atsāciet apturētu datoru Nessie Computer vai pievienojiet atļauto mapi, ja tās trūkst. Ja sākšanas pieprasījums nesasniedza Nessie un dialogā ir <strong>Try again</strong>, izmantojiet to paša pieprasījuma atkārtošanai. Ja dators nevar atvērt mapi, izlabojiet apakšmapi vai izvēlieties citu mapi un sāciet sesiju no jauna."
   },
   "answer": {
     "title": "Atbildiet uz to, ko sesija jautā",
-    "intro": "Kodēšanas palīgi apstājas un jautā, pirms izpilda komandu, maina failus, izmanto rīku, vajag atbildi vai atslēgu. Katrs jautājums ir kartīte sesijas sarunas beigās.",
+    "intro": "Kodēšanas palīgi apstājas un jautā, pirms izpilda komandu, maina failus, izmanto rīku, vajag atbildi vai atslēgu. Katrs jautājums ir kartīte sesijas sarunas beigās. Ja datora īpašnieks ieslēdz ticketQuestions, uzdevuma aģents savā programmēšanas sesijā var atbildēt uz tehniskiem jautājumiem. Atļauju un slepenu datu pieprasījumi joprojām tiek nosūtīti īpašniekam.",
     "steps": [
       "Atveriet sesiju ar atzīmi <strong>Needs approval</strong>, <strong>Has a question</strong> vai <strong>Asks for a secret</strong>.",
       "Izlasiet kartīti: precīzo komandu un mapi, failus ar <strong>Rādīt izmaiņas</strong> vai jautājumu.",

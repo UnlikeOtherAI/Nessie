@@ -80,7 +80,8 @@ export const listApprovalRequests = async (
     AND: [approvalVisibilityWhere(actorContext)],
   }
   if (filters?.status) where['status'] = filters.status
-  if (filters?.action) where['action'] = filters.action
+  if (filters?.action) where['action'] = filters.action === APPROVAL_ACTIONS.knowledgePagePublish
+    ? { in: [filters.action, APPROVAL_ACTIONS.knowledgePagePublishV2] } : filters.action
   if (filters?.agentId) where['agentId'] = filters.agentId
   if (filters?.channelId) where['channelId'] = filters.channelId
 
@@ -230,13 +231,17 @@ export const resolveApprovalRequest = async (
       where: { id: approvalId, status: 'pending' },
       data: { status: 'expired' },
     })
-    if (expired.count === 1 && PARKED_RUN_APPROVAL_ACTIONS.includes(approval.action)) {
+    if (expired.count === 0) {
+      const current = await prisma.approvalRequest.findUniqueOrThrow({ where: { id: approvalId } })
+      return { error: 'ALREADY_RESOLVED' as const, approval: mapApprovalRequest(current) }
+    }
+    if (PARKED_RUN_APPROVAL_ACTIONS.includes(approval.action)) {
       await terminalizeExpiredToolApproval(prisma, approval.id)
     }
-    if (expired.count === 1 && approval.action === APPROVAL_ACTIONS.clientsServiceRun) {
+    if (approval.action === APPROVAL_ACTIONS.clientsServiceRun) {
       await prisma.$transaction((tx) => expireClientsServiceApproval(tx, approval))
     }
-    if (expired.count === 1 && approval.action === APPROVAL_ACTIONS.clientsRecordApply) {
+    if (approval.action === APPROVAL_ACTIONS.clientsRecordApply) {
       await prisma.$transaction((tx) => settleCommsRecordApprovalDeclined(tx, { approvalRequestId: approval.id,
         reason: 'expired' }))
     }
@@ -282,9 +287,14 @@ export const resolveApprovalRequest = async (
   }
   // A second approver racing the same request sees `count === 0` and is told
   // the request is already resolved (re-reading the now-resolved row).
+  // A legacy consent must never enter the approved effect queue, where an older replica could claim it.
+  const legacyPublication = resolution === 'approved' && approval.action === APPROVAL_ACTIONS.knowledgePagePublish
   const { count } = await prisma.approvalRequest.updateMany({
     where: resolutionWhere,
-    data: {
+    data: legacyPublication ? {
+      status: 'expired', documentPublicationOutcome: 'review_required', resolvedAt: new Date(), resolverId: actorContext.actor.actorId,
+      resolutionNote: 'Request publication again to review the current draft.',
+    } : {
       status: resolution,
       ...(reviewedContext ? { context: reviewedContext } : {}),
       effectActorContext: actorContext as Prisma.InputJsonValue,
@@ -312,6 +322,8 @@ export const resolveApprovalRequest = async (
   let updated = await prisma.approvalRequest.findFirstOrThrow({
     where: { id: approvalId },
   })
+
+  if (legacyPublication) return { error: 'DOCUMENT_REVIEW_REQUIRED' as const, approval: mapApprovalRequest(updated) }
 
   // The decision row itself is the durable effect intent. Inline delivery
   // preserves immediate feedback; the maintenance sweep owns crash/retry recovery.

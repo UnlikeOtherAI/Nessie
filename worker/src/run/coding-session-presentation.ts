@@ -1,3 +1,4 @@
+import { ticketQuestionFailure } from '@nessie/schemas'
 import { parseCodingBridgeOutput, type CodingBridgeAnswer } from '@nessie/executor-manage'
 import {
   CODING_AGENT_LABELS,
@@ -36,7 +37,9 @@ export const parseBridgeResult = (result: AgenticToolResult): ParsedBridgeResult
 const CORRECTABLE_BRIDGE_CODES: ReadonlySet<string> = new Set([
   'coding_session_closed',
   'coding_session_failed',
+  'coding_session_folder_unreachable',
   'coding_session_invalid_arguments',
+  'coding_session_model_unavailable',
   'coding_session_not_found',
   'coding_session_path_invalid',
   'coding_session_quota_exceeded',
@@ -49,16 +52,30 @@ const oneLine = (value: unknown, max: number): string => {
   return flat.length <= max ? flat : `${flat.slice(0, max - 1)}…`
 }
 
+/** Only the executor's fixed folder error may supply an OS code. */
+const folderDiagnostic = (message: string): string => {
+  const prefix = 'The computer could not enter the working folder ('
+  const errno = message.startsWith(prefix) && message.endsWith(').') ? message.slice(prefix.length, -2) : ''
+  const known = /^(?:EACCES|EPERM|ENOENT|ENOTDIR|EIO|ESTALE|ENODEV)$/u.test(errno)
+  return `The computer could not open the selected folder${known ? ` (${errno})` : ''}. `
+    + 'Correct the subfolder or choose another reviewed folder, then start again.'
+}
+
 /** A failure as ours: the bridge's code and fixed text, or the lane's refusal, unframed. */
 export const presentCodingFailure = (
   parsed: ParsedBridgeResult,
   result: AgenticToolResult,
 ): AgenticToolResult => {
   if (parsed.kind === 'bridge_error') {
+    const question = ticketQuestionFailure('session_question_answer', parsed.code)
+    if (question) return { ...result, success: false, output: question.message + ' (' + question.code + ')' }
+    const message = parsed.code === 'coding_session_folder_unreachable'
+      ? folderDiagnostic(parsed.message)
+      : oneLine(parsed.message, 600)
     return {
       ...result,
       ...(CORRECTABLE_BRIDGE_CODES.has(parsed.code) ? { correctable: true as const } : {}),
-      output: `The call did not complete (${oneLine(parsed.code, 64)}). ${oneLine(parsed.message, 600)}`,
+      output: `The call did not complete (${oneLine(parsed.code, 64)}). ${message}`,
       success: false,
     }
   }
@@ -78,6 +95,8 @@ const TICKET_END_TURN = `End your turn: ${TICKET_WOKEN}`
 
 const leadFor = (toolName: CodingSessionToolName, body: Record<string, unknown>, ticket: boolean): string => {
   switch (toolName) {
+    case CODING_SESSION_TOOL_NAMES.answer:
+      return 'The host queued the reply. Read coding_session_wait for the provider write and the result of that turn.'
     case CODING_SESSION_TOOL_NAMES.queue:
     case CODING_SESSION_TOOL_NAMES.push:
     case CODING_SESSION_TOOL_NAMES.steer:
@@ -205,6 +224,10 @@ const waitLead = (done: CodingWaitDone, ticket: boolean): string => {
     default:
       break
   }
+  if ((last.providerQuestion as { status?: unknown } | undefined)?.status === 'pending') {
+    return 'Read the coding agent’s question below. For an engineering decision use coding_session_answer on this role. '
+      + 'Permissions, secrets, sign-in, board pickup and owner consent need the person.'
+  }
   switch (last.status) {
     case 'waiting_for_input':
       return 'The turn ended and the session is waiting for input: read the summary, call coding_session_review, '
@@ -223,6 +246,8 @@ const waitLead = (done: CodingWaitDone, ticket: boolean): string => {
 /** A finished wait: our lead, then the digest and — once a turn ended — its full summary, framed. */
 export const presentCodingWait = (done: CodingWaitDone, options: { ticket?: boolean } = {}): string => {
   const ended = codingTurnEnd(done.last)
-  const body = [JSON.stringify(codingWaitDigest(done)), ...(ended ? [JSON.stringify(ended)] : [])].join('\n')
+  const evidence = { providerQuestion: done.last.providerQuestion, inputReceipts: done.last.inputReceipts }
+  const body = [JSON.stringify(codingWaitDigest(done)), ...(evidence.providerQuestion || evidence.inputReceipts
+    ? [JSON.stringify(evidence)] : []), ...(ended ? [JSON.stringify(ended)] : [])].join('\n')
   return frameUntrustedOutput(CODING_AGENT_BANNER, body, waitLead(done, options.ticket === true))
 }

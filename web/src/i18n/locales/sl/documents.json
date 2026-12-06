@@ -93,7 +93,7 @@
         "Pritisnite <strong>Objavi</strong>, ko je pripravljen za druge, ali ga pustite kot osnutek. Pritisnite <strong>Končano</strong>, da prenehate urejati."
       ],
       "items": [
-        "Običajne dokumente lahko objavite v razdelku Dokumenti agenta, ki ga imate v lasti, v skladu s pravili odobritve vaše organizacije.",
+        "Običajne dokumente lahko objavite v razdelku Dokumenti agenta, ki ga imate v lasti, v skladu s pravili odobritve vaše organizacije. V pogovoru odprite kartico za odobritev, da preverite, ali je bila pregledana različica objavljena. Če je bil dokument spremenjen ali je vaš dostop potekel, kartica pojasni, zakaj je bilo objavljanje ustavljeno. Preden zaprosite za nov pregled, preverite dokument in svoj dostop.",
         "<strong>Osnutki.</strong> Dokument, označen z <strong>Osnutek</strong>, še ni objavljen. Iskanje ga najde šele, ko je.",
         "<strong>Oznake.</strong> Oznake vnesite pod besedilom; vejica ali presledek vsako pretvori v značko, po kateri lahko iščete dokumente.",
         "<strong>Povezave med dokumenti.</strong> Vnesite <strong>[[</strong> in začetek naslova, da povežete drug dokument. Če še ne obstaja, Nessie ponudi, da ga ustvari. Dokument pod <strong>Povezano iz</strong> našteva dokumente, ki se nanj povezujejo.",

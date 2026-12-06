@@ -24,7 +24,7 @@ const output = resolve(homedir(), '.nessie/testing/dev')
 const SCREENS = [
   { headline: 'Connect a computer', name: 'home-empty', query: 'state=first', desktopOnly: true },
   { headline: 'Top processes', name: 'computer-studio', query: 'page=computer' },
-  { headline: 'Load more sessions', name: 'list-paged', query: 'pages=2' },
+  { headline: 'Load more sessions', name: 'list-paged', query: 'pages=2', open: 'Settled' },
   { headline: 'From last reading', name: 'computer-stale', query: 'page=computer&readings=stale' },
   { headline: 'Claude Code', name: 'computer-accounts-missing', query: 'page=computer&accounts=missing' },
   { headline: 'Claude Code', name: 'computer-accounts-unavailable', query: 'page=computer&accounts=unavailable' },
@@ -99,7 +99,7 @@ try {
   await page.goto(`${ADMIN_URL}/e2e/dev/index.html?state=some`, { timeout: 90_000 })
   // Live work is listed; parked work waits behind its own fold, so a hundred
   // saved conversations cannot bury the two tasks that are running.
-  await page.getByText('Rename the board column menu').first().waitFor({ timeout: 60_000 })
+  await page.getByRole('navigation', { name: 'Dev' }).getByText('Windows installer signing run').waitFor({ timeout: 60_000 })
   // A computer says how much of this reader's work is on it, and one that is
   // not answering says that instead — never a stale reading.
   // By its own test id: a computer's name also appears on every task row
@@ -107,6 +107,9 @@ try {
   const nav = page.getByRole('navigation', { name: 'Dev' })
   await page.getByTestId('dev-computer-11111111-0000-4000-8000-000000000002').waitFor({ timeout: 30_000 })
   await nav.getByText('Not answering').waitFor({ timeout: 30_000 })
+  const settled = nav.getByRole('button', { name: 'Settled', exact: true })
+  assert.equal(await settled.getAttribute('aria-expanded'), 'false')
+  await settled.click()
   await nav.getByText('Email signature merge fields').waitFor()
   // A raw terminal is watched, never typed into. Two facts, both pinned
   // here: a session without a conversation has no composer, and the one text

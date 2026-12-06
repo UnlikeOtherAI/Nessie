@@ -9,7 +9,8 @@ import {
 } from '@nessie/schemas'
 import { initializeRunTechnicalRoot } from './root-technical-admission.js'
 import { markWorking, workingMessageIdForTrigger } from './working-marker.js'
-import { claimRunForExecution, startExecutorHeartbeat } from './lifecycle.js'
+import { claimRunJobExecution } from './ticket-question-claim.js'
+import { startExecutorHeartbeat } from './lifecycle.js'
 import { cancelRunAtClaim } from './cancel-stop.js'
 import { steeringRequesterOf } from './run-steering.js'
 import type { RunJobTriggerMessage } from './run-job-admission.js'
@@ -48,9 +49,11 @@ export const claimAndStartRunJob = async (
   const steeringRequesterUserId = steeringRequesterOf(payload, context, input.handoffLocator !== null)
   const personalInferenceSnapshot = context.run.personalInferenceSnapshot
     ? PersonalInferenceRunSnapshotSchema.parse(context.run.personalInferenceSnapshot) : null
-  const claim = await claimRunForExecution(deps.prisma, context.run.id, {
+  const { claim, kickoff } = await claimRunJobExecution(deps, context, payload.messageId, {
     steeringRequesterUserId, personalInferenceSnapshot,
   })
+  if (!claim) return null
+  if (kickoff) Object.assign(input.message, kickoff)
   if (!claim.claimed && claim.reason === 'cancel_requested') {
     // Stop was requested before this execution could start: end the run,
     // never execute it. It never started, so it records no stage timing.

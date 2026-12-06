@@ -89,6 +89,8 @@ export type TicketWorkChipRecord = z.infer<typeof TicketWorkChipRecordSchema>
 export const TicketWorkSkipNoticeSchema = z.object({
   triggerId: uuid,
   agentName: z.string(),
+  /** The current board rule accepts an editor assigning this ticket to this agent. */
+  assignmentAgentId: AgentIdSchema.optional(),
   reason: TicketTriggerSkipReasonSchema,
   /** The move refused was a re-entry: the work exists, parked, and did not resume. */
   reentry: z.boolean(),

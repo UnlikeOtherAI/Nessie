@@ -4,16 +4,19 @@ import {
   EXECUTOR_CODING_SESSION_OPEN_STATUSES, EXECUTOR_CODING_SESSION_REPORT_MAXIMUM, ExecutorSessionScreenSchema,
   ExecutorSessionConversationSchema,
   canonicalExecutorJson, executorCodingSessionResultScope,
+  EXECUTOR_TRANSCRIPT_VERSION, type ExecutorCodingSessionStatus,
   type AuthorizedActionContext, type ExecutorSessionViewExchange,
 } from '@nessie/schemas'
 
 import { decryptExecutorCommandJson, encryptExecutorCommandJson } from './executor-command-codec.js'
 import { authorizeExecutorDaemonControlCall } from './executor-daemon.js'
-import { requireHostSession, sessionSummary, type HostSessionId } from './executor-session-access.js'
+import { observeCodingCloseInventory } from './executor-coding-close-inventory.js'
+import { requireHostSession, sessionPending, sessionSummary, type HostSessionId } from './executor-session-access.js'
 
 import { prepareSessionActions, exchangeSessionActions } from './executor-session-actions.js'
 import { captureSessionViewLease, prepareSessionViewLeases, consumeSessionViewLease } from './executor-session-view-authority.js'
 import { writeExecutorSessionAlerts } from './executor-session-alerts.js'
+import { appendExecutorSessionTranscripts, requireTranscriptViewer } from './executor-session-transcripts.js'
 import {
   diffExecutorSessions, snapshotExecutorSessions, type ExecutorSessionTransition,
 } from './executor-session-changes.js'
@@ -27,7 +30,8 @@ export const readExecutorSessionView = async (
 ) => {
   const { row, canShare, canInteract } = await prisma.$transaction(async tx => {
     const current = await requireHostSession(tx, actor, input)
-    await captureSessionViewLease(tx, actor, input, new Date(now.getTime() + VIEW_TTL_MS))
+    if (current.row.transcriptPublishedAt) await requireTranscriptViewer(tx, actor)
+    else await captureSessionViewLease(tx, actor, input, new Date(now.getTime() + VIEW_TTL_MS))
     return current
   })
   const fresh = row.capturedAt && row.capturedAt.getTime() > now.getTime() - VIEW_TTL_MS
@@ -36,7 +40,8 @@ export const readExecutorSessionView = async (
       && now.getTime() - row.executor.lastSeenAt.getTime() < 60_000),
     session: sessionSummary(row), canShare, executorLabel: row.executor.label,
     canInteract,
-    conversation: fresh && row.conversationCiphertext
+    ...(row.transcriptPublishedAt ? { transcriptVersion: EXECUTOR_TRANSCRIPT_VERSION } : {}),
+    conversation: (fresh || row.transcriptPublishedAt) && row.conversationCiphertext
       ? ExecutorSessionConversationSchema.parse(
         decryptExecutorCommandJson(encryptionSecret, row.conversationCiphertext))
       : null,
@@ -57,7 +62,7 @@ export const readExecutorSessionView = async (
 export const exchangeExecutorSessionViews = async (
   prisma: PrismaClient, encryptionSecret: EncryptionKeyRingInput, input: ExecutorSessionViewExchange,
   now = new Date(), admission?: HumanAuthorityAdmission,
-  options: { onSessionChanges?: (changes: ExecutorSessionTransition[]) => Promise<void> } = {},
+  options: { transcriptV2?: boolean; onSessionChanges?: (changes: ExecutorSessionTransition[]) => Promise<void> } = {},
 ) => {
   const { signature, ...payload } = input
   const control = { ...input, signature, payload, type: 'session_view' as const }
@@ -69,9 +74,10 @@ export const exchangeExecutorSessionViews = async (
   let changes: ExecutorSessionTransition[] = []
   const offers = await authorizeExecutorDaemonControlCall(prisma, control, async (tx) => {
     // Compare first indexing with command creation on one authority's clock, never the daemon's clock.
-    const [clock] = await tx.$queryRaw<{ at: Date }[]>`SELECT CURRENT_TIMESTAMP::timestamp(3) AS at`
+    const [clock] = await tx.$queryRaw<{ at: Date }[]>`SELECT clock_timestamp() AT TIME ZONE 'UTC' AS at`
     if (!clock) throw new Error('Executor session observation clock unavailable')
     const reportedIds = (input.sessions ?? []).map((session) => session.sessionId)
+    await observeCodingCloseInventory(tx, input)
     const before = await snapshotExecutorSessions(tx, input.executorId, reportedIds)
     for (const session of input.sessions ?? []) {
       const { sessionId, ownerKey, title, root, agent, status } = session
@@ -130,10 +136,12 @@ export const exchangeExecutorSessionViews = async (
       })
     }
     await tx.executorHostSession.updateMany({
-      where: { executorId: input.executorId, requestedUntil: { lte: now },
+      where: { executorId: input.executorId, transcriptPublishedAt: null, requestedUntil: { lte: now },
         OR: [{ screenCiphertext: { not: null } }, { conversationCiphertext: { not: null } }] },
       data: { screenCiphertext: null, conversationCiphertext: null, capturedAt: null },
     })
+    const transcript = await appendExecutorSessionTranscripts(tx, encryptionSecret, input.executorId,
+      options.transcriptV2 ? input.transcripts ?? [] : [], new Date(input.observedAt), clock.at)
     const requests = []
     for (const viewer of viewers) {
       const request = await consumeSessionViewLease(tx, viewer)
@@ -165,8 +173,17 @@ export const exchangeExecutorSessionViews = async (
     const diff = await diffExecutorSessions(tx, input.executorId, before, reportedIds)
     await writeExecutorSessionAlerts(tx, input.executorId, diff.moved, now)
     changes = diff.changed
-    return { ...(input.conversationVersion === 1 ? { actions: actionOffers } : {}),
-      requests }
+    for (const [sessionId, { row, cursor, summaryChanged }] of transcript.changes) {
+      const change = changes.find(entry => entry.sessionId === sessionId)
+      if (change) change.transcriptCursor = cursor
+      else changes.push({ executorId: row.executorId, sessionId, ownerKey: row.ownerKey, before: null,
+        status: row.status as ExecutorCodingSessionStatus, pending: sessionPending(row), turn: row.turn,
+        lastTurnEndedAt: row.lastTurnEndedAt, updatedAt: row.reportedAt.toISOString(),
+        transcriptCursor: cursor, ...(summaryChanged ? {} : { transcriptOnly: true }) })
+    }
+    const transcriptOffers = options.transcriptV2
+      ? { transcriptVersion: EXECUTOR_TRANSCRIPT_VERSION, transcriptAcks: transcript.acks } : {}
+    return { requests, ...transcriptOffers, ...(input.conversationVersion === 1 ? { actions: actionOffers } : {}) }
   }, now)
   if (changes.length && options.onSessionChanges) {
     await options.onSessionChanges(changes).catch((error: unknown) => {

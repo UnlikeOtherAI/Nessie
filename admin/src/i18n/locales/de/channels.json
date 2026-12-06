@@ -800,6 +800,15 @@
     "saving": "Wird gespeichert…",
     "saveSecretError": "Dieser Schlüssel konnte nicht gespeichert werden.",
     "approvalGate": {
+      "document": {
+        "published": "Die geprüfte Version wurde veröffentlicht.",
+        "changed": "Das Dokument wurde geändert oder verschoben. Diese Freigabe hat nichts veröffentlicht. Eine zuvor veröffentlichte Version bleibt erhalten.",
+        "denied": "Die Berechtigung zum Veröffentlichen hat sich geändert. Diese Freigabe hat nichts veröffentlicht. Eine zuvor veröffentlichte Version bleibt erhalten.",
+        "missing": "Das Dokument wurde nicht gefunden. Diese Freigabe hat nichts veröffentlicht.",
+        "review_required": "Prüfen Sie das Dokument und bitten Sie um eine neue Freigabe.",
+        "processing": "Die Freigabe ist eingegangen. Die Veröffentlichung steht noch aus.",
+        "unknown": "Aus dem Eintrag geht nicht hervor, ob diese Version veröffentlicht wurde."
+      },
       "pageWaiting": "Eine Seite wartet auf Veröffentlichung.",
       "todoWaiting": "Eine Aufgaben-Vorlage wartet auf Genehmigung.",
       "agentWaiting": "Der Agent wartet, bevor er {{tool}} ausführen kann.",

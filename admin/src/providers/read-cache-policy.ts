@@ -54,6 +54,8 @@ const isAgentPartRead = (key: QueryKey): boolean =>
 /** A canonical refusal must retire derived records before React effects run. */
 export const deniedReadFamilies = (key: QueryKey): QueryKey[] => {
   if (same(key, executorKeys.all)) return [executorKeys.all]
+  if (typeof key[1] === 'string' && typeof key[3] === 'string'
+    && same(key, executorKeys.sessionView(key[1], key[3]))) return [key]
   if (key[0] === agentKeys.all[0]) {
     // Availability is a separate, polled projection. Its 404 cannot revoke
     // conversations that the same reader just fetched successfully.

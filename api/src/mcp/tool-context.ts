@@ -9,6 +9,7 @@ import type {
 } from '@nessie/knowledge'
 import type {
   DisclosureViewer,
+  LiveEntitlements,
   EncryptionKeyRingInput,
   FileService,
   PgRealtimeTransport,
@@ -172,7 +173,7 @@ export type TaskWithOrigin = {
  */
 export type KnowledgeAccess = {
   buildDisclosureViewer: (viewer: SpaceViewer) => DisclosureViewer | null
-  buildViewer: (actorContext: AuthorizedActionContext) => Promise<SpaceViewer>
+  buildViewer: (actorContext: AuthorizedActionContext, prepared?: LiveEntitlements) => Promise<SpaceViewer>
   filterReadablePages: (
     viewer: SpaceViewer,
     pages: readonly KnowledgePageRecord[],

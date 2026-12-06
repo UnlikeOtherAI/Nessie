@@ -1,7 +1,6 @@
 import type { HumanAuthorityAdmission } from '@nessie/runtime'
-import type { PrismaClient } from '@prisma/client'
+import type { DocumentPublicationOutcome, PrismaClient } from '@prisma/client'
 import { z } from 'zod'
-import { createNativeKnowledgeProvider } from '@nessie/knowledge'
 import { enqueueQueueJob } from '@nessie/db'
 import {
   APPROVAL_ACTIONS,
@@ -10,15 +9,15 @@ import {
   EFFECT_FREE_APPROVAL_ACTIONS,
   type AuthorizedActionContext,
 } from '@nessie/schemas'
-import { activateAgentTodoTemplate, documentTriggerOnPagePublished } from '@nessie/team-admin'
+import { activateAgentTodoTemplate } from '@nessie/team-admin'
 import { emitAuditEvent } from './audit.js'
+import { runKnowledgePagePublishEffect } from './approval-knowledge-publication.js'
 import {
   resumeDeepCrmRunFromApproval,
   resumeRunFromApproval,
   type DeepCrmApprovalPresser,
   type ResumeApprovalResult,
 } from './approval-resume.js'
-import { createKnowledgePublicationAttention } from './push-attention.js'
 import { runOutreachBatchSendEffect } from './comms/outreach/effect.js'
 import type { OutreachServices } from './comms/outreach/services.js'
 import { runClientsRecordApplyEffect, type ClientRecordEffectServices } from './comms/clients-record-effect.js'
@@ -39,6 +38,7 @@ export type ApprovalEffectServices = {
 // the return of approvals.ts's mapApproval structurally, so callers can pass
 // either the mapped DTO or a raw Prisma row without an explicit cast.
 export type ApprovalForEffect = {
+  claimedAt?: Date
   id: string
   action: string
   context: Record<string, unknown> | null
@@ -47,72 +47,13 @@ export type ApprovalForEffect = {
 export type ApprovalEffectResult = {
   note?: string
   retry?: boolean
+  documentPublicationOutcome?: DocumentPublicationOutcome
 }
 
-const KnowledgePagePublishContextSchema = z.object({
-  pageId: z.string().uuid(),
-  versionId: z.string().uuid(),
-  spaceId: z.string().uuid(),
-  title: z.string(),
-})
 const AgentTodoTemplatePublishContextSchema = z.object({
   templateId: z.string().uuid(),
   version: z.number().int().positive(),
 })
-
-// Executes the actual publish once a human has approved the request. Guards
-// against staleness: the draft may have picked up a newer version between
-// the request being filed and being resolved, in which case publishing the
-// version named in the (now stale) approval would silently ship the wrong
-// content — so this refuses and asks for a fresh request instead.
-const runKnowledgePagePublishEffect = async (
-  prisma: PrismaClient,
-  approval: ApprovalForEffect,
-  actorContext: AuthorizedActionContext,
-): Promise<ApprovalEffectResult> => {
-  const parsed = KnowledgePagePublishContextSchema.safeParse(approval.context)
-  if (!parsed.success) {
-    return { note: 'approval context malformed — publish not attempted' }
-  }
-  const { pageId, versionId } = parsed.data
-
-  // The publication's attention, and the quiet window of any document
-  // trigger that fires on publish — the knowledge routes' own publish hooks.
-  const provider = createNativeKnowledgeProvider(prisma, {
-    onPagePublished: async (tx, event) => {
-      await createKnowledgePublicationAttention(tx, event)
-      await documentTriggerOnPagePublished(tx, event)
-    },
-  })
-  const page = await provider.getPage(actorContext.tenant.organizationId, pageId)
-  if (!page) {
-    return { note: 'page no longer exists' }
-  }
-  if (page.latestVersion?.id !== versionId) {
-    return { note: 'draft superseded by a newer version — re-request publication' }
-  }
-
-  const published = await provider.publishPage({
-    expectedVersionId: versionId,
-    actorUserId: actorContext.actor.actorType === 'user' ? actorContext.actor.actorId : null,
-    organizationId: actorContext.tenant.organizationId,
-    pageId,
-  })
-  if (!published) {
-    return { note: 'page no longer exists' }
-  }
-
-  await emitAuditEvent(prisma, {
-    actorContext,
-    action: 'kb.page.published',
-    resourceType: 'knowledge_page',
-    resourceId: published.id,
-    outcome: 'success',
-    metadata: { approvalId: approval.id, publishedVersionId: published.publishedVersionId },
-  })
-
-  return { note: 'published' }
-}
 
 const runAgentTodoTemplatePublishEffect = async (
   prisma: PrismaClient,
@@ -231,7 +172,10 @@ export const runApprovalEffect = async (
         await resumeDeepCrmRunFromApproval(prisma, approval.id, deepCrmApprovalPresser(actorContext), humanAuthority),
       )
     case APPROVAL_ACTIONS.knowledgePagePublish:
-      return runKnowledgePagePublishEffect(prisma, approval, actorContext)
+      // The drained legacy writer may already have committed. Only its recorded evidence can tell.
+      return {}
+    case APPROVAL_ACTIONS.knowledgePagePublishV2:
+      return runKnowledgePagePublishEffect(prisma, approval, actorContext, humanAuthority)
     case APPROVAL_ACTIONS.agentTodoTemplatePublish:
       return runAgentTodoTemplatePublishEffect(prisma, approval, actorContext)
     case APPROVAL_ACTIONS.clientsServiceRun:

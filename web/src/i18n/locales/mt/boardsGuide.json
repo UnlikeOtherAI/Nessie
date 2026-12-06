@@ -207,7 +207,8 @@
       "Staqsi lill-aġent dwar ix-xogħol fl-istess konverżazzjoni. Jiftakar li bagħat il-kartuna.",
       "Aġent privat jgħid biss lis-sid tiegħu.",
       "L-aġent iżomm il-biljett sakemm jintemm. Waqt li x-xogħol ikun għaddej, jiċċekkjah mill-inqas darba kull siegħa.",
-      "Jekk ix-xogħol jeħtieġ kompjuter u l-aġent ma jkollux wieħed disponibbli, jikkummenta fuq il-biljett x’jonqos u jerġa’ jipprova fi żmien siegħa."
+      "Jekk ix-xogħol jeħtieġ kompjuter u l-aġent ma jkollux wieħed disponibbli, jikkummenta fuq il-biljett x’jonqos u jerġa’ jipprova fi żmien siegħa.",
+      "Jekk ix-xogħol ma bediex u ħdejn l-avviż hemm buttuna biex tassenja, użaha biex tassenja l-biljett lill-aġent."
     ],
     "after": [
       "Ix-xogħol tal-kodifikazzjoni fuq il-kompjuters tiegħek, inkluż liema aġent tal-kodifikazzjoni juża, hu kopert f’<development>Żvilupp</development>."

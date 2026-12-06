@@ -125,6 +125,23 @@ clients themselves do.
 
 ### Live, not polled
 
+Updated computers publish an encrypted transcript independently of open
+viewers. The activity socket tells entitled viewers when a new sequence is
+ready. The open detail reads only the missing events, and uses the same
+cursor after a reconnect. Desktop web and the iPhone's Dev page use the same
+renderer and composer. A queued message becomes delivered when the provider
+reports its input ID. The person who connected the computer can send and
+interrupt. A shared viewer can follow the transcript.
+The page's `coding_session_read` tool uses the same authorized transcript
+route to read one event by sequence.
+
+The active turn's start time and provider-confirmed model come from the
+computer. After a turn Nessie Computer reads the branch in the session's
+working folder and includes a pull request if GitHub associates it with that
+branch. Older computers keep their existing view and omit these fields.
+See [coding session transcripts](disclosure-boundaries/coding-session-transcripts.md)
+for retention and access.
+
 Every change a computer reports about a session — its status, or what it waits
 on its owner for — arrives as `executor.session.changed` on the tab's activity
 socket, addressed to everyone who may watch the session and carrying no
@@ -171,14 +188,22 @@ person's devices, never the bell row.
 
 ## Starting a session
 
-The person who paired a private computer starts a Codex session from that
+The person who paired a private computer starts a coding session from that
 computer's Dev page (`/dev/computers/:executorId`): **New session** in its
 header opens a dialog with the computer's reviewed folders (names only, from
 the signed descriptor's `codingSessions.rootNames`), an optional subfolder and
-the first prompt. Nobody else is offered it, and the routes tell anybody else
+the first prompt. The dialog reads the coding agents, model options and
+per-model efforts advertised by the installed CLIs. The catalog is tied to the
+reviewed configuration digest, expires after five minutes and marks the
+owner’s model and effort restrictions. Older computers retain the previous
+Codex form. Nobody else is offered it, and the routes tell anybody else
 the computer does not exist. A computer that cannot take one — offline, paused
 by its owner, coding sessions off, no Codex, no folders — says which in a line
 on the page instead of offering the button.
+
+If the computer cannot open the requested folder, the dialog names the
+folder and keeps the task text. Edit the subfolder or choose another
+reviewed folder, then press **Start** to make a fresh request.
 
 A start is not a second way to reach the computer. It is the person asking
 their own Personal Assistant, in its home conversation, through the same
@@ -189,7 +214,7 @@ launch the composer's Run on executor makes (`launchExecutorRun`):
   under the id the page chose, binds the assistant's one availability choice
   on exactly this computer with the local-apps pair, and queues the
   conversation's ordinary run with `preparedToolCalls: [coding_session_start
-  {agent: 'codex', root, path?, task}]`. The worker runs that call before the
+  {agent, model?, effort?, root, path?, task}]`. The worker runs that call before the
   model is asked anything, through its own toolset, authorization, approval
   gates and tool-effect ledger; then the assistant reads the answer and
   replies as it would to the same request in chat.
@@ -199,7 +224,7 @@ launch the composer's Run on executor makes (`launchExecutorRun`):
   every managed session has.
 - The id is the message's primary key: the same request again reads the start
   it made, a concurrent duplicate collides and reads it too, and the same id
-  with a different folder or prompt is refused. Nothing is granted: an
+  with a different folder, prompt or selection is refused. Nothing is granted: an
   assistant the owner has not given this computer has no availability choice,
   and the dialog says so with a way to the computer's **Agents** tab.
 - `GET …/coding-sessions/starts/:id` says where it stands, read from the run
@@ -213,11 +238,13 @@ launch the composer's Run on executor makes (`launchExecutorRun`):
   explains. `GET …/coding-sessions/start-options` feeds the form.
 - A start may be refused before anything is written: the computer went
   offline or was paused, the assistant cannot use it, or the assistant is
-  already working in its conversation (`assistant_busy`).
+  already working in its conversation (`assistant_busy`). The bridge refreshes
+  the choices before sending a prompt. If it rejects a disappeared selection
+  at preflight, Dev keeps the task and lets the person choose again.
 
-## Four sections: Computers, Active, Idle, Finished
+## Computers, Working and Settled
 
-The column is four sections at one level, drawn as Channels draws Projects,
+The column uses the same menu as Channels uses for Projects,
 Shared channels and Direct messages — one small header each, the rows under
 it, and no title above them (`buildDevMenuModel`).
 
@@ -227,14 +254,10 @@ that is not answering says so in place of a load, because a reading from
 before it went quiet is a number a person would act on. A computer's row opens
 its monitor at `/dev/computers/:id`.
 
-**Active sessions** is the work that is alive — what needs the reader first,
-then what is running. It starts open and says so in a sentence when nothing
-is running.
-
-**Idle sessions** and **Finished sessions** start folded, with their counts on
-the header, so a hundred saved conversations cannot bury the two tasks that
-are running. An empty one is left out. Older work behind the page that was
-read is loaded from Finished, the section the oldest work belongs to.
+**Working** starts open. Sessions waiting for an answer appear before ones
+still running. **Settled** starts folded and appears when earlier work is
+available. **Load more sessions** fetches the next page and puts each session
+in its group.
 
 ## Before a computer is connected
 
@@ -299,27 +322,19 @@ for the owner key a Close needs and for the ticket a task belongs to.
 
 ## How a status is sorted
 
-The wire has seven statuses; a person sorts the work into four stages
-(`admin/src/lib/dev-work.ts`). Needs you and Running are listed together under
-Active sessions, Needs you first:
+Dev lists native sessions under **Working** or **Settled** using the same
+grouping in its sidebar and session tables. Working lists starting and running
+sessions and open sessions with a reported request. Requests the reader can
+answer come first, with the longest wait first. Settled lists sessions between
+turns, saved sessions whose current state is unknown, and interrupted, failed
+or closed sessions. Settled starts folded in the sidebar.
 
-| Group | Statuses | Why it is its own group |
-| --- | --- | --- |
-| Needs you | `waiting_for_input`, or any open status with `pending` | The only group that is a request |
-| Running | `starting`, `working` | Live work, no action needed |
-| Idle | `unknown` | A saved conversation whose live state the computer cannot see |
-| Finished | `interrupted`, `failed`, `closed` | History |
-
-A session with `pending` needs its reader whatever its status says: Codex
-waiting on an approval is still `working`, and a session found open on the
-computer stays `unknown` until it is answered there. Inside the group, what the
-reader can answer here comes first, then any other wait, then work that only
-waits for its next message.
-
-`unknown` is idle and never running. Counting it as running once filled a
-computer's "running" list with days-old Codex history, which is also why Idle
-and Finished are folded sections below Active rather than rows mixed in among
-them.
+Each row reads the title, folder, computer and provider from the viewer's
+authenticated catalog. The row shows elapsed running time when an active turn
+has a reported start time, or the last update otherwise. A reported pull
+request or branch appears only when the catalog includes one. The source filter
+still controls which catalog is read, and authorised T3 history keeps its own
+entry point.
 
 ## One screen, two addresses
 
@@ -334,7 +349,7 @@ list is where that question is asked.
 ## Verification
 
 `pnpm --filter @nessie/admin test:e2e:dev` draws every state over mock data at
-1280 and 390 px into `e2e/screenshots/dev`, and pins the decisions the section
+1280 and 390 px into `~/.nessie/testing/dev`, and pins the decisions the section
 is built on: live work is listed while parked work waits behind its own fold; a
 raw terminal's only text field is the terminal library's own accessibility
 helper; only the owner gets request buttons, and none appear for a request held

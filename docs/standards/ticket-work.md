@@ -75,6 +75,12 @@ board events may follow existing work only when explicitly enabled. Human action
 are checked against current board access. The selected team remains the data
 boundary; no new identity or membership store is introduced.
 
+When a pickup was skipped because of its origin, the ticket can offer an editor
+an assignment to the agent. It checks the active assignment rule, board, ticket
+type and existing work before showing the action. Selecting it uses the same
+assignee writer as the board picker. Reading a ticket through `nessie_task_get`
+with `includeWork: true` returns the board viewer’s work status and skip reason.
+
 One ticket has at most one live work record. The ticket lock serializes pickup,
 reassignment and teardown, and the thread run slot serializes execution. Repeated
 events are deduplicated; pending events for the same work coalesce into one run.
@@ -138,15 +144,20 @@ choose another authorized computer, or use `check_back_in` with a note and delay
 on an unreachable machine is not assumed finished; the workflow must account for
 uncertain outcomes before repeating its changes elsewhere.
 
-The agent chooses the coding agent itself, from the Claude Code and Codex the
-computer's reviewed coding sessions offer (never its terminal), and the model and
-thinking effort from the lists those facts state per agent; when one agent is
-missing, signed out, failing or stuck it starts the other without asking. A
-computer too old to state the lists runs its own defaults. A ticket holds at
-most one implementing session and, once its pull request is open, one
-independent review session (`role: "reviewer"`, preferably the other agent or a
-different model) per computer. The reviewer is told the pull request from the
-work record, never by the model, and its real findings go back to the
+The ticket agent follows the published owner and agent instructions for each
+role. It chooses among the computer's permitted coding agents, models and
+efforts. If a required option is unavailable, it uses an authorized fallback
+or reports what is blocked. An older computer may offer only its defaults.
+When a computer owner has configured several signed-in CLI profiles for a
+provider, the computer selects among those that offer the requested model and
+effort. It reports whether it found one eligible connection, compared remaining
+allowance, or could establish no ranking. The ticket receives no account names
+or balances. A follow-up uses the connection pinned at start.
+
+A ticket holds at most one implementing session and, once its pull request is
+open, one independent review session (`role: "reviewer"`) per computer. Both
+sessions may use the same provider and model. The reviewer gets the pull request
+from the work record and sends its findings back to the
 implementing session. Session tools without a `sessionId` act on the
 implementing session unless they name the reviewer, so a call never guesses
 between the two (`worker/src/run/ticket-work-coding-sessions.ts`).
@@ -155,6 +166,56 @@ A coding session ending a turn, failing, being interrupted or closing wakes its
 ticket. Reports without session information do not imply that sessions closed.
 Reminders remain one per work record and can be cancelled by a board editor.
 Ordinary thread serialization, access revocation and execution budgets remain.
+
+## Completion after a GitHub merge
+
+A team opts native GitHub ticket work into CTO delivery by publishing its
+reviewer in the agent's AGENTS.md identity document. For example, add
+one line reading `Delivery reviewer: codex gpt-6.2-sol`. Run admission
+records the policy on the work. A later missing or malformed declaration keeps
+the gate in place. Other agents keep their ordinary board workflow.
+The CTO moves the ticket to Review and starts a
+separate reviewer session on the connected computer. Its provider must confirm
+a successful turn with that model. The reviewer checks the current head and
+all outstanding findings, then returns the requested verdict in its own session.
+A new finding, a replacement review, a changed head or a new source grant
+withdraws the earlier approval. The CTO can send a fix back for re-review.
+
+While the PR is open, the CTO calls `coding_session_wait` with role `reviewer`
+and delivery `authorize_merge`. Nessie checks the repository ID, main target,
+head, ticket link and main's required status checks through the project's
+connected GitHub account. Each required check needs a successful run on that
+head from its configured GitHub App. For a name-only requirement Nessie
+accepts the GitHub Actions app. An unreadable policy or check leaves the
+ticket in Review.
+
+The requester can comment `Hold merge` on the native ticket, even when the
+computer is offline. The CTO can also record a hold using `coding_session_review`
+with delivery `hold`. A hold withdraws prior authorization and blocks board
+moves to Done. To release it while the PR is open, the requester posts the
+exact `Release merge hold` command the tool provides. A merge before
+authorization stays in Review. On work outside CTO delivery, the requester
+who placed a hold can lift it with the ticket comment `Release merge hold`.
+
+After authorization, Nessie reads the open PR again. That observation establishes
+ordering when GitHub reports the merge in the same second. After a GitHub
+reconnect, the CTO requests a fresh review and checks the merge with the current
+grant. Done references the original pre-merge authorization in the audit chain,
+including its GitHub grant and check results. A changed head, active hold or
+unresolved finding keeps the ticket in Review.
+
+The connected repository's regular sync rediscovers recorded PRs under the current grant after the originating
+run stops. Its first confirmed merge schedules a durable wake on the existing work.
+The agent decides when to call `coding_session_wait` with delivery `done`.
+Nessie rechecks the independent verdict, merge, hold and board access. The
+board move records the responsible agent and run. Its audit records the
+repository ID, pull request, target, reviewed head, reviewer session and
+turn, authorizing run, actual GitHub merger and merge commit. The move
+and eligible requester's conversation message commit together.
+
+Reassigning or archiving the ticket, disabling the trigger, losing access or
+disconnecting the repository takes effect before completion. Provider-managed
+tickets and columns keep their provider's workflow.
 
 ## Upgrade and retained records
 

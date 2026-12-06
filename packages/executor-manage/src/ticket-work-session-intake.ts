@@ -1,5 +1,5 @@
 import type { Prisma } from '@prisma/client'
-import { enqueueQueueJob } from '@nessie/db'
+import { enqueueQueueJob, executorLocalMcpObservationIsFresh, TICKET_QUESTION_AWAITING_REPORT } from '@nessie/db'
 import {
   EXECUTOR_CODING_SESSION_REPORT_MAXIMUM,
   EXECUTOR_CODING_SESSIONS_MCP_SERVER_NAME,
@@ -57,7 +57,8 @@ import { forgetTicketWorkSessionsInTransaction } from './ticket-work-session-rel
 
 type WakingStatus = TicketWorkSessionJobPayload['status']
 
-export type TicketWorkSessionWake = { reason?: string; sessionId: string; status: WakingStatus; turn: number }
+export type TicketWorkSessionWake = { questionId?: string; reason?: string; sessionId: string;
+  status: WakingStatus; turn: number }
 
 const IN_PROGRESS: ReadonlySet<string> = new Set(['starting', 'working'])
 
@@ -105,6 +106,9 @@ export const ticketWorkSessionWakes = (input: {
         wakes.push({ sessionId, status: 'closed', turn: lastKnownTurn })
       }
       continue
+    }
+    if (now.status === 'working' && now.ticketQuestionId && was?.ticketQuestionId !== now.ticketQuestionId) {
+      wakes.push({ sessionId, status: 'working', questionId: now.ticketQuestionId, turn: lastKnownTurn })
     }
     if (IN_PROGRESS.has(now.status)) continue
     const baseline = (was ? endedTurnOf(was) : null) ?? input.observed.get(sessionId) ?? 0
@@ -175,9 +179,12 @@ const intakeSessionReport = async (
     select: {
       agentId: true, executorId: true, id: true, lastObservedTurn: true, organizationId: true,
       policyId: true, sessionIds: true,
-      sessionOrigins: true, taskId: true,
+      sessionOrigins: true, taskId: true, triggerId: true,
     },
   })
+  const bridge = input.localMcp.find(entry => entry.server === EXECUTOR_CODING_SESSIONS_MCP_SERVER_NAME)
+  const observedAt = bridge && Date.parse(bridge.observedAt)
+  const freshQuestions = bridge?.available && executorLocalMcpObservationIsFresh(observedAt, input.now)
   const nextComplete = next.length < EXECUTOR_CODING_SESSION_REPORT_MAXIMUM
   let closedAny = false
   for (const record of records) {
@@ -203,10 +210,28 @@ const intakeSessionReport = async (
       observed: numberMap(record.lastObservedTurn),
       previous: own(previous),
     })
+    // A retained report may still show the same request after the old dispatch,
+    // pending kickoff or unstarted run was withdrawn. A fresh probe is the retry
+    // signal even when the original queue job has already completed or died.
+    if (freshQuestions && record.triggerId) {
+      for (const row of own(next)) {
+        if (row.status !== 'working' || !row.ticketQuestionId || row.turn === undefined
+          || wakes.some(wake => wake.sessionId === row.sessionId && wake.questionId === row.ticketQuestionId)) continue
+        const key = `session:${row.sessionId}:${row.turn}:${row.ticketQuestionId}`
+        const delivery = await tx.agentTriggerDelivery.findFirst({
+          where: { triggerId: record.triggerId, dedupeKey: key }, select: { status: true, errorMessage: true },
+        })
+        if (delivery && !(delivery.status === 'skipped' && delivery.errorMessage === TICKET_QUESTION_AWAITING_REPORT)) continue
+        // Keep the historical job and its attempts. Only a finished job yields its key.
+        await tx.queueJob.updateMany({ where: { topic: TICKET_WORK_SESSION_TOPIC, idempotencyKey: key,
+          status: { in: ['dead', 'done'] } }, data: { idempotencyKey: null } })
+        wakes.push({ sessionId: row.sessionId, status: 'working', questionId: row.ticketQuestionId, turn: row.turn })
+      }
+    }
     for (const wake of wakes) {
       const payload: TicketWorkSessionJobPayload = { organizationId: record.organizationId, workId: record.id, ...wake }
       await enqueueQueueJob(tx, {
-        idempotencyKey: `session:${wake.sessionId}:${wake.turn}:${wake.status}`,
+        idempotencyKey: `session:${wake.sessionId}:${wake.turn}:${wake.questionId ?? wake.status}`,
         payload,
         topic: TICKET_WORK_SESSION_TOPIC,
       })

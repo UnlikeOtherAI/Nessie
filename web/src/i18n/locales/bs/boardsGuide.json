@@ -207,7 +207,8 @@
       "Pitajte agenta o radu u istom razgovoru. Sjeća se da je poslao karticu.",
       "Privatni agent govori samo svom vlasniku.",
       "Agent posjeduje tiket dok nije završen. Dok je rad u toku, provjerava ga najmanje jednom na sat.",
-      "Ako rad treba računar, a nijedan nije dostupan agentu, agent na tiketu komentariše šta nedostaje i pokušava ponovo unutar sata."
+      "Ako rad treba računar, a nijedan nije dostupan agentu, agent na tiketu komentariše šta nedostaje i pokušava ponovo unutar sata.",
+      "Ako rad nije počeo i uz obavijest se pojavi dugme za dodjelu, njime dodijelite zadatak agentu."
     ],
     "after": [
       "Programerski rad na vašim računarima, uključujući to koji programski agent se koristi, opisan je u <development>Razvoju</development>."

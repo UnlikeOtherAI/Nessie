@@ -93,7 +93,7 @@
         "Nospiediet <strong>Publicēt</strong>, kad tas ir gatavs citiem, vai paturiet to kā melnrakstu. Nospiediet <strong>Gatavs</strong>, lai pārtrauktu rediģēšanu."
       ],
       "items": [
-        "Sava aģenta sadaļā Dokumenti varat publicēt parastus dokumentus saskaņā ar organizācijas apstiprināšanas noteikumiem.",
+        "Sava aģenta sadaļā Dokumenti varat publicēt parastus dokumentus saskaņā ar organizācijas apstiprināšanas noteikumiem. Sarunā atveriet apstiprināšanas karti, lai redzētu, vai pārskatītā versija ir publicēta. Ja dokuments ir mainīts vai jūsu piekļuve ir beigusies, karte paskaidro, kāpēc publicēšana ir apturēta. Pirms jaunas pārskatīšanas pieprasīšanas pārbaudiet dokumentu un savu piekļuvi.",
         "<strong>Melnraksti.</strong> Dokuments, kas atzīmēts kā <strong>Melnraksts</strong>, vēl nav publicēts. Meklēšana to atrod tikai tad, kad tas ir publicēts.",
         "<strong>Etiķetes.</strong> Ierakstiet etiķetes zem teksta; komats vai atstarpe katru pārvērš par birku, pēc kuras var atrast dokumentus.",
         "<strong>Saites starp dokumentiem.</strong> Ierakstiet <strong>[[</strong> un nosaukuma sākumu, lai saistītu citu dokumentu. Ja tāda vēl nav, Nessie piedāvā to izveidot. Dokuments uzskaita dokumentus, kas uz to saita, zem <strong>Saistīts no</strong>.",

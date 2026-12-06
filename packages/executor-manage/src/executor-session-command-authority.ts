@@ -1,9 +1,12 @@
+import { projectOwningTeamId } from '@nessie/db'
+import { resolveTicketMachineWork } from './executor-ticket-binding.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { z } from 'zod'
-import { ExecutorCodingSessionAuthoritySchema, ExecutorCodingSessionOperationSchema,
+import { ExecutorCodingSessionsFactsSchema, ExecutorCodingSessionAuthoritySchema, ExecutorCodingSessionOperationSchema,
   type AuthorizedActionContext, type ExecutorCodingSessionAuthority,
   type ExecutorManagedSessionEvidence } from '@nessie/schemas'
 import { executorPrivateSessionOwnerScope } from './executor-private-session-owner.js'
+import { ticketWorkSessionOriginsOf } from './ticket-work-session-origins.js'
 import { reviewedCodingSessionsServer } from './executor-coding-session-owner.js'
 import { ExecutorError, EXECUTOR_ERROR_CODES } from './executor-errors.js'
 
@@ -16,7 +19,7 @@ const cursorSchema = z.tuple([z.literal(1), z.string().uuid(), z.string().uuid()
   z.string(), z.string().uuid()])
 const filterSchema = z.object({ provider: z.enum(['claude', 'codex', 'terminal']).optional(),
   search: z.string().min(1).max(200).optional() }).strict()
-const readOperations = new Set(['session_list', 'session_status', 'terminal_read'])
+const readOperations = new Set(['session_list', 'session_status', 'session_question_status', 'terminal_read'])
 
 const bindingFor = (db: Client, bindingId: string) => db.executorBinding.findUnique({ where: { id: bindingId },
   include: { capabilityRevision: true, executor: { include: { organization: { select: { externalOrgId: true } } } } } })
@@ -30,12 +33,35 @@ const evidence = (row: { executorId: string; generationId: string; ownerKey: str
   ownerKey: row.ownerKey, sessionId: row.sessionId, startCommandId: row.commandId, evidenceDigest: row.evidenceDigest,
 })
 
+/** Both signed question operations are restricted to this run's current ticket and its recorded role. */
+const requireTicketQuestionScope = async (db: Client, binding: NonNullable<Awaited<ReturnType<typeof bindingFor>>>,
+  payload: Record<string, unknown>, actor?: AuthorizedActionContext): Promise<void> => {
+  const args = record(payload.args) ? payload.args : {}
+  if (args.tool !== 'session_question_answer' && args.tool !== 'session_question_status') return
+  const target = record(args.arguments) ? args.arguments : {}
+  const descriptor = binding.capabilityRevision.descriptor
+  const facts = ExecutorCodingSessionsFactsSchema.safeParse(record(descriptor) ? descriptor.codingSessions : null)
+  if (!facts.success || !facts.data.ticketQuestions || !binding.ticketWorkId || !actor?.tenant.teamId
+    || typeof target.sessionId !== 'string' || !['implementer', 'reviewer'].includes(String(target.role))) throw denied()
+  // Delivery re-admits the original computer owner. Ticket identity comes from the
+  // binding's kickoff/run and the recorded origin, never a transient actor purpose.
+  const work = await resolveTicketMachineWork(db, binding.runId, binding.ticketWorkId)
+  const owner = record(payload.owner) ? payload.owner : {}
+  if (!work || owner.agentId !== work.agentId || work.organizationId !== actor.tenant.organizationId
+    || await projectOwningTeamId(db, work.projectId) !== actor.tenant.teamId) throw denied()
+  const session = await db.agentTicketWork.findFirst({ where: { id: work.id, sessionIds: { has: target.sessionId } },
+    select: { sessionOrigins: true } })
+  const origin = ticketWorkSessionOriginsOf(session?.sessionOrigins)[target.sessionId]
+  if (origin?.executorId !== binding.executorId || (origin.role ?? 'implementer') !== target.role) throw denied()
+}
+
 /** Creation alone chooses a page. Delivery must validate that original selection without replacing it. */
 export const stampExecutorSessionCommandAuthority = async (
   db: Client, bindingId: string, commandId: string, payload: Record<string, unknown>, actor?: AuthorizedActionContext,
 ): Promise<Record<string, unknown>> => {
   const binding = await bindingFor(db, bindingId)
   if (!codingPayload(binding, payload) || !binding) return payload
+  await requireTicketQuestionScope(db, binding, payload, actor)
   if (payload.codingSessionAuthority !== undefined) throw denied()
   if (binding.executor.organization.externalOrgId === null) return payload
   const owner = actor ? await executorPrivateSessionOwnerScope(db, actor, binding.executorId) : null
@@ -53,7 +79,8 @@ export const stampExecutorSessionCommandAuthority = async (
   let filter: z.infer<typeof filterSchema> = {}
   if (operation.data === 'session_list') {
     const parsed = z.object({ provider: filterSchema.shape.provider, search: filterSchema.shape.search,
-      cursor: z.string().min(1).max(512).optional() }).strict().safeParse(args.arguments)
+      cursor: z.string().min(1).max(512).optional(), managedOnly: z.literal(true).optional(),
+    }).strict().safeParse(args.arguments)
     if (!parsed.success) throw denied()
     filter = filterSchema.parse({ ...(parsed.data.provider ? { provider: parsed.data.provider } : {}),
       ...(parsed.data.search ? { search: parsed.data.search } : {}) })
@@ -103,6 +130,7 @@ export const verifyExecutorSessionCommandAuthority = async (
 ): Promise<ExecutorCodingSessionAuthority | null> => {
   const binding = await bindingFor(db, bindingId)
   if (!codingPayload(binding, payload) || !binding) return null
+  await requireTicketQuestionScope(db, binding, payload, actor)
   if (binding.executor.organization.externalOrgId === null) {
     if (payload.codingSessionAuthority !== undefined) throw denied()
     return null

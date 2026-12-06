@@ -33,6 +33,7 @@ import {
 } from './independent-run-admission.js'
 import { findTicketWorkRunLineage } from './ticket-work-run-lineage.js'
 import { enqueueRunExecution } from './queue.js'
+import { filterPendingTicketQuestions } from './ticket-kickoff-withdrawal.js'
 import { acquireThreadRunLock, findActiveThreadRun, runPrincipalWhere } from './thread-run-claim.js'
 
 export { claimThreadRunOrPend, isThreadRunSlotBusy, lockThreadRunSlot } from './thread-run-claim.js'
@@ -204,9 +205,24 @@ export const drainPendingThreadMessages = async (
         if (standing.length > 0) await settleStalePendingTriggerDeliveries(tx, standing)
         await tx.runThreadPendingMessage.deleteMany({ where: { seq: { in: rejected.map(row => row.seq) } } })
       }
-      pendings = candidates.filter(row => admissions.has(row.seq))
+      pendings = []
+      let withdrewAny = false
+      for (const pending of candidates.filter(row => admissions.has(row.seq))) {
+        const update = await filterPendingTicketQuestions(tx, pending)
+        if (update === null) {
+          withdrewAny = true
+          continue
+        }
+        if (update) {
+          pending.message.content = update.content
+          // The database write contains only serializable ticket kickoff fields.
+          pending.message.metadata = update.metadata as Prisma.JsonObject
+          if (update.triggerDeliveryId !== undefined) pending.triggerDeliveryId = update.triggerDeliveryId
+        }
+        pendings.push(pending)
+      }
+      if (pendings.length === 0 && rejected.length === 0 && !withdrewAny) return null
     } while (pendings.length === 0)
-
     const firstAloneIndex = pendings.findIndex((pending) => {
       const purpose = AuthorizedActionContextSchema.parse(pending.actorContext).actionContext.purpose
       // A delivery keeps its own kickoff and authority. A parent run or credit

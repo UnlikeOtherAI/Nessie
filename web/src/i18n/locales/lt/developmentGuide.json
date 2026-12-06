@@ -19,7 +19,8 @@
       "Įdiekite <strong>Nessie Computer</strong> Mac, PC ar Linux mašinoje, kurioje darbas turi vykti, ir prijunkite ją prie savo komandos. <setup>Nustatymo vadovas</setup> nuosekliai aprašo tai.",
       "Tame kompiuteryje įdiekite ir prisijunkite prie kodavimo asistentų, kuriuos norite, kad agentai naudotų — Claude Code, Codex ar bet kurio kito komandinės eilutės įrankio —, su ta pačia paskyra, kuria veikia Nessie Computer. macOS ir Linux sistemose terminalo sesijoms reikia ir tmux.",
       "Tame kompiuteryje Nessie Computer atidarykite <strong>Prieiga</strong> ir pridėkite projekto aplanką skiltyje <strong>Aplankai</strong>. Claude Code, Codex ir T3 Code gali veikti iš karto; bet kuri kita programa kompiuteryje pirmiausia klausia jūsų.",
-      "Turėkite projektą su lenta darbui. Bet kuris projekto narys gali keisti jos nustatymus."
+      "Turėkite projektą su lenta darbui. Bet kuris projekto narys gali keisti jos nustatymus.",
+      "Konfigūruodami programavimo sesijas nenurodykite sesijų skaičiaus ar vieno ėjimo trukmės, jei nenorite jų riboti. Anksčiau patvirtinti apribojimai galioja tol, kol iš naujo pritaikysite konfigūraciją."
     ]
   },
   "repositories": {
@@ -50,15 +51,17 @@
     "rules": "Naujas darbas prasideda tik tada, kai žmogus priskiria užduotį arba perkelia ją į paėmimo stulpelį. Užduotys, kurias agentas pats sukuria ar perkelia, darbo nepradeda, todėl CTO parašytas planas laukia jūsų. Perkėlus užduotį į Atlikta — arba į galutinį stulpelį, kurį nurodo darbo eiga —, darbas baigiasi. Darbo eigą taip pat galite nustatyti iš agento puslapio: <strong>Tvarkaraštis → Naujas paleidiklis → Užduoties pokytis</strong>.",
     "computers": "Konkrečiai mašinai ar išsiregistruotai saugyklai nurodykite abi vietas biliete arba pokalbyje su CTO. Pasirinkite kompiuterį, kuris yra prisijungęs, pasiekiamas agentui ir turi saugyklą leidžiamuose aplankuose. Jei jis neprisijungęs, palaukite, kol vėl prisijungs, arba naudokite kitą kompiuterį, turintį prieigą prie tos pačios saugyklos.",
     "choice": "Agentas pats pasirenka kodavimo agentą: Claude Code arba Codex iš tų, kuriuos siūlo kompiuteris, pagal tai, kas tinka darbui. Jei vienas iš jų atsijungęs, veikia klaidingai ar yra įstrigęs, jis be klausimo persijungia į kitą. Taip pat jis pasirenka modelį ir mąstymo pastangas iš tų, kuriuos leidžia kompiuterio savininkas. Šiam pasirinkimui reikia naujausio Nessie Computer; senesnės versijos naudoja kompiuteryje nustatytą modelį.",
-    "review": "Kai pull request atidarytas, agentas gali pradėti antrą seansą jam peržiūrėti, pageidautina su kitu kodavimo agentu ar kitu modeliu. Tikri radiniai grąžinami į pirmąjį seansą.",
+    "review": "Kai pull request atidarytas, agentas gali pradėti antrą seansą jam peržiūrėti, pageidautina su kitu kodavimo agentu ar kitu modeliu. Tikri radiniai grąžinami į pirmąjį seansą. Prijunkite „GitHub“ repozitoriją prie projekto ir į pull request aprašą įrašykite tikslią užduoties nuorodą. Agentas leidžia sujungti patikrintą versiją su main. Kai „GitHub“ patvirtina sujungimą, agentas nusprendžia, kada užbaigti užduotį ir pranešti jos užsakovui. Gavus nurodymą palaukti arba likus neišspręstų pastabų, užduotis lieka peržiūroje. Nurodykite tikrintoją faile AGENTS.md (<strong>Delivery reviewer: codex gpt-6.2-sol</strong>). Norėdami pristabdyti užbaigimą, prie užduoties pridėkite komentarą „Hold merge“. Įjungus patikras konkrečiai užduočiai, jos galioja ir pakeitus AGENTS.md. Kitose užduotyse prašymą pateikęs asmuo gali atšaukti savo nustatytą sustabdymą komentaru „Release merge hold“.",
     "missing": "Jei nė vienas iš kompiuterių, kuriuos agentas gali naudoti, nėra prisijungęs ir patvirtintas savininko arba užduoties kompiuteris jam nesiūlo kodavimo seansų, agentas užduotyje nurodo, ko trūksta, ir bando dar kartą per valandą."
   },
   "dev": {
     "title": "Raskite seansą ir peržiūrėkite jo rezultatus",
     "intro": "Skiltyje <strong>Administravimas → Kompiuteriai</strong> atidarykite <strong>Kompiuterių seansai</strong>, kad peržiūrėtumėte kelis kompiuterius, arba pasirinkite kompiuterį ir atidarykite jo skirtuką <strong>Seansai</strong>. Atidarykite savo seansą arba su jumis bendrinamą seansą, kad perskaitytumėte jo žinutes ir praneštus įrankių rezultatus, arba pamatytumėte terminalo seanso tiesioginį ekraną.",
     "first": "Jei turite prieigą prie <strong>Dev</strong> peržiūros, seansus galite rasti ir ten. Norėdami susiaurinti sąrašą iki vienos mašinos, pasirinkite ją skiltyje <strong>Kompiuteriai</strong> ir atidarykite <strong>Kompiuterių seansai</strong>.",
+    "grouping": "Skiltyje <strong>Dev</strong> grupėje <strong>Working</strong> rodomos vykdomos arba atsakymo laukiančios sesijos. Norėdami grįžti prie ankstesnės sesijos, išskleiskite <strong>Settled</strong>.",
     "sections": "Naudokite <strong>Visi</strong>, kad matytumėte praneštus seansus pagal šaltinį, arba pasirinkite <strong>Codex</strong> ar <strong>Claude</strong>, kad susiaurintumėte sąrašą. Jei rodoma, naudokite <strong>Įkelti daugiau seansų</strong>. Senesnių pokalbių gali trūkti, jei kompiuteris dar nepranešė apie juos.",
-    "rollout": "Jei <strong>T3</strong> sako, kad istorija nepasiekiama, Nessie neturi jums rodyti leidžiamos T3 istorijos. Perjunkite į <strong>Visi</strong>, kad pamatytumėte kitus praneštus seansus."
+    "rollout": "Jei <strong>T3</strong> sako, kad istorija nepasiekiama, Nessie neturi jums rodyti leidžiamos T3 istorijos. Perjunkite į <strong>Visi</strong>, kad pamatytumėte kitus praneštus seansus.",
+    "transcript": "Atidarykite seansą skiltyje <strong>Dev</strong> žiniatinklyje arba „iPhone“. Atnaujinti kompiuteriai realiuoju laiku rodo pranešimus, įrankių veiklą ir failų pakeitimus. „Nessie“ saugo praneštus įvykius 30 dienų. Kompiuterį prijungęs asmuo gali išsiųsti papildomą žinutę arba nutraukti vykdomą veiksmą. Žmonės, kuriems suteikta prieiga, gali skaityti seansą."
   },
   "start": {
     "title": "Pradėkite Codex sesiją patys",
@@ -66,16 +69,17 @@
     "steps": [
       "Atidarykite <strong>Dev</strong> ir skiltyje <strong>Kompiuteriai</strong> pasirinkite mašiną, kurioje yra išsiregistruota saugykla.",
       "Viršuje paspauskite <strong>Nauja sesija</strong>.",
+      "Jei kompiuteryje rodomi modeliai, naujos sesijos lange pasirinkite modelį ir samprotavimo lygį. Parinktys priklauso nuo prisijungtos paskyros ir prieigos nustatymų.",
       "Pasirinkite <strong>Aplanką</strong> — aplankus, kuriuos pridėjote Nessie Computer skiltyje <strong>Prieiga</strong> —, ir, jei darbas yra giliau jame, <strong>Poaplankį</strong>, pavyzdžiui <code>apps/web</code>.",
       "Aprašykite užduotį skiltyje <strong>Ką turėtų padaryti Codex?</strong> ir paspauskite <strong>Pradėti</strong>.",
       "Dialogas rodo <strong>Pradedamas Codex …</strong>, tada atidaro sesiją. Siųskite tęsinius, paspauskite <strong>Pertraukti</strong>, kad sustabdytumėte posūkį, ir <strong>Uždaryti</strong>, kad užbaigtumėte, kaip ir bet kurioje sesijoje."
     ],
     "assistant": "Pasirinkite Asmeninio asistento modelį skiltyje <strong>Nustatymai → Modelis</strong>. Jei modelis veikia vietiniame priegloboje, patikrinkite, ar priegloba prisijungusi. Paleidimo dialogas naudoja Codex pasirinktame kompiuteryje. Jei paleidimui reikia patvirtinimo arba Nessie negali nustatyti, ar Codex pradėjo veikti, pasirinkite <strong>Atidaryti pokalbį</strong> ir prieš paleisdami dar kartą patikrinkite asistento atsakymą.",
-    "before": "Leiskite savo Asmeniniam asistentui kompiuteryje veikti skiltyje <strong>Agentai</strong>. Jei <strong>Naujas seansas</strong> nepasiekiamas, vadovaukitės kompiuterio puslapyje pateiktu pranešimu. Vėl prijunkite neprisijungusį kompiuterį, tęskite pristabdytą kompiuterį Nessie Computer arba pridėkite leidžiamą aplanką, jei jo trūksta. Jei paleidimo užklausa nepasiekė Nessie ir dialoge siūloma <strong>Bandyti dar kartą</strong>, naudokite tai tai pačiai užklausai pakartoti."
+    "before": "Leiskite savo Asmeniniam asistentui kompiuteryje veikti skiltyje <strong>Agentai</strong>. Jei <strong>Naujas seansas</strong> nepasiekiamas, vadovaukitės kompiuterio puslapyje pateiktu pranešimu. Vėl prijunkite neprisijungusį kompiuterį, tęskite pristabdytą kompiuterį Nessie Computer arba pridėkite leidžiamą aplanką, jei jo trūksta. Jei paleidimo užklausa nepasiekė Nessie ir dialoge siūloma <strong>Bandyti dar kartą</strong>, naudokite tai tai pačiai užklausai pakartoti. Jei kompiuteris negali atidaryti aplanko, pataisykite poaplankį arba pasirinkite kitą aplanką ir iš naujo paleiskite seansą."
   },
   "answer": {
     "title": "Atsakykite į tai, ko klausia sesija",
-    "intro": "Kodavimo asistentai sustoja ir klausia prieš vykdydami komandą, keisdami failus, naudodami įrankį, laukdami atsakymo ar reikalaudami rakto. Kiekvienas klausimas yra kortelė sesijos pokalbio pabaigoje.",
+    "intro": "Kodavimo asistentai sustoja ir klausia prieš vykdydami komandą, keisdami failus, naudodami įrankį, laukdami atsakymo ar reikalaudami rakto. Kiekvienas klausimas yra kortelė sesijos pokalbio pabaigoje. Jei kompiuterio savininkas įjungia ticketQuestions, užduoties agentas gali atsakyti į techninius klausimus savo programavimo seanse. Prašymai suteikti leidimus ar slaptus duomenis ir toliau siunčiami savininkui.",
     "steps": [
       "Atidarykite seansą, pažymėtą <strong>Reikia patvirtinimo</strong>, <strong>Yra klausimas</strong> arba <strong>Prašo paslapties</strong>.",
       "Perskaitykite kortelę: tikslią komandą ir aplanką, failus su <strong>Rodyti pakeitimus</strong>, ar klausimą.",

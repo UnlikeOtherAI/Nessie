@@ -254,11 +254,11 @@ if (inactiveRule) {
 let reminderCancelled = false
 const ticketWorkFor = (state: string | null) => delegatedFixture?.work
   ?? ticketWorkForState(state, AGENT, { reminderCancelled })
-const cardWork = delegatedFixture?.card ?? (WORK_STATE && WORK_STATE !== 'skipped' && !inactiveRule
-  ? (() => {
-      const record = ticketWorkFor(WORK_STATE).records[0]!
-      return { agentId: AGENT, agentName: 'Perf agent', stateReason: record.stateReason, status: record.status, taskId: TASK }
-    })()
+const cardRecord = WORK_STATE && WORK_STATE !== 'skipped' && !inactiveRule
+  ? ticketWorkFor(WORK_STATE).records[0]
+  : undefined
+const cardWork = delegatedFixture?.card ?? (cardRecord
+  ? { agentId: AGENT, agentName: 'Perf agent', stateReason: cardRecord.stateReason, status: cardRecord.status, taskId: TASK }
   : null)
 
 const calls: { body?: unknown; method: string; path: string }[] = []
@@ -325,6 +325,10 @@ const now = () => new Date().toISOString()
 const mutate = (method: string) => async (path: string, body?: Record<string, unknown>) => {
   calls.push({ body, method, path })
   const route = new URL(path, location.origin).pathname
+  if (method === 'POST' && route === `/api/tasks/${TASK}/assign` && params.has('assignFailOnce')) {
+    params.delete('assignFailOnce')
+    throw new ApiClientError('Assignment unavailable', 'INTERNAL', 503)
+  }
   if (method === 'POST' && documentsFixture.handlesMutation(route)) return documentsFixture.mutate(route, body)
   if (documentLinksFixture.handles(route)) return documentLinksFixture.mutate(method, route, body)
   if (checklistFixture.handles(route)) return checklistFixture.mutate(method, route, body)

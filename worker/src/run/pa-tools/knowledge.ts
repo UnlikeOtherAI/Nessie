@@ -15,7 +15,7 @@ import {
   type SpaceViewer,
 } from '@nessie/knowledge'
 import { attributionFromActorContext, type DisclosureViewer } from '@nessie/runtime'
-import { DIRECT_DOCUMENT_READ_MAX_BYTES, type DocumentReadInput } from '@nessie/schemas'
+import { DIRECT_DOCUMENT_READ_MAX_BYTES, EMBEDDING_DIMENSIONS, type DocumentReadInput } from '@nessie/schemas'
 import { readPreparedDocument, requestsDocumentSections } from './document-sections.js'
 import { postReferenceList } from './reference-list.js'
 import { buildWorkerKnowledgeOrigin } from './knowledge-provider.js'
@@ -91,23 +91,28 @@ export const clampKbSearchLimit = (value: unknown): number => {
   return Math.min(Math.max(Math.trunc(parsed), 1), MAX_KB_SEARCH_LIMIT)
 }
 
-// Best-effort query embedding for the hybrid search's semantic channel. A
-// missing model client (not every runtime context carries one) or a failed
-// embed call degrades kb_search to lexical-only search rather than failing
-// the tool call outright — never blocks the agent from searching.
+// Lexical search remains available when the provider cannot supply a usable embedding.
 const resolveQueryEmbedding = async (
   context: BuiltinToolRuntimeContext,
   query: string,
 ): Promise<number[] | null> => {
   if (!context.modelClient) return null
   try {
-    return await context.modelClient.embed(query, {
+    const embedding = await context.modelClient.embed(query, {
       usage: attributionFromActorContext(context.actorContext, {
         agentId: context.agentId,
         agentKind: context.agentKind,
         runId: context.run.id,
       }),
     })
+    if (!Array.isArray(embedding) || embedding.length !== EMBEDDING_DIMENSIONS) return null
+    // pgvector stores float32 values. An unusable query must leave lexical search available.
+    for (const value of embedding) {
+      if (!Number.isFinite(value)) return null
+      const float = Math.fround(value)
+      if (!Number.isFinite(float) || (float === 0 && value !== 0)) return null
+    }
+    return embedding.some(value => value !== 0) ? embedding : null
   } catch (error) {
     console.warn('kb_search: query embedding failed, degrading to lexical-only', error)
     return null

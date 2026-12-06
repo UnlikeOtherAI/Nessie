@@ -93,7 +93,7 @@
         "Press <strong>Publish</strong> when it is ready for others, or keep it as a draft. Press <strong>Done</strong> to stop editing."
       ],
       "items": [
-        "You can publish regular documents from the Documents area of an agent you own, subject to your organisation’s approval rules.",
+        "You can publish regular documents from the Documents area of an agent you own, subject to your organisation’s approval rules. In the conversation, open the approval card to see whether the reviewed version was published. If the document changed or your access ended, the card explains why publication stopped. Check the document and your access before asking for a fresh review.",
         "<strong>Drafts.</strong> A document marked <strong>Draft</strong> is not published yet. Search finds it only once it is.",
         "<strong>Labels.</strong> Type labels under the text; a comma or space turns each into a tag you can find documents by.",
         "<strong>Links between documents.</strong> Type <strong>[[</strong> and the start of a title to link another document. If it does not exist yet, Nessie offers to create it. A document lists the documents that link to it under <strong>Linked from</strong>.",

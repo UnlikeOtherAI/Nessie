@@ -207,7 +207,8 @@
       "Jautājiet aģentam par darbu tajā pašā sarunā. Tas atceras, ka nosūtīja kartīti.",
       "Privāts aģents stāsta tikai savam īpašniekam.",
       "Aģents ir atbildīgs par uzdevumu līdz tā pabeigšanai. Kamēr darbs ir aktīvs, tas to pārbauda vismaz reizi stundā.",
-      "Ja darbam nepieciešams dators un aģentam nav pieejams neviens, tas uzdevumā komentē, kas trūkst, un mēģina vēlreiz stundas laikā."
+      "Ja darbam nepieciešams dators un aģentam nav pieejams neviens, tas uzdevumā komentē, kas trūkst, un mēģina vēlreiz stundas laikā.",
+      "Ja darbs nav sācies un pie paziņojuma ir piešķiršanas poga, izmantojiet to, lai piešķirtu uzdevumu aģentam."
     ],
     "after": [
       "Kodēšanas darbs jūsu datoros, tostarp tas, kuru kodēšanas aģentu tas izmanto, aprakstīts sadaļā <development>Izstrāde</development>."

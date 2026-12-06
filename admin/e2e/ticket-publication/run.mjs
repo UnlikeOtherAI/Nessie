@@ -89,6 +89,33 @@ try {
     await page.waitForFunction(() => window.__ticketPublication.posts.length === 1)
     assert.equal(await page.getByRole('dialog').count(), 0)
     assert.deepEqual(await page.evaluate(() => window.__ticketPublication.posts), [{ resolution: 'approved' }])
+    for (const [decision, result] of [
+      ['changed', 'The document changed or moved. This approval published nothing. Any earlier published version was kept.'],
+      ['denied', 'Publishing access changed. This approval published nothing. Any earlier published version was kept.'],
+      ['review_required', 'Check the document and request a fresh review.'],
+      ['published', 'The reviewed version was published.'],
+      ['ordinary', 'Action approved'],
+    ]) {
+      const fixture = new URL(page.url())
+      fixture.search = new URLSearchParams({ decision, holdRead: '1' }).toString()
+      await page.goto(fixture.href)
+      const card = page.getByTestId('approval-gate')
+      await card.getByRole('button', { name: 'Approve', exact: true }).click()
+      // GET is deliberately held. The resolve response itself must settle the card.
+      await card.getByText(result, { exact: true }).waitFor()
+      assert.equal(await card.getByRole('button', { name: 'Approve', exact: true }).count(), 0)
+      assert.equal(await card.getByText('Needs your approval', { exact: true }).count(), 0)
+      if (decision === 'review_required') await card.getByText('Expired', { exact: true }).waitFor()
+      assert.deepEqual(await page.evaluate(() => window.__ticketPublication.posts), [{ resolution: 'approved' }])
+      await page.evaluate(() => window.__ticketPublication.releaseRead())
+    }
+    const history = new URL(page.url())
+    history.search = '?decision=unknown'
+    await page.goto(history.href)
+    const historicalCard = page.getByTestId('approval-gate')
+    await historicalCard.getByText('The record does not show whether this version was published.', { exact: true }).waitFor()
+    assert.equal(await historicalCard.getByRole('button', { name: 'Approve', exact: true }).count(), 0)
+    assert.deepEqual(await page.evaluate(() => window.__ticketPublication.posts), [])
     await context.close()
     console.log(`${width}: exact preview, loaded screenshot gate, closed draft, private verification status passed`)
   }

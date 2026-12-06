@@ -19,7 +19,8 @@
       "Instale o <strong>Nessie Computer</strong> no Mac, PC ou máquina Linux onde o trabalho deve correr, e ligue-o à sua equipa. O <setup>guia de configuração</setup> percorre o processo.",
       "Instale e inicie sessão nos assistentes de programação que quer que os agentes usem — Claude Code, Codex ou qualquer outra ferramenta de linha de comandos — nesse computador, na mesma conta com que o Nessie Computer é executado. Em macOS e Linux, as sessões de terminal também precisam do tmux.",
       "No Nessie Computer desse computador, abra <strong>Acesso</strong> e acrescente a pasta do projeto em <strong>Pastas</strong>. O Claude Code, o Codex e o T3 Code podem executar-se de imediato; qualquer outro programa pergunta-lhe primeiro, no computador.",
-      "Tenha um projeto com um quadro para o trabalho. Qualquer membro do projeto pode alterar as definições do quadro."
+      "Tenha um projeto com um quadro para o trabalho. Qualquer membro do projeto pode alterar as definições do quadro.",
+      "Ao configurar as sessões de programação, omita o número de sessões ou a duração de um turno se não quiser impor esse limite. As configurações anteriores mantêm os limites aprovados até serem aplicadas novamente."
     ]
   },
   "repositories": {
@@ -50,15 +51,17 @@
     "rules": "Um novo trabalho só começa quando uma pessoa atribui um ticket ou o move para uma coluna de início. Os tickets que um agente cria ou move por si próprio não iniciam trabalho, por isso um plano que o CTO escreve aguarda por si. Mover o ticket para Concluído — ou para a coluna final que o fluxo de trabalho indica — termina o trabalho. Também pode configurar um fluxo de trabalho a partir da página do agente: <strong>Agendamento → Novo gatilho → Alteração de ticket</strong>.",
     "computers": "Para uma máquina ou checkout específico, informe ambos no ticket ou na conversa com o CTO. Escolha um computador que esteja online, disponível para o agente e tenha o checkout em suas pastas permitidas. Se estiver offline, espere a reconexão ou use outro computador com acesso ao mesmo repositório.",
     "choice": "O próprio agente escolhe o agente de programação: Claude Code ou Codex, entre os que o computador oferece, o que melhor se adequar ao trabalho. Se um estiver com a sessão terminada, com falhas ou bloqueado, muda para o outro sem perguntar. Também escolhe o modelo e o esforço de raciocínio entre os que o proprietário do computador permite. Esta escolha exige a versão mais recente do Nessie Computer; as versões anteriores usam o modelo definido no computador.",
-    "review": "Quando o pull request estiver aberto, o agente pode iniciar uma segunda sessão para o rever, de preferência com o outro agente de programação ou com outro modelo. Os problemas reais voltam para a primeira sessão.",
+    "review": "Quando o pull request estiver aberto, o agente pode iniciar uma segunda sessão para o rever, de preferência com o outro agente de programação ou com outro modelo. Os problemas reais voltam para a primeira sessão. Ligue o repositório GitHub ao projeto e inclua a ligação exata do ticket na descrição do pull request. O agente autoriza a integração da revisão analisada em main. Depois de o GitHub confirmar a integração, o agente decide quando concluir o pedido e avisar quem o fez. Se for preciso aguardar ou houver observações por resolver, o pedido continua em revisão. Indique o revisor em AGENTS.md (<strong>Delivery reviewer: codex gpt-6.2-sol</strong>). Para suspender a entrega, adicione o comentário «Hold merge» ao pedido. Uma vez ativadas num ticket, as verificações mantêm-se mesmo que o AGENTS.md mude. Nos outros tickets, quem pediu a suspensão pode levantá-la com o comentário «Release merge hold».",
     "missing": "Se nenhum dos computadores que o agente pode usar estiver online e confirmado pelo proprietário, ou se o computador do ticket não lhe oferecer sessões de programação, o agente indica no ticket o que falta e tenta de novo dentro de uma hora."
   },
   "dev": {
     "title": "Encontre uma sessão e veja seus resultados",
     "intro": "Em <strong>Administração → Computadores</strong>, abra <strong>Sessões de computador</strong> para consultar vários computadores ou escolha um computador e abra a aba <strong>Sessões</strong>. Abra sua própria sessão ou uma compartilhada com você para ler as mensagens e os resultados de ferramentas relatados, ou veja a tela ao vivo de uma sessão de terminal.",
     "first": "Se você tiver acesso à prévia <strong>Dev</strong>, também poderá encontrar sessões lá. Para restringir a lista a uma máquina, selecione-a em <strong>Computadores</strong> e abra <strong>Sessões de computador</strong>.",
+    "grouping": "Em <strong>Dev</strong>, <strong>Working</strong> mostra as sessões em curso ou à espera de uma resposta. Expanda <strong>Settled</strong> para voltar a uma sessão anterior.",
     "sections": "Use <strong>Todas</strong> para ver sessões relatadas por origem ou selecione <strong>Codex</strong> ou <strong>Claude</strong> para restringir a lista. Use <strong>Carregar mais sessões</strong> se aparecer. Conversas mais antigas podem estar ausentes se o computador ainda não as tiver relatado.",
-    "rollout": "Se o <strong>T3</strong> disser que o histórico não está disponível, o Nessie não tem histórico autorizado do T3 para mostrar ali. Mude para <strong>Todas</strong> para ver outras sessões relatadas."
+    "rollout": "Se o <strong>T3</strong> disser que o histórico não está disponível, o Nessie não tem histórico autorizado do T3 para mostrar ali. Mude para <strong>Todas</strong> para ver outras sessões relatadas.",
+    "transcript": "Abra uma sessão em <strong>Dev</strong> na web ou no iPhone. Os computadores atualizados mostram mensagens, atividade das ferramentas e alterações nos ficheiros em tempo real. A Nessie guarda os eventos comunicados durante 30 dias. Quem ligou o computador pode enviar outra mensagem ou interromper o turno. As pessoas com acesso partilhado podem acompanhar a sessão."
   },
   "start": {
     "title": "Iniciar você mesmo uma sessão de Codex",
@@ -66,16 +69,17 @@
     "steps": [
       "Abra <strong>Dev</strong> e escolha a máquina com o checkout em <strong>Computadores</strong>.",
       "Carregue em <strong>Nova sessão</strong> no topo da página.",
+      "Se o computador mostrar modelos, escolha o modelo e o nível de raciocínio na janela da nova sessão. As opções dependem da conta com sessão iniciada e das definições de acesso.",
       "Escolha uma <strong>Pasta</strong> — as pastas que acrescentou em <strong>Acesso</strong> no Nessie Computer — e, se o trabalho estiver mais dentro dela, uma <strong>Subpasta</strong> como <code>apps/web</code>.",
       "Descreva a tarefa em <strong>O que deve o Codex fazer?</strong> e carregue em <strong>Iniciar</strong>.",
       "A janela mostra <strong>A iniciar o Codex em …</strong> e depois abre a sessão. Envie seguimentos, carregue em <strong>Interromper</strong> para parar uma intervenção, e em <strong>Fechar</strong> para terminar, como em qualquer sessão."
     ],
     "assistant": "Escolha o modelo do Assistente pessoal em <strong>Configurações → Modelo</strong> dele. Se esse modelo for executado em um host local, verifique se o host está online. A caixa de diálogo de início usa o Codex no computador selecionado. Se o início precisar de aprovação ou o Nessie não puder dizer se o Codex foi iniciado, selecione <strong>Abrir a conversa</strong> e confira a resposta do assistente antes de iniciar novamente.",
-    "before": "Permita o uso do seu Assistente pessoal no computador em <strong>Agentes</strong>. Se <strong>Nova sessão</strong> estiver indisponível, siga a mensagem na página do computador. Coloque um computador offline novamente online, retome um computador pausado no Nessie Computer ou adicione uma pasta permitida se ela estiver ausente. Se a solicitação de início não tiver chegado ao Nessie e a caixa de diálogo oferecer <strong>Tentar novamente</strong>, use-a para repetir a mesma solicitação."
+    "before": "Permita o uso do seu Assistente pessoal no computador em <strong>Agentes</strong>. Se <strong>Nova sessão</strong> estiver indisponível, siga a mensagem na página do computador. Coloque um computador offline novamente online, retome um computador pausado no Nessie Computer ou adicione uma pasta permitida se ela estiver ausente. Se a solicitação de início não tiver chegado ao Nessie e a caixa de diálogo oferecer <strong>Tentar novamente</strong>, use-a para repetir a mesma solicitação. Se o computador não conseguir abrir a pasta, corrija a subpasta ou escolha outra pasta e inicie a sessão novamente."
   },
   "answer": {
     "title": "Responda ao que uma sessão pede",
-    "intro": "Os assistentes de programação param para perguntar antes de executar um comando, alterar ficheiros, usar uma ferramenta, precisar de uma resposta ou de uma chave. Cada pergunta é um cartão no fim da conversa da sessão.",
+    "intro": "Os assistentes de programação param para perguntar antes de executar um comando, alterar ficheiros, usar uma ferramenta, precisar de uma resposta ou de uma chave. Cada pergunta é um cartão no fim da conversa da sessão. Se o proprietário do computador ativar ticketQuestions, o agente do ticket pode responder a perguntas técnicas na sua própria sessão de programação. Os pedidos de permissões e de dados secretos continuam a ser enviados ao proprietário.",
     "steps": [
       "Abra a sessão marcada como <strong>Precisa de aprovação</strong>, <strong>Tem uma pergunta</strong> ou <strong>Solicita um segredo</strong>.",
       "Leia o cartão: o comando exato e a pasta, os ficheiros com <strong>Mostrar as alterações</strong>, ou a pergunta.",

@@ -1,5 +1,5 @@
 import {
-  ExecutorSessionActionStatusSchema, ExecutorSessionViewResponseSchema,
+  ExecutorSessionActionStatusSchema, ExecutorSessionViewResponseSchema, ExecutorTranscriptPageSchema,
   type ExecutorSessionActionBody,
 } from '@nessie/schemas'
 import type { ApiClient } from '../../lib/api-client'
@@ -11,6 +11,7 @@ export const createExecutorSessionTransport = (
   const base = `/api/executors/${encodeURIComponent(executorId)}/coding-sessions/${encodeURIComponent(sessionId)}`
   return {
     view: () => api.get(`${base}/view?conversation=1`, ExecutorSessionViewResponseSchema),
+    transcript: (after: number) => api.get(`${base}/transcript?after=${after}`, ExecutorTranscriptPageSchema),
     submit: (body: ExecutorSessionActionBody) => api.post(
       `${base}/actions`, body, undefined, ExecutorSessionActionStatusSchema,
     ),

@@ -9,6 +9,7 @@ import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { runChecklistProofs } from './checklist-run.mjs'
 import { runDetailsProofs } from './details-run.mjs'
 import { runEpicProofs } from './epics-run.mjs'
+import { runPickupProofs } from './pickup-run.mjs'
 import { runTypeProofs } from './types-run.mjs'
 
 /**
@@ -32,6 +33,7 @@ import { runTypeProofs } from './types-run.mjs'
 const SHOTS = process.env.NESSIE_TASK_DIALOG_ARTIFACTS_DIR ?? resolve(REPO_ROOT, 'e2e/screenshots/task-dialog')
 const captureBaseline = process.argv.includes('--before')
 const validationOnly = process.argv.includes('--validation-only')
+const pickupOnly = process.argv.includes('--pickup-only')
 const inactiveRulesOnly = process.argv.includes('--inactive-rules-only')
 const shot = (name) => resolve(SHOTS, name)
 
@@ -147,8 +149,20 @@ const routeBytes = async (context) => {
 
 const open = async (context, query) => {
   const page = await context.newPage()
-  await page.goto(`${ADMIN_URL}/e2e/task-dialog/index.html?${query}`)
-  await page.locator('[data-ready="true"]').waitFor()
+  // Vite compiles the fixture's imports on the first visit to a cold worker.
+  // The readiness marker appears only after the fixture mounts.
+  const timeout = 120_000
+  const ready = async () => {
+    await page.goto(`${ADMIN_URL}/e2e/task-dialog/index.html?${query}`, { timeout, waitUntil: 'commit' })
+    await page.locator('[data-ready="true"]').waitFor({ timeout })
+  }
+  const failed = Promise.withResolvers()
+  page.once('pageerror', failed.reject)
+  try {
+    await Promise.race([ready(), failed.promise])
+  } finally {
+    page.off('pageerror', failed.reject)
+  }
   return page
 }
 
@@ -328,13 +342,16 @@ const assertInactiveAssignmentRules = async (context) => {
 
 const admin = captureBaseline ? null : await startAdmin()
 const browser = await launchBrowser()
-try {
+const run = async () => {
   if (inactiveRulesOnly) {
     const context = await browser.newContext({ viewport: { height: 1100, width: 1440 } })
     await routeBytes(context)
     await assertInactiveAssignmentRules(context)
     console.log('Inactive assignment and pickup rule proofs passed on the ticket and board')
-  } else {
+    return
+  }
+  if (!captureBaseline && !validationOnly) await runPickupProofs({ browser, calls, open, routeBytes })
+  if (pickupOnly) return
   await mkdir(SHOTS, { recursive: true })
   if (!validationOnly) await runDetailsProofs({ browser, calls, open, routeBytes, settled, shot,
     failNextDocument: () => { uploads.documentFail = true } })
@@ -1134,8 +1151,11 @@ try {
   await checklistContext.close()
   }
 
-  console.log(`Task dialog proofs passed: ${SHOTS}`)
-  }
+}
+try {
+  if (pickupOnly && (captureBaseline || validationOnly)) throw new Error('--pickup-only requires the recovery fixture')
+  await run()
+  if (!inactiveRulesOnly) console.log(`Task dialog proofs passed: ${SHOTS}`)
 } finally {
   await browser.close()
   await stopProcess(admin)

@@ -1,12 +1,14 @@
 export * from './executor-status-realtime.js'
 export { executorAccessVerificationBinding } from './executor-access-verification.js'
 export * from './executor-session-views.js'
+export { pruneExecutorSessionTranscripts, readExecutorSessionTranscript } from './executor-session-transcripts.js'
 export * from './t3-session/files/index.js'
 export * from './executor-daemon-socket.js'
 export * from './executor-session-changes.js'
 export * from './executor-session-alerts.js'
 export * from './executor-session-shares.js'
 export * from './executor-session-catalog.js'
+export * from './executor-coding-model-catalog.js'
 export { readExecutorT3Catalog, readExecutorT3CatalogForTool } from './t3-session/catalog.js'
 export { callT3CatalogTool, type T3CatalogToolServices } from './t3-catalog-tools.js'
 export { canReadExecutorSession } from './executor-session-access.js'
@@ -64,6 +66,7 @@ export {
   pollExecutorCommand,
   type ExecutorCommandCreateInput,
 } from './executor-commands.js'
+export { localTicketCodingBindingAvailable, isLocalTicketAgent } from './executor-local-ticket-coding.js'
 export { assertExecutorCommandBindingCurrent, type ExecutorCommandBindingFacts } from './executor-command-fence.js'
 export {
   assertExecutorMcpCallPayload,

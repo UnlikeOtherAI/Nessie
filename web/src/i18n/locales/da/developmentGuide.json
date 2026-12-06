@@ -19,7 +19,8 @@
       "Installér <strong>Nessie Computer</strong> på Mac-, pc- eller Linux-maskinen, arbejdet skal køre på, og forbind den til dit team. <setup>Opsætningsguiden</setup> gennemgår det.",
       "Installér og log ind på de kodeassistenter, du vil have agenterne til at bruge — Claude Code, Codex eller et andet kommandolinjeværktøj — på den computer, under samme konto som Nessie Computer kører som. På macOS og Linux kræver terminalsessioner også tmux.",
       "I Nessie Computer på den computer åbner du <strong>Adgang</strong> og tilføjer projektets mappe under <strong>Mapper</strong>. Claude Code, Codex og T3 Code må køre med det samme; ethvert andet program spørger dig på computeren først.",
-      "Har du et projekt med en tavle til arbejdet. Ethvert medlem af projektet kan ændre dets tavleindstillinger."
+      "Har du et projekt med en tavle til arbejdet. Ethvert medlem af projektet kan ændre dets tavleindstillinger.",
+      "Når du konfigurerer kodningssessioner, kan du udelade antallet af sessioner eller varigheden af en tur, hvis du ikke ønsker en grænse. Tidligere konfigurationer beholder de godkendte grænser, indtil du anvender dem igen."
     ]
   },
   "repositories": {
@@ -50,15 +51,17 @@
     "rules": "Nyt arbejde starter kun, når en person tildeler et ticket eller flytter det ind i en hentekolonne. Tickets, en agent opretter eller flytter selv, starter ikke arbejde, så en plan, CTO’en skriver, venter på dig. Flytter du ticketet til Færdig — eller den sluttekolonne, workflowet navngiver — stopper arbejdet. Du kan også opsætte et workflow fra agentens side: <strong>Plan → Tilføj selv en trigger → Ticketændring</strong>.",
     "computers": "For en bestemt maskine eller et bestemt checkout skal du nævne begge i ticketet eller i din samtale med CTO'en. Vælg en computer, der er online, tilgængelig for agenten og har checkoutet i sine tilladte mapper. Hvis den er offline, skal du vente på, at den forbinder igen, eller bruge en anden computer med adgang til det samme repository.",
     "choice": "Agenten vælger selv kodeagenten: Claude Code eller Codex, fra dem computeren tilbyder, alt efter hvad der passer til arbejdet. Hvis en af dem er logget ud, fejler eller hænger, skifter den til den anden uden at spørge. Den vælger også model og tænkeindsats blandt dem, computerens ejer tillader. Det valg kræver den nyeste Nessie Computer; ældre versioner bruger modellen, der er indstillet på computeren.",
-    "review": "Når pull requesten er åben, kan agenten starte en anden session for at gennemgå den, helst med den anden kodeagent eller en anden model. Rigtige fund sendes tilbage til den første session.",
+    "review": "Når pull requesten er åben, kan agenten starte en anden session for at gennemgå den, helst med den anden kodeagent eller en anden model. Rigtige fund sendes tilbage til den første session. Forbind GitHub-repositoriet med projektet, og indsæt det præcise link til opgaven i beskrivelsen af pull requesten. Agenten godkender, at den gennemgåede revision flettes ind i main. Når GitHub bekræfter fletningen, beslutter agenten, om opgaven er færdig, og giver bestilleren besked. Ved en aftalt pause eller uløste bemærkninger bliver opgaven i gennemgang. Angiv den ansvarlige for gennemgangen i AGENTS.md (<strong>Delivery reviewer: codex gpt-6.2-sol</strong>). Skriv kommentaren »Hold merge« på opgaven for at sætte leveringen på pause. Når kontrollerne er aktiveret for en sag, gælder de stadig, selvom AGENTS.md ændres. I andre sager kan den, der bad om pausen, ophæve den med kommentaren “Release merge hold”.",
     "missing": "Hvis ingen af de computere, agenten må bruge, er online og bekræftet af sin ejer, eller ticketets computer ikke tilbyder den kodesessioner, skriver agenten på ticketet, hvad der mangler, og prøver igen inden for timen."
   },
   "dev": {
     "title": "Find en session, og se dens resultater",
     "intro": "I <strong>Admin → Computere</strong> skal du åbne <strong>Computersessioner</strong> for at se på tværs af computere, eller vælge en computer og åbne fanen <strong>Sessioner</strong>. Åbn din egen session eller en, der er delt med dig, for at læse dens beskeder og rapporterede værktøjsresultater, eller se den live skærm for en terminalsession.",
     "first": "Hvis du har adgang til <strong>Dev</strong>-forhåndsvisningen, kan du også finde sessioner dér. Hvis du vil indsnævre listen til én maskine, skal du vælge den under <strong>Computere</strong> og åbne <strong>Computersessioner</strong>.",
+    "grouping": "I <strong>Dev</strong> viser <strong>Working</strong> sessioner, der kører eller venter på svar. Åbn <strong>Settled</strong> for at gå tilbage til en tidligere session.",
     "sections": "Brug <strong>Alle</strong> for at se rapporterede sessioner efter kilde, eller vælg <strong>Codex</strong> eller <strong>Claude</strong> for at indsnævre listen. Brug <strong>Indlæs flere sessioner</strong>, hvis det vises. Ældre samtaler kan mangle, hvis computeren endnu ikke har rapporteret dem.",
-    "rollout": "Hvis <strong>T3</strong> siger, at historikken ikke er tilgængelig, har Nessie ingen autoriseret T3-historik at vise dig dér. Skift til <strong>Alle</strong> for at se andre rapporterede sessioner."
+    "rollout": "Hvis <strong>T3</strong> siger, at historikken ikke er tilgængelig, har Nessie ingen autoriseret T3-historik at vise dig dér. Skift til <strong>Alle</strong> for at se andre rapporterede sessioner.",
+    "transcript": "Åbn en session under <strong>Dev</strong> på nettet eller på iPhone. Opdaterede computere viser beskeder, værktøjsaktivitet og filændringer, mens de sker. Nessie gemmer rapporterede hændelser i 30 dage. Den, der tilsluttede computeren, kan sende en opfølgning eller afbryde den igangværende tur. Personer med delt adgang kan læse med."
   },
   "start": {
     "title": "Start selv en Codex-session",
@@ -66,16 +69,17 @@
     "steps": [
       "Åbn <strong>Dev</strong>, og vælg maskinen med checkoutet under <strong>Computere</strong>.",
       "Tryk på <strong>Ny session</strong> øverst på siden.",
+      "Hvis computeren viser modeller, kan du vælge model og ræsonneringsniveau i dialogen til en ny session. Valgene afhænger af den konto, der er logget ind, og adgangsindstillingerne.",
       "Vælg en <strong>Mappe</strong> — de mapper, du tilføjede under Nessie Computers <strong>Adgang</strong> — og, hvis arbejdet ligger dybere inde i den, en <strong>Undermappe</strong> som <code>apps/web</code>.",
       "Beskriv opgaven under <strong>Hvad skal Codex gøre?</strong>, og tryk på <strong>Start</strong>.",
       "Dialogen viser <strong>Starter Codex på …</strong>, og åbner derefter sessionen. Send opfølgninger, tryk på <strong>Afbryd</strong> for at stoppe en tur, og <strong>Luk</strong> for at afslutte den, ligesom med enhver anden session."
     ],
     "assistant": "Vælg den personlige assistants model under <strong>Indstillinger → Model</strong>. Hvis modellen kører på en lokal vært, skal du kontrollere, at værten er online. Startdialogen bruger Codex på den valgte computer. Hvis starten kræver godkendelse, eller Nessie ikke kan se, om Codex startede, skal du vælge <strong>Åbn samtalen</strong> og kontrollere assistentens svar, før du starter igen.",
-    "before": "Tillad din personlige assistent på computeren under <strong>Agenter</strong>. Hvis <strong>Ny session</strong> ikke er tilgængelig, skal du følge beskeden på computerens side. Bring en offline computer online igen, genoptag en sat på pause computer i Nessie Computer, eller tilføj en tilladt mappe, hvis den mangler. Hvis startanmodningen ikke nåede Nessie, og dialogen tilbyder <strong>Prøv igen</strong>, skal du bruge den til at prøve den samme anmodning igen."
+    "before": "Tillad din personlige assistent på computeren under <strong>Agenter</strong>. Hvis <strong>Ny session</strong> ikke er tilgængelig, skal du følge beskeden på computerens side. Bring en offline computer online igen, genoptag en sat på pause computer i Nessie Computer, eller tilføj en tilladt mappe, hvis den mangler. Hvis startanmodningen ikke nåede Nessie, og dialogen tilbyder <strong>Prøv igen</strong>, skal du bruge den til at prøve den samme anmodning igen. Hvis computeren ikke kan åbne mappen, skal du rette undermappen eller vælge en anden mappe og starte sessionen igen."
   },
   "answer": {
     "title": "Svar på det, en session spørger om",
-    "intro": "Kodeassistenter stopper for at spørge, før de kører en kommando, ændrer filer, bruger et værktøj, har brug for et svar eller har brug for en nøgle. Hvert spørgsmål er et kort nederst i sessionens samtale.",
+    "intro": "Kodeassistenter stopper for at spørge, før de kører en kommando, ændrer filer, bruger et værktøj, har brug for et svar eller har brug for en nøgle. Hvert spørgsmål er et kort nederst i sessionens samtale. Når computerens ejer aktiverer ticketQuestions, kan sagens agent besvare tekniske spørgsmål i sin egen programmeringssession. Anmodninger om tilladelser og hemmeligheder går stadig til ejeren.",
     "steps": [
       "Åbn den session, der er markeret <strong>Kræver godkendelse</strong>, <strong>Har et spørgsmål</strong> eller <strong>Beder om en hemmelighed</strong>.",
       "Læs kortet: den præcise kommando og mappe, filerne med <strong>Vis ændringerne</strong>, eller spørgsmålet.",

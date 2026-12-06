@@ -1,5 +1,5 @@
 import type { Prisma } from '@prisma/client'
-import { ticketWorkCodingSessionContext, TicketWorkSessionOriginSchema, type TicketWorkSessionOrigin } from '@nessie/schemas'
+import { TicketWorkSessionOriginSchema, type TicketWorkSessionOrigin } from '@nessie/schemas'
 
 import { reportedExecutorCodingSessions } from './executor-coding-session-closes.js'
 
@@ -29,6 +29,20 @@ export const ticketWorkSessionOriginsOf = (value: unknown): Record<string, Ticke
     if (origin.success) origins[sessionId] = origin.data
   }
   return origins
+}
+
+/** A local daemon receipt has no trusted role. Keep it outside the ordinary origin shape until
+ * the worker observes its start. Older readers and role-based tools therefore skip these entries. */
+export type TicketWorkStartReceipt = { origin: TicketWorkSessionOrigin; released: boolean }
+export const ticketWorkStartReceiptsOf = (value: unknown): Record<string, TicketWorkStartReceipt> => {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return {}
+  const receipts: Record<string, TicketWorkStartReceipt> = {}
+  for (const [sessionId, entry] of Object.entries(value)) {
+    if (!entry || typeof entry !== 'object' || !('startReceipt' in entry)) continue
+    const origin = TicketWorkSessionOriginSchema.safeParse(entry.startReceipt)
+    if (origin.success) receipts[sessionId] = { origin: origin.data, released: 'released' in entry && entry.released === true }
+  }
+  return receipts
 }
 
 /** One entry to merge into `session_origins` (`session_origins || <this>`). */
@@ -120,22 +134,4 @@ export const homeMachineOf = (
   return newest?.executorId ?? null
 }
 
-/** Durable session provenance, not an authorization grant. Legacy policy
- * references remain readable solely to close and account for existing sessions.
- */
-export const ticketWorkSessionOwner = async (
-  tx: Pick<Prisma.TransactionClient, 'executorStandingPolicy'>,
-  origin: TicketWorkSessionOrigin | undefined,
-  work: { agentId: string; policyId: string | null; taskId: string },
-): Promise<{ actorUserId: string; agentId: string; contextId: string } | null> => {
-  if (origin?.actorUserId && origin.contextId) {
-    return { actorUserId: origin.actorUserId, agentId: work.agentId, contextId: origin.contextId }
-  }
-  const policyId = origin?.policyId ?? work.policyId
-  if (!policyId) return null
-  const policy = await tx.executorStandingPolicy.findUnique({
-    where: { id: policyId }, select: { authorUserId: true },
-  })
-  return policy ? { actorUserId: policy.authorUserId, agentId: work.agentId,
-    contextId: ticketWorkCodingSessionContext(policyId, work.taskId) } : null
-}
+export { ticketWorkSessionOwner } from '@nessie/db'

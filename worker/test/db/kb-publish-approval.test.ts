@@ -158,7 +158,7 @@ runDatabaseTest('concurrent publish requests for one draft version open ONE appr
     assert.ok(mentioned.every((id) => id), 'every call reports an approval id')
     assert.equal(new Set(mentioned).size, 1, 'a race must not open two decisions')
     const count = await prisma.approvalRequest.count({
-      where: { action: 'knowledge.page.publish', organizationId: s.organizationId },
+      where: { action: 'knowledge.page.publish.v2', organizationId: s.organizationId },
     })
     assert.equal(count, 1, 'exactly one approval survived the race')
 
@@ -168,6 +168,9 @@ runDatabaseTest('concurrent publish requests for one draft version open ONE appr
     const context = approval.context as Record<string, unknown>
     assert.equal(context['pageId'], s.pageId)
     assert.equal(context['versionId'], s.versionId)
+    const page = await prisma.knowledgePage.findUniqueOrThrow({ where: { id: s.pageId } })
+    assert.equal(context['revision'], page.revision)
+    assert.equal(context['spaceId'], page.spaceId)
   } finally {
     await cleanup(prisma, s)
   }
@@ -182,7 +185,7 @@ runDatabaseTest('the publish door respects the per-requester pending ceiling', a
     // this test fails against it by happily opening an eleventh.
     await prisma.approvalRequest.createMany({
       data: Array.from({ length: 10 }, () => ({
-        action: 'knowledge.page.publish',
+        action: 'knowledge.page.publish.v2',
         agentId: s.agentId,
         continuationToken: randomUUID(),
         context: { pageId: randomUUID(), versionId: randomUUID() },

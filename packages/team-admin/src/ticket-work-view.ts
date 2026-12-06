@@ -17,7 +17,6 @@ import {
   TicketWorkStateReasonSchema,
   TicketWorkStatusSchema,
   TicketWorkWakeReasonSchema,
-  ticketWorkThreadMessageOutcome,
   type BoardRecord,
   type BoardTicketWorkRecord,
   type TaskTicketWorkRecord,
@@ -25,18 +24,17 @@ import {
   type TicketWorkHistoryEntry,
   type TicketWorkSkipNotice,
   type TicketWorkStatus,
-  type TicketWorkThreadGate,
-  type UoaSessionIdentity,
 } from '@nessie/schemas'
 import type { LiveEntitlements } from '@nessie/runtime'
 
 import { assignmentRule, inactiveRuleStatus } from './ticket-assignment-rule-view.js'
-import { canReadPrivateTicketWorkThread } from './ticket-work-thread-read.js'
+import { ticketInWorkFlow } from './ticket-work-lock.js'
 import { readTicketActorDisplay, type TicketPersonNames } from './ticket-actor-display.js'
 import { buildViewerThreadWhere } from './agent-conversations.js'
 import { boardFilterWhere, boardTaskPoolWhere, resolveTaskHomeBoard } from './board-placement.js'
 import { canMemberEditProjectBoards } from './resource-authority.js'
-import { canPostInTicketWorkThread, findTicketWorkThread, ticketWorkThreadTitle } from './ticket-work-thread.js'
+
+export { loadTicketWorkThreadGate } from './ticket-work-thread-gate.js'
 
 /**
  * The reads behind what the project sees of a ticket's work
@@ -119,7 +117,10 @@ const loadMachineRefusals = async (
  */
 const loadLastSkip = async (
   prisma: PrismaClient,
-  input: WorkViewer & { taskId: string; projectId: string; newestByTrigger: Map<string, Date> },
+  input: WorkViewer & {
+    taskId: string; projectId: string; newestByTrigger: Map<string, Date>
+    typeId: string | null; assigneeAgentId: string | null; offerAssignment: boolean
+  },
 ): Promise<TicketWorkSkipNotice | null> => {
   const deliveries = await prisma.agentTriggerDelivery.findMany({
     where: {
@@ -136,7 +137,8 @@ const loadLastSkip = async (
       source: true,
       status: true,
       triggerId: true,
-      trigger: { select: { agent: { select: { id: true, name: true } }, status: true } },
+      trigger: { select: { agent: { select: { id: true, name: true } }, status: true, enabled: true,
+        config: true, scopeBoardId: true } },
     },
   })
   const actors = await actorDisplays(prisma, input,
@@ -168,9 +170,18 @@ const loadLastSkip = async (
     if (delivery.source === 'follow' && !reentry) continue
     const newer = input.newestByTrigger.get(delivery.triggerId)
     if (newer && newer >= delivery.createdAt) return null
+    const { agent, scopeBoardId } = delivery.trigger
+    const config = TicketChangedStoredConfigSchema.safeParse(delivery.trigger.config)
+    const canAssign = input.offerAssignment && delivery.source === 'pickup' && !reentry
+      && ['token_origin', 'agent_origin', 'source_origin', 'system_origin'].includes(payload.data.skipReason)
+      && delivery.trigger.enabled && delivery.trigger.status === 'active' && input.assigneeAgentId !== agent.id
+      && scopeBoardId && config.success && config.data.onAssignment
+      && (!config.data.typeIds.length || (input.typeId !== null && config.data.typeIds.includes(input.typeId)))
+      && await ticketInWorkFlow(prisma, { boardId: scopeBoardId, config: config.data, taskId: input.taskId })
     return {
       triggerId: delivery.triggerId,
       agentName: delivery.trigger.agent?.name ?? 'The agent',
+      ...(canAssign && { assignmentAgentId: parseAgentId(agent.id) }),
       reason: payload.data.skipReason,
       reentry,
       at: delivery.createdAt.toISOString(),
@@ -239,13 +250,16 @@ export const loadTaskTicketWork = async (
     teamId: string
     viewerUserId: string
     isOrganizationAdmin?: boolean
+    liveEntitlements?: LiveEntitlements
     personNames?: TicketPersonNames
   },
 ): Promise<TaskTicketWorkRecord> => {
   const task = await prisma.task.findFirst({
     where: { id: input.taskId, organizationId: input.organizationId },
     select: {
-      projectId: true, boardId: true, assigneeAgentId: true, assignmentTriggerIds: true, typeId: true, createdAt: true,
+      projectId: true, boardId: true, assigneeAgentId: true, assignmentTriggerIds: true,
+      typeId: true, createdAt: true, archivedAt: true,
+      agentWork: { where: { status: { in: [...TICKET_WORK_LIVE_STATUSES] } }, take: 1, select: { id: true } },
     },
   })
   if (!task) return { records: [], lastSkip: null, history: [], viewerCanEditBoard: false }
@@ -255,6 +269,7 @@ export const loadTaskTicketWork = async (
         userId: input.viewerUserId,
         projectId: task.projectId,
         teamId: input.teamId,
+        liveEntitlements: input.liveEntitlements,
         ...(input.isOrganizationAdmin !== undefined ? { isOrganizationAdmin: input.isOrganizationAdmin } : {}),
       })
     : false
@@ -374,7 +389,10 @@ export const loadTaskTicketWork = async (
     if (!known || at > known) newestByTrigger.set(row.triggerId, at)
   }
   const lastSkip = task.projectId
-    ? await loadLastSkip(prisma, { ...input, taskId: input.taskId, projectId: task.projectId, newestByTrigger })
+    ? await loadLastSkip(prisma, {
+      ...input, ...task, projectId: task.projectId, newestByTrigger,
+      offerAssignment: viewerCanEditBoard && !task.archivedAt && !task.agentWork.length,
+    })
     : null
   const history = await loadWorkHistory(prisma, input.taskId, input)
   return { records, delegated, lastSkip, history, viewerCanEditBoard,
@@ -504,64 +522,5 @@ export const loadBoardTicketWork = async (
     pickups, cards, delegatedCards,
     ...(inactiveAssignments.length ? { inactiveAssignments } : {}),
     viewerCanCreateTriggers: input.viewerCanCreateTriggers,
-  }
-}
-
-/**
- * `GET /api/threads/:threadId/ticket-work`. `undefined` when the viewer may
- * not open the thread at all (the route answers as for any unknown thread);
- * null for a thread that is not a work thread.
- */
-export const loadTicketWorkThreadGate = async (
-  prisma: PrismaClient,
-  input: {
-    threadId: string; organizationId: string; teamId: string; userId: string
-    isOrganizationAdmin?: boolean; uoaIdentity?: UoaSessionIdentity
-    /** The request's live entitlements, which a UOA-bound organisation's board check needs. */
-    liveEntitlements?: LiveEntitlements
-  },
-): Promise<TicketWorkThreadGate | null | undefined> => {
-  const visible = await prisma.thread.findFirst({
-    where: { id: input.threadId, ...buildViewerThreadWhere(input.userId, input.organizationId, input.teamId) },
-    select: { id: true },
-  })
-  if (!visible) return undefined
-  const work = await findTicketWorkThread(prisma, input.threadId)
-  if (!work || work.organizationId !== input.organizationId) return null
-  const task = await prisma.task.findUnique({
-    where: { id: work.taskId },
-    select: { organizationId: true, projectId: true, externalLink: { select: { externalKey: true } }, title: true },
-  })
-  if (!await canReadPrivateTicketWorkThread(prisma, { ...input, work, task })) return undefined
-  // The record a message would wake — the live one, else the newest — as the
-  // dispatcher picks it (`ticketWorkThreadMessageOutcome`).
-  const trigger = { select: { config: true, enabled: true, status: true } } as const
-  const record = await prisma.agentTicketWork.findFirst({
-    where: { threadId: input.threadId, status: { in: [...TICKET_WORK_LIVE_STATUSES] } },
-    select: { status: true, trigger },
-  }) ?? await prisma.agentTicketWork.findFirst({
-    where: { threadId: input.threadId },
-    orderBy: { startedAt: 'desc' },
-    select: { status: true, trigger },
-  })
-  const config = TicketChangedStoredConfigSchema.safeParse(record?.trigger?.config)
-  return {
-    taskId: parseTaskId(work.taskId),
-    projectId: work.projectId,
-    taskTitle: ticketWorkThreadTitle({ externalLink: task?.externalLink ?? null, title: task?.title ?? null }),
-    viewerCanPost: await canPostInTicketWorkThread(prisma, {
-      thread: work,
-      userId: input.userId,
-      ...(input.isOrganizationAdmin === undefined ? {} : { isOrganizationAdmin: input.isOrganizationAdmin }),
-      ...(input.liveEntitlements ? { liveEntitlements: input.liveEntitlements } : {}),
-    }),
-    // A deleted trigger wakes nobody, the way a disabled one does not.
-    messageOutcome: record?.trigger
-      ? ticketWorkThreadMessageOutcome({
-          workStatus: record.status,
-          trigger: record.trigger,
-          followKinds: config.success ? config.data.follow.kinds : null,
-        })
-      : record && LIVE.has(record.status) ? 'trigger_disabled' : 'work_ended',
   }
 }

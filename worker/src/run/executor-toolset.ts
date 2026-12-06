@@ -1,6 +1,8 @@
+import type { DeliveryObservation } from './ticket-work-delivery.js'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import {
-  ensureExecutorLogicalTools,
+  ensureExecutorLogicalTools, isLocalTicketAgent, localTicketCodingBindingAvailable,
+  reportedCodingModelCatalog,
   reviewedCodingSessionsServer,
 } from '@nessie/executor-manage'
 import { EXECUTOR_CODING_SESSIONS_MCP_SERVER_NAME, ExecutorMcpServerNamesSchema } from '@nessie/schemas'
@@ -126,6 +128,8 @@ export const buildExecutorToolset = async (
      * ticket's own (`ticket-work-coding-sessions.ts`).
      */
     ticketWork?: readonly TicketWorkCodingScope[] | null
+    completeTicketWork?: (scope: TicketWorkCodingScope,
+      ...observation: Parameters<DeliveryObservation>) => ReturnType<DeliveryObservation>
     /** Whether a steer the run takes is waiting (`run-steering.ts`); a coding wait gives way to one. */
     steeringWaiting?: () => Promise<boolean>
   },
@@ -156,7 +160,7 @@ export const buildExecutorToolset = async (
         candidateHandleDigest: true,
         originalOwnerGeneration: true,
         executorId: true,
-        executor: { select: { label: true, pairingOwnerUserId: true, scopeKind: true } },
+        executor: { select: { label: true, pairingOwnerUserId: true, scopeKind: true, localMcp: true } },
         id: true,
         operationKey: true,
         session: { select: { id: true, profile: true, status: true } },
@@ -185,11 +189,13 @@ export const buildExecutorToolset = async (
   // with no scope, not even the coding tools are offered.
   const standing = bindings.some((binding) => Boolean(binding.standingPolicyId))
   const mcpCallToolId = logicalTools.get('mcp.call')
+  const ticketWork = input.ticketWork?.find((scope) => scope.executorId === bindings[0]?.executorId) ?? null
   const codingOffer = standing && !input.ticketWork ? null : await codingSessionsOffer(
     prisma,
     bindings,
     mcpCallToolId !== undefined && input.agentToolPolicy?.[mcpCallToolId] === true,
     input.actorContext,
+    ticketWork?.runId === input.runId ? ticketWork : null,
   )
   const codingOperationKeys = new Set(['coding.launch', 'coding.observe', 'workspace.review', 'sandbox.stop'])
   const browserBindings = bindings.filter((binding) => (
@@ -341,7 +347,11 @@ export const buildExecutorToolset = async (
     actorContext: input.actorContext,
     agentId: input.agentId, encryptionSecret, prisma, recordHostOutput, recordIdByProviderCall, runId: input.runId,
   })
-  const ticketWork = input.ticketWork?.find((scope) => scope.executorId === bindings[0]?.executorId) ?? null
+  const codingBinding = bindings.find(binding => binding.id === codingOffer?.bindingId)
+  const liveModelCatalog = codingOffer !== null && Boolean(reportedCodingModelCatalog(
+    codingBinding?.executor.localMcp, codingOffer.facts.configDigest,
+  ))
+  const completeTicketWork = input.completeTicketWork
   // The coding tools reach the bridge over the mcp.call binding itself, which
   // a standing bind pins even though the generic tool is not offered.
   const baseCodingSessions = codingOffer
@@ -355,10 +365,13 @@ export const buildExecutorToolset = async (
       }, toolName, args, providerToolCallId, options),
       endRecord: endRecord('A status read of the coding session.'),
       facts: codingOffer.facts,
+      liveModelCatalog,
       ...(ticketWork
         ? {
-            descriptors: ticketWorkCodingDescriptors(codingOffer.facts, ticketWork),
-            observe: ticketWorkCodingObserver(prisma, ticketWork),
+            descriptors: ticketWorkCodingDescriptors(isLocalTicketAgent(input.actorContext)
+              ? { ...codingOffer.facts, existingSessions: undefined } : codingOffer.facts, ticketWork),
+            observe: ticketWorkCodingObserver(prisma, ticketWork, completeTicketWork
+              ? (...observation) => completeTicketWork(ticketWork, ...observation) : undefined),
             ticket: true,
             timing: TICKET_WORK_CODING_WAIT_TIMING,
           }
@@ -372,7 +385,11 @@ export const buildExecutorToolset = async (
     })
     : null
   const codingSessions = baseCodingSessions && ticketWork
-    ? ticketWorkCodingSessions(prisma, baseCodingSessions, ticketWork)
+    ? ticketWorkCodingSessions(prisma, baseCodingSessions, ticketWork,
+      input.actorContext && isLocalTicketAgent(input.actorContext) && codingOffer
+        ? tx => localTicketCodingBindingAvailable(tx, input.actorContext!, { runId: input.runId,
+            executorId: ticketWork.executorId, bindingId: codingOffer.bindingId })
+        : undefined)
     : baseCodingSessions
   // The bridge is not a program the generic pair reaches. Asked for anyway,
   // the model is pointed at its own tools, or told why it has none.

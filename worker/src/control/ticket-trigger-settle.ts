@@ -1,3 +1,4 @@
+import { TICKET_QUESTION_AWAITING_REPORT } from '@nessie/db'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { StaleTriggerLaunchError } from '@nessie/db'
 import { QueueRetryAfterError } from '@nessie/runtime'
@@ -77,6 +78,7 @@ export const settleTicketDelivery = async (
     base: DeliveryBase
     decision: SettledDecision
     /** The seam call for a start or a wake; absent for a skip. */
+    resumeQuestion?: boolean
     act?: SeamAct
     /** Dependency admission happened before locks; preserve its error through ordinary settlement. */
     preparationError?: unknown
@@ -86,13 +88,17 @@ export const settleTicketDelivery = async (
   },
 ): Promise<void> => {
   const { decision, dedupeKey, triggerId } = input
+  let deferredId: string | undefined
   if (!input.retry) {
     // At-least-once: a replayed job finds its row and does nothing twice.
     const existing = await prisma.agentTriggerDelivery.findFirst({
       where: { triggerId, dedupeKey },
-      select: { id: true },
+      select: { id: true, status: true, errorMessage: true },
     })
-    if (existing) return
+    if (existing) {
+      if (!input.resumeQuestion || existing.status !== 'skipped' || existing.errorMessage !== TICKET_QUESTION_AWAITING_REPORT) return
+      deferredId = existing.id
+    }
   }
   const payload = deliveryPayload(input.base, decision)
   try {
@@ -106,10 +112,20 @@ export const settleTicketDelivery = async (
         })
         return
       }
+      const questionDeliveryId = deferredId ?? (input.resumeQuestion ? input.retry?.reuseDeliveryId : undefined)
+      if (questionDeliveryId) {
+        // A late retry lease may have outlived both a deferred delivery and its heartbeat recovery.
+        const claimed = await tx.agentTriggerDelivery.updateMany({ where: {
+          id: questionDeliveryId, triggerId, dedupeKey,
+          ...(deferredId ? { status: 'skipped', errorMessage: TICKET_QUESTION_AWAITING_REPORT } : { status: 'failed' }),
+        }, data: { status: 'pending' } })
+        if (!claimed.count) return
+      }
+      const reuseDeliveryId = deferredId ?? input.retry?.reuseDeliveryId
       const pending = { payload, source: decision.source, status: 'pending' as const }
-      const delivery = input.retry?.reuseDeliveryId
+      const delivery = reuseDeliveryId
         ? await tx.agentTriggerDelivery.update({
-            where: { id: input.retry.reuseDeliveryId },
+            where: { id: reuseDeliveryId },
             data: { ...pending, errorMessage: null },
             select: { id: true },
           })
@@ -147,6 +163,10 @@ export const settleTicketDelivery = async (
     // Another worker settled the same event for this trigger first, or holds
     // the thing it is about.
     if (error instanceof ClaimLost || (!input.retry && isUniqueViolation(error))) return
+    // A heartbeat holding its machine lock is a transient queue conflict. Preserve
+    // the current occurrence so a fresh report can recover even an exhausted job.
+    if (input.resumeQuestion && !input.retry && error instanceof Prisma.PrismaClientKnownRequestError
+      && (error.code === 'P2034' || (error.code === 'P2010' && ['55P03', '40P01', '40001'].includes(String(error.meta?.code))))) throw error
     await recordTriggerRunFailure(prisma, {
       dedupeKey,
       error,

@@ -1,5 +1,7 @@
 import { useCallback, useRef, useState } from 'react'
 
+export type SavedFields<Patch> = (...fields: (keyof Patch)[]) => void
+
 /**
  * Saves a settings surface as it is changed, one request at a time.
  *
@@ -9,12 +11,13 @@ import { useCallback, useRef, useState } from 'react'
  * only one patch is ever in flight; whatever changes meanwhile is merged into
  * the next one, and a burst of presses is two requests, not one per press.
  *
- * `onFailed` gets every field in the refused and discarded queued patches;
+ * `onFailed` gets every unsaved field in the refused and discarded queued patches;
  * the surface draws them back to what the server holds. Anything queued behind
  * a refusal is dropped with it, since it was built on values the server never took.
  */
 export const pendingPatchQueue = <Patch extends object>() => {
   let queued: Patch | null = null
+  let outstanding: Patch | null = null
   let running = false
   return {
     /** Merges a patch into the next request; true when no request is running, so the caller starts one. */
@@ -28,19 +31,25 @@ export const pendingPatchQueue = <Patch extends object>() => {
     next: (): Patch | null => {
       const patch = queued
       queued = null
+      outstanding = patch && { ...patch }
       if (!patch) running = false
       return patch
     },
-    clear: (): Patch | null => {
-      const discarded = queued
+    /** A write with several requests can commit some fields before the next request fails. */
+    saved: (...fields: (keyof Patch)[]) => {
+      if (outstanding) for (const field of fields) delete outstanding[field]
+    },
+    refused: (): Patch => {
+      const retry = { ...outstanding, ...queued } as Patch
+      outstanding = null
       queued = null
-      return discarded
+      return retry
     },
   }
 }
 
 export const usePatchQueue = <Patch extends object>(
-  send: (patch: Patch) => Promise<unknown>,
+  send: (patch: Patch, saved: SavedFields<Patch>) => Promise<unknown>,
   onFailed: (patch: Patch, error: unknown) => void,
 ) => {
   const queue = useRef(pendingPatchQueue<Patch>())
@@ -54,10 +63,9 @@ export const usePatchQueue = <Patch extends object>(
     void (async () => {
       for (let next = queue.current.next(); next; next = queue.current.next()) {
         try {
-          await handlers.current.send(next)
+          await handlers.current.send(next, queue.current.saved)
         } catch (error) {
-          const discarded = queue.current.clear()
-          handlers.current.onFailed({ ...next, ...discarded }, error)
+          handlers.current.onFailed(queue.current.refused(), error)
         }
       }
       setSaving(false)

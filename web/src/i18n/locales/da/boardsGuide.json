@@ -207,7 +207,8 @@
       "Spørg agenten om arbejdet i samme samtale. Den husker, at den har sendt kortet.",
       "En privat agent fortæller kun sin ejer.",
       "Agenten ejer ticketet, indtil det er færdigt. Mens arbejdet kører, kigger den på det mindst én gang i timen.",
-      "Hvis arbejdet kræver en computer, og ingen er tilgængelig for agenten, skriver den en kommentar på ticketet om, hvad der mangler, og prøver igen inden for timen."
+      "Hvis arbejdet kræver en computer, og ingen er tilgængelig for agenten, skriver den en kommentar på ticketet om, hvad der mangler, og prøver igen inden for timen.",
+      "Hvis arbejdet ikke er startet, og der vises en tildelingsknap ved beskeden, kan du bruge den til at tildele agenten opgaven."
     ],
     "after": [
       "Kodearbejde på dine computere, herunder hvilken kodeagent der bruges, er beskrevet under <development>Udvikling</development>."

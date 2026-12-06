@@ -1,3 +1,4 @@
+import { claimRunJobExecution } from './execute/ticket-question-claim.js'
 import { Prisma } from '@prisma/client'
 import {
   EnvSecretResolver,
@@ -23,7 +24,6 @@ import {
   resolveExternalConversationTarget,
 } from './external-conversation-target.js'
 import {
-  claimRunForExecution,
   setAgentStatus,
   startExecutorHeartbeat,
   updateRunStatus,
@@ -155,7 +155,9 @@ export const runExternalConversation = async (
   // context, so an external turn's terminal writes are fenced by the same
   // chokepoint the inference path uses. The heartbeat keeps the claim alive
   // while the external product is answering, and is stopped below.
-  const claim = await claimRunForExecution(deps.prisma, context.run.id)
+  const { claim, kickoff } = await claimRunJobExecution(deps, context, payload.messageId)
+  if (!claim) return
+  if (kickoff) prompt = kickoff.content
   if (!claim.claimed && claim.reason === 'cancel_requested') {
     // Stop was requested before the turn started: end it, never send it.
     await cancelRunAtClaim(deps, payload, context)

@@ -800,6 +800,15 @@
     "saving": "Saving…",
     "saveSecretError": "Could not save this secret.",
     "approvalGate": {
+      "document": {
+        "published": "The reviewed version was published.",
+        "changed": "The document changed or moved. This approval published nothing. Any earlier published version was kept.",
+        "denied": "Publishing access changed. This approval published nothing. Any earlier published version was kept.",
+        "missing": "The document could not be found. This approval published nothing.",
+        "review_required": "Check the document and request a fresh review.",
+        "processing": "Approval received. Publication is pending.",
+        "unknown": "The record does not show whether this version was published."
+      },
       "pageWaiting": "A page is waiting to be published.",
       "todoWaiting": "A to-do template is waiting for approval.",
       "agentWaiting": "The agent is waiting before it can run {{tool}}.",

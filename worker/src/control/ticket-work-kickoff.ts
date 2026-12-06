@@ -1,4 +1,4 @@
-import { boardColumnDisplayName } from '@nessie/schemas'
+import { boardColumnDisplayName, ticketKickoffReasons } from '@nessie/schemas'
 import type { Prisma } from '@prisma/client'
 import {
   TICKET_WORK_CHECK_BACK_MAX_MINUTES,
@@ -69,6 +69,8 @@ export type TicketWorkKickoffFacts = {
     startedBy: string | null
     endedAt: Date | null
     wakeNumber: number
+    deliveryPolicy?: boolean
+    deliveryHold?: boolean
     pullRequestUrl: string | null
     /** The record's pending `check_back_in`, if it has one. */
     pendingReminder: { dueAt: Date; note: string } | null
@@ -111,18 +113,6 @@ const ENDED_BECAUSE: Record<string, string> = {
 const TERMINAL = new Set<string>(TICKET_WORK_TERMINAL_STATUSES)
 
 const minute = (at: Date): string => `${at.toISOString().slice(0, 16).replace('T', ' ')} UTC`
-
-const whyBlock = (events: readonly TicketWorkKickoffEvent[]): string[] => {
-  if (events.length === 1) {
-    const [event] = events
-    return ['## Why you were woken', `${event!.reason}: ${event!.text}`]
-  }
-  return [
-    '## Why you were woken',
-    `Since your last run, in order (${events.length} changes):`,
-    ...events.map((event, index) => `${index + 1}. ${event.reason}: ${event.text}`),
-  ]
-}
 
 /** The line that says where the work stands, and what it is waiting for. */
 const workLine = (facts: TicketWorkKickoffFacts): string => {
@@ -168,6 +158,13 @@ const stateBlock = (facts: TicketWorkKickoffFacts): string[] => {
       : 'The ticket is on no board.',
     workLine(facts),
     `Pull request: ${facts.work.pullRequestUrl ?? 'none on record'}.`,
+    ...(!ended && ((facts.work.deliveryPolicy && facts.work.pullRequestUrl) || facts.work.deliveryHold)
+      ? [facts.work.deliveryHold
+      ? 'Delivery is on hold. Keep the ticket in Review even if another person merges the PR.'
+      : 'For a native coding ticket, decide when to move it to Review. Read the PR with coding_session_review. '
+        + 'Carry explicit holds with delivery hold. Only authorize the exact independently reviewed head for merge '
+        + 'using coding_session_wait, role reviewer, delivery authorize_merge. After the merge, decide Done '
+        + 'with delivery done on that same reviewer. Keep both sessions available until delivery.'] : []),
     ...(ended ? [] : waitingLines(facts)),
     ended
       ? 'This conversation is the ticket\'s work thread.'
@@ -232,7 +229,7 @@ export const renderTicketWorkKickoff = (
   facts: TicketWorkKickoffFacts,
   events: readonly TicketWorkKickoffEvent[],
 ): string => [
-  ...whyBlock(events),
+  ...ticketKickoffReasons(events),
   '',
   ...stateBlock(facts),
   '',
@@ -277,7 +274,7 @@ export const loadTicketWorkKickoffFacts = async (
       stateReason: true,
       startedAt: true,
       endedAt: true,
-      pullRequestUrl: true,
+      pullRequestUrl: true, deliveryReceipt: true,
       agentId: true,
       awaitingAnswerAt: true,
       reminders: { where: { status: 'pending' }, orderBy: { dueAt: 'asc' }, take: 1, select: { dueAt: true, note: true } },
@@ -323,6 +320,8 @@ export const loadTicketWorkKickoffFacts = async (
       startedBy: work.startedBy?.displayName ?? null,
       endedAt: work.endedAt,
       wakeNumber: input.wakeNumber,
+      deliveryPolicy: Boolean(work.deliveryReceipt && typeof work.deliveryReceipt === 'object' && 'deliveryPolicy' in work.deliveryReceipt),
+      deliveryHold: Boolean(work.deliveryReceipt && typeof work.deliveryReceipt === 'object' && 'hold' in work.deliveryReceipt),
       pullRequestUrl: work.pullRequestUrl,
       pendingReminder: work.reminders[0] ?? null,
       awaitingAnswerAt: work.awaitingAnswerAt,

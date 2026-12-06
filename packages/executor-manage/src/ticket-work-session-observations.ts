@@ -1,9 +1,9 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { lockThreadRunSlot } from '@nessie/db'
+import { lockThreadRunSlot, observedQuestionKey } from '@nessie/db'
 import { TicketWorkPullRequestStateSchema } from '@nessie/schemas'
 
 import { addTicketWorkCostInTransaction } from './executor-standing-policy-limits.js'
-import { ticketWorkSessionOriginEntry, ticketWorkSessionOriginsOf } from './ticket-work-session-origins.js'
+import { ticketWorkSessionOriginsOf } from './ticket-work-session-origins.js'
 import { forgetTicketWorkSessionsInTransaction } from './ticket-work-session-release.js'
 
 /**
@@ -43,29 +43,7 @@ const numberMap = (value: Prisma.JsonValue | null | undefined): Record<string, n
 const lockWork = (tx: Prisma.TransactionClient, workId: string) =>
   tx.$queryRaw(Prisma.sql`SELECT id FROM agent_ticket_work WHERE id = ${workId}::uuid FOR UPDATE`)
 
-/**
- * A session this ticket started, onto its record once, with where and when it
- * started (`session_origins`): the machine it runs on, the policy whose owner
- * context it was started under, and `reviewer` for the ticket's review session.
- */
-export const appendTicketWorkSession = async (
-  prisma: Client,
-  input: {
-    executorId: string; now?: Date; policyId?: string; actorUserId?: string;
-    contextId?: string; role?: 'reviewer'; sessionId: string; workId: string
-  },
-): Promise<void> => {
-  const origin = JSON.stringify(ticketWorkSessionOriginEntry(input.sessionId, {
-    executorId: input.executorId, ...(input.policyId ? { policyId: input.policyId } : {}),
-    ...(input.actorUserId ? { actorUserId: input.actorUserId, contextId: input.contextId } : {}),
-    ...(input.role ? { role: input.role } : {}),
-    startedAt: input.now ?? new Date(),
-  }))
-  await prisma.$executeRaw(Prisma.sql`
-    UPDATE agent_ticket_work SET session_ids = array_append(session_ids, ${input.sessionId}),
-      session_origins = session_origins || ${origin}::jsonb, updated_at = now()
-    WHERE id = ${input.workId}::uuid AND NOT (${input.sessionId} = ANY(session_ids))`)
-}
+export { appendTicketWorkSession } from './ticket-work-session-start.js'
 
 const TURN_ENDED = new Set(['waiting_for_input', 'interrupted', 'failed', 'closed'])
 
@@ -75,8 +53,10 @@ export const agentClosedTicketWorkSessions = (value: Prisma.JsonValue | null | u
   return Array.isArray(closed) ? closed.filter((id): id is string => typeof id === 'string') : []
 }
 
-/** A turn end the agent's own read saw, and whether it was the agent's own close of the session. */
-export type ObservedSessionTurn = { closed?: boolean; sessionId: string; turn: number }
+export { observedQuestionKey } from '@nessie/db'
+
+export type ObservedSessionTurn = { closed?: boolean; questions?: readonly { requestId: string; turn: number }[];
+  sessionId: string; turn: number }
 
 export const recordTicketWorkSessionObservation = async (
   prisma: Client,
@@ -84,6 +64,7 @@ export const recordTicketWorkSessionObservation = async (
     /** The agent's own `coding_session_close` answered: the session leaves the live set. */
     closedByAgent?: boolean
     now?: Date
+    questions?: readonly { requestId: string; turn: number }[]
     sessionId: string
     status?: string
     totalCostUsd?: number
@@ -127,8 +108,26 @@ export const recordTicketWorkSessionObservation = async (
       data.sessionCosts = { ...costs, [input.sessionId]: input.totalCostUsd }
     }
     const turnEnded = typeof input.turn === 'number' && input.status !== undefined && TURN_ENDED.has(input.status)
-    const seen = Math.max(turnEnded ? input.turn! : 0, turns[input.sessionId] ?? 0)
-    if (seen > (turns[input.sessionId] ?? 0) || (input.closedByAgent && !closed.includes(input.sessionId))) {
+    const seen = Math.max(turnEnded ? input.turn! : -1, turns[input.sessionId] ?? -1)
+    let questionsChanged = false
+    for (const question of input.questions ?? []) {
+      const key = observedQuestionKey(input.sessionId, question.requestId)
+      if (question.turn > seen && turns[key] !== question.turn) {
+        turns[key] = question.turn
+        questionsChanged = true
+      }
+    }
+    if (turnEnded || ownClose) {
+      const prefix = `question:${input.sessionId}:`
+      for (const key of Object.keys(turns)) {
+        if (key.startsWith(prefix) && (ownClose || turns[key]! <= seen)) {
+          delete turns[key]
+          questionsChanged = true
+        }
+      }
+    }
+    if (questionsChanged || seen > (turns[input.sessionId] ?? -1)
+      || (input.closedByAgent && !closed.includes(input.sessionId))) {
       const closedNow = input.closedByAgent ? [...new Set([...closed, input.sessionId])] : closed
       data.lastObservedTurn = {
         ...turns,
@@ -141,10 +140,11 @@ export const recordTicketWorkSessionObservation = async (
     if (input.closedByAgent) {
       await forgetTicketWorkSessionsInTransaction(tx, { sessionIds: [input.sessionId], workId: input.workId })
     }
-    if ((turnEnded || input.closedByAgent) && input.withdrawWakes) {
+    if ((turnEnded || input.closedByAgent || input.questions?.length) && input.withdrawWakes) {
       await input.withdrawWakes(tx, {
         ...thread,
-        seen: { sessionId: input.sessionId, turn: seen, ...(input.closedByAgent ? { closed: true } : {}) },
+        seen: { sessionId: input.sessionId, turn: seen, questions: input.questions,
+          ...(input.closedByAgent ? { closed: true } : {}) },
       })
     }
   })
@@ -208,8 +208,9 @@ export const recordTicketWorkPullRequest = async (
   if (seen.length === 0) return
   await prisma.$transaction(async (tx) => {
     await lockWork(tx, input.workId)
-    const work = await tx.agentTicketWork.findUnique({ where: { id: input.workId }, select: { pullRequestUrl: true } })
-    if (!work) return
+    const work = await tx.agentTicketWork.findUnique({ where: { id: input.workId },
+      select: { pullRequestUrl: true, endedReason: true } })
+    if (!work || work.endedReason === 'merged') return
     const pr = seen.find((entry) => entry.url === work.pullRequestUrl) ?? (work.pullRequestUrl ? null : seen[0])
     if (!pr) return
     const state = TicketWorkPullRequestStateSchema.safeParse(pr.state)

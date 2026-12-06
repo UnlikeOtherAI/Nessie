@@ -17,10 +17,27 @@ const agentId = '80000000-0000-4000-8000-000000000003'
 const previewPath = `/api/approvals/${id}/ticket-comment/files/${fileId}`
 const params = new URLSearchParams(location.search)
 let mode = params.get('mode') ?? 'pending'
+const decision = params.get('decision')
+const documentCard = decision && decision !== 'ordinary'
+const action = documentCard ? 'knowledge.page.publish' : 'tool.invoke'
+const toolName = documentCard ? undefined : decision ? 'schedule_task' : 'ticket_comment_add'
+let answered = decision === 'unknown'
+let releaseRead = () => {}
+const afterDecision = new Promise<void>(resolve => { releaseRead = resolve })
+const decisionRow = () => ({
+  id, action, toolName, context: documentCard ? { pageId: fileId, spaceId: agentId } : {},
+  reason: documentCard ? 'Publish the handbook' : 'Schedule a reminder',
+  status: answered ? decision === 'review_required' ? 'expired' : 'approved' : 'pending',
+  ...(documentCard && answered ? { documentPublicationOutcome: decision } : {}),
+})
 const posts: unknown[] = []
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
 const client = {
   get: async (path: string) => {
+    if (decision && path === `/api/approvals/${id}`) {
+      if (answered && params.has('holdRead')) await afterDecision
+      return decisionRow()
+    }
     if (path === `/api/approvals/${id}`) return {
       id, action: 'tool.invoke', toolName: 'ticket_comment_add', agentId,
       status: ['unknown', 'posted', 'not-copied'].includes(mode) ? 'approved' : 'pending', requiredApproverUserId: 'owner',
@@ -39,15 +56,22 @@ const client = {
     if (path.startsWith('/api/users')) return []
     return null
   },
-  post: async (_path: string, body: unknown) => { posts.push(body); return { ok: true } },
+  post: async (_path: string, body: unknown) => {
+    posts.push(body)
+    if (!decision) return { ok: true }
+    answered = true
+    if (decision === 'review_required') throw new ApiClientError('Request publication again.', 'DOCUMENT_REVIEW_REQUIRED',
+      409, { status: 'expired', documentPublicationOutcome: 'review_required' })
+    return decisionRow()
+  },
 } as unknown as ApiClient
 
 declare global {
   interface Window {
-    __ticketPublication: { posts: unknown[]; setMode: (next: string) => Promise<void> }
+    __ticketPublication: { releaseRead: () => void; posts: unknown[]; setMode: (next: string) => Promise<void> }
   }
 }
-window.__ticketPublication = { posts, setMode: async next => {
+window.__ticketPublication = { releaseRead, posts, setMode: async next => {
   mode = next
   // The same production consumer receives the content-free committed-state notification.
   invalidateApprovalRealtime(queryClient, WsServerMessageSchema.parse({ type: 'event',
@@ -60,8 +84,7 @@ createRoot(document.getElementById('root')!).render(
   <QueryClientProvider client={queryClient}><ApiClientProvider client={client}>
     <MemoryRouter><LocalBackProvider><ToastProvider><AgentIdentityProvider>
       <main className="mx-auto min-h-screen max-w-3xl bg-[var(--main)] p-4 text-[var(--tx)]">
-        <ApprovalGate metadata={{ approvalGate: { action: 'tool.invoke', approvalId: id,
-          status: 'pending', toolName: 'ticket_comment_add' } }} />
+        <ApprovalGate metadata={{ approvalGate: { action, approvalId: id, status: 'pending', toolName } }} />
       </main>
     </AgentIdentityProvider></ToastProvider></LocalBackProvider></MemoryRouter>
   </ApiClientProvider></QueryClientProvider>,

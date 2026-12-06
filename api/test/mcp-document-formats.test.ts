@@ -11,6 +11,7 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
 import { openPage } from '../src/mcp/tools/spreadsheet-access.js'
 import { documentTools } from '../src/mcp/tools/documents.js'
+import { documentPublishTools } from '../src/mcp/tools/document-publish.js'
 import { buildNessieMcpServer } from '../src/mcp/server.js'
 import type { McpToolContext } from '../src/mcp/tool-context.js'
 import { memoryFileService } from './support/memory-file-service.js'
@@ -182,7 +183,8 @@ test('document list and read carry the selected team proof and enforce the same 
     prisma: { agentCoreDocument: { findUnique: async () => null } },
     checkPolicy: async () => ({ allowed: true }),
     knowledge: {
-      provider: { getSpace: async () => ({}), getPage: async (_org: string, id: string) => pages.find(row => row.id === id),
+      provider: { getSpace: async () => ({}),
+        getPage: async (_org: string, id: string) => pages.find(row => row.id === id),
         listPages: async () => pages },
       buildViewer: async (actor: McpToolContext['actorContext']) => {
         const proof = await consumeActorHumanAuthority(context.prisma, actor)
@@ -190,7 +192,8 @@ test('document list and read carry the selected team proof and enforce the same 
         return { bypass: true }
       },
       buildDisclosureViewer: () => null,
-      filterReadablePages: async (_viewer: SpaceViewer, pages: KnowledgePageRecord[]) => pages.filter(row => row.id !== hidden.id),
+      filterReadablePages: async (_viewer: SpaceViewer, pages: KnowledgePageRecord[]) =>
+        pages.filter(row => row.id !== hidden.id),
     },
   } as unknown as McpToolContext
   const list = documentTools().find(tool => tool.name === 'nessie_doc_list')!
@@ -199,7 +202,14 @@ test('document list and read carry the selected team proof and enforce the same 
   assert.deepEqual(await openPage(context, sheet.id, 'read'), { page: sheet })
   assert.equal((await read.run(context, { pageId: page.id }) as { page: KnowledgePageRecord }).page, page)
   assert.ok('error' in (await read.run(context, { pageId: hidden.id }) as object))
+  const publish = documentPublishTools().find(tool => tool.name === 'nessie_doc_publish')!
+  context.scopes = ['documents_read', 'documents_write']
+  assert.deepEqual(await publish.run(context, { pageId: page.id }), { error: 'That page has no draft to publish.' })
+  assert.deepEqual(await publish.run(context, { pageId: hidden.id }), {
+    error: 'Document not found, or not one this account can use.',
+  })
   decision = { status: 'denied', interactionRequired: true }
+  assert.deepEqual(await publish.run(context, { pageId: page.id }), { error: 'Your access to this team is not active.' })
   assert.ok('error' in (await list.run(context, { spaceId: 'space' }) as object))
   assert.ok('error' in (await read.run(context, { pageId: page.id }) as object))
 })

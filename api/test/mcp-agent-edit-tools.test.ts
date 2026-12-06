@@ -251,5 +251,11 @@ test('an agent\'s instruction files keep the agent page\'s authority and their f
     assert.deepEqual(await tool('nessie_doc_source_update').run(context, {
       pageId, baseVersionId: page.latestVersion.id, contentBase64: Buffer.from('# Rules').toString('base64'),
     }), refusal)
-    assert.deepEqual(await tool('nessie_doc_update').run(context, { pageId, title: 'RULES.md' }), refusal)
+    const unexpectedAdmission = async () => assert.fail('An agent edit must be refused before human admission')
+    const humanAuthority = Object.assign(unexpectedAdmission, {
+      prepare: unexpectedAdmission, consume: unexpectedAdmission,
+    })
+    assert.deepEqual(await tool('nessie_doc_update').run({ ...context, humanAuthority }, {
+      pageId, title: 'RULES.md',
+    }), refusal)
   })

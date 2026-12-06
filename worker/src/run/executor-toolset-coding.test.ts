@@ -4,7 +4,9 @@ import test from 'node:test'
 import type { PrismaClient } from '@prisma/client'
 import { AuthorizedActionContextSchema, type ExecutorCodingSessionsFacts } from '@nessie/schemas'
 
-import { CODING_SESSION_TOOL_NAME_SET, STRUCTURED_CODING_SESSION_TOOL_NAMES } from './coding-session-tools.js'
+import {
+  CODING_SESSION_TOOL_NAMES, CODING_SESSION_TOOL_NAME_SET, STRUCTURED_CODING_SESSION_TOOL_NAMES,
+} from './coding-session-tools.js'
 import { CODING_WAIT_TOOL_TIMEOUT_MS } from './coding-session-wait.js'
 import { executorToolTimeoutMs, ExecutorUnknownOutcomeError } from './executor-command-timing.js'
 import { buildExecutorToolset } from './executor-toolset.js'
@@ -23,6 +25,8 @@ const facts: ExecutorCodingSessionsFacts = {
 }
 
 const policy = { 'executor.mcp.call': true, 'executor.mcp.tools': true }
+const withoutAnswer = (names: ReadonlySet<string>) =>
+  [...names].filter((name) => name !== CODING_SESSION_TOOL_NAMES.answer)
 
 const toolset = (input: {
   actorUserId?: string
@@ -31,6 +35,7 @@ const toolset = (input: {
   ticketWork?: TicketWorkCodingScope
   withFacts?: boolean
   existingSessions?: boolean
+  ticketQuestions?: true
   agents?: ExecutorCodingSessionsFacts['agents']
   withActor?: boolean
   memberActive?: boolean
@@ -44,6 +49,7 @@ const toolset = (input: {
     mcpServers: input.mcpServers ?? ['coding-sessions', 'kelpie'],
     ...(input.withFacts === false ? {} : { codingSessions: {
       ...facts, existingSessions: input.existingSessions === false ? undefined : true,
+      ticketQuestions: input.ticketQuestions,
       agents: input.agents ?? facts.agents,
       permissionMode: Object.fromEntries((input.agents ?? facts.agents).map((agent) => [
         agent, agent === 'terminal' ? 'hostUser' : facts.permissionMode[agent],
@@ -126,11 +132,12 @@ const serverEnum = (descriptors: Awaited<ReturnType<typeof buildExecutorToolset>
   } | undefined)?.properties.server.enum
 
 test('the owner’s run gets managed and existing coding tools, and the generic pair stops naming the bridge', async () => {
-  const { built, transactions } = toolset()
+  const { built, transactions } = toolset({ ticketQuestions: true })
   const offered = await built
   const names = offered.descriptors.map((descriptor) => descriptor.toolName)
   // The machine lists no interactive terminal, so its tools are absent.
-  for (const name of STRUCTURED_CODING_SESSION_TOOL_NAMES) assert.ok(names.includes(name), name)
+  for (const name of withoutAnswer(STRUCTURED_CODING_SESSION_TOOL_NAMES)) assert.ok(names.includes(name), name)
+  assert.ok(!names.includes(CODING_SESSION_TOOL_NAMES.answer))
   assert.ok(!names.some((name) => name.startsWith('terminal_')))
   assert.ok(offered.codingSessions)
   assert.deepEqual(serverEnum(offered.descriptors, 'executor_mcp_call'), ['kelpie'])
@@ -192,7 +199,7 @@ test('a machine that names only the bridge offers the coding tools and no generi
   const offered = await toolset({ mcpServers: ['coding-sessions'] }).built
   assert.deepEqual(
     offered.descriptors.map((descriptor) => descriptor.toolName).sort(),
-    [...STRUCTURED_CODING_SESSION_TOOL_NAMES].sort(),
+    withoutAnswer(STRUCTURED_CODING_SESSION_TOOL_NAMES).sort(),
   )
 })
 
@@ -200,7 +207,7 @@ test('terminal tools are offered only when the reviewed machine facts include a 
   const offered = await toolset({ agents: ['claude', 'terminal'], mcpServers: ['coding-sessions'] }).built
   assert.deepEqual(
     offered.descriptors.map((descriptor) => descriptor.toolName).sort(),
-    [...CODING_SESSION_TOOL_NAME_SET].sort(),
+    withoutAnswer(CODING_SESSION_TOOL_NAME_SET).sort(),
   )
 })
 
@@ -210,12 +217,14 @@ test('ticket work gets the coding tools and other programs already granted in Co
     executorId: '00000000-0000-4000-8000-000000000005', organizationId, ownerKey: 'sha256:owner',
     actorUserId: owner, runId, taskId: owner, title: 'NES-1 Fix login', workId: '00000000-0000-4000-8000-000000000006',
   }
-  const offered = await toolset({ ticketWork }).built
+  const offered = await toolset({ ticketWork, ticketQuestions: true }).built
   const names = offered.descriptors.map((descriptor) => descriptor.toolName)
   for (const name of STRUCTURED_CODING_SESSION_TOOL_NAMES) assert.ok(names.includes(name), name)
   assert.ok(offered.handledNames.has('executor_mcp_call'))
   assert.ok(offered.handledNames.has('executor_mcp_tools'))
   assert.deepEqual(serverEnum(offered.descriptors, 'executor_mcp_call'), ['kelpie'])
+  const withoutQuestions = await toolset({ ticketWork }).built
+  assert.ok(!withoutQuestions.descriptors.some(({ toolName }) => toolName === CODING_SESSION_TOOL_NAMES.answer))
 })
 
 

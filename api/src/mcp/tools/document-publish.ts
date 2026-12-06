@@ -1,4 +1,4 @@
-import { canWriteSpace } from '@nessie/knowledge'
+import { canWriteSpace, isAgentCoreDocumentPage } from '@nessie/knowledge'
 import { selectedTeamIdOf } from '@nessie/db'
 import { APPROVAL_ACTIONS } from '@nessie/schemas'
 import { z } from 'zod'
@@ -6,6 +6,7 @@ import { z } from 'zod'
 import {
   postApprovalCards,
   resolveApprovalCardTargets,
+  reviewedKnowledgePublication,
 } from '@nessie/team-admin'
 import {
   createApprovalRequestOnce,
@@ -13,6 +14,9 @@ import {
 } from '../../services/approvals.js'
 import { requireScope } from '../scopes.js'
 import type { McpToolContext, McpToolDefinition } from '../tool-context.js'
+import { documentPublicationPolicy } from '../../routes/knowledge-base-access.js'
+import { LocalCorePublicationRefused, lockLocalCorePublicationEditor } from '../../services/local-core-publication.js'
+import { admitCoreDocumentEditor, documentViewer } from './document-access.js'
 import { NOT_AVAILABLE, PAGE_UNREACHABLE } from './documents.js'
 
 /**
@@ -66,36 +70,22 @@ export const documentPublishTools = (): McpToolDefinition[] => [
 export const requestMcpDocumentPublication = async (
   context: McpToolContext,
   pageId: string,
-  { reason, expectedVersionId, expectedSpaceId }:
-    { reason?: string; expectedVersionId?: string; expectedSpaceId?: string } = {},
+  { reason, expectedVersionId, expectedSpaceId, expectedRevision }:
+    { reason?: string; expectedVersionId?: string; expectedSpaceId?: string; expectedRevision?: number } = {},
 ) => {
   const access = context.knowledge
   if (!access) return NOT_AVAILABLE
 
-  // `approve`, not `edit`. Publishing is a different decision from writing,
-  // and the policy engine already says so — this is the gate on whether the
-  // granting human could publish this page at all. It is not a substitute
-  // for the approval below: the question that gate answers is "may this
-  // account publish here", and the question left over is "did a person
-  // actually decide to publish *this*".
-  const decision = await context.checkPolicy(
-    context.prisma,
-    context.actorContext,
-    'knowledge_page',
-    'approve',
-  )
-  if (!decision.allowed) {
-    return { error: `Knowledge base access denied: ${decision.reasonCode}` }
-  }
-
+  const { actor, viewer, error } = await documentViewer(context, access)
+  if (!viewer) return { error }
   const organizationId = context.actorContext.tenant.organizationId
   const existing = await access.provider.getPage(organizationId, pageId)
   if (!existing) return PAGE_UNREACHABLE
 
   const space = await access.provider.getSpace(organizationId, existing.spaceId)
-  const viewer = await access.buildViewer(context.actorContext)
   if (!space || !canWriteSpace(space, viewer)) return PAGE_UNREACHABLE
-  if ((await access.filterReadablePages(viewer, [existing])).length === 0) {
+  const [readable] = await access.filterReadablePages(viewer, [existing])
+  if (!readable || readable.publishedReadOnly || readable.latestVersion?.id !== existing.latestVersion?.id) {
     return PAGE_UNREACHABLE
   }
 
@@ -104,7 +94,14 @@ export const requestMcpDocumentPublication = async (
     return { error: 'That page has no draft to publish.' }
   }
 
+  const decision = await documentPublicationPolicy(context.prisma, actor, existing, space)
+  if (!decision.allowed) return { error: `Knowledge base access denied: ${decision.reasonCode}` }
+  const core = await isAgentCoreDocumentPage(context.prisma, existing.id)
+  const editor = core && await admitCoreDocumentEditor(context, core)
+  if (editor && 'code' in editor) return editor
+
   if ((expectedVersionId && versionId !== expectedVersionId)
+    || (expectedRevision !== undefined && existing.revision !== expectedRevision)
     || (expectedSpaceId && existing.spaceId !== expectedSpaceId)) {
     return { error: 'This draft changed before publication could be requested.', retryable: true }
   }
@@ -124,18 +121,13 @@ export const requestMcpDocumentPublication = async (
   let opened: Awaited<ReturnType<typeof createApprovalRequestOnce>>
   try {
     opened = await createApprovalRequestOnce(context.prisma, {
-      action: APPROVAL_ACTIONS.knowledgePagePublish,
-      actorContext: context.actorContext,
-      context: {
-        pageId: existing.id,
-        spaceId: existing.spaceId,
-        title: existing.title,
-        versionId,
-      },
-      lockKey: `mcp-doc-publish:${credentialId}:${pageId}:${versionId}`,
-      matches: (pending) =>
-        pending.context?.['pageId'] === pageId
-        && pending.context?.['versionId'] === versionId,
+      action: APPROVAL_ACTIONS.knowledgePagePublishV2,
+      actorContext: actor,
+      projectId: existing.projectId,
+      ...reviewedKnowledgePublication(existing, versionId),
+      prepare: core && editor && !editor.actor.actionContext.uoaIdentity
+        ? tx => lockLocalCorePublicationEditor(tx, editor.actor, core) : undefined,
+      lockKey: `mcp-doc-publish:${credentialId}`,
       reason:
         reason?.trim()
         || 'Requested by a paired agent through the MCP endpoint.',
@@ -145,6 +137,7 @@ export const requestMcpDocumentPublication = async (
       },
     })
   } catch (error) {
+    if (error instanceof LocalCorePublicationRefused) return { code: error.code, error: error.message }
     // A refusal the agent can act on — it names the actual problem and what
     // would clear it — rather than a stack trace it will retry into a loop.
     if (error instanceof TooManyPendingApprovalsError) {

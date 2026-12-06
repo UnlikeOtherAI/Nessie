@@ -1,4 +1,5 @@
 import { privateTicketOwnerGrantForActor } from '@nessie/runtime'
+import type { TicketWorkMergeEvidence } from '@nessie/executor-manage'
 import { resolvePrivateTicketWorkAuthority } from '@nessie/runtime'
 import type { Prisma, PrismaClient, TaskStatus } from '@prisma/client'
 import {
@@ -17,7 +18,7 @@ import type { BoardSourceWriteBack, BoardSourceWriteBackError } from './board-so
 import { boardTaskPoolWhere, lockTaskHomeBoard, resolveBoardPlacement, resolveTaskHomeBoard, writeBoardColumnOrder } from './board-placement.js'
 import { withLockedBoardTaskPool, type BoardOrderChanged } from './board-order-transaction.js'
 import { mapProjectTask, projectTaskInclude, type ProjectTaskRecord } from './project-task-records.js'
-import { isProjectTaskTransitionValid } from './project-task-status.js'
+import { isProjectTaskTransitionValid, requiresTicketDelivery } from './project-task-status.js'
 import { rehomeTaskLabels } from './task-labels.js'
 import { rehomeTaskType } from './task-type-rehome.js'
 import { catchTaskHierarchyRefusal, detachForBoardMove, type TaskHierarchyError } from './task-hierarchy.js'
@@ -134,13 +135,17 @@ export const moveProjectTaskToColumn = async (
    * involved". A source-owned transition requires its provider connection.
    */
   writeBack?: BoardSourceWriteBack,
+  mergedWork?: {
+    workId: string
+    evidence: TicketWorkMergeEvidence
+    beforeMove: (tx: Prisma.TransactionClient) => Promise<boolean>
+    afterMove: (tx: Prisma.TransactionClient) => Promise<void>
+  },
 ): Promise<ProjectTaskMoveResult | ProjectTaskMoveError> => {
   const existing = await prisma.task.findFirst({
     where: { id: input.taskId, organizationId: input.organizationId },
     select: {
       id: true,
-      assigneeAgentId: true,
-      assigneeUserId: true,
       boardId: true,
       status: true,
       projectId: true,
@@ -150,6 +155,9 @@ export const moveProjectTaskToColumn = async (
   })
   if (!existing) return { error: 'NOT_FOUND' }
   if (!existing.projectId) return { error: 'COLUMN_NOT_FOUND' }
+  if (mergedWork && (existing.externalLink || existing.archivedAt || existing.status === 'done')) {
+    return { error: 'INVALID_TRANSITION', from: existing.status }
+  }
 
   // Managed All may display a different canonical project. Native moves below
   // still require the task's own project; no column move changes ownership.
@@ -239,29 +247,9 @@ export const moveProjectTaskToColumn = async (
     reconcileAcceptedWrite = outcome?.ok === true
   }
 
-  const unassigned = !existing.assigneeUserId && !existing.assigneeAgentId
-  // A person starting an agent's work on an unassigned ticket hands it to that
-  // agent (`assignOnPickup`, `ticket-work-pickup.ts`); otherwise whoever moves
-  // an unassigned ticket into in-progress takes it — the person, or the agent
-  // itself when no person is behind the move.
-  const pickupAssignment = unassigned
-    ? await resolvePickupAssignment(prisma, {
-        organizationId: input.organizationId,
-        projectId: existing.projectId,
-        taskId: existing.id,
-        boardId: column.board.id,
-        toColumnId: column.id,
-        fromColumnId: () => resolveHomeColumnId(prisma, existing),
-        actorId: input.actorId,
-        ...(input.origin ? { origin: input.origin } : {}),
-      })
-    : null
   const mover = input.actorId
     ? { assigneeUserId: input.actorId, assigneeAgentId: null }
     : input.agentId ? { assigneeUserId: null, assigneeAgentId: input.agentId } : null
-  const autoAssignee = pickupAssignment
-    ? { assigneeUserId: null, assigneeAgentId: pickupAssignment.agentId }
-    : !existing.externalLink && unassigned && target === 'in_progress' ? mover : null
 
   const authorship = taskEventAuthorship({ ...input, userId: input.actorId })
   const scope = { organizationId: input.organizationId, projectId: existing.projectId }
@@ -283,7 +271,12 @@ export const moveProjectTaskToColumn = async (
       select: { managedSourceId: true } })
     if (!destination || destination.managedSourceId) return { error: 'COLUMN_NOT_FOUND' as const }
     const leaving = await lockTaskHomeBoard(tx, existing.id)
+    const current = await tx.task.findUnique({ where: { id: existing.id },
+      select: { assigneeUserId: true, assigneeAgentId: true, status: true, archivedAt: true } })
+    if (!current || current.status !== (confirmedStatus ?? existing.status)) return null
     const changesBoard = leaving.home?.id !== column.board.id
+    if (!mergedWork && !existing.externalLink && target === 'done' && await requiresTicketDelivery(tx, existing.id, input.origin)) return null
+    if (mergedWork && (changesBoard || column.category !== 'done' || !await mergedWork.beforeMove(tx))) return null
     const materializesBoard = leaving.boardId !== column.board.id
     // Nothing of the tree leaves with it: an epic holding tickets is refused,
     // a child leaves its epic (`parent_changed`, `moved_board`).
@@ -292,20 +285,15 @@ export const moveProjectTaskToColumn = async (
           taskId: existing.id, projectId: existing.projectId as string, scope, authorship,
         })
       : { leftEpicId: null }
-    const currentAssignee = autoAssignee ? await tx.task.findUnique({
-      where: { id: existing.id }, select: { assigneeUserId: true, assigneeAgentId: true },
-    }) : null
-    const appliedAssignee = currentAssignee && !currentAssignee.assigneeUserId && !currentAssignee.assigneeAgentId
-      ? autoAssignee : null
-    const taskData = { ...appliedAssignee, ...(materializesBoard ? { boardId: column.board.id } : {}) }
     // Where the ticket rendered before the move — on its home board, which is
     // the board it leaves when the drop is onto another board's column.
-    const fromColumnId = await resolveHomeColumnId(tx, { ...existing, boardId: leaving.boardId })
+    const fromColumnId = await resolveHomeColumnId(tx, { ...existing, ...current, boardId: leaving.boardId })
+    const boardData = materializesBoard ? { boardId: column.board.id } : {}
     if (needsTransition) {
       const { count } = await tx.task.updateMany({
         where: { id: existing.id, organizationId: input.organizationId,
           status: confirmedStatus ?? existing.status, externalLink: confirmation },
-        data: { status: confirmedStatus ?? target as TaskStatus, ...taskData },
+        data: { status: confirmedStatus ?? target as TaskStatus, ...boardData },
       })
       if (count === 0) return null
       await recordTaskEvent(tx, {
@@ -320,20 +308,9 @@ export const moveProjectTaskToColumn = async (
         },
         scope,
       })
-    } else if (Object.keys(taskData).length > 0) {
-      await tx.task.update({ where: { id: existing.id }, data: taskData })
+    } else if (materializesBoard) {
+      await tx.task.update({ where: { id: existing.id }, data: boardData })
     }
-    if (pickupAssignment && appliedAssignee) {
-      await recordPickupAssignment(tx, { taskId: existing.id, scope, pickup: pickupAssignment })
-    } else if (appliedAssignee) {
-      await recordTaskEvent(tx, {
-        taskId: existing.id,
-        eventType: 'assigned',
-        payload: { ...authorship, ...appliedAssignee, reason: 'moved_to_in_progress' },
-        scope,
-      })
-    }
-
     await tx.taskBoardPlacement.upsert({
       where: { taskId_boardId: { taskId: existing.id, boardId: column.board.id } },
       create: {
@@ -362,6 +339,27 @@ export const moveProjectTaskToColumn = async (
       await rehomeTaskType(tx, { id: existing.id }, column.board, authorship)
     }
 
+    // Evaluate the same destination type the dispatcher will read after commit.
+    const unassigned = !current.assigneeUserId && !current.assigneeAgentId
+    const pickupAssignment = unassigned ? await resolvePickupAssignment(tx, {
+      ...scope, taskId: existing.id, boardId: column.board.id, toColumnId: column.id,
+      fromColumnId, actorId: input.actorId, actorContext: input.actorContext, origin: input.origin,
+    }) : null
+    const autoAssignee = pickupAssignment
+      ? { assigneeUserId: null, assigneeAgentId: pickupAssignment.agentId }
+      : !existing.externalLink && unassigned && target === 'in_progress' ? mover : null
+    if (autoAssignee) await tx.task.update({ where: { id: existing.id }, data: autoAssignee })
+    if (pickupAssignment) {
+      await recordPickupAssignment(tx, { taskId: existing.id, scope, pickup: pickupAssignment })
+    } else if (autoAssignee) {
+      await recordTaskEvent(tx, {
+        taskId: existing.id,
+        eventType: 'assigned',
+        payload: { ...authorship, ...autoAssignee, reason: 'moved_to_in_progress' },
+        scope,
+      })
+    }
+
     // The public move contract treats an omitted position as append.  A raw
     // upsert at position 0 would instead pin it to the top (and tie existing
     // position-0 cards), so use the same materialised ordering path as a drag.
@@ -382,7 +380,9 @@ export const moveProjectTaskToColumn = async (
       fromColumnId,
       toColumnId: column.id,
       authorship,
+      ...(mergedWork ? { mergedWork: { workId: mergedWork.workId, evidence: mergedWork.evidence } } : {}),
     })
+    if (mergedWork) await mergedWork.afterMove(tx)
     const row = await tx.task.findFirst({ where: { id: existing.id }, include: projectTaskInclude })
     return row ? { row, leftEpicId: detached.leftEpicId } : null
   }))

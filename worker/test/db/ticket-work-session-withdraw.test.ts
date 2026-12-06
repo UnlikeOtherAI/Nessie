@@ -4,7 +4,7 @@ import { randomUUID } from 'node:crypto'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { ticketWorkCodingSessionContext } from '@nessie/schemas'
 
-import { bridgeReport } from '../../../packages/team-admin/test/standing-policy-binding-fixture.js'
+import { bridgeReport, enableTicketQuestionWakeGrant } from '../../../packages/team-admin/test/standing-policy-binding-fixture.js'
 import {
   drainSessionJobs,
   finishRuns,
@@ -35,7 +35,8 @@ import { runDatabaseTest } from './support.js'
 const recordOf = (prisma: PrismaClient, id: string) => prisma.agentTicketWork.findUniqueOrThrow({ where: { id } })
 
 /** The observer a bound run's coding tools write through, for this ticket. */
-const observer = (prisma: PrismaClient, world: MachinesWorld, ticket: WorkingTicket) => ticketWorkCodingObserver(prisma, {
+const observer = (prisma: PrismaClient, world: MachinesWorld, ticket: WorkingTicket) =>
+  ticketWorkCodingObserver(prisma, {
   agentId: world.agentId,
   allowedRootNames: ['nessie'],
   codingAgents: ['claude'],
@@ -47,8 +48,72 @@ const observer = (prisma: PrismaClient, world: MachinesWorld, ticket: WorkingTic
   runId: randomUUID(),
   taskId: ticket.taskId,
   title: 'Fix login redirect',
+  ticketQuestions: true,
   workId: ticket.workId,
 } satisfies TicketWorkCodingScope)
+
+runDatabaseTest('only the outstanding ticket question wakes the CTO and a scoped wait withdraws its exact wake', async () => {
+  await withMachinesWorld(['Minis'], async (world, prisma) => {
+    const ticket = await workingTicket(prisma, world)
+    const { sessionId, workId, threadId } = ticket
+    await enableTicketQuestionWakeGrant(prisma, ticket.machine)
+    const report = (questionId?: string, turn = 3) => reportFrom(prisma, ticket.machine, bridgeReport([
+      { ownerKey: ticket.ownerKey, sessionId, status: 'working', turn, ticketQuestionId: questionId },
+    ]))
+    const seen = new Set<string>()
+    const drain = () => drainSessionJobs(prisma, workId, seen)
+    const delivery = (id: string) => prisma.agentTriggerDelivery.findFirstOrThrow({
+      where: { triggerId: world.triggerId, dedupeKey: `session:${sessionId}:3:${id}` }, select: { status: true, payload: true },
+    })
+    const pending = () => prisma.runThreadPendingMessage.findFirst({
+      where: { threadId }, select: { message: { select: { metadata: true } } },
+    })
+    const observe = observer(prisma, world, ticket)
+    const read = (requestId: string) => observe('coding_session_wait', { sessionId }, {
+      sessionId, status: 'working', turn: 3, providerQuestion: { status: 'pending', requestId, turn: 3 },
+    })
+    await prisma.run.create({ data: { agentId: world.agentId, status: 'running', threadId } })
+    const before = (await recordOf(prisma, workId)).wakeCount
+    const expired = `req-${randomUUID()}`
+    await report(expired)
+    await report()
+    await drain()
+    assert.equal((await delivery(expired)).status, 'skipped')
+    const replaced = `req-${randomUUID()}`
+    const first = `req-${randomUUID()}`
+    await report(replaced)
+    await report(first)
+    await drain()
+    assert.equal((await delivery(replaced)).status, 'skipped')
+    assert.equal((await recordOf(prisma, workId)).wakeCount, before + 1)
+    const second = `req-${randomUUID()}`
+    await report(second)
+    await drain()
+    const shown = async () => {
+      const metadata = (await pending())?.message.metadata as {
+        ticketWorkKickoff: { events: { session: { questionId: string } }[] } }
+      return metadata.ticketWorkKickoff.events.map(e => e.session.questionId)
+    }
+    assert.deepEqual(await shown(), [first, second])
+    await observe('coding_session_answer', { sessionId }, { sessionId, requestId: first, delivery: 'queued_for_host', turn: 3 })
+    assert.deepEqual(await shown(), [first, second], 'a queued answer alone is not a provider receipt')
+    await observe('coding_session_wait', { sessionId }, { sessionId, status: 'working', turn: 3,
+      inputReceipts: [{ kind: 'question_reply_written', turn: 3, requestId: first }] })
+    assert.deepEqual(await shown(), [second])
+    assert.equal(await prisma.message.count({ where: { threadId, metadata: {
+      path: ['ticketWorkEvent', 'session', 'questionId'], equals: second,
+    } } }), 1, 'another question on the same turn retains its thread event')
+    await read(second)
+    assert.equal(await pending(), null)
+    assert.equal((await recordOf(prisma, workId)).wakeCount, before)
+    const handled = `req-${randomUUID()}`
+    await report(handled)
+    await read(handled)
+    await drain()
+    assert.equal((await delivery(handled)).status, 'skipped', 'a newer heartbeat has not overwritten the direct observation')
+    assert.equal((await recordOf(prisma, workId)).wakeCount, before)
+  })
+})
 
 runDatabaseTest('a turn the agent\'s own wait read while its wake pended is withdrawn, and the wake given back', async () => {
   await withMachinesWorld(['Minis'], async (world, prisma) => {

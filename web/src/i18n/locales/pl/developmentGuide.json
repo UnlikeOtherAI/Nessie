@@ -19,7 +19,8 @@
       "Zainstaluj <strong>Nessie Computer</strong> na komputerze Mac, PC lub Linux, na którym ma działać praca, i połącz go z zespołem. <setup>Przewodnik konfiguracji</setup> prowadzi przez to krok po kroku.",
       "Zainstaluj i zaloguj na tym komputerze asystentów kodowania, których chcesz, by agenci używali — Claude Code, Codex lub inne narzędzie wiersza poleceń — na tym samym koncie, na którym działa Nessie Computer. Na macOS i Linux sesje terminala wymagają też tmux.",
       "W Nessie Computer na tym komputerze otwórz <strong>Dostęp</strong> i dodaj folder projektu w sekcji <strong>Foldery</strong>. Claude Code, Codex i T3 Code mogą działać od razu; każdy inny program najpierw pyta cię na komputerze o zgodę.",
-      "Miej projekt z tablicą dla tej pracy. Każdy członek projektu może zmieniać ustawienia jego tablicy."
+      "Miej projekt z tablicą dla tej pracy. Każdy członek projektu może zmieniać ustawienia jego tablicy.",
+      "Konfigurując sesje programowania, pomiń liczbę sesji lub czas trwania tury, jeśli nie chcesz ustalać takiego limitu. Wcześniejsze konfiguracje zachowują zatwierdzone limity do czasu ich ponownego zastosowania."
     ]
   },
   "repositories": {
@@ -50,15 +51,17 @@
     "rules": "Nowa praca rusza tylko wtedy, gdy osoba przypisze zgłoszenie albo przeniesie je do kolumny odbioru. Zgłoszenia, które agent sam tworzy lub przenosi, nie uruchamiają pracy, więc plan napisany przez CTO czeka na ciebie. Przeniesienie zgłoszenia do Gotowe — albo do końcowej kolumny, którą wskazuje przepływ pracy — kończy pracę. Przepływ pracy możesz też ustawić na stronie agenta: <strong>Harmonogram → Nowy wyzwalacz → Zmiana zgłoszenia</strong>.",
     "computers": "Dla konkretnej maszyny lub checkout, nazwij obie w ticketu lub w rozmowie z CTO. Wybierz komputer, który jest online, jest dostępny dla agenta i ma checkout w swoich dozwolonych folderach. Jeśli jest offline, poczekaj na jego ponowne połączenie lub użyj innego komputera z dostępem do tego samego repozytorium.",
     "choice": "Agent sam wybiera agenta kodującego: Claude Code lub Codex, spośród tych, które oferuje komputer, zależnie od tego, co pasuje do pracy. Jeśli któryś jest wylogowany, nie działa albo się zawiesił, bez pytania przełącza się na drugi. Wybiera też model i wysiłek myślenia spośród tych, na które zezwala właściciel komputera. Ten wybór wymaga najnowszego Nessie Computer; starsze wersje używają modelu ustawionego na komputerze.",
-    "review": "Gdy pull request jest otwarty, agent może uruchomić drugą sesję, która go sprawdzi, najlepiej z drugim agentem kodującym albo innym modelem. Prawdziwe uwagi wracają do pierwszej sesji.",
+    "review": "Gdy pull request jest otwarty, agent może uruchomić drugą sesję, która go sprawdzi, najlepiej z drugim agentem kodującym albo innym modelem. Prawdziwe uwagi wracają do pierwszej sesji. Połącz repozytorium GitHub z projektem i dodaj dokładny link do zadania w opisie pull requesta. Agent zatwierdza scalenie sprawdzonej wersji z gałęzią main. Po potwierdzeniu scalenia przez GitHub agent decyduje, kiedy zakończyć zgłoszenie i powiadomić zgłaszającego. W razie wstrzymania scalenia lub nierozwiązanych uwag zgłoszenie pozostaje w przeglądzie. Wskaż recenzenta w AGENTS.md (<strong>Delivery reviewer: codex gpt-6.2-sol</strong>). Aby wstrzymać realizację, dodaj do zgłoszenia komentarz „Hold merge”. Kontrole włączone dla zgłoszenia pozostają w mocy po zmianie AGENTS.md. W innych zgłoszeniach osoba zgłaszająca może cofnąć własną blokadę komentarzem „Release merge hold”.",
     "missing": "Jeśli żaden z komputerów, których agent może używać, nie jest online i potwierdzony przez właściciela, albo komputer zgłoszenia nie oferuje mu sesji kodowania, agent pisze na zgłoszeniu, czego brakuje, i próbuje ponownie w ciągu godziny."
   },
   "dev": {
     "title": "Znajdź sesję i zobobacz jej wyniki",
     "intro": "W <strong>Admin → Computers</strong> otwórz <strong>Computer sessions</strong>, aby zobaczyć sesje na komputerach, lub wybierz komputer i otwórz jego zakładkę <strong>Sessions</strong>. Otwórz swoją sesję lub jedną współdzieloną z tobą, aby przeczytać jej wiadomości i zgłoszone wyniki narzędzi, lub zobobacz live screen dla sesji terminala.",
     "first": "Jeśli masz dostęp do podglądu <strong>Dev</strong>, możesz też znaleźć sesje tam. Aby zawęzić listę do jednej maszyny, wybierz ją pod <strong>Computers</strong> i otwórz <strong>Computer sessions</strong>.",
+    "grouping": "W sekcji <strong>Dev</strong> grupa <strong>Working</strong> pokazuje trwające sesje i te, które czekają na odpowiedź. Rozwiń <strong>Settled</strong>, aby wrócić do wcześniejszej sesji.",
     "sections": "Użyj <strong>All</strong>, aby zobaczyć zgłoszone sesje według źródła, lub wybierz <strong>Codex</strong> lub <strong>Claude</strong>, aby zawęzić listę. Użyj <strong>Load more sessions</strong>, jeśli się pojawi. Starsze rozmowy mogą być brakujące, jeśli komputer jeszcze ich nie zgłosił.",
-    "rollout": "Jeśli <strong>T3</strong> mówi, że historia jest niedostępna, Nessie nie ma autoryzowanej historii T3, którą może pokazać tam. Przełącz się do <strong>All</strong>, aby zobaczyć inne zgłoszone sesje."
+    "rollout": "Jeśli <strong>T3</strong> mówi, że historia jest niedostępna, Nessie nie ma autoryzowanej historii T3, którą może pokazać tam. Przełącz się do <strong>All</strong>, aby zobaczyć inne zgłoszone sesje.",
+    "transcript": "Otwórz sesję w sekcji <strong>Dev</strong> w przeglądarce lub na iPhonie. Zaktualizowane komputery pokazują na bieżąco wiadomości, działania narzędzi i zmiany plików. Nessie przechowuje zgłoszone zdarzenia przez 30 dni. Osoba, która podłączyła komputer, może wysłać kolejną wiadomość lub przerwać turę. Osoby, którym udostępniono sesję, mogą ją czytać."
   },
   "start": {
     "title": "Uruchom sesję Codex samodzielnie",
@@ -66,16 +69,17 @@
     "steps": [
       "Otwórz <strong>Dev</strong> i wybierz maszynę z checkout pod <strong>Computers</strong>.",
       "Naciśnij <strong>Nowa sesja</strong> u góry strony.",
+      "Jeśli komputer pokazuje modele, wybierz model i poziom rozumowania w oknie nowej sesji. Opcje zależą od zalogowanego konta i ustawień dostępu.",
       "Wybierz <strong>Folder</strong> — foldery, które dodałeś w <strong>Dostęp</strong> w Nessie Computer — a jeśli praca znajduje się głębiej w nim, <strong>Podfolder</strong>, na przykład <code>apps/web</code>.",
       "Opisz zadanie w polu <strong>Co ma zrobić Codex?</strong> i naciśnij <strong>Start</strong>.",
       "Okno pokazuje <strong>Uruchamianie Codex na …</strong>, a potem otwiera sesję. Wysyłaj kolejne wiadomości, naciśnij <strong>Przerwij</strong>, by zatrzymać turę, i <strong>Zamknij</strong>, by zakończyć sesję, tak jak w każdej innej."
     ],
     "assistant": "Wybierz model Personal Assistant pod jego <strong>Settings → Model</strong>. Jeśli ten model działa na lokalnym hoście, sprawdź, czy host jest online. Dialog uruchomienia używa Codex na wybranym komputerze. Jeśli uruchomienie wymaga zatwierdzenia lub Nessie nie może stwierdzić, czy Codex się uruchomił, wybierz <strong>Open the conversation</strong> i sprawdź odpowiedź asystenta przed ponownym uruchomieniem.",
-    "before": "Zezwól swojej Personal Assistant na komputerze pod <strong>Agents</strong>. Jeśli <strong>New session</strong> jest niedostępny, postępuj zgodnie z wiadomością na stronie komputera. Przywróć offline komputer do online, wznow pausowany komputer w Nessie Computer lub dodaj dozwolony folder, jeśli jest brakujący. Jeśli żądanie uruchomienia nie dotarło do Nessie i dialog oferuje <strong>Try again</strong>, użyj go, aby ponowić to samo żądanie."
+    "before": "Zezwól swojej Personal Assistant na komputerze pod <strong>Agents</strong>. Jeśli <strong>New session</strong> jest niedostępny, postępuj zgodnie z wiadomością na stronie komputera. Przywróć offline komputer do online, wznow pausowany komputer w Nessie Computer lub dodaj dozwolony folder, jeśli jest brakujący. Jeśli żądanie uruchomienia nie dotarło do Nessie i dialog oferuje <strong>Try again</strong>, użyj go, aby ponowić to samo żądanie. Jeśli komputer nie może otworzyć folderu, popraw podfolder lub wybierz inny folder i uruchom sesję ponownie."
   },
   "answer": {
     "title": "Odpowiadaj na to, o co pyta sesja",
-    "intro": "Asystenci kodowania zatrzymują się i pytają, zanim uruchomią polecenie, zmienią pliki, użyją narzędzia, potrzebują odpowiedzi albo klucza. Każde pytanie to karta na końcu rozmowy sesji.",
+    "intro": "Asystenci kodowania zatrzymują się i pytają, zanim uruchomią polecenie, zmienią pliki, użyją narzędzia, potrzebują odpowiedzi albo klucza. Każde pytanie to karta na końcu rozmowy sesji. Gdy właściciel komputera włączy ticketQuestions, agent zgłoszenia może odpowiadać na pytania techniczne we własnej sesji programowania. Prośby o uprawnienia i poufne dane nadal trafiają do właściciela.",
     "steps": [
       "Otwórz sesję oznaczoną <strong>Needs approval</strong>, <strong>Has a question</strong> lub <strong>Asks for a secret</strong>.",
       "Przeczytaj kartę: dokładne polecenie i folder, pliki z <strong>Pokaż zmiany</strong> albo pytanie.",

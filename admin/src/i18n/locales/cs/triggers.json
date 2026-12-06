@@ -751,6 +751,7 @@
       "cancelling": "Ruší se…",
       "cancel": "Zrušit",
       "startedBy": "Zahájil/a {{name}}",
+      "assignAgent": "Přiřadit agentovi {{agent}}",
       "openThread": "Otevřít pracovní vlákno",
       "workHistory": "Historie práce ({{count}})",
       "ariaLabel": "Práce agenta na tomto ticketu",

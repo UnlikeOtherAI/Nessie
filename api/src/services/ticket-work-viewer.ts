@@ -1,16 +1,24 @@
 import type { PrismaClient } from '@prisma/client'
-import { resolveOriginalActorEntitlements, type LiveEntitlements } from '@nessie/runtime'
+import { prepareActorHumanAuthority, resolveOriginalActorEntitlements,
+  type HumanAuthorityAdmission, type LiveEntitlements } from '@nessie/runtime'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 
 /**
- * The live entitlements a work thread's write check needs in an organisation
- * bound to UnlikeOtherAI (`canPostInTicketWorkThread`): without them that
- * check refuses everyone there, the team's owner included. When UnlikeOtherAI
- * cannot answer now, the thread reads as read-only rather than failing the
- * request.
+ * A board or work-thread reader can see edit actions only with the original
+ * selected-team authority. REST admission already prepared it. The MCP team
+ * endpoint reconstructs its actor and supplies the admission that can prepare it.
  */
-export const ticketWorkViewerEntitlements = (
+export const ticketWorkViewerEntitlements = async (
   prisma: PrismaClient,
   actorContext: AuthorizedActionContext,
-): Promise<LiveEntitlements | undefined> =>
-  resolveOriginalActorEntitlements(prisma, actorContext).catch(() => undefined)
+  admission?: HumanAuthorityAdmission,
+): Promise<LiveEntitlements | undefined> => {
+  try {
+    const actor = admission && actorContext.actionContext.uoaIdentity
+      ? (await prepareActorHumanAuthority(admission, actorContext)).actorContext
+      : actorContext
+    return actor && await resolveOriginalActorEntitlements(prisma, actor)
+  } catch {
+    return undefined
+  }
+}

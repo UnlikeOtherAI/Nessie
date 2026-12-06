@@ -45,6 +45,7 @@ export type RouteHarness = {
 export const createRouteHarness = async (
   prisma: PrismaClient,
   register: ((app: FastifyInstance, deps: RouteDeps) => void)[],
+  options: { session?: boolean } = {},
 ): Promise<RouteHarness> => {
   const suffix = randomUUID()
   const users = await Promise.all(['member', 'second', 'outsider'].map((name) =>
@@ -122,6 +123,7 @@ export const createRouteHarness = async (
 
   const app = Fastify()
   app.addHook('preHandler', async (request) => {
+    if (options.session) request.authenticatedWith = 'session'
     ;(request as FastifyRequest & { actorContext?: AuthorizedActionContext }).actorContext =
       await prepare(actorContext() as AuthorizedActionContext)
   })

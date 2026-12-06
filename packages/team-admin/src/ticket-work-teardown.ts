@@ -3,6 +3,7 @@ import {
   closeTicketWorkSessionsInTransaction,
   endTicketWork,
   enqueueTicketWorkSweep,
+  type TicketWorkMergeEvidence,
 } from '@nessie/executor-manage'
 import {
   TICKET_WORK_LIVE_STATUSES,
@@ -33,7 +34,6 @@ const liveRecords = (tx: TicketWorkTeardownWriter, taskId: string) =>
       triggerId: true,
       agentId: true,
       status: true,
-      lastPrState: true,
       executorId: true,
       policyId: true,
       sessionIds: true,
@@ -50,6 +50,8 @@ export const applyTicketWorkColumnEntry = async (
     by?: string
     /** The move's `column_entered`, named on the rows it causes. */
     eventId?: string
+    /** Set only by the repository-confirmed move, for the work whose PR merged. */
+    mergedWork?: { workId: string; evidence: TicketWorkMergeEvidence }
   },
 ): Promise<void> => {
   await lockTicketForWork(tx, input.taskId)
@@ -69,11 +71,14 @@ export const applyTicketWorkColumnEntry = async (
     if (!config.success) continue
     if (endsWorkIn(config.data.endOn, column)) {
       const status = column.category === 'done' ? 'done' : 'cancelled'
+      const mergeEvidence = status === 'done' && record.id === input.mergedWork?.workId
+        ? input.mergedWork.evidence : undefined
       await closeTicketWorkSessionsInTransaction(tx, [record], 'ticket_left_flow', personOf(input.by))
       await endTicketWork(tx, {
         work: record,
         status,
-        reason: status === 'done' && record.lastPrState === 'MERGED' ? 'merged' : 'left_flow',
+        reason: mergeEvidence ? 'merged' : 'left_flow',
+        ...(mergeEvidence ? { mergeEvidence } : {}),
         by: input.by ?? 'system',
         ...cause,
       })
