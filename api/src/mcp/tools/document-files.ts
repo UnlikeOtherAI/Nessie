@@ -15,8 +15,11 @@ import { clientsCall } from '../clients-runtime.js'
 import { requireScope } from '../scopes.js'
 import type { McpToolDefinition } from '../tool-context.js'
 import { coreDocumentEditRefusal, openMcpDocument } from './document-access.js'
+import { locateHtmlLiteral } from './document-html-literal.js'
 import { MCP_ATTACHMENT_MAX_BYTES } from './task-activity.js'
 
+const literal = z.string().max(12000).refine(value => Buffer.byteLength(value) <= 12000
+  && Buffer.from(value).toString('utf8') === value, 'Supply at most 12000 bytes of UTF-8 text.')
 const base64 = z.string().max(Math.ceil(MCP_ATTACHMENT_MAX_BYTES / 3) * 4)
   .regex(/^[A-Za-z0-9+/]*={0,2}$/).refine(value => value.length % 4 === 0)
 
@@ -115,11 +118,11 @@ export const documentFileTools = (): McpToolDefinition[] => [
   {
     name: 'nessie_doc_source_read', title: 'Read original document bytes', effect: 'read',
     description: 'Read an uploaded document’s original bytes, including PDF, Word, Excel, PowerPoint, images '
-      + 'and text files. Returns bounded base64 chunks of one pinned version. Decode and edit with a format-aware '
+      + 'and text files. For UTF-8 HTML, supply find to locate literal text and return a short excerpt. Otherwise returns bounded base64 chunks of one pinned version. Decode and edit with a format-aware '
       + 'tool, then save with nessie_doc_source_update. Native spreadsheets use nessie_sheet_*; wireframes use '
       + 'nessie_doc_package_read/edit. Never replace binary bytes with their extracted text.',
     inputSchema: { pageId: z.string().uuid(), versionId: z.string().uuid().optional(),
-      offset: z.number().int().min(0).max(MCP_ATTACHMENT_MAX_BYTES).optional(),
+      find: literal.optional(), offset: z.number().int().min(0).max(MCP_ATTACHMENT_MAX_BYTES).optional(),
       limit: z.number().int().min(1).max(12000).optional() },
     run: async (context, input) => {
       const admitted = await openMcpDocument(context, input.pageId as string, 'read')
@@ -134,6 +137,20 @@ export const documentFileTools = (): McpToolDefinition[] => [
       // Only the fully admitted current version is offered. Historical-source access is not implied by a page grant.
       if (!versionId || versionId !== page.latestVersion?.id || !page.latestVersion.attachmentId) {
         return { error: 'The document changed. Read its current version again.', retryable: true }
+      }
+      if (input.find !== undefined) {
+        if (!input.find || input.offset !== undefined || input.limit !== undefined) {
+          return { error: 'Supply a nonempty find without offset or limit.' }
+        }
+        const match = await locateHtmlLiteral(context.fileService, page.latestVersion.attachmentId,
+          page.organizationId, input.find as string)
+        if ('error' in match) return match
+        let start = Math.max(0, match.start - 256)
+        let end = Math.min(match.bytes.length, match.end + 256)
+        while ((match.bytes[start]! & 0xc0) === 0x80) start++
+        while (end < match.bytes.length && (match.bytes[end]! & 0xc0) === 0x80) end++
+        return { versionId, excerpt: match.bytes.toString('utf8', start, end), offset: match.start,
+          ambiguous: match.ambiguous }
       }
       const offset = Number(input.offset ?? 0)
       const limit = Number(input.limit ?? 12000)
@@ -159,11 +176,12 @@ export const documentFileTools = (): McpToolDefinition[] => [
   {
     name: 'nessie_doc_source_update', title: 'Save edited document bytes', effect: 'write',
     description: 'Save a new version of any uploaded document in its original format, up to 10 MiB. '
-      + 'Supply the complete edited file as base64 and the versionId read as baseVersionId. The filename, MIME '
+      + 'For UTF-8 HTML, send a unique literal find and replace (empty to delete), up to 12000 bytes each. Otherwise supply the complete edited file as base64 and the versionId read as baseVersionId. The filename, MIME '
       + 'and document identity stay the same. A newer version refuses the write; read again and adapt. '
       + 'Use a format-aware editor for binary documents. An agent\'s AGENTS.md and personality.md (see coreDocuments '
       + 'in nessie_agent_get) stay Markdown files of that name, and only a person who may edit the agent may save them.',
-    inputSchema: { pageId: z.string().uuid(), baseVersionId: z.string().uuid(), contentBase64: base64 },
+    inputSchema: { pageId: z.string().uuid(), baseVersionId: z.string().uuid(), find: literal.optional(),
+      replace: literal.optional(), contentBase64: base64.optional() },
     run: async (context, input) => {
       const admitted = await openMcpDocument(context, input.pageId as string, 'write')
       if ('error' in admitted) return admitted
@@ -179,11 +197,27 @@ export const documentFileTools = (): McpToolDefinition[] => [
       if (!page.latestVersion?.attachmentId || page.latestVersion.id !== input.baseVersionId) {
         return { error: 'The document changed. Read its current version again.', retryable: true }
       }
-      const parsed = base64.safeParse(input.contentBase64)
-      if (!parsed.success) return { error: 'contentBase64 must contain a complete base64 file of at most 10 MiB.' }
-      const bytes = Buffer.from(parsed.data, 'base64')
-      if (bytes.toString('base64') !== parsed.data) return { error: 'contentBase64 is not canonical base64.' }
-      if (bytes.length > MCP_ATTACHMENT_MAX_BYTES) return { error: 'Document exceeds the 10 MiB MCP upload limit.' }
+      let bytes: Buffer
+      if (input.find !== undefined || input.replace !== undefined) {
+        if (!input.find || typeof input.replace !== 'string' || input.contentBase64 !== undefined) {
+          return { error: 'Supply a nonempty find and a replacement together, without contentBase64.' }
+        }
+        const match = await locateHtmlLiteral(context.fileService, page.latestVersion.attachmentId,
+          page.organizationId, input.find as string)
+        if ('error' in match) return match
+        if (match.ambiguous) return { error: 'Multiple matches. Include more surrounding text in find.' }
+        const replacement = Buffer.from(input.replace)
+        if (match.bytes.length - (match.end - match.start) + replacement.length > MCP_ATTACHMENT_MAX_BYTES) {
+          return { error: 'Document exceeds the 10 MiB MCP upload limit.' }
+        }
+        bytes = Buffer.concat([match.bytes.subarray(0, match.start), replacement, match.bytes.subarray(match.end)])
+      } else {
+        const parsed = base64.safeParse(input.contentBase64)
+        if (!parsed.success) return { error: 'contentBase64 must contain a complete base64 file of at most 10 MiB.' }
+        bytes = Buffer.from(parsed.data, 'base64')
+        if (bytes.toString('base64') !== parsed.data) return { error: 'contentBase64 is not canonical base64.' }
+        if (bytes.length > MCP_ATTACHMENT_MAX_BYTES) return { error: 'Document exceeds the 10 MiB MCP upload limit.' }
+      }
       const attachment = await context.prisma.attachment.findFirst({
         where: { id: page.latestVersion.attachmentId, organizationId: page.organizationId },
         select: { filename: true, mime: true },
