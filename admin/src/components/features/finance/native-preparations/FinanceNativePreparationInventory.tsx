@@ -21,8 +21,10 @@ const names = pagedListParamNames('')
 const validCursor = (value: string) => value.length <= 4096 && /^[a-zA-Z0-9_-]+$/.test(value)
 const size = 25
 
-export function FinanceNativePreparationInventory({ ledgerId, kind, origin, views, createAction, storageError }: {
-  ledgerId: string; kind: NativeActionKind; origin?: PreparationOrigin; views?: ReactNode; createAction?: PageHeaderAction; storageError?: ReactNode;
+export function FinanceNativePreparationInventory({ ledgerId, kind, origin, views, createAction,
+  storageError, pendingOnly = false }: {
+  ledgerId: string; kind: NativeActionKind; origin?: PreparationOrigin; pendingOnly?: boolean
+  views?: ReactNode; createAction?: PageHeaderAction; storageError?: ReactNode
 }) {
   const { t } = useTranslation('financeNativeActions')
   const { t: documents } = useTranslation('financeNativeDocuments')
@@ -35,8 +37,8 @@ export function FinanceNativePreparationInventory({ ledgerId, kind, origin, view
   const valid = Number.isSafeInteger(page) && page >= 0 && page <= 10000
     && (page === 0 ? !cursor && !trail.length : Boolean(cursor && validCursor(cursor))
       && trail.length === page - 1 && trail.every(validCursor))
-  const query = useFinancePageRead(['native-preparations', ledgerId, kind, origin, cursor], () =>
-    listPreparations(api, ledgerId, kind, origin, cursor, size), valid)
+  const query = useFinancePageRead(['native-preparations', ledgerId, kind, origin, cursor, pendingOnly], () =>
+    listPreparations(api, ledgerId, kind, origin, cursor, size, pendingOnly ? 'prepared' : undefined), valid)
   const { t: finance } = useTranslation('finance')
   const title = t('preparation.inventory')
   const data = query.data

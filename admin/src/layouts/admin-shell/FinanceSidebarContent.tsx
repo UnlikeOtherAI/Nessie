@@ -52,6 +52,7 @@ function LiveFinanceMenu({ pathname, remember }: { pathname: string; remember: (
   const { t: native } = useTranslation('financeNativeSummary')
   const { t: shell } = useTranslation('shell')
   const { t: pay } = useTranslation('financePayroll')
+  const { t: time } = useTranslation('payrollTime')
   const admission = useFinancePageAdmission()
   const cash = useCashPage('preferences')
   const drafts = useFinanceDraftCapabilities()
@@ -84,14 +85,18 @@ function LiveFinanceMenu({ pathname, remember }: { pathname: string; remember: (
   if (payroll.data && payroll.canUse()) {
     if (payroll.data.runsVisible) people.push(dest('/finance/live/payroll', pay('payroll'), 'credits',
       pathname === '/finance/live/payroll' || pathname.startsWith('/finance/live/payroll/runs')))
-    if (payroll.data.peopleVisible) people.push(dest('/finance/live/payroll/people', pay('people'), 'contacts'))
+    const access = payroll.data
+    if (access.peopleVisible) people.push(dest('/finance/live/payroll/people', pay('people'), 'contacts'))
+    if (access.peopleVisible && access.runsVisible && (access.actions.includes('export')
+      || (access.actions.includes('edit') && access.allowedCommands.includes('terms'))))
+      people.push(dest('/finance/live/payroll/time', time('title'), 'calendarClock'))
   }
   if (people.length) groups.push(group('people', people, native('groups.people')))
   const books = []
   if (hasCash) books.push(dest('/finance/live/month-end', t('cashReports.monthEnd'), 'calendarClock'), cashDest('reports', 'barChart'))
   if (ledger.data && ledger.canUse()) books.push(dest(generalLedgerPath, t('ledger.title'), 'book'))
   if (books.length) groups.push(group('books', books, native('groups.books')))
-  if (admission.enabled) groups.push(group('settings', [dest(financeSettingsRoot, native('settingsDoor'), 'settings')]))
+  if (admission.enabled) groups.push(group('settings', [dest(financeSettingsRoot, t('bankSettings.settings'), 'settings')]))
   const model: SidebarMenuModel = { frame: 'aside', id: 'finance', label: t('title'), scrollKey: 'finance', groups }
   useLayoutEffect(() => { remember(model) })
   return <div className="contents" data-nessie-finance-navigation><SidebarMenu expansion={nothingFolds} model={model} /></div>

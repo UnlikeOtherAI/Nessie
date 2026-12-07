@@ -78,6 +78,9 @@ function CashInventory({ area, accountId }: { area: FinanceCashArea; accountId?:
   if (area === 'transactions' && data && !accountId) headerActions.push({
     id: 'templates', label: cashAreaLabel('templates', t), priority: 80,
     onSelect: () => { if (query.canUse()) void open(cashPagePath('templates')) },
+  }, {
+    id: 'schedules', label: cashAreaLabel('schedules', t), priority: 79,
+    onSelect: () => { if (query.canUse()) void open(cashPagePath('schedules')) },
   })
   if (accountModel?.management.length) {
     headerActions.push({ id: 'manageAccount', kind: 'menu', label: t('cash.manageAccount'), priority: 20,

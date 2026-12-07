@@ -7,7 +7,9 @@ import { emptyBuffer, draftPath } from './model'
 import type { useFinanceDraftCapabilities } from './reads'
 import { financeDraftStorageKey } from './useDraftEditor'
 
-export function useNewInvoice(capabilities: ReturnType<typeof useFinanceDraftCapabilities>, client?: FinanceClientRef | null) {
+export function useNewInvoice(
+  capabilities: ReturnType<typeof useFinanceDraftCapabilities>, client?: FinanceClientRef | null,
+) {
   const { t } = useTranslation('finance')
   const [storageFailed, setStorageFailed] = useState(false)
   const open = useOpenRoute()
