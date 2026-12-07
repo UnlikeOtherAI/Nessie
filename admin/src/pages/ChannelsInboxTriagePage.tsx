@@ -22,6 +22,8 @@ import {
 import { usePhoneLayout } from '../navigation/mobile-shell'
 import { useOpenRoute } from '../navigation/useOpenRoute'
 import { useTabParam } from '../navigation/useTabParam'
+import { formErrorMessage } from '../facades/forms/form-errors'
+import { notifyMutationError } from '../providers/ToastProvider'
 import { UnreadMessagesPage } from './UnreadMessagesPage'
 
 const UNREAD_SECTIONS = ['all', 'projects', 'direct', 'shared'] as const
@@ -79,6 +81,12 @@ export const ChannelsInboxTriagePage = () => {
     setSelectedChannel(item)
   }
 
+  const runMarkRead = (input: Parameters<typeof markRead.mutate>[0]) => {
+    markRead.mutate(input, {
+      onError: (cause) => notifyMutationError(formErrorMessage(cause, t('inbox:markAllReadFailed'))),
+    })
+  }
+
   const showProjects = activeSection === 'all' || activeSection === 'projects'
   const showDirect = activeSection === 'all' || activeSection === 'direct'
   const showShared = activeSection === 'all' || activeSection === 'shared'
@@ -123,7 +131,7 @@ export const ChannelsInboxTriagePage = () => {
                 disabled: markRead.isPending,
                 id: 'mark-project-read',
                 label: t('markAllRead'),
-                onSelect: () => markRead.mutate({ projectId: scopedProjectId, scope: 'project' }),
+                onSelect: () => runMarkRead({ projectId: scopedProjectId, scope: 'project' }),
                 priority: 70,
               }]
             : !isOverviewPage && !scopedProjectId && unreadItemsCount > 0 && (activeSection === 'direct' || activeSection === 'shared')
@@ -132,7 +140,7 @@ export const ChannelsInboxTriagePage = () => {
                   disabled: markRead.isPending,
                   id: 'mark-section-read',
                   label: t('markAllRead'),
-                  onSelect: () => markRead.mutate({ scope: activeSection }),
+                  onSelect: () => runMarkRead({ scope: activeSection }),
                   priority: 70,
                 }]
               : []),
@@ -197,7 +205,10 @@ export const ChannelsInboxTriagePage = () => {
                   ) : (
                     <ChannelsInboxUnreadGroups
                       directUnreadTotal={unread?.directUnreadTotal}
-                      markRead={markRead}
+                      markPending={markRead.isPending}
+                      onMarkChannelRead={(channelId) => runMarkRead({ channelId, scope: 'channel' })}
+                      onMarkProjectRead={(id) => runMarkRead({ projectId: id, scope: 'project' })}
+                      onMarkScopeRead={(target) => runMarkRead({ scope: target })}
                       onOpenOrPreview={openOrPreviewChannel}
                       selectedChannelId={selectedChannel?.channelId}
                       sharedUnreadTotal={unread?.sharedUnreadTotal}
@@ -216,7 +227,7 @@ export const ChannelsInboxTriagePage = () => {
           <ChannelsInboxPreviewPane
             markPending={markRead.isPending}
             onClearSelection={() => setSelectedChannel(null)}
-            onMarkChannelRead={(channelId) => markRead.mutate({ channelId, scope: 'channel' })}
+            onMarkChannelRead={(channelId) => runMarkRead({ channelId, scope: 'channel' })}
             selectedChannel={selectedChannel}
           />
         ) : null}

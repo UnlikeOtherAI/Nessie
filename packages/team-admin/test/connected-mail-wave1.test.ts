@@ -111,7 +111,11 @@ const graph = (calls: Call[] = []) => {
       if (path === '/mailFolders/F-inbox/messages') return respond({ value: INBOX })
       if (path === '/messages' && method === 'GET') {
         const filter = parsed.searchParams.get('$filter') ?? ''
-        return respond({ value: INBOX.filter((message) => filter.includes(`'${message.conversationId}'`)) })
+        return respond({
+          value: filter.includes('conversationId')
+            ? INBOX.filter((message) => filter.includes(`'${message.conversationId}'`))
+            : INBOX,
+        })
       }
       if (path === '/messages' && method === 'POST') {
         Object.assign(draft, JSON.parse(body!))

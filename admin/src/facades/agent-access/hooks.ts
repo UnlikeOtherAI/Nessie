@@ -268,7 +268,7 @@ export const useMcpAccessInheritance = () => {
   const api = useApiClient()
   const client = useQueryClient()
   const path = '/api/mcp/agent-access/inheritance'
-  const queryKey = [...agentAccessKeys.credentials, 'inheritance']
+  const queryKey = agentAccessKeys.credentialInheritance
   type Preference = { enabled: boolean }
   const preference = useQuery({ queryKey, queryFn: () => api.get<Preference>(path) })
   const update = useMutation({
