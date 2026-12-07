@@ -174,3 +174,50 @@ requireDb('only the trusted calculator can pin evidence. A replay does not recal
   assert.equal(PayrollRequestSchema.safeParse({ key: randomUUID(), command: { ...entry,
     source: detail.entries[0].source } }).success, false)
 })
+
+requireDb('daily hours use dated rates and provider leave pay, stay private and lock on approval', async t => {
+  const f = await setup(t)
+  const { periodId, employeeId, termId } = await f.draft()
+  const second = await f.addActor(['runView', 'runApprove'])
+  const accountant = await f.addActor(['runView', 'runExport', 'peopleView'])
+  const post = (data: object, key = randomUUID()) => f.app.inject({ method: 'POST', url: base + '/time',
+    payload: { key, command: { periodId, employeeId, ...data } }, headers: { origin: 'https://test.nessie.test' } })
+  const save = async (data: object, key = randomUUID()) => {
+    const res = await post(data, key)
+    assert.equal(res.statusCode, 200, res.body)
+    return res.json().data.id
+  }
+  await save({ action: 'rates', version: 1, termId, rates: { normal: '17.125', extra: [{ kind: 'Night', rate: '24' }] } })
+  const leave = { days: '0.5', effect: 'paid', source: 'Provider 52', amount: '42.13',
+    reason: 'Private medical reason', entitlementDays: '8.5' }
+  const day = { action: 'day', version: 2, date: '2027-01-07', hours: { normalHours: '2.5',
+    extraHours: [{ kind: 'Night', hours: '1.5' }] }, leave }
+  const key = randomUUID()
+  assert.equal(await save(day, key), await save(day, key))
+  assert.equal((await post({ ...day, date: '2027-01-08' })).statusCode, 409)
+  assert.equal((await post({ ...day, version: 3, date: '2027-02-01' })).statusCode, 400)
+  await save({ action: 'prepare', version: 3 })
+  const detail = (await f.app.inject(base + '/periods/' + periodId)).json().data
+  assert.equal(detail.entries[0].gross, '120.94')
+  assert.deepEqual(detail.entries[0].lines.map((l: { time: { unit: string }; amount: string }) =>
+    [l.time.unit, l.amount]), [['hour', '42.81'], ['hour', '36.00'], ['day', '42.13']])
+  assert.equal(detail.entries[0].lines[0].time.termId, termId)
+  assert.equal(detail.entries[0].lines[0].time.date, day.date)
+  assert.doesNotMatch(JSON.stringify(detail), /Private medical reason|entitlementDays/)
+  assert.equal((await f.post({ action: 'approve', periodId, version: 4 })).statusCode, 409)
+  await save({ ...day, version: 4, hours: { normalHours: '2', extraHours: [] } })
+  f.session.actor = second
+  assert.equal((await f.post({ action: 'approve', periodId, version: 5 })).statusCode, 409)
+  f.session.actor = f.manager
+  await save({ action: 'prepare', version: 5 })
+  f.session.actor = second
+  await f.write({ action: 'approve', periodId, version: 6 })
+  f.session.actor = f.manager
+  assert.equal((await post({ ...day, version: 7 })).statusCode, 409)
+  await f.write({ action: 'finalize', periodId, version: 7 })
+  assert.match((await f.app.inject(base + '/time?period=' + periodId)).body, /Private medical reason/)
+  f.session.actor = accountant
+  const redacted = await f.app.inject(base + '/time?period=' + periodId)
+  assert.equal(redacted.statusCode, 200)
+  assert.doesNotMatch(redacted.body, /Private medical reason|8\.5/)
+})
