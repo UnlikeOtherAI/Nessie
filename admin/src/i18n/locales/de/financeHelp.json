@@ -94,6 +94,8 @@
     "categoryChange": "Wählen Sie eine neue Kategorie und wählen Sie „{{save}}“. Falls die Ausgabe auf mehrere Kategorien aufgeteilt ist, öffnen Sie die Transaktion und verwenden Sie „{{edit}}“."
   },
   "suppliers": {
+    "unpaid": "Hier sehen Sie die offenen Rechnungen aller Lieferanten Ihres Teams, nach Fälligkeit sortiert.",
+    "dueRange": "Filtern Sie nach Fälligkeitsdatum, um die offene Summe je Währung für diesen Zeitraum zu sehen.",
     "summary": "Die Personen und Unternehmen, die das Team bezahlt.",
     "add": "Geben Sie „{{name}}“ und bei Bedarf „{{reference}}“ ein.",
     "open": "Zeigt die Rechnungen des Lieferanten und was noch offen ist."

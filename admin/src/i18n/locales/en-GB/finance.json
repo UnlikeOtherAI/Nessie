@@ -1624,6 +1624,8 @@
     },
     "reviewUpdatedBill": "Review updated bill",
     "actions": "Actions",
+    "billsTab": "Bills",
+    "unpaidBills": "Unpaid bills",
     "bills": "Supplier bills",
     "billDetailsLabel": "Supplier bill",
     "billDetails": "Bill details",

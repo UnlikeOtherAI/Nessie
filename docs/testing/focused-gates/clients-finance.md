@@ -49,7 +49,13 @@ actual Finance routes, signed selected-team admission, PostgreSQL and filesystem
 originals. Start the dedicated companion first. See the
 [Finance journey with PostgreSQL and FileService](../finance-postgres-journey.md).
 Run the admin's `test:e2e:finance-bank` and `test:e2e:finance-payables` for the
-bank and supplier screens at desktop and phone widths.
+bank and supplier screens at desktop and phone widths. Under Suppliers, the Bills
+tab opens `/finance/live/cash/suppliers/bills`. Its protected
+`GET /api/finance/cash/payables/unpaid` reader filters by inclusive due dates
+(`since`, `until`) before paging. Balances include all recorded adjustments,
+including those recorded after the due-date window. Totals cover all matching
+unpaid bills, grouped by currency. The supplier-specific history still includes
+settled and voided bills. Each unpaid row opens the same bill detail and source.
 
 The local headless test:e2e:finance-drafts command verifies the retained draft inventory/editor/recovery through the real router at desktop and phone widths. Set FINANCE_DRAFTS_SHOTS_DIR to an absolute external directory; see [draft surface](../finance-drafts-live.md).
 

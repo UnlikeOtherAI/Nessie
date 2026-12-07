@@ -1624,6 +1624,8 @@
     },
     "reviewUpdatedBill": "Aktualisierte Rechnung prüfen",
     "actions": "Aktionen",
+    "billsTab": "Rechnungen",
+    "unpaidBills": "Offene Rechnungen",
     "bills": "Lieferantenrechnungen",
     "billDetailsLabel": "Lieferantenrechnung",
     "billDetails": "Rechnungsdetails",

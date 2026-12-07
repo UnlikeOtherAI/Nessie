@@ -94,6 +94,8 @@
     "categoryChange": "Elige una nueva categoría y selecciona «{{save}}». Si el gasto está dividido entre varias categorías, abre su transacción y usa «{{edit}}»."
   },
   "suppliers": {
+    "unpaid": "Vea las facturas pendientes de todos los proveedores de su equipo por orden de vencimiento.",
+    "dueRange": "Filtre por fecha de vencimiento para ver el total pendiente en cada moneda en ese periodo.",
     "summary": "Las personas y empresas a las que paga el equipo.",
     "add": "Rellene «{{name}}» y, si ayuda, «{{reference}}».",
     "open": "Muestra las facturas del proveedor y lo que falta por pagar."
