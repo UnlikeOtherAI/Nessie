@@ -100,5 +100,14 @@
   "member": "Collega un membro del team (facoltativo)",
   "findMember": "Cerca un membro del team",
   "totals": "Totali",
-  "history": "Cronologia"
+  "history": "Cronologia",
+  "employer": "Datore di lavoro",
+  "department": "Reparto",
+  "unassigned": "Nessun reparto",
+  "employerRequired": "Configura un datore di lavoro",
+  "employerHelp": "Prima di elaborare le paghe, aggiungi l’azienda che paga queste persone.",
+  "taxPayOn": "Data di pagamento ai fini fiscali nel Regno Unito",
+  "taxPayHelp": "Inserisci la data usata per il PAYE. Se il bonifico viene spostato per un fine settimana o un giorno festivo, usa la normale data di pagamento quando le regole di HMRC lo consentono.",
+  "outsideDepartments": "Persone al di fuori dei tuoi reparti: {{count}}",
+  "awaitingApproval": "Un’altra persona deve ancora approvare questa versione."
 }

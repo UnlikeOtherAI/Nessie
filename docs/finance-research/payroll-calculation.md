@@ -6,7 +6,7 @@ This is a machine-only library for the payroll consumer designed by Fable. The c
 
 ## Input and result
 
-Use the actual tax-effective date for the payment, an issued PAYE code and basis, the established NIC category and verified year-to-date pay and tax. The jurisdiction is the applicable PAYE regime. An address alone cannot establish it. For an ordinary regular late or early payday, resolve the applicable payroll date before calling. Supply all fields explicitly. A current payment belongs in gross pay exactly once. Opening pay includes any applicable taxable pay brought forward within the tax year, before free pay. Opening tax is the actual tax paid after refunds and deduction limits.
+Use the actual tax-effective date for the payment, an issued PAYE code and basis, the established NIC category and verified year-to-date pay and tax. The jurisdiction is the applicable PAYE regime. An address alone cannot establish it. The run records the bank payment date and the UK tax pay date separately. Enter the date used for PAYE in **Pay date for UK tax**. For example, a transfer made on Friday 4 September 2026 for a regular Sunday 6 September payday can use 6 September for PAYE and National Insurance. That places the payment in tax month six. A run without a recorded UK tax pay date accepts provider amounts and cannot produce a statutory preview. [HMRC employer guide, section 1.8](https://www.gov.uk/government/publications/cwg2-further-guide-to-paye-and-national-insurance-contributions/2026-to-2027-employer-further-guide-to-paye-and-national-insurance-contributions) Supply all fields explicitly. A current payment belongs in gross pay exactly once. Opening pay includes any applicable taxable pay brought forward within the tax year, before free pay. Opening tax is the actual tax paid after refunds and deduction limits.
 
 The following Scottish employee receives £4,000 on 7 December 2026, in tax month 9. The issued code operates on a month 1 basis.
 
@@ -62,7 +62,7 @@ Register a country calculator with a `PayrollPolicyPeriod` containing the ISO co
 
 ## Staff calculation and country details
 
-Finance › People on payroll › Tax and insurance details shows the fields from the country rules in force on the selected date. An explicit confirmation is required for each eligibility condition. The source and effective date stay with each recorded value. Staff can leave a value unknown. Enter opening balances and payment-specific conditions for the actual pay date. A later pay date requires fresh evidence for those fields.
+Finance › People on payroll › Tax and insurance details shows the fields from the country rules in force on the selected date. An explicit confirmation is required for each eligibility condition. The source and effective date stay with each recorded value. Staff can leave a value unknown. Enter opening balances and payment-specific conditions for the tax-effective pay date. A later pay date requires fresh evidence for those fields.
 
 In a draft run, preview uses the selected employee’s dated terms, the pay period, pay date and saved details. Confirm the base pay is the full gross amount for this payment. A pay change within the period, an unsupported profile or missing details prevents calculation. Use the provider’s figures when the rule does not cover the payment. A completed calculation shows employee deductions and employer costs separately. Allowances that already reduced taxable pay appear as information.
 

@@ -100,5 +100,14 @@
   "member": "Vincular miembro del equipo (opcional)",
   "findMember": "Buscar un miembro del equipo",
   "totals": "Totales",
-  "history": "Historial"
+  "history": "Historial",
+  "employer": "Empleador",
+  "department": "Departamento",
+  "unassigned": "Sin departamento",
+  "employerRequired": "Configura un empleador",
+  "employerHelp": "Antes de preparar la nómina, añade la empresa que paga a estas personas.",
+  "taxPayOn": "Fecha de pago a efectos fiscales en el Reino Unido",
+  "taxPayHelp": "Introduce la fecha utilizada para PAYE. Si la transferencia cambia por un fin de semana o festivo, usa la fecha habitual de pago cuando lo permitan las normas de HMRC.",
+  "outsideDepartments": "Personas fuera de tus departamentos: {{count}}",
+  "awaitingApproval": "Otra persona aún debe aprobar esta versión."
 }

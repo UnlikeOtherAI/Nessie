@@ -7,7 +7,6 @@ type Tx = Prisma.TransactionClient
 type EntryCommand = Extract<PayrollCommand, { action: 'entry' }>
 export async function entryTerm(tx: Tx, period: PayrollPeriod, employeeId: string, datedLines = false) {
   const { bookId } = period
-  if (!period.employerId) return conflict()
   if (period.correctsPeriodId) {
     const original = await tx.payrollEntry.findUnique({ where: { bookId_periodId_employeeId: {
       bookId, periodId: period.correctsPeriodId, employeeId } }, select: { termId: true, slipDigest: true } })

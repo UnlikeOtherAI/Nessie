@@ -8,6 +8,7 @@ import { payrollError, usePayrollWriter } from '../../../../facades/finance-payr
 import { Skeleton } from '../../../primitives/Skeleton'
 import { Icon } from '../../../primitives/icons'
 import { ScreenHeader, type ScreenHeaderProps } from '../../../shared/ScreenHeader'
+import { SetupDoorway } from '../../../shared/SetupDoorway'
 import { PageBody } from '../../../shared/PageBody'
 
 export type PayrollSession = {
@@ -42,6 +43,23 @@ export function PayrollReadState({ error, retry, denied = false }: { error?: unk
 
 export function Field({ label, children }: { label: string; children: ReactNode }) {
   return <label className="grid min-w-0 gap-1 text-sm"><span>{label}</span>{children}</label>
+}
+export function EmployerField({ employers, onChange, value }: { employers: PayrollHome['employers']
+  value?: string; onChange?: (id: string) => void }) {
+  const { t } = usePayrollCopy()
+  const selected = value === undefined ? { defaultValue: employers.length === 1 ? employers[0]?.id : '' } : { value }
+  return <Field label={t('employer')}><select name="employerId" className={control} required {...selected}
+    onChange={event => onChange?.(event.target.value)}>
+    <option value="">{t('choose')}</option>{employers.map(e => <option key={e.id} value={e.id}>{e.legalName}</option>)}
+  </select></Field>
+}
+export function EmployerDoorway() {
+  const { t } = usePayrollCopy()
+  const { t: finance } = useTranslation('finance')
+  return <SetupDoorway title={t('employerRequired')} mark={<Icon name="settings" />}
+    home={{ to: '/admin/finance?section=employers', place: [finance('bankSettings.settings'), finance('payrollSetup.employers')] }}>
+    {t('employerHelp')}
+  </SetupDoorway>
 }
 export function CurrencyField({ value }: { value?: PayrollCurrency }) {
   const { t } = usePayrollCopy()

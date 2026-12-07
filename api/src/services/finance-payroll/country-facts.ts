@@ -3,6 +3,7 @@ import type { AuthorizedActionContext } from '@nessie/schemas'
 import { payrollPolicy } from '@nessie/schemas/finance-payroll'
 import { PayrollCountryFactsSchema, PayrollCountryFactsWriteSchema, type PayrollFactValues } from '@nessie/schemas/finance-payroll-live'
 import { FinanceNativeAccessError, prepareFinanceNativeAccess } from '../finance-native-access.js'
+import { requireUnrestrictedPayroll } from '../payroll-setup/approvals.js'
 import { payrollRules } from './access.js'
 import { lockPayrollBook } from './command.js'
 import { conflict, digest, invalid, missing } from './records.js'
@@ -20,6 +21,7 @@ export async function withStaffPayroll<T>(db: PrismaClient, actor: AuthorizedAct
   try {
     return await db.$transaction(async tx => {
       await lockPayrollBook(tx,first)
+      await requireUnrestrictedPayroll(tx,first,first.sponsorUserId)
       for (const grant of admissions) await grant.lockForCommit(tx)
       for (const grant of admissions) await grant.consume(tx)
       const employee = await tx.payrollEmployee.findFirst({ where:{ id:employeeId,
@@ -35,6 +37,7 @@ export async function withStaffPayroll<T>(db: PrismaClient, actor: AuthorizedAct
     },{ timeout:15000 })
   } finally {
     for (const grant of admissions) await grant.recheckDelivery(db)
+    await requireUnrestrictedPayroll(db,first,first.sponsorUserId)
   }
 }
 

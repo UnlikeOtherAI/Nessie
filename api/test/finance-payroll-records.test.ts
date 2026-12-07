@@ -18,7 +18,7 @@ const sourceReference = 'Payroll provider statement 24'
 const lines = [{ kind: 'earning', label: 'Base pay', amount: '9007199254740993.15' },
   { kind: 'deduction', label: 'Withholding', amount: '0.10' }, { kind: 'employerLiability', label: 'Insurance',
     amount: '0.25' }] as const
-const dates = { startOn: '2027-01-01', endOn: '2027-01-31', payOn: '2027-01-31', currency: 'GBP' } as const
+const dates = { startOn: '2027-01-01', endOn: '2027-01-31', payOn: '2027-02-05', taxPayOn: '2027-02-06', currency: 'GBP' } as const
 const requireDb = process.env.DATABASE_URL ? test : test.skip
 async function setup(t: TestContext) {
   const db = new PrismaClient()
@@ -39,6 +39,11 @@ async function setup(t: TestContext) {
       tenant: { organizationId: org.id, teamId }, actionContext: { requestId: randomUUID() } }))
   }
   const manager = await addActor(Object.keys(payrollRules) as (keyof typeof payrollRules)[])
+  const book = await db.payrollBook.create({ data: { organizationId: org.id, teamId: team.id } })
+  const { id: employerId } = await db.payrollEmployer.create({ data: { bookId: book.id, country: 'GB', versions: {
+    create: { revision: 1, effectiveOn: new Date('2026-01-01'), details: { legalName: 'Test employer', registration: '',
+      provider: '', bankFormat: '', frequency: 'monthly', payDay: 31, monthOffset: 0, weekend: 'previous' } },
+  } } })
   const session = { actor: manager }
   const app = Fastify()
   t.after(() => app.close())
@@ -55,14 +60,14 @@ async function setup(t: TestContext) {
     return response.json().data.id as string
   }
   const draft = async () => {
-    const employeeId = await write({ action: 'employee', employeeNumber: 'EMP-42' })
+    const employeeId = await write({ action: 'employee', employerId, employeeNumber: 'EMP-42' })
     const termId = await write({ action: 'terms', employeeId, effectiveOn: dates.startOn, jobTitle: 'Welder',
       country: 'GB', currency: 'GBP', frequency: 'monthly', basePay: '5123.12' })
-    const periodId = await write({ action: 'period', ...dates })
+    const periodId = await write({ action: 'period', employerId, ...dates })
     const entry = { action: 'entry' as const, periodId, employeeId, lines: [...lines], sourceReference, version: 1 }
     return { employeeId, periodId, termId, entry }
   }
-  return { db, org, team, manager, app, addTeam, addActor, session, post, write, draft }
+  return { db, org, team, manager, book, employerId, app, addTeam, addActor, session, post, write, draft }
 }
 
 test('gross, net, refunds and employer liabilities retain currency precision', () => {
@@ -91,8 +96,8 @@ requireDb('retry keys and competing edits produce one receipt and one version', 
   const detail = (await f.app.inject(base + '/periods/' + periodId)).json().data
   assert.equal(detail.version, 3)
   assert.equal(detail.entries.length, 1)
-  assert.equal((await f.post({ action: 'period', ...dates })).statusCode, 409)
-  const overlap = await f.write({ action: 'period', ...dates, startOn: '2027-01-15' })
+  assert.equal((await f.post({ action: 'period', employerId: f.employerId, ...dates })).statusCode, 409)
+  const overlap = await f.write({ action: 'period', employerId: f.employerId, ...dates, startOn: '2027-01-15' })
   assert.equal((await f.post({ ...entry, periodId: overlap })).statusCode, 409)
 })
 
@@ -177,7 +182,7 @@ requireDb('only the trusted calculator can pin evidence. A replay does not recal
 
 requireDb('revoking the binding denies a retry and unrepresentable payroll conditions grant nothing', async t => {
   const f = await setup(t)
-  const key = randomUUID(), command = { action: 'employee', employeeNumber: 'PAY-1' } as const
+  const key = randomUUID(), command = { action: 'employee', employerId: f.employerId, employeeNumber: 'PAY-1' } as const
   await f.write(command, key)
   const binding = await f.db.policyBinding.findFirstOrThrow({ where: { actorId: f.manager.actor.actorId,
     policyRule: { resourceType: 'finance_payroll_people', action: 'create', scopeId: f.team.id } } })
@@ -196,7 +201,7 @@ requireDb('dated facts fence a computed draft, retain their source and expire pa
   const post = (url:string, payload:Record<string, unknown>) => f.app.inject({ method:'POST', url, payload,
     headers:{ origin:'https://test.nessie.test' } })
   const read = (day:string) => f.app.inject(url + '?asOf=' + day)
-  const asOf = dates.payOn
+  const asOf = dates.taxPayOn
   const before = (await read(asOf)).json().data
   assert.equal(before.country, 'GB')
   assert.equal(before.fields.find((field: {key:string}) => field.key === 'employment').kind, 'confirmation')
@@ -229,7 +234,7 @@ requireDb('dated facts fence a computed draft, retain their source and expire pa
   assert.equal(entry.source.kind,'calculated')
   assert.equal(entry.source.rulesVersion,before.policyVersion)
   assert.equal(entry.net,current.net)
-  const future = (await read('2027-02-01')).json().data
+  const future = (await read('2027-02-07')).json().data
   assert.equal(future.values.taxCode,'BR')
   assert.equal(future.evidence.taxCode.source,'Revised payroll notice')
   assert.equal(Object.hasOwn(future.values,'basePayConfirmed'),false)

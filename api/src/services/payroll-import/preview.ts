@@ -5,7 +5,7 @@ import { digest, invalid, normalizePay, payrollAmounts } from '../finance-payrol
 import type { Table } from './source.js'
 
 type Employee = { id: string; number: string; eligible: boolean; termDates: string[] }
-export type Context = { people: Employee[]; target: string; currency: PayrollCurrency | null; version: number }
+export type Context = { employerId: string | null; country: string | null; people: Employee[]; target: string; currency: PayrollCurrency | null; version: number }
 type Planned = { row: number; number: string; employeeId?: string; lines?: PayrollLine[]; terms?: Extract<PayrollCommand, {action:'terms'}> }
 const termFields = ['effective', 'job', 'country', 'currency', 'frequency', 'base'] as const
 const labels: Record<string, ImportField> = { 'pay number':'number', 'employee number':'number', currency:'currency',
@@ -64,8 +64,9 @@ export function planImport(table: Table, choices: ImportChoices, context: Contex
     const item: Planned = { row, number: result.number, ...(employee && { employeeId: employee.id }) }
     try {
       if (people) {
-        if (!employee) PayrollCommandSchema.parse({ action:'employee', employeeNumber:number })
+        if (!employee) PayrollCommandSchema.parse({ action:'employee', employerId: context.employerId, employeeNumber:number })
         if (hasTerms) {
+          if (get('country') !== context.country) { result.status = 'terms'; continue }
           const command = { action:'terms' as const, employeeId: employee?.id ?? newEmployeePlaceholder, effectiveOn:get('effective'),
             jobTitle:get('job'), country:get('country'), currency:get('currency'), frequency:get('frequency'), basePay:get('base') }
           const terms = PayrollCommandSchema.parse(command)
