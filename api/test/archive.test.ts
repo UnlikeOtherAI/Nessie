@@ -30,15 +30,23 @@ test('ZIP and TAR list and extract nested files', { skip: !hasLibarchive }, asyn
   try {
     await mkdir(join(dir, 'nested'))
     await writeFile(join(dir, 'nested', 'hello.txt'), 'hello')
+    await mkdir(join(dir, 'nested', 'deeper folder'))
+    await writeFile(join(dir, 'nested', 'deeper folder', 'large.txt'), 'z'.repeat(300 * 1024))
+    await writeFile(join(dir, 'nested', 'empty.txt'), '')
     for (const format of ['zip', 'tar']) {
       const archive = join(dir, `sample.${format}`)
       execFileSync(archiveCommand, ['-cf', archive, '--format', format === 'zip' ? 'zip' : 'ustar',
         '-C', dir, 'nested'])
       const bytes = await readFile(archive)
       const listing = await readArchive(`sample.${format}`, bytes)
-      assert.deepEqual(listing.entries.map((entry) => entry.name), ['nested/', 'nested/hello.txt'])
+      assert.deepEqual(listing.entries.map((entry) => entry.name).sort(), [
+        'nested/', 'nested/deeper folder/', 'nested/deeper folder/large.txt', 'nested/empty.txt', 'nested/hello.txt',
+      ])
       const extracted = await readArchive(`sample.${format}`, bytes, true)
+      assert.deepEqual([...extracted.files.keys()], listing.entries.filter((entry) => !entry.isDirectory).map(({ name }) => name))
       assert.equal(extracted.files.get('nested/hello.txt')?.toString(), 'hello')
+      assert.equal(extracted.files.get('nested/empty.txt')?.length, 0)
+      assert.equal(extracted.files.get('nested/deeper folder/large.txt')?.toString(), 'z'.repeat(300 * 1024))
     }
   } finally {
     await rm(dir, { recursive: true, force: true })
