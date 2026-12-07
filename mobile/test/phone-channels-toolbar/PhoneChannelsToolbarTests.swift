@@ -17,6 +17,14 @@ final class PhoneChannelsToolbarTests: XCTestCase {
         XCTAssertTrue(team.isHittable)
         XCTAssertEqual(team.frame.height, 44, accuracy: 0.001)
 
+        let focus = app.buttons["Focus mode"]
+        let account = app.buttons["nessie.channels.account"]
+        let attention = app.buttons.matching(NSPredicate(format: "label IN %@", ["Alerts", "More actions"])).firstMatch
+        for control in [attention, focus, account] {
+            XCTAssertTrue(control.isHittable, app.debugDescription)
+            XCTAssertLessThanOrEqual(team.frame.maxX, control.frame.minX)
+        }
+
         let close = app.buttons["nessie.team-picker.close"]
         for y in [0.2, 0.8] {
             for x in [0.07, 0.35, 0.85] {

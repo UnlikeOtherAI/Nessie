@@ -42,8 +42,8 @@ The bar has one appearance for every screen, set on the bar itself. A control
 never arrives in one colour and settles in another.
 
 On iPhone Channels, the leading toolbar item hosts a UIKit button with a
-44-point height and the width reserved beside the trailing controls. The
-SwiftUI team picture, name and chevron share that button's bounds. The button
+44-point height. The SwiftUI team picture, name and chevron size the button.
+Long names use the available leading space so Alerts, Focus and Account stay reachable. The button
 forwards the existing team-picker action to the shell. Its touch region stays
 inside the navigation bar, below the system status region.
 

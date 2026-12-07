@@ -1,12 +1,24 @@
 import SwiftUI
 import UIKit
 
-/// The navigation bar hosts the SwiftUI label, but UIKit owns the whole button's touch rectangle.
-struct ChannelsToolbarTeamButton: UIViewRepresentable {
+struct ChannelsToolbarTeamButton: View {
   let name: String
   let photo: String
-  let width: CGFloat
-  let palette: ChatPalette
+  let maximumWidth: CGFloat
+  let open: () -> Void
+
+  var body: some View {
+    ChannelsTeamLabel(name: name, photo: photo)
+      .frame(minWidth: 44, maxWidth: maximumWidth, minHeight: 44, maxHeight: 44, alignment: .leading)
+      .fixedSize()
+      .accessibilityHidden(true)
+      .overlay { TeamPickerHitTarget(name: name, open: open) }
+  }
+}
+
+/// The label sets the toolbar item's size. UIKit receives touches anywhere inside it.
+private struct TeamPickerHitTarget: UIViewRepresentable {
+  let name: String
   let open: () -> Void
 
   func makeUIView(context: Context) -> UIButton {
@@ -16,30 +28,13 @@ struct ChannelsToolbarTeamButton: UIViewRepresentable {
   }
 
   func updateUIView(_ button: UIButton, context: Context) {
-    let label = UIHostingConfiguration {
-      ChannelsTeamLabel(name: name, photo: photo)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-        .environmentObject(palette)
-        .environment(\.colorScheme, palette.contentScheme)
-    }
-    .margins(.all, 0)
-    if let hosted = button.subviews.first(where: { $0 is UIContentView }) as? (UIView & UIContentView) {
-      hosted.configuration = label
-    } else {
-      let content = label.makeContentView()
-      content.isUserInteractionEnabled = false
-      content.accessibilityElementsHidden = true
-      content.autoresizingMask = [.flexibleWidth, .flexibleHeight]
-      content.frame = button.bounds
-      button.addSubview(content)
-    }
     button.addAction(UIAction(identifier: UIAction.Identifier("open-team-picker")) { _ in open() },
-      for: .primaryActionTriggered)
+                     for: .primaryActionTriggered)
     button.accessibilityLabel = L("Switch team")
     button.accessibilityValue = name
   }
 
   func sizeThatFits(_ proposal: ProposedViewSize, uiView: UIButton, context: Context) -> CGSize? {
-    CGSize(width: width, height: 44)
+    proposal.replacingUnspecifiedDimensions(by: CGSize(width: 44, height: 44))
   }
 }

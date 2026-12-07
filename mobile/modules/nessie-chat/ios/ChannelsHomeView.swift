@@ -704,11 +704,11 @@ struct ChannelsHomeView: View {
   }
 
   private var teamSwitcher: some View {
-    let buttonWidth = max(44, width - trailingWidth - 56)
+    let barWidth = width - 56
+    let maximumWidth = max(44, min(barWidth / 2, barWidth - trailingWidth))
     return ChannelsToolbarTeamButton(
-      name: teamName, photo: teamPhoto, width: buttonWidth, palette: palette
+      name: teamName, photo: teamPhoto, maximumWidth: maximumWidth
     ) { action("team-picker", "") }
-      .frame(width: buttonWidth, height: 44)
   }
 
   /// The account picture fills its whole round control.
