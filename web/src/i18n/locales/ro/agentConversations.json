@@ -104,7 +104,7 @@
   },
   "watch": {
     "title": "Urmăriți-l cum lucrează",
-    "text": "Cât timp lucrează un agent, un balon de la capătul conversației arată numele lui și ultimul său gând. Selectați-l ca să deschideți procesul de gândire: fiecare pas, instrument și rezultat de până acum. Pagina agentului arată același lucru sub <strong>Activitate</strong> → <strong>Chiar acum</strong>.",
+    "text": "Cât timp lucrează un agent, un balon de la capătul conversației arată numele lui și ultimul său gând. Selectați-l ca să deschideți procesul de gândire: fiecare pas, instrument și rezultat de până acum. Pagina agentului arată același lucru sub <strong>Activitate</strong> → <strong>Chiar acum</strong>. Pe telefon sau tabletă, închideți fereastra de raționament pentru a reveni în același loc din conversație.",
     "figureAlt": "Doi agenți la lucru: fiecare balon arată numele agentului, ultimul său gând și butoanele de pauză și de oprire",
     "figureCaption": "Balonul unui agent care lucrează, cu pauză și oprire."
   },

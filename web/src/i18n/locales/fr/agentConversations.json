@@ -104,7 +104,7 @@
   },
   "watch": {
     "title": "Suivre son travail",
-    "text": "Pendant qu’un agent travaille, une bulle à la fin de la conversation affiche son nom et sa dernière réflexion. Sélectionnez-la pour ouvrir le détail du raisonnement : chaque étape, chaque outil et chaque résultat jusqu’à présent. La page de l’agent affiche la même chose sous <strong>Activité</strong> → <strong>En ce moment</strong>.",
+    "text": "Pendant qu’un agent travaille, une bulle à la fin de la conversation affiche son nom et sa dernière réflexion. Sélectionnez-la pour ouvrir le détail du raisonnement : chaque étape, chaque outil et chaque résultat jusqu’à présent. La page de l’agent affiche la même chose sous <strong>Activité</strong> → <strong>En ce moment</strong>. Sur téléphone ou tablette, fermez la vue du raisonnement pour retrouver votre place dans la conversation.",
     "figureAlt": "Deux agents au travail : chaque bulle affiche le nom de l’agent, sa dernière réflexion, ainsi que les boutons pause et arrêt",
     "figureCaption": "La bulle d’un agent en cours de travail, avec les boutons pause et arrêt."
   },

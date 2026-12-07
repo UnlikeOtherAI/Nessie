@@ -137,7 +137,7 @@ final class ChatAvatarStore {
       task = running
     } else {
       task = Task { () -> UIImage? in
-        guard let data = try? await api.bytes(path), !data.isEmpty, data.count <= 3_000_000 else { return nil }
+        guard let data = try? await api.bytes(path), !data.isEmpty, data.count <= 5 * 1024 * 1024 else { return nil }
         return await ChatAvatarImages.image(Self.uri(data))
       }
       inflight[key] = task
@@ -153,7 +153,7 @@ final class ChatAvatarStore {
   }
 
   private static func uri(_ data: Data) -> String {
-    let head = String(decoding: data.prefix(512), as: UTF8.self)
+    let head = String(decoding: data.prefix(2048), as: UTF8.self)
     let type = head.contains("<svg") ? "image/svg+xml" : "image/png"
     return "data:" + type + ";base64," + data.base64EncodedString()
   }

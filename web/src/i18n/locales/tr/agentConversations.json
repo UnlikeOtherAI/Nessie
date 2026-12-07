@@ -104,7 +104,7 @@
   },
   "watch": {
     "title": "Çalışmasını izleyin",
-    "text": "Bir ajan çalışırken, sohbetin sonunda bir balon adını ve en son düşüncesini gösterir. Düşünce sürecini açmak için balona tıklayın: şimdiye kadarki her adımı, aracı ve sonucu görürsünüz. Ajanın sayfasında aynı bilgi <strong>Etkinlik</strong> → <strong>Şu anda</strong> altında gösterilir.",
+    "text": "Bir ajan çalışırken, sohbetin sonunda bir balon adını ve en son düşüncesini gösterir. Düşünce sürecini açmak için balona tıklayın: şimdiye kadarki her adımı, aracı ve sonucu görürsünüz. Ajanın sayfasında aynı bilgi <strong>Etkinlik</strong> → <strong>Şu anda</strong> altında gösterilir. Telefonda veya tablette düşünce sürecini kapattığınızda konuşmada kaldığınız yere dönersiniz.",
     "figureAlt": "Çalışan iki ajan: her balon ajanın adını, en son düşüncesini ve duraklat ile durdur düğmelerini gösteriyor",
     "figureCaption": "Çalışan bir ajanın balonu; duraklatma ve durdurma düğmeleriyle."
   },

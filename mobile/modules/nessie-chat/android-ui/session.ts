@@ -45,6 +45,10 @@ export class ChatSession {
   readonly drafts: Map<string, unknown>
   readonly origin: string
   readonly messageLinkEntry?: string
+  private avatars = new Map<string, string>()
+  private avatarChars = 0
+  private avatarMisses = new Map<string, number>()
+  private avatarLoads = new Map<string, Promise<string | undefined>>()
   accounts: Row[] = []
   sections: ReturnType<typeof sectionModel>
   authorizationFailed?: () => void
@@ -99,6 +103,51 @@ export class ChatSession {
     }
     return uri
   }
+  clearAvatars() {
+    this.avatarChars = 0
+    this.avatars.clear()
+    this.avatarMisses.clear()
+    this.avatarLoads.clear()
+  }
+  async avatar(path: string): Promise<string | undefined> {
+    if (!path.startsWith('/api/')) return undefined
+    const cached = this.avatars.get(path)
+    if (cached) {
+      this.avatars.delete(path)
+      this.avatars.set(path, cached)
+      return cached
+    }
+    const missedAt = this.avatarMisses.get(path)
+    if (missedAt !== undefined) {
+      if (Date.now() - missedAt < 300_000) return undefined
+      this.avatarMisses.delete(path)
+    }
+    const inflight = this.avatarLoads.get(path)
+    if (inflight) return inflight
+    const load = (async (): Promise<string | undefined> => {
+      try {
+        const uri = await this.perform({ kind: 'avatar', method: 'GET', path })
+        if (sessions.get(this.owner) !== this || !uri.startsWith('data:image/')) return undefined
+        this.avatars.set(path, uri)
+        this.avatarChars += uri.length
+        while (this.avatars.size > 150 || this.avatarChars > 12 * 1024 * 1024) {
+          const oldest = this.avatars.keys().next().value
+          if (oldest === undefined) break
+          this.avatarChars -= this.avatars.get(oldest)!.length
+          this.avatars.delete(oldest)
+        }
+        this.avatarMisses.delete(path)
+        return uri
+      } catch {
+        if (sessions.get(this.owner) === this) this.avatarMisses.set(path, Date.now())
+        return undefined
+      }
+    })().finally(() => {
+      if (this.avatarLoads.get(path) === load) this.avatarLoads.delete(path)
+    })
+    this.avatarLoads.set(path, load)
+    return load
+  }
   stream(thread: string, after: string, receive: (event: string, cursor: string, data: unknown) => void,
     signal: AbortSignal) {
     return this.eventStream('/api/threads/' + encodeURIComponent(thread) + '/stream', after, receive, signal)
@@ -141,8 +190,13 @@ export class ChatSession {
 
 function retire(owner: string) {
   transport?.retire(owner)
-  if (!owner) { sessions.clear(); drafts.clear(); drafts = new Map(); currentScope = '' }
-  else sessions.delete(owner)
+  if (!owner) {
+    sessions.forEach(s => s.clearAvatars())
+    sessions.clear(); drafts.clear(); drafts = new Map(); currentScope = ''
+  } else {
+    sessions.get(owner)?.clearAvatars()
+    sessions.delete(owner)
+  }
   changed()
 }
 export const androidChatModule = transport && {

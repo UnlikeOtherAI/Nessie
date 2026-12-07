@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { ChatSession } from './session'
 
-import { record, records, string as text, type ChatRecord } from './conversation-model'
+import { label, record, records, string as text, type ChatRecord } from './conversation-model'
 
 export { label, number, record, records, roomThreadPath, string as text, type ChatRecord } from './conversation-model'
 export const urlId = (value: unknown): string => encodeURIComponent(text(value))
@@ -71,6 +71,22 @@ export function roomAgent(directory: Directory, channel: ChatRecord): ChatRecord
   if (personal.id && record(directory.assistant.channel).id === channel.id) return personal
   if (channel.type !== 'dm' || channel.isGroupDm) return
   return directory.agents.find(agent => Array.isArray(agent.channelIds) && agent.channelIds.includes(channel.id))
+}
+
+export function roomPerson(directory: Directory, channel: ChatRecord): ChatRecord | undefined {
+  if (channel.type !== 'dm' || channel.isGroupDm || roomAgent(directory, channel)) return undefined
+  const targetId = text(channel.otherUserId) || text(channel.dmUserId) || text(channel.recipientId)
+  if (targetId) {
+    return directory.people.find(person => person.id === targetId) ?? { id: targetId, displayName: label(channel) }
+  }
+  const meId = byId(record(directory.me.user))
+  const members = records(channel.members).filter(member => byId(member) && byId(member) !== meId)
+  if (members.length === 1) return members[0]
+  const channelName = label(channel)
+  const matches = channelName
+    ? directory.people.filter(person => (text(person.displayName) || label(person)) === channelName)
+    : []
+  return matches.length === 1 ? matches[0] : undefined
 }
 
 type Page = { rows: ChatRecord[]; cursor: string | null }

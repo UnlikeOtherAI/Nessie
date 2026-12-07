@@ -293,6 +293,7 @@ struct NativeChatPage: View {
       }
     }
     .background(NativeChatStatusInkObserver())
+    .environment(\.chatAPI, api)
     .alert(L("Open in web"), isPresented: $confirmWebHandoff) {
       Button(L("Open in web")) { action("present-web", "") }
       Button(L("Cancel"), role: .cancel) {}

@@ -104,7 +104,7 @@
   },
   "watch": {
     "title": "Amati saat bekerja",
-    "text": "Selagi agen bekerja, sebuah gelembung di akhir percakapan menampilkan namanya dan pikiran terbarunya. Pilih gelembung itu untuk membuka proses berpikir: setiap langkah, alat, dan hasil sejauh ini. Halaman agen menampilkan hal yang sama di bawah <strong>Aktivitas</strong> → <strong>Sedang berlangsung</strong>.",
+    "text": "Selagi agen bekerja, sebuah gelembung di akhir percakapan menampilkan namanya dan pikiran terbarunya. Pilih gelembung itu untuk membuka proses berpikir: setiap langkah, alat, dan hasil sejauh ini. Halaman agen menampilkan hal yang sama di bawah <strong>Aktivitas</strong> → <strong>Sedang berlangsung</strong>. Di ponsel atau tablet, tutup tampilan proses berpikir untuk kembali ke posisi yang sama dalam percakapan.",
     "figureAlt": "Dua agen sedang bekerja: setiap gelembung menampilkan nama agen, pikiran terbarunya, serta tombol jeda dan berhenti",
     "figureCaption": "Gelembung agen yang sedang bekerja, dengan tombol jeda dan berhenti."
   },

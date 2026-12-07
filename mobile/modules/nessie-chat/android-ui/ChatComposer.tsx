@@ -1,17 +1,20 @@
 import { useEffect, useRef, useState } from 'react'
-import { ActivityIndicator, AppState, Keyboard, PermissionsAndroid, ScrollView, StyleSheet, Switch,
+import { ActivityIndicator, AppState, Keyboard, PermissionsAndroid, Pressable, ScrollView, StyleSheet, Switch,
   Text, View } from 'react-native'
 import type { ChatSession } from './session'
 import { chatText } from './strings'
 import { label, type ChatRecord, record, string } from './conversation-model'
+import { ChatIdentityTile, personLabel } from './ChatAvatar'
 import { chatMedia, type ChatMediaSelection, messagePayload, newMessageKey, readComposerDraft,
   useComposerDraft } from './ConversationDraft'
 import { ChatButton, ChatEmojiPicker, ChatSheet, ChatTextInput, type ConversationPalette } from './ConversationMedia'
 import { describeError } from './useTranscript'
 
-export function ChatComposer({ api, draftKey, channel, threadId, rootId, agents, palette, refresh, focused, report }: {
+export function ChatComposer({
+  api, draftKey, channel, threadId, rootId, agents, people = [], palette, refresh, focused, report,
+}: {
   api: ChatSession; draftKey: string; channel: ChatRecord; threadId: string; rootId?: string;
-  agents: readonly ChatRecord[]; palette: ConversationPalette; focused: boolean;
+  agents: readonly ChatRecord[]; people?: readonly ChatRecord[]; palette: ConversationPalette; focused: boolean;
   refresh: () => Promise<unknown>; report: (message: string) => void
 }) {
   const [draft, update] = useComposerDraft(api, draftKey)
@@ -24,8 +27,21 @@ export function ChatComposer({ api, draftKey, channel, threadId, rootId, agents,
   const disabled = !focused || draft.sending || draft.attachmentBusy
   const mention = /(?:^|\s)@([^\s@]*)$/.exec(draft.text)
   const prefix = mention?.[1].toLocaleLowerCase()
-  const availableAgents = prefix === undefined ? [] : agents.filter(agent =>
-    label(agent).toLocaleLowerCase().includes(prefix) && string(agent.id)).slice(0, 8)
+  const mentionOptions = prefix === undefined ? [] : [
+    ...agents.flatMap(agent => {
+      const id = string(agent.id)
+      const name = label(agent)
+      return id && name && name.toLocaleLowerCase().includes(prefix)
+        ? [{ id, kind: 'agent' as const, name, record: agent }] : []
+    }),
+    ...people.flatMap(person => {
+      if (person.deactivatedAt) return []
+      const id = string(person.id)
+      const name = personLabel(person)
+      return id && name && name.toLocaleLowerCase().includes(prefix)
+        ? [{ id, kind: 'person' as const, name, record: person }] : []
+    }),
+  ].slice(0, 8)
   const roomLabel = label(channel)
   const prompt = rootId ? chatText(palette, 'Reply to thread') : chatText(palette, 'Message #%@', roomLabel)
   const fallback = chatText(palette, 'Try again')
@@ -145,13 +161,27 @@ export function ChatComposer({ api, draftKey, channel, threadId, rootId, agents,
         trackColor={{ false: palette.controlPressed, true: accent }}
         disabled={disabled || recording} accessibilityLabel={chatText(palette, 'Also send to #%@', roomLabel)} />
     </View> : null}
-    {availableAgents.length ? <ScrollView horizontal keyboardShouldPersistTaps="handled" style={styles.mentions}>
-      {availableAgents.map(agent => <ChatButton key={string(agent.id)} palette={palette} label={'@' + label(agent)}
-        disabled={disabled || recording} onPress={() => {
-          const name = label(agent)
-          update(current => ({ ...current, text: current.text.slice(0, -(prefix!.length + 1)) + '@' + name + ' ',
-            mentions: { ...current.mentions, [string(agent.id)]: name } }))
-        }} />)}
+    {mentionOptions.length ? <ScrollView horizontal keyboardShouldPersistTaps="handled" style={styles.mentions}>
+      {mentionOptions.map(option => <Pressable key={`${option.kind}-${option.id}`} accessibilityRole="button"
+        accessibilityLabel={'@' + option.name} disabled={disabled || recording}
+        onPress={() => {
+          update(current => ({
+            ...current,
+            text: current.text.slice(0, -(prefix!.length + 1)) + '@' + option.name + ' ',
+            mentions: { ...current.mentions, [option.id]: option.name },
+          }))
+        }}
+        style={({ pressed }) => [styles.mentionChip, {
+          backgroundColor: pressed ? palette.controlPressed : palette.controlSurface,
+          opacity: disabled || recording ? 0.5 : 1,
+        }]}>
+        <ChatIdentityTile api={api} palette={palette} kind={option.kind}
+          agent={option.kind === 'agent' ? option.record : undefined}
+          person={option.kind === 'person' ? option.record : undefined}
+          viewerId={api.userId} label={option.name} size={20}
+          shape={option.kind === 'person' ? 'circle' : 'tile'} />
+        <Text style={[styles.mentionLabel, { color: palette.text }]}>@{option.name}</Text>
+      </Pressable>)}
     </ScrollView> : null}
     {draft.attachments.map(file => {
       const id = string(file.id)
@@ -202,9 +232,13 @@ export function ChatComposer({ api, draftKey, channel, threadId, rootId, agents,
 const styles = StyleSheet.create({
   composer: { borderTopWidth: StyleSheet.hairlineWidth, paddingHorizontal: 8, paddingVertical: 4 },
   row: { flexDirection: 'row', alignItems: 'flex-end', gap: 4, borderRadius: 22, padding: 2 },
-  input: { flex: 1, minHeight: 44, maxHeight: 140, paddingHorizontal: 7, paddingVertical: 9, fontSize: 16 },
+  input: { flex: 1, minHeight: 44, maxHeight: 140, paddingHorizontal: 7, paddingVertical: 9, fontSize: 16,
+    textAlignVertical: 'center' },
   progress: { minWidth: 44, minHeight: 44 },
   replyToggle: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 8, gap: 5 },
   mentions: { maxHeight: 44 },
+  mentionChip: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 34, paddingHorizontal: 10,
+    paddingVertical: 5, borderRadius: 17, marginRight: 6, alignSelf: 'center' },
+  mentionLabel: { fontSize: 14, fontWeight: '600' },
   attachmentRow: { flexDirection: 'row', alignItems: 'center', paddingLeft: 8 },
 })

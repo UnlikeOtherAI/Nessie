@@ -4,7 +4,28 @@ import type { ChatSession } from './session'
 import { type ChatRecord, mergeTranscript, record, records, refreshesNativeTranscript, string, transcriptPath } from './conversation-model'
 
 type Transcript = { rows: ChatRecord[]; parent?: ChatRecord; cursor?: string; loaded: boolean }
-type Run = { id: string; root: string; text: string }
+export type ThoughtEntry = { id: string; kind: string; content: string }
+type Run = { id: string; root: string; text: string; agentId?: string; thoughts: ThoughtEntry[] }
+
+function appendThought(list: ThoughtEntry[], packet: ChatRecord, kind: string): ThoughtEntry[] {
+  const id = string(packet.chunkId) || string(packet.id)
+  const content = string(packet.content)
+  if (kind !== 'message' && !content) return list
+  const entry: ThoughtEntry = { id, kind, content }
+  if (id) {
+    const existing = list.findIndex(item => item.id === id)
+    if (existing >= 0) {
+      if (kind === 'tool') {
+        const updated = [...list]
+        updated[existing] = entry
+        return updated
+      }
+      return list
+    }
+  }
+  const next = [...list, entry]
+  return next.length > 60 ? next.slice(next.length - 60) : next
+}
 const emptyTranscript: Transcript = { rows: [], loaded: false }
 
 export const describeError = (cause: unknown, fallback: string) =>
@@ -124,7 +145,17 @@ export function useTranscript(api: ChatSession, channelId: string, threadId: str
         try {
           const thinking = record(await api.get(`${surface}/thinking`))
           if (signal.aborted) return
-          setRuns(records(thinking.runs).map(run => ({ id: string(run.runId), root: string(run.rootMessageId), text: '' })))
+          setRuns(records(thinking.runs).map(run => ({
+            id: string(run.runId),
+            root: string(run.rootMessageId),
+            text: '',
+            agentId: string(run.agentId) || undefined,
+            thoughts: records(run.entries).map(entry => ({
+              id: string(entry.id),
+              kind: string(entry.kind) || 'reasoning',
+              content: string(entry.content),
+            })),
+          })))
           await api.stream(threadId, eventId.current, (name, id, data) => {
             if (signal.aborted) return
             if (id) eventId.current = id
@@ -132,10 +163,26 @@ export function useTranscript(api: ChatSession, channelId: string, threadId: str
             const runId = string(packet.runId)
             if (name === 'stream.start' && runId) {
               const root = string(packet.rootMessageId)
-              setRuns(current => [...current.filter(run => run.id !== runId), { id: runId, root, text: '' }])
+              const agentId = string(packet.agentId) || undefined
+              setRuns(current => [
+                ...current.filter(run => run.id !== runId),
+                { id: runId, root, text: '', agentId, thoughts: [] },
+              ])
             } else if (name === 'stream.delta' && runId) {
               setRuns(current => current.map(run => run.id === runId
                 ? { ...run, text: run.text + string(packet.content) } : run))
+            } else if (name === 'stream.reasoning' && runId) {
+              setRuns(current => current.map(run => run.id === runId
+                ? { ...run, thoughts: appendThought(run.thoughts, packet, 'reasoning') } : run))
+            } else if (name === 'stream.thinking.status' && runId) {
+              setRuns(current => current.map(run => run.id === runId
+                ? { ...run, thoughts: appendThought(run.thoughts, packet, 'status') } : run))
+            } else if (name === 'stream.thinking.message' && runId) {
+              setRuns(current => current.map(run => run.id === runId
+                ? { ...run, thoughts: appendThought(run.thoughts, packet, 'message') } : run))
+            } else if (name === 'stream.thinking.tool' && runId && packet.preview == null) {
+              setRuns(current => current.map(run => run.id === runId
+                ? { ...run, thoughts: appendThought(run.thoughts, packet, 'tool') } : run))
             } else if (name === 'stream.done' || name === 'stream.error') {
               setRuns(current => current.filter(run => run.id !== runId))
             }

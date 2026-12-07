@@ -16,22 +16,25 @@ struct ChatWorkspace: View {
   }
 
   var body: some View {
-    if let kind = ChatNewItem(path: api.path) {
-      ChatCreationSheet(api: api, kind: kind, action: action)
-    } else if api.path == "/account-menu" {
-      NativeChatPage(api: api, path: api.path, action: action)
-    } else {
-      GeometryReader { geometry in
-        NavigationStack(path: presentation) {
-          palette.list.navigationDestination(for: String.self) { path in
-            NativeChatPage(api: api, path: path, action: action)
+    Group {
+      if let kind = ChatNewItem(path: api.path) {
+        ChatCreationSheet(api: api, kind: kind, action: action)
+      } else if api.path == "/account-menu" {
+        NativeChatPage(api: api, path: api.path, action: action)
+      } else {
+        GeometryReader { geometry in
+          NavigationStack(path: presentation) {
+            palette.list.navigationDestination(for: String.self) { path in
+              NativeChatPage(api: api, path: path, action: action)
+            }
           }
+          .frame(height: max(0, geometry.size.height - palette.clearance))
+          .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+          .background { palette.surface.ignoresSafeArea(edges: .bottom) }
         }
-        .frame(height: max(0, geometry.size.height - palette.clearance))
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .background { palette.surface.ignoresSafeArea(edges: .bottom) }
       }
     }
+    .environment(\.chatAPI, api)
   }
 }
 struct ChatDirectory {
@@ -301,7 +304,8 @@ struct RoomConversationsToolView: View {
                 selectedAgentID = agent.id
               } label: {
                 HStack(spacing: 6) {
-                  ChatAuthorAvatar(api: api, identity: .agent(agent, name: agent.label), size: 22)
+                  ChatAuthorAvatar(
+                    api: api, identity: .agent(agent, name: agent.label, viewerID: api.userID), size: 22)
                   Text(agent.label).font(.subheadline.weight(active ? .semibold : .regular))
                 }
                 .padding(.horizontal, 10).padding(.vertical, 6)
@@ -566,7 +570,7 @@ struct AgentChatHome: View {
       VStack(spacing: 8) {
         ChatAuthorAvatar(
           api: api,
-          identity: ChatIdentity.agent(agent, name: displayAgentName),
+          identity: ChatIdentity.agent(agent, name: displayAgentName, viewerID: api.userID),
           size: 56
         )
         Text(String(format: L("Talk with %@"), displayAgentName))

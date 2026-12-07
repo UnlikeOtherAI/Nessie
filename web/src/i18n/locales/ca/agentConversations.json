@@ -104,7 +104,7 @@
   },
   "watch": {
     "title": "Mira'l treballar",
-    "text": "Mentre un agent treballa, una bombolla al final de la conversa mostra el seu nom i el seu darrer pensament. Selecciona-la per obrir el procés de pensament: cada pas, eina i resultat fins ara. La pàgina de l'agent mostra el mateix sota <strong>Activitat</strong> → <strong>Ara mateix</strong>.",
+    "text": "Mentre un agent treballa, una bombolla al final de la conversa mostra el seu nom i el seu darrer pensament. Selecciona-la per obrir el procés de pensament: cada pas, eina i resultat fins ara. La pàgina de l'agent mostra el mateix sota <strong>Activitat</strong> → <strong>Ara mateix</strong>. Al telèfon o a la tauleta, tanqueu la vista del raonament per tornar al mateix punt de la conversa.",
     "figureAlt": "Dos agents treballant: cada bombolla mostra el nom de l'agent, el seu darrer pensament i els botons de pausa i aturada",
     "figureCaption": "La bombolla d'un agent que treballa, amb els botons de pausa i aturada."
   },

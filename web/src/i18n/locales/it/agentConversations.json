@@ -104,7 +104,7 @@
   },
   "watch": {
     "title": "Osservalo lavorare",
-    "text": "Mentre un agente lavora, in fondo alla conversazione compare un fumetto con il suo nome e il suo ultimo pensiero. Selezionalo per aprire il processo di ragionamento: ogni passaggio, strumento e risultato fino a quel momento. La pagina dell’agente mostra lo stesso in <strong>Attività</strong> → <strong>In questo momento</strong>.",
+    "text": "Mentre un agente lavora, in fondo alla conversazione compare un fumetto con il suo nome e il suo ultimo pensiero. Selezionalo per aprire il processo di ragionamento: ogni passaggio, strumento e risultato fino a quel momento. La pagina dell’agente mostra lo stesso in <strong>Attività</strong> → <strong>In questo momento</strong>. Sul telefono o sul tablet, chiudi il ragionamento per tornare allo stesso punto della conversazione.",
     "figureAlt": "Due agenti al lavoro: ogni fumetto mostra il nome dell’agente, il suo ultimo pensiero e i pulsanti di pausa e arresto",
     "figureCaption": "Il fumetto di un agente al lavoro, con pausa e arresto."
   },

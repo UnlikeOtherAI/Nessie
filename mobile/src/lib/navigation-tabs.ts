@@ -9,7 +9,7 @@ const builtinTabs: TabDef[] = [...TABS,
 // Only the published title is supplied by the web; destinations and icons stay native-owned.
 const familyTabs: TabDef[] = [
   { key: 'family-home', title: '', path: '/family', sfSymbol: 'house', materialIcon: 'home' },
-  { key: 'family-chat', title: '', path: '/family/chat', sfSymbol: 'message', materialIcon: 'chat-bubble-outline' },
+  { key: 'family-chat', title: '', path: '/family/chat', sfSymbol: 'bubble.left', materialIcon: 'chat-bubble-outline' },
   { key: 'family-lists', title: '', path: '/family/lists', sfSymbol: 'checklist', materialIcon: 'checklist' },
   { key: 'family-calendar', title: '', path: '/family/calendar', sfSymbol: 'calendar', materialIcon: 'calendar-today' },
   { key: 'family-notes', title: '', path: '/family/notes', sfSymbol: 'note.text', materialIcon: 'note' },

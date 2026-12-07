@@ -75,6 +75,225 @@ private struct PadSectionsView: View {
   }
 }
 
+@MainActor
+final class PadColumnSplitterView: UIView, UIPointerInteractionDelegate {
+  private let pill = UIView()
+  private let dots = (0..<3).map { _ in UIView() }
+  var onStep: ((CGFloat) -> Void)?
+
+  private(set) var isActivelyResizing = false
+  private var isRevealed = false
+  private var isHovering = false
+  private var hideWork: DispatchWorkItem?
+  private var panelFill = UIColor.secondarySystemBackground
+  private var restingBorder = UIColor.separator
+  private var restingDots = UIColor.secondaryLabel
+  private var activeColor = UIColor.tintColor
+
+  var isShown: Bool { isRevealed || isActivelyResizing || isHovering }
+
+  override init(frame: CGRect) {
+    super.init(frame: frame)
+    backgroundColor = .clear
+    isExclusiveTouch = true
+
+    pill.isUserInteractionEnabled = false
+    pill.frame = CGRect(origin: .zero, size: PadColumnSizing.pillSize)
+    pill.layer.cornerRadius = PadColumnSizing.pillSize.width / 2
+    pill.layer.cornerCurve = .continuous
+    pill.layer.borderWidth = 1
+    pill.layer.shadowColor = UIColor.black.cgColor
+    pill.layer.shadowOpacity = 0.18
+    pill.layer.shadowRadius = 5
+    pill.layer.shadowOffset = CGSize(width: 0, height: 3)
+
+    let dotSize: CGFloat = 3
+    let dotGap: CGFloat = 4
+    let totalDotsHeight = CGFloat(dots.count) * dotSize + CGFloat(dots.count - 1) * dotGap
+    let dotX = (PadColumnSizing.pillSize.width - dotSize) / 2
+    let startY = (PadColumnSizing.pillSize.height - totalDotsHeight) / 2
+    for (index, dot) in dots.enumerated() {
+      dot.isUserInteractionEnabled = false
+      dot.frame = CGRect(
+        x: dotX,
+        y: startY + CGFloat(index) * (dotSize + dotGap),
+        width: dotSize,
+        height: dotSize
+      )
+      dot.layer.cornerRadius = dotSize / 2
+      pill.addSubview(dot)
+    }
+    addSubview(pill)
+
+    let hover = UIHoverGestureRecognizer(target: self, action: #selector(handleHover(_:)))
+    addGestureRecognizer(hover)
+    addInteraction(UIPointerInteraction(delegate: self))
+
+    isAccessibilityElement = true
+    accessibilityTraits = .adjustable
+    accessibilityIdentifier = "nessie.pad.columnSplitter"
+    accessibilityLabel = L("Resize sidebar")
+
+    updateAppearance(animated: false)
+  }
+
+  @available(*, unavailable)
+  required init?(coder: NSCoder) { nil }
+
+  override var accessibilityFrame: CGRect {
+    get { UIAccessibility.convertToScreenCoordinates(PadColumnSizing.pillHitRect(in: bounds), in: self) }
+    set {}
+  }
+
+  override func point(inside point: CGPoint, with event: UIEvent?) -> Bool {
+    PadColumnSizing.splitterClaimsPoint(
+      point,
+      in: bounds,
+      isPillVisible: isShown,
+      isHoverEvent: event?.type == .hover
+    )
+  }
+
+  override func layoutSubviews() {
+    super.layoutSubviews()
+    pill.bounds = CGRect(origin: .zero, size: PadColumnSizing.pillSize)
+    pill.center = CGPoint(x: bounds.midX, y: bounds.midY)
+  }
+
+  func applyPalette(_ palette: ChatPalette) {
+    panelFill = UIColor(palette.color("panel", default: palette.surface))
+    restingBorder = UIColor(palette.color("borderStrong", default: palette.divider))
+    restingDots = UIColor(palette.textMuted)
+    activeColor = UIColor(palette.accent)
+    accessibilityLabel = L("Resize sidebar")
+    updateAppearance(animated: false)
+  }
+
+  func updateAccessibility(width: CGFloat, totalWidth: CGFloat) {
+    let percent = Int(round(PadColumnSizing.fraction(for: width, totalWidth: totalWidth) * 100))
+    accessibilityValue = "\(percent)%"
+  }
+
+  func reveal() {
+    cancelHide()
+    guard !isRevealed else { return }
+    isRevealed = true
+    updateAppearance(animated: true)
+  }
+
+  func revealAndScheduleHide() {
+    reveal()
+    scheduleHide()
+  }
+
+  func beginResize() {
+    cancelHide()
+    isActivelyResizing = true
+    isRevealed = true
+    updateAppearance(animated: true)
+  }
+
+  func endResize(keepRevealedBriefly: Bool) {
+    if keepRevealedBriefly {
+      isActivelyResizing = false
+      updateAppearance(animated: true)
+      scheduleHide()
+    } else {
+      hideImmediately()
+    }
+  }
+
+  func hideImmediately() {
+    cancelHide()
+    isActivelyResizing = false
+    isHovering = false
+    guard isRevealed || pill.alpha > 0 else { return }
+    isRevealed = false
+    updateAppearance(animated: false)
+  }
+
+  private func scheduleHide() {
+    cancelHide()
+    let work = DispatchWorkItem { [weak self] in
+      guard let self else { return }
+      self.hideWork = nil
+      guard !self.isActivelyResizing else { return }
+      self.isRevealed = false
+      self.updateAppearance(animated: true)
+    }
+    hideWork = work
+    DispatchQueue.main.asyncAfter(deadline: .now() + PadColumnSizing.autoHideDelay, execute: work)
+  }
+
+  private func cancelHide() {
+    hideWork?.cancel()
+    hideWork = nil
+  }
+
+  private func updateAppearance(animated: Bool) {
+    let shown = isShown
+    let border = (isActivelyResizing ? activeColor : restingBorder).resolvedColor(with: traitCollection)
+    let dotColor = (isActivelyResizing ? activeColor : restingDots).resolvedColor(with: traitCollection)
+    let fill = panelFill.resolvedColor(with: traitCollection)
+    let apply = {
+      self.pill.backgroundColor = fill
+      self.pill.layer.borderColor = border.cgColor
+      for dot in self.dots { dot.backgroundColor = dotColor }
+      self.pill.alpha = shown ? 1 : 0
+      self.pill.transform = shown ? .identity : CGAffineTransform(scaleX: 0.8, y: 0.8)
+    }
+    if animated && !UIAccessibility.isReduceMotionEnabled {
+      UIView.animate(
+        withDuration: 0.15,
+        delay: 0,
+        options: [.beginFromCurrentState, .allowUserInteraction],
+        animations: apply
+      )
+    } else {
+      apply()
+    }
+  }
+
+  @objc private func handleHover(_ gesture: UIHoverGestureRecognizer) {
+    switch gesture.state {
+    case .began, .changed:
+      if !isHovering {
+        isHovering = true
+        updateAppearance(animated: true)
+      }
+    case .ended, .cancelled:
+      if isHovering {
+        isHovering = false
+        updateAppearance(animated: true)
+      }
+    default:
+      break
+    }
+  }
+
+  func pointerInteraction(
+    _ interaction: UIPointerInteraction,
+    styleFor region: UIPointerRegion
+  ) -> UIPointerStyle? {
+    UIPointerStyle(
+      shape: .verticalBeam(length: PadColumnSizing.pillSize.height),
+      constrainedAxes: .horizontal
+    )
+  }
+
+  override func accessibilityIncrement() {
+    reveal()
+    onStep?(PadColumnSizing.accessibilityStep)
+    scheduleHide()
+  }
+
+  override func accessibilityDecrement() {
+    reveal()
+    onStep?(-PadColumnSizing.accessibilityStep)
+    scheduleHide()
+  }
+}
+
 /// The iPad's own columns. The leading one is a navigation stack of its own: the app's
 /// sections, and over them the list of the section the page stands in, drawn from the rows
 /// the page publishes. The trailing one is the navigation stack every screen is pushed on
@@ -84,7 +303,7 @@ private struct PadSectionsView: View {
 /// list column out of sight, so the document shows the detail and nothing else.
 /// Rulebook: docs/navigation/native-stack.md, "iPad".
 @MainActor
-final class PadColumns: NSObject, UINavigationControllerDelegate {
+final class PadColumns: NSObject, UINavigationControllerDelegate, UIGestureRecognizerDelegate {
   struct Sections: Equatable {
     let items: [StackSection]
     /// The section the person chose, and the one the page stands in. They differ while the
@@ -110,6 +329,9 @@ final class PadColumns: NSObject, UINavigationControllerDelegate {
 
   let split = UISplitViewController(style: .doubleColumn)
   let list = UINavigationController()
+  let splitter = PadColumnSplitterView()
+  private unowned let detail: UINavigationController
+  var onColumnResize: (() -> Void)?
   private let state = PadSectionsState()
   private let root = UIHostingController(rootView: AnyView(EmptyView()))
   private let palette: ChatPalette
@@ -120,17 +342,42 @@ final class PadColumns: NSObject, UINavigationControllerDelegate {
   private(set) var homeController: HomeScreenController?
   private var menu: PhoneStackHost.Menu?
   private var listSection: String?
+  private var currentBounds: CGRect = .zero
+  private var activeWidth: CGFloat = PadColumnSizing.defaultWidth
   /// The person went back to the sections; the page still stands where it was.
   private var browsing = false
   private var signedIn = false
   private var covered = false
   private var wide = true
+  private var resizeSession: PadColumnResizeSession?
+  private var panStartedOnPill = false
+  private var panStartedInDetail = false
+  private lazy var seamPan: UIPanGestureRecognizer = {
+    let gesture = UIPanGestureRecognizer(target: self, action: #selector(handleSeamPan(_:)))
+    gesture.cancelsTouchesInView = true
+    gesture.delaysTouchesBegan = false
+    gesture.delaysTouchesEnded = false
+    gesture.delegate = self
+    return gesture
+  }()
+  private lazy var seamTap: UITapGestureRecognizer = {
+    let gesture = UITapGestureRecognizer(target: self, action: #selector(handleSeamTap(_:)))
+    gesture.cancelsTouchesInView = false
+    gesture.delaysTouchesBegan = false
+    gesture.delaysTouchesEnded = false
+    gesture.delegate = self
+    return gesture
+  }()
   private var wanted: [UIViewController] = []
   private var settling: DispatchWorkItem?
   private var shellBar: StackBar?
   private var rootBar: BarKey?
   private var listBar: BarKey?
   var shellActions: StackBarActions?
+
+  private var activeSectionKey: String {
+    sections.current ?? sections.selected ?? listSection ?? "channels"
+  }
 
   /// The row the person pressed last: the name of the screen it opens, before that screen says so.
   var pressedTitle: String? { screen?.pressedTitle }
@@ -140,6 +387,7 @@ final class PadColumns: NSObject, UINavigationControllerDelegate {
     shell: @escaping (_ id: String, _ value: String) -> Void,
     command: @escaping (_ owner: String, _ revision: Int, _ id: String, _ value: String) -> Void
   ) {
+    self.detail = detail
     self.palette = palette
     toShell = shell
     self.command = command
@@ -153,9 +401,9 @@ final class PadColumns: NSObject, UINavigationControllerDelegate {
     list.delegate = self
     split.setViewController(list, for: .primary)
     split.setViewController(detail, for: .secondary)
-    split.preferredPrimaryColumnWidth = 320
-    split.minimumPrimaryColumnWidth = 280
-    split.maximumPrimaryColumnWidth = 360
+    split.preferredPrimaryColumnWidth = PadColumnSizing.defaultWidth
+    split.minimumPrimaryColumnWidth = PadColumnSizing.minWidth
+    split.maximumPrimaryColumnWidth = PadColumnSizing.maxCap
     split.primaryBackgroundStyle = .none
     split.presentsWithGesture = false
     split.preferredSplitBehavior = .tile
@@ -163,6 +411,27 @@ final class PadColumns: NSObject, UINavigationControllerDelegate {
     split.view.backgroundColor = .clear
     state.items = sections.items
     state.selected = sections.selected
+    splitter.applyPalette(palette)
+    splitter.onStep = { [weak self] delta in
+      guard let self else { return }
+      UIView.performWithoutAnimation {
+        self.applyColumnWidth(explicit: self.activeWidth + delta, persist: true)
+        self.split.view.setNeedsLayout()
+        self.split.view.layoutIfNeeded()
+      }
+      self.onColumnResize?()
+    }
+  }
+
+  func attachGestures(to surface: UIView) {
+    if seamPan.view !== surface {
+      seamPan.view?.removeGestureRecognizer(seamPan)
+      surface.addGestureRecognizer(seamPan)
+    }
+    if seamTap.view !== surface {
+      seamTap.view?.removeGestureRecognizer(seamTap)
+      surface.addGestureRecognizer(seamTap)
+    }
   }
 
   // MARK: - Hosting
@@ -178,6 +447,7 @@ final class PadColumns: NSObject, UINavigationControllerDelegate {
   }
 
   func layout(_ bounds: CGRect) {
+    currentBounds = bounds
     if split.view.frame != bounds { split.view.frame = bounds }
     wide = bounds.width >= 700
     arrange()
@@ -192,11 +462,145 @@ final class PadColumns: NSObject, UINavigationControllerDelegate {
     if split.preferredDisplayMode != mode { split.preferredDisplayMode = mode }
     let gesture = signedIn && !wide
     if split.presentsWithGesture != gesture { split.presentsWithGesture = gesture }
+    applyColumnWidth(explicit: nil, persist: false)
+    onColumnResize?()
+  }
+
+  private func applyColumnWidth(explicit: CGFloat?, persist: Bool) {
+    let totalWidth = currentBounds.width
+    guard totalWidth > 0 else { return }
+    let allowed = PadColumnSizing.bounds(for: totalWidth)
+    if split.minimumPrimaryColumnWidth != allowed.lowerBound {
+      split.minimumPrimaryColumnWidth = allowed.lowerBound
+    }
+    if split.maximumPrimaryColumnWidth != allowed.upperBound {
+      split.maximumPrimaryColumnWidth = allowed.upperBound
+    }
+    let targetWidth: CGFloat
+    if let explicit {
+      targetWidth = PadColumnSizing.clamp(explicit, totalWidth: totalWidth)
+    } else if let session = resizeSession, session.matches(currentSection: activeSectionKey) {
+      targetWidth = PadColumnSizing.clamp(activeWidth, totalWidth: totalWidth)
+    } else {
+      let stored = UserDefaults.standard.object(forKey: PadColumnSizing.storageKey(section: activeSectionKey)) as? Double
+      targetWidth = PadColumnSizing.resolvedWidth(storedFraction: stored, totalWidth: totalWidth)
+    }
+    activeWidth = targetWidth
+    if abs(split.preferredPrimaryColumnWidth - targetWidth) > 0.5 {
+      split.preferredPrimaryColumnWidth = targetWidth
+    }
+    if persist {
+      let fraction = PadColumnSizing.fraction(for: targetWidth, totalWidth: totalWidth)
+      UserDefaults.standard.set(fraction, forKey: PadColumnSizing.storageKey(section: activeSectionKey))
+    }
+  }
+
+  private func isSplitterVisible(in surface: UIView) -> Bool {
+    signedIn && wide && !covered && split.displayMode == .oneBesideSecondary && surface.bounds.width >= 700
+  }
+
+  private func seamX(in surface: UIView) -> CGFloat {
+    let rtl = split.view.effectiveUserInterfaceLayoutDirection == .rightToLeft
+    let detailFrame = detail.view.isDescendant(of: surface) ? detail.view.convert(detail.view.bounds, to: surface) : .zero
+    if detailFrame.width > 0 {
+      return rtl ? detailFrame.maxX : detailFrame.minX
+    }
+    let col = split.primaryColumnWidth > 0 ? split.primaryColumnWidth : activeWidth
+    return rtl ? surface.bounds.width - col : col
+  }
+
+  private func topY(in surface: UIView) -> CGFloat {
+    detail.isNavigationBarHidden
+      ? surface.safeAreaInsets.top
+      : detail.navigationBar.convert(detail.navigationBar.bounds, to: surface).maxY
+  }
+
+  private func canDetailInteractivePop() -> Bool {
+    guard detail.viewControllers.count > 1, detail.transitionCoordinator == nil, !covered,
+          let pop = detail.interactivePopGestureRecognizer, pop.isEnabled else {
+      return false
+    }
+    return pop.delegate?.gestureRecognizerShouldBegin?(pop) ?? true
+  }
+
+  private func cancelActiveResize() {
+    guard resizeSession != nil || splitter.isActivelyResizing else { return }
+    resizeSession = nil
+    splitter.hideImmediately()
+    if seamPan.state == .began || seamPan.state == .changed {
+      seamPan.isEnabled = false
+      seamPan.isEnabled = true
+    }
+  }
+
+  @objc private func handleSeamTap(_ gesture: UITapGestureRecognizer) {
+    guard gesture.state == .ended else { return }
+    splitter.revealAndScheduleHide()
+  }
+
+  @objc private func handleSeamPan(_ gesture: UIPanGestureRecognizer) {
+    switch gesture.state {
+    case .began:
+      resizeSession = PadColumnResizeSession(section: activeSectionKey, startWidth: activeWidth)
+      splitter.beginResize()
+    case .changed:
+      guard let session = resizeSession, session.matches(currentSection: activeSectionKey) else {
+        cancelActiveResize()
+        return
+      }
+      let rawDx = gesture.translation(in: gesture.view).x
+      let dx = split.view.effectiveUserInterfaceLayoutDirection == .rightToLeft ? -rawDx : rawDx
+      UIView.performWithoutAnimation {
+        applyColumnWidth(explicit: session.startWidth + dx, persist: false)
+        split.view.setNeedsLayout()
+        split.view.layoutIfNeeded()
+      }
+      onColumnResize?()
+    case .ended, .cancelled, .failed:
+      let session = resizeSession
+      resizeSession = nil
+      let endedNormally = gesture.state == .ended
+      if let storageKey = session?.commitStorageKey(endedNormally: endedNormally, currentSection: activeSectionKey),
+         currentBounds.width > 0 {
+        let fraction = PadColumnSizing.fraction(for: activeWidth, totalWidth: currentBounds.width)
+        UserDefaults.standard.set(fraction, forKey: storageKey)
+        splitter.endResize(keepRevealedBriefly: true)
+      } else {
+        splitter.endResize(keepRevealedBriefly: false)
+        UIView.performWithoutAnimation {
+          applyColumnWidth(explicit: nil, persist: false)
+          split.view.setNeedsLayout()
+          split.view.layoutIfNeeded()
+        }
+        onColumnResize?()
+      }
+    default:
+      break
+    }
+  }
+
+  func layoutSplitter(in surface: UIView) {
+    guard isSplitterVisible(in: surface) else {
+      splitter.hideImmediately()
+      splitter.isHidden = true
+      return
+    }
+    let originY = topY(in: surface)
+    let frame = CGRect(
+      x: seamX(in: surface) - PadColumnSizing.hitHalfWidth,
+      y: originY,
+      width: PadColumnSizing.hitWidth,
+      height: max(0, surface.bounds.height - originY)
+    )
+    if splitter.frame != frame { splitter.frame = frame }
+    if splitter.isHidden { splitter.isHidden = false }
+    splitter.updateAccessibility(width: activeWidth, totalWidth: surface.bounds.width)
   }
 
   func paletteChanged() {
     split.view.backgroundColor = UIColor(palette.list)
     homeController?.updateSurface(UIColor(palette.list))
+    splitter.applyPalette(palette)
     rootBar = nil
     listBar = nil
     refreshBars()
@@ -207,7 +611,9 @@ final class PadColumns: NSObject, UINavigationControllerDelegate {
   /// sections stay in use, so choosing one leaves Search or a menu the way a tab does.
   func setEnabled(_ enabled: Bool) {
     covered = !enabled
+    if covered { cancelActiveResize() }
     applyCover()
+    onColumnResize?()
   }
 
   private func applyCover() {
@@ -223,14 +629,30 @@ final class PadColumns: NSObject, UINavigationControllerDelegate {
     sections = next
     if state.items != next.items { state.items = next.items }
     if state.selected != next.selected { state.selected = next.selected }
-    if moved { browsing = false }
+    if moved {
+      browsing = false
+      if let session = resizeSession, !session.matches(currentSection: activeSectionKey) {
+        cancelActiveResize()
+      }
+      applyColumnWidth(explicit: nil, persist: false)
+      onColumnResize?()
+    }
     settleSoon()
   }
 
   /// The section the page stands in has a list of its own, or has none.
   func setList(section: String?) {
-    if listSection != section { browsing = false }
-    listSection = section
+    if listSection != section {
+      browsing = false
+      listSection = section
+      if let session = resizeSession, !session.matches(currentSection: activeSectionKey) {
+        cancelActiveResize()
+      }
+      applyColumnWidth(explicit: nil, persist: false)
+      onColumnResize?()
+    } else {
+      listSection = section
+    }
     settleSoon()
   }
 
@@ -253,6 +675,7 @@ final class PadColumns: NSObject, UINavigationControllerDelegate {
     if !signedIn {
       signedIn = true
       arrange()
+      DispatchQueue.main.async { [weak self] in self?.onColumnResize?() }
     }
     if !wide, split.displayMode != .secondaryOnly { split.hide(.primary) }
   }
@@ -267,6 +690,7 @@ final class PadColumns: NSObject, UINavigationControllerDelegate {
 
   /// Signed out, loading or between documents.
   func reset() {
+    cancelActiveResize()
     settling?.cancel()
     settling = nil
     menu = nil
@@ -395,5 +819,64 @@ final class PadColumns: NSObject, UINavigationControllerDelegate {
       browsing = true
     }
     applyCover()
+  }
+
+  func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
+    guard let surface = gestureRecognizer.view, isSplitterVisible(in: surface) else { return false }
+    let point = touch.location(in: surface)
+    guard point.y >= topY(in: surface) else { return false }
+    let onPill = splitter.isShown && (touch.view === splitter || touch.view?.isDescendant(of: splitter) == true)
+    let dist = abs(point.x - seamX(in: surface))
+    if gestureRecognizer === seamPan {
+      guard onPill || dist <= PadColumnSizing.hitHalfWidth else { return false }
+      panStartedOnPill = onPill
+      panStartedInDetail = !onPill && (touch.view?.isDescendant(of: detail.view) == true)
+      return true
+    }
+    if gestureRecognizer === seamTap {
+      if onPill { return true }
+      guard dist <= PadColumnSizing.tapHalfWidth else { return false }
+      var node = touch.view
+      while let current = node, current !== surface {
+        if current is UIControl { return false }
+        node = current.superview
+      }
+      return true
+    }
+    return true
+  }
+
+  func gestureRecognizer(
+    _ gestureRecognizer: UIGestureRecognizer,
+    shouldRequireFailureOf otherGestureRecognizer: UIGestureRecognizer
+  ) -> Bool {
+    guard gestureRecognizer === seamPan, !panStartedOnPill, panStartedInDetail else { return false }
+    if otherGestureRecognizer === detail.interactivePopGestureRecognizer { return true }
+    if #available(iOS 26.0, *), otherGestureRecognizer === detail.interactiveContentPopGestureRecognizer {
+      return true
+    }
+    return false
+  }
+
+  func gestureRecognizer(
+    _ gestureRecognizer: UIGestureRecognizer,
+    shouldRecognizeSimultaneouslyWith otherGestureRecognizer: UIGestureRecognizer
+  ) -> Bool {
+    gestureRecognizer === seamTap
+  }
+
+  func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
+    guard gestureRecognizer === seamPan, let surface = seamPan.view, isSplitterVisible(in: surface) else {
+      return true
+    }
+    let rtl = split.view.effectiveUserInterfaceLayoutDirection == .rightToLeft
+    return PadColumnSizing.shouldBeginSeamPan(
+      translation: seamPan.translation(in: surface),
+      velocity: seamPan.velocity(in: surface),
+      startedOnVisiblePill: panStartedOnPill,
+      startedInDetail: panStartedInDetail,
+      canDetailPop: canDetailInteractivePop(),
+      isRTL: rtl
+    )
   }
 }

@@ -61,8 +61,14 @@ struct ConversationPeopleSheet: View {
 
   private func memberRow(_ person: ChatValue) -> some View {
     let id = person["userId"].text
-    return HStack {
-      Text(person["displayName"].text.isEmpty ? L("Member") : person["displayName"].text)
+    let displayName = person["displayName"].text.isEmpty ? L("Member") : person["displayName"].text
+    let identity = ChatIdentity(
+      name: displayName, userID: id, uoaSub: person["uoaSub"].text,
+      attachment: person["avatarAttachmentId"].text,
+      remote: person["avatarUrl"].text.hasPrefix("https://") ? person["avatarUrl"].text : "")
+    return HStack(spacing: 10) {
+      ChatAuthorAvatar(api: api, identity: identity, size: 32)
+      Text(displayName)
       if id == context.userID { Text(L("(you)")).foregroundStyle(palette.textMuted) }
       Spacer()
       if context.canManage && id != context.userID {
@@ -75,7 +81,8 @@ struct ConversationPeopleSheet: View {
   }
 
   private func candidateRow(_ person: ChatValue) -> some View {
-    HStack {
+    HStack(spacing: 10) {
+      ChatAuthorAvatar(api: api, identity: .person(person, fallbackName: person["displayName"].text), size: 32)
       VStack(alignment: .leading) {
         Text(person["displayName"].text)
         if !person["email"].text.isEmpty {

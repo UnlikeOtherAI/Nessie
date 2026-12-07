@@ -104,7 +104,7 @@
   },
   "watch": {
     "title": "Volg hem terwijl hij werkt",
-    "text": "Terwijl een agent werkt, toont een tekstballon aan het eind van het gesprek zijn naam en zijn laatste gedachte. Selecteer de ballon om het denkproces te openen: elke stap, tool en uitkomst tot nu toe. De pagina van de agent toont hetzelfde onder <strong>Activiteit</strong> → <strong>Nu bezig</strong>.",
+    "text": "Terwijl een agent werkt, toont een tekstballon aan het eind van het gesprek zijn naam en zijn laatste gedachte. Selecteer de ballon om het denkproces te openen: elke stap, tool en uitkomst tot nu toe. De pagina van de agent toont hetzelfde onder <strong>Activiteit</strong> → <strong>Nu bezig</strong>. Sluit op je telefoon of tablet de gedachtegang om terug te keren naar dezelfde plek in het gesprek.",
     "figureAlt": "Twee agents aan het werk: elke ballon toont de naam van de agent, zijn laatste gedachte en knoppen om te pauzeren en te stoppen",
     "figureCaption": "De ballon van een werkende agent, met pauzeren en stoppen."
   },

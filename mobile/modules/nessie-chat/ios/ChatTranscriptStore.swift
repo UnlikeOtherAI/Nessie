@@ -242,7 +242,14 @@ final class ChatLiveState: ObservableObject {
   private func append(_ thought: ChatThought, to run: String) {
     guard let index = runs.firstIndex(where: { $0.id == run }) else { return }
     if !thought.id.isEmpty {
-      if seenChunks[run, default: []].contains(thought.id) { return }
+      if seenChunks[run, default: []].contains(thought.id) {
+        if thought.kind == "tool",
+          let existingIndex = runs[index].thoughts.firstIndex(where: { $0.id == thought.id })
+        {
+          runs[index].thoughts[existingIndex] = thought
+        }
+        return
+      }
       seenChunks[run, default: []].insert(thought.id)
     }
     runs[index].thoughts.append(thought)
@@ -325,13 +332,21 @@ final class ChatLiveState: ObservableObject {
   /// Replaces what the server says is working with what this client believes, except for runs
   /// that began after the read was sent and runs whose end this client has already seen.
   func bootstrap(_ api: ChatAPI, thread: String) async {
+    let encodedThread = thread.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? thread
     let requestedAt = Date()
-    if let boot = try? await api.get("/api/threads/" + thread + "/thinking")["runs"].items,
-      api.isActive, !Task.isCancelled
-    {
+    var boot: [ChatValue]?
+    do {
+      boot = try await api.get("/api/threads/" + encodedThread + "/thinking")["runs"].items
+    } catch where !Task.isCancelled && api.isActive {
+      try? await Task.sleep(nanoseconds: 1_000_000_000)
+      if !Task.isCancelled && api.isActive {
+        boot = try? await api.get("/api/threads/" + encodedThread + "/thinking")["runs"].items
+      }
+    } catch {}
+    if let boot, api.isActive, !Task.isCancelled {
       reconcile(boot, requestedAt: requestedAt)
     }
-    if let sessions = try? await api.get("/api/threads/" + thread + "/document-streams?active=1")["sessions"].items,
+    if let sessions = try? await api.get("/api/threads/" + encodedThread + "/document-streams?active=1")["sessions"].items,
       api.isActive, !Task.isCancelled
     {
       documents = sessions.compactMap { session in
