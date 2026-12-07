@@ -4,6 +4,7 @@ import { documentListing, projectId, spaceId } from '../document-reader/fixtures
 
 export { documentId, spaceId }
 export const siblingId = '99000000-0000-4000-8000-0000000000aa'
+export const deniedSiblingId = '99000000-0000-4000-8000-0000000000bb'
 const stamp = '2026-11-04T12:00:00.000Z'
 const agentId = '99000000-0000-4000-8000-000000000010'
 
@@ -26,6 +27,7 @@ const siblingContent = () => {
 
 export const createWireframeFixture = () => ({
   page: null, sibling: null, pages: [], listings: [], posts: [], messages: [], conflictNext: false,
+  siblingBodyReads: 0, siblingRouteReads: 0,
   content: starterWireframe({ title: 'Website', home: 'Home', about: 'About', footer: 'Shared footer' }),
 })
 
@@ -75,7 +77,22 @@ export const installWireframeFixture = async (context, state,
       return json(state.page)
     }
     if (path === `/api/knowledge-base/pages/${documentId}`) return json(state.page)
-    if (path === `/api/knowledge-base/pages/${siblingId}`) return json(state.sibling)
+    if (path === `/api/knowledge-base/pages/${deniedSiblingId}/package/routes`) {
+      return route.fulfill({ status: 403, json: { error: { code: 'POLICY_DENIED', message: 'Access denied' } } })
+    }
+    if (path === `/api/knowledge-base/pages/${siblingId}/package/routes`) {
+      state.siblingRouteReads++
+      return json({ spaceId, parentPageId: state.sibling.parentPageId,
+        routes: [{ id: 'sklad', file: 'content/pages/sklad.yaml' }] })
+    }
+    if (path === `/api/knowledge-base/pages/${documentId}/package/routes`) {
+      return json({ spaceId, parentPageId: state.page.parentPageId,
+        routes: [{ id: 'home', file: 'content/pages/home.yaml' }, { id: 'about', file: 'content/pages/about.yaml' }] })
+    }
+    if (path === `/api/knowledge-base/pages/${siblingId}`) {
+      state.siblingBodyReads++
+      return json(state.sibling)
+    }
     if (path === `/api/knowledge-base/directory/pages/${siblingId}`) return json({
       page: documentListing([state.sibling])[0], listInSpace: true, shared: null,
       home: { spaceId, spaceName: 'My Documents', rootKind: 'project', projectId,

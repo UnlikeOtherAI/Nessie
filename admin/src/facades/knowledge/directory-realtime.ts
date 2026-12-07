@@ -45,6 +45,11 @@ export const refreshKnowledgeDirectory = (cache: QueryClient, api: ApiClient, ev
         ])
         if (!isCurrentTeamContent(content)) return
         if (event.kind === 'knowledge-page') {
+          const routes = { queryKey: knowledgeKeys.packageRoutes(event.id), exact: true }
+          // An in-flight index may predate this write or access change.
+          await cache.cancelQueries(routes)
+          if (!isCurrentTeamContent(content)) return
+          void cache.invalidateQueries(routes)
           const row = await api.get(`/api/knowledge-base/directory/pages/${event.id}`, KnowledgeDirectoryPageSchema)
           if (!isCurrentTeamContent(content)) return
           if (row.page.spaceId !== event.spaceId) {

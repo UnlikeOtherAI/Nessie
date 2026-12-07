@@ -22,6 +22,7 @@ export type IdentityTileProps = {
    * only how the winner is drawn.
    */
   imageUrl: string | null
+  onImageLoad?: (src: string) => void
   fallback: IdentityFallback
   /** Accessible name for the picture; also the image `alt`. */
   label: string
@@ -54,6 +55,7 @@ const fallbackFontSize = (size: number, kind: IdentityFallback['kind']): number 
 export const IdentityTile = ({
   size,
   imageUrl,
+  onImageLoad,
   fallback,
   label,
   background,
@@ -92,6 +94,7 @@ export const IdentityTile = ({
         className="peer invisible absolute inset-0 h-full w-full data-[loaded]:visible"
         onLoad={({ currentTarget }) => {
           currentTarget.toggleAttribute('data-loaded', currentTarget.naturalWidth > 0)
+          if (currentTarget.naturalWidth > 0) onImageLoad?.(currentTarget.currentSrc)
         }}
         onError={({ currentTarget }) => currentTarget.removeAttribute('data-loaded')}
         src={imageUrl}

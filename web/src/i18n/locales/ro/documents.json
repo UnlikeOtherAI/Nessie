@@ -113,7 +113,7 @@
         "<strong>Spreadsheet-uri.</strong> Un fișier .xlsx, .csv sau .tsv încărcat devine un spreadsheet pe care îl puteți edita aici. Vedeți <spreadsheets>Spreadsheet-uri</spreadsheets>.",
         "<strong>Fișiere text.</strong> Fișierele Markdown, HTML și text simplu pot fi editate pe loc cu <strong>Editați Markdown</strong>, <strong>Editați HTML</strong> sau <strong>Editați fișierul text</strong>.",
         "<strong>A versiune nouă a unui fișier.</strong> Dacă editați un fișier într-o altă aplicație, alegeți <strong>Uîncărcați versiunea nouă...</strong> din meniul fișierului și selectați fișierul revizuit. Link-ul și istoricul versiunilor rămân cu el.",
-        "<strong>Arhive.</strong> O arhivă .zip sau alta arată conținutul ei cu <strong>Vizualizează conținutul arhivei</strong>. <strong>Dezarhivează</strong> le pune într-un dosar nou, alături."
+        "<strong>Arhive.</strong> O arhivă .zip sau alta arată conținutul ei cu <strong>View archive contents</strong>. <strong>Unarchive</strong> le pune într-un dosar nou, alături. Puteți păstra fișierul ZIP pentru a-l descărca mai târziu. Arhiva originală rămâne la locul ei după dezarhivare."
       ]
     },
     "saveAttachment": {
@@ -123,11 +123,24 @@
         "Alegeți un folder în care puteți scrie. Fișierul salvat preia regulile de acces ale acelui folder, așa că verificați cine îl poate citi înainte de a salva."
       ]
     },
+    "htmlMockups": {
+      "title": "Machete HTML",
+      "text": [
+        "Încărcați un fișier HTML independent dacă aveți deja o pagină concepută pe care doriți să o previzualizați. Alegeți un wireframe editabil dacă vreți ca un agent să îi modifice paginile și componentele comune. Paginile wireframe-ului sunt scrise în YAML.",
+        "Documente afișează machetele HTML și wireframe-urile într-un cadru de previzualizare încorporat. Editorul HTML nu execută JavaScript. Folosiți previzualizarea interactivă pentru a testa comenzile care folosesc cod JavaScript inclus direct într-un fișier HTML independent.",
+        "Pentru a actualiza o machetă existentă, alegeți <strong>Upload new version…</strong> din meniul fișierului și selectați fișierul HTML revizuit. Linkul și istoricul versiunilor se păstrează."
+      ]
+    },
     "wireframes": {
       "title": "Wireframe-uri",
       "text": [
         "Alegeți <strong>New</strong> → <strong>Wireframe</strong> pentru a schița un site web sau o aplicație. Urmați linkurile din previzualizare sau utilizați <strong>Files</strong> pentru a sări la o pagină. Schimbarea stilului <strong>Wireframe</strong> în <strong>Cards</strong> sau <strong>Lines</strong> îl schimbă pentru toți cei care deschid wireframe.",
-        "Apăsați <strong>Edit cu agent</strong> și spuneți ce să schimbați. Conversația este privată pentru tine. Editările salvate apar pentru toți cei care pot deschide wireframe-ul.",
+        "Apăsați <strong>Edit cu agent</strong> și spuneți ce să schimbați. Conversația este privată pentru tine. Editările salvate apar pentru toți cei care pot deschide wireframe-ul."
+      ]
+    },
+    "wireframeImport": {
+      "title": "Importați un pachet wireframe",
+      "text": [
         "Pentru a muta o copie, alegeți <strong>Download .wf.zip</strong>. În folderul de destinație alegeți <strong>New</strong> → <strong>Upload…</strong> și selectați pachetul. Wireframeul importat este editabil și include componentele sale partajate."
       ]
     },

@@ -32,14 +32,15 @@ final class HomeScreenController: UIHostingController<AnyView> {
   private let palette: ChatPalette
   private var starting: Task<Void, Never>?
 
-  init(api: ChatAPI, palette: ChatPalette, action: @escaping (String, String) -> Void) {
+  init(api: ChatAPI, palette: ChatPalette, inSplitColumn: Bool = false, action: @escaping (String, String) -> Void) {
     self.api = api
     self.palette = palette
     store = ChannelsHomeStore(api: api)
     super.init(rootView: AnyView(EmptyView()))
     rootView = AnyView(LocalizedChatRoot(
       palette: palette,
-      content: ChannelsHomeView(api: api, store: store, navigation: homeNavigation, action: action)))
+      content: ChannelsHomeView(
+        api: api, store: store, navigation: homeNavigation, inSplitColumn: inSplitColumn, action: action)))
     navigationItem.backButtonDisplayMode = .minimal
     api.authorizationFailed = { action("renew", "") }
     starting = Task { [store] in await store.start() }
@@ -143,7 +144,7 @@ private struct StackMenuSurface: View {
 /// and follows the page afterwards.
 final class ChatScreenController: UIHostingController<AnyView> {
   private(set) var api: ChatAPI
-  let path: String
+  private(set) var path: String
   /// The page's history entry for this conversation; nil when the Channels home opened it.
   var ledgerKey: String?
   let bar: ChatPageBar
@@ -182,8 +183,18 @@ final class ChatScreenController: UIHostingController<AnyView> {
   /// A returning conversation takes its renewed grant without losing its scroll or its draft.
   func bind(_ next: ChatAPI, ledgerKey: String?) {
     self.ledgerKey = ledgerKey
-    guard next !== api else { return }
+    let pathChanged = next.path != path || next.highlightMessageID != api.highlightMessageID
+    guard next !== api || pathChanged else { return }
     api = next
+    path = next.path
+    render()
+  }
+
+  /// Update query params on a home-owned native screen in place (for ?message=, ?research=, ?tab=).
+  func navigateInPlace(_ nextPath: String) {
+    guard homeOwned, nextPath != path else { return }
+    api.updatePath(nextPath)
+    path = nextPath
     render()
   }
 
@@ -209,17 +220,85 @@ final class ChatScreenController: UIHostingController<AnyView> {
     }
   }
 
+  private let topBackdrop = UIView()
+
   override func viewDidLoad() {
     super.viewDidLoad()
     view.backgroundColor = UIColor(palette.surface)
+    topBackdrop.backgroundColor = UIColor(palette.rail)
+    topBackdrop.isUserInteractionEnabled = false
+    topBackdrop.translatesAutoresizingMaskIntoConstraints = false
+    view.insertSubview(topBackdrop, at: 0)
+    NSLayoutConstraint.activate([
+      topBackdrop.topAnchor.constraint(equalTo: view.topAnchor),
+      topBackdrop.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+      topBackdrop.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+      topBackdrop.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
+    ])
   }
 
-  func updateSurface(_ color: UIColor) {
+  override func viewDidLayoutSubviews() {
+    super.viewDidLayoutSubviews()
+    if topBackdrop.superview === view { view.sendSubviewToBack(topBackdrop) }
+  }
+
+  func updateSurface(_ color: UIColor, rail: UIColor) {
     viewIfLoaded?.backgroundColor = color
+    topBackdrop.backgroundColor = rail
   }
 
   override func viewDidAppear(_ animated: Bool) {
     super.viewDidAppear(animated)
     NativeChatStatusInk.refresh?()
+  }
+}
+
+/// Placeholder shown on the iPad Channels detail floor before a conversation opens or when empty.
+final class ChannelsEmptyFloorController: UIHostingController<AnyView> {
+  private let palette: ChatPalette
+  private let topBackdrop = UIView()
+
+  init(palette: ChatPalette, loading: Bool) {
+    self.palette = palette
+    super.init(rootView: AnyView(EmptyView()))
+    navigationItem.backButtonDisplayMode = .minimal
+    let view = Group {
+      if loading {
+        ProgressView().tint(palette.link)
+      } else {
+        ContentUnavailableView(L("Choose a conversation"), systemImage: "bubble.left.and.bubble.right")
+      }
+    }
+    .frame(maxWidth: .infinity, maxHeight: .infinity)
+    .background(palette.surface.ignoresSafeArea(edges: .bottom))
+    .safeAreaInset(edge: .bottom, spacing: 0) { StackBottomClearance() }
+    rootView = AnyView(LocalizedChatRoot(palette: palette, content: view))
+  }
+
+  @MainActor required dynamic init?(coder aDecoder: NSCoder) { fatalError("init(coder:) is not supported") }
+
+  override func viewDidLoad() {
+    super.viewDidLoad()
+    view.backgroundColor = UIColor(palette.surface)
+    topBackdrop.backgroundColor = UIColor(palette.rail)
+    topBackdrop.isUserInteractionEnabled = false
+    topBackdrop.translatesAutoresizingMaskIntoConstraints = false
+    view.insertSubview(topBackdrop, at: 0)
+    NSLayoutConstraint.activate([
+      topBackdrop.topAnchor.constraint(equalTo: view.topAnchor),
+      topBackdrop.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+      topBackdrop.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+      topBackdrop.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
+    ])
+  }
+
+  override func viewDidLayoutSubviews() {
+    super.viewDidLayoutSubviews()
+    if topBackdrop.superview === view { view.sendSubviewToBack(topBackdrop) }
+  }
+
+  func updateSurface(_ color: UIColor, rail: UIColor) {
+    viewIfLoaded?.backgroundColor = color
+    topBackdrop.backgroundColor = rail
   }
 }

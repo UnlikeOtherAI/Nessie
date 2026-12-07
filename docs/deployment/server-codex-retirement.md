@@ -12,6 +12,11 @@ grant. A new binary's epoch check cannot constrain either old process.
 
 ## Supported promotion boundary
 
+The Forgejo production reader holds the deployment lock from the source and
+image checks through the rollout. Its protected `promote-compatible-v3.sh`
+launcher validates the inherited lock descriptor and calls the same version-two
+authority guard. See [automatic deployment](../standards/forgejo.md#deploying-production).
+
 Automatic and manual GitHub promotion use the **current** Deploy workflow on
 `main`, including when its gate selects an older verified ancestor. Before
 rsync, that workflow consults the protected host guard. Do not dispatch a

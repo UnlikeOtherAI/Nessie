@@ -1,0 +1,6 @@
+{
+  "schema": 1,
+  "pullRequest": 17,
+  "title": "Direct message notifications show the sender’s name once",
+  "changes": ["When a conversation has the same name as its sender, the notification leaves out the repeated name."]
+}

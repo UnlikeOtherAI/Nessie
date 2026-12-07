@@ -2,24 +2,35 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { canPresentNativeChatLocation } from '../src/layouts/admin-shell/native-chat-location'
 
-const location = { pathname: '/channels/room/threads/thread', search: '', hash: '' }
+const channel = '46b2934f-1352-4474-9c10-4342d986b151'
+const thread = 'bab302ca-50cd-44a5-b135-0214a10d167e'
+const message = '063d4b0c-2598-42ce-b9aa-01f4b1ce0221'
+const location = { pathname: `/channels/${channel}/threads/${thread}`, search: '', hash: '' }
 const native = (changes: Partial<typeof location> & { state?: unknown } = {},
   action = 'PUSH', previousWebPath: string | null = null) =>
   canPresentNativeChatLocation(
     changes.pathname ?? location.pathname, { ...location, ...changes }, action, previousWebPath,
   )
 
-test('the iPhone preview admits plain chat navigation and leaves compose and arrival intents to web chat', () => {
+test('the native chat preview admits compose, alerts, info, research, tab and message jump intents', () => {
   assert.equal(native(), true)
-  assert.equal(native({ pathname: '/channels/new' }), false)
-  assert.equal(native({ search: '?message=older-message' }), false)
-  assert.equal(native({ search: '?messageId=alert-reply' }), false)
-  assert.equal(native({ pathname: '/unread-messages', search: '?channelId=room' }), false)
-  assert.equal(native({ search: '?tab=conversations' }), false)
+  assert.equal(native({ pathname: '/channels/new' }), true)
+  assert.equal(native({ pathname: '/alerts' }), true)
+  assert.equal(native({ pathname: '/alerts', search: '?unread=true&page=1' }), true)
+  assert.equal(native({ search: `?message=${message}` }), true)
+  assert.equal(native({ search: `?messageId=${message}` }), true)
+  assert.equal(native({ pathname: '/unread-messages', search: `?channelId=${channel}` }), true)
+  assert.equal(native({ search: '?tab=conversations' }), true)
+  assert.equal(native({ search: `?research=${thread}` }), true)
+  assert.equal(native({ pathname: `/channels/${channel}/info`, search: '?section=webhooks' }), true)
+  assert.equal(native({ state: { highlightMessageId: message } }), true)
+  assert.equal(native({ state: { focusComposer: true } }), true)
   assert.equal(native({ hash: '#message' }), false)
-  assert.equal(native({ state: { highlightMessageId: 'message' } }), false)
+  assert.equal(native({ search: '?incomingCall=1' }), false)
+  assert.equal(native({ search: '?tab=files', pathname: `/channels/${channel}/threads/${thread}/replies/${message}` }), false)
+  assert.equal(native({ search: '?message=invalid-id' }), false)
+  assert.equal(native({ state: { highlightMessageId: 'not-a-uuid' } }), false)
   assert.equal(native({ state: { highlightCallId: 'call' } }), false)
-  assert.equal(native({ state: { focusComposer: true } }), false)
   assert.equal(native({ state: { interfaceChatPresenter: 'web' } }), false)
 })
 

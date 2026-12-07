@@ -43,7 +43,7 @@
         "Atidarykite <strong>Jūsų nustatymai</strong> → <strong>Pranešimai</strong>. Tie patys valdikliai yra ir skiltyje <strong>Profilis</strong>. Pakeitimai išsaugomi juos atliekant."
       ],
       "items": [
-        "Skiltyje <strong>Push</strong> naudokite <strong>Push įjungtas</strong>, kad valdytumėte pristatymą. Skiltyje <strong>Pranešti apie</strong> pasirinkite norimus tipus, pavyzdžiui, <strong>Kanalo žinutės</strong> arba <strong>Paminėjimai</strong>. Išjunkite <strong>Rodyti žinutės tekstą</strong>, kad žinutės tekstas nebūtų push pranešimuose.",
+        "Skiltyje <strong>Push</strong> naudokite <strong>Push įjungtas</strong>, kad valdytumėte pristatymą. Skiltyje <strong>Pranešti apie</strong> pasirinkite norimus tipus, pavyzdžiui, <strong>Kanalo žinutės</strong> arba <strong>Paminėjimai</strong>. Išjunkite <strong>Rodyti žinutės tekstą</strong>, kad žinutės tekstas nebūtų push pranešimuose. Pranešimuose apie tiesiogines žinutes pokalbio pavadinimas rodomas tik tada, kai skiriasi nuo siuntėjo vardo.",
         "Įjunkite <strong>Tylos valandas</strong> ir pasirinkite <strong>Pradžia</strong>, <strong>Pabaiga</strong> bei <strong>Laiko juosta</strong>, kad nutildytumėte pristatymą pagal tvarkaraštį.",
         "Norėdami pristabdyti visus Nessie įrenginius, naudokite <strong>Susikaupimo režimas</strong> → <strong>Pristabdyti trukdžius</strong>. Tai pristabdo push pranešimus, programos ženklelius ir neskaitytų elementų išryškinimą, kol jį išjungsite.",
         "Palaikomoje naršyklėje įjunkite <strong>Naršyklės pranešimai</strong> ir, naršyklei paprašius, leiskite pranešimus. Jei anksčiau juos blokavote, pakeiskite leidimą naršyklės nustatymuose."

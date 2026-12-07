@@ -113,7 +113,7 @@
         "<strong>Comhaid spreadsheet.</strong> Déantar spreadsheet a bhfuil tú in ann a chur in eagar anseo de chomhad .xlsx, .csv nó .tsv a uaslódáiltear. Féach <spreadsheets>Spreadsheets</spreadsheets>.",
         "<strong>Comhaid téacs.</strong> Is féidir comhaid Markdown, HTML agus téacs simplí a chur in eagar ina n-áit le <strong>Cuir Markdown in eagar</strong>, <strong>Cuir HTML in eagar</strong> nó <strong>Cuir comhad téacs in eagar</strong>.",
         "<strong>Leagan nua de chomhad.</strong> Má chuireann tú comhad in eagar in aip eile, roghnaigh <strong>Upload new version…</strong> ó roghchlár an chomhaid agus roghnaigh an comhad athbhreithnithe. Fanann a nasc agus stair a leagain leis.",
-        "<strong>Cartlanna.</strong> Taispeánann comhad .zip nó cartlann eile a ábhar le <strong>Féach ar ábhar na cartlainne</strong>. Cuireann <strong>Díchartlannaigh</strong> iad i bhfillteán nua in aice leis."
+        "<strong>Cartlanna.</strong> Taispeánann comhad .zip nó cartlann eile a ábhar le <strong>View archive contents</strong>. Cuireann <strong>Unarchive</strong> iad i bhfillteán nua in aice leis. Is féidir leat an ZIP a choinneáil le híoslódáil níos déanaí. Fanann an chartlann bhunaidh ina háit tar éis na comhaid a bhaint aisti."
       ]
     },
     "saveAttachment": {
@@ -123,11 +123,24 @@
         "Roghnaigh fillteán ar féidir leat scríobh chuige. Glacann an comhad sábháilte rialacha rochtana an fhillteáin sin, mar sin seiceáil cé atá in ann é a léamh sula sábhálann tú é."
       ]
     },
+    "htmlMockups": {
+      "title": "Múnlaí HTML",
+      "text": [
+        "Uaslódáil comhad HTML neamhspleách má tá leathanach deartha agat cheana féin ar mhaith leat a réamhamharc. Roghnaigh sreangfhráma in-eagarthóireachta más mian leat go n-athródh gníomhaire a leathanaigh agus a chomhpháirteanna comhroinnte. Scríobhtar leathanaigh an tsreangfhráma in YAML.",
+        "Taispeánann Doiciméid múnlaí HTML agus sreangfhrámaí i bhfráma réamhamhairc. Ní ritheann an t-eagarthóir HTML JavaScript. Bain úsáid as an réamhamharc idirghníomhach chun rialtáin a thriail a úsáideann JavaScript atá leabaithe i gcomhad HTML neamhspleách.",
+        "Chun múnla atá ann cheana a nuashonrú, roghnaigh <strong>Upload new version…</strong> ó roghchlár an chomhaid agus roghnaigh an comhad HTML leasaithe. Coinnítear an nasc agus stair na leaganacha."
+      ]
+    },
     "wireframes": {
       "title": "Wireframes",
       "text": [
         "Roghnaigh <strong>New</strong> → <strong>Wireframe</strong> chun suíomh gréasáin nó aip a sceitseáil. Lean naisc sa réamhamharc nó úsáid <strong>Files</strong> chun léim go leathanach. Athraíonn <strong>Wireframe style</strong> go <strong>Cards</strong> nó <strong>Lines</strong> é do gach duine a osclaíonn an sreangfhráma.",
-        "Brúigh <strong>Edit with agent</strong> agus abair cad atá le hathrú. Is príobháideach duit an comhrá. Feictear athruithe sábháilte do gach duine atá in ann an sreangfhráma a oscailt.",
+        "Brúigh <strong>Edit with agent</strong> agus abair cad atá le hathrú. Is príobháideach duit an comhrá. Feictear athruithe sábháilte do gach duine atá in ann an sreangfhráma a oscailt."
+      ]
+    },
+    "wireframeImport": {
+      "title": "Iompórtáil pacáiste sreangfhráma",
+      "text": [
         "Chun cóip a bhogadh, roghnaigh <strong>Download .wf.zip</strong>. San fhillteán ceann scríbe roghnaigh <strong>New</strong> → <strong>Upload…</strong> agus roghnaigh an pacáiste. Tá an sreangfhráma iompórtáilte in-eagarthóireachta agus áiríonn sé a chomhpháirteanna comhroinnte."
       ]
     },

@@ -261,7 +261,7 @@ const readFinalQualifiedShare = async (
       AND rs."recipient_team_id" = ${share.recipientTeamId}::uuid
       AND rs."status" = 'active'::"ResourceShareStatus"
       AND rs."health" = 'healthy'::"ResourceShareHealth"
-      AND rs."effective_access" IS NOT NULL
+      AND rs."effective_access" IN ('read', 'write')
       AND rs."effective_revision" IS NOT NULL
       AND (rs."expires_at" IS NULL OR rs."expires_at" > CURRENT_TIMESTAMP)
       AND (${input.action} = 'read' OR rs."effective_access" = 'write'::"ResourceShareAccess")
@@ -356,7 +356,7 @@ export const resolveResourceAccess = async (
     !share ||
     share.status !== 'active' ||
     share.health !== 'healthy' ||
-    !share.effectiveAccess ||
+    (share.effectiveAccess !== 'read' && share.effectiveAccess !== 'write') ||
     share.effectiveRevision === null ||
     (share.expiresAt !== null && share.expiresAt <= now) ||
     share.sourceOrganizationId !== input.target.sourceOrganizationId ||

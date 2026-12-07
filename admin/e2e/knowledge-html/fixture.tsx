@@ -1,8 +1,11 @@
 import { useState } from 'react'
 import { createRoot } from 'react-dom/client'
+import { ApiClientProvider, createApiClient } from '@nessie/client-core'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import type { KnowledgePageRecord } from '../../src/facades/knowledge/hooks'
 import { HtmlFileViewer } from '../../src/components/features/knowledge/HtmlFileViewer'
 import { initializeLocalization } from '../../src/i18n/i18n'
+import { AuthSessionContext, type AuthSessionContextValue } from '../../src/providers/auth-session-context'
 import '../../src/styles.css'
 
 const folder = { id: 'folder', title: 'assets', kind: 'folder', parentPageId: null } as KnowledgePageRecord
@@ -21,6 +24,9 @@ const report = {
 const pages = [folder, stylesheet, image, report]
 const source = '<!DOCTYPE html><html><head><title>Report</title><link rel="stylesheet" href="assets/report.css"><script>parent.document.body.dataset.injected="yes"</script></head><body><h1>Report title</h1><p>Original text</p></body></html>'
 const baseline = new URLSearchParams(window.location.search).has('baseline')
+const queries = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+const client = createApiClient({ baseUrl: '', token: 'fixture-token' })
+const session = { token: null } as AuthSessionContextValue
 
 const Fixture = () => {
   const [previewOpen, setPreviewOpen] = useState(false)
@@ -42,4 +48,10 @@ const Fixture = () => {
 }
 
 await initializeLocalization()
-createRoot(document.getElementById('root')!).render(<Fixture />)
+createRoot(document.getElementById('root')!).render(
+  <QueryClientProvider client={queries}>
+    <AuthSessionContext.Provider value={session}>
+      <ApiClientProvider client={client}><Fixture /></ApiClientProvider>
+    </AuthSessionContext.Provider>
+  </QueryClientProvider>,
+)

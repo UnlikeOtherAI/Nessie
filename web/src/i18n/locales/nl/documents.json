@@ -113,7 +113,7 @@
         "<strong>Spreadsheetbestanden.</strong> Een geüpload .xlsx-, .csv- of .tsv-bestand wordt hier een spreadsheet die je kunt bewerken. Zie <spreadsheets>Spreadsheets</spreadsheets>.",
         "<strong>Tekstbestanden.</strong> Markdown-, HTML- en platte tekstbestanden kun je ter plaatse bewerken met <strong>Markdown bewerken</strong>, <strong>HTML bewerken</strong> of <strong>Tekstbestand bewerken</strong>.",
         "<strong>Een nieuwe versie van een bestand.</strong> Bewerk je een bestand in een andere app, kies dan in het bestandsmenu <strong>Nieuwe versie uploaden…</strong> en selecteer het herziene bestand. De link en versiegeschiedenis blijven eraan gekoppeld.",
-        "<strong>Archieven.</strong> Een .zip- of ander archief toont zijn inhoud met <strong>Inhoud van archief bekijken</strong>. <strong>Uitpakken</strong> zet die in een nieuwe map ernaast."
+        "<strong>Archieven.</strong> Een .zip- of ander archief toont zijn inhoud met <strong>View archive contents</strong>. <strong>Unarchive</strong> zet die in een nieuwe map ernaast. Je kunt het ZIP-bestand bewaren om het later te downloaden. Het oorspronkelijke archief blijft na het uitpakken op zijn plaats."
       ]
     },
     "saveAttachment": {
@@ -123,12 +123,25 @@
         "Kies een map waarin je mag schrijven. Het opgeslagen bestand krijgt de toegangsregels van die map, dus controleer vóór het opslaan wie het kan lezen."
       ]
     },
+    "htmlMockups": {
+      "title": "HTML-mock-ups",
+      "text": [
+        "Upload een zelfstandig HTML-bestand als je een al ontworpen pagina wilt bekijken. Kies een bewerkbaar wireframe als je wilt dat een agent de pagina’s en gedeelde onderdelen aanpast. De pagina’s van het wireframe zijn geschreven in YAML.",
+        "Documenten toont HTML-mock-ups en wireframes in een ingesloten voorbeeldvenster. De HTML-editor voert geen JavaScript uit. Gebruik het interactieve voorbeeld om bedieningselementen uit te proberen die JavaScript gebruiken dat rechtstreeks in een zelfstandig HTML-bestand staat.",
+        "Kies in het bestandsmenu <strong>Upload new version…</strong> om een bestaande mock-up bij te werken en selecteer het aangepaste HTML-bestand. De link en versiegeschiedenis blijven behouden."
+      ]
+    },
     "wireframes": {
       "title": "Wireframes",
       "text": [
         "Kies <strong>Nieuw</strong> → <strong>Wireframe</strong> om een website of app te schetsen. Volg links in het voorbeeld of gebruik <strong>Bestanden</strong> om naar een pagina te springen. Verandert <strong>Wireframe-stijl</strong> in <strong>Kaarten</strong> of <strong>Lijnen</strong>, dan verandert dat voor iedereen die het wireframe opent.",
-        "Druk op <strong>Bewerken met agent</strong> en zeg wat er moet veranderen. Het gesprek is alleen van jou. Opgeslagen bewerkingen verschijnen voor iedereen die het wireframe kan openen.",
-        "Kies <strong>.wf.zip downloaden</strong> om een kopie te verplaatsen. Kies in de doelmap <strong>Nieuw</strong> → <strong>Uploaden…</strong> en selecteer het pakket. Het geïmporteerde wireframe is bewerkbaar en bevat de gedeelde componenten."
+        "Druk op <strong>Bewerken met agent</strong> en zeg wat er moet veranderen. Het gesprek is alleen van jou. Opgeslagen bewerkingen verschijnen voor iedereen die het wireframe kan openen."
+      ]
+    },
+    "wireframeImport": {
+      "title": "Een wireframepakket importeren",
+      "text": [
+        "Kies <strong>Download .wf.zip</strong> om een kopie te verplaatsen. Kies in de doelmap <strong>New</strong> → <strong>Upload…</strong> en selecteer het pakket. Het geïmporteerde wireframe is bewerkbaar en bevat de gedeelde componenten."
       ]
     },
     "versions": {

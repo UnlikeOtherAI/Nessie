@@ -20,7 +20,7 @@ export function nativeChatGrant(payload: Record<string, unknown>): Record<string
     if (typeof value !== 'string' || !value) return undefined
     grant[key] = value
   }
-  for (const key of ['teams', 'messageLinkEntry', 'sections']) {
+  for (const key of ['teams', 'messageLinkEntry', 'sections', 'highlightMessageId']) {
     if (typeof payload[key] === 'string') grant[key] = payload[key]
   }
   return grant

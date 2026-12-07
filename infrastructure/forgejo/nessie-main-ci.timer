@@ -1,0 +1,10 @@
+[Unit]
+Description=Check for CI work on the Nessie main branch
+
+[Timer]
+OnBootSec=30s
+OnUnitInactiveSec=10s
+AccuracySec=1s
+
+[Install]
+WantedBy=timers.target

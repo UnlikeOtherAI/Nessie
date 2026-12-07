@@ -465,6 +465,7 @@ export const useAdminShell = () => {
     personalAssistantAgent,
     personalAssistantBootstrapping: personalAssistantBootstrap.isPending,
     personalAssistantChannelId: personalAssistantChannel?.id,
+    defaultChannelId: navigationChannels[0]?.id,
     personalAssistantUnreadCount: personalAssistantChannel?.unreadCount ?? 0,
     projectsCollapsed,
     realtime,
