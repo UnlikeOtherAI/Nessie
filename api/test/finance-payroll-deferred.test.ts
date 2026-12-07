@@ -17,7 +17,8 @@ requireDb('a deferred worker is paid in a second ordinary run without repeating 
   }
   const home = async () => (await f.app.inject(base)).json().data
   const overlap = await f.seed({ action: 'period', employerId, ...dates, startOn: '2027-01-02' })
-  const overlapping = async () => (await read(overlap)).outstandingPeople.map((p: { employeeId: string }) => p.employeeId)
+  const overlapping = async () => (await read(overlap)).outstandingPeople
+    .map((p: { employeeId: string }) => p.employeeId)
   assert.deepEqual(new Set(await overlapping()), new Set([worker, paid]))
   const exclude = { action: 'participation', periodId, version: 3, employeeId: worker, termId,
     excluded: true, category: 'later', reason: 'Provider statement follows next week' } as const
