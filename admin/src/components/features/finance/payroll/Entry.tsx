@@ -50,13 +50,15 @@ export function PersonRun({ run, workerId, session }: { run: PayrollDetail;
   const [choice, setChoice] = useState<ParticipationChoice | null>(null)
   const editable = session.home.allowedCommands.includes('entry') && run.status === 'draft' && !excluded
   const openFollowUp = session.home.periods.find(p => !p.correctsPeriodId && p.status !== 'finalized'
-    && p.employerId === run.employerId && p.startOn === run.startOn && p.endOn === run.endOn && p.currency === run.currency)
+    && p.employerId === run.employerId && p.startOn === run.startOn && p.endOn === run.endOn
+    && p.currency === run.currency)
   const deferred = session.home.deferredPeople?.some(p => p.periodId === run.id && p.employeeId === workerId)
   return <PayrollPage back={runPath(run.id)} title={number ?? t('peopleInRun')} actions={[
     ...(editable && number && !editing ? [{ id: 'manual', priority: 1, label: t('enterAmounts'), onSelect: () => setEditing(true) }] : []),
     ...(participant && !run.correctsPeriodId && run.status === 'draft' && session.home.allowedCommands.includes('participation')
       ? [{ id: 'participation', priority: 2, label: t(excluded ? 'includePerson' : 'excludePerson'),
-        onSelect: () => setChoice({ ...participant, version: run.version, excluded: !excluded, removesAmounts: !!entry }) }] : []),
+        onSelect: () => setChoice({ ...participant, version: run.version, excluded: !excluded,
+          removesAmounts: !!entry }) }] : []),
     ...(deferred ? [{ id: 'followup', priority: 1, primary: true, label: t(openFollowUp ? 'openFollowUp' : 'startSamePeriod'),
       onSelect: () => { void open(openFollowUp ? runPath(openFollowUp.id) : runPath('new') + '?' + new URLSearchParams({ from: run.id, person: workerId })) } }] : []),
   ]}>

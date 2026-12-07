@@ -23,6 +23,7 @@ export async function departmentPeriods(tx: Tx, scope: Scope, limits: string[], 
         WHERE e.book_id = b.id AND e.employer_id IS NOT DISTINCT FROM p.employer_id
           AND NOT EXISTS (SELECT 1 FROM payroll_entries other_entry JOIN payroll_periods other ON other.id = other_entry.period_id
             WHERE other_entry.employee_id = e.id AND other.book_id = b.id AND other.id <> p.id AND other.corrects_period_id IS NULL
-              AND other.employer_id IS NOT DISTINCT FROM p.employer_id AND other.start_on <= p.end_on AND other.end_on >= p.start_on))))`
+              AND other.employer_id IS NOT DISTINCT FROM p.employer_id AND other.currency = p.currency
+              AND other.status = 'finalized' AND other.start_on = p.start_on AND other.end_on = p.end_on))))`
   return rows.map(row => row.id)
 }

@@ -1,4 +1,4 @@
-import { Prisma, type PayrollPeriod } from '@prisma/client'
+import { Prisma } from '@prisma/client'
 import type { PayrollCommand } from '@nessie/schemas/finance-payroll-records'
 import { conflict } from './records.js'
 
@@ -40,9 +40,4 @@ export async function validateRunDates(tx: Tx, bookId: string, command: Extract<
   if (!matching.some(p => p.id === periodId && p.status === 'finalized')
     || !(await deferredPayroll(tx, bookId, periodId)).some(p => p.employeeId === employeeId)) return conflict()
   if (matching.some(p => p.status !== 'finalized')) return conflict()
-}
-
-export function overlappingRun(period: PayrollPeriod) {
-  return { bookId: period.bookId, employerId: period.employerId, id: { not: period.id }, correctsPeriodId: null,
-    startOn: { lte: period.endOn }, endOn: { gte: period.startOn } }
 }

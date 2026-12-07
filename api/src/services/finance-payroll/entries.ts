@@ -6,7 +6,8 @@ import { conflict, invalid, missing, payrollAmounts } from './records.js'
 
 type Tx = Prisma.TransactionClient
 type EntryCommand = Extract<PayrollCommand, { action: 'entry' }>
-export async function entryTerm(tx: Tx, period: PayrollPeriod, employeeId: string, datedLines = false, allowStarter = false) {
+export async function entryTerm(tx: Tx, period: PayrollPeriod, employeeId: string,
+  datedLines = false, allowStarter = false) {
   const { bookId } = period
   if (period.correctsPeriodId) {
     const original = await tx.payrollEntry.findUnique({ where: { bookId_periodId_employeeId: {
@@ -22,9 +23,9 @@ export async function entryTerm(tx: Tx, period: PayrollPeriod, employeeId: strin
     orderBy: { effectiveOn: 'desc' } })
   if (!term || term.currency !== period.currency) return invalid()
   if (!datedLines && term.effectiveOn > period.startOn) {
-    // A provider can supply the agreed part-period pay for a starter. A mid-period contract change still needs dated lines.
-    if (!allowStarter || await tx.payrollTerm.findFirst({ where: { bookId, employeeId, effectiveOn: { lt: term.effectiveOn } },
-      select: { id: true } })) return invalid()
+    // Provider figures may cover a starter’s part period. A later change of terms needs dated lines.
+    if (!allowStarter || await tx.payrollTerm.findFirst({ where: { bookId, employeeId,
+      effectiveOn: { lt: term.effectiveOn } }, select: { id: true } })) return invalid()
   }
   return term.id
 }

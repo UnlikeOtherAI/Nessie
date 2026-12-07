@@ -16,6 +16,9 @@ requireDb('a deferred worker is paid in a second ordinary run without repeating 
     return result.json().data
   }
   const home = async () => (await f.app.inject(base)).json().data
+  const overlap = await f.seed({ action: 'period', employerId, ...dates, startOn: '2027-01-02' })
+  const overlapping = async () => (await read(overlap)).outstandingPeople.map((p: { employeeId: string }) => p.employeeId)
+  assert.deepEqual(new Set(await overlapping()), new Set([worker, paid]))
   const exclude = { action: 'participation', periodId, version: 3, employeeId: worker, termId,
     excluded: true, category: 'later', reason: 'Provider statement follows next week' } as const
   await f.write(exclude)
@@ -25,6 +28,7 @@ requireDb('a deferred worker is paid in a second ordinary run without repeating 
   await f.write({ action: 'approve', periodId, version: 4 })
   await f.seed({ action: 'finalize', periodId, version: 5 })
   f.session.actor = f.manager
+  assert.deepEqual(new Set(await overlapping()), new Set([worker, paid]))
   const original = await read(periodId)
   assert.equal(original.excludedPeople[0].payslipName, 'Marek Novák')
   assert.equal(original.participationHistory[0].category, 'later')
