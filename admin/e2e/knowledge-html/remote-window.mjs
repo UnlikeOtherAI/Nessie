@@ -26,11 +26,14 @@ export async function verifyRemoteWindow({ browser, adminUrl, call, token, space
       predicate: frame => JSON.parse(String(frame.payload)).type === 'subscribed',
     }))
     await Promise.all([subscribed, page.goto(`${adminUrl}/documents/${space.id}/${html.id}`, { waitUntil: 'domcontentloaded' })])
-    const preview = page.frameLocator('[data-testid="html-file-detail"]')
-    await preview.getByText('Edited visually', { exact: true }).waitFor()
-    const save = async (baseVersionId, text) => {
+    const toggle = page.getByRole('button', { name: 'Interactive preview', exact: true })
+    const visual = page.frameLocator('[data-testid="html-file-detail"]')
+    const prototype = page.frameLocator('[data-testid="interactive-html-preview"]').frameLocator('iframe')
+    await toggle.click()
+    await prototype.getByText('Edited visually', { exact: true }).waitFor()
+    const save = async (baseVersionId, update) => {
       const receipt = await mcp('nessie_doc_source_update', { pageId: html.id, baseVersionId,
-        contentBase64: Buffer.from(bytes.replace('Edited visually', text)).toString('base64') })
+        ...update })
       assert.equal(receipt.persisted, true)
       return receipt.version
     }
@@ -39,18 +42,24 @@ export async function verifyRemoteWindow({ browser, adminUrl, call, token, space
       return event.event === 'directory.updated' && event.data.id === html.id
     } })
     const start = performance.now()
-    const [version] = await Promise.all([save(saved.latestVersion.id, 'First remote edit'), received])
-    await preview.getByText('First remote edit', { exact: true }).waitFor()
+    const [version] = await Promise.all([
+      save(saved.latestVersion.id, { find: 'Edited visually', replace: 'First remote edit' }), received,
+    ])
+    await prototype.getByText('First remote edit', { exact: true }).waitFor()
     console.log(`standalone HTML WebSocket refresh: ${Math.round(performance.now() - start)} ms from write request`)
 
+    await toggle.click()
     await page.getByRole('button', { name: 'Edit HTML' }).click()
-    await preview.locator('p').fill('Local draft')
+    await visual.locator('p').fill('Local draft')
     const changed = page.waitForResponse(response => response.ok()
       && new URL(response.url()).pathname === `/api/knowledge-base/pages/${html.id}`)
-    const [, second] = await Promise.all([changed, save(version.id, 'Second remote edit')])
-    assert.equal(await preview.locator('p').innerText(), 'Local draft')
+    const contentBase64 = Buffer.from(bytes.replace('Edited visually', 'Second remote edit')).toString('base64')
+    const [, second] = await Promise.all([changed, save(version.id, { contentBase64 })])
+    assert.equal(await visual.locator('p').innerText(), 'Local draft')
     await page.getByRole('button', { name: 'Cancel', exact: true }).click()
-    await preview.getByText('Second remote edit', { exact: true }).waitFor()
+    await visual.getByText('Second remote edit', { exact: true }).waitFor()
+    await toggle.click()
+    await prototype.getByText('Second remote edit', { exact: true }).waitFor()
 
     const gate = Promise.withResolvers()
     await page.routeWebSocket('**/api/activity*', async route => {
@@ -61,11 +70,11 @@ export async function verifyRemoteWindow({ browser, adminUrl, call, token, space
     await page.evaluate(() => window.closeActivity())
     await disconnected
     try {
-      await save(second.id, 'Saved while disconnected')
+      await save(second.id, { find: 'Second remote edit', replace: 'Saved while disconnected' })
     } finally {
       gate.resolve()
     }
-    await preview.getByText('Saved while disconnected', { exact: true }).waitFor()
+    await prototype.getByText('Saved while disconnected', { exact: true }).waitFor()
 
     const content = starterWireframe({ title: 'Live package', home: 'Home', about: 'About', footer: 'Shared footer' })
     const wireframe = await call(`/api/knowledge-base/spaces/${space.id}/pages`, { method: 'POST',
