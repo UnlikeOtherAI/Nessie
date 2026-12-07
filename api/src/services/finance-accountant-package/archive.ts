@@ -44,8 +44,10 @@ export async function renderAccountantPackage(model: AccountantPackageModel, dat
       : '\ufeff' + [p.fields.join(','), ...records.map(row => p.fields.map(key => cell(key, row[key])).join(','))].join('\r\n') + '\r\n'
     const bytes = Buffer.from(text)
     add(p.filename, bytes)
-    const omitted = gaps.some(g => g.source === p.source && !g.field && !g.id)
-    return { ...p, records: records.length, coverage: omitted ? 'unavailable' : records.length ? 'recorded' : 'no_records',
+    const omitted = gaps.some(g => g.source === p.source && (!g.field && !g.id
+      || g.reason === 'document_sources_unavailable'))
+    const coverage = omitted ? (records.length ? 'partial' : 'unavailable') : records.length ? 'recorded' : 'no_records'
+    return { ...p, records: records.length, coverage,
       sha256: sha256(bytes) }
   })
   const originals = []

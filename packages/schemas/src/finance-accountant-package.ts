@@ -72,7 +72,7 @@ export function effectiveAccountantModels(month: string) {
   return active
 }
 export const accountantPackageFilename = (model: AccountantPackageModel, month: string) =>
-  'accountant-' + model.id + '-' + month + '-v' + model.version + '.zip'
+  (model.id.startsWith('accountant-') ? model.id : 'accountant-' + model.id) + '-' + month + '-v' + model.version + '.zip'
 export function accountantPeriod(month: string) {
   const since = accountantMonth.parse(month) + '-01'
   const end = new Date(since + 'T00:00:00Z')
