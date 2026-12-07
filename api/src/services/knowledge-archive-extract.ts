@@ -5,6 +5,10 @@ import { attributionFromActorContext, type FileService } from '@nessie/runtime'
 import { archiveFolderName, type AuthorizedActionContext } from '@nessie/schemas'
 import { archiveExtractionPlan, readArchive } from '../lib/archive.js'
 
+type ArchiveExtractionResult =
+  | { folderId: string; title: string }
+  | { status: number; code: string; error: string }
+
 /** Materializes a bounded archive in an already-authorized Documents destination. */
 export const extractKnowledgeArchive = async (
   { prisma, provider, fileService }: { prisma: PrismaClient; provider: KnowledgeProvider; fileService: FileService },
@@ -12,19 +16,19 @@ export const extractKnowledgeArchive = async (
     actor: AuthorizedActionContext; space: KnowledgeSpaceRecord; parentPageId: string | null;
     filename: string; bytes: Buffer;
   },
-) => {
+): Promise<ArchiveExtractionResult> => {
   const { organizationId } = actor.tenant
   const title = archiveFolderName(filename)
   const attribution = attributionFromActorContext(actor)
   const createdPages: string[] = []
   const createdAttachments: string[] = []
-  const unreadable = { status: 400, code: 'ARCHIVE_UNREADABLE', error: 'Archive cannot be extracted' } as const
+  const unreadable = { status: 400, code: 'ARCHIVE_UNREADABLE', error: 'Archive cannot be extracted' }
   try {
     const existing = await prisma.knowledgePage.findFirst({ where: {
       organizationId, spaceId: space.id, parentPageId, title, deletedAt: null, status: { not: 'archived' },
     }, select: { id: true } })
     if (existing) {
-      return { status: 409, code: 'ARCHIVE_FOLDER_EXISTS', error: 'A sibling with this name already exists' } as const
+      return { status: 409, code: 'ARCHIVE_FOLDER_EXISTS', error: 'A sibling with this name already exists' }
     }
 
     let unpacked
@@ -75,6 +79,6 @@ export const extractKnowledgeArchive = async (
       await fileService.delete(id, organizationId, attribution, undefined, { onlyUnreferenced: true })
         .catch(cleanupError => console.error('[kb.archives] Failed to remove extracted attachment', cleanupError))
     }
-    return { status: 500, code: 'ARCHIVE_EXTRACTION_FAILED', error: 'Archive could not be extracted' } as const
+    return { status: 500, code: 'ARCHIVE_EXTRACTION_FAILED', error: 'Archive could not be extracted' }
   }
 }
