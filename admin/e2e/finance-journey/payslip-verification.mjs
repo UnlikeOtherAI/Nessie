@@ -81,8 +81,9 @@ try {
       expectedId = id
       const pay = content.getByRole('heading', { name: 'Pay received', exact: true })
       await pay.waitFor()
+      console.log(viewport.width + 'px: verified synthetic document opened')
       const document = await content.innerText()
-      assert.match(document, /Pay received[\s\S]*£2,500\.00[\s\S]*Harbour Works Ltd/)
+      assert.match(document, /Pay received[\s\S]*2,500\.00 GBP[\s\S]*Harbour Works Ltd/)
       assert.match(document, /Morgan Blake/)
       assert.match(document, /DEMO-104/)
       assert.match(document, /Salary/)
