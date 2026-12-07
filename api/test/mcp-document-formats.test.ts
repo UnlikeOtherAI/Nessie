@@ -117,7 +117,7 @@ databaseTest('external MCP uploads ZIPs, transports opaque file versions and edi
     assert.equal((await createFile({ ...upload, archiveMode: 'extract', filename: 'Files.tar' })).code, 'VALIDATION_ERROR')
     assert.equal(await prisma.knowledgePage.count({ where: { parentPageId: parent.id } }), 1)
 
-    const extracted = await createFile({ ...upload, archiveMode: 'extract' })
+    const extracted = await createFile({ ...upload, archiveMode: 'extract', mime: 'application/octet-stream' })
     assert.equal(extracted.error, undefined, JSON.stringify(extracted))
     const { folderId } = extracted.extraction as { folderId: string }
     const root = await provider.getPage(organizationId, folderId)
@@ -130,7 +130,9 @@ databaseTest('external MCP uploads ZIPs, transports opaque file versions and edi
     assert.equal((await call('nessie_doc_source_read', { pageId: members[0]!.id })).contentBase64,
       memberBytes.toString('base64'))
     assert.equal((await call('nessie_doc_source_read', { pageId: members[1]!.id })).sizeBytes, 0)
-    assert.equal((await call('nessie_doc_source_read', { pageId: extracted.pageId })).contentBase64, archiveBytes)
+    const source = await call('nessie_doc_source_read', { pageId: extracted.pageId })
+    assert.equal(source.contentBase64, archiveBytes)
+    assert.equal(source.mime, 'application/zip')
 
     const collision = await createFile({ ...upload, archiveMode: 'extract' })
     assert.equal(collision.code, 'ARCHIVE_FOLDER_EXISTS')

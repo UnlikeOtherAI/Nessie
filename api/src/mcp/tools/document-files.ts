@@ -80,7 +80,7 @@ export const documentFileTools = (): McpToolDefinition[] => [
               versionId: page.latestVersion?.id ?? null, attachmentId: null, kind: page.kind, revision: page.revision }
           }
           const outcome = await createKnowledgeFilePage({ prisma, provider, fileService }, {
-            actor, space, filename, mime: input.mime as string,
+            actor, space, filename, mime: archiveMode === 'extract' ? 'application/zip' : input.mime as string,
             body: Object.assign(Readable.from([bytes]), { truncated: false }),
             parentPageId, auditRequest: context.auditRequest,
           })
