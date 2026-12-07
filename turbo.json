@@ -202,6 +202,7 @@
     "test:finance-records": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:finance-forecast-admission": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:finance-drafts": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
+    "test:finance-employee": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:finance-cash": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:finance-general-ledger": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:finance-cash-effects": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },

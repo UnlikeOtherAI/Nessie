@@ -4,7 +4,7 @@ import { writeAuditEntryInTransaction } from '@nessie/db'
 import { ExecutorSsoVerificationSchema } from '@nessie/executor-protocol'
 import { sendApiError } from '../lib/api.js'
 import { payslipProof, verifyPayslipAccess } from '../services/finance-employee/presence.js'
-import { listOwnPayrollSlips, readOwnPayrollSlip } from '../services/finance-payroll/own.js'
+import { hasOwnPayrollSlips, listOwnPayrollSlips, readOwnPayrollSlip } from '../services/finance-payroll/own.js'
 import { readablePayslip } from '../services/finance-payroll/records.js'
 import { employeeBoundary, noFields } from './finance-employee.js'
 import { parseFinanceNativeTransport as parse } from './finance-native-boundary.js'
@@ -29,6 +29,8 @@ export function registerOwnPayrollRoutes(app: FastifyInstance, deps: RouteDeps) 
     if (!parse(noFields, req.query, res)) return
     const binding = { ...access.scope, uoaSubject: access.uoaSubject }
     const expiresAt = await payslipProof(deps.prisma, access)
+    if (!expiresAt) return { ...access.scope, available: await hasOwnPayrollSlips(deps.prisma, binding),
+      verifiedUntil: null, rows: [] }
     const rows = await listOwnPayrollSlips(deps.prisma, binding)
     const verifiedUntil = expiresAt && await payslipProof(deps.prisma, access)
     return { ...access.scope, available: rows.length > 0, verifiedUntil: verifiedUntil?.toISOString() ?? null,

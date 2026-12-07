@@ -8,6 +8,10 @@ const ownEntries = ({ organizationId, teamId, uoaSubject }: OwnScope) => {
   return { period: { status: 'finalized', book: { organizationId, teamId } }, term: { employee: { uoaSubject } } }
 }
 
+export async function hasOwnPayrollSlips(db: PrismaClient, scope: OwnScope) {
+  return Boolean(await db.payrollEntry.findFirst({ where: ownEntries(scope), select: { id: true } }))
+}
+
 export async function listOwnPayrollSlips(db: PrismaClient, scope: OwnScope) {
   const entries = await db.payrollEntry.findMany({ where: ownEntries(scope), orderBy: [{ period: { payOn: 'desc' } }, { id: 'asc' }],
     select: { id: true, period: { select: { id: true, startOn: true, endOn: true, payOn: true, currency: true, correctsPeriodId: true } } } })
