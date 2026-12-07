@@ -430,7 +430,8 @@
   "financePayrollSetup": {
     "title": "Zaměstnavatelé a oddělení",
     "text": [
-      "V nabídce Správa › Finance otevřete Zaměstnavatelé a oddělení. Nejprve vyberte zemi, pak zadejte údaje zaměstnavatele a výplatní den. Přidejte oddělení s nákladovými kódy. V části Mzdy nastavte platnost změn a zda musí schválit druhá osoba. Každá uzávěrka si ponechá své pravidlo schvalování."
+      "V nabídce Správa › Finance otevřete Zaměstnavatelé a oddělení. Nejprve vyberte zemi, pak zadejte údaje zaměstnavatele a výplatní den. Přidejte oddělení s nákladovými kódy. V části Mzdy nastavte platnost změn a zda musí schválit druhá osoba. Každá uzávěrka si ponechá své pravidlo schvalování.",
+      "V části Správa › Finance › Přístup může správce platformy přidělit členovi týmu mzdovou roli. U schvalovatele vyberte jednotlivá oddělení nebo všechna oddělení. Chcete-li přiřazení odebrat, zvolte možnost bez role a změnu uložte."
     ]
   }
 }

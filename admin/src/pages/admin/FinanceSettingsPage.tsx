@@ -4,6 +4,7 @@ import { ConnectedFinanceNativeProvider } from '../../components/features/financ
 import { useFinanceNativeIntegration } from '../../components/features/finance/native-summary/integration'
 import { FinanceNativeIssuerPage } from '../../components/features/finance/native-issuer'
 import { FinanceLiveHelp } from '../../components/features/finance/help/FinanceLiveHelp'
+import { PayrollAccess } from '../../components/features/finance/payroll-setup/PayrollAccess'
 import PayrollSetupPanel from '../../components/features/finance/payroll-setup/PayrollSetupPanel'
 import { BankConnections } from '../../components/features/finance/bank/BankConnections'
 import { CashReportingPreferences } from '../../components/features/finance/cash/CashReportingPreferences'
@@ -60,7 +61,7 @@ function SettingsContent() {
         items={financeSettingsTabs.map(value => ({ value, label: t('bankSettings.tabs.' + value) }))} />
       <div key={identity + pathname + section} role="tabpanel" id={'finance-settings-tabpanel-' + section}
         aria-labelledby={'finance-settings-tab-' + section} className="grid min-w-0 gap-4">
-        {section === 'access' && <FinanceTeamAccess />}
+        {section === 'access' && <><FinanceTeamAccess /><PayrollAccess /></>}
         {section === 'banks' && <BankConnections />}
         {section === 'reporting' && <CashReportingPreferences />}
         {section === 'labels' && <CashLabelPreferences />}

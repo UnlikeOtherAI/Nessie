@@ -1930,5 +1930,13 @@
     "payrollSetup": "Configurazione paghe",
     "accountant": "Contabile",
     "sensitive": "Un ruolo paghe può consentire la visualizzazione delle retribuzioni di altre persone."
+  },
+  "payrollRoles": {
+    "title": "Ruolo per le paghe",
+    "manager": "Responsabile paghe",
+    "approver": "Approvatore paghe",
+    "setup": "Configurazione paghe",
+    "accountant": "Contabile (sola lettura)",
+    "all": "Tutti i reparti, incluse le persone senza reparto"
   }
 }
