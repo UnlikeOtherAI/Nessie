@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Open an email address's signature and sync settings again",
+  "changes": [
+    "The signature switch and mail sync settings for a connected email address no longer fail with an error for people whose sign-in carries a stronger organisation check. This applies in Admin › Email addresses and to the paired-app tools that read or change them."
+  ]
+}
