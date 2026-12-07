@@ -12,6 +12,7 @@ import { PayrollImportHistory } from '../../../../pages/finance-payroll/PayrollI
 import { PayrollTimeDoorway } from '../payroll-time/PayrollTimePage'
 import { RunGuidance } from './RunGuidance'
 import { RunDifferences } from './RunDifferences'
+import { RunPayments } from './RunPayments'
 import { RunTotals } from './RunTotals'
 import { CommandForm, CurrencyField, EmployerDoorway, EmployerField, Field,
   control, Money, PayrollPage, type PayrollSession,
@@ -105,7 +106,7 @@ export function RunReview({ session, run, correct }: { session: PayrollSession;
   const route = runPath(run.id)
   const title = [run.correctsPeriodId && t('correction'), date(run.startOn), '–', date(run.endOn)].filter(Boolean).join(' ')
   const original = usePayrollRun(run.correctsPeriodId ?? undefined, run.status === 'draft' && !!run.correctsPeriodId)
-  const reviewTabs = ['people', 'changes', 'totals', 'history'] as const
+  const reviewTabs = ['people', 'changes', 'totals', 'payments', 'history'] as const
   const [tab, select] = useTabParam('tab', reviewTabs, 'people')
   const correctable = run.status === 'finalized' && !run.correctsPeriodId && allowedCommands.includes('correct')
   const eligible = run.status === 'draft' && run.canApprove && allowedCommands.includes('approve') ? 'approve'
@@ -155,6 +156,7 @@ export function RunReview({ session, run, correct }: { session: PayrollSession;
     {tab === 'changes' && <RunDifferences run={run} />}
     {tab === 'history' && (allowedCommands.includes('entry') ? <><PayrollImportHistory runId={run.id} /><PayrollImportHistory runId={run.id} hours /></> : <p>{t('denied')}</p>)}
     {tab === 'totals' && <RunTotals run={run} />}
+    {tab === 'payments' && <RunPayments run={run} session={session} />}
     {tab === 'people' &&
     <DataTable expandable={false} label={t('peopleInRun')} rows={allRows} rowKey={p => p.id}
       onRowClick={p => { void open(route + '/people/' + encodeURIComponent(p.id)) }} columns={[
