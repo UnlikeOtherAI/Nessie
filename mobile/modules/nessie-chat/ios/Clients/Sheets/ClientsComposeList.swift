@@ -55,7 +55,7 @@ struct ClientsComposeList: View {
       }
       .disabled(busy)
     }
-    .clientsBar(clientsComposeText(deleteID == nil ? "lists.new.title" : "lists.delete.action"))
+    .navigationTitle(clientsComposeText(deleteID == nil ? "lists.new.title" : "lists.delete.action"))
     .toolbar {
       ToolbarItem(placement: .cancellationAction) {
         Button(clientsComposeText("lists.new.cancel")) { action("back", "") }.disabled(busy)

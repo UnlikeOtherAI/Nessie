@@ -15,7 +15,7 @@ struct ClientsComposeIntro: View {
         Text(clientsComposeText("setup.intro.trialNote"))
       }
     }
-    .clientsBar(clientsComposeText("setup.intro.title"))
+    .navigationTitle(clientsComposeText("setup.intro.title"))
     .toolbar {
       ToolbarItem(placement: .cancellationAction) {
         Button(clientsComposeText("setup.intro.back")) { action("back", "") }

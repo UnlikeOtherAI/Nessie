@@ -16,11 +16,12 @@ export function createNativeClientsFixture() {
   let journeys = createClientJourneys()
   let marker = randomUUID()
   let firstEmail = createFirstEmail(marker, journeys.base.ids)
+  let sessionOrganization
   const grants = new Set()
   const recordGrant = (grant, origin) => {
     const { ids } = journeys.base
     if (grant.fixtureToken === true && grant.apiOrigin === origin
-      && grant.teamId === ids.team && grant.userId === ids.user && grant.organizationId === ids.organization
+      && grant.teamId === ids.team && grant.userId === ids.user && sessionOrganization && grant.organizationId === sessionOrganization
       && /^[a-f0-9-]{36}$/i.test(grant.owner) && grant.routeKey && grant.generation
       && /^\/(?:comms|compose|mail|calendar)(?:[/?]|$)/.test(grant.path)) grants.add(grant.path)
   }
@@ -62,6 +63,7 @@ export function createNativeClientsFixture() {
     if (await journeys.handle(route, request, shared) !== false) return
     if (pathname === '/api/auth/me') return shared(me => {
       const { teamId, organizationId, projectId } = me.context
+      sessionOrganization = organizationId
       return { ...me, context: { ...me.context, teamInterface: 'work' },
         user: { ...me.user, preferences: { navigationSections: { [teamId]: ['comms', 'channels', 'admin'] } } },
         memberships: [{ organizationId, organizationName: 'Example Studio', role: 'owner',

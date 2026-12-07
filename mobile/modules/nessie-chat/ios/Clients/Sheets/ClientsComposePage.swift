@@ -35,7 +35,7 @@ struct ClientsComposePage: View {
             .toolbar(.hidden, for: .navigationBar)
           }
         }
-        .clientsBar(route.defaultTitle)
+        .navigationTitle(route.defaultTitle)
         .toolbar { cancelButton }
       case "clients-list":
         ClientsComposeList(api: api, deleteID: route.query["delete"], action: action)
@@ -47,7 +47,7 @@ struct ClientsComposePage: View {
           )
           .toolbar(.hidden, for: .navigationBar)
         }
-        .clientsBar(route.defaultTitle)
+        .navigationTitle(route.defaultTitle)
         .toolbar { cancelButton }
       case "clients-intro":
         ClientsComposeIntro(action: action)
@@ -80,7 +80,7 @@ struct ClientsComposePage: View {
 }
 
 func clientsComposeText(_ key: String) -> String {
-  localizedText(key, table: "ClientsCompose")
+  LC(.compose, key)
 }
 
 func clientsComposeName(_ key: String, _ name: String) -> String {

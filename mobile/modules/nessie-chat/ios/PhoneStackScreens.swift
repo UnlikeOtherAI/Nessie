@@ -148,12 +148,9 @@ final class ChatScreenController: UIHostingController<AnyView> {
   /// The page's history entry for this conversation; nil when the Channels home opened it.
   var ledgerKey: String?
   let bar: ChatPageBar
-  /// The bar of a native Clients screen (`Clients/ClientsPage.swift`), which publishes its own controls.
-  let clientsBar: ClientsBar
   private let palette: ChatPalette
   private let action: (ChatScreenController, String, String) -> Void
   private var observation: AnyCancellable?
-  private var clientsObservation: AnyCancellable?
   private var isClients: Bool { ClientsRoute(path: path) != nil }
 
   var homeOwned: Bool { ledgerKey == nil }
@@ -176,18 +173,13 @@ final class ChatScreenController: UIHostingController<AnyView> {
     }
     bar = ChatPageBar(state)
     let clientsRoute = ClientsRoute(path: path)
-    clientsBar = ClientsBar(ClientsBarState(title: clientsRoute?.defaultTitle ?? titleHint ?? ""))
     super.init(rootView: AnyView(EmptyView()))
     navigationItem.backButtonDisplayMode = .minimal
     render()
-    if clientsRoute != nil { applyClients(clientsBar.state) } else { apply(state) }
+    if let clientsRoute { navigationItem.title = clientsRoute.defaultTitle } else { apply(state) }
     observation = bar.$state.dropFirst().sink { [weak self] next in
       guard let self, !self.isClients else { return }
       self.apply(next)
-    }
-    clientsObservation = clientsBar.$state.dropFirst().sink { [weak self] next in
-      guard let self, self.isClients else { return }
-      self.applyClients(next)
     }
   }
 
@@ -218,11 +210,10 @@ final class ChatScreenController: UIHostingController<AnyView> {
     }
     if isClients {
       // A Clients address is drawn by its section; it reads no conversation directory.
-      let page = ClientsPage(api: api, path: path, action: send, bar: clientsBar)
+      let page = ClientsPage(api: api, path: path, action: send)
         .safeAreaInset(edge: .bottom, spacing: 0) { StackBottomClearance() }
       rootView = AnyView(LocalizedChatRoot(palette: palette, content: page))
       api.authorizationFailed = { send("renew", "") }
-      applyClients(clientsBar.state)
       return
     }
     let page = NativeChatPage(api: api, path: path, action: send, bar: bar)
@@ -233,11 +224,6 @@ final class ChatScreenController: UIHostingController<AnyView> {
     api.authorizationFailed = { send("renew", "") }
   }
 
-  /// A Clients screen's title and controls, as the screen published them.
-  private func applyClients(_ state: ClientsBarState) {
-    navigationItem.title = state.title
-    navigationItem.rightBarButtonItems = clientsBar.items()
-  }
 
   /// The bar from the page's items: what fits is drawn, the rest folds into More, as the web header does.
   private func apply(_ state: ChatPageBarState) {

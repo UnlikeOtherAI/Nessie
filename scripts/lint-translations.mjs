@@ -388,6 +388,7 @@ export async function checkAppleStringCatalog(file, label, { advanced = false, a
     .sort();
 
   for (const [key, entry] of Object.entries(strings)) {
+    const source = scanSwift ? key : entry.localizations?.en?.stringUnit?.value ?? key;
     for (const locale of [sourceLanguage, ...LOCALES]) {
       const address = `${label}/${locale}: ${key}`;
       const localization = entry.localizations?.[locale];
@@ -399,9 +400,10 @@ export async function checkAppleStringCatalog(file, label, { advanced = false, a
       for (const unit of units) {
         if (unit?.state !== 'translated' || typeof unit.value !== 'string' || !unit.value.trim()) {
           errors.push(`${address} is missing a translation`);
-        } else if (JSON.stringify(placeholders(unit.value)) !== JSON.stringify(placeholders(key))) {
+        } else if (JSON.stringify(placeholders(unit.value)) !== JSON.stringify(placeholders(source))
+          || JSON.stringify(interpolationTokens(unit.value)) !== JSON.stringify(interpolationTokens(source))) {
           errors.push(`${address} format placeholders differ`);
-        } else if (advanced && !locale.startsWith('en') && untranslatedSentence(key, unit.value)) {
+        } else if (advanced && !locale.startsWith('en') && untranslatedSentence(source, unit.value)) {
           errors.push(`${address} is still the English sentence`);
         }
       }
@@ -455,6 +457,12 @@ export async function checkClientsStringCatalogs(clientsRoot, chatCatalog, label
       catalogs.set(name, JSON.parse(await readFile(file, 'utf8')).strings ?? {});
     } catch {
       catalogs.set(name, {});
+    }
+  }
+  const ios = dirname(chatCatalog);
+  for (const name of await readdir(ios)) {
+    if (/^Clients\w+\.xcstrings$/.test(name)) {
+      errors.push(...await checkAppleStringCatalog(join(ios, name), name, { advanced, scanSwift: false }));
     }
   }
   for (const [member, name] of tables) {

@@ -4,9 +4,6 @@ import Foundation
 /// names the shell advertises to the page (`window.__nessieNativeShell.nativeClients`)
 /// and must match `NativeClientsSection` in
 /// `admin/src/layouts/admin-shell/native-clients-routes.ts`.
-///
-/// A section is advertised only once its screens are finished (`isNative` on its
-/// own screen type), so an installed build never claims a page it cannot draw.
 enum ClientsSection: String, CaseIterable {
   /// `/comms/dashboard`, `/comms/tasks`, `/comms/tasks/:taskId`
   case dashboard
@@ -43,31 +40,8 @@ enum ClientsSection: String, CaseIterable {
   /// `/calendar`
   case calendar
 
-  /// Whether this build draws the section. Each section's screen owns its own flag.
-  var isNative: Bool {
-    switch self {
-    case .dashboard: return ClientsDashboardScreen.isNative
-    case .inbox: return ClientsInboxScreen.isNative
-    case .outbox: return ClientsOutboxScreen.isNative
-    case .contacts: return ClientsContactsScreen.isNative
-    case .addContacts: return ClientsAddContactsScreen.isNative
-    case .records: return ClientsRecordsScreen.isNative
-    case .crmSettings: return ClientsCrmSettingsScreen.isNative
-    case .businesses: return ClientsBusinessesScreen.isNative
-    case .newsletter: return ClientsNewsletterScreen.isNative
-    case .newsletterContent: return ClientsNewsletterContentScreen.isNative
-    case .forms: return ClientsFormsScreen.isNative
-    case .outreach: return ClientsOutreachScreen.isNative
-    case .accounts: return ClientsAccountsScreen.isNative
-    case .connect: return ClientsConnectScreen.isNative
-    case .settings: return ClientsSettingsScreen.isNative
-    case .mail: return ClientsMailScreen.isNative
-    case .calendar: return ClientsCalendarScreen.isNative
-    }
-  }
+  static var nativeSections: [String] { allCases.map(\.rawValue) }
 
-  /// What the shell tells the page this build draws.
-  static var nativeSections: [String] { allCases.filter(\.isNative).map(\.rawValue) }
 }
 
 /// A Clients address the app draws: which section owns it, and the address taken apart.
@@ -84,6 +58,7 @@ struct ClientsRoute: Equatable {
   let query: [String: String]
 
   init?(path: String) {
+    guard path.hasPrefix("/"), !ChatPath.pathname(path).contains("//"), !path.contains("#") else { return nil }
     let parts = ChatPath.parts(path)
     guard let section = Self.section(of: parts) else { return nil }
     self.section = section
@@ -107,43 +82,66 @@ struct ClientsRoute: Equatable {
     return ClientsLink.api("/" + parts.joined(separator: "/"), next.mapValues { Optional($0) })
   }
 
+  private static let patterns: [(section: ClientsSection, parts: [Substring])] = {
+    let routes: [(ClientsSection, String)] = [
+      (.dashboard, "/comms/dashboard"),
+      (.dashboard, "/comms/tasks"),
+      (.dashboard, "/comms/tasks/:id"),
+      (.inbox, "/comms/inbox"),
+      (.inbox, "/comms/conversations/:id"),
+      (.inbox, "/comms/conversations/:id/client"),
+      (.outbox, "/comms/outbox"),
+      (.outbox, "/comms/outbox/:id"),
+      (.contacts, "/comms/customers"),
+      (.contacts, "/comms/customers/:id"),
+      (.addContacts, "/compose/clients-list"),
+      (.addContacts, "/compose/clients-contacts"),
+      (.records, "/comms/customers/:provider/:team/:id"),
+      (.records, "/comms/objects/:provider/:team"),
+      (.records, "/comms/objects/:provider/:team/:object"),
+      (.records, "/comms/records/:provider/:team/:object/:id"),
+      (.crmSettings, "/comms/profile-model/:provider/:team"),
+      (.crmSettings, "/comms/fields/:kind"),
+      (.crmSettings, "/comms/crm-settings"),
+      (.crmSettings, "/comms/sales-lifecycle"),
+      (.businesses, "/comms/businesses"),
+      (.businesses, "/comms/locations"),
+      (.businesses, "/comms/businesses/:provider/:team/:record"),
+      (.newsletter, "/comms/newsletter"),
+      (.newsletter, "/comms/newsletter/campaigns/:id"),
+      (.newsletterContent, "/comms/newsletter/campaigns/:id/content"),
+      (.forms, "/comms/newsletter/forms/:id"),
+      (.forms, "/comms/contact-forms"),
+      (.forms, "/comms/contact-forms/:id"),
+      (.outreach, "/comms/outreach"),
+      (.outreach, "/comms/outreach/batches/:id"),
+      (.outreach, "/comms/outreach/templates/:id"),
+      (.connect, "/comms/accounts/connect"),
+      (.connect, "/compose/clients-channel"),
+      (.accounts, "/comms/accounts"),
+      (.accounts, "/comms/accounts/:id"),
+      (.accounts, "/comms/accounts/:id/activity"),
+      (.accounts, "/comms/accounts/:id/activity/threads/:thread"),
+      (.accounts, "/comms/accounts/:id/activity/threads/:thread/replies/:root"),
+      (.settings, "/comms/saved-replies"),
+      (.settings, "/comms/email-tracking"),
+      (.settings, "/comms/translation-settings"),
+      (.settings, "/compose/clients-intro"),
+      (.mail, "/mail"),
+      (.mail, "/mail/:source/:account"),
+      (.mail, "/mail/:source/:account/threads/:thread"),
+      (.mail, "/mail/:source/:account/compose"),
+      (.calendar, "/calendar"),
+    ]
+    return routes.map { ($0.0, $0.1.split(separator: "/")) }
+  }()
+
   private static func section(of parts: [String]) -> ClientsSection? {
-    guard let first = parts.first else { return nil }
-    switch first {
-    case "mail": return .mail
-    case "calendar": return parts.count == 1 ? .calendar : nil
-    case "compose":
-      switch parts.count == 2 ? parts[1] : "" {
-      case "clients-contacts", "clients-list": return .addContacts
-      case "clients-channel": return .connect
-      case "clients-intro": return .settings
-      default: return nil
+    patterns.first { pattern in
+      parts.count == pattern.parts.count && zip(pattern.parts, parts).allSatisfy {
+        $0.hasPrefix(":") || $0 == $1
       }
-    case "comms": break
-    default: return nil
-    }
-    guard parts.count >= 2 else { return nil }
-    switch parts[1] {
-    case "dashboard", "tasks": return .dashboard
-    case "inbox", "conversations": return .inbox
-    case "outbox": return .outbox
-    case "customers":
-      // A CRM record lives under the customers address with its provider and team.
-      return parts.count >= 5 ? .records : .contacts
-    case "objects", "records": return .records
-    case "profile-model", "fields", "crm-settings", "sales-lifecycle": return .crmSettings
-    case "businesses", "locations": return .businesses
-    case "newsletter":
-      if parts.count >= 3, parts[2] == "forms" { return .forms }
-      if parts.count == 5, parts[2] == "campaigns", parts[4] == "content" { return .newsletterContent }
-      return .newsletter
-    case "contact-forms": return .forms
-    case "outreach": return .outreach
-    case "accounts":
-      return parts.count == 3 && parts[2] == "connect" ? .connect : .accounts
-    case "saved-replies", "email-tracking", "translation-settings": return .settings
-    default: return nil
-    }
+    }?.section
   }
 }
 
