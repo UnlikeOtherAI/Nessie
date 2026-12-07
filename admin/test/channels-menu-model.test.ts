@@ -142,31 +142,37 @@ test('the menu is the Channels list the shells already find', () => {
   assert.equal(model.scrollKey, 'sidebar:channel-list')
 })
 
-test('Threads and Unread messages head the menu, above Starred', () => {
+test('Inbox heads the menu, above Starred', () => {
   const model = build({
     threadsUnreadCount: 3,
+    unreadMessageCount: 2,
     visibleStarredEntries: [{ channel: channel('starred'), type: 'channel' }],
   })
 
-  assert.deepEqual(model.groups.map((held) => held.id), ['top', 'starred', 'projects', 'channels', 'dms'])
-  assert.equal(group(model, 'top').header, undefined)
-  assert.deepEqual(rows(model, 'top').map((held) => held.label), ['Threads', 'Unread messages'])
-  assert.equal(row(model, 'top', 'threads').unread, 3)
-  // A permanent destination: it is listed with nothing unread too.
-  assert.equal(row(model, 'top', 'unread-messages').unread, 0)
+  assert.deepEqual(model.groups.map((held) => held.id), ['inbox', 'starred', 'projects', 'channels', 'dms'])
+  assert.equal(group(model, 'inbox').header?.label, 'Inbox')
+  assert.equal(group(model, 'inbox').header?.collapsible, true)
+  assert.deepEqual(rows(model, 'inbox').map((held) => held.label), ['Threads', 'Unread messages'])
+  assert.equal(row(model, 'inbox', 'threads').unread, 3)
+  assert.equal(row(model, 'inbox', 'unread-messages').unread, 2)
 })
 
-test('Threads and Unread messages are current on their own pages', () => {
-  assert.equal(row(build({ pathname: '/threads' }), 'top', 'threads').selection, 'current')
-  assert.equal(row(build({ pathname: '/threads' }), 'top', 'unread-messages').selection, undefined)
+test('Threads and Unread messages are current on both canonical and legacy paths', () => {
+  assert.equal(row(build({ pathname: '/threads' }), 'inbox', 'threads').selection, 'current')
+  assert.equal(row(build({ pathname: '/channels/inbox/threads' }), 'inbox', 'threads').selection, 'current')
+  assert.equal(row(build({ pathname: '/threads' }), 'inbox', 'unread-messages').selection, undefined)
   assert.equal(
-    row(build({ pathname: '/unread-messages' }), 'top', 'unread-messages').selection,
+    row(build({ pathname: '/unread-messages' }), 'inbox', 'unread-messages').selection,
+    'current',
+  )
+  assert.equal(
+    row(build({ pathname: '/channels/inbox/unread' }), 'inbox', 'unread-messages').selection,
     'current',
   )
 })
 
 test('Starred is left out when nothing is starred', () => {
-  assert.deepEqual(build().groups.map((held) => held.id), ['top', 'projects', 'channels', 'dms'])
+  assert.deepEqual(build().groups.map((held) => held.id), ['inbox', 'projects', 'channels', 'dms'])
 })
 
 test('the sections keep the ids things outside the menu find them by', () => {
@@ -174,7 +180,7 @@ test('the sections keep the ids things outside the menu find them by', () => {
 
   assert.deepEqual(
     model.groups.map((held) => held.domId),
-    [undefined, 'sidebar-nav-starred', 'sidebar-nav-projects', 'sidebar-nav-channels',
+    ['sidebar-nav-inbox', 'sidebar-nav-starred', 'sidebar-nav-projects', 'sidebar-nav-channels',
       'sidebar-nav-direct-messages'],
   )
   assert.equal(group(model, 'starred').header?.icon, 'star')

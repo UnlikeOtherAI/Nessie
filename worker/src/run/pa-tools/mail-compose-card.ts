@@ -1,15 +1,22 @@
 import type { AgentCardSpec, MailPresentToolInput } from '@nessie/schemas'
+import { EmailAttachmentIdsSchema } from '@nessie/schemas'
 import { z } from 'zod'
 
+import { DocumentIdsInputSchema, ForwardedAttachmentsInputSchema } from './email-attachments.js'
 import { reviewUrlForMailPresentation } from './mail-presentation-reference.js'
 
 const HeaderSchema = z.string().max(1000).refine(value => !/[\r\n]/u.test(value), 'Mail headers cannot contain a line break.')
+
 export const MailComposeSchema = z.object({
   accountId: z.string().min(1).max(320).optional(),
+  attachmentIds: EmailAttachmentIdsSchema.optional(),
   bcc: z.array(z.string().trim().min(3).max(320)).max(50).optional(),
   cc: z.array(z.string().trim().min(3).max(320)).max(50).optional(),
   connectionId: z.string().uuid().optional(),
+  documentIds: DocumentIdsInputSchema.optional(),
   folder: z.string().trim().min(1).max(200).optional(),
+  format: z.enum(['plain', 'rich']).optional(),
+  forwardedAttachments: ForwardedAttachmentsInputSchema.optional(),
   inReplyTo: HeaderSchema.optional(),
   inReplyToUid: z.number().int().min(1).max(0xffffffff).optional(),
   replyAll: z.boolean().optional(),
@@ -46,6 +53,7 @@ export const MailComposeSchema = z.object({
 export const buildMailComposeCard = (
   input: z.infer<typeof MailComposeSchema>,
   pointer: MailPresentToolInput,
+  attachments: readonly { filename: string; sizeBytes: number }[] = [],
 ): AgentCardSpec => ({
   actions: [
     { key: 'send', label: 'Send', style: 'primary', submits: true },
@@ -60,6 +68,13 @@ export const buildMailComposeCard = (
     { type: 'input', key: 'subject', label: 'Subject', input: 'text', default: input.subject ?? '', required: true },
     { type: 'input', key: 'body', label: 'Message', input: 'textarea', maxLength: 100_000,
       default: input.text ?? '', required: true },
+    ...(attachments.length > 0
+      ? [{
+          type: 'text' as const,
+          text: `Prepared files (${attachments.length}): ${attachments
+            .map((file) => `${file.filename} (${file.sizeBytes} bytes)`).join(', ')}`,
+        }]
+      : []),
   ],
   schemaVersion: 1,
   service: { key: 'mail', label: 'Mail' },

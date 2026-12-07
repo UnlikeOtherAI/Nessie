@@ -871,7 +871,13 @@
       "calendarRead": "Čtení kalendáře",
       "calendarWrite": "Změny vašeho kalendáře",
       "financeRead": "Čtení Financí",
-      "financeWrite": "Příprava finančních záznamů"
+      "financeWrite": "Příprava finančních záznamů",
+      "boardsWrite": "Čtení a úprava nástěnek",
+      "documentsWrite": "Příprava návrhů dokumentů",
+      "mailWrite": "Uspořádat a navrhovat poštu",
+      "mailSend": "Odesílat poštu",
+      "channelsRead": "Číst Kanály · Doručené",
+      "channelsWrite": "Odpovídat a označovat Kanály · Doručené"
     },
     "pair": "Spárovat agenta",
     "title": "Spárovaní agenti",
@@ -879,7 +885,7 @@
     "back": "Zpět na spárované agenty",
     "nothingPaired": "Nic není spárováno",
     "range": "{{start}}–{{end}} z {{count}}",
-    "description": "Propojené programy MCP pracují za vás v rámci oprávnění, která udělíte. Zde přístup zkontrolujte nebo odeberte.",
+    "description": "Claude Code, Codex a další klienti MCP pracují v Nessie jako vy. Spárovaný agent má přístup ke všemu, k čemu máte přístup vy, a nikdy k ničemu navíc. Nemůže sám publikovat dokumenty — požádá vás o schválení. Vše, co zde zpřístupníte, můžete zase odebrat.",
     "empty": "Zatím není nic spárováno. Žádný program nemá přihlašovací údaj k vašemu účtu.",
     "revokeFailed": "Přihlašovací údaj se nepodařilo odebrat. Stále je aktivní.",
     "notFound": "Tento přihlašovací údaj nebyl nalezen. Možná už byl odebrán.",
@@ -930,15 +936,15 @@
       },
       "boards_write": {
         "label": "Měnit nástěnky",
-        "detail": "Vytvářet, upravovat a přesouvat tikety. Trvale mazat tikety v Nessie a odebírat položky ze seznamů úkolů nebo celé seznamy. Podle svých oprávnění také odstraňovat komentáře, přílohy a štítky nástěnky."
+        "detail": "Vytvářet a upravovat úkoly a přesouvat je mezi sloupci. Tiket v Nessie můžete také trvale smazat."
       },
       "documents_read": {
         "label": "Číst dokumenty",
-        "detail": "Číst přístupné znalostní prostory, dokumenty, tabulky a datové tabulky."
+        "detail": "Číst znalostní prostory a dokumenty, ke kterým máte přístup."
       },
       "documents_write": {
-        "label": "Spravovat dokumenty, tabulky a sdílení",
-        "detail": "Vytvářet týmové dokumentové prostory a upravovat dokumenty a tabulky. Změňovat tabulky a mazat řádky, sloupce nebo tabulky. Spravovat sdílicí zásady a odebírat veřejné odkazy tam, kde je to povoleno. Osoba schválí dokument a verzi předtím, než bude publikován."
+        "label": "Vytvářet koncepty dokumentů",
+        "detail": "Vytvářet a upravovat koncepty. Publikování stále vyžaduje vaše schválení — agent o něj může požádat, ale sám publikovat nemůže."
       },
       "clients_read": {
         "label": "Číst Klienty",
@@ -946,15 +952,15 @@
       },
       "clients_write": {
         "label": "Pracovat v Klientech",
-        "detail": "Spravovat konverzace, kontakty, uložené odpovědi, kanály, jejich agenty a e-mailové podpisy. Připravovat newslettery, mazat koncepty, rušit naplánované rozesílky a importovat kontakty. Podle oprávnění měnit přístup ke kanálům, nastavení sdílených schránek a firemní podpisy. Připravit opakované rozeslání jako nový koncept."
+        "detail": "Spravovat konverzace a seznamy kontaktů, připravovat newslettery a hromadné zprávy a spravovat šablony zpráv a služby na kanálech. Každý newsletter stále odesílá člověk."
       },
       "clients_send": {
         "label": "Psát zákazníkům",
-        "detail": "Odesílat zprávy a zkontrolované hromadné kampaně, telefonovat a rozesílat, plánovat, testovat či obnovovat rozesílku newsletterů. Nákup čísla a rezervace předplacených kreditů mohou být zpoplatněny."
+        "detail": "Vaším jménem odpovídat zákazníkům, zahajovat e-mailové a SMS konverzace a odesílat či obnovovat zkontrolované hromadné zprávy. Zákazníci je obdrží."
       },
       "mail_read": {
         "label": "Číst vybrané schránky",
-        "detail": "Vyhledávat a číst aktuální poštu ve schránkách vybraných pro tuto aplikaci. Pokud v nastavení účtu povolíte přebírání přístupu ke schránkám, aplikace může číst i schránky zahrnuté v tomto nastavení."
+        "detail": "Prohledávat a číst vlákna, přílohy a složky ve schránkách, které níže zaškrtnete, živě z Gmailu, Microsoft 365 i vašeho poštovního serveru, a ukládat přílohy do Dokumentů nebo Financí. Bez oprávnění k zápisu nemůže poštu měnit ani odesílat."
       },
       "website_tools": {
         "label": "Používat nástroje webů",
@@ -966,7 +972,7 @@
       },
       "coding_sessions_execute": {
         "label": "Řídit programátorskou práci",
-        "detail": "Spouštět a řídit programátorskou práci, vyžádat si uchované importy a odebrat povolení k importu tam, kde je to povoleno. Programátorská práce může měnit soubory nebo spouštět příkazy. Čtení historie vyžaduje vlastní oprávnění."
+        "detail": "Vytvářet konverzace o programování, zadávat pokyny a řídit práci, ke které máte oprávnění. Může to měnit soubory nebo spouštět příkazy. Čtení historie vyžaduje samostatné oprávnění."
       },
       "agents_read": {
         "label": "Číst agenty",
@@ -974,7 +980,7 @@
       },
       "agents_write": {
         "label": "Vytvářet a upravovat agenty",
-        "detail": "Vytvářet agenty, které budete vlastnit. U agentů, které můžete upravovat, měnit nastavení, AGENTS.md a personality.md, dovednosti, podřízené agenty, vzpomínky, kanály, spouštěče, nástroje, cloudový prohlížeč a počítače, vždy jen v rozsahu vašich oprávnění. To, pod čí identitou se spouštěč spouští, změníte v jeho editoru v Nessie."
+        "detail": "Vytvářet agenty, které budete vlastnit. U agentů, které můžete upravovat, měnit nastavení, AGENTS.md a personality.md, dovednosti, podřízené agenty, vzpomínky, kanály, spouštěče, nástroje, cloudový prohlížeč a počítače, vždy jen v rozsahu vašich oprávnění."
       },
       "calendar_read": {
         "label": "Číst kalendář týmu",
@@ -982,15 +988,31 @@
       },
       "calendar_write": {
         "label": "Měnit váš kalendář",
-        "detail": "Měnit dostupnost a viditelnost, plánovat schůzky s pozvanými hosty a vytvářet, upravovat nebo mazat kalendáře a události vedené v Nessie."
+        "detail": "Měnit vaši pracovní dobu, volno a to, co tým vidí z vašeho kalendáře, a plánovat schůzky ve vašem kalendáři. Hosté dostanou pozvánky."
       },
       "finance_read": {
         "label": "Číst Finance",
-        "detail": "Číst zázmary, sestavy a náhledy měnových převodů v oddělení Finance vybraného týmu v rámci vašich oprávnění. Podrobnosti o klientech navíc vyžadují Číst klienty. Zobrazit náhled bankovního CSV, najít odpovídající doklady a stáhnout uložené přehledy pokladny."
+        "detail": "Zobrazit pokladní knihu, účtenky, bankovní výpisy, přehledy, koncepty faktur, faktury, dobropisy a úhrady vybraného týmu v rozsahu vašich oprávnění k Financím. Údaje o klientech vyžadují také Číst Klienty."
       },
       "finance_write": {
         "label": "Připravovat finanční záznamy",
         "detail": "Ukládat vaším jménem účtenky, dodavatele, kategorie, naplánované položky, párování, nastavení a exporty přehledů a koncepty faktur. Zápis peněz, schválení výpisů, vystavení faktur a dobropisů i jejich odeslání zůstává na vás."
+      },
+      "mail_write": {
+        "label": "Uspořádat a navrhovat poštu",
+        "detail": "Označovat vlákna jako přečtená či nepřečtená, přidávat příznaky, archivovat, přesouvat do složek či koše a připravovat koncepty v Gmailu a Microsoft 365 pro vybrané schránky. Nemůže poštu odesílat."
+      },
+      "mail_send": {
+        "label": "Odesílat poštu se zrušením odeslání",
+        "detail": "Odesílat e-maily z níže zaškrtnutých schránek přes 15sekundové pozdržení pro vrácení zpět v Gmailu, Microsoft 365 i přes SMTP."
+      },
+      "channels_read": {
+        "label": "Číst Kanály › Doručené",
+        "detail": "Číst nepřečtené zprávy, sledovaná vlákna, týmové kanály a přímé zprávy, ke kterým máte ve zvoleném týmu přístup."
+      },
+      "channels_write": {
+        "label": "Psát a označovat v Kanálech › Doručené",
+        "detail": "Odesílat odpovědi v přístupných kanálech, vláknech a přímých zprávách a označovat položky v Kanálech › Doručené jako přečtené."
       }
     },
     "revokedAt": "odvoláno {{date}}",
@@ -1039,12 +1061,18 @@
       "credentialTitle": "Schránky, které může číst v týmu {{team}}",
       "credentialNone": "V týmu {{team}} nemůže číst žádnou schránku.",
       "credentialEnded": "Toto připojení skončilo, takže nemůže číst žádnou schránku.",
-      "credentialChange": "Chcete-li schránky změnit, níže připojení odvolejte a aplikaci připojte znovu. Schránky připojené později se nikdy nepřidají."
+      "credentialChange": "Chcete-li schránky změnit, níže připojení odvolejte a aplikaci připojte znovu. Schránky připojené později se nikdy nepřidají.",
+      "providers": {
+        "gmail": "Gmail",
+        "microsoft": "Microsoft 365",
+        "mailbox": "IMAP / SMTP"
+      }
     },
     "mailDoorway": {
       "title": "Zeptejte se AI aplikace na svou poštu",
       "mailbox": "Claude, ChatGPT nebo Codex mohou prohledávat schránky, které vyberete při jejich připojení k Nessie. Přidáním schránky sem žádná aplikace přístup nezíská.",
-      "channel": "AI aplikace připojená k Nessie čte konverzace tohoto kanálu s oprávněním Číst Klienty, a jen to, co Klienti přijali. Samotnou schránku číst nemůže."
+      "channel": "AI aplikace připojená k Nessie čte konverzace tohoto kanálu s oprávněním Číst Klienty, a jen to, co Klienti přijali. Samotnou schránku číst nemůže.",
+      "inbox": "Claude, ChatGPT nebo Codex mohou prohledávat vybrané schránky Gmail, Microsoft 365 a IMAP a číst či odpovídat v Kanálech › Doručené podle oprávnění zvolených při připojení k Nessie. Přidáním účtu sem aplikace přístup nezíská."
     }
   },
   "settingsGate": {

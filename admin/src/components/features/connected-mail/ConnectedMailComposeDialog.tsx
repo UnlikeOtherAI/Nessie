@@ -12,8 +12,10 @@ import type { MailAddress } from '../../../facades/mail/hooks'
 
 type ConnectedMailComposeDialogProps = {
   account: ConnectedMailAccountRecord
+  accounts?: ConnectedMailAccountRecord[]
   address: MailAddress
   composeId?: string
+  forwardMessage?: ConnectedMailMessage
   gmailDraftId?: string
   initialDraft?: MailComposeDraft
   newCompose?: boolean
@@ -22,6 +24,7 @@ type ConnectedMailComposeDialogProps = {
   onOpenSettings: () => void
   onSent: () => void
   onStartNewEmail?: (composeId: string) => void
+  onSwitchAccount?: (next: MailAddress) => void
   open: boolean
   replyTo?: ConnectedMailMessage
   replyMode?: MailReplyMode
@@ -35,8 +38,10 @@ type ConnectedMailComposeDialogProps = {
  */
 export const ConnectedMailComposeDialog = ({
   account,
+  accounts,
   address,
   composeId,
+  forwardMessage,
   gmailDraftId,
   initialDraft,
   newCompose,
@@ -45,6 +50,7 @@ export const ConnectedMailComposeDialog = ({
   onOpenSettings,
   onSent,
   onStartNewEmail,
+  onSwitchAccount,
   open,
   replyTo,
   replyMode,
@@ -80,8 +86,10 @@ export const ConnectedMailComposeDialog = ({
       >
         <ConnectedMailCompose
           account={account}
+          accounts={accounts}
           address={address}
           composeId={composeId}
+          forwardMessage={forwardMessage}
           gmailDraftId={gmailDraftId}
           initialDraft={initialDraft}
           newCompose={newCompose}
@@ -89,6 +97,7 @@ export const ConnectedMailComposeDialog = ({
           onOpenSettings={onOpenSettings}
           onSent={onSent}
           onStartNewEmail={onStartNewEmail}
+          onSwitchAccount={onSwitchAccount}
           replyTo={replyTo}
           replyMode={replyMode}
           replyReference={replyReference}

@@ -11,6 +11,7 @@ import { CodeInput } from '../../primitives/CodeInput'
 import { Dialog } from '../../shared/Dialog'
 import { FormActions, FormError, FormSuccess } from '../../shared/FormActions'
 import { useMailboxSelection } from './MailboxChoices'
+import { hasMailScope } from './paired-agent-presentation'
 import { PairingDecision, useGrantedScopes, usePairingTenantReady, useTeamAvatarConsent } from './PairingDecision'
 
 type PairAgentDialogProps = {
@@ -85,6 +86,9 @@ export const PairAgentDialog = ({ initialCode, onClose, open }: PairAgentDialogP
       {
         approve, allTeams: approve && allTeams,
         mailboxSelections: approve && granted.includes('mail_read') ? mailboxes : [],
+        ...(approve && hasMailScope(granted) && !granted.includes('mail_read')
+          ? { mailboxSelections: mailboxes }
+          : {}),
         scopes: approve ? granted : [],
         teamAvatarConsent: approve ? teamAvatar.proof : undefined,
         userCode: code,

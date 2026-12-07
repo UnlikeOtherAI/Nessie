@@ -1,7 +1,9 @@
+import { useEffect } from 'react'
 import { useOpenRoute } from '../navigation/useOpenRoute'
+import { useRedirect } from '../navigation/redirect'
 
 import { useTranslation } from 'react-i18next'
-import { useSearchParams } from 'react-router-dom'
+import { useLocation, useSearchParams } from 'react-router-dom'
 
 import { useContextAction } from '../components/overlays/useContextAction'
 import { EmptyState } from '../components/shared/EmptyState'
@@ -49,11 +51,22 @@ const UnreadMessageWithActions = ({
 
 export const UnreadMessagesPage = () => {
   const { t } = useTranslation('inbox')
+  const redirect = useRedirect()
+  const location = useLocation()
+  const isLegacyUnreadPath = location.pathname === '/unread-messages'
+
+  useEffect(() => {
+    if (!isLegacyUnreadPath) return
+    redirect({ hash: location.hash, pathname: '/channels/inbox/unread', search: location.search })
+  }, [isLegacyUnreadPath, location.hash, location.search, redirect])
+
   const [searchParams] = useSearchParams()
   const channelId = searchParams.get('channelId') || undefined
   const unreadMessages = useUnreadMessages(channelId)
   const bulkRead = useBulkRead()
   const items = unreadMessages.data ?? []
+
+  if (isLegacyUnreadPath) return null
 
   return (
     <section className="flex h-full min-h-0 flex-col">

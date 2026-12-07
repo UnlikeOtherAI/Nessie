@@ -4,7 +4,13 @@ import {
   recordTicketWorkRunCost,
 } from '@nessie/executor-manage'
 import { ensureTicketWorkCheckBack } from '@nessie/team-admin'
-import { BUILTIN_TOOL_DEFINITIONS, GOOGLE_FILE_TOOL_DEFINITIONS, MICROSOFT_TOOL_DEFINITIONS } from '@nessie/runtime'
+import {
+  BUILTIN_TOOL_DEFINITIONS,
+  CHANNELS_INBOX_TOOL_DEFINITIONS,
+  GOOGLE_FILE_TOOL_DEFINITIONS,
+  MAIL_BRIDGE_TOOL_DEFINITIONS,
+  MICROSOFT_TOOL_DEFINITIONS,
+} from '@nessie/runtime'
 import {
   TICKET_WORK_LIVE_STATUSES,
   TICKET_WORK_PURPOSE,
@@ -67,14 +73,18 @@ export const TICKET_WORK_PERSON_TOOL_IDS: ReadonlySet<string> = new Set([
   'email_list', 'email_search', 'email_read', 'email_send', 'email_account_list', 'email_account_connect',
   'email_account_check', 'email_account_disconnect', 'email_account_agent_access',
   'gmail_search', 'gmail_thread_read', 'gmail_message_read', 'gmail_draft_create', 'gmail_draft_update',
-  'gmail_draft_send', 'gmail_labels_list', 'gmail_organise', 'gmail_attachment_read', 'gmail_attachment_save',
+  'gmail_draft_send', 'gmail_accounts_list', 'gmail_labels_list', 'gmail_organise', 'gmail_attachment_read', 'gmail_attachment_save',
   'calendar_list', 'calendar_events_list', 'calendar_freebusy', 'calendar_event_create',
   'calendar_event_update', 'calendar_event_cancel', 'calendar_event_respond', 'contacts_search',
-  'mailbox_search', 'mailbox_read', 'mailbox_compose', 'mailbox_send', 'mail_present',
+  'mailbox_accounts_list', 'mailbox_folders_list', 'mailbox_search', 'mailbox_read',
+  'mailbox_attachment_read', 'mailbox_attachment_save', 'mailbox_mark_read', 'mailbox_organise',
+  'mailbox_compose', 'mailbox_send', 'mail_present',
   'slack_conversations_list', 'slack_messages_search', 'slack_thread_read', 'slack_message_post',
   // A person's Google Drive and Microsoft 365 accounts, like their Gmail.
   ...GOOGLE_FILE_TOOL_DEFINITIONS.map((tool) => tool.id),
   ...MICROSOFT_TOOL_DEFINITIONS.map((tool) => tool.id),
+  ...MAIL_BRIDGE_TOOL_DEFINITIONS.map((tool) => tool.id),
+  ...CHANNELS_INBOX_TOOL_DEFINITIONS.map((tool) => tool.id),
 ])
 
 /** Structural, from the run's own action purpose. A context-less caller (a partial fixture) is no ticket work. */

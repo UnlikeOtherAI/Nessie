@@ -36,6 +36,10 @@ export type AgentAccessScope =
   | 'calendar_read'
   | 'calendar_write'
   | 'mail_read'
+  | 'mail_write'
+  | 'mail_send'
+  | 'channels_read'
+  | 'channels_write'
   | 'finance_read'
   | 'finance_write'
 
@@ -89,7 +93,7 @@ export type AgentAccessMailboxChoice = {
   label: string
   scope: 'personal' | 'shared'
   selectionToken: string
-  source: 'gmail' | 'mailbox'
+  source: 'gmail' | 'mailbox' | 'microsoft'
 }
 
 /** A mailbox a connected program may read, as its owner sees it in the current team. */
