@@ -2,7 +2,7 @@ import { buildChannelMessagePath } from '@nessie/schemas'
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { useLocation } from 'react-router-dom'
 import {
-  nativeStackForm, readNativeShellInfo, supportsNativeChat, supportsNativeClientsStack,
+  nativeClientsSections, nativeStackForm, readNativeShellInfo, supportsNativeChat, supportsNativeClientsStack,
 } from '../../lib/native-shell'
 import { useNativeShellInfo, useNavigationLayout } from '../../navigation/mobile-shell'
 import { getPhoneNavigationScreen } from '../../navigation/phone-navigation'
@@ -18,7 +18,7 @@ import { holdNativeInterfaceForeground } from '../../navigation/native-interface
 import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { usePhoneNavigation } from '../../navigation/PhoneNavigationContext'
 
-import { NATIVE_INBOX_RE, NATIVE_INFO_RE, NATIVE_ROOM_RE, NATIVE_UUID_RE } from './native-chat-location'
+import { NATIVE_INFO_RE, NATIVE_ROOM_RE, NATIVE_UUID_RE, isNativeInboxPath } from './native-chat-location'
 import { isNativeClientsRoute, replacesNativeClientsLocation } from './native-clients-routes'
 
 const NativeConversationSections = lazy(() => import('../../components/features/channels/NativeConversationSections')
@@ -34,7 +34,7 @@ export function isNativePhoneChatRoute(path: string) {
   const clean = path.split('?')[0] ?? ''
   return isNativeClientsRoute(clean) || (supportsNativeChat() && (clean === '/channels/new' || clean === '/threads'
     || clean === '/unread-messages' || clean === '/alerts'
-    || NATIVE_INBOX_RE.test(clean)
+    || isNativeInboxPath(clean)
     || room.test(clean) || roomSection.test(clean) || roomInfo.test(clean) || roomTools.test(clean)))
 }
 
@@ -61,7 +61,7 @@ export function NativePhoneDestination({ kind }: { kind: 'menu' | 'chat' | 'web'
   const info = useNativeShellInfo()
   const preview = supportsNativeChat(info)
   const clientsAvailable = supportsNativeClientsStack(info)
-  const clientsStack = clientsAvailable && isClientsStackRoute(location.pathname)
+  const clientsStack = clientsAvailable && isClientsStackRoute(location.pathname, nativeClientsSections(info))
   const apiOrigin = info?.chatApiOrigin
   const stackForm = nativeStackForm(info, clientsStack)
   // How deep the screen sits in its own stack. Beside a list column the first

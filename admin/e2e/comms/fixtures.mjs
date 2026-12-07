@@ -102,8 +102,8 @@ const messageFields = (authorKind) => ({
  * conversations; without it the install is email-only, as it was before, and
  * Facebook & Instagram reads as not set up on this server.
  */
-export const createCommsFixtures = ({ meta: withMeta = false } = {}) => {
-  const shell = createMailFixtures()
+export const createCommsFixtures = ({ meta: withMeta = false, mailAccountIds } = {}) => {
+  const shell = createMailFixtures({ accountIds: mailAccountIds })
   const calls = []
   const meta = createMetaState()
   const files = createFileState()

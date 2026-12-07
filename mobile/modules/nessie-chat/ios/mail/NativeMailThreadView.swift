@@ -208,6 +208,7 @@ struct NativeMailThreadView: View {
             Image(systemName: "arrowshape.turn.up.left")
           }
           .accessibilityLabel(L("Reply"))
+          .accessibilityIdentifier("nessie.native.mail.reply")
         }
         moreMenu
       }
@@ -709,6 +710,7 @@ struct NativeMailThreadView: View {
           }
           .buttonStyle(.plain)
           .disabled(busyAttachmentID != nil)
+          .accessibilityIdentifier("nessie.native.mail.attachment.\(attachment.index)")
 
           Menu {
             Button {
@@ -951,7 +953,7 @@ struct NativeMailThreadView: View {
   }
 
   private func encodedSegment(_ value: String) -> String {
-    value.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed.subtracting(CharacterSet(charactersIn: "/"))) ?? value
+    ChatPath.encodedRouteSegment(value)
   }
 
   private func symbol(for mime: String) -> String {

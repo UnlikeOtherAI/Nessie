@@ -104,21 +104,31 @@ test('regular iOS builds hand over only Clients routes on the signed-in API audi
   })
   try {
     const shell = { app: 'nessie', platform: 'ios', chatApiOrigin: 'https://app.example', formFactor: 'phone',
-      nativeClients: ['dashboard', 'inbox', 'calendar', 'mail'] }
+      nativeClients: ['dashboard', 'inbox', 'accounts', 'connect', 'crmSettings', 'settings', 'calendar', 'mail', 'connectedMail'] }
     const landscape = { ...shell, formFactor: 'large-phone-landscape' }
     const landscapePreview = { ...landscape, chatPreview: 2 as const }
     assert.deepEqual(nativeClientsSections(shell), new Set(shell.nativeClients))
     assert.equal(supportsNativeChat(shell), false)
-    for (const route of ['/comms', '/comms/dashboard', '/comms/conversations/case', '/calendar', '/mail']) {
-      assert.equal(nativeStackForm(shell, isClientsStackRoute(route)), 'phone', route)
-      assert.equal(nativeStackForm({ ...shell, formFactor: 'ipad' }, isClientsStackRoute(route)), 'pad', route)
-      assert.equal(nativeStackForm(landscape, isClientsStackRoute(route)), 'phone-split', route)
-      assert.equal(nativeStackForm(landscapePreview, isClientsStackRoute(route)), 'phone-split', route)
+    const mail = '/channels/inbox/mail/gmail/10000000-0000-4000-8000-000000000001'
+    const routes = ['/comms', '/comms/dashboard', '/comms/conversations/case', '/calendar', '/mail',
+      '/comms/crm-settings', '/comms/sales-lifecycle', '/comms/saved-replies', '/comms/translation-settings',
+      '/comms/email-tracking', '/comms/accounts', '/comms/accounts/endpoint', '/comms/accounts/connect',
+      '/channels/inbox/all', mail, mail + '/threads/provider-thread', mail + '/compose', '/channels/inbox/mail/compose']
+    for (const route of routes) {
+      const inStack = isClientsStackRoute(route, nativeClientsSections(shell))
+      assert.equal(nativeStackForm(shell, inStack), 'phone', route)
+      assert.equal(nativeStackForm({ ...shell, formFactor: 'ipad' }, inStack), 'pad', route)
+      assert.equal(nativeStackForm(landscape, inStack), 'phone-split', route)
+      assert.equal(nativeStackForm(landscapePreview, inStack), 'phone-split', route)
     }
-    for (const route of ['/channels', '/threads', '/admin', '/finance', '/projects']) {
-      assert.equal(nativeStackForm(shell, isClientsStackRoute(route)), null, route)
-      assert.equal(nativeStackForm(landscapePreview, isClientsStackRoute(route)), null, route)
+    for (const route of ['/channels', '/channels/inbox', '/channels/inbox/threads', '/channels/inbox/unread',
+      '/channels/inbox/mail/gmail/gmail-1', '/threads', '/admin', '/admin/agents', '/finance', '/projects']) {
+      const inStack = isClientsStackRoute(route, nativeClientsSections(shell))
+      assert.equal(nativeStackForm(shell, inStack), null, route)
+      assert.equal(nativeStackForm(landscapePreview, inStack), null, route)
     }
+    assert.equal(isClientsStackRoute('/comms/sales-lifecycle', new Set(['dashboard'])), false)
+    assert.equal(isClientsStackRoute(mail, new Set(['mail'])), false)
     for (const change of [{ chatApiOrigin: 'https://other.example' }, { nativeClients: [] },
       { platform: 'android' }, { app: 'family' }, { formFactor: 'tablet' }]) {
       assert.deepEqual(nativeClientsSections({ ...shell, ...change }), new Set())

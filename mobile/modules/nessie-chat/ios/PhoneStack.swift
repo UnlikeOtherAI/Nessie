@@ -92,6 +92,7 @@ final class PhoneStackHost: NSObject, UINavigationControllerDelegate, UIGestureR
   var tabSwitchAt: Date?
   var overlayOpen = false
   var webPush: DispatchWorkItem?
+  var routedMailCompose: RoutedMailCompose?
   var barWaiters: [String: DispatchWorkItem] = [:]
   var paintedChanges: [Int] = []
   var paintedRoutes: [String] = []
@@ -182,6 +183,7 @@ final class PhoneStackHost: NSObject, UINavigationControllerDelegate, UIGestureR
   }
 
   func detach() {
+    dismissRoutedMailCompose()
     if Self.current === self { Self.current = nil }
     adoption?.invalidate()
     adoption = nil
@@ -277,6 +279,7 @@ final class PhoneStackHost: NSObject, UINavigationControllerDelegate, UIGestureR
     case "retire":
       guard let owner = message.owner else { return }
       admissions[owner] = nil
+      if routedMailCompose?.owner == owner { dismissRoutedMailCompose() }
       if homeOwner == owner {
         homeOwner = nil
         syncPadHome()
@@ -359,6 +362,7 @@ final class PhoneStackHost: NSObject, UINavigationControllerDelegate, UIGestureR
   /// Signed out, loading or between documents: the page alone, with no bar.
   func idle() {
     route = nil
+    dismissRoutedMailCompose()
     setPhoneClientsSplit(false)
     homeOwner = nil
     admissions = [:]
@@ -414,7 +418,12 @@ final class PhoneStackHost: NSObject, UINavigationControllerDelegate, UIGestureR
 
   func reconcile() {
     guard let route, pendingBackKey != route.key else { return }
-    if let inboxRoute = ChatPath.inboxRoute(route.address), let api = activeInboxSession(route) {
+    if routedMailCompose?.key != route.key || route.kind != "chat" { dismissRoutedMailCompose() }
+    if route.kind == "chat", let mail = ChatPath.connectedMailRoute(route.address) {
+      if let api = admittedRouteSession(route) { reconcileInbox(route, inboxRoute: mail, api: api) }
+      return
+    }
+    if route.kind == "chat", let inboxRoute = ChatPath.inboxRoute(route.address), let api = activeInboxSession(route) {
       reconcileInbox(route, inboxRoute: inboxRoute, api: api)
       return
     }
@@ -433,6 +442,14 @@ final class PhoneStackHost: NSObject, UINavigationControllerDelegate, UIGestureR
     case "chat": reconcileChat(route)
     default: reconcileWeb(route)
     }
+  }
+
+  func admittedRouteSession(_ route: Route) -> ChatAPI? {
+    guard let owner = admissions.first(where: {
+      $0.value.routeKey == route.key && $0.value.generation == route.generation && $0.value.path == route.address
+    })?.key, let api = sessions[owner], api.isActive,
+      api.generation == route.generation, api.path == route.address else { return nil }
+    return api
   }
 
   func activeInboxSession(_ route: Route) -> ChatAPI? {
