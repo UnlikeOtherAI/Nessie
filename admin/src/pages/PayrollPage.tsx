@@ -46,3 +46,5 @@ export function StaffPayrollPage() {
   const admission = useFinancePageAdmission()
   return <PayrollContents key={admission.identity + pathname} />
 }
+
+export { PayrollTimePage } from '../components/features/finance/payroll-time/PayrollTimePage'

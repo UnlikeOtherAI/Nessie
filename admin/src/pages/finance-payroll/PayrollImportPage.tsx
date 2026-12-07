@@ -26,7 +26,7 @@ async function readSource(file:File | null,paste:string):Promise<ImportSource> {
   for (const b of bytes) raw+=String.fromCharCode(b)
   return {name:file?.name ?? 'clipboard.tsv',bytes:btoa(raw)}
 }
-export default function PayrollImportPage() {
+export function PayrollImportPage() {
   const {runId}=useParams(), [query]=useSearchParams(), {me}=useAuthSession()
   const selected=query.get('import') ?? undefined
   return <Flow key={[runId,selected,me?.user.id,me?.context.organizationId,me?.context.teamId,query.get('kind')].join('/')}
@@ -107,3 +107,5 @@ function Flow({runId,selected}:{runId?:string;selected?:string}) {
     </PageBody>
   </section>
 }
+
+export default PayrollImportPage
