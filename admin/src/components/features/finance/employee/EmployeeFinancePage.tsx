@@ -66,9 +66,10 @@ function EmployeeReceiptDetail({ row, staff, canUse, refresh }: {
       [t('cash.description'), label], [t('cash.merchant'), merchant],
       [t('cash.amount'), formatFinanceDisplayMoney(money, i18n.language, 'symbol')],
       [t('cash.date'), bankDate(date, i18n.language)],
-      [t('cash.vatAmount'), vatAmount && formatFinanceDisplayMoney({ ...money, amount: vatAmount }, i18n.language, 'symbol')], [t('employee.whoPaid'), t(paidBy === 'company' ? 'employee.company' : 'employee.personal')],
+      [t('cash.vatAmount'), vatAmount && formatFinanceDisplayMoney({ ...money, amount: vatAmount }, i18n.language, 'symbol')],
+      [t('employee.whoPaid'), t(paidBy === 'company' ? 'employee.company' : 'employee.personal')],
     ].filter(([, value]) => value).map(([name, value]) => ({ label: name, value }))} />
-    <button className="admin-button admin-button-secondary h-auto min-h-11 max-w-full whitespace-normal py-2 [overflow-wrap:anywhere]" onClick={() => {
+    <button className="admin-button admin-button-secondary admin-button-wrap employee-receipt-download" onClick={() => {
       if (canUse()) void downloadAuthedPath((staff ? reviewApi : ownApi) + '/' + row.id + '/original', row.filename,
         session?.token ?? null).catch(() => setError('unavailable'))
     }}><Icon name="download" /><span className="grid min-w-0 text-start">
