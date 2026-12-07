@@ -14,6 +14,7 @@ class ClientsFixtureCase: XCTestCase {
             let originalKey: String?
         }
         let grants: [String]
+        let dashboardQueueReads: Int
         let marker: String
         let replies: Int
         let denied: Bool
@@ -61,5 +62,12 @@ class ClientsFixtureCase: XCTestCase {
         image.name = name
         image.lifetime = .keepAlways
         add(image)
+    }
+
+    func assertDashboardQueueSettles(at count: Int) throws {
+        XCTAssertEqual(try fixture().dashboardQueueReads, count)
+        // Keep the rendered rows visible across several SwiftUI layout cycles.
+        RunLoop.current.run(until: Date(timeIntervalSinceNow: 1))
+        XCTAssertEqual(try fixture().dashboardQueueReads, count)
     }
 }

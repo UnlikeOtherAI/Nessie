@@ -86,9 +86,20 @@ final class NativeClientsTests: ClientsFixtureCase {
         capture("clients-dashboard-after")
     }
 
+    func testDashboardQueueRetrySettles() throws {
+        let initial = try fixture("fail-next-dashboard-queue").dashboardQueueReads
+        open("Dashboard")
+        _ = content("Conversations could not be loaded.", in: nativePage())
+        try assertDashboardQueueSettles(at: initial + 1)
+        page.buttons["Retry"].firstMatch.tap()
+        _ = content("Casey Morgan", in: nativePage())
+        try assertDashboardQueueSettles(at: initial + 2)
+    }
+
     func testRegularBuildReturnsFromClientsToWebChannels() throws {
         open("Dashboard")
-        _ = nativePage()
+        _ = content("Casey Morgan", in: nativePage())
+        let first = try fixture().dashboardQueueReads
         let channels = app.tabBars.buttons["Channels"].firstMatch
         XCTAssertTrue(channels.waitForExistence(timeout: 10), app.debugDescription)
         channels.tap()
@@ -98,7 +109,8 @@ final class NativeClientsTests: ClientsFixtureCase {
             evaluatedWith: web)], timeout: 15), .completed, app.debugDescription)
         XCTAssertFalse(try fixture().grants.contains("/channels-home"))
         open("Dashboard")
-        _ = nativePage()
+        _ = content("Casey Morgan", in: nativePage())
+        try assertDashboardQueueSettles(at: first + 1)
     }
 
     func testBeforeInbox() {
@@ -460,7 +472,8 @@ final class NativeClientsTests: ClientsFixtureCase {
         reveal(preview, in: page)
         preview.tap()
         XCTAssertTrue(app.navigationBars["Preview"].waitForExistence(timeout: 20), app.debugDescription)
-        let rendered = app.webViews.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "Studio proofs approved")).firstMatch
+        let headingText = NSPredicate(format: "value CONTAINS %@ OR label CONTAINS %@", "Studio proofs approved", "Studio proofs approved")
+        let rendered = app.textViews.matching(headingText).firstMatch
         XCTAssertTrue(rendered.waitForExistence(timeout: 15) && rendered.isHittable, app.debugDescription)
         XCTAssertTrue(app.buttons["Phone"].firstMatch.exists && app.buttons["Desktop"].firstMatch.exists)
     }

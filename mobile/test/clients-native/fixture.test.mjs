@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import { once } from 'node:events'
-import { createServer } from 'node:http'
+import { createServer, get } from 'node:http'
 import { createInterface } from 'node:readline'
 import { fileURLToPath } from 'node:url'
 import test from 'node:test'
@@ -58,6 +58,22 @@ test('signed-in Clients fixture serves the real shell and API on one loopback or
   assert.deepEqual(await reportGrant({ ...grant, teamId: crypto.randomUUID() }), [])
   assert.deepEqual(await reportGrant({ ...grant, apiOrigin: 'https://unrelated.invalid' }), [])
   assert.deepEqual(await reportGrant(grant), ['/comms/dashboard'])
+  await t.test('a Dashboard retry recovers exactly one team-scoped native queue failure', async () => {
+    const queue = origin + '/api/comms/overview/queue?tab=open&teamId=' + me.context.teamId
+    const status = (url, headers) => new Promise((resolve, reject) => {
+      get(url, { headers }, response => {
+        response.resume()
+        resolve(response.statusCode)
+      }).on('error', reject)
+    })
+    assert.equal((await control('fail-next-dashboard-queue')).dashboardQueueReads, 0)
+    assert.equal(await status(queue, {}), 401)
+    assert.equal(await status(queue, { authorization, referer: origin + '/comms/dashboard' }), 200)
+    assert.equal(await status(queue, { authorization }), 503)
+    assert.equal(await status(queue, { authorization }), 200)
+    const state = await (await fetch(origin + '/__clients-fixture')).json()
+    assert.equal(state.dashboardQueueReads, 2)
+  })
   const queue = await read('/api/comms/overview/queue')
   const inbox = await read('/api/comms/conversations')
   assert.ok(inbox.conversations.some(row => row.id === queue.rows[0].id))

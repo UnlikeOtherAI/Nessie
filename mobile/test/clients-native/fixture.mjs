@@ -27,6 +27,8 @@ export function createNativeClientsFixture() {
   }
   let denied = false
   let replies = 0
+  let dashboardQueueReads = 0
+  let failNextDashboardQueue = false
   const control = (method, action) => {
     if (method === 'POST' && action === 'reset') {
       journeys = createClientJourneys()
@@ -35,12 +37,17 @@ export function createNativeClientsFixture() {
       grants.clear()
       denied = false
       replies = 0
+      dashboardQueueReads = 0
+      failNextDashboardQueue = false
+    } else if (method === 'POST' && action === 'fail-next-dashboard-queue') {
+      failNextDashboardQueue = true
     } else if (method === 'POST' && ['deny-forms', 'allow-forms'].includes(action)) {
       denied = action === 'deny-forms'
     } else if (method === 'POST' && action === 'advance-outbox') {
       journeys.advance()
     } else if (method !== 'GET' && !(method === 'POST' && firstEmail.control(action))) return { status: 400, data: {} }
-    return { status: 200, data: { marker, replies, denied, grants: [...grants], firstEmail: firstEmail.state(), ...journeys.state() } }
+    return { status: 200, data: { marker, replies, denied, dashboardQueueReads, grants: [...grants],
+      firstEmail: firstEmail.state(), ...journeys.state() } }
   }
   const respond = async (route, request) => {
     const { pathname, searchParams } = new URL(request.url())
@@ -52,6 +59,15 @@ export function createNativeClientsFixture() {
     const isProtected = pathname === '/api/auth/me' || /^\/api\/(accounts|comms|calendars?|mail|threads)(\/|$)/.test(pathname)
     if (isProtected && request.headers().authorization !== 'Bearer connected-mail-e2e-token') {
       return error(401, 'UNAUTHORIZED', 'Fixture sign-in required')
+    }
+    // Count the native team's projection separately from the embedded admin's fetches.
+    if (method === 'GET' && pathname === '/api/comms/overview/queue' && searchParams.get('teamId') === ids.team
+      && !request.headers()['sec-fetch-mode'] && !request.headers().referer) {
+      dashboardQueueReads++
+      if (failNextDashboardQueue) {
+        failNextDashboardQueue = false
+        return error(503, 'DASHBOARD_QUEUE_UNAVAILABLE', 'The queue is temporarily unavailable')
+      }
     }
     const shared = async transform => base.respond({ fulfill: options => {
       const { data } = JSON.parse(options.body)
