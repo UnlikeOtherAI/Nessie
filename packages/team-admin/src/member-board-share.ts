@@ -1,5 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
-import type { AuthorizedActionContext, ResourceShareAccess } from '@nessie/schemas'
+import type { AuthorizedActionContext, BoardShareAccess } from '@nessie/schemas'
 import { RESOURCE_SHARE_AUDIT_SELECT, writeResourceShareLifecycleAudit } from './resource-share-audit.js'
 import { consumeActorHumanAuthority } from '@nessie/runtime'
 import { canActorEditProjectBoards } from './resource-authority.js'
@@ -13,8 +13,8 @@ export const saveMemberBoardShare = async (
   projectId: string,
   boardId: string,
   target: Destination,
-  access: ResourceShareAccess | null,
-  previousAccess: ResourceShareAccess | null,
+  access: BoardShareAccess | null,
+  previousAccess: BoardShareAccess | null,
 ) => {
   const identity = actor.actionContext.uoaIdentity
   if (!identity || actor.actor.actorType !== 'user' || target.teamId === actor.tenant.teamId) return false
@@ -42,7 +42,7 @@ export const saveMemberBoardShare = async (
       FOR UPDATE OF b FOR SHARE OF p, t
     `)
     if (!source || !actor.tenant.teamId) return false
-    if (access === 'write' && !canEdit) return false
+    if (access && access !== 'read' && !canEdit) return false
     const prior = await tx.resourceShare.findFirst({
       where: {
         scope: 'board',

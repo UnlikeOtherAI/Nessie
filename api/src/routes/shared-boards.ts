@@ -1,24 +1,20 @@
-import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
-import { Prisma } from '@prisma/client'
+import type { FastifyInstance } from 'fastify'
+import type { Prisma } from '@prisma/client'
 import { z } from 'zod'
 import {
   BOARD_TASK_LIMIT,
-  BoardFilterSchema,
-  DEFAULT_BOARD_FILTER,
   BoardTaskRecordSchema,
   CATEGORY_TO_STATUS,
   TaskPrioritySchema,
   statusToCategory,
 } from '@nessie/schemas'
-import { consumeActorHumanAuthority } from '@nessie/runtime'
 import {
-  boardFilterWhere,
-  boardTaskPoolWhere,
-  readLinearBoardProjection,
   repaintProjectBoards,
   isProjectTaskTransitionValid,
   resolveBoardPlacement,
 } from '@nessie/team-admin'
+import { lockSharedBoard, sharedBoardRecipient } from './shared-board-access.js'
+import { registerSharedTicketComments } from './shared-ticket-comments.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import type { RouteDeps } from './types.js'
 
@@ -33,67 +29,15 @@ const editSchema = z
   })
   .strict()
 
-const boardSelect = {
-  id: true,
-  name: true,
-  systemNameKey: true,
-  projectId: true,
-  organizationId: true,
-  managedSourceId: true,
-  isDefault: true,
-  filter: true,
-  columns: {
-    orderBy: { position: 'asc' },
-    select: {
-      id: true,
-      boardId: true,
-      name: true,
-      systemNameKey: true,
-      category: true,
-      position: true,
-      iconEmoji: true,
-    },
-  },
-} as const
-
 /** Admission is always the receiving team's own session. No source-project route is called as a recipient. */
 export const registerSharedBoardRoutes = (app: FastifyInstance, deps: RouteDeps) => {
   const { prisma } = deps
-  const recipient = async (request: FastifyRequest, reply: FastifyReply) => {
-    const actor = deps.requireActorContext(request, reply)
-    if (!actor || !deps.requireUserActor(actor, reply)) return
-    const identity = actor.actionContext.uoaIdentity
-    if (!identity || !actor.tenant.teamId) return
-    const live = await consumeActorHumanAuthority(prisma, actor)
-    if (
-      live.status !== 'allowed' ||
-      live.entitlements.kind !== 'uoa' ||
-      !live.entitlements.teamIds.includes(actor.tenant.teamId)
-    ) {
-      sendApiError(reply, 403, 'TEAM_REQUIRED', 'Current team membership is required')
-      return
-    }
-    return {
-      actor,
-      where: {
-        memberManaged: true,
-        scope: 'board',
-        recipientOrganizationId: actor.tenant.organizationId,
-        recipientTeamId: actor.tenant.teamId,
-        recipientExternalOrgId: identity.organizationId,
-        recipientExternalTeamId: identity.teamId,
-        status: 'active',
-        health: 'healthy',
-        effectiveAccess: { not: null },
-        OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }],
-        board: { archivedAt: null, project: { archivedAt: null, deletedAt: null } },
-      } satisfies Prisma.ResourceShareWhereInput,
-    }
-  }
+
+  registerSharedTicketComments(app, deps)
 
   app.get('/api/shared-boards', async (request, reply) => {
     reply.header('Cache-Control', 'private, no-store')
-    const viewer = await recipient(request, reply)
+    const viewer = await sharedBoardRecipient(deps, request, reply)
     if (!viewer) return reply.sent ? reply : createApiResponse([])
     const rows = await prisma.resourceShare.findMany({
       where: viewer.where,
@@ -112,42 +56,17 @@ export const registerSharedBoardRoutes = (app: FastifyInstance, deps: RouteDeps)
       handler: async (request, reply) => {
         const params = parseInput(paramsSchema, request.params, reply)
         if (!params) return reply
-        const viewer = await recipient(request, reply)
+        const viewer = await sharedBoardRecipient(deps, request, reply)
         if (!viewer)
           return reply.sent ? reply : sendApiError(reply, 404, 'BOARD_NOT_FOUND', 'Board not found')
         const edit = method === 'POST' ? parseInput(editSchema, request.body, reply) : null
         if (method === 'POST' && !edit) return reply
         const result = await prisma.$transaction(async (tx) => {
-          // Hold the grant through the read or edit so a concurrent downgrade/revocation
-          // orders before or after this operation. The board lock also pins its default pool.
-          const locks = await tx.$queryRaw<{ id: string }[]>(Prisma.sql`
-          SELECT s.id FROM resource_shares s JOIN boards b ON b.id = s.board_id
-          JOIN projects p ON p.id = b.project_id AND p.team_id = s.source_team_id
-          WHERE s.id = ${params.shareId}::uuid AND s.recipient_team_id = ${viewer.where.recipientTeamId}::uuid
-            AND s.scope = 'board' AND s.board_id = s.target_board_id
-          FOR SHARE OF s,b,p
-        `)
-          if (!locks.length) return { status: 404 } as const
-          const share = await tx.resourceShare.findFirst({
-            where: { id: params.shareId, ...viewer.where },
-            select: { effectiveAccess: true, board: { select: boardSelect } },
-          })
-          const board = share?.board
-          if (!board || !share?.effectiveAccess) return { status: 404 } as const
-          const filter = BoardFilterSchema.safeParse(board.filter)
-          const managed = board.managedSourceId
-            ? await readLinearBoardProjection(tx, board.id, [board.projectId])
-            : null
-          const pool: Prisma.TaskWhereInput = {
-            organizationId: board.organizationId,
-            projectId: board.projectId,
-            runId: null,
-            agentId: null,
-            AND: [
-              managed?.where ?? boardTaskPoolWhere(board),
-              boardFilterWhere(filter.success ? filter.data : DEFAULT_BOARD_FILTER),
-            ],
-          }
+          const grant = await lockSharedBoard(tx, params.shareId, viewer.where.recipientTeamId, viewer.where)
+          if (!grant) return { status: 404 } as const
+          const { board, access, pool } = grant
+          const actorId = viewer.actor.actor.actorId
+          const canCreate = (access === 'write' || access === 'contribute') && !board.managedSourceId
           if (!edit) {
             const tasks = await tx.task.findMany({
               where: pool,
@@ -157,6 +76,7 @@ export const registerSharedBoardRoutes = (app: FastifyInstance, deps: RouteDeps)
                 id: true,
                 status: true,
                 priority: true,
+                assigneeUserId: true,
                 title: true,
                 detail: true,
                 purpose: true,
@@ -164,7 +84,9 @@ export const registerSharedBoardRoutes = (app: FastifyInstance, deps: RouteDeps)
                 dueDate: true,
                 createdAt: true,
                 updatedAt: true,
-                _count: { select: { approvalRequests: true, workflowStepRuns: true } },
+                _count: { select: {
+                  approvalRequests: true, workflowStepRuns: true, comments: { where: { deletedAt: null } },
+                } },
                 externalLink: { select: { id: true } },
                 placements: { where: { boardId: board.id }, select: { columnId: true, position: true } },
               },
@@ -196,10 +118,10 @@ export const registerSharedBoardRoutes = (app: FastifyInstance, deps: RouteDeps)
                   ownerName: null,
                   createdByUserId: null,
                   labels: [],
-                  commentCount: 0,
+                  commentCount: _count.comments,
                   attachmentCount: 0,
                   viewerCanEdit:
-                    share.effectiveAccess === 'write' &&
+                    (access === 'write' || (access === 'contribute' && task.assigneeUserId === actorId)) &&
                     !externalLink &&
                     !board.managedSourceId &&
                     !task.archivedAt &&
@@ -217,19 +139,20 @@ export const registerSharedBoardRoutes = (app: FastifyInstance, deps: RouteDeps)
                 name: board.name,
                 systemNameKey: board.systemNameKey,
                 columns: board.columns.map((c) => ({ ...c, stateBindings: [] })),
-                access: share.effectiveAccess,
-                canCreate: share.effectiveAccess === 'write' && !board.managedSourceId,
+                access,
+                canCreate,
                 tasks: cards,
                 truncated: tasks.length > BOARD_TASK_LIMIT,
               },
             } as const
           }
-          if (share.effectiveAccess !== 'write' || board.managedSourceId) return { status: 403 } as const
+          if (!canCreate) return { status: 403 } as const
           const column = board.columns.find((c) => c.id === edit.columnId)
           if (!column) return { status: 409 } as const
           const fields = { title: edit.title, detail: edit.detail || null, priority: edit.priority }
           const writable = {
             ...pool,
+            ...(access === 'contribute' ? { assigneeUserId: actorId } : {}),
             archivedAt: null,
             externalLink: { is: null },
             approvalRequests: { none: {} },
@@ -256,7 +179,8 @@ export const registerSharedBoardRoutes = (app: FastifyInstance, deps: RouteDeps)
                 organizationId: board.organizationId,
                 projectId: board.projectId,
                 boardId: board.id,
-                createdByUserId: viewer.actor.actor.actorId,
+                createdByUserId: actorId,
+                assigneeUserId: access === 'contribute' ? actorId : null,
                 status: CATEGORY_TO_STATUS[column.category],
               },
               select: { id: true },

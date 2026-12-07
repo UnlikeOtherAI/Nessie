@@ -39,7 +39,7 @@
     "title": "Board settings",
     "text": [
       "Open a board and choose <strong>Configure</strong> → <strong>Board settings…</strong>. Its tabs are <strong>General</strong>, <strong>Columns</strong>, <strong>Watchers</strong>, <strong>Labels</strong>, <strong>Types</strong> and <strong>Connected sources</strong>. On <strong>General</strong> you rename the board, change its icon, and choose <strong>Make default</strong> to make it the board the project opens on.",
-      "In Board settings, open Sharing. Choose Share with your first team, or Share board to add another. In the dialog, choose a team you belong to, select Can view or Can edit, and share the board. Each team appears in its own row. Use Edit access on that row to change or remove its access. Only the original team can do this. Receiving teams open the live board from Projects → Browse all projects."
+      "In Board settings → Sharing, choose a team and its access level. A team can view, view and comment, create and edit its own tickets, or edit all editable tickets. With own-ticket access, new tickets are assigned to their creator. After reassignment or unassignment, they can still view and comment. Use Edit access to change or remove a grant. Receiving teams open the board from Projects → Browse all projects."
     ]
   },
   "columns": {

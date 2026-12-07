@@ -495,6 +495,7 @@
     "test:e2e:family-chat": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ", "FAMILY_CHAT_EVIDENCE_DIR"] },
     "test:family-me": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:ui:family-me": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
+    "test:shared-boards": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL"] },
     "test:family-lists": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:e2e:family-lists": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ", "FAMILY_LISTS_EVIDENCE_DIR"] },
     "test:family-notes-safe": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },

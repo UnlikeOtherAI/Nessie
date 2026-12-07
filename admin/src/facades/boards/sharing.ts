@@ -3,7 +3,7 @@ import type {
   BoardColumnRecord,
   BoardRecord,
   BoardTaskRecord,
-  ResourceShareAccess,
+  BoardShareAccess,
   TaskPriority,
 } from '@nessie/schemas'
 import { useApiClient } from '../../providers/ApiClientProvider'
@@ -16,7 +16,7 @@ export type TeamChoice = {
   teamId: string
   orgName?: string
   label: string
-  access: ResourceShareAccess | null
+  access: BoardShareAccess | null
   canGrant: boolean
 }
 type BoardLabel = Pick<BoardRecord, 'name' | 'systemNameKey'>
@@ -25,7 +25,7 @@ export type ReceivedBoard = BoardLabel & {
   columns: BoardColumnRecord[]
   tasks: BoardTaskRecord[]
   truncated: boolean
-  access: ResourceShareAccess
+  access: BoardShareAccess
   canCreate: boolean
 }
 export type SharedTicketInput = {
@@ -50,7 +50,7 @@ export const useBoardSharing = (projectId: string, boardId: string) => {
   const save = useMutation({
     mutationFn: (
       input: Pick<TeamChoice, 'organizationId' | 'teamId' | 'access'> & {
-        previousAccess: ResourceShareAccess | null
+        previousAccess: BoardShareAccess | null
       },
     ) => client.put(path, input),
     onSuccess: () => cache.invalidateQueries({ queryKey }),
@@ -64,7 +64,7 @@ export const useReceivedBoards = () => {
     queryKey: sharedBoardKeys.list(me?.context.teamId, me?.user.id),
     placeholderData: undefined,
     queryFn: () =>
-      client.get<(BoardLabel & { id: string; access: ResourceShareAccess })[]>('/api/shared-boards'),
+      client.get<(BoardLabel & { id: string; access: BoardShareAccess })[]>('/api/shared-boards'),
   })
 }
 export const useReceivedBoard = (id: string) => {
