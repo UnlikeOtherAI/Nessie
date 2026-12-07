@@ -3,27 +3,28 @@ import { defaultKeymap, history, historyKeymap, indentWithTab } from '@codemirro
 import { html } from '@codemirror/lang-html'
 import { bracketMatching, indentOnInput, indentUnit, syntaxHighlighting } from '@codemirror/language'
 import { highlightSelectionMatches, search, searchKeymap } from '@codemirror/search'
-import { Annotation, Compartment, EditorState } from '@codemirror/state'
+import { Annotation, Compartment, EditorState, Transaction } from '@codemirror/state'
 import {
   EditorView, drawSelection, highlightActiveLine, highlightActiveLineGutter, highlightSpecialChars,
   keymap, lineNumbers,
 } from '@codemirror/view'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { htmlCodeHighlight, htmlCodeTheme } from './html-code-theme'
+import { textEdit } from './html-merge'
 
 export type HtmlCodeEditorProps = {
   ariaLabel: string
   /** The person changed the text. Never called for a text the owner set. */
   onChange: (value: string) => void
-  /** Ctrl+S or Cmd+S was pressed in the editor. */
+  /** Ctrl+S or Cmd+S was pressed in the editor: save what is waiting now. */
   onSave: () => void
   /** The editor's own words (its Find bar), already in the reader's language. */
   phrases: Record<string, string>
   readOnly: boolean
   /**
-   * Counts the times the owner replaced the text: Discard, or an edit made on
-   * the page. The editor owns its text between those, so a slow render can
-   * never write an older text back over newer typing.
+   * Counts the times the owner replaced the text: an edit made on the page, or
+   * a version somebody else saved. The editor owns its text between those, so
+   * a slow render can never write an older text back over newer typing.
    */
   revision: number
   value: string
@@ -96,13 +97,18 @@ export const HtmlCodeEditor = ({
     }
   }, [access])
 
-  useEffect(() => {
+  // Before the browser takes another keystroke, so the replacement is made against exactly the text that was merged.
+  useLayoutEffect(() => {
     const view = editor.current
     if (!view || applied.current === revision) return
     applied.current = revision
+    // Only the stretch that differs is replaced, so the cursor and the scroll stay where the person
+    // left them, and Undo takes back their own typing, never what somebody else saved.
+    const change = textEdit(view.state.doc.toString(), latest.current.value)
+    if (!change) return
     view.dispatch({
-      annotations: fromOwner.of(true),
-      changes: { from: 0, insert: latest.current.value, to: view.state.doc.length },
+      annotations: [fromOwner.of(true), Transaction.addToHistory.of(false)],
+      changes: change,
     })
   }, [revision])
 

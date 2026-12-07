@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { withDocumentMcpWriter } from '../../../api/test/document-window-mcp-writer.mjs'
 import { verifyAgentEdit, verifyChatBesideFile, verifyChatOnPhone } from './agent-edit.mjs'
 import { verifyRemoteWindow } from './remote-window.mjs'
+import { verifyTwoPeople } from './two-people.mjs'
 import { chooseHtmlView, htmlCode } from './workbench.mjs'
 import { mkdir, mkdtemp, rm } from 'node:fs/promises'
 import { homedir, tmpdir } from 'node:os'
@@ -78,9 +79,10 @@ const main = async () => {
     }
     await mkdir(shots, { recursive: true })
     await page.screenshot({ path: join(shots, 'pane-preview.png') })
+    // Nothing is saved by hand: text edited on the page saves itself once the typing rests.
+    assert.equal(await page.getByRole('button', { name: 'Save version' }).count(), 0)
     await page.getByRole('button', { name: 'Edit text' }).click()
     await detail.locator('p').fill('Edited visually')
-    await page.getByRole('button', { name: 'Save version' }).click()
     const visual = await nextVersion(html.latestVersion.id)
     assert.notEqual(visual.latest.latestVersion.id, html.latestVersion.id, 'visual edit appends a version')
     assert.match(visual.bytes, /assets\/report\.css/, 'stylesheet link survives save')
@@ -88,7 +90,7 @@ const main = async () => {
     assert.match(visual.bytes, /function counter\(\)/)
     assert.match(visual.bytes, /Edited visually/, 'edited body survives save')
 
-    // The code editor beside the page: find and replace, then save from the keyboard.
+    // The code editor beside the page: find and replace, saved as it rests.
     await chooseHtmlView(page, 'split')
     await htmlCode(page).click()
     await page.locator('.cm-content').evaluate((node) => { node.dataset.opened = 'once' })
@@ -97,22 +99,21 @@ const main = async () => {
     await page.getByPlaceholder('Replace', { exact: true }).pressSequentially('Report title, edited in code')
     await page.getByRole('button', { name: 'Replace all' }).click()
     await detail.getByText('Report title, edited in code').waitFor()
-    await page.getByText(/^Unsaved changes/).waitFor()
     await page.screenshot({ path: join(shots, 'pane-side-by-side.png') })
-    await htmlCode(page).click()
-    await page.keyboard.press('ControlOrMeta+s')
     const { bytes, latest: saved } = await nextVersion(visual.latest.latestVersion.id)
-    assert.notEqual(saved.latestVersion.id, visual.latest.latestVersion.id, 'code edit appends a version')
+    assert.notEqual(saved.latestVersion.id, visual.latest.latestVersion.id, 'the code edit is saved')
+    // One sitting is one version: the code edit joins the page edit's version instead of adding one.
+    assert.equal(saved.latestVersion.versionNumber, visual.latest.latestVersion.versionNumber)
     assert.match(bytes, /Report title, edited in code/, 'code edit is what was saved')
     assert.match(bytes, /Edited visually/)
     assert.match(bytes, /function counter\(\)/)
     // The listing catches up with the save, and the editor that made it is not reloaded.
     await page.getByText(`Version ${saved.latestVersion.versionNumber}`, { exact: true }).waitFor()
     assert.equal(await page.locator('.cm-content').getAttribute('data-opened'), 'once', 'a save keeps the editor')
-    assert.equal(await page.getByText(/^Unsaved changes/).count(), 0)
     await page.screenshot({ path: join(shots, 'pane-after-save.png') })
     await withDocumentMcpWriter(apiUrl, call, mcp =>
-      verifyRemoteWindow({ browser, adminUrl, call, token, space, html, saved, bytes, mcp }))
+      verifyRemoteWindow({ browser, adminUrl, call, token, space, html, saved, mcp }))
+    await verifyTwoPeople({ browser, ownerToken: token, projectId: project.id, shots, spaceId: space.id })
     await page.reload({ waitUntil: 'commit' })
     await detail.locator('h1').waitFor({ timeout: 180_000 })
     await verifyChatBesideFile({ call, html, page, shots })

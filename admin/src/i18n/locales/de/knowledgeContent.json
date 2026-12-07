@@ -157,7 +157,6 @@
   "htmlPreview": "HTML-Vorschau",
   "interactiveHtml": "Interaktive Vorschau",
   "htmlLoadError": "Die HTML-Datei konnte nicht geladen werden. Laden Sie sie herunter, um sie vollständig anzusehen.",
-  "htmlSaveError": "HTML konnte nicht gespeichert werden.",
   "htmlWorkbench": {
     "view": "Ansicht",
     "code": "Code",
@@ -172,9 +171,7 @@
     "loadingCode": "Code wird geladen…",
     "editText": "Text bearbeiten",
     "editTextHint": "Klicke auf einen Text auf der Seite, um ihn zu ändern.",
-    "unsaved": "Nicht gespeicherte Änderungen",
-    "unsavedVersion": "Nicht gespeicherte Änderungen an Version {{number}}",
-    "discard": "Verwerfen",
+    "editingBy": "{{name}} bearbeitet gerade",
     "agent": {
       "toggle": "Chat",
       "chat": "Seiten-Chat",
@@ -182,8 +179,7 @@
       "resize": "Chatbreite ändern",
       "privacy": "Dein Chat ist privat. Gespeicherte Änderungen sehen alle, die diese Datei öffnen können.",
       "placeholder": "Beschreibe, was sich ändern soll",
-      "empty": "Beschreibe, was sich ändern soll, und der Agent bearbeitet die Seite. Jede Änderung speichert er als neue Version.",
-      "unsaved": "Deine nicht gespeicherten Änderungen werden als neue Version gespeichert, sobald du dem Agenten schreibst."
+      "empty": "Beschreibe, was sich ändern soll, und der Agent bearbeitet die Seite. Jede Änderung speichert er als neue Version."
     },
     "find": {
       "find": "Suchen",

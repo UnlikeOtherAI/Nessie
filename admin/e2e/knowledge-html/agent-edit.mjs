@@ -18,7 +18,7 @@ const versionAfter = async (call, html, before, timeoutMs, what) => {
 
 /**
  * The designer's chat stands to the left of the file in a wide window, and
- * turning to it saves the person's unsaved work first. Needs no model.
+ * turning to it saves what the person just typed at once. Needs no model.
  */
 export const verifyChatBesideFile = async ({ call, html, page, shots }) => {
   await page.setViewportSize(WIDE)
@@ -52,19 +52,16 @@ export const verifyChatBesideFile = async ({ call, html, page, shots }) => {
   await toggle.click()
   await chat.getByText(/Your chat is private/).waitFor()
 
-  // Unsaved work is saved as the person puts the cursor in the message box.
+  // What was just typed is saved as the person puts the cursor in the message box, without waiting for a rest.
   const before = await latestVersion(call, html)
   await chooseHtmlView(page, 'split')
   await htmlCode(page).click()
   await page.keyboard.press('ControlOrMeta+End')
   await page.keyboard.type('<!-- checked by hand -->')
-  await page.getByText(/^Unsaved changes/).waitFor()
-  await page.getByTestId('design-conversation-notice').getByText(/saved as a new version/).waitFor()
   await chat.getByRole('textbox').last().click()
-  const saved = await versionAfter(call, html, before, 30_000, 'turning to the chat saved no version')
+  const saved = await versionAfter(call, html, before, 30_000, 'turning to the chat saved nothing')
   assert.equal(saved.authorType, 'user')
   await page.getByText(`Version ${saved.versionNumber}`, { exact: true }).waitFor()
-  assert.equal(await page.getByText(/^Unsaved changes/).count(), 0)
   await page.screenshot({ path: join(shots, 'pane-chat-beside.png') })
 }
 
@@ -80,6 +77,15 @@ export const verifyAgentEdit = async ({ call, download, html, page, shots }) => 
   const chat = page.getByTestId('design-conversation')
   // The workbench that is open now must still be the one showing the designer's version.
   await page.getByTestId('html-workbench').evaluate((node) => { node.dataset.opened = 'once' })
+  // The designer is in the file while it works: its tile in the strip, and "is editing" while it saves.
+  await page.evaluate(() => {
+    const seen = { editing: '', tile: false }
+    window.designerSeen = seen
+    new MutationObserver(() => {
+      seen.tile ||= Boolean(document.querySelector('[data-testid="collab-presence-tile"]'))
+      seen.editing ||= document.querySelector('[data-testid="html-editing-marker"]')?.textContent ?? ''
+    }).observe(document.body, { childList: true, subtree: true, characterData: true })
+  })
   const composer = chat.getByRole('textbox').last()
   await composer.fill(`Change the page's main heading to "${HEADING}". Change nothing else.`)
   await composer.press('Enter')
@@ -99,6 +105,9 @@ export const verifyAgentEdit = async ({ call, download, html, page, shots }) => 
   await page.getByText(`Version ${latest.versionNumber}`, { exact: true }).waitFor()
   assert.equal(await page.getByTestId('html-workbench').getAttribute('data-opened'), 'once')
   assert.match(await page.locator('.cm-content').innerText(), new RegExp(HEADING), 'the code shows it too')
+  const seen = await page.evaluate(() => window.designerSeen)
+  assert.equal(seen.tile, true, 'the designer showed in the presence strip while it worked')
+  assert.match(seen.editing, /is editing$/, 'and was named as editing the file while it saved')
   // The designer says what it did, in the same conversation, without a reload.
   try {
     await chat.getByText(new RegExp(HEADING)).nth(1).waitFor({ timeout: 120_000 })
