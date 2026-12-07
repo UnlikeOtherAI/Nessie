@@ -135,6 +135,7 @@
   "paymentDue": "K výplatě",
   "paymentMarked": "Označeno jako vyplacené {{date}}",
   "paymentDownload": "Stáhnout seznam plateb",
+  "paymentDownloadFailed": "Seznam plateb se nepodařilo stáhnout. Zkuste to znovu.",
   "markPaid": "Označit jako vyplacené",
   "paymentDate": "Datum výplaty",
   "paymentReference": "Reference platby",

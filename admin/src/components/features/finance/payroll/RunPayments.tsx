@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { PayrollDetail } from '@nessie/schemas/finance-payroll-records'
-import { downloadPayrollPaymentList, payrollError } from '../../../../facades/finance-payroll/api'
+import { downloadPayrollPaymentList } from '../../../../facades/finance-payroll/api'
 import { useOptionalAuthSession } from '../../../../providers/AuthSessionProvider'
 import { DataTable } from '../../../shared/DataTable'
 import { Pill } from '../../../primitives/Pill'
@@ -14,16 +14,16 @@ export function RunPayments({ session, run }: { session: PayrollSession; run: Pa
   const auth = useOptionalAuthSession()
   const [recording, setRecording] = useState(false)
   const [downloading, setDownloading] = useState(false)
-  const [error, setError] = useState('')
+  const [downloadFailed, setDownloadFailed] = useState(false)
   const finished = run.status === 'finalized'
   const { paymentRecord } = run
   const canMark = finished && !paymentRecord && session.home.allowedCommands.includes('markPaid')
   const canDownload = finished && session.home.actions.includes('export') && run.entries.length > 0
   const download = async () => {
-    setError('')
+    setDownloadFailed(false)
     setDownloading(true)
     try { await downloadPayrollPaymentList(run.id, run.version, auth?.readCurrentToken() ?? null, session.canUse) }
-    catch (failure) { if (session.canUse()) setError(payrollError(failure)) }
+    catch { if (session.canUse()) setDownloadFailed(true) }
     finally { setDownloading(false) }
   }
   return <section className="grid gap-4" aria-label={t('payments')}>
@@ -39,7 +39,7 @@ export function RunPayments({ session, run }: { session: PayrollSession; run: Pa
       {canMark && !recording && <button type="button" className={primary}
         onClick={() => setRecording(true)}>{t('markPaid')}</button>}
     </div>}
-    {error && <p role="alert">{t(error)}</p>}
+    {downloadFailed && <p role="alert">{t('paymentDownloadFailed')}</p>}
     {canMark && recording && <CommandForm session={session} submit={t('paymentSave')} make={form => ({
       action: 'markPaid', periodId: run.id, version: run.version, paidOn: stringField(form, 'paidOn'),
       reference: stringField(form, 'paymentReference'),

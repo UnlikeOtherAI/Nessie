@@ -135,6 +135,7 @@
   "paymentDue": "À payer",
   "paymentMarked": "Marqué comme payé le {{date}}",
   "paymentDownload": "Télécharger la liste des paiements",
+  "paymentDownloadFailed": "Impossible de télécharger la liste des paiements. Réessayez.",
   "markPaid": "Marquer comme payé",
   "paymentDate": "Date du paiement",
   "paymentReference": "Référence du paiement",
