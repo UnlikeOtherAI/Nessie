@@ -8,7 +8,8 @@ export async function approvalAttention(tx: Prisma.TransactionClient, periods: P
   const drafts = mayApprove ? periods.filter(p => p.status === 'draft') : []
   const eligible = new Set<string>()
   if (!drafts.length) return eligible
-  const rows = await tx.payrollPeriod.findMany({ where: { id: { in: drafts.map(p => p.id) }, bookId: drafts[0]!.bookId },
+  const rows = await tx.payrollPeriod.findMany({
+    where: { id: { in: drafts.map(p => p.id) }, bookId: drafts[0]!.bookId },
     select: { id: true, approvals: { select: { version: true, groupKey: true } },
       entries: { select: { employeeId: true, termId: true, term: { select: { departmentId: true } } } } } })
   const views = new Map(rows.map(row => [row.id, row]))
@@ -21,8 +22,10 @@ export async function approvalAttention(tx: Prisma.TransactionClient, periods: P
     const departments = [...view.entries.map(e => e.term), ...participation.excludedPeople].filter(visible)
     const stale = await staleTermEmployees(tx, period, view.entries.filter(e => visible(e.term)))
     const decision = await canSignRun(tx, period, actorId, { limit, departmentIds: departments.map(p => p.departmentId),
-      signed: view.approvals.filter(a => a.version === period.version).map(a => a.groupKey), entryCount: view.entries.length,
-      staleTerms: stale.length, outstanding: participation.outstandingPeople.filter(visible).length, permitted: mayApprove })
+      signed: view.approvals.filter(a => a.version === period.version).map(a => a.groupKey),
+      entryCount: view.entries.length,
+      staleTerms: stale.length, outstanding: participation.outstandingPeople.filter(visible).length,
+      permitted: mayApprove })
     if (decision.canApprove) eligible.add(period.id)
   }
   return eligible

@@ -46,7 +46,7 @@ export async function saveTerms(tx: Tx, bookId: string, actorId: string, command
     currency, jobTitle, country, frequency, basePay, replacesTermId, reason,
     affectedPeriodIds: correction.map(p => p.id) } })
   const rates = previous?.timeRates[0]
-  if (rates && previous?.currency === currency) await tx.payrollTimeRate.create({
+  if (replacesTermId && rates && previous?.currency === currency) await tx.payrollTimeRate.create({
     data: { termId: term.id, bookId, employeeId, rates: rates.rates as Prisma.InputJsonValue },
   })
 

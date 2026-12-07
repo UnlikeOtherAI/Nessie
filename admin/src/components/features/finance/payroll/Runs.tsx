@@ -61,7 +61,8 @@ export function PayrollRuns({ session, adding }: { session: PayrollSession; addi
   const missing = employees.filter(p => !p.terms.length)
   const periodName = (p: PayrollPeriod) => [p.correctsPeriodId && t('correction'), date(p.startOn), '–', date(p.endOn)].filter(Boolean).join(' ')
   const attention = [
-    ...periods.flatMap(p => p.attention ? [{ title: [periodName(p), !singleEmployer && employers.find(e => e.id === p.employerId)?.legalName]
+    ...periods.flatMap(p => p.attention ? [{
+      title: [periodName(p), !singleEmployer && employers.find(e => e.id === p.employerId)?.legalName]
         .filter(Boolean).join(' · '),
       status: t(p.attention === 'approve' ? 'attentionApprove' : 'attentionFinish'), path: runPath(p.id) }] : []),
     ...missing.map(p => ({ title: t('personNumber', { number: p.employeeNumber }),
@@ -123,8 +124,9 @@ export function RunReview({ session, run, correct }: { session: PayrollSession;
   const originalPeople = original.data && original.canUse() ? original.data.entries
     .filter(e => !entered.has(e.employeeId))
     .map(entry => ({ id: entry.employeeId, number: entry.employeeNumber, entry: undefined })) : []
-  const allRows = [...rows, ...originalPeople, ...[...run.outstandingPeople, ...run.excludedPeople].map(p => ({ id: p.employeeId,
-    number: p.employeeNumber, entry: undefined }))]
+  const peopleWithoutEntries = [...run.outstandingPeople, ...run.excludedPeople]
+    .map(p => ({ id: p.employeeId, number: p.employeeNumber, entry: undefined }))
+  const allRows = [...rows, ...originalPeople, ...peopleWithoutEntries]
   const missingAmount = <><span aria-hidden="true">—</span><span className="sr-only">{t('unknown')}</span></>
   if (correct) return <PayrollPage back={route} title={t('correctRun')}>
     {correctable ? <CommandForm session={session} submit={t('createCorrection')} make={form => ({
@@ -150,7 +152,8 @@ export function RunReview({ session, run, correct }: { session: PayrollSession;
     {run.correctsPeriodId && <div><p>{run.reason}</p><button className="admin-button admin-button-secondary"
       onClick={() => { void open(runPath(run.correctsPeriodId!)) }}>{t('openOriginal')}</button></div>}
     {!!run.staleTermEmployeeIds?.length && <p role="status">{t('staleRunTermsHelp')}</p>}
-    <RunGuidance run={run} commands={allowedCommands} needsPreparation={run.outstandingPeople.length > 0 || !!run.staleTermEmployeeIds?.length} />
+    <RunGuidance run={run} commands={allowedCommands}
+      needsPreparation={run.outstandingPeople.length > 0 || !!run.staleTermEmployeeIds?.length} />
     {run.outstandingPeople.length > 0 && <p role="status">{t('outstanding', { count: run.outstandingPeople.length })}</p>}
     {review && (review.action !== eligible || run.version !== review.version ? <p role="alert">{t('changed')}</p> :
       <CommandForm session={session} submit={t(review.action)} make={() => ({ ...review, periodId: run.id })}
@@ -187,7 +190,10 @@ export function RunReview({ session, run, correct }: { session: PayrollSession;
           return <div className="flex flex-wrap items-center gap-2">
             {wasExcluded ? t('excluded') : <Pill size="sm" tone="warning">{t('needsDetails')}</Pill>}
             {person && run.status === 'draft' && allowedCommands.includes('participation') && <button type="button" className="admin-button admin-button-secondary"
-              onClick={event => { event.stopPropagation(); setChoice({ ...person, excluded: !wasExcluded, version: run.version }) }}>
+              onClick={event => {
+                event.stopPropagation()
+                setChoice({ ...person, excluded: !wasExcluded, version: run.version })
+              }}>
               {t(wasExcluded ? 'includePerson' : 'excludePerson')}
             </button>}
           </div>

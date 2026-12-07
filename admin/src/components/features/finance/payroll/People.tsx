@@ -57,7 +57,8 @@ export function PayrollPeople({ session, person, adding = false }: { session: Pa
   </PayrollPage>
   const displayName = (employee: Employee) => employee.uoaSubject ? names.get(employee.uoaSubject) : undefined
   const needle = search.trim().toLocaleLowerCase()
-  const people = session.home.employees.filter(p => [p.employeeNumber, p.payslipName].some(value => value?.toLocaleLowerCase().includes(needle)))
+  const people = session.home.employees.filter(p => [p.employeeNumber, p.payslipName]
+    .some(value => value?.toLocaleLowerCase().includes(needle)))
   const singleEmployer = people.length > 0 && session.home.employers.some(e => people.every(p => p.employerId === e.id))
   if (!person) return <PayrollPage title={t('people')} back="/finance" actions={canAdd ? [{
     id: 'add', priority: 1, primary: true, label: t('addPerson'), onSelect: () => { void open(list + '/new') },
