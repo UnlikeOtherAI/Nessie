@@ -192,7 +192,8 @@ const run = async () => {
     }, 180_000)
     assert.equal(rewritten.body, REWRITE.replace('Dave', 'Priya'))
     await page.goto(`${ADMIN_URL}/comms/outbox/${items[2].id}`, { waitUntil: 'domcontentloaded' })
-    await page.getByText('rewrote this after your note').waitFor()
+    await page.getByText('Revision history', { exact: true }).click()
+    await page.getByText("Don't quote the price — invite them to a tasting.", { exact: true }).waitFor()
     await snap('outbox-rewritten')
     step('sent one back with a note; the agent read it, rewrote it and it returned marked rewritten')
 

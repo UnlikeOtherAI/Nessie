@@ -195,7 +195,7 @@
     "text": [
       "No Ciclo de vida da Caixa de saída, escolha «Ainda não enviadas» para ver as mensagens que aguardam revisão, foram agendadas ou devolvidas ao agente.",
       "Em Clientes, abra o ciclo de vida na caixa de saída ou de entrada. Só aparecem etapas com mensagens. Após a confirmação do primeiro envio, a mensagem fica na caixa de saída como contacto frio. A resposta do cliente move toda a conversa para a caixa de entrada. Aí pode preparar outra mensagem para rever na caixa de saída, na etapa atual.",
-      "O histórico sob o rascunho ou a mensagem enviada mostra as versões anteriores. Os administradores da equipa editam as etapas e as instruções em Administração › Clientes › Fichas de clientes › Ciclo de vendas. Jev segue essas instruções para classificar cada relação."
+      "O histórico sob o rascunho ou a mensagem enviada mostra as versões anteriores. Se o agente reescreveu a mensagem, o histórico também mostra a última nota com as alterações solicitadas. Os administradores da equipa editam as etapas e as instruções em Administração › Clientes › Fichas de clientes › Ciclo de vendas. Jev segue essas instruções para classificar cada relação."
     ]
   },
   "before": {

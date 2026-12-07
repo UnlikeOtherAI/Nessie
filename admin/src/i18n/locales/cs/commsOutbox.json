@@ -213,7 +213,7 @@
   },
   "sendBack": {
     "title": "Vrátit agentovi {{agent}}",
-    "lead": "Napište, co změnit. Agent {{agent}} zprávu přepíše a ta se vrátí do Ke kontrole i s vaší poznámkou.",
+    "lead": "Napište, co změnit. Agent {{agent}} zprávu přepíše a vrátí ji ke kontrole.",
     "note": "Co se má změnit?",
     "noteHelp": "Například: „Neuváděj cenu – pozvi je raději na ochutnávku.“",
     "everyHelp": "Každá se přepíše a vrátí se sem ke kontrole.",

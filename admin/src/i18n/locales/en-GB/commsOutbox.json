@@ -210,7 +210,7 @@
   },
   "sendBack": {
     "title": "Send back to {{agent}}",
-    "lead": "Say what to change. {{agent}} rewrites the message and it comes back to To review with your note beside it.",
+    "lead": "Say what to change. {{agent}} will rewrite the message and return it to To review.",
     "note": "What should change?",
     "noteHelp": "For example: “Don't quote the price — invite them to a tasting instead.”",
     "everyHelp": "Each one is rewritten and comes back here for you to review.",
