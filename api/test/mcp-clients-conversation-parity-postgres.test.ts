@@ -256,7 +256,7 @@ databaseTest('paired Clients conversation tools use the Inbox authority and fenc
         action: APPROVAL_ACTIONS.clientsRecordApply, reason: 'Review the stage', context: { clientsRecord: proposal },
         continuationToken: randomUUID(), expiresAt: new Date(Date.now() + 120_000) } })
       await prisma.commsRecordEntry.update({ where: { id: record.id },
-        data: { approvalRequestId: decision.id, clientRecordRef: clientRecord } })
+        data: { approvalRequestId: decision.id } })
       const review = { conversationId, approvalId: decision.id }
       assert.deepEqual(await ro('conversation_proposal_review', review), {
         approvalId: decision.id, proposal, reviewPath: '/comms/conversations/' + conversationId,
