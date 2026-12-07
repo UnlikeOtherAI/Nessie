@@ -52,7 +52,8 @@ export async function collectCash(tx: ReadDb, book: { id: string; currency: stri
       return { id: r.id, date: dayString(r.issuedOn), number: r.receiptNumber || null, label: r.label, currency: rc,
         amount: cashAmount(rc, r.amount), lines: readReceiptLines(rc, r.lineEvidence, r.lineTotal).rows,
         supplierId: r.supplierId, supplierName: r.supplier?.name ?? null, revision: r.revision,
-        voidedAt: r.voidedAt?.toISOString() ?? null, filename: r.filename, mime: r.mime, storedHash: storedHash || null }
+        voidedAt: r.voidedAt?.toISOString() ?? null, filename: r.filename, mime: r.mime,
+        storedHash: storedHash || null }
     })
   }
   if (included.has('statements')) {
