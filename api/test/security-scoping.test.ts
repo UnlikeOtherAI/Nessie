@@ -215,6 +215,7 @@ test('recipient-private events stay within the recipient organization', async ()
       connectionScopes: [{ kind: 'user', organizationId, userId }],
       notificationScopes,
       canAccessChannel: async () => true,
+      canAccessOrganization: async () => true,
     }),
     true,
   )
@@ -223,6 +224,7 @@ test('recipient-private events stay within the recipient organization', async ()
       connectionScopes: [{ kind: 'user', organizationId: otherOrganizationId, userId }],
       notificationScopes,
       canAccessChannel: async () => true,
+      canAccessOrganization: async () => true,
     }),
     false,
   )

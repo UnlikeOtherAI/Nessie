@@ -21,8 +21,7 @@ export const createWsDirectoryRecovery = (input: {
     const admitted = async (): Promise<boolean> => {
       if (!input.connections.has(connection) || !subscribed(connection)) return false
       if (!(await input.canReadTeam(connection))) {
-        input.connections.delete(connection)
-        connection.close(1008, 'Team access ended')
+        if (input.connections.delete(connection)) connection.close(1008, 'Team access ended')
         return false
       }
       return input.connections.has(connection) && subscribed(connection)

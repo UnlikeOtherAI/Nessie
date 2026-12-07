@@ -3,6 +3,7 @@ import test from 'node:test'
 
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { AuthorizedActionContextSchema } from '@nessie/schemas'
+import { createRealtimeDeliveryEntitlements } from '../src/realtime/delivery-entitlements.js'
 import { makeScopeChannel, matchesVisibilityWhere, type ScopeChannel } from './visibility-scope.fixture.js'
 
 import {
@@ -232,4 +233,19 @@ test('approval reads deny absent selected teams and foreign organizations before
   assert.deepEqual((await listApprovalRequests(prisma, actorCtx(ownerId, ['owner'], null))).data, [])
   assert.equal(await getApprovalRequest(prisma, 'foreign', actorCtx(ownerId, ['owner'])), null)
   assert.equal(await getPendingApprovalCount(prisma, actorCtx(ownerId, ['owner'])), 1)
+})
+
+test('an approval notification in a public room stays with its named approver in the owning team', async () => {
+  const row = makeRow({ requiredApproverUserId: memberId, channel: makeChannel({ visibility: 'public' }) })
+  const prisma = {
+    ...makePrisma([row]),
+    organization: { findUnique: async () => ({ externalOrgId: null }) },
+    organizationMember: { findUnique: async () => ({ role: 'owner', deactivatedAt: null, user: { uoaSub: null } }) },
+    team: { findFirst: async () => ({ id: teamId }) },
+  } as unknown as PrismaClient
+  const canReceive = createRealtimeDeliveryEntitlements(prisma).canAccessApprovalEvent!
+  const viewer = { approvalId: row.id, organizationId, teamId, userId: memberId }
+  assert.equal(await canReceive(viewer), true)
+  assert.equal(await canReceive({ ...viewer, userId: ownerId }), false)
+  assert.equal(await canReceive({ ...viewer, teamId: siblingTeamId }), false)
 })
