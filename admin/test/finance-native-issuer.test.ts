@@ -189,7 +189,8 @@ test('issuer shows loading until the configured record arrives and offers refres
   assert.deepEqual(present({ failure: 'unavailable' }).readNotice, { message: 'unavailable', alert: true, retry: true })
   assert.equal(present({ failure: 'denied' }).readNotice?.message, 'readDenied')
   assert.equal(present({ canView: false }).readNotice?.message, 'readDenied')
-  const configured = present({ loadingRecord: false, canDisplay: true, currentName: base.configuration.business.legalName ?? undefined,
+  const configured = present({ loadingRecord: false, canDisplay: true,
+    currentName: base.configuration.business.legalName ?? undefined,
     buffer: { ...input.buffer, base, initialized: true, form: issuerForm(base) } })
   assert.equal(configured.readNotice, null)
   assert.ok(configured.current?.submit)

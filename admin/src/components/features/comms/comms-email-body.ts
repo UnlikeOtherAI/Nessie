@@ -1,5 +1,7 @@
-const HTML_MARKUP_TAG = /<(?:!doctype|html|head|body|style|table|tbody|thead|tfoot|tr|td|th|div|p|br|span|a|img|ul|ol|li|h[1-6]|blockquote|hr|center|font|section|article|header|footer)\b[^>]*>/i
-const UNCLOSED_HTML_ELEMENT = /(?:^|\s)<(?:!doctype|html|head|body|style|table|tbody|thead|tfoot|tr|td|th|div)\b\s+[a-z-]+\s*=/i
+const BLOCK_TAGS = '!doctype|html|head|body|style|table|tbody|thead|tfoot|tr|td|th|div'
+const CONTENT_TAGS = 'p|br|span|a|img|ul|ol|li|h[1-6]|blockquote|hr|center|font|section|article|header|footer'
+const HTML_MARKUP_TAG = new RegExp(String.raw`<(?:${BLOCK_TAGS}|${CONTENT_TAGS})\b[^>]*>`, 'i')
+const UNCLOSED_HTML_ELEMENT = new RegExp(String.raw`(?:^|\s)<(?:${BLOCK_TAGS})\b\s+[a-z-]+\s*=`, 'i')
 
 const NAMED_ENTITIES: Record<string, string> = {
   amp: '&',
