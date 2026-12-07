@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { JSDOM } from 'jsdom'
-import { createElement as h } from 'react'
+import { act, createElement as h } from 'react'
+import { installLoginRecoveryDom } from './support/login-recovery-dom'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { FinanceInput } from '../src/components/features/finance/FinanceDateInput'
 import { FormField } from '../src/components/shared/FormField'
@@ -45,4 +46,37 @@ test('a retained incomplete draft date stays visible and correctable', () => {
     assert.equal(original.type, 'text')
     assert.ok(window.document.querySelector('input[type="date"]'))
   } finally { window.close() }
+})
+
+test('click and picker shortcuts open editable Finance dates without submitting the form', async () => {
+  const dom = new JSDOM('<div id="root"></div>', { url: 'http://localhost' })
+  const restore = installLoginRecoveryDom(dom)
+  Object.assign(dom.window.HTMLInputElement.prototype, { attachEvent: () => undefined, detachEvent: () => undefined })
+  const { createRoot } = await import('react-dom/client')
+  const root = createRoot(dom.window.document.getElementById('root')!)
+  try {
+    await act(async () => root.render(h('form', null,
+      h(FinanceInput, { type: 'date' }), h(FinanceInput, { type: 'date', readOnly: true }),
+      h(FinanceInput, { type: 'text' }))))
+    const [day, locked, text] = dom.window.document.querySelectorAll('input')
+    let opened = 0
+    Object.defineProperty(dom.window.HTMLInputElement.prototype, 'showPicker', { value: () => { opened++ } })
+    const key = (input: HTMLInputElement, value: string, altKey = false) => {
+      input.focus()
+      return input.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: value, altKey, cancelable: true, bubbles: true }))
+    }
+    day!.click()
+    for (const value of ['Enter', ' ', 'ArrowDown']) assert.equal(key(day!, value, value === 'ArrowDown'), false)
+    assert.equal(opened, 4)
+    assert.equal(key(day!, 'Tab'), true)
+    locked!.click()
+    assert.equal(key(locked!, 'Enter'), true)
+    text!.click()
+    assert.equal(key(text!, 'Enter'), true)
+    assert.equal(opened, 4)
+  } finally {
+    await act(async () => root.unmount())
+    restore()
+    dom.window.close()
+  }
 })
