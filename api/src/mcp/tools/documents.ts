@@ -10,7 +10,7 @@ import { coreDocumentEditRefusal, documentViewer, openMcpDocument } from './docu
 import { spaceCreateTool } from './document-spaces.js'
 
 /**
- * Documents — the knowledge base.
+ * Documents â€” the knowledge base.
  *
  * Every call goes through the same provider and the same `canReadSpace` /
  * `canWriteSpace` predicates the HTTP routes use, and every mutation is checked
@@ -50,8 +50,8 @@ export const PAGE_UNREACHABLE = {
 /**
  * Record that a write arrived through an agent credential.
  *
- * The actor is the granting human either way — that is what the credential
- * means — so without this the audit log could not tell a person's own edit from
+ * The actor is the granting human either way â€” that is what the credential
+ * means â€” so without this the audit log could not tell a person's own edit from
  * one their agent made on their behalf. `via` is the difference.
  */
 const auditDocumentWrite = async (
@@ -75,7 +75,7 @@ const auditDocumentWrite = async (
 /**
  * The person's own My Docs, created if they have never opened Documents.
  *
- * Spaces are provisioned lazily — My Docs when a person first opens Documents —
+ * Spaces are provisioned lazily â€” My Docs when a person first opens Documents â€”
  * so an agent working for somebody who never has found no space to write in,
  * and "draft me a document" had no answer. An omitted destination means My
  * Docs, as it does for the Personal Assistant, created by the one function the
@@ -94,6 +94,7 @@ const myDocsSpaceId = async (context: McpToolContext): Promise<string | { error:
     select: { id: true },
   })
   if (existing) return existing.id
+  if (!projectId) return { error: 'Name a writable spaceId from nessie_space_list instead.' }
 
   const decision = await context.checkPolicy(
     context.prisma,
@@ -104,7 +105,7 @@ const myDocsSpaceId = async (context: McpToolContext): Promise<string | { error:
   if (!decision.allowed) return { error: `Knowledge base access denied: ${decision.reasonCode}` }
   const { created, spaceId } = await ensureMyDocsSpace(context.prisma, {
     organizationId,
-    projectId: projectId ?? null,
+    projectId,
     teamId,
     userId: context.actorContext.actor.actorId,
   })
@@ -142,7 +143,7 @@ export const documentTools = (): McpToolDefinition[] => [
       const viewer = await access.buildViewer(context.actorContext)
       // Org-wide unless the caller narrows it. The session's own project claim
       // is an accident of how the account was created, and narrowing by it hid
-      // spaces callers were entitled to read — see the note on the route.
+      // spaces callers were entitled to read â€” see the note on the route.
       const result = await access.provider.listSpaces({
         includePersonal: input.includePersonal === true,
         limit: 50,
