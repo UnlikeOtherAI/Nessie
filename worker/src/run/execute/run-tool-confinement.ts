@@ -23,7 +23,8 @@ const sectionOfCategory: Partial<Record<ToolCategoryId, ConfigurableTeamSection>
   newsletter: 'comms', calls: 'comms', scheduling: 'comms', projects: 'projects', dashboards: 'projects',
   'coding-sessions': 'dev', executors: 'dev', agents: 'admin', workflows: 'admin', apps: 'admin',
 }
-const toolSections = new Map(BUILTIN_TOOL_DEFINITIONS.map(tool => [tool.id, sectionOfCategory[tool.category]]))
+const toolSections = new Map(BUILTIN_TOOL_DEFINITIONS.map(tool =>
+  [tool.id, tool.id === 'team_search' ? 'search' as const : sectionOfCategory[tool.category]] as const))
 
 /** Transport/work-purpose confinement precedes tool grants and human approvals. */
 export const runToolConfinement = async (prisma: PrismaClient, input: {

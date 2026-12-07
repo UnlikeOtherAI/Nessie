@@ -4,6 +4,10 @@ import test from 'node:test'
 import Fastify from 'fastify'
 import { PrismaClient } from '@prisma/client'
 import { allowedTeamSections, configurableTeamSections, type AuthorizedActionContext } from '@nessie/schemas'
+import { canReadUserEvent } from '../src/realtime/user-event-delivery.js'
+import { createRealtimeDeliveryEntitlements } from '../src/realtime/delivery-entitlements.js'
+import { payrollPermissions } from '../src/services/finance-payroll/access.js'
+import { admitLocalFinanceHuman } from './finance-authority.fixture.js'
 import { readTeamSectionPolicy } from '@nessie/db'
 import { registerTeamSectionAccess } from '../src/routes/team-section-access.js'
 import { registerTeamSectionHook } from '../src/lib/team-section-hook.js'
@@ -31,7 +35,11 @@ dbTest('team administrator sets live defaults and independent overrides without 
   registerTeamSectionHook(app, prisma)
   registerTeamSectionAccess(app, { prisma, requireActorContext: actor } as unknown as RouteDeps)
   app.get('/api/finance/test-record', async () => ({ ok: true }))
-  app.get('/api/finance/payroll/test-record', async (_, reply) => reply.code(403).send({ code: 'PAYROLL_REQUIRED' }))
+  app.get('/api/messages/search', async () => ({ ok: true }))
+  app.get('/api/channels/:channelId/messages/search', async () => ({ ok: true }))
+  app.get('/api/channels', async () => ({ ok: true }))
+  app.get('/api/knowledge-base', async () => ({ ok: true }))
+  app.post('/api/projects', async () => ({ ok: true }))
   const edit = (section: string, allowed: boolean | null, subject?: string, teamId = selected) =>
     app.inject({ method: 'PATCH', url: '/api/team/section-access?' + new URLSearchParams({
       teamId, ...(subject ? { subject } : {}),
@@ -57,16 +65,33 @@ dbTest('team administrator sets live defaults and independent overrides without 
     assert.equal((await finance()).statusCode, 403)
     person = member.id
     assert.equal((await finance()).statusCode, 200)
-    assert.equal((await app.inject('/api/finance/payroll/test-record')).json().code, 'PAYROLL_REQUIRED')
+    const admitted = await admitLocalFinanceHuman(prisma, actor())
+    const payroll = await payrollPermissions(prisma, admitted)
+    assert.equal(payroll.has('peopleView'), false)
+    assert.equal(payroll.has('runApprove'), false)
     person = manager.id
     assert.equal((await edit('finance', false, member.id)).statusCode, 200)
     assert.equal((await edit('finance', true)).statusCode, 200)
     person = member.id
     assert.equal((await finance()).statusCode, 403)
     person = manager.id
+    assert.equal((await edit('projects', false)).statusCode, 200)
     assert.equal((await edit('finance', null, member.id)).statusCode, 200)
     person = member.id
     assert.equal((await finance()).statusCode, 200)
+    assert.equal((await app.inject({ method: 'POST', url: '/api/projects' })).statusCode, 403)
+    person = manager.id
+    assert.equal((await edit('search', false)).statusCode, 200)
+    person = member.id
+    assert.equal((await app.inject('/api/messages/search')).statusCode, 403)
+    assert.equal((await app.inject('/api/channels/one/messages/search')).statusCode, 200)
+    const reader = { organizationId: org.id, teamId: selected, userId: person }
+    const delivery = createRealtimeDeliveryEntitlements(prisma)
+    const event = { event: 'task.activity', data: { projectId: project.id } }
+    assert.equal(await canReadUserEvent(reader, event, delivery), false)
+    assert.equal(await canReadUserEvent({ ...reader, teamId: b.id }, event, delivery), true)
+    assert.equal(await canReadUserEvent(reader, { event: 'message.new', data: {} }, delivery), true)
+    for (const path of ['/api/channels', '/api/knowledge-base']) assert.equal((await app.inject(path)).statusCode, 200)
   } finally {
     await app.close()
     await prisma.teamSectionRule.deleteMany({ where: { teamId: { in: teams.map(t => t.id) } } })
