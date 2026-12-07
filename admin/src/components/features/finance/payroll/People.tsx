@@ -1,4 +1,5 @@
 import { FinanceInput } from '../FinanceDateInput'
+import { PayrollTimeDoorway } from '../payroll-time/PayrollTimePage'
 import { useState } from 'react'
 import { PayrollCurrencySchema } from '@nessie/schemas/finance-payroll-records'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
@@ -68,6 +69,7 @@ export function PayrollPeople({ session, person, adding = false }: { session: Pa
     {tab === 'tax' ? <CountryFacts person={person} session={session} /> : <>
       {editing && edit ? <TermsForm person={person} session={session} close={() => setEditing(false)} /> : null}
       <Section title={t('contract')}>
+        <PayrollTimeDoorway employeeId={person.id} />
         <DataTable label={t('contract')} expandable={false} rows={person.terms} rowKey={term => term.id} columns={[
           { key: 'from', header: t('from'), render: term => date(term.effectiveOn) },
           { key: 'job', header: t('jobTitle'), render: term => term.jobTitle },

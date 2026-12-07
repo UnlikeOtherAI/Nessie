@@ -69,7 +69,7 @@ export function PayrollTimeDoorway({ employeeId, periodId }: { employeeId?: stri
     return null
   return (
     <button className={button} type="button" onClick={() => void open(path + '?' + params.toString())}>
-      {t('title')}
+      {t(employeeId ? 'contractTime' : 'title')}
     </button>
   )
 }
@@ -288,7 +288,7 @@ function TimeContent({ own }: { own: boolean }) {
                   label: t('import'),
                   priority: 1,
                   kind: 'link',
-                  href: '/finance/live/payroll/import?kind=hours&period=' + period.id,
+                  href: '/finance/live/payroll/runs/' + period.id + '/import?kind=hours',
                 },
               ]
             : []

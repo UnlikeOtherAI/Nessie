@@ -144,7 +144,7 @@ export function RunReview({ session, run, correct }: { session: PayrollSession;
       count: value === 'changes' && run.differences.length ? run.differences.length : undefined,
     }))} value={tab} onChange={select} />
     {tab === 'changes' && <RunDifferences run={run} />}
-    {tab === 'history' && (allowedCommands.includes('entry') ? <PayrollImportHistory runId={run.id} /> : <p>{t('denied')}</p>)}
+    {tab === 'history' && (allowedCommands.includes('entry') ? <><PayrollImportHistory runId={run.id} /><PayrollImportHistory runId={run.id} hours /></> : <p>{t('denied')}</p>)}
     {tab === 'totals' && <RunTotals run={run} />}
     {tab === 'people' &&
     <DataTable expandable={false} label={t('peopleInRun')} rows={allRows} rowKey={p => p.id}
