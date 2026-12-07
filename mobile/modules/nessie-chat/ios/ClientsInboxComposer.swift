@@ -114,8 +114,8 @@ import UniformTypeIdentifiers
       if !isNote {
         ForEach(writing.attachments, id: \.id) { file in
           Button { writing.attachments.removeAll { $0.id == file.id } } label: {
-            Label(file["filename"].text, systemImage: "xmark.circle")
-          }.accessibilityLabel(L("Remove attachment") + ", " + file["filename"].text)
+            Label(file.filename, systemImage: "xmark.circle")
+          }.accessibilityLabel(L("Remove attachment") + ", " + file.filename)
             .disabled(busy || pending != nil)
         }
       }
@@ -227,7 +227,7 @@ import UniformTypeIdentifiers
           defer { if access { url.stopAccessingSecurityScopedResource() } }
           let file = try await api.upload(Data(contentsOf: url), name: url.lastPathComponent,
             mime: UTType(filenameExtension: url.pathExtension)?.preferredMIMEType ?? "application/octet-stream")
-          writing.attachments.append(file)
+          writing.attachments.append(ChatDraftFile(id: file.id, filename: url.lastPathComponent))
         } catch { self.error = error.localizedDescription }
       }
     }
@@ -310,7 +310,7 @@ import UniformTypeIdentifiers
       for field in ["expectedRevision", "expectedSendFenceRevision"] { header[field] = emailDraft[field].count }
       for field in ["to", "cc", "bcc"] { header[field] = emailDraft[field].items.map(\.text) }
       try reviewStore.save(["idempotencyKey": reviewKey.uuidString, "body": draft.text, "header": header,
-        "files": draft.attachments.map { ["id": $0.id, "filename": $0["filename"].text] }], lane: "review")
+        "files": draft.attachments.map { ["id": $0.id, "filename": $0.filename] }], lane: "review")
     } catch { self.error = error.localizedDescription }
   }
 
@@ -329,7 +329,7 @@ import UniformTypeIdentifiers
     guard let saved = try store.read(), let header = saved.body["header"] as? [String: Any] else { return false }
     let model = try JSONDecoder().decode(ChatValue.self, from: JSONSerialization.data(withJSONObject: header))
     guard model["streamId"].text == stream.id else { throw CocoaError(.fileReadCorruptFile) }
-    let files = try JSONDecoder().decode([ChatValue].self, from: JSONSerialization.data(withJSONObject: saved.body["files"] ?? []))
+    let files = try JSONDecoder().decode([ChatDraftFile].self, from: JSONSerialization.data(withJSONObject: saved.body["files"] ?? []))
     emailDraft = model
     reviewStore = store
     draft.text = saved.body["body"] as? String ?? ""
@@ -387,7 +387,7 @@ import UniformTypeIdentifiers
           guard !stream.id.isEmpty, !anchor.isEmpty else { return }
           payload = ["expectedRevision": conversation["revision"].count, "streamId": stream.id,
             "expectedSendFenceRevision": conversation["sendFenceRevision"].count, "inReplyToMessageId": anchor,
-            "idempotencyKey": (delivery.retryKey ?? writing.messageKey).uuidString]
+            "idempotencyKey": (delivery.retryKey ?? UUID()).uuidString]
           if prepared {
             payload["composeMode"] = "draft"
             payload["idempotencyKey"] = reviewKey.uuidString

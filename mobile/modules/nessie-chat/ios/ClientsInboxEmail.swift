@@ -5,7 +5,7 @@ import UniformTypeIdentifiers
 struct ClientsInboxEmailEditor: View {
   let api: ChatAPI
   @Binding var message: String
-  @Binding var files: [ChatValue]
+  @Binding var files: [ChatDraftFile]
   @Binding var ready: Bool
   @Bindable var media: InboxEmailMediaReview
   @State private var insert: ClientsMailInsert?
@@ -39,15 +39,15 @@ struct ClientsInboxEmailEditor: View {
           let file = try await api.upload(bytes, name: url.lastPathComponent,
             mime: UTType(filenameExtension: url.pathExtension)?.preferredMIMEType ?? "application/octet-stream")
           guard api.isActive, UUID(uuidString: file.id) != nil else { throw URLError(.badServerResponse) }
-          files.append(file)
+          files.append(ChatDraftFile(id: file.id, filename: url.lastPathComponent))
           error = ""
         } catch { if (error as NSError).code != NSUserCancelledError { self.error = error.localizedDescription } }
       }
     }
     ForEach(files, id: \.id) { file in
       Button { files.removeAll { $0.id == file.id } } label: {
-        Label(file["filename"].text, systemImage: "xmark.circle")
-      }.accessibilityLabel(L("Remove attachment") + ", " + file["filename"].text)
+        Label(file.filename, systemImage: "xmark.circle")
+      }.accessibilityLabel(L("Remove attachment") + ", " + file.filename)
         .disabled(uploading)
     }
     ClientsInboxMediaDisclosure(api: api, media: media, message: message)
@@ -141,7 +141,7 @@ struct ClientsInboxSignature: View {
   var to = "" { didSet { if to != oldValue { edited() } } }
   var subject = "" { didSet { if subject != oldValue { edited() } } }
   var text = "" { didSet { if text != oldValue { edited() } } }
-  var files: [ChatValue] = [] { didSet { if files != oldValue { edited() } } }
+  var files: [ChatDraftFile] = [] { didSet { if files != oldValue { edited() } } }
   var failed = false
   var pendingConversation = ""
   var pendingMessage = ""
