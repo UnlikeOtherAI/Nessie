@@ -15,7 +15,7 @@ import { organizationTeamsWhere } from '@nessie/team-admin'
  * The people read model on an install with no sign-in provider: the install is
  * the authority for its own people (`docs/standards/team-model.md`, the unbound
  * organisation), so the roster is its `OrganizationMember` and `TeamMember`
- * rows. A bound organisation never reaches here â€” its roster is relayed
+ * rows. A bound organisation never reaches here — its roster is relayed
  * (`routes/people.ts`), because there these rows are a projection, not the
  * authority.
  */
@@ -29,7 +29,7 @@ export type LocalRosterPageQuery = {
 
 type LocalRosterPage = { items: LocalPerson[]; meta: PaginationMeta }
 
-/** One of the organisation's own teams â€” never a system team or another organisation's. */
+/** One of the organisation's own teams — never a system team or another organisation's. */
 export type OrganizationTeam = { externalOrgId: string | null; externalTeamId: string | null;
   id: string; name: string | null }
 
@@ -43,7 +43,7 @@ export const findOrganizationTeam = async (
     select: { externalOrgId: true, externalTeamId: true, id: true, name: true },
   })
 
-/** The organisation's teams that are the provider's too â€” the only ones a relayed roster can name. */
+/** The organisation's teams that are the provider's too — the only ones a relayed roster can name. */
 export const listBoundOrganizationTeams = async (
   prisma: PrismaClient,
   organizationId: string,
@@ -80,7 +80,7 @@ const teamsByUser = async (
 }
 
 /**
- * Keyset over `(createdAt, id)` ascending â€” who joined first, first â€” with the
+ * Keyset over `(createdAt, id)` ascending — who joined first, first — with the
  * shared page contract, so the admin's pager reads it like every other list.
  */
 const keysetWhere = <T>(base: T, query: LocalRosterPageQuery): T | { AND: unknown[] } => {

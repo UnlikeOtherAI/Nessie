@@ -35,7 +35,9 @@ try {
       assert.equal(await original.getAttribute('type'), 'file')
       await original.focus()
       await page.keyboard.press('Tab')
-      assert.equal(await original.evaluate(control => control.form.contains(document.activeElement) && control !== document.activeElement), true)
+      const focusMovedWithinForm = await original.evaluate(control =>
+        control.form.contains(document.activeElement) && control !== document.activeElement)
+      assert.equal(focusMovedWithinForm, true)
       await page.keyboard.press('Shift+Tab')
       assert.equal(await original.evaluate(control => control === document.activeElement), true)
       await page.getByRole('button', { name: 'Cancel', exact: true }).press('Enter')

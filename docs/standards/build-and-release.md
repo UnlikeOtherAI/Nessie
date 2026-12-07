@@ -129,7 +129,8 @@ the first render, so the entry carries only what every screen needs:
   team, organisation and family creation dialog only after Add a team or a family
   is pressed. Dev's sidebar loads its shared
   session catalog and retained-import tools on entry to Dev, following the same
-  lazy boundary as Finance. Its background notification listener loads without
+  lazy boundary as Finance. The Channels and Clients sidebars load their mail
+  folders and navigation models when the shell renders the corresponding sidebar. Its background notification listener loads without
   blocking the shell, then loads its task lookup when an event needs it. The
   composer loads the Computer run dialog only after its launcher is pressed.
   The conversation feed loads the table card, and the Tables hooks behind it,
