@@ -71,7 +71,8 @@ export function registerPayrollRoutes(app: FastifyInstance, deps: RouteDeps) {
   }))
   app.get(base + '/periods/:id', (request, reply) => run(request, reply, false, async actor => {
     const path = parse(params, request.params, reply)
-    if (path && parse(empty, request.query, reply)) return payrollPeriod(deps.prisma, actor, path.id, deps.personDisplays)
+    if (path && parse(empty, request.query, reply))
+      return payrollPeriod(deps.prisma, actor, path.id, deps.personDisplays)
   }))
   for (const download of [false, true]) {
     app.get(base + '/payslips/:id' + (download ? '/download' : ''), (request, reply) => run(request, reply, false, async actor => {

@@ -43,3 +43,4 @@ requireDb('historical term correction preserves sealed pay and requires an expli
   assert.equal((await f.app.inject(impact(replacement))).json().data.periods[0].correctionId, adjustment)
   assert.equal(await f.db.payrollEntry.count({ where: { periodId: adjustment } }), 0)
   assert.equal((await f.app.inject(slipUrl)).body, slip.body)
+})

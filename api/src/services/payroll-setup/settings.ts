@@ -12,7 +12,7 @@ const view = { resourceType: 'finance_payroll_setup', action: 'view' } as const
 const admin = { ...view, action: 'admin' } as const
 const dateString = (date: Date) => date.toISOString().slice(0, 10)
 export async function datedPayrollSettings(tx: Tx, bookId: string, on: Date) {
-  const version = await tx.payrollSetupVersion.findFirst({ where: { bookId, supersededAt: null, effectiveOn: { lte: on } },
+  const version = await tx.payrollSetupVersion.findFirst({ where: { bookId, effectiveOn: { lte: on } },
     orderBy: [{ effectiveOn: 'desc' }, { revision: 'desc' }] })
   const settings = version ? PayrollSettingsSchema.parse(version.settings) : defaultPayrollSettings
   return { revision: version?.revision ?? 0, settings }
@@ -70,14 +70,16 @@ async function archiveDepartment(tx: Tx, bookId: string, actorId: string, id: st
     orderBy: [{ employeeId: 'asc' }, { effectiveOn: 'desc' }], distinct: ['employeeId'] })
   const assigned = current.filter(term => term.departmentId === id)
   // A scheduled immutable term must be resolved before its department can be retired.
-  if (await tx.payrollTerm.count({ where: { bookId, supersededAt: null, departmentId: id, effectiveOn: { gt: today } } })
+  if (await tx.payrollTerm.count({ where: { bookId, supersededAt: null, departmentId: id,
+    effectiveOn: { gt: today } } })
     || assigned.length && !replacementId) return conflict()
   for (const term of assigned) {
     if (term.effectiveOn.getTime() === today.getTime() || await tx.payrollEntry.findFirst({ where: {
       employeeId: term.employeeId, period: { endOn: { gte: today }, status: { in: ['approved', 'finalized'] } },
     }, select: { id: true } })) return conflict()
     const { employeeId, jobTitle, country, currency, frequency, basePay } = term
-    const replacement = await tx.payrollTerm.create({ data: { bookId, employeeId, jobTitle, country, currency, frequency, basePay,
+    const replacement = await tx.payrollTerm.create({ data: {
+      bookId, employeeId, jobTitle, country, currency, frequency, basePay,
       effectiveOn: today, departmentId: replacementId } })
     await reviseDraftRoster(tx, actorId, replacement, department.employerId)
   }

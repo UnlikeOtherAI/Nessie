@@ -31,7 +31,8 @@ const entry = z.object({ employeeId: id, lines: z.array(line).min(1).max(128), s
 const paymentVersion = z.number().int().min(0).max(2147483646)
 const paymentTarget = { ...target, paymentVersion }
 export const MarkPayrollPaymentSchema = z.object({ action: z.literal('markPaid'), ...paymentTarget,
-  entryIds: z.array(id).min(1).max(10000), paidOn: date, paidFrom: text(160), reference: text(160).optional() }).strict()
+  entryIds: z.array(id).min(1).max(10000), paidOn: date, paidFrom: text(160),
+  reference: text(160).optional() }).strict()
 export const UndoPayrollPaymentSchema = z.object({ action: z.literal('undoPayment'), ...paymentTarget,
   batchId: id, reason: text(250) }).strict()
 export const PayrollPaymentCommandSchema = z.discriminatedUnion('action', [MarkPayrollPaymentSchema, UndoPayrollPaymentSchema])
@@ -62,9 +63,11 @@ export const PayrollCommandSchema = z.discriminatedUnion('action', [
 ])
 export type PayrollCommand = z.infer<typeof PayrollCommandSchema>
 export const PayrollRequestSchema = z.object({ key: id, command: PayrollCommandSchema }).strict()
-export const PayrollEmployeeSchema = z.object({ id, employerId: id.nullable(), employeeNumber, payslipName: PayrollPayslipNameSchema.nullable().optional(), uoaSubject: subject.nullable().optional(),
+export const PayrollEmployeeSchema = z.object({ id, employerId: id.nullable(), employeeNumber,
+  payslipName: PayrollPayslipNameSchema.nullable().optional(), uoaSubject: subject.nullable().optional(),
   terms: z.array(terms.extend({ id, departmentId: id.nullable().optional(), departmentName: text(160).nullable(),
-    reason: text(250).nullable().optional(), replacesTermId: id.nullable().optional(), superseded: z.boolean().optional() })),
+    reason: text(250).nullable().optional(), replacesTermId: id.nullable().optional(),
+    superseded: z.boolean().optional() })),
 }).strict()
 export const PayrollPeriodSchema = period.extend({ id, employerId: id.optional(), version, status: z.enum(['draft', 'approved', 'finalized']),
   correctsPeriodId: id.nullable(), reason: text(250).nullable() })

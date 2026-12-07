@@ -121,17 +121,22 @@ export async function payrollPeriod(db: PrismaClient, actor: AuthorizedActionCon
         if (entry.slipDigest !== digest(slip)) throw new PayrollError('integrity')
         return { ...slip.entry, ...department }
       })
-      const participation = await runParticipation(tx, period, limit === null ? entries.map(e => e.employeeId)
-        : (await tx.payrollEntry.findMany({ where: { periodId: id }, select: { employeeId: true } })).map(e => e.employeeId))
-      const canSee = (p: { departmentId: string | null }) => limit === null || (!!p.departmentId && limit.includes(p.departmentId))
+      const runEmployees = limit === null ? entries : await tx.payrollEntry.findMany({
+        where: { periodId: id }, select: { employeeId: true },
+      })
+      const participation = await runParticipation(tx, period, runEmployees.map(e => e.employeeId))
+      const canSee = (p: { departmentId: string | null }) =>
+        limit === null || (!!p.departmentId && limit.includes(p.departmentId))
       const outstandingPeople = participation.outstandingPeople.filter(canSee)
       const excludedPeople = participation.excludedPeople.filter(canSee)
       const participationHistory = participation.participationHistory.filter(canSee)
       const staleTermEmployeeIds = await staleTermEmployees(tx, period, entries)
-      const decision = await canSignRun(tx, period, actor.actor.actorId, { limit: await approvalLimits(tx, scope, actor.actor.actorId),
+      const approvalLimit = await approvalLimits(tx, scope, actor.actor.actorId)
+      const decision = await canSignRun(tx, period, actor.actor.actorId, { limit: approvalLimit,
         departmentIds: [...entries, ...excludedPeople].map(e => e.departmentId),
         signed: period.approvals.filter(a => a.version === period.version).map(a => a.groupKey),
-        staleTerms: staleTermEmployeeIds.length, outstanding: outstandingPeople.length, entryCount: period._count.entries, permitted: grants.has('runApprove') })
+        staleTerms: staleTermEmployeeIds.length, outstanding: outstandingPeople.length,
+        entryCount: period._count.entries, permitted: grants.has('runApprove') })
       const mayEdit = limit === null && grants.has('runEdit') && grants.has('peopleView')
       const review = await payrollReview(tx, period, entries, limit, mayEdit)
       const payments = await payrollPaymentState(tx, period, entries.map(entry => entry.id), limit === null)
