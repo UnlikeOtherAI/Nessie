@@ -1,6 +1,7 @@
 import type { AgentAccessScope, Prisma, PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 
+import { hasAnyMailAccessScope } from '../../mcp/scopes.js'
 import {
   mailActorOf,
   readableMailboxBindings,
@@ -25,11 +26,14 @@ import {
 export type GrantedMailbox = {
   accountId: string
   address: string
+  canCompose?: boolean
+  canSend?: boolean
   /** The grant row for this consent version; stable while the grant is live. */
   grantId: string
   label: string
   scope: 'personal' | 'shared'
   source: MailboxSourceKind
+  status?: 'active' | 'needs_reauthorization' | 'disabled'
 }
 
 type GrantRow = {
@@ -53,7 +57,7 @@ const grantSelect = {
 } as const
 
 const sourceIdOf = (grant: Pick<GrantRow, 'commsConnectionId' | 'mailboxConnectionId' | 'source'>): string | null =>
-  grant.source === 'gmail' ? grant.commsConnectionId : grant.mailboxConnectionId
+  grant.source === 'gmail' || grant.source === 'microsoft' ? grant.commsConnectionId : grant.mailboxConnectionId
 
 /** Whether a grant still names exactly this live source, as captured. */
 const bindsTo = (grant: GrantRow, binding: MailboxSourceBinding | undefined): binding is MailboxSourceBinding =>
@@ -81,8 +85,17 @@ const liveGrants = async (
   return grants.flatMap((grant) => {
     const binding = live.get(`${grant.source}:${sourceIdOf(grant)}`)
     if (!bindsTo(grant, binding)) return []
-    return [{ accountId: binding.accountId, address: binding.address, grantId: grant.id, label: binding.label,
-      scope: binding.scope, source: binding.source }]
+    return [{
+      accountId: binding.accountId,
+      address: binding.address,
+      ...(binding.canCompose !== undefined ? { canCompose: binding.canCompose } : {}),
+      ...(binding.canSend !== undefined ? { canSend: binding.canSend } : {}),
+      grantId: grant.id,
+      label: binding.label,
+      scope: binding.scope,
+      source: binding.source,
+      ...(binding.status !== undefined ? { status: binding.status } : {}),
+    }]
   })
 }
 
@@ -113,7 +126,8 @@ export const listGrantedMailboxes = async (
       userId: mailActor.userId,
     },
   })
-  if (!credential?.scopes.includes('mail_read') || (!credential.allTeams && !credentialReaches(credential, mailActor.teamId))) return []
+  if (!hasAnyMailAccessScope(credential?.scopes ?? [])
+    || (!credential!.allTeams && !credentialReaches(credential!, mailActor.teamId))) return []
   return liveGrants(prisma, { actor: mailActor, credentialId, teamId: mailActor.teamId })
 }
 
@@ -135,9 +149,10 @@ export const listCredentialMailboxesForOwner = async (
   })
   if (!credential) return null
   if (!mailActor || credential.revokedAt || credential.expiresAt.getTime() <= Date.now()
-    || !credential.scopes.includes('mail_read') || (!credential.allTeams && !credentialReaches(credential, mailActor.teamId))) return []
+    || !hasAnyMailAccessScope(credential.scopes)
+    || (!credential.allTeams && !credentialReaches(credential, mailActor.teamId))) return []
   return (await liveGrants(prisma, { actor: mailActor, credentialId, teamId: mailActor.teamId }))
-    .map(({ grantId: _grantId, ...mailbox }) => mailbox)
+    .map(({ accountId, address, label, scope, source }) => ({ accountId, address, label, scope, source }))
 }
 
 /**
@@ -151,7 +166,7 @@ export const mintMailboxGrants = async (
   tx: Prisma.TransactionClient,
   input: { credentialId: string; requestId: string; scopes: readonly AgentAccessScope[]; teamIds: readonly string[] },
 ): Promise<number> => {
-  if (!input.scopes.includes('mail_read') || input.teamIds.length === 0) return 0
+  if (!hasAnyMailAccessScope(input.scopes) || input.teamIds.length === 0) return 0
   const staged = await tx.agentAuthorizationMailbox.findMany({
     select: { ...grantSelect, teamId: true },
     where: { requestId: input.requestId, teamId: { in: [...input.teamIds] } },
@@ -165,18 +180,20 @@ export const mintMailboxGrants = async (
       where: { id: { in: mailboxIds } },
     }),
     commsIds.length === 0 ? [] : tx.commsConnection.findMany({
-      select: { authorizationRevision: true, id: true, ownerUserId: true, providerAccountId: true, status: true,
-        teamId: true },
+      select: { authorizationRevision: true, id: true, ownerUserId: true, provider: true,
+        providerAccountId: true, status: true, teamId: true },
       where: { id: { in: commsIds } },
     }),
   ])
   const mailboxRows = new Map(mailboxes.map((row) => [row.id, row]))
   const commsRows = new Map(comms.map((row) => [row.id, row]))
   const current = staged.filter((row) => {
-    if (row.source === 'gmail') {
+    if (row.source === 'gmail' || row.source === 'microsoft') {
+      const expectedProvider = row.source === 'gmail' ? 'google' : 'microsoft'
       const source = row.commsConnectionId ? commsRows.get(row.commsConnectionId) : undefined
-      return source !== undefined && source.status === 'active' && source.teamId === row.teamId
-        && source.authorizationRevision === row.sourceRevision && source.ownerUserId === row.ownerUserId
+      return source !== undefined && source.provider === expectedProvider && source.status === 'active'
+        && source.teamId === row.teamId && source.authorizationRevision === row.sourceRevision
+        && source.ownerUserId === row.ownerUserId
         && source.providerAccountId !== null && source.providerAccountId === row.providerAccountId
     }
     const source = row.mailboxConnectionId ? mailboxRows.get(row.mailboxConnectionId) : undefined

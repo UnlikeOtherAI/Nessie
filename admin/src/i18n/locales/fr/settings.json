@@ -863,7 +863,11 @@
       "calendarRead": "Lire le calendrier",
       "calendarWrite": "Modifier votre calendrier",
       "financeRead": "Lire les Finances",
-      "financeWrite": "Préparer les écritures financières"
+      "financeWrite": "Préparer les écritures financières",
+      "mailWrite": "Organiser et rédiger les e-mails",
+      "mailSend": "Envoyer des e-mails",
+      "channelsRead": "Lire Canaux · Boîte de réception",
+      "channelsWrite": "Répondre dans Canaux · Boîte de réception"
     },
     "pair": "Associer un agent",
     "title": "Agents associés",
@@ -946,7 +950,7 @@
       },
       "mail_read": {
         "label": "Lire les boîtes mail choisies",
-        "detail": "Rechercher et lire les boîtes mail que vous cochez ci-dessous, en direct depuis Gmail ou votre serveur de messagerie, sans vous le demander à chaque fois. Il ne peut ni envoyer, ni supprimer, ni marquer un e-mail comme lu."
+        "detail": "Rechercher et lire fils, pièces jointes et dossiers dans les boîtes cochées ci-dessous, en direct sur Gmail, Microsoft 365 et votre serveur mail, et envoyer des pièces jointes vers Documents ou Finances. Sans droit d’écriture, aucun e-mail n’est modifié ni envoyé."
       },
       "website_tools": {
         "label": "Utiliser les outils des sites web",
@@ -983,6 +987,22 @@
       "finance_write": {
         "label": "Préparer les écritures financières",
         "detail": "Enregistrer en votre nom des reçus, des fournisseurs, des catégories, des écritures planifiées, des rapprochements, des réglages et exports de rapports et des brouillons de facture. Vous seul comptabilisez l’argent, clôturez les relevés, émettez les factures et avoirs et les envoyez."
+      },
+      "mail_write": {
+        "label": "Organiser et rédiger des brouillons",
+        "detail": "Marquer des fils comme lus ou non lus, signaler, archiver, déplacer, libeller, mettre à la corbeille et préparer des brouillons Gmail ou Microsoft 365 sur les boîtes choisies. N’envoie pas d’e-mail."
+      },
+      "mail_send": {
+        "label": "Envoyer des e-mails avec annulation",
+        "detail": "Mettre en file les e-mails sortants depuis les boîtes cochées ci-dessous via le délai d’annulation de 15 secondes de Nessie sur Gmail, Microsoft 365 et SMTP."
+      },
+      "channels_read": {
+        "label": "Lire Canaux › Boîte de réception",
+        "detail": "Lire les messages non lus, fils suivis, canaux d’équipe et messages directs accessibles dans l’équipe sélectionnée."
+      },
+      "channels_write": {
+        "label": "Publier et marquer lu dans Canaux › Boîte de réception",
+        "detail": "Envoyer des réponses dans les canaux, fils et messages directs autorisés, et marquer les éléments de Canaux › Boîte de réception comme lus."
       }
     },
     "revokedAt": "révoqué le {{date}}",
@@ -1031,12 +1051,18 @@
       "credentialTitle": "Boîtes mail qu’il peut lire dans {{team}}",
       "credentialNone": "Il ne peut lire aucune boîte mail dans {{team}}.",
       "credentialEnded": "Cette connexion a pris fin, il ne peut donc lire aucune boîte mail.",
-      "credentialChange": "Pour changer ces boîtes mail, révoquez cette connexion ci-dessous et connectez de nouveau l’application. Les boîtes mail connectées plus tard ne sont jamais ajoutées."
+      "credentialChange": "Pour changer ces boîtes mail, révoquez cette connexion ci-dessous et connectez de nouveau l’application. Les boîtes mail connectées plus tard ne sont jamais ajoutées.",
+      "providers": {
+        "gmail": "Gmail",
+        "microsoft": "Microsoft 365",
+        "mailbox": "IMAP / SMTP"
+      }
     },
     "mailDoorway": {
       "title": "Interrogez une application d’IA sur vos e-mails",
       "mailbox": "Claude, ChatGPT ou Codex peuvent rechercher dans les boîtes mail que vous choisissez en les connectant à Nessie. Ajouter une boîte mail ici ne donne accès à aucune application.",
-      "channel": "Une application d’IA connectée à Nessie lit les conversations de ce canal avec l’autorisation Lire Clients, et seulement ce que Clients a reçu. Elle ne peut pas lire la boîte mail elle-même."
+      "channel": "Une application d’IA connectée à Nessie lit les conversations de ce canal avec l’autorisation Lire Clients, et seulement ce que Clients a reçu. Elle ne peut pas lire la boîte mail elle-même.",
+      "inbox": "Claude, ChatGPT ou Codex peuvent rechercher dans vos boîtes Gmail, Microsoft 365 et IMAP sélectionnées et lire ou répondre dans Canaux › Boîte de réception selon les autorisations choisies lors de la connexion à Nessie. Ajouter un compte ici ne donne aucun accès."
     }
   },
   "settingsGate": {

@@ -863,7 +863,11 @@
       "calendarRead": "Leggere il calendario",
       "calendarWrite": "Modificare il tuo calendario",
       "financeRead": "Leggere le Finanze",
-      "financeWrite": "Preparare registrazioni finanziarie"
+      "financeWrite": "Preparare registrazioni finanziarie",
+      "mailWrite": "Organizzare e preparare bozze",
+      "mailSend": "Inviare posta",
+      "channelsRead": "Leggere Canali · Posta in arrivo",
+      "channelsWrite": "Rispondere in Canali · Posta in arrivo"
     },
     "pair": "Associa un agente",
     "title": "Agenti associati",
@@ -946,7 +950,7 @@
       },
       "mail_read": {
         "label": "Leggere le caselle scelte",
-        "detail": "Cercare e leggere le caselle di posta che spunti qui sotto, direttamente da Gmail o dal tuo server di posta, senza chiedertelo ogni volta. Non può inviare, eliminare o segnare come letta la posta."
+        "detail": "Cercare e leggere conversazioni, allegati e cartelle nelle caselle spuntate qui sotto, direttamente da Gmail, Microsoft 365 e dal tuo server di posta, e salvare allegati in Documenti o Finanze. Senza permessi di scrittura non modifica né invia posta."
       },
       "website_tools": {
         "label": "Usare gli strumenti dei siti web",
@@ -983,6 +987,22 @@
       "finance_write": {
         "label": "Preparare registrazioni finanziarie",
         "detail": "Salvare a tuo nome ricevute, fornitori, categorie, movimenti pianificati, abbinamenti, impostazioni ed esportazioni dei report e bozze di fattura. Registrare denaro, chiudere gli estratti conto, emettere fatture e note di credito e inviarle resta a te."
+      },
+      "mail_write": {
+        "label": "Organizzare la posta e preparare bozze",
+        "detail": "Segnare conversazioni come lette o non lette, contrassegnare, archiviare, spostare nel cestino o in cartelle e preparare bozze Gmail o Microsoft 365 sulle caselle scelte. Non invia posta."
+      },
+      "mail_send": {
+        "label": "Inviare posta con annullamento",
+        "detail": "Mettere in coda le e-mail in uscita dalle caselle spuntate qui sotto tramite l’attesa di 15 secondi per annullare di Nessie su Gmail, Microsoft 365 e SMTP."
+      },
+      "channels_read": {
+        "label": "Leggere Canali › Posta in arrivo",
+        "detail": "Leggere messaggi non letti, conversazioni seguite, canali del team e messaggi diretti accessibili nel team selezionato."
+      },
+      "channels_write": {
+        "label": "Scrivere e segnare letto in Canali › Posta in arrivo",
+        "detail": "Inviare risposte in canali, conversazioni e messaggi diretti autorizzati e segnare come letti gli elementi di Canali › Posta in arrivo."
       }
     },
     "revokedAt": "revocato il {{date}}",
@@ -1031,12 +1051,18 @@
       "credentialTitle": "Caselle che può leggere in {{team}}",
       "credentialNone": "Non può leggere nessuna casella in {{team}}.",
       "credentialEnded": "Questa connessione è terminata, quindi non può leggere nessuna casella.",
-      "credentialChange": "Per cambiare queste caselle, revoca la connessione qui sotto e collega di nuovo l’app. Le caselle collegate in seguito non vengono mai aggiunte."
+      "credentialChange": "Per cambiare queste caselle, revoca la connessione qui sotto e collega di nuovo l’app. Le caselle collegate in seguito non vengono mai aggiunte.",
+      "providers": {
+        "gmail": "Gmail",
+        "microsoft": "Microsoft 365",
+        "mailbox": "IMAP / SMTP"
+      }
     },
     "mailDoorway": {
       "title": "Chiedi a un’app di IA della tua posta",
       "mailbox": "Claude, ChatGPT o Codex possono cercare nelle caselle che scegli quando li colleghi a Nessie. Aggiungere qui una casella non dà accesso a nessuna app.",
-      "channel": "Un’app di IA collegata a Nessie legge le conversazioni di questo canale con il permesso Leggere Clienti, e solo ciò che Clienti ha ricevuto. Non può leggere la casella stessa."
+      "channel": "Un’app di IA collegata a Nessie legge le conversazioni di questo canale con il permesso Leggere Clienti, e solo ciò che Clienti ha ricevuto. Non può leggere la casella stessa.",
+      "inbox": "Claude, ChatGPT o Codex possono cercare nelle caselle Gmail, Microsoft 365 e IMAP scelte e leggere o rispondere in Canali › Posta in arrivo secondo i permessi concessi collegandosi a Nessie. Aggiungere un account qui non concede accesso ad alcuna app."
     }
   },
   "settingsGate": {

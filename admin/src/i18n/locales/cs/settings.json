@@ -863,7 +863,11 @@
       "calendarRead": "Čtení kalendáře",
       "calendarWrite": "Změny vašeho kalendáře",
       "financeRead": "Čtení Financí",
-      "financeWrite": "Příprava finančních záznamů"
+      "financeWrite": "Příprava finančních záznamů",
+      "mailWrite": "Uspořádat a navrhovat poštu",
+      "mailSend": "Odesílat poštu",
+      "channelsRead": "Číst Kanály · Doručené",
+      "channelsWrite": "Odpovídat a označovat Kanály · Doručené"
     },
     "pair": "Spárovat agenta",
     "title": "Spárovaní agenti",
@@ -946,7 +950,7 @@
       },
       "mail_read": {
         "label": "Číst vybrané schránky",
-        "detail": "Prohledávat a číst schránky, které níže zaškrtnete, přímo z Gmailu nebo vašeho poštovního serveru, aniž by se vás pokaždé ptal. Nemůže posílat ani mazat poštu, ani ji označovat jako přečtenou."
+        "detail": "Prohledávat a číst vlákna, přílohy a složky ve schránkách, které níže zaškrtnete, živě z Gmailu, Microsoft 365 i vašeho poštovního serveru, a ukládat přílohy do Dokumentů nebo Financí. Bez oprávnění k zápisu nemůže poštu měnit ani odesílat."
       },
       "website_tools": {
         "label": "Používat nástroje webů",
@@ -983,6 +987,22 @@
       "finance_write": {
         "label": "Připravovat finanční záznamy",
         "detail": "Ukládat vaším jménem účtenky, dodavatele, kategorie, naplánované položky, párování, nastavení a exporty přehledů a koncepty faktur. Zápis peněz, schválení výpisů, vystavení faktur a dobropisů i jejich odeslání zůstává na vás."
+      },
+      "mail_write": {
+        "label": "Uspořádat a navrhovat poštu",
+        "detail": "Označovat vlákna jako přečtená či nepřečtená, přidávat příznaky, archivovat, přesouvat do složek či koše a připravovat koncepty v Gmailu a Microsoft 365 pro vybrané schránky. Nemůže poštu odesílat."
+      },
+      "mail_send": {
+        "label": "Odesílat poštu se zrušením odeslání",
+        "detail": "Odesílat e-maily z níže zaškrtnutých schránek přes 15sekundové pozdržení pro vrácení zpět v Gmailu, Microsoft 365 i přes SMTP."
+      },
+      "channels_read": {
+        "label": "Číst Kanály › Doručené",
+        "detail": "Číst nepřečtené zprávy, sledovaná vlákna, týmové kanály a přímé zprávy, ke kterým máte ve zvoleném týmu přístup."
+      },
+      "channels_write": {
+        "label": "Psát a označovat v Kanálech › Doručené",
+        "detail": "Odesílat odpovědi v přístupných kanálech, vláknech a přímých zprávách a označovat položky v Kanálech › Doručené jako přečtené."
       }
     },
     "revokedAt": "odvoláno {{date}}",
@@ -1031,12 +1051,18 @@
       "credentialTitle": "Schránky, které může číst v týmu {{team}}",
       "credentialNone": "V týmu {{team}} nemůže číst žádnou schránku.",
       "credentialEnded": "Toto připojení skončilo, takže nemůže číst žádnou schránku.",
-      "credentialChange": "Chcete-li schránky změnit, níže připojení odvolejte a aplikaci připojte znovu. Schránky připojené později se nikdy nepřidají."
+      "credentialChange": "Chcete-li schránky změnit, níže připojení odvolejte a aplikaci připojte znovu. Schránky připojené později se nikdy nepřidají.",
+      "providers": {
+        "gmail": "Gmail",
+        "microsoft": "Microsoft 365",
+        "mailbox": "IMAP / SMTP"
+      }
     },
     "mailDoorway": {
       "title": "Zeptejte se AI aplikace na svou poštu",
       "mailbox": "Claude, ChatGPT nebo Codex mohou prohledávat schránky, které vyberete při jejich připojení k Nessie. Přidáním schránky sem žádná aplikace přístup nezíská.",
-      "channel": "AI aplikace připojená k Nessie čte konverzace tohoto kanálu s oprávněním Číst Klienty, a jen to, co Klienti přijali. Samotnou schránku číst nemůže."
+      "channel": "AI aplikace připojená k Nessie čte konverzace tohoto kanálu s oprávněním Číst Klienty, a jen to, co Klienti přijali. Samotnou schránku číst nemůže.",
+      "inbox": "Claude, ChatGPT nebo Codex mohou prohledávat vybrané schránky Gmail, Microsoft 365 a IMAP a číst či odpovídat v Kanálech › Doručené podle oprávnění zvolených při připojení k Nessie. Přidáním účtu sem aplikace přístup nezíská."
     }
   },
   "settingsGate": {

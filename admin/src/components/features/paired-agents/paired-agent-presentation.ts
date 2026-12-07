@@ -18,6 +18,10 @@ export const SCOPE_ORDER: AgentAccessScope[] = [
   'clients_write',
   'clients_send',
   'mail_read',
+  'mail_write',
+  'mail_send',
+  'channels_read',
+  'channels_write',
   'website_tools',
   'coding_sessions_read',
   'coding_sessions_execute',
@@ -28,6 +32,19 @@ export const SCOPE_ORDER: AgentAccessScope[] = [
   'finance_read',
   'finance_write',
 ]
+
+export const MAIL_SCOPES: readonly AgentAccessScope[] = ['mail_read', 'mail_write', 'mail_send']
+export const hasMailScope = (scopes: readonly AgentAccessScope[]): boolean =>
+  scopes.some((scope) => MAIL_SCOPES.includes(scope))
+
+export const mailboxProviderLabel = (
+  source: 'gmail' | 'mailbox' | 'microsoft',
+  t: TFunction<'settings'>,
+): string => {
+  if (source === 'gmail') return t('pairedAgents.mail.providers.gmail')
+  if (source === 'microsoft') return t('pairedAgents.mail.providers.microsoft')
+  return t('pairedAgents.mail.providers.mailbox')
+}
 
 /** Finance is a platform superuser's pilot: only they are offered its permissions. */
 export const FINANCE_SCOPES: readonly AgentAccessScope[] = ['finance_read', 'finance_write']
@@ -102,7 +119,14 @@ export const describeScopes = (
       ? t('pairedAgents.scopeSummary.clientsRead')
       : null
   const send = scopes.includes('clients_send') ? t('pairedAgents.scopeSummary.clientsSend') : null
-  const mail = scopes.includes('mail_read') ? t('pairedAgents.scopeSummary.mailRead') : null
+  const mailRead = scopes.includes('mail_read') ? t('pairedAgents.scopeSummary.mailRead') : null
+  const mailWrite = scopes.includes('mail_write') ? t('pairedAgents.scopeSummary.mailWrite') : null
+  const mailSend = scopes.includes('mail_send') ? t('pairedAgents.scopeSummary.mailSend') : null
+  const channels = scopes.includes('channels_write')
+    ? t('pairedAgents.scopeSummary.channelsWrite')
+    : scopes.includes('channels_read')
+      ? t('pairedAgents.scopeSummary.channelsRead')
+      : null
   const website = scopes.includes('website_tools') ? t('pairedAgents.scopeSummary.websiteTools') : null
   const codingRead = scopes.includes('coding_sessions_read') ? t('pairedAgents.scopeSummary.codingSessionsRead') : null
   const codingExecute = scopes.includes('coding_sessions_execute') ? t('pairedAgents.scopeSummary.codingSessionsExecute') : null
@@ -122,7 +146,8 @@ export const describeScopes = (
       ? t('pairedAgents.scopeSummary.financeRead')
       : null
   const labels = [
-    boards, documents, clients, send, mail, website, codingRead, codingExecute, agents, calendar, finance,
+    boards, documents, clients, send, mailRead, mailWrite, mailSend, channels,
+    website, codingRead, codingExecute, agents, calendar, finance,
   ]
     .filter((part): part is string => part !== null)
   return labels.length === 0

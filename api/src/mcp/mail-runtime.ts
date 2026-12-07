@@ -7,10 +7,19 @@ import { resolveTeamAppUrl } from '../services/team-app-address.js'
 import { resolveAdminOrigin } from '../lib/public-admin-origin.js'
 import { MailReadBusy } from './mail-results.js'
 import { withinMailDeadline } from './mail-deadline.js'
+import {
+  createMailRuntimeActions,
+  type McpMailComposePayload,
+  type McpMailRuntimeActions,
+  type McpMailSendInput,
+  type McpMailUploadInput,
+} from './mail-runtime-actions.js'
 
-export type { GrantedMailbox }
+export type {
+  GrantedMailbox, McpMailComposePayload, McpMailRuntimeActions, McpMailSendInput, McpMailUploadInput,
+}
 type MailReadMetric = {
-  operation: 'list' | 'search' | 'read'
+  operation: 'list' | 'search' | 'read' | 'write' | 'delete' | 'send'
   outcome: 'returned' | 'refused' | 'limited'
   durationMs: number
 }
@@ -40,8 +49,18 @@ export const createMailRuntime = (deps: RouteDeps, observe: (metric: MailReadMet
     const actor = { organizationId, teamId, userId: context.actor.actorId,
       uoaTeamRoles: context.actionContext.uoaTeamRoles }
     const readDeps = (signal: AbortSignal) => ({
-      encryptionSecret: deps.encryptionKeyRing, threadTokenSecret: deps.authSecret, externalMailRead: { signal },
+      encryptionSecret: deps.encryptionKeyRing,
+      threadTokenSecret: deps.authSecret,
+      externalMailRead: { signal, allowFolders: true },
     })
+    const resolveUrl = async (path: string): Promise<string | undefined> => {
+      const externalTeam = context.actionContext.uoaIdentity?.teamId
+      const base = externalTeam && deps.teamHostBaseDomain
+        ? await resolveTeamAppUrl(deps, externalTeam).catch(() => null)
+        : resolveAdminOrigin(deps.config)
+      return base ? base.replace(/\/$/, '') + path : undefined
+    }
+    const actions = createMailRuntimeActions(deps, context, actor, readDeps, resolveUrl)
     const deadline = AbortSignal.any([disconnected, AbortSignal.timeout(36_000)])
     // Leave time to recheck admission and release successful groups after a slow search.
     const providerDeadline = AbortSignal.any([deadline, AbortSignal.timeout(30_000)])
@@ -52,14 +71,16 @@ export const createMailRuntime = (deps: RouteDeps, observe: (metric: MailReadMet
         const hit = await limiter.check('mcp.mail.read', { max: 60, windowMs: 60_000 }, credentialId)
         return !hit.limited && hit.count > 0
       },
-      grants: () => listGrantedMailboxes(deps.prisma, context),
-      async threadUrl(path: string) {
-        const externalTeam = context.actionContext.uoaIdentity?.teamId
-        const base = externalTeam && deps.teamHostBaseDomain
-          ? await resolveTeamAppUrl(deps, externalTeam).catch(() => null)
-          : resolveAdminOrigin(deps.config)
-        return base ? base.replace(/\/$/, '') + path : undefined
+      async writeAllowed() {
+        const hit = await limiter.check('mcp.mail.write', { max: 40, windowMs: 60_000 }, credentialId)
+        return !hit.limited && hit.count > 0
       },
+      async sendAllowed() {
+        const hit = await limiter.check('mcp.mail.send', { max: 20, windowMs: 60_000 }, credentialId)
+        return !hit.limited && hit.count > 0
+      },
+      grants: () => listGrantedMailboxes(deps.prisma, context),
+      threadUrl: resolveUrl,
       async releaseGrants() {
         deadline.throwIfAborted()
         const current = await renew()
@@ -67,14 +88,23 @@ export const createMailRuntime = (deps: RouteDeps, observe: (metric: MailReadMet
       },
       run: <T>(mailbox: GrantedMailbox, work: (signal: AbortSignal) => Promise<T>) =>
         occupy(mailbox, AbortSignal.any([providerDeadline, AbortSignal.timeout(18_000)]), work),
-      page: (account: GrantedMailbox, input: Omit<Parameters<typeof listConnectedMailThreads>[2], 'accountId' | 'source'>,
-        signal: AbortSignal) => listConnectedMailThreads(deps.prisma, actor,
-          { ...input, source: account.source, accountId: account.accountId }, readDeps(signal)),
+      page: (
+        account: GrantedMailbox,
+        input: Omit<Parameters<typeof listConnectedMailThreads>[2], 'accountId' | 'source'>,
+        signal: AbortSignal,
+      ) => listConnectedMailThreads(deps.prisma, actor,
+        { ...input, source: account.source, accountId: account.accountId }, readDeps(signal)),
       thread: (account: GrantedMailbox, input: { folder?: string; threadId: string }, signal: AbortSignal) =>
         readConnectedMailConversation(deps.prisma, actor,
           { ...input, source: account.source, accountId: account.accountId }, readDeps(signal)),
+      folders: actions.folders,
+      attachment: actions.attachment,
+      actions,
     }
   }
 }
 
-export type McpMailRuntime = NonNullable<ReturnType<ReturnType<typeof createMailRuntime>>>
+type FullMcpMailRuntime = NonNullable<ReturnType<ReturnType<typeof createMailRuntime>>>
+type OptionalMailKeys = 'writeAllowed' | 'sendAllowed' | 'folders' | 'attachment' | 'actions'
+export type McpMailRuntime =
+  Omit<FullMcpMailRuntime, OptionalMailKeys> & Partial<Pick<FullMcpMailRuntime, OptionalMailKeys>>

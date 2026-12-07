@@ -863,7 +863,11 @@
       "calendarRead": "Leer el calendario",
       "calendarWrite": "Cambiar tu calendario",
       "financeRead": "Leer Finanzas",
-      "financeWrite": "Preparar registros financieros"
+      "financeWrite": "Preparar registros financieros",
+      "mailWrite": "Organizar y redactar correo",
+      "mailSend": "Enviar correo",
+      "channelsRead": "Leer Canales · Bandeja de entrada",
+      "channelsWrite": "Responder en Canales · Bandeja de entrada"
     },
     "pair": "Vincular un agente",
     "title": "Agentes vinculados",
@@ -946,7 +950,7 @@
       },
       "mail_read": {
         "label": "Leer los buzones elegidos",
-        "detail": "Buscar y leer los buzones que marques abajo, directamente desde Gmail o tu servidor de correo, sin preguntarte cada vez. No puede enviar, borrar ni marcar correo como leído."
+        "detail": "Buscar y leer hilos, adjuntos y carpetas en los buzones que marques abajo, en directo desde Gmail, Microsoft 365 y tu servidor de correo, y llevar adjuntos a Documentos o Finanzas. Sin permisos de escritura no puede modificar ni enviar correo."
       },
       "website_tools": {
         "label": "Usar herramientas de sitios web",
@@ -983,6 +987,22 @@
       "finance_write": {
         "label": "Preparar registros financieros",
         "detail": "Guardar en tu nombre recibos, proveedores, categorías, movimientos programados, conciliaciones, ajustes y exportaciones de informes y borradores de factura. Registrar dinero, cerrar extractos, emitir facturas y abonos y enviarlos sigue siendo cosa tuya."
+      },
+      "mail_write": {
+        "label": "Organizar correo y redactar borradores",
+        "detail": "Marcar hilos como leídos o no leídos, destacar, archivar, mover, etiquetar o enviar a la papelera y preparar borradores en Gmail o Microsoft 365 para los buzones elegidos. No envía correo."
+      },
+      "mail_send": {
+        "label": "Enviar correo con espera para deshacer",
+        "detail": "Poner en cola correos salientes desde los buzones que marques abajo mediante la espera de 15 segundos para deshacer de Nessie en Gmail, Microsoft 365 y SMTP."
+      },
+      "channels_read": {
+        "label": "Leer Canales › Bandeja de entrada",
+        "detail": "Leer mensajes sin leer, hilos seguidos, canales del equipo y mensajes directos a los que tengas acceso en el equipo seleccionado."
+      },
+      "channels_write": {
+        "label": "Publicar y marcar leído en Canales › Bandeja de entrada",
+        "detail": "Enviar respuestas en canales, hilos y mensajes directos autorizados, y marcar elementos de Canales › Bandeja de entrada como leídos."
       }
     },
     "revokedAt": "revocado el {{date}}",
@@ -1031,12 +1051,18 @@
       "credentialTitle": "Buzones que puede leer en {{team}}",
       "credentialNone": "No puede leer ningún buzón en {{team}}.",
       "credentialEnded": "Esta conexión ha terminado, así que no puede leer ningún buzón.",
-      "credentialChange": "Para cambiar estos buzones, revoca la conexión abajo y vuelve a conectar la app. Los buzones que conectes después nunca se añaden."
+      "credentialChange": "Para cambiar estos buzones, revoca la conexión abajo y vuelve a conectar la app. Los buzones que conectes después nunca se añaden.",
+      "providers": {
+        "gmail": "Gmail",
+        "microsoft": "Microsoft 365",
+        "mailbox": "IMAP / SMTP"
+      }
     },
     "mailDoorway": {
       "title": "Pregunta a una app de IA por tu correo",
       "mailbox": "Claude, ChatGPT o Codex pueden buscar en los buzones que elijas al conectarlos a Nessie. Añadir aquí un buzón no da acceso a ninguna app.",
-      "channel": "Una app de IA conectada a Nessie lee las conversaciones de este canal con el permiso Leer Clientes, y solo lo que Clientes ha recibido. No puede leer el buzón en sí."
+      "channel": "Una app de IA conectada a Nessie lee las conversaciones de este canal con el permiso Leer Clientes, y solo lo que Clientes ha recibido. No puede leer el buzón en sí.",
+      "inbox": "Claude, ChatGPT o Codex pueden buscar en los buzones de Gmail, Microsoft 365 e IMAP que elijas y leer o responder en Canales › Bandeja de entrada según los permisos otorgados al conectar con Nessie. Añadir una cuenta aquí no concede acceso a ninguna app."
     }
   },
   "settingsGate": {

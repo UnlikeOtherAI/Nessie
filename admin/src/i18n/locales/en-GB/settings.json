@@ -863,7 +863,11 @@
       "calendarRead": "Read the calendar",
       "calendarWrite": "Change your calendar",
       "financeRead": "Read Finance",
-      "financeWrite": "Prepare Finance records"
+      "financeWrite": "Prepare Finance records",
+      "mailWrite": "Organise and draft mail",
+      "mailSend": "Send mail",
+      "channelsRead": "Read Channels · Inbox",
+      "channelsWrite": "Reply and mark Channels · Inbox read"
     },
     "pair": "Pair an agent",
     "title": "Paired agents",
@@ -946,7 +950,7 @@
       },
       "mail_read": {
         "label": "Read selected mailboxes",
-        "detail": "Search and read the mailboxes you tick below, live from Gmail or your mail server, without asking you each time. It cannot send, delete or mark mail as read."
+        "detail": "Search and read threads, attachments, and folders on the mailboxes you tick below, live across Gmail, Microsoft 365, and your mail server, and bridge attachments to Documents or Finance with your permission. Never sends or modifies mail without write permissions."
       },
       "website_tools": {
         "label": "Use website tools",
@@ -983,6 +987,22 @@
       "finance_write": {
         "label": "Prepare Finance records",
         "detail": "Save receipts, suppliers, categories, scheduled entries, matches, report settings and exports, and invoice drafts as you. You still record money, sign off statements, issue invoices and credits and send them yourself."
+      },
+      "mail_write": {
+        "label": "Organise and draft mail",
+        "detail": "Mark threads read or unread, flag, archive, move, label, or move to bin, and prepare rich Gmail or Microsoft 365 drafts on the mailboxes you tick below. Cannot send mail."
+      },
+      "mail_send": {
+        "label": "Send mail with Undo Send",
+        "detail": "Queue outgoing emails from the mailboxes you tick below through Nessie’s 15-second Undo Send hold across Gmail, Microsoft 365, and SMTP."
+      },
+      "channels_read": {
+        "label": "Read Channels › Inbox",
+        "detail": "Read unread counts, followed threads, team channels, and direct messages you can access in the selected team."
+      },
+      "channels_write": {
+        "label": "Post and mark read in Channels › Inbox",
+        "detail": "Send replies in entitled team channels, threads, and direct messages, and mark Channels › Inbox items as read."
       }
     },
     "revokedAt": "revoked {{date}}",
@@ -1031,12 +1051,18 @@
       "credentialTitle": "Mailboxes it can read in {{team}}",
       "credentialNone": "It can’t read any mailbox in {{team}}.",
       "credentialEnded": "This connection has ended, so it can’t read any mailbox.",
-      "credentialChange": "To change these mailboxes, revoke this connection below and connect the app again. Mailboxes you connect later are never added."
+      "credentialChange": "To change these mailboxes, revoke this connection below and connect the app again. Mailboxes you connect later are never added.",
+      "providers": {
+        "gmail": "Gmail",
+        "microsoft": "Microsoft 365",
+        "mailbox": "IMAP / SMTP"
+      }
     },
     "mailDoorway": {
       "title": "Ask an AI app about your mail",
       "mailbox": "Claude, ChatGPT or Codex can search the mailboxes you choose when you connect one of them to Nessie. Adding a mailbox here gives no app access.",
-      "channel": "An AI app connected to Nessie reads this channel’s conversations with the Read Clients permission, and only what Clients has received. It can’t read the inbox itself."
+      "channel": "An AI app connected to Nessie reads this channel’s conversations with the Read Clients permission, and only what Clients has received. It can’t read the inbox itself.",
+      "inbox": "Claude, ChatGPT, or Codex can search your selected Gmail, Microsoft 365, and IMAP mailboxes and read or reply in Channels › Inbox using the permissions you choose when connecting to Nessie. Adding an account here gives no app access."
     }
   },
   "settingsGate": {

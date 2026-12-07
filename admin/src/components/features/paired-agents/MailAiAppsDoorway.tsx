@@ -28,10 +28,15 @@ export const useOpenPrograms = () => {
  * (docs/standards/setup-flows.md): connecting is the app's own sign-in, and
  * adding a mailbox grants nothing.
  */
-export const MailAiAppsDoorway = ({ kind }: { kind: 'mailbox' | 'channel' }) => {
+export const MailAiAppsDoorway = ({ kind = 'inbox' }: { kind?: 'mailbox' | 'channel' | 'inbox' }) => {
   const { t } = useTranslation('settings')
   const { t: shell } = useTranslation('shell')
   const settingsPath = usePersonalSettingsPath()
+  const messageKey = kind === 'mailbox'
+    ? 'pairedAgents.mailDoorway.mailbox'
+    : kind === 'channel'
+      ? 'pairedAgents.mailDoorway.channel'
+      : 'pairedAgents.mailDoorway.inbox'
   return (
     <SetupDoorway
       guide={{ href: AI_APPS_GUIDE_URL }}
@@ -43,7 +48,7 @@ export const MailAiAppsDoorway = ({ kind }: { kind: 'mailbox' | 'channel' }) => 
       testId={`mail-ai-apps-doorway-${kind}`}
       title={t('pairedAgents.mailDoorway.title')}
     >
-      {t(kind === 'mailbox' ? 'pairedAgents.mailDoorway.mailbox' : 'pairedAgents.mailDoorway.channel')}
+      {t(messageKey)}
     </SetupDoorway>
   )
 }
