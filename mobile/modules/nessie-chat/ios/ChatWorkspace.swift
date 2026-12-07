@@ -29,7 +29,7 @@ struct ChatWorkspace: View {
         }
         .frame(height: max(0, geometry.size.height - palette.clearance))
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .background(palette.surface.ignoresSafeArea(edges: .bottom))
+        .background { palette.surface.ignoresSafeArea() }
       }
     }
   }

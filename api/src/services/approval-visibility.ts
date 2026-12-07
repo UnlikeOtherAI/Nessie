@@ -13,9 +13,12 @@ import { isAdminActor, type AuthorizedActionContext } from '@nessie/schemas'
 export const approvalVisibilityWhere = (
   actorContext: AuthorizedActionContext,
 ): Prisma.ApprovalRequestWhereInput => {
-  const userId = actorContext.actor.actorId
+  return approvalAudienceWhere(actorContext.actor.actorId, selectedTeamIdOf(actorContext.tenant), isAdminActor(actorContext))
+}
+
+export const approvalAudienceWhere = (userId: string, teamId: string, admin: boolean): Prisma.ApprovalRequestWhereInput => {
   const ordinaryVisibility: Prisma.ApprovalRequestWhereInput =
-    isAdminActor(actorContext)
+    admin
       ? {}
       : {
           OR: [
@@ -34,7 +37,7 @@ export const approvalVisibilityWhere = (
     AND: [
       // The team first, for every arm below and for an owner too: a request
       // raised in another team's channel is not listed or resolvable here.
-      approvalInTeamWhere(selectedTeamIdOf(actorContext.tenant)),
+      approvalInTeamWhere(teamId),
       {
         OR: [
           { requiredApproverUserId: userId },

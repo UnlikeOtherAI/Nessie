@@ -34,8 +34,9 @@ import { chatPreviewEnabled } from './NativeChatPreview'
 import { NativeCreationMenu } from './NativeCreationMenu'
 import { NativeLaunchArtwork } from './NativeLaunchArtwork'
 import { IphoneNativeTabBar } from './IphoneNativeTabBar'
+import { resolveIphoneTabBarTintColors } from '../lib/iphone-tab-bar'
 import { withProjectShortcutPictures } from '../lib/project-shortcuts'
-import type { NativeStackTop } from '../lib/native-stack'
+import { nativeStackTopIsList, type NativeStackTop } from '../lib/native-stack'
 import { NativeScreenBar } from './NativeScreenBar'
 import type { TabDef } from '../lib/tabs'
 
@@ -77,6 +78,7 @@ type Props = PropsWithChildren<{
   dismissCreationMenuVersion: number
   display: NativeShellDisplay
   index: number
+  entryReady?: boolean
   initialLoadPending: boolean
   lastKnownScreen: LastKnownScreen
   nativeActions: ReturnType<typeof createNativeWebviewActions>
@@ -97,6 +99,7 @@ export const NativeShellFrame = ({
   creationOverlayOpen,
   onMore, blurTargetRef, children, currentPath,
   dismissCreationMenuVersion, display, index,
+  entryReady = false,
   initialLoadPending, lastKnownScreen,
   nativeActions, nativeCopy, connectionRecoveryVisible, onIndexChange, onScreenBarTransitionEnd,
   presentation, runScript, screenBarState, navigationTabs, statusInkRevision,
@@ -149,6 +152,9 @@ export const NativeShellFrame = ({
     duoLayout.right, insets.right, showDuoRail ? DUO_TAB_RAIL_WIDTH + 2 * DUO_TAB_RAIL_GAP : 0,
   ) : 0
   const isTabRoot = lastKnownScreen.type === 'root'
+  const dockOverList = nativeStack && nativeStack.top.kind !== 'none'
+    ? nativeStackTopIsList(nativeStack.top)
+    : nativeHome || isTabRoot
   const showNativeScreenBar = !nativeStack && !nativeChatActive && !nativeHome
     && shouldShowNativeScreenBar({ isIpad: IS_IPAD, pastAuthGate })
   // The web owns layout: its shell descriptor is the authoritative split row.
@@ -239,8 +245,9 @@ export const NativeShellFrame = ({
     : isDark(bg)
 
   const barStyle = statusBarStyleForNativeBackdrop(hasNativeStatusBackdrop, nativeStatusBackdropIsDark, statusBarStyle)
+  const launchPending = initialLoadPending && !entryReady && !nativeHome && !stackShowing
   useEffect(() => {
-    if (!chatPreviewEnabled || (initialLoadPending && !nativeHome) || !hasNativeStatusBackdrop) return
+    if (!chatPreviewEnabled || launchPending || !hasNativeStatusBackdrop) return
     // UIKit can restore its default ink when a sheet or navigation controller leaves.
     // RN deduplicates identical StatusBar props, even across that handoff.
     const restore = () => setStatusBarStyle(barStyle, false)
@@ -253,7 +260,7 @@ export const NativeShellFrame = ({
       subscription.remove()
     }
   }, [
-    barStyle, currentPath, hasNativeStatusBackdrop, initialLoadPending, nativeChatActive, nativeHome, statusInkRevision,
+    barStyle, currentPath, hasNativeStatusBackdrop, launchPending, nativeChatActive, statusInkRevision,
     nativeStack?.top.kind, nativeStack?.top.depth,
   ])
 
@@ -323,6 +330,7 @@ export const NativeShellFrame = ({
           navigationState={navigationState}
           onIndexChange={onIndexChange}
           onMore={onMore ?? nativeActions.toggleTabMenu}
+          {...resolveIphoneTabBarTintColors({ dockOverList, ...focusedPresentation })}
         />
       ) : null}
 
@@ -395,7 +403,7 @@ export const NativeShellFrame = ({
         />
       ) : null}
       {!connectionRecoveryVisible && renderNativeSheets(focusedPresentation)}
-      <NativeLaunchArtwork pending={initialLoadPending && !nativeHome} />
+      <NativeLaunchArtwork pending={launchPending} />
     </View>
     </NativeCopyProvider>
   )

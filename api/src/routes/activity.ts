@@ -26,6 +26,7 @@ export const registerActivityRoutes = (app: FastifyInstance, deps: RouteDeps): v
     const teamId = selectedTeamIdOf(actorContext.tenant)
     const wsConnection = realtimeHub.registerWsConnection({
       organizationId: tenantOrganizationId,
+      sessionId: actorContext.actionContext.sessionId ?? undefined,
       teamId,
       uoaIdentity: actorContext.actionContext.uoaIdentity,
       userId,
@@ -55,6 +56,7 @@ export const registerActivityRoutes = (app: FastifyInstance, deps: RouteDeps): v
     resetIdleTimer()
 
     socket.on('message', async (rawMessage: Buffer) => {
+      if (!await realtimeHub.admitsWsSession(wsConnection)) return
       resetIdleTimer()
       let payload: unknown
       try {
@@ -103,6 +105,7 @@ export const registerActivityRoutes = (app: FastifyInstance, deps: RouteDeps): v
         visibility: await createAgentVisibilityScope(reader),
       })
 
+      if (!await realtimeHub.admitsWsSession(wsConnection)) return
       sendJson({
         type: 'subscribed',
         scopes: currentScopes,
