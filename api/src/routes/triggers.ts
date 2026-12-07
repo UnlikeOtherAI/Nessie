@@ -10,6 +10,7 @@ import {
   AgentTriggerRecordSchema,
   CreateAgentTriggerBodySchema,
   FireAgentTriggerBodySchema,
+  IssuedWebhookSecretSchema,
   UpdateAgentTriggerBodySchema,
 } from '../contracts/triggers.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
@@ -25,7 +26,7 @@ import { emitAuditEvent } from '../services/audit.js'
 import { withoutManualStarts } from '../services/manual-start-visibility.js'
 import { checkPolicy } from '../services/policy.js'
 import { dispatchAgentTrigger } from '../services/triggers.js'
-import { mapTriggerRecord } from '../services/trigger-shared.js'
+import { issueWebhookSecret, mapTriggerRecord } from '../services/trigger-shared.js'
 import { triggerOperationScope, triggerOperationWhere } from '../services/trigger-operation-scope.js'
 import { triggerDeliveryHistoryWhere } from '../services/trigger-history.js'
 import { registerTriggerIntakeRoutes } from './trigger-intake.js'
@@ -122,6 +123,41 @@ export const registerTriggerRoutes = (app: FastifyInstance, deps: RouteDeps): vo
           ? { machineAccess: AgentTriggerMachineAccessEffectSchema.parse(updated.machineAccess) }
           : {}),
       })
+    } catch (error) {
+      if (sendWriteRefusal(reply, error)) return reply
+      throw error
+    }
+  })
+
+  app.post('/api/triggers/:triggerId/webhook-secret', async (request, reply) => {
+    const actorContext = requireActorContext(request, reply)
+    if (!actorContext) return reply
+
+    const { triggerId } = request.params as { triggerId: string }
+    try {
+      const admitted = await admitAgentTriggerChange(deps, actorContext, triggerId)
+      const issued = await issueWebhookSecret(prisma, admitted.scope)
+      if (issued.kind === 'missing') {
+        sendApiError(reply, 404, 'TRIGGER_NOT_FOUND', 'Trigger not found')
+        return reply
+      }
+      if (issued.kind === 'unavailable') {
+        sendApiError(reply, 409, 'WEBHOOK_SECRET_UNAVAILABLE', 'This webhook does not use a secret.')
+        return reply
+      }
+      if (issued.kind === 'conflict') {
+        sendApiError(reply, 409, 'WEBHOOK_SECRET_CONFLICT', 'The trigger changed. Try again.')
+        return reply
+      }
+      await emitAuditEvent(prisma, {
+        actorContext,
+        action: 'trigger.webhook_secret_issued',
+        resourceType: 'agent_trigger',
+        resourceId: triggerId,
+        outcome: 'success',
+        metadata: { replaced: issued.replaced },
+      })
+      return createApiResponse(IssuedWebhookSecretSchema.parse({ secret: issued.secret }))
     } catch (error) {
       if (sendWriteRefusal(reply, error)) return reply
       throw error

@@ -188,6 +188,7 @@ export const AuditActionSchema = z.enum([
   'trigger.deleted',
   'trigger.fired',
   'trigger.reauthorized',
+  'trigger.webhook_secret_issued',
   'trigger.paused',
   'trigger.resumed',
   'ticket.work.start_requested',

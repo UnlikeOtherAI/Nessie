@@ -22,6 +22,7 @@ export type AgentTriggerRecord = {
   healthReason?: string
   healthDetail?: string
   webhookApiKey?: string
+  hasWebhookApiKey?: boolean
   hasWebhookSigningSecret?: boolean
   targetChannelId?: string
   targetThreadId?: string

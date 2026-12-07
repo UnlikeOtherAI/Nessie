@@ -24,6 +24,9 @@ const SERVER_OWNED_TRIGGER_CONFIG_KEYS = new Set([
   // by the server only, never given or cleared by a client.
   'carriedAuthority',
   'taskDisclosure',
+  // The unsigned webhook's bearer secret. The server mints it from
+  // `issueWebhookSecret` and never takes one from a client.
+  'apiKey',
 ])
 
 const asRecord = (value: unknown): Record<string, unknown> =>

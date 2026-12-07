@@ -21,7 +21,7 @@ const saved = { agentId: AGENT, createdAt: STAMP, enabled: true, status: 'active
 const triggers: AgentTriggerRecord[] = [
   { ...saved, id: TEAM_TRIGGER, type: 'webhook', name: 'Deploy finished', visibility: 'team',
     description: 'Post the release notes when a deploy lands.', config: { prompt: 'Post the release notes.' },
-    webhookApiKey: 'fixture-team-key' },
+    hasWebhookApiKey: true },
   { ...saved, id: PRIVATE_TRIGGER, type: 'scheduled', name: 'My morning brief', visibility: 'private',
     description: 'Summarise my unread mail and my notes.', nextRunAt: '2099-01-04T08:00:00.000Z',
     config: { cron: '0 8 * * 1-5', timezone: 'Europe/London' } },
@@ -66,11 +66,23 @@ export const visibilityPut = (path: string, patch: unknown): AgentTriggerRecord 
     ...(visibility ? { visibility } : {}),
     ...(enabled === undefined ? {} : { enabled, status: enabled ? 'active' : 'paused' }),
     ...(nextRunAt ? { nextRunAt, done: false } : {}),
-    ...(conversion && !trigger.hasWebhookSigningSecret ? { webhookApiKey: 'fixture-private-key' } : {}),
+    ...(conversion && !trigger.hasWebhookSigningSecret ? { hasWebhookApiKey: undefined } : {}),
     updatedAt: new Date().toISOString(),
   }
   triggers[position] = updated
   return updated
+}
+
+const ISSUED_SECRET = 'ntk_0123456789abcdef0123456789abcdef'
+
+/** The one response that shows a webhook secret. The record keeps only that it exists. */
+export const visibilityIssueSecret = (path: string): { secret: string } | undefined => {
+  if (!enabledScenario()) return undefined
+  const id = /^\/api\/triggers\/([^/]+)\/webhook-secret$/.exec(path)?.[1]
+  const trigger = triggers.find(item => item.id === id)
+  if (!trigger || trigger.type !== 'webhook' || trigger.hasWebhookSigningSecret) return undefined
+  trigger.hasWebhookApiKey = true
+  return { secret: ISSUED_SECRET }
 }
 
 export const visibilityDelete = (path: string): void => {

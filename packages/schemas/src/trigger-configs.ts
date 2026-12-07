@@ -97,8 +97,7 @@ export const WebhookTriggerConfigSchema = z
   .object({ prompt: promptField })
   .passthrough()
   .describe(
-    'Runs when a request reaches its intake URL. Its intake key is generated for it '
-    + 'and read from the Triggers page, never from chat.',
+    'Runs when a request reaches its intake URL. Its secret is created on the trigger page and shown once.',
   )
 
 export const EventTriggerConfigSchema = z
