@@ -5,6 +5,7 @@ import { OwnPayrollDetailsSchema, PayrollDetailRequestSchema } from '@nessie/sch
 import { useFinancePageAdmission, useFinancePageRead } from '../../../../facades/finance-page-read'
 import { payrollError } from '../../../../facades/finance-payroll/api'
 import { useApiClient } from '../../../../providers/ApiClientProvider'
+import { Skeleton } from '../../../primitives/Skeleton'
 import { Textarea } from '../../../shared/FormControls'
 import { FinanceInput } from '../FinanceDateInput'
 import { FormField } from '../../../shared/FormField'
@@ -30,7 +31,7 @@ export function useOwnPayrollDetails(enabled: boolean) {
 }
 
 export function OwnPayrollDetails({ query }: { query: ReturnType<typeof useOwnPayrollDetails> }) {
-  const { t } = useTranslation('finance')
+  const { t } = useTranslation('financePayroll')
   const until = Date.parse(query.data?.verifiedUntil ?? '')
   const [, expire] = useState(0)
   useEffect(() => {
@@ -40,10 +41,10 @@ export function OwnPayrollDetails({ query }: { query: ReturnType<typeof useOwnPa
     }
   }, [until])
   if (query.isError) return <div role="alert">
-    <p>{t('employee.unavailable')}</p>
-    <button className="admin-button admin-button-secondary" onClick={query.refetch}>{t('cash.retry')}</button>
+    <p>{t('unavailable')}</p>
+    <button className="admin-button admin-button-secondary" onClick={query.refetch}>{t('retry')}</button>
   </div>
-  if (!query.data) return <p role="status">{t('cash.loading')}</p>
+  if (!query.data) return <Skeleton variant="list" />
   if (!query.data.available) return null
   if (!(until > Date.now())) return <PayrollIdentityConfirmation canUse={query.canUse} onVerified={query.refetch} />
   return <>{query.data.employments.map(employment => <EmploymentDetails key={employment.id} employment={employment}
