@@ -1,3 +1,4 @@
+import { FinanceInput } from '../FinanceDateInput'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { EmployeeReceiptFactsSchema, isFinanceReceiptXml, type EmployeeReceiptRow } from '@nessie/schemas/finance-cash'
@@ -9,7 +10,7 @@ import type { CashValues } from '../../../../facades/finance-cash/form'
 import { useApiClient } from '../../../../providers/ApiClientProvider'
 import { readTeamContentContext, runInAdmittedTeamContent } from '../../../../lib/team-content-context'
 import { FormField } from '../../../shared/FormField'
-import { Input, Select } from '../../../shared/FormControls'
+import { Select } from '../../../shared/FormControls'
 import { CashReceiptOriginal } from '../cash/CashReceiptOriginal'
 import { CashReceiptScan } from '../cash/CashReceiptScan'
 import { useOptionalAuthSession } from '../../../../providers/AuthSessionProvider'
@@ -123,7 +124,7 @@ export function EmployeeReceiptForm({ row, canUse, onSaved, draftId }: {
           value && !edited.current.has(field))) }))} />}
     {(file || row) && <>
       {(['merchant', 'date', 'amount', 'vatAmount', 'description'] as const).map(field =>
-        <FormField key={field} label={t('cash.' + field)}><Input name={field}
+        <FormField key={field} label={t('cash.' + field)}><FinanceInput name={field}
           required={['description', 'date', 'amount'].includes(field)}
           type={field === 'date' ? 'date' : 'text'} inputMode={field === 'amount' || field === 'vatAmount' ? 'decimal' : undefined}
           value={values[field] ?? ''} onChange={e => update(field, e.target.value)} /></FormField>)}

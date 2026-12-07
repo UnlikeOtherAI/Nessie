@@ -1,3 +1,4 @@
+import { FinanceInput } from '../FinanceDateInput'
 import { useState } from 'react'
 import { PayrollCurrencySchema } from '@nessie/schemas/finance-payroll-records'
 import type { PayrollDetail, PayrollPeriod } from '@nessie/schemas/finance-payroll-records'
@@ -33,9 +34,9 @@ export function PayrollRuns({ session, adding }: { session: PayrollSession; addi
         payOn: stringField(form, 'payOn'), currency: PayrollCurrencySchema.parse(stringField(form, 'currency')) })}>
       <EmployerField employers={employers} value={employerId} onChange={setChosen} />
       {(['startOn', 'endOn', 'payOn'] as const).map(key => <Field key={employerId + key} label={t(key)}>
-        <input type="date" required className={control} name={key} defaultValue={employer?.nextPeriod?.[key]} /></Field>)}
+        <FinanceInput type="date" required className={control} name={key} defaultValue={employer?.nextPeriod?.[key]} /></Field>)}
       {employer?.country === 'GB' && <Field key={employerId} label={t('taxPayOn')}>
-        <input type="date" required className={control} name="taxPayOn" defaultValue={employer.nextPeriod?.regularPayOn} /><small>{t('taxPayHelp')}</small>
+        <FinanceInput type="date" required className={control} name="taxPayOn" defaultValue={employer.nextPeriod?.regularPayOn} /><small>{t('taxPayHelp')}</small>
       </Field>}
       <CurrencyField />
     </CommandForm> : <p>{t('denied')}</p>}

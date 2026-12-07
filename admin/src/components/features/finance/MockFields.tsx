@@ -1,3 +1,4 @@
+import { FinanceInput } from './FinanceDateInput'
 import { mockText, type MockNode, type MockRuntime } from './mock-types'
 import { Checkbox } from '../../primitives/Checkbox'
 import { FormField } from '../../shared/FormField'
@@ -51,7 +52,7 @@ export const MockFields = ({ node, props, runtime }: {
           if (runtime.files) runtime.files(node.id, files)
           else change(files.map(file => file.name).join(', '))
         }} />
-        : <Input type={mockText(props.inputType) || 'text'} value={value} disabled={Boolean(props.disabled)}
+        : <FinanceInput type={mockText(props.inputType) || 'text'} value={value} disabled={Boolean(props.disabled)}
           autoFocus={node.id === 'input_1548'}
           readOnly={['input_1532', 'input_1548'].includes(node.id) || Boolean(props.readOnly)}
           onFocus={event => { if (['input_1532', 'input_1548'].includes(node.id)) event.target.select() }}
