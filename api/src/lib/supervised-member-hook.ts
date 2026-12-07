@@ -76,6 +76,7 @@ export const SUPERVISED_MEMBER_REFUSED_ROUTES = {
     'POST /api/secrets/:reference/reveal',
   ],
   supervision: [
+    'PATCH /api/team/section-access',
     'PUT /api/people/:userId/supervision',
     'POST /api/people/:userId/guidance',
     'PATCH /api/people/:userId/guidance/:lineId',

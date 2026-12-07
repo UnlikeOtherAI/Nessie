@@ -16,6 +16,8 @@ import { Row } from '../../shared/RowList'
 import { UserAvatar } from '../../shared/UserAvatar'
 import { OwnershipTransferDialog } from './OwnershipTransferDialog'
 import { MemberSupervisionDialogs } from '../supervision/SupervisionDialogs'
+import { Dialog } from '../../shared/Dialog'
+import { SectionAccessMatrix } from '../settings/SectionAccessMatrix'
 import { PersonAgents } from '../members/PersonAgents'
 
 /** The local install's organisation roles, managed by its owners and admins. */
@@ -36,6 +38,7 @@ export const localTeamsLine = (person: Pick<LocalPerson, 'teams'>): string =>
 
 type LocalPersonRowProps = {
   /** Owners and admins may change roles and access; other members see them, greyed. */
+  sectionTeamId?: string | undefined
   canManage: boolean
   canTransferOwnership?: boolean
   isSelf: boolean
@@ -55,11 +58,13 @@ type LocalPersonRowProps = {
  * team's the row says their role in that team.
  */
 export const LocalPersonRow = ({
-  canManage, canSupervise = false, canTransferOwnership = false, isSelf, ownedAgents, person, scope, token,
+  sectionTeamId, canManage, canSupervise = false, canTransferOwnership = false,
+  isSelf, ownedAgents, person, scope, token,
 }: LocalPersonRowProps) => {
   const { t } = useTranslation('settings')
   const updateRole = useUpdateUserRole()
   const setDeactivated = useSetUserDeactivated()
+  const [sectionsOpen, setSectionsOpen] = useState(false)
   const [handoverOpen, setHandoverOpen] = useState(false)
   const [supervisionOpen, setSupervisionOpen] = useState(false)
   const menu = useContextMenu()
@@ -82,6 +87,8 @@ export const LocalPersonRow = ({
   // one menu rather than as two more buttons beside it.
   const manageable = scope === 'organization' && !isSelf
   const menuItems: ContextMenuItem[] = [
+    ...(sectionTeamId && !deactivated ? [{ kind: 'item' as const, id: 'section-access',
+      label: t('sectionAccess.personal'), onSelect: () => setSectionsOpen(true) }] : []),
     ...(manageable && person.orgRole !== 'owner' ? [{
       kind: 'item' as const,
       id: 'access',
@@ -196,6 +203,9 @@ export const LocalPersonRow = ({
       {ownedAgents ? <PersonAgents agents={ownedAgents} flush token={token} /> : null}
       <FormError className="mt-2">{error}</FormError>
     </Row>
+    {sectionsOpen && sectionTeamId && <Dialog open title={person.displayName} onClose={() => setSectionsOpen(false)}>
+      <SectionAccessMatrix teamId={sectionTeamId} subject={person.userId} />
+    </Dialog>}
     <OwnershipTransferDialog memberId={person.userId} name={person.displayName}
       onClose={() => setHandoverOpen(false)} open={handoverOpen} />
     {canSupervise ? (

@@ -111,6 +111,7 @@
     "accessLevels": {
       "title": "Choose the right access level",
       "text": [
+        "In Admin → People, open Team section defaults to choose the sections members can use. Open a member to allow or deny a section for that person. Team default follows later changes and applies to new members. Docs and Channels are always available. Finance keeps its separate permissions.",
         "Use <strong>Role</strong> on <strong>Members</strong> to change access in this team. Use <strong>Organisation role</strong> on <strong>Everyone in the organisation</strong> for organization-wide responsibilities. The available roles and actions depend on your permissions."
       ],
       "items": [

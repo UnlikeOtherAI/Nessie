@@ -1,4 +1,14 @@
 {
+  "sectionAccess": {
+    "defaults": "Standardzugriff des Teams",
+    "personal": "Zugriff auf Bereiche",
+    "always": "Immer erlaubt",
+    "inheritAllow": "Teamstandard (erlaubt)",
+    "inheritDeny": "Teamstandard (verweigert)",
+    "allow": "Erlauben",
+    "deny": "Verweigern",
+    "denied": "Du hast in diesem Team keinen Zugriff auf diesen Bereich. Wende dich an einen Teamadministrator."
+  },
   "danger": {
     "title": "Gefahrenbereich",
     "deleteTeam": "Team löschen",

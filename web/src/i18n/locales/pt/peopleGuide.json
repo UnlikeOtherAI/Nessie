@@ -111,6 +111,7 @@
     "accessLevels": {
       "title": "Escolha o nível de acesso correto",
       "text": [
+        "Em Administração → Pessoas, escolha as secções disponíveis por predefinição. Abra a ficha de uma pessoa para lhe permitir ou recusar o acesso a uma secção. As predefinições também se aplicam a novos membros. Documentos e canais estão sempre disponíveis. As finanças mantêm permissões próprias.",
         "Use <strong>Função</strong> em <strong>Membros</strong> para alterar o acesso nesta equipe. Use <strong>Função na organização</strong> em <strong>Todas as pessoas da organização</strong> para responsabilidades em toda a organização. As funções e ações disponíveis dependem das suas permissões."
       ],
       "items": [

@@ -111,6 +111,7 @@
     "accessLevels": {
       "title": "Het juiste toegangsniveau kiezen",
       "text": [
+        "Kies onder Beheer → Personen welke onderdelen standaard toegankelijk zijn. Open een lid om toegang tot een onderdeel toe te staan of te weigeren. De standaardinstellingen gelden ook voor nieuwe leden. Documenten en kanalen blijven beschikbaar. Voor financiën gelden afzonderlijke rechten.",
         "Gebruik <strong>Rol</strong> bij <strong>Leden</strong> om de toegang in dit team te wijzigen. Gebruik <strong>Organisatierol</strong> bij <strong>Iedereen in de organisatie</strong> voor verantwoordelijkheden voor de hele organisatie. De beschikbare rollen en acties hangen af van je machtigingen."
       ],
       "items": [
