@@ -13,13 +13,13 @@ export function PayrollWorkingPapers({ selection, canUse, onSaved }: {
   const [busy, setBusy] = useState(false)
   const [split, setSplit] = useState(false)
   const [error, setError] = useState('')
+  const month = 'month' in selection
   const save = async () => {
     if (busy || !canUse()) return
     setBusy(true)
     setError('')
     setSplit(false)
     const context = readTeamContentContext()
-    const month = 'month' in selection
     const id = month ? selection.month : selection.runId
     const path = month ? '/months/' + id + '/working-papers' : '/periods/' + id + '/working-paper.csv'
     const filename = 'payroll-' + id + (month ? '.zip' : '.csv')
@@ -32,7 +32,7 @@ export function PayrollWorkingPapers({ selection, canUse, onSaved }: {
   return <div className="grid justify-items-start gap-1">
     <button type="button" className="admin-button admin-button-secondary" disabled={busy}
       onClick={() => { void save() }}>
-      {t('month' in selection ? 'cashReports.payrollPapers' : 'cashReports.payrollForAccountant')}
+      {t(month ? 'cashReports.payrollPapers' : 'cashReports.payrollForAccountant')}
     </button>
     {split && <p role="status">{t('cashReports.packageVolumes')}</p>}
     {error && <p role="alert">{t(error)}</p>}
