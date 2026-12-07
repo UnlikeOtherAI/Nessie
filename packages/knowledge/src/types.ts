@@ -536,6 +536,12 @@ export type KnowledgeProvider = {
   listPageSummaries: (
     input: import('./native-page-summaries.js').ListPageSummariesInput,
   ) => Promise<KnowledgePageTreeNode[]>
+  /** Optional proof-only lookup for pages already admitted by the caller's space/share gate. */
+  pageIdsWithUnreadableVersions?: (
+    organizationId: string,
+    pageIds: readonly string[],
+    viewer: import('@nessie/runtime').DisclosureViewer,
+  ) => Promise<ReadonlySet<string>>
   listRecentPages: (input: ListRecentPagesInput) => Promise<KnowledgeRecentPageRecord[]>
   listSpaces: (input: ListSpacesInput) => Promise<KnowledgePageCursorPage<KnowledgeSpaceRecord>>
   listVersions: (

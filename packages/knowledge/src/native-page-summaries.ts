@@ -6,6 +6,7 @@ import { canReadKnowledgePageVersion } from './version-disclosure-access.js'
 import { publishedPageProjection } from './published-page-projection.js'
 import { releasedPublishedPage } from './project-body-projection.js'
 import { readablePageTree } from './readable-page-tree.js'
+import { nativePageIdsWithUnreadableVersions } from './native-version-disclosure.js'
 import type { KnowledgePageTreeNode, KnowledgePageVersionRecord } from './types.js'
 
 export type ListPageSummariesInput = {
@@ -54,17 +55,11 @@ export const listNativePageSummaries = async (
     orderBy: [{ parentPageId: 'asc' }, { position: 'asc' }, { title: 'asc' }, { id: 'asc' }],
   })
   if (rows.length === 0) return []
-  const history = await prisma.knowledgePageVersion.findMany({
-    where: { pageId: { in: rows.map(page => page.id) }, page: { organizationId: input.organizationId } },
-    select: { pageId: true, basisScopes: listingVersionSelect.basisScopes,
-      disclosureSources: listingVersionSelect.disclosureSources },
-  })
-  const restricted = new Set<string>()
-  for (const version of history) {
-    if (input.disclosureViewer && !canReadKnowledgePageVersion(version, input.disclosureViewer)) {
-      restricted.add(version.pageId)
-    }
-  }
+  // Check the rows already read, including a row soft-deleted between the two queries.
+  const restricted = input.disclosureViewer
+    ? await nativePageIdsWithUnreadableVersions(prisma, input.organizationId,
+      rows.map(page => page.id), input.disclosureViewer, true)
+    : new Set<string>()
   const pages: KnowledgePageTreeNode[] = rows.map(row => ({
     ...mapPage({ ...row,
       publishedVersion: row.publishedVersion

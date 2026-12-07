@@ -9,6 +9,7 @@ import { mapPage, mapVersion, pageInclude, versionInclude } from './native-mappe
 import { enrichKnowledgePageRecords } from './native-list-enrichment.js'
 import { listNativeRecentPages } from './native-recent-pages.js'
 import { listNativePageSummaries } from './native-page-summaries.js'
+import { nativePageIdsWithUnreadableVersions } from './native-version-disclosure.js'
 import { searchNativePages } from './native-search.js'
 import { searchNativePagesHybrid } from './native-search-hybrid.js'
 import {
@@ -311,6 +312,8 @@ export const createNativeKnowledgeProvider = (
   getSpace: (organizationId, spaceId) => getSpace(prisma, organizationId, spaceId),
   listPages: (input) => listPages(prisma, input),
   listPageSummaries: (input) => listNativePageSummaries(prisma, input),
+  pageIdsWithUnreadableVersions: (organizationId, pageIds, viewer) =>
+    nativePageIdsWithUnreadableVersions(prisma, organizationId, pageIds, viewer),
   migrateAgentCoreDocuments: (input) => migrateAgentCoreDocuments(prisma, options, input),
   updateAgentCoreDocuments: (input) => updateAgentCoreDocuments(prisma, options, input),
   listRecentPages: (input) => listNativeRecentPages(prisma, input),
