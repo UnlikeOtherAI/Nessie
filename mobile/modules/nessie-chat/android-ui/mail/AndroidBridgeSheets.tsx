@@ -1,7 +1,8 @@
 import MaterialIcons from '@expo/vector-icons/MaterialIcons'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { StyleSheet, Switch, Text, View } from 'react-native'
-import { byId, label, record, records, string as text, type ChatRecord } from '../conversation-model'
+import { label, record, records, string as text, type ChatRecord } from '../conversation-model'
+import { byId } from '../workspace-data'
 import type { ChatSession } from '../session'
 import {
   ChatButton, colors, WorkspaceGroup, WorkspaceInput, WorkspaceRow, WorkspaceSheet, WorkspaceStatus, WorkspaceText,

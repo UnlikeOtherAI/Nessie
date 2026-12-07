@@ -7,7 +7,7 @@ import { buildComposeDraftSeed, extractThreadSuggestions, inverseOrganiseAction 
 import type { ParsedComposeRoute, ParsedMailRoute } from './mailRoutes'
 import {
   EMPTY_MAIL_SEARCH, isValidEmailRecipient, parseMailAccounts, parseMailFolders, parseMailThreads,
-  parseSearchTokens, type ComposeDraftSnapshot, type ConnectedMailAccountRecord, type ConnectedMailComposeMode,
+  parseSearchTokens, type ComposeDraftSnapshot, type ConnectedMailAccountRecord, type ComposeMode,
   type ConnectedMailConversation, type ConnectedMailFolder, type ConnectedMailMessage,
   type ConnectedMailOrganiseAction, type ConnectedMailSource, type ConnectedMailThreadFilter,
   type ConnectedMailThreadSummary, type HeldSendState, type MailSearchFilters,
@@ -342,7 +342,7 @@ export function useMailWorkspaceController({
   }
 
   const openReplyCompose = (
-    mode: ConnectedMailComposeMode,
+    mode: ComposeMode,
     conv: ConnectedMailConversation,
     focusMsg?: ConnectedMailMessage,
     overrideTo?: string,

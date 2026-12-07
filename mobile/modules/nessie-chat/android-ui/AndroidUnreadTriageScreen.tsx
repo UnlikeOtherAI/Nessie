@@ -4,7 +4,7 @@ import {
   BackHandler, FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, Text, useWindowDimensions, View,
 } from 'react-native'
 import { AndroidConversation } from './Conversation'
-import { byId, string as text, urlId } from './conversation-model'
+import { string as text } from './conversation-model'
 import { ChatForeground } from './foreground'
 import { hapticSelection } from './mail/mailAttachmentBridge'
 import { mailText } from './mail/mailStrings'
@@ -17,7 +17,7 @@ import { waitForChatRetry } from './useTranscript'
 import {
   ChatButton, colors, workspaceDivider, WorkspaceIconButton, WorkspaceStatus, WorkspaceText,
 } from './WorkspacePrimitives'
-import type { Directory } from './workspace-data'
+import { byId, urlId, type Directory } from './workspace-data'
 
 type TriageScope = 'all' | 'project' | 'direct' | 'shared'
 type QueueRow =

@@ -3,8 +3,9 @@ import { useCallback, useEffect, useState } from 'react'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { AndroidConversation } from '../Conversation'
 import {
-  byId, label, record, records, roomThreadPath, string as text, urlId, type ChatRecord,
+  label, record, records, roomThreadPath, string as text, type ChatRecord,
 } from '../conversation-model'
+import { byId, urlId } from '../workspace-data'
 import { ChatForeground } from '../foreground'
 import type { ChatSession } from '../session'
 import {
