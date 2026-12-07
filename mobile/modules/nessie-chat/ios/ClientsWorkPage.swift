@@ -60,31 +60,30 @@ struct WorkRead<Content: View>: View {
   let path: String
   var errorKey = "tasks.loadFailed"
   @ViewBuilder let content: (ChatValue) -> Content
-  @State private var result: (String, Result<ChatValue, Error>)?
-  @State private var retry = 0
+  @State private var result: (ClientsReadKey, Result<ChatValue, Error>)?
 
   var body: some View {
-    Group {
-      if let result, result.0 == path {
-        switch result.1 {
-        case .success(let value): content(value)
-        case .failure:
-          VStack(alignment: .leading) {
-            Text(workText(errorKey))
-            Button(workText("common.retry")) { retry += 1 }
+    let key = ClientsReadKey(grant: ClientsGrant(api), query: ["path": path])
+    if let result, result.0 == key {
+      switch result.1 {
+      case .success(let value): content(value)
+      case .failure:
+        VStack(alignment: .leading) {
+          Text(workText(errorKey))
+          Button(workText("common.retry")) { self.result = nil }
+        }
+      }
+    } else {
+      ProgressView(workText("common.loading"))
+        .task(id: key) {
+          do {
+            let value = try await api.get(path)
+            try Task.checkCancellation()
+            if api.isActive { result = (key, .success(value)) }
+          } catch {
+            if !Task.isCancelled && api.isActive { result = (key, .failure(error)) }
           }
         }
-      } else { ProgressView(workText("common.loading")) }
-    }
-    .task(id: "\(retry):\(path)") {
-      result = nil
-      do {
-        let value = try await api.get(path)
-        try Task.checkCancellation()
-        if api.isActive { result = (path, .success(value)) }
-      } catch {
-        if !Task.isCancelled && api.isActive { result = (path, .failure(error)) }
-      }
     }
   }
 }
