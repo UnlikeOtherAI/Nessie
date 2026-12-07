@@ -127,8 +127,6 @@ export type McpToolContext = {
    * partial test contexts; absent means nothing is announced.
    */
   realtime?: Pick<PgRealtimeTransport, 'publishWs'> | null
-  /** Verified account inheritance with effective mail_read, for this tool call. */
-  inheritMailboxAccess?: boolean
   scopes: AgentAccessScope[]
   /**
    * The process's one spreadsheet service — the same instance the HTTP routes

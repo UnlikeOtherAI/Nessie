@@ -56,9 +56,13 @@ const notFound = () => new CommsChannelError(404, 'ACCOUNT_NOT_FOUND',
   'That account could not be found. A private mailbox is available to a program only after its owner selects it '
   + 'for that program under Your settings › Security › Nessie MCP.')
 
+export const inheritsMailboxAccess = (context: McpToolContext): boolean =>
+  'mcpAccessInheritanceEnabled' in context && context.mcpAccessInheritanceEnabled === true
+  && context.scopes.includes('mail_read')
+
 /** The private sources this program was given: `mailbox:<id>` and `gmail:<id>`. */
 export const selectedPrivateSources = async (context: McpToolContext): Promise<Set<string>> =>
-  new Set(context.scopes.includes('mail_read') ? (await listGrantedMailboxes(context.prisma, context.actorContext, context.inheritMailboxAccess))
+  new Set(context.scopes.includes('mail_read') ? (await listGrantedMailboxes(context.prisma, context.actorContext, inheritsMailboxAccess(context)))
     .filter((mailbox) => mailbox.scope === 'personal').map((mailbox) => `${mailbox.source}:${mailbox.accountId}`) : [])
 
 /** Refuse a private IMAP/SMTP mailbox the program was not given; a team's mailbox is not this question. */
@@ -74,7 +78,7 @@ const requireSelectedMailbox = async (context: McpToolContext, connectionId: str
 export const inheritedMicrosoftAccounts = async (context: McpToolContext, id?: string): Promise<string[]> => {
   const actor = context.actorContext
   const member = mailActorOf(actor)
-  if (!context.inheritMailboxAccess || !member || !await isLiveCommsTeamMember(context.prisma, member)) return []
+  if (!inheritsMailboxAccess(context) || !member || !await isLiveCommsTeamMember(context.prisma, member)) return []
   const connections = await context.prisma.commsConnection.findMany({
     where: { ...(id ? { id } : {}), organizationId: member.organizationId, teamId: member.teamId,
       ownerUserId: member.userId, provider: 'microsoft', status: 'active', transferredAt: null },
