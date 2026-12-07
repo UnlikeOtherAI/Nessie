@@ -21,7 +21,9 @@ test('inbox route parser covers /channels/inbox/* and redirects legacy paths', (
     canonicalizeInboxAddress('/mail/gmail/acc-1?folder=Sent'),
     '/channels/inbox/mail/gmail/acc-1?folder=Sent',
   )
-  assert.equal(canonicalizeInboxAddress('/mail/compose?to=a@b.com'), '/channels/inbox/compose?to=a@b.com')
+  const compose = new URL(canonicalizeInboxAddress('/mail/compose?to=a%2Btag@b.com'), 'https://nessie.test')
+  assert.equal(compose.pathname, '/channels/inbox/compose')
+  assert.equal(compose.searchParams.get('to'), 'a+tag@b.com')
 
   const all = parseInboxRoute('/channels/inbox/all?filter=files&query=invoice')
   assert.deepEqual(all, {
@@ -80,7 +82,7 @@ test('mail localization covers all 8 mobile locales with exact labels and zero f
   }
   assert.equal(mailText({ language: 'en-GB' }, 'Share in Channel'), 'Share in Channel')
   assert.equal(mailText({ language: 'en-GB' }, 'Attach from Nessie Documents'), 'Attach from Nessie Documents')
-  assert.equal(mailText({ language: 'cs' }, 'Sending in %llds…', 12), 'Odesílám za 12 s…')
+  assert.equal(mailText({ language: 'cs' }, 'Sending in %llds…', 12), 'Odesílání za 12 s…')
 })
 
 test('sandboxed email html blocks scripts and remote images until enabled', () => {

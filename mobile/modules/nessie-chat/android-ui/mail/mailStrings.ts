@@ -162,7 +162,7 @@ const mailCatalog: Catalog = {
   'Draft saved': e('Draft saved', 'Koncept uložen', 'Entwurf gespeichert', 'Borrador guardado', 'Brouillon enregistré', 'Bozza salvata'),
   'Saving draft…': e('Saving draft…', 'Ukládám koncept…', 'Entwurf wird gespeichert…', 'Guardando borrador…', 'Enregistrement du brouillon…', 'Salvataggio bozza…'),
   'Send': e('Send', 'Odeslat', 'Senden', 'Enviar', 'Envoyer', 'Invia'),
-  'Sending in %llds…': e('Sending in %llds…', 'Odesílám za %lld s…', 'Wird in %lld s gesendet…', 'Enviando en %lld s…', 'Envoi dans %lld s…', 'Invio tra %lld s…'),
+  'Sending in %llds…': e('Sending in %llds…', 'Odesílání za %lld s…', 'Wird in %lld s gesendet…', 'Enviando en %lld s…', 'Envoi dans %lld s…', 'Invio tra %lld s…'),
   'Email sent': e('Email sent', 'E-mail odeslán', 'E-Mail gesendet', 'Correo enviado', 'E-mail envoyé', 'E-mail inviata'),
   'Send cancelled — draft restored': e('Send cancelled — draft restored', 'Odeslání zrušeno — koncept obnoven', 'Senden abgebrochen — Entwurf wiederhergestellt', 'Envío cancelado — borrador restaurado', 'Envoi annulé — brouillon restauré', 'Invio annullato — bozza ripristinata'),
   'Could not undo — email may already be sent': e('Could not undo — email may already be sent', 'Odeslání už nelze vrátit zpět', 'Rückgängig nicht mehr möglich', 'No se pudo deshacer; puede que ya se haya enviado', 'Annulation impossible — l’e-mail est peut-être déjà envoyé', 'Impossibile annullare: l’e-mail potrebbe essere già stata inviata'),
