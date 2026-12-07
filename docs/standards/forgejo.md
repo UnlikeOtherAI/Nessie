@@ -64,10 +64,12 @@ git push git@github.com:UnlikeOtherAI/Nessie.git FETCH_HEAD:refs/heads/main
 Build-1 runs up to three Linux checks at once. The main slot first takes a
 check that can qualify a merge for production. When that queue is empty it
 helps the other two slots. Those slots take `ubuntu-latest` jobs from
-`ci.yml` and `desktop-ci.yml`. Three out of four assignments prefer open PRs.
-The fourth prefers the oldest queued CI job. Within the open PRs, a revision
-with no running check gets a turn first, followed by the revision served least
-recently. When either queue is empty, the other uses the available slots.
+`ci.yml` and `desktop-ci.yml`. For every four assignments, two prefer open PR
+heads, one prefers the latest push on another branch with unmerged commits,
+and one prefers the oldest historical check. A branch can receive CI before a
+PR opens, including when another branch incorporates its commit. The scheduler
+prefers a current revision with no check in progress and gives older requests
+a turn as branches are served. An empty queue lends its turn to another queue.
 Release and deployment have separate owners. Windows jobs need a Windows runner.
 
 Open **Details** beside a check to see its steps and log. A yellow job can
