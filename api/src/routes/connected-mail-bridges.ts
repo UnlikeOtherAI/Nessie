@@ -7,8 +7,6 @@ import { attributionFromActorContext } from '@nessie/runtime'
 import {
   ConnectedMailConversationParamsSchema,
   CreateTicketFromMailInputSchema,
-  FINANCE_RECEIPT_MAX_BYTES,
-  FinanceReceiptMimeSchema,
   MailCalendarRsvpInputSchema,
   PERSON_MESSAGE_AUTHORSHIP,
   SendMailAttachmentToFinanceInputSchema,
@@ -17,6 +15,11 @@ import {
   type AuthorizedActionContext,
   type ConnectedMailConversation,
 } from '@nessie/schemas'
+import {
+  FINANCE_RECEIPT_MAX_BYTES,
+  FinanceReceiptMimeSchema,
+  isFinanceReceiptXml,
+} from '@nessie/schemas/finance-cash'
 import {
   listConnectedMailAccounts,
   listUserCalendarAccounts,
@@ -36,8 +39,10 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { taskEventOriginFor } from '../lib/task-event-origin.js'
 import { saveFinanceCash } from '../services/finance-cash/service.js'
+import { scanCashReceipt } from '../services/finance-cash/receipt-scan.js'
 import { FinanceCashError } from '../services/finance-cash/values.js'
 import { FinanceNativeAccessError } from '../services/finance-native-access.js'
+import { receiptSuggestionDeps } from './finance-cash-receipt-category.js'
 import { createThreadMessage, messageEmbeddingForSender } from '../services/message-create.js'
 import { ChannelPostForbiddenError } from '../services/channel-posting-policy.js'
 import { deliverCreatedMessage } from '../services/message-delivery.js'
@@ -245,7 +250,7 @@ export const registerConnectedMailBridgeRoutes = (
         )
       }
       if (attachment.content.byteLength > FINANCE_RECEIPT_MAX_BYTES) {
-        return sendApiError(reply, 413, 'FINANCE_ATTACHMENT_TOO_LARGE', 'Receipt files must be 5 MiB or smaller.')
+        return sendApiError(reply, 413, 'FINANCE_ATTACHMENT_TOO_LARGE', 'Receipt files must be 10 MiB or smaller.')
       }
       const book = await prisma.financeCashBook.findUnique({
         where: {
@@ -256,6 +261,35 @@ export const registerConnectedMailBridgeRoutes = (
         },
         select: { currency: true },
       })
+      const filename = attachment.filename.slice(0, 240)
+      const original = attachment.content.toString('base64')
+      let scanned: Awaited<ReturnType<typeof scanCashReceipt>> | null = null
+      if (!body.amount && !isFinanceReceiptXml(mimeParsed.data) && deps.config && 'model' in deps.config && deps.config.model) {
+        try {
+          scanned = await scanCashReceipt(
+            receiptSuggestionDeps(deps, request.log),
+            resolved.context,
+            { filename, mime: mimeParsed.data, original },
+          )
+        } catch (scanErr) {
+          if (scanErr instanceof FinanceNativeAccessError) throw scanErr
+        }
+      }
+      const currency = body.currency ?? scanned?.facts?.money?.currency ?? book?.currency ?? 'USD'
+      const noteAmount = body.note?.match(/\b([1-9]\d*(?:\.\d{1,2})?|0\.\d*[1-9]\d*)\b/)?.[1]
+      const amount = body.amount ?? scanned?.facts?.money?.amount ?? noteAmount
+      if (!amount || !/[1-9]/.test(amount)) {
+        return sendApiError(
+          reply,
+          422,
+          'FINANCE_AMOUNT_REQUIRED',
+          'Supply a positive invoice or receipt amount, or enable receipt scanning in Finance.',
+        )
+      }
+      const date = body.date ?? scanned?.facts?.date ?? new Date().toISOString().slice(0, 10)
+      const scannedVatAmount = !body.amount && scanned?.facts?.money?.currency === currency
+        ? scanned?.facts?.vatAmount
+        : null
       const key = randomUUID()
       const saved = await saveFinanceCash(
         prisma,
@@ -263,13 +297,15 @@ export const registerConnectedMailBridgeRoutes = (
         key,
         {
           action: 'receipt',
-          label: (body.note?.trim() || attachment.filename).slice(0, 240),
-          date: new Date().toISOString().slice(0, 10),
-          money: { currency: (book?.currency ?? 'USD') as never, amount: '0.00' },
+          label: (body.note?.trim() || filename).slice(0, 240),
+          date,
+          money: { currency: currency as never, amount },
+          ...(scanned?.facts?.supplier ? { merchant: scanned.facts.supplier } : {}),
+          ...(scannedVatAmount != null ? { vatAmount: scannedVatAmount } : {}),
           supplierId: null,
-          filename: attachment.filename.slice(0, 240),
+          filename,
           mime: mimeParsed.data,
-          original: attachment.content.toString('base64'),
+          original,
         },
         fileService,
       )
