@@ -428,6 +428,7 @@
       "noCategories": "Add an expense category to get suggestions for your receipts.",
       "addCategories": "Add categories",
       "noModel": "No AI model is set up for this team, so there is no suggestion.",
+      "manualXml": "Choose the category manually for an XML invoice.",
       "noPictures": "The team’s AI model cannot read pictures, so there is no suggestion.",
       "split": "This expense is split across categories. Change them on the transaction.",
       "amountDiffers": "The file shows {{read}}, but the receipt was saved as {{entered}}. Check the amount.",

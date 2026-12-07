@@ -428,6 +428,7 @@
       "noCategories": "Přidejte kategorii výdajů a k dokladům začnete dostávat návrhy.",
       "addCategories": "Přidat kategorie",
       "noModel": "Tento tým nemá nastavený žádný model AI, proto není k dispozici návrh.",
+      "manualXml": "U faktury ve formátu XML vyberte kategorii ručně.",
       "noPictures": "Model AI tohoto týmu neumí číst obrázky, proto není k dispozici návrh.",
       "split": "Tento výdaj je rozdělen do více kategorií. Změňte je u transakce.",
       "amountDiffers": "V souboru je částka {{read}}, ale doklad je uložen s částkou {{entered}}. Zkontrolujte částku.",

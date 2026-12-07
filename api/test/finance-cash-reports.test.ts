@@ -9,6 +9,7 @@ import { PrismaClient } from '@prisma/client'
 import { AuthorizedActionContextSchema } from '@nessie/schemas'
 import { cashDate } from '@nessie/schemas/finance-cash'
 import { effectiveAccountantModels, FinanceCashExportSnapshotSchema, FinanceCashReportQuerySchema } from '@nessie/schemas/finance-cash-reports'
+import { collectPeriodFiles } from '../src/services/finance-accountant-package/period-evidence.js'
 import { cashExportCsv, cashCsvText } from '../src/services/finance-cash-reports/csv.js'
 import { cashExportDocument, freezeCashReport, readCashHome, readCashOverview, readCashReport,
   readFrozenCashReport } from '../src/services/finance-cash-reports/service.js'
@@ -483,7 +484,7 @@ test('a filing acknowledgement belongs to its selected month and keeps its sourc
     bytes: original.length, sha256: createHash('sha256').update(original).digest('hex'),
   }])
   assert.deepEqual(JSON.parse(captured.readAsText('receipts.json')), [])
-  assert.equal((await archive('2024-03')).readFile(path), null)
-  selectActor(otherActor)
-  assert.equal((await archive('2024-02')).readFile(path), null)
+  const unexpected = async () => { assert.fail('The source belongs to another month or team') }
+  await collectPeriodFiles(db, actor, '2024-03', unexpected)
+  await collectPeriodFiles(db, otherActor, '2024-02', unexpected)
 })

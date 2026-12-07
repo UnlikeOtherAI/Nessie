@@ -10,7 +10,7 @@ export const cashReceiptSuggestionDue = (view: FinanceCashReceiptCategory) =>
   view.editable && !view.applied && !view.blocked && !view.suggestion?.current
 
 const blockedKey = { no_categories: 'noCategories', no_model: 'noModel',
-  model_cannot_read_images: 'noPictures' } as const
+  manual_xml: 'manualXml', model_cannot_read_images: 'noPictures' } as const
 
 /** Where the original and the entered facts disagree, so a person can check the right one. */
 function differences(view: FinanceCashReceiptCategory, receipt: FinanceCashReceiptDetail,
