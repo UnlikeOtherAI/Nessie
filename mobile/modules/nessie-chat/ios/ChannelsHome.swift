@@ -29,6 +29,11 @@ struct ChannelsHomeData {
   var locked: [ChatValue] = []
   var attention: ChatValue = .null
   var threadsUnread = 0
+  var mailAccounts: [ChatValue] = []
+  var mailSummary: ChatValue = .null
+  var inboxUnread: ChatValue = .null
+  var mailFolders: [String: [ChatValue]] = [:]
+  var mailOrder: [String] = []
   var presence: [String: ChatValue] = [:]
   /// The integrated products and the surfaces they declare, read beside the menu. A product that
   /// declares a chat assistant gets a row of its own under the viewer's conversation.
@@ -120,6 +125,9 @@ struct ChannelsHomeData {
     async let locked = try? api.get("/api/channels/locked")
     async let attention = try? api.get("/api/alerts/summary")
     async let activity = try? api.get("/api/threads/activity?unread=true")
+    async let mailAccounts = try? api.get("/api/mail/accounts")
+    async let mailSummary = try? api.get("/api/mail/accounts/summary")
+    async let inboxUnread = try? api.get("/api/channels/inbox/unread")
     async let presence = try? api.get("/api/presence")
     async let products = try? api.get("/api/integrations/products")
     var data = Self()
@@ -132,7 +140,11 @@ struct ChannelsHomeData {
     data.assistant = await assistant ?? .null
     data.locked = await locked?.items ?? []
     data.attention = await attention ?? .null
-    data.threadsUnread = await activity?["unreadTotal"].count ?? 0
+    data.mailAccounts = await mailAccounts?.items ?? []
+    data.mailSummary = await mailSummary ?? .null
+    data.inboxUnread = await inboxUnread ?? .null
+    let activityUnread = await activity?["unreadTotal"].count ?? 0
+    data.threadsUnread = data.inboxUnread == .null ? activityUnread : data.inboxUnread["threadsUnreadTotal"].count
     data.presence = Self.presenceByUser(await presence)
     data.products = await products?.items ?? []
     return data
@@ -217,9 +229,13 @@ private func isProjectOwned(_ channel: ChatValue) -> Bool {
 }
 private func unread(_ channel: ChatValue?) -> Int { channel?["unreadCount"].count ?? 0 }
 
-/// What "mark as read" covers: the thread activity, or the messages of some rooms or projects.
+/// What "mark as read" covers: the thread activity, inbox unread scopes, or the messages of some rooms or projects.
 enum HomeReadScope {
   case threads
+  case inboxProject(String)
+  case inboxDirect
+  case inboxShared
+  case inboxChannel(String)
   case messages(channels: [String], projects: [String])
 }
 
@@ -227,7 +243,10 @@ enum HomeReadScope {
 enum HomeAction {
   case open(ChannelsHomeData.Destination)
   case toggle(String)
+  case toggleInbox(String)
   case create(String)
+  case refreshMail
+  case reorderMail(source: String, target: String)
   case markRead(HomeReadScope)
   /// Star or unstar a person, agent, project or room; `room` is the conversation an older
   /// preference may have starred in its place.
@@ -246,7 +265,8 @@ struct ChannelsHomeMenu {
 
 extension ChannelsHomeData {
   /// Compose the Channels menu. `collapsed` holds the sections and projects the reader closed.
-  func menu(collapsed: Set<String>, now: Date = Date()) -> ChannelsHomeMenu {
+  /// `expandedInbox` holds mailbox/triage rows inside `INBOX` that the reader expanded.
+  func menu(collapsed: Set<String>, expandedInbox: Set<String> = [], now: Date = Date()) -> ChannelsHomeMenu {
     var entries: [MenuEntry] = []
     var actions: [String: HomeAction] = [:]
     var context: [String: [MenuContextItem]] = [:]
@@ -502,12 +522,302 @@ extension ChannelsHomeData {
     }
     func total(_ rows: [MenuEntry]) -> Int { rows.compactMap { $0.unread.flatMap(Int.init) }.reduce(0, +) }
 
-    // Threads and Unread messages.
-    let allUnread = channels.map(unread).reduce(0, +)
-    entries.append(contextual(row("threads", title: L("Threads"), depth: 0, unread: threadsUnread,
-      emphasized: threadsUnread > 0, to: .path("/threads")), read: .threads))
-    entries.append(contextual(row("unread-messages", title: L("Unread messages"), depth: 0, unread: allUnread,
-      emphasized: allUnread > 0, to: .path("/unread-messages")), read: .messages(channels: [], projects: [])))
+    // Unified INBOX section (`top` retired: Email accounts + Threads + unread Projects/Direct/Shared).
+    func mailAccountKey(_ account: ChatValue) -> String {
+      account["source"].text + ":" + account.id
+    }
+    func encodedSegment(_ value: String) -> String {
+      value.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed.subtracting(CharacterSet(charactersIn: "/"))) ?? value
+    }
+    func encodedQuery(_ value: String) -> String {
+      value.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed.subtracting(CharacterSet(charactersIn: "&=+?#"))) ?? value
+    }
+    func folderTitle(_ folder: ChatValue) -> String {
+      switch folder["role"].text {
+      case "inbox": return L("Inbox")
+      case "flagged": return L("Flagged")
+      case "drafts": return L("Drafts")
+      case "sent": return L("Sent")
+      case "archive": return L("Archive")
+      case "junk": return L("Junk")
+      case "trash": return L("Trash")
+      default: return folder["name"].text.nilIfEmpty ?? folder.id
+      }
+    }
+    func folderIcon(_ role: String) -> String {
+      switch role {
+      case "inbox": return "inbox"
+      case "flagged": return "bookmark"
+      case "drafts": return "pencil"
+      case "sent": return "rocket"
+      case "archive": return "archive"
+      case "junk": return "shieldAlert"
+      case "trash": return "trash"
+      default: return "folder"
+      }
+    }
+    func providerGlyph(_ source: String) -> String {
+      switch source {
+      case "gmail": return "G"
+      case "microsoft": return "M"
+      default: return "@"
+      }
+    }
+
+    let orderIndex = Dictionary(mailOrder.enumerated().map { ($0.element, $0.offset) }, uniquingKeysWith: { a, _ in a })
+    let orderedAccounts = mailAccounts.enumerated().sorted { lhs, rhs in
+      let leftRank = orderIndex[mailAccountKey(lhs.element)] ?? Int.max
+      let rightRank = orderIndex[mailAccountKey(rhs.element)] ?? Int.max
+      if leftRank != rightRank { return leftRank < rightRank }
+      return lhs.offset < rhs.offset
+    }.map(\.element)
+
+    let summaryByKey = Dictionary(
+      mailSummary["accounts"].items.map { ($0["source"].text + ":" + $0["accountId"].text, $0) },
+      uniquingKeysWith: { first, _ in first }
+    )
+    let readableAccounts = orderedAccounts.filter {
+      $0["canRead"].yes || $0["status"].text == "needs_reauthorization"
+    }
+    let sendableAccount = orderedAccounts.first { $0["canSend"].yes && $0["status"].text == "active" }
+    let totalMailUnread = orderedAccounts.reduce(0) { sum, account in
+      sum + (summaryByKey[mailAccountKey(account)]?["unreadCount"].count ?? 0)
+    }
+
+    var inboxRows: [MenuEntry] = []
+    if readableAccounts.count >= 2 {
+      let allID = "inbox:mail:all"
+      let allEntry = row(allID, title: L("All Inboxes"), depth: 1, icon: "mail",
+        unread: totalMailUnread, emphasized: totalMailUnread > 0, to: .path("/channels/inbox/all"))
+      actions[allID + "#refresh"] = .refreshMail
+      context[allID] = [MenuContextItem(id: allID + "#refresh", label: L("Refresh mailboxes"), symbol: "arrow.clockwise")]
+      inboxRows.append(allEntry)
+    }
+
+    if orderedAccounts.isEmpty {
+      let connectID = "inbox:mail:connect"
+      actions[connectID + "#open"] = .web("/settings/connections")
+      let connectEntry = MenuEntry(
+        id: connectID, kind: "row", depth: 1, title: L("Connect email"), hint: nil, count: nil, countLabel: nil,
+        unread: nil, unreadLabel: nil, badge: nil, badgeLabel: nil, icon: "mail", avatar: nil, glyph: nil,
+        expanded: nil, selected: nil, ancestor: nil, emphasized: nil, starred: nil, presence: nil, accessories: nil,
+        commands: [MenuCommand(id: connectID + "#open", label: L("Connect email"), role: "select", icon: nil,
+          danger: nil, disabled: false, items: nil)],
+        context: nil, reorder: nil, reorderGroup: nil)
+      inboxRows.append(connectEntry)
+    } else {
+      let accountRowIDs = orderedAccounts.map { "inbox:mail:" + mailAccountKey($0) }
+      for (index, account) in orderedAccounts.enumerated() {
+        let key = mailAccountKey(account)
+        let rowID = "inbox:mail:" + key
+        let source = account["source"].text
+        let accountID = account.id
+        let summary = summaryByKey[key]
+        let unreadCount = summary?["unreadCount"].count ?? 0
+        let accountStatus = account["status"].text
+        let summaryStatus = summary?["status"].text ?? (accountStatus == "active" ? "ok" : accountStatus)
+        let title = account["label"].text.nilIfEmpty ?? account["address"].text
+        let address = account["address"].text
+        let hint = address != title ? address : nil
+        let isOpen = expandedInbox.contains(rowID)
+        var accessories: [MenuAccessory] = []
+        if account["scope"].text == "personal" {
+          accessories.append(MenuAccessory(label: L("Only you"), text: nil, icon: "lock", warning: nil, progress: nil))
+        }
+        if accountStatus == "needs_reauthorization" || summaryStatus == "needs_reauthorization" {
+          accessories.append(MenuAccessory(label: L("Needs reauthorization"), text: L("Reconnect"),
+            icon: "shieldAlert", warning: true, progress: nil))
+        } else if summaryStatus == "degraded" || accountStatus == "disabled" {
+          accessories.append(MenuAccessory(label: L("Connection issue"), text: L("Degraded"),
+            icon: "circleAlert", warning: true, progress: nil))
+        }
+        let mailPath = "/channels/inbox/mail/" + encodedSegment(source) + "/" + encodedSegment(accountID)
+        let openCommand = MenuCommand(id: rowID + "#open", label: title, role: "select", icon: nil, danger: nil,
+          disabled: false, items: nil)
+        actions[rowID + "#open"] = .open(.path(mailPath))
+        let toggleLabel = String(format: L(isOpen ? "Collapse %@" : "Expand %@"), title)
+        let toggleCommand = MenuCommand(id: rowID + "#toggle", label: toggleLabel, role: "disclosure", icon: nil,
+          danger: nil, disabled: false, items: nil)
+        actions[rowID + "#toggle"] = .toggleInbox(rowID)
+
+        var reorder: MenuReorder?
+        if orderedAccounts.count > 1 {
+          var moveActions: [MenuMove] = []
+          if index > 0 { moveActions.append(MenuMove(label: L("Move up"), target: accountRowIDs[index - 1])) }
+          if index + 1 < orderedAccounts.count {
+            moveActions.append(MenuMove(label: L("Move down"), target: accountRowIDs[index + 1]))
+          }
+          let position = String(format: L("%lld of %lld"), Int64(index + 1), Int64(orderedAccounts.count))
+          reorder = MenuReorder(label: title, position: position, actions: moveActions)
+        }
+        let (unreadText, unreadLabel) = badge(unreadCount)
+        let entry = MenuEntry(
+          id: rowID, kind: "row", depth: 1, title: title, hint: hint, count: nil, countLabel: nil,
+          unread: unreadText, unreadLabel: unreadLabel, badge: nil, badgeLabel: nil,
+          icon: nil, avatar: nil, glyph: providerGlyph(source), expanded: isOpen, selected: nil, ancestor: nil,
+          emphasized: unreadCount > 0 ? true : nil, starred: nil, presence: nil,
+          accessories: accessories.isEmpty ? nil : accessories,
+          commands: [openCommand, toggleCommand], context: nil,
+          reorder: reorder, reorderGroup: orderedAccounts.count > 1 ? "inbox:mail" : nil)
+        inboxRows.append(entry)
+
+        var itemMenu: [MenuContextItem] = []
+        if account["canSend"].yes && accountStatus == "active" {
+          actions[rowID + "#compose"] = .open(.path(mailPath + "/compose"))
+          itemMenu.append(MenuContextItem(id: rowID + "#compose", label: L("New email"), symbol: "square.and.pencil"))
+        }
+        actions[rowID + "#refresh"] = .refreshMail
+        itemMenu.append(MenuContextItem(id: rowID + "#refresh", label: L("Refresh mailboxes"), symbol: "arrow.clockwise"))
+        if accountStatus == "needs_reauthorization" || summaryStatus == "needs_reauthorization" {
+          actions[rowID + "#reconnect"] = .web("/settings/connections")
+          itemMenu.append(MenuContextItem(id: rowID + "#reconnect", label: L("Reconnect mailbox"),
+            symbol: "exclamationmark.shield"))
+        }
+        actions[rowID + "#settings"] = .web("/settings/connections")
+        itemMenu.append(MenuContextItem(id: rowID + "#settings", label: L("Mailbox settings"), symbol: "gearshape"))
+        context[rowID] = itemMenu
+
+        if isOpen {
+          let folders = mailFolders[key] ?? []
+          if folders.isEmpty {
+            inboxRows.append(row(rowID + ":folder:INBOX", title: L("Inbox"), depth: 2, icon: "inbox",
+              unread: unreadCount, emphasized: unreadCount > 0, to: .path(mailPath + "?folder=INBOX")))
+          } else {
+            for folder in folders where folder["selectable"].yes || folder["role"].text == "inbox" {
+              let folderID = folder.id
+              let role = folder["role"].text
+              let fUnread = folder["unreadCount"].count
+              inboxRows.append(row(rowID + ":folder:" + folderID, title: folderTitle(folder), depth: 2,
+                icon: folderIcon(role), unread: fUnread, emphasized: fUnread > 0,
+                to: .path(mailPath + "?folder=" + encodedQuery(folderID))))
+            }
+          }
+        }
+      }
+    }
+
+    // Threads (always visible in INBOX).
+    let threadsID = "inbox:threads"
+    inboxRows.append(contextual(
+      row(threadsID, title: L("Threads"), depth: 1, icon: "threads", unread: threadsUnread,
+        emphasized: threadsUnread > 0, to: .path("/channels/inbox/threads")),
+      read: .threads, pending: threadsUnread))
+
+    // Unread Projects (only when unreadCount > 0).
+    for project in inboxUnread["projects"].items where project["unreadCount"].count > 0 {
+      let projectID = project["projectId"].text
+      let rowID = "inbox:project:" + projectID
+      let projectName = project["name"].text
+      let projectUnreadCount = project["unreadCount"].count
+      let emoji = project["icon"].text
+      let picture = project["pictureUrl"].text
+      let children = project["channels"].items.filter { $0["unreadCount"].count > 0 }
+      let isOpen = expandedInbox.contains(rowID)
+      let openCmd = MenuCommand(id: rowID + "#open", label: projectName, role: "select", icon: nil, danger: nil,
+        disabled: false, items: nil)
+      actions[rowID + "#open"] = .open(.path("/channels/inbox/projects/" + encodedSegment(projectID)))
+      var cmds = [openCmd]
+      if !children.isEmpty {
+        let toggleLabel = String(format: L(isOpen ? "Collapse %@" : "Expand %@"), projectName)
+        cmds.append(MenuCommand(id: rowID + "#toggle", label: toggleLabel, role: "disclosure", icon: nil, danger: nil,
+          disabled: false, items: nil))
+        actions[rowID + "#toggle"] = .toggleInbox(rowID)
+      }
+      let (unreadText, unreadLabel) = badge(projectUnreadCount)
+      let entry = MenuEntry(
+        id: rowID, kind: "row", depth: 1, title: projectName, hint: nil, count: nil, countLabel: nil,
+        unread: unreadText, unreadLabel: unreadLabel, badge: nil, badgeLabel: nil,
+        icon: emoji.isEmpty && picture.isEmpty ? "folder" : nil, avatar: picture.nilIfEmpty, glyph: emoji.nilIfEmpty,
+        expanded: children.isEmpty ? nil : isOpen, selected: nil, ancestor: nil, emphasized: true, starred: nil,
+        presence: nil, accessories: nil, commands: cmds, context: nil, reorder: nil, reorderGroup: nil)
+      inboxRows.append(contextual(entry, read: .inboxProject(projectID), pending: projectUnreadCount))
+      if isOpen {
+        for child in children {
+          let channelID = child["channelId"].text
+          let childRowID = rowID + ":channel:" + channelID
+          inboxRows.append(contextual(
+            row(childRowID, title: child["label"].text, depth: 2, icon: "channel",
+              unread: child["unreadCount"].count, emphasized: true, hint: child["preview"].text.nilIfEmpty,
+              to: .path(child["href"].text)),
+            read: .inboxChannel(channelID), pending: child["unreadCount"].count))
+        }
+      }
+    }
+
+    // Unread Direct messages (only when directUnreadTotal > 0).
+    let directUnread = inboxUnread["directUnreadTotal"].count
+    if directUnread > 0 {
+      let directID = "inbox:direct"
+      let directChildren = inboxUnread["direct"].items.filter { $0["unreadCount"].count > 0 }
+      let isOpen = expandedInbox.contains(directID)
+      let openCmd = MenuCommand(id: directID + "#open", label: L("Direct"), role: "select", icon: nil, danger: nil,
+        disabled: false, items: nil)
+      actions[directID + "#open"] = .open(.path("/channels/inbox/direct"))
+      var cmds = [openCmd]
+      if !directChildren.isEmpty {
+        let toggleLabel = String(format: L(isOpen ? "Collapse %@" : "Expand %@"), L("Direct"))
+        cmds.append(MenuCommand(id: directID + "#toggle", label: toggleLabel, role: "disclosure", icon: nil,
+          danger: nil, disabled: false, items: nil))
+        actions[directID + "#toggle"] = .toggleInbox(directID)
+      }
+      let (unreadText, unreadLabel) = badge(directUnread)
+      let entry = MenuEntry(
+        id: directID, kind: "row", depth: 1, title: L("Direct"), hint: nil, count: nil, countLabel: nil,
+        unread: unreadText, unreadLabel: unreadLabel, badge: nil, badgeLabel: nil, icon: "message", avatar: nil,
+        glyph: nil, expanded: directChildren.isEmpty ? nil : isOpen, selected: nil, ancestor: nil, emphasized: true,
+        starred: nil, presence: nil, accessories: nil, commands: cmds, context: nil, reorder: nil, reorderGroup: nil)
+      inboxRows.append(contextual(entry, read: .inboxDirect, pending: directUnread))
+      if isOpen {
+        for child in directChildren {
+          let channelID = child["channelId"].text
+          inboxRows.append(contextual(
+            row(directID + ":channel:" + channelID, title: child["label"].text, depth: 2, icon: "message",
+              unread: child["unreadCount"].count, emphasized: true, hint: child["preview"].text.nilIfEmpty,
+              to: .path(child["href"].text)),
+            read: .inboxChannel(channelID), pending: child["unreadCount"].count))
+        }
+      }
+    }
+
+    // Unread Standalone Shared channels (only when sharedUnreadTotal > 0).
+    let sharedUnread = inboxUnread["sharedUnreadTotal"].count
+    if sharedUnread > 0 {
+      let sharedID = "inbox:shared"
+      let sharedChildren = inboxUnread["shared"].items.filter { $0["unreadCount"].count > 0 }
+      let isOpen = expandedInbox.contains(sharedID)
+      let openCmd = MenuCommand(id: sharedID + "#open", label: L("Shared"), role: "select", icon: nil, danger: nil,
+        disabled: false, items: nil)
+      actions[sharedID + "#open"] = .open(.path("/channels/inbox/shared"))
+      var cmds = [openCmd]
+      if !sharedChildren.isEmpty {
+        let toggleLabel = String(format: L(isOpen ? "Collapse %@" : "Expand %@"), L("Shared"))
+        cmds.append(MenuCommand(id: sharedID + "#toggle", label: toggleLabel, role: "disclosure", icon: nil,
+          danger: nil, disabled: false, items: nil))
+        actions[sharedID + "#toggle"] = .toggleInbox(sharedID)
+      }
+      let (unreadText, unreadLabel) = badge(sharedUnread)
+      let entry = MenuEntry(
+        id: sharedID, kind: "row", depth: 1, title: L("Shared"), hint: nil, count: nil, countLabel: nil,
+        unread: unreadText, unreadLabel: unreadLabel, badge: nil, badgeLabel: nil, icon: "channel", avatar: nil,
+        glyph: nil, expanded: sharedChildren.isEmpty ? nil : isOpen, selected: nil, ancestor: nil, emphasized: true,
+        starred: nil, presence: nil, accessories: nil, commands: cmds, context: nil, reorder: nil, reorderGroup: nil)
+      inboxRows.append(contextual(entry, read: .inboxShared, pending: sharedUnread))
+      if isOpen {
+        for child in sharedChildren {
+          let channelID = child["channelId"].text
+          inboxRows.append(contextual(
+            row(sharedID + ":channel:" + channelID, title: child["label"].text, depth: 2, icon: "channel",
+              unread: child["unreadCount"].count, emphasized: true, hint: child["preview"].text.nilIfEmpty,
+              to: .path(child["href"].text)),
+            read: .inboxChannel(channelID), pending: child["unreadCount"].count))
+        }
+      }
+    }
+
+    let inboxCombinedUnread = totalMailUnread + threadsUnread + inboxUnread["projectsUnreadTotal"].count
+      + directUnread + sharedUnread
+    let inboxCreate = sendableAccount != nil ? ("mail-compose", L("New email")) : ("mail-connect", L("Connect email"))
+    section("inbox", L("Inbox"), unread: inboxCombinedUnread, icon: "inbox", create: inboxCreate, rows: inboxRows)
 
     // Starred, in star order (`useVisibleStarredEntries.ts`).
     var starredRows: [MenuEntry] = []
@@ -624,4 +934,63 @@ extension ChannelsHomeData {
     return ChannelsHomeMenu(column: MenuColumn(id: "channels", label: L("Channels"), entries: entries),
       actions: actions, context: context)
   }
+
+  /// Optimistically decrements/removes unread entries inside `INBOX` when a user marks them read.
+  mutating func applyOptimisticMarkRead(_ scope: HomeReadScope) {
+    guard case .object(var summary) = inboxUnread else {
+      if case .threads = scope { threadsUnread = 0 }
+      return
+    }
+    switch scope {
+    case .threads:
+      threadsUnread = 0
+      summary["threadsUnreadTotal"] = .number(0)
+    case .inboxProject(let projectID):
+      let existing = summary["projects"]?.items ?? []
+      let removed = existing.filter { $0["projectId"].text == projectID }.reduce(0) { $0 + $1["unreadCount"].count }
+      let remaining = existing.filter { $0["projectId"].text != projectID }
+      summary["projects"] = .array(remaining)
+      let currentTotal = summary["projectsUnreadTotal"]?.count ?? 0
+      summary["projectsUnreadTotal"] = .number(Double(max(0, currentTotal - removed)))
+    case .inboxDirect:
+      summary["direct"] = .array([])
+      summary["directUnreadTotal"] = .number(0)
+    case .inboxShared:
+      summary["shared"] = .array([])
+      summary["sharedUnreadTotal"] = .number(0)
+    case .inboxChannel(let channelID):
+      var removedFromProjects = 0
+      let updatedProjects: [ChatValue] = (summary["projects"]?.items ?? []).compactMap { project in
+        guard case .object(var projObj) = project else { return nil }
+        let chans = projObj["channels"]?.items ?? []
+        let matched = chans.filter { $0["channelId"].text == channelID }.reduce(0) { $0 + $1["unreadCount"].count }
+        removedFromProjects += matched
+        let keptChans = chans.filter { $0["channelId"].text != channelID }
+        let nextProjUnread = max(0, (projObj["unreadCount"]?.count ?? 0) - matched)
+        guard nextProjUnread > 0, !keptChans.isEmpty else { return nil }
+        projObj["channels"] = .array(keptChans)
+        projObj["unreadCount"] = .number(Double(nextProjUnread))
+        return .object(projObj)
+      }
+      summary["projects"] = .array(updatedProjects)
+      summary["projectsUnreadTotal"] = .number(Double(max(0, (summary["projectsUnreadTotal"]?.count ?? 0) - removedFromProjects)))
+
+      let directChans = summary["direct"]?.items ?? []
+      let removedDirect = directChans.filter { $0["channelId"].text == channelID }.reduce(0) { $0 + $1["unreadCount"].count }
+      summary["direct"] = .array(directChans.filter { $0["channelId"].text != channelID })
+      summary["directUnreadTotal"] = .number(Double(max(0, (summary["directUnreadTotal"]?.count ?? 0) - removedDirect)))
+
+      let sharedChans = summary["shared"]?.items ?? []
+      let removedShared = sharedChans.filter { $0["channelId"].text == channelID }.reduce(0) { $0 + $1["unreadCount"].count }
+      summary["shared"] = .array(sharedChans.filter { $0["channelId"].text != channelID })
+      summary["sharedUnreadTotal"] = .number(Double(max(0, (summary["sharedUnreadTotal"]?.count ?? 0) - removedShared)))
+    case .messages:
+      break
+    }
+    inboxUnread = .object(summary)
+  }
+}
+
+extension Notification.Name {
+  static let nessieMailDidMutate = Notification.Name("works.nessie.mail.didMutate")
 }

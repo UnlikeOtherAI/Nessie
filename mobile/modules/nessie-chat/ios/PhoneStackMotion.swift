@@ -106,10 +106,14 @@ extension PhoneStackHost {
     if let home {
       let onTop = top === home && !overlayOpen
       if home.homeNavigation.isTop != onTop { home.homeNavigation.isTop = onTop }
-      // A conversation that left the stack gives up its session.
-      home.store.released(keeping: screens.compactMap { screen in
+      // A conversation or inbox screen that left the stack gives up its session.
+      let keptChats = screens.compactMap { screen in
         (screen as? ChatScreenController).flatMap { $0.homeOwned ? $0.path : nil }
-      })
+      }
+      let keptInbox = screens.compactMap { screen in
+        (screen as? InboxScreenController).flatMap { $0.homeOwned ? $0.path : nil }
+      }
+      home.store.released(keeping: keptChats + keptInbox)
     }
     if #available(iOS 26.0, *) {
       // A swipe from anywhere leaves a native screen. A page scrolls sideways itself, so only its edge does.
@@ -117,7 +121,7 @@ extension PhoneStackHost {
       anywhere?.isEnabled = !(top is WebScreenController) && !overlayOpen
     }
     let kind = route == nil ? "none" : top is HomeScreenController ? "home" : top is MenuScreenController ? "menu"
-      : top is ChatScreenController ? "chat" : "web"
+      : (top is ChatScreenController || top is InboxScreenController || top is PadInboxPlaceholderController) ? "chat" : "web"
     let state = "{\"kind\":\"" + kind + "\",\"depth\":" + String(max(0, screens.count - 1))
       + ",\"bar\":" + (route == nil ? "false" : "true") + "}"
     if state != reported {
@@ -222,16 +226,22 @@ extension PhoneStackHost {
     } else if removed.count == 1, let chat = removed[0] as? ChatScreenController, let key = chat.ledgerKey {
       pendingBackKey = key
       send(chat.api.owner, "back", "", nil)
+    } else if removed.count == 1, let inbox = removed[0] as? InboxScreenController, let key = inbox.ledgerKey {
+      pendingBackKey = key
+      send(inbox.api.owner, "back", "", nil)
     } else if removed.contains(where: {
       $0 is WebScreenController || $0 is MenuScreenController || ($0 as? ChatScreenController)?.homeOwned == false
+        || ($0 as? InboxScreenController)?.homeOwned == false
     }) {
       // Several screens at once: the page goes to where the person now stands.
       let address = (top as? WebScreenController)?.address ?? (top as? ChatScreenController)?.path
-        ?? (top as? MenuScreenController)?.address ?? "/channels"
+        ?? (top as? InboxScreenController)?.path ?? (top as? MenuScreenController)?.address ?? "/channels"
       keeper.call("__nessieNavigate", [address])
     }
-    // A conversation may have been starred or read; the home shows it on return.
-    if let home, removed.contains(where: { ($0 as? ChatScreenController)?.homeOwned == true }) {
+    // A conversation or inbox flow may have starred or marked items read; the home shows it on return.
+    if let home, removed.contains(where: {
+      ($0 as? ChatScreenController)?.homeOwned == true || ($0 as? InboxScreenController)?.homeOwned == true
+    }) {
       home.store.scheduleReload(after: .zero)
     }
   }
@@ -253,8 +263,10 @@ extension PhoneStackHost {
       tabSwitchAt = Date()
       return
     }
-    // The page returns its own screens to the section's list; the home's conversations are native.
-    if let home, screens.count > 1, screens.allSatisfy({ $0 === home || ($0 as? ChatScreenController)?.homeOwned == true }) {
+    // The page returns its own screens to the section's list; the home's conversations and inbox screens are native.
+    if let home, screens.count > 1, screens.allSatisfy({
+      $0 === home || ($0 as? ChatScreenController)?.homeOwned == true || ($0 as? InboxScreenController)?.homeOwned == true
+    }) {
       show([home], animated: true)
     }
   }

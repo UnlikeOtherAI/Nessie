@@ -214,12 +214,223 @@ extension PhoneStackHost {
     return parts.count > 1 ? Int(parts[1]) : nil
   }
 
+  // MARK: - Inbox & Mail (native iPhone stack & iPad 3-column split)
+
+  func reconcileInbox(_ route: Route, inboxRoute: ChatPath.InboxRoute, api: ChatAPI) {
+    webPush?.cancel()
+    webPush = nil
+
+    if case .mailCompose(let target) = inboxRoute {
+      if screens.isEmpty {
+        let baseRoute = ChatPath.InboxRoute.mailInbox(account: target.account, folder: target.folder, filter: nil)
+        let basePath = ChatPath.canonicalPath(for: baseRoute)
+        let baseScreen = inboxScreen(api: api, path: basePath, inboxRoute: baseRoute, ledgerKey: route.key)
+        show(rootBeneath(route) + [baseScreen], animated: false, fade: true)
+      }
+      MailComposeSheetPresenter.present(api: api, target: target, palette: palette, from: container)
+      return
+    }
+
+    if let pad, pad.canShowSupplementary {
+      reconcilePadInbox(route, inboxRoute: inboxRoute, api: api, pad: pad)
+      return
+    }
+    pad?.setSupplementary(nil)
+
+    if let index = screens.lastIndex(where: {
+      guard let inbox = $0 as? InboxScreenController, !inbox.homeOwned else { return false }
+      return inbox.ledgerKey == route.key || inbox.path == route.address
+    }), let existing = screens[index] as? InboxScreenController {
+      _ = takeTabSwitch()
+      existing.bind(api, path: route.address, route: inboxRoute, ledgerKey: route.key)
+      show(Array(screens[...index]), animated: true)
+      return
+    }
+
+    let screen = inboxScreen(api: api, path: route.address, inboxRoute: inboxRoute, ledgerKey: route.key)
+    if takeTabSwitch() || screens.isEmpty || navigation.isNavigationBarHidden {
+      show(rootBeneath(route) + [screen], animated: false, fade: true)
+    } else if let top = screens.last as? WebScreenController, samePage(top.address, route.address) {
+      show(Array(screens.dropLast()) + [screen], animated: false, fade: true)
+    } else if screens.count == 1, let idle = screens.first as? WebScreenController, idle.ledgerKey == nil,
+              route.parent != nil {
+      show(rootBeneath(route) + [screen], animated: false, fade: true)
+    } else {
+      show(screens + [screen], animated: true)
+    }
+  }
+
+  private func reconcilePadInbox(
+    _ route: Route,
+    inboxRoute: ChatPath.InboxRoute,
+    api: ChatAPI,
+    pad: PadColumns
+  ) {
+    _ = takeTabSwitch()
+    switch inboxRoute {
+    case .mailThread(let account, let threadID, let folder):
+      let listRoute = ChatPath.InboxRoute.mailInbox(account: account, folder: folder, filter: nil)
+      let listPath = ChatPath.canonicalPath(for: listRoute)
+      if let sup = pad.supplementaryController, case .mailInbox = sup.inboxRoute {
+        sup.bind(sup.api, path: sup.path, route: sup.inboxRoute, ledgerKey: sup.ledgerKey, selectedThreadID: threadID)
+      } else {
+        let supAPI = api.childPage(listPath) ?? api
+        let sup = inboxScreen(
+          api: supAPI, path: listPath, inboxRoute: listRoute, ledgerKey: nil, selectedThreadID: threadID
+        )
+        pad.setSupplementary(sup)
+      }
+      if let current = screens.first as? InboxScreenController,
+         case .mailThread(let curAcc, let curThread, let curFolder) = current.inboxRoute,
+         curAcc == account && curThread == threadID && curFolder == folder {
+        current.bind(api, path: route.address, route: inboxRoute, ledgerKey: route.key)
+        show([current], animated: false)
+      } else {
+        let detail = inboxScreen(api: api, path: route.address, inboxRoute: inboxRoute, ledgerKey: route.key)
+        show([detail], animated: false, fade: !screens.isEmpty)
+      }
+    case .mailInbox, .threads, .unread:
+      let selectedThread: String? = (screens.first as? InboxScreenController).flatMap {
+        if case .mailThread(_, let threadID, _) = $0.inboxRoute { return threadID }
+        return nil
+      }
+      if let existing = pad.supplementaryController {
+        existing.bind(api, path: route.address, route: inboxRoute, ledgerKey: route.key, selectedThreadID: selectedThread)
+        pad.setSupplementary(existing)
+      } else {
+        let sup = inboxScreen(
+          api: api, path: route.address, inboxRoute: inboxRoute, ledgerKey: route.key, selectedThreadID: selectedThread
+        )
+        pad.setSupplementary(sup)
+      }
+      let keepsCurrentMailThread: Bool = {
+        guard case .mailInbox(let account, _, _) = inboxRoute,
+              let first = screens.first as? InboxScreenController,
+              case .mailThread(let threadAccount, _, _) = first.inboxRoute
+        else { return false }
+        return account == nil || account == threadAccount
+      }()
+      if !keepsCurrentMailThread {
+        show([PadInboxPlaceholderController(palette: palette)], animated: false, fade: !screens.isEmpty)
+      }
+    case .mailCompose:
+      break
+    }
+  }
+
+  func inboxScreen(
+    api: ChatAPI,
+    path: String,
+    inboxRoute: ChatPath.InboxRoute,
+    ledgerKey: String?,
+    selectedThreadID: String? = nil
+  ) -> InboxScreenController {
+    InboxScreenController(
+      api: api,
+      path: path,
+      route: inboxRoute,
+      ledgerKey: ledgerKey,
+      selectedThreadID: selectedThreadID,
+      palette: palette
+    ) { [weak self] screen, id, value in
+      self?.inboxAction(screen, id, value)
+    }
+  }
+
+  func inboxAction(_ screen: InboxScreenController?, _ id: String, _ value: String) {
+    switch id {
+    case "navigate":
+      if let pad, pad.supplementaryController != nil, let nextInbox = ChatPath.inboxRoute(value) {
+        switch nextInbox {
+        case .mailCompose(let target):
+          let api = screen?.api ?? home?.api
+          if let api {
+            MailComposeSheetPresenter.present(api: api, target: target, palette: palette, from: container)
+          }
+        case .mailThread(let account, let threadID, _):
+          let api = screen?.api.childPage(value) ?? home?.store.page(value) ?? screen?.api
+          if let api {
+            if let sup = pad.supplementaryController {
+              sup.bind(sup.api, path: sup.path, route: sup.inboxRoute, ledgerKey: sup.ledgerKey, selectedThreadID: threadID)
+            }
+            let detail = inboxScreen(api: api, path: value, inboxRoute: nextInbox, ledgerKey: nil)
+            show([detail], animated: false, fade: true)
+            _ = account
+          }
+        case .mailInbox, .threads, .unread:
+          let api = screen?.api.childPage(value) ?? home?.store.page(value) ?? screen?.api
+          if let api {
+            let sup = inboxScreen(api: api, path: value, inboxRoute: nextInbox, ledgerKey: nil)
+            pad.setSupplementary(sup)
+            show([PadInboxPlaceholderController(palette: palette)], animated: false, fade: true)
+          }
+        }
+        return
+      }
+      if let pad, pad.supplementaryController != nil, ChatPath.canOpenFromChannels(value),
+         let baseAPI = screen?.api ?? home?.api,
+         let chatAPI = baseAPI.childPage(value) {
+        let chat = ChatScreenController(
+          api: chatAPI, path: value, ledgerKey: nil, titleHint: nil, palette: palette
+        ) { [weak self] chatScreen, chatID, chatValue in
+          self?.conversation(chatScreen, chatID, chatValue)
+        }
+        show([chat], animated: false, fade: true)
+        return
+      }
+      if home != nil {
+        openFromHome(value)
+      } else if let screen {
+        send(screen.api.owner, "navigate", value, nil)
+      }
+    case "close-thread":
+      if let pad, pad.supplementaryController != nil {
+        if let sup = pad.supplementaryController {
+          sup.bind(sup.api, path: sup.path, route: sup.inboxRoute, ledgerKey: sup.ledgerKey, selectedThreadID: nil)
+        }
+        show([PadInboxPlaceholderController(palette: palette)], animated: false, fade: true)
+      } else if let screen, screens.last === screen {
+        show(Array(screens.dropLast()), animated: true)
+      }
+    case "back", "close":
+      if let screen, !screen.homeOwned {
+        pendingBackKey = screen.ledgerKey
+        send(screen.api.owner, "back", "", nil)
+      } else if let screen, screens.last === screen {
+        show(Array(screens.dropLast()), animated: true)
+      }
+    case "present-web":
+      if let owner = home?.api.owner ?? screen?.api.owner {
+        send(owner, id, value.isEmpty ? (screen?.path ?? "/channels") : value, nil)
+      }
+    case "renew":
+      if let owner = screen?.api.owner ?? home?.api.owner {
+        send(owner, id, value, nil)
+      }
+    default:
+      if let owner = home?.api.owner ?? screen?.api.owner {
+        send(owner, id, value, nil)
+      }
+    }
+  }
+
   // MARK: - The Channels home
 
   var home: HomeScreenController? { screens.first as? HomeScreenController }
 
   func openFromHome(_ path: String) {
     guard let home, path.hasPrefix("/") else { return }
+    if let inboxRoute = ChatPath.inboxRoute(path) {
+      if case .mailCompose(let target) = inboxRoute {
+        MailComposeSheetPresenter.present(api: home.api, target: target, palette: palette, from: container)
+        return
+      }
+      guard let api = home.store.page(path) else { return }
+      if (screens.last as? InboxScreenController)?.path == path { return }
+      let screen = inboxScreen(api: api, path: path, inboxRoute: inboxRoute, ledgerKey: nil)
+      show(screens + [screen], animated: true)
+      return
+    }
     guard ChatPath.canOpenFromChannels(path) else {
       send(home.api.owner, "present-web", path, nil)
       return
