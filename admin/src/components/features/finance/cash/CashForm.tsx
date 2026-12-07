@@ -1,14 +1,14 @@
 import { useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
-import type { FinanceCashReceiptDetail, FinanceCashRow } from '@nessie/schemas/finance-cash'
+import { isFinanceReceiptXml, type FinanceCashReceiptDetail, type FinanceCashRow } from '@nessie/schemas/finance-cash'
 import { useFinancePageAdmission } from '../../../../facades/finance-page-read'
 import { cashReceiptPath, duplicateCashReceipt } from '../../../../facades/finance-cash/receipts'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { useApiClient } from '../../../../providers/ApiClientProvider'
 import { cashFormDefaults, cashFormModel, type CashAction, type CashValues } from '../../../../facades/finance-cash/form'
 import { cashTemplateValues } from '../../../../facades/finance-cash/template-presentation'
-import { cashCommand, InvalidReceiptFile, receiptFileError, type ReceiptFileError } from '../../../../facades/finance-cash/commands'
+import { cashCommand, InvalidReceiptFile, receiptMime, receiptFileError, type ReceiptFileError } from '../../../../facades/finance-cash/commands'
 import { scheduleFormContext, scheduleFormPreview, scheduleFormValues } from '../../../../facades/finance-cash/schedule-presentation'
 import { useCashLabels } from '../../../../facades/finance-cash/classification-api'
 import { cashErrorKey, conflictingCashSupplier, submitCash } from '../../../../facades/finance-cash/api'
@@ -58,6 +58,7 @@ export function CashForm({ action, selection, receipt, template, preferredCurren
       ...cashTemplateValues(defaults) }
   })
   const [file, setFile] = useState<File>()
+  const xml = file && isFinanceReceiptXml(receiptMime(file).data)
   const [scanning, setScanning] = useState(false)
   const [sourceVersion, setSourceVersion] = useState(0)
   const edited = useRef(new Set<string>())
@@ -164,15 +165,15 @@ export function CashForm({ action, selection, receipt, template, preferredCurren
           }} /> :
           <FormField key={f.id} label={f.label} help={f.hint} required={f.required}
             error={f.control === 'attachment' && fileError
-              ? t(fileError === 'oversized' ? 'cash.receiptTooLarge' : 'intakeFiles.' + fileError)
+              ? t(fileError === 'oversized' ? 'cash.receiptTooLarge' : fileError === 'unsupported' ? 'cash.receiptFile' : 'intakeFiles.' + fileError)
               : undefined}>
             {f.control === 'choice' ? <Select value={f.value} required={f.required}
-              disabled={f.id === 'suggestCategory' && (!file || Boolean(fileError))} onChange={e => change(f.id, e.target.value)}>
+              disabled={f.id === 'suggestCategory' && (!file || Boolean(fileError) || Boolean(xml))} onChange={e => change(f.id, e.target.value)}>
               {f.id !== 'suggestCategory' ? <option value="">{t('cash.choose')}</option> : null}
               {f.options.map(o => <option value={o.id} key={o.id}>{o.label}</option>)}
             </Select> : f.control === 'attachment' ? <>
               <CashReceiptOriginal file={file} invalid={Boolean(fileError)} canUse={canUse} onChange={selectOriginal} />
-              {file && !fileError && <CashReceiptScan key={sourceVersion} file={file} scope={scope}
+              {file && !fileError && !xml && <CashReceiptScan key={sourceVersion} file={file} scope={scope}
                 canUse={canUse} onBusy={setScanning} onRead={fillFromScan} />}
             </> : f.control === 'statement' ?
               <Textarea rows={6} value={f.value} required onChange={e => change(f.id, e.target.value)} /> :

@@ -9,6 +9,7 @@ import { readCashReceiptOriginal } from '../finance-cash/receipts.js'
 import { cashOriginalSha256 } from '../finance-cash/original.js'
 import type { ArtifactSourceDeps } from '../finance-native-artifacts/source.js'
 import { collectDocumentFiles } from './document-files.js'
+import { collectPeriodFiles, type PeriodOriginal } from './period-evidence.js'
 import { collectCash } from './cash.js'
 import { collectJournal, collectNativeDocuments } from './ledgers.js'
 import { emptyEvidence } from './evidence.js'
@@ -39,6 +40,9 @@ export async function downloadAccountantPackage(db: PrismaClient, actor: Authori
       return result
     }, { isolationLevel: 'RepeatableRead', timeout: 30000 })
     const documents = await collectDocumentFiles(db, actor, model, data, clients)
+    const periodOriginals: PeriodOriginal[] = []
+    const linked = model.originals ? await collectPeriodFiles(db, actor, month, async file => { periodOriginals.push(file) }) : undefined
+    if (linked?.unavailable) data.gaps.push({ source: 'period', reason: 'period_evidence_unavailable' })
     const archive = await renderAccountantPackage(model, data, async original => {
       try {
         if (original.source === 'statements') {
@@ -49,8 +53,9 @@ export async function downloadAccountantPackage(db: PrismaClient, actor: Authori
         return entry.mime === original.mime && cashOriginalSha256(entry.original) === original.hash
           ? entry.original : null
       } catch { return null }
-    }, documents.originals)
+    }, documents.originals, periodOriginals)
     await documents.recheck()
+    await linked?.recheck()
     return archive
   } finally {
     for (const access of native ?? []) await access.recheckDelivery(db)

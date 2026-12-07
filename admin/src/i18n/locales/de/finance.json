@@ -35,6 +35,8 @@
     }
   },
   "cashReports": {
+    "linkPeriodEvidence": "Einreichungsnachweis aus einem Ticket verknüpfen",
+    "periodEvidenceSaved": "{{filename}} wurde mit diesem Monat verknüpft.",
     "cashBalances": "Kontostände",
     "balanceDate": "Bis zum {{date}}",
     "noAccounts": "Zu diesem Datum sind keine Geldkonten vorhanden.",
@@ -221,7 +223,7 @@
     },
     "photographReceipt": "Beleg fotografieren",
     "receiptTooLarge": "Das Original ist größer als 10 MiB. Fotografieren Sie den Beleg mit geringerer Auflösung oder wählen Sie eine kleinere Datei.",
-    "originalHint": "PDF, JPEG oder PNG, bis zu 10 MiB.",
+    "originalHint": "XML, PDF, JPEG oder PNG, bis zu 10 MiB.",
     "interval": "Wiederholen alle",
     "unit": "Zeiteinheit",
     "day": "Tage",
@@ -404,7 +406,7 @@
       "source": "Gewählt aus",
       "fromSuggestion": "Vorschlag"
     },
-    "receiptFile": "Wählen Sie eine PDF-, JPEG- oder PNG-Datei mit höchstens 10 MiB.",
+    "receiptFile": "Wählen Sie eine XML-, PDF-, JPEG- oder PNG-Datei mit höchstens 10 MiB.",
     "storageQuota": "Der Speicher des Teams ist voll, daher wurde der Beleg nicht gespeichert. Geben Sie Speicher frei oder bitten Sie einen Administrator, das Limit zu erhöhen, und fügen Sie den Beleg erneut hinzu.",
     "receiptCredits": "Das Team hat keine KI-Credits mehr, daher wurde kein Vorschlag erstellt.",
     "receiptHistory": {

@@ -1,4 +1,4 @@
-import { FINANCE_RECEIPT_MAX_BYTES, type FinanceCashCommand } from '@nessie/schemas/finance-cash'
+import { financeReceiptFileMatches, FINANCE_RECEIPT_MAX_BYTES, type FinanceCashCommand } from '@nessie/schemas/finance-cash'
 import { FinanceCurrencySchema, type FinanceCurrency } from '@nessie/schemas/finance-money'
 import { getFinanceCurrencyPrecision, normalizeFinanceMoney } from '../finance-money/index.js'
 
@@ -24,14 +24,12 @@ export const entryAmount = (currency: string, amount: string) => {
 }
 export function receiptBytes(command: Pick<Extract<FinanceCashCommand, { action: 'receipt' }>, 'original' | 'mime' | 'filename'>) {
   const bytes = Buffer.from(command.original, 'base64')
-  const signature = command.mime === 'application/pdf' ? '255044462d' : command.mime === 'image/png'
-    ? '89504e470d0a1a0a' : 'ffd8ff'
   if (bytes.toString('base64') !== command.original || /[\\/\u0000-\u001f\u007f]/.test(command.filename)) {
     throw new FinanceCashError('invalid')
   }
   // Contents that are not the claimed type, or too large, name the file as the thing to change.
   if (bytes.length === 0 || bytes.length > FINANCE_RECEIPT_MAX_BYTES
-    || !bytes.subarray(0, signature.length / 2).equals(Buffer.from(signature, 'hex'))) {
+    || !financeReceiptFileMatches(bytes, command.mime)) {
     throw new FinanceCashError('receipt_file')
   }
   return bytes

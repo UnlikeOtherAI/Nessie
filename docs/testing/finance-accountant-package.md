@@ -10,6 +10,10 @@ Accounts give their recorded opening balance, the balance before the first day w
 
 Files in `originals/` retain their bytes. The manifest lists original names, MIME types, sizes and SHA-256 digests. Each selected-team cash record locates its own original. Native documents require invoice, credit and settlement view access, the existing document source checks for CRM and evidence, and current attachment or mail-receipt access. Access is checked again before delivery. Missing or unavailable records are reported. An empty part with no records and an unavailable part have distinct coverage. The package cannot establish the completeness of records outside Nessie.
 
+For a supplier e-invoice, open **Finance → Receipts → Add receipt**, choose the original XML and enter its printed facts. The XML remains opaque and can be downloaded from the receipt. The package retains its name, MIME type, checksum and original bytes.
+
+For an external filing acknowledgement, attach the original to a team ticket. In **Month end**, select its reporting month, choose **Link filing evidence from a ticket**, then select and confirm the attachment. This adds the original to the month without making a cash entry. Linking requires cash view and create grants plus access to the ticket. The archive rechecks the ticket and records unavailable evidence as a gap. The package records the file as evidence supplied for the month without certifying its contents or acceptance by an authority.
+
 ## Extending the model
 
 `packages/schemas/src/finance-accountant-package.ts` defines `AccountantPackageModel` and the supported fields by source. Add trusted definitions to `countryAccountantPackageModels(base)` in the sibling country models module. Choose an ID such as `accountant-fr`, an ISO country, a positive version, non-overlapping inclusive effective months, and whether to include originals. Each part selects its source, ordered fields, CSV or JSON and a unique stable filename. Schema validation rejects unknown fields in parts, filename collisions and unsafe paths.

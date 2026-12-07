@@ -25,7 +25,7 @@ export { FINANCE_RECEIPT_MATCH_PAGE_SIZE, FINANCE_RECEIPT_LINE_LIMIT,
   FinanceCashReceiptMatchPageSchema, type FinanceCashReceiptMatchPage, type FinanceCashReceiptLink,
   FINANCE_RECEIPT_HISTORY_PAGE_SIZE, FINANCE_RECEIPT_MAX_BYTES, FinanceCashReceiptDetailSchema,
   FINANCE_CASH_RECEIPT_DETAIL_HEADER, FINANCE_CASH_RECEIPT_DETAIL_VERSION, FinanceCashReceiptLegacyDetailSchema,
-  FinanceReceiptScanSchema, FinanceReceiptOriginalSchema, FinanceReceiptMimeSchema, type FinanceCashReceiptDetail, type FinanceCashReceiptSnapshot } from './finance-cash-receipts.js'
+  financeReceiptFileMatches, isFinanceReceiptXml, FinanceReceiptScanSchema, FinanceReceiptOriginalSchema, FinanceReceiptMimeSchema, type FinanceCashReceiptDetail, type FinanceCashReceiptSnapshot } from './finance-cash-receipts.js'
 
 export const FINANCE_CASH_POLICY_ACTIONS = ['view', 'create', 'edit', 'link', 'revoke'] as const satisfies readonly PolicyAction[]
 const id = z.string().uuid()

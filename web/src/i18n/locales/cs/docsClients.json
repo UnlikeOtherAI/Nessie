@@ -44,7 +44,7 @@
   "financeReceipts": {
     "title": "Založení a zaúčtování výdajového dokladu",
     "steps": [
-      "Otevřete <strong>Finance</strong> › <strong>Účtenky</strong>. Je-li to potřeba, přidejte dodavatele, poté zvolte <strong>Přidat doklad</strong> a připojte originál ve formátu PDF, JPEG nebo PNG, nejvýše 10 MiB. Zadejte částku a měnu uvedenou na dokladu. O návrh můžete požádat i při přidávání účtenky. Účtenku můžete také vyfotit telefonem. Před uložením v náhledu zkontrolujte, zda jsou datum a celková částka čitelné. Zvolte Načíst údaje z účtenky. Zkontrolujte obchodníka, datum, měnu, celkovou částku a uvedenou DPH. Před uložením údaje opravte nebo doplňte ručně.",
+      "Otevřete <strong>Finance</strong> › <strong>Účtenky</strong>. Je-li to potřeba, přidejte dodavatele, poté zvolte <strong>Přidat doklad</strong> a připojte originál ve formátu XML, PDF, JPEG nebo PNG, nejvýše 10 MiB. Zadejte částku a měnu uvedenou na dokladu. O návrh můžete požádat i při přidávání účtenky. Účtenku můžete také vyfotit telefonem. Před uložením v náhledu zkontrolujte, zda jsou datum a celková částka čitelné. Zvolte Načíst údaje z účtenky. Zkontrolujte obchodníka, datum, měnu, celkovou částku a uvedenou DPH. Před uložením údaje opravte nebo doplňte ručně.",
       "Otevřete uložený doklad a zvolte <strong>Zaúčtovat výdaj</strong>. Vyberte aktivní účet v měně dokladu a zadejte skutečné datum platby. Originál si z dokladu můžete stáhnout.",
       "Zaúčtovaný doklad opravíte tak, že nejprve zrušíte případné spárování s výpisem u jeho transakce. Otevřete doklad, zvolte <strong>Stornovat doklad</strong> a uveďte důvod a datum opravy. Původní záznam i oprava zůstanou v sekci <strong>Historie dokladu</strong>.",
       "Požadavky připojených programů zkontrolujte v části <strong>Schvalování peněžních záznamů</strong>."
@@ -122,7 +122,7 @@
       "Zkontrolujte zůstatky účtů k datu konce, včetně archivovaných účtů. <strong>Peněžní toky</strong> zobrazují příjmy, platby a čistý pohyb v každé původní měně. Převody se objeví mezi zdrojovými pohyby a nejsou zahrnuty do součtů peněžních toků. Opravy se započítají k datu opravy.",
       "Zvolte součet v měně a filtrujte <strong>Zdrojové pohyby</strong>, poté otevřete záznam a zobrazte jeho podrobnosti. Přepočtené součty používají uložené kurzy pro přesné datum záznamu a ukazují, kolik záznamů bylo vyloučeno.",
       "Pod položkou <strong>Export pro účetní</strong> zvolte <strong>Uložit pevnou kopii</strong>. Vedle uloženého časového razítka stáhněte CSV nebo JSON. Chcete-li stáhnout stejná data později, znovu otevřete stejné období a použijte uložený export. Export obsahuje peněžní záznamy za zvolené období.",
-      "<strong>Měsíční uzávěrka</strong> → ZIP. Před předáním zkontrolujte v souboru manifest.json verzi modelu, přiložené originály a chybějící podklady."
+      "<strong>Měsíční uzávěrka</strong> → ZIP. Před předáním zkontrolujte v souboru manifest.json verzi modelu, přiložené originály a chybějící podklady. Chcete-li přiložit potvrzení o podání, nahrajte ho do týmového úkolu a připojte ho při měsíční uzávěrce."
     ],
     "after": [
       "Export obsahuje podrobnosti o výpisech z bankovních účtů končících ve zvoleném období a odkazy na jejich originály. Pokud jsou k dispozici, zahrnuje také pohledávky a dodavatelské faktury až do koncového data. V exportu jsou uvedeny případné oddíly, které se nepodařilo zahrnout. Pro stažení uloženého exportu s pohledávkami potřebujete přístup k těmto záznamům.",

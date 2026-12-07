@@ -5,7 +5,7 @@ import type { PrismaClient } from '@prisma/client'
 import { cashBusinessDate, FinanceCashQuerySchema, type FinanceCashArea, type FinanceCashCommand } from '@nessie/schemas/finance-cash'
 import { saveFinanceCash, readFinanceCash } from '../src/services/finance-cash/service.js'
 import { readCashReceiptOriginal } from '../src/services/finance-cash/receipts.js'
-import { dayString, cashDate, nextCashDate } from '../src/services/finance-cash/values.js'
+import { receiptBytes, dayString, cashDate, nextCashDate } from '../src/services/finance-cash/values.js'
 import { createPolicyRule } from '../src/services/policy-rules.js'
 import { backendPid, fenceGate, fenceTransactionBoundary, waitForFenceBlocker, waitForFenceEntry }
   from './finance-native-commit-fence.fixture.js'
@@ -271,3 +271,18 @@ async function checkCashWritePolicyFence(db: PrismaClient, actor: Parameters<typ
   })
   assert.equal(await db.financeCashMutation.count({ where: { bookId: book.id, key } }), 1)
 }
+
+
+dbTest('a supplier XML receipt retains its bytes and original metadata under the selected team', async t => {
+  const { write, db, scope, teamActor, receiptFiles } = await cashBook(t)
+  const xml = Buffer.from('\ufeff<?xml version="1.0"?>\r\n<Invoice><ID>F-01</ID></Invoice>\r\n')
+  const source = { filename: 'F-01.xml', mime: 'application/xml' as const, original: xml.toString('base64') }
+  const { resultId } = await write({ action: 'receipt', date: '2024-02-28', label: 'Invoice F-01',
+    money: { currency: 'GBP', amount: '115.30' }, supplierId: null, ...source })
+  assert.deepEqual(await readCashReceiptOriginal(db, scope, resultId, receiptFiles.files),
+    { filename: source.filename, mime: source.mime, original: xml })
+  const other = await teamActor()
+  await assert.rejects(readCashReceiptOriginal(db, { ...scope, teamId: other.tenant.teamId! }, resultId, receiptFiles.files))
+  assert.throws(() => receiptBytes({ ...source, original: Buffer.from('wrong').toString('base64') }))
+  assert.throws(() => receiptBytes({ ...source, filename: '../F-01.xml' }))
+})

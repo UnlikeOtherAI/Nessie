@@ -35,6 +35,8 @@
     }
   },
   "cashReports": {
+    "linkPeriodEvidence": "Lier un justificatif de dépôt depuis un ticket",
+    "periodEvidenceSaved": "Le fichier {{filename}} a été lié à ce mois.",
     "cashBalances": "Soldes de trésorerie",
     "balanceDate": "Au {{date}}",
     "noAccounts": "Aucun compte de trésorerie à cette date.",
@@ -221,7 +223,7 @@
     },
     "photographReceipt": "Photographier le reçu",
     "receiptTooLarge": "L’original dépasse 10 Mio. Prenez une photo de plus faible résolution ou choisissez un fichier plus petit.",
-    "originalHint": "PDF, JPEG ou PNG, jusqu’à 10 Mio.",
+    "originalHint": "XML, PDF, JPEG ou PNG, jusqu’à 10 Mio.",
     "interval": "Répéter tous les",
     "unit": "Fréquence",
     "day": "Jours",
@@ -404,7 +406,7 @@
       "source": "Choisie à partir de",
       "fromSuggestion": "Suggestion"
     },
-    "receiptFile": "Choisissez un fichier PDF, JPEG ou PNG de 10 Mio au maximum.",
+    "receiptFile": "Choisissez un fichier XML, PDF, JPEG ou PNG de 10 Mio au maximum.",
     "storageQuota": "L’espace de stockage de l’équipe est plein, le reçu n’a donc pas été enregistré. Libérez de l’espace ou demandez à un administrateur d’augmenter la limite, puis ajoutez-le à nouveau.",
     "receiptCredits": "L’équipe n’a plus de crédits IA, aucune suggestion n’a donc été faite.",
     "receiptHistory": {

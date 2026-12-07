@@ -19392,6 +19392,7 @@ model FinanceCashBook {
   financialYearDay   Int   @default(1) @map("financial_year_day")
   preferencesRevision Int  @default(0) @map("preferences_revision")
   exchangeRates  FinanceExchangeRate[]
+  periodEvidence FinancePeriodEvidence[]
   reportExports  FinanceCashReportExport[]
   bankConnections FinanceBankConnection[]
   labels         FinanceCashLabel[]
@@ -20317,6 +20318,7 @@ model FinanceRetainedFile {
   sha256 String
   bytes Bytes
   attachment Attachment @relation(fields: [attachmentId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  periodEvidence FinancePeriodEvidence[]
   documents FinanceRetainedDocumentCustody[]
   @@map("finance_retained_files")
 }
@@ -20519,4 +20521,15 @@ model PayrollMutation {
   book        PayrollBook @relation(fields: [bookId], references: [id], onDelete: Restrict)
   @@id([bookId, key])
   @@map("payroll_mutations")
+}
+
+/// Source ticket custody and access still govern each month-end evidence file.
+model FinancePeriodEvidence {
+  bookId String @map("book_id") @db.Uuid
+  month String @db.VarChar(7)
+  attachmentId String @map("attachment_id") @db.Uuid
+  book FinanceCashBook @relation(fields: [bookId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  retained FinanceRetainedFile @relation(fields: [attachmentId], references: [attachmentId], onDelete: Restrict, onUpdate: NoAction)
+  @@id([bookId, month, attachmentId])
+  @@map("finance_period_evidence")
 }

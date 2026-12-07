@@ -35,6 +35,8 @@
     }
   },
   "cashReports": {
+    "linkPeriodEvidence": "Link filing evidence from a ticket",
+    "periodEvidenceSaved": "Linked {{filename}} to this month.",
     "cashBalances": "Cash balances",
     "balanceDate": "Through {{date}}",
     "noAccounts": "No cash accounts for this date.",
@@ -221,7 +223,7 @@
     },
     "photographReceipt": "Take a receipt photo",
     "receiptTooLarge": "This original exceeds 10 MiB. Take a lower-resolution photo or choose a smaller file.",
-    "originalHint": "PDF, JPEG or PNG, up to 10 MiB.",
+    "originalHint": "XML, PDF, JPEG or PNG, up to 10 MiB.",
     "interval": "Repeat every",
     "unit": "Frequency",
     "day": "Days",
@@ -404,7 +406,7 @@
       "source": "Chosen from",
       "fromSuggestion": "Suggestion"
     },
-    "receiptFile": "Choose a PDF, JPEG or PNG file up to 10 MiB.",
+    "receiptFile": "Choose an XML, PDF, JPEG or PNG file up to 10 MiB.",
     "storageQuota": "The team’s storage is full, so the receipt was not saved. Free some space or ask an administrator to raise the limit, then add it again.",
     "receiptCredits": "The team has no AI credits left, so no suggestion was made.",
     "receiptHistory": {
