@@ -74,7 +74,8 @@ export const executeFinanceNativeMutation = async <C extends Command>(db: Prisma
   if (action === 'credit.issue') FinanceNativeCreditFinalizeSchema.parse(command)
   freezeFinanceNativeIntent(command)
   const inputHash = financeNativeInputCommitment(action, command)
-  const access = await prepareFinanceNativeAccess(db, source, financeNativeRequirement(action), runtime)
+  const access = await prepareFinanceNativeAccess(db, source, financeNativeRequirement(action), runtime,
+    { pairedAssociationRemap: action === 'association.remap' })
   // Refuse unsupported agent output before any work. No independent view grant is added to an effect.
   await access.recheckDelivery(db)
   let result: FinanceNativeMutationResult

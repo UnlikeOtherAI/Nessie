@@ -315,7 +315,7 @@ test('selected-team receipts preserve original bytes, post exactly once, and com
       assert.equal((await send({ ...attach, entryId: rejectedId })).statusCode, 409)
     }
     principal = reader
-    assert.equal((await app.inject(base + '/receipt-matches/entry/' + existing)).statusCode, 403)
+    assert.deepEqual(await matches('entry', existing), [replacement])
     assert.equal((await send(attach)).statusCode, 403)
     principal = actor
     const competingReceipt = await save({ ...upload, label: 'Second receipt', filename: 'duplicate-evidence.png',
