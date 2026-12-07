@@ -20,7 +20,7 @@ export const translationNamespaces = [
   'siteAgents',
   'outreachTemplates',
   'dev', 'finance', 'financeHelp', 'tables', 'tablesGrid', 'tablesQuery', 'tablesTransfer',
-  'teamCalendar',
+  'teamCalendar', 'payrollPolicy',
   'financeNativeIssuer', 'financeNativeDocuments', 'financeNativeActions', 'financeNativeSettlements', 'financeNativeSummary', 'financeNativeDelivery',
 ] as const
 

@@ -1,0 +1,2340 @@
+{
+  "fields": {
+    "AT": {
+      "basePayConfirmed": {
+        "label": "Bruttoarbeitslohn für diese Zahlung",
+        "help": "Das Grundgehalt in der vereinbarten Häufigkeit stellt den gesamten Brutto-Bargeldlohn für diese Zahlung dar. Bitte prüfen Sie den Arbeitsvertrag und die Lohnbuchhaltung für diesen Zeitraum.",
+        "choices": {
+          "vtrue": "Ja"
+        }
+      },
+      "domesticEmploymentOnly": {
+        "label": "Inländische Beschäftigung und Versicherung",
+        "help": "Der Arbeitnehmer wohnt, arbeitet und ist versichert ausschließlich in diesem Land und hat nur einen Arbeitgeber. Bitte prüfen Sie den Arbeitsvertrag und die Abrechnungsakte des Arbeitnehmers.",
+        "choices": {
+          "vtrue": "Ja"
+        }
+      },
+      "noAdditionalRelief": {
+        "label": "Steuerermäßigungen und Freibeträge",
+        "help": "Nur Standard-Beförderungspauschale. Keine Familien-, Pendler- oder sonstigen Zulagen oder Freibeträge. Prüfen Sie die Erklärung des Arbeitnehmers und die zugehörigen Lohnaufzeichnungen.",
+        "choices": {
+          "vtrue": "Ja"
+        }
+      },
+      "noPayrollAdjustments": {
+        "label": "Sonstige Lohnabrechnungsanpassungen",
+        "help": "Keine Nachzahlungen, Abwesenheiten, Korrekturen, Jahresabrechnungen, Lohnpfändungen oder sonstigen Lohnabzüge. Prüfen Sie das Lohnregister für diesen Zeitraum.",
+        "choices": {
+          "vtrue": "Ja"
+        }
+      },
+      "onlyCashSalary": {
+        "label": "Enthaltene Lohnzahlungen",
+        "help": "Nur eine ordentliche Gehaltszahlung. Kein Bonus, keine Sonderzahlung, keine Sachbezüge und keine Erstattungen. Bitte prüfen Sie den Arbeitsvertrag und die Abrechnungsakte des Arbeitnehmers.",
+        "choices": {
+          "vtrue": "Ja"
+        }
+      },
+      "ordinaryEmployment": {
+        "label": "Arbeitnehmerberechtigung",
+        "help": "Regelmäßiger Arbeitnehmer im privaten Sektor, vollständiger Monat im Lohn, kein Pensionisten-, Invaliditäts- oder Lehrlingsstatus. Bitte prüfen Sie den Arbeitsvertrag und die Abrechnungsakte des Arbeitnehmers.",
+        "choices": {
+          "vtrue": "Ja"
+        }
+      },
+      "ordinarySalariedEmployee": {
+        "label": "Status eines Gehaltsempfängers",
+        "help": "ASVG-Gehaltsarbeitnehmer unter 60 Jahren, pflichtversichert in AK und Wohnbauförderung, ohne sektorale Umlagen. Bitte prüfen Sie den Arbeitsvertrag und die Abrechnungsakte des Arbeitnehmers.",
+        "choices": {
+          "vtrue": "Ja"
+        }
+      },
+      "severanceContributionsDue": {
+        "label": "Abfertigung Neu-Beiträge",
+        "help": "Abfertigung Neu gilt für den gesamten Monat nach dem beitragsfreien ersten Monat. Prüfen Sie die aktuelle Versicherungs- oder Beitragsmeldung des Arbeitgebers.",
+        "choices": {
+          "vtrue": "Ja"
+        }
+      },
+      "soleEmployeeAtEstablishment": {
+        "label": "Beschäftigte in der Betriebsstätte",
+        "help": "Einziger Arbeitnehmer in der Betriebslohnbasis dieses Monats für DB, DZ und Kommunalsteuer-Rundung. Prüfen Sie das Lohnregister für diesen Zeitraum.",
+        "choices": {
+          "vtrue": "Ja"
+        }
+      },
+      "standardEmployerLevies": {
+        "label": "Arbeitgeberabgaben",
+        "help": "WKO-Mitglied, das vollen DB, Salzburger DZ und Kommunalsteuer zahlt, ohne Ermäßigungen oder Befreiungen. Prüfen Sie die aktuelle Versicherungs- oder Beitragsmeldung des Arbeitgebers.",
+        "choices": {
+          "vtrue": "Ja"
+        }
+      },
+      "withholdingMethod": {
+        "label": "Quellensteuereinbehaltungsmethode",
+        "help": "Der Arbeitgeber verwendet die monatliche Effektiv-Tarif-Tabelle des BMF für den tatsächlichen centgenauen Arbeitslohn (LStR 813b). Prüfen Sie den aktuellen Steuerkontoausweis oder den Quellensteuerausweis.",
+        "choices": {
+          "vBMF_813B": "Ja"
+        }
+      },
+      "workState": {
+        "label": "Arbeitsstätte",
+        "help": "Arbeitnehmer und steuerpflichtiger Betriebsstandort in Salzburg. Bitte prüfen Sie den Arbeitsvertrag und die Abrechnungsakte des Arbeitnehmers.",
+        "choices": {
+          "vSalzburg": "Ja"
+        }
+      }
+    },
+    "BE": {
+      "accidentInsurance": {
+        "label": "Beitrag des Arbeitgebers zur Unfallversicherung",
+        "help": "Tatsächlicher Arbeitgeberbeitrag zur Arbeitsunfallversicherung, diesem Lohn zugeordnet, in EUR. Prüfen Sie die aktuelle Versicherungs- oder Beitragsmeldung des Arbeitgebers."
+      },
+      "basePayConfirmed": {
+        "label": "Bruttoarbeitslohn für diese Zahlung",
+        "help": "Das Grundgehalt in der vereinbarten Häufigkeit stellt den gesamten Brutto-Bargeldlohn für diese Zahlung dar. Bitte prüfen Sie den Arbeitsvertrag und die Lohnbuchhaltung für diesen Zeitraum.",
+        "choices": {
+          "vtrue": "Ja"
+        }
+      },
+      "confirmedCodes": {
+        "label": "Beitragscodes des Arbeitgebers",
+        "help": "Die auf diesem Lohn anwendbaren Arbeitgebercodes sind 495/0, 255/0, 256/0, 809/0, 810/0, 831/0, 859/0 und, falls ausgewählt, 852/0. Kein anderer Arbeitgeberbeitrag, keine Befreiung und keine Ermäßigung gilt. Prüfen Sie die aktuelle Versicherungs- oder Beitragsmeldung des Arbeitgebers.",
+        "choices": {
+          "vtrue": "Ja"
+        }
+      },
+      "domesticEmployment": {
+        "label": "Inländische Beschäftigung und Versicherung",
+        "help": "Erwachsener Arbeitnehmer im privaten Sektor, wohnhaft, tätig und vollversichert im angegebenen Land. Bitte prüfen Sie den Arbeitsvertrag und die Abrechnungsakte des Arbeitnehmers.",
+        "choices": {
+          "vtrue": "Ja"
+        }
+      },
+      "household": {
+        "label": "Haushaltsstatus",
+        "help": "Ehepartner erzielt über EUR 290 netto/Monat gemäß Anlage III §11. Prüfen Sie die Erklärung des Arbeitnehmers und die zugehörigen Lohnaufzeichnungen.",
+        "choices": {
+          "vjoint-assessment-spouse-earned-net-over-290": "Ja"
+        }
+      },
+      "noTaxAdjustments": {
+        "label": "Steuerfreibeträge und Anpassungen",
+        "help": "Keine Unterhaltsberechtigten, keine Invalidität, kein zusätzlicher Lohnabzug, keine Ermäßigungen, keine Gruppenversicherung und kein Arbeitsbonus. Prüfen Sie das Lohnregister für diesen Zeitraum.",
+        "choices": {
+          "vtrue": "Ja"
+        }
+      },
+      "ordinaryMonth": {
+        "label": "Vollständiger Kalendermonat",
+        "help": "Ein vollständiger Kalendermonat, ausbezahlt im selben Monat als einmaliger fixer Bargeldlohn. Bitte prüfen Sie den Arbeitsvertrag und die Abrechnungsakte des Arbeitnehmers.",
+        "choices": {
+          "vtrue": "Ja"
+        }
+      },
+      "ordinaryPayOnly": {
+        "label": "Enthaltene Lohnzahlungen",
+        "help": "Keine Boni, kein Urlaubsgeldzuschlag, keine Überstundenzulage, kein Krankengeld, keine Sachbezüge, keine Kostenersätze, keine Nettoabzüge, keine Gehaltsumwandlung, kein Sonderstatus, keine Korrekturen und keine Zusatzzahlungen in diesem Lauf. Bitte prüfen Sie den Arbeitsvertrag und die Abrechnungsakte des Arbeitnehmers.",
+        "choices": {
+          "vtrue": "Ja"
+        }
+      },
+      "owes852": {
+        "label": "ONSS-852/0-Risikogruppenabgabe",
+        "help": "Ist auf diesen Lohn gemäß der ONSS-Klassifizierung des Arbeitgebers die 852/0-Risikogruppenabgabe fällig? Prüfen Sie die aktuelle Versicherungs- oder Beitragsmeldung des Arbeitgebers.",
+        "choices": {
+          "vtrue": "Ja",
+          "vfalse": "Nein"
+        }
+      },
+      "owes859": {
+        "label": "ONSS-859/0-Arbeitslosenabgabe",
+        "help": "Es gilt die ordentliche 859/0-Abgabe für vorübergehende Arbeitslosigkeit, ohne ministerielle Befreiung. Prüfen Sie die aktuelle Versicherungs- oder Beitragsmeldung des Arbeitgebers.",
+        "choices": {
+          "vtrue": "Ja"
+        }
+      },
+      "regime": {
+        "label": "Abrechnungsregelung",
+        "help": "Die DmfA-Codes 010 und 495 sowie das Gemischte Komitee CP 200 gelten. Bitte prüfen Sie den Arbeitsvertrag und die Abrechnungsakte des Arbeitnehmers.",
+        "choices": {
+          "vdmfa-010-495-cp200": "Ja"
+        }
+      },
+      "smallEmployer": {
+        "label": "Größe und Einstufung des Arbeitgebers",
+        "help": "Gewerblicher Arbeitgeber mit weniger als 10 Arbeitnehmern, FFE-Typ 809/0 und spezieller FFE-Typ 810/0. Prüfen Sie die aktuelle Versicherungs- oder Beitragsmeldung des Arbeitgebers.",
+        "choices": {
+          "vtrue": "Ja"
+        }
+      },
+      "steadyQuarter": {
+        "label": "Regelmäßiges Entgelt während des gesamten Quartals",
+        "help": "Im gesamten Quartal gleichbleibendes reguläres Monatsbrutto. Keine anderen Löhne und keine quartalsweise Regulierung. Bitte prüfen Sie den Arbeitsvertrag und die Abrechnungsakte des Arbeitnehmers.",
+        "choices": {
+          "vtrue": "Ja"
+        }
+      }
+    },
+    "BG": {
+      "basePayConfirmed": {
+        "label": "Bruttoarbeitslohn für diese Zahlung",
+        "help": "Das Grundgehalt in der vereinbarten Häufigkeit stellt den gesamten Brutto-Bargeldlohn für diese Zahlung dar. Bitte prüfen Sie den Arbeitsvertrag und die Lohnbuchhaltung für diesen Zeitraum.",
+        "choices": {
+          "vtrue": "Ja"
+        }
+      },
+      "economicActivity": {
+        "label": "Wirtschaftszweigcode des Arbeitgebers",
+        "help": "Wirtschaftszweigcode des Arbeitgebers, IT, IT-Infrastruktur oder Recht/Rechnungswesen Prüfen Sie die aktuelle Versicherungs- oder Beitragsmeldung des Arbeitgebers.",
+        "choices": {
+          "v62": "62 – IT-Dienstleistungen",
+          "v63": "63 – IT-Infrastruktur",
+          "v69": "69 – Rechts- und Rechnungswesensdienstleistungen"
+        }
+      },
+      "occupationGroup": {
+        "label": "Berufsqualifikationsgruppe",
+        "help": "Berufsqualifikationsgruppe 1–9 in Anhang 1/1A Bitte prüfen Sie den Arbeitsvertrag und die Abrechnungsakte des Arbeitnehmers."
+      },
+      "pensionCoverage": {
+        "label": "Pensionsabdeckung",
+        "help": "Bestätigte Absicherung: universaler Pensionsfonds für nach 1959 Geborene oder lediglich staatliche Absicherung für vor 1960 Geborene bzw. Wahl nach Artikel 4b Prüfen Sie die aktuelle Versicherungs- oder Beitragsmeldung des Arbeitgebers.",
+        "choices": {
+          "vuniversal-fund": "Universeller Pensionsfonds",
+          "vstate-only": "Nur staatliche Rente"
+        }
+      },
+      "profile": {
+        "label": "Beschäftigungs- und Abrechnungsberechtigung",
+        "help": "Bitte bestätigen Sie: wohnhaft in Bulgarien, Vertrag Kategorie III im inländischen Privatsektor, Vollzeit im gesamten Monat. Eine Beschäftigung und eine Versicherungsgrundlage, ausschließlich ordentlicher EUR-Gehalt, vollständige Sozial- und Krankenversicherung. Keine Ermäßigungen, angepasste Bemessungsgrundlagen, sonstige Abzüge, Urlaub, Leistungen, Sonderfonds oder jährliche Steuerabrechnung. Bitte prüfen Sie den Vertrag, die Erklärungen des Arbeitnehmers und die Lohnaufzeichnungen des Arbeitgebers auf alle Bedingungen.",
+        "choices": {
+          "vresident-private-category-3-full-month": "Ja"
+        }
+      }
+    },
+    "CY": {
+      "basePayConfirmed": {
+        "label": "Bruttoarbeitslohn für diese Zahlung",
+        "help": "Das Grundgehalt in der vereinbarten Häufigkeit stellt den gesamten Brutto-Bargeldlohn für diese Zahlung dar. Bitte prüfen Sie den Arbeitsvertrag und die Lohnbuchhaltung für diesen Zeitraum.",
+        "choices": {
+          "vtrue": "Ja"
+        }
+      },
+      "holidayFund": {
+        "label": "Befreiung vom Zentralen Urlaubsfonds",
+        "help": "Der Arbeitgeber verfügt über eine genehmigte Befreiung vom Central Holiday Fund Prüfen Sie die aktuelle Versicherungs- oder Beitragsmeldung des Arbeitgebers.",
+        "choices": {
+          "vapproved-exemption": "Ja"
+        }
+      },
+      "profile": {
+        "label": "Beschäftigungs- und Abrechnungsberechtigung",
+        "help": "Bitte bestätigen Sie: wohnhaft in Zypern, vollständig versicherter ordentlicher Privatarbeiter unterhalb des Rentenalters, ein Arbeitgeber, 12 gleiche monatliche Bargehälter für das gesamte Jahr 2026. Alleiniges weltweites Einkommen. Keine Zulagen, Leistungen, sonstige Fonds, branchenspezifische Abgaben, Befreiungen, Unterbrechungen, Abzüge oder Anpassungen. Bitte prüfen Sie den Vertrag, die Erklärungen des Arbeitnehmers und die Lohnaufzeichnungen des Arbeitgebers auf alle Bedingungen.",
+        "choices": {
+          "vresident-private-fixed-12-salaries": "Ja"
+        }
+      },
+      "td59": {
+        "label": "Unterzeichnete TD59-Erklärung",
+        "help": "Aktuelles unterzeichnetes TD59: ausschließlich Gehalt, Inanspruchnahme nur der gesetzlich vorgeschriebenen Sozialversicherung und GHS, keine sonstigen Einkünfte oder Ermäßigungen",
+        "choices": {
+          "vsalary-si-ghs-only": "Ja"
+        }
+      }
+    },
+    "CZ": {
+      "basePayConfirmed": {
+        "label": "Bruttoarbeitslohn für diese Zahlung",
+        "help": "Das Grundgehalt in der vereinbarten Häufigkeit stellt den gesamten Brutto-Bargeldlohn für diese Zahlung dar. Bitte prüfen Sie den Arbeitsvertrag und die Lohnbuchhaltung für diesen Zeitraum.",
+        "choices": {
+          "vtrue": "Ja"
+        }
+      },
+      "basicAllowanceClaimed": {
+        "label": "Erklärung zum Grundfreibetrag",
+        "help": "Hat der Arbeitnehmer bei diesem Arbeitgeber per Erklärung den monatlichen Grundfreibetrag geltend gemacht? Prüfen Sie die Erklärung des Arbeitnehmers und die zugehörigen Lohnaufzeichnungen.",
+        "choices": {
+          "vtrue": "Ja",
+          "vfalse": "Nein"
+        }
+      },
+      "domesticEmploymentOnly": {
+        "label": "Inländische Beschäftigung und Versicherung",
+        "help": "Der Arbeitnehmer wohnt, arbeitet und ist versichert ausschließlich in diesem Land und hat nur einen Arbeitgeber. Bitte prüfen Sie den Arbeitsvertrag und die Abrechnungsakte des Arbeitnehmers.",
+        "choices": {
+          "vtrue": "Ja"
+        }
+      },
+      "noOtherTaxCredits": {
+        "label": "Sonstige Steuerermäßigungen",
+        "help": "Neben dem erklärten Grundfreibetrag gelten weder Kinderbonus noch weitere Steuervergünstigungen. Prüfen Sie die Erklärung des Arbeitnehmers und die zugehörigen Lohnaufzeichnungen.",
+        "choices": {
+          "vtrue": "Ja"
+        }
+      },
+      "noPayrollAdjustments": {
+        "label": "Sonstige Lohnabrechnungsanpassungen",
+        "help": "Keine Nachzahlungen, Abwesenheiten, Korrekturen, Jahresabrechnungen, Lohnpfändungen oder sonstigen Lohnabzüge. Prüfen Sie das Lohnregister für diesen Zeitraum.",
+        "choices": {
+          "vtrue": "Ja"
+        }
+      },
+      "onlyCashSalary": {
+        "label": "Enthaltene Lohnzahlungen",
+        "help": "Nur eine ordentliche Gehaltszahlung. Kein Bonus, keine Sonderzahlung, keine Sachbezüge und keine Erstattungen. Bitte prüfen Sie den Arbeitsvertrag und die Abrechnungsakte des Arbeitnehmers.",
+        "choices": {
+          "vtrue": "Ja"
+        }
+      },
+      "ordinaryEmployment": {
+        "label": "Arbeitnehmerberechtigung",
+        "help": "Regelmäßiger Arbeitnehmer im privaten Sektor, vollständiger Monat im Lohn, kein Pensionisten-, Invaliditäts- oder Lehrlingsstatus. Bitte prüfen Sie den Arbeitsvertrag und die Abrechnungsakte des Arbeitnehmers.",
+        "choices": {
+          "vtrue": "Ja"
+        }
+      },
+      "priorSocialBase": {
+        "label": "Beitragsgrundlage der Sozialversicherung vor dieser Zahlung",
+        "help": "Die Bemessungsgrundlage des Vorjahres 2026 wurde bei diesem Arbeitgeber bereits auf die jährliche Sozialversicherungsobergrenze angerechnet. Prüfen Sie das Lohnregister für diesen Zeitraum."
+      },
+      "soleEmployeeInRateGroup": {
+        "label": "Arbeitnehmer in der Beitragsgruppe",
+        "help": "Im laufenden Monat ist der Arbeitnehmer allein in der ordentlichen Arbeitgeberbeitragsgroup, sodass die Gesamt Rundung zuzuordnen ist. Prüfen Sie das Lohnregister für diesen Zeitraum.",
+        "choices": {
+          "vtrue": "Ja"
+        }
+      },
+      "standardInsurance": {
+        "label": "Sozialversicherungsdeckung",
+        "help": "Ordentliche pflichtversicherte Beschäftigung. Keine Gefährdungsarbeiten, keine Beitrags Ermäßigungen, keine Saison- oder Sonderregelungen. Prüfen Sie die aktuelle Versicherungs- oder Beitragsmeldung des Arbeitgebers.",
+        "choices": {
+          "vtrue": "Ja"
+        }
+      }
+    },
+    "DE": {
+      "basePayConfirmed": {
+        "label": "Bruttoarbeitslohn für diese Zahlung",
+        "help": "Das Grundgehalt in der vereinbarten Häufigkeit stellt den gesamten Brutto-Bargeldlohn für diese Zahlung dar. Bitte prüfen Sie den Arbeitsvertrag und die Lohnbuchhaltung für diesen Zeitraum.",
+        "choices": {
+          "vtrue": "Ja"
+        }
+      },
+      "childlessAge24To59": {
+        "label": "Kinderloser-Zuschlag",
+        "help": "Im gesamten Monat 24–59 Jahre alt und zur Beitragszahlung für Kinderlose verpflichtet. Bitte prüfen Sie das Geburtsdatum des Arbeitnehmers in der Personalakte.",
+        "choices": {
+          "vtrue": "Ja"
+        }
+      },
+      "domesticEmploymentOnly": {
+        "label": "Inländische Beschäftigung und Versicherung",
+        "help": "Der Arbeitnehmer wohnt, arbeitet und ist versichert ausschließlich in diesem Land und hat nur einen Arbeitgeber. Bitte prüfen Sie den Arbeitsvertrag und die Abrechnungsakte des Arbeitnehmers.",
+        "choices": {
+          "vtrue": "Ja"
+        }
+      },
+      "employerLevies": {
+        "label": "Arbeitgeberabgaben",
+        "help": "Der Arbeitgeber zahlt den Standard-Beitrag TK U1, U2 sowie die Insolvenzumlage. Keine branchenspezifischen monatlichen Umlagen. Prüfen Sie die aktuelle Versicherungs- oder Beitragsmeldung des Arbeitgebers.",
+        "choices": {
+          "vTK_STANDARD_U1": "Ja"
+        }
+      },
+      "healthFund": {
+        "label": "Kasse der gesetzlichen Krankenversicherung",
+        "help": "Pflichtversicherung bei der TK zum allgemeinen Beitragssatz, einschließlich Krankengeldanspruch. Prüfen Sie die aktuelle Versicherungs- oder Beitragsmeldung des Arbeitgebers.",
+        "choices": {
+          "vTK": "Ja"
+        }
+      },
+      "noChurchTax": {
+        "label": "Kirchensteuer",
+        "help": "Keine Kirchensteuerzugehörigkeit und kein Kirchensteuerabzug. Prüfen Sie die Erklärung des Arbeitnehmers und die zugehörigen Lohnaufzeichnungen.",
+        "choices": {
+          "vtrue": "Ja"
+        }
+      },
+      "noPayrollAdjustments": {
+        "label": "Sonstige Lohnabrechnungsanpassungen",
+        "help": "Keine Nachzahlungen, Abwesenheiten, Korrekturen, Jahresabrechnungen, Lohnpfändungen oder sonstigen Lohnabzüge. Prüfen Sie das Lohnregister für diesen Zeitraum.",
+        "choices": {
+          "vtrue": "Ja"
+        }
+      },
+      "noTaxAdjustments": {
+        "label": "Steuerfreibeträge und Anpassungen",
+        "help": "Keine Kinderfreibeträge, keine ELStAM-Zuschläge oder -Abzüge, keine Altersvorsorgebeiträge und keine Gehaltsumwandlung. Prüfen Sie das Lohnregister für diesen Zeitraum.",
+        "choices": {
+          "vtrue": "Ja"
+        }
+      },
+      "onlyCashSalary": {
+        "label": "Enthaltene Lohnzahlungen",
+        "help": "Nur eine ordentliche Gehaltszahlung. Kein Bonus, keine Sonderzahlung, keine Sachbezüge und keine Erstattungen. Bitte prüfen Sie den Arbeitsvertrag und die Abrechnungsakte des Arbeitnehmers.",
+        "choices": {
+          "vtrue": "Ja"
+        }
+      },
+      "ordinaryEmployment": {
+        "label": "Arbeitnehmerberechtigung",
+        "help": "Regelmäßiger Arbeitnehmer im privaten Sektor, vollständiger Monat im Lohn, kein Pensionisten-, Invaliditäts- oder Lehrlingsstatus. Bitte prüfen Sie den Arbeitsvertrag und die Abrechnungsakte des Arbeitnehmers.",
+        "choices": {
+          "vtrue": "Ja"
+        }
+      },
+      "standardSocialInsurance": {
+        "label": "Sozialversicherungsdeckung",
+        "help": "Vollständiger Renten-, Arbeitslosen- und Pflegeversicherungsschutz, außerhalb der Übergangszone. Prüfen Sie die aktuelle Versicherungs- oder Beitragsmeldung des Arbeitgebers.",
+        "choices": {
+          "vtrue": "Ja"
+        }
+      },
+      "taxClass": {
+        "label": "Steuerklasse",
+        "help": "ELStAM-Steuerklasse I für den gesamten Zeitraum. Prüfen Sie den aktuellen Steuerkontoausweis oder den Quellensteuerausweis.",
+        "choices": {
+          "vI": "Ja"
+        }
+      },
+      "workState": {
+        "label": "Arbeitsstätte",
+        "help": "Arbeitsstätte in Bayern. Bitte prüfen Sie den Arbeitsvertrag und die Abrechnungsakte des Arbeitnehmers.",
+        "choices": {
+          "vBY": "Ja"
+        }
+      }
+    },
+    "DK": {
+      "atpHours": {
+        "label": "Für die ATP angerechnete Stunden",
+        "help": "ATP-anrechenbare Stunden im laufenden Monat, einschließlich bezahlter Abwesenheiten. Bitte prüfen Sie die Zeiterfassung und das Entgeltregister für diesen Zeitraum."
+      },
+      "availableAllowance": {
+        "label": "Für diese Zahlung verfügbarer Freibetrag",
+        "help": "Für diese Entgeltzahlung verfügbarer Freibetrag, einschließlich gültiger Übertragung. Null bei bikort. Bitte prüfen Sie die aktuelle eSkattekort des Arbeitnehmers."
+      },
+      "basePayConfirmed": {
+        "label": "Bruttoarbeitslohn für diese Zahlung",
+        "help": "Das Grundgehalt in der vereinbarten Häufigkeit stellt den gesamten Brutto-Bargeldlohn für diese Zahlung dar. Bitte prüfen Sie den Arbeitsvertrag und die Lohnbuchhaltung für diesen Zeitraum.",
+        "choices": {
+          "vtrue": "Ja"
+        }
+      },
+      "birthYear": {
+        "label": "Geburtsjahr",
+        "help": "Geburtsjahr. Volljährige AM-Beitragspflicht im gesamten Jahr 2026. Bitte prüfen Sie das Geburtsdatum des Arbeitnehmers in der Personalakte."
+      },
+      "card": {
+        "label": "Art des Steuermerkmaals",
+        "help": "Bitte verwenden Sie die für diese Beschäftigung angegebene Hauptkarte (hovedkort) oder Nebenkarte (bikort). Bitte prüfen Sie die aktuelle eSkattekort des Arbeitnehmers.",
+        "choices": {
+          "vmain": "Hauptkarte (hovedkort)",
+          "vsecondary": "Nebenkarte (bikort)"
+        }
+      },
+      "cardEffectiveFrom": {
+        "label": "Beginn der Steuerklasse (Lohnsteuermerkmal)",
+        "help": "Beginn der aktuellen eSkattekort für 2026 für dieses Beschäftigungsverhältnis. Bitte prüfen Sie die aktuelle eSkattekort des Arbeitnehmers."
+      },
+      "cashSalaryOnly": {
+        "label": "Enthaltene Lohnzahlungen",
+        "help": "Nur reguläres Bargeldgehalt. Keine Sachbezüge, Nachzahlungen oder Sonderzahlungen. Bitte prüfen Sie den Arbeitsvertrag und die Abrechnungsakte des Arbeitnehmers.",
+        "choices": {
+          "vtrue": "Ja"
+        }
+      },
+      "domesticEmployment": {
+        "label": "Inländische Beschäftigung und Versicherung",
+        "help": "Ansässig beschäftigter Arbeitnehmer, der örtlich nach dem inländischen Sozialversicherungsrecht versichert ist. Bitte prüfen Sie den Arbeitsvertrag und die Abrechnungsakte des Arbeitnehmers.",
+        "choices": {
+          "vtrue": "Ja"
+        }
+      },
+      "employeePension": {
+        "label": "Beitrag des Arbeitnehmers zur Altersversorgung",
+        "help": "Arbeitnehmeranteil einer abziehbaren, arbeitgeberverwalteten Betriebsrente, ohne ATP. Bitte prüfen Sie den Arbeitsvertrag und die Abrechnungsakte des Arbeitnehmers."
+      },
+      "employerAllocations": {
+        "accidentInsurance": {
+          "label": "Beitrag des Arbeitgebers zur Unfallversicherung",
+          "help": "Zugewiesener Beitrag zur obligatorischen beruflichen Unfallversicherung. Bitte prüfen Sie die Erklärung des Arbeitgeberrahmenwerks oder die Versicherungsrechnung für diesen Abrechnungszeitraum."
+        },
+        "aes": {
+          "label": "AES-Beitrag für Berufskrankheiten",
+          "help": "AES-Beitrag zur Berufskrankheitenvorsorge für den Branchencode. Bitte prüfen Sie die Erklärung des Arbeitgeberrahmenwerks oder die Versicherungsrechnung für diesen Abrechnungszeitraum."
+        },
+        "apprenticeshipAub": {
+          "label": "Læreplads-AUB-Beitrag",
+          "help": "Zugewiesener Læreplads-AUB-Beitrag, sofern zutreffend. Bitte prüfen Sie die Erklärung des Arbeitgeberrahmenwerks oder die Versicherungsrechnung für diesen Abrechnungszeitraum."
+        },
+        "aub": {
+          "label": "AUB-Weiterbildungsbeitrag",
+          "help": "AUB-Beitragszahlung für die Ausbildung nach anzuwendenden Abzügen anhand der Arbeitgeberbeschäftigtenzahl. Bitte prüfen Sie die Erklärung des Arbeitgeberrahmenwerks oder die Versicherungsrechnung für diesen Abrechnungszeitraum."
+        },
+        "barsel": {
+          "label": "Beitrag zur Mutterschaftsregelung",
+          "help": "Betrag für eine private Mutterschaftsregelung, einschließlich der zutreffenden Barsel.dk-Abgabe. Bitte prüfen Sie die Erklärung des Arbeitgeberrahmenwerks oder die Versicherungsrechnung für diesen Abrechnungszeitraum."
+        },
+        "feriekontoAdmin": {
+          "label": "Verwaltungsgebühr FerieKonto",
+          "help": "FerieKonto-Verwaltung, sofern der Arbeitgeber für diesen Monat meldet. Bitte prüfen Sie die Erklärung des Arbeitgeberrahmenwerks oder die Versicherungsrechnung für diesen Abrechnungszeitraum."
+        },
+        "financing": {
+          "label": "Finansieringsbidrag",
+          "help": "Finansieringsbidrag für diese Zahlung. Bitte prüfen Sie die Erklärung des Arbeitgeberrahmenwerks oder die Versicherungsrechnung für diesen Abrechnungszeitraum."
+        },
+        "holidayFundAdmin": {
+          "label": "Verwaltungsgebühr Lønmodtagernes Feriemidler",
+          "help": "Verwaltung von Lønmodtagernes Feriemidler. Bitte prüfen Sie die Erklärung des Arbeitgeberrahmenwerks oder die Versicherungsrechnung für diesen Abrechnungszeitraum."
+        }
+      },
+      "employerPension": {
+        "label": "Beitrag des Arbeitgebers zur Altersversorgung",
+        "help": "Arbeitgeberanteil der Betriebsrente für diese Zahlung, ohne ATP. Bitte prüfen Sie den Arbeitsvertrag und die Abrechnungsakte des Arbeitnehmers."
+      },
+      "noOtherDeductions": {
+        "label": "Sonstige Abzüge",
+        "help": "Keine Lohnabzüge oder Abgaben über die bereitgestellten Felder hinaus. Prüfen Sie das Lohnregister für diesen Zeitraum.",
+        "choices": {
+          "vtrue": "Ja"
+        }
+      },
+      "privateSectorAtpA": {
+        "label": "ATP-Kategorie des Arbeitgebers",
+        "help": "Privater Arbeitgeber, der ATP A für einen monatlich bezahlten Arbeitnehmer zahlt. Bitte prüfen Sie den Arbeitsvertrag und die Abrechnungsakte des Arbeitnehmers.",
+        "choices": {
+          "vtrue": "Ja"
+        }
+      },
+      "taxRounding": {
+        "label": "Lohnabrechnung – Rundung",
+        "help": "Der Arbeitgeber verwendet die Abrechnungsmethode auf den genauen Øre. Prüfen Sie das Lohnregister für diesen Zeitraum.",
+        "choices": {
+          "vore": "Ja"
+        }
+      },
+      "withholdingPercent": {
+        "label": "Lohnsteuerabzugssatz des Steuermerkmaals (%)",
+        "help": "Steuerabzugsprozentsatz nach dem aktuellen eSkattekort. Bitte prüfen Sie die aktuelle eSkattekort des Arbeitnehmers."
+      }
+    },
+    "EE": {
+      "basePayConfirmed": {
+        "label": "Bruttoarbeitslohn für diese Zahlung",
+        "help": "Das Grundgehalt in der vereinbarten Häufigkeit stellt den gesamten Brutto-Bargeldlohn für diese Zahlung dar. Bitte prüfen Sie den Arbeitsvertrag und die Lohnbuchhaltung für diesen Zeitraum.",
+        "choices": {
+          "vtrue": "Ja"
+        }
+      },
+      "basicExemption": {
+        "label": "Grundfreibetrag beantragt",
+        "help": "Monatlicher Grundfreibetrag laut schriftlichem Antrag, von EUR 0 bis 700. Bei fehlendem Antrag 0 eintragen. Prüfen Sie die Erklärung des Arbeitnehmers und die zugehörigen Lohnaufzeichnungen."
+      },
+      "pensionPercent": {
+        "label": "Beitragssatz der zweiten Säule (%)",
+        "help": "Registrierter Prozentsatz der zweiten Säule, der zum Auszahlungstag gilt. Für Nichtteilnehmende 0 eintragen. Prüfen Sie die aktuelle Versicherungs- oder Beitragsmeldung des Arbeitgebers.",
+        "choices": {
+          "v0": "0",
+          "v2": "2",
+          "v4": "4",
+          "v6": "6"
+        }
+      },
+      "profile": {
+        "label": "Beschäftigungs- und Abrechnungsberechtigung",
+        "help": "Ich bestätige, dass dieser ansässige Arbeitnehmer einen inländischen privaten Arbeitgeber und eine reguläre Gehaltszahlung in Geld für einen vollständigen Monat der Arbeit im Jahr 2026 hat. Beschäftigung, Steuern und Sozialversicherung sind inländisch. Der Arbeitnehmer ist im gesamten Jahr 2026 unter dem Rentenalter. Es liegen keine Sachbezüge, Abwesenheiten, besondere Erleichterungen, Zusatzzahlungen, Nachzahlungen oder besondere Beitragssätze vor. Dieser Arbeitgeber schuldet die ordentliche Sozialsteuer mit der vollständigen monatlichen Untergrenze sowie die Arbeitslosenversicherungsbeiträge. Bitte prüfen Sie den Vertrag, die Erklärungen des Arbeitnehmers und die Lohnaufzeichnungen des Arbeitgebers auf alle Bedingungen.",
+        "choices": {
+          "vresident-single-employer-full-month": "Ja"
+        }
+      }
+    },
+    "ES": {
+      "accidentTariff": {
+        "label": "Berufsgenossenschaftstarif",
+        "help": "Der Arbeitnehmer ist versichert nach dem Tarif CNAE 62, mit 0,80 % IT und 0,70 % IMS. Prüfen Sie die aktuelle Versicherungs- oder Beitragsmeldung des Arbeitgebers.",
+        "choices": {
+          "vCNAE-62": "Ja"
+        }
+      },
+      "ageAtYearEnd": {
+        "label": "Alter zum Jahresende",
+        "help": "Bitte geben Sie das Alter des Arbeitnehmers am 31. Dezember 2026 an (18–64). Bitte prüfen Sie das Geburtsdatum des Arbeitnehmers in der Personalakte."
+      },
+      "basePayConfirmed": {
+        "label": "Bruttoarbeitslohn für diese Zahlung",
+        "help": "Das Grundgehalt in der vereinbarten Häufigkeit stellt den gesamten Brutto-Bargeldlohn für diese Zahlung dar. Bitte prüfen Sie den Arbeitsvertrag und die Lohnbuchhaltung für diesen Zeitraum.",
+        "choices": {
+          "vtrue": "Ja"
+        }
+      },
+      "contract": {
+        "label": "Arbeitsvertrag",
+        "help": "Der Arbeitnehmer hat einen unbefristeten Vollzeitvertrag. Bitte prüfen Sie den Arbeitsvertrag und die Abrechnungsakte des Arbeitnehmers.",
+        "choices": {
+          "vpermanent-full-time": "Ja"
+        }
+      },
+      "contributionGroup": {
+        "label": "Sozialversicherungs-Beitragsgruppe",
+        "help": "Beitragsgruppe des Allgemeinen Systems (Régimen General) für die monatliche Beitragsberechnung. Prüfen Sie die aktuelle Versicherungs- oder Beitragsmeldung des Arbeitgebers."
+      },
+      "contributionRelief": {
+        "label": "Beitragsermäßigung",
+        "help": "Es gelten keine ermäßigten Beiträge, Anreize, Nachlässe oder Befreiungen. Prüfen Sie das Lohnregister für diesen Zeitraum.",
+        "choices": {
+          "vfalse": "Ja"
+        }
+      },
+      "disability": {
+        "label": "Schwerbehinderteneigenschaft des Arbeitnehmers",
+        "help": "Der Arbeitnehmer ist aus lohnsteuerlicher Sicht nicht behindert. Prüfen Sie die Erklärung des Arbeitnehmers und die zugehörigen Lohnaufzeichnungen.",
+        "choices": {
+          "vfalse": "Ja"
+        }
+      },
+      "familySituation": {
+        "label": "Familienstand auf Modelo 145",
+        "help": "Der Arbeitnehmer hat auf dem Modelo 145 den Sachverhalt 3 angegeben. Bitte prüfen Sie das vom Arbeitnehmer unterzeichnete Modelo 145.",
+        "choices": {
+          "vmodelo-145-situation-3": "Ja"
+        }
+      },
+      "fixedFullYearPay": {
+        "label": "Reguläre Vergütung throughout the year",
+        "help": "Im Laufe des Jahres 2026 nur ein Arbeitgeber, mit 12 gleich hohen Barzahlungen. Bitte prüfen Sie den Arbeitsvertrag und die Abrechnungsakte des Arbeitnehmers.",
+        "choices": {
+          "vtrue": "Ja"
+        }
+      },
+      "geographicMobility": {
+        "label": "Freizügigkeitsentschädigung",
+        "help": "Es wird keine Ermäßigung wegen geografischer Mobilität gewährt. Prüfen Sie die Erklärung des Arbeitnehmers und die zugehörigen Lohnaufzeichnungen.",
+        "choices": {
+          "vfalse": "Ja"
+        }
+      },
+      "maintenancePayments": {
+        "label": "Unterhaltszahlungen",
+        "help": "Es bestehen keine Unterhaltszahlungen, die die Lohnsteuer einflussnehmen. Prüfen Sie die Erklärung des Arbeitnehmers und die zugehörigen Lohnaufzeichnungen.",
+        "choices": {
+          "vfalse": "Ja"
+        }
+      },
+      "otherDeductions": {
+        "label": "Sonstige Abzüge",
+        "help": "Es gibt keine freiwilligen Abzüge, Lohnpfändungen oder zusätzlichen Lohnsteuereinbehalte. Prüfen Sie das Lohnregister für diesen Zeitraum.",
+        "choices": {
+          "vfalse": "Ja"
+        }
+      },
+      "otherPay": {
+        "label": "Zahlungen und Abwesenheiten",
+        "help": "Es liegen keine Prämien, Sachbezüge, Abwesenheiten, Überstunden, Nachzahlungen oder Anpassungen vor. Prüfen Sie das Lohnregister für diesen Zeitraum.",
+        "choices": {
+          "vfalse": "Ja"
+        }
+      },
+      "payKind": {
+        "label": "Abrechnungszeitraum und Art der Vergütung",
+        "help": "Ein voller Monat reguläres Gehalt, ausgezahlt im maßgebenden Verdienstsmonat. Bitte prüfen Sie den Arbeitsvertrag und die Abrechnungsakte des Arbeitnehmers.",
+        "choices": {
+          "vordinary-same-month": "Ja"
+        }
+      },
+      "qualifyingRelatives": {
+        "label": "Unterhaltsberechtigte Kinder und Vorfahren",
+        "help": "Es sind keine anspruchsberechtigten Kinder oder Vorfahren vorhanden. Prüfen Sie die Erklärung des Arbeitnehmers und die zugehörigen Lohnaufzeichnungen.",
+        "choices": {
+          "v0": "Ja"
+        }
+      },
+      "rateRegularisation": {
+        "label": "Anpassung des Lohnsteuerabzugs",
+        "help": "Es ist keine Neuberechnung infolge von Änderungen des Gehalts, des Beschäftigungsverhältnisses oder persönlicher Umstände erforderlich. Prüfen Sie die Erklärung des Arbeitnehmers und die zugehörigen Lohnaufzeichnungen.",
+        "choices": {
+          "vfalse": "Ja"
+        }
+      },
+      "residence": {
+        "label": "Steuerlicher Wohnsitz",
+        "help": "Der Arbeitnehmer ist steuerlicher Ansässigkeitsberechtiger in der Region Madrid (Comunidad de Madrid). Bitte prüfen Sie den Arbeitsvertrag und die Abrechnungsakte des Arbeitnehmers.",
+        "choices": {
+          "vES-MD": "Ja"
+        }
+      },
+      "salarySchedule": {
+        "label": "Gehaltszahlungsplan",
+        "help": "Der Arbeitnehmer erhält 12 gleich hohe Zahlungen, einschließlich der zusätzlichen Gehaltsraten. Bitte prüfen Sie den Arbeitsvertrag und die Abrechnungsakte des Arbeitnehmers.",
+        "choices": {
+          "v12-equal-including-extras": "Ja"
+        }
+      },
+      "sector": {
+        "label": "Branche des Arbeitgebers",
+        "help": "Der Arbeitgeber ist für Softwareprogrammierung oder IT-Beratung registriert (CNAE 62). Bitte prüfen Sie den Arbeitsvertrag und die Abrechnungsakte des Arbeitnehmers.",
+        "choices": {
+          "vCNAE-62": "Ja"
+        }
+      },
+      "specialTaxRegime": {
+        "label": "Besondere steuerliche Behandlung",
+        "help": "Ordentlicher IRPF für Ansässige ohne Sonderregime oder Sonderabzüge. Prüfen Sie die Erklärung des Arbeitnehmers und die zugehörigen Lohnaufzeichnungen.",
+        "choices": {
+          "vfalse": "Ja"
+        }
+      },
+      "workRegion": {
+        "label": "Arbeitsstätte",
+        "help": "Der Arbeitnehmer ist in der Region Madrid (Comunidad de Madrid) tätig. Bitte prüfen Sie den Arbeitsvertrag und die Abrechnungsakte des Arbeitnehmers.",
+        "choices": {
+          "vES-MD": "Ja"
+        }
+      }
+    },
+    "FI": {
+      "accidentPercent": {
+        "label": "Arbeitgeberbeitragssatz Unfallversicherung (%)",
+        "help": "Tatsächlicher Beitragssatz für Arbeitsunfälle und Berufskrankheiten gemäß der Police des Arbeitgebers. Prüfen Sie die aktuelle Versicherungs- oder Beitragsmeldung des Arbeitgebers."
+      },
+      "additionalPercent": {
+        "label": "Zusätzlicher Lohnsteuersatz der Steuerkarte (%)",
+        "help": "Geben Sie den Satz für Löhne oberhalb der Einkommensgrenze auf der aktuellen Steuerkarte ein. Prüfen Sie den aktuellen Steuerkontoausweis oder den Quellensteuerausweis."
+      },
+      "ageThroughoutMonth": {
+        "label": "Alter im gesamten Abrechnungsmonat",
+        "help": "Alter zwischen 18 und 64 für den gesamten Abrechnungsmonat. Bitte prüfen Sie das Geburtsdatum des Arbeitnehmers in der Personalakte."
+      },
+      "basePayConfirmed": {
+        "label": "Bruttoarbeitslohn für diese Zahlung",
+        "help": "Das Grundgehalt in der vereinbarten Häufigkeit stellt den gesamten Brutto-Bargeldlohn für diese Zahlung dar. Bitte prüfen Sie den Arbeitsvertrag und die Lohnbuchhaltung für diesen Zeitraum.",
+        "choices": {
+          "vtrue": "Ja"
+        }
+      },
+      "basePercent": {
+        "label": "Lohnsteuersatz der Steuerkarte (%)",
+        "help": "Geben Sie den Satz für Löhne bis zur Einkommensgrenze auf der aktuellen Steuerkarte ein. Prüfen Sie den aktuellen Steuerkontoausweis oder den Quellensteuerausweis."
+      },
+      "cardCeiling": {
+        "label": "Einkommensgrenze auf der Steuerkarte",
+        "help": "Einkommensobergrenze auf der aktuellen Lohnsteuerkarte. Prüfen Sie den aktuellen Steuerkontoausweis oder den Quellensteuerausweis."
+      },
+      "cardEffectiveFrom": {
+        "label": "Beginn der Steuerklasse (Lohnsteuermerkmal)",
+        "help": "Geben Sie das Eintrittsdatum auf der aktuellen Lohnsteuerkarte des Arbeitnehmers ein. Prüfen Sie den aktuellen Steuerkontoausweis oder den Quellensteuerausweis."
+      },
+      "cashSalaryOnly": {
+        "label": "Enthaltene Lohnzahlungen",
+        "help": "Nur reguläres Bargeldgehalt. Keine Sachbezüge, Nachzahlungen oder Sonderzahlungen. Bitte prüfen Sie den Arbeitsvertrag und die Abrechnungsakte des Arbeitnehmers.",
+        "choices": {
+          "vtrue": "Ja"
+        }
+      },
+      "domesticEmployment": {
+        "label": "Inländische Beschäftigung und Versicherung",
+        "help": "Ansässig beschäftigter Arbeitnehmer, der örtlich nach dem inländischen Sozialversicherungsrecht versichert ist. Bitte prüfen Sie den Arbeitsvertrag und die Abrechnungsakte des Arbeitnehmers.",
+        "choices": {
+          "vtrue": "Ja"
+        }
+      },
+      "employerPensionPercent": {
+        "label": "Arbeitgeberbeitragssatz TyEL (%)",
+        "help": "Tatsächlicher rein arbeitgeberseitiger TyEL-Beitragssatz aus dem Versicherungsvertrag. Prüfen Sie die aktuelle Versicherungs- oder Beitragsmeldung des Arbeitgebers."
+      },
+      "employerPriorAnnualWages": {
+        "label": "Bereits in diesem Jahr vom Arbeitgeber versteuertes Arbeitsentgelt",
+        "help": "Bisherige reguläre arbeitslosenversicherungspflichtige Löhne bei diesem Arbeitgeber im Jahr 2026. Prüfen Sie das Lohnregister für diesen Zeitraum."
+      },
+      "fullMonthlyWage": {
+        "label": "Zahlungen im Monat",
+        "help": "Eine Zahlung deckt den gesamten monatlichen rentnenpflichtigen Lohn ab. Bitte prüfen Sie den Arbeitsvertrag und die Abrechnungsakte des Arbeitnehmers.",
+        "choices": {
+          "vtrue": "Ja"
+        }
+      },
+      "groupLifePercent": {
+        "label": "Gruppenlebensversicherungssatz (%)",
+        "help": "Tatsächlicher Gruppentodesfallsatz gemäß Vereinbarung oder null, falls nicht anwendbar. Prüfen Sie die aktuelle Versicherungs- oder Beitragsmeldung des Arbeitgebers."
+      },
+      "noOtherDeductions": {
+        "label": "Sonstige Abzüge",
+        "help": "Keine Lohnabzüge oder Abgaben über die bereitgestellten Felder hinaus. Prüfen Sie das Lohnregister für diesen Zeitraum.",
+        "choices": {
+          "vtrue": "Ja"
+        }
+      },
+      "nonOwner": {
+        "label": "Eigentümerschaft und Seefahrereigenschaft",
+        "help": "Der Arbeitnehmer hat keinen Beteiligungseigentumsanteil und ist kein Seefahrer. Bitte prüfen Sie den Arbeitsvertrag und die Abrechnungsakte des Arbeitnehmers.",
+        "choices": {
+          "vtrue": "Ja"
+        }
+      },
+      "priorCardWages": {
+        "label": "Bereits nach dieser Steuerkarte gezahltes Arbeitsentgelt",
+        "help": "Bisherige Löhne von diesem Zahler innerhalb der aktuellen Gültigkeitsdauer der Karte. Prüfen Sie das Lohnregister für diesen Zeitraum."
+      },
+      "privateSectorTyel": {
+        "label": "TyEL-Deckung des Arbeitgebers",
+        "help": "Ordentlicher Festcontract-Arbeitgeber des privaten Sektors auf dem Festland nach TyEL. Prüfen Sie die aktuelle Versicherungs- oder Beitragsmeldung des Arbeitgebers.",
+        "choices": {
+          "vtrue": "Ja"
+        }
+      }
+    },
+    "FR": {
+      "atMpRate": {
+        "label": "AT/MP-Satz (%)",
+        "help": "Aktueller Berufsgenossenschafts-Beitragssatz für Arbeitsunfälle / Berufskrankheiten (%) für diese Betriebsstätte. Prüfen Sie die aktuelle Versicherungs- oder Beitragsmeldung des Arbeitgebers."
+      },
+      "basePayConfirmed": {
+        "label": "Bruttoarbeitslohn für diese Zahlung",
+        "help": "Das Grundgehalt in der vereinbarten Häufigkeit stellt den gesamten Brutto-Bargeldlohn für diese Zahlung dar. Bitte prüfen Sie den Arbeitsvertrag und die Lohnbuchhaltung für diesen Zeitraum.",
+        "choices": {
+          "vtrue": "Ja"
+        }
+      },
+      "domesticEmployment": {
+        "label": "Inländische Beschäftigung und Versicherung",
+        "help": "Erwachsener Arbeitnehmer im privaten Sektor, wohnhaft, tätig und vollversichert im angegebenen Land. Bitte prüfen Sie den Arbeitsvertrag und die Abrechnungsakte des Arbeitnehmers.",
+        "choices": {
+          "vtrue": "Ja"
+        }
+      },
+      "firstPayrollThisYear": {
+        "label": "Erste versicherungspflichtige Abrechnung in diesem Jahr",
+        "help": "Erste versicherte monatliche Lohnabrechnung bei dem einzigen Arbeitgeber in diesem Jahr. Vollzeit mit voller monatlicher sozialversicherungsrechtlicher Obergrenze. Prüfen Sie das Lohnregister für diesen Zeitraum.",
+        "choices": {
+          "vtrue": "Ja"
+        }
+      },
+      "healthCover": {
+        "label": "Zusätzliche Krankenversicherung",
+        "help": "Dokumentierter Verzicht ohne Krankenleistung oder Zusatzversicherung. Prüfen Sie die aktuelle Versicherungs- oder Beitragsmeldung des Arbeitgebers.",
+        "choices": {
+          "vvalid-mutuelle-waiver-no-premiums": "Ja"
+        }
+      },
+      "location": {
+        "label": "Arbeitsstätte",
+        "help": "Der Arbeitnehmer arbeitet im übrigen Frankreich außerhalb von Elsass-Lothringen. Bitte prüfen Sie den Arbeitsvertrag und die Abrechnungsakte des Arbeitnehmers.",
+        "choices": {
+          "vmetropolitan-outside-alsace-moselle": "Ja"
+        }
+      },
+      "noOtherDues": {
+        "label": "Sonstige fällige Beiträge",
+        "help": "Keine anderen Lohnabzugsabgaben, kein fälliger Jahres-Lehrlingsausgleich, keine Zusatzrente oder Tarifabgabe. Prüfen Sie die aktuelle Versicherungs- oder Beitragsmeldung des Arbeitgebers.",
+        "choices": {
+          "vtrue": "Ja"
+        }
+      },
+      "noReliefs": {
+        "label": "Arbeitgeberentlastungen und Abgaben",
+        "help": "Regelungssätze. Keine Ermäßigungen, Befreiungen, Lehrlingsausgleich, Verkehrs- oder branchenspezifische Abgaben. Prüfen Sie die aktuelle Versicherungs- oder Beitragsmeldung des Arbeitgebers.",
+        "choices": {
+          "vtrue": "Ja"
+        }
+      },
+      "ordinaryMonth": {
+        "label": "Vollständiger Kalendermonat",
+        "help": "Ein vollständiger Kalendermonat, ausbezahlt im selben Monat als einmaliger fixer Bargeldlohn. Bitte prüfen Sie den Arbeitsvertrag und die Abrechnungsakte des Arbeitnehmers.",
+        "choices": {
+          "vtrue": "Ja"
+        }
+      },
+      "ordinaryPayOnly": {
+        "label": "Enthaltene Lohnzahlungen",
+        "help": "Keine Boni, kein Urlaubsgeldzuschlag, keine Überstundenzulage, kein Krankengeld, keine Sachbezüge, keine Kostenersätze, keine Nettoabzüge, keine Gehaltsumwandlung, kein Sonderstatus, keine Korrekturen und keine Zusatzzahlungen in diesem Lauf. Bitte prüfen Sie den Arbeitsvertrag und die Abrechnungsakte des Arbeitnehmers.",
+        "choices": {
+          "vtrue": "Ja"
+        }
+      },
+      "pasRate": {
+        "label": "PAS-Quellensteuersatz (%)",
+        "help": "Aktueller individueller DGFiP-Quellensteuersatz (%), einschließlich eines ausdrücklich mitgeteilten Satzes von null. Prüfen Sie den aktuellen Steuerkontoausweis oder den Quellensteuerausweis."
+      },
+      "pension": {
+        "label": "Pensionskasse",
+        "help": "Es gilt das Standard-Agirc-Arrco-System mit der 60/40-Aufteilung zwischen Arbeitgeber und Arbeitnehmer. Prüfen Sie die aktuelle Versicherungs- oder Beitragsmeldung des Arbeitgebers.",
+        "choices": {
+          "vagirc-arrco-standard-60-40": "Ja"
+        }
+      },
+      "regime": {
+        "label": "Abrechnungsregelung",
+        "help": "Der Arbeitnehmer hat einen unbefristeten Vertrag (CDI) nach dem allgemeinen System mit Nicht-Kader-Status. Bitte prüfen Sie den Arbeitsvertrag und die Abrechnungsakte des Arbeitnehmers.",
+        "choices": {
+          "vgeneral-non-cadre-cdi": "Ja"
+        }
+      },
+      "smallEmployer": {
+        "label": "Größe und Einstufung des Arbeitgebers",
+        "help": "Weniger als 11 Beschäftigte, ordentlicher privater gewerblicher Arbeitgeber, umsatzsteuerpflichtig und Lehrlingssteuer unterliegend. Prüfen Sie die aktuelle Versicherungs- oder Beitragsmeldung des Arbeitgebers.",
+        "choices": {
+          "vtrue": "Ja"
+        }
+      }
+    },
+    "GB": {
+      "basePayConfirmed": {
+        "label": "Bruttoarbeitslohn für diese Zahlung",
+        "help": "Das Grundgehalt in der vereinbarten Häufigkeit stellt den gesamten Brutto-Bargeldlohn für diese Zahlung dar. Bitte prüfen Sie den Arbeitsvertrag und die Lohnbuchhaltung für diesen Zeitraum.",
+        "choices": {
+          "vtrue": "Ja"
+        }
+      },
+      "deductions": {
+        "label": "Arten der Abzüge",
+        "help": "Für diese Zahlung gelten ausschließlich PAYE und Class 1 National Insurance. Prüfen Sie das Lohnregister für diesen Zeitraum.",
+        "choices": {
+          "vpayeAndClass1Only": "Ja"
+        }
+      },
+      "employment": {
+        "label": "Beschäftigungsstatus",
+        "help": "Der Arbeitnehmer ist kein Geschäftsführer einer Gesellschaft. Bitte prüfen Sie den Arbeitsvertrag und die Abrechnungsakte des Arbeitnehmers.",
+        "choices": {
+          "vnonDirector": "Ja"
+        }
+      },
+      "nicCategory": {
+        "label": "Buchstabe der National-Insurance-Kategorie",
+        "help": "Verwenden Sie den für diesen Arbeitnehmer erfassten National-Insurance-Category-Buchstaben. Prüfen Sie das Lohnregister für diesen Zeitraum.",
+        "choices": {
+          "vA": "A",
+          "vB": "B",
+          "vC": "C",
+          "vD": "D",
+          "vE": "E",
+          "vF": "F",
+          "vH": "H",
+          "vI": "I",
+          "vJ": "J",
+          "vK": "K",
+          "vL": "L",
+          "vM": "M",
+          "vN": "N",
+          "vS": "S",
+          "vV": "V",
+          "vZ": "Z"
+        }
+      },
+      "payComposition": {
+        "label": "Art der Vergütung",
+        "help": "Diese Zahlung besteht ausschließlich aus gewöhnlichem Bargeldlohn. Bitte prüfen Sie den Arbeitsvertrag und die Abrechnungsakte des Arbeitnehmers.",
+        "choices": {
+          "vordinaryCashOnly": "Ja"
+        }
+      },
+      "taxBasis": {
+        "label": "Quellenabzugsgrundlage",
+        "help": "Verwenden Sie die Anweisung „Cumulative“ oder „Week 1/Month 1“ gemäß dem Hinweis zur Steuerklasse (Tax Code Notice) oder auf dem P45.",
+        "choices": {
+          "vcumulative": "Kumulativ",
+          "vweek1Month1": "Woche 1 / Monat 1"
+        }
+      },
+      "taxCode": {
+        "label": "PAYE-Steuercode",
+        "help": "Verwenden Sie die PAYE-Steuerklasse (PAYE code) aus der aktuellen HMRC-Mitteilung oder dem P45 des Arbeitnehmers."
+      },
+      "taxJurisdiction": {
+        "label": "Zuständige Einkommensteuerbehörde",
+        "help": "Wählen Sie die Zuständigkeit für den PAYE-Abzug dieses Arbeitnehmers. Prüfen Sie den aktuellen Steuerkontoausweis oder den Quellensteuerausweis.",
+        "choices": {
+          "vEngland": "England",
+          "vNorthernIreland": "Nordirland",
+          "vScotland": "Schottland",
+          "vWales": "Wales"
+        }
+      },
+      "yearToDateBeforePayment": {
+        "taxPaid": {
+          "label": "Vor dieser Zahlung abgeführtes PAYE",
+          "help": "Verwenden Sie das in diesem Steuerjahr vor dieser Zahlung bereits abgeführte PAYE. Prüfen Sie das Lohnregister für diesen Zeitraum."
+        },
+        "taxYearStart": {
+          "label": "Beginn des Steuerjahres für Eröffnungssalden",
+          "help": "Verwenden Sie den ersten Tag des Steuerjahres, auf das die Eröffnungssalden entfallen. Prüfen Sie das Lohnregister für diesen Zeitraum."
+        },
+        "taxablePay": {
+          "label": "Steuerpflichtige Vergütung vor dieser Zahlung",
+          "help": "Verwenden Sie das für das vorangehende Steuerjahr erfasste steuerpflichtige Arbeitsentgelt. Prüfen Sie das Lohnregister für diesen Zeitraum."
+        }
+      }
+    },
+    "GR": {
+      "ageAtYearEnd": {
+        "label": "Alter zum Jahresende",
+        "help": "Geben Sie das Alter des Arbeitnehmers am 31. Dezember 2026 ein (31–64). Bitte prüfen Sie das Geburtsdatum des Arbeitnehmers in der Personalakte."
+      },
+      "basePayConfirmed": {
+        "label": "Bruttoarbeitslohn für diese Zahlung",
+        "help": "Das Grundgehalt in der vereinbarten Häufigkeit stellt den gesamten Brutto-Bargeldlohn für diese Zahlung dar. Bitte prüfen Sie den Arbeitsvertrag und die Lohnbuchhaltung für diesen Zeitraum.",
+        "choices": {
+          "vtrue": "Ja"
+        }
+      },
+      "contract": {
+        "label": "Arbeitsvertrag",
+        "help": "Der Arbeitnehmer hat einen unbefristeten Vollzeitvertrag. Bitte prüfen Sie den Arbeitsvertrag und die Abrechnungsakte des Arbeitnehmers.",
+        "choices": {
+          "vpermanent-full-time": "Ja"
+        }
+      },
+      "contributionRelief": {
+        "label": "Beitragsermäßigung",
+        "help": "Es gelten keine ermäßigten Beiträge, Anreize, Nachlässe oder Befreiungen. Prüfen Sie das Lohnregister für diesen Zeitraum.",
+        "choices": {
+          "vfalse": "Ja"
+        }
+      },
+      "dependentChildren": {
+        "label": "Unterhaltsberechtigte Kinder",
+        "help": "Kinder, die für den Lohnsteuerabzug 2026 als Unterhaltsangehörige anerkannt sind. Prüfen Sie die Erklärung des Arbeitnehmers und die zugehörigen Lohnaufzeichnungen."
+      },
+      "expectedAnnualTaxablePay": {
+        "label": "Voraussichtliches jährliches steuerpflichtiges Arbeitsentgelt",
+        "help": "Projektiertes zu versteuerndes Arbeitseinkommen für 2026 einschließlich aller Urlaubs- und Freizeitzahlungen. Prüfen Sie das Lohnregister für diesen Zeitraum."
+      },
+      "insurancePackage": {
+        "label": "Versicherungspaket",
+        "help": "Die APD des Arbeitgebers weist den gewöhnlichen gemischten IKA-TEAM-Schutz, Paket 101, auf. Prüfen Sie die aktuelle Versicherungs- oder Beitragsmeldung des Arbeitgebers.",
+        "choices": {
+          "vKPK-101": "Ja"
+        }
+      },
+      "oeeInsured": {
+        "label": "OEE-Deckung",
+        "help": "Der Arbeitnehmer ist bei der Workers' Welfare Organisation versichert. Prüfen Sie die aktuelle Versicherungs- oder Beitragsmeldung des Arbeitgebers.",
+        "choices": {
+          "vtrue": "Ja"
+        }
+      },
+      "onlyEmployer": {
+        "label": "Anzahl der Arbeitgeber",
+        "help": "Dies ist der einzige Arbeitgeber des Arbeitnehmers. Bitte prüfen Sie den Arbeitsvertrag und die Abrechnungsakte des Arbeitnehmers.",
+        "choices": {
+          "vtrue": "Ja"
+        }
+      },
+      "otherDeductions": {
+        "label": "Sonstige Abzüge",
+        "help": "Es gibt keine freiwilligen Abzüge, Lohnpfändungen oder zusätzlichen Lohnsteuereinbehalte. Prüfen Sie das Lohnregister für diesen Zeitraum.",
+        "choices": {
+          "vfalse": "Ja"
+        }
+      },
+      "otherPay": {
+        "label": "Zahlungen und Abwesenheiten",
+        "help": "Es liegen keine Prämien, Sachbezüge, Abwesenheiten, Überstunden, Nachzahlungen oder Anpassungen vor. Prüfen Sie das Lohnregister für diesen Zeitraum.",
+        "choices": {
+          "vfalse": "Ja"
+        }
+      },
+      "payKind": {
+        "label": "Abrechnungszeitraum und Art der Vergütung",
+        "help": "Ein voller Monat reguläres Gehalt, ausgezahlt im maßgebenden Verdienstsmonat. Bitte prüfen Sie den Arbeitsvertrag und die Abrechnungsakte des Arbeitnehmers.",
+        "choices": {
+          "vordinary-same-month": "Ja"
+        }
+      },
+      "pensioner": {
+        "label": "Rentnerstatus",
+        "help": "Der Arbeitnehmer erhält keine Pension. Prüfen Sie die Erklärung des Arbeitnehmers und die zugehörigen Lohnaufzeichnungen.",
+        "choices": {
+          "vfalse": "Ja"
+        }
+      },
+      "residence": {
+        "label": "Steuerlicher Wohnsitz",
+        "help": "Der Arbeitnehmer ist in Griechenland steuerlicher Ansässigkeitsstaat. Bitte prüfen Sie den Arbeitsvertrag und die Abrechnungsakte des Arbeitnehmers.",
+        "choices": {
+          "vGR": "Ja"
+        }
+      },
+      "salarySchedule": {
+        "label": "Gehaltszahlungsplan",
+        "help": "Oster-, Weihnachts- und Urlaubsgelder werden separat ausgezahlt. Bitte prüfen Sie den Arbeitsvertrag und die Abrechnungsakte des Arbeitnehmers.",
+        "choices": {
+          "v14-equivalents-separate": "Ja"
+        }
+      },
+      "sector": {
+        "label": "Branche des Arbeitgebers",
+        "help": "Der Arbeitnehmer ist in einem Büro der Privatwirtschaft tätig. Bitte prüfen Sie den Arbeitsvertrag und die Abrechnungsakte des Arbeitnehmers.",
+        "choices": {
+          "vprivate-office": "Ja"
+        }
+      },
+      "specialTaxRegime": {
+        "label": "Besondere steuerliche Behandlung",
+        "help": "Auf diesen Arbeitnehmer findet kein besonderes Steuerregime Anwendung. Prüfen Sie die Erklärung des Arbeitnehmers und die zugehörigen Lohnaufzeichnungen.",
+        "choices": {
+          "vfalse": "Ja"
+        }
+      },
+      "workCountry": {
+        "label": "Arbeitsland",
+        "help": "Der Arbeitnehmer ist in Griechenland tätig. Bitte prüfen Sie den Arbeitsvertrag und die Abrechnungsakte des Arbeitnehmers.",
+        "choices": {
+          "vGR": "Ja"
+        }
+      }
+    },
+    "HR": {
+      "annualAdjustment": {
+        "label": "Jahressteueranpassung",
+        "help": "Diese Zahlung erfordert keine jährliche Steueranpassung. Prüfen Sie das Lohnregister für diesen Zeitraum.",
+        "choices": {
+          "vnone": "Ja"
+        }
+      },
+      "annualPensionCap": {
+        "label": "Jahresbeitragsobergrenze für die Pension",
+        "help": "Die vollständige Beitragsbemessungsgrundlage für diese Zahlung bleibt unter der jährlichen Obergrenze der Pension. Prüfen Sie das Lohnregister für diesen Zeitraum.",
+        "choices": {
+          "vnot-reached-this-payment": "Ja"
+        }
+      },
+      "basePayConfirmed": {
+        "label": "Bruttoarbeitslohn für diese Zahlung",
+        "help": "Das Grundgehalt in der vereinbarten Häufigkeit stellt den gesamten Brutto-Bargeldlohn für diese Zahlung dar. Bitte prüfen Sie den Arbeitsvertrag und die Lohnbuchhaltung für diesen Zeitraum.",
+        "choices": {
+          "vtrue": "Ja"
+        }
+      },
+      "employerRelief": {
+        "label": "Beitragsermäßigung für den Arbeitgeber",
+        "help": "Der Arbeitgeber zahlt die vollständigen Beitragssätze ohne Einstellungsförderung oder Befreiungen. Prüfen Sie die aktuelle Versicherungs- oder Beitragsmeldung des Arbeitgebers.",
+        "choices": {
+          "vnone": "Ja"
+        }
+      },
+      "employment": {
+        "label": "Beschäftigungsstatus",
+        "help": "Ansässiger vollständiger Arbeitnehmer, vollständig inländisch versichert, den ganzen Monat über in Vollzeit tätig. Bitte prüfen Sie den Arbeitsvertrag und die Abrechnungsakte des Arbeitnehmers.",
+        "choices": {
+          "vresident-domestic-insured-full-time": "Ja"
+        }
+      },
+      "otherAdjustments": {
+        "label": "Sonstige Lohnabrechnungsanpassungen",
+        "help": "Keine zusätzliche Lohnsteuerermäßigung, kein steuerfreier Arbeitslohn, kein Ruhestandsbezieherstatus, keine Lohnpfändungen oder Korrekturen. Prüfen Sie das Lohnregister für diesen Zeitraum.",
+        "choices": {
+          "vnone": "Ja"
+        }
+      },
+      "payType": {
+        "label": "Monatliche Lohnzahlungen",
+        "help": "Nur Arbeitsentgelt für das Verdienstmonat und nur Lohnzahlung im Zahlungsmonat. Nur eine Hauptbeschäftigung, nur Grundgehalt, ohne Bonus, Urlaubsgeld oder Sachbezüge. Bitte prüfen Sie den Arbeitsvertrag und die Abrechnungsakte des Arbeitnehmers.",
+        "choices": {
+          "vsole-regular-monthly-base-salary": "Ja"
+        }
+      },
+      "pensionPillars": {
+        "label": "Rentensäulen",
+        "help": "Der Arbeitnehmer zahlt in beide gesetzlichen Rentenpfeiler zu gewöhnlichen Beitragssätzen ein. Prüfen Sie die aktuelle Versicherungs- oder Beitragsmeldung des Arbeitgebers.",
+        "choices": {
+          "vI-and-II": "Ja"
+        }
+      },
+      "taxCard": {
+        "label": "Freibeträge auf der Steuerkarte",
+        "help": "Der Arbeitgeber besitzt die Steuerkarte und wendet den vollständigen Grundfreibetrag an. Keine zusätzlichen persönlichen Freibeträge oder besonderen Steuerermäßigungen gelten. Prüfen Sie die Erklärung des Arbeitnehmers und die zugehörigen Lohnaufzeichnungen.",
+        "choices": {
+          "vfull-basic-only": "Ja"
+        }
+      },
+      "taxMunicipality": {
+        "label": "Steuerkommune",
+        "help": "Gemeinde der Ansässigkeit auf der Lohnsteuerkarte. Prüfen Sie den aktuellen Steuerkontoausweis oder den Quellensteuerausweis.",
+        "choices": {
+          "vZagreb": "Zagreb",
+          "vIvanić-Grad": "Ivanić-Grad"
+        }
+      }
+    },
+    "HU": {
+      "basePayConfirmed": {
+        "label": "Bruttoarbeitslohn für diese Zahlung",
+        "help": "Das Grundgehalt in der vereinbarten Häufigkeit stellt den gesamten Brutto-Bargeldlohn für diese Zahlung dar. Bitte prüfen Sie den Arbeitsvertrag und die Lohnbuchhaltung für diesen Zeitraum.",
+        "choices": {
+          "vtrue": "Ja"
+        }
+      },
+      "employerRegime": {
+        "label": "Beitragsregelung des Arbeitgebers",
+        "help": "Der Arbeitgeber zahlt den gewöhnlichen szocho, außerhalb der KIVA, und schuldet keinen Reha-Abgaben. Prüfen Sie die aktuelle Versicherungs- oder Beitragsmeldung des Arbeitgebers.",
+        "choices": {
+          "vordinary-szocho-no-rehabilitation-levy": "Ja"
+        }
+      },
+      "employerRelief": {
+        "label": "Beitragsermäßigung für den Arbeitgeber",
+        "help": "Der Arbeitgeber zahlt die vollständigen Beitragssätze ohne Einstellungsförderung oder Befreiungen. Prüfen Sie die aktuelle Versicherungs- oder Beitragsmeldung des Arbeitgebers.",
+        "choices": {
+          "vnone": "Ja"
+        }
+      },
+      "employment": {
+        "label": "Beschäftigungsstatus",
+        "help": "Ansässiger vollständiger Arbeitnehmer, vollständig inländisch versichert, den ganzen Monat über in Vollzeit tätig. Bitte prüfen Sie den Arbeitsvertrag und die Abrechnungsakte des Arbeitnehmers.",
+        "choices": {
+          "vresident-domestic-insured-full-time": "Ja"
+        }
+      },
+      "otherAdjustments": {
+        "label": "Sonstige Lohnabrechnungsanpassungen",
+        "help": "Keine zusätzliche Lohnsteuerermäßigung, kein steuerfreier Arbeitslohn, kein Ruhestandsbezieherstatus, keine Lohnpfändungen oder Korrekturen. Prüfen Sie das Lohnregister für diesen Zeitraum.",
+        "choices": {
+          "vnone": "Ja"
+        }
+      },
+      "payType": {
+        "label": "Monatliche Lohnzahlungen",
+        "help": "Nur Arbeitsentgelt für das Verdienstmonat und nur Lohnzahlung im Zahlungsmonat. Nur eine Hauptbeschäftigung, nur Grundgehalt, ohne Bonus, Urlaubsgeld oder Sachbezüge. Bitte prüfen Sie den Arbeitsvertrag und die Abrechnungsakte des Arbeitnehmers.",
+        "choices": {
+          "vsole-regular-monthly-base-salary": "Ja"
+        }
+      },
+      "personalRelief": {
+        "label": "Persönliche Steuererleichterung",
+        "help": "Keine geltende Lohnsteuerermäßigung oder alleinige vollständige Anspruchsberechtigung auf die Unter-25-Ermäßigung. In diesem Fall ist der Arbeitnehmer eine ungarische Staatsangehörige, erzielt hier sein einziges Einkommen, ist unter 25 Jahre alt oder wird im anspruchsberechtigten Monat 25 Jahre alt und steht die vollständige monatliche Ermäßigung ohne Opt-out zur Verfügung. Prüfen Sie die Erklärung des Arbeitnehmers und die zugehörigen Lohnaufzeichnungen.",
+        "choices": {
+          "vnone": "Keine",
+          "vfull-under-25-only": "Nur der volle Zuschlag für unter 25-Jährige"
+        }
+      },
+      "wageFloor": {
+        "label": "Mindestlohnkategorie",
+        "help": "Erfordert die Stelle eine Sekundarbildung oder einen Berufsabschluss? Bitte prüfen Sie den Arbeitsvertrag und die Abrechnungsakte des Arbeitnehmers.",
+        "choices": {
+          "vgeneral": "Allgemeiner Mindestlohn",
+          "vqualified": "Qualifikation erforderlich"
+        }
+      }
+    },
+    "IE": {
+      "basePayConfirmed": {
+        "label": "Bruttoarbeitslohn für diese Zahlung",
+        "help": "Das Grundgehalt in der vereinbarten Häufigkeit stellt den gesamten Brutto-Bargeldlohn für diese Zahlung dar. Bitte prüfen Sie den Arbeitsvertrag und die Lohnbuchhaltung für diesen Zeitraum.",
+        "choices": {
+          "vtrue": "Ja"
+        }
+      },
+      "cashSalaryOnly": {
+        "label": "Enthaltene Lohnzahlungen",
+        "help": "Nur reguläres Bargeldgehalt. Keine Sachbezüge, Nachzahlungen oder Sonderzahlungen. Bitte prüfen Sie den Arbeitsvertrag und die Abrechnungsakte des Arbeitnehmers.",
+        "choices": {
+          "vtrue": "Ja"
+        }
+      },
+      "domesticEmployment": {
+        "label": "Inländische Beschäftigung und Versicherung",
+        "help": "Ansässig beschäftigter Arbeitnehmer, der örtlich nach dem inländischen Sozialversicherungsrecht versichert ist. Bitte prüfen Sie den Arbeitsvertrag und die Abrechnungsakte des Arbeitnehmers.",
+        "choices": {
+          "vtrue": "Ja"
+        }
+      },
+      "myFutureFund": {
+        "label": "Weisung zur MyFutureFund-Beitragszahlung",
+        "help": "Die geltende NAERSA-Lohnabrechnungsanweisung zum Abrechnungsdatum. Prüfen Sie die geltende NAERSA-Lohnabrechnungsanweisung.",
+        "choices": {
+          "vcontribute": "Beitrag leisten",
+          "vno-contribution": "Kein Beitrag"
+        }
+      },
+      "noOtherDeductions": {
+        "label": "Sonstige Abzüge",
+        "help": "Keine Lohnabzüge oder Abgaben über die bereitgestellten Felder hinaus. Prüfen Sie das Lohnregister für diesen Zeitraum.",
+        "choices": {
+          "vtrue": "Ja"
+        }
+      },
+      "noPayrolledPension": {
+        "label": "Sonstige Pensionsabzüge",
+        "help": "Keine betriebliche Altersversorgung, PRSA oder andere Lohnabrechnungspension. Prüfen Sie das Lohnregister für diesen Zeitraum.",
+        "choices": {
+          "vtrue": "Ja"
+        }
+      },
+      "ordinaryClassA": {
+        "label": "PRSI-Klasse-A-Beschäftigung",
+        "help": "Ein reguläres Class-A-Beschäftigungs- und Beitragswochenende, ausgenommen Schemata. Bitte prüfen Sie den Arbeitsvertrag und die Abrechnungsakte des Arbeitnehmers.",
+        "choices": {
+          "vtrue": "Ja"
+        }
+      },
+      "payeCutoff": {
+        "label": "Grenzwert des PAYE-Regelsatzes",
+        "help": "RPN-Grenzwert zum Satz für diesen Woche oder kumuliert bis zu dieser Woche. Prüfen Sie den geltenden RPN und das Abrechnungsregister vor dieser Zahlung."
+      },
+      "regularPayWeek": {
+        "label": "Zahlungswoche",
+        "help": "Ein einzelner regulärer Zahltag in Steuerwoche 1–52 ohne Week-53-Entlastung oder Nachzahlungen. Bitte prüfen Sie die Zeiterfassung und das Entgeltregister für diesen Zeitraum.",
+        "choices": {
+          "vtrue": "Ja"
+        }
+      },
+      "rpnEffectiveFrom": {
+        "label": "Beginn der RPN",
+        "help": "Geben Sie das geltende Datum der Revenue Payroll Notification (RPN) ein."
+      },
+      "taxBasis": {
+        "basis": {
+          "label": "Quellenabzugsgrundlage",
+          "help": "Verwenden Sie die auf dem geltenden RPN angegebene Grundlage. Prüfen Sie den geltenden RPN und das Abrechnungsregister vor dieser Zahlung.",
+          "choices": {
+            "vweek-1": "Woche 1",
+            "vcumulative": "Kumulativ"
+          }
+        },
+        "priorPaye": {
+          "label": "Bereits einbehaltener PAYE",
+          "help": "Verwenden Sie das bereits in 2026 einbehaltene PAYE, einschließlich früherer Beschäftigungen, die auf dem RPN erfasst sind. Prüfen Sie den geltenden RPN und das Abrechnungsregister vor dieser Zahlung."
+        },
+        "priorPayePay": {
+          "label": "Vorheriges Arbeitsentgelt unterliegend PAYE",
+          "help": "Verwenden Sie das vorangegangene zu versteuernde Arbeitsentgelt für PAYE in 2026, einschließlich früherer Beschäftigungen, die auf dem RPN erfasst sind. Prüfen Sie den geltenden RPN und das Abrechnungsregister vor dieser Zahlung."
+        },
+        "priorUsc": {
+          "label": "Bereits einbehaltener USC",
+          "help": "Verwenden Sie das bereits in 2026 einbehaltene USC, einschließlich früherer Beschäftigungen, die auf dem RPN erfasst sind. Prüfen Sie den geltenden RPN und das Abrechnungsregister vor dieser Zahlung."
+        },
+        "priorUscPay": {
+          "label": "Vorheriges Arbeitsentgelt unterliegend USC",
+          "help": "Verwenden Sie das vorangegangene USC-pflichtige Arbeitsentgelt in 2026, einschließlich früherer Beschäftigungen, die auf dem RPN erfasst sind. Prüfen Sie den geltenden RPN und das Abrechnungsregister vor dieser Zahlung."
+        }
+      },
+      "taxCredit": {
+        "label": "Zugewiesener Steuergutschriftbetrag",
+        "help": "RPN-Zugeteilter Steuerkredit für diese Woche oder kumuliert bis einschließend diese Woche. Prüfen Sie den geltenden RPN und das Abrechnungsregister vor dieser Zahlung."
+      },
+      "usc": {
+        "firstCutoff": {
+          "label": "Erster USC-Stichtag",
+          "help": "Den entsprechenden USC-Stichtag auf dem RPN verwenden, je nach Abzugsbasis für eine Woche oder kumuliert bis einschließend diese Woche. Prüfen Sie den geltenden RPN und das Abrechnungsregister vor dieser Zahlung."
+        },
+        "mode": {
+          "label": "USC-Behandlung",
+          "help": "Den USC-Status auf dem aktuellen RPN prüfen. Prüfen Sie den geltenden RPN und das Abrechnungsregister vor dieser Zahlung.",
+          "choices": {
+            "vexempt": "Befreit",
+            "vstandard": "Standard"
+          }
+        },
+        "secondCutoff": {
+          "label": "Zweiter USC-Stichtag",
+          "help": "Den entsprechenden USC-Stichtag auf dem RPN verwenden, je nach Abzugsbasis für eine Woche oder kumuliert bis einschließend diese Woche. Prüfen Sie den geltenden RPN und das Abrechnungsregister vor dieser Zahlung."
+        },
+        "thirdCutoff": {
+          "label": "Dritter USC-Stichtag",
+          "help": "Den entsprechenden USC-Stichtag auf dem RPN verwenden, je nach Abzugsbasis für eine Woche oder kumuliert bis einschließend diese Woche. Prüfen Sie den geltenden RPN und das Abrechnungsregister vor dieser Zahlung."
+        }
+      }
+    },
+    "IT": {
+      "additionalContractContributions": {
+        "label": "Vertragliche Beiträge",
+        "help": "Es gelten ausschließlich die vertraglichen CCNL-Beihilfeabgaben zum Standard. Prüfen Sie die aktuelle Versicherungs- oder Beitragsmeldung des Arbeitgebers.",
+        "choices": {
+          "vfalse": "Ja"
+        }
+      },
+      "basePayConfirmed": {
+        "label": "Bruttoarbeitslohn für diese Zahlung",
+        "help": "Das Grundgehalt in der vereinbarten Häufigkeit stellt den gesamten Brutto-Bargeldlohn für diese Zahlung dar. Bitte prüfen Sie den Arbeitsvertrag und die Lohnbuchhaltung für diesen Zeitraum.",
+        "choices": {
+          "vtrue": "Ja"
+        }
+      },
+      "collectEmployeeShare": {
+        "label": "INPS- und CAS.SA.COLF-Abzüge des Arbeitnehmers",
+        "help": "Die Arbeitnehmeranteile für INPS und CAS.SA.COLF werden auf diesem Lohnabzurechnungsbeleg abgezogen. Prüfen Sie das Lohnregister für diesen Zeitraum.",
+        "choices": {
+          "vtrue": "Ja"
+        }
+      },
+      "contract": {
+        "label": "Arbeitsvertrag",
+        "help": "Der Arbeitnehmer hat einen unbefristeten Nicht-Einwohnungsvertrag gemäß dem CCNL für Hausarbeit. Bitte prüfen Sie den Arbeitsvertrag und die Abrechnungsakte des Arbeitnehmers.",
+        "choices": {
+          "vCCNL-domestic-indefinite-non-live-in": "Ja"
+        }
+      },
+      "contributionIncentiveForRetirementDeferral": {
+        "label": "Anreiz zur Hinauszschiebung des Rentenbeginns",
+        "help": "Es gilt kein Beitragsanreiz für den Aufschub des Rentenbeginns. Prüfen Sie die Erklärung des Arbeitnehmers und die zugehörigen Lohnaufzeichnungen.",
+        "choices": {
+          "vfalse": "Ja"
+        }
+      },
+      "contributionRelief": {
+        "label": "Beitragsermäßigung",
+        "help": "Es gelten keine ermäßigten Beiträge, Anreize, Nachlässe oder Befreiungen. Prüfen Sie das Lohnregister für diesen Zeitraum.",
+        "choices": {
+          "vfalse": "Ja"
+        }
+      },
+      "hourlyGross": {
+        "label": "Brutto-Stundenlohn",
+        "help": "Vereinbarter regulärer Bargeldlohn pro Stunde, ausschließlich der gesonderten 13. Monatsbezahlung. Bitte prüfen Sie die Zeiterfassung und das Entgeltregister für diesen Zeitraum."
+      },
+      "insuranceClass": {
+        "label": "Sozialversicherungsgruppe",
+        "help": "Zu den INPS-Beiträgen gehört CUAF. Prüfen Sie die aktuelle Versicherungs- oder Beitragsmeldung des Arbeitgebers.",
+        "choices": {
+          "vINPS-with-CUAF": "Ja"
+        }
+      },
+      "minimumWeeklyHours": {
+        "label": "Niedrigste Wochenarbeitsstunden",
+        "help": "Die niedrigste Anzahl bezahlter Stunden bei diesem Arbeitgeber in beliebiger Beitragswoche, die vom Lohnabzurechnungsbeleg erfasst wird. Bitte prüfen Sie die Zeiterfassung und das Entgeltregister für diesen Zeitraum."
+      },
+      "otherDeductions": {
+        "label": "Sonstige Abzüge",
+        "help": "Es gibt keine freiwilligen Abzüge, Lohnpfändungen oder zusätzlichen Lohnsteuereinbehalte. Prüfen Sie das Lohnregister für diesen Zeitraum.",
+        "choices": {
+          "vfalse": "Ja"
+        }
+      },
+      "otherPay": {
+        "label": "Zahlungen und Abwesenheiten",
+        "help": "Es liegen keine Prämien, Sachbezüge, Abwesenheiten, Überstunden, Nachzahlungen oder Anpassungen vor. Prüfen Sie das Lohnregister für diesen Zeitraum.",
+        "choices": {
+          "vfalse": "Ja"
+        }
+      },
+      "paidHours": {
+        "label": "Bezahlte Stunden",
+        "help": "Vollständige reguläre Stunden, die bezahlt werden und für diesen Lohnabzurechnungsbeleg der INPS- und CAS.SA.COLF-Beitragspflicht unterliegen. Bitte prüfen Sie die Zeiterfassung und das Entgeltregister für diesen Zeitraum."
+      },
+      "payKind": {
+        "label": "Abrechnungszeitraum und Art der Vergütung",
+        "help": "Ein voller Monat reguläres Gehalt, ausgezahlt im maßgebenden Verdienstsmonat. Bitte prüfen Sie den Arbeitsvertrag und die Abrechnungsakte des Arbeitnehmers.",
+        "choices": {
+          "vordinary-same-month": "Ja"
+        }
+      },
+      "residence": {
+        "label": "Steuerlicher Wohnsitz",
+        "help": "Der Arbeitnehmer ist in Italien steuerlich ansässig. Bitte prüfen Sie den Arbeitsvertrag und die Abrechnungsakte des Arbeitnehmers.",
+        "choices": {
+          "vIT": "Ja"
+        }
+      },
+      "salarySchedule": {
+        "label": "Gehaltszahlungsplan",
+        "help": "Die 13. Monatsbezahlung wird gesondert ausgezahlt. Bitte prüfen Sie den Arbeitsvertrag und die Abrechnungsakte des Arbeitnehmers.",
+        "choices": {
+          "v13-separate": "Ja"
+        }
+      },
+      "sector": {
+        "label": "Branche des Arbeitgebers",
+        "help": "Privatperson, die Hausangestellte außerhalb eines Gewerbe- oder Berufsbetriebs beschäftigt. Bitte prüfen Sie den Arbeitsvertrag und die Abrechnungsakte des Arbeitnehmers.",
+        "choices": {
+          "vprivate-household": "Ja"
+        }
+      },
+      "workCountry": {
+        "label": "Arbeitsland",
+        "help": "Der Arbeitnehmer arbeitet in Italien. Bitte prüfen Sie den Arbeitsvertrag und die Abrechnungsakte des Arbeitnehmers.",
+        "choices": {
+          "vIT": "Ja"
+        }
+      }
+    },
+    "LT": {
+      "accidentGroup": {
+        "label": "Berufsgenossenschaft des Arbeitgebers",
+        "help": "Dem von Sodra für diesen Monat zugewiesenen Arbeitgeber-Unfallversicherungsverband zugeordnet. Prüfen Sie die aktuelle Versicherungs- oder Beitragsmeldung des Arbeitgebers.",
+        "choices": {
+          "v1": "1",
+          "v2": "2",
+          "v3": "3",
+          "v4": "4"
+        }
+      },
+      "applyNpd": {
+        "label": "Monatlicher NPD-Freibetrag",
+        "help": "Hat der Arbeitnehmer hier den vollen regulären monatlichen NPD-Zuschlag beantragt? Prüfen Sie die Erklärung des Arbeitnehmers und die zugehörigen Lohnaufzeichnungen.",
+        "choices": {
+          "vtrue": "Ja",
+          "vfalse": "Nein"
+        }
+      },
+      "basePayConfirmed": {
+        "label": "Bruttoarbeitslohn für diese Zahlung",
+        "help": "Das Grundgehalt in der vereinbarten Häufigkeit stellt den gesamten Brutto-Bargeldlohn für diese Zahlung dar. Bitte prüfen Sie den Arbeitsvertrag und die Lohnbuchhaltung für diesen Zeitraum.",
+        "choices": {
+          "vtrue": "Ja"
+        }
+      },
+      "contract": {
+        "label": "Arbeitsvertrag",
+        "help": "Arbeitsvertrag, der für die Arbeitslosenversicherung verwendet wird. Bitte prüfen Sie den Arbeitsvertrag und die Abrechnungsakte des Arbeitnehmers.",
+        "choices": {
+          "vpermanent": "Unbefristet",
+          "vfixed-term": "Befristet"
+        }
+      },
+      "pensionParticipant": {
+        "label": "Zusätzlicher Rentenbeitrag",
+        "help": "Ist der zusätzliche Beitrag von 3 % für diesen Monat zu zahlen? Prüfen Sie die Erklärung des Arbeitnehmers und die zugehörigen Lohnaufzeichnungen.",
+        "choices": {
+          "vtrue": "Ja",
+          "vfalse": "Nein"
+        }
+      },
+      "priorGross": {
+        "label": "Im Jahresverlauf bereits erhaltenes Bruttoarbeitsentgelt",
+        "help": "Insgesamt in 2026 bereits erhaltenes Bruttoarbeitsentgelt, in EUR. Prüfen Sie das Lohnregister für diesen Zeitraum."
+      },
+      "profile": {
+        "label": "Beschäftigungs- und Abrechnungsberechtigung",
+        "help": "Ich bestätige, dass diese hier ansässige Arbeitskraft einen inländischen privaten Arbeitgeber und eine Bareingeldlohnzahlung für einen vollständigen Monat der Arbeit im Jahr 2026 hat. Beschäftigung, Lohnsteuer und Sozialversicherung sind inländisch. Die Arbeitskraft ist im gesamten Jahr 2026 unterhalb des Rentenalters. Es liegen keine Leistungen, Abwesenheiten, besonderen Steuerermäßigungen, Zusatzzahlungen, Nachzahlungen oder besonderen Beitragssätzen vor. Beide Arbeitgeberanteile fallen an. Die Arbeitskraft erfüllt die Standardvoraussetzungen für die NPD und hat keinen Antrag auf einen höheren Lohnsteuerabzug gestellt. Dieses Arbeitsentgelt ist das einzige Einkommen, das auf die jährlichen Progressionsstufen angerechnet wird. Bitte prüfen Sie den Vertrag, die Erklärungen des Arbeitnehmers und die Lohnaufzeichnungen des Arbeitgebers auf alle Bedingungen.",
+        "choices": {
+          "vresident-single-employer-full-month": "Ja"
+        }
+      }
+    },
+    "LU": {
+      "accidentFactor": {
+        "label": "AAA-Bonus-Malus-Faktor",
+        "help": "Aktueller AAA-Bonus-Malus-Faktor. Prüfen Sie die aktuelle Versicherungs- oder Beitragsmeldung des Arbeitgebers.",
+        "choices": {
+          "v0_85": "0.85",
+          "v1": "1",
+          "v1_1": "1.1",
+          "v1_3": "1.3",
+          "v1_5": "1.5"
+        }
+      },
+      "basePayConfirmed": {
+        "label": "Bruttoarbeitslohn für diese Zahlung",
+        "help": "Das Grundgehalt in der vereinbarten Häufigkeit stellt den gesamten Brutto-Bargeldlohn für diese Zahlung dar. Bitte prüfen Sie den Arbeitsvertrag und die Lohnbuchhaltung für diesen Zeitraum.",
+        "choices": {
+          "vtrue": "Ja"
+        }
+      },
+      "cardDeduction": {
+        "label": "Monatliche Abzüge auf der Steuerkarte",
+        "help": "Insgesamt auf diesem Karteinfluss eingetragene monatliche Abzüge, in EUR. Prüfen Sie den aktuellen Steuerkontoausweis oder den Quellensteuerausweis."
+      },
+      "domesticEmployment": {
+        "label": "Inländische Beschäftigung und Versicherung",
+        "help": "Erwachsener Arbeitnehmer im privaten Sektor, wohnhaft, tätig und vollversichert im angegebenen Land. Bitte prüfen Sie den Arbeitsvertrag und die Abrechnungsakte des Arbeitnehmers.",
+        "choices": {
+          "vtrue": "Ja"
+        }
+      },
+      "hoursReported": {
+        "label": "An die CCSS gemeldete Stunden",
+        "help": "CCSS-Stunden für den Monat. Volle Hinterbliebenenentschädigung ab 150 Stunden. Bitte prüfen Sie die Zeiterfassung und das Entgeltregister für diesen Zeitraum."
+      },
+      "mutualityClass": {
+        "label": "Mutualitätsklasse des Arbeitgebers",
+        "help": "Aktuelle Klasse der Arbeitgeber-Kasse (Mutuelle). Prüfen Sie die aktuelle Versicherungs- oder Beitragsmeldung des Arbeitgebers.",
+        "choices": {
+          "v1": "1",
+          "v2": "2",
+          "v3": "3",
+          "v4": "4"
+        }
+      },
+      "noAdjustments": {
+        "label": "Beitragsanpassungen",
+        "help": "Nur gewöhnliche Beiträge zur Krankenversicherung, Pension, Hinterbliebenenentschädigung, Kasse (Mutuelle), Unfallversicherung und STM. Kein Zuschlag, keine Ermäßigung und kein jährlicher Abzug der Chamber of Employees auf diesem Lohnabrechnungsbeleg. Prüfen Sie das Lohnregister für diesen Zeitraum.",
+        "choices": {
+          "vtrue": "Ja"
+        }
+      },
+      "noOtherTaxEntries": {
+        "label": "Sonstige Eintragungen auf der Steuerkarte",
+        "help": "Kein CIM, keine anderen Kartenanrechnungen, keine Jahresanpassung, kein Pauschalsatz und kein zusätzlicher Lohnsteuerabzug. Prüfen Sie die Erklärung des Arbeitnehmers und die zugehörigen Lohnaufzeichnungen.",
+        "choices": {
+          "vtrue": "Ja"
+        }
+      },
+      "occupationalHealth": {
+        "label": "Betrieblicher Gesundheitsdienst",
+        "help": "Der Arbeitgeber gehört zum Service de santé multisectoriel (STM). Prüfen Sie die aktuelle Versicherungs- oder Beitragsmeldung des Arbeitgebers.",
+        "choices": {
+          "vservice-de-sante-multisectoriel": "Ja"
+        }
+      },
+      "ordinaryMonth": {
+        "label": "Vollständiger Kalendermonat",
+        "help": "Ein vollständiger Kalendermonat, ausbezahlt im selben Monat als einmaliger fixer Bargeldlohn. Bitte prüfen Sie den Arbeitsvertrag und die Abrechnungsakte des Arbeitnehmers.",
+        "choices": {
+          "vtrue": "Ja"
+        }
+      },
+      "ordinaryPayOnly": {
+        "label": "Enthaltene Lohnzahlungen",
+        "help": "Keine Boni, kein Urlaubsgeldzuschlag, keine Überstundenzulage, kein Krankengeld, keine Sachbezüge, keine Kostenersätze, keine Nettoabzüge, keine Gehaltsumwandlung, kein Sonderstatus, keine Korrekturen und keine Zusatzzahlungen in diesem Lauf. Bitte prüfen Sie den Arbeitsvertrag und die Abrechnungsakte des Arbeitnehmers.",
+        "choices": {
+          "vtrue": "Ja"
+        }
+      },
+      "regime": {
+        "label": "Abrechnungsregelung",
+        "help": "Die monatliche Skala auf der maßgeblichen Lohnsteuerkarte ist anzuwenden. Bitte prüfen Sie den Arbeitsvertrag und die Abrechnungsakte des Arbeitnehmers.",
+        "choices": {
+          "vprincipal-card-monthly-scale": "Ja"
+        }
+      },
+      "taxClass": {
+        "label": "Steuerklasse",
+        "help": "Klasse auf der aktuellen maßgeblichen ACD-Karte unter Anwendung der monatlichen Skala. Prüfen Sie den aktuellen Steuerkontoausweis oder den Quellensteuerausweis.",
+        "choices": {
+          "v1": "1",
+          "v1a": "1a",
+          "v2": "2"
+        }
+      }
+    },
+    "LV": {
+      "basePayConfirmed": {
+        "label": "Bruttoarbeitslohn für diese Zahlung",
+        "help": "Das Grundgehalt in der vereinbarten Häufigkeit stellt den gesamten Brutto-Bargeldlohn für diese Zahlung dar. Bitte prüfen Sie den Arbeitsvertrag und die Lohnbuchhaltung für diesen Zeitraum.",
+        "choices": {
+          "vtrue": "Ja"
+        }
+      },
+      "dependants": {
+        "label": "Unterhaltsberechtigte Angehörige",
+        "help": "Anzahl der hier für den vollständigen Monat für die Ermäßigung eingetragenen Unterhaltsberechtigten. Prüfen Sie die Erklärung des Arbeitnehmers und die zugehörigen Lohnaufzeichnungen."
+      },
+      "priorSocialBase": {
+        "label": "Beitragsgrundlage der Sozialversicherung vor dieser Zahlung",
+        "help": "Sozialversicherungsbezugsgröße 2026 vor dieser Zahlung, in EUR. Prüfen Sie das Lohnregister für diesen Zeitraum."
+      },
+      "profile": {
+        "label": "Beschäftigungs- und Abrechnungsberechtigung",
+        "help": "Ich bestätige, dass diese hier ansässige Arbeitskraft einen inländischen privaten Arbeitgeber und eine Bareingeldlohnzahlung für einen vollständigen Monat der Arbeit im Jahr 2026 hat. Beschäftigung, Lohnsteuer und Sozialversicherung sind inländisch. Die Arbeitskraft ist im gesamten Jahr 2026 unterhalb des Rentenalters. Es liegen keine Leistungen, Abwesenheiten, besonderen Steuerermäßigungen, Zusatzzahlungen, Nachzahlungen oder besonderen Beitragssätzen vor. Der vollständige Versicherungsschutz und die monatliche Pflicht zur Absicherung des Betriebsrisikos gelten. Es liegt kein Antrag auf einen höheren Lohnsteuerabzug und keine Anpassung der vierteljährlichen Mindestbeiträge vor. Für den gesamten Monat gelten Eintragungen im Lohnsteuerbuch. Bitte prüfen Sie den Vertrag, die Erklärungen des Arbeitnehmers und die Lohnaufzeichnungen des Arbeitgebers auf alle Bedingungen.",
+        "choices": {
+          "vresident-single-employer-full-month": "Ja"
+        }
+      },
+      "taxBookFiled": {
+        "label": "Elektronisches Lohnsteuerbuch",
+        "help": "Ist das elektronische Lohnsteuerbuch bei diesem Arbeitgeber eingereicht? Prüfen Sie die Erklärung des Arbeitnehmers und die zugehörigen Lohnaufzeichnungen.",
+        "choices": {
+          "vtrue": "Ja",
+          "vfalse": "Nein"
+        }
+      }
+    },
+    "MT": {
+      "basePayConfirmed": {
+        "label": "Bruttoarbeitslohn für diese Zahlung",
+        "help": "Das Grundgehalt in der vereinbarten Häufigkeit stellt den gesamten Brutto-Bargeldlohn für diese Zahlung dar. Bitte prüfen Sie den Arbeitsvertrag und die Lohnbuchhaltung für diesen Zeitraum.",
+        "choices": {
+          "vtrue": "Ja"
+        }
+      },
+      "birthDate": {
+        "label": "Geburtsdatum",
+        "help": "Geburtsdatum für die Kohorte der Klasse 1 und Altersvoraussetzungen Bitte prüfen Sie das Geburtsdatum des Arbeitnehmers in der Personalakte."
+      },
+      "categoryBElection": {
+        "label": "Wahl des Arbeitnehmers für Klasse B",
+        "help": "Bei Grundlohn je Woche bis zu EUR 229,44 die Option Klasse B der Arbeitskraft auswählen; bei Überschreitung nicht zutreffend auswählen Prüfen Sie die Erklärung des Arbeitnehmers und die zugehörigen Lohnaufzeichnungen.",
+        "choices": {
+          "vstandard": "Standard",
+          "vpro-rata": "Anteilig",
+          "vnot-applicable": "Nicht zutreffend"
+        }
+      },
+      "fs4Band": {
+        "label": "FS4-Wahl der Haupteinkünfte",
+        "help": "Genehmigte FS4-Haupteinkommens-Option 2026, Felder B1–B7 Felder B1–B7 auf dem unterzeichneten FS4 ankreuzen.",
+        "choices": {
+          "vsingle": "Ledig",
+          "vmarried": "Verheiratet",
+          "vmarried-one-child": "Verheiratet, ein Kind",
+          "vmarried-two-plus": "Verheiratet, zwei oder mehr Kinder",
+          "vparent": "Elternteil",
+          "vparent-one-child": "Elternteil, ein Kind",
+          "vparent-two-plus": "Elternteil, zwei oder mehr Kinder"
+        }
+      },
+      "priorFssWithheld": {
+        "label": "Bereits einbehaltene FSS",
+        "help": "2026 kumulativ tatsächlich einbehaltene Haupt-FSS vor diesem Zeitraum Prüfen Sie das Lohnregister für diesen Zeitraum."
+      },
+      "priorMainEmoluments": {
+        "label": "Bisherige Haupteinkünfte",
+        "help": "2026 Hauptarbeitsentgelt vor dieser Abrechnungsperiode, einschließlich steuerpflichtiger Zuschläge Prüfen Sie das Lohnregister für diesen Zeitraum."
+      },
+      "profile": {
+        "label": "Beschäftigungs- und Abrechnungsberechtigung",
+        "help": "Bitte bestätigen Sie: resident, versicherte erwachsene Nicht-Studentin/Student bei einem einzigen privaten Arbeitgeber seit dem 1. Januar. Monatliche kumulative Haupteinkommens-FSS, aktuell unterzeichnetes FS4, keine Statusänderungen. Sämtliche Vergütung ist ordentliches steuerpflichtiges Bargeld. Alle Montage gearbeitet oder versicherungspflichtig, beide Class-1-Anteile und Maternity Levy geschuldet, keine Sondersteuersätze, Ermäßigungen, Sachbezüge, sonstigen Abzüge oder Anpassungen. Bitte prüfen Sie den Vertrag, die Erklärungen des Arbeitnehmers und die Lohnaufzeichnungen des Arbeitgebers auf alle Bedingungen.",
+        "choices": {
+          "vresident-private-monthly-cumulative-fss": "Ja"
+        }
+      },
+      "weeklyBasicWage": {
+        "label": "Grundlohn pro Woche",
+        "help": "Grundlohn pro Woche oder Wochenequivalent des Grundmonatsgehalts, ohne Zuschläge Bitte prüfen Sie die Zeiterfassung und das Entgeltregister für diesen Zeitraum."
+      }
+    },
+    "NL": {
+      "aof": {
+        "label": "Aof-Beitragsklasse",
+        "help": "Maßgebliche Aof-Klasse gemäß Arbeitgebereinstufung. Prüfen Sie die aktuelle Versicherungs- oder Beitragsmeldung des Arbeitgebers.",
+        "choices": {
+          "vlow": "Niedrig",
+          "vhigh": "Hoch"
+        }
+      },
+      "awf": {
+        "label": "AWf-Beitragsklasse",
+        "help": "Maßgebliche AWf-Klasse nach Vertrags- und Revisionsregeln. Prüfen Sie die aktuelle Versicherungs- oder Beitragsmeldung des Arbeitgebers.",
+        "choices": {
+          "vlow": "Niedrig",
+          "vhigh": "Hoch"
+        }
+      },
+      "basePayConfirmed": {
+        "label": "Bruttoarbeitslohn für diese Zahlung",
+        "help": "Das Grundgehalt in der vereinbarten Häufigkeit stellt den gesamten Brutto-Bargeldlohn für diese Zahlung dar. Bitte prüfen Sie den Arbeitsvertrag und die Lohnbuchhaltung für diesen Zeitraum.",
+        "choices": {
+          "vtrue": "Ja"
+        }
+      },
+      "domesticEmployment": {
+        "label": "Inländische Beschäftigung und Versicherung",
+        "help": "Erwachsener Arbeitnehmer im privaten Sektor, wohnhaft, tätig und vollversichert im angegebenen Land. Bitte prüfen Sie den Arbeitsvertrag und die Abrechnungsakte des Arbeitnehmers.",
+        "choices": {
+          "vtrue": "Ja"
+        }
+      },
+      "firstInsurancePeriod": {
+        "label": "Erste versicherte Abrechnungsperiode",
+        "help": "Erste vollständige monatliche versicherungspflichtige Lohnabrechnungsperiode dieses Jahres bei diesem Arbeitgeber. Alle vorherigen kumulativen Bemessungsgrundlagen sind null. Prüfen Sie das Lohnregister für diesen Zeitraum.",
+        "choices": {
+          "vtrue": "Ja"
+        }
+      },
+      "fullInsurance": {
+        "label": "Versicherungsdeckung",
+        "help": "Vollständige niederländische Lohnsteuer, nationale Versicherung, Arbeitnehmerversicherung und Arbeitgeber-Zvw gelten. Der Arbeitgeber ist öffentlich versichert für WGA und ZW. Bitte prüfen Sie den Arbeitsvertrag und die Abrechnungsakte des Arbeitnehmers.",
+        "choices": {
+          "vtrue": "Ja"
+        }
+      },
+      "noAdditionalDues": {
+        "label": "Sonstige Prämien und Abzüge",
+        "help": "Keine Pensionskasse, kein PAWW, kein Kollektivvertrag und kein sonstiger Beitrag, keine Leistung, kein Freibetrag und kein Abzug. Prüfen Sie das Lohnregister für diesen Zeitraum.",
+        "choices": {
+          "vtrue": "Ja"
+        }
+      },
+      "noWhkRecovery": {
+        "label": "Rückerstattung des Whk-Beitrags durch den Arbeitnehmer",
+        "help": "Der Arbeitgeber trägt die vollständige Whk-Beitrag. Keine WGA-Umlage gegenüber dem Arbeitnehmer. Prüfen Sie die aktuelle Versicherungs- oder Beitragsmeldung des Arbeitgebers.",
+        "choices": {
+          "vtrue": "Ja"
+        }
+      },
+      "ordinaryMonth": {
+        "label": "Vollständiger Kalendermonat",
+        "help": "Ein vollständiger Kalendermonat, ausbezahlt im selben Monat als einmaliger fixer Bargeldlohn. Bitte prüfen Sie den Arbeitsvertrag und die Abrechnungsakte des Arbeitnehmers.",
+        "choices": {
+          "vtrue": "Ja"
+        }
+      },
+      "ordinaryPayOnly": {
+        "label": "Enthaltene Lohnzahlungen",
+        "help": "Keine Boni, kein Urlaubsgeldzuschlag, keine Überstundenzulage, kein Krankengeld, keine Sachbezüge, keine Kostenersätze, keine Nettoabzüge, keine Gehaltsumwandlung, kein Sonderstatus, keine Korrekturen und keine Zusatzzahlungen in diesem Lauf. Bitte prüfen Sie den Arbeitsvertrag und die Abrechnungsakte des Arbeitnehmers.",
+        "choices": {
+          "vtrue": "Ja"
+        }
+      },
+      "regime": {
+        "label": "Abrechnungsregelung",
+        "help": "Die weiße Monatstabelle gilt für eine Arbeitnehmerin/einen Arbeitnehmer mit Wohnsitz unterhalb des AOW-Alters. Bitte prüfen Sie den Arbeitsvertrag und die Abrechnungsakte des Arbeitnehmers.",
+        "choices": {
+          "vwhite-monthly-resident-under-aow": "Ja"
+        }
+      },
+      "wageTaxCredit": {
+        "label": "Lohnsteuergutschrift",
+        "help": "Hat der Arbeitnehmer bei diesem Arbeitgeber die Anwendung der loonheffingskorting beantragt? Prüfen Sie die Erklärung des Arbeitnehmers und die zugehörigen Lohnaufzeichnungen.",
+        "choices": {
+          "vtrue": "Ja",
+          "vfalse": "Nein"
+        }
+      },
+      "whkRate": {
+        "label": "Whk-Satz des Arbeitgebers (%)",
+        "help": "Kumulierter Arbeitgeberr-Prozentsatz Whk gemäß aktuellem Bescheid oder Hinweis. Prüfen Sie die aktuelle Versicherungs- oder Beitragsmeldung des Arbeitgebers."
+      }
+    },
+    "PL": {
+      "accidentPercent": {
+        "label": "Arbeitgeberbeitragssatz Unfallversicherung (%)",
+        "help": "Zugewiesener Unfallversicherungsbeitragssatz des Arbeitgebers zum Abrechnungsstichtag, in Prozent. Unterstützter unadjustierter Bereich: 0,67 bis 3,33. Prüfen Sie die aktuelle Versicherungs- oder Beitragsmeldung des Arbeitgebers."
+      },
+      "basePayConfirmed": {
+        "label": "Bruttoarbeitslohn für diese Zahlung",
+        "help": "Das Grundgehalt in der vereinbarten Häufigkeit stellt den gesamten Brutto-Bargeldlohn für diese Zahlung dar. Bitte prüfen Sie den Arbeitsvertrag und die Lohnbuchhaltung für diesen Zeitraum.",
+        "choices": {
+          "vtrue": "Ja"
+        }
+      },
+      "expenseAllowance": {
+        "label": "Monatlicher Abzug für Werbungskosten aus nichtselbständiger Arbeit",
+        "help": "Maßgeblicher monatlicher Abzug für Werbungskosten bei nichtselbstständiger Arbeit in PLN (entfallend, regulär oder als Pendlerpauschale). Prüfen Sie die Erklärung des Arbeitnehmers und die zugehörigen Lohnaufzeichnungen.",
+        "choices": {
+          "v0": "0",
+          "v250": "250",
+          "v300": "300"
+        }
+      },
+      "pit2Reduction": {
+        "label": "Monatliche Verringerung der Lohnsteuer nach PIT-2",
+        "help": "Hier zugeordnete monatliche Steuerermäßigung nach PIT-2 in PLN. Ohne Zuordnung 0 eingeben. Prüfen Sie die Erklärung des Arbeitnehmers und die zugehörigen Lohnaufzeichnungen.",
+        "choices": {
+          "v0": "0",
+          "v100": "100",
+          "v150": "150",
+          "v300": "300"
+        }
+      },
+      "ppkParticipation": {
+        "label": "Teilnahme am PPK",
+        "help": "Keine PPK-Beiträge fällig oder im laufenden Monat zu versteuerndes PPK-Einkommen des Arbeitgebers. Prüfen Sie die Erklärung des Arbeitnehmers und die zugehörigen Lohnaufzeichnungen.",
+        "choices": {
+          "vnone": "Ja"
+        }
+      },
+      "priorPensionBase": {
+        "label": "Berechnungsgrundlage für den Renten- und Erwerbsunfähigkeitsbeitrag im bisherigen Zeitraum",
+        "help": "Bereits vor dieser Zahlung für 2026 genutzte Beitragsgrundlage für Alterssicherung und Invalidität (PLN 0 bis 282600). Prüfen Sie das Lohnregister für diesen Zeitraum."
+      },
+      "priorTaxableIncome": {
+        "label": "Bereits besteuertes Einkommen aus nichtselbständiger Arbeit",
+        "help": "Zu versteuerndes Einkommen aus nichtselbstständiger Arbeit bei diesem Zahler vor diesem Abrechnungsbeleg im Jahr 2026 (PLN). Prüfen Sie das Lohnregister für diesen Zeitraum."
+      },
+      "profile": {
+        "label": "Beschäftigungs- und Abrechnungsberechtigung",
+        "help": "Ich bestätige, dass diese ansässige Arbeitnehmerin bzw. dieser ansässige Arbeitnehmer einen inländischen privaten Arbeitgeber und eine Barzahlung des Arbeitslohns für einen vollständigen Monat der Arbeit im Jahr 2026 hat. Beschäftigung, Lohnsteuer und Sozialversicherung sind inländisch. Die Arbeitnehmerin bzw. der Arbeitnehmer ist im gesamten Jahr 2026 unterhalb des Rentenalters. Es liegen keine Leistungen, Abwesenheiten, Sondererleichterungen, Zusatzzahlungen, Nachzahlungen oder besondere Beitragssätze vor. Die Arbeitnehmerin bzw. der Arbeitnehmer ist vollzeitbeschäftigt aufgrund eines Arbeitsvertrags und entrichtet die reguläre PIT. Es bestehen keine PIT-Befreiungen, keine begünstigte gemeinsame Veranlagung, kein erhöhter Lohnsteuerabzug, keine Befreiungen für eine Bridging-Pensionskasse oder einen Arbeitgeberfonds. FP, FS und FGŚP sind zu den regulären Sätzen zu entrichten. Bitte prüfen Sie den Vertrag, die Erklärungen des Arbeitnehmers und die Lohnaufzeichnungen des Arbeitgebers auf alle Bedingungen.",
+        "choices": {
+          "vresident-single-employer-full-month": "Ja"
+        }
+      }
+    },
+    "PT": {
+      "accidentInsurancePremium": {
+        "label": "Beitrag des Arbeitgebers zur Unfallversicherung",
+        "help": "Vom Versicherer des Arbeitgebers bestätigter Beitrag inklusive Gebühren, der dieser Abrechnung zugeordnet ist. Prüfen Sie die aktuelle Versicherungs- oder Beitragsmeldung des Arbeitgebers."
+      },
+      "basePayConfirmed": {
+        "label": "Bruttoarbeitslohn für diese Zahlung",
+        "help": "Das Grundgehalt in der vereinbarten Häufigkeit stellt den gesamten Brutto-Bargeldlohn für diese Zahlung dar. Bitte prüfen Sie den Arbeitsvertrag und die Lohnbuchhaltung für diesen Zeitraum.",
+        "choices": {
+          "vtrue": "Ja"
+        }
+      },
+      "contributionRelief": {
+        "label": "Beitragsermäßigung",
+        "help": "Es gelten keine ermäßigten Beiträge, Anreize, Nachlässe oder Befreiungen. Prüfen Sie das Lohnregister für diesen Zeitraum.",
+        "choices": {
+          "vfalse": "Ja"
+        }
+      },
+      "dependants": {
+        "label": "Unterhaltsberechtigte Angehörige",
+        "help": "Anzahl der für den Lohnsteuerabzug gemeldeten anspruchsberechtigten Unterhaltsberechtigten eingeben (0–2). Prüfen Sie die Erklärung des Arbeitnehmers und die zugehörigen Lohnaufzeichnungen."
+      },
+      "disabilityMultiplier": {
+        "label": "Behinderungszuschlag",
+        "help": "Regulärer Invaliditätszuschlag je Unterhaltsberechtigte, ohne gewählte höhere Multiplikation. Prüfen Sie die Erklärung des Arbeitnehmers und die zugehörigen Lohnaufzeichnungen.",
+        "choices": {
+          "v1": "Ja"
+        }
+      },
+      "disabledDependants": {
+        "label": "Unterhaltsberechtigte Angehörige mit anerkannter Behinderung",
+        "help": "Anspruchsberechtigte Unterhaltsberechtigte mit bescheinigter Schwerbehinderung von mindestens 60%. Prüfen Sie die Erklärung des Arbeitnehmers und die zugehörigen Lohnaufzeichnungen."
+      },
+      "employeeDisability": {
+        "label": "Schwerbehinderteneigenschaft des Arbeitnehmers",
+        "help": "Der Arbeitnehmer ist aus lohnsteuerlicher Sicht nicht behindert. Prüfen Sie die Erklärung des Arbeitnehmers und die zugehörigen Lohnaufzeichnungen.",
+        "choices": {
+          "vfalse": "Ja"
+        }
+      },
+      "fgctPaymentDue": {
+        "label": "FGCT-Beitrag",
+        "help": "Bestätigen Sie, dass für diesen Abrechnungszeitraum keine laufenden FGCT-Zahlungen des Arbeitgebers vorliegen. Prüfen Sie die aktuelle Versicherungs- oder Beitragsmeldung des Arbeitgebers.",
+        "choices": {
+          "vfalse": "Ja"
+        }
+      },
+      "fullTime": {
+        "label": "Vollzeitbeschäftigung",
+        "help": "Die Arbeitnehmerin bzw. der Arbeitnehmer ist vollzeitbeschäftigt. Bitte prüfen Sie den Arbeitsvertrag und die Abrechnungsakte des Arbeitnehmers.",
+        "choices": {
+          "vtrue": "Ja"
+        }
+      },
+      "household": {
+        "label": "Haushaltsstatus",
+        "help": "Verwenden Sie den für den Lohnsteuerabzug gemeldeten Haushaltsstatus. Prüfen Sie die Erklärung des Arbeitnehmers und die zugehörigen Lohnaufzeichnungen.",
+        "choices": {
+          "vunmarried": "Ledig",
+          "vmarried-two-earners": "Verheiratet, zwei Erwerbstätige"
+        }
+      },
+      "insuranceClass": {
+        "label": "Sozialversicherungsgruppe",
+        "help": "Bestätigen Sie die allgemeine Arbeitnehmerklasse der Segurança Social. Prüfen Sie die aktuelle Versicherungs- oder Beitragsmeldung des Arbeitgebers.",
+        "choices": {
+          "vgeneral-11-23_75": "Ja"
+        }
+      },
+      "otherDeductions": {
+        "label": "Sonstige Abzüge",
+        "help": "Es gibt keine freiwilligen Abzüge, Lohnpfändungen oder zusätzlichen Lohnsteuereinbehalte. Prüfen Sie das Lohnregister für diesen Zeitraum.",
+        "choices": {
+          "vfalse": "Ja"
+        }
+      },
+      "otherPay": {
+        "label": "Zahlungen und Abwesenheiten",
+        "help": "Es liegen keine Prämien, Sachbezüge, Abwesenheiten, Überstunden, Nachzahlungen oder Anpassungen vor. Prüfen Sie das Lohnregister für diesen Zeitraum.",
+        "choices": {
+          "vfalse": "Ja"
+        }
+      },
+      "payKind": {
+        "label": "Abrechnungszeitraum und Art der Vergütung",
+        "help": "Ein voller Monat reguläres Gehalt, ausgezahlt im maßgebenden Verdienstsmonat. Bitte prüfen Sie den Arbeitsvertrag und die Abrechnungsakte des Arbeitnehmers.",
+        "choices": {
+          "vordinary-same-month": "Ja"
+        }
+      },
+      "residence": {
+        "label": "Steuerlicher Wohnsitz",
+        "help": "Die Arbeitnehmerin bzw. der Arbeitnehmer ist steuerlich ansässig in Portugal auf dem Festland. Bitte prüfen Sie den Arbeitsvertrag und die Abrechnungsakte des Arbeitnehmers.",
+        "choices": {
+          "vPT-mainland": "Ja"
+        }
+      },
+      "salarySchedule": {
+        "label": "Gehaltszahlungsplan",
+        "help": "Urlaubs- und Weihnachtsgeld wird vollständig separat ausgezahlt. Bitte prüfen Sie den Arbeitsvertrag und die Abrechnungsakte des Arbeitnehmers.",
+        "choices": {
+          "v14-separate": "Ja"
+        }
+      },
+      "sector": {
+        "label": "Branche des Arbeitgebers",
+        "help": "Der Arbeitgeber ist ein privates, gewinnorientiertes Softwareunternehmen. Bitte prüfen Sie den Arbeitsvertrag und die Abrechnungsakte des Arbeitnehmers.",
+        "choices": {
+          "vprivate-for-profit-software": "Ja"
+        }
+      },
+      "specialTaxRegime": {
+        "label": "Besondere steuerliche Behandlung",
+        "help": "Keine IRS Jovem, keine Begünstigung für Rückkehrer, kein non-habitual resident-Status und keine sonstige besondere steuerliche Behandlung. Prüfen Sie die Erklärung des Arbeitnehmers und die zugehörigen Lohnaufzeichnungen.",
+        "choices": {
+          "vfalse": "Ja"
+        }
+      },
+      "workRegion": {
+        "label": "Arbeitsstätte",
+        "help": "Die Arbeitnehmerin bzw. der Arbeitnehmer arbeitet in Portugal auf dem Festland. Bitte prüfen Sie den Arbeitsvertrag und die Abrechnungsakte des Arbeitnehmers.",
+        "choices": {
+          "vPT-mainland": "Ja"
+        }
+      }
+    },
+    "RO": {
+      "basePayConfirmed": {
+        "label": "Bruttoarbeitslohn für diese Zahlung",
+        "help": "Das Grundgehalt in der vereinbarten Häufigkeit stellt den gesamten Brutto-Bargeldlohn für diese Zahlung dar. Bitte prüfen Sie den Arbeitsvertrag und die Lohnbuchhaltung für diesen Zeitraum.",
+        "choices": {
+          "vtrue": "Ja"
+        }
+      },
+      "camBasis": {
+        "label": "CAM-Basis des Arbeitgebers",
+        "help": "Diese Vergütung stellt die gesamte Bemessungsgrundlage des Arbeitgebers für die CAM-Beitragsbemessung in diesem Monat dar. Prüfen Sie das Lohnregister für diesen Zeitraum.",
+        "choices": {
+          "vonly-insured-payroll-base": "Ja"
+        }
+      },
+      "employerRelief": {
+        "label": "Beitragsermäßigung für den Arbeitgeber",
+        "help": "Der Arbeitgeber zahlt die vollständigen Beitragssätze ohne Einstellungsförderung oder Befreiungen. Prüfen Sie die aktuelle Versicherungs- oder Beitragsmeldung des Arbeitgebers.",
+        "choices": {
+          "vnone": "Ja"
+        }
+      },
+      "employment": {
+        "label": "Beschäftigungsstatus",
+        "help": "Ansässiger vollständiger Arbeitnehmer, vollständig inländisch versichert, den ganzen Monat über in Vollzeit tätig. Bitte prüfen Sie den Arbeitsvertrag und die Abrechnungsakte des Arbeitnehmers.",
+        "choices": {
+          "vresident-domestic-insured-full-time": "Ja"
+        }
+      },
+      "minimumWageExemption": {
+        "label": "Befreiung vom Mindestlohn",
+        "help": "Berechtigung für die Befreiung vom gesetzlichen Mindestlohn für den vollen Monat, ohne eine diese Befreiung ausschließende Verringerung des Grundgehalts, oder nicht anwendbar, da das Grundgehalt den Mindestlohn übersteigt. Prüfen Sie die Erklärung des Arbeitnehmers und die zugehörigen Lohnaufzeichnungen.",
+        "choices": {
+          "veligible-full-month": "Vollmond berechtigt",
+          "vinapplicable": "Nicht zutreffend"
+        }
+      },
+      "otherAdjustments": {
+        "label": "Sonstige Lohnabrechnungsanpassungen",
+        "help": "Keine zusätzliche Lohnsteuerermäßigung, kein steuerfreier Arbeitslohn, kein Ruhestandsbezieherstatus, keine Lohnpfändungen oder Korrekturen. Prüfen Sie das Lohnregister für diesen Zeitraum.",
+        "choices": {
+          "vnone": "Ja"
+        }
+      },
+      "payType": {
+        "label": "Monatliche Lohnzahlungen",
+        "help": "Nur Arbeitsentgelt für das Verdienstmonat und nur Lohnzahlung im Zahlungsmonat. Nur eine Hauptbeschäftigung, nur Grundgehalt, ohne Bonus, Urlaubsgeld oder Sachbezüge. Bitte prüfen Sie den Arbeitsvertrag und die Abrechnungsakte des Arbeitnehmers.",
+        "choices": {
+          "vsole-regular-monthly-base-salary": "Ja"
+        }
+      },
+      "personalRelief": {
+        "label": "Persönliche Steuererleichterung",
+        "help": "Der Arbeitnehmer ist 27 Jahre oder älter, ohne Unterhaltspflichtige, ohne Schulkindzulage, ohne Gewerkschaftsbeiträge, ohne private Altersvorsorge und ohne sonstige Abzüge bei der Hauptbeschäftigung. Prüfen Sie die Erklärung des Arbeitnehmers und die zugehörigen Lohnaufzeichnungen.",
+        "choices": {
+          "vage-27-plus-no-dependants-or-other-deductions": "Ja"
+        }
+      },
+      "workConditions": {
+        "label": "Arbeitsbedingungen und Versicherung",
+        "help": "Ordentliches Beschäftigungsverhältnis im Privatsektor unter normalen Arbeitsbedingungen, allgemeiner Mindestlohn, reguläre Steuer- und Sozialversicherungsabzüge, außerhalb branchenspezifischer Regelungen. Bitte prüfen Sie den Arbeitsvertrag und die Abrechnungsakte des Arbeitnehmers.",
+        "choices": {
+          "vnormal": "Ja"
+        }
+      }
+    },
+    "SE": {
+      "basePayConfirmed": {
+        "label": "Bruttoarbeitslohn für diese Zahlung",
+        "help": "Das Grundgehalt in der vereinbarten Häufigkeit stellt den gesamten Brutto-Bargeldlohn für diese Zahlung dar. Bitte prüfen Sie den Arbeitsvertrag und die Lohnbuchhaltung für diesen Zeitraum.",
+        "choices": {
+          "vtrue": "Ja"
+        }
+      },
+      "birthYear": {
+        "label": "Geburtsjahr",
+        "help": "Vollbeitragspflichtiger Arbeitnehmer außerhalb der befristeten Jugendvergünstigungen. Bitte prüfen Sie das Geburtsdatum des Arbeitnehmers in der Personalakte."
+      },
+      "cashSalaryOnly": {
+        "label": "Enthaltene Lohnzahlungen",
+        "help": "Nur reguläres Bargeldgehalt. Keine Sachbezüge, Nachzahlungen oder Sonderzahlungen. Bitte prüfen Sie den Arbeitsvertrag und die Abrechnungsakte des Arbeitnehmers.",
+        "choices": {
+          "vtrue": "Ja"
+        }
+      },
+      "domesticEmployment": {
+        "label": "Inländische Beschäftigung und Versicherung",
+        "help": "Ansässig beschäftigter Arbeitnehmer, der örtlich nach dem inländischen Sozialversicherungsrecht versichert ist. Bitte prüfen Sie den Arbeitsvertrag und die Abrechnungsakte des Arbeitnehmers.",
+        "choices": {
+          "vtrue": "Ja"
+        }
+      },
+      "employerMonthBaseBefore": {
+        "label": "Beitragsbemessungsgrundlage im Vormonat",
+        "help": "Der gesamte SEK-Betrag gehört in diesem Monat bereits zur Gruppe der Vollbeitragspflichtigen. Prüfen Sie das Lohnregister für diesen Zeitraum."
+      },
+      "fullEmployerRate": {
+        "label": "Beitragssatz des Arbeitgebers",
+        "help": "Vollständige Beitragspflicht von 31,42 %, ohne regionale, Forschungs- oder sonstige Ermäßigungen. Prüfen Sie die aktuelle Versicherungs- oder Beitragsmeldung des Arbeitgebers.",
+        "choices": {
+          "vtrue": "Ja"
+        }
+      },
+      "noOccupationalPremiums": {
+        "label": "Betriebliche Altersversorgung und sonstige Beiträge",
+        "help": "Keine vertragliche Betriebsrente, keine Vereinbarungen und keine zusätzlichen Beiträge fällig. Prüfen Sie das Lohnregister für diesen Zeitraum.",
+        "choices": {
+          "vtrue": "Ja"
+        }
+      },
+      "noOtherDeductions": {
+        "label": "Sonstige Abzüge",
+        "help": "Keine Lohnabzüge oder Abgaben über die bereitgestellten Felder hinaus. Prüfen Sie das Lohnregister für diesen Zeitraum.",
+        "choices": {
+          "vtrue": "Ja"
+        }
+      },
+      "noPriorUnassessedPay": {
+        "label": "Zuvor nicht veranlagte Vergütung",
+        "help": "Keine früher befreite oder nicht bemessene Vergütung, für die nun eine Nachbemessung erforderlich ist. Prüfen Sie das Lohnregister für diesen Zeitraum.",
+        "choices": {
+          "vtrue": "Ja"
+        }
+      },
+      "primaryIncomeColumnOne": {
+        "label": "Abzugsspalte für Haupteinkommen",
+        "help": "Regel Lohnauszahlung, Spalte 1, keine besondere Abzugsentscheidung. Prüfen Sie den aktuellen Steuerkontoausweis oder den Quellensteuerausweis.",
+        "choices": {
+          "vtrue": "Ja"
+        }
+      },
+      "taxTable": {
+        "label": "Monatliche Lohnsteuerabzugstabelle",
+        "help": "Allgemeine Monatstabelle 2026 zugewiesen von Skatteverket. Prüfen Sie den aktuellen Steuerkontoausweis oder den Quellensteuerausweis."
+      },
+      "wholeMonthlyWage": {
+        "label": "Zahlungen im Monat",
+        "help": "Dieser Arbeitnehmer erhält in diesem Monat eine Lohnzahlung. Prüfen Sie das Lohnregister für diesen Zeitraum.",
+        "choices": {
+          "vtrue": "Ja"
+        }
+      }
+    },
+    "SI": {
+      "basePayConfirmed": {
+        "label": "Bruttoarbeitslohn für diese Zahlung",
+        "help": "Das Grundgehalt in der vereinbarten Häufigkeit stellt den gesamten Brutto-Bargeldlohn für diese Zahlung dar. Bitte prüfen Sie den Arbeitsvertrag und die Lohnbuchhaltung für diesen Zeitraum.",
+        "choices": {
+          "vtrue": "Ja"
+        }
+      },
+      "contract": {
+        "label": "Arbeitsvertrag",
+        "help": "Unbefristeter Arbeitsvertrag mit diesem Arbeitgeber über mehr als zwei Jahre. Bitte prüfen Sie den Arbeitsvertrag und die Abrechnungsakte des Arbeitnehmers.",
+        "choices": {
+          "vindefinite-after-first-two-years": "Ja"
+        }
+      },
+      "employerRegime": {
+        "label": "Beitragsregelung des Arbeitgebers",
+        "help": "Privater Arbeitgeber zahlt reguläre Beiträge. Keine Betriebsrente, keine Beschäftigungsquote für Menschen mit Behinderung und keine besondere Sozialversicherung gilt. Prüfen Sie die aktuelle Versicherungs- oder Beitragsmeldung des Arbeitgebers.",
+        "choices": {
+          "vstandard-private": "Ja"
+        }
+      },
+      "employerRelief": {
+        "label": "Beitragsermäßigung für den Arbeitgeber",
+        "help": "Der Arbeitgeber zahlt die vollständigen Beitragssätze ohne Einstellungsförderung oder Befreiungen. Prüfen Sie die aktuelle Versicherungs- oder Beitragsmeldung des Arbeitgebers.",
+        "choices": {
+          "vnone": "Ja"
+        }
+      },
+      "employment": {
+        "label": "Beschäftigungsstatus",
+        "help": "Ansässiger vollständiger Arbeitnehmer, vollständig inländisch versichert, den ganzen Monat über in Vollzeit tätig. Bitte prüfen Sie den Arbeitsvertrag und die Abrechnungsakte des Arbeitnehmers.",
+        "choices": {
+          "vresident-domestic-insured-full-time": "Ja"
+        }
+      },
+      "otherAdjustments": {
+        "label": "Sonstige Lohnabrechnungsanpassungen",
+        "help": "Keine zusätzliche Lohnsteuerermäßigung, kein steuerfreier Arbeitslohn, kein Ruhestandsbezieherstatus, keine Lohnpfändungen oder Korrekturen. Prüfen Sie das Lohnregister für diesen Zeitraum.",
+        "choices": {
+          "vnone": "Ja"
+        }
+      },
+      "ozpPayer": {
+        "label": "Verantwortung für den OZP-Abzug",
+        "help": "Dieser Hauptarbeitgeber muss den vollständigen festen monatlichen OZP-Beitrag zur Krankenversicherung einbehalten. Prüfen Sie die Erklärung des Arbeitnehmers und die zugehörigen Lohnaufzeichnungen.",
+        "choices": {
+          "vmain-employer": "Ja"
+        }
+      },
+      "payType": {
+        "label": "Monatliche Lohnzahlungen",
+        "help": "Nur Arbeitsentgelt für das Verdienstmonat und nur Lohnzahlung im Zahlungsmonat. Nur eine Hauptbeschäftigung, nur Grundgehalt, ohne Bonus, Urlaubsgeld oder Sachbezüge. Bitte prüfen Sie den Arbeitsvertrag und die Abrechnungsakte des Arbeitnehmers.",
+        "choices": {
+          "vsole-regular-monthly-base-salary": "Ja"
+        }
+      },
+      "personalRelief": {
+        "label": "Persönliche Steuererleichterung",
+        "help": "Dieser Hauptarbeitgeber gewährt ausschließlich den vollständigen allgemeinen Freibetrag. Keine Unterhaltspflichtigen, keine Behinderung, keine Altersentschädigung, keine Rettungsdienszulage und keine sonstigen Lohnsteuerfreibeträge. Prüfen Sie die Erklärung des Arbeitnehmers und die zugehörigen Lohnaufzeichnungen.",
+        "choices": {
+          "vgeneral-only": "Ja"
+        }
+      }
+    },
+    "SK": {
+      "basePayConfirmed": {
+        "label": "Bruttoarbeitslohn für diese Zahlung",
+        "help": "Das Grundgehalt in der vereinbarten Häufigkeit stellt den gesamten Brutto-Bargeldlohn für diese Zahlung dar. Bitte prüfen Sie den Arbeitsvertrag und die Lohnbuchhaltung für diesen Zeitraum.",
+        "choices": {
+          "vtrue": "Ja"
+        }
+      },
+      "basicAllowanceClaimed": {
+        "label": "Erklärung zum Grundfreibetrag",
+        "help": "Hat der Arbeitnehmer bei diesem Arbeitgeber per Erklärung den monatlichen Grundfreibetrag geltend gemacht? Prüfen Sie die Erklärung des Arbeitnehmers und die zugehörigen Lohnaufzeichnungen.",
+        "choices": {
+          "vtrue": "Ja",
+          "vfalse": "Nein"
+        }
+      },
+      "domesticEmploymentOnly": {
+        "label": "Inländische Beschäftigung und Versicherung",
+        "help": "Der Arbeitnehmer wohnt, arbeitet und ist versichert ausschließlich in diesem Land und hat nur einen Arbeitgeber. Bitte prüfen Sie den Arbeitsvertrag und die Abrechnungsakte des Arbeitnehmers.",
+        "choices": {
+          "vtrue": "Ja"
+        }
+      },
+      "employerFunds": {
+        "label": "Arbeitgeberbürgschaft und Kurzarbeitergeld-Abdeckung",
+        "help": "Der Arbeitgeber ist zur Finanzierung der Garantieversicherung und der Kurzarbeiterunterstützung zum aufgeteilten Arbeitslosenbeitragssatz verpflichtet. Prüfen Sie die Erklärung des Arbeitnehmers und die zugehörigen Lohnaufzeichnungen.",
+        "choices": {
+          "vtrue": "Ja"
+        }
+      },
+      "noOtherTaxCredits": {
+        "label": "Sonstige Steuerermäßigungen",
+        "help": "Kein Kindersteuerbonus und keine sonstigen Lohnsteuergutschriften. Prüfen Sie die Erklärung des Arbeitnehmers und die zugehörigen Lohnaufzeichnungen.",
+        "choices": {
+          "vtrue": "Ja"
+        }
+      },
+      "noPayrollAdjustments": {
+        "label": "Sonstige Lohnabrechnungsanpassungen",
+        "help": "Keine Nachzahlungen, Abwesenheiten, Korrekturen, Jahresabrechnungen, Lohnpfändungen oder sonstigen Lohnabzüge. Prüfen Sie das Lohnregister für diesen Zeitraum.",
+        "choices": {
+          "vtrue": "Ja"
+        }
+      },
+      "onlyCashSalary": {
+        "label": "Enthaltene Lohnzahlungen",
+        "help": "Nur eine ordentliche Gehaltszahlung. Kein Bonus, keine Sonderzahlung, keine Sachbezüge und keine Erstattungen. Bitte prüfen Sie den Arbeitsvertrag und die Abrechnungsakte des Arbeitnehmers.",
+        "choices": {
+          "vtrue": "Ja"
+        }
+      },
+      "ordinaryEmployment": {
+        "label": "Arbeitnehmerberechtigung",
+        "help": "Regelmäßiger Arbeitnehmer im privaten Sektor, vollständiger Monat im Lohn, kein Pensionisten-, Invaliditäts- oder Lehrlingsstatus. Bitte prüfen Sie den Arbeitsvertrag und die Abrechnungsakte des Arbeitnehmers.",
+        "choices": {
+          "vtrue": "Ja"
+        }
+      },
+      "standardInsurance": {
+        "label": "Sozialversicherungsdeckung",
+        "help": "Regelmäßiges monatliches Einkommen, reguläre Sozial- und Krankenversicherung, keine Ermäßigung, kein kommunales Polizeibezugssystem. Prüfen Sie die aktuelle Versicherungs- oder Beitragsmeldung des Arbeitgebers.",
+        "choices": {
+          "vtrue": "Ja"
+        }
+      }
+    }
+  },
+  "refusals": {
+    "invalid_input": "Bitte prüfen Sie die Abrechnungsdaten für diese Zahlung.",
+    "unsupported_country": "Für dieses Land liegt keine Abrechnung vor.",
+    "unsupported_currency": "Diese Abrechnung erfasst die Zahlwährung nicht.",
+    "unsupported_frequency": "Diese Abrechnung erfasst die Zahlungsfrequenz nicht.",
+    "unsupported_employment": "Diese Abrechnung erfasst den Beschäftigungsstatus nicht.",
+    "unsupported_pay_composition": "Diese Abrechnung erfasst diese Kombination von Zahlungen nicht.",
+    "unsupported_deductions": "Diese Abrechnung erfasst diese Abzüge nicht.",
+    "unsupported_nic_category": "Diese Abrechnung erfasst die National-Insurance-Kategorie nicht.",
+    "unsupported_jurisdiction": "Diese Abrechnung erfasst diese Steuerzuständigkeit nicht.",
+    "unsupported_tax_code": "Diese Abrechnung erfasst diesen PAYE-Code nicht.",
+    "unsupported_tax_basis": "Diese Abrechnung erfasst diese Abzugsgrundlage nicht.",
+    "unsupported_pay_date": "Keine Abrechnungsregelung erfasst dieses Zahlungsdatum.",
+    "unsupported_week_53": "Diese Abrechnung erfasst Woche 53 nicht.",
+    "history_tax_year_mismatch": "Die Eröffnungssummen gehören zu einem anderen Steuerjahr.",
+    "invalid_history": "Bitte prüfen Sie das steuerpflichtige Arbeitsentgelt und die bereits gezahlte Steuer in den Eröffnungssummen.",
+    "amount_out_of_range": "Ein Betrag überschreitet den unterstützten Bereich.",
+    "missing_facts": "Bitte erfassen Sie die fehlenden Abrechnungsdaten, bevor Sie abrechnen.",
+    "unsupported_profile": "Die Abrechnungsdaten liegen außerhalb der Bedingungen, die von dieser Abrechnung erfasst werden. Bitte prüfen Sie das Länderformular.",
+    "invalid_policy_result": "Die Berechnung konnte die Summen der Gehaltsabrechnung nicht abgleichen. Bitte prüfen Sie die Beträge, bevor Sie diese verwenden.",
+    "unsupported_policy": "Für dieses Land liegt für das gewählte Zahlungsdatum keine Lohnberechnung vor.",
+    "unsupported_period": "Diese Berechnung erfasst den gewählten Abrechnungszeitraum nicht.",
+    "missing_details": "Bitte erfassen Sie die fehlenden Abrechnungsdaten, bevor Sie abrechnen.",
+    "unconfirmed_earnings": "Bitte bestätigen Sie, dass das Grundgehalt alle Bruttobargeldbezüge für diese Zahlung umfasst.",
+    "extra_fields": "Zusätzliche Lohnfelder erfordern eine gesonderte Richtlinie.",
+    "january_opening": "Die erste monatliche Zahlung im Januar muss über Null liegende Anfangsbestände für 2026 aufweisen.",
+    "lv_minimum": "Unter dem monatlichen Mindestbetrag. Die vierteljährlichen Mindestbeiträge sind zu prüfen.",
+    "lv_ceiling": "Die jährliche Obergrenze für Sozialbeiträge wurde überschritten.",
+    "lv_tax_book": "Für die Entlastung für Unterhaltsberechtigte ist ein eingereichter Steuerbeleg erforderlich.",
+    "lt_minimum": "Unter dem monatlichen Mindestbetrag. Der Sozialversicherungs-Mindestbeitrag ist zu prüfen.",
+    "lt_annual_band": "Die kumulierte Jahreslöhnung überschreitet die geprüfte Stufe 36 VDU.",
+    "pl_minimum": "Unter dem monatlichen Mindestentgelt für Vollzeitbeschäftigte. Die ermäßigten Krankenversicherungs- und Fondsvorschriften sind zu prüfen.",
+    "pl_fractional_pit": "Das anteilige Vorjahreseinkommen im Monat des Überschreitens der PIT-Schwelle ist zu prüfen.",
+    "invalid_object": "Bitte stellen Sie ein Lohnobjekt bereit.",
+    "central_country": "Das Land muss AT, CZ, DE oder SK sein.",
+    "at_november": "Die Lohnabrechnung der e-card-Serviceentgelt-November ist nicht Gegenstand dieser Richtlinie.",
+    "cz_january": "Der Januar erfordert eine vorherige Sozialversicherungs-Bezugsgröße von null.",
+    "hu_wage_floor": "Das Bruttogehalt liegt unter dem Mindestentgelt für Vollzeitbeschäftigte in dieser Position.",
+    "si_wage_floor": "Das Bruttogehalt liegt unter dem Mindestlohn für Vollzeitbeschäftigte im Jahr 2026.",
+    "si_minimum_base": "Für diese Zahlung sind Beiträge auf die Differenz bis zur minimalen Versicherungsbezugsgröße zu entrichten.",
+    "hr_wage_range": "Diese Richtlinie erfasst Gehälter vom Mindestentgelt für Vollzeitbeschäftigte bis zur monatlichen Obergrenze der Rentenversicherung.",
+    "ro_wage_floor": "Das Grundgehalt liegt unter dem allgemeinen Mindestentgelt für Vollzeitbeschäftigte im Abrechnungsmonat.",
+    "ro_exemption": "Diese Erklärung zum Mindestlohn und das Grundgeomet begründen keinen anerkannten Befreiungsfall.",
+    "ro_fractional_deduction": "Dieser gestaffelte Persönliche Abzug erfordert eine Rundungsregel für Bruchteile des Leu.",
+    "danube_country": "Nicht unterstütztes Abrechnungsland.",
+    "danube_pay_date": "Es wurde ein Zahlungsdatum im Jahr 2026 erwartet.",
+    "invalid_date": "Ungültiges Zahlungsdatum.",
+    "earnings_month": "Es wurde ein Verdienstsmonat im Jahr 2026 erwartet.",
+    "payment_month": "Unterstützt wird ausschließlich die Zahlung im Verdienstsmonat oder im Folgemonat.",
+    "dk_card_date": "Die dänische Steuerkarte ist am Zahlungstag nicht wirksam.",
+    "dk_secondary_allowance": "Eine Sekundärkarte hat keinen Freibetrag.",
+    "dk_pension_above_gross": "ATP und Pension übersteigen das Bruttoarbeitsentgelt.",
+    "fi_tyel_wage": "Das monatliche Arbeitsentgelt liegt unter dem versicherten TyEL-Bezugsrahmen.",
+    "fi_card_date": "Die finnische Lohnkarte ist am Zahlungstag nicht wirksam.",
+    "fi_prior_wages": "Die Lohnkarte übersteigt die Vorjahrsarbeitsentgelte des Arbeitgebers.",
+    "fi_annual_wages": "Die jährlichen Arbeitgeberarbeitsentgelte haben EUR 1.500 noch nicht überschritten.",
+    "fi_premiums": "Positive Arbeitgeber-Beiträge für TyEL und Unfallversicherung sind erforderlich.",
+    "fi_tax_card_rates": "Die ordentliche Karte erfordert einen Steuersatz von mindestens ebenso viel wie der Grundsteuersatz.",
+    "ie_rpn_date": "Die Revenue Payroll Notification ist nicht wirksam.",
+    "ie_week_53": "Woche 53 erfordert eine gesonderte Abrechnungsrichtlinie.",
+    "ie_class_a_threshold": "Das Bruttoentgelt liegt unter der ordentlichen Wochenfreigrenze der Klasse A.",
+    "ie_usc_cutoffs": "Die RPN-USC-Grenzwerte müssen nicht abnehmen.",
+    "ie_refund": "Diese Zahlung erfordert eine kumulative Erstattung.",
+    "negative_net": "Die Abzüge übersteigen das verfügbare Bargeldgehalt.",
+    "se_whole_amounts": "Diese Richtlinie erfordert vollständige SEK-Gehalts- und Beitragsbasen (ohne Nachkommastellen).",
+    "se_table_range": "Der Anwendungsbereich der Festbetrag-Steuertabelle liegt bei SEK 1.000–80.000 monatlich.",
+    "se_table_row": "Für dieses Gehalt ist kein Tabelleneintrag für 2026 vorhanden.",
+    "gr_wage_range": "Das erfasste Monatsgehalt beginnt bei EUR 1.300 und endet bei der Versicherungsobergrenze für 2026.",
+    "gr_apd_rounding": "Die APD-Beitragsberechnung erfordert Rundung auf Sub-Cent-Ebene.",
+    "gr_zero_rate_band": "Sowohl die Annualisierung mit 14 Zahlungen als auch die Hochrechnung des taxable pay für das gesamte Jahr müssen in die EUR-20.000-Steuersätze-Bänder (zero-rate bands) passen.",
+    "it_weekly_hours": "Die Stunden decken nicht vier Wochen zum angegebenen wöchentlichen Mindestwert ab.",
+    "it_hourly_gross": "Diese Richtlinie erfordert mindestens EUR 15 pro Stunde und ein Bruttogehalt, das dem regulären Stundenlohn mal den bezahlten Stunden entspricht.",
+    "pt_dependants": "Unterhaltspflichtige behinderte Angehörige dürfen die Gesamtzahl der Angehörigen nicht überschreiten.",
+    "pt_wage_floor": "Das Gehalt für einen vollen Monat liegt unter dem Festland-Minimum von EUR 920 für 2026.",
+    "pt_premium": "Bitte geben Sie den positiven Versicherungsbeitrag des Arbeitgebers ein, der dieser Vergütung zugeordnet ist.",
+    "pt_rounding": "Die Sozialversicherung erfordert Abrechnungsrundung auf Sub-Cent-Ebene für diese Basis.",
+    "es_wage_range": "Der geprüfte monatliche Bruttolohnbereich liegt zwischen EUR 3.000 und 5.101,20.",
+    "es_contribution_rounding": "Eine Versicherungs-komponente erfordert Abrechnungsrundung auf Sub-Cent-Ebene.",
+    "negative_net_review": "Die Abzüge übersteigen das Bruttogehalt; eine gesonderte Lohnabrechnungs-Entscheidung ist erforderlich.",
+    "bg_wage_floor": "Unter dem monatlichen Mindestlohn für Vollzeit von EUR 620,20 für 2026.",
+    "bg_rounding": "Bulgarische Sozialversicherungsfonds weichen einen Cent ab zwischen gruppenweiser und einzeln aufgeschlüsselter Rundung.",
+    "cy_whole_amounts": "Dieses Festgehaltsprofil erfordert SIS-Einkommen in vollen Euro-Beträgen.",
+    "same_earnings_month": "Zahlung und vollständiger Verdienstszeitraum müssen im selben Kalendermonat 2026 liegen.",
+    "positive_gross": "Ein positives Bruttobargehalt ist erforderlich.",
+    "mt_birth_date": "Unterstützt werden ausschließlich Arbeitnehmer, die ab 1962 geboren sind und im gesamten Abrechnungsmonat mindestens 18 Jahre alt sind.",
+    "mt_basic_wage": "Der wöchentliche Grundlohn muss mindestens EUR 0,10 betragen und mit dem monatlichen Bruttoeinkommen übereinstimmen.",
+    "mt_opening": "Die vorherigen Hauptarbeitslöhne und der Quellensteuerabzug in vollen Euro müssen mit dem monatlichen kumulierten FSS-Profil übereinstimmen.",
+    "mt_class_b": "Klasse-B-Arbeitslöhne erfordern eine Wahl zwischen Standard- und anteiliger Berechnung. Andere Arbeitslöhne erfordern die Angabe „Nicht zutreffend“.",
+    "mt_rounding": "Die FSS-Rundung auf volle Euro würde das 50%-Bargeldlimit überschreiten.",
+    "be_quarter": "Die BE-Beitragscodes des Arbeitgebers sind ausschließlich für 2026 Q1 verifiziert.",
+    "be_wage_range": "BE unterstützt reguläre monatliche Arbeitslöhne von EUR 6.500–8.000.",
+    "fr_wage_range": "FR unterstützt vollständige monatliche Arbeitslöhne von EUR 6.500–10.000 oberhalb der RGDU-Grenze.",
+    "fr_risk_rate": "Ein Beitragssatz für die Berufsgenossenschaft ist erforderlich.",
+    "lu_wage_range": "LU unterstützt EUR 6.667–10.000 monatlich außerhalb des Gehalts-Guthabenbereichs.",
+    "lu_semi_net": "Der monatliche LU-Semi-Netto-Arbeitslohn liegt außerhalb der verifizierten Abzugszeilen.",
+    "lu_table_row": "Keine verifizierte Zeile in der luxemburgischen Gehaltstabelle vorhanden.",
+    "nl_wage_range": "NL unterstützt monatliche steuerpflichtige und versicherungspflichtige Arbeitslöhne von EUR 2.400–6.500.",
+    "nl_table_row": "Keine verifizierte Zeile in der niederländischen Tabelle für monatliche Bruttoarbeitslöhne vorhanden.",
+    "withholding_above_wage": "Der Quellensteuerabzug überschreitet den Barlohn.",
+    "positive_euro": "Bitte geben Sie einen positiven Euro-Betrag mit Cent-Genauigkeit ein.",
+    "positive_units": "Bitte geben Sie einen positiven Betrag in vollen Einheiten ein."
+  }
+}
