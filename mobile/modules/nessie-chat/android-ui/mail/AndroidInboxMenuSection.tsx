@@ -4,7 +4,8 @@ import { ActivityIndicator, FlatList, Pressable, RefreshControl, StyleSheet, Tex
 import { label, number, record, records, string as text, type ChatRecord } from '../conversation-model'
 import type { ChatSession } from '../session'
 import { colors, workspaceDivider, WorkspaceIconButton, WorkspaceStatus } from '../WorkspacePrimitives'
-import { byId, urlId, type Directory } from '../workspace-data'
+import { ChannelRowAvatar } from '../ChatAvatar'
+import { byId, roomAgent, roomPerson, urlId, type Directory } from '../workspace-data'
 import { hapticLight } from './mailAttachmentBridge'
 import { buildMailAccountPath, buildMailAccountSettingsPath, stripAddressQuery } from './mailRoutes'
 import { mailText } from './mailStrings'
@@ -50,7 +51,7 @@ type MenuRowItem =
       kind: 'row'; id: string; depth: number; title: string; subtitle?: string; glyph?: string
       icon?: IconName; unread?: number; selected?: boolean; personal?: boolean; warning?: string
       expanded?: boolean; onToggle?: () => void; onPress: () => void; onMarkRead?: () => void
-      onReconnect?: () => void
+      channel?: ChatRecord; onReconnect?: () => void
     }
   | { kind: 'note'; id: string; depth: number; title: string }
 
@@ -161,7 +162,7 @@ export function AndroidChannelsInboxMenu({
         if (accExpanded) {
           const folders = foldersByAccount[key] ?? []
           if (loadingFolders[key] && !folders.length) {
-            items.push({ kind: 'note', id: `mail:${key}:loading`, depth: 2, title: '…' })
+            items.push({ kind: 'note', id: `mail:${key}:loading`, depth: 2, title: 'â€¦' })
           } else {
             for (const folder of folders.filter(f => f.selectable)) {
               const folderPath = buildMailAccountPath(acc.source, acc.id, folder.id)
@@ -329,7 +330,7 @@ export function AndroidChannelsInboxMenu({
             const locked = ch.visibility === 'protected' || ch.visibility === 'private'
             items.push({
               kind: 'row', id: `dir:ch:${cid}`, depth: 2, title: label(ch),
-              icon: locked ? 'lock-outline' : 'tag', unread: number(ch.unreadCount),
+              channel: locked ? undefined : ch, icon: locked ? 'lock-outline' : 'tag', unread: number(ch.unreadCount),
               selected: currentPath === `/channels/${cid}`,
               onPress: () => onNavigate('/channels/' + urlId(cid)),
             })
@@ -352,7 +353,7 @@ export function AndroidChannelsInboxMenu({
         const locked = ch.visibility === 'protected' || ch.visibility === 'private'
         items.push({
           kind: 'row', id: `shared:${cid}`, depth: 1, title: label(ch),
-          icon: locked ? 'lock-outline' : 'tag', unread: number(ch.unreadCount),
+          channel: locked ? undefined : ch, icon: locked ? 'lock-outline' : 'tag', unread: number(ch.unreadCount),
           selected: currentPath === `/channels/${cid}`,
           onPress: () => onNavigate('/channels/' + urlId(cid)),
         })
@@ -373,7 +374,7 @@ export function AndroidChannelsInboxMenu({
       if (byId(assistantCh)) {
         items.push({
           kind: 'row', id: `dm:${byId(assistantCh)}`, depth: 1, title: t('Personal Assistant'),
-          icon: 'bolt', unread: number(assistantCh.unreadCount),
+          channel: assistantCh, icon: 'bolt', unread: number(assistantCh.unreadCount),
           selected: currentPath === `/channels/${byId(assistantCh)}`,
           onPress: () => onNavigate('/channels/' + urlId(byId(assistantCh))),
         })
@@ -382,7 +383,7 @@ export function AndroidChannelsInboxMenu({
         const cid = byId(ch)
         items.push({
           kind: 'row', id: `dm:${cid}`, depth: 1, title: label(ch),
-          icon: ch.isGroupDm ? 'group' : 'person-outline', unread: number(ch.unreadCount),
+          channel: ch, icon: ch.isGroupDm ? 'group' : 'person-outline', unread: number(ch.unreadCount),
           selected: currentPath === `/channels/${cid}`,
           onPress: () => onNavigate('/channels/' + urlId(cid)),
         })
@@ -445,7 +446,9 @@ export function AndroidChannelsInboxMenu({
                 onLongPress={item.onMarkRead ? () => { hapticLight(); item.onMarkRead?.() } : undefined}
                 android_ripple={{ color: theme.controlPressed }} style={styles.rowPress}>
                 <View style={styles.leading}>
-                  {item.glyph ? <Text style={[styles.glyph, { color: theme.ink }]}>{item.glyph}</Text>
+                  {item.channel ? <ChannelRowAvatar api={api} palette={palette} channel={item.channel} size={24}
+                    agent={roomAgent(directory, item.channel)} person={roomPerson(directory, item.channel)} />
+                    : item.glyph ? <Text style={[styles.glyph, { color: theme.ink }]}>{item.glyph}</Text>
                     : item.icon ? <MaterialIcons name={item.icon} size={18}
                       color={item.selected ? theme.ink : theme.muted} /> : null}
                 </View>

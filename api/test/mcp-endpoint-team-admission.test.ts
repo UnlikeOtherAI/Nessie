@@ -66,6 +66,7 @@ const fixture = async (multipleTeams = false, avatarGrant = false) => {
     agentAccessCredentialTeam: { findMany: async () => multipleTeams
       ? [{ projectId: PROJECT, teamId: OTHER, uoaIdentity: identityFor(OTHER) }] : [] },
     scopedSetting: { findMany: async () => [] },
+    teamSectionRule: { findMany: async () => [] },
     organization: { findUnique: async () => ({ externalOrgId: 'uoa-org' }) },
     team: {
       findMany: async () => [{ id: HOME, name: 'Home' }, ...(multipleTeams ? [{ id: OTHER, name: 'Other' }] : [])],

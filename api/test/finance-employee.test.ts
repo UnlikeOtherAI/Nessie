@@ -251,7 +251,9 @@ test('payroll details and correction history require current employee proof or s
   const nextRequest = { ...request, key: randomUUID(), category: 'tax' }
   assert.equal((await post(own + '/requests', nextRequest)).statusCode, 200)
   const withdrawUrl = own + '/requests/' + worker.id + '/' + nextRequest.key + '/withdraw'
-  assert.equal((await post(withdrawUrl, {})).statusCode, 200)
+  assert.equal((await post(withdrawUrl, { employeeId: other.id })).statusCode, 400)
+  const withdrawn = await post(withdrawUrl, {})
+  assert.equal(withdrawn.statusCode, 200, withdrawn.body)
   assert.equal((await post(withdrawUrl, {})).statusCode, 200)
   assert.equal((await app.inject(own)).json().data.employments[0].requests[0].decision, 'withdrawn')
   await db.financePayslipVerification.update({ where: { sessionId }, data: { expiresAt: new Date(0) } })

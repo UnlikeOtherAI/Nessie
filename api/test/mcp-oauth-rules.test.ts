@@ -132,7 +132,7 @@ test('every MCP tool that only looks is declared a read', async () => {
   // Contact counts and signup form properties only read what the People list and form editor show.
   const readNamesWithoutReadSuffix = new Set([
     'nessie_clients_task_search', 'nessie_clients_task_people', 'nessie_clients_crm_profile_review',
-    'nessie_clients_contact_counts', 'nessie_newsletter_signup_form_properties',
+    'nessie_clients_contact_counts', 'nessie_newsletter_signup_form_properties', 'nessie_clients_conversation_proposal_review',
     'nessie_clients_outbox_summary', 'nessie_clients_email_media_check',
     'nessie_clients_website_chat_folder_candidates',
     'nessie_clients_sms_status', 'nessie_clients_sms_directory', 'nessie_clients_sms_team_numbers',
