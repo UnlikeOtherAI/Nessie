@@ -399,10 +399,15 @@
         "codingSessionsExecute": "Lancer et contrôler le travail de codage, demander des imports conservés et révoquer les autorisations d'import lorsque cela est autorisé. Le travail de codage peut modifier des fichiers ou exécuter des commandes. La lecture de l'historique requiert sa propre autorisation.",
         "financeRead": "Lire les enregistrements financiers, les rapports et les aperçus de conversion de devises de l’équipe sélectionnée dans le cadre de vos autorisations. Les coordonnées clients requièrent également la portée Lire les clients.",
         "financeWrite": "Préparer des enregistrements financiers et enregistrer les paramètres de reporting, les exports et les brouillons de factures. La révision des relevés bancaires CSV et la lecture des exports de rapports enregistrés requièrent les deux portées Finance. Une personne continue d’importer les relevés et d’approuver les actions financières.",
-        "mailRead": "Rechercher et lire le mail en direct dans les boîtes aux lettres que vous approuvez séparément."
+        "mailRead": "Recherchez et lisez des e-mails en direct dans les boîtes aux lettres que vous approuvez ou que le paramètre d'accès au compte rend disponibles."
       },
       "missingScope": "Un appel sans le périmètre dont il a besoin revient sous forme de résultat d’outil nommant le périmètre à demander, et non sous forme d’erreur de transport, afin que le modèle puisse signaler quelque chose d’utile au lieu de réessayer contre un mur.",
       "trackers": "Il n’existe pas de famille d’outils distincte pour les outils de suivi externes. Un tableau est un tableau, que ses tâches proviennent de Nessie ou soient reflétées depuis Linear, Jira, GitHub ou Trello ; un seul ensemble d’outils couvre donc les deux, et chaque tâche indique son origine. La différence porte sur l’écriture : un tableau reflété depuis une source en lecture seule refuse une écriture en toutes lettres, en indiquant à l’agent que l’autre système possède le ticket et qu’une nouvelle tentative ne servira à rien."
+    },
+    "inheritance": {
+      "heading": "Autoriser les applications associées à utiliser mes accès",
+      "body": "Activez cette option dans Vos réglages › Sécurité › Nessie MCP. Les applications associées par code d’appareil, aujourd’hui ou à l’avenir, peuvent utiliser vos autorisations en vigueur dans les équipes autorisées si les limites du jeton et de la ressource le permettent. Les applications OAuth restent soumises aux portées du jeton en cours et au point d’accès pour lequel il a été émis. Les applications associées à un point d’accès d’équipe précis conservent leurs autorisations initiales.",
+      "limits": "L'appartenance à l'équipe et l'accès à chaque ressource continuent de s'appliquer. Avec <code>mail_read</code>, les applications admissibles peuvent lire votre propre boîte aux lettres connectée ainsi que toute boîte aux lettres partagée que vous pouvez lire dans l'équipe autorisée. Désactivez le réglage ici pour rétablir les scopes et les sélections de boîtes aux lettres d'origine de chaque application, ou révoquez une application en particulier."
     },
     "publishing": {
       "heading": "Publier un document est une approbation, jamais un périmètre",

@@ -399,10 +399,15 @@
         "codingSessionsExecute": "Käivita ja juhi programmeerimistööd, taotle säilitatud impordte ja tühistada impordiõigused, kui see on lubatud. Programmeerimistöö võib muuta faile või käskida käske. Ajaloo lugemiseks on vaja eraldi load.",
         "financeRead": "Loe valitud meeskonna finantskandeid, aruandeid ja valuutateisenduse eelvaateid vastavalt sinu õigustele. Kliendi andmete lugemiseks on lisaks vaja luba „Loe kliente”.",
         "financeWrite": "Koonda finantskanded ning salvesta aruandlusseaded, eksportimised ja arveparandused. Panga CSV-failide läbivaatamine ja salvestatud aruandeeksportide lugemine nõuab mõlemat finantsulatust. Inimene impordib siiski väljavõtted heaks kiidab finantstegevused.",
-        "mailRead": "Otsi ja loe elivaid kirju postkastides, mille lubad eraldi."
+        "mailRead": "Otsi ja loe otsepostkiri postkastides, mille heaks kiidad või mille kontoseadistus muudab kättesaadavaks."
       },
       "missingScope": "Kutse ilma vajaliku ulatuseta tuleb tagasi tööriista tulemusena, mis nimetab küsitava ulatuse, mitte transpordivigana, nii et mudel saab teatada kasulikku asja, selle asemel et uuesti proovides seina vastu joosta.",
       "trackers": "Väliste jälgijate jaoks ei ole eraldi tööriistade perekonda. Tahvel on tahvel, olenemata sellest, kas tema ülesanded pärinevad Nessiest või on peegeldatud Linearist, Jirast, GitHubist või Trellost, nii et üks tööriistakomplekt katab mõlemad ja iga ülesanne ütleb, millest see pärineb. Erinev on kirjutamine: ainult lugemiseks mõeldud allikast peegeldatud tahvel keeldub kirjutamisest sõnadega, öeldes agendile, et teine süsteem omab piletit ja uuesti proovimine ei aita."
+    },
+    "inheritance": {
+      "heading": "Seotud rakenduste juurdepääs (Let paired apps use my access)",
+      "body": "Lülita see sisse asukohas Teie seaded ‹ Turvalisus ‹ Nessie MCP. Olemasolevad ja tulevikus seadmetega paaritatud rakendused, millel pole tokeni- ega ressursipiiranguid, saavad kasutada praeguseid õigusi meeskondades, mida neil on lubatud jõuda. OAuth-rakendused säilitavad oma praeguse tokeni kohaldamisalad ja endpointi, mille jaoks see väljastati. Konkreetse meeskonna endpointiga paaritatud rakendused säilitavad oma algsed õigused.",
+      "limits": "Meeskonna liikmelisus ja juurdepääs igale ressursile kehtivad endiselt. Koos <code>mail_read</code>-ga saavad asjakohased rakendused lugeda Teie enda ühendatud postkasti ja mis tahes jagatud postkasti, mida saate loadud meeskonnas lugeda. Lülita see seade siin välja, et taastada iga rakenduse algsed kohaldamisalad ja postkasti valikud, või tühistata üksikisiku rakenduse load."
     },
     "publishing": {
       "heading": "Dokumendi avaldamine on kinnitus, mitte ulatus",

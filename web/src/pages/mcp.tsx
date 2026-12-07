@@ -229,6 +229,10 @@ export const McpPage = () => {
       <p>{inbound.scopes.missingScope}</p>
       <p>{inbound.scopes.trackers}</p>
 
+      <h3 id="paired-app-access">{inbound.inheritance.heading}</h3>
+      <p>{inbound.inheritance.body}</p>
+      <p><Rich text={inbound.inheritance.limits} /></p>
+
       <h3 id="publishing-approval">{inbound.publishing.heading}</h3>
       <p><Rich text={inbound.publishing.rule} /></p>
       <p><Rich text={inbound.publishing.approval} /></p>

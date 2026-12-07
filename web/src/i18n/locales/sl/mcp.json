@@ -399,10 +399,15 @@
         "codingSessionsExecute": "Začnite in vodite programsko delo, zahtevajte ohranjene uvoze in prekličite dovoljenja za uvoz tam, kjer je to dovoljeno. Programsko delo lahko spreminja datoteke ali izvaja ukaze. Za branje zgodovine je potrebno ločeno dovoljenje.",
         "financeRead": "Branje financek, poročil in predogledov pretvorbe valute izbrane ekipe v okviru vaših dovoljenj. Podrobnosti o strankah zahtevajo tudi Read Clients (Branje strank).",
         "financeWrite": "Priprava financek in shranjevanje nastavitev poročanja, izvozov ter osnutkov računov. Pregled bančnih CSV-ja in branje shranjenih izvozov poročil zahteva oba finance obsega. Oseba še vedno uvozi izpiske in odobri finančna dejanja.",
-        "mailRead": "Iščite in berite živo pošto v predalih, ki jih posebej odobrite."
+        "mailRead": "Iskanje in branje e-pošte v živo v poštnih predalih, ki jih odobrite ali ki jih omogoči nastavitev dostopa do računa."
       },
       "missingScope": "Klic brez obsega, ki ga potrebuje, se vrne kot rezultat orodja, ki imenuje obseg, ki ga je treba zahtevati, ne kot napaka prenosa, zato lahko model poroča o nečem uporabnem, namesto da bi se ponavljal ob zid.",
       "trackers": "Za zunanje sledilnike ni ločene družine orodij. Tabla je tabla, ne glede na to, ali njene naloge izvirajo v Nessie ali se zrcalijo iz Linearja, Jire, GitHuba ali Trella, zato en nabor orodij pokriva oboje, vsaka naloga pa pove, katera je. Razlika je pri pisanju: tabla, zrcaljena iz vira samo za branje, zavrne pisanje z besedami in agentu sporoči, da ima drugi sistem nalogo v lasti in da ponovni poskus ne bo pomagal."
+    },
+    "inheritance": {
+      "heading": "Dostop seznanjenih aplikacij (Let paired apps use my access)",
+      "body": "Omogočite to v Nastavitve › Varnost › Nessie MCP. Obstoječe in prihodnje aplikacije, uparjene z napravo in brez omejitev žetona ali virov, lahko uporabljajo vaše trenutne dovoljenja v ekipah, do katerih imajo odobren dostop. OAuth aplikacije obdržijo obsegе na svojem trenutnem žetonu in na končnem točku, za katerega je bil izdan. Aplikacije, uparjene s specifičnim končnim točkom ekipe, obdržijo svoje izvorne pooblastila.",
+      "limits": "Članstvo v ekipi in dostop do posameznega vira še vedno veljajo. Z <code>mail_read</code> lahko upravičene aplikacije berejo vaš lastni povezan poštni predal ter vsak skupni poštni predal, ki ga lahko berete v odobreni ekipi. Izklopite to nastavitev tukaj, da obnovite izvorne obsege in izbire poštnih predalov posamezne aplikacije, ali pa prekličete pooblastila posamezne aplikacije."
     },
     "publishing": {
       "heading": "Objava dokumenta je odobritev, nikoli obseg",

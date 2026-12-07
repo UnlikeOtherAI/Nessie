@@ -399,10 +399,15 @@
         "codingSessionsExecute": "Pradėti ir valdyti kodavimo darbą, paprašyti išlaikomo importo ir atšaukti importo leidimus, kur tai leidžiama. Kodavimo darbas gali keisti failus arba vykdyti komandas. Istorijai skaityti reikia atskiros leidimo.",
         "financeRead": "Skaityti pasirinktos komandos Finansų įrašus, ataskaitas ir valiutos konversijos peržiūras pagal jūsų teises. Kliento duomenims taip pat reikia Skaityti klientus.",
         "financeWrite": "Rengti Finansų įrašus ir išsaugoti ataskaitų nustatymus, eksportus bei sąskaitų faktūrų projektus. Banko CSV failų peržiūrai ir išsaugotų ataskaitų eksportų skaitymui reikia abiejų Finansų apimčių. Asmuo vis tiek importuoja išrašus ir patvirtina finansinius veiksmus.",
-        "mailRead": "Ieškoti ir skaityti gyvą paštą pašto dėžutėse, kurias patvirtinate atskirai."
+        "mailRead": "Ieškokite ir skaitykite gyvus laiškus pašto dėžutėse, kurias patvirtinate arba kurias prieinamas daryti paskyros prieigos nustatymas."
       },
       "missingScope": "Kvietimas be reikalingos apimties grįžta kaip įrankio rezultatas, kuriame nurodoma apimtis, kurios reikia paprašyti, o ne kaip transporto klaida, todėl modelis gali pateikti naudingą atsakymą, o ne kartoti į sieną.",
       "trackers": "Išorinių stebėjimo sistemų atskiros įrankių šeimos nėra. Lenta yra lenta, nesvarbu, ar jos užduotys kilo „Nessie“, ar atspindimos iš Linear, Jira, GitHub ar Trello, todėl vienas įrankių rinkinys apima abi, o kiekviena užduotis nurodo, iš kur ji. Skiriasi rašymas: lenta, atspindima iš tik skaitomo šaltinio, atmeta rašymą žodžiais, pasakydama agentui, kad užduotį valdo kita sistema ir bandyti dar kartą nepadės."
+    },
+    "inheritance": {
+      "heading": "Susietų programėlių prieiga (Let paired apps use my access)",
+      "body": "Įjunkite tai savo nustatymuose ‹ Saugumas › Nessie MCP. Dabartinės ir būsimos programos, suporuotos su įrenginiu, neturinčios žetonų ar išteklių apribojimų, gali naudoti jūsų dabartinius leidimus komandose, prie kurių jos yra įgaliota prisijungti. OAuth programos išlaiko savo dabartiniame žetone esančius apimtis ir galūnę (endpoint), kuriai jis buvo išduotas. Programos, suporuotos su konkrečios komandos galūne, išlaiko savo pradinius suteikimus.",
+      "limits": "Vis tiek taikoma komandos narystė ir prieiga prie kiekvieno išteklio. Su <code>mail_read</code> atitinkamos programos gali skaityti jūsų prisijungtą pašto dėžutę bei bet kurią bendrą pašto dėžutę, kurią galite skaityti įgaliotoje komandoje. Išjunkite šį nustatymą čia, kad atkurtumėte kiekvienos programos pradines apimtis ir pašto dėžučių parinktis, arba atšaukite pavienės programos leidimus."
     },
     "publishing": {
       "heading": "Dokumento paskelbimas yra patvirtinimas, niekada ne apimtis",

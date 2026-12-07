@@ -399,10 +399,15 @@
         "codingSessionsExecute": "Spouštět a řídit programátorskou práci, vyžádat si uchované importy a odebrat povolení k importu tam, kde je to povoleno. Programátorská práce může měnit soubory nebo spouštět příkazy. Čtení historie vyžaduje vlastní oprávnění.",
         "financeRead": "Číst zázmary, sestavy a náhledy měnových převodů v oddělení Finance vybraného týmu v rámci vašich oprávnění. Podrobnosti o klientech navíc vyžadují Číst klienty.",
         "financeWrite": "Připravovat finanční záznamy a ukládat nastavení sestav, exporty a koncepty faktur. Kontrola bankovních CSV a čtení uložených exportů vyžadují obě oprávnění pro Finance. Výpisy importuje a finanční kroky schvaluje člověk.",
-        "mailRead": "Vyhledávat a čítat živou poštu v schránkách, které separately schvalujete."
+        "mailRead": "Vyhledávejte a čtěte aktuální e-mail ve schránkách, které schválíte vy nebo které zpřístupní nastavení přístupu k účtu."
       },
       "missingScope": "Volání bez rozsahu, který potřebuje, se vrátí jako výsledek nástroje, který pojmenuje rozsah, o který je třeba požádat, a ne jako chyba přenosu, takže model může nahlásit něco užitečného místo opakování proti zdi.",
       "trackers": "Pro externí sledovače neexistuje samostatná rodina nástrojů. Nástěnka je nástěnka, ať její úkoly vznikly v Nessie, nebo se zrcadlí z Linearu, Jiry, GitHubu nebo Trella, takže jedna sada nástrojů pokrývá obojí a každý úkol říká, odkud pochází. Liší se zápis: nástěnka zrcadlená z read-only zdroje odmítne zápis slovy, které agentovi řeknou, že úkol vlastní jiný systém a opakování nepomůže."
+    },
+    "inheritance": {
+      "heading": "Povolit spárovaným aplikacím používat můj přístup",
+      "body": "Nastavení zapnete v části Vaše nastavení › Zabezpečení › Nessie MCP. Stávající i budoucí aplikace spárované kódem zařízení mohou využít vaše aktuální oprávnění v povolených týmech, pokud jejich token ani cílový prostředek tento přístup neomezuje. Pro aplikace OAuth platí rozsahy aktuálního tokenu a koncový bod, pro který byl vydán. Aplikacím spárovaným s konkrétním koncovým bodem týmu zůstávají původní oprávnění.",
+      "limits": "Nadále platí členství v týmu a oprávnění k jednotlivým prostředkům. S oprávněním <code>mail_read</code> mohou aplikace, na které se nastavení vztahuje, číst vaši připojenou schránku i sdílené schránky, které smíte číst v povoleném týmu. Vypnutím nastavení odeberete zděděný přístup. Přístup konkrétní aplikace můžete také odvolat."
     },
     "publishing": {
       "heading": "Zveřejnění dokumentu je schválení, nikdy rozsah",

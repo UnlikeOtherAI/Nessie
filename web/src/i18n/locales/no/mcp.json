@@ -399,10 +399,15 @@
         "codingSessionsExecute": "Start og kontroller kodingsarbeid, be om beholde importer og opphev importtilganger der dette er tillatt. Kodingsarbeid kan endre filer eller kjøre kommandoer. Lesing av historikk krever egen tilgang.",
         "financeRead": "Les teamets økonomiposter, rapporter og forhåndsvisninger av valutaomregning innenfor dine tillatelser. Kundedetaljer krever også Les kunder.",
         "financeWrite": "Forbered økonomiposter og lagre rapportinnstillinger, eksporter og utkast til fakturaer. Gjennomgang av bank-CSV-filer og lesing av lagrede rapporteksporter krever begge de to økonomiområdene. Et menneske importerer fortsatt utskrifter og godkjenner økonomiske handlinger.",
-        "mailRead": "Søk i og les sanntids e-post i postkassene du godkjenner separat."
+        "mailRead": "Søk og les e-post i sanntid i postbokser du godtar, eller som innstillingen for kontotilgang gjør tilgjengelig."
       },
       "missingScope": "Et kall uten omfanget det trenger, kommer tilbake som et verktøyresultat som navngir omfanget å be om, ikke som en transportfeil, slik at modellen kan rapportere noe nyttig i stedet for å prøve igjen mot en vegg.",
       "trackers": "Det finnes ingen egen familie av verktøy for eksterne sporingssystemer. En tavle er en tavle enten oppgavene har opphav i Nessie eller er speilet fra Linear, Jira, GitHub eller Trello, så ett verktøysett dekker begge, og hver oppgave sier hvilken den er. Det som skiller seg, er skriving: en tavle speilet fra en skrivebeskyttet kilde avviser en skriving med ord, og forteller agenten at det andre systemet eier saken, og at et nytt forsøk ikke hjelper."
+    },
+    "inheritance": {
+      "heading": "Tilgang for sammenkoblede apper (Let paired apps use my access)",
+      "body": "Slå dette på i Innstillingene dine ‹ Sikkerhet ‹ Nessie MCP. Eksisterende og fremtidige apper som er pari med enheten, uten token- eller ressursbegrensninger, kan bruke de nåværende tilgangene dine i de teamene du har tilgang til. OAuth-apper beholder omfangene på det nåværende tokenet og endepunktet det ble utstedt for. Apper som er pari med et bestemt team-endepunkt, beholder de opprinnelige tildelingene.",
+      "limits": "Medlemskap i teamet og tilgang til hver enkelt ressurs gjelder fortsatt. Med <code>mail_read</code> kan kvalifiserte apper lese postboksen din som du har koblet til, samt eventuelle delte postbokser du har lesetilgang til i det autoriserte teamet. Slå av innstillingen her for å gjenopprette hver apps opprinnelige omfang og postboksvalg, eller tilbakekall en enkelt app."
     },
     "publishing": {
       "heading": "Å publisere et dokument er en godkjenning, aldri et omfang",
