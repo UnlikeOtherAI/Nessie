@@ -5,8 +5,14 @@ permissions:
   actions: read
 
 on:
+  # Build-1's merge queue pushes the only branches that start this workflow:
+  # `queue/main` holds main plus the pull requests being verified together, and
+  # `queue/full` the same when main's tip has no verified run for a narrowed
+  # run to build on. Main moves to a candidate only after its run passed, so
+  # neither a push to a working branch nor the move itself starts a run.
+  # See docs/standards/forgejo.md → "The merge queue".
   push:
-    branches: ["**"]
+    branches: ["queue/**"]
   # Nightly, on main, with nothing replayed from a cache: every task and every
   # suite runs. A suite that reads a file its Turbo hash does not cover would
   # otherwise stay green on a replayed pass for as long as its own package is
@@ -14,15 +20,12 @@ on:
   schedule:
     - cron: "23 2 * * *"
 
-# On branches a new push supersedes the previous CI run, so cancel it. On main
-# every push must get its OWN completed run: with a shared main group, heavy
-# merge traffic cancelled main builds mid-flight (in-progress) or collapsed
-# them out of the queue, so main could go hours without a single finished test
-# run. Keying the main group by sha makes each merge's CI run independent —
-# nothing is ever cancelled on main.
+# One candidate is verified at a time: both queue branches share a group, so a
+# new candidate cancels the run of the one it replaces. The nightly run on main
+# keeps a group of its own and is never cancelled.
 concurrency:
-  group: ci-${{ github.ref == 'refs/heads/main' && github.sha || github.ref }}
-  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+  group: ci-${{ startsWith(github.ref, 'refs/heads/queue/') && 'queue' || github.sha }}
+  cancel-in-progress: ${{ startsWith(github.ref, 'refs/heads/queue/') }}
 
 # Lint and Type Check run alongside the other checks. They used to gate the
 # other six, which idled every runner for the 5m40s those two took and made a
@@ -52,6 +55,12 @@ env:
   # The nightly run executes everything; see `schedule` above.
   TURBO_FORCE: ${{ github.event_name == 'schedule' }}
   TURBO_TELEMETRY_DISABLED: 1
+  # A queue candidate is the commit main moves to. It saves all three images
+  # for the publisher and refreshes the shared caches, as a push to main did.
+  QUEUE: ${{ startsWith(github.ref, 'refs/heads/queue/') }}
+  # Compilers running at once. A cold Prisma-loading tsc peaks at 5.3 GB: one
+  # fits a 7.9 GB hosted runner, two fit a 16 GB build-1 slot.
+  COMPILERS: ${{ github.server_url == 'https://github.com' && 1 || 2 }}
 
 jobs:
   lint:
@@ -146,7 +155,7 @@ jobs:
       # prerequisites through its ^build edge before checking the API.
       - name: Build shared packages
         if: steps.scope.outputs.code == '1'
-        run: pnpm exec turbo run build --concurrency=1 --filter=@nessie/schemas --filter=@nessie/config --filter=@nessie/runtime
+        run: pnpm exec turbo run build --concurrency="$COMPILERS" --filter=@nessie/schemas --filter=@nessie/config --filter=@nessie/runtime
 
       # `typecheck` keeps its `dependsOn: ["^typecheck"]` edge in turbo.json.
       # Dropping it would let 32 tsc runs go parallel, but it also removes the
@@ -163,7 +172,7 @@ jobs:
           /usr/bin/time -v pnpm typecheck
         env:
           TURBO_SCOPE: ${{ steps.scope.outputs.turbo_scope }}
-          TURBO_CONCURRENCY: 1
+          TURBO_CONCURRENCY: ${{ env.COMPILERS }}
 
       - name: Report skip
         if: steps.scope.outputs.code != '1'
@@ -222,11 +231,20 @@ jobs:
       # a measurement. Never fails; with nothing to compare with, the size
       # check below applies the budget as it stands and says so.
       - name: Fetch main's admin size
-        if: steps.scope.outputs.code == '1' && github.ref != 'refs/heads/main'
+        if: steps.scope.outputs.code == '1' && github.ref != 'refs/heads/main' && env.QUEUE != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           ADMIN_SIZE_MERGE_BASE: ${{ steps.scope.outputs.base }}
         run: node scripts/admin-size-baseline.mjs "$RUNNER_TEMP/admin-size/main.json"
+
+      # A queue candidate is compared with the measurement the run on its base
+      # saved, when that run built the admin. Without one it only reports.
+      - name: Restore the base's admin size
+        if: steps.scope.outputs.code == '1' && env.QUEUE == 'true' && steps.scope.outputs.base != ''
+        uses: actions/cache/restore@v4
+        with:
+          path: .turbo/admin-size
+          key: admin-size-${{ steps.scope.outputs.base }}
 
       # Still the lint-gated root build, per AGENTS.md — the gate is inside
       # `pnpm build` and must not be swapped for a raw turbo invocation.
@@ -239,7 +257,7 @@ jobs:
           /usr/bin/time -v pnpm build
         env:
           TURBO_SCOPE: ${{ steps.scope.outputs.turbo_scope }}
-          TURBO_CONCURRENCY: 1
+          TURBO_CONCURRENCY: ${{ env.COMPILERS }}
           # The address the hosted admin image bakes in (the `images` matrix
           # below), so this check measures the files that image ships.
           VITE_API_BASE_URL: https://api.nessie.works
@@ -256,13 +274,29 @@ jobs:
         id: admin-size
         if: steps.scope.outputs.code == '1' && hashFiles('admin/dist/index.html') != ''
         run: |
-          if [ "$GITHUB_REF" = "refs/heads/main" ]; then
+          if [ "$QUEUE" = true ] && [ -f .turbo/admin-size/bundle-size.json ]; then
+            mkdir -p "$RUNNER_TEMP/admin-size"
+            mv .turbo/admin-size/bundle-size.json "$RUNNER_TEMP/admin-size/main.json"
+            node admin/scripts/check-bundle-budget.mjs admin/dist --enforce \
+              --baseline "$RUNNER_TEMP/admin-size/main.json" --out .turbo/admin-size/bundle-size.json
+          elif [ "$QUEUE" = true ]; then
+            node admin/scripts/check-bundle-budget.mjs admin/dist --report \
+              --out .turbo/admin-size/bundle-size.json
+          elif [ "$GITHUB_REF" = "refs/heads/main" ]; then
             node admin/scripts/check-bundle-budget.mjs admin/dist --report \
               --out "$RUNNER_TEMP/admin-size/bundle-size.json"
           else
             node admin/scripts/check-bundle-budget.mjs admin/dist --enforce \
               --baseline "$RUNNER_TEMP/admin-size/main.json" --out "$RUNNER_TEMP/admin-size/bundle-size.json"
           fi
+
+      # What the candidate built on this commit is compared with.
+      - name: Save this commit's admin size
+        if: env.QUEUE == 'true' && steps.admin-size.outcome == 'success'
+        uses: actions/cache/save@v4
+        with:
+          path: .turbo/admin-size
+          key: admin-size-${{ github.sha }}
 
       # What branches are compared with (scripts/admin-size-baseline.mjs).
       - name: Save main's admin size
@@ -331,6 +365,8 @@ jobs:
   # Image legs build only changed inputs. Main re-saves unchanged verified
   # images with current revision metadata so Deploy still has all three artifacts.
   # Only main refreshes the image cache; branch builds cannot evict it.
+  # A merge queue candidate builds all three, because its run is the one the
+  # publisher ships from: an unchanged image comes out of the layer cache.
   #
   # Branch runs save changed images for a day at most — the hourly purge
   # (purge-artifacts.yml) deletes them after two hours unless main holds their
@@ -397,17 +433,17 @@ jobs:
         id: turbo
         if: >-
           matrix.name == 'app' && github.event_name != 'schedule'
-          && (steps.scope.outputs[format('image_{0}', matrix.name)] == '1' || steps.reuse.outputs.reused == 'false')
+          && (env.QUEUE == 'true' || steps.scope.outputs[format('image_{0}', matrix.name)] == '1' || steps.reuse.outputs.reused == 'false')
         uses: rharkor/caching-for-turbo@2238fae6eb9a9936f92356f54cb3660200d105e7 # v2.5.1
 
       - name: Set up Buildx
-        if: (steps.scope.outputs[format('image_{0}', matrix.name)] == '1' || steps.reuse.outputs.reused == 'false')
+        if: (env.QUEUE == 'true' || steps.scope.outputs[format('image_{0}', matrix.name)] == '1' || steps.reuse.outputs.reused == 'false')
         uses: docker/setup-buildx-action@v3
         with:
           driver-opts: network=host
 
       - name: Build ${{ matrix.name }} image
-        if: (steps.scope.outputs[format('image_{0}', matrix.name)] == '1' || steps.reuse.outputs.reused == 'false')
+        if: (env.QUEUE == 'true' || steps.scope.outputs[format('image_{0}', matrix.name)] == '1' || steps.reuse.outputs.reused == 'false')
         uses: docker/build-push-action@v6
         env:
           DOCKER_BUILD_RECORD_UPLOAD: false
@@ -432,10 +468,10 @@ jobs:
             "sentry_auth_token=${{ secrets.NESSIE_SENTRY_AUTH_TOKEN }}"
             ${{ steps.turbo.outcome == 'success' && format('turbo_token={0}', env.TURBO_TOKEN) || '' }}
           cache-from: type=gha,scope=${{ matrix.name }}
-          cache-to: ${{ github.ref == 'refs/heads/main' && format('type=gha,mode=max,scope={0}', matrix.name) || '' }}
+          cache-to: ${{ (github.ref == 'refs/heads/main' || env.QUEUE == 'true') && format('type=gha,mode=max,scope={0},ignore-error=true', matrix.name) || '' }}
 
       - name: Save production image for gated promotion
-        if: (steps.scope.outputs[format('image_{0}', matrix.name)] == '1' || steps.reuse.outputs.reused == 'false') || steps.reuse.outputs.reused == 'true'
+        if: (env.QUEUE == 'true' || steps.scope.outputs[format('image_{0}', matrix.name)] == '1' || steps.reuse.outputs.reused == 'false') || steps.reuse.outputs.reused == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: production-image-${{ matrix.name }}
@@ -443,11 +479,11 @@ jobs:
           if-no-files-found: error
           overwrite: true
           compression-level: 1
-          retention-days: ${{ github.ref == 'refs/heads/main' && 3 || 1 }}
+          retention-days: ${{ (github.ref == 'refs/heads/main' || env.QUEUE == 'true') && 3 || 1 }}
 
       # The job still reports success, which is what a required check needs.
       - name: Report skip
-        if: github.ref != 'refs/heads/main' && steps.scope.outputs[format('image_{0}', matrix.name)] != '1'
+        if: github.ref != 'refs/heads/main' && env.QUEUE != 'true' && steps.scope.outputs[format('image_{0}', matrix.name)] != '1'
         run: echo "No production image input changed — ${{ matrix.name }} image not rebuilt."
 
   prepare-api-tests:
@@ -487,13 +523,13 @@ jobs:
           submodules: recursive
           persist-credentials: false
       - name: Pack main history for later pull requests
-        if: github.ref == 'refs/heads/main' && steps.history-cache.outputs.cache-hit != 'true'
+        if: (github.ref == 'refs/heads/main' || env.QUEUE == 'true') && steps.history-cache.outputs.cache-hit != 'true'
         run: |
           git update-ref refs/heads/api-cache-base "$GITHUB_SHA"
           git bundle create "$RUNNER_TEMP/main-new.bundle" refs/heads/api-cache-base
           mv "$RUNNER_TEMP/main-new.bundle" "$RUNNER_TEMP/main.bundle"
       - uses: actions/cache/save@v4
-        if: github.ref == 'refs/heads/main' && steps.history-cache.outputs.cache-hit != 'true'
+        if: (github.ref == 'refs/heads/main' || env.QUEUE == 'true') && steps.history-cache.outputs.cache-hit != 'true'
         with:
           path: ${{ runner.temp }}/main.bundle
           key: ${{ steps.history.outputs.key }}
@@ -533,13 +569,13 @@ jobs:
           path: .turbo/api-pass
           key: api-suite-v1-20-${{ steps.suite.outputs.key }}
           lookup-only: true
-      # One compiler at a time: a cold Prisma-loading tsc peaks at 5.3 GB on this
-      # 7.9 GB runner, and two together are killed (docs/standards/testing.md).
+      # A cold Prisma-loading tsc peaks at 5.3 GB, and two together are killed on
+      # a 7.9 GB hosted runner (docs/standards/testing.md): see COMPILERS above.
       - name: Build API test prerequisites
         if: steps.suite.outputs.key != '' && steps.passed.outputs.cache-hit != 'true'
         run: |
           pnpm --filter @nessie/api prisma:generate
-          pnpm exec turbo run build --filter='@nessie/api^...' --concurrency=1
+          pnpm exec turbo run build --filter='@nessie/api^...' --concurrency="$COMPILERS"
       - name: Pack this revision for the API shards
         id: archive
         if: steps.suite.outputs.key != '' && steps.passed.outputs.cache-hit != 'true'
@@ -780,8 +816,8 @@ jobs:
           node scripts/ci-tests.mjs
         env:
           TURBO_SCOPE: ${{ steps.scope.outputs.turbo_scope }}
-          # Prerequisite builds one compiler at a time; see Build API test prerequisites.
-          TURBO_CONCURRENCY: 1
+          # Prerequisite builds; see Build API test prerequisites.
+          TURBO_CONCURRENCY: ${{ env.COMPILERS }}
           CI_TEST_GROUP: ${{ matrix.group }}
           CI_TEST_SHARD: ${{ matrix.shard }}
           NODE_COMPILE_CACHE: ${{ runner.temp }}/node-compile-cache
@@ -1017,8 +1053,8 @@ jobs:
         if: steps.scope.outputs.smoke == '1'
         run: pnpm exec turbo run build --filter=@nessie/worker...
         env:
-          # One compiler at a time; see Build API test prerequisites.
-          TURBO_CONCURRENCY: 1
+          # See Build API test prerequisites.
+          TURBO_CONCURRENCY: ${{ env.COMPILERS }}
 
       - name: Apply database migrations
         if: steps.scope.outputs.smoke == '1'
@@ -1109,8 +1145,8 @@ jobs:
         if: steps.scope.outputs.smoke == '1'
         run: pnpm exec turbo run build --filter=@nessie/api... --filter=@nessie/worker...
         env:
-          # One compiler at a time; see Build API test prerequisites.
-          TURBO_CONCURRENCY: 1
+          # See Build API test prerequisites.
+          TURBO_CONCURRENCY: ${{ env.COMPILERS }}
 
       - name: Apply database migrations
         if: steps.scope.outputs.smoke == '1'

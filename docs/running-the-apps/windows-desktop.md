@@ -216,9 +216,13 @@ It launches managed children from the packaged `nessie-executor.cjs` with no
 Node loader arguments, as an installed executor does. Source-mode runs retain
 the TypeScript entry and loader.
 
-Every branch also reports the **Windows Native** check, from the Desktop CI
-workflow (`.github/workflows/desktop-ci.yml`, beside Linux Desktop Bundle, so a
-desktop build never holds a server deploy). It runs only when
+The **Windows Native** check belongs to the Desktop CI workflow
+(`.github/workflows/desktop-ci.yml`, beside Linux Desktop Bundle, so a desktop
+build never holds a server deploy). On Forgejo the workflow is started by hand
+and the merge queue does not wait for it, because build-1 has no Windows runner
+([Forgejo](../standards/forgejo.md#what-a-candidate-runs)); check a native
+change through Bella on a Windows machine before its pull request is ready. It
+runs only when
 `desktop/`, `executor/`, or `assets/` changes (and reports an explicit skip
 otherwise), then tests every Windows Rust crate and the WiX installer authoring.
 Those failures block the affected pull request before a release build is

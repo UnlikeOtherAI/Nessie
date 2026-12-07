@@ -16,6 +16,8 @@
 // Main compares with a successful ancestor run of this workflow, never itself
 // or an unverified parent. Pending/failed changes stay in the diff. Nightly
 // audits retain full scope; shared workspace inputs widen the Turbo graph.
+// A merge queue candidate compares with main's tip, and runs in full when
+// that tip is unverified (docs/standards/forgejo.md).
 //
 // Outputs (also printed to stderr for local debugging):
 //   full          '1' when the Turbo graph cannot be narrowed; '' otherwise
@@ -236,6 +238,14 @@ function decide() {
   const ref = process.env.GITHUB_REF ?? '';
   if (process.env.GITHUB_EVENT_NAME === 'schedule') {
     return { full: true, reason: 'nightly audit — no scope or cache skips' };
+  }
+
+  // The merge queue verifies a candidate on `queue/main` against main's tip,
+  // which an earlier candidate's run already covered. When that tip has no
+  // verified run, it pushes the candidate to `queue/full` instead: a narrowed
+  // run would vouch for nothing outside its own diff.
+  if (ref.startsWith('refs/heads/queue/full')) {
+    return { full: true, reason: 'merge queue candidate on a main tip that has no verified run' };
   }
 
   const onMain = ref === 'refs/heads/main';

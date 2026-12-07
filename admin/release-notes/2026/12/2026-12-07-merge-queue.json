@@ -1,0 +1,5 @@
+{
+  "schema": 1,
+  "title": "Ready pull requests merge and deploy through a merge queue",
+  "changes": ["Build-1 checks ready pull requests together, moves main only to a commit that passed, and deploys the images that run built. Pushing a branch no longer starts CI."]
+}
