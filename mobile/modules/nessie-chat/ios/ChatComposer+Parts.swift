@@ -9,6 +9,7 @@ private enum ChatComposerTrigger {
 private struct ChatComposerSuggestion: Identifiable {
   let id: String
   let title: String
+  var identity: ChatIdentity? = nil
   let pick: () -> Void
 }
 
@@ -116,7 +117,15 @@ extension ChatComposerView {
     switch trigger {
     case .person(let prefix):
       return context.mentions.suggestions(for: prefix).prefix(8).map { person in
-        ChatComposerSuggestion(id: person.id, title: "@" + person.label) {
+        let record = context.mentions.entry(for: person)
+        let hidden = person.principalUserID.map { !$0.isEmpty && $0 != model.api.userID } ?? false
+        let identity: ChatIdentity = person.isAgent
+          ? .agent(record, name: person.label, viewerID: model.api.userID, withoutPortrait: hidden)
+          : ChatIdentity(
+            name: person.label, userID: person.id, uoaSub: record["uoaSub"].text,
+            attachment: record["avatarAttachmentId"].text,
+            remote: record["avatarUrl"].text.hasPrefix("https://") ? record["avatarUrl"].text : "")
+        return ChatComposerSuggestion(id: person.id, title: "@" + person.label, identity: identity) {
           // An assistant is listed by its role and written with its owner's name; the pick keeps who it is.
           replace(prefix, with: "@" + person.inserted)
           if person.isAgent { draft.agents[person.id] = person.inserted } else { draft.people[person.id] = person.label }
@@ -139,9 +148,16 @@ extension ChatComposerView {
     let items = suggestions
     if !items.isEmpty {
       ScrollView(.horizontal, showsIndicators: false) {
-        HStack {
+        HStack(spacing: 10) {
           ForEach(items) { item in
-            Button(item.title, action: item.pick).tint(palette.link).disabled(model.busy)
+            Button(action: item.pick) {
+              HStack(spacing: 6) {
+                if let identity = item.identity {
+                  ChatAuthorAvatar(api: model.api, identity: identity, size: 20)
+                }
+                Text(item.title)
+              }
+            }.tint(palette.link).disabled(model.busy)
           }
         }
       }
@@ -200,6 +216,7 @@ extension ChatComposerView {
         )
         .foregroundStyle(palette.text).tint(palette.link)
         .focused($composing).lineLimit(1...6).padding(.vertical, 6)
+        .frame(minHeight: 44).contentShape(Rectangle())
         .disabled(draft.locked || model.busy)
       }
       trailing

@@ -39,7 +39,7 @@ function observeDocument(schedule: () => void) {
     documentObserver.observe(document.body, { subtree: true, childList: true, attributes: true, characterData: true,
       attributeFilter: ['hidden', 'inert', 'aria-hidden', 'role', 'aria-modal', 'aria-expanded', 'aria-disabled', 'disabled',
         'open', 'popover', 'class', 'style', 'data-menu-state', 'data-menu-expanded', 'data-nessie-private',
-        'data-nessie-site-agent-ignore', 'data-phone-navigation-layer', 'data-phone-navigation-phase'] })
+        'data-nessie-site-agent-ignore', 'data-phone-navigation-layer', 'data-phone-navigation-phase', 'data-loaded', 'src'] })
   }
   return () => {
     observers.delete(schedule)

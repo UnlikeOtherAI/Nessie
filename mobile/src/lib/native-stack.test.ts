@@ -143,7 +143,7 @@ test('the iPad\'s sections are the shell\'s tabs, with the section the page stan
   assert.deepEqual(sections.items.map(entry => entry.key), TABS.map(tab => tab.key))
   assert.equal(sections.items.find(entry => entry.key === 'projects')?.badge, 3)
   assert.equal(sections.items.find(entry => entry.key === 'channels')?.badge, 0)
-  assert.equal(sections.items.find(entry => entry.key === 'channels')?.symbol, 'message')
+  assert.equal(sections.items.find(entry => entry.key === 'channels')?.symbol, 'bubble.left')
   assert.deepEqual(sections.creation.map(entry => entry.id), ['message', 'channel', 'project', 'agent'])
   assert.equal(sections.creationLabel, 'Open creation menu')
   assert.deepEqual(

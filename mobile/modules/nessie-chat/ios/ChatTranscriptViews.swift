@@ -4,10 +4,12 @@ import SwiftUI
 struct ChatIdentity: Hashable {
   var name: String
   var userID = ""
+  var uoaSub = ""
   var agentID = ""
   var attachment = ""
   var remote = ""
   var background = ""
+  var glyph = ""
   var role = ""
   var webhook = false
   var channelIDs: [String] = []
@@ -16,24 +18,37 @@ struct ChatIdentity: Hashable {
   /// The relay holding the picture the profile service has, then the person's own upload.
   var paths: [String] {
     var result: [String] = []
-    if !userID.isEmpty { result.append("/api/users/" + userID + "/avatar") }
-    if !attachment.isEmpty { result.append("/api/attachments/" + attachment) }
+    if !userID.isEmpty, let encoded = userID.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) {
+      result.append("/api/users/" + encoded + "/avatar")
+    } else if !uoaSub.isEmpty, let encoded = uoaSub.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) {
+      result.append("/api/team/members/" + encoded + "/avatar")
+    }
+    if !attachment.isEmpty, let encoded = attachment.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) {
+      result.append("/api/attachments/" + encoded)
+    }
     return result
   }
 
   static func person(_ entry: ChatValue, fallbackName: String = "") -> Self {
     Self(
       name: entry["displayName"].text.isEmpty ? fallbackName : entry["displayName"].text,
-      userID: entry.id, attachment: entry["avatarAttachmentId"].text,
+      userID: entry.id, uoaSub: entry["uoaSub"].text, attachment: entry["avatarAttachmentId"].text,
       remote: entry["avatarUrl"].text.hasPrefix("https://") ? entry["avatarUrl"].text : "")
   }
 
-  static func agent(_ entry: ChatValue, name: String, withoutPortrait hidden: Bool = false) -> Self {
-    Self(
-      name: name, agentID: entry.id.isEmpty ? "agent" : entry.id,
-      attachment: hidden ? "" : entry["avatarAttachmentId"].text,
-      remote: hidden || !entry["avatarUrl"].text.hasPrefix("https://") ? "" : entry["avatarUrl"].text,
-      background: entry["avatarBackgroundColor"].text, role: entry["role"].text,
+  static func agent(
+    _ entry: ChatValue, name: String, viewerID: String? = nil, withoutPortrait hidden: Bool = false
+  ) -> Self {
+    let suppressed = ChatIdentityArt.hidesAgentPortrait(entry, viewerID: viewerID, explicit: hidden)
+    let id = entry.id.isEmpty ? "agent" : entry.id
+    let bg = entry["avatarBackgroundColor"].text
+    let resolvedBG = bg.isEmpty ? ChatIdentityArt.fallbackAgentBackground(id) : bg
+    let glyph = ChatIdentityArt.agentGlyph(role: entry["role"].text, emoji: entry["avatarEmoji"].text)
+    return Self(
+      name: name, agentID: id,
+      attachment: suppressed ? "" : entry["avatarAttachmentId"].text,
+      remote: suppressed || !entry["avatarUrl"].text.hasPrefix("https://") ? "" : entry["avatarUrl"].text,
+      background: resolvedBG, glyph: glyph, role: entry["role"].text,
       channelIDs: entry["channelIds"].items.map(\.text))
   }
 }
@@ -43,19 +58,16 @@ struct ChatAuthorAvatar: View {
   let api: ChatAPI
   let identity: ChatIdentity
   var size: CGFloat = 34
-  @State private var image: UIImage?
 
   var body: some View {
     ChatAvatar(
-      name: identity.name, photo: image == nil ? identity.remote : "",
-      glyph: identity.isAgent ? "⚡" : "", size: size,
+      name: identity.name, photo: ChatAvatarSpec(paths: identity.paths, remote: identity.remote).encoded ?? "",
+      glyph: identity.isAgent ? (identity.glyph.isEmpty ? "⚡" : identity.glyph) : "", size: size,
       background: identity.isAgent
         ? ChatPalette.css(identity.background, default: palette.controlSurface) : palette.controlSurface,
-      foreground: identity.isAgent && !identity.background.isEmpty ? nil : palette.text, image: image
+      foreground: identity.isAgent && !identity.background.isEmpty ? nil : palette.text
     )
-    .task(id: identity.paths.joined(separator: "|")) {
-      image = identity.paths.isEmpty ? nil : await ChatAvatarStore.shared.image(api, paths: identity.paths)
-    }
+    .environment(\.chatAPI, api)
   }
 }
 

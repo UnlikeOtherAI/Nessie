@@ -104,7 +104,7 @@
   },
   "watch": {
     "title": "Spremljajte delo",
-    "text": "Medtem ko agent dela, se na koncu pogovora prikaže oblaček z njegovim imenom in zadnjo mislijo. Kliknite nanj, da odprete potek razmišljanja: vsak korak, orodje in rezultat do zdaj. Stran agenta prikazuje isto pod <strong>Dejavnost</strong> → <strong>Trenutno</strong>.",
+    "text": "Medtem ko agent dela, se na koncu pogovora prikaže oblaček z njegovim imenom in zadnjo mislijo. Kliknite nanj, da odprete potek razmišljanja: vsak korak, orodje in rezultat do zdaj. Stran agenta prikazuje isto pod <strong>Dejavnost</strong> → <strong>Trenutno</strong>. Na telefonu ali tablici zaprite prikaz razmišljanja, da se vrnete na isto mesto v pogovoru.",
     "figureAlt": "Dva agenta pri delu: vsak oblaček prikazuje ime agenta, njegovo zadnjo misel ter gumba za začasno ustavitev in ustavitev",
     "figureCaption": "Oblaček delajočega agenta z gumboma za začasno ustavitev in ustavitev."
   },

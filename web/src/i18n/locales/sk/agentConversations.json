@@ -104,7 +104,7 @@
   },
   "watch": {
     "title": "Sledujte, ako pracuje",
-    "text": "Kým agent pracuje, na konci konverzácie sa zobrazuje bublina s jeho menom a jeho posledným krokom úvahy. Kliknutím ju otvoríte a uvidíte proces uvažovania: každý krok, nástroj a výsledok doteraz. Stránka agenta zobrazuje to isté v časti <strong>Aktivita</strong> → <strong>Práve teraz</strong>.",
+    "text": "Kým agent pracuje, na konci konverzácie sa zobrazuje bublina s jeho menom a jeho posledným krokom úvahy. Kliknutím ju otvoríte a uvidíte proces uvažovania: každý krok, nástroj a výsledok doteraz. Stránka agenta zobrazuje to isté v časti <strong>Aktivita</strong> → <strong>Práve teraz</strong>. Na telefóne alebo tablete zatvorte priebeh uvažovania a vrátite sa na rovnaké miesto v konverzácii.",
     "figureAlt": "Dvaja agenti pri práci: každá bublina ukazuje meno agenta, jeho posledný krok úvahy a tlačidlá pozastavenia a zastavenia",
     "figureCaption": "Bublina pracujúceho agenta s tlačidlami pozastaviť a zastaviť."
   },

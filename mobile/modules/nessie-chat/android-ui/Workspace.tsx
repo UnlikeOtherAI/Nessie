@@ -2,12 +2,13 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Alert, FlatList, RefreshControl, StyleSheet, Text, View } from 'react-native'
 
 import { ConversationSummaryBindings, type ConversationSummaryModel } from '../catalogue.generated'
+import { ChannelRowAvatar } from './ChatAvatar'
 import { AndroidConversation } from './Conversation'
 import { composerDraftKey, newMessageKey, readComposerDraft, useComposerDraft } from './ConversationDraft'
 import { chatText } from './strings'
 import {
-  byId, label, number, readDirectory, record, records, roomAgent, roomThreadPath, text, urlId, useWorkspaceFeed,
-  workspaceLocation,
+  byId, label, number, readDirectory, record, records, roomAgent, roomPerson, roomThreadPath, text, urlId,
+  useWorkspaceFeed, workspaceLocation,
   type ChatRecord, type Directory, type WorkspaceProps,
 } from './workspace-data'
 import { AndroidChannelDetails, AndroidInbox, ConversationAccessory } from './WorkspaceLists'
@@ -259,6 +260,8 @@ function WorkspaceDirectory(props: WorkspaceProps) {
       && <WorkspaceStatus palette={palette} empty={t('Conversation unavailable')} />}
     {directory && location.kind === 'channels' && <FlatList data={directory.channels} keyExtractor={byId}
       renderItem={({ item }) => <WorkspaceRow palette={palette} title={label(item)}
+        leading={<ChannelRowAvatar api={api} palette={palette} channel={item}
+          agent={roomAgent(directory, item)} person={roomPerson(directory, item)} />}
         onPress={() => action('navigate', '/channels/' + urlId(item.id))} />} />}
   </WorkspaceFrame>
 }

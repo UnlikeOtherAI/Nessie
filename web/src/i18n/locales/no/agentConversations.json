@@ -104,7 +104,7 @@
   },
   "watch": {
     "title": "Følg med mens den jobber",
-    "text": "Mens en agent jobber, viser en boble nederst i samtalen navnet og den siste tanken til agenten. Velg den for å åpne tankeprosessen: hvert steg, verktøy og resultat så langt. Agentens side viser det samme under <strong>Aktivitet</strong> → <strong>Akkurat nå</strong>.",
+    "text": "Mens en agent jobber, viser en boble nederst i samtalen navnet og den siste tanken til agenten. Velg den for å åpne tankeprosessen: hvert steg, verktøy og resultat så langt. Agentens side viser det samme under <strong>Aktivitet</strong> → <strong>Akkurat nå</strong>. Lukk visningen av tankegangen på telefonen eller nettbrettet for å komme tilbake til samme sted i samtalen.",
     "figureAlt": "To agenter som jobber: hver boble viser agentens navn, den siste tanken, og knapper for pause og stopp",
     "figureCaption": "Boblen til en agent som jobber, med pause og stopp."
   },

@@ -76,12 +76,12 @@ const base64FromBytes = (buffer: ArrayBuffer): string => {
 
 export const loadNativeAvatar = async (
   url: string,
-  options: { fetchImpl?: AvatarFetch; signal?: AbortSignal; purpose?: 'person' | 'mark' } = {},
+  options: { fetchImpl?: AvatarFetch; signal?: AbortSignal; purpose?: 'person' | 'team' | 'mark' } = {},
 ): Promise<AvatarImageSource> => {
   if (url.startsWith('data:')) {
     // Account pictures are authenticated UOA bytes relayed by the WebView.
     // They include JPEG, WebP and generated SVG, unlike uploaded theme marks.
-    if (options.purpose === 'person') {
+    if (options.purpose === 'person' || options.purpose === 'team') {
       const match = /^data:(image\/(?:png|jpeg|webp|svg\+xml))(?:;charset=utf-8)?;base64,([A-Za-z0-9+/]+={0,2})$/
         .exec(url)
       if (!match || match[2].length > MAX_ACCOUNT_PICTURE_BASE64) throw new Error('Invalid inline account picture')
@@ -92,7 +92,7 @@ export const loadNativeAvatar = async (
         if (!xml.trim()) throw new Error('Avatar SVG is empty')
         return { kind: 'svg', xml }
       }
-      return { kind: 'raster', uri: url, fit: 'cover' }
+      return { kind: 'raster', uri: url, fit: options.purpose === 'team' ? 'contain' : 'cover' }
     }
     const logo = CustomThemeLogoDataUriSchema.safeParse(url)
     if (!logo.success) throw new Error('Theme avatars require a bounded PNG data URI')

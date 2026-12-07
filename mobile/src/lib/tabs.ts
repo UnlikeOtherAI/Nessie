@@ -34,7 +34,7 @@ export const TABS: TabDef[] = [
     key: 'channels',
     title: 'Channels',
     path: '/channels',
-    sfSymbol: 'message',
+    sfSymbol: 'bubble.left',
     materialIcon: 'chat-bubble-outline',
   },
   {

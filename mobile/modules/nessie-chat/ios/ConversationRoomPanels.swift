@@ -132,6 +132,7 @@ struct ConversationAutomationsPanel: View {
 /// creating an agent stays on the web, where its identity, tools and setup are.
 struct ConversationAgentsPanel: View {
   @EnvironmentObject private var palette: ChatPalette
+  let api: ChatAPI
   let context: ConversationContext
   let navigate: (String) -> Void
 
@@ -148,8 +149,18 @@ struct ConversationAgentsPanel: View {
     List {
       ForEach(context.boundAgents, id: \.self) { agent in
         Button { navigate("/admin/agents/" + agent.id) } label: {
-          HStack {
-            Circle().fill(statusColor(agent)).frame(width: 10, height: 10).accessibilityHidden(true)
+          HStack(spacing: 10) {
+            ChatAuthorAvatar(
+              api: api,
+              identity: .agent(agent, name: agent["name"].text, viewerID: api.userID),
+              size: 32
+            )
+            .overlay(alignment: .bottomTrailing) {
+              Circle().fill(statusColor(agent)).frame(width: 10, height: 10)
+                .overlay(Circle().stroke(palette.surface, lineWidth: 1.5))
+                .offset(x: 2, y: 2)
+                .accessibilityHidden(true)
+            }
             VStack(alignment: .leading, spacing: 2) {
               Text(agent["name"].text).foregroundStyle(palette.text)
               if !agent["role"].text.isEmpty {

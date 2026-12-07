@@ -431,6 +431,7 @@ struct ChannelsHomeView: View {
 
   var body: some View {
     home
+      .environment(\.chatAPI, api)
       .background(NativeChatStatusInkObserver())
       .navigationTitle("")
       .navigationBarTitleDisplayMode(.inline)

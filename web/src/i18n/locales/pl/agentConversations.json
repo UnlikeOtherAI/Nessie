@@ -104,7 +104,7 @@
   },
   "watch": {
     "title": "Obserwuj pracę",
-    "text": "Gdy agent pracuje, na końcu rozmowy widać dymek z jego nazwą i ostatnią myślą. Kliknij go, aby otworzyć tok myślenia: każdy krok, narzędzie i wynik do tej pory. Strona agenta pokazuje to samo w sekcji <strong>Aktywność</strong> → <strong>Teraz</strong>.",
+    "text": "Gdy agent pracuje, na końcu rozmowy widać dymek z jego nazwą i ostatnią myślą. Kliknij go, aby otworzyć tok myślenia: każdy krok, narzędzie i wynik do tej pory. Strona agenta pokazuje to samo w sekcji <strong>Aktywność</strong> → <strong>Teraz</strong>. Na telefonie lub tablecie zamknij widok toku rozumowania, aby wrócić do tego samego miejsca w rozmowie.",
     "figureAlt": "Dwóch agentów przy pracy: każdy dymek pokazuje nazwę agenta, jego ostatnią myśl oraz przyciski wstrzymania i zatrzymania",
     "figureCaption": "Dymek pracującego agenta z przyciskami wstrzymania i zatrzymania."
   },

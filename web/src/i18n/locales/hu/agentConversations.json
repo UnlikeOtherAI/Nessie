@@ -104,7 +104,7 @@
   },
   "watch": {
     "title": "Figyelje a munkáját",
-    "text": "Miközben egy ügynök dolgozik, a beszélgetés végén egy buborék mutatja a nevét és a legutóbbi gondolatát. Kattintson rá a gondolatmenet megnyitásához: minden eddigi lépés, eszköz és eredmény látható. Az ügynök oldala ugyanezt mutatja az <strong>Aktivitás</strong> → <strong>Éppen most</strong> alatt.",
+    "text": "Miközben egy ügynök dolgozik, a beszélgetés végén egy buborék mutatja a nevét és a legutóbbi gondolatát. Kattintson rá a gondolatmenet megnyitásához: minden eddigi lépés, eszköz és eredmény látható. Az ügynök oldala ugyanezt mutatja az <strong>Aktivitás</strong> → <strong>Éppen most</strong> alatt. Telefonon vagy táblagépen zárja be a gondolatmenetet, és a beszélgetés ugyanazon pontjára tér vissza.",
     "figureAlt": "Két ügynök dolgozik: minden buborékban az ügynök neve, legutóbbi gondolata, valamint szüneteltető és leállító gomb látható",
     "figureCaption": "Egy dolgozó ügynök buboréka szüneteltetés és leállítás gombokkal."
   },

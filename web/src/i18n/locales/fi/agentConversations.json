@@ -104,7 +104,7 @@
   },
   "watch": {
     "title": "Seuraa sen työskentelyä",
-    "text": "Kun agentti työskentelee, keskustelun lopussa oleva kupla näyttää sen nimen ja viimeisimmän ajatuksen. Valitse se avataksesi ajatteluprosessin: kaikki vaiheet, työkalut ja tulokset tähän asti. Agentin sivulla sama näkyy kohdassa <strong>Toiminta</strong> → <strong>Juuri nyt</strong>.",
+    "text": "Kun agentti työskentelee, keskustelun lopussa oleva kupla näyttää sen nimen ja viimeisimmän ajatuksen. Valitse se avataksesi ajatteluprosessin: kaikki vaiheet, työkalut ja tulokset tähän asti. Agentin sivulla sama näkyy kohdassa <strong>Toiminta</strong> → <strong>Juuri nyt</strong>. Sulje puhelimella tai tabletilla ajatuskulun näkymä, niin palaat keskustelussa samaan kohtaan.",
     "figureAlt": "Kaksi agenttia työssä: jokainen kupla näyttää agentin nimen, viimeisimmän ajatuksen sekä keskeytys- ja pysäytyspainikkeet",
     "figureCaption": "Työskentelevän agentin kupla, jossa on keskeytys ja pysäytys."
   },

@@ -56,13 +56,14 @@ export function WorkspaceGroup({ palette, children }: { palette: Colors; childre
   return <View style={[styles.group, { backgroundColor: colors(palette).surface }]}>{children}</View>
 }
 
-export function WorkspaceRow({ palette, title, preview, accessory, onPress, bold, selected }: {
-  palette: Colors; title: string; preview?: string; accessory?: ReactNode; onPress: () => void
+export function WorkspaceRow({ palette, title, preview, leading, accessory, onPress, bold, selected }: {
+  palette: Colors; title: string; preview?: string; leading?: ReactNode; accessory?: ReactNode; onPress: () => void
   bold?: boolean; selected?: boolean
 }) {
   const theme = colors(palette)
   return <Pressable accessibilityRole="button" accessibilityState={{ selected }} onPress={onPress}
     android_ripple={{ color: theme.controlPressed }} style={[styles.row, workspaceDivider(palette)]}>
+    {leading}
     <View style={styles.fill}>
       <Text style={[styles.title, { color: theme.ink }, (bold || selected) && styles.bold]}
         numberOfLines={2}>{title}</Text>

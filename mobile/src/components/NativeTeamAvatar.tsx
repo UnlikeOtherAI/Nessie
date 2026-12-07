@@ -28,7 +28,7 @@ type NativeIdentityAvatarProps = {
    * ring.
    */
   shape?: 'tile' | 'circle'
-  purpose?: 'person' | 'mark'
+  purpose?: 'person' | 'team' | 'mark'
 }
 
 const FALLBACK: AvatarImageSource = { kind: 'fallback' }
@@ -39,7 +39,7 @@ const FALLBACK: AvatarImageSource = { kind: 'fallback' }
  * URL keeps the current picture on screen until the new one arrives, so it
  * never flashes back to initials — and a failed refresh keeps it too.
  */
-const useAvatarImageSource = (imageUrl: string | null, purpose: 'person' | 'mark'): AvatarImageSource => {
+const useAvatarImageSource = (imageUrl: string | null, purpose: 'person' | 'team' | 'mark'): AvatarImageSource => {
   const generation = useSyncExternalStore(
     subscribeNativeAvatarRefresh,
     nativeAvatarRefreshGeneration,
@@ -115,7 +115,7 @@ export const NativeIdentityAvatar = ({
           source={{ uri: source.uri }}
           style={StyleSheet.absoluteFillObject}
         />
-      ) : purpose === 'mark' ? (
+      ) : purpose !== 'person' ? (
         <MaterialIcons accessible={false} color={textColor} name="groups" size={Math.round(size * 0.62)} />
       ) : (
         <Text style={[styles.initial, { color: textColor }]}>
