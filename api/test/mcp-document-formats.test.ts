@@ -94,6 +94,7 @@ databaseTest('external MCP uploads ZIPs, transports opaque file versions and edi
     const memberBytes = Buffer.from([0, 128, 255, 10])
     archive.addFile('nested/data.bin', memberBytes)
     archive.addFile('nested/empty.dat', Buffer.alloc(0))
+    archive.addFile('nested/page.htm', Buffer.from('<h1>Before</h1>'))
     const archiveBytes = archive.toBuffer().toString('base64')
     const upload = { filename: 'Files.zip', contentBase64: archiveBytes }
     const schema = await call('nessie_tool_section_get', { tools: ['nessie_doc_file_create'] })
@@ -129,10 +130,20 @@ databaseTest('external MCP uploads ZIPs, transports opaque file versions and edi
     assert.equal(root?.title, 'Files')
     const nested = await prisma.knowledgePage.findFirstOrThrow({ where: { parentPageId: folderId, title: 'nested' } })
     const members = await prisma.knowledgePage.findMany({ where: { parentPageId: nested.id }, orderBy: { title: 'asc' } })
-    assert.deepEqual(members.map(page => page.title), ['data.bin', 'empty.dat'])
+    assert.deepEqual(members.map(page => page.title), ['data.bin', 'empty.dat', 'page.htm'])
     assert.equal((await call('nessie_doc_source_read', { pageId: members[0]!.id })).contentBase64,
       memberBytes.toString('base64'))
     assert.equal((await call('nessie_doc_source_read', { pageId: members[1]!.id })).sizeBytes, 0)
+    const archivePageId = members[2]!.id
+    const archiveHtml = await call('nessie_doc_source_read', { pageId: archivePageId, find: 'Before' })
+    assert.equal(archiveHtml.excerpt, '<h1>Before</h1>')
+    const archiveEdit = await call('nessie_doc_source_update', { pageId: archivePageId,
+      baseVersionId: archiveHtml.versionId, find: 'Before', replace: 'After' })
+    assert.equal(archiveEdit.persisted, true)
+    const editedArchiveHtml = await call('nessie_doc_source_read', { pageId: archivePageId })
+    assert.equal(editedArchiveHtml.mime, 'application/octet-stream')
+    assert.equal(Buffer.from(editedArchiveHtml.contentBase64 as string, 'base64').toString(), '<h1>After</h1>')
+    assert.match(String((await call('nessie_doc_source_read', { pageId: members[0]!.id, find: 'x' })).error), /UTF-8 HTML/)
     const source = await call('nessie_doc_source_read', { pageId: extracted.pageId })
     assert.equal(source.contentBase64, archiveBytes)
     assert.equal(source.mime, 'application/zip')

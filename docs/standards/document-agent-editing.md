@@ -23,7 +23,7 @@ Documents space. Supply the filename, MIME type and complete base64 content,
 and optionally a folder’s page id. The upload uses the same storage and access
 rules as the Documents uploader.
 
-For a small edit to a UTF-8 `text/html` file, call `nessie_doc_source_read` with
+For a small edit to a UTF-8 HTML file (including extracted `.htm` and `.html` files), call `nessie_doc_source_read` with
 `pageId` and literal `find` text. The response includes a short excerpt, the
 matched byte offset, whether the text occurs more than once, and `versionId`.
 Call `nessie_doc_source_update` with `pageId`, that version as `baseVersionId`,
