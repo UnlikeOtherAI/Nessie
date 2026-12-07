@@ -4,7 +4,7 @@ import {
   BackHandler, FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, Text, useWindowDimensions, View,
 } from 'react-native'
 import { AndroidConversation } from './Conversation'
-import { byId, label, string as text, urlId } from './conversation-model'
+import { byId, string as text, urlId } from './conversation-model'
 import { ChatForeground } from './foreground'
 import { hapticSelection } from './mail/mailAttachmentBridge'
 import { mailText } from './mail/mailStrings'

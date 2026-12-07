@@ -136,10 +136,6 @@ export function AndroidChatScreen(props: NativeChatViewProps) {
   useSyncExternalStore(subscribeChat, chatRevision)
   const keyboardOpen = useAndroidKeyboardOpen()
   const effectiveClearance = keyboardOpen ? 0 : Math.max(0, Number(palette.clearance) || 0)
-  const menuPalette = useMemo(
-    () => ({ ...palette, clearance: String(effectiveClearance) }),
-    [effectiveClearance, palette],
-  )
   const innerPalette = useMemo(() => ({ ...palette, clearance: '0' }), [palette])
   const api = getChatSession(owner)
   const entry = column || panel

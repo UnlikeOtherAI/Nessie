@@ -1,5 +1,5 @@
 import MaterialIcons from '@expo/vector-icons/MaterialIcons'
-import { useMemo, useRef, useState } from 'react'
+import { useCallback, useMemo, useRef, useState } from 'react'
 import { Animated, PanResponder, Pressable, StyleSheet, Text, View } from 'react-native'
 import { colors, workspaceDivider } from '../WorkspacePrimitives'
 import { hapticLight, hapticSelection } from './mailAttachmentBridge'
@@ -34,10 +34,10 @@ export function AndroidMailRow({
     .map(p => Array.from(p)[0] ?? '').join('').toUpperCase() || '?'
   const time = formatMailTimestamp(thread.receivedAt, palette.language)
 
-  const snapTo = (value: number) => {
+  const snapTo = useCallback((value: number) => {
     setActionsOpen(value < 0)
     Animated.spring(translateX, { toValue: value, useNativeDriver: true, friction: 9, tension: 80 }).start()
-  }
+  }, [translateX])
 
   const callbacks = useRef({
     selectionMode, archiveInsteadOfTrash, onToggleRead, onArchive, onTrash,
@@ -72,7 +72,7 @@ export function AndroidMailRow({
       snapTo(0)
     },
     onPanResponderTerminate: () => snapTo(0),
-  }), [translateX])
+  }), [snapTo, translateX])
 
   return (
     <View style={[styles.container, workspaceDivider(palette)]}>
