@@ -112,8 +112,13 @@ export function RunReview({ session, run, correct }: { session: PayrollSession;
         <p>{t(review.action === 'approve' ? 'confirmApprove' : 'confirmFinish')}</p>
         <button type="button" className="admin-button admin-button-secondary" onClick={() => setReview(null)}>{t('cancel')}</button>
       </CommandForm>)}
-    <TabBar ariaLabel={t('period')} items={reviewTabs.map(value => ({ value, label: t(value), count: value === 'changes' && run.differences.length ? run.differences.length : undefined }))} value={tab} onChange={select} />
-    {tab === 'changes' ? <RunDifferences run={run} /> : tab === 'history' ? (allowedCommands.includes('entry') ? <PayrollImportHistory runId={run.id} /> : <p>{t('denied')}</p>) : tab === 'totals' ? <RunTotals run={run} /> :
+    <TabBar ariaLabel={t('period')} items={reviewTabs.map(value => ({ value, label: t(value),
+      count: value === 'changes' && run.differences.length ? run.differences.length : undefined,
+    }))} value={tab} onChange={select} />
+    {tab === 'changes' && <RunDifferences run={run} />}
+    {tab === 'history' && (allowedCommands.includes('entry') ? <PayrollImportHistory runId={run.id} /> : <p>{t('denied')}</p>)}
+    {tab === 'totals' && <RunTotals run={run} />}
+    {tab === 'people' &&
     <DataTable expandable={false} label={t('peopleInRun')} rows={allRows} rowKey={p => p.id}
       onRowClick={p => { void open(route + '/people/' + encodeURIComponent(p.id)) }} columns={[
         { key: 'person', header: t('payNumber'), render: p => p.number },
