@@ -54,6 +54,8 @@ export type McpToolContext = {
   personDisplays?: LivePersonDisplayResolver
   adminOrigin?: string | null
   actorContext: AuthorizedActionContext
+  /** Account preference resolved by credential verification for this request. */
+  mcpAccessInheritanceEnabled?: boolean
   replaceTeamAvatar?: (image: import('../services/uoa-avatar.js').UoaAvatarUpload) =>
     ReturnType<typeof import('../services/mcp-agent/team-avatar.js').replaceAgentTeamAvatar>
   requestMetadata?: { ip: string; userAgent?: string }
