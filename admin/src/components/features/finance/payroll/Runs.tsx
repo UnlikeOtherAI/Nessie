@@ -6,6 +6,7 @@ import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { useTabParam } from '../../../../navigation/useTabParam'
 import { payrollPath, personPath, runPath, usePayrollRun } from '../../../../facades/finance-payroll/api'
 import { TabBar } from '../../../primitives/TabBar'
+import { Pill } from '../../../primitives/Pill'
 import { DataTable } from '../../../shared/DataTable'
 import { PayrollImportHistory } from '../../../../pages/finance-payroll/PayrollImportPage'
 import { PayrollTimeDoorway } from '../payroll-time/PayrollTimePage'
@@ -51,6 +52,7 @@ export function PayrollRuns({ session, adding }: { session: PayrollSession; addi
   const employerId = chosen ?? (employers.length === 1 ? employers[0]!.id : '')
   const employer = employers.find(e => e.id === employerId)
   const canAdd = allowedCommands.includes('period')
+  const singleEmployer = periods.length > 0 && employers.some(e => periods.every(p => p.employerId === e.id))
   const missing = employees.filter(p => !p.terms.length)
   const periodName = (p: PayrollPeriod) => [p.correctsPeriodId && t('correction'), date(p.startOn), '–', date(p.endOn)].filter(Boolean).join(' ')
   if (adding) return <PayrollPage title={t('startRun')} back={payrollPath}>
@@ -71,14 +73,15 @@ export function PayrollRuns({ session, adding }: { session: PayrollSession; addi
     {tab === 'attention' ? <DataTable label={t('attention')} expandable={false} rows={missing} rowKey={p => p.id}
       onRowClick={p => { void open(personPath(p.id)) }} columns={[
         { key: 'number', header: t('payNumber'), render: p => p.employeeNumber },
-        { key: 'needed', header: t('status'), render: () => t('needsTerms') },
+        { key: 'needed', header: t('status'), render: () => <Pill size="sm" tone="warning">{t('needsTerms')}</Pill> },
       ]} empty={<p>{t('noAttention')}</p>} />
-      : <DataTable label={t('runs')} expandable={false} rows={periods} rowKey={p => p.id}
+      : <DataTable label={t('runs')} expandable={false} stackBelowSm rows={periods} rowKey={p => p.id}
         onRowClick={p => { void open(runPath(p.id)) }} columns={[
-          { key: 'period', header: t('period'), render: periodName },
-          { key: 'employer', header: t('employer'), render: p => employers.find(e => e.id === p.employerId)?.legalName ?? '—' },
+          { key: 'period', header: t('period'), render: p => <span className="tabular-nums">{periodName(p)}</span> },
+          { key: 'pay', header: t('payOn'), render: p => <time className="tabular-nums" dateTime={p.payOn}>{date(p.payOn)}</time> },
           { key: 'state', header: t('status'), render: p => t(p.status) },
-          { key: 'pay', header: t('payOn'), render: p => date(p.payOn) },
+          ...(singleEmployer ? [] : [{ key: 'employer', header: t('employer'), render: (p: PayrollPeriod) =>
+            employers.find(e => e.id === p.employerId)?.legalName ?? '—' }]),
         ]} empty={<p>{t('noRuns')}</p>} />}
   </PayrollPage>
 }
@@ -109,6 +112,7 @@ export function RunReview({ session, run, correct }: { session: PayrollSession;
     .map(entry => ({ id: entry.employeeId, number: entry.employeeNumber, entry: undefined })) : []
   const allRows = [...rows, ...originalPeople, ...missing.map(p => ({ id: p.id,
     number: p.employeeNumber, entry: undefined }))]
+  const missingAmount = <><span aria-hidden="true">—</span><span className="sr-only">{t('unknown')}</span></>
   if (correct) return <PayrollPage back={route} title={t('correctRun')}>
     {correctable ? <CommandForm session={session} submit={t('createCorrection')} make={form => ({
       action: 'correct', periodId: run.id, version: run.version, reason: stringField(form, 'reason'),
@@ -146,9 +150,12 @@ export function RunReview({ session, run, correct }: { session: PayrollSession;
     <DataTable expandable={false} label={t('peopleInRun')} rows={allRows} rowKey={p => p.id}
       onRowClick={p => { void open(route + '/people/' + encodeURIComponent(p.id)) }} columns={[
         { key: 'person', header: t('payNumber'), render: p => p.number },
-        { key: 'gross', header: t('gross'), render: p => p.entry ? <Money amount={p.entry.gross} currency={run.currency} /> : t('unknown') },
-        { key: 'net', header: t('net'), render: p => p.entry ? <Money amount={p.entry.net} currency={run.currency} /> : t('unknown') },
-        { key: 'state', header: t('status'), render: p => t(!p.entry ? 'needsDetails' : p.entry.source.kind === 'calculated' ? 'calculated' : 'entered') },
+        { key: 'gross', align: 'right', header: t('gross'), render: p =>
+          p.entry ? <Money amount={p.entry.gross} currency={run.currency} /> : missingAmount },
+        { key: 'net', align: 'right', header: t('net'), render: p =>
+          p.entry ? <Money amount={p.entry.net} currency={run.currency} /> : missingAmount },
+        { key: 'state', header: t('status'), render: p => p.entry ? t(p.entry.source.kind === 'calculated' ? 'calculated' : 'entered')
+          : <Pill size="sm" tone="warning">{t('needsDetails')}</Pill> },
       ]} empty={<p>{t('noEntries')}</p>} />}
   </PayrollPage>
 }

@@ -5,6 +5,7 @@ import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { useTabParam } from '../../../../navigation/useTabParam'
 import { payrollPath, personPath } from '../../../../facades/finance-payroll/api'
 import { TabBar } from '../../../primitives/TabBar'
+import { Pill } from '../../../primitives/Pill'
 import { DataTable } from '../../../shared/DataTable'
 import { Section } from '../../../shared/PageBody'
 import { useFullTeamRoster } from '../../../../facades/users/team-members'
@@ -43,16 +44,20 @@ export function PayrollPeople({ session, person, adding = false }: { session: Pa
       <Field label={t('payNumber')}><input className={control} required maxLength={64} name="number" /></Field>
     </CommandForm> : <p>{t('denied')}</p>}
   </PayrollPage>
+  const people = session.home.employees.filter(p => p.employeeNumber.includes(search))
+  const singleEmployer = people.length > 0 && session.home.employers.some(e => people.every(p => p.employerId === e.id))
   if (!person) return <PayrollPage title={t('people')} back="/finance" actions={canAdd ? [{
     id: 'add', priority: 1, primary: true, label: t('addPerson'), onSelect: () => { void open(list + '/new') },
   }, { id: 'import', label: t('importPeople'), priority: 2, onSelect: () => { void open(list + '/import') } }] : []}>
     <Field label={t('searchNumber')}><input className={control} value={search}
       onChange={e => setSearch(e.target.value)} type="search" /></Field>
-    <DataTable label={t('people')} expandable={false} rows={session.home.employees.filter(p => p.employeeNumber.includes(search))}
+    <DataTable label={t('people')} expandable={false} rows={people}
       rowKey={p => p.id} onRowClick={p => { void open(personPath(p.id)) }} columns={[
         { key: 'number', header: t('payNumber'), render: p => p.employeeNumber },
-        { key: 'employer', header: t('employer'), render: p => session.home.employers.find(e => e.id === p.employerId)?.legalName ?? '—' },
-        { key: 'contract', header: t('contract'), render: p => p.terms[0]?.jobTitle ?? t('needsDetails') },
+        { key: 'contract', header: t('jobTitle'), render: p => p.terms[0]?.jobTitle ??
+          <Pill size="sm" tone="warning">{t('needsDetails')}</Pill> },
+        ...(singleEmployer ? [] : [{ key: 'employer', header: t('employer'), render: (p: Employee) =>
+          session.home.employers.find(e => e.id === p.employerId)?.legalName ?? '—' }]),
       ]} empty={<p>{t(search ? 'noMatches' : 'noPeople')}</p>} />
   </PayrollPage>
   const edit = session.home.allowedCommands.includes('terms')
@@ -67,7 +72,7 @@ export function PayrollPeople({ session, person, adding = false }: { session: Pa
           { key: 'from', header: t('from'), render: term => date(term.effectiveOn) },
           { key: 'job', header: t('jobTitle'), render: term => term.jobTitle },
           { key: 'department', header: t('department'), render: term => term.departmentName ?? t('unassigned') },
-          { key: 'amount', header: t('basePay'), render: term => <Money amount={term.basePay} currency={term.currency} /> },
+          { key: 'amount', align: 'right', header: t('basePay'), render: term => <Money amount={term.basePay} currency={term.currency} /> },
           { key: 'frequency', header: t('frequency'), render: term => t(term.frequency) },
           { key: 'country', header: t('country'), render: term => term.country },
         ]} empty={<p>{t('needsTerms')}</p>} />
