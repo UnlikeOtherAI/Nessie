@@ -53,7 +53,8 @@ function RequestReview({ row, canUse, refresh }: { row: Row; canUse: () => boole
       if (reason.trim()) void decide('declined')
     }}>
       <Field label={t('details.reason')}>
-        <Textarea value={reason} disabled={busy} required maxLength={500} onChange={event => setReason(event.currentTarget.value)} />
+        <Textarea value={reason} disabled={busy} required maxLength={500}
+          onChange={event => setReason(event.currentTarget.value)} />
       </Field>
       <div className="flex flex-wrap gap-2">
         <button disabled={!reason.trim() || busy} className={primary}>{t('details.decline')}</button>

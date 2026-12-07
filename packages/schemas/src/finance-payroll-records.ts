@@ -135,7 +135,8 @@ const requestText = z.string().trim().min(1).max(500).refine(
   value => /^[^\p{Cc}\p{Cf}\p{Zl}\p{Zp}]+$/u.test(value.replaceAll('\n', ' ')),
 )
 const detailRequest = z.object({
-  id, category: requestCategory, correction: requestText, effectiveOn: date.nullable(), declineReason: requestText.nullable(),
+  id, category: requestCategory, correction: requestText, effectiveOn: date.nullable(),
+  declineReason: requestText.nullable(),
   requestedAt: z.string().datetime(),
   resolvedAt: z.string().datetime().nullable(), decision: requestDecision.nullable(),
 }).strict()

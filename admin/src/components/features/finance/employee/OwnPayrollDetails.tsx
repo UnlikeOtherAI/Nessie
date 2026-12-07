@@ -57,7 +57,8 @@ function EmploymentDetails({ employment, canUse, refresh }: {
   const { t } = useTranslation('financePayroll')
   const date = useDateLabel()
   const { term, requests, employer, employeeNumber } = employment
-  const available = categories.filter(category => !requests.some(request => request.category === category && !request.decision))
+  const available = categories.filter(category =>
+    !requests.some(request => request.category === category && !request.decision))
   const [requesting, setRequesting] = useState(false)
   return <Section title={employer ?? t('personNumber', { number: employeeNumber })}
     actions={!requesting && available.length > 0 &&
@@ -85,7 +86,8 @@ function EmploymentDetails({ employment, canUse, refresh }: {
       canUse={canUse} refresh={refresh} close={() => setRequesting(false)} />}
     {requests.length > 0 && <Section title={t('details.requests')}>
       <DetailRequestTable rows={requests} review={requests.some(row => !row.decision) ? row => row.decision ? null :
-        <WithdrawRequest employeeId={employment.id} requestId={row.id} canUse={canUse} refresh={refresh} /> : undefined} />
+        <WithdrawRequest employeeId={employment.id} requestId={row.id}
+          canUse={canUse} refresh={refresh} /> : undefined} />
     </Section>}
   </Section>
 }
