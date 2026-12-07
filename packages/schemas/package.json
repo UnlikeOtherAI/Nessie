@@ -144,6 +144,10 @@
       "types": "./src/finance-cash-receipt-category.ts",
       "default": "./dist/finance-cash-receipt-category.js"
     },
+    "./finance-payroll-live": {
+      "types": "./src/finance-payroll-live.ts",
+      "default": "./dist/finance-payroll-live.js"
+    },
     "./finance-payroll": {
       "types": "./src/finance-payroll/index.ts",
       "default": "./dist/finance-payroll/index.js"

@@ -5,9 +5,11 @@ import { savePayroll } from '../services/finance-payroll/command.js'
 import { payrollAccess, payrollHome, payrollPeriod, readPayslip } from '../services/finance-payroll/read.js'
 import { readablePayslip } from '../services/finance-payroll/records.js'
 import { createFinanceNativeRouteBoundary, parseFinanceNativeTransport as parse } from './finance-native-boundary.js'
+import { registerPayrollCalculationRoutes } from './finance-payroll-calculation.js'
 import type { RouteDeps } from './types.js'
 
 export function registerPayrollRoutes(app: FastifyInstance, deps: RouteDeps) {
+  registerPayrollCalculationRoutes(app, deps)
   const run = createFinanceNativeRouteBoundary(deps)
   const base = '/api/finance/payroll'
   const empty = z.object({}).strict(), params = z.object({ id: z.string().uuid() }).strict()
