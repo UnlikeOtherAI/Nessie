@@ -20506,6 +20506,8 @@ model PayrollTerm {
   basePay     Decimal @map("base_pay") @db.Decimal(21,3)
   employee    PayrollEmployee @relation(fields: [bookId, employeeId], references: [bookId,id], onDelete: Restrict)
   entries     PayrollEntry[]
+  timeRates   PayrollTimeRate[]
+  days        PayrollTimeDay[]
   @@unique([bookId, employeeId, effectiveOn])
   @@unique([bookId, employeeId, id])
   @@map("payroll_terms")
@@ -20526,6 +20528,7 @@ model PayrollPeriod {
   original        PayrollPeriod? @relation("PayrollCorrections", fields: [bookId, correctsPeriodId], references: [bookId, id], onDelete: NoAction, onUpdate: NoAction)
   corrections     PayrollPeriod[] @relation("PayrollCorrections")
   entries         PayrollEntry[]
+  days            PayrollTimeDay[]
   @@unique([bookId, id])
   @@index([bookId, endOn])
   @@map("payroll_periods")
@@ -20580,4 +20583,33 @@ model PayrollCountryFact {
   employee      PayrollEmployee @relation(fields: [bookId, employeeId], references: [bookId, id], onDelete: Restrict)
   @@index([bookId, employeeId, country, policyVersion, fieldKey, effectiveFrom(sort: Desc), seq(sort: Desc)], map: "payroll_country_facts_latest")
   @@map("payroll_country_facts")
+}
+
+model PayrollTimeRate {
+  termId     String @id @map("term_id") @db.Uuid
+  bookId     String @map("book_id") @db.Uuid
+  employeeId String @map("employee_id") @db.Uuid
+  rates      Json
+  term       PayrollTerm @relation(fields: [bookId, employeeId, termId], references: [bookId, employeeId, id], onDelete: Restrict)
+  @@map("payroll_time_rates")
+}
+
+model PayrollTimeDay {
+  id         String @id @default(uuid()) @db.Uuid
+  bookId     String @map("book_id") @db.Uuid
+  periodId   String @map("period_id") @db.Uuid
+  employeeId String @map("employee_id") @db.Uuid
+  termId     String @map("term_id") @db.Uuid
+  workedOn   DateTime @map("worked_on") @db.Date
+  revision   Int
+  hours      Json
+  leave      Json?
+  state      String
+  actorId    String @map("actor_id") @db.Uuid
+  source     Json
+  changedAt  DateTime @default(now()) @map("changed_at")
+  period     PayrollPeriod @relation(fields: [bookId, periodId], references: [bookId,id], onDelete: Restrict)
+  term       PayrollTerm @relation(fields: [bookId,employeeId,termId], references: [bookId,employeeId,id], onDelete: Restrict)
+  @@unique([bookId, periodId, employeeId, workedOn, revision])
+  @@map("payroll_time_days")
 }

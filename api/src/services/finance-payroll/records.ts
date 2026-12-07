@@ -24,13 +24,13 @@ export const normalizePay = (currency: PayrollCurrency, amount: string) =>
   formatFinanceUnits(PAYROLL_PRECISION[currency], unitsOf(currency, amount))
 export function payrollAmounts(currency: PayrollCurrency, supplied: PayrollLine[], adjustment: boolean) {
   let earnings = 0n, deductions = 0n, liabilities = 0n
-  const lines = supplied.map(({ kind, label, amount }) => {
+  const lines = supplied.map(({ kind, label, amount, time }) => {
     const units = unitsOf(currency, amount)
     if (!adjustment && units < 0n && kind !== 'deduction') invalid()
     if (kind === 'earning') earnings += units
     else if (kind === 'deduction') deductions += units
     else liabilities += units
-    return { kind, label, amount: formatFinanceUnits(PAYROLL_PRECISION[currency], units) }
+    return { kind, label, ...(time && { time }), amount: formatFinanceUnits(PAYROLL_PRECISION[currency], units) }
   })
   if (!adjustment && deductions > earnings) invalid()
   return { lines, gross: formatFinanceUnits(PAYROLL_PRECISION[currency], earnings),
@@ -75,10 +75,10 @@ export function readablePayslip(slip: PayrollPayslip) {
     const lines = entry.lines.filter(line => line.kind === kind)
     if (lines.length) rows.push('', title, ...lines.map(line => line.label + '  ' + line.amount))
   }
+  const basis = entry.source.kind === 'calculated' ? 'Calculated under rules ' + entry.source.rulesVersion
+    : entry.source.kind === 'provider_import' ? 'Amounts from the payroll provider.' : 'Amounts entered by payroll staff.'
   rows.push('', 'Gross pay  ' + entry.gross, 'Net pay  ' + entry.net,
-    'Employer liabilities  ' + entry.employerLiability,
-    '', entry.source.kind === 'calculated' ?
-      'Calculated under rules ' + entry.source.rulesVersion : 'Amounts entered by payroll staff.',
+    'Employer liabilities  ' + entry.employerLiability, '', basis,
     'Source reference  ' + entry.sourceReference, '')
   return rows.join('\n')
 }

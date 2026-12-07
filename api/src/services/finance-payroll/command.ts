@@ -1,3 +1,4 @@
+import { checkPreparedTime } from '../payroll-time/preparation.js'
 import { Prisma, type PayrollPeriod, type PayrollTerm, type PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { PayrollEntryCommandSchema, PayrollEntrySchema, PayrollRequestSchema, type PayrollCommand,
@@ -10,7 +11,7 @@ import { conflict, digest, normalizePay, PayrollError, entryRecord, invalid, mis
 import { commandRules, payrollRules, wasPreparedBy } from './access.js'
 import { entryTerm, saveEntry } from './entries.js'
 
-async function apply(tx: Prisma.TransactionClient, bookId: string, actorId: string, command: PayrollCommand) {
+export async function applyPayrollCommand(tx: Prisma.TransactionClient, bookId: string, actorId: string, command: PayrollCommand) {
   if (command.action === 'employee') {
     return (await tx.payrollEmployee.create({ data: { bookId, employeeNumber: command.employeeNumber,
       uoaSubject: command.uoaSubject ?? null } })).id
@@ -49,13 +50,14 @@ async function apply(tx: Prisma.TransactionClient, bookId: string, actorId: stri
   const approving = command.action === 'approve'
   if (period.status !== (approving ? 'draft' : 'approved')) return conflict()
   if (approving && await wasPreparedBy(tx, bookId, period.id, actorId)) throw new PayrollError('second_approver')
+  if (approving) await checkPreparedTime(tx, period)
   const entries = await tx.payrollEntry.findMany({ where: { bookId, periodId: period.id }, include: slipInclude })
   if (!entries.length) return invalid()
   const transition = { status: approving ? 'approved' : 'finalized', version: period.version + 1 }
   for (const entry of entries) {
     if (approving) {
-      if (entry.termId !== await entryTerm(tx, period, entry.employeeId)) return conflict()
-      entryRecord(entry, period)
+      const verified = entryRecord(entry, period)
+      if (entry.termId !== await entryTerm(tx, period, entry.employeeId, verified.lines.every(line => !!line.time))) return conflict()
     } else {
       const slipDigest = digest(payslip(entry, { ...period, ...transition }))
       await tx.payrollEntry.update({ where: { id: entry.id }, data: { slipDigest } })
@@ -69,13 +71,16 @@ type Tx = Prisma.TransactionClient
 export async function lockPayrollBook(tx: Tx, { organizationId, teamId }: { organizationId: string; teamId: string }) {
   await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${'payroll:' + organizationId + ':' + teamId},0))`
 }
-type Write = { key: string; action: PayrollCommand['action'] | 'calculate'; intent: Prisma.InputJsonObject;
+type Write = { key: string; action: PayrollCommand['action'] | 'calculate' | 'import' | 'undoImport' | 'importPeople' | 'undoPeople'; intent: Prisma.InputJsonObject;
   prepare?: () => Promise<void>;
   run: (tx: Tx, bookId: string, actorId: string) => Promise<{ id: string; audit: Prisma.InputJsonObject }> }
 
-async function writePayroll(db: PrismaClient, actor: AuthorizedActionContext, write: Write) {
+export async function writePayroll(db: PrismaClient, actor: AuthorizedActionContext, write: Write) {
   const { key, action, intent } = write
-  const accesses = await Promise.all(commandRules[action === 'calculate' ? 'entry' : action].map(rule =>
+  const rules = action === 'importPeople' || action === 'undoPeople'
+    ? [...commandRules.employee, 'peopleEdit' as const]
+    : commandRules[action === 'calculate' || action === 'import' || action === 'undoImport' ? 'entry' : action]
+  const accesses = await Promise.all(rules.map(rule =>
     prepareFinanceNativeAccess(db, actor, payrollRules[rule])))
   const access = accesses[0]!
   const recheck = async () => { for (const admission of accesses) await admission.recheckDelivery(db) }
@@ -125,7 +130,7 @@ export async function savePayroll(db: PrismaClient, actor: AuthorizedActionConte
     const roster = await withUoaRosterSubjectAssertion(team, identity, { assuranceResolver })
     const page = await listTeamMembers(team, { status: 'ACTIVE', limit: 1, subjectIds: [command.uoaSubject] }, roster)
     if (!page.items.some(member => member.uoaSub === command.uoaSubject)) return missing()
-  }, run: async (tx, bookId, actorId) => ({ id: await apply(tx, bookId, actorId, command), audit: command }) })
+  }, run: async (tx, bookId, actorId) => ({ id: await applyPayrollCommand(tx, bookId, actorId, command), audit: command }) })
 }
 
 type CalculationRequest = { key: string; periodId: string; employeeId: string; version: number;
