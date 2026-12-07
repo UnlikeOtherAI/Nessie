@@ -47,6 +47,7 @@ export const ClientsMessagePrepareInputSchema = z.object({
   planningToken: text(128).optional(),
   idempotencyKey: text(128).optional(),
   endpointId: z.string().uuid().optional(),
+  privateFrom: z.string().trim().email().max(OUTBOX_LIMITS.addressCharacters).optional(),
   /** A request this agent already started, to add to it. */
   requestId: z.string().uuid().optional(),
   /** What the person asked for, in a few words, when starting a request: "Pubs within ten miles". */

@@ -106,9 +106,12 @@ const permitFixture = (authors: Array<string | null> = [PERSON]) => {
     messageId: MESSAGE, channelId: DM, organizationId: ORG, teamId: TEAM, toolCallId: 'call-1',
     toolName: 'ticket_create', sources, args: { title: 'Zavolat panu Novákovi kvůli ochutnávce', projectId: 'p-1' } }
   const state = { agentKind: 'shared', triggerMessageId: MESSAGE, author: PERSON, verdict: '{"write":true}',
-    prompts: [] as string[] }
+    prompts: [] as string[], teamAgentReadable: true }
   const prisma = {
-    agent: { findUnique: async () => ({ agentKind: state.agentKind }) },
+    agent: { findUnique: async () => ({ agentKind: state.agentKind }),
+      findMany: async () => state.teamAgentReadable ? [{ id: AGENT }] : [] },
+    outboxItem: { findMany: async () => [{ id: RUN, revision: 8, recipientName: 'Bistro',
+      recipientBusiness: null, recipientAddress: 'bistro@example.test' }] },
     message: { findFirst: async ({ where }: { where: { id: string } }) => where.id === MESSAGE
       ? { role: 'user', userId: state.author, agentId: null, onBehalfOfUserId: null, metadata: {},
         content: 'Prosím, založ mi tiket: zavolat panu Novákovi kvůli ochutnávce.', deletedAt: null }
@@ -122,6 +125,24 @@ const permitFixture = (authors: Array<string | null> = [PERSON]) => {
       runUtility: async (prompt) => { state.prompts.push(prompt); return state.verdict }, ...changes })
   return { call, state, mint }
 }
+
+test('reviewed drafts admit team-readable agent context and bind the consent to the resolved draft', async () => {
+  const f = permitFixture()
+  f.call.sources.add({ scopeType: 'agent', scopeId: AGENT })
+  const toolName = 'clients_message_revise'
+  const call = { ...f.call, toolName, actorContext: { ...f.call.actorContext,
+    actionContext: { ...f.call.actorContext.actionContext, toolId: toolName } },
+    args: { messages: [{ itemId: RUN, expectedRevision: 8, subject: 'Lunch', body: 'How many portions?' }] } }
+  const approved = await f.mint(call)
+  assert.ok(approved.status === 'authorized')
+  assert.match(f.state.prompts[0]!, /bistro@example.test/)
+  assert.equal(await consumeCrmWriteDisclosure(approved.permit, call), true)
+  const revoked = await f.mint(call)
+  assert.ok(revoked.status === 'authorized')
+  f.state.teamAgentReadable = false
+  assert.equal(await consumeCrmWriteDisclosure(revoked.permit, call), false)
+  assert.equal((await f.mint(call)).status, 'denied')
+})
 
 test('an exact request from the sole author mints one permit bound to this exact call', async () => {
   const f = permitFixture()

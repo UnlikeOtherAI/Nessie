@@ -10,7 +10,9 @@ import {
 } from '@nessie/schemas'
 import {
   OutboxError,
+  outboxRevisionChannel,
   prepareOutboxItems,
+  resolveAgentDraftFrom,
   reviseOutboxItems,
   type AgentClientChannel,
 } from '@nessie/team-admin'
@@ -125,10 +127,22 @@ export const runClientsMessagePrepareTool = async (
   const mediaBodies = args.messages.map(message => message.body).filter(hasEmailBodyMedia)
   if (!mediaBodies.length) await assertOutboxSourcesShareable(context, CLIENTS_MESSAGE_PREPARE_TOOL_ID, input)
   const checks: ChannelChecks = new Map()
-  const channel = await chooseAgentChannel(context, args.endpointId, isOutboxChannel,
+  const ownerUserId = resolveEffectiveUserId(context)
+  const senderContext = { ...scopeOf(context), runId: context.run.id, threadId: context.run.threadId,
+    requestedByUserId: context.run.interactive ? ownerUserId : null }
+  const privateFrom = args.privateFrom && ownerUserId ? { address: args.privateFrom, ownerUserId,
+    ...(context.run.interactive && context.actorContext.actor.actorType === 'user'
+      && context.actorContext.actor.actorId === ownerUserId ? { requesterMessageId: context.run.messageId } : {}) } : undefined
+  if (args.privateFrom && !ownerUserId)
+    throw new Error('Preparing from a private address needs its owner as the requester or the owner of the scheduled task.')
+  const channel = await chooseAgentChannel(context, args.endpointId,
+    (candidate): candidate is OutboxAgentChannel => isOutboxChannel(candidate) && (!args.privateFrom || candidate.provider === 'email'),
     'You were not added to an SMS or email channel, so there is no account a message could leave from.', checks)
-  if (mediaBodies.length) await prepareReviewedEmailBodies(context, CLIENTS_MESSAGE_PREPARE_TOOL_ID, input,
-    channel.provider === 'email' ? mediaBodies : [])
+  if (mediaBodies.length) {
+    if (privateFrom) await resolveAgentDraftFrom(context.prisma, senderContext, privateFrom)
+    await prepareReviewedEmailBodies(context, CLIENTS_MESSAGE_PREPARE_TOOL_ID, input,
+      channel.provider === 'email' ? mediaBodies : [])
+  }
   stampClientsRead(context, [channel])
   const batchKey = args.idempotencyKey ?? callKey(context, input)
   const readableEndpointIds = args.messages.some(message => message.inReplyToMessageId)
@@ -139,13 +153,12 @@ export const runClientsMessagePrepareTool = async (
     return { ...message, intentId }
   })
   const prepared = await context.prisma.$transaction((tx) => prepareOutboxItems(tx, {
-    ...scopeOf(context), channel: channel.provider, endpointId: channel.endpointId, messages,
+    ...senderContext, channel: channel.provider, endpointId: channel.endpointId, messages, privateFrom,
     ...(readableEndpointIds ? { readableEndpointIds } : {}),
     now: new Date(), idempotencyKey: batchKey, recheck: checks.get(channel.endpointId),
     request: args.requestId ? { id: args.requestId } : { title: args.request!,
       planningToken: args.planningToken ?? batchKey, allowLegacyReplay: !args.planningToken },
-    requestedByUserId: context.run.interactive ? resolveEffectiveUserId(context) ?? null : null,
-    runId: context.run.id, teamId: channel.teamId, threadId: context.run.threadId,
+    teamId: channel.teamId,
   })).catch((error: unknown) => { throw refusal(error) })
   // One card per request, in the conversation it came from; a later call adds to the same card's request.
   if (prepared.request.created && !prepared.request.cardMessageId) {
@@ -163,7 +176,7 @@ export const runClientsMessagePrepareTool = async (
   const sentence = prepared.created.length === 0
     ? prepared.replaced.length ? `${prepared.replaced.length} existing draft(s) updated for review.` : 'Nothing new was added.'
     : `${prepared.created.length} ${prepared.created.length === 1 ? 'message waits' : 'messages wait'} in Clients › `
-      + `Outbox for “${prepared.request.title}”, from ${channelName(channel)}. Nothing was sent; a person reviews `
+      + `Outbox for “${prepared.request.title}”, from ${args.privateFrom ?? channelName(channel)}. Nothing was sent; a person reviews `
       + 'each one and sends it now or at a time they choose.'
   return { outputPreview: `${JSON.stringify(result)}\n${sentence}${prepared.refused.length > 0
     ? ' Fix the refused ones and prepare them again with this requestId.' : ''}` }
@@ -176,7 +189,7 @@ export const runClientsMessageReviseTool = async (
   if (!parsed.success) throw new Error(invalidInput(parsed.error))
   const mediaRevisions = parsed.data.messages.filter(message => hasEmailBodyMedia(message.body))
   if (!mediaRevisions.length) await assertOutboxSourcesShareable(context, CLIENTS_MESSAGE_REVISE_TOOL_ID, input)
-  // A rewrite is a write on the channel the message leaves from: a channel the agent only reads refuses it.
+  // Recheck the draft's authoring channel even when a reviewer selected a private From address.
   const checks: ChannelChecks = new Map()
   const channels = await agentClientChannels(context, 'write', false, checks)
   const writable = new Map(channels.map(channel => [channel.endpointId, channel.provider]))
@@ -189,10 +202,11 @@ export const runClientsMessageReviseTool = async (
         request: { select: { agentId: true } } },
     })
     const byId = new Map(items.map(item => [item.id, item]))
+    const revisionChannel = await outboxRevisionChannel(context.prisma, scopeOf(context), items)
     const bodies = mediaRevisions.flatMap(message => {
       const item = byId.get(message.itemId)
       if (!item || item.request?.agentId !== context.agentId
-        || writable.get(item.emailSenderEndpointId ?? item.endpointId) !== 'email') return []
+        || writable.get(revisionChannel(item)) !== 'email') return []
       const current = message.expectedRevision === item.revision
       if (item.status === 'to_review' ? !current
         : item.status !== 'with_agent' || message.expectedRevision !== undefined && !current) return []

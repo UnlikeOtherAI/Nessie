@@ -98,8 +98,11 @@ export const OUTBOX_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
       properties: {
         planningToken: { type: 'string', description: 'Stable identifier for a new plan in this run.' },
         idempotencyKey: { type: 'string', description: 'Reuse this batch key only for identical input.' },
-        endpointId: { description: 'The SMS or email channel they would leave from; needed when you are on several.',
+        endpointId: { description: 'The writable Clients channel for the draft. Choose one when several match.',
           type: 'string' },
+        privateFrom: { type: 'string', description: 'For a first-contact email from the requester’s private mailbox, '
+          + 'give the connected email address they chose here. Use your writable team email channel as endpointId, '
+          + 'or omit endpointId when you have only one. The email stays in the Outbox for human review.' },
         request: { description: 'Starting a request: what the person asked for, like "Pubs within ten miles".',
           type: 'string' },
         requestId: { description: 'Adding to a request you started: its id.', type: 'string' },
@@ -122,7 +125,8 @@ export const OUTBOX_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
       + 'the note saying what to change. Give each one’s `itemId` and the new `body` (and `subject` for email); '
       + 'it returns to To review. To replace your own draft already in To review, read its current revision and '
       + 'supply expectedRevision. Use the existing itemId for the same intended email, including revisions requested '
-      + 'in later turns. A distinct follow-up is a new message. Nothing is sent.'
+      + 'in later turns. canChange identifies your editable drafts. A private From selected for an email stays '
+      + 'with the draft when you rewrite it. A distinct follow-up is a new message. Nothing is sent.'
       + EMAIL_REVIEW_MEDIA_GUIDANCE,
     id: CLIENTS_MESSAGE_REVISE_TOOL_ID,
     label: 'Rewrite Client Messages',
