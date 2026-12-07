@@ -1,7 +1,7 @@
 import { useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useFinanceDraftCapabilities } from '../../../../facades/finance-drafts/reads'
-import { useNewInvoice } from '../../../../facades/finance-drafts/useNewInvoice'
+import { useNewInvoice } from '../drafts/useNewInvoice'
 import { useFinancePageAdmission } from '../../../../facades/finance-page-read'
 import { hasNativeAction, useFinanceNativeHomeContext } from '../../../../facades/finance-native-summary/reads'
 import { financeNativeRouteFilter } from '../../../../facades/finance-native-summary/routes'
