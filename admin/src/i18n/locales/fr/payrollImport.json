@@ -73,5 +73,7 @@
   "usedInRun": "Une paie utilise ces conditions d’emploi. Cette importation ne peut pas être annulée.",
   "laterRecords": "Des données de paie ultérieures utilisent des éléments de cette importation. Elle ne peut pas être annulée.",
   "runClosed": "Cette paie n’est plus un brouillon. Son importation ne peut pas être annulée.",
-  "entryChanged": "Une ligne de paie importée a été modifiée depuis. Cette importation ne peut pas être annulée."
+  "entryChanged": "Une ligne de paie importée a été modifiée depuis. Cette importation ne peut pas être annulée.",
+  "f_payslipName": "Nom sur les bulletins de paie",
+  "s_missingName": "Saisissez le nom à faire figurer sur les bulletins de paie de cette personne."
 }

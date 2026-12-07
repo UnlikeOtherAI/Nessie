@@ -73,5 +73,7 @@
   "usedInRun": "Una nómina utiliza estas condiciones laborales. No se puede deshacer la importación.",
   "laterRecords": "Hay registros de nómina posteriores que usan datos de esta importación. No se puede deshacer.",
   "runClosed": "Esta nómina ya no es un borrador. No se puede deshacer la importación.",
-  "entryChanged": "Se ha modificado una partida de nómina importada. No se puede deshacer la importación."
+  "entryChanged": "Se ha modificado una partida de nómina importada. No se puede deshacer la importación.",
+  "f_payslipName": "Nombre en las nóminas",
+  "s_missingName": "Introduce el nombre que figurará en las nóminas de esta persona."
 }

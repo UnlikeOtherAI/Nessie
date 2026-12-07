@@ -72,7 +72,7 @@ export async function setup(t: TestContext, signed = false) {
     applyPayrollCommand(tx, book.id, manager.actor.actorId, command))
   const draft = async (departmentId: string | null = null,
     create: (command: PayrollCommand) => Promise<string> = write) => {
-    const employeeId = await create({ action: 'employee', employerId, employeeNumber: 'EMP-42' })
+    const employeeId = await create({ action: 'employee', employerId, employeeNumber: 'EMP-42', payslipName: 'Rowan Reed' })
     const termId = await create({ action: 'terms', employeeId, departmentId, effectiveOn: dates.startOn, jobTitle: 'Welder',
       country: 'GB', currency: 'GBP', frequency: 'monthly', basePay: '5123.12' })
     const periodId = await create({ action: 'period', employerId, ...dates })

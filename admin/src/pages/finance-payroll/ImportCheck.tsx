@@ -13,6 +13,7 @@ const statusLabels = {
   create: 's_create',
   skip: 's_skip',
   unmatched: 's_unmatched',
+  missingName: 's_missingName',
   repeat: 's_repeat',
   invalid: 's_invalid',
   currency: 's_currency',
@@ -41,12 +42,15 @@ export function ImportCheck({data,choices,preview,people,change}:Props) {
           return <details><summary>{t('edit')}</summary><div className="grid gap-2">
             <label>{t('match')}<Select value={d?.skip ? 'skip' : d?.create ? 'create' : d?.employee ?? ''}
               onChange={e => {const v=e.target.value; modify(r.row,{skip:v==='skip',create:v==='create',
-                employee:v && v!=='skip' && v!=='create' ? v : undefined, uoaSubject: undefined})}}>
+                employee:v && v!=='skip' && v!=='create' ? v : undefined, uoaSubject: undefined, payslipName: undefined})}}>
               <option value="">{t('byNumber')}</option>
               <option value="skip">{t('skip')}</option>
               {people && <option value="create">{t('newNumber')}</option>}
               {data.people.map(p => <option value={p.id} key={p.id}>{p.number}</option>)}
             </Select></label>
+            {people && d?.create && !choices.mapping.includes('payslipName') &&
+              <label>{t('f_payslipName')}<Input required maxLength={160} value={d.payslipName ?? ''}
+                onChange={e => modify(r.row, { payslipName: e.target.value })} /></label>}
             {people && d?.create && teamId && <PayrollMemberPicker teamId={teamId} value={d.uoaSubject ?? null}
               onChange={subject => modify(r.row, { uoaSubject: subject ?? undefined })} />}
             {data.columns.map((col,c) => choices.mapping[c] !== 'ignore' && <label key={c}>{col}

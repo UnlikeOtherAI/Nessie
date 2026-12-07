@@ -73,5 +73,7 @@
   "usedInRun": "Tyto pracovní podmínky se používají ve mzdovém období. Import nelze vrátit zpět.",
   "laterRecords": "Údaje z tohoto importu používají novější mzdové záznamy. Import nelze vrátit zpět.",
   "runClosed": "Toto mzdové období již není ve stavu návrhu. Import nelze vrátit zpět.",
-  "entryChanged": "Importovaná mzdová položka se mezitím změnila. Import nelze vrátit zpět."
+  "entryChanged": "Importovaná mzdová položka se mezitím změnila. Import nelze vrátit zpět.",
+  "f_payslipName": "Jméno na výplatní pásce",
+  "s_missingName": "Zadejte jméno, které bude uvedeno na výplatních páskách této osoby."
 }

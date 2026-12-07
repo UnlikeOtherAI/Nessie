@@ -24,6 +24,7 @@ export { PayrollImportHistory } from './PayrollImportHistory'
 const fieldLabels = {
   date:'f_date', normalHours:'f_normalHours', extraHours:'f_extraHours',
   number: 'f_number',
+  payslipName: 'f_payslipName',
   currency: 'f_currency',
   gross: 'f_gross',
   tax: 'f_tax',

@@ -1,6 +1,7 @@
 import { PayrollTimeHoursSchema, type TimeHours, type TimeRates } from '@nessie/schemas/finance-payroll-time'
 import { hoursFields, payFields, peopleFields, type ImportChoices, type Preview, type ImportField } from '@nessie/schemas/payroll-import'
-import { PAYROLL_PRECISION, PayrollCommandSchema, type PayrollCurrency, type PayrollLine, type PayrollCommand } from '@nessie/schemas/finance-payroll-records'
+import { PAYROLL_PRECISION, PayrollCommandSchema, PayrollPayslipNameSchema,
+  type PayrollCurrency, type PayrollLine, type PayrollCommand } from '@nessie/schemas/finance-payroll-records'
 import { decimalUnits, formatFinanceUnits } from '../finance-money/exact.js'
 import { digest, invalid, normalizePay, payrollAmounts } from '../finance-payroll/records.js'
 import { z } from 'zod'
@@ -11,10 +12,11 @@ type Employee = { id: string; number: string; eligible: boolean; termDates: stri
 export type Context = { hours?:{ start:string; end:string; occupied:Set<string> };
   employerId: string | null; country: string | null; people: Employee[];
   target: string; currency: PayrollCurrency | null; version: number }
-type Planned = { row: number; number: string; employeeId?: string; uoaSubject?: string; day?:{ date:string; hours:TimeHours; termId:string };
-  lines?: PayrollLine[]; terms?: Extract<PayrollCommand, {action:'terms'}> }
+type Planned = { row: number; number: string; employeeId?: string; uoaSubject?: string; payslipName?: string;
+  day?:{ date:string; hours:TimeHours; termId:string }; lines?: PayrollLine[]; terms?: Extract<PayrollCommand, {action:'terms'}> }
 const termFields = ['effective', 'job', 'country', 'currency', 'frequency', 'base'] as const
-const labels: Record<string, ImportField> = { 'pay number':'number', 'employee number':'number', currency:'currency',
+const labels: Record<string, ImportField> = { 'pay number':'number', 'employee number':'number',
+  'name on payslips':'payslipName', currency:'currency',
   'pay before deductions':'gross', gross:'gross', 'income tax':'tax', 'employee insurance':'insurance',
   'employer insurance':'employer', 'pay received':'net', net:'net', 'effective date':'effective', 'job title':'job',
   date:'date', 'worked on':'date', 'normal hours':'normalHours', hours:'normalHours',
@@ -40,7 +42,7 @@ export function planImport(table: Table, choices: ImportChoices, context: Contex
   const { mapping, decisions, total } = choices
   const hours = context.hours, people = context.target === 'people'
   const allowed = new Set<ImportField>(hours ? hoursFields : people ? peopleFields : payFields)
-  if (!people && decisions.some(d => d.uoaSubject)) return invalid()
+  if (!people && decisions.some(d => d.uoaSubject || d.payslipName !== undefined)) return invalid()
   if (mapping.length !== table.columns.length || mapping.some(f => !allowed.has(f))) return invalid()
   const unique = mapping.filter(f => !['ignore','earned','deducted','extraHours'].includes(f))
   if (new Set(unique).size !== unique.length || !mapping.includes('number')
@@ -94,7 +96,13 @@ export function planImport(table: Table, choices: ImportChoices, context: Contex
         item.day = { date, termId:term.id,
           hours:PayrollTimeHoursSchema.parse({ normalHours:get('normalHours') || '0', extraHours }) }
       } else if (people) {
-        if (!employee) PayrollCommandSchema.parse({ action:'employee', employerId: context.employerId, employeeNumber:number })
+        if (!employee) {
+          const name = PayrollPayslipNameSchema.safeParse(edit?.payslipName ?? get('payslipName'))
+          if (!name.success) { result.status = 'missingName'; continue }
+          item.payslipName = name.data
+          PayrollCommandSchema.parse({ action:'employee', employerId: context.employerId,
+            employeeNumber:number, payslipName:name.data })
+        }
         if (hasTerms) {
           if (get('country') !== context.country) { result.status = 'terms'; continue }
           const command = { action:'terms' as const, employeeId: employee?.id ?? newEmployeePlaceholder, effectiveOn:get('effective'),

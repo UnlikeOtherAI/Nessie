@@ -42,9 +42,9 @@ export async function applyImport(db: PrismaClient, actor: AuthorizedActionConte
       for (const item of planned) {
         let employeeId = item.employeeId
         if (!employeeId) {
-          if (target !== 'people' || !context.employerId) return invalid()
+          if (target !== 'people' || !context.employerId || !item.payslipName) return invalid()
           employeeId = await applyPayrollCommand(tx,bookId,actorId,{ action:'employee',employerId:context.employerId,
-            employeeNumber:item.number, ...(item.uoaSubject && { uoaSubject: item.uoaSubject }) })
+            employeeNumber:item.number, payslipName:item.payslipName, ...(item.uoaSubject && { uoaSubject: item.uoaSubject }) })
         }
         const snapshot: Snapshot = { employeeId,row:item.row }
         if (hoursId && item.day) {

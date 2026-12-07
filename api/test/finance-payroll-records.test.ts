@@ -78,11 +78,15 @@ test('people import preview binds the chosen team subject to a new row and its c
   const table = { hash: 'ab'.repeat(32), columns: ['Pay number'], rows: [['IMPORT-01']] }
   const context = { employerId, country: 'GB', people: [], target: 'people', currency: null, version: 0 }
   const choices = choicesSchema.parse({ employerId, mapping: ['number'], total: null,
-    decisions: [{ row: 2, create: true, uoaSubject: 'selected-subject' }] })
+    decisions: [{ row: 2, create: true, payslipName: 'Payroll name', uoaSubject: 'selected-subject' }] })
   const matched = planImport(table, choices, context)
   assert.equal(matched.planned[0]?.uoaSubject, 'selected-subject')
   assert.ok(matched.preview.token)
-  const unlinked = { ...choices, decisions: [{ row: 2, create: true }] }
+  assert.equal(matched.planned[0]?.payslipName, 'Payroll name')
+  const unnamed = planImport(table, { ...choices, decisions: [{ row: 2, create: true }] }, context)
+  assert.equal(unnamed.preview.rows[0]?.status, 'missingName')
+  assert.equal(unnamed.preview.token, null)
+  const unlinked = { ...choices, decisions: [{ row: 2, create: true, payslipName: 'Payroll name' }] }
   assert.notEqual(matched.preview.token, planImport(table, unlinked, context).preview.token)
   for (const patch of [{ skip: true }, { create: false }, { employee: randomUUID() }])
     assert.equal(choicesSchema.safeParse({ ...choices, decisions: [{ ...choices.decisions[0], ...patch }] }).success, false)
@@ -92,11 +96,12 @@ test('people import preview binds the chosen team subject to a new row and its c
 requireDb('people imports match pay numbers within one employer and can be undone', async t => {
   const f = await setup(t)
   const { employeeId } = await f.draft(null, f.seed)
+  const original = await f.db.payrollEmployee.findUniqueOrThrow({ where: { id: employeeId } })
   const other = await f.db.payrollEmployer.create({ data: { bookId: f.book.id, country: 'GB' } })
   const post = (step: string, data: object) => f.app.inject({ method: 'POST', url: base + '/imports/people/' + step,
     payload: data, headers: { origin: 'https://test.nessie.test' } })
-  const source = { name: 'staff.csv', bytes: Buffer.from('Pay number,Job title,Country,Currency,Frequency,Base pay,Effective date\n' +
-    'EMP-42,Welder,GB,GBP,monthly,1500,2027-03-01').toString('base64') }
+  const source = { name: 'staff.csv', bytes: Buffer.from('Pay number,Job title,Country,Currency,Frequency,Base pay,Effective date,Name on payslips\n' +
+    'EMP-42,Welder,GB,GBP,monthly,1500,2027-03-01,Welder One').toString('base64') }
   const inspected = await post('inspect', { source, employerId: other.id })
   assert.equal(inspected.statusCode, 200, inspected.body)
   const inspection = inspected.json().data
@@ -112,7 +117,9 @@ requireDb('people imports match pay numbers within one employer and can be undon
   assert.equal(await f.db.payrollEmployee.count({ where: { bookId: f.book.id, employerId: other.id } }), 0)
   const applied = await post('apply', { source, choices, token: preview.token, key })
   assert.equal(applied.statusCode, 200, applied.body)
-  assert.equal(await f.db.payrollEmployee.count({ where: { bookId: f.book.id, employeeNumber: 'EMP-42', payslipName: 'Rowan Reed' } }), 2)
+  assert.equal(await f.db.payrollEmployee.count({ where: { bookId: f.book.id, employeeNumber: 'EMP-42' } }), 2)
+  assert.equal((await f.db.payrollEmployee.findFirstOrThrow({ where: { bookId: f.book.id, employerId: other.id,
+    employeeNumber: 'EMP-42' } })).payslipName, 'Welder One')
   const existing = (await post('inspect', { source, employerId: f.employerId })).json().data
   assert.deepEqual(existing.people, [{ id: employeeId, number: 'EMP-42' }])
   assert.equal(existing.duplicate, null)
@@ -122,6 +129,7 @@ requireDb('people imports match pay numbers within one employer and can be undon
   const secondId = randomUUID()
   const added = await post('apply', { source, choices: otherChoices, token: second.token, key: secondId })
   assert.equal(added.statusCode, 200, added.body)
+  assert.equal((await f.db.payrollEmployee.findUniqueOrThrow({ where: { id: employeeId } })).payslipName, original.payslipName)
   const historyPath = base + '/imports/people/history'
   const list = async () => (await f.app.inject(historyPath)).json().data as
     { id: string; undone: boolean; canUndo: boolean; undoBlocked?: string }[]
@@ -135,8 +143,9 @@ requireDb('people imports match pay numbers within one employer and can be undon
   assert.equal((await post('undo', { id: secondId, key: randomUUID() })).statusCode, 409)
   const undone = await post('undo', { id: key, key: randomUUID() })
   assert.equal(undone.statusCode, 200, undone.body)
-  assert.equal((await list()).find(row => row.id === key)?.undone, true)
-  assert.equal((await list()).find(row => row.id === key)?.canUndo, false)
+  const undoneReceipt = (await list()).find(row => row.id === key)
+  assert.equal(undoneReceipt?.undone, true)
+  assert.equal(undoneReceipt.canUndo, false)
   assert.equal(await f.db.payrollEmployee.count({ where: { bookId: f.book.id, employeeNumber: 'EMP-42' } }), 1)
 })
 
