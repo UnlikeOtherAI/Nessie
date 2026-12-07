@@ -50,9 +50,9 @@ bash infrastructure/compose/ensure-internal-service-secret.sh infrastructure/com
 NESSIE_IMAGE_TAG="${NESSIE_IMAGE_TAG:-}"
 NESSIE_IMAGE_REPO="${NESSIE_IMAGE_REPO:-ghcr.io/unlikeotherai/nessie}"
 if [ -n "$NESSIE_IMAGE_TAG" ]; then
-  export NESSIE_APP_IMAGE="${NESSIE_IMAGE_REPO}-app:${NESSIE_IMAGE_TAG}"
-  export NESSIE_ADMIN_IMAGE="${NESSIE_IMAGE_REPO}-admin:${NESSIE_IMAGE_TAG}"
-  export NESSIE_WEB_IMAGE="${NESSIE_IMAGE_REPO}-web:${NESSIE_IMAGE_TAG}"
+  export NESSIE_APP_IMAGE="${NESSIE_IMAGE_REPO}-app:${NESSIE_IMAGE_TAG}${NESSIE_APP_DIGEST:+@${NESSIE_APP_DIGEST}}"
+  export NESSIE_ADMIN_IMAGE="${NESSIE_IMAGE_REPO}-admin:${NESSIE_IMAGE_TAG}${NESSIE_ADMIN_DIGEST:+@${NESSIE_ADMIN_DIGEST}}"
+  export NESSIE_WEB_IMAGE="${NESSIE_IMAGE_REPO}-web:${NESSIE_IMAGE_TAG}${NESSIE_WEB_DIGEST:+@${NESSIE_WEB_DIGEST}}"
   echo "==> Using prebuilt images at tag ${NESSIE_IMAGE_TAG}"
 fi
 

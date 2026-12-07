@@ -93,14 +93,12 @@ and pull request refs. Forgejo assigns and updates each job through the runner's
      --labels ubuntu-latest --secret-stdin true > uuid
    ```
 
-2. Prepare the pinned job image once on the host. The runner loads it into
-   each new engine. The engine uses Ubuntu's packaged `rootlesskit` AppArmor
-   profile and a private socket volume.
+2. Build the job image from the pinned base and save it on build-1. It includes
+   GNU time for Build and Type Check and the PostgreSQL client for smoke tests.
+   Each job loads it into a fresh engine with a private socket.
 
    ```sh
-   image=ghcr.io/catthehacker/ubuntu@sha256:ec71379920ae661882910d95c58388fb595c0601291d7923a7da9269af9f1677
-   docker pull "$image"
-   docker tag "$image" nessie-ci-job:24.04
+   docker build -t nessie-ci-job:24.04 - < Dockerfile.ci
    docker save -o job-image.tar.tmp nessie-ci-job:24.04 && mv job-image.tar.tmp job-image.tar
    ```
 
@@ -120,10 +118,26 @@ and resolves review findings before merging.
 
 ## Deploying production
 
-The Deploy workflow cannot run. build-1 builds the three production images and
-the production host pulls them from Forgejo's container registry:
+Merging to `main` queues CI on build-1. A dedicated Linux runner works on one
+merge at a time. Once the [deployment gate](../deployment/redeploying.md)
+qualifies a commit, build-1 publishes the three images saved by CI and signs
+a manifest with their digests, the source archive and the qualifying run ID.
+The production host checks the registry every minute, verifies the signature
+and rolls out the release under the existing deployment lock. A successful
+rollout records the commit after the public endpoints pass.
 
-1. On build-1, update `/srv/build/nessie` to the `main` commit and run
+Find the merge's checks under **Actions → CI**. For a waiting or failed
+promotion, inspect `journalctl -u nessie-publish-main.service` on build-1
+and `journalctl -u nessie-deploy-main.service` on production. The last
+successful automatic deployment is in
+`/var/lib/nessie-deployment/forgejo-deployed.json` on production.
+[Restoring the services](../../infrastructure/forgejo/production/README.md)
+covers the registry and signing credentials. Historical release and Deploy
+workflow runs stay outside the CI runners' queue.
+
+### Manual recovery
+
+1. On build-1, update `/srv/build/nessie` to the verified `main` commit and run
    `/srv/build/build-images.sh`. It pushes
    `build1.unlikeotherai.com/unlikeotherai/nessie-{app,admin,web}:<sha>`. The
    private Git dependencies read through a GitHub token staged in

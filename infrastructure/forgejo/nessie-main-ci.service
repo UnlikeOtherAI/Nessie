@@ -1,0 +1,9 @@
+[Unit]
+Description=Qualify a main commit for Nessie production
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash /srv/forgejo/nessie-pr-runner/run-ci-job.sh main
+TimeoutStartSec=infinity

@@ -6,8 +6,13 @@ state=/var/lib/nessie-deployment
 release="${1:-/srv/nessie}"
 # Check only after obtaining the SAME lock as retirement. A pre-floor candidate
 # waiting behind first cutover must see the newly armed floor before dispatch.
-exec 9>/var/lock/nessie-redeploy.lock
-flock -w 1800 9 || { echo 'Another promotion holds the deployment lock' >&2; exit 1; }
+if [ "${_NESSIE_DEPLOY_LOCK_INHERITED:-}" = 1 ]; then
+  [[ /proc/self/fd/9 -ef /var/lock/nessie-redeploy.lock ]] && flock -n 9 \
+    || { echo 'Invalid inherited deployment lock' >&2; exit 1; }
+else
+  exec 9>/var/lock/nessie-redeploy.lock
+  flock -w 1800 9 || { echo 'Another promotion holds the deployment lock' >&2; exit 1; }
+fi
 [ -f "$state/credential-authority-guard-v2.sh" ] || { echo 'Missing persistent authority guard' >&2; exit 1; }
 version=0
 if [ -f "$release/infrastructure/compose/deployment-compatibility" ]; then

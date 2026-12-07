@@ -2,6 +2,8 @@
 
 import sqlite3
 import subprocess
+import sys
+from pathlib import Path
 from uuid import UUID
 
 DATA = "/srv/forgejo/data"
@@ -44,7 +46,38 @@ def next_job(db, refs):
     return oldest
 
 
-if __name__ == "__main__":
+def main_job(db, revisions):
+    if not revisions:
+        return None
+    slots = ",".join("?" for _ in revisions)
+    row = db.execute(f"""
+        SELECT j.handle FROM action_run_job j JOIN action_run a ON a.id=j.run_id
+        JOIN repository r ON r.id=a.repo_id
+        WHERE lower(r.owner_name)='unlikeotherai' AND r.lower_name='nessie'
+          AND a.ref='refs/heads/main' AND a.workflow_id='ci.yml'
+          AND a.commit_sha IN ({slots})
+          AND a.event='push' AND a.trigger_event='push'
+          AND NOT a.is_fork_pull_request AND NOT a.need_approval
+          AND j.runs_on='["ubuntu-latest"]' AND j.task_id=0 AND j.status=?
+          AND NOT EXISTS (SELECT 1 FROM action_run_job b
+                          WHERE b.run_id=a.id AND b.status IN (2,3) AND b.job_id!='admin-size-report')
+        ORDER BY (a.started > 0) DESC, a.id DESC, j.id LIMIT 1
+    """, (*revisions, WAITING)).fetchone()
+    return UUID(row[0]) if row else None
+
+
+if __name__ == "__main__" and sys.argv[1:] == ["main"]:
+    history = subprocess.check_output(["git", "-c", "safe.directory=" + REPO, "--git-dir=" + REPO,
+                                       "rev-list", "--first-parent", "--max-count=100", "refs/heads/main"],
+                                      text=True).splitlines()
+    receipt = Path("/var/lib/nessie-production-publisher/published")
+    published = receipt.read_text().strip() if receipt.exists() else None
+    candidates = history[:history.index(published)] if published in history else history
+    with sqlite3.connect(f"file:{DATA}/gitea/gitea.db?mode=ro", uri=True) as db:
+        handle = main_job(db, candidates)
+    if handle:
+        print(handle)
+elif __name__ == "__main__":
     refs = subprocess.check_output([
         "git", "-c", "safe.directory=" + REPO, "--git-dir=" + REPO,
         "for-each-ref", "--format=%(refname) %(objectname)", "refs/pull/*/head",

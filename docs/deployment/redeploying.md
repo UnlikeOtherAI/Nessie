@@ -1,10 +1,9 @@
 # Redeploying, and why it no longer takes the site down
 
-Chapter of [deployment.md](../deployment.md). Images build on GitHub and the host only pulls; the swap is a health-gated blue-green rollout, gated again on the public endpoints.
-
-GitHub Actions is off since 6 December 2026. Until it returns, build-1 builds
-the images and you promote them by hand as [Forgejo](../standards/forgejo.md#deploying-production)
-describes; the host's rollout below is unchanged.
+Chapter of [deployment.md](../deployment.md). Forgejo CI builds the production
+images. The host pulls them and checks service health and public endpoints
+during the blue-green rollout. See [Forgejo production deployment](../standards/forgejo.md#deploying-production)
+for the live services, logs and manual recovery commands.
 
 UOA authority cutover requires protected capability floor `2`, the full holder
 stop proof and verified capability-two source/images. Supported manual promotion
@@ -44,10 +43,10 @@ that setting. See [error reporting](../standards/error-reporting.md).
 
 ## Redeploying a new version
 
-**Automatic (default):** a push to `main` or a completed `CI` run for `main`
-wakes `.github/workflows/deploy.yml`. Before the build job receives
-package-write permission or the deploy job receives SSH secrets, its read-only
-gate picks the **newest commit on `main` that CI has verified** — the tip when
+On Forgejo, a merge queues CI and the build-1 publisher checks for a qualifying
+revision every minute. In the archived GitHub workflow, a push to `main` or a
+completed `CI` run woke `.github/workflows/deploy.yml`. Both use the same
+gate to pick the **newest commit on `main` that CI has verified** — the tip when
 the tip is verified, otherwise the newest verified ancestor under it. It then
 checks out that SHA, downloads its images from the selected successful CI run,
 tags, syncs and promotes them. A failed, cancelled, forked, wrong-branch or

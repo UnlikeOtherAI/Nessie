@@ -6,6 +6,16 @@ runner=nessie-linux-ci-worker
 engine=nessie-linux-ci-engine
 socket=nessie-linux-ci-socket
 network=nessie-linux-ci-network
+identity=.
+selector=()
+if [[ ${1:-} == main ]]; then
+  runner=nessie-main-ci-worker
+  engine=nessie-main-ci-engine
+  socket=nessie-main-ci-socket
+  network=nessie-main-ci-network
+  identity=main
+  selector=(main)
+fi
 runner_image=data.forgejo.org/forgejo/runner@sha256:89b58bbed7d829a0a9f50044440c6d7139df656fdb0e47767c1d7b46e48da3ac
 engine_image=docker@sha256:5e9c9ba41ba85de700f2b27e8fca05e85c05c68a5412ac7fd790b07fe039262f
 
@@ -19,7 +29,7 @@ cleanup() {
   docker network rm "$network" >/dev/null 2>&1 || true
 }
 cleanup
-handle=$(python3 next-ci-job.py)
+handle=$(python3 next-ci-job.py "${selector[@]}")
 [[ -n $handle ]] || exit 0
 trap cleanup EXIT
 docker network create "$network" >/dev/null
@@ -44,8 +54,8 @@ docker run --name "$runner" --user 0 --network "$network" \
   -v "$socket:/run/user/1000:ro" \
   -v "$PWD/config.yml:/settings/config.yml:ro" \
   -v "$PWD/runner.gitconfig:/settings/runner.gitconfig:ro" \
-  -v "$PWD/runner-token:/settings/runner-token:ro" \
+  -v "$PWD/$identity/runner-token:/settings/runner-token:ro" \
   "$runner_image" forgejo-runner -c /settings/config.yml one-job \
-  --url https://build1.unlikeotherai.com --uuid "$(cat uuid)" \
+  --url https://build1.unlikeotherai.com --uuid "$(cat "$identity/uuid")" \
   --token-url file:/settings/runner-token \
   --label ubuntu-latest:docker://nessie-ci-job:24.04 --handle "$handle"
