@@ -1,0 +1,44 @@
+# iOS Clients verification
+
+Use the installed Nessie debug app on an existing portrait iPhone and landscape iPad simulator. Use synthetic data and record the mobile source revision, admin bundle revision, simulator model and OS with each result. Run one fixture journey at a time because each one resets the same server state.
+
+## Fixture and app
+
+Serve an admin bundle from the revision under test, built with `VITE_API_BASE_URL` unset. The fixture injects a synthetic login and starts at `/comms`. Use the loopback origin for both the WebView and the permitted native credential audience.
+
+```sh
+CLIENTS_NATIVE_FIXTURE=1 TABLET_NATIVE_ADMIN_DIST=/absolute/path/to/admin/dist \
+  node mobile/test/tablet-native/server.mjs
+```
+
+Build the debug app with `EXPO_PUBLIC_ADMIN_URL=http://127.0.0.1:6517`, `EXPO_PUBLIC_CHAT_API_ORIGIN=http://127.0.0.1:6517` and `EXPO_PUBLIC_NATIVE_CHAT_PREVIEW=1`. Clear Metro's cache when changing the URLs. If the fixture lives on another machine, forward port 6517 to the simulator host's loopback. The fixture uses real navigation and grant publication through the installed bridge. The dashboard test checks the native accessibility tree, the rendered fixture record and the issued grant's route, audience and synthetic session scope. Grant diagnostics retain only matched route paths.
+
+## Installed journeys
+
+Generate one runner that includes both device classes.
+
+```sh
+node mobile/test/tablet-native/create-ios-project.mjs /tmp/clients-ui \
+  mobile/test/clients-native/ClientsFixtureCase.swift \
+  mobile/test/clients-native/NativeClientsTests.swift \
+  mobile/test/clients-native/NativeClientsPadTests.swift
+```
+
+Submit verification through Builderella on the appropriate macOS worker. With Builderella unavailable, run on the simulator host. Supply the existing simulator identifier and a fresh result-bundle path.
+
+```sh
+xcodebuild test -project /tmp/clients-ui/NativeTabletTests.xcodeproj \
+  -scheme NativeTabletTests -destination "platform=iOS Simulator,id=$CLIENTS_SIMULATOR_UDID" \
+  -parallel-testing-enabled NO -resultBundlePath "$CLIENTS_RESULT_BUNDLE" \
+  -only-testing:NativeTabletTests/NativeClientsTests \
+  -skip-testing:NativeTabletTests/NativeClientsTests/testBeforeDashboard \
+  -skip-testing:NativeTabletTests/NativeClientsTests/testBeforeInbox
+```
+
+On iPad use `-only-testing:NativeTabletTests/NativeClientsPadTests/testSplitDashboard` in place of the test selectors above. On the base revision select only `testBeforeDashboard` and `testBeforeInbox` on iPhone or `testBeforeSplitDashboard` on iPad. Use matching devices, viewports and appearances for captures.
+
+The iPhone journeys cover Dashboard, an Inbox reply, first-email recovery after sender revocation, contacts, forms and a denied read with retry, calendar, connected mailbox folders and attachment preview, location pagination and Back, a conflicting Outbox edit, read-only channel activity and its reply thread, record-linked follow-up and rescheduling, newsletter draft persistence and preview, and lifecycle settings. The iPad journey checks that the Clients and Dashboard columns remain usable while a conversation occupies the detail column.
+
+## Machine checks
+
+Run `node --test mobile/test/clients-native/fixture.test.mjs` to check the loopback HTTP fixture independently. Run `node mobile/test/clients-routes/run.mjs` on a Swift host for Clients route parsing and query preservation. Run `node mobile/test/clients-record-finance/run.mjs` for the Finance authority-change regression after integrating the recovered Finance sources. The standalone Swift sources under `mobile/test/clients-outreach`, `mobile/test/clients-settings-field-recovery` and `mobile/test/contact-form-detail` cover the recovered editor and read-state regressions.
