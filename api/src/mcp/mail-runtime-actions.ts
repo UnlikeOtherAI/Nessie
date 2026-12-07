@@ -10,9 +10,6 @@ import {
 import {
   ConnectedMailError,
   listConnectedMailFolders,
-  listUserCalendarAccounts,
-  loadUserCalendarCredential,
-  microsoftClient,
   organiseConnectedMailThreads,
   readConnectedMailAttachment,
   readConnectedMailConversation,
@@ -20,8 +17,9 @@ import {
   type Actor,
   type ConnectedMailDeps,
 } from '@nessie/team-admin'
-import { calendarFetch } from '@nessie/team-admin/google-calendar-transport'
 
+import type { McpCalendarRuntime } from './calendar-runtime.js'
+import { respondToMailCalendarEvent } from '../services/mail-calendar-response.js'
 import type { RouteDeps } from '../routes/types.js'
 import {
   invalidateConnectedMailSummary,
@@ -37,9 +35,7 @@ import {
 
 export type { McpMailComposePayload, McpMailSendInput }
 
-const GOOGLE_CALENDAR_API = 'https://www.googleapis.com/calendar/v3'
 const GOOGLE_RESPONSE = { accept: 'accepted', tentative: 'tentative', decline: 'declined' } as const
-const MS_RESPONSE = { accept: 'accept', tentative: 'tentativelyAccept', decline: 'decline' } as const
 const IMIP_PARTSTAT = { accept: 'ACCEPTED', tentative: 'TENTATIVE', decline: 'DECLINED' } as const
 
 export type McpMailUploadInput = {
@@ -52,50 +48,7 @@ export type McpMailUploadInput = {
 }
 
 export type McpMailCalendarConflict = { title: string; start: string; end: string }
-type CalendarEventItem = { title: string; start: string; end: string; declined?: boolean }
-export type McpMailCalendarWeekReader = (
-  actor: AuthorizedActionContext,
-  query: { from: string; to: string; people: readonly string[] | null },
-) => Promise<{
-  ok: boolean
-  week?: { people: Array<{ userId: string; events: CalendarEventItem[] }> }
-}>
-
-const googleCalendarRsvp = async (
-  accessToken: string,
-  selfEmail: string,
-  invite: { uid: string; startsAt: string; endsAt?: string; summary: string },
-  response: 'accepted' | 'tentative' | 'declined',
-): Promise<boolean> => {
-  const dayMs = 24 * 60 * 60 * 1000
-  const startMs = Date.parse(invite.startsAt)
-  const endMs = invite.endsAt ? Date.parse(invite.endsAt) : startMs
-  const query = new URLSearchParams({
-    iCalUID: invite.uid,
-    timeMin: new Date(startMs - dayMs).toISOString(),
-    timeMax: new Date(endMs + dayMs).toISOString(),
-    singleEvents: 'true',
-  })
-  const headers = { authorization: `Bearer ${accessToken}`, 'content-type': 'application/json' }
-  const listed = await calendarFetch(`${GOOGLE_CALENDAR_API}/calendars/primary/events?${query}`, { headers })
-  if (!listed.ok) return false
-  const body = (await listed.json()) as {
-    items?: Array<{ id?: string; attendees?: Array<{ email?: string; responseStatus?: string }> }>
-  }
-  const event = body.items?.[0]
-  if (!event?.id || !event.attendees?.some(a => a.email?.toLowerCase() === selfEmail.toLowerCase())) return false
-  const attendees = event.attendees.map(attendee =>
-    attendee.email?.toLowerCase() === selfEmail.toLowerCase()
-      ? { ...attendee, email: selfEmail, responseStatus: response }
-      : attendee)
-  const eventPath = `${GOOGLE_CALENDAR_API}/calendars/primary/events/${encodeURIComponent(event.id)}?sendUpdates=all`
-  const patched = await calendarFetch(eventPath, {
-    method: 'PATCH',
-    headers,
-    body: JSON.stringify({ attendees }),
-  })
-  return patched.ok
-}
+export type McpMailCalendarWeekReader = McpCalendarRuntime['week']
 
 export const createMailRuntimeActions = (
   deps: RouteDeps,
@@ -212,54 +165,15 @@ export const createMailRuntimeActions = (
       if (week.ok && week.week) {
         const selfRow = week.week.people.find(person => person.userId === actor.userId)
         for (const event of selfRow?.events ?? []) {
-          if (!event.declined) conflicts.push({ title: event.title, start: event.start, end: event.end })
-        }
-      }
-    }
-    let dispatchedVia: 'microsoft' | 'google' | 'imip' | null = null
-    const calAccounts = isSelectedTeam(actor.teamId) ? await listUserCalendarAccounts(deps.prisma, actor) : []
-    const order = account.source === 'microsoft' ? ['microsoft', 'google'] : ['google', 'microsoft']
-    for (const provider of order) {
-      const match = calAccounts.find(candidate => candidate.provider === provider && candidate.state === 'connected')
-      if (!match) continue
-      try {
-        const cred = await loadUserCalendarCredential(deps.prisma, {
-          organizationId: actor.organizationId,
-          teamId: actor.teamId,
-          userId: actor.userId,
-          connectionId: match.id,
-          capabilityId: 'calendar.write',
-          encryptionSecret: deps.encryptionKeyRing,
-        })
-        if (cred.provider === 'microsoft') {
-          const filter = encodeURIComponent(`iCalUId eq '${invite.uid.replaceAll("'", "''")}'`)
-          const found = await microsoftClient(serviceDeps).mailRequest<{ value?: Array<{ id?: string }> }>(
-            cred.credential.accessToken,
-            'calendar.findByIcalUid',
-            `https://graph.microsoft.com/v1.0/me/events?$filter=${filter}&$select=id`,
-          )
-          const eventId = found.value?.[0]?.id
-          if (eventId) {
-            const action = MS_RESPONSE[input.response]
-            await microsoftClient(serviceDeps).mailRequest(
-              cred.credential.accessToken,
-              'calendar.respond',
-              `https://graph.microsoft.com/v1.0/me/events/${encodeURIComponent(eventId)}/${action}`,
-              { method: 'POST', body: { sendResponse: true } },
-            )
-            dispatchedVia = 'microsoft'
-            break
+          if (!event.free && Date.parse(event.start) < endMs && Date.parse(event.end) > startMs) {
+            conflicts.push({ title: event.title ?? '', start: event.start, end: event.end })
           }
-        } else if (await googleCalendarRsvp(
-          cred.credential.accessToken, cred.externalUserId, invite, GOOGLE_RESPONSE[input.response],
-        )) {
-          dispatchedVia = 'google'
-          break
         }
-      } catch {
-        // Try next calendar provider or iMIP fallback.
       }
     }
+    let dispatchedVia: 'microsoft' | 'google' | 'imip' | null = await respondToMailCalendarEvent(
+      deps.prisma, actor, serviceDeps, invite, GOOGLE_RESPONSE[input.response],
+    )
     if (!dispatchedVia && invite.organizer && account.source === 'mailbox' && account.canSend !== false) {
       const dtStamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z')
       const ics = [

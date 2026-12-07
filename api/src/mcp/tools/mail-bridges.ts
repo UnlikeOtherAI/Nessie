@@ -298,7 +298,7 @@ export const mailBridgeTools = (): McpToolDefinition[] => [
             response: input.response as 'accept' | 'tentative' | 'decline',
             folder,
           },
-          context.calendar?.week as never,
+          context.calendar?.week,
           signal,
         ))
         const remaining = await mail.releaseGrants()
