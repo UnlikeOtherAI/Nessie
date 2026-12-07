@@ -77,8 +77,8 @@ export function PayrollRuns({ session, adding }: { session: PayrollSession; addi
       ]} empty={<p>{t('noAttention')}</p>} />
       : <DataTable viewportClassName="finance-table" label={t('runs')} expandable={false} stackBelowSm rows={periods} rowKey={p => p.id}
         onRowClick={p => { void open(runPath(p.id)) }} columns={[
-          { key: 'period', header: t('period'), render: p => <span className="tabular-nums">{periodName(p)}</span> },
-          { key: 'pay', header: t('payOn'), render: p => <time className="tabular-nums" dateTime={p.payOn}>{date(p.payOn)}</time> },
+          { key: 'period', header: t('periodColumn'), render: p => <span className="tabular-nums">{periodName(p)}</span> },
+          { key: 'pay', header: t('paydayColumn'), render: p => <time className="tabular-nums" dateTime={p.payOn}>{date(p.payOn)}</time> },
           { key: 'state', header: t('status'), render: p => t(p.status) },
           ...(singleEmployer ? [] : [{ key: 'employer', header: t('employer'), render: (p: PayrollPeriod) =>
             employers.find(e => e.id === p.employerId)?.legalName ?? '—' }]),

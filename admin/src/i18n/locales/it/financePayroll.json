@@ -29,6 +29,8 @@
   "noMatches": "Nessuna matricola corrispondente.",
   "noAttention": "Nessun contratto mancante da verificare.",
   "period": "Periodo di paga",
+  "periodColumn": "Periodo",
+  "paydayColumn": "Giorno di paga",
   "startOn": "Inizio periodo",
   "endOn": "Fine periodo",
   "payOn": "Giorno di paga",

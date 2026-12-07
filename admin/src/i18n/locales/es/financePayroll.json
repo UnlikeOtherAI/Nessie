@@ -29,6 +29,8 @@
   "noMatches": "Ningún número coincide.",
   "noAttention": "No hay contratos pendientes de revisión.",
   "period": "Período de nómina",
+  "periodColumn": "Período",
+  "paydayColumn": "Día de pago",
   "startOn": "Inicio del período",
   "endOn": "Fin del período",
   "payOn": "Día de pago",

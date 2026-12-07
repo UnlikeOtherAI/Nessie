@@ -70,7 +70,7 @@ export function OwnPayslips({ query }: { query: ReturnType<typeof useOwnPayslips
         required value={second} onChange={e => setSecond(e.target.value)} />
     </FormField>}
     <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-      <button disabled={busy} style={{ minHeight: 44 }} className="admin-button admin-button-primary max-[399px]:w-full">
+      <button disabled={busy} style={{ minHeight: 44 }} className="admin-button admin-button-primary max-[400px]:w-full">
         {t(challenge ? 'employee.verify' : 'employee.sendCode')}
       </button>
       {challenge && <button type="button" disabled={busy}

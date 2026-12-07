@@ -29,6 +29,8 @@
   "noMatches": "No matching pay numbers.",
   "noAttention": "No missing contracts to review.",
   "period": "Pay period",
+  "periodColumn": "Period",
+  "paydayColumn": "Payday",
   "startOn": "Period starts",
   "endOn": "Period ends",
   "payOn": "Pay day",
