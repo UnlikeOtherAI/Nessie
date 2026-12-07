@@ -29,6 +29,17 @@ export { FINANCE_RECEIPT_MATCH_PAGE_SIZE, FINANCE_RECEIPT_LINE_LIMIT,
   type EmployeeReceiptRow, type EmployeeReceiptFacts, financeReceiptFileMatches, isFinanceReceiptXml, FinanceReceiptScanSchema, FinanceReceiptOriginalSchema, FinanceReceiptMimeSchema, type FinanceCashReceiptDetail, type FinanceCashReceiptSnapshot } from './finance-cash-receipts.js'
 
 export const FINANCE_CASH_POLICY_ACTIONS = ['view', 'create', 'edit', 'link', 'revoke'] as const satisfies readonly PolicyAction[]
+export const SendMailAttachmentToFinanceInputSchema = z.object({
+  folder: z.string().min(1).max(500).optional(),
+  messageId: z.string().min(1).max(500),
+  attachmentIndex: z.number().int().min(0).max(99),
+  note: z.string().max(1000).optional(),
+  amount: z.string().trim().min(1).max(40).optional(),
+  currency: FinanceCurrencySchema.optional(),
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+  confirmSharedFinance: z.boolean().optional(),
+}).strict()
+
 const id = z.string().uuid()
 const label = z.string().trim().min(1).max(240)
 const transferFields = {

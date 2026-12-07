@@ -15,9 +15,9 @@ import {
   ConnectedMailThreadsQuerySchema,
   CreateTicketFromMailInputSchema,
   MailCalendarRsvpInputSchema,
-  SendMailAttachmentToFinanceInputSchema,
   ShareMailToChannelInputSchema,
 } from '../connected-mail.js'
+import { SendMailAttachmentToFinanceInputSchema } from '../finance-cash.js'
 import { reviewUrlForMailPresentation } from '../mail-surface-path.js'
 
 test('connected mail compose input refuses a client-supplied sender', () => {

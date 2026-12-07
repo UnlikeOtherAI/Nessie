@@ -6,13 +6,13 @@ import {
   ConnectedMailConversationParamsSchema,
   CreateTicketFromMailInputSchema,
   PERSON_MESSAGE_AUTHORSHIP,
-  SendMailAttachmentToFinanceInputSchema,
   ShareMailToChannelInputSchema,
   buildNessieResourcePath,
   type AuthorizedActionContext,
   type ConnectedMailConversation,
 } from '@nessie/schemas'
 import {
+  SendMailAttachmentToFinanceInputSchema,
   FINANCE_RECEIPT_MAX_BYTES,
   FinanceReceiptMimeSchema,
   isFinanceReceiptXml,
