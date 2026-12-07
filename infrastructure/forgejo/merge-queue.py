@@ -18,7 +18,7 @@ SERVER = "http://127.0.0.1:3000"
 API = f"{SERVER}/api/v1/repos/{OWNER}/{NAME}"
 DATABASE = "/srv/forgejo/data/gitea/gitea.db"
 SOURCE = "/srv/forgejo/data/git/repositories/unlikeotherai/nessie.git"
-GITHUB = f"git@github.com:{OWNER}/{NAME}.git"
+GITHUB = "https://github.com/"
 STATE = Path("/var/lib/nessie-merge-queue")
 # A candidate on FULL runs every check: main's tip has no verified run for a
 # narrowed run to build on (scripts/ci-scope.mjs).
@@ -145,15 +145,18 @@ class Forgejo:
 class Repository:
     """A private clone for composing candidates, so nothing is written into Forgejo's own repository as root."""
 
-    def __init__(self, token):
+    def __init__(self, token, state=STATE):
         basic = base64.b64encode(f"merge-queue:{token}".encode()).decode()
-        self.env = {**os.environ, "HOME": str(STATE), "GIT_TERMINAL_PROMPT": "0",
+        self.state = state
+        self.env = {**os.environ, "HOME": str(state), "GIT_TERMINAL_PROMPT": "0",
                     "GIT_AUTHOR_NAME": "Nessie merge queue", "GIT_COMMITTER_NAME": "Nessie merge queue",
                     "GIT_AUTHOR_EMAIL": "merge-queue@build1.unlikeotherai.com",
                     "GIT_COMMITTER_EMAIL": "merge-queue@build1.unlikeotherai.com",
                     "GIT_CONFIG_COUNT": "2", "GIT_CONFIG_KEY_0": "safe.directory", "GIT_CONFIG_VALUE_0": "*",
-                    "GIT_CONFIG_KEY_1": "http.extraHeader", "GIT_CONFIG_VALUE_1": "Authorization: Basic " + basic}
-        self.path = STATE / "repo.git"
+                    # Scoped to Forgejo: the header never travels to another host.
+                    "GIT_CONFIG_KEY_1": f"http.{SERVER}/.extraHeader",
+                    "GIT_CONFIG_VALUE_1": "Authorization: Basic " + basic}
+        self.path = state / "repo.git"
         if not self.path.exists():
             subprocess.run(["git", "init", "--bare", "--quiet", str(self.path)], check=True, env=self.env)
 
@@ -208,12 +211,13 @@ class Repository:
         return result.returncode == 0
 
     def mirror(self, sha):
-        key = STATE / "github-mirror-key"
-        if not key.exists():
+        token = self.state / "github-mirror-token"
+        if not token.exists():
             return False
-        ssh = f"ssh -i {key} -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile={STATE}/known_hosts"
-        result = self.git("push", "--quiet", GITHUB, f"{sha}:refs/heads/{BRANCH}", check=False,
-                          env={"GIT_SSH_COMMAND": ssh})
+        basic = base64.b64encode(f"x-access-token:{token.read_text().strip()}".encode()).decode()
+        result = self.git("push", "--quiet", f"{GITHUB}{OWNER}/{NAME}.git", f"{sha}:refs/heads/{BRANCH}",
+                          check=False, env={"GIT_CONFIG_COUNT": "3", "GIT_CONFIG_KEY_2": f"http.{GITHUB}.extraHeader",
+                                            "GIT_CONFIG_VALUE_2": "Authorization: Basic " + basic})
         if result.returncode:
             print(f"GitHub did not take main at {sha[:10]}: {result.stderr.strip()[-300:]}")
         return result.returncode == 0

@@ -209,16 +209,11 @@ team. Its state is in `/var/lib/nessie-merge-queue`, mode 0700.
    and merges are limited to `merge-queue`. Owners keep their override for an
    emergency.
 
-3. Give the queue a way to copy `main` to GitHub. Create a key, add its public
-   half to the GitHub repository as a deploy key with write access, and pin
-   GitHub's host key:
-
-   ```bash
-   ssh-keygen -t ed25519 -N '' -C merge-queue@build1 -f github-mirror-key
-   echo 'github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl' > known_hosts
-   ```
-
-   Without the key the queue still merges, and `main` on GitHub falls behind.
+3. Give the queue a way to copy `main` to GitHub. Create a fine-grained GitHub
+   token limited to this repository with **Contents: Read and write**, and
+   store it in `github-mirror-token`, mode 0600. The organisation disables
+   deploy keys, so a key cannot be used. Without the token the queue still
+   merges, and `main` on GitHub falls behind until someone pushes it.
 
 4. Install `nessie-merge-queue.{service,timer}` and run
    `systemctl enable --now nessie-merge-queue.timer`. The journal

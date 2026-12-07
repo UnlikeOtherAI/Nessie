@@ -81,9 +81,9 @@ class Composition(unittest.TestCase):
                     "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@example.com"}
         self.git("init", "--quiet", "--initial-branch=main", str(self.source), cwd=root)
         self.commit("main", {"a.txt": "one\n", "b.txt": "one\n"})
-        queue["STATE"] = root / "state"
-        queue["STATE"].mkdir()
-        self.repository = queue["Repository"]("token")
+        (root / "state").mkdir()
+        self.repository = queue["Repository"]("token", root / "state")
+        self.assertEqual(self.repository.path.parent, root / "state")
         self.repository.git("fetch", "--quiet", str(self.source), "+refs/heads/*:refs/heads/*")
 
     def git(self, *args, cwd=None):
