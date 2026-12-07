@@ -86,10 +86,12 @@ export async function applyPayrollCommand(tx: Prisma.TransactionClient,
   if (approving) await checkPreparedTime(tx, period)
   const entries = await tx.payrollEntry.findMany({ where: { bookId, periodId: period.id }, include: slipInclude })
   const departments = entries.map(e => e.term.departmentId)
+  let completeRoster = true
   if (approving && !period.correctsPeriodId) {
     const coverage = await runParticipation(tx, period, entries.map(e => e.employeeId))
     const limit = await tx.payrollApproverLimit.findUnique({ where: { bookId_actorId: { bookId, actorId } } })
     const outstanding = coverage.outstandingPeople
+    completeRoster = !outstanding.length
     if (outstanding.some(p => !limit || (p.departmentId && limit.departmentIds.includes(p.departmentId)))) {
       throw new PayrollError('incomplete')
     }
@@ -108,7 +110,7 @@ export async function applyPayrollCommand(tx: Prisma.TransactionClient,
     }
   }
   if (approving && !await approveDepartments(tx, period, actorId,
-    departments)) return period.id
+    departments, completeRoster)) return period.id
   await tx.payrollPeriod.update({ where: { id: period.id }, data: transition })
   return period.id
 }

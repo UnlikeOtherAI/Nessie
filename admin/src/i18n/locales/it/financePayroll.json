@@ -160,5 +160,6 @@
   "noAdjustment": "Nessuna rettifica",
   "incomplete": "Controlla le persone con dati mancanti prima di approvare questa elaborazione.",
   "deniedRuns": "Per consultare le elaborazioni paghe serve il ruolo di responsabile paghe, approvatore o contabile. Chiedilo all’amministratore che assegna i ruoli per le paghe del team.",
-  "deniedPeople": "Per vedere le persone a libro paga serve il ruolo di responsabile paghe o contabile. Chiedilo all’amministratore che assegna i ruoli per le paghe del team."
+  "deniedPeople": "Per vedere le persone a libro paga serve il ruolo di responsabile paghe o contabile. Chiedilo all’amministratore che assegna i ruoli per le paghe del team.",
+  "exclusionHasTime": "Verifica le ore registrate per questa persona prima di escluderla."
 }

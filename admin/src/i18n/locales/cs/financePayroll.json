@@ -158,6 +158,7 @@
   "restored": "Znovu zahrnuto",
   "participationHistory": "Historie zařazení",
   "noAdjustment": "Bez opravy",
+  "exclusionHasTime": "Před vynecháním této osoby vyřešte její zaznamenaný pracovní čas.",
   "incomplete": "Před schválením zkontrolujte osoby, u kterých chybí údaje.",
   "outstanding_few": "U {{count}} osob chybí údaje",
   "outstanding_many": "U {{count}} osoby chybí údaje",

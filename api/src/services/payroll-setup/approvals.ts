@@ -2,7 +2,7 @@ import type { PayrollPeriod, Prisma } from '@prisma/client'
 import { FinanceNativeAccessError } from '../finance-native-access.js'
 import { assignedRoles, rolePrefix } from './role-grants.js'
 import { departmentPeriods } from '../finance-payroll/participation-scope.js'
-import { conflict, missing } from '../finance-payroll/records.js'
+import { conflict, missing, PayrollError } from '../finance-payroll/records.js'
 
 type Tx = Prisma.TransactionClient
 type Team = { organizationId: string; teamId: string }
@@ -37,7 +37,7 @@ export function approvalCoverage(departments: (string | null)[], allowed: string
   return { eligible, complete: required.length > 0 && pending.length === eligible.length }
 }
 export async function approveDepartments(tx: Tx, period: PayrollPeriod,
-  actorId: string, departments: (string | null)[]) {
+  actorId: string, departments: (string | null)[], completeRoster: boolean) {
   const where = { periodId: period.id, version: period.version }
   const signed = await tx.payrollDepartmentApproval.findMany({ where, select: { groupKey: true } })
   const limit = await tx.payrollApproverLimit.findUnique({ where: {
@@ -48,6 +48,7 @@ export async function approveDepartments(tx: Tx, period: PayrollPeriod,
     if (signed.length) return conflict()
     throw new FinanceNativeAccessError('policy_denied')
   }
+  if (complete && !completeRoster) throw new PayrollError('incomplete')
   await tx.payrollDepartmentApproval.createMany({ data: eligible.map(groupKey => ({ ...where, actorId, groupKey })) })
   return complete
 }
