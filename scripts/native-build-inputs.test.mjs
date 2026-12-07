@@ -43,8 +43,32 @@ function trackedSources(directories, checkout = '.') {
 
 const schemaSources = trackedSources(['packages/schemas/src']);
 
-// Match exact names and subpaths, including renamed imports.
-const contractNames = [...new Set(schemaSources.filter(file => browserContracts.includes(file)).flatMap(exportedNames))];
+// A consumer reaches a contract through its module path, which is matched
+// below, or through the umbrella barrel, which hides the module. Only a name
+// the barrel re-exports can therefore be used without naming its module, so
+// only those names are matched by word. A subpath-only module may export a
+// plain word such as `unsupported` without flagging every file that says it.
+function barrelModules() {
+  const reached = new Set();
+  for (const pending = ['index']; pending.length;) {
+    const source = readFileSync(new URL(schemaFile(pending.pop()), root), 'utf8');
+    for (const [, name] of source.matchAll(/^export (?:type )?(?:\*|\{[^}]+\}) from ['"]\.\/([\w/-]+)\.js['"]/gm)) {
+      if (!reached.has(name) && schemaSources.includes(schemaFile(name))) {
+        reached.add(name);
+        pending.push(name);
+      }
+    }
+  }
+  return reached;
+}
+const throughBarrel = barrelModules();
+
+// Match exact names and subpaths, including renamed imports. Every contract's
+// export forms are still read, so an unmodelled form fails here.
+const contractNames = [...new Set(schemaSources.filter(file => browserContracts.includes(file)).flatMap(file => {
+  const names = exportedNames(file);
+  return throughBarrel.has(file.slice('packages/schemas/src/'.length, -'.ts'.length)) ? names : [];
+}))];
 const browserContractUse = new RegExp(`\\b(?:${contractNames.join('|')})\\b|${moduleUse([...SERVER_ADMIN_SCHEMA_MODULES])}`);
 const schemaBarrelUse = new RegExp(`${literal}(?:@nessie/schemas|[^'"\\x60\\n]*`
   + `(?:@nessie/schemas/|packages/schemas/(?:src|dist)/)index(?:\\.[cm]?[jt]s)?)${literal}`);
