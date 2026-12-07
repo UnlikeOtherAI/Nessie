@@ -201,6 +201,7 @@
     "statement": "Statement rows",
     "statementHint": "Paste up to 1,000 CSV rows with this header: reference,date,description,amount. Use YYYY-MM-DD and signed amounts.",
     "signedHint": "Use a positive amount for money in and a negative amount for money out.",
+    "photographReceipt": "Take a receipt photo",
     "originalHint": "PDF, JPEG or PNG, up to 5 MiB.",
     "interval": "Repeat every",
     "unit": "Frequency",

@@ -201,6 +201,7 @@
     "statement": "Righe dell’estratto conto",
     "statementHint": "Incolla fino a 1.000 righe CSV con l’intestazione reference,date,description,amount. Usa date AAAA-MM-GG e importi con segno.",
     "signedHint": "Usa un importo positivo per le entrate e negativo per le uscite.",
+    "photographReceipt": "Fotografa la ricevuta",
     "originalHint": "PDF, JPEG o PNG fino a 5 MiB.",
     "interval": "Ripeti ogni",
     "unit": "Frequenza",
