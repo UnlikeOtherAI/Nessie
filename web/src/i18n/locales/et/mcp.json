@@ -378,6 +378,7 @@
       "alias": "Juurutus võib vastata ka teisel, lühemal aadressil: Nessie Cloudi <code>https://nessie.works/mcp</code> suunatakse API-sse ja klient, kes sisenes sel viisil, saab tagasi selle aadressi ressursina, samal ajal kui sisselogimine jääb API-sse. Ümbersuunamine ei sobiks, sest klient keeldub metaandmetest, mis nimetavad muud aadressi kui selle, mille ta sai. Operaator loetleb need päritolud keskkonnamuutujas <code>NESSIE_MCP_ALIAS_ORIGINS</code>."
     },
     "scopes": {
+      "outboxSender": "Jaotises Clients › Väljundkaust › Ülevaatamiseks saab seotud rakendus, millel on Clientsis kirjutusõigus, valida väljale Saatja sinu ühendatud privaatse e-posti aadressi. Saada mustand ise väljundkaustast.",
       "heading": "Ulatused ja tööriistad",
       "intro": "Kasuta <strong>Your settings › Security › Nessie MCP</strong>, et vaadata programmi juurdepääsu ja lisada oma praegune meeskond. <strong>All my teams</strong> hõlmab ka hiljem liitutavaid meeskondi. Ühendatud meeskondade vaatamiseks kasuta <code>nessie_team_list</code> ja meeskonna otsimiseks <code>nessie_team_target</code>.",
       "scopeHeader": "Ulatus",

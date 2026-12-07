@@ -73,7 +73,8 @@ same functions.
   SMTP and Gmail senders. Choosing a private sender keeps the draft in review. Its owner can send or
   schedule it. Other team members gain no mailbox access. The original draft retains its audience.
   The private conversation belongs to the owner in the selected team. Source ownership and revision
-  are checked again at dispatch. A program or agent may prepare a private From only within its mailbox grants. If the current mailbox
+  are checked again at dispatch. Paired MCP programs can choose the paired person's own private From using the
+  Clients scopes. Nessie agents use their mailbox grants. If the current mailbox
   is unavailable, a reviewer can select another one they can use.
 - In the owner's Personal Assistant conversation, `clients_outreach_manage` lists granted private
   senders and editable first-message email drafts in the selected team. `outbox_set_sender` saves
@@ -356,7 +357,10 @@ relationship's channels and contact. Find the stream using
 `nessie_clients_conversation_get`.
 
 - `nessie_clients_outbox_list` gives the draft ID, current revision and saved addressing.
-- `nessie_clients_outbox_email_senders_list` lists mailboxes this person can send from in the selected team.
+- `nessie_clients_outbox_email_senders_list` lists the draft's available team senders and the paired person's private
+  senders. Draft addressing uses `clients_read` to list senders and `clients_write` to save the selection.
+- The mailbox owner sends or schedules a private From in Clients › Outbox. Reading mail or managing a private
+  mailbox over MCP still requires its own mailbox grant.
 - `nessie_clients_outbox_email_update` saves `endpointId`, `to` and `cc` on a waiting draft.
   Omit a field to keep it. Pass an empty Cc list to clear it. Requires `clients_write`.
 - `nessie_clients_outbox_email_send` takes the reviewed revision and uses the saved addressing.

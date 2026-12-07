@@ -226,6 +226,7 @@ export const McpPage = () => {
           ))}
         </tbody>
       </table>
+      <p>{inbound.scopes.outboxSender}</p>
       <p>{inbound.scopes.missingScope}</p>
       <p>{inbound.scopes.trackers}</p>
 

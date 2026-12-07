@@ -378,6 +378,7 @@
       "alias": "Un despliegue también puede responder en una segunda dirección, más corta: la <code>https://nessie.works/mcp</code> de Nessie Cloud se redirige por proxy a la API, y a un cliente que llegó por esa vía se le devuelve esa dirección como recurso, mientras que el inicio de sesión sigue en la API. Una redirección no serviría, porque un cliente rechaza metadatos que nombran otra dirección distinta de la que se le dio. El operador enumera estos orígenes en <code>NESSIE_MCP_ALIAS_ORIGINS</code>."
     },
     "scopes": {
+      "outboxSender": "En Clients › Bandeja de salida › Para revisar, una aplicación vinculada con permiso de escritura en Clients puede elegir tu dirección de correo privada conectada en el campo De. Envía tú el borrador desde la bandeja de salida.",
       "heading": "Ámbitos y herramientas",
       "intro": "Usa <strong>Tus ajustes › Seguridad › Nessie MCP</strong> para revisar el acceso de un programa y añadir tu equipo actual. <strong>Todos mis equipos</strong> incluye los equipos a los que te unas más adelante. Usa <code>nessie_team_list</code> para ver los equipos conectados y <code>nessie_team_target</code> para buscar un equipo.",
       "scopeHeader": "Ámbito",

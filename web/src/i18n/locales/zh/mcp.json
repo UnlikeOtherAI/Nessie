@@ -378,6 +378,7 @@
       "alias": "一个部署还可以在第二个更短的地址上作答：Nessie Cloud 的 <code>https://nessie.works/mcp</code> 会被代理到 API，以这种方式进入的客户端会被返回该地址作为资源，而登录仍然在 API 上进行。重定向并不可行，因为客户端会拒绝元数据中指向其所获地址以外任何地址的内容。运维人员在 <code>NESSIE_MCP_ALIAS_ORIGINS</code> 中列出这些来源。"
     },
     "scopes": {
+      "outboxSender": "在 Clients › 发件箱 › 待审核中，具有 Clients 写入权限的已配对应用可在发件人栏选择你已连接的私人邮箱地址。请自行从发件箱发送草稿。",
       "heading": "范围与工具",
       "intro": "使用 <strong>Your settings › Security › Nessie MCP</strong> 查看程序访问权限并添加当前团队。<strong>All my teams</strong> 包含你之后加入的团队。使用 <code>nessie_team_list</code> 查看已连接团队，使用 <code>nessie_team_target</code> 查找团队。",
       "scopeHeader": "范围",

@@ -378,6 +378,7 @@
       "alias": "Egy telepítés egy második, rövidebb címen is válaszolhat: a Nessie Cloud <code>https://nessie.works/mcp</code> címe az API-hoz van átirányítva, és az így érkező kliens ezt a címet kapja vissza erőforrásként, a bejelentkezés pedig az API-n marad. Átirányítás nem működne, mert egy kliens elutasít minden metaadatot, amely a megkapott címtől eltérő címet nevez meg. Az üzemeltető a <code>NESSIE_MCP_ALIAS_ORIGINS</code> értékben sorolja fel ezeket az originöket."
     },
     "scopes": {
+      "outboxSender": "A Clients › Kimenő üzenetek › Ellenőrzésre alatt a Clients írási jogosultságával rendelkező párosított alkalmazás kiválaszthatja a csatlakoztatott privát e-mail-címét a Feladó mezőben. A piszkozatot Ön küldheti el a Kimenő üzenetek közül.",
       "heading": "Hatókörök és eszközök",
       "intro": "A <strong>Saját beállítások › Biztonság › Nessie MCP</strong> menüben tekintsd át egy program hozzáférését, és add hozzá az aktuális csapatodat. Az <strong>Összes csapatom</strong> a később csatlakozó csapatokat is tartalmazza. A <code>nessie_team_list</code> segítségével megtekintheted a kapcsolt csapatokat, a <code>nessie_team_target</code> segítségével pedig megkereshetsz egy csapatot.",
       "scopeHeader": "Hatókör",
