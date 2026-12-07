@@ -211,6 +211,7 @@
       "manual": "La lecture n’a pas abouti. Saisissez les données ou réessayez."
     },
     "photographReceipt": "Photographier le reçu",
+    "receiptTooLarge": "L’original dépasse 10 Mio. Prenez une photo de plus faible résolution ou choisissez un fichier plus petit.",
     "originalHint": "PDF, JPEG ou PNG, jusqu’à 10 Mio.",
     "interval": "Répéter tous les",
     "unit": "Fréquence",

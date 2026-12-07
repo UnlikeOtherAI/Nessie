@@ -21,7 +21,8 @@ type Tx = Prisma.TransactionClient
 type ReceiptAction = Extract<FinanceCashCommand, { action: 'editReceipt' | 'postReceipt' | 'voidReceipt'
   | 'matchReceipt' | 'detachReceipt' | 'setReceiptLines' | 'categoriseReceipt' }>
 const receiptFacts = {
-  id: true, label: true, merchant: true, vatAmount: true, supplierId: true, currency: true, amount: true, issuedOn: true,
+  id: true, label: true, merchant: true, vatAmount: true, supplierId: true,
+  currency: true, amount: true, issuedOn: true,
   filename: true, mime: true, receiptNumber: true, revision: true, voidedAt: true, matchedExisting: true,
   lineEvidence: true, lineTotal: true, categoryId: true, supplier: { select: { name: true } },
   payableBill: { select: { id: true, supplierId: true } },
@@ -58,7 +59,8 @@ const currentReceipt = async (tx: Tx, bookId: string, receiptId: string): Promis
 const snapshot = (receipt: ReceiptRecord): FinanceCashReceiptSnapshot => {
   const currency = cashCurrency(receipt.currency)
   return { label: receipt.label, ...(receipt.merchant && { merchant: receipt.merchant }),
-    ...(receipt.vatAmount && { vatAmount: cashAmount(currency, receipt.vatAmount) }), date: dayString(receipt.issuedOn), supplierId: receipt.supplierId,
+    ...(receipt.vatAmount && { vatAmount: cashAmount(currency, receipt.vatAmount) }),
+    date: dayString(receipt.issuedOn), supplierId: receipt.supplierId,
     supplier: receipt.supplier?.name ?? null, receiptNumber: receipt.receiptNumber,
     money: { currency, amount: cashAmount(currency, receipt.amount) } }
 }

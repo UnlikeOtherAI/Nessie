@@ -29,7 +29,8 @@ async function keptReceipt(tx: Prisma.TransactionClient, bookId: string, origina
   if (kept.label === details.label && kept.currency === details.currency && kept.amount.equals(details.amount)
     && kept.issuedOn.getTime() === details.issuedOn.getTime() && kept.supplierId === details.supplierId
     && kept.receiptNumber === details.receiptNumber && kept.merchant === details.merchant
-    && (details.vatAmount === null ? kept.vatAmount === null : kept.vatAmount?.equals(details.vatAmount))) return kept.id
+    && (details.vatAmount === null ? kept.vatAmount === null : kept.vatAmount?.equals(details.vatAmount)))
+    return kept.id
   throw new FinanceCashError('duplicate_receipt', kept.id)
 }
 

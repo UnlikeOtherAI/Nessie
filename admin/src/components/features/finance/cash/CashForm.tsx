@@ -67,6 +67,8 @@ export function CashForm({ action, selection, receipt, template, preferredCurren
   const [duplicate, setDuplicate] = useState<string>()
   const [busy, setBusy] = useState(false)
   const pending = useRef(false)
+  const latestCanUse = useRef(canUse)
+  latestCanUse.current = canUse
   const model = cashFormModel(action, values, t, selection, receipt, {
     sourceCurrency: account?.currency ?? selection?.currency,
     destinationCurrency: destination?.currency ?? selection?.destinationCurrency,
@@ -114,7 +116,7 @@ export function CashForm({ action, selection, receipt, template, preferredCurren
     try {
       const command = await cashCommand(action, values, selection, file, receipt)
       assertCurrentTeamContent(uploadScope)
-      const { resultId } = await submitCash(api, command, canUse)
+      const { resultId } = await submitCash(api, command, () => latestCanUse.current())
       if (command.action === 'receipt' && values.suggestCategory === 'yes') {
         startCashReceiptUploadSuggestion(queryClient, api, resultId, uploadScope)
       }
@@ -162,7 +164,7 @@ export function CashForm({ action, selection, receipt, template, preferredCurren
           }} /> :
           <FormField key={f.id} label={f.label} help={f.hint} required={f.required}
             error={f.control === 'attachment' && fileError
-              ? t(fileError === 'oversized' ? 'cash.originalHint' : 'intakeFiles.' + fileError)
+              ? t(fileError === 'oversized' ? 'cash.receiptTooLarge' : 'intakeFiles.' + fileError)
               : undefined}>
             {f.control === 'choice' ? <Select value={f.value} required={f.required}
               disabled={f.id === 'suggestCategory' && (!file || Boolean(fileError))} onChange={e => change(f.id, e.target.value)}>
