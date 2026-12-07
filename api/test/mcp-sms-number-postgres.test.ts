@@ -119,7 +119,8 @@ async function numberFixture(t: test.TestContext) {
     await f.prisma.teamMember.create({ data: { teamId: otherTeam.id, userId: f.owner.id, role: 'admin' } })
     return mint(f.owner.id, ['clients_write', 'clients_read'], otherTeam.id)
   }
-  return { f, origin, narrow, member, api, directory, numberId, numberKey, agent, settings, cases, invoke, siblingToken, mint }
+  return { f, origin, narrow, member, api, directory, numberId, numberKey, agent, settings,
+    cases, invoke, siblingToken, mint }
 }
 
 test('paired number and call tools require their declared scopes and team authority', async t => {

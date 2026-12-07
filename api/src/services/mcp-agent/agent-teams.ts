@@ -176,7 +176,8 @@ export const admitAgentTeam = async (
     const authorization = custody?.kind === 'agent_grant'
       ? await grantAuthorization(prisma, { userId, organizationId,
         teamId: team.teamId, identity }, grantDeps, touch,
-        identity.assuranceCredentialId === base.actionContext.uoaIdentity?.assuranceCredentialId ? credentialId : undefined)
+        identity.assuranceCredentialId === base.actionContext.uoaIdentity?.assuranceCredentialId
+          ? credentialId : undefined)
       : await authorize(organization.externalOrgId, identity)
     if (authorization.status === 'unavailable') {
       return {

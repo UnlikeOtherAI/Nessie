@@ -191,7 +191,8 @@ dbTest('paired newsletter tools share the route’s audience, mailbox, content r
         close: () => undefined,
         deliver: async (mail) => { await send(endpoints, mail); return { outcome: 'accepted' as const } },
       }),
-    }, { campaignId: id, ...(current.currentSendAuthorityId ? { authorityEpochId: current.currentSendAuthorityId } : {}) },
+    }, { campaignId: id,
+      ...(current.currentSendAuthorityId ? { authorityEpochId: current.currentSendAuthorityId } : {}) },
     { signal: AbortSignal.timeout(10_000) })
     assert.deepEqual(messages.map(message => /^To: .*?([a-z0-9]+@example\.test)/im.exec(message)?.[1]).sort(),
       expected.sort())

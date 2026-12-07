@@ -69,7 +69,7 @@ dbTest('a program edits an agent\'s settings and instruction files as the person
       return async (name: string, args: Record<string, unknown>) => {
         const result = await client.callTool({ arguments: args, name })
         const text = (result.content as Array<{ text: string }>)[0]!.text
-        return { isError: result.isError === true, payload: JSON.parse(text) as Record<string, any> }
+        return { isError: result.isError === true, payload: JSON.parse(text) as Record<string, unknown> }
       }
     }
     const scopes: McpToolContext['scopes'] = ['agents_read', 'agents_write', 'documents_read']

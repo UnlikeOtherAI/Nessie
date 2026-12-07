@@ -26,8 +26,9 @@ async function recordReach(prisma: PrismaClient, credential: AgentAccessCredenti
   }
 }
 
-export const standingTeams = async (prisma: PrismaClient, credential: AgentAccessCredential, deps: AgentGrantDeps, exactLocalTeamId?: string)
-: Promise<AgentConnectionTeam[]> => {
+export const standingTeams = async (
+  prisma: PrismaClient, credential: AgentAccessCredential, deps: AgentGrantDeps, exactLocalTeamId?: string,
+): Promise<AgentConnectionTeam[]> => {
   const identity = replayableUoaIdentity(credential.uoaIdentity)
   if (credential.uoaIdentity && !identity) throw new TeamDirectoryError(false)
   if (identity) {
@@ -115,7 +116,8 @@ export async function standingPathTeam(prisma: PrismaClient, credential: AgentAc
     }
   }
   if (!identity && !z.string().uuid().safeParse(id).success) return []
-  return (await standingTeams(prisma, credential, grant, identity ? undefined : id)).filter(team => (team.publicId ?? team.teamId) === id)
+  return (await standingTeams(prisma, credential, grant, identity ? undefined : id))
+    .filter(team => (team.publicId ?? team.teamId) === id)
 }
 
 /** UOA proves this exact target before an as-yet-unopened team gets a Nessie workspace. */

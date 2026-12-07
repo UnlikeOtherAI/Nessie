@@ -236,8 +236,10 @@ dbTest('newsletter MCP reads a bound team using live UOA membership and rejects 
   assert.ok(first.campaigns.some(campaign => campaign.id === f.campaign.id))
   const draft = await create.run(context as McpToolContext, { name: 'MCP draft' }) as { id: string; status: string }
   assert.equal(draft.status, 'draft')
-  assert.equal((await f.prisma.newsletterCampaign.findUniqueOrThrow({ where: { id: draft.id } })).createdByUserId, f.person.id)
-  const listSenders = () => senders.run(context as McpToolContext, {}) as Promise<{ senders: { connectionId: string }[] }>
+  const savedDraft = await f.prisma.newsletterCampaign.findUniqueOrThrow({ where: { id: draft.id } })
+  assert.equal(savedDraft.createdByUserId, f.person.id)
+  const listSenders = () =>
+    senders.run(context as McpToolContext, {}) as Promise<{ senders: { connectionId: string }[] }>
   assert.deepEqual((await listSenders()).senders.map(sender => sender.connectionId), [f.mailbox.id])
   const coworker = await f.prisma.user.create({ data: { uoaSub: randomUUID() } })
   t.after(async () => {

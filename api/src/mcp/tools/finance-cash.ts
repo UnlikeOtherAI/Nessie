@@ -1,4 +1,5 @@
-import { FinanceCashBankMatchGroupCommandSchema, FinanceCashVoidReceiptSchema, FinanceCashCommandSchema, FinanceCashQuerySchema, FinanceCashStatementInputSchema,
+import { FinanceCashBankMatchGroupCommandSchema, FinanceCashVoidReceiptSchema, FinanceCashCommandSchema,
+  FinanceCashQuerySchema, FinanceCashStatementInputSchema,
   type FinanceCashCommand } from '@nessie/schemas/finance-cash'
 import { FinanceCashClassificationCommandSchema,
   FinanceCashLabelCommandSchema } from '@nessie/schemas/finance-cash-classification'

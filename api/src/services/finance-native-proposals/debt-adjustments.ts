@@ -21,7 +21,8 @@ export type AssociationProposalPort = {
   review: (actor: AuthorizedActionContext, kind: DebtDocumentKind,
     input: unknown) => Promise<FinanceNativeAssociationReview>
   remap: (actor: AuthorizedActionContext, input: unknown,
-    approval: FinanceProposalCommit<FinanceNativeReceipt> | undefined, expectedKind?: DebtDocumentKind) => Promise<unknown>
+    approval: FinanceProposalCommit<FinanceNativeReceipt> | undefined,
+    expectedKind?: DebtDocumentKind) => Promise<unknown>
 }
 type Scope = { organizationId: string; teamId: string }
 export const debtDocumentView = (kind: DebtDocumentKind) =>

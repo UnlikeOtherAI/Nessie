@@ -271,7 +271,8 @@ export const reconcileSmsAcquisition = async (deps: SmsDomainDeps, actor: SmsAct
   if (found.length !== 1) return 'uncertain'
   await requireSmsAdmin(deps.prisma, actor)
   await authorizeAttachment?.()
-  const current = await deps.prisma.smsOperation.findUniqueOrThrow({ where: { id: operationId }, select: { state: true } })
+  const current = await deps.prisma.smsOperation.findUniqueOrThrow({ where: { id: operationId },
+    select: { state: true } })
   if (current.state !== operation.state) return current.state
   if (!deps.attachNumberBilling) throw new SmsDomainError('BILLING_UNAVAILABLE', 503)
   await deps.attachNumberBilling({ resourceId: operation.id, accountSid: found[0]!.account_sid,

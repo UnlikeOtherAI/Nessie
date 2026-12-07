@@ -9,7 +9,9 @@ export const retireSmsPrepaidAuthority = async (tx: Prisma.TransactionClient, nu
   const operations = await tx.smsOperation.findMany({ where: { numberId, kind: 'prepaid',
     state: { in: ['pending', 'active'] } } })
   for (const operation of operations) {
-    const binding = z.object({ allocationId: z.string(), delegateId: z.string().nullable().optional() }).parse(operation.input)
+    const binding = z.object({
+      allocationId: z.string(), delegateId: z.string().nullable().optional(),
+    }).parse(operation.input)
     if (binding.allocationId !== allocationId || (grantsOnly && !binding.delegateId)) continue
     await tx.smsOperation.update({ where: { id: operation.id }, data: { state: 'retiring',
       input: { ...(operation.input as Prisma.JsonObject), retireHold } } })

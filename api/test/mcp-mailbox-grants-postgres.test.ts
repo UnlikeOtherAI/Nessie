@@ -402,6 +402,7 @@ dbTest('OAuth result discovery is specific to the initiating program and live re
   payload.authorizationOrigin.actionContext.agentCredentialId = issued.credential.id
   await f.prisma.commsOAuthState.update({ where: { token }, data: { payload } })
   assert.deepEqual(await ids(), [f.gmail.id])
-  await f.prisma.commsConnection.update({ where: { id: f.gmail.id }, data: { authorizationRevision: { increment: 1 } } })
+  await f.prisma.commsConnection.update({ where: { id: f.gmail.id },
+    data: { authorizationRevision: { increment: 1 } } })
   assert.deepEqual(await ids(), [])
 })

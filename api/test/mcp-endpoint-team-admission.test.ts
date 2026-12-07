@@ -190,7 +190,8 @@ const fixture = async (multipleTeams = false, avatarGrant = false) => {
       name: string; title: string; effect: string; description: string; inputSchema: Record<string, unknown>
     }[]
   }
-  return { app, call, rpc, sectionTools, custodyReads, upstreamReads, admitted, catalogReads, protectedLaunchAccess, unavailableTeams,
+  return { app, call, rpc, sectionTools, custodyReads, upstreamReads, admitted, catalogReads,
+    protectedLaunchAccess, unavailableTeams,
     avatarProofs, avatarStatuses, contentBase64: image.toString('base64'),
     clearAvatarPermission: () => { grantRow.teamAvatarUpload = false },
     setScopes: (value: AgentAccessScope[]) => { scopes = value },

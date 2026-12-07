@@ -79,7 +79,8 @@ export const answerHijackedFailure = (raw: {
 }
 
 /** A request carrying the largest inline attachment, base64, plus its envelope. */
-export const MCP_REQUEST_MAX_BYTES = Math.ceil(Math.max(MCP_ATTACHMENT_MAX_BYTES, SPREADSHEET_IMPORT_LIMITS.maxImportBytes) / 3) * 4 + 1024 * 1024
+export const MCP_REQUEST_MAX_BYTES =
+  Math.ceil(Math.max(MCP_ATTACHMENT_MAX_BYTES, SPREADSHEET_IMPORT_LIMITS.maxImportBytes) / 3) * 4 + 1024 * 1024
 
 export const registerMcpEndpointRoutes = (
   app: FastifyInstance,
@@ -330,7 +331,8 @@ export const registerMcpEndpointRoutes = (
               visible.push(team)
               continue
             }
-            const admitted = await admitAgentTeam(prisma, { base: actorContext, team }, deps.authorizeUoa, authority, false)
+            const admitted = await admitAgentTeam(prisma, { base: actorContext, team },
+              deps.authorizeUoa, authority, false)
             if (admitted.ok) visible.push(team)
             else if (admitted.code === 'UOA_AUTHORIZATION_UNAVAILABLE') unavailable = true
           }

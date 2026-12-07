@@ -217,7 +217,8 @@ export const clientsConversationActionTools = (): McpToolDefinition[] => [
         if (!approval) return missing
         const frozen = CommsRecordApprovalContextSchema.safeParse(approval.context)
         if (!frozen.success || frozen.data.clientsRecord.conversationId !== conversationId
-          || frozen.data.clientsRecord.entryId !== record.id || frozen.data.clientsRecord.kind !== record.kind) return missing
+          || frozen.data.clientsRecord.entryId !== record.id
+          || frozen.data.clientsRecord.kind !== record.kind) return missing
         return { approvalId, proposal: frozen.data.clientsRecord, reviewPath: reviewPath(conversationId) }
       })
     },
