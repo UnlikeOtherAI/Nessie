@@ -6,28 +6,20 @@ import UIKit
 /// after 4 seconds on touch.
 @MainActor
 final class PadColumnSplitterView: UIView, UIPointerInteractionDelegate {
-  static let hitWidth: CGFloat = 28
-  private static let pillSize = CGSize(width: 26, height: 46)
-  private static let dotSize: CGFloat = 3
-  private static let dotGap: CGFloat = 4
-
-  var currentWidth: (() -> CGFloat)?
-  var onDrag: ((CGFloat) -> Void)?
-  var onCommit: (() -> Void)?
+  private let pill = UIView()
+  private let dots = (0..<3).map { _ in UIView() }
   var onStep: ((CGFloat) -> Void)?
 
   private(set) var isActivelyResizing = false
-
-  private let pill = UIView()
-  private let dots = (0..<3).map { _ in UIView() }
   private var isRevealed = false
   private var isHovering = false
   private var hideWork: DispatchWorkItem?
-  private var panStartWidth: CGFloat = PadColumnSizing.defaultWidth
   private var panelFill = UIColor.secondarySystemBackground
   private var restingBorder = UIColor.separator
   private var restingDots = UIColor.secondaryLabel
   private var activeColor = UIColor.tintColor
+
+  var isShown: Bool { isRevealed || isActivelyResizing || isHovering }
 
   override init(frame: CGRect) {
     super.init(frame: frame)
@@ -35,8 +27,8 @@ final class PadColumnSplitterView: UIView, UIPointerInteractionDelegate {
     isExclusiveTouch = true
 
     pill.isUserInteractionEnabled = false
-    pill.frame = CGRect(origin: .zero, size: Self.pillSize)
-    pill.layer.cornerRadius = Self.pillSize.width / 2
+    pill.frame = CGRect(origin: .zero, size: PadColumnSizing.pillSize)
+    pill.layer.cornerRadius = PadColumnSizing.pillSize.width / 2
     pill.layer.cornerCurve = .continuous
     pill.layer.borderWidth = 1
     pill.layer.shadowColor = UIColor.black.cgColor
@@ -44,29 +36,23 @@ final class PadColumnSplitterView: UIView, UIPointerInteractionDelegate {
     pill.layer.shadowRadius = 5
     pill.layer.shadowOffset = CGSize(width: 0, height: 3)
 
-    let totalDotsHeight = CGFloat(dots.count) * Self.dotSize + CGFloat(dots.count - 1) * Self.dotGap
-    let dotX = (Self.pillSize.width - Self.dotSize) / 2
-    let startY = (Self.pillSize.height - totalDotsHeight) / 2
+    let dotSize: CGFloat = 3
+    let dotGap: CGFloat = 4
+    let totalDotsHeight = CGFloat(dots.count) * dotSize + CGFloat(dots.count - 1) * dotGap
+    let dotX = (PadColumnSizing.pillSize.width - dotSize) / 2
+    let startY = (PadColumnSizing.pillSize.height - totalDotsHeight) / 2
     for (index, dot) in dots.enumerated() {
       dot.isUserInteractionEnabled = false
       dot.frame = CGRect(
         x: dotX,
-        y: startY + CGFloat(index) * (Self.dotSize + Self.dotGap),
-        width: Self.dotSize,
-        height: Self.dotSize
+        y: startY + CGFloat(index) * (dotSize + dotGap),
+        width: dotSize,
+        height: dotSize
       )
-      dot.layer.cornerRadius = Self.dotSize / 2
+      dot.layer.cornerRadius = dotSize / 2
       pill.addSubview(dot)
     }
     addSubview(pill)
-
-    let tap = UITapGestureRecognizer(target: self, action: #selector(handleTap))
-    tap.cancelsTouchesInView = false
-    addGestureRecognizer(tap)
-
-    let pan = UIPanGestureRecognizer(target: self, action: #selector(handlePan(_:)))
-    pan.cancelsTouchesInView = false
-    addGestureRecognizer(pan)
 
     let hover = UIHoverGestureRecognizer(target: self, action: #selector(handleHover(_:)))
     addGestureRecognizer(hover)
@@ -83,9 +69,23 @@ final class PadColumnSplitterView: UIView, UIPointerInteractionDelegate {
   @available(*, unavailable)
   required init?(coder: NSCoder) { nil }
 
+  override var accessibilityFrame: CGRect {
+    get { UIAccessibility.convertToScreenCoordinates(PadColumnSizing.pillHitRect(in: bounds), in: self) }
+    set {}
+  }
+
+  override func point(inside point: CGPoint, with event: UIEvent?) -> Bool {
+    PadColumnSizing.splitterClaimsPoint(
+      point,
+      in: bounds,
+      isPillVisible: isShown,
+      isHoverEvent: event?.type == .hover
+    )
+  }
+
   override func layoutSubviews() {
     super.layoutSubviews()
-    pill.bounds = CGRect(origin: .zero, size: Self.pillSize)
+    pill.bounds = CGRect(origin: .zero, size: PadColumnSizing.pillSize)
     pill.center = CGPoint(x: bounds.midX, y: bounds.midY)
   }
 
@@ -108,6 +108,28 @@ final class PadColumnSplitterView: UIView, UIPointerInteractionDelegate {
     guard !isRevealed else { return }
     isRevealed = true
     updateAppearance(animated: true)
+  }
+
+  func revealAndScheduleHide() {
+    reveal()
+    scheduleHide()
+  }
+
+  func beginResize() {
+    cancelHide()
+    isActivelyResizing = true
+    isRevealed = true
+    updateAppearance(animated: true)
+  }
+
+  func endResize(keepRevealedBriefly: Bool) {
+    if keepRevealedBriefly {
+      isActivelyResizing = false
+      updateAppearance(animated: true)
+      scheduleHide()
+    } else {
+      hideImmediately()
+    }
   }
 
   func hideImmediately() {
@@ -138,7 +160,7 @@ final class PadColumnSplitterView: UIView, UIPointerInteractionDelegate {
   }
 
   private func updateAppearance(animated: Bool) {
-    let shown = isRevealed || isActivelyResizing || isHovering
+    let shown = isShown
     let border = (isActivelyResizing ? activeColor : restingBorder).resolvedColor(with: traitCollection)
     let dotColor = (isActivelyResizing ? activeColor : restingDots).resolvedColor(with: traitCollection)
     let fill = panelFill.resolvedColor(with: traitCollection)
@@ -158,48 +180,6 @@ final class PadColumnSplitterView: UIView, UIPointerInteractionDelegate {
       )
     } else {
       apply()
-    }
-  }
-
-  override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
-    super.touchesBegan(touches, with: event)
-    reveal()
-  }
-
-  override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) {
-    super.touchesEnded(touches, with: event)
-    if !isActivelyResizing { scheduleHide() }
-  }
-
-  override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) {
-    super.touchesCancelled(touches, with: event)
-    if !isActivelyResizing { scheduleHide() }
-  }
-
-  @objc private func handleTap() {
-    reveal()
-    scheduleHide()
-  }
-
-  @objc private func handlePan(_ gesture: UIPanGestureRecognizer) {
-    switch gesture.state {
-    case .began:
-      panStartWidth = currentWidth?() ?? PadColumnSizing.defaultWidth
-      isActivelyResizing = true
-      isRevealed = true
-      cancelHide()
-      updateAppearance(animated: true)
-    case .changed:
-      let rawDx = gesture.translation(in: superview).x
-      let dx = effectiveUserInterfaceLayoutDirection == .rightToLeft ? -rawDx : rawDx
-      onDrag?(panStartWidth + dx)
-    case .ended, .cancelled, .failed:
-      isActivelyResizing = false
-      onCommit?()
-      updateAppearance(animated: true)
-      scheduleHide()
-    default:
-      break
     }
   }
 
@@ -225,7 +205,7 @@ final class PadColumnSplitterView: UIView, UIPointerInteractionDelegate {
     styleFor region: UIPointerRegion
   ) -> UIPointerStyle? {
     UIPointerStyle(
-      shape: .verticalBeam(length: Self.pillSize.height),
+      shape: .verticalBeam(length: PadColumnSizing.pillSize.height),
       constrainedAxes: .horizontal
     )
   }

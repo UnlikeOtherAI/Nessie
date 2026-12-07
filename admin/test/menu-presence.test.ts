@@ -7,17 +7,26 @@ const row = (mark: Record<string, string> | null): HTMLElement => ({
   querySelector: (selector: string) => selector !== '.sidebar-menu-lead' ? null : {
     querySelector: (inner: string) => {
       if (!mark) return null
-      const key = inner === '[data-local-model-state]' ? 'localModelState' : inner === '[data-presence]' ? 'presence' : ''
+      const key = inner === '[data-local-model-state]' ? 'localModelState'
+        : inner === '[data-computer-presence]' ? 'computerPresence'
+          : inner === '[data-presence]' ? 'presence' : ''
       return key && mark[key] !== undefined ? { dataset: mark } : null
     },
   },
 }) as unknown as HTMLElement
 
 test('a local agent\'s row says whether its computer answers', () => {
-  assert.equal(menuPresence(row({ localModelState: 'online', presence: 'online' })), 'online')
+  assert.equal(menuPresence(row({ localModelState: 'online', computerPresence: 'offline', presence: 'online' })), 'online')
   assert.equal(menuPresence(row({ localModelState: 'offline' })), 'unavailable',
-    'a computer that does not answer is not a person who went offline')
+    'a computer that does not answer a local model is unavailable, not a person who went offline')
   assert.equal(menuPresence(row({ localModelState: 'unknown', presence: 'unknown' })), 'unknown')
+})
+
+test('a dev computer row carries computer-specific presence and loses only to a local model mark', () => {
+  assert.equal(menuPresence(row({ computerPresence: 'online', presence: 'offline' })), 'online')
+  assert.equal(menuPresence(row({ computerPresence: 'offline' })), 'computer-offline')
+  assert.equal(menuPresence(row({ computerPresence: 'unknown' })), 'computer-unknown')
+  assert.equal(menuPresence(row({ computerPresence: 'draining' })), 'computer-unknown')
 })
 
 test('a person\'s row carries their presence, and a row with no mark carries none', () => {

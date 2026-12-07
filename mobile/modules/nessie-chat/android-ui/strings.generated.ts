@@ -1581,4 +1581,6 @@ export const chatStrings: Readonly<Record<string, Readonly<Record<string, ChatCo
   "this year": {"cs":"tento rok","de":"dieses Jahr","en":"this year","en-GB":"this year","en-US":"this year","es":"este año","fr":"cette année","it":"quest’anno"},
   "webhook": {"cs":"webhook","de":"Webhook","en":"webhook","en-GB":"webhook","en-US":"webhook","es":"webhook","fr":"webhook","it":"webhook"},
   "you": {"cs":"vy","de":"du","en":"you","en-GB":"you","en-US":"you","es":"tú","fr":"vous","it":"tu"},
+  "Computer offline": {"cs":"Počítač je offline","de":"Computer offline","en":"Computer offline","en-GB":"Computer offline","en-US":"Computer offline","es":"Ordenador sin conexión","fr":"Ordinateur hors ligne","it":"Computer offline"},
+  "Computer availability unknown": {"cs":"Dostupnost počítače není známa","de":"Verfügbarkeit des Computers unbekannt","en":"Computer availability unknown","en-GB":"Computer availability unknown","en-US":"Computer availability unknown","es":"Disponibilidad del ordenador desconocida","fr":"Disponibilité de l’ordinateur inconnue","it":"Disponibilità del computer sconosciuta"},
 }

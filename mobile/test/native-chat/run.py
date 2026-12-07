@@ -10,7 +10,7 @@ def main():
     sources = tests.parent / "modules" / "nessie-chat" / "ios"
     suites = {
         "channels-home": ["ChatWire", "Catalogue.generated", "ChannelsHome"],
-        "pad-column-sizing": ["PadColumnSizing"],
+        "pad-column-sizing": ["Catalogue.generated", "MenuColumnLanes", "PadColumnSizing"],
         "chat-markdown": ["ChatMarkdownParser"],
         "chat-cards": ["ChatWire", "ChatCardCatalogue"],
         "agent-failure-notice": ["ChatWire", "ChatAgentFailureNotice"],

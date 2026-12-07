@@ -265,7 +265,7 @@ final class ChatPalette: ObservableObject {
     case "online", "active": return fill("navSuccess", "success", Color(uiColor: .systemGreen))
     case "away": return fill("navWarningFill", "warningFill", warning)
     // An agent whose computer does not answer, as the web marks a local model that is down.
-    case "unavailable": return fill("navDangerFill", "dangerFill", danger)
+    case "unavailable", "computer-offline": return fill("navDangerFill", "dangerFill", danger)
     default: return onList ? muted : textMuted
     }
   }
