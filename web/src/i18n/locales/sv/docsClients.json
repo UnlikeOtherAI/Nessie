@@ -29,8 +29,13 @@
     "title": "Kör löner",
     "steps": [
       "Öppna personallistan under Ekonomi. Lägg till anställningsnummer och anställningsvillkor med giltighetsdatum.",
-      "Starta en lönekörning. Kontrollera lön, avdrag och arbetsgivaravgifter för varje person. Ange källan till belopp som matas in för hand.",
+      "I Lön väljer du <strong>Starta en lönekörning</strong> och markerar arbetsgivaren. Granska de förslagna vecko- eller månatliga datumen och justera perioden och det faktiska datumet i fältet <strong>Lönedag</strong> vid behov. För brittisk lön kontrollerar du det separata <strong>Betalningsdatum för skatt i Storbritannien</strong> som används för PAYE. Ändra datumet för PAYE vid behov.",
+      "Öppna varje persons uppgifter för att granska inkomster, avdrag och arbetsgivaravgifter. När du anger belopp för hand registrerar du källan. För att använda en förinställd återkommande lönepost väljer du <strong>Lägg till en återkommande lönepost</strong>, väljer posten och anger beloppet.",
+      "Öppna <strong>Vad har ändrats</strong> för att jämföra utbetald lön med den föregående avslutade körningen för samma arbetsgivare och valuta. Öppna <strong>Summor</strong> för delsummor per avdelning. Granskningen omfattar endast de personer och summor som du har tillgång till.",
       "Följ godkännanderegeln för lönekörningen. Avsluta körningen för att utfärda lönespecifikationer. Om du vill rätta i en avslutad körning öppnar du den och skapar en korrigering för skillnaden."
+    ],
+    "after": [
+      "Använd din vanliga leverantör för lön eller din vanliga process för att skicka in uppgifter."
     ]
   },
   "teamFinance": {

@@ -29,8 +29,13 @@
     "title": "Обрачун зарада",
     "steps": [
       "У Финансијама отворите списак запослених. Унесите број запосленог и услове уговора са датумом почетка примене.",
-      "Покрените обрачун зарада. За сваку особу проверите зараду, одбитке и доприносе послодавца. Наведите извор ручно унетих износа.",
+      "U odeljku za obračun zarada izaberite <strong>Pokreni obračun zarada</strong> i odaberite poslodavca. Proverite predložene nedeljne ili mesečne datume i po potrebi prilagodite period i stvarni <strong>Datum isplate</strong>. Za zarade u Ujedinjenom Kraljevstvu proverite posebno polje <strong>Datum isplate za poreske svrhe u Ujedinjenom Kraljevstvu</strong> koje se koristi za PAYE. Po potrebi promenite datum za PAYE.",
+      "Otvorite evidenciju za svaku osobu da biste proverili zarade, odbitke i doprinose poslodavca. Ako iznose unosite ručno, navedite izvor. Da biste upotrebili redovnu stavku koja je već podešena, izaberite <strong>Dodaj redovnu stavku zarade</strong>, odaberite stavku i unesite iznos.",
+      "Otvorite <strong>Šta se promenilo</strong> da biste uporedili neto zaradu s prethodnim završenim obračunom za istog poslodavca i istu valutu. U odeljku <strong>Ukupno</strong> prikazani su međuzbirovi po odeljenjima. Pregled obuhvata samo osobe i iznose kojima imate pristup.",
       "Pratite pravilo odobravanja za taj obračun. Završite obračun da biste izdali obračunske listiće. Da biste ispravili završen obračun, otvorite ga i unesite ispravku za razliku."
+    ],
+    "after": [
+      "Podnesite prijave preko uobičajenog pružaoca usluga obračuna zarada ili na način koji inače koristite za podnošenje."
     ]
   },
   "teamFinance": {

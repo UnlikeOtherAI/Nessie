@@ -29,8 +29,13 @@
     "title": "Processar salários",
     "steps": [
       "Em Finanças, abra a lista de trabalhadores. Adicione o número de trabalhador e as condições do contrato com a data de início de vigência.",
-      "Inicie um processamento salarial. Verifique as remunerações, os descontos e as contribuições da entidade empregadora de cada pessoa. Registe a origem dos valores introduzidos manualmente.",
+      "Na Processos salariais, selecione <strong>Iniciar um processamento salarial</strong> e escolha a entidade empregadora. Verifique as datas semanais ou mensais sugeridas e ajuste o período e a data efetiva de <strong>Pagamento</strong>, se necessário. Para a folha de salários do Reino Unido, verifique a data separada de <strong>Data de pagamento para efeitos fiscais no Reino Unido</strong> utilizada para PAYE. Se necessário, ajuste a data para o PAYE.",
+      "Abra cada pessoa para verificar os rendimentos, os descontos e as contribuições da entidade empregadora. Ao introduzir valores manualmente, registe a origem. Para utilizar um item regular configurado, selecione <strong>Adicionar um item salarial regular</strong>, escolha o item e introduza o respetivo montante.",
+      "Abra <strong>O que mudou</strong> para comparar o salário líquido com o processamento anterior concluído para a mesma entidade empregadora e moeda. Abra <strong>Totais</strong> para ver os subtotais por departamento. A revisão inclui apenas as pessoas e os totais aos quais tem acesso.",
       "Cumpra a regra de aprovação do processamento salarial. Conclua o processamento para emitir os recibos de vencimento. Para corrigir um processamento concluído, abra-o e crie uma correção da diferença."
+    ],
+    "after": [
+      "Utilize o seu prestador de serviços de processamento salarial ou o processo habitual de apresentação para enviar as declarações."
     ]
   },
   "teamFinance": {

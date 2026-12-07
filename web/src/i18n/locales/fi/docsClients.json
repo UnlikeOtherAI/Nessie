@@ -29,8 +29,13 @@
     "title": "Palkanlaskenta",
     "steps": [
       "Avaa talousosiossa palkansaajien luettelo. Lisää henkilönumero ja työsopimuksen ehdot voimaantulopäivineen.",
-      "Aloita palkka-ajo. Tarkista kunkin henkilön ansiot, vähennykset ja työnantajan maksut. Merkitse käsin syötettyjen summien lähde.",
+      "Valitse palkanlaskennassa <strong>Aloita palkka-ajo</strong> ja valitse työnantaja. Tarkista ehdotetut viikko- tai kuukausijakson päivämäärät ja muuta tarvittaessa jaksoa ja todellista maksupäivää kohdassa <strong>Palkanmaksupäivä</strong>. Tarkista Ison-Britannian palkanlaskennassa lisäksi PAYE-ilmoituksissa käytettävä <strong>Ison-Britannian verotuksen maksupäivä</strong>. Muuta tarvittaessa PAYE-päivämäärää.",
+      "Avaa kunkin henkilön tiedot ja tarkista ansiot, vähennykset ja työnantajamaksut. Merkitse lähde, kun syötät summia käsin. Voit käyttää käyttöönotettua erää valitsemalla <strong>Lisää säännöllinen palkkaerä</strong> ja syöttämällä erän summan.",
+      "Avaa <strong>Mitä muuttui</strong> ja vertaa nettopalkkaa saman työnantajan edelliseen päättyneeseen palkka-ajoon samassa valuutassa. Kohdassa <strong>Yhteensä</strong> näet osastokohtaiset välisummat. Näet vain ne henkilöt ja summat, joihin sinulla on käyttöoikeus.",
       " Noudata palkka-ajon hyväksyntäsääntöä. Viimeistele ajo, jotta palkkakuitit myönnetään. Korjataksesi viimeistellyn ajon avaa se ja luo korjaus erotukselle."
+    ],
+    "after": [
+      "Toimita ilmoitukset tavanomaisen palkanlaskentapalvelusi kautta tai käytä tavallista ilmoitusmenettelyäsi."
     ]
   },
   "teamFinance": {

@@ -29,8 +29,13 @@
     "title": "Kjør lønn",
     "steps": [
       "Åpne ansattlisten under Økonomi. Legg inn ansattnummer og avtalevilkår med virkningsdato.",
-      "Start en lønnskjøring. Kontroller inntekt, trekk og arbeidsgiverbidrag for hver person. Oppgi kilden til beløp som legges inn manuelt.",
+      "I lønn, velg <strong>Start en lønnskjøring</strong> og velg arbeidsgiver. Se gjennom de foreslåtte ukentlige eller månedlige datoene og juster perioden og faktisk <strong>Lønnsdato</strong> ved behov. For britisk lønn, kontroller den separate <strong>Lønnsdato for britisk skatt</strong> som brukes for PAYE. Endre PAYE-datoen ved behov.",
+      "Åpne oppføringen for hver person for å gjennomgå inntekt, trekk og arbeidsgiverbidrag. Når du legger inn tall manuelt, fører du kilden til beløpet. For å bruke en konfigurert fast post, velg <strong>Legg til en fast lønnspost</strong>, velg posten og angi beløpet.",
+      "Åpne <strong>Hva endret seg</strong> for å sammenligne utbetalt lønn med den forrige avsluttede kjøringen for samme arbeidsgiver og valuta. Åpne <strong>Summer</strong> for delsummer per avdeling. Gjennomgangen omfatter bare de personene og summene du har tilgang til.",
       "Følg godkjenningsregelen for lønnskjøringen. Fullfør kjøringen for å utstede lønnsslipper. For å rette en fullført kjøring åpner du den og oppretter en korrigering for differansen."
+    ],
+    "after": [
+      "Bruk din vanlige lønnsleverandør eller innleveringsprosess til å sende inn rapportering."
     ]
   },
   "teamFinance": {

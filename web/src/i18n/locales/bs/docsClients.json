@@ -29,8 +29,13 @@
     "title": "Obračun plata",
     "steps": [
       "U Finansijama otvorite spisak zaposlenih. Dodajte broj zaposlenog i uslove ugovora s datumom početka važenja.",
-      "Pokrenite obračun plata. Za svaku osobu provjerite zaradu, odbitke i doprinose poslodavca. Za ručno unesene iznose navedite izvor.",
+      "U obračunu plata odaberite <strong>Pokreni obračun plata</strong> i izaberite poslodavca. Pregledajte predložene sedmične ili mjesečne datume i po potrebi prilagodite period i stvarni <strong>datum isplate plate</strong>. Za obračun plata u Ujedinjenom Kraljevstvu provjerite odvojeni <strong>Datum isplate za porez u UK</strong> koji se koristi za PAYE. Po potrebi izmijenite datum za PAYE.",
+      "Otvorite zapis svake osobe da pregledate zarade, odbitke i doprinose poslodavca. Kada unosite iznose ručno, zabilježite izvor. Da biste koristili konfigurisanu redovnu stavku, odaberite <strong>Dodaj redovnu stavku plate</strong>, izaberite stavku i unesite njen iznos.",
+      "Otvorite <strong>Šta se promijenilo</strong> da uporedite isplaćeni iznos sa prethodnim završenim obračunom za istog poslodavca i valutu. Otvorite <strong>Ukupno</strong> za međuzbirove po odjelima. Pregled sadrži samo osobe i ukupne iznose kojima možete pristupiti.",
       "Slijedite pravilo odobravanja obračuna. Završite obračun da biste izdali platne liste. Da ispravite završen obračun, otvorite ga i kreirajte korekciju za razliku."
+    ],
+    "after": [
+      "Koristite svoje uobičajene pružaoce usluga obračuna plata ili proces predaje kako biste podnijeli prijave."
     ]
   },
   "teamFinance": {
