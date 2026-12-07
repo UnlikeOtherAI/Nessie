@@ -1,6 +1,6 @@
 ---
 name: finance-accounting-fr
-description: Prepare French monthly books, VAT reconciliation and evidence of applicable e-invoicing or e-reporting, and identify when an audit FEC is required.
+description: Prepare French monthly books, VAT reconciliation and evidence of applicable e-invoicing or e-reporting, and identify when an audit FEC is required. Includes employment and payroll guidance for France.
 ---
 
 # Prepare monthly accounts for France
@@ -22,4 +22,8 @@ Return the monthly extracts for review. If computerised accounts are requested i
 
 ## Review the exported evidence
 
-Use `fr-journal-working-entries.csv` to reconcile postings, `fr-service-collections-review.json` to match invoice payments and `fr-avoir-links.csv` for credits. Confirm that each receipt relates to a taxable service and when VAT became due. Obtain missing platform originals, acknowledgements, piece references or validation dates from their systems.
+Use `fr-journal-working-entries.csv` to reconcile postings and `fr-avoir-links.csv` for credits. The collections working paper covers invoices issued in the selected month. Inspect each settlement allocation’s payment date, reference, amount and reversal. Credits, allocation dates and cumulative balances cannot establish when cash arrived. Reconcile collections on earlier invoices and unallocated advances against the bank or cash book. Obtain the VAT split by rate and confirm whether VAT on debits applies. [DGFiP payment reporting](https://bofip.impots.gouv.fr/bofip/13901-PGP.html/identifiant%3DBOI-TVA-DECLA-20-30-60-20260930) Obtain missing platform originals, acknowledgements, piece references or validation dates from their systems.
+
+## Employment and payroll
+
+For hiring, pay, leave, reporting or termination, check the worker’s employment jurisdiction and period. [Employment and payroll guidance](employment.md)

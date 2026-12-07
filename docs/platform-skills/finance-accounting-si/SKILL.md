@@ -1,6 +1,6 @@
 ---
 name: finance-accounting-si
-description: Prepare Slovenian books and reconcile the KIR and KPR electronic VAT records to DDV-O, including early RP-O deadlines and eDavki corrections.
+description: Prepare Slovenian books and reconcile the KIR and KPR electronic VAT records to DDV-O, including early RP-O deadlines and eDavki corrections. Includes employment and payroll guidance for Slovenia.
 ---
 
 # Slovenia · monthly accountant handoff
@@ -27,3 +27,7 @@ Use the period's published KIR/KPR schema for XML or JSON. For the eDavki spread
 Keep issued and received invoices for ten years after the end of the relevant year, or twenty years for real-estate invoices. Preserve the original evidence, readable content and transaction links throughout. [SPOT invoice retention](https://spot.gov.si/sl/teme/vodenje-poslovnih-knjig)
 
 **Reviewed 7 December 2026.** Check the actual identification date, atypical VAT status and any special filing calendar before allocating a due date. Label missing purchase evidence, unconfirmed tax treatments or absent eDavki acknowledgements for the accountant's review.
+
+## Employment and payroll
+
+For hiring, pay, leave, reporting or termination, check the worker’s employment jurisdiction and period. [Employment and payroll guidance](employment.md)

@@ -1,6 +1,6 @@
 ---
 name: finance-accounting-lu
-description: Prepare Luxembourg monthly books, euro VAT and EU reconciliation, with distinct eCDF return, public procurement invoice and FAIA audit requirements.
+description: Prepare Luxembourg monthly books, euro VAT and EU reconciliation, with distinct eCDF return, public procurement invoice and FAIA audit requirements. Includes employment and payroll guidance for Luxembourg.
 ---
 
 # Prepare monthly accounts for Luxembourg
@@ -25,3 +25,7 @@ If AED requests a Fichier d’audit informatisé AED (FAIA), identify the audit 
 ## Review the exported evidence
 
 Use `lu-pcn-account-mapping-review.csv` to compare actual ledger codes, movements and balances with the accountant's PCN mapping. `lu-eu-sales-source-lines.json` supplies invoice evidence for EU customer checks. Confirm supply classification, delivery, euro value and AED filing period separately.
+
+## Employment and payroll
+
+For hiring, pay, leave, reporting or termination, check the worker’s employment jurisdiction and period. [Employment and payroll guidance](employment.md)

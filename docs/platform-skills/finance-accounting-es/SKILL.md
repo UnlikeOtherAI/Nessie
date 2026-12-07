@@ -1,6 +1,6 @@
 ---
 name: finance-accounting-es
-description: Prepare a Spanish monthly accountant handoff with territory, VAT books, Modelo 303 reconciliation and applicable SII or foral records.
+description: Prepare a Spanish monthly accountant handoff with territory, VAT books, Modelo 303 reconciliation and applicable SII or foral records. Includes employment and payroll guidance for Spain.
 ---
 
 # Spain · monthly accountant handoff
@@ -28,3 +28,7 @@ Check two further clocks independently. In-scope invoicing software must meet RR
 The package includes `es-issued-invoice-book-evidence.json` and `es-rectifying-document-links.csv`. Map invoice lines to the competent territory, then check the original invoice link on each credit. Obtain tax-point dates, investment or cash-basis adjustments, SII keys and acceptance status from the applicable system.
 
 Authority guidance reviewed 7 December 2026. Recheck the rules for the period being prepared.
+
+## Employment and payroll
+
+For hiring, pay, leave, reporting or termination, check the worker’s employment jurisdiction and period. [Employment and payroll guidance](employment.md)

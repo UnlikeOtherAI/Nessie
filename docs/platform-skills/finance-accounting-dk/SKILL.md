@@ -1,6 +1,6 @@
 ---
 name: finance-accounting-dk
-description: Prepare the monthly Danish bookkeeping and moms working papers, including DKK controls, A/B/C boxes and EU sales when applicable.
+description: Prepare the monthly Danish bookkeeping and moms working papers, including DKK controls, A/B/C boxes and EU sales when applicable. Includes employment and payroll guidance for Denmark.
 ---
 
 # Monthly accountant handoff for Denmark
@@ -19,11 +19,11 @@ Give the accountant the dated journal, account balances and source index. For ea
 | --- | --- |
 | Every month | Bilag number and date, transaction ID, account, posting amount and reference to the invoice, cash slip or bank record. Show the path from voucher to posting to balance, and from a reported balance back to its postings. |
 | Books or invoice in foreign currency | Original amount and currency, transaction date, exchange rate or other documented conversion factor, DKK equivalent and rounding difference. The Act permits DKK, EUR or another relevant currency for the books and requires the ability to reconstruct DKK. |
-| VAT registered | Sales and purchase schedules by invoice date, counterparty, invoice number, description, consideration, rate, salgsmoms, købsmoms and recoverable share. Reconcile invoice totals, including unpaid invoices, to the VAT accounts. Identify the reason and evidence for exemptions, restricted deduction or adjustments. Denmark generally charges 25%. |
+| VAT registered | Sales and purchase schedules by invoice date, counterparty, invoice number, description, consideration, rate, salgsmoms, købsmoms and recoverable share. Reconcile invoice totals, including unpaid invoices, to the VAT accounts. Check bank receipts for qualifying prepayments before invoicing. Include VAT in the payment period and reconcile the later invoice to avoid counting it twice. Identify the reason and evidence for exemptions, restricted deduction or adjustments. Denmark generally charges 25%. |
 | Cross-border goods or services | Carry partner country and VAT ID, goods/service classification, foreign purchase VAT and supporting transport or customs evidence. Split box A EU purchases into goods and services, box B EU sales into reportable goods, other box B goods and reportable services, and box C other qualifying VAT-free sales. Keep the partner-level EU sales listing where required. |
 | Credit, void or prior-period error | Carry the original bilag/invoice ID, signed difference, date, reason, correcting entry and period affected. Preserve both versions and the decision on amending a filed return. |
 
-The Bookkeeping Act §§7–12 governs entries, evidence, conversion and preservation. Keep accounting material for five years from the end of the relevant financial year. Skattestyrelsen specifies ten years for property acquisition and conversion records. [Bookkeeping Act](https://www.retsinformation.dk/eli/lta/2022/700) · [Skattestyrelsen VAT accounts](https://skat.dk/en-us/businesses/vat/vat-what-to-do/how-to-do-your-business-vat-accounts) · [Standard VAT rate](https://skat.dk/en-us/erhverv/moms/i-gang-med-moms)
+The Bookkeeping Act §§7–12 governs entries, evidence, conversion and preservation. Keep accounting material for five years from the end of the relevant financial year. Skattestyrelsen specifies ten years for property acquisition and conversion records. [Bookkeeping Act](https://www.retsinformation.dk/eli/lta/2022/700) · [Skattestyrelsen VAT accounts](https://skat.dk/en-us/businesses/vat/vat-what-to-do/how-to-do-your-business-vat-accounts) · [Standard VAT rate](https://skat.dk/en-us/businesses/vat/get-started-on-vat)
 
 ## Filing and digital bookkeeping
 
@@ -36,3 +36,7 @@ Record the bookkeeping system and financial-year start where digital bookkeeping
 Give the accountant the month, reconciled totals, outstanding differences and open questions with their source IDs. Mark each applicable part as evidenced or incomplete. Record why an inapplicable part was excluded. An unknown registration, missing invoice or unavailable rate stays unresolved and never becomes zero. Cost centre, project and internal notes are optional unless the accountant requests them. Leave official filing and payment to the authorised filer. Record a submission as accepted only against its authority receipt.
 
 Authority guidance checked 7 December 2026. Recheck the rules effective for the transaction and filing period.
+
+## Employment and payroll
+
+For hiring, pay, leave, reporting or termination, check the worker’s employment jurisdiction and period. [Employment and payroll guidance](employment.md)

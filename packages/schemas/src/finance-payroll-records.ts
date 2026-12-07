@@ -3,9 +3,9 @@ import { z } from 'zod'
 import { FinanceAmountSchema, FINANCE_CURRENCY_PRECISION, FinanceCurrencySchema,
   FinanceNonnegativeAmountSchema } from './finance-money.js'
 
-export const PayrollCurrencySchema = z.enum([...FinanceCurrencySchema.options, 'PLN', 'DKK', 'SEK', 'HUF', 'RON'])
+export const PayrollCurrencySchema = FinanceCurrencySchema
 export type PayrollCurrency = z.infer<typeof PayrollCurrencySchema>
-export const PAYROLL_PRECISION = { ...FINANCE_CURRENCY_PRECISION, PLN: 2, DKK: 2, SEK: 2, HUF: 2, RON: 2 } as const
+export const PAYROLL_PRECISION = FINANCE_CURRENCY_PRECISION
 export const PAYROLL_PEOPLE_ACTIONS = ['view', 'create', 'edit'] as const
 export const PAYROLL_RUN_ACTIONS = ['view', 'create', 'edit', 'approve', 'export'] as const
 const commandNames = ['employee', 'terms', 'period', 'entry', 'approve', 'finalize', 'correct'] as const

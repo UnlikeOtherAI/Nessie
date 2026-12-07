@@ -13,6 +13,7 @@ always-present system prompt. They import no scripts or executable assets.
 | Navigate Nessie | [navigate-nessie/SKILL.md](navigate-nessie/SKILL.md) |
 | Clients | [clients/SKILL.md](clients/SKILL.md) |
 | Monthly accountant handoff | [Month-end skill](finance-month-end/SKILL.md) and [country guides for EU and UK registrations](../finance-research/accountant-handoffs.md) |
+| Employment and payroll | [Research index](../finance-research/employment/README.md) and the employment reference in each country’s accounting skill |
 | Set up Clients | [setup-clients/SKILL.md](setup-clients/SKILL.md) |
 | Wireframe authoring | [wireframe-authoring/SKILL.md](wireframe-authoring/SKILL.md) |
 | Author skills | [author-skills/SKILL.md](author-skills/SKILL.md) |

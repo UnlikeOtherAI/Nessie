@@ -1,6 +1,6 @@
 ---
 name: finance-accounting-pt
-description: Prepare Portuguese monthly accounts and e-Fatura evidence, distinguishing issued-document communication, periodic IVA and accounting SAF-T (PT).
+description: Prepare Portuguese monthly accounts and e-Fatura evidence, distinguishing issued-document communication, periodic IVA and accounting SAF-T (PT). Includes employment and payroll guidance for Portugal.
 ---
 
 # Prepare monthly accounts for Portugal
@@ -25,3 +25,7 @@ For an invoice error issue or obtain a separately numbered corrective document l
 ## Review the exported evidence
 
 Use `pt-efatura-issued-document-review.json` and `pt-efatura-rectifying-document-review.json` to match invoice and credit values against e-Fatura. Obtain ATCUD, series validation, tax region, certificate and transmission status from the original/AT if absent. For a month without any reportable documents the issuer normally communicates nil. The Portal-only exception requires exclusive use of its issuance facility and no active series validation codes. [AT nil-month guidance](https://info.portaldasfinancas.gov.pt/pt/faturas/Pages/faqs-00993.aspx)
+
+## Employment and payroll
+
+For hiring, pay, leave, reporting or termination, check the worker’s employment jurisdiction and period. [Employment and payroll guidance](employment.md)

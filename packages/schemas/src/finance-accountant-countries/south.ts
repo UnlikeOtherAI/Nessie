@@ -12,7 +12,7 @@ export const southAccountantProfiles = [
       {
         id: 'currency-changeover',
         appliesWhen: 'BGN evidence or balances cross 1 January 2026, or the declaration relates to a pre-2026 period.',
-        records: 'Reconcile native BGN closing to EUR opening at 1.95583 BGN per EUR. The movement schedule exposes recorded rates and rounding inputs. Obtain the opening trial balance and flag missing or non-official rates.',
+        records: 'Obtain the original BGN closing and EUR opening trial balances and account-level rounding differences. Reconcile them at 1.95583 BGN per EUR. The movement extract covers recorded transactions only.',
         authorityUrl: 'https://www.evroto.bg/en/euro/business/faq',
       },
       {
@@ -71,7 +71,7 @@ export const southAccountantProfiles = [
       {
         id: 'vies',
         appliesWhen: 'Qualifying intra-EU transactions or an active VIES obligation.',
-        records: 'Review customer Member State, VAT ID, type and value against dispatch evidence. Obtain eligibility and nil-period status. VIES has a separate monthly deadline on the 15th.',
+        records: 'Review customer Member State, VAT ID, type and value against dispatch evidence. If a statement was due last month, check the nil statement or evidence of cessation under article 42Γ(3). VIES is due by the 15th of the next month.',
         authorityUrl: 'https://www.gov.cy/mof-tax/en/documents/vies-vat-information-exchange-system/sychnes-erotiseis-gia-ton-anakefalaiotiko-pinaka-vies/',
       },
       {

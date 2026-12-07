@@ -1,6 +1,6 @@
 ---
 name: finance-accounting-nl
-description: Prepare Dutch monthly books, omzetbelasting and ICP reconciliation, retaining evidence for the cash basis, government invoices and VAT corrections.
+description: Prepare Dutch monthly books, omzetbelasting and ICP reconciliation, retaining evidence for the cash basis, government invoices and VAT corrections. Includes employment and payroll guidance for the Netherlands.
 ---
 
 # Prepare monthly accounts for the Netherlands
@@ -24,3 +24,7 @@ Keep the original invoice or return, the correction, discovery date and VAT diff
 ## Review the exported evidence
 
 Use `nl-icp-customer-invoice-evidence.json` and `nl-icp-customer-credit-evidence.csv` to trace customer values and corrections. These extracts can include domestic invoices. Confirm the qualifying supply, destination and euro conversion before aggregating by VAT ID. For a foreign company the tax authority generally gives two months after period-end to file. [Foreign business filing period](https://www.belastingdienst.nl/wps/wcm/connect/bldcontenten/belastingdienst/business/vat/vat_in_the_netherlands/filing_vat_return_and_paying_vat/filing_a_vat_return/filing_a_vat_return)
+
+## Employment and payroll
+
+For hiring, pay, leave, reporting or termination, check the worker’s employment jurisdiction and period. [Employment and payroll guidance](employment.md)

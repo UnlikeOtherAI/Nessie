@@ -32,7 +32,7 @@ The schedules use the available journal, invoice, credit, receipt and cash recor
 | DK | [Denmark](../platform-skills/finance-accounting-dk/SKILL.md) | VAT sales and DKK conversion evidence |
 | EE | [Estonia](../platform-skills/finance-accounting-ee/SKILL.md) | KMD INF sales and purchases by counterparty |
 | FI | [Finland](../platform-skills/finance-accounting-fi/SKILL.md) | VAT rates, EU sales and credit vouchers |
-| FR | [France](../platform-skills/finance-accounting-fr/SKILL.md) | Journals, collections on services and credit notes |
+| FR | [France](../platform-skills/finance-accounting-fr/SKILL.md) | Journals, allocations for invoices issued in the month and credit notes |
 | DE | [Germany](../platform-skills/finance-accounting-de/SKILL.md) | Structured invoice evidence, account balances and adjustments |
 | GR | [Greece](../platform-skills/finance-accounting-gr/SKILL.md) | myDATA invoice and credit reconciliation |
 | HU | [Hungary](../platform-skills/finance-accounting-hu/SKILL.md) | Online Számla invoice and amendment reconciliation |

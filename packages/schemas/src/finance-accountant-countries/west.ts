@@ -12,7 +12,7 @@ export const westAccountantProfiles = [
       {
         id: 'sterling-vat',
         appliesWhen: 'A document uses a foreign currency and UK VAT is due.',
-        records: 'Trace the original invoice and GBP net and VAT at each rate to the permitted tax-point exchange rate. Bank conversion data alone cannot establish invoice VAT.',
+        records: 'For a full UK invoice under regulation 14(1), check total VAT in sterling. Retain sterling net and VAT by rate for HMRC reconciliation with the tax-point rate.',
         authorityUrl: 'https://www.gov.uk/guidance/foreign-currency-transactions-vat-and-tour-operators',
       },
       {
@@ -137,6 +137,12 @@ export const westAccountantProfiles = [
         authorityUrl: 'https://www.impots.gouv.fr/professionnel/les-regimes-dimposition-la-tva',
       },
       {
+        id: 'service-collections',
+        appliesWhen: 'French VAT on a service or advance is due on collection.',
+        records: 'This schedule starts from invoices issued in the month. Match dated settlements to bank or cash receipts, including earlier invoices and unallocated advances. Check reversals, VAT by rate and any option for debits.',
+        authorityUrl: 'https://bofip.impots.gouv.fr/bofip/13901-PGP.html/identifiant%3DBOI-TVA-DECLA-20-30-60-20260930',
+      },
+      {
         id: 'structured-invoicing',
         appliesWhen: 'Goods or services fall within the French domestic B2B mandate for the relevant cohort.',
         records: 'From September 2026 check reception, and issuance by large and intermediate enterprises. SMEs generally issue from September 2027. Obtain the platform original and status.',
@@ -173,7 +179,7 @@ export const westAccountantProfiles = [
         source: 'invoices', filename: 'fr-service-collections-review.json', format: 'json',
         fields: [
           'id', 'number', 'buyerCountry', 'buyerTaxIdentifier', 'issueDate', 'currency', 'net',
-          'tax', 'gross', 'lines', 'payments', 'outstanding',
+          'supplyKind', 'tax', 'gross', 'lines', 'allocations', 'payments', 'outstanding',
         ],
       },
       {

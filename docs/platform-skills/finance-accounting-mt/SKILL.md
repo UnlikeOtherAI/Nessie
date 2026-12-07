@@ -1,6 +1,6 @@
 ---
 name: finance-accounting-mt
-description: Prepare Malta’s monthly accountant handoff by VAT registration article, fiscal receipt evidence, retention class and assigned return period.
+description: Prepare Malta’s monthly accountant handoff by VAT registration article, fiscal receipt evidence, retention class and assigned return period. Includes employment and payroll guidance for Malta.
 ---
 
 # Malta · monthly accountant handoff
@@ -27,3 +27,7 @@ If a registration article, fiscal sequence, VAT recovery basis or portal deadlin
 The package includes `mt-purchase-document-reconciliation.json` and `mt-sales-turnover-evidence.csv`. Use issued invoices to reconcile turnover and supplier receipt lines to review potential input VAT. Obtain fiscal till or receipt-book totals, registration articles and evidence supporting recovery separately.
 
 Authority guidance reviewed 7 December 2026. Recheck the rules for the period being prepared.
+
+## Employment and payroll
+
+For hiring, pay, leave, reporting or termination, check the worker’s employment jurisdiction and period. [Employment and payroll guidance](employment.md)

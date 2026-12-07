@@ -1,6 +1,6 @@
 ---
 name: finance-accounting-hr
-description: Prepare Croatian monthly journal and PDV accountant working papers with conditional eRačun fiscalisation, payment and rejection evidence.
+description: Prepare Croatian monthly journal and PDV accountant working papers with conditional eRačun fiscalisation, payment and rejection evidence. Includes employment and payroll guidance for Croatia.
 ---
 
 # Monthly accountant handoff for Croatia
@@ -37,3 +37,7 @@ From 1 January 2026 Croatian VAT-registered businesses generally issue and recei
 Give the accountant the month, reconciled totals, outstanding differences and open questions with their source IDs. Mark each applicable part as evidenced or incomplete. Record why an inapplicable part was excluded. An unknown registration, missing invoice or unavailable rate stays unresolved and never becomes zero. Cost centre, project and internal notes are optional unless the accountant requests them. Leave official filing and payment to the authorised filer. Record a submission as accepted only against its authority receipt.
 
 Authority guidance checked 7 December 2026. Recheck the rules effective for the transaction and filing period.
+
+## Employment and payroll
+
+For hiring, pay, leave, reporting or termination, check the worker’s employment jurisdiction and period. [Employment and payroll guidance](employment.md)

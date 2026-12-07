@@ -1,6 +1,6 @@
 # Employment and payroll research for the EU27 and the United Kingdom
 
-Reviewed on 7 December 2026 for Fable. These profiles describe ordinary domestic private-sector employment. Each links the public authority for hiring, wage and hour rules, leave, payroll returns, corrections or recordkeeping. The last section of each profile gives a synthetic case to exercise and identifies inputs still needed for an operational payroll.
+Reviewed on 7 December 2026 for Fable. These profiles describe ordinary domestic private-sector employment. Each profile also ships as the employment reference in its country’s accounting skill. Each links the public authority for hiring, wage and hour rules, leave, payroll returns, corrections or recordkeeping. The last section of each profile gives a synthetic case to exercise and identifies inputs still needed for an operational payroll.
 
 A date beside a rate, filing scheme or transition identifies when it applies. The review date records when the sources were checked. For older periods, use the version then in force. An annual or monthly equivalent published for international comparison cannot substitute for a national hourly, daily, weekly or multi-instalment entitlement. [Eurostat coverage and methodology](https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Minimum_wage_statistics)
 
@@ -8,34 +8,34 @@ A date beside a rate, filing scheme or transition identifies when it applies. Th
 
 | Jurisdiction | Decision the profile helps model |
 | --- | --- |
-| [Austria](at.md) | Sector grade, special payments and mBGM replacement |
-| [Belgium](be.md) | Guaranteed average income, worker category and Dimona/DmfA |
-| [Bulgaria](bg.md) | Employment register and historical BGN-to-EUR adjustment |
-| [Croatia](hr.md) | Municipal withholding and JOPPD recipient corrections |
-| [Cyprus](cy.md) | Six months’ continuous service and two reporting authorities |
-| [Czechia](cz.md) | 2026 JMHZ phases and hours-based leave |
-| [Denmark](dk.md) | Tax card, year-of-birth rule and holiday allowance |
-| [Estonia](ee.md) | April floor change, payment-month TSD and pension choice |
-| [Finland](fi.md) | Five-day earnings report and separate monthly employer report |
-| [France](fr.md) | December SMIC change, Mayotte and establishment DSN |
-| [Germany](de.md) | ELStAM, wage-tax calculation plan and insurance reports |
-| [Greece](gr.md) | ERGANI II, APD, salary versus daily wage |
-| [Hungary](hu.md) | Qualified job floor, 08E registration and versioned 2608 |
-| [Ireland](ie.md) | Payday reporting, PRSI class and MyFutureFund |
-| [Italy](it.md) | CCNL grade, UniEmens and TFR destination |
-| [Latvia](lv.md) | Advance worker notification and prior-month adjustments |
-| [Lithuania](lt.md) | 1-SD before work, SAM accrual and separate tax timing |
-| [Luxembourg](lu.md) | Indexed wage classification and rolling sickness period |
-| [Malta](mt.md) | Sector wage orders, roster-dependent leave and FS7 reconciliation |
-| [Netherlands](nl.md) | Age and hourly floor changes across a correction deadline |
-| [Poland](pl.md) | Payer-specific ZUS deadlines and hire-cohort records |
-| [Portugal](pt.md) | Three territorial floors and employer-specific SCC transition |
-| [Romania](ro.md) | REGES-ONLINE cutover and July D112 schema |
-| [Slovakia](sk.md) | Occupation grade, regular income and 2026 sickness transition |
-| [Slovenia](si.md) | Payday REK-O, five-day remittance and iREK correction |
-| [Spain](es.md) | Twelve or fourteen instalments, collective agreement and tax nexus |
-| [Sweden](se.md) | Earned holiday pay and offset versus recovery of overpayment |
-| [United Kingdom](gb.md) | 1 April wage change, 6 April tax year and Northern Ireland terms |
+| [Austria](../../platform-skills/finance-accounting-at/employment.md) | Sector grade, special payments and mBGM replacement |
+| [Belgium](../../platform-skills/finance-accounting-be/employment.md) | Guaranteed average income, worker category and Dimona/DmfA |
+| [Bulgaria](../../platform-skills/finance-accounting-bg/employment.md) | Employment register and historical BGN-to-EUR adjustment |
+| [Croatia](../../platform-skills/finance-accounting-hr/employment.md) | Municipal withholding and JOPPD recipient corrections |
+| [Cyprus](../../platform-skills/finance-accounting-cy/employment.md) | Six months’ continuous service and two reporting authorities |
+| [Czechia](../../platform-skills/finance-accounting-cz/employment.md) | 2026 JMHZ phases and hours-based leave |
+| [Denmark](../../platform-skills/finance-accounting-dk/employment.md) | Tax card, year-of-birth rule and holiday allowance |
+| [Estonia](../../platform-skills/finance-accounting-ee/employment.md) | April floor change, payment-month TSD and pension choice |
+| [Finland](../../platform-skills/finance-accounting-fi/employment.md) | Five-day earnings report and separate monthly employer report |
+| [France](../../platform-skills/finance-accounting-fr/employment.md) | December SMIC change, Mayotte and establishment DSN |
+| [Germany](../../platform-skills/finance-accounting-de/employment.md) | ELStAM, wage-tax calculation plan and insurance reports |
+| [Greece](../../platform-skills/finance-accounting-gr/employment.md) | ERGANI II, APD, salary versus daily wage |
+| [Hungary](../../platform-skills/finance-accounting-hu/employment.md) | Qualified job floor, 08E registration and versioned 2608 |
+| [Ireland](../../platform-skills/finance-accounting-ie/employment.md) | Payday reporting, PRSI class and MyFutureFund |
+| [Italy](../../platform-skills/finance-accounting-it/employment.md) | CCNL grade, UniEmens and TFR destination |
+| [Latvia](../../platform-skills/finance-accounting-lv/employment.md) | Advance worker notification and prior-month adjustments |
+| [Lithuania](../../platform-skills/finance-accounting-lt/employment.md) | 1-SD before work, SAM accrual and separate tax timing |
+| [Luxembourg](../../platform-skills/finance-accounting-lu/employment.md) | Indexed wage classification and rolling sickness period |
+| [Malta](../../platform-skills/finance-accounting-mt/employment.md) | Sector wage orders, roster-dependent leave and FS7 reconciliation |
+| [Netherlands](../../platform-skills/finance-accounting-nl/employment.md) | Age and hourly floor changes across a correction deadline |
+| [Poland](../../platform-skills/finance-accounting-pl/employment.md) | Payer-specific ZUS deadlines and hire-cohort records |
+| [Portugal](../../platform-skills/finance-accounting-pt/employment.md) | Three territorial floors and employer-specific SCC transition |
+| [Romania](../../platform-skills/finance-accounting-ro/employment.md) | REGES-ONLINE cutover and July D112 schema |
+| [Slovakia](../../platform-skills/finance-accounting-sk/employment.md) | Occupation grade, regular income and 2026 sickness transition |
+| [Slovenia](../../platform-skills/finance-accounting-si/employment.md) | Payday REK-O, five-day remittance and iREK correction |
+| [Spain](../../platform-skills/finance-accounting-es/employment.md) | Twelve or fourteen instalments, collective agreement and tax nexus |
+| [Sweden](../../platform-skills/finance-accounting-se/employment.md) | Earned holiday pay and offset versus recovery of overpayment |
+| [United Kingdom](../../platform-skills/finance-accounting-gb/employment.md) | 1 April wage change, 6 April tax year and Northern Ireland terms |
 
 ## Jurisdiction and entitlement
 
