@@ -19,8 +19,8 @@ const actionFields: Record<CashAction, string[]> = {
   createTemplate: ['templateKind', 'name', 'account', 'destination', 'description', 'amount', 'supplier', 'category'],
   editTemplate: ['templateKind', 'name', 'account', 'destination', 'description', 'amount', 'supplier', 'category'],
   archiveTemplate: [], supplier: ['name', 'reference'],
-  receipt: ['original', 'description', 'receiptNumber', 'supplier', 'date', 'currency', 'amount', 'suggestCategory'],
-  editReceipt: ['description', 'receiptNumber', 'supplier', 'date', 'currency', 'amount'],
+  receipt: ['original', 'merchant', 'description', 'receiptNumber', 'supplier', 'date', 'currency', 'amount', 'vatAmount', 'suggestCategory'],
+  editReceipt: ['merchant', 'description', 'receiptNumber', 'supplier', 'date', 'currency', 'amount', 'vatAmount'],
   postReceipt: ['account', 'date'], voidReceipt: ['date', 'reason'],
   import: ['account', 'statement'],
   schedule: ['scheduleKind', 'account', 'destination', 'description', 'amount', 'receivedAmount', 'feeAmount', 'date', 'unit', 'interval', 'shortMonth', 'timeZone',
@@ -32,7 +32,7 @@ const actionFields: Record<CashAction, string[]> = {
   renameAccount: ['name'], archiveAccount: [], reactivateAccount: [], reverseEntry: ['date', 'description'],
 }
 const controls: Record<string, FinanceFormControl> = {
-  date: 'calendar', endsOn: 'calendar', opening: 'decimal', amount: 'decimal', unit: 'choice', currency: 'choice',
+  vatAmount: 'decimal', date: 'calendar', endsOn: 'calendar', opening: 'decimal', amount: 'decimal', unit: 'choice', currency: 'choice',
   receivedAmount: 'decimal', feeAmount: 'decimal', templateKind: 'choice', scheduleKind: 'choice', category: 'choice',
   count: 'integer', interval: 'integer', supplier: 'record', account: 'record', destination: 'record',
   receipt: 'record', original: 'attachment', statement: 'statement', shortMonth: 'choice', missed: 'choice', endRule: 'choice',
@@ -46,7 +46,7 @@ export function cashFormDefaults(action: CashAction, preferredCurrency: string |
   if (!receipt) return initial
   if (action === 'editReceipt') return { ...initial, date: receipt.date, currency: receipt.money.currency,
     amount: receipt.money.amount, description: receipt.label, supplier: receipt.supplierId ?? '',
-    receiptNumber: receipt.receiptNumber }
+    receiptNumber: receipt.receiptNumber, merchant: receipt.merchant ?? '', vatAmount: receipt.vatAmount ?? '' }
   if (action === 'postReceipt') return { ...initial, date: receipt.date }
   if (action === 'voidReceipt' && receipt.movement?.date && receipt.movement.date > today) return { ...initial, date: receipt.movement.date }
   return initial
@@ -104,7 +104,7 @@ export function cashFormModel(action: CashAction, values: CashValues, t: CashTex
       : id === 'feeAmount' || (id === 'amount' && (transferForm || templateEditor)) ? context?.sourceCurrency : undefined
     const label = t('cash.' + key)
     return { id, label: currency ? label + ' (' + currency + ')' : label, control: controls[id] ?? 'text', value: values[id] ?? '', options, hint,
-      source: sources[id], required: !['supplier','receipt','reference','receiptNumber','feeAmount','category'].includes(id)
+      source: sources[id], required: !['merchant','vatAmount','supplier','receipt','reference','receiptNumber','feeAmount','category'].includes(id)
         && !(templateEditor && id === 'amount')
         && !(action === 'preferences' && id === 'currency') }
   })

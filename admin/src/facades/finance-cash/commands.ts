@@ -25,7 +25,7 @@ export class InvalidReceiptFile extends Error {
   }
 }
 
-async function original(file?: File) {
+export async function receiptOriginal(file?: File) {
   const problem = receiptFileError(file)
   if (problem || !file) throw new InvalidReceiptFile(problem ?? 'chooseFile')
   const mime = FinanceReceiptMimeSchema.parse(receiptMime(file).data)
@@ -55,6 +55,8 @@ export async function cashCommand(action: CashAction, v: CashValues, selection?:
   const receiptId = receipt?.id
   const expectedRevision = receipt?.revision
   const receiptFacts = { label: description, money: { amount, currency }, date,
+    ...(v.merchant !== undefined && { merchant: v.merchant.trim() || null }),
+    ...(v.vatAmount !== undefined && { vatAmount: v.vatAmount.trim() || null }),
     supplierId: v.supplier || null, receiptNumber: v.receiptNumber ?? '' }
   const scheduleFence = { scheduleId: selection?.id, expectedDate: selection?.nextDate,
     expectedRevision: selection?.schedule?.revision }
@@ -77,7 +79,7 @@ export async function cashCommand(action: CashAction, v: CashValues, selection?:
     case 'editTemplate': command = { action, ...template, ...templateFence }; break
     case 'archiveTemplate': command = { action, ...templateFence }; break
     case 'supplier': command = { action, name, reference: v.reference ?? '' }; break
-    case 'receipt': command = { action, ...receiptFacts, ...await original(file) }; break
+    case 'receipt': command = { action, ...receiptFacts, ...await receiptOriginal(file) }; break
     case 'editReceipt': command = { action, receiptId, expectedRevision, ...receiptFacts }; break
     case 'postReceipt': command = { action, receiptId, expectedRevision, date, accountId }; break
     case 'voidReceipt': command = { action, receiptId, expectedRevision, reason: v.reason, date: receipt?.movement ? date : undefined }; break

@@ -201,8 +201,17 @@
     "statement": "Líneas del extracto",
     "statementHint": "Pegue hasta 1.000 filas CSV con la cabecera reference,date,description,amount. Use fechas AAAA-MM-DD e importes con signo.",
     "signedHint": "Introduzca un importe positivo para ingresos y negativo para gastos.",
+    "merchant": "Comercio",
+    "vatAmount": "Importe del IVA indicado",
+    "scanDetails": "Leer los datos del recibo",
+    "scanConsent": "El modelo del equipo leerá el original y usará el servicio de reconocimiento de texto autorizado si es necesario. El uso puede tener un coste.",
+    "scanState": {
+      "reading": "Leyendo el original…",
+      "review": "Compruebe los datos en el original antes de guardar.",
+      "manual": "No se han podido leer los datos. Escríbalos o vuelva a intentarlo."
+    },
     "photographReceipt": "Fotografiar el recibo",
-    "originalHint": "PDF, JPEG o PNG de hasta 5 MiB.",
+    "originalHint": "PDF, JPEG o PNG de hasta 10 MiB.",
     "interval": "Repetir cada",
     "unit": "Frecuencia",
     "day": "Días",
@@ -385,7 +394,7 @@
       "source": "Elegida a partir de",
       "fromSuggestion": "Sugerencia"
     },
-    "receiptFile": "Elige un archivo PDF, JPEG o PNG de hasta 5 MiB.",
+    "receiptFile": "Elige un archivo PDF, JPEG o PNG de hasta 10 MiB.",
     "storageQuota": "El almacenamiento del equipo está lleno, así que el recibo no se guardó. Libera espacio o pide a un administrador que amplíe el límite y vuelve a añadirlo.",
     "receiptCredits": "Al equipo no le quedan créditos de IA, así que no se hizo ninguna sugerencia.",
     "receiptHistory": {

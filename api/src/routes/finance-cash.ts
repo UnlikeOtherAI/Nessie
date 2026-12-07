@@ -14,7 +14,7 @@ import { FinanceSupplierConflict } from '../services/finance-cash/suppliers.js'
 import { FinanceCashSupplierConflictSchema } from '@nessie/schemas/finance-cash'
 import { readCashReceiptMatches } from '../services/finance-cash/receipt-matching.js'
 import { readCashReceipt, readCashReceiptOriginal } from '../services/finance-cash/receipts.js'
-import { legacyReceiptDetail } from '../services/finance-cash/receipt-contract.js'
+import { legacyReceiptDetail, omitPrintedDetails } from '../services/finance-cash/receipt-contract.js'
 import { registerFinanceReportingRoutes } from './finance-reporting.js'
 import { registerFinanceCashReportRoutes } from './finance-cash-reports.js'
 import { registerFinancePayableRoutes } from './finance-payables.js'
@@ -62,7 +62,7 @@ export function registerFinanceCashRoutes(app: FastifyInstance, deps: RouteDeps,
     const query = parse(FinanceCashQuerySchema, request.query, reply)
     if (query) return readFinanceCash(deps.prisma, actor, query)
   }))
-  app.post(base, { bodyLimit: 7 * 1024 * 1024 }, (request, reply) =>
+  app.post(base, { bodyLimit: 14 * 1024 * 1024 }, (request, reply) =>
     run(request, reply, true, async (actor, protect) => {
       if (!parse(empty, request.query, reply)) return
       const input = parse(FinanceCashRequestSchema, request.body, reply)
@@ -122,7 +122,7 @@ export function registerFinanceCashRoutes(app: FastifyInstance, deps: RouteDeps,
     const query = parse(historyQuery, request.query, reply)
     if (!query) return
     const version = request.headers[FINANCE_CASH_RECEIPT_DETAIL_HEADER]
-    if (version !== undefined && version !== FINANCE_CASH_RECEIPT_DETAIL_VERSION) {
+    if (version !== undefined && version !== '2' && version !== FINANCE_CASH_RECEIPT_DETAIL_VERSION) {
       return sendApiError(reply, 400, 'FINANCE_CASH_RECEIPT_CONTRACT_INVALID', 'FINANCE_CASH_RECEIPT_CONTRACT_INVALID')
     }
     return protect(receiptReadAccess, async () => {
@@ -134,14 +134,15 @@ export function registerFinanceCashRoutes(app: FastifyInstance, deps: RouteDeps,
       const detail = await readCashReceipt(deps.prisma, scope, params.id, query.page, {
         write, post, void: revoke, link,
       })
-      if (version !== FINANCE_CASH_RECEIPT_DETAIL_VERSION) return legacyReceiptDetail(detail)
-      const current = { ...detail, contractVersion: 2 as const }
+      if (version === undefined) return legacyReceiptDetail(omitPrintedDetails(detail))
+      const current = version === '2' ? { ...omitPrintedDetails(detail), contractVersion: 2 as const }
+        : { ...detail, contractVersion: 3 as const }
       if (!deps.personDisplays) return current
       const actorIds = [...new Set(detail.history.flatMap(event => event.actorId ? [event.actorId] : []))]
       try {
         const names = await organizationPersonNames(deps.prisma,
           { ...scope, uoaIdentity: actor.actionContext.uoaIdentity }, deps.personDisplays)(actorIds)
-        return { ...current, history: detail.history.map(event => {
+        return { ...current, history: current.history.map(event => {
           const actorName = event.actorId && names.get(event.actorId)
           return actorName ? { ...event, actorName } : event
         }) }
