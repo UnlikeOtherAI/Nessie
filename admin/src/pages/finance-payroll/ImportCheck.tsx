@@ -5,6 +5,7 @@ import { Input, Select } from '../../components/shared/FormControls'
 import { Notice } from '../../components/primitives/Notice'
 
 const statusLabels = {
+  repeatDay:'s_repeatDay', existingDay:'s_existingDay',
   ready: 's_ready',
   create: 's_create',
   skip: 's_skip',

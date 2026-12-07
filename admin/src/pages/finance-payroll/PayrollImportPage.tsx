@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useParams, useSearchParams } from 'react-router-dom'
-import { inspectSchema, previewSchema, payFields, peopleFields, type ImportChoices, type ImportField,
+import { inspectSchema, previewSchema, payFields, peopleFields, hoursFields, hoursTarget, type ImportChoices, type ImportField,
   type Inspection, type ImportSource, type Preview } from '@nessie/schemas/payroll-import'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
@@ -21,6 +21,7 @@ import { importPath, PayrollImportHistory } from './PayrollImportHistory'
 export { PayrollImportHistory } from './PayrollImportHistory'
 
 const fieldLabels = {
+  date:'f_date', normalHours:'f_normalHours', extraHours:'f_extraHours',
   number: 'f_number',
   currency: 'f_currency',
   gross: 'f_gross',
@@ -50,11 +51,13 @@ export function PayrollImportPage() {
   const {runId}=useParams(), [query]=useSearchParams(), {me}=useAuthSession()
   const selected=query.get('import') ?? undefined
   return <Flow key={[runId,selected,me?.user.id,me?.context.organizationId,me?.context.teamId,query.get('kind')].join('/')}
-    runId={runId} selected={selected}/>
+    runId={runId} selected={selected} hours={!!runId && query.get('kind') === 'hours'}/>
 }
-function Flow({runId,selected}:{runId?:string;selected?:string}) {
+function Flow({runId,selected,hours}:{runId?:string;selected?:string;hours:boolean}) {
   const {t}=useTranslation('payrollImport'), api=useApiClient(), open=useOpenRoute()
-  const people=!runId, path='/api/finance/payroll/imports/'+(runId ?? 'people'), route=importPath(runId)
+  const people=!runId, target = hours && runId ? hoursTarget(runId) : runId ?? 'people'
+  const path='/api/finance/payroll/imports/'+target, route=importPath(runId)
+  const receiptRoute = (id:string) => route + '?import=' + id + (hours ? '&kind=hours' : '')
   const home = usePayrollHome(people && !selected)
   const employers = home.canUse() ? home.data?.employers ?? [] : []
   const [chosen,setChosen] = useState<string | undefined>()
@@ -69,7 +72,7 @@ function Flow({runId,selected}:{runId?:string;selected?:string}) {
   const back=() => {
     if (step==='check') {setError('');setStep('map')}
     else if (step==='map') {setError('');setData(undefined);setStep('choose')}
-    else open(route.slice(0,-7))
+    else open(hours ? '/finance/live/payroll/time?period=' + runId : route.slice(0,-7))
   }
   const choose=async() => {
     const s=await readSource(file,paste)
@@ -85,14 +88,14 @@ function Flow({runId,selected}:{runId?:string;selected?:string}) {
   const apply=async() => {
     if (!preview?.token) return
     await api.post(path+'/apply',{source,choices,key,token:preview.token})
-    open(route+'?import='+key)
+    open(receiptRoute(key))
   }
   const act=async(fn:()=>Promise<void>,reason:string) => {
     setBusy(true);setError('')
     try {await fn()} catch {setError(reason)} finally {setBusy(false)}
   }
   const change=(next:ImportChoices) => {setChoices(next);setPreview(p=>p && {...p,token:null})}
-  const title=t(people?'people':'amounts')
+  const title=t(hours?'hours':people?'people':'amounts')
   return <section data-nessie-private className="flex h-full min-h-0 flex-col">
     <ScreenHeader title={title} leading={<Icon name="fileSpreadsheet"/>} flowOwnsBack onBack={back}/>
     <PageBody><StepStrip label={title} current={step} steps={(['choose','map','check','done'] as const).map(id=>({id,label:t(id)}))}/>
@@ -105,10 +108,10 @@ function Flow({runId,selected}:{runId?:string;selected?:string}) {
           <label>{t('paste')}<Textarea disabled={!!file} value={paste} onChange={e=>{setPaste(e.target.value);setData(undefined)}}/></label>
           <button type="button" className="admin-button" disabled={(!file && !paste) || (people && !employerId)} onClick={()=>void act(choose,'readError')}>{t('map')}</button>
           {data?.duplicate && <Notice tone="info">{t('duplicate',{date:new Date(data.duplicate.date).toLocaleDateString()})}
-            <button className="admin-button" onClick={()=>open(route+'?import='+data.duplicate!.id)}>{t('open')}</button></Notice>}
+            <button className="admin-button" onClick={()=>open(receiptRoute(data.duplicate!.id))}>{t('open')}</button></Notice>}
         </>}
         {step==='map' && data && <>
-          <StepHeading title={t('map')} text={t(people?'peopleMapping':'runMapping',{currency:data.currency})}/>
+          <StepHeading title={t('map')} text={t(hours?'hoursMapping':people?'peopleMapping':'runMapping',{currency:data.currency})}/>
           <DataTable expandable={false} label={t('map')} rows={data.columns.map((name,i)=>({name,i}))} rowKey={r=>String(r.i)}
             columns={[
               {key:'col',header:t('column'),render:r=><>{r.name}<div>{data.rows.slice(0,3).map(row=>row[r.i]).join(' · ')}</div></>},
@@ -116,11 +119,11 @@ function Flow({runId,selected}:{runId?:string;selected?:string}) {
                 onChange={e => change({ ...choices,
                   mapping: choices.mapping.map((v, i) => i === r.i ? e.target.value as ImportField : v),
                 })}>
-                {(people?peopleFields:payFields).map(f=>
+                {(hours?hoursFields:people?peopleFields:payFields).map(f=>
                   <option key={f} value={f}>{t(fieldLabels[f])}</option>)}</Select>
                 {choices.mapping[r.i]===data.mapping[r.i] && data.mapping[r.i]!=='ignore' && <small>{t('guess')}</small>}</label>},
             ]}/>
-          {!people && <label>{t('totalRow')}<Select value={choices.total ?? ''} disabled={!!data.total}
+          {!people && !hours && <label>{t('totalRow')}<Select value={choices.total ?? ''} disabled={!!data.total}
             onChange={e=>change({...choices,total:e.target.value ? Number(e.target.value) : null})}>
             <option value="">{t('none')}</option>{data.rows.map((r,i)=><option key={i} value={i+2}>{i+2} · {r.slice(0,2).join(' · ')}</option>)}
           </Select></label>}
@@ -132,7 +135,7 @@ function Flow({runId,selected}:{runId?:string;selected?:string}) {
           {preview.token ? <button className="admin-button" onClick={()=>void act(apply,'failure')}>{t('apply')}</button>
             : <button className="admin-button" onClick={()=>void act(check,'mapError')}>{t('recheck')}</button>}
         </>}
-        {step==='done' && selected && <PayrollImportHistory runId={runId} selected={selected}/>}
+        {step==='done' && selected && <PayrollImportHistory runId={runId} selected={selected} hours={hours}/>}
         {error && <Notice role="alert" tone="danger">{t(error)}</Notice>}
       </fieldset>
     </PageBody>

@@ -250,7 +250,8 @@ function DayFields({ context, date }: { context: Context; date: string }) {
           </div>
         )}
         <div>
-          <button className={button} disabled={busy || (!term.rates && !page.manager)}>
+          {!term.rates && !leave && <p>{t(page.manager ? 'missingManagerRates' : 'missingRates')}</p>}
+          <button className={button} disabled={busy || (!term.rates && (!page.manager || !leave))}>
             {t('saveDay')}
           </button>
         </div>
