@@ -13,6 +13,10 @@ export const accountViewer = (actor: AuthorizedActionContext,
   teamId: selectedTeamIdOf(actor.tenant),
   userId: actor.actor.actorId,
   actorContext: actor,
-  ...(deps ? { readTeamName: (teamId: string) => readRequestTeamName(deps.prisma, actor, teamId,
-    { assuranceResolver: deps.uoaAssuranceResolver }) } : {}),
+  ...(deps ? {
+    // Live UOA reads for an assured session are signed through this resolver.
+    assuranceResolver: deps.uoaAssuranceResolver,
+    readTeamName: (teamId: string) => readRequestTeamName(deps.prisma, actor, teamId,
+      { assuranceResolver: deps.uoaAssuranceResolver }),
+  } : {}),
 })

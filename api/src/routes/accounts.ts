@@ -210,7 +210,7 @@ export const registerAccountRoutes = (app: FastifyInstance, deps: RouteDeps): vo
         ? parseInput(UpdateMailboxSignatureSettingsBodySchema, request.body, reply) : undefined
       if (method === 'PUT' && !body) return reply
       try {
-        const result = await mailConnectionSignatureSettings(prisma, accountViewer(actor), target,
+        const result = await mailConnectionSignatureSettings(prisma, accountViewer(actor, deps), target,
           body ?? undefined, actor)
         if (result === 'forbidden') {
           sendApiError(reply, 403, 'ACCOUNT_NOT_MANAGEABLE',
