@@ -87,7 +87,6 @@ const openFinanceJourney = async () => {
     // Keep immutable Finance history and its original bytes available to inspect after the journey.
   }
   try {
-    f.human.state.role = 'admin'
     f.human.state.teamRoles[team.externalTeamId!] = 'admin'
     const actor = await f.human.admit()
     const userId = actor.actor.actorId
