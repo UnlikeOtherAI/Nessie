@@ -224,9 +224,10 @@ export const addFileVersionInTransaction = async (
   const collapses = intent !== undefined
     && await isCollapsibleVersion(tx, { author, latest, page })
   await admitVersionAttachmentInTransaction(tx, input.organizationId, input.attachmentId)
+  // The page write lock is held from before the latest-version read until commit.
   const versionNumber = collapses && latest
     ? await releaseCollapsedVersion(tx, latest)
-    : await nextVersionNumber(tx, input.pageId)
+    : (latest?.versionNumber ?? 0) + 1
   const version = await tx.knowledgePageVersion.create({
     data: {
       pageId: input.pageId,

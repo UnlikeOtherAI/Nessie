@@ -10516,6 +10516,7 @@ model KnowledgePageCreationReceipt {
   page             KnowledgePage? @relation(fields: [pageId], references: [id], onDelete: SetNull, map: "knowledge_creation_page_fk")
 
   @@unique([organizationId, teamId, actorType, actorId, spaceId, key], map: "knowledge_creation_scope_key")
+  @@index([createdVersionId], map: "knowledge_creation_receipts_version_idx")
   @@map("knowledge_page_creation_receipts")
 }
 
@@ -10962,6 +10963,7 @@ model KnowledgePageAnnotation {
   @@index([pageId, kind, parentId, createdAt(sort: Desc)], map: "kb_annotations_page_kind_parent_created_idx")
   @@index([organizationId, pageId], map: "kb_annotations_org_page_idx")
   @@index([parentId], map: "kb_annotations_parent_idx")
+  @@index([anchorVersionId], map: "kb_annotations_anchor_version_idx")
   @@map("knowledge_page_annotations")
 }
 
