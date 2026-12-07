@@ -28,9 +28,17 @@ export async function verifyReceiptLines(page, width) {
     const [picker] = await Promise.all([page.waitForEvent('filechooser'), photo.click()])
     assert.equal(await picker.element().getAttribute('capture'), 'environment')
     // Phone OS cameras take focus from the page. Exercise Finance's actual renewal listener before delivery.
+    await page.evaluate(() => {
+      Object.defineProperty(document, 'visibilityState', { configurable: true, value: 'hidden' })
+      document.dispatchEvent(new Event('visibilitychange'))
+    })
     const renewed = page.waitForResponse(response => response.url().includes('/api/finance/cash?')
       && new URL(response.url()).searchParams.get('area') === 'receipts' && response.status() === 200)
-    await page.evaluate(() => window.dispatchEvent(new Event('focus')))
+    await page.evaluate(() => {
+      delete document.visibilityState
+      document.dispatchEvent(new Event('visibilitychange'))
+      window.dispatchEvent(new Event('focus'))
+    })
     await renewed
     await picker.setFiles(image)
     assert.equal(await original.evaluate(input => input.files[0]?.name), filename)
@@ -75,7 +83,22 @@ export async function verifyReceiptLines(page, width) {
     page.waitForEvent('download'),
     viewer.getByRole('button', { name: 'Download ' + filename, exact: true }).click(),
   ])
-  assert.deepEqual(await readFile(await download.path()), bytes)
+  const downloaded = await readFile(await download.path())
+  // The team's privacy setting can re-encode PNGs to remove metadata. Compare the full decoded image.
+  const matchesOriginal = await page.evaluate(async ([selected, stored]) => {
+    const load = async base64 => {
+      const img = new Image()
+      img.src = 'data:image/png;base64,' + base64
+      await img.decode()
+      const canvas = document.createElement('canvas')
+      canvas.width = img.naturalWidth
+      canvas.height = img.naturalHeight
+      canvas.getContext('2d').drawImage(img, 0, 0)
+      return canvas.toDataURL('image/png')
+    }
+    return await load(selected) === await load(stored)
+  }, [encoded, downloaded.toString('base64')])
+  assert.equal(matchesOriginal, true, 'The downloaded original retains every pixel')
   await viewer.getByRole('button', { name: 'Close preview', exact: true }).click()
   assert.equal(await page.getByLabel('Unit price including VAT').inputValue(), '10.05')
   await form.getByRole('button', { name: 'Save', exact: true }).click()

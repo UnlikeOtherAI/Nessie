@@ -13,13 +13,19 @@ export function CashReceiptScan({ file, scope, path = '/api/finance/cash/receipt
 }) {
   const { t } = useTranslation('finance')
   const api = useApiClient()
-  const latest = useRef({ canUse, onRead, onBusy })
-  latest.current = { canUse, onRead, onBusy }
+  const latest = useRef({ file, canUse, onRead, onBusy })
+  latest.current = { file, canUse, onRead, onBusy }
   const active = useRef<AbortController | null>(null)
   const [status, setStatus] = useState<'idle' | 'reading' | 'review' | 'manual' | 'receiptCredits'>('idle')
-  useEffect(() => () => {
-    active.current?.abort()
-  }, [])
+  useEffect(() => {
+    setStatus('idle')
+    return () => {
+      if (!active.current) return
+      active.current.abort()
+      active.current = null
+      latest.current.onBusy?.(false)
+    }
+  }, [file, scope.organizationId, scope.teamId, path])
   const scan = async () => {
     if (active.current || !canUse()) return
     const job = new AbortController()
@@ -30,10 +36,11 @@ export function CashReceiptScan({ file, scope, path = '/api/finance/cash/receipt
     try {
       const source = await receiptOriginal(file)
       signal.throwIfAborted()
-      if (!latest.current.canUse()) throw new Error('unavailable')
+      if (latest.current.file !== file || !latest.current.canUse()) throw new Error('unavailable')
       const result = await api.post(path, source, undefined, FinanceReceiptScanSchema, { signal })
       signal.throwIfAborted()
-      if (!latest.current.canUse() || result.organizationId !== scope.organizationId || result.teamId !== scope.teamId)
+      if (latest.current.file !== file || !latest.current.canUse()
+        || result.organizationId !== scope.organizationId || result.teamId !== scope.teamId)
         throw new Error('unavailable')
       const facts = result.facts
       if (!facts || !(facts.supplier || facts.date || facts.money)) { setStatus('manual'); return }
@@ -42,10 +49,12 @@ export function CashReceiptScan({ file, scope, path = '/api/finance/cash/receipt
         vatAmount: facts.vatAmount ?? '' })
       setStatus('review')
     } catch (error) {
-      if (!signal.aborted) setStatus(cashErrorKey(error) === 'receiptCredits' ? 'receiptCredits' : 'manual')
+      if (active.current === job) setStatus(cashErrorKey(error) === 'receiptCredits' ? 'receiptCredits' : 'manual')
     } finally {
-      if (!signal.aborted) latest.current.onBusy?.(false)
-      active.current = null
+      if (active.current === job) {
+        latest.current.onBusy?.(false)
+        active.current = null
+      }
     }
   }
   return <div className="grid justify-items-start gap-2">

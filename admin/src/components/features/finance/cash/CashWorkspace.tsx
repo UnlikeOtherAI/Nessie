@@ -1,5 +1,5 @@
 import { FinanceFilterHeader } from '../FinanceFilterHeader'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { z } from 'zod'
 import { useTranslation } from 'react-i18next'
@@ -51,6 +51,10 @@ function CashInventory({ area, accountId }: { area: FinanceCashArea; accountId?:
   const account = data?.selectedAccount
   const accountModel = account && cashAccountModel(account, Boolean(data?.write), i18n.language, t, until || undefined)
   const [editor, setEditor] = useState<Editor | null>(null)
+  const receiptDenied = data?.write === false || (query.isError && cashErrorKey(query.error) === 'denied')
+  useEffect(() => {
+    if (receiptDenied) setEditor(current => current?.action === 'receipt' ? null : current)
+  }, [receiptDenied])
   const [selectedId, setSelectedId] = useState('')
   const [status, setStatus] = useState('')
   const selected = data?.rows.find(row => row.id === selectedId)
@@ -124,7 +128,8 @@ function CashInventory({ area, accountId }: { area: FinanceCashArea; accountId?:
     <PageBody>
       {data && !editor && !accountId && (area === 'accounts' || area === 'transactions') &&
         <CashEffectProposals target={area} canUse={query.canUse} canApprove={data.write} onCompleted={query.refetch} />}
-      {editor && !query.isError ? <CashForm key={editor.action + (editor.selection?.id ?? '')} action={editor.action}
+      {editor && (editor.action === 'receipt' ? !receiptDenied : !query.isError) ? <CashForm
+        key={editor.action + (editor.selection?.id ?? '')} action={editor.action}
         selection={editor.selection} preferredCurrency={data?.preferredCurrency ?? null} canUse={authorized}
         onCancel={() => setEditor(null)} onSaved={finish} /> : null}
       {!editor && accountModel ? <>
