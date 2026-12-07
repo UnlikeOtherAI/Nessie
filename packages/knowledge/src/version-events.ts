@@ -54,6 +54,8 @@ export type KnowledgeVersionCreatedEvent = {
 }
 
 export type NativeKnowledgeProviderOptions = {
+  /** Invalidate an open file preview only after its new version commits. */
+  onFileChanged?: (input: { organizationId: string; pageId: string }) => Promise<void>
   /** Advisory live invalidation after a package mutation commits, including generic saves and restores. */
   onPackageChanged?: (event: { organizationId: string; pageId: string; revision: number }) => Promise<void>
   // FileService is the sole byte authority. The native provider uses this
@@ -87,7 +89,7 @@ export type NativeKnowledgeProviderOptions = {
   ) => Promise<void>
 }
 
-export const notifyPackageChange = async <T extends KnowledgePageRecord | null>(
+export const notifyDocumentChange = async <T extends KnowledgePageRecord | null>(
   page: T, options: NativeKnowledgeProviderOptions,
 ): Promise<T> => {
   if (page?.kind === 'package') {
@@ -95,6 +97,8 @@ export const notifyPackageChange = async <T extends KnowledgePageRecord | null>(
     await options.onPackageChanged?.({
       organizationId: page.organizationId, pageId: page.id, revision: page.revision,
     }).catch(() => undefined)
+  } else if (page?.kind === 'file' && /\.html?$/iu.test(page.title)) {
+    await options.onFileChanged?.({ organizationId: page.organizationId, pageId: page.id }).catch(() => undefined)
   }
   return page
 }

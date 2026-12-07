@@ -155,7 +155,11 @@ export const addFileVersion = async (
       input.organizationId,
       input.attachmentId,
     )
-    return prisma.$transaction((tx) => addFileVersionInTransaction(tx, options, input, projection))
+    const version = await prisma.$transaction((tx) => addFileVersionInTransaction(tx, options, input, projection))
+    if (input.invalidateHtmlPreview && version?.attachmentId === input.attachmentId) {
+      await options.onFileChanged?.({ organizationId: input.organizationId, pageId: input.pageId }).catch(() => undefined)
+    }
+    return version
   })
 
 /**

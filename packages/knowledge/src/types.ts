@@ -376,6 +376,8 @@ export type CreatePageInput = KnowledgeScopeInput & KnowledgePageVersionDisclosu
 
 // Add a new version to a file node, backed by a freshly stored attachment.
 export type AddFileVersionInput = KnowledgePageVersionDisclosureInput & {
+  /** A saved upload has an openable HTML preview on the document surface. */
+  invalidateHtmlPreview?: boolean
   /** Sequence captured by the internal workbook snapshot writer. */
   spreadsheetSnapshotSeq?: number
   /** Internal captured spreadsheet saving admission; not a tool/wire argument. */

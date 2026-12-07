@@ -188,6 +188,7 @@ describe('the collaboration presence door', () => {
     assert.equal(collabSurfaceForPage(page('folder')), 'document')
     assert.equal(collabSurfaceForPage(page('spreadsheet')), 'spreadsheet')
     assert.equal(collabSurfaceForPage(page('file', 'Q3 budget.md')), 'document')
+    assert.equal(collabSurfaceForPage(page('file', 'Prototype.HTML')), 'document')
     assert.equal(collabSurfaceForPage(page('file', 'renamed', 'abc123')), 'document')
     assert.equal(collabSurfaceForPage(page('file', 'scan.pdf')), null)
     assert.equal(collabSurfaceForPage({ kind: 'file', title: 'photo.png', latestVersion: null }), null)
