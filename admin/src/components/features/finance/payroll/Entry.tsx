@@ -1,0 +1,118 @@
+import { useState } from 'react'
+import type { PayrollDetail, PayrollEntry, PayrollLine, PayrollPayslip } from '@nessie/schemas/finance-payroll-records'
+import type { PayrollCurrency } from '@nessie/schemas/finance-payroll-records'
+import { payrollApi, payrollPath, personPath, runPath, usePayrollRun } from '../../../../facades/finance-payroll/api'
+import { downloadAuthedPath } from '../../../../lib/uploads'
+import { useOpenRoute } from '../../../../navigation/useOpenRoute'
+import { useOptionalAuthSession } from '../../../../providers/AuthSessionProvider'
+import { Section } from '../../../shared/PageBody'
+import { DataTable } from '../../../shared/DataTable'
+import { Calculation } from './Calculation'
+import { button, CommandForm, control, Field, Money, PayrollPage, type PayrollSession, stringField,
+  useDateLabel, usePayrollCopy } from './shared'
+
+const kinds = ['earning', 'deduction', 'employerLiability'] as const
+export function PayLines({ entry, currency }: { entry: PayrollEntry; currency: PayrollCurrency }) {
+  const { t } = usePayrollCopy()
+  const group = (kind: PayrollLine['kind']) => {
+    const lines = entry.lines.map((line, index) => ({ ...line, index })).filter(line => line.kind === kind)
+    return lines.length ? <Section title={t(kind)}>
+      <DataTable expandable={false} label={t(kind)} rows={lines} rowKey={l => String(l.index)} columns={[
+        { key: 'item', header: t('item'), render: l => l.label },
+        { key: 'amount', header: t('amount'), align: 'right', render: l => <Money amount={l.amount} currency={currency} /> },
+        { key: 'source', header: t('source'), render: () => entry.sourceReference },
+      ]} />
+    </Section> : null
+  }
+  return <>
+    {group('earning')}{group('deduction')}
+    <Section title={t('net')}><strong className="text-2xl"><Money amount={entry.net} currency={currency} /></strong></Section>
+    {group('employerLiability')}
+    <p>{entry.source.kind === 'calculated' ? t('rules', { version: entry.source.rulesVersion }) : t('entered')}</p>
+  </>
+}
+
+export function PersonRun({ run, workerId, session }: { run: PayrollDetail; workerId: string; session: PayrollSession }) {
+  const { t } = usePayrollCopy()
+  const date = useDateLabel()
+  const open = useOpenRoute()
+  const [editing, setEditing] = useState(false)
+  const entry = run.entries.find(e => e.employeeId === workerId)
+  const person = session.home.employees.find(p => p.id === workerId)
+  const original = usePayrollRun(run.correctsPeriodId ?? undefined, !!run.correctsPeriodId && !entry)
+  const prior = original.canUse() ? original.data?.entries.find(e => e.employeeId === workerId) : undefined
+  const number = entry?.employeeNumber ?? prior?.employeeNumber ?? (!run.correctsPeriodId && person?.employeeNumber)
+  const editable = session.home.allowedCommands.includes('entry') && run.status === 'draft'
+  return <PayrollPage back={runPath(run.id)} title={number ? t('personNumber', { number }) : t('peopleInRun')}
+    actions={editable && number && !editing ? [{ id: 'manual', priority: 1, label: t('enterAmounts'), onSelect: () => setEditing(true) }] : []}>
+    {!number ? <p>{t('notFound')}</p> : <>
+      <p>{date(run.startOn)} – {date(run.endOn)} · {t(run.status)}</p>
+      {prior && <Section title={t('openOriginal')}><PayLines entry={prior} currency={run.currency} /></Section>}
+      {editing && editable ? <EntryForm run={run} entry={entry} employeeId={workerId} session={session}
+        close={() => setEditing(false)} /> : <>
+        {entry ? <PayLines entry={entry} currency={run.currency} /> : <p>{t('needsAmounts')}</p>}
+        {editable && !run.correctsPeriodId && <Calculation run={run} workerId={workerId} session={session} />}
+      </>}
+      {person && <button className={button} onClick={() => { void open(personPath(workerId) + '?tab=tax') }}>{t('tax')}</button>}
+      {entry && run.status === 'finalized' && <button className={button}
+        onClick={() => { void open(payrollPath + '/payslips/' + encodeURIComponent(entry.id)) }}>{t('openSlip')}</button>}
+    </>}
+  </PayrollPage>
+}
+
+function EntryForm({ run, employeeId, entry, session, close }: { run: PayrollDetail; employeeId: string; entry?: PayrollEntry
+  session: PayrollSession; close: () => void }) {
+  const { t } = usePayrollCopy()
+  const [version] = useState(run.version)
+  const blank = (): PayrollLine => ({ kind: 'earning', label: '', amount: '' })
+  const [lines, setLines] = useState(() => (entry?.lines ?? [blank()]).map(line => ({ line, key: crypto.randomUUID() })))
+  const change = (key: string, patch: Partial<PayrollLine>) => setLines(old =>
+    old.map(row => row.key === key ? { ...row, line: { ...row.line, ...patch } } : row))
+  return <CommandForm session={session} submit={t('saveAmounts')} saved={() => { close(); session.refresh() }}
+    make={form => ({ action: 'entry', periodId: run.id, version, employeeId, lines: lines.map(row => row.line),
+      sourceReference: stringField(form, 'source') })}>
+    <p>{t(run.correctsPeriodId ? 'adjustmentHelp' : 'manualHelp')}</p>
+    {lines.map(({ line, key }) => <fieldset key={key} className="grid gap-2 border-b border-[var(--sep)] pb-4">
+      <legend>{t('item')}</legend>
+      <Field label={t('kind')}><select className={control} value={line.kind}
+        onChange={e => change(key, { kind: e.target.value as PayrollLine['kind'] })}>
+        {kinds.map(k => <option key={k} value={k}>{t(k)}</option>)}</select></Field>
+      <Field label={t('item')}><input className={control} required maxLength={120} value={line.label}
+        onChange={e => change(key, { label: e.target.value })} /></Field>
+      <Field label={t('amount') + ' (' + run.currency + ')'}><input className={control} required inputMode="decimal"
+        value={line.amount} onChange={e => change(key, { amount: e.target.value })} /></Field>
+      {lines.length > 1 && <button className={button} type="button"
+        onClick={() => setLines(old => old.filter(row => row.key !== key))}>{t('remove')}</button>}
+    </fieldset>)}
+    <button className={button} type="button" disabled={lines.length >= 128}
+      onClick={() => setLines(old => [...old, { key: crypto.randomUUID(), line: blank() }])}>{t('addLine')}</button>
+    <Field label={t('source')}><input className={control} required maxLength={250} name="source"
+      defaultValue={entry?.source.kind === 'staff_entered' ? entry.sourceReference : ''} /></Field>
+    {version !== run.version && <p role="alert">{t('changed')}</p>}
+    <button className={button} type="button" onClick={close}>{t('cancel')}</button>
+  </CommandForm>
+}
+
+export function Payslip({ slip, session }: { slip: PayrollPayslip; session: PayrollSession }) {
+  const { t } = usePayrollCopy()
+  const date = useDateLabel()
+  const token = useOptionalAuthSession()?.token
+  const [download, setDownload] = useState<'idle' | 'pending' | 'failed'>('idle')
+  const save = async () => {
+    if (!token || !session.canUse() || download === 'pending') return
+    setDownload('pending')
+    try {
+      await downloadAuthedPath(payrollApi + '/payslips/' + encodeURIComponent(slip.entry.id) + '/download',
+        'payslip-' + slip.period.endOn + '.txt', token)
+      setDownload('idle')
+    } catch { setDownload('failed') }
+  }
+  return <PayrollPage title={t('payslip') + ' · ' + date(slip.period.endOn)} back={runPath(slip.period.id)}
+    actions={session.home.actions.includes('export') ? [{ id: 'download', label: t('download'),
+      disabled: download === 'pending', priority: 1, onSelect: () => { void save() } }] : []}>
+    <p>{t('personNumber', { number: slip.employeeNumber })} · {slip.term.jobTitle}</p>
+    <p>{date(slip.period.startOn)} – {date(slip.period.endOn)} · {t('payOn')} {date(slip.period.payOn)}</p>
+    {download === 'failed' && <p role="alert">{t('downloadFailed')}</p>}
+    <PayLines entry={slip.entry} currency={slip.term.currency} />
+  </PayrollPage>
+}

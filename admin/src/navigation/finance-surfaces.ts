@@ -1,6 +1,22 @@
 import type { Surface } from './page-types'
 
+const payroll = '/finance/live/payroll'
+const payrollSurface = { root: '/finance', section: 'finance', fillsViewport: true, parent: 'origin' } as const
 export const financeSurfaces: Surface[] = [
+  { ...payrollSurface, pattern: /^\/finance\/live\/payroll$/, depth: 1, type: 'detail', intent: { state: ['tab'] },
+    parentOf: () => ({ label: 'Back to Finance', pathname: '/finance' }) },
+  { ...payrollSurface, pattern: /^\/finance\/live\/payroll\/(people|time)$/, depth: 1, type: 'detail',
+    intent: { state: ['period', 'person', 'department', 'tab'] },
+    parentOf: () => ({ label: 'Back to Finance', pathname: '/finance' }) },
+  { ...payrollSurface, pattern: /^\/finance\/live\/payroll\/(runs|people)\/(new|import)$/, depth: 2, type: 'flow',
+    intent: { state: ['import'] }, parentOf: m => ({ label: 'Back', pathname: m[1] === 'people' ? payroll + '/people' : payroll }) },
+  { ...payrollSurface, pattern: /^\/finance\/live\/payroll\/(runs|people|payslips)\/(?!new$|import$)([^/]+)$/, depth: 2, type: 'detail',
+    intent: { state: ['tab'] }, parentOf: m => ({ label: 'Back', pathname: m[1] === 'people' ? payroll + '/people' : payroll }),
+    identityOf: m => 'payroll-' + m[1] + ':' + m[2] },
+  { ...payrollSurface, pattern: /^\/finance\/live\/payroll\/runs\/([^/]+)\/(correct|import)$/, depth: 3, type: 'flow',
+    intent: { state: ['import'] }, parentOf: m => ({ label: 'Back', pathname: payroll + '/runs/' + m[1] }) },
+  { ...payrollSurface, pattern: /^\/finance\/live\/payroll\/runs\/([^/]+)\/people\/([^/]+)$/, depth: 3, type: 'detail',
+    parentOf: m => ({ label: 'Back', pathname: payroll + '/runs/' + m[1] }), identityOf: m => 'payroll-person:' + m[1] + ':' + m[2] },
   { contextualList: true, depth: 0, pattern: /^\/finance$/, root: '/finance', section: 'finance', type: 'root' },
   { depth: 0, fillsViewport: true, pattern: /^\/finance\/live$/, root: '/finance', section: 'finance', type: 'root' },
   { depth: 1, pattern: /^\/finance\/live\/clients$/, root: '/finance', section: 'finance', type: 'detail',
@@ -56,7 +72,7 @@ export const financeSurfaces: Surface[] = [
     root: '/finance', section: 'finance', type: 'detail', intent: { state: ['client', 'throughSequence', 'knownThrough', 'effectiveThrough', 'proposal'] }, parent: 'origin',
     parentOf: match => ({ label: 'Back', pathname: '/finance/live/' + match[1] }),
     identityOf: match => 'finance-native:' + match[1] + ':' + match[2] },
-  { depth: 1, pattern: /^\/finance\/live(?:\/(?!cash\/[^/]+(?:\/[^/]+)?$)(?!general-ledger(?:$|\/[^/]+$|\/(?:accounts|journals)\/[^/]+$))(?!issuer$)(?!(?:invoices|credits|settlements)(?:$|\/[^/]+$))(?!(?:invoices|credits)\/preparations\/[^/]+$)(?!drafts(?:$|\/[^/]+$))(?!clients(?:$|\/[^/]+\/[^/]+\/[^/]+\/[^/]+\/[^/]+$)).*)$/, root: '/finance', section: 'finance', type: 'detail',
+  { depth: 1, pattern: /^\/finance\/live(?:\/(?!payroll(?:$|\/))(?!cash\/[^/]+(?:\/[^/]+)?$)(?!general-ledger(?:$|\/[^/]+$|\/(?:accounts|journals)\/[^/]+$))(?!issuer$)(?!(?:invoices|credits|settlements)(?:$|\/[^/]+$))(?!(?:invoices|credits)\/preparations\/[^/]+$)(?!drafts(?:$|\/[^/]+$))(?!clients(?:$|\/[^/]+\/[^/]+\/[^/]+\/[^/]+\/[^/]+$)).*)$/, root: '/finance', section: 'finance', type: 'detail',
     parent: 'origin', parentOf: () => ({ label: 'Back to Finance', pathname: '/finance' }) },
   { depth: 1, pattern: /^\/finance\/(?!live$)([^/]+)$/, root: '/finance', section: 'finance', type: 'detail',
     fillsViewport: true, intent: { state: ['page', 'limit', 'receipt', 'reportSource', 'retailAccount',

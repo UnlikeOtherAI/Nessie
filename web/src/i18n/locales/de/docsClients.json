@@ -1,4 +1,12 @@
 {
+  "financePayroll": {
+    "title": "Löhne abrechnen",
+    "steps": [
+      "Öffnen Sie in Finanzen die Beschäftigten. Erfassen Sie die Personalnummer und die Vertragsbedingungen mit Gültigkeitsdatum.",
+      "Starten Sie unter Lohnabrechnung einen Abrechnungslauf. Prüfen Sie pro Person Bezüge, Abzüge und Arbeitgeberbeiträge. Geben Sie bei manueller Eingabe die Quelle an.",
+      "Eine zweite Person genehmigt die Beträge. Schließen Sie den Lauf ab, um die Abrechnungen auszustellen. Für einen abgeschlossenen Lauf erfassen Sie die Differenz als Korrektur."
+    ]
+  },
   "teamFinance": {
     "title": "Mit den Finanzen des Teams arbeiten",
     "text": [
