@@ -8,7 +8,7 @@ import {
 
 import { addColumn } from '../catalog/columns.js'
 import { inTeamDatabase, loadReadableTable, nowOf } from '../catalog/load.js'
-import { pointer, refuse } from '../catalog/refusal.js'
+import { notAvailable, pointer, refuse } from '../catalog/refusal.js'
 import { createTable } from '../catalog/tables.js'
 import { ensureTeamDatabase } from '../placement/index.js'
 import { tableActorRef, type TableViewer, type TeamDataDeps } from '../types.js'
@@ -115,6 +115,7 @@ const intoExistingTable = async (
   const { maxRows } = deps.teamData.settings.limits
   const catalog = await inTeamDatabase(deps, viewer, 'read', (session) =>
     loadReadableTable(session, viewer, intoTable))
+  if (!catalog.access.canEdit) throw notAvailable()
   if (catalog.table.rowCount + scan.rowCount > maxRows) {
     throw tooManyRows(scan.rowCount, maxRows, catalog.table.rowCount)
   }

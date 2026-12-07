@@ -86,7 +86,7 @@ export const resolveAgentDocumentProjectId = async (
 // session project — must be a project of that team.
 export const ensureMyDocsSpace = async (
   prisma: PrismaClient,
-  input: { organizationId: string; projectId: string; teamId: string; userId: string;
+  input: { organizationId: string; projectId: string | null; teamId: string; userId: string;
     consumeAuthority?: (tx: Prisma.TransactionClient) => Promise<void> },
 ): Promise<EnsureSpaceResult> =>
   prisma.$transaction(async (tx) => {

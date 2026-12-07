@@ -10,6 +10,7 @@ import {
   toSheetToolRefusal,
   type SheetToolId,
   type SpreadsheetWriteActor,
+  type SpaceViewer,
 } from '@nessie/knowledge'
 import { attributionFromActorContext } from '@nessie/runtime'
 import { z, type ZodTypeAny } from 'zod'
@@ -208,17 +209,18 @@ export const parentShareAllowsCreate = async (
   context: McpToolContext,
   spaceId: string,
   parentPageId: unknown,
+  viewer?: SpaceViewer,
 ): Promise<boolean> => {
   const access = context.knowledge
   if (!access || typeof parentPageId !== 'string' || !parentPageId) return false
   const organizationId = context.actorContext.tenant.organizationId
   const parent = await access.provider.getPage(organizationId, parentPageId)
-  if (!parent || parent.spaceId !== spaceId) return false
+  if (!parent || parent.kind !== 'folder' || parent.spaceId !== spaceId) return false
   return viewerHoldsPageShare(context.prisma, {
     organizationId,
     actorType: context.actorContext.actor.actorType,
     page: parent,
-    viewer: await access.buildViewer(context.actorContext),
+    viewer: viewer ?? await access.buildViewer(context.actorContext),
     minimum: 'edit',
   })
 }
