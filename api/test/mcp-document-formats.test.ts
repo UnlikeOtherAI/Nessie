@@ -309,8 +309,8 @@ databaseTest('external MCP uploads ZIPs, transports opaque file versions and edi
       content: wireframe.files[paths[0]!]!.slice(continuation.offset, continuation.offset + 300),
       nextOffset: continuation.offset + 300 }, { path: 'content/pages/missing.yaml', error: 'Package file not found.' },
     { path: paths[0], error: 'Search text not found.' }])
-    const reads = Array.from({ length: 16 }, (_, index) => ({ path: paths[index % paths.length] }))
-    const full = await readPackage({ pageId, reads })
+    const maxBatch = Array.from({ length: 16 }, (_, index) => ({ path: paths[index % paths.length] }))
+    const full = await readPackage({ pageId, reads: maxBatch })
     assert.equal((full.reads as Array<{ content: string }>).reduce((sum, read) => sum + read.content.length, 0), 24_000)
 
     const sharedOperation = { type: 'edit_files', paths, find, replace }
