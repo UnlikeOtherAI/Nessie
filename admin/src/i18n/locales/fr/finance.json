@@ -201,6 +201,7 @@
     "statement": "Lignes du relevé",
     "statementHint": "Collez jusqu’à 1 000 lignes CSV avec l’en-tête reference,date,description,amount. Utilisez le format AAAA-MM-JJ et des montants signés.",
     "signedHint": "Saisissez un montant positif pour une entrée et négatif pour une sortie.",
+    "photographReceipt": "Photographier le reçu",
     "originalHint": "PDF, JPEG ou PNG, jusqu’à 5 Mio.",
     "interval": "Répéter tous les",
     "unit": "Fréquence",

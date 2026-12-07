@@ -21,7 +21,7 @@ assert.equal(crossSiteLaunch.status, 404, 'The local fixture does not start a se
 const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined })
 try {
   for (const width of [1280, 390]) {
-    const context = await browser.newContext({ viewport: { width, height: 900 }, acceptDownloads: true })
+    const context = await browser.newContext({ viewport: { width, height: 900 }, hasTouch: width === 390, acceptDownloads: true })
     const page = await context.newPage()
     const fileRequests = []
     page.on('response', response => {

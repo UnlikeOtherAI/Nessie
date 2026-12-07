@@ -17,7 +17,24 @@ export async function verifyReceiptLines(page, width) {
   }, label)
   const bytes = Buffer.from(encoded, 'base64')
   const form = page.locator('main form')
-  await form.locator('input[type=file]').setInputFiles({ name: filename, mimeType: 'image/png', buffer: bytes })
+  const photo = form.getByRole('button', { name: 'Take a receipt photo' })
+  const original = form.getByLabel(/^Original file/)
+  const image = { name: filename, mimeType: 'image/png', buffer: bytes }
+  await original.setInputFiles({ ...image, buffer: Buffer.alloc(0) })
+  await form.getByRole('alert').filter({ hasText: 'This file is empty.' }).waitFor()
+  assert.equal(await form.getByRole('button', { name: 'Add receipt', exact: true }).isEnabled(), false)
+  if (width === 390) {
+    const [picker] = await Promise.all([page.waitForEvent('filechooser'), photo.click()])
+    assert.equal(await picker.element().getAttribute('capture'), 'environment')
+    await picker.setFiles(image)
+    assert.equal(await original.evaluate(input => input.files[0]?.name), filename)
+  } else {
+    assert.equal(await photo.isVisible(), false)
+    await original.setInputFiles(image)
+  }
+  const preview = form.getByRole('img', { name: filename })
+  await preview.waitFor()
+  assert.ok(await preview.evaluate(async img => { await img.decode(); return img.naturalWidth > 0 }))
   await form.getByLabel('Description').fill(label)
   await form.getByLabel('Currency').selectOption('GBP')
   await form.getByLabel('Amount').fill('10.05')

@@ -1,7 +1,10 @@
 # Live expense receipts
 
 Open **Finance → Receipts** for the selected team. **Add receipt** accepts a PDF,
-JPEG or PNG and requires the amount shown on the receipt. Open the saved row and
+JPEG or PNG up to 5 MiB and requires the amount shown on the receipt. On a
+touch device, **Take a receipt photo** requests the rear camera through the
+system file picker. Camera availability depends on the device and browser.
+Check the photo preview or choose another original before submitting. Open the saved row and
 select the original to preview or download it. **Record expense** uses the saved
 amount and currency, and asks for the account and date the payment occurred.
 Open the expense in Transactions from the receipt, or open the receipt from its
