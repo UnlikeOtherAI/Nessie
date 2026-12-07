@@ -104,8 +104,10 @@ requires identity verification before it shows any period or amount. After
 verifying, select a pay period to see **Pay received**, employer, pay number,
 dates and the lines. The download uses the pay-period dates in its filename.
 The fixture does not contact external UOA. To exercise the real verification
-route with a synthetic sign-in service, start the isolated companion with
-`FINANCE_JOURNEY_SYNTHETIC_VERIFICATION=1` and run
+route with a synthetic sign-in service, start a fresh isolated companion with
+`FINANCE_JOURNEY_SYNTHETIC_VERIFICATION=1` and `NESSIE_RATE_LIMIT_STEP_UP_ACCOUNT_MAX=8`.
+The two browser sessions make six challenge requests for the same employee,
+which exceeds the default account limit of five. Run
 `node admin/e2e/finance-journey/payslip-verification.mjs` from the repository root
 with the same `DATABASE_URL` and `NESSIE_ADMIN_PORT`. Use only the dedicated
 fixture database. The journey covers wrong codes, the optional authenticator,
