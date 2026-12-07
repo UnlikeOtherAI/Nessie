@@ -24,8 +24,8 @@ import { CashReceiptScan } from './CashReceiptScan'
 import { CashReceiptOriginal } from './CashReceiptOriginal'
 import { CashRecordPicker } from './CashRecordPicker'
 
-export function CashForm({ action, selection, receipt, template, preferredCurrency, visible = true, suspended, canUse, pageTitle,
-  onSaved, onCancel, onConflict, onDirty }: {
+export function CashForm({ action, selection, receipt, template, preferredCurrency, visible = true, suspended,
+  canUse, pageTitle, onSaved, onCancel, onConflict, onDirty }: {
   action: CashAction; selection?: FinanceCashRow; receipt?: FinanceCashReceiptDetail
   preferredCurrency: string | null; pageTitle?: string
   template?: FinanceCashRow; visible?: boolean; suspended?: boolean; canUse: () => boolean
