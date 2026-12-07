@@ -431,7 +431,7 @@
   },
   "pairedAgents": {
     "inheritanceTitle": "Gekoppelte Apps dürfen meinen Zugriff nutzen",
-    "inheritanceDescription": "Gilt für bestehende und zukünftige gekoppelte Apps. Apps nutzen deine aktuellen Berechtigungen innerhalb des autorisierten Teams und der OAuth-Grenzen.",
+    "inheritanceDescription": "Bestehende und zukünftige gekoppelte Apps können deine aktuellen Berechtigungen innerhalb ihrer autorisierten Teams und der OAuth-Grenzen nutzen. Schalte dies hier aus oder widerrufe unten den Zugriff einer einzelnen App.",
     "inheritanceError": "Die MCP-Zugriffsvererbung konnte nicht geladen oder gespeichert werden.",
     "allowPairing": "Kopplung zulassen",
     "saveFailed": "Diese Einstellung konnte nicht gespeichert werden. Es hat sich nichts geändert.",
