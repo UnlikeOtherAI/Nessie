@@ -115,7 +115,8 @@ const ownTurn = async (prisma: Db, call: CrmWriteDisclosureCall, userId: string)
   if (!request || request.deletedAt !== null || originalHumanAuthorId(request) !== userId
     || run?.id !== call.runId || run.agentId !== call.agentId || run.threadId !== call.threadId
     || run.triggerMessageId !== call.messageId) return null
-  if (call.toolName !== CLIENTS_MESSAGE_REVISE_TOOL_ID) return { request: request.content, requestHash: hash({ request }) }
+  if (call.toolName !== CLIENTS_MESSAGE_REVISE_TOOL_ID)
+    return { request: request.content, requestHash: hash({ request }) }
   const revisions = ClientsMessageReviseInputSchema.safeParse(call.args)
   if (!revisions.success) return null
   const ids = [...new Set(revisions.data.messages.map(message => message.itemId))]
@@ -126,7 +127,8 @@ const ownTurn = async (prisma: Db, call: CrmWriteDisclosureCall, userId: string)
       sentBackByUserId: userId, status: 'with_agent' } : {}) },
     select: { id: true, revision: true, recipientName: true, recipientBusiness: true, recipientAddress: true },
     orderBy: { id: 'asc' } })
-  if (rows.length !== ids.length || returned.success && !ids.every(id => returned.data.outboxSendBack.itemIds.includes(id)))
+  if (rows.length !== ids.length || returned.success
+    && !ids.every(id => returned.data.outboxSendBack.itemIds.includes(id)))
     return null
   const targets = { selectedWithSendBack: returned.success, drafts: rows }
   return { request: request.content, targets, requestHash: hash({ request, targets }) }

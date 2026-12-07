@@ -106,14 +106,14 @@ const permitFixture = (authors: Array<string | null> = [PERSON]) => {
     messageId: MESSAGE, channelId: DM, organizationId: ORG, teamId: TEAM, toolCallId: 'call-1',
     toolName: 'ticket_create', sources, args: { title: 'Zavolat panu Novákovi kvůli ochutnávce', projectId: 'p-1' } }
   const state = { agentKind: 'shared', triggerMessageId: MESSAGE, author: PERSON, verdict: '{"write":true}',
-    prompts: [] as string[], teamAgentReadable: true }
+    prompts: [] as string[], teamAgentReadable: true, revision: 8, metadata: {} as Record<string, unknown> }
   const prisma = {
     agent: { findUnique: async () => ({ agentKind: state.agentKind }),
       findMany: async () => state.teamAgentReadable ? [{ id: AGENT }] : [] },
-    outboxItem: { findMany: async () => [{ id: RUN, revision: 8, recipientName: 'Bistro',
+    outboxItem: { findMany: async () => [{ id: RUN, revision: state.revision, recipientName: 'Bistro',
       recipientBusiness: null, recipientAddress: 'bistro@example.test' }] },
     message: { findFirst: async ({ where }: { where: { id: string } }) => where.id === MESSAGE
-      ? { role: 'user', userId: state.author, agentId: null, onBehalfOfUserId: null, metadata: {},
+      ? { role: 'user', userId: state.author, agentId: null, onBehalfOfUserId: null, metadata: state.metadata,
         content: 'Prosím, založ mi tiket: zavolat panu Novákovi kvůli ochutnávce.', deletedAt: null }
       : null },
     run: { findFirst: async () => ({ id: RUN, agentId: AGENT, threadId: THREAD,
@@ -137,6 +137,14 @@ test('reviewed drafts admit team-readable agent context and bind the consent to 
   assert.ok(approved.status === 'authorized')
   assert.match(f.state.prompts[0]!, /bistro@example.test/)
   assert.equal(await consumeCrmWriteDisclosure(approved.permit, call), true)
+  f.state.metadata = { outboxSendBack: { itemIds: [SOMEONE_ELSE], requestId: RUN, schemaVersion: 1 } }
+  assert.equal((await f.mint(call)).status, 'denied', 'the reviewer selected a different draft')
+  f.state.metadata = { outboxSendBack: { itemIds: [RUN], requestId: RUN, schemaVersion: 1 } }
+  const returned = await f.mint(call)
+  assert.ok(returned.status === 'authorized')
+  assert.match(f.state.prompts.at(-1)!, /"selectedWithSendBack":true/)
+  f.state.revision++
+  assert.equal(await consumeCrmWriteDisclosure(returned.permit, call), false, 'the draft changed during review')
   const revoked = await f.mint(call)
   assert.ok(revoked.status === 'authorized')
   f.state.teamAgentReadable = false

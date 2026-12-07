@@ -130,9 +130,10 @@ export const runClientsMessagePrepareTool = async (
   const ownerUserId = resolveEffectiveUserId(context)
   const senderContext = { ...scopeOf(context), runId: context.run.id, threadId: context.run.threadId,
     requestedByUserId: context.run.interactive ? ownerUserId : null }
+  const liveOwner = context.run.interactive && context.actorContext.actor.actorType === 'user'
+    && context.actorContext.actor.actorId === ownerUserId
   const privateFrom = args.privateFrom && ownerUserId ? { address: args.privateFrom, ownerUserId,
-    ...(context.run.interactive && context.actorContext.actor.actorType === 'user'
-      && context.actorContext.actor.actorId === ownerUserId ? { requesterMessageId: context.run.messageId } : {}) } : undefined
+    ...(liveOwner ? { requesterMessageId: context.run.messageId } : {}) } : undefined
   if (args.privateFrom && !ownerUserId)
     throw new Error('Preparing from a private address needs its owner as the requester or the owner of the scheduled task.')
   const channel = await chooseAgentChannel(context, args.endpointId,
