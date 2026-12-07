@@ -158,5 +158,7 @@
   "restored": "Wieder aufgenommen",
   "participationHistory": "Änderungen der Teilnahme",
   "noAdjustment": "Keine Korrektur",
-  "incomplete": "Prüfen Sie vor der Freigabe die Personen mit fehlenden Angaben."
+  "incomplete": "Prüfen Sie vor der Freigabe die Personen mit fehlenden Angaben.",
+  "deniedRuns": "Für Abrechnungsläufe benötigen Sie eine Rolle für Lohnabrechnungsleitung, Freigabe oder Buchhaltung. Wenden Sie sich an den Administrator, der die Lohnabrechnungsrollen für Ihr Team vergibt.",
+  "deniedPeople": "Für die Personalübersicht benötigen Sie eine Rolle für Lohnabrechnungsleitung oder Buchhaltung. Wenden Sie sich an den Administrator, der die Lohnabrechnungsrollen für Ihr Team vergibt."
 }

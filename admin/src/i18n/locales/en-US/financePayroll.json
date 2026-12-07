@@ -158,5 +158,7 @@
   "restored": "Included again",
   "participationHistory": "Inclusion history",
   "noAdjustment": "No adjustment",
-  "incomplete": "Review the people who still need details before approving this run."
+  "incomplete": "Review the people who still need details before approving this run.",
+  "deniedRuns": "Pay runs require a payroll manager, payroll approver or accountant role. Ask the administrator who assigns payroll access for this team.",
+  "deniedPeople": "People on payroll requires a payroll manager or accountant role. Ask the administrator who assigns payroll access for this team."
 }
