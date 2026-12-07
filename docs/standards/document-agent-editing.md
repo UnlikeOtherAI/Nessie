@@ -76,3 +76,46 @@ change. A readable published projection does not authorize reading the original
 file or writing hidden drafts.
 
 Verification is catalogued in [focused gates](../testing/focused-gates.md#document-editing-through-agents).
+
+## Upload local files from a terminal
+
+From a Nessie checkout, set `NESSIE_API_URL` to the instance origin and
+`NESSIE_ACCESS_TOKEN` to a valid Nessie bearer for the team that owns the
+destination. Run the script with Node.js 22 or newer. With `--help` it lists
+every command without requiring a session.
+
+```sh
+node scripts/nessie-doc-upload.mjs upload --space SPACE_ID design.html notes.md
+node scripts/nessie-doc-upload.mjs upload --space SPACE_ID --parent FOLDER_PAGE_ID --zip extract files.zip
+node scripts/nessie-doc-upload.mjs upload --space SPACE_ID ERP.wf.zip
+```
+
+`upload` prints a JSON receipt with the page and version IDs for each saved
+file. A normal ZIP keeps its uploaded bytes. With `--zip extract`, Nessie also
+creates a sibling folder and preserves the archive's folder hierarchy.
+A `.wf.zip` is an editable wireframe import. It contains `package.json` and
+YAML files under `content/`, including a page under `content/pages/`.
+The wireframe preview renders from those files. A local HTML document is
+uploaded as a separate file.
+
+```sh
+node scripts/nessie-doc-upload.mjs update --page PAGE_ID --base-version VERSION_ID --publish design.html
+node scripts/nessie-doc-upload.mjs update --page PAGE_ID --base-version VERSION_ID --publish ERP.wf.zip
+node scripts/nessie-doc-upload.mjs update --page PAGE_ID --base-version VERSION_ID --package-path content/pages/home.yaml home.yaml
+```
+
+`update` keeps the page ID and uses the document's versioned writer.
+Use the version ID your edit started from to refuse a stale local edit.
+Supply a Markdown file when editing a native text document.
+For a wireframe, pass the whole `.wf.zip` to replace its contents or name one
+logical YAML path to add or update it. `--publish` uses the same permissions as
+Publish in Documents and targets the saved version.
+
+If extraction or publication fails after a save, take the page and version
+IDs from the last receipt. Resolve the reported error and retry only the
+remaining step.
+
+```sh
+node scripts/nessie-doc-upload.mjs extract --page PAGE_ID --base-version VERSION_ID
+node scripts/nessie-doc-upload.mjs publish --page PAGE_ID --base-version VERSION_ID
+```
