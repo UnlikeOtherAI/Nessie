@@ -113,7 +113,7 @@
         "<strong>Pliki spreadsheetów.</strong> Wgrany plik .xlsx, .csv lub .tsv staje się spreadsheetem, który możesz tutaj edytować. Zobacz <spreadsheets>Spreadsheety</spreadsheets>.",
         "<strong>Pliki tekstowe.</strong> Pliki Markdown, HTML i zwykły tekst można edytować na miejscu przez <strong>Edytuj Markdown</strong>, <strong>Edytuj HTML</strong> albo <strong>Edytuj plik tekstowy</strong>.",
         "<strong>Nowa wersja pliku.</strong> Jeśli edytujesz plik w innej aplikacji, wybierz <strong>Upload new version…</strong> z menu pliku i wybierz poprawiony plik. Jego link i historia wersji pozostają z nim.",
-        "<strong>Archiwa.</strong> Plik .zip lub inne archiwum pokazuje swoją zawartość po wybraniu <strong>Pokaż zawartość archiwum</strong>. <strong>Rozpakuj</strong> umieszcza jej zawartość w nowym folderze obok."
+        "<strong>Archiwa.</strong> Plik .zip lub inne archiwum pokazuje swoją zawartość po wybraniu <strong>View archive contents</strong>. <strong>Unarchive</strong> umieszcza jej zawartość w nowym folderze obok. Możesz zachować plik ZIP, aby pobrać go później. Po rozpakowaniu oryginalne archiwum pozostaje na swoim miejscu."
       ]
     },
     "saveAttachment": {
@@ -123,11 +123,24 @@
         "Wybierz folder, do którego możesz zapisywać. Zapisany plik przyjmuje zasady dostępu tego folderu, więc sprawdź, kto może go czytać przed zapisaniem."
       ]
     },
+    "htmlMockups": {
+      "title": "Makiety HTML",
+      "text": [
+        "Prześlij samodzielny plik HTML, jeśli chcesz podejrzeć zaprojektowaną już stronę. Wybierz edytowalny szkielet, jeśli agent ma zmieniać jego strony i współdzielone komponenty. Strony szkieletu są zapisane w formacie YAML.",
+        "Dokumenty pokazują makiety HTML i szkielety w osadzonej ramce podglądu. Edytor HTML nie uruchamia JavaScriptu. Użyj interaktywnego podglądu, aby wypróbować elementy sterujące korzystające z JavaScriptu osadzonego bezpośrednio w samodzielnym pliku HTML.",
+        "Aby zaktualizować istniejącą makietę, wybierz <strong>Upload new version…</strong> z menu pliku, a następnie wskaż zmieniony plik HTML. Link i historia wersji pozostaną dostępne."
+      ]
+    },
     "wireframes": {
       "title": "Makiety",
       "text": [
         "Wybierz <strong>New</strong> → <strong>Wireframe</strong>, aby szkicować stronę internetową lub aplikację. Postępuj zgodnie z linkami w podglądzie lub użyj <strong>Files</strong>, aby przejść do strony. Zmiana <strong>Wireframe style</strong> na <strong>Cards</strong> lub <strong>Lines</strong> zmienia ją dla wszystkich, którzy otwierają wireframe.",
-        "Naciśnij <strong>Edit with agent</strong> i powiedz, co zmienić. Rozmowa jest prywatna dla ciebie. Zapisane zmiany są widoczne dla wszystkich, którzy mogą otworzyć wireframe.",
+        "Naciśnij <strong>Edit with agent</strong> i powiedz, co zmienić. Rozmowa jest prywatna dla ciebie. Zapisane zmiany są widoczne dla wszystkich, którzy mogą otworzyć wireframe."
+      ]
+    },
+    "wireframeImport": {
+      "title": "Importowanie pakietu szkieletu",
+      "text": [
         "Aby przenieść kopię, wybierz <strong>Download .wf.zip</strong>. W folderze docelowym wybierz <strong>New</strong> → <strong>Upload…</strong> i wybierz pakiet. Zaimportowany wireframe jest edytowalny i zawiera swoje współdzielone komponenty."
       ]
     },

@@ -1,10 +1,5 @@
 import { sha256Hex } from './sha256-hex'
 import type { CustomThemeLogo } from '@nessie/schemas'
-import { readTeamContentContext } from './team-content-context'
-
-// Legacy sessions may lack a provider version. Refresh those once per document,
-// never per team switch; the context generation includes the document UUID.
-const legacyImageVersion = readTeamContentContext().generation
 
 export const TEAM_AVATAR_PATH = '/api/team/avatar'
 export const teamAvatarPath = (teamId?: string | null): string | null => {
@@ -45,8 +40,10 @@ export const teamDirectoryImageUrl = (imageUrl?: string, revision = 0): string |
   let url: URL
   try { url = new URL(imageUrl) } catch { return imageUrl }
   if (!/^\/teams\/[^/]+\/avatar$/.test(url.pathname)) return imageUrl
+  // Without an upstream version, reuse the image across launches for one UTC day.
+  const legacyVersion = url.searchParams.get('v') ? null : Math.floor(Date.now() / 86_400_000)
   url.searchParams.set('v', sha256Hex(JSON.stringify([
-    'team-lifecycle-v2', imageUrl, revision, url.searchParams.get('v') ? null : legacyImageVersion,
+    'team-lifecycle-v2', imageUrl, revision, legacyVersion,
   ])))
   return url.toString()
 }

@@ -44,7 +44,10 @@ export const nativeStackEnabled = chatPreviewEnabled && Platform.OS === 'ios'
 export const sendNativeStack = (message: NativeStackMessage): void => {
   if (nativeStackEnabled) chatModule?.stackMessage?.(JSON.stringify(message))
 }
-const presentsCreation = (path: string) => path === '/channels/new' || path === '/compose/channel' || path === '/compose/project'
+const presentsCreation = (path: string) => {
+  const clean = path.split('?')[0] ?? ''
+  return clean === '/channels/new' || clean === '/compose/channel' || clean === '/compose/project' || clean === '/compose/ticket'
+}
 const presentsSheet = (path: string) => path === '/account-menu' || presentsCreation(path)
 const Screen = chatModule ? getChatScreen() : null
 const hasCreationPresenter = Boolean(chatModule?.presentCreation && chatModule.addListener)
@@ -239,7 +242,10 @@ export function useNativeChatPreview(
   /** What the Channels home asks of the shell; anything else is the page's to answer. */
   const homeAction = (nativeEvent: NativeChatAction, owner: string) => {
     if (nativeEvent.id === 'team-picker') runScript('window.__nessieToggleTeamMenu?.(16)')
-    else if (nativeEvent.id === 'create' && ['project', 'channel', 'message'].includes(nativeEvent.value)) {
+    else if (nativeEvent.id === 'create' && nativeEvent.value.startsWith('channel:')) {
+      const projectId = nativeEvent.value.slice('channel:'.length)
+      runScript(`window.__nessieCreateChannelForProject?.(${JSON.stringify(projectId)})`)
+    } else if (nativeEvent.id === 'create' && ['project', 'channel', 'message', 'ticket'].includes(nativeEvent.value)) {
       runScript(`window.__nessieCreateFromPhoneMenu?.(${JSON.stringify(nativeEvent.value)})`)
     } else if (nativeEvent.id === 'creation-available') {
       if (nativeEvent.value === 'true') setCreationOwner(owner)

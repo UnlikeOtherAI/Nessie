@@ -79,6 +79,41 @@ const buildApp = async (prisma: PrismaClient, session: { actor: AuthorizedAction
   return app
 }
 
+dbTest('MCP inheritance accepts only a direct session and updates only its own account', async () => {
+  const prisma = new PrismaClient()
+  const owner = await seed(prisma, 1)
+  const other = await seed(prisma, 1)
+  const session = { actor: actorIn(owner, 0) }
+  const app = Fastify()
+  app.addHook('preHandler', async request => {
+    if (request.headers.authorization === 'Bearer test-session') request.authenticatedWith = 'session'
+  })
+  registerMcpAgentAuthRoutes(app, { prisma, requireActorContext: () => session.actor } as never)
+  const url = '/api/mcp/agent-access/inheritance'
+  const headers = { authorization: 'Bearer test-session' }
+  try {
+    const blocked = await app.inject({ method: 'POST', url, payload: { enabled: true },
+      headers: { authorization: 'Bearer nag1_test-credential' } })
+    assert.equal(blocked.statusCode, 403)
+    assert.equal((await app.inject({ method: 'GET', url })).statusCode, 403)
+    assert.equal((await app.inject({ method: 'POST', url, headers,
+      payload: { enabled: true, userId: other.userId } })).statusCode, 400)
+    assert.equal((await app.inject({ method: 'POST', url, headers, payload: { enabled: true } })).statusCode, 200)
+    const selected = await prisma.user.findUniqueOrThrow({ where: { id: owner.userId } })
+    const untouched = await prisma.user.findUniqueOrThrow({ where: { id: other.userId } })
+    assert.equal(selected.mcpAccessInheritanceEnabled, true)
+    assert.equal(untouched.mcpAccessInheritanceEnabled, false)
+    assert.equal((await app.inject({ method: 'POST', url, headers, payload: { enabled: false } })).statusCode, 200)
+    const disabled = await prisma.user.findUniqueOrThrow({ where: { id: owner.userId } })
+    assert.equal(disabled.mcpAccessInheritanceEnabled, false)
+  } finally {
+    await app.close()
+    await cleanup(prisma, owner, [])
+    await cleanup(prisma, other, [])
+    await prisma.$disconnect()
+  }
+})
+
 const form = (fields: Record<string, string>) => ({
   headers: { 'content-type': 'application/x-www-form-urlencoded' },
   payload: new URLSearchParams(fields).toString(),

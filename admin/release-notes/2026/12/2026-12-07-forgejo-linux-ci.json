@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Linux CI jobs start automatically on Forgejo",
+  "changes": [
+    "Internal work with no visible effect: build-1 checks open pull requests first and processes older Linux CI jobs as capacity becomes available."
+  ]
+}

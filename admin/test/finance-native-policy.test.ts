@@ -9,7 +9,7 @@ const matrix = {
   finance_issuer: ['view', 'admin'], finance_invoice: ['view', 'create', 'assign', 'edit'],
   finance_credit: ['view', 'create'], finance_settlement: ['view', 'create', 'link', 'revoke'],
   finance_forecast: ['view', 'create'],
-  finance_cash: ['view', 'create', 'edit', 'link', 'revoke'],
+  finance_cash: ['view', 'create', 'edit', 'link', 'revoke', 'bind'],
   finance_cash_recovery: ['view'],
 } as const
 const resources = Object.keys(matrix) as Array<keyof typeof matrix>

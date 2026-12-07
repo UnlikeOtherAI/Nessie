@@ -7,6 +7,7 @@ import { createFinanceNativeSourceDelivery, financeNativeSourceBinding, hasConsu
   recheckFinanceNativeSourceDelivery, retireFinanceNativeSourceDelivery, matchesConsumedFinanceNativeSourceSelection,
   type FinanceNativeSourceDelivery } from '@nessie/runtime/finance-native-source'
 import type { FinanceNativeSourceSelection } from '@nessie/schemas/finance-native-source'
+import { PAYROLL_PEOPLE_ACTIONS, PAYROLL_RUN_ACTIONS } from '@nessie/schemas/finance-payroll-records'
 import { FINANCE_CASH_POLICY_ACTIONS } from '@nessie/schemas/finance-cash'
 import { checkPolicy } from './policy.js'
 import { lockFinanceNativeCommitAuthority } from './finance-native-commit-fence.js'
@@ -22,6 +23,9 @@ export type FinanceNativeRequirement =
   | { resourceType: 'finance_credit'; action: 'view' | 'create' }
   | { resourceType: 'finance_settlement'; action: 'view' | 'create' | 'link' | 'revoke' }
   | { resourceType: 'finance_forecast'; action: 'view' | 'create' }
+  | { resourceType: 'finance_payroll_setup'; action: 'view' | 'admin' }
+  | { resourceType: 'finance_payroll_people'; action: typeof PAYROLL_PEOPLE_ACTIONS[number] }
+  | { resourceType: 'finance_payroll_run'; action: typeof PAYROLL_RUN_ACTIONS[number] }
   | { resourceType: 'finance_cash'; action: typeof FINANCE_CASH_POLICY_ACTIONS[number] }
 
 /** The only non-view admissions a paired program may ever hold, and only where the writer declares it. */
@@ -32,6 +36,8 @@ export type FinanceNativeAdmissionOptions = {
    * is refused every non-view admission, whatever its person's rules allow.
    */
   pairedPreparation?: boolean
+  pairedDraftVoid?: boolean
+  pairedAssociationRemap?: boolean
   /** Protected read of a competing setup namespace. It still checks the current issuer admin rule. */
   inspectIssuerNamespace?: boolean
   /** Protected read of a saved delivery attempt. It still checks the signed route's Create rule. */
@@ -43,9 +49,11 @@ const actions = {
   finance_draft: ['view'],
   finance_credit: ['view', 'create'], finance_settlement: ['view', 'create', 'link', 'revoke'],
   finance_forecast: ['view', 'create'], finance_cash: FINANCE_CASH_POLICY_ACTIONS,
+  finance_payroll_setup: ['view', 'admin'],
+  finance_payroll_people: PAYROLL_PEOPLE_ACTIONS, finance_payroll_run: PAYROLL_RUN_ACTIONS,
 } as const
 export type FinanceNativeAccessReason = 'scope_not_found' | 'authority_denied' | 'authority_unavailable'
-  | 'pilot_denied' | 'policy_denied' | 'approval_required' | 'delegation_denied' | 'tool_grant_denied'
+  | 'policy_denied' | 'approval_required' | 'delegation_denied' | 'tool_grant_denied'
   | 'disclosure_unrepresentable' | 'agent_scope_missing' | 'person_required'
 
 /** Structural refusal only: never a document name, hidden count or provider diagnostic. */
@@ -65,7 +73,7 @@ const fail = (reason: FinanceNativeAccessReason): never => { throw new FinanceNa
 export const isFinanceNativePermissionRefusal = (error: unknown): boolean => error instanceof FinanceNativeAccessError
   && ['policy_denied', 'approval_required', 'agent_scope_missing', 'person_required'].includes(error.reason)
 const reject: FinanceAuthorityReject = failure => fail(failure === 'not_found' ? 'scope_not_found'
-  : failure === 'unavailable' ? 'authority_unavailable' : failure === 'pilot_denied' ? failure : 'authority_denied')
+  : failure === 'unavailable' ? 'authority_unavailable' : 'authority_denied')
 const scope = (actor: AuthorizedActionContext) => {
   const teamId = actor.tenant.teamId
   const userId = actor.actor.actorType === 'user' ? actor.actor.actorId : actor.actionContext.effectiveUserId
@@ -114,6 +122,8 @@ export const prepareFinanceNativeAccess = async (db: PrismaClient, source: Autho
     actionContext: { ...source.actionContext,
       ...(source.actionContext.uoaIdentity ? { uoaIdentity: { ...source.actionContext.uoaIdentity } } : {}) } }
   const selected = scope(source)
+  if (input.resourceType.startsWith('finance_payroll_') && (source.actor.actorType !== 'user' || source.actionContext.agentId
+    || source.actionContext.agentCredentialId || source.actionContext.toolId)) return fail('person_required')
   if (!Object.hasOwn(actions, input.resourceType)
     || !(actions[input.resourceType] as readonly string[]).includes(input.action)) return fail('policy_denied')
   const requirement = Object.freeze({
@@ -129,9 +139,12 @@ export const prepareFinanceNativeAccess = async (db: PrismaClient, source: Autho
     && requirement.action === 'admin'
   const inspectDelivery = options.inspectDocumentDelivery && requirement.action === 'create'
     && (requirement.resourceType === 'finance_invoice' || requirement.resourceType === 'finance_credit')
+  const draftVoid = options.pairedDraftVoid && requirement.resourceType === 'finance_cash' && requirement.action === 'revoke'
+  const associationRemap = options.pairedAssociationRemap && requirement.resourceType === 'finance_invoice'
+    && requirement.action === 'assign'
   if (source.actionContext.agentCredentialId && !paired) return fail('disclosure_unrepresentable')
   // A program never writes a legal document or moves its money, whatever its person may do.
-  if (paired && requirement.action !== 'view' && !inspectNamespace && !inspectDelivery && !(options.pairedPreparation
+  if (paired && requirement.action !== 'view' && !inspectNamespace && !inspectDelivery && !draftVoid && !associationRemap && !(options.pairedPreparation
     && requirement.resourceType === 'finance_cash' && pairedCashPreparation.includes(requirement.action)))
     return fail('person_required')
   if (agentId && (!runtime?.runId || !source.actionContext.threadId || !source.actionContext.channelId
@@ -149,7 +162,7 @@ export const prepareFinanceNativeAccess = async (db: PrismaClient, source: Autho
     const current = await consumeActorHumanAuthority(client, original)
     if (current.status === 'expired' || current.status === 'unavailable') return fail('authority_unavailable')
     if (current.status !== 'allowed') return fail('authority_denied')
-    // The existing shared guard supplies canonical roles, live selected-team membership and platform rollout.
+    // The existing shared guard supplies canonical roles and live selected-team membership.
     const sponsor = await requireFinanceHumanAccess(client, human, reject)
     if (paired && !(await pairedFinanceScopes(client, original))
       ?.includes(requirement.action === 'view' || inspectNamespace || inspectDelivery ? 'finance_read' : 'finance_write'))
@@ -192,7 +205,8 @@ export const prepareFinanceNativeAccess = async (db: PrismaClient, source: Autho
           requireFinanceNativeSourceDelivery(original)
           return
         }
-        if (requirement.resourceType === 'finance_cash' || requirement.resourceType === 'finance_draft'
+        if (requirement.resourceType === 'finance_payroll_setup' || requirement.resourceType === 'finance_payroll_people' || requirement.resourceType === 'finance_payroll_run'
+          || requirement.resourceType === 'finance_cash' || requirement.resourceType === 'finance_draft'
           || requirement.resourceType === 'finance_books')
           return fail('disclosure_unrepresentable')
         requireFinanceNativeSourceDelivery(original, delivery)

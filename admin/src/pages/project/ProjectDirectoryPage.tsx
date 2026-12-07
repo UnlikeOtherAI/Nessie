@@ -1,3 +1,4 @@
+import { BoardAccessPill } from '../../components/features/projects/BoardAccessPill'
 import { useOpenRoute } from '../../navigation/useOpenRoute'
 
 import { useTranslation } from 'react-i18next'
@@ -59,7 +60,7 @@ export const ProjectDirectoryPage = () => {
             columns={[
               { key: 'board', header: t('taskDialog.board'), render: board => projectBoardName(board, t) },
               { key: 'access', header: t('boardSharing.access'),
-                render: board => t(board.access === 'write' ? 'boardSharing.write' : 'boardSharing.read') },
+                render: board => <BoardAccessPill access={board.access} /> },
             ]}
             label={t('boardSharing.received')}
             rows={received.data}

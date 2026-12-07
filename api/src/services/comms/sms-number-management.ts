@@ -227,9 +227,8 @@ export const smsNumberSetAgent = async (deps: RouteDeps, selected: ManagedSmsNum
     beforeEndpointLock: async (tx) => { await lockSmsNumber(tx, params.id) },
   })
   if (prepaid) {
-    const updated = await deps.prisma.smsNumber.findUniqueOrThrow({ where: { id: params.id } })
     await setSmsPrepaidConsent(deps.prisma, actor, params.id, params.teamId, {
-      revision: updated.revision, idempotencyKey: randomUUID(), reserveCredits: null, authorizeAgent: true,
+      revision: body.revision + 1, idempotencyKey: randomUUID(), reserveCredits: null, authorizeAgent: true,
     }, prepaid)
   }
   return { id: params.id }

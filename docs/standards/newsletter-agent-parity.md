@@ -10,6 +10,11 @@ function the button calls, with that route's authorization
 [paired agents](paired-agents.md)). The owning standard is
 [newsletter](newsletter.md).
 
+Paired newsletter, outreach and form tools check the person's current UOA
+membership and roles in the selected team. Mailbox and CRM checks use that
+same person and team. Preparing a resend draft uses `clients_write`.
+Sending, scheduling and test delivery require `clients_send`.
+
 How to read the page-tool column: every ordinary control (a button, a field, a
 select, a tab, a dialog) is operated by the browser SDK's generic page tools
 (`page_inspect`, `page_click`, `page_fill`, `page_select`, `page_blur`,
@@ -43,7 +48,7 @@ column; "gap" marks one that is not deliberate.
 | Send a test to my inbox | `POST …/test` | `nessie_newsletter_campaign_test_send` (`clients_send`) | — | generic | Deliberate for builtins: nothing a builtin does sends |
 | Send, Schedule (`SendDialogs`, after the audience is read) | `POST …/audience`, `…/send`, `…/schedule` | `nessie_newsletter_campaign_audience_resolve` (`clients_write`), then `nessie_newsletter_campaign_send` or `nessie_newsletter_campaign_schedule` (`clients_send`): a send needs both scopes. `at` takes Z or an offset; `language` is the footer's | — | generic | Deliberate for builtins: sending reads the CRM as a signed-in person |
 | Back to draft (scheduled) | `POST …/unschedule` | `nessie_newsletter_campaign_unschedule` | — | generic | Deliberate for builtins |
-| Resend to who missed it (`ResendDialog`): prepare the resend draft | `POST …/resend`, `createNewsletterResend` | `nessie_newsletter_campaign_resend` (`clients_send`) | `newsletter_campaign_resend` | generic | Preparing makes a draft; it is sent like any other |
+| Resend to who missed it (`ResendDialog`): prepare the resend draft | `POST …/resend`, `createNewsletterResend` | `nessie_newsletter_campaign_resend` (`clients_write`) | `newsletter_campaign_resend` | generic | Preparing makes a draft; it is sent like any other |
 | Review and resume a held send (`ResumeDialog`) | send authorization + `…/resume` | `nessie_newsletter_campaign_send_authorization_get`, `nessie_newsletter_campaign_resume` (`expectedEpochId` is the authorization's `epochId`); `campaign_get` says a send is held | — | generic | Deliberate for builtins |
 
 ## The email builder

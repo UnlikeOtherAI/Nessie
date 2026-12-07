@@ -12,6 +12,8 @@ import {
   verifyAgentAccessCredential,
 } from '../src/services/mcp-agent/agent-credential.js'
 
+import { readMcpAccessPolicy } from '../src/services/mcp-agent/access-inheritance.js'
+
 // The agent credential is a foothold in somebody's account, so the properties
 // that matter are the ones that take it away again: revocation, expiry, the
 // user's own sign-out generation, and losing the membership it was scoped to.
@@ -58,6 +60,24 @@ test('an agent token is recognisable by its prefix alone', () => {
   assert.equal(isAgentCredentialToken('eyJhbGciOi.jwt.token'), false)
 })
 
+test('inheritance respects the active OAuth access token’s narrower scope', async () => {
+  const db = { user: { findUnique: async () => ({ mcpAccessInheritanceEnabled: true }) } } as unknown as PrismaClient
+  const policy = await readMcpAccessPolicy(db, {
+    userId: randomUUID(), uoaIdentity: null,
+    oauthClientId: randomUUID(), resourceTeamId: null, resourceOrigin: 'https://api.example.test',
+    scopes: ['boards_read', 'boards_write'], accessScopes: ['boards_read'],
+  })
+  assert.deepEqual(policy, { inheritanceEnabled: true, scopes: ['boards_read'] })
+})
+
+test('a legacy program inherits only explicitly granted Finance permissions', async () => {
+  const db = { user: { findUnique: async () => ({ mcpAccessInheritanceEnabled: true }) } } as unknown as PrismaClient
+  const policy = await readMcpAccessPolicy(db, { userId: randomUUID(), uoaIdentity: null,
+    oauthClientId: null, resourceTeamId: null, resourceOrigin: null, scopes: ['finance_read'], accessScopes: [] })
+  assert.ok(policy.scopes.includes('finance_read'))
+  assert.ok(!policy.scopes.includes('finance_write'))
+})
+
 runDatabaseTest('a freshly minted credential resolves to its granting human', async () => {
   const prisma = new PrismaClient()
   const s = await seed(prisma)
@@ -79,6 +99,44 @@ runDatabaseTest('a freshly minted credential resolves to its granting human', as
     assert.deepEqual(verified.scopes, ['boards_read', 'documents_read'])
   } finally {
     await cleanup(prisma, s)
+    await prisma.$disconnect()
+  }
+})
+
+runDatabaseTest('an existing device credential follows only its own user’s live inheritance preference', async () => {
+  const prisma = new PrismaClient()
+  const owner = await seed(prisma)
+  const other = await seed(prisma)
+  try {
+    const regular = await mint(prisma, owner)
+    const otherCredential = await mint(prisma, other)
+    const exact = await mintAgentAccessCredential(prisma, {
+      ...owner, label: 'Exact resource', scopes: ['boards_read'], teamId: null, resourceTeamId: randomUUID(),
+    })
+
+    const before = await verifyAgentAccessCredential(prisma, regular.token)
+    assert.ok(before.ok)
+    assert.equal(before.inheritanceEnabled, false)
+    await prisma.user.update({ where: { id: owner.userId }, data: { mcpAccessInheritanceEnabled: true } })
+
+    const [active, untouched, bound] = await Promise.all(
+      [regular, otherCredential, exact].map(({ token }) => verifyAgentAccessCredential(prisma, token)),
+    )
+    assert.ok(active.ok && untouched.ok && bound.ok)
+    assert.equal(active.inheritanceEnabled, true)
+    assert.ok(active.scopes.includes('boards_write'))
+    assert.equal(untouched.inheritanceEnabled, false)
+    assert.deepEqual(untouched.scopes, ['boards_read', 'documents_read'])
+    assert.equal(bound.inheritanceEnabled, false)
+    assert.deepEqual(bound.scopes, ['boards_read'])
+
+    await prisma.user.update({ where: { id: owner.userId }, data: { mcpAccessInheritanceEnabled: false } })
+    const disabled = await verifyAgentAccessCredential(prisma, regular.token)
+    assert.ok(disabled.ok)
+    assert.deepEqual(disabled.scopes, ['boards_read', 'documents_read'])
+  } finally {
+    await cleanup(prisma, owner)
+    await cleanup(prisma, other)
     await prisma.$disconnect()
   }
 })

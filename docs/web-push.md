@@ -43,7 +43,9 @@ reports `enabled: false`, the SPA hides the opt-in, and the worker simply skips
 the browser fan-out.
 
 Message pushes use the sender's name as their title and the channel as their
-destination context. They carry a text preview by default, including a
+destination context. In a direct message, the worker omits the subtitle when
+the conversation name matches the sender name shown to the recipient.
+Message pushes carry a text preview by default, including a
 restricted agent reply only after the worker checks the addressed reader's
 current disclosure access. The reply preview comes from the current message,
 not a queued copy. **Settings › Notifications › Show message text** is a

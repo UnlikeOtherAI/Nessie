@@ -154,7 +154,7 @@ export default function WireframePane({ page, canWrite, screen, hideNavigation, 
   }, [showFullscreen, setFullscreen])
   useLocalBack({ active: chatOpen, id: 'overlay:wireframe-editor', label: t('wireframe.back'),
     onBack: () => setChatOpen(false), priority: 40 })
-  const previewFrame = <iframe key={`${path}:${query.data?.revision ?? query.data?.latestVersion?.id}`}
+  const previewFrame = <iframe key={`${path}:${query.data?.latestVersion?.id}`}
     ref={iframe} title={t('wireframe.preview')} srcDoc={html} sandbox="allow-scripts"
     className="min-h-0 w-full flex-1 border-0 bg-white" data-testid="wireframe-preview" />
   if (showFullscreen) {

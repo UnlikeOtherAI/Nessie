@@ -3,27 +3,37 @@ import { z } from 'zod'
 import { fileContentDisposition } from '@nessie/runtime'
 import { FinanceCashResultSchema } from '@nessie/schemas/finance-cash'
 import {
+  accountantMonth, accountantPackageFilename, effectiveAccountantModels,
   FinanceCashReportExportRequestSchema, FinanceCashReportQuerySchema,
 } from '@nessie/schemas/finance-cash-reports'
 import { createFinanceNativeRouteBoundary, parseFinanceNativeTransport as parse } from './finance-native-boundary.js'
 import {
-  cashExportDocument, freezeCashReport, readCashOverview, readCashReport, readFrozenCashReport,
+  cashExportDocument, freezeCashReport, readCashHome, readCashOverview, readCashReport, readFrozenCashReport,
 } from '../services/finance-cash-reports/service.js'
 import { cashExportCsv } from '../services/finance-cash-reports/csv.js'
 import type { ReadCashReportPayables } from '../services/finance-cash-reports/sections.js'
+import { readMonthEndChecklist } from '../services/finance-accountant-package/checklist.js'
+import { financeClientServiceFor } from './finance-clients.js'
+import { linkPeriodEvidence } from '../services/finance-accountant-package/period-evidence.js'
+import { withAccountantArchive } from '../services/finance-accountant-package/spool.js'
+import { downloadAccountantPackage } from '../services/finance-accountant-package/service.js'
+import { FinanceCashError } from '../services/finance-cash/values.js'
 import type { RouteDeps } from './types.js'
 
 const path = '/api/finance/cash/reports'
 const empty = z.object({}).strict()
 const exportParams = z.object({ id: z.string().uuid(), format: z.enum(['csv', 'json']) }).strict()
 const view = [{ resourceType: 'finance_cash', action: 'view' }] as const
-const download = [...view, { resourceType: 'finance_cash', action: 'create' }] as const
 const scope = (tenant: { organizationId: string; teamId?: string | null }) =>
   ({ organizationId: tenant.organizationId, teamId: tenant.teamId! })
 export function registerFinanceCashReportRoutes(
   app: FastifyInstance, deps: RouteDeps, readPayables?: ReadCashReportPayables,
 ) {
   const run = createFinanceNativeRouteBoundary(deps)
+  app.get(path + '/home', (request, reply) => run(request, reply, false, async (actor, protect) => {
+    if (!parse(empty, request.query, reply)) return
+    return protect(view, () => readCashHome(deps.prisma, scope(actor.tenant)))
+  }))
   app.get(path + '/overview', (request, reply) => run(request, reply, false, async (actor, protect) => {
     if (!parse(empty, request.query, reply)) return
     return protect(view, () => readCashOverview(deps.prisma, scope(actor.tenant)))
@@ -34,6 +44,47 @@ export function registerFinanceCashReportRoutes(
     const { page, flow, sourceCurrency, ...period } = query
     return protect(view, () =>
       readCashReport(deps.prisma, actor, scope(actor.tenant), period, { page, flow, sourceCurrency }))
+  }))
+  app.get(path + '/month-end/:month', (request, reply) => run(request, reply, false, async (actor, protect) => {
+    if (!parse(empty, request.query, reply)) return
+    const params = parse(z.object({ month: accountantMonth }).strict(), request.params, reply)
+    if (!params) return
+    return protect(view, () => readMonthEndChecklist(deps.prisma, actor, params.month))
+  }))
+  app.post(path + '/month-end/:month/evidence', (request, reply) => run(request, reply, true, async (actor, protect) => {
+    if (!parse(empty, request.query, reply)) return
+    const params = parse(z.object({ month: accountantMonth }).strict(), request.params, reply)
+    if (!params) return
+    const body = parse(z.object({ attachmentId: z.string().uuid(), ticketId: z.string().uuid() }).strict(),
+      request.body, reply)
+    if (!body) return
+    const files = deps.fileService
+    if (!files) throw new FinanceCashError('not_found')
+    return protect([...view, { resourceType: 'finance_cash', action: 'create' }], () =>
+      linkPeriodEvidence(deps.prisma, files, actor, params.month, body.attachmentId, body.ticketId))
+  }))
+  app.get(path + '/accountant-packages/:model/:month', (request, reply) => run(request, reply, false, async (actor, protect) => {
+    if (!parse(empty, request.query, reply)) return
+    const params = parse(z.object({ model: z.string().max(80), month: accountantMonth }).strict(),
+      request.params, reply)
+    if (!params) return
+    const model = effectiveAccountantModels(params.month).find(item => item.id === params.model)
+    if (!model) throw new FinanceCashError('not_found')
+    return withAccountantArchive(async (add, finish) => {
+      await protect([...view, { resourceType: 'finance_cash', action: 'create' }], () =>
+        downloadAccountantPackage(deps.prisma, actor, deps.fileService, model, params.month,
+          () => financeClientServiceFor(deps), add))
+      const archive = await finish()
+      try {
+        await reply.type('application/zip')
+          .header('Content-Disposition', fileContentDisposition('attachment', accountantPackageFilename(model, params.month)))
+          .header('Content-Security-Policy', "default-src 'none'; sandbox").header('Referrer-Policy', 'no-referrer')
+          .header('Content-Length', archive.size).send(archive.stream)
+      } finally {
+        archive.stream.destroy()
+      }
+      return reply
+    }, request.signal)
   }))
   app.post(path + '/exports', (request, reply) => run(request, reply, true, async actor => {
     if (!parse(empty, request.query, reply)) return
@@ -46,7 +97,7 @@ export function registerFinanceCashReportRoutes(
     if (!parse(empty, request.query, reply)) return
     const params = parse(exportParams, request.params, reply)
     if (!params) return
-    const snapshot = await protect(download,
+    const snapshot = await protect(view,
       () => readFrozenCashReport(deps.prisma, scope(actor.tenant), actor, params.id))
     const filename = 'cash-report-' + snapshot.period.since + '--' + snapshot.period.until + '.' + params.format
     const content = params.format === 'csv'

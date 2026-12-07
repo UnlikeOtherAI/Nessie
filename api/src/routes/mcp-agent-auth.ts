@@ -19,6 +19,7 @@ import {
   AGENT_CREDENTIAL_TTL_MS,
   revokeAgentAccessCredential,
 } from '../services/mcp-agent/agent-credential.js'
+import { isMcpAccessInheritanceEnabled } from '../services/mcp-agent/access-inheritance.js'
 import { isAdminActor } from '@nessie/schemas'
 import type { RouteDeps } from './types.js'
 import { authorizeUoaRequest } from '../services/uoa-request-authorization.js'
@@ -230,7 +231,9 @@ export const registerMcpAgentAuthRoutes = (app: FastifyInstance, deps: RouteDeps
     // The credential will act as this person, in this tenant. Taking the scope
     // from their live session rather than anything the agent proposed is what
     // stops an agent naming a workspace its human cannot reach.
-    const tenant = await resolveAgentApprovalTenant(deps, actorContext, body, reply)
+    const tenant = await resolveAgentApprovalTenant(deps, actorContext, {
+      approve: body.approve, scopes: body.scopes.filter(scope => pending.requestedScopes.includes(scope)),
+    }, reply)
     if (!tenant) return reply
     if (!verifyTeamAvatarConsent(deps, actorContext, { approve: body.approve, refreshable: pending.refreshTokens,
       singleTeam: !body.allTeams, requestId: pending.id, proof: body.teamAvatarConsent }, reply)) return reply
@@ -268,6 +271,35 @@ export const registerMcpAgentAuthRoutes = (app: FastifyInstance, deps: RouteDeps
     }
 
     return createApiResponse({ approved: body.approve })
+  })
+
+  app.get('/api/mcp/agent-access/inheritance', async (request, reply) => {
+    const actor = requireActorContext(request, reply)
+    if (!actor) return reply
+    if (request.authenticatedWith !== 'session' || actor.actor.actorType !== 'user'
+      || actor.actionContext.agentCredentialId
+      || (actor.actionContext.effectiveUserId && actor.actionContext.effectiveUserId !== actor.actor.actorId)) {
+      return sendApiError(reply, 403, 'SESSION_REQUIRED', 'Sign in to manage MCP access inheritance.')
+    }
+    const enabled = await isMcpAccessInheritanceEnabled(prisma, actor.actor.actorId)
+    return createApiResponse({ enabled })
+  })
+
+  app.post('/api/mcp/agent-access/inheritance', async (request, reply) => {
+    const actor = requireActorContext(request, reply)
+    if (!actor) return reply
+    if (request.authenticatedWith !== 'session' || actor.actor.actorType !== 'user'
+      || actor.actionContext.agentCredentialId
+      || (actor.actionContext.effectiveUserId && actor.actionContext.effectiveUserId !== actor.actor.actorId)) {
+      return sendApiError(reply, 403, 'SESSION_REQUIRED', 'Sign in to manage MCP access inheritance.')
+    }
+    const body = parseInput(z.object({ enabled: z.boolean() }).strict(), request.body, reply)
+    if (!body) return reply
+    const user = await prisma.user.update({
+      where: { id: actor.actor.actorId }, data: { mcpAccessInheritanceEnabled: body.enabled },
+      select: { mcpAccessInheritanceEnabled: true },
+    })
+    return createApiResponse({ enabled: user.mcpAccessInheritanceEnabled })
   })
 
   app.get('/api/mcp/agent-access/credentials', async (request, reply) => {

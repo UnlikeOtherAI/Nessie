@@ -258,6 +258,7 @@ export type ListSpacesInput = {
   limit?: number
   organizationId: string
   projectId?: string
+  teamId?: string
   // When set (and not a bypass viewer), results are filtered to spaces the
   // viewer is allowed to read.
   viewer?: SpaceViewer
@@ -376,6 +377,8 @@ export type CreatePageInput = KnowledgeScopeInput & KnowledgePageVersionDisclosu
 
 // Add a new version to a file node, backed by a freshly stored attachment.
 export type AddFileVersionInput = KnowledgePageVersionDisclosureInput & {
+  /** A saved upload has an openable HTML preview on the document surface. */
+  invalidateHtmlPreview?: boolean
   /** Sequence captured by the internal workbook snapshot writer. */
   spreadsheetSnapshotSeq?: number
   /** Internal captured spreadsheet saving admission; not a tool/wire argument. */
@@ -536,11 +539,18 @@ export type KnowledgeProvider = {
   listPageSummaries: (
     input: import('./native-page-summaries.js').ListPageSummariesInput,
   ) => Promise<KnowledgePageTreeNode[]>
+  /** Optional proof-only lookup for pages already admitted by the caller's space/share gate. */
+  pageIdsWithUnreadableVersions?: (
+    organizationId: string,
+    pageIds: readonly string[],
+    viewer: import('@nessie/runtime').DisclosureViewer,
+  ) => Promise<ReadonlySet<string>>
   listRecentPages: (input: ListRecentPagesInput) => Promise<KnowledgeRecentPageRecord[]>
   listSpaces: (input: ListSpacesInput) => Promise<KnowledgePageCursorPage<KnowledgeSpaceRecord>>
   listVersions: (
     organizationId: string,
     pageId: string,
+    versionId?: string,
   ) => Promise<KnowledgePageVersionRecord[]>
   movePage: (input: MovePageInput) => Promise<KnowledgePageRecord | null>
   publishPage: (input: PublishPageInput) => Promise<KnowledgePageRecord | null>

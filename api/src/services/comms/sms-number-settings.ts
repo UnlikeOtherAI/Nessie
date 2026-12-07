@@ -22,7 +22,7 @@ export const SmsNumberDestinationInput = SmsNumberRevisionInput.extend({
 })
 
 export const recoverSmsNumberOperation = async (sms: SmsDomainDeps, actor: SmsActor, files: FileService,
-  input: { operationId: string; action: 'resume' | 'reconcile' }) => {
+  input: { operationId: string; action: 'resume' | 'reconcile' }, requirePaidRecovery?: () => void) => {
   const operation = await sms.prisma.smsOperation.findFirst({ where: {
     id: input.operationId, organizationId: actor.organizationId,
     ...(actor.numberTeamId ? { kind: { in: ['submission', 'routing', 'release', 'acquire', 'address'] } } : {}),
@@ -37,7 +37,10 @@ export const recoverSmsNumberOperation = async (sms: SmsDomainDeps, actor: SmsAc
   if (operation.kind === 'acquire') {
     await requireSmsAcquisitionVisibility(sms, operation.numberId, actor.numberTeamId)
     if (input.action === 'resume') throw new SmsDomainError('RESUME_UNAVAILABLE')
-    const state = await reconcileSmsAcquisition(sms, actor, operation.id)
+    const state = await reconcileSmsAcquisition(sms, actor, operation.id, async () => {
+      await requireSmsAcquisitionVisibility(sms, operation.numberId, actor.numberTeamId)
+      requirePaidRecovery?.()
+    })
     await requireSmsAcquisitionVisibility(sms, operation.numberId, actor.numberTeamId)
     return { state }
   }

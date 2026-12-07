@@ -617,6 +617,8 @@ enum ResourceShareScope {
 enum ResourceShareAccess {
   read
   write
+  comment
+  contribute
 }
 
 enum ResourceShareStatus {
@@ -782,6 +784,9 @@ enum PolicyResourceType {
   finance_forecast
   finance_cash
   finance_cash_recovery
+  finance_payroll_setup
+  finance_payroll_people
+  finance_payroll_run
 }
 
 enum PolicyAction {
@@ -1421,6 +1426,7 @@ enum ProductIntegrationRunStatus {
 }
 
 model User {
+  mcpAccessInheritanceEnabled Boolean @default(false) @map("mcp_access_inheritance_enabled")
   emailSignatureChoices EmailSignatureChoice[]
   agentEmailSubscriptions AgentEmailSubscription[]
   personalClientsChannels CommsEndpoint[] @relation("PersonalClientsChannelOwner")
@@ -1810,6 +1816,7 @@ model UoaTeamSwitchIntent {
 model Organization {
   inboundEmailSendClaims InboundEmailSendClaim[]
   financeCashBooks FinanceCashBook[]
+  payrollBooks PayrollBook[]
   financeGeneralLedgerBooks FinanceGeneralLedgerBook[]
   mandatoryActions MandatoryActionRequirement[]
   nessieCalendars NessieCalendar[]
@@ -3161,6 +3168,7 @@ model Team {
   namedEmailSignatures NamedEmailSignature[]
   emailSignatureChoices EmailSignatureChoice[]
   financeCashBooks FinanceCashBook[]
+  payrollBooks PayrollBook[]
   financeGeneralLedgerBooks FinanceGeneralLedgerBook[]
   nessieCalendars NessieCalendar[]
   mailboxShareRequests MailboxShareRequest[]
@@ -10517,6 +10525,7 @@ model KnowledgePageCreationReceipt {
   page             KnowledgePage? @relation(fields: [pageId], references: [id], onDelete: SetNull, map: "knowledge_creation_page_fk")
 
   @@unique([organizationId, teamId, actorType, actorId, spaceId, key], map: "knowledge_creation_scope_key")
+  @@index([createdVersionId], map: "knowledge_creation_receipts_version_idx")
   @@map("knowledge_page_creation_receipts")
 }
 
@@ -10963,6 +10972,7 @@ model KnowledgePageAnnotation {
   @@index([pageId, kind, parentId, createdAt(sort: Desc)], map: "kb_annotations_page_kind_parent_created_idx")
   @@index([organizationId, pageId], map: "kb_annotations_org_page_idx")
   @@index([parentId], map: "kb_annotations_parent_idx")
+  @@index([anchorVersionId], map: "kb_annotations_anchor_version_idx")
   @@map("knowledge_page_annotations")
 }
 
@@ -11307,6 +11317,7 @@ model McpOAuthClient {
 // message is a nullable scalar `messageId` set after upload when the message
 // is created; integrity is enforced at the application layer.
 model Attachment {
+  employeeReceiptOriginal FinanceEmployeeReceipt?
   financeCashReceiptOriginal FinanceCashReceipt?
   financeCashStatementOriginal FinanceCashStatement?
   financeRetainedFile FinanceRetainedFile?
@@ -14799,6 +14810,8 @@ model AgentAccessCredential {
   tokenPrefix String @map("token_prefix")
 
   scopes AgentAccessScope[]
+  /// Explicit per-access-token scope restriction from OAuth refresh.
+  accessScopes AgentAccessScope[] @default([]) @map("access_scopes")
 
   /// The tenant scope the approving human held. Cost and content are scoped by
   /// project/team, so the agent must carry the same rather than roam.
@@ -19429,6 +19442,7 @@ model FinanceCashBook {
   templates      FinanceCashTemplate[]
   accounts       FinanceCashAccount[]
   suppliers      FinanceCashSupplier[]
+  employeeReceipts FinanceEmployeeReceipt[]
   receipts       FinanceCashReceipt[]
   operations     FinanceCashMutation[]
   reportingTimezone String @default("UTC") @map("reporting_timezone") @db.VarChar(30)
@@ -19436,6 +19450,7 @@ model FinanceCashBook {
   financialYearDay   Int   @default(1) @map("financial_year_day")
   preferencesRevision Int  @default(0) @map("preferences_revision")
   exchangeRates  FinanceExchangeRate[]
+  periodEvidence FinancePeriodEvidence[]
   reportExports  FinanceCashReportExport[]
   bankConnections FinanceBankConnection[]
   labels         FinanceCashLabel[]
@@ -19554,7 +19569,50 @@ model FinanceCashSupplier {
   @@map("finance_cash_suppliers")
 }
 
+model FinancePayslipVerification {
+  sessionId String @id @map("session_id")
+  scopeHash String @map("scope_hash") @db.VarChar(64)
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(3)
+
+  @@index([expiresAt])
+  @@map("finance_payslip_verifications")
+}
+
+model FinanceEmployeeReceipt {
+  id String @id @default(uuid()) @db.Uuid
+  bookId String @map("book_id") @db.Uuid
+  book FinanceCashBook @relation(fields: [bookId], references: [id], onDelete: Restrict)
+  uoaSubject String @map("uoa_subject")
+  requestKey String @map("request_key") @db.Uuid
+  requestHash String @map("request_hash") @db.VarChar(64)
+  facts Json
+  state String @default("sent")
+  revision Int @default(1)
+  reason String?
+  reviewerId String? @map("reviewer_id") @db.Uuid
+  reviewedAt DateTime? @map("reviewed_at") @db.Timestamptz(3)
+  submittedAt DateTime @default(now()) @map("submitted_at") @db.Timestamptz(3)
+  filename String
+  mime String
+  originalSha256 String @map("original_sha256") @db.VarChar(64)
+  storedSha256 String @map("stored_sha256") @db.VarChar(71)
+  originalAttachmentId String @unique @map("original_attachment_id") @db.Uuid
+  originalAttachment Attachment @relation(fields: [originalAttachmentId], references: [id], onDelete: Restrict)
+  receiptId String? @map("receipt_id") @db.Uuid
+  receipt FinanceCashReceipt? @relation(fields: [bookId, receiptId], references: [bookId, id], onDelete: Restrict)
+
+  @@unique([bookId, uoaSubject, requestKey], map: "employee_receipt_request_key")
+  @@unique([bookId, uoaSubject, originalSha256], map: "employee_receipt_own_original")
+  @@unique([bookId, receiptId])
+  @@index([bookId, state, submittedAt])
+  @@map("finance_employee_receipts")
+}
+
 model FinanceCashReceipt {
+  employeeSubmission FinanceEmployeeReceipt?
+
+  merchant   String?
+  vatAmount  Decimal? @map("vat_amount") @db.Decimal(21, 3)
   id         String @id @default(uuid()) @db.Uuid
   bookId     String @map("book_id") @db.Uuid
   supplierId String? @map("supplier_id") @db.Uuid
@@ -20359,6 +20417,7 @@ model FinanceRetainedFile {
   sha256 String
   bytes Bytes
   attachment Attachment @relation(fields: [attachmentId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  periodEvidence FinancePeriodEvidence[]
   documents FinanceRetainedDocumentCustody[]
   @@map("finance_retained_files")
 }
@@ -20464,4 +20523,243 @@ model IndependentRunAdmissionReceipt {
 
   @@index([triggerDeliveryIds], type: Gin, map: "independent_run_admission_receipts_trigger_delivery_ids_idx")
   @@map("independent_run_admission_receipts")
+}
+
+model PayrollBook {
+  id             String @id @default(uuid()) @db.Uuid
+  organizationId String @map("organization_id") @db.Uuid
+  teamId         String @map("team_id") @db.Uuid
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  team           Team @relation(fields: [teamId], references: [id], onDelete: Restrict)
+  approverLimits PayrollApproverLimit[]
+  employers      PayrollEmployer[]
+  settings       PayrollSetupVersion[]
+  employees      PayrollEmployee[]
+  periods        PayrollPeriod[]
+  mutations      PayrollMutation[]
+  @@unique([organizationId, teamId])
+  @@map("payroll_books")
+}
+
+model PayrollEmployee {
+  employerId String? @map("employer_id") @db.Uuid
+  employer PayrollEmployer? @relation(fields: [bookId, employerId], references: [bookId, id], onDelete: Restrict, onUpdate: NoAction)
+  id             String @id @default(uuid()) @db.Uuid
+  bookId         String @map("book_id") @db.Uuid
+  employeeNumber String @map("employee_number") @db.VarChar(64)
+  uoaSubject     String? @map("uoa_subject") @db.VarChar(160)
+  book           PayrollBook @relation(fields: [bookId], references: [id], onDelete: Restrict)
+  countryFacts   PayrollCountryFact[]
+  terms          PayrollTerm[]
+  @@unique([bookId, id])
+  @@unique([employerId, employeeNumber])
+  @@index([bookId, uoaSubject])
+  @@map("payroll_employees")
+}
+
+model PayrollTerm {
+  departmentId String? @map("department_id") @db.Uuid
+  department PayrollDepartment? @relation(fields: [bookId, departmentId], references: [bookId, id], onDelete: Restrict, onUpdate: NoAction)
+  id          String @id @default(uuid()) @db.Uuid
+  bookId      String @map("book_id") @db.Uuid
+  employeeId  String @map("employee_id") @db.Uuid
+  effectiveOn DateTime @map("effective_on") @db.Date
+  jobTitle    String @map("job_title")
+  country     String @db.Char(2)
+  currency    String @db.VarChar(3)
+  frequency   String
+  basePay     Decimal @map("base_pay") @db.Decimal(21,3)
+  employee    PayrollEmployee @relation(fields: [bookId, employeeId], references: [bookId,id], onDelete: Restrict)
+  entries     PayrollEntry[]
+  timeRates   PayrollTimeRate[]
+  days        PayrollTimeDay[]
+  @@unique([bookId, employeeId, effectiveOn])
+  @@unique([bookId, employeeId, id])
+  @@map("payroll_terms")
+}
+
+model PayrollPeriod {
+  settingsRevision Int? @map("settings_revision")
+  secondApprover Boolean @default(true) @map("second_approver")
+  approvals PayrollDepartmentApproval[]
+  employerId String? @map("employer_id") @db.Uuid
+  employer PayrollEmployer? @relation(fields: [bookId, employerId], references: [bookId, id], onDelete: Restrict, onUpdate: NoAction)
+  id              String @id @default(uuid()) @db.Uuid
+  bookId          String @map("book_id") @db.Uuid
+  startOn         DateTime @map("start_on") @db.Date
+  endOn           DateTime @map("end_on") @db.Date
+  payOn           DateTime @map("pay_on") @db.Date
+  taxPayOn        DateTime? @map("tax_pay_on") @db.Date
+  currency        String @db.VarChar(3)
+  version         Int @default(1)
+  status          String @default("draft")
+  correctsPeriodId String? @map("corrects_period_id") @db.Uuid
+  reason          String?
+  book            PayrollBook @relation(fields: [bookId], references: [id], onDelete: Restrict)
+  original        PayrollPeriod? @relation("PayrollCorrections", fields: [bookId, correctsPeriodId], references: [bookId, id], onDelete: NoAction, onUpdate: NoAction)
+  corrections     PayrollPeriod[] @relation("PayrollCorrections")
+  entries         PayrollEntry[]
+  days            PayrollTimeDay[]
+  @@unique([bookId, id])
+  @@index([bookId, endOn])
+  @@map("payroll_periods")
+}
+
+model PayrollEntry {
+  id                String @id @default(uuid()) @db.Uuid
+  bookId            String @map("book_id") @db.Uuid
+  periodId          String @map("period_id") @db.Uuid
+  employeeId        String @map("employee_id") @db.Uuid
+  termId            String @map("term_id") @db.Uuid
+  lines             Json
+  sourceReference   String @map("source_reference")
+  gross             Decimal @db.Decimal(21,3)
+  net               Decimal @db.Decimal(21,3)
+  employerLiability Decimal @map("employer_liability") @db.Decimal(21,3)
+  source            Json
+  slipDigest        String? @map("slip_digest") @db.Char(64)
+  period            PayrollPeriod @relation(fields: [bookId, periodId], references: [bookId, id], onDelete: Restrict)
+  term              PayrollTerm @relation(fields: [bookId, employeeId, termId], references: [bookId, employeeId, id], onDelete: Restrict)
+  @@unique([bookId, periodId, employeeId])
+  @@index([bookId, employeeId])
+  @@map("payroll_entries")
+}
+
+model PayrollMutation {
+  bookId      String @map("book_id") @db.Uuid
+  key         String @db.Uuid
+  actorId     String @map("actor_id") @db.Uuid
+  inputHash   String @map("input_hash") @db.Char(64)
+  resultId    String @map("result_id") @db.Uuid
+  action      String
+  command     Json
+  createdAt   DateTime @default(now()) @map("created_at")
+  book        PayrollBook @relation(fields: [bookId], references: [id], onDelete: Restrict)
+  @@id([bookId, key])
+  @@map("payroll_mutations")
+}
+
+model PayrollCountryFact {
+  seq           BigInt @id @default(autoincrement())
+  bookId        String @map("book_id") @db.Uuid
+  employeeId    String @map("employee_id") @db.Uuid
+  country       String @db.Char(2)
+  policyVersion String @map("policy_version") @db.VarChar(100)
+  fieldKey      String @map("field_key") @db.VarChar(128)
+  effectiveFrom DateTime @map("effective_from") @db.Date
+  value         Json
+  source        String @db.VarChar(250)
+  actorId       String @map("actor_id") @db.Uuid
+  recordedAt    DateTime @default(now()) @map("recorded_at")
+  employee      PayrollEmployee @relation(fields: [bookId, employeeId], references: [bookId, id], onDelete: Restrict)
+  @@index([bookId, employeeId, country, policyVersion, fieldKey, effectiveFrom(sort: Desc), seq(sort: Desc)], map: "payroll_country_facts_latest")
+  @@map("payroll_country_facts")
+}
+
+model PayrollTimeRate {
+  termId     String @id @map("term_id") @db.Uuid
+  bookId     String @map("book_id") @db.Uuid
+  employeeId String @map("employee_id") @db.Uuid
+  rates      Json
+  term       PayrollTerm @relation(fields: [bookId, employeeId, termId], references: [bookId, employeeId, id], onDelete: Restrict)
+  @@map("payroll_time_rates")
+}
+
+model PayrollTimeDay {
+  id         String @id @default(uuid()) @db.Uuid
+  bookId     String @map("book_id") @db.Uuid
+  periodId   String @map("period_id") @db.Uuid
+  employeeId String @map("employee_id") @db.Uuid
+  termId     String @map("term_id") @db.Uuid
+  workedOn   DateTime @map("worked_on") @db.Date
+  revision   Int
+  hours      Json
+  leave      Json?
+  state      String
+  actorId    String @map("actor_id") @db.Uuid
+  source     Json
+  changedAt  DateTime @default(now()) @map("changed_at")
+  period     PayrollPeriod @relation(fields: [bookId, periodId], references: [bookId,id], onDelete: Restrict)
+  term       PayrollTerm @relation(fields: [bookId,employeeId,termId], references: [bookId,employeeId,id], onDelete: Restrict)
+  @@unique([bookId, periodId, employeeId, workedOn, revision])
+  @@map("payroll_time_days")
+}
+
+model PayrollEmployer {
+  id String @id @default(uuid()) @db.Uuid
+  bookId String @map("book_id") @db.Uuid
+  country String @db.Char(2)
+  book PayrollBook @relation(fields: [bookId], references: [id], onDelete: Restrict)
+  versions PayrollEmployerVersion[]
+  departments PayrollDepartment[]
+  employees PayrollEmployee[]
+  periods PayrollPeriod[]
+  @@unique([bookId, id])
+  @@map("payroll_employers")
+}
+
+model PayrollEmployerVersion {
+  employerId String @map("employer_id") @db.Uuid
+  revision Int
+  effectiveOn DateTime @map("effective_on") @db.Date
+  details Json
+  employer PayrollEmployer @relation(fields: [employerId], references: [id], onDelete: Restrict)
+  @@id([employerId, revision])
+  @@map("payroll_employer_versions")
+}
+
+model PayrollDepartment {
+  id String @id @default(uuid()) @db.Uuid
+  bookId String @map("book_id") @db.Uuid
+  employerId String @map("employer_id") @db.Uuid
+  name String
+  costCode String @map("cost_code")
+  archived Boolean @default(false)
+  employer PayrollEmployer @relation(fields: [bookId, employerId], references: [bookId, id], onDelete: Restrict)
+  terms PayrollTerm[]
+  @@unique([bookId, id])
+  @@unique([employerId, costCode])
+  @@map("payroll_departments")
+}
+
+model PayrollSetupVersion {
+  bookId String @map("book_id") @db.Uuid
+  revision Int
+  effectiveOn DateTime @map("effective_on") @db.Date
+  settings Json
+  book PayrollBook @relation(fields: [bookId], references: [id], onDelete: Restrict)
+  @@id([bookId, revision])
+  @@map("payroll_setup_versions")
+}
+
+model PayrollDepartmentApproval {
+  periodId String @map("period_id") @db.Uuid
+  version Int
+  groupKey String @map("group_key")
+  actorId String @map("actor_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at")
+  period PayrollPeriod @relation(fields: [periodId], references: [id], onDelete: Restrict)
+  @@id([periodId, version, groupKey])
+  @@map("payroll_department_approvals")
+}
+
+model PayrollApproverLimit {
+  bookId String @map("book_id") @db.Uuid
+  actorId String @map("actor_id") @db.Uuid
+  departmentIds String[] @map("department_ids") @db.Uuid
+  book PayrollBook @relation(fields: [bookId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  @@id([bookId, actorId])
+  @@map("payroll_approver_limits")
+}
+
+
+/// Source ticket custody and access still govern each month-end evidence file.
+model FinancePeriodEvidence {
+  bookId String @map("book_id") @db.Uuid
+  month String @db.VarChar(7)
+  attachmentId String @map("attachment_id") @db.Uuid
+  book FinanceCashBook @relation(fields: [bookId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  retained FinanceRetainedFile @relation(fields: [attachmentId], references: [attachmentId], onDelete: Restrict, onUpdate: NoAction)
+  @@id([bookId, month, attachmentId])
+  @@map("finance_period_evidence")
 }

@@ -1,13 +1,58 @@
 {
+  "financePayrollSetup": {
+    "title": "Empleadores y departamentos",
+    "text": [
+      "En Administración › Finanzas, abra <strong>Empleadores y departamentos</strong>. Elija el país antes de introducir los datos legales y el día de pago. Añada departamentos con sus códigos de coste. En <strong>Nóminas</strong>, indique desde cuándo se aplican los cambios y si debe aprobar una segunda persona. Cada nómina conserva su regla de aprobación.",
+      "En Administración › Finanzas › Acceso, un administrador de la plataforma puede asignar un rol de nóminas a un miembro del equipo. Para la aprobación, seleccione departamentos concretos o todos los departamentos. Para retirar la asignación, seleccione la opción sin rol y guarde."
+    ]
+  },
+  "financePayrollTime": {
+    "title": "Registre horas y ausencias",
+    "text": [
+      "En <strong>Finanzas › Nómina › Horas y ausencias</strong>, seleccione un periodo de pago y una persona. Registre sus horas o permisos para cada día. Revise y apruebe los registros antes de usarlos en nómina.",
+      "Para registrar tus propias horas, abre <strong>Finanzas › Mi nómina y mis gastos › Horas y ausencias</strong>."
+    ]
+  },
+  "financePayrollImport": {
+    "title": "Importe personal o importes",
+    "text": [
+      "En <strong>Personal en nómina</strong>, elija <strong>Importar personal</strong>. Para los importes de su proveedor de nómina, abra un proceso de nómina en borrador y elija <strong>Importar importes</strong>. Empareje las columnas, revise las filas y aplique la importación."
+    ]
+  },
+  "financePayrollPayslips": {
+    "title": "Encuentre sus nóminas",
+    "text": [
+      "En <strong>Finanzas › Mi nómina y mis gastos › Nóminas</strong>, confirme su identidad para ver y descargar las nóminas emitidas."
+    ]
+  },
+  "financePayroll": {
+    "title": "Procesar la nómina",
+    "steps": [
+      "En Finanzas, abra Personal en nómina. Añada el número de empleado y las condiciones del contrato con su fecha de vigencia.",
+      "En Nómina, elija <strong>Iniciar un proceso</strong> y seleccione al empleador. Revise las fechas semanales o mensuales sugeridas y ajuste el período y el <strong>Día de pago</strong> real si es necesario. Para la nómina del Reino Unido, compruebe el campo separado <strong>Fecha de pago a efectos fiscales en el Reino Unido</strong> que se utiliza para PAYE. Ajuste la fecha para PAYE si es necesario.",
+      "Abra el detalle de cada persona para revisar los devengos, las deducciones y las cotizaciones empresariales. Al introducir cifras a mano, registre la procedencia. Para usar un concepto habitual configurado, elija <strong>Añadir un concepto de pago habitual</strong>, seleccione el concepto e introduzca su importe.",
+      "Abra <strong>Qué ha cambiado</strong> para comparar el salario neto con el del proceso anterior finalizado para el mismo empleador y la misma divisa. Abra <strong>Totales</strong> para ver los subtotales por departamento. La revisión incluye solo las personas y los totales a los que puede acceder.",
+      "Siga la regla de aprobación del proceso de nómina. Finalice el proceso para emitir las nóminas. Para corregir un proceso finalizado, ábralo y cree una corrección por la diferencia."
+    ],
+    "after": [
+      "Utilice su proveedor habitual de nóminas o su procedimiento de presentación habitual para enviar las declaraciones."
+    ]
+  },
   "teamFinance": {
     "title": "Trabajar con las finanzas del equipo",
     "text": [
       "Seleccione su equipo y abra <strong>Finanzas</strong> en la navegación principal. Cada equipo tiene sus propios registros. Su acceso en dicho equipo determina qué puede ver y modificar.",
+      "Abre Acceso en los ajustes de Finanzas. Un administrador autorizado del equipo puede asignar a un miembro el rol de lector del libro de caja o de contable.",
       "Abra los filtros junto al título de la lista para buscar o acotar los resultados. El número del icono indica cuántos filtros están activos.",
-      "La <strong>Demo con registros de ejemplo</strong> es un recorrido de 547 pantallas con datos ficticios. En el libro de caja del equipo se registra el dinero que ya se ha movido. Incluso un asiento de transferencia solo registra el movimiento en sus libros.",
+      "Durante la configuración, selecciona <strong>Ver un ejemplo</strong> para explorar registros ficticios. En el libro de caja del equipo se registra el dinero que ya se ha movido. Incluso un asiento de transferencia solo registra el movimiento en sus libros.",
       "Si un programa conectado solicita cambiar la titularidad de los libros de Xero, abre <strong>Aplicaciones</strong> › <strong>Xero</strong> › <strong>Resumen</strong>. Selecciona la conexión del equipo, comprueba la organización de Xero y confirma o rechaza la solicitud. Finanzas de Nessie funciona sin Xero."
     ],
     "items": [
+      "<financePayrollSetup>Configure las entidades empleadoras y los departamentos</financePayrollSetup>",
+      "<financePayroll>Procesar la nómina</financePayroll>",
+      "<financePayrollTime>Registre horas y ausencias</financePayrollTime>",
+      "<financePayrollImport>Importe personal o importes</financePayrollImport>",
+      "<financePayrollPayslips>Encuentre sus nóminas</financePayrollPayslips>",
       "<financeClientBalance>Consulta el saldo de un cliente</financeClientBalance>",
       "<financeAccounts>Revisar cuentas y corregir movimientos</financeAccounts>",
       "<financeCategories>Clasificar y etiquetar transacciones</financeCategories>",
@@ -30,21 +75,23 @@
       "Abra una cuenta para revisar sus movimientos. Establezca <strong>Hasta</strong> para ver su saldo a la fecha de contabilización indicada. Elija <strong>Gestionar cuenta</strong> para renombrarla, archivarla o reactivarla. Finalice sus programaciones pendientes antes de archivarla. La cuenta conserva su historial y su saldo.",
       "Desde la cuenta o desde <strong>Transacciones</strong>, abra el movimiento que desea corregir. Antes, elimine cualquier conciliación con un extracto bancario, comprobando en ambas cuentas si se trata de una transferencia. Elija <strong>Anular movimiento</strong> o <strong>Anular transferencia</strong> e introduzca la fecha y el motivo. Una anulación de transferencia compensa ambos asientos. Si el movimiento procede de un justificante, abra el justificante para corregirlo.",
       "Revisa las solicitudes de programas conectados en <strong>Aprobaciones del libro de caja</strong>.",
-      "Para comprobar una operación guardada, abre <strong>Finanzas</strong> › <strong>Transacciones</strong> › <strong>Consultar una operación de Finanzas</strong> e introduce la clave original. Necesitas el permiso de consulta de operaciones del equipo seleccionado y acceso de lectura al registro correspondiente."
+      "Para comprobar una operación guardada, abre <strong>Finanzas</strong> › <strong>Cierre de mes</strong> › <strong>Consultar una operación de Finanzas</strong> e introduce la clave original. Necesitas el permiso de consulta de operaciones del equipo seleccionado y acceso de lectura al registro correspondiente."
     ]
   },
   "financeCategories": {
     "title": "Clasificar y etiquetar transacciones",
     "steps": [
-      "Abra <strong>Administración › Finanzas</strong> › <strong>Categorías y etiquetas</strong> para añadir, renombrar, archivar o restaurar una categoría o etiqueta. Los elementos archivados permanecen en las transacciones existentes y no están disponibles para nuevas asignaciones. Abra una categoría o etiqueta para ver las transacciones correspondientes.",
+      "Abra <strong>Administración › Ajustes de finanzas</strong> › <strong>Categorías y etiquetas</strong> para añadir, renombrar, archivar o restaurar una categoría o etiqueta. Los elementos archivados permanecen en las transacciones existentes y no están disponibles para nuevas asignaciones. Abra una categoría o etiqueta para ver las transacciones correspondientes.",
       "En <strong>Transacciones</strong>, abra un registro para asignarle categorías y etiquetas. Para repartirlo entre categorías, introduzca importes cuya suma sea igual al importe original con signo, en la moneda de la transacción. El registro conserva un historial de estos cambios.",
-      "El historial de categorías y etiquetas muestra el ID de usuario de cada cambio nuevo."
+      "El historial indica quién cambió una categoría o etiqueta si su nombre está disponible."
     ]
   },
   "financeReceipts": {
     "title": "Archivar y contabilizar un justificante de gasto",
     "steps": [
-      "Abra <strong>Finanzas</strong> › <strong>Recibos</strong>. Añada al proveedor si es necesario, elija <strong>Añadir justificante</strong> y adjunte el PDF, JPEG o PNG original, de hasta 5 MiB. Introduzca el importe y la moneda que aparecen en el justificante. También puedes pedir una sugerencia al añadir el recibo.",
+      "Filtra los recibos por estado. En Transacciones, aplica un intervalo de fechas para actualizar la lista.",
+      "En Finanzas › Mi nómina y mis gastos, añade un recibo, indica quién pagó y envíalo a contabilidad. Consulta su estado aquí. En Recibos por revisar, contabilidad puede aceptarlo o devolverlo indicando el motivo. Para descargar una nómina emitida, abre Nóminas y confirma tu identidad.",
+      "Abra <strong>Finanzas</strong> › <strong>Recibos</strong>. Añada al proveedor si es necesario, elija <strong>Añadir justificante</strong> y adjunte el XML, PDF, JPEG o PNG original, de hasta 10 MiB. Introduzca el importe y la moneda que aparecen en el justificante. También puedes pedir una sugerencia al añadir el recibo. También puede fotografiar el recibo con el móvil. Antes de guardarlo, compruebe en la vista previa que se leen bien la fecha y el total. Elija Leer los datos del recibo para rellenar el comercio, la fecha, la moneda, el total y el IVA indicado. Revise los valores y complete los que falten antes de guardar.",
       "Abra el justificante guardado y elija <strong>Registrar gasto</strong>. Seleccione una cuenta activa en la moneda del justificante e introduzca la fecha real del pago. Puede descargar el original desde el justificante.",
       "Para corregir un justificante ya contabilizado, elimine primero cualquier conciliación con un extracto bancario del movimiento asociado. Abra el justificante, elija <strong>Anular recibo</strong> e indique un motivo y la fecha de corrección. El original y la corrección se conservan en el <strong>Historial del recibo</strong>.",
       "Revisa las solicitudes de programas conectados en <strong>Aprobaciones del libro de caja</strong>."
@@ -67,6 +114,7 @@
   "financeSupplierBills": {
     "title": "Controlar facturas y pagos de proveedores",
     "steps": [
+      "En Proveedores, abra Facturas para ver las facturas pendientes ordenadas por vencimiento. Filtre por fecha de vencimiento para ver el total adeudado en cada moneda durante ese periodo. Seleccione una factura para ver sus detalles.",
       "Usa una referencia distinta para cada proveedor que tenga el mismo nombre.",
       "Abra <strong>Finanzas</strong> › <strong>Proveedores</strong>, elija el proveedor y utilice <strong>Guardar factura</strong>. Introduzca los datos de la factura y guárdelos. Para conservar el original junto a la factura, elija un <strong>Justificante original</strong> sin contabilizar con el mismo importe y divisa. Debe indicar el mismo proveedor o dejarlo en blanco. Abra el justificante original para descargar el archivo.",
       "Abra la factura guardada en <strong>Facturas de proveedores</strong>. Para reducir la deuda con el proveedor, elija <strong>Registrar un abono del proveedor</strong> e introduzca un importe de hasta el saldo pendiente. Si ya ha pagado, elija <strong>Registrar un pago ya realizado</strong> y seleccione una cuenta activa en la divisa de la factura. Puede registrar un pago parcial. Al guardar, se añade un movimiento de caja de salida.",
@@ -79,7 +127,7 @@
   "financeBank": {
     "title": "Realizar la conciliación bancaria de un extracto",
     "steps": [
-      "En <strong>Administración › Finanzas › Conexiones bancarias</strong>, selecciona Añadir tu primera conexión bancaria. Busca tu banco en todos los países disponibles o elige un país para ver sus bancos. Selecciona el banco y autoriza el acceso de solo lectura en finAPI. Al volver, verás el banco y sus cuentas en la tabla.",
+      "En <strong>Administración › Ajustes de finanzas › Conexiones bancarias</strong>, selecciona Añadir tu primera conexión bancaria. Busca tu banco en todos los países disponibles o elige un país para ver sus bancos. Selecciona el banco y autoriza el acceso de solo lectura en finAPI. Al volver, verás el banco y sus cuentas en la tabla.",
       "Abra <strong>Finanzas</strong> › <strong>Conciliación bancaria</strong> › <strong>Importar extracto</strong>. Elija la cuenta, introduzca la fecha de cierre del extracto y el saldo final del banco, y adjunte el CSV original en UTF-8. También puedes abrir la cuenta en <strong>Cuentas</strong> y elegir <strong>Conciliación bancaria</strong>. La misma cuenta sigue seleccionada durante la importación y al volver atrás.",
       "Use las columnas <code>reference,date,description,amount</code>, con fechas en formato <code>YYYY-MM-DD</code> e importes con punto decimal. Use importes positivos para las entradas de dinero y negativos para las salidas.",
       "Para un período sin actividad bancaria, suba un CSV que solo contenga los encabezados indicados. Indique una fecha de cierre dentro del período abierto para la que todavía no haya un extracto guardado para esa cuenta. Introduzca el saldo final del extracto anterior o el saldo inicial de la cuenta si es su primer extracto. Elija <strong>Revisar importación</strong> y después <strong>Importar extracto</strong>.",
@@ -120,7 +168,8 @@
       "En <strong>Finanzas</strong>, busque <strong>Saldos de tesorería</strong> y elija <strong>Informes</strong>. Defina <strong>Desde</strong> y <strong>Hasta</strong>, elija opcionalmente una divisa de informe y seleccione <strong>Aplicar periodo</strong>.",
       "Compruebe los saldos de las cuentas hasta la fecha de fin, incluidas las cuentas archivadas. El <strong>Flujo de caja</strong> muestra los cobros, los pagos y el movimiento neto en cada divisa original. Las transferencias aparecen en los movimientos de origen y quedan fuera de los totales del flujo de caja. Las correcciones se contabilizan en la fecha de corrección.",
       "Elija un total en una divisa para filtrar los <strong>Movimientos de origen</strong> y, a continuación, abra un movimiento para ver sus detalles. Los totales convertidos utilizan los tipos de cambio guardados para la fecha exacta del movimiento y muestran cuántos movimientos se han excluido.",
-      "En <strong>Exportación para contabilidad</strong>, elija <strong>Guardar copia fija</strong>. Descargue CSV o JSON junto a la fecha y hora guardadas. Para descargar los mismos datos más adelante, vuelva a abrir el mismo periodo y utilice la exportación guardada. La exportación abarca los registros de tesorería del periodo seleccionado."
+      "En <strong>Exportación para contabilidad</strong>, elija <strong>Guardar copia fija</strong>. Descargue CSV o JSON junto a la fecha y hora guardadas. Para descargar los mismos datos más adelante, vuelva a abrir el mismo periodo y utilice la exportación guardada. La exportación abarca los registros de tesorería del periodo seleccionado.",
+      "<strong>Cierre mensual</strong> → ZIP. Antes de compartirlo, compruebe en manifest.json la versión del modelo, los originales incluidos y los justificantes que faltan. Para incluir un justificante de presentación, súbelo a un ticket del equipo y vincúlalo desde el cierre de mes."
     ],
     "after": [
       "La exportación incluye el detalle de los extractos bancarios que finalizan en el periodo seleccionado, así como enlaces a sus originales. Incluye las cuentas por cobrar y las facturas de proveedor hasta la fecha de fin, cuando estén disponibles. La exportación indica las secciones que no ha podido incluir. Para descargar una exportación guardada con cuentas por cobrar, necesita tener acceso a esos registros.",
@@ -136,7 +185,7 @@
   "financeReporting": {
     "title": "Configurar preferencias de informes y tipos de cambio",
     "steps": [
-      "En <strong>Administración › Finanzas</strong> › <strong>Informes</strong>, defina una divisa de informes, la zona horaria y el inicio del ejercicio fiscal.",
+      "En <strong>Administración › Ajustes de finanzas</strong> › <strong>Informes</strong>, defina una divisa de informes, la zona horaria y el inicio del ejercicio fiscal.",
       "Para guardar un tipo de cambio, elija <strong>Añadir tipo de cambio</strong> en <strong>Informes</strong>. Introduzca las monedas de origen y de destino, la fecha del tipo, el tipo y la fuente. Use <strong>Corregir tipo de cambio</strong> para sustituir un valor guardado. Sus versiones anteriores se conservan en el historial.",
       "Use <strong>Ver conversión</strong> para comprobar un par de monedas, una fecha y un importe. Nessie solo convierte cuando un tipo guardado coincide con esa dirección y fecha. El importe y la moneda originales se mantienen tal como se registraron."
     ]
@@ -144,7 +193,7 @@
   "financeInvoices": {
     "title": "Preparar y emitir una factura o nota de crédito",
     "steps": [
-      "Configure <strong>Emisor y numeración</strong> en <strong>Administración › Finanzas</strong>. Abra <strong>Borradores de facturas</strong>, elija un cliente del equipo guardado al que facturar, complete el documento y guárdelo. Para preparar una nota de crédito, abra la factura emitida y elija <strong>Revisar la nota de crédito</strong>.",
+      "Configure <strong>Emisor y numeración</strong> en <strong>Administración › Ajustes de finanzas</strong>. Abra <strong>Facturas › Nueva factura</strong>, elija un cliente del equipo guardado al que facturar, complete el documento y guárdelo. Para preparar una nota de crédito, abra la factura emitida y elija <strong>Revisar la nota de crédito</strong>.",
       "Abra el borrador guardado y elija <strong>Revisar la factura guardada</strong>. Compruebe los datos y elija <strong>Preparar documento numerado</strong>. Use <strong>Abrir preparación numerada</strong> o búsquelo en <strong>Documentos preparados</strong> y, a continuación, elija <strong>Descargar PDF definitivo</strong>.",
       "En la preparación, elija <strong>Vincular evidencia original</strong> y seleccione el JSON original de un ticket del equipo que pueda leer. Compruebe que registra la fecha en que se envió al destinatario el PDF exacto o en que pudo acceder a él. Revise los datos y elija <strong>Registrar esta evidencia</strong>.",
       "En los documentos sujetos a la normativa checa que requieren declaraciones, cada persona responsable puede usar <strong>Descargar mi declaración</strong> y, después, adjuntar su JSON original a un ticket del equipo y registrar su propia aceptación. Las dos funciones cubren, por separado, la responsabilidad sobre la operación y la responsabilidad sobre el asiento contable.",
@@ -195,7 +244,7 @@
     "text": [
       "En Ciclo de vida de la Bandeja de salida, elige «Aún sin enviar» para ver los mensajes pendientes de revisión, programados o devueltos al agente.",
       "En Clientes, abre el ciclo de vida en la bandeja de salida o de entrada. Solo aparecen etapas con mensajes. Tras confirmarse el primer envío, el mensaje queda en la bandeja de salida como contacto frío. Cuando el cliente responde, toda la conversación pasa a la bandeja de entrada. Desde allí puedes preparar un seguimiento para revisarlo en la bandeja de salida en la etapa actual.",
-      "Abre el historial bajo el borrador o el mensaje enviado para leer versiones anteriores. Los administradores del equipo editan las etapas y sus instrucciones en Administración › Clientes › Fichas de clientes › Ciclo de ventas. Jev usa esas instrucciones para clasificar cada relación."
+      "Abre el historial bajo el borrador o el mensaje enviado para leer versiones anteriores. Si el agente ha reescrito el mensaje, aquí también encontrarás la última nota con los cambios solicitados. Los administradores del equipo editan las etapas y sus instrucciones en Administración › Clientes › Fichas de clientes › Ciclo de ventas. Jev usa esas instrucciones para clasificar cada relación."
     ]
   },
   "before": {
@@ -410,7 +459,7 @@
   "financeGeneralLedger": {
     "title": "Libro mayor",
     "text": [
-      "Abre <strong>Administración › Finanzas › Configuración del libro mayor</strong> y elige la moneda y la primera fecha contable. Añade las cuentas aquí. En <strong>Finanzas › Libro mayor</strong>, contabiliza los saldos iniciales con esa fecha. Revisa los registros y los tipos de cambio antes de contabilizar. Tras la revisión, cierra el período y registra cualquier reversión en un período abierto.",
+      "Abre <strong>Administración › Ajustes de finanzas › Configuración del libro mayor</strong> y elige la moneda y la primera fecha contable. Añade las cuentas aquí. En <strong>Finanzas › Libro mayor</strong>, contabiliza los saldos iniciales con esa fecha. Revisa los registros y los tipos de cambio antes de contabilizar. Tras la revisión, cierra el período y registra cualquier reversión en un período abierto.",
       "Revisa las propuestas de los programas en el libro mayor. Comprueba los registros sin contabilizar antes del cierre y contabiliza los ajustes posteriores en un período abierto."
     ]
   }

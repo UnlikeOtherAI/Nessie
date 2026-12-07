@@ -438,6 +438,9 @@
     "custom": "Vlastní poskytovatel"
   },
   "pairedAgents": {
+    "inheritanceTitle": "Povolit spárovaným aplikacím používat můj přístup",
+    "inheritanceDescription": "Stávající i budoucí spárované aplikace mohou používat vaše aktuální oprávnění v rámci povolených týmů a omezení OAuth. Přístup vypnete zde nebo níže odeberete přístup jednotlivé aplikaci.",
+    "inheritanceError": "Dědění přístupu MCP se nepodařilo načíst nebo uložit.",
     "allowPairing": "Povolit párování",
     "saveFailed": "Toto nastavení nebylo možné uložit. Nic se nezměnilo.",
     "organisation": "Organizace",

@@ -10,16 +10,37 @@ const label = z.string().trim().min(1).max(240)
 const revision = z.number().int().positive().max(2147483647)
 const receiptNumber = z.string().trim().max(120)
 
-export const FINANCE_RECEIPT_MAX_BYTES = 5 * 1024 * 1024
+export const FINANCE_RECEIPT_MAX_BYTES = 10 * 1024 * 1024
 export const FINANCE_CASH_RECEIPT_DETAIL_HEADER = 'x-nessie-finance-receipt-detail'
-export const FINANCE_CASH_RECEIPT_DETAIL_VERSION = '2'
-export const FinanceReceiptMimeSchema = z.enum(['application/pdf', 'image/jpeg', 'image/png'])
+export const FINANCE_CASH_RECEIPT_DETAIL_VERSION = '3'
+export const FinanceReceiptMimeSchema = z.enum(['application/pdf', 'image/jpeg', 'image/png', 'application/xml', 'text/xml'])
+export const isFinanceReceiptXml = (mime: string | undefined) => mime === 'application/xml' || mime === 'text/xml'
+
+/** Inspect only the leading signature. XML is stored as opaque evidence and never parsed. */
+export function financeReceiptFileMatches(bytes: Uint8Array, mime: z.infer<typeof FinanceReceiptMimeSchema>) {
+  if (isFinanceReceiptXml(mime)) {
+    const encoding = bytes[0] === 0xff && bytes[1] === 0xfe || bytes[1] === 0 ? 'utf-16le'
+      : bytes[0] === 0xfe && bytes[1] === 0xff || bytes[0] === 0 ? 'utf-16be' : 'utf-8'
+    const decoder = new TextDecoder(encoding)
+    for (let start = 0; start < bytes.length; start += 1024) {
+      const chunk = decoder.decode(bytes.subarray(start, start + 1024), { stream: true })
+      const first = /[^\t\r\n ]/.exec(chunk)
+      if (first) return first[0] === '<'
+    }
+    return false
+  }
+  const signature = mime === 'application/pdf' ? [37, 80, 68, 70, 45] : mime === 'image/png'
+    ? [137, 80, 78, 71, 13, 10, 26, 10] : [255, 216, 255]
+  return signature.every((byte, index) => bytes[index] === byte)
+}
 export const FinanceCashReceiptStatusSchema = z.enum(['unposted', 'posted', 'voided'])
 
 const details = z.object({
   label,
   date,
   money: FinanceMoneySchema,
+  merchant: label.nullable().optional(),
+  vatAmount: FinanceNonnegativeAmountSchema.nullable().optional(),
   supplierId: id.nullable(),
   receiptNumber: receiptNumber.optional(),
 })
@@ -69,9 +90,29 @@ export const FinanceCashReceiptProposalSchema = z.object({ id, key: id, organiza
 }).strict()
 export type FinanceCashReceiptProposal = z.infer<typeof FinanceCashReceiptProposalSchema>
 
+export const FinanceReceiptOriginalSchema = z.object({ filename: label, mime: FinanceReceiptMimeSchema,
+  original: z.string().min(4).max(4 * Math.ceil(FINANCE_RECEIPT_MAX_BYTES / 3)) }).strict()
+
+export const EmployeeReceiptFactsSchema = details.pick({ label: true, date: true, money: true,
+  merchant: true, vatAmount: true }).extend({ paidBy: z.enum(['company', 'employee']) }).strict()
+export type EmployeeReceiptFacts = z.infer<typeof EmployeeReceiptFactsSchema>
+export const EmployeeReceiptSubmitSchema = z.object({ key: id, facts: EmployeeReceiptFactsSchema,
+  source: FinanceReceiptOriginalSchema }).strict()
+export const EmployeeReceiptRowSchema = z.object({ id, revision, facts: EmployeeReceiptFactsSchema,
+  filename: label, submittedAt: z.string().datetime(), state: z.enum(['sent', 'accepted', 'returned']),
+  reason: z.string().nullable() }).strict()
+export const EmployeeReceiptPageSchema = z.object({ organizationId: id, teamId: id,
+  rows: EmployeeReceiptRowSchema.array(), more: z.boolean() }).strict()
+export type EmployeeReceiptRow = z.infer<typeof EmployeeReceiptRowSchema>
+
+export const FinanceReceiptScanSchema = z.object({
+  organizationId: id, teamId: id,
+  facts: z.object({ supplier: label.nullable(), date: date.nullable(),
+    money: FinanceMoneySchema.nullable(), vatAmount: FinanceNonnegativeAmountSchema.nullable() }).strict().nullable(),
+}).strict()
+
 export const cashReceiptCommands = [
-  details.extend({ action: z.literal('receipt'), filename: label, mime: FinanceReceiptMimeSchema,
-    original: z.string().min(4).max(4 * Math.ceil(FINANCE_RECEIPT_MAX_BYTES / 3)) }).strict(),
+  details.extend({ action: z.literal('receipt'), ...FinanceReceiptOriginalSchema.shape }).strict(),
   details.extend({ action: z.literal('editReceipt'), receiptId: id, expectedRevision: revision }).strict(),
   FinanceCashPostReceiptSchema,
   z.object({ action: z.literal('setReceiptLines'), receiptId: id, expectedRevision: revision, lines: linesInput }).strict(),
@@ -129,7 +170,7 @@ export const FinanceCashReceiptLegacyDetailSchema = z.object({
 
 const actorFields = { actorId: id.nullable().optional(), actorName: z.string().optional() }
 export const FinanceCashReceiptDetailSchema = FinanceCashReceiptLegacyDetailSchema.extend({
-  contractVersion: z.literal(2).optional(),
+  contractVersion: z.union([z.literal(2), z.literal(3)]).optional(),
   post: z.boolean().optional(), void: z.boolean().optional(),
   originalMime: FinanceReceiptMimeSchema.optional(),
   lines: lineEvidence.optional(),

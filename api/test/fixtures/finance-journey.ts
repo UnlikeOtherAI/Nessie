@@ -10,6 +10,7 @@ import { nativeReadIssuer } from '../finance-native-read-evidence.fixture.js'
 import { configureFinanceNativeIssuer, createFinanceNativeSeries } from '../../src/services/finance-native-core/index.js'
 import { FinanceNativeLegalStatementSchema } from '@nessie/schemas/finance-native-legal'
 import { FinanceDraftContentSchema } from '@nessie/schemas'
+import { FINANCE_RECEIPT_MAX_BYTES } from '@nessie/schemas/finance-cash'
 import { loadConfig } from '@nessie/config'
 import { attributionFromActorContext, createFileService, getStorage } from '@nessie/runtime'
 import type { LivePersonDisplayResolver } from '@nessie/team-admin'
@@ -31,6 +32,8 @@ import { openFinanceJourneyMailbox, journeyRecipient } from './finance-journey-m
 import { registerFinanceNativeRoutes } from '../../src/routes/finance-native.js'
 import type { RouteDeps } from '../../src/routes/types.js'
 import { installJourneySession, journeyLifetime } from './finance-journey-session.js'
+import { createJourneyEmployee, seedJourneyPayroll } from './finance-journey-payroll.js'
+import { createRateLimiter } from '../../src/services/rate-limit.js'
 import { installJourneyAssistant } from './finance-journey-assistant.js'
 
 const repo = fileURLToPath(new URL('../../..', import.meta.url))
@@ -67,11 +70,14 @@ const openFinanceJourney = async () => {
   const f = await createFinanceClientFixture({ mountRoutes: false, authorityLifetimeSeconds: journeyLifetime,
     journeyContact: contact })
   const { app, prisma, org, team, state } = f
+  let employee: Awaited<ReturnType<typeof createJourneyEmployee>> | undefined
   let mailbox: Awaited<ReturnType<typeof openFinanceJourneyMailbox>> | undefined
   const close = async () => {
     try { await app.close() } finally {
       try { await mailbox?.close() } finally {
-        try { await f.human.close() } finally { await prisma.$disconnect() }
+        try { await employee?.human.close() } finally {
+          try { await f.human.close() } finally { await prisma.$disconnect() }
+        }
       }
     }
     // Keep immutable Finance history and its original bytes available to inspect after the journey.
@@ -80,7 +86,7 @@ const openFinanceJourney = async () => {
     const actor = state.actor
     const userId = actor.actor.actorId
     const fileService = createFileService({ prisma, storage: getStorage({ provider: 'filesystem', localPath }),
-      maxUploadBytes: 5 * 1024 * 1024 })
+      maxUploadBytes: FINANCE_RECEIPT_MAX_BYTES })
     const personDisplays: LivePersonDisplayResolver = {
       invalidateOrganization() {},
       async resolve(_prisma, input) {
@@ -90,11 +96,13 @@ const openFinanceJourney = async () => {
           email: 'operator@finance.fixture.invalid', avatarUrl: null, lifecycle: 'active' }]
       },
     }
-    const session = await installJourneySession(app, f, new Set([adminOrigin, browserOrigin]))
+    employee = await createJourneyEmployee(f)
+    const session = await installJourneySession(app, f, new Set([adminOrigin, browserOrigin]), employee)
     // Receipt suggestions call whichever real model the environment names, and report none when it names none.
     const runtime = loadConfig()
     const mode = process.env.NESSIE_MODE === 'local' ? runtime.mode : session.config.mode
-    const deps = { ...session, config: { ...session.config, model: runtime.model, mode }, fileService,
+    const deps = { ...session, config: { ...session.config, api: runtime.api, model: runtime.model, mode }, fileService,
+      rateLimiter: createRateLimiter(prisma),
       ...createRequestHelpers(prisma, f.human.admission), humanAuthority: f.human.admission,
       ledgerIdentity: null, sharedModelClient: null, personDisplays } as RouteDeps
     const draftService = createFinanceDraftService({ prisma, fileService, clients: f.service,
@@ -121,6 +129,10 @@ const openFinanceJourney = async () => {
       finance_credit: ['view', 'create'],
       finance_settlement: ['view', 'create', 'link', 'revoke'],
       finance_forecast: ['view', 'create'],
+      finance_cash_recovery: ['view'],
+      finance_payroll_setup: ['view', 'admin'],
+      finance_payroll_people: ['view', 'create', 'edit'],
+      finance_payroll_run: ['view', 'create', 'edit', 'approve', 'export'],
     } as const
     for (const resourceType of Object.keys(permissions) as (keyof typeof permissions)[]) {
       for (const action of permissions[resourceType]) await createPolicyRule(prisma, {
@@ -128,6 +140,7 @@ const openFinanceJourney = async () => {
         effect: 'allow', createdBy: userId, bindings: [{ actorType: 'user', actorId: userId }],
       })
     }
+    await seedJourneyPayroll(f, employee)
     const ledgerId = randomUUID()
     const issuer = nativeReadIssuer({ organizationId: org.id, teamId: team.id, issuerId: randomUUID(),
       configurationVersion: 1 })
@@ -160,6 +173,8 @@ const openFinanceJourney = async () => {
       Buffer.from('Harbour Studio accepted the fixture work.\n'))
     await storeTicketFile('Harbour Studio design notes', 'design-notes.txt', 'text/plain',
       Buffer.from('Harbour Studio signed off the design notes.\n'))
+    await storeTicketFile('Harbour Studio filing acknowledgement', 'filing-acknowledgement.xml', 'application/xml',
+      Buffer.from('<?xml version="1.0" encoding="UTF-8"?>\r\n<Acknowledgement>Fixture reference 2401</Acknowledgement>\r\n'))
     const capability = await f.service.capabilities(actor)
     if (capability.state !== 'ready') throw new Error('Canonical CRM fixture binding is unavailable')
     const binding = capability.binding

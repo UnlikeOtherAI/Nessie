@@ -17,7 +17,7 @@ import type { PolicyRule } from '../src/facades/policy/hooks'
 const matrix = {
   finance_issuer: ['view', 'admin'], finance_invoice: ['view', 'create', 'assign', 'edit'],
   finance_credit: ['view', 'create'], finance_settlement: ['view', 'create', 'link', 'revoke'],
-  finance_forecast: ['view', 'create'], finance_cash: ['view', 'create', 'edit', 'link', 'revoke'],
+  finance_forecast: ['view', 'create'], finance_cash: ['view', 'create', 'edit', 'link', 'revoke', 'bind'],
 } as const
 const mount = async (role = 'owner', superAdmin = true) => {
   const dom = new JSDOM('<!doctype html><div id="root"></div>', { url: 'http://localhost:5455/admin/advanced/access-rules',
@@ -96,7 +96,8 @@ test('Access rules uses the existing dialog for every native pair, translated la
       await ui.open(); await ui.choose(0, resourceType)
       const selects = ui.dialog()!.querySelectorAll('select')
       assert.deepEqual(Array.from(selects[1]!.options).map(o => o.value), actions)
-      assert.ok(ui.dialog()!.textContent?.includes('Each action is independent'))
+      assert.ok(ui.dialog()!.textContent?.includes(resourceType === 'finance_cash'
+        ? 'Bind lets a team administrator assign cash roles' : 'Each action is independent'))
       for (const option of selects[0]!.options) assert.notEqual(option.textContent, option.value)
       await ui.choose(1, action); await ui.choose(2, 'deny'); await ui.choose(3, 'member'); await ui.submit()
       await ui.waitFor(() => !ui.dialog())

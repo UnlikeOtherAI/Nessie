@@ -1,9 +1,8 @@
 import type { FinanceCashExportSnapshot } from '@nessie/schemas/finance-cash-reports'
 import { cashExportDocument } from './service.js'
 
-/** Neutralize spreadsheet expressions in untrusted labels, preserving typed numeric values. */
-export const cashCsvText = (value: string) =>
-  /^[\s\uFEFF]*[=+\-@]|^[\t\r\n]/u.test(value) ? "'" + value : value
+import { cashCsvText } from './csv-text.js'
+export { cashCsvText } from './csv-text.js'
 const cell = (value: string) => '"' + value.replace(/"/g, '""') + '"'
 
 export function cashExportCsv(snapshot: FinanceCashExportSnapshot) {

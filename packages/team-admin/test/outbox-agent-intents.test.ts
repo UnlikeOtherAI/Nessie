@@ -4,6 +4,7 @@ import test from 'node:test'
 
 import { prepareOutboxItems, reviseOutboxItems, type OutboxPrepareInput } from '../src/outbox/prepare.js'
 import { readOutboxToolHistory } from '../src/outbox/agent-history.js'
+import { sendBackOutboxItems } from '../src/outbox/answers.js'
 import { outboxFixture } from './outbox-fixture.js'
 
 test('planning, intentional additional sends, explicit replace, replay and historical authority', async t => {
@@ -50,4 +51,53 @@ test('planning, intentional additional sends, explicit replace, replay and histo
   assert.ok('body' in prior && prior.body === message.body)
   await assert.rejects(readOutboxToolHistory(f.prisma, itemId, where, { version: 1 }, []))
   await assert.rejects(readOutboxToolHistory(f.prisma, itemId, { ...where, teamId: f.otherTeam.id }, { version: 1 }))
+})
+
+test('an owner names a private From and the authoring agent revises that draft for review', async t => {
+  const f = await outboxFixture(t)
+  const organizationId = f.organization.id, teamId = f.team.id, agentId = f.agent.id
+  const address = 'robin@example.test'
+  const mailbox = await f.prisma.mailboxConnection.create({ data: { organizationId, ownerUserId: f.requester.id,
+    createdByUserId: f.requester.id, label: 'Robin', address, username: address, imapHost: 'example.test',
+    smtpHost: 'example.test', imapPort: 993, smtpPort: 465 } })
+  const room = await f.prisma.channel.create({ data: { organizationId, teamId, projectId: f.team.projectId,
+    slug: 'sales', label: 'Sales' } })
+  const thread = await f.prisma.thread.create({ data: { channelId: room.id, title: 'Introductions' } })
+  const request = await f.prisma.message.create({ data: { threadId: thread.id, userId: f.requester.id,
+    role: 'user', content: 'Prepare an introduction from other-robin@example.test.' } })
+  const run = await f.prisma.run.create({ data: { agentId, threadId: thread.id, triggerMessageId: request.id,
+    status: 'running' } })
+  const selection = { address, ownerUserId: f.requester.id, requesterMessageId: request.id }
+  const prepare = (privateFrom: OutboxPrepareInput['privateFrom']) => f.prisma.$transaction(tx => prepareOutboxItems(tx, {
+    organizationId, teamId, agentId, endpointId: f.email.id, channel: 'email', request: { title: 'Introductions' },
+    messages: [f.message('bistro@example.test')], requestedByUserId: f.requester.id, runId: run.id,
+    threadId: thread.id, privateFrom, now: new Date(),
+  }))
+  await assert.rejects(prepare(selection), { code: 'OUTBOX_SENDER_UNAVAILABLE' })
+  await f.prisma.message.update({ where: { id: request.id }, data: { content: 'Prepare one draft from ROBIN@example.test.' } })
+  await assert.rejects(prepare({ ...selection, ownerUserId: f.teammate.id }), { code: 'OUTBOX_SENDER_UNAVAILABLE' })
+  await assert.rejects(prepare({ ...selection, requesterMessageId: randomUUID() }), { code: 'OUTBOX_SENDER_UNAVAILABLE' })
+  const result = await prepare(selection)
+  const itemId = result.created[0]!.id
+  const saved = () => f.prisma.outboxItem.findUniqueOrThrow({ where: { id: itemId } })
+  const before = await saved()
+  assert.equal(before.emailSenderAddress, address)
+  assert.ok(before.emailSenderEndpointId && before.emailSenderEndpointId !== f.email.id)
+  assert.equal(before.status, 'to_review')
+  await f.prisma.$transaction(tx => sendBackOutboxItems(tx, f.scope(f.requester.id), itemId,
+    { expectedRevision: 0, note: 'Ask about lunch service', everyWaiting: false }))
+  const revision = { itemId, expectedRevision: 1, subject: 'Lunch service', body: 'How many portions do you prepare?' }
+  const revise = (id: string, endpoints: string[]) => f.prisma.$transaction(tx => reviseOutboxItems(tx,
+    { organizationId, teamId, agentId: id }, [revision], new Date(), { writableEndpoints: endpoints }))
+  assert.equal((await revise(randomUUID(), [f.email.id])).refused.length, 1)
+  assert.equal((await revise(agentId, [])).refused.length, 1)
+  assert.deepEqual((await revise(agentId, [f.email.id])).revised, [itemId])
+  assert.equal((await revise(agentId, [f.email.id])).refused.length, 1)
+  const after = await saved()
+  assert.deepEqual([after.status, after.revision, after.subject, after.body], ['to_review', 2, revision.subject, revision.body])
+  assert.deepEqual([after.endpointId, after.emailSenderEndpointId, after.emailSenderAddress, after.recipientAddress],
+    [before.endpointId, before.emailSenderEndpointId, before.emailSenderAddress, before.recipientAddress])
+  assert.equal(after.sentAt, null)
+  assert.equal(after.scheduledFor, null)
+  assert.equal(await f.prisma.mailboxConnectionAgentAccess.count({ where: { connectionId: mailbox.id } }), 0)
 })

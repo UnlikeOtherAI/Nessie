@@ -327,7 +327,7 @@ export const registerKnowledgeBaseRoutes = (
     const viewer = await buildViewer(actorContext)
     if (!(await accessPageSpace(actorContext, existingPage, viewer, 'write', reply))) return reply
     if (!(await requireAgentCoreDocumentEditAuthority(deps, actorContext, pageId, reply))) return reply
-    const restoreTarget = (await provider.listVersions(actorContext.tenant.organizationId, pageId))
+    const restoreTarget = (await provider.listVersions(actorContext.tenant.organizationId, pageId, versionId))
       .find((version) => version.id === versionId)
     if (!restoreTarget || !(await canReadVersion(viewer, restoreTarget))) {
       return sendApiError(reply, 404, 'KNOWLEDGE_VERSION_NOT_FOUND', 'Version not found')

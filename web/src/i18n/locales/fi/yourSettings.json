@@ -43,7 +43,7 @@
         "Avaa <strong>Asetuksesi</strong> → <strong>Ilmoitukset</strong>. Samat säätimet ovat kohdassa <strong>Profiili</strong>. Muutokset tallentuvat sitä mukaa, kun teet niitä."
       ],
       "items": [
-        "Valitse <strong>Push</strong>-kohdassa <strong>Push käytössä</strong> ohjataksesi toimitusta. Valitse <strong>Ilmoita minulle</strong> -kohdassa haluamasi tyypit, kuten <strong>kanavaviestit</strong> tai <strong>maininnat</strong>. Poista käytöstä <strong>Näytä viestin teksti</strong>, jotta viestin teksti ei pääse push-ilmoituksiin.",
+        "Valitse <strong>Push</strong>-kohdassa <strong>Push käytössä</strong> ohjataksesi toimitusta. Valitse <strong>Ilmoita minulle</strong> -kohdassa haluamasi tyypit, kuten <strong>kanavaviestit</strong> tai <strong>maininnat</strong>. Poista käytöstä <strong>Näytä viestin teksti</strong>, jotta viestin teksti ei pääse push-ilmoituksiin. Yksityisviestin ilmoituksessa keskustelun nimi näkyy vain, jos se eroaa lähettäjän nimestä.",
         "Ota <strong>Hiljaiset tunnit</strong> käyttöön ja valitse <strong>Aloita</strong>, <strong>Loppu</strong> ja <strong>Aikavyöhyke</strong>, jos haluat hiljaisen aikataulun mukaisen toimituksen.",
         "Voit keskeyttää Nessie-laitteidesi käytön käyttämällä <strong>Tarkennustilaa</strong> → <strong>Keskeytä häiriötekijät</strong>. Se keskeyttää push-ilmoitukset, sovellusmerkit ja lukemattomat korostukset, kunnes sammutat sen.",
         "Ota <strong>Selainilmoitukset</strong> käyttöön tuetussa selaimessa ja salli ilmoitukset, kun selain pyytää. Jos olet estänyt heidät aiemmin, muuta lupaa selaimesi asetuksista."

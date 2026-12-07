@@ -27,7 +27,6 @@ test('selected-team receipts preserve original bytes, post exactly once, and com
 }, async () => {
   const db = new PrismaClient()
   const owner = await db.user.create({ data: { superAdmin: true } })
-  // The reader joins the pilot after the first denied read. Their cash policy stays view-only.
   const viewer = await db.user.create({ data: {} })
   const capturer = await db.user.create({ data: { superAdmin: true } })
   const poster = await db.user.create({ data: { superAdmin: true, displayName: 'Receipt reviewer' } })
@@ -107,7 +106,11 @@ test('selected-team receipts preserve original bytes, post exactly once, and com
     assert.equal(deniedUpload.json().error.code, 'STORAGE_QUOTA_EXCEEDED')
     assert.equal(await receiptFiles.files.usageForScope({ organizationId: org.id, teamId: team.id }), 0n)
     await db.budget.delete({ where: { id: storageLimit.id } })
+    const byStatus = async (status: string) => FinanceCashPageSchema.parse(
+      (await app.inject(base + '?area=receipts&receiptStatus=' + status)).json().data)
     const receiptId = await save(upload)
+    assert.equal((await byStatus('auto')).selectedReceiptStatus, 'unposted')
+    assert.equal((await byStatus('posted')).total, 0)
     assert.equal(await save(upload), receiptId, 'same file and facts are retriable under a fresh key')
     const duplicate = await send({ ...upload, label: 'Same file, different facts' })
     assert.equal(duplicate.statusCode, 409)
@@ -141,14 +144,10 @@ test('selected-team receipts preserve original bytes, post exactly once, and com
     assert.notEqual(independent, receiptId)
 
     principal = reader
-    const pilotDenied = await app.inject(base + '/receipts/' + receiptId)
-    assert.equal(pilotDenied.statusCode, 403)
-    assert.equal(pilotDenied.json().error.code, 'FINANCE_NATIVE_PILOT_DENIED')
-    await db.user.update({ where: { id: viewer.id }, data: { superAdmin: true } })
     const readable = await detail(receiptId)
     assert.equal(readable.write, false)
     assert.equal(readable.originalMime, 'image/png')
-    assert.equal(readable.contractVersion, 2)
+    assert.equal(readable.contractVersion, 3)
     assert.equal(FinanceCashReceiptLegacyDetailSchema.safeParse(readable).success, false)
     const legacy = await app.inject(receiptUrl(receiptId))
     assert.equal(legacy.statusCode, 200)
@@ -183,6 +182,8 @@ test('selected-team receipts preserve original bytes, post exactly once, and com
     assert.equal((await send(post)).statusCode, 409)
     const posted = await detail(receiptId)
     assert.equal(posted.status, 'posted')
+    assert.equal((await byStatus('posted')).rows[0]?.id, receiptId)
+    assert.equal((await byStatus('unposted')).total, 0)
     assert.equal(posted.revision, 3)
     assert.equal(posted.label, 'Display cable')
     assert.equal(posted.movement?.date, post.date)
@@ -237,6 +238,8 @@ test('selected-team receipts preserve original bytes, post exactly once, and com
     assert.equal((await send(voidReceipt)).statusCode, 409)
     const voided = await detail(receiptId)
     assert.equal(voided.status, 'voided')
+    assert.equal((await byStatus('voided')).rows[0]?.id, receiptId)
+    assert.equal((await byStatus('posted')).total, 0)
     assert.equal(voided.movement?.id, entryId)
     assert.equal(voided.movement?.reversal?.date, voidReceipt.date)
     assert.equal(voided.history[0]?.kind === 'voided' && voided.history[0].reason, voidReceipt.reason)
@@ -315,7 +318,7 @@ test('selected-team receipts preserve original bytes, post exactly once, and com
       assert.equal((await send({ ...attach, entryId: rejectedId })).statusCode, 409)
     }
     principal = reader
-    assert.equal((await app.inject(base + '/receipt-matches/entry/' + existing)).statusCode, 403)
+    assert.deepEqual(await matches('entry', existing), [replacement])
     assert.equal((await send(attach)).statusCode, 403)
     principal = actor
     const competingReceipt = await save({ ...upload, label: 'Second receipt', filename: 'duplicate-evidence.png',

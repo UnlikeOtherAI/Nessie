@@ -1,0 +1,90 @@
+import { CashRecoveryAttention } from './CashRecoveryAttention'
+import { MonthEndEvidence } from './MonthEndEvidence'
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { accountantMonth, accountantPeriod, previousAccountantMonth,
+  effectiveAccountantModels } from '@nessie/schemas/finance-cash-reports'
+import { useSearchParams } from 'react-router-dom'
+import { cashErrorKey } from '../../../../facades/finance-cash/api'
+import { downloadMonthlyPackage, useCashOverview, useMonthEndChecklist } from '../../../../facades/finance-cash-reports/api'
+import { useGeneralLedgerCloseReview } from '../../../../facades/finance-general-ledger'
+import { useOptionalAuthSession } from '../../../../providers/AuthSessionProvider'
+import { useOpenRoute } from '../../../../navigation/useOpenRoute'
+import { ScreenHeader } from '../../../shared/ScreenHeader'
+import { PageBody } from '../../../shared/PageBody'
+import { FormField } from '../../../shared/FormField'
+import { Input, Select } from '../../../shared/FormControls'
+
+export function MonthlyAccountantPackage() {
+  const { t, i18n } = useTranslation('finance')
+  const open = useOpenRoute()
+  const readToken = useOptionalAuthSession()?.readCurrentToken
+  const [params, setParams] = useSearchParams()
+  const overview = useCashOverview()
+  const month = params.get('month') ?? (overview.data ? previousAccountantMonth(overview.data.through) : '')
+  const period = accountantMonth.safeParse(month).success ? accountantPeriod(month) : undefined
+  const checklist = useMonthEndChecklist(month)
+  const close = useGeneralLedgerCloseReview(period?.until)
+  const canUse = checklist.canUse
+  const [selected, setSelected] = useState('internal')
+  const [busy, setBusy] = useState(false)
+  const [split, setSplit] = useState(false)
+  const [failed, setFailed] = useState(false)
+  const models = effectiveAccountantModels(month)
+  const model = models.find(m => m.id === selected)
+  const countries = new Intl.DisplayNames([i18n.language], { type: 'region' })
+  const save = async () => {
+    if (!model || !checklist.data?.canDownload || !canUse() || busy) return
+    setBusy(true)
+    setSplit(false)
+    setFailed(false)
+    try { await downloadMonthlyPackage(model, month, readToken?.() ?? null, canUse, () => setSplit(true)) }
+    catch { setFailed(true) }
+    finally { setBusy(false) }
+  }
+  const failure = !params.get('month') && overview.isError ? overview : checklist.isError ? checklist : null
+  const checks = [
+    { key: 'receiptsPending', value: checklist.data?.receipts, path: '/finance/live/cash/receipts' },
+    { key: 'bankUnmatched', value: checklist.data?.unmatched, path: '/finance/live/cash/reconciliation?tab=unmatched' },
+    { key: 'unpostedThrough', value: close.data?.pending, path: '/finance/live/general-ledger/sources?' +
+      new URLSearchParams({ from: close.data?.from ?? period?.since ?? '', until: period?.until ?? '' }) },
+  ]
+  return <div className="flex min-h-0 flex-1 flex-col" data-nessie-private>
+    <ScreenHeader title={t('cashReports.monthEnd')} onBack={() => { void open('/finance') }} />
+    <PageBody><div className="grid gap-3">
+    <div className="flex flex-wrap items-end gap-3">
+      <FormField label={t('cashReports.packageMonth')}>
+        <Input type="month" value={month} disabled={busy} onChange={e => {
+          setParams({ month: e.target.value }, { replace: true })
+          setSplit(false)
+          setFailed(false)
+        }} />
+      </FormField>
+      {(models.length > 1 || !model && selected !== 'internal') && <FormField label={t('cashReports.packageCountry')}>
+        <Select value={model?.id ?? ''} disabled={busy} onChange={e => setSelected(e.target.value)}>
+          {!model && <option value="" disabled>{t('cashReports.packageCountry')}</option>}
+          {models.map(m => <option key={m.id} value={m.id}>{m.country ? countries.of(m.country) : t('cashReports.internalPackage')}</option>)}
+        </Select>
+      </FormField>}
+    </div>
+    {failure ? <div><p role="alert">{t('cash.' + cashErrorKey(failure.error))}</p>
+      <button className="admin-button admin-button-secondary" type="button"
+        onClick={failure.refetch}>{t('cash.retry')}</button></div>
+      : (!month || period && checklist.isLoading) && <p role="status">{t('cash.loading')}</p>}
+    {period && <ul className="grid gap-2">{checks.map(check => <li key={check.key}>
+      <button type="button" className="admin-button admin-button-secondary" onClick={() => { void open(check.path) }}>
+        {t('cashReports.' + check.key)} · {check.value ?? t('cashReports.checkUnavailable')}
+      </button>
+    </li>)}</ul>}
+    <CashRecoveryAttention />
+    {period && <button className="admin-button admin-button-secondary justify-self-start" type="button"
+      onClick={() => { void open('/finance/live/general-ledger/close') }}>{t('ledger.close')}</button>}
+    {checklist.data?.canDownload && <MonthEndEvidence key={checklist.data.teamId + month}
+      month={month} canUse={canUse} />}
+    {checklist.data?.canDownload && <button className="admin-button admin-button-primary justify-self-start" type="button"
+        disabled={busy || !model} onClick={() => { void save() }}>{t('cashReports.monthlyPackage')}</button>}
+    {split && <p role="status">{t('cashReports.packageVolumes')}</p>}
+    {failed && <p role="alert">{t('cashReports.exportFailed')}</p>}
+    </div></PageBody>
+  </div>
+}

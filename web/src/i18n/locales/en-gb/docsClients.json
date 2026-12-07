@@ -1,13 +1,58 @@
 {
+  "financePayrollSetup": {
+    "title": "Employers and departments",
+    "text": [
+      "In Admin › Finance, open <strong>Employers and departments</strong>. Choose the country before entering the employer’s legal details and pay day. Add departments with their cost codes. In <strong>Payroll</strong>, set when changes apply and whether a second person must approve. Each pay run keeps its approval rule.",
+      "In Admin › Finance › Access, a platform administrator can assign a payroll role to a team member. For an approver, select the departments they can review or choose all departments. Choose No assigned role and save to remove this assignment."
+    ]
+  },
+  "financePayrollTime": {
+    "title": "Record hours and absences",
+    "text": [
+      "In <strong>Finance › Payroll › Time and absences</strong>, select a pay period and a person. Record their hours or leave for each day. Review and approve the entries before using them in payroll.",
+      "To record your own time, open <strong>Finance › My pay and expenses › Time and absences</strong>."
+    ]
+  },
+  "financePayrollImport": {
+    "title": "Import people or pay amounts",
+    "text": [
+      "In <strong>People on payroll</strong>, choose <strong>Import people</strong>. For amounts from your payroll provider, open a draft pay run and choose <strong>Bring in amounts</strong>. Match the columns, review the rows and apply the import."
+    ]
+  },
+  "financePayrollPayslips": {
+    "title": "Find your payslips",
+    "text": [
+      "In <strong>Finance › My pay and expenses › Payslips</strong>, confirm your identity to view and download your issued payslips."
+    ]
+  },
+  "financePayroll": {
+    "title": "Run payroll",
+    "steps": [
+      "In Finance, open People on payroll. Add the pay number, then enter the contract terms and the date they take effect.",
+      "In Payroll, choose <strong>Start a pay run</strong> and select the employer. Review the suggested weekly or monthly dates and adjust the period and actual <strong>Pay day</strong> if needed. For UK payroll, check the separate <strong>Pay date for UK tax</strong> used for PAYE. Adjust the PAYE date if needed.",
+      "Open each person to review earnings, deductions and employer contributions. When entering figures by hand, record the source. To use a configured regular item, choose <strong>Add a regular pay item</strong>, select the item and enter its amount.",
+      "Open <strong>What changed</strong> to compare take-home pay with the previous finished run for the same employer and currency. Open <strong>Totals</strong> for department subtotals. The review includes only the people and totals you can access.",
+      "Follow the pay run’s approval rule. Finish the run to issue payslips. To fix a finished run, open it and create a correction for the difference."
+    ],
+    "after": [
+      "Use your usual payroll provider or filing process to submit returns."
+    ]
+  },
   "teamFinance": {
     "title": "Work with team finances",
     "text": [
       "Select your team and open <strong>Finance</strong> in the main navigation. Each team has its own records. Your access in that team determines what you can see and change.",
+      "Open Finance settings › Access to check who can assign a cash book role. An authorised team administrator can give a team member reader or bookkeeper access.",
       "Open Filters beside the list title to search or narrow the results. The number on the icon shows how many filters are active.",
-      "The <strong>Demo with example records</strong> is a 547-screen tour with fictional data. In the team cash book you record money that has already moved. Even a transfer entry only records the movement in your books.",
+      "During setup, choose <strong>See an example</strong> to explore fictional records. In the team cash book you record money that has already moved. Even a transfer entry only records the movement in your books.",
       "If a connected program requests a change to Xero books ownership, open <strong>Apps</strong> › <strong>Xero</strong> › <strong>Overview</strong>. Select the team connection and check the Xero organisation, then confirm or decline the request. Native Nessie Finance works without Xero."
     ],
     "items": [
+      "<financePayrollSetup>Set up employers and departments</financePayrollSetup>",
+      "<financePayroll>Run payroll</financePayroll>",
+      "<financePayrollTime>Record hours and absences</financePayrollTime>",
+      "<financePayrollImport>Import people or pay amounts</financePayrollImport>",
+      "<financePayrollPayslips>Find your payslips</financePayrollPayslips>",
       "<financeClientBalance>Check a client’s balance</financeClientBalance>",
       "<financeAccounts>Review accounts and correct transactions</financeAccounts>",
       "<financeCategories>Categorise and tag transactions</financeCategories>",
@@ -30,21 +75,23 @@
       "Open an account to review its transactions. Set <strong>Through</strong> to see its balance as of that booking date. Choose <strong>Manage account</strong> to rename, archive or reactivate it. End its remaining schedules before archiving. The account keeps its history and balance.",
       "From the account or <strong>Transactions</strong>, open the entry you want to correct. Remove any bank statement match first, checking both accounts for a transfer. Choose <strong>Reverse transaction</strong> or <strong>Reverse transfer</strong> and enter the date and reason. A transfer reversal offsets both entries. If the transaction came from a receipt, open the receipt to correct it.",
       "Review requests from connected programs in <strong>Cash book approvals</strong>.",
-      "To check a saved operation, open <strong>Finance</strong> › <strong>Transactions</strong> › <strong>Look up a Finance operation</strong> and enter the original operation key. You need the selected team’s Finance operation recovery grant and permission to view the underlying record."
+      "To check a saved operation, open <strong>Finance</strong> › <strong>Month end</strong> › <strong>Look up a Finance operation</strong> and enter the original operation key. You need the selected team’s Finance operation recovery grant and permission to view the underlying record."
     ]
   },
   "financeCategories": {
     "title": "Categorise and tag transactions",
     "steps": [
-      "Open <strong>Admin › Finance</strong> › <strong>Categories and tags</strong> to add, rename, archive or restore a category or tag. Archived items stay on existing transactions and are unavailable for new assignments. Open a category or tag to see the matching transactions.",
+      "Open <strong>Admin › Finance settings</strong> › <strong>Categories and tags</strong> to add, rename, archive or restore a category or tag. Archived items stay on existing transactions and are unavailable for new assignments. Open a category or tag to see the matching transactions.",
       "In <strong>Transactions</strong>, open an entry to assign categories and tags. To split it between categories, enter amounts that add up to the original signed amount in the transaction’s currency. The entry keeps a history of these changes.",
-      "Open the category and tag history to see the user ID for each new change."
+      "The history shows who changed a category or tag when their name is available."
     ]
   },
   "financeReceipts": {
     "title": "File and post an expense receipt",
     "steps": [
-      "Open <strong>Finance</strong> › <strong>Receipts</strong>. Add the supplier if needed, then choose <strong>Add receipt</strong> and attach the original PDF, JPEG or PNG, up to 5 MiB. Enter the amount and currency shown on the receipt. You can also request a suggestion when you add the receipt.",
+      "Filter receipts by status. Apply a date range in Transactions to update the list.",
+      "In Finance › My pay and expenses, add a receipt, say who paid and send it to bookkeeping. Check its status here. A bookkeeper opens Receipts › Receipts to check to accept it or return it with a reason. To download an issued payslip, open Payslips and confirm your identity.",
+      "Open <strong>Finance</strong> › <strong>Receipts</strong>. Add the supplier if needed, then choose <strong>Add receipt</strong> and attach the original XML, PDF, JPEG or PNG, up to 10 MiB. Enter the amount and currency shown on the receipt. You can also request a suggestion when you add the receipt. On a phone, you can also take a receipt photo. Check that the date and total are legible in the preview before saving. Use Read receipt details to fill in the merchant, date, currency, total and any printed VAT. Check or correct each value before saving. If the receipt cannot be read, enter the details yourself.",
       "Open the saved receipt and choose <strong>Record expense</strong>. Select an active account in the receipt’s currency and enter the actual payment date. You can download the original from the receipt.",
       "To correct a posted receipt, remove any bank statement match from its transaction first. Open the receipt, choose <strong>Void receipt</strong> and give a reason and correction date. The original and the correction stay in <strong>Receipt history</strong>.",
       "Review requests from connected programs in <strong>Cash book approvals</strong>."
@@ -67,6 +114,7 @@
   "financeSupplierBills": {
     "title": "Track supplier bills and payments",
     "steps": [
+      "In Suppliers, open Bills to see unpaid bills in due-date order. Filter by due date to see the total owed in each currency for that period. Select a bill to open its details.",
       "Use a distinct reference for each supplier with the same name.",
       "Open <strong>Finance</strong> › <strong>Suppliers</strong>, choose the supplier and use <strong>Save bill</strong>. Enter the bill details and save. To keep the original with the bill, choose an unposted <strong>Source receipt</strong> with the same amount and currency. It must name the same supplier or have the supplier blank. Open the source receipt to download the original.",
       "Open the saved bill in <strong>Supplier bills</strong>. To reduce what you owe, choose <strong>Record supplier credit</strong> and enter a credit up to the amount outstanding. For money you have already paid, choose <strong>Record payment already made</strong> and select an active account in the bill’s currency. You can record a partial payment. Saving adds an outgoing cash entry.",
@@ -79,7 +127,7 @@
   "financeBank": {
     "title": "Reconcile a bank statement",
     "steps": [
-      "In <strong>Admin › Finance › Bank connections</strong>, select Add your first bank connection. Search for your bank across supported countries or pick a country to browse its banks. Select your bank and approve read-only access in finAPI. When you return, the table shows the bank and its accounts.",
+      "In <strong>Admin › Finance settings › Bank connections</strong>, select Add your first bank connection. Search for your bank across supported countries or pick a country to browse its banks. Select your bank and approve read-only access in finAPI. When you return, the table shows the bank and its accounts.",
       "Open <strong>Finance</strong> › <strong>Bank reconciliation</strong> › <strong>Import statement</strong>. Choose the account, enter the statement end date and the bank’s closing balance, and attach the original UTF-8 CSV. You can also open the account in <strong>Accounts</strong> and choose <strong>Bank reconciliation</strong>. The same account stays selected during import and when you go back.",
       "Use the columns <code>reference,date,description,amount</code>, dates in <code>YYYY-MM-DD</code>, and amounts with a decimal point. Use positive amounts for money in and negative amounts for money out.",
       "For a period with no bank activity, upload a CSV with only the column headings above. Enter an end date in the open period with no statement already saved for that account and date. Enter the previous statement’s closing balance, or the account’s opening balance for its first statement. Choose <strong>Review import</strong>, then <strong>Import statement</strong>.",
@@ -120,7 +168,8 @@
       "In <strong>Finance</strong>, find <strong>Cash balances</strong> and choose <strong>Reports</strong>. Set <strong>From</strong> and <strong>Through</strong>, optionally choose a reporting currency, and select <strong>Apply period</strong>.",
       "Check account balances through the end date, including archived accounts. <strong>Cash flow</strong> shows receipts, payments and net movement in each original currency. Transfers appear in the source entries and stay outside cash flow totals. Corrections count on the correction date.",
       "Choose a currency total to filter <strong>Source entries</strong>, then open an entry to see its details. Converted totals use saved rates for the exact entry date and show how many entries were excluded.",
-      "Under <strong>Accountant export</strong>, choose <strong>Freeze export</strong>. Download CSV or JSON beside the saved timestamp. To download the same data later, reopen the same period and use the saved export. The export covers cash records for the selected period."
+      "Under <strong>Accountant export</strong>, choose <strong>Freeze export</strong>. Download CSV or JSON beside the saved timestamp. To download the same data later, reopen the same period and use the saved export. The export covers cash records for the selected period.",
+      "<strong>Month end</strong> → ZIP. Open manifest.json to check the model version, included originals and missing evidence before sharing it. To include a filing acknowledgement, upload it to a team ticket and link it from Month end."
     ],
     "after": [
       "The export includes details of bank statements ending in the selected period and links to their originals. It includes receivables and supplier bills through the end date when available. The export lists any sections it could not include. To download a saved export with receivables, you need access to those records.",
@@ -136,7 +185,7 @@
   "financeReporting": {
     "title": "Set reporting preferences and exchange rates",
     "steps": [
-      "In <strong>Admin › Finance</strong> › <strong>Reporting</strong>, set a reporting currency, time zone and financial year start.",
+      "In <strong>Admin › Finance settings</strong> › <strong>Reporting</strong>, set a reporting currency, time zone and financial year start.",
       "To save a conversion rate, choose <strong>Add exchange rate</strong> in <strong>Reporting</strong>. Enter the source and target currencies, rate date, rate and source. Use <strong>Correct rate</strong> to replace a saved value. Its earlier versions stay in history.",
       "Use <strong>Preview conversion</strong> to check a currency pair, date and amount. Nessie converts only when a saved rate matches that direction and date. The original amount and currency stay as recorded."
     ]
@@ -144,7 +193,7 @@
   "financeInvoices": {
     "title": "Prepare and issue an invoice or credit note",
     "steps": [
-      "Set up <strong>Issuer and numbering</strong> in <strong>Admin › Finance</strong>. Open <strong>Invoice drafts</strong>, choose a saved team client to bill, fill in the document and save it. To prepare a credit note, open the issued invoice and choose <strong>Review credit note</strong>.",
+      "Set up <strong>Issuer and numbering</strong> in <strong>Admin › Finance settings</strong>. Open <strong>Invoices › New invoice</strong>, choose a saved team client to bill, fill in the document and save it. To prepare a credit note, open the issued invoice and choose <strong>Review credit note</strong>.",
       "Open the saved draft and choose <strong>Review saved invoice</strong>. Check the facts and choose <strong>Prepare numbered document</strong>. Use <strong>Open numbered preparation</strong> or find it under <strong>Prepared documents</strong>, then choose <strong>Download fixed PDF</strong>.",
       "In the preparation, choose <strong>Link original evidence</strong> and select the original JSON from a team ticket you can read. Check that it records when the recipient was sent the exact PDF or could access it. Review the facts and choose <strong>Record this evidence</strong>.",
       "For Czech documents that require declarations, each responsible person can use <strong>Download my declaration</strong>, then attach their original JSON to a team ticket and record their own acceptance. The two roles cover responsibility for the transaction and for the accounting entry.",
@@ -195,7 +244,7 @@
     "text": [
       "Under Lifecycle in Outbox, choose Not sent yet to see messages waiting for review, scheduled to send or back with the agent.",
       "In Clients, open Lifecycle in Outbox or Inbox. Only stages with messages appear. After the first send is accepted, the message stays in Outbox as Contacted · Cold. A customer reply moves the whole thread to Inbox. Prepare a follow-up there to review it in Outbox at the current stage.",
-      "Open Revision history below a draft or sent message to read earlier versions. Team admins edit stages and their instructions under Admin › Clients › Customer records › Sales lifecycle. Jev uses those instructions to classify each relationship."
+      "Open Revision history below a draft or sent message to read earlier versions. For a rewritten message, the history also shows the latest note requesting changes. Team admins edit stages and their instructions under Admin › Clients › Customer records › Sales lifecycle. Jev uses those instructions to classify each relationship."
     ]
   },
   "before": {
@@ -410,7 +459,7 @@
   "financeGeneralLedger": {
     "title": "General ledger",
     "text": [
-      "Open <strong>Admin › Finance › Ledger setup</strong> and choose the book currency and first accounting date. Add the accounts here. In <strong>Finance › General ledger</strong>, post the opening balances for that date. Use Source review to choose accounts and check dated exchange rates for saved Finance records. Open a journal to reverse it in an open period. Review the accounting reports and pending records before using Period close to lock dates.",
+      "Open <strong>Admin › Finance settings › Ledger setup</strong> and choose the book currency and first accounting date. Add the accounts here. In <strong>Finance › General ledger</strong>, post the opening balances for that date. Use Source review to choose accounts and check dated exchange rates for saved Finance records. Open a journal to reverse it in an open period. Review the accounting reports and pending records before using Period close to lock dates.",
       "Review requests from connected programs in General ledger. Check unposted sources before closing and record any later adjustment in an open period."
     ]
   }

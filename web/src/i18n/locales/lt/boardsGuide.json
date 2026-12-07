@@ -39,7 +39,7 @@
     "title": "Lentos nustatymai",
     "text": [
       "Atidarykite lentą ir pasirinkite <strong>Konfigūruoti</strong> → <strong>Lentos nustatymai…</strong>. Jos skirtukai: <strong>Bendra</strong>, <strong>Stulpeliai</strong>, <strong>Stebėtojai</strong>, <strong>Žymos</strong>, <strong>Tipai</strong> ir <strong>Prijungti šaltiniai</strong>. Skirtuke <strong>Bendra</strong> galite pervadinti lentą, pakeisti jos piktogramą ir pasirinkti <strong>Padaryti numatytąja</strong>, kad ji taptų lenta, kurią projektas atidaro pirmiausia.",
-      "Lentos nustatymuose atverkite bendrinimą ir paspauskite bendrinimo mygtuką. Dialogo lange pasirinkite komandą, kuriai priklausote, ir suteikite teisę peržiūrėti arba redaguoti. Pakartokite kiekvienai komandai. Lentelėje matomos visos prieigą turinčios komandos. Tik pradinė komanda gali pakeisti ar atšaukti prieigą atitinkamoje eilutėje. Gavėjai lentą atveria pasirinkę Projektai → Naršyti visus projektus."
+      "Lentos nustatymuose atverkite bendrinimą ir pasirinkite komandą bei teises. Galima peržiūrėti, peržiūrėti ir komentuoti, kurti užduotis ir redaguoti asmeniškai priskirtas užduotis arba redaguoti visas redaguojamas užduotis. Turint teisę redaguoti savo užduotis, nauja užduotis priskiriama jos kūrėjui. Pakeitus arba pašalinus priskyrimą galima toliau skaityti ir komentuoti. Prieigą pakeiskite arba pašalinkite komandos eilutėje. Bendrinama lenta rodoma projektų sąraše."
     ]
   },
   "columns": {

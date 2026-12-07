@@ -89,7 +89,7 @@ dbTest('selected-team change, foreign and private connections do not borrow Fina
   await assert.rejects(f.service.read(f.state.actor, f.connection.id), { code: 'FINANCE_BOOKS_CONNECTION_MISSING' })
 })
 
-dbTest('View, Admin, pilot and current original human are independent of owner/creator claims', async t => {
+dbTest('View, Admin and current original human are independent of owner/creator claims', async t => {
   const f = await createBooksFixture(); t.after(f.close)
   const admin = f.grants.find(g => g.action === 'admin')!
   await f.prisma.policyRule.delete({ where: { id: admin.id } })
@@ -103,7 +103,7 @@ dbTest('View, Admin, pilot and current original human are independent of owner/c
       ...f.state.actor.actor, actorId: randomUUID(), roles: ['owner'] } }])
     await assert.rejects(f.service.read(forged, f.connection.id))
   await f.prisma.user.update({ where: { id: f.user.id }, data: { superAdmin: false } })
-  await assert.rejects(f.service.read(f.state.actor, f.connection.id), { code: 'FINANCE_BOOKS_AUTHORITY_PILOT_DENIED' })
+  await assert.rejects(f.service.read(f.state.actor, f.connection.id), { code: 'FINANCE_BOOKS_POLICY_VIEW_DENIED' })
 })
 
 for (const change of ['tenant-aba', 'reconnect', 'reset', 'delete'] as const)

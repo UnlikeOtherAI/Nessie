@@ -1,13 +1,58 @@
 {
+  "financePayrollSetup": {
+    "title": "Werkgevers en afdelingen instellen",
+    "text": [
+      "Voeg in <strong>Admin › Financiën › Werkgevers en afdelingen</strong> een werkgever toe en kies het land voordat u de juridische gegevens invoert. Stel in <strong>Loonadministratie</strong> de ingangsdatum in en geef aan of een tweede persoon goedkeuring moet verlenen. Voeg de afdelingen en hun kostencodes toe.",
+      "Onder Beheer › Financiën › Toegang kan een platformbeheerder een teamlid een rol voor de salarisadministratie geven. Selecteer voor een goedkeurder bepaalde afdelingen of alle afdelingen. Om de rol in te trekken, kiest u de optie zonder toegewezen rol en slaat u de wijziging op."
+    ]
+  },
+  "financePayrollTime": {
+    "title": "Uren en absenties vastleggen",
+    "text": [
+      "Selecteer in <strong>Financiën › Loonadministratie › Uren en absenties</strong> een loonperiode en een persoon. Leg per dag de uren of het verlof vast. Controleer de vermeldingen en keur ze goed voordat u ze voor de loonadministratie gebruikt.",
+      "Open <strong>Financiën › Mijn loon en onkosten › Uren en absenties</strong> om uw eigen uren te registreren."
+    ]
+  },
+  "financePayrollImport": {
+    "title": "Personen of loonbedragen importeren",
+    "text": [
+      "Kies in <strong>Personen in loonadministratie</strong> <strong>Personen importeren</strong>. Voor bedragen uit uw loonleverancier opent u een conceptloonrun en kiest u <strong>Bedragen overnemen</strong>. Werk de kolommen af, controleer de regels en pas de import toe."
+    ]
+  },
+  "financePayrollPayslips": {
+    "title": "Uw loonstroken vinden",
+    "text": [
+      "Bevestigt in <strong>Financiën › Mijn loon en onkosten › Loonstroken</strong> uw identiteit, dan kunt u de uitgegeven loonstroken bekijken en downloaden."
+    ]
+  },
+  "financePayroll": {
+    "title": "Lonen verwerken",
+    "steps": [
+      "Open in Financiën de lijst met werknemers. Voeg het personeelsnummer en de contractvoorwaarden met ingangsdatum toe.",
+      "Kies in de loonadministratie <strong>Start een loonrun</strong> en selecteer de werkgever. Controleer de voorgestelde wekelijkse of maandelijkse data en pas indien nodig de periode en de werkelijke <strong>betaaldatum</strong> aan. Controleer bij de Britse loonadministratie de aparte <strong>betaaldatum voor de Britse heffing</strong> die voor PAYE wordt gebruikt. Pas de PAYE-datum zo nodig aan.",
+      "Open het dossier van elke werknemer om de verdiensten, inhoudingen en werkgeversbijdragen te controleren. Vermeld bij handmatig ingevoerde bedragen de bron. Wil je een ingesteld regelmatig loonbestanddeel gebruiken, kies dan <strong>Regelmatig loonbestanddeel toevoegen</strong>, selecteer het bestanddeel en voer het bedrag in.",
+      "Open <strong>Wat is er gewijzigd</strong> om het netsalaris te vergelijken met de vorige afgeronde run voor dezelfde werkgever en valuta. Open <strong>Totalen</strong> voor de subtotalen per afdeling. Bij de controle zie je alleen de werknemers en totalen waartoe je toegang hebt.",
+      "Volg de goedkeuringsregel van de loonrun. Rond de run af om loonstroken uit te geven. Om een afgeronde run te corrigeren opent u deze en maakt u een correctie voor het verschil."
+    ],
+    "after": [
+      "Dien de opgaaf in via je gebruikelijke salarisverwerker of aangifteprocedure."
+    ]
+  },
   "teamFinance": {
     "title": "Werken met de financiën van het team",
     "text": [
       "Selecteer je team en open <strong>Financiën</strong> in de hoofdnavigatie. Elk team heeft eigen gegevens. Je toegang binnen dat team bepaalt wat je kunt zien en wijzigen.",
+      "Open Toegang in de financiële instellingen. Een bevoegde teambeheerder kan een lid leestoegang tot het kasboek of de rol van boekhouder geven.",
       "Open de filters naast de titel van de lijst om te zoeken of de resultaten te beperken. Het getal op het pictogram geeft het aantal actieve filters aan.",
-      "De <strong>Demo met voorbeeldgegevens</strong> is een rondleiding van 547 schermen met fictieve gegevens. In het kasboek van het team leg je geld vast dat al is verplaatst. Ook een overboeking legt alleen de beweging in je administratie vast.",
+      "Kies tijdens het instellen <strong>Bekijk een voorbeeld</strong> om fictieve gegevens te bekijken. In het kasboek van het team leg je geld vast dat al is verplaatst. Ook een overboeking legt alleen de beweging in je administratie vast.",
       "Als een gekoppeld programma vraagt om het eigendom van de boekhouding in Xero te wijzigen, open dan <strong>Apps</strong> › <strong>Xero</strong> › <strong>Overzicht</strong>. Selecteer de teamverbinding en controleer de Xero-organisatie. Bevestig of weiger vervolgens het verzoek. Nessie Financiën werkt ook zonder Xero."
     ],
     "items": [
+      "<financePayrollSetup>Werkgevers en afdelingen instellen</financePayrollSetup>",
+      "<financePayroll>Lonen verwerken</financePayroll>",
+      "<financePayrollTime>Uren en absenties vastleggen</financePayrollTime>",
+      "<financePayrollImport>Personen of loonbedragen importeren</financePayrollImport>",
+      "<financePayrollPayslips>Uw loonstroken vinden</financePayrollPayslips>",
       "<financeClientBalance>Controleer het saldo van een klant</financeClientBalance>",
       "<financeAccounts>Rekeningen controleren en transacties corrigeren</financeAccounts>",
       "<financeCategories>Transacties categoriseren en labelen</financeCategories>",
@@ -30,21 +75,23 @@
       "Open een rekening om de transacties te bekijken. Stel <strong>Tot en met</strong> in om het saldo op die boekingsdatum te zien. Kies <strong>Rekening beheren</strong> om de rekening te hernoemen, te archiveren of weer te activeren. Beëindig de resterende schema's voordat je archiveert. De rekening behoudt haar geschiedenis en saldo.",
       "Open vanuit de rekening of via <strong>Transacties</strong> de boeking die je wilt corrigeren. Verwijder eerst een eventuele koppeling met een bankafschrift en controleer bij een overboeking beide rekeningen. Kies <strong>Transactie storneren</strong> of <strong>Overboeking storneren</strong> en vul de datum en reden in. Bij het storneren van een overboeking worden beide boekingen gecompenseerd. Komt de transactie uit een bon, open dan de bon om die te corrigeren.",
       "Beoordeel aanvragen van gekoppelde programma’s onder <strong>Kasboekgoedkeuringen</strong>.",
-      "Open <strong>Financiën</strong> › <strong>Transacties</strong> › <strong>Financiële bewerking opzoeken</strong> en voer de oorspronkelijke bewerkingssleutel in. Je hebt in het geselecteerde team toestemming nodig voor herstel van bewerkingen en inzage in het bijbehorende record."
+      "Open <strong>Financiën</strong> › <strong>Maandafsluiting</strong> › <strong>Financiële bewerking opzoeken</strong> en voer de oorspronkelijke bewerkingssleutel in. Je hebt in het geselecteerde team toestemming nodig voor herstel van bewerkingen en inzage in het bijbehorende record."
     ]
   },
   "financeCategories": {
     "title": "Transacties categoriseren en labelen",
     "steps": [
-      "Open <strong>Beheer › Financiën</strong> › <strong>Categorieën en tags</strong> om een categorie of label toe te voegen, te hernoemen, te archiveren of te herstellen. Gearchiveerde items blijven gekoppeld aan bestaande transacties en zijn niet beschikbaar voor nieuwe toewijzingen. Open een categorie of label om de bijbehorende transacties te zien.",
+      "Open <strong>Beheer › Financiële instellingen</strong> › <strong>Categorieën en tags</strong> om een categorie of label toe te voegen, te hernoemen, te archiveren of te herstellen. Gearchiveerde items blijven gekoppeld aan bestaande transacties en zijn niet beschikbaar voor nieuwe toewijzingen. Open een categorie of label om de bijbehorende transacties te zien.",
       "Open in <strong>Transacties</strong> een regel om categorieën en labels toe te wijzen. Om deze over categorieën te verdelen, voer je bedragen in die samen het oorspronkelijke bedrag met teken optellen (positief voor ontvangsten, negatief voor uitgaven) in de valuta van de transactie. De regel bewaart een geschiedenis van deze wijzigingen.",
-      "De geschiedenis van categorieën en tags toont de gebruikers-ID bij elke nieuwe wijziging."
+      "De geschiedenis toont wie een categorie of tag heeft gewijzigd als de naam beschikbaar is."
     ]
   },
   "financeReceipts": {
     "title": "Een uitgavenbon opslaan en boeken",
     "steps": [
-      "Open <strong>Financiën</strong> › <strong>Bonnen</strong>. Voeg indien nodig de leverancier toe, kies daarna <strong>Bon toevoegen</strong> en voeg het origineel als PDF, JPEG of PNG toe, tot 5 MiB. Vul het bedrag en de valuta in zoals die op de bon staan. Je kunt ook een suggestie vragen wanneer je de bon toevoegt.",
+      "Filter bonnen op status. Pas bij Transacties een datumbereik toe om de lijst bij te werken.",
+      "Open onder Financiën Mijn loon en onkosten. Voeg een bon toe, geef aan wie heeft betaald en stuur deze naar de boekhouding. Hier ziet u de status. De boekhouder kan een te controleren bon accepteren of met een reden terugsturen. Open Loonstroken en bevestig uw identiteit om een uitgegeven loonstrook te downloaden.",
+      "Open <strong>Financiën</strong> › <strong>Bonnen</strong>. Voeg indien nodig de leverancier toe, kies daarna <strong>Bon toevoegen</strong> en voeg het origineel als XML, PDF, JPEG of PNG toe, tot 10 MiB. Vul het bedrag en de valuta in zoals die op de bon staan. Je kunt ook een suggestie vragen wanneer je de bon toevoegt. U kunt de bon ook met uw telefoon fotograferen. Controleer vóór het opslaan in het voorbeeld of de datum en het totaalbedrag leesbaar zijn. Laat de naam van de winkel, de datum, de valuta, het totaalbedrag en de vermelde btw uitlezen. Controleer de gegevens en vul ontbrekende waarden in voordat u opslaat.",
       "Open de opgeslagen bon en kies <strong>Uitgave boeken</strong>. Selecteer een actieve rekening in de valuta van de bon en vul de werkelijke betaaldatum in. Je kunt het origineel downloaden via de bon.",
       "Om een geboekte bon te corrigeren, verwijder je eerst de koppeling met een bankafschriftregel bij de transactie. Open de bon, kies <strong>Bon ongeldig maken</strong> en geef een reden en correctiedatum op. Het origineel en de correctie blijven staan in de <strong>Bongeschiedenis</strong>.",
       "Beoordeel aanvragen van gekoppelde programma’s onder <strong>Kasboekgoedkeuringen</strong>."
@@ -67,6 +114,7 @@
   "financeSupplierBills": {
     "title": "Leverancierfacturen en betalingen bijhouden",
     "steps": [
+      "Open onder Leveranciers het tabblad Facturen om openstaande facturen op volgorde van vervaldatum te zien. Filter op vervaldatum voor het totaal per valuta in die periode. Selecteer een factuur voor de details.",
       "Gebruik een unieke referentie voor elke leverancier met dezelfde naam.",
       "Open <strong>Financiën</strong> › <strong>Leveranciers</strong>, kies de leverancier en gebruik <strong>Factuur opslaan</strong>. Vul de factuurgegevens in en sla op. Om het origineel bij de factuur te bewaren, kies je een niet-geboekte <strong>Bron-bon</strong> met hetzelfde bedrag en dezelfde valuta. Die moet dezelfde leverancier vermelden of de leverancier leeg laten. Open de bron-bon om het origineel te downloaden.",
       "Open de opgeslagen factuur in <strong>Leverancierfacturen</strong>. Om het bedrag dat je verschuldigd bent te verlagen, kies je <strong>Leveranciers-creditering registreren</strong> en vul je een creditering in tot het openstaande bedrag. Voor geld dat je al hebt betaald, kies je <strong>Reeds gedane betaling registreren</strong> en selecteer je een actieve rekening in de valuta van de factuur. Je kunt ook een gedeeltelijke betaling registreren. Bij opslaan wordt een uitgaande kasboeking toegevoegd.",
@@ -79,7 +127,7 @@
   "financeBank": {
     "title": "Een bankafschrift afstemmen",
     "steps": [
-      "Voeg onder <strong>Beheer › Financiën › Bankverbindingen</strong> je eerste bankverbinding toe. Zoek je bank in alle ondersteunde landen of kies een land om de banken daar te bekijken. Selecteer de bank en geef in finAPI alleen-lezen toegang. Als je terugkomt, staan de bank en de rekeningen in de tabel.",
+      "Voeg onder <strong>Beheer › Financiële instellingen › Bankverbindingen</strong> je eerste bankverbinding toe. Zoek je bank in alle ondersteunde landen of kies een land om de banken daar te bekijken. Selecteer de bank en geef in finAPI alleen-lezen toegang. Als je terugkomt, staan de bank en de rekeningen in de tabel.",
       "Open <strong>Financiën</strong> › <strong>Bankafstemming</strong> › <strong>Afschrift importeren</strong>. Kies de rekening, vul de einddatum van het afschrift en het slotsaldo van de bank in, en voeg het originele UTF-8-CSV-bestand toe. Je kunt de rekening ook openen onder <strong>Rekeningen</strong> en vervolgens <strong>Bankafstemming</strong> kiezen. Dezelfde rekening blijft geselecteerd tijdens het importeren en wanneer je teruggaat.",
       "Gebruik de kolommen <code>reference,date,description,amount</code>, datums in <code>YYYY-MM-DD</code> en bedragen met een decimaalpunt. Gebruik positieve bedragen voor inkomend geld en negatieve bedragen voor uitgaand geld.",
       "Upload voor een periode zonder bankmutaties een CSV-bestand met alleen de bovenstaande kolomkoppen. Voer een einddatum in de open periode in waarvoor nog geen afschrift voor deze rekening is opgeslagen. Gebruik het eindsaldo van het vorige afschrift of het beginsaldo van de rekening als dit het eerste afschrift is. Kies <strong>Import controleren</strong> en daarna <strong>Afschrift importeren</strong>.",
@@ -120,7 +168,8 @@
       "Zoek in <strong>Financiën</strong> naar <strong>Kassaldi</strong> en kies <strong>Rapporten</strong>. Stel <strong>Van</strong> en <strong>Tot</strong> in, kies eventueel een rapportagevaluta en selecteer <strong>Periode toepassen</strong>.",
       "Controleer de rekeningsaldi tot en met de einddatum, inclusief gearchiveerde rekeningen. <strong>Kasstroom</strong> toont ontvangsten, betalingen en netto mutatie in elke oorspronkelijke valuta. Overboekingen verschijnen in de brontransacties en vallen buiten de totalen van de kasstroom. Correcties tellen mee op de correctiedatum.",
       "Kies een valutatotaal om de <strong>Brontransacties</strong> te filteren en open daarna een boeking om de details te zien. Omgerekende totalen gebruiken de opgeslagen koersen voor de exacte boekingsdatum en tonen hoeveel boekingen zijn uitgesloten.",
-      "Kies onder <strong>Export voor accountant</strong> de optie <strong>Export vastleggen</strong>. Download CSV of JSON naast het opgeslagen tijdstempel. Om dezelfde gegevens later opnieuw te downloaden, open je dezelfde periode en gebruik je de opgeslagen export. De export bevat de kasgegevens voor de gekozen periode."
+      "Kies onder <strong>Export voor accountant</strong> de optie <strong>Export vastleggen</strong>. Download CSV of JSON naast het opgeslagen tijdstempel. Om dezelfde gegevens later opnieuw te downloaden, open je dezelfde periode en gebruik je de opgeslagen export. De export bevat de kasgegevens voor de gekozen periode.",
+      "<strong>Maandafsluiting</strong> → ZIP. Controleer vóór het delen in manifest.json de modelversie, de bijgevoegde originelen en de ontbrekende bewijsstukken. Upload een indieningsbevestiging naar een teamticket en koppel deze bij de maandafsluiting om de bevestiging mee te sturen."
     ],
     "after": [
       "De export bevat details van bankafschriften die in de geselecteerde periode eindigen, met links naar de originelen. Indien beschikbaar bevat de export ook debiteuren en leveranciersfacturen tot en met de einddatum. In de export staat welke onderdelen niet konden worden opgenomen. Om een opgeslagen export met debiteuren te downloaden, heb je toegang nodig tot die gegevens.",
@@ -136,7 +185,7 @@
   "financeReporting": {
     "title": "Rapportagevoorkeuren en wisselkoersen instellen",
     "steps": [
-      "Open in <strong>Beheer › Financiën</strong> › <strong>Rapportage</strong> en stel een rapportagevaluta, tijdzone en begin van het boekjaar in.",
+      "Open in <strong>Beheer › Financiële instellingen</strong> › <strong>Rapportage</strong> en stel een rapportagevaluta, tijdzone en begin van het boekjaar in.",
       "Om een omrekeningskoers op te slaan, kies je in <strong>Rapportage</strong> de optie <strong>Wisselkoers toevoegen</strong>. Voer de bron- en doelvaluta, de koersdatum, de koers en de bron in. Gebruik <strong>Koers corrigeren</strong> om een opgeslagen waarde te vervangen. Eerdere versies blijven in de geschiedenis bewaard.",
       "Gebruik <strong>Omrekening voorvertonen</strong> om een valutapaar, een datum en een bedrag te controleren. Nessie rekent alleen om wanneer een opgeslagen koers overeenkomt met die richting en datum. Het oorspronkelijke bedrag en de valuta blijven zoals geregistreerd."
     ]
@@ -144,7 +193,7 @@
   "financeInvoices": {
     "title": "Een factuur of creditnota voorbereiden en uitgeven",
     "steps": [
-      "Stel <strong>Uitgever en nummering</strong> in bij <strong>Beheer › Financiën</strong>. Open <strong>Factuurconcepten</strong>, kies een opgeslagen klant van het team, vul het document in en sla het op. Om een creditnota voor te bereiden, open je de uitgegeven factuur en kies <strong>Creditnota controleren</strong>.",
+      "Stel <strong>Uitgever en nummering</strong> in bij <strong>Beheer › Financiële instellingen</strong>. Open <strong>Facturen › Nieuwe factuur</strong>, kies een opgeslagen klant van het team, vul het document in en sla het op. Om een creditnota voor te bereiden, open je de uitgegeven factuur en kies <strong>Creditnota controleren</strong>.",
       "Open het opgeslagen concept en kies <strong>Opgeslagen factuur controleren</strong>. Controleer de gegevens en kies <strong>Genummerd document voorbereiden</strong>. Gebruik <strong>Genummerde voorbereiding openen</strong> of zoek die onder <strong>Voorbereide documenten</strong>, en kies daarna <strong>Vaste PDF downloaden</strong>.",
       "Kies bij de voorbereiding <strong>Origineel bewijs koppelen</strong> en selecteer het originele JSON-bestand uit een teamticket dat je kunt lezen. Controleer of het vastlegt wanneer de ontvanger de exacte PDF heeft ontvangen of er toegang toe had. Controleer de gegevens en kies <strong>Dit bewijs vastleggen</strong>.",
       "Voor Tsjechische documenten die verklaringen vereisen, kan elke verantwoordelijke persoon <strong>Mijn verklaring downloaden</strong> gebruiken. Daarna koppelt het eigen originele JSON-bestand aan een teamticket en legt de eigen acceptatie vast. De twee rollen dekken de verantwoordelijkheid voor de transactie en die voor de boeking in de administratie.",
@@ -195,7 +244,7 @@
     "text": [
       "Kies in de levenscyclus van het Postvak UIT ‘Nog niet verzonden’ om berichten te zien die op beoordeling wachten, gepland zijn of naar de agent zijn teruggestuurd.",
       "Open in Klanten de levenscyclus in Postvak UIT of Postvak IN. Alleen fasen met berichten zijn zichtbaar. Na de eerste bevestigde verzending blijft het bericht als koud contact in Postvak UIT. Een antwoord van de klant verplaatst het hele gesprek naar Postvak IN. Daar kun je een vervolgbericht voorbereiden en het in de huidige fase in Postvak UIT controleren.",
-      "Onder een concept of verzonden bericht vind je de versiegeschiedenis. Teambeheerders bewerken de fasen en instructies via Beheer › Klanten › Klantgegevens › Verkoopcyclus. Jev gebruikt die instructies om relaties in te delen."
+      "Onder een concept of verzonden bericht vind je de versiegeschiedenis. Als de agent het bericht heeft herschreven, zie je hier ook de laatste notitie met de gevraagde wijzigingen. Teambeheerders bewerken de fasen en instructies via Beheer › Klanten › Klantgegevens › Verkoopcyclus. Jev gebruikt die instructies om relaties in te delen."
     ]
   },
   "before": {
@@ -410,7 +459,7 @@
   "financeGeneralLedger": {
     "title": "Grootboek",
     "text": [
-      "Open <strong>Beheer › Financiën › Grootboekinstellingen</strong> en kies de valuta en begindatum. Voeg hier de rekeningen toe. Boek in <strong>Finance › General ledger</strong> de beginsaldi op die datum. Controleer opgeslagen records en wisselkoersen voordat je boekt, draai boekingen zo nodig terug en sluit de gecontroleerde periode af.",
+      "Open <strong>Beheer › Financiële instellingen › Grootboekinstellingen</strong> en kies de valuta en begindatum. Voeg hier de rekeningen toe. Boek in <strong>Finance › General ledger</strong> de beginsaldi op die datum. Controleer opgeslagen records en wisselkoersen voordat je boekt, draai boekingen zo nodig terug en sluit de gecontroleerde periode af.",
       "Beoordeel programmavoorstellen in het grootboek. Controleer vóór afsluiting welke brondocumenten nog niet zijn geboekt en verwerk latere correcties in een open periode."
     ]
   }

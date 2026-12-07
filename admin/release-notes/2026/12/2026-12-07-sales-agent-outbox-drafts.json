@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Keep the selected sender when an agent rewrites an email",
+  "changes": [
+    "Name your connected private email address when asking an agent to prepare introductions.",
+    "Send a draft back with a note. The agent can revise its own draft on its Clients channel and return it to To review with your chosen From address."
+  ]
+}

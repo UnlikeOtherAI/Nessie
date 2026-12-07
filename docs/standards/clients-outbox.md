@@ -73,7 +73,9 @@ same functions.
   SMTP and Gmail senders. Choosing a private sender keeps the draft in review. Its owner can send or
   schedule it. Other team members gain no mailbox access. The original draft retains its audience.
   The private conversation belongs to the owner in the selected team. Source ownership and revision
-  are checked again at dispatch. A program or agent may prepare a private From only within its mailbox grants. If the current mailbox
+  are checked again at dispatch. Paired MCP programs can choose the paired person's own private From using the
+  Clients scopes. An agent preparing first-contact drafts can use the private address its owner names in
+  the current human request, or a mailbox the owner has granted that agent. If the current mailbox
   is unavailable, a reviewer can select another one they can use.
 - In the owner's Personal Assistant conversation, `clients_outreach_manage` lists granted private
   senders and editable first-message email drafts in the selected team. `outbox_set_sender` saves
@@ -232,8 +234,8 @@ then writes the reviewer's own message under the request card:
 - The agent reads the messages with `clients_outbox_read`, which returns the
   words as they stand, including the reviewer's edits, and the note.
 - It rewrites them with `clients_message_revise`. Each returns to To review
-  marked rewritten, with the note above the new words, so the change is
-  checked rather than trusted.
+  marked rewritten. Open **Revision history** below the message to read the
+  latest rewrite note and inspect saved versions.
 
 ## Agent tools
 
@@ -301,7 +303,10 @@ authority. A read-only channel may hold prepared messages but cannot send them.
   it, is told so.
 - `clients_message_revise` acts only on the agent's own requests in the run's
   team, on items `with_agent` or an explicitly versioned draft in `to_review`, and only on a channel
-  where its role writes.
+  where its role writes. For a private From selection, the agent revises on the original Clients channel.
+  The existing item's sender, recipients and tracking stay with it. The reader's `canChange` uses the same
+  channel authority and draft status. An Outbox return note identifies its selected items by the stored
+  reviewer message and draft revision during the private-conversation check.
 - `clients_outbox_read` is a read: `safe`, no live person, held in scheduled
   runs and withheld only when the run may read nothing of Clients (a customer's
   wake, an untrusted event's wake, no channel row). It reads one list through
@@ -356,7 +361,10 @@ relationship's channels and contact. Find the stream using
 `nessie_clients_conversation_get`.
 
 - `nessie_clients_outbox_list` gives the draft ID, current revision and saved addressing.
-- `nessie_clients_outbox_email_senders_list` lists mailboxes this person can send from in the selected team.
+- `nessie_clients_outbox_email_senders_list` lists the draft's available team senders and the paired person's private
+  senders. Draft addressing uses `clients_read` to list senders and `clients_write` to save the selection.
+- The mailbox owner sends or schedules a private From in Clients › Outbox. Reading mail or managing a private
+  mailbox over MCP still requires its own mailbox grant.
 - `nessie_clients_outbox_email_update` saves `endpointId`, `to` and `cc` on a waiting draft.
   Omit a field to keep it. Pass an empty Cc list to clear it. Requires `clients_write`.
 - `nessie_clients_outbox_email_send` takes the reviewed revision and uses the saved addressing.

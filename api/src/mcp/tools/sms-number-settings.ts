@@ -94,7 +94,7 @@ export const smsNumberSettingsTools = (): McpToolDefinition[] => [
     description: 'Reconcile an SMS application submission, number acquisition, legal address, routing or release. Use the existing operation ID and choose resume for a submission or routing operation that can continue.',
     inputSchema: operation.shape,
     run: (context, input) => withAdministration(context, (sms, actor, _teamId, files) =>
-      recoverSmsNumberOperation(sms, actor, files, operation.parse(input))),
+      recoverSmsNumberOperation(sms, actor, files, operation.parse(input), () => requireScope(context.scopes, 'clients_send'))),
   },
   {
     name: 'nessie_clients_sms_inbox_access', title: 'Restore initial SMS Inbox access', effect: 'write',

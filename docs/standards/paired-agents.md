@@ -10,6 +10,22 @@ program (ChatGPT, Claude, Claude Code, Codex, any MCP client) calling *in* on
 `POST /mcp`, holding a credential a person deliberately lent it. How a person
 connects each client is in [connecting MCP clients](../connecting-mcp-clients.md).
 
+## Account access for paired apps
+
+In **Your settings › Security › Nessie MCP**, a person can turn on **Let
+paired apps use my access** for their own existing and future connections.
+Only their signed-in session can change the setting. Ordinary device-paired
+credentials can then use their current permissions within the connected team.
+Each operation checks the person's live role and access to the resource.
+
+OAuth tokens retain the scopes issued to them, including any narrower scopes
+requested on refresh. Tokens bound to a specific team resource keep their
+existing grants. Eligible connections with effective `mail_read` can use the
+person's supported private mailboxes under the account setting. Mail reads
+recheck the credential, team, account setting and mailbox before returning data.
+Switching inheritance off restores the original grants on the next call.
+Revoking a connection ends that program's access.
+
 ## Coding conversation permissions
 
 `coding_sessions_read` and `coding_sessions_execute` are separate opt-in scopes
@@ -386,7 +402,9 @@ remount it finds the approval again (`GET …/authorization/in-progress`, within
 the request's ten minutes) and decides the next step from the server's record
 (`authorization-team-steps.ts`).
 
-On a multi-team connection, `nessie_team_list` names the connected teams.
+On a multi-team connection, `nessie_team_list` names the teams whose access
+can be verified. If one team's identity service times out, other verified
+teams remain available. If none can be verified during an outage, retry the call.
 Pass a required `teamId` on a runner call or as a direct tool argument. Each
 call runs in the selected team. Section discovery is available across the
 connection. The device grant pairs from a single team.
@@ -729,11 +747,11 @@ Nessie calendar tools. Both run in the
 through the `finance` section; the inventory, classes and checks are in
 [Finance through MCP](../testing/finance-mcp.md).
 
-- **Only a platform superuser is offered the Finance permissions.** A request naming no
-  scope lists them like every other workspace scope; the person confirms the selection with Allow.
+- A program must request each Finance scope by name. A person can grant either scope in consent.
+  Omitting scopes or enabling access inheritance grants neither Finance permission.
 - **A scope adds nothing to the person.** Each call runs the Finance route's
   own service as the person who approved the credential, and still needs their
-  superuser standing, selected-team membership and exact Finance Access rule.
+  selected-team membership and exact Finance Access rule.
   `requireFinanceHumanAccess` and `prepareFinanceNativeAccess` read the live
   credential row, so revocation, expiry or a removed scope ends reach at once.
   An in-house agent, tool or delegation carrying a credential id is not a paired

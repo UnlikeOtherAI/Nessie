@@ -15,6 +15,7 @@ const columns: Record<FinanceCashArea, (keyof FinanceCashRow)[]> = {
 }
 export const cashPagePath = (area: FinanceCashArea) => '/finance/live/cash/' + area
 export const cashRecordPath = (area: FinanceCashArea, id: string) => cashPagePath(area) + '/' + encodeURIComponent(id)
+export const cashEditorPath = (owner: string, action: string, search = '') => owner + '/edit/' + encodeURIComponent(action) + search
 const cashDateLabel = (value: string, locale: string) => new Intl.DateTimeFormat(locale,
   { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(value + 'T00:00:00Z'))
 const cashMoneyLabel = (value: string, locale: string, code: string) => formatNativeSummaryAmount(value, locale) + ' ' + code

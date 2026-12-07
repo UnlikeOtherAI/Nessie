@@ -1,13 +1,58 @@
 {
+  "financePayrollSetup": {
+    "title": "Employeurs et services",
+    "text": [
+      "Dans Administration › Finance, ouvrez <strong>Employeurs et services</strong>. Choisissez le pays avant de saisir les informations légales et la date de paie. Ajoutez les services et leurs codes analytiques. Dans <strong>Paie</strong>, fixez la date d’effet des changements et indiquez si une deuxième personne doit approuver. Chaque cycle conserve sa règle d’approbation.",
+      "Dans Administration › Finances › Accès, un administrateur de la plateforme peut attribuer un rôle de paie à un membre de l’équipe. Pour un approbateur, sélectionnez certains services ou tous les services. Pour retirer cette attribution, choisissez l’option sans rôle et enregistrez."
+    ]
+  },
+  "financePayrollTime": {
+    "title": "Enregistrer les heures et les absences",
+    "text": [
+      "Dans <strong>Finance › Paie › Temps de travail et absences</strong>, sélectionnez une période de paie et une personne. Enregistrez ses heures ou ses congés pour chaque jour. Vérifiez puis approuvez les saisies avant de les utiliser dans la paie.",
+      "Pour saisir vos propres heures, ouvrez <strong>Finance › Ma paie et mes frais › Temps de travail et absences</strong>."
+    ]
+  },
+  "financePayrollImport": {
+    "title": "Importer du personnel ou des montants",
+    "text": [
+      "Dans <strong>Personnel rémunéré</strong>, choisissez <strong>Importer du personnel</strong>. Pour les montants provenant de votre prestataire de paie, ouvrez un cycle de paie en cours et choisissez <strong>Importer les montants</strong>. Faites correspondre les colonnes, vérifiez les lignes puis appliquez l’import."
+    ]
+  },
+  "financePayrollPayslips": {
+    "title": "Retrouver vos bulletins de paie",
+    "text": [
+      "Dans <strong>Finance › Ma paie et mes frais › Bulletins de paie</strong>, confirmez votre identité pour consulter et télécharger vos bulletins de paie émis."
+    ]
+  },
+  "financePayroll": {
+    "title": "Préparer la paie",
+    "steps": [
+      "Dans Finance, ouvrez Personnel rémunéré. Ajoutez le matricule, puis les conditions du contrat avec leur date d’effet.",
+      "Dans Paie, choisissez <strong>Commencer un cycle de paie</strong> et sélectionnez l’employeur. Vérifiez les dates hebdomadaires ou mensuelles proposées, puis ajustez si nécessaire la période et le champ <strong>Date de paie</strong> selon la date du versement. Pour la paie britannique, vérifiez la <strong>Date de paie pour la fiscalité britannique</strong>, distincte, utilisée pour le PAYE. Modifiez la date du PAYE si nécessaire.",
+      "Ouvrez la fiche de chaque personne pour vérifier les gains, les retenues et les cotisations patronales. Lorsque vous saisissez des montants à la main, indiquez la source. Pour utiliser une rubrique habituelle configurée, choisissez <strong>Ajouter une rubrique de paie habituelle</strong>, sélectionnez la rubrique et saisissez son montant.",
+      "Ouvrez <strong>Ce qui a changé</strong> pour comparer le net à payer avec le cycle précédent clôturé pour le même employeur et la même devise. Ouvrez <strong>Totaux</strong> pour afficher les sous-totaux par service. La vérification ne comprend que les personnes et les totaux auxquels vous avez accès.",
+      "Suivez la règle d’approbation du cycle de paie. Terminez le cycle pour émettre les bulletins de paie. Pour corriger un cycle terminé, ouvrez-le et créez une correction correspondant à l’écart."
+    ],
+    "after": [
+      "Utilisez votre prestataire de paie habituel ou votre processus de déclaration pour transmettre les déclarations."
+    ]
+  },
   "teamFinance": {
     "title": "Gérer les finances de l’équipe",
     "text": [
       "Sélectionnez votre équipe et ouvrez <strong>Finances</strong> dans la navigation principale. Chaque équipe dispose de ses propres données. Vos droits dans cette équipe déterminent ce que vous pouvez consulter et modifier.",
+      "Ouvrez la rubrique Accès des paramètres financiers. Un administrateur d’équipe habilité peut attribuer à un membre un accès en lecture au livre de caisse ou le rôle de comptable.",
       "Ouvrez les filtres à côté du titre de la liste pour rechercher ou affiner les résultats. Le nombre sur l’icône indique combien de filtres sont actifs.",
-      "La <strong>Démo avec des exemples</strong> est une visite de 547 écrans avec des données fictives. Dans le livre de trésorerie de l’équipe, vous enregistrez les mouvements d’argent déjà effectués. Même une écriture de virement n’enregistre que le mouvement dans vos livres.",
+      "Pendant la configuration, choisissez <strong>Voir un exemple</strong> pour consulter des données fictives. Dans le livre de trésorerie de l’équipe, vous enregistrez les mouvements d’argent déjà effectués. Même une écriture de virement n’enregistre que le mouvement dans vos livres.",
       "Si un programme connecté demande un changement de responsabilité pour les livres dans Xero, ouvrez <strong>Applications</strong> › <strong>Xero</strong> › <strong>Vue d’ensemble</strong>. Sélectionnez la connexion d’équipe et vérifiez l’organisation Xero, puis confirmez ou refusez la demande. La finance de Nessie fonctionne sans Xero."
     ],
     "items": [
+      "<financePayrollSetup>Configurer les entités employeuses et les services</financePayrollSetup>",
+      "<financePayroll>Préparer la paie</financePayroll>",
+      "<financePayrollTime>Enregistrer les heures et les absences</financePayrollTime>",
+      "<financePayrollImport>Importer du personnel ou des montants</financePayrollImport>",
+      "<financePayrollPayslips>Retrouver vos bulletins de paie</financePayrollPayslips>",
       "<financeClientBalance>Vérifier le solde d’un client</financeClientBalance>",
       "<financeAccounts>Vérifier les comptes et corriger les opérations</financeAccounts>",
       "<financeCategories>Catégoriser et étiqueter les transactions</financeCategories>",
@@ -30,21 +75,23 @@
       "Ouvrez un compte pour consulter ses opérations. Définissez <strong>Au</strong> pour afficher son solde à la date de comptabilisation choisie. Choisissez <strong>Gérer le compte</strong> pour le renommer, l’archiver ou le réactiver. Mettez fin à ses planifications restantes avant de l’archiver. Le compte conserve son historique et son solde.",
       "Depuis le compte ou depuis <strong>Transactions</strong>, ouvrez l’écriture à corriger. Supprimez d’abord tout rapprochement avec un relevé bancaire, en vérifiant les deux comptes dans le cas d’un virement. Choisissez <strong>Annuler le mouvement</strong> ou <strong>Annuler le virement</strong>, puis saisissez la date et le motif. L’annulation d’un virement crée une écriture compensatoire de chaque côté. Si l’opération provient d’un justificatif, ouvrez ce justificatif pour le corriger.",
       "Examinez les demandes des programmes connectés dans <strong>Approbations du livre de caisse</strong>.",
-      "Pour vérifier une opération enregistrée, ouvrez <strong>Finances</strong> › <strong>Transactions</strong> › <strong>Rechercher une opération financière</strong> et saisissez sa clé d’origine. Vous devez avoir l’autorisation de recherche dans l’équipe sélectionnée et l’accès en lecture à la fiche correspondante."
+      "Pour vérifier une opération enregistrée, ouvrez <strong>Finances</strong> › <strong>Clôture mensuelle</strong> › <strong>Rechercher une opération financière</strong> et saisissez sa clé d’origine. Vous devez avoir l’autorisation de recherche dans l’équipe sélectionnée et l’accès en lecture à la fiche correspondante."
     ]
   },
   "financeCategories": {
     "title": "Catégoriser et étiqueter les transactions",
     "steps": [
-      "Ouvrez <strong>Administration › Finances</strong> › <strong>Catégories et étiquettes</strong> pour ajouter, renommer, archiver ou restaurer une catégorie ou une étiquette. Les éléments archivés restent attachés aux transactions existantes et ne peuvent plus être affectés à de nouvelles transactions. Ouvrez une catégorie ou une étiquette pour afficher les transactions correspondantes.",
+      "Ouvrez <strong>Administration › Paramètres financiers</strong> › <strong>Catégories et étiquettes</strong> pour ajouter, renommer, archiver ou restaurer une catégorie ou une étiquette. Les éléments archivés restent attachés aux transactions existantes et ne peuvent plus être affectés à de nouvelles transactions. Ouvrez une catégorie ou une étiquette pour afficher les transactions correspondantes.",
       "Dans <strong>Transactions</strong>, ouvrez une écriture pour lui affecter des catégories et des étiquettes. Pour la répartir entre plusieurs catégories, saisissez des montants dont la somme correspond au montant d’origine, avec son signe, dans la devise de la transaction. L’écriture conserve un historique de ces modifications.",
-      "L’historique des catégories et des étiquettes affiche l’ID utilisateur de chaque nouvelle modification."
+      "L’historique indique qui a modifié une catégorie ou une étiquette lorsque le nom est disponible."
     ]
   },
   "financeReceipts": {
     "title": "Classer et comptabiliser un justificatif de dépense",
     "steps": [
-      "Ouvrez <strong>Finances</strong> › <strong>Reçus</strong>. Ajoutez le fournisseur si nécessaire, puis choisissez <strong>Ajouter un justificatif</strong> et joignez le PDF, JPEG ou PNG d’origine, dans la limite de 5 MiB. Saisissez le montant et la devise indiqués sur le justificatif. Vous pouvez aussi demander une suggestion lorsque vous ajoutez le reçu.",
+      "Filtrez les reçus par statut. Dans les transactions, appliquez une plage de dates pour actualiser la liste.",
+      "Dans Finances › Ma paie et mes frais, ajoutez un justificatif, indiquez qui a payé et envoyez-le à la comptabilité. Son état apparaît ici. Dans Justificatifs à vérifier, le comptable peut l’accepter ou le renvoyer en précisant la raison. Pour télécharger un bulletin émis, ouvrez Bulletins de paie et confirmez votre identité.",
+      "Ouvrez <strong>Finances</strong> › <strong>Reçus</strong>. Ajoutez le fournisseur si nécessaire, puis choisissez <strong>Ajouter un justificatif</strong> et joignez le XML, PDF, JPEG ou PNG d’origine, dans la limite de 10 MiB. Saisissez le montant et la devise indiqués sur le justificatif. Vous pouvez aussi demander une suggestion lorsque vous ajoutez le reçu. Vous pouvez aussi photographier le reçu avec votre téléphone. Avant de l’enregistrer, vérifiez dans l’aperçu que la date et le montant total sont lisibles. Choisissez Lire les données du reçu pour renseigner le commerçant, la date, la devise, le total et la TVA indiquée. Vérifiez les valeurs et complétez les champs manquants avant d’enregistrer.",
       "Ouvrez le justificatif enregistré et choisissez <strong>Enregistrer la dépense</strong>. Sélectionnez un compte actif dans la devise du justificatif et saisissez la date de paiement effective. Vous pouvez télécharger l’original depuis le justificatif.",
       "Pour corriger un justificatif comptabilisé, supprimez d’abord tout rapprochement avec un relevé bancaire pour son opération. Ouvrez le justificatif, choisissez <strong>Annuler le reçu</strong>, puis indiquez un motif et la date de correction. L’original et la correction restent visibles dans <strong>Historique du reçu</strong>.",
       "Examinez les demandes des programmes connectés dans <strong>Approbations du livre de caisse</strong>."
@@ -67,6 +114,7 @@
   "financeSupplierBills": {
     "title": "Suivre les factures fournisseurs et les paiements",
     "steps": [
+      "Dans Fournisseurs, ouvrez Factures pour afficher les factures impayées par ordre d’échéance. Filtrez par date d’échéance pour voir le total dû dans chaque devise sur la période. Sélectionnez une facture pour en consulter le détail.",
       "Utilisez une référence distincte pour chaque fournisseur qui porte le même nom.",
       "Ouvrez <strong>Finances</strong> › <strong>Fournisseurs</strong>, choisissez le fournisseur et utilisez <strong>Enregistrer la facture</strong>. Saisissez les détails de la facture, puis enregistrez-la. Pour conserver le document original avec la facture, choisissez une <strong>Pièce justificative d’origine</strong> non comptabilisée, de même montant et même devise. Elle doit désigner le même fournisseur ou avoir un champ fournisseur vide. Ouvrez la pièce justificative d’origine pour télécharger le document initial.",
       "Ouvrez la facture enregistrée dans <strong>Factures fournisseurs</strong>. Pour réduire le montant dû, choisissez <strong>Enregistrer un avoir fournisseur</strong> et saisissez un avoir ne dépassant pas le solde restant dû. Pour une somme déjà payée, choisissez <strong>Enregistrer un paiement déjà effectué</strong> et sélectionnez un compte actif dans la devise de la facture. Vous pouvez enregistrer un paiement partiel. L’enregistrement ajoute une écriture de trésorerie sortante.",
@@ -79,7 +127,7 @@
   "financeBank": {
     "title": "Effectuer le rapprochement d’un relevé bancaire",
     "steps": [
-      "Dans <strong>Administration › Finances › Connexions bancaires</strong>, choisissez Ajouter votre première connexion bancaire. Recherchez votre banque dans tous les pays pris en charge ou choisissez un pays pour parcourir ses banques. Sélectionnez la banque et autorisez l’accès en lecture seule dans finAPI. À votre retour, le tableau affichera la banque et ses comptes.",
+      "Dans <strong>Administration › Paramètres financiers › Connexions bancaires</strong>, choisissez Ajouter votre première connexion bancaire. Recherchez votre banque dans tous les pays pris en charge ou choisissez un pays pour parcourir ses banques. Sélectionnez la banque et autorisez l’accès en lecture seule dans finAPI. À votre retour, le tableau affichera la banque et ses comptes.",
       "Ouvrez <strong>Finances</strong> › <strong>Rapprochement bancaire</strong> › <strong>Importer un relevé</strong>. Choisissez le compte, saisissez la date de fin du relevé et le solde de clôture de la banque, puis joignez le fichier CSV UTF-8 d’origine. Vous pouvez aussi ouvrir le compte dans <strong>Comptes</strong>, puis choisir <strong>Rapprochement bancaire</strong>. Le même compte reste sélectionné pendant l’importation et quand vous revenez en arrière.",
       "Utilisez les colonnes <code>reference,date,description,amount</code>, des dates au format <code>YYYY-MM-DD</code> et des montants avec un point décimal. Utilisez des montants positifs pour les encaissements et négatifs pour les décaissements.",
       "Pour une période sans mouvement bancaire, importez un fichier CSV qui contient uniquement les en-têtes de colonnes indiqués. Indiquez une date de fin dans la période ouverte pour laquelle aucun relevé de ce compte n’est déjà enregistré. Saisissez le solde de clôture du relevé précédent ou le solde d’ouverture du compte s’il s’agit de son premier relevé. Choisissez <strong>Vérifier l’import</strong>, puis <strong>Importer le relevé</strong>.",
@@ -120,7 +168,8 @@
       "Dans <strong>Finances</strong>, repérez <strong>Soldes de trésorerie</strong> et choisissez <strong>Rapports</strong>. Renseignez <strong>Du</strong> et <strong>Au</strong>, choisissez éventuellement une devise de reporting, puis sélectionnez <strong>Appliquer la période</strong>.",
       "Vérifiez les soldes des comptes jusqu’à la date de fin, y compris les comptes archivés. <strong>Flux de trésorerie</strong> affiche les encaissements, les paiements et le mouvement net dans chaque devise d’origine. Les virements apparaissent dans les écritures sources et restent exclus des totaux de flux de trésorerie. Les corrections sont prises en compte à leur date de correction.",
       "Choisissez un total par devise pour filtrer les <strong>Écritures sources</strong>, puis ouvrez une écriture pour voir ses détails. Les totaux convertis utilisent les taux enregistrés à la date exacte de l’écriture et indiquent le nombre d’écritures exclues.",
-      "Sous <strong>Export pour la comptabilité</strong>, choisissez <strong>Enregistrer une copie figée</strong>. Téléchargez le CSV ou le JSON à côté de l’horodatage enregistré. Pour télécharger ultérieurement les mêmes données, rouvrez la même période et utilisez l’export enregistré. L’export couvre les enregistrements de trésorerie de la période sélectionnée."
+      "Sous <strong>Export pour la comptabilité</strong>, choisissez <strong>Enregistrer une copie figée</strong>. Téléchargez le CSV ou le JSON à côté de l’horodatage enregistré. Pour télécharger ultérieurement les mêmes données, rouvrez la même période et utilisez l’export enregistré. L’export couvre les enregistrements de trésorerie de la période sélectionnée.",
+      "<strong>Clôture mensuelle</strong> → ZIP. Avant de le transmettre, vérifiez dans manifest.json la version du modèle, les originaux inclus et les justificatifs manquants. Pour joindre un accusé de dépôt, ajoutez-le à un ticket de l’équipe, puis liez-le depuis la clôture mensuelle."
     ],
     "after": [
       "L’export comprend les détails des relevés bancaires clôturés pendant la période sélectionnée, ainsi que des liens vers leurs originaux. Il inclut les créances clients et les factures fournisseurs jusqu’à la date de fin, lorsque ces données sont disponibles. L’export indique les sections qu’il n’a pas pu inclure. Pour télécharger un export enregistré contenant les créances clients, vous devez disposer des droits d’accès à ces documents.",
@@ -136,7 +185,7 @@
   "financeReporting": {
     "title": "Définir les préférences de reporting et les taux de change",
     "steps": [
-      "Dans <strong>Administration › Finances</strong> › <strong>Rapports</strong>, définissez une devise de reporting, un fuseau horaire et le début de l’exercice financier.",
+      "Dans <strong>Administration › Paramètres financiers</strong> › <strong>Rapports</strong>, définissez une devise de reporting, un fuseau horaire et le début de l’exercice financier.",
       "Pour enregistrer un taux de change, choisissez <strong>Ajouter un taux de change</strong> dans <strong>Rapports</strong>. Saisissez les devises source et cible, la date du taux, le taux et la source. Utilisez <strong>Corriger le taux</strong> pour remplacer une valeur enregistrée. Ses versions antérieures restent consultables dans l’historique.",
       "Utilisez <strong>Afficher la conversion</strong> pour vérifier une paire de devises, une date et un montant. Nessie ne convertit que lorsqu’un taux enregistré correspond à ce sens de conversion et à cette date. Le montant et la devise d’origine restent tels qu’enregistrés."
     ]
@@ -144,7 +193,7 @@
   "financeInvoices": {
     "title": "Préparer et émettre une facture ou un avoir",
     "steps": [
-      "Configurez <strong>Émetteur et numérotation</strong> dans <strong>Administration › Finances</strong>. Ouvrez <strong>Brouillons de factures</strong>, choisissez un client d’équipe enregistré à facturer, complétez le document et enregistrez-le. Pour préparer un avoir, ouvrez la facture émise et choisissez <strong>Vérifier l’avoir</strong>.",
+      "Configurez <strong>Émetteur et numérotation</strong> dans <strong>Administration › Paramètres financiers</strong>. Ouvrez <strong>Factures › Nouvelle facture</strong>, choisissez un client d’équipe enregistré à facturer, complétez le document et enregistrez-le. Pour préparer un avoir, ouvrez la facture émise et choisissez <strong>Vérifier l’avoir</strong>.",
       "Ouvrez le brouillon enregistré et choisissez <strong>Vérifier la facture enregistrée</strong>. Contrôlez les données et choisissez <strong>Préparer le document numéroté</strong>. Utilisez <strong>Ouvrir la préparation numérotée</strong> ou retrouvez-la dans <strong>Documents préparés</strong>, puis choisissez <strong>Télécharger le PDF figé</strong>.",
       "Dans la préparation, choisissez <strong>Lier une preuve d’origine</strong> et sélectionnez le fichier JSON d’origine issu d’un ticket d’équipe que vous pouvez consulter. Vérifiez qu’il consigne la date à laquelle le destinataire a reçu le PDF exact ou a pu y accéder. Contrôlez les données et choisissez <strong>Enregistrer cette preuve</strong>.",
       "Pour les documents tchèques soumis à des déclarations, chaque personne responsable peut utiliser <strong>Télécharger ma déclaration</strong>, puis joindre son fichier JSON d’origine à un ticket d’équipe et enregistrer sa propre acceptation. Les deux rôles couvrent deux responsabilités distinctes : celle de l’opération et celle de l’écriture comptable.",
@@ -195,7 +244,7 @@
     "text": [
       "Dans le cycle de vie de la boîte d’envoi, choisissez « Pas encore envoyés » pour voir les messages à vérifier, programmés ou renvoyés à l’agent.",
       "Dans Clients, ouvrez le cycle de vie dans la boîte d’envoi ou de réception. Seules les étapes contenant des messages apparaissent. Après le premier envoi confirmé, le message reste dans la boîte d’envoi comme contact froid. Une réponse du client déplace toute la conversation dans la boîte de réception. Vous pouvez y préparer une relance à vérifier dans la boîte d’envoi, à l’étape en cours.",
-      "L’historique sous le brouillon ou le message envoyé donne accès aux versions précédentes. Les administrateurs de l’équipe modifient les étapes et leurs consignes dans Administration › Clients › Fiches clients › Cycle de vente. Jev suit ces consignes pour classer chaque relation."
+      "L’historique sous le brouillon ou le message envoyé donne accès aux versions précédentes. Si l’agent a réécrit le message, vous y trouverez aussi la dernière note précisant les changements demandés. Les administrateurs de l’équipe modifient les étapes et leurs consignes dans Administration › Clients › Fiches clients › Cycle de vente. Jev suit ces consignes pour classer chaque relation."
     ]
   },
   "before": {
@@ -410,7 +459,7 @@
   "financeGeneralLedger": {
     "title": "Grand livre",
     "text": [
-      "Ouvrez <strong>Administration › Finances › Configuration du grand livre</strong> et choisissez la monnaie et la première date comptable. Ajoutez les comptes ici. Dans <strong>Finance › Grand livre</strong>, comptabilisez les soldes d’ouverture à cette date. Vérifiez les pièces et leurs taux avant de les comptabiliser. Après la vérification, clôturez la période. Effectuez toute contrepassation dans une période ouverte.",
+      "Ouvrez <strong>Administration › Paramètres financiers › Configuration du grand livre</strong> et choisissez la monnaie et la première date comptable. Ajoutez les comptes ici. Dans <strong>Finance › Grand livre</strong>, comptabilisez les soldes d’ouverture à cette date. Vérifiez les pièces et leurs taux avant de les comptabiliser. Après la vérification, clôturez la période. Effectuez toute contrepassation dans une période ouverte.",
       "Examinez les propositions des programmes dans le grand livre. Vérifiez les pièces non comptabilisées avant la clôture et saisissez les ajustements ultérieurs dans une période ouverte."
     ]
   }

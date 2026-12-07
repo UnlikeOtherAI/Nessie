@@ -1,3 +1,5 @@
+import { registerOwnPayrollRoutes } from './finance-own-payroll.js'
+import { registerEmployeeReceiptRoutes } from './finance-employee.js'
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 import { UoaRosterIdentityError, UoaRosterUnavailableError } from '@nessie/team-admin'
@@ -14,9 +16,10 @@ import { FinanceSupplierConflict } from '../services/finance-cash/suppliers.js'
 import { FinanceCashSupplierConflictSchema } from '@nessie/schemas/finance-cash'
 import { readCashReceiptMatches } from '../services/finance-cash/receipt-matching.js'
 import { readCashReceipt, readCashReceiptOriginal } from '../services/finance-cash/receipts.js'
-import { legacyReceiptDetail } from '../services/finance-cash/receipt-contract.js'
+import { legacyReceiptDetail, omitPrintedDetails } from '../services/finance-cash/receipt-contract.js'
 import { registerFinanceReportingRoutes } from './finance-reporting.js'
 import { registerFinanceCashReportRoutes } from './finance-cash-reports.js'
+import { registerPayrollRoutes } from './finance-payroll.js'
 import { registerFinancePayableRoutes } from './finance-payables.js'
 import { readCashReportPayables } from '../services/finance-payables/service.js'
 import type { RouteDeps } from './types.js'
@@ -45,9 +48,12 @@ const bookScope = (tenant: { organizationId: string; teamId?: string | null }) =
 export function registerFinanceCashRoutes(app: FastifyInstance, deps: RouteDeps,
   settlement?: () => SettlementProposalPort, lifecycle?: () => DocumentProposalPort, mail?: () => MailProposalPort,
   association?: () => AssociationProposalPort) {
+  registerOwnPayrollRoutes(app, deps)
+  registerEmployeeReceiptRoutes(app, deps)
   registerFinanceReportingRoutes(app, deps)
   registerFinanceCashReportRoutes(app, deps, readCashReportPayables)
   registerFinancePayableRoutes(app, deps)
+  registerPayrollRoutes(app, deps)
   registerFinanceCashClassificationRoutes(app, deps)
   registerFinanceCashEffectRoutes(app, deps)
   registerFinanceCashRecoveryRoutes(app, deps)
@@ -62,7 +68,7 @@ export function registerFinanceCashRoutes(app: FastifyInstance, deps: RouteDeps,
     const query = parse(FinanceCashQuerySchema, request.query, reply)
     if (query) return readFinanceCash(deps.prisma, actor, query)
   }))
-  app.post(base, { bodyLimit: 7 * 1024 * 1024 }, (request, reply) =>
+  app.post(base, { bodyLimit: 14 * 1024 * 1024 }, (request, reply) =>
     run(request, reply, true, async (actor, protect) => {
       if (!parse(empty, request.query, reply)) return
       const input = parse(FinanceCashRequestSchema, request.body, reply)
@@ -96,10 +102,7 @@ export function registerFinanceCashRoutes(app: FastifyInstance, deps: RouteDeps,
       if (!parse(empty, request.query, reply)) return
       const input = parse(FinanceCashStatementInputSchema, request.body, reply)
       if (!input) return
-      return protect([
-        { resourceType: 'finance_cash', action: 'view' },
-        { resourceType: 'finance_cash', action: 'link' },
-      ], () => reviewBankStatement(deps.prisma, bookScope(actor.tenant), input))
+      return protect(receiptReadAccess, () => reviewBankStatement(deps.prisma, bookScope(actor.tenant), input))
     }))
   app.get(base + '/statements/:id/original', (request, reply) => run(request, reply, false, async (actor, protect) => {
     if (!parse(empty, request.query, reply)) return
@@ -116,7 +119,7 @@ export function registerFinanceCashRoutes(app: FastifyInstance, deps: RouteDeps,
     if (!params) return
     const query = parse(historyQuery, request.query, reply)
     if (!query) return
-    return protect([...receiptReadAccess, { resourceType: 'finance_cash', action: 'link' }], async () =>
+    return protect(receiptReadAccess, async () =>
       readCashReceiptMatches(deps.prisma, bookScope(actor.tenant), params.source, params.id, query.page))
   }))
   app.get(base + '/receipts/:id', (request, reply) => run(request, reply, false, async (actor, protect) => {
@@ -125,7 +128,7 @@ export function registerFinanceCashRoutes(app: FastifyInstance, deps: RouteDeps,
     const query = parse(historyQuery, request.query, reply)
     if (!query) return
     const version = request.headers[FINANCE_CASH_RECEIPT_DETAIL_HEADER]
-    if (version !== undefined && version !== FINANCE_CASH_RECEIPT_DETAIL_VERSION) {
+    if (version !== undefined && version !== '2' && version !== FINANCE_CASH_RECEIPT_DETAIL_VERSION) {
       return sendApiError(reply, 400, 'FINANCE_CASH_RECEIPT_CONTRACT_INVALID', 'FINANCE_CASH_RECEIPT_CONTRACT_INVALID')
     }
     return protect(receiptReadAccess, async () => {
@@ -137,14 +140,15 @@ export function registerFinanceCashRoutes(app: FastifyInstance, deps: RouteDeps,
       const detail = await readCashReceipt(deps.prisma, scope, params.id, query.page, {
         write, post, void: revoke, link,
       })
-      if (version !== FINANCE_CASH_RECEIPT_DETAIL_VERSION) return legacyReceiptDetail(detail)
-      const current = { ...detail, contractVersion: 2 as const }
+      if (version === undefined) return legacyReceiptDetail(omitPrintedDetails(detail))
+      const current = version === '2' ? { ...omitPrintedDetails(detail), contractVersion: 2 as const }
+        : { ...detail, contractVersion: 3 as const }
       if (!deps.personDisplays) return current
       const actorIds = [...new Set(detail.history.flatMap(event => event.actorId ? [event.actorId] : []))]
       try {
         const names = await organizationPersonNames(deps.prisma,
           { ...scope, uoaIdentity: actor.actionContext.uoaIdentity }, deps.personDisplays)(actorIds)
-        return { ...current, history: detail.history.map(event => {
+        return { ...current, history: current.history.map(event => {
           const actorName = event.actorId && names.get(event.actorId)
           return actorName ? { ...event, actorName } : event
         }) }

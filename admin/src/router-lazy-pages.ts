@@ -435,4 +435,8 @@ export const CommsTaskDetailPage = lazy(() => import('./pages/comms/CommsTaskDet
 
 export const FinanceSettingsPage = lazy(() =>
   import('./pages/admin/FinanceSettingsPage').then(m => ({ default: m.FinanceSettingsPage })))
+export const StaffPayrollPage = lazy(() => import('./pages/PayrollPage').then(m => ({ default: m.StaffPayrollPage })))
+export const PayrollImportPage = lazy(() =>
+  import('./pages/finance-payroll/PayrollImportPage').then(m => ({ default: m.PayrollImportPage })))
+export const PayrollTimePage = lazy(() => import('./pages/PayrollPage').then(m => ({ default: m.PayrollTimePage })))
 export const FinancePage = lazy(() => import('./pages/FinancePage').then(m => ({ default: m.FinancePage })))

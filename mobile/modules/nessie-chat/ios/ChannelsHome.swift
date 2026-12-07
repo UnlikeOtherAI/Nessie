@@ -16,6 +16,7 @@ struct ChannelsHomeData {
   enum Destination: Hashable {
     case path(String)
     case person(userID: String)
+    case agent(agentID: String)
     case assistant
   }
 
@@ -193,6 +194,12 @@ struct ChannelsHomeData {
       }
     }
   }
+
+  var defaultDetailPath: String? {
+    if let first = channels.first { return "/channels/" + first.id }
+    let assistantRoomID = assistant["channel"].id
+    return assistantRoomID.isEmpty ? nil : "/channels/" + assistantRoomID
+  }
 }
 
 private extension String {
@@ -246,11 +253,14 @@ struct ChannelsHomeMenu {
 
 extension ChannelsHomeData {
   /// Compose the Channels menu. `collapsed` holds the sections and projects the reader closed.
-  func menu(collapsed: Set<String>, now: Date = Date()) -> ChannelsHomeMenu {
+  func menu(collapsed: Set<String>, selectedPath: String? = nil, now: Date = Date()) -> ChannelsHomeMenu {
     var entries: [MenuEntry] = []
     var actions: [String: HomeAction] = [:]
     var context: [String: [MenuContextItem]] = [:]
     let channelByID = Dictionary(channels.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+    let selectedPathname = selectedPath?.split(separator: "?", maxSplits: 1).first.map(String.init)
+    let selectedParts = selectedPathname?.split(separator: "/").map(String.init) ?? []
+    let selectedChannelID = (selectedParts.count >= 2 && selectedParts[0] == "channels") ? selectedParts[1] : nil
 
     // Starred: preferences first, then favorites, deduped by type and id.
     var starred: [(type: String, id: String)] = []
@@ -327,9 +337,32 @@ extension ChannelsHomeData {
         actions[id + "#toggle"] = .toggle(id)
       }
       let (text, label) = badge(count)
+      var isSelected = false
+      if let destination {
+        switch destination {
+        case .path(let target):
+          let targetPathname = String(target.split(separator: "?", maxSplits: 1).first ?? Substring(target))
+          let targetParts = targetPathname.split(separator: "/").map(String.init)
+          if targetPathname == "/threads" || targetPathname == "/unread-messages" {
+            isSelected = selectedPathname == targetPathname
+          } else if let selectedChannelID, targetParts == ["channels", selectedChannelID] {
+            isSelected = true
+          }
+        case .assistant:
+          isSelected = assistantRoom.map { $0.id == selectedChannelID } == true
+        case .person(let userID):
+          if let selectedChannelID, let selectedRoom = channelByID[selectedChannelID] {
+            isSelected = isUserDM(selectedRoom) && selectedRoom["dmUserId"].text == userID
+          }
+        case .agent(let agentID):
+          if let selectedChannelID {
+            isSelected = agents.first { $0.id == agentID }?.servesChannel(selectedChannelID) == true
+          }
+        }
+      }
       return MenuEntry(id: id, kind: "row", depth: depth, title: title, hint: hint, count: nil, countLabel: nil,
         unread: text, unreadLabel: label, badge: nil, badgeLabel: nil, icon: icon, avatar: avatar, glyph: glyph,
-        expanded: disclosure, selected: nil, ancestor: nil, emphasized: emphasized ? true : nil,
+        expanded: disclosure, selected: isSelected ? true : nil, ancestor: nil, emphasized: emphasized ? true : nil,
         starred: nil, presence: presence, accessories: accessories, commands: commands, context: nil, reorder: nil,
         reorderGroup: nil)
     }
@@ -358,6 +391,8 @@ extension ChannelsHomeData {
           symbol: on ? "star.slash" : "star"))
       }
       if let project {
+        actions[entry.id + "#add-channel"] = .create("channel:" + project)
+        items.append(MenuContextItem(id: entry.id + "#add-channel", label: L("Add channel"), symbol: "plus"))
         actions[entry.id + "#settings"] = .web("/projects/" + project + "/settings")
         items.append(MenuContextItem(id: entry.id + "#settings", label: L("Project settings"), symbol: "gearshape"))
       }
@@ -428,7 +463,7 @@ extension ChannelsHomeData {
       return known.state == "online" ? "online" : known.state == "offline" ? "unavailable" : "unknown"
     }
     func agentRow(_ room: ChatValue, prefix: String = "") -> MenuEntry? {
-      if let agent = agents.first(where: { $0["channelIds"].items.contains(.string(room.id)) }) {
+      if let agent = agents.first(where: { $0.servesChannel(room.id) }) {
         let title = agentName(agent)
         let picture = agentPicture(agent)
         return contextual(row(prefix + "agent:" + agent.id, title: title, depth: 1, icon: picture.icon,
@@ -551,12 +586,12 @@ extension ChannelsHomeData {
         if agent.id == assistantAgent.id {
           starredOrder.append(.rows([assistantRow(prefix: "starred:")]))
         } else {
-          let room = channels.first { agent["channelIds"].items.contains(.string($0.id)) && $0["type"].text == "dm" }
+          let room = channels.first { $0["type"].text == "dm" && agent.servesChannel($0.id) }
           let picture = agentPicture(agent)
           starredOrder.append(.rows([contextual(row("starred:agent:" + agent.id, title: agentName(agent), depth: 1,
             icon: picture.icon, avatar: picture.avatar, glyph: picture.glyph, unread: unread(room),
             presence: agentPresence(agent),
-            to: room.map { Destination.path("/channels/" + $0.id) } ?? Destination.path("/agents/" + agent.id)),
+            to: room.map { Destination.path("/channels/" + $0.id) } ?? Destination.agent(agentID: agent.id)),
             read: room.map { HomeReadScope.messages(channels: [$0.id], projects: []) }, star: ("agent", agent.id, room?.id))]))
         }
       default:
@@ -609,7 +644,7 @@ extension ChannelsHomeData {
     }
     let agentRows = agentRooms.filter { room in
       !starredChannels.contains(room.id)
-        && !agents.contains { starredAgents.contains($0.id) && $0["channelIds"].items.contains(.string(room.id)) }
+        && !agents.contains { starredAgents.contains($0.id) && $0.servesChannel(room.id) }
     }.compactMap { agentRow($0) }
     let groupRows = channels.filter { $0["isGroupDm"].yes && !starredChannels.contains($0.id) }.map { groupRow($0) }
     let others = people.dropFirst().filter { person in
@@ -619,7 +654,9 @@ extension ChannelsHomeData {
     if !starredPerson(viewerID) { direct.append(personRow(people[0])) }
     direct += productAssistants.filter { !starredChannels.contains($0.room.id) }.map { productAssistantRow($0) }
     direct += agentRows + groupRows + others.map { personRow($0) }
-    section("dms", L("Direct messages"), unread: total(direct), read: readScope(for: direct), rows: direct)
+    section("dms", L("Direct messages"), unread: total(direct),
+      create: ("message", L("Start a new chat")),
+      read: readScope(for: direct), rows: direct)
 
     return ChannelsHomeMenu(column: MenuColumn(id: "channels", label: L("Channels"), entries: entries),
       actions: actions, context: context)

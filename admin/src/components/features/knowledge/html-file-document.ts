@@ -93,15 +93,26 @@ export const prepareHtmlFile = async (
 
   try {
     const doc = new DOMParser().parseFromString(source, 'text/html')
-    // Untrusted files are never allowed to execute their own code or navigate
-    // an ancestor. The frame also has an opaque origin and a restrictive CSP.
-    doc.querySelectorAll('script, iframe, frame, object, embed, form, base, meta[http-equiv]').forEach((node) => node.remove())
+    // Keep active markup out of the visual editor. Opaque placeholders let a
+    // visual text edit round-trip the original scripts and event attributes.
+    const marker = `data-nessie-original-${crypto.randomUUID()}`
+    const removed = new Map<string, Element>()
+    const attributes = new Map<string, Attr[]>()
+    doc.querySelectorAll('script, iframe, frame, object, embed, form, base, meta[http-equiv]').forEach(node => {
+      if (!doc.contains(node)) return
+      const key = `${marker}-${removed.size}`
+      removed.set(key, node)
+      node.replaceWith(doc.createComment(key))
+    })
     const linked: Promise<void>[] = []
     doc.querySelectorAll('*').forEach((node) => {
-      for (const attribute of [...node.attributes]) {
-        if (attribute.name.startsWith('on') || /^(javascript|vbscript):/i.test(attribute.value.trim())) {
-          node.removeAttribute(attribute.name)
-        }
+      const stripped = [...node.attributes].filter(attribute =>
+        attribute.name.startsWith('on') || /^(javascript|vbscript):/i.test(attribute.value.trim()))
+      if (stripped.length) {
+        const key = String(attributes.size)
+        attributes.set(key, stripped)
+        node.setAttribute(marker, key)
+        for (const attribute of stripped) node.removeAttributeNode(attribute)
       }
       const style = node.getAttribute('style')
       if (style) linked.push(rewriteCss(style, root).then((value) => { node.setAttribute('style', value) }))
@@ -145,7 +156,23 @@ export const prepareHtmlFile = async (
       restore: (html) => {
         let restored = html
         for (const [url, raw] of originals) restored = restored.replaceAll(url, raw)
-        return restored
+        // Template contents stay inert while reconstructing the saved source.
+        const template = document.createElement('template')
+        template.innerHTML = restored
+        for (const node of template.content.querySelectorAll(`[${marker}]`)) {
+          const key = node.getAttribute(marker)!
+          node.removeAttribute(marker)
+          for (const attr of attributes.get(key) ?? []) node.setAttributeNode(attr.cloneNode() as Attr)
+        }
+        const comments = document.createTreeWalker(template.content, NodeFilter.SHOW_COMMENT)
+        const replacements: [Comment, Element][] = []
+        while (comments.nextNode()) {
+          const comment = comments.currentNode as Comment
+          const original = removed.get(comment.data)
+          if (original) replacements.push([comment, original])
+        }
+        for (const [comment, original] of replacements) comment.replaceWith(original.cloneNode(true))
+        return template.innerHTML
       },
     }
   } catch (error) {

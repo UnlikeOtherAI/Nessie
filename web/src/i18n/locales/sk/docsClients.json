@@ -1,13 +1,58 @@
 {
+  "financePayrollSetup": {
+    "title": "Nastavenie zamestnávateľov a útvarov",
+    "text": [
+      "V časti <strong>Správa › Financie › Zamestnávatelia a útvary</strong> pridajte zamestnávateľa a pred zadaním jeho právnych údajov vyberte krajinu. V časti <strong>Mzdy</strong> nastavte dátum účinnosti a to, či musí druhá osoba schváliť. Pridajte oddelenia a ich nákladové kódy.",
+      "V časti Správa › Financie › Prístup môže správca platformy prideliť členovi tímu mzdovú rolu. Pre schvaľovateľa vyberte konkrétne oddelenia alebo všetky oddelenia. Ak chcete rolu odobrať, vyberte možnosť bez roly a uložte zmenu."
+    ]
+  },
+  "financePayrollTime": {
+    "title": "Zaznamenanie hodín a neprítomností",
+    "text": [
+      "V časti <strong>Financie › Mzdy › Čas a neprítomnosti</strong> vyberte výplatné obdobie a osobu. Zaznamenajte jej hodiny alebo dovolenku za každý deň. Pred použitím záznamov v mzdách ich skontrolujte a schvaľte.",
+      "Ak chcete zaznamenať vlastný pracovný čas, otvorte <strong>Financie › Moja mzda a náklady › Čas a neprítomnosti</strong>."
+    ]
+  },
+  "financePayrollImport": {
+    "title": "Import osôb alebo mzdových súm",
+    "text": [
+      "V časti <strong>Osoby v mzde</strong> vyberte možnosť <strong>Import osôb</strong>. Ak ide o sumy z vášho poskytovateľa miezd, otvorte koncept spracovania miezd a vyberte možnosť <strong>Načítať sumy</strong>. Spárovaním stĺpcov skontrolujte riadky a import použite."
+    ]
+  },
+  "financePayrollPayslips": {
+    "title": "Nájdenie výplatných pások",
+    "text": [
+      "V časti <strong>Financie › Moja mzda a náklady › Výplatné pásky</strong> potvrďte svoju identitu, aby ste si mohli zobraziť a prevziať vydané výplatné pásky."
+    ]
+  },
+  "financePayroll": {
+    "title": "Spracovanie miezd",
+    "steps": [
+      "Vo financiách otvorte zoznam zamestnancov. Pridajte osobné číslo a zmluvné podmienky s dátumom účinnosti.",
+      "V mzdovom module vyberte <strong>Začať výplatný cyklus</strong> a vyberte zamestnávateľa. Skontrolujte navrhované týždenné alebo mesačné termíny a podľa potreby upravte obdobie a skutočný termín v poli <strong>Deň výplaty</strong>. Pri britskej mzde skontrolujte samostatný údaj <strong>Dátum výplaty na daňové účely v Spojenom kráľovstve</strong>, ktorý sa používa pre PAYE. V prípade potreby upravte dátum pre PAYE.",
+      "Otvorte záznam každej osoby a skontrolujte príjmy, zrážky a odvody platené zamestnávateľom. Pri ručnom zadávaní súm uveďte zdroj. Ak chcete použiť nastavenú bežnú položku, vyberte <strong>Pridať bežnú mzdovú položku</strong>, vyberte položku a zadajte jej sumu.",
+      "Otvorte <strong>Čo sa zmenilo</strong> a porovnajte čistú výplatu s predchádzajúcim dokončeným výplatným cyklom pre rovnakého zamestnávateľa a menu. Otvorte <strong>Súhrny</strong> a pozrite si medzisúčty podľa oddelení. Kontrola zahŕňa iba osoby a súhrny, ku ktorým máte prístup.",
+      "Postupujte podľa pravidla na schválenie spracovania miezd. Spracovanie miezd dokončite, aby ste vydali výplatné pásky. Ak chcete opraviť dokončené spracovanie miezd, otvorte ho a vytvorte opravu rozdielu."
+    ],
+    "after": [
+      "Výkazy podajte prostredníctvom svojho obvyklého poskytovateľa mzdových služieb alebo podľa zaužívaného postupu."
+    ]
+  },
   "teamFinance": {
     "title": "Práca s financiami tímu",
     "text": [
       "Vyberte tím a v hlavnej navigácii otvorte <strong>Financie</strong>. Každý tím má vlastné záznamy. Vaše prístupové práva v danom tíme určujú, čo môžete vidieť a meniť.",
+      "V nastaveniach financií otvorte časť Prístup. Oprávnený správca tímu môže členovi prideliť rolu čitateľa peňažného denníka alebo účtovníka.",
       "Pri názve zoznamu otvorte filtre a vyhľadajte položku alebo zúžte výsledky. Číslo na ikone udáva počet aktívnych filtrov.",
-      "<strong>Demo s príkladovými záznamami</strong> je prehliadka s 547 obrazovkami a fiktívnymi údajmi. V pokladničnej knihe tímu zaznamenávate peňažné pohyby, ktoré už prebehli. Aj záznam prevodu len zachytáva pohyb vo vašich účtovných knihách.",
+      "Pri nastavovaní financií zvoľte <strong>Zobraziť príklad</strong> a prezrite si ukážkové záznamy. V pokladničnej knihe tímu zaznamenávate peňažné pohyby, ktoré už prebehli. Aj záznam prevodu len zachytáva pohyb vo vašich účtovných knihách.",
       "Ak pripojený program požiada o zmenu správy účtovníctva v Xero, otvorte <strong>Aplikácie</strong> › <strong>Xero</strong> › <strong>Prehľad</strong>. Vyberte pripojenie tímu a skontrolujte organizáciu v Xero, potom žiadosť potvrďte alebo zamietnite. Financie v Nessie fungujú aj bez Xero."
     ],
     "items": [
+      "<financePayrollSetup>Nastavenie zamestnávateľov a útvarov</financePayrollSetup>",
+      "<financePayroll>Spracovanie miezd</financePayroll>",
+      "<financePayrollTime>Zaznamenanie hodín a neprítomností</financePayrollTime>",
+      "<financePayrollImport>Import osôb alebo mzdových súm</financePayrollImport>",
+      "<financePayrollPayslips>Nájdenie výplatných pások</financePayrollPayslips>",
       "<financeClientBalance>Skontrolujte zostatok klienta</financeClientBalance>",
       "<financeAccounts>Kontrola účtov a oprava transakcií</financeAccounts>",
       "<financeCategories>Kategorizácia a označovanie transakcií</financeCategories>",
@@ -30,21 +75,23 @@
       "Otvorte účet a zobrazte jeho transakcie. Nastavením poľa <strong>Do</strong> zobrazíte zostatok účtu k danému dátumu zaúčtovania. Zvoľte <strong>Spravovať účet</strong>, ak ho chcete premenovať, archivovať alebo znovu aktivovať. Pred archiváciou ukončite jeho zostávajúce plány. Účet si ponechá históriu aj zostatok.",
       "Z účtu alebo z <strong>Transakcie</strong> otvorte záznam, ktorý chcete opraviť. Najprv odstráňte prípadné párovanie s bankovým výpisom a pri prevode skontrolujte oba účty. Zvoľte <strong>Stornovať transakciu</strong> alebo <strong>Stornovať prevod</strong> a zadajte dátum a dôvod. Storno prevodu vytvorí protizápisy pre oba záznamy. Ak transakcia pochádza z dokladu, otvorte doklad a opravte ho.",
       "Požiadavky pripojených programov skontrolujte v časti <strong>Schválenia v peňažnom denníku</strong>.",
-      "Uloženú operáciu overíte v ponuke <strong>Financie</strong> › <strong>Transakcie</strong> › <strong>Vyhľadať finančnú operáciu</strong>. Zadajte pôvodný kľúč. Potrebujete oprávnenie na obnovu operácií vo vybranom tíme a na zobrazenie príslušného záznamu."
+      "Uloženú operáciu overíte v ponuke <strong>Financie</strong> › <strong>Mesačná uzávierka</strong> › <strong>Vyhľadať finančnú operáciu</strong>. Zadajte pôvodný kľúč. Potrebujete oprávnenie na obnovu operácií vo vybranom tíme a na zobrazenie príslušného záznamu."
     ]
   },
   "financeCategories": {
     "title": "Kategorizácia a označovanie transakcií",
     "steps": [
-      "Otvorte <strong>Správa › Financie</strong> › <strong>Kategórie a značky</strong>, kde môžete pridať, premenovať, archivovať alebo obnoviť kategóriu či štítok. Archivované položky zostávajú pri existujúcich transakciách a nedajú sa priradiť k novým. Otvorte kategóriu alebo štítok, aby ste zobrazili zodpovedajúce transakcie.",
+      "Otvorte <strong>Správa › Nastavenia financií</strong> › <strong>Kategórie a značky</strong>, kde môžete pridať, premenovať, archivovať alebo obnoviť kategóriu či štítok. Archivované položky zostávajú pri existujúcich transakciách a nedajú sa priradiť k novým. Otvorte kategóriu alebo štítok, aby ste zobrazili zodpovedajúce transakcie.",
       "V časti <strong>Transakcie</strong> otvorte položku, ktorej chcete priradiť kategórie a štítky. Ak ju chcete rozdeliť medzi kategórie, zadajte sumy, ktorých súčet sa rovná pôvodnej sume vrátane znamienka v mene transakcie. Položka uchováva históriu týchto zmien.",
-      "História kategórií a štítkov zobrazuje ID používateľa pri každej novej zmene."
+      "Ak je meno dostupné, história ukazuje, kto zmenil kategóriu alebo štítok."
     ]
   },
   "financeReceipts": {
     "title": "Vytvorenie a zaúčtovanie výdavkového dokladu",
     "steps": [
-      "Otvorte <strong>Financie</strong> › <strong>Doklady</strong>. Ak treba, pridajte dodávateľa, potom zvoľte <strong>Pridať doklad</strong> a priložte originál vo formáte PDF, JPEG alebo PNG, najviac 5 MiB. Zadajte sumu a menu uvedené na doklade. O návrh môžete požiadať aj pri pridávaní dokladu.",
+      "Účtenky môžete filtrovať podľa stavu. Ak chcete aktualizovať zoznam transakcií, použite rozsah dátumov.",
+      "Vo financiách otvorte časť Moja výplata a výdavky, pridajte účtenku, uveďte, kto platil, a odošlite ju do účtárne. Tu uvidíte jej stav. Účtovník ju môže prijať alebo vrátiť s odôvodnením medzi účtenkami na kontrolu. Ak chcete stiahnuť vystavenú výplatnú pásku, otvorte výplatné pásky a potvrďte svoju totožnosť.",
+      "Otvorte <strong>Financie</strong> › <strong>Doklady</strong>. Ak treba, pridajte dodávateľa, potom zvoľte <strong>Pridať doklad</strong> a priložte originál vo formáte XML, PDF, JPEG alebo PNG, najviac 10 MiB. Zadajte sumu a menu uvedené na doklade. O návrh môžete požiadať aj pri pridávaní dokladu. Účtenku môžete aj odfotiť telefónom. Pred uložením v náhľade skontrolujte, či sú dátum a celková suma čitateľné. Môžete načítať obchodníka, dátum, menu, celkovú sumu a uvedenú DPH. Pred uložením skontrolujte hodnoty a chýbajúce údaje doplňte ručne.",
       "Otvorte uložený doklad a zvoľte <strong>Zaznamenať výdavok</strong>. Vyberte aktívny účet v mene dokladu a zadajte skutočný dátum úhrady. Originál si môžete stiahnuť z dokladu.",
       "Ak chcete upraviť zaúčtovaný doklad, najprv odstráňte jeho párovanie s bankovým výpisom v príslušnej transakcii. Otvorte doklad, zvoľte <strong>Stornovať doklad</strong> a uveďte dôvod a dátum opravy. Pôvodný záznam aj oprava zostanú v sekcii <strong>História dokladov</strong>.",
       "Požiadavky pripojených programov skontrolujte v časti <strong>Schválenia v peňažnom denníku</strong>."
@@ -67,6 +114,7 @@
   "financeSupplierBills": {
     "title": "Sledovanie dodávateľských faktúr a platieb",
     "steps": [
+      "V časti Dodávatelia otvorte Faktúry. Neuhradené faktúry sú zoradené podľa splatnosti. Filtrom dátumu splatnosti zobrazíte celkovú dlžnú sumu za obdobie v každej mene. Výberom faktúry otvoríte jej podrobnosti.",
       "Pre každého dodávateľa s rovnakým názvom použite odlišnú referenciu.",
       "Otvorte <strong>Financie</strong> › <strong>Dodávatelia</strong>, vyberte dodávateľa a použite <strong>Uložiť faktúru</strong>. Zadajte údaje o faktúre a uložte ich. Ak chcete originál uchovať spolu s faktúrou, vyberte nezaúčtovaný <strong>Zdrojový doklad</strong> s rovnakou sumou a menou. Musí uvádzať rovnakého dodávateľa alebo mať dodávateľa prázdneho. Originál si stiahnete otvorením zdrojového dokladu.",
       "Uloženú faktúru otvorte v časti <strong>Dodávateľské faktúry</strong>. Ak chcete znížiť svoj záväzok, zvoľte <strong>Zaznamenať kredit dodávateľa</strong> a zadajte kredit až do výšky nesplatenej sumy. Pri peniazoch, ktoré ste už zaplatili, zvoľte <strong>Zaznamenať už uhradenú platbu</strong> a vyberte aktívny účet v mene faktúry. Môžete zaznamenať aj čiastočnú platbu. Uložením sa pridá odchádzajúci pokladničný záznam.",
@@ -79,7 +127,7 @@
   "financeBank": {
     "title": "Párovanie bankového výpisu",
     "steps": [
-      "V časti <strong>Správa › Financie › Bankové pripojenia</strong> pridajte prvé bankové pripojenie. Vyhľadajte banku vo všetkých podporovaných krajinách alebo si vyberte krajinu a prezrite si jej banky. Zvoľte banku a vo finAPI povoľte prístup iba na čítanie. Po návrate sa banka a jej účty zobrazia v tabuľke.",
+      "V časti <strong>Správa › Nastavenia financií › Bankové pripojenia</strong> pridajte prvé bankové pripojenie. Vyhľadajte banku vo všetkých podporovaných krajinách alebo si vyberte krajinu a prezrite si jej banky. Zvoľte banku a vo finAPI povoľte prístup iba na čítanie. Po návrate sa banka a jej účty zobrazia v tabuľke.",
       "Otvorte <strong>Financie</strong> › <strong>Bankové párovanie</strong> › <strong>Importovať výpis</strong>. Zvoľte účet, zadajte dátum konca výpisu a konečný zostatok podľa banky a priložte originálny súbor CSV v kódovaní UTF-8. Účet môžete otvoriť aj v časti <strong>Účty</strong> a potom zvoliť <strong>Bankové párovanie</strong>. Rovnaký účet zostane vybraný pri importe aj po návrate späť.",
       "Použite stĺpce <code>reference,date,description,amount</code>, dátumy vo formáte <code>YYYY-MM-DD</code> a sumy s desatinnou bodkou. Kladné sumy používajte pre príjmy a záporné sumy pre výdavky.",
       "Ak v období nebol na účte žiadny pohyb, nahrajte súbor CSV iba s uvedenými hlavičkami stĺpcov. Zadajte dátum konca v otvorenom období, ku ktorému pre tento účet ešte nie je uložený výpis. Zadajte konečný zostatok predchádzajúceho výpisu alebo počiatočný zostatok účtu pri prvom výpise. Vyberte <strong>Skontrolovať import</strong> a potom <strong>Importovať výpis</strong>.",
@@ -120,7 +168,8 @@
       "V časti <strong>Financie</strong> nájdite <strong>Zostatky pokladne</strong> a zvoľte <strong>Výkazy</strong>. Nastavte <strong>Od</strong> a <strong>Do</strong>, voliteľne zvoľte výkaznú menu a vyberte <strong>Použiť obdobie</strong>.",
       "Skontrolujte zostatky účtov ku koncovému dátumu vrátane archivovaných účtov. <strong>Peňažné toky</strong> zobrazujú príjmy, platby a čistý pohyb v každej pôvodnej mene. Prevody sa objavia v zdrojových záznamoch a nezapočítavajú sa do súčtov peňažných tokov. Opravy sa zohľadňujú k dátumu opravy.",
       "Zvoľte súčet v mene, ktorým sa filtrujú <strong>Zdrojové záznamy</strong>, a potom otvorte záznam a zobrazte si jeho podrobnosti. Prepočítané súčty používajú uložené kurzy pre presný dátum záznamu a zobrazujú, koľko záznamov bolo vylúčených.",
-      "V časti <strong>Export pre účtovníka</strong> zvoľte <strong>Uzamknúť export</strong>. Vedľa uloženej časovej pečiatky stiahnite CSV alebo JSON. Ak chcete tie isté údaje stiahnuť neskôr, znova otvorte to isté obdobie a použite uložený export. Export obsahuje pokladničné záznamy za vybrané obdobie."
+      "V časti <strong>Export pre účtovníka</strong> zvoľte <strong>Uzamknúť export</strong>. Vedľa uloženej časovej pečiatky stiahnite CSV alebo JSON. Ak chcete tie isté údaje stiahnuť neskôr, znova otvorte to isté obdobie a použite uložený export. Export obsahuje pokladničné záznamy za vybrané obdobie.",
+      "<strong>Mesačná uzávierka</strong> → ZIP. Pred odovzdaním skontrolujte v súbore manifest.json verziu modelu, priložené originály a chýbajúce doklady. Ak chcete priložiť potvrdenie o podaní, nahrajte ho do tímovej úlohy a pripojte ho pri mesačnej uzávierke."
     ],
     "after": [
       "Export obsahuje údaje o bankových výpisoch končiacich vo vybranom období a odkazy na ich originály. Ak sú k dispozícii, zahŕňa pohľadávky a dodávateľské faktúry až do koncového dátumu. Export uvádza všetky sekcie, ktoré nemohol zahrnúť. Na stiahnutie uloženého exportu s pohľadávkami potrebujete prístup k týmto záznamom.",
@@ -136,7 +185,7 @@
   "financeReporting": {
     "title": "Nastavenie predvolieb výkazov a výmenných kurzov",
     "steps": [
-      "V časti <strong>Správa › Financie</strong> › <strong>Výkazníctvo</strong> nastavte výkaznú menu, časové pásmo a začiatok finančného roka.",
+      "V časti <strong>Správa › Nastavenia financií</strong> › <strong>Výkazníctvo</strong> nastavte výkaznú menu, časové pásmo a začiatok finančného roka.",
       "Ak chcete uložiť kurz prepočtu, zvoľte <strong>Pridať kurz</strong> v časti <strong>Výkazníctvo</strong>. Zadajte zdrojovú a cieľovú menu, dátum kurzu, kurz a zdroj. Pomocou tlačidla <strong>Opraviť kurz</strong> nahradíte uloženú hodnotu. Jej predchádzajúce verzie zostanú v histórii.",
       "Použite <strong>Zobraziť náhľad prepočtu</strong> na overenie dvojice mien, dátumu a sumy. Nessie prepočítava iba vtedy, ak uložený kurz zodpovedá tomuto smeru a dátumu. Pôvodná suma a mena zostanú v zaznamenanom stave."
     ]
@@ -144,7 +193,7 @@
   "financeInvoices": {
     "title": "Príprava a vystavenie faktúry alebo dobropisu",
     "steps": [
-      "V sekcii <strong>Správa › Financie</strong> nastavte <strong>Vystaviteľ a číslovanie</strong>. Otvorte <strong>Koncepty faktúr</strong>, zvoľte uložený tímový klient, ktorého chcete fakturovať, doplňte doklad a uložte ho. Ak chcete pripraviť dobropis, otvorte vystavenú faktúru a zvoľte <strong>Skontrolovať dobropis</strong>.",
+      "V sekcii <strong>Správa › Nastavenia financií</strong> nastavte <strong>Vystaviteľ a číslovanie</strong>. Otvorte <strong>Faktúry › Nová faktúra</strong>, zvoľte uložený tímový klient, ktorého chcete fakturovať, doplňte doklad a uložte ho. Ak chcete pripraviť dobropis, otvorte vystavenú faktúru a zvoľte <strong>Skontrolovať dobropis</strong>.",
       "Otvorte uložený koncept a zvoľte <strong>Skontrolovať uloženú faktúru</strong>. Overte údaje a zvoľte <strong>Pripraviť očíslovaný doklad</strong>. Použite <strong>Otvoriť prípravu očíslovaného dokladu</strong> alebo ho nájdite v sekcii <strong>Pripravené doklady</strong>, kde zvoľte <strong>Stiahnuť pevné PDF</strong>.",
       "V príprave zvoľte <strong>Priložiť originálny dôkaz</strong> a vyberte originálny JSON z tímového tiketu, ktorý môžete čítať. Skontrolujte, že zaznamenáva, kedy bol príjemcovi odoslaný presne tento PDF súbor alebo kedy mal k nemu prístup. Overte údaje a zvoľte <strong>Zaznamenať tento dôkaz</strong>.",
       "Pri českých dokladoch, ktoré vyžadujú vyhlásenia, môže každá zodpovedná osoba zvoliť <strong>Stiahnuť moje vyhlásenie</strong>, potom priložiť svoj originálny JSON k tímovému tiketu a zaznamenať vlastné potvrdenie. Obe role pokrývajú dve samostatné povinnosti: zodpovednosť za transakciu a zodpovednosť za účtovný záznam.",
@@ -195,7 +244,7 @@
     "text": [
       "V časti Životný cyklus v priečinku Na odoslanie vyberte „Ešte neodoslané“. Uvidíte správy čakajúce na kontrolu, naplánované správy aj správy vrátené agentovi.",
       "V časti Klienti otvorte životný cyklus v odchádzajúcich alebo prijatých správach. Zobrazia sa iba fázy so správami. Po potvrdení prvého odoslania zostane správa medzi odchádzajúcimi ako studený kontakt. Odpoveď zákazníka presunie celé vlákno medzi prijaté. Odtiaľ môžete pripraviť ďalšiu správu na kontrolu medzi odchádzajúcimi v aktuálnej fáze.",
-      "História pod konceptom alebo odoslanou správou obsahuje staršie verzie. Správcovia tímu upravujú fázy a pokyny v časti Správa › Klienti › Záznamy zákazníkov › Predajný cyklus. Jev podľa pokynov zaraďuje jednotlivé vzťahy."
+      "História pod konceptom alebo odoslanou správou obsahuje staršie verzie. Ak agent správu prepísal, nájdete tu aj poslednú poznámku s požadovanými úpravami. Správcovia tímu upravujú fázy a pokyny v časti Správa › Klienti › Záznamy zákazníkov › Predajný cyklus. Jev podľa pokynov zaraďuje jednotlivé vzťahy."
     ]
   },
   "before": {
@@ -410,7 +459,7 @@
   "financeGeneralLedger": {
     "title": "Hlavná kniha",
     "text": [
-      "Otvorte <strong>Správa › Financie › Nastavenia hlavnej knihy</strong> a vyberte menu a prvý účtovný deň. Tu pridajte účty. V časti <strong>Finance › General ledger</strong> zaúčtujte k tomuto dňu počiatočné zostatky. Pred zaúčtovaním skontrolujte uložené doklady a kurzy, v prípade potreby účtujte storno a uzavrite skontrolované obdobie.",
+      "Otvorte <strong>Správa › Nastavenia financií › Nastavenia hlavnej knihy</strong> a vyberte menu a prvý účtovný deň. Tu pridajte účty. V časti <strong>Finance › General ledger</strong> zaúčtujte k tomuto dňu počiatočné zostatky. Pred zaúčtovaním skontrolujte uložené doklady a kurzy, v prípade potreby účtujte storno a uzavrite skontrolované obdobie.",
       "Návrhy programov kontrolujte v hlavnej knihe. Pred uzávierkou skontrolujte nezaúčtované doklady a neskoršie opravy zaúčtujte v otvorenom období."
     ]
   }

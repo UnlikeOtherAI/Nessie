@@ -1,7 +1,11 @@
+import { UoaRosterIdentityError, UoaRosterUnavailableError } from '@nessie/team-admin'
+import type { LivePersonDisplayResolver } from '@nessie/team-admin'
+import { organizationPersonNames } from '../organization-person-names.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { FINANCE_CASH_CLASSIFICATION_HISTORY_SIZE, FinanceCashClassificationSchema,
   FinanceCashClassificationSnapshotSchema, FinanceCashLabelSchema, FinanceCashLabelsSchema,
+  type FinanceCashClassification, type FinanceCashLabels,
 } from '@nessie/schemas/finance-cash-classification'
 import { isFinanceNativePermissionRefusal, prepareFinanceNativeAccess } from '../finance-native-access.js'
 import { cashAmount, cashCurrency, FinanceCashError } from './values.js'
@@ -20,7 +24,7 @@ const savedRevision = (row: { snapshot: Prisma.JsonValue; revision: number; save
 })
 
 export async function readCashClassification(db: PrismaClient, actor: AuthorizedActionContext,
-  selection?: { entryId: string; before?: number; attribution?: boolean }) {
+  selection?: { entryId: string; before?: number; attribution?: boolean }, displays?: LivePersonDisplayResolver) {
   const resourceType = 'finance_cash'
   const access = await prepareFinanceNativeAccess(db, actor, { resourceType, action: 'view' })
   const { organizationId, teamId } = access
@@ -37,7 +41,7 @@ export async function readCashClassification(db: PrismaClient, actor: Authorized
   }
   try {
     const write = await canWrite()
-    return await db.$transaction(async tx => {
+    const result = await db.$transaction<FinanceCashLabels | FinanceCashClassification>(async tx => {
       const book = await tx.financeCashBook.findUnique({ where: { organizationId_teamId: { organizationId, teamId } },
         select: { id: true } })
       const scope = { organizationId, teamId, write }
@@ -67,5 +71,16 @@ export async function readCashClassification(db: PrismaClient, actor: Authorized
         history: visible.map(row => savedRevision(row, attribution)),
         nextBefore: history.length > visible.length ? visible.at(-1)?.revision : null })
     }, { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead })
+    if (!displays || !selection?.attribution || !('history' in result)) return result
+    const ids = [...new Set(result.history.flatMap(row => row.actorId ? [row.actorId] : []))]
+    try {
+      const names = await organizationPersonNames(db, { organizationId, teamId,
+        uoaIdentity: actor.actionContext.uoaIdentity }, displays)(ids)
+      return { ...result, history: result.history.map(row => ({ ...row,
+        actorName: row.actorId ? names.get(row.actorId) : undefined })) }
+    } catch (error) {
+      if (error instanceof UoaRosterIdentityError || error instanceof UoaRosterUnavailableError) return result
+      throw error
+    }
   } finally { await access.recheckDelivery(db) }
 }

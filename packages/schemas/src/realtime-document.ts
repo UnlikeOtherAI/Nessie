@@ -19,6 +19,7 @@ import {
 // docs/standards/collaboration-presence.md
 
 export const DOCUMENT_SSE_EVENTS = [
+  'file.changed',
   'package.changed',
   'sheet.ops',
   // TODO(next release): remove the three `sheet.presence*` names. Nothing
@@ -72,6 +73,7 @@ export const SpreadsheetClosedEventSchema = z.object({
  * them together with their names above.
  */
 export const DocumentSseEventSchema = z.discriminatedUnion('event', [
+  z.object({ event: z.literal('file.changed'), data: z.object({ pageId: z.string().uuid() }) }),
   z.object({ event: z.literal('package.changed'), data: z.object({
     pageId: z.string().uuid(), revision: z.number().int().nonnegative(),
   }) }),

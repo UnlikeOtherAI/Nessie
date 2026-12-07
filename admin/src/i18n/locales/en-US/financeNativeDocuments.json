@@ -5,7 +5,7 @@
     "title": "Invoice {{number}}",
     "gross": "Recorded gross",
     "balance": "Recorded invoice balance",
-    "payments": "Allocated recorded receipts",
+    "payments": "Applied payments",
     "credits": "Allocated credits",
     "due": "Outstanding",
     "balanceNote": "Only recorded native allocations reduce this balance. An unallocated credit does not pay an invoice."
@@ -37,7 +37,7 @@
   },
   "states": {
     "pending": "Loading recorded information…",
-    "denied": "You cannot read this information. Ask for the relevant Finance access in this team.",
+    "denied": "You cannot read this information. Ask for the relevant Finance access in this team. Ask a team administrator about Finance settings › Access.",
     "notFound": "This record is not available in the selected team at this point in history.",
     "invalidRoute": "This page reference or filter is no longer valid. Start the list again.",
     "history": "The recorded history could not be reconciled. Retry or ask a Finance administrator to inspect it.",

@@ -1,5 +1,6 @@
 import { FinanceCashResultSchema } from '@nessie/schemas/finance-cash'
-import { FinanceCashOverviewSchema, FinanceCashReportPageSchema,
+import { accountantMonth, MonthEndChecklistSchema, accountantPackageFilename,
+  type AccountantPackageModel, FinanceCashHomeSchema, FinanceCashOverviewSchema, FinanceCashReportPageSchema,
   type FinanceReportPeriod } from '@nessie/schemas/finance-cash-reports'
 import type { ApiClient } from '@nessie/client-core'
 import { useApiClient } from '../../providers/ApiClientProvider'
@@ -7,7 +8,20 @@ import { useFinancePageAdmission, useFinancePageRead } from '../finance-page-rea
 import { readTeamContentContext, runInAdmittedTeamContent } from '../../lib/team-content-context'
 import { readExportBytes, saveDownloadBlob } from '../../lib/uploads'
 
+import { saveMonthlyArchive } from './package-download'
+
 const base = '/api/finance/cash/reports'
+export function useCashHome(enabled: boolean) {
+  const api = useApiClient()
+  const admission = useFinancePageAdmission()
+  return useFinancePageRead(['cash', 'home'], async () => {
+    const result = FinanceCashHomeSchema.parse(await api.get(base + '/home'))
+    if (result.organizationId !== admission.organizationId || result.teamId !== admission.teamId)
+      throw new Error('Cash home scope mismatch')
+    return result
+  }, enabled)
+}
+
 export function useCashOverview() {
   const api = useApiClient()
   const admission = useFinancePageAdmission()
@@ -58,4 +72,26 @@ export async function downloadCashReport(id: string, format: 'csv' | 'json', per
     await saveDownloadBlob(new Blob([bytes], { type: format === 'csv' ? 'text/csv' : 'application/json' }),
       'cash-report-' + period.since + '--' + period.until + '.' + format, context)
   })
+}
+
+export async function downloadMonthlyPackage(model: AccountantPackageModel, month: string,
+  token: string | null, canUse: () => boolean, onSplit: () => void) {
+  const context = readTeamContentContext()
+  await runInAdmittedTeamContent(context, async () => {
+    if (!canUse()) throw new Error('Report unavailable')
+    const path = base + '/accountant-packages/' + encodeURIComponent(model.id) + '/' + encodeURIComponent(month)
+    await saveMonthlyArchive(path, accountantPackageFilename(model, month), token, context, canUse, onSplit)
+  })
+}
+
+export function useMonthEndChecklist(month: string) {
+  const api = useApiClient()
+  const admission = useFinancePageAdmission()
+  return useFinancePageRead(['cash', 'month-end', month], async () => {
+    const result = MonthEndChecklistSchema.parse(await api.get(base + '/month-end/' + encodeURIComponent(month)))
+    if (result.organizationId !== admission.organizationId || result.teamId !== admission.teamId
+      || result.month !== month)
+      throw new Error('Month end scope')
+    return result
+  }, accountantMonth.safeParse(month).success)
 }

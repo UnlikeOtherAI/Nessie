@@ -35,6 +35,12 @@ allowed viewer receives replies without reopening the drawer; revocation still
 stops subsequent events. During live verification, leave the drawer untouched
 until the final reply appears, then reload and confirm the conversation persists.
 
+For sibling route discovery, use the API, knowledge and admin filters of the
+wireframe gate. The browser journey checks that discovery transfers only route
+metadata, a denied sibling leaves other links usable, and following an allowed
+link loads the target file. Browser Back returns to the source file. A link
+whose sibling moved after discovery leaves the source open.
+
 For changes limited to thread stream delivery, export `DATABASE_URL` and run
 `pnpm exec turbo run test:thread-stream --filter=@nessie/api --concurrency=1`.
 This covers route registration, PostgreSQL replay/live delivery and access

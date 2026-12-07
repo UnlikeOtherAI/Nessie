@@ -43,7 +43,7 @@
         "Otvorite <strong>Vaše postavke</strong> → <strong>Obavijesti</strong>. Iste su kontrole dostupne i u odjeljku <strong>Profil</strong>. Promjene se spremaju čim ih napravite."
       ],
       "items": [
-        "U odjeljku <strong>Push</strong> pomoću opcije <strong>Push omogućen</strong> upravljajte dostavom. U odjeljku <strong>Obavijesti me o</strong> odaberite vrste koje želite, primjerice <strong>Poruke kanala</strong> ili <strong>Spominjanja</strong>. Isključite <strong>Prikaži tekst poruke</strong> da biste uklonili tekst poruke iz push obavijesti.",
+        "U odjeljku <strong>Push</strong> pomoću opcije <strong>Push omogućen</strong> upravljajte dostavom. U odjeljku <strong>Obavijesti me o</strong> odaberite vrste koje želite, primjerice <strong>Poruke kanala</strong> ili <strong>Spominjanja</strong>. Isključite <strong>Prikaži tekst poruke</strong> da biste uklonili tekst poruke iz push obavijesti. U obavijestima o izravnim porukama naziv razgovora prikazuje se samo ako se razlikuje od imena pošiljatelja.",
         "Uključite <strong>Tihe sate</strong> i odaberite <strong>Početak</strong>, <strong>Završetak</strong> i <strong>Vremensku zonu</strong> da biste prema rasporedu utišali dostavu.",
         "Za pauzu na svim svojim uređajima Nessie upotrijebite <strong>Način fokusiranja</strong> → <strong>Pauziraj ometanja</strong>. Time se pauziraju push obavijesti, značke aplikacije i isticanje nepročitanog dok to ne isključite.",
         "U podržanom pregledniku uključite <strong>Obavijesti preglednika</strong> i dopustite obavijesti kada ih preglednik zatraži. Ako ste ih ranije blokirali, promijenite dozvolu u postavkama preglednika."

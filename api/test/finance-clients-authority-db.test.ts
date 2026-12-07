@@ -144,7 +144,7 @@ dbTest('expired, withdrawn or differently bound custody cannot use a later healt
   }
 })
 
-dbTest('ordinary unbound mode consumes live local organisation and team membership plus pilot', async t => {
+dbTest('ordinary unbound mode consumes live local organisation and team membership and reserves namespace changes for operators', async t => {
   const f = await createFinanceClientFixture()
   const user = await f.prisma.user.create({ data: { superAdmin: true } })
   const org = await f.prisma.organization.create({ data: {} })
@@ -166,9 +166,9 @@ dbTest('ordinary unbound mode consumes live local organisation and team membersh
     expectedNamespaceId: capability.binding.namespaceId })
   assert.ok(namespace.namespaceId)
   await f.prisma.user.update({ where: { id: user.id }, data: { superAdmin: false } })
-  await assert.rejects(requireFinanceHumanAccess(f.prisma, actor, financeClientAuthorityFailure),
-    { code: 'FINANCE_CLIENT_PILOT_DENIED' })
-  await f.prisma.user.update({ where: { id: user.id }, data: { superAdmin: true } })
+  await requireFinanceHumanAccess(f.prisma, actor, financeClientAuthorityFailure)
+  await assert.rejects(f.service.transitionNamespace(actor, { endpoint: 'https://api.deepcrm.live/mcp',
+    expectedNamespaceId: namespace.namespaceId }), { code: 'FINANCE_CLIENT_OPERATOR_REQUIRED' })
   await f.prisma.organizationMember.update({ where: { organizationId_userId: {
     organizationId: org.id, userId: user.id } }, data: { deactivatedAt: new Date() } })
   await assert.rejects(requireFinanceHumanAccess(f.prisma, actor, financeClientAuthorityFailure),

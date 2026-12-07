@@ -4,7 +4,7 @@ import { FinanceLedgerActivityModeSchema } from '@nessie/schemas/finance-general
 /** Every live Finance screen a person can stand on, including its tab and detail variants. */
 export const FINANCE_HELP_PAGES = [
   'home', 'accounts', 'accountLedger', 'transactions', 'transaction', 'receipts', 'receipt',
-  'suppliers', 'supplier', 'supplierBill', 'reconciliation', 'statementImport', 'statementLine', 'statement',
+  'suppliers', 'supplier', 'unpaidBills', 'supplierBill', 'reconciliation', 'statementImport', 'statementLine', 'statement',
   'schedules', 'schedule', 'templates', 'template', 'reports', 'preferences', 'clients', 'client',
   'drafts', 'draft', 'issuer', 'invoices', 'invoice', 'invoicePreparations', 'invoicePreparation',
   'credits', 'credit', 'creditPreparations', 'creditPreparation', 'settlements', 'settlement',
@@ -41,6 +41,7 @@ const cashPage = (segments: string[], query: URLSearchParams): FinanceHelpPageId
     if (record === 'import') return 'statementImport'
     return query.get('tab') === 'statements' ? 'statement' : 'statementLine'
   }
+  if (area.data === 'suppliers' && record === 'bills') return 'unpaidBills'
   if (area.data === 'suppliers' && query.has('bill')) return 'supplierBill'
   return pages.record ?? pages.list
 }
@@ -86,8 +87,12 @@ export const financeHelpPage = (pathname: string, search = ''): FinanceHelpPageI
   if (root !== 'finance' || (live !== undefined && live !== 'live')) return 'unknown'
   if (!section) return 'home'
   const query = new URLSearchParams(search)
-  if (section === 'cash') return cashPage(rest, query)
+  if (section === 'cash') return cashPage(rest.at(-2) === 'edit' ? rest.slice(0, -2) : rest, query)
   if (section === 'general-ledger') return !rest.length && query.get('proposal') ? 'ledgerProposal' : ledgerPage(rest)
+  if (section === 'invoices' && !rest.length) {
+    if (query.get('tab') === 'drafts') return 'drafts'
+    if (query.get('tab') === 'prepared') return 'invoicePreparations'
+  }
   if (section === 'invoices') return documentPage('invoice', rest)
   if (section === 'credits') return documentPage('credit', rest)
   if (section === 'clients') return rest.length === 0 ? 'clients' : rest.length === 5 ? 'client' : 'unknown'

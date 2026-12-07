@@ -121,6 +121,32 @@ test('previews a protected reply only when its requester still has access', asyn
   assert.equal(apnsPayloads[0]?.body, 'The private source says the answer is 42.')
 })
 
+for (const sender of ['agent', 'person'] as const) {
+  test(`a direct message shows a matching ${sender} name once`, async () => {
+    const name = sender === 'agent' ? 'Sales Director' : 'Ada'
+    const { apnsPayloads, senders } = recordingSenders()
+    const prisma = makeFakePrisma({
+      channel: { label: name, type: 'dm' },
+      members: [member('u2')],
+      users: [{ id: 'u2', preferences: null }, { id: 'author-1', preferences: null, displayName: name }],
+      message: {
+        agent: sender === 'agent' ? { name } : null,
+        agentId: sender === 'agent' ? 'agent-1' : null,
+        user: sender === 'person' ? { id: 'author-1', displayName: name } : null,
+        content: 'Your review is ready.',
+        basisScopes: [],
+      },
+      creds: [apnsCred()], secrets: [apnsSecret()], deleted: [],
+      tokens: [{ id: 't2', userId: 'u2', token: 'tok-u2', platform: 'ios' }],
+    })
+    await handlePushDispatch({ prisma, encryptionKeyRing: ENCRYPTION_KEY_RING, senders }, payload())
+    assert.equal(apnsPayloads.length, 1)
+    assert.equal(apnsPayloads[0]?.title, name)
+    assert.equal(apnsPayloads[0]?.subtitle, undefined)
+    assert.equal(apnsPayloads[0]?.body, 'Your review is ready.')
+  })
+}
+
 test('a direct message is named without a channel mark and previews words, not Markdown', async () => {
   const state: FakeState = {
     message: { content: 'Created the test person **"Nessie agent check"**. Record id: `f7c7`',
