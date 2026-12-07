@@ -6,7 +6,8 @@ import { PAYROLL_PRECISION, PayrollCurrencySchema } from '@nessie/schemas/financ
 import { FinanceNativeAccessError } from '../finance-native-access.js'
 import { decimalUnits, formatFinanceUnits } from '../finance-money/exact.js'
 import { readPayslip, recheckPayrollLimit } from '../finance-payroll/read.js'
-import { missing, periodRecord, readablePayslip } from '../finance-payroll/records.js'
+import { readablePayslip } from '../finance-payroll/payslip-view.js'
+import { missing, periodRecord } from '../finance-payroll/records.js'
 import { approvalLimits } from '../payroll-setup/approvals.js'
 import type { AddMember } from './spool.js'
 
@@ -40,12 +41,11 @@ export async function stagePayrollPapers(db: PrismaClient, actor: AuthorizedActi
     const scale = PAYROLL_PRECISION[PayrollCurrencySchema.parse(run.currency)]
     for (const { id } of run.entries) {
       const slip = await readPayslip(db, actor, id, true)
-      if (limit !== null) slip.period.reason = null
       employees.add(slip.entry.employeeId)
       payments.push({ employeeNumber: slip.employeeNumber, entryId: id, gross: slip.entry.gross,
         net: slip.entry.net, employerLiability: slip.entry.employerLiability,
         sourceReference: slip.entry.sourceReference })
-      await write(path + 'payslips/' + id + '.txt', readablePayslip(slip))
+      await write(path + 'payslips/' + id + '.txt', readablePayslip(slip.view))
       for (const line of slip.entry.lines) {
         const key = JSON.stringify([line.kind, line.label])
         const total = totals.get(key) ?? { kind: line.kind, label: line.label, units: 0n }
