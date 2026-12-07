@@ -258,6 +258,7 @@ export type ListSpacesInput = {
   limit?: number
   organizationId: string
   projectId?: string
+  teamId?: string
   // When set (and not a bypass viewer), results are filtered to spaces the
   // viewer is allowed to read.
   viewer?: SpaceViewer

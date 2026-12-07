@@ -166,9 +166,13 @@ export const resolveApprovalRequest = async (
     return { error: 'FINANCE_REVIEW_REQUIRED' as const, approval: mapApprovalRequest(approval) }
   // A message to customers, one or a batch, is sent on a person's own press, never a paired program's.
   if (resolution === 'approved'
-    && (approval.toolName?.startsWith('adgoes_') || approval.toolName === 'clients_reply' || approval.action === APPROVAL_ACTIONS.clientsBatchSend
-      || approval.action === APPROVAL_ACTIONS.clientsRecordApply)
+    && (approval.toolName?.startsWith('adgoes_') || approval.toolName === 'clients_reply' || approval.action === APPROVAL_ACTIONS.clientsBatchSend)
     && (actorContext.actor.actorType !== 'user' || actorContext.actionContext.agentCredentialId)) {
+    return { error: 'APPROVER_REQUIRED' as const, approval: mapApprovalRequest(withTicketPublicationStatus(approval)) }
+  }
+  if (approval.action === APPROVAL_ACTIONS.clientsRecordApply
+    && (actorContext.actor.actorType !== 'user' || actorContext.actionContext.agentCredentialId
+      || actorContext.actionContext.machinePurpose)) {
     return { error: 'APPROVER_REQUIRED' as const, approval: mapApprovalRequest(withTicketPublicationStatus(approval)) }
   }
 
