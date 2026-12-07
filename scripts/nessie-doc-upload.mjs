@@ -196,7 +196,7 @@ const update = async (request, paths, values) => {
   const target = values['package-path']
   const source = await openSource(paths[0])
   const path = pagePath(pageId)
-  const page = await request('GET', path)
+  const page = await request('GET', target === undefined ? `${path}/head` : path)
   if (page.publishedReadOnly) throw new Error('Your session can view the published version only.')
   const baseVersion = versionIdOf(page, pageId)
   if (!Number.isSafeInteger(page.revision) || page.revision < 0) {

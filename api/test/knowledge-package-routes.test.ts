@@ -65,6 +65,11 @@ dbTest('package routes preserve read/write access, private conversations and por
     assert.equal(created.statusCode, 201, created.body)
     const page = (created.json() as { data: KnowledgePageRecord }).data
     const base = `/api/knowledge-base/pages/${page.id}/package`
+    const headUrl = `/api/knowledge-base/pages/${page.id}/head`
+    const head = await fixture.request('reader', { method: 'GET', url: headUrl })
+    assert.deepEqual(head.json().data, { id: page.id, kind: 'package', revision: page.revision,
+      publishedReadOnly: false, latestVersion: { id: page.latestVersion!.id } })
+    assert.equal((await fixture.request('outsider', { method: 'GET', url: headUrl })).statusCode, 403)
     const delta = { revision: page.revision, operations: [{ type: 'set_mode', mode: 'line' }] }
     assert.equal((await fixture.request('reader', {
       method: 'PATCH', url: base, payload: delta,
