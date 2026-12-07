@@ -38,5 +38,6 @@
   "loading": "Načítání záznamů…",
   "error": "Změnu se nepodařilo potvrdit. Před dalším pokusem zkontrolujte aktuální záznamy.",
   "refresh": "Zkontrolovat záznamy",
-  "import": "Importovat hodiny"
+  "import": "Importovat hodiny",
+  "departmentChange": "Tyto hodiny patří jinému oddělení než mzdová položka. Zkontrolujte datum přeřazení v údajích o smlouvě a použijte pro každé oddělení samostatné mzdové období."
 }

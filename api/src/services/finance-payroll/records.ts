@@ -8,7 +8,7 @@ import { PayrollCurrencySchema, PAYROLL_PRECISION, type PayrollCurrency, Payroll
 import { decimalUnits, formatFinanceUnits } from '../finance-money/exact.js'
 
 export class PayrollError extends Error {
-  constructor(readonly reason: 'not_found' | 'invalid' | 'conflict' | 'integrity' | 'second_approver') { super(reason) }
+  constructor(readonly reason: 'not_found' | 'invalid' | 'conflict' | 'integrity' | 'second_approver' | 'time_department_change') { super(reason) }
 }
 export const missing = (): never => { throw new PayrollError('not_found') }
 export const conflict = (): never => { throw new PayrollError('conflict') }
