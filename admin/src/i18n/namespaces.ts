@@ -21,7 +21,7 @@ export const translationNamespaces = [
   'outreachTemplates',
   'dev', 'finance', 'financeHelp', 'payrollImport', 'tables', 'tablesGrid', 'tablesQuery', 'tablesTransfer',
   'teamCalendar', 'payrollPolicy',
-  'financePayroll', 'financeNativeIssuer', 'financeNativeDocuments', 'financeNativeActions', 'financeNativeSettlements', 'financeNativeSummary', 'financeNativeDelivery',
+  'payrollTime', 'financePayroll', 'financeNativeIssuer', 'financeNativeDocuments', 'financeNativeActions', 'financeNativeSettlements', 'financeNativeSummary', 'financeNativeDelivery',
 ] as const
 
 export type TranslationNamespace = (typeof translationNamespaces)[number]
