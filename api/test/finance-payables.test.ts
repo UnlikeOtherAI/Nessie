@@ -183,6 +183,7 @@ dbTest('supplier payments preserve the quoted cash effect and settle only once',
   const settled = settledPage.selectedBill!
   assert.equal(settled.due.amount, '5.15')
   assert.deepEqual(settledPage.balances, [{ currency: 'GBP', amount: '5.15' }, { currency: 'KWD', amount: '1.000' }])
+  assert.deepEqual((await readUnpaidBills(db, actor, { page: 1 })).balances, settledPage.balances)
   const item = settled.adjustments.find(row => row.kind === 'payment')!
   assert.ok(item.entryId)
   assert.deepEqual(item.operation, { key, actorId: user.id })
@@ -283,17 +284,30 @@ dbTest('voided supplier bills preserve originals and report exact balances at ea
 })
 
 dbTest('unpaid bills filter by inclusive due date before paging and total the current balance per currency', async t => {
-  const { db, actor, book, cash, billId, supplierId, write, bill } = await paidLedger(t)
-  const other = (await cash({ action: 'supplier', name: 'Ink shop', reference: 'INK' })).resultId
-  const issue = { ...bill, supplierId: other, sourceReceiptId: undefined }
-  const voided = (await write({ ...issue, reference: 'Cancelled' })).resultId
-  await write({ action: 'voidBill', billId: voided, expectedRevision: 1, date, reference: 'Duplicate' })
-  const settled = (await write({ ...issue, reference: 'Settled' })).resultId
-  await write({ action: 'credit', billId: settled, expectedRevision: 1, date, amount: '10.50', reference: 'Returned' })
-  await db.financePayableBill.createMany({ data: Array.from({ length: 25 }, (_, index) => ({
-    bookId: book.id, supplierId: other, reference: 'Later ' + index, issuedOn: new Date(date),
-    dueOn: new Date('2026-02-03'), currency: 'KWD', amount: '1.001',
-  })) })
+  const { db, actor, scope } = await cashBook(t, ['view'])
+  const { id: bookId } = await db.financeCashBook.create({ data: scope })
+  const supplierId = randomUUID(), other = randomUUID()
+  await db.financeCashSupplier.createMany({ data: [
+    { bookId, id: supplierId, name: 'Paper shop', reference: 'SUP-5' },
+    { bookId, id: other, name: 'Ink shop', reference: 'INK' },
+  ] })
+  const issuedOn = new Date(date), dueOn = new Date('2026-02-02')
+  const base = { bookId, issuedOn, dueOn, amount: '10.50', currency: 'GBP', supplierId }
+  const billId = randomUUID(), voided = randomUUID(), settled = randomUUID()
+  await db.financePayableBill.createMany({ data: [
+    { ...base, id: billId, reference: 'Partial', revision: 2 },
+    { ...base, reference: 'Dinar bill', amount: '1', currency: 'KWD' },
+    { ...base, id: voided, reference: 'Cancelled', revision: 2 },
+    { ...base, id: settled, reference: 'Settled', revision: 2 },
+    ...Array.from({ length: 25 }, (_, index) => ({ ...base, supplierId: other, reference: 'Later ' + index,
+      dueOn: new Date('2026-02-03'), currency: 'KWD', amount: '1.001' })),
+  ] })
+  const adjustment = { bookId, recordedOn: new Date('2026-02-10'), revision: 2 }
+  await db.financePayableAdjustment.createMany({ data: [
+    { ...adjustment, billId, kind: 'credit', amount: '5.35', reference: 'Credit' },
+    { ...adjustment, billId: settled, kind: 'credit', amount: '10.50', reference: 'Full credit' },
+    { ...adjustment, billId: voided, kind: 'void', amount: '10.50', reference: 'Duplicate' },
+  ] })
   const first = await readUnpaidBills(db, actor, { page: 1 })
   assert.equal(first.count, 27)
   assert.equal(first.bills.length, 25)
