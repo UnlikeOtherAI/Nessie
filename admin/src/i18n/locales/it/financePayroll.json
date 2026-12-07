@@ -27,7 +27,7 @@
   "needsTerms": "Aggiungi le condizioni contrattuali con la data di decorrenza.",
   "noPeople": "Nessuna persona a libro paga.",
   "noMatches": "Nessuna matricola corrispondente.",
-  "noAttention": "Nessuna attività in sospeso.",
+  "noAttention": "Nessuna elaborazione delle paghe o condizione di impiego richiede attenzione.",
   "period": "Periodo di paga",
   "periodColumn": "Periodo",
   "paydayColumn": "Giorno di paga",
@@ -150,7 +150,7 @@
     "waitApprove": "Una persona autorizzata ad approvare le paghe deve verificare le voci rimanenti.",
     "finish": "Chiudi l’elaborazione approvata per emettere i cedolini.",
     "waitFinish": "Un responsabile delle paghe deve chiudere questa elaborazione approvata ed emettere i cedolini.",
-    "finished": "L’elaborazione è chiusa. Apri la voce di una persona per vedere il suo cedolino.",
+    "finished": "I cedolini sono stati emessi. Apri la voce di una persona per vedere il suo cedolino oppure Pagamenti per consultare i pagamenti registrati.",
     "futureSettings": "Per le elaborazioni future puoi modificare il requisito della seconda approvazione nelle impostazioni paghe. Questa elaborazione richiede ancora l’approvazione di un’altra persona.",
     "settings": "Impostazioni paghe"
   },

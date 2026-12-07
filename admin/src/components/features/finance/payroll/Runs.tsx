@@ -14,7 +14,8 @@ import { PayrollTimeDoorway } from '../payroll-time/PayrollTimePage'
 import { RunGuidance } from './RunGuidance'
 import { ParticipationForm, ParticipationHistory, type ParticipationChoice } from './RunParticipation'
 import { RunDifferences } from './RunDifferences'
-import { RunPayments } from './RunPayments'
+import { StaffPayrollDetails } from './StaffPayrollDetails'
+import { RunPaymentHistory, RunPayments, RunPaymentSummary } from './RunPayments'
 import { PayrollWorkingPapers } from './WorkingPapers'
 import { RunTotals } from './RunTotals'
 import { CommandForm, CurrencyField, EmployerDoorway, EmployerField, Field,
@@ -64,6 +65,10 @@ export function PayrollRuns({ session, adding }: { session: PayrollSession; addi
     ...periods.flatMap(p => p.attention ? [{ title: [periodName(p), !singleEmployer && employers.find(e => e.id === p.employerId)?.legalName]
         .filter(Boolean).join(' · '),
       status: t(p.attention === 'approve' ? 'attentionApprove' : 'attentionFinish'), path: runPath(p.id) }] : []),
+    ...(session.home.deferredPeople ?? []).map(p => ({
+      title: [p.payslipName, t('personNumber', { number: p.employeeNumber }), date(p.startOn) + ' – ' + date(p.endOn)].filter(Boolean).join(' · '),
+      status: t('payLater'), path: runPath(p.periodId) + '/people/' + encodeURIComponent(p.employeeId),
+    })),
     ...missing.map(p => ({ title: t('personNumber', { number: p.employeeNumber }),
       status: t('needsTerms'), path: personPath(p.id) })),
   ]
@@ -82,12 +87,13 @@ export function PayrollRuns({ session, adding }: { session: PayrollSession; addi
     <PayrollTimeDoorway />
     <TabBar ariaLabel={t('payroll')} items={tabs.map(value => ({ value, label: t(value),
       count: value === 'attention' && attention.length ? attention.length : undefined }))} value={tab} onChange={select} />
-    {tab === 'attention' ? <DataTable viewportClassName="finance-table" label={t('attention')} expandable={false}
+    {tab === 'attention' ? <><DataTable viewportClassName="finance-table" label={t('attention')} expandable={false}
       stackBelowSm rows={attention} rowKey={item => item.path} rowActionLabel={item => item.title + ' · ' + item.status}
       onRowClick={item => { if (session.canUse()) void open(item.path) }} columns={[
         { key: 'item', header: t('attention'), render: item => item.title },
         { key: 'needed', header: t('status'), render: item => item.status },
       ]} empty={<p>{t('noAttention')}</p>} />
+      <StaffPayrollDetails session={session} embedded /></>
       : <DataTable viewportClassName="finance-table" label={t('runs')} expandable={false} stackBelowSm rows={periods} rowKey={p => p.id}
         onRowClick={p => { void open(runPath(p.id)) }} columns={[
           { key: 'period', header: t('periodColumn'), render: p => <span className="tabular-nums">{periodName(p)}</span> },
@@ -150,6 +156,10 @@ export function RunReview({ session, run, correct }: { session: PayrollSession;
     {run.correctsPeriodId && <div><p>{run.reason}</p><button className="admin-button admin-button-secondary"
       onClick={() => { void open(runPath(run.correctsPeriodId!)) }}>{t('openOriginal')}</button></div>}
     <RunGuidance run={run} commands={allowedCommands} needsPreparation={run.outstandingPeople.length > 0} />
+    {run.status === 'finalized' && tab !== 'payments' && <div className="flex flex-wrap items-center gap-2">
+      <RunPaymentSummary run={run} />
+      <button type="button" className="admin-button admin-button-secondary" onClick={() => select('payments')}>{t('payments')}</button>
+    </div>}
     {run.outstandingPeople.length > 0 && <p role="status">{t('outstanding', { count: run.outstandingPeople.length })}</p>}
     {review && (review.action !== eligible || run.version !== review.version ? <p role="alert">{t('changed')}</p> :
       <CommandForm session={session} submit={t(review.action)} make={() => ({ ...review, periodId: run.id })}
@@ -163,6 +173,7 @@ export function RunReview({ session, run, correct }: { session: PayrollSession;
     {tab === 'changes' && <RunDifferences run={run} />}
     {tab === 'history' && <>
       <ParticipationHistory run={run} />
+      <RunPaymentHistory run={run} />
       {allowedCommands.includes('entry') ? <><PayrollImportHistory runId={run.id} /><PayrollImportHistory runId={run.id} hours /></>
         : !run.participationHistory.length && <p>{t('denied')}</p>}
     </>}
