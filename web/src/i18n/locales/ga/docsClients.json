@@ -2,7 +2,8 @@
   "financePayrollSetup": {
     "title": "Fostóirí agus rannóga a shocrú",
     "text": [
-      "Faoi <strong>Riarachán › Airgeadas › Fostóirí agus rannóga</strong>, cuir fostóir leis agus roghnaigh a thír sula gcuireann tú a shonraí dlíthiúla isteach. Faoi <strong>Párolla</strong>, socraigh an dáta éifeachta agus cinntigh an gá do dhuine eile ceadú a thabhairt. Cuir na rannóga agus a gcóid chostais leis."
+      "Faoi <strong>Riarachán › Airgeadas › Fostóirí agus rannóga</strong>, cuir fostóir leis agus roghnaigh a thír sula gcuireann tú a shonraí dlíthiúla isteach. Faoi <strong>Párolla</strong>, socraigh an dáta éifeachta agus cinntigh an gá do dhuine eile ceadú a thabhairt. Cuir na rannóga agus a gcóid chostais leis.",
+      "Faoi Riarachán › Airgeadas › Rochtain, is féidir le riarthóir ardáin ról párolla a thabhairt do bhall foirne. Don té a thugann ceadú, roghnaigh ranna ar leith nó gach roinn. Chun an ról a bhaint, roghnaigh an rogha gan ról agus sábháil an t-athrú."
     ]
   },
   "financePayrollTime": {

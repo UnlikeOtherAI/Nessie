@@ -2,7 +2,8 @@
   "financePayrollSetup": {
     "title": "Postavljanje poslodavaca i odjela",
     "text": [
-      "U izborniku <strong>Admin › Finance › Poslodavci i odjeli</strong> dodajte poslodavca i odaberite njegovu državu prije unošenja pravnih podataka. U modulu <strong>Obrčun plata</strong> postavite datum važenja i navedite je li potrebna odobrenja drugog lica. Dodajte odjele i njihove šifre troškova."
+      "U izborniku <strong>Admin › Finance › Poslodavci i odjeli</strong> dodajte poslodavca i odaberite njegovu državu prije unošenja pravnih podataka. U modulu <strong>Obrčun plata</strong> postavite datum važenja i navedite je li potrebna odobrenja drugog lica. Dodajte odjele i njihove šifre troškova.",
+      "U odjeljku Administracija › Finansije › Pristup administrator platforme može članu tima dodijeliti ulogu za obračun plata. Za osobu koja odobrava odaberite pojedine ili sve odjele. Za uklanjanje uloge odaberite opciju bez uloge i sačuvajte promjenu."
     ]
   },
   "financePayrollTime": {
