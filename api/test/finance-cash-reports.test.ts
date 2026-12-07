@@ -111,7 +111,8 @@ async function cashReportWorld(t: test.TestContext) {
   t.after(() => app.close())
   const stored = await createReceiptFiles(db)
   t.after(stored.close)
-  const deps = { prisma: db, fileService: stored.files, requireActorContext: () => requestActor, requireUserActor: () => true,
+  const deps = { prisma: db, fileService: stored.files,
+    requireActorContext: () => requestActor, requireUserActor: () => true,
     allowedCorsOrigins: new Set(['https://nessie.test']), config: { mode: 'local' },
     parseHeaderValue: (value: unknown) => typeof value === 'string' ? value : null,
     isJsonContentType: () => true } as unknown as RouteDeps
@@ -459,8 +460,11 @@ test('a filing acknowledgement belongs to its selected month and keeps its sourc
   const original = Buffer.from('\ufeff<?xml version="1.0"?>\r\n<Receipt>Übermittlung</Receipt>\r\n')
   const { attachment } = await files.store({ organizationId: scope.organizationId, uploaderId: user.id,
     attribution: { ...scope, userId: user.id, actorId: user.id, actorType: 'user' },
-    scope: { teamId: scope.teamId }, filename: 'submission.xml', mime: 'text/xml', body: Readable.from([original]),
-    onStored: async (tx, file) => { await tx.attachment.update({ where: { id: file.id }, data: { taskId: ticket.id } }) } })
+    scope: { teamId: scope.teamId }, filename: 'submission.xml', mime: 'text/xml',
+    body: Readable.from([original]),
+    onStored: async (tx, file) => {
+      await tx.attachment.update({ where: { id: file.id }, data: { taskId: ticket.id } })
+    } })
   const path = 'originals/period/' + attachment.id + '.xml'
   const link = () => app.inject({ method: 'POST', url: basePath + '/month-end/2024-02/evidence',
     headers: { origin: 'https://nessie.test', 'content-type': 'application/json' },
