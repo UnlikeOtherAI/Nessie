@@ -299,7 +299,8 @@
     "test:finance-native-transport": "node --test --test-concurrency=1 --import tsx \"test/finance-native-transport*.test.ts\"",
     "test:finance-native-commit-fences": "node --test --test-concurrency=1 --import tsx \"test/finance-native-commit-fence*-db.test.ts\"",
     "test:finance-native-agent": "node --test --test-concurrency=1 --import tsx \"test/finance-native-agent-db.test.ts\"",
-    "test:finance-native-setup": "node --test --test-concurrency=1 --import tsx test/finance-native-core.test.ts test/finance-native-core-db.test.ts test/finance-native-core-setup-db.test.ts"
+    "test:finance-native-setup": "node --test --test-concurrency=1 --import tsx test/finance-native-core.test.ts test/finance-native-core-db.test.ts test/finance-native-core-setup-db.test.ts",
+    "test:finance-employee": "node --import tsx --test test/finance-employee.test.ts"
   },
   "dependencies": {
     "@aws-sdk/client-sns": "^3.1184.0",

@@ -46,6 +46,7 @@
     "title": "Kulukviitungi lisamine ja kandmine",
     "steps": [
       "Filtreeri kviitungeid oleku järgi. Tehingute loendi värskendamiseks rakenda kuupäevavahemik.",
+      "Avage rahanduse jaotises oma palk ja kulud, lisage kviitung, märkige maksja ning saatke see raamatupidamisse. Siin näete kviitungi olekut. Raamatupidaja saab kontrollimist ootava kviitungi kinnitada või põhjendusega tagastada. Väljastatud palgalehe allalaadimiseks avage palgalehed ja kinnitage oma isik.",
       "Avage <strong>Rahandus</strong> › <strong>Kviitungid</strong>. Vajadusel lisage tarnija, seejärel valige <strong>Lisa kviitung</strong> ja lisage originaal PDF-, JPEG- või PNG-failina, kuni 10 MiB. Sisestage kviitungil näidatud summa ja valuuta. Soovitust saab küsida ka kviitungi lisamisel. Kviitungist saab ka telefoniga pilti teha. Enne salvestamist kontrollige eelvaates, kas kuupäev ja kogusumma on loetavad. Laske lugeda kaupmehe nime, kuupäeva, valuutat, kogusummat ja märgitud käibemaksu. Kontrollige enne salvestamist andmeid ja sisestage puuduvad väärtused käsitsi.",
       "Avage salvestatud kviitung ja valige <strong>Kanna kulu</strong>. Valige kviitungi valuutas aktiivne konto ja sisestage tegelik makse kuupäev. Originaali saate kviitungilt alla laadida.",
       "Kantud kviitungi parandamiseks eemaldage esmalt selle tehingu pangaväljavõtte seos. Avage kviitung, valige <strong>Tühista kviitung</strong> ja märkige põhjus ning parandamise kuupäev. Algne kviitung ja parandus jäävad jaotisse <strong>Kviitungite ajalugu</strong>.",

@@ -1,6 +1,10 @@
 import type { Surface } from './page-types'
 
 export const financeSurfaces: Surface[] = [
+  { depth: 1, pattern: /^\/finance\/live\/me$/, root: '/finance', section: 'finance', type: 'detail',
+    intent: { state: ['tab', 'page'] }, parent: 'origin', parentOf: () => ({ label: 'Back to Finance', pathname: '/finance' }) },
+  { depth: 2, pattern: /^\/finance\/live\/me\/receipts\/([^/]+)$/, root: '/finance', section: 'finance', type: 'detail',
+    parent: 'origin', parentOf: () => ({ label: 'Back', pathname: '/finance/live/me' }), identityOf: m => 'employee-receipt:' + m[1] },
   { contextualList: true, depth: 0, pattern: /^\/finance$/, root: '/finance', section: 'finance', type: 'root' },
   { depth: 0, fillsViewport: true, pattern: /^\/finance\/live$/, root: '/finance', section: 'finance', type: 'root' },
   { depth: 1, fillsViewport: true, pattern: /^\/finance\/live\/month-end$/, root: '/finance', section: 'finance', type: 'detail',
@@ -40,7 +44,7 @@ export const financeSurfaces: Surface[] = [
   { depth: 1, fillsViewport: true, pattern: /^\/finance\/live\/cash\/([^/]+)$/, root: '/finance', section: 'finance', type: 'detail',
     intent: { state: ['page', 'search', 'since', 'until', 'account', 'schedule', 'tab', 'statement', 'rateFrom', 'rateTo', 'rateDate',
       'ratePage', 'categoryId', 'tagId', 'view', 'from', 'bookId', 'throughSequence', 'mode', 'activityPage', 'flow', 'currency',
-      'sourceCurrency', 'proposal', 'status', 'key'] },
+      'sourceCurrency', 'proposal', 'status', 'key', 'submission'] },
     parent: 'origin',
     parentOf: () => ({ label: 'Back to Finance', pathname: '/finance' }), identityOf: m => 'finance-cash:' + m[1] },
   { depth: 2, fillsViewport: true, pattern: /^\/finance\/live\/cash\/([^/]+)\/([^/]+)$/,
@@ -64,7 +68,7 @@ export const financeSurfaces: Surface[] = [
     root: '/finance', section: 'finance', type: 'detail', intent: { state: ['client', 'throughSequence', 'knownThrough', 'effectiveThrough', 'proposal'] }, parent: 'origin',
     parentOf: match => ({ label: 'Back', pathname: '/finance/live/' + match[1] }),
     identityOf: match => 'finance-native:' + match[1] + ':' + match[2] },
-  { depth: 1, pattern: /^\/finance\/live(?:\/(?!cash\/[^/]+(?:\/[^/]+)?(?:\/edit\/[^/]+)?$)(?!general-ledger(?:$|\/[^/]+$|\/(?:accounts|journals)\/[^/]+$))(?!issuer$|month-end$)(?!(?:invoices|credits|settlements)(?:$|\/[^/]+$))(?!(?:invoices|credits)\/preparations\/[^/]+$)(?!drafts(?:$|\/[^/]+$))(?!clients(?:$|\/[^/]+\/[^/]+\/[^/]+\/[^/]+\/[^/]+$)).*)$/, root: '/finance', section: 'finance', type: 'detail',
+  { depth: 1, pattern: /^\/finance\/live(?:\/(?!me(?:$|\/receipts\/[^/]+$))(?!cash\/[^/]+(?:\/[^/]+)?(?:\/edit\/[^/]+)?$)(?!general-ledger(?:$|\/[^/]+$|\/(?:accounts|journals)\/[^/]+$))(?!issuer$|month-end$)(?!(?:invoices|credits|settlements)(?:$|\/[^/]+$))(?!(?:invoices|credits)\/preparations\/[^/]+$)(?!drafts(?:$|\/[^/]+$))(?!clients(?:$|\/[^/]+\/[^/]+\/[^/]+\/[^/]+\/[^/]+$)).*)$/, root: '/finance', section: 'finance', type: 'detail',
     parent: 'origin', parentOf: () => ({ label: 'Back to Finance', pathname: '/finance' }) },
   { depth: 1, pattern: /^\/finance\/(?!live$)([^/]+)$/, root: '/finance', section: 'finance', type: 'detail',
     fillsViewport: true, intent: { state: ['page', 'limit', 'receipt', 'reportSource', 'retailAccount',

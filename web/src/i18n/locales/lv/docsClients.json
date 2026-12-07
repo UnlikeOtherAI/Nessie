@@ -46,6 +46,7 @@
     "title": "Ievadīt un reģistrēt izdevumu čeku",
     "steps": [
       "Filtrējiet kvītis pēc statusa. Lai atjauninātu darījumu sarakstu, lietojiet datumu diapazonu.",
+      "Finanšu sadaļā atveriet savu algu un izdevumus, pievienojiet čeku, norādiet maksātāju un nosūtiet čeku grāmatvedībai. Šeit varat sekot tā statusam. Grāmatvedis pārbaudāmo čeku var pieņemt vai atdot atpakaļ, norādot iemeslu. Lai lejupielādētu izsniegto algas lapiņu, atveriet algas lapiņas un apstipriniet savu identitāti.",
       "Atveriet <strong>Finanses</strong> › <strong>Čeki</strong>. Vajadzības gadījumā pievienojiet piegādātāju, pēc tam izvēlieties <strong>Pievienot čeku</strong> un pievienojiet oriģinālo PDF, JPEG vai PNG failu, līdz 10 MiB. Ievadiet čekā norādīto summu un valūtu. Ieteikumu varat pieprasīt arī čeka pievienošanas laikā. Čeku var arī nofotografēt ar tālruni. Pirms saglabāšanas priekšskatījumā pārbaudiet, vai datums un kopsumma ir salasāmi. Varat nolasīt tirgotāju, datumu, valūtu, kopsummu un norādīto PVN. Pirms saglabāšanas pārbaudiet datus un trūkstošos ievadiet manuāli.",
       "Atveriet saglabāto čeku un izvēlieties <strong>Reģistrēt izdevumu</strong>. Izvēlieties aktīvo kontu čeka valūtā un ievadiet faktisko maksājuma datumu. Oriģinālu varat lejupielādēt no čeka.",
       "Lai labotu reģistrētu čeku, vispirms noņemiet bankas izraksta sasaisti no tā darījuma. Atveriet čeku, izvēlieties <strong>Anulēt čeku</strong> un norādiet iemeslu un labojuma datumu. Oriģināls un labojums paliek <strong>Čeku vēsturē</strong>.",

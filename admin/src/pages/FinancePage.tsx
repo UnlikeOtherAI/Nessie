@@ -1,3 +1,4 @@
+import { EmployeeFinancePage } from '../components/features/finance/employee/EmployeeFinancePage'
 import { FinanceSettingsRedirect } from '../navigation/FinanceSettingsRedirect'
 import { z } from 'zod'
 import { FinanceCashAreaSchema } from '@nessie/schemas/finance-cash'
@@ -99,10 +100,15 @@ const FinancePageContent = () => {
 }
 
 export const FinancePage = () => {
-  const { pathname } = useLocation()
+  const { pathname, search } = useLocation()
+  const employeeScope = useFinanceClientAdmission()
   const { t: summary } = useTranslation('financeNativeSummary')
   const open = useOpenRoute()
   const live = pathname === '/finance' || pathname === '/finance/live' || pathname.startsWith('/finance/live/')
+  if (pathname === '/finance/live/me' || pathname.startsWith('/finance/live/me/receipts/'))
+    return <EmployeeFinancePage key={employeeScope.identity + pathname} />
+  if (pathname === '/finance/live/cash/receipts' && new URLSearchParams(search).get('tab') === 'review')
+    return <EmployeeFinancePage key={employeeScope.identity + search} staff />
   return live ? <ConnectedFinanceNativeProvider>
     <FinanceLiveHelp><FinancePageContent /></FinanceLiveHelp>
   </ConnectedFinanceNativeProvider> : <div className="flex h-full min-h-0 flex-col">

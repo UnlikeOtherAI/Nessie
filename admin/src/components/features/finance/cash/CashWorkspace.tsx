@@ -73,6 +73,8 @@ function CashInventory({ area, accountId }: { area: FinanceCashArea; accountId?:
     id: 'bankConnections', label: t('bankSettings.tabs.banks'), priority: 82,
     onSelect: () => { if (query.canUse()) void open(financeSettingsPath('banks')) },
   })
+  if (area === 'receipts' && data?.write) headerActions.push({ id: 'employee-review', label: t('employee.queue'),
+    priority: 70, onSelect: () => { if (query.canUse()) void open('/finance/live/cash/receipts?tab=review') } })
   if (area === 'transactions' && data && !accountId) headerActions.push({
     id: 'templates', label: cashAreaLabel('templates', t), priority: 80,
     onSelect: () => { if (query.canUse()) void open(cashPagePath('templates')) },

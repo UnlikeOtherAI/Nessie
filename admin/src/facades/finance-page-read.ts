@@ -29,7 +29,7 @@ async function readWithinLease<T>(load: () => Promise<T>): Promise<T> {
  * and a refused renewal, retire it at once.
  */
 export const useFinancePageRead = <T>(key: readonly unknown[], load: () => Promise<T>, enabled: boolean,
-  renewal: 'keep-current' | 'retire' = 'keep-current') => {
+  renewal: 'keep-current' | 'retire' = 'keep-current', audience: 'books' | 'employee' = 'books') => {
   const admission = useFinancePageAdmission()
   const content = useSyncExternalStore(subscribeTeamContent, readTeamContentContext)
   const { covered } = admission
@@ -75,7 +75,7 @@ export const useFinancePageRead = <T>(key: readonly unknown[], load: () => Promi
       window.removeEventListener('focus', retire)
     }
   }, [renewal])
-  const admitted = admission.enabled && enabled && visible && !covered && content.key !== null
+  const admitted = (audience === 'employee' ? admission.employee : admission.enabled) && enabled && visible && !covered && content.key !== null
   const query = useQuery({
     queryKey: financeClientKeys.page(admission.identity, key, boundary, owner, cycle),
     enabled: admitted,
