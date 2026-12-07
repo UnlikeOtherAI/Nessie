@@ -111,7 +111,7 @@ export function EmployeeReceiptForm({ row, canUse, onSaved, draftId }: {
     event.preventDefault()
     void submit(new FormData(event.currentTarget))
   }}>
-    {row ? <p>{row.reason}</p> : <FormField label={t('cash.original')} required error={invalid ? t('cash.receiptFile') : undefined}>
+    {!row && <FormField label={t('cash.original')} required error={invalid ? t('cash.receiptFile') : undefined}>
       <CashReceiptOriginal file={file} invalid={invalid} canUse={canUse} onChange={value => {
         setFile(value); setGeneration(v => v + 1); setScanning(false)
         setValues(old => Object.fromEntries(Object.entries(old).filter(([field]) => edited.current.has(field))))

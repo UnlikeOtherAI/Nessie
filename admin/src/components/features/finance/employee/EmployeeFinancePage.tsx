@@ -3,7 +3,10 @@ import { useLocation, useParams, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { z } from 'zod'
 import type { EmployeeReceiptRow } from '@nessie/schemas/finance-cash'
-import { formatNativeSummaryAmount } from '../../../../facades/finance-native-summary/presentation'
+import { formatFinanceDisplayMoney } from '../../../../facades/finance-display-money'
+import { bankDate } from '../../../../facades/finance-cash/bank-model'
+import { Icon } from '../../../primitives/icons'
+import { Pill, type PillTone } from '../../../primitives/Pill'
 import { cashErrorKey } from '../../../../facades/finance-cash/api'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { useTabParam } from '../../../../navigation/useTabParam'
@@ -26,6 +29,16 @@ import { mePath, ownApi, reviewApi, reviewPath, useEmployeeReceipts, useOwnPaysl
 const tabs = ['receipts', 'payslips', 'time'] as const
 const detailPath = (id: string, staff: boolean) => staff ? reviewPath + '&submission=' + id : mePath + '/receipts/' + id
 
+const receiptTones = { sent: 'info', accepted: 'success', returned: 'warning' } satisfies Record<EmployeeReceiptRow['state'], PillTone>
+
+function ReceiptStatus({ row }: { row: EmployeeReceiptRow }) {
+  const { t } = useTranslation('finance')
+  return <div className="flex min-w-0 max-w-full flex-wrap items-baseline gap-x-2 gap-y-1">
+    <Pill uppercase={false} tone={receiptTones[row.state]}>{t('employee.' + row.state)}</Pill>
+    {row.reason && <span className="min-w-0 [overflow-wrap:anywhere]">{row.reason}</span>}
+  </div>
+}
+
 function EmployeeReceiptDetail({ row, staff, canUse, refresh }: {
   row: EmployeeReceiptRow; staff: boolean; canUse: () => boolean; refresh: () => void
 }) {
@@ -47,17 +60,20 @@ function EmployeeReceiptDetail({ row, staff, canUse, refresh }: {
     finally { setBusy(false) }
   }
   const { label, date, money, paidBy, merchant, vatAmount } = row.facts
-  return <section className="grid max-w-xl justify-items-start gap-3">
-    <p>{t('employee.' + row.state)}{row.reason && ' · ' + row.reason}</p>
+  return <section className="grid min-w-0 max-w-xl justify-items-start gap-3">
+    <ReceiptStatus row={row} />
     <KeyValueList className="w-full min-w-0 [overflow-wrap:anywhere]" items={[
       [t('cash.description'), label], [t('cash.merchant'), merchant],
-      [t('cash.amount'), formatNativeSummaryAmount(money.amount, i18n.language) + ' ' + money.currency],
-      [t('cash.date'), date], [t('cash.vatAmount'), vatAmount], [t('employee.whoPaid'), t(paidBy === 'company' ? 'employee.company' : 'employee.personal')],
+      [t('cash.amount'), formatFinanceDisplayMoney(money, i18n.language, 'symbol')],
+      [t('cash.date'), bankDate(date, i18n.language)],
+      [t('cash.vatAmount'), vatAmount && formatFinanceDisplayMoney({ ...money, amount: vatAmount }, i18n.language, 'symbol')], [t('employee.whoPaid'), t(paidBy === 'company' ? 'employee.company' : 'employee.personal')],
     ].filter(([, value]) => value).map(([name, value]) => ({ label: name, value }))} />
     <button className="admin-button admin-button-secondary h-auto min-h-11 max-w-full whitespace-normal py-2 [overflow-wrap:anywhere]" onClick={() => {
       if (canUse()) void downloadAuthedPath((staff ? reviewApi : ownApi) + '/' + row.id + '/original', row.filename,
         session?.token ?? null).catch(() => setError('unavailable'))
-    }}>{row.filename}</button>
+    }}><Icon name="download" /><span className="grid min-w-0 text-start">
+      <span>{t('cash.download')}</span><span className="font-normal text-[color:var(--tx2)] [overflow-wrap:anywhere]">{row.filename}</span>
+    </span></button>
     {staff && row.state === 'sent' && <div className="flex flex-wrap gap-2">
       <button disabled={busy} className="admin-button admin-button-primary" onClick={() => { void decide() }}>{t('employee.accept')}</button>
       <button disabled={busy} className="admin-button admin-button-secondary" onClick={() => setReturning(true)}>{t('employee.return')}</button>
@@ -114,10 +130,10 @@ export function EmployeeFinancePage({ staff = false }: { staff?: boolean }) {
           <DataTable expandable={false} stackBelowSm rows={query.data.rows} rowKey={row => row.id} label={t('menu.receipts')}
             empty={t('employee.empty')} onRowClick={row => { if (query.canUse()) void open(detailPath(row.id, staff)) }}
             rowActionLabel={row => row.facts.label} columns={[
-              { key: 'what', header: t('cash.description'), render: row => row.facts.label },
-              { key: 'amount', header: t('cash.amount'), render: row => formatNativeSummaryAmount(row.facts.money.amount, i18n.language) + ' ' + row.facts.money.currency },
-              { key: 'date', header: t('cash.date'), render: row => row.facts.date },
-              { key: 'state', header: t('cash.status'), render: row => t('employee.' + row.state) + (row.reason ? ' · ' + row.reason : '') },
+              { key: 'what', header: t('cash.description'), render: row => <span className="[overflow-wrap:anywhere]">{row.facts.label}</span> },
+              { key: 'amount', header: t('cash.amount'), render: row => formatFinanceDisplayMoney(row.facts.money, i18n.language, 'symbol') },
+              { key: 'date', header: t('cash.date'), render: row => bankDate(row.facts.date, i18n.language) },
+              { key: 'state', header: t('cash.status'), render: row => <ReceiptStatus row={row} /> },
             ]} />
         </>}
     </div></PageBody>
