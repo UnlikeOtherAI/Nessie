@@ -47,18 +47,54 @@
       expectedGeneration: selected.generation, deadline: Date.now() + store.MAX_OPERATION_MS })
     return store.pinNavigation(clientId)
   }
+  // Cross-origin <img> responses are opaque: a rate-limit page looks like a
+  // picture to the worker. Persist the response only after the tile decodes it.
+  const pictureCache = 'nessie-public-team-pictures-v1'
+  const pictureLimit = 32
+  const pendingPictures = new Map()
+  const pictureKey = (clientId, url) => JSON.stringify([clientId, url])
+  let pictureWrite = Promise.resolve()
+  self.addEventListener('message', (event) => {
+    if (event.data?.type !== 'nessie.team-picture.loaded' || !event.source?.id) return
+    const url = event.data.url
+    const key = pictureKey(event.source.id, url)
+    const response = pendingPictures.get(key)
+    if (!response) return
+    pendingPictures.delete(key)
+    pictureWrite = pictureWrite.then(async () => {
+      const cache = await caches.open(pictureCache)
+      const keys = await cache.keys()
+      for (const oldest of keys.slice(0, Math.max(0, keys.length + 1 - pictureLimit))) {
+        await cache.delete(oldest)
+      }
+      await cache.put(url, response)
+    }).catch(() => undefined)
+    event.waitUntil(pictureWrite)
+  })
+  const readPicture = async (request, clientId) => {
+    const cached = await caches.match(request.url, { cacheName: pictureCache }).catch(() => undefined)
+    if (cached) return cached
+    const fresh = await fetch(request, { credentials: 'omit' })
+    const key = pictureKey(clientId, request.url)
+    if (pendingPictures.size >= pictureLimit) pendingPictures.delete(pendingPictures.keys().next().value)
+    const copy = fresh.clone()
+    pendingPictures.set(key, copy)
+    setTimeout(() => {
+      if (pendingPictures.get(key) === copy) pendingPictures.delete(key)
+    }, 30_000)
+    return fresh
+  }
   self.addEventListener('fetch', (event) => {
     const request = event.request
     const url = new URL(request.url)
     // Directory pictures are public images with a content version in the URL.
-    // Reuse the webview's disk cache even after the provider's short HTTP TTL.
     // Keep them out of the immutable admin bundle and never send credentials.
     if (request.method === 'GET' && request.destination === 'image' && request.mode === 'no-cors'
       && url.origin !== self.location.origin && /^https?:$/.test(url.protocol)
       && /^\/teams\/[^/]+\/avatar$/.test(url.pathname) && url.searchParams.get('size') === '128'
       && /^[0-9a-f]{64}$/.test(url.searchParams.get('v') ?? '')
       && [...url.searchParams.keys()].every(key => key === 'size' || key === 'v')) {
-      event.respondWith(fetch(request, { cache: 'force-cache', credentials: 'omit' }))
+      event.respondWith(readPicture(request, event.clientId))
       return
     }
     if (request.method !== 'GET' || url.origin !== self.location.origin) return

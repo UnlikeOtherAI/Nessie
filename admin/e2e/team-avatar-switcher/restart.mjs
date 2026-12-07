@@ -4,10 +4,10 @@ import { mkdtemp, readFile, rm } from 'node:fs/promises'
 import { createServer } from 'node:http'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { chromium } from 'playwright-core'
+import { chromium, webkit } from 'playwright-core'
 import { teamDirectoryImageUrl } from '../../src/lib/team-avatar.ts'
 
-// Request interception disables Chromium's disk cache. Serve the worker and
+// Request interception changes the engine's cache behavior. Serve the worker and
 // images over separate HTTP origins, and close the whole process between reads.
 const listen = async (server) => {
   server.listen(0, '127.0.0.1')
@@ -38,7 +38,9 @@ try {
   const origin = await listen(app)
   const directory = await listen(images)
   const launch = async () => {
-    context = await chromium.launchPersistentContext(profile, { executablePath: process.env.CHROMIUM_PATH || undefined })
+    context = process.platform === 'darwin'
+      ? await webkit.launchPersistentContext(profile)
+      : await chromium.launchPersistentContext(profile, { executablePath: process.env.CHROMIUM_PATH || undefined })
     const page = context.pages()[0]
     await page.goto(origin)
     await page.evaluate(async () => {
@@ -53,19 +55,26 @@ try {
     image.src = src
     document.body.append(image)
     await image.decode()
+    navigator.serviceWorker.controller.postMessage({ type: 'nessie.team-picture.loaded', url: image.currentSrc })
     return image.naturalWidth
   }, teamDirectoryImageUrl(`${directory}/teams/team/avatar?size=128&v=${version}`))
 
-  assert.equal(await draw(await launch(), 'first'), 32)
+  const first = await launch()
+  assert.equal(await draw(first, 'first'), 32)
   assert.equal(requests.length, 1)
+  await first.waitForFunction(async () => {
+    const cached = await caches.match(document.images[0].currentSrc, { cacheName: 'nessie-public-team-pictures-v1' })
+    return Boolean(cached)
+  })
   await context.close()
   available = false
   const restarted = await launch()
   assert.equal(await draw(restarted, 'first'), 32)
   assert.equal(requests.length, 1, 'a restart paints the saved icon without contacting the provider')
+  await assert.rejects(draw(restarted, 'updated'), /EncodingError|decode|Loading error/i)
   available = true
   assert.equal(await draw(restarted, 'updated'), 32)
-  assert.equal(requests.length, 2, 'a provider revision fetches the new image')
+  assert.equal(requests.length, 3, 'a provider revision retries a failed image and fetches the replacement')
   console.log('Team icon decoded after process restart with zero image requests. Updated version fetched once.')
 } finally {
   await context?.close()
