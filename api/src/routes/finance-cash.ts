@@ -1,3 +1,5 @@
+import { registerOwnPayrollRoutes } from './finance-own-payroll.js'
+import { registerEmployeeReceiptRoutes } from './finance-employee.js'
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 import { UoaRosterIdentityError, UoaRosterUnavailableError } from '@nessie/team-admin'
@@ -45,6 +47,8 @@ const bookScope = (tenant: { organizationId: string; teamId?: string | null }) =
 export function registerFinanceCashRoutes(app: FastifyInstance, deps: RouteDeps,
   settlement?: () => SettlementProposalPort, lifecycle?: () => DocumentProposalPort, mail?: () => MailProposalPort,
   association?: () => AssociationProposalPort) {
+  registerOwnPayrollRoutes(app, deps)
+  registerEmployeeReceiptRoutes(app, deps)
   registerFinanceReportingRoutes(app, deps)
   registerFinanceCashReportRoutes(app, deps, readCashReportPayables)
   registerFinancePayableRoutes(app, deps)

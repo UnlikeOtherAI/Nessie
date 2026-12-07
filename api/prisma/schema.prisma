@@ -11307,6 +11307,7 @@ model McpOAuthClient {
 // message is a nullable scalar `messageId` set after upload when the message
 // is created; integrity is enforced at the application layer.
 model Attachment {
+  employeeReceiptOriginal FinanceEmployeeReceipt?
   financeCashReceiptOriginal FinanceCashReceipt?
   financeCashStatementOriginal FinanceCashStatement?
   financeRetainedFile FinanceRetainedFile?
@@ -19381,6 +19382,7 @@ model FinanceCashBook {
   templates      FinanceCashTemplate[]
   accounts       FinanceCashAccount[]
   suppliers      FinanceCashSupplier[]
+  employeeReceipts FinanceEmployeeReceipt[]
   receipts       FinanceCashReceipt[]
   operations     FinanceCashMutation[]
   reportingTimezone String @default("UTC") @map("reporting_timezone") @db.VarChar(30)
@@ -19506,7 +19508,48 @@ model FinanceCashSupplier {
   @@map("finance_cash_suppliers")
 }
 
+model FinancePayslipVerification {
+  sessionId String @id @map("session_id")
+  scopeHash String @map("scope_hash") @db.VarChar(64)
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(3)
+
+  @@index([expiresAt])
+  @@map("finance_payslip_verifications")
+}
+
+model FinanceEmployeeReceipt {
+  id String @id @default(uuid()) @db.Uuid
+  bookId String @map("book_id") @db.Uuid
+  book FinanceCashBook @relation(fields: [bookId], references: [id], onDelete: Restrict)
+  uoaSubject String @map("uoa_subject")
+  requestKey String @map("request_key") @db.Uuid
+  requestHash String @map("request_hash") @db.VarChar(64)
+  facts Json
+  state String @default("sent")
+  revision Int @default(1)
+  reason String?
+  reviewerId String? @map("reviewer_id") @db.Uuid
+  reviewedAt DateTime? @map("reviewed_at") @db.Timestamptz(3)
+  submittedAt DateTime @default(now()) @map("submitted_at") @db.Timestamptz(3)
+  filename String
+  mime String
+  originalSha256 String @map("original_sha256") @db.VarChar(64)
+  storedSha256 String @map("stored_sha256") @db.VarChar(71)
+  originalAttachmentId String @unique @map("original_attachment_id") @db.Uuid
+  originalAttachment Attachment @relation(fields: [originalAttachmentId], references: [id], onDelete: Restrict)
+  receiptId String? @map("receipt_id") @db.Uuid
+  receipt FinanceCashReceipt? @relation(fields: [bookId, receiptId], references: [bookId, id], onDelete: Restrict)
+
+  @@unique([bookId, uoaSubject, requestKey], map: "employee_receipt_request_key")
+  @@unique([bookId, uoaSubject, originalSha256], map: "employee_receipt_own_original")
+  @@unique([bookId, receiptId])
+  @@index([bookId, state, submittedAt])
+  @@map("finance_employee_receipts")
+}
+
 model FinanceCashReceipt {
+  employeeSubmission FinanceEmployeeReceipt?
+
   merchant   String?
   vatAmount  Decimal? @map("vat_amount") @db.Decimal(21, 3)
   id         String @id @default(uuid()) @db.Uuid
