@@ -1929,5 +1929,13 @@
     "payrollSetup": "Nastavení mezd",
     "accountant": "Účetní",
     "sensitive": "Mzdová role může této osobě umožnit zobrazit výdělky dalších lidí."
+  },
+  "payrollRoles": {
+    "title": "Role pro mzdy",
+    "manager": "Správce mezd",
+    "approver": "Schvalovatel mezd",
+    "setup": "Nastavení mezd",
+    "accountant": "Účetní (pouze čtení)",
+    "all": "Všechna oddělení včetně lidí bez oddělení"
   }
 }

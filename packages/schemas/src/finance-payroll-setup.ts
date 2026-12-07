@@ -33,3 +33,15 @@ export const PayrollSetupWorkspaceSchema = z.object({
 })
 export type PayrollSetupCommand = z.infer<typeof PayrollSetupCommandSchema>
 export type PayrollSetupWorkspace = z.infer<typeof PayrollSetupWorkspaceSchema>
+
+export const PayrollRoleSchema = z.enum(['manager', 'approver', 'setup', 'accountant'])
+export type PayrollRole = z.infer<typeof PayrollRoleSchema>
+const departments = z.array(id).max(1000).refine(ids => new Set(ids).size === ids.length).nullable()
+export const PayrollAssignmentSchema = z.object({ role: PayrollRoleSchema.nullable(), departmentIds: departments }).strict()
+  .refine(value => value.role === 'approver' || value.departmentIds === null)
+export const PayrollRoleChangeSchema = z.object({ organizationId: id, teamId: id, userId: id,
+  previous: PayrollAssignmentSchema, assignment: PayrollAssignmentSchema }).strict()
+export const PayrollRolesWorkspaceSchema = z.object({ organizationId: id, teamId: id,
+  departments: z.array(z.object({ id, name: z.string() }).strict()),
+  members: z.array(z.object({ userId: id, displayName: z.string().nullable(), assignment: PayrollAssignmentSchema }).strict()),
+}).strict()

@@ -1928,5 +1928,13 @@
     "payrollSetup": "Lohnkonfiguration",
     "accountant": "Buchhaltung",
     "sensitive": "Eine Lohnrolle kann Einblick in das Gehalt anderer Personen geben."
+  },
+  "payrollRoles": {
+    "title": "Lohnabrechnungsrolle",
+    "manager": "Leitung der Lohnabrechnung",
+    "approver": "Freigabe der Lohnabrechnung",
+    "setup": "Einrichtung der Lohnabrechnung",
+    "accountant": "Buchhaltung (nur Lesen)",
+    "all": "Alle Abteilungen, einschließlich Personen ohne Abteilung"
   }
 }

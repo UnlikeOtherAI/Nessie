@@ -33,3 +33,9 @@ Entry creation selects the contract in effect throughout the period. A change du
 ## Focused check
 
 Run `pnpm exec turbo run test:finance-payroll-records --filter=@nessie/api` with `DATABASE_URL` set to a migrated, isolated PostgreSQL database. The check exercises the HTTP commands, selected-team and cross-organisation isolation, competing writes, independent approvals, readable payslip downloads, immutable originals, calculated-source admission and exact amounts.
+
+## Payroll role assignment
+
+Admin › Finance › Access uses the platform policy administrator gate and the selected team's live membership. The role assignment and its approval departments commit together through the payroll book lock. Each update carries the previous assignment. Changing a person's role preserves separately authored policy rules. The team roster comes from UOA on bound teams. The roles response contains member references, display names and department choices only.
+
+The database regression in `api/test/finance-payroll-roles.test.ts` checks team boundaries, stale assignments, department limits, role removal and loss of administrator authority.

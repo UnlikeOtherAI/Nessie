@@ -430,7 +430,8 @@
   "financePayrollSetup": {
     "title": "Arbeitgeber und Abteilungen",
     "text": [
-      "Öffnen Sie unter Verwaltung › Finanzen die Arbeitgeber und Abteilungen. Wählen Sie das Land, geben Sie die Firmendaten und den Zahltag ein und fügen Sie Abteilungen mit Kostenstellen hinzu. Unter Lohnabrechnung legen Sie fest, ab wann Änderungen gelten und ob eine zweite Person zustimmen muss. Jeder Abrechnungslauf behält seine Freigaberegel."
+      "Öffnen Sie unter Verwaltung › Finanzen die Arbeitgeber und Abteilungen. Wählen Sie das Land, geben Sie die Firmendaten und den Zahltag ein und fügen Sie Abteilungen mit Kostenstellen hinzu. Unter Lohnabrechnung legen Sie fest, ab wann Änderungen gelten und ob eine zweite Person zustimmen muss. Jeder Abrechnungslauf behält seine Freigaberegel.",
+      "Unter Admin › Finanzen › Zugriff kann ein Plattformadministrator einem Teammitglied eine Rolle für die Lohnabrechnung zuweisen. Wählen Sie für die Freigabe einzelne oder alle Abteilungen aus. Um die Zuweisung zu entfernen, wählen Sie keine Rolle und speichern Sie."
     ]
   }
 }

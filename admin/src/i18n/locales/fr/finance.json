@@ -1928,5 +1928,13 @@
     "payrollSetup": "Paramétrage de la paie",
     "accountant": "Comptable",
     "sensitive": "Ce rôle peut donner accès à la rémunération d’autres personnes."
+  },
+  "payrollRoles": {
+    "title": "Rôle de paie",
+    "manager": "Gestionnaire de paie",
+    "approver": "Approbateur de paie",
+    "setup": "Paramétrage de la paie",
+    "accountant": "Comptable (lecture seule)",
+    "all": "Tous les services, y compris les personnes sans service"
   }
 }
