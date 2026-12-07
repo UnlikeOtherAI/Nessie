@@ -264,7 +264,7 @@ test('mailbox_compose directly posts one canonical compose card and does not sen
   assert.deepEqual(card.actions.map((action) => action.key), ['send', 'edit', 'cancel'])
   assert.deepEqual(card.actions.find((action) => action.key === 'edit'), {
     collectsValues: true,
-    href: `/mail/mailbox/${IDS.account}/compose`,
+    href: `/channels/inbox/mail/mailbox/${IDS.account}/compose`,
     key: 'edit',
     label: 'Edit',
     style: 'secondary',
@@ -275,7 +275,7 @@ test('mailbox_compose directly posts one canonical compose card and does not sen
     bcc: 'legal@example.test', body: 'Thanks — Tuesday works for us.', cc: 'accounting@example.test',
     subject: 'Tuesday delivery plan', to: 'client@example.test',
   })
-  assert.equal(output.mailPresentation.reviewUrl, `/mail/mailbox/${IDS.account}/compose`)
+  assert.equal(output.mailPresentation.reviewUrl, `/channels/inbox/mail/mailbox/${IDS.account}/compose`)
   assert.equal(messageCreates.length, 1)
   assert.equal(events.length, 1)
   assert.equal(result.deliveredToConversation, true)
@@ -349,7 +349,7 @@ test('a non-INBOX compose keeps its exact folder and UID epoch in the canonical 
     source: 'mailbox', accountId: IDS.account, folder: 'Recruiting', inReplyToUid: 13, uidValidity: 7,
   })
   assert.equal(cardCreates[0]!.data.spec.actions.find(action => action.key === 'edit')?.href,
-    `/mail/mailbox/${IDS.account}/compose?folder=Recruiting`)
+    `/channels/inbox/mail/mailbox/${IDS.account}/compose?folder=Recruiting`)
   await assert.rejects(() => runMailboxComposeTool(context, {
     connectionId: IDS.account, folder: 'Recruiting', inReplyToUid: 13,
   }), /UIDVALIDITY/)
@@ -507,13 +507,13 @@ test('mail presentation references carry canonical URLs but no mail copy', () =>
     mailPresentation: [{
       accountId: IDS.account,
       mode: 'thread',
-      reviewUrl: `/mail/gmail/${IDS.account}/threads/gmail-thread`,
+      reviewUrl: `/channels/inbox/mail/gmail/${IDS.account}/threads/gmail-thread`,
       source: 'gmail',
       threadId: 'gmail-thread',
     }, {
       accountId: IDS.account,
       mode: 'account',
-      reviewUrl: `/mail/mailbox/${IDS.account}`,
+      reviewUrl: `/channels/inbox/mail/mailbox/${IDS.account}`,
       source: 'mailbox',
     }],
   })
@@ -533,7 +533,7 @@ test('unattended mail_present holds only an authorized pointer until the complet
   assert.equal(events.length, 0)
   assert.equal(result.deliveredToConversation, undefined)
   assert.equal(JSON.parse(result.outputPreview).delivery, 'deferred')
-  assert.equal(JSON.parse(result.outputPreview).reviewUrl, `/mail/mailbox/${IDS.account}`)
+  assert.equal(JSON.parse(result.outputPreview).reviewUrl, `/channels/inbox/mail/mailbox/${IDS.account}`)
 })
 
 

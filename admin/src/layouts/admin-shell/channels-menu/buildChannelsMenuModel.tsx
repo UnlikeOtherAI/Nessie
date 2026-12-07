@@ -1,13 +1,15 @@
 import { SectionList } from '../../../lib/interface/catalogue.generated'
-import type {
-  SidebarMenuCount,
-  SidebarMenuGroup,
-  SidebarMenuModel,
-  SidebarMenuRow,
+import {
+  type SidebarMenuCount,
+  type SidebarMenuGroup,
+  type SidebarMenuModel,
+  type SidebarMenuRow,
 } from '../../../components/shared/sidebar-menu'
 import type { SidebarPerson } from '../types'
+import { buildChannelsMenuInboxGroup } from './buildChannelsMenuInboxGroup'
 import type { ChannelsMenuInput } from './input'
 import { channelsMenuRows } from './rows'
+import { readLiveInboxMenuContext } from './useChannelsMenuExpansion'
 
 export type { ChannelsMenuInput } from './input'
 
@@ -110,33 +112,10 @@ export const buildChannelsMenuModel = (input: ChannelsMenuInput): SidebarMenuMod
   ].filter((id): id is string => Boolean(id))
   const directUnread = directMessages.reduce((sum, row) => sum + (row.unread ?? 0), 0)
 
+  const liveInbox = input.inbox ?? readLiveInboxMenuContext(input.collapsedProjectIds)
+
   const sections: Record<typeof SectionList[number], SidebarMenuGroup | undefined> = {
-    top: {
-      id: 'top',
-      items: {
-        items: [
-          {
-            contextAction: input.markReadAction({ kind: 'threads' }, input.threadsUnreadCount),
-            id: 'threads',
-            kind: 'row',
-            label: t.shell('sidebar.threads'),
-            onSelect: () => input.onNavigateThreads(),
-            selection: input.pathname === '/threads' ? 'current' : undefined,
-            unread: input.threadsUnreadCount,
-          },
-          {
-            contextAction: input.markReadAction({ kind: 'messages' }, input.unreadMessageCount),
-            id: 'unread-messages',
-            kind: 'row',
-            label: t.shell('sidebar.unreadMessages'),
-            onSelect: () => input.onNavigateUnreadMessages(),
-            selection: input.pathname === '/unread-messages' ? 'current' : undefined,
-            unread: input.unreadMessageCount,
-          },
-        ],
-        status: 'ready',
-      },
-    },
+    inbox: buildChannelsMenuInboxGroup({ input, liveInbox, unreadBadge }),
     starred: input.visibleStarredEntries.length === 0 ? undefined : {
       domId: 'sidebar-nav-starred',
       header: {

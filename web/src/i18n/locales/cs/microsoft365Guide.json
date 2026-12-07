@@ -76,7 +76,7 @@
       "Váš účet se používá jen ve vašich vlastních konverzacích, když o to požádáte, nebo podle plánu, který si sami nastavíte. Co z něj agent přečte, vidíte jen vy.",
       "Soubory se čtou, nekopírují se do Nessie, a soubor větší než 20 MB se nečte.",
       "Agenti mění jen sešity na vašem OneDrivu. Sešity v SharePointu mohou číst, ale ne měnit.",
-      "Nessie čte vaši poštu v Outlooku, ale nikdy ji neposílá, nepřesouvá ani nemaže."
+      "V <strong>Kanály › Doručená pošta</strong> můžete číst, třídit a odesílat poštu z Outlooku. Agent potřebuje ke schránce přístup a před odesláním se zeptá."
     ]
   },
   "recovery": {

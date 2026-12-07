@@ -1,7 +1,7 @@
 {
   "unread": {
     "title": "Alles als gelesen markieren",
-    "text": "Öffne im Menü Kanäle die Threads oder Ungelesene Nachrichten und wähle oben „Alle als gelesen markieren“. Per Rechtsklick auf einen Menüeintrag kannst du dessen Zähler für ungelesene Nachrichten zurücksetzen."
+    "text": "Öffnen Sie im Menü Kanäle den Posteingang, dann Threads oder eine Zeile mit Ungelesenem, und wählen Sie oben Alle als gelesen markieren. Dieselbe Aktion bietet auch ein Rechtsklick auf einen Eintrag im Menü Kanäle."
   },
   "intro": "Sie arbeiten mit einem Agenten so, wie Sie mit einer Kollegin oder einem Kollegen arbeiten: Sie fragen in einer Unterhaltung oder einem Kanal, er erledigt die Arbeit und antwortet dort. Während er arbeitet, können Sie zusehen, etwas ergänzen, das er wissen sollte, oder ihn anhalten. Braucht er eine Entscheidung, fragt er Sie auf einer Karte nach.",
   "where": {
@@ -11,7 +11,7 @@
       "Auf dem iPhone sind die Bereiche einer Unterhaltung, etwa <strong>Dateien</strong>, in der Unterhaltung selbst zu sehen. Wählen Sie einen aus, um ihn zu öffnen. Zurück gelangen Sie mit der Zurück-Taste oder mit einer Wischgeste vom linken Bildschirmrand.",
       "Auf dem iPhone nutzen Sie die Werkzeuge des Nachrichtenfelds, zum Beispiel um Dateien anzuhängen, ein Ziel zu setzen oder eine Tiefenrecherche zu starten. Welche Werkzeuge erscheinen, hängt vom Agenten, Ihrem Team und Ihren Berechtigungen ab.",
       "Im Menü einer Nachricht kannst du ihren Link kopieren, um sie im richtigen Team und Gespräch zu öffnen, oder sie für dich als ungelesen markieren.",
-      "Öffnen Sie unter <strong>Kanäle</strong> den Eintrag <strong>Ungelesene Nachrichten</strong>, um die Nachrichten hinter der Zahl auf dem Tab zu sehen. Tippen Sie auf eine Nachricht, um sie im Gespräch zu öffnen. Es zählen nur ungelesene Nachrichten aus Kanälen, in denen du Mitglied bist. Wenn du einem Kanal beitrittst, beginnt der Zähler für ungelesene Nachrichten bei null.",
+      "Öffnen Sie den <strong>Posteingang</strong> oben in <strong>Kanäle</strong>, um Ungelesenes nach Projekt, <strong>Direkt</strong> und <strong>Gemeinsam</strong> zu sehen. Tippen Sie auf eine Nachricht, um sie in der Unterhaltung zu öffnen. Nur Kanäle, denen Sie angehören, zählen als ungelesen. Bei jedem Beitritt beginnt der Zähler eines Kanals bei null.",
       "Unter <strong>Kanäle</strong> zeigt jeder eingeklappte Bereich die Gesamtzahl seiner ungelesenen Einträge.",
       "Öffnen Sie auf dem iPhone <strong>Kanäle</strong> und tippen Sie auf die schwebende <strong>+</strong>-Schaltfläche über der unteren Tab-Leiste. Wählen Sie <strong>Nachricht</strong>, <strong>Projekt</strong>, <strong>Kanal</strong> oder <strong>Agent</strong>. <strong>Ticket</strong> erscheint, wenn Sie in einem Projekt Tickets erstellen können.",
       "Tippen Sie in der mobilen App in der unteren Navigationsleiste auf <strong>Mehr</strong>. Solange das Menü geöffnet ist, bleibt die Plus-Schaltfläche ausgeblendet.",

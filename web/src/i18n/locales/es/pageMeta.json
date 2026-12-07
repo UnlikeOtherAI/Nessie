@@ -276,6 +276,11 @@
       "navLabel": "Atención al cliente",
       "title": "Atención al cliente que responde con lo que sabes",
       "summary": "Todos los canales de clientes en una sola bandeja. Un agente responde a partir de los documentos que elegiste, en el idioma del cliente, y pasa la conversación a una persona cuando no está seguro."
+    },
+    "inboxGuide": {
+      "navLabel": "Bandeja de entrada",
+      "title": "Correo y no leídos en la Bandeja de entrada",
+      "summary": "Conecta tus buzones, ordena y responde el correo, ponte al día y convierte mensajes en trabajo."
     }
   }
 }

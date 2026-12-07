@@ -402,7 +402,11 @@
         "codingSessionsExecute": "Uruchamianie i kontrolowanie prac programistycznych, żądanie zachowanych importów i cofanie uprawnień do importu tam, gdzie jest to dozwolone. Prace programistyczne mogą zmieniać pliki lub uruchamiać polecenia. Odczytywanie historii wymaga osobnego uprawnienia.",
         "financeRead": "Odczytywanie rekordów finansowych, raportów i podglądów przeliczeń walut wybranego zespołu w ramach Twoich uprawnień. Szczegóły klientów wymagają również uprawnienia Odczytywanie klientów. Wyświetlanie podglądu bankowych plików CSV, wyszukiwanie pasujących paragonów i pobieranie zapisanych raportów.",
         "financeWrite": "Przygotowywanie rekordów finansowych oraz zapisywanie ustawień raportowania, eksportów i wersji roboczych faktur. Osoba nadal importuje wyciągi i zatwierdza operacje finansowe.",
-        "mailRead": "Wyszukuj i odczytuj wiadomości e-mail w czasie rzeczywistym w skrzynkach odbiorczych, które zatwierdzisz lub które udostępni ustawienie dostępu do konta."
+        "mailRead": "Wyszukuj i odczytuj wiadomości e-mail w czasie rzeczywistym w skrzynkach odbiorczych, które zatwierdzisz lub które udostępni ustawienie dostępu do konta.",
+        "mailWrite": "Porządkowanie poczty w tych skrzynkach, tworzenie szkiców i działania na e-mailu",
+        "mailSend": "Wysyłanie z tych skrzynek bez pytania za każdym razem. Każdy e-mail można cofnąć przez 15 sekund",
+        "channelsRead": "Zestawienie nieprzeczytanych, wątki, kanały i wiadomości bezpośrednie",
+        "channelsWrite": "Oznaczanie rozmów jako przeczytanych i publikowanie wiadomości w Twoim imieniu"
       },
       "missingScope": "Wywołanie bez zakresu, którego potrzebuje, wraca jako wynik narzędzia wskazujący zakres do zażądania, a nie jako błąd transportu, dzięki czemu model może zgłosić coś użytecznego zamiast ponawiać w ścianę.",
       "trackers": "Nie ma osobnej rodziny narzędzi dla zewnętrznych trackerów. Tablica jest tablicą niezależnie od tego, czy jej zadania powstały w Nessie, czy są odzwierciedlane z Linear, Jira, GitHub lub Trello, więc jeden zestaw narzędzi obejmuje oba, a każde zadanie mówi, skąd pochodzi. Różni się zapis: tablica odzwierciedlona ze źródła tylko do odczytu odrzuca zapis słowami, mówiąc agentowi, że zgłoszenie należy do innego systemu i ponawianie nic nie da."

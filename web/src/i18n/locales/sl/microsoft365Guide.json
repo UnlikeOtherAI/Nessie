@@ -76,7 +76,7 @@
       "Vaš račun se uporablja samo v vaših pogovorih, ko to zahtevate, ali po urniku, ki ste ga nastavili sami. Kar agent prebere iz njega, vidite samo vi.",
       "Datoteke se berejo, ne kopirajo se v Nessie, datoteka, večja od 20 MB, pa se ne prebere.",
       "Agenti spreminjajo samo delovne zvezke v vašem OneDrivu. Delovne zvezke v SharePointu je mogoče brati, ne pa spreminjati.",
-      "Nessie bere vašo pošto v Outlooku, vendar je nikoli ne pošlje, premakne ali izbriše."
+      "V <strong>Kanali › Prejeto</strong> lahko berete, urejate in pošiljate pošto Outlook. Agent potrebuje dostop do predala in pred pošiljanjem vpraša."
     ]
   },
   "recovery": {

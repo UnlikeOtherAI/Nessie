@@ -76,7 +76,7 @@
       "El teu compte només es fa servir a les teves converses, quan ho demanes, o amb una programació que hagis configurat tu. El que un agent en llegeix només ho veus tu.",
       "Els fitxers es llegeixen, no es copien a Nessie, i un fitxer de més de 20 MB no es llegeix.",
       "Els agents només canvien llibres del teu OneDrive. Els llibres de SharePoint es poden llegir, però no canviar.",
-      "Nessie llegeix el teu correu d’Outlook, però mai no l’envia, el mou ni l’esborra."
+      "A <strong>Canals › Safata d’entrada</strong> pots llegir, organitzar i enviar correu d’Outlook. Un agent necessita accés a la bústia i pregunta abans d’enviar."
     ]
   },
   "recovery": {

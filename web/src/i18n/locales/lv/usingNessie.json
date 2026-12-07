@@ -29,7 +29,7 @@
         "Lapā <strong>Alerts</strong> izvēlieties <strong>Unread only</strong>, lai redzētu, kas palicis. Izvēlieties <strong>Mark all read</strong>, lai kopā notīrītu neizlasītos brīdinājumus."
       ],
       "after": [
-        "Neizlasītām sarunām un atbildēm sadaļā <strong>Channels</strong> atveriet <strong>Unread messages</strong> vai <strong>Threads</strong>. Par šīm vadīklām skatiet <conversations>sarunu lasīšanu un pārvaldību</conversations> vai paziņojumu izvēles sadaļā <settings>Jūsu iestatījumi</settings>."
+        "Nelasītās sarunas un atbildes atradīsiet <inbox>Iesūtnē</inbox> sadaļas <strong>Kanāli</strong> augšā. Par vadīklām skatiet <conversations>sarunu lasīšana un pārvaldība</conversations>, par paziņojumiem — <settings>Jūsu iestatījumi</settings>."
       ]
     },
     "teams": {

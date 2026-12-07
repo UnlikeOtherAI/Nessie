@@ -22,11 +22,37 @@ export class McpScopeError extends Error {
   }
 }
 
+export const MAIL_ACCESS_SCOPES = [
+  'mail_read',
+  'mail_write',
+  'mail_send',
+] as const satisfies readonly AgentAccessScope[]
+
+export const CHANNELS_ACCESS_SCOPES = [
+  'channels_read',
+  'channels_write',
+] as const satisfies readonly AgentAccessScope[]
+
+export const hasAnyMailAccessScope = (held: readonly AgentAccessScope[]): boolean =>
+  MAIL_ACCESS_SCOPES.some((scope) => held.includes(scope))
+
+export const hasAnyChannelsAccessScope = (held: readonly AgentAccessScope[]): boolean =>
+  CHANNELS_ACCESS_SCOPES.some((scope) => held.includes(scope))
+
 export const requireScope = (
   held: readonly AgentAccessScope[],
   required: AgentAccessScope,
 ): void => {
   if (!held.includes(required)) {
     throw new McpScopeError(required)
+  }
+}
+
+export const requireScopes = (
+  held: readonly AgentAccessScope[],
+  ...required: readonly AgentAccessScope[]
+): void => {
+  for (const scope of required) {
+    requireScope(held, scope)
   }
 }

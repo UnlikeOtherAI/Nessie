@@ -76,7 +76,7 @@
       "Jūsu konts tiek izmantots tikai jūsu pašu sarunās, kad to lūdzat, vai pēc grafika, ko iestatījāt paši. To, ko aģents no tā izlasa, redzat tikai jūs.",
       "Faili tiek lasīti, nevis kopēti uz Nessie, un fails, kas lielāks par 20 MB, netiek lasīts.",
       "Aģenti maina tikai jūsu OneDrive darbgrāmatas. SharePoint darbgrāmatas var lasīt, bet ne mainīt.",
-      "Nessie lasa jūsu Outlook pastu, bet nekad to nesūta, nepārvieto un nedzēš."
+      "Sadaļā <strong>Kanāli › Iesūtne</strong> varat lasīt, kārtot un sūtīt Outlook pastu. Aģentam vajag piekļuvi pastkastei, un pirms sūtīšanas tas pajautā."
     ]
   },
   "recovery": {

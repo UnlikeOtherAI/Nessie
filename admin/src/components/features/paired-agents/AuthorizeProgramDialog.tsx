@@ -13,6 +13,7 @@ import { FormActions, FormError } from '../../shared/FormActions'
 import { AuthorizationTeamsProgress } from './AuthorizationTeamsProgress'
 import { AuthorizeProgramTeams } from './AuthorizeProgramTeams'
 import { pendingTeamLabel } from './authorization-team-steps'
+import { hasMailScope } from './paired-agent-presentation'
 import { MailboxChoices, useMailboxSelection } from './MailboxChoices'
 import { PairingDecision, useGrantedScopes, usePairingTenantReady, useTeamAvatarConsent } from './PairingDecision'
 import { useAuthorizationTeamSteps } from './useAuthorizationTeamSteps'
@@ -89,6 +90,9 @@ export const AuthorizeProgramDialog = ({
         allTeams: approve && allTeams,
         approve,
         mailboxSelections: approve && granted.includes('mail_read') ? mailboxes : [],
+        ...(approve && hasMailScope(granted) && !granted.includes('mail_read')
+          ? { mailboxSelections: mailboxes }
+          : {}),
         requestId,
         scopes: approve ? granted : [],
         teamAvatarConsent: approve ? teamAvatar.proof : undefined,

@@ -38,3 +38,19 @@ export {
 export * from './graph/teams.js'
 export * from './graph/files.js'
 export * from './graph/excel.js'
+
+export { MicrosoftGraphClient } from './client.js'
+export {
+  listMicrosoftFolders, microsoftFolderIdFor, listMicrosoftThreads, readMicrosoftConversation,
+  readMicrosoftAttachment, MicrosoftMailAttachmentLimitError,
+  type MicrosoftMailAttachment, type MicrosoftMailCalendarInvite, type MicrosoftMailConversation,
+  type MicrosoftMailFolderSummary, type MicrosoftMailMessage, type MicrosoftMailThreadSummary,
+  type MicrosoftMailThreadsQuery,
+} from './mail.js'
+export { organiseMicrosoftThreads, type MicrosoftMailOrganiseInput } from './mail-organise.js'
+export {
+  canonicalMicrosoftDraftFingerprint, createMicrosoftDraft, updateMicrosoftDraft, deleteMicrosoftDraft,
+  sendMicrosoftDraft,
+  sendMicrosoftMail, type MicrosoftMailComposeInput, type MicrosoftMailDraftRef, type MicrosoftMailOutboundAttachment,
+  type MicrosoftMailSentRef,
+} from './mail-compose.js'

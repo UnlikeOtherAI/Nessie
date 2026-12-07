@@ -29,7 +29,7 @@
         "На сторінці <strong>Alerts</strong> виберіть <strong>Unread only</strong>, щоб побачити, що залишилося. Виберіть <strong>Mark all read</strong>, щоб разом очистити всі непрочитані сповіщення."
       ],
       "after": [
-        "Щоб переглянути непрочитані розмови й відповіді, відкрийте <strong>Unread messages</strong> або <strong>Threads</strong> у <strong>Channels</strong>. Див. <conversations>читання розмов і керування ними</conversations>, щоб дізнатися про ці елементи керування, або <settings>Ваші налаштування</settings> для параметрів сповіщень."
+        "Непрочитані розмови та відповіді шукайте у <inbox>Вхідних</inbox> угорі розділу <strong>Канали</strong>. Про керування див. <conversations>читання та керування розмовами</conversations>, про сповіщення — <settings>Ваші налаштування</settings>."
       ]
     },
     "teams": {

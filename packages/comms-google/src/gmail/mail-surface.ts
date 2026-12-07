@@ -1,4 +1,5 @@
-import { sanitizeEmailHtml, buildSnippet, normalizeMessageId } from '@nessie/agent-mail'
+import { sanitizeEmailHtml, buildSnippet, emailPlainText, normalizeMessageId } from '@nessie/agent-mail'
+import type { ConnectedMailCalendarInvite } from '@nessie/schemas'
 
 import { GMAIL_API_BASE, encodeForm, requestJson, type FetchLike } from '../http.js'
 import {
@@ -6,7 +7,8 @@ import {
 } from './read-budget.js'
 import { GMAIL_MAX_ATTACHMENTS } from './part-limits.js'
 import { gmailMimeParts } from './mime-parts.js'
-import { gmailMailSearchQuery, type GmailMailSearchFilters } from './mail-search-query.js'
+import { gmailFolderLabelId, gmailMailSearchQuery, type GmailMailSearchFilters } from './mail-search-query.js'
+import { withGmailCalendarInvites } from './calendar-invite.js'
 
 const MAX_BODY_CHARS = 100_000
 const MAX_ADDRESS_CHARS = 1_000
@@ -43,6 +45,9 @@ export type GmailMailThreadPage = {
     unread: boolean
     hasAttachments: boolean
     messageCount: number
+    flagged?: boolean
+    labelIds?: string[]
+    folder?: string
   }>
   nextCursor?: string
   estimate?: number
@@ -71,6 +76,7 @@ export type GmailMailConversation = {
     attachments: { filename: string; contentType: string; sizeBytes: number }[]
     messageId: string | null
     inReplyTo: string | null
+    calendarInvite?: ConnectedMailCalendarInvite
   }>
 }
 
@@ -240,15 +246,20 @@ const metadataSummary = (
   const newest = [...messages].sort((left, right) =>
     (date(left.internalDate) ?? '').localeCompare(date(right.internalDate) ?? '')).at(-1)
   if (!newest) return null
+  const labelIds = [...new Set(messages.flatMap((message) => Array.isArray(message.labelIds)
+    ? message.labelIds.filter((label): label is string => typeof label === 'string' && label.length <= 200)
+    : []))]
   return {
+    flagged: labelIds.includes('STARRED'),
+    labelIds: labelIds.slice(0, 50),
     from: optionalHeader(header(newest.payload?.headers, 'From')),
     hasAttachments: messages.some((message) => hasAttachmentMetadata(message.payload)),
     id: threadId,
     messageCount: messages.length,
     receivedAt: date(newest.internalDate),
-    snippet: buildSnippet(typeof newest.snippet === 'string'
+    snippet: buildSnippet(emailPlainText(typeof newest.snippet === 'string'
       ? newest.snippet
-      : typeof listedSnippet === 'string' ? listedSnippet : ''),
+      : typeof listedSnippet === 'string' ? listedSnippet : '')),
     subject: bounded(header(newest.payload?.headers, 'Subject') || '(no subject)', MAX_HEADER_CHARS),
     unread: messages.some((message) => Array.isArray(message.labelIds) && message.labelIds.includes('UNREAD')),
   }
@@ -290,6 +301,12 @@ export const listGmailMailThreads = async (
   const query = gmailMailSearchQuery(input, external ? 'external' : input.sharedHistory ? 'shared' : 'personal')
   if (query) params.q = query
   if (input.cursor) params.pageToken = input.cursor
+  const labelId = gmailFolderLabelId(input.folder)
+  if (labelId) params.labelIds = labelId
+  // Only the owner's own view may open the bins; other corpora never include them.
+  if (!external && !input.sharedHistory && (labelId === 'TRASH' || labelId === 'SPAM')) {
+    params.includeSpamTrash = 'true'
+  }
   const listedResponse = await requestJson(
     fetchImpl,
     'threads.list',
@@ -318,6 +335,7 @@ export const listGmailMailThreads = async (
       : metadataSummary(ref.id, ref.snippet, messages)
   })
   const items = summaries.filter((summary): summary is GmailMailThreadPage['items'][number] => Boolean(summary))
+    .map((summary) => input.folder ? { ...summary, folder: input.folder } : summary)
   return {
     ...(typeof listed.nextPageToken === 'string' ? { nextCursor: listed.nextPageToken } : {}),
     ...(typeof listed.resultSizeEstimate === 'number' ? { estimate: listed.resultSizeEstimate } : {}),
@@ -349,5 +367,9 @@ export const readGmailMailThread = async (
       return normalized ? [normalized] : []
     })
     .sort((left, right) => (left.receivedAt ?? '').localeCompare(right.receivedAt ?? ''))
-  return { earlierMessagesMayExist, id: threadId, messageCount: rawMessages.length, messages: normalized }
+  // An external reader is shown no invitation, so nothing extra is fetched for it.
+  const messages = externalReader ? normalized : await withGmailCalendarInvites(
+    fetchImpl, accessToken, rawMessages, normalized, (message) => message.id,
+  )
+  return { earlierMessagesMayExist, id: threadId, messageCount: rawMessages.length, messages }
 }

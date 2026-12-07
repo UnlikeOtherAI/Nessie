@@ -402,7 +402,11 @@
         "codingSessionsExecute": "Pokrenite i kontrolirajte coding rad, zatražite sačuvane uvoze i opozovite dopuštenja za uvoz gdje je to dopušteno. Coding rad može mijenjati datoteke ili pokretati naredbe. Za čitanje povijesti potrebna je posebna dozvola.",
         "financeRead": "Čitajte finansijske evidencije, izvještaje i preglede konverzije valuta odabranog tima unutar svojih dozvola. Detalji klijenata također zahtijevaju Čitanje klijenata. Pregledajte bankovne CSV datoteke, pronađite odgovarajuće račune i preuzmite spremljene izvještaje.",
         "financeWrite": "Pripremajte finansijske evidencije te spremajte postavke izvještavanja, izvoze i nacrtе faktura. Osoba i dalje uvozi izvatke i odobrava finansijske radnje.",
-        "mailRead": "Pretražujte i čitajte aktivnu poštu u sanditima koje odobrite ili koje podešavanje pristupa računu učini dostupnim."
+        "mailRead": "Pretražujte i čitajte aktivnu poštu u sanditima koje odobrite ili koje podešavanje pristupa računu učini dostupnim.",
+        "mailWrite": "Razvrstavanje pošte u tim sandučadima, nacrti i radnje nad porukom",
+        "mailSend": "Slanje iz tih sandučadi bez pitanja svaki put. Svaka poruka može se poništiti 15 sekundi",
+        "channelsRead": "Sažetak nepročitanog, niti, kanali i direktne poruke",
+        "channelsWrite": "Označavanje razgovora pročitanim i objavljivanje poruka u vaše ime"
       },
       "missingScope": "Poziv bez obima koji mu treba vraća se kao rezultat alata koji imenuje obim koji treba zatražiti, a ne kao greška transporta, pa model može prijaviti nešto korisno umjesto da ponavlja pokušaje u zid.",
       "trackers": "Za eksterne pratioce ne postoji zasebna porodica alata. Tabla je tabla bez obzira na to da li njeni zadaci potiču iz Nessieja ili se preslikavaju iz Lineara, Jire, GitHuba ili Trella, pa jedan skup alata pokriva oboje, a svaki zadatak kaže iz kog dolazi. Razlikuje se pisanje: tabla preslikana iz izvora samo za čitanje odbija pisanje riječima, govoreći agentu da drugi sistem posjeduje tiket i da ponavljanje neće pomoći."

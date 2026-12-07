@@ -2,7 +2,7 @@ import type { MailPresentToolInput } from './connected-mail.js'
 
 export const reviewUrlForMailPresentation = (input: MailPresentToolInput): string => {
   const account = encodeURIComponent(input.accountId)
-  const base = `/mail/${input.source}/${account}`
+  const base = `/channels/inbox/mail/${input.source}/${account}`
   const query = new URLSearchParams()
   if (input.folder) query.set('folder', input.folder)
   if (input.mode === 'account') return query.size > 0 ? `${base}?${query.toString()}` : base

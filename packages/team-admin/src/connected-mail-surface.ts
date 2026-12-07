@@ -1,0 +1,25 @@
+/** A person's live mail: reading, organising and sending, across all three providers. */
+export * from './connected-mail.js'
+export { readConnectedMailAttachment } from './connected-mail-attachments.js'
+export { markConnectedMailConversationRead } from './connected-mail-read-state.js'
+export * from './mailbox-send-actions.js'
+export {
+  dispatchHeldMailboxSend,
+  MAILBOX_UNDO_MAX_MS,
+  MAILBOX_UNDO_MIN_MS,
+  sweepDueMailboxSends,
+  undoHeldMailboxSend,
+  type HeldMailboxSendDeps,
+  type HeldMailboxSendOutcome,
+} from './mailbox-held-sends.js'
+export {
+  listConnectedMailFolders,
+  organiseConnectedMailThreads,
+  type ConnectedMailOrganiseResult,
+} from './connected-mail-organise.js'
+export {
+  listUnifiedConnectedMailThreads,
+  type ConnectedMailDegradedAccount,
+  type ConnectedMailUnifiedPage,
+} from './connected-mail-unified.js'
+export * from './microsoft-drafts.js'

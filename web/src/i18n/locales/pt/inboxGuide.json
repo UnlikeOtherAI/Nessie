@@ -1,0 +1,156 @@
+{
+  "purpose": {
+    "title": "Para que serve",
+    "text": [
+      "A <strong>Caixa de entrada</strong> junta o seu correio e as conversas do Nessie por ler num só lugar. Lê, organiza e responde ao correio, põe as respostas em dia e transforma uma mensagem em trabalho sem mudar de ferramenta."
+    ]
+  },
+  "where": {
+    "title": "Onde a encontrar",
+    "items": [
+      "Abra <strong>Canais</strong>. <strong>Caixa de entrada</strong> é a primeira secção do menu, acima de <strong>Com estrela</strong>, <strong>Projetos</strong>, <strong>Canais</strong> e <strong>Mensagens diretas</strong>.",
+      "Os <strong>Tópicos</strong> e as mensagens por ler estão agora na <strong>Caixa de entrada</strong>, e não em linhas separadas no topo do menu. As ligações antigas para correio, tópicos e não lidas abrem lá.",
+      "Em <strong>As suas definições</strong> → <strong>Contas ligadas</strong>, ou <strong>Administração</strong> → <strong>Endereços de e-mail</strong>, escolha <strong>Abrir correio</strong>."
+    ]
+  },
+  "connect": {
+    "title": "Ligar uma conta de e-mail",
+    "steps": [
+      "Junto a <strong>Caixa de entrada</strong>, prima <strong>+</strong> e escolha <strong>Ligar caixa de correio</strong>.",
+      "Escolha Gmail, Microsoft 365 ou outro endereço. O Gmail e o Microsoft 365 pedem que inicie sessão no fornecedor. Os outros endereços usam os servidores IMAP e SMTP e uma palavra-passe.",
+      "A caixa aparece em <strong>Caixa de entrada</strong>. O menu <strong>⋯</strong> tem <strong>Definições da caixa</strong> e <strong>Sincronizar agora</strong>."
+    ]
+  },
+  "privacy": {
+    "title": "Caixas pessoais e de equipa",
+    "items": [
+      "Uma caixa pessoal mostra um cadeado e <strong>Só você</strong>. Os colegas não veem o correio, ficheiros, rascunhos, resultados de pesquisa nem contagens de não lidas.",
+      "Uma caixa de equipa está aberta às pessoas da equipa selecionada que têm acesso.",
+      "Uma caixa usada como canal de clientes é respondida em <clients>Clientes › Caixa de entrada</clients>, para que as respostas sejam atribuídas e acompanhadas.",
+      "Antes de copiar algo de uma caixa <strong>Só você</strong> para onde a equipa possa ver, o Nessie pede confirmação."
+    ]
+  },
+  "organise": {
+    "title": "Ler e organizar o correio",
+    "items": [
+      "Com duas ou mais caixas, <strong>Todas as caixas</strong> mostra o correio junto, do mais recente para o mais antigo.",
+      "A seta de uma caixa mostra as pastas: <strong>Caixa de entrada</strong>, <strong>Sinalizadas</strong>, <strong>Rascunhos</strong>, <strong>Enviadas</strong>, <strong>Arquivo</strong>, <strong>Lixo eletrónico</strong>, <strong>Reciclagem</strong> e as suas pastas ou etiquetas.",
+      "Mostre <strong>Todas</strong>, <strong>Não lidas</strong>, <strong>Sinalizadas</strong> ou <strong>Ficheiros</strong>. Na pesquisa, restrinja com <code>from:</code>, <code>to:</code>, <code>has:file</code>, <code>is:unread</code> ou <code>since:2026-01-31</code>.",
+      "Selecione várias conversas para as marcar como lidas, sinalizar, arquivar, mover ou eliminar em conjunto."
+    ]
+  },
+  "shortcuts": {
+    "title": "Atalhos de teclado",
+    "text": [
+      "Funcionam no computador e com um teclado ligado a um iPad."
+    ],
+    "terms": [
+      {
+        "term": "J / K, ↓ / ↑",
+        "meaning": "Conversa seguinte ou anterior"
+      },
+      {
+        "term": "R, A, F",
+        "meaning": "Responder, responder a todos, reencaminhar"
+      },
+      {
+        "term": "E, #",
+        "meaning": "Arquivar, mover para a reciclagem"
+      },
+      {
+        "term": "S, U, V",
+        "meaning": "Sinalizar, marcar como lida ou não, mover para uma pasta"
+      },
+      {
+        "term": "C, /",
+        "meaning": "Novo e-mail, pesquisar"
+      },
+      {
+        "term": "⌘ Enter / Ctrl Enter",
+        "meaning": "Enviar"
+      },
+      {
+        "term": "Espaço",
+        "meaning": "Pré-visualizar o ficheiro selecionado"
+      },
+      {
+        "term": "Esc",
+        "meaning": "Limpar a seleção ou fechar"
+      }
+    ]
+  },
+  "activity": {
+    "title": "Pôr as conversas do Nessie em dia",
+    "items": [
+      "<strong>Tópicos</strong> lista os tópicos de respostas que segue. Fica no menu mesmo sem nada por ler.",
+      "Surge uma linha por cada projeto com mensagens por ler e para os canais <strong>Diretos</strong> e <strong>Partilhados</strong>. Desaparece quando lê tudo.",
+      "Abra uma linha para ver as conversas por ler ao lado da que está a ler, a partir da primeira mensagem não lida. Responda ali.",
+      "Clique com o botão direito ou mantenha premido para marcar uma linha como lida."
+    ]
+  },
+  "compose": {
+    "title": "Escrever e enviar",
+    "steps": [
+      "Escolha <strong>Novo e-mail</strong>, ou <strong>Responder</strong>, <strong>Responder a todos</strong> ou <strong>Reencaminhar</strong> numa mensagem.",
+      "Verifique <strong>De</strong>, adicione destinatários e escreva. Pode formatar, juntar imagens e assinatura ou ditar.",
+      "Para anexar um ficheiro, arraste-o, escolha-o no dispositivo ou use <strong>Anexar dos Documentos Nessie</strong>. Pode anexar uma cópia ou inserir uma ligação para o documento.",
+      "Prima <strong>Enviar</strong>. Tem 15 segundos para premir <strong>Anular</strong>, que devolve o rascunho."
+    ]
+  },
+  "files": {
+    "title": "Ficheiros e imagens remotas",
+    "items": [
+      "Abra um anexo para o pré-visualizar. No iPhone e iPad abre na Vista Rápida; no Android, no visualizador do sistema.",
+      "Transfira o ficheiro ou escolha <strong>Guardar nos Documentos</strong> para pôr uma cópia numa pasta em <documents>Documentos</documents>.",
+      "As imagens da internet são bloqueadas, para o remetente não saber que abriu a mensagem. Se confiar nele, escolha <strong>Carregar imagens</strong>."
+    ]
+  },
+  "actions": {
+    "title": "Transformar um e-mail em trabalho",
+    "terms": [
+      {
+        "term": "Criar ticket",
+        "meaning": "Cria um ticket com o assunto, um resumo, uma ligação para o e-mail e os ficheiros escolhidos."
+      },
+      {
+        "term": "Enviar para Finanças",
+        "meaning": "Passa uma fatura ou um recibo às Finanças para revisão. Precisa de acesso às Finanças na equipa."
+      },
+      {
+        "term": "Aceitar, Talvez, Recusar",
+        "meaning": "Responde a um convite de calendário (ficheiro .ics) e mostra se coincide com o seu calendário."
+      },
+      {
+        "term": "Partilhar num canal",
+        "meaning": "Publica num canal ou mensagem direta uma ligação para o e-mail, ou um excerto que confirme."
+      },
+      {
+        "term": "Perguntar a um agente",
+        "meaning": "Pede a um agente com acesso a esta caixa um resumo, um rascunho de resposta ou a lista de ações."
+      }
+    ]
+  },
+  "apps": {
+    "title": "Usar a caixa no Claude ou Codex",
+    "text": [
+      "Uma aplicação de IA ligada pode usar duas secções de ferramentas, <strong>Mail</strong> e <strong>Channels · Inbox</strong>. Só alcança o que você alcança, com as permissões e caixas que assinalar em <strong>As suas definições</strong> → <strong>Segurança</strong> → <strong>Nessie MCP</strong>. Ler, alterar e enviar são permissões separadas.",
+      "Uma aplicação autorizada a enviar não pergunta de cada vez. Cada e-mail espera 15 segundos, durante os quais pode ser anulado. Veja <connect>ligar uma aplicação de IA</connect>."
+    ]
+  },
+  "devices": {
+    "title": "No telemóvel e no computador",
+    "items": [
+      "iPhone e iPad: ecrãs de correio nativos com gestos de deslizar e Vista Rápida. O iPad mostra menu, lista e mensagem lado a lado.",
+      "Android: ecrãs nativos com deslizar e anular, lista e mensagem lado a lado em ecrãs largos, e o visualizador e gravação de ficheiros do sistema.",
+      "Aplicação de computador: um menu <strong>Mail</strong> com atalhos para novo e-mail, responder, responder a todos, arquivar e sincronizar todas as caixas."
+    ]
+  },
+  "good": {
+    "title": "Convém saber",
+    "items": [
+      "Um agente só lê uma caixa depois de lhe ser dado acesso.",
+      "O que um agente lê de uma caixa <strong>Só você</strong> não é mostrado aos colegas.",
+      "Mover para a reciclagem pode ser anulado a partir da <strong>Reciclagem</strong>."
+    ]
+  }
+}

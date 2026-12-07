@@ -76,7 +76,7 @@
       "Contul dvs. este folosit doar în propriile conversații, când cereți, sau după un program configurat de dvs. Ce citește un agent din el vedeți doar dvs.",
       "Fișierele sunt citite, nu copiate în Nessie, iar un fișier de peste 20 MB nu este citit.",
       "Agenții modifică doar registre din OneDrive-ul dvs. Registrele din SharePoint pot fi citite, dar nu modificate.",
-      "Nessie vă citește e-mailul din Outlook, dar nu îl trimite, nu îl mută și nu îl șterge niciodată."
+      "În <strong>Canale › Mesaje primite</strong> puteți citi, organiza și trimite e-mail Outlook. Un agent are nevoie de acces la căsuță și întreabă înainte să trimită."
     ]
   },
   "recovery": {

@@ -402,7 +402,11 @@
         "codingSessionsExecute": "Avvia e controlla il lavoro di coding, richiede importazioni archiviate e revoca le concessioni di importazione dove consentito. Il lavoro di coding può modificare file o eseguire comandi. La lettura della cronologia richiede un'autorizzazione propria.",
         "financeRead": "Legge i record finanziari, i report e le anteprime di conversione valutaria del team selezionato entro le tue autorizzazioni. I dettagli dei clienti richiedono anche Leggi clienti. Visualizzare in anteprima i CSV bancari, trovare le ricevute corrispondenti e scaricare i report salvati.",
         "financeWrite": "Prepara i record finanziari e salva impostazioni di reportistica, export e bozze di fattura. Una persona importa comunque gli estratti conto e approva le azioni finanziarie.",
-        "mailRead": "Zoek in en lees live mail in mailboxen die u goedkeurt of die door de accounttoegangsinstelling beschikbaar worden gesteld."
+        "mailRead": "Zoek in en lees live mail in mailboxen die u goedkeurt of die door de accounttoegangsinstelling beschikbaar worden gesteld.",
+        "mailWrite": "Organizzare la posta di quelle caselle, preparare bozze e agire su un’email",
+        "mailSend": "Inviare da quelle caselle senza chiedere ogni volta. Ogni email si può annullare per 15 secondi",
+        "channelsRead": "Il riepilogo dei non letti, discussioni, canali e messaggi diretti",
+        "channelsWrite": "Segnare le conversazioni come lette e pubblicare messaggi a tuo nome"
       },
       "missingScope": "Una chiamata senza l’ambito di cui ha bisogno torna come risultato di uno strumento che indica quale ambito richiedere, non come errore di trasporto, così il modello può riferire qualcosa di utile invece di insistere contro un muro.",
       "trackers": "Non esiste una famiglia di strumenti separata per i tracker esterni. Una bacheca è una bacheca sia che le sue attività nascano in Nessie sia che siano replicate da Linear, Jira, GitHub o Trello, quindi un unico insieme di strumenti copre entrambe, e ogni attività indica da dove viene. Ciò che cambia è la scrittura: una bacheca replicata da una fonte in sola lettura rifiuta una scrittura a parole, dicendo all’agente che l’altro sistema possiede il ticket e che riprovare non servirà a nulla."

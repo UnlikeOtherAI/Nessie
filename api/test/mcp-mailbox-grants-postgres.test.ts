@@ -366,7 +366,10 @@ dbTest('OAuth requests mail_read on omitted scope, narrows explicit scope, and g
 dbTest('account inheritance follows current mail rights, membership and credential revocation', async t => {
   const f = await fixture(t)
   const issued = await pairDevice(f, { approved: ['clients_read'], requested: ['clients_read'] })
-  const restricted = f.actorIn(f.owner.id, f.team.id, f.project.id, issued.credential.id)
+  const clientsOnly = f.actorIn(f.owner.id, f.team.id, f.project.id, issued.credential.id)
+  assert.deepEqual(await listGrantedMailboxes(f.prisma, clientsOnly, true), [])
+  const mail = await pairDevice(f, { approved: ['mail_read'], requested: ['mail_read'] })
+  const restricted = f.actorIn(f.owner.id, f.team.id, f.project.id, mail.credential.id)
   const ids = async () => new Set((await listGrantedMailboxes(f.prisma, restricted, true)).map(row => row.accountId))
   assert.deepEqual(await listGrantedMailboxes(f.prisma, restricted), [])
   assert.deepEqual(await ids(), new Set([f.personal.id, f.shared.id, f.gmail.id]))
@@ -378,7 +381,7 @@ dbTest('account inheritance follows current mail rights, membership and credenti
   assert.deepEqual(await ids(), new Set())
   await f.prisma.teamMember.create({ data: { ...membership, role: 'member' } })
   assert.deepEqual(await ids(), new Set([f.shared.id]))
-  await f.prisma.agentAccessCredential.update({ where: { id: issued.credential.id }, data: { revokedAt: new Date() } })
+  await f.prisma.agentAccessCredential.update({ where: { id: mail.credential.id }, data: { revokedAt: new Date() } })
   assert.deepEqual(await ids(), new Set())
 })
 

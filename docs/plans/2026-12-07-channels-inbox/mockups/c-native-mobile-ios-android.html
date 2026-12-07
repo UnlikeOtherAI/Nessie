@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Nessie Native Mobile Mail — iOS 26 SwiftUI &amp; Android Material 3</title>
+<style>
+  :root {
+    --rail: #0b172a; --sb: #232646; --tx: #0f172a; --tx2: #475569; --tx3: #64748b;
+    --sep: #e2e8f0; --accent: #2563eb; --warning: #d97706; --danger: #dc2626;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Roboto", system-ui, sans-serif;
+    background: #eef2f7; color: var(--tx); padding: 24px; -webkit-font-smoothing: antialiased;
+  }
+  .caption { font-size: 13px; font-weight: 600; color: var(--tx2); margin-bottom: 12px; }
+  .phones { display: flex; gap: 36px; align-items: flex-start; }
+  .label-top { font-size: 12.5px; font-weight: 700; color: #334155; margin-bottom: 8px; text-align: center; }
+
+  /* iPhone Frame */
+  .iphone {
+    width: 390px; height: 820px; border-radius: 44px; background: #fff;
+    border: 10px solid #0b172a; overflow: hidden; display: flex; flex-direction: column;
+    position: relative; box-shadow: 0 24px 60px rgba(11,23,42,0.22);
+  }
+  .ios-nav {
+    background: var(--rail); color: #fff; padding: 14px 16px 12px; flex: none;
+  }
+  .ios-status { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; margin-bottom: 10px; }
+  .ios-bar { display: flex; align-items: center; justify-content: space-between; }
+  .glass-pill {
+    background: rgba(255,255,255,0.16); backdrop-filter: blur(12px);
+    padding: 6px 12px; border-radius: 99px; font-size: 13px; font-weight: 600;
+  }
+  .ios-search {
+    margin: 10px 14px 6px; height: 36px; border-radius: 10px; background: #f1f5f9;
+    display: flex; align-items: center; padding: 0 12px; font-size: 13px; color: var(--tx3); gap: 6px;
+  }
+  .ios-chips { display: flex; gap: 6px; padding: 4px 14px 8px; }
+  .ichip { padding: 5px 12px; border-radius: 99px; font-size: 12px; font-weight: 600; background: #f1f5f9; color: var(--tx2); }
+  .ichip.on { background: var(--accent); color: #fff; }
+  .swipe-row {
+    display: flex; border-bottom: 1px solid var(--sep); background: #fff;
+  }
+  .swipe-left-act {
+    width: 68px; background: var(--accent); color: #fff; font-size: 11px; font-weight: 700;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; flex: none;
+  }
+  .swipe-right-acts { display: flex; flex: none; }
+  .s-flag { width: 56px; background: #f59e0b; color: #fff; font-size: 11px; font-weight: 700; display: grid; place-items: center; }
+  .s-arch { width: 62px; background: #4f46e5; color: #fff; font-size: 11px; font-weight: 700; display: grid; place-items: center; }
+  .row-content { flex: 1; min-width: 0; padding: 10px 12px; }
+  .compose-sheet {
+    margin-top: auto; background: #fff; border-top-left-radius: 20px; border-top-right-radius: 20px;
+    border-top: 1px solid #cbd5e1; box-shadow: 0 -10px 30px rgba(15,23,42,0.16);
+    padding: 10px 16px 18px;
+  }
+  .grabber { width: 38px; height: 4px; border-radius: 99px; background: #cbd5e1; margin: 0 auto 10px; }
+
+  /* Android Frame */
+  .android {
+    width: 390px; height: 820px; border-radius: 34px; background: #f8fafc;
+    border: 9px solid #1e293b; overflow: hidden; display: flex; flex-direction: column;
+    position: relative; box-shadow: 0 24px 60px rgba(11,23,42,0.22);
+  }
+  .m3-top {
+    background: var(--rail); color: #fff; padding: 14px 16px 12px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .m3-card {
+    margin: 12px; background: #fff; border-radius: 16px; padding: 14px;
+    border: 1px solid var(--sep); display: flex; flex-direction: column; gap: 10px;
+  }
+  .m3-att {
+    display: flex; align-items: center; gap: 10px; background: #f1f5f9; border-radius: 12px;
+    padding: 10px 12px;
+  }
+  .m3-pill {
+    padding: 5px 10px; border-radius: 99px; font-size: 11.5px; font-weight: 700;
+    background: #dbeafe; color: #1d4ed8;
+  }
+  .m3-snackbar {
+    margin: auto 12px 10px; background: #1e293b; color: #fff; border-radius: 10px;
+    padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; font-size: 12.5px;
+  }
+  .m3-bottom-bar {
+    height: 62px; background: #fff; border-top: 1px solid var(--sep);
+    display: flex; align-items: center; justify-content: space-around; padding: 0 10px;
+  }
+  .m3-action {
+    padding: 8px 14px; border-radius: 99px; background: #eff6ff; color: #1d4ed8;
+    font-size: 12.5px; font-weight: 700;
+  }
+</style>
+</head>
+<body>
+<div class="caption">Mockup C — 100% Web-to-Native Parity: iOS 26 (SwiftUI + QLPreviewController + Native Threads/Triage) &amp; Android (Material 3 + SAF + Hardware Back)</div>
+<div class="phones">
+  <!-- iPhone -->
+  <div>
+    <div class="label-top">iPhone · SwiftUI Native Stack + Swipes + Compose Detent</div>
+    <div class="iphone">
+      <div class="ios-nav">
+        <div class="ios-status"><span>9:41</span><span>5G 🔋</span></div>
+        <div class="ios-bar">
+          <span class="glass-pill">‹ Inbox</span>
+          <strong style="font-size:15px;">All Inboxes (17)</strong>
+          <span class="glass-pill">Select</span>
+        </div>
+      </div>
+      <div class="ios-search">🔍 Search All Inboxes</div>
+      <div class="ios-chips">
+        <span class="ichip on">All</span>
+        <span class="ichip">Unread</span>
+        <span class="ichip">Flagged</span>
+        <span class="ichip">Files</span>
+      </div>
+
+      <!-- Swiped Row -->
+      <div class="swipe-row">
+        <div class="swipe-left-act">●<br>Unread</div>
+        <div class="row-content">
+          <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700;">
+            <span>Clara Novak</span><span style="color:var(--tx3);font-weight:500;">10:42</span>
+          </div>
+          <div style="font-size:12.5px;font-weight:600;margin:2px 0;">Q4 Security Architecture 📎</div>
+          <div style="font-size:12px;color:var(--tx3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Attached are the updated PDF…</div>
+        </div>
+        <div class="swipe-right-acts">
+          <div class="s-flag">🚩</div>
+          <div class="s-arch">Archive</div>
+        </div>
+      </div>
+
+      <div style="padding:11px 14px;border-bottom:1px solid var(--sep);">
+        <div style="display:flex;justify-content:space-between;font-size:13px;">
+          <strong>🔵 Stripe Billing</strong><span style="color:var(--tx3);font-size:12px;">09:18</span>
+        </div>
+        <div style="font-size:12.5px;font-weight:600;margin-top:2px;">Invoice #INV-2026-8841 paid 📎</div>
+        <div style="font-size:12px;color:var(--tx3);">Your receipt for December compute…</div>
+      </div>
+
+      <div style="padding:11px 14px;border-bottom:1px solid var(--sep);">
+        <div style="display:flex;justify-content:space-between;font-size:13px;">
+          <span>Tomas Dvorak <span style="font-size:10.5px;background:#e0f2fe;color:#0369a1;padding:1px 5px;border-radius:4px;font-weight:600;">M365</span></span><span style="color:var(--tx3);font-size:12px;">08:05</span>
+        </div>
+        <div style="font-size:12.5px;color:var(--tx2);margin-top:2px;">Re: Android tablet dock spacing</div>
+        <div style="font-size:12px;color:var(--tx3);">Confirmed on Lenovo TB336FU · Native Threads &amp; Unread parity</div>
+      </div>
+
+      <!-- Native Compose Interactive Sheet Detent -->
+      <div class="compose-sheet">
+        <div class="grabber"></div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+          <span style="color:var(--tx2);font-size:13.5px;font-weight:600;">Cancel</span>
+          <strong style="font-size:14.5px;">New Message</strong>
+          <span style="background:var(--accent);color:#fff;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:700;">↑</span>
+        </div>
+        <div style="font-size:12.5px;padding:7px 0;border-bottom:1px solid var(--sep);color:var(--tx3);">To: <span style="color:var(--tx);font-weight:600;">Eva Kralova</span></div>
+        <div style="font-size:12.5px;padding:7px 0;border-bottom:1px solid var(--sep);color:var(--tx3);">From: <span style="color:var(--tx);">ondrej@unlikeotherai.com 🔒</span></div>
+        <div style="font-size:12.5px;padding:7px 0;border-bottom:1px solid var(--sep);font-weight:600;">Design review notes + spec</div>
+        <div style="padding:10px 0;font-size:13px;color:var(--tx2);min-height:80px;">Sharing the updated Q4 architecture file directly from Nessie Docs…</div>
+        <div style="display:flex;gap:8px;align-items:center;padding-top:8px;border-top:1px solid var(--sep);">
+          <span style="background:#eff6ff;color:#1d4ed8;padding:6px 10px;border-radius:8px;font-size:12px;font-weight:600;">📚 Nessie Docs</span>
+          <span style="background:#f1f5f9;padding:6px 10px;border-radius:8px;font-size:12px;font-weight:600;">📎 File / Photo</span>
+          <span style="margin-left:auto;background:#f1f5f9;padding:6px 10px;border-radius:8px;font-size:12px;font-weight:600;">🎙</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Android -->
+  <div>
+    <div class="label-top">Android · Native Material 3 Reader + SAF + Undo Snackbar</div>
+    <div class="android">
+      <div class="m3-top">
+        <span style="font-size:18px;">←</span>
+        <div style="flex:1;min-width:0;">
+          <div style="font-size:14.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Q4 Security Architecture</div>
+          <div style="font-size:11.5px;color:#cbd5e1;">🔒 ondrej@unlikeotherai.com</div>
+        </div>
+        <span>🗄️</span>
+        <span>🗑️</span>
+        <span>⋮</span>
+      </div>
+
+      <div class="m3-card">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div style="width:36px;height:36px;border-radius:10px;background:#0f766e;color:#fff;font-weight:700;display:grid;place-items:center;">CN</div>
+          <div style="flex:1;">
+            <div style="font-size:13.5px;font-weight:700;">Clara Novak <span style="background:#fffbeb;color:#b45309;font-size:10.5px;padding:1px 6px;border-radius:4px;">External</span></div>
+            <div style="font-size:11.5px;color:var(--tx3);">To: me, Martin · 10:42</div>
+          </div>
+        </div>
+        <div style="font-size:13px;line-height:1.5;color:#1e293b;">
+          Everything matches our compliance checklist. Attached are the updated PDF and 2027 budget workbook for Friday's packet.
+        </div>
+
+        <div class="m3-att">
+          <div style="width:32px;height:32px;border-radius:8px;background:#fee2e2;color:#b91c1c;font-size:10px;font-weight:800;display:grid;place-items:center;">PDF</div>
+          <div style="flex:1;min-width:0;">
+            <div style="font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Q4-Architecture-Review.pdf</div>
+            <div style="font-size:11px;color:var(--tx3);">2.6 MB · Tap to open natively</div>
+          </div>
+          <span class="m3-pill">Save to Docs</span>
+        </div>
+
+        <div class="m3-att">
+          <div style="width:32px;height:32px;border-radius:8px;background:#dcfce7;color:#15803d;font-size:10px;font-weight:800;display:grid;place-items:center;">XLSX</div>
+          <div style="flex:1;min-width:0;">
+            <div style="font-size:12.5px;font-weight:600;">Budget-2027.xlsx</div>
+            <div style="font-size:11px;color:var(--tx3);">814 KB</div>
+          </div>
+          <span class="m3-pill">Save to Device</span>
+        </div>
+      </div>
+
+      <div style="margin:0 12px;background:#f5f3ff;border:1px solid #ddd6fe;border-radius:12px;padding:11px 13px;display:flex;align-items:center;justify-content:space-between;font-size:12.5px;">
+        <span>✨ <strong>Personal Assistant</strong> drafted reply · Ticket &amp; Finance ready</span>
+        <strong style="color:#6d28d9;">Review</strong>
+      </div>
+
+      <div class="m3-snackbar">
+        <span>Archived 1 conversation</span>
+        <strong style="color:#93c5fd;">UNDO</strong>
+      </div>
+
+      <div class="m3-bottom-bar">
+        <span class="m3-action">↩ Reply</span>
+        <span class="m3-action">↩↩ Reply All</span>
+        <span class="m3-action">↪ Forward</span>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

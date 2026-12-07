@@ -370,6 +370,14 @@
       "label": "Leggere la posta di Outlook",
       "description": "Importare la nuova posta così che il tuo assistente la esamini all’arrivo. Niente viene inviato, spostato o eliminato."
     },
+    "mail.write": {
+      "label": "Organizzare e preparare bozze in Outlook",
+      "description": "Contrassegnare messaggi come letti o speciali, spostare o archiviare conversazioni e salvare bozze."
+    },
+    "mail.send": {
+      "label": "Inviare posta di Outlook a tuo nome",
+      "description": "Inviare nuove e-mail e risposte dal tuo account Microsoft 365 collegato."
+    },
     "calendar.read": {
       "label": "Leggere il calendario di Outlook",
       "description": "Elencare i calendari e leggere i dettagli degli eventi."

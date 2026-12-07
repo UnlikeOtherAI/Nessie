@@ -1,20 +1,29 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import {
   buildChannelMessagePath,
+  ChannelsInboxUnreadResponseSchema,
   parseChannelId,
   UnreadDirectMessageRecordSchema,
+  type ChannelsInboxMarkReadInput,
+  type ChannelsInboxUnreadResponse,
   type UnreadDirectMessageRecord,
 } from '@nessie/schemas'
 import type { AuthorizedActionContext, UoaSessionIdentity } from '@nessie/schemas'
 import { z } from 'zod'
 
 import { resolveDisclosureViewer } from '@nessie/runtime'
-import { loadUnreadCountsByThread, messageReadStateJoins, unreadMessagePredicate } from '@nessie/team-admin'
+import {
+  loadUnreadCountsByThread,
+  messageReadStateJoins,
+  unreadMessagePredicate,
+  type LivePersonDisplayResolver,
+} from '@nessie/team-admin'
 
 import { acknowledgeUnreadMessages } from './bulk-message-read.js'
 import { buildChannelListWhere } from './channels.js'
 import { evaluateMessageReadAccess } from './message-read-access.js'
 import { listReadableChannelThreadIds } from './message-read-state.js'
+import { listThreadActivity, markThreadActivityRead } from './thread-activity.js'
 
 type UnreadMessageRow = {
   message_id: string
@@ -261,4 +270,150 @@ export const markUnreadChannelMessagesRead = async (
     ${messageReadStateJoins(input.userId)}
     WHERE t.id = ANY(${threadIds}::uuid[]) AND ${unreadMessagePredicate(input.userId)}
   `)
+}
+
+const channelPreviewText = (latestMessage: UnreadMessageRecord['latestMessage']): string => {
+  if (latestMessage.restricted || latestMessage.deleted) return ''
+  return latestMessage.content.replace(/\s+/g, ' ').trim().slice(0, 240)
+}
+
+/**
+ * Unified `Channels > INBOX` unread projection scoped strictly to the caller's
+ * selected team (`viewer.teamId`) and entitled unread channels (`unreadCount > 0`).
+ */
+export const listChannelsInboxUnread = async (
+  prisma: PrismaClient,
+  viewer: UnreadMessageViewer,
+  personDisplays?: LivePersonDisplayResolver,
+): Promise<ChannelsInboxUnreadResponse> => {
+  const [unreadRecords, threadActivity] = await Promise.all([
+    listUnreadChannelMessages(prisma, viewer),
+    listThreadActivity(prisma, {
+      ...viewer,
+      ...(personDisplays ? { personDisplays } : {}),
+      limit: 1,
+      unreadOnly: true,
+    }),
+  ])
+
+  const channelIds = [...new Set(unreadRecords.map((record) => record.channelId))]
+  const channelMetaRows = channelIds.length === 0
+    ? []
+    : await prisma.channel.findMany({
+        where: {
+          AND: [buildChannelListWhere(viewer.userId, viewer.organizationId, { selectedTeamId: viewer.teamId })],
+          id: { in: channelIds },
+          members: { some: { userId: viewer.userId } },
+        },
+        select: {
+          id: true,
+          type: true,
+          projectId: true,
+          project: {
+            select: {
+              id: true,
+              name: true,
+              avatarEmoji: true,
+              avatarAttachmentId: true,
+              channelRoot: true,
+              deletedAt: true,
+            },
+          },
+        },
+      })
+
+  const metaById = new Map(channelMetaRows.map((row) => [row.id, row]))
+  const direct: ChannelsInboxUnreadResponse['direct'] = []
+  const shared: ChannelsInboxUnreadResponse['shared'] = []
+  const projectMap = new Map<string, ChannelsInboxUnreadResponse['projects'][number] & { latestMs: number }>()
+
+  for (const record of unreadRecords) {
+    if (record.unreadCount <= 0) continue
+    const meta = metaById.get(record.channelId)
+    if (!meta) continue
+    const channelItem = {
+      channelId: record.channelId,
+      ...(record.threadId ? { threadId: record.threadId } : {}),
+      label: record.channelLabel,
+      preview: channelPreviewText(record.latestMessage),
+      unreadCount: record.unreadCount,
+      lastMessageAt: record.latestMessage.createdAt,
+      href: record.href,
+    }
+
+    if (meta.type === 'dm') {
+      direct.push(channelItem)
+      continue
+    }
+
+    const project = meta.project
+    if (meta.projectId && project && !project.channelRoot && project.deletedAt === null) {
+      const msgMs = Date.parse(channelItem.lastMessageAt) || 0
+      const existing = projectMap.get(project.id)
+      if (existing) {
+        existing.unreadCount += channelItem.unreadCount
+        existing.channels.push(channelItem)
+        if (msgMs > existing.latestMs) existing.latestMs = msgMs
+      } else {
+        projectMap.set(project.id, {
+          projectId: project.id,
+          name: project.name,
+          icon: project.avatarEmoji ?? null,
+          pictureUrl: project.avatarAttachmentId ? `/api/attachments/${project.avatarAttachmentId}/thumbnail` : null,
+          unreadCount: channelItem.unreadCount,
+          channels: [channelItem],
+          latestMs: msgMs,
+        })
+      }
+      continue
+    }
+
+    shared.push(channelItem)
+  }
+
+  const projects = [...projectMap.values()]
+    .filter((entry) => entry.unreadCount > 0)
+    .sort((left, right) => right.latestMs - left.latestMs)
+    .map(({ latestMs: _latestMs, ...entry }) => entry)
+
+  return ChannelsInboxUnreadResponseSchema.parse({
+    projects,
+    direct,
+    shared,
+    projectsUnreadTotal: projects.reduce((sum, item) => sum + item.unreadCount, 0),
+    directUnreadTotal: direct.reduce((sum, item) => sum + item.unreadCount, 0),
+    sharedUnreadTotal: shared.reduce((sum, item) => sum + item.unreadCount, 0),
+    threadsUnreadTotal: threadActivity.data.unreadTotal,
+  })
+}
+
+export const markChannelsInboxRead = async (
+  prisma: PrismaClient,
+  viewer: UnreadMessageViewer,
+  input: ChannelsInboxMarkReadInput,
+): Promise<string[]> => {
+  if (input.scope === 'threads') {
+    return markThreadActivityRead(prisma, viewer)
+  }
+  if (input.scope === 'project') {
+    return markUnreadChannelMessagesRead(prisma, viewer, { projectIds: [input.projectId] })
+  }
+  if (input.scope === 'channel') {
+    return markUnreadChannelMessagesRead(prisma, viewer, { channelIds: [input.channelId] })
+  }
+  const channels = await prisma.channel.findMany({
+    where: {
+      AND: [buildChannelListWhere(viewer.userId, viewer.organizationId, { selectedTeamId: viewer.teamId })],
+      members: { some: { userId: viewer.userId } },
+      ...(input.scope === 'direct'
+        ? { type: 'dm' as const }
+        : {
+            type: { not: 'dm' as const },
+            OR: [{ projectId: null }, { project: { channelRoot: true } }],
+          }),
+    },
+    select: { id: true },
+  })
+  if (channels.length === 0) return []
+  return markUnreadChannelMessagesRead(prisma, viewer, { channelIds: channels.map((row) => row.id) })
 }

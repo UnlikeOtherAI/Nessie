@@ -29,7 +29,7 @@
         "Velg <strong>Kun uleste</strong> på siden <strong>Varsler</strong> for å se hva som gjenstår. Velg <strong>Merk alle som lest</strong> for å fjerne alle uleste varsler samtidig."
       ],
       "after": [
-        "For uleste samtaler og svar åpner du <strong>Uleste meldinger</strong> eller <strong>Tråder</strong> i <strong>Kanaler</strong>. Se <conversations>les og administrer samtaler</conversations> for disse kontrollene, eller <settings>Dine innstillinger</settings> for varselinnstillinger."
+        "Uleste samtaler og svar finner du i <inbox>Innboks</inbox> øverst i <strong>Kanaler</strong>. Se <conversations>lese og administrere samtaler</conversations> om kontrollene, eller <settings>Dine innstillinger</settings> om varsler."
       ]
     },
     "teams": {
