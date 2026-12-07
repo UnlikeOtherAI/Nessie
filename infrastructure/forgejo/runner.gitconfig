@@ -4,3 +4,7 @@
     insteadOf = https://data.forgejo.org/Mozilla-Actions/sccache-action
 [url "https://github.com/jdx/mise-action"]
     insteadOf = https://data.forgejo.org/jdx/mise-action
+[url "https://data.forgejo.org/forgejo/upload-artifact"]
+    insteadOf = https://data.forgejo.org/actions/upload-artifact
+[url "https://data.forgejo.org/forgejo/download-artifact"]
+    insteadOf = https://data.forgejo.org/actions/download-artifact
