@@ -1,89 +1,13 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
-import test, { type TestContext } from 'node:test'
-import Fastify from 'fastify'
-import { PrismaClient } from '@prisma/client'
-import { AuthorizedActionContextSchema } from '@nessie/schemas'
-import { PayrollRequestSchema, type PayrollCommand } from '@nessie/schemas/finance-payroll-records'
+import test from 'node:test'
+import { PayrollRequestSchema } from '@nessie/schemas/finance-payroll-records'
 import { createPolicyRule } from '../src/services/policy-rules.js'
 import { payrollRules } from '../src/services/finance-payroll/access.js'
 import { nextPayrollPeriod } from '../src/services/payroll-setup/schedule.js'
 import { payrollAmounts } from '../src/services/finance-payroll/records.js'
-import { applyPayrollCommand, saveCalculatedPayrollEntry } from '../src/services/finance-payroll/command.js'
-import { registerPayrollRoutes } from '../src/routes/finance-payroll.js'
-import type { RouteDeps } from '../src/routes/types.js'
-import { admitLocalFinanceHuman, createFinanceHumanAuthority } from './finance-authority.fixture.js'
-
-const base = '/api/finance/payroll'
-const sourceReference = 'Payroll provider statement 24'
-const lines = [{ kind: 'earning', label: 'Base pay', amount: '9007199254740993.15' },
-  { kind: 'deduction', label: 'Withholding', amount: '0.10' }, { kind: 'employerLiability', label: 'Insurance',
-    amount: '0.25' }] as const
-const dates = { startOn: '2027-01-01', endOn: '2027-01-31', payOn: '2027-02-05', taxPayOn: '2027-02-06', currency: 'GBP' } as const
-const requireDb = process.env.DATABASE_URL ? test : test.skip
-async function setup(t: TestContext, signed = false) {
-  const db = new PrismaClient()
-  const org = await db.organization.create({ data: signed ? {externalOrgId: randomUUID()} : {} })
-  const project = await db.project.create({ data: { organizationId: org.id, name: 'Payroll verification' } })
-  const addTeam = () => db.team.create({ data: { projectId: project.id,
-    ...(signed && {externalOrgId:org.externalOrgId,externalTeamId:randomUUID()}) } })
-  const team = await addTeam()
-  const authorities: Awaited<ReturnType<typeof createFinanceHumanAuthority>>[] = []
-  t.after(async () => {
-    try { await Promise.all(authorities.map(authority => authority.close())) } finally { await db.$disconnect() }
-  })
-  const addActor = async (keys: (keyof typeof payrollRules)[], teamId = team.id) => {
-    const person = await db.user.create({ data: { superAdmin: true, ...(signed && {uoaSub:randomUUID()}) } })
-    await db.teamMember.create({ data: { teamId, userId: person.id } })
-    await db.organizationMember.create({ data: { organizationId: org.id, userId: person.id, role: 'owner' } })
-    for (const key of keys) await createPolicyRule(db, { ...payrollRules[key], organizationId: org.id,
-      scope: 'team', scopeId: teamId, effect: 'allow', createdBy: person.id, bindings: [{ actorType: 'user',
-        actorId: person.id }] })
-    const source = AuthorizedActionContextSchema.parse({ actor: { actorType: 'user',
-      actorId: person.id },
-      tenant: { organizationId: org.id, teamId }, actionContext: { requestId: randomUUID(),
-        ...(signed && {uoaIdentity:{ subject:person.uoaSub!, organizationId:org.externalOrgId!,
-          teamId:team.externalTeamId!, tokenVersion:1 }}) } })
-    if (!signed) return admitLocalFinanceHuman(db, source)
-    const authority = await createFinanceHumanAuthority(db, source, [team.externalTeamId!])
-    authorities.push(authority)
-    return authority.admit()
-  }
-  const manager = await addActor(Object.keys(payrollRules) as (keyof typeof payrollRules)[])
-  const book = await db.payrollBook.create({ data: { organizationId: org.id, teamId: team.id } })
-  const { id: employerId } = await db.payrollEmployer.create({ data: { bookId: book.id, country: 'GB', versions: {
-    create: { revision: 1, effectiveOn: new Date('2026-01-01'), details: { legalName: 'Test employer', registration: '',
-      provider: '', bankFormat: '', frequency: 'monthly', payDay: 31, monthOffset: 0, weekend: 'previous' } },
-  } } })
-  const session = { actor: manager }
-  const app = Fastify()
-  t.after(() => app.close())
-  registerPayrollRoutes(app, { prisma: db, requireActorContext: () => session.actor, requireUserActor: () => true,
-    parseHeaderValue: (value: string) => value, isJsonContentType: () => true,
-      allowedCorsOrigins: new Set(['https://test.nessie.test']),
-    config: { mode: 'local' } } as unknown as RouteDeps)
-  const post = (command: PayrollCommand, key = randomUUID()) => app.inject({ method: 'POST', url: base + '/commands',
-    payload: { key, command }, headers: { origin: 'https://test.nessie.test' } })
-  const write = async (command: PayrollCommand, key = randomUUID()) => {
-    const response = await post(command, key)
-    assert.equal(response.statusCode, 200, response.body)
-    assert.equal(response.json().data.key, key)
-    return response.json().data.id as string
-  }
-  const seed = (command: PayrollCommand) => db.$transaction(tx =>
-    applyPayrollCommand(tx, book.id, manager.actor.actorId, command))
-  const draft = async (departmentId: string | null = null,
-    create: (command: PayrollCommand) => Promise<string> = write) => {
-    const employeeId = await create({ action: 'employee', employerId, employeeNumber: 'EMP-42' })
-    const termId = await create({ action: 'terms', employeeId, departmentId, effectiveOn: dates.startOn, jobTitle: 'Welder',
-      country: 'GB', currency: 'GBP', frequency: 'monthly', basePay: '5123.12' })
-    const periodId = await create({ action: 'period', employerId, ...dates })
-    const entry = { action: 'entry' as const, periodId, employeeId, lines: [...lines], sourceReference, version: 1 }
-    return { employeeId, periodId, termId, entry }
-  }
-  return { db, org, team, manager, authorities, book, employerId, app, addTeam, addActor,
-    session, post, write, draft, seed }
-}
+import { saveCalculatedPayrollEntry } from '../src/services/finance-payroll/command.js'
+import { base, dates, lines, requireDb, setup } from './finance-payroll-records.fixture.js'
 
 test('gross, net, refunds and employer liabilities retain currency precision', () => {
   const totals = payrollAmounts('GBP', [...lines], false)
@@ -461,57 +385,4 @@ requireDb('daily hours use dated rates and provider leave pay, stay private and 
   const redacted = await f.app.inject(base + '/time?period=' + periodId)
   assert.equal(redacted.statusCode, 200)
   assert.doesNotMatch(redacted.body, /Private medical reason|8\.5/)
-})
-
-requireDb('signed hours import previews dated rates, commits once and retains original source and undo history', async t => {
-  const f = await setup(t, true), { employeeId, periodId, termId } = await f.draft(null, f.seed)
-  const root = base + '/imports/hours-' + periodId
-  const source = { name:'clock.tsv', bytes:Buffer.from('Pay number\tDate\tNormal hours\tNight\n' +
-    'EMP-42\t2027-01-03\t2.5\t1\nEMP-42\t2027-01-04\t3\t').toString('base64') }
-  const post = (step:string, payload:object) => f.app.inject({ method:'POST', url:root + '/' + step,
-    headers:{ origin:'https://test.nessie.test' }, payload })
-  const checked = async (step:string, payload:object) => {
-    const response = await post(step, payload)
-    assert.equal(response.statusCode, 200, response.body)
-    return response.json().data
-  }
-  const signedBefore = f.authorities[0]!.state.signedRequests
-  const inspected = await checked('inspect', { source })
-  assert.ok(f.authorities[0]!.state.signedRequests > signedBefore)
-  assert.deepEqual(inspected.mapping, ['number','date','normalHours','ignore'])
-  const choices = { mapping:['number','date','normalHours','extraHours'], decisions:[], total:null }
-  const preview = () => checked('check', { source, choices })
-  assert.deepEqual((await preview()).rows.map((r:{ status:string }) => r.status), ['terms','terms'])
-  await f.db.payrollTimeRate.create({ data:{ bookId:f.book.id, employeeId, termId,
-    rates:{ normal:'12', extra:[{kind:'Night',rate:'17'}] } } })
-  const plan = await preview(), key = randomUUID()
-  assert.ok(plan.token)
-  const input = { choices, source, token:plan.token, key }
-  assert.equal((await checked('apply', input)).id, key)
-  assert.equal((await checked('apply', input)).id, key)
-  const rows = await f.db.payrollTimeDay.findMany({ where:{ periodId }, orderBy:{ workedOn:'asc' } })
-  assert.deepEqual(rows.map(r => r.source), [2,3].map(row => ({ importId:key, filename:source.name, row })))
-  assert.deepEqual(rows[0]!.hours, { normalHours:'2.5', extraHours:[{kind:'Night',hours:'1'}] })
-  assert.equal((await preview()).token, null)
-  const historic = await f.app.inject(root + '/history?id=' + key)
-  assert.deepEqual(historic.json().data.source, source)
-  await checked('undo', { key:randomUUID(), id:key })
-  assert.equal((await f.app.inject(root + '/history')).json().data[0].undone, true)
-  assert.equal(await f.db.payrollTimeDay.count({ where:{periodId,state:'void'} }), 2)
-})
-
-requireDb('staff hours import refuses restricted managers, missing grants and frozen periods', async t => {
-  const f = await setup(t, true), { periodId } = await f.draft(null, f.seed)
-  const url = base + '/imports/hours-' + periodId + '/inspect'
-  const inspect = () => f.app.inject({ method:'POST', url, headers:{origin:'https://test.nessie.test'},
-    payload:{ source:{ name:'hours.csv',bytes:Buffer.from('Pay number,Date,Hours\nEMP-42,2027-01-06,1').toString('base64') } } })
-  f.session.actor = await f.addActor(['runView','runEdit','peopleView'])
-  assert.equal((await inspect()).statusCode, 403)
-  f.session.actor = f.manager
-  const where = { bookId:f.book.id, actorId:f.manager.actor.actorId }
-  await f.db.payrollApproverLimit.create({ data:{ ...where, departmentIds:[] } })
-  assert.equal((await inspect()).statusCode, 403)
-  await f.db.payrollApproverLimit.delete({ where:{ bookId_actorId:where } })
-  await f.db.payrollPeriod.update({ where:{id:periodId}, data:{status:'approved',version:{increment:1}} })
-  assert.equal((await inspect()).statusCode, 409)
 })
