@@ -417,7 +417,9 @@ requireDb('daily hours use dated rates and provider leave pay, stay private and 
   assert.equal(detail.entries[0].lines[0].time.termId, termId)
   assert.equal(detail.entries[0].lines[0].time.date, day.date)
   assert.doesNotMatch(JSON.stringify(detail), /Private medical reason|entitlementDays/)
-  assert.equal((await f.post({ action: 'approve', periodId, version: 4 })).statusCode, 409)
+  const selfApproval = await f.post({ action: 'approve', periodId, version: 4 })
+  assert.equal(selfApproval.statusCode, 403, selfApproval.body)
+  assert.equal(selfApproval.json().error.code, 'FINANCE_PAYROLL_SECOND_APPROVER')
   await save({ ...day, version: 4, hours: { normalHours: '2', extraHours: [] } })
   f.session.actor = second
   assert.equal((await f.post({ action: 'approve', periodId, version: 5 })).statusCode, 409)
