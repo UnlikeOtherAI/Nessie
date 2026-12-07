@@ -9,7 +9,7 @@ export type PayrollCurrency = z.infer<typeof PayrollCurrencySchema>
 export const PAYROLL_PRECISION = FINANCE_CURRENCY_PRECISION
 export const PAYROLL_PEOPLE_ACTIONS = ['view', 'create', 'edit'] as const
 export const PAYROLL_RUN_ACTIONS = ['view', 'create', 'edit', 'approve', 'export'] as const
-const commandNames = ['employee', 'member', 'payslipName', 'terms', 'period', 'entry', 'participation', 'approve', 'finalize', 'correct', 'markPaid'] as const
+const commandNames = ['employee', 'member', 'payslipName', 'terms', 'period', 'entry', 'participation', 'approve', 'finalize', 'correct', 'markPaid', 'undoPayment'] as const
 const id = z.string().uuid().toLowerCase()
 const date = z.string().date()
 const text = (max: number) => z.string().trim().min(1).max(max).regex(/^[^\p{Cc}\p{Cf}\p{Zl}\p{Zp}]+$/u)
@@ -28,9 +28,17 @@ const line = z.object({ kind: z.enum(['earning', 'deduction', 'employerLiability
   amount: FinanceAmountSchema }).strict()
 const entry = z.object({ employeeId: id, lines: z.array(line).min(1).max(128), sourceReference: text(250) }).strict()
 
-export const PayrollPaymentCommandSchema = z.object({ action: z.literal('markPaid'), ...target, paidOn: date,
-  reference: text(120) }).strict()
-const paymentRecord = PayrollPaymentCommandSchema.pick({ paidOn: true, reference: true })
+const paymentVersion = z.number().int().min(0).max(2147483646)
+const paymentTarget = { ...target, paymentVersion }
+export const MarkPayrollPaymentSchema = z.object({ action: z.literal('markPaid'), ...paymentTarget,
+  entryIds: z.array(id).min(1).max(10000), paidOn: date, paidFrom: text(160), reference: text(160).optional() }).strict()
+export const UndoPayrollPaymentSchema = z.object({ action: z.literal('undoPayment'), ...paymentTarget,
+  batchId: id, reason: text(250) }).strict()
+export const PayrollPaymentCommandSchema = z.discriminatedUnion('action', [MarkPayrollPaymentSchema, UndoPayrollPaymentSchema])
+const paymentBatch = z.object({ id, entryIds: z.array(id), paidOn: date, paidFrom: text(160).nullable(),
+  reference: text(160).nullable(), recordedAt: z.string().datetime().nullable(), recordedBy: z.string().nullable(),
+  undone: z.boolean(), undoReason: text(250).nullable(), undoneAt: z.string().datetime().nullable(),
+  undoneBy: z.string().nullable() }).strict()
 
 export const PayrollEntryCommandSchema = entry.extend({ action: z.literal('entry'), ...target })
 export const PayrollCommandSchema = z.discriminatedUnion('action', [
@@ -47,7 +55,8 @@ export const PayrollCommandSchema = z.discriminatedUnion('action', [
   z.object({ action: z.literal('approve'), ...target }).strict(),
   z.object({ action: z.literal('finalize'), ...target }).strict(),
   z.object({ action: z.literal('correct'), ...target, reason: text(250) }).strict(),
-  PayrollPaymentCommandSchema,
+  MarkPayrollPaymentSchema,
+  UndoPayrollPaymentSchema,
 ])
 export type PayrollCommand = z.infer<typeof PayrollCommandSchema>
 export const PayrollRequestSchema = z.object({ key: id, command: PayrollCommandSchema }).strict()
@@ -71,7 +80,7 @@ const participant = z.object({ employeeId: id, employeeNumber, termId: id, depar
 export const PayrollParticipationEventSchema = participant.extend({ version, excluded: z.boolean(), reason: text(250) })
 export const PayrollDetailSchema = PayrollPeriodSchema.extend({
   entries: z.array(reviewEntry),
-  paymentRecord: paymentRecord.nullable(),
+  payments: z.object({ version: paymentVersion.nullable(), batches: z.array(paymentBatch) }).strict(),
   outstandingPeople: z.array(participant), excludedPeople: z.array(participant),
   participationHistory: z.array(PayrollParticipationEventSchema),
   regularItems: PayrollSettingsSchema.shape.regularItems,

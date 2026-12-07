@@ -7,9 +7,10 @@ import { departmentPeriods } from './participation-scope.js'
 import { canSignRun, runParticipation } from './participation.js'
 import { payrollReview } from './review.js'
 import { approvalLimits, payrollVisibilityLimit } from '../payroll-setup/approvals.js'
-import { paymentRecord } from './payments.js'
 import { approvalAttention } from './run-attention.js'
 import { payslipView } from './payslip-view.js'
+import type { LivePersonDisplayResolver } from '@nessie/team-admin'
+import { displayPayrollPaymentState, payrollPaymentState } from './payments.js'
 import { PayrollAccessSchema, PayrollDetailSchema, PayrollHomeSchema } from '@nessie/schemas/finance-payroll-records'
 import { FinanceNativeAccessError, prepareFinanceNativeAccess,
   protectFinanceNativeAction } from '../finance-native-access.js'
@@ -92,12 +93,11 @@ export async function payrollHome(db: PrismaClient, actor: AuthorizedActionConte
   })
 }
 
-export async function payrollPeriod(db: PrismaClient, actor: AuthorizedActionContext, id: string, exportPayments = false) {
+export async function payrollPeriod(db: PrismaClient, actor: AuthorizedActionContext, id: string,
+  personDisplays?: LivePersonDisplayResolver) {
   const grants = await payrollPermissions(db, actor)
-  const readDraft = !exportPayments && draftReader(grants)
-  const rules = [view, ...(readDraft ? [payrollRules[readDraft]] : []),
-    ...(exportPayments ? [payrollRules.runExport] : [])]
-  return protectFinanceNativeAction(db, actor, rules, async () => {
+  const readDraft = draftReader(grants)
+  return protectFinanceNativeAction(db, actor, readDraft ? [view, payrollRules[readDraft]] : [view], async () => {
     const scope = bookScope(actor)
     const finalized = !!await db.payrollPeriod.findFirst({ where: { id, book: scope, status: 'finalized' }, select: { id: true } })
     const limit = await payrollVisibilityLimit(db, scope, actor.actor.actorId, finalized)
@@ -130,14 +130,17 @@ export async function payrollPeriod(db: PrismaClient, actor: AuthorizedActionCon
         outstanding: outstandingPeople.length, entryCount: period._count.entries, permitted: grants.has('runApprove') })
       const mayEdit = limit === null && grants.has('runEdit') && grants.has('peopleView')
       const review = await payrollReview(tx, period, entries, limit, mayEdit)
-      const payment = period.status === 'finalized' ? await paymentRecord(tx, period, limit === null) : null
-      return PayrollDetailSchema.parse({ ...periodRecord(period), ...(limit !== null && { reason: null }), ...review,
-        ...decision, paymentRecord: payment, canManageApprovalSettings: limit === null && grants.has('setupView') && grants.has('setupAdmin'),
-        entries, outstandingPeople, excludedPeople, participationHistory,
-        outsideDepartmentCount: period._count.entries - entries.length })
+      const payments = await payrollPaymentState(tx, period, entries.map(entry => entry.id), limit === null)
+      return { ...periodRecord(period), ...(limit !== null && { reason: null }), ...review,
+        ...decision, entries, payments, outstandingPeople, excludedPeople, participationHistory,
+        canManageApprovalSettings: limit === null && grants.has('setupView') && grants.has('setupAdmin'),
+        outsideDepartmentCount: period._count.entries - entries.length }
     }, { isolationLevel: 'RepeatableRead' })
+    const payments = await displayPayrollPaymentState(db, result.payments, {
+      ...bookScope(actor), identity: actor.actionContext.uoaIdentity,
+    }, personDisplays)
     await recheckPayrollLimit(db, actor, limit, finalized)
-    return result
+    return PayrollDetailSchema.parse({ ...result, payments })
   })
 }
 export async function readPayslip(db: PrismaClient, actor: AuthorizedActionContext, id: string, download = false) {
