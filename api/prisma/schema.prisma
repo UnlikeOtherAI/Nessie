@@ -617,6 +617,8 @@ enum ResourceShareScope {
 enum ResourceShareAccess {
   read
   write
+  comment
+  contribute
 }
 
 enum ResourceShareStatus {

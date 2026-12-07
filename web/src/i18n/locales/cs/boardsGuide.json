@@ -39,7 +39,7 @@
     "title": "Nastavení nástěnky",
     "text": [
       "Otevřete nástěnku a zvolte <strong>Konfigurovat</strong> → <strong>Nastavení nástěnky…</strong>. Její záložky jsou <strong>Obecné</strong>, <strong>Sloupce</strong>, <strong>Sledující</strong>, <strong>Štítky</strong>, <strong>Typy</strong> a <strong>Připojené zdroje</strong>. Na záložce <strong>Obecné</strong> nástěnku přejmenujete, změníte její ikonu a zvolíte <strong>Nastavit jako výchozí</strong>, aby se projekt otvíral na ní.",
-      "V nastavení nástěnky otevřete Sdílení. Zvolte Sdílet s prvním týmem nebo přidejte další tým tlačítkem Sdílet nástěnku. V dialogu vyberte tým, jehož jste členem, a povolte prohlížení nebo úpravy. Každý tým má v tabulce vlastní řádek. Jen původní tým může přes Upravit přístup oprávnění změnit nebo odebrat. Sdílenou nástěnku najdete v Projekty → Procházet všechny projekty."
+      "V nastavení nástěnky otevřete Sdílení a vyberte tým a oprávnění. Tým může nástěnku prohlížet, také komentovat, vytvářet tikety a upravovat ty přidělené sobě, nebo upravovat všechny upravitelné tikety. V režimu vlastních tiketů se nový tiket přidělí autorovi. Po změně či odebrání přiřazení může autor dál číst a komentovat. Oprávnění lze změnit či odebrat v řádku týmu. Sdílená nástěnka je v přehledu projektů."
     ]
   },
   "columns": {

@@ -165,6 +165,8 @@ export {
   BoardSharedIterationRecordSchema,
   BoardSharedResourceRecordSchema,
   ResourceShareAccessSchema,
+  BoardShareAccessSchema,
+  type BoardShareAccess,
   ResourceShareHealthReasonCodeSchema,
   ResourceShareHealthSchema,
   ResourceShareScopeSchema,

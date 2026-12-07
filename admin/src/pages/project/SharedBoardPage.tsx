@@ -1,3 +1,5 @@
+import { TaskCommentsSection } from '../../components/features/projects/kanban/TaskCommentsSection'
+import { BoardAccessPill } from '../../components/features/projects/BoardAccessPill'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useParams } from 'react-router-dom'
@@ -28,8 +30,8 @@ export const SharedBoardPage = () => {
         title={board ? projectBoardName(board, t) : t('boardSharing.received')}
         backLabel={t('directory.title')}
         onBack={() => navigation?.back({ fallback: '/projects/directory' })}
-        subtitle={
-          board ? t(board.access === 'write' ? 'boardSharing.write' : 'boardSharing.read') : undefined
+        subtitleContent={
+          board ? <BoardAccessPill access={board.access} /> : undefined
         }
       />
       <PageBody>
@@ -67,7 +69,8 @@ export const SharedBoardPage = () => {
                 {board.truncated && <p>{t('boardView.truncated')}</p>}
                 {(task || (opened === 'new' && board.canCreate)) && (
                   <TicketEditor
-                    key={shareId + opened}
+                    key={shareId + opened + (task?.viewerCanEdit ? 'edit' : 'view')}
+                    shareId={shareId}
                     board={board}
                     task={task}
                     pending={save.isPending}
@@ -86,6 +89,7 @@ export const SharedBoardPage = () => {
 }
 
 const TicketEditor = ({
+  shareId,
   board,
   task,
   pending,
@@ -93,6 +97,7 @@ const TicketEditor = ({
   onClose,
   onSave,
 }: {
+  shareId: string
   board: ReceivedBoard
   task?: BoardTaskRecord
   pending: boolean
@@ -125,7 +130,7 @@ const TicketEditor = ({
       >
         <FormField label={t('taskDialog.title')}>
           <Input
-            value={title}
+            value={editable ? title : task?.title ?? ''}
             required
             maxLength={500}
             readOnly={!editable}
@@ -135,14 +140,14 @@ const TicketEditor = ({
         {task?.purpose && <p>{task.purpose}</p>}
         <FormField label={t('editDialog.description')}>
           <Textarea
-            value={detail}
+            value={editable ? detail : task?.detail ?? ''}
             maxLength={50000}
             readOnly={!editable}
             onChange={(e) => setDetail(e.target.value)}
           />
         </FormField>
         <FormField label={t('taskFields.column')}>
-          <Select value={columnId} disabled={!editable} onChange={(e) => setColumn(e.target.value)}>
+          <Select value={editable ? columnId : task?.columnId ?? ''} disabled={!editable} onChange={(e) => setColumn(e.target.value)}>
             {board.columns.map((column) => (
               <option key={column.id} value={column.id}>
                 {projectBoardColumnName(column, t)}
@@ -152,7 +157,7 @@ const TicketEditor = ({
         </FormField>
         <FormField label={t('taskDialog.priority.label')}>
           <Select
-            value={priority}
+            value={editable ? priority : task?.priority}
             disabled={!editable}
             onChange={(e) => setPriority(e.target.value as TaskPriority)}
           >
@@ -170,6 +175,10 @@ const TicketEditor = ({
           </button>
         )}
       </form>
+      {task && <TaskCommentsSection
+        key={task.id} taskId={task.id} shareId={shareId} projectId={null} externalLink={null}
+        canComment={board.access !== 'read' && !task.archivedAt} readOnly
+      />}
     </Dialog>
   )
 }
