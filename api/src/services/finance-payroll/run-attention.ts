@@ -1,33 +1,27 @@
 import type { PayrollPeriod, Prisma } from '@prisma/client'
-import { approvalCoverage } from '../payroll-setup/approvals.js'
-import { wasPreparedBy } from './access.js'
+import { canSignRun, runParticipation } from './participation.js'
 
-type Period = Pick<PayrollPeriod, 'id' | 'bookId' | 'status' | 'version' | 'secondApprover'>
-
-export async function draftApproval(tx: Prisma.TransactionClient, period: Period, actorId: string,
-  departments: (string | null)[], limit: string[] | null, signed: { version: number; groupKey: string }[],
-  mayApprove: boolean) {
-  const pending = period.status === 'draft' && approvalCoverage(departments, limit,
-    signed.filter(a => a.version === period.version).map(a => a.groupKey)).eligible.length > 0
-  const needsOtherApprover = pending && period.secondApprover && await wasPreparedBy(tx, period.bookId, period.id, actorId)
-  return { needsOtherApprover, canApprove: pending && mayApprove && !needsOtherApprover }
-}
-
-/** A home row carries only the action available to this viewer, never pay, names or other departments. */
-export async function approvalAttention(tx: Prisma.TransactionClient, periods: Period[], actorId: string,
+/** Return only period IDs for the viewer's work list. The home response contains no pay or approval evidence. */
+export async function approvalAttention(tx: Prisma.TransactionClient, periods: PayrollPeriod[], actorId: string,
   limit: string[] | null, mayApprove: boolean) {
   const drafts = mayApprove ? periods.filter(p => p.status === 'draft') : []
   const eligible = new Set<string>()
   if (!drafts.length) return eligible
   const rows = await tx.payrollPeriod.findMany({ where: { id: { in: drafts.map(p => p.id) }, bookId: drafts[0]!.bookId },
     select: { id: true, approvals: { select: { version: true, groupKey: true } },
-      entries: { where: limit === null ? {} : { term: { departmentId: { in: limit } } },
-        select: { term: { select: { departmentId: true } } } } } })
+      entries: { select: { employeeId: true, term: { select: { departmentId: true } } } } } })
   const views = new Map(rows.map(row => [row.id, row]))
+  const visible = (p: { departmentId: string | null }) => limit === null ||
+    (p.departmentId !== null && limit.includes(p.departmentId))
   for (const period of drafts) {
     const view = views.get(period.id)
-    if (view && (await draftApproval(tx, period, actorId, view.entries.map(e => e.term.departmentId),
-      limit, view.approvals, true)).canApprove) eligible.add(period.id)
+    if (!view?.entries.length) continue
+    const participation = await runParticipation(tx, period, view.entries.map(e => e.employeeId))
+    const departments = [...view.entries.map(e => e.term), ...participation.excludedPeople].filter(visible)
+    const decision = await canSignRun(tx, period, actorId, { limit, departmentIds: departments.map(p => p.departmentId),
+      signed: view.approvals.filter(a => a.version === period.version).map(a => a.groupKey), entryCount: view.entries.length,
+      outstanding: participation.outstandingPeople.filter(visible).length, permitted: mayApprove })
+    if (decision.canApprove) eligible.add(period.id)
   }
   return eligible
 }
