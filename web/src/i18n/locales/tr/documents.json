@@ -134,7 +134,7 @@
     "wireframes": {
       "title": "Arayüz taslakları",
       "text": [
-        "Bir web sitesi veya uygulama taslağı oluşturmak için <strong>New</strong> → <strong>Wireframe</strong> seçeneğini kullanın. Sayfalar arasında geçmek için önizlemedeki bağlantıları veya <strong>Files</strong> menüsünü kullanın. <strong>Cards</strong> ya da <strong>Lines</strong> görünümünü seçtiğinizde değişiklik taslağı açan herkese yansır.",
+        "Bir web sitesi veya uygulama taslağı oluşturmak için <strong>New</strong> → <strong>Wireframe</strong> seçeneğini kullanın. Sayfalar arasında geçmek için önizlemedeki bağlantıları veya <strong>Files</strong> menüsünü kullanın. <strong>Wireframe style</strong> menüsünden <strong>Cards</strong> ya da <strong>Lines</strong> görünümünü seçtiğinizde değişiklik taslağı açan herkese yansır.",
         "Değişiklik istemek için <strong>Edit with agent</strong> seçeneğine tıklayın ve neyin değişmesini istediğinizi yazın. Sohbeti yalnızca siz görebilirsiniz. Kaydedilen değişiklikleri taslağa erişimi olan herkes görebilir."
       ]
     },

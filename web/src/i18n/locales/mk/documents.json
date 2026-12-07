@@ -134,7 +134,7 @@
     "wireframes": {
       "title": "Прототипи",
       "text": [
-        "Изберете <strong>New</strong> → <strong>Wireframe</strong> за да скицирате веб-страница или апликација. Следете ги врските во прегледот или користете <strong>Files</strong> за да отворите страница. Изборот на <strong>Cards</strong> или <strong>Lines</strong> го менува изгледот за сите што го отвораат прототипот.",
+        "Изберете <strong>New</strong> → <strong>Wireframe</strong> за да скицирате веб-страница или апликација. Следете ги врските во прегледот или користете <strong>Files</strong> за да отворите страница. Во <strong>Wireframe style</strong>, изборот на <strong>Cards</strong> или <strong>Lines</strong> го менува изгледот за сите што го отвораат прототипот.",
         "Притиснете <strong>Edit with agent</strong> и кажете што да се промени. Разговорот го гледате само вие. Зачуваните промени ги гледаат сите што имаат пристап до прототипот."
       ]
     },
