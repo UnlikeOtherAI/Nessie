@@ -1,21 +1,17 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
-import test from 'node:test'
+import { after, before, describe, it } from 'node:test'
 import { PrismaClient } from '@prisma/client'
 import { AuthorizedActionContextSchema } from '@nessie/schemas'
-import { listTeamMembers, withUoaRosterSubjectAssertion } from '@nessie/team-admin'
+import { listTeamMembers, withUoaRosterSubjectAssertion, type UoaRosterDeps } from '@nessie/team-admin'
 import { createFinanceHumanAuthority } from './finance-authority.fixture.js'
 import { openJourneyRoster } from './fixtures/finance-journey-roster.js'
 
-const dbTest = process.env.DATABASE_URL ? test : test.skip
-
-dbTest('signed Finance journey roster is team-scoped and excludes revoked people', async t => {
-  const db = new PrismaClient()
+type Human = Awaited<ReturnType<typeof createFinanceHumanAuthority>>
+describe('signed Finance journey roster', { skip: !process.env.DATABASE_URL }, () => {
+  const db = new PrismaClient(), people: Human[] = []
   const target = { externalOrgId: randomUUID(), externalTeamId: randomUUID() }
-  const people: Awaited<ReturnType<typeof createFinanceHumanAuthority>>[] = []
-  t.after(async () => {
-    try { await Promise.all(people.map(person => person.close())) } finally { await db.$disconnect() }
-  })
+  let operator: Human, employee: Human, roster: ReturnType<typeof openJourneyRoster>, deps: UoaRosterDeps
   const createPerson = async (role: 'admin' | 'member') => {
     const actor = AuthorizedActionContextSchema.parse({ actor: { actorType: 'user', actorId: randomUUID() },
       tenant: { organizationId: randomUUID(), teamId: randomUUID() }, actionContext: { requestId: randomUUID(),
@@ -27,19 +23,32 @@ dbTest('signed Finance journey roster is team-scoped and excludes revoked people
     people.push(person)
     return person
   }
-  const operator = await createPerson('admin'), employee = await createPerson('member')
-  const roster = openJourneyRoster(operator, employee)
-  try {
-    const deps = await withUoaRosterSubjectAssertion(target, operator.identity, {
+  before(async () => {
+    operator = await createPerson('admin')
+    employee = await createPerson('member')
+    roster = openJourneyRoster(operator, employee)
+    deps = await withUoaRosterSubjectAssertion(target, operator.identity, {
       ...roster.transport, assuranceResolver: operator.resolver,
     })
-    const read = (team = target) => listTeamMembers(team, { status: 'ACTIVE', limit: 100 }, deps)
+  })
+  after(async () => {
+    roster?.close()
+    try { await Promise.all(people.map(person => person.close())) } finally { await db.$disconnect() }
+  })
+  const read = (team = target) => listTeamMembers(team, { status: 'ACTIVE', limit: 100 }, deps)
+  it('reads the selected team administrator and member', async () => {
     assert.deepEqual((await read()).items.map(row => [row.uoaSub, row.teamRole]),
       [[operator.identity.subject, 'admin'], [employee.identity.subject, 'member']])
+  })
+  it('refuses the same signed person on a foreign team', async () => {
     await assert.rejects(read({ ...target, externalTeamId: randomUUID() }))
+  })
+  it('excludes a revoked member and refuses a revoked caller', async () => {
     employee.state.active = false
-    assert.deepEqual((await read()).items.map(row => row.uoaSub), [operator.identity.subject])
-    operator.state.active = false
-    await assert.rejects(read())
-  } finally { roster.close() }
+    try {
+      assert.deepEqual((await read()).items.map(row => row.uoaSub), [operator.identity.subject])
+      operator.state.active = false
+      await assert.rejects(read())
+    } finally { employee.state.active = true; operator.state.active = true }
+  })
 })
