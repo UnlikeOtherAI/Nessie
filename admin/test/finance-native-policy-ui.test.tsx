@@ -96,7 +96,8 @@ test('Access rules uses the existing dialog for every native pair, translated la
       await ui.open(); await ui.choose(0, resourceType)
       const selects = ui.dialog()!.querySelectorAll('select')
       assert.deepEqual(Array.from(selects[1]!.options).map(o => o.value), actions)
-      assert.ok(ui.dialog()!.textContent?.includes('Each action is independent'))
+      assert.ok(ui.dialog()!.textContent?.includes(resourceType === 'finance_cash'
+        ? 'Bind lets a team administrator assign cash roles' : 'Each action is independent'))
       for (const option of selects[0]!.options) assert.notEqual(option.textContent, option.value)
       await ui.choose(1, action); await ui.choose(2, 'deny'); await ui.choose(3, 'member'); await ui.submit()
       await ui.waitFor(() => !ui.dialog())
