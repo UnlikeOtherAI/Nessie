@@ -8,7 +8,7 @@ export type FetchResponse = {
   text: () => Promise<string>
   /**
    * The body as bytes, refusing a body over `maxBytes`. Only a transport that
-   * downloads files supplies it; the mail connector never reads raw bytes.
+   * downloads files or mail attachments supplies it.
    */
   bytes?: (maxBytes: number) => Promise<Uint8Array>
 }
@@ -18,7 +18,7 @@ export type FetchLike = (
   init?: {
     method?: string
     headers?: Record<string, string>
-    body?: string
+    body?: string | ArrayBuffer
   },
 ) => Promise<FetchResponse>
 
@@ -77,6 +77,9 @@ export const assertGraphPageUrl = (value: string): string => {
     url.protocol !== 'https:'
     || url.hostname !== 'graph.microsoft.com'
     || url.port !== ''
+    || url.username !== ''
+    || url.password !== ''
+    || url.hash !== ''
     || !url.pathname.startsWith('/v1.0/')
   ) {
     throw new Error('[comms-microsoft] Graph returned an unsafe page URL')
@@ -84,33 +87,25 @@ export const assertGraphPageUrl = (value: string): string => {
   return url.toString()
 }
 
-export const requestJson = async (
+export const requestResponse = async (
   fetchImpl: FetchLike,
   operation: string,
   input: string,
   init: {
     method?: string
     headers?: Record<string, string>
-    body?: string
+    body?: string | ArrayBuffer
     goneOk?: boolean
     notFoundOk?: boolean
-    /** Graph answers 202 or 204 with no body (a delete, an invitation reply). */
-    emptyOk?: boolean
   } = {},
-): Promise<{ status: number; body: unknown }> => {
+): Promise<FetchResponse> => {
   const response = await fetchImpl(input, {
     method: init.method,
     headers: init.headers,
     body: init.body,
   })
-  if (response.ok) {
-    if (init.emptyOk && (response.status === 202 || response.status === 204)) {
-      return { status: response.status, body: undefined }
-    }
-    return { status: response.status, body: await response.json() }
-  }
-  if ((init.goneOk && response.status === 410) || (init.notFoundOk && response.status === 404)) {
-    return { status: response.status, body: undefined }
+  if (response.ok || (init.goneOk && response.status === 410) || (init.notFoundOk && response.status === 404)) {
+    return response
   }
   let code: string | undefined
   try {
@@ -128,6 +123,17 @@ export const requestJson = async (
     needsReauthorization,
     authorizationBlocked: code !== undefined && BLOCKED_CODES.has(code),
   })
+}
+
+export const requestJson = async (
+  fetchImpl: FetchLike,
+  operation: string,
+  input: string,
+  init: Parameters<typeof requestResponse>[3] & { emptyOk?: boolean } = {},
+): Promise<{ status: number; body: unknown }> => {
+  const response = await requestResponse(fetchImpl, operation, input, init)
+  const empty = !response.ok || (init.emptyOk && (response.status === 202 || response.status === 204))
+  return { status: response.status, body: empty ? undefined : await response.json() }
 }
 
 /** A Graph call with a JSON body: one place that sets the bearer and content type. */

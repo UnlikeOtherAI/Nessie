@@ -4,6 +4,7 @@ import {
   MICROSOFT_GRAPH_BASE,
   MICROSOFT_TOKEN_URL,
   requestJson,
+  requestResponse,
   type FetchLike,
 } from './http.js'
 import {
@@ -32,6 +33,8 @@ export type MicrosoftMailFolder = {
   wellKnownName?: string
   childFolderCount?: number
 }
+
+export type MicrosoftWellKnownMailFolder = 'inbox' | 'drafts' | 'sentitems' | 'archive' | 'deleteditems' | 'junkemail'
 
 export type MicrosoftRecipient = {
   emailAddress?: { address?: string; name?: string }
@@ -186,12 +189,74 @@ export class MicrosoftGraphClient {
     return body as MicrosoftGraphUser
   }
 
-  async wellKnownFolderId(accessToken: string, name: 'inbox' | 'junkemail' | 'deleteditems' | 'sentitems'): Promise<string> {
+  async wellKnownFolderId(accessToken: string, name: MicrosoftWellKnownMailFolder): Promise<string> {
     const { body } = await requestJson(this.fetchImpl, 'mailFolders.known',
       `${MICROSOFT_GRAPH_BASE}/me/mailFolders/${name}?$select=id`, { headers: bearer(accessToken) })
     const id = (body as MicrosoftMailFolder).id
     if (!id) throw new Error('Graph returned no known folder identity')
     return id
+  }
+
+  async mailRequest<T>(accessToken: string, operation: string, url: string, init: {
+    method?: 'GET' | 'POST' | 'PATCH' | 'DELETE'
+    body?: unknown
+    headers?: Record<string, string>
+    notFoundOk?: boolean
+  } = {}): Promise<T> {
+    const { body } = await requestJson(this.fetchImpl, operation, assertGraphPageUrl(url), {
+      headers: {
+        ...init.headers,
+        ...bearer(accessToken),
+        ...(init.body === undefined ? {} : { 'content-type': 'application/json' }),
+      },
+      method: init.method,
+      body: init.body === undefined ? undefined : JSON.stringify(init.body),
+      emptyOk: true,
+      notFoundOk: init.notFoundOk,
+    })
+    return body as T
+  }
+
+  async mailAttachmentBytes(accessToken: string, url: string, maxBytes: number): Promise<Uint8Array | undefined> {
+    const response = await requestResponse(this.fetchImpl, 'attachments.value', assertGraphPageUrl(url), {
+      headers: { ...bearer(accessToken), Prefer: 'IdType="ImmutableId"' },
+    })
+    return response.bytes?.(maxBytes)
+  }
+
+  async uploadMailAttachmentRange(uploadUrl: string, content: Buffer, offset: number, total: number): Promise<void> {
+    let url: URL
+    try {
+      url = new URL(uploadUrl)
+    } catch {
+      throw new Error('[comms-microsoft] Graph returned an invalid attachment upload URL')
+    }
+    if (url.origin !== 'https://outlook.office.com' || url.username || url.password || url.hash) {
+      throw new Error('[comms-microsoft] Graph returned an unsafe attachment upload URL')
+    }
+    const response = await requestResponse(this.fetchImpl, 'attachments.uploadRange', url.toString(), {
+      method: 'PUT',
+      headers: {
+        'content-type': 'application/octet-stream',
+        'content-length': String(content.length),
+        'content-range': `bytes ${offset}-${offset + content.length - 1}/${total}`,
+      },
+      body: Uint8Array.from(content).buffer,
+    }).catch((error: unknown) => {
+      if (error instanceof MicrosoftApiError) throw error
+      // The pre-authenticated URL may be part of a transport exception.
+      throw new Error('[comms-microsoft] attachment upload request failed')
+    })
+    const last = offset + content.length === total
+    if (last ? response.status !== 201 : response.status !== 200) {
+      throw new Error('[comms-microsoft] Graph returned an unexpected attachment upload status')
+    }
+    if (!last) {
+      const receipt = await response.json() as { nextExpectedRanges?: string[] }
+      if (receipt.nextExpectedRanges?.[0]?.split('-')[0] !== String(offset + content.length)) {
+        throw new Error('[comms-microsoft] Graph returned an unexpected attachment upload range')
+      }
+    }
   }
 
   async listMailFolders(

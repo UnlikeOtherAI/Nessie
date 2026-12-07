@@ -26,6 +26,7 @@ type Call = { url: string; method: string; headers: Record<string, string>; body
 const graph = (answer: (call: Call) => { status?: number; body?: unknown; bytes?: Uint8Array }) => {
   const calls: Call[] = []
   const fetch: FetchLike = async (url, init) => {
+    assert.ok(init?.body === undefined || typeof init.body === 'string')
     const call = {
       url, method: init?.method ?? 'GET', headers: init?.headers ?? {},
       body: init?.body ? JSON.parse(init.body) : undefined,
