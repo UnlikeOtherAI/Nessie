@@ -276,7 +276,6 @@ export const useConnectedMailPageState = ({
           pushToast({
             body: formErrorMessage(error, t('mail.actions.organiseFailed')),
             title: t('mail.actions.organiseFailed'),
-            tone: 'error',
           })
         },
         onSuccess: () => {

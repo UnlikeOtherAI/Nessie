@@ -125,7 +125,7 @@ export const ConnectedMailPage = () => {
     && agentCard.data.mailCompose.accountId === accountId ? agentCard.data.mailCompose : undefined
   const resolvedCardDraft = agentCard.data?.resolution?.actionKey === 'edit'
     && hasMatchingCardDestination
-    ? reviveMailComposeDraft(agentCard.data.resolution.values)
+    ? reviveMailComposeDraft(agentCard.data.resolution.values) ?? undefined
     : undefined
   const routedCardDraft = hasMatchingCardDestination && cardCompose.composeId === agentCardId
     ? cardCompose.initialDraft
