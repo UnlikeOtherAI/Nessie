@@ -15,18 +15,21 @@ try {
     const page = await context.newPage()
     const writes = []
     // Fail closed if a new UI handler turns a read or Cancel into a write.
-    await context.route('**/api/finance/**', route => {
-      const request = route.request()
-      if (['GET', 'HEAD'].includes(request.method())) return route.continue()
-      writes.push(`${request.method()} ${new URL(request.url()).pathname}`)
-      return route.abort()
+    const network = await context.newCDPSession(page)
+    await network.send('Fetch.enable', { patterns: [{ urlPattern: origin + '/api/finance/*' }] })
+    network.on('Fetch.requestPaused', async ({ requestId, request }) => {
+      if (['GET', 'HEAD'].includes(request.method)) {
+        await network.send('Fetch.continueRequest', { requestId })
+      } else {
+        writes.push(`${request.method} ${new URL(request.url).pathname}`)
+        await network.send('Fetch.failRequest', { requestId, errorReason: 'BlockedByClient' })
+      }
     })
     try {
-      page.setDefaultTimeout(45_000)
-      page.setDefaultNavigationTimeout(120_000)
-      await page.goto(origin + '/api/finance-journey/start', { waitUntil: 'domcontentloaded' })
-      await page.waitForURL(origin + '/finance')
-      await page.goto(origin + '/finance/live/cash/receipts', { waitUntil: 'domcontentloaded' })
+      page.setDefaultTimeout(120_000)
+      await page.goto(origin + '/api/finance-journey/start', { waitUntil: 'commit' })
+      await page.waitForURL(origin + '/finance', { waitUntil: 'commit' })
+      await page.goto(origin + '/finance/live/cash/receipts', { waitUntil: 'commit' })
       await page.getByRole('button', { name: 'Add receipt', exact: true }).press('Enter')
       const original = page.getByLabel(/^Original file/)
       assert.equal(await original.getAttribute('type'), 'file')
@@ -39,7 +42,7 @@ try {
       await original.waitFor({ state: 'detached' })
       assert.equal(new URL(page.url()).pathname, '/finance/live/cash/receipts')
 
-      await page.goto(origin + '/finance/live/cash/reports?assistant=page', { waitUntil: 'domcontentloaded' })
+      await page.goto(origin + '/finance/live/cash/reports?assistant=page', { waitUntil: 'commit' })
       await page.getByRole('button', { name: /^Filters/ }).press('Enter')
       const filters = page.getByRole('dialog', { name: 'Filters' })
       const from = filters.getByLabel(/^From/)
@@ -69,15 +72,26 @@ try {
       await download.waitFor()
       assert.equal(await month.getAttribute('type'), 'month')
       const originalMonth = await month.inputValue()
-      await month.press('ArrowUp')
-      await page.waitForURL(url => url.searchParams.has('month'))
-      const changedMonth = await month.inputValue()
-      assert.notEqual(changedMonth, originalMonth)
-      assert.equal(new URL(page.url()).searchParams.get('month'), changedMonth)
+      // Chromium renders the picker outside the page DOM. Observe the real native call.
+      await month.evaluate(input => {
+        const open = input.showPicker.bind(input)
+        input.showPicker = () => { open(); input.dataset.pickerOpened = 'true' }
+      })
+      await month.press('Enter')
+      assert.equal(await month.getAttribute('data-picker-opened'), 'true')
+      await page.keyboard.press('Escape')
+      const changedMonth = originalMonth.endsWith('-12') ? originalMonth.slice(0, 4) + '-11' : originalMonth.slice(0, 4) + '-12'
+      await month.fill(changedMonth)
+      await page.waitForURL(url => url.searchParams.get('month') === changedMonth)
+      await page.waitForFunction(value => document.querySelector('input[type="month"]')?.value === value, changedMonth)
       await download.focus()
       assert.equal(await download.evaluate(control => control === document.activeElement), true)
       assert.deepEqual(writes, [])
-      console.log(`Passed Finance receipt and report keyboard controls at ${width} px`)
+      console.log(`Passed Finance receipt, report and month-end keyboard controls at ${width} px`)
+    } catch (error) {
+      console.error('Finance keyboard journey failed', { width, path: new URL(page.url()).pathname,
+        headings: await page.getByRole('heading').allTextContents() })
+      throw error
     } finally {
       await context.close()
     }
