@@ -60,12 +60,9 @@ export const ownPayrollSlipRefusal = (error: unknown) =>
 export function payrollError(error: unknown) {
   if (error instanceof ApiClientError) {
     if (error.status === 401 || error.status === 403) return 'denied'
-<<<<<<< HEAD
     if (error.code === 'FINANCE_PAYROLL_EXCLUSION_HAS_TIME') return 'exclusionHasTime'
     if (error.code === 'FINANCE_PAYROLL_INCOMPLETE') return 'incomplete'
-=======
     if (error.code === 'FINANCE_PAYROLL_MEMBER_LINKED') return 'memberAlreadyLinked'
->>>>>>> 04fbd2be89 (Enforce one payroll member per employer and verify roster authority)
     if (error.status === 409) return 'changed'
     if (error.status === 404) return 'notFound'
     if (error.status === 400 || error.status === 422) return 'invalid'
