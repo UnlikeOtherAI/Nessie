@@ -222,7 +222,7 @@ requireDb('another approver signs the frozen run and compensating correction. Ex
   assert.equal(slip.json().data.view.net, '9007199254740993.05')
   assert.ok(!Object.hasOwn(slip.json().data.view, 'entryId'))
   assert.match(text.body, /Pay received  9007199254740993.05 GBP/)
-  assert.ok(!text.body.includes(id) && !text.body.includes(sourceReference))
+  assert.ok(!text.body.includes(id) && !text.body.includes(entry.sourceReference))
   assert.equal(text.headers['content-disposition'], 'attachment; filename="payslip-2027-01-01-to-2027-01-31.txt"')
   assert.equal(await f.db.payrollMutation.count({ where: { resultId: id, action: 'download',
     actorId: f.manager.actor.actorId } }), 1)

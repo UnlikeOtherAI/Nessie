@@ -119,8 +119,10 @@ requireDb('recording selected pay and undoing a batch leave the finalized run in
     paidOn: '2026-12-01', paidFrom: 'Payroll account' }
   const key = randomUUID()
   assert.equal((await f.post({ ...mark, version: 4 }, key)).statusCode, 409)
-  await f.seed({ action: 'approve', version: 4, periodId })
-  await f.seed({ action: 'finalize', version: 5, periodId })
+  f.session.actor = await f.addActor(['runView', 'runApprove'])
+  await f.write({ action: 'approve', version: 4, periodId })
+  f.session.actor = f.manager
+  await f.write({ action: 'finalize', version: 5, periodId })
   assert.equal((await f.post({ ...mark, version: 5 }, key)).statusCode, 409)
   assert.equal((await f.post({ ...mark, paidOn: '9999-01-01' }, key)).statusCode, 400)
   assert.equal((await f.post({ ...mark, entryIds: [randomUUID()] }, key)).statusCode, 400)
