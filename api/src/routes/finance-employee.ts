@@ -15,7 +15,8 @@ import type { RouteDeps } from './types.js'
 
 export const noFields = z.object({}).strict()
 const params = z.object({ id: z.string().uuid() }).strict()
-const page = z.object({ page: z.coerce.number().int().min(1).max(1000000).default(1) }).strict()
+const page = z.object({ id: z.string().uuid().optional(),
+  page: z.coerce.number().int().min(1).max(1000000).default(1) }).strict()
 const revision = z.number().int().positive().max(2147483647)
 const review = z.object({ revision, reason: z.string().trim().min(1).max(500).optional() }).strict()
 const edit = z.object({ revision, facts: EmployeeReceiptFactsSchema }).strict()
@@ -49,7 +50,7 @@ export function registerEmployeeReceiptRoutes(app: FastifyInstance, deps: RouteD
   const upload = { bodyLimit: 14 * 1024 * 1024 + 1024 }
   app.get(me, (req, res) => own(req, res, async access => {
     const query = parse(page, req.query, res)
-    if (query) return listEmployeeReceipts(deps.prisma, access.scope, access.uoaSubject, query.page)
+    if (query) return listEmployeeReceipts(deps.prisma, access.scope, access.uoaSubject, query.page, query.id)
   }))
   app.post(me, upload, (req, res) => own(req, res, async access => {
     if (!parse(noFields, req.query, res)) return
@@ -59,7 +60,8 @@ export function registerEmployeeReceiptRoutes(app: FastifyInstance, deps: RouteD
   app.post(me + '/scan', upload, (req, res) => own(req, res, async access => {
     if (!parse(noFields, req.query, res)) return
     const source = parse(FinanceReceiptOriginalSchema, req.body, res)
-    if (source) return scanReceiptOriginal(receiptSuggestionDeps(deps, req.log), access.actor, source, () => access.check(deps.prisma))
+    if (source) return scanReceiptOriginal(receiptSuggestionDeps(deps, req.log), access.actor, source,
+      () => access.check(deps.prisma))
   }))
   app.post(me + '/:id/resend', (req, res) => own(req, res, async access => {
     const ref = parse(params, req.params, res)
@@ -78,7 +80,7 @@ export function registerEmployeeReceiptRoutes(app: FastifyInstance, deps: RouteD
     interactivePresence(req, actor)
     const query = parse(page, req.query, res)
     if (query) return protect(grants, () => listEmployeeReceipts(deps.prisma,
-      { organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId! }, undefined, query.page))
+      { organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId! }, undefined, query.page, query.id))
   }))
   app.get(queue + '/:id/original', (req, res) => staff(req, res, false, async (actor, protect) => {
     interactivePresence(req, actor)

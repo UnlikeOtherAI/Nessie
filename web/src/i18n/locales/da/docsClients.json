@@ -44,6 +44,7 @@
   "financeReceipts": {
     "title": "Registrér og bogfør en udgiftskvittering",
     "steps": [
+      "Åbn Min løn og mine udgifter under Økonomi. Tilføj en kvittering, angiv hvem der betalte, og send den til bogholderiet. Du kan følge status her. Bogholderen kan godkende kvitteringen eller sende den tilbage med en begrundelse under kvitteringer til gennemgang. Åbn Lønsedler og bekræft din identitet for at hente en udstedt lønseddel.",
       "Åbn <strong>Økonomi</strong> › <strong>Kvitteringer</strong>. Tilføj leverandøren, hvis det er nødvendigt, og vælg derefter <strong>Tilføj kvittering</strong>. Vedhæft den originale PDF, JPEG eller PNG på op til 10 MiB. Angiv beløbet og valutaen, som de fremgår af kvitteringen. Du kan også bede om et forslag, når du tilføjer kvitteringen. Du kan også tage et billede af kvitteringen med din telefon. Tjek i forhåndsvisningen, at datoen og det samlede beløb kan læses, før du gemmer. Bed om at få aflæst forhandler, dato, valuta, totalbeløb og eventuel angivet moms. Tjek oplysningerne før du gemmer, og indtast det manglende selv.",
       "Åbn den gemte kvittering, og vælg <strong>Registrér udgift</strong>. Vælg en aktiv konto i kvitteringens valuta, og angiv den faktiske betalingsdato. Du kan hente originalen fra kvitteringen.",
       "For at rette en bogført kvittering skal du først fjerne eventuel kontoudtogsmatch fra dens transaktion. Åbn kvitteringen, vælg <strong>Annullér kvittering</strong>, og angiv en årsag og korrektionsdato. Originalen og korrektionen forbliver i <strong>Kvitteringshistorik</strong>.",

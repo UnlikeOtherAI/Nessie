@@ -44,6 +44,7 @@
   "financeReceipts": {
     "title": "Vytvorenie a zaúčtovanie výdavkového dokladu",
     "steps": [
+      "Vo financiách otvorte časť Moja výplata a výdavky, pridajte účtenku, uveďte, kto platil, a odošlite ju do účtárne. Tu uvidíte jej stav. Účtovník ju môže prijať alebo vrátiť s odôvodnením medzi účtenkami na kontrolu. Ak chcete stiahnuť vystavenú výplatnú pásku, otvorte výplatné pásky a potvrďte svoju totožnosť.",
       "Otvorte <strong>Financie</strong> › <strong>Doklady</strong>. Ak treba, pridajte dodávateľa, potom zvoľte <strong>Pridať doklad</strong> a priložte originál vo formáte PDF, JPEG alebo PNG, najviac 10 MiB. Zadajte sumu a menu uvedené na doklade. O návrh môžete požiadať aj pri pridávaní dokladu. Účtenku môžete aj odfotiť telefónom. Pred uložením v náhľade skontrolujte, či sú dátum a celková suma čitateľné. Môžete načítať obchodníka, dátum, menu, celkovú sumu a uvedenú DPH. Pred uložením skontrolujte hodnoty a chýbajúce údaje doplňte ručne.",
       "Otvorte uložený doklad a zvoľte <strong>Zaznamenať výdavok</strong>. Vyberte aktívny účet v mene dokladu a zadajte skutočný dátum úhrady. Originál si môžete stiahnuť z dokladu.",
       "Ak chcete upraviť zaúčtovaný doklad, najprv odstráňte jeho párovanie s bankovým výpisom v príslušnej transakcii. Otvorte doklad, zvoľte <strong>Stornovať doklad</strong> a uveďte dôvod a dátum opravy. Pôvodný záznam aj oprava zostanú v sekcii <strong>História dokladov</strong>.",

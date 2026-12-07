@@ -33,6 +33,15 @@ async function keptReceipt(tx: Prisma.TransactionClient, bookId: string, origina
   throw new FinanceCashError('duplicate_receipt', kept.id)
 }
 
+/** An uploaded file and an accepted employee submission both become the same unposted receipt. */
+export async function keepReceiptOriginal(tx: Prisma.TransactionClient, bookId: string, details: Details,
+  original: { filename: string; mime: string; originalSha256: string; originalAttachmentId: string; storedSha256: string },
+  actorId: string) {
+  const receipt = await tx.financeCashReceipt.create({ data: { bookId, ...details, ...original,
+    changes: { create: { kind: 'saved', revision: 1, actorId } } }, select: { id: true } })
+  return receipt.id
+}
+
 /**
  * Save an uploaded original through FileService, so it counts against the storage
  * quota and joins the usage ledger. The receipt, its history and the retry key
@@ -69,11 +78,8 @@ export async function uploadCashReceipt(db: PrismaClient, files: FileService, ac
         const { book, receiptId, details } = await find(writer)
         // Saved by another request while the bytes were written: these are discarded.
         if (receiptId || !details) throw new AlreadyKept()
-        resultId = (await writer.financeCashReceipt.create({ data: { bookId: book.bookId, ...details,
-          originalAttachmentId: attachment.id, storedSha256: written.contentDigest!, originalSha256,
-          filename: command.filename, mime: command.mime,
-          changes: { create: { kind: 'saved', revision: 1, actorId: sponsorUserId } } },
-        select: { id: true } })).id
+        resultId = await keepReceiptOriginal(writer, book.bookId, details, { originalAttachmentId: attachment.id,
+          storedSha256: written.contentDigest!, originalSha256, filename: command.filename, mime: command.mime }, sponsorUserId)
         await closeCashCommand(writer, accesses, book, key, inputHash, resultId, 'receipt')
       } })
   } catch (error) {

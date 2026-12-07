@@ -18,33 +18,39 @@ export const receiptScope = (scope: Scope, subject?: string) => ({
 })
 const select = { id: true, revision: true, facts: true, filename: true, submittedAt: true, state: true, reason: true }
 
-export async function listEmployeeReceipts(db: Db, scope: Scope, subject: string | undefined, page: number) {
+export async function listEmployeeReceipts(db: Db, scope: Scope, subject: string | undefined,
+  page: number, id?: string) {
   const rows = await db.financeEmployeeReceipt.findMany({
-    where: { ...receiptScope(scope, subject), ...(subject === undefined && { state: 'sent' }) },
-    orderBy: [{ submittedAt: 'desc' }, { id: 'asc' }], skip: 25 * (page - 1), take: 26, select,
+    where: { ...receiptScope(scope, subject), ...(subject === undefined && !id && { state: 'sent' }), ...(id && { id }) },
+    orderBy: [{ reason: { sort: 'asc', nulls: 'last' } }, { submittedAt: 'desc' }, { id: 'asc' }], skip: 25 * (page - 1), take: 26, select,
   })
   return EmployeeReceiptPageSchema.parse({ ...scope, more: rows.length > 25,
     rows: rows.slice(0, 25).map(row => ({ ...row, submittedAt: row.submittedAt.toISOString() })) })
 }
 
-export async function employeeOriginal(db: Db, files: FileService | null | undefined, scope: Scope, id: string, subject?: string) {
+export async function employeeOriginal(db: Db, files: FileService | null | undefined, scope: Scope,
+  id: string, subject?: string) {
   const row = await db.financeEmployeeReceipt.findFirst({ where: { id, ...receiptScope(scope, subject) },
     select: { filename: true, mime: true, originalAttachmentId: true, storedSha256: true, originalSha256: true } })
   if (!row) throw new FinanceCashError('not_found')
-  const original = await readCashOriginal(files, scope.organizationId, { ...row, original: null }, receiptFileSha256(row))
+  const original = await readCashOriginal(files, scope.organizationId, { ...row, original: null },
+    receiptFileSha256(row))
   return { original, filename: row.filename, mime: row.mime }
 }
 
-export async function submitEmployeeReceipt(db: PrismaClient, files: FileService, access: EmployeeAccess, input: Submission) {
+export async function submitEmployeeReceipt(db: PrismaClient, files: FileService,
+  access: EmployeeAccess, input: Submission) {
   const { key, facts, source } = input
   const bytes = receiptBytes(source)
   const originalSha256 = cashOriginalSha256(bytes)
-  const requestHash = cashOriginalSha256(Buffer.from(JSON.stringify([facts, originalSha256, source.filename, source.mime])))
+  const requestHash = cashOriginalSha256(Buffer.from(
+    JSON.stringify([facts, originalSha256, source.filename, source.mime])))
   const owner = receiptScope(access.scope, access.uoaSubject)
   const lookup = async (tx: Db) => {
     await access.check(tx)
-    const row = await tx.financeEmployeeReceipt.findFirst({ where: { ...owner,
-      OR: [{ requestKey: key }, { originalSha256 }] }, select: { requestKey: true, id: true, requestHash: true } })
+    const fields = { requestKey: true, id: true, requestHash: true }
+    const row = await tx.financeEmployeeReceipt.findFirst({ where: { ...owner, requestKey: key }, select: fields })
+      ?? await tx.financeEmployeeReceipt.findFirst({ where: { ...owner, originalSha256 }, select: fields })
     if (row && row.requestHash !== requestHash)
       throw new FinanceCashError(row.requestKey === key ? 'conflict' : 'duplicate_receipt')
     return row?.id
@@ -54,7 +60,8 @@ export async function submitEmployeeReceipt(db: PrismaClient, files: FileService
   const { organizationId, teamId } = access.scope
   let id: string | undefined
   try {
-    await files.store({ organizationId, uploaderId: null, scope: { teamId }, filename: source.filename, mime: source.mime,
+    await files.store({ organizationId, uploaderId: null, scope: { teamId },
+      filename: source.filename, mime: source.mime,
       attribution: { ...attributionFromActorContext(access.actor), teamId, userId: access.actor.actor.actorId },
       body: Readable.from([bytes]), computeDigest: true, admissionTimeoutMs: 30_000,
       onStored: async (client, attachment, written) => {
@@ -84,7 +91,8 @@ export async function resendEmployeeReceipt(db: PrismaClient, access: EmployeeAc
   return db.$transaction(async tx => {
     await lockFinanceCashBook(tx, access.scope)
     await access.check(tx)
-    const row = await tx.financeEmployeeReceipt.findFirst({ where: { id, ...receiptScope(access.scope, access.uoaSubject) } })
+    const row = await tx.financeEmployeeReceipt.findFirst({
+      where: { id, ...receiptScope(access.scope, access.uoaSubject) } })
     if (!row) throw new FinanceCashError('not_found')
     if (row.state !== 'returned' || row.revision !== revision) throw new FinanceCashError('conflict')
     const facts = EmployeeReceiptFactsSchema.parse(input)

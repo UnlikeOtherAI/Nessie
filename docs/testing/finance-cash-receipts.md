@@ -189,3 +189,18 @@ had no signed Ledger OCR grant. A separate protocol test used a synthetic
 signer to check private OCR input, text-only classification and HTTP 402
 credit refusal. It exercised the transport contract with a stub response.
 Dictator's browser was unavailable for this walkthrough.
+
+### Receipts handed in by employees
+
+A member opens Finance → My pay and expenses → Add receipt. The signed UOA subject and selected
+team own the submission. A bookkeeper opens Finance → Receipts → Receipts to check. Returning a
+receipt requires a reason. The employee can amend and resend a returned receipt with its original.
+Accepting creates one unposted cash receipt and its recovery record under the cash book lock. It
+references the same FileService attachment and stored digest. Posting or reimbursing an expense is a
+separate decision. Employee endpoints accept neither a subject nor a team selector.
+
+Issued payslips appear on the same page when the payroll service finds a finalized entry linked
+to the signed subject. Only availability is returned before confirmation. The UOA action digest
+binds the payslip purpose, session, person, organization, team and identity generation. The API
+checks the five-minute confirmation and current membership before sending a payslip, and records
+the download in the audit log. Names, pay numbers and document addresses confer no authority.

@@ -3,6 +3,7 @@ import type { AuthorizedActionContext } from '@nessie/schemas'
 import { EmployeeReceiptFactsSchema } from '@nessie/schemas/finance-cash'
 import { closeCashCommand, openCashCommand, prepareCashActions } from '../finance-cash/command-book.js'
 import { cashOriginalSha256 } from '../finance-cash/original.js'
+import { keepReceiptOriginal } from '../finance-cash/receipt-upload.js'
 import { receiptDetails } from '../finance-cash/receipts.js'
 import { FinanceCashError } from '../finance-cash/values.js'
 
@@ -29,12 +30,10 @@ export async function reviewEmployeeReceipt(db: PrismaClient, actor: AuthorizedA
       const facts = EmployeeReceiptFactsSchema.parse(row.facts)
       const details = await receiptDetails(tx, book.bookId, { action: 'editReceipt', receiptId: id,
         expectedRevision: 1, ...facts, supplierId: null })
-      const receipt = await tx.financeCashReceipt.create({ data: { ...details, bookId: book.bookId,
-        filename: row.filename, mime: row.mime, originalSha256: row.originalSha256, storedSha256: row.storedSha256,
-        originalAttachmentId: row.originalAttachmentId, changes: { create: { kind: 'saved', revision: 1, actorId } } },
-      select: { id: true } })
-      receiptId = receipt.id
-      await closeCashCommand(tx, accesses, book, key, inputHash, receipt.id, 'receipt')
+      receiptId = await keepReceiptOriginal(tx, book.bookId, details, { filename: row.filename, mime: row.mime,
+        originalSha256: row.originalSha256, storedSha256: row.storedSha256,
+        originalAttachmentId: row.originalAttachmentId }, actorId)
+      await closeCashCommand(tx, accesses, book, key, inputHash, receiptId, 'receipt')
     }
     await tx.financeEmployeeReceipt.update({ where: { id }, data: { revision: { increment: 1 }, reviewedAt: new Date(),
       reviewerId: actorId, state: decision.reason ? 'returned' : 'accepted', reason: decision.reason ?? null, receiptId } })
