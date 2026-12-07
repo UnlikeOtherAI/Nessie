@@ -56,6 +56,13 @@ struct NewsletterLocation {
   var isForm: Bool { parts.count == 4 && parts[2] == "forms" }
   var editor: Bool { parts.count == 5 && parts[2] == "campaigns" && parts[4] == "content" }
   var campaign: Bool { parts.count == 4 && parts[2] == "campaigns" }
+  var readQuery: [String: String] {
+    if path == newsletterHome {
+      let tab = query("tab")
+      return ["tab": ["forms", "settings"].contains(tab) ? tab : "campaigns"]
+    }
+    return isForm ? ["tab": query("tab", "form")] : [:]
+  }
   func query(_ key: String, _ fallback: String = "") -> String {
     url.queryItems?.first(where: { $0.name == key })?.value ?? fallback
   }
@@ -71,9 +78,11 @@ struct NewsletterLocation {
 
 @MainActor
 final class NewsletterStore: ObservableObject {
-  let api: ChatAPI
-  let location: NewsletterLocation
-  let navigate: (String) -> Void
+  private(set) var api: ChatAPI
+  @Published private(set) var location: NewsletterLocation
+  private var navigate: (String) -> Void
+  @Published private var loadedFor: ClientsReadKey?
+  private var read = UUID()
   @Published var records: [String: ChatValue] = [:]
   @Published var loaded = false
   @Published var failedToLoad = false
@@ -86,9 +95,23 @@ final class NewsletterStore: ObservableObject {
     self.navigate = navigate
   }
   var item: ChatValue { records["item"] ?? .null }
+  var ready: Bool { loadedFor == key && api.isActive }
+  private var key: ClientsReadKey { ClientsReadKey(grant: ClientsGrant(api), query: location.readQuery) }
   var base: String { newsletterAPI + (location.isForm ? "/forms/" : "/campaigns/") + location.id }
   func rows(_ key: String) -> [ChatValue] { records[key]?[key].items ?? [] }
+  func bind(_ api: ChatAPI, route: String, navigate: @escaping (String) -> Void) {
+    self.api = api
+    self.navigate = navigate
+    if location.route != route { location = NewsletterLocation(route: route) }
+  }
+
   func refresh() async {
+    let api = self.api
+    let location = self.location
+    let base = self.base
+    let scope = key
+    let request = UUID()
+    read = request
     failedToLoad = false
     do {
       let root = newsletterAPI
@@ -125,23 +148,28 @@ final class NewsletterStore: ObservableObject {
           requests["settings"] = root + "/settings"
         }
         for (key, path) in requests { next[key] = try await api.get(path) }
-        if location.editor { try await addPictures(to: &next) }
-        try Task.checkCancellation()
+        if location.editor { try await addPictures(api, to: &next) }
+        guard !Task.isCancelled, read == request, key == scope, api.isActive else { return }
         records = next
+        loadedFor = scope
         loaded = true
         return
       }
       var next: [String: ChatValue] = [:]
       for (key, path) in requests { next[key] = try await api.get(path) }
-      if location.query("tab") == "settings" { try await addPictures(to: &next) }
-      try Task.checkCancellation()
+      if location.query("tab") == "settings" { try await addPictures(api, to: &next) }
+      guard !Task.isCancelled, read == request, key == scope, api.isActive else { return }
       records = next
+      loadedFor = scope
       loaded = true
     } catch {
-      if !Task.isCancelled && api.isActive { failedToLoad = true; self.error = error.localizedDescription }
+      guard !Task.isCancelled, read == request, key == scope, api.isActive else { return }
+      failedToLoad = true
+      if inboxAccessLost(error) { records = [:]; loadedFor = nil }
+      self.error = error.localizedDescription
     }
   }
-  private func addPictures(to next: inout [String: ChatValue]) async throws {
+  private func addPictures(_ api: ChatAPI, to next: inout [String: ChatValue]) async throws {
     let folder = next["settings"]?["picturesFolder"] ?? .null
     guard UUID(uuidString: folder["spaceId"].text) != nil else { return }
     let pages = try await api.get("/api/knowledge-base/spaces/" + folder["spaceId"].text + "/page-summaries")
@@ -151,12 +179,14 @@ final class NewsletterStore: ObservableObject {
     })
   }
   func perform(_ action: @escaping @MainActor () async throws -> Void) {
-    guard !busy && api.isActive else { return }
+    guard !busy && ready else { return }
+    let scope = key
     busy = true
     Task {
       defer { busy = false }
+      guard key == scope, ready else { return }
       do { try await action() }
-      catch { if api.isActive { self.error = error.localizedDescription } }
+      catch { if key == scope && api.isActive && !(error is CancellationError) { self.error = error.localizedDescription } }
     }
   }
   func open(_ path: String) { if api.isActive { navigate(path) } }
@@ -177,42 +207,62 @@ struct ClientsNewsletterPage: View {
   let route: String
   let navigate: (String) -> Void
   var body: some View {
-    NewsletterScreen(api: api, route: route, navigate: navigate).id(route + api.generation + api.teamID)
+    NewsletterScreen(api: api, route: route, navigate: navigate).id(NewsletterLocation(route: route).path)
   }
 }
 
 private struct NewsletterScreen: View {
+  @ObservedObject var api: ChatAPI
+  let route: String
+  let navigate: (String) -> Void
   @StateObject var store: NewsletterStore
   init(api: ChatAPI, route: String, navigate: @escaping (String) -> Void) {
+    self.api = api
+    self.route = route
+    self.navigate = navigate
     _store = StateObject(wrappedValue: NewsletterStore(api, NewsletterLocation(route: route), navigate))
   }
+  private var grant: ClientsGrant { ClientsGrant(api) }
+  private var request: ClientsReadKey { ClientsReadKey(grant: grant, query: ["route": route]) }
+  private var ready: Bool {
+    store.ready && ClientsGrant(store.api) == grant && store.location.route == route
+  }
   var title: String {
-    if store.location.editor { return newsletterText("setup.editEmail") }
-    if !store.item.label.isEmpty { return store.item.label }
-    let tab = store.location.query("tab")
+    let location = NewsletterLocation(route: route)
+    if location.editor { return newsletterText("setup.editEmail") }
+    if ready && !store.item.label.isEmpty { return store.item.label }
+    let tab = location.query("tab")
     return newsletterText(["settings", "performance", "forms"].contains(tab) ? "home.titles." + tab : "home.title")
   }
   var body: some View {
-    Group {
-      if !store.loaded {
+    ZStack {
+      if store.loaded {
+        Group {
+          if store.location.editor {
+            NewsletterEditor(store: store, authorized: ready)
+          } else if store.location.campaign {
+            NewsletterCampaign(store: store)
+          } else if store.location.isForm {
+            NewsletterForm(store: store)
+          } else {
+            NewsletterHome(store: store)
+          }
+        }.opacity(ready ? 1 : 0).accessibilityHidden(!ready).disabled(!ready || store.busy)
+      }
+      if !ready {
         if store.failedToLoad { Button(newsletterText("actions.retry")) { Task { await store.refresh() } } }
         else { ProgressView() }
-      } else if store.location.editor {
-        NewsletterEditor(store: store)
-      } else if store.location.campaign {
-        NewsletterCampaign(store: store)
-      } else if store.location.isForm {
-        NewsletterForm(store: store)
-      } else {
-        NewsletterHome(store: store)
       }
     }
     .navigationTitle(title)
-    .disabled(store.busy)
     .overlay { if store.busy { ProgressView().padding().background(.regularMaterial, in: Capsule()) } }
-    .task { await store.refresh() }
-    .task(id: store.item["status"].text) {
-      while store.item["status"].text == "sending" && !Task.isCancelled {
+    .task(id: request) {
+      let sameRoute = store.location.route == route
+      store.bind(api, route: route, navigate: navigate)
+      if sameRoute || !store.ready { await store.refresh() }
+    }
+    .task(id: ready && store.item["status"].text == "sending") {
+      while ready && store.item["status"].text == "sending" && !Task.isCancelled {
         do { try await Task.sleep(for: .seconds(4)) } catch { return }
         if !store.busy { await store.refresh() }
       }

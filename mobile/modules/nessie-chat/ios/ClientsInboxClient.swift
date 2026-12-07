@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct ClientsInboxClient: View {
-  let api: ChatAPI
+  @ObservedObject var api: ChatAPI
   let conversation: ChatValue
   let lastActive: Date?
   let epoch: Int
@@ -14,13 +14,18 @@ struct ClientsInboxClient: View {
   @State private var authority = ChatValue.null
   @State private var matchAction = ""
   @State private var snapshot = ChatValue.null
-  @State private var openedIntent = false
+  @State private var openedIntent: [String: String]?
   @State private var stage = ChatValue.null
+  @State private var contactGrant: ClientsGrant?
+  @State private var stageGrant: ClientsGrant?
   @State private var error = ""
   @State private var busy = false
   private var summary: ChatValue { conversation["contact"] }
-  private var contact: ChatValue { detail["status"].text == "ready" ? detail["contact"] : summary }
-  private var canAct: Bool { detail["status"].text == "ready" && contact["canAct"].yes && contact["teamId"].text == api.teamID }
+  private var grant: ClientsGrant { ClientsGrant(api) }
+  private var intent: [String: String] { query.filter { ["assign", "review", "link", "create"].contains($0.key) } }
+  private var contactReady: Bool { contactGrant == grant && detail["status"].text == "ready" }
+  private var contact: ChatValue { contactReady ? detail["contact"] : summary }
+  private var canAct: Bool { contactReady && contact["canAct"].yes && contact["teamId"].text == api.teamID }
   private var streams: [ChatValue] { conversation["streams"].items }
   private var eligible: [ChatValue] { streams.filter { ["email", "sms"].contains($0["provider"].text) } }
   private var stream: ChatValue { eligible.first { $0.id == selected } ?? eligible.first ?? .null }
@@ -65,16 +70,22 @@ struct ClientsInboxClient: View {
           }
         }
       }
-    }.task(id: epoch) { await readContact() }
+    }.task(id: ClientsReadKey(grant: grant, query: intent.merging(["epoch": String(epoch)]) { _, epoch in epoch })) {
+      if intent.isEmpty { openedIntent = nil }
+      await readContact()
+    }
     .sheet(isPresented: Binding(get: { !matchAction.isEmpty }, set: { if !$0 { matchAction = "" } })) {
-      if matchAction == "create" {
-        ContactsRecordEditor(api: api, authority: authority, contact: contact, close: closeMatch)
-      } else {
-        ContactsMatch(api: api, contact: contact, authority: authority, identity: .null, action: matchAction, close: closeMatch)
-      }
+      Group {
+        if matchAction == "create" {
+          ContactsRecordEditor(api: api, authority: authority, contact: contact, close: closeMatch)
+        } else {
+          ContactsMatch(api: api, contact: contact, authority: authority, identity: .null, action: matchAction, close: closeMatch)
+        }
+      }.opacity(canAct ? 1 : 0).disabled(!canAct).accessibilityHidden(!canAct)
     }
     .sheet(isPresented: Binding(get: { assigning != .null }, set: { if !$0 { assigning = .null } })) {
       ClientsInboxAssignment(api: api, contact: snapshot, identity: assigning, completed: { await refresh(); await readContact() })
+        .opacity(canAct ? 1 : 0).disabled(!canAct).accessibilityHidden(!canAct)
     }
     Section(inboxText("crm.assignment.addresses")) {
       ForEach(streams, id: \.id) { stream in
@@ -123,7 +134,7 @@ struct ClientsInboxClient: View {
             ForEach(eligible, id: \.id) { Text($0["customerAddress"].text).tag($0.id) }
           }.disabled(busy)
         }
-        if stage["streamId"].text == stream.id && !stage["stages"].items.isEmpty {
+        if stageGrant == grant && stage["streamId"].text == stream.id && !stage["stages"].items.isEmpty {
           Picker(inboxText("outbox.sales.title"), selection: Binding(
             get: { stage["stage"].text }, set: { key in Task { await updateStage(key) } })) {
             if stage["stage"].text.isEmpty { Text("—").tag("") }
@@ -132,7 +143,7 @@ struct ClientsInboxClient: View {
             }
           }.disabled(busy)
         }
-      }.task(id: [stream.id, String(epoch)]) { await readStage() }
+      }.task(id: ClientsReadKey(grant: grant, query: ["stream": stream.id, "epoch": String(epoch)])) { await readStage() }
     }
     if !error.isEmpty {
       Text(error).foregroundStyle(.red)
@@ -155,16 +166,18 @@ struct ClientsInboxClient: View {
   }
   @MainActor private func readContact() async {
     guard !summary.id.isEmpty else { return }
+    let scope = grant
     do {
       let latest = try await api.get("/api/comms/contacts/" + inboxSegment(summary.id))
-      try Task.checkCancellation()
-      detail = latest
-      guard contact["teamId"].text == api.teamID else { detail = .null; authority = .null; return }
+      guard !Task.isCancelled, grant == scope, api.isActive else { return }
+      guard latest["contact"]["teamId"].text == api.teamID else { detail = .null; authority = .null; return }
       let response = try await api.get("/api/comms/crm-authorities")
-      try Task.checkCancellation()
+      guard !Task.isCancelled, grant == scope, api.isActive else { return }
+      detail = latest
+      contactGrant = scope
       authority = response["authorities"].items.first { $0["teamId"].text == api.teamID } ?? .null
-      if !openedIntent, canAct, authority != .null {
-        openedIntent = true
+      if !intent.isEmpty, openedIntent != intent, canAct, authority != .null {
+        openedIntent = intent
         if let identity = contact["identities"].items.first(where: { $0.id == query["assign"] }) {
           snapshot = contact
           assigning = identity
@@ -174,15 +187,25 @@ struct ClientsInboxClient: View {
         else if query["create"] == "person" { matchAction = "create" }
       }
     }
-    catch { if !Task.isCancelled { if inboxAccessLost(error) { detail = .null; authority = .null }; self.error = error.localizedDescription } }
+    catch {
+      guard !Task.isCancelled, grant == scope else { return }
+      if inboxAccessLost(error) { detail = .null; authority = .null }
+      self.error = error.localizedDescription
+    }
   }
   @MainActor private func readStage() async {
     guard !stream.id.isEmpty else { return }
+    let scope = grant
     do {
       let data = try await api.get(inboxPath(stagePath, ["streamId": stream.id]))
-      try Task.checkCancellation()
+      guard !Task.isCancelled, grant == scope, api.isActive else { return }
       stage = data
-    } catch { if !Task.isCancelled { self.error = error.localizedDescription } }
+      stageGrant = scope
+    } catch {
+      guard !Task.isCancelled, grant == scope else { return }
+      if inboxAccessLost(error) { stage = .null; stageGrant = nil }
+      self.error = error.localizedDescription
+    }
   }
   @MainActor private func updateStage(_ key: String) async {
     guard !busy, stage["streamId"].text == stream.id else { return }

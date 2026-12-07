@@ -235,6 +235,11 @@ same destination and credential grants on phone and iPad. Changes from a native
 Clients page to its own query replace the current history entry. Links to other
 pages use the standard route action.
 
+Inbox, Outreach and Newsletter keep their native screen state for the same
+path and admitted user, organisation and team. Filters replace the affected
+reads. A replacement grant revalidates protected data within the same scope
+before the page exposes it again.
+
 The installed shell supplies the admin origin for native previews and public
 links. The Google channel setup return is tied to the admitted document's origin
 and team prefix.

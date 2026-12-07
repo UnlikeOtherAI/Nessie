@@ -33,8 +33,8 @@ struct NewsletterForm: View {
       }
       Button(newsletterText("actions.delete"), role: .destructive) { deleting = true }
     }.refreshable { await store.refresh() }
-    .task(id: form) {
-      guard tab != "signups", let admin = store.api.adminOrigin else { return }
+    .task(id: [form, .string(tab), store.records["settings"] ?? .null, .flag(store.ready)]) {
+      guard store.ready, tab != "signups", let admin = store.api.adminOrigin else { return }
       do {
         let challenge = store.records["settings"]?["challenge"] ?? .null
         var publicFields: [String: ChatValue] = [:]

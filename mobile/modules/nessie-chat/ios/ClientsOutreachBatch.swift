@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct ReachBatch: View {
-  let api: ChatAPI
+  @ObservedObject var api: ChatAPI
   let id: String
   let navigate: (String) -> Void
   @State private var batch = ChatValue.null
@@ -10,11 +10,14 @@ struct ReachBatch: View {
   @State private var reviewing = false
   @State private var deliveryRead = 0
   @State private var loadRequest = UUID()
+  @State private var admittedGrant: ClientsGrant?
   @State private var cancelling = false
   @State private var busy = false
   @State private var error = ""
   var path: String { reachRoot + "/batches/" + id }
   var status: String { batch["status"].text }
+  private var grant: ClientsGrant { ClientsGrant(api) }
+  private var admitted: Bool { admittedGrant == grant && api.isActive }
   var endpoint: ChatValue { rights.endpoints.first { $0.id == batch["endpoint"].id } ?? .null }
   var editable: Bool { ["draft", "proposed"].contains(status) }
   var writer: Bool { rights.admin || endpoint["canManage"].yes }
@@ -26,7 +29,7 @@ struct ReachBatch: View {
   var body: some View {
     List {
       if !error.isEmpty { ReachFailure(message: error) { Task { await load() } } }
-      if batch != .null {
+      if admitted && batch != .null {
         Section {
           LabeledContent(reachText("r.table.status"), value: reachText("r.status." + status))
           LabeledContent(reachText("r.setup.channel"), value: batch["endpoint"].label)
@@ -73,8 +76,8 @@ struct ReachBatch: View {
         }
       } else if error.isEmpty { ProgressView() }
     }.disabled(busy)
-    .navigationTitle(batch.label.isEmpty ? reachText("r.home.title") : batch.label)
-    .task { await load() }.refreshable { await load() }
+    .navigationTitle(!admitted || batch.label.isEmpty ? reachText("r.home.title") : batch.label)
+    .task(id: grant) { await load() }.refreshable { await load() }
     .task(id: [status, batch["scheduledFor"].text]) {
       guard ["approved", "sending"].contains(status) else { return }
       while !Task.isCancelled {
@@ -98,36 +101,44 @@ struct ReachBatch: View {
           navigate: { editing = false; navigate($0) }) {
           batch = $0; editing = false
         }
-      }
+      }.disabled(!admitted || !writer)
     }
     .sheet(isPresented: $reviewing, onDismiss: { Task { await load() } }) {
       NavigationStack { ReachReview(api: api, path: path, sender: sender) { batch = $0; reviewing = false } }
+        .disabled(!admitted || !writer && !endpoint["canReply"].yes)
     }
   }
   @MainActor private func load() async {
+    let scope = grant
     let request = UUID()
     loadRequest = request
     do {
       async let detail = api.get(path)
       async let access = ReachRights.read(api)
       let (current, permissions) = try await (detail, access)
-      guard loadRequest == request && !Task.isCancelled else { return }
+      guard loadRequest == request, !Task.isCancelled, grant == scope, api.isActive else { return }
       rights = permissions
-      if current["revision"].count >= batch["revision"].count { batch = current }
+      if !admitted || current["revision"].count >= batch["revision"].count { batch = current }
+      admittedGrant = scope
       deliveryRead += 1
       error = ""
     } catch {
-      guard loadRequest == request && !Task.isCancelled else { return }
-      if ReachOutboxEdit.denied(error) || !api.isActive { batch = .null; rights = ReachRights() }
+      guard loadRequest == request, !Task.isCancelled, grant == scope else { return }
+      if ReachOutboxEdit.denied(error) || !api.isActive {
+        batch = .null; rights = ReachRights(); admittedGrant = nil; editing = false; reviewing = false
+      }
       self.error = error.localizedDescription
     }
   }
   @MainActor private func act(_ action: String) async {
-    guard !busy else { return }
+    guard admitted && !busy else { return }
+    let scope = grant
     busy = true
     defer { busy = false }
-    do { batch = try await api.get(path + "/" + action, "POST", [:]); error = "" }
-    catch { await load(); self.error = error.localizedDescription }
+    do {
+      let next = try await api.get(path + "/" + action, "POST", [:])
+      if grant == scope && admitted { batch = next; error = "" }
+    } catch { if grant == scope { await load(); self.error = error.localizedDescription } }
   }
 }
 

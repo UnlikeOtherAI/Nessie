@@ -1,25 +1,37 @@
 import SwiftUI
 
 /// Refresh the authorized HTTP projection when the activity socket hints at a change.
-struct ClientsInboxLive: ViewModifier {
+@MainActor struct ClientsInboxLive: ViewModifier {
   @ObservedObject var api: ChatAPI
   let key: String
   let interval: Int
   let refresh: @MainActor () async -> Void
   @Environment(\.scenePhase) private var phase
+  @State private var activity: AsyncStream<Void>.Continuation?
+
+  private struct Lifetime: Equatable {
+    let grant: ClientsGrant
+    let active: Bool
+    var query = ""
+  }
 
   func body(content: Content) -> some View {
-    content.task(id: [key, String(api.credentialRevision), phase == .active ? "active" : "paused"]) {
-      guard phase == .active, api.isActive else { return }
+    let socket = Lifetime(grant: ClientsGrant(api), active: phase == .active)
+    content.task(id: socket) {
+      guard !Task.isCancelled, phase == .active, api.isActive else { return }
+      await listen()
+    }.task(id: Lifetime(grant: socket.grant, active: socket.active, query: key)) {
+      guard !Task.isCancelled, phase == .active, api.isActive else { return }
       let (events, signal) = AsyncStream<Void>.makeStream(bufferingPolicy: .bufferingNewest(1))
+      activity = signal
       await withTaskGroup(of: Void.self) { jobs in
         jobs.addTask {
+          defer { signal.finish() }
           while !Task.isCancelled, api.isActive {
             signal.yield(())
             do { try await Task.sleep(for: .seconds(interval)) } catch { break }
           }
         }
-        jobs.addTask { await listen(signal) }
         for await _ in events {
           guard !Task.isCancelled, api.isActive else { break }
           await refresh()
@@ -30,7 +42,7 @@ struct ClientsInboxLive: ViewModifier {
     }
   }
 
-  private func listen(_ signal: AsyncStream<Void>.Continuation) async {
+  private func listen() async {
     var delay = 1
     let org = api.drafts.scope.organization
     let scopes = [["kind": "organization", "organizationId": org],
@@ -61,12 +73,13 @@ struct ClientsInboxLive: ViewModifier {
             case .data(let bytes): data = bytes
             @unknown default: continue
             }
+            try Task.checkCancellation()
             guard let item = try? JSONDecoder().decode(ChatValue.self, from: data) else { continue }
             if item["type"].text == "subscribed" {
               delay = 1
-              signal.yield(())
+              activity?.yield(())
             } else if item["type"].text == "event" && ["comms.updated", "comms.contacts.updated", "message.created", "message.updated"].contains(item["event"].text) {
-              signal.yield(())
+              activity?.yield(())
             }
           }
         } onCancel: { socket.cancel(with: .goingAway, reason: nil) }

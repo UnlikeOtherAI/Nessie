@@ -1,12 +1,16 @@
 import SwiftUI
 
 struct ReachReader: View {
-  let api: ChatAPI
+  @ObservedObject var api: ChatAPI
   let id: String
   let parameters: [String: String]
   let navigate: (String) -> Void
   @Bindable var edit: ReachOutboxEdit
-  @State private var admitted = false
+  @State private var admittedGrant: ClientsGrant?
+  @State private var doorwayGrant: ClientsGrant?
+  private var grant: ClientsGrant { ClientsGrant(api) }
+  private var admitted: Bool { admittedGrant == grant && api.isActive }
+  private var doorway: ClientsReadKey { ClientsReadKey(grant: grant, query: reachCriteria(parameters)) }
   private var item: ChatValue { edit.item }
   private var draft: [String: ChatValue] { get { edit.draft } nonmutating set { edit.draft = newValue } }
   private var conflict: [String: ChatValue]? { get { edit.conflict } nonmutating set { edit.conflict = newValue } }
@@ -76,19 +80,24 @@ struct ReachReader: View {
         }
       } else if error.isEmpty { ProgressView() }
     }.disabled(busy).navigationTitle(!admitted || item["recipient"].label.isEmpty ? reachText("b.reader.title") : item["recipient"].label)
-    .task {
+    .task(id: grant) {
       await reload()
-      await ReachOutboxSession.scoped(api).resolveDoorway(api, criteria: reachCriteria(parameters))
       while !Task.isCancelled {
         do { try await Task.sleep(nanoseconds: status == "sending" ? 4_000_000_000 : 30_000_000_000) } catch { return }
         if !busy { await reload() }
       }
     }
+    .task(id: doorway) {
+      let changedGrant = doorwayGrant != nil && doorwayGrant != grant
+      doorwayGrant = grant
+      await ReachOutboxSession.scoped(api).resolveDoorway(api, criteria: doorway.query, revalidate: changedGrant)
+    }
     .refreshable { await reload() }
     .onDisappear {
-      if edit.dirty && !busy { Task { try? await edit.flush(api, path: path) } }
+      if admitted && edit.dirty && !busy { Task { try? await edit.flush(api, path: path) } }
     }
-    .task(id: [draft["body"]?.text ?? "", "\(email)", "\(admitted)", "\(mediaAttempt)", status]) { await checkMedia() }
+    .task(id: ClientsReadKey(grant: grant, query: ["body": draft["body"]?.text ?? "", "email": "\(email)",
+      "admitted": "\(admitted)", "attempt": "\(mediaAttempt)", "status": status])) { await checkMedia() }
   }
 
   @ViewBuilder private var notices: some View {
@@ -199,35 +208,38 @@ struct ReachReader: View {
     Binding(get: { panel == key }, set: { panel = $0 ? key : "" })
   }
   @MainActor private func reload() async {
+    let scope = grant
     let read = UUID()
     latestRead = read
     do {
       let latest = try await api.get(path)
       try Task.checkCancellation()
-      guard read == latestRead && !busy && api.isActive else { return }
-      edit.accept(latest); admitted = true; error = ""
+      guard read == latestRead, grant == scope, api.isActive else { return }
+      if !admitted { senders = []; media = .null; others = 0 }
+      edit.accept(latest); admittedGrant = scope; error = ""
       if latest["channel"].text == "email" {
         do {
           let endpoints = try await api.get("/api/comms/endpoints")["endpoints"].items
-          guard read == latestRead && !Task.isCancelled else { return }
+          guard read == latestRead, !Task.isCancelled, grant == scope else { return }
           senders = endpoints.filter { $0["provider"].text == "email" && $0["canReply"].yes }
         } catch {
-          guard read == latestRead && !Task.isCancelled else { return }
+          guard read == latestRead, !Task.isCancelled, grant == scope else { return }
           senders = []; self.error = error.localizedDescription
         }
       }
       if latest["requestId"] != .null && latest["agent"] != .null {
         let request = try? await api.get("/api/comms/outbox/requests/" + latest["requestId"].text)
-        guard read == latestRead && !Task.isCancelled else { return }
+        guard read == latestRead, !Task.isCancelled, grant == scope else { return }
         others = max(0, (request?["counts"]["to_review"].count ?? 0) - 1)
       }
     } catch {
-      guard read == latestRead && !Task.isCancelled else { return }
-      if ReachOutboxEdit.denied(error) || !api.isActive { edit.clear(); admitted = false; senders = [] }
+      guard read == latestRead, !Task.isCancelled, grant == scope else { return }
+      if ReachOutboxEdit.denied(error) || !api.isActive { edit.clear(); admittedGrant = nil; senders = [] }
       self.error = error.localizedDescription
     }
   }
   @MainActor private func checkMedia() async {
+    let scope = grant
     media = .null; mediaError = ""; checkedWords = nil
     guard admitted && email && ["scheduled", "to_review"].contains(status) else { return }
     do {
@@ -235,17 +247,20 @@ struct ReachReader: View {
       let words = draft["body"]?.text ?? ""
       let result = try await api.get("/api/email-media/check", "POST", ["body": words])
       try Task.checkCancellation()
+      guard grant == scope else { return }
       media = result; checkedWords = words
     } catch { if !Task.isCancelled { mediaError = error.localizedDescription } }
   }
   private func perform(_ action: String) {
-    guard !busy && item["canChange"].yes else { return }
+    guard admitted && !busy && item["canChange"].yes else { return }
+    let scope = grant
     busy = true
     Task {
       defer { busy = false }
       do {
         let approved = draft
         let saved = try await edit.flush(api, path: path)
+        guard grant == scope && admitted else { return }
         guard conflict == nil && !dirty && item["canChange"].yes && saved.id == id
           && item["revision"] == saved["revision"] && draft == approved else {
           error = reachText("b.problem.conflict"); return
@@ -258,6 +273,7 @@ struct ReachReader: View {
         if action == "schedule" { input["sendAt"] = ISO8601DateFormatter().string(from: date) }
         if action == "send-back" { input["note"] = note; input["everyWaiting"] = every && others > 0 }
         let result = try await api.get(path + "/" + action, "POST", input)
+        guard grant == scope && admitted else { return }
         edit.accept(result); panel = ""; note = ""
         if action == "unschedule" {
           var criteria = reachCriteria(parameters)
@@ -275,6 +291,7 @@ struct ReachReader: View {
         }
       } catch {
         busy = false
+        guard grant == scope else { return }
         await reload()
         self.error = error.localizedDescription
       }

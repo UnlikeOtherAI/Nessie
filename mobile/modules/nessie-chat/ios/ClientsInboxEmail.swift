@@ -47,7 +47,8 @@ struct ClientsInboxEmailEditor: View {
     ForEach(files, id: \.id) { file in
       Button { files.removeAll { $0.id == file.id } } label: {
         Label(file["filename"].text, systemImage: "xmark.circle")
-      }.disabled(uploading)
+      }.accessibilityLabel(L("Remove attachment") + ", " + file["filename"].text)
+        .disabled(uploading)
     }
     ClientsInboxMediaDisclosure(api: api, media: media, message: message)
     if !error.isEmpty { Text(error).foregroundStyle(.red) }

@@ -10,9 +10,16 @@ struct NewsletterPeople: View {
   @State private var busy = false
   @State private var removing: ChatValue?
   @State private var generation = 0
+  @State private var request = UUID()
+  @State private var loadedFor: ClientsReadKey?
   private var prefix: String { form ? "forms.signups." : "recipients." }
   private var filter: String { store.location.query("show", "all") }
   private var base: String { store.base + (form ? "/signups" : "/recipients") }
+  private var query: String { store.location.query("q") }
+  private var key: ClientsReadKey {
+    ClientsReadKey(grant: ClientsGrant(store.api), query: ["filter": filter, "q": query])
+  }
+  private var current: Bool { loadedFor == key && store.ready }
   var body: some View {
     Section {
       NewsletterChoices(title: prefix + "filterLabel", value: filter,
@@ -20,11 +27,11 @@ struct NewsletterPeople: View {
           .map { ($0,newsletterText(prefix + "filters." + $0)) }) { store.open(store.location.setting("show",$0)) }
       TextField(newsletterText(prefix + "search"), text: $search)
         .onSubmit { store.open(store.location.setting("q",String(search.prefix(200)))) }
-      if !error.isEmpty {
+      if current && !error.isEmpty {
         Text(error).foregroundStyle(.red)
         Button(newsletterText("actions.retry")) { generation += 1 }
-      } else if rows.isEmpty && !busy { Text(newsletterText(prefix + "empty")) }
-      ForEach(rows, id: \.id) { row in
+      } else if current && rows.isEmpty && !busy { Text(newsletterText(prefix + "empty")) }
+      ForEach(current ? rows : [], id: \.id) { row in
         DisclosureGroup(row.label.isEmpty ? row["email"].text : row.label) {
           Text(row["email"].text)
           Text(newsletterText(form ? "forms.signups.states." + row["state"].text : "outcomes." + row["outcome"].text))
@@ -59,13 +66,16 @@ struct NewsletterPeople: View {
           }
         }
       }
-      if busy { ProgressView() }
-      if !cursor.isEmpty {
+      if busy || !current { ProgressView() }
+      if current && !cursor.isEmpty {
         Button(newsletterText("recipients.more")) { Task { await load(more: true) } }.disabled(busy)
       }
     }
-    .onAppear { search = store.location.query("q") }
-    .task(id: generation) { await load(more: false) }
+    .onChange(of: query, initial: true) { _, value in search = value }
+    .onChange(of: key) { _, _ in removing = nil }
+    .task(id: NewsletterPeopleLoad(key: key, ready: store.ready, generation: generation)) {
+      if store.ready { await load(more: false) }
+    }
     .confirmationDialog(newsletterText("forms.remove.title", ["email":removing?["email"].text ?? ""]),
       isPresented: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } }),
       titleVisibility: .visible, presenting: removing) { row in
@@ -92,22 +102,37 @@ struct NewsletterPeople: View {
     default: return code
     }
   }
-  private func load(more: Bool) async {
-    guard !busy else { return }
+  @MainActor private func load(more: Bool) async {
+    guard store.ready, !more || current && !busy else { return }
+    let scope = key
+    let read = UUID()
+    request = read
     busy = true
-    defer { busy = false }
+    defer { if request == read { busy = false } }
     do {
       var url = URLComponents()
       url.path = base
       var items = [URLQueryItem(name:"filter", value:filter)]
       if more { items.append(URLQueryItem(name:"cursor", value:cursor)) }
-      if !store.location.query("q").isEmpty { items.append(URLQueryItem(name:"q", value:store.location.query("q"))) }
+      if !query.isEmpty { items.append(URLQueryItem(name:"q", value:query)) }
       url.queryItems = items
       let page = try await store.api.get(url.string ?? base)
-      try Task.checkCancellation()
+      guard !Task.isCancelled, request == read, key == scope, store.ready else { return }
       rows = (more ? rows : []) + page["rows"].items
       cursor = page["meta"]["nextCursor"].text
+      loadedFor = scope
       error = ""
-    } catch { if !Task.isCancelled { self.error = error.localizedDescription } }
+    } catch {
+      guard !Task.isCancelled, request == read, key == scope, store.ready else { return }
+      if !current || inboxAccessLost(error) { rows = []; cursor = "" }
+      loadedFor = scope
+      self.error = error.localizedDescription
+    }
   }
+}
+
+private struct NewsletterPeopleLoad: Equatable {
+  let key: ClientsReadKey
+  let ready: Bool
+  let generation: Int
 }

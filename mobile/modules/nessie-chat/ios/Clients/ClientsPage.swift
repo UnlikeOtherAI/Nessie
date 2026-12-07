@@ -1,5 +1,21 @@
 import SwiftUI
 
+/// A replacement API can start at the same revision as the one it replaces.
+struct ClientsGrant: Hashable {
+  private let client: ObjectIdentifier
+  private let revision: Int
+
+  init(_ api: ChatAPI) {
+    client = ObjectIdentifier(api)
+    revision = api.credentialRevision
+  }
+}
+
+struct ClientsReadKey: Equatable {
+  let grant: ClientsGrant
+  var query: [String: String] = [:]
+}
+
 private struct ClientsPageVisibility: EnvironmentKey {
   static let defaultValue = false
 }
@@ -30,13 +46,25 @@ struct ClientsPage: View {
         ClientsUnavailableView()
       }
     }
-    .id(ObjectIdentifier(api))
+    .id(pageOwner)
     .environment(\.nativeClientsPageVisible, visible)
     .onAppear { visible = true }
     .onDisappear { visible = false }
     .tint(palette.link)
     .accessibilityElement(children: .contain)
     .accessibilityIdentifier("nessie.native.clients")
+  }
+
+  private var pageOwner: ObjectIdentifier {
+    let route = ClientsRoute(path: path)
+    switch route?.section {
+    case .inbox, .outbox, .outreach, .newsletter, .newsletterContent:
+      return ObjectIdentifier(api.drafts)
+    case .forms where route?.part(1) == "newsletter":
+      return ObjectIdentifier(api.drafts)
+    default:
+      return ObjectIdentifier(api)
+    }
   }
 
   private func navigate(_ path: String) {

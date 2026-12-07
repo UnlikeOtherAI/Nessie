@@ -41,7 +41,7 @@ private struct WordingAction: Identifiable {
 }
 
 struct ReachTemplate: View {
-  let api: ChatAPI
+  @ObservedObject var api: ChatAPI
   let id: String
   @State private var template = ChatValue.null
   @State private var rights = ReachRights()
@@ -49,12 +49,16 @@ struct ReachTemplate: View {
   @State private var action: WordingAction?
   @State private var error = ""
   @State private var saving = false
+  @State private var request = UUID()
+  @State private var admittedGrant: ClientsGrant?
+  private var grant: ClientsGrant { ClientsGrant(api) }
+  private var admitted: Bool { admittedGrant == grant && api.isActive }
   var path: String { reachRoot + "/templates/" + id }
   var waiting: Bool { template["variants"].items.contains { $0["approvalState"].text == "submitted" } }
   var body: some View {
     List {
       if !error.isEmpty { ReachFailure(message: error) { Task { await load() } } }
-      if template != .null {
+      if admitted && template != .null {
         if rights.writer {
           TextField(reachText("t.page.rename"), text: $name)
           if name != template.label {
@@ -66,8 +70,8 @@ struct ReachTemplate: View {
         ForEach(reachChannels, id: \.self) { channel in section(channel) }
         ReachMergeFields(api: api, template: template, writer: rights.writer) { template = $0 }
       } else if error.isEmpty { ProgressView() }
-    }.navigationTitle(template.label.isEmpty ? reachText("t.page.fallbackTitle") : template.label)
-    .task { await load() }.refreshable { await load() }
+    }.navigationTitle(!admitted || template.label.isEmpty ? reachText("t.page.fallbackTitle") : template.label)
+    .task(id: grant) { await load() }.refreshable { await load() }
     .task(id: waiting) {
       while waiting && !Task.isCancelled {
         do { try await Task.sleep(nanoseconds: 60_000_000_000) } catch { return }
@@ -80,7 +84,7 @@ struct ReachTemplate: View {
           action = nil
           Task { await load() }
         }
-      }
+      }.disabled(!admitted || !rights.writer)
     }
   }
   @ViewBuilder private func section(_ channel: String) -> some View {
@@ -116,19 +120,34 @@ struct ReachTemplate: View {
     }
   }
   @MainActor private func load() async {
+    let scope = grant
+    let read = UUID()
+    request = read
     do {
       async let access = ReachRights.read(api)
       async let detail = api.get(path)
-      (template, rights) = try await (detail["template"], access)
-      name = template.label; error = ""
-    } catch { template = .null; rights = ReachRights(); self.error = error.localizedDescription }
+      let (current, permissions) = try await (detail["template"], access)
+      guard request == read, !Task.isCancelled, grant == scope, api.isActive else { return }
+      if name == template.label || !permissions.writer { name = current.label }
+      template = current
+      rights = permissions
+      admittedGrant = scope
+      error = ""
+    } catch {
+      guard request == read, !Task.isCancelled, grant == scope else { return }
+      if ReachOutboxEdit.denied(error) { template = .null; rights = ReachRights(); admittedGrant = nil; action = nil; name = "" }
+      self.error = error.localizedDescription
+    }
   }
   @MainActor private func rename() async {
-    guard rights.writer && !saving else { return }
+    guard admitted && rights.writer && !saving else { return }
+    let scope = grant
     saving = true
     defer { saving = false }
-    do { template = try await api.get(path, "PATCH", ["name": name])["template"]; name = template.label; error = "" }
-    catch { self.error = error.localizedDescription }
+    do {
+      let next = try await api.get(path, "PATCH", ["name": name])["template"]
+      if grant == scope && admitted { template = next; name = template.label; error = "" }
+    } catch { if grant == scope { self.error = error.localizedDescription } }
   }
 }
 

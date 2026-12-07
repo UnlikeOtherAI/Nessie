@@ -115,7 +115,8 @@ import UniformTypeIdentifiers
         ForEach(writing.attachments, id: \.id) { file in
           Button { writing.attachments.removeAll { $0.id == file.id } } label: {
             Label(file["filename"].text, systemImage: "xmark.circle")
-          }.disabled(busy || pending != nil)
+          }.accessibilityLabel(L("Remove attachment") + ", " + file["filename"].text)
+            .disabled(busy || pending != nil)
         }
       }
       HStack {

@@ -16,7 +16,7 @@ func reachCriteria(_ parameters: [String: String]) -> [String: String] {
 }
 
 struct ReachQueue: View {
-  let api: ChatAPI
+  @ObservedObject var api: ChatAPI
   let parameters: [String: String]
   let navigate: (String) -> Void
   @State private var rows: [ChatValue] = []
@@ -25,12 +25,18 @@ struct ReachQueue: View {
   @State private var busy = false
   @State private var loaded = false
   @State private var error = ""
+  @State private var request = UUID()
+  @State private var loadedFor: ClientsReadKey?
   var criteria: [String: String] { reachCriteria(parameters) }
+  private var key: ClientsReadKey { ClientsReadKey(grant: ClientsGrant(api), query: criteria) }
+  private var current: Bool { loadedFor == key }
   var view: String { criteria["view"] ?? "" }
   var requests: [String: String] {
     var options: [String: String] = [:]
-    for row in summary["requests"].items { options[row.id] = row.label }
-    for row in rows where row["requestId"] != .null { options[row["requestId"].text] = row["requestTitle"].text }
+    if current {
+      for row in summary["requests"].items { options[row.id] = row.label }
+      for row in rows where row["requestId"] != .null { options[row["requestId"].text] = row["requestTitle"].text }
+    }
     if let id = criteria["request"], options[id] == nil { options[id] = reachText("b.menu.requests") }
     return options
   }
@@ -58,7 +64,7 @@ struct ReachQueue: View {
           }
         }
         if let stage = criteria["lifecycle"] {
-          let label = summary["lifecycle"].items.first { $0["key"].text == stage }?["label"].text ?? stage
+          let label = current ? summary["lifecycle"].items.first { $0["key"].text == stage }?["label"].text ?? stage : stage
           LabeledContent(reachText("b.sales.title"), value: label)
         }
         if view == "sent" {
@@ -71,13 +77,13 @@ struct ReachQueue: View {
           }
         }
       }
-      if !error.isEmpty { ReachFailure(message: error) { Task { await load() } } }
-      else if !loaded { ProgressView() }
+      if current && !error.isEmpty { ReachFailure(message: error) { Task { await load() } } }
+      else if !current || !loaded { ProgressView() }
       else if rows.isEmpty {
         Text(reachText(criteria["delivery"] != nil ? "b.tracking.noMatches" : "b.empty." +
           (criteria["mine"] != nil ? "mine" : criteria["unsent"] != nil ? "unsent" : criteria["lifecycle"] != nil ? "lifecycle" : view)))
       }
-      ForEach(rows, id: \.id) { row in
+      ForEach(current ? rows : [], id: \.id) { row in
         Button {
           ReachOutboxSession.scoped(api).remember(rows.map(\.id), criteria: criteria)
           navigate(reachURL(reachBox + "/" + row.id, criteria))
@@ -89,9 +95,9 @@ struct ReachQueue: View {
           }
         }
       }
-      if !cursor.isEmpty { Button(reachText("b.queue.more")) { Task { await load(more: true) } }.disabled(busy) }
+      if current && !cursor.isEmpty { Button(reachText("b.queue.more")) { Task { await load(more: true) } }.disabled(busy) }
     }.navigationTitle(reachText("b.title")).refreshable { await load() }
-    .task {
+    .task(id: key) {
       await load()
       while !Task.isCancelled {
         do { try await Task.sleep(nanoseconds: rows.contains { $0["status"].text == "sending" } ? 4_000_000_000 : 30_000_000_000) }
@@ -101,18 +107,27 @@ struct ReachQueue: View {
     }
   }
   @MainActor private func load(more: Bool = false) async {
-    guard !busy else { return }
+    guard !more || !busy && current else { return }
+    let scope = key
+    let read = UUID()
+    request = read
     busy = true
-    defer { busy = false }
+    defer { if request == read { busy = false } }
     do {
-      var filter = criteria
+      var filter = scope.query
       if more { filter["cursor"] = cursor }
       async let list = api.get(reachURL("/api/comms/outbox/items", filter))
       async let counts = api.get(reachURL("/api/comms/outbox/summary", ["mine": criteria["mine"] ?? ""]))
       let (page, info) = try await (list, counts)
+      guard request == read, !Task.isCancelled, ClientsGrant(api) == scope.grant, api.isActive else { return }
       let next = page["items"].items
       rows = more ? rows + next.filter { row in !rows.contains { $0.id == row.id } } : next
-      summary = info; cursor = page["nextCursor"].text; loaded = true; error = ""
-    } catch { if !Task.isCancelled { rows = []; summary = .null; cursor = ""; self.error = error.localizedDescription } }
+      summary = info; cursor = page["nextCursor"].text; loaded = true; loadedFor = scope; error = ""
+    } catch {
+      guard request == read, !Task.isCancelled, ClientsGrant(api) == scope.grant else { return }
+      if !current || ReachOutboxEdit.denied(error) { rows = []; summary = .null; cursor = ""; loaded = false }
+      loadedFor = scope
+      self.error = error.localizedDescription
+    }
   }
 }
