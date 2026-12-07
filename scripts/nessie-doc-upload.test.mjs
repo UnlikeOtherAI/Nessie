@@ -133,7 +133,7 @@ test('updates a file with its observed version and publishes only the returned v
   ])
   const retry = await run(['publish', '--page', id, '--base-version', saved])
   assert.equal(retry.code, 0, retry.stderr)
-  assert.deepEqual(requests.map(({ url }) => url), [path, `${path}/file-version`, `${path}/publish`, `${path}/publish`])
+  assert.deepEqual(requests.map(({ url }) => url), [`${path}/head`, `${path}/file-version`, `${path}/publish`, `${path}/publish`])
   assert.deepEqual(requests[2].body, { expectedVersionId: saved })
   assert.deepEqual(receipts(result), [{ action: 'updated', file: 'document.html', pageId: id, versionId: saved }])
   assert.deepEqual(receipts(retry), [{ action: 'published', pageId: id, versionId: saved }])

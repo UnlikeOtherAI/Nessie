@@ -142,7 +142,7 @@ export const registerKnowledgePageReadRoutes = (
     )
   })
 
-  const readPage = (routeIndex: boolean) => async (request: FastifyRequest, reply: FastifyReply) => {
+  const readPage = (view: 'page' | 'routes' | 'head') => async (request: FastifyRequest, reply: FastifyReply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const decision = await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_page', 'read')
@@ -155,8 +155,15 @@ export const registerKnowledgePageReadRoutes = (
     if (!space) return reply
     const projected = await readablePage(viewer, page)
     if (!projected) return sendApiError(reply, 403, 'POLICY_DENIED', 'Knowledge page content is not readable')
+    if (view === 'head') {
+      return reply.header('Cache-Control', 'private, no-store').send(createApiResponse({
+        id: projected.id, kind: projected.kind, revision: projected.revision,
+        publishedReadOnly: Boolean(projected.publishedReadOnly),
+        latestVersion: projected.latestVersion ? { id: projected.latestVersion.id } : null,
+      }))
+    }
     const visible = await projectPageParent(projected, space, viewer)
-    if (routeIndex) {
+    if (view === 'routes') {
       if (visible.kind !== 'package') return sendApiError(reply, 404, 'PACKAGE_NOT_FOUND', 'Package not found')
       return reply.header('Cache-Control', 'private, no-store').send(createApiResponse({
         spaceId: visible.spaceId,
@@ -166,8 +173,9 @@ export const registerKnowledgePageReadRoutes = (
     }
     return createApiResponse(attachPageEnvelope(visible, decision))
   }
-  app.get('/api/knowledge-base/pages/:pageId', readPage(false))
-  app.get('/api/knowledge-base/pages/:pageId/package/routes', readPage(true))
+  app.get('/api/knowledge-base/pages/:pageId', readPage('page'))
+  app.get('/api/knowledge-base/pages/:pageId/head', readPage('head'))
+  app.get('/api/knowledge-base/pages/:pageId/package/routes', readPage('routes'))
 
   app.get('/api/knowledge-base/pages/:pageId/versions', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
