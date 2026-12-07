@@ -149,5 +149,14 @@
     "finished": "Dieser Lauf ist abgeschlossen. Öffnen Sie den Eintrag einer Person, um ihre Lohnabrechnung anzusehen.",
     "futureSettings": "Für künftige Läufe können Sie die zweite Freigabe in den Abrechnungseinstellungen ändern. Diesen Lauf muss weiterhin eine andere Person freigeben.",
     "settings": "Abrechnungseinstellungen"
-  }
+  },
+  "outstanding_one": "Bei {{count}} Person fehlen Angaben",
+  "outstanding_other": "Bei {{count}} Personen fehlen Angaben",
+  "excludePerson": "Von diesem Lauf ausschließen",
+  "includePerson": "In diesen Lauf aufnehmen",
+  "excluded": "Ausgeschlossen",
+  "restored": "Wieder aufgenommen",
+  "participationHistory": "Änderungen der Teilnahme",
+  "noAdjustment": "Keine Korrektur",
+  "incomplete": "Prüfen Sie vor der Freigabe die Personen mit fehlenden Angaben."
 }

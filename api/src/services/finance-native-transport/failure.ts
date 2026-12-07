@@ -28,7 +28,7 @@ export const financeNativeFailure = (error: unknown): FinanceNativeFailure => {
   if (error instanceof QuotaExceededError) return as(507, 'STORAGE_QUOTA_EXCEEDED')
   if (error instanceof PayrollError) {
     const status = { not_found: 404, invalid: 400, conflict: 409, integrity: 503, second_approver: 403,
-      time_department_change: 409 }[error.reason]
+      incomplete: 409, time_department_change: 409 }[error.reason]
     return as(status, 'FINANCE_PAYROLL_' + error.reason.toUpperCase())
   }
   if (error instanceof FinanceDraftError) return as(error.status, error.code)

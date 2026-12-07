@@ -149,5 +149,14 @@
     "finished": "La nómina ha finalizado. Abre la entrada de una persona para ver su recibo de sueldo.",
     "futureSettings": "Puedes cambiar el requisito de una segunda aprobación para futuras nóminas en la configuración de nóminas. Esta nómina sigue necesitando la aprobación de otra persona.",
     "settings": "Configuración de nóminas"
-  }
+  },
+  "outstanding_one": "Faltan datos de {{count}} persona",
+  "outstanding_other": "Faltan datos de {{count}} personas",
+  "excludePerson": "Excluir de esta nómina",
+  "includePerson": "Incluir en esta nómina",
+  "excluded": "Excluida",
+  "restored": "Incluida de nuevo",
+  "participationHistory": "Historial de inclusión",
+  "noAdjustment": "Sin ajuste",
+  "incomplete": "Revisa las personas con datos pendientes antes de aprobar la nómina."
 }

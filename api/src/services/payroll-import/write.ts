@@ -1,3 +1,4 @@
+import { reviseDraftRoster } from '../finance-payroll/roster-revisions.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { writeImportedHours, undoImportedHours } from '../payroll-time/days.js'
@@ -84,7 +85,9 @@ async function undoRows(tx:Tx, bookId:string, target:string, id:string, snapshot
     for (const s of snapshots) {
       if (s.termId) {
         if (await tx.payrollEntry.findFirst({ where:{ bookId,termId:s.termId }, select:{id:true} })) return conflict()
-        await tx.payrollTerm.delete({ where:{ bookId_employeeId_id:{ bookId,employeeId:s.employeeId,id:s.termId } } })
+        const term = await tx.payrollTerm.delete({ where:{ bookId_employeeId_id:{ bookId,employeeId:s.employeeId,id:s.termId } },
+          include: { employee: { select: { employerId: true } } } })
+        await reviseDraftRoster(tx, actorId, term, term.employee.employerId)
       }
       if (s.created) {
         if (await tx.payrollTerm.count({ where:{bookId,employeeId:s.employeeId} })) return conflict()

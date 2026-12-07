@@ -1,3 +1,4 @@
+import { reviseDraftRoster } from '../finance-payroll/roster-revisions.js'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { EmployerDetailsSchema, PayrollSettingsSchema, defaultPayrollSettings, PayrollSetupWorkspaceSchema,
@@ -58,7 +59,7 @@ export async function readPayrollSetup(db: PrismaClient, actor: AuthorizedAction
   }, { isolationLevel: 'RepeatableRead' }))
 }
 
-async function archiveDepartment(tx: Tx, bookId: string, id: string, replacementId: string | null) {
+async function archiveDepartment(tx: Tx, bookId: string, actorId: string, id: string, replacementId: string | null) {
   const department = await tx.payrollDepartment.findFirst({ where: { bookId, id, archived: false } })
   if (!department) return missing()
   if (replacementId && (replacementId === id || !await tx.payrollDepartment.findFirst({
@@ -76,14 +77,15 @@ async function archiveDepartment(tx: Tx, bookId: string, id: string, replacement
       employeeId: term.employeeId, period: { endOn: { gte: today }, status: { in: ['approved', 'finalized'] } },
     }, select: { id: true } })) return conflict()
     const { employeeId, jobTitle, country, currency, frequency, basePay } = term
-    await tx.payrollTerm.create({ data: { bookId, employeeId, jobTitle, country, currency, frequency, basePay,
+    const replacement = await tx.payrollTerm.create({ data: { bookId, employeeId, jobTitle, country, currency, frequency, basePay,
       effectiveOn: today, departmentId: replacementId } })
+    await reviseDraftRoster(tx, actorId, replacement, department.employerId)
   }
   await tx.payrollDepartment.update({ where: { id }, data: { archived: true } })
   return id
 }
 
-async function apply(tx: Tx, bookId: string, input: PayrollSetupCommand) {
+async function apply(tx: Tx, bookId: string, actorId: string, input: PayrollSetupCommand) {
   if (input.action === 'settings') {
     const latest = await tx.payrollSetupVersion.findFirst({ where: { bookId }, orderBy: { revision: 'desc' } })
     if ((latest?.revision ?? 0) !== input.expectedRevision) return conflict()
@@ -91,7 +93,7 @@ async function apply(tx: Tx, bookId: string, input: PayrollSetupCommand) {
       effectiveOn: new Date(input.effectiveOn), settings: input.settings } })
     return bookId
   }
-  if (input.action === 'archiveDepartment') return archiveDepartment(tx, bookId, input.departmentId, input.replacementId)
+  if (input.action === 'archiveDepartment') return archiveDepartment(tx, bookId, actorId, input.departmentId, input.replacementId)
   const employer = input.action === 'employer' ? await tx.payrollEmployer.create({ data: { bookId, country: input.country } })
     : await tx.payrollEmployer.findFirst({ where: { bookId, id: input.employerId } })
   if (!employer) return missing()
@@ -122,7 +124,7 @@ export async function savePayrollSetup(db: PrismaClient, actor: AuthorizedAction
       const receipt = await tx.payrollMutation.findUnique({ where: { bookId_key: { bookId, key } } })
       if (receipt && (receipt.actorId !== actorId || receipt.inputHash !== inputHash)) return conflict()
       if (receipt) return receipt.resultId
-      const resultId = await apply(tx, bookId, command)
+      const resultId = await apply(tx, bookId, actorId, command)
       await tx.payrollMutation.create({ data: { bookId, key, actorId,
         resultId, inputHash, action, command: { action } } })
       await access.consume(tx)

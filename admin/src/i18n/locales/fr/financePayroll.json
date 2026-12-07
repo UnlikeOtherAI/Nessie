@@ -149,5 +149,14 @@
     "finished": "Cette paie est clôturée. Ouvrez l’écriture d’une personne pour consulter son bulletin de paie.",
     "futureSettings": "Pour les paies futures, vous pouvez modifier l’obligation d’une seconde approbation dans les paramètres de paie. Cette paie doit toujours être approuvée par une autre personne.",
     "settings": "Paramètres de paie"
-  }
+  },
+  "outstanding_one": "Données manquantes pour {{count}} personne",
+  "outstanding_other": "Données manquantes pour {{count}} personnes",
+  "excludePerson": "Exclure de cette paie",
+  "includePerson": "Inclure dans cette paie",
+  "excluded": "Exclue",
+  "restored": "Réintégrée",
+  "participationHistory": "Historique des inclusions",
+  "noAdjustment": "Aucun ajustement",
+  "incomplete": "Vérifiez les personnes dont les données sont incomplètes avant de valider cette paie."
 }

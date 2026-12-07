@@ -9,7 +9,7 @@ export type PayrollCurrency = z.infer<typeof PayrollCurrencySchema>
 export const PAYROLL_PRECISION = FINANCE_CURRENCY_PRECISION
 export const PAYROLL_PEOPLE_ACTIONS = ['view', 'create', 'edit'] as const
 export const PAYROLL_RUN_ACTIONS = ['view', 'create', 'edit', 'approve', 'export'] as const
-const commandNames = ['employee', 'member', 'terms', 'period', 'entry', 'approve', 'finalize', 'correct', 'markPaid'] as const
+const commandNames = ['employee', 'member', 'terms', 'period', 'entry', 'participation', 'approve', 'finalize', 'correct', 'markPaid'] as const
 const id = z.string().uuid().toLowerCase()
 const date = z.string().date()
 const text = (max: number) => z.string().trim().min(1).max(max).regex(/^[^\p{Cc}\p{Cf}\p{Zl}\p{Zp}]+$/u)
@@ -38,6 +38,8 @@ export const PayrollCommandSchema = z.discriminatedUnion('action', [
   terms.extend({ action: z.literal('terms'), employeeId: id, departmentId: id.nullable().optional() }),
   period.extend({ action: z.literal('period'), employerId: id }),
   PayrollEntryCommandSchema,
+  z.object({ action: z.literal('participation'), ...target, employeeId: id, termId: id,
+    excluded: z.boolean(), reason: text(250) }).strict(),
   z.object({ action: z.literal('approve'), ...target }).strict(),
   z.object({ action: z.literal('finalize'), ...target }).strict(),
   z.object({ action: z.literal('correct'), ...target, reason: text(250) }).strict(),
@@ -61,15 +63,19 @@ export const PayrollEntrySchema = entry.extend({ lines: z.array(line.extend({
   employeeNumber, source, gross: FinanceAmountSchema,
   net: FinanceAmountSchema, employerLiability: FinanceAmountSchema })
 const reviewEntry = PayrollEntrySchema.extend({ departmentId: id.nullable(), departmentName: text(160).nullable() })
+const participant = z.object({ employeeId: id, employeeNumber, termId: id, departmentId: id.nullable() })
+export const PayrollParticipationEventSchema = participant.extend({ version, excluded: z.boolean(), reason: text(250) })
 export const PayrollDetailSchema = PayrollPeriodSchema.extend({
   entries: z.array(reviewEntry),
   paymentRecord: paymentRecord.nullable(),
+  outstandingPeople: z.array(participant), excludedPeople: z.array(participant),
+  participationHistory: z.array(PayrollParticipationEventSchema),
   regularItems: PayrollSettingsSchema.shape.regularItems,
   differencePercent: PayrollSettingsSchema.shape.differencePercent,
   differences: z.array(z.object({ employeeId: id, previousNet: FinanceAmountSchema, difference: FinanceAmountSchema,
     previousEndOn: date, added: z.array(z.string()), removed: z.array(z.string()) })),
   outsideDepartmentCount: z.number().int().nonnegative(), canApprove: z.boolean(),
-  needsOtherApprover: z.boolean().optional(), canManageApprovalSettings: z.boolean().optional() })
+  needsOtherApprover: z.boolean(), canManageApprovalSettings: z.boolean().optional() })
 export const PayrollAccessSchema = z.object({ organizationId: id, teamId: id,
   peopleVisible: z.boolean(), runsVisible: z.boolean(),
   actions: z.array(z.enum(PAYROLL_RUN_ACTIONS)), allowedCommands: z.array(z.enum(commandNames)) }).strict()

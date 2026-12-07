@@ -149,5 +149,14 @@
     "finished": "L’elaborazione è chiusa. Apri la voce di una persona per vedere il suo cedolino.",
     "futureSettings": "Per le elaborazioni future puoi modificare il requisito della seconda approvazione nelle impostazioni paghe. Questa elaborazione richiede ancora l’approvazione di un’altra persona.",
     "settings": "Impostazioni paghe"
-  }
+  },
+  "outstanding_one": "Mancano i dati di {{count}} persona",
+  "outstanding_other": "Mancano i dati di {{count}} persone",
+  "excludePerson": "Escludi da questa elaborazione",
+  "includePerson": "Includi in questa elaborazione",
+  "excluded": "Esclusa",
+  "restored": "Inclusa di nuovo",
+  "participationHistory": "Cronologia delle inclusioni",
+  "noAdjustment": "Nessuna rettifica",
+  "incomplete": "Controlla le persone con dati mancanti prima di approvare questa elaborazione."
 }

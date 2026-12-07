@@ -149,5 +149,14 @@
     "finished": "This run is finished. Open a person’s entry to view their payslip.",
     "futureSettings": "For future runs, you can change the requirement for a second approver in payroll settings. This run still needs a different approver.",
     "settings": "Payroll settings"
-  }
+  },
+  "outstanding_one": "{{count}} person needs details",
+  "outstanding_other": "{{count}} people need details",
+  "excludePerson": "Exclude from this run",
+  "includePerson": "Include in this run",
+  "excluded": "Excluded",
+  "restored": "Included again",
+  "participationHistory": "Inclusion history",
+  "noAdjustment": "No adjustment",
+  "incomplete": "Review the people who still need details before approving this run."
 }
