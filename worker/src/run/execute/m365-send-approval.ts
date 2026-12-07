@@ -203,10 +203,11 @@ export const resolveFrozenM365SendApproval = async (
       },
     }
   }
-  const { mode: _mode, ...directArgs } = value
+  const executionArgs: Record<string, unknown> = { ...value }
+  delete executionArgs.mode
   return {
     authorizationArgs: value,
-    executionArgs: directArgs,
+    executionArgs,
   }
 }
 
