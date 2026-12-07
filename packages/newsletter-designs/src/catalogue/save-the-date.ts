@@ -1,4 +1,4 @@
-import { defineNewsletterDesign } from '@nessie/schemas'
+import { defineNewsletterDesign } from '@nessie/schemas/newsletter-design'
 
 /**
  * Save the date: almost nothing. A giant date in the accent colour, a

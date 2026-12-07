@@ -246,8 +246,9 @@ export const NativeShellFrame = ({
 
   const barStyle = statusBarStyleForNativeBackdrop(hasNativeStatusBackdrop, nativeStatusBackdropIsDark, statusBarStyle)
   const launchPending = initialLoadPending && !entryReady && !nativeHome && !stackShowing
+  const hasStack = Boolean(nativeStack)
   useEffect(() => {
-    if (!chatPreviewEnabled || launchPending || !hasNativeStatusBackdrop) return
+    if ((!chatPreviewEnabled && !hasStack) || launchPending || !hasNativeStatusBackdrop) return
     // UIKit can restore its default ink when a sheet or navigation controller leaves.
     // RN deduplicates identical StatusBar props, even across that handoff.
     const restore = () => setStatusBarStyle(barStyle, false)
@@ -261,7 +262,7 @@ export const NativeShellFrame = ({
     }
   }, [
     barStyle, currentPath, hasNativeStatusBackdrop, launchPending, nativeChatActive, statusInkRevision,
-    nativeStack?.top.kind, nativeStack?.top.depth,
+    hasStack, nativeStack?.top.kind, nativeStack?.top.depth,
   ])
 
   return (

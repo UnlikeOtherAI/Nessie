@@ -11,12 +11,14 @@ import type { CommsMetaRuntime } from '../../routes/comms/meta-runtime.js'
 import { generateOAuthStateToken } from '../../routes/comms/oauth-config.js'
 import { visibleCommsTeamIds } from './access.js'
 import { CommsChannelError } from './channel-error.js'
+import { WHATSAPP_NATIVE_STATE_PREFIX } from './whatsapp-native-session.js'
 
 const SESSION_TTL_MS = 15 * 60 * 1000
 
 const ownSession = (prisma: PrismaClient, actor: AuthorizedActionContext, id: string) =>
   prisma.commsMetaConnectSession.findFirst({
-    where: { id, organizationId: actor.tenant.organizationId, userId: actor.actor.actorId },
+    where: { id, organizationId: actor.tenant.organizationId, userId: actor.actor.actorId,
+      NOT: { stateToken: { startsWith: WHATSAPP_NATIVE_STATE_PREFIX } } },
   })
 
 /** A connect session as its owner reads it: the accounts and their availability, never a token. */

@@ -7,6 +7,7 @@ import { siteAgentPageRoots } from '../../../lib/site-agent-page'
 import { siteAgentElementInView } from '../../../lib/site-agent-element-refs'
 import { isCurrentTeamContent, readTeamContentContext, subscribeTeamContent } from '../../../lib/team-content-context'
 import { nativeInterfaceOwnsForeground } from '../../../navigation/native-interface-foreground'
+import { useNativeStack } from '../../../navigation/native-stack'
 import { columnEntries, isPublicMenuEntry, readMenuColumn } from './menu-column'
 import { menuEntryFor } from './menu-entry'
 
@@ -43,5 +44,7 @@ export function useMenuCatalogue(
       column.commands.get(command)?.()
     } }
   }
-  useNativeCatalogue(root, nav, 'menu', readNativeShellInfo()?.menuColumns === 1, location.key, read)
+  const nativeStack = useNativeStack()
+  const enabled = readNativeShellInfo()?.menuColumns === 1 || (id === 'clients' && nativeStack)
+  useNativeCatalogue(root, nav, 'menu', enabled, location.key, read)
 }

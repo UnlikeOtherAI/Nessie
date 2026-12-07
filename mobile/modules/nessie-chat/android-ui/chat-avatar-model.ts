@@ -8,7 +8,7 @@ export const AGENT_PALETTE = [
 const MAX_SAFE_REMOTE_URL = 2048
 const MAX_SAFE_DATA_URI = 4 * Math.ceil(5 * 1024 * 1024 / 3) + 64
 
-/** Deterministic pastel background matching `@nessie/schemas` `fallbackAgentBackgroundColor`. */
+/** Keep avatar colors consistent with the shared agent palette. */
 export function fallbackAgentBackgroundColor(agentId: string): string {
   let hash = 0
   for (let i = 0; i < agentId.length; i += 1) {
