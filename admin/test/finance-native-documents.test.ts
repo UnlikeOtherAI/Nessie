@@ -10,6 +10,9 @@ import { makeNativeDocumentsFixture, nativeLedgerId } from '../e2e/finance-nativ
 test('native financial formatting preserves values beyond Number precision and each currency', () => {
   assert.equal(nativeDocumentMoney({ currency: 'GBP', amount: '9007199254740993.01' }, 'en-GB'),
     '9,007,199,254,740,993.01 GBP')
+  assert.equal(nativeDocumentMoney({ currency: 'GBP', amount: '9007199254740993.01' }, 'en-GB', 'symbol'),
+    '£9,007,199,254,740,993.01')
+  assert.equal(nativeDocumentMoney({ currency: 'EUR', amount: '-0.05' }, 'de', 'symbol'), '-0,05\u00a0€')
   assert.equal(nativeDocumentMoney({ currency: 'CZK', amount: '1234.5' }, 'de'), '1.234,50 CZK')
   assert.equal(nativeDocumentMoney({ currency: 'JPY', amount: '1234' }, 'en-GB'), '1,234 JPY')
   assert.equal(nativeDocumentMoney({ currency: 'GBP', amount: '-0.01' }, 'en-GB'), '-0.01 GBP')

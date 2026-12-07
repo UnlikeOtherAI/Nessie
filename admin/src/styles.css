@@ -10313,6 +10313,13 @@ select.admin-input:disabled {
     opacity 120ms ease;
 }
 
+/* The original filename can occupy several lines at phone width. */
+.admin-button.employee-receipt-download {
+  height: auto;
+  min-height: 44px;
+  padding-block: .5rem;
+}
+
 /* Body actions keep their full label at narrow widths and enlarged text. */
 .admin-button.admin-button-wrap {
   max-inline-size: 100%;
