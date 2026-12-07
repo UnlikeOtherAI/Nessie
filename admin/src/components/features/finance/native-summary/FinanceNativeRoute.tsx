@@ -116,7 +116,8 @@ export const FinanceNativeRoute = ({ inventoryViews, preparedList, createAction,
     ? <FinanceNativePreparationPage key={admission.identity + kind + preparationId} ledgerId={ledgerId} kind={kind}
       documentId={preparationId} canManage={hasNativeAction(context.data, { resourceType, action: 'create' })} />
     : <FinanceNativePreparationInventory key={admission.identity + kind} ledgerId={ledgerId} kind={kind}
-      origin={origin} views={inventoryViews} createAction={createAction} storageError={storageError} />
+      origin={origin} pendingOnly={preparedList} views={inventoryViews}
+      createAction={createAction} storageError={storageError} />
   const canCreateCredit = hasNativeAction(context.data, { resourceType: 'finance_credit', action: 'create' })
   const canViewCredit = hasNativeAction(context.data, { resourceType: 'finance_credit', action: 'view' })
   return documentId ? <FinanceNativeDocumentPage key={admission.identity + kind + documentId}

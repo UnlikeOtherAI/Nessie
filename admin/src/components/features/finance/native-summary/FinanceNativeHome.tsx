@@ -80,15 +80,18 @@ export const FinanceNativeHome = () => {
         </> : !started && pending ? <p role="status">{t('state.loading')}</p>
           : !hasBooks && !failed.length ? <><p>{t('ownOnly')}</p>{ownDesk}</> : <>
             {cashHome && <div data-nessie-private>
-              {cashHome.awaitingEntry || cashHome.unmatchedLines ? <RowList label={t('toDo')}>
+              {cashHome.awaitingEntry || cashHome.unmatchedLines ? <section className="grid gap-3">
+                <h2 className="font-semibold">{t('toDo')}</h2><RowList label={t('toDo')}>
                 {cashHome.awaitingEntry > 0 && <Row wrapTitle title={t('awaitingEntry', { count: cashHome.awaitingEntry })}
                   onClick={go(cashPagePath('receipts') + '?status=unposted', home.canUse)} />}
                 {cashHome.unmatchedLines > 0 && <Row wrapTitle title={t('unmatchedLines', { count: cashHome.unmatchedLines })}
                   onClick={go(cashPagePath('reconciliation') + '?tab=unmatched', home.canUse)} />}
-              </RowList> : <p>{t('cashClear')}</p>}
+              </RowList></section> : <p>{t('cashClear')}</p>}
             </div>}
             {canReadDrafts && !canReadCash && !context?.ledger && <button type="button" className={quiet}
               onClick={go('/finance/live/invoices?tab=drafts', drafts.canUse)}>{t('drafts')}</button>}
+            {context && !context.ledger && !canReadCash && !canReadDrafts && !ledger.data &&
+              <p role="status">{t('state.noLedger')}</p>}
             {ledger.data && !canReadCash && !context?.ledger && <button type="button" className={quiet}
               onClick={go('/finance/live/general-ledger', ledger.canUse)}>{finance('ledger.title')}</button>}
             {canReadCash && <CashOverview />}

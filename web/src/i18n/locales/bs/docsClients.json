@@ -13,7 +13,7 @@
       "Odaberite tim i u glavnoj navigaciji otvorite <strong>Finansije</strong>. Svaki tim ima vlastite zapise. Vaš pristup u tom timu određuje šta možete vidjeti i mijenjati.",
       "Otvorite Pristup u postavkama finansija. Ovlašteni administrator tima može članu dodijeliti ulogu čitaoca blagajničke knjige ili knjigovođe.",
       "Otvorite filtere pored naslova liste da pretražite ili suzite rezultate. Broj na ikoni pokazuje koliko je filtera aktivno.",
-      "<strong>Demo s primjerima zapisa</strong> («Pogledajte primjer») je obilazak od 547 ekrana s fiktivnim podacima. U blagajničkoj knjizi tima bilježite novac koji se već kretao. Čak i unos prijenosa samo bilježi kretanje u vašim knjigama.",
+      "Pri postavljanju finansija odaberite <strong>Pogledajte primjer</strong> za pregled izmišljenih zapisa. U blagajničkoj knjizi tima bilježite novac koji se već kretao. Čak i unos prijenosa samo bilježi kretanje u vašim knjigama.",
       "Ako povezani program zatraži promjenu vlasništva nad poslovnim knjigama u Xeru, otvorite <strong>Aplikacije</strong> › <strong>Xero</strong> › <strong>Pregled</strong>. Odaberite vezu tima i provjerite organizaciju u Xeru, pa potvrdite ili odbijte zahtjev. Nessie finansije rade i bez Xera."
     ],
     "items": [

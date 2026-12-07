@@ -12,7 +12,9 @@ import { useFinanceNativeIntegration } from './integration'
 import { FinanceAccessDoorway } from '../FinanceTeamAccess'
 
 /** Same selected-team view at Finance home and an explicit client reference in Clients. */
-export const FinanceNativeSummary = ({ reference, showDestinations = true }: { reference?: FinanceClientRef; showDestinations?: boolean }) => {
+export const FinanceNativeSummary = ({ reference, showDestinations = true }: {
+  reference?: FinanceClientRef; showDestinations?: boolean
+}) => {
   const { t } = useTranslation('financeNativeSummary')
   const context = useFinanceNativeHomeContext()
   const ports = useFinanceNativeIntegration()
