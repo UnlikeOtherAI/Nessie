@@ -22,7 +22,8 @@
   "financePayrollPayslips": {
     "title": "Pronalaženje obračunskih listića",
     "text": [
-      "U izborniku <strong>Financije › Moja plaća i troškovi › Obračunske liste</strong> potvrdite svoj identitet kako biste pregledali i preuzeli izdane obračunske listiće."
+      "U izborniku <strong>Financije › Moja plaća i troškovi › Obračunske liste</strong> potvrdite svoj identitet kako biste pregledali i preuzeli izdane obračunske listiće.",
+      "Odaberite razdoblje obračuna da biste otvorili platnu listu."
     ]
   },
   "financePayroll": {

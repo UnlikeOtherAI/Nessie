@@ -22,7 +22,8 @@
   "financePayrollPayslips": {
     "title": "Nájdenie výplatných pások",
     "text": [
-      "V časti <strong>Financie › Moja mzda a náklady › Výplatné pásky</strong> potvrďte svoju identitu, aby ste si mohli zobraziť a prevziať vydané výplatné pásky."
+      "V časti <strong>Financie › Moja mzda a náklady › Výplatné pásky</strong> potvrďte svoju identitu, aby ste si mohli zobraziť a prevziať vydané výplatné pásky.",
+      "Vyberte výplatné obdobie a otvorte výplatnú pásku."
     ]
   },
   "financePayroll": {

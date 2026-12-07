@@ -22,7 +22,8 @@
   "financePayrollPayslips": {
     "title": "Hitta dina lönespecifikationer",
     "text": [
-      "Under <strong>Ekonomi › Min lön och mina utgifter › Lönespecifikationer</strong> bekräftar du din identitet för att visa och ladda ner dina utfärdade lönespecifikationer."
+      "Under <strong>Ekonomi › Min lön och mina utgifter › Lönespecifikationer</strong> bekräftar du din identitet för att visa och ladda ner dina utfärdade lönespecifikationer.",
+      "Välj en löneperiod för att öppna lönebeskedet."
     ]
   },
   "financePayroll": {

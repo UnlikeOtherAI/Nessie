@@ -22,7 +22,8 @@
   "financePayrollPayslips": {
     "title": "Uw loonstroken vinden",
     "text": [
-      "Bevestigt in <strong>Financiën › Mijn loon en onkosten › Loonstroken</strong> uw identiteit, dan kunt u de uitgegeven loonstroken bekijken en downloaden."
+      "Bevestigt in <strong>Financiën › Mijn loon en onkosten › Loonstroken</strong> uw identiteit, dan kunt u de uitgegeven loonstroken bekijken en downloaden.",
+      "Kies een loonperiode om de loonstrook te openen."
     ]
   },
   "financePayroll": {

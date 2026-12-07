@@ -22,7 +22,8 @@
   "financePayrollPayslips": {
     "title": "Găsiți fluturașii de salariu",
     "text": [
-      "În <strong>Finanțe › Salariul și cheltuielile mele › Fluturași de salariu</strong>, confirmați-vă identitatea pentru a vedea și descărca fluturașii de salariu emiși."
+      "În <strong>Finanțe › Salariul și cheltuielile mele › Fluturași de salariu</strong>, confirmați-vă identitatea pentru a vedea și descărca fluturașii de salariu emiși.",
+      "Selectați perioada de plată pentru a deschide fluturașul de salariu."
     ]
   },
   "financePayroll": {

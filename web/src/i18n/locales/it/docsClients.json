@@ -22,7 +22,8 @@
   "financePayrollPayslips": {
     "title": "Trova le tue buste paga",
     "text": [
-      "In <strong>Finanza › Le mie buste paga e spese › Buste paga</strong>, conferma la tua identità per vedere e scaricare le buste paga emesse."
+      "In <strong>Finanza › Le mie buste paga e spese › Buste paga</strong>, conferma la tua identità per vedere e scaricare le buste paga emesse.",
+      "Seleziona un periodo di paga per aprire il cedolino."
     ]
   },
   "financePayroll": {

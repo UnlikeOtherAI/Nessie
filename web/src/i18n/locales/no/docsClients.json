@@ -22,7 +22,8 @@
   "financePayrollPayslips": {
     "title": "Finne lønnsslippene dine",
     "text": [
-      "I <strong>Økonomi › Min lønn og utgifter › Lønnsslipper</strong> bekrefter du identiteten din for å se og laste ned lønnsslippene som er utstedt til deg."
+      "I <strong>Økonomi › Min lønn og utgifter › Lønnsslipper</strong> bekrefter du identiteten din for å se og laste ned lønnsslippene som er utstedt til deg.",
+      "Velg en lønnsperiode for å åpne lønnsslippen."
     ]
   },
   "financePayroll": {

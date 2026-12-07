@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { ApiClientError } from '@nessie/client-core'
 import {
   PayrollAccessSchema, PayrollCommandSchema, PayrollDetailSchema, PayrollHomeSchema,
-  PayrollPayslipSchema, PayrollReceiptSchema, type PayrollCommand,
+  PayrollStaffPayslipSchema, PayrollReceiptSchema, type PayrollCommand,
 } from '@nessie/schemas/finance-payroll-records'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useFinancePageAdmission, useFinancePageRead } from '../finance-page-read'
@@ -41,7 +41,7 @@ export function usePayrollRun(id: string | undefined, enabled: boolean) {
 export function usePayrollSlip(id: string | undefined, enabled: boolean) {
   const api = useApiClient()
   return useFinancePageRead(['payroll-payslip', id], async () => {
-    const slip = PayrollPayslipSchema.parse(await api.get(payrollApi + '/payslips/' + encodeURIComponent(id!)))
+    const slip = PayrollStaffPayslipSchema.parse(await api.get(payrollApi + '/payslips/' + encodeURIComponent(id!)))
     if (slip.entry.id !== id) throw new Error('payslip')
     return slip
   }, enabled && payrollId(id))
@@ -53,6 +53,9 @@ export function usePayrollWriter() {
     submitFinanceOperation(api, payrollApi + '/commands', 'payroll', PayrollCommandSchema.parse(command),
       canUse, value => PayrollReceiptSchema.parse(value))
 }
+
+export const ownPayrollSlipRefusal = (error: unknown) =>
+  error instanceof ApiClientError && error.code === 'FINANCE_PAYROLL_OWN_PAYSLIP'
 
 export function payrollError(error: unknown) {
   if (error instanceof ApiClientError) {

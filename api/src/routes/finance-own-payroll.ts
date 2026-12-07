@@ -5,7 +5,8 @@ import { ExecutorSsoVerificationSchema } from '@nessie/executor-protocol'
 import { sendApiError } from '../lib/api.js'
 import { payslipProof, verifyPayslipAccess } from '../services/finance-employee/presence.js'
 import { hasOwnPayrollSlips, listOwnPayrollSlips, readOwnPayrollSlip } from '../services/finance-payroll/own.js'
-import { readablePayslip } from '../services/finance-payroll/records.js'
+import { payrollPayslipFileName } from '@nessie/schemas/finance-payroll-records'
+import { payslipView, readablePayslip } from '../services/finance-payroll/payslip-view.js'
 import { employeeBoundary, noFields } from './finance-employee.js'
 import { parseFinanceNativeTransport as parse } from './finance-native-boundary.js'
 import { guardAuthRequest, rateLimitForRules } from './auth-rate-limit.js'
@@ -36,14 +37,18 @@ export function registerOwnPayrollRoutes(app: FastifyInstance, deps: RouteDeps) 
     return { ...access.scope, available: rows.length > 0, verifiedUntil: verifiedUntil?.toISOString() ?? null,
       rows: verifiedUntil ? rows : [] }
   }))
-  app.get(base + '/:id', (req, res) => run(req, res, async access => {
+  for (const download of [false, true]) app.get(base + '/:id' + (download ? '' : '/detail'), (req, res) => run(req, res, async access => {
     const params = parse(z.object({ id: z.string().uuid() }).strict(), req.params, res)
     if (!params || !parse(noFields, req.query, res)) return
     const refuse = () => sendApiError(res, 403, 'PAYSLIP_CONFIRMATION_REQUIRED', 'PAYSLIP_CONFIRMATION_REQUIRED')
     if (!await payslipProof(deps.prisma, access)) return refuse()
     const slip = await readOwnPayrollSlip(deps.prisma, { ...access.scope, uoaSubject: access.uoaSubject }, params.id)
     if (!slip) return sendApiError(res, 404, 'PAYSLIP_NOT_FOUND', 'PAYSLIP_NOT_FOUND')
-    const text = readablePayslip(slip)
+    const view = await payslipView(deps.prisma, slip, access.scope)
+    if (!download) {
+      const verifiedUntil = await payslipProof(deps.prisma, access)
+      return verifiedUntil ? { ...access.scope, verifiedUntil: verifiedUntil.toISOString(), view } : refuse()
+    }
     await deps.prisma.$transaction(async tx => {
       await access.check(tx)
       await writeAuditEntryInTransaction(tx, { ...access.scope, actorType: 'user', actorId: access.actor.actor.actorId,
@@ -52,6 +57,8 @@ export function registerOwnPayrollRoutes(app: FastifyInstance, deps: RouteDeps) 
     })
     await access.check(deps.prisma)
     if (!await payslipProof(deps.prisma, access)) return refuse()
-    return res.type('text/plain; charset=utf-8').header('Content-Disposition', 'attachment; filename="payslip.txt"').send(text)
+    return res.type('text/plain; charset=utf-8')
+      .header('Content-Disposition', 'attachment; filename="' + payrollPayslipFileName(view) + '"')
+      .send(readablePayslip(view))
   }))
 }

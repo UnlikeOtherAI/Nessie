@@ -22,7 +22,8 @@
   "financePayrollPayslips": {
     "title": "Znajdź swoje paski wynagrodzeń",
     "text": [
-      "W <strong>Finanse › Moje wynagrodzenie i koszty › Paski wynagrodzeń</strong> potwierdź swoją tożsamość, aby wyświetlić i pobrać wydane paski wynagrodzeń."
+      "W <strong>Finanse › Moje wynagrodzenie i koszty › Paski wynagrodzeń</strong> potwierdź swoją tożsamość, aby wyświetlić i pobrać wydane paski wynagrodzeń.",
+      "Wybierz okres rozliczeniowy, aby otworzyć pasek płacowy."
     ]
   },
   "financePayroll": {

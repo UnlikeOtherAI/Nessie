@@ -22,7 +22,8 @@
   "financePayrollPayslips": {
     "title": "Raskite savo atlyginimo lapus",
     "text": [
-      "Skiltyje <strong>Finansai › Mano atlyginimas ir išlaidos › Atlyginimo lapai</strong> patvirtinkite savo tapatybę, kad galėtumėte peržiūrėti ir atsisiųsti išduotus atlyginimo lapus."
+      "Skiltyje <strong>Finansai › Mano atlyginimas ir išlaidos › Atlyginimo lapai</strong> patvirtinkite savo tapatybę, kad galėtumėte peržiūrėti ir atsisiųsti išduotus atlyginimo lapus.",
+      "Pasirinkite darbo užmokesčio laikotarpį, kad atidarytumėte algalapį."
     ]
   },
   "financePayroll": {

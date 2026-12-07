@@ -22,7 +22,8 @@
   "financePayrollPayslips": {
     "title": "Palgalehtede vaatamine",
     "text": [
-      "Kinnitage oma isik jaotises <strong>Finantsid › Minu palk ja kulud › Palgalehed</strong>, et näha ja alla laadida väljastatud palgalehed."
+      "Kinnitage oma isik jaotises <strong>Finantsid › Minu palk ja kulud › Palgalehed</strong>, et näha ja alla laadida väljastatud palgalehed.",
+      "Palgalehe avamiseks vali palgaperiood."
     ]
   },
   "financePayroll": {

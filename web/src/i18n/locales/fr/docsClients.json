@@ -22,7 +22,8 @@
   "financePayrollPayslips": {
     "title": "Retrouver vos bulletins de paie",
     "text": [
-      "Dans <strong>Finance › Ma paie et mes frais › Bulletins de paie</strong>, confirmez votre identité pour consulter et télécharger vos bulletins de paie émis."
+      "Dans <strong>Finance › Ma paie et mes frais › Bulletins de paie</strong>, confirmez votre identité pour consulter et télécharger vos bulletins de paie émis.",
+      "Sélectionnez une période de paie pour ouvrir le bulletin."
     ]
   },
   "financePayroll": {

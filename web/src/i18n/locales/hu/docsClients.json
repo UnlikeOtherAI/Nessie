@@ -22,7 +22,8 @@
   "financePayrollPayslips": {
     "title": "Bérjegyzékeinek megtalálása",
     "text": [
-      "A <strong>Pénzügy › Bérjem és kiadásaim › Bérjegyzékek</strong> menüpontban igazolja személyazonosságát a kiadott bérjegyzékek megtekintéséhez és letöltéséhez."
+      "A <strong>Pénzügy › Bérjem és kiadásaim › Bérjegyzékek</strong> menüpontban igazolja személyazonosságát a kiadott bérjegyzékek megtekintéséhez és letöltéséhez.",
+      "A bérjegyzék megnyitásához válasszon bérfizetési időszakot."
     ]
   },
   "financePayroll": {

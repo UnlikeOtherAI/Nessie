@@ -4,10 +4,11 @@ import { ApiClientProvider, type ApiClient } from '@nessie/client-core'
 import { JSDOM } from 'jsdom'
 import { act, createElement as h, type ComponentProps } from 'react'
 import { createRoot } from 'react-dom/client'
+import { MemoryRouter } from 'react-router-dom'
 import { OwnPayslips } from '../src/components/features/finance/employee/OwnPayslips'
 import { installLoginRecoveryDom } from './support/login-recovery-dom'
 
-test('payslips separate requesting a code, optional authenticator entry and a verified download', async () => {
+test('payslips separate requesting a code, optional authenticator entry and a verified period', async () => {
   const dom = new JSDOM('<div id="root"></div>', { url: 'http://localhost' })
   const restore = installLoginRecoveryDom(dom)
   const doc = dom.window.document
@@ -18,7 +19,7 @@ test('payslips separate requesting a code, optional authenticator entry and a ve
   const data = { rows: [], available: true, organizationId: 'org', teamId: 'team', verifiedUntil: null }
   const render = async (payload: ComponentProps<typeof OwnPayslips>['query']['data']) => {
     const query = { data: payload, canUse: () => true, isError: false } as ComponentProps<typeof OwnPayslips>['query']
-    await act(async () => root.render(h(ApiClientProvider, { client: api }, h(OwnPayslips, { query }))))
+    await act(async () => root.render(h(ApiClientProvider, { client: api }, h(MemoryRouter, null, h(OwnPayslips, { query })))))
   }
   try {
     await render(data)
@@ -38,8 +39,10 @@ test('payslips separate requesting a code, optional authenticator entry and a ve
       id: 'payslip', startOn: '2026-11-01', endOn: '2026-11-30', payOn: '2026-11-27', adjustment: false,
     }] })
     assert.equal(doc.querySelector('form'), null)
-    assert.equal(doc.querySelector('th.text-right > .sr-only')?.textContent, 'Download')
-    assert.equal(doc.querySelector('td.text-right button')?.textContent, 'Download payslip')
+    assert.ok(doc.querySelector('tbody button[aria-label]')?.getAttribute('aria-label')?.includes('2026'))
+    await render({ ...data, verifiedUntil: new Date(Date.now() - 1000).toISOString() })
+    assert.equal(doc.querySelector('tbody'), null)
+    assert.ok(doc.querySelector('form'))
   } finally {
     await act(async () => root.unmount())
     restore()

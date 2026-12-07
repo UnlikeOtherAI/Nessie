@@ -300,8 +300,9 @@ created.
 `/finance/live/payroll/payslips/:payslipId`. Readable on the page; the file is a convenience.
 
 - **Header**: "Payslip · April 2027", action **Download** (PDF).
-- **Body**, in this order: employer and person (legal names, pay number); pay period and pay
-  day; Earned; Deducted; **Pay received** (the largest figure on the page); Paid by your
+- **Body**, in this order: **Pay received** (the largest figure on the page); employer and person
+  (legal names, pay number); pay period and pay
+  day; Earned; Deducted; Paid by your
   employer; This year so far; one line "Amounts from your payroll provider" or "Worked out by
   Nessie with the rules of {date}".
 - A corrected payslip keeps its figures and gains a Notice at the top: "Corrected on 2 June
@@ -319,7 +320,8 @@ Payslips and My details only for somebody on payroll).
 
 - **Not on payroll**: the page opens on Receipts with one sentence: "Hand in receipts for
   things you paid for at work." (see [receipts](finance-structure-receipts-month-end.md)).
-- **Payslips**: a "Confirm it is you" step, then the list, newest first: Pay period, Pay
+- **Payslips**: a "Confirm it is you" step, then the list, newest first. Selecting a period opens
+  the same document layout at `/finance/live/me/payslips/:ownPayslipId`. Pay period, Pay
   received, state. The newest is marked "New" until opened.
 - **My details**: what payroll holds about them, masked the same way, read only. One action:
   **Tell payroll something changed** → What changed? (Bank account · Address · Tax or

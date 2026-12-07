@@ -22,7 +22,8 @@
   "financePayrollPayslips": {
     "title": "Find your payslips",
     "text": [
-      "In <strong>Finance › My pay and expenses › Payslips</strong>, confirm your identity to view and download your issued payslips."
+      "In <strong>Finance › My pay and expenses › Payslips</strong>, confirm your identity to view and download your issued payslips.",
+      "Select a pay period to open the payslip."
     ]
   },
   "financePayroll": {

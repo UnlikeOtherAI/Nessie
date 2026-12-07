@@ -96,11 +96,17 @@ the employee page, resends the correction and checks the saved description from 
 operator and check the latest state in both partitions.
 
 Open **Payslips** in the employee partition. The companion seeds an issued
-October payslip for that employee so the tab is present. Confirm that the
-initial screen requires identity verification before it shows any period or
-amount. The synthetic sign-in does not provide an external UOA verification
-challenge. The operator can inspect the issued run through **Finance →
-Payroll → Pay runs** and review the employer in Payroll setup.
+October payslip for that employee so the tab is present. The initial screen
+requires identity verification before it shows any period or amount. After
+verifying, select a pay period to see **Pay received**, employer, pay number,
+dates and the lines. The download uses the pay-period dates in its filename.
+The synthetic sign-in does not provide an external UOA verification challenge.
+
+The operator can inspect the issued run through **Finance → Payroll → Pay
+runs**. Open a worker's entry and choose **See the payslip**. An authorised
+operator can read another person's issued slip within their payroll remit.
+When the operator opens their own slip, **Open my payslip** takes them to the
+same identity check used by **My pay and expenses**.
 
 ## Prepare, deliver and allocate
 

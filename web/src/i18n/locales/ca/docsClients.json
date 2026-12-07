@@ -22,7 +22,8 @@
   "financePayrollPayslips": {
     "title": "Consulteu els vostres rebuts de nòmina",
     "text": [
-      "A <strong>Finances › La meva nòmina i despeses › Rebuts de nòmina</strong>, confirmeu la vostra identitat per consultar i baixar els rebuts de nòmina emesos."
+      "A <strong>Finances › La meva nòmina i despeses › Rebuts de nòmina</strong>, confirmeu la vostra identitat per consultar i baixar els rebuts de nòmina emesos.",
+      "Tria un període de pagament per obrir la nòmina."
     ]
   },
   "financePayroll": {

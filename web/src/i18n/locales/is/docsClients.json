@@ -22,7 +22,8 @@
   "financePayrollPayslips": {
     "title": "Skoða launaseðla",
     "text": [
-      "Undir <strong>Fjármál › Launin mín og útgjöld › Launaseðlar</strong> staðfestirðu auðkenni þitt til að skoða útgefna launaseðla og sækja þá."
+      "Undir <strong>Fjármál › Launin mín og útgjöld › Launaseðlar</strong> staðfestirðu auðkenni þitt til að skoða útgefna launaseðla og sækja þá.",
+      "Veldu launatímabil til að opna launaseðilinn."
     ]
   },
   "financePayroll": {

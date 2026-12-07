@@ -22,7 +22,8 @@
   "financePayrollPayslips": {
     "title": "Atradiet savas algas lapas",
     "text": [
-      "Sadaļā <strong>Finanšas › Mana alga un izdevumi › Algas lapas</strong> apstipriniet savu personību, lai skatītu un lejupielādētu izsniegtās algas lapas."
+      "Sadaļā <strong>Finanšas › Mana alga un izdevumi › Algas lapas</strong> apstipriniet savu personību, lai skatītu un lejupielādētu izsniegtās algas lapas.",
+      "Lai atvērtu algas lapiņu, atlasiet algas periodu."
     ]
   },
   "financePayroll": {

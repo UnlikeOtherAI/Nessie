@@ -22,7 +22,8 @@
   "financePayrollPayslips": {
     "title": "Bordrolarınızı bulun",
     "text": [
-      "<strong>Finans › Maaşım ve giderlerim › Bordrolar</strong> bölümünde kimliğinizi doğrulayarak düzenlenmiş bordrolarınızı görüntüleyin ve indirin."
+      "<strong>Finans › Maaşım ve giderlerim › Bordrolar</strong> bölümünde kimliğinizi doğrulayarak düzenlenmiş bordrolarınızı görüntüleyin ve indirin.",
+      "Maaş bordrosunu açmak için bir ödeme dönemi seçin."
     ]
   },
   "financePayroll": {
