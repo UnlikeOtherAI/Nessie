@@ -1615,6 +1615,8 @@
     },
     "reviewUpdatedBill": "Controlla la fattura aggiornata",
     "actions": "Azioni",
+    "billsTab": "Fatture",
+    "unpaidBills": "Fatture da pagare",
     "bills": "Fatture fornitori",
     "billDetailsLabel": "Fattura fornitore",
     "billDetails": "Dettagli della fattura",

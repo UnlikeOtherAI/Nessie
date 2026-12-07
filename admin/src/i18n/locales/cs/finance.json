@@ -1616,6 +1616,8 @@
     },
     "reviewUpdatedBill": "Zkontrolovat aktualizovanou fakturu",
     "actions": "Akce",
+    "billsTab": "Faktury",
+    "unpaidBills": "Neuhrazené faktury",
     "bills": "Přijaté faktury",
     "billDetailsLabel": "Přijatá faktura",
     "billDetails": "Detail faktury",
