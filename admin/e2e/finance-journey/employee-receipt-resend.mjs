@@ -10,9 +10,15 @@ export async function verifyReturnedReceipt(browser, origin) {
   try {
     const page = await employee.newPage()
     const review = await bookkeeper.newPage()
+    const capabilities = ['/api/finance/clients/capabilities', '/api/finance/payroll/setup', '/api/finance/access']
+      .map(path => page.waitForResponse(response => new URL(response.url()).pathname === path))
     await page.goto(origin + '/api/finance-journey/employee')
     await page.waitForURL(origin + '/finance')
-    await page.getByRole('link', { name: 'My pay and expenses', exact: true }).click()
+    const finance = page.locator('[data-nessie-finance-navigation]:visible')
+    await Promise.all(capabilities)
+    assert.equal(await finance.getByRole('link', { name: 'Clients', exact: true }).count(), 0)
+    assert.equal(await finance.getByRole('link', { name: 'Finance settings', exact: true }).count(), 0)
+    await finance.getByRole('link', { name: 'My pay and expenses', exact: true }).click()
     await page.getByRole('button', { name: 'Add receipt', exact: true }).click()
     const label = 'Site visit ' + randomUUID()
     const corrected = label + ' by train'
@@ -30,6 +36,8 @@ export async function verifyReturnedReceipt(browser, origin) {
 
     await review.goto(origin + '/api/finance-journey/start')
     await review.waitForURL(origin + '/finance')
+    await review.locator('[data-nessie-finance-navigation]:visible')
+      .getByRole('link', { name: 'Finance settings', exact: true }).waitFor()
     await review.goto(origin + '/finance/live/cash/receipts?tab=review&submission=' + id)
     await review.getByRole('button', { name: 'Return for correction' }).click()
     const returnForm = review.locator('main form')
