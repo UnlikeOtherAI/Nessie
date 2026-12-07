@@ -14,6 +14,7 @@ import type { RouteDeps } from '../types.js'
 import type { CommsMetaRuntime } from './meta-runtime.js'
 import { commsAdminBaseUrl } from './oauth-config.js'
 import { startMetaConnect, readMetaConnect, finishMetaConnect } from '../../services/comms/meta-connect.js'
+import { WHATSAPP_NATIVE_STATE_PREFIX } from '../../services/comms/whatsapp-native-session.js'
 import { sendCommsChannelError } from './channel-error.js'
 import { resolvePublicOrigin } from '../../lib/public-origin.js'
 
@@ -66,7 +67,7 @@ export const registerCommsMetaConnectRoutes = (
     const query = request.query as Record<string, unknown>
     const state = typeof query.state === 'string' ? query.state : null
     const invalid = (): FastifyReply => reply.redirect(`${connectScreen}?error=state_invalid`)
-    if (!meta || !state) return invalid()
+    if (!meta || !state || state.startsWith(WHATSAPP_NATIVE_STATE_PREFIX)) return invalid()
     const session = await prisma.commsMetaConnectSession.findUnique({
       where: { stateToken: state }, select: { id: true, redirectUri: true },
     })
