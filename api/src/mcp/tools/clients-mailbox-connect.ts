@@ -64,7 +64,7 @@ export const clientsMailboxConnectTools = (): McpToolDefinition[] => [
         return id.success ? [id.data.createdConnectionId] : []
       }))
       const selected = selectedProvider === 'google'
-        ? (context.scopes.includes('mail_read') ? (await listGrantedMailboxes(context.prisma, actor))
+        ? (context.scopes.includes('mail_read') ? (await listGrantedMailboxes(context.prisma, actor, context.inheritMailboxAccess))
           .filter(row => row.source === 'gmail').map(row => row.accountId) : [])
         : await inheritedMicrosoftAccounts(context)
       return listCommsConnectionsForActor(context.prisma, actor, {

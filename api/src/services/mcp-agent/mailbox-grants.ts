@@ -94,17 +94,6 @@ const credentialReaches = (
   teamId: string,
 ): boolean => credential.teamId === teamId || credential.teams.some((team) => team.teamId === teamId)
 
-/** Carry the verified policy only on a selected-team MCP actor. */
-export const withPersonalAccessPolicy = (actor: AuthorizedActionContext, enabled: boolean): AuthorizedActionContext => {
-  const actionContext = { ...actor.actionContext, inheritPersonalAccess: enabled }
-  return { ...actor, actionContext }
-}
-
-/** This admission-only flag is refreshed when MCP rechecks the credential. */
-export const inheritsPersonalAccess = (actor: AuthorizedActionContext): boolean =>
-  actor.actor.actorType === 'user' && Boolean(actor.actionContext.agentCredentialId)
-  && (actor.actionContext as { inheritPersonalAccess?: boolean }).inheritPersonalAccess === true
-
 /**
  * The live mailboxes the calling program may read in the actor's selected
  * team. The actor is the admitted context of an MCP call, so it carries the
@@ -113,6 +102,7 @@ export const inheritsPersonalAccess = (actor: AuthorizedActionContext): boolean 
 export const listGrantedMailboxes = async (
   prisma: PrismaClient,
   actor: AuthorizedActionContext,
+  inheritMailboxAccess = false,
 ): Promise<GrantedMailbox[]> => {
   const credentialId = actor.actionContext.agentCredentialId
   const mailActor = mailActorOf(actor)
@@ -129,7 +119,7 @@ export const listGrantedMailboxes = async (
   if (!credential || (!credential.allTeams && !credentialReaches(credential, mailActor.teamId))) return []
   const explicit = credential.scopes.includes('mail_read')
     ? await liveGrants(prisma, { actor: mailActor, credentialId, teamId: mailActor.teamId }) : []
-  if (!inheritsPersonalAccess(actor) || !await isLiveCommsTeamMember(prisma, mailActor)) return explicit
+  if (!inheritMailboxAccess || actor.actor.actorType !== 'user' || !await isLiveCommsTeamMember(prisma, mailActor)) return explicit
   const selected = new Set(explicit.map(({ source, accountId }) => `${source}:${accountId}`))
   const inherited = (await readableMailboxBindings(prisma, mailActor)).flatMap(binding => {
     if (selected.has(`${binding.source}:${binding.accountId}`)) return []

@@ -3,7 +3,6 @@ import { agentGrantDeps, type AgentGrantDeps } from '../services/mcp-agent/agent
 import { verifyAgentAccessCredential } from '../services/mcp-agent/agent-credential.js'
 import { replaceAgentTeamAvatar } from '../services/mcp-agent/team-avatar.js'
 import { standingTeams, standingPathTeam, admitStandingTeam, TeamDirectoryError } from '../services/mcp-agent/standing-teams.js'
-import { withPersonalAccessPolicy } from '../services/mcp-agent/mailbox-grants.js'
 import { createMailRuntime } from '../mcp/mail-runtime.js'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { FastifyInstance } from 'fastify'
@@ -176,12 +175,11 @@ export const registerMcpEndpointRoutes = (
       reply.raw.once('close', () => disconnected.abort())
       // One tool context per team a call runs in: the same predicates every
       // time, each closed over that team's actor rather than the approving one.
-      const contextFor = (admittedActor: AuthorizedActionContext): McpToolContext =>
-        contextWithPolicy(withPersonalAccessPolicy(admittedActor,
-          'mcpAccessInheritanceEnabled' in request && request.mcpAccessInheritanceEnabled === true
-          && credential.scopes.includes('mail_read')))
-      const contextWithPolicy = (teamActor: AuthorizedActionContext): McpToolContext => ({
-        mail: mailFor(teamActor, async () => {
+      const inheritMailboxAccess = 'mcpAccessInheritanceEnabled' in request && request.mcpAccessInheritanceEnabled === true
+        && credential.scopes.includes('mail_read')
+      const contextFor = (teamActor: AuthorizedActionContext): McpToolContext => ({
+        inheritMailboxAccess,
+        mail: mailFor(teamActor, inheritMailboxAccess, async () => {
           const token = request.headers.authorization?.slice('Bearer '.length).trim()
           if (!token) return null
           const current = await verifyAgentAccessCredential(prisma, token, deps.authorizeUoa, authority)
@@ -195,7 +193,7 @@ export const registerMcpEndpointRoutes = (
             if (!id) return null
             for (const team of await standingPathTeam(prisma, current.credential, authority, id)) {
               const admitted = await admitStandingTeam(deps, authority, current.actorContext, team)
-              if (admitted) return withPersonalAccessPolicy(admitted, inherit)
+              if (admitted) return { actor: admitted, inheritMailboxAccess: inherit }
             }
             return null
           }
@@ -204,7 +202,7 @@ export const registerMcpEndpointRoutes = (
           if (!team) return null
           const admitted = await admitAgentTeam(prisma, { base: current.actorContext, team },
             deps.authorizeUoa, authority)
-          return admitted.ok ? withPersonalAccessPolicy(admitted.actorContext, inherit) : null
+          return admitted.ok ? { actor: admitted.actorContext, inheritMailboxAccess: inherit } : null
         }, disconnected.signal),
         adminOrigin: resolveAdminOrigin(deps.config),
         personDisplays: deps.personDisplays, humanAuthority: deps.humanAuthority,
