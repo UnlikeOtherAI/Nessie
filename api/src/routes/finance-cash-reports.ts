@@ -14,6 +14,7 @@ import { cashExportCsv } from '../services/finance-cash-reports/csv.js'
 import type { ReadCashReportPayables } from '../services/finance-cash-reports/sections.js'
 import { readMonthEndChecklist } from '../services/finance-accountant-package/checklist.js'
 import { financeClientServiceFor } from './finance-clients.js'
+import { linkPeriodEvidence } from '../services/finance-accountant-package/period-evidence.js'
 import { downloadAccountantPackage } from '../services/finance-accountant-package/service.js'
 import { FinanceCashError } from '../services/finance-cash/values.js'
 import type { RouteDeps } from './types.js'
@@ -48,6 +49,16 @@ export function registerFinanceCashReportRoutes(
     const params = parse(z.object({ month: accountantMonth }).strict(), request.params, reply)
     if (!params) return
     return protect(view, () => readMonthEndChecklist(deps.prisma, actor, params.month))
+  }))
+  app.post(path + '/month-end/:month/evidence', (request, reply) => run(request, reply, true, async (actor, protect) => {
+    if (!parse(empty, request.query, reply)) return
+    const params = parse(z.object({ month: accountantMonth }).strict(), request.params, reply)
+    const body = parse(z.object({ attachmentId: z.string().uuid(), ticketId: z.string().uuid() }).strict(), request.body, reply)
+    if (!params || !body) return
+    const files = deps.fileService
+    if (!files) throw new FinanceCashError('not_found')
+    return protect([...view, { resourceType: 'finance_cash', action: 'create' }], () =>
+      linkPeriodEvidence(deps.prisma, files, actor, params.month, body.attachmentId, body.ticketId))
   }))
   app.get(path + '/accountant-packages/:model/:month', (request, reply) => run(request, reply, false, async (actor, protect) => {
     if (!parse(empty, request.query, reply)) return

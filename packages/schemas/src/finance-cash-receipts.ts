@@ -13,7 +13,20 @@ const receiptNumber = z.string().trim().max(120)
 export const FINANCE_RECEIPT_MAX_BYTES = 10 * 1024 * 1024
 export const FINANCE_CASH_RECEIPT_DETAIL_HEADER = 'x-nessie-finance-receipt-detail'
 export const FINANCE_CASH_RECEIPT_DETAIL_VERSION = '3'
-export const FinanceReceiptMimeSchema = z.enum(['application/pdf', 'image/jpeg', 'image/png'])
+export const FinanceReceiptMimeSchema = z.enum(['application/pdf', 'image/jpeg', 'image/png', 'application/xml', 'text/xml'])
+export const isFinanceReceiptXml = (mime: string | undefined) => mime === 'application/xml' || mime === 'text/xml'
+
+/** Inspect only the leading signature. XML is stored as opaque evidence and never parsed. */
+export function financeReceiptFileMatches(bytes: Uint8Array, mime: z.infer<typeof FinanceReceiptMimeSchema>) {
+  if (isFinanceReceiptXml(mime)) {
+    const encoding = bytes[0] === 0xff && bytes[1] === 0xfe ? 'utf-16le'
+      : bytes[0] === 0xfe && bytes[1] === 0xff ? 'utf-16be' : 'utf-8'
+    return /^[\t\r\n ]*</.test(new TextDecoder(encoding).decode(bytes.subarray(0, 1024)))
+  }
+  const signature = mime === 'application/pdf' ? [37, 80, 68, 70, 45] : mime === 'image/png'
+    ? [137, 80, 78, 71, 13, 10, 26, 10] : [255, 216, 255]
+  return signature.every((byte, index) => bytes[index] === byte)
+}
 export const FinanceCashReceiptStatusSchema = z.enum(['unposted', 'posted', 'voided'])
 
 const details = z.object({

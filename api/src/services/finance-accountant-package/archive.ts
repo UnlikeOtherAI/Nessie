@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto'
 import { accountantFields, type AccountantPackageModel, type AccountantSource } from '@nessie/schemas/finance-cash-reports'
 import { cashCsvText } from '../finance-cash-reports/csv-text.js'
 import { FinanceCashError } from '../finance-cash/values.js'
+import type { PeriodOriginal } from './period-evidence.js'
 import type { DocumentOriginal } from './document-files.js'
 import type { Gap, Original, PackageEvidence } from './evidence.js'
 
@@ -22,7 +23,7 @@ type ReadOriginal = (original: Original) => Promise<Buffer | null>
 
 export async function renderAccountantPackage(model: AccountantPackageModel, data: PackageEvidence,
   readOriginal: ReadOriginal,
-  documentOriginals: DocumentOriginal[] = []) {
+  documentOriginals: DocumentOriginal[] = [], periodOriginals: PeriodOriginal[] = []) {
   const zip = new AdmZip()
   let size = 0
   const add = (name: string, bytes: Buffer) => {
@@ -65,11 +66,17 @@ export async function renderAccountantPackage(model: AccountantPackageModel, dat
     originals.push({ source: f.source, id: f.id, filename, originalFilename: f.filename,
       mime: f.mime, bytes: f.bytes.length, sha256: sha256(f.bytes) })
   }
+  for (const file of periodOriginals) {
+    const filename = 'originals/period/' + file.attachmentId + '.' + (suffix[file.mime] ?? 'bin')
+    add(filename, file.bytes)
+    originals.push({ source: 'period', id: file.attachmentId, filename, originalFilename: file.filename,
+      mime: file.mime, bytes: file.bytes.length, sha256: sha256(file.bytes) })
+  }
   const manifest = { schemaVersion: 1, purpose: 'internal_accountant_review', model: model.id, version: model.version,
     country: model.country, effectiveFrom: model.effectiveFrom, effectiveUntil: model.effectiveUntil ?? null,
     scope: data.scope, period: data.period, reportingTimezone: data.timezone,
     boundaries: data.boundaries, entityScope: 'cash_and_journals_by_team_book_issued_documents_by_recorded_issuer',
-    periodBasis: { receipts: 'issued_in_month_or_linked_to_included_movements_or_bills',
+    periodBasis: { periodEvidence: 'linked_to_selected_month', receipts: 'issued_in_month_or_linked_to_included_movements_or_bills',
       movements: 'booked_in_month', bankLines: 'booked_in_month_current_matches', statements: 'ending_in_month',
       accounts: 'opened_by_month_end', journal: 'posted_lines_effective_in_month', trialBalance: 'through_month_end',
       invoices: 'issued_in_month_balances_at_cutoff', credits: 'issued_in_month',

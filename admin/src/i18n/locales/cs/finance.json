@@ -64,6 +64,8 @@
     }
   },
   "cashReports": {
+    "linkPeriodEvidence": "Připojit doklad o podání z úkolu",
+    "periodEvidenceSaved": "Soubor {{filename}} byl připojen k tomuto měsíci.",
     "cashBalances": "Zůstatky peněžních účtů",
     "balanceDate": "Ke dni {{date}}",
     "noAccounts": "K tomuto datu nejsou žádné peněžní účty.",
@@ -250,7 +252,7 @@
     },
     "photographReceipt": "Vyfotit účtenku",
     "receiptTooLarge": "Originál je větší než 10 MiB. Pořiďte fotografii v nižším rozlišení nebo vyberte menší soubor.",
-    "originalHint": "PDF, JPEG nebo PNG, nejvýše 10 MiB.",
+    "originalHint": "XML, PDF, JPEG nebo PNG, nejvýše 10 MiB.",
     "interval": "Opakovat každých",
     "unit": "Četnost",
     "day": "Dny",
@@ -433,7 +435,7 @@
       "source": "Zdroj volby",
       "fromSuggestion": "Návrh"
     },
-    "receiptFile": "Vyberte soubor PDF, JPEG nebo PNG o velikosti nejvýše 10 MiB.",
+    "receiptFile": "Vyberte soubor XML, PDF, JPEG nebo PNG o velikosti nejvýše 10 MiB.",
     "storageQuota": "Úložiště týmu je plné, takže se doklad neuložil. Uvolněte místo nebo požádejte správce o zvýšení limitu a doklad přidejte znovu.",
     "receiptCredits": "Týmu nezbývají žádné kredity AI, proto návrh nevznikl.",
     "receiptHistory": {

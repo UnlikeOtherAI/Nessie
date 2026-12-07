@@ -3,6 +3,8 @@ import { createHash, randomUUID } from 'node:crypto'
 import test from 'node:test'
 import AdmZip from 'adm-zip'
 import Fastify from 'fastify'
+import { Readable } from 'node:stream'
+import { createReceiptFiles } from './finance-cash-files.fixture.js'
 import { PrismaClient } from '@prisma/client'
 import { AuthorizedActionContextSchema } from '@nessie/schemas'
 import { cashDate } from '@nessie/schemas/finance-cash'
@@ -106,7 +108,9 @@ async function cashReportWorld(t: test.TestContext) {
   let requestActor = actor
   const app = Fastify()
   t.after(() => app.close())
-  const deps = { prisma: db, requireActorContext: () => requestActor, requireUserActor: () => true,
+  const stored = await createReceiptFiles(db)
+  t.after(stored.close)
+  const deps = { prisma: db, fileService: stored.files, requireActorContext: () => requestActor, requireUserActor: () => true,
     allowedCorsOrigins: new Set(['https://nessie.test']), config: { mode: 'local' },
     parseHeaderValue: (value: unknown) => typeof value === 'string' ? value : null,
     isJsonContentType: () => true } as unknown as RouteDeps
@@ -128,7 +132,7 @@ async function cashReportWorld(t: test.TestContext) {
         action: 'view', resourceType, effect: 'allow', createdBy: user.id,
         bindings: [{ actorType: 'user', actorId: user.id }] })))
   return { db, user, org, project, team, scope, otherScope, period, book, otherBook, actor, otherActor,
-    actorFor, download, app, basePath, grantReceivableReads,
+    files: stored.files, actorFor, download, app, basePath, grantReceivableReads,
     selectActor: (value: typeof actor) => { requestActor = value } }
 }
 
@@ -444,4 +448,42 @@ test('every researched country downloads its own monthly working papers through 
     for (const part of model.parts) assert.ok(zip.getEntry(part.filename), part.filename)
   }
   assert.equal((await app.inject(basePath + '/accountant-packages/accountant-gb/2025-11')).statusCode, 404)
+})
+
+test('a filing acknowledgement belongs to its selected month and keeps its source ticket access', {
+  skip: !process.env.DATABASE_URL,
+}, async t => {
+  const { app, basePath, scope, db, user, actor, otherActor, selectActor, files } = await cashReportWorld(t)
+  const ticket = await db.task.create({ data: { ...scope, title: 'Filing acknowledgement' } })
+  const original = Buffer.from('\ufeff<?xml version="1.0"?>\r\n<Receipt>Übermittlung</Receipt>\r\n')
+  const { attachment } = await files.store({ organizationId: scope.organizationId, uploaderId: user.id,
+    attribution: { ...scope, userId: user.id, actorId: user.id, actorType: 'user' },
+    scope: { teamId: scope.teamId }, filename: 'submission.xml', mime: 'text/xml', body: Readable.from([original]),
+    onStored: async (tx, file) => { await tx.attachment.update({ where: { id: file.id }, data: { taskId: ticket.id } }) } })
+  const path = 'originals/period/' + attachment.id + '.xml'
+  const link = () => app.inject({ method: 'POST', url: basePath + '/month-end/2024-02/evidence',
+    headers: { origin: 'https://nessie.test', 'content-type': 'application/json' },
+    payload: { attachmentId: attachment.id, ticketId: ticket.id } })
+  const archive = async (month: string) => {
+    const res = await app.inject(basePath + '/accountant-packages/internal/' + month)
+    assert.equal(res.statusCode, 200, res.statusCode === 200 ? undefined : res.body)
+    return new AdmZip(res.rawPayload)
+  }
+  selectActor(otherActor)
+  assert.notEqual((await link()).statusCode, 200)
+  selectActor(actor)
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const result = await link()
+    assert.equal(result.statusCode, 200, result.body)
+  }
+  const captured = await archive('2024-02')
+  assert.deepEqual(captured.readFile(path), original)
+  assert.deepEqual(JSON.parse(captured.readAsText('manifest.json')).originals, [{
+    source: 'period', id: attachment.id, filename: path, originalFilename: 'submission.xml', mime: 'text/xml',
+    bytes: original.length, sha256: createHash('sha256').update(original).digest('hex'),
+  }])
+  assert.deepEqual(JSON.parse(captured.readAsText('receipts.json')), [])
+  assert.equal((await archive('2024-03')).readFile(path), null)
+  selectActor(otherActor)
+  assert.equal((await archive('2024-02')).readFile(path), null)
 })

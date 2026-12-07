@@ -1,14 +1,14 @@
 import { parseCsv } from '@nessie/spreadsheet/csv-parser'
-import { FINANCE_RECEIPT_MAX_BYTES, FinanceCashCommandSchema, FinanceReceiptMimeSchema, type FinanceCashCommand,
+import { financeReceiptFileMatches, FINANCE_RECEIPT_MAX_BYTES, FinanceCashCommandSchema, FinanceReceiptMimeSchema, type FinanceCashCommand,
   type FinanceCashReceiptDetail, type FinanceCashRow } from '@nessie/schemas/finance-cash'
 import { cashScheduleRecurrenceValues, type CashAction, type CashValues } from './form'
 
 export type ReceiptFileError = 'chooseFile' | 'empty' | 'oversized' | 'unsupported'
 
-function receiptMime(file: File) {
+export function receiptMime(file: File) {
   const extension = file.name.split('.').pop()?.toLowerCase()
   const fromName = extension === 'pdf' ? 'application/pdf' : extension === 'jpg' || extension === 'jpeg' ? 'image/jpeg'
-    : extension === 'png' ? 'image/png' : undefined
+    : extension === 'png' ? 'image/png' : extension === 'xml' ? 'application/xml' : undefined
   return FinanceReceiptMimeSchema.safeParse(file.type || fromName)
 }
 
@@ -30,9 +30,7 @@ export async function receiptOriginal(file?: File) {
   if (problem || !file) throw new InvalidReceiptFile(problem ?? 'chooseFile')
   const mime = FinanceReceiptMimeSchema.parse(receiptMime(file).data)
   const bytes = new Uint8Array(await file.arrayBuffer())
-  const signature = mime === 'application/pdf' ? [37, 80, 68, 70, 45] : mime === 'image/png'
-    ? [137, 80, 78, 71, 13, 10, 26, 10] : [255, 216, 255]
-  if (!signature.every((byte, index) => bytes[index] === byte)) throw new InvalidReceiptFile('unsupported')
+  if (!financeReceiptFileMatches(bytes, mime)) throw new InvalidReceiptFile('unsupported')
   const parts: string[] = []
   for (let start = 0; start < bytes.length; start += 8192) {
     parts.push(String.fromCharCode(...bytes.subarray(start, start + 8192)))

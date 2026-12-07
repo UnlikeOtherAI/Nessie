@@ -64,6 +64,8 @@
     }
   },
   "cashReports": {
+    "linkPeriodEvidence": "Vincular un justificante de presentación desde un ticket",
+    "periodEvidenceSaved": "Se ha vinculado {{filename}} a este mes.",
     "cashBalances": "Saldos de tesorería",
     "balanceDate": "Hasta el {{date}}",
     "noAccounts": "No hay cuentas de tesorería para esta fecha.",
@@ -250,7 +252,7 @@
     },
     "photographReceipt": "Fotografiar el recibo",
     "receiptTooLarge": "El original supera los 10 MiB. Tome una foto con menor resolución o elija un archivo más pequeño.",
-    "originalHint": "PDF, JPEG o PNG de hasta 10 MiB.",
+    "originalHint": "XML, PDF, JPEG o PNG de hasta 10 MiB.",
     "interval": "Repetir cada",
     "unit": "Frecuencia",
     "day": "Días",
@@ -433,7 +435,7 @@
       "source": "Elegida a partir de",
       "fromSuggestion": "Sugerencia"
     },
-    "receiptFile": "Elige un archivo PDF, JPEG o PNG de hasta 10 MiB.",
+    "receiptFile": "Elige un archivo XML, PDF, JPEG o PNG de hasta 10 MiB.",
     "storageQuota": "El almacenamiento del equipo está lleno, así que el recibo no se guardó. Libera espacio o pide a un administrador que amplíe el límite y vuelve a añadirlo.",
     "receiptCredits": "Al equipo no le quedan créditos de IA, así que no se hizo ninguna sugerencia.",
     "receiptHistory": {

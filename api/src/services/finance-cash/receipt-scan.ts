@@ -1,6 +1,6 @@
 import { isCreditsExhaustedError, isLedgerEndpoint, renderReceiptScanJpeg } from '@nessie/runtime'
 import type { AuthorizedActionContext } from '@nessie/schemas'
-import { FinanceReceiptScanSchema } from '@nessie/schemas/finance-cash'
+import { FinanceReceiptScanSchema, isFinanceReceiptXml } from '@nessie/schemas/finance-cash'
 import { FinanceNativeAccessError } from '../finance-native-access.js'
 import { prepareCashActions } from './command-book.js'
 import { readReceiptSource, receiptReadPlan, resolveReceiptModel, type ReceiptSuggestionDeps } from './receipt-reading.js'
@@ -23,6 +23,7 @@ export async function scanReceiptOriginal(deps: ReceiptSuggestionDeps, actor: Au
   await checkAccess()
   if (!actor.tenant.teamId) throw new FinanceNativeAccessError('scope_not_found')
   const scope = { organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId }
+  if (isFinanceReceiptXml(source.mime)) throw new FinanceCashError('receipt_file')
   const bytes = receiptBytes(source)
   const model = await resolveReceiptModel(deps.prisma, deps.config, scope)
   const recheck = async () => {
