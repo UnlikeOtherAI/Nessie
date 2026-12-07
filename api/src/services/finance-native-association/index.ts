@@ -74,7 +74,8 @@ export async function remapFinanceNativeAssociation(db: PrismaClient, source: Au
   const actor = await access.consume(db)
   if (expectedKind && !await db.financeNativeDocument.findFirst({
     where: { id: command.documentId, ledgerId: command.ledgerId, kind: expectedKind,
-      ledger: { organizationId: access.organizationId, teamId: access.teamId } }, select: { id: true },
+      legalFinalization: { isNot: null },
+      operation: { ledger: { organizationId: access.organizationId, teamId: access.teamId } } }, select: { id: true },
   })) return refuse('target_not_found')
   let admission: FinanceNativeAssociationAdmission | undefined
   let sourceFailure: unknown

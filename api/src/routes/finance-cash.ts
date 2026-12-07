@@ -92,7 +92,7 @@ export function registerFinanceCashRoutes(app: FastifyInstance, deps: RouteDeps,
       }
     }))
   app.post(base + '/statements/review', { bodyLimit: 1024 * 1024 }, (request, reply) =>
-    run(request, reply, false, async (actor, protect) => {
+    run(request, reply, true, async (actor, protect) => {
       if (!parse(empty, request.query, reply)) return
       const input = parse(FinanceCashStatementInputSchema, request.body, reply)
       if (!input) return

@@ -64,7 +64,7 @@ export async function readCashOverview(db: PrismaClient, scope: Scope, now = new
 export async function readCashReport(db: PrismaClient, actor: AuthorizedActionContext, scope: Scope,
   period: FinanceReportPeriod, filter: NonNullable<Parameters<typeof cashPeriodSources>[3]>) {
   const canCreate = await canUseFinanceCashAction(db, actor, 'create')
-  const admissions = canCreate ? await prepareReceivableExport(db, actor) : null
+  const admissions = await prepareReceivableExport(db, actor)
   const read = (canReadReceivables: boolean) => db.$transaction(async tx => {
     const book = await bookFor(tx, scope)
     const balances = book ? (await cashBalances(tx, book.id, period.until)).balances : []
