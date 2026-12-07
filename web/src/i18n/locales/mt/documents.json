@@ -113,7 +113,7 @@
         "<strong>Fajls ta’ spreadsheet.</strong> Fajl .xlsx, .csv jew .tsv mgħobbi isir spreadsheet li tista’ teditja hawn. Ara <spreadsheets>Spreadsheets</spreadsheets>.",
         "<strong>Fajls tat-test.</strong> Fajls Markdown, HTML u tat-test sempliċi jistgħu jiġu editjati fuq il-post b’<strong>Editja Markdown</strong>, <strong>Editja HTML</strong> jew <strong>Editja fajl tat-test</strong>.",
         "<strong>Verżjoni ġdida ta’ fajl.</strong> Jekk teditja fajl f’app oħra, agħżel <strong>Għabbi verżjoni ġdida…</strong> mill-menu tal-fajl u agħżel il-fajl rivedut. Il-link u l-istorja tal-verżjonijiet tiegħu jibqgħu miegħu.",
-        "<strong>Arkivji.</strong> Fajl .zip jew arkivju ieħor juri l-kontenut tiegħu b’<strong>Ara l-kontenut tal-arkivju</strong>. <strong>Neħħi mill-arkivju</strong> iqiegħdu f’folder ġdid ħdejh."
+        "<strong>Arkivji.</strong> Fajl .zip jew arkivju ieħor juri l-kontenut tiegħu b’<strong>View archive contents</strong>. <strong>Unarchive</strong> iqiegħdu f’folder ġdid ħdejh. Tista’ żżomm il-fajl ZIP biex tniżżlu aktar tard. L-arkivju oriġinali jibqa’ f’postu wara l-estrazzjoni."
       ]
     },
     "saveAttachment": {
@@ -123,12 +123,25 @@
         "Agħżel folder li tista’ tikteb fih. Il-fajl issejvjat jieħu r-regoli tal-aċċess ta’ dak il-folder, għalhekk iċċekkja min jista’ jaqrah qabel tissejvja."
       ]
     },
+    "htmlMockups": {
+      "title": "Mockups bl-HTML",
+      "text": [
+        "Tella’ fajl HTML awtonomu jekk diġà għandek paġna ddisinjata li trid tara. Agħżel wireframe li jista’ jiġi editjat jekk trid li aġent ibiddel il-paġni u l-komponenti kondiviżi tiegħu. Il-paġni tal-wireframe jinkitbu bil-YAML.",
+        "Dokumenti juri l-mockups bl-HTML u l-wireframes f’qafas ta’ previżjoni integrat. L-editur tal-HTML ma jħaddimx JavaScript. Uża l-previżjoni interattiva biex tipprova l-kontrolli li jużaw JavaScript inkorporat f’fajl HTML awtonomu.",
+        "Biex taġġorna mockup eżistenti, agħżel <strong>Upload new version…</strong> mill-menu tal-fajl u agħżel il-fajl HTML rivedut. Il-link u l-istorja tal-verżjonijiet jibqgħu l-istess."
+      ]
+    },
     "wireframes": {
       "title": "Wireframes",
       "text": [
         "Agħżel <strong>Ġdid</strong> → <strong>Wireframe</strong> biex tfassal websajt jew app. Segwi l-links fil-preview jew uża <strong>Fajls</strong> biex taqbeż għal paġna. Li tibdel <strong>Stil tal-wireframe</strong> għal <strong>Karti</strong> jew <strong>Linji</strong> tbiddlu għal kull min jiftaħ il-wireframe.",
-        "Agħfas <strong>Editja bl-aġent</strong> u għid x’għandu jinbidel. Il-konverżazzjoni hija privata għalik. Editji ssejvjati jidhru għal kull min jista’ jiftaħ il-wireframe.",
-        "Biex tmexxi kopja, agħżel <strong>Niżżel .wf.zip</strong>. Fil-folder tad-destinazzjoni agħżel <strong>Ġdid</strong> → <strong>Għabbi…</strong> u agħżel il-pakkett. Il-wireframe importat jista’ jiġi editjat u jinkludi l-komponenti kondiviżi tiegħu."
+        "Agħfas <strong>Editja bl-aġent</strong> u għid x’għandu jinbidel. Il-konverżazzjoni hija privata għalik. Editji ssejvjati jidhru għal kull min jista’ jiftaħ il-wireframe."
+      ]
+    },
+    "wireframeImport": {
+      "title": "Importa pakkett ta’ wireframe",
+      "text": [
+        "Biex tmexxi kopja, agħżel <strong>Download .wf.zip</strong>. Fil-folder tad-destinazzjoni agħżel <strong>New</strong> → <strong>Upload…</strong> u agħżel il-pakkett. Il-wireframe importat jista’ jiġi editjat u jinkludi l-komponenti kondiviżi tiegħu."
       ]
     },
     "versions": {

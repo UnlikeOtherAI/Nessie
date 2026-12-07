@@ -113,7 +113,7 @@
         "<strong>Spreadsheets.</strong> Um ficheiro .xlsx, .csv ou .tsv carregado torna-se um spreadsheet que pode editar aqui. Veja <spreadsheets>Spreadsheets</spreadsheets>.",
         "<strong>Ficheiros de texto.</strong> Ficheiros Markdown, HTML e de texto simples podem ser editados no próprio local com <strong>Editar Markdown</strong>, <strong>Editar HTML</strong> ou <strong>Editar ficheiro de texto</strong>.",
         "<strong>Uma nova versão de um arquivo.</strong> Se você editar um arquivo em outro aplicativo, escolha <strong>Carregar nova versão…</strong> no menu do arquivo e selecione o arquivo revisado. O link e o histórico de versões permanecem com ele.",
-        "<strong>Arquivos.</strong> Um .zip ou outro arquivo mostra o seu conteúdo com <strong>Ver conteúdo do arquivo</strong>. <strong>Desarquivar</strong> coloca-o numa nova pasta ao lado."
+        "<strong>Arquivos.</strong> Um .zip ou outro arquivo mostra o seu conteúdo com <strong>View archive contents</strong>. <strong>Unarchive</strong> coloca-o numa nova pasta ao lado. Você pode guardar o ZIP para baixar depois. O arquivo compactado original permanece no mesmo local após a extração."
       ]
     },
     "saveAttachment": {
@@ -123,12 +123,25 @@
         "Escolha uma pasta na qual você possa escrever. O arquivo salvo assume as regras de acesso dessa pasta, então confira quem pode lê-lo antes de salvar."
       ]
     },
+    "htmlMockups": {
+      "title": "Maquetes em HTML",
+      "text": [
+        "Carregue um arquivo HTML independente se quiser pré-visualizar uma página já desenhada. Escolha um wireframe editável se quiser que um agente altere suas páginas e seus componentes compartilhados. As páginas do wireframe são escritas em YAML.",
+        "Documentos mostra maquetes em HTML e wireframes em um quadro de pré-visualização incorporado. O editor de HTML não executa JavaScript. Use a pré-visualização interativa para testar controles que usam JavaScript incorporado em um arquivo HTML independente.",
+        "Para atualizar uma maquete existente, escolha <strong>Upload new version…</strong> no menu do arquivo e selecione o HTML revisado. O link e o histórico de versões são preservados."
+      ]
+    },
     "wireframes": {
       "title": "Wireframes",
       "text": [
         "Escolha <strong>Nova</strong> → <strong>Wireframe</strong> para esboçar um site ou aplicativo. Siga os links na visualização ou use <strong>Arquivos</strong> para ir a uma página. Alterar o <strong>Estilo do wireframe</strong> para <strong>Cartões</strong> ou <strong>Linhas</strong> altera-o para todas as pessoas que abrirem o wireframe.",
-        "Pressione <strong>Editar com agente</strong> e diga o que deve mudar. A conversa é privada para você. As edições salvas aparecem para todos que podem abrir o wireframe.",
-        "Para mover uma cópia, escolha <strong>Baixar .wf.zip</strong>. Na pasta de destino, escolha <strong>Nova</strong> → <strong>Carregar…</strong> e selecione o pacote. O wireframe importado é editável e inclui seus componentes compartilhados."
+        "Pressione <strong>Editar com agente</strong> e diga o que deve mudar. A conversa é privada para você. As edições salvas aparecem para todos que podem abrir o wireframe."
+      ]
+    },
+    "wireframeImport": {
+      "title": "Importar um pacote de wireframe",
+      "text": [
+        "Para mover uma cópia, escolha <strong>Download .wf.zip</strong>. Na pasta de destino, escolha <strong>New</strong> → <strong>Upload…</strong> e selecione o pacote. O wireframe importado é editável e inclui seus componentes compartilhados."
       ]
     },
     "versions": {

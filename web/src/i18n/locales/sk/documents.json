@@ -113,7 +113,7 @@
         "<strong>Súbory spreadsheetov.</strong> Nahraný súbor .xlsx, .csv alebo .tsv sa stane spreadsheetom, ktorý tu môžete upravovať. Pozri <spreadsheets>Spreadsheety</spreadsheets>.",
         "<strong>Textové súbory.</strong> Súbory Markdown, HTML a čistý text sa dajú upravovať priamo cez <strong>Upraviť Markdown</strong>, <strong>Upraviť HTML</strong> alebo <strong>Upraviť textový súbor</strong>.",
         "<strong>Nová verzia súboru.</strong> Ak súbor upravíte v inej aplikácii, z ponuky súboru vyberte <strong>Pridať novú verziu…</strong> a vyberte upravený súbor. Odkaz a história verzií zostanú pri ňom.",
-        "<strong>Archívy.</strong> Súbor .zip alebo iný archív zobrazí svoj obsah pomocou <strong>Zobraziť obsah archívu</strong>. <strong>Rozbaliť</strong> ho vloží do nového priečinka vedľa."
+        "<strong>Archívy.</strong> Súbor .zip alebo iný archív zobrazí svoj obsah pomocou <strong>View archive contents</strong>. <strong>Unarchive</strong> ho vloží do nového priečinka vedľa. ZIP môžete ponechať na neskoršie stiahnutie. Pôvodný archív zostane na mieste aj po rozbalení."
       ]
     },
     "saveAttachment": {
@@ -123,12 +123,25 @@
         "Vyberte priečinok, do ktorého môžete zapisovať. Uložený súbor prevezme pravidlá prístupu priečinka, preto pred uložením skontrolujte, kto ho môže čítať."
       ]
     },
+    "htmlMockups": {
+      "title": "HTML makety",
+      "text": [
+        "Nahrajte samostatný súbor HTML, ak chcete zobraziť náhľad už navrhnutej stránky. Vyberte upraviteľný wireframe, ak chcete, aby agent menil jeho stránky a spoločné komponenty. Stránky wireframu sú napísané v YAML.",
+        "Dokumenty zobrazujú HTML makety a wireframy vo vloženom náhľade. Editor HTML nespúšťa JavaScript. V interaktívnom náhľade si vyskúšajte ovládacie prvky, ktoré používajú JavaScript vložený priamo do samostatného súboru HTML.",
+        "Ak chcete aktualizovať existujúcu maketu, v ponuke súboru vyberte <strong>Upload new version…</strong> a potom vyberte upravený súbor HTML. Odkaz aj história verzií sa zachovajú."
+      ]
+    },
     "wireframes": {
       "title": "Wireframy",
       "text": [
         "Výberom <strong>Nové</strong> → <strong>Wireframe</strong> načrtnite webovú stránku alebo aplikáciu. Pomocou odkazov v náhľade alebo možnosti <strong>Súbory</strong> preskočte na stránku. Zmena <strong>Štýl wireframu</strong> na <strong>Karty</strong> alebo <strong>Čiary</strong> ho zmení pre každého, kto wireframe otvorí.",
-        "Stlačte <strong>Upraviť s agentom</strong> a povedzte, čo treba zmeniť. Konverzácia je súkromná pre vás. Uložené úpravy sa zobrazia každému, kto môže wireframe otvoriť.",
-        "Ak chcete presunúť kópiu, vyberte <strong>Stiahnuť .wf.zip</strong>. V cieľovom priečinku vyberte <strong>Nové</strong> → <strong>Odovzdať…</strong> a vyberte balík. Importovaný wireframe je upraviteľný a obsahuje zdieľané komponenty."
+        "Stlačte <strong>Upraviť s agentom</strong> a povedzte, čo treba zmeniť. Konverzácia je súkromná pre vás. Uložené úpravy sa zobrazia každému, kto môže wireframe otvoriť."
+      ]
+    },
+    "wireframeImport": {
+      "title": "Import balíka wireframu",
+      "text": [
+        "Ak chcete presunúť kópiu, vyberte <strong>Download .wf.zip</strong>. V cieľovom priečinku vyberte <strong>New</strong> → <strong>Upload…</strong> a vyberte balík. Importovaný wireframe je upraviteľný a obsahuje zdieľané komponenty."
       ]
     },
     "versions": {
