@@ -211,6 +211,7 @@
       "manual": "Lettura non riuscita. Inserisci i dati manualmente o riprova."
     },
     "photographReceipt": "Fotografa la ricevuta",
+    "receiptTooLarge": "L’originale supera 10 MiB. Scatta una foto a risoluzione inferiore o scegli un file più piccolo.",
     "originalHint": "PDF, JPEG o PNG fino a 10 MiB.",
     "interval": "Ripeti ogni",
     "unit": "Frequenza",

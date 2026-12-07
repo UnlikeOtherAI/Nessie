@@ -35,9 +35,8 @@ export async function resolveReceiptModel(db: Prisma.TransactionClient, config: 
 type ReceiptModel = NonNullable<Awaited<ReturnType<typeof resolveReceiptModel>>>
 
 const photoMime = (mime: string) => mime === 'image/jpeg' || mime === 'image/png' ? mime : null
-export async function receiptReadPlan(deps: ReceiptSuggestionDeps, actor: AuthorizedActionContext, model: ReceiptModel | null,
-  originalMime: string,
-  allowImageProcessing = true) {
+export async function receiptReadPlan(deps: ReceiptSuggestionDeps, actor: AuthorizedActionContext,
+  model: ReceiptModel | null, originalMime: string, allowImageProcessing = true) {
   if (!model) return null
   const maySendImages = allowImageProcessing && actor.actor.actorType === 'user'
     && !actor.actionContext.agentCredentialId && !actor.actionContext.agentId

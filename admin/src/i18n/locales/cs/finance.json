@@ -211,6 +211,7 @@
       "manual": "Údaje se nepodařilo načíst. Vyplňte je ručně nebo to zkuste znovu."
     },
     "photographReceipt": "Vyfotit účtenku",
+    "receiptTooLarge": "Originál je větší než 10 MiB. Pořiďte fotografii v nižším rozlišení nebo vyberte menší soubor.",
     "originalHint": "PDF, JPEG nebo PNG, nejvýše 10 MiB.",
     "interval": "Opakovat každých",
     "unit": "Četnost",
