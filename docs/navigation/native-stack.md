@@ -233,6 +233,11 @@ Signed out, the page has the whole window, as on an iPhone.
 - Compile `mobile/modules/nessie-chat/ios/ChatPath.swift` with
   `mobile/test/chat-destination/main.swift` using `swiftc` and run the binary
   to check that message links preserve their conversation address and target.
+- Run `python3 mobile/test/chat-api-renewal/run.py` on macOS for the focused
+  transport check. It compiles the production Swift `ChatAPI` into a temporary
+  executable and checks its exact loopback requests. A synthetic 401 waits for
+  a same-team replacement bearer, a second 401 stays final, and a refused send
+  stays single-attempt even after its grant renews.
 - Build the preview app and follow
   [the interface demo](../../interface/README.md#run-the-demo) on a simulator.
   The stack logs what it was told and what it showed at debug level, kinds and
