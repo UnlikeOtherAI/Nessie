@@ -29,3 +29,8 @@ for address in ["/comms", "/comms/no-such-page", "/compose/ticket",
 let calendar = ClientsRoute(path: "/calendar?schedule=1&guest=a%2Bb%40example.test")!
 precondition(calendar.query["guest"] == "a+b@example.test")
 precondition(ClientsRoute(path: calendar.with(query: ["schedule": nil]))?.query == ["guest": "a+b@example.test"])
+
+let identifier = "11111111-1111-4111-8111-111111111111"
+precondition(ClientsLink.segment(identifier) == identifier)
+precondition(ClientsLink.segment("a/b+c&d=e") == "a%2Fb%2Bc%26d%3De")
+precondition(ClientsLink.path(["comms", "conversations", identifier]) == "/comms/conversations/" + identifier)

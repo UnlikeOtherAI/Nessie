@@ -7,7 +7,7 @@ func workText(_ key: String, _ values: [String: String] = [:]) -> String {
 }
 
 func workSegment(_ value: String) -> String {
-  value.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? ""
+  ClientsLink.segment(value)
 }
 
 struct WorkRoute {

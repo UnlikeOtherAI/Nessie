@@ -3,7 +3,7 @@ import SwiftUI
 func contactsText(_ key: String) -> String { localizedText(key, table: "ClientsContacts") }
 
 func contactsID(_ value: String) -> String {
-  value.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? ""
+  ClientsLink.segment(value)
 }
 
 func contactsURL(_ path: String, _ query: [String: String]) -> String {

@@ -150,7 +150,7 @@ struct ClientsRoute: Equatable {
 enum ClientsLink {
   /// An app address from raw (unencoded) segments, such as ids read from the server.
   static func path(_ parts: [String], query: [String: String?] = [:]) -> String {
-    let encoded = parts.map { $0.addingPercentEncoding(withAllowedCharacters: segmentSet) ?? $0 }
+    let encoded = parts.map(segment)
     let base = "/" + encoded.joined(separator: "/")
     let items = query.compactMap { key, value in value.map { (key, $0) } }.sorted { $0.0 < $1.0 }
     guard !items.isEmpty else { return base }
@@ -177,11 +177,9 @@ enum ClientsLink {
     value.addingPercentEncoding(withAllowedCharacters: segmentSet) ?? value
   }
 
-  private static let segmentSet: CharacterSet = {
-    var set = CharacterSet.urlPathAllowed
-    set.remove(charactersIn: "/?#")
-    return set
-  }()
+  // A raw id may also be used as a filter value. Leave only unreserved bytes literal.
+  private static let segmentSet = CharacterSet(charactersIn:
+    "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~")
 
   private static let componentSet: CharacterSet = {
     var set = CharacterSet.urlQueryAllowed

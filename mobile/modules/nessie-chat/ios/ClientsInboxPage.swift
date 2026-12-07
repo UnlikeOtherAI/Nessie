@@ -3,7 +3,7 @@ import SwiftUI
 func inboxText(_ key: String) -> String { localizedText(key, table: "ClientsInbox") }
 
 func inboxSegment(_ value: String) -> String {
-  value.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? ""
+  ClientsLink.segment(value)
 }
 
 func inboxPath(_ path: String, _ query: [String: String]) -> String {

@@ -15,7 +15,7 @@ func formsLanguageName(_ code: String) -> String {
 }
 
 func formsSegment(_ value: String) -> String {
-  value.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? ""
+  ClientsLink.segment(value)
 }
 
 struct ClientsFormsPage: View {

@@ -3,7 +3,7 @@ import SwiftUI
 func settingsText(_ key: String) -> String { localizedText(key, table: "ClientsSettings") }
 
 func settingsSegment(_ value: String) -> String {
-  value.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? ""
+  ClientsLink.segment(value)
 }
 
 extension ChatValue {

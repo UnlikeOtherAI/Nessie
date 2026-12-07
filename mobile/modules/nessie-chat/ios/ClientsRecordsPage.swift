@@ -12,7 +12,7 @@ func recordsError(_ error: Error) -> String {
 }
 
 func recordsSegment(_ value: String) -> String {
-  value.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? ""
+  ClientsLink.segment(value)
 }
 
 func recordsURL(_ path: String, _ params: [String: String]) -> String {
