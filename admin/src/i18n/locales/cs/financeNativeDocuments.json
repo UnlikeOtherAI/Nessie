@@ -5,7 +5,7 @@
     "title": "Faktura {{number}}",
     "gross": "Evidovaná hrubá částka",
     "balance": "Evidovaný zůstatek faktury",
-    "payments": "Přiřazené evidované příjmy",
+    "payments": "Přiřazené platby",
     "credits": "Přiřazené dobropisy",
     "due": "Zbývá uhradit",
     "balanceNote": "Tento zůstatek snižují pouze evidovaná nativní přiřazení. Nepřiřazený dobropis fakturu nehradí."

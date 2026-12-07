@@ -145,7 +145,7 @@ export const ADMIN_NAV: AdminNavGroup[] = [
   },
   {
     id: 'finance', heading: 'Finance', visibleTo: viewer => viewer.isSuperAdmin, leading: { icon: 'credits' },
-    items: [{ path: '/admin/finance', label: 'Finance', leading: { icon: 'credits' }, superuserOnly: true, visibleTo: viewer => viewer.isSuperAdmin, scopeHint: 'team' }],
+    items: [{ path: '/admin/finance', label: 'Finance settings', leading: { icon: 'credits' }, superuserOnly: true, visibleTo: viewer => viewer.isSuperAdmin, scopeHint: 'team' }],
   },
   {
     id: 'billing',

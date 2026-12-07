@@ -10,7 +10,7 @@ import { FinanceNativeSummaryView } from './FinanceNativeSummaryView'
 import { useFinanceNativeIntegration } from './integration'
 
 /** Same selected-team view at Finance home and an explicit client reference in Clients. */
-export const FinanceNativeSummary = ({ reference }: { reference?: FinanceClientRef }) => {
+export const FinanceNativeSummary = ({ reference, showDestinations = true }: { reference?: FinanceClientRef; showDestinations?: boolean }) => {
   const { t } = useTranslation('financeNativeSummary')
   const context = useFinanceNativeHomeContext()
   const ports = useFinanceNativeIntegration()
@@ -28,7 +28,7 @@ export const FinanceNativeSummary = ({ reference }: { reference?: FinanceClientR
   ] : []
   return <section className="grid min-w-0 gap-4 [overflow-wrap:anywhere]" data-finance-native-summary data-nessie-private>
     <p>{t(reference ? 'clientFilter' : 'teamFilter')}</p>
-    {destinations.length ? <RowList label={t('records')}>
+    {showDestinations && destinations.length ? <RowList label={t('records')}>
       {destinations.map(destination => <Row key={destination} wrapTitle title={t(destination)}
         onClick={() => { if (context.canUse()) void open(financeNativePath(destination, reference)) }} trailing={<Icon name="chevronRight" size="sm" />} />)}
     </RowList> : null}

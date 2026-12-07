@@ -9,17 +9,12 @@ export const chooseSection = async (page, name) => {
 }
 const client = page => page.locator('[data-client-finance-context]:visible')
 const unavailable = page => page.getByText('Finance records could not be read. Try again.', { exact: true })
-const clickDoorway = page => page.locator('[data-finance-live="home"]').getByRole('button',
-  { name: 'Choose client', exact: true }).click()
-
-export const mainJourney = async ({ page, fixture, adminUrl, take, width }) => {
+export const mainJourney = async ({ page, fixture, adminUrl, take }) => {
   await page.goto(adminUrl + '/finance')
-  if (width === 390) await page.locator('a[href="/finance/live"]:visible').click()
-  await page.locator('[data-finance-live="home"]').getByRole('button', { name: 'Choose client', exact: true }).waitFor()
-  const demoOverview = page.getByRole('link', { name: 'Overview', exact: true })
-  if (await demoOverview.isVisible()) assert.equal(await demoOverview.getAttribute('aria-current'), null)
+  const clients = page.locator('[data-nessie-finance-navigation]:visible').getByRole('link', { name: 'Clients', exact: true })
+  await clients.waitFor()
   await take('finance-home-menu')
-  await clickDoorway(page)
+  await clients.click()
   const rows = page.getByRole('button').filter({ hasText: 'Live Harbour Studio' })
   await rows.nth(1).waitFor()
   const searched = page.waitForResponse(response => new URL(response.url()).searchParams.get('query') === 'Live Harbour')
@@ -34,6 +29,7 @@ export const mainJourney = async ({ page, fixture, adminUrl, take, width }) => {
   await page.keyboard.press('Enter')
   await unavailable(page).waitFor()
   assert.ok(page.url().endsWith('/obj-company/record-2'))
+  assert.ok(await client(page).locator('dl').getByText('two@example.invalid', { exact: true }).isVisible())
   await take('live-client-context')
   await page.goBack()
   await page.getByRole('button', { name: /^Filters(?: \(\d+\))?$/ }).click()
@@ -47,6 +43,7 @@ export const mainJourney = async ({ page, fixture, adminUrl, take, width }) => {
   await page.waitForURL(url => url.pathname.startsWith('/comms/records/') && !url.searchParams.has('section'))
   await chooseSection(page, 'Finance')
   await unavailable(page).waitFor()
+  assert.equal(await client(page).getByText('two@example.invalid', { exact: true }).count(), 0)
   await take('business-finance-section')
   assert.equal(await client(page).getByRole('button', { name: 'View drafts', exact: true }).count(), 1)
   assert.equal(await client(page).getByRole('button', { name: 'View client in Clients', exact: true }).count(), 0)
@@ -156,7 +153,10 @@ export const failureJourney = async ({ page, fixture, adminUrl, take }) => {
     fixture.path().replace(fixture.binding.teamId, fixture.ids.otherTeam)]) {
     const before = fixture.calls.filter(call => call.pathname.endsWith('/resolve')).length
     await page.goto(adminUrl + path)
-    await page.getByText('This client link is invalid or belongs to another selected team.', { exact: true }).waitFor()
+    const malformed = path.endsWith('/unknown') || path.endsWith('/clients/bad')
+    await page.getByText(malformed ? 'This Finance page does not exist.'
+      : 'This client link is invalid or belongs to another selected team.', { exact: true }).waitFor()
+    if (malformed) await page.getByRole('button', { name: 'Back to Finance', exact: true }).last().click()
     assert.equal(fixture.calls.filter(call => call.pathname.endsWith('/resolve')).length, before)
     assert.equal(await page.locator('[data-finance-screen]').count(), 0)
   }
