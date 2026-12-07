@@ -4,6 +4,7 @@ After=docker.service nessie-ci-cache.service
 
 [Service]
 Type=oneshot
+Environment=PYTHONUNBUFFERED=1
 ExecStart=/usr/bin/python3 /srv/forgejo/nessie-pr-runner/clean-ci.py
 TimeoutStartSec=15min
 Nice=10

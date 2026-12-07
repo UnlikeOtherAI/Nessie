@@ -12,6 +12,15 @@ network=nessie-ci
 runner_image=data.forgejo.org/forgejo/runner@sha256:89b58bbed7d829a0a9f50044440c6d7139df656fdb0e47767c1d7b46e48da3ac
 engine_image=docker@sha256:5e9c9ba41ba85de700f2b27e8fca05e85c05c68a5412ac7fd790b07fe039262f
 inner=(docker exec -i "$engine" docker -H unix:///run/user/1000/docker.sock)
+# A slot's engine runs on four CPUs, and each CPU serves two slots. A job then
+# sizes itself for four CPUs: Node runs three test files at once, where it ran
+# eleven in every slot when it saw the whole machine.
+cpus=$(nproc)
+row=$(( cpus >= 4 ? cpus / 4 : 1 ))
+first=$(( ((slot - 1) * 4 + (slot - 1) / row * 2) % cpus ))
+cpuset=$(( first % cpus )),$(( (first + 1) % cpus )),$(( (first + 2) % cpus )),$(( (first + 3) % cpus ))
+# The engine is replaced when what it should be started with changes.
+spec="$engine_image cpuset=$cpuset memory=16g"
 
 # A restarted supervisor can reattach to a job it already launched.
 if [[ $(docker inspect -f '{{.State.Running}}' "$runner" 2>/dev/null || true) == true ]]; then
@@ -41,8 +50,9 @@ start_engine() {
   # A daemon that stopped uncleanly leaves its socket and lock files behind.
   docker run --rm --network none --user 0 --entrypoint sh -v "$prefix-socket:/socket" "$engine_image" \
     -c 'find /socket -mindepth 1 -delete && chown 1000:1000 /socket'
-  docker run -d --name "$engine" --privileged --security-opt apparmor=rootlesskit \
-    --network "$network" --memory=16g --cpus=4 --pids-limit=8192 --oom-score-adj=500 \
+  docker run -d --name "$engine" --label "nessie-ci-spec=$spec" --privileged \
+    --security-opt apparmor=rootlesskit --network "$network" --memory=16g \
+    --cpuset-cpus="$cpuset" --pids-limit=8192 --oom-score-adj=500 \
     -e DOCKER_TLS_CERTDIR= -v "$prefix-socket:/run/user/1000" \
     -v "$prefix-data:/home/rootless/.local/share/docker" \
     "$engine_image" dockerd --host=unix:///run/user/1000/docker.sock >/dev/null
@@ -52,7 +62,8 @@ start_engine() {
   done
   return 1
 }
-if ! "${inner[@]}" info >/dev/null 2>&1 && ! start_engine; then
+started_with=$(docker inspect -f '{{index .Config.Labels "nessie-ci-spec"}}' "$engine" 2>/dev/null || true)
+if { [[ $started_with != "$spec" ]] || ! "${inner[@]}" info >/dev/null 2>&1; } && ! start_engine; then
   # Its stored images are a cache. A store the daemon cannot open is rebuilt.
   docker rm -fv "$engine" >/dev/null 2>&1 || true
   docker volume rm "$prefix-data" >/dev/null

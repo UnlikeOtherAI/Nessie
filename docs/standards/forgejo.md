@@ -134,6 +134,11 @@ workspace and can each take 10 GiB of build-1's 60, so at most four of them
 run at once (`MAX_COMPILING` in `next-ci-job.py`). The other slots take
 lighter jobs.
 
+A slot's engine runs on four of build-1's twelve CPUs and shares each of them
+with one other slot, so a job sizes itself for four CPUs. When every job saw
+all twelve, six test jobs ran 66 test files at once and each job took half as
+long again.
+
 Every slot shares one Actions cache. Installed dependencies, Turbo's task
 outputs, image layers and recorded test passes that one job saves are restored
 by the next job, whichever slot runs it. Each slot also keeps its own Docker
@@ -180,7 +185,7 @@ a merge. `python3 clean-ci.py --dry-run` prints what it would delete, and
 The units, the job selector and the merge queue live in
 [infrastructure/forgejo](../../infrastructure/forgejo). They target Forgejo 15's
 SQLite schema on build-1. Forgejo assigns and updates each job through the
-runner's `one-job --handle` protocol. A slot's engine is rootless, has four
+runner's `one-job --handle` protocol. A slot's engine is rootless, runs on four
 CPUs and 16 GiB of RAM, and is rebuilt by its slot when it stops answering.
 
 1. Install the files in a root-owned, mode 0700 directory at
