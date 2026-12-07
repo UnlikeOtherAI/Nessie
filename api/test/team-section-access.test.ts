@@ -35,6 +35,8 @@ dbTest('team administrator sets live defaults and independent overrides without 
   registerTeamSectionHook(app, prisma)
   registerTeamSectionAccess(app, { prisma, requireActorContext: actor } as unknown as RouteDeps)
   app.get('/api/finance/test-record', async () => ({ ok: true }))
+  app.get('/api/messages/search', async () => ({ ok: true }))
+  app.get('/api/channels/:channelId/messages/search', async () => ({ ok: true }))
   app.get('/api/channels', async () => ({ ok: true }))
   app.get('/api/knowledge-base', async () => ({ ok: true }))
   app.post('/api/projects', async () => ({ ok: true }))
@@ -78,6 +80,11 @@ dbTest('team administrator sets live defaults and independent overrides without 
     person = member.id
     assert.equal((await finance()).statusCode, 200)
     assert.equal((await app.inject({ method: 'POST', url: '/api/projects' })).statusCode, 403)
+    person = manager.id
+    assert.equal((await edit('search', false)).statusCode, 200)
+    person = member.id
+    assert.equal((await app.inject('/api/messages/search')).statusCode, 403)
+    assert.equal((await app.inject('/api/channels/one/messages/search')).statusCode, 200)
     const reader = { organizationId: org.id, teamId: selected, userId: person }
     const delivery = createRealtimeDeliveryEntitlements(prisma)
     const event = { event: 'task.activity', data: { projectId: project.id } }

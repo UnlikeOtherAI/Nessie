@@ -26,7 +26,7 @@ export const sectionForApiRoute = (template: string, method = 'GET') => {
   const [, prefix, resource] = template.split('/')
   if (prefix !== 'api') return undefined
   if (resource === 'executors' && /\/(?:coding-sessions?|t3)(?:[-/]|$)/.test(template)) return 'dev'
-  if (resource === 'thoughts' && template.endsWith('/search')) return 'search'
+  if (template === '/api/messages/search' || template === '/api/thoughts/search') return 'search'
   if (resource === 'agents') {
     const [, , , agentId, capability] = template.split('/')
     if (['mailbox', 'clients-channels', 'email-subscription', 'telephone-voice'].includes(capability ?? '')) return 'comms'
