@@ -1,3 +1,4 @@
+import { checkPreparedTime } from '../payroll-time/preparation.js'
 import { Prisma, type PayrollPeriod, type PayrollTerm, type PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { PayrollEntryCommandSchema, PayrollEntrySchema, PayrollRequestSchema, type PayrollCommand, type PayrollLine } from '@nessie/schemas/finance-payroll-records'
@@ -42,13 +43,14 @@ async function apply(tx: Prisma.TransactionClient, bookId: string, actorId: stri
   const approving = command.action === 'approve'
   if (period.status !== (approving ? 'draft' : 'approved')) return conflict()
   if (approving && await wasPreparedBy(tx, bookId, period.id, actorId)) throw new PayrollError('second_approver')
+  if (approving) await checkPreparedTime(tx, period)
   const entries = await tx.payrollEntry.findMany({ where: { bookId, periodId: period.id }, include: slipInclude })
   if (!entries.length) return invalid()
   const transition = { status: approving ? 'approved' : 'finalized', version: period.version + 1 }
   for (const entry of entries) {
     if (approving) {
-      if (entry.termId !== await entryTerm(tx, period, entry.employeeId)) return conflict()
-      entryRecord(entry, period)
+      const verified = entryRecord(entry, period)
+      if (entry.termId !== await entryTerm(tx, period, entry.employeeId, verified.lines.every(line => !!line.time))) return conflict()
     } else {
       const slipDigest = digest(payslip(entry, { ...period, ...transition }))
       await tx.payrollEntry.update({ where: { id: entry.id }, data: { slipDigest } })
