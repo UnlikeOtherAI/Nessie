@@ -45,6 +45,40 @@ test('MCP mirrors all native page tools, declares external effects, and requires
   assert.ok(!tools.some((tool) => tool.name.includes('screenshot')))
 })
 
+test('session discovery scans past newer inaccessible sessions and gives the owner a recovery route', async () => {
+  const startedAt = new Date()
+  const rows = Array.from({ length: 57 }, (_, index) => ({
+    id: String(57 - index).padStart(2, '0'), startedAt,
+  }))
+  const expiresAt = new Date(Date.now() + 60_000)
+  let visible = true
+  const runtime = createSitePagesRuntime({ prisma: { cloudBrowserSession: {
+    findMany: async (query: {
+      take: number
+      where: { OR?: [{ startedAt: { lt: Date } }, { startedAt: Date; id: { lt: string } }] }
+    }) => rows.filter((row) => !query.where.OR
+      || row.startedAt < query.where.OR[0].startedAt.lt
+      || (+row.startedAt === +query.where.OR[1].startedAt && row.id < query.where.OR[1].id.lt))
+      .slice(0, query.take),
+  } } } as never, {
+    session: async (_database, { sessionId }) => visible && ['01', '02'].includes(sessionId)
+      ? { id: sessionId, canControl: true, status: 'active', expiresAt, agentId: null,
+          controlLeaseActive: sessionId === '02' } as never
+      : null,
+    grant: async () => true,
+  })
+  const context = { actorContext: { tenant: { organizationId: 'org', teamId: 'team' } } } as never
+  assert.deepEqual(await runtime.sessions(context), {
+    sessions: [{ browserSessionId: '01', agentId: null, expiresAt: expiresAt.toISOString() }],
+  })
+  visible = false
+  const empty = await runtime.sessions(context)
+  assert.ok('sessions' in empty && 'message' in empty)
+  assert.deepEqual(empty.sessions, [])
+  assert.match(empty.message, /select the same team.*chat with themselves.*Open browser.*registered website.*Hand back.*nessie_site_session_list/)
+  assert.doesNotMatch(empty.message, /browser_open|Done/)
+})
+
 test('revocation or human control while waiting for the browser lock prevents dispatch', async () => {
   const unselected = createSitePagesRuntime({ prisma: {} } as never)
   const noTeam = { actorContext: { tenant: { organizationId: 'org' } } } as never

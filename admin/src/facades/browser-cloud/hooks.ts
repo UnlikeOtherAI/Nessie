@@ -377,7 +377,7 @@ export const useMyBrowserLogins = () => {
 export type BrowserControl = {
   controlling: boolean
   error: unknown
-  handBack: () => void
+  handBack: (onSuccess?: () => void) => void
   pending: boolean
   /**
    * Take the controls. `sharedWithTeamConfirmed` is the person's answer to
@@ -469,7 +469,7 @@ export const useBrowserControl = (sessionId: string | null): BrowserControl => {
   return {
     controlling,
     error: take.error,
-    handBack: () => handBack.mutate(),
+    handBack: (onSuccess) => handBack.mutate(undefined, { onSuccess }),
     pending: take.isPending || handBack.isPending,
     take: (options) => {
       const confirmed = options?.sharedWithTeamConfirmed === true || teamShareConfirmed
