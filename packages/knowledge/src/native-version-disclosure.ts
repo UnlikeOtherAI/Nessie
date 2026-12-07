@@ -1,13 +1,12 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { viewerSatisfiesBasis, type BasisScopeRow, type DisclosureViewer } from '@nessie/runtime'
 
-/** Every retained version must be readable, so each distinct scope needs checking once per page. */
+/** Check retained history even if a page was soft-deleted after the caller read it. */
 export const nativePageIdsWithUnreadableVersions = async (
   prisma: PrismaClient,
   organizationId: string,
   pageIds: readonly string[],
   viewer: DisclosureViewer,
-  includeDeleted = false,
 ): Promise<ReadonlySet<string>> => {
   if (viewer.kind === 'denied') return new Set(pageIds)
   const restricted = new Set<string>()
@@ -20,7 +19,6 @@ export const nativePageIdsWithUnreadableVersions = async (
       JOIN knowledge_page_versions v ON v.page_id = p.id
       WHERE p.organization_id = ${organizationId}::uuid
         AND p.id = ANY(${pageIds}::uuid[])
-        ${includeDeleted ? Prisma.empty : Prisma.sql`AND p.deleted_at IS NULL`}
     )
     SELECT r.page_id AS "pageId", b.scope_type AS "scopeType", b.scope_id AS "scopeId"
     FROM retained r
