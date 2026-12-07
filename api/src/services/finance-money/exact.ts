@@ -46,15 +46,18 @@ export function financeMoneyToMinorUnits(input: FinanceMoney): bigint {
   return decimalUnits(value.amount, precision)
 }
 
-export function financeMoneyFromMinorUnits(currency: FinanceCurrency, units: bigint): FinanceMoney {
-  const precision = getFinanceCurrencyPrecision(currency)
+export function formatFinanceUnits(precision: number, units: bigint): string {
   if (typeof units !== 'bigint') throw new FinanceMoneyError('invalid_input')
   const magnitude = units < 0n ? -units : units
   const max = 10n ** BigInt(FINANCE_DECIMAL_LIMITS.amountIntegerDigits + precision) - 1n
   if (magnitude > max) throw new FinanceMoneyError('amount_out_of_range')
   const digits = magnitude.toString().padStart(precision + 1, '0')
   const amount = precision === 0 ? digits : digits.slice(0, -precision) + '.' + digits.slice(-precision)
-  return { currency, amount: (units < 0n ? '-' : '') + amount }
+  return (units < 0n ? '-' : '') + amount
+}
+
+export function financeMoneyFromMinorUnits(currency: FinanceCurrency, units: bigint): FinanceMoney {
+  return { currency, amount: formatFinanceUnits(getFinanceCurrencyPrecision(currency), units) }
 }
 
 export function normalizeFinanceMoney(input: FinanceMoney): FinanceMoney {
