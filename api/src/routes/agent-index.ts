@@ -1,11 +1,19 @@
 import { hydrateAgentOwnerNames } from '../services/agent-owner-display.js'
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
-import { selectedTeamIdOf } from '@nessie/db'
+import { canUseTeamSection, selectedTeamIdOf } from '@nessie/db'
 import { agentActivityChannelWhere, findEntitledAgent, listAgentsForUser, listAgentsPage, prepareAgentEntitlementScope } from '@nessie/team-admin'
 import { AgentRecordSchema, PaginationParamsSchema, isAdminActor } from '@nessie/schemas'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import type { RouteDeps } from './types.js'
+
+// Conversation pickers need identities and channel bindings even when Admin is closed.
+const channelAgentSchema = AgentRecordSchema.pick({
+  id: true, name: true, role: true, status: true, visibility: true, lastActivityAt: true, todosEnabled: true,
+  createdAt: true, updatedAt: true, channelIds: true, teamId: true, dmAddressable: true, surfacePolicy: true,
+  homeChannelId: true, agentKind: true, systemManaged: true, systemSlug: true, ownerUserId: true,
+  avatarAttachmentId: true, avatarBackgroundColor: true,
+})
 
 export const registerAgentIndexRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
   const { prisma, requireActorContext } = deps
@@ -46,7 +54,8 @@ export const registerAgentIndexRoutes = (app: FastifyInstance, deps: RouteDeps):
       sourceActor: actorContext,
     })
     if (!agent) return sendApiError(reply, 404, 'AGENT_NOT_FOUND', 'Agent not found')
-    return createApiResponse(AgentRecordSchema.parse(agent))
+    const schema = await canUseTeamSection(prisma, actorContext, 'admin') ? AgentRecordSchema : channelAgentSchema
+    return createApiResponse(schema.parse(agent))
   })
 
   app.get('/api/agents', async (request, reply) => {
@@ -71,7 +80,9 @@ export const registerAgentIndexRoutes = (app: FastifyInstance, deps: RouteDeps):
       listTab: z.enum(['mine', 'shared', 'built-in']).optional(),
     }), request.query, reply)
     if (!listQuery) return reply
+    const adminSection = await canUseTeamSection(prisma, actorContext, 'admin')
     if (listQuery.listTab) {
+      if (!adminSection) return sendApiError(reply, 403, 'TEAM_SECTION_DENIED', 'Admin is unavailable in this team.')
       const page = await listAgentsPage(prisma, {
         userId: actorContext.actor.actorId, organizationId: actorContext.tenant.organizationId,
         teamId: selectedTeamIdOf(actorContext.tenant), includeUnbound: isOrganizationAdmin,
@@ -88,6 +99,7 @@ export const registerAgentIndexRoutes = (app: FastifyInstance, deps: RouteDeps):
       isOrganizationAdmin,
       includeSystemManaged, actorContext,
     )
+    if (!adminSection) return createApiResponse(channelAgentSchema.array().parse(agents))
     return createApiResponse(AgentRecordSchema.array().parse(await hydrateAgentOwnerNames(deps, actorContext, agents)))
   })
 

@@ -231,7 +231,17 @@ with one per-user order for each selected team. The shared resolved list drives
 the desktop rail, browser/native tabs and overflow; entitlement gates still apply.
 See [Appearance navigation](../testing/appearance-navigation.md).
 
-Every signed-in work team member can open Finance (`/finance`) and Dev (`/dev`)
+Team admins set work section defaults in Admin → People → Team section defaults.
+All eight sections start enabled. Channels and Docs stay enabled. In an active
+member’s details, choose Team default, Allow or Deny for each other section.
+An explicit choice lasts until it is changed back to Team default. A default
+change applies to everyone inheriting it, including people who join later.
+Nessie stores only selected-team rules and stable subjects. The People screen
+is linked from Team settings. A team administrator whose Admin section is closed
+can also open People from Your settings → Appearance → Sections. Project and
+client updates on open activity streams use the reader’s current section policy.
+
+With the default policy, every signed-in work team member can open Finance (`/finance`) and Dev (`/dev`)
 from the main navigation or a direct link. On phones, the section order
 determines which destinations appear under More. Older native shells also offer
 Finance from Clients. The Finance demo is available to work team members. Live
@@ -281,7 +291,7 @@ given a different section list and frame:
 - **The gate.** `SectionFeatureGate` asks `useSectionFeatures()`, which answers
   for the selected team's interface: in a family only the family sections the
   person may open (Safe and Parents are for the team's admins), with family Home
-  as `home`; in a work team every work section and no family one, with
+  as `home`; in a work team the sections allowed for that member, with
   `/channels` as `home`. A route outside the list is replaced by `home` before
   any of its pages mounts, so a work address in a family lands on family Home
   and a family address in a work team on the work home. Before Home, the gate

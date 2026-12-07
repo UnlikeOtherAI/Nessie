@@ -1,4 +1,14 @@
 {
+  "sectionAccess": {
+    "defaults": "Výchozí přístup týmu k sekcím",
+    "personal": "Přístup k sekcím",
+    "always": "Vždy povoleno",
+    "inheritAllow": "Podle týmu (povoleno)",
+    "inheritDeny": "Podle týmu (zakázáno)",
+    "allow": "Povolit",
+    "deny": "Zakázat",
+    "denied": "K této sekci v tomto týmu nemáte přístup. Obraťte se na správce týmu."
+  },
   "danger": {
     "title": "Nebezpečí",
     "deleteTeam": "Smazat tým",

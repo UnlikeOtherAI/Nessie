@@ -1,3 +1,7 @@
+import { canUseTeamSection } from '@nessie/db'
+import { BUILTIN_TOOL_DEFINITIONS } from '@nessie/runtime'
+import type { ConfigurableTeamSection, ToolCategoryId } from '@nessie/schemas'
+import { resolveRunTeamId } from '../pa-tools/access.js'
 import { sentryTriageToolRefusal } from './sentry-triage-scope.js'
 import { boardIssueTriageRefusal } from './board-issue-triage-scope.js'
 import type { PrismaClient } from '@prisma/client'
@@ -13,6 +17,14 @@ import type { McpToolEntry } from '../mcp-toolset.js'
 import { emailReplyReadRefusal } from './email-trigger-reply-confinement.js'
 import { isPersonalGuestBookingPurpose, personalGuestBookingKind, personalGuestBookingToolAllowed }
   from '@nessie/team-admin/personal-guest'
+
+const sectionOfCategory: Partial<Record<ToolCategoryId, ConfigurableTeamSection>> = {
+  'email-calendar': 'comms', 'agent-mailbox': 'comms', clients: 'comms', social: 'comms',
+  newsletter: 'comms', calls: 'comms', scheduling: 'comms', projects: 'projects', dashboards: 'projects',
+  'coding-sessions': 'dev', executors: 'dev', agents: 'admin', workflows: 'admin', apps: 'admin',
+}
+const toolSections = new Map(BUILTIN_TOOL_DEFINITIONS.map(tool =>
+  [tool.id, tool.id === 'team_search' ? 'search' as const : sectionOfCategory[tool.category]] as const))
 
 /** Transport/work-purpose confinement precedes tool grants and human approvals. */
 export const runToolConfinement = async (prisma: PrismaClient, input: {
@@ -53,6 +65,12 @@ export const runToolConfinement = async (prisma: PrismaClient, input: {
   if (clients) return { message: clients, source: 'clients_reply_gate', reason: 'clients_reply_confined' as const }
   const event = internalEventRunRefusal(toolName, actorContext)
   if (event) return { message: event, source: 'internal_event_gate', reason: 'internal_event_confined' as const }
+  const section = toolSections.get(toolName)
+  if (section && !await canUseTeamSection(prisma, actorContext, section,
+    resolveRunTeamId({ channel: context.channel, actorContext }))) {
+    return { message: 'This person does not have access to that section in this team.',
+      source: 'team_section_access', reason: 'tool_not_granted' as const }
+  }
   const supervised = supervisedRunRefusal(toolName, context.supervisedMember)
   if (supervised) return { message: supervised, source: 'supervised_member_gate', reason: 'tool_not_granted' as const }
   const triage = await boardIssueTriageRefusal(prisma, { context, actorContext, toolName, args })

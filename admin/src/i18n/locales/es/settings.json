@@ -1,4 +1,14 @@
 {
+  "sectionAccess": {
+    "defaults": "Acceso predeterminado del equipo",
+    "personal": "Acceso a secciones",
+    "always": "Siempre permitido",
+    "inheritAllow": "Heredar del equipo (permitido)",
+    "inheritDeny": "Heredar del equipo (denegado)",
+    "allow": "Permitir",
+    "deny": "Denegar",
+    "denied": "No tienes acceso a esta sección en este equipo. Contacta con un administrador del equipo."
+  },
   "danger": {
     "title": "Peligro",
     "deleteTeam": "Eliminar equipo",

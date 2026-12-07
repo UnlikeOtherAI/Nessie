@@ -111,6 +111,7 @@
     "accessLevels": {
       "title": "Vyberte správnu úroveň prístupu",
       "text": [
+        "V časti Správa → Ľudia vyberte sekcie predvolene dostupné tímu. V detaile člena mu môžete prístup k sekcii povoliť alebo zakázať. Predvolené nastavenia platia aj pre nových členov. Dokumenty a kanály sú vždy dostupné. Financie majú samostatné oprávnenia.",
         "Pomocou položky <strong>Úloha</strong> v časti <strong>Členovia</strong> zmeňte prístup v tomto tíme. Pomocou položky <strong>Úloha v organizácii</strong> v časti <strong>Všetci v organizácii</strong> nastavte povinnosti pre celú organizáciu. Dostupné úlohy a akcie závisia od vašich povolení."
       ],
       "items": [

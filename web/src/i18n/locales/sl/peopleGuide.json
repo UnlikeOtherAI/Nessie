@@ -111,6 +111,7 @@
     "accessLevels": {
       "title": "Izberite pravo raven dostopa",
       "text": [
+        "V razdelku Upravljanje → Osebe izberite privzeto dostopne razdelke ekipe. Odprite profil člana in mu dovolite ali zavrnite dostop do razdelka. Privzete nastavitve veljajo tudi za nove člane. Dokumenti in kanali so vedno dostopni. Finance imajo ločena dovoljenja.",
         "Z možnostjo <strong>Vloga</strong> pod <strong>Člani</strong> spremenite dostop v tej ekipi. Z možnostjo <strong>Vloga v organizaciji</strong> pod <strong>Vsi v organizaciji</strong> določite odgovornosti na ravni organizacije. Razpoložljive vloge in dejanja so odvisni od vaših dovoljenj."
       ],
       "items": [

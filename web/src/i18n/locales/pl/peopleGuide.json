@@ -111,6 +111,7 @@
     "accessLevels": {
       "title": "Wybierz właściwy poziom dostępu",
       "text": [
+        "W sekcji Administracja → Osoby wybierz domyślnie dostępne sekcje zespołu. Otwórz profil osoby, aby zezwolić jej na dostęp do sekcji lub go odmówić. Ustawienia domyślne obejmują też nowych członków. Dokumenty i kanały są zawsze dostępne. Finanse mają odrębne uprawnienia.",
         "Użyj <strong>Rola</strong> w <strong>Członkowie</strong>, aby zmienić dostęp w tym zespole. Użyj <strong>Rola organizacji</strong> w <strong>Wszyscy w organizacji</strong> dla odpowiedzialności obejmujących całą organizację. Dostępne role i działania zależą od Twoich uprawnień."
       ],
       "items": [

@@ -111,6 +111,7 @@
     "accessLevels": {
       "title": "Veldu rétt aðgangsstig",
       "text": [
+        "Veldu sjálfgefna hluta teymisins undir Stjórnun → Fólk. Opnaðu upplýsingar um meðlim til að leyfa eða synja honum um aðgang að hluta. Sjálfgefnu stillingarnar gilda einnig um nýja meðlimi. Skjöl og rásir eru alltaf aðgengileg. Fjármál hafa sérstakar aðgangsheimildir.",
         "Notaðu <strong>Role</strong> á <strong>Members</strong> til að breyta aðgangi í þessu teymi. Notaðu <strong>Organisation role</strong> á <strong>Everyone in the organisation</strong> fyrir ábyrgð sem nær yfir fyrirtækið. Tiltæk hlutverk og aðgerðir fara eftir heimildum þínum."
       ],
       "items": [

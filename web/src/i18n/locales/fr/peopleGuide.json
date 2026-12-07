@@ -111,6 +111,7 @@
     "accessLevels": {
       "title": "Choisir le bon niveau d'accès",
       "text": [
+        "Dans Administration → Personnes, choisissez les sections accessibles par défaut. Ouvrez la fiche d’un membre pour lui autoriser ou lui refuser une section. Les changements de réglage par défaut s’appliquent aussi aux nouveaux membres. Documents et Canaux restent accessibles. Les finances conservent leurs autorisations propres.",
         "Utilisez <strong>Role</strong> sur <strong>Members</strong> pour changer l'accès dans cette équipe. Utilisez <strong>Organisation role</strong> sur <strong>Everyone in the organisation</strong> pour les responsabilités à l'échelle de l'organisation. Les rôles et actions disponibles dépendent de vos permissions."
       ],
       "items": [

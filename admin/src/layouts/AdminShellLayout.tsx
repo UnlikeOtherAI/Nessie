@@ -6,7 +6,7 @@ import {
   BillingAccessHold, BillingAccessNotice, useBillingAccessReminder,
 } from '../components/shared/BillingAccessNotice'
 import { alertsBadgeCount } from '../facades/billing/access-view'
-import { SectionFeatureGate } from '../navigation/SectionFeatureGate'
+import { SectionFeatureGate } from './admin-shell/SectionFeatureGate'
 import { useSectionFeatures } from '../providers/useSectionFeatures'
 import { useOpenRoute } from '../navigation/useOpenRoute'
 import { useRedirect } from '../navigation/redirect'
@@ -218,6 +218,7 @@ const AuthenticatedAdminShellLayout = () => {
   const { t: inboxT } = useTranslation('inbox');
   const { t: accountT } = useTranslation('accountMenu');
   const { me } = useAuthSession();
+  const searchAllowed = me?.context.allowedSections?.includes('search') !== false;
   const navigate = useOpenRoute();
   const recents = useRecentChannels();
   // Overlays are portalled to the document (components/overlays/OverlayPortal.tsx),
@@ -379,7 +380,7 @@ const AuthenticatedAdminShellLayout = () => {
     labels: { back: shellT('history.back'), forward: shellT('history.forward'),
       search: shellT('navigation.search'), help: shellT('navigation.helpAndFeedback') },
     onBack: () => history?.goBack(), onForward: () => history?.goForward(),
-    onSearch: () => window.dispatchEvent(new Event('nessie:open-search-overlay')),
+    onSearch: searchAllowed ? () => window.dispatchEvent(new Event('nessie:open-search-overlay')) : undefined,
     onHelp: () => navigate('/feedback'),
   });
   useScreenBar(shellBar, {
@@ -520,7 +521,7 @@ const AuthenticatedAdminShellLayout = () => {
                   <AnnouncementStrip />
                   {hideTopBar ? null : (
                     <TopBar
-                      hideSearch={nativeIPadApp && !tabletSidebar}
+                      hideSearch={!searchAllowed || (nativeIPadApp && !tabletSidebar)}
                       onLogout={shell.logoutAndRedirect}
                       showAccountMenu={mobileLayout}
                     />
@@ -578,7 +579,7 @@ const AuthenticatedAdminShellLayout = () => {
                     onCreateTicket={shell.canCreateTicket ? shell.openCreateTicket : undefined}
                   />
                 ) : null}
-                {nativeShell && navigationLayout === 'split' && <NativeSearchOverlay />}
+                {searchAllowed && nativeShell && navigationLayout === 'split' && <NativeSearchOverlay />}
 
                 <SidebarDialogs
                   createChannelTarget={shell.createChannelTarget}

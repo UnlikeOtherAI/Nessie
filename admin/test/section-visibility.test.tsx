@@ -40,6 +40,16 @@ test('every work team role sees Finance and Dev and can open their deep links wi
   }
 })
 
+test('team policy keeps Channels and Docs and removes denied sections from the rail and deep links', () => {
+  const me = makeMe('owner')
+  me.context.allowedSections = ['dev', 'comms']
+  checkNavigation(me, nav => {
+    assert.deepEqual(nav.items.map(item => item.id), ['channels', 'comms', 'dev', 'knowledge'])
+    assert.equal(nav.enabled(matchSurface('/finance/live/payroll')?.surface.section), false)
+    assert.equal(nav.enabled(matchSurface('/dev')?.surface.section), true)
+  })
+})
+
 test('a family team keeps its own menu and landing page', () => {
   const me = makeMe('member')
   me.context.teamInterface = 'family'
